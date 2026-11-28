@@ -20,7 +20,8 @@ const FONTS = path.join(ROOT, 'client', 'assets', 'fonts');
 const GF_COMMIT = 'e7db6ca603fd4862010383ff17ffd6cc4ffac1c0';
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
-const FACES = [
+/** The faces in the default script stack, in its order after the first two (Amiri, Devanagari as listed here). */
+const STACK_FACES = [
   {
     family: 'Amiri',
     dir: 'amiri',
@@ -70,6 +71,18 @@ const FACES = [
     };
   }),
 ];
+/* Noto Nastaliq Urdu (V, 2026-11-28): Urdu's own face, chosen by the book's LANGUAGE (ur), not by its letters —
+   Arabic and Persian share the script and stay on Amiri. Not in the default stack: only an Urdu book names it. */
+const NASTALIQ = {
+  family: 'Noto Nastaliq Urdu',
+  dir: 'notonastaliqurdu',
+  script: 'arabic',
+  epub: ['Noto_Nastaliq_Urdu-normal-400.ttf', 'Noto_Nastaliq_Urdu-normal-700.ttf'],
+  lock: [400, 500, 600, 700].map((w) => `Noto_Nastaliq_Urdu-normal-${w}.ttf`),
+  webFaces: ['normal 400', 'normal 500', 'normal 600', 'normal 700'],
+  sample: 0x06a9, // ARABIC LETTER KEHEH (Urdu kaf)
+};
+const FACES = [...STACK_FACES, NASTALIQ];
 
 type Row = { family: string; file: string; bytes: number; sha256: string; source: string; note: string };
 const manifest = (): Row[] =>
@@ -199,7 +212,7 @@ test('the print renderer pins the same faces: every weight/style, the EPUB files
 test('the studio links fonts-scripts.css, names the faces in its font stacks, embeds them in EPUBs, and registers its self-checks', () => {
   const html = readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
   assert.ok(html.includes('<link rel="stylesheet" href="assets/fonts/fonts-scripts.css" />'));
-  const stack = ['Noto Serif Devanagari', 'Amiri', ...FACES.slice(2).map((F) => F.family)];
+  const stack = ['Noto Serif Devanagari', 'Amiri', ...STACK_FACES.slice(2).map((F) => F.family)];
   assert.ok(html.includes(`const SCRIPT_STACK = "${stack.map((f) => `'${f}'`).join(', ')}";`), 'every script face is in the stack, Devanagari and Amiri first as before');
   // the stacks take the script faces from scriptStack(): SCRIPT_STACK, or its order with the book's own Indic face first
   assert.ok(html.includes(`const SERIF_STACK = (f) => "'" + f + "', " + scriptStack() + ", Georgia, 'Times New Roman', serif";`));
@@ -260,7 +273,7 @@ const studioScriptFonts = (() => {
   vm.runInContext(decl[0].replace(/const /g, 'var '), ctx);
   // copied into this realm (plain values for deepEqual; each pattern rebuilt from its source and flags)
   const raw = ctx.SCRIPT_FONTS as Record<string, ScriptFont>;
-  const fonts = Object.fromEntries(Object.entries(raw).map(([k, f]) => [k, { ...(JSON.parse(JSON.stringify(f)) as ScriptFont), re: new RegExp(f.re.source, f.re.flags) }]));
+  const fonts = Object.fromEntries(Object.entries(raw).map(([k, f]) => [k, { ...(JSON.parse(JSON.stringify(f)) as ScriptFont), re: f.re ? new RegExp(f.re.source, f.re.flags) : (undefined as unknown as RegExp) }]));
   return { fonts, min: ctx.SCRIPT_MIN_CHARS as number };
 })();
 
@@ -279,7 +292,7 @@ test('an Indic face\'s range declares no general-purpose code point, so a Latin 
      Additional and General Punctuation (but ZWNJ/ZWJ, which the scripts join with) stay out of every Indic range. */
   const css = readFileSync(path.join(FONTS, 'fonts-scripts.css'), 'utf8');
   const general = (lo: number, hi: number) => lo < 0x0900 || (hi >= 0x1e00 && lo <= 0x1eff) || (hi >= 0x2000 && lo <= 0x206f && !(lo >= 0x200c && hi <= 0x200d));
-  for (const F of FACES.slice(2)) {
+  for (const F of STACK_FACES.slice(2)) {
     const declared = [...css.matchAll(/@font-face \{([^}]*)\}/g)].filter((b) => b[1].includes(`font-family: '${F.family}';`)).map((b) => /unicode-range: ([^;]+);/.exec(b[1])![1]);
     const sf = Object.values(studioScriptFonts.fonts).find((x) => x.family === F.family)!;
     for (const r of [...declared, sf.range]) {
@@ -292,11 +305,12 @@ test('an Indic face\'s range declares no general-purpose code point, so a Latin 
 test('SCRIPT_FONTS: every script face, its languages, the preview\'s range, a letters pattern for its block alone, and the pinned TrueType', () => {
   const { fonts, min } = studioScriptFonts;
   assert.equal(min, 20);
-  assert.deepEqual(Object.keys(fonts), ['deva', 'arab', 'beng', 'taml', 'telu', 'gujr', 'knda', 'orya', 'mlym', 'guru']);
+  assert.deepEqual(Object.keys(fonts), ['deva', 'arab', 'beng', 'taml', 'telu', 'gujr', 'knda', 'orya', 'mlym', 'guru', 'aran']);
   const langs = Object.fromEntries(Object.entries(fonts).map(([k, f]) => [k, f.langs]));
   assert.deepEqual(langs, {
-    deva: ['hi', 'mr', 'ne', 'sa'], arab: ['ar', 'fa', 'ur'],
+    deva: ['hi', 'mr', 'ne', 'sa'], arab: ['ar', 'fa'],
     beng: ['bn', 'as'], taml: ['ta'], telu: ['te'], gujr: ['gu'], knda: ['kn'], orya: ['or'], mlym: ['ml'], guru: ['pa'],
+    aran: ['ur'],
   });
   const rows = manifest();
   const keys = Object.keys(fonts);
@@ -307,11 +321,13 @@ test('SCRIPT_FONTS: every script face, its languages, the preview\'s range, a le
     assert.deepEqual(sf.faces.map((fc) => fc.file), F.epub, `${k}: regular and bold`);
     assert.deepEqual(sf.faces.map((fc) => fc.weight), [400, 700]);
     for (const fc of sf.faces) assert.equal(fc.sha256, rows.find((r) => r.file === `${F.dir}/${fc.file}`)?.sha256, `${fc.file}: the MANIFEST.tsv sha256`);
+    // Urdu's face is chosen by language alone: no letters pattern (its letters are Arabic script's), and it stands in for Amiri
+    if (k === 'aran') { assert.equal(sf.re, undefined); assert.equal((sf as unknown as { replaces: string }).replaces, 'arab'); continue; }
     // the pattern finds its own script's letter and no other script's, no Latin
     const hit = (re: RegExp, cp: number) => { re.lastIndex = 0; return re.test(String.fromCodePoint(cp)); };
     assert.ok(hit(sf.re, F.sample), `${k} finds U+${F.sample.toString(16)}`);
     assert.equal(sf.re.flags, 'g');
-    for (const other of keys.filter((x) => x !== k)) {
+    for (const other of keys.filter((x) => x !== k && x !== 'aran')) {
       const O = FACES.find((x) => x.family === fonts[other]!.family)!;
       assert.ok(!hit(sf.re, O.sample), `${k} does not count ${other}'s U+${O.sample.toString(16)}`);
     }
@@ -400,7 +416,7 @@ test('server EPUB: a Bengali book full of dandas embeds Noto Serif Bengali and n
   assertEmbeds(hi.files, 'deva', 'hi');
   /* every Indic face's range (the preview's, and the embedded face's) carries the danda, so that face draws it;
      each TTF and WOFF2 maps U+0964/U+0965 to a glyph (cmap read 2026-11-28, .superpowers/script-fonts-report.md) */
-  for (const F of FACES.slice(1)) {
+  for (const F of STACK_FACES.slice(1)) {
     const sf = Object.values(studioScriptFonts.fonts).find((x) => x.family === F.family)!;
     assert.ok(ranges(sf.range).some(([lo, hi2]) => lo <= 0x0964 && hi2 >= 0x0965), `${F.family}: its range carries U+0964–0965`);
   }
@@ -408,7 +424,7 @@ test('server EPUB: a Bengali book full of dandas embeds Noto Serif Bengali and n
 
 /* The script faces in the stack follow the book: its own Indic script's face first, the rest in the default order
    (so a Bengali danda, which Devanagari and Bengali both cover, is drawn by Noto Serif Bengali). */
-const DEFAULT_SCRIPTS = ['Noto Serif Devanagari', 'Amiri', ...FACES.slice(2).map((F) => F.family)];
+const DEFAULT_SCRIPTS = ['Noto Serif Devanagari', 'Amiri', ...STACK_FACES.slice(2).map((F) => F.family)];
 const stackOf = (fams: string[]) => fams.map((f) => `'${f}'`).join(', ');
 /** Every font-family list in a stylesheet that names the script faces, as written. */
 const scriptStacksIn = (css: string) => [...css.matchAll(/font-family: ([^;}]*'Noto Serif Devanagari'[^;}]*)/g)].map((m) => m[1]!);
@@ -429,6 +445,48 @@ test('server EPUB: the stylesheet\'s script faces follow the book — Bengali fi
     assert.ok(stacks.length > 0, `${lang}: the stylesheet names the script faces`);
     for (const s of stacks) assert.ok(s.includes(want), `${lang}: ${s}`);
   }
+});
+
+/* Urdu's own face (V, 2026-11-28). Arabic, Persian and Urdu share one script, so the face is the LANGUAGE's choice:
+   an Urdu book (tests/fixtures/epub-parity/books/urdu.json: Ghalib, ghazal 161, from Urdu Wikisource rev 142,
+   public domain) is set in Noto Nastaliq Urdu and carries it instead of Amiri; an Arabic or Persian book, and a
+   Latin book with an Arabic-script passage, keep Amiri and never name Nastaliq. */
+test('server EPUB: an Urdu book embeds Noto Nastaliq Urdu instead of Amiri and its stacks lead with it; Arabic, Persian and Latin books never name it', async () => {
+  const ur = await serverEpub(fixtureBook('urdu.json'));
+  assert.deepEqual(ur.notes, []);
+  assertEmbeds(ur.files, 'aran', 'ur');
+  const urCss = ur.files.find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content;
+  const urStacks = [...urCss.matchAll(/font-family: ([^;}]*'Noto Nastaliq Urdu'[^;}]*)/g)].map((m) => m[1]!);
+  assert.ok(urStacks.length > 0, 'ur: the stylesheet names Noto Nastaliq Urdu');
+  for (const s of urStacks) assert.ok(s.includes(stackOf(['Noto Nastaliq Urdu', ...DEFAULT_SCRIPTS])), `ur: ${s}`);
+  const fa = { ...fixtureBook('rtl-arabic.json'), meta: { ...fixtureBook('rtl-arabic.json').meta, language: 'fa' } };
+  for (const [lang, book, key] of [['ar', fixtureBook('rtl-arabic.json'), 'arab'], ['fa', fa, 'arab'], ['en', englishBook('كان حارس المنارة العجوز يصعد كل صباح الدرجات الحجرية'), 'arab']] as const) {
+    const { files, notes } = await serverEpub(book);
+    assert.deepEqual(notes, []);
+    assertEmbeds(files, key, lang);
+    assert.ok(!files.find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content.includes('Nastaliq'), `${lang}: never names Nastaliq`);
+  }
+});
+
+/* Nastaliq needs more leading than a Latin theme gives: in Chromium, the Urdu fixture's print interior at the theme's
+   1.55 put ink of one line into the next (7 device px overlapping over 7 lines; 2 px at 1.8; none from 1.9; 2.0 leaves
+   clear air: .superpowers report). An Urdu book's leading is at least 2; every other book keeps its theme's. */
+test('server EPUB: an Urdu book\'s running text has a line-height of at least 2; Arabic and Hindi books keep the theme\'s', async () => {
+  const bodyLh = async (book: unknown) => {
+    const { files } = await serverEpub(book);
+    const css = files.find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content;
+    const m = /font-family: [^;]*; font-size: [^;]*; line-height: ([0-9.]+);/.exec(css);
+    assert.ok(m, 'the body rule carries a line-height');
+    return Number(m[1]);
+  };
+  const ur = fixtureBook('urdu.json');
+  assert.equal(ur.theme.lineHeight, 1.55);
+  assert.equal(await bodyLh(ur), 2);
+  const tall = fixtureBook('urdu.json');
+  tall.theme.lineHeight = 2.3;
+  assert.equal(await bodyLh(tall), 2.3, 'a theme already looser than 2 is kept');
+  assert.equal(await bodyLh(fixtureBook('rtl-arabic.json')), 1.55);
+  assert.equal(await bodyLh(fixtureBook('hindi.json')), 1.55);
 });
 
 test('server EPUB: a Latin-only book embeds no script face', async () => {

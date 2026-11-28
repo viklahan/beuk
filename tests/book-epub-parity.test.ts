@@ -120,6 +120,7 @@ for (const [rel, file] of [
   ['epub-parity/books/hindi.json', 'notoserifdevanagari/Noto_Serif_Devanagari-normal-400.ttf'],
   ['epub-parity/books/bengali.json', 'notoserifbengali/Noto_Serif_Bengali-normal-400.ttf'],
   ['epub-parity/books/tamil.json', 'notoseriftamil/Noto_Serif_Tamil-normal-400.ttf'],
+  ['epub-parity/books/urdu.json', 'notonastaliqurdu/Noto_Nastaliq_Urdu-normal-400.ttf'],
 ] as const) {
   test(`fonts: ${rel} embeds its script face byte-identical to client/assets/fonts (MANIFEST.tsv sha256)`, async () => {
     const { entries, notes } = await zipOf(rel);
