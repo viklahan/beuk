@@ -10,8 +10,9 @@ export {
   unwrapBackup, BookImportError, META, HISTORY_MODE, HISTORY_POOL_KEYS, BLOB_GRACE_MS, historyPoolKeys,
 } from './model.js';
 export type { ImportResult, TextWarning } from './model.js';
+export type { PendingMode } from './sections.js';
 export {
-  SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, escKey, BookExportError, fragmentText, sectionPlain, sectionKeys, sectionByKey,
+  SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, PENDING, escKey, BookExportError, fragmentText, sectionPlain, sectionKeys, sectionByKey,
   sectionAt, sectionList, sectionsCount, sectionHasBody, sectionMapHasBody, sectionFields, keyOfId, sectionTypes, placeOrder, insertSectionsAt, removeSection, moveSection,
   setSectionOrder, observeSections,
 } from './sections.js';

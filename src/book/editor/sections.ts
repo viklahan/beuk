@@ -160,12 +160,20 @@ export function fragmentText(frag: Y.XmlFragment, where = 'section'): string {
   return toText(yXmlFragmentToProseMirrorRootNode(frag, bookSchema));
 }
 
+/** The field a display read (`pending: 'mark'`) puts on a section whose text has not arrived, in place of its
+ *  `content`. Never part of book format: a writer refuses a section carrying it (studio chop.ts writeFields). */
+export const PENDING = 'pending';
+/** How a read meets a section whose text has not arrived: 'refuse' (the default: BookExportError, never an empty
+ *  chapter) or 'mark' (a DISPLAY read: the section's fields, no `content`, and PENDING: true). */
+export type PendingMode = 'refuse' | 'mark';
+
 /** One section as book-format v1 (what exportBook writes for it): its fields, and its text read from its body doc,
  *  at the place the TEXT marker holds. Throws BookExportError naming `where` when the section's body is not attached
- *  or not known yet (its text has not arrived: never an empty chapter), when its map holds both the marker and a
+ *  or not known yet (its text has not arrived: never an empty chapter) — unless `pending` is 'mark' (a display read:
+ *  that section comes back with its fields, no content, and PENDING: true) —, when its map holds both the marker and a
  *  stored `content` (which one is the text cannot be told: never export the wrong one), or when the marker is not
  *  `true` (a broken write). Reads only. */
-export function sectionPlain(spine: Y.Doc, key: string, where = 'section'): unknown {
+export function sectionPlain(spine: Y.Doc, key: string, where = 'section', pending: PendingMode = 'refuse'): unknown {
   const s = secsOf(spine).get(key);
   if (!(s instanceof Y.Map)) return plain(s);
   const body = sectionMapHasBody(s);
@@ -175,7 +183,11 @@ export function sectionPlain(spine: Y.Doc, key: string, where = 'section'): unkn
   for (const [sk, v] of s.entries()) {
     if (sk === TEXT) {
       const doc = bodyDoc(spine, key);
-      if (!doc || !isBodyKnown(doc)) throw new BookExportError(`${where}: its text has not arrived`);
+      if (!doc || !isBodyKnown(doc)) {
+        if (pending !== 'mark') throw new BookExportError(`${where}: its text has not arrived`);
+        setOwn(o, PENDING, true);
+        continue;
+      }
       setOwn(o, 'content', fragmentText(doc.getXmlFragment(BODY_ROOT), where));
     } else setOwn(o, unescKey(sk), plain(v));
   }

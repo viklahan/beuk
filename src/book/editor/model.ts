@@ -3,7 +3,7 @@ import { readBook, type ReadResult } from '../read.js';
 import { attachBody, bodyDoc, bodyEntries, isBodyKnown } from './bodies.js';
 import { combineHistory, splitHistory, type StoredEntry } from './historyStore.js';
 import { BLOB_MARKS, BLOB_ORIGIN, BLOBS, PIC_REF, isPicRef, packValue, unpackValue } from './pics.js';
-import { BookExportError, LAYOUT, MODEL, insertSectionsAt, sectionKeys, sectionPlain } from './sections.js';
+import { BookExportError, LAYOUT, MODEL, insertSectionsAt, sectionKeys, sectionPlain, type PendingMode } from './sections.js';
 import { LIST, MISSING, absentContainer, applyChange, deepEqual, fromStored, toStored } from './values.js';
 
 /* BEUK:editor-model — a book as a spine Y.Doc plus one Y.Doc per chapter body (model v3, Agora Part 0B).
@@ -45,7 +45,8 @@ import { LIST, MISSING, absentContainer, applyChange, deepEqual, fromStored, toS
    A v1 or v2 Y.Doc (one doc per book) is read by v2.ts, frozen, for the migration only. */
 
 export const META = 'meta';
-export { SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, escKey, BookExportError, fragmentText, sectionPlain } from './sections.js';
+export { SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, PENDING, escKey, BookExportError, fragmentText, sectionPlain } from './sections.js';
+export type { PendingMode } from './sections.js';
 export { BLOBS, BLOB_MARKS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
 /** `layout.history`: 'split' (one stored element per snapshot) or 'whole' (the pair as two JSON values). */
 export const HISTORY_MODE = 'history';
@@ -291,8 +292,9 @@ export function importBook(doc: unknown, spine: Y.Doc = new Y.Doc()): ImportResu
 
 /** The spine (and its bodies) -> a book-format v1 document (the `book` of a backup), keys in the order the book had
  *  them. Throws BookExportError('sections[i]: its text has not arrived') for a section whose body is not attached or
- *  not known. Reads only: an export never changes a doc. */
-export function exportBook(spine: Y.Doc): Rec {
+ *  not known — unless `opts.pending` is 'mark': a DISPLAY read, never a copy that leaves the tab, where such a section
+ *  comes back with its fields, no content, and PENDING: true (sections.ts). Reads only: an export never changes a doc. */
+export function exportBook(spine: Y.Doc, opts: { pending?: PendingMode } = {}): Rec {
   const meta = spine.getMap<unknown>(META);
   const order = spine.getMap<unknown>(LAYOUT).get('keys');
   const keys = Array.isArray(order) ? order.filter((k): k is string => typeof k === 'string') : [];
@@ -304,7 +306,7 @@ export function exportBook(spine: Y.Doc): Rec {
   const out: Rec = {};
   for (const k of keys) {
     if (k === 'sections') {
-      setOwn(out, k, sectionKeys(spine).map((sk, i) => sectionPlain(spine, sk, `sections[${i}]`)));
+      setOwn(out, k, sectionKeys(spine).map((sk, i) => sectionPlain(spine, sk, `sections[${i}]`, opts.pending)));
     } else if (PAIR.includes(k)) {
       const v = pair[k as keyof typeof pair];
       if (v !== MISSING) setOwn(out, k, unpackValue(spine, v));
