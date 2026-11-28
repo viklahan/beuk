@@ -276,7 +276,18 @@ test('l10n book: the detector, its function words and the script faces name only
     assert.ok(LANG_PACKS[c], `STOPWORDS.${c} has no LANG_PACKS entry`);
     assert.ok(named.has(c), `STOPWORDS.${c} is never offered to the detector as a candidate`);
   }
+  /* Script faces shipped ahead of their book language (V, 2026-11-28): the face is
+     embedded today by the text rule (SCRIPT_MIN_CHARS letters of the script); the
+     language joins LANG_PACKS on a later branch. Each entry must still lack its
+     language — when the language lands, its entry here goes. */
+  const AWAITING_LANG: Record<string, string[]> = { telu: ['te'], gujr: ['gu'], knda: ['kn'], orya: ['or'], mlym: ['ml'], guru: ['pa'] };
+  assert.deepEqual(Object.keys(AWAITING_LANG).filter((k) => !SCRIPT_FONTS[k]), [], 'AWAITING_LANG names a script SCRIPT_FONTS no longer has');
   for (const [script, f] of Object.entries(SCRIPT_FONTS)) {
+    if (AWAITING_LANG[script]) {
+      assert.deepEqual(f.langs, AWAITING_LANG[script], `SCRIPT_FONTS.${script}: the languages it waits for`);
+      assert.ok(!f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script}: ${f.langs.join(', ')} is a book language now — drop it from AWAITING_LANG`);
+      continue;
+    }
     // A face may cover languages Beuk does not list yet (Nepali and Sanskrit share Devanagari with Hindi and Marathi).
     assert.ok(f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script} covers no book language at all`);
   }

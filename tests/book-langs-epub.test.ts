@@ -84,14 +84,14 @@ test('epub: an Assamese book embeds exactly what a Bengali book does, and no Ben
   const bn = await epubOf('bn', 'ঢাকা');
   assert.deepEqual(as.notes, []);
   assert.deepEqual(as.fonts, bn.fonts, 'the two behave alike');
-  /* Observed 2026-11-28, before this change and not changed by it: Bengali and Assamese end their
-     sentences with the danda (।, U+0964), which Unicode puts in the Devanagari block and shares across
-     the Indic scripts. SCRIPT_FONTS.deva counts it as Devanagari, so a Bengali-script book with
-     SCRIPT_MIN_CHARS (20) dandas or more carries Noto Serif Devanagari, though it has not one Devanagari
-     letter. Reported to V; until it is decided, this pins today's behaviour rather than hiding it. */
+  /* Bengali and Assamese end their sentences with the danda (।, U+0964), which Unicode puts in the
+     Devanagari block and shares across the Indic scripts. Before feat/indic-script-fonts the danda
+     counted as Devanagari, so a Bengali-script book with SCRIPT_MIN_CHARS (20) dandas carried Noto Serif
+     Devanagari and no face of its own. Now the danda decides no script and the Bengali-Assamese script
+     has its own face: an Assamese book carries Noto Serif Bengali, and nothing else. */
   const pages = as.entries.filter((e) => /^OEBPS\/Text\/.*\.xhtml$/.test(e.name)).map((e) => e.data.toString('utf8')).join('');
   const dandas = (pages.match(/।/g) ?? []).length;
   assert.doesNotMatch(pages, /[ऀ-ॣ०-ॿ]/, 'no Devanagari letter or digit in the Assamese book: only the shared danda');
   assert.ok(dandas >= 20, `${dandas} dandas in the Assamese book`);
-  assert.deepEqual(as.fonts.map(([n]) => n), ['OEBPS/Fonts/Noto_Serif_Devanagari-normal-400.ttf', 'OEBPS/Fonts/Noto_Serif_Devanagari-normal-700.ttf'], 'the Devanagari face the dandas pull in, and no other');
+  assert.deepEqual(as.fonts.map(([n]) => n), ['OEBPS/Fonts/Noto_Serif_Bengali-normal-400.ttf', 'OEBPS/Fonts/Noto_Serif_Bengali-normal-700.ttf'], 'its own Bengali-Assamese face, and no Devanagari');
 });
