@@ -12,7 +12,7 @@ import { installStandIns, type Rec } from './across-fixture';
 /* BEUK:scriptfonts — the print interior's font stacks follow the book (1.0's buildPrintHtml, through print's own
    module): the face of the book's own Indic script leads the script faces, the others follow in the default order.
    The print renderer's Chromium picks, per character, the first family in the stack that has it, so for a mark several
-   faces cover (the danda U+0964/5) the stack order decides the face. A Hindi, Arabic or Latin book keeps the default. */
+   faces cover (the danda U+0964/5) the stack order decides the face. An Arabic-script book (ar, fa, ur) leads with Amiri; a Hindi or Latin book keeps the default. */
 
 type Api = PrintClosure['api'] & Rec;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -51,7 +51,9 @@ describe('print interior: the script faces follow the book', () => {
     ['ta', lead('Noto Serif Tamil'), 'மனிதக் குடும்பத்தினைச் சேர்ந்த யாவரதும்'],
     ['pa', lead('Noto Serif Gurmukhi'), 'ਜਦ ਕਿ ਮਨੁੱਖੀ ਪਰਿਵਾਰ ਦੇ ਸਾਰੇ ਮੈਂਬਰਾਂ।'],
     ['hi', stackOf(DEFAULT), 'उस सुबह समुद्र शांत था।'],
-    ['ar', stackOf(DEFAULT), 'كان حارس المنارة العجوز'],
+    ['ar', lead('Amiri'), 'كان حارس المنارة العجوز'],
+    ['fa', lead('Amiri'), 'می‌خواهم کتاب‌ها را بخوانم'],
+    ['ur', lead('Amiri'), 'یہ کتاب میری ہے'],
     ['en', stackOf(DEFAULT), 'The keeper climbed the stone steps.'],
   ] as const) {
     it(`${lang}: every stack in the print HTML lists the script faces as ${want.split(',')[0]} first`, async () => {

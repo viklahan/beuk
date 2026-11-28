@@ -19988,15 +19988,16 @@
          (fonts-scripts.css; installed in the print renderer; embedded in
          an EPUB that needs them). A mark several of them cover (the
          danda, ZWJ/ZWNJ, U+25CC) is drawn by the first that has it, so
-         the stack follows the book: the face of its own Indic script
-         leads the script faces (a Bengali or Assamese book: Noto Serif
-         Bengali, then the rest in SCRIPT_STACK's order), and a Hindi,
-         Arabic-script or Latin book keeps SCRIPT_STACK as it is. One
-         stack for the preview, the print interior and the EPUB. */
+         the stack follows the book: the face of its own script leads
+         the script faces (a Bengali or Assamese book: Noto Serif
+         Bengali; an Arabic, Persian or Urdu book: Amiri, so a ZWNJ in
+         a word never switches face; then the rest in SCRIPT_STACK's
+         order), and a Hindi or Latin book keeps SCRIPT_STACK as it is.
+         One stack for the preview, the print interior and the EPUB. */
       const SCRIPT_STACK = "'Noto Serif Devanagari', 'Amiri', 'Noto Serif Bengali', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Serif Gujarati', 'Noto Serif Kannada', 'Noto Serif Oriya', 'Noto Serif Malayalam', 'Noto Serif Gurmukhi'";
       function scriptStack() {
         const lang = state && state.meta ? String(state.meta.language || "").split("-")[0] : "";
-        const own = lang ? Object.keys(SCRIPT_FONTS).find((k) => k !== "arab" && SCRIPT_FONTS[k].langs.indexOf(lang) !== -1) : null;
+        const own = lang ? Object.keys(SCRIPT_FONTS).find((k) => SCRIPT_FONTS[k].langs.indexOf(lang) !== -1) : null;
         if (!own) return SCRIPT_STACK;
         const lead = "'" + SCRIPT_FONTS[own].family + "'";
         return [lead].concat(SCRIPT_STACK.split(", ").filter((x) => x !== lead)).join(", ");

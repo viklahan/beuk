@@ -396,14 +396,15 @@ const DEFAULT_SCRIPTS = ['Noto Serif Devanagari', 'Amiri', ...FACES.slice(2).map
 const stackOf = (fams: string[]) => fams.map((f) => `'${f}'`).join(', ');
 /** Every font-family list in a stylesheet that names the script faces, as written. */
 const scriptStacksIn = (css: string) => [...css.matchAll(/font-family: ([^;}]*'Noto Serif Devanagari'[^;}]*)/g)].map((m) => m[1]!);
-test('server EPUB: the stylesheet\'s script faces follow the book — Bengali first for a Bengali book, the default for Hindi and Latin books', async () => {
+test('server EPUB: the stylesheet\'s script faces follow the book — Bengali first for a Bengali book, Amiri first for Arabic and Persian, the default for Hindi and Latin books', async () => {
   const lead = (fam: string) => stackOf([fam, ...DEFAULT_SCRIPTS.filter((f) => f !== fam)]);
   const cases: [string, unknown, string][] = [
     ['bn', fixtureBook('bengali.json'), lead('Noto Serif Bengali')],
     ['ta', fixtureBook('tamil.json'), lead('Noto Serif Tamil')],
     ['hi', fixtureBook('hindi.json'), stackOf(DEFAULT_SCRIPTS)],
     ['en', englishBook('nothing but English here.'), stackOf(DEFAULT_SCRIPTS)],
-    ['ar', fixtureBook('rtl-arabic.json'), stackOf(DEFAULT_SCRIPTS)],
+    ['ar', fixtureBook('rtl-arabic.json'), lead('Amiri')],
+    ['fa', { ...fixtureBook('rtl-arabic.json'), meta: { ...fixtureBook('rtl-arabic.json').meta, language: 'fa' } }, lead('Amiri')],
   ];
   for (const [lang, book, want] of cases) {
     const { files } = await serverEpub(book);
