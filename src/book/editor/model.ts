@@ -159,8 +159,10 @@ const PAIR: readonly string[] = [HISTORY, HISTORY_POOL];
 const DEFAULT_POOL_KEYS: readonly string[] = ['images', 'fonts', 'covers'];
 
 type Pair = { h: unknown; p: unknown };
-/** The stored element of one snapshot: its id, and the snapshot with its own pool as one JSON value. */
-const wrap = (entries: readonly StoredEntry[]): Rec[] => entries.map((e) => ({ id: e.entry.id, snap: [e] }));
+/** The stored element of each snapshot: its id, and the snapshot with its own pool as one JSON value, pictures named.
+ *  With `write`, a picture whose bytes are not stored yet is added to `blobs`; one already stored is not set again. */
+const wrap = (ydoc: Y.Doc, entries: readonly StoredEntry[], write: boolean): Rec[] =>
+  entries.map((e) => ({ id: e.entry.id, snap: [packValue(ydoc, e, write)] }));
 const isStoredEntry = (v: unknown): v is StoredEntry => isRec(v) && isRec(v.entry) && isRec(v.pool);
 const sameList = (a: unknown, b: readonly string[]): boolean => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -192,39 +194,43 @@ function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
 
 /** Write the History pair `a` (the writer's base was `b`). Call inside a transaction.
  *
- *  Two kinds of write, so that two writers at once always end on ONE writer's pair (ruling R12):
- *  - in place (merges): the store and the writer's base are split and the pool key order does not change. Only the
- *    snapshots that changed are written, through the door; nothing else (no layout key) is touched.
- *  - a replacement (one writer wins): anything else (going whole, coming back to split, a base that did not split, a
- *    new pool key order). It SETS every key the pair is read from, every time: meta.history, meta.historyPool,
- *    layout.history and layout.historyPoolKeys. Two concurrent replacements set the same keys from the same base,
- *    and Yjs settles concurrent sets of a key the same way for every key (by client id), so the write that wins
- *    meta.history wins the other three too. A replacement racing an in-place write wins meta.history (a set beats
- *    edits inside the value it replaces), and the in-place write touched no other key. A pair value a replacement has
- *    no value for is SET to an absent container (it reads as missing), never deleted: a delete would lose to a
- *    concurrent set by the losing writer, leaving its value beside the winner's. (The pool key order is deleted in
- *    whole mode: it is read only in split mode, where the winner always set it.)
- *  The stored shape (a keyed list map is split) decides how the pair is read, and always agrees with layout.history. */
+ *  - In place, whenever the store is split and `a` splits (rulings R12, R14): only the snapshots that changed are
+ *    written, through the door, against the writer's base when it splits, else against the store as it is now (a
+ *    writer that read the book while it was whole). A new pool key order is one more in-place write
+ *    (layout.historyPoolKeys). So two writers who each take a snapshot at once both keep theirs, the first snapshot
+ *    after a shelf round trip (a new pool key order) included; the key order itself is one writer's (one JSON value).
+ *  - A replacement only when the mode changes (split <-> whole): it SETS every key the pair is read from, every time:
+ *    meta.history, meta.historyPool, layout.history, and the pool key order in split mode. Two concurrent replacements
+ *    set the same keys from the same base, and Yjs settles concurrent sets of a key the same way for every key (by
+ *    client id), so the write that wins meta.history wins the others too. A replacement racing an in-place write wins
+ *    meta.history (a set beats edits inside the value it replaces) and layout.history (the in-place write never sets
+ *    it). A pair value a replacement has no value for is SET to an absent container (it reads as missing), never
+ *    deleted: a delete would lose to a concurrent set by the losing writer, leaving its value beside the winner's. The
+ *    pool key order is deleted in whole mode: it is read only in split mode, where every split store's writer set it.
+ *  The stored shape (a keyed list map is split) decides how the pair is read, and agrees with layout.history.
+ *
+ *  Pictures: a snapshot's pool and the whole-mode pair are named WITHOUT setting stored bytes again (no `fresh`): a
+ *  History write would otherwise send every picture it pools, every time (8.3x the blobs budget log in whole mode, the
+ *  whole pool per new snapshot in split mode). keepReferencedBlobs keeps those bytes when a concurrent collect drops
+ *  them (ruling R13). */
 function writeHistory(ydoc: Y.Doc, b: Pair, a: Pair): void {
   const meta = ydoc.getMap<unknown>(META);
   const layout = ydoc.getMap<unknown>(LAYOUT);
   const sa = a.h === MISSING || a.p === MISSING ? null : splitHistory(a.h, a.p);
   if (!sa) {
     for (const [k, v] of [[HISTORY, a.h], [HISTORY_POOL, a.p]] as const)
-        // not `fresh`: a whole-mode pair is rewritten whole on every History write, and setting every pooled
-      // picture's bytes again each time is what `blobs` exists to avoid (measured 8.3x the update log). The
-      // consequence is a stated limit (ENGINEERING.md, Task 12): see the Task 4 defects section of task-3-report.md.
       meta.set(k, v === MISSING ? absentContainer('object') : packValue(ydoc, structuredClone(v), true));
     layout.set(HISTORY_MODE, 'whole');
-    // no pool key order in whole mode. A delete is safe here: the key is read only in split mode, and a split
-    // replacement that wins meta.history also sets this key, and a set beats a concurrent delete.
     if (layout.has(HISTORY_POOL_KEYS)) layout.delete(HISTORY_POOL_KEYS);
     return;
   }
-  const sb = b.h === MISSING || b.p === MISSING ? null : splitHistory(b.h, b.p);
-  const after = wrap(sa.entries);
-  if (isSplitStore(meta.get(HISTORY)) && sb && sameList(layout.get(HISTORY_POOL_KEYS), sa.poolKeys)) {
-    applyChange(ydoc, meta, HISTORY, wrap(sb.entries), after, HISTORY);
+  const after = wrap(ydoc, sa.entries, true);
+  const cur = meta.get(HISTORY);
+  if (isSplitStore(cur)) {
+    const sb = b.h === MISSING || b.p === MISSING ? null : splitHistory(b.h, b.p);
+    const before = sb ? wrap(ydoc, sb.entries, false) : fromStored(cur);
+    applyChange(ydoc, meta, HISTORY, before, after, HISTORY);
+    if (!sameList(layout.get(HISTORY_POOL_KEYS), sa.poolKeys)) layout.set(HISTORY_POOL_KEYS, sa.poolKeys);
     return;
   }
   meta.set(HISTORY, toStored(ydoc, after, HISTORY));
@@ -417,6 +423,37 @@ export function picRefsInMeta(ydoc: Y.Doc): Set<string> {
     if (p !== MISSING) walk(p);
   }
   return seen;
+}
+
+/** Keep a picture's bytes while the book names it (ruling R13). When an entry of `blobs` is deleted (by a local
+ *  collect, or by a collect another tab or device made, arriving in an update) while a value of the book still names
+ *  it (a live value, a split History snapshot's own pool, the whole-mode pair), the entry is set again from the
+ *  deletion event's old value, in its own transaction under BLOB_ORIGIN (housekeeping, never a writer's edit).
+ *
+ *  Why: a collect deletes what nothing names in ITS state. A writer that named the same picture at the same moment
+ *  (a snapshot pooling it, a whole-mode History pair that wins) is not in that state, so after the merge the picture
+ *  would be named without bytes. The doc that names it sees the delete arrive and still holds the bytes then: Yjs
+ *  calls observers before it frees deleted content. The repair is a set the deleter never saw, so it survives, and it
+ *  reaches the deleter like any update. Two docs repairing at once set one key twice; Yjs keeps one, and the
+ *  overwritten one is an update, not a delete, so no repair answers a repair.
+ *
+ *  The window: until the repair arrives, a doc that received the name before the repair (not the delete) reads the
+ *  picture as its name. A live picture add does not wait on this: its write sets the bytes itself (pics.ts `fresh`).
+ *
+ *  REQUIRED: the device store installs this on every spine doc it opens (Agora Part 0B, Task 5), for as long as the
+ *  doc is open. Returns the unsubscribe. */
+export function keepReferencedBlobs(ydoc: Y.Doc): () => void {
+  const blobs = ydoc.getMap<unknown>(BLOBS);
+  const on = (e: Y.YMapEvent<unknown>): void => {
+    const lost: [string, unknown][] = [];
+    for (const [k, ch] of e.changes.keys) if (ch.action === 'delete' && ch.oldValue !== undefined) lost.push([k, ch.oldValue]);
+    if (!lost.length) return;
+    const named = picRefsInMeta(ydoc);
+    const back = lost.filter(([k]) => named.has(k) && !blobs.has(k));
+    if (back.length) ydoc.transact(() => back.forEach(([k, v]) => blobs.set(k, v)), BLOB_ORIGIN);
+  };
+  blobs.observe(on);
+  return () => blobs.unobserve(on);
 }
 
 /** Let go of every stored picture no value names any more; never one still named anywhere. Returns how many went. */

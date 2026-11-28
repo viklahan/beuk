@@ -6,7 +6,8 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { fixturePath } from './book-fixtures.js';
 import { toDoc } from '../src/book/editor/convert.js';
 import {
-  BLOBS, LAYOUT, applyBookState, collectBlobs, encodeBookState, exportBook, getMetaValue, importBook, setMetaValue, writeChanges,
+  BLOBS, BLOB_ORIGIN, LAYOUT, applyBookState, collectBlobs, encodeBookState, exportBook, getMetaValue, importBook, keepReferencedBlobs,
+  setMetaValue, writeChanges,
 } from '../src/book/editor/model.js';
 import { bodyFragment } from '../src/book/editor/bodies.js';
 import { sectionByKey, sectionKeys } from '../src/book/editor/sections.js';
@@ -60,6 +61,12 @@ function settle(a: Y.Doc, b: Y.Doc, opts: { relaxed?: boolean } = {}): Rec {
 const get = (d: Y.Doc, k: string): any => getMetaValue(d, k);
 const secMap = (d: Y.Doc, i: number): Y.Map<unknown> => sectionByKey(d, sectionKeys(d)[i]!) as Y.Map<unknown>;
 const snap = (id: string, chopDoc: Rec): Rec => ({ id, name: '', auto: null, at: '2026-11-28T00:00:00.000Z', words: 3, chopDoc });
+/** Install keepReferencedBlobs on each doc, as Task 5's store does on every spine it opens (R13). */
+const guard = (...ds: Y.Doc[]): void => ds.forEach((d) => void keepReferencedBlobs(d));
+/** Every picture the export names has its bytes: no "beuk-pic:" name is left in it. */
+const noDanglingNames = (out: Rec, what: string): void => {
+  assert.equal(JSON.stringify(out).includes('"beuk-pic:'), false, `${what}: every named picture reads with its bytes`);
+};
 
 /* ---- settings ---- */
 
@@ -159,8 +166,9 @@ test('a picture added in A while B removes another and collects: A\'s picture an
 
 test('HOLE (fixed): A adds the very picture B removes and collects at once; A\'s picture keeps its bytes on both docs, in both client orders', () => {
   // A's write names bytes that are already in blobs; B's collect (nothing names them in B's state, so it is right for
-  // B) deletes them at the same moment. A write that puts a picture's name into a new entry sets the picture's bytes
-  // again in the same transaction: a new blobs entry B's delete never saw, so it outlives that delete.
+  // B) deletes them at the same moment. A live write that puts a picture's name into a new entry sets the picture's
+  // bytes again in the same transaction: a new blobs entry B's delete never saw, so it outlives that delete, with no
+  // window (the test of keepReferencedBlobs' window below shows why this re-send stays for live adds).
   for (const [ca, cb] of [[1, 2], [2, 1]] as const) {
     const book = fixture('reads-you.json');
     book.images = [img('old', PIC1)];
@@ -170,6 +178,7 @@ test('HOLE (fixed): A adds the very picture B removes and collects at once; A\'s
     const b = new Y.Doc();
     b.clientID = cb;
     applyBookState(b, encodeBookState(a));
+    guard(a, b); // as the store will (R13); the live add's own write already carries the bytes
     let sent = 0;
     const count = (u: Uint8Array) => (sent += u.byteLength);
     a.on('update', count);
@@ -196,13 +205,51 @@ test('HOLE (fixed): A adds the very picture B removes and collects at once; A\'s
   }
 });
 
-test('WHOLE-MODE PICTURE LIMIT (pinned, reported): a whole-mode History write keeping a pooled picture races a write that drops it and a collect; when the whole pair wins, that picture is named without its bytes', () => {
-  // The one place HOLE's fix does not reach. A whole-mode pair is rewritten whole on every History write, and its
-  // pictures' bytes are NOT set again with it (that would put every pooled picture into the update log on every
-  // History write: 8.3x the log in the blobs budget test). So: A takes a snapshot in a whole-mode book (its pair still
-  // names the pool picture "unused"); B drops "unused" from the pool (the pair now splits, B's write replaces it) and
-  // collects its bytes. The pair that wins is decided by client id: when it is A's, "unused" is named and its bytes
-  // are gone; when it is B's, nothing names it. Stated, not fixed: for V / controller ruling.
+/* ---- keepReferencedBlobs (ruling R13): a blob deleted while still named is set again from the deletion's old value ---- */
+
+test('keepReferencedBlobs: a blob deleted while still named is set again from the deletion\'s old value, as housekeeping (BLOB_ORIGIN); a collected blob nothing names stays collected', () => {
+  const book = fixture('reads-you.json');
+  book.images = [img('live', PIC1), img('other', PIC2)];
+  const y = new Y.Doc();
+  importBook(book, y);
+  const off = keepReferencedBlobs(y);
+  const blobs = y.getMap<Rec>(BLOBS);
+  const origins: unknown[] = [];
+  const onTr = (tr: Y.Transaction) => origins.push(tr.origin);
+  y.on('afterTransaction', onTr);
+  // a local delete of a blob the book still names (a stray write): repaired at once, in its own housekeeping transaction
+  y.transact(() => blobs.delete(shaOf(PIC1)), 'a stray delete');
+  assert.deepEqual(origins, ['a stray delete', BLOB_ORIGIN]);
+  assert.equal(blobs.get(shaOf(PIC1))?.data, PIC1, 'the bytes, from the deletion\'s old value');
+  // a real collect: "other" leaves the book, its bytes go and stay gone (nothing names them)
+  origins.length = 0;
+  writeChanges(y, { images: get(y, 'images') }, { images: [img('live', PIC1)] });
+  assert.equal(collectBlobs(y), 1);
+  assert.equal(blobs.has(shaOf(PIC2)), false);
+  assert.deepEqual(origins, [null, BLOB_ORIGIN], 'the write, the collect; no repair');
+  assert.equal(exportBook(y).images[0].data, PIC1);
+  // a remote delete of a still-named blob: the old value is there when the update arrives
+  const other = new Y.Doc();
+  applyBookState(other, encodeBookState(y));
+  other.transact(() => other.getMap(BLOBS).delete(shaOf(PIC1)));
+  applyBookState(y, encodeBookState(other));
+  assert.equal(blobs.get(shaOf(PIC1))?.data, PIC1, 'repaired from the remote deletion\'s old value');
+  applyBookState(other, encodeBookState(y));
+  assert.equal(exportBook(other).images[0].data, PIC1, 'and the repair reaches the deleter');
+  // unsubscribed: no repair
+  off();
+  y.off('afterTransaction', onTr);
+  y.transact(() => blobs.delete(shaOf(PIC1)));
+  assert.equal(blobs.has(shaOf(PIC1)), false);
+});
+
+test('WHOLE-MODE PICTURE LIMIT (fixed by keepReferencedBlobs, R13): a whole-mode History write keeping a pooled picture races a write that drops it and a collect; the picture keeps its bytes, in both client orders', () => {
+  // A whole-mode pair is rewritten whole on every History write, and its pictures' bytes are not set again with it
+  // (that would put every pooled picture into the update log on every History write: 8.3x the log in the blobs budget
+  // test). A takes a snapshot in a whole-mode book (its pair still names the pool picture "unused"); B drops "unused"
+  // from the pool (the pair now splits, B's write replaces it) and collects its bytes. When A's pair wins (A has the
+  // higher client id), "unused" is named: A's keepReferencedBlobs, receiving B's delete, sets the bytes again from the
+  // deletion's old value, and that repair reaches B. When B's pair wins, nothing names it and it stays collected.
   const results: string[] = [];
   for (const [ca, cb] of [[2, 1], [1, 2]] as const) {
     const a = new Y.Doc();
@@ -211,6 +258,7 @@ test('WHOLE-MODE PICTURE LIMIT (pinned, reported): a whole-mode History write ke
     const b = new Y.Doc();
     b.clientID = cb;
     applyBookState(b, encodeBookState(a));
+    guard(a, b);
     assert.equal(a.getMap(LAYOUT).get('history'), 'whole');
     const h0 = get(a, 'history'), p0 = get(a, 'historyPool');
     writeChanges(a, { history: h0 }, { history: [...h0, snap('s3', { sections: [], images: [{ ref: 'live' }] })] });
@@ -218,17 +266,160 @@ test('WHOLE-MODE PICTURE LIMIT (pinned, reported): a whole-mode History write ke
     assert.equal(b.getMap(LAYOUT).get('history'), 'split');
     assert.equal(collectBlobs(b), 1, 'B lets go of the picture its pair no longer names');
     const out = settle(a, b);
+    noDanglingNames(out, `clients ${ca}/${cb}`);
     const unused = (out.historyPool.images as Rec[]).find((i) => i.id === 'unused');
     if (ca > cb) {
       assert.ok(unused, `clients ${ca}/${cb}: A's whole pair wins`);
-      assert.equal(unused.data, 'beuk-pic:' + shaOf(PIC4), 'the limit: the pooled picture is named, its bytes are gone');
-      results.push('lost');
+      assert.equal(unused.data, PIC4, 'the pooled picture reads with its bytes');
+      for (const d of [a, b]) assert.ok(d.getMap(BLOBS).has(shaOf(PIC4)), 'its bytes are in blobs on both docs');
+      results.push('kept');
     } else {
       assert.equal(unused, undefined, `clients ${ca}/${cb}: B's pair wins; nothing names the picture`);
-      results.push('consistent');
+      for (const d of [a, b]) assert.equal(d.getMap(BLOBS).has(shaOf(PIC4)), false, 'and it stays collected');
+      results.push('collected');
     }
   }
-  assert.deepEqual(results, ['lost', 'consistent']);
+  assert.deepEqual(results, ['kept', 'collected']);
+});
+
+/** A split book whose History pool holds big pictures, every one named by snapshot s1 only. */
+function pooledBook(n: number): { book: Rec; pics: string[] } {
+  const pics = Array.from({ length: n }, (_v, i) => b64(`Pooled picture ${i}: an old cover, kept by History. `.repeat(1300)));
+  const book = fixture('reads-you.json');
+  book.images = [img('live', PIC1)];
+  book.history = [snap('s1', { sections: [], images: [{ ref: 'live' }, ...pics.map((_p, i) => ({ ref: 'old' + i, pool: i }))] })];
+  book.historyPool = { images: pics.map((p, i) => img('old' + i, p)), fonts: [], covers: [] };
+  return { book, pics };
+}
+
+/** Delete every snapshot, and the pool with them (the pair stays split: an empty History). */
+const dropAll = (d: Y.Doc, h0: Rec[]): void =>
+  void writeChanges(d, { history: h0, historyPool: get(d, 'historyPool') }, { history: [], historyPool: { images: [], fonts: [], covers: [] } });
+
+test('a new split-mode snapshot whose pooled pictures are already stored sends only their names (R13: no per-snapshot re-send)', () => {
+  const { book, pics } = pooledBook(4);
+  const y = new Y.Doc();
+  importBook(book, y);
+  assert.equal(y.getMap(LAYOUT).get('history'), 'split');
+  const total = pics.reduce((n, p) => n + p.length, 0);
+  let sent = 0;
+  y.on('update', (u: Uint8Array) => (sent += u.byteLength));
+  const h0 = get(y, 'history');
+  writeChanges(y, { history: h0 }, { history: [...h0, snap('s2', { sections: [], images: pics.map((_p, i) => ({ ref: 'old' + i, pool: i })) })] });
+  console.log(`# snapshot naming ${pics.length} pooled pictures (${total} bytes of base64): update ${sent} bytes`);
+  assert.ok(sent < 4000, `a snapshot pooling ${total} bytes of stored pictures sends ${sent} bytes`);
+  assert.equal(JSON.stringify(exportBook(y).historyPool.images.map((i: Rec) => i.data)), JSON.stringify(pics));
+});
+
+test('a snapshot race: A takes a snapshot naming a pooled picture while B deletes every snapshot naming it and collects; with keepReferencedBlobs the picture keeps its bytes, in both client orders', () => {
+  for (const [ca, cb] of [[1, 2], [2, 1]] as const) {
+    const { book, pics } = pooledBook(1);
+    const a = new Y.Doc();
+    a.clientID = ca;
+    importBook(book, a);
+    const b = new Y.Doc();
+    b.clientID = cb;
+    applyBookState(b, encodeBookState(a));
+    guard(a, b);
+    const h0 = get(a, 'history');
+    writeChanges(a, { history: h0 }, { history: [...h0, snap('s2', { sections: [], images: [{ ref: 'old0', pool: 0 }] })] });
+    dropAll(b, h0);
+    assert.equal(collectBlobs(b), 1, 'B lets go of the pooled picture nothing names in its state');
+    const out = settle(a, b);
+    assert.deepEqual((out.history as Rec[]).map((e) => e.id), ['s2']);
+    assert.equal(out.historyPool.images[0].data, pics[0], `clients ${ca}/${cb}: the pooled picture reads with its bytes`);
+    noDanglingNames(out, `clients ${ca}/${cb}`);
+    for (const d of [a, b]) assert.ok(d.getMap(BLOBS).has(shaOf(pics[0]!)));
+  }
+});
+
+test('the window keepReferencedBlobs leaves, and why a live picture add still sends its bytes: exchanged B first, B reads a pooled picture as its name until A\'s repair arrives; a live add never does', () => {
+  // The same two races, but B receives A's write before A receives B's delete. The repair can only happen at A, when
+  // B's delete arrives; until it reaches B, B's own export names the picture without its bytes (a save at that moment
+  // would carry the name). A live picture add sets its bytes in its own write (pics.ts `fresh`), so B has them at once.
+  for (const [ca, cb] of [[1, 2], [2, 1]] as const) {
+    // the snapshot race: the window
+    const { book, pics } = pooledBook(1);
+    const a = new Y.Doc();
+    a.clientID = ca;
+    importBook(book, a);
+    const b = new Y.Doc();
+    b.clientID = cb;
+    applyBookState(b, encodeBookState(a));
+    guard(a, b);
+    const h0 = get(a, 'history');
+    writeChanges(a, { history: h0 }, { history: [...h0, snap('s2', { sections: [], images: [{ ref: 'old0', pool: 0 }] })] });
+    dropAll(b, h0);
+    collectBlobs(b);
+    applyBookState(b, encodeBookState(a)); // B first
+    assert.equal(exportBook(b).historyPool.images[0].data, 'beuk-pic:' + shaOf(pics[0]!), `clients ${ca}/${cb}: the window: B reads the name`);
+    applyBookState(a, encodeBookState(b)); // A receives the delete and repairs
+    applyBookState(b, encodeBookState(a)); // the repair reaches B
+    const out = settle(a, b);
+    assert.equal(out.historyPool.images[0].data, pics[0], 'closed once the repair arrives');
+
+    // the live add (HOLE): no window
+    const book2 = fixture('reads-you.json');
+    book2.images = [img('old', PIC1)];
+    const c = new Y.Doc();
+    c.clientID = ca;
+    importBook(book2, c);
+    const d = new Y.Doc();
+    d.clientID = cb;
+    applyBookState(d, encodeBookState(c));
+    guard(c, d);
+    writeChanges(c, { images: get(c, 'images') }, { images: [...get(c, 'images'), img('again-c', PIC1)] });
+    writeChanges(d, { images: get(d, 'images') }, { images: [] });
+    collectBlobs(d);
+    applyBookState(d, encodeBookState(c)); // D first
+    assert.equal(exportBook(d).images[0].data, PIC1, `clients ${ca}/${cb}: a live add carries its bytes: D reads them at once`);
+  }
+});
+
+test('two docs repairing at once converge: one blobs entry, no ping-pong, no growth', () => {
+  // A and B each take a snapshot naming the pooled picture; C deletes every snapshot that names it and collects. When
+  // C's delete arrives, A and B both repair (two concurrent sets of one key); Yjs keeps one; then the docs go quiet.
+  const { book, pics } = pooledBook(1);
+  const docs = [1, 2, 3].map((id) => {
+    const d = new Y.Doc();
+    d.clientID = id;
+    return d;
+  });
+  const [a, b, c] = docs as [Y.Doc, Y.Doc, Y.Doc];
+  importBook(book, a);
+  applyBookState(b, encodeBookState(a));
+  applyBookState(c, encodeBookState(a));
+  guard(a, b, c);
+  const h0 = get(a, 'history');
+  writeChanges(a, { history: h0 }, { history: [...h0, snap('s-a', { sections: [], images: [{ ref: 'old0', pool: 0 }] })] });
+  writeChanges(b, { history: h0 }, { history: [...h0, snap('s-b', { sections: [], images: [{ ref: 'old0', pool: 0 }] })] });
+  dropAll(c, h0);
+  assert.equal(collectBlobs(c), 1);
+  // C's state reaches A and B first, so both repair before either sees the other's
+  const repairs = new Map<Y.Doc, number>([[a, 0], [b, 0], [c, 0]]);
+  for (const d of docs) d.on('afterTransaction', (tr: Y.Transaction) => { if (tr.origin === BLOB_ORIGIN && tr.local) repairs.set(d, repairs.get(d)! + 1); });
+  applyBookState(a, encodeBookState(c));
+  applyBookState(b, encodeBookState(c));
+  assert.deepEqual([repairs.get(a), repairs.get(b), repairs.get(c)], [1, 1, 0], 'A and B each repaired once; C, which names nothing, did not');
+  const sync = (): void => {
+    for (const x of docs) for (const y of docs) if (x !== y) applyBookState(y, encodeBookState(x));
+  };
+  sync();
+  sync();
+  let updates = 0;
+  const on = () => updates++;
+  docs.forEach((d) => d.on('update', on));
+  const sizes = docs.map((d) => Y.encodeStateAsUpdate(d).byteLength);
+  sync();
+  assert.equal(updates, 0, 'quiet: no repair answers a repair');
+  assert.deepEqual([repairs.get(a), repairs.get(b), repairs.get(c)], [1, 1, 0], 'and no doc repaired again');
+  assert.deepEqual(docs.map((d) => Y.encodeStateAsUpdate(d).byteLength), sizes, 'and the state does not grow');
+  const outs = docs.map((d) => JSON.stringify(exportBook(d)));
+  assert.ok(outs.every((o) => o === outs[0]), 'the three exports are byte-identical');
+  const out = JSON.parse(outs[0]!) as Rec;
+  assert.deepEqual((out.history as Rec[]).map((e) => e.id).sort(), ['s-a', 's-b']);
+  assert.equal(out.historyPool.images[0].data, pics[0]);
+  for (const d of docs) assert.deepEqual([...d.getMap(BLOBS).keys()].filter((k) => k === shaOf(pics[0]!)).length, 1);
 });
 
 /* ---- research, notes, audio ---- */
@@ -363,16 +554,28 @@ function shelfPair(ca: number, cb: number): { a: Y.Doc; b: Y.Doc; h0: Rec[]; p0:
   applyBookState(b, encodeBookState(a));
   return { a, b, h0: get(a, 'history'), p0: get(a, 'historyPool') };
 }
-/** The History writes a writer can make from that base: add a snapshot in place (split, same pool order); change only
- *  the pool's key order (to the default order 1.0's histPack writes); replace the stored list (the writer's base does
- *  not split, its after does); go whole (a pool font no snapshot names). `tag` keeps two writers' snapshots apart. */
+/** The History writes a writer can make from a split base (`tag` keeps two writers' snapshots apart):
+ *  - add: a snapshot, the pool in the stored (shelf) order;
+ *  - reorder: only the pool's key order changes, to the default order 1.0's histPack writes;
+ *  - shelfsnap: a snapshot as the studio takes it after a shelf round trip (histPack: the pool in the default order);
+ *  - rebase: a snapshot from a base that does not split (a writer that read the book while it was whole);
+ *  - whole: the pair stops splitting (a pool font no snapshot names): the store goes whole. */
 const HISTORY_WRITES: Record<string, (d: Y.Doc, h0: Rec[], p0: Rec, tag: string) => void> = {
   add: (d, h0, _p0, tag) => void writeChanges(d, { history: h0 }, { history: [...h0, snap('add-' + tag, { sections: [], images: [{ ref: 'live' }] })] }),
   reorder: (d, _h0, p0) => void writeChanges(d, { historyPool: p0 }, { historyPool: { images: p0.images, fonts: p0.fonts, covers: p0.covers } }),
-  replace: (d, h0, p0, tag) =>
+  shelfsnap: (d, h0, p0, tag) =>
+    void writeChanges(d, { history: h0, historyPool: p0 }, {
+      history: [...h0, snap('shelf-' + tag, { sections: [], images: [{ ref: 'live' }] })],
+      historyPool: { images: p0.images, fonts: p0.fonts, covers: p0.covers },
+    }),
+  rebase: (d, h0, p0, tag) =>
     void writeChanges(d, { history: h0, historyPool: { ...p0, fonts: [img('unused', PIC4)] } }, { history: [...h0, snap('rep-' + tag, { sections: [], images: [{ ref: 'live' }] })], historyPool: p0 }),
   whole: (d, _h0, p0) => void writeChanges(d, { historyPool: p0 }, { historyPool: { ...p0, fonts: [img('unused', PIC4)] } }),
 };
+/** The snapshot each kind adds, and the pool key order it writes. */
+const ADDS: Record<string, string> = { add: 'add-', shelfsnap: 'shelf-', rebase: 'rep-' };
+const SHELF_ORDER = ['covers', 'fonts', 'images'], DEFAULT_ORDER = ['images', 'fonts', 'covers'];
+const ORDER_OF: Record<string, string[]> = { add: SHELF_ORDER, rebase: SHELF_ORDER, reorder: DEFAULT_ORDER, shelfsnap: DEFAULT_ORDER };
 /** The doc agrees with itself: layout.history names the stored shape, and a split store holds its pool key order. */
 function consistentHistory(d: Y.Doc, out: Rec, what: string): void {
   const split = d.getMap('meta').get('history') instanceof Y.Map;
@@ -380,23 +583,23 @@ function consistentHistory(d: Y.Doc, out: Rec, what: string): void {
   if (split) assert.deepEqual(d.getMap(LAYOUT).get('historyPoolKeys'), Object.keys(out.historyPool), `${what}: the pool key order is stored`);
 }
 
-test('FINDING (fixed, R12): a split write that replaces meta.history races a go-whole; both docs export exactly one writer\'s export, in both client orders', () => {
-  // The race Task 4 found. A's writer base did not split (so its write replaces meta.history), its after splits; B goes
-  // whole at the same moment. Before the fix, A (the higher client id) won meta.history while B's layout changes
-  // stood (layout "whole", no pool key order): the pool exported in the default order, an export neither wrote.
-  // Now every write that replaces meta.history writes layout.history and the pool key order with it, so whichever
-  // write wins meta.history also wins the layout keys (Yjs settles concurrent sets of one key the same way on every
-  // key), and a set beats a concurrent delete.
+test('FINDING (fixed, R12): a split write from a base that did not split races a go-whole; both docs export exactly one writer\'s export, in both client orders', () => {
+  // The race Task 4 found. A's writer base did not split, its after splits; B goes whole at the same moment. Before the
+  // fix, A's write replaced meta.history without its layout keys; A (the higher client id) won meta.history while B's
+  // layout changes stood (layout "whole", no pool key order): the pool exported in the default order, an export
+  // neither wrote. Now a split store is always written in place (A's write lands against the store as it is), and
+  // only a change of mode (split <-> whole) replaces meta.history, setting every key the pair is read from with it:
+  // B's go-whole replaces the list A edited in place, in both client orders, and A wrote no layout key.
   for (const [ca, cb] of [[2, 1], [1, 2]] as const) {
-    const solo = (kind: 'replace' | 'whole'): string => {
+    const solo = (kind: 'rebase' | 'whole'): string => {
       const w = shelfPair(ca, cb);
-      HISTORY_WRITES[kind]!(kind === 'replace' ? w.a : w.b, w.h0, w.p0, kind === 'replace' ? 'a' : 'b');
-      return JSON.stringify(exportBook(kind === 'replace' ? w.a : w.b));
+      HISTORY_WRITES[kind]!(w.a, w.h0, w.p0, kind === 'rebase' ? 'a' : 'b');
+      return JSON.stringify(exportBook(w.a));
     };
-    const intended = [solo('replace'), solo('whole')];
+    const intended = [solo('rebase'), solo('whole')];
     const { a, b, h0, p0 } = shelfPair(ca, cb);
-    assert.deepEqual(a.getMap(LAYOUT).get('historyPoolKeys'), ['covers', 'fonts', 'images']);
-    HISTORY_WRITES.replace!(a, h0, p0, 'a');
+    assert.deepEqual(a.getMap(LAYOUT).get('historyPoolKeys'), SHELF_ORDER);
+    HISTORY_WRITES.rebase!(a, h0, p0, 'a');
     HISTORY_WRITES.whole!(b, h0, p0, 'b');
     const out = settle(a, b);
     assert.ok(intended.includes(JSON.stringify(out)), `clients ${ca}/${cb}: the export is one writer's export, byte for byte`);
@@ -404,31 +607,88 @@ test('FINDING (fixed, R12): a split write that replaces meta.history races a go-
   }
 });
 
-test('R12: every pair of History writes where one side replaces (pool reorder, split replace, go whole) converges to one writer\'s export, in both client orders', () => {
+test('R14: two snapshots taken at once right after a shelf round trip (shelf-ordered pool, each written in histPack\'s default order) both survive; both docs export identically, in both client orders', () => {
+  for (const [ca, cb] of [[1, 2], [2, 1]] as const) {
+    const { a, b, h0, p0 } = shelfPair(ca, cb);
+    HISTORY_WRITES.shelfsnap!(a, h0, p0, 'a');
+    HISTORY_WRITES.shelfsnap!(b, h0, p0, 'b');
+    const out = settle(a, b);
+    assert.deepEqual((out.history as Rec[]).map((e) => e.id).slice(0, 1), ['s1']);
+    assert.deepEqual((out.history as Rec[]).map((e) => e.id).slice(1).sort(), ['shelf-a', 'shelf-b'], `clients ${ca}/${cb}: both snapshots`);
+    assert.deepEqual(Object.keys(out.historyPool), DEFAULT_ORDER, 'the pool in the order both wrote');
+    validPair(out);
+    for (const d of [a, b]) {
+      assert.equal(d.getMap(LAYOUT).get('history'), 'split');
+      consistentHistory(d, out, `clients ${ca}/${cb}`);
+    }
+  }
+});
+
+test('R12 + R14: every pair of History writes from one split base, in both client orders: a go-whole wins as one writer\'s export; any other pair merges in place, every snapshot kept', () => {
   const kinds = Object.keys(HISTORY_WRITES);
   let runs = 0;
   for (const ka of kinds)
-    for (const kb of kinds) {
-      if (ka === 'add' && kb === 'add') continue; // two adds in place merge (both snapshots): the test above
+    for (const kb of kinds)
       for (const [ca, cb] of [[1, 2], [2, 1]] as const) {
         const what = `A ${ka} (client ${ca}) / B ${kb} (client ${cb})`;
-        const solo = (kind: string, tag: string): string => {
-          const w = shelfPair(ca, cb);
-          HISTORY_WRITES[kind]!(w.a, w.h0, w.p0, tag);
-          return JSON.stringify(exportBook(w.a));
-        };
-        const intended = [solo(ka, 'a'), solo(kb, 'b')];
         const { a, b, h0, p0 } = shelfPair(ca, cb);
         HISTORY_WRITES[ka]!(a, h0, p0, 'a');
         HISTORY_WRITES[kb]!(b, h0, p0, 'b');
         const out = settle(a, b);
-        assert.ok(intended.includes(JSON.stringify(out)), `${what}: the export is one writer's export, byte for byte`);
-        if (a.getMap('meta').get('history') instanceof Y.Map) validPair(out);
+        for (const d of [a, b]) consistentHistory(d, out, what);
+        if (ka === 'whole' || kb === 'whole') {
+          // a change of mode replaces the pair: exactly the whole writer's export (an in-place write loses to it)
+          const w = shelfPair(ca, cb);
+          HISTORY_WRITES.whole!(w.a, w.h0, w.p0, 'x');
+          assert.equal(JSON.stringify(out), JSON.stringify(exportBook(w.a)), `${what}: the go-whole writer's export, byte for byte`);
+        } else {
+          const ids = (out.history as Rec[]).map((e) => e.id);
+          const want = ['s1', ...[ka in ADDS ? ADDS[ka] + 'a' : null, kb in ADDS ? ADDS[kb] + 'b' : null].filter((x): x is string => x !== null)];
+          assert.deepEqual([...ids].sort(), [...want].sort(), `${what}: every snapshot kept`);
+          assert.equal(ids[0], 's1');
+          assert.ok([ORDER_OF[ka], ORDER_OF[kb]].some((o) => JSON.stringify(o) === JSON.stringify(Object.keys(out.historyPool))), `${what}: one writer's pool key order`);
+          validPair(out);
+        }
+        runs++;
+      }
+  assert.equal(runs, kinds.length * kinds.length * 2);
+});
+
+test('R12: every pair of History writes from one whole base (go split, or add a snapshot staying whole), in both client orders: one writer\'s export, byte for byte', () => {
+  const WHOLE_WRITES: Record<string, (d: Y.Doc, h0: Rec[], p0: Rec, tag: string) => void> = {
+    tosplit: (d, _h0, p0) => void writeChanges(d, { historyPool: p0 }, { historyPool: { ...p0, images: p0.images.filter((i: Rec) => i.id !== 'unused') } }),
+    wholeadd: (d, h0, _p0, tag) => void writeChanges(d, { history: h0 }, { history: [...h0, snap('w-' + tag, { sections: [], images: [{ ref: 'live' }] })] }),
+  };
+  const pair = (ca: number, cb: number) => {
+    const a = new Y.Doc();
+    a.clientID = ca;
+    importBook(wholeBook(), a);
+    const b = new Y.Doc();
+    b.clientID = cb;
+    applyBookState(b, encodeBookState(a));
+    return { a, b, h0: get(a, 'history'), p0: get(a, 'historyPool') };
+  };
+  let runs = 0;
+  for (const ka of Object.keys(WHOLE_WRITES))
+    for (const kb of Object.keys(WHOLE_WRITES))
+      for (const [ca, cb] of [[1, 2], [2, 1]] as const) {
+        const what = `A ${ka} (client ${ca}) / B ${kb} (client ${cb})`;
+        const solo = (kind: string, tag: string): string => {
+          const w = pair(ca, cb);
+          WHOLE_WRITES[kind]!(w.a, w.h0, w.p0, tag);
+          return JSON.stringify(exportBook(w.a));
+        };
+        const intended = [solo(ka, 'a'), solo(kb, 'b')];
+        const { a, b, h0, p0 } = pair(ca, cb);
+        assert.equal(a.getMap(LAYOUT).get('history'), 'whole');
+        WHOLE_WRITES[ka]!(a, h0, p0, 'a');
+        WHOLE_WRITES[kb]!(b, h0, p0, 'b');
+        const out = settle(a, b);
+        assert.ok(intended.includes(JSON.stringify(out)), `${what}: one writer's export, byte for byte`);
         for (const d of [a, b]) consistentHistory(d, out, what);
         runs++;
       }
-    }
-  assert.equal(runs, 30);
+  assert.equal(runs, 8);
 });
 
 test('HAZARD (Task 2, pinned, reported): a snapshot taken in A naming a picture B replaces at the same moment restores B\'s new picture', () => {

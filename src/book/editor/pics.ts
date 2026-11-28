@@ -86,7 +86,8 @@ const setInTransaction = new WeakMap<Y.Transaction, Set<string>>();
  *  `blobs` yet is added there. With `fresh` too (model v3: the value goes into a NEW Yjs entry), a content already in
  *  `blobs` is set again, once per transaction: a picture's bytes then sit in an entry at least as new as every name
  *  of it, so another writer's concurrent collect (which deletes only the entry it saw) cannot leave the name without
- *  its bytes (Agora Part 0B, Task 4 "HOLE"). Without `fresh` an existing entry is never set again (v2, unchanged).
+ *  its bytes, with no window (Agora Part 0B, Task 4 "HOLE"). Without `fresh` an existing entry is never set again
+ *  (v2, unchanged; and model v3's History writes, whose pooled pictures keepReferencedBlobs keeps instead, ruling R13).
  *  Call inside the write's transaction. */
 export function packValue(ydoc: Y.Doc, v: unknown, write: boolean, fresh = false): unknown {
   if (!v || typeof v !== 'object') return v;

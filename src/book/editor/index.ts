@@ -6,7 +6,7 @@ export { bookSchema, DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix, listMark, he
 export { toDoc, toText, blockText, blocksText, inlineText, blockCoverage, normalizeBlock, normalizeDoc, canApplyMark, canSetLink } from './convert.js';
 export type { ConvertStats, BlockFix } from './convert.js';
 export {
-  importBook, exportBook, writeChanges, setMetaValue, getMetaValue, observeMetaKeys, encodeBookState, applyBookState, picRefsInMeta, collectBlobs,
+  importBook, exportBook, writeChanges, setMetaValue, getMetaValue, observeMetaKeys, encodeBookState, applyBookState, picRefsInMeta, collectBlobs, keepReferencedBlobs,
   unwrapBackup, BookImportError, META, HISTORY_MODE, HISTORY_POOL_KEYS,
 } from './model.js';
 export type { ImportResult, TextWarning } from './model.js';
