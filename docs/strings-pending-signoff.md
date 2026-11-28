@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-28 (Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-28 (an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5161,3 +5161,119 @@ Points worth a look:
 - **en** (source): This picture gives {ppi} pixels per inch across both pages; it may print soft.
 - **hi** हिन्दी: `यह तस्वीर दोनों पेजों पर {ppi} पिक्सेल प्रति इंच देती है; यह धुँधली छप सकती है।`
 - **mr** मराठी: `हे चित्र दोन्ही पानांवर {ppi} पिक्सेल प्रति इंच देते; ते धूसर छापले जाऊ शकते.`
+
+## 11. An imported advance review copy (3 keys, 2026-11-28)
+
+An ARC copy Beuk stamped for one reader can be imported back into Beuk; it now stays an ARC copy (design
+`docs/superpowers/specs/2026-11-28-arc-copy-import-design.md`, V's option "B"; `client/index.html` `BEUK:arccopy`). Its 3 keys
+sit in `client/index.html` `UI_STRINGS`: the `BEUK:arccopystrings` block (`ARCCOPY_STRINGS`, English and the 12 packs beside
+it, right after the `BEUK:arc` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, in English key order after
+`arcp.datesBad`. **English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude
+by hand: not approved, not read by a native speaker.** No translation service or API was called.
+
+What each one is:
+
+- `ir.k.arcCopy`: the import report's line, in its "book" part, when the file is an ARC copy and a line in it names the
+  reader. `{name}` is the reader's name as the stamp gave it (the stamp itself is English in every language, ARC ruling F16).
+  The sentence is the design's, word for word.
+- `ir.k.arcCopyNameless`: the same line when the package names a reader (its id) but no line in the file says who: the
+  writer deleted the stamp line by hand before exporting (controller ruling 2: its own key).
+- `arcp.arcCopyRefused`: the ARC panel's answer when the author starts an ARC for a book that is itself an imported ARC copy
+  (the server refuses it with the code `book-is-arc-copy`, `src/arc/campaigns.ts`; the reader copies could not be stamped).
+  The English is the controller's example sentence, word for word.
+
+How the drafts were made:
+
+- "Advance review copy" is each pack's own word for one ARC copy, the singular of its `arcp.secH`: *ejemplar anticipado*,
+  *exemplaire en avant-première*, *Vorab-Exemplar*, *copia in anteprima*, *exemplar antecipado*, *voorpublicatie-exemplaar*,
+  *egzemplarz przedpremierowy*, *сигнальный экземпляр*, *ön okuma kopyası*, *نسخة مسبقة للقرّاء*, *発売前の献本*, *预发本*,
+  hi *रिलीज़ से पहले की प्रति*, mr *प्रकाशनापूर्वीची प्रत*.
+- "Copyright page" is each pack's `import.type.copyright` (*página de créditos*, *page de copyright*, *Impressum*, *pagina del
+  copyright*, *página de direitos*, *copyrightpagina*, *strona redakcyjna*, *страница с выходными данными*, *telif sayfası*,
+  *صفحة حقوق النشر*, ja *著作権ページ* (the pack's label is *奥付・著作権ページ*; the shorter form reads better in a sentence),
+  *版权页*, hi *कॉपीराइट पेज*, mr *कॉपीराइट पान*).
+- `{name}` byte for byte, nothing added; address form as each pack (no direct address is needed in these three).
+- **pl** puts `{name}` after a colon (*przygotowany dla: {name}*) and **ru** names it as the recipient after a colon
+  (*получатель: {name}*), so the name stays in the nominative, as section 8's confirms do. **tr** uses *{name} için*, which takes
+  any name without a suffix. **mr** uses the respectful *{name} यांच्यासाठी*.
+
+Points worth a look:
+
+- **de** says *Sein Impressum behält diese Zeile*: the pack's word for the copyright page is *Impressum*.
+- **ja** omits さん after `{name}` (the name is the reader's as the stamp gave it).
+- **ar** says *أُعدّت من أجل {name}* rather than attaching *لـ* to a name that may be in Latin letters.
+- `arcp.arcCopyRefused`: **es** *ya es* ("is already"), **it** *già di per sé*, **pt** *ele próprio*, **pl** and **ru** repeat the
+  noun instead of "as one" (*jako egzemplarza przedpremierowego*, *как сигнальный экземпляр*), **hi** and **mr** say "as such a
+  copy" (*वैसी प्रति के रूप में*, *तशी प्रत म्हणून*).
+
+### `ir.k.arcCopy`
+
+- **en** (source, the design's): This is an advance review copy, prepared for {name}. Its copyright page keeps that line.
+- **es** Español: `Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.`
+- **fr** Français: `Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.`
+- **de** Deutsch: `Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.`
+- **it** Italiano: `Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.`
+- **pt** Português: `Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.`
+- **nl** Nederlands: `Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.`
+- **pl** Polski: `To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.`
+- **ru** Русский: `Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.`
+- **tr** Türkçe: `Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.`
+- **ar** العربية: `هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.`
+- **ja** 日本語: `これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。`
+- **zh-Hans** 简体中文: `这是为 {name} 准备的预发本。它的版权页保留了这一行。`
+
+### `ir.k.arcCopyNameless`
+
+- **en** (source, Claude's): This is an advance review copy, but no line in it says who it was prepared for.
+- **es** Español: `Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.`
+- **fr** Français: `Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.`
+- **de** Deutsch: `Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.`
+- **it** Italiano: `Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.`
+- **pt** Português: `Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.`
+- **nl** Nederlands: `Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.`
+- **pl** Polski: `To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.`
+- **ru** Русский: `Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.`
+- **tr** Türkçe: `Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.`
+- **ar** العربية: `هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.`
+- **ja** 日本語: `これは発売前の献本ですが、誰のために用意されたかを示す行がありません。`
+- **zh-Hans** 简体中文: `这是一本预发本，但其中没有哪一行写明它是为谁准备的。`
+
+### `arcp.arcCopyRefused`
+
+- **en** (source, the controller's): This book is itself an advance review copy, so it can't be sent out as one.
+- **es** Español: `Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno.`
+- **fr** Français: `Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel.`
+- **de** Deutsch: `Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden.`
+- **it** Italiano: `Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale.`
+- **pt** Português: `Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal.`
+- **nl** Nederlands: `Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd.`
+- **pl** Polski: `Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego.`
+- **ru** Русский: `Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя.`
+- **tr** Türkçe: `Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez.`
+- **ar** العربية: `هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة.`
+- **ja** 日本語: `この本はそれ自体が発売前の献本なので、献本として送ることはできません。`
+- **zh-Hans** 简体中文: `这本书本身就是预发本，所以不能作为预发本发出。`
+
+### Hindi and Marathi (6 strings, 2026-11-28)
+
+**All 6 are UNSIGNED drafts; none is approved.** Drafted by Claude by hand, with `docs/ui-hi-mr-glossary.md`'s register and the
+neighbouring hi/mr strings (no translation service or API was called): Hindi with आप where an address is needed, Marathi with
+तुम्ही, no nukta in Marathi, `{name}` byte for byte.
+
+#### `ir.k.arcCopy`
+
+- **en** (source): This is an advance review copy, prepared for {name}. Its copyright page keeps that line.
+- **hi** हिन्दी: `यह {name} के लिए तैयार की गई रिलीज़ से पहले की प्रति है। इसके कॉपीराइट पेज पर वह पंक्ति बनी रहती है।`
+- **mr** मराठी: `ही {name} यांच्यासाठी तयार केलेली प्रकाशनापूर्वीची प्रत आहे. तिच्या कॉपीराइट पानावर ती ओळ तशीच राहते.`
+
+#### `ir.k.arcCopyNameless`
+
+- **en** (source): This is an advance review copy, but no line in it says who it was prepared for.
+- **hi** हिन्दी: `यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।`
+- **mr** मराठी: `ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.`
+
+#### `arcp.arcCopyRefused`
+
+- **en** (source): This book is itself an advance review copy, so it can't be sent out as one.
+- **hi** हिन्दी: `यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।`
+- **mr** मराठी: `हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.`

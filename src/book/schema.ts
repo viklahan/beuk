@@ -129,6 +129,8 @@ const Meta = obj({
   castHidden: z.array(str).optional(),
   rightsMode: str.optional(), ccLicence: str.optional(), // KNOWN.rightsModes / ccLicences; warn-only
   firstPublished: str.optional(), editionHolder: str.optional(),
+  /** BEUK:arccopy — an imported advance review copy's reader id (the package's beuk:arc-recipient); every EPUB export writes it back. */
+  arcRecipient: str.optional(),
 });
 
 /* ---- theme (CI:19226, 19620-19639, 35173) ---- */

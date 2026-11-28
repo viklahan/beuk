@@ -11,6 +11,21 @@ to make well.
 - **The privacy page and the terms use the site's look,** with the site's own header and footer. Their words are unchanged. Their dates now say when each last changed: the privacy page on 28 November 2026, the terms on 16 November 2026. Both had still said 25 October.
 - The new button words are in English and drafted in the fourteen other languages, waiting to be signed off.
 
+## 2026-11-28 — An imported advance review copy stays one
+
+- **Beuk no longer takes the stamp off.** When you import an advance review copy (ARC) that Beuk stamped for one reader, its copyright page comes in as the book's own copyright text: the line "Advance Review Copy prepared for …" first, then the rest of the page as the file has it. Before, Beuk set the page aside and rebuilt it from your settings, so the line was gone. When the stamp was on a page of its own (a book with no copyright page), that line becomes the copyright page.
+- **The reader's id comes too.** The id the stamp put in the file is kept with the book, and every EPUB you export of it writes the id back. Print, Word, Markdown, HTML and the reading copy show the line, because it is the copyright page's own text.
+- **The import report says so.** "This is an advance review copy, prepared for [name]. Its copyright page keeps that line." When the file names a reader's id but no line names the reader, the report says that too.
+- **Such a book cannot be sent out as an ARC.** Its copies could not be stamped for other readers, so the ARC panel says "This book is itself an advance review copy, so it can't be sent out as one." instead of starting a campaign.
+- **A copy is never stamped twice.** A reader's copy is not stamped when its copyright page already carries the stamp's line, whether or not the file names a reader. Beuk refuses to stamp it rather than add a second line. The ARC panel refuses such a book first, so a campaign that starts can always give its readers their copies.
+- **Only Beuk's own line counts.** The line is read as the stamp only when it is exactly "Advance Review Copy prepared for [name] ([email address])", as any paragraph of the copyright page, and a reader id only in the stamp's own form. Your own wording, such as "Advance Review Copy prepared for NetGalley reviewers (uncorrected proof, not for sale)", is just your text: it imports, exports and stamps as before.
+- **Every other import is unchanged.** An EPUB that is not an ARC copy imports exactly as before. The line can still be edited like any text on your copyright page: Beuk never removes it for you, but it is your book.
+- **15 languages.** The three new lines are English (Claude's, for V to confirm) and unsigned drafts in the 14 other interface languages.
+
+## 2026-11-28 — Word prints your own copyright page
+
+- **Fixed: Word replaced your own copyright page.** When your copyright page has words of your own (ones you wrote, or ones your manuscript brought in), the EPUB, the print interior, Markdown and HTML print those words. The Word export printed Beuk's generated copyright page instead. Word now prints your own copyright page text like every other export, under the same "Copyright" heading. If your copyright page has no words of its own, Word prints the generated page, byte for byte as before.
+
 ## 2026-11-28 — Advance review copies
 
 - **An ARC campaign on a book.** In the 2.0 studio's ARC panel you start a campaign for a book: up to 50 readers, a signup link you can share, and a launch date. Closing it, or passing its close date, stops new sign-ups. Copies already given keep opening.
