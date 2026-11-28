@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Bengali and Tamil books get a proper face
+
+- **Bengali and Tamil books now carry their own typeface.** A Bengali or Tamil book's EPUB embeds Noto Serif Bengali or Noto Serif Tamil (regular and bold), with its licence, the way a Hindi book carries Noto Serif Devanagari and an Arabic book Amiri. Before, these books embedded no face at all and the reading app chose one. The print interior sets them in the same faces, and so does the studio's preview.
+- **Six more scripts are ready.** Telugu, Gujarati, Kannada, Odia, Malayalam and Gurmukhi have their Noto Serif faces too. Those languages are not book languages in Beuk yet, but a book with a passage in one of these scripts (20 letters or more) already embeds its face. A single stray word does not.
+- **Nothing changes for other books.** A book's Latin text stays in the face you chose. The new faces draw only their own script, and a Latin-only book embeds none of them. Every EPUB's stylesheet now names the eight new faces in its font list.
+- **Not verified.** How the print renderer's PDF shapes these scripts: the renderer image was not rebuilt here. Chromium's own shaping of the print page was checked by eye in all eight scripts, by someone who does not read them. No native reader has checked any of them yet.
+
 ## 2026-11-28 — Advance copies that look like Beuk
 
 - **Reader emails in Beuk's own style.** Every advance-copy email now leads with the book: its title, then who wrote it. The code sits in one large box, and each email has a single button ("Enter your code", "Open your copy") instead of web addresses pasted into the text. "Not you?" and "No more email from" the author are short links at the bottom. Beuk's faint "b" sits behind the card, as on the founding invitation; mail apps that don't show pictures show the plain card. The plain-text part of each email still carries every full address.
