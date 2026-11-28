@@ -811,6 +811,61 @@ export function onBookUpdate(book: OpenBook, fn: (docKey: string, tr: Y.Transact
   return book.addUpdateListener(fn);
 }
 
+/** onBookUpdate for a spine (Task 7): the OpenBook holding it when the store opened it; a spine held outside the store
+ *  (a scratch import, a test's Y.Doc) is watched the same way by hand: its own transactions and those of every body
+ *  attached to it (bodies.ts), now and later. Every consumer that watches the whole book (its values and its text) comes
+ *  through here or onBookUpdate, never a spine's own 'update' / 'afterTransaction' (a chapter's text is a body doc).
+ *  Returns the unsubscribe. */
+export function watchBook(spine: Y.Doc, fn: (docKey: string, tr: Y.Transaction) => void): () => void {
+  const b = books.get(spine);
+  if (b && b.ydoc === spine) return onBookUpdate(b, fn);
+  const offs: (() => void)[] = [];
+  const seen = new Set<Y.Doc>();
+  const watch = (key: string, doc: Y.Doc): void => {
+    if (seen.has(doc)) return;
+    seen.add(doc);
+    const on = (tr: Y.Transaction): void => {
+      if (tr.changed.size) fn(key, tr);
+    };
+    doc.on('afterTransaction', on);
+    offs.push(() => doc.off('afterTransaction', on));
+  };
+  watch('', spine);
+  for (const [k, d] of bodyEntries(spine)) watch(k, d);
+  offs.push(onBodyAttached(spine, watch));
+  return () => {
+    for (const off of offs.splice(0)) off();
+  };
+}
+
+/** Has the text of section `key` arrived on this tab? True for a section whose text is no body doc (it has none to
+ *  wait for); else only when its body is attached and known (its creator's marker, bodies.ts R21). Until then the
+ *  chapter is read-only for every writer on this tab: a write into a body that has not arrived would merge with the
+ *  real text when it comes (OpenBook.missingBodies holds the same rule for the whole book). */
+export function textArrived(spine: Y.Doc, key: string): boolean {
+  if (!sectionHasBody(spine, key)) return true;
+  const d = bodyDoc(spine, key);
+  return !!d && isBodyKnown(d);
+}
+
+/** Has every chapter's text arrived on this tab (textArrived for each section)? A reader of the whole book (1.0's state
+ *  of it: exportBook refuses a section whose text has not arrived) waits until it has. */
+export function allTextArrived(spine: Y.Doc): boolean {
+  return sectionKeys(spine).every((k) => textArrived(spine, k));
+}
+
+/** The book of `spine` as book-format v1, refused as OpenBook.export() refuses it (R22): BookNotArrivedError, writing
+ *  nothing, while a chapter's text or a held picture's bytes have not arrived. The one way the studio takes a copy of
+ *  the book that leaves this tab (the shelf's save); a spine held outside the store is refused the same way. */
+export function exportOf(spine: Y.Doc): Rec {
+  const b = books.get(spine);
+  if (b && b.ydoc === spine) return b.export();
+  settleWrites();
+  const gaps = arrivalGaps(spine);
+  if (gaps) throw new BookNotArrivedError(gaps);
+  return exportBook(spine) as Rec;
+}
+
 /** Delete the body databases of this generation whose key no section has had while this book was open (and take such
  *  bodies off the spine). Run it at open only, and only when no other tab holds the generation (migrate.ts
  *  aloneOnGeneration): another tab may hold a body whose section has not reached this one. A section removed while the
