@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
-import { textOffsetToPos } from '@book/editor/index.js';
+import { observeMetaKeys, textOffsetToPos } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -82,17 +82,16 @@ export function CovenantHost() {
       })
       .catch(() => undefined);
     // the Covenant or the book's language changed in the book (another tab, an undo, History): the marks follow
-    const m = ydoc.getMap('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('bible') || e.keysChanged.has('meta')) covenantDesk.schedule();
-    };
-    m.observe(onMeta);
+    // (at any depth: an entry of bible, the language inside meta — observeMetaKeys)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('bible') || keys.has('meta')) covenantDesk.schedule();
+    });
     // a series save that failed goes again (online, every 30 s), and an edit waiting goes when the page hides
     const unRetry = installSeriesRetry();
     return () => {
       alive = false;
       unRetry();
-      m.unobserve(onMeta);
+      offMeta();
       // the book went (closed, replaced, another opened): what the room still holds is written, then the session and
       // its state (the whole book) are let go
       covSettle();

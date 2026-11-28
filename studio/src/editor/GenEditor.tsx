@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type * as Y from 'yjs';
-import { escKey, getMetaValue, observeSections } from '@book/editor/index.js';
+import { escKey, getMetaValue, observeMetaKeys, observeSections } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { getMeta, sectionsPlain, setMeta } from '../book/hooks';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -90,18 +90,17 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   // the section's own fields, the book's meta and cover, and (for the contents' entries) the sections
   useEffect(() => {
     const on = () => bump((n) => n + 1);
-    const meta = ydoc.getMap('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('meta') || e.keysChanged.has('cover')) on();
-    };
+    // a value changed at its top or anywhere inside it (meta.title is a field of the stored meta map)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('meta') || keys.has('cover')) on();
+    });
     section.observe(on);
-    meta.observe(onMeta);
     const offSecs = observeSections(ydoc, on);
     const ready = () => setMakeReady(coverMakerBuilt());
     window.addEventListener(COVER_BUILT_EVENT, ready);
     return () => {
       section.unobserve(on);
-      meta.unobserve(onMeta);
+      offMeta();
       offSecs();
       window.removeEventListener(COVER_BUILT_EVENT, ready);
     };

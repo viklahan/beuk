@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type * as Y from 'yjs';
+import { observeMetaKeys } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { loadClosure } from '../closure/index';
 import markup from '../generated/cover-markup.json';
@@ -61,12 +62,10 @@ export function CoverRow() {
         coverClear(say);
         draw();
       });
-      const m = ydoc.getMap('meta');
-      const on = (e: Y.YMapEvent<unknown>) => {
-        if (e.keysChanged.has('cover')) setTimeout(draw, 0);
-      };
-      m.observe(on);
-      unobserve = () => m.unobserve(on);
+      // the cover changed, at its top or inside it (a field of the stored cover map)
+      unobserve = observeMetaKeys(ydoc, (keys) => {
+        if (keys.has('cover')) setTimeout(draw, 0);
+      });
     });
     return () => {
       alive = false;

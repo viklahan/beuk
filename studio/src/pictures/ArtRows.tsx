@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Y from 'yjs';
-import { observeSections } from '@book/editor/index.js';
+import { observeMetaKeys, observeSections } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, type BookImage, type Closure } from '../closure/index';
 import { bookMeta } from '../book/store';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -65,18 +65,17 @@ export function ArtRows({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unknown
   useEffect(() => {
     const on = () => bump((n) => n + 1);
     section.observe(on);
-    const meta = ydoc.getMap<unknown>('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      // the images, and what the soft-print note reads of the book: its trim, its bleed, its language (in 'meta')
-      if (['images', 'printTrim', 'printBleed', 'meta'].some((k) => e.keysChanged.has(k))) on();
-    };
-    meta.observe(onMeta);
+    // the images, and what the soft-print note reads of the book: its trim, its bleed, its language (inside 'meta': a
+    // nested change, seen through observeMetaKeys)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (['images', 'printTrim', 'printBleed', 'meta'].some((k) => keys.has(k))) on();
+    });
     // another section's plate, backdrop or scenes is in the pickers' list too
     // (only the list itself and the sections' own keys: a keystroke in a chapter's text redraws nothing here)
     const off = observeSections(ydoc, on);
     return () => {
       section.unobserve(on);
-      meta.unobserve(onMeta);
+      offMeta();
       off();
     };
   }, [section, ydoc]);

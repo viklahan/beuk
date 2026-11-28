@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import * as Y from 'yjs';
-import { exportBook, META } from '@book/editor/index.js';
+import { exportBook, META, observeMetaKeys } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, stateFromBook, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
@@ -72,10 +72,8 @@ export function StarterBar({ editor, ydoc, section }: { editor: Editor | null; y
   const [offer, setOffer] = useState<{ key: string; idsKey: string; ids: string[]; preview: { lang: string; dir: 'ltr' | 'rtl'; text: string } | null }>({ key: '', idsKey: '', ids: [], preview: null });
   const [metaRev, setMetaRev] = useState(0);
   useEffect(() => {
-    const m = ydoc.getMap<unknown>(META);
-    const on = () => setMetaRev((n) => n + 1);
-    m.observe(on);
-    return () => m.unobserve(on);
+    // any book value, at its top or deeper down (observeMetaKeys)
+    return observeMetaKeys(ydoc, () => setMetaRev((n) => n + 1));
   }, [ydoc]);
 
   useEffect(() => {

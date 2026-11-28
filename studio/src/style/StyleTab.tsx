@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type * as Y from 'yjs';
+import { observeMetaKeys } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -137,19 +138,18 @@ export function StyleTab({ shown }: Props) {
   // the book's style changed elsewhere (another tab, an undo, History): the controls follow
   useEffect(() => {
     if (!ydoc || !seen.current) return;
-    const m = ydoc.getMap('meta');
     let queued = false;
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
+    // a style value changed, at its top or inside it (a field of the stored theme map: observeMetaKeys)
+    const onMeta = (keys: Set<string>) => {
       if (styleWriting() || queued) return;
-      if (!STYLE_KEYS.some((k) => e.keysChanged.has(k))) return;
+      if (!STYLE_KEYS.some((k) => keys.has(k))) return;
       queued = true;
       setTimeout(() => {
         queued = false;
         if (root.current && styleRoot.el === root.current) styleRun((c) => c.api.syncStudioControls());
       }, 0);
     };
-    m.observe(onMeta);
-    return () => m.unobserve(onMeta);
+    return observeMetaKeys(ydoc, onMeta);
   }, [ydoc, seen.current]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // a language change: 1.0's renderers draw their words again (the frame's words are React's)

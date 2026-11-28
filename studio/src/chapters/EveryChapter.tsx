@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type * as Y from 'yjs';
-import { observeSections } from '@book/editor/index.js';
+import { observeMetaKeys, observeSections } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { settleActiveEditor } from '../editor/active';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -54,14 +54,13 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
   useEffect(() => {
     if (!open) return;
     const on = () => bump((n) => n + 1);
-    const meta = ydoc.getMap<unknown>('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('images')) on();
-    };
-    meta.observe(onMeta);
+    // (an element added to images is a nested change: observeMetaKeys)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('images')) on();
+    });
     const off = observeSections(ydoc, on);
     return () => {
-      meta.unobserve(onMeta);
+      offMeta();
       off();
     };
   }, [open, ydoc]);
