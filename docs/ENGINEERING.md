@@ -4220,7 +4220,7 @@ The same Compose file runs locally — only `.env` differs.
   sample book's imprint), and says nothing about being free or open
   source. It says a 21-day free trial comes with the account, and that
   your own words stay downloadable after it. Its counts (11 store presets, 24 trim
-  sizes, 39 book languages) are checked against the studio's own tables
+  sizes, 45 book languages) are checked against the studio's own tables
   by `tests/site.test.ts`. Its fonts are self-hosted
   (`client/assets/fonts/fonts-site.css`: Karla, Literata and IBM Plex
   Mono, the same OFL files as the studio), and its picture is a WebP in
