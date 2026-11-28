@@ -29,6 +29,7 @@ import { PrintModals } from '../print/PrintModals';
 import { IMPORT_BUILT_EVENT, IMPORT_SLOT, ImportHost, importBuilt } from '../import/ImportHost';
 import { exportEnv } from '../closure/index';
 import { Icon } from './Icon';
+import { PanelBoundary } from './PanelBoundary';
 import { BookTitle } from './BookTitle';
 import { LocalPill } from '../book/LocalPill';
 import { CLOUD_SLOTS, CloudHost, CloudSlot } from '../cloud/CloudHost';
@@ -408,17 +409,29 @@ export function Shell() {
           </div>
           <div className="center-body" role="tabpanel">
             <div id="panelContent" className="center-inner" style={showContent ? undefined : { display: 'none' }}>
-              <Desk />
+              <PanelBoundary id="desk">
+                <Desk />
+              </PanelBoundary>
             </div>
-            {bookOpen ? <StyleTab key={bk.book!.id + ':' + bk.book!.epoch} shown={showType} /> : <div id="panelType" className="center-inner" style={{ display: 'none' }} />}
+            {bookOpen ? (
+              <PanelBoundary id="type">
+                <StyleTab key={bk.book!.id + ':' + bk.book!.epoch} shown={showType} />
+              </PanelBoundary>
+            ) : (
+              <div id="panelType" className="center-inner" style={{ display: 'none' }} />
+            )}
             <div id="panelOutline" className="center-inner ol-inner" style={showOutline ? undefined : { display: 'none' }}>
-              <OutlineBoard shown={showOutline} onOpen={openOnDesk} />
+              <PanelBoundary id="outline">
+                <OutlineBoard shown={showOutline} onOpen={openOnDesk} />
+              </PanelBoundary>
             </div>
           </div>
         </section>
 
         <section id="pane-preview" className="pane" aria-label={t('tabs.preview')}>
-          <PreviewPane mobile={mobile} />
+          <PanelBoundary id="preview">
+            <PreviewPane mobile={mobile} />
+          </PanelBoundary>
         </section>
       </main>
       {ops.menu}
@@ -432,11 +445,21 @@ export function Shell() {
           else host?.querySelector<HTMLElement>('[contenteditable="true"]')?.focus();
         }}
       />
-      <HistoryDialog open={dialog === 'history' && bookOpen} onClose={() => setDialog(null)} />
-      <SettingsDialog open={dialog === 'settings' && bookOpen} onClose={() => setDialog(null)} />
-      <InsightsDialog open={dialog === 'insights' && bookOpen} onClose={() => setDialog(null)} />
-      <NotebookDialog open={dialog === 'notebook' && bookOpen} onClose={() => setDialog(null)} />
-      <GoalsDialog open={dialog === 'goals' && bookOpen} onClose={() => setDialog(null)} />
+      <PanelBoundary id="history">
+        <HistoryDialog open={dialog === 'history' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="settings">
+        <SettingsDialog open={dialog === 'settings' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="insights">
+        <InsightsDialog open={dialog === 'insights' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="notebook">
+        <NotebookDialog open={dialog === 'notebook' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="goals">
+        <GoalsDialog open={dialog === 'goals' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
       <EnvironmentHost setCenter={setCenter} />
       <CovenantHost />
       {bookOpen ? <CoverMaker key={bk.book!.id + ':' + bk.book!.epoch} /> : null}
