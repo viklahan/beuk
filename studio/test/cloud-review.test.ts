@@ -7,7 +7,7 @@ import meta from '../src/generated/strings-meta.json';
 import markup from '../src/generated/cloud-markup.json';
 import { cloudFacts, loadClosure, pageToast, resetCloudFacts, setClosureLang, setClosureT } from '../src/closure/index';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
-import { bootCloud, cloudReset, cloudSeam, cloudUi, deskChanged, loadCloud, LINKS_KEY, storedLink, type CloudClosure } from '../src/cloud/cloud';
+import { betaJumpInStudio, bootCloud, cloudReset, cloudSeam, cloudUi, deskChanged, deskSerialize, loadCloud, LINKS_KEY, storedLink, type CloudClosure } from '../src/cloud/cloud';
 import { fixtures } from './fixtures';
 import { browser, startShelf, type Shelf } from './cloud-server';
 
@@ -215,6 +215,33 @@ describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and 
     const sec = (sent[0]!.sections as Rec[]).find((s) => s.id === 'sR22')!;
     expect(sec.content).toBe('The chapter typed in the other tab.');
     expect((sent[0]!.meta as Rec).title).toBe('Edited while a chapter is on its way');
+  }, 30_000);
+
+  it("R35b: while a chapter is on its way, 1.0's compares get a display serialization (never a throw), a jump to that chapter and a beta link wait with the reason", async () => {
+    const { y } = await linked(SALT());
+    chapterOnItsWay(y);
+    // the compares (409 answer, reconnect, sign-in reconcile) read this: that chapter pending, no content — never uploaded
+    const ser = deskSerialize();
+    const sec = (ser.sections as Rec[]).find((s) => s.id === 'sR22')!;
+    // 1.0's serialize normalizes the pending section (its pending mark is not a book field): its text is not there, so it
+    // is never the shelf's copy — and it is never sent (the save waits first; no PUT below)
+    expect(sec).toBeTruthy();
+    expect(String(sec.content ?? '')).not.toContain('typed in the other tab');
+    const why = t('next.notArrivedWait', { what: 'On Its Way' });
+    // a comment's jump to it: said, nothing opened
+    await betaJumpInStudio({ sectionId: 'sR22', quote: 'typed' });
+    expect(toasts).toContain(why);
+    // a beta link (it is the shelf's copy, brought up to the desk): refused at the click, before 1.0's handler
+    toasts.length = 0;
+    const btn = document.createElement('button');
+    btn.setAttribute('data-beta', 'create');
+    let reached = false;
+    document.body.appendChild(btn);
+    document.body.addEventListener('click', () => (reached = true));
+    btn.click();
+    expect(reached).toBe(false);
+    expect(toasts).toContain(why);
+    expect(puts()).toEqual([]);
   }, 30_000);
 
   it("R15: a save while a held picture's bytes are missing waits (never a name-only picture), then goes once they are back", async () => {

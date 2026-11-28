@@ -26,7 +26,9 @@ import { drawIcons } from '../insights/insights';
 import { deskIsUntouchedSample } from '../sample/sample';
 import { covRun } from '../covenant/covenant';
 import { printRun, loadPrint } from '../print/print';
-import { arrivalGaps, bookMeta, exportOf, watchBook, type Opener } from '../book/store';
+import { arrivalGaps, bookMeta, displayOf, exportOf, textArrived, watchBook, type Opener } from '../book/store';
+import { keyOfId } from '@book/editor/index.js';
+import { arrivingRefusal, arrivingWhat } from '../book/notArrived';
 import { desk as pageDesk } from '../environment/page';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
 
@@ -125,7 +127,9 @@ function deskSections(): unknown[] {
   const key = arriving ? arriving.doc : cloudUi.ydoc();
   const ver = arriving ? -1 : key ? verOf(key as Y.Doc) : 0;
   if (secCache && secCache.key === key && secCache.ver === ver) return secCache.out;
-  const out = onDesk((_c, st) => ((st as unknown as { sections?: unknown[] }).sections ?? []).slice(), [] as unknown[]);
+  // a display read (R35a): the beta code lists and names the sections (a chapter whose text has not arrived in this tab
+  // is listed pending, never refused); a beta link and a jump wait for it (betaGuard, betaJumpInStudio)
+  const out = onDesk((_c, st) => ((st as unknown as { sections?: unknown[] }).sections ?? []).slice(), [] as unknown[], true);
   secCache = { key, ver, out };
   return out;
 }
@@ -134,10 +138,11 @@ function deskSections(): unknown[] {
  *  OpenBook.export() for a book the store opened). It refuses (BookNotArrivedError, nothing sent) while a chapter's
  *  text or a held picture's bytes have not arrived in this tab: never an empty chapter, never a picture that is only a
  *  name. The shelf's save waits for them first (saveMustWait) and goes when they are here. */
-function deskBook(): Rec | null {
+function deskBook(display = false): Rec | null {
   if (arriving) return arriving.doc;
   const y = cloudUi.ydoc();
-  return y ? exportOf(y) : null;
+  if (!y) return null;
+  return display ? displayOf(y) : exportOf(y);
 }
 /** Part of the desk's book has not arrived in this tab (store.ts arrivalGaps): a chapter's text, a held picture's bytes. */
 const deskNotArrived = (): boolean => {
@@ -153,10 +158,11 @@ function stateOfBook(c: Closure, book: Rec): State {
   c.setState(st);
   return st;
 }
-/** Run `fn` on the main closure with 1.0's state of the desk; the main closure's state is put back after. */
-function onDesk<T>(fn: (c: Closure, st: State) => T, fallback: T): T {
+/** Run `fn` on the main closure with 1.0's state of the desk; the main closure's state is put back after. `display`:
+ *  a read for showing or comparing only (a chapter not arrived in this tab is pending, never refused). */
+function onDesk<T>(fn: (c: Closure, st: State) => T, fallback: T, display = false): T {
   const c = closureIfLoaded();
-  const book = deskBook();
+  const book = deskBook(display);
   if (!c || !book) return fallback;
   const prev = c.getState();
   try {
@@ -175,7 +181,13 @@ export function deskSerialize(): Rec {
   const key = arriving ? arriving.doc : cloudUi.ydoc();
   const ver = arriving ? -1 : key ? verOf(key as Y.Doc) : 0;
   if (serCache && serCache.key === key && serCache.ver === ver) return structuredClone(serCache.out);
-  const out = onDesk((c) => (ser ? ser(c) : {}), {} as Rec);
+  /* R35b: 1.0 serializes the desk to SEND it (cloudSaveRun, which waits first — saveMustWait — so it never meets a
+     chapter that has not arrived) and to COMPARE it with the shelf's copy after an await (the 409 answer, the reconnect
+     flush, the sign-in reconcile). While a chapter's text has not arrived in this tab the compares get a display
+     serialization (that chapter pending, no content): it is never the shelf's copy, so 1.0 takes its "not the same"
+     path (stays dirty, or asks the writer) instead of an unhandled throw — and nothing of it is ever uploaded. */
+  const display = deskNotArrived();
+  const out = onDesk((c) => (ser ? ser(c) : {}), {} as Rec, display);
   serCache = { key, ver, out };
   return structuredClone(out);
 }
@@ -298,6 +310,13 @@ export async function betaJumpInStudio(c: Rec): Promise<void> {
   const i = secs.findIndex((x) => x && x.id === c.sectionId);
   if (i < 0) return;
   const s = secs[i]!;
+  // R35b: the comment's chapter whose text has not arrived in this tab cannot be searched yet: said, nothing opened
+  const y = arriving ? null : cloudUi.ydoc();
+  const k = y ? keyOfId(y, String(c.sectionId)) : null;
+  if (y && k !== null && !textArrived(y, k)) {
+    pageToast.fn(arrivingRefusal(cloudUi.ydoc(), closureT()) ?? closureT()('beta.cMoved'), 'info');
+    return;
+  }
   cm.api.betaCloseComments();
   pageDesk.select(i);
   pageDesk.setCenter('content');
@@ -465,11 +484,19 @@ function lockFree(bookId: string | null): Promise<boolean> {
  *  R5 / R15 / R22: it waits too while part of the desk's book has not arrived in this tab (a chapter's text, a held
  *  picture's bytes), and goes once it has: the save never sends an empty chapter or a picture that is only a name. */
 const saveMustWait = (): boolean => (!arriving && !cloudUi.ydoc()) || !leader.is || deskNotArrived();
+/** How long a shelf save waits for part of the book before the writer is told why (M3: never "Saving…" unexplained). */
+export const SHELF_WAIT_SAY_MS = 5000;
 function saveCanGo(): Promise<boolean> {
   return new Promise((resolve) => {
     const t0 = Date.now();
+    let said = false;
     const poll = () => {
       if (!saveMustWait()) return resolve(true);
+      if (!said && Date.now() - t0 >= SHELF_WAIT_SAY_MS && deskNotArrived()) {
+        said = true;
+        const what = arrivingWhat(cloudUi.ydoc(), closureT());
+        if (what !== null) pageToast.fn(closureT()('next.shelfWaits', { what }), 'cloud');
+      }
       if (Date.now() - t0 > 30 * 60_000) return resolve(false);
       setTimeout(poll, 200);
     };
@@ -542,6 +569,29 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
     loadedCloud.api.noteBookEdited();
   };
   watched = { ydoc, off: watchBook(ydoc, onUpdate) };
+}
+
+/* ---- R35b: a beta link leaves the tab ---- */
+
+/** A beta link (create, republish) is the shelf's copy of the desk, brought up to the desk first: while a chapter's text
+ *  has not arrived in this tab it is refused at the click, before 1.0's handler, with the reason said (never a reading
+ *  copy taken without that chapter). Capture phase on the document: 1.0's delegated listener never sees the click. */
+let betaGuarded = false;
+function installBetaGuard(): void {
+  if (betaGuarded || typeof document === 'undefined') return;
+  betaGuarded = true;
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target instanceof Element ? e.target.closest('[data-beta="create"],[data-beta-republish]') : null;
+      if (!el || !deskNotArrived()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const why = arrivingRefusal(cloudUi.ydoc(), closureT());
+      if (why) pageToast.fn(why, 'info');
+    },
+    true,
+  );
 }
 
 /* ---- the module ---- */
@@ -688,6 +738,7 @@ export function loadCloud(): Promise<CloudClosure> {
         Worker: PageWorker,
       }) as CloudClosure;
       loadedCloud = cm;
+      installBetaGuard();
       // the seams the earlier waves left (5b's print-ready panel, 5d's store check): 1.0's own four, here
       shelfEnv.makePrintJob = (o) => cm.api.storeMakePrintJob(o);
       shelfEnv.upload = (...a) => cm.api.storeUpload(...a);
