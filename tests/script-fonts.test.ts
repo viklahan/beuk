@@ -201,8 +201,9 @@ test('the studio links fonts-scripts.css, names the faces in its font stacks, em
   assert.ok(html.includes('<link rel="stylesheet" href="assets/fonts/fonts-scripts.css" />'));
   const stack = ['Noto Serif Devanagari', 'Amiri', ...FACES.slice(2).map((F) => F.family)];
   assert.ok(html.includes(`const SCRIPT_STACK = "${stack.map((f) => `'${f}'`).join(', ')}";`), 'every script face is in the stack, Devanagari and Amiri first as before');
-  assert.ok(html.includes(`const SERIF_STACK = (f) => "'" + f + "', " + SCRIPT_STACK + ", Georgia, 'Times New Roman', serif";`));
-  assert.ok(html.includes(`const SANS_STACK = (f) => "'" + f + "', " + SCRIPT_STACK + ", 'Helvetica Neue', Helvetica, Arial, sans-serif";`));
+  // the stacks take the script faces from scriptStack(): SCRIPT_STACK, or its order with the book's own Indic face first
+  assert.ok(html.includes(`const SERIF_STACK = (f) => "'" + f + "', " + scriptStack() + ", Georgia, 'Times New Roman', serif";`));
+  assert.ok(html.includes(`const SANS_STACK = (f) => "'" + f + "', " + scriptStack() + ", 'Helvetica Neue', Helvetica, Arial, sans-serif";`));
   // the EPUB code pins the same sha256 as MANIFEST.tsv
   const rows = manifest();
   for (const F of FACES) {
@@ -386,6 +387,30 @@ test('server EPUB: a Bengali book full of dandas embeds Noto Serif Bengali and n
   for (const F of FACES.slice(1)) {
     const sf = Object.values(studioScriptFonts.fonts).find((x) => x.family === F.family)!;
     assert.ok(ranges(sf.range).some(([lo, hi2]) => lo <= 0x0964 && hi2 >= 0x0965), `${F.family}: its range carries U+0964–0965`);
+  }
+});
+
+/* The script faces in the stack follow the book: its own Indic script's face first, the rest in the default order
+   (so a Bengali danda, which Devanagari and Bengali both cover, is drawn by Noto Serif Bengali). */
+const DEFAULT_SCRIPTS = ['Noto Serif Devanagari', 'Amiri', ...FACES.slice(2).map((F) => F.family)];
+const stackOf = (fams: string[]) => fams.map((f) => `'${f}'`).join(', ');
+/** Every font-family list in a stylesheet that names the script faces, as written. */
+const scriptStacksIn = (css: string) => [...css.matchAll(/font-family: ([^;}]*'Noto Serif Devanagari'[^;}]*)/g)].map((m) => m[1]!);
+test('server EPUB: the stylesheet\'s script faces follow the book — Bengali first for a Bengali book, the default for Hindi and Latin books', async () => {
+  const lead = (fam: string) => stackOf([fam, ...DEFAULT_SCRIPTS.filter((f) => f !== fam)]);
+  const cases: [string, unknown, string][] = [
+    ['bn', fixtureBook('bengali.json'), lead('Noto Serif Bengali')],
+    ['ta', fixtureBook('tamil.json'), lead('Noto Serif Tamil')],
+    ['hi', fixtureBook('hindi.json'), stackOf(DEFAULT_SCRIPTS)],
+    ['en', englishBook('nothing but English here.'), stackOf(DEFAULT_SCRIPTS)],
+    ['ar', fixtureBook('rtl-arabic.json'), stackOf(DEFAULT_SCRIPTS)],
+  ];
+  for (const [lang, book, want] of cases) {
+    const { files } = await serverEpub(book);
+    const css = files.find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content;
+    const stacks = scriptStacksIn(css);
+    assert.ok(stacks.length > 0, `${lang}: the stylesheet names the script faces`);
+    for (const s of stacks) assert.ok(s.includes(want), `${lang}: ${s}`);
   }
 });
 
