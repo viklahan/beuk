@@ -66,8 +66,11 @@ function sameOrdered(a: unknown, b: unknown): boolean {
   return false;
 }
 
-/** The snapshots rebuilt as 1.0's histPack builds them: first-seen order across entries, shared by chopSameObj. */
-export function combineHistory(entries: readonly StoredEntry[], hadResearch: boolean): { history: unknown[]; historyPool: Record<string, unknown> } {
+/** The snapshots rebuilt as 1.0's histPack builds them: first-seen order across entries, shared by chopSameObj.
+ *  `poolKeys` is the pool's own key order as splitHistory found it (the server's jsonb reorders it): the pool is written
+ *  with exactly those keys in that order. A list left out of `poolKeys` is omitted when empty (as histPack leaves out an
+ *  empty `research`) and written last when it holds something, so no picture is ever dropped. */
+export function combineHistory(entries: readonly StoredEntry[], poolKeys: readonly string[]): { history: unknown[]; historyPool: Record<string, unknown> } {
   const pool: EntryPool = { images: [], fonts: [], covers: [], research: [] };
   const history = entries.map(({ entry, pool: own }) => {
     if (!isRec(entry.chopDoc)) return entry;
@@ -83,14 +86,16 @@ export function combineHistory(entries: readonly StoredEntry[], hadResearch: boo
     });
     return { ...entry, chopDoc };
   });
-  const historyPool: Record<string, unknown> = { images: pool.images, fonts: pool.fonts, covers: pool.covers };
-  if (pool.research.length || hadResearch) historyPool.research = pool.research;
+  const historyPool: Record<string, unknown> = {};
+  for (const k of poolKeys) if ((BUCKETS as readonly string[]).includes(k)) historyPool[k] = pool[k as Bucket];
+  for (const b of BUCKETS) if (!(b in historyPool) && pool[b].length) historyPool[b] = pool[b];
   return { history, historyPool };
 }
 
-/** `history` and `historyPool` as one stored entry per snapshot, or null when they must stay whole: an entry with no
- *  string id, ids that repeat, a pool index out of range, or a pair that combineHistory does not give back exactly. */
-export function splitHistory(history: unknown, historyPool: unknown): StoredEntry[] | null {
+/** `history` and `historyPool` as one stored entry per snapshot, plus `poolKeys` (the pool's own key order, to be
+ *  stored and handed back to combineHistory), or null when they must stay whole: an entry with no string id, ids that
+ *  repeat, a pool index out of range, or a pair that combineHistory does not give back exactly. */
+export function splitHistory(history: unknown, historyPool: unknown): { entries: StoredEntry[]; poolKeys: string[] } | null {
   if (!Array.isArray(history) || !isRec(historyPool)) return null;
   const global = {} as Record<Bucket, unknown[]>;
   for (const b of BUCKETS) {
@@ -127,6 +132,6 @@ export function splitHistory(history: unknown, historyPool: unknown): StoredEntr
     if (bad) return null;
     out.push({ entry, pool });
   }
-  const hadResearch = Object.prototype.hasOwnProperty.call(historyPool, 'research');
-  return sameOrdered(combineHistory(out, hadResearch), { history, historyPool }) ? out : null;
+  const poolKeys = Object.keys(historyPool);
+  return sameOrdered(combineHistory(out, poolKeys), { history, historyPool }) ? { entries: out, poolKeys } : null;
 }

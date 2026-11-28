@@ -62,32 +62,38 @@ describe('splitHistory / combineHistory against 1.0 histPack', () => {
       if (pool.images.length) withImages++;
       const entries = splitHistory(p.history, pool);
       expect(entries, f.name).not.toBeNull();
-      const back = combineHistory(entries!, 'research' in pool);
+      const back = combineHistory(entries!.entries, entries!.poolKeys);
       expect(JSON.stringify({ history: back.history, historyPool: back.historyPool }), f.name).toBe(JSON.stringify({ history: p.history, historyPool: p.pool }));
       // each entry holds only its own pool: every stand-in index is inside it
-      expect(entries!.length).toBe(list.length);
+      expect(entries!.entries.length).toBe(list.length);
+      expect(entries!.poolKeys).toEqual(Object.keys(pool));
     }
     expect(pooled).toBeGreaterThan(0);
     expect(withImages).toBeGreaterThan(0);
     console.log(`histPack oracle: ${fixtures().length} fixtures round-tripped, ${withImages} with pooled pictures, ${pooled} pooled objects in all`);
   });
 
-  it('dropping any one snapshot and recombining equals histPack of the shorter list (the merge-safe property)', () => {
-    for (const f of fixtures('real')) {
+  it("dropping any one snapshot and recombining equals 1.0's own path (normalizeHistory of the saved pair, drop one, histPack), pooled objects in other key orders included", () => {
+    let checks = 0;
+    for (const f of fixtures()) {
       const state = stateFromBook(c, f.book) as Rec;
-      // keys in one order: a pooled object that two snapshots hold in different key orders is stored once, in the first one's
-      // order, so histPack on the shorter list could pick the other order (reported, not hidden: see the next test)
-      const list = historyFor(state, false);
+      const list = historyFor(state, true);
       c.setState(state as never);
       const p = c.api.histPack(list);
-      const entries = splitHistory(p.history, p.pool)!;
-      for (let k = 0; k < list.length; k++) {
-        const shorter = c.api.histPack(list.filter((_, i) => i !== k));
-        const rest = entries.filter((_, i) => i !== k);
-        const back = combineHistory(rest, false);
+      const sp = splitHistory(p.history, p.pool)!;
+      expect(sp, f.name).not.toBeNull();
+      // 1.0 loads a saved book with normalizeHistory (an entry with no document is not a snapshot and falls away)
+      const loaded = c.api.normalizeHistory(p.history, p.pool) as Rec[];
+      const stored = sp.entries.filter((e) => e.entry.id !== 'h4');
+      expect(loaded.length, f.name).toBe(stored.length);
+      for (let k = 0; k < loaded.length; k++) {
+        const shorter = c.api.histPack(loaded.filter((_, i) => i !== k));
+        const back = combineHistory(stored.filter((_, i) => i !== k), sp.poolKeys);
         expect(JSON.stringify({ history: back.history, historyPool: back.historyPool }), `${f.name} without ${k}`).toBe(JSON.stringify({ history: shorter.history, historyPool: shorter.pool }));
+        checks++;
       }
     }
+    console.log(`drop-one against 1.0's load path: ${checks} checks`);
   });
 });
 
