@@ -245,3 +245,131 @@ describe('the whole book is watched through onBookUpdate', () => {
     expect(renders.length).toBeGreaterThan(before);
   }, 60_000);
 });
+
+/* ---- fix round 1 (rulings R35, R36): the arrival window never takes the studio down ---- */
+
+const TOC_BOOK = (): Rec => ({
+  meta: { title: 'Contents Book', author: 'A. Writer', language: 'en' },
+  images: [],
+  sections: [
+    { id: 't0', kind: 'front', type: 'toc', title: 'Contents', content: '' },
+    { id: 's1', kind: 'body', type: 'chapter', number: '1', title: 'The First', content: 'Opening words stand here.' },
+    { id: 's2', kind: 'body', type: 'chapter', number: '2', title: 'The Second', content: 'More words follow.' },
+  ],
+});
+const arrivingE = E['next.arrivingShort'];
+const waitE = (what: string) => E['next.notArrivedWait'].replace('{what}', what);
+
+describe('R35: a display reads the book with a chapter arriving; a writer action that changes several chapters waits', () => {
+  it("the review's probe: the contents page open while another tab's chapter arrives spine-first — the studio stays up, lists it arriving, then lists it", async () => {
+    await openStudio(TOC_BOOK());
+    const y = spine();
+    await openSection(0);
+    await waitFor(() => expect(document.querySelector('.gen-toc-list')).not.toBeNull(), { timeout: 10_000 });
+    const entries = () => Array.from(document.querySelectorAll('.gen-toc-list li')).map((li) => li.textContent || '');
+    expect(entries().some((x) => x.includes('From Afar'))).toBe(false);
+    const { key, body } = otherTabAddsChapter(y, { id: 's9', kind: 'body', type: 'chapter', number: '3', title: 'From Afar', content: 'Words from the other tab.' });
+    await settle(50);
+    // the studio is still mounted (the outline, the contents page), and the new entry says it is arriving
+    expect(document.getElementById('structureList')).not.toBeNull();
+    await waitFor(() => expect(entries().find((x) => x.includes('From Afar'))).toContain(arrivingE));
+    expect(document.querySelector('.panel-failed')).toBeNull();
+    // the text arrives: the entry is listed as any other
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await waitFor(() => expect(entries().find((x) => x.includes('From Afar'))).not.toContain(arrivingE));
+    expect(document.querySelector('[data-arriving]')).toBeNull();
+  }, 60_000);
+
+  it('Use on every chapter and Auto-format are disabled with the reason while a chapter is arriving, enabled the moment it arrives', async () => {
+    await openStudio(BOOK());
+    const y = spine();
+    const { key, body } = otherTabAddsChapter(y, { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' });
+    await settle(50);
+    const every = () => document.getElementById('btnEveryChapter') as HTMLButtonElement;
+    const auto = () => document.getElementById('btnBeautify') as HTMLButtonElement;
+    await waitFor(() => expect(every().disabled).toBe(true));
+    expect(every().title).toBe(waitE('From Afar'));
+    expect(auto().disabled).toBe(true);
+    expect(auto().title).toBe(waitE('From Afar'));
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await waitFor(() => expect(every().disabled).toBe(false));
+    expect(auto().disabled).toBe(false);
+  }, 60_000);
+
+  it('History while a chapter is arriving: the list opens (a display read), says the count is partial, and Save waits with the reason', async () => {
+    await openStudio(BOOK());
+    const y = spine();
+    otherTabAddsChapter(y, { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' });
+    await settle(50);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnHistory')!);
+    });
+    await waitFor(() => expect(document.getElementById('btnHistSave')).not.toBeNull(), { timeout: 10_000 });
+    expect(document.querySelector('#modalHistory [data-arriving="partial"]')!.textContent).toBe(E['next.partial'].replace('{what}', 'From Afar'));
+    expect((document.getElementById('btnHistSave') as HTMLButtonElement).disabled).toBe(true);
+    expect(document.querySelector('.panel-failed')).toBeNull();
+  }, 60_000);
+});
+
+describe('R35d: a panel that throws while drawing shows a calm note, the rest of the studio stays', () => {
+  it('the net catches the throw, says so, and draws the panel again on the button', async () => {
+    const { PanelBoundary } = await import('../src/shell/PanelBoundary');
+    let throws = true;
+    const Bomb = () => {
+      if (throws) throw new Error('a draw that fails');
+      return <p id="bombDrawn">drawn</p>;
+    };
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <LocaleProvider initial="en">
+        <p id="neighbour">still here</p>
+        <PanelBoundary id="probe">
+          <Bomb />
+        </PanelBoundary>
+      </LocaleProvider>,
+    );
+    const note = document.querySelector('.panel-failed[data-panel="probe"]')!;
+    expect(note.textContent).toContain(E['next.panelFailed']);
+    expect(document.getElementById('neighbour')).not.toBeNull();
+    throws = false;
+    await act(async () => {
+      fireEvent.click(note.querySelector('button')!);
+    });
+    expect(document.getElementById('bombDrawn')).not.toBeNull();
+    expect(document.querySelector('.panel-failed')).toBeNull();
+  });
+});
+
+describe('R35c: structure and chapter operations are refused with the reason while a chapter is arriving', () => {
+  it('a move and a duplicate on a book with a chapter on its way: refused, said, nothing written', async () => {
+    const { loadClosure, pageToast } = await import('../src/closure/index');
+    const { moveStep } = await import('../src/structure/structure');
+    const { chopDuplicate } = await import('../src/chapters/chop');
+    const c = await loadClosure();
+    const y = new Y.Doc();
+    importBook(BOOK(), y);
+    // another tab's chapter: its spine update here, its body doc not (yet)
+    const other = new Y.Doc();
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(y));
+    const sent: Uint8Array[] = [];
+    other.on('update', (u: Uint8Array) => sent.push(u));
+    insertSectionsAt(other, sectionKeys(other).length, [{ id: 's9', kind: 'body', type: 'chapter', title: 'From Afar', content: 'Elsewhere.' }]);
+    Y.applyUpdate(y, sent[0]!);
+    const said: string[] = [];
+    const keep = pageToast.fn;
+    pageToast.fn = (m) => void said.push(m);
+    try {
+      let n = 0;
+      y.on('update', () => n++);
+      const t = (k: string, p?: Rec) => (E[k] ?? k).replace('{what}', String(p?.what ?? ''));
+      const r = moveStep(c, y, 's1', 'down');
+      expect(r.wrote).toBe(false);
+      expect(r.refused).toBe(true);
+      expect(chopDuplicate({ c, ydoc: y, t, activeId: 's1' }, 's1')).toBe(null);
+      expect(said).toEqual([waitE('From Afar'), waitE('From Afar')]);
+      expect(n).toBe(0);
+    } finally {
+      pageToast.fn = keep;
+    }
+  }, 60_000);
+});
