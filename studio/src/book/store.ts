@@ -173,6 +173,7 @@ export function remember(id: string, epoch: string, title: string, o: Opener = O
     writeRegistry({ v: 1, last: r.last, books });
     return;
   }
+  forgetMovedUnopened(id); // opened as the last book: the writer has it (R33)
   writeRegistry({ v: 1, last: id, books: [entry, ...r.books.filter((b) => b.id !== id)] });
 }
 
@@ -978,6 +979,40 @@ function forgetUnmoved(id: string): void {
   if (ids.includes(id)) writeUnmoved(ids.filter((x) => x !== id));
 }
 
+/* ---- books the background retry moved on its own, not opened since (ruling R33) ---- */
+
+/** localStorage: the books retryUnmoved moved (or found moved) on its own, which the writer has not opened since. The
+ *  studio tells the writer of each on every load ("Open it" / "Not now") until one of the rule's loud opens takes it off
+ *  (remember: the writer's open, or start-up opening it as the current book), or it is forgotten (forgetBook). Without
+ *  it, a book moved behind another one would be in the registry with no way to the desk (re-review 4, I-1). */
+export const MOVED_UNOPENED_KEY = 'beuk.next.movedUnopened.v1';
+export type MovedBook = { id: string; title: string };
+export function movedUnopened(): MovedBook[] {
+  try {
+    const r = JSON.parse(globalThis.localStorage?.getItem(MOVED_UNOPENED_KEY) ?? 'null') as { v?: unknown; books?: unknown } | null;
+    if (!r || r.v !== 1 || !Array.isArray(r.books)) return [];
+    return r.books.filter((b): b is MovedBook => !!b && typeof b.id === 'string' && typeof b.title === 'string');
+  } catch {
+    return [];
+  }
+}
+function writeMovedUnopened(books: MovedBook[]): void {
+  try {
+    if (books.length) globalThis.localStorage?.setItem(MOVED_UNOPENED_KEY, JSON.stringify({ v: 1, books }));
+    else globalThis.localStorage?.removeItem(MOVED_UNOPENED_KEY);
+  } catch {
+    /* blocked or full: the reminder is lost, never a book (it is still in the registry) */
+  }
+}
+function rememberMovedUnopened(id: string, title: string): void {
+  const books = movedUnopened();
+  if (!books.some((b) => b.id === id)) writeMovedUnopened([...books, { id, title }]);
+}
+export function forgetMovedUnopened(id: string): void {
+  const books = movedUnopened();
+  if (books.some((b) => b.id === id)) writeMovedUnopened(books.filter((b) => b.id !== id));
+}
+
 /** After the current book opened (start-up): every other remembered book's move tried again, in the background, as the
  *  studio's own open (rulings R30, R32): one that moves now is named in the registry without becoming its last book (it
  *  is not the current book: mayTakeLast), and is closed again at
@@ -991,8 +1026,12 @@ export async function retryUnmoved(except: Iterable<string>): Promise<BlockedBoo
     if (skipIds.has(id) || setAside.has(id)) continue;
     try {
       const b = await openStoredBook(id); // on its own (R32): named, never the last book unless it already is
-      if (b) await b.close();
-      else forgetUnmoved(id); // nothing of it left to move
+      if (b) {
+        // R33: opened on its own without becoming the last book (it is not the current one): listed until the writer
+        // opens it, so it is never in the registry with no way to the desk
+        if (readRegistry().last !== b.id) rememberMovedUnopened(b.id, String(bookMeta(b.ydoc).title ?? ''));
+        await b.close();
+      } else forgetUnmoved(id); // nothing of it left to move
     } catch (e) {
       if (!(e instanceof MigrationBlockedError)) throw e;
       out.push({ id: e.id, outcome: e.outcome });
@@ -1230,6 +1269,7 @@ export async function startBook(
 export async function forgetBook(id: string): Promise<void> {
   const known = [...forgetRegistryEntry(id, REGISTRY_KEY_V3), ...forgetRegistryEntry(id, REGISTRY_KEY)];
   forgetUnmoved(id);
+  forgetMovedUnopened(id);
   const markers = ((await databaseNames()) ?? []).filter((n) => parseStagingName(n)?.id === id);
   await clearAll([...(await generationNames(id, null, [LEGACY_EPOCH, ...known])), ...markers]);
 }

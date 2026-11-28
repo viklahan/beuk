@@ -682,6 +682,49 @@ describe('the notices', { timeout: 120_000 }, () => {
     await sleep(300);
     expect(toastTexts().filter((x) => x.includes(t('local.movedEditedOld')))).toHaveLength(0);
   });
+
+  it('R33: a book the background retry moved on its own is told on every load ("Open it" / "Not now") until the writer opens it; Not now keeps the current book', async () => {
+    expect(t('local.movedUnopened', { title: 'X' })).toBe('“X” was moved to the new format');
+    expect(t('local.movedUnopenedOpen')).toBe('Open it');
+    expect(t('local.movedUnopenedNotNow')).toBe('Not now');
+    const n = await importToDevice(small(BOOK_ID.replace('7a7a7a7a', '7c7c7c7c'))); // the writer's current book
+    await n.close();
+    const qBook = small();
+    (qBook.meta as Rec).title = 'Moved Quietly';
+    const Q = await oldV2(qBook);
+    localStorage.setItem(UNMOVED_KEY, JSON.stringify({ v: 1, ids: [Q.id] })); // busy when an earlier load tried it
+    const said = t('local.movedUnopened', { title: 'Moved Quietly' });
+    const notice = () => Array.from(document.querySelectorAll('#toasts .toast')).find((x) => (x.textContent || '').includes(said)) ?? null;
+    const button = (label: string) => Array.from(notice()?.querySelectorAll('button') ?? []).find((b) => b.textContent === label) ?? null;
+    const reload = () => {
+      cleanup();
+      desk.ydoc = null;
+      desk.active = null;
+      setAside.clear();
+      studio();
+    };
+    // load 1: the current book opens; the retry moves Q behind it, and says so
+    studio();
+    await waitFor(() => expect(notice()).not.toBeNull(), { timeout: 20_000 });
+    expect(bookOf(desk.ydoc)?.id).toBe(n.id);
+    await click(button(t('local.movedUnopenedNotNow')));
+    await waitFor(() => expect(notice()).toBeNull());
+    expect(bookOf(desk.ydoc)?.id).toBe(n.id);
+    expect(readRegistry().last).toBe(n.id);
+    // load 2: told again; Open it opens Q intact, and it is the last book now
+    reload();
+    await waitFor(() => expect(notice()).not.toBeNull(), { timeout: 20_000 });
+    expect(bookOf(desk.ydoc)?.id).toBe(n.id);
+    await click(button(t('local.movedUnopenedOpen')));
+    await waitFor(() => expect(bookOf(desk.ydoc)?.id).toBe(Q.id), { timeout: 20_000 });
+    expect(JSON.stringify(bookOf(desk.ydoc)!.export())).toBe(JSON.stringify(Q.a));
+    expect(readRegistry().last).toBe(Q.id);
+    // load 3: Q opens first; nothing is told
+    reload();
+    await waitFor(() => expect(bookOf(desk.ydoc)?.id).toBe(Q.id), { timeout: 20_000 });
+    await sleep(800);
+    expect(notice()).toBeNull();
+  });
 });
 
 /* ---- fix round 1: R23 (the old copy after the move), R24 (staging), R26 (an old book that cannot be exported) ---- */

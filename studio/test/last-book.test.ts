@@ -5,7 +5,7 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import { exportBookV2, importBookV2 } from '@book/editor/index.js';
 import { MigrationBlockedError } from '../src/book/migrate';
 import {
-  BY_WRITER, LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, UNMOVED_KEY, dbNameV2, importToDevice, listGenerations, mayTakeLast, newEpoch,
+  BY_WRITER, LEGACY_EPOCH, MOVED_UNOPENED_KEY, forgetBook, movedUnopened, REGISTRY_KEY, REGISTRY_KEY_V3, UNMOVED_KEY, dbNameV2, importToDevice, listGenerations, mayTakeLast, newEpoch,
   openStoredBook, readRegistry, remember, retryUnmoved, setAside, startBook, type OpenBook,
 } from '../src/book/store';
 
@@ -344,5 +344,107 @@ describe('R32: the rule itself (mayTakeLast), and the arrivals that replace the 
     const s = await importToDevice(small(C, 'C'), { by: 'auto', follows: W });
     opened.push(s);
     expect(readRegistry().last).toBe(C);
+  });
+});
+
+/* Ruling R33 (re-review 4, I-1): a book the background retry moves on its own is never forgotten. It stays on the
+   "moved, not yet opened" list (beuk.next.movedUnopened.v1) until the writer opens it (any open the rule lets take the
+   last book) or the book is forgotten; the studio tells the writer on every load (migrate.test.ts, the notices). */
+describe('R33: a book the retry moved on its own stays listed until the writer opens it', { timeout: 120_000 }, () => {
+  const ids = () => movedUnopened().map((b) => nm(b.id));
+  const N = id('7');
+  NAMES[N] = 'N';
+  const legacy = () => Promise.resolve({ book: small(P, 'P') });
+  async function qDevice(qDoc: Y.Doc): Promise<string> {
+    await storeV2(importBookV2(small(P, 'P')).ydoc, P, LEGACY_EPOCH);
+    const e = newEpoch();
+    await storeV2(qDoc, Q, e);
+    localStorage.setItem(REGISTRY_KEY, JSON.stringify({ v: 1, last: Q, books: [
+      { id: Q, title: 'Q', epoch: e, openedAt: '2026-11-02T00:00:00.000Z' },
+      { id: P, title: 'P', epoch: LEGACY_EPOCH, openedAt: '2026-11-01T00:00:00.000Z' },
+    ] }));
+    return e;
+  }
+  /** One load as BookProvider runs it; returns the desk, the notice, v3 last and the list. */
+  async function page(): Promise<[string | null, string | null, string | null, (string | null)[]]> {
+    setAside.clear();
+    let desk: string | null = null;
+    let notice: string | null = null;
+    try {
+      const r = await startBook(legacy);
+      if (r) {
+        desk = r.book.id;
+        const behind = await retryUnmoved([r.book.id, ...r.blocked.map((b) => b.id)]);
+        notice = r.blocked[0]?.id ?? behind[0]?.id ?? null;
+        await r.book.close();
+      }
+    } catch (e) {
+      if (!(e instanceof MigrationBlockedError)) throw e;
+      notice = e.id;
+    }
+    return [nm(desk), nm(notice), nm(readRegistry().last), ids()];
+  }
+
+  it("the re-review's probe: busy Q, Close, the writer's New book, the older tab goes: Q is moved quietly and stays listed on every load; opening it gives Q intact and makes it the last book", async () => {
+    const qDoc = importBookV2(small(Q, 'Q')).ydoc;
+    const qExport = exportBookV2(qDoc);
+    const e = await qDevice(qDoc);
+    const release = await olderTab(Q, e);
+    const e1 = await startBook(legacy).catch((x: unknown) => x);
+    expect([(e1 as MigrationBlockedError).id, (e1 as MigrationBlockedError).outcome.kind]).toEqual([Q, 'busy']);
+    setAside.add(Q); // Close this book
+    expect(await startBook(legacy)).toBeNull(); // the empty desk
+    await (await importToDevice(small(N, 'N'), BY_WRITER)).close(); // the writer's New book
+    expect(nm(readRegistry().last)).toBe('N');
+    await release();
+    for (let n = 2; n <= 4; n++) expect(await page(), `load ${n}`).toEqual(['N', null, 'N', ['Q']]);
+    expect(movedUnopened()).toEqual([{ id: Q, title: 'Q' }]);
+    expect((await v3Gens(Q)).length).toBe(1);
+    // Open it: the writer's action
+    const q = await openStoredBook(Q, BY_WRITER);
+    opened.push(q!);
+    expect(JSON.stringify(q!.export())).toBe(JSON.stringify(qExport));
+    expect(nm(readRegistry().last)).toBe('Q');
+    expect(ids()).toEqual([]);
+    await q!.close();
+    opened.length = 0;
+    expect(await page()).toEqual(['Q', null, 'Q', []]);
+  });
+
+  it('refused Q: nothing moves, nothing is listed; its notice stays behind the new book on every load', async () => {
+    await qDevice(refusedDoc(Q, 'Q'));
+    await startBook(legacy).catch(() => undefined);
+    setAside.add(Q);
+    expect(await startBook(legacy)).toBeNull();
+    await (await importToDevice(small(N, 'N'), BY_WRITER)).close();
+    for (let n = 2; n <= 3; n++) expect(await page(), `load ${n}`).toEqual(['N', 'Q', 'N', []]);
+  });
+
+  it('a book the writer opened is never listed: Try again on a busy book once free, or the current book moved at start-up', async () => {
+    // the current book Q, busy at load 1, opens at load 2 (start-up, the current book): never listed
+    const e = await qDevice(importBookV2(small(Q, 'Q')).ydoc);
+    const release = await olderTab(Q, e);
+    expect(await page()).toEqual([null, 'Q', null, []]);
+    await release();
+    expect(await page()).toEqual(['Q', null, 'Q', []]);
+    // another book X remembered busy, then opened by the writer (Try again): never listed
+    await (await importToDevice(small(W, 'W'), BY_WRITER)).close();
+    const xe = newEpoch();
+    await storeV2(importBookV2(small(X, 'X')).ydoc, X, xe);
+    localStorage.setItem(UNMOVED_KEY, JSON.stringify({ v: 1, ids: [X] }));
+    const x = await openStoredBook(X, BY_WRITER);
+    opened.push(x!);
+    expect(ids()).toEqual([]);
+    expect(await retryUnmoved([W])).toEqual([]);
+    expect(ids()).toEqual([]);
+  });
+
+  it('listed, then forgotten (forgetBook) or opened by start-up as the current book: off the list', async () => {
+    await (await importToDevice(small(W, 'W'), BY_WRITER)).close();
+    await (await importToDevice(small(C, 'C'), BY_WRITER)).close(); // last C
+    localStorage.setItem(MOVED_UNOPENED_KEY, JSON.stringify({ v: 1, books: [{ id: W, title: 'W' }, { id: C, title: 'C' }] }));
+    expect(await page()).toEqual(['C', null, 'C', ['W']]); // C opened as the current book: off the list
+    await forgetBook(W);
+    expect(ids()).toEqual([]);
   });
 });

@@ -16,7 +16,7 @@ import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
 import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { BY_WRITER, REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
+import { BY_WRITER, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -231,7 +231,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
           .then((bs) => {
             if (bs.length && current.current === opened) setBlocked((b) => b ?? bs[0]!);
           })
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .then(() => {
+            if (current.current === opened) tellMoved.current(opened.id);
+          });
         if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
         if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
         return;
@@ -250,6 +253,37 @@ export function BookProvider({ children }: { children: ReactNode }) {
     }
     show(null);
   }, [show, toast, t, failed]);
+
+  // R33: each book the background retry moved on its own and the writer has not opened since, said once per page load
+  // (a toast: "Open it" is the writer's action and opens it in place of the open book; "Not now" until the next load)
+  const toldMoved = useRef(new Set<string>());
+  const tellMoved = useRef<(deskId: string) => void>(() => undefined);
+  tellMoved.current = (deskId: string) => {
+    for (const m of movedUnopened()) {
+      if (m.id === deskId || toldMoved.current.has(m.id)) continue;
+      toldMoved.current.add(m.id);
+      toast(t('local.movedUnopened', { title: m.title.trim() || t('misc.untitledBook') }), 'BookOpen', {
+        label: t('local.movedUnopenedOpen'),
+        ms: 20_000,
+        tag: 'moved-' + m.id,
+        onClick: () => void openMoved.current(m.id),
+        second: { label: t('local.movedUnopenedNotNow'), onClick: () => undefined },
+      });
+    }
+  };
+  const openMoved = useRef<(id: string) => Promise<void>>(async () => undefined);
+  openMoved.current = async (id: string) => {
+    try {
+      const nb = await openStoredBook(id, BY_WRITER); // the writer chose it (R32): it becomes the last book, off the list
+      if (!nb) return void forgetMovedUnopened(id); // no longer on this device: nothing to tell
+      outside.current.add(nb.ydoc);
+      show(nb);
+      setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
+    } catch (e) {
+      if (e instanceof MigrationBlockedError) setBlocked({ id: e.id, outcome: e.outcome });
+      else failed(e);
+    }
+  };
 
   useEffect(() => {
     if (started.current) return;

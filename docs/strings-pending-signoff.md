@@ -5077,7 +5077,7 @@ Points worth a look:
 - **hi** हिन्दी: `यह तस्वीर दोनों पेजों पर {ppi} पिक्सेल प्रति इंच देती है; यह धुँधली छप सकती है।`
 - **mr** मराठी: `हे चित्र दोन्ही पानांवर {ppi} पिक्सेल प्रति इंच देते; ते धूसर छापले जाऊ शकते.`
 
-## 11. Opening a device book stored by an older build (10 keys, 2026-11-28)
+## 11. Opening a device book stored by an older build (13 keys, 2026-11-28)
 
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
@@ -5342,3 +5342,84 @@ Points worth a look:
 - **zh-Hans** 简体中文: `Beuk 未能把这本书转到它在这台设备上保存书的新方式，也无法把它作为一本书读取。什么都没有更改：这本书保持原样。请下载这本书的原始副本（与这台设备保存的完全一样），并发给支持团队，以便我们恢复它。它用于恢复，不是备份文件：Beuk 无法把它作为备份打开。`
 - **hi** हिन्दी: `Beuk इस किताब को इस डिवाइस पर किताबें रखने के अपने नए तरीके में नहीं ले जा सका, और न ही इसे किताब की तरह पढ़ सका। कुछ नहीं बदला गया: किताब जैसी थी, वैसी ही है। इस किताब की कच्ची कॉपी, ठीक वैसी जैसी यह डिवाइस उसे रखता है, डाउनलोड करें और सहायता टीम को भेजें, ताकि हम उसे वापस ला सकें। यह वापस लाने के लिए है, बैकअप नहीं: Beuk इसे बैकअप की तरह नहीं खोल सकता।`
 - **mr** मराठी: `Beuk हे पुस्तक या डिव्हाइसवर पुस्तके ठेवण्याच्या त्याच्या नव्या पद्धतीत नेऊ शकले नाही, आणि ते पुस्तक म्हणून वाचूही शकले नाही. काहीही बदलले नाही: पुस्तक होते तसेच आहे. हे डिव्हाइस जसे ठेवते तशीच या पुस्तकाची कच्ची प्रत डाउनलोड करा आणि ती सहाय्य टीमला पाठवा, म्हणजे आम्हाला ते परत मिळवता येईल. ही प्रत परत मिळवण्यासाठी आहे, बॅकअप नाही: Beuk ती बॅकअप म्हणून उघडू शकत नाही.`
+
+### Fix round 5: 3 more keys (2026-11-28)
+
+Ruling R33. A book that start-up's background retry moved to the new way of keeping books on its own, behind the book the
+writer has open, is told on every load until the writer opens it. The notice is a toast (`studio/src/book/BookProvider.tsx`)
+with two buttons: "Open it" (the writer's own open: the book takes the desk and becomes the book that opens first) and
+"Not now" (until the next load). The keys sit in the same places as those above (`BEUK:local` after
+`local.movedDownloadCopy`; `BEUK:ui-hi-mr` likewise). **English is the controller's wording ("<book title> was moved to
+the new format"), with the title in the curly quotes `local.shelfNewer` uses. All 14 other languages are UNSIGNED drafts
+written by Claude by hand.**
+
+- `local.movedUnopened`: the toast's text; `{title}` is the book's title (or `misc.untitledBook`).
+- `local.movedUnopenedOpen`: its first button.
+- `local.movedUnopenedNotNow`: its second button.
+
+Points worth a look:
+
+- **"The new format"** is the controller's English. The other notices of this section say "its new way of keeping books
+  on this device". The drafts follow the English: es/it/pt/pl/ru *formato/formatu/формат*, fr/de *format/Format*, nl
+  *formaat*, tr *biçim*, ar *التنسيق*, ja *形式*, zh-Hans *格式*, hi *फ़ॉर्मैट*, mr *फॉरमॅट*. V may prefer the longer
+  phrase in every language.
+- The title's quotes follow each pack's `local.shelfNewer`: « » (es, it, pt, ru, ar; fr with spaces), „ “ (de), „ ” (pl),
+  “ ” (en, nl, tr, hi, mr), 『 』 (ja), 《 》 (zh-Hans).
+- **ru** starts with *Книга* so the participle *переведена* agrees with a feminine noun whatever the title is.
+- **"Not now"** is each pack's `auth.notNow`, word for word.
+- **"Open it"** takes the form of each pack's buttons, as in the sections above: an infinitive in es, fr, pt, nl, de and
+  ru, an imperative in it, pl, tr, hi and mr, a verbal noun in ar, and a plain verb in ja and zh-Hans.
+
+#### `local.movedUnopened`
+
+- **en** (source): “{title}” was moved to the new format
+- **es** Español: `«{title}» se pasó al nuevo formato`
+- **fr** Français: `« {title} » est passé au nouveau format`
+- **de** Deutsch: `„{title}“ wurde auf das neue Format umgestellt`
+- **it** Italiano: `«{title}» è passato al nuovo formato`
+- **pt** Português: `«{title}» passou para o novo formato`
+- **nl** Nederlands: `“{title}” is overgezet naar het nieuwe formaat`
+- **pl** Polski: `„{title}” przeniesiono do nowego formatu`
+- **ru** Русский: `Книга «{title}» переведена в новый формат`
+- **tr** Türkçe: `“{title}” yeni biçime taşındı`
+- **ar** العربية: `نُقل «{title}» إلى التنسيق الجديد`
+- **ja** 日本語: `『{title}』を新しい形式に移行しました`
+- **zh-Hans** 简体中文: `《{title}》已转换为新格式`
+- **hi** हिन्दी: `“{title}” को नए फ़ॉर्मैट में ले जाया गया`
+- **mr** मराठी: `“{title}” नव्या फॉरमॅटमध्ये नेले गेले`
+
+#### `local.movedUnopenedOpen`
+
+- **en** (source): Open it
+- **es** Español: `Abrirlo`
+- **fr** Français: `L’ouvrir`
+- **de** Deutsch: `Öffnen`
+- **it** Italiano: `Aprilo`
+- **pt** Português: `Abri-lo`
+- **nl** Nederlands: `Openen`
+- **pl** Polski: `Otwórz`
+- **ru** Русский: `Открыть`
+- **tr** Türkçe: `Aç`
+- **ar** العربية: `فتحه`
+- **ja** 日本語: `開く`
+- **zh-Hans** 简体中文: `打开`
+- **hi** हिन्दी: `इसे खोलें`
+- **mr** मराठी: `ते उघडा`
+
+#### `local.movedUnopenedNotNow`
+
+- **en** (source): Not now
+- **es** Español: `Ahora no`
+- **fr** Français: `Pas maintenant`
+- **de** Deutsch: `Nicht jetzt`
+- **it** Italiano: `Non ora`
+- **pt** Português: `Agora não`
+- **nl** Nederlands: `Niet nu`
+- **pl** Polski: `Nie teraz`
+- **ru** Русский: `Не сейчас`
+- **tr** Türkçe: `Şimdi değil`
+- **ar** العربية: `ليس الآن`
+- **ja** 日本語: `今はしない`
+- **zh-Hans** 简体中文: `暂不`
+- **hi** हिन्दी: `अभी नहीं`
+- **mr** मराठी: `आत्ता नको`
