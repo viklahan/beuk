@@ -21,7 +21,13 @@ import { ARC_STRINGS } from '../src/arc/strings.js';
    written here and claimed to be Nepali or Assamese.
 
    The detector is 1.0's own detectLanguageInText, evaluated from
-   client/index.html — never retyped. */
+   client/index.html — never retyped.
+
+   Telugu, Gujarati, Kannada, Odia, Malayalam and Punjabi in Gurmukhi
+   (feat/book-langs-indic6, V, 2026-11-28) are each the one Beuk language
+   written in its own script, so the script names them; their section
+   (at the end) tests that rule hard, against the same kind of sourced
+   text (Wikipedia, CC BY-SA 4.0; public-domain works from Wikisource). */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
@@ -69,6 +75,14 @@ const MR_WORDS = wordList('MR_WORDS');
 const HI_WORDS = wordList('HI_WORDS');
 /* The detector's own word split. */
 const tokens = (s: string) => s.split(/[\s।॥.,;:!?“”"'()—-]+/).filter(Boolean);
+
+/* The six languages that each have a script of their own among Beuk's languages, with that script as
+   Unicode's Script property names it — the tests count letters with these, never with the detector's ranges. */
+const OWN_SCRIPT: Record<string, RegExp> = {
+  te: /\p{Script=Telugu}/gu, gu: /\p{Script=Gujarati}/gu, kn: /\p{Script=Kannada}/gu,
+  or: /\p{Script=Oriya}/gu, ml: /\p{Script=Malayalam}/gu, pa: /\p{Script=Gurmukhi}/gu,
+};
+const OWN_SCRIPT_LANGS = Object.keys(OWN_SCRIPT);
 
 /* ------------------------------------------------ the packs */
 
@@ -178,10 +192,10 @@ for (const [name, lang, text] of [
   ['ARC_STRINGS.hi', 'hi', Object.values(ARC_STRINGS.hi).join('\n')],
   ['ARC_STRINGS.mr', 'mr', Object.values(ARC_STRINGS.mr).join('\n')],
 ] as const) {
-  test(`no regression: no 1,500-character piece of ${name} is read as Nepali or Assamese`, () => {
+  test(`no regression: no 1,500-character piece of ${name} is read as Nepali, Assamese or any of the six own-script languages`, () => {
     const all = pieces(text);
     const named = all.map(detect);
-    const wrong = named.map((d, i) => (d && (d.code === 'ne' || d.code === 'as') ? `piece ${i}: ${show(d)}` : '')).filter(Boolean);
+    const wrong = named.map((d, i) => (d && ['ne', 'as', ...OWN_SCRIPT_LANGS].includes(d.code) ? `piece ${i}: ${show(d)}` : '')).filter(Boolean);
     assert.ok(all.length >= 2, `${all.length} pieces`);
     assert.deepEqual(wrong, []);
     // and the whole of it is still its own language
@@ -263,4 +277,181 @@ test('Sanskrit verse is not Nepali: Gita 6.30-47, three standalone यो and no
 test('a Hindi book quoting Sanskrit verse stays Hindi, confidently (hi-3 + Gita 6.30-47)', () => {
   const det = detect(sample('hi-3') + '\n\n' + gita.text);
   assert.ok(det && det.code === 'hi' && det.strong, show(det));
+});
+
+/* ================================================ Telugu, Gujarati, Kannada, Odia, Malayalam, Punjabi (Gurmukhi) */
+
+/* BEUK:book-langs — feat/book-langs-indic6 (V, 2026-11-28). Each of these six is the one Beuk language
+   written in its own script, so the script names it: no word list, nothing a single short token could
+   swing. What these tests hold the rule to: every piece of every sourced sample, from 150 characters to
+   1,500, is its own language, confidently; English, Hindi, another of the six or a Shahmukhi word mixed
+   in does not move it; Hindi with a paragraph of one of them stays Hindi; Punjabi in Shahmukhi (the
+   Arabic script) is never pa — Beuk's pa is Gurmukhi only. */
+
+const count = (re: RegExp, s: string) => (s.match(re) ?? []).length;
+const letters = (s: string) => count(/[\p{L}\p{M}]/gu, s);
+const DEVANAGARI = /\p{Script=Devanagari}/gu;
+const LATIN = /\p{Script=Latin}/gu;
+const ARABIC = /\p{Script=Arabic}/gu;
+const ownSamples = (lang: string) => SAMPLES.filter((s) => s.lang === lang);
+const longest = (lang: string) => ownSamples(lang).filter((s) => s.id !== 'te-5').sort((a, b) => b.text.length - a.text.length)[0]!.text;
+/** The first `n` characters of a language's -1 sample, cut back to its last space. */
+const head = (lang: string, n: number) => { const t = sample(`${lang}-1`).slice(0, n); return t.slice(0, t.lastIndexOf(' ')); };
+/** Beuk's own English: the interface's English strings, joined. */
+const ENGLISH = Object.values(UI.en).join(' ');
+const english = (n: number) => { const t = ENGLISH.slice(0, n); return t.slice(0, t.lastIndexOf(' ')); };
+
+test('packs: Telugu, Gujarati, Kannada, Odia, Malayalam and Punjabi (Gurmukhi) are book languages with CLDR quotation marks, counted in words', () => {
+  // CLDR 49 (cldr-json main, read 2026-11-28: cldr-misc-full delimiters, cldr-localenames-full languages): te, gu, kn,
+  // or, ml and pa all quote “…” with ‘…’ inside, as hi, mr and bn do, and name themselves తెలుగు, ગુજરાતી, ಕನ್ನಡ,
+  // ଓଡ଼ିଆ, മലയാളം and ਪੰਜਾਬੀ. The English names are CLDR's English ones; pa adds its script in CLDR's own locale
+  // pattern, "{0} ({1})" with the script name Gurmukhi, because Beuk's pa is Gurmukhi only. All six are written
+  // with spaces between words, so they are counted in words, as Hindi, Bengali and Tamil are.
+  const want: Record<string, [string, string]> = {
+    te: ['Telugu', '\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41'],
+    gu: ['Gujarati', '\u0A97\u0AC1\u0A9C\u0AB0\u0ABE\u0AA4\u0AC0'],
+    kn: ['Kannada', '\u0C95\u0CA8\u0CCD\u0CA8\u0CA1'],
+    or: ['Odia', '\u0B13\u0B21\u0B3C\u0B3F\u0B06'],
+    ml: ['Malayalam', '\u0D2E\u0D32\u0D2F\u0D3E\u0D33\u0D02'],
+    pa: ['Punjabi (Gurmukhi)', '\u0A2A\u0A70\u0A1C\u0A3E\u0A2C\u0A40'],
+  };
+  assert.deepEqual(Object.keys(want), OWN_SCRIPT_LANGS);
+  for (const [code, [name, native]] of Object.entries(want)) {
+    assert.deepEqual(LANG_PACKS[code], { name, native, dq: ['“', '”'], sq: ['‘', '’'], count: 'words' }, code);
+  }
+});
+
+test('dictation: Telugu, Gujarati, Kannada and Malayalam have recogniser codes; Odia and Punjabi have none and fall back', () => {
+  // te-IN, gu-IN, kn-IN and ml-IN are on Chrome's own Web Speech demo list (read 2026-11-28); Odia and Punjabi are not
+  // (tests/localization.test.ts, NO_RECOGNISER, with the evidence).
+  assert.deepEqual([DICT_LANGS.te, DICT_LANGS.gu, DICT_LANGS.kn, DICT_LANGS.ml], ['te-IN', 'gu-IN', 'kn-IN', 'ml-IN']);
+  assert.equal(DICT_LANGS.or, undefined);
+  assert.equal(DICT_LANGS.pa, undefined);
+});
+
+test('samples: each of the six has sourced samples in its own script, at least one of 1,500 characters; all but Kannada a public-domain work too', () => {
+  for (const lang of OWN_SCRIPT_LANGS) {
+    const ss = ownSamples(lang);
+    assert.ok(ss.length >= 4, `${lang}: ${ss.length} samples`);
+    assert.ok(ss.some((s) => s.text.length >= 1500), `${lang}: a sample of 1,500 characters or more`);
+    for (const s of ss) assert.ok(count(OWN_SCRIPT[lang]!, s.text) >= 0.6 * letters(s.text), `${s.id} is written in its own script`);
+  }
+  // Kannada Wikisource offered no public-domain prose this branch could name (searched 2026-11-28); its samples are Wikipedia's.
+  const works = SAMPLES.filter((s) => OWN_SCRIPT_LANGS.includes(s.lang) && /Wikisource/.test(s.source)).map((s) => s.lang).sort();
+  assert.deepEqual(works, ['gu', 'ml', 'or', 'pa', 'te']);
+});
+
+test('samples: no other sample, and no lang.detect fixture, holds a letter of the six scripts', () => {
+  const others = [...SAMPLES.filter((s) => !OWN_SCRIPT_LANGS.includes(s.lang)), ...OTHERS.filter((o) => o.lang !== 'pnb')].map((s) => [s.id, s.text] as const);
+  const fixtures = SELF_CHECKS.map(([id]) => [id, fixture(id)] as const);
+  for (const [id, text] of [...others, ...fixtures]) {
+    for (const lang of OWN_SCRIPT_LANGS) assert.equal(count(OWN_SCRIPT[lang]!, text), 0, `${id} has no ${lang} letter`);
+  }
+});
+
+for (const size of [150, 300, 600, 1500]) {
+  test(`length: every ${size}-character piece of the six languages' samples is its own language, confidently`, (t) => {
+    const wrong: string[] = [];
+    const per: Record<string, number> = {};
+    for (const s of SAMPLES.filter((x) => OWN_SCRIPT_LANGS.includes(x.lang) && x.id !== 'te-5')) {
+      pieces(s.text, size).filter((p) => p.length === size).forEach((p, i) => {
+        per[s.lang] = (per[s.lang] ?? 0) + 1;
+        const det = detect(p);
+        if (!det || det.code !== s.lang || !det.strong) wrong.push(`${s.id} piece ${i}: ${show(det)}`);
+      });
+    }
+    for (const lang of OWN_SCRIPT_LANGS) assert.ok((per[lang] ?? 0) >= 1, `${lang}: ${per[lang] ?? 0} pieces of ${size}`);
+    t.diagnostic(`${size}-character pieces read: ${OWN_SCRIPT_LANGS.map((l) => `${l} ${per[l]}`).join(', ')}`);
+    assert.deepEqual(wrong, []);
+  });
+}
+
+test('mixed: Telugu prose that quotes English verse (te-5, Kanyasulkam, 1895) is Telugu, confidently, as a whole and in every 600-character piece', () => {
+  const t = sample('te-5');
+  assert.ok(count(LATIN, t) >= 200, `te-5 quotes English: ${count(LATIN, t)} Latin letters`);
+  const whole = detect(t);
+  assert.ok(whole && whole.code === 'te' && whole.strong, show(whole));
+  const wrong = pieces(t, 600).filter((p) => p.length === 600).map(detect).map((d, i) => (d && d.code === 'te' ? '' : `piece ${i}: ${show(d)}`)).filter(Boolean);
+  assert.deepEqual(wrong, []);
+});
+
+for (const lang of OWN_SCRIPT_LANGS) {
+  test(`mixed: a ${lang} book with English in it is ${lang} — confidently when English is the smaller part, as a guess when it is close to half`, () => {
+    const little = longest(lang) + '\n\n' + english(500);
+    const det1 = detect(little);
+    assert.ok(det1 && det1.code === lang && det1.strong, `${lang} + 500 characters of English -> ${show(det1)}`);
+    const much = head(lang, 600) + '\n\n' + english(900);
+    const own = count(OWN_SCRIPT[lang]!, much), latin = count(LATIN, much);
+    assert.ok(own / (own + latin) > 0.35 && own / (own + latin) < 0.5, `precondition: ${lang} is ${(100 * own / (own + latin)).toFixed(0)}% of the letters`);
+    const det2 = detect(much);
+    assert.ok(det2 && det2.code === lang && !det2.strong, `${lang} 600 + English 900 -> ${show(det2)}`);
+  });
+
+  test(`mixed: a ${lang} book with Hindi in it is ${lang}, even when the Hindi is a third of it or more`, () => {
+    const firstSentence = sample('hi-1').slice(0, sample('hi-1').indexOf('।') + 1);
+    const det1 = detect(longest(lang) + '\n\n' + firstSentence);
+    assert.ok(det1 && det1.code === lang && det1.strong, `${lang} + one Hindi sentence -> ${show(det1)}`);
+    const t = longest(lang).slice(0, 1500) + '\n\n' + sample('hi-1') + '\n\n' + sample('hi-2');
+    const own = count(OWN_SCRIPT[lang]!, t), deva = count(DEVANAGARI, t);
+    assert.ok(deva >= 0.3 * letters(t) && own > deva, `precondition: Devanagari ${deva} of ${letters(t)} letters, ${lang} ${own}`);
+    const det2 = detect(t);
+    assert.equal(det2?.code, lang, `${lang} 1,500 + Hindi 1,330 -> ${show(det2)}`);
+  });
+
+  test(`mixed: a Hindi book quoting a ${lang} paragraph is Hindi`, () => {
+    const t = [sample('hi-1'), sample('hi-2'), sample('hi-3'), head(lang, 600)].join('\n\n');
+    assert.ok(count(DEVANAGARI, t) > count(OWN_SCRIPT[lang]!, t), 'precondition: more Devanagari');
+    const det = detect(t);
+    assert.ok(det && det.code === 'hi' && det.strong, `Hindi + ${lang} 600 -> ${show(det)}`);
+  });
+
+  test(`mixed: a ${lang} book quoting a paragraph of each of the other five is ${lang}, confidently`, () => {
+    const wrong: string[] = [];
+    for (const other of OWN_SCRIPT_LANGS.filter((o) => o !== lang)) {
+      const det = detect(longest(lang) + '\n\n' + head(other, 300));
+      if (!det || det.code !== lang || !det.strong) wrong.push(`${lang} + ${other} 300 -> ${show(det)}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+}
+
+test('one word does not move a book: English and Hindi prose naming each of the six in its own script stay English and Hindi, confidently', () => {
+  const en = fixture('lang.detect.english-stays-en');
+  for (const lang of OWN_SCRIPT_LANGS) {
+    const name = LANG_PACKS[lang]!.native;
+    const e = detect(en + ' ' + name);
+    assert.ok(e && e.code === 'en' && e.strong, `English + ${name} -> ${show(e)}`);
+    const h = detect(sample('hi-1') + ' ' + name);
+    assert.ok(h && h.code === 'hi' && h.strong, `Hindi + ${name} -> ${show(h)}`);
+  }
+});
+
+/* ------------------------------------------------ Punjabi: Gurmukhi is pa, Shahmukhi is not */
+
+const shahmukhi = OTHERS.filter((o) => o.lang === 'pnb');
+
+test('Shahmukhi is not pa: Western Punjabi Wikipedia prose (Arabic script) is read as Urdu, never as Punjabi', () => {
+  // Beuk's pa is Punjabi in Gurmukhi. Punjabi in Shahmukhi shares the Arabic script and Urdu's extra letters (ٹ ڈ ڑ ے ھ),
+  // and Beuk has no Shahmukhi Punjabi, so the detector's Arabic-script reading names it Urdu, right to left.
+  assert.ok(shahmukhi.length >= 2, `${shahmukhi.length} Shahmukhi samples`);
+  for (const s of shahmukhi) {
+    assert.ok(s.source && s.licence, `${s.id} names its source`);
+    assert.equal(count(OWN_SCRIPT.pa!, s.text), 0, `${s.id} has no Gurmukhi`);
+    const det = detect(s.text);
+    assert.ok(det && det.code === 'ur', `${s.id} -> ${show(det)}`);
+    assert.ok(LANG_PACKS.ur!.rtl, 'and Urdu is right to left');
+  }
+});
+
+test('Shahmukhi is not pa: Gurmukhi prose with Shahmukhi in it is pa; Shahmukhi prose with a little Gurmukhi is not', () => {
+  // pa-4 (the Punjabi Wikipedia's own article on the language) writes its name in both scripts.
+  assert.ok(count(ARABIC, sample('pa-4')) >= 5, 'pa-4 carries a Shahmukhi word');
+  const both = longest('pa') + '\n\n' + shahmukhi[0]!.text;
+  assert.ok(count(OWN_SCRIPT.pa!, both) > count(ARABIC, both), 'precondition: more Gurmukhi');
+  assert.equal(detect(both)?.code, 'pa', show(detect(both)));
+  for (const s of shahmukhi) {
+    const t = s.text + '\n\n' + head('pa', 150);
+    const det = detect(t);
+    assert.ok(det && det.code === 'ur', `${s.id} + Gurmukhi 150 -> ${show(det)}`);
+  }
 });

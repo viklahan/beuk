@@ -29390,9 +29390,15 @@
         "hi":      { name: "Hindi",      native: "हिन्दी",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "mr":      { name: "Marathi",    native: "मराठी",            dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "ne":      { name: "Nepali",     native: "नेपाली",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "gu":      { name: "Gujarati",  native: "ગુજરાતી",        dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "pa":      { name: "Punjabi (Gurmukhi)", native: "ਪੰਜਾਬੀ",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "bn":      { name: "Bengali",    native: "বাংলা",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "as":      { name: "Assamese",   native: "অসমীয়া",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "or":      { name: "Odia",      native: "ଓଡ଼ିଆ",          dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "ta":      { name: "Tamil",      native: "தமிழ்",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "te":      { name: "Telugu",    native: "తెలుగు",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "kn":      { name: "Kannada",   native: "ಕನ್ನಡ",          dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "ml":      { name: "Malayalam", native: "മലയാളം",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "id":      { name: "Indonesian", native: "Bahasa Indonesia", dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "vi":      { name: "Vietnamese", native: "Tiếng Việt",       dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "th":      { name: "Thai",       native: "ไทย",              dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "characters" },
@@ -29470,7 +29476,8 @@
       function detectLanguageInText(text) {
         const sample = String(text || "").slice(0, 60000);
         if (sample.trim().length < 40) return null;
-        const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0 };
+        const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0,
+          gurmukhi: 0, gujarati: 0, oriya: 0, telugu: 0, kannada: 0, malayalam: 0 };
         let total = 0;
         for (const ch of sample) {
           const c = ch.codePointAt(0);
@@ -29482,7 +29489,13 @@
           else if ((c >= 0x600 && c <= 0x6FF) || (c >= 0x750 && c <= 0x77F) || (c >= 0x8A0 && c <= 0x8FF) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) b = "arabic";
           else if (c >= 0x900 && c <= 0x97F) b = "devanagari";
           else if (c >= 0x980 && c <= 0x9FF) b = "bengali";
+          else if (c >= 0xA00 && c <= 0xA7F) b = "gurmukhi";
+          else if (c >= 0xA80 && c <= 0xAFF) b = "gujarati";
+          else if (c >= 0xB00 && c <= 0xB7F) b = "oriya";
           else if (c >= 0xB80 && c <= 0xBFF) b = "tamil";
+          else if (c >= 0xC00 && c <= 0xC7F) b = "telugu";
+          else if (c >= 0xC80 && c <= 0xCFF) b = "kannada";
+          else if (c >= 0xD00 && c <= 0xD7F) b = "malayalam";
           else if (c >= 0xE00 && c <= 0xE7F) b = "thai";
           else if ((c >= 0x3040 && c <= 0x309F) || (c >= 0x30A0 && c <= 0x30FF)) b = "kana";
           else if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) b = "han";
@@ -29492,6 +29505,18 @@
         if (total < 30) return null;
         const share = (b) => buckets[b] / total;
         const det = (code, strong, via) => ({ code, strong: !!strong, via: via || "text" });
+        /* BEUK:book-langs — Punjabi (Gurmukhi only: Punjabi in Shahmukhi is Arabic script and reads as Urdu
+           below), Gujarati, Odia, Telugu, Kannada and Malayalam (2026-11-28) are each the one Beuk language
+           written in its own script, so the script names the language — no word list, nothing a short token
+           can swing. Like every script here it needs 30% of the letters, and is confident from 55%. It must
+           also outnumber every other non-Latin script in the text, so a Telugu book with a Hindi chapter is
+           Telugu and a Hindi book that quotes a Telugu paragraph stays Hindi; a text with none of these
+           letters is read exactly as before. */
+        const OWN_SCRIPT = { gurmukhi: "pa", gujarati: "gu", oriya: "or", telugu: "te", kannada: "kn", malayalam: "ml" };
+        let own = "gurmukhi";
+        for (const b in OWN_SCRIPT) if (buckets[b] > buckets[own]) own = b;
+        if (share(own) >= 0.3 && Object.keys(buckets).every((b) => b === own || b === "latin" || buckets[b] < buckets[own]))
+          return det(OWN_SCRIPT[own], share(own) >= 0.55);
         if (buckets.kana >= 8 && buckets.kana >= buckets.han * 0.04 && share("kana") + share("han") >= 0.3)
           return det("ja", share("kana") + share("han") >= 0.55);
         if (share("hangul") >= 0.3) return det("ko", share("hangul") >= 0.55);
@@ -85254,7 +85279,8 @@
         "nb": "nb-NO", "da": "da-DK", "fi": "fi-FI", "cs": "cs-CZ", "ro": "ro-RO",
         "hu": "hu-HU", "el": "el-GR", "ru": "ru-RU", "uk": "uk-UA", "bg": "bg-BG",
         "sr": "sr-RS", "tr": "tr-TR", "ar": "ar-SA", "fa": "fa-IR", "he": "he-IL",
-        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "ne": "ne-NP", "bn": "bn-IN", "ta": "ta-IN", "id": "id-ID",
+        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "ne": "ne-NP", "gu": "gu-IN", "bn": "bn-IN", "ta": "ta-IN",
+        "te": "te-IN", "kn": "kn-IN", "ml": "ml-IN", "id": "id-ID",
         "vi": "vi-VN", "th": "th-TH", "ja": "ja-JP", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
         "ko": "ko-KR"
       };
