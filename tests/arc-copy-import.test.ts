@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ARC_META_PROPERTY, ARC_OPF_PREFIX, ARC_STAMP_RE, StampError, stampEpub, stampLineOf } from '../src/arc/stamp.js';
+import { isArcCopy } from '../src/arc/campaigns.js';
+import { ARC_META_PROPERTY, ARC_OPF_PREFIX, ARC_PUBLIC_ID_RE, ARC_STAMP_RE, isArcCopyEpub, StampError, stampEpub, stampLineOf } from '../src/arc/stamp.js';
 import { studioEpub } from '../src/book/epub/build.js';
 import { epubState } from '../src/book/epub/state.js';
 import { readBook } from '../src/book/read.js';
@@ -151,4 +152,70 @@ test('a copy whose copyright page already carries the line is not stamped again 
   const page = out.find((e) => e.name === 'OEBPS/Text/copyright.xhtml')!.data.toString('utf8');
   assert.equal(count(page, 'class="beuk-arc-stamp"'), 1);
   assert.ok(page.includes('Advance Review Copy prepared for <bdi>Bea Reader</bdi>'));
+});
+
+/* Whole-branch review 2026-11-28, Important 1 and 2 (controller rulings): ONE rule everywhere. A book, or an EPUB, is
+   an ARC copy when it carries a reader id of the stamp's own shape, or when ANY paragraph of its copyright page (of a
+   copyright section's own text) is exactly the stamp's sentence, whose bracket holds one email address. The
+   campaign refusal (isArcCopy, then the built EPUB by isArcCopyEpub), the stamp's refusal (stampEpub) and the
+   studio's import all read that rule. */
+const WRITERS_OWN = [
+  'Advance Review Copy prepared for NetGalley reviewers (uncorrected proof, not for sale)',
+  'Advance Review Copy prepared for reviewers (not for resale)',
+  'Advance Review Copy prepared for the press (proof@uncorrected)',
+  'Advance Review Copy prepared for Ada (ada @example.com)',
+  'Advance Review Copy prepared for Ada (ada@@example.com)',
+  'Advance Review Copy prepared for Ada (a@b@example.com)',
+  'Advance Review Copy prepared for Ada (ada@example.)',
+  'Advance Review Copy prepared for Ada (ada@.example.com)',
+  'Advance Review Copy prepared for Ada (@example.com)',
+];
+
+test("the sentence's bracket holds one email address, and the id has the stamp's shape: the studio's rules are the same", () => {
+  for (const w of WRITERS_OWN) assert.equal(stampLineOf(w), null, w);
+  assert.deepEqual(stampLineOf(LINE), { name: 'Ada Reader', email: 'ada@example.com' });
+  assert.deepEqual(stampLineOf('Advance Review Copy prepared for Ann (Annie) Lee (ann+arc@mail.example.co.uk)'), { name: 'Ann (Annie) Lee', email: 'ann+arc@mail.example.co.uk' });
+  const html = readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
+  const lit = /const ARC_PUBLIC_ID_RE = \/(.+)\/([a-z]*);/.exec(html);
+  assert.ok(lit, 'the studio declares ARC_PUBLIC_ID_RE');
+  assert.equal(lit[1], ARC_PUBLIC_ID_RE.source);
+  assert.equal(lit[2], ARC_PUBLIC_ID_RE.flags);
+  for (const ok of [ID, 'a'.repeat(64), 'abc-DEF_9']) assert.equal(ARC_PUBLIC_ID_RE.test(ok), true, ok);
+  for (const bad of ['x', 'a'.repeat(65), 'pub ABCDEFGH', 'pub_ABCDEF"<', '']) assert.equal(ARC_PUBLIC_ID_RE.test(bad), false, bad);
+});
+
+/** Does the real stamp refuse this build? */
+const refused = async (bytes: Buffer) => stampEpub(bytes, BEA).then(() => false, (e: unknown) => { assert.ok(e instanceof StampError, String(e)); return true; });
+
+test('one rule for a book and its EPUB: the campaign refuses exactly the books the stamp would refuse', async () => {
+  const cases: { label: string; content: string; id?: unknown; arc: boolean }[] = [
+    { label: 'the line first', content: LINE + '\n\n' + RIGHTS, arc: true },
+    { label: 'the line as the second paragraph', content: RIGHTS + '\n\n' + LINE, arc: true },
+    { label: 'the line set in italics', content: RIGHTS + '\n\n*' + LINE + '*', arc: true },
+    { label: 'a valid id, no line', content: RIGHTS, id: ID, arc: true },
+    { label: 'the sentence inside a longer paragraph', content: RIGHTS + '\n\nNote: ' + LINE + ' was the old wording.', arc: false },
+    { label: "a writer's own ARC wording (no email)", content: WRITERS_OWN[0] + '\n\n' + RIGHTS, arc: false },
+    { label: 'an id of another shape, no line', content: RIGHTS, id: 'not an id!', arc: false },
+    { label: 'a normal copyright page', content: RIGHTS, arc: false },
+  ];
+  for (const c of cases) {
+    const b = lantern();
+    b.sections.find((s) => s.type === 'copyright')!.content = c.content;
+    if (c.id !== undefined) b.meta.arcRecipient = c.id;
+    const bytes = await build(b);
+    const stamp = await refused(bytes);
+    assert.equal(stamp, c.arc, c.label + ': the stamp');
+    assert.equal(isArcCopyEpub(bytes), c.arc, c.label + ': the EPUB');
+    assert.equal(isArcCopy(b) || isArcCopyEpub(bytes), c.arc, c.label + ': the campaign');
+    // the book's own check never refuses a book the stamp would take (it only answers before the build)
+    if (isArcCopy(b)) assert.equal(stamp, true, c.label + ': isArcCopy says ARC, so must the stamp');
+    // an id of another shape is never written into the package
+    if (c.id === 'not an id!') assert.equal(entry(bytes, OPF).includes(ARC_META_PROPERTY), false);
+  }
+  // the book's own check: any paragraph of an included copyright section
+  const doc = (content: string, extra: Rec = {}) => ({ meta: {}, sections: [{ type: 'copyright', content, ...extra }] });
+  assert.equal(isArcCopy(doc(RIGHTS + '\n\n' + LINE)), true);
+  assert.equal(isArcCopy(doc(RIGHTS + '\n\n' + LINE, { included: false })), false, 'a copyright page left out of the book is not in its EPUB');
+  assert.equal(isArcCopy(doc(WRITERS_OWN[0])), false);
+  assert.equal(isArcCopy({ meta: { arcRecipient: 'x' }, sections: [] }), false, 'an id of another shape is not an id');
 });

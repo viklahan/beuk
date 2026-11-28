@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { blocksOf, english, figures, importFile, setupImport, standInCanvas, type Api, type Got, type Rec, type Sec } from './import-given';
+import { blocksOf, english, epub as synthEpub, figures, importFile, setupImport, standInCanvas, type Api, type Got, type Rec, type Sec } from './import-given';
 
 /* An imported advance review copy stays an advance review copy (design 2026-11-28, V's option "B"; controller rulings
    of the same day). Beuk stamps each ARC reader's copy (src/arc/stamp.ts): a line "Advance Review Copy prepared for
@@ -85,7 +85,7 @@ function stable(g: Got): unknown {
 
 beforeAll(async () => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'beuk-arc-copy-'));
-  execFileSync(process.execPath, ['--import', 'tsx', path.join('studio', 'test', 'arc-copy-epubs.ts'), dir, WITH_PAGE, NO_PAGE], { cwd: REPO, stdio: 'pipe' });
+  execFileSync(process.execPath, ['--import', 'tsx', path.join('studio', 'test', 'arc-copy-epubs.ts'), dir, WITH_PAGE, NO_PAGE, WITH_PAGE + '+netgalley'], { cwd: REPO, stdio: 'pipe' });
   await setupImport('import-arc-copy', ['contentBlocksToHtml', 'irItemLabel', 'epubFiles', 'buildPrintHtml', 'buildDocxFiles', 'buildMarkdown', 'buildStandaloneHtml']);
   standInCanvas();
 }, 300_000);
@@ -245,4 +245,71 @@ describe('a stamped copy of a book with no copyright page (the stamp on a page o
     expect(fileText(files, 'OEBPS/package.opf')).toContain('<meta property="beuk:arc-recipient">pub_ABCDEFGH12</meta>');
     expect(paras(fileText(files, 'OEBPS/Text/copyright.xhtml'))).toEqual([LINE]);
   });
+});
+
+/* Whole-branch review 2026-11-28 (controller rulings): one rule everywhere, and nothing that is not Beuk's stamp is read
+   as one. Important 2: the sentence's bracket must hold one email address, so a writer's own ARC wording is no stamp.
+   Minor 1: the stamp's class makes a page the copyright page only when the page is a copyright page or holds the
+   stamp alone. Minor 2: a package id counts only in the stamp's own shape (src/arc/stamp.ts ARC_PUBLIC_ID_RE). Each
+   such file imports exactly as the same file without it. */
+type Zip = { file: (p: string, s?: unknown, o?: Rec) => { async: (t: string) => Promise<string> } | null; generateAsync: (o: Rec) => Promise<Uint8Array> };
+const JSZipOf = () => (globalThis as Rec).JSZip as { loadAsync: (b: Uint8Array) => Promise<Zip> };
+/** The EPUB with its package document changed by `edit`. */
+async function withOpf(bytes: Uint8Array, edit: (opf: string) => string): Promise<Uint8Array> {
+  const z = await JSZipOf().loadAsync(bytes);
+  const opf = (await z.file('OEBPS/package.opf')!.async('string'));
+  z.file('OEBPS/package.opf', edit(opf));
+  return z.generateAsync({ type: 'uint8array' });
+}
+/** the book the import made, the ids made fresh by each run named in order (stable), the report left out */
+const bookOf = (g: Got) => (stable(g) as { doc: unknown }).doc;
+const reportKinds = (g: Got) => g.rep.items.map((it) => it.kind + ' ' + label(g, it));
+
+describe('only the stamp is read as the stamp', () => {
+  let plain: Got;
+  beforeAll(async () => { plain = await importFile(WITH_PAGE + '.epub', epub(WITH_PAGE), ''); }, 120_000);
+
+  it("a Beuk EPUB whose copyright page has a writer's own ARC wording (no email in its bracket) imports as before: the page set aside, no id, no notice", async () => {
+    const g = await importFile(WITH_PAGE + '.epub', epub(WITH_PAGE + '+netgalley'), '');
+    expect(copyright(g).map((s) => s.content)).toEqual(['']);
+    expect('arcRecipient' in metaOf(g)).toBe(false);
+    expect(arcItems(g)).toEqual([]);
+    // the only difference between the two files is the copyright page, which both set aside
+    expect(bookOf(g)).toEqual(bookOf(plain));
+    expect(reportKinds(g)).toEqual(reportKinds(plain));
+  }, 120_000);
+
+  it('a package id of another shape is not an id: an unstamped build with one imports as the build without it', async () => {
+    for (const id of ['not an id!', 'short', 'x'.repeat(65)]) {
+      const odd = await withOpf(epub(WITH_PAGE), (opf) => opf.replace('</metadata>', '<meta property="beuk:arc-recipient">' + id + '</meta></metadata>'));
+      const g = await importFile(WITH_PAGE + '.epub', odd, '');
+      expect(bookOf(g), id).toEqual(bookOf(plain));
+      expect(arcItems(g), id).toEqual([]);
+    }
+  }, 240_000);
+
+  it("a stamped copy whose package id is of another shape is still an ARC copy by its line, and keeps no id", async () => {
+    const odd = await withOpf(epub(WITH_PAGE + '-arc'), (opf) => opf.replace(/(<meta property="beuk:arc-recipient">)[^<]*(<\/meta>)/, '$1not an id!$2'));
+    const g = await importFile(WITH_PAGE + '-arc.epub', odd, '');
+    expect(blocksOf(copyright(g)[0]!.content)).toEqual([LINE, ...LANTERN_PAGE]);
+    expect('arcRecipient' in metaOf(g)).toBe(false);
+    expect(arcItems(g).map((it) => label(g, it))).toEqual([english('ir.k.arcCopy', { name: 'Ada Reader' })]);
+  }, 120_000);
+
+  it("the stamp's class on a chapter of other words does not make it the copyright page (or the file an ARC copy)", async () => {
+    const chapter = (cls: string) => synthEpub([
+      { title: 'Chapter 1: Dawn', body: '<h1>Chapter 1: Dawn</h1><p' + cls + '>' + LINE + '</p><p>The caravan left at dawn.</p>' },
+      { title: 'Chapter 2: Noon', body: '<h1>Chapter 2: Noon</h1><p>The salt pans shone.</p>' },
+    ]);
+    const withClass = await importFile('dawn.epub', await chapter(' class="beuk-arc-stamp"'), '');
+    const without = await importFile('dawn.epub', await chapter(''), '');
+    expect(stable(withClass)).toEqual(stable(without));
+    expect(withClass.secs.filter((s) => s.kind === 'body').map((s) => s.title)).toEqual(['Dawn', 'Noon']);
+    expect(arcItems(withClass)).toEqual([]);
+  }, 120_000);
+
+  it("the stamp's own page (the stamp alone) and a copyright page still are: the page the stamp added stays the copyright page", async () => {
+    const g = await importFile(NO_PAGE + '-arc.epub', epub(NO_PAGE + '-arc'), '');
+    expect(copyright(g).map((s) => s.content)).toEqual([LINE]);
+  }, 120_000);
 });

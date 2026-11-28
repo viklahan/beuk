@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test';
 import { pausedBody } from '../src/access.js';
 import { blurbOf, coverOf, campaignState, isArcCopy, parseCreateInput, ArcError, type CampaignRow } from '../src/arc/campaigns.js';
 import type { Db } from '../src/db.js';
+import { stampEpub } from '../src/arc/stamp.js';
 import { readZip } from '../src/housekeeping/packages.js';
 import type { MailMessage, Mailer, MailerStatus, MailResult } from '../src/mailer.js';
 import { PIC_REF_PREFIX } from '../src/pictures.js';
@@ -265,14 +266,50 @@ test('a book known by its stamp line alone is refused the same way, and nothing 
   assert.deepEqual(r.body, { error: 'book-is-arc-copy', message: "This book is itself an advance review copy, so it can't be sent out as one." });
   assert.equal(await count('arc_campaigns where manuscript_id = $1', [mid]), 0);
   assert.equal(await count('shares where owner_id = $1', [w.id]), 0);
-  // the sentence that is not the whole of the copyright text's first paragraph is no stamp line: that book starts
-  const near = await newManuscript(w.c, withCopyright('Copyright © A. Writer.\n\n' + STAMP_LINE));
-  assert.equal((await start(w.c, near)).campaign.manuscriptId, near);
+  // ONE rule (whole-branch review Important 1): the line as ANY paragraph of the copyright text, not only the first
+  const second = await newManuscript(w.c, withCopyright('Copyright © A. Writer.\n\n' + STAMP_LINE));
+  const r2 = await w.c.post('/api/arc', input(second));
+  assert.equal(r2.status, 409, JSON.stringify(r2.body));
+  assert.equal(r2.body.error, 'book-is-arc-copy');
+  assert.equal(await count('arc_campaigns where manuscript_id = $1', [second]), 0);
   assert.equal(isArcCopy(withCopyright(STAMP_LINE)), true);
-  assert.equal(isArcCopy(withCopyright('  \n\n' + STAMP_LINE + '\n\nmore')), true, 'its first paragraph, blank lines before it aside');
-  for (const content of ['Note: ' + STAMP_LINE, STAMP_LINE + ' Thanks.', 'Copyright © A. Writer.\n\n' + STAMP_LINE, '']) assert.equal(isArcCopy(withCopyright(content)), false, JSON.stringify(content));
+  assert.equal(isArcCopy(withCopyright('  \n\n' + STAMP_LINE + '\n\nmore')), true);
+  assert.equal(isArcCopy(withCopyright('Copyright © A. Writer.\n\n' + STAMP_LINE)), true);
+  for (const content of ['Note: ' + STAMP_LINE, STAMP_LINE + ' Thanks.', '']) assert.equal(isArcCopy(withCopyright(content)), false, JSON.stringify(content));
   // the line on another page is not the copyright page's
   assert.equal(isArcCopy({ ...studioDoc, sections: studioDoc.sections.map((s) => (s.type === 'dedication' ? { ...s, content: STAMP_LINE } : s)) }), false);
+});
+
+/* Whole-branch review 2026-11-28 (Important 1 and 2): the campaign refuses exactly the books the stamp would refuse,
+   so a campaign that starts can always give its readers a copy. The built EPUB is read by the stamp's own rule
+   (isArcCopyEpub) before anything is stored; a writer's own ARC wording, with no email in its bracket, is no stamp. */
+async function buildOf(campaignId: string): Promise<Buffer> {
+  const row = (await db.query<{ epub_base64: string }>('select epub_base64 from arc_builds where campaign_id = $1', [campaignId])).rows[0]!;
+  return Buffer.from(row.epub_base64, 'base64');
+}
+const BEA = { name: 'Bea Reader', email: 'bea@example.com', publicId: 'pub_ZZZZZZZZ99', lang: 'en' as const };
+test("a campaign that starts can stamp its readers' copies; the stamp's line read only by the stamp's own rule", async () => {
+  const w = await writer(arcOn.base);
+  const books: [string, unknown][] = [
+    ['a normal book', studioDoc],
+    ["a writer's own ARC wording, no email in its bracket", withCopyright('Advance Review Copy prepared for NetGalley reviewers (uncorrected proof, not for sale)\n\nCopyright © A. Writer.')],
+    ['an id of another shape', { ...studioDoc, meta: { ...studioDoc.meta, arcRecipient: 'not an id!' } }],
+  ];
+  for (const [label, doc] of books) {
+    const mid = await newManuscript(w.c, doc);
+    const { campaign } = await start(w.c, mid);
+    const copy = readZip(await stampEpub(await buildOf(campaign.id), BEA));
+    const stamped = copy.filter((e) => e.data.toString('utf8').includes('class="beuk-arc-stamp"')).length;
+    assert.equal(stamped, 1, label + ': one stamped page');
+  }
+  // the line set in italics is the line on the page (the stamp reads the page): refused before anything is stored
+  const italic = await newManuscript(w.c, withCopyright('Copyright © A. Writer.\n\n*' + STAMP_LINE + '*'));
+  assert.equal(isArcCopy(withCopyright('*' + STAMP_LINE + '*')), false, "the book's own check does not read marks");
+  const r = await w.c.post('/api/arc', input(italic));
+  assert.equal(r.status, 409, JSON.stringify(r.body));
+  assert.equal(r.body.error, 'book-is-arc-copy');
+  assert.equal(await count('arc_campaigns where manuscript_id = $1', [italic]), 0);
+  assert.equal(await count('shares where manuscript_id = $1', [italic]), 0);
 });
 
 // Added by this task (the brief's step "after first setting ended_at = closes_at"):

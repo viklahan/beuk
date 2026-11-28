@@ -44920,8 +44920,16 @@
       const ARC_OPF_PREFIX = "beuk: https://beuk.studio/ns/arc#"; /* src/arc/stamp.ts ARC_OPF_PREFIX (tests/arc-copy-import.test.ts holds the two equal) */
       const ARC_META_PROPERTY = "beuk:arc-recipient"; /* src/arc/stamp.ts ARC_META_PROPERTY */
       const ARC_STAMP_CLASS = "beuk-arc-stamp";
-      /* the stamp's sentence (src/arc/strings.ts "arc.stamp"), the whole paragraph: the name is all before the last " (" */
-      const ARC_STAMP_RE = /^Advance Review Copy prepared for (.+) \((.+)\)$/;
+      /* The one rule, the server's too (whole-branch review 2026-11-28, controller rulings): a file is an ARC copy when
+         its package names a reader by an id of the stamp's shape, or when ANY paragraph of a copyright page is exactly
+         the stamp's sentence; and, the stamp's own mark, when its paragraph stands on a copyright page or alone on a
+         page of its own (anywhere else the class is ignored, and no page is retyped for it). src/arc/stamp.ts holds the
+         same two rules (ARC_STAMP_RE, ARC_PUBLIC_ID_RE); tests/arc-copy-import.test.ts holds the copies equal. */
+      /* the stamp's sentence (src/arc/strings.ts "arc.stamp"), the whole paragraph: the name is all before the last
+         " (", and the bracket holds one email address (no white space, one "@", a dot inside the domain) */
+      const ARC_STAMP_RE = /^Advance Review Copy prepared for (.+) \(([^\s@]+@[^\s@.][^\s@]*\.[^\s@]*[^\s@.])\)$/;
+      /* a reader id as the stamp writes one: the only id the import keeps and an export writes */
+      const ARC_PUBLIC_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
       /* What says the file is an ARC copy, read from the package and its pages as parsed (each { body, types }), before
          any page is set aside: null for any other file, else { id, name, body }: the id ("" when the package names
          none), the reader's name ("" when no line names one) and the page that holds the line (null when none does). */
@@ -44930,8 +44938,9 @@
         const all = (el, tag) => Array.prototype.slice.call(el.getElementsByTagName("*")).filter((e) => epubTag(e) === tag);
         const said = (p) => ARC_STAMP_RE.exec(String(p.textContent || "").replace(/\s+/g, " ").trim());
         for (const pg of pages) {
-          const p = all(pg.body, "p").find((e) => epubClasses(e).indexOf(ARC_STAMP_CLASS) !== -1);
-          if (!p) continue;
+          const ps = all(pg.body, "p");
+          const p = ps.find((e) => epubClasses(e).indexOf(ARC_STAMP_CLASS) !== -1);
+          if (!p || (pg.types.indexOf("copyright-page") === -1 && ps.length !== 1)) continue;
           const bdi = all(p, "bdi")[0], m = said(p);
           return { id, name: String(bdi ? bdi.textContent : m ? m[1] : "").trim(), body: pg.body };
         }
@@ -44966,7 +44975,7 @@
         const meta = { title: first("title"), author: first("creator"), language: first("language"),
           beuk: byTag("meta").some((m) => /beuk/i.test(epubInAttr(m, "content")) && /generator/i.test(epubInAttr(m, "name"))) };
         /* BEUK:arccopy — the ARC reader's id, as Beuk's stamp writes it into the package */
-        { const am = byTag("meta").find((m) => epubInAttr(m, "property") === ARC_META_PROPERTY); const id = am ? am.textContent.trim() : ""; if (id) meta.arcRecipient = id; }
+        { const am = byTag("meta").find((m) => epubInAttr(m, "property") === ARC_META_PROPERTY); const id = am ? am.textContent.trim() : ""; if (ARC_PUBLIC_ID_RE.test(id)) meta.arcRecipient = id; } /* an id of another shape is not one */
         const manifest = new Map();
         byTag("item").forEach((it) => manifest.set(epubInAttr(it, "id"), { path: epubResolve(opfPath, epubInAttr(it, "href")), type: epubInAttr(it, "media-type"), props: epubInAttr(it, "properties") }));
         const docs = [];
@@ -54215,7 +54224,7 @@
         const spine = plan.map((p) => '    <itemref idref="' + p.id + '"/>')
           .concat(tocTarget.navInSpine ? ['    <itemref idref="nav" linear="no"/>'] : []);
         /* BEUK:arccopy — an advance review copy keeps its reader's id, under the prefix Beuk's stamp declares; any other book's package is as it was */
-        const arcId = typeof m.arcRecipient === "string" ? m.arcRecipient.trim() : "";
+        const arcId = typeof m.arcRecipient === "string" && ARC_PUBLIC_ID_RE.test(m.arcRecipient.trim()) ? m.arcRecipient.trim() : ""; /* only an id of the stamp's shape */
         const opf =
           '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="pub-id" version="3.0" xml:lang="' + esc(m.language) + '"' + (arcId ? ' prefix="' + esc(ARC_OPF_PREFIX) + '"' : "") + '>\n' +
           '  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
