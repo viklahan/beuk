@@ -23,8 +23,10 @@ import { arcDir, arcPlaceholderRe, arcT, type ArcKey, type ArcLang } from './str
  * experience"; the three pasted URLs had to go) is the founding-reader
  * invitation's house style (src/email/invite.ts): cream paper, teal ink,
  * a gold rule, the gilt "b" as an inline CID attachment (email clients
- * drop SVG and remote images, so there is no remote image at all, not even
- * the invite's watermark), table-based and inline-styled, light only.
+ * drop SVG and block remote pictures), and (V, 2026-11-28, after the
+ * preview) the invite's faint ghosted "b" behind the card, the one remote
+ * picture: a cell background, so a client that blocks it shows the plain
+ * card (arcWatermarkUrl). Table-based and inline-styled, light only.
  * The book leads (its title, and "by <author>" when the book names one);
  * each email has at most one button for its one action; the HTML shows no
  * raw URL anywhere: the code page, the copy, Not me and Stop are linked
@@ -90,7 +92,13 @@ function logoBytes(): Buffer | null {
   return logoCache;
 }
 
-/** The invite's palette and faces (src/email/invite.ts). */
+/** The invite's palette and faces (src/email/invite.ts), but for one ink:
+ *  the gold text (the kicker, the code's label). The invite's #a87e2c is
+ *  3.6:1 on the card, under WCAG AA's 4.5:1 for small text, so the text
+ *  is a deeper gold. Measured 2026-11-28 against the watermark's darkest
+ *  pixel (#eeece3), every text colour here is at least 4.5:1:
+ *  ink 11.1, teal 5.9, goldInk 4.7, muted 4.6; tests/arc-mail.test.ts
+ *  decodes the watermark and checks it. The rules stay the invite's gold. */
 const C = {
   page: '#f8f4e9',
   card: '#fffdf4',
@@ -101,8 +109,18 @@ const C = {
   teal: '#14607a',
   tealInk: '#f4fbfa',
   gold: '#c99b3f',
-  goldInk: '#a87e2c',
+  goldInk: '#85621d',
 };
+
+/** The faint ghosted "b" behind the card: the invite's own pre-baked PNG
+ *  (client/assets/invite-watermark.png, opaque, on the card's colour;
+ *  email clients have no blend modes). One fixed URL for every recipient:
+ *  no query, no per-reader part, nothing that could track an open. A mail
+ *  app that blocks images, and Outlook's Word engine (which draws no cell
+ *  backgrounds), show the plain card colour underneath: no box, no shift. */
+export function arcWatermarkUrl(config: Config): string {
+  return `${config.appBaseUrl}/assets/invite-watermark.png`;
+}
 const SERIF = "Georgia,'Times New Roman',serif";
 const SANS = 'Arial,Helvetica,sans-serif';
 const MONO = "'Courier New',Courier,monospace";
@@ -147,7 +165,7 @@ function button(look: Look, href: string, label: string): SafeHtml {
  *  digits run left to right in every language. */
 function codePanel(look: Look, label: string, code: string): SafeHtml {
   const tracking = look.tracked ? 'letter-spacing:2px;text-transform:uppercase;' : '';
-  return html`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;background:${C.panel};border:1px solid ${C.line};border-radius:12px;"><tr><td align="center" style="padding:18px 16px 20px;text-align:center;">
+  return html`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.panel}" style="margin:4px 0 22px;background:${C.panel};border:1px solid ${C.line};border-radius:12px;"><tr><td align="center" style="padding:18px 16px 20px;text-align:center;">
     <div style="font-family:${raw(MONO)};font-size:11px;font-weight:bold;${raw(tracking)}color:${C.goldInk};margin:0 0 8px;">${label}</div>
     <div class="bk-code" dir="ltr" style="font-family:${raw(MONO)};font-size:36px;line-height:1.15;font-weight:bold;letter-spacing:8px;padding-left:8px;color:${C.teal};">${code}</div>
   </td></tr></table>`;
@@ -163,11 +181,15 @@ interface HouseDoc {
   byline: SafeHtml | null;
   body: SafeHtml;
   footer: SafeHtml;
+  /** The ghosted logo's URL (arcWatermarkUrl). */
+  watermark: string;
 }
 
 /** The house-style document: the logo and wordmark, a gold rule, the
  *  kicker, the book's title (and byline), the body, a dashed gold rule and
- *  the footer, on a cream card. `dir` sits on the content tables too:
+ *  the footer, on a cream card with the ghosted "b" centred behind it (the
+ *  invite's placement: the card cell's background, `background` attribute
+ *  and CSS both, over the solid card colour). `dir` sits on the content tables too:
  *  Gmail drops the <html> element's attributes. The card is fluid (100%
  *  up to 540px; an Outlook-only ghost table holds Outlook's Word engine,
  *  which ignores max-width, at 540), so a phone never scrolls sideways. */
@@ -202,7 +224,7 @@ function houseHtml(d: HouseDoc, logo: boolean): string {
 <tr><td class="bk-outer" align="center" style="padding:32px 12px;">
 <!--[if mso]><table role="presentation" width="540" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${look.dir}" lang="${look.lang}" style="width:100%;max-width:540px;margin:0 auto;background:${C.card};border:1px solid ${C.line};border-radius:16px;">
-<tr><td class="bk-pad" dir="${look.dir}" align="${look.start}" style="padding:36px 38px 30px;font-family:${raw(SANS)};color:${C.ink};text-align:${look.start};">
+<tr><td class="bk-pad" dir="${look.dir}" align="${look.start}" background="${d.watermark}" bgcolor="${C.card}" style="padding:36px 38px 30px;font-family:${raw(SANS)};color:${C.ink};text-align:${look.start};border-radius:15px;background-color:${C.card};background-image:url('${d.watermark}');background-repeat:no-repeat;background-position:center;">
 
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${look.dir}"><tr>
     ${logoCell}
@@ -285,6 +307,7 @@ function renderArcEmail(config: Config, ctx: ArcMailContext, body: ArcBody): Ren
       byline: named ? h('arc.mail.by', { author }) : null,
       body: body.html,
       footer,
+      watermark: arcWatermarkUrl(config),
     },
     logo.length > 0,
   );
@@ -436,6 +459,7 @@ ${para('Beuk sends this email at most once a day.', `margin:0;font-size:14.5px;l
       footer: html`  <p style="${FOOT}">${foot.why}</p>
   <p style="${FOOT}">${sender}</p>
   <p style="margin:10px 0 0;font-size:12.5px;line-height:1.7;color:${C.muted};"><a href="${accountUrl(config)}" style="${linkStyle}">Your account</a></p>`,
+      watermark: arcWatermarkUrl(config),
     },
     logo.length > 0,
   );

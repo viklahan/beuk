@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { inflateSync } from 'node:zlib';
 import nodemailer from 'nodemailer';
 import { tokenHash } from '../src/auth.js';
 import type { Config } from '../src/config.js';
@@ -495,6 +496,120 @@ test('the author is told a reader is waiting, in the house style with the accoun
   assert.match(one.html, /<html lang="en" dir="ltr">/);
   assert.ok(one.html.includes('<bdi>The Salt Road</bdi></h1>'), 'the book leads');
   assert.deepEqual(one.attachments, logoAttachment(), 'the inline logo');
+  assertOnlyTheWatermark(one.html, 'https://beuk.example', 'author');
+});
+
+/** The one remote picture an ARC email may load: the invite's ghosted "b"
+ *  (V, 2026-11-28), as the card cell's background (the `background`
+ *  attribute and the CSS), over the solid card colour; one fixed URL with
+ *  no query. Every other picture is the inline logo (cid:). */
+function assertOnlyTheWatermark(htmlDoc: string, base: string, kind: string): void {
+  const wm = `${base}/assets/invite-watermark.png`;
+  // Outside the links' hrefs, the only URL anywhere in the HTML is the watermark (twice: attribute and CSS).
+  const urls = htmlDoc.replace(/\shref="[^"]*"/g, '').match(/https?:\/\/[^\s"'()<>]+/g) ?? [];
+  assert.deepEqual(urls, [wm, wm], `${kind}: no remote picture but the watermark`);
+  assert.equal(htmlDoc.match(/\sbackground="([^"]*)"/g)?.length, 1, `${kind}: one background attribute`);
+  assert.match(
+    htmlDoc,
+    new RegExp(`<td class="bk-pad" [^>]*background="${wm}" bgcolor="#fffdf4" style="[^"]*background-color:#fffdf4;background-image:url\\('${wm}'\\);background-repeat:no-repeat;background-position:center;">`),
+    `${kind}: on the card cell, over the card colour (the fallback when pictures are blocked)`,
+  );
+  for (const m of htmlDoc.matchAll(/<img\b[^>]*\ssrc="([^"]*)"/g)) assert.equal(m[1], 'cid:beuk-logo', `${kind}: every <img> is the inline logo`);
+}
+
+/** A PNG's pixels (8-bit RGB or RGBA, not interlaced), decoded with zlib. */
+function decodePng(buf: Buffer): { width: number; height: number; rgba: Buffer } {
+  assert.equal(buf.toString('latin1', 1, 4), 'PNG');
+  let at = 8;
+  let width = 0, height = 0, colorType = 0;
+  const idat: Buffer[] = [];
+  while (at < buf.length) {
+    const len = buf.readUInt32BE(at);
+    const type = buf.toString('latin1', at + 4, at + 8);
+    const data = buf.subarray(at + 8, at + 8 + len);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      assert.equal(data[8], 8, 'bit depth 8');
+      colorType = data[9];
+      assert.ok(colorType === 6 || colorType === 2, 'RGB or RGBA');
+      assert.equal(data[12], 0, 'not interlaced');
+    } else if (type === 'IDAT') idat.push(data);
+    at += 12 + len;
+  }
+  const bpp = colorType === 6 ? 4 : 3;
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * bpp;
+  const out = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[y * stride + x - bpp] : 0;
+      const b = y > 0 ? out[(y - 1) * stride + x] : 0;
+      const c = x >= bpp && y > 0 ? out[(y - 1) * stride + x - bpp] : 0;
+      const p = a + b - c;
+      const pr = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      const add = [0, a, b, (a + b) >> 1, pr][filter];
+      assert.ok(add !== undefined, `filter ${filter}`);
+      out[y * stride + x] = (row[x] + add) & 0xff;
+    }
+  }
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    for (let k = 0; k < 3; k++) rgba[i * 4 + k] = out[i * bpp + k];
+    rgba[i * 4 + 3] = bpp === 4 ? out[i * bpp + 3] : 255;
+  }
+  return { width, height, rgba };
+}
+
+const channel = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : Math.pow((v / 255 + 0.055) / 1.055, 2.4));
+const luminance = ([r, g, b]: number[]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const contrast = (a: number[], b: number[]) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+test("house style: every text colour stays WCAG AA (4.5:1) over the watermark's darkest pixel, the card and the code panel", () => {
+  const card = rgbOf('#fffdf4');
+  const png = decodePng(readFileSync(new URL('../client/assets/invite-watermark.png', import.meta.url)));
+  // The darkest the card can get under the ghosted "b": each pixel over the card colour.
+  let darkest = card;
+  for (let i = 0; i < png.width * png.height; i++) {
+    const alpha = png.rgba[i * 4 + 3] / 255;
+    const px = [0, 1, 2].map((k) => Math.round(png.rgba[i * 4 + k] * alpha + card[k] * (1 - alpha)));
+    if (luminance(px) < luminance(darkest)) darkest = px;
+  }
+  assert.ok(luminance(darkest) < luminance(card) && luminance(darkest) > 0.8, `the mark is faint: darkest ${darkest.join(',')}`);
+  const backgrounds: [string, number[]][] = [['the darkest of the mark', darkest], ['the card', card], ['the code panel', rgbOf('#eef0e2')]];
+
+  const cfg = testConfig({ arc: ARC, appBaseUrl: 'https://beuk.example', mailFrom: 'Beuk <hello@beuk.studio>' });
+  const ctx = (lang: 'en' | 'ar'): ArcMailContext => ({ lang, title: 'The Salt Road', author: 'Ada Moss', mailToken: 'tok' });
+  const mails: [string, RenderedEmail][] = [
+    ['code en', arcCodeEmail(cfg, ctx('en'), '482915', CODE_ABOUT)],
+    ['code ar', arcCodeEmail(cfg, ctx('ar'), '482915', CODE_ABOUT)],
+    ['ready', arcReadyEmail(cfg, ctx('en'), 'https://beuk.example/arc/r/c')],
+    ['pending', arcPendingEmail(cfg, ctx('en'))],
+    ['approved', arcApprovedEmail(cfg, ctx('en'), 'https://beuk.example/arc/r/c')],
+    ['declined', arcDeclinedEmail(cfg, ctx('en'))],
+    ['author', arcAuthorWaitingEmail(cfg, 'The Salt Road', 2)],
+  ];
+  for (const [kind, mail] of mails) {
+    // Text that does not sit on the card: the hidden preview line (page-coloured on purpose) and the button's words (on teal).
+    const onCard = mail.html.replace(/<div style="display:none;[^"]*">[\s\S]*?<\/div>/, '').replace(/<a [^>]*target="_blank"[^>]*>[\s\S]*?<\/a>/g, '');
+    const colours = new Set([...onCard.matchAll(/(?<![-\w])color:(#[0-9a-fA-F]{6})/g)].map((m) => m[1].toLowerCase()));
+    assert.ok(colours.size >= 3, `${kind}: found its text colours (${[...colours].join(' ')})`);
+    for (const c of colours) {
+      for (const [where, bg] of backgrounds) {
+        const ratio = contrast(rgbOf(c), bg);
+        assert.ok(ratio >= 4.5, `${kind}: ${c} on ${where} is ${ratio.toFixed(2)}:1, under 4.5:1`);
+      }
+    }
+    for (const m of mail.html.matchAll(/<a [^>]*target="_blank" style="[^"]*color:(#[0-9a-f]{6})/g)) {
+      assert.ok(contrast(rgbOf(m[1]), rgbOf('#14607a')) >= 4.5, `${kind}: the button's words on teal`);
+    }
+  }
 });
 
 /* ------------------------------------------------------------------ */
@@ -553,7 +668,7 @@ test('house style: no raw URL in any reader email\'s HTML; one button with the r
     // The logo rides inline (cid), and nothing is fetched from anywhere.
     assert.ok(mail.html.includes('src="cid:beuk-logo"'), `${kind}: the logo by cid`);
     assert.deepEqual(mail.attachments, logoAttachment(), `${kind}: the logo part`);
-    assert.doesNotMatch(mail.html, /<img[^>]+src="https?:|url\(/i, `${kind}: no remote image`);
+    assertOnlyTheWatermark(mail.html, 'https://beuk.example', kind);
     assert.match(mail.html, /<meta name="color-scheme" content="light only">/, `${kind}: light only`);
   }
   // The code: one large, spaced block of the six digits as they are (copying gives the code), left to right.
@@ -578,7 +693,7 @@ test('house style: every reader language renders, Arabic right to left; no track
     assert.match(m.html, new RegExp(`<html lang="${lang}" dir="${dir}">`), lang);
     // Gmail drops the <html> attributes: the content tables carry dir and the alignment too.
     assert.ok(m.html.includes(`dir="${dir}" lang="${lang}"`), `${lang}: the card carries dir and lang`);
-    assert.ok(m.html.includes(`align="${start}" style="padding:36px 38px 30px;`) && m.html.includes(`text-align:${start};`), `${lang}: lines start ${start}`);
+    assert.match(m.html, new RegExp(`<td class="bk-pad" dir="${dir}" align="${start}" [^>]*style="padding:36px 38px 30px;[^"]*text-align:${start};`), `${lang}: lines start ${start}`);
     assert.deepEqual(visibleUrls(m.html), [], `${lang}: no URL on show`);
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     for (const k of ['arc.mail.kicker', 'arc.mail.code.button', 'arc.code.label', 'arc.notMe.title'] as const) {
