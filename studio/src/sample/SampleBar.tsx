@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
-import { bookIdOf, forgetBook } from '../book/store';
+import { BookNotArrivedError, bookIdOf, bookMeta, forgetBook } from '../book/store';
 import { useStats } from '../book/stats';
 import { bookState, closureIfLoaded, loadClosure, loadSample, type Closure } from '../closure/index';
 import { fmtNum } from '../history/HistoryDialog';
@@ -53,17 +53,35 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
     if (!c || !ydoc) return;
     let alive = true;
     const book = bk.book!;
-    const waiting = () => samplePicsMissing(c, book.export()) > 0;
-    if (!waiting()) return;
-    void ensureSamplePictures(c).then(() => {
-      if (!alive || !bk.isLive(ydoc)) return;
-      const r = fillSamplePictures(c, ydoc);
-      if (r.missing && !warned.current) {
-        warned.current = true;
-        toast(t('sample.picsOffline'), 'ImageOff');
+    // Task 7: the check reads the whole book (OpenBook.export()). While part of it has not arrived in this tab the export
+    // refuses (BookNotArrivedError): the check waits for the chapters' text (bodiesReady), or a moment for a held
+    // picture's bytes, and asks again; nothing is filled from a book that is not all here
+    const waiting = async (): Promise<boolean> => {
+      for (;;) {
+        try {
+          return samplePicsMissing(c, book.export()) > 0;
+        } catch (e) {
+          if (!(e instanceof BookNotArrivedError)) throw e;
+          if (e.sections.length) await book.bodiesReady;
+          else await new Promise((r) => setTimeout(r, 1000));
+          if (!alive) return false;
+        }
       }
-      if (!r.missing) warned.current = false;
-    });
+    };
+    void waiting()
+      .then((w) => {
+        if (!w || !alive) return;
+        return ensureSamplePictures(c).then(() => {
+          if (!alive || !bk.isLive(ydoc)) return;
+          const r = fillSamplePictures(c, ydoc);
+          if (r.missing && !warned.current) {
+            warned.current = true;
+            toast(t('sample.picsOffline'), 'ImageOff');
+          }
+          if (!r.missing) warned.current = false;
+        });
+      })
+      .catch(() => undefined); // the book closed or went stale while it waited: a new one runs this again
     return () => {
       alive = false;
     };
@@ -131,7 +149,8 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
     if (from && sampleLoaded(from)) return;
     const untouched = deskIsUntouchedSample(c, from);
     if (from && !deskEmpty(c, from) && !untouched) {
-      const title = String(bk.book!.export().meta && (bk.book!.export().meta as { title?: unknown }).title || '') || t('misc.untitledBook');
+      // the title only: read from the book's meta value (no whole-book export, so no chapter has to have arrived)
+      const title = String(bookMeta(from).title || '') || t('misc.untitledBook');
       const ok = await confirm({ title: t('sample.confirmLoadTitle'), body: t('sample.confirmLoadBody', { title }), yes: t('sample.confirmLoadYes'), no: t('confirm.keep') });
       if (ok !== true) return;
     }

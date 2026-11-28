@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as Y from 'yjs';
-import { BODY, BookImportError, META, observeSections, sectionList, sectionsCount, unwrapBackup, type TextWarning } from '@book/editor/index.js';
+import { BookImportError, observeMetaKeys, observeSections, sectionList, sectionMapHasBody, sectionsCount, unwrapBackup, type TextWarning } from '@book/editor/index.js';
 import { readBook } from '@book/read.js';
 import { LANG_CODES } from '@book/upgrade.js';
 import { authorshipEnv, closureIfLoaded, loadClosure, type Closure } from '../closure/index';
@@ -16,7 +16,8 @@ import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
 import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { BY_WRITER, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
+import { notArrivedWhat, notArrivedText } from './notArrived';
+import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -76,6 +77,10 @@ const errName = (e: unknown): string => String((e && typeof e === 'object' && (e
 export type BookApi = {
   phase: Phase;
   book: OpenBook | null;
+  /** The open book's spine (book.ydoc; Task 7): the Y.Doc of its values and its sections' fields and order. A chapter's
+   *  text is its own body doc (bodies.ts bodyFragment): a component bound to a fragment takes the spine from here, never
+   *  from the fragment's doc. */
+  spine: Y.Doc | null;
   /** The title as the top bar shows it (1.0's imRealTitle: trimmed, a stored "Untitled Book" in any language counts as none). */
   title: string;
   /** The author line as the top bar shows it (1.0: "by {author}", or nothing). */
@@ -108,7 +113,8 @@ export type BookApi = {
    *  a backup opened — which is where 1.0 runs its sweep of old sample copies (sampleSweepPreRename). Asking takes it. */
   takeOutsideArrival: (ydoc: Y.Doc) => boolean;
   /** 1.0's localExportBackup (BEUK:authorship): the backup with its authorship block, stamped when signed in, locked when
-   *  the popover's lock box is on. False when the lock refused (its message is in the box; nothing downloads). `plainOnly`:
+   *  the popover's lock box is on. False when the lock refused (its message is in the box; nothing downloads), or when
+   *  part of the book has not arrived in this tab yet (a toast names it; nothing downloads). `plainOnly`:
    *  the inline offer beside a failed device save, outside the popover, writes the plain backup. */
   exportBackup: (plainOnly?: boolean) => boolean;
   /** Final fix M3: an export is under way (from its start until its file has downloaded, or the lock said why it could
@@ -123,7 +129,7 @@ const BookContext = createContext<BookApi | null>(null);
 /** The section the desk opens on: the first body section with text, else the first section with text. */
 function firstChapter(b: OpenBook): number | null {
   const list = sectionList(b.ydoc);
-  const editable = (s: unknown): s is Y.Map<unknown> => s instanceof Y.Map && s.get(BODY) instanceof Y.XmlFragment;
+  const editable = (s: unknown): s is Y.Map<unknown> => s instanceof Y.Map && sectionMapHasBody(s);
   const body = list.findIndex((s) => editable(s) && s.get('kind') === 'body');
   if (body >= 0) return body;
   const any = list.findIndex(editable);
@@ -377,8 +383,19 @@ export function BookProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => void current.current?.close(), []);
 
   // final fix I1 (BEUK:authorship): a Word download's stamp fingerprints the book exportBackup fingerprints (b.export())
+  // Task 7: while part of the book has not arrived in this tab the export refuses; 1.0's authorshipStampDesk then sends
+  // no stamp (it catches the throw), and the writer is told why
+  const sayNotStamped = useRef((_e: BookNotArrivedError) => undefined as void);
+  sayNotStamped.current = (e) => toast(t('next.notArrivedStamp', { what: notArrivedWhat(e, t) }), 'Info');
   useEffect(() => {
-    const deskBook = () => current.current?.export() ?? null;
+    const deskBook = () => {
+      try {
+        return current.current?.export() ?? null;
+      } catch (e) {
+        if (e instanceof BookNotArrivedError) sayNotStamped.current(e);
+        throw e;
+      }
+    };
     authorshipEnv.deskBook = deskBook;
     return () => {
       if (authorshipEnv.deskBook === deskBook) authorshipEnv.deskBook = () => null;
@@ -400,11 +417,11 @@ export function BookProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!book) return;
     const bump = () => setRev((r) => r + 1);
-    const m = book.ydoc.getMap(META);
-    m.observe(bump);
+    // a value's change deeper down (meta.title is a field of the stored meta map) names its top-level key here
+    const offMeta = observeMetaKeys(book.ydoc, bump);
     const off = observeSections(book.ydoc, bump);
     return () => {
-      m.unobserve(bump);
+      offMeta();
       off();
     };
   }, [book]);
@@ -583,6 +600,12 @@ export function BookProvider({ children }: { children: ReactNode }) {
         doc = b.export();
       } catch (e) {
         busySet(false);
+        // Task 7: part of the book has not arrived in this tab (a chapter's text, a held picture's bytes): nothing is
+        // downloaded, and the writer is told what is missing (never an empty chapter, never a name-only picture)
+        if (e instanceof BookNotArrivedError) {
+          toast(notArrivedText(e, t), 'Info');
+          return false;
+        }
         throw e;
       }
       const m = (doc.meta ?? {}) as { title?: unknown };
@@ -618,6 +641,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
     return {
       phase,
       book,
+      spine: book?.ydoc ?? null,
       title: realTitle(m.title),
       author: m.author ? t('misc.byAuthor', { author: m.author }) : '',
       rows,
@@ -677,4 +701,8 @@ export function useBook(): BookApi {
   const v = useContext(BookContext);
   if (!v) throw new Error('useBook() outside <BookProvider>');
   return v;
+}
+/** The book context, or null outside <BookProvider> (hooks.ts useSpine: a component mounted on its own in a test). */
+export function useBookIfAny(): BookApi | null {
+  return useContext(BookContext);
 }
