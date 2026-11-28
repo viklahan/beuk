@@ -25,7 +25,9 @@ import { placeKey } from '../notebook/notebook';
  *  written to the book. A promise (Clear tracking data asks first) keeps the hook until it settles; 1.0's state is
  *  rebuilt from the book when the confirm answers, so the edit lands on the book as it is then. */
 export function goalsRun<T>(c: Closure, ydoc: Y.Doc, fn: () => T): T {
-  bookState(c, ydoc);
+  // a display read (R35c): goals count the chapters that are here (GoalsDialog says when that is partial); 1.0 writes
+  // only state.goals back, never a section
+  bookState(c, ydoc, { display: true });
   let edited = false;
   const prevEdited = writeEnv.noteBookEdited;
   const prevConfirm = writeEnv.confirm;
@@ -35,7 +37,7 @@ export function goalsRun<T>(c: Closure, ydoc: Y.Doc, fn: () => T): T {
   const confirmOuter = prevConfirm;
   writeEnv.confirm = (o) =>
     Promise.resolve(confirmOuter(o)).then((r) => {
-      bookState(c, ydoc);
+      bookState(c, ydoc, { display: true });
       return r;
     });
   const done = () => {

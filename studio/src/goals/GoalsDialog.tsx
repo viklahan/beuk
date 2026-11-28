@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type * as Y from 'yjs';
 import { useBook } from '../book/BookProvider';
+import { ArrivingNote } from '../book/ArrivingNote';
 import { closureIfLoaded, loadClosure, structEnv, writeEnv, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog, useConfirm } from '../shell/Dialog';
@@ -18,6 +19,7 @@ type Props = { open: boolean; onClose: () => void };
 
 export function GoalsDialog({ open, onClose }: Props) {
   const { t } = useLocale();
+  const bk = useBook();
   return (
     <Dialog open={open} onClose={onClose} id="modalGoals" z={70} labelledBy="goalsH" className="wide ins-modal">
       <h2 id="goalsH">
@@ -25,6 +27,8 @@ export function GoalsDialog({ open, onClose }: Props) {
         {t('goals.title')}
       </h2>
       <p className="m-sub">{t('goals.sub')}</p>
+      {/* R35c: the counts are of the chapters that are here; while one is arriving in this tab, it says so */}
+      <ArrivingNote ydoc={open ? bk.book?.ydoc ?? null : null} kind="partial" />
       <p className="goal-jw-note" id="goalJwNote" hidden>
         {t('goals.justWriteOn')}
       </p>

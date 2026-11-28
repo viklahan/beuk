@@ -69,7 +69,8 @@ export function envRefresh(): Closure | null {
   const c = closureIfLoaded();
   const y = desk.ydoc;
   if (!c || !y) return null;
-  const { state } = bookState(c, y);
+  // a display read (R35a): 1.0's page features show the book; a chapter not arrived in this tab is pending, not refused
+  const { state } = bookState(c, y, { display: true });
   const sec = desk.active === null ? undefined : state.sections[desk.active];
   (state as Record<string, unknown>).activeId = sec ? sec.id : null;
   lastActive = desk.active === null || !sec ? null : { index: desk.active, section: sec };

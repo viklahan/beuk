@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import * as Y from 'yjs';
-import { exportBook, META, observeMetaKeys } from '@book/editor/index.js';
-import { closureIfLoaded, loadClosure, stateFromBook, type Closure } from '../closure/index';
+import { META, observeMetaKeys } from '@book/editor/index.js';
+import { bookState, closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { applyTextEdit, editorText } from './insert';
@@ -108,7 +108,8 @@ export function StarterBar({ editor, ydoc, section }: { editor: Editor | null; y
     const ids = c.api.starterIds(sectionNow(section, ''));
     let preview: { lang: string; dir: 'ltr' | 'rtl'; text: string } | null = null;
     if (pending && pending.secId === section.get('id') && ids.includes(pending.id)) {
-      c.setState(stateFromBook(c, exportBook(ydoc)));
+      // a display read (R35a): the starter reads the book's language, series and author, never a chapter's text
+      c.setState(bookState(c, ydoc, { display: true }).state);
       const lang = c.api.bookLang();
       preview = { lang, dir: c.api.isRtlLang(lang) ? 'rtl' : 'ltr', text: c.api.starterText(pending.id, lang) };
     }
@@ -130,7 +131,7 @@ export function StarterBar({ editor, ydoc, section }: { editor: Editor | null; y
     // 1.0's starterUse, at the click: still this section, still empty
     const now = sectionNow(section, editorText(editor).text);
     if (!pick || pick.secId !== now.id || !c.api.emptyOut(now)) return;
-    c.setState(stateFromBook(c, exportBook(ydoc)));
+    c.setState(bookState(c, ydoc, { display: true }).state); // (the starter goes into this chapter, which is here)
     const content = c.api.starterText(pick.id, c.api.bookLang());
     setPending(null);
     applyTextEdit(editor, { text: content, start: content.length, end: content.length });

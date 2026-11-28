@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
+import { ArrivingNote } from '../book/ArrivingNote';
 import { loadClosure, type Closure, type CastRow, type CastData, type InsightsData } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
@@ -35,6 +36,7 @@ type Props = { open: boolean; onClose: () => void };
 
 export function InsightsDialog({ open, onClose }: Props) {
   const { t } = useLocale();
+  const bk = useBook();
   return (
     <Dialog open={open} onClose={onClose} id="modalInsights" z={70} labelledBy="insH" className="wide ins-modal">
       <h2 id="insH">
@@ -42,6 +44,8 @@ export function InsightsDialog({ open, onClose }: Props) {
         {t('insights.title')}
       </h2>
       <p className="m-sub">{t('insights.local')}</p>
+      {/* R35c: the counts are of the chapters that are here; while one is arriving in this tab, it says so */}
+      <ArrivingNote ydoc={open ? bk.book?.ydoc ?? null : null} kind="partial" />
       <InsightsBody onClose={onClose} />
     </Dialog>
   );
