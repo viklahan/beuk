@@ -1,0 +1,86 @@
+import * as Y from 'yjs';
+
+/* BEUK:editor-bodies — model v3: one Y.Doc per chapter body, held beside the book's spine Y.Doc (Agora Part 0B).
+
+   Why: in one Y.Doc every keystroke of every chapter is part of the book's one update log, and a book cannot be
+   loaded, sent or saved a chapter at a time. Here the spine holds the book's values and the sections' fields and
+   order; each section whose text is a string has a body doc, registered under its section key. Typing in one chapter
+   changes only that chapter's doc.
+
+   The registry lives in memory, keyed by the spine doc: attachBody puts a body under a key, bodyDoc / bodyFragment
+   read it, bodyKeyOf goes back from a body to its spine and key, onBodyAttached tells a listener (the device store
+   gives each body its own persistence through it). A body stays attached once attached: a removed section's body
+   is kept (an undo brings the section back with its text); the device store sweeps bodies whose section is gone.
+
+   "Known" means the body doc holds its content: written by an import or an insert, loaded from the device, or
+   received from another tab. An export refuses a section whose body is not known, so a chapter whose text has not
+   arrived is never written as an empty chapter. */
+
+/** The body doc's root XmlFragment, the chapter's text the editor binds to. */
+export const BODY_ROOT = 'body';
+
+/** The name a body doc goes by outside this device (Part 1's server documents; nothing in Part 0B uses it yet). */
+export function bodyDocName(bookId: string, key: string): string {
+  return `book/${bookId}/sec/${key}`;
+}
+
+const bySpine = new WeakMap<Y.Doc, Map<string, Y.Doc>>();
+const owners = new WeakMap<Y.Doc, { spine: Y.Doc; key: string }>();
+const listeners = new WeakMap<Y.Doc, Set<(key: string, doc: Y.Doc) => void>>();
+const known = new WeakSet<Y.Doc>();
+
+/** Put `doc` under `key` as the spine's body doc for that section. Attaching the same doc again is a no-op; a second,
+ *  different doc for one key, a doc that is already another key's body, or the spine itself, throws. */
+export function attachBody(spine: Y.Doc, key: string, doc: Y.Doc): void {
+  if (doc === spine) throw new Error('a spine cannot be its own body doc');
+  let map = bySpine.get(spine);
+  const cur = map?.get(key);
+  if (cur === doc) return;
+  if (cur) throw new Error(`section ${key} already has a body doc`);
+  if (owners.has(doc)) throw new Error(`this doc is already the body of section ${owners.get(doc)!.key}`);
+  if (bySpine.has(doc)) throw new Error('a spine cannot be a body doc');
+  if (!map) bySpine.set(spine, (map = new Map()));
+  map.set(key, doc);
+  owners.set(doc, { spine, key });
+  for (const fn of [...(listeners.get(spine) ?? [])]) fn(key, doc);
+}
+
+/** The body doc attached under `key`, or undefined. */
+export function bodyDoc(spine: Y.Doc, key: string): Y.Doc | undefined {
+  return bySpine.get(spine)?.get(key);
+}
+
+/** The chapter text fragment of the body attached under `key`, or null when none is attached. */
+export function bodyFragment(spine: Y.Doc, key: string): Y.XmlFragment | null {
+  return bodyDoc(spine, key)?.getXmlFragment(BODY_ROOT) ?? null;
+}
+
+/** Every attached body, as [key, doc] in the order they were attached. */
+export function bodyEntries(spine: Y.Doc): [string, Y.Doc][] {
+  return [...(bySpine.get(spine) ?? [])];
+}
+
+/** The spine and section key a body doc is attached under, or null (not a body doc). */
+export function bodyKeyOf(doc: Y.Doc): { spine: Y.Doc; key: string } | null {
+  const o = owners.get(doc);
+  return o ? { spine: o.spine, key: o.key } : null;
+}
+
+/** Run `fn` for each body attached to `spine` from now on. Returns the unsubscribe. */
+export function onBodyAttached(spine: Y.Doc, fn: (key: string, doc: Y.Doc) => void): () => void {
+  let set = listeners.get(spine);
+  if (!set) listeners.set(spine, (set = new Set()));
+  set.add(fn);
+  return () => {
+    set.delete(fn);
+  };
+}
+
+/** The doc holds its content (written by an import or insert, loaded from the device, or received). */
+export function markBodyKnown(doc: Y.Doc): void {
+  known.add(doc);
+}
+
+export function isBodyKnown(doc: Y.Doc): boolean {
+  return known.has(doc);
+}

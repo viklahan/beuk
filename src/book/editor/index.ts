@@ -1,14 +1,26 @@
 /* BEUK:editor — the framework-free book core of Beuk 2.0's studio: the
    ProseMirror schema, the lossless text <-> document converter, and the
-   Y.Doc book model with import and export. The React app imports it through
-   its `@book` alias. */
+   book model (v3: a spine Y.Doc plus one Y.Doc per chapter body) with import
+   and export. The React app imports it through its `@book` alias. */
 export { bookSchema, DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix, listMark, headingLevel } from './schema.js';
 export { toDoc, toText, blockText, blocksText, inlineText, blockCoverage, normalizeBlock, normalizeDoc, canApplyMark, canSetLink } from './convert.js';
 export type { ConvertStats, BlockFix } from './convert.js';
-export { importBook, exportBook, fragmentText, sectionPlain, escKey, unwrapBackup, BookImportError, BookExportError, META, SECTIONS, LAYOUT, BODY } from './model.js';
-export { SECS, ORDER, MODEL, MIGRATE_ORIGIN, isV1, sectionKeys, sectionByKey, sectionAt, sectionList, sectionsCount, keyOfId, sectionTypes, migrateSections, insertSectionsAt, removeSection, moveSection, setSectionOrder, observeSections } from './sections.js';
-export { between, spread, isPosition } from './order.js';
-export { BLOBS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue, setMetaValue, getMetaValue, picRefsInMeta, collectBlobs, packBlobs } from './model.js';
-export { sha256Hex } from './sha256.js';
+export {
+  importBook, exportBook, writeChanges, setMetaValue, getMetaValue, observeMetaKeys, encodeBookState, applyBookState, picRefsInMeta, collectBlobs,
+  unwrapBackup, BookImportError, META, HISTORY_MODE, HISTORY_POOL_KEYS,
+} from './model.js';
 export type { ImportResult, TextWarning } from './model.js';
+export {
+  SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, escKey, BookExportError, fragmentText, sectionPlain, sectionKeys, sectionByKey,
+  sectionAt, sectionList, sectionsCount, sectionHasBody, keyOfId, sectionTypes, placeOrder, insertSectionsAt, removeSection, moveSection,
+  setSectionOrder, observeSections,
+} from './sections.js';
+export { BODY_ROOT, bodyDocName, attachBody, bodyDoc, bodyFragment, bodyEntries, bodyKeyOf, onBodyAttached, markBodyKnown, isBodyKnown } from './bodies.js';
+export { LIST, KEYS, ABSENT, MISSING, KEYED_PATHS, isKeyedList, toStored, fromStored, applyChange, absentContainer } from './values.js';
+export { splitHistory, combineHistory, stableJson, chopSameObj } from './historyStore.js';
+export type { EntryPool, StoredEntry } from './historyStore.js';
+export { importBookV2, exportBookV2, isModelV2OrV1, isV1, migrateSections, packBlobs } from './v2.js';
+export { between, spread, isPosition } from './order.js';
+export { BLOBS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
+export { sha256Hex } from './sha256.js';
 export { posToTextOffset, textOffsetToPos } from './positions.js';

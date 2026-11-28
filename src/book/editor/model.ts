@@ -1,65 +1,54 @@
 import * as Y from 'yjs';
-import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { readBook, type ReadResult } from '../read.js';
-import { toText } from './convert.js';
-import { BODY, escKey, insertSectionsAt, LAYOUT, MODEL, sectionList } from './sections.js';
-import { bookSchema } from './schema.js';
-import { sha256Hex } from './sha256.js';
+import { attachBody, bodyDoc, bodyEntries, isBodyKnown, markBodyKnown } from './bodies.js';
+import { combineHistory, splitHistory, type StoredEntry } from './historyStore.js';
+import { BLOB_ORIGIN, BLOBS, PIC_REF, isPicRef, packValue, unpackValue } from './pics.js';
+import { BookExportError, LAYOUT, MODEL, insertSectionsAt, sectionKeys, sectionPlain } from './sections.js';
+import { MISSING, absentContainer, applyChange, deepEqual, fromStored, toStored } from './values.js';
 
-/* BEUK:editor-model — a book as one Y.Doc (step 4 design, goal 5).
+/* BEUK:editor-model — a book as a spine Y.Doc plus one Y.Doc per chapter body (model v3, Agora Part 0B).
 
-   Layout:
-   - `meta` (Y.Map): every top-level field of the book except `sections`,
-     each stored as a JSON value, untouched.
-   - the sections (model v2, sections.ts: `secs` + `order`, the one door;
-     a v1 doc held them in the `sections` Y.Array): one Y.Map per section. Every attribute is a JSON
-     value (scenes included) except `content`, which lives as `body`, a
-     Y.XmlFragment the chapter's editor binds to. A section whose content is
-     not a string keeps it as a JSON `content`; an array entry that is not an
-     object stays as its JSON value.
-   - `layout` (Y.Map): `keys`, the book's top-level key order, so an export
-     writes the keys where the book had them.
-   - `blobs` (Y.Map, step 5 wave 1c fix round 1): the book's pictures, fonts,
-     cover and research files, each distinct content ONCE, keyed by the
-     SHA-256 of its bytes: { mediaType, data }. In `meta` such an object's
-     `data` holds 1.0's own name for it, "beuk-pic:<sha256>" (1.0's packed
-     device record, BEUK:localpics, f072a76), wherever it stands — images,
-     cover, fonts, research, History and its pool. Without it, every
-     rewrite of a value holding bytes (a research file added, a History
-     snapshot) put all those bytes into the Y update log again, and
-     y-indexeddb keeps each update until it compacts. 1.0's rule picks what
-     is named (picObjects / localPackRecord): an object with a string
-     mediaType and string data of at least 1,024 characters that is
-     canonical base64; anything else stays inline. exportBook fills the names
-     back in, so the exported book is exactly what was imported; `blobs` is
-     never a field of the book.
+   The spine:
+   - `meta` (Y.Map): every top-level value of the book except `sections`, stored through the value door
+     (values.ts): an object as a Y.Map field by field (its key order kept), a list of objects with ids as a keyed list
+     element by element, anything else as one JSON value; pictures named "beuk-pic:<sha256>", bytes once in `blobs`.
+     Every write goes through writeChanges(before, after), which writes only what changed, so what another writer
+     changed since `before` stays.
+   - History (`history` + `historyPool`, one pair): when splitHistory takes the pair, `meta.history` is a keyed list
+     of the snapshots, each element { id, snap: [{ entry, pool }] }: the snapshot with its own small pool as ONE JSON
+     value, so its pool stand-ins and its pool never get out of step; no `meta.historyPool` is stored, and
+     `layout.historyPoolKeys` holds the pool's own key order (an ordered array: a book synced through the shelf comes
+     back from Postgres jsonb with its pool reordered). The pair is rebuilt on read exactly as 1.0's histPack builds
+     it (historyStore.ts). A pair splitHistory refuses is stored whole, as two JSON values, as before.
+     `layout.history` says which ('split' / 'whole'); the stored shape is what is read (a keyed list map is split).
+   - Optional containers (`colour`, `outline`, `bible`, `notebook`, `research`, and the keyed lists inside them) the
+     book lacks are made at import, empty and marked `~absent`: they export as absent, and two writers adding the
+     first note at once write into one container.
+   - the sections (sections.ts: `secs` + `order`, one Y.Map of JSON fields per section; a section whose text is a
+     string has its text in its body doc, bodies.ts).
+   - `layout` (Y.Map): `keys`, the book's top-level key order (a key no longer in the book is skipped; one added since
+     goes after them, sorted, so every tab exports the same order), `model` 3, `history`, `historyPoolKeys`.
+   - `blobs` (pics.ts): the book's pictures, fonts, cover and research files, each distinct content once.
 
-   Section keys are stored as written except "body" and any key starting
-   with "~", which gain a leading "~" (so a 1.0 section that happens to carry
-   a "body" key can never collide with the fragment).
+   importBook runs readBook (the one door every book goes through) and refuses a book readBook did not read as 'ok'
+   ('newer' or 'failed' must never be saved). exportBook writes book-format v1 back, byte for byte what was imported
+   (JSON.stringify, key order included), and refuses with BookExportError a section whose text has not arrived.
+   Pure TypeScript: no DOM, runs in Node and the browser.
 
-   importBook runs readBook (the one door every book goes through) and
-   refuses a book readBook did not read as 'ok' ('newer' or 'failed' must
-   never be saved). exportBook writes book-format v1 back: each fragment is
-   read with y-prosemirror's own reader (the editor's path) and written as
-   text with toText. Pure TypeScript: no DOM, runs in Node and the browser.
+   The one normalisation: Yjs stores strings as UTF-8 (lib0), so a lone UTF-16 surrogate (half of an emoji, cut by
+   some old tool) cannot survive it and would silently become U+FFFD. importBook does that replacement itself, before
+   anything reaches a Y.Doc, in every string and key of the book (section content, meta, everything), and reports each
+   one in `textWarnings` (path, section id, field, count) so the studio can tell the writer. Nothing else is changed.
 
-   The one normalisation: Yjs stores strings as UTF-8 (lib0), so a lone
-   UTF-16 surrogate (half of an emoji, cut by some old tool) cannot survive
-   it and would silently become U+FFFD. importBook does that replacement
-   itself, before anything reaches the Y.Doc, in every string and key of the
-   book (section content, meta, everything), and reports each one in
-   `textWarnings` (path, section id, field, count) so the studio can tell
-   the writer. Nothing else is ever changed. */
+   A v1 or v2 Y.Doc (one doc per book) is read by v2.ts, frozen, for the migration only. */
 
 export const META = 'meta';
-export { SECTIONS, SECS, ORDER, LAYOUT, BODY, MODEL, MIGRATE_ORIGIN, escKey } from './sections.js';
-export const BLOBS = 'blobs';
-/** 1.0's PIC_REF / PIC_MIN (BEUK:pics, BEUK:localpics). */
-export const PIC_REF = 'beuk-pic:';
-export const PIC_MIN = 1024;
-/** The transaction origin of 2.0's own storage housekeeping (packing, a blob let go): never a writer's edit. */
-export const BLOB_ORIGIN = 'beuk-blobs';
+export { SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, escKey, BookExportError, fragmentText, sectionPlain } from './sections.js';
+export { BLOBS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
+/** `layout.history`: 'split' (one stored element per snapshot) or 'whole' (the pair as two JSON values). */
+export const HISTORY_MODE = 'history';
+/** `layout.historyPoolKeys`: the History pool's own key order, an ordered array of its list names (split mode). */
+export const HISTORY_POOL_KEYS = 'historyPoolKeys';
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -67,8 +56,7 @@ const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !
 const setOwn = (o: Rec, k: string, v: unknown): void => {
   Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
 };
-const unescKey = (k: string): string => (k.startsWith('~') ? k.slice(1) : k);
-const plain = (v: unknown): unknown => (v instanceof Y.AbstractType ? v.toJSON() : v === undefined ? v : structuredClone(v));
+const own = (o: Rec, k: string): unknown => (Object.hasOwn(o, k) && o[k] !== undefined ? o[k] : MISSING);
 
 /** A string (or key) importBook had to change: lone surrogates replaced with U+FFFD. `sectionId` names the section when the
  *  string is inside one; `field` is the key holding it (for a renamed key, the key itself). */
@@ -106,8 +94,8 @@ function wellFormed(v: unknown, path: string, sectionId: string | null, field: s
   return v;
 }
 
-/** The read book made safe for Yjs (lone surrogates only), with the list of what changed. */
-function forYjs(book: Rec): { book: Rec; textWarnings: TextWarning[] } {
+/** The read book made safe for Yjs (lone surrogates only), with the list of what changed. Shared with v2.ts. */
+export function forYjs(book: Rec): { book: Rec; textWarnings: TextWarning[] } {
   const textWarnings: TextWarning[] = [];
   const out: Rec = {};
   for (const [k, v] of Object.entries(book)) {
@@ -130,191 +118,260 @@ export class BookImportError extends Error {
   }
 }
 
-export class BookExportError extends Error {
-  constructor(detail: string) {
-    super(`this book cannot be exported: ${detail}`);
-    this.name = 'BookExportError';
-  }
-}
-
 /** A 1.0 backup file (`.beuk-backup.json`: { format: "beuk-backup", version, exportedAt, book }) -> its book; anything else as is. */
 export function unwrapBackup(doc: unknown): unknown {
   return isRec(doc) && doc.format === 'beuk-backup' && Object.hasOwn(doc, 'book') ? doc.book : doc;
 }
 
-/** Open a book (or a backup file) into a fresh Y.Doc. Throws BookImportError unless readBook reads it as 'ok'. */
-export function importBook(doc: unknown, ydoc: Y.Doc = new Y.Doc()): ImportResult {
-  const read = readBook(unwrapBackup(doc));
-  if (read.status !== 'ok') throw new BookImportError(read);
-  const { book, textWarnings } = forYjs(read.book as unknown as Rec);
-  const meta = ydoc.getMap<unknown>(META);
-  const layout = ydoc.getMap<unknown>(LAYOUT);
-  ydoc.transact(() => {
-    for (const [k, v] of Object.entries(book)) if (k !== 'sections') meta.set(k, packValue(ydoc, v, true));
-    layout.set('keys', Object.keys(book));
-    layout.set('model', MODEL);
-    insertSectionsAt(ydoc, 0, Array.isArray(book.sections) ? book.sections : []);
-  });
-  const { book: _book, ...rest } = read;
-  return { ...rest, ydoc, textWarnings };
-}
+/* ---- optional containers ---- */
 
-const HASHED_MARK = /(.*)(--[a-zA-Z0-9+/=]{8})$/; // y-prosemirror's hashed name for a mark that may overlap itself
+/** The optional top-level objects, each with the keyed lists inside it that merge per element while empty. */
+const OPTIONAL: Readonly<Record<string, readonly string[]>> = {
+  colour: [],
+  outline: ['filters', 'threads', 'fields'],
+  bible: ['entries'],
+  notebook: ['notes'],
+  research: ['files'],
+};
 
-/** y-prosemirror's reader deletes, from the Y.Doc, any element or text it cannot build. Check first, so an export never edits the book. */
-function assertKnown(t: Y.XmlFragment | Y.XmlElement, where: string, top = true): void {
-  for (const c of t.toArray()) {
-    if (c instanceof Y.XmlElement) {
-      if (!bookSchema.nodes[c.nodeName]) throw new BookExportError(`${where}: unknown node "${c.nodeName}"`);
-      assertKnown(c, where, false);
-    } else if (c instanceof Y.XmlText) {
-      if (top) throw new BookExportError(`${where}: text outside a block`);
-      for (const op of c.toDelta() as { attributes?: Rec }[])
-        for (const name of Object.keys(op.attributes ?? {})) {
-          const mark = HASHED_MARK.exec(name)?.[1] ?? name;
-          if (!bookSchema.marks[mark]) throw new BookExportError(`${where}: unknown mark "${mark}"`);
-        }
-    } else {
-      throw new BookExportError(`${where}: unexpected ${c.constructor.name}`);
+/** Each optional container the book lacks, and each such list missing from one it has, made empty and marked absent. */
+function makeAbsent(meta: Y.Map<unknown>, book: Rec): void {
+  for (const [k, lists] of Object.entries(OPTIONAL)) {
+    const v = own(book, k);
+    if (v === MISSING) {
+      const c = absentContainer('object');
+      for (const l of lists) c.set(l, absentContainer('list'));
+      meta.set(k, c);
+    } else if (isRec(v)) {
+      const c = meta.get(k);
+      if (c instanceof Y.Map) for (const l of lists) if (own(v, l) === MISSING) c.set(l, absentContainer('list'));
     }
   }
 }
 
-/** A section fragment's text, as 1.0's `content`. */
-export function fragmentText(frag: Y.XmlFragment, where = 'section'): string {
-  assertKnown(frag, where);
-  return toText(yXmlFragmentToProseMirrorRootNode(frag, bookSchema));
-}
+/* ---- History ---- */
 
-/** One section (sections.ts: its Y.Map, or a JSON entry) as book-format v1 (what exportBook writes for it). */
-export function sectionPlain(s: unknown, where = 'section'): unknown {
-  if (!(s instanceof Y.Map)) return plain(s);
-  const o: Rec = {};
-  for (const [sk, v] of s.entries()) {
-    if (sk === BODY && v instanceof Y.XmlFragment) setOwn(o, 'content', fragmentText(v, where));
-    else setOwn(o, unescKey(sk), plain(v));
-  }
-  return o;
-}
+const HISTORY = 'history';
+const HISTORY_POOL = 'historyPool';
+const PAIR: readonly string[] = [HISTORY, HISTORY_POOL];
+/** 1.0's histPack writes images, fonts, covers, and research only when it holds something (combineHistory writes a
+ *  list left out of the order last, and only when it holds something). Read when no pool key order is stored. */
+const DEFAULT_POOL_KEYS: readonly string[] = ['images', 'fonts', 'covers'];
 
-/** The Y.Doc -> a book-format v1 document (the `book` of a backup), keys in the order the book had them. */
-export function exportBook(ydoc: Y.Doc): Rec {
+type Pair = { h: unknown; p: unknown };
+/** The stored element of one snapshot: its id, and the snapshot with its own pool as one JSON value. */
+const wrap = (entries: readonly StoredEntry[]): Rec[] => entries.map((e) => ({ id: e.entry.id, snap: [e] }));
+const isStoredEntry = (v: unknown): v is StoredEntry => isRec(v) && isRec(v.entry) && isRec(v.pool);
+const sameList = (a: unknown, b: readonly string[]): boolean => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** The History pair as stored (pictures still named), each side MISSING when the book has none. */
+function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
   const meta = ydoc.getMap<unknown>(META);
-  const order = ydoc.getMap<unknown>(LAYOUT).get('keys');
+  const h = meta.get(HISTORY);
+  if (h instanceof Y.Map) {
+    const list = fromStored(h);
+    if (!Array.isArray(list)) return { history: MISSING, historyPool: MISSING };
+    const entries = list.map((el) => {
+      const s = isRec(el) && Array.isArray(el.snap) ? el.snap[0] : undefined;
+      if (!isStoredEntry(s)) throw new BookExportError('history: a stored snapshot cannot be read');
+      return s;
+    });
+    const pk = ydoc.getMap<unknown>(LAYOUT).get(HISTORY_POOL_KEYS);
+    const poolKeys = Array.isArray(pk) && pk.every((k) => typeof k === 'string') ? (pk as string[]) : DEFAULT_POOL_KEYS;
+    const { history, historyPool } = combineHistory(entries, poolKeys);
+    return { history, historyPool };
+  }
+  return {
+    history: meta.has(HISTORY) ? fromStored(h) : MISSING,
+    historyPool: meta.has(HISTORY_POOL) ? fromStored(meta.get(HISTORY_POOL)) : MISSING,
+  };
+}
+
+/** Write the History pair `a` (the writer's base was `b`). Split when splitHistory takes it: per snapshot, through the
+ *  door, against the base when both base and store are split, else replaced; whole otherwise. Call inside a transaction. */
+function writeHistory(ydoc: Y.Doc, b: Pair, a: Pair): void {
+  const meta = ydoc.getMap<unknown>(META);
+  const layout = ydoc.getMap<unknown>(LAYOUT);
+  const sa = a.h === MISSING || a.p === MISSING ? null : splitHistory(a.h, a.p);
+  if (!sa) {
+    for (const [k, v] of [[HISTORY, a.h], [HISTORY_POOL, a.p]] as const) {
+      if (v === MISSING) meta.delete(k);
+      else meta.set(k, packValue(ydoc, structuredClone(v), true));
+    }
+    if (layout.get(HISTORY_MODE) !== 'whole') layout.set(HISTORY_MODE, 'whole');
+    if (layout.has(HISTORY_POOL_KEYS)) layout.delete(HISTORY_POOL_KEYS);
+    return;
+  }
+  const sb = b.h === MISSING || b.p === MISSING ? null : splitHistory(b.h, b.p);
+  const after = wrap(sa.entries);
+  if (meta.get(HISTORY) instanceof Y.Map && sb) applyChange(ydoc, meta, HISTORY, wrap(sb.entries), after, HISTORY);
+  else meta.set(HISTORY, toStored(ydoc, after, HISTORY));
+  if (meta.has(HISTORY_POOL)) meta.delete(HISTORY_POOL);
+  if (layout.get(HISTORY_MODE) !== 'split') layout.set(HISTORY_MODE, 'split');
+  if (!sameList(layout.get(HISTORY_POOL_KEYS), sa.poolKeys)) layout.set(HISTORY_POOL_KEYS, sa.poolKeys);
+}
+
+/* ---- import / export ---- */
+
+/** Open a book (or a backup file) into a spine (a fresh Y.Doc unless given) and one body doc per chapter text.
+ *  Throws BookImportError unless readBook reads it as 'ok'. `bodies` holds the body docs this import made, by key. */
+export function importBook(doc: unknown, spine: Y.Doc = new Y.Doc()): ImportResult & { bodies: Map<string, Y.Doc> } {
+  const read = readBook(unwrapBackup(doc));
+  if (read.status !== 'ok') throw new BookImportError(read);
+  const { book, textWarnings } = forYjs(read.book as unknown as Rec);
+  const meta = spine.getMap<unknown>(META);
+  const layout = spine.getMap<unknown>(LAYOUT);
+  let keys: string[] = [];
+  spine.transact(() => {
+    for (const [k, v] of Object.entries(book)) if (k !== 'sections' && !PAIR.includes(k)) meta.set(k, toStored(spine, v, k));
+    makeAbsent(meta, book);
+    if (own(book, HISTORY) !== MISSING || own(book, HISTORY_POOL) !== MISSING)
+      writeHistory(spine, { h: MISSING, p: MISSING }, { h: own(book, HISTORY), p: own(book, HISTORY_POOL) });
+    layout.set('keys', Object.keys(book));
+    layout.set('model', MODEL);
+    keys = insertSectionsAt(spine, 0, Array.isArray(book.sections) ? book.sections : []);
+  });
+  const bodies = new Map<string, Y.Doc>();
+  for (const k of keys) {
+    const d = bodyDoc(spine, k);
+    if (d) bodies.set(k, d);
+  }
+  const { book: _book, ...rest } = read;
+  return { ...rest, ydoc: spine, textWarnings, bodies };
+}
+
+/** The spine (and its bodies) -> a book-format v1 document (the `book` of a backup), keys in the order the book had
+ *  them. Throws BookExportError('sections[i]: its text has not arrived') for a section whose body is not attached or
+ *  not known. Reads only: an export never changes a doc. */
+export function exportBook(spine: Y.Doc): Rec {
+  const meta = spine.getMap<unknown>(META);
+  const order = spine.getMap<unknown>(LAYOUT).get('keys');
   const keys = Array.isArray(order) ? order.filter((k): k is string => typeof k === 'string') : [];
-  for (const k of meta.keys()) if (!keys.includes(k)) keys.push(k);
+  const pair = readPair(spine);
+  const present = new Set<string>(meta.keys());
+  for (const k of PAIR) if (pair[k as keyof typeof pair] !== MISSING) present.add(k);
+  keys.push(...[...present].filter((k) => !keys.includes(k)).sort());
   if (!Array.isArray(order) && !keys.includes('sections')) keys.push('sections'); // a doc without a layout (not made by importBook)
   const out: Rec = {};
   for (const k of keys) {
     if (k === 'sections') {
-      setOwn(out, k, sectionList(ydoc).map((s, i) => sectionPlain(s, `sections[${i}]`)));
+      setOwn(out, k, sectionKeys(spine).map((sk, i) => sectionPlain(spine, sk, `sections[${i}]`)));
+    } else if (PAIR.includes(k)) {
+      const v = pair[k as keyof typeof pair];
+      if (v !== MISSING) setOwn(out, k, unpackValue(spine, v));
     } else if (meta.has(k)) {
-      setOwn(out, k, unpackValue(ydoc, plain(meta.get(k))));
+      const v = fromStored(meta.get(k));
+      if (v !== MISSING) setOwn(out, k, unpackValue(spine, v));
     }
   }
   return out;
 }
 
-/* ---- the content-addressed picture store (BLOBS) ---- */
+/* ---- the one write door ---- */
 
-/** 1.0's picIsRef. */
-export const isPicRef = (v: unknown): v is string => typeof v === 'string' && v.length === 73 && v.startsWith(PIC_REF) && /^[0-9a-f]{64}$/.test(v.slice(9));
-
-/** 1.0's picSwap: a copy of `v` with each picture-shaped object's `data` (a string beside a string `mediaType`) replaced
- *  by swap(data) when that returns a string; only the objects on the way to a change are copied. */
-export function picSwapValue(v: unknown, swap: (data: string, owner: Rec) => string | null): unknown {
-  if (Array.isArray(v)) {
-    let out: unknown[] | null = null;
-    for (let i = 0; i < v.length; i++) {
-      const x = v[i], y = x && typeof x === 'object' ? picSwapValue(x, swap) : x;
-      if (y !== x) {
-        if (!out) out = v.slice();
-        out[i] = y;
-      }
-    }
-    return out || v;
-  }
-  if (!isRec(v)) return v;
-  let out: Rec | null = null;
-  for (const k of Object.keys(v)) {
-    const x = v[k];
-    let y = x;
-    if (k === 'data' && typeof x === 'string' && typeof v.mediaType === 'string') {
-      const r = swap(x, v);
-      if (typeof r === 'string') y = r;
-    } else if (x && typeof x === 'object') y = picSwapValue(x, swap);
-    if (y !== x) {
-      if (!out) out = { ...v };
-      setOwn(out, k, y);
-    }
-  }
-  return out || v;
-}
-
-const shaMemo = new Map<string, string>();
-/** 1.0's picShaOf: the SHA-256 of the bytes a canonical base64 string holds, or "" (not canonical: stays inline). */
-export function shaOfData(data: string): string {
-  const hit = shaMemo.get(data);
-  if (hit !== undefined) return hit;
-  let sha = '';
-  try {
-    const bin = atob(data);
-    if (btoa(bin) === data) {
-      const b = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-      sha = sha256Hex(b);
-    }
-  } catch {
-    sha = '';
-  }
-  shaMemo.set(data, sha);
-  while (shaMemo.size > 400) shaMemo.delete(shaMemo.keys().next().value!);
-  return sha;
-}
-
-/** A value as `meta` holds it: each big picture's data named (1.0's localPackRecord rule). With `write`, a content not in
- *  `blobs` yet is added there (once: an existing entry is never set again). Call inside the write's transaction. */
-export function packValue(ydoc: Y.Doc, v: unknown, write: boolean): unknown {
-  if (!v || typeof v !== 'object') return v;
-  const blobs = ydoc.getMap<unknown>(BLOBS);
-  return picSwapValue(v, (data, owner) => {
-    if (data.length < PIC_MIN || isPicRef(data)) return null;
-    const sha = shaOfData(data);
-    if (!sha) return null;
-    if (write && !blobs.has(sha)) blobs.set(sha, { mediaType: String(owner.mediaType), data });
-    return PIC_REF + sha;
-  });
-}
-
-/** A stored value with its pictures' names filled back in from `blobs` (a name the store does not hold stays a name). */
-export function unpackValue(ydoc: Y.Doc, v: unknown): unknown {
-  if (!v || typeof v !== 'object') return v;
-  const blobs = ydoc.getMap<unknown>(BLOBS);
-  if (!blobs.size) return v;
-  return picSwapValue(v, (x) => {
-    if (!isPicRef(x)) return null;
-    const b = blobs.get(x.slice(PIC_REF.length)) as { data?: unknown } | undefined;
-    return b && typeof b.data === 'string' ? b.data : null;
-  });
-}
-
-/** Set a top-level book value: a new value (structured clone), its pictures stored once in `blobs` and named. undefined
- *  removes the key. Make it part of the caller's transaction. */
-export function setMetaValue(ydoc: Y.Doc, key: string, value: unknown): void {
+/** Write, in ONE transaction, the difference between `before` (the top-level values this writer read) and `after`
+ *  (what it wants), and nothing else: what another writer changed since `before` stays. A key in either is written;
+ *  an absent or undefined side means the value does not exist (a key in `before` only is removed). `sections` is
+ *  ignored (the sections keep their own door: insertSectionsAt / removeSection / the section maps). `history` and
+ *  `historyPool` are written as one pair: a pair key given alone takes the other from the current state. Returns the
+ *  keys whose value changed. */
+export function writeChanges(ydoc: Y.Doc, before: Record<string, unknown>, after: Record<string, unknown>): string[] {
   const meta = ydoc.getMap<unknown>(META);
+  const given = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => k !== 'sections');
+  const written = given.filter((k) => !deepEqual(own(before, k), own(after, k)));
+  if (!written.length) return written;
   ydoc.transact(() => {
-    if (value === undefined) meta.delete(key);
-    else meta.set(key, packValue(ydoc, structuredClone(value), true));
+    const pair = given.filter((k) => PAIR.includes(k));
+    if (pair.length && written.some((k) => PAIR.includes(k))) {
+      const side = (o: Rec, k: string): unknown => {
+        if (pair.includes(k)) return own(o, k);
+        const v = getMetaValue(ydoc, k);
+        return v === undefined ? MISSING : v;
+      };
+      writeHistory(ydoc, { h: side(before, HISTORY), p: side(before, HISTORY_POOL) }, { h: side(after, HISTORY), p: side(after, HISTORY_POOL) });
+    }
+    for (const k of written) if (!PAIR.includes(k)) applyChange(ydoc, meta, k, own(before, k), own(after, k), k);
   });
+  return written;
+}
+
+/** Set one top-level book value: writeChanges(ydoc, {[key]: getMetaValue(ydoc, key)}, {[key]: value}). undefined removes
+ *  the key. For a synchronous read-modify-write only (the base is read now). Returns the keys written. */
+export function setMetaValue(ydoc: Y.Doc, key: string, value: unknown): string[] {
+  const before: Rec = {}, after: Rec = {};
+  setOwn(before, key, getMetaValue(ydoc, key));
+  setOwn(after, key, value);
+  return writeChanges(ydoc, before, after);
 }
 
 /** A top-level book value with its pictures filled in (a fresh copy), or undefined. */
 export function getMetaValue(ydoc: Y.Doc, key: string): unknown {
+  if (PAIR.includes(key)) {
+    const v = readPair(ydoc)[key as 'history' | 'historyPool'];
+    return v === MISSING ? undefined : unpackValue(ydoc, v);
+  }
   const meta = ydoc.getMap<unknown>(META);
-  return meta.has(key) ? unpackValue(ydoc, plain(meta.get(key))) : undefined;
+  if (!meta.has(key)) return undefined;
+  const v = fromStored(meta.get(key));
+  return v === MISSING ? undefined : unpackValue(ydoc, v);
 }
 
-/** Every picture name the book's values hold (History and its pool included). */
+/** Run `fn` after each transaction that changed book values, with the top-level keys whose values it touched, a change
+ *  deep inside a value included (`history` and `historyPool` are reported together: they are read as one pair).
+ *  Returns the unsubscribe. */
+export function observeMetaKeys(ydoc: Y.Doc, fn: (keys: Set<string>) => void): () => void {
+  const meta = ydoc.getMap<unknown>(META);
+  const on = (events: Y.YEvent<Y.AbstractType<unknown>>[]): void => {
+    const keys = new Set<string>();
+    for (const e of events) {
+      if (e.target === meta) {
+        for (const k of (e as Y.YMapEvent<unknown>).keysChanged) keys.add(k);
+        continue;
+      }
+      let t: Y.AbstractType<unknown> = e.target;
+      while (t._item && t._item.parent !== meta) t = t._item.parent as Y.AbstractType<unknown>;
+      const k = t._item?.parentSub;
+      if (typeof k === 'string') keys.add(k);
+    }
+    if (keys.has(HISTORY) || keys.has(HISTORY_POOL)) {
+      keys.add(HISTORY);
+      keys.add(HISTORY_POOL);
+    }
+    if (keys.size) fn(keys);
+  };
+  meta.observeDeep(on);
+  return () => meta.unobserveDeep(on);
+}
+
+/* ---- the stored state ---- */
+
+/** The book's state: the spine's, and each known body's, as Yjs updates. A body not known yet (its text not arrived)
+ *  is left out, so a copy never takes an empty body for a chapter's text. */
+export function encodeBookState(spine: Y.Doc): { spine: Uint8Array; bodies: Record<string, Uint8Array> } {
+  const bodies: Record<string, Uint8Array> = {};
+  for (const [k, d] of bodyEntries(spine)) if (isBodyKnown(d)) setOwn(bodies, k, Y.encodeStateAsUpdate(d));
+  return { spine: Y.encodeStateAsUpdate(spine), bodies };
+}
+
+/** Apply a state from encodeBookState: each body into the body doc attached under its key (one is made and attached
+ *  when none is), then marked known; then the spine. Bodies first, so the spine never names a section whose text is
+ *  still on its way. */
+export function applyBookState(spine: Y.Doc, s: ReturnType<typeof encodeBookState>): void {
+  for (const k of Object.keys(s.bodies)) {
+    let d = bodyDoc(spine, k);
+    if (!d) {
+      d = new Y.Doc({ gc: spine.gc });
+      attachBody(spine, k, d);
+    }
+    Y.applyUpdate(d, s.bodies[k]!);
+    markBodyKnown(d);
+  }
+  Y.applyUpdate(spine, s.spine);
+}
+
+/* ---- the picture store (BLOBS) ---- */
+
+/** Every picture name the book's values hold (History in either mode included). Chapter bodies hold none. */
 export function picRefsInMeta(ydoc: Y.Doc): Set<string> {
   const seen = new Set<string>();
   const walk = (v: unknown): void => {
@@ -325,7 +382,10 @@ export function picRefsInMeta(ydoc: Y.Doc): Set<string> {
     if (Array.isArray(v)) v.forEach(walk);
     else if (isRec(v)) for (const k of Object.keys(v)) walk(v[k]);
   };
-  for (const v of ydoc.getMap<unknown>(META).values()) walk(v);
+  for (const v of ydoc.getMap<unknown>(META).values()) {
+    const p = fromStored(v);
+    if (p !== MISSING) walk(p);
+  }
   return seen;
 }
 
@@ -337,21 +397,4 @@ export function collectBlobs(ydoc: Y.Doc): number {
   const gone = Array.from(blobs.keys()).filter((k) => !named.has(k));
   if (gone.length) ydoc.transact(() => gone.forEach((k) => blobs.delete(k)), BLOB_ORIGIN);
   return gone.length;
-}
-
-/** A book stored before `blobs` existed (2.0 waves 1a-1c held its pictures inline in `meta`): every value that holds a
- *  picture to name is stored again, packed, in ONE transaction. A storage change only: exportBook is the same before and
- *  after. Returns whether anything changed. */
-export function packBlobs(ydoc: Y.Doc): boolean {
-  const meta = ydoc.getMap<unknown>(META);
-  const changed: [string, unknown][] = [];
-  for (const [k, v] of meta.entries()) {
-    const p = packValue(ydoc, v, false);
-    if (p !== v) changed.push([k, v]);
-  }
-  if (!changed.length) return false;
-  ydoc.transact(() => {
-    for (const [k, v] of changed) meta.set(k, packValue(ydoc, structuredClone(v), true));
-  }, BLOB_ORIGIN);
-  return true;
 }

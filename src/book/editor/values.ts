@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { packValue } from './model.js';
+import { packValue } from './pics.js';
 import { isPosition, spread } from './order.js';
 import { placeOrder } from './sections.js';
 
@@ -75,7 +75,7 @@ export function isKeyedList(v: unknown, path: string): boolean {
 }
 
 /** Structural equality, object key order and array order included (a reorder is a change). */
-function deepEqual(a: unknown, b: unknown): boolean {
+export function deepEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
   if (Array.isArray(a) || Array.isArray(b)) {

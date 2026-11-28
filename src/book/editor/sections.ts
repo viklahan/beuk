@@ -1,58 +1,64 @@
 import * as Y from 'yjs';
-import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { toDoc } from './convert.js';
-import { between, isPosition, spread } from './order.js';
+import { prosemirrorToYXmlFragment, yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
+import { attachBody, bodyDoc, BODY_ROOT, isBodyKnown, markBodyKnown } from './bodies.js';
+import { toDoc, toText } from './convert.js';
+import { isPosition, spread } from './order.js';
+import { bookSchema } from './schema.js';
 
-/* BEUK:sections — the one door to a book's sections (spec 2026-11-01-beuk-2-section-order, model v2).
+/* BEUK:sections — the one door to a book's sections (spec 2026-11-01-beuk-2-section-order; model v3, Agora Part 0B).
 
-   - `secs` (Y.Map): key -> one section, stored exactly as the v1 array held
-     it (a Y.Map whose `body` is the chapter's Y.XmlFragment, keys escaped;
-     an entry that is not an object stays its JSON value).
+   - `secs` (Y.Map, in the spine): key -> one section, a Y.Map of its fields, each one JSON value (keys escaped: "body"
+     and any key starting with "~" gain a leading "~"), or the JSON value of an entry that is not an object.
+   - A section whose book-format `content` is a string holds no text: its map carries TEXT ("~text": true) where
+     `content` stood, and the text lives in its own body doc (bodies.ts), registered under the section's key. A
+     section whose `content` is not a string keeps it as the JSON field `content`, as before.
    - `order` (Y.Map): key -> the section's position (order.ts).
-   - `layout.model` is 2. `sections` (the v1 Y.Array) is empty once migrated.
+   - `layout.model` is 3. A v1 (the `sections` Y.Array) or v2 (`secs` maps holding a `body` fragment) Y.Doc is read
+     only by v2.ts, for the migration.
 
-   The book order: every key in both maps, by (position, key); the key breaks
-   ties, so two tabs inserting at one spot at once read the same order. A key
-   in `secs` without a usable position (a broken write) goes last, by key; a
-   position whose section is gone is ignored. A key is internal (random, 12
-   characters), never a 1.0 id, and never leaves the Y.Doc.
+   The book order: every key in both maps, by (position, key); the key breaks ties, so two tabs inserting at one spot
+   at once read the same order. A key in `secs` without a usable position (a broken write) goes last, by key; a
+   position whose section is gone is ignored. A key is internal (random, 12 characters), never a 1.0 id, and never
+   leaves the device.
 
-   A move is one `order` write: the section's Y.Map, its fragment and every
-   editor bound to them stay. Only this module touches `secs` and `order`.
-
-   v1 (one Y.Array) stays readable, read only, until migrateSections runs (on
-   open): its keys read as "m" + the index in 6 digits, the very keys the
-   migration writes, so a key read before the migration names the same
-   section after it. Any write through this door migrates first. */
+   A move is one `order` write: the section's Y.Map, its body doc and every editor bound to them stay. Only this
+   module touches `secs` and `order`. */
 
 export const SECTIONS = 'sections';
 export const SECS = 'secs';
 export const ORDER = 'order';
 export const LAYOUT = 'layout';
+/** A book-format section key the maps escape ("body" is stored as "~body"); in model v3 no section map holds a body. */
 export const BODY = 'body';
-export const MODEL = 2;
-/** The origin of the v1 -> v2 migration's one transaction (storage housekeeping, never a writer's edit). */
+/** The section-map key that says "this section's text is its body doc" (value true). A real "~text" key is "~~text". */
+export const TEXT = '~text';
+export const MODEL = 3;
+/** The origin of the v1 -> v2 migration's one transaction (v2.ts; storage housekeeping, never a writer's edit). */
 export const MIGRATE_ORIGIN = 'beuk-migrate';
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Own data property, so a key such as "__proto__" is set as data, never as the prototype. */
+const setOwn = (o: Rec, k: string, v: unknown): void => {
+  Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+};
 /** The Y.Map key a section's book key is stored under ("body" and "~…" gain a leading "~"). */
 export const escKey = (k: string): string => (k === BODY || k.startsWith('~') ? '~' + k : k);
+const unescKey = (k: string): string => (k.startsWith('~') ? k.slice(1) : k);
+const plain = (v: unknown): unknown => (v instanceof Y.AbstractType ? v.toJSON() : v === undefined ? v : structuredClone(v));
 
 const secsOf = (y: Y.Doc) => y.getMap<unknown>(SECS);
 const orderOf = (y: Y.Doc) => y.getMap<unknown>(ORDER);
-const arrOf = (y: Y.Doc) => y.getArray<unknown>(SECTIONS);
-const migKey = (i: number): string => 'm' + String(i).padStart(6, '0');
-const MIG_KEY = /^m(\d{6})$/;
 
-/** True when the doc still holds its sections in the v1 array (not migrated yet). */
-export function isV1(ydoc: Y.Doc): boolean {
-  return ydoc.getMap<unknown>(LAYOUT).get('model') !== MODEL && arrOf(ydoc).length > 0;
+export class BookExportError extends Error {
+  constructor(detail: string) {
+    super(`this book cannot be exported: ${detail}`);
+    this.name = 'BookExportError';
+  }
 }
 
 /** The section keys, in book order. */
 export function sectionKeys(ydoc: Y.Doc): string[] {
-  if (isV1(ydoc)) return arrOf(ydoc).toArray().map((_s, i) => migKey(i));
   const order = orderOf(ydoc);
   const placed: [string, string][] = [];
   const loose: string[] = [];
@@ -68,11 +74,6 @@ export function sectionKeys(ydoc: Y.Doc): string[] {
 
 /** One section (its Y.Map, or the JSON value of an entry that is not an object), or undefined. */
 export function sectionByKey(ydoc: Y.Doc, key: string): unknown {
-  if (isV1(ydoc)) {
-    const m = MIG_KEY.exec(key);
-    const a = arrOf(ydoc);
-    return m && Number(m[1]) < a.length ? a.get(Number(m[1])) : undefined;
-  }
   return secsOf(ydoc).get(key);
 }
 
@@ -84,13 +85,18 @@ export function sectionAt(ydoc: Y.Doc, i: number): unknown {
 
 /** Every section, in book order. */
 export function sectionList(ydoc: Y.Doc): unknown[] {
-  if (isV1(ydoc)) return arrOf(ydoc).toArray();
   const secs = secsOf(ydoc);
   return sectionKeys(ydoc).map((k) => secs.get(k));
 }
 
 export function sectionsCount(ydoc: Y.Doc): number {
-  return isV1(ydoc) ? arrOf(ydoc).length : sectionKeys(ydoc).length;
+  return sectionKeys(ydoc).length;
+}
+
+/** True when the section's text is a body doc (its book-format `content` is a string). */
+export function sectionHasBody(ydoc: Y.Doc, key: string): boolean {
+  const s = secsOf(ydoc).get(key);
+  return s instanceof Y.Map && s.get(TEXT) === true;
 }
 
 /** The key of the section whose 1.0 `id` is `id` (the first, in book order), or null. */
@@ -103,41 +109,70 @@ export function keyOfId(ydoc: Y.Doc, id: string): string | null {
   return null;
 }
 
-/** The Y types that hold the sections (an undo scope). */
+/** The Y types that hold the sections (an undo scope). A chapter's text is in its body doc, not here. */
 export function sectionTypes(ydoc: Y.Doc): Y.AbstractType<unknown>[] {
-  return [secsOf(ydoc), orderOf(ydoc), arrOf(ydoc)] as Y.AbstractType<unknown>[];
+  return [secsOf(ydoc), orderOf(ydoc)] as Y.AbstractType<unknown>[];
+}
+
+/* ---- reading a section as book-format v1 ---- */
+
+const HASHED_MARK = /(.*)(--[a-zA-Z0-9+/=]{8})$/; // y-prosemirror's hashed name for a mark that may overlap itself
+
+/** y-prosemirror's reader deletes, from the Y.Doc, any element or text it cannot build. Check first, so an export never edits the book. */
+function assertKnown(t: Y.XmlFragment | Y.XmlElement, where: string, top = true): void {
+  for (const c of t.toArray()) {
+    if (c instanceof Y.XmlElement) {
+      if (!bookSchema.nodes[c.nodeName]) throw new BookExportError(`${where}: unknown node "${c.nodeName}"`);
+      assertKnown(c, where, false);
+    } else if (c instanceof Y.XmlText) {
+      if (top) throw new BookExportError(`${where}: text outside a block`);
+      for (const op of c.toDelta() as { attributes?: Rec }[])
+        for (const name of Object.keys(op.attributes ?? {})) {
+          const mark = HASHED_MARK.exec(name)?.[1] ?? name;
+          if (!bookSchema.marks[mark]) throw new BookExportError(`${where}: unknown mark "${mark}"`);
+        }
+    } else {
+      throw new BookExportError(`${where}: unexpected ${c.constructor.name}`);
+    }
+  }
+}
+
+/** A chapter fragment's text, as 1.0's `content`. */
+export function fragmentText(frag: Y.XmlFragment, where = 'section'): string {
+  assertKnown(frag, where);
+  return toText(yXmlFragmentToProseMirrorRootNode(frag, bookSchema));
+}
+
+/** One section as book-format v1 (what exportBook writes for it): its fields, and its text read from its body doc.
+ *  Throws BookExportError naming `where` when the section's body is not attached or not known yet (its text has not
+ *  arrived): never an empty chapter. Reads only. */
+export function sectionPlain(spine: Y.Doc, key: string, where = 'section'): unknown {
+  const s = secsOf(spine).get(key);
+  if (!(s instanceof Y.Map)) return plain(s);
+  const o: Rec = {};
+  for (const [sk, v] of s.entries()) {
+    if (sk === TEXT) {
+      const doc = bodyDoc(spine, key);
+      if (!doc || !isBodyKnown(doc)) throw new BookExportError(`${where}: its text has not arrived`);
+      setOwn(o, 'content', fragmentText(doc.getXmlFragment(BODY_ROOT), where));
+    } else setOwn(o, unescKey(sk), plain(v));
+  }
+  return o;
 }
 
 /* ---- writes ---- */
 
 const KEY_DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-function newKey(taken: Y.Map<unknown>): string {
+/** A key no section and no attached body (a removed section's, kept for undo) has. */
+function newKey(spine: Y.Doc, taken: ReadonlySet<string>): string {
+  const secs = secsOf(spine);
   for (;;) {
     const b = new Uint8Array(12);
     globalThis.crypto.getRandomValues(b);
     let k = '';
     for (const x of b) k += KEY_DIGITS[x % 62];
-    if (!taken.has(k)) return k;
+    if (!secs.has(k) && !taken.has(k) && !bodyDoc(spine, k)) return k;
   }
-}
-
-/** The v1 -> v2 migration: each array entry copied into `secs` under "m" + its index (6 digits), positions spread by
- *  index, layout.model = 2, the array emptied; ONE transaction (origin beuk-migrate). Deterministic, so two tabs
- *  migrating the same v1 book at once write the same keys and converge to one copy. False when there was nothing to do. */
-export function migrateSections(ydoc: Y.Doc): boolean {
-  if (!isV1(ydoc)) return false;
-  ydoc.transact(() => {
-    const arr = arrOf(ydoc), secs = secsOf(ydoc), order = orderOf(ydoc);
-    const list = arr.toArray();
-    const pos = spread(null, null, list.length);
-    list.forEach((s, i) => {
-      secs.set(migKey(i), s instanceof Y.AbstractType ? s.clone() : s);
-      order.set(migKey(i), pos[i]!);
-    });
-    ydoc.getMap<unknown>(LAYOUT).set('model', MODEL);
-    arr.delete(0, arr.length);
-  }, MIGRATE_ORIGIN);
-  return true;
 }
 
 /** Longest run of `keys` (in this order) whose current positions in `order` strictly increase: they keep their positions. */
@@ -180,41 +215,49 @@ export function placeOrder(order: Y.Map<unknown>, keys: readonly string[]): void
   }
 }
 
-/** A section as `secs` stores it: a Y.Map (its string `content` as a `body` fragment, filled once integrated), or the
+/** A section as `secs` stores it: a Y.Map of its fields (a string `content` replaced by TEXT, where it stood), or the
  *  JSON value of an entry that is not an object. */
-function store(secs: Y.Map<unknown>, key: string, s: unknown): void {
-  if (!isRec(s)) { secs.set(key, s); return; }
+function stored(s: unknown): unknown {
+  if (!isRec(s)) return s;
   const m = new Y.Map<unknown>();
   for (const [k, v] of Object.entries(s)) {
-    if (k === 'content' && typeof v === 'string') m.set(BODY, new Y.XmlFragment());
+    if (k === 'content' && typeof v === 'string') m.set(TEXT, true);
     else m.set(escKey(k), v);
   }
-  secs.set(key, m);
-  if (typeof s.content === 'string') prosemirrorToYXmlFragment(toDoc(s.content), m.get(BODY) as Y.XmlFragment);
+  return m;
 }
 
-/** Insert book-format sections so the first stands at book index `index` (clamped). One transaction; returns their keys. */
-export function insertSectionsAt(ydoc: Y.Doc, index: number, list: readonly unknown[]): string[] {
-  migrateSections(ydoc);
+/** Insert book-format sections so the first stands at book index `index` (clamped); returns their keys. Each new
+ *  section's body doc is made first (attached, its text written, marked known), and only then is the spine written,
+ *  in one transaction: a section never names a body that does not hold its text. A body doc shares the spine's `gc`. */
+export function insertSectionsAt(spine: Y.Doc, index: number, list: readonly unknown[]): string[] {
   const out: string[] = [];
-  ydoc.transact(() => {
-    const secs = secsOf(ydoc);
-    const keys = sectionKeys(ydoc);
-    const at = Math.max(0, Math.min(index, keys.length));
-    for (const s of list) {
-      const k = newKey(secs);
-      store(secs, k, s);
-      out.push(k);
+  const taken = new Set<string>();
+  for (const s of list) {
+    const k = newKey(spine, taken);
+    taken.add(k);
+    out.push(k);
+    if (isRec(s) && typeof s.content === 'string') {
+      const doc = new Y.Doc({ gc: spine.gc });
+      attachBody(spine, k, doc);
+      prosemirrorToYXmlFragment(toDoc(s.content), doc.getXmlFragment(BODY_ROOT));
+      markBodyKnown(doc);
     }
+  }
+  spine.transact(() => {
+    const secs = secsOf(spine);
+    const keys = sectionKeys(spine);
+    const at = Math.max(0, Math.min(index, keys.length));
+    list.forEach((s, i) => secs.set(out[i]!, stored(s)));
     keys.splice(at, 0, ...out);
-    placeOrder(orderOf(ydoc), keys);
+    placeOrder(orderOf(spine), keys);
   });
   return out;
 }
 
-/** Remove one section (its entry and its position). One transaction. */
+/** Remove one section (its entry and its position). One transaction. Its body doc stays attached (an undo of the
+ *  removal brings the section back with its text); the device store sweeps bodies whose section is gone. */
 export function removeSection(ydoc: Y.Doc, key: string): void {
-  migrateSections(ydoc);
   ydoc.transact(() => {
     secsOf(ydoc).delete(key);
     orderOf(ydoc).delete(key);
@@ -223,7 +266,6 @@ export function removeSection(ydoc: Y.Doc, key: string): void {
 
 /** Move a section so it stands at `toIndex` of the list without it (clamped): its position only. One transaction. */
 export function moveSection(ydoc: Y.Doc, key: string, toIndex: number): void {
-  migrateSections(ydoc);
   const keys = sectionKeys(ydoc);
   const from = keys.indexOf(key);
   if (from < 0) return;
@@ -236,7 +278,6 @@ export function moveSection(ydoc: Y.Doc, key: string, toIndex: number): void {
  *  first place; a key of the book not named keeps its slot (its index) while the named ones fill the other slots in
  *  the order given. Only the sections whose place changed get a new position. One transaction. */
 export function setSectionOrder(ydoc: Y.Doc, keys: readonly string[]): void {
-  migrateSections(ydoc);
   const secs = secsOf(ydoc);
   const want = [...new Set(keys)].filter((k) => secs.has(k));
   const named = new Set(want);
@@ -252,20 +293,17 @@ export function setSectionOrder(ydoc: Y.Doc, keys: readonly string[]): void {
 }
 
 /** Run `fn` when the sections change: their list, their order, or a section's own fields (a retype, the include eye);
- *  never on typing inside a chapter's text. Returns the unsubscribe. */
+ *  never on typing inside a chapter's text (that is a body doc). Returns the unsubscribe. */
 export function observeSections(ydoc: Y.Doc, fn: () => void): () => void {
-  const secs = secsOf(ydoc), order = orderOf(ydoc), arr = arrOf(ydoc);
+  const secs = secsOf(ydoc), order = orderOf(ydoc);
   const deep = (evs: Y.YEvent<Y.AbstractType<unknown>>[]) => {
-    if (evs.some((e) => e.target === secs || e.target === arr || (e.target instanceof Y.Map && (e.target.parent === secs || e.target.parent === arr)))) fn();
+    if (evs.some((e) => e.target === secs || (e.target instanceof Y.Map && e.target.parent === secs))) fn();
   };
   const on = () => fn();
   secs.observeDeep(deep);
-  arr.observeDeep(deep);
   order.observe(on);
   return () => {
     secs.unobserveDeep(deep);
-    arr.unobserveDeep(deep);
     order.unobserve(on);
   };
 }
-
