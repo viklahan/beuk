@@ -297,11 +297,13 @@
  "_fixture": {
   "source": "tests/fixtures/books/real/reads-you.json",
   "constructed": [
-   "meta.language = \"ar\"",
+   "meta.language = \"ur\"",
    "meta.langSource = \"manual\"",
    "meta.title replaced",
-   "preface and chapter content replaced by two short constructed paragraphs in that script"
+   "preface and chapter content replaced by eight lines (four couplets) of ghazal 161 of Ghalib's Divan"
   ],
-  "why": "ar book for the server EPUB: embeds its script face (Review focus #1). Constructed test text, not a writer's book."
+  "text": "Mirza Asadullah Khan Ghalib (1797-1869), ghazal 161, from Urdu Wikisource, \"دیوان غالب/غزلیات/ردیف ے\", revision 142 (2026-03-19): https://ur.wikisource.org/w/index.php?oldid=142",
+  "licence": "the poem is public domain (Ghalib died in 1869); the Wikisource page offers its transcription under CC BY-SA 4.0, as the page states",
+  "why": "ur book for the server EPUB: embeds Urdu's own face (Noto Nastaliq Urdu) instead of Amiri. Real, sourced verse, not a writer's book."
  }
 }

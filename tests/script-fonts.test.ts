@@ -448,8 +448,8 @@ test('server EPUB: the stylesheet\'s script faces follow the book — Bengali fi
 });
 
 /* Urdu's own face (V, 2026-11-28). Arabic, Persian and Urdu share one script, so the face is the LANGUAGE's choice:
-   an Urdu book (tests/fixtures/epub-parity/books/urdu.json: Ghalib, ghazal 161, from Urdu Wikisource rev 142,
-   public domain) is set in Noto Nastaliq Urdu and carries it instead of Amiri; an Arabic or Persian book, and a
+   an Urdu book (tests/fixtures/epub-parity/books/urdu.json: four couplets of Ghalib's ghazal 161, from Urdu
+   Wikisource rev 142; the poem is public domain, the page's transcription CC BY-SA 4.0) is set in Noto Nastaliq Urdu and carries it instead of Amiri; an Arabic or Persian book, and a
    Latin book with an Arabic-script passage, keep Amiri and never name Nastaliq. */
 test('server EPUB: an Urdu book embeds Noto Nastaliq Urdu instead of Amiri and its stacks lead with it; Arabic, Persian and Latin books never name it', async () => {
   const ur = await serverEpub(fixtureBook('urdu.json'));
