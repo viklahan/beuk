@@ -14,6 +14,7 @@ import { desk } from '../environment/page';
 import { covEnv, covReset, covRun, covRunPaused, covSettle, covUi } from './covenant';
 import { installSeriesNet, installSeriesRetry } from './net';
 import { cloudIfLoaded } from '../cloud/cloud';
+import { arrivingRefusal } from '../book/notArrived';
 import { probeCloud } from '../pictures/stock';
 import { covenantDesk, setMarksClosure } from './marks';
 import { drawIcons } from '../insights/insights';
@@ -111,7 +112,12 @@ export function CovenantHost() {
  *  to 1.0's bibleSeriesResolve. The book's own shelf conflict (Keep both) is the shelf's, wave 7. */
 export function SeriesConflict() {
   const { t } = useLocale();
+  const toast = useToast();
   const answer = (choice: 'shelf' | 'mine' | 'both') => () => {
+    // R35b: each answer snapshots the desk or sends it: while a chapter's text has not arrived in this tab the notice
+    // stays open, the reason said; the writer answers once it is here
+    const why = arrivingRefusal(desk.ydoc, t);
+    if (why) return void toast(why, 'Info');
     // wave 7a: 1.0's initPlatform wires the three buttons to resolveConflict, which asks the series Covenant first
     const cm = cloudIfLoaded();
     if (cm) return void cm.api.resolveConflict(choice);

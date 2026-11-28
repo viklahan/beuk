@@ -3,6 +3,8 @@ import type * as Y from 'yjs';
 import { observeMetaKeys, observeSections } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { settleActiveEditor } from '../editor/active';
+import { useAllArrived } from '../book/hooks';
+import { arrivingRefusal } from '../book/notArrived';
 import { useLocale } from '../i18n/LocaleProvider';
 import { sectionKey } from '../pictures/pictures';
 import { Dialog } from '../shell/Dialog';
@@ -38,6 +40,9 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
   const [c, setC] = useState<Closure | null>(closureIfLoaded());
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<readonly RowId[]>([]);
+  // R35c: it writes every other chapter: disabled, with the reason, while a chapter's text has not arrived in this tab
+  const all = useAllArrived(ydoc);
+  const waitReason = all ? null : arrivingRefusal(ydoc, t);
   const [, bump] = useState(0);
 
   useEffect(() => {
@@ -89,6 +94,12 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
     else toast(t('everych.undonePart', { n: r.skipped, snap: t('history.auto.chapterop') }), 'History');
   };
   const apply = () => {
+    const why = arrivingRefusal(ydoc, t);
+    if (why) {
+      show(false);
+      toast(why, 'Info');
+      return;
+    }
     settleActiveEditor(); // the open chapter's pending normalisation first, so the snapshot's text is settled
     let rec: Applied | null;
     try {
@@ -122,7 +133,7 @@ export function EveryChapter({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<un
   return (
     <>
       <div className="everych-open">
-        <button className="tb-btn" id="btnEveryChapter" type="button" aria-haspopup="dialog" onClick={() => show(true)}>
+        <button className="tb-btn" id="btnEveryChapter" type="button" aria-haspopup="dialog" onClick={() => show(true)} disabled={!all} title={waitReason ?? undefined}>
           <Icon name="ListChecks" />
           {t('everych.open')}
         </button>

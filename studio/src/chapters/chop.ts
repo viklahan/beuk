@@ -1,8 +1,9 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BookExportError, bodyFragment, escKey, META, sectionByKey, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
+import { BookExportError, PENDING, bodyFragment, escKey, META, sectionByKey, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
-import type { Closure, HistoryEntry } from '../closure/index';
+import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
+import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 
@@ -98,7 +99,10 @@ export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | u
   const map = sectionByKey(spine, key);
   if (!(map instanceof Y.Map)) return;
   const text = sectionMapHasBody(map);
-  if (text && typeof plain.content === 'string' && !textArrived(spine, key)) {
+  // a display read's section (R35a: a text section read pending, so with no content) is never written back, nor a
+  // text that has not arrived (a book's own field named "pending" sits beside its content, and is written as any)
+  const displayRead = text && plain[PENDING] === true && !Object.hasOwn(plain, 'content');
+  if (displayRead || (text && typeof plain.content === 'string' && !textArrived(spine, key))) {
     const i = sectionKeys(spine).indexOf(key);
     throw new BookExportError(`sections[${i}]: its text has not arrived`);
   }
@@ -177,8 +181,17 @@ function nowOf(ydoc: Y.Doc): Now {
   };
 }
 
+/** R35c: a chapter operation reads every section (and may renumber them): refused while a chapter's text has not
+ *  arrived in this tab, the reason said (the page's toast); nothing is read or written. True when refused. */
+function refusedArriving(env: ChopEnv): boolean {
+  const why = arrivingRefusal(env.ydoc, env.t);
+  if (why) pageToast.fn(why, 'info');
+  return why !== null;
+}
+
 function chopRun(env: ChopEnv, spec: Spec): ChopDone | null {
   const { c, ydoc, t } = env;
+  if (refusedArriving(env)) return null;
   const L = live(c, ydoc);
   const before = clone(L.book.sections as Rec[]);
   if (!idsOk(before)) return null;
@@ -216,6 +229,7 @@ export function chopUndo(env: ChopEnv, rec: ChopRec, isLive: (y: Y.Doc) => boole
     rec.done = true;
     return { ok: false, changed: null };
   }
+  if (refusedArriving(env)) return { ok: false, changed: null };
   const { c, ydoc, t } = env;
   const L = live(c, ydoc);
   c.setState(L.state);
@@ -260,15 +274,18 @@ const stateSection = (c: Closure, id: string): Rec | undefined => c.getState().s
 /** The row menu's items (1.0's chopMenuItems): act, label key, the reason it is refused ("" when allowed). */
 export type MenuItem = { act: 'dup' | 'split' | 'merge' | 'del'; icon: 'CopyPlus' | 'Scissors' | 'Merge' | 'Trash2'; label: string; why: string; danger?: boolean };
 export function chopMenuItems(c: Closure, ydoc: Y.Doc, id: string, t: T, splitWhy: (s: Rec) => string): MenuItem[] {
-  const L = live(c, ydoc);
+  // the menu is a display (R35a: a chapter not arrived is read pending); while one is arriving every operation is
+  // offered disabled, the reason as its "why" (R35c)
+  const L = live(c, ydoc, { display: true });
   c.setState(L.state);
   const s = stateSection(c, id);
   const items: MenuItem[] = [];
   if (!s || c.api.chopGenerated(s)) return items;
-  if (c.api.chopCanDuplicate(s)) items.push({ act: 'dup', icon: 'CopyPlus', label: t('chop.duplicate'), why: '' });
-  if (c.api.chopCanSplitKind(s)) items.push({ act: 'split', icon: 'Scissors', label: t('chop.split'), why: splitWhy(s) });
-  items.push({ act: 'merge', icon: 'Merge', label: t('chop.merge'), why: c.api.chopMergeWhy(s) });
-  if (c.api.chopCanDelete(s)) items.push({ act: 'del', icon: 'Trash2', label: t('chop.delete'), why: '', danger: true });
+  const wait = arrivingRefusal(ydoc, t);
+  if (c.api.chopCanDuplicate(s)) items.push({ act: 'dup', icon: 'CopyPlus', label: t('chop.duplicate'), why: wait ?? '' });
+  if (c.api.chopCanSplitKind(s)) items.push({ act: 'split', icon: 'Scissors', label: t('chop.split'), why: wait ?? splitWhy(s) });
+  items.push({ act: 'merge', icon: 'Merge', label: t('chop.merge'), why: wait ?? c.api.chopMergeWhy(s) });
+  if (c.api.chopCanDelete(s)) items.push({ act: 'del', icon: 'Trash2', label: t('chop.delete'), why: wait ?? '', danger: true });
   return items;
 }
 
@@ -284,6 +301,7 @@ export function chopSplitWhy(c: Closure, s: Rec, activeId: string | null, caret:
 
 /** 1.0's chopDelete. 'keepOne': refused because a book keeps one body section (1.0 says chop.keepOne). */
 export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | null {
+  if (refusedArriving(env)) return null;
   const { c, t } = env;
   const L = live(env.c, env.ydoc);
   c.setState(L.state);
@@ -324,6 +342,7 @@ export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | nul
 
 /** 1.0's chopDuplicate. */
 export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
+  if (refusedArriving(env)) return null;
   const { c, t, ydoc } = env;
   const L = live(c, ydoc);
   c.setState(L.state);
@@ -362,6 +381,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
 
 /** 1.0's chopSplit at text offset `pos` of the section's content. */
 export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | null {
+  if (refusedArriving(env)) return null;
   const { c, ydoc } = env;
   const L = live(c, ydoc);
   c.setState(L.state);
@@ -410,6 +430,7 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
 
 /** 1.0's chopMerge: the section with the one after it. */
 export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
+  if (refusedArriving(env)) return null;
   const { c, t, ydoc } = env;
   const L = live(c, ydoc);
   c.setState(L.state);

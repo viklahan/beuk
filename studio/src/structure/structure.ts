@@ -1,6 +1,7 @@
 import * as Y from 'yjs';
 import { exportBook, insertSectionsAt, removeSection, sectionByKey, sectionKeys, setMetaValue, setSectionOrder } from '@book/editor/index.js';
-import { stateFromBook, structEnv, type Closure, type State } from '../closure/index';
+import { closureT, pageToast, stateFromBook, structEnv, type Closure, type State } from '../closure/index';
+import { arrivingRefusal } from '../book/notArrived';
 import { writeFields } from '../chapters/chop';
 import icons from '../generated/icons.json';
 import type { IconName } from '../shell/Icon';
@@ -185,6 +186,13 @@ export type RunOpts = { outline?: boolean; toast?: StructToast };
 
 /** Run `fn` (1.0's own code, reading `state`) on 1.0's state of the open book, then write back what it changed. */
 export function runOnBook<R>(c: Closure, ydoc: Y.Doc, fn: (st: State) => R, opts: RunOpts = {}): RunResult<R> {
+  // R35c: a structure operation reads and may rewrite every section: while a chapter's text has not arrived in this tab
+  // it is refused, and the writer is told why (nothing is written)
+  const why = arrivingRefusal(ydoc, closureT());
+  if (why) {
+    (opts.toast ?? pageToast.fn)(why, 'info');
+    return { value: undefined as R, wrote: false, selected: null, refused: true };
+  }
   const book = exportBook(ydoc);
   if (!Array.isArray(book.sections) || !idsOk(book.sections as unknown[])) return { value: undefined as R, wrote: false, selected: null, refused: true };
   const st = stateFromBook(c, book);

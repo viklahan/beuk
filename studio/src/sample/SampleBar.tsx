@@ -56,14 +56,16 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
     // Task 7: the check reads the whole book (OpenBook.export()). While part of it has not arrived in this tab the export
     // refuses (BookNotArrivedError): the check waits for the chapters' text (bodiesReady), or a moment for a held
     // picture's bytes, and asks again; nothing is filled from a book that is not all here
+    // (a held picture's bytes: asked again after 1 s, then twice as long each time up to 30 s — review M5: never a
+    // whole export every second for the life of the tab)
     const waiting = async (): Promise<boolean> => {
-      for (;;) {
+      for (let wait = 1000; ; wait = Math.min(wait * 2, 30_000)) {
         try {
           return samplePicsMissing(c, book.export()) > 0;
         } catch (e) {
           if (!(e instanceof BookNotArrivedError)) throw e;
           if (e.sections.length) await book.bodiesReady;
-          else await new Promise((r) => setTimeout(r, 1000));
+          else await new Promise((r) => setTimeout(r, wait));
           if (!alive) return false;
         }
       }

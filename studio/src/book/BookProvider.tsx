@@ -16,7 +16,7 @@ import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
 import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { notArrivedWhat, notArrivedText } from './notArrived';
+import { arrivingRefusal, notArrivedWhat, notArrivedText } from './notArrived';
 import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
@@ -498,6 +498,13 @@ export function BookProvider({ children }: { children: ReactNode }) {
       // unchanged, the file itself goes to importBook (one readBook, exactly as step 4 opened it)
       let doc: unknown = parsed;
       const open = current.current;
+      // R35b/c: opening a backup over the open book first keeps that book as a History snapshot: while a chapter's text
+      // has not arrived in this tab that snapshot cannot be whole — refused, the reason said, nothing opened
+      const wait = open ? arrivingRefusal(open.ydoc, t) : null;
+      if (wait) {
+        toast(wait, 'Info');
+        return;
+      }
       try {
         if (open) {
           const c = await loadClosure();
