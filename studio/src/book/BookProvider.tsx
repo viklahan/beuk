@@ -13,9 +13,10 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
 import { backupFilename, backupJson, downloadText, parseBackup } from './backup';
 import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
-import { MigrationBlockedError, type BlockedOutcome } from './migrate';
+import { sha256Hex } from '@book/editor/index.js';
+import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, startBook, type OpenBook } from './store';
+import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, setAside, startBook, type BlockedBook, type OpenBook } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -41,10 +42,17 @@ import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoc
 
    A book an older build stored opens through its move to the new way of
    keeping books (migrate.ts). While it cannot move (an older-build tab has
-   it open) the desk stays starting under a notice with Try again; when the
-   move was refused (its word-for-word check failed) the notice offers the
-   old book as a backup to download. Either way nothing was written, and the
-   desk never opens an empty book in its place. */
+   it open) a notice says so, with Try again; when the move was refused (its
+   word-for-word check failed, or the old book could not be exported) the
+   notice offers the old book as a file to download, Try again, and Close
+   this book (ruling R25). Nothing of that book is written. Another book on
+   the device opens behind the notice; with none, the desk stays starting
+   until the writer closes the notice, and closing it gives the usable desk
+   (never an empty book in the blocked one's place before that).
+
+   After a book opens (and on focus): if its old copy, kept for an older
+   build, was edited after the move (migrate.ts changedOldCopy, ruling R23),
+   a toast says so and offers that copy as a file. Never merged. */
 
 export type Phase = 'starting' | 'empty' | 'open';
 /** Wave 5a, round 2 — 1.0's BEUK:local status, as far as 2.0's store knows it:
@@ -143,8 +151,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
   const [rev, setRev] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const [local, setLocal] = useState<LocalStatus>({ status: 'checking', errorName: '', persisted: null });
-  /** The stored book could not be moved to v3 now (busy) or was refused (failed): its notice, the desk still starting. */
-  const [blocked, setBlocked] = useState<BlockedOutcome | null>(null);
+  /** A stored book that could not be moved to v3 now (busy) or whose move was refused (failed): its notice. */
+  const [blocked, setBlocked] = useState<BlockedBook | null>(null);
   const failed = useCallback((e: unknown) => setLocal((l) => ({ ...l, status: localClassifyError(e), errorName: errName(e) })), []);
   const started = useRef(false);
   const current = useRef<OpenBook | null>(null);
@@ -201,24 +209,26 @@ export function BookProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Start-up: the stored book, else 1.0's, else the empty desk. Run again by the busy notice's Try again.
+  // Start-up: the stored book, else 1.0's, else the empty desk. Run again when the notice of a blocked book is closed
+  // with no other book open.
   const start = useCallback(async () => {
     try {
       const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink));
-      setBlocked(null);
       setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
       if (r) {
         outside.current.add(r.book.ydoc);
         show(r.book);
+        setBlocked(r.blocked[0] ?? null);
         if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
         if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
         return;
       }
+      setBlocked(null);
     } catch (e) {
-      // the stored book cannot move to v3 now, or its move was refused: its notice; the desk stays starting (no empty
-      // book opens in its place, nothing is written)
+      // a stored book cannot move to v3 now, or its move was refused, and no other book opened: its notice; the desk
+      // stays starting until the notice is closed (no empty book opens in its place, nothing is written)
       if (e instanceof MigrationBlockedError) {
-        setBlocked(e.outcome);
+        setBlocked({ id: e.id, outcome: e.outcome });
         return;
       }
       setBlocked(null);
@@ -238,22 +248,84 @@ export function BookProvider({ children }: { children: ReactNode }) {
     void start();
   }, [start]);
 
-  // the busy notice's Try again: one start-up at a time
+  // the notice's Try again: that book again (one try at a time); it opens in place of whatever is open
   const retrying = useRef(false);
   const retry = useCallback(() => {
-    if (retrying.current) return;
+    const b = blocked;
+    if (!b || retrying.current) return;
     retrying.current = true;
-    void start().finally(() => {
-      retrying.current = false;
-    });
-  }, [start]);
+    void (async () => {
+      try {
+        const nb = await openStoredBook(b.id);
+        setBlocked(null);
+        if (nb) {
+          outside.current.add(nb.ydoc);
+          show(nb);
+          setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
+        } else if (!current.current) await start();
+      } catch (e) {
+        if (e instanceof MigrationBlockedError) setBlocked({ id: e.id, outcome: e.outcome });
+        else {
+          setBlocked(null);
+          failed(e);
+          if (!current.current) show(null);
+        }
+      } finally {
+        retrying.current = false;
+      }
+    })();
+  }, [blocked, show, start, failed]);
 
-  // the failed notice's button: the old book, exactly as the older build exported it, as a backup file
+  // the notice's Close this book: set aside for this session (untouched); the desk is usable — the book open behind
+  // the notice, else the next book on this device, else the empty desk
+  const closeBlocked = useCallback(() => {
+    const b = blocked;
+    if (!b) return;
+    setAside.add(b.id);
+    setBlocked(null);
+    if (!current.current) void start();
+  }, [blocked, start]);
+
+  // the failed notice's download: the old book, exactly as the older build exported it, as a backup file; when it
+  // could not be exported, the stored generation itself (migrate.ts rawCopy)
   const downloadBlocked = useCallback(() => {
-    if (blocked?.kind !== 'failed') return;
-    const doc = blocked.backup();
-    downloadText(backupJson(doc), backupFilename(((doc.meta ?? {}) as { title?: unknown }).title));
+    const o = blocked?.outcome;
+    if (o?.kind !== 'failed') return;
+    const doc = o.backup();
+    const f = o.raw ? copyFile({ raw: true, record: doc, title: typeof doc.title === 'string' ? doc.title : '' }) : copyFile({ raw: false, book: doc });
+    downloadText(f.text, f.name);
   }, [blocked]);
+
+  // R23: the old copy of this book (kept for an older build) edited after the move: said once per state of that copy
+  // this session, with the copy to download; asked again on focus (an older build in another window)
+  const warnedOld = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (!book) return;
+    let alive = true;
+    const check = () =>
+      void changedOldCopy(book.id)
+        .then((c) => {
+          if (!alive || !c || current.current !== book) return;
+          const seen = sha256Hex(new TextEncoder().encode(JSON.stringify(c.raw ? c.record.updates : c.book)));
+          if (warnedOld.current.get(book.id) === seen) return;
+          warnedOld.current.set(book.id, seen);
+          toast(t('local.movedEditedOld'), 'TriangleAlert', {
+            label: t('local.movedDownloadCopy'),
+            ms: 20_000,
+            onClick: () => {
+              const f = copyFile(c);
+              downloadText(f.text, f.name);
+            },
+          });
+        })
+        .catch(() => undefined);
+    check();
+    window.addEventListener('focus', check);
+    return () => {
+      alive = false;
+      window.removeEventListener('focus', check);
+    };
+  }, [book, toast, t]);
 
   useEffect(() => () => void current.current?.close(), []);
 
@@ -527,23 +599,25 @@ export function BookProvider({ children }: { children: ReactNode }) {
         {blocked && (
           <>
             {/* data-detail: the first path where the two exports differed, for support (never shown: it is not the writer's words) */}
-            <h2 data-kind={blocked.kind} data-detail={blocked.kind === 'failed' ? blocked.detail : undefined}>
-              <Icon name={blocked.kind === 'busy' ? 'BookOpen' : 'TriangleAlert'} />
-              <span id="migrateTitle">{t(blocked.kind === 'busy' ? 'local.migrateBusyTitle' : 'local.migrateFailedTitle')}</span>
+            <h2 data-kind={blocked.outcome.kind} data-detail={blocked.outcome.kind === 'failed' ? blocked.outcome.detail : undefined}>
+              <Icon name={blocked.outcome.kind === 'busy' ? 'BookOpen' : 'TriangleAlert'} />
+              <span id="migrateTitle">{t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyTitle' : 'local.migrateFailedTitle')}</span>
             </h2>
             <p className="m-sub" id="migrateBody">
-              {t(blocked.kind === 'busy' ? 'local.migrateBusyBody' : 'local.migrateFailedBody')}
+              {t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyBody' : 'local.migrateFailedBody')}
             </p>
-            <div className="modal-actions">
-              {blocked.kind === 'busy' ? (
-                <button className="tb-btn primary" id="btnMigrateRetry" type="button" onClick={retry}>
-                  {t('local.migrateBusyRetry')}
-                </button>
-              ) : (
-                <button className="tb-btn primary" id="btnMigrateBackup" type="button" onClick={downloadBlocked}>
-                  {t('local.migrateFailedBackup')}
+            <div className={'modal-actions' + (blocked.outcome.kind === 'failed' ? ' three' : '')}>
+              <button className="tb-btn" id="btnMigrateClose" type="button" onClick={closeBlocked}>
+                {t('local.migrateClose')}
+              </button>
+              {blocked.outcome.kind === 'failed' && (
+                <button className="tb-btn" id="btnMigrateBackup" type="button" onClick={downloadBlocked}>
+                  {t(blocked.outcome.raw ? 'local.movedDownloadCopy' : 'local.migrateFailedBackup')}
                 </button>
               )}
+              <button className="tb-btn primary" id="btnMigrateRetry" type="button" onClick={retry}>
+                {t('local.migrateBusyRetry')}
+              </button>
             </div>
           </>
         )}

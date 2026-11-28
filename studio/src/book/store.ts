@@ -6,7 +6,7 @@ import {
   sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
-import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook } from './migrate';
+import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, type BlockedOutcome } from './migrate';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -178,7 +178,7 @@ const bytes = (v: unknown): Uint8Array | null =>
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /** Every database name on this device, or null when the browser cannot list databases. */
-async function databaseNames(): Promise<string[] | null> {
+export async function databaseNames(): Promise<string[] | null> {
   const idb = globalThis.indexedDB;
   if (!idb || typeof idb.databases !== 'function') return null;
   try {
@@ -197,6 +197,64 @@ export async function listGenerations(): Promise<{ id: string; epoch: string; mo
     const p = parseDbName(name);
     return p && p.key === null ? [{ id: p.id, epoch: p.epoch, model: p.model, name }] : [];
   });
+}
+
+/* ---- staging generations (migrate.ts, ruling R24) ---- */
+
+/** The marker of a v3 generation a move wrote and has not yet made the book's: its own empty database, named so that
+ *  neither this build's pattern nor an older one's reads it as a book. While it exists, no ordinary open opens that
+ *  generation; only the move, under its lock, settles it. */
+export const STAGING_PREFIX = 'beuk-next-staging-';
+const STAGING_RE = /^beuk-next-staging-(.+)-(e\d{15}[0-9a-f]{6})$/;
+export const stagingName = (bookId: string, epoch: string): string => `${STAGING_PREFIX}${bookId}-${epoch}`;
+export function parseStagingName(name: string): { id: string; epoch: string } | null {
+  const m = STAGING_RE.exec(name);
+  return m ? { id: m[1]!, epoch: m[2]! } : null;
+}
+
+/** Does a database exist? Opening a missing one is undone (an aborted first version leaves no database behind). */
+async function databaseExists(name: string): Promise<boolean> {
+  const idb = globalThis.indexedDB;
+  if (!idb) return false;
+  return new Promise<boolean>((res) => {
+    const req = idb.open(name);
+    req.onupgradeneeded = () => req.transaction?.abort();
+    req.onsuccess = () => {
+      req.result.close();
+      res(true);
+    };
+    req.onerror = (e) => {
+      // absent (its creation undone), or it cannot be opened at all: either way no marker can be read from it
+      e.preventDefault();
+      res(false);
+    };
+  });
+}
+
+/** Is generation (id, epoch) a move's staging generation? `listed`: the database names when the browser lists them
+ *  (null: ask the database itself). */
+export async function isStaging(id: string, epoch: string, listed: readonly string[] | null): Promise<boolean> {
+  const n = stagingName(id, epoch);
+  return listed ? listed.includes(n) : databaseExists(n);
+}
+
+/** Mark generation (id, epoch) staging: its marker database is created (and committed) before anything of it is written. */
+export async function markStaging(id: string, epoch: string): Promise<void> {
+  const idb = globalThis.indexedDB;
+  if (!idb) throw new DOMException('IndexedDB is not available', 'NotSupportedError');
+  await new Promise<void>((res, rej) => {
+    const req = idb.open(stagingName(id, epoch));
+    req.onsuccess = () => {
+      req.result.close();
+      res();
+    };
+    req.onerror = () => rej(req.error);
+  });
+}
+
+/** The generation is no longer staging (it is the book's, or nothing of it is left). */
+export async function unmarkStaging(id: string, epoch: string): Promise<void> {
+  await clearAll([stagingName(id, epoch)]);
 }
 
 /** How long after a change to the book's values the unnamed pictures are let go (one sweep for a burst of changes). */
@@ -783,11 +841,12 @@ export async function openGeneration(id: string, epoch: string, opts: { remember
 }
 
 /** The newest v3 generation of a book on this device that holds it: the registry's epoch and every listed one, newest
- *  first. Never a v1/v2 generation (openStoredBook moves those). Once it is open, its orphan bodies are swept, but only
+ *  first. Never a v1/v2 generation (openStoredBook moves those), never a move's staging one. Once it is open, its orphan bodies are swept, but only
  *  when it has one and no other tab holds the generation (aloneOnGeneration on its channel; the open does not wait). */
 export async function openStoredV3(id: string): Promise<OpenBook | null> {
   const epochs = new Set<string>();
   const reg = registryEpoch(id);
+  const listed = await databaseNames();
   const gens = await listGenerations();
   if (gens) {
     // only generations that exist (opening a missing one would create an empty database)
@@ -798,6 +857,8 @@ export async function openStoredV3(id: string): Promise<OpenBook | null> {
     epochs.add(LEGACY_EPOCH);
   }
   for (const epoch of [...epochs].sort().reverse()) {
+    // a move's staging generation is never opened here (R24): only the move settles it, under its lock
+    if (await isStaging(id, epoch, listed)) continue;
     const b = await openGeneration(id, epoch);
     if (b) {
       // only a book with an orphan to sweep asks (each answer to the ping is the other tab's whole spine)
@@ -819,7 +880,7 @@ export async function openStoredBook(id: string): Promise<OpenBook | null> {
   const r = await migrateStoredBook(id);
   if (!r) return null;
   if (r.kind === 'open') return r.book;
-  throw new MigrationBlockedError(r);
+  throw new MigrationBlockedError(r, id);
 }
 
 /** The book that was open last on this device, if it is still stored. */
@@ -828,36 +889,67 @@ export async function openLastBook(): Promise<OpenBook | null> {
   return last ? openStoredBook(last) : null;
 }
 
-/** Any 2.0 book already on this device, newest generation first: a v3 one (the registry first, then every database
- *  listed), else one an older build stored (its registry, then every v1/v2 database listed), moved to v3 by
- *  openStoredBook. Rebuilds the registry from what it opens. Null when there is none (or the browser cannot list
- *  databases and no registry names one). Throws MigrationBlockedError as openStoredBook does: then 1.0's book is not
- *  imported beside the stored one (it would hide that book's newer edits). */
-export async function discoverBook(): Promise<OpenBook | null> {
-  const last = await openLastBook();
-  if (last) return last;
-  for (const b of readRegistry().books) {
-    const o = await openStoredBook(b.id);
+/** A book this build could not open: an older-build tab holds it, or its move was refused (migrate.ts). */
+export type BlockedBook = { id: string; outcome: BlockedOutcome };
+
+/** Books the writer closed this session after their move was refused or could not run (the notice's Close this book,
+ *  ruling R25): start-up and discoverBook pass them by until the page is loaded again. Nothing of them is touched. */
+export const setAside = new Set<string>();
+
+/** The ids of books only an older build has stored so far: a v1/v2 generation and no v3 generation this build would
+ *  open (a staging one does not count). Without a database list: the older build's registry ids the v3 registry lacks. */
+async function unmovedIds(): Promise<string[]> {
+  const listed = await databaseNames();
+  if (!listed) {
+    const v3 = new Set(readRegistry().books.map((b) => b.id));
+    const old = readRegistry(REGISTRY_KEY);
+    return [...new Set([...(old.last ? [old.last] : []), ...old.books.map((b) => b.id)])].filter((id) => !v3.has(id));
+  }
+  const newestOld = new Map<string, string>();
+  const moved = new Set<string>();
+  for (const n of listed) {
+    const p = parseDbName(n);
+    if (!p || p.key !== null) continue;
+    if (p.model === 2 && (newestOld.get(p.id) ?? '') < p.epoch) newestOld.set(p.id, p.epoch);
+    if (p.model === 3 && !listed.includes(stagingName(p.id, p.epoch))) moved.add(p.id);
+  }
+  return [...newestOld].filter(([id]) => !moved.has(id)).sort((a, b) => (a[1] < b[1] ? 1 : -1)).map(([id]) => id);
+}
+
+/** Any 2.0 book already on this device. First a book only an older build has stored (moved to v3 now: ruling R26, so a
+ *  book whose move was refused is found again even after a v3 book was started beside it), newest first; then a v3 one
+ *  (the registry's last, its other entries, every database listed, newest generation first). Each through
+ *  openStoredBook. Rebuilds the registry from what it opens. A book that cannot open now (MigrationBlockedError) is
+ *  passed by and named in `opts.blocked` (ruling R25), and so is every id in `opts.skip` (not named); the next is tried.
+ *  Null when no book opens. */
+export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?: BlockedBook[] } = {}): Promise<OpenBook | null> {
+  const skip = opts.skip ?? setAside;
+  const tried = new Set<string>();
+  const attempt = async (id: string | null | undefined): Promise<OpenBook | null> => {
+    if (!id || skip.has(id) || tried.has(id)) return null;
+    tried.add(id);
+    try {
+      return await openStoredBook(id);
+    } catch (e) {
+      if (!(e instanceof MigrationBlockedError)) throw e;
+      opts.blocked?.push({ id: e.id, outcome: e.outcome });
+      return null;
+    }
+  };
+  for (const id of await unmovedIds()) {
+    const o = await attempt(id);
+    if (o) return o;
+  }
+  const reg = readRegistry();
+  for (const id of [reg.last, ...reg.books.map((b) => b.id)]) {
+    const o = await attempt(id);
     if (o) return o;
   }
   const gens = ((await listGenerations()) ?? []).filter((g) => g.model === 3);
   const newest = new Map<string, string>();
   for (const g of gens) if ((newest.get(g.id) ?? '') < g.epoch) newest.set(g.id, g.epoch);
   for (const [id] of [...newest].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
-    const o = await openStoredBook(id);
-    if (o) return o;
-  }
-  // a book only an older build stored: its registry (last, then every entry), then every v1/v2 database listed
-  const old = readRegistry(REGISTRY_KEY);
-  for (const id of new Set([...(old.last ? [old.last] : []), ...old.books.map((b) => b.id)])) {
-    const o = await openStoredBook(id);
-    if (o) return o;
-  }
-  const oldGens = ((await listGenerations()) ?? []).filter((g) => g.model === 2);
-  const newestOld = new Map<string, string>();
-  for (const g of oldGens) if ((newestOld.get(g.id) ?? '') < g.epoch) newestOld.set(g.id, g.epoch);
-  for (const [id] of [...newestOld].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
-    const o = await openStoredBook(id);
+    const o = await attempt(id);
     if (o) return o;
   }
   return null;
@@ -947,13 +1039,20 @@ function withImportLock<T>(fn: () => Promise<T>): Promise<T> {
 
 /** 1.0's book, imported automatically: never clears or replaces. If this book (or any 2.0 book) is already on the device,
  *  that is opened instead. `imported` says whether anything was written. */
-async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => void): Promise<{ book: OpenBook; imported: boolean }> {
-  const existing = await discoverBook();
+async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => void, blocked: BlockedBook[] = []): Promise<{ book: OpenBook; imported: boolean } | null> {
+  const existing = await discoverBook({ blocked });
   if (existing) return { book: existing, imported: false };
+  if (blocked.length) return null; // a stored book that cannot open now: 1.0's copy is not imported beside it
   const ydoc = newSpine();
   const res = importBook(book, ydoc);
   const id = bookIdOf(ydoc);
   if (!id) throw new Error('the imported book has no bookId');
+  if (setAside.has(id)) {
+    // the writer closed this book after its move was refused: 1.0's older copy would take its place (and hide it)
+    unguard(ydoc);
+    ydoc.destroy();
+    return null;
+  }
   const already = await openStoredBook(id); // finds LEGACY_EPOCH even without databases() or the registry
   if (already) {
     unguard(ydoc);
@@ -970,19 +1069,34 @@ async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => v
   return { book: legacy, imported: true };
 }
 
-/** What the studio opens at start-up: the last book, else any 2.0 book on this device, else 1.0's local book imported once
- *  (under a Web Lock, re-checked inside it), else nothing. `importedLegacy` is true only when 1.0's book was written now. */
+/** What the studio opens at start-up: a book already on this device (discoverBook), else 1.0's local book imported once
+ *  (under a Web Lock, re-checked inside it), else nothing. `importedLegacy` is true only when 1.0's book was written
+ *  now. `blocked` names the stored books that could not open (their notice); when one could not and no other book
+ *  opened, it throws that book's MigrationBlockedError instead (never an empty desk in its place, never 1.0's copy
+ *  imported beside it). The books in `setAside` are passed by. */
 export async function startBook(
   readLegacy: () => Promise<{ book: Rec; missing?: number; link?: unknown } | null>,
   carryLink?: (bookId: string, link: unknown) => void,
-): Promise<{ book: OpenBook; importedLegacy: boolean; picsMissing: number } | null> {
-  const found = await discoverBook();
-  if (found) return { book: found, importedLegacy: false, picsMissing: 0 };
+): Promise<{ book: OpenBook; importedLegacy: boolean; picsMissing: number; blocked: BlockedBook[] } | null> {
+  const blocked: BlockedBook[] = [];
+  const found = await discoverBook({ blocked });
+  if (found) return { book: found, importedLegacy: false, picsMissing: 0, blocked };
+  const refuse = (): never => {
+    const b = blocked[0]!;
+    throw new MigrationBlockedError(b.outcome, b.id);
+  };
+  if (blocked.length) refuse();
   const legacy = await readLegacy();
   if (!legacy) return null;
-  const r = await withImportLock(() => importLegacyOnce(legacy.book, carryLink && legacy.link ? (id) => carryLink(id, legacy.link) : undefined));
+  const again: BlockedBook[] = [];
+  const r = await withImportLock(() => importLegacyOnce(legacy.book, carryLink && legacy.link ? (id) => carryLink(id, legacy.link) : undefined, again));
+  if (!r) {
+    blocked.push(...again);
+    if (blocked.length) refuse();
+    return null;
+  }
   // 1.0's local.picsMissing: pictures of 1.0's saved book this device could not read (their names kept, as 1.0 opens it)
-  return { book: r.book, importedLegacy: r.imported, picsMissing: r.imported ? legacy.missing ?? 0 : 0 };
+  return { book: r.book, importedLegacy: r.imported, picsMissing: r.imported ? legacy.missing ?? 0 : 0, blocked: again };
 }
 
 /** Forget a book on this device: every generation's database deleted (v2 and v3, spines and bodies) and its registry
@@ -990,7 +1104,8 @@ export async function startBook(
  *  open in this tab. */
 export async function forgetBook(id: string): Promise<void> {
   const known = [...forgetRegistryEntry(id, REGISTRY_KEY_V3), ...forgetRegistryEntry(id, REGISTRY_KEY)];
-  await clearAll(await generationNames(id, null, [LEGACY_EPOCH, ...known]));
+  const markers = ((await databaseNames()) ?? []).filter((n) => parseStagingName(n)?.id === id);
+  await clearAll([...(await generationNames(id, null, [LEGACY_EPOCH, ...known])), ...markers]);
 }
 
 /* Writes a feature holds back for a pause (1.0 saved the book a moment after an edit; the Covenant room writes after

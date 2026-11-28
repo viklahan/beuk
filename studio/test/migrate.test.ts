@@ -13,9 +13,14 @@ import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
-import { MigrationBlockedError, aloneOnGeneration, firstDifference, migrateGeneration, readStoredDoc } from '../src/book/migrate';
+const sw = vi.hoisted(() => ({ reg: null as unknown }));
+vi.mock('../src/sw-register', async (orig) => ({ ...((await orig()) as object), swRegistration: () => Promise.resolve(sw.reg) }));
 import {
-  LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, importToDevice, newSpine, openStoredBook, persistGeneration, remember, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook,
+  MOVED_KEY, MigrationBlockedError, aloneOnGeneration, changedOldCopy, firstDifference, migrateGeneration, movedRecord, readStoredDoc, releaseWaitingWorker,
+} from '../src/book/migrate';
+import {
+  LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, discoverBook, importToDevice, markStaging, newSpine, openStoredBook, openStoredV3,
+  persistGeneration, remember, setAside, stagingName, type BlockedBook, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook,
 } from '../src/book/store';
 import { loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
 import { desk } from '../src/environment/page';
@@ -55,6 +60,8 @@ const track = (b: OpenBook): OpenBook => (open.push(b), b);
 afterEach(async () => {
   cleanup();
   vi.restoreAllMocks();
+  setAside.clear();
+  sw.reg = null;
   for (const ch of channels.splice(0)) ch.close();
   for (const b of open.splice(0)) await b.close();
   for (const p of persistences.splice(0)) await p.destroy().catch(() => undefined);
@@ -99,7 +106,8 @@ async function storeOld(y: Y.Doc, id: string, epoch: string): Promise<void> {
   const p = new IndexeddbPersistence(dbNameV2(id, epoch), y);
   await committed(p);
   await p.destroy();
-  const title = String((exportBookV2(y).meta as Rec | undefined)?.title ?? '');
+  const m = y.getMap<unknown>(META).get('meta') as Rec | undefined; // read raw: a book that cannot be exported is stored too
+  const title = String(m?.title ?? '');
   localStorage.setItem(REGISTRY_KEY, JSON.stringify({ v: 1, last: id, books: [{ id, title, epoch, openedAt: '2026-11-01T00:00:00.000Z' }] }));
 }
 /** A model v2 book stored by an older build; returns its generation and what the older build exports. */
@@ -509,6 +517,10 @@ describe('the notices', { timeout: 120_000 }, () => {
     expect(t('local.migrateFailedTitle')).toBe('This book could not be updated on this device');
     expect(t('local.migrateFailedBody')).toBe('Beuk could not move this book to its new way of keeping books on this device. Nothing was changed: the book is as it was. Download a backup and send it to support so we can find out why.');
     expect(t('local.migrateFailedBackup')).toBe('Download a backup');
+    // fix round 1 (R23, R25)
+    expect(t('local.migrateClose')).toBe('Close this book');
+    expect(t('local.movedEditedOld')).toBe('This book was also edited in an older version of Beuk after it moved');
+    expect(t('local.movedDownloadCopy')).toBe('Download that copy');
   });
 
   it('BookProvider: a newer generation written to the v3 registry by another tab (its storage event) reopens the book there; the v2 key does nothing', async () => {
@@ -568,7 +580,9 @@ describe('the notices', { timeout: 120_000 }, () => {
     studio();
     await waitFor(() => expect($('migrateTitle')?.textContent).toBe(t('local.migrateFailedTitle')), { timeout: 20_000 });
     expect($('migrateBody')!.textContent).toBe(t('local.migrateFailedBody'));
-    expect($('btnMigrateRetry')).toBeNull();
+    // R25: Download a backup, Try again, Close this book
+    expect($('btnMigrateRetry')!.textContent).toBe(t('local.migrateBusyRetry'));
+    expect($('btnMigrateClose')!.textContent).toBe(t('local.migrateClose'));
     const btn = $('btnMigrateBackup')!;
     expect(btn.textContent).toBe(t('local.migrateFailedBackup'));
     const d = await downloaded(() => click(btn));
@@ -580,5 +594,305 @@ describe('the notices', { timeout: 120_000 }, () => {
     expect(await v3Names(BOOK_ID)).toEqual([]);
     // the notice stays: nothing opened, nothing written
     expect($('migrateTitle')?.textContent).toBe(t('local.migrateFailedTitle'));
+    const before = await rawUpdates(dbNameV2(BOOK_ID, String(JSON.parse(localStorage.getItem(REGISTRY_KEY)!).books[0].epoch)));
+    // Try again: refused again, the same notice
+    await click($('btnMigrateRetry'));
+    await sleep(900);
+    await waitFor(() => expect($('migrateTitle')?.textContent).toBe(t('local.migrateFailedTitle')));
+    // Close this book: a usable desk (nothing else on the device: the empty desk), the old copy untouched
+    await click($('btnMigrateClose'));
+    await waitFor(() => expect($('modalMigrate')).toBeNull(), { timeout: 20_000 });
+    await waitFor(() => expect($('btnStartWriting')).not.toBeNull(), { timeout: 20_000 });
+    expect(await v3Names(BOOK_ID)).toEqual([]);
+    expect(await rawUpdates(dbNameV2(BOOK_ID, String(JSON.parse(localStorage.getItem(REGISTRY_KEY)!).books[0].epoch)))).toBe(before);
+  });
+
+  it('R25: a refused book does not stop the others: another book opens behind its notice; Close this book leaves that book open', async () => {
+    const other = BOOK_ID.replace('7a7a7a7a', '7b7b7b7b');
+    const a = await importToDevice(small(other));
+    await a.close();
+    const y = importBookV2(small()).ydoc;
+    const m = y.getMap<unknown>(META);
+    const { bookId: _gone, ...noId } = m.get('meta') as Rec;
+    m.set('meta', noId);
+    await storeOld(y, BOOK_ID, newEpoch());
+    studio();
+    await waitFor(() => expect($('migrateTitle')?.textContent).toBe(t('local.migrateFailedTitle')), { timeout: 20_000 });
+    await waitFor(() => expect(bookOf(desk.ydoc)?.id).toBe(other), { timeout: 20_000 });
+    await click($('btnMigrateClose'));
+    await waitFor(() => expect($('modalMigrate')).toBeNull());
+    expect(bookOf(desk.ydoc)?.id).toBe(other);
+    expect(setAside.has(BOOK_ID)).toBe(true);
+  });
+
+  it('R26 in the studio: an old book that cannot be exported gets the failed notice, never an empty desk; "Download that copy" is the stored generation', async () => {
+    const { y, epoch } = await unexportable();
+    studio();
+    await waitFor(() => expect($('migrateTitle')?.textContent).toBe(t('local.migrateFailedTitle')), { timeout: 20_000 });
+    expect($('btnStartWriting')).toBeNull();
+    const btn = $('btnMigrateBackup')!;
+    expect(btn.textContent).toBe(t('local.movedDownloadCopy'));
+    const d = await downloaded(() => click(btn));
+    expect(d).toHaveLength(1);
+    expect(d[0]!.name).toMatch(/^kept-word-for-word-\d{4}-\d{2}-\d{2}\.beuk-device-copy\.json$/);
+    const file = JSON.parse(await d[0]!.blob.text()) as Rec;
+    expect(file.format).toBe('beuk-device-copy');
+    expect(file.database).toBe(dbNameV2(BOOK_ID, epoch));
+    expect(rebuilt(file).toString()).toBe(Y.encodeStateVector(y).toString());
+  });
+
+  it('R23 in the studio: the old copy edited after the move: a toast says so once, and its button downloads that copy', async () => {
+    const { id, epoch } = await oldV2(small());
+    (openOf(await migrateGeneration(id, epoch)));
+    await wipeOpen();
+    const edited = await olderBuildEdits(id, epoch, 'Written offline in the old build');
+    studio();
+    await waitFor(() => expect(toastTexts().some((x) => x.includes(t('local.movedEditedOld')))).toBe(true), { timeout: 20_000 });
+    const action = Array.from(document.querySelectorAll('#toasts .toast button')).find((b) => b.textContent === t('local.movedDownloadCopy'))!;
+    expect(action).toBeTruthy();
+    const d = await downloaded(() => click(action));
+    expect(d).toHaveLength(1);
+    expect(d[0]!.name).toMatch(/\.beuk-backup\.json$/);
+    const file = JSON.parse(await d[0]!.blob.text()) as Rec;
+    expect(JSON.stringify(file.book)).toBe(JSON.stringify(edited));
+    // the toast went with its action; said once: a focus with nothing new says nothing more
+    expect(toastTexts().filter((x) => x.includes(t('local.movedEditedOld')))).toHaveLength(0);
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await sleep(300);
+    expect(toastTexts().filter((x) => x.includes(t('local.movedEditedOld')))).toHaveLength(0);
   });
 });
+
+/* ---- fix round 1: R23 (the old copy after the move), R24 (staging), R26 (an old book that cannot be exported) ---- */
+
+const toastTexts = () => Array.from(document.querySelectorAll('#toasts .toast')).map((x) => x.textContent || '');
+/** Close what the test opened (its books), keeping the device. */
+async function wipeOpen(): Promise<void> {
+  for (const b of open.splice(0)) await b.close();
+}
+/** An older build runs after the move: y-indexeddb opens the kept v2 copy (writing its state back, as it does) and the
+ *  writer edits it. Returns the older build's export afterwards. */
+async function olderBuildEdits(id: string, epoch: string, subtitle: string | null): Promise<Rec> {
+  const y = new Y.Doc();
+  const p = new IndexeddbPersistence(dbNameV2(id, epoch), y);
+  await committed(p);
+  if (subtitle !== null) {
+    y.transact(() => {
+      const m = y.getMap<unknown>(META);
+      m.set('meta', { ...(m.get('meta') as Rec), subtitle });
+    });
+    await committed(p);
+  }
+  const out = exportBookV2(y);
+  await p.destroy();
+  return out;
+}
+/** A v2 book its own build cannot export (a node the schema does not know in a chapter). */
+async function unexportable(): Promise<{ y: Y.Doc; epoch: string }> {
+  const y = importBookV2(small()).ydoc;
+  const secs = y.getMap<unknown>('secs');
+  const first = [...secs.values()][0] as Y.Map<unknown>;
+  (first.get('body') as Y.XmlFragment).insert(0, [new Y.XmlElement('bogus')]);
+  expect(() => exportBookV2(y)).toThrow();
+  const epoch = newEpoch();
+  await storeOld(y, BOOK_ID, epoch);
+  return { y, epoch };
+}
+/** A raw copy's updates applied in order: the doc the device held. */
+function rebuilt(file: Rec): Uint8Array {
+  const d = new Y.Doc();
+  for (const u of file.updates as string[]) Y.applyUpdate(d, Uint8Array.from(atob(u), (c) => c.charCodeAt(0)));
+  return Y.encodeStateVector(d);
+}
+/** Wait until a move is mid-check: its staging marker and its spine database are both on the device. */
+const untilStaging = async (): Promise<string> => {
+  for (let i = 0; i < 4000; i++) {
+    const all = await names();
+    const n = all.find((x) => x.startsWith('beuk-next-staging-'));
+    if (n && all.some((x) => { const p = parseDbName(x); return !!p && p.model === 3 && p.key === null && n.endsWith(p.epoch); })) return n;
+    await sleep(1);
+  }
+  throw new Error('no staging marker appeared');
+};
+/** A second tab: the store and migrate modules loaded again (their own module state, as another tab has), sharing the
+ *  device (fake-indexeddb), the channels and navigator.locks. */
+async function anotherTab(): Promise<{ store: typeof import('../src/book/store'); migrate: typeof import('../src/book/migrate') }> {
+  vi.resetModules();
+  const store = await import('../src/book/store');
+  const migrate = await import('../src/book/migrate');
+  return { store, migrate };
+}
+
+describe('fix round 1', { timeout: 120_000 }, () => {
+  it('R23: the move is recorded; an older build that only opens the old copy is no news; one that edits it is (the copy returned, never merged, never deleted)', async () => {
+    const { id, epoch, a } = await oldV2(small());
+    const b = openOf(await migrateGeneration(id, epoch));
+    const rec = movedRecord(id)!;
+    expect(rec.v2Epoch).toBe(epoch);
+    expect(rec.v3Epoch).toBe(b.epoch);
+    expect(typeof rec.hash).toBe('string');
+    expect(JSON.parse(localStorage.getItem(MOVED_KEY)!).v).toBe(1);
+    expect(await changedOldCopy(id)).toBeNull();
+    // an older build opens it (y-indexeddb writes the state back: the last key moves, the export does not)
+    expect(JSON.stringify(await olderBuildEdits(id, epoch, null))).toBe(JSON.stringify(a));
+    expect(await changedOldCopy(id)).toBeNull();
+    expect(movedRecord(id)!.lastKey).not.toEqual(rec.lastKey); // remembered: the next check is one cursor step again
+    // it edits the old copy
+    const v3Before = JSON.stringify(b.export());
+    const edited = await olderBuildEdits(id, epoch, 'Written offline in the old build');
+    const c = await changedOldCopy(id);
+    expect(c && !c.raw && JSON.stringify(c.book)).toBe(JSON.stringify(edited));
+    // never merged, never deleted
+    expect(JSON.stringify(b.export())).toBe(v3Before);
+    expect(await names()).toContain(dbNameV2(id, epoch));
+    // still said on the next check (until the writer acts)
+    expect(await changedOldCopy(id)).not.toBeNull();
+  });
+
+  it('R23: an old copy edited so it can no longer be exported is offered raw; one removed (a backup opened over it) is forgotten', async () => {
+    const { id, epoch } = await oldV2(small());
+    openOf(await migrateGeneration(id, epoch));
+    const y = new Y.Doc();
+    const p = new IndexeddbPersistence(dbNameV2(id, epoch), y);
+    await committed(p);
+    const first = [...y.getMap<unknown>('secs').values()][0] as Y.Map<unknown>;
+    (first.get('body') as Y.XmlFragment).insert(0, [new Y.XmlElement('bogus')]);
+    await committed(p);
+    await p.destroy();
+    const c = await changedOldCopy(id);
+    expect(c?.raw).toBe(true);
+    if (c?.raw) expect(rebuilt(c.record).toString()).toBe(Y.encodeStateVector(y).toString());
+    await new Promise<void>((res) => { const q = indexedDB.deleteDatabase(dbNameV2(id, epoch)); q.onsuccess = q.onerror = () => res(); });
+    expect(await changedOldCopy(id)).toBeNull();
+    expect(movedRecord(id)).toBeNull();
+  });
+
+  it('R23: after a move a waiting service worker is asked to take over (SKIP_WAITING); none waiting: nothing', async () => {
+    const posted: unknown[] = [];
+    sw.reg = { waiting: { postMessage: (m: unknown) => posted.push(m) } };
+    const { id, epoch } = await oldV2(small());
+    openOf(await migrateGeneration(id, epoch));
+    await waitFor(() => expect(posted).toEqual([{ type: 'SKIP_WAITING' }]));
+    expect(releaseWaitingWorker(null)).toBe(false);
+    expect(releaseWaitingWorker({ waiting: null })).toBe(false);
+  });
+
+  it('R24: a staging generation a crash left (marked, never registered) is never opened; the next open drops it and moves the book again', async () => {
+    const { id, epoch, a } = await oldV2(small());
+    const e = newEpoch();
+    await markStaging(id, e);
+    const spine = newSpine();
+    importBook(a, spine);
+    await (await persistGeneration(spine, id, e)).close(); // the crash: written, checked never
+    expect(await openStoredV3(id)).toBeNull();
+    const b = openOf((await migrateGeneration(id, epoch)));
+    expect(b.epoch).not.toBe(e);
+    expect(JSON.stringify(b.export())).toBe(JSON.stringify(a));
+    await waitFor(async () => expect((await names()).filter((n) => n.includes(e))).toEqual([]));
+    expect((await listGenerations())!.filter((g) => g.id === id && g.model === 3).map((g) => g.epoch)).toEqual([b.epoch]);
+  });
+
+  it('R24: a refused check whose drop did not finish leaves its copy marked; the next open never adopts it, drops it and moves again', async () => {
+    const { id, epoch, a } = await oldV2(small());
+    const real = indexedDB.deleteDatabase.bind(indexedDB);
+    const hang = vi.spyOn(indexedDB, 'deleteDatabase').mockImplementation((n: string) => (n.includes('+3') ? ({} as IDBOpenDBRequest) : real(n)));
+    const out = await migrateGeneration(id, epoch, { verify: () => false }); // its drop times out (3 s)
+    hang.mockRestore();
+    expect(out.kind).toBe('failed');
+    const refused = (await names()).map((n) => parseDbName(n)).find((p) => p?.model === 3)?.epoch;
+    expect(refused, 'the refused copy is still on the device').toBeTruthy();
+    expect(await names()).toContain(stagingName(id, refused!));
+    expect(await openStoredV3(id)).toBeNull();
+    const b = track((await openStoredBook(id))!);
+    expect(b.epoch).not.toBe(refused);
+    expect(JSON.stringify(b.export())).toBe(JSON.stringify(a));
+    await waitFor(async () => expect((await names()).filter((n) => n.includes(refused!))).toEqual([]));
+  });
+
+  it('R24: a generation that passed its check but kept its marker (the unmarking lost) is settled under the lock and opened, not moved again', async () => {
+    const { id, epoch } = await oldV2(small());
+    const b = openOf(await migrateGeneration(id, epoch));
+    const e = b.epoch;
+    await wipeOpen();
+    await markStaging(id, e);
+    expect(await openStoredV3(id)).toBeNull(); // never outside the lock
+    const again = track((await openStoredBook(id))!);
+    expect(again.epoch).toBe(e);
+    expect(await names()).not.toContain(stagingName(id, e));
+  });
+
+  it('R24: two tabs (two store instances) open the same v2 book at once; the second lands mid-check of a refused move and never opens the refused copy', async () => {
+    stubLocks();
+    const { id, epoch, a } = await oldV2(small());
+    const tabA = await anotherTab();
+    const tabB = await anotherTab();
+    const pa = tabA.migrate.migrateGeneration(id, epoch, { verify: () => false });
+    const marker = await untilStaging();
+    const refused = marker.slice(marker.length - 22);
+    const pb = tabB.store.openStoredBook(id);
+    const [oa, ob] = await Promise.all([pa, pb]);
+    expect(oa.kind).toBe('failed');
+    const b = ob!;
+    open.push(b as unknown as OpenBook);
+    expect(b.epoch).not.toBe(refused);
+    expect(JSON.stringify(b.export())).toBe(JSON.stringify(a));
+    expect(tabB.store.readRegistry().books.find((x) => x.id === id)?.epoch).toBe(b.epoch);
+  });
+
+  it('R24: two tabs (two store instances) open the same v2 book at once through openStoredBook: one v3 generation, both open it', async () => {
+    stubLocks();
+    const { id, a } = await oldV2(small());
+    const tabA = await anotherTab();
+    const tabB = await anotherTab();
+    const pa = tabA.store.openStoredBook(id);
+    await untilStaging();
+    const pb = tabB.store.openStoredBook(id);
+    const [ba, bb] = await Promise.all([pa, pb]);
+    open.push(ba as unknown as OpenBook, bb as unknown as OpenBook);
+    expect(ba!.epoch).toBe(bb!.epoch);
+    expect((await listGenerations())!.filter((g) => g.id === id && g.model === 3)).toHaveLength(1);
+    for (const x of [ba!, bb!]) expect(JSON.stringify(x.export())).toBe(JSON.stringify(a));
+  });
+
+  it('R26: an old book whose export throws is a failed move (raw: its stored generation as the copy); v2 untouched; startBook refuses rather than an empty desk', async () => {
+    const { y, epoch } = await unexportable();
+    const before = await rawUpdates(dbNameV2(BOOK_ID, epoch));
+    const out = await migrateGeneration(BOOK_ID, epoch);
+    expect(out.kind).toBe('failed');
+    if (out.kind !== 'failed') return;
+    expect(out.raw).toBe(true);
+    expect(out.detail).toContain('bogus');
+    const rec = out.backup();
+    expect(rec.format).toBe('beuk-device-copy');
+    expect(rebuilt(rec).toString()).toBe(Y.encodeStateVector(y).toString());
+    expect(await v3Names(BOOK_ID)).toEqual([]);
+    expect(await rawUpdates(dbNameV2(BOOK_ID, epoch))).toBe(before);
+    const err = await startBook(() => Promise.resolve(null)).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(MigrationBlockedError);
+    expect((err as MigrationBlockedError).outcome.kind).toBe('failed');
+  });
+
+  it('R25/R26: discoverBook finds an unmoved v2 book even when a v3 book exists, passes a refused one by (named in blocked) and opens the next; a book set aside is not tried', async () => {
+    const other = BOOK_ID.replace('7a7a7a7a', '7c7c7c7c');
+    await (await importToDevice(small(other))).close();
+    await unexportable();
+    const blocked: BlockedBook[] = [];
+    const b = track((await discoverBook({ blocked }))!);
+    expect(b.id).toBe(other);
+    expect(blocked.map((x) => [x.id, x.outcome.kind])).toEqual([[BOOK_ID, 'failed']]);
+    await wipeOpen();
+    setAside.add(BOOK_ID);
+    const r = await startBook(() => Promise.resolve(null));
+    track(r!.book);
+    expect(r!.book.id).toBe(other);
+    expect(r!.blocked).toEqual([]);
+    // a v2-only book with no v3 sibling is moved first, even with a v3 book on the device
+    setAside.clear();
+    await wipe();
+    await (await importToDevice(small(other))).close();
+    const { id } = await oldV2(small());
+    const moved = track((await discoverBook())!);
+    expect(moved.id).toBe(id);
+  });
+});
+

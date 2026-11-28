@@ -5077,7 +5077,7 @@ Points worth a look:
 - **hi** हिन्दी: `यह तस्वीर दोनों पेजों पर {ppi} पिक्सेल प्रति इंच देती है; यह धुँधली छप सकती है।`
 - **mr** मराठी: `हे चित्र दोन्ही पानांवर {ppi} पिक्सेल प्रति इंच देते; ते धूसर छापले जाऊ शकते.`
 
-## 11. Opening a device book stored by an older build (6 keys, 2026-11-28)
+## 11. Opening a device book stored by an older build (9 keys, 2026-11-28)
 
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
@@ -5229,3 +5229,80 @@ Points worth a look when you read them:
 - **zh-Hans** 简体中文: `下载备份`
 - **hi** हिन्दी: `बैकअप डाउनलोड करें`
 - **mr** मराठी: `बॅकअप डाउनलोड करा`
+
+### Fix round 1: 3 more keys (2026-11-28)
+
+Added by Task 6's fix round 1 (controller rulings R23, R25, R26), in the same places as the 6 above (`BEUK:local` after
+`local.migrateFailedBackup`; `BEUK:ui-hi-mr` likewise). English is the controller's wording. **All 14 other languages
+are UNSIGNED drafts written by Claude by hand.**
+
+- `local.migrateClose`: the third button of both notices; the book is set aside for this session (untouched) and the
+  desk becomes usable.
+- `local.movedEditedOld`: a toast after a book opens, when the copy kept for an older build was edited after the move.
+- `local.movedDownloadCopy`: that toast's button (a backup of the old copy), and the failed notice's download button when
+  the old book could not be exported at all (then the file is the stored generation itself, `.beuk-device-copy.json`).
+
+Points worth a look:
+
+- "After it moved": each draft names the move the way the failed body does (es *pasar a la nueva forma de guardarse*, fr
+  *son passage à la nouvelle façon de le conserver*, de *Umstellung*, it *passaggio al nuovo modo*, pt *passar para a
+  nova forma*, nl *overzetten*, pl *przeniesieniu*, ru *перевода на новый способ хранения*, tr *taşındıktan*, ar *نقله*,
+  ja *移行*, zh-Hans *转换*, hi *नए तरीके में ले जाने*, mr *नव्या पद्धतीत नेल्यानंतर*). The shorter ones (nl, pl, tr, ar,
+  ja, zh-Hans) may read as "moved somewhere"; if so, add the "new way of keeping books" phrase.
+- "That copy": **de**, **nl**, **pl** and **ru** say *Fassung* / *versie* / *wersja* / *версия* (version), as each pack's
+  `local.shelfNewer` names an older copy of a book; the others say copy.
+- **hi** says *एडिट किया गया* for "edited", as `hcp.toChapter` does; **mr** *संपादित केले गेले*, as `ir.why.notes`.
+
+#### `local.migrateClose`
+
+- **en** (source): Close this book
+- **es** Español: `Cerrar este libro`
+- **fr** Français: `Fermer ce livre`
+- **de** Deutsch: `Dieses Buch schließen`
+- **it** Italiano: `Chiudi questo libro`
+- **pt** Português: `Fechar este livro`
+- **nl** Nederlands: `Dit boek sluiten`
+- **pl** Polski: `Zamknij tę książkę`
+- **ru** Русский: `Закрыть эту книгу`
+- **tr** Türkçe: `Bu kitabı kapat`
+- **ar** العربية: `إغلاق هذا الكتاب`
+- **ja** 日本語: `この本を閉じる`
+- **zh-Hans** 简体中文: `关闭这本书`
+- **hi** हिन्दी: `यह किताब बंद करें`
+- **mr** मराठी: `हे पुस्तक बंद करा`
+
+#### `local.movedEditedOld`
+
+- **en** (source): This book was also edited in an older version of Beuk after it moved
+- **es** Español: `Este libro también se editó en una versión anterior de Beuk después de pasar a la nueva forma de guardarse`
+- **fr** Français: `Ce livre a aussi été modifié dans une version plus ancienne de Beuk après son passage à la nouvelle façon de le conserver`
+- **de** Deutsch: `Dieses Buch wurde nach seiner Umstellung auch in einer älteren Version von Beuk bearbeitet`
+- **it** Italiano: `Questo libro è stato modificato anche in una versione precedente di Beuk dopo il passaggio al nuovo modo di conservarlo`
+- **pt** Português: `Este livro também foi editado numa versão anterior do Beuk depois de passar para a nova forma de o guardar`
+- **nl** Nederlands: `Dit boek is na het overzetten ook bewerkt in een oudere versie van Beuk`
+- **pl** Polski: `Ta książka była też edytowana w starszej wersji Beuk po przeniesieniu`
+- **ru** Русский: `Эту книгу также редактировали в более старой версии Beuk после перевода на новый способ хранения`
+- **tr** Türkçe: `Bu kitap taşındıktan sonra daha eski bir Beuk sürümünde de düzenlendi`
+- **ar** العربية: `عُدّل هذا الكتاب أيضًا في إصدار أقدم من Beuk بعد نقله`
+- **ja** 日本語: `この本は移行後に、古いバージョンの Beuk でも編集されました`
+- **zh-Hans** 简体中文: `这本书在转换之后，也在旧版 Beuk 中被编辑过`
+- **hi** हिन्दी: `इस किताब को नए तरीके में ले जाने के बाद Beuk के पुराने संस्करण में भी एडिट किया गया`
+- **mr** मराठी: `हे पुस्तक नव्या पद्धतीत नेल्यानंतर Beuk च्या जुन्या आवृत्तीतही संपादित केले गेले`
+
+#### `local.movedDownloadCopy`
+
+- **en** (source): Download that copy
+- **es** Español: `Descargar esa copia`
+- **fr** Français: `Télécharger cette copie`
+- **de** Deutsch: `Diese Fassung herunterladen`
+- **it** Italiano: `Scarica quella copia`
+- **pt** Português: `Descarregar essa cópia`
+- **nl** Nederlands: `Die versie downloaden`
+- **pl** Polski: `Pobierz tę wersję`
+- **ru** Русский: `Скачать эту версию`
+- **tr** Türkçe: `O kopyayı indir`
+- **ar** العربية: `تنزيل تلك النسخة`
+- **ja** 日本語: `そのコピーをダウンロード`
+- **zh-Hans** 简体中文: `下载那份副本`
+- **hi** हिन्दी: `वह कॉपी डाउनलोड करें`
+- **mr** मराठी: `ती प्रत डाउनलोड करा`
