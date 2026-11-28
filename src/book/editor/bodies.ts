@@ -13,12 +13,23 @@ import * as Y from 'yjs';
    is kept (an undo brings the section back with its text) until the device store takes it off with detachBody (its
    sweep of bodies whose section is gone, and closing the book).
 
-   "Known" means the body doc holds its content: written by an import or an insert, loaded from the device, or
-   received from another tab. An export refuses a section whose body is not known, so a chapter whose text has not
-   arrived is never written as an empty chapter. */
+   "Known" (arrived) means the body doc holds its creation marker (ruling R21): the root map BODY_MADE, key "made",
+   value true, written by the body's creator in the same transaction as its first text (insertSectionsAt, which
+   importBook uses), and never written by anyone else. It travels inside the doc (with its updates, its stored state,
+   encodeBookState), so whichever way a body reaches a tab, it is known exactly when its creator's write has arrived
+   with it. Never by content: another writer's stray paragraph in a body that has not arrived does not make it the
+   chapter's text. An export refuses a section whose body is not known, so a chapter whose text has not arrived is
+   never written as an empty chapter, nor as someone's stub.
+
+   The marker is outside the chapter's text: a root map beside BODY_ROOT, so the editor (bound to the fragment), its
+   UndoManager (scope: the fragment), the keystroke rescue (letters inside the fragment) and the export (the fragment
+   read through sectionPlain) never see it. */
 
 /** The body doc's root XmlFragment, the chapter's text the editor binds to. */
 export const BODY_ROOT = 'body';
+/** The body doc's root map holding its creation marker (`made: true`). Not chapter text. */
+export const BODY_MADE = 'bodyMade';
+const MADE = 'made';
 
 /** The name a body doc goes by outside this device (Part 1's server documents; nothing in Part 0B uses it yet). */
 export function bodyDocName(bookId: string, key: string): string {
@@ -28,7 +39,6 @@ export function bodyDocName(bookId: string, key: string): string {
 const bySpine = new WeakMap<Y.Doc, Map<string, Y.Doc>>();
 const owners = new WeakMap<Y.Doc, { spine: Y.Doc; key: string }>();
 const listeners = new WeakMap<Y.Doc, Set<(key: string, doc: Y.Doc) => void>>();
-const known = new WeakSet<Y.Doc>();
 
 /** Put `doc` under `key` as the spine's body doc for that section. Attaching the same doc again is a no-op; a second,
  *  different doc for one key, a doc that is already another key's body, or the spine itself, throws. */
@@ -89,11 +99,14 @@ export function onBodyAttached(spine: Y.Doc, fn: (key: string, doc: Y.Doc) => vo
   };
 }
 
-/** The doc holds its content (written by an import or insert, loaded from the device, or received). */
+/** Write the body's creation marker (ruling R21). ONLY the body's creator calls it, in the transaction that writes the
+ *  body's first text (insertSectionsAt). A doc that holds the marker already is left as it is (no write). */
 export function markBodyKnown(doc: Y.Doc): void {
-  known.add(doc);
+  const m = doc.getMap<unknown>(BODY_MADE);
+  if (m.get(MADE) !== true) m.set(MADE, true);
 }
 
+/** The body has arrived: it holds its creator's marker (however it came: written here, loaded, received). */
 export function isBodyKnown(doc: Y.Doc): boolean {
-  return known.has(doc);
+  return doc.getMap<unknown>(BODY_MADE).get(MADE) === true;
 }

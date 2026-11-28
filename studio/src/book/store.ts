@@ -2,7 +2,7 @@ import * as Y from 'yjs';
 import { IndexeddbPersistence, clearDocument, storeState } from 'y-indexeddb';
 import {
   BLOB_ORIGIN, BLOBS, BookExportError, LAYOUT, META, MISSING, MODEL, PIC_REF, attachBody, bodyDoc, bodyEntries, collectBlobs, detachBody, exportBook,
-  fromStored, getMetaValue, importBook, isBodyKnown, isPicRef, keepReferencedBlobs, markBodyKnown, observeSections, onBodyAttached, sectionByKey,
+  fromStored, getMetaValue, importBook, isBodyKnown, isPicRef, keepReferencedBlobs, observeSections, onBodyAttached, sectionByKey,
   sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
@@ -43,7 +43,8 @@ import { applyRemoteUpdate } from '../editor/rescueCore';
    BODIES. Every section's body loads when the book opens. A section the spine names whose body is not here (another
    tab's new chapter whose body has not arrived) gets a body doc at once, loaded from the device and asked for on the
    channel; a body that arrives before its section is kept, attached under its key, until the spine names it. A body
-   is known (bodies.ts) once it holds content: made by an import or an insert, loaded from the device, or received.
+   is known (bodies.ts, ruling R21) when it holds its creator's marker, which comes with the creator's first text,
+   however the body reaches this tab (made here, loaded, received); never by what else it holds.
    An export refuses while a section's body is not known, and while a named picture's bytes are missing after being
    held here (BookNotArrivedError): never an empty chapter, never a picture that is only a name.
 
@@ -334,6 +335,9 @@ export class OpenBook {
   /** Bodies a new generation wrote before its spine (persistGeneration): adopted with the database they have. */
   private pre: Map<string, IndexeddbPersistence> | null;
   private waiters: { res: () => void; rej: (e: unknown) => void }[] = [];
+  /** Every section key the spine has named while this book was open: the orphan sweep never touches one (an undo may
+   *  bring its section back, and with it the need for its text). */
+  private named = new Set<string>();
   private offs: (() => void)[] = [];
 
   constructor(id: string, epoch: string, ydoc: Y.Doc, persistence: IndexeddbPersistence, textWarnings: TextWarning[] = [], pre?: Map<string, IndexeddbPersistence>) {
@@ -401,13 +405,16 @@ export class OpenBook {
   /** A body doc for every section the spine names that has none. */
   private ensureBodies = (): void => {
     if (this.closed) return;
-    for (const k of sectionKeys(this.ydoc)) if (sectionHasBody(this.ydoc, k) && !bodyDoc(this.ydoc, k)) attachBody(this.ydoc, k, new Y.Doc({ gc: this.ydoc.gc }));
+    for (const k of sectionKeys(this.ydoc)) {
+      this.named.add(k);
+      if (sectionHasBody(this.ydoc, k) && !bodyDoc(this.ydoc, k)) attachBody(this.ydoc, k, new Y.Doc({ gc: this.ydoc.gc }));
+    }
     this.checkReady();
   };
 
-  /** A body that loaded or received something: known once it holds content (bodies.ts). */
-  private noteBody(doc: Y.Doc): void {
-    if (!isBodyKnown(doc) && doc.store.clients.size > 0) markBodyKnown(doc);
+  /** A body that loaded or received something: it may have arrived now (its creator's marker, bodies.ts). Content
+   *  alone never makes it known. */
+  private noteBody(_doc: Y.Doc): void {
     this.checkReady();
   }
 
@@ -606,7 +613,7 @@ export class OpenBook {
     let n = 0;
     for (const [k, name] of orphans) {
       // read again for each: a section that came back meanwhile keeps its body
-      if (this.closed || this.stale || sectionByKey(this.ydoc, k) !== undefined) continue;
+      if (this.closed || this.stale || this.named.has(k) || sectionByKey(this.ydoc, k) !== undefined) continue;
       const b = this.bodies.get(k);
       if (b) {
         this.bodies.delete(k);
@@ -665,9 +672,11 @@ export function onBookUpdate(book: OpenBook, fn: (docKey: string, tr: Y.Transact
   return book.addUpdateListener(fn);
 }
 
-/** Delete the body databases of this generation whose key no section has (and take such bodies off the spine). Run it
- *  only when no other tab holds the generation (migrate.ts aloneOnGeneration): another tab may hold a body whose
- *  section has not reached this one. Returns how many went. */
+/** Delete the body databases of this generation whose key no section has had while this book was open (and take such
+ *  bodies off the spine). Run it at open only, and only when no other tab holds the generation (migrate.ts
+ *  aloneOnGeneration): another tab may hold a body whose section has not reached this one. A section removed while the
+ *  book is open keeps its body (an undo may bring it back): such a body goes at a later open's sweep. Returns how many
+ *  went. */
 export function sweepOrphanBodies(book: OpenBook): Promise<number> {
   return book.sweepOrphans();
 }

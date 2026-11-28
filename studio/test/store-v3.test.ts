@@ -4,7 +4,7 @@ import * as Y from 'yjs';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import { yUndoPluginKey } from '@tiptap/y-tiptap';
 import {
-  BLOBS, BLOB_MARKS, BLOB_ORIGIN, BookExportError, META, bodyDoc, bodyEntries, bodyFragment, insertSectionsAt, isBodyKnown, removeSection,
+  BLOBS, BLOB_MARKS, BLOB_ORIGIN, BODY_MADE, BookExportError, META, applyBookState, bodyDoc, encodeBookState, exportBook, bodyEntries, bodyFragment, insertSectionsAt, isBodyKnown, removeSection,
   sectionHasBody, sectionKeys, setMetaValue, shaOfData,
 } from '@book/editor/index.js';
 import {
@@ -232,6 +232,57 @@ describe('the v3 device store', () => {
     expect(sectionsOf(b.export())[1]!.content).toBe('Fresh text.');
   });
 
+  it("R21 (review P5): another tab's paragraph written into a body that has not arrived here does not make it the chapter's text; the creator's body does", async () => {
+    const b = track(await importToDevice(book()));
+    const w = writerFrom(b);
+    const before = Y.encodeStateVector(w);
+    const [k] = insertSectionsAt(w, 1, [{ id: 'fresh', type: 'chapter', title: 'Fresh', content: 'Fresh text.' }]);
+    const ch = rawChannel(b);
+    ch.postMessage({ d: '', u: Y.encodeStateAsUpdate(w, before) }); // the section, without its body
+    await until(() => sectionKeys(b.ydoc).includes(k!), 'the section');
+    // a writer whose body k is empty too writes one paragraph into it (no marker: it did not create the body)
+    const stray = new Y.Doc();
+    stray.getXmlFragment('body').insert(0, [paragraph('x')]);
+    ch.postMessage({ d: k, u: Y.encodeStateAsUpdate(stray) });
+    await until(() => bodyFragment(b.ydoc, k!)!.length === 1, 'the stray paragraph');
+    await sleep(50);
+    expect(isBodyKnown(bodyDoc(b.ydoc, k!)!)).toBe(false);
+    expect(b.missingBodies()).toEqual([k]);
+    expect(() => b.export()).toThrow(BookNotArrivedError);
+    let ready = false;
+    void b.bodiesReady.then(() => (ready = true));
+    await sleep(30);
+    expect(ready, 'bodiesReady still waits').toBe(false);
+    // the creator's body (its text and its marker, one update) arrives: now it is the chapter
+    ch.postMessage({ d: k, u: Y.encodeStateAsUpdate(bodyDoc(w, k!)!) });
+    await until(() => ready, 'bodiesReady');
+    expect(isBodyKnown(bodyDoc(b.ydoc, k!)!)).toBe(true);
+    expect(String(sectionsOf(b.export())[1]!.content)).toContain('Fresh text.');
+  });
+
+  it('R21: a real chapter and an empty one both arrive (each holds its marker); a body made by another tab arrives with it; it survives the device and encodeBookState/applyBookState; it is not chapter text', async () => {
+    const a = track(await importToDevice(book({ sections: [...(book().sections as Rec[]), { id: 'c3', type: 'chapter', title: 'Empty', content: '' }] })));
+    const b = track(await openStoredBook(a.id));
+    for (const k of bodyKeys(b)) {
+      expect(isBodyKnown(bodyDoc(b.ydoc, k)!), k).toBe(true);
+      expect(bodyDoc(b.ydoc, k)!.getMap(BODY_MADE).toJSON(), k).toEqual({ made: true });
+    }
+    expect(sectionsOf(b.export())[2]!.content).toBe('');
+    // a chapter added in tab A reaches tab B with its marker, through the relay
+    const [k4] = insertSectionsAt(a.ydoc, 3, [{ id: 'c4', type: 'chapter', title: 'Four', content: 'Added in A.' }]);
+    await until(() => sectionKeys(b.ydoc).includes(k4!) && !!bodyDoc(b.ydoc, k4!) && isBodyKnown(bodyDoc(b.ydoc, k4!)!), 'the new chapter in tab B');
+    expect(b.missingBodies()).toEqual([]);
+    expect(sectionsOf(b.export())[3]!.content).toBe('Added in A.');
+    // through the book's state into a fresh spine: still arrived, and the export is the same
+    const fresh = new Y.Doc();
+    applyBookState(fresh, encodeBookState(b.ydoc));
+    for (const k of bodyKeys(b)) expect(isBodyKnown(bodyDoc(fresh, k)!), k).toBe(true);
+    expect(JSON.stringify(exportBook(fresh))).toBe(JSON.stringify(b.export()));
+    // the marker is not text: the export holds none of it, and the fragment holds only the chapter
+    expect(JSON.stringify(b.export())).not.toContain(BODY_MADE);
+    expect(bodyFragment(b.ydoc, k4!)!.toString()).toBe('<paragraph post="">Added in A.</paragraph>');
+  });
+
   it("R15: a picture whose bytes were deleted here while it is named (a collect's delete before the namer's repair) refuses the export, naming it; the repair lets it through", async () => {
     const data = payload(3000, 9);
     const sha = shaOfData(data);
@@ -365,30 +416,37 @@ describe('the v3 device store', () => {
     }
   });
 
-  it('sweepOrphanBodies deletes a body database whose section is gone and keeps every live one', async () => {
+  it('sweepOrphanBodies deletes a body database whose section is gone and keeps every live one; mid-session it keeps a body whose section was removed in this session (an undo may bring it back), which the next open sweeps', async () => {
     const a = track(await importToDevice(book({ sections: [...(book().sections as Rec[]), { id: 'c3', type: 'chapter', title: 'Three', content: 'Third.' }] })));
     const [k1, k2, k3] = bodyKeys(a);
     const want = JSON.stringify({ ...a.export(), sections: sectionsOf(a.export()).filter((s) => s.id !== 'c2') });
     removeSection(a.ydoc, k2!);
-    expect(bodyDoc(a.ydoc, k2!), 'a removed section keeps its body until the sweep').toBeTruthy();
     // a body database no spine names (a body stored for a section this book never got)
     const strayKey = 'Zz9strayKey0';
     const stray = new IndexeddbPersistence(bodyDbName(a.id, a.epoch, strayKey), new Y.Doc());
     await stray.whenSynced;
     await stray.destroy();
-    expect(await sweepOrphanBodies(a)).toBe(2);
+    // mid-session (review M1): the stray goes; the body of the section removed in this session stays, attached and stored
+    expect(await sweepOrphanBodies(a)).toBe(1);
     await sleep(50);
-    const mine = (await names()).filter((n) => parseDbName(n)?.id === a.id);
-    expect(mine.sort()).toEqual([dbNameFor(a.id, a.epoch), bodyDbName(a.id, a.epoch, k1!), bodyDbName(a.id, a.epoch, k3!)].sort());
-    expect(bodyDoc(a.ydoc, k2!), 'detached').toBeUndefined();
-    expect(bodyDoc(a.ydoc, k1!)).toBeTruthy();
+    const k2Db = bodyDbName(a.id, a.epoch, k2!);
+    expect(await names()).toContain(k2Db);
+    expect(await names()).not.toContain(bodyDbName(a.id, a.epoch, strayKey));
+    expect(bodyDoc(a.ydoc, k2!), 'kept for an undo').toBeTruthy();
     expect(JSON.stringify(a.export())).toBe(want);
     // the live bodies still store: a reopen has the whole book
     textOfParagraph(a, k3!, 0).insert(0, 'Still ');
     await sleep(100);
-    const id = a.id;
+    const id = a.id, epoch = a.epoch;
     await open.pop()!.close();
+    // at the next open the removed section's body is an orphan: swept, and taken off the spine
     const b = track(await openStoredBook(id));
+    expect(sectionsOf(b.export()).map((s) => s.content)).toEqual([START, 'Still Third.']);
+    expect(await sweepOrphanBodies(b)).toBe(1);
+    await sleep(50);
+    const mine = (await names()).filter((n) => parseDbName(n)?.id === id);
+    expect(mine.sort()).toEqual([dbNameFor(id, epoch), bodyDbName(id, epoch, k1!), bodyDbName(id, epoch, k3!)].sort());
+    expect(bodyDoc(b.ydoc, k2!)).toBeUndefined();
     expect(sectionsOf(b.export()).map((s) => s.content)).toEqual([START, 'Still Third.']);
     expect(await sweepOrphanBodies(b)).toBe(0);
   });

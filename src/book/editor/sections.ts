@@ -262,8 +262,12 @@ export function insertSectionsAt(spine: Y.Doc, index: number, list: readonly unk
     if (isRec(s) && typeof s.content === 'string') {
       const doc = new Y.Doc({ gc: spine.gc });
       attachBody(spine, k, doc);
-      prosemirrorToYXmlFragment(toDoc(s.content), doc.getXmlFragment(BODY_ROOT));
-      markBodyKnown(doc);
+      const text = s.content;
+      // the text and the creation marker in ONE transaction: one update, so no tab ever holds the one without the other
+      doc.transact(() => {
+        prosemirrorToYXmlFragment(toDoc(text), doc.getXmlFragment(BODY_ROOT));
+        markBodyKnown(doc);
+      });
     }
   }
   spine.transact(() => {

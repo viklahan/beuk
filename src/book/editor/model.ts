@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { readBook, type ReadResult } from '../read.js';
-import { attachBody, bodyDoc, bodyEntries, isBodyKnown, markBodyKnown } from './bodies.js';
+import { attachBody, bodyDoc, bodyEntries, isBodyKnown } from './bodies.js';
 import { combineHistory, splitHistory, type StoredEntry } from './historyStore.js';
 import { BLOB_MARKS, BLOB_ORIGIN, BLOBS, PIC_REF, isPicRef, packValue, unpackValue } from './pics.js';
 import { BookExportError, LAYOUT, MODEL, insertSectionsAt, sectionKeys, sectionPlain } from './sections.js';
@@ -411,8 +411,8 @@ export function encodeBookState(spine: Y.Doc): { spine: Uint8Array; bodies: Reco
 }
 
 /** Apply a state from encodeBookState: each body into the body doc attached under its key (one is made and attached
- *  when none is), then marked known; then the spine. Bodies first, so the spine never names a section whose text is
- *  still on its way. */
+ *  when none is); then the spine. A body is known once its state carries its creation marker (bodies.ts, R21): this
+ *  never marks one itself. Bodies first, so the spine never names a section whose text is still on its way. */
 export function applyBookState(spine: Y.Doc, s: ReturnType<typeof encodeBookState>): void {
   for (const k of Object.keys(s.bodies)) {
     let d = bodyDoc(spine, k);
@@ -421,7 +421,6 @@ export function applyBookState(spine: Y.Doc, s: ReturnType<typeof encodeBookStat
       attachBody(spine, k, d);
     }
     Y.applyUpdate(d, s.bodies[k]!);
-    markBodyKnown(d);
   }
   Y.applyUpdate(spine, s.spine);
 }
