@@ -6,6 +6,7 @@ import {
   sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
+import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook } from './migrate';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -15,7 +16,8 @@ import { applyRemoteUpdate } from '../editor/rescueCore';
    - each body `beuk-next-book-<bookId>-<epoch>+3~<sectionKey>`.
    An older build's pattern ends at the epoch, so it parses neither name; it reads the registry `beuk.next.books.v1`,
    not this one (`beuk.next.books.v3`). So an older build never opens a v3 book. A model v2 generation (one Y.Doc,
-   `beuk-next-book-<bookId>-<epoch>`) is listed here but never opened: it opens through the migration (migrate.ts).
+   `beuk-next-book-<bookId>-<epoch>`) is listed here but never opened: it opens through the migration (migrate.ts),
+   which reads it without writing, makes a v3 generation of it, and leaves it as it was.
 
    GENERATIONS. Every import of a book starts a new generation (an epoch). Two generations made by two imports of the
    same book hold the same content under different Yjs client ids, so they must never meet: merging them would double
@@ -115,7 +117,8 @@ function writeRegistry(r: Registry, key: string = REGISTRY_KEY_V3): void {
   }
 }
 
-function remember(id: string, epoch: string, title: string): void {
+/** Name generation (id, epoch) as the book's in the v3 registry, and the book as the last one open. */
+export function remember(id: string, epoch: string, title: string): void {
   const r = readRegistry();
   const books = [{ id, title, epoch, openedAt: new Date().toISOString() }, ...r.books.filter((b) => b.id !== id)];
   writeRegistry({ v: 1, last: id, books });
@@ -339,6 +342,8 @@ export class OpenBook {
    *  bring its section back, and with it the need for its text). */
   private named = new Set<string>();
   private offs: (() => void)[] = [];
+  /** Presence pings this book sent itself (migrate.ts aloneOnGeneration with `self`): not answered. */
+  private probes = new Set<string>();
 
   constructor(id: string, epoch: string, ydoc: Y.Doc, persistence: IndexeddbPersistence, textWarnings: TextWarning[] = [], pre?: Map<string, IndexeddbPersistence>) {
     this.id = id;
@@ -437,7 +442,10 @@ export class OpenBook {
     const u = bytes(m.u);
     const sv = bytes(m.sv);
     if (m.d === undefined) {
-      // a presence ping (a state vector naming no doc): answered for the spine, as a v2 tab answers its hello
+      // a presence ping (a state vector naming no doc): answered for the spine, as a v2 tab answers its hello; never
+      // this book's own (it asks whether another tab holds the generation)
+      const probe = (m as { probe?: unknown }).probe;
+      if (typeof probe === 'string' && this.probes.has(probe)) return;
       if (sv && !u) ch.postMessage({ d: '', u: Y.encodeStateAsUpdate(this.ydoc, sv) });
       return;
     }
@@ -465,6 +473,12 @@ export class OpenBook {
   private dispatch(key: string, tr: Y.Transaction): void {
     if (!tr.changed.size || !this.updateListeners.size) return;
     for (const f of [...this.updateListeners]) f(key, tr);
+  }
+
+  /** Do not answer the presence ping carrying `probe` (aloneOnGeneration asking for this book); returns the undo. */
+  ignoreProbe(probe: string): () => void {
+    this.probes.add(probe);
+    return () => void this.probes.delete(probe);
   }
 
   /** onBookUpdate's subscription (use onBookUpdate). */
@@ -601,15 +615,29 @@ export class OpenBook {
     return exportBook(this.ydoc);
   }
 
+  /** The bodies of this generation (listed databases, and bodies attached here) whose key no section has had while
+   *  this book was open, each with its database: what sweepOrphans would delete now. */
+  private async orphanCandidates(): Promise<Map<string, string>> {
+    const all = new Map<string, string>(); // key -> its database
+    for (const n of (await databaseNames()) ?? []) {
+      const p = parseDbName(n);
+      if (p && p.model === 3 && p.id === this.id && p.epoch === this.epoch && p.key !== null) all.set(p.key, n);
+    }
+    for (const k of this.bodies.keys()) all.set(k, bodyDbName(this.id, this.epoch, k));
+    for (const k of [...all.keys()]) if (this.named.has(k) || sectionByKey(this.ydoc, k) !== undefined) all.delete(k);
+    return all;
+  }
+
+  /** Is there an orphan body to sweep? (Read only: the open's sweep asks the other tabs only when there is.) */
+  async hasOrphans(): Promise<boolean> {
+    if (this.closed || this.stale) return false;
+    return (await this.orphanCandidates()).size > 0;
+  }
+
   /** sweepOrphanBodies (use that). */
   async sweepOrphans(): Promise<number> {
     if (this.closed || this.stale) return 0;
-    const orphans = new Map<string, string>(); // key -> its database
-    for (const n of (await databaseNames()) ?? []) {
-      const p = parseDbName(n);
-      if (p && p.model === 3 && p.id === this.id && p.epoch === this.epoch && p.key !== null) orphans.set(p.key, n);
-    }
-    for (const k of this.bodies.keys()) orphans.set(k, bodyDbName(this.id, this.epoch, k));
+    const orphans = await this.orphanCandidates();
     let n = 0;
     for (const [k, name] of orphans) {
       // read again for each: a section that came back meanwhile keeps its body
@@ -755,8 +783,9 @@ export async function openGeneration(id: string, epoch: string, opts: { remember
 }
 
 /** The newest v3 generation of a book on this device that holds it: the registry's epoch and every listed one, newest
- *  first. (A v2 generation is opened by the migration, never here.) */
-export async function openStoredBook(id: string): Promise<OpenBook | null> {
+ *  first. Never a v1/v2 generation (openStoredBook moves those). Once it is open, its orphan bodies are swept, but only
+ *  when it has one and no other tab holds the generation (aloneOnGeneration on its channel; the open does not wait). */
+export async function openStoredV3(id: string): Promise<OpenBook | null> {
   const epochs = new Set<string>();
   const reg = registryEpoch(id);
   const gens = await listGenerations();
@@ -770,9 +799,27 @@ export async function openStoredBook(id: string): Promise<OpenBook | null> {
   }
   for (const epoch of [...epochs].sort().reverse()) {
     const b = await openGeneration(id, epoch);
-    if (b) return b;
+    if (b) {
+      // only a book with an orphan to sweep asks (each answer to the ping is the other tab's whole spine)
+      void b.hasOrphans()
+        .then(async (any) => (any && (await aloneOnGeneration(dbNameFor(id, epoch), 400, b)) ? sweepOrphanBodies(b) : 0))
+        .catch(() => 0);
+      return b;
+    }
   }
   return null;
+}
+
+/** The book as v3: its newest v3 generation, else its newest v1/v2 generation moved to v3 once (migrate.ts). Null when
+ *  the device holds neither. Throws MigrationBlockedError (nothing written) when the move cannot run now (an older-build
+ *  tab holds the book) or was refused (its check failed). */
+export async function openStoredBook(id: string): Promise<OpenBook | null> {
+  const b = await openStoredV3(id);
+  if (b) return b;
+  const r = await migrateStoredBook(id);
+  if (!r) return null;
+  if (r.kind === 'open') return r.book;
+  throw new MigrationBlockedError(r);
 }
 
 /** The book that was open last on this device, if it is still stored. */
@@ -781,8 +828,11 @@ export async function openLastBook(): Promise<OpenBook | null> {
   return last ? openStoredBook(last) : null;
 }
 
-/** Any v3 book already on this device (the registry first, then every database listed), newest generation first.
- *  Rebuilds the registry from what it opens. Null when there is none (or the browser cannot list databases). */
+/** Any 2.0 book already on this device, newest generation first: a v3 one (the registry first, then every database
+ *  listed), else one an older build stored (its registry, then every v1/v2 database listed), moved to v3 by
+ *  openStoredBook. Rebuilds the registry from what it opens. Null when there is none (or the browser cannot list
+ *  databases and no registry names one). Throws MigrationBlockedError as openStoredBook does: then 1.0's book is not
+ *  imported beside the stored one (it would hide that book's newer edits). */
 export async function discoverBook(): Promise<OpenBook | null> {
   const last = await openLastBook();
   if (last) return last;
@@ -794,6 +844,19 @@ export async function discoverBook(): Promise<OpenBook | null> {
   const newest = new Map<string, string>();
   for (const g of gens) if ((newest.get(g.id) ?? '') < g.epoch) newest.set(g.id, g.epoch);
   for (const [id] of [...newest].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
+    const o = await openStoredBook(id);
+    if (o) return o;
+  }
+  // a book only an older build stored: its registry (last, then every entry), then every v1/v2 database listed
+  const old = readRegistry(REGISTRY_KEY);
+  for (const id of new Set([...(old.last ? [old.last] : []), ...old.books.map((b) => b.id)])) {
+    const o = await openStoredBook(id);
+    if (o) return o;
+  }
+  const oldGens = ((await listGenerations()) ?? []).filter((g) => g.model === 2);
+  const newestOld = new Map<string, string>();
+  for (const g of oldGens) if ((newestOld.get(g.id) ?? '') < g.epoch) newestOld.set(g.id, g.epoch);
+  for (const [id] of [...newestOld].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
     const o = await openStoredBook(id);
     if (o) return o;
   }

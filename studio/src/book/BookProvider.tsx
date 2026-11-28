@@ -6,14 +6,16 @@ import { LANG_CODES } from '@book/upgrade.js';
 import { authorshipEnv, closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { backupArrival, live } from '../history/history';
 import { deskIsUntouchedSample } from '../sample/sample';
-import { useConfirm } from '../shell/Dialog';
+import { Dialog, useConfirm } from '../shell/Dialog';
+import { Icon } from '../shell/Icon';
 import meta from '../generated/strings-meta.json';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
 import { backupFilename, backupJson, downloadText, parseBackup } from './backup';
 import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
+import { MigrationBlockedError, type BlockedOutcome } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { REGISTRY_KEY, bookMeta, importToDevice, openStoredBook, registryEpoch, startBook, type OpenBook } from './store';
+import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, startBook, type OpenBook } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -35,7 +37,14 @@ import { REGISTRY_KEY, bookMeta, importToDevice, openStoredBook, registryEpoch, 
 
    Generations: when another tab replaces this book (it opened a backup),
    this tab's generation goes stale and the newest one is reopened in its
-   place, keeping the chosen section. */
+   place, keeping the chosen section.
+
+   A book an older build stored opens through its move to the new way of
+   keeping books (migrate.ts). While it cannot move (an older-build tab has
+   it open) the desk stays starting under a notice with Try again; when the
+   move was refused (its word-for-word check failed) the notice offers the
+   old book as a backup to download. Either way nothing was written, and the
+   desk never opens an empty book in its place. */
 
 export type Phase = 'starting' | 'empty' | 'open';
 /** Wave 5a, round 2 — 1.0's BEUK:local status, as far as 2.0's store knows it:
@@ -134,6 +143,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
   const [rev, setRev] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const [local, setLocal] = useState<LocalStatus>({ status: 'checking', errorName: '', persisted: null });
+  /** The stored book could not be moved to v3 now (busy) or was refused (failed): its notice, the desk still starting. */
+  const [blocked, setBlocked] = useState<BlockedOutcome | null>(null);
   const failed = useCallback((e: unknown) => setLocal((l) => ({ ...l, status: localClassifyError(e), errorName: errName(e) })), []);
   const started = useRef(false);
   const current = useRef<OpenBook | null>(null);
@@ -176,7 +187,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
   // A newer generation in the registry (written by another tab) also makes this one stale.
   useEffect(() => {
     const check = (e?: StorageEvent) => {
-      if (e && e.key !== REGISTRY_KEY) return;
+      if (e && e.key !== REGISTRY_KEY_V3) return;
       const b = current.current;
       const ep = b && registryEpoch(b.id);
       if (b && ep && ep > b.epoch) b.markStale();
@@ -190,31 +201,59 @@ export function BookProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Start-up: the stored book, else 1.0's, else the empty desk. Run again by the busy notice's Try again.
+  const start = useCallback(async () => {
+    try {
+      const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink));
+      setBlocked(null);
+      setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
+      if (r) {
+        outside.current.add(r.book.ydoc);
+        show(r.book);
+        if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
+        if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
+        return;
+      }
+    } catch (e) {
+      // the stored book cannot move to v3 now, or its move was refused: its notice; the desk stays starting (no empty
+      // book opens in its place, nothing is written)
+      if (e instanceof MigrationBlockedError) {
+        setBlocked(e.outcome);
+        return;
+      }
+      setBlocked(null);
+      /* storage refused or the book cannot be read: an empty desk, nothing written — the pill says so */
+      failed(e);
+    }
+    show(null);
+  }, [show, toast, t, failed]);
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    void (async () => {
-      // 1.0's localAskPersist with no writing yet: only the standing answer is read, never asked for
-      const sm = typeof navigator !== 'undefined' ? navigator.storage : undefined;
-      if (!sm || typeof sm.persist !== 'function') setLocal((l) => ({ ...l, persisted: 'unsupported' }));
-      else if (typeof sm.persisted === 'function') void sm.persisted().then((p) => setLocal((l) => ({ ...l, persisted: !!p })), () => undefined);
-      try {
-        const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink));
-        setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
-        if (r) {
-          outside.current.add(r.book.ydoc);
-          show(r.book);
-          if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
-          if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
-          return;
-        }
-      } catch (e) {
-        /* storage refused or the book cannot be read: an empty desk, nothing written — the pill says so */
-        failed(e);
-      }
-      show(null);
-    })();
-  }, [show, toast, t]);
+    // 1.0's localAskPersist with no writing yet: only the standing answer is read, never asked for
+    const sm = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+    if (!sm || typeof sm.persist !== 'function') setLocal((l) => ({ ...l, persisted: 'unsupported' }));
+    else if (typeof sm.persisted === 'function') void sm.persisted().then((p) => setLocal((l) => ({ ...l, persisted: !!p })), () => undefined);
+    void start();
+  }, [start]);
+
+  // the busy notice's Try again: one start-up at a time
+  const retrying = useRef(false);
+  const retry = useCallback(() => {
+    if (retrying.current) return;
+    retrying.current = true;
+    void start().finally(() => {
+      retrying.current = false;
+    });
+  }, [start]);
+
+  // the failed notice's button: the old book, exactly as the older build exported it, as a backup file
+  const downloadBlocked = useCallback(() => {
+    if (blocked?.kind !== 'failed') return;
+    const doc = blocked.backup();
+    downloadText(backupJson(doc), backupFilename(((doc.meta ?? {}) as { title?: unknown }).title));
+  }, [blocked]);
 
   useEffect(() => () => void current.current?.close(), []);
 
@@ -481,7 +520,36 @@ export function BookProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, book, rev, active, t, openBackupFile, replaceBook, replaceWith, isLive, takeOutsideArrival, exportBackup, backupBusy, local]);
 
-  return <BookContext.Provider value={value}>{children}</BookContext.Provider>;
+  return (
+    <BookContext.Provider value={value}>
+      {children}
+      <Dialog open={blocked !== null} onClose={() => undefined} id="modalMigrate" z={80} labelledBy="migrateTitle" describedBy="migrateBody" role="alertdialog" modalStyle={{ maxWidth: 460 }}>
+        {blocked && (
+          <>
+            {/* data-detail: the first path where the two exports differed, for support (never shown: it is not the writer's words) */}
+            <h2 data-kind={blocked.kind} data-detail={blocked.kind === 'failed' ? blocked.detail : undefined}>
+              <Icon name={blocked.kind === 'busy' ? 'BookOpen' : 'TriangleAlert'} />
+              <span id="migrateTitle">{t(blocked.kind === 'busy' ? 'local.migrateBusyTitle' : 'local.migrateFailedTitle')}</span>
+            </h2>
+            <p className="m-sub" id="migrateBody">
+              {t(blocked.kind === 'busy' ? 'local.migrateBusyBody' : 'local.migrateFailedBody')}
+            </p>
+            <div className="modal-actions">
+              {blocked.kind === 'busy' ? (
+                <button className="tb-btn primary" id="btnMigrateRetry" type="button" onClick={retry}>
+                  {t('local.migrateBusyRetry')}
+                </button>
+              ) : (
+                <button className="tb-btn primary" id="btnMigrateBackup" type="button" onClick={downloadBlocked}>
+                  {t('local.migrateFailedBackup')}
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </Dialog>
+    </BookContext.Provider>
+  );
 }
 
 export function useBook(): BookApi {

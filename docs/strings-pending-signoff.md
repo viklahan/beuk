@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-28 (Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-28 (opening a device book stored by an older build: section 11; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5076,3 +5076,156 @@ Points worth a look:
 - **en** (source): This picture gives {ppi} pixels per inch across both pages; it may print soft.
 - **hi** हिन्दी: `यह तस्वीर दोनों पेजों पर {ppi} पिक्सेल प्रति इंच देती है; यह धुँधली छप सकती है।`
 - **mr** मराठी: `हे चित्र दोन्ही पानांवर {ppi} पिक्सेल प्रति इंच देते; ते धूसर छापले जाऊ शकते.`
+
+## 11. Opening a device book stored by an older build (6 keys, 2026-11-28)
+
+Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
+keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
+(`studio/src/book/BookProvider.tsx`, the dialog `#modalMigrate`): a tab of an older build has the book open (**busy**, with
+Try again), or the move's word-for-word check refused the new copy (**failed**, with a backup download). The 6 keys sit in
+`client/index.html` in the `BEUK:local` block, after `local.shelfNewer`, beside the other book-open strings the studio uses
+(`local.restored`, `local.backupOpened`); Hindi and Marathi in the `BEUK:ui-hi-mr` block, after `local.shelfNewer` too.
+English is the source, given verbatim by the plan (Task 6). **All 14 other languages are UNSIGNED drafts written by Claude by
+hand** (no translation service or API was called): not approved, not read by a native speaker.
+
+What each one is:
+
+- `local.migrateBusyTitle` / `local.migrateBusyBody`: the busy notice's title and text.
+- `local.migrateBusyRetry`: its one button.
+- `local.migrateFailedTitle` / `local.migrateFailedBody`: the failed notice's title and text.
+- `local.migrateFailedBackup`: its one button; it downloads the book as the older build stored it, as a backup file.
+
+How the drafts were made:
+
+- The tab is each pack's word in `next.bookReplaced` (pestaña, onglet, Tab, scheda, separador, tabblad, karta, вкладка, sekme,
+  علامة تبويب, タブ, 标签页, टैब, टॅब); the device and the backup are each pack's `local.*` words (`local.detailFailed`,
+  `local.backup`); "reload" is each pack's `pwa.reload` verb; "Nothing was changed" follows `next.bookReplaced` /
+  `next.snapshotGone`; "try again" follows `arcp.offline`.
+- "Support" is each pack's `top.support` word (Soporte, Assistance, Support, Assistenza, Apoio, Ondersteuning, Wsparcie,
+  Поддержка, Destek, الدعم, サポート, 支持, सहायता, सहाय्य), capitalised where it names the place as the menu does.
+- The two buttons take the form of each pack's `local.backup` button: an infinitive in **es**, **fr**, **pt**, **nl**, **de**,
+  **ru**, an imperative in **it**, **pl**, **tr**, **hi**, **mr**, a verbal noun in **ar**, a plain verb phrase in **ja** and
+  **zh-Hans**.
+- Address forms as each pack's 1.0 strings: *tú* (es), *tu* (it), *vous* (fr), *Sie* (de), the third person (pt-PT), *u* (nl),
+  the second person (pl), *вы* (ru), *siz* (tr), the second person (ar), no pronoun (ja), *你* / 请 (zh-Hans), आप (hi), तुम्ही (mr).
+- No placeholders; no exclamation marks.
+
+Points worth a look when you read them:
+
+- "Its new way of keeping books on this device": a move between two storage shapes, not a new version of the book. Each draft
+  says "way"/"manner" (forma, façon, Art, modo, forma, manier, sposób, способ, yol, طريقة, 方法, 方式, तरीका, पद्धत); if one reads
+  as "the book was changed", that is the one to change.
+- **tr** `local.migrateBusyBody` says "daha eski bir Beuk sürümüyle" so no case suffix lands on the name Beuk (its vowel
+  harmony is not settled in the pack: `arcp.offline` has *Beuk'e*).
+- **hi** uses तरीके without a nukta, as `ir.card.looksLede` does; the pack also writes nukta forms elsewhere (शेल्फ़).
+- **mr** "send it to support" is *सहाय्य टीमला पाठवा*; `top.support` is *सहाय्य* alone. **hi** is *सहायता टीम को भेजें* on the same
+  pattern.
+- **ja** `local.migrateFailedBody` ends "原因を調べます" (we will look into the cause) for "so we can find out why".
+
+### `local.migrateBusyTitle`
+
+- **en** (source): This book is open in another tab
+- **es** Español: `Este libro está abierto en otra pestaña`
+- **fr** Français: `Ce livre est ouvert dans un autre onglet`
+- **de** Deutsch: `Dieses Buch ist in einem anderen Tab geöffnet`
+- **it** Italiano: `Questo libro è aperto in un’altra scheda`
+- **pt** Português: `Este livro está aberto noutro separador`
+- **nl** Nederlands: `Dit boek is geopend in een ander tabblad`
+- **pl** Polski: `Ta książka jest otwarta w innej karcie`
+- **ru** Русский: `Эта книга открыта в другой вкладке`
+- **tr** Türkçe: `Bu kitap başka bir sekmede açık`
+- **ar** العربية: `هذا الكتاب مفتوح في علامة تبويب أخرى`
+- **ja** 日本語: `この本は別のタブで開かれています`
+- **zh-Hans** 简体中文: `这本书已在另一个标签页中打开`
+- **hi** हिन्दी: `यह किताब दूसरे टैब में खुली है`
+- **mr** मराठी: `हे पुस्तक दुसऱ्या टॅबमध्ये उघडलेले आहे`
+
+### `local.migrateBusyBody`
+
+- **en** (source): Another tab has this book open in an older version of Beuk. Reload or close that tab, then try again here. Nothing has been changed.
+- **es** Español: `Otra pestaña tiene este libro abierto en una versión anterior de Beuk. Recarga o cierra esa pestaña y vuelve a intentarlo aquí. No se ha cambiado nada.`
+- **fr** Français: `Un autre onglet a ouvert ce livre dans une version plus ancienne de Beuk. Rechargez ou fermez cet onglet, puis réessayez ici. Rien n’a été modifié.`
+- **de** Deutsch: `In einem anderen Tab ist dieses Buch in einer älteren Version von Beuk geöffnet. Laden Sie diesen Tab neu oder schließen Sie ihn, und versuchen Sie es dann hier erneut. Es wurde nichts geändert.`
+- **it** Italiano: `Un’altra scheda ha aperto questo libro in una versione precedente di Beuk. Ricarica o chiudi quella scheda, poi riprova qui. Non è stato cambiato nulla.`
+- **pt** Português: `Outro separador tem este livro aberto numa versão anterior do Beuk. Recarregue ou feche esse separador e depois tente novamente aqui. Nada foi alterado.`
+- **nl** Nederlands: `In een ander tabblad is dit boek geopend in een oudere versie van Beuk. Laad dat tabblad opnieuw of sluit het, en probeer het daarna hier opnieuw. Er is niets gewijzigd.`
+- **pl** Polski: `W innej karcie ta książka jest otwarta w starszej wersji Beuk. Wczytaj ponownie lub zamknij tamtą kartę, a potem spróbuj ponownie tutaj. Nic nie zostało zmienione.`
+- **ru** Русский: `В другой вкладке эта книга открыта в более старой версии Beuk. Перезагрузите или закройте ту вкладку, а затем попробуйте ещё раз здесь. Ничего не изменено.`
+- **tr** Türkçe: `Bu kitap başka bir sekmede, daha eski bir Beuk sürümüyle açık. O sekmeyi yeniden yükleyin ya da kapatın, sonra burada yeniden deneyin. Hiçbir şey değiştirilmedi.`
+- **ar** العربية: `هذا الكتاب مفتوح في علامة تبويب أخرى بإصدار أقدم من Beuk. أعِد تحميل علامة التبويب تلك أو أغلقها، ثم حاول مرة أخرى هنا. لم يتغيّر شيء.`
+- **ja** 日本語: `別のタブで、この本が古いバージョンの Beuk で開かれています。そのタブを再読み込みするか閉じてから、ここでもう一度お試しください。何も変更していません。`
+- **zh-Hans** 简体中文: `另一个标签页正用旧版 Beuk 打开这本书。请重新加载或关闭那个标签页，然后在这里重试。什么都没有更改。`
+- **hi** हिन्दी: `दूसरे टैब में यह किताब Beuk के पुराने संस्करण में खुली है। उस टैब को फिर से लोड करें या बंद करें, फिर यहाँ दोबारा कोशिश करें। कुछ नहीं बदला गया।`
+- **mr** मराठी: `दुसऱ्या टॅबमध्ये हे पुस्तक Beuk च्या जुन्या आवृत्तीत उघडलेले आहे. तो टॅब पुन्हा लोड करा किंवा बंद करा, मग इथे पुन्हा प्रयत्न करा. काहीही बदलले नाही.`
+
+### `local.migrateBusyRetry`
+
+- **en** (source): Try again
+- **es** Español: `Reintentar`
+- **fr** Français: `Réessayer`
+- **de** Deutsch: `Erneut versuchen`
+- **it** Italiano: `Riprova`
+- **pt** Português: `Tentar novamente`
+- **nl** Nederlands: `Opnieuw proberen`
+- **pl** Polski: `Spróbuj ponownie`
+- **ru** Русский: `Попробовать ещё раз`
+- **tr** Türkçe: `Yeniden dene`
+- **ar** العربية: `إعادة المحاولة`
+- **ja** 日本語: `もう一度試す`
+- **zh-Hans** 简体中文: `重试`
+- **hi** हिन्दी: `फिर से कोशिश करें`
+- **mr** मराठी: `पुन्हा प्रयत्न करा`
+
+### `local.migrateFailedTitle`
+
+- **en** (source): This book could not be updated on this device
+- **es** Español: `Este libro no se pudo actualizar en este dispositivo`
+- **fr** Français: `Ce livre n’a pas pu être mis à jour sur cet appareil`
+- **de** Deutsch: `Dieses Buch konnte auf diesem Gerät nicht aktualisiert werden`
+- **it** Italiano: `Non è stato possibile aggiornare questo libro su questo dispositivo`
+- **pt** Português: `Não foi possível atualizar este livro neste dispositivo`
+- **nl** Nederlands: `Dit boek kon op dit apparaat niet worden bijgewerkt`
+- **pl** Polski: `Nie udało się zaktualizować tej książki na tym urządzeniu`
+- **ru** Русский: `Не удалось обновить эту книгу на этом устройстве`
+- **tr** Türkçe: `Bu kitap bu cihazda güncellenemedi`
+- **ar** العربية: `تعذّر تحديث هذا الكتاب على هذا الجهاز`
+- **ja** 日本語: `このデバイスでこの本を更新できませんでした`
+- **zh-Hans** 简体中文: `无法在这台设备上更新这本书`
+- **hi** हिन्दी: `इस डिवाइस पर यह किताब अपडेट नहीं हो सकी`
+- **mr** मराठी: `या डिव्हाइसवर हे पुस्तक अपडेट होऊ शकले नाही`
+
+### `local.migrateFailedBody`
+
+- **en** (source): Beuk could not move this book to its new way of keeping books on this device. Nothing was changed: the book is as it was. Download a backup and send it to support so we can find out why.
+- **es** Español: `Beuk no pudo pasar este libro a su nueva forma de guardar los libros en este dispositivo. No se cambió nada: el libro está como estaba. Descarga una copia de seguridad y envíala a Soporte para que podamos averiguar por qué.`
+- **fr** Français: `Beuk n’a pas pu faire passer ce livre à sa nouvelle façon de conserver les livres sur cet appareil. Rien n’a été modifié : le livre est tel qu’il était. Téléchargez une sauvegarde et envoyez-la à l’Assistance pour que nous puissions comprendre pourquoi.`
+- **de** Deutsch: `Beuk konnte dieses Buch nicht auf seine neue Art umstellen, Bücher auf diesem Gerät aufzubewahren. Es wurde nichts geändert: Das Buch ist so, wie es war. Laden Sie eine Sicherung herunter und schicken Sie sie an den Support, damit wir herausfinden können, warum.`
+- **it** Italiano: `Beuk non è riuscito a passare questo libro al suo nuovo modo di conservare i libri su questo dispositivo. Non è stato cambiato nulla: il libro è com’era. Scarica un backup e invialo all’Assistenza, così possiamo capire perché.`
+- **pt** Português: `O Beuk não conseguiu passar este livro para a sua nova forma de guardar livros neste dispositivo. Nada foi alterado: o livro está como estava. Descarregue uma cópia de segurança e envie-a ao Apoio para podermos perceber porquê.`
+- **nl** Nederlands: `Beuk kon dit boek niet overzetten naar de nieuwe manier waarop het boeken op dit apparaat bewaart. Er is niets gewijzigd: het boek is zoals het was. Download een back-up en stuur die naar Ondersteuning, zodat we kunnen uitzoeken waarom.`
+- **pl** Polski: `Beuk nie mógł przenieść tej książki na nowy sposób przechowywania książek na tym urządzeniu. Nic nie zostało zmienione: książka jest taka, jak była. Pobierz kopię zapasową i wyślij ją do Wsparcia, abyśmy mogli ustalić przyczynę.`
+- **ru** Русский: `Beuk не смог перевести эту книгу на новый способ хранения книг на этом устройстве. Ничего не изменено: книга осталась такой, какой была. Скачайте резервную копию и отправьте её в Поддержку, чтобы мы могли выяснить причину.`
+- **tr** Türkçe: `Beuk bu kitabı, kitapları bu cihazda saklamanın yeni yoluna taşıyamadı. Hiçbir şey değiştirilmedi: kitap olduğu gibi duruyor. Bir yedek indirin ve nedenini bulabilmemiz için Destek ekibine gönderin.`
+- **ar** العربية: `تعذّر على Beuk نقل هذا الكتاب إلى طريقته الجديدة في حفظ الكتب على هذا الجهاز. لم يتغيّر شيء: الكتاب كما كان. نزّل نسخة احتياطية وأرسلها إلى الدعم لنعرف السبب.`
+- **ja** 日本語: `Beuk は、このデバイスで本を保存する新しい方法にこの本を移せませんでした。何も変更していません。本は元のままです。バックアップをダウンロードしてサポートに送ってください。原因を調べます。`
+- **zh-Hans** 简体中文: `Beuk 未能把这本书转到它在这台设备上保存书的新方式。什么都没有更改：这本书保持原样。请下载一份备份并发给支持团队，以便我们查明原因。`
+- **hi** हिन्दी: `Beuk इस किताब को इस डिवाइस पर किताबें रखने के अपने नए तरीके में नहीं ले जा सका। कुछ नहीं बदला गया: किताब जैसी थी, वैसी ही है। एक बैकअप डाउनलोड करें और उसे सहायता टीम को भेजें, ताकि हम कारण पता कर सकें।`
+- **mr** मराठी: `Beuk हे पुस्तक या डिव्हाइसवर पुस्तके ठेवण्याच्या त्याच्या नव्या पद्धतीत नेऊ शकले नाही. काहीही बदलले नाही: पुस्तक होते तसेच आहे. एक बॅकअप डाउनलोड करा आणि तो सहाय्य टीमला पाठवा, म्हणजे आम्हाला कारण शोधता येईल.`
+
+### `local.migrateFailedBackup`
+
+- **en** (source): Download a backup
+- **es** Español: `Descargar una copia de seguridad`
+- **fr** Français: `Télécharger une sauvegarde`
+- **de** Deutsch: `Sicherung herunterladen`
+- **it** Italiano: `Scarica un backup`
+- **pt** Português: `Descarregar uma cópia de segurança`
+- **nl** Nederlands: `Back-up downloaden`
+- **pl** Polski: `Pobierz kopię zapasową`
+- **ru** Русский: `Скачать резервную копию`
+- **tr** Türkçe: `Yedek indir`
+- **ar** العربية: `تنزيل نسخة احتياطية`
+- **ja** 日本語: `バックアップをダウンロード`
+- **zh-Hans** 简体中文: `下载备份`
+- **hi** हिन्दी: `बैकअप डाउनलोड करें`
+- **mr** मराठी: `बॅकअप डाउनलोड करा`
