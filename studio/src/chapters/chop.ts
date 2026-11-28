@@ -1,6 +1,7 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BODY, escKey, META, sectionList, sectionPlain, toDoc } from '@book/editor/index.js';
+import { BookExportError, bodyFragment, escKey, META, sectionByKey, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
+import { textArrived } from '../book/store';
 import type { Closure, HistoryEntry } from '../closure/index';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
@@ -87,27 +88,33 @@ const numbersOf = (secs: Rec[]): Record<string, string> => {
 
 /* ---- writing the result into the Y.Doc ---- */
 
-/** Lay `plain` (one section as book format) over the stored section `map`: only changed keys are set, keys gone are
- *  deleted, the text through a diffing update of its fragment. */
-export function writeFields(map: Y.Map<unknown>, plain: Rec, prev: Rec | undefined): void {
+/** Lay `plain` (one section as book format) over the stored section `key` of `spine`: only changed keys are set, keys
+ *  gone are deleted, the text through a diffing update of its body doc's fragment (model v3: the text is not under the
+ *  section's map). The section's fields are walked through sectionFields (R10): its text marker is never read as a
+ *  field, so never deleted. A text that has not arrived in this tab is never written (it would merge with the real
+ *  text when it comes): refused with BookExportError before anything of this section is written. */
+export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | undefined): void {
   if (prev && same(prev, plain)) return; // untouched (the common case: every section the operation did not change)
+  const map = sectionByKey(spine, key);
+  if (!(map instanceof Y.Map)) return;
+  const text = sectionMapHasBody(map);
+  if (text && typeof plain.content === 'string' && !textArrived(spine, key)) {
+    const i = sectionKeys(spine).indexOf(key);
+    throw new BookExportError(`sections[${i}]: its text has not arrived`);
+  }
   for (const [k, v] of Object.entries(plain)) {
-    if (k === 'content' && typeof v === 'string' && map.get(BODY) instanceof Y.XmlFragment) {
-      const frag = map.get(BODY) as Y.XmlFragment;
-      const was = prev ? prev.content : (sectionPlain(map) as Rec).content;
+    if (k === 'content' && typeof v === 'string' && text) {
+      const frag = bodyFragment(spine, key)!;
+      const was = prev ? prev.content : (sectionPlain(spine, key) as Rec).content;
       if (was !== v) prosemirrorToYXmlFragment(toDoc(v), frag);
       continue;
     }
-    const key = escKey(k);
-    const cur = map.get(key);
+    const sk = escKey(k);
+    const cur = map.get(sk);
     const curPlain = cur instanceof Y.AbstractType ? cur.toJSON() : cur;
-    if (!map.has(key) || !same(curPlain, v)) map.set(key, clone(v));
+    if (!map.has(sk) || !same(curPlain, v)) map.set(sk, clone(v));
   }
-  for (const key of [...map.keys()]) {
-    if (key === BODY) continue;
-    const k = key.startsWith('~') ? key.slice(1) : key;
-    if (!Object.hasOwn(plain, k)) map.delete(key);
-  }
+  for (const [k] of sectionFields(map)) if (!Object.hasOwn(plain, k)) map.delete(escKey(k));
 }
 
 /** True when every section has its own, unique string id (the writer below matches sections by id). */
@@ -152,14 +159,15 @@ type Spec = {
  *  would convert every chapter's text). */
 type Now = { ids: string[]; get: (id: unknown) => Rec | undefined; numbers: () => Record<string, string> };
 function nowOf(ydoc: Y.Doc): Now {
-  const list = sectionList(ydoc);
+  const keys = sectionKeys(ydoc);
+  const list = keys.map((k) => sectionByKey(ydoc, k));
   const idOf = (m: unknown): string => String(m instanceof Y.Map ? m.get('id') : isRec(m) ? m.id : '');
   const ids = list.map(idOf);
   return {
     ids,
     get: (id) => {
       const i = ids.indexOf(String(id));
-      return i < 0 ? undefined : (sectionPlain(list[i], `sections[${i}]`) as Rec);
+      return i < 0 ? undefined : (sectionPlain(ydoc, keys[i]!, `sections[${i}]`) as Rec);
     },
     numbers: () => {
       const m: Record<string, string> = {};

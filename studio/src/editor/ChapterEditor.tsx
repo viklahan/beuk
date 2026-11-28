@@ -25,6 +25,7 @@ import { setEditorPoem } from './poem';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { noteWriting } from '../goals/goals';
 import { afterLocalEdit, LangBar, leaveSection, WordBar } from '../environment/EditorEnv';
+import { useSpine } from '../book/hooks';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
    Bold and Italic as the editor's marks, every other button 1.0's own text
@@ -133,7 +134,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     editor.commands.focus();
   };
 
-  const ydoc = fragment.doc;
+  // the book's spine (BookProvider's), never the fragment's doc: that is the chapter's body doc (model v3)
+  const ydoc = useSpine();
   // 1.0's centre column: #editorMeta (the chapter heading block and its art rows), #insertToolbar, #sceneBar, #starterBar, the page, #sectionImages
   return (
     <>

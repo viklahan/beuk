@@ -169,11 +169,11 @@ describe('the marks on a mounted chapter editor', () => {
   });
   const mountOn = async (y: Y.Doc, key: string) => {
     const { createChapterEditor } = await import('../src/editor/createEditor');
-    const { sectionByKey, BODY } = await import('../../src/book/editor/index');
-    const sec = sectionByKey(y, key) as Y.Map<unknown>;
+    const { bodyFragment } = await import('../../src/book/editor/index');
     const element = document.createElement('div');
     document.body.appendChild(element);
-    return createChapterEditor({ element, fragment: sec.get(BODY) as Y.XmlFragment, dir: 'ltr', lang: 'en', label: 'Chapter', onRefuse: () => undefined });
+    // the chapter's text is its body doc's fragment (model v3)
+    return createChapterEditor({ element, fragment: bodyFragment(y, key)!, dir: 'ltr', lang: 'en', label: 'Chapter', onRefuse: () => undefined });
   };
 
   it('draws 1.0\'s marks on mount; after this tab moves the chapter (a remount) and after another synced Y.Doc moves and retypes it, the marks are the same, as the same spans; typing in the page re-marks; the text holds no mark', async () => {

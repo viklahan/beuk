@@ -6,7 +6,7 @@ import path from 'node:path';
 import type { Editor } from '@tiptap/core';
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { exportBook, fragmentText, toDoc } from '../../src/book/editor/index';
+import { bodyKeyOf, exportBook, fragmentText, toDoc } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
@@ -116,10 +116,10 @@ async function openSection(i: number) {
 }
 const page = () => document.getElementById('manuscript') as HTMLElement & { beukEditor?: Editor };
 const editor = () => page().beukEditor!;
-/** The open book's own Y.Doc (the editor is bound to one of its fragments). */
+/** The open book's spine (the editor is bound to the open chapter's body doc, model v3: bodyKeyOf goes back to it). */
 function ydoc(): Y.Doc {
   const collab = editor().extensionManager.extensions.find((x) => x.name === 'collaboration')!;
-  return (collab.options as { fragment: Y.XmlFragment }).fragment.doc!;
+  return bodyKeyOf((collab.options as { fragment: Y.XmlFragment }).fragment.doc!)!.spine;
 }
 const stored = (): Rec => exportBook(ydoc());
 const section = (id: string): Rec => (stored().sections as Rec[]).find((s) => s.id === id)!;

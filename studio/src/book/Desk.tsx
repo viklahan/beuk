@@ -1,10 +1,11 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import * as Y from 'yjs';
-import { BODY, escKey, fragmentText, sectionList, sectionAt } from '@book/editor/index.js';
+import { bodyFragment, escKey, fragmentText, sectionByKey, sectionKeys, sectionMapHasBody } from '@book/editor/index.js';
 import { ChapterEditor } from '../editor/ChapterEditor';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { useBook } from './BookProvider';
+import { textArrived, watchBook } from './store';
 import { SecTypeControl } from '../structure/StructureUi';
 import { useStartFirstBook } from '../sample/startFirst';
 
@@ -15,22 +16,54 @@ import { useStartFirstBook } from '../sample/startFirst';
      book and section, so choosing another section unmounts it), and a
      quiet note for anything the import had to change (textWarnings), naming
      the chapter.
+   - A chapter whose text has not arrived in this tab yet (another tab's new
+     chapter, its body doc still on its way: store.ts textArrived) gets no
+     editor, only a quiet note saying so: nothing on this tab may write into a
+     body that has not arrived (that write would merge with the real text when
+     it comes). The editor opens the moment the text arrives.
    The manuscript page keeps the BOOK's direction and language, never the
    interface's (an Arabic chrome around an English book). */
-/** Every section's text, in book order (a section without a text body counts as ""). */
+/** Every section's text, in book order (a section without a text body, or whose text has not arrived, counts as ""). */
 function sectionTexts(ydoc: Y.Doc): string[] {
-  return sectionList(ydoc).map((s) => {
-    const b = s instanceof Y.Map ? s.get(BODY) : undefined;
-    return b instanceof Y.XmlFragment ? fragmentText(b) : '';
+  return sectionKeys(ydoc).map((k) => {
+    const b = textArrived(ydoc, k) ? bodyFragment(ydoc, k) : null;
+    return b ? fragmentText(b) : '';
   });
 }
 
+/** Re-render when the arrival of the text of the section at `index` changes (store.ts textArrived): its body doc's
+ *  arrival is one of its transactions (watchBook). The render itself reads textArrived again, so a render for a section
+ *  just chosen never trusts the state of the one before. */
+function useArrived(ydoc: Y.Doc | null, index: number | null): boolean {
+  const read = (): boolean => {
+    if (!ydoc || index === null) return true;
+    const k = sectionKeys(ydoc)[index];
+    return k === undefined || textArrived(ydoc, k);
+  };
+  const [arrived, setArrived] = useState(read);
+  const now = useRef(arrived);
+  now.current = arrived;
+  useEffect(() => {
+    const on = (docKey = '') => {
+      // a keystroke in a chapter whose text is here changes nothing here (no read per keystroke)
+      if (docKey !== '' && now.current) return;
+      setArrived(read());
+    };
+    on();
+    if (!ydoc) return;
+    return watchBook(ydoc, (k) => on(k));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ydoc, index]);
+  return arrived;
+}
+
 export function Desk() {
-  const { t, lang } = useLocale();
+  const { t, lang, dir } = useLocale();
   const bk = useBook();
   const input = useRef<HTMLInputElement>(null);
   const [dropping, setDropping] = useState(false);
   const startFirst = useStartFirstBook();
+  const arrived = useArrived(bk.book?.ydoc ?? null, bk.phase === 'open' ? bk.active : null);
   /** The first book, then the cursor in its first chapter (the editor mounts a moment after the book opens). */
   const startWriting = async () => {
     if (!(await startFirst())) return;
@@ -97,9 +130,16 @@ export function Desk() {
     );
   }
 
-  const sec = bk.active === null ? undefined : sectionAt(bk.book!.ydoc, bk.active);
-  const body = sec instanceof Y.Map ? sec.get(BODY) : undefined;
-  const fragment = body instanceof Y.XmlFragment ? body : null;
+  const spine = bk.book!.ydoc;
+  const key = bk.active === null ? undefined : sectionKeys(spine)[bk.active];
+  const sec = key === undefined ? undefined : sectionByKey(spine, key);
+  // the chapter's text: its body doc's fragment (model v3), only once it has arrived (read now, in this render: the
+  // hook's state only brings the render when it arrives)
+  void arrived;
+  const hasText = key !== undefined && sec instanceof Y.Map && sectionMapHasBody(sec);
+  const here = hasText && textArrived(spine, key!);
+  const fragment = here ? bodyFragment(spine, key!) : null;
+  const waiting = hasText && !here;
   const row = bk.rows.find((r) => r.index === bk.active);
 
   return (
@@ -142,7 +182,14 @@ export function Desk() {
           sectionMap={sec instanceof Y.Map ? sec : null}
         />
       ) : (
-        <div className="ms-page" id="manuscript" dir={bk.bookDir} lang={bk.bookLang} />
+        <div className="ms-page" id="manuscript" dir={bk.bookDir} lang={bk.bookLang}>
+          {waiting && (
+            <p className="ms-note" role="status" id="bodyNotArrived" lang={lang} dir={dir}>
+              <Icon name="Info" />
+              <span>{t('next.bodyNotArrived')}</span>
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

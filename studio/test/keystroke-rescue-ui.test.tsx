@@ -7,6 +7,7 @@ import type { Editor } from '@tiptap/core';
 import { TextSelection } from '@tiptap/pm/state';
 import { ySyncPluginKey, type ProsemirrorBinding } from '@tiptap/y-tiptap';
 import * as Y from 'yjs';
+import { BODY_ROOT } from '@book/editor/index.js';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
@@ -151,8 +152,10 @@ const editor = () => (document.getElementById('manuscript') as HTMLElement & { b
 const toasts = () => Array.from(document.querySelectorAll('#toasts .toast')).map((x) => x.textContent || '');
 const OTHER_TAB = Symbol('the other tab');
 
-/** The open studio and a second tab: a Y.Doc with its own client id holding the studio's book. The other tab's own
- *  updates go to the studio through applyRemoteUpdate, as the store applies another tab's (store.ts). */
+/** The open studio and a second tab: a Y.Doc with its own client id holding the studio's chapter. The editor is bound
+ *  to the chapter's body doc (model v3: one Y.Doc per chapter, its text the root fragment BODY_ROOT), so the other tab's
+ *  copy is that body doc's. Its own updates go to the studio through applyRemoteUpdate, as the store applies another
+ *  tab's (store.ts: one call, on the doc the message names). */
 async function studioAndOtherTab(book: Rec) {
   await openStudio(book);
   const ed = editor();
@@ -163,7 +166,10 @@ async function studioAndOtherTab(book: Rec) {
   const other = new Y.Doc();
   other.clientID = doc.clientID === 7 ? 8 : 7;
   Y.applyUpdate(other, Y.encodeStateAsUpdate(doc), OTHER_TAB);
-  const fragOther = ((Y.getItem(other.store, frag._item!.id) as Y.Item).content as Y.ContentType).type as Y.XmlFragment;
+  // a v3 body is a root fragment (_item null): the other tab's copy is its own root fragment of the same name
+  expect(frag._item).toBe(null);
+  expect(frag).toBe(doc.getXmlFragment(BODY_ROOT));
+  const fragOther = other.getXmlFragment(BODY_ROOT);
   const sent: Uint8Array[] = [];
   other.on('update', (u: Uint8Array, origin: unknown) => {
     if (origin !== OTHER_TAB) sent.push(u);

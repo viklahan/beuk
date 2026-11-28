@@ -92,7 +92,7 @@ export function writeOrdered(ydoc: Y.Doc, after: Rec[], prev: Rec[]): void {
       const k = keys[i];
       const m = k === undefined ? undefined : sectionByKey(ydoc, k);
       if (k !== undefined && m instanceof Y.Map) {
-        writeFields(m as Y.Map<unknown>, s, prev[i]);
+        writeFields(ydoc, k, s, prev[i]);
         want.push(k);
       } else {
         if (k !== undefined) removeSection(ydoc, k);
@@ -119,7 +119,7 @@ export function writeOrdered(ydoc: Y.Doc, after: Rec[], prev: Rec[]): void {
   for (const k of sectionKeys(ydoc)) if (!used.has(k)) removeSection(ydoc, k);
   after.forEach((s, i) => {
     const k = want[i];
-    if (k) writeFields(sectionByKey(ydoc, k) as Y.Map<unknown>, s, prevById.get(String(s.id)));
+    if (k) writeFields(ydoc, k, s, prevById.get(String(s.id)));
     else want[i] = insertSectionsAt(ydoc, i, [clone(s)])[0]!;
   });
   setSectionOrder(ydoc, want as string[]);

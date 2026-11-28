@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as Y from 'yjs';
-import { insertSectionsAt, moveSection, observeSections, removeSection, sectionAt, sectionKeys, sectionList, sectionPlain, sectionsCount, setMetaValue, META } from '@book/editor/index.js';
+import { insertSectionsAt, moveSection, observeMetaKeys, observeSections, removeSection, sectionKeys, sectionPlain, sectionsCount, setMetaValue, META } from '@book/editor/index.js';
 import type { BookV1 } from '@book/schema.js';
-import { useBook } from './BookProvider';
+import { useBook, useBookIfAny } from './BookProvider';
 
 /* Typed book hooks (step 5 wave 1a, task 2). Every write goes through Yjs:
    - a book setting is a top-level key of the book, held in the Y `meta` map
@@ -42,6 +42,12 @@ export function setMetaMany(ydoc: Y.Doc, values: Partial<{ [K in MetaKey]: MetaV
   });
 }
 
+/** The open book's spine (BookProvider's context; null with no book, or outside <BookProvider>). A component bound to a
+ *  chapter's fragment takes the spine from here: the fragment's own doc is the chapter's body doc (model v3). */
+export function useSpine(): Y.Doc | null {
+  return useBookIfAny()?.spine ?? null;
+}
+
 /** The open book's value for `key`, re-read when that key changes. */
 export function useMeta<K extends MetaKey>(key: K): MetaValue<K> | undefined {
   const { book } = useBook();
@@ -49,12 +55,10 @@ export function useMeta<K extends MetaKey>(key: K): MetaValue<K> | undefined {
   const [, bump] = useState(0);
   useEffect(() => {
     if (!ydoc) return;
-    const m = ydoc.getMap<unknown>(META);
-    const on = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has(key)) bump((n) => n + 1);
-    };
-    m.observe(on);
-    return () => m.unobserve(on);
+    // the key's value changed, at its top or anywhere inside it (meta.title is a field of the stored meta map)
+    return observeMetaKeys(ydoc, (keys) => {
+      if (keys.has(key)) bump((n) => n + 1);
+    });
   }, [ydoc, key]);
   return ydoc ? getMeta(ydoc, key) : undefined;
 }
@@ -63,7 +67,7 @@ export function useMeta<K extends MetaKey>(key: K): MetaValue<K> | undefined {
 
 /** The sections as book format (content as text), for reading. */
 export function sectionsPlain(ydoc: Y.Doc): unknown[] {
-  return sectionList(ydoc).map((s, i) => sectionPlain(s, `sections[${i}]`));
+  return sectionKeys(ydoc).map((k, i) => sectionPlain(ydoc, k, `sections[${i}]`));
 }
 
 export type SectionOps = {
@@ -96,7 +100,10 @@ export function sectionOps(ydoc: Y.Doc): SectionOps {
       moveSection(ydoc, keys[from]!, to);
     },
     duplicate: (index, patch) => {
-      const s = sectionPlain(sectionAt(ydoc, index), `sections[${index}]`);
+      const k = sectionKeys(ydoc)[index];
+      if (k === undefined) return;
+      // the copy's text is read from the section's body doc (refused, nothing inserted, while it has not arrived)
+      const s = sectionPlain(ydoc, k, `sections[${index}]`);
       const copy = s && typeof s === 'object' && !Array.isArray(s) ? { ...(s as Rec), ...patch } : s;
       insertSectionsAt(ydoc, index + 1, [copy]);
     },

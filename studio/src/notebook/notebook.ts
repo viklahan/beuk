@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { BODY, getMetaValue, LAYOUT, META, packValue, setMetaValue, sectionList } from '@book/editor/index.js';
+import { getMetaValue, LAYOUT, META, packValue, setMetaValue, sectionFields, sectionList } from '@book/editor/index.js';
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import type { Closure, Note, ResearchFile, RsDocReply, RsDocView, State } from '../closure/index';
 import { repackHistory } from '../history/history';
@@ -33,14 +33,13 @@ export type NbState = State & { notebook: { notes: Note[] }; research: { files: 
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const NOTE_ID = /^[\w-]{1,64}$/;
 
-/** The sections as 1.0's notebook reads them (ids, kinds, types, numbers, titles): every field but the text. */
+/** The sections as 1.0's notebook reads them (ids, kinds, types, numbers, titles): every field but the text (its body
+ *  doc is not read). The fields through sectionFields (R10): the text marker is never one of them. */
 export function lightSections(ydoc: Y.Doc): Rec[] {
   return sectionList(ydoc).map((s) => {
     const o: Rec = {};
     if (!(s instanceof Y.Map)) return o;
-    for (const [k, v] of s.entries()) {
-      if (k === BODY) continue;
-      const key = k.startsWith('~') ? k.slice(1) : k; // model.ts escKey
+    for (const [key, v] of sectionFields(s)) {
       if (key !== '__proto__') o[key] = v instanceof Y.AbstractType ? v.toJSON() : structuredClone(v);
     }
     return o;

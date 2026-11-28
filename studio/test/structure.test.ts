@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { exportBook, importBook, META, sectionList, sectionTypes } from '../../src/book/editor/index';
+import { attachBody, bodyEntries, exportBook, importBook, META, sectionList, sectionTypes } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { loadClosure, setClosureT, stateFromBook, type Closure } from '../src/closure/index';
@@ -126,6 +126,8 @@ describe('retype, Add Chapter / Add Part, move, the eye equal 1.0 on every fixtu
       const base = new Y.Doc();
       importBook(f.book, base);
       const seed = Y.encodeStateAsUpdate(base);
+      // model v3: each chapter's text is its own body doc, copied with the spine (as a second tab receives it)
+      const bodySeeds = bodyEntries(base).map(([k, d]) => [k, Y.encodeStateAsUpdate(d)] as const);
       const original = exportBook(base);
       const origText = JSON.stringify(original);
       const before = original.sections as Rec[];
@@ -135,6 +137,11 @@ describe('retype, Add Chapter / Add Part, move, the eye equal 1.0 on every fixtu
       let y = base;
       const run = (label: string, fn2: () => RunResult<unknown>, fn1: () => unknown, touched: Set<unknown>) => {
         y = new Y.Doc();
+        for (const [k, u] of bodySeeds) {
+          const d = new Y.Doc();
+          Y.applyUpdate(d, u);
+          attachBody(y, k, d);
+        }
         Y.applyUpdate(y, seed);
         const um = undoer(y);
         const r = fn2();

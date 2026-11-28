@@ -1,11 +1,11 @@
 import * as Y from 'yjs';
-import { BODY, SECS, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
+import { bodyKeyOf, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, pageEnv, structEnv, styleEnv, writeEnv, type Closure, type State } from '../closure/index';
 import { setMeta } from '../book/hooks';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
-import { onSettleWrites } from '../book/store';
+import { allTextArrived, onSettleWrites, watchBook } from '../book/store';
 import { pictureSrc } from '../pictures/pictures';
 import { readThemes, serializeThemes, writeThemes } from './themes';
 
@@ -60,19 +60,19 @@ function verOf(ydoc: Y.Doc): Ver {
   if (!v) {
     v = { n: 0, touched: new Set(), full: false };
     const box = v;
-    ydoc.on('afterTransaction', (tr: Y.Transaction) => {
+    // the whole book (watchBook): a transaction of the spine is anything but a chapter's text (values, the order, a
+    // section's own fields, the blobs); a transaction of a body doc (bodies.ts bodyKeyOf) is that chapter's text alone
+    watchBook(ydoc, (_docKey, tr: Y.Transaction) => {
       if (flushing && session?.ydoc === ydoc) return;
       box.n++;
       if (box.full) return;
-      for (const type of tr.changed.keys()) {
-        const key = bodyKeyOf(ydoc, type);
-        if (key === null) {
-          box.full = true;
-          box.touched.clear();
-          return;
-        }
-        box.touched.add(key);
+      const body = tr.doc === ydoc ? null : bodyKeyOf(tr.doc);
+      if (!body || body.spine !== ydoc) {
+        box.full = true;
+        box.touched.clear();
+        return;
       }
+      box.touched.add(body.key);
     });
     versions.set(ydoc, v);
   }
@@ -85,25 +85,6 @@ function settled(ydoc: Y.Doc): void {
   v.full = false;
 }
 const isCurrent = (v: Ver): boolean => !v.full && v.touched.size === 0;
-/** The `secs` key of the section whose body `type` is inside (the body fragment itself or anything under it), else
- *  null: a change anywhere else. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function bodyKeyOf(ydoc: Y.Doc, type: Y.AbstractType<any>): string | null {
-  const secs = ydoc.getMap(SECS);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let cur: Y.AbstractType<any> = type;
-  for (;;) {
-    const item = cur._item;
-    if (!item) return null; // a root type (meta, order, layout, blobs, secs itself)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parent = item.parent as Y.AbstractType<any>;
-    if (item.parentSub === BODY && parent instanceof Y.Map && cur instanceof Y.XmlFragment && !(cur instanceof Y.XmlElement)) {
-      const p = parent._item;
-      return p && p.parent === secs && typeof p.parentSub === 'string' ? p.parentSub : null;
-    }
-    cur = parent;
-  }
-}
 /** Session counters (tests and the e2e read them): full rebuilds, section patches, and the sections the last patch read. */
 export const styleStats = { builds: 0, patches: 0, lastRead: 0 };
 
@@ -185,7 +166,7 @@ function patch(c: Closure, s: Session): boolean {
     const i = keys.indexOf(key);
     const map = sectionByKey(y, key);
     if (i < 0 || !(map instanceof Y.Map)) return false;
-    const plain = sectionPlain(map, `sections[${i}]`) as Rec;
+    const plain = sectionPlain(y, key, `sections[${i}]`) as Rec;
     const stored = typeof plain.id === 'string' && plain.id ? plain.id : null;
     if (stored !== null && list[i]!.id !== stored) return false;
     const sec = c.api.normalizeSection(structuredClone(plain));
@@ -202,11 +183,12 @@ function patch(c: Closure, s: Session): boolean {
   return true;
 }
 
-/** 1.0's state of the open book, current. Null without a book or a closure. */
+/** 1.0's state of the open book, current. Null without a book or a closure, or while a chapter's text has not arrived. */
 export function styleEnter(): Closure | null {
   const c = closureIfLoaded();
   const ydoc = desk.ydoc;
-  if (!c || !ydoc) return null;
+  // (Task 7) and while a chapter's text has not arrived in this tab: 1.0's state is the whole book, not readable yet
+  if (!c || !ydoc || !allTextArrived(ydoc)) return null;
   const s = session;
   const v = verOf(ydoc);
   if (s && s.ydoc === ydoc && (s.ver === v.n || isCurrent(v))) {
