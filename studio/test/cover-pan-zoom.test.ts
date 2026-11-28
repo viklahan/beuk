@@ -172,30 +172,30 @@ function renderLogs(a: Closure['api'], recipes: Record<string, Recipe>): Record<
   return out;
 }
 
-/* Recorded on main 3dcabd1, before the placement code existed. */
+/* Recorded on main 3dcabd1, before the placement code existed; re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 22/22 (254 runs rewritten in the canvas font strings), with no script-face name left outside a rewritten run. */
 const PINS: Record<string, string> = {
-  'front-800:art-landscape': '940c7440c0f5f607aab915c62cba8764267a44f29e319f5c42f15b7cfbe88591',
-  'front-800:art-portrait-free': '6c85dfe461df5f13580bd414c95aa297b7b7bf35913ff75ea3b40dd45f3f5a69',
-  'front-800:duotone-art': 'aebc0f973e47c8b58be70d622094d1c039ec7aba1c093ff0e517b94a162e236c',
-  'front-800:duotone-scene': '6701620f16e795ed670f3d0a18418154826da50b18daa1aacc45e3d227f8c977',
-  'front-800:gradient': 'da69a8010661af66c9eeb83ecbddfbdb5337990e5a73620d6ae79f4f9687364c',
-  'front-800:photo': 'a198f3823fc2097a77aae2b260f7cdd03f2eba199d526f47ce9f7dac1e4ff623',
-  'front-800:solid': '41a6aeca2d3b77fae72825f94a7138522c0c14ba23911ff963911714810abf6c',
-  'front-ebook:art-landscape': 'ae85629e910e8eefcc90ab495c9f66e8e99fc1894eae5181b861c5761d89058e',
-  'front-ebook:art-portrait-free': 'a9f76f5403f29ca0af30a70606ff7c28770ad66fa6a0bd09331b67b955f2cc89',
-  'front-ebook:duotone-art': '9822b1609d67e21baa74178ae4024b6efadad4466b5552cccc176e71a55d19d8',
-  'front-ebook:duotone-scene': '131199d365d373d501863d7c473348a5be8c53ca2019af80914fa11e19c789b4',
-  'front-ebook:gradient': '80f91d966fbe55c416e60865daf6739dfb9b099282010971f41239dca8df84aa',
-  'front-ebook:photo': '597599405620dc2e42322a11efbd79d15ad9a433a06514b5b638ecf844cff5d4',
-  'front-ebook:solid': '5e6abc6a12b8e34a6674ab2ebd8472c18919fc16b64984995a1ed117017a43f7',
-  'wrap-jacket:art-landscape': 'c9f3f0f8a75667093905aa17186982f129b40836eb2630dccacf08eeb50d916f',
-  'wrap-jacket:duotone-art': 'ffacfcb324f2e76afb640a705952cd7ed88abc9bfccc5c237eb84ca044a4764d',
-  'wrap-jacket:photo': '9c24f431a23570964ce91f345a5e3e11327fe4447945f674138c9f80d9df50b8',
-  'wrap-jacket:solid': 'e63718d35389ceb1d7f523d284bd8bfa5eca8cae753f6116638af31bf866ae85',
-  'wrap-paperback:art-landscape': '59bfac6175f1c919f52b2c168ece8aefa2998413978cb83460b3d912eb34bcf2',
-  'wrap-paperback:duotone-art': '7e9e5e249e4e0280d68cb8f72564a6f7a9c5f97ae9ccd76aedc1c87277e50a5f',
-  'wrap-paperback:photo': 'eaaec355330ec791414d60f6e5910855c393d7b6880f807d68ea76539c5b3230',
-  'wrap-paperback:solid': '4f3cc3bf590480fa2a5424ffab829afb8faf3dbbf03d871b43bb502c8d29d937',
+  'front-800:art-landscape': '1b591f398149c6418f376254a0e564e38ea962bcffcbb8f459f1a4729eafd615',
+  'front-800:art-portrait-free': 'b661aa0cdd4cd9a6ae9ecc8f5fb212dbdaeede37842f8da501e625b4c47474c7',
+  'front-800:duotone-art': 'd2b13e728a084bae6b95f18071412710402dd085cf9dc48e285f7789e33df131',
+  'front-800:duotone-scene': 'e7bbdb3f369e80af73cc76dd1bdfc49a5e1d4397ecf181f8236ff688a8db3679',
+  'front-800:gradient': 'cbcc9c737082cbe565d246af6aeca59c30817b4685b65bce3028c306032e1eb9',
+  'front-800:photo': '34384ed17dc4f30b5b2b68396f876f4fa035cf75d90025214d8221de8e05f1f7',
+  'front-800:solid': '156fb0af6590ee507c87091267611995f268477430d95d3fa5eef05224a96ea2',
+  'front-ebook:art-landscape': '71c42b007026ca90ec51f2d7ce23512bd0de05739db190281ff181d8b109f36e',
+  'front-ebook:art-portrait-free': '88f725028bb191ad45f7cd95dacbc280bf8db0ac001459f1757b6976098ad40d',
+  'front-ebook:duotone-art': '2adfd9d1065946cb0eb2c2c89646db06e49143c93fd3b2426d941476d836f365',
+  'front-ebook:duotone-scene': '880eb09facb3ea6c392a8f6fd9584c95e0238eb0684f3ac62251ef3e61cb95fc',
+  'front-ebook:gradient': '9c8dd8496dc50e506c6803c4defabeeea8b9a69aafa8e0bc317ee871e3df21d9',
+  'front-ebook:photo': 'b90e5fc5c1a8999e2ca1944ed9dfd77e4b0d80063f90f6d6059b150c22540e6b',
+  'front-ebook:solid': 'f5b572d6aff1af1eaec0a55877d8a8396a48f22eb05f5653ae7b8a841935b181',
+  'wrap-jacket:art-landscape': '8da4797ff6e5e806ec2eff7f79080be93cc1bcbc8357af99ac6d93cda4ff522c',
+  'wrap-jacket:duotone-art': '559c36cefe155f20d6c6e0e6a5502c1b5d0e107128db55f19fe06fea55af63a4',
+  'wrap-jacket:photo': '3b0b6f1f84eafb76c07068c24654ab79e5091041942147f1aa0c8b3d68952bf5',
+  'wrap-jacket:solid': '54b58d4814ba065353275c18e2312dc561f7e93861b70885495d631adbb874ca',
+  'wrap-paperback:art-landscape': '53917ec1e9fbf9330eb0f03479138492ba1552d8b545574634066fe3cbbb414a',
+  'wrap-paperback:duotone-art': 'c6d70786b4a3262ce44f03097fb94b86d8bf7a6ab37d41531c408c99d9d1bb45',
+  'wrap-paperback:photo': '83cb2cc58b8a0d08e446773a7f8c8107c3a8050f4179c98e325565a037ce3215',
+  'wrap-paperback:solid': '739c8c3b0433a9f20102d686157fde8f28f787c59e23d44407272ec07266d810',
 };
 
 describe('cover picture placement: covers without it render exactly as before', () => {
