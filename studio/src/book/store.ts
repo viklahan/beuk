@@ -6,7 +6,7 @@ import {
   sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
-import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, type BlockedOutcome } from './migrate';
+import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, settleAndOpen, type BlockedOutcome } from './migrate';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -846,11 +846,15 @@ export async function openGeneration(id: string, epoch: string, opts: { remember
 export async function openStoredV3(id: string): Promise<OpenBook | null> {
   const epochs = new Set<string>();
   const reg = registryEpoch(id);
+  // one listing for both questions (which generations exist, which are staging): a move between two listings could
+  // otherwise show a generation written but not yet marked in the second (review m3)
   const listed = await databaseNames();
-  const gens = await listGenerations();
-  if (gens) {
+  if (listed) {
     // only generations that exist (opening a missing one would create an empty database)
-    for (const g of gens) if (g.id === id && g.model === 3) epochs.add(g.epoch);
+    for (const n of listed) {
+      const g = parseDbName(n);
+      if (g && g.key === null && g.id === id && g.model === 3) epochs.add(g.epoch);
+    }
   } else {
     // no list: the registry's epoch, and the fixed first generation 1.0's import writes
     if (reg) epochs.add(reg);
@@ -861,6 +865,7 @@ export async function openStoredV3(id: string): Promise<OpenBook | null> {
     if (await isStaging(id, epoch, listed)) continue;
     const b = await openGeneration(id, epoch);
     if (b) {
+      forgetUnmoved(id);
       // only a book with an orphan to sweep asks (each answer to the ping is the other tab's whole spine)
       void b.hasOrphans()
         .then(async (any) => (any && (await aloneOnGeneration(dbNameFor(id, epoch), 400, b)) ? sweepOrphanBodies(b) : 0))
@@ -878,9 +883,66 @@ export async function openStoredBook(id: string): Promise<OpenBook | null> {
   const b = await openStoredV3(id);
   if (b) return b;
   const r = await migrateStoredBook(id);
-  if (!r) return null;
-  if (r.kind === 'open') return r.book;
+  if (!r) {
+    // no old copy to move, but a marked generation (a move whose unmarking was lost): settled under the lock (review m1)
+    const listed = await databaseNames();
+    return listed && listed.some((n) => parseStagingName(n)?.id === id) ? settleAndOpen(id) : null;
+  }
+  if (r.kind === 'open') {
+    forgetUnmoved(id);
+    return r.book;
+  }
+  rememberUnmoved(id);
   throw new MigrationBlockedError(r, id);
+}
+
+/* ---- books whose move could not run or was refused (ruling R27) ---- */
+
+/** localStorage: the ids of books whose move was refused or could not run (busy), so that after the current book opens
+ *  the writer is told again (never a book opened in the current one's place; R26: never shadowed for good). */
+export const UNMOVED_KEY = 'beuk.next.unmoved.v1';
+export function unmovedRemembered(): string[] {
+  try {
+    const r = JSON.parse(globalThis.localStorage?.getItem(UNMOVED_KEY) ?? 'null') as { v?: unknown; ids?: unknown } | null;
+    return r && r.v === 1 && Array.isArray(r.ids) ? r.ids.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+function writeUnmoved(ids: string[]): void {
+  try {
+    if (ids.length) globalThis.localStorage?.setItem(UNMOVED_KEY, JSON.stringify({ v: 1, ids }));
+    else globalThis.localStorage?.removeItem(UNMOVED_KEY);
+  } catch {
+    /* blocked or full: the reminder is lost, never a book */
+  }
+}
+function rememberUnmoved(id: string): void {
+  const ids = unmovedRemembered();
+  if (!ids.includes(id)) writeUnmoved([...ids, id]);
+}
+function forgetUnmoved(id: string): void {
+  const ids = unmovedRemembered();
+  if (ids.includes(id)) writeUnmoved(ids.filter((x) => x !== id));
+}
+
+/** After the current book opened (start-up): every other remembered book's move tried again, in the background. One that
+ *  moves now is closed again at once (it never takes the desk: it opens when the writer opens it); one still refused or
+ *  busy is returned (its notice). Books in `setAside` and `except` are passed by. */
+export async function retryUnmoved(except: string | null): Promise<BlockedBook[]> {
+  const out: BlockedBook[] = [];
+  for (const id of unmovedRemembered()) {
+    if (id === except || setAside.has(id)) continue;
+    try {
+      const b = await openStoredBook(id);
+      if (b) await b.close();
+      else forgetUnmoved(id); // nothing of it left to move
+    } catch (e) {
+      if (!(e instanceof MigrationBlockedError)) throw e;
+      out.push({ id: e.id, outcome: e.outcome });
+    }
+  }
+  return out;
 }
 
 /** The book that was open last on this device, if it is still stored. */
@@ -896,59 +958,60 @@ export type BlockedBook = { id: string; outcome: BlockedOutcome };
  *  ruling R25): start-up and discoverBook pass them by until the page is loaded again. Nothing of them is touched. */
 export const setAside = new Set<string>();
 
-/** The ids of books only an older build has stored so far: a v1/v2 generation and no v3 generation this build would
- *  open (a staging one does not count). Without a database list: the older build's registry ids the v3 registry lacks. */
-async function unmovedIds(): Promise<string[]> {
-  const listed = await databaseNames();
-  if (!listed) {
-    const v3 = new Set(readRegistry().books.map((b) => b.id));
-    const old = readRegistry(REGISTRY_KEY);
-    return [...new Set([...(old.last ? [old.last] : []), ...old.books.map((b) => b.id)])].filter((id) => !v3.has(id));
-  }
-  const newestOld = new Map<string, string>();
-  const moved = new Set<string>();
-  for (const n of listed) {
-    const p = parseDbName(n);
-    if (!p || p.key !== null) continue;
-    if (p.model === 2 && (newestOld.get(p.id) ?? '') < p.epoch) newestOld.set(p.id, p.epoch);
-    if (p.model === 3 && !listed.includes(stagingName(p.id, p.epoch))) moved.add(p.id);
-  }
-  return [...newestOld].filter(([id]) => !moved.has(id)).sort((a, b) => (a[1] < b[1] ? 1 : -1)).map(([id]) => id);
-}
-
-/** Any 2.0 book already on this device. First a book only an older build has stored (moved to v3 now: ruling R26, so a
- *  book whose move was refused is found again even after a v3 book was started beside it), newest first; then a v3 one
- *  (the registry's last, its other entries, every database listed, newest generation first). Each through
- *  openStoredBook. Rebuilds the registry from what it opens. A book that cannot open now (MigrationBlockedError) is
- *  passed by and named in `opts.blocked` (ruling R25), and so is every id in `opts.skip` (not named); the next is tried.
- *  Null when no book opens. */
+/** Any 2.0 book already on this device, the writer's current one first (ruling R27):
+ *  1. the book open last in this build (the v3 registry's last);
+ *  2. else the book open last in the older build (its registry's last), moved to v3 now;
+ *  3. else any other v3 book (the v3 registry's entries, then every v3 database listed, newest generation first);
+ *  4. only when neither registry names a last book (lost with site data, or never written): any book an older build
+ *     stored (its registry's entries, then every v1/v2 database listed, newest first), moved now.
+ *  Another book only an older build stored is never opened in the current book's place: it moves when the writer opens
+ *  it (openStoredBook). A book whose move could not run or was refused is remembered (retryUnmoved tells the writer
+ *  again after the current book opens). Each through openStoredBook; rebuilds the registry from what it opens. A book
+ *  that cannot open now (MigrationBlockedError) is passed by and named in `opts.blocked`, and so is every id in
+ *  `opts.skip` (not named); the next is tried. Null when no book opens. */
 export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?: BlockedBook[] } = {}): Promise<OpenBook | null> {
   const skip = opts.skip ?? setAside;
   const tried = new Set<string>();
-  const attempt = async (id: string | null | undefined): Promise<OpenBook | null> => {
+  const attempt = async (id: string | null | undefined, v3Only = false): Promise<OpenBook | null> => {
     if (!id || skip.has(id) || tried.has(id)) return null;
     tried.add(id);
     try {
-      return await openStoredBook(id);
+      return v3Only ? await openStoredV3(id) : await openStoredBook(id);
     } catch (e) {
       if (!(e instanceof MigrationBlockedError)) throw e;
       opts.blocked?.push({ id: e.id, outcome: e.outcome });
       return null;
     }
   };
-  for (const id of await unmovedIds()) {
+  const reg = readRegistry();
+  const old = readRegistry(REGISTRY_KEY);
+  // 1, 2: the current book
+  for (const id of [reg.last, old.last]) {
     const o = await attempt(id);
     if (o) return o;
   }
-  const reg = readRegistry();
-  for (const id of [reg.last, ...reg.books.map((b) => b.id)]) {
-    const o = await attempt(id);
+  // 3: books already moved (opening one moves nothing)
+  for (const id of reg.books.map((b) => b.id)) {
+    const o = await attempt(id, true);
     if (o) return o;
   }
   const gens = ((await listGenerations()) ?? []).filter((g) => g.model === 3);
   const newest = new Map<string, string>();
   for (const g of gens) if ((newest.get(g.id) ?? '') < g.epoch) newest.set(g.id, g.epoch);
   for (const [id] of [...newest].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
+    const o = await attempt(id, true);
+    if (o) return o;
+  }
+  // 4: no current book is known at all: whatever an older build stored
+  if (reg.last || old.last) return null;
+  for (const id of old.books.map((b) => b.id)) {
+    const o = await attempt(id);
+    if (o) return o;
+  }
+  const oldGens = ((await listGenerations()) ?? []).filter((g) => g.model === 2);
+  const newestOld = new Map<string, string>();
+  for (const g of oldGens) if ((newestOld.get(g.id) ?? '') < g.epoch) newestOld.set(g.id, g.epoch);
+  for (const [id] of [...newestOld].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
     const o = await attempt(id);
     if (o) return o;
   }
@@ -1104,6 +1167,7 @@ export async function startBook(
  *  open in this tab. */
 export async function forgetBook(id: string): Promise<void> {
   const known = [...forgetRegistryEntry(id, REGISTRY_KEY_V3), ...forgetRegistryEntry(id, REGISTRY_KEY)];
+  forgetUnmoved(id);
   const markers = ((await databaseNames()) ?? []).filter((n) => parseStagingName(n)?.id === id);
   await clearAll([...(await generationNames(id, null, [LEGACY_EPOCH, ...known])), ...markers]);
 }

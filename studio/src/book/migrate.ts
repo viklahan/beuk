@@ -264,6 +264,7 @@ const hashOf = (book: Rec): string => sha256Hex(new TextEncoder().encode(JSON.st
  *  it read and exported, and its export hashed: an older build's own open writes the doc's state back (and moves a v1
  *  doc's sections), which changes the key but not the export. Returns the old copy when its export differs from the
  *  one moved (or it can no longer be exported), else null. Never writes the old copy; never merges it. */
+const lastAnswer = new Map<string, { at: string; copy: OldCopy }>();
 export async function changedOldCopy(id: string): Promise<OldCopy | null> {
   const rec = movedRecord(id);
   if (!rec) return null;
@@ -278,7 +279,19 @@ export async function changedOldCopy(id: string): Promise<OldCopy | null> {
     epoch = olds[olds.length - 1]!;
   }
   const name = dbNameV2(id, epoch);
-  if (epoch === rec.v2Epoch && JSON.stringify(await lastUpdateKey(name)) === JSON.stringify(rec.lastKey)) return null;
+  const key = JSON.stringify(await lastUpdateKey(name));
+  if (epoch === rec.v2Epoch && key === JSON.stringify(rec.lastKey)) return null;
+  // review m7: an old copy that differs and has not changed since the last ask is not read and exported again
+  const at = `${epoch} ${key}`;
+  const seen = lastAnswer.get(id);
+  if (seen && seen.at === at) return seen.copy;
+  const copy = await readChanged(id, epoch, name, rec);
+  if (copy) lastAnswer.set(id, { at, copy });
+  else lastAnswer.delete(id);
+  return copy;
+}
+
+async function readChanged(id: string, epoch: string, name: string, rec: MovedRecord): Promise<OldCopy | null> {
   const old = await readOld(id, epoch);
   if (!old) return null;
   try {
@@ -300,18 +313,48 @@ export async function changedOldCopy(id: string): Promise<OldCopy | null> {
   }
 }
 
-/** After a move: a waiting service worker (the newer build) is asked to take over, so the old build's cached shell is
- *  no longer what an offline or failed navigation falls back to (public/sw.js answers SKIP_WAITING: skipWaiting, then
- *  it claims the pages and deletes the old cache). No page is reloaded here. */
-export function releaseWaitingWorker(reg: Pick<ServiceWorkerRegistration, 'waiting'> | null): boolean {
-  const w = reg?.waiting;
-  if (!w) return false;
+/** The parts of a service worker registration the release reads (a real ServiceWorkerRegistration has them). */
+export type WorkerLike = { state: string; postMessage: (m: unknown) => void } & Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+export type RegistrationLike = { waiting: WorkerLike | null; installing: WorkerLike | null } & Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+
+const postSkip = (w: WorkerLike): boolean => {
   try {
     w.postMessage({ type: 'SKIP_WAITING' });
     return true;
   } catch {
     return false;
   }
+};
+
+/** After a move: the newer build's service worker is asked to take over (SKIP_WAITING), so the old build's cached shell
+ *  is no longer what an offline or failed navigation falls back to (public/sw.js answers SKIP_WAITING: skipWaiting, then
+ *  it claims the pages and deletes the old cache). No page is reloaded here.
+ *  - A worker already waiting is asked now (true).
+ *  - Else (ruling R28: on the first move the new worker is most likely still installing) the registration is watched:
+ *    the worker installing now, or the next one an `updatefound` brings, is asked the moment its state becomes
+ *    `installed` (it is waiting then). Returns false; the watch ends with that one message. */
+export function releaseWaitingWorker(reg: RegistrationLike | Pick<RegistrationLike, 'waiting'> | null): boolean {
+  if (!reg) return false;
+  if (reg.waiting) return postSkip(reg.waiting);
+  const r = reg as Partial<RegistrationLike>;
+  if (typeof r.addEventListener !== 'function') return false;
+  let done = false;
+  const watch = (w: WorkerLike | null | undefined): void => {
+    if (!w || done) return;
+    const onState = (): void => {
+      if (done || w.state !== 'installed') return;
+      done = true;
+      w.removeEventListener('statechange', onState);
+      r.removeEventListener!('updatefound', onFound);
+      postSkip(w);
+    };
+    w.addEventListener('statechange', onState);
+    onState();
+  };
+  const onFound = (): void => watch(r.installing);
+  r.addEventListener('updatefound', onFound);
+  watch(r.installing);
+  return false;
 }
 
 /* ---- the move ---- */
@@ -380,6 +423,15 @@ async function settleStaging(id: string): Promise<void> {
   }
 }
 
+/** A book with a marked generation and no old copy left to move (a move whose unmarking was lost, then the old copy
+ *  removed): settled under the lock, then opened (review m1). */
+export function settleAndOpen(id: string): Promise<OpenBook | null> {
+  return withLock(`beuk-next-migrate-${id}`, async () => {
+    await settleStaging(id);
+    return openStoredV3(id);
+  });
+}
+
 /** Open generation (id, epoch), stored by an older build as model v1 or v2, as model v3 (see the header for the order
  *  and why). `opts.verify` is a second check on the two exports, for the Review Focus 5 test only. Throws (writing
  *  nothing) only when the device cannot be read; every refusal after that is a `failed` outcome. */
@@ -436,12 +488,14 @@ export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a
       return failed(detail ?? 'the new copy could not be read back from this device');
     }
     // 6. the v3 generation is the book's (registry first, then the marker goes); the old generation stays as it was (R1)
+    // the record first (review m2: a crash before the unmarking never loses it; one for a copy later dropped is harmless:
+    // the next move writes its own), then the registry, then the marker goes
+    writeMoved(id, { v2Epoch: epoch, v3Epoch: e3, lastKey, hash: hashOf(a), at: new Date().toISOString() });
     remember(id, e3, String(bookMeta(fresh.ydoc).title ?? ''));
     await unmarkStaging(id, e3);
-    writeMoved(id, { v2Epoch: epoch, v3Epoch: e3, lastKey, hash: hashOf(a), at: new Date().toISOString() });
     fresh.announce();
     await sweepOrphanBodies(fresh);
-    void swRegistration().then(releaseWaitingWorker).catch(() => false);
+    void swRegistration().then((reg) => releaseWaitingWorker(reg)).catch(() => false);
     return { kind: 'open', book: fresh };
   });
 }

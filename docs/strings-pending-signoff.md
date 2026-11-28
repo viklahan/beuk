@@ -5077,7 +5077,7 @@ Points worth a look:
 - **hi** हिन्दी: `यह तस्वीर दोनों पेजों पर {ppi} पिक्सेल प्रति इंच देती है; यह धुँधली छप सकती है।`
 - **mr** मराठी: `हे चित्र दोन्ही पानांवर {ppi} पिक्सेल प्रति इंच देते; ते धूसर छापले जाऊ शकते.`
 
-## 11. Opening a device book stored by an older build (9 keys, 2026-11-28)
+## 11. Opening a device book stored by an older build (10 keys, 2026-11-28)
 
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
@@ -5306,3 +5306,39 @@ Points worth a look:
 - **zh-Hans** 简体中文: `下载那份副本`
 - **hi** हिन्दी: `वह कॉपी डाउनलोड करें`
 - **mr** मराठी: `ती प्रत डाउनलोड करा`
+
+### Fix round 2: 1 more key (2026-11-28)
+
+Ruling R29. When the old book cannot be exported at all, the failed notice's download is the stored generation itself
+(`.beuk-device-copy.json`), not a backup, and its button reads "Download that copy". The text above the button now says
+what the file is. It is a new key, `local.migrateFailedRawBody`, beside `local.migrateFailedBody`, which stays as it was
+for a refused check, where the download is a real backup. Its first two sentences repeat `local.migrateFailedBody`'s
+drafts word for word. **English is Claude's wording for V to confirm; all 14 other languages are UNSIGNED drafts written
+by Claude by hand.**
+
+Points worth a look:
+
+- "Raw copy": es *copia en bruto*, fr *copie brute*, de *Rohkopie*, it *copia grezza*, pt *cópia em bruto*, nl *ruwe
+  kopie*, pl *surowa kopia*, ru *необработанная копия*, tr *ham kopya*, ar *نسخة خام*, ja *生のコピー*, zh-Hans *原始副本*,
+  hi *कच्ची कॉपी*, mr *कच्ची प्रत*. If a word reads as "damaged", change it.
+- "Recover" (support recovers the book): es *recuperar*, fr *récupérer*, de *wiederherstellen*, it *recuperare*, pt
+  *recuperar*, nl *herstellen*, pl *odzyskać*, ru *восстановить*, tr *kurtarmak*, ar *استعادة*, ja *復元*, zh-Hans *恢复*, hi
+  *वापस लाना*, mr *परत मिळवणे*.
+
+#### `local.migrateFailedRawBody`
+
+- **en** (source): Beuk could not move this book to its new way of keeping books on this device, and could not read it as a book. Nothing was changed: the book is as it was. Download a raw copy of this book, exactly as this device stores it, and send it to support so we can recover it. It is for recovery, not a backup file: Beuk cannot open it as a backup.
+- **es** Español: `Beuk no pudo pasar este libro a su nueva forma de guardar los libros en este dispositivo, ni pudo leerlo como libro. No se cambió nada: el libro está como estaba. Descarga una copia en bruto de este libro, tal como lo guarda este dispositivo, y envíala a Soporte para que podamos recuperarlo. Sirve para recuperarlo, no es una copia de seguridad: Beuk no puede abrirla como tal.`
+- **fr** Français: `Beuk n’a pas pu faire passer ce livre à sa nouvelle façon de conserver les livres sur cet appareil, ni le lire comme un livre. Rien n’a été modifié : le livre est tel qu’il était. Téléchargez une copie brute de ce livre, telle que cet appareil la conserve, et envoyez-la à l’Assistance pour que nous puissions le récupérer. Elle sert à la récupération, ce n’est pas une sauvegarde : Beuk ne peut pas l’ouvrir comme telle.`
+- **de** Deutsch: `Beuk konnte dieses Buch nicht auf seine neue Art umstellen, Bücher auf diesem Gerät aufzubewahren, und konnte es auch nicht als Buch lesen. Es wurde nichts geändert: Das Buch ist so, wie es war. Laden Sie eine Rohkopie dieses Buches herunter, genau so, wie dieses Gerät es speichert, und schicken Sie sie an den Support, damit wir es wiederherstellen können. Sie dient der Wiederherstellung und ist keine Sicherung: Beuk kann sie nicht als Sicherung öffnen.`
+- **it** Italiano: `Beuk non è riuscito a passare questo libro al suo nuovo modo di conservare i libri su questo dispositivo, né a leggerlo come libro. Non è stato cambiato nulla: il libro è com’era. Scarica una copia grezza di questo libro, così come questo dispositivo la conserva, e inviala all’Assistenza, così possiamo recuperarlo. Serve al recupero, non è un backup: Beuk non può aprirla come backup.`
+- **pt** Português: `O Beuk não conseguiu passar este livro para a sua nova forma de guardar livros neste dispositivo, nem lê-lo como livro. Nada foi alterado: o livro está como estava. Descarregue uma cópia em bruto deste livro, tal como este dispositivo a guarda, e envie-a ao Apoio para podermos recuperá-lo. Serve para recuperação, não é uma cópia de segurança: o Beuk não a consegue abrir como tal.`
+- **nl** Nederlands: `Beuk kon dit boek niet overzetten naar de nieuwe manier waarop het boeken op dit apparaat bewaart, en kon het ook niet als boek lezen. Er is niets gewijzigd: het boek is zoals het was. Download een ruwe kopie van dit boek, precies zoals dit apparaat het bewaart, en stuur die naar Ondersteuning, zodat we het kunnen herstellen. Die is bedoeld voor herstel, niet als back-up: Beuk kan haar niet als back-up openen.`
+- **pl** Polski: `Beuk nie mógł przenieść tej książki na nowy sposób przechowywania książek na tym urządzeniu ani odczytać jej jako książki. Nic nie zostało zmienione: książka jest taka, jak była. Pobierz surową kopię tej książki, dokładnie w takiej postaci, w jakiej przechowuje ją to urządzenie, i wyślij ją do Wsparcia, abyśmy mogli ją odzyskać. Służy do odzyskania, nie jest kopią zapasową: Beuk nie otworzy jej jako kopii zapasowej.`
+- **ru** Русский: `Beuk не смог перевести эту книгу на новый способ хранения книг на этом устройстве и не смог прочитать её как книгу. Ничего не изменено: книга осталась такой, какой была. Скачайте необработанную копию этой книги — в точности такую, какой её хранит это устройство, — и отправьте её в Поддержку, чтобы мы могли её восстановить. Она нужна для восстановления и не является резервной копией: Beuk не может открыть её как резервную копию.`
+- **tr** Türkçe: `Beuk bu kitabı, kitapları bu cihazda saklamanın yeni yoluna taşıyamadı ve onu bir kitap olarak da okuyamadı. Hiçbir şey değiştirilmedi: kitap olduğu gibi duruyor. Bu kitabın, bu cihazın sakladığı haliyle ham bir kopyasını indirin ve kurtarabilmemiz için Destek ekibine gönderin. Bu kopya kurtarma içindir, bir yedek değildir: Beuk onu yedek olarak açamaz.`
+- **ar** العربية: `تعذّر على Beuk نقل هذا الكتاب إلى طريقته الجديدة في حفظ الكتب على هذا الجهاز، وتعذّرت عليه قراءته ككتاب. لم يتغيّر شيء: الكتاب كما كان. نزّل نسخة خامًا من هذا الكتاب كما يحفظه هذا الجهاز تمامًا، وأرسلها إلى الدعم لنتمكن من استعادته. هذه النسخة للاستعادة وليست نسخة احتياطية: لا يستطيع Beuk فتحها كنسخة احتياطية.`
+- **ja** 日本語: `Beuk は、このデバイスで本を保存する新しい方法にこの本を移せず、本として読み込むこともできませんでした。何も変更していません。本は元のままです。このデバイスが保存しているそのままの形で、この本の生のコピーをダウンロードしてサポートに送ってください。復元に使います。これはバックアップではなく、Beuk でバックアップとして開くことはできません。`
+- **zh-Hans** 简体中文: `Beuk 未能把这本书转到它在这台设备上保存书的新方式，也无法把它作为一本书读取。什么都没有更改：这本书保持原样。请下载这本书的原始副本（与这台设备保存的完全一样），并发给支持团队，以便我们恢复它。它用于恢复，不是备份文件：Beuk 无法把它作为备份打开。`
+- **hi** हिन्दी: `Beuk इस किताब को इस डिवाइस पर किताबें रखने के अपने नए तरीके में नहीं ले जा सका, और न ही इसे किताब की तरह पढ़ सका। कुछ नहीं बदला गया: किताब जैसी थी, वैसी ही है। इस किताब की कच्ची कॉपी, ठीक वैसी जैसी यह डिवाइस उसे रखता है, डाउनलोड करें और सहायता टीम को भेजें, ताकि हम उसे वापस ला सकें। यह वापस लाने के लिए है, बैकअप नहीं: Beuk इसे बैकअप की तरह नहीं खोल सकता।`
+- **mr** मराठी: `Beuk हे पुस्तक या डिव्हाइसवर पुस्तके ठेवण्याच्या त्याच्या नव्या पद्धतीत नेऊ शकले नाही, आणि ते पुस्तक म्हणून वाचूही शकले नाही. काहीही बदलले नाही: पुस्तक होते तसेच आहे. हे डिव्हाइस जसे ठेवते तशीच या पुस्तकाची कच्ची प्रत डाउनलोड करा आणि ती सहाय्य टीमला पाठवा, म्हणजे आम्हाला ते परत मिळवता येईल. ही प्रत परत मिळवण्यासाठी आहे, बॅकअप नाही: Beuk ती बॅकअप म्हणून उघडू शकत नाही.`

@@ -16,7 +16,7 @@ import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
 import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, setAside, startBook, type BlockedBook, type OpenBook } from './store';
+import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -219,6 +219,14 @@ export function BookProvider({ children }: { children: ReactNode }) {
         outside.current.add(r.book.ydoc);
         show(r.book);
         setBlocked(r.blocked[0] ?? null);
+        // R27: the other books whose move was refused or could not run are tried again behind the current book (never
+        // opened in its place); one still blocked gets its notice
+        const opened = r.book;
+        void retryUnmoved(opened.id)
+          .then((bs) => {
+            if (bs.length && current.current === opened) setBlocked((b) => b ?? bs[0]!);
+          })
+          .catch(() => undefined);
         if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
         if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
         return;
@@ -604,7 +612,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
               <span id="migrateTitle">{t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyTitle' : 'local.migrateFailedTitle')}</span>
             </h2>
             <p className="m-sub" id="migrateBody">
-              {t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyBody' : 'local.migrateFailedBody')}
+              {t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyBody' : blocked.outcome.raw ? 'local.migrateFailedRawBody' : 'local.migrateFailedBody')}
             </p>
             <div className={'modal-actions' + (blocked.outcome.kind === 'failed' ? ' three' : '')}>
               <button className="tb-btn" id="btnMigrateClose" type="button" onClick={closeBlocked}>
