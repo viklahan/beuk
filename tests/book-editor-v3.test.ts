@@ -9,7 +9,7 @@ import { readBook } from '../src/book/read.js';
 import { toDoc } from '../src/book/editor/convert.js';
 import {
   BLOBS, BookExportError, LAYOUT, META, applyBookState, collectBlobs, encodeBookState, exportBook, getMetaValue, importBook,
-  observeMetaKeys, picRefsInMeta, setMetaValue, writeChanges,
+  BLOB_GRACE_MS, HISTORY_POOL_KEYS, historyPoolKeys, observeMetaKeys, picRefsInMeta, setMetaValue, writeChanges,
 } from '../src/book/editor/model.js';
 import { BODY_ROOT, attachBody, bodyDoc, bodyDocName, bodyFragment, bodyKeyOf, isBodyKnown, markBodyKnown, onBodyAttached } from '../src/book/editor/bodies.js';
 import {
@@ -338,7 +338,7 @@ test('History: a pair that splits is stored per snapshot (layout.history "split"
   const { ydoc } = importBook(book);
   const layout = ydoc.getMap<unknown>(LAYOUT);
   assert.equal(layout.get('history'), 'split');
-  assert.deepEqual(layout.get('historyPoolKeys'), ['images', 'fonts', 'covers']);
+  assert.deepEqual(historyPoolKeys(ydoc), ['images', 'fonts', 'covers']);
   const out = exportBook(ydoc);
   assert.equal(JSON.stringify(out), expectedOf(book, out));
   assert.equal(JSON.stringify(getMetaValue(ydoc, 'history')), JSON.stringify(readBook(book).book.history));
@@ -349,7 +349,7 @@ test('History: a pair that splits is stored per snapshot (layout.history "split"
   shelf.historyPool = { fonts: shelf.historyPool.fonts, covers: shelf.historyPool.covers, images: shelf.historyPool.images };
   const y2 = importBook(shelf).ydoc;
   assert.equal(y2.getMap(LAYOUT).get('history'), 'split');
-  assert.deepEqual(y2.getMap(LAYOUT).get('historyPoolKeys'), ['fonts', 'covers', 'images']);
+  assert.deepEqual(historyPoolKeys(y2), ['fonts', 'covers', 'images']);
   const out2 = exportBook(y2);
   assert.equal(JSON.stringify(out2), expectedOf(shelf, out2));
   const fresh = new Y.Doc();
@@ -362,7 +362,7 @@ test('History: a pair that splits is stored per snapshot (layout.history "split"
   assert.equal(splitHistory(odd.history, odd.historyPool), null);
   const y3 = importBook(odd).ydoc;
   assert.equal(y3.getMap(LAYOUT).get('history'), 'whole');
-  assert.equal(y3.getMap(LAYOUT).has('historyPoolKeys'), false);
+  assert.equal(historyPoolKeys(y3), null);
   const out3 = exportBook(y3);
   assert.equal(JSON.stringify(out3), expectedOf(odd, out3));
 });
@@ -370,7 +370,8 @@ test('History: a pair that splits is stored per snapshot (layout.history "split"
 test('History: split with no stored pool key order reads in the 1.0 default order (images, fonts, covers; research only when it holds something)', () => {
   const book = withHistory();
   const { ydoc } = importBook(book);
-  ydoc.getMap(LAYOUT).delete('historyPoolKeys');
+  (ydoc.getMap(META).get('history') as Y.Map<unknown>).delete(HISTORY_POOL_KEYS);
+  assert.equal(historyPoolKeys(ydoc), null);
   assert.equal(JSON.stringify(getMetaValue(ydoc, 'historyPool')), JSON.stringify(readBook(book).book.historyPool));
 });
 
@@ -474,13 +475,15 @@ test('collectBlobs keeps every picture a stored value names, in split and whole 
     assert.equal(blobs.size, 3, `${mode}: three distinct pictures stored once`);
     // the live picture leaves the book; History's pooled pictures are named only by History
     setMetaValue(ydoc, 'images', []);
-    assert.equal(collectBlobs(ydoc), 1, `${mode}: only the live picture goes`);
+    const t0 = Date.UTC(2026, 10, 28);
+    assert.equal(collectBlobs(ydoc, t0), 0, `${mode}: the first collect only marks (R17)`);
+    assert.equal(collectBlobs(ydoc, t0 + BLOB_GRACE_MS), 1, `${mode}: a day later only the live picture goes`);
     assert.ok(!blobs.has(shaOf(PIC1)));
     for (const p of [PIC2, PIC3]) {
       assert.ok(blobs.has(shaOf(p)), `${mode}: a picture History names stays`);
       assert.ok(picRefsInMeta(ydoc).has(shaOf(p)));
     }
-    assert.equal(collectBlobs(ydoc), 0);
+    assert.equal(collectBlobs(ydoc, t0 + 3 * BLOB_GRACE_MS), 0);
     const expect = structuredClone(readBook(book).book) as unknown as Rec;
     expect.images = [];
     assert.equal(JSON.stringify(exportBook(ydoc)), JSON.stringify(expect), `${mode}: the export still holds History's pictures`);

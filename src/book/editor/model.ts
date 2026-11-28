@@ -2,7 +2,7 @@ import * as Y from 'yjs';
 import { readBook, type ReadResult } from '../read.js';
 import { attachBody, bodyDoc, bodyEntries, isBodyKnown, markBodyKnown } from './bodies.js';
 import { combineHistory, splitHistory, type StoredEntry } from './historyStore.js';
-import { BLOB_ORIGIN, BLOBS, PIC_REF, isPicRef, packValue, unpackValue } from './pics.js';
+import { BLOB_MARKS, BLOB_ORIGIN, BLOBS, PIC_REF, isPicRef, packValue, unpackValue } from './pics.js';
 import { BookExportError, LAYOUT, MODEL, insertSectionsAt, sectionKeys, sectionPlain } from './sections.js';
 import { LIST, MISSING, absentContainer, applyChange, deepEqual, fromStored, toStored } from './values.js';
 
@@ -16,19 +16,21 @@ import { LIST, MISSING, absentContainer, applyChange, deepEqual, fromStored, toS
      changed since `before` stays.
    - History (`history` + `historyPool`, one pair): when splitHistory takes the pair, `meta.history` is a keyed list
      of the snapshots, each element { id, snap: [{ entry, pool }] }: the snapshot with its own small pool as ONE JSON
-     value, so its pool stand-ins and its pool never get out of step; no `meta.historyPool` is stored, and
-     `layout.historyPoolKeys` holds the pool's own key order (an ordered array: a book synced through the shelf comes
-     back from Postgres jsonb with its pool reordered). The pair is rebuilt on read exactly as 1.0's histPack builds
-     it (historyStore.ts). A pair splitHistory refuses is stored whole, as two JSON values, as before.
-     `layout.history` says which ('split' / 'whole'); the stored shape is what is read (a keyed list map is split).
+     value, so its pool stand-ins and its pool never get out of step; no `meta.historyPool` is stored, and the list
+     map's own field `poolKeys` holds the pool's key order (an ordered array: a book synced through the shelf comes
+     back from Postgres jsonb with its pool reordered; inside the list map, so it is replaced together with the list,
+     ruling R16). The pair is rebuilt on read exactly as 1.0's histPack builds it (historyStore.ts). A pair
+     splitHistory refuses is stored whole, as two JSON values, as before. `layout.history` says which
+     ('split' / 'whole'); the stored shape is what is read (a keyed list map is split).
    - Optional containers (`colour`, `outline`, `bible`, `notebook`, `research`, and the keyed lists inside them) the
      book lacks are made at import, empty and marked `~absent`: they export as absent, and two writers adding the
      first note at once write into one container.
    - the sections (sections.ts: `secs` + `order`, one Y.Map of JSON fields per section; a section whose text is a
      string has its text in its body doc, bodies.ts).
    - `layout` (Y.Map): `keys`, the book's top-level key order (a key no longer in the book is skipped; one added since
-     goes after them, sorted, so every tab exports the same order), `model` 3, `history`, `historyPoolKeys`.
-   - `blobs` (pics.ts): the book's pictures, fonts, cover and research files, each distinct content once.
+     goes after them, sorted, so every tab exports the same order), `model` 3, `history`.
+   - `blobs` (pics.ts): the book's pictures, fonts, cover and research files, each distinct content once, and
+     `blobMarks`, the two-phase collect's marks (collectBlobs).
 
    importBook runs readBook (the one door every book goes through) and refuses a book readBook did not read as 'ok'
    ('newer' or 'failed' must never be saved). exportBook writes book-format v1 back, byte for byte what was imported
@@ -44,11 +46,15 @@ import { LIST, MISSING, absentContainer, applyChange, deepEqual, fromStored, toS
 
 export const META = 'meta';
 export { SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, escKey, BookExportError, fragmentText, sectionPlain } from './sections.js';
-export { BLOBS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
+export { BLOBS, BLOB_MARKS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
 /** `layout.history`: 'split' (one stored element per snapshot) or 'whole' (the pair as two JSON values). */
 export const HISTORY_MODE = 'history';
-/** `layout.historyPoolKeys`: the History pool's own key order, an ordered array of its list names (split mode). */
-export const HISTORY_POOL_KEYS = 'historyPoolKeys';
+/** The field of the split `meta.history` list map that holds the History pool's own key order, an ordered array of
+ *  its list names (ruling R16: inside the list, so a replacement carries its own order and an in-place reorder is an
+ *  edit inside the list it belongs to). */
+export const HISTORY_POOL_KEYS = 'poolKeys';
+/** How long a picture nothing names stays stored after a collect first marks it (collectBlobs, ruling R17). */
+export const BLOB_GRACE_MS = 24 * 60 * 60 * 1000;
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -168,6 +174,17 @@ const sameList = (a: unknown, b: readonly string[]): boolean => Array.isArray(a)
 
 /** A split store: `meta.history` is a keyed list map (one element per snapshot). Anything else is whole mode. */
 const isSplitStore = (h: unknown): h is Y.Map<unknown> => h instanceof Y.Map && h.get(LIST) === true;
+/** The pool key order a split list map holds, or null (none stored: the 1.0 default order is read). */
+const storedPoolKeys = (h: Y.Map<unknown>): string[] | null => {
+  const pk = h.get(HISTORY_POOL_KEYS);
+  return Array.isArray(pk) && pk.every((k) => typeof k === 'string') ? (pk as string[]) : null;
+};
+
+/** The History pool's stored key order (split mode), or null: whole mode, or none stored. */
+export function historyPoolKeys(ydoc: Y.Doc): string[] | null {
+  const h = ydoc.getMap<unknown>(META).get(HISTORY);
+  return isSplitStore(h) ? storedPoolKeys(h) : null;
+}
 
 /** The History pair as stored (pictures still named), each side MISSING when the book has none. */
 function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
@@ -181,9 +198,7 @@ function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
       if (!isStoredEntry(s)) throw new BookExportError('history: a stored snapshot cannot be read');
       return s;
     });
-    const pk = ydoc.getMap<unknown>(LAYOUT).get(HISTORY_POOL_KEYS);
-    const poolKeys = Array.isArray(pk) && pk.every((k) => typeof k === 'string') ? (pk as string[]) : DEFAULT_POOL_KEYS;
-    const { history, historyPool } = combineHistory(entries, poolKeys);
+    const { history, historyPool } = combineHistory(entries, storedPoolKeys(h) ?? DEFAULT_POOL_KEYS);
     return { history, historyPool };
   }
   return {
@@ -194,25 +209,26 @@ function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
 
 /** Write the History pair `a` (the writer's base was `b`). Call inside a transaction.
  *
- *  - In place, whenever the store is split and `a` splits (rulings R12, R14): only the snapshots that changed are
- *    written, through the door, against the writer's base when it splits, else against the store as it is now (a
- *    writer that read the book while it was whole). A new pool key order is one more in-place write
- *    (layout.historyPoolKeys). So two writers who each take a snapshot at once both keep theirs, the first snapshot
- *    after a shelf round trip (a new pool key order) included; the key order itself is one writer's (one JSON value).
+ *  - In place, whenever the store is split and `a` splits (rulings R12, R14, R18): only the snapshots that changed
+ *    are written, through the door. The base is the writer's own (when it splits) or, for a writer that read the
+ *    book while it was whole, the stored snapshots whose ids its base held: a snapshot that reached the doc after
+ *    the writer read its base is not in it, so it stays (what another writer changed since `before` stays). A new
+ *    pool key order is one more edit inside the list map (its `poolKeys` field, R16). So two writers who each take a
+ *    snapshot at once both keep theirs, the first snapshot after a shelf round trip (a new key order) included; the
+ *    key order itself is one writer's (one JSON value).
  *  - A replacement only when the mode changes (split <-> whole): it SETS every key the pair is read from, every time:
- *    meta.history, meta.historyPool, layout.history, and the pool key order in split mode. Two concurrent replacements
- *    set the same keys from the same base, and Yjs settles concurrent sets of a key the same way for every key (by
- *    client id), so the write that wins meta.history wins the others too. A replacement racing an in-place write wins
- *    meta.history (a set beats edits inside the value it replaces) and layout.history (the in-place write never sets
- *    it). A pair value a replacement has no value for is SET to an absent container (it reads as missing), never
- *    deleted: a delete would lose to a concurrent set by the losing writer, leaving its value beside the winner's. The
- *    pool key order is deleted in whole mode: it is read only in split mode, where every split store's writer set it.
+ *    meta.history (in split mode a new list map, its pool key order inside it), meta.historyPool and layout.history.
+ *    These three keys are set ONLY by replacements, always together, so every writer's sets of them have the same
+ *    origins (the last replacement it saw), and Yjs settles them alike: the write that wins meta.history wins the
+ *    other two. A replacement racing in-place writes replaces the list they edited (their edits, the pool key order
+ *    included, go with it); in-place writes set none of the three. A pair value a replacement has no value for is
+ *    SET to an absent container (it reads as missing), never deleted: a delete would lose to a concurrent set.
  *  The stored shape (a keyed list map is split) decides how the pair is read, and agrees with layout.history.
  *
  *  Pictures: a snapshot's pool and the whole-mode pair are named WITHOUT setting stored bytes again (no `fresh`): a
  *  History write would otherwise send every picture it pools, every time (8.3x the blobs budget log in whole mode, the
- *  whole pool per new snapshot in split mode). keepReferencedBlobs keeps those bytes when a concurrent collect drops
- *  them (ruling R13). */
+ *  whole pool per new snapshot in split mode). The two-phase collect (collectBlobs, R17) and keepReferencedBlobs
+ *  (R13) keep those bytes when a collect races the snapshot. */
 function writeHistory(ydoc: Y.Doc, b: Pair, a: Pair): void {
   const meta = ydoc.getMap<unknown>(META);
   const layout = ydoc.getMap<unknown>(LAYOUT);
@@ -221,22 +237,27 @@ function writeHistory(ydoc: Y.Doc, b: Pair, a: Pair): void {
     for (const [k, v] of [[HISTORY, a.h], [HISTORY_POOL, a.p]] as const)
       meta.set(k, v === MISSING ? absentContainer('object') : packValue(ydoc, structuredClone(v), true));
     layout.set(HISTORY_MODE, 'whole');
-    if (layout.has(HISTORY_POOL_KEYS)) layout.delete(HISTORY_POOL_KEYS);
     return;
   }
   const after = wrap(ydoc, sa.entries, true);
   const cur = meta.get(HISTORY);
   if (isSplitStore(cur)) {
     const sb = b.h === MISSING || b.p === MISSING ? null : splitHistory(b.h, b.p);
-    const before = sb ? wrap(ydoc, sb.entries, false) : fromStored(cur);
+    let before: unknown;
+    if (sb) before = wrap(ydoc, sb.entries, false);
+    else {
+      const seen = new Set<unknown>(Array.isArray(b.h) ? b.h.map((e) => (isRec(e) ? e.id : undefined)).filter((id) => typeof id === 'string') : []);
+      before = (fromStored(cur) as Rec[]).filter((el) => seen.has(el.id));
+    }
     applyChange(ydoc, meta, HISTORY, before, after, HISTORY);
-    if (!sameList(layout.get(HISTORY_POOL_KEYS), sa.poolKeys)) layout.set(HISTORY_POOL_KEYS, sa.poolKeys);
+    if (!sameList(cur.get(HISTORY_POOL_KEYS), sa.poolKeys)) cur.set(HISTORY_POOL_KEYS, sa.poolKeys);
     return;
   }
-  meta.set(HISTORY, toStored(ydoc, after, HISTORY));
+  const list = toStored(ydoc, after, HISTORY) as Y.Map<unknown>;
+  list.set(HISTORY_POOL_KEYS, sa.poolKeys);
+  meta.set(HISTORY, list);
   meta.set(HISTORY_POOL, absentContainer('object'));
   layout.set(HISTORY_MODE, 'split');
-  layout.set(HISTORY_POOL_KEYS, sa.poolKeys);
 }
 
 /* ---- import / export ---- */
@@ -345,9 +366,9 @@ export function getMetaValue(ydoc: Y.Doc, key: string): unknown {
 }
 
 /** Run `fn` once after each transaction that changed book values, with the top-level keys whose values it touched, a
- *  change deep inside a value included. `history` and `historyPool` are reported together (they are read as one pair),
- *  also when only `layout.historyPoolKeys` or `layout.history` changed (the pool's key order alone is a change of
- *  `historyPool`). Returns the unsubscribe. */
+ *  change deep inside a value included. `history` and `historyPool` are reported together (they are read as one pair;
+ *  the pool's key order alone, a field of the split list map, is a change of `historyPool`), also when only
+ *  `layout.history` changed. Returns the unsubscribe. */
 export function observeMetaKeys(ydoc: Y.Doc, fn: (keys: Set<string>) => void): () => void {
   const meta = ydoc.getMap<unknown>(META);
   const layout = ydoc.getMap<unknown>(LAYOUT);
@@ -360,7 +381,7 @@ export function observeMetaKeys(ydoc: Y.Doc, fn: (keys: Set<string>) => void): (
         continue;
       }
       if (type === layout) {
-        if (subs.has(HISTORY_POOL_KEYS) || subs.has(HISTORY_MODE)) keys.add(HISTORY);
+        if (subs.has(HISTORY_MODE)) keys.add(HISTORY);
         continue;
       }
       // a type deeper down: the top-level key it sits under, if it sits under META
@@ -425,23 +446,30 @@ export function picRefsInMeta(ydoc: Y.Doc): Set<string> {
   return seen;
 }
 
-/** Keep a picture's bytes while the book names it (ruling R13). When an entry of `blobs` is deleted (by a local
- *  collect, or by a collect another tab or device made, arriving in an update) while a value of the book still names
- *  it (a live value, a split History snapshot's own pool, the whole-mode pair), the entry is set again from the
- *  deletion event's old value, in its own transaction under BLOB_ORIGIN (housekeeping, never a writer's edit).
+/** The second net under the two-phase collect (ruling R13; collectBlobs is the first, R17). When an entry of `blobs`
+ *  is deleted (by a collect here, or one another tab or device made, arriving in an update) while a value of the book
+ *  still names it (a live value, a split History snapshot's own pool, the whole-mode pair), the entry is set again
+ *  from the deletion event's old value, in its own transaction under BLOB_ORIGIN (housekeeping, never a writer's edit).
  *
- *  Why: a collect deletes what nothing names in ITS state. A writer that named the same picture at the same moment
- *  (a snapshot pooling it, a whole-mode History pair that wins) is not in that state, so after the merge the picture
- *  would be named without bytes. The doc that names it sees the delete arrive and still holds the bytes then: Yjs
- *  calls observers before it frees deleted content. The repair is a set the deleter never saw, so it survives, and it
- *  reaches the deleter like any update. Two docs repairing at once set one key twice; Yjs keeps one, and the
- *  overwritten one is an update, not a delete, so no repair answers a repair.
+ *  When it acts: only a doc that, at the moment the delete arrives, both still holds the bytes and names the picture
+ *  can put them back (Yjs calls observers before it frees deleted content). That is the doc of the writer whose name
+ *  the collector did not see. A third tab that hears the delete before that name, or a fresh device that loads the
+ *  name and the delete together, cannot. With the two-phase collect a delete happens only after a picture has stayed
+ *  unnamed in the collector's view for BLOB_GRACE_MS (a day), so this net is needed only when a writer's name stays
+ *  unseen for longer than that (a device away for over a day). The window then lasts until that device next receives
+ *  the delete (it repairs at once, and the repair reaches every doc); if that device's copy is lost before it syncs
+ *  (a private window, cleared storage, a lost device), the bytes are gone.
  *
- *  The window: until the repair arrives, a doc that received the name before the repair (not the delete) reads the
- *  picture as its name. A live picture add does not wait on this: its write sets the bytes itself (pics.ts `fresh`).
+ *  Cost: each guarded doc that names the picture and hears the delete sets it again: N such docs put N times the
+ *  picture's bytes into the relay and device logs (until they compact), though the merged state keeps one entry
+ *  (a repair overwritten by another repair is an update, not a delete, so no repair answers a repair). Every blobs
+ *  delete walks all of meta through fromStored (History included): fine for collects, which are rare.
  *
- *  REQUIRED: the device store installs this on every spine doc it opens (Agora Part 0B, Task 5), for as long as the
- *  doc is open. Returns the unsubscribe. */
+ *  A live picture add does not depend on this: its write sets the bytes itself (pics.ts `fresh`).
+ *
+ *  REQUIRED: the device store installs this on every spine doc it opens (Agora Part 0B, Task 5), BEFORE the doc loads
+ *  from the device and before its first remote update, for as long as the doc is open: a delete applied while unguarded
+ *  cannot be repaired by that doc. Returns the unsubscribe. */
 export function keepReferencedBlobs(ydoc: Y.Doc): () => void {
   const blobs = ydoc.getMap<unknown>(BLOBS);
   const on = (e: Y.YMapEvent<unknown>): void => {
@@ -456,12 +484,39 @@ export function keepReferencedBlobs(ydoc: Y.Doc): () => void {
   return () => blobs.unobserve(on);
 }
 
-/** Let go of every stored picture no value names any more; never one still named anywhere. Returns how many went. */
-export function collectBlobs(ydoc: Y.Doc): number {
+/** The picture collect, in two phases (ruling R17), one transaction under BLOB_ORIGIN:
+ *  - a stored picture no value names is MARKED (`blobMarks`: sha -> `now`, a ms timestamp), not deleted;
+ *  - it is deleted only when it is still unnamed AND its mark is at least BLOB_GRACE_MS (a day) old;
+ *  - a mark whose picture is named again, or whose bytes are gone, is cleared (and every write that names a picture
+ *    clears its mark at once, pics.ts).
+ *  The marks are a spine map, so they are kept with the book on the device and travel to every tab and device like any
+ *  other update: a collect on any of them counts the same day. Two collectors marking at once keep one mark (one
+ *  timestamp), the same on every doc. Why: a collect deletes what nothing names in ITS state, and a writer can name
+ *  the same picture at the same moment (a snapshot pooling it) without the collector seeing it yet. A day's grace lets
+ *  that name arrive first; keepReferencedBlobs covers a name that stays away longer. `now` is injectable for tests.
+ *  Returns how many pictures were deleted. */
+export function collectBlobs(ydoc: Y.Doc, now: number = Date.now()): number {
   const blobs = ydoc.getMap<unknown>(BLOBS);
-  if (!blobs.size) return 0;
+  const marks = ydoc.getMap<unknown>(BLOB_MARKS);
+  if (!blobs.size && !marks.size) return 0;
   const named = picRefsInMeta(ydoc);
-  const gone = Array.from(blobs.keys()).filter((k) => !named.has(k));
-  if (gone.length) ydoc.transact(() => gone.forEach((k) => blobs.delete(k)), BLOB_ORIGIN);
+  const clear = [...marks.keys()].filter((k) => named.has(k) || !blobs.has(k));
+  const mark: string[] = [];
+  const gone: string[] = [];
+  for (const k of blobs.keys()) {
+    if (named.has(k)) continue;
+    const at = marks.get(k);
+    if (typeof at !== 'number' || !Number.isFinite(at)) mark.push(k);
+    else if (now - at >= BLOB_GRACE_MS) gone.push(k);
+  }
+  if (clear.length || mark.length || gone.length)
+    ydoc.transact(() => {
+      clear.forEach((k) => marks.delete(k));
+      mark.forEach((k) => marks.set(k, now));
+      gone.forEach((k) => {
+        blobs.delete(k);
+        marks.delete(k);
+      });
+    }, BLOB_ORIGIN);
   return gone.length;
 }

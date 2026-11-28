@@ -7,7 +7,7 @@ export { toDoc, toText, blockText, blocksText, inlineText, blockCoverage, normal
 export type { ConvertStats, BlockFix } from './convert.js';
 export {
   importBook, exportBook, writeChanges, setMetaValue, getMetaValue, observeMetaKeys, encodeBookState, applyBookState, picRefsInMeta, collectBlobs, keepReferencedBlobs,
-  unwrapBackup, BookImportError, META, HISTORY_MODE, HISTORY_POOL_KEYS,
+  unwrapBackup, BookImportError, META, HISTORY_MODE, HISTORY_POOL_KEYS, BLOB_GRACE_MS, historyPoolKeys,
 } from './model.js';
 export type { ImportResult, TextWarning } from './model.js';
 export {
@@ -21,6 +21,6 @@ export { splitHistory, combineHistory, stableJson, chopSameObj } from './history
 export type { EntryPool, StoredEntry } from './historyStore.js';
 export { importBookV2, exportBookV2, isModelV2OrV1, isV1, migrateSections, packBlobs } from './v2.js';
 export { between, spread, isPosition } from './order.js';
-export { BLOBS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
+export { BLOBS, BLOB_MARKS, BLOB_ORIGIN, PIC_REF, PIC_MIN, isPicRef, picSwapValue, shaOfData, packValue, unpackValue } from './pics.js';
 export { sha256Hex } from './sha256.js';
 export { posToTextOffset, textOffsetToPos } from './positions.js';

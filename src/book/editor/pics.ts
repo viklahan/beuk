@@ -11,6 +11,8 @@ import { sha256Hex } from './sha256.js';
    characters that is canonical base64; anything else stays inline. */
 
 export const BLOBS = 'blobs';
+/** model v3's two-phase collect: sha -> the time (ms) a collect first found the picture unnamed (model.ts collectBlobs). */
+export const BLOB_MARKS = 'blobMarks';
 /** The transaction origin of 2.0's own storage housekeeping (packing, a blob let go): never a writer's edit. */
 export const BLOB_ORIGIN = 'beuk-blobs';
 /** 1.0's PIC_REF / PIC_MIN (BEUK:pics, BEUK:localpics). */
@@ -105,6 +107,11 @@ export function packValue(ydoc: Y.Doc, v: unknown, write: boolean, fresh = false
           if (done) done.add(sha);
           else setInTransaction.set(tr, new Set([sha]));
         }
+      }
+      // a name written again clears the two-phase collect's mark (model v3; a doc with no marks is left as it is)
+      if (ydoc.share.has(BLOB_MARKS)) {
+        const marks = ydoc.getMap<unknown>(BLOB_MARKS);
+        if (marks.has(sha)) marks.delete(sha);
       }
     }
     return PIC_REF + sha;

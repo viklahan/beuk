@@ -7,7 +7,7 @@ import * as Y from 'yjs';
 import { fixturePath } from './book-fixtures.js';
 import { readBook } from '../src/book/read.js';
 import {
-  BLOBS, META, collectBlobs, exportBook, getMetaValue, importBook, isPicRef, packValue, picRefsInMeta, setMetaValue,
+  BLOBS, BLOB_GRACE_MS, META, collectBlobs, exportBook, getMetaValue, importBook, isPicRef, packValue, picRefsInMeta, setMetaValue,
 } from '../src/book/editor/model.js';
 import { sha256Hex } from '../src/book/editor/sha256.js';
 import { fromStored } from '../src/book/editor/values.js';
@@ -138,11 +138,15 @@ test('collectBlobs lets go of what no value names, and never of what History sti
     setMetaValue(y, 'research', undefined);
     setMetaValue(y, 'images', []);
   });
-  assert.equal(collectBlobs(y), 1);
+  // two-phase (ruling R17): the first collect marks what nothing names; one a day later lets it go
+  const t0 = Date.UTC(2026, 10, 28);
+  assert.equal(collectBlobs(y, t0), 0);
+  assert.ok(y.getMap(BLOBS).has(shaTxt), 'marked, not yet deleted');
+  assert.equal(collectBlobs(y, t0 + BLOB_GRACE_MS), 1);
   assert.ok(!y.getMap(BLOBS).has(shaTxt));
   assert.ok(y.getMap(BLOBS).has(shaJpg), 'the History pool still names it');
   assert.ok(picRefsInMeta(y).has(shaJpg));
-  assert.equal(collectBlobs(y), 0);
+  assert.equal(collectBlobs(y, t0 + 3 * BLOB_GRACE_MS), 0);
 });
 
 test('a rewrite of a value holding pictures adds only its names to the update log (20 research files added one by one, then 10 History pool rewrites)', () => {
