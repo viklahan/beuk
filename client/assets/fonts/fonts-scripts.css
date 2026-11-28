@@ -1,5 +1,7 @@
 /* Beuk web fonts, self-hosted: the book's script faces — Amiri (Arabic
-   script) and Noto Serif Devanagari (Hindi) — linked by the studio.
+   script), Noto Serif Devanagari (Hindi) and the Noto Serif faces for
+   Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam and
+   Gurmukhi — linked by the studio.
    Only each family's own script subset: a book's Latin text stays with
    its chosen Latin face, these draw only their script
    (tools/fonts/vendor-script-fonts.mjs; provenance, licences and sha256
@@ -76,4 +78,292 @@
   font-display: swap;
   src: url(notoserifdevanagari/notoserifdevanagari-devanagari-normal-400_500_600_700.woff2) format('woff2');
   unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+/* bengali */
+@font-face {
+  font-family: 'Noto Serif Bengali';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoserifbengali/notoserifbengali-bengali-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+/* bengali */
+@font-face {
+  font-family: 'Noto Serif Bengali';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoserifbengali/notoserifbengali-bengali-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+/* bengali */
+@font-face {
+  font-family: 'Noto Serif Bengali';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoserifbengali/notoserifbengali-bengali-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+/* bengali */
+@font-face {
+  font-family: 'Noto Serif Bengali';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoserifbengali/notoserifbengali-bengali-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+/* tamil */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoseriftamil/notoseriftamil-tamil-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+/* tamil */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoseriftamil/notoseriftamil-tamil-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+/* tamil */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoseriftamil/notoseriftamil-tamil-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+/* tamil */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoseriftamil/notoseriftamil-tamil-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+/* telugu */
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoseriftelugu/notoseriftelugu-telugu-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
+/* telugu */
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoseriftelugu/notoseriftelugu-telugu-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
+/* telugu */
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoseriftelugu/notoseriftelugu-telugu-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
+/* telugu */
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoseriftelugu/notoseriftelugu-telugu-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
+/* gujarati */
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoserifgujarati/notoserifgujarati-gujarati-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+/* gujarati */
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoserifgujarati/notoserifgujarati-gujarati-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+/* gujarati */
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoserifgujarati/notoserifgujarati-gujarati-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+/* gujarati */
+@font-face {
+  font-family: 'Noto Serif Gujarati';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoserifgujarati/notoserifgujarati-gujarati-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+/* kannada */
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoserifkannada/notoserifkannada-kannada-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835;
+}
+/* kannada */
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoserifkannada/notoserifkannada-kannada-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835;
+}
+/* kannada */
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoserifkannada/notoserifkannada-kannada-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835;
+}
+/* kannada */
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoserifkannada/notoserifkannada-kannada-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835;
+}
+/* oriya */
+@font-face {
+  font-family: 'Noto Serif Oriya';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoseriforiya/notoseriforiya-oriya-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC;
+}
+/* oriya */
+@font-face {
+  font-family: 'Noto Serif Oriya';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoseriforiya/notoseriforiya-oriya-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC;
+}
+/* oriya */
+@font-face {
+  font-family: 'Noto Serif Oriya';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoseriforiya/notoseriforiya-oriya-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC;
+}
+/* oriya */
+@font-face {
+  font-family: 'Noto Serif Oriya';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoseriforiya/notoseriforiya-oriya-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC;
+}
+/* malayalam */
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoserifmalayalam/notoserifmalayalam-malayalam-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
+}
+/* malayalam */
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoserifmalayalam/notoserifmalayalam-malayalam-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
+}
+/* malayalam */
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoserifmalayalam/notoserifmalayalam-malayalam-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
+}
+/* malayalam */
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoserifmalayalam/notoserifmalayalam-malayalam-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832;
+}
+/* gurmukhi */
+@font-face {
+  font-family: 'Noto Serif Gurmukhi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(notoserifgurmukhi/notoserifgurmukhi-gurmukhi-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839;
+}
+/* gurmukhi */
+@font-face {
+  font-family: 'Noto Serif Gurmukhi';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(notoserifgurmukhi/notoserifgurmukhi-gurmukhi-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839;
+}
+/* gurmukhi */
+@font-face {
+  font-family: 'Noto Serif Gurmukhi';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(notoserifgurmukhi/notoserifgurmukhi-gurmukhi-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839;
+}
+/* gurmukhi */
+@font-face {
+  font-family: 'Noto Serif Gurmukhi';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(notoserifgurmukhi/notoserifgurmukhi-gurmukhi-normal-400_500_600_700.woff2) format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839;
 }
