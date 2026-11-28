@@ -298,12 +298,18 @@ test('SCRIPT_FONTS: every script face, its languages, the preview\'s range, a le
       const O = FACES.find((x) => x.family === fonts[other]!.family)!;
       assert.ok(!hit(sf.re, O.sample), `${k} does not count ${other}'s U+${O.sample.toString(16)}`);
     }
-    for (const c of [0x41, 0x61, 0x30, 0xe9, 0x2019, 0x200c, 0x25cc]) assert.ok(!hit(sf.re, c), `${k} does not count U+${c.toString(16)}`);
+    // nor the danda and double danda: shared sentence punctuation (Bengali, Gurmukhi, Odia… and Devanagari), they decide no script
+    for (const c of [0x41, 0x61, 0x30, 0xe9, 0x2019, 0x200c, 0x25cc, 0x0964, 0x0965]) assert.ok(!hit(sf.re, c), `${k} does not count U+${c.toString(16)}`);
   }
 });
 
 /* The server's EPUB (the studio's own code, src/book/epub/closure.ts) of a book built from the Hindi fixture. */
 const fixtureBook = (name: string) => JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'epub-parity', 'books', name), 'utf8')).book;
+/** The two sample lines a constructed fixture book's chapters carry ("tester\n\nstyles"). */
+const samplesOf = (b: { sections: { content: string }[] }) => {
+  const [tester, styles] = b.sections.find((s) => s.content)!.content.split('\n\n');
+  return { tester: tester!, styles: styles! };
+};
 function englishBook(passage: string) {
   const b = fixtureBook('hindi.json');
   b.meta.title = 'A Book';
@@ -361,6 +367,26 @@ test('server EPUB: an English book with a Telugu or a Malayalam passage (at leas
   }
   const { files } = await serverEpub(englishBook(TESTER.telu.split(' ')[0]!));
   assert.deepEqual(embedded(files).map((f) => f.path), [], 'one Telugu word is not a Telugu book');
+});
+
+test('server EPUB: a Bengali book full of dandas embeds Noto Serif Bengali and not Noto Serif Devanagari; a Hindi book still embeds Devanagari', async () => {
+  const b = fixtureBook('bengali.json');
+  const t = samplesOf(b);
+  for (const s of b.sections) if (s.content) s.content = `${t.tester}। ${t.styles}।\n\n${t.styles}॥`;
+  const dandas = b.sections.map((s: { content: string }) => (s.content.match(/[।॥]/g) || []).length).reduce((x: number, y: number) => x + y, 0);
+  assert.ok(dandas >= studioScriptFonts.min, `${dandas} dandas: enough to have counted as Devanagari letters`);
+  const bn = await serverEpub(b);
+  assert.deepEqual(bn.notes, []);
+  assertEmbeds(bn.files, 'beng', 'bn + dandas');
+  const hi = await serverEpub(fixtureBook('hindi.json'));
+  assert.deepEqual(hi.notes, []);
+  assertEmbeds(hi.files, 'deva', 'hi');
+  /* every Indic face's range (the preview's, and the embedded face's) carries the danda, so that face draws it;
+     each TTF and WOFF2 maps U+0964/U+0965 to a glyph (cmap read 2026-11-28, .superpowers/script-fonts-report.md) */
+  for (const F of FACES.slice(1)) {
+    const sf = Object.values(studioScriptFonts.fonts).find((x) => x.family === F.family)!;
+    assert.ok(ranges(sf.range).some(([lo, hi2]) => lo <= 0x0964 && hi2 >= 0x0965), `${F.family}: its range carries U+0964–0965`);
+  }
 });
 
 test('server EPUB: a Latin-only book embeds no script face', async () => {
