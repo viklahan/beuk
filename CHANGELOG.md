@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Urdu books in Nastaliq
+
+- **Urdu books now use Nastaliq.** An Urdu book is set in Noto Nastaliq Urdu, the flowing, slanting hand Urdu readers expect, in the preview, the print interior and the EPUB. Its EPUB carries that face with its licence. Before, Urdu books used Amiri, the Naskh face Beuk uses for Arabic.
+- **Arabic and Persian books are unchanged.** Arabic, Persian and Urdu share one script, so the face follows the book's language, not its letters. Arabic and Persian books keep Amiri, and their files are byte for byte what they were. An Arabic-script passage in a book of another language still brings Amiri.
+- **Arabic quoted in an Urdu book is set in Nastaliq too.** An Urdu book carries Nastaliq instead of Amiri, not both. Nastaliq has every Urdu letter, the Urdu digits ۰–۹ and the punctuation ۔ ، ؟ ؛. It has no Quranic annotation marks; in the preview and print those fall back to another face.
+- **More room between lines.** Nastaliq slants down and reaches high and low, so at the usual line spacing one line's strokes touched the next. In the print interior at the default spacing (1.55), we found the strokes overlapping in places. An Urdu book's line spacing is now at least 2, and a book already set looser keeps its own. No other book's spacing changes.
+- **Not verified.** How the print renderer's PDF sets Nastaliq: the renderer image was not rebuilt here. The spacing was measured in Chromium on one Ghalib ghazal, at the 6 × 9 text width. No Urdu reader has checked the result yet.
+
 ## 2026-11-28 — Telugu, Gujarati, Kannada, Odia, Malayalam and Punjabi books
 
 - **Six more book languages.** Telugu (తెలుగు), Gujarati (ગુજરાતી), Kannada (ಕನ್ನಡ), Odia (ଓଡ଼ିଆ), Malayalam (മലയാളം) and Punjabi in Gurmukhi (ਪੰਜਾਬੀ) are book languages now, so Beuk has 45. Project Settings lists them; Punjabi appears as "Punjabi (Gurmukhi)". The EPUB names the book's language in its package and on every page, and the print interior names it too. Auto-Format sets “…” with ‘…’ inside, as the Unicode locale data (CLDR) gives for all six. All six are counted in words.
