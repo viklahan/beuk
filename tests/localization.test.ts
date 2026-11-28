@@ -240,7 +240,18 @@ test('l10n book: every language pack is complete', () => {
 });
 
 test('l10n book: dictation knows exactly the book languages', () => {
-  assert.deepEqual(Object.keys(DICT_LANGS).sort(), [...BOOK_CODES].sort());
+  /* BEUK:book-langs — a book language no browser recogniser is known to take is listed here, with the
+     evidence, never left out silently. Dictation in such a book falls back to the interface language and
+     the popover says so (dictLangInfo's fallback branch, checked below). */
+  const NO_RECOGNISER: Record<string, string> = {
+    as: "Assamese: Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no as-IN, and Google Cloud Speech-to-Text lists as-IN only for its Chirp models; no browser recogniser for it is verified",
+  };
+  for (const c of Object.keys(NO_RECOGNISER)) {
+    assert.ok(LANG_PACKS[c], `NO_RECOGNISER names ${c}, which is not a book language any more`);
+    assert.ok(!DICT_LANGS[c], `${c} has a DICT_LANGS code now: take it off NO_RECOGNISER`);
+  }
+  assert.match(fnNamed('dictLangInfo').getText(sf), /if \(DICT_LANGS\[book\]\)[\s\S]*fallback: true/, 'a book language with no recogniser code falls back to the interface language');
+  assert.deepEqual(Object.keys(DICT_LANGS).sort(), BOOK_CODES.filter((c) => !(c in NO_RECOGNISER)).sort());
   for (const [code, rec] of Object.entries(DICT_LANGS)) assert.match(rec, /^[a-z]{2,3}-[A-Z]{2}$/, `${code} → ${rec} is a recogniser locale`);
 });
 

@@ -29311,7 +29311,9 @@
         "ur":      { name: "Urdu",       native: "اردو",              dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words", rtl: true },
         "hi":      { name: "Hindi",      native: "हिन्दी",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "mr":      { name: "Marathi",    native: "मराठी",            dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "ne":      { name: "Nepali",     native: "नेपाली",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "bn":      { name: "Bengali",    native: "বাংলা",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "as":      { name: "Assamese",   native: "অসমীয়া",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "ta":      { name: "Tamil",      native: "தமிழ்",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "id":      { name: "Indonesian", native: "Bahasa Indonesia", dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "vi":      { name: "Vietnamese", native: "Tiếng Việt",       dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
@@ -29429,13 +29431,32 @@
              is strong only when the Marathi words are fewer than 2 or outnumbered two to one. */
           const MR_WORDS = { "आहे": 1, "आहेत": 1, "आणि": 1, "नाही": 1, "मी": 1, "आम्ही": 1, "त्या": 1, "त्याने": 1, "त्याला": 1, "तिला": 1, "मला": 1, "काय": 1, "म्हणून": 1, "झाले": 1, "झाला": 1, "झाली": 1, "नव्हते": 1, "नव्हता": 1, "नव्हती": 1, "म्हणाला": 1, "म्हणाली": 1, "म्हणाले": 1, "असे": 1 };
           const HI_WORDS = { "है": 1, "हैं": 1, "और": 1, "नहीं": 1, "था": 1, "थी": 1, "थे": 1, "मैं": 1, "हम": 1, "वह": 1, "कि": 1, "को": 1, "से": 1, "में": 1, "भी": 1, "यह": 1, "लेकिन": 1 };
-          let mrN = 0, hiN = 0;
-          for (const w of sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"'()\u2014-]+/)) { if (MR_WORDS[w]) mrN++; else if (HI_WORDS[w]) hiN++; }
+          /* BEUK:book-langs — Nepali (2026-11-28). NE_WORDS holds only words neither Hindi nor Marathi uses
+             (छ / छन् / थियो against है / हैं / था; र / पनि against और / भी): हो and को are everyday Hindi
+             and तर is everyday Marathi, so they are no evidence. None of these words occurs in the Hindi
+             or Marathi interface packs (about 55,000 words) or in the Hindi and Marathi texts the tests
+             read (tests/book-lang-detect.test.ts). Nepali takes the margin Marathi takes — at least 3 of its
+             words and at least twice the larger of the Hindi and Marathi counts — and Hindi is strong only
+             when the Nepali words are fewer than 2 or outnumbered two to one. */
+          const NE_WORDS = { "छ": 1, "छन्": 1, "छैन": 1, "थियो": 1, "थिए": 1, "थिइन्": 1, "थिएन": 1, "भयो": 1, "हुन्छ": 1, "हुन्": 1, "हुने": 1, "भएको": 1, "गरेको": 1, "गरिएको": 1, "रहेको": 1, "गर्न": 1, "गरी": 1, "र": 1, "पनि": 1, "यो": 1, "त्यो": 1, "हामी": 1, "तपाईं": 1, "तपाईँ": 1 };
+          let mrN = 0, hiN = 0, neN = 0;
+          for (const w of sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"'()\u2014-]+/)) { if (MR_WORDS[w]) mrN++; else if (HI_WORDS[w]) hiN++; else if (NE_WORDS[w]) neN++; }
           const dense = share("devanagari") >= 0.55;
+          if (neN >= 3 && neN >= 2 * Math.max(hiN, mrN)) return det("ne", dense);
           if (mrN >= 3 && mrN >= 2 * hiN) return det("mr", dense);
-          return det("hi", dense && (mrN < 2 || hiN >= 2 * mrN));
+          return det("hi", dense && (mrN < 2 || hiN >= 2 * mrN) && (neN < 2 || hiN >= 2 * neN));
         }
-        if (share("bengali") >= 0.3) return det("bn", share("bengali") >= 0.55);
+        if (share("bengali") >= 0.3) {
+          /* BEUK:book-langs — Assamese (2026-11-28) shares the Bengali script but writes r as ৰ (U+09F0)
+             and w as ৱ (U+09F1), letters Bengali does not use; Bengali writes r as র (U+09B0), which
+             Assamese does not. Assamese needs at least 3 of its letters and at least twice the র count;
+             anything less stays Bengali, as it always was, and that Bengali is strong only when the
+             Assamese letters are fewer than 2 or outnumbered two to one. */
+          const asN = countCharsFromSet(sample, "\u09F0\u09F1"), bnN = countCharsFromSet(sample, "\u09B0");
+          const dense = share("bengali") >= 0.55;
+          if (asN >= 3 && asN >= 2 * bnN) return det("as", dense);
+          return det("bn", dense && (asN < 2 || bnN >= 2 * asN));
+        }
         if (share("tamil") >= 0.3) return det("ta", share("tamil") >= 0.55);
         if (share("hebrew") >= 0.3) return det("he", share("hebrew") >= 0.55);
         if (share("greek") >= 0.3) return det("el", share("greek") >= 0.55);
@@ -85150,7 +85171,7 @@
         "nb": "nb-NO", "da": "da-DK", "fi": "fi-FI", "cs": "cs-CZ", "ro": "ro-RO",
         "hu": "hu-HU", "el": "el-GR", "ru": "ru-RU", "uk": "uk-UA", "bg": "bg-BG",
         "sr": "sr-RS", "tr": "tr-TR", "ar": "ar-SA", "fa": "fa-IR", "he": "he-IL",
-        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "bn": "bn-IN", "ta": "ta-IN", "id": "id-ID",
+        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "ne": "ne-NP", "bn": "bn-IN", "ta": "ta-IN", "id": "id-ID",
         "vi": "vi-VN", "th": "th-TH", "ja": "ja-JP", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
         "ko": "ko-KR"
       };
