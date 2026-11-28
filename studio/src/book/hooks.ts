@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import { insertSectionsAt, moveSection, observeMetaKeys, observeSections, removeSection, sectionKeys, sectionPlain, sectionsCount, setMetaValue, META } from '@book/editor/index.js';
 import type { BookV1 } from '@book/schema.js';
 import { useBook, useBookIfAny } from './BookProvider';
+import { allTextArrived, watchBook } from './store';
 
 /* Typed book hooks (step 5 wave 1a, task 2). Every write goes through Yjs:
    - a book setting is a top-level key of the book, held in the Y `meta` map
@@ -65,9 +66,31 @@ export function useMeta<K extends MetaKey>(key: K): MetaValue<K> | undefined {
 
 /* ---- sections ---- */
 
-/** The sections as book format (content as text), for reading. */
-export function sectionsPlain(ydoc: Y.Doc): unknown[] {
-  return sectionKeys(ydoc).map((k, i) => sectionPlain(ydoc, k, `sections[${i}]`));
+/** The sections as book format (content as text), for reading. Strict by default (a chapter whose text has not arrived
+ *  refuses: BookExportError); `display` (R35a): for showing only, such a chapter comes back with its fields, no content,
+ *  and `pending: true`. */
+export function sectionsPlain(ydoc: Y.Doc, opts: { display?: boolean } = {}): unknown[] {
+  return sectionKeys(ydoc).map((k, i) => sectionPlain(ydoc, k, `sections[${i}]`, opts.display ? 'mark' : 'refuse'));
+}
+
+/** True while every chapter's text has arrived in this tab (store.ts allTextArrived), re-read as the book changes (a
+ *  body's arrival is its own transaction). A keystroke in a book that is all here reads nothing. */
+export function useAllArrived(ydoc: Y.Doc | null): boolean {
+  const read = () => !ydoc || allTextArrived(ydoc);
+  const [all, setAll] = useState(read);
+  const now = useRef(all);
+  now.current = all;
+  useEffect(() => {
+    setAll(read());
+    if (!ydoc) return;
+    return watchBook(ydoc, (docKey) => {
+      if (docKey !== '' && now.current) return;
+      const next = read();
+      if (next !== now.current) setAll(next); // (no render at all for a change that leaves it as it was)
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ydoc]);
+  return all;
 }
 
 export type SectionOps = {

@@ -47,7 +47,8 @@ function useArrived(ydoc: Y.Doc | null, index: number | null): boolean {
     const on = (docKey = '') => {
       // a keystroke in a chapter whose text is here changes nothing here (no read per keystroke)
       if (docKey !== '' && now.current) return;
-      setArrived(read());
+      const next = read();
+      if (next !== now.current) setArrived(next); // (no render for a change that leaves it as it was)
     };
     on();
     if (!ydoc) return;

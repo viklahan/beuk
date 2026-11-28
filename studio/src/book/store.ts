@@ -854,6 +854,13 @@ export function allTextArrived(spine: Y.Doc): boolean {
   return sectionKeys(spine).every((k) => textArrived(spine, k));
 }
 
+/** The book of `spine` for DISPLAY only (R35a): book-format v1, except that a chapter whose text has not arrived in
+ *  this tab comes back with its fields, no content, and `pending: true` (exportBook's 'mark'). Never a copy that
+ *  leaves the tab (that is exportOf), never written back. */
+export function displayOf(spine: Y.Doc): Rec {
+  return exportBook(spine, { pending: 'mark' }) as Rec;
+}
+
 /** The book of `spine` as book-format v1, refused as OpenBook.export() refuses it (R22): BookNotArrivedError, writing
  *  nothing, while a chapter's text or a held picture's bytes have not arrived. The one way the studio takes a copy of
  *  the book that leaves this tab (the shelf's save); a spine held outside the store is refused the same way. */
