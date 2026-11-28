@@ -147,6 +147,7 @@ const NESTED: Record<string, Record<string, Spec>> = {
     series: { t: 'string' }, legacyBookIds: { t: 'array' }, castHidden: { t: 'array' },
     titleSource: { t: 'string' }, subtitleSource: { t: 'string' }, authorSource: { t: 'string' },
     rightsMode: { t: 'string' }, ccLicence: { t: 'string' }, firstPublished: { t: 'string' }, editionHolder: { t: 'string' },
+    arcRecipient: { t: 'string' }, // BEUK:arccopy
   },
 };
 

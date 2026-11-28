@@ -8880,6 +8880,28 @@
       };
       Object.keys(ARC_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARC_STRINGS[code]); });
       /* ==== /BEUK:arc ==== */
+      /* ==== BEUK:arccopystrings ==== — an imported advance review copy (BEUK:arccopy): the import report's line for it, with
+         the reader's name and without one (ir.k.arcCopy, ir.k.arcCopyNameless), and the ARC panel's refusal to start an ARC
+         for a book that is itself one (arcp.arcCopyRefused; studio/src/arc/ArcPanel.tsx). English is Claude's, for V to
+         confirm. All 13 packs here (the 12 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md
+         section 11); hi and mr: drafts in BEUK:ui-hi-mr. */
+      const ARCCOPY_STRINGS = {
+        "en": { "ir.k.arcCopy": "This is an advance review copy, prepared for {name}. Its copyright page keeps that line.", "ir.k.arcCopyNameless": "This is an advance review copy, but no line in it says who it was prepared for.", "arcp.arcCopyRefused": "This book is itself an advance review copy, so it can't be sent out as one." },
+        "es": { "ir.k.arcCopy": "Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.", "ir.k.arcCopyNameless": "Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.", "arcp.arcCopyRefused": "Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno." },
+        "fr": { "ir.k.arcCopy": "Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.", "ir.k.arcCopyNameless": "Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.", "arcp.arcCopyRefused": "Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel." },
+        "de": { "ir.k.arcCopy": "Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.", "ir.k.arcCopyNameless": "Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.", "arcp.arcCopyRefused": "Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden." },
+        "it": { "ir.k.arcCopy": "Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.", "ir.k.arcCopyNameless": "Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.", "arcp.arcCopyRefused": "Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale." },
+        "pt": { "ir.k.arcCopy": "Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.", "ir.k.arcCopyNameless": "Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.", "arcp.arcCopyRefused": "Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal." },
+        "nl": { "ir.k.arcCopy": "Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.", "ir.k.arcCopyNameless": "Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.", "arcp.arcCopyRefused": "Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd." },
+        "pl": { "ir.k.arcCopy": "To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.", "ir.k.arcCopyNameless": "To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.", "arcp.arcCopyRefused": "Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego." },
+        "ru": { "ir.k.arcCopy": "Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.", "ir.k.arcCopyNameless": "Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.", "arcp.arcCopyRefused": "Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя." },
+        "tr": { "ir.k.arcCopy": "Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.", "ir.k.arcCopyNameless": "Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.", "arcp.arcCopyRefused": "Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez." },
+        "ar": { "ir.k.arcCopy": "هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.", "ir.k.arcCopyNameless": "هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.", "arcp.arcCopyRefused": "هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة." },
+        "ja": { "ir.k.arcCopy": "これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。", "ir.k.arcCopyNameless": "これは発売前の献本ですが、誰のために用意されたかを示す行がありません。", "arcp.arcCopyRefused": "この本はそれ自体が発売前の献本なので、献本として送ることはできません。" },
+        "zh-Hans": { "ir.k.arcCopy": "这是为 {name} 准备的预发本。它的版权页保留了这一行。", "ir.k.arcCopyNameless": "这是一本预发本，但其中没有哪一行写明它是为谁准备的。", "arcp.arcCopyRefused": "这本书本身就是预发本，所以不能作为预发本发出。" }
+      };
+      Object.keys(ARCCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARCCOPY_STRINGS[code]); });
+      /* ==== /BEUK:arccopystrings ==== */
       /* ==== BEUK:everychapter ==== — Studio 2.0's "Use on every chapter…" (studio/src/chapters/EveryChapter.tsx, everych.ts): one chapter's
          backdrop, drop cap, lead-in or plate fit copied to every other chapter (everych.*: 26 keys). 1.0's own page does not use
          them. All 13 packs (the 12 beside English are drafts for V's sign-off: docs/strings-pending-signoff.md). Every count
@@ -44885,6 +44907,41 @@
       const epubTypes = (el) => epubInAttr(el, "epub:type").toLowerCase().split(/\s+/).filter(Boolean);
       const epubClasses = (el) => epubInAttr(el, "class").split(/\s+/).filter(Boolean);
       const epubTag = (el) => String(el.localName || el.tagName || "").toLowerCase();
+      /* ==== BEUK:arccopy ==== An advance review copy stays one (design 2026-11-28, V's option "B"). Beuk's ARC stamp
+         (src/arc/stamp.ts) gives one reader's copy a line, "Advance Review Copy prepared for <name> (<email>)", first on
+         its copyright page (or on a page of its own when the book has none), and puts the reader's id in the package.
+         The import set Beuk's own copyright page aside and rebuilt it from the book's settings, and read no id, so Beuk
+         was the tool that took the stamp off. An ARC copy is now known by any one of: the id in the package, the stamp's
+         own paragraph, or a paragraph of a copyright page that is the stamp's sentence exactly (the stamp is English by
+         design, ARC ruling F16, so a copy Beuk exported again, whose line is plain text, is still known). Its copyright
+         page is kept as the book's own copyright text, stamp line first (epubPieces); its id becomes meta.arcRecipient,
+         which every EPUB export writes back under the prefix the stamp declares (epubFiles); the report says so
+         (irFinish). Any other EPUB imports exactly as before. */
+      const ARC_OPF_PREFIX = "beuk: https://beuk.studio/ns/arc#"; /* src/arc/stamp.ts ARC_OPF_PREFIX (tests/arc-copy-import.test.ts holds the two equal) */
+      const ARC_META_PROPERTY = "beuk:arc-recipient"; /* src/arc/stamp.ts ARC_META_PROPERTY */
+      const ARC_STAMP_CLASS = "beuk-arc-stamp";
+      /* the stamp's sentence (src/arc/strings.ts "arc.stamp"), the whole paragraph: the name is all before the last " (" */
+      const ARC_STAMP_RE = /^Advance Review Copy prepared for (.+) \((.+)\)$/;
+      /* What says the file is an ARC copy, read from the package and its pages as parsed (each { body, types }), before
+         any page is set aside: null for any other file, else { id, name, body }: the id ("" when the package names
+         none), the reader's name ("" when no line names one) and the page that holds the line (null when none does). */
+      function epubArcCopy(rd, pages) {
+        const id = rd.meta && typeof rd.meta.arcRecipient === "string" ? rd.meta.arcRecipient : "";
+        const all = (el, tag) => Array.prototype.slice.call(el.getElementsByTagName("*")).filter((e) => epubTag(e) === tag);
+        const said = (p) => ARC_STAMP_RE.exec(String(p.textContent || "").replace(/\s+/g, " ").trim());
+        for (const pg of pages) {
+          const p = all(pg.body, "p").find((e) => epubClasses(e).indexOf(ARC_STAMP_CLASS) !== -1);
+          if (!p) continue;
+          const bdi = all(p, "bdi")[0], m = said(p);
+          return { id, name: String(bdi ? bdi.textContent : m ? m[1] : "").trim(), body: pg.body };
+        }
+        for (const pg of pages) {
+          if (pg.types.indexOf("copyright-page") === -1) continue;
+          for (const p of all(pg.body, "p")) { const m = said(p); if (m) return { id, name: m[1].trim(), body: pg.body }; }
+        }
+        return id ? { id, name: "", body: null } : null;
+      }
+      /* ==== /BEUK:arccopy ==== */
       function epubResolve(base, href) {
         const parts = (base ? base.split("/").slice(0, -1) : []).concat(String(href || "").split("#")[0].split("/"));
         const out = [];
@@ -44908,6 +44965,8 @@
         const first = (tag) => { const e = byTag(tag)[0]; return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
         const meta = { title: first("title"), author: first("creator"), language: first("language"),
           beuk: byTag("meta").some((m) => /beuk/i.test(epubInAttr(m, "content")) && /generator/i.test(epubInAttr(m, "name"))) };
+        /* BEUK:arccopy — the ARC reader's id, as Beuk's stamp writes it into the package */
+        { const am = byTag("meta").find((m) => epubInAttr(m, "property") === ARC_META_PROPERTY); const id = am ? am.textContent.trim() : ""; if (id) meta.arcRecipient = id; }
         const manifest = new Map();
         byTag("item").forEach((it) => manifest.set(epubInAttr(it, "id"), { path: epubResolve(opfPath, epubInAttr(it, "href")), type: epubInAttr(it, "media-type"), props: epubInAttr(it, "properties") }));
         const docs = [];
@@ -45456,14 +45515,25 @@
         ir.epubHeads = []; ir.epubSub2 = []; ir.epubNoteOrphans = [];
         /* 1. Every page of the spine, parsed. The pages Beuk builds for itself (the cover, the title pages, the contents) are left out. */
         const pages = [], pageOf = new Map(), titleLines = [];
-        rd.docs.forEach((d) => {
-          if (d.nav) { ir.epubSkipped++; irAside("pages", irTallyDomText(new DOMParser().parseFromString(d.html, "text/html").body, null)); return; }
+        /* BEUK:arccopy — each page parsed first (nothing else happens here), so what says the file is an advance review
+           copy is known before any page is set aside; then each page in order, exactly as before */
+        const parsed = rd.docs.map((d) => {
+          if (d.nav) return null;
           let doc = new DOMParser().parseFromString(d.html, "application/xhtml+xml");
           if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(d.html, "text/html");
           const body = doc.body || doc.getElementsByTagName("body")[0];
-          if (!body) return;
+          if (!body) return null;
           const types = epubTypes(body).concat(Array.prototype.slice.call(body.children).filter((c) => /^(section|article|div)$/.test(epubTag(c))).slice(0, 1).reduce((a, c) => a.concat(epubTypes(c)), []));
-          const skip = types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && (rd.meta.beuk || !!body.querySelector(".copyright")));
+          return { doc, body, types };
+        });
+        const arc = epubArcCopy(rd, parsed.filter(Boolean));
+        if (arc) ir.arcCopy = arc;
+        rd.docs.forEach((d, di) => {
+          if (d.nav) { ir.epubSkipped++; irAside("pages", irTallyDomText(new DOMParser().parseFromString(d.html, "text/html").body, null)); return; }
+          if (!parsed[di]) return;
+          const { doc, body, types } = parsed[di];
+          /* an ARC copy's copyright page is never set aside: it is the copy's own (BEUK:arccopy) */
+          const skip = types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && !arc && (rd.meta.beuk || !!body.querySelector(".copyright")));
           if (skip) { ir.epubSkipped++; irAside("pages", irTallyDomText(body, null)); }
           /* BEUK:titlepage — the title page is left out as a page (Beuk sets its own from the book's details), and its
              lines are read by the rule every format shares for what those details have a place for: the subtitle, the
@@ -45496,7 +45566,8 @@
           else if (head) { pg.title = q(head, ".chapter-title") || q(head, "h1, h2"); pg.subtitle = q(head, ".chapter-subtitle"); const num = pg.label = q(head, ".chapter-number"); if (num) pg.number = parseChapterHeading(num).number || ""; }
           let kindType = null;
           pg.types.forEach((t) => { if (!kindType && EPUBIN_TYPES[t]) kindType = EPUBIN_TYPES[t]; });
-          if (pg.types.indexOf("copyright-page") !== -1) kindType = { kind: "front", type: "copyright", title: "Copyright" };
+          /* BEUK:arccopy — the page the stamp added to a book with no copyright page is that book's copyright page */
+          if (pg.types.indexOf("copyright-page") !== -1 || (arc && arc.body === pg.body)) kindType = { kind: "front", type: "copyright", title: "Copyright" };
           if (!kindType && pg.title) { const m = MATTER_HEADINGS[normHeading(pg.title)] || (normHeading(pg.title).indexOf("also by") === 0 ? { kind: "back", type: "alsoby", title: "Also by the Author" } : null); if (m) kindType = m; }
           if (!kindType && (head || pdiv)) kindType = pdiv ? EPUBIN_TYPES.part : EPUBIN_TYPES.chapter;
           pg.kindType = kindType;
@@ -45606,6 +45677,8 @@
           const pieces = epubPieces(rd, ir);
           const identity = { title: rd.meta.title, author: rd.meta.author, subtitle: "", via: "epub" };
           replaceBodyChapters(pieces, name, identity);
+          /* BEUK:arccopy — the ARC reader's id is the book's own now: every EPUB export of it writes the id back */
+          if (ir.arcCopy && ir.arcCopy.id) state.meta.arcRecipient = ir.arcCopy.id;
           const det = detectLanguageInText(pieces.map((p) => (p.body || []).join("\n")).join("\n"));
           offerDetectedLanguage(det);
           /* BEUK:epubcover — the EPUB's own cover becomes the book's cover */
@@ -47628,6 +47701,8 @@
         });
         if (ir.frontmatter) irAside("details", ir.frontmatter);
         if (ir.frontmatter) add({ kind: "frontmatter", group: "book", where: { secId: null, label: "" }, before: irClip(ir.frontmatter, 140), after: "", reversible: false, why: "source", data: {} });
+        /* BEUK:arccopy — an advance review copy says what it is, and who it was prepared for when a line names them */
+        if (ir.arcCopy) { const cp = state.sections.find((s) => s.type === "copyright"); add({ kind: "arcCopy", group: "book", where: { secId: cp ? cp.id : null, label: cp ? secName(cp) : "" }, before: "", after: "", reversible: false, why: "source", data: { name: ir.arcCopy.name } }); }
         /* Language and book details: what changed on the credit. */
         const pre = ir.pre.meta;
         if (det && det.code) {
@@ -48037,6 +48112,7 @@
           case "mdImage": return t("ir.k.mdImage", { n: d.n });
           case "mammoth": return t("ir.k.mammoth", { message: d.message }) + (d.n > 1 ? " ×" + d.n : "");
           case "frontmatter": return t("ir.k.frontmatter");
+          case "arcCopy": return d.name ? t("ir.k.arcCopy", { name: d.name }) : t("ir.k.arcCopyNameless"); /* BEUK:arccopy */
           case "language": return t("ir.k.language", { lang: (LANG_PACKS[d.code] ? langPack(d.code).native : d.code), via: t("ir.via." + d.via) }) + " — " + t("ir.lang." + d.status);
           case "meta": if (d.cleared) return t("ir.k.metaCleared", { field: t("ir.f." + d.field), value: d.prev }); /* BEUK:importmeta */
             return t("ir.k.meta", { field: t("ir.f." + d.field), value: it.after }) +
@@ -54138,8 +54214,10 @@
         const tocTarget = epubTocTarget((plan.find((p) => !p.plate && p.section.type === "toc") || {}).file);
         const spine = plan.map((p) => '    <itemref idref="' + p.id + '"/>')
           .concat(tocTarget.navInSpine ? ['    <itemref idref="nav" linear="no"/>'] : []);
+        /* BEUK:arccopy — an advance review copy keeps its reader's id, under the prefix Beuk's stamp declares; any other book's package is as it was */
+        const arcId = typeof m.arcRecipient === "string" ? m.arcRecipient.trim() : "";
         const opf =
-          '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="pub-id" version="3.0" xml:lang="' + esc(m.language) + '">\n' +
+          '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="pub-id" version="3.0" xml:lang="' + esc(m.language) + '"' + (arcId ? ' prefix="' + esc(ARC_OPF_PREFIX) + '"' : "") + '>\n' +
           '  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
           '    <dc:identifier id="pub-id">' + esc(m.isbn ? "urn:isbn:" + m.isbn.replace(/[^0-9Xx]/g, "") : m.bookId) + "</dc:identifier>\n" +
           "    <dc:title>" + esc(m.title) + "</dc:title>\n" +
@@ -54152,6 +54230,7 @@
           '    <meta property="dcterms:modified">' + modified + "</meta>\n" +
           (state.cover ? '    <meta name="cover" content="cover-image"/>\n' : "") +
           a11yMetaBlock(files) +
+          (arcId ? '    <meta property="' + ARC_META_PROPERTY + '">' + esc(arcId) + "</meta>\n" : "") +
           "  </metadata>\n" +
           "  <manifest>\n" + manifest.join("\n") + "\n  </manifest>\n" +
           '  <spine toc="ncx"' + (isRtlLang(m.language) ? ' page-progression-direction="rtl"' : "") + ">\n" + spine.join("\n") + "\n  </spine>\n" +
@@ -88981,6 +89060,9 @@
         "arcp.sendWhy.refused": "मेल सर्वर ने उसे स्वीकार नहीं किया",
         "arcp.pastH": "इस किताब के पिछले ARC",
         "arcp.datesBad": "आज या उसके बाद की तारीखें चुनें, और साइन अप 400 दिनों के भीतर बंद हों।",
+        "ir.k.arcCopy": "यह {name} के लिए तैयार की गई रिलीज़ से पहले की प्रति है। इसके कॉपीराइट पेज पर वह पंक्ति बनी रहती है।",
+        "ir.k.arcCopyNameless": "यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।",
+        "arcp.arcCopyRefused": "यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।",
         "everych.open": "हर अध्याय पर लागू करें…",
         "everych.title": "इस अध्याय की सेटिंग्स हर अध्याय पर लागू करें",
         "everych.scope": "हर अध्याय का मतलब है किताब के मुख्य हिस्से का हर सेक्शन, भाग-विभाजकों को छोड़कर। जो अध्याय एक्सपोर्ट में शामिल नहीं हैं, वे भी बदलेंगे। शुरुआती पन्ने और आखिरी पन्ने नहीं बदलेंगे।",
@@ -92085,6 +92167,9 @@
         "arcp.sendWhy.refused": "मेल सर्व्हरने तो स्वीकारला नाही",
         "arcp.pastH": "या पुस्तकाचे आधीचे ARC",
         "arcp.datesBad": "आजपासून पुढच्या तारखा निवडा; नोंदणी बंद होण्याची तारीख 400 दिवसांच्या आत असावी.",
+        "ir.k.arcCopy": "ही {name} यांच्यासाठी तयार केलेली प्रकाशनापूर्वीची प्रत आहे. तिच्या कॉपीराइट पानावर ती ओळ तशीच राहते.",
+        "ir.k.arcCopyNameless": "ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.",
+        "arcp.arcCopyRefused": "हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.",
         "everych.open": "प्रत्येक प्रकरणाला लावा…",
         "everych.title": "या प्रकरणाची सेटिंग्ज प्रत्येक प्रकरणाला लावा",
         "everych.scope": "प्रत्येक प्रकरण म्हणजे पुस्तकाच्या मुख्य भागातील भाग-विभाजक सोडून प्रत्येक विभाग. एक्सपोर्टमध्ये समाविष्ट नसलेली प्रकरणेही बदलतात. सुरुवातीची पाने आणि शेवटची पाने बदलत नाहीत.",

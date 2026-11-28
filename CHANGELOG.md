@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — An imported advance review copy stays one
+
+- **Beuk no longer takes the stamp off.** When you import an advance review copy (ARC) that Beuk stamped for one reader, its copyright page comes in as the book's own copyright text: the line "Advance Review Copy prepared for …" first, then the rest of the page as the file has it. Before, Beuk set the page aside and rebuilt it from your settings, so the line was gone. When the stamp was on a page of its own (a book with no copyright page), that line becomes the copyright page.
+- **The reader's id comes too.** The id the stamp put in the file is kept with the book, and every EPUB you export of it writes the id back. Print, Word, Markdown, HTML and the reading copy show the line, because it is the copyright page's own text.
+- **The import report says so.** "This is an advance review copy, prepared for [name]. Its copyright page keeps that line." When the file names a reader's id but no line names the reader, the report says that too.
+- **Every other import is unchanged.** An EPUB that is not an ARC copy imports exactly as before. The line can still be edited like any text on your copyright page: Beuk never removes it for you, but it is your book.
+- **15 languages.** The three new lines are English (Claude's, for V to confirm) and unsigned drafts in the 14 other interface languages.
+
 ## 2026-11-28 — Word prints your own copyright page
 
 - **Fixed: Word replaced your own copyright page.** When your copyright page has words of your own (ones you wrote, or ones your manuscript brought in), the EPUB, the print interior, Markdown and HTML print those words. The Word export printed Beuk's generated copyright page instead. Word now prints your own copyright page text like every other export, under the same "Copyright" heading. If your copyright page has no words of its own, Word prints the generated page, byte for byte as before.

@@ -622,9 +622,9 @@ describe('its words in every language', () => {
   const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).slice().sort().join(' ');
   const KEYS = Object.keys(E).filter((k) => k.startsWith('arcp.'));
 
-  it('73 arcp.* keys in each of the 15 packs, with English\'s placeholders, none empty, none still English, none says "exchange"', () => {
-    // 59 (Task 8) + 15 new − arcp.linkHidden (final fix wave)
-    expect(KEYS.length).toBe(73);
+  it('74 arcp.* keys in each of the 15 packs, with English\'s placeholders, none empty, none still English, none says "exchange"', () => {
+    // 59 (Task 8) + 15 new − arcp.linkHidden (final fix wave) + arcp.arcCopyRefused (ARC copy import, 2026-11-28)
+    expect(KEYS.length).toBe(74);
     expect(KEYS).not.toContain('arcp.linkHidden');
     expect(meta.order.length).toBe(15);
     for (const code of meta.order) {
