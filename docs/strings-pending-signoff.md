@@ -5527,3 +5527,148 @@ Points worth a look:
 - **zh-Hans** 简体中文: `一张图片`
 - **hi** हिन्दी: `एक चित्र`
 - **mr** मराठी: `एक चित्र`
+
+### Fix round 1: 7 more keys (2026-11-28)
+
+Ruling R35. While a chapter's text has not arrived in this tab: a display shows the book with that chapter marked
+(`next.arrivingShort`, the contents page's entry) or says so once (`next.arriving`); a count made without it says it is
+partial (`next.partial`: insights, goals, History's word count); a writer action that changes several chapters (structure
+and chapter operations, Use on every chapter, autoformat) and History's actions are refused with `next.notArrivedWait`;
+the shelf save that waits says why after a moment (`next.shelfWaits`). An error boundary around the studio's main
+panels says `next.panelFailed` with one button, `next.panelRetry`. Same places as the keys above (after
+`next.notArrivedPicture`, in all 15 packs). **English is Claude's wording. All 14 other languages are UNSIGNED drafts
+written by Claude by hand** (generated into the packs and this list from one table, so they match byte for byte).
+
+Points worth a look:
+
+- "Arriving" / "on its way": each pack's word of motion toward the tab (llegando, en route, unterwegs, in arrivo, a
+  chegar, onderweg, w drodze, в пути, ulaşıyor, في الطريق, 届いている途中, 传来, पहुँच रहा, पोहोचत); `next.arrivingShort`
+  follows a title in a list, so it is lower case where the pack allows.
+- `next.panelFailed` never says "error": the book is safe, only a panel did not draw.
+- `next.panelRetry` takes the form of each pack's other buttons.
+
+#### `next.arriving`
+
+- **en** (source): Still arriving in this tab: {what}.
+- **es** Español: `Aún llegando a esta pestaña: {what}.`
+- **fr** Français: `Encore en route vers cet onglet : {what}.`
+- **de** Deutsch: `Noch unterwegs zu diesem Tab: {what}.`
+- **it** Italiano: `Ancora in arrivo in questa scheda: {what}.`
+- **pt** Português: `Ainda a chegar a este separador: {what}.`
+- **nl** Nederlands: `Nog onderweg naar dit tabblad: {what}.`
+- **pl** Polski: `Wciąż w drodze do tej karty: {what}.`
+- **ru** Русский: `Ещё в пути в эту вкладку: {what}.`
+- **tr** Türkçe: `Bu sekmeye hâlâ ulaşıyor: {what}.`
+- **ar** العربية: `لا يزال في الطريق إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `このタブにまだ届いている途中です：{what}。`
+- **zh-Hans** 简体中文: `仍在传到这个标签页：{what}。`
+- **hi** हिन्दी: `अभी इस टैब में पहुँच रहा है: {what}।`
+- **mr** मराठी: `अजून या टॅबमध्ये पोहोचत आहे: {what}.`
+
+#### `next.arrivingShort`
+
+- **en** (source): arriving…
+- **es** Español: `llegando…`
+- **fr** Français: `en route…`
+- **de** Deutsch: `unterwegs…`
+- **it** Italiano: `in arrivo…`
+- **pt** Português: `a chegar…`
+- **nl** Nederlands: `onderweg…`
+- **pl** Polski: `w drodze…`
+- **ru** Русский: `в пути…`
+- **tr** Türkçe: `ulaşıyor…`
+- **ar** العربية: `في الطريق…`
+- **ja** 日本語: `届いている途中…`
+- **zh-Hans** 简体中文: `正在传来…`
+- **hi** हिन्दी: `पहुँच रहा है…`
+- **mr** मराठी: `पोहोचत आहे…`
+
+#### `next.partial`
+
+- **en** (source): Counted without what is still arriving in this tab: {what}.
+- **es** Español: `Contado sin lo que aún está llegando a esta pestaña: {what}.`
+- **fr** Français: `Compté sans ce qui est encore en route vers cet onglet : {what}.`
+- **de** Deutsch: `Gezählt ohne das, was noch zu diesem Tab unterwegs ist: {what}.`
+- **it** Italiano: `Contato senza ciò che è ancora in arrivo in questa scheda: {what}.`
+- **pt** Português: `Contado sem o que ainda está a chegar a este separador: {what}.`
+- **nl** Nederlands: `Geteld zonder wat nog onderweg is naar dit tabblad: {what}.`
+- **pl** Polski: `Policzono bez tego, co wciąż jest w drodze do tej karty: {what}.`
+- **ru** Русский: `Подсчитано без того, что ещё в пути в эту вкладку: {what}.`
+- **tr** Türkçe: `Bu sekmeye hâlâ ulaşmakta olanlar olmadan sayıldı: {what}.`
+- **ar** العربية: `حُسب دون ما لا يزال في الطريق إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `このタブにまだ届いていないものを除いて数えています：{what}。`
+- **zh-Hans** 简体中文: `统计时未包括仍在传到这个标签页的内容：{what}。`
+- **hi** हिन्दी: `इस टैब में अभी पहुँच रहे हिस्से के बिना गिना गया: {what}।`
+- **mr** मराठी: `या टॅबमध्ये अजून पोहोचत असलेल्या भागाशिवाय मोजले: {what}.`
+
+#### `next.notArrivedWait`
+
+- **en** (source): Part of this book has not arrived in this tab yet: {what}. Try again once it has.
+- **es** Español: `Parte de este libro aún no ha llegado a esta pestaña: {what}. Inténtalo de nuevo cuando haya llegado.`
+- **fr** Français: `Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Réessayez quand elle sera là.`
+- **de** Deutsch: `Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Versuchen Sie es erneut, sobald er da ist.`
+- **it** Italiano: `Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Riprova quando sarà arrivata.`
+- **pt** Português: `Parte deste livro ainda não chegou a este separador: {what}. Tente de novo quando tiver chegado.`
+- **nl** Nederlands: `Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Probeer het opnieuw zodra het er is.`
+- **pl** Polski: `Część tej książki jeszcze nie dotarła do tej karty: {what}. Spróbuj ponownie, gdy dotrze.`
+- **ru** Русский: `Часть этой книги ещё не пришла в эту вкладку: {what}. Попробуйте ещё раз, когда она придёт.`
+- **tr** Türkçe: `Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Ulaştığında yeniden deneyin.`
+- **ar** العربية: `لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. حاول مرة أخرى حين يصل.`
+- **ja** 日本語: `この本の一部がまだこのタブに届いていません：{what}。届いてからもう一度お試しください。`
+- **zh-Hans** 简体中文: `本书的一部分还没有到达这个标签页：{what}。等它到达后再试。`
+- **hi** हिन्दी: `इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। उसके पहुँचने पर फिर से कोशिश करें।`
+- **mr** मराठी: `या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. तो पोहोचल्यावर पुन्हा प्रयत्न करा.`
+
+#### `next.shelfWaits`
+
+- **en** (source): The shelf save waits for part of this book to arrive in this tab: {what}.
+- **es** Español: `El guardado en tu estantería espera a que llegue a esta pestaña parte de este libro: {what}.`
+- **fr** Français: `L’enregistrement sur votre étagère attend qu’une partie de ce livre arrive dans cet onglet : {what}.`
+- **de** Deutsch: `Das Speichern im Regal wartet, bis ein Teil dieses Buches in diesem Tab angekommen ist: {what}.`
+- **it** Italiano: `Il salvataggio sullo scaffale aspetta che una parte di questo libro arrivi in questa scheda: {what}.`
+- **pt** Português: `A gravação na sua estante espera que parte deste livro chegue a este separador: {what}.`
+- **nl** Nederlands: `Het opslaan op uw boekenplank wacht tot een deel van dit boek in dit tabblad is aangekomen: {what}.`
+- **pl** Polski: `Zapis na półce czeka, aż część tej książki dotrze do tej karty: {what}.`
+- **ru** Русский: `Сохранение на полку ждёт, пока часть этой книги придёт в эту вкладку: {what}.`
+- **tr** Türkçe: `Raf kaydı, bu kitabın bir kısmının bu sekmeye ulaşmasını bekliyor: {what}.`
+- **ar** العربية: `ينتظر الحفظ على رفّك وصول جزء من هذا الكتاب إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `本棚への保存は、この本の一部がこのタブに届くのを待っています：{what}。`
+- **zh-Hans** 简体中文: `书架保存正在等待本书的一部分到达这个标签页：{what}。`
+- **hi** हिन्दी: `शेल्फ़ पर सेव, इस किताब के एक हिस्से के इस टैब में पहुँचने का इंतज़ार कर रहा है: {what}।`
+- **mr** मराठी: `शेल्फवरील सेव्ह, या पुस्तकाचा काही भाग या टॅबमध्ये पोहोचण्याची वाट पाहत आहे: {what}.`
+
+#### `next.panelFailed`
+
+- **en** (source): This part of the studio could not be shown just now. Your book is safe on this device.
+- **es** Español: `Esta parte del estudio no se pudo mostrar ahora. Tu libro está a salvo en este dispositivo.`
+- **fr** Français: `Cette partie du studio n’a pas pu s’afficher pour le moment. Votre livre est en sécurité sur cet appareil.`
+- **de** Deutsch: `Dieser Teil des Studios konnte gerade nicht angezeigt werden. Ihr Buch ist auf diesem Gerät sicher.`
+- **it** Italiano: `Questa parte dello studio non si è potuta mostrare ora. Il tuo libro è al sicuro su questo dispositivo.`
+- **pt** Português: `Esta parte do estúdio não pôde ser mostrada agora. O seu livro está seguro neste dispositivo.`
+- **nl** Nederlands: `Dit deel van de studio kon nu niet worden getoond. Uw boek is veilig op dit apparaat.`
+- **pl** Polski: `Tej części studia nie udało się teraz pokazać. Twoja książka jest bezpieczna na tym urządzeniu.`
+- **ru** Русский: `Эту часть студии сейчас не удалось показать. Ваша книга в безопасности на этом устройстве.`
+- **tr** Türkçe: `Stüdyonun bu bölümü şu anda gösterilemedi. Kitabınız bu cihazda güvende.`
+- **ar** العربية: `تعذّر عرض هذا الجزء من الاستوديو الآن. كتابك في أمان على هذا الجهاز.`
+- **ja** 日本語: `スタジオのこの部分を今は表示できませんでした。本はこのデバイスに安全に保存されています。`
+- **zh-Hans** 简体中文: `工作室的这一部分暂时无法显示。你的书在这台设备上是安全的。`
+- **hi** हिन्दी: `स्टूडियो का यह हिस्सा अभी दिखाया नहीं जा सका। आपकी किताब इस डिवाइस पर सुरक्षित है।`
+- **mr** मराठी: `स्टुडिओचा हा भाग आत्ता दाखवता आला नाही. तुमचे पुस्तक या डिव्हाइसवर सुरक्षित आहे.`
+
+#### `next.panelRetry`
+
+- **en** (source): Show it again
+- **es** Español: `Mostrarla de nuevo`
+- **fr** Français: `L’afficher à nouveau`
+- **de** Deutsch: `Erneut anzeigen`
+- **it** Italiano: `Mostrala di nuovo`
+- **pt** Português: `Mostrar de novo`
+- **nl** Nederlands: `Opnieuw tonen`
+- **pl** Polski: `Pokaż ponownie`
+- **ru** Русский: `Показать снова`
+- **tr** Türkçe: `Yeniden göster`
+- **ar** العربية: `اعرضه مرة أخرى`
+- **ja** 日本語: `もう一度表示`
+- **zh-Hans** 简体中文: `再次显示`
+- **hi** हिन्दी: `फिर से दिखाएँ`
+- **mr** मराठी: `पुन्हा दाखवा`
