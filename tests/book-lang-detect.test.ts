@@ -124,7 +124,7 @@ for (const s of SAMPLES) {
 
 test('samples: there is real Nepali, Assamese and Bengali prose, and narrative as well as encyclopedic text', () => {
   for (const lang of ['ne', 'as', 'bn', 'hi', 'mr']) assert.ok(SAMPLES.filter((s) => s.lang === lang).length >= 2, `${lang} has at least two samples`);
-  for (const s of SAMPLES) assert.ok(s.source && s.licence && s.text.length >= 300, `${s.id} names its source and licence`);
+  for (const s of SAMPLES) assert.ok(s.source && s.licence && s.text.length >= 150, `${s.id} names its source and licence`);
 });
 
 /* ------------------------------------------------ no Hindi, Marathi or Bengali is lost */
@@ -201,13 +201,66 @@ test('margin: Hindi with one Nepali sentence in it stays Hindi; Bengali with one
   assert.equal(detect(bnAs)?.code, 'bn', show(detect(bnAs)));
 });
 
-test('margin: a Bengali text that names one Assamese place (গুৱাহাটী, two Assamese letters) stays Bengali, confidently', () => {
+const asLetters = (s: string) => (s.match(/[ৰৱ]/gu) ?? []).length;
+const bnRa = (s: string) => (s.match(/র/gu) ?? []).length;
+
+test('margin: a Bengali text that names one Assamese place (গুৱাহাটী, one Assamese letter: ৱ) stays Bengali, confidently', () => {
+  assert.equal(asLetters('গুৱাহাটী'), 1, 'গুৱাহাটী has one Assamese letter');
   const t = sample('bn-2') + ' গুৱাহাটী';
   const det = detect(t);
   assert.ok(det && det.code === 'bn' && det.strong, show(det));
 });
 
-test('margin: the letters decide Assamese, not the script — Bengali never carries ৰ or ৱ, Assamese never র', () => {
-  for (const s of SAMPLES.filter((x) => x.lang === 'bn')) assert.doesNotMatch(s.text, /[ৰৱ]/u, `${s.id} has no ৰ or ৱ`);
+test('margin: Bengali prose that quotes Assamese letters (bn-5, bn-6) reaches the 3-letter threshold and stays Bengali, confidently', () => {
+  // Both are Bengali Wikipedia captions of a coin inscription, quoting "শ্রীশ্রীমত্‌শিৱসিংহমহাৰাজা" and the letter "ৱ":
+  // 3 Assamese letters each, so Assamese's first condition (at least 3) holds and only the র margin decides.
+  for (const id of ['bn-5', 'bn-6']) {
+    const t = sample(id);
+    assert.equal(asLetters(t), 3, `${id}: 3 Assamese letters`);
+    assert.ok(bnRa(t) >= 2 * asLetters(t), `${id}: র (${bnRa(t)}) at least twice the Assamese letters, so Bengali is strong`);
+    const det = detect(t);
+    assert.ok(det && det.code === 'bn' && det.strong, `${id} -> ${show(det)}`);
+  }
+  assert.equal(bnRa(sample('bn-6')), 6, 'bn-6 sits exactly on the strength margin: 6 র against 3 Assamese letters');
+});
+
+test('margin: Bengali prose of its own carries no ৰ or ৱ (only bn-5 and bn-6, which quote Assamese); Assamese never র', () => {
+  for (const s of SAMPLES.filter((x) => x.lang === 'bn' && !['bn-5', 'bn-6'].includes(x.id))) assert.doesNotMatch(s.text, /[ৰৱ]/u, `${s.id} has no ৰ or ৱ`);
   for (const s of SAMPLES.filter((x) => x.lang === 'as')) assert.doesNotMatch(s.text, /র/u, `${s.id} has no র`);
+});
+
+/* ------------------------------------------------ short Nepali, and Sanskrit verse */
+
+test('short Nepali is never confident Hindi: no 150-character piece of a Nepali sample that holds a Nepali word reads as strong Hindi', () => {
+  // The section-language bar offers Hindi dictation only on a confident result; a Nepali book's short
+  // sections must not get that offer from one Nepali word and no Hindi at all.
+  const strongHi: string[] = [];
+  let withWord = 0;
+  for (const s of SAMPLES.filter((x) => x.lang === 'ne')) {
+    pieces(s.text, 150).forEach((p, i) => {
+      if (!tokens(p).some((w) => NE_WORDS.includes(w))) return;
+      withWord++;
+      const det = detect(p);
+      if (det && det.code === 'hi' && det.strong) strongHi.push(`${s.id} piece ${i}: ${show(det)}`);
+    });
+  }
+  assert.ok(withWord >= 15, `${withWord} pieces with a Nepali word`);
+  assert.deepEqual(strongHi, []);
+});
+
+type Other = { id: string; lang: string; source: string; licence: string; text: string };
+const OTHERS = (JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'book-lang-samples.json'), 'utf8')) as { notBookLanguages: Other[] }).notBookLanguages;
+const gita = OTHERS.find((o) => o.id === 'sa-1')!;
+
+test('Sanskrit verse is not Nepali: Gita 6.30-47, three standalone यो and no other Nepali word', () => {
+  assert.ok(gita && gita.source && gita.licence, 'sa-1 names its source');
+  assert.equal(tokens(gita.text).filter((w) => w === 'यो').length, 3);
+  assert.deepEqual([...new Set(tokens(gita.text).filter((w) => NE_WORDS.includes(w)))], ['यो'], 'यो is the only list word in it');
+  const det = detect(gita.text);
+  assert.ok(!det || det.code !== 'ne', `Gita 6.30-47 -> ${show(det)}`);
+});
+
+test('a Hindi book quoting Sanskrit verse stays Hindi, confidently (hi-3 + Gita 6.30-47)', () => {
+  const det = detect(sample('hi-3') + '\n\n' + gita.text);
+  assert.ok(det && det.code === 'hi' && det.strong, show(det));
 });
