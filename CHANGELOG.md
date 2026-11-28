@@ -4,6 +4,15 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Nepali and Assamese books
+
+- **Two more book languages.** Nepali (नेपाली) and Assamese (অসমীয়া) are book languages now, so Beuk has 39. Project Settings lists both. The EPUB names the book's language in its package and on every page, and Auto-Format sets “…” with ‘…’ inside, as the Unicode locale data (CLDR) gives for both. Both are counted in words.
+- **Recognised on import.** A manuscript in Devanagari is read as Nepali when its commonest words are Nepali ones that Hindi and Marathi never use (छ, थियो, र, पनि and others), at least three of them and twice as many as the Hindi or Marathi words. A manuscript in the Bengali script is read as Assamese when it writes ৰ and ৱ, two letters Bengali does not use, at least three of them and twice as many as Bengali's র. Anything less stays Hindi or Bengali, as before.
+- **Hindi, Marathi and Bengali are unchanged.** The studio's Hindi and Marathi wording, its ARC wording, its Hindi test book and its Hindi, Marathi and Bengali sample texts were read by the detector before and after: 7,571 pieces, the same answer for every one.
+- **Faces.** A Nepali book carries Noto Serif Devanagari, as Hindi and Marathi books do. Assamese, like Bengali, has no embedded face yet and is set in the reader's own fonts.
+- **Dictation.** Nepali dictation asks the browser for Nepali (ne-NP). No browser is known to take Assamese, so dictation in an Assamese book uses the studio's language and says so, as it does for any book language without a recogniser.
+- **Not verified.** Nepali dictation in a real browser; Nepali and Assamese detection on whole manuscripts beyond the sourced samples the tests read (Wikipedia, and stories by Bezbaroa, Tagore and Premchand); print.
+
 ## 2026-11-28 — Advance copies that look like Beuk
 
 - **Reader emails in Beuk's own style.** Every advance-copy email now leads with the book: its title, then who wrote it. The code sits in one large box, and each email has a single button ("Enter your code", "Open your copy") instead of web addresses pasted into the text. "Not you?" and "No more email from" the author are short links at the bottom. Beuk's faint "b" sits behind the card, as on the founding invitation; mail apps that don't show pictures show the plain card. The plain-text part of each email still carries every full address.
