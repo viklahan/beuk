@@ -87424,9 +87424,10 @@
       });
 
       /* ==== BEUK:next-strings ==== */
-      /* The 22 interface strings Beuk 2.0's studio added (step 6 folded them into this catalog): the text-warning and
-         refused-mark notes, the "snapshot gone" / "book replaced" notes, and "Themes for every book" (the per-account
-         theme list, plan 2026-11-02). English is final text; every other language is a DRAFT translation, NOT approved:
+      /* The 26 interface strings Beuk 2.0's studio added (step 6 folded them into this catalog): the text-warning and
+         refused-mark notes, the "snapshot gone" / "book replaced" notes, "Themes for every book" (the per-account
+         theme list, plan 2026-11-02), and the "not arrived in this tab yet" notes (Agora Part 0B, Task 7: a chapter's
+         text on its way from another tab; an export refused until it is here). English is final text; every other language is a DRAFT translation, NOT approved:
          V signs off each one (docs/strings-pending-signoff.md). The Plural twin follows 1.0's {n} !== 1 rule (t() with n);
          pl / ru / ar word their twin so one form fits every count. */
       Object.assign(UI_STRINGS.en, {
@@ -87451,7 +87452,11 @@
         "next.themes.deviceSuffix": " (this device)",
         "next.themes.conflict": "“{name}” was changed on another device too. Both are kept: this device’s version is named “(this device)”.",
         "next.themes.full": "Themes for every book holds at most 200 themes. Remove one, then keep “{name}” again.",
-        "next.themes.refused": "“{name}” could not be kept with your account, so it stays on this device."
+        "next.themes.refused": "“{name}” could not be kept with your account, so it stays on this device.",
+        "next.bodyNotArrived": "This chapter’s text has not arrived in this tab yet. It opens for writing as soon as it does.",
+        "next.notArrived": "Part of this book has not arrived in this tab yet: {what}. Nothing was exported — try again in a moment.",
+        "next.notArrivedStamp": "Part of this book has not arrived in this tab yet: {what}. This download was not stamped as yours.",
+        "next.notArrivedPicture": "a picture"
       });
       Object.assign(UI_STRINGS.es, {
         "next.textWarning": "{n} carácter dañado en «{chapter}» no pudo conservarse y se convirtió en �.",
@@ -87475,7 +87480,11 @@
         "next.themes.deviceSuffix": " (este dispositivo)",
         "next.themes.conflict": "«{name}» también se cambió en otro dispositivo. Se conservan ambos: la versión de este dispositivo se llama «(este dispositivo)».",
         "next.themes.full": "«Temas para todos los libros» admite como máximo 200 temas. Quita uno y vuelve a guardar «{name}».",
-        "next.themes.refused": "«{name}» no se pudo guardar en tu cuenta, así que se queda solo en este dispositivo."
+        "next.themes.refused": "«{name}» no se pudo guardar en tu cuenta, así que se queda solo en este dispositivo.",
+        "next.bodyNotArrived": "El texto de este capítulo aún no ha llegado a esta pestaña. Podrás escribir en él en cuanto llegue.",
+        "next.notArrived": "Parte de este libro aún no ha llegado a esta pestaña: {what}. No se exportó nada — inténtalo de nuevo en un momento.",
+        "next.notArrivedStamp": "Parte de este libro aún no ha llegado a esta pestaña: {what}. Esta descarga no se selló como tuya.",
+        "next.notArrivedPicture": "una imagen"
       });
       Object.assign(UI_STRINGS.fr, {
         "next.textWarning": "{n} caractère illisible dans « {chapter} » n’a pas pu être conservé et est devenu �.",
@@ -87499,7 +87508,11 @@
         "next.themes.deviceSuffix": " (cet appareil)",
         "next.themes.conflict": "« {name} » a aussi été modifié sur un autre appareil. Les deux sont gardés : la version de cet appareil s’appelle « (cet appareil) ».",
         "next.themes.full": "« Thèmes pour tous les livres » contient 200 thèmes au maximum. Retirez-en un, puis gardez de nouveau « {name} ».",
-        "next.themes.refused": "« {name} » n’a pas pu être gardé avec votre compte ; il reste sur cet appareil."
+        "next.themes.refused": "« {name} » n’a pas pu être gardé avec votre compte ; il reste sur cet appareil.",
+        "next.bodyNotArrived": "Le texte de ce chapitre n’est pas encore arrivé dans cet onglet. Vous pourrez y écrire dès qu’il sera là.",
+        "next.notArrived": "Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Rien n’a été exporté — réessayez dans un instant.",
+        "next.notArrivedStamp": "Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Ce téléchargement n’a pas été tamponné à votre nom.",
+        "next.notArrivedPicture": "une image"
       });
       Object.assign(UI_STRINGS.de, {
         "next.textWarning": "{n} beschädigtes Zeichen in „{chapter}“ konnte nicht erhalten werden und wurde zu �.",
@@ -87523,7 +87536,11 @@
         "next.themes.deviceSuffix": " (dieses Gerät)",
         "next.themes.conflict": "Thema „{name}“ wurde auch auf einem anderen Gerät geändert. Beide bleiben erhalten: Die Version dieses Geräts heißt „(dieses Gerät)“.",
         "next.themes.full": "„Themen für alle Bücher“ fasst höchstens 200 Themen. Entfernen Sie eines, und behalten Sie dann „{name}“ erneut.",
-        "next.themes.refused": "Thema „{name}“ konnte nicht mit Ihrem Konto gespeichert werden und bleibt deshalb nur auf diesem Gerät."
+        "next.themes.refused": "Thema „{name}“ konnte nicht mit Ihrem Konto gespeichert werden und bleibt deshalb nur auf diesem Gerät.",
+        "next.bodyNotArrived": "Der Text dieses Kapitels ist in diesem Tab noch nicht angekommen. Sobald er da ist, können Sie darin schreiben.",
+        "next.notArrived": "Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Es wurde nichts exportiert — versuchen Sie es gleich noch einmal.",
+        "next.notArrivedStamp": "Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Dieser Download wurde nicht als Ihrer gestempelt.",
+        "next.notArrivedPicture": "ein Bild"
       });
       Object.assign(UI_STRINGS.it, {
         "next.textWarning": "{n} carattere danneggiato in «{chapter}» non ha potuto essere conservato ed è diventato �.",
@@ -87547,7 +87564,11 @@
         "next.themes.deviceSuffix": " (questo dispositivo)",
         "next.themes.conflict": "«{name}» è stato cambiato anche su un altro dispositivo. Restano entrambi: la versione di questo dispositivo si chiama «(questo dispositivo)».",
         "next.themes.full": "«Temi per ogni libro» ne contiene al massimo 200. Rimuovine uno, poi conserva di nuovo «{name}».",
-        "next.themes.refused": "«{name}» non si è potuto conservare con il tuo account, quindi resta solo su questo dispositivo."
+        "next.themes.refused": "«{name}» non si è potuto conservare con il tuo account, quindi resta solo su questo dispositivo.",
+        "next.bodyNotArrived": "Il testo di questo capitolo non è ancora arrivato in questa scheda. Potrai scriverci appena arriva.",
+        "next.notArrived": "Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Non è stato esportato nulla — riprova tra un momento.",
+        "next.notArrivedStamp": "Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Questo download non è stato timbrato come tuo.",
+        "next.notArrivedPicture": "un’immagine"
       });
       Object.assign(UI_STRINGS.pt, {
         "next.textWarning": "{n} carácter danificado em «{chapter}» não pôde ser mantido e passou a �.",
@@ -87571,7 +87592,11 @@
         "next.themes.deviceSuffix": " (este dispositivo)",
         "next.themes.conflict": "«{name}» também foi alterado noutro dispositivo. Ficam ambos: a versão deste dispositivo chama-se «(este dispositivo)».",
         "next.themes.full": "«Temas para todos os livros» guarda no máximo 200 temas. Remova um e volte a guardar «{name}».",
-        "next.themes.refused": "«{name}» não pôde ser guardado na sua conta, por isso fica só neste dispositivo."
+        "next.themes.refused": "«{name}» não pôde ser guardado na sua conta, por isso fica só neste dispositivo.",
+        "next.bodyNotArrived": "O texto deste capítulo ainda não chegou a este separador. Poderá escrever nele assim que chegar.",
+        "next.notArrived": "Parte deste livro ainda não chegou a este separador: {what}. Nada foi exportado — tente de novo daqui a pouco.",
+        "next.notArrivedStamp": "Parte deste livro ainda não chegou a este separador: {what}. Esta transferência não foi carimbada como sua.",
+        "next.notArrivedPicture": "uma imagem"
       });
       Object.assign(UI_STRINGS.nl, {
         "next.textWarning": "{n} beschadigd teken in „{chapter}” kon niet worden behouden en werd �.",
@@ -87595,7 +87620,11 @@
         "next.themes.deviceSuffix": " (dit apparaat)",
         "next.themes.conflict": "„{name}” is ook op een ander apparaat gewijzigd. Beide blijven bewaard: de versie van dit apparaat heet „(dit apparaat)”.",
         "next.themes.full": "„Thema's voor elk boek” bevat hooguit 200 thema's. Verwijder er een en bewaar „{name}” daarna opnieuw.",
-        "next.themes.refused": "„{name}” kon niet bij uw account worden bewaard, dus blijft het op dit apparaat."
+        "next.themes.refused": "„{name}” kon niet bij uw account worden bewaard, dus blijft het op dit apparaat.",
+        "next.bodyNotArrived": "De tekst van dit hoofdstuk is nog niet in dit tabblad aangekomen. U kunt erin schrijven zodra hij er is.",
+        "next.notArrived": "Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Er is niets geëxporteerd — probeer het zo opnieuw.",
+        "next.notArrivedStamp": "Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Deze download is niet als de uwe gestempeld.",
+        "next.notArrivedPicture": "een afbeelding"
       });
       Object.assign(UI_STRINGS.pl, {
         "next.textWarning": "{n} uszkodzony znak w „{chapter}” nie mógł zostać zachowany i zamienił się w �.",
@@ -87619,7 +87648,11 @@
         "next.themes.deviceSuffix": " (to urządzenie)",
         "next.themes.conflict": "Motyw „{name}” zmieniono też na innym urządzeniu. Zachowano oba: wersja z tego urządzenia nazywa się „(to urządzenie)”.",
         "next.themes.full": "„Motywy dla każdej książki” mogą liczyć najwyżej 200 motywów. Usuń jeden, a potem zachowaj „{name}” ponownie.",
-        "next.themes.refused": "Motywu „{name}” nie udało się zachować na twoim koncie, więc zostaje tylko na tym urządzeniu."
+        "next.themes.refused": "Motywu „{name}” nie udało się zachować na twoim koncie, więc zostaje tylko na tym urządzeniu.",
+        "next.bodyNotArrived": "Tekst tego rozdziału jeszcze nie dotarł do tej karty. Pisanie w nim będzie możliwe, gdy tylko dotrze.",
+        "next.notArrived": "Część tej książki jeszcze nie dotarła do tej karty: {what}. Nic nie zostało wyeksportowane — spróbuj ponownie za chwilę.",
+        "next.notArrivedStamp": "Część tej książki jeszcze nie dotarła do tej karty: {what}. To pobranie nie zostało oznaczone jako twoje.",
+        "next.notArrivedPicture": "obraz"
       });
       Object.assign(UI_STRINGS.ru, {
         "next.textWarning": "{n} повреждённый символ в «{chapter}» не удалось сохранить, и он превратился в �.",
@@ -87643,7 +87676,11 @@
         "next.themes.deviceSuffix": " (это устройство)",
         "next.themes.conflict": "Тема «{name}» была изменена и на другом устройстве. Сохранены обе: версия с этого устройства называется «(это устройство)».",
         "next.themes.full": "В «Темах для каждой книги» помещается не больше 200 тем. Удалите одну, затем сохраните «{name}» снова.",
-        "next.themes.refused": "Тему «{name}» не удалось сохранить в вашем аккаунте, поэтому она остаётся только на этом устройстве."
+        "next.themes.refused": "Тему «{name}» не удалось сохранить в вашем аккаунте, поэтому она остаётся только на этом устройстве.",
+        "next.bodyNotArrived": "Текст этой главы ещё не пришёл в эту вкладку. Писать в нём можно будет, как только он придёт.",
+        "next.notArrived": "Часть этой книги ещё не пришла в эту вкладку: {what}. Ничего не экспортировано — попробуйте ещё раз через минуту.",
+        "next.notArrivedStamp": "Часть этой книги ещё не пришла в эту вкладку: {what}. Эта загрузка не отмечена как ваша.",
+        "next.notArrivedPicture": "изображение"
       });
       Object.assign(UI_STRINGS.tr, {
         "next.textWarning": "“{chapter}” içindeki {n} bozuk karakter korunamadı ve � oldu.",
@@ -87667,7 +87704,11 @@
         "next.themes.deviceSuffix": " (bu cihaz)",
         "next.themes.conflict": "“{name}” başka bir cihazda da değiştirildi. İkisi de saklandı: bu cihazın sürümünün adı “(bu cihaz)”.",
         "next.themes.full": "“Her kitap için temalar” en fazla 200 tema tutar. Birini kaldırın, sonra “{name}” temasını yeniden saklayın.",
-        "next.themes.refused": "“{name}” hesabınızla saklanamadı, bu yüzden yalnızca bu cihazda kalıyor."
+        "next.themes.refused": "“{name}” hesabınızla saklanamadı, bu yüzden yalnızca bu cihazda kalıyor.",
+        "next.bodyNotArrived": "Bu bölümün metni henüz bu sekmeye ulaşmadı. Ulaşır ulaşmaz içine yazabilirsiniz.",
+        "next.notArrived": "Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Hiçbir şey dışa aktarılmadı — birazdan yeniden deneyin.",
+        "next.notArrivedStamp": "Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Bu indirme sizin adınıza damgalanmadı.",
+        "next.notArrivedPicture": "bir görsel"
       });
       Object.assign(UI_STRINGS.ar, {
         "next.textWarning": "{n} حرف تالف في «{chapter}» تعذّر حفظه وصار �.",
@@ -87691,7 +87732,11 @@
         "next.themes.deviceSuffix": " (هذا الجهاز)",
         "next.themes.conflict": "السمة «{name}» تغيّرت على جهاز آخر أيضًا. حُفظت النسختان: تحمل نسخة هذا الجهاز اسم «(هذا الجهاز)».",
         "next.themes.full": "تتّسع «سمات لكل كتاب» لـ 200 سمة على الأكثر. أزل واحدة، ثم احتفظ بـ«{name}» مرة أخرى.",
-        "next.themes.refused": "تعذّر حفظ السمة «{name}» مع حسابك، لذا تبقى على هذا الجهاز فقط."
+        "next.themes.refused": "تعذّر حفظ السمة «{name}» مع حسابك، لذا تبقى على هذا الجهاز فقط.",
+        "next.bodyNotArrived": "لم يصل نص هذا الفصل إلى علامة التبويب هذه بعد. يمكنك الكتابة فيه حالما يصل.",
+        "next.notArrived": "لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. لم يُصدَّر شيء — حاول مرة أخرى بعد لحظة.",
+        "next.notArrivedStamp": "لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. لم يُختم هذا التنزيل باسمك.",
+        "next.notArrivedPicture": "صورة"
       });
       Object.assign(UI_STRINGS.ja, {
         "next.textWarning": "「{chapter}」の壊れた文字 {n} 個を保持できず、� になりました。",
@@ -87715,7 +87760,11 @@
         "next.themes.deviceSuffix": " （このデバイス）",
         "next.themes.conflict": "「{name}」は別のデバイスでも変更されました。両方とも保存してあります。このデバイスの版の名前は「（このデバイス）」です。",
         "next.themes.full": "「すべての本で使うテーマ」には最大 200 件まで保存できます。1 件削除してから、「{name}」をもう一度保存してください。",
-        "next.themes.refused": "「{name}」をアカウントに保存できなかったため、このデバイスにのみ残ります。"
+        "next.themes.refused": "「{name}」をアカウントに保存できなかったため、このデバイスにのみ残ります。",
+        "next.bodyNotArrived": "この章の本文はまだこのタブに届いていません。届きしだい書けるようになります。",
+        "next.notArrived": "この本の一部がまだこのタブに届いていません：{what}。何も書き出されていません。少ししてからもう一度お試しください。",
+        "next.notArrivedStamp": "この本の一部がまだこのタブに届いていません：{what}。このダウンロードには、あなたのものである刻印が付いていません。",
+        "next.notArrivedPicture": "画像"
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "next.textWarning": "“{chapter}”中有 {n} 个损坏的字符无法保留，已变成 �。",
@@ -87739,7 +87788,11 @@
         "next.themes.deviceSuffix": " (这台设备)",
         "next.themes.conflict": "“{name}”在另一台设备上也被更改了。两份都已保留：这台设备的版本名为“(这台设备)”。",
         "next.themes.full": "“适用于每本书的主题”最多容纳 200 个主题。请移除一个，然后再次保留“{name}”。",
-        "next.themes.refused": "“{name}”无法保存到你的账户，因此只留在这台设备上。"
+        "next.themes.refused": "“{name}”无法保存到你的账户，因此只留在这台设备上。",
+        "next.bodyNotArrived": "本章的正文还没有到达这个标签页。一到达就可以在其中写作。",
+        "next.notArrived": "本书的一部分还没有到达这个标签页：{what}。没有导出任何内容——请稍后再试。",
+        "next.notArrivedStamp": "本书的一部分还没有到达这个标签页：{what}。这次下载没有盖上你的作者印记。",
+        "next.notArrivedPicture": "一张图片"
       });
       /* ==== /BEUK:next-strings ==== */
       /* ==== BEUK:ui-hi-mr ==== Hindi and Marathi interface packs, every key of UI_STRINGS.en (drafts awaiting V's
@@ -90860,7 +90913,11 @@
         "next.themes.deviceSuffix": " (यह डिवाइस)",
         "next.themes.conflict": "“{name}” दूसरे डिवाइस पर भी बदली गई। दोनों रखी गई हैं: इस डिवाइस वाले संस्करण का नाम “(यह डिवाइस)” है।",
         "next.themes.full": "“हर किताब के लिए थीम” में ज़्यादा से ज़्यादा 200 थीम रह सकती हैं। एक हटाएँ, फिर “{name}” को दोबारा रखें।",
-        "next.themes.refused": "“{name}” आपके अकाउंट के साथ नहीं रखी जा सकी, इसलिए यह इसी डिवाइस पर रहेगी।"
+        "next.themes.refused": "“{name}” आपके अकाउंट के साथ नहीं रखी जा सकी, इसलिए यह इसी डिवाइस पर रहेगी।",
+        "next.bodyNotArrived": "इस अध्याय का पाठ अभी इस टैब में नहीं पहुँचा है। जैसे ही पहुँचेगा, आप इसमें लिख सकेंगे।",
+        "next.notArrived": "इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। कुछ भी एक्सपोर्ट नहीं किया गया — थोड़ी देर में फिर से कोशिश करें।",
+        "next.notArrivedStamp": "इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। इस डाउनलोड पर आपके नाम की मुहर नहीं लगी।",
+        "next.notArrivedPicture": "एक चित्र"
       };
       UI_STRINGS["mr"] = {
         "top.signIn": "साइन इन करा",
@@ -93977,7 +94034,11 @@
         "next.themes.deviceSuffix": " (हे डिव्हाइस)",
         "next.themes.conflict": "“{name}” दुसऱ्या डिव्हाइसवरही बदलली गेली. दोन्ही ठेवल्या आहेत: या डिव्हाइसवरच्या आवृत्तीचे नाव “(हे डिव्हाइस)” आहे.",
         "next.themes.full": "“प्रत्येक पुस्तकासाठी थीम” मध्ये जास्तीत जास्त 200 थीम ठेवता येतात. एखादी काढा, मग “{name}” पुन्हा ठेवा.",
-        "next.themes.refused": "“{name}” तुमच्या अकाउंटसोबत ठेवता आली नाही, म्हणून ती या डिव्हाइसवरच राहते."
+        "next.themes.refused": "“{name}” तुमच्या अकाउंटसोबत ठेवता आली नाही, म्हणून ती या डिव्हाइसवरच राहते.",
+        "next.bodyNotArrived": "या प्रकरणाचा मजकूर अजून या टॅबमध्ये पोहोचलेला नाही. तो पोहोचताच तुम्ही त्यात लिहू शकाल.",
+        "next.notArrived": "या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. काहीही एक्सपोर्ट केले नाही — थोड्या वेळाने पुन्हा प्रयत्न करा.",
+        "next.notArrivedStamp": "या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. या डाउनलोडवर तुमच्या नावाचा शिक्का लागला नाही.",
+        "next.notArrivedPicture": "एक चित्र"
       };
       /* ==== /BEUK:ui-hi-mr ==== */
       const BETA_TOKENS_KEY = "beuk.betaTokens.v1";

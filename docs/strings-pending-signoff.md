@@ -5423,3 +5423,107 @@ Points worth a look:
 - **zh-Hans** 简体中文: `暂不`
 - **hi** हिन्दी: `अभी नहीं`
 - **mr** मराठी: `आत्ता नको`
+
+## 12. Part of the book has not arrived in this tab (4 keys, 2026-11-28)
+
+Agora Part 0B, Task 7. A book is a spine plus one document per chapter; another tab's new chapter can reach this tab
+spine first, its text a moment later. Until the text is here the chapter is read-only (no editor: a write into a text
+that has not arrived would merge with the real one when it comes), and a copy of the book that leaves the tab (a
+backup, a Word download's authorship stamp, the shelf's save) is refused or waits — never an empty chapter, never a
+picture that is only its name. The keys sit in `client/index.html` in the `BEUK:next-strings` block, after
+`next.themes.refused`, in all 13 packs there; Hindi and Marathi in the `BEUK:ui-hi-mr` block after `next.themes.refused`
+too. **English is Claude's wording (the plan gives none). All 14 other languages are UNSIGNED drafts written by Claude by
+hand** (no translation service or API was called): not approved, not read by a native speaker.
+
+What each one is:
+
+- `next.bodyNotArrived`: the quiet note on the desk in place of the editor (`studio/src/book/Desk.tsx`, `#bodyNotArrived`).
+- `next.notArrived`: the toast when Export a backup is refused (`studio/src/book/BookProvider.tsx`); `{what}` lists what
+  is missing, each chapter by its title (`side.untitled` when it has none), each picture by its name.
+- `next.notArrivedStamp`: the toast when a Word download's authorship stamp is not sent for that reason (1.0's
+  `authorshipStampDesk` sends no stamp when the book cannot be read); `{what}` as above.
+- `next.notArrivedPicture`: what `{what}` says for a picture without a name.
+
+Points worth a look:
+
+- "Arrived in this tab": the text is on its way from another tab of this browser, not lost. Each draft keeps that
+  sense (llegado, arrivé, angekommen, arrivato, chegou, aangekomen, dotarł, пришёл, ulaşmadı, يصل, 届いて, 到达, पहुँचा,
+  पोहोचलेला); the tab is each pack's word in `next.bookReplaced` (ar: *علامة التبويب هذه*).
+- `{what}` is a plain list (", "), no quotes: a title is the writer's own words.
+- The stamp: *sellar / tamponner / stempeln / timbrare / carimbar / stempelen / oznaczyć / отметить / damgalamak / ختم /
+  刻印 / 印记 / मुहर / शिक्का*. If a pack has a fixed word for the authorship stamp elsewhere, that one should win.
+- Address forms as each pack's other `next.*` strings: *tú* (es), *tu* (it), *vous* (fr), *Sie* (de), the third person (pt),
+  *u* (nl), the second person (pl, impersonal in `next.bodyNotArrived`), *вы* (ru), *siz* (tr), ar second person, ja polite, zh
+  *你*, आप (hi), तुम्ही (mr).
+
+#### `next.bodyNotArrived`
+
+- **en** (source): This chapter’s text has not arrived in this tab yet. It opens for writing as soon as it does.
+- **es** Español: `El texto de este capítulo aún no ha llegado a esta pestaña. Podrás escribir en él en cuanto llegue.`
+- **fr** Français: `Le texte de ce chapitre n’est pas encore arrivé dans cet onglet. Vous pourrez y écrire dès qu’il sera là.`
+- **de** Deutsch: `Der Text dieses Kapitels ist in diesem Tab noch nicht angekommen. Sobald er da ist, können Sie darin schreiben.`
+- **it** Italiano: `Il testo di questo capitolo non è ancora arrivato in questa scheda. Potrai scriverci appena arriva.`
+- **pt** Português: `O texto deste capítulo ainda não chegou a este separador. Poderá escrever nele assim que chegar.`
+- **nl** Nederlands: `De tekst van dit hoofdstuk is nog niet in dit tabblad aangekomen. U kunt erin schrijven zodra hij er is.`
+- **pl** Polski: `Tekst tego rozdziału jeszcze nie dotarł do tej karty. Pisanie w nim będzie możliwe, gdy tylko dotrze.`
+- **ru** Русский: `Текст этой главы ещё не пришёл в эту вкладку. Писать в нём можно будет, как только он придёт.`
+- **tr** Türkçe: `Bu bölümün metni henüz bu sekmeye ulaşmadı. Ulaşır ulaşmaz içine yazabilirsiniz.`
+- **ar** العربية: `لم يصل نص هذا الفصل إلى علامة التبويب هذه بعد. يمكنك الكتابة فيه حالما يصل.`
+- **ja** 日本語: `この章の本文はまだこのタブに届いていません。届きしだい書けるようになります。`
+- **zh-Hans** 简体中文: `本章的正文还没有到达这个标签页。一到达就可以在其中写作。`
+- **hi** हिन्दी: `इस अध्याय का पाठ अभी इस टैब में नहीं पहुँचा है। जैसे ही पहुँचेगा, आप इसमें लिख सकेंगे।`
+- **mr** मराठी: `या प्रकरणाचा मजकूर अजून या टॅबमध्ये पोहोचलेला नाही. तो पोहोचताच तुम्ही त्यात लिहू शकाल.`
+
+#### `next.notArrived`
+
+- **en** (source): Part of this book has not arrived in this tab yet: {what}. Nothing was exported — try again in a moment.
+- **es** Español: `Parte de este libro aún no ha llegado a esta pestaña: {what}. No se exportó nada — inténtalo de nuevo en un momento.`
+- **fr** Français: `Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Rien n’a été exporté — réessayez dans un instant.`
+- **de** Deutsch: `Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Es wurde nichts exportiert — versuchen Sie es gleich noch einmal.`
+- **it** Italiano: `Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Non è stato esportato nulla — riprova tra un momento.`
+- **pt** Português: `Parte deste livro ainda não chegou a este separador: {what}. Nada foi exportado — tente de novo daqui a pouco.`
+- **nl** Nederlands: `Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Er is niets geëxporteerd — probeer het zo opnieuw.`
+- **pl** Polski: `Część tej książki jeszcze nie dotarła do tej karty: {what}. Nic nie zostało wyeksportowane — spróbuj ponownie za chwilę.`
+- **ru** Русский: `Часть этой книги ещё не пришла в эту вкладку: {what}. Ничего не экспортировано — попробуйте ещё раз через минуту.`
+- **tr** Türkçe: `Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Hiçbir şey dışa aktarılmadı — birazdan yeniden deneyin.`
+- **ar** العربية: `لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. لم يُصدَّر شيء — حاول مرة أخرى بعد لحظة.`
+- **ja** 日本語: `この本の一部がまだこのタブに届いていません：{what}。何も書き出されていません。少ししてからもう一度お試しください。`
+- **zh-Hans** 简体中文: `本书的一部分还没有到达这个标签页：{what}。没有导出任何内容——请稍后再试。`
+- **hi** हिन्दी: `इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। कुछ भी एक्सपोर्ट नहीं किया गया — थोड़ी देर में फिर से कोशिश करें।`
+- **mr** मराठी: `या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. काहीही एक्सपोर्ट केले नाही — थोड्या वेळाने पुन्हा प्रयत्न करा.`
+
+#### `next.notArrivedStamp`
+
+- **en** (source): Part of this book has not arrived in this tab yet: {what}. This download was not stamped as yours.
+- **es** Español: `Parte de este libro aún no ha llegado a esta pestaña: {what}. Esta descarga no se selló como tuya.`
+- **fr** Français: `Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Ce téléchargement n’a pas été tamponné à votre nom.`
+- **de** Deutsch: `Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Dieser Download wurde nicht als Ihrer gestempelt.`
+- **it** Italiano: `Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Questo download non è stato timbrato come tuo.`
+- **pt** Português: `Parte deste livro ainda não chegou a este separador: {what}. Esta transferência não foi carimbada como sua.`
+- **nl** Nederlands: `Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Deze download is niet als de uwe gestempeld.`
+- **pl** Polski: `Część tej książki jeszcze nie dotarła do tej karty: {what}. To pobranie nie zostało oznaczone jako twoje.`
+- **ru** Русский: `Часть этой книги ещё не пришла в эту вкладку: {what}. Эта загрузка не отмечена как ваша.`
+- **tr** Türkçe: `Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Bu indirme sizin adınıza damgalanmadı.`
+- **ar** العربية: `لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. لم يُختم هذا التنزيل باسمك.`
+- **ja** 日本語: `この本の一部がまだこのタブに届いていません：{what}。このダウンロードには、あなたのものである刻印が付いていません。`
+- **zh-Hans** 简体中文: `本书的一部分还没有到达这个标签页：{what}。这次下载没有盖上你的作者印记。`
+- **hi** हिन्दी: `इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। इस डाउनलोड पर आपके नाम की मुहर नहीं लगी।`
+- **mr** मराठी: `या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. या डाउनलोडवर तुमच्या नावाचा शिक्का लागला नाही.`
+
+#### `next.notArrivedPicture`
+
+- **en** (source): a picture
+- **es** Español: `una imagen`
+- **fr** Français: `une image`
+- **de** Deutsch: `ein Bild`
+- **it** Italiano: `un’immagine`
+- **pt** Português: `uma imagem`
+- **nl** Nederlands: `een afbeelding`
+- **pl** Polski: `obraz`
+- **ru** Русский: `изображение`
+- **tr** Türkçe: `bir görsel`
+- **ar** العربية: `صورة`
+- **ja** 日本語: `画像`
+- **zh-Hans** 简体中文: `一张图片`
+- **hi** हिन्दी: `एक चित्र`
+- **mr** मराठी: `एक चित्र`
