@@ -1,4 +1,6 @@
 import 'fake-indexeddb/auto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -61,6 +63,30 @@ describe('print interior: the script faces follow the book', () => {
       const stacks = scriptStacks(html);
       expect(stacks.length, lang + ': stacks found').toBeGreaterThan(0);
       for (const s of stacks) expect(s, lang).toContain(want);
+    });
+  }
+});
+
+/* BEUK:book-langs — feat/book-langs-indic6 (V, 2026-11-28): Telugu, Gujarati, Kannada, Odia, Malayalam and Punjabi
+   (Gurmukhi) are book languages now. The print interior names the book's language on its <html> (so the renderer
+   hyphenates and shapes for it) and leads with that language's own face. The text is the opening of each language's
+   first sourced sample (tests/fixtures/book-lang-samples.json, Wikipedia, CC BY-SA 4.0). */
+const SAMPLE_TEXT = (() => {
+  const s = (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'book-lang-samples.json'), 'utf8')) as { samples: { id: string; text: string }[] }).samples;
+  return (lang: string) => { const t = s.find((x) => x.id === `${lang}-1`)!.text.slice(0, 160); return t.slice(0, t.lastIndexOf(' ')); };
+})();
+describe('print interior: the six own-script book languages', () => {
+  for (const [lang, fam] of [
+    ['te', 'Noto Serif Telugu'], ['gu', 'Noto Serif Gujarati'], ['kn', 'Noto Serif Kannada'],
+    ['or', 'Noto Serif Oriya'], ['ml', 'Noto Serif Malayalam'], ['pa', 'Noto Serif Gurmukhi'],
+  ] as const) {
+    it(`${lang}: the print HTML says lang="${lang}" and every stack leads with ${fam}`, async () => {
+      expect(Object.keys(c.api.LANG_PACKS as Record<string, unknown>), lang + ' is a book language').toContain(lang);
+      const html = await printHtmlFor(lang, SAMPLE_TEXT(lang));
+      expect(html).toMatch(new RegExp(`^<!DOCTYPE html>\\n<html lang="${lang}"(?: dir="ltr")?>`));
+      const stacks = scriptStacks(html);
+      expect(stacks.length, lang + ': stacks found').toBeGreaterThan(0);
+      for (const s of stacks) expect(s, lang).toContain(lead(fam));
     });
   }
 });
