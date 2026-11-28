@@ -575,7 +575,13 @@ async function tellAuthor(deps: ArcDeps, s: SignupView, notify: { previous: stri
   try {
     const mail = arcAuthorWaitingEmail(deps.config, s.title, notify.waiting);
     // email-kind: arc-author-waiting (account mail, to the author, at most once a day)
-    const out = await deps.mailer.send({ to: s.ownerEmail, subject: mail.subject, text: mail.text, html: mail.html });
+    const out = await deps.mailer.send({
+      to: s.ownerEmail,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      ...(mail.attachments?.length ? { attachments: mail.attachments } : {}),
+    });
     if (!out.delivered) await putBack();
   } catch (err) {
     console.error('arc: the author email could not be sent', err);

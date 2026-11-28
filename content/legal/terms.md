@@ -1,5 +1,5 @@
 title: Terms
-updated: 2026-10-25
+updated: 2026-11-16
 note: Drafted from the code on 2026-10-25 (docs/privacy-inventory.md has the evidence). Not legal advice. Review with a lawyer before relying on it.
 ===
 # The terms for using Beuk
