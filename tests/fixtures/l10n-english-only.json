@@ -19,6 +19,7 @@
     "src/email/invite.ts": "The founding-reader invitation email (owner-only, 2026-11-14); English-only on purpose — a hand-sent invite, not studio UI.",
     "src/email/layout.ts": "English-only at the guard's start (2026-10-30); not yet translated",
     "src/help/render.ts": "English-only at the guard's start (2026-10-30); not yet translated",
+    "src/legal/render.ts": "The privacy and terms pages (/privacy, /terms), in the public site's own shell since 2026-11-28 (before, they were drawn by src/warmth/pages.ts's pageChrome, listed here). English-only like the rest of the public site: the legal text in content/legal/ is V's, in English.",
     "src/oauth/pages.ts": "OAuth sign-in/consent pages for the MCP connector (2026-11-05); English-only on purpose until the studio's own l10n reaches server pages",
     "src/routes/invite.ts": "The owner-only invite sender page /account/invite (2026-11-14); English-only on purpose — an internal admin tool.",
     "src/school/render.ts": "English-only at the guard's start (2026-10-30); not yet translated",
