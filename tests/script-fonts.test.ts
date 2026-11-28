@@ -273,6 +273,22 @@ const TESTER = {
   mlym: 'മനുഷ്യാവകാശങ്ങളെ കുറിക്കുന്ന ഈ പൊതുപ്രഖ്യാപനത്തെ ഒരു പ്രമാണമായി കരുതി ഏതൊരു വ്യക്തിക്കും സംഘടനക്കും',
 };
 
+test('an Indic face\'s range declares no general-purpose code point, so a Latin book\'s decomposed accents never fetch one', () => {
+  /* Google's malayalam subset listed U+0307 and U+0323 (combining dot above/below): a Latin book with m + U+0307
+     made the studio preview fetch the Malayalam WOFF2 (Chromium, 2026-11-28). Below U+0900, Latin Extended
+     Additional and General Punctuation (but ZWNJ/ZWJ, which the scripts join with) stay out of every Indic range. */
+  const css = readFileSync(path.join(FONTS, 'fonts-scripts.css'), 'utf8');
+  const general = (lo: number, hi: number) => lo < 0x0900 || (hi >= 0x1e00 && lo <= 0x1eff) || (hi >= 0x2000 && lo <= 0x206f && !(lo >= 0x200c && hi <= 0x200d));
+  for (const F of FACES.slice(2)) {
+    const declared = [...css.matchAll(/@font-face \{([^}]*)\}/g)].filter((b) => b[1].includes(`font-family: '${F.family}';`)).map((b) => /unicode-range: ([^;]+);/.exec(b[1])![1]);
+    const sf = Object.values(studioScriptFonts.fonts).find((x) => x.family === F.family)!;
+    for (const r of [...declared, sf.range]) {
+      const bad = ranges(r).filter(([lo, hi]) => general(lo, hi)).map(([lo, hi]) => `U+${lo.toString(16)}-${hi.toString(16)}`);
+      assert.deepEqual(bad, [], `${F.family}: ${r}`);
+    }
+  }
+});
+
 test('SCRIPT_FONTS: every script face, its languages, the preview\'s range, a letters pattern for its block alone, and the pinned TrueType', () => {
   const { fonts, min } = studioScriptFonts;
   assert.equal(min, 20);

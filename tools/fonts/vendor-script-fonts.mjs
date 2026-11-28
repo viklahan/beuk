@@ -57,15 +57,27 @@ const FAMILIES = [
   // requested as Noto Serif Devanagari is: upright 400–700 (the renderer
   // installs all four static weights, an EPUB embeds 400 and 700), no
   // italic (Noto Serif Tamil's slanted style is not requested either).
-  { family: 'Noto Serif Bengali', query: 'Noto+Serif+Bengali:wght@400;500;600;700', subset: 'bengali' },
-  { family: 'Noto Serif Tamil', query: 'Noto+Serif+Tamil:wght@400;500;600;700', subset: 'tamil' },
-  { family: 'Noto Serif Telugu', query: 'Noto+Serif+Telugu:wght@400;500;600;700', subset: 'telugu' },
-  { family: 'Noto Serif Gujarati', query: 'Noto+Serif+Gujarati:wght@400;500;600;700', subset: 'gujarati' },
-  { family: 'Noto Serif Kannada', query: 'Noto+Serif+Kannada:wght@400;500;600;700', subset: 'kannada' },
-  { family: 'Noto Serif Oriya', query: 'Noto+Serif+Oriya:wght@400;500;600;700', subset: 'oriya' },
-  { family: 'Noto Serif Malayalam', query: 'Noto+Serif+Malayalam:wght@400;500;600;700', subset: 'malayalam' },
-  { family: 'Noto Serif Gurmukhi', query: 'Noto+Serif+Gurmukhi:wght@400;500;600;700', subset: 'gurmukhi' }
+  { family: 'Noto Serif Bengali', query: 'Noto+Serif+Bengali:wght@400;500;600;700', subset: 'bengali', indic: true },
+  { family: 'Noto Serif Tamil', query: 'Noto+Serif+Tamil:wght@400;500;600;700', subset: 'tamil', indic: true },
+  { family: 'Noto Serif Telugu', query: 'Noto+Serif+Telugu:wght@400;500;600;700', subset: 'telugu', indic: true },
+  { family: 'Noto Serif Gujarati', query: 'Noto+Serif+Gujarati:wght@400;500;600;700', subset: 'gujarati', indic: true },
+  { family: 'Noto Serif Kannada', query: 'Noto+Serif+Kannada:wght@400;500;600;700', subset: 'kannada', indic: true },
+  { family: 'Noto Serif Oriya', query: 'Noto+Serif+Oriya:wght@400;500;600;700', subset: 'oriya', indic: true },
+  { family: 'Noto Serif Malayalam', query: 'Noto+Serif+Malayalam:wght@400;500;600;700', subset: 'malayalam', indic: true },
+  { family: 'Noto Serif Gurmukhi', query: 'Noto+Serif+Gurmukhi:wght@400;500;600;700', subset: 'gurmukhi', indic: true }
 ];
+/* An Indic face's unicode-range keeps only its script's own and Indic
+   code points: any part below U+0900 (Latin, Greek, Cyrillic, general
+   combining marks — Google's malayalam subset lists U+0307 and U+0323) is
+   dropped, so a Latin book's decomposed accents never make the preview
+   fetch an Indic face (seen 2026-11-28: m + U+0307 fetched the Malayalam
+   WOFF2). The font files are unchanged; only the declared range is. */
+function indicRange(range) {
+  return range.split(',').map((p) => p.trim()).filter((p) => {
+    const [a, b] = p.replace(/^U\+/i, '').split('-');
+    return parseInt(b ?? a, 16) >= 0x0900;
+  }).join(', ');
+}
 if (ONLY) for (const fam of ONLY) if (!FAMILIES.some((F) => F.family === fam)) { console.error('--only: not a script family here: ' + fam); process.exit(2); }
 const TODO = FAMILIES.filter((F) => !ONLY || ONLY.has(F.family));
 const EPUB_FACES = (b) => b.style === 'normal' && (b.weight === '400' || b.weight === '700');
@@ -104,7 +116,7 @@ for (const F of TODO) {
     const body = m[2];
     const src = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.woff2)\) format\('woff2'\)/.exec(body);
     if (!src || prop(body, 'font-family').replace(/^'|'$/g, '') !== F.family) { console.error('unexpected block for ' + F.family); process.exit(1); }
-    const b = { family: F.family, subset: m[1], style: prop(body, 'font-style'), weight: prop(body, 'font-weight'), range: prop(body, 'unicode-range'), url: src[1] };
+    const b = { family: F.family, subset: m[1], style: prop(body, 'font-style'), weight: prop(body, 'font-weight'), range: F.indic ? indicRange(prop(body, 'unicode-range')) : prop(body, 'unicode-range'), url: src[1] };
     faces.push(b);
     if (!byUrl.has(b.url)) byUrl.set(b.url, { style: b.style, weights: [] });
     byUrl.get(b.url).weights.push(b.weight);

@@ -38,9 +38,12 @@
 # --only, resolved the same way the same day; V approved exactly these
 # eight families): Noto Serif Bengali, Tamil, Telugu, Gujarati, Kannada,
 # Oriya, Malayalam and Gurmukhi, each 400, 500, 600 and 700 upright, as
-# Noto Serif Devanagari is. The studio's font stacks name them after
-# Amiri. All SIL OFL 1.1, no Reserved Font Name. Their lines follow the
-# display faces'.
+# Noto Serif Devanagari is. The studio's font stacks follow the book:
+# the face of its own script first (Bengali for Bengali and Assamese,
+# Amiri for Arabic, Persian and Urdu, and so on), the others after it in
+# the default order (Devanagari, Amiri, then these eight); a Hindi or
+# Latin book keeps the default. All SIL OFL 1.1, no Reserved Font Name.
+# Their lines follow the display faces'.
 6ab296ea2b6ea95302e1c3ffd9ed203483ce1e9a3b2ef23646e7780459f5cbd7  alegreya/Alegreya-italic-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UaSrEBBsBhlBjvfkSLk3abBFkvpkARTPlbgv6qm.ttf
 2f355df26680f857b950e338995b2945df5d5345dd4334fd61c60600d666fbb6  alegreya/Alegreya-normal-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNG9hUI_A.ttf
 3ae790f5b3f70bf2a9d990c07bbbfc22af476fb5835f309128f5978baf7a9bd6  alegreya/Alegreya-normal-500.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNGxBUI_A.ttf
