@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { loadConfig, type Config } from '../src/config.js';
 import { applyConditionals, legalFlags, parseLegalSource, renderLegalBody, type LegalFlags } from '../src/legal/render.js';
 import { renderReaderPage } from '../src/shares/reader.js';
+import { SITE_FOOT_LINKS, SITE_ICON_HTML, SITE_NAV_LINKS } from '../src/warmth/pages.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -156,7 +157,7 @@ test('legal: unset operator details are left out, never shown as in progress', a
       assert.doesNotMatch(html, /still being completed|has not been published|will be published|pre-launch|being completed|\byet\b/i, `${p}: no unfinished wording`);
       assert.doesNotMatch(html, /\{\{|\}\}|\[\[|undefined|null\b/, `${p}: no raw slot`);
       assert.match(html, /mailto:shelf@example\.com/, `${p}: contact still shown`);
-      assert.match(html, /Last changed 25 October 2026\./, `${p}: the content file's own date`);
+      assert.match(html, p === '/privacy' ? /Last changed 28 November 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
     }
     const terms = (await get(base, '/terms')).html;
     assert.doesNotMatch(terms, /The law that applies|governed by the law/, 'no governing-law section while unset');
@@ -245,7 +246,7 @@ test('legal: every flag combination leaves no directive or unknown slot behind',
     const source = read('content', 'legal', `${page}.md`);
     assert.equal((source.match(/^\[\[if /gm) ?? []).length, (source.match(/^\[\[end\]\]/gm) ?? []).length, `${page}: balanced blocks`);
     const doc = parseLegalSource(source);
-    assert.equal(doc.updated, '2026-10-25');
+    assert.equal(doc.updated, { privacy: '2026-11-28', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
     for (let mask = 0; mask < 1 << names.length; mask++) {
       const flags = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))])) as unknown as LegalFlags;
       const md = applyConditionals(doc.body, flags);
@@ -302,6 +303,42 @@ test('legal: linked from Help, warmth pages, reset, the reader and the studio', 
     assert.ok(rows[i].trim().startsWith(`"${lang}": {`), `${lang} row`);
     for (const key of ['legal.authLine', 'legal.settingsLine', 'legal.privacy', 'legal.terms']) {
       assert.match(rows[i], new RegExp(`"${key.replace('.', '\\.')}": "[^"]+"`), `${lang} ${key}`);
+    }
+  }
+});
+
+// V, 2026-11-28: "these pages need to follow the theme for the rest of the pages on Beuk: /privacy, /terms".
+test("legal: /privacy and /terms wear the public site's look around the same text, word for word", async () => {
+  for (const overrides of [NO_SLOTS, ALL_SLOTS, { kofiUrl: 'https://ko-fi.com/test' }]) {
+    const db = await createTestDb();
+    const server = await startTestServer(db, undefined, overrides);
+    try {
+      for (const page of ['privacy', 'terms'] as const) {
+        const { status, html } = await get(server.base, `/${page}`);
+        assert.equal(status, 200, page);
+        // The site's faces and sheet (as /features, /ramp and /school), plus the paper look for the text.
+        for (const sheet of ['/assets/fonts/fonts-site.css', '/site/site.css', '/site/legal.css']) {
+          assert.ok(html.includes(`<link rel="stylesheet" href="${sheet}" />`), `${page}: ${sheet}`);
+          assert.ok(existsSync(path.join(root, 'client', sheet)), `${sheet} is on disk`);
+        }
+        assert.doesNotMatch(html, /warmth\.css|fonts-help\.css|class="site-head"|class="site-foot"/, `${page}: off the warmth chrome`);
+        assert.ok(html.includes(SITE_ICON_HTML), `${page}: the site's tab icon`);
+        // The site's top bar and footer, with the site's own link sets.
+        assert.match(html, /<header class="topbar">[\s\S]*<a class="lockup" href="\/\?home" aria-label="Beuk — home">/);
+        for (const [href, text] of SITE_NAV_LINKS) assert.match(html, new RegExp(`<a class="[^"]+" href="${href.replace(/[?]/g, '\\?')}">${text}</a>`), `${page} top bar: ${text}`);
+        const footer = /<footer>[\s\S]*<\/footer>/.exec(html)?.[0] ?? '';
+        for (const [href, text] of SITE_FOOT_LINKS) assert.ok(footer.includes(`<a href="${href}">${text}</a>`), `${page} footer: ${text}`);
+        assert.ok(footer.includes('<p class="footline">beuk.studio — your EPUB &amp; print studio.</p>'), `${page}: the footline`);
+        // The text: renderLegalBody's article, byte for byte, for this server's settings.
+        const doc = parseLegalSource(read('content', 'legal', `${page}.md`));
+        assert.ok(html.includes(`<div class="wrap">\n${renderLegalBody(page, doc, server.config)}\n      </div>`), `${page}: the article word for word`);
+        assert.ok(html.includes(`<title>${doc.title} — Beuk</title>`), `${page}: the title`);
+        assert.ok(html.includes(`<link rel="canonical" href="${server.config.appBaseUrl}/${page}" />`), `${page}: canonical`);
+        // No script and no inline style at all.
+        assert.doesNotMatch(html, /<script\b|\sstyle="|<style\b/, `${page}: nothing inline`);
+      }
+    } finally {
+      await server.close();
     }
   }
 });

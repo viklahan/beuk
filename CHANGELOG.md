@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Advance copies that look like Beuk
+
+- **Reader emails in Beuk's own style.** Every advance-copy email now leads with the book: its title, then who wrote it. The code sits in one large box, and each email has a single button ("Enter your code", "Open your copy") instead of web addresses pasted into the text. "Not you?" and "No more email from" the author are short links at the bottom. Beuk's faint "b" sits behind the card, as on the founding invitation; mail apps that don't show pictures show the plain card. The plain-text part of each email still carries every full address.
+- **The reader's pages match.** The request page, the code page, the copy page and the Stop page use the site's look. On a phone, the Arabic request page was 10,390 pixels wide; it now fits the screen.
+- **The privacy page and the terms use the site's look,** with the site's own header and footer. Their words are unchanged. Their dates now say when each last changed: the privacy page on 28 November 2026, the terms on 16 November 2026. Both had still said 25 October.
+- The new button words are in English and drafted in the fourteen other languages, waiting to be signed off.
+
 ## 2026-11-28 — An imported advance review copy stays one
 
 - **Beuk no longer takes the stamp off.** When you import an advance review copy (ARC) that Beuk stamped for one reader, its copyright page comes in as the book's own copyright text: the line "Advance Review Copy prepared for …" first, then the rest of the page as the file has it. Before, Beuk set the page aside and rebuilt it from your settings, so the line was gone. When the stamp was on a page of its own (a book with no copyright page), that line becomes the copyright page.

@@ -1,5 +1,5 @@
 title: Privacy
-updated: 2026-10-25
+updated: 2026-11-28
 note: Drafted from the code on 2026-10-25 (docs/privacy-inventory.md has the file:line evidence for every statement). Not legal advice. Review with a lawyer before relying on it.
 ===
 # How Beuk handles your data
