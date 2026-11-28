@@ -117,14 +117,58 @@ function writeRegistry(r: Registry, key: string = REGISTRY_KEY_V3): void {
   }
 }
 
-/** Name generation (id, epoch) as the book's in the v3 registry, and the book as the last one open. `quiet` (ruling
- *  R30: the background retry, which the writer did not ask for): the generation is named, but the registry's last book
- *  and the order of its list stay as they are. */
-export function remember(id: string, epoch: string, title: string, opts: { quiet?: boolean } = {}): void {
+/* ---- the registry's last book: ONE rule (ruling R32) ----
+
+   The registry's last book is the writer's current book: the one start-up opens first on every load (the v3
+   registry's last, else the older build's last, discoverBook steps 1 and 2). It changes only
+   (a) when the writer opens a book by an explicit action (Open a backup, New book, the sample, Import, a History
+       restore, the shelf's list, Try again: `BY_WRITER`), or
+   (b) on a device's very first run: no registry book of any generation, nothing set aside, nothing remembered as
+       blocked.
+   Everything the studio opens on its own (start-up's fallbacks, 1.0's import, the background retry, the stale reopen,
+   an arrival that replaces the desk's book on its own) is `ON_ITS_OWN`: it is named in the registry, and it takes the
+   last book only when it IS the current book already (no change), or when it replaces the current book on the desk
+   (`follows`: the current book's own successor, the sample's pre-rename arrival). `mayTakeLast` is that rule;
+   `remember` is the only writer of `last`, and it asks the rule every time. */
+
+/** Who is opening a book: the writer by an explicit action, or the studio on its own (`follows`: the book on the desk
+ *  that this arrival replaces, if any). */
+export type Opener = { by: 'writer' } | { by: 'auto'; follows?: string | null };
+/** The writer opened the book by an explicit action. */
+export const BY_WRITER: Opener = Object.freeze({ by: 'writer' as const });
+/** The studio opened the book on its own (start-up, a retry, a reopen). */
+export const ON_ITS_OWN: Opener = Object.freeze({ by: 'auto' as const });
+
+/** The writer's current book: the v3 registry's last, else the older build's (discoverBook steps 1, 2). */
+export function currentBook(): string | null {
+  return readRegistry().last ?? readRegistry(REGISTRY_KEY).last;
+}
+
+/** A device's very first run (R32 b): no book in either registry, no last book named, nothing set aside this page,
+ *  nothing remembered as blocked (a book that could not open counts, whichever load tried it). */
+function firstRun(): boolean {
+  const v3 = readRegistry();
+  const v2 = readRegistry(REGISTRY_KEY);
+  return !v3.last && !v2.last && !v3.books.length && !v2.books.length && setAside.size === 0 && unmovedRemembered().length === 0;
+}
+
+/** Ruling R32, the one rule: may opening book `id` make it the registry's last book? */
+export function mayTakeLast(id: string, o: Opener): boolean {
+  if (o.by === 'writer') return true;
+  const cur = currentBook();
+  if (cur === null) return firstRun();
+  return id === cur || (!!o.follows && o.follows === cur);
+}
+
+/** Name generation (id, epoch) as the book's in the v3 registry. When the rule allows it (mayTakeLast), the book is the
+ *  last one open (first in the list, opened now); otherwise the generation is named, and the registry's last book, the
+ *  order of its list and the entry's `openedAt` stay as they are (a new entry goes last). */
+export function remember(id: string, epoch: string, title: string, o: Opener = ON_ITS_OWN): void {
+  const loud = mayTakeLast(id, o);
   const r = readRegistry();
   const at = r.books.findIndex((b) => b.id === id);
-  const entry = { id, title, epoch, openedAt: opts.quiet && at >= 0 ? r.books[at]!.openedAt : new Date().toISOString() };
-  if (opts.quiet) {
+  const entry = { id, title, epoch, openedAt: !loud && at >= 0 ? r.books[at]!.openedAt : new Date().toISOString() };
+  if (!loud) {
     const books = at >= 0 ? r.books.map((b, i) => (i === at ? entry : b)) : [...r.books, entry];
     writeRegistry({ v: 1, last: r.last, books });
     return;
@@ -821,7 +865,7 @@ export async function persistGeneration(ydoc: Y.Doc, id: string, epoch: string, 
 /** Open one v3 generation from the device: its spine, then every section's body from its own database. Null (and
  *  nothing created that matters) when it holds no v3 book. `remember: false` leaves the registry as it is (a staging
  *  generation opened again to check what the device holds). */
-export async function openGeneration(id: string, epoch: string, opts: { remember?: boolean; quiet?: boolean } = {}): Promise<OpenBook | null> {
+export async function openGeneration(id: string, epoch: string, opts: { remember?: boolean; by?: Opener } = {}): Promise<OpenBook | null> {
   const ydoc = newSpine();
   const persistence = new IndexeddbPersistence(dbNameFor(id, epoch), ydoc);
   try {
@@ -844,14 +888,14 @@ export async function openGeneration(id: string, epoch: string, opts: { remember
     await book.close();
     throw e;
   }
-  if (opts.remember !== false) remember(id, epoch, String(bookMeta(ydoc).title ?? ''), { quiet: opts.quiet });
+  if (opts.remember !== false) remember(id, epoch, String(bookMeta(ydoc).title ?? ''), opts.by ?? ON_ITS_OWN);
   return book;
 }
 
 /** The newest v3 generation of a book on this device that holds it: the registry's epoch and every listed one, newest
  *  first. Never a v1/v2 generation (openStoredBook moves those), never a move's staging one. Once it is open, its orphan bodies are swept, but only
  *  when it has one and no other tab holds the generation (aloneOnGeneration on its channel; the open does not wait). */
-export async function openStoredV3(id: string, opts: { quiet?: boolean } = {}): Promise<OpenBook | null> {
+export async function openStoredV3(id: string, by: Opener = ON_ITS_OWN): Promise<OpenBook | null> {
   const epochs = new Set<string>();
   const reg = registryEpoch(id);
   // one listing for both questions (which generations exist, which are staging): a move between two listings could
@@ -871,7 +915,7 @@ export async function openStoredV3(id: string, opts: { quiet?: boolean } = {}): 
   for (const epoch of [...epochs].sort().reverse()) {
     // a move's staging generation is never opened here (R24): only the move settles it, under its lock
     if (await isStaging(id, epoch, listed)) continue;
-    const b = await openGeneration(id, epoch, { quiet: opts.quiet });
+    const b = await openGeneration(id, epoch, { by });
     if (b) {
       forgetUnmoved(id);
       // only a book with an orphan to sweep asks (each answer to the ping is the other tab's whole spine)
@@ -887,14 +931,14 @@ export async function openStoredV3(id: string, opts: { quiet?: boolean } = {}): 
 /** The book as v3: its newest v3 generation, else its newest v1/v2 generation moved to v3 once (migrate.ts). Null when
  *  the device holds neither. Throws MigrationBlockedError (nothing written) when the move cannot run now (an older-build
  *  tab holds the book) or was refused (its check failed). */
-export async function openStoredBook(id: string, opts: { quiet?: boolean } = {}): Promise<OpenBook | null> {
-  const b = await openStoredV3(id, opts);
+export async function openStoredBook(id: string, by: Opener = ON_ITS_OWN): Promise<OpenBook | null> {
+  const b = await openStoredV3(id, by);
   if (b) return b;
-  const r = await migrateStoredBook(id, opts);
+  const r = await migrateStoredBook(id, { by });
   if (!r) {
     // no old copy to move, but a marked generation (a move whose unmarking was lost): settled under the lock (review m1)
     const listed = await databaseNames();
-    return listed && listed.some((n) => parseStagingName(n)?.id === id) ? settleAndOpen(id, opts) : null;
+    return listed && listed.some((n) => parseStagingName(n)?.id === id) ? settleAndOpen(id, by) : null;
   }
   if (r.kind === 'open') {
     forgetUnmoved(id);
@@ -934,8 +978,9 @@ function forgetUnmoved(id: string): void {
   if (ids.includes(id)) writeUnmoved(ids.filter((x) => x !== id));
 }
 
-/** After the current book opened (start-up): every other remembered book's move tried again, in the background, quietly
- *  (ruling R30): one that moves now is named in the registry without becoming its last book, and is closed again at
+/** After the current book opened (start-up): every other remembered book's move tried again, in the background, as the
+ *  studio's own open (rulings R30, R32): one that moves now is named in the registry without becoming its last book (it
+ *  is not the current book: mayTakeLast), and is closed again at
  *  once (it never takes the desk, now or on the next load: it opens when the writer opens it); one still refused or busy
  *  is returned (its notice). Books in `setAside` and in `except` (the one opened, and those start-up already tried this
  *  load: review m11) are passed by. */
@@ -945,7 +990,7 @@ export async function retryUnmoved(except: Iterable<string>): Promise<BlockedBoo
   for (const id of unmovedRemembered()) {
     if (skipIds.has(id) || setAside.has(id)) continue;
     try {
-      const b = await openStoredBook(id, { quiet: true });
+      const b = await openStoredBook(id); // on its own (R32): named, never the last book unless it already is
       if (b) await b.close();
       else forgetUnmoved(id); // nothing of it left to move
     } catch (e) {
@@ -966,7 +1011,9 @@ export async function openLastBook(): Promise<OpenBook | null> {
 export type BlockedBook = { id: string; outcome: BlockedOutcome };
 
 /** Books the writer closed this session after their move was refused or could not run (the notice's Close this book,
- *  ruling R25): start-up and discoverBook pass them by until the page is loaded again. Nothing of them is touched. */
+ *  ruling R25): start-up and discoverBook pass them by until the page is loaded again. Nothing of them is touched. A book
+ *  set aside counts as blocked in every start-up decision (R32): no 1.0 import beside it, and while one is set aside the
+ *  device is not on its first run (mayTakeLast). */
 export const setAside = new Set<string>();
 
 /** Any 2.0 book already on this device, the writer's current one first (ruling R27):
@@ -977,26 +1024,22 @@ export const setAside = new Set<string>();
  *     stored (its registry's entries, then every v1/v2 database listed, newest first), moved now.
  *  Another book only an older build stored is never opened in the current book's place: it moves when the writer opens
  *  it (openStoredBook). A book whose move could not run or was refused is remembered (retryUnmoved tells the writer
- *  again after the current book opens). Each through openStoredBook; rebuilds the registry from what it opens. A book
+ *  again after the current book opens). Each through openStoredBook, as the studio's own open (R32): what it opens is
+ *  named in the registry, and takes the registry's last only when it is the current book or on a first run. A book
  *  that cannot open now (MigrationBlockedError) is passed by and named in `opts.blocked`, and so is every id in
  *  `opts.skip` (not named); the next is tried. Null when no book opens. */
 export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?: BlockedBook[] } = {}): Promise<OpenBook | null> {
   const skip = opts.skip ?? setAside;
   const tried = new Set<string>();
-  /** Ids that are stored but could not open now (blocked) or that the writer set aside. */
-  const held = new Set<string>();
-  const attempt = async (id: string | null | undefined, v3Only = false, quiet = false): Promise<OpenBook | null> => {
-    if (!id || tried.has(id)) return null;
-    if (skip.has(id)) {
-      held.add(id);
-      return null;
-    }
+  // every open here is the studio's own (R32): the book takes the registry's last only when it is the current book
+  // already, or on a first run (mayTakeLast); a fallback opened while the current book is held never does
+  const attempt = async (id: string | null | undefined, v3Only = false): Promise<OpenBook | null> => {
+    if (!id || tried.has(id) || skip.has(id)) return null;
     tried.add(id);
     try {
-      return v3Only ? await openStoredV3(id, { quiet }) : await openStoredBook(id);
+      return v3Only ? await openStoredV3(id, ON_ITS_OWN) : await openStoredBook(id, ON_ITS_OWN);
     } catch (e) {
       if (!(e instanceof MigrationBlockedError)) throw e;
-      held.add(id);
       opts.blocked?.push({ id: e.id, outcome: e.outcome });
       return null;
     }
@@ -1008,19 +1051,17 @@ export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?:
     const o = await attempt(id);
     if (o) return o;
   }
-  // 3: books already moved (opening one moves nothing). While the current book is stored but cannot open (blocked, or
-  // set aside), the one opened here does not become the registry's last book: the writer did not choose it, and the
-  // current book is tried first again on the next load (R27, R30)
-  const quiet = [reg.last, old.last].some((x) => !!x && held.has(x));
+  // 3: books already moved (opening one moves nothing). The one opened here is not the current book: it does not
+  // become the registry's last (R27, R30, R32), and the current book is tried first again on the next load
   for (const id of reg.books.map((b) => b.id)) {
-    const o = await attempt(id, true, quiet);
+    const o = await attempt(id, true);
     if (o) return o;
   }
   const gens = ((await listGenerations()) ?? []).filter((g) => g.model === 3);
   const newest = new Map<string, string>();
   for (const g of gens) if ((newest.get(g.id) ?? '') < g.epoch) newest.set(g.id, g.epoch);
   for (const [id] of [...newest].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
-    const o = await attempt(id, true, quiet);
+    const o = await attempt(id, true);
     if (o) return o;
   }
   // 4: no current book is known at all: whatever an older build stored
@@ -1096,8 +1137,10 @@ export async function dropGeneration(id: string, epoch: string): Promise<void> {
 }
 
 /** The writer opened a backup (or a book document): importBook (readBook first; throws BookImportError unless 'ok'), persist
- *  it as a NEW generation, tell the other tabs, then delete the book's older generations. Nothing is merged into an old one. */
-export async function importToDevice(doc: unknown): Promise<OpenBook> {
+ *  it as a NEW generation, tell the other tabs, then delete the book's older generations. Nothing is merged into an old one.
+ *  `by` (R32): the writer's action (the default), or an arrival that replaces the desk's book on its own (the shelf's newer
+ *  copy at sign-in, the sample's pre-rename arrival: `{ by: 'auto', follows: <the desk's book> }`). */
+export async function importToDevice(doc: unknown, by: Opener = BY_WRITER): Promise<OpenBook> {
   const ydoc = newSpine();
   const res = importBook(doc, ydoc);
   const id = bookIdOf(ydoc);
@@ -1105,7 +1148,7 @@ export async function importToDevice(doc: unknown): Promise<OpenBook> {
   const previous = registryEpoch(id);
   const epoch = newEpoch();
   const book = await persistGeneration(ydoc, id, epoch, res.textWarnings);
-  remember(id, epoch, String(bookMeta(ydoc).title ?? ''));
+  remember(id, epoch, String(bookMeta(ydoc).title ?? ''), by);
   book.announce();
   await dropOlderGenerations(id, epoch, [LEGACY_EPOCH, ...(previous ? [previous] : [])]);
   return book;
@@ -1122,22 +1165,19 @@ function withImportLock<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** 1.0's book, imported automatically: never clears or replaces. If this book (or any 2.0 book) is already on the device,
- *  that is opened instead. `imported` says whether anything was written. */
+ *  that is opened instead. `imported` says whether anything was written. It is the studio's own open (R32): it takes the
+ *  registry's last book only on a first run (mayTakeLast). */
 async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => void, blocked: BlockedBook[] = []): Promise<{ book: OpenBook; imported: boolean } | null> {
   const existing = await discoverBook({ blocked });
   if (existing) return { book: existing, imported: false };
-  if (blocked.length) return null; // a stored book that cannot open now: 1.0's copy is not imported beside it
+  // a stored book that cannot open now, or one the writer set aside (it counts as blocked, R32): 1.0's copy is neither
+  // imported nor moved beside it (it would open in the current book's place, and could be an older copy of it)
+  if (blocked.length || setAside.size) return null;
   const ydoc = newSpine();
   const res = importBook(book, ydoc);
   const id = bookIdOf(ydoc);
   if (!id) throw new Error('the imported book has no bookId');
-  if (setAside.has(id)) {
-    // the writer closed this book after its move was refused: 1.0's older copy would take its place (and hide it)
-    unguard(ydoc);
-    ydoc.destroy();
-    return null;
-  }
-  const already = await openStoredBook(id); // finds LEGACY_EPOCH even without databases() or the registry
+  const already = await openStoredBook(id, ON_ITS_OWN); // finds LEGACY_EPOCH even without databases() or the registry
   if (already) {
     unguard(ydoc);
     ydoc.destroy();
@@ -1145,7 +1185,7 @@ async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => v
   }
   const pre = await storeBodies(ydoc, id, LEGACY_EPOCH); // every chapter first: the spine never names a text the device lacks
   const persistence = await storeSpine(ydoc, id, LEGACY_EPOCH, pre);
-  remember(id, LEGACY_EPOCH, String(bookMeta(ydoc).title ?? ''));
+  remember(id, LEGACY_EPOCH, String(bookMeta(ydoc).title ?? ''), ON_ITS_OWN);
   // the shelf link 1.0 kept for this book comes with it, before anything reads the book's link (legacy10.ts carryLegacyLink)
   if (carryLink) carryLink(id);
   const legacy = new OpenBook(id, LEGACY_EPOCH, ydoc, persistence, res.textWarnings, pre);
@@ -1157,7 +1197,8 @@ async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => v
  *  (under a Web Lock, re-checked inside it), else nothing. `importedLegacy` is true only when 1.0's book was written
  *  now. `blocked` names the stored books that could not open (their notice); when one could not and no other book
  *  opened, it throws that book's MigrationBlockedError instead (never an empty desk in its place, never 1.0's copy
- *  imported beside it). The books in `setAside` are passed by. */
+ *  imported beside it). The books in `setAside` are passed by, and count as blocked: while one is set aside 1.0's book
+ *  is not imported, and with nothing else to open the desk is empty (R32). */
 export async function startBook(
   readLegacy: () => Promise<{ book: Rec; missing?: number; link?: unknown } | null>,
   carryLink?: (bookId: string, link: unknown) => void,

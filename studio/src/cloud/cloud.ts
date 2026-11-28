@@ -27,7 +27,7 @@ import { drawIcons } from '../insights/insights';
 import { deskIsUntouchedSample } from '../sample/sample';
 import { covRun } from '../covenant/covenant';
 import { printRun, loadPrint } from '../print/print';
-import { bookMeta } from '../book/store';
+import { bookMeta, type Opener } from '../book/store';
 import { desk as pageDesk } from '../environment/page';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
 
@@ -62,8 +62,9 @@ export type CloudClosure = { api: Record<string, Fn> & Record<string, any>; vars
 export const cloudUi: {
   /** The book on the desk (null: none open). */
   ydoc: () => Y.Doc | null;
-  /** Open `doc` as a new generation in place of `from` (BookProvider.replaceWith); the new Y.Doc, or null. */
-  replace: (doc: Rec, from: Y.Doc | null) => Promise<Y.Doc | null>;
+  /** Open `doc` as a new generation in place of `from` (BookProvider.replaceWith, with its `by`: R32); the new Y.Doc, or
+   *  null. */
+  replace: (doc: Rec, from: Y.Doc | null, by: Opener) => Promise<Y.Doc | null>;
   focusEditor: () => void;
   localFailed: () => boolean;
   /** 1.0's cloudConfirm: the studio's calm confirm (src/shell/Dialog.tsx useConfirm). */
@@ -205,6 +206,12 @@ function applyBookDoc(doc: unknown): boolean {
   headSnap = null;
   const m = isRec(book.meta) ? (book.meta as Rec) : {};
   const mine = { doc: book, bookId: typeof m.bookId === 'string' ? m.bookId : null, from, toasts: [] as [string, string | undefined][] };
+  // ruling R32: the shelf's copy of the desk's OWN book replaces it — 1.0's localReconcileOnSignIn at boot or sign-in
+  // ("the shelf moved on": closure-cloud.js, no writer action), or the conflict's "keep the shelf's" — so it follows the
+  // desk's book and never takes the registry's last book from the writer's current one (store.ts mayTakeLast). Another
+  // book arriving is the writer's shelf open (cloudOpenBook: the shelf list, a ?book= link), the writer's action.
+  const deskId = from && typeof metaOf(from).bookId === 'string' ? (metaOf(from).bookId as string) : null;
+  const by: Opener = deskId !== null && mine.bookId === deskId ? { by: 'auto', follows: deskId } : { by: 'writer' };
   arriving = mine;
   serCache = null;
   void (async () => {
@@ -215,7 +222,7 @@ function applyBookDoc(doc: unknown): boolean {
       pageToast.fn(closureT()('toast.bookOpenFail'), 'alert-triangle');
       return null;
     }
-    return cloudUi.replace(book, from);
+    return cloudUi.replace(book, from, by);
   })()
     .catch(() => null)
     .then((y) => {

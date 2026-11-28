@@ -16,7 +16,7 @@ import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
 import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook } from './store';
+import { BY_WRITER, REGISTRY_KEY_V3, bookMeta, importToDevice, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -93,11 +93,14 @@ export type BookApi = {
   /** Open `doc` in place of the open book as a new generation (a whole-book History restore). `from` is the Y.Doc the
    *  caller read: when it is no longer the live book (another tab replaced it while a confirm waited), nothing is
    *  replaced and this resolves false without a toast (the caller says so). */
-  replaceBook: (doc: Record<string, unknown>, from: Y.Doc) => Promise<boolean>;
+  replaceBook: (doc: Record<string, unknown>, from: Y.Doc, by?: Opener) => Promise<boolean>;
   /** Open `doc` as a new generation in place of the book `from` (the sample, the empty book of New book / Remove sample),
    *  or — `from` null — only while no book is open. Refused (null, no toast) when `from` is no longer the live book; a
-   *  book the device will not store has its toast. */
-  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null) => Promise<OpenBook | null>;
+   *  book the device will not store has its toast. `by` (ruling R32, store.ts mayTakeLast): the writer's action unless
+   *  said otherwise; an arrival that replaces the desk's book on its own (the shelf's newer copy at sign-in, the sample's
+   *  pre-rename sweep) passes `{ by: 'auto', follows: <the desk's book id> }`, so it never takes the registry's last book
+   *  from the writer's current one. */
+  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null, by?: Opener) => Promise<OpenBook | null>;
   /** Is this Y.Doc still the live, current book of this tab (not replaced, not stale)? Read at call time, never from a
    *  render: an async path that awaited a confirm asks this before it writes. */
   isLive: (ydoc: Y.Doc | null) => boolean;
@@ -181,7 +184,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
     if (prev && prev !== b) void prev.close();
   }, []);
 
-  // This tab's generation was replaced elsewhere: open the newest one in its place.
+  // This tab's generation was replaced elsewhere: open the newest one in its place (the studio's own open, R32: the
+  // same book, which keeps the registry's last book only if it already was it)
   reopen.current = (stale: OpenBook) => {
     if (current.current !== stale) return;
     void openStoredBook(stale.id)
@@ -265,7 +269,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
     retrying.current = true;
     void (async () => {
       try {
-        const nb = await openStoredBook(b.id);
+        const nb = await openStoredBook(b.id, BY_WRITER); // the writer chose this book (R32)
         setBlocked(null);
         if (nb) {
           outside.current.add(nb.ydoc);
@@ -373,12 +377,12 @@ export function BookProvider({ children }: { children: ReactNode }) {
 
   /** Open `doc` as a new generation of its book, in place of the open one. Throws as importToDevice does. */
   const replace = useCallback(
-    async (doc: unknown) => {
+    async (doc: unknown, by: Opener = BY_WRITER) => {
       // the book open here is about to be replaced by this tab itself: its going stale is not news
       const prev = current.current;
       if (prev) prev.onStale = null;
       try {
-        const b = await importToDevice(doc);
+        const b = await importToDevice(doc, by);
         show(b);
         setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
         return b;
@@ -492,10 +496,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const replaceBook = useCallback(
-    async (doc: Record<string, unknown>, from: Y.Doc) => {
+    async (doc: Record<string, unknown>, from: Y.Doc, by: Opener = BY_WRITER) => {
       if (!isLive(from)) return false;
       try {
-        await replace(doc);
+        await replace(doc, by);
         return true;
       } catch (e) {
         toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
@@ -506,10 +510,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
   );
 
   const replaceWith = useCallback(
-    async (doc: Record<string, unknown>, from: Y.Doc | null) => {
+    async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER) => {
       if (from ? !isLive(from) : current.current !== null) return null;
       try {
-        return await replace(doc);
+        return await replace(doc, by);
       } catch (e) {
         toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
         return null;

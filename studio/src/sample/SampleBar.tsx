@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
-import { forgetBook } from '../book/store';
+import { bookIdOf, forgetBook } from '../book/store';
 import { useStats } from '../book/stats';
 import { bookState, closureIfLoaded, loadClosure, loadSample, type Closure } from '../closure/index';
 import { fmtNum } from '../history/HistoryDialog';
@@ -84,7 +84,9 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
         if (sw.kind === 'prerename' || sw.staleCover) await loadSample();
         if (!bk.isLive(ydoc)) return;
         if (sw.kind === 'prerename') {
-          const b = await bk.replaceWith(preRenameArrival(c, ydoc), ydoc);
+          // on its own (no writer action): it follows the desk's book, never taking the registry's last book from the
+          // writer's current one (ruling R32, store.ts mayTakeLast)
+          const b = await bk.replaceWith(preRenameArrival(c, ydoc), ydoc, { by: 'auto', follows: bookIdOf(ydoc) });
           if (!b) return;
           let sig: string | null = null;
           try {

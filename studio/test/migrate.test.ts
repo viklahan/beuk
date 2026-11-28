@@ -19,7 +19,7 @@ import {
   MOVED_KEY, MigrationBlockedError, aloneOnGeneration, changedOldCopy, firstDifference, migrateGeneration, movedRecord, readStoredDoc, releaseWaitingWorker,
 } from '../src/book/migrate';
 import {
-  LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, discoverBook, importToDevice, markStaging, newSpine, openStoredBook, openStoredV3,
+  BY_WRITER, LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, discoverBook, importToDevice, markStaging, newSpine, openStoredBook, openStoredV3,
   persistGeneration, remember, retryUnmoved, setAside, stagingName, UNMOVED_KEY, unmovedRemembered, type BlockedBook, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook,
 } from '../src/book/store';
 import { loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
@@ -1039,9 +1039,9 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     const r3 = await startBook(() => Promise.resolve(null));
     expect(r3!.book.id).toBe(v.id);
     await r3!.book.close();
-    // the writer opens X later: its moved generation, content intact; now it is the current book
+    // the writer opens X later (an explicit action, R32): its moved generation, content intact; now it is the current book
     const moved = readRegistry().books.find((b) => b.id === X.id)!.epoch;
-    const x = track((await openStoredBook(X.id))!);
+    const x = track((await openStoredBook(X.id, BY_WRITER))!);
     expect(x.epoch).toBe(moved);
     expect(JSON.stringify(x.export())).toBe(JSON.stringify(X.a));
     expect(readRegistry().last).toBe(X.id);
@@ -1066,7 +1066,7 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     await v.close();
     const x = await importToDevice(small());
     await x.close();
-    remember(v.id, v.epoch, 'Kept Word For Word');
+    remember(v.id, v.epoch, 'Kept Word For Word', BY_WRITER); // the writer had v open last
     localStorage.setItem(UNMOVED_KEY, JSON.stringify({ v: 1, ids: [x.id] }));
     const r1 = await startBook(() => Promise.resolve(null));
     expect(r1!.book.id).toBe(v.id);

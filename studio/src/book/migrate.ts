@@ -4,8 +4,8 @@ import { swRegistration } from '../sw-register';
 import { backupFilename, backupJson } from './backup';
 import {
   LEGACY_EPOCH, REGISTRY_KEY, bookMeta, databaseNames, dbNameV2, dropGeneration, isStaging, listGenerations, markStaging, newEpoch, newSpine,
-  openGeneration, openStoredV3, parseDbName, parseStagingName, persistGeneration, readRegistry, registryEpoch, remember, sweepOrphanBodies,
-  unmarkStaging, type OpenBook,
+  ON_ITS_OWN, openGeneration, openStoredV3, parseDbName, parseStagingName, persistGeneration, readRegistry, registryEpoch, remember, sweepOrphanBodies,
+  unmarkStaging, type OpenBook, type Opener,
 } from './store';
 
 /* Opening a book an older build stored (model v2, or v1 before it) as model v3 (Agora Part 0B, Task 6).
@@ -428,21 +428,21 @@ async function settleStaging(id: string): Promise<void> {
 
 /** A book with a marked generation and no old copy left to move (a move whose unmarking was lost, then the old copy
  *  removed): settled under the lock, then opened (review m1). */
-export function settleAndOpen(id: string, opts: { quiet?: boolean } = {}): Promise<OpenBook | null> {
+export function settleAndOpen(id: string, by: Opener = ON_ITS_OWN): Promise<OpenBook | null> {
   return withLock(`beuk-next-migrate-${id}`, async () => {
     await settleStaging(id);
-    return openStoredV3(id, opts);
+    return openStoredV3(id, by);
   });
 }
 
 /** Open generation (id, epoch), stored by an older build as model v1 or v2, as model v3 (see the header for the order
  *  and why). `opts.verify` is a second check on the two exports, for the Review Focus 5 test only. Throws (writing
  *  nothing) only when the device cannot be read; every refusal after that is a `failed` outcome. */
-export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a: unknown, b: unknown) => boolean; quiet?: boolean } = {}): Promise<OpenOutcome> {
+export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a: unknown, b: unknown) => boolean; by?: Opener } = {}): Promise<OpenOutcome> {
   return withLock(`beuk-next-migrate-${id}`, async (): Promise<OpenOutcome> => {
     // 0. what an earlier move left half done; 1. another tab of this build moved it while this one waited: open that
     await settleStaging(id);
-    const done = await openStoredV3(id, { quiet: opts.quiet });
+    const done = await openStoredV3(id, opts.by ?? ON_ITS_OWN);
     if (done) return { kind: 'open', book: done };
     // 2. an older-build tab holds the old generation: nothing is moved beside it
     if (!(await aloneOnGeneration(dbNameV2(id, epoch)))) return { kind: 'busy' };
@@ -494,7 +494,7 @@ export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a
     // the record first (review m2: a crash before the unmarking never loses it; one for a copy later dropped is harmless:
     // the next move writes its own), then the registry, then the marker goes
     writeMoved(id, { v2Epoch: epoch, v3Epoch: e3, lastKey, hash: hashOf(a), at: new Date().toISOString() });
-    remember(id, e3, String(bookMeta(fresh.ydoc).title ?? ''), { quiet: opts.quiet }); // R30: a background move never takes `last`
+    remember(id, e3, String(bookMeta(fresh.ydoc).title ?? ''), opts.by ?? ON_ITS_OWN); // R32: the one rule decides `last` (mayTakeLast)
     await unmarkStaging(id, e3);
     fresh.announce();
     await sweepOrphanBodies(fresh);
@@ -519,7 +519,7 @@ async function oldEpochs(id: string): Promise<string[]> {
 
 /** Open a book that only an older build stored (no v3 generation yet) as v3: its newest v1/v2 generation holding a book
  *  goes through migrateGeneration. Null when no such generation is on this device. */
-export async function migrateStoredBook(id: string, opts: { verify?: (a: unknown, b: unknown) => boolean; quiet?: boolean } = {}): Promise<OpenOutcome | null> {
+export async function migrateStoredBook(id: string, opts: { verify?: (a: unknown, b: unknown) => boolean; by?: Opener } = {}): Promise<OpenOutcome | null> {
   for (const epoch of await oldEpochs(id)) {
     const old = await readOld(id, epoch);
     if (!old) continue;
