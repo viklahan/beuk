@@ -5,7 +5,7 @@ import { getMeta, setMeta } from '../book/hooks';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
-import { onSettleWrites } from '../book/store';
+import { allTextArrived, onSettleWrites, watchBook } from '../book/store';
 import { activeEditorSectionId } from '../editor/active';
 import { styleSettle } from '../style/session';
 
@@ -34,14 +34,14 @@ type Rec = Record<string, unknown>;
 type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; wrote: string | null; bible: unknown };
 
 let session: Session | null = null;
-/** Bumped by every transaction of the open book (one listener per Y.Doc). */
+/** Bumped by every transaction of the open book, its spine or any chapter's body doc (one watcher per book). */
 const versions = new WeakMap<Y.Doc, { n: number }>();
 function verOf(ydoc: Y.Doc): { n: number } {
   let v = versions.get(ydoc);
   if (!v) {
     v = { n: 0 };
     const box = v;
-    ydoc.on('afterTransaction', () => {
+    watchBook(ydoc, () => {
       box.n++;
     });
     versions.set(ydoc, v);
@@ -131,11 +131,13 @@ function build(c: Closure, ydoc: Y.Doc): Session {
 }
 
 /** 1.0's state of the open book, current (built again only when the book changed or another part of the studio set
- *  its own state into the closure). Null without a book or a closure. */
+ *  its own state into the closure). Null without a book or a closure, and while a chapter's text has not arrived in
+ *  this tab (Task 7: the Covenant reads every section, and the book cannot be read whole yet — the marks are off and
+ *  the room waits; both come back with the next change, the text's arrival among them). */
 export function covEnter(): Closure | null {
   const c = closureIfLoaded();
   const ydoc = desk.ydoc;
-  if (!c || !ydoc) return null;
+  if (!c || !ydoc || !allTextArrived(ydoc)) return null;
   const s = session;
   if (!(s && s.ydoc === ydoc && s.ver === verOf(ydoc).n && c.getState() === s.state)) {
     /* what 1.0 changed in the session so far is written BEFORE the state is built again: a call that sets off another

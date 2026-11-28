@@ -5,6 +5,7 @@ import { live, repackHistory, takeSnapshot, type Live } from '../history/history
 import { styleSettle } from '../style/session';
 import { writeSections } from '../chapters/chop';
 import { sampleLoaded, deskIsUntouchedSample } from '../sample/sample';
+import { watchBook } from '../book/store';
 
 /* BEUK:imagelib — the image library (inventory A8): where a picture is used,
    taking it out of the book, the cleanup of unused pictures, and Undo.
@@ -50,7 +51,8 @@ function editSeqOf(ydoc: Y.Doc): { n: number } {
     const rec = { n: 0 };
     s = rec;
     seqs.set(ydoc, s);
-    ydoc.on('afterTransaction', (tr: Y.Transaction) => {
+    // every change of the book, its values or a chapter's text (a body doc), but the library's own and housekeeping
+    watchBook(ydoc, (_k, tr: Y.Transaction) => {
       if (tr.origin !== IMGLIB_ORIGIN && tr.origin !== BLOB_ORIGIN && tr.changed.size) rec.n++;
     });
   }

@@ -3,6 +3,7 @@ import type * as Y from 'yjs';
 import { closureIfLoaded, closureShare, covEnv, exportEnv, loadClosure, structEnv, type Closure, type State } from '../closure/index';
 import { setMeta } from '../book/hooks';
 import { desk } from '../environment/page';
+import { watchBook } from '../book/store';
 import { placeKey } from '../notebook/notebook';
 import { styleSettle } from '../style/session';
 import { exportSafe } from './safe';
@@ -179,7 +180,8 @@ function verOf(ydoc: Y.Doc): { n: number } {
   if (!v) {
     v = { n: 0 };
     const box = v;
-    ydoc.on('afterTransaction', () => {
+    // the export reads the text too: every transaction of the book, its spine or a chapter's body doc
+    watchBook(ydoc, () => {
       box.n++;
     });
     versions.set(ydoc, v);

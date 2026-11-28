@@ -7,6 +7,7 @@ import { activeEditor } from '../editor/active';
 import { fmtNum } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import { desk, envEnter, envRecognition, envRun } from './page';
+import { watchBook } from '../book/store';
 
 /* Wave 3a: the page-wide half of 1.0's writing environment — its initChrome (Zen: the Exit button, Escape, the
    scene popover and the section index closing on an outside click, Alt+Arrow between sections, the day cycle's
@@ -80,6 +81,14 @@ export function EnvironmentHost({ setCenter }: Props) {
   desk.active = bk.active;
   desk.select = bk.select;
   desk.setCenter = setCenter;
+  // the desk lets go of its book when this host goes (Task 7: a closed book's spine no longer holds its chapters' text —
+  // each was its own body doc, closed with it — so nothing may read it as the desk's book after that)
+  useEffect(
+    () => () => {
+      if (desk.ydoc === ydoc) desk.ydoc = null;
+    },
+    [ydoc],
+  );
 
   // the document listeners, once
   useEffect(() => {
@@ -245,9 +254,10 @@ export function EnvironmentHost({ setCenter }: Props) {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => envRun((c) => c.api.zenRenderSurface()), 220);
     };
-    ydoc.on('update', on);
+    // typing is in a chapter's body doc: the whole book is watched
+    const off = watchBook(ydoc, on);
     return () => {
-      ydoc.off('update', on);
+      off();
       if (timer) clearTimeout(timer);
     };
   }, [ydoc]);
