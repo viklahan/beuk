@@ -12,7 +12,7 @@ export {
 export type { ImportResult, TextWarning } from './model.js';
 export {
   SECTIONS, SECS, ORDER, LAYOUT, BODY, TEXT, MODEL, MIGRATE_ORIGIN, escKey, BookExportError, fragmentText, sectionPlain, sectionKeys, sectionByKey,
-  sectionAt, sectionList, sectionsCount, sectionHasBody, keyOfId, sectionTypes, placeOrder, insertSectionsAt, removeSection, moveSection,
+  sectionAt, sectionList, sectionsCount, sectionHasBody, sectionMapHasBody, sectionFields, keyOfId, sectionTypes, placeOrder, insertSectionsAt, removeSection, moveSection,
   setSectionOrder, observeSections,
 } from './sections.js';
 export { BODY_ROOT, bodyDocName, attachBody, bodyDoc, bodyFragment, bodyEntries, bodyKeyOf, onBodyAttached, markBodyKnown, isBodyKnown } from './bodies.js';

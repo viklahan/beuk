@@ -12,7 +12,9 @@ import {
   observeMetaKeys, picRefsInMeta, setMetaValue, writeChanges,
 } from '../src/book/editor/model.js';
 import { BODY_ROOT, attachBody, bodyDoc, bodyDocName, bodyFragment, bodyKeyOf, isBodyKnown, markBodyKnown, onBodyAttached } from '../src/book/editor/bodies.js';
-import { MODEL, escKey, insertSectionsAt, sectionByKey, sectionKeys } from '../src/book/editor/sections.js';
+import {
+  MODEL, TEXT, escKey, insertSectionsAt, sectionByKey, sectionFields, sectionHasBody, sectionKeys, sectionMapHasBody, sectionPlain,
+} from '../src/book/editor/sections.js';
 import { exportBookV2, importBookV2, isModelV2OrV1, isV1, migrateSections } from '../src/book/editor/v2.js';
 import { sha256Hex } from '../src/book/editor/sha256.js';
 import { splitHistory } from '../src/book/editor/historyStore.js';
@@ -546,4 +548,92 @@ test('Across (rev 2026-11-28): a chapter with plateFit "across" and a stored bac
   const expect = structuredClone(out);
   expect.coverRecipe.bgFocus.x = 0.3;
   assert.equal(JSON.stringify(exportBook(imp.ydoc)), JSON.stringify(expect));
+});
+
+/* ---- fix round 1 (review I1, M2, M3; rulings R10, R11) ---- */
+
+test('sectionFields lists a section\'s book fields in order, never the text marker; a cleanup walker built on it keeps the chapter text', () => {
+  const book = structuredClone(fixture('real', 'reads-you.json'));
+  const [i] = contentIndexes(book);
+  // real keys that sit next to the marker's namespace: "body" (stored "~body"), "~text" (stored "~~text"), "text"
+  book.sections[i!].body = 'a real body key';
+  book.sections[i!]['~text'] = 'a real ~text key';
+  book.sections[i!].text = 'a real text key';
+  const { ydoc: spine } = importBook(book);
+  const k = sectionKeys(spine)[i!]!;
+  const map = sectionByKey(spine, k) as Y.Map<unknown>;
+  assert.ok(map.has(TEXT), 'the marker is in the map');
+  const fields = sectionFields(map);
+  const read = readBook(book).book.sections[i!] as unknown as Rec;
+  assert.deepEqual(fields.map(([f]) => f), Object.keys(read).filter((f) => f !== 'content'), 'every field, in order, the marker and the text left out');
+  assert.equal(fields.find(([f]) => f === '~text')?.[1], 'a real ~text key');
+  assert.equal(fields.find(([f]) => f === 'body')?.[1], 'a real body key');
+  assert.equal(fields.find(([f]) => f === 'text')?.[1], 'a real text key');
+  // chop.ts's writeFields cleanup, on the helper: every field the new plain lacks is deleted (here: the writer dropped "text")
+  const want = { ...(sectionPlain(spine, k) as Rec) };
+  delete want.text;
+  for (const [f] of sectionFields(map)) if (!Object.hasOwn(want, f)) map.delete(escKey(f));
+  assert.ok(map.has(TEXT), 'the marker survives the cleanup');
+  const out = exportBook(spine);
+  assert.equal(out.sections[i!].content, book.sections[i!].content, 'the chapter text stays in the export');
+  assert.equal('text' in out.sections[i!], false);
+  assert.equal(out.sections[i!]['~text'], 'a real ~text key');
+  assert.equal(out.sections[i!].body, 'a real body key');
+  // a section without a body: every field, content included when it is a JSON value
+  const book2 = structuredClone(fixture('real', 'reads-you.json'));
+  book2.sections[i!].content = 7;
+  const s2 = importBook(book2).ydoc;
+  const m2 = sectionByKey(s2, sectionKeys(s2)[i!]!) as Y.Map<unknown>;
+  assert.deepEqual(sectionFields(m2).map(([f]) => f), Object.keys(readBook(book2).book.sections[i!] as unknown as Rec));
+});
+
+test('a section map holding both the text marker and a stored content refuses, naming the section; nothing is exported in its place', () => {
+  const book = fixture('real', 'reads-you.json');
+  const [i] = contentIndexes(book);
+  const { ydoc: spine } = importBook(book);
+  const k = sectionKeys(spine)[i!]!;
+  (sectionByKey(spine, k) as Y.Map<unknown>).set('content', 'a stale JSON content');
+  assert.throws(() => exportBook(spine), (e: unknown) => e instanceof BookExportError && e.message.includes(`sections[${i}]:`) && e.message.includes('both'));
+  assert.throws(() => sectionPlain(spine, k, 'the chapter here'), (e: unknown) => e instanceof BookExportError && e.message.includes('the chapter here:'));
+});
+
+test('one has-body test: sectionHasBody, sectionMapHasBody and sectionPlain agree, a broken marker included', () => {
+  const book = structuredClone(fixture('real', 'reads-you.json'));
+  const [i, j, k] = contentIndexes(book);
+  book.sections[j!].content = 7;
+  delete book.sections[k!].content;
+  const { ydoc: spine } = importBook(book);
+  const keys = sectionKeys(spine);
+  keys.forEach((key, n) => {
+    const m = sectionByKey(spine, key);
+    assert.equal(sectionHasBody(spine, key), sectionMapHasBody(m), `sections[${n}]`);
+    assert.equal(sectionMapHasBody(m), typeof book.sections[n].content === 'string', `sections[${n}]`);
+  });
+  // a marker that is not `true` (a broken write): no call site takes the body, and the export refuses rather than
+  // exporting the body's text or silently dropping it
+  const m = sectionByKey(spine, keys[i!]!) as Y.Map<unknown>;
+  m.set(TEXT, 'yes');
+  assert.equal(sectionHasBody(spine, keys[i!]!), false);
+  assert.equal(sectionMapHasBody(m), false);
+  assert.throws(() => exportBook(spine), (e: unknown) => e instanceof BookExportError && e.message.includes(`sections[${i}]:`));
+});
+
+test('observeMetaKeys reports history and historyPool when only the pool\'s key order changes, once per transaction', () => {
+  const { ydoc } = importBook(withHistory());
+  const p0 = getMetaValue(ydoc, 'historyPool') as Rec;
+  const p1 = { fonts: p0.fonts, covers: p0.covers, images: p0.images }; // the order Postgres jsonb gives back
+  const seen: string[][] = [];
+  const off = observeMetaKeys(ydoc, (keys) => seen.push([...keys].sort()));
+  assert.deepEqual(writeChanges(ydoc, { historyPool: p0 }, { historyPool: p1 }), ['historyPool']);
+  assert.deepEqual(Object.keys(getMetaValue(ydoc, 'historyPool') as Rec), ['fonts', 'covers', 'images']);
+  assert.deepEqual(seen, [['history', 'historyPool']]);
+  // a mode change (split -> whole) changes values and layout in one transaction: one call
+  const p2 = { ...p1, images: [...(p1.images as Rec[]), { id: 'unused', name: 'u.jpg', mediaType: 'image/jpeg', data: PIC3 }] };
+  writeChanges(ydoc, { historyPool: p1 }, { historyPool: p2 });
+  assert.equal(ydoc.getMap(LAYOUT).get('history'), 'whole');
+  assert.deepEqual(seen, [['history', 'historyPool'], ['history', 'historyPool']]);
+  // a layout write that is not History's (the key order of the book) is not a value change
+  ydoc.getMap(LAYOUT).set('keys', [...(ydoc.getMap(LAYOUT).get('keys') as string[])]);
+  off();
+  assert.equal(seen.length, 2);
 });

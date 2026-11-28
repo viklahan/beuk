@@ -93,10 +93,27 @@ export function sectionsCount(ydoc: Y.Doc): number {
   return sectionKeys(ydoc).length;
 }
 
+/** THE has-body test: true when this section (its Y.Map from `secs`) keeps its text in a body doc, i.e. its map holds
+ *  TEXT === true. sectionHasBody and sectionPlain both use it; so must anything else that asks. */
+export function sectionMapHasBody(section: unknown): boolean {
+  return section instanceof Y.Map && section.get(TEXT) === true;
+}
+
 /** True when the section's text is a body doc (its book-format `content` is a string). */
 export function sectionHasBody(ydoc: Y.Doc, key: string): boolean {
-  const s = secsOf(ydoc).get(key);
-  return s instanceof Y.Map && s.get(TEXT) === true;
+  return sectionMapHasBody(secsOf(ydoc).get(key));
+}
+
+/** A section map's book-format fields, as [book key, stored JSON value] in stored order: keys unescaped ("~body" is
+ *  "body", "~~x" is "~x"), the TEXT marker never among them (the text lives in the body doc; sectionPlain reads it).
+ *  EVERY walker of a section map (a cleanup that deletes fields a new plain lacks, a reader that copies fields out)
+ *  must use this, never `map.keys()` / `map.entries()`: stripping one "~" off the marker turns it into a field
+ *  "text", and a cleanup would then delete it, taking the chapter's text out of the export. Values are the stored
+ *  JSON (not copies): do not mutate them. A JSON `content` (not a string) is a field like any other. */
+export function sectionFields(section: Y.Map<unknown>): [string, unknown][] {
+  const out: [string, unknown][] = [];
+  for (const [sk, v] of section.entries()) if (sk !== TEXT) out.push([unescKey(sk), v]);
+  return out;
 }
 
 /** The key of the section whose 1.0 `id` is `id` (the first, in book order), or null. */
@@ -143,12 +160,17 @@ export function fragmentText(frag: Y.XmlFragment, where = 'section'): string {
   return toText(yXmlFragmentToProseMirrorRootNode(frag, bookSchema));
 }
 
-/** One section as book-format v1 (what exportBook writes for it): its fields, and its text read from its body doc.
- *  Throws BookExportError naming `where` when the section's body is not attached or not known yet (its text has not
- *  arrived): never an empty chapter. Reads only. */
+/** One section as book-format v1 (what exportBook writes for it): its fields, and its text read from its body doc,
+ *  at the place the TEXT marker holds. Throws BookExportError naming `where` when the section's body is not attached
+ *  or not known yet (its text has not arrived: never an empty chapter), when its map holds both the marker and a
+ *  stored `content` (which one is the text cannot be told: never export the wrong one), or when the marker is not
+ *  `true` (a broken write). Reads only. */
 export function sectionPlain(spine: Y.Doc, key: string, where = 'section'): unknown {
   const s = secsOf(spine).get(key);
   if (!(s instanceof Y.Map)) return plain(s);
+  const body = sectionMapHasBody(s);
+  if (!body && s.has(TEXT)) throw new BookExportError(`${where}: its text marker is broken`);
+  if (body && s.has('content')) throw new BookExportError(`${where}: it holds both a chapter text and a stored content`);
   const o: Rec = {};
   for (const [sk, v] of s.entries()) {
     if (sk === TEXT) {

@@ -316,22 +316,30 @@ export function getMetaValue(ydoc: Y.Doc, key: string): unknown {
   return v === MISSING ? undefined : unpackValue(ydoc, v);
 }
 
-/** Run `fn` after each transaction that changed book values, with the top-level keys whose values it touched, a change
- *  deep inside a value included (`history` and `historyPool` are reported together: they are read as one pair).
- *  Returns the unsubscribe. */
+/** Run `fn` once after each transaction that changed book values, with the top-level keys whose values it touched, a
+ *  change deep inside a value included. `history` and `historyPool` are reported together (they are read as one pair),
+ *  also when only `layout.historyPoolKeys` or `layout.history` changed (the pool's key order alone is a change of
+ *  `historyPool`). Returns the unsubscribe. */
 export function observeMetaKeys(ydoc: Y.Doc, fn: (keys: Set<string>) => void): () => void {
   const meta = ydoc.getMap<unknown>(META);
-  const on = (events: Y.YEvent<Y.AbstractType<unknown>>[]): void => {
+  const layout = ydoc.getMap<unknown>(LAYOUT);
+  const on = (tr: Y.Transaction): void => {
     const keys = new Set<string>();
-    for (const e of events) {
-      if (e.target === meta) {
-        for (const k of (e as Y.YMapEvent<unknown>).keysChanged) keys.add(k);
+    for (const [changed, subs] of tr.changed) {
+      const type = changed as unknown as Y.AbstractType<unknown>;
+      if (type === meta) {
+        for (const k of subs) if (typeof k === 'string') keys.add(k);
         continue;
       }
-      let t: Y.AbstractType<unknown> = e.target;
+      if (type === layout) {
+        if (subs.has(HISTORY_POOL_KEYS) || subs.has(HISTORY_MODE)) keys.add(HISTORY);
+        continue;
+      }
+      // a type deeper down: the top-level key it sits under, if it sits under META
+      let t: Y.AbstractType<unknown> = type;
       while (t._item && t._item.parent !== meta) t = t._item.parent as Y.AbstractType<unknown>;
       const k = t._item?.parentSub;
-      if (typeof k === 'string') keys.add(k);
+      if (t._item && typeof k === 'string') keys.add(k);
     }
     if (keys.has(HISTORY) || keys.has(HISTORY_POOL)) {
       keys.add(HISTORY);
@@ -339,8 +347,8 @@ export function observeMetaKeys(ydoc: Y.Doc, fn: (keys: Set<string>) => void): (
     }
     if (keys.size) fn(keys);
   };
-  meta.observeDeep(on);
-  return () => meta.unobserveDeep(on);
+  ydoc.on('afterTransaction', on);
+  return () => ydoc.off('afterTransaction', on);
 }
 
 /* ---- the stored state ---- */
