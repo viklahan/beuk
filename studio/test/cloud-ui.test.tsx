@@ -14,7 +14,7 @@ import { styleReset } from '../src/style/session';
 import { exportReset } from '../src/export/state';
 import { cloudReset, cloudUi } from '../src/cloud/cloud';
 import { resetCloudProbe } from '../src/pictures/stock';
-import { exportBook } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, setMetaValue } from '../../src/book/editor/index';
 import { live } from '../src/history/history';
 import { fixtures } from './fixtures';
 import { installCanvas } from './print-fixture';
@@ -295,7 +295,7 @@ describe('the three-way conflict (H4, constraint 86)', () => {
     expect(put.status).toBe(200);
     // this desk: an edit of its own
     const y = cloudUi.ydoc()!;
-    act(() => y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title: 'Desk side' }));
+    act(() => setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title: 'Desk side' })); // the value door (model v3)
     await waitFor(() => expect(isOpen('modalConflict')).toBe(true), { timeout: 8000 });
     expect($('conflictBody').textContent).toMatch(/^.*Desk side.*$/);
     expect(cloudFacts.conflict).not.toBe(null);

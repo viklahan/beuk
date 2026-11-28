@@ -1,7 +1,6 @@
 import * as Y from 'yjs';
 import { studioDoor } from './doors';
 import { onlyPositionMigrations } from '../editor/positionMigrations';
-import { exportBook } from '@book/editor/index.js';
 import { readBook } from '@book/read.js';
 import {
   closureIfLoaded,
@@ -27,7 +26,7 @@ import { drawIcons } from '../insights/insights';
 import { deskIsUntouchedSample } from '../sample/sample';
 import { covRun } from '../covenant/covenant';
 import { printRun, loadPrint } from '../print/print';
-import { bookMeta, type Opener } from '../book/store';
+import { arrivalGaps, bookMeta, exportOf, watchBook, type Opener } from '../book/store';
 import { desk as pageDesk } from '../environment/page';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
 
@@ -41,7 +40,7 @@ import { activeEditor, activeEditorSectionId } from '../editor/active';
    - `state`: 1.0's state of the open book as far as this code reads it (state.meta: the desk's meta; state.history, which
      resolveConflict re-seats after an arrival: the arrival has done it already, see applyBookDoc);
    - serializeBook: 1.0's own serializeBook (closure-serialize.js) of 1.0's state of the desk (applyBookDoc's lines over
-     the open book's exportBook, History unpacked) — the body 1.0 sends for the same book; a book still arriving (an
+     the open book's export (store.ts exportOf), History unpacked) — the body 1.0 sends for the same book; a book still arriving (an
      applyBookDoc whose new generation is not open yet) is serialized as it will open;
    - applyBookDoc: a whole book arriving on the desk is a new generation (the backup-open path: replaceWith), its History
      led by the desk's snapshot when 1.0 took one just before (resolveConflict's "Use the shelf copy");
@@ -131,12 +130,21 @@ function deskSections(): unknown[] {
   return out;
 }
 
-/** The book format v1 of the desk: the arriving book, else the open book's exportBook. */
+/** The book format v1 of the desk: the arriving book, else the open book through the store's export (R22: exportOf,
+ *  OpenBook.export() for a book the store opened). It refuses (BookNotArrivedError, nothing sent) while a chapter's
+ *  text or a held picture's bytes have not arrived in this tab: never an empty chapter, never a picture that is only a
+ *  name. The shelf's save waits for them first (saveMustWait) and goes when they are here. */
 function deskBook(): Rec | null {
   if (arriving) return arriving.doc;
   const y = cloudUi.ydoc();
-  return y ? (exportBook(y) as Rec) : null;
+  return y ? exportOf(y) : null;
 }
+/** Part of the desk's book has not arrived in this tab (store.ts arrivalGaps): a chapter's text, a held picture's bytes. */
+const deskNotArrived = (): boolean => {
+  if (arriving) return false;
+  const y = cloudUi.ydoc();
+  return !!y && arrivalGaps(y) !== null;
+};
 
 /** 1.0's state of `book` (book format v1): applyBookDoc's lines, History unpacked. Sets it into the main closure. */
 function stateOfBook(c: Closure, book: Rec): State {
@@ -453,8 +461,10 @@ function lockFree(bookId: string | null): Promise<boolean> {
   return locks.request('beuk-next-shelf-' + bookId, { ifAvailable: true }, (l) => !!l).then((v) => !!v, () => true);
 }
 /** Review C2, I5: a shelf save waits while there is no book to send (between generations) or another tab writes it;
- *  1.0's cloudSaveRun asks this through its samplePicsMissingInState / samplePicsEnsure seam and comes due again after. */
-const saveMustWait = (): boolean => (!arriving && !cloudUi.ydoc()) || !leader.is;
+ *  1.0's cloudSaveRun asks this through its samplePicsMissingInState / samplePicsEnsure seam and comes due again after.
+ *  R5 / R15 / R22: it waits too while part of the desk's book has not arrived in this tab (a chapter's text, a held
+ *  picture's bytes), and goes once it has: the save never sends an empty chapter or a picture that is only a name. */
+const saveMustWait = (): boolean => (!arriving && !cloudUi.ydoc()) || !leader.is || deskNotArrived();
 function saveCanGo(): Promise<boolean> {
   return new Promise((resolve) => {
     const t0 = Date.now();
@@ -515,7 +525,9 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
   // the shelf's own arrival: its link is the opened book's, on this device too
   if (own) writeLink();
   if (!ydoc) return;
-  const onUpdate = (_u: Uint8Array, origin: unknown, _d: Y.Doc, tr: Y.Transaction) => {
+  // the whole book (watchBook): typing is a chapter's body doc's transaction, a value the spine's
+  const onUpdate = (_docKey: string, tr: Y.Transaction) => {
+    const origin = tr.origin;
     versions.set(ydoc, verOf(ydoc) + 1);
     serCache = null;
     // a real edit: typed here, or in another tab of this generation (BroadcastChannel) when this tab is the writer
@@ -529,8 +541,7 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
     if (!leader.is || !loadedCloud) return;
     loadedCloud.api.noteBookEdited();
   };
-  ydoc.on('update', onUpdate);
-  watched = { ydoc, off: () => ydoc.off('update', onUpdate) };
+  watched = { ydoc, off: watchBook(ydoc, onUpdate) };
 }
 
 /* ---- the module ---- */
@@ -620,7 +631,8 @@ export function loadCloud(): Promise<CloudClosure> {
         snapshotForeignDoc,
         // resolveConflict prunes its re-seated History: the arrival has (applyBookDoc)
         pruneAutoSnapshots: () => undefined,
-        isEmptyDesk: () => onDesk((c) => !!c.api.isEmptyDesk(), true),
+        // a book part of which has not arrived in this tab is not an empty desk (it has a chapter on its way)
+        isEmptyDesk: () => (deskNotArrived() ? false : onDesk((c) => !!c.api.isEmptyDesk(), true)),
         deskIsUntouchedSample: () => {
           const c = closureIfLoaded();
           return !!c && !arriving && deskIsUntouchedSample(c, cloudUi.ydoc());

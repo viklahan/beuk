@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { importBook } from '../../src/book/editor/index';
+import { BLOBS, attachBody, bodyDoc, getMetaValue, importBook, insertSectionsAt, sectionKeys, setMetaValue } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import markup from '../src/generated/cloud-markup.json';
@@ -85,7 +85,8 @@ function desk(book: Rec): Y.Doc {
   deskChanged(y);
   return y;
 }
-const edit = (y: Y.Doc, title: string) => y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title });
+/** A title edit, through the value door (model v3: the book's meta is stored as a nested map, field by field). */
+const edit = (y: Y.Doc, title: string) => setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title });
 let net: ReturnType<typeof browser>;
 const writes = () => net.requests.filter((r) => r.path.startsWith('/api/manuscripts') && (r.method === 'PUT' || r.method === 'POST'));
 let seq = 0;
@@ -181,6 +182,63 @@ describe('Critical', () => {
     edit(y2, 'Signed-out edit');
     await tick(300);
     expect(storedLink(idOf(SALT()))!.shelfDirty).toBe(true);
+  }, 30_000);
+});
+
+describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and waits for what has not arrived', () => {
+  /** Another tab adds a chapter: this desk receives the spine's update and not (yet) the chapter's body doc. */
+  function chapterOnItsWay(y: Y.Doc): { key: string; body: Y.Doc } {
+    const other = new Y.Doc();
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(y));
+    const sent: Uint8Array[] = [];
+    other.on('update', (u: Uint8Array) => sent.push(u));
+    const [key] = insertSectionsAt(other, sectionKeys(other).length, [{ id: 'sR22', kind: 'body', type: 'chapter', title: 'On Its Way', content: 'The chapter typed in the other tab.' }]);
+    expect(sent).toHaveLength(1); // the spine's update alone (the body is its own doc)
+    Y.applyUpdate(y, sent[0]!, 'another tab');
+    return { key: key!, body: bodyDoc(other, key!)! };
+  }
+  const puts = () => writes().filter((w) => w.method === 'PUT').map((w) => JSON.parse(w.body!).doc as Rec);
+
+  it("R5 / R22: a save while a chapter's text has not arrived waits (no PUT, never an empty chapter), then sends it whole", async () => {
+    const { y } = await linked(SALT());
+    const { key, body } = chapterOnItsWay(y);
+    edit(y, 'Edited while a chapter is on its way');
+    await tick(2900);
+    expect(puts()).toEqual([]);
+    // the text arrives (the relay attaches its body doc): the waiting save goes, with the chapter's text
+    const arrived = new Y.Doc();
+    Y.applyUpdate(arrived, Y.encodeStateAsUpdate(body));
+    attachBody(y, key, arrived);
+    for (let i = 0; i < 40 && !puts().length; i++) await tick(100);
+    const sent = puts();
+    expect(sent.length).toBeGreaterThan(0);
+    const sec = (sent[0]!.sections as Rec[]).find((s) => s.id === 'sR22')!;
+    expect(sec.content).toBe('The chapter typed in the other tab.');
+    expect((sent[0]!.meta as Rec).title).toBe('Edited while a chapter is on its way');
+  }, 30_000);
+
+  it("R15: a save while a held picture's bytes are missing waits (never a name-only picture), then goes once they are back", async () => {
+    const { y } = await linked(SALT());
+    const data = 'iVBORw0KGgo'.repeat(200); // canonical base64 over PIC_MIN: kept in the picture store
+    const blobs = y.getMap<unknown>(BLOBS);
+    const had = new Set(blobs.keys());
+    setMetaValue(y, 'images', [...((getMetaValue(y, 'images') as Rec[]) ?? []), { id: 'pR15', name: 'Harbour at dawn', mediaType: 'image/png', data }]);
+    await tick(2900); // that change's own save
+    const added = [...blobs.keys()].filter((k) => !had.has(k));
+    expect(added).toHaveLength(1); // the picture's bytes, under their sha-256
+    const sha = added[0]!;
+    const held = blobs.get(sha);
+    net.requests.length = 0;
+    // a collect's delete that reached this tab before the name it did not see: the bytes are gone, the name stays
+    blobs.delete(sha);
+    edit(y, 'Edited while a picture is missing');
+    await tick(2900);
+    expect(puts()).toEqual([]);
+    // the repair brings the bytes back: the waiting save goes
+    blobs.set(sha, held);
+    for (let i = 0; i < 40 && !puts().length; i++) await tick(100);
+    expect(puts().length).toBeGreaterThan(0);
+    expect((puts()[0]!.meta as Rec).title).toBe('Edited while a picture is missing');
   }, 30_000);
 });
 
