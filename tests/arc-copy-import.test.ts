@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ARC_META_PROPERTY, ARC_OPF_PREFIX, StampError, stampEpub } from '../src/arc/stamp.js';
+import { ARC_META_PROPERTY, ARC_OPF_PREFIX, ARC_STAMP_RE, StampError, stampEpub, stampLineOf } from '../src/arc/stamp.js';
 import { studioEpub } from '../src/book/epub/build.js';
 import { epubState } from '../src/book/epub/state.js';
 import { readBook } from '../src/book/read.js';
@@ -112,4 +112,43 @@ test('the reading copy (/read) prints the stamp line: it renders the copyright t
   assert.equal(cp.length, 1);
   assert.match(cp[0]!.html, /<p[^>]*>Advance Review Copy prepared for Ada Reader \(ada@example\.com\)<\/p>/);
   assert.ok(cp[0]!.html.indexOf('Advance Review Copy') < cp[0]!.html.indexOf('All rights reserved'));
+});
+
+/* Controller ruling 2026-11-28 (concern 1): a book known by its line alone (an ARC copy whose package named no
+   reader, so the import gave it no id) is still an ARC copy. The stamp's sentence is one rule: ARC_STAMP_RE in
+   src/arc/stamp.ts, built from the stamp's own words (arc.stamp); the studio's importer holds the same rule as a
+   literal (client/index.html BEUK:arccopy), and the first test here holds the two equal. */
+const BEA = { name: 'Bea Reader', email: 'bea@example.com', publicId: 'pub_ZZZZZZZZ99', lang: 'en' as const };
+
+test("the stamp's sentence is one rule: the server's, made from the stamp's own words, and the studio's are the same", async () => {
+  const html = readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
+  const lit = /const ARC_STAMP_RE = \/(.+)\/([a-z]*);/.exec(html);
+  assert.ok(lit, 'the studio declares ARC_STAMP_RE');
+  assert.equal(lit[1], ARC_STAMP_RE.source);
+  assert.equal(lit[2], ARC_STAMP_RE.flags);
+  /* it reads the line the stamp writes: the real stamp on a book with no line yet */
+  const normal = lantern();
+  const stamped = entry(await stampEpub(await build(normal), BEA), 'OEBPS/Text/copyright.xhtml');
+  const para = /<p class="beuk-arc-stamp"[^>]*>([\s\S]*?)<\/p>/.exec(stamped)![1]!.replace(/<[^>]+>/g, '');
+  assert.deepEqual(stampLineOf(para), { name: 'Bea Reader', email: 'bea@example.com' });
+  /* the whole paragraph and nothing else: the name is all before the last " (" */
+  assert.deepEqual(stampLineOf(LINE), { name: 'Ada Reader', email: 'ada@example.com' });
+  assert.deepEqual(stampLineOf('Advance Review Copy prepared for Ann (Annie) Lee (ann@example.com)'), { name: 'Ann (Annie) Lee', email: 'ann@example.com' });
+  assert.deepEqual(stampLineOf('  Advance Review Copy prepared for\n Ada   Reader (ada@example.com) '), { name: 'Ada Reader', email: 'ada@example.com' });
+  for (const not of ['Note: ' + LINE, LINE + ' Thank you.', LINE.toLowerCase(), 'Advance Review Copy prepared for Ada Reader', '', RIGHTS]) assert.equal(stampLineOf(not), null, JSON.stringify(not));
+});
+
+test('a copy whose copyright page already carries the line is not stamped again (no second line), even with no id', async () => {
+  assert.equal(entry(plainEpub, OPF).includes(ARC_META_PROPERTY), false, 'this copy names no reader in its package');
+  await assert.rejects(stampEpub(plainEpub, BEA), (e: unknown) => e instanceof StampError && /already carries/.test(e.message));
+  /* a normal book is stamped as before: its own copyright text, the sentence inside a paragraph (not the whole of
+     it), and a paragraph on another page */
+  const normal = lantern();
+  normal.sections.find((s) => s.type === 'copyright')!.content = RIGHTS + '\n\nNote: ' + LINE + ' was the old wording.';
+  const ded = normal.sections.find((s) => s.type === 'dedication')!;
+  ded.content = LINE;
+  const out = readZip(await stampEpub(await build(normal), BEA));
+  const page = out.find((e) => e.name === 'OEBPS/Text/copyright.xhtml')!.data.toString('utf8');
+  assert.equal(count(page, 'class="beuk-arc-stamp"'), 1);
+  assert.ok(page.includes('Advance Review Copy prepared for <bdi>Bea Reader</bdi>'));
 });

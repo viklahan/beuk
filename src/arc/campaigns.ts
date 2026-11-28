@@ -10,6 +10,7 @@ import { hydrateDoc } from '../pictures.js';
 import { renderSnapshot } from '../shares/render.js';
 import { arcApprovedEmail, arcDeclinedEmail, type ArcMailContext } from './emails.js';
 import { arcMailStatus, arcMailToken, arcSignupToken, sendArcMail, suppressionOf, type ArcSendOutcome } from './mail.js';
+import { stampLineOf } from './stamp.js';
 import { arcLang, arcT } from './strings.js';
 
 /**
@@ -377,13 +378,25 @@ const RUNNING = 'This book already has an ARC running. Close it before starting 
 /* An imported advance review copy (client/index.html BEUK:arccopy) carries its reader's id, meta.arcRecipient, and
    every EPUB of it writes the id back into its package. stampEpub refuses a copy that already names a reader, so
    no reader of a campaign for such a book could ever download a copy: the author is told why here, before anything
-   is built (controller ruling 2026-11-28). Told by its code, so the ARC panel says it in the author's language. */
+   is built (controller ruling 2026-11-28). Told by its code, so the ARC panel says it in the author's language.
+   A copy imported from a package that named no reader has no id but still carries the line: its copyright text
+   opens with the stamp's sentence, and stampEpub refuses to add a second line, so it is an ARC copy too. */
 const ARC_COPY = "This book is itself an advance review copy, so it can't be sent out as one.";
-/** The book carries an ARC reader's id: what the EPUB export writes back (a non-empty string, as epubFiles reads it). */
+type Rec = Record<string, unknown>;
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
+/** The book is an ARC copy: it carries an ARC reader's id (a non-empty string, as the EPUB export reads it), or a
+ *  copyright section's own text opens with the stamp's sentence (its first paragraph, src/arc/stamp.ts stampLineOf). */
 export function isArcCopy(doc: unknown): boolean {
-  const meta = doc && typeof doc === 'object' ? (doc as { meta?: unknown }).meta : null;
-  const id = meta && typeof meta === 'object' ? (meta as { arcRecipient?: unknown }).arcRecipient : undefined;
-  return typeof id === 'string' && id.trim() !== '';
+  if (!isRec(doc)) return false;
+  const id = isRec(doc.meta) ? doc.meta.arcRecipient : undefined;
+  if (typeof id === 'string' && id.trim() !== '') return true;
+  /* the sections as the book stores them, or in the older {frontMatter, body, backMatter} shape (readBook opens both) */
+  const secs: unknown[] = Array.isArray(doc.sections) ? doc.sections : isRec(doc.sections) ? Object.values(doc.sections).flatMap((v) => (Array.isArray(v) ? v : [])) : [];
+  return secs.some((s) => {
+    if (!isRec(s) || s.type !== 'copyright' || typeof s.content !== 'string') return false;
+    const first = s.content.split(/\n\s*\n/).map((b) => b.trim()).find(Boolean);
+    return !!first && stampLineOf(first) !== null;
+  });
 }
 
 export async function createCampaign(

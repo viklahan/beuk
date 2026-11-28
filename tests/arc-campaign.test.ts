@@ -252,6 +252,29 @@ test('a book that is itself an advance review copy is refused with words, and no
   assert.equal(isArcCopy(null), false);
 });
 
+/* Controller ruling 2026-11-28 (concern 1): a book known by its line alone (imported from an ARC copy whose package
+   named no reader, so it has no id) is an ARC copy too: its copyright section's own text opens with the stamp's
+   sentence, matched by the one rule the importer and the stamp share (src/arc/stamp.ts ARC_STAMP_RE). */
+const STAMP_LINE = 'Advance Review Copy prepared for Ada Reader (ada@example.com)';
+const withCopyright = (content: string) => ({ ...studioDoc, sections: studioDoc.sections.map((s) => (s.type === 'copyright' ? { ...s, content } : s)) });
+test('a book known by its stamp line alone is refused the same way, and nothing is stored; a normal book is not', async () => {
+  const w = await writer(arcOn.base);
+  const mid = await newManuscript(w.c, withCopyright(STAMP_LINE + '\n\nCopyright © A. Writer. All rights reserved.'));
+  const r = await w.c.post('/api/arc', input(mid));
+  assert.equal(r.status, 409, JSON.stringify(r.body));
+  assert.deepEqual(r.body, { error: 'book-is-arc-copy', message: "This book is itself an advance review copy, so it can't be sent out as one." });
+  assert.equal(await count('arc_campaigns where manuscript_id = $1', [mid]), 0);
+  assert.equal(await count('shares where owner_id = $1', [w.id]), 0);
+  // the sentence that is not the whole of the copyright text's first paragraph is no stamp line: that book starts
+  const near = await newManuscript(w.c, withCopyright('Copyright © A. Writer.\n\n' + STAMP_LINE));
+  assert.equal((await start(w.c, near)).campaign.manuscriptId, near);
+  assert.equal(isArcCopy(withCopyright(STAMP_LINE)), true);
+  assert.equal(isArcCopy(withCopyright('  \n\n' + STAMP_LINE + '\n\nmore')), true, 'its first paragraph, blank lines before it aside');
+  for (const content of ['Note: ' + STAMP_LINE, STAMP_LINE + ' Thanks.', 'Copyright © A. Writer.\n\n' + STAMP_LINE, '']) assert.equal(isArcCopy(withCopyright(content)), false, JSON.stringify(content));
+  // the line on another page is not the copyright page's
+  assert.equal(isArcCopy({ ...studioDoc, sections: studioDoc.sections.map((s) => (s.type === 'dedication' ? { ...s, content: STAMP_LINE } : s)) }), false);
+});
+
 // Added by this task (the brief's step "after first setting ended_at = closes_at"):
 // a campaign whose closing time has passed ends on the next start, and a new one runs.
 test('a campaign past its closing time ends when the next one starts', async () => {
