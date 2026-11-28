@@ -478,6 +478,20 @@ describe('language detection (lang self-checks): 1.0\'s own detectLanguageInText
     const det = c.api.detectLanguageInText(fixture('lang.detect.gibberish-noop'));
     expect(!det || !det.strong).toBe(true);
   });
+  /* BEUK:book-langs — Nepali and Assamese (2026-11-28): the sourced samples tests/book-lang-detect.test.ts
+     reads (Wikipedia, CC BY-SA 4.0; public-domain stories from Wikisource), through the studio's own closure:
+     each is its own language, confidently — and no Hindi, Marathi or Bengali sample is read as Nepali or Assamese. */
+  const samples = (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'book-lang-samples.json'), 'utf8')) as { samples: { id: string; lang: string; text: string }[] }).samples;
+  it('book-langs: the samples cover ne, as, bn, hi and mr', () => {
+    expect([...new Set(samples.map((s) => s.lang))].sort()).toEqual(['as', 'bn', 'hi', 'mr', 'ne']);
+  });
+  for (const s of samples) {
+    it(`book-langs: sample ${s.id} is ${s.lang}, confidently`, () => {
+      const det = c.api.detectLanguageInText(s.text);
+      expect(det && det.code).toBe(s.lang);
+      expect(det && det.strong).toBe(true);
+    });
+  }
 });
 
 /* ---- wave 3a, the rest of 1.0's self-checks that run without layout (the layout halves: e2e/book.mjs wave3aChecks) ---- */
