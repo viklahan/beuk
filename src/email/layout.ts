@@ -1,4 +1,5 @@
 import type { Config } from '../config.js';
+import type { MailAttachment } from '../mailer.js';
 
 /**
  * The shared layout for every email Beuk sends to a writer.
@@ -33,6 +34,9 @@ export interface RenderedEmail {
   subject: string;
   text: string;
   html: string;
+  /** Inline parts the HTML references by `cid:` (the house-style emails'
+   *  logo, src/arc/emails.ts). The sender passes them to the mailer. */
+  attachments?: MailAttachment[];
 }
 
 /** HTML that is already escaped. Only the `html` tag and `raw` make one. */
@@ -98,17 +102,22 @@ export function accountUrl(config: Config): string {
   return `${config.appBaseUrl}/account`;
 }
 
+/** The account footer's sentences: why the email came, who sent it, and
+ *  the plain-text lines every account email ends with. Shared by
+ *  renderEmail and the one account email drawn in the house style (the
+ *  author's "a reader is waiting", src/arc/emails.ts), so their plain
+ *  text ends the same way. */
+export function accountFooter(config: Config, reason: string): { why: string; sender: string; text: string[] } {
+  const why = `You got this email because ${reason}.`;
+  const sender = senderLine(config);
+  return { why, sender, text: ['', '--', why, sender, `Your account: ${accountUrl(config)}`] };
+}
+
 /** Wrap one email's body in the shared footer and HTML skeleton. */
 export function renderEmail(config: Config, body: EmailBody): RenderedEmail {
-  const why = `You got this email because ${body.reason}.`;
-  const text = [
-    ...body.text,
-    '',
-    '--',
-    why,
-    senderLine(config),
-    `Your account: ${accountUrl(config)}`,
-  ].join('\n');
+  const foot = accountFooter(config, body.reason);
+  const why = foot.why;
+  const text = [...body.text, ...foot.text].join('\n');
 
   const doc = html`<!doctype html>
 <html lang="en">

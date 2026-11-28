@@ -3252,7 +3252,7 @@ Points worth a look:
 - **ja** 日本語: `今日以降の日付を選んでください。申し込みの締め切りは400日以内にしてください。`
 - **zh-Hans** 简体中文: `请选择今天或以后的日期，报名截止日期须在 400 天之内。`
 
-## 9. ARC reader pages and reader emails (90 keys, 2026-11-27; 4 of them added by the final fix wave)
+## 9. ARC reader pages and reader emails (90 keys, 2026-11-27; 4 of them added by the final fix wave; 4 more on 2026-11-28 for the house style — the code counts 93 draft keys now)
 
 What a reader of an ARC campaign sees (slice 1, `src/arc/strings.ts`): the claim page, the code page, the waiting page,
 the copy page, the Not me / Stop pages, the calm error pages and their footer, and every reader email (the code, the
@@ -3271,6 +3271,19 @@ the code email, ruling C6), `arc.mail.code.for` (the name the code confirms, fin
 `arc.stop.doneCopy` (new), and `arc.stop.done` (changed: its second sentence, "Your copy keeps working.", is now `arc.stop.doneCopy`, shown only to a
 reader whose copy still opens, ruling C7; each draft was split at the same sentence). All are Claude's English and
 Claude's drafts, unsigned like the rest.
+
+**House style (2026-11-28), new drafts in this section:** the reader emails were redrawn in the founding-reader
+invitation's look (V: the code email had "3 urls … just pasted all over"). The HTML now shows no URL: the code page and
+the copy are one button each, and Not me / Stop are linked words. Four new keys, all Claude's English and Claude's
+drafts, unsigned like the rest: `arc.mail.kicker` (the small line above the book's title), `arc.mail.by` (the line under
+it, left out when the book names no author), `arc.mail.copy.button` (ready and approved) and `arc.mail.code.button`
+(the code email; each draft repeats that language's `arc.code.title`, the title of the page the button opens). The
+kicker reuses each language's book-copy word below. **`arc.mail.by`**: **pl** is `{author}` alone (a Polish byline
+names the author bare; *Autor:* would mark a gender), **ru** *Автор: {author}* as `arc.mail.ready.lead` already writes
+it, **tr** *Yazan: {author}* (no suffix), **de** *von {author}* (the dative rule), **ar** *بقلم*, **hi** *{author} द्वारा
+लिखित*, **mr** *लेखन: {author}* (no gender either way), **ja** and **zh-Hans** *{author} 著*. No new key for the footer's
+link words: they are `arc.notMe.title` and `arc.stop.title`, the titles of the pages they open. The code panel's
+label is `arc.code.label` (the code page's field label). The plain-text part is unchanged and keeps every URL.
 
 **Not translated, on purpose (6 keys, English in every language):**
 
@@ -3465,6 +3478,60 @@ Points worth a look:
 - **ja** 日本語: `献本はこちら：{url}`
 - **zh-Hans** 简体中文: `你的预发本：{url}`
 
+### `arc.mail.kicker`
+
+- **en** (source, Claude's — house style, 2026-11-28): Advance copy
+- **es** Español: `Ejemplar anticipado`
+- **fr** Français: `Exemplaire en avant-première`
+- **de** Deutsch: `Vorab-Exemplar`
+- **it** Italiano: `Copia in anteprima`
+- **pt** Português: `Exemplar antecipado`
+- **nl** Nederlands: `Voorpublicatie-exemplaar`
+- **pl** Polski: `Egzemplarz przedpremierowy`
+- **ru** Русский: `Сигнальный экземпляр`
+- **tr** Türkçe: `Ön okuma kopyası`
+- **ar** العربية: `نسخة مسبقة`
+- **hi** हिन्दी: `रिलीज़ से पहले की प्रति`
+- **mr** मराठी: `प्रकाशनापूर्वीची प्रत`
+- **ja** 日本語: `献本`
+- **zh-Hans** 简体中文: `预发本`
+
+### `arc.mail.by`
+
+- **en** (source, Claude's — house style, 2026-11-28): by {author}
+- **es** Español: `de {author}`
+- **fr** Français: `par {author}`
+- **de** Deutsch: `von {author}`
+- **it** Italiano: `di {author}`
+- **pt** Português: `de {author}`
+- **nl** Nederlands: `door {author}`
+- **pl** Polski: `{author}`
+- **ru** Русский: `Автор: {author}`
+- **tr** Türkçe: `Yazan: {author}`
+- **ar** العربية: `بقلم {author}`
+- **hi** हिन्दी: `{author} द्वारा लिखित`
+- **mr** मराठी: `लेखन: {author}`
+- **ja** 日本語: `{author} 著`
+- **zh-Hans** 简体中文: `{author} 著`
+
+### `arc.mail.copy.button`
+
+- **en** (source, Claude's — house style, 2026-11-28): Open your copy
+- **es** Español: `Abre tu ejemplar`
+- **fr** Français: `Ouvrez votre exemplaire`
+- **de** Deutsch: `Ihr Exemplar öffnen`
+- **it** Italiano: `Apri la tua copia`
+- **pt** Português: `Abra o seu exemplar`
+- **nl** Nederlands: `Open uw exemplaar`
+- **pl** Polski: `Otwórz swój egzemplarz`
+- **ru** Русский: `Открыть экземпляр`
+- **tr** Türkçe: `Kopyanızı açın`
+- **ar** العربية: `افتح نسختك`
+- **hi** हिन्दी: `अपनी प्रति खोलें`
+- **mr** मराठी: `तुमची प्रत उघडा`
+- **ja** 日本語: `献本を開く`
+- **zh-Hans** 简体中文: `打开你的预发本`
+
 ### `arc.theAuthor`
 
 - **en** (source, fixed by the plan/spec): the author
@@ -3554,6 +3621,24 @@ Points worth a look:
 - **mr** मराठी: `किंवा तो या पानावर टाका: {url}`
 - **ja** 日本語: `このページで入力することもできます：{url}`
 - **zh-Hans** 简体中文: `也可以在这个页面上输入：{url}`
+
+### `arc.mail.code.button`
+
+- **en** (source, Claude's — house style, 2026-11-28): Enter your code
+- **es** Español: `Escribe tu código`
+- **fr** Français: `Saisissez votre code`
+- **de** Deutsch: `Code eingeben`
+- **it** Italiano: `Inserisci il tuo codice`
+- **pt** Português: `Introduza o seu código`
+- **nl** Nederlands: `Vul uw code in`
+- **pl** Polski: `Wpisz kod`
+- **ru** Русский: `Введите код`
+- **tr** Türkçe: `Kodunuzu girin`
+- **ar** العربية: `أدخل رمزك`
+- **hi** हिन्दी: `अपना कोड डालें`
+- **mr** मराठी: `तुमचा कोड टाका`
+- **ja** 日本語: `確認コードを入力`
+- **zh-Hans** 简体中文: `输入验证码`
 
 ### `arc.mail.code.for`
 

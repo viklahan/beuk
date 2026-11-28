@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import nodemailer from 'nodemailer';
 import { tokenHash } from '../src/auth.js';
@@ -35,7 +36,7 @@ import {
   type ArcMailTo,
 } from '../src/arc/mail.js';
 import { arcOptOutReady } from '../src/arc/readers.js';
-import { arcDir, arcLang, arcPlaceholderRe, arcT } from '../src/arc/strings.js';
+import { ARC_LANGS, arcDir, arcLang, arcPlaceholderRe, arcT } from '../src/arc/strings.js';
 import { SECRET_CONFIG_KEYS } from '../src/housekeeping/backup.js';
 import { collectSecrets } from '../src/housekeeping/scrub.js';
 import { createTestDb, testConfig } from './helpers.js';
@@ -463,13 +464,147 @@ test('the string table: languages, fallbacks and the fixed English lines', () =>
   assert.equal(t('arc.stamp', { name: '{email}', email: 'x@y.z' }), 'Advance Review Copy prepared for {email} (x@y.z)');
 });
 
-test('the author is told a reader is waiting, in the account layout', () => {
+// House style (2026-11-28): the author's email is drawn like the reader
+// emails; its plain text ends as every account email does.
+test('the author is told a reader is waiting, in the house style with the account footer', () => {
   const cfg = testConfig({ appBaseUrl: 'https://beuk.example', mailFrom: 'Beuk <hello@beuk.studio>' });
   const one = arcAuthorWaitingEmail(cfg, 'The Salt Road', 1);
   const many = arcAuthorWaitingEmail(cfg, 'The Salt Road', 3);
   assert.match(one.subject, /The Salt Road/);
   assert.ok(one.text.includes('1 reader is waiting for your approval'), one.text);
   assert.ok(many.text.includes('3 readers are waiting for your approval'), many.text);
-  assert.ok(one.text.includes('Your account: https://beuk.example/account'), 'account mail keeps its footer');
   assert.doesNotMatch(one.text + one.html, /\/arc\/m\//, 'no reader links in the author email');
+  // The plain text: the studio's URL, and the account footer exactly as renderEmail writes it.
+  assert.ok(one.text.endsWith([
+    'Open the book in the studio to approve or decline each one: https://beuk.example/studio/',
+    '',
+    'Beuk sends this email at most once a day.',
+    '',
+    '--',
+    'You got this email because you run an advance-copy campaign for this book in which you approve each reader.',
+    'Sent by Beuk (https://beuk.example) from Beuk <hello@beuk.studio>.',
+    'Your account: https://beuk.example/account',
+  ].join('\n')), one.text);
+  // The HTML: no URL on show; the studio is a button, Beuk and Your account are linked words.
+  assert.deepEqual(visibleUrls(one.html), []);
+  assert.deepEqual(anchorsOf(one.html), [
+    ['https://beuk.example/studio/', 'Open the studio'],
+    ['https://beuk.example', 'Beuk'],
+    ['https://beuk.example/account', 'Your account'],
+  ]);
+  assert.match(one.html, /<html lang="en" dir="ltr">/);
+  assert.ok(one.html.includes('<bdi>The Salt Road</bdi></h1>'), 'the book leads');
+  assert.deepEqual(one.attachments, logoAttachment(), 'the inline logo');
+});
+
+/* ------------------------------------------------------------------ */
+/* House style (V, 2026-11-28): no pasted URLs, one button, the book first */
+
+/** What a reader sees of an HTML body: no tags, no head styles, no comments. */
+function visibleText(htmlDoc: string): string {
+  return htmlDoc
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&');
+}
+/** Anything URL-shaped in the visible text (the hosts the tests use, schemes, paths). */
+function visibleUrls(htmlDoc: string): string[] {
+  return visibleText(htmlDoc).match(/https?:\/\/\S+|\bwww\.\S+|beuk\.example\S*|\/arc\/\S+|\/studio\/\S*/g) ?? [];
+}
+/** Every link as [href, its words] (entities such as the arrow dropped). */
+function anchorsOf(htmlDoc: string): [string, string][] {
+  return [...htmlDoc.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [
+    m[1].replace(/&amp;/g, '&'),
+    m[2].replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim(),
+  ]);
+}
+function logoAttachment() {
+  const content = readFileSync(new URL('../client/assets/icon-192.png', import.meta.url));
+  return [{ filename: 'beuk.png', content, cid: 'beuk-logo', contentType: 'image/png' }];
+}
+
+test('house style: no raw URL in any reader email\'s HTML; one button with the right link; Not me and Stop are linked words; the text keeps every URL', () => {
+  const cfg = testConfig({ arc: ARC, appBaseUrl: 'https://beuk.example' });
+  const ctx: ArcMailContext = { lang: 'en', title: 'The Salt Road', author: 'Ada Moss', mailToken: 'tok-0123456789' };
+  const notMe = arcActionUrl(cfg, ctx.mailToken, 'not-me');
+  const stop = arcActionUrl(cfg, ctx.mailToken, 'stop');
+  const copy = 'https://beuk.example/arc/r/copy-token?x=1&y=2';
+  const foot: [string, string][] = [
+    [notMe, 'Not you?'],
+    [stop, 'No more email from Ada Moss'],
+  ];
+  const cases: [string, RenderedEmail, [string, string][], string[]][] = [
+    ['code', arcCodeEmail(cfg, ctx, '482915', CODE_ABOUT), [[CODE_ABOUT.codePage, 'Enter your code'], ...foot], [CODE_ABOUT.codePage]],
+    ['ready', arcReadyEmail(cfg, ctx, copy), [[copy, 'Open your copy'], ...foot], [copy]],
+    ['pending', arcPendingEmail(cfg, ctx), foot, []],
+    ['approved', arcApprovedEmail(cfg, ctx, copy), [[copy, 'Open your copy'], ...foot], [copy]],
+    ['declined', arcDeclinedEmail(cfg, ctx), foot, []],
+  ];
+  for (const [kind, mail, links, textUrls] of cases) {
+    assert.deepEqual(visibleUrls(mail.html), [], `${kind}: no URL on show in the HTML`);
+    assert.deepEqual(anchorsOf(mail.html), links, `${kind}: the button (if any), then Not me and Stop`);
+    for (const u of [...textUrls, notMe, stop]) assert.ok(mail.text.includes(u), `${kind}: the plain text keeps ${u}`);
+    // The book leads: the kicker, the title, then "by <author>", before the body.
+    const h1 = mail.html.indexOf('<h1');
+    assert.ok(h1 > 0 && mail.html.indexOf('Advance copy') < h1, `${kind}: the kicker above the title`);
+    assert.ok(mail.html.includes('<bdi>The Salt Road</bdi></h1>'), `${kind}: the title, isolated`);
+    assert.ok(mail.html.indexOf('by <bdi>Ada Moss</bdi>') > h1, `${kind}: the byline under it`);
+    // The logo rides inline (cid), and nothing is fetched from anywhere.
+    assert.ok(mail.html.includes('src="cid:beuk-logo"'), `${kind}: the logo by cid`);
+    assert.deepEqual(mail.attachments, logoAttachment(), `${kind}: the logo part`);
+    assert.doesNotMatch(mail.html, /<img[^>]+src="https?:|url\(/i, `${kind}: no remote image`);
+    assert.match(mail.html, /<meta name="color-scheme" content="light only">/, `${kind}: light only`);
+  }
+  // The code: one large, spaced block of the six digits as they are (copying gives the code), left to right.
+  const code = cases[0][1].html;
+  assert.match(code, /<div class="bk-code" dir="ltr" style="[^"]*letter-spacing:8px;[^"]*">482915<\/div>/);
+  assert.equal(visibleText(code).match(/482915/g)?.length, 2, 'the code twice: the inbox preview line and the block');
+  // A book that names no author: no "by the author" line.
+  const anon = arcPendingEmail(cfg, { ...ctx, author: arcT('en')('arc.theAuthor') });
+  assert.doesNotMatch(anon.html, /\bby <bdi>/);
+  assert.ok(anon.html.includes('the author looks at each request'), 'the fallback still fills the sentences');
+});
+
+test('house style: every reader language renders, Arabic right to left; no tracking on scripts it would break', () => {
+  const cfg = testConfig({ arc: ARC, appBaseUrl: 'https://beuk.example' });
+  const notMe = arcActionUrl(cfg, 'tok', 'not-me');
+  for (const lang of ARC_LANGS) {
+    const t = arcT(lang);
+    const ctx: ArcMailContext = { lang, title: 'T', author: 'A', mailToken: 'tok' };
+    const m = arcCodeEmail(cfg, ctx, '123456', CODE_ABOUT);
+    const dir = arcDir(lang);
+    const start = dir === 'rtl' ? 'right' : 'left';
+    assert.match(m.html, new RegExp(`<html lang="${lang}" dir="${dir}">`), lang);
+    // Gmail drops the <html> attributes: the content tables carry dir and the alignment too.
+    assert.ok(m.html.includes(`dir="${dir}" lang="${lang}"`), `${lang}: the card carries dir and lang`);
+    assert.ok(m.html.includes(`align="${start}" style="padding:36px 38px 30px;`) && m.html.includes(`text-align:${start};`), `${lang}: lines start ${start}`);
+    assert.deepEqual(visibleUrls(m.html), [], `${lang}: no URL on show`);
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    for (const k of ['arc.mail.kicker', 'arc.mail.code.button', 'arc.code.label', 'arc.notMe.title'] as const) {
+      assert.ok(m.html.includes(esc(t(k))), `${lang}: ${k}`);
+    }
+    assert.ok(m.html.includes(`href="${notMe}"`), `${lang}: Not me linked`);
+    const tracked = !['ar', 'hi', 'mr', 'ja', 'zh-Hans'].includes(lang);
+    assert.equal(m.html.includes('letter-spacing:2px;text-transform:uppercase;'), tracked, `${lang}: the kicker is tracked only in Latin and Cyrillic`);
+    assert.ok(m.html.includes(dir === 'rtl' ? '&nbsp;&larr;</a>' : '&nbsp;&rarr;</a>'), `${lang}: the button's arrow points onward`);
+  }
+});
+
+test('house style: sendArcMail hands the inline logo to the transport, with every rail as before', async () => {
+  const cfg = testConfig({ arc: ARC, appBaseUrl: 'https://beuk.example' });
+  const f = await campaignFor(db);
+  const to = await readerIn(db, cfg, f, 'logo@example.com');
+  const fake = new RecordingMailer();
+  const mail = arcCodeEmail(cfg, ctxFor(to), '246810', CODE_ABOUT);
+  assert.deepEqual(await sendArcMail({ db, config: cfg, arcMailer: fake, now }, to, 'code', mail), { sent: true });
+  const sent = fake.sent[0];
+  assert.deepEqual(sent.attachments, logoAttachment());
+  assert.equal(sent.headers?.['List-Unsubscribe'], `<${arcActionUrl(cfg, to.mailToken, 'stop')}>`);
+  // nodemailer 10.0.13's stream transport builds the message without sending: the logo is an inline part with its Content-ID.
+  const built = await nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }).sendMail(smtpMessage(testConfig({ mailFrom: ARC.mailFrom }), sent));
+  const raw = (built.message as Buffer).toString('utf8');
+  assert.match(raw, /^Content-ID: <beuk-logo>$/m);
+  assert.match(raw, /^Content-Disposition: inline; filename=beuk\.png$/m);
+  assert.match(raw, /^Content-Type: multipart\/related;/m);
 });
