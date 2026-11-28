@@ -291,7 +291,7 @@ test('l10n book: the detector, its function words and the script faces name only
       assert.ok(!f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script}: ${f.langs.join(', ')} is a book language now — drop it from AWAITING_LANG`);
       continue;
     }
-    // A face may cover languages Beuk does not list yet (Nepali and Sanskrit share Devanagari with Hindi and Marathi).
+    // A face may cover languages Beuk does not list (Sanskrit shares Devanagari with Hindi, Marathi and Nepali).
     assert.ok(f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script} covers no book language at all`);
   }
 });
