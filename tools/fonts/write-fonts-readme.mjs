@@ -55,7 +55,8 @@ Content-Security-Policy (Caddyfile) no longer allows either host.
   plus Lora's \`math\` and \`symbols\` (Lora has no \`greek\` subset; its basic
   Greek letters live in \`math\`). The studio page declares exactly the same
   @font-face set (family, style, weight, unicode-range) it got from Google
-  before. Arabic-script and Devanagari text is set in the script faces below;
+  before. Arabic-script, Devanagari, Bengali, Tamil, Telugu, Gujarati,
+  Kannada, Odia, Malayalam and Gurmukhi text is set in the script faces below;
   Hebrew, Japanese, Chinese and the other scripts no family here covers use
   system fonts, as before.
 - **Licence:** every family is SIL Open Font License 1.1. Each family's
@@ -66,28 +67,41 @@ Content-Security-Policy (Caddyfile) no longer allows either host.
 - **Machine-readable:** \`MANIFEST.tsv\` (family, file, bytes, sha256, source URL).
   Regenerate this README with \`node tools/fonts/write-fonts-readme.mjs .\`.
 
-## Script faces (Arabic, Devanagari)
+## Script faces (Arabic, Devanagari, Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam, Gurmukhi)
 
 Vendored by \`node tools/fonts/vendor-script-fonts.mjs .\` the same way, from the
-same sources, on 2026-10-26. A book's Latin text stays in the Latin face the
-writer chose; the font stacks name these faces right after it, so Arabic-script
-and Devanagari characters — a whole Hindi or Arabic book, or one passage in a
-Latin book — are set in them, with no choice to make.
+same sources: Amiri and Noto Serif Devanagari on 2026-10-26; the eight Indic
+Noto Serif faces (Bengali, Tamil, Telugu, Gujarati, Kannada, Oriya, Malayalam,
+Gurmukhi; V approved exactly these, 2026-11-28) on 2026-11-28 with
+\`node tools/fonts/vendor-script-fonts.mjs . --only "Noto Serif Bengali,Noto Serif Tamil,Noto Serif Telugu,Noto Serif Gujarati,Noto Serif Kannada,Noto Serif Oriya,Noto Serif Malayalam,Noto Serif Gurmukhi"\`
+(\`--only\` leaves the faces already shipped exactly as they were). ${scriptFamilies.length} families:
+${scriptFamilies.join(', ')}. A book's Latin text stays in the Latin face the
+writer chose; the font stacks name these faces right after it, so the
+characters of their scripts — a whole Hindi, Arabic, Bengali or Tamil book, or
+one passage in a Latin book — are set in them, with no choice to make.
 
 - **Web (live preview):** only each family's own script subset (Amiri:
-  \`arabic\`; Noto Serif Devanagari: \`devanagari\`), declared in
-  \`fonts-scripts.css\` with the \`unicode-range\` Google returned, so a book
-  with no such text never downloads them.
+  \`arabic\`; Noto Serif Devanagari: \`devanagari\`; each Indic face: its own
+  script's, e.g. \`bengali\`, \`tamil\`), declared in \`fonts-scripts.css\` with the
+  \`unicode-range\` Google returned, so a book with no such text never
+  downloads them.
 - **EPUB:** ${scriptTtfs.length} static TrueType files (${scriptTtfTotal} bytes, ${kib(scriptTtfTotal)}) —
   each family's regular and bold — kept here so the studio can embed them in
   an EPUB whose book needs them (TrueType, \`font/ttf\`: an EPUB 3 core media
   type, and the format Beuk's uploaded fonts already ship in). They are the
   same bytes, same sha256, as the print renderer installs
   (deploy/renderer/fonts.lock), which also installs the other weights and
-  styles (Amiri italic 400/700, Noto Serif Devanagari 500/600).
+  styles (Amiri italic 400/700; Noto Serif Devanagari and each Indic face
+  500/600).
 - **Emphasis:** Amiri has a true slanted style (italic 400 and 700). Devanagari
-  has no italic tradition and Noto Serif Devanagari has none: italic Hindi
-  text is slanted by the browser or reader; bold is a real bold.
+  and the other Indic scripts have no italic tradition, and none of these faces
+  is vendored with one (Google Fonts offers a slanted Noto Serif Tamil; it was
+  not requested): italic text in them is slanted by the browser or reader;
+  bold is a real bold.
+- **Shared marks:** the Indic subsets also cover a few shared characters
+  (the danda U+0964–0965, ZWJ/ZWNJ, U+25CC, the rupee sign). Where several
+  faces cover one, the first in the stack that has it draws it — Noto Serif
+  Devanagari, then Amiri, then the Indic faces in the order above.
 - **Licence:** SIL OFL 1.1, no Reserved Font Name (OFL.txt beside the files;
   METADATA.pb at the pinned commit says \`license: "OFL"\`). An EPUB carries
   each embedded family's OFL.txt as a comment in its stylesheet.
