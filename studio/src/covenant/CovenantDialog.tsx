@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
 import { observeMetaKeys, textOffsetToPos } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';

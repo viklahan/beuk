@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import type * as Y from 'yjs';
 import { observeMetaKeys } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';

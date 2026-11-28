@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react';
-import type * as Y from 'yjs';
 import { observeMetaKeys } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { loadClosure } from '../closure/index';
