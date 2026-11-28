@@ -279,3 +279,54 @@ test('KEYED_PATHS names the decided lists', () => {
     'notebook.notes', 'outline.fields', 'outline.filters', 'outline.threads', 'research.files',
   ].sort());
 });
+
+test('a picture replaced through applyChange is named and its bytes held once in blobs (images[] element and cover)', () => {
+  const mk = (n: number) => Buffer.alloc(900, n).toString('base64');
+  const [d1, d2, d3] = [mk(1), mk(2), mk(3)];
+  const images = [{ id: 'i1', mediaType: 'image/png', data: d1 }];
+  const cover = { mediaType: 'image/png', data: d1, name: 'c' };
+  const p = pair({ images, cover });
+  const nImages = [{ id: 'i1', mediaType: 'image/png', data: d2 }];
+  const nCover = { ...cover, data: d3 };
+  p.write(p.a, 'images', images, nImages);
+  p.write(p.a, 'cover', cover, nCover);
+  const stored = (key: string) => JSON.stringify(fromStored(metaOf(p.a).get(key)));
+  assert.ok(!stored('images').includes(d2), 'new image bytes are not inline');
+  assert.ok(!stored('cover').includes(d3), 'new cover bytes are not inline');
+  assert.match(stored('images'), /beuk-pic:[0-9a-f]{64}/);
+  assert.match(stored('cover'), /beuk-pic:[0-9a-f]{64}/);
+  assert.equal(p.a.getMap<unknown>(BLOBS).size, 3, 'each distinct content once');
+  assert.deepStrictEqual(read(p.a, 'images'), nImages);
+  assert.deepStrictEqual(read(p.a, 'cover'), nCover);
+  p.merge();
+  assert.deepStrictEqual(read(p.b, 'cover'), nCover);
+});
+
+test('fields named like built-in members (constructor, toString, hasOwnProperty, __proto__) add, change and remove cleanly', () => {
+  const mk = (pairs: [string, unknown][]): Rec => {
+    const o: Rec = {};
+    for (const [k, v] of pairs) Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+    return o;
+  };
+  const names = ['constructor', 'toString', 'hasOwnProperty', '__proto__'];
+  const base = mk([['a', 1]]);
+  const p = pair({ o: base });
+  const added = mk([['a', 1], ...names.map((n, i): [string, unknown] => [n, i])]);
+  p.write(p.a, 'o', base, added);
+  assert.equal(JSON.stringify(read(p.a, 'o')), JSON.stringify(added));
+  assert.deepStrictEqual(Object.keys(read(p.a, 'o') as Rec), ['a', ...names]);
+  const changed = mk([['a', 1], ...names.map((n, i): [string, unknown] => [n, i + 10])]);
+  p.write(p.a, 'o', added, changed);
+  assert.equal(JSON.stringify(read(p.a, 'o')), JSON.stringify(changed));
+  for (const n of names) {
+    const before = read(p.a, 'o') as Rec;
+    const less = mk(Object.keys(before).filter((k) => k !== n).map((k): [string, unknown] => [k, Object.getOwnPropertyDescriptor(before, k)!.value]));
+    p.write(p.a, 'o', before, less);
+    assert.equal(JSON.stringify(read(p.a, 'o')), JSON.stringify(less), `removed ${n}`);
+  }
+  assert.equal(JSON.stringify(read(p.a, 'o')), '{"a":1}');
+  // and a whole value holding them, written by toStored, round-trips
+  const d = new Y.Doc();
+  d.transact(() => metaOf(d).set('v', toStored(d, added, 'v')));
+  assert.equal(JSON.stringify(read(d, 'v')), JSON.stringify(added));
+});

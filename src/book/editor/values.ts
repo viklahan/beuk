@@ -53,7 +53,9 @@ const setOwn = (o: Rec, k: string, v: unknown): void => {
 const esc = (k: string): string => (k.startsWith('~') ? '~' + k : k);
 /** The field a Y.Map key stands for, or null for a marker ("~list", "~keys", "~absent"). */
 const unesc = (k: string): string | null => (k.startsWith('~~') ? k.slice(1) : k.startsWith('~') ? null : k);
-const keysOf = (o: Rec): string[] => Object.keys(o).filter((k) => o[k] !== undefined);
+/** An own field's value (never a built-in member such as "constructor" or "__proto__"), else undefined. */
+const val = (o: Rec, k: string): unknown => (Object.hasOwn(o, k) ? o[k] : undefined);
+const keysOf = (o: Rec): string[] => Object.keys(o).filter((k) => val(o, k) !== undefined);
 const plain = (v: unknown): unknown => (v instanceof Y.AbstractType ? v.toJSON() : v === undefined ? v : structuredClone(v));
 
 const keyedPathRes = KEYED_PATHS.map((p) => new RegExp('^' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('<type>', '.+') + '$'));
@@ -82,7 +84,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
   }
   const ka = keysOf(a as Rec), kb = keysOf(b as Rec);
   if (ka.length !== kb.length) return false;
-  return ka.every((k, i) => k === kb[i] && deepEqual((a as Rec)[k], (b as Rec)[k]));
+  return ka.every((k, i) => k === kb[i] && deepEqual(val(a as Rec, k), val(b as Rec, k)));
 }
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -119,6 +121,16 @@ function listIds(items: Y.Map<unknown>, order: Y.Map<unknown>): string[] {
 
 /* ---- toStored / fromStored ---- */
 
+/** The value of field `k` of `v` to store. A picture's own data (a string `data` beside a string `mediaType`) is named
+ *  here, its bytes put in `blobs`: the object is a Y.Map, so packValue never sees it whole. Every write of a field goes
+ *  through this, the first write and every later one. */
+function namedData(ydoc: Y.Doc, v: Rec, k: string): unknown {
+  const x = val(v, k);
+  const mt = val(v, 'mediaType');
+  if (k === 'data' && typeof x === 'string' && typeof mt === 'string') return (packValue(ydoc, { mediaType: mt, data: x }, true) as Rec).data;
+  return x;
+}
+
 /** A value in its stored form, ready to `set` into a Y.Map (or to be a field of one). `path` is where it stands in the
  *  book ("bible.entries", an element's is "bible.entries[]"). Pictures are named and their bytes stored in `blobs`:
  *  call it inside the write's transaction. */
@@ -127,11 +139,8 @@ export function toStored(ydoc: Y.Doc, v: unknown, path: string): unknown {
     const m = new Y.Map<unknown>();
     const keys = keysOf(v);
     for (const k of keys) {
-      const x = v[k];
-      // a picture's own data is named here: the object is a Y.Map, so packValue never sees it whole
-      if (k === 'data' && typeof x === 'string' && typeof v.mediaType === 'string')
-        m.set(esc(k), (packValue(ydoc, { mediaType: v.mediaType, data: x }, true) as Rec).data);
-      else m.set(esc(k), toStored(ydoc, x, path + '.' + k));
+      const x = namedData(ydoc, v, k);
+      m.set(esc(k), toStored(ydoc, x, path + '.' + k));
     }
     m.set(KEYS, keys);
     return m;
@@ -203,11 +212,11 @@ function apply(ydoc: Y.Doc, parent: Y.Map<unknown>, key: string, before: unknown
   if (isRec(after) && (isRec(before) || before === MISSING) && isObjectMap(cur)) {
     const b: Rec = before === MISSING ? {} : (before as Rec);
     const bk = keysOf(b), ak = keysOf(after);
-    for (const k of [...bk, ...ak.filter((x) => b[x] === undefined)]) {
-      if (after[k] === undefined) { cur.delete(esc(k)); continue; } // this writer removed it
-      const had = b[k] !== undefined;
+    for (const k of [...bk, ...ak.filter((x) => val(b, x) === undefined)]) {
+      if (val(after, k) === undefined) { cur.delete(esc(k)); continue; } // this writer removed it
+      const had = val(b, k) !== undefined;
       if (had && deepEqual(b[k], after[k])) continue; // this writer did not touch it
-      apply(ydoc, cur, esc(k), had ? b[k] : MISSING, after[k], path + '.' + k);
+      apply(ydoc, cur, esc(k), had ? b[k] : MISSING, namedData(ydoc, after, k), path + '.' + k);
     }
     if (!sameList(bk, ak)) cur.set(KEYS, ak);
     cur.delete(ABSENT);
