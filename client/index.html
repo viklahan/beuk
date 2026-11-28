@@ -29509,6 +29509,10 @@
         const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0,
           gurmukhi: 0, gujarati: 0, oriya: 0, telugu: 0, kannada: 0, malayalam: 0 };
         let total = 0;
+        /* words: runs of one script's letters (a ZWJ / ZWNJ inside a word does not end it; the shared danda is no word) */
+        const words = {};
+        for (const k in buckets) words[k] = 0;
+        let run = null;
         for (const ch of sample) {
           const c = ch.codePointAt(0);
           let b = null;
@@ -29531,6 +29535,10 @@
           else if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) b = "han";
           else if ((c >= 0xAC00 && c <= 0xD7AF) || (c >= 0x1100 && c <= 0x11FF)) b = "hangul";
           if (b) { buckets[b]++; total++; }
+          if (c === 0x200C || c === 0x200D) continue;
+          const w = c === 0x964 || c === 0x965 ? null : b;
+          if (w && w !== run) words[w]++;
+          run = w;
         }
         if (total < 30) return null;
         const share = (b) => buckets[b] / total;
@@ -29539,14 +29547,18 @@
            below), Gujarati, Odia, Telugu, Kannada and Malayalam (2026-11-28) are each the one Beuk language
            written in its own script, so the script names the language — no word list, nothing a short token
            can swing. Like every script here it needs 30% of the letters, and is confident from 55%. It must
-           also outnumber every other non-Latin script in the text, so a Telugu book with a Hindi chapter is
-           Telugu and a Hindi book that quotes a Telugu paragraph stays Hindi; a text with none of these
-           letters is read exactly as before. */
+           also have more WORDS than every other non-Latin script in the text — words, not letters, because a
+           Telugu or Malayalam word runs to more letters than a Hindi one, so by letters a Hindi book that is
+           mostly Hindi would lose to one Telugu article. A Telugu book with a Hindi chapter is Telugu; a Hindi
+           book with fewer Telugu words than Hindi ones stays Hindi. When none of the six wins, their letters
+           are set aside and the text is read exactly as it was before Beuk knew them. */
         const OWN_SCRIPT = { gurmukhi: "pa", gujarati: "gu", oriya: "or", telugu: "te", kannada: "kn", malayalam: "ml" };
         let own = "gurmukhi";
-        for (const b in OWN_SCRIPT) if (buckets[b] > buckets[own]) own = b;
-        if (share(own) >= 0.3 && Object.keys(buckets).every((b) => b === own || b === "latin" || buckets[b] < buckets[own]))
+        for (const b in OWN_SCRIPT) if (words[b] > words[own]) own = b;
+        if (share(own) >= 0.3 && Object.keys(words).every((b) => b === own || b === "latin" || words[b] < words[own]))
           return det(OWN_SCRIPT[own], share(own) >= 0.55);
+        for (const b in OWN_SCRIPT) { total -= buckets[b]; buckets[b] = 0; }
+        if (total < 30) return null;
         if (buckets.kana >= 8 && buckets.kana >= buckets.han * 0.04 && share("kana") + share("han") >= 0.3)
           return det("ja", share("kana") + share("han") >= 0.55);
         if (share("hangul") >= 0.3) return det("ko", share("hangul") >= 0.55);

@@ -293,12 +293,18 @@ const letters = (s: string) => count(/[\p{L}\p{M}]/gu, s);
 const DEVANAGARI = /\p{Script=Devanagari}/gu;
 const LATIN = /\p{Script=Latin}/gu;
 const ARABIC = /\p{Script=Arabic}/gu;
+/** Words of a script: runs of its letters (a ZWJ or ZWNJ inside a word joins it, as it does in Malayalam or Kannada). */
+const wordsOf = (re: RegExp, s: string) => count(new RegExp(`(?:${re.source})(?:${re.source}|[\u200C\u200D])*`, 'gu'), s);
+/** The first n space-separated tokens of a text. */
+const firstWords = (s: string, n: number) => s.split(/\s+/).slice(0, n).join(' ');
 const ownSamples = (lang: string) => SAMPLES.filter((s) => s.lang === lang);
 const longest = (lang: string) => ownSamples(lang).filter((s) => s.id !== 'te-5').sort((a, b) => b.text.length - a.text.length)[0]!.text;
 /** The first `n` characters of a language's -1 sample, cut back to its last space. */
 const head = (lang: string, n: number) => { const t = sample(`${lang}-1`).slice(0, n); return t.slice(0, t.lastIndexOf(' ')); };
 /** Beuk's own English: the interface's English strings, joined. */
 const ENGLISH = Object.values(UI.en).join(' ');
+/** The three Hindi samples, as one Hindi book (the review's host text). */
+const HINDI = [sample('hi-1'), sample('hi-2'), sample('hi-3')].join('\n\n');
 const english = (n: number) => { const t = ENGLISH.slice(0, n); return t.slice(0, t.lastIndexOf(' ')); };
 
 test('packs: Telugu, Gujarati, Kannada, Odia, Malayalam and Punjabi (Gurmukhi) are book languages with CLDR quotation marks, counted in words', () => {
@@ -387,15 +393,31 @@ for (const lang of OWN_SCRIPT_LANGS) {
     assert.ok(det2 && det2.code === lang && !det2.strong, `${lang} 600 + English 900 -> ${show(det2)}`);
   });
 
-  test(`mixed: a ${lang} book with Hindi in it is ${lang}, even when the Hindi is a third of it or more`, () => {
+  test(`mixed: a ${lang} book with Hindi in it is ${lang}, even when the Hindi is a third of its words`, () => {
     const firstSentence = sample('hi-1').slice(0, sample('hi-1').indexOf('।') + 1);
     const det1 = detect(longest(lang) + '\n\n' + firstSentence);
     assert.ok(det1 && det1.code === lang && det1.strong, `${lang} + one Hindi sentence -> ${show(det1)}`);
-    const t = longest(lang).slice(0, 1500) + '\n\n' + sample('hi-1') + '\n\n' + sample('hi-2');
-    const own = count(OWN_SCRIPT[lang]!, t), deva = count(DEVANAGARI, t);
-    assert.ok(deva >= 0.3 * letters(t) && own > deva, `precondition: Devanagari ${deva} of ${letters(t)} letters, ${lang} ${own}`);
+    // Hindi words for 60% as many as the article has: Hindi is 37.5% of the words, and the book is mostly the article.
+    const article = longest(lang);
+    const t = article + '\n\n' + firstWords(HINDI, Math.floor(0.6 * wordsOf(OWN_SCRIPT[lang]!, article)));
+    const own = wordsOf(OWN_SCRIPT[lang]!, t), deva = wordsOf(DEVANAGARI, t);
+    assert.ok(deva >= (own + deva) / 3 && own > deva, `precondition: ${deva} Hindi words, ${own} ${lang} words`);
     const det2 = detect(t);
-    assert.equal(det2?.code, lang, `${lang} 1,500 + Hindi 1,330 -> ${show(det2)}`);
+    assert.equal(det2?.code, lang, `${lang} + ${deva} Hindi words -> ${show(det2)}`);
+  });
+
+  test(`mixed: a Hindi book with a whole ${lang} article in it stays Hindi, confidently, while Hindi has more words — though ${lang} may have more letters`, () => {
+    // The review's case (hi-1 + hi-2 + hi-3 + te-1): Telugu has more code points than Devanagari, fewer words. Main read it
+    // as confident Hindi, because it did not count these scripts at all; it still does. Where the -1 article has as many
+    // words as the Hindi or more (pa-1), its first words stand in, at 80% of the Hindi count.
+    const article = sample(`${lang}-1`);
+    const room = Math.floor(0.8 * wordsOf(DEVANAGARI, HINDI));
+    const t = HINDI + '\n\n' + (wordsOf(OWN_SCRIPT[lang]!, article) < room ? article : firstWords(article, room));
+    const own = wordsOf(OWN_SCRIPT[lang]!, t), deva = wordsOf(DEVANAGARI, t);
+    assert.ok(deva > own, `precondition: ${deva} Hindi words, ${own} ${lang} words`);
+    if (lang === 'te') assert.ok(count(OWN_SCRIPT.te!, t) > count(DEVANAGARI, t), 'the review\'s case: more Telugu letters than Devanagari ones');
+    const det = detect(t);
+    assert.ok(det && det.code === 'hi' && det.strong, `Hindi + ${lang}-1 -> ${show(det)}`);
   });
 
   test(`mixed: a Hindi book quoting a ${lang} paragraph is Hindi`, () => {
