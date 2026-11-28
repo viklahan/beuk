@@ -157,7 +157,7 @@ test('legal: unset operator details are left out, never shown as in progress', a
       assert.doesNotMatch(html, /still being completed|has not been published|will be published|pre-launch|being completed|\byet\b/i, `${p}: no unfinished wording`);
       assert.doesNotMatch(html, /\{\{|\}\}|\[\[|undefined|null\b/, `${p}: no raw slot`);
       assert.match(html, /mailto:shelf@example\.com/, `${p}: contact still shown`);
-      assert.match(html, /Last changed 25 October 2026\./, `${p}: the content file's own date`);
+      assert.match(html, p === '/privacy' ? /Last changed 28 November 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
     }
     const terms = (await get(base, '/terms')).html;
     assert.doesNotMatch(terms, /The law that applies|governed by the law/, 'no governing-law section while unset');
@@ -246,7 +246,7 @@ test('legal: every flag combination leaves no directive or unknown slot behind',
     const source = read('content', 'legal', `${page}.md`);
     assert.equal((source.match(/^\[\[if /gm) ?? []).length, (source.match(/^\[\[end\]\]/gm) ?? []).length, `${page}: balanced blocks`);
     const doc = parseLegalSource(source);
-    assert.equal(doc.updated, '2026-10-25');
+    assert.equal(doc.updated, { privacy: '2026-11-28', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
     for (let mask = 0; mask < 1 << names.length; mask++) {
       const flags = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))])) as unknown as LegalFlags;
       const md = applyConditionals(doc.body, flags);
