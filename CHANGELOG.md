@@ -4,6 +4,10 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Word prints your own copyright page
+
+- **Fixed: Word replaced your own copyright page.** When your copyright page has words of your own (ones you wrote, or ones your manuscript brought in), the EPUB, the print interior, Markdown and HTML print those words. The Word export printed Beuk's generated copyright page instead. Word now prints your own copyright page text like every other export, under the same "Copyright" heading. If your copyright page has no words of its own, Word prints the generated page, byte for byte as before.
+
 ## 2026-11-28 — Advance review copies
 
 - **An ARC campaign on a book.** In the 2.0 studio's ARC panel you start a campaign for a book: up to 50 readers, a signup link you can share, and a launch date. Closing it, or passing its close date, stops new sign-ups. Copies already given keep opening.

@@ -56894,7 +56894,10 @@
           if (s.type === "halftitle") { parts.push(docxPara(halfTitleLine1(s) || "", "Title", { align: "center" })); if (halfTitleLine2(s)) parts.push(docxPara(halfTitleLine2(s), "Subtitle", { align: "center" })); return; }
           if (s.type === "copyright") {
             parts.push(docxPara("Copyright", "Heading1"));
-            copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal"))); /* BEUK:rights */
+            /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
+               sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
+            if (String(s.content || "").trim()) docxContentParas(shown, s).forEach((p) => parts.push(p));
+            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal"))); /* BEUK:rights */
             return;
           }
           if (s.type === "toc") {
