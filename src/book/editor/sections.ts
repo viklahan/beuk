@@ -140,9 +140,8 @@ export function migrateSections(ydoc: Y.Doc): boolean {
   return true;
 }
 
-/** Longest run of `keys` (in this order) whose current positions strictly increase: they keep their positions. */
-function keepers(ydoc: Y.Doc, keys: string[]): Set<string> {
-  const order = orderOf(ydoc);
+/** Longest run of `keys` (in this order) whose current positions in `order` strictly increase: they keep their positions. */
+function keepers(order: Y.Map<unknown>, keys: readonly string[]): Set<string> {
   const tails: number[] = []; // index into keys of the smallest tail of each length
   const back: number[] = new Array(keys.length).fill(-1);
   const posOf = (i: number) => order.get(keys[i]!) as string;
@@ -163,11 +162,11 @@ function keepers(ydoc: Y.Doc, keys: string[]): Set<string> {
   return keep;
 }
 
-/** Give `keys` (every section, in the wanted order) positions: those in the longest run already in order keep theirs,
- *  each other one gets a new position between its kept neighbours. Call inside a transaction. */
-function place(ydoc: Y.Doc, keys: string[]): void {
-  const order = orderOf(ydoc);
-  const keep = keepers(ydoc, keys);
+/** Give `keys` (every key of the list, in the wanted order) positions in `order`: those in the longest run already in
+ *  order keep theirs, each other one gets a new position between its kept neighbours. Call inside a transaction.
+ *  Used by the book's sections and by every keyed list of values.ts. */
+export function placeOrder(order: Y.Map<unknown>, keys: readonly string[]): void {
+  const keep = keepers(order, keys);
   let i = 0;
   while (i < keys.length) {
     if (keep.has(keys[i]!)) { i++; continue; }
@@ -208,7 +207,7 @@ export function insertSectionsAt(ydoc: Y.Doc, index: number, list: readonly unkn
       out.push(k);
     }
     keys.splice(at, 0, ...out);
-    place(ydoc, keys);
+    placeOrder(orderOf(ydoc), keys);
   });
   return out;
 }
@@ -230,7 +229,7 @@ export function moveSection(ydoc: Y.Doc, key: string, toIndex: number): void {
   if (from < 0) return;
   keys.splice(from, 1);
   keys.splice(Math.max(0, Math.min(toIndex, keys.length)), 0, key);
-  ydoc.transact(() => place(ydoc, keys));
+  ydoc.transact(() => placeOrder(orderOf(ydoc), keys));
 }
 
 /** Put the sections in the order `keys` gives (normally every key of the book). A key named twice counts once, at its
@@ -249,7 +248,7 @@ export function setSectionOrder(ydoc: Y.Doc, keys: readonly string[]): void {
     if (named.has(k)) full.push(want[wi++]!);
     else full.push(k);
   }
-  ydoc.transact(() => place(ydoc, full));
+  ydoc.transact(() => placeOrder(orderOf(ydoc), full));
 }
 
 /** Run `fn` when the sections change: their list, their order, or a section's own fields (a retype, the include eye);
