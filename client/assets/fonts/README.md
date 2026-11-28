@@ -5,13 +5,13 @@ served from this directory, from Beuk's own origin. No page asks
 fonts.googleapis.com or fonts.gstatic.com for anything, and the
 Content-Security-Policy (Caddyfile) no longer allows either host.
 
-- **What:** 28 families, 251 WOFF2 files, 6960596 bytes (6797.5 KiB) in total;
+- **What:** 36 families, 259 WOFF2 files, 7695916 bytes (7515.5 KiB) in total;
   `fonts.css` (147312 bytes) is linked by every page; `fonts-help.css`
   (4882 bytes) adds Literata 700 and italic 500, which only the help and
   warmth pages ever asked for — the studio keeps exactly its old Literata faces
   (400–600, italic 400), the same ones the print renderer installs, so the
-  preview still matches the PDF. `fonts-scripts.css` (5335 bytes), linked by
-  the studio only, adds the book's script faces (Amiri, Noto Serif Devanagari; see
+  preview still matches the PDF. `fonts-scripts.css` (16627 bytes), linked by
+  the studio only, adds the book's script faces (Amiri, Noto Serif Bengali, Noto Serif Devanagari, Noto Serif Gujarati, Noto Serif Gurmukhi, Noto Serif Kannada, Noto Serif Malayalam, Noto Serif Oriya, Noto Serif Tamil, Noto Serif Telugu; see
   *Script faces* below), and `fonts-display.css` (3562 bytes), also
   studio only, adds the heading-only display faces (Abril Fatface, Patrick Hand, Pinyon Script;
   see *Display faces* below). A page downloads only the files whose family,
@@ -27,7 +27,8 @@ Content-Security-Policy (Caddyfile) no longer allows either host.
   plus Lora's `math` and `symbols` (Lora has no `greek` subset; its basic
   Greek letters live in `math`). The studio page declares exactly the same
   @font-face set (family, style, weight, unicode-range) it got from Google
-  before. Arabic-script and Devanagari text is set in the script faces below;
+  before. Arabic-script, Devanagari, Bengali, Tamil, Telugu, Gujarati,
+  Kannada, Odia, Malayalam and Gurmukhi text is set in the script faces below;
   Hebrew, Japanese, Chinese and the other scripts no family here covers use
   system fonts, as before.
 - **Licence:** every family is SIL Open Font License 1.1. Each family's
@@ -38,28 +39,56 @@ Content-Security-Policy (Caddyfile) no longer allows either host.
 - **Machine-readable:** `MANIFEST.tsv` (family, file, bytes, sha256, source URL).
   Regenerate this README with `node tools/fonts/write-fonts-readme.mjs .`.
 
-## Script faces (Arabic, Devanagari)
+## Script faces (Arabic, Devanagari, Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam, Gurmukhi)
 
 Vendored by `node tools/fonts/vendor-script-fonts.mjs .` the same way, from the
-same sources, on 2026-10-26. A book's Latin text stays in the Latin face the
-writer chose; the font stacks name these faces right after it, so Arabic-script
-and Devanagari characters — a whole Hindi or Arabic book, or one passage in a
-Latin book — are set in them, with no choice to make.
+same sources: Amiri and Noto Serif Devanagari on 2026-10-26; the eight Indic
+Noto Serif faces (Bengali, Tamil, Telugu, Gujarati, Kannada, Oriya, Malayalam,
+Gurmukhi; V approved exactly these, 2026-11-28) on 2026-11-28 with
+`node tools/fonts/vendor-script-fonts.mjs . --only "Noto Serif Bengali,Noto Serif Tamil,Noto Serif Telugu,Noto Serif Gujarati,Noto Serif Kannada,Noto Serif Oriya,Noto Serif Malayalam,Noto Serif Gurmukhi"`
+(`--only` leaves the faces already shipped exactly as they were). 10 families:
+Amiri, Noto Serif Bengali, Noto Serif Devanagari, Noto Serif Gujarati, Noto Serif Gurmukhi, Noto Serif Kannada, Noto Serif Malayalam, Noto Serif Oriya, Noto Serif Tamil, Noto Serif Telugu. A book's Latin text stays in the Latin face the
+writer chose; the font stacks name these faces right after it (the book's own
+script's face first; see *Shared marks* below), so the
+characters of their scripts — a whole Hindi, Arabic, Bengali or Tamil book, or
+one passage in a Latin book — are set in them, with no choice to make.
 
 - **Web (live preview):** only each family's own script subset (Amiri:
-  `arabic`; Noto Serif Devanagari: `devanagari`), declared in
-  `fonts-scripts.css` with the `unicode-range` Google returned, so a book
-  with no such text never downloads them.
-- **EPUB:** 4 static TrueType files (1219732 bytes, 1191.1 KiB) —
+  `arabic`; Noto Serif Devanagari: `devanagari`; each Indic face: its own
+  script's, e.g. `bengali`, `tamil`), declared in `fonts-scripts.css` with the
+  `unicode-range` Google returned (an Indic face's trimmed to its script;
+  see *Ranges*), so a book with no such text never
+  downloads them.
+- **EPUB:** 20 static TrueType files (3629596 bytes, 3544.5 KiB) —
   each family's regular and bold — kept here so the studio can embed them in
   an EPUB whose book needs them (TrueType, `font/ttf`: an EPUB 3 core media
   type, and the format Beuk's uploaded fonts already ship in). They are the
   same bytes, same sha256, as the print renderer installs
   (deploy/renderer/fonts.lock), which also installs the other weights and
-  styles (Amiri italic 400/700, Noto Serif Devanagari 500/600).
+  styles (Amiri italic 400/700; Noto Serif Devanagari and each Indic face
+  500/600).
 - **Emphasis:** Amiri has a true slanted style (italic 400 and 700). Devanagari
-  has no italic tradition and Noto Serif Devanagari has none: italic Hindi
-  text is slanted by the browser or reader; bold is a real bold.
+  and the other Indic scripts have no italic tradition, and none of these faces
+  is vendored with one (Google Fonts offers a slanted Noto Serif Tamil; it was
+  not requested): italic text in them is slanted by the browser or reader;
+  bold is a real bold.
+- **Ranges:** each Indic face's `unicode-range` is the one Google returned
+  for its subset, less any part below U+0900 (Latin, Greek, Cyrillic and
+  general combining marks): Google's `malayalam` subset listed U+0307 and
+  U+0323, and a Latin book's decomposed accents made the preview fetch the
+  Malayalam file. The font files themselves are not changed.
+- **Shared marks and the stack order:** the Indic subsets also cover a few
+  shared characters (the danda U+0964–0965, ZWJ/ZWNJ, U+25CC, the rupee
+  sign). Where several faces cover one, the first in the stack that has it
+  draws it, so the stack follows the book: the face of the book's own script
+  comes first (Noto Serif Bengali for Bengali and Assamese, Noto Serif Tamil
+  for Tamil, and so on; Amiri for Arabic, Persian and Urdu), the others after
+  it in the default order — Noto Serif Devanagari, Amiri, then the Indic faces
+  in the order above. A Hindi or Latin book uses the default order.
+- **Sources, stated fully:** the font bytes come from fonts.gstatic.com; the
+  tool also asks fonts.googleapis.com for the CSS that names them, and reads
+  each OFL.txt and METADATA.pb from raw.githubusercontent.com/google/fonts at
+  the pinned commit — as for every family in this directory.
 - **Licence:** SIL OFL 1.1, no Reserved Font Name (OFL.txt beside the files;
   METADATA.pb at the pinned commit says `license: "OFL"`). An EPUB carries
   each embedded family's OFL.txt as a comment in its stylesheet.
@@ -110,7 +139,15 @@ its body face is read back with the default body face.
 | Merriweather | `merriweather/` | v33 | 10 | 421740 | OFL 1.1 | Reserved Font Name "Merriweather". | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/merriweather/OFL.txt) (sha256 `715bd349bfa6116f99e351e1548321dcfa25b91df65502d22ca8d624557697d2`) |
 | Montserrat | `montserrat/` | v31 | 5 | 171768 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/montserrat/OFL.txt) (sha256 `8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e`) |
 | Newsreader | `newsreader/` | v26 | 6 | 516172 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/newsreader/OFL.txt) (sha256 `fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8`) |
+| Noto Serif Bengali | `notoserifbengali/` | v31 | 1 | 191284 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifbengali/OFL.txt) (sha256 `754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70`) |
 | Noto Serif Devanagari | `notoserifdevanagari/` | v34 | 1 | 126864 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifdevanagari/OFL.txt) (sha256 `a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331`) |
+| Noto Serif Gujarati | `notoserifgujarati/` | v29 | 1 | 117916 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifgujarati/OFL.txt) (sha256 `c0b88977aa18b5e4fd05d646d560da89fde61b6581fa4507cb00dd90bd1bf7d4`) |
+| Noto Serif Gurmukhi | `notoserifgurmukhi/` | v22 | 1 | 28320 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifgurmukhi/OFL.txt) (sha256 `3f7451b7e2c8381be0c5712f7b0dd5c2d75fe787ae16a99f18b7fa45627a0fde`) |
+| Noto Serif Kannada | `notoserifkannada/` | v30 | 1 | 121744 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifkannada/OFL.txt) (sha256 `9d49a4e56df9b36403b139f48bf07fd87cc5e716cb3203c54b04b674adb16238`) |
+| Noto Serif Malayalam | `notoserifmalayalam/` | v32 | 1 | 57548 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifmalayalam/OFL.txt) (sha256 `1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2`) |
+| Noto Serif Oriya | `notoseriforiya/` | v6 | 1 | 66576 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoseriforiya/OFL.txt) (sha256 `c90ff15ade263a49148e35af34e9c177c6d56881e81260b29f10123e9e227eca`) |
+| Noto Serif Tamil | `notoseriftamil/` | v31 | 1 | 52720 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoseriftamil/OFL.txt) (sha256 `f8ff8ce7d0a81bf8d5e121c635ef027250c531f2fd37d5988b8dd6e45f19d7f1`) |
+| Noto Serif Telugu | `notoseriftelugu/` | v29 | 1 | 99212 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoseriftelugu/OFL.txt) (sha256 `481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102`) |
 | Old Standard TT | `oldstandardtt/` | v22 | 15 | 283204 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/oldstandardtt/OFL.txt) (sha256 `4faa2d9e2ce0a4b5b37e62ee6fafe474a539b31578f7214ed97cc3503aeb8ebd`) |
 | Oswald | `oswald/` | v57 | 5 | 72492 | OFL 1.1 | none | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/oswald/OFL.txt) (sha256 `0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652`) |
 | PT Serif | `ptserif/` | v19 | 12 | 322644 | OFL 1.1 | Reserved Font Names "PT Sans", "PT Serif" and "ParaType". | [OFL.txt](https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/ptserif/OFL.txt) (sha256 `ddf311c28ddf5a5ad9747649837346b67bed9d356789c3072bb27dbce49e514d`) |
@@ -376,6 +413,14 @@ its body face is read back with the default body face.
 | `oldstandardtt/oldstandardtt-vietnamese-normal-700.woff2` | 8260 | `8bb280d21aaa0a88f890383b5f0fdd2ab16e3814d547375cad682f974f9c63ea` | https://fonts.gstatic.com/s/oldstandardtt/v22/MwQrbh3o1vLImiwAVvYawgcf2eVWEX-tRFZfX80.woff2 |
 | `oldstandardtt/oldstandardtt-latin-ext-normal-700.woff2` | 27640 | `2e656fbdfdcc80419f08d4563a445f1e5fdb7504a5d061930c7538c6a800bc7a` | https://fonts.gstatic.com/s/oldstandardtt/v22/MwQrbh3o1vLImiwAVvYawgcf2eVWEX-tRVZfX80.woff2 |
 | `oldstandardtt/oldstandardtt-latin-normal-700.woff2` | 24016 | `c2f2e80290b457a7e8039303255528d17e0ef58760f986070cd832b55b00b946` | https://fonts.gstatic.com/s/oldstandardtt/v22/MwQrbh3o1vLImiwAVvYawgcf2eVWEX-tS1Zf.woff2 |
+| `notoserifbengali/notoserifbengali-bengali-normal-400_500_600_700.woff2` | 191284 | `8ae8a8ce3e7a0c1511b418919f49afc7f28532286acb57cd4158d245754d0170` | https://fonts.gstatic.com/s/notoserifbengali/v31/hYkhPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdKyg8JCJZ.woff2 |
+| `notoseriftamil/notoseriftamil-tamil-normal-400_500_600_700.woff2` | 52720 | `33e0fcfb7c9d8d011c39cee2021ba015d348b02e9f32b3098ba91c015efd6bd2` | https://fonts.gstatic.com/s/notoseriftamil/v31/LYjUdHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRL340JYReA.woff2 |
+| `notoseriftelugu/notoseriftelugu-telugu-normal-400_500_600_700.woff2` | 99212 | `a4458b0eee416d09da01c858ec47f67cc558e3eed35de702a32ddd12f620e51e` | https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbW2pCbnkEKmXNVmt2M1q6f4HWbbhScbUfs5Q.woff2 |
+| `notoserifgujarati/notoserifgujarati-gujarati-normal-400_500_600_700.woff2` | 117916 | `653377315f5ea90b07b76630b0679e89115820d8f2c736bb4b870bb732ab4abe` | https://fonts.gstatic.com/s/notoserifgujarati/v29/hESt6WBlOixO-3OJ1FTmTsmqlBRUJBVkWBRjVDOw.woff2 |
+| `notoserifkannada/notoserifkannada-kannada-normal-400_500_600_700.woff2` | 121744 | `55a87da56194c71fb41681f325d37d2f319afea8873dfc7e56c3c6f5792faef3` | https://fonts.gstatic.com/s/notoserifkannada/v30/v6-JGZHLJFKIhClqUYqXDiWqpxQxWSPCTY4CEsI.woff2 |
+| `notoseriforiya/notoseriforiya-oriya-normal-400_500_600_700.woff2` | 66576 | `5ce59b82aba5ee0e9ca9436dd4beec6e9357138a57739b1da2b58113ec5c3374` | https://fonts.gstatic.com/s/notoseriforiya/v6/MjQdmj56u-r69izk_LDqWN7w0cYB4P5HB08K.woff2 |
+| `notoserifmalayalam/notoserifmalayalam-malayalam-normal-400_500_600_700.woff2` | 57548 | `4bade43046fb1db739a55b1e08ef9b67f202b9f3033b4d6b2b7aef6a60cfd151` | https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAsUU5sdmdP_HMcVcZFcH7DeVBeGVgSMGMiWpSrNw.woff2 |
+| `notoserifgurmukhi/notoserifgurmukhi-gurmukhi-normal-400_500_600_700.woff2` | 28320 | `548610ec54f8a494bcbb74b4375e8326362cc4e25ec67d15f0ddf7b3998ffedf` | https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92zJtA9LNqsg7tCYlXdCV1VPnAEeDU0vBKkknsHL.woff2 |
 | `amiri/Amiri-normal-400.ttf` | 385840 | `7f19c4a5dc77b0ef435b430d750759170def15d6e3801006e0704dadc7f220e3` | https://fonts.gstatic.com/s/amiri/v30/J7aRnpd8CGxBHqUp.ttf |
 | `amiri/Amiri-normal-700.ttf` | 368616 | `65e3e6fe6af66bb6d24959bd537a89ea35de14083f5a2e2290c246136c2b047b` | https://fonts.gstatic.com/s/amiri/v30/J7acnpd8CGxBHp2VkZY4.ttf |
 | `notoserifdevanagari/Noto_Serif_Devanagari-normal-400.ttf` | 232404 | `39ff220273661f9b01893e61d16756a612f6f3e358c1d2546b5fc24b6b7fecbb` | https://fonts.gstatic.com/s/notoserifdevanagari/v34/x3dYcl3IZKmUqiMk48ZHXJ5jwU-DZGRSaQ4Hh2dGyFzPLcQPVbnRNeFsw0xRWb6uxTA-ow-H.ttf |
@@ -383,3 +428,19 @@ its body face is read back with the default body face.
 | `pinyonscript/Pinyon_Script-normal-400.ttf` | 144584 | `3683830e3bb3f1a2138b6098f8663ca5ceb66b1f397a4f30639aae139e344bb8` | https://fonts.gstatic.com/s/pinyonscript/v24/6xKpdSJbL9-e9LuoeQiDRQR8aOI.ttf |
 | `patrickhand/Patrick_Hand-normal-400.ttf` | 152636 | `8a384204c8ab3e9ed82954d46d8110a66fb5d7acf8f6b64c6f3980c1d0c01993` | https://fonts.gstatic.com/s/patrickhand/v25/LDI1apSQOAYtSuYWp8ZhfYeMWQ.ttf |
 | `abrilfatface/Abril_Fatface-normal-400.ttf` | 56308 | `c426e1328c73a1d1c1c36809ead3353b487ae71d3b387ac8daca2d4b6d9124c0` | https://fonts.gstatic.com/s/abrilfatface/v25/zOL64pLDlL1D99S8g8PtiKchm-A.ttf |
+| `notoserifbengali/Noto_Serif_Bengali-normal-400.ttf` | 244600 | `b8db45a820e370a720766e424c2077cd9ec5a7def78a38d01f111b2e5a0a272b` | https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JfcAHnqn.ttf |
+| `notoserifbengali/Noto_Serif_Bengali-normal-700.ttf` | 246804 | `bc639f8c9e6d58fbdfb193f609c1ed27560a092d4c1285e50d3c8cd15baa830b` | https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JffnGXqn.ttf |
+| `notoseriftamil/Noto_Serif_Tamil-normal-400.ttf` | 88572 | `3550e9f8bcd8696aa6a873f30014ebf39e39facdec20059372b893a2162465e1` | https://fonts.gstatic.com/s/notoseriftamil/v31/LYjndHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRJfi-Gf55IgAecattN-R8A.ttf |
+| `notoseriftamil/Noto_Serif_Tamil-normal-700.ttf` | 88548 | `3d100a6702ed1f3085374871f0260e9c294e90c0cbe024225535aab57baacb53` | https://fonts.gstatic.com/s/notoseriftamil/v31/LYjndHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRJfi-Gf55IgAecatU9iR8A.ttf |
+| `notoseriftelugu/Noto_Serif_Telugu-normal-400.ttf` | 241900 | `ec852add3468c269e359a88471042644d077da0f4197daff383e68c7dcc54bfc` | https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbl2pCbnkEKmXNVmt2M1q6f4HWbbj6MRbYEeav7Fe9D9TCwuQ.ttf |
+| `notoseriftelugu/Noto_Serif_Telugu-normal-700.ttf` | 242160 | `c3b6f60670e972978b1c34eb8e56fa83b410c2ab2825656f439d6daa248744f9` | https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbl2pCbnkEKmXNVmt2M1q6f4HWbbj6MRbYEeav7Fe9DEjewuQ.ttf |
+| `notoserifgujarati/Noto_Serif_Gujarati-normal-400.ttf` | 140520 | `878ec7410951db00e2a826cb97e5fd46da9b92aab8a04aa856e0ad3aad1ed30d` | https://fonts.gstatic.com/s/notoserifgujarati/v29/hESa6WBlOixO-3OJ1FTmTsmqlBRUJBVkcgNLpdsspzP2HuYycIzu.ttf |
+| `notoserifgujarati/Noto_Serif_Gujarati-normal-700.ttf` | 140444 | `51d45928af23ff5fd8cbd7cf45f53b54d7030394a28bf490e632dd5f7154955b` | https://fonts.gstatic.com/s/notoserifgujarati/v29/hESa6WBlOixO-3OJ1FTmTsmqlBRUJBVkcgNLpdsspzP2HubVd4zu.ttf |
+| `notoserifkannada/Noto_Serif_Kannada-normal-400.ttf` | 171220 | `2e21065ce0b9d64c8c0f605e0aa217cdd9c3075fd801eb435ef492f858264d5c` | https://fonts.gstatic.com/s/notoserifkannada/v30/v6-8GZHLJFKIhClqUYqXDiWqpxQxWSPoW6bz-l4hGHiNgcYDceQ.ttf |
+| `notoserifkannada/Noto_Serif_Kannada-normal-700.ttf` | 171308 | `09cd0293266cf3933cd32bda119a90fecf54238e1f21d9152e567cf715cd51fc` | https://fonts.gstatic.com/s/notoserifkannada/v30/v6-8GZHLJFKIhClqUYqXDiWqpxQxWSPoW6bz-l4hGHiNgSEEceQ.ttf |
+| `notoseriforiya/Noto_Serif_Oriya-normal-400.ttf` | 146672 | `be52a40d18c4109d8867e22e204c9c6084c63f83ea369ea6bd8bd8891104bdc0` | https://fonts.gstatic.com/s/notoseriforiya/v6/MjQQmj56u-r69izk_LDqWN7w0cYByutv9qeWYrvLaxrc_Hy-.ttf |
+| `notoseriforiya/Noto_Serif_Oriya-normal-700.ttf` | 146436 | `45506eef18af90a6f60f748286160bc937a0391cfb322687ef327f054eb3b6e5` | https://fonts.gstatic.com/s/notoseriforiya/v6/MjQQmj56u-r69izk_LDqWN7w0cYByutv9qeWYrvLaxo7-3y-.ttf |
+| `notoserifmalayalam/Noto_Serif_Malayalam-normal-400.ttf` | 104324 | `f3bd7d9f65bad43ae0913d7d685a167804b0b9992f70dc7d784a005eae586026` | https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAZUU5sdmdP_HMcVcZFcH7DeVBeGVgSMEk2cmVDq1ihUXL1t-xfnQ.ttf |
+| `notoserifmalayalam/Noto_Serif_Malayalam-normal-700.ttf` | 104332 | `c317c0c785a88a312d99daaee5d101250cb5d29a1160c569fa3b53c117e04eda` | https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAZUU5sdmdP_HMcVcZFcH7DeVBeGVgSMEk2cmVDq1ihUXL1UOtfnQ.ttf |
+| `notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-400.ttf` | 66024 | `7ec896c4dbaa6bba99c67931e6ffe26209747cef46f49b7f4dc34377872a5c35` | https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr6-eRTN.ttf |
+| `notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-700.ttf` | 66000 | `8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3` | https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr5ZfhTN.ttf |
