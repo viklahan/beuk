@@ -9,6 +9,7 @@ to make well.
 - **Beuk no longer takes the stamp off.** When you import an advance review copy (ARC) that Beuk stamped for one reader, its copyright page comes in as the book's own copyright text: the line "Advance Review Copy prepared for …" first, then the rest of the page as the file has it. Before, Beuk set the page aside and rebuilt it from your settings, so the line was gone. When the stamp was on a page of its own (a book with no copyright page), that line becomes the copyright page.
 - **The reader's id comes too.** The id the stamp put in the file is kept with the book, and every EPUB you export of it writes the id back. Print, Word, Markdown, HTML and the reading copy show the line, because it is the copyright page's own text.
 - **The import report says so.** "This is an advance review copy, prepared for [name]. Its copyright page keeps that line." When the file names a reader's id but no line names the reader, the report says that too.
+- **Such a book cannot be sent out as an ARC.** Its copies could not be stamped for other readers, so the ARC panel says "This book is itself an advance review copy, so it can't be sent out as one." instead of starting a campaign.
 - **Every other import is unchanged.** An EPUB that is not an ARC copy imports exactly as before. The line can still be edited like any text on your copyright page: Beuk never removes it for you, but it is your book.
 - **15 languages.** The three new lines are English (Claude's, for V to confirm) and unsigned drafts in the 14 other interface languages.
 

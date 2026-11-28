@@ -26,7 +26,8 @@ import { arcLang, arcT } from './strings.js';
  * is held during it; the unique index arc_campaigns_one_running_idx is
  * the judge of a race):
  *   1. 409 while ARC mail is not configured ({ error, mail });
- *   2. 404 unless the manuscript is this writer's;
+ *   2. 404 unless the manuscript is this writer's; 409 { error: 'book-is-arc-copy' }
+ *      when the book is itself an imported advance review copy (isArcCopy);
  *   3. this book's campaigns past closes_at are ended (ended_at = closes_at),
  *      then 409 when one is still running;
  *   4. the doc is read once: the reading copy (renderSnapshot over the
@@ -373,6 +374,18 @@ function isRunningRace(err: unknown): boolean {
 
 const RUNNING = 'This book already has an ARC running. Close it before starting another.';
 
+/* An imported advance review copy (client/index.html BEUK:arccopy) carries its reader's id, meta.arcRecipient, and
+   every EPUB of it writes the id back into its package. stampEpub refuses a copy that already names a reader, so
+   no reader of a campaign for such a book could ever download a copy: the author is told why here, before anything
+   is built (controller ruling 2026-11-28). Told by its code, so the ARC panel says it in the author's language. */
+const ARC_COPY = "This book is itself an advance review copy, so it can't be sent out as one.";
+/** The book carries an ARC reader's id: what the EPUB export writes back (a non-empty string, as epubFiles reads it). */
+export function isArcCopy(doc: unknown): boolean {
+  const meta = doc && typeof doc === 'object' ? (doc as { meta?: unknown }).meta : null;
+  const id = meta && typeof meta === 'object' ? (meta as { arcRecipient?: unknown }).arcRecipient : undefined;
+  return typeof id === 'string' && id.trim() !== '';
+}
+
 export async function createCampaign(
   deps: ArcDeps,
   userId: string,
@@ -390,6 +403,7 @@ export async function createCampaign(
   );
   const manuscript = m.rows[0];
   if (!manuscript) throw new ArcError('manuscript not found', 404);
+  if (isArcCopy(manuscript.doc)) throw new ArcError(ARC_COPY, 409, { error: 'book-is-arc-copy', message: ARC_COPY });
 
   // A campaign past its closing time has ended; it no longer holds the book.
   await db.query(

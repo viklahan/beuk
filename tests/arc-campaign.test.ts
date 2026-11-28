@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { pausedBody } from '../src/access.js';
-import { blurbOf, coverOf, campaignState, parseCreateInput, ArcError, type CampaignRow } from '../src/arc/campaigns.js';
+import { blurbOf, coverOf, campaignState, isArcCopy, parseCreateInput, ArcError, type CampaignRow } from '../src/arc/campaigns.js';
 import type { Db } from '../src/db.js';
 import { readZip } from '../src/housekeeping/packages.js';
 import type { MailMessage, Mailer, MailerStatus, MailResult } from '../src/mailer.js';
@@ -227,6 +227,29 @@ test('one running campaign per book', async () => {
   const other = await newManuscript(w.c);
   const second = await start(w.c, other);
   assert.equal(second.campaign.manuscriptId, other);
+});
+
+/* ARC copy import (2026-11-28, controller ruling 3): a book imported from an ARC copy carries its reader's id
+   (meta.arcRecipient), and its EPUB writes the id back; stampEpub refuses a copy that already names a reader, so no
+   reader of a campaign for that book could ever download one. The author is told why, by its code (the panel says
+   it in the author's language), and nothing is built or stored. */
+test('a book that is itself an advance review copy is refused with words, and nothing is stored', async () => {
+  const w = await writer(arcOn.base);
+  const mid = await newManuscript(w.c, { ...studioDoc, meta: { ...studioDoc.meta, arcRecipient: 'pub_ABCDEFGH12' } });
+  const stored = (await db.query<{ doc: { meta: Record<string, unknown> } }>('select doc from manuscripts where id = $1', [mid])).rows[0]!.doc;
+  assert.equal(stored.meta.arcRecipient, 'pub_ABCDEFGH12', 'the shelf keeps the id');
+  const r = await w.c.post('/api/arc', input(mid));
+  assert.equal(r.status, 409, JSON.stringify(r.body));
+  assert.deepEqual(r.body, { error: 'book-is-arc-copy', message: "This book is itself an advance review copy, so it can't be sent out as one." });
+  assert.equal(await count('arc_campaigns where manuscript_id = $1', [mid]), 0);
+  assert.equal(await count('shares where owner_id = $1', [w.id]), 0);
+  // a blank id is no id: that book starts as any book does
+  const blank = await newManuscript(w.c, { ...studioDoc, meta: { ...studioDoc.meta, arcRecipient: '  ' } });
+  assert.equal((await start(w.c, blank)).campaign.manuscriptId, blank);
+  // isArcCopy reads the id as the EPUB export does (a non-empty string)
+  assert.equal(isArcCopy({ meta: { arcRecipient: 'pub_ABCDEFGH12' } }), true);
+  for (const meta of [{}, { arcRecipient: '' }, { arcRecipient: '   ' }, { arcRecipient: 42 }]) assert.equal(isArcCopy({ meta }), false, JSON.stringify(meta));
+  assert.equal(isArcCopy(null), false);
 });
 
 // Added by this task (the brief's step "after first setting ended_at = closes_at"):

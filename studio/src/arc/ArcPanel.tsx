@@ -616,9 +616,12 @@ function StartForm(p: { hasPast: boolean; manuscriptId: string; lang: string; on
     if (!alive.current) return;
     setBuilding(false);
     if (!res || res.__error) {
-      const m = ((res?.__body ?? null) as Record<string, unknown> | null)?.mail as Mail | undefined;
+      const b = (res?.__body ?? null) as Record<string, unknown> | null;
+      const m = b?.mail as Mail | undefined;
       // ARC mail switched off since the panel opened: say which setting, and the form goes (never pretended)
       if (m && m.configured === false) return p.onMailOff({ configured: false, reason: m.reason ?? null });
+      // the book is itself an imported ARC copy (src/arc/campaigns.ts isArcCopy): told by its code, in the panel's words
+      if (res && b && b.error === 'book-is-arc-copy') return setError(t('arcp.arcCopyRefused'));
       setError(res === null ? t('arcp.offline') : String(res.__error));
       return;
     }
