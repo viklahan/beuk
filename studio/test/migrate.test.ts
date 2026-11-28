@@ -20,7 +20,7 @@ import {
 } from '../src/book/migrate';
 import {
   LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, discoverBook, importToDevice, markStaging, newSpine, openStoredBook, openStoredV3,
-  persistGeneration, remember, retryUnmoved, setAside, stagingName, unmovedRemembered, type BlockedBook, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook,
+  persistGeneration, remember, retryUnmoved, setAside, stagingName, UNMOVED_KEY, unmovedRemembered, type BlockedBook, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook,
 } from '../src/book/store';
 import { loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
 import { desk } from '../src/environment/page';
@@ -719,6 +719,14 @@ async function unexportable(): Promise<{ y: Y.Doc; epoch: string }> {
   await storeOld(y, BOOK_ID, epoch);
   return { y, epoch };
 }
+/** The same, under another book id; returns that id. */
+async function unexportableAt(id: string): Promise<string> {
+  const y = importBookV2(small(id)).ydoc;
+  const first = [...y.getMap<unknown>('secs').values()][0] as Y.Map<unknown>;
+  (first.get('body') as Y.XmlFragment).insert(0, [new Y.XmlElement('bogus')]);
+  await storeOld(y, id, newEpoch());
+  return id;
+}
 /** A raw copy's updates applied in order: the doc the device held. */
 function rebuilt(file: Rec): Uint8Array {
   const d = new Y.Doc();
@@ -904,10 +912,10 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     // once its move was refused (it was opened: Try again, or it was the current book), it is remembered and told again
     await expect(openStoredBook(BOOK_ID)).rejects.toBeInstanceOf(MigrationBlockedError);
     expect(unmovedRemembered()).toEqual([BOOK_ID]);
-    const again = await retryUnmoved(other);
+    const again = await retryUnmoved([other]);
     expect(again.map((x) => [x.id, x.outcome.kind])).toEqual([[BOOK_ID, 'failed']]);
     setAside.add(BOOK_ID);
-    expect(await retryUnmoved(other)).toEqual([]);
+    expect(await retryUnmoved([other])).toEqual([]);
     expect(await v3Names(BOOK_ID)).toEqual([]);
   });
 
@@ -948,12 +956,13 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     expect(await v3Names(Q.id)).toEqual([]);
   });
 
-  it('R28: no worker waiting at the move: the installing one (or the next an updatefound brings) is asked to skip waiting once it is installed', () => {
+  it('R31 (narrows R28): a worker installing at the move is asked once, when installed; one that appears after the move is never asked; two moves never ask twice', () => {
     const worker = () => Object.assign(new EventTarget(), { state: 'installing', posted: [] as unknown[], postMessage(m: unknown) { this.posted.push(m); } });
     const reg = Object.assign(new EventTarget(), { waiting: null as ReturnType<typeof worker> | null, installing: null as ReturnType<typeof worker> | null });
-    // one installing now
+    // installing at the move: asked once it is installed, and only once (two moves while it installs)
     const w1 = worker();
     reg.installing = w1;
+    expect(releaseWaitingWorker(reg)).toBe(false);
     expect(releaseWaitingWorker(reg)).toBe(false);
     expect(w1.posted).toEqual([]);
     w1.state = 'installed';
@@ -962,17 +971,111 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     w1.dispatchEvent(new Event('statechange'));
     expect(w1.posted).toEqual([{ type: 'SKIP_WAITING' }]);
     w1.dispatchEvent(new Event('statechange'));
-    expect(w1.posted).toHaveLength(1); // once
-    // none yet: the next one an updatefound brings
+    expect(releaseWaitingWorker(reg)).toBe(false); // a third move, the worker now waiting: already asked
+    expect(w1.posted).toHaveLength(1);
+    // nothing installing, nothing waiting at the move: nothing; a later deploy's worker is never told
     const reg2 = Object.assign(new EventTarget(), { waiting: null as ReturnType<typeof worker> | null, installing: null as ReturnType<typeof worker> | null });
+    expect(releaseWaitingWorker(reg2)).toBe(false);
     expect(releaseWaitingWorker(reg2)).toBe(false);
     const w2 = worker();
     reg2.installing = w2;
     reg2.dispatchEvent(new Event('updatefound'));
-    expect(w2.posted).toEqual([]);
     w2.state = 'installed';
     w2.dispatchEvent(new Event('statechange'));
-    expect(w2.posted).toEqual([{ type: 'SKIP_WAITING' }]);
+    expect(w2.posted).toEqual([]);
+    // a worker waiting at the move: asked once, however many moves
+    const reg3 = Object.assign(new EventTarget(), { waiting: worker(), installing: null as ReturnType<typeof worker> | null });
+    expect(releaseWaitingWorker(reg3)).toBe(true);
+    expect(releaseWaitingWorker(reg3)).toBe(false);
+    expect(reg3.waiting.posted).toEqual([{ type: 'SKIP_WAITING' }]);
+  });
+
+  it('R31: two real moves with nothing installing, then a later deploy\'s worker installs: it is never told to skip waiting', async () => {
+    const posted: unknown[] = [];
+    const reg = Object.assign(new EventTarget(), { waiting: null as unknown, installing: null as unknown });
+    sw.reg = reg;
+    for (const n of [1, 2]) {
+      const { id, epoch } = await oldV2(small(BOOK_ID.replace('7a7a7a7a', `7${n}7${n}7${n}7${n}`)));
+      openOf(await migrateGeneration(id, epoch));
+    }
+    await sleep(50);
+    const later = Object.assign(new EventTarget(), { state: 'installing', postMessage: (m: unknown) => posted.push(m) });
+    reg.installing = later;
+    reg.dispatchEvent(new Event('updatefound'));
+    later.state = 'installed';
+    later.dispatchEvent(new Event('statechange'));
+    expect(posted).toEqual([]);
+  });
+
+  it('R30: the background retry never takes the last book: load → retry → load opens the same current book, whether the retried book now moves or is still refused; the moved one opens intact when the writer opens it', async () => {
+    const v = await importToDevice(small(BOOK_ID.replace('7a7a7a7a', '7f7f7f7f')));
+    await v.close();
+    // X: busy when it was tried (an older tab held it), so remembered; the older tab has gone since
+    const X = await oldV2(small());
+    const tab = olderTab(X.id, X.epoch, new Y.Doc());
+    await tab.p.whenSynced;
+    await expect(openStoredBook(X.id)).rejects.toBeInstanceOf(MigrationBlockedError);
+    tab.ch.close();
+    await tab.p.destroy();
+    // R: refused for good, remembered too
+    const R = await unexportableAt(BOOK_ID.replace('7a7a7a7a', '7g7g7g7g'.replace(/g/g, '0')));
+    await expect(openStoredBook(R)).rejects.toBeInstanceOf(MigrationBlockedError);
+    expect(unmovedRemembered().sort()).toEqual([X.id, R].sort());
+    localStorage.setItem(REGISTRY_KEY_V3, JSON.stringify({ ...JSON.parse(localStorage.getItem(REGISTRY_KEY_V3)!), last: v.id }));
+    // load 1
+    const r1 = await startBook(() => Promise.resolve(null));
+    expect(r1!.book.id).toBe(v.id);
+    const left = await retryUnmoved([r1!.book.id, ...r1!.blocked.map((x) => x.id)]);
+    expect(left.map((x) => [x.id, x.outcome.kind])).toEqual([[R, 'failed']]);
+    expect(readRegistry().last, 'the retry never takes the last book').toBe(v.id);
+    expect(readRegistry().books.find((b) => b.id === X.id)?.epoch, 'the moved generation is named').toBeTruthy();
+    await r1!.book.close();
+    // load 2: the same current book
+    const r2 = await startBook(() => Promise.resolve(null));
+    expect(r2!.book.id).toBe(v.id);
+    expect(await retryUnmoved([r2!.book.id])).toHaveLength(1);
+    expect(readRegistry().last).toBe(v.id);
+    await r2!.book.close();
+    const r3 = await startBook(() => Promise.resolve(null));
+    expect(r3!.book.id).toBe(v.id);
+    await r3!.book.close();
+    // the writer opens X later: its moved generation, content intact; now it is the current book
+    const moved = readRegistry().books.find((b) => b.id === X.id)!.epoch;
+    const x = track((await openStoredBook(X.id))!);
+    expect(x.epoch).toBe(moved);
+    expect(JSON.stringify(x.export())).toBe(JSON.stringify(X.a));
+    expect(readRegistry().last).toBe(X.id);
+  });
+
+  it("R30: while the current book (the older build's last) is refused, the book start-up opens in its place does not become the last book; the current one is tried first on every load", async () => {
+    const w = await importToDevice(small(BOOK_ID.replace('7a7a7a7a', '7f7f7f7f')));
+    await w.close();
+    localStorage.setItem(REGISTRY_KEY_V3, JSON.stringify({ ...JSON.parse(localStorage.getItem(REGISTRY_KEY_V3)!), last: null }));
+    const b = await unexportableAt(BOOK_ID); // storeOld: the older build's last
+    for (let load = 1; load <= 2; load++) {
+      const r = await startBook(() => Promise.resolve(null));
+      expect(r!.book.id, 'load ' + load).toBe(w.id);
+      expect(r!.blocked.map((x) => [x.id, x.outcome.kind]), 'load ' + load).toEqual([[b, 'failed']]);
+      expect(readRegistry().last, 'load ' + load).toBeNull();
+      await r!.book.close();
+    }
+  });
+
+  it('R30: a remembered book that is already v3 is opened by the retry quietly: the last book stays (the re-review probe)', async () => {
+    const v = await importToDevice(small(BOOK_ID.replace('7a7a7a7a', '7f7f7f7f')));
+    await v.close();
+    const x = await importToDevice(small());
+    await x.close();
+    remember(v.id, v.epoch, 'Kept Word For Word');
+    localStorage.setItem(UNMOVED_KEY, JSON.stringify({ v: 1, ids: [x.id] }));
+    const r1 = await startBook(() => Promise.resolve(null));
+    expect(r1!.book.id).toBe(v.id);
+    expect(await retryUnmoved([v.id])).toEqual([]);
+    expect(readRegistry().last).toBe(v.id);
+    await r1!.book.close();
+    const r2 = await startBook(() => Promise.resolve(null));
+    expect(r2!.book.id).toBe(v.id);
+    await r2!.book.close();
   });
 
   it('R28: a move with the new worker still installing: SKIP_WAITING reaches it when it is installed', async () => {

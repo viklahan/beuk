@@ -5082,7 +5082,7 @@ Points worth a look:
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
 (`studio/src/book/BookProvider.tsx`, the dialog `#modalMigrate`): a tab of an older build has the book open (**busy**, with
-Try again), or the move's word-for-word check refused the new copy (**failed**, with a backup download). The 6 keys sit in
+Try again), or the move's word-for-word check refused the new copy (**failed**, with a backup download). Its keys sit in
 `client/index.html` in the `BEUK:local` block, after `local.shelfNewer`, beside the other book-open strings the studio uses
 (`local.restored`, `local.backupOpened`); Hindi and Marathi in the `BEUK:ui-hi-mr` block, after `local.shelfNewer` too.
 English is the source, given verbatim by the plan (Task 6). **All 14 other languages are UNSIGNED drafts written by Claude by

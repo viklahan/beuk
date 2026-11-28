@@ -317,6 +317,9 @@ async function readChanged(id: string, epoch: string, name: string, rec: MovedRe
 export type WorkerLike = { state: string; postMessage: (m: unknown) => void } & Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 export type RegistrationLike = { waiting: WorkerLike | null; installing: WorkerLike | null } & Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 
+/** Workers this page has asked to skip waiting (or is watching to ask): each is asked at most once, however many moves
+ *  this page makes (ruling R31). */
+const told = new WeakSet<object>();
 const postSkip = (w: WorkerLike): boolean => {
   try {
     w.postMessage({ type: 'SKIP_WAITING' });
@@ -330,30 +333,30 @@ const postSkip = (w: WorkerLike): boolean => {
  *  is no longer what an offline or failed navigation falls back to (public/sw.js answers SKIP_WAITING: skipWaiting, then
  *  it claims the pages and deletes the old cache). No page is reloaded here.
  *  - A worker already waiting is asked now (true).
- *  - Else (ruling R28: on the first move the new worker is most likely still installing) the registration is watched:
- *    the worker installing now, or the next one an `updatefound` brings, is asked the moment its state becomes
- *    `installed` (it is waiting then). Returns false; the watch ends with that one message. */
+ *  - A worker installing when the move ends (on the first move after an update it most likely still is: R28) is watched
+ *    and asked once, the moment its state becomes `installed`; the listener goes then. Returns false.
+ *  - Nothing installing and nothing waiting: nothing at all (R31). No `updatefound` is listened to, so the worker of a
+ *    LATER deploy is never told to skip the update bar.
+ *  A worker already asked (or being watched) by this page is never asked again. */
 export function releaseWaitingWorker(reg: RegistrationLike | Pick<RegistrationLike, 'waiting'> | null): boolean {
   if (!reg) return false;
-  if (reg.waiting) return postSkip(reg.waiting);
-  const r = reg as Partial<RegistrationLike>;
-  if (typeof r.addEventListener !== 'function') return false;
-  let done = false;
-  const watch = (w: WorkerLike | null | undefined): void => {
-    if (!w || done) return;
-    const onState = (): void => {
-      if (done || w.state !== 'installed') return;
-      done = true;
-      w.removeEventListener('statechange', onState);
-      r.removeEventListener!('updatefound', onFound);
-      postSkip(w);
-    };
-    w.addEventListener('statechange', onState);
-    onState();
+  if (reg.waiting) {
+    if (told.has(reg.waiting)) return false;
+    told.add(reg.waiting);
+    return postSkip(reg.waiting);
+  }
+  const w = (reg as Partial<RegistrationLike>).installing;
+  if (!w || typeof w.addEventListener !== 'function' || told.has(w)) return false;
+  told.add(w);
+  const onState = (): void => {
+    if (w.state !== 'installed') {
+      if (w.state === 'redundant' || w.state === 'activated') w.removeEventListener('statechange', onState);
+      return;
+    }
+    w.removeEventListener('statechange', onState);
+    postSkip(w);
   };
-  const onFound = (): void => watch(r.installing);
-  r.addEventListener('updatefound', onFound);
-  watch(r.installing);
+  w.addEventListener('statechange', onState);
   return false;
 }
 
@@ -425,21 +428,21 @@ async function settleStaging(id: string): Promise<void> {
 
 /** A book with a marked generation and no old copy left to move (a move whose unmarking was lost, then the old copy
  *  removed): settled under the lock, then opened (review m1). */
-export function settleAndOpen(id: string): Promise<OpenBook | null> {
+export function settleAndOpen(id: string, opts: { quiet?: boolean } = {}): Promise<OpenBook | null> {
   return withLock(`beuk-next-migrate-${id}`, async () => {
     await settleStaging(id);
-    return openStoredV3(id);
+    return openStoredV3(id, opts);
   });
 }
 
 /** Open generation (id, epoch), stored by an older build as model v1 or v2, as model v3 (see the header for the order
  *  and why). `opts.verify` is a second check on the two exports, for the Review Focus 5 test only. Throws (writing
  *  nothing) only when the device cannot be read; every refusal after that is a `failed` outcome. */
-export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a: unknown, b: unknown) => boolean } = {}): Promise<OpenOutcome> {
+export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a: unknown, b: unknown) => boolean; quiet?: boolean } = {}): Promise<OpenOutcome> {
   return withLock(`beuk-next-migrate-${id}`, async (): Promise<OpenOutcome> => {
     // 0. what an earlier move left half done; 1. another tab of this build moved it while this one waited: open that
     await settleStaging(id);
-    const done = await openStoredV3(id);
+    const done = await openStoredV3(id, { quiet: opts.quiet });
     if (done) return { kind: 'open', book: done };
     // 2. an older-build tab holds the old generation: nothing is moved beside it
     if (!(await aloneOnGeneration(dbNameV2(id, epoch)))) return { kind: 'busy' };
@@ -491,7 +494,7 @@ export function migrateGeneration(id: string, epoch: string, opts: { verify?: (a
     // the record first (review m2: a crash before the unmarking never loses it; one for a copy later dropped is harmless:
     // the next move writes its own), then the registry, then the marker goes
     writeMoved(id, { v2Epoch: epoch, v3Epoch: e3, lastKey, hash: hashOf(a), at: new Date().toISOString() });
-    remember(id, e3, String(bookMeta(fresh.ydoc).title ?? ''));
+    remember(id, e3, String(bookMeta(fresh.ydoc).title ?? ''), { quiet: opts.quiet }); // R30: a background move never takes `last`
     await unmarkStaging(id, e3);
     fresh.announce();
     await sweepOrphanBodies(fresh);
@@ -516,7 +519,7 @@ async function oldEpochs(id: string): Promise<string[]> {
 
 /** Open a book that only an older build stored (no v3 generation yet) as v3: its newest v1/v2 generation holding a book
  *  goes through migrateGeneration. Null when no such generation is on this device. */
-export async function migrateStoredBook(id: string, opts: { verify?: (a: unknown, b: unknown) => boolean } = {}): Promise<OpenOutcome | null> {
+export async function migrateStoredBook(id: string, opts: { verify?: (a: unknown, b: unknown) => boolean; quiet?: boolean } = {}): Promise<OpenOutcome | null> {
   for (const epoch of await oldEpochs(id)) {
     const old = await readOld(id, epoch);
     if (!old) continue;

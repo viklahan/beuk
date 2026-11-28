@@ -222,7 +222,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
         // R27: the other books whose move was refused or could not run are tried again behind the current book (never
         // opened in its place); one still blocked gets its notice
         const opened = r.book;
-        void retryUnmoved(opened.id)
+        // review m11: the books start-up already tried this load are not tried again behind it
+        void retryUnmoved([opened.id, ...r.blocked.map((x) => x.id)])
           .then((bs) => {
             if (bs.length && current.current === opened) setBlocked((b) => b ?? bs[0]!);
           })
