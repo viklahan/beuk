@@ -4,7 +4,7 @@ import { attachBody, bodyDoc, bodyEntries, isBodyKnown, markBodyKnown } from './
 import { combineHistory, splitHistory, type StoredEntry } from './historyStore.js';
 import { BLOB_ORIGIN, BLOBS, PIC_REF, isPicRef, packValue, unpackValue } from './pics.js';
 import { BookExportError, LAYOUT, MODEL, insertSectionsAt, sectionKeys, sectionPlain } from './sections.js';
-import { MISSING, absentContainer, applyChange, deepEqual, fromStored, toStored } from './values.js';
+import { LIST, MISSING, absentContainer, applyChange, deepEqual, fromStored, toStored } from './values.js';
 
 /* BEUK:editor-model — a book as a spine Y.Doc plus one Y.Doc per chapter body (model v3, Agora Part 0B).
 
@@ -164,11 +164,14 @@ const wrap = (entries: readonly StoredEntry[]): Rec[] => entries.map((e) => ({ i
 const isStoredEntry = (v: unknown): v is StoredEntry => isRec(v) && isRec(v.entry) && isRec(v.pool);
 const sameList = (a: unknown, b: readonly string[]): boolean => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** A split store: `meta.history` is a keyed list map (one element per snapshot). Anything else is whole mode. */
+const isSplitStore = (h: unknown): h is Y.Map<unknown> => h instanceof Y.Map && h.get(LIST) === true;
+
 /** The History pair as stored (pictures still named), each side MISSING when the book has none. */
 function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
   const meta = ydoc.getMap<unknown>(META);
   const h = meta.get(HISTORY);
-  if (h instanceof Y.Map) {
+  if (isSplitStore(h)) {
     const list = fromStored(h);
     if (!Array.isArray(list)) return { history: MISSING, historyPool: MISSING };
     const entries = list.map((el) => {
@@ -187,28 +190,47 @@ function readPair(ydoc: Y.Doc): { history: unknown; historyPool: unknown } {
   };
 }
 
-/** Write the History pair `a` (the writer's base was `b`). Split when splitHistory takes it: per snapshot, through the
- *  door, against the base when both base and store are split, else replaced; whole otherwise. Call inside a transaction. */
+/** Write the History pair `a` (the writer's base was `b`). Call inside a transaction.
+ *
+ *  Two kinds of write, so that two writers at once always end on ONE writer's pair (ruling R12):
+ *  - in place (merges): the store and the writer's base are split and the pool key order does not change. Only the
+ *    snapshots that changed are written, through the door; nothing else (no layout key) is touched.
+ *  - a replacement (one writer wins): anything else (going whole, coming back to split, a base that did not split, a
+ *    new pool key order). It SETS every key the pair is read from, every time: meta.history, meta.historyPool,
+ *    layout.history and layout.historyPoolKeys. Two concurrent replacements set the same keys from the same base,
+ *    and Yjs settles concurrent sets of a key the same way for every key (by client id), so the write that wins
+ *    meta.history wins the other three too. A replacement racing an in-place write wins meta.history (a set beats
+ *    edits inside the value it replaces), and the in-place write touched no other key. A pair value a replacement has
+ *    no value for is SET to an absent container (it reads as missing), never deleted: a delete would lose to a
+ *    concurrent set by the losing writer, leaving its value beside the winner's. (The pool key order is deleted in
+ *    whole mode: it is read only in split mode, where the winner always set it.)
+ *  The stored shape (a keyed list map is split) decides how the pair is read, and always agrees with layout.history. */
 function writeHistory(ydoc: Y.Doc, b: Pair, a: Pair): void {
   const meta = ydoc.getMap<unknown>(META);
   const layout = ydoc.getMap<unknown>(LAYOUT);
   const sa = a.h === MISSING || a.p === MISSING ? null : splitHistory(a.h, a.p);
   if (!sa) {
-    for (const [k, v] of [[HISTORY, a.h], [HISTORY_POOL, a.p]] as const) {
-      if (v === MISSING) meta.delete(k);
-      else meta.set(k, packValue(ydoc, structuredClone(v), true));
-    }
-    if (layout.get(HISTORY_MODE) !== 'whole') layout.set(HISTORY_MODE, 'whole');
+    for (const [k, v] of [[HISTORY, a.h], [HISTORY_POOL, a.p]] as const)
+        // not `fresh`: a whole-mode pair is rewritten whole on every History write, and setting every pooled
+      // picture's bytes again each time is what `blobs` exists to avoid (measured 8.3x the update log). The
+      // consequence is a stated limit (ENGINEERING.md, Task 12): see the Task 4 defects section of task-3-report.md.
+      meta.set(k, v === MISSING ? absentContainer('object') : packValue(ydoc, structuredClone(v), true));
+    layout.set(HISTORY_MODE, 'whole');
+    // no pool key order in whole mode. A delete is safe here: the key is read only in split mode, and a split
+    // replacement that wins meta.history also sets this key, and a set beats a concurrent delete.
     if (layout.has(HISTORY_POOL_KEYS)) layout.delete(HISTORY_POOL_KEYS);
     return;
   }
   const sb = b.h === MISSING || b.p === MISSING ? null : splitHistory(b.h, b.p);
   const after = wrap(sa.entries);
-  if (meta.get(HISTORY) instanceof Y.Map && sb) applyChange(ydoc, meta, HISTORY, wrap(sb.entries), after, HISTORY);
-  else meta.set(HISTORY, toStored(ydoc, after, HISTORY));
-  if (meta.has(HISTORY_POOL)) meta.delete(HISTORY_POOL);
-  if (layout.get(HISTORY_MODE) !== 'split') layout.set(HISTORY_MODE, 'split');
-  if (!sameList(layout.get(HISTORY_POOL_KEYS), sa.poolKeys)) layout.set(HISTORY_POOL_KEYS, sa.poolKeys);
+  if (isSplitStore(meta.get(HISTORY)) && sb && sameList(layout.get(HISTORY_POOL_KEYS), sa.poolKeys)) {
+    applyChange(ydoc, meta, HISTORY, wrap(sb.entries), after, HISTORY);
+    return;
+  }
+  meta.set(HISTORY, toStored(ydoc, after, HISTORY));
+  meta.set(HISTORY_POOL, absentContainer('object'));
+  layout.set(HISTORY_MODE, 'split');
+  layout.set(HISTORY_POOL_KEYS, sa.poolKeys);
 }
 
 /* ---- import / export ---- */

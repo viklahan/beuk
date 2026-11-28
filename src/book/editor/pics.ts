@@ -79,16 +79,33 @@ export function shaOfData(data: string): string {
   return sha;
 }
 
+/** The pictures whose bytes a transaction has set already (so one write sets each picture's bytes once). */
+const setInTransaction = new WeakMap<Y.Transaction, Set<string>>();
+
 /** A value as it is stored: each big picture's data named (1.0's localPackRecord rule). With `write`, a content not in
- *  `blobs` yet is added there (once: an existing entry is never set again). Call inside the write's transaction. */
-export function packValue(ydoc: Y.Doc, v: unknown, write: boolean): unknown {
+ *  `blobs` yet is added there. With `fresh` too (model v3: the value goes into a NEW Yjs entry), a content already in
+ *  `blobs` is set again, once per transaction: a picture's bytes then sit in an entry at least as new as every name
+ *  of it, so another writer's concurrent collect (which deletes only the entry it saw) cannot leave the name without
+ *  its bytes (Agora Part 0B, Task 4 "HOLE"). Without `fresh` an existing entry is never set again (v2, unchanged).
+ *  Call inside the write's transaction. */
+export function packValue(ydoc: Y.Doc, v: unknown, write: boolean, fresh = false): unknown {
   if (!v || typeof v !== 'object') return v;
   const blobs = ydoc.getMap<unknown>(BLOBS);
   return picSwapValue(v, (data, owner) => {
     if (data.length < PIC_MIN || isPicRef(data)) return null;
     const sha = shaOfData(data);
     if (!sha) return null;
-    if (write && !blobs.has(sha)) blobs.set(sha, { mediaType: String(owner.mediaType), data });
+    if (write) {
+      const tr = ydoc._transaction;
+      const done = tr ? setInTransaction.get(tr) : undefined;
+      if (!blobs.has(sha) || (fresh && !done?.has(sha))) {
+        blobs.set(sha, { mediaType: String(owner.mediaType), data });
+        if (tr) {
+          if (done) done.add(sha);
+          else setInTransaction.set(tr, new Set([sha]));
+        }
+      }
+    }
     return PIC_REF + sha;
   });
 }

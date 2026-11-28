@@ -127,7 +127,7 @@ function listIds(items: Y.Map<unknown>, order: Y.Map<unknown>): string[] {
 function namedData(ydoc: Y.Doc, v: Rec, k: string): unknown {
   const x = val(v, k);
   const mt = val(v, 'mediaType');
-  if (k === 'data' && typeof x === 'string' && typeof mt === 'string') return (packValue(ydoc, { mediaType: mt, data: x }, true) as Rec).data;
+  if (k === 'data' && typeof x === 'string' && typeof mt === 'string') return (packValue(ydoc, { mediaType: mt, data: x }, true, true) as Rec).data;
   return x;
 }
 
@@ -158,7 +158,7 @@ export function toStored(ydoc: Y.Doc, v: unknown, path: string): unknown {
     m.set('order', order);
     return m;
   }
-  return packValue(ydoc, structuredClone(v), true);
+  return packValue(ydoc, structuredClone(v), true, true); // a new entry: its pictures' bytes are set with it (pics.ts)
 }
 
 /** A stored value as plain JSON, objects in their stored field order, lists in their stored order; pictures still named
