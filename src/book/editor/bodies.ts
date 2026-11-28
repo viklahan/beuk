@@ -10,7 +10,8 @@ import * as Y from 'yjs';
    The registry lives in memory, keyed by the spine doc: attachBody puts a body under a key, bodyDoc / bodyFragment
    read it, bodyKeyOf goes back from a body to its spine and key, onBodyAttached tells a listener (the device store
    gives each body its own persistence through it). A body stays attached once attached: a removed section's body
-   is kept (an undo brings the section back with its text); the device store sweeps bodies whose section is gone.
+   is kept (an undo brings the section back with its text) until the device store takes it off with detachBody (its
+   sweep of bodies whose section is gone, and closing the book).
 
    "Known" means the body doc holds its content: written by an import or an insert, loaded from the device, or
    received from another tab. An export refuses a section whose body is not known, so a chapter whose text has not
@@ -43,6 +44,18 @@ export function attachBody(spine: Y.Doc, key: string, doc: Y.Doc): void {
   map.set(key, doc);
   owners.set(doc, { spine, key });
   for (const fn of [...(listeners.get(spine) ?? [])]) fn(key, doc);
+}
+
+/** Take the body attached under `key` off the spine's registry (the device store: a body whose section is gone,
+ *  swept; every body, when the book closes). Returns that doc, or undefined when none was attached. The doc itself
+ *  is left as it is (the caller destroys it); onBodyAttached listeners are not told. */
+export function detachBody(spine: Y.Doc, key: string): Y.Doc | undefined {
+  const map = bySpine.get(spine);
+  const doc = map?.get(key);
+  if (!map || !doc) return undefined;
+  map.delete(key);
+  owners.delete(doc);
+  return doc;
 }
 
 /** The body doc attached under `key`, or undefined. */

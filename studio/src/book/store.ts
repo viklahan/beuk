@@ -1,39 +1,67 @@
 import * as Y from 'yjs';
 import { IndexeddbPersistence, clearDocument, storeState } from 'y-indexeddb';
-import { BLOB_ORIGIN, collectBlobs, exportBook, importBook, LAYOUT, META, migrateSections, packBlobs, sectionsCount, type TextWarning } from '@book/editor/index.js';
+import {
+  BLOB_ORIGIN, BLOBS, BookExportError, LAYOUT, META, MISSING, MODEL, PIC_REF, attachBody, bodyDoc, bodyEntries, collectBlobs, detachBody, exportBook,
+  fromStored, getMetaValue, importBook, isBodyKnown, isPicRef, keepReferencedBlobs, markBodyKnown, observeSections, onBodyAttached, sectionByKey,
+  sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
+} from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 
-/* The books on this device, as Y.Docs (step 4 part C).
+/* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
-   GENERATIONS. Every import of a book starts a new generation (an epoch):
-   its own y-indexeddb database and its own tab channel, both named
-   `beuk-next-book-<bookId>-<epoch>` (never 1.0's "beuk-local"). Two Y.Docs
-   made by two imports of the same book hold the same content under
-   different Yjs client ids, so they must never meet: merging them would
-   double every section. Tabs exchange updates only within a generation.
-   - Opening a backup (the writer's explicit choice) persists a NEW
-     generation, then tells the other tabs ("replaced → epoch E" on the
-     book's control channel `beuk-next-book-<bookId>`), and only then
-     deletes the older generations' databases. A tab still on an old
-     generation drops it and reopens the new one (also when it sees a newer
-     epoch in the registry, and when its database is deleted under it).
-   - The automatic import of 1.0's local book never clears or replaces
-     anything: it first looks for any 2.0 book already on this device (the
-     registry, then indexedDB.databases()), and opens that instead. It runs
-     under a Web Lock and re-checks inside it, so two tabs opened together
-     import once. It writes the fixed first generation LEGACY_EPOCH, which a
-     browser without databases() can still find with the registry lost.
+   A BOOK ON THE DEVICE is one generation: a spine Y.Doc (the book's values, its sections' fields and order, its
+   pictures) and one Y.Doc per chapter body (bodies.ts), each in its own y-indexeddb database:
+   - the spine `beuk-next-book-<bookId>-<epoch>+3`;
+   - each body `beuk-next-book-<bookId>-<epoch>+3~<sectionKey>`.
+   An older build's pattern ends at the epoch, so it parses neither name; it reads the registry `beuk.next.books.v1`,
+   not this one (`beuk.next.books.v3`). So an older build never opens a v3 book. A model v2 generation (one Y.Doc,
+   `beuk-next-book-<bookId>-<epoch>`) is listed here but never opened: it opens through the migration (migrate.ts).
 
-   The list of books (id, title, epoch) and the last one open is a small
-   localStorage record; losing it loses nothing (the databases are the
-   truth, and the record is rebuilt from them). */
+   GENERATIONS. Every import of a book starts a new generation (an epoch). Two generations made by two imports of the
+   same book hold the same content under different Yjs client ids, so they must never meet: merging them would double
+   every section. Tabs exchange updates only within a generation.
+   - Opening a backup (the writer's explicit choice) persists a NEW generation, then tells the other tabs ("replaced
+     → epoch E" on the book's control channel `beuk-next-book-<bookId>`), and only then deletes the older generations'
+     databases. A tab still on an old generation drops it and reopens the new one (also when it sees a newer epoch in
+     the registry, and when one of its databases is deleted under it).
+   - The automatic import of 1.0's local book never clears or replaces anything: it first looks for any 2.0 book
+     already on this device (the registry, then indexedDB.databases()), and opens that instead. It runs under a Web
+     Lock and re-checks inside it, so two tabs opened together import once. It writes the fixed first generation
+     LEGACY_EPOCH, which a browser without databases() can still find with the registry lost.
+   - A generation is written bodies first, then the spine: the device never holds a spine naming a section whose text
+     it does not hold (insertSectionsAt's rule, on the device).
+
+   TABS. One BroadcastChannel per generation, named after its spine database. Its messages name the doc they carry:
+   `{d, u}` (an update; d is '' for the spine, else a section key) and `{d, sv}` (a hello, answered with what that
+   doc's sender lacks). A tab says hello for the spine when it opens a generation and for each body once that body
+   has loaded. A bare `{sv}` with no `d` is a presence ping (migrate.ts aloneOnGeneration), answered for the spine.
+   Every update received goes through the keystroke rescue's one apply function (rescueCore.ts applyRemoteUpdate),
+   once, on the one doc `d` names, with the message's own bytes and the channel as its origin: the rescue reads those
+   bytes for the doc its editor is bound to, which is a body doc. Bytes re-encoded, merged or applied to another doc
+   would leave it nothing to read, and nothing would go red.
+
+   BODIES. Every section's body loads when the book opens. A section the spine names whose body is not here (another
+   tab's new chapter whose body has not arrived) gets a body doc at once, loaded from the device and asked for on the
+   channel; a body that arrives before its section is kept, attached under its key, until the spine names it. A body
+   is known (bodies.ts) once it holds content: made by an import or an insert, loaded from the device, or received.
+   An export refuses while a section's body is not known, and while a named picture's bytes are missing after being
+   held here (BookNotArrivedError): never an empty chapter, never a picture that is only a name.
+
+   The list of books (id, title, epoch) and the last one open is a small localStorage record; losing it loses nothing
+   (the databases are the truth, and the record is rebuilt from them). */
 
 export const DB_PREFIX = 'beuk-next-book-';
+/** The registry of model v2 generations (older builds read it; this build only forgets from it). */
 export const REGISTRY_KEY = 'beuk.next.books.v1';
+/** The registry of model v3 generations (older builds never read it). */
+export const REGISTRY_KEY_V3 = 'beuk.next.books.v3';
 /** The generation of a book imported automatically from 1.0 (sorts before every minted epoch). */
 export const LEGACY_EPOCH = 'e' + '0'.repeat(21);
 const EPOCH_RE = /^e\d{15}[0-9a-f]{6}$/;
-const NAME_RE = /^beuk-next-book-(.+)-(e\d{15}[0-9a-f]{6})$/;
+const V2_NAME_RE = /^beuk-next-book-(.+)-(e\d{15}[0-9a-f]{6})$/;
+const V3_NAME_RE = /^beuk-next-book-(.+)-(e\d{15}[0-9a-f]{6})\+3(?:~(.+))?$/;
+/** A key another tab may send a body under that the spine does not name yet (sections.ts mints 12 of these characters). */
+const KEY_RE = /^[0-9A-Za-z]{1,64}$/;
 
 /** A new epoch: "e" + 15 digits of milliseconds + 6 hex, so epochs sort by time as strings. */
 export function newEpoch(): string {
@@ -41,12 +69,20 @@ export function newEpoch(): string {
   return 'e' + String(Date.now()).padStart(15, '0') + Array.from(r, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export const dbNameFor = (bookId: string, epoch: string): string => `${DB_PREFIX}${bookId}-${epoch}`;
+/** The database of a model v2 generation (one Y.Doc; opened only by the migration). */
+export const dbNameV2 = (bookId: string, epoch: string): string => `${DB_PREFIX}${bookId}-${epoch}`;
+/** The spine database of a v3 generation; its tab channel has the same name. */
+export const dbNameFor = (bookId: string, epoch: string): string => `${DB_PREFIX}${bookId}-${epoch}+3`;
+/** The database of one chapter body of a v3 generation. */
+export const bodyDbName = (bookId: string, epoch: string, key: string): string => `${dbNameFor(bookId, epoch)}~${key}`;
 const controlName = (bookId: string): string => DB_PREFIX + bookId;
 
-export function parseDbName(name: string): { id: string; epoch: string } | null {
-  const m = NAME_RE.exec(name);
-  return m ? { id: m[1]!, epoch: m[2]! } : null;
+/** A book database's name read back: its book, generation and model; `key` is the section key of a body (v3), else null. */
+export function parseDbName(name: string): { id: string; epoch: string; model: 2 | 3; key: string | null } | null {
+  const m3 = V3_NAME_RE.exec(name);
+  if (m3) return { id: m3[1]!, epoch: m3[2]!, model: 3, key: m3[3] ?? null };
+  const m2 = V2_NAME_RE.exec(name);
+  return m2 ? { id: m2[1]!, epoch: m2[2]!, model: 2, key: null } : null;
 }
 
 export type BookEntry = { id: string; title: string; openedAt: string; epoch: string };
@@ -54,9 +90,10 @@ export type Registry = { v: 1; last: string | null; books: BookEntry[] };
 
 const emptyRegistry = (): Registry => ({ v: 1, last: null, books: [] });
 
-export function readRegistry(): Registry {
+/** A registry: the v3 one unless `key` names another (REGISTRY_KEY: the v2 generations'). */
+export function readRegistry(key: string = REGISTRY_KEY_V3): Registry {
   try {
-    const raw = globalThis.localStorage?.getItem(REGISTRY_KEY);
+    const raw = globalThis.localStorage?.getItem(key);
     if (!raw) return emptyRegistry();
     const r = JSON.parse(raw) as Partial<Registry>;
     if (r.v !== 1 || !Array.isArray(r.books)) return emptyRegistry();
@@ -69,9 +106,9 @@ export function readRegistry(): Registry {
   }
 }
 
-function writeRegistry(r: Registry): void {
+function writeRegistry(r: Registry, key: string = REGISTRY_KEY_V3): void {
   try {
-    globalThis.localStorage?.setItem(REGISTRY_KEY, JSON.stringify(r));
+    globalThis.localStorage?.setItem(key, JSON.stringify(r));
   } catch {
     /* blocked or full: the databases stay the truth, and the record is rebuilt from them */
   }
@@ -83,15 +120,23 @@ function remember(id: string, epoch: string, title: string): void {
   writeRegistry({ v: 1, last: id, books });
 }
 
+/** Drop a book from one registry (the v3 one unless `key` names another); returns the epochs its entry held. */
+export function forgetRegistryEntry(id: string, key: string = REGISTRY_KEY_V3): string[] {
+  const r = readRegistry(key);
+  const epochs = r.books.filter((b) => b.id === id).map((b) => b.epoch);
+  if (epochs.length || r.last === id) writeRegistry({ v: 1, last: r.last === id ? null : r.last, books: r.books.filter((b) => b.id !== id) }, key);
+  return epochs;
+}
+
 /** The registry's epoch for a book, if any. */
 export const registryEpoch = (id: string): string | null => readRegistry().books.find((b) => b.id === id)?.epoch ?? null;
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** The book's meta object, as stored (a JSON value in the `meta` Y.Map). Never mutate it: set a new value. */
+/** The book's meta object, read through the value door (a fresh copy). Never mutate it: set a new value. */
 export function bookMeta(ydoc: Y.Doc): Rec {
-  const m = ydoc.getMap<unknown>(META).get('meta');
+  const m = getMetaValue(ydoc, 'meta');
   return isRec(m) ? m : {};
 }
 
@@ -100,6 +145,8 @@ export const bookIdOf = (ydoc: Y.Doc): string | null => {
   return typeof id === 'string' && id ? id : null;
 };
 
+/** A database that never held a book loads empty. (Re-read for model v3: an imported book always has its layout, and
+ *  its `~absent` containers make META non-empty too, so a stored book is never taken for an empty one.) */
 const isEmptyDoc = (ydoc: Y.Doc): boolean =>
   sectionsCount(ydoc) === 0 && ydoc.getMap(META).size === 0 && ydoc.getMap(LAYOUT).size === 0;
 
@@ -108,64 +155,322 @@ function synced(p: IndexeddbPersistence): Promise<unknown> {
   return Promise.race([p.whenSynced, p._db.then(() => new Promise<never>(() => undefined))]);
 }
 
+/** Synced, and the write y-indexeddb made at open (the doc's whole state) committed: a readwrite transaction on the
+ *  same store completes only after every earlier one has. */
+async function written(p: IndexeddbPersistence): Promise<void> {
+  await synced(p);
+  const db = await p._db;
+  await new Promise<void>((res, rej) => {
+    const tx = db.transaction(['updates'], 'readwrite');
+    tx.oncomplete = () => res();
+    tx.onerror = tx.onabort = () => rej(tx.error ?? new DOMException('The write was aborted', 'AbortError'));
+  });
+}
+
 /** A structured-cloned byte array as a Uint8Array (instanceof can fail across realms, so check the view). */
 const bytes = (v: unknown): Uint8Array | null =>
   ArrayBuffer.isView(v) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : null;
 
-/** Every 2.0 book generation on this device, or null when the browser cannot list databases. */
-export async function listGenerations(): Promise<{ id: string; epoch: string; name: string }[] | null> {
+const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** Every database name on this device, or null when the browser cannot list databases. */
+async function databaseNames(): Promise<string[] | null> {
   const idb = globalThis.indexedDB;
   if (!idb || typeof idb.databases !== 'function') return null;
   try {
-    const list = await idb.databases();
-    return list.flatMap((d) => {
-      const p = d.name ? parseDbName(d.name) : null;
-      return p ? [{ ...p, name: d.name! }] : [];
-    });
+    return (await idb.databases()).flatMap((d) => (d.name ? [d.name] : []));
   } catch {
     return null;
   }
 }
 
+/** Every 2.0 book generation on this device (v2 and v3; spines only, never a body), or null when the browser cannot
+ *  list databases. */
+export async function listGenerations(): Promise<{ id: string; epoch: string; model: 2 | 3; name: string }[] | null> {
+  const names = await databaseNames();
+  if (!names) return null;
+  return names.flatMap((name) => {
+    const p = parseDbName(name);
+    return p && p.key === null ? [{ id: p.id, epoch: p.epoch, model: p.model, name }] : [];
+  });
+}
+
 /** How long after a change to the book's values the unnamed pictures are let go (one sweep for a burst of changes). */
 export const BLOB_GC_MS = 800;
 
-/** Wave 5a, round 2: the open book holding a Y.Doc (its device saves: 1.0's local pill). */
+/** Wave 5a, round 2: the open book holding a Y.Doc, its spine or one of its bodies (its device saves: 1.0's local pill). */
 const books = new WeakMap<Y.Doc, OpenBook>();
 export const bookOf = (ydoc: Y.Doc | null): OpenBook | null => (ydoc ? books.get(ydoc) ?? null : null);
 
-/** One open book (one generation): its Y.Doc, its persistence, and the tab channels. */
+/** keepReferencedBlobs's unsubscribe, per spine (model.ts: required on every spine the store opens, from before its
+ *  device load and its first remote update, for as long as it is open). */
+const guards = new WeakMap<Y.Doc, () => void>();
+/** A new spine Y.Doc, guarded by keepReferencedBlobs from its first update on. Every spine the store fills is made here. */
+export function newSpine(): Y.Doc {
+  const d = new Y.Doc();
+  guards.set(d, keepReferencedBlobs(d));
+  return d;
+}
+const unguard = (d: Y.Doc): void => {
+  guards.get(d)?.();
+  guards.delete(d);
+};
+
+/** `tr` changed a book value: the `meta` map itself, or a type anywhere below it. Model v3 stores an object as a Y.Map
+ *  field by field and a keyed list element by element, so a picture added to `images` changes a nested map, not
+ *  `meta` (observeMetaKeys reads it the same way). */
+function changesValues(tr: Y.Transaction, meta: unknown): boolean {
+  for (const t of tr.changed.keys()) {
+    let x = t as Y.AbstractType<unknown>;
+    while (x !== meta && x._item) x = x._item.parent as Y.AbstractType<unknown>;
+    if (x === meta) return true;
+  }
+  return false;
+}
+
+/* ---- what has not arrived (Review Focus 2, ruling R15) ---- */
+
+/** A section whose text has not arrived on this tab: its place in the book, its key, and its 1.0 id and title. */
+export type SectionGap = { index: number; key: string; id: string | null; title: string | null };
+/** A picture a value names whose bytes are not here: its sha-256, the top-level value naming it, the name or id beside it. */
+export type PictureGap = { sha: string; key: string; name: string | null };
+export type ArrivalGaps = { sections: SectionGap[]; pictures: PictureGap[] };
+
+/** What this spine cannot export yet, or null when nothing is missing:
+ *  - each section whose text is a body doc that is not attached or not known (its text has not arrived);
+ *  - each picture a value names whose bytes this spine held and no longer holds: a collect's delete that reached it
+ *    before the name it did not see, or with it (keepReferencedBlobs repairs that in the namer's doc, and the repair
+ *    brings the bytes back here).
+ *  A name whose bytes this spine never held is not a gap: that is a picture 1.0 could not read from the device
+ *  (local.picsMissing), kept as its name, and exported by name as 1.0 exports it. Reads only. */
+export function arrivalGaps(spine: Y.Doc): ArrivalGaps | null {
+  const sections: SectionGap[] = [];
+  sectionKeys(spine).forEach((key, index) => {
+    if (!sectionHasBody(spine, key)) return;
+    const d = bodyDoc(spine, key);
+    if (d && isBodyKnown(d)) return;
+    const s = sectionByKey(spine, key) as Y.Map<unknown>;
+    const id = s.get('id'), title = s.get('title');
+    sections.push({ index, key, id: typeof id === 'string' ? id : null, title: typeof title === 'string' ? title : null });
+  });
+  const pictures = pictureGaps(spine);
+  return sections.length || pictures.length ? { sections, pictures } : null;
+}
+
+function pictureGaps(spine: Y.Doc): PictureGap[] {
+  const blobs = spine.getMap<unknown>(BLOBS);
+  // the keys of `blobs` whose last entry is deleted: bytes this spine held and no longer holds
+  const gone = new Set<string>();
+  for (const [k, item] of blobs._map) if (item.deleted) gone.add(k);
+  if (!gone.size) return [];
+  const out: PictureGap[] = [];
+  for (const [key, v] of spine.getMap<unknown>(META).entries()) {
+    const value = fromStored(v);
+    if (value === MISSING) continue;
+    const walk = (x: unknown, owner: Rec | null): void => {
+      if (typeof x === 'string') {
+        if (!isPicRef(x)) return;
+        const sha = x.slice(PIC_REF.length);
+        if (!gone.has(sha)) return;
+        gone.delete(sha);
+        const name = owner && typeof owner.name === 'string' && owner.name ? owner.name : owner && typeof owner.id === 'string' ? owner.id : null;
+        out.push({ sha, key, name });
+      } else if (Array.isArray(x)) x.forEach((y) => walk(y, owner));
+      else if (isRec(x)) for (const k of Object.keys(x)) walk(x[k], x);
+    };
+    walk(value, null);
+  }
+  return out;
+}
+
+const quote = (s: string): string => JSON.stringify(s);
+const sectionGapText = (s: SectionGap): string => {
+  const named = [s.id !== null ? `id ${quote(s.id)}` : '', s.title ? quote(s.title) : ''].filter(Boolean).join(', ');
+  return `sections[${s.index}]${named ? ` (${named})` : ''}: its text has not arrived`;
+};
+const pictureGapText = (p: PictureGap): string => `picture ${p.name !== null ? quote(p.name) + ' ' : ''}in ${p.key} (${PIC_REF}${p.sha}): its bytes have not arrived`;
+
+/** An export refused because part of the book has not arrived on this tab yet (arrivalGaps). Nothing was written. The
+ *  same book exports once it has: a cloud save waits for it (OpenBook.bodiesReady for the text) and tries again. */
+export class BookNotArrivedError extends BookExportError {
+  readonly sections: SectionGap[];
+  readonly pictures: PictureGap[];
+  constructor(g: ArrivalGaps) {
+    super([...g.sections.map(sectionGapText), ...g.pictures.map(pictureGapText)].join('; '));
+    this.name = 'BookNotArrivedError';
+    this.sections = g.sections;
+    this.pictures = g.pictures;
+  }
+}
+
+/* ---- one open book ---- */
+
+/** One body of an open book: its doc, its database (none once the book is stale), and what to undo when it goes. */
+type Body = { doc: Y.Doc; p: IndexeddbPersistence | null; loaded: Promise<unknown>; offRelay: () => void; offTr: () => void };
+
+/** One open book (one generation): its spine and bodies, their persistence, and the tab channels. */
 export class OpenBook {
   readonly id: string;
   readonly epoch: string;
+  /** The spine. Each chapter's text is its body doc (bodies.ts bodyDoc / bodyFragment). */
   readonly ydoc: Y.Doc;
+  /** The spine's persistence (each body has its own). */
   readonly persistence: IndexeddbPersistence;
   /** What importBook had to change on the way in (lone surrogates); empty for a book reopened from this device. */
   readonly textWarnings: TextWarning[];
-  /** Called once when this generation stops being the book's current one (replaced elsewhere, or its database deleted). */
+  /** Called once when this generation stops being the book's current one (replaced elsewhere, or a database deleted). */
   onStale: ((b: OpenBook) => void) | null = null;
   private channel: BroadcastChannel | null = null;
   private control: BroadcastChannel | null = null;
   private closed = false;
   private stale = false;
   private blobTimer: ReturnType<typeof setTimeout> | null = null;
-  /** Wave 5a, round 2 (1.0's local pill): when a write of this book to the device last completed (ms; 0: none yet),
-   *  and who is told of each write's end (null: it completed; an error: the database refused it). */
+  /** Wave 5a, round 2 (1.0's local pill): when a write of this book to the device last completed (ms; 0: none yet), any
+   *  of its databases, and who is told of each write's end (null: it completed; an error: the database refused it). */
   savedAt = 0;
   private writeListeners = new Set<(err: unknown) => void>();
+  private updateListeners = new Set<(docKey: string, tr: Y.Transaction) => void>();
+  private bodies = new Map<string, Body>();
+  /** Bodies a new generation wrote before its spine (persistGeneration): adopted with the database they have. */
+  private pre: Map<string, IndexeddbPersistence> | null;
+  private waiters: { res: () => void; rej: (e: unknown) => void }[] = [];
+  private offs: (() => void)[] = [];
 
-  constructor(id: string, epoch: string, ydoc: Y.Doc, persistence: IndexeddbPersistence, textWarnings: TextWarning[] = []) {
+  constructor(id: string, epoch: string, ydoc: Y.Doc, persistence: IndexeddbPersistence, textWarnings: TextWarning[] = [], pre?: Map<string, IndexeddbPersistence>) {
     this.id = id;
     this.epoch = epoch;
     this.ydoc = ydoc;
     this.persistence = persistence;
     this.textWarnings = textWarnings;
-    ydoc.on('afterTransaction', this.watchBlobs);
+    this.pre = pre ?? null;
+    if (!guards.has(ydoc)) guards.set(ydoc, keepReferencedBlobs(ydoc)); // a spine not made by newSpine: guarded from now on
     books.set(ydoc, this);
-    // The database deleted under us (a newer generation replaced it): stop writing, then go stale.
-    void persistence._db.then((db) => {
-      // wave 5a, round 2: every write y-indexeddb makes is a readwrite transaction on this database — its end is the
-      // device save 1.0's local pill reports (complete: saved, at that time; abort or error: not saved, by its name)
+    ydoc.on('afterTransaction', this.watchBlobs);
+    ydoc.on('afterTransaction', this.spineTr);
+    this.watchDb(persistence);
+    if (typeof BroadcastChannel === 'function') {
+      const ch = new BroadcastChannel(dbNameFor(id, epoch));
+      this.channel = ch;
+      ch.onmessage = this.receive;
+      ydoc.on('update', this.relay);
+      ch.postMessage({ d: '', sv: Y.encodeStateVector(ydoc) });
+      const ctl = new BroadcastChannel(controlName(id));
+      this.control = ctl;
+      ctl.onmessage = (e: MessageEvent) => {
+        const m = e.data as { replaced?: unknown } | null;
+        if (typeof m?.replaced === 'string' && m.replaced > this.epoch) this.markStale();
+      };
+    }
+    // every body: those attached already (an import's), then each one attached from now on, in this same tick
+    for (const [k, d] of bodyEntries(ydoc)) this.adopt(k, d);
+    this.offs.push(onBodyAttached(ydoc, this.adopt));
+    for (const p of this.pre?.values() ?? []) void p.destroy().catch(() => undefined); // none: every one was adopted
+    this.pre = null;
+    // a section the spine names whose body is not here gets a body doc now (loaded from the device, asked for on the channel)
+    this.offs.push(observeSections(ydoc, this.ensureBodies));
+    this.ensureBodies();
+  }
+
+  /** Give a body its database, its relay, and its place in onBookUpdate. */
+  private adopt = (key: string, doc: Y.Doc): void => {
+    if (this.closed || this.bodies.has(key)) return;
+    books.set(doc, this);
+    const onTr = (tr: Y.Transaction): void => this.dispatch(key, tr);
+    doc.on('afterTransaction', onTr);
+    const b: Body = { doc, p: null, loaded: Promise.resolve(), offRelay: () => undefined, offTr: () => doc.off('afterTransaction', onTr) };
+    this.bodies.set(key, b);
+    if (this.stale) return; // a generation no longer the book's stores and relays nothing more
+    const relay = (u: Uint8Array, origin: unknown): void => {
+      // the body's own device load is no news to the other tabs: they read the same database
+      if (!this.stale && this.channel && origin !== this.channel && origin !== b.p) this.channel.postMessage({ d: key, u });
+    };
+    doc.on('update', relay);
+    b.offRelay = () => doc.off('update', relay);
+    const p = this.pre?.get(key) ?? new IndexeddbPersistence(bodyDbName(this.id, this.epoch, key), doc);
+    this.pre?.delete(key);
+    b.p = p;
+    this.watchDb(p);
+    b.loaded = synced(p).then(() => {
+      if (this.closed || this.bodies.get(key) !== b) return;
+      this.noteBody(doc);
+      if (!this.stale) this.channel?.postMessage({ d: key, sv: Y.encodeStateVector(doc) });
+    });
+    b.loaded.catch(() => undefined); // a database refused: whenSynced and the write listeners report it
+  };
+
+  /** A body doc for every section the spine names that has none. */
+  private ensureBodies = (): void => {
+    if (this.closed) return;
+    for (const k of sectionKeys(this.ydoc)) if (sectionHasBody(this.ydoc, k) && !bodyDoc(this.ydoc, k)) attachBody(this.ydoc, k, new Y.Doc({ gc: this.ydoc.gc }));
+    this.checkReady();
+  };
+
+  /** A body that loaded or received something: known once it holds content (bodies.ts). */
+  private noteBody(doc: Y.Doc): void {
+    if (!isBodyKnown(doc) && doc.store.clients.size > 0) markBodyKnown(doc);
+    this.checkReady();
+  }
+
+  /** The body doc another tab sent an update for: the attached one, or a new one kept under its key until the spine
+   *  names that section (null for a key no section could have). */
+  private bodyFor(key: string): Y.Doc | null {
+    const cur = bodyDoc(this.ydoc, key);
+    if (cur) return cur;
+    if (!KEY_RE.test(key)) return null;
+    const doc = new Y.Doc({ gc: this.ydoc.gc });
+    attachBody(this.ydoc, key, doc);
+    return doc;
+  }
+
+  private receive = (e: MessageEvent): void => {
+    const ch = this.channel;
+    if (this.stale || this.closed || !ch) return;
+    const m = e.data as { d?: unknown; u?: unknown; sv?: unknown } | null;
+    if (!m || typeof m !== 'object') return;
+    const u = bytes(m.u);
+    const sv = bytes(m.sv);
+    if (m.d === undefined) {
+      // a presence ping (a state vector naming no doc): answered for the spine, as a v2 tab answers its hello
+      if (sv && !u) ch.postMessage({ d: '', u: Y.encodeStateAsUpdate(this.ydoc, sv) });
+      return;
+    }
+    if (typeof m.d !== 'string') return;
+    const key = m.d;
+    if (u) {
+      // the one doc the message names, its own bytes, the channel as origin (the keystroke rescue reads them there)
+      const doc = key === '' ? this.ydoc : this.bodyFor(key);
+      if (!doc) return;
+      applyRemoteUpdate(doc, u, ch);
+      if (doc !== this.ydoc) this.noteBody(doc);
+    } else if (sv) {
+      // another tab's hello for one doc: send it what it lacks (a body with nothing in it has nothing to send)
+      const doc = key === '' ? this.ydoc : bodyDoc(this.ydoc, key);
+      if (doc && (doc === this.ydoc || isBodyKnown(doc) || doc.store.clients.size > 0)) ch.postMessage({ d: key, u: Y.encodeStateAsUpdate(doc, sv) });
+    }
+  };
+
+  private relay = (update: Uint8Array, origin: unknown): void => {
+    if (!this.stale && origin !== this.channel && this.channel) this.channel.postMessage({ d: '', u: update });
+  };
+
+  private spineTr = (tr: Y.Transaction): void => this.dispatch('', tr);
+
+  private dispatch(key: string, tr: Y.Transaction): void {
+    if (!tr.changed.size || !this.updateListeners.size) return;
+    for (const f of [...this.updateListeners]) f(key, tr);
+  }
+
+  /** onBookUpdate's subscription (use onBookUpdate). */
+  addUpdateListener(fn: (docKey: string, tr: Y.Transaction) => void): () => void {
+    this.updateListeners.add(fn);
+    return () => void this.updateListeners.delete(fn);
+  }
+
+  /** Every write y-indexeddb makes is a readwrite transaction on a database: its end is the device save 1.0's local
+   *  pill reports. And a database deleted under us (a newer generation replaced it): stop writing, then go stale. */
+  private watchDb(p: IndexeddbPersistence): void {
+    void p._db.then((db) => {
+      // wave 5a, round 2: complete: saved, at that time; abort or error: not saved, by its name
       const tx0 = db.transaction.bind(db);
       db.transaction = ((names: string | string[], mode?: IDBTransactionMode, opts?: IDBTransactionOptions) => {
         const tx = tx0(names, mode, opts);
@@ -181,27 +486,6 @@ export class OpenBook {
         if (typeof prev === 'function') prev.call(db, e);
       };
     }).catch(() => undefined);
-    if (typeof BroadcastChannel === 'function') {
-      const ch = new BroadcastChannel(dbNameFor(id, epoch));
-      this.channel = ch;
-      ch.onmessage = (e: MessageEvent) => {
-        if (this.stale) return;
-        const m = e.data as { u?: unknown; sv?: unknown } | null;
-        const u = bytes(m?.u);
-        const sv = bytes(m?.sv);
-        if (u) applyRemoteUpdate(ydoc, u, ch);
-        // a new tab on this generation says hello with its state vector: send it what it lacks
-        else if (sv) ch.postMessage({ u: Y.encodeStateAsUpdate(ydoc, sv) });
-      };
-      ydoc.on('update', this.relay);
-      ch.postMessage({ sv: Y.encodeStateVector(ydoc) });
-      const ctl = new BroadcastChannel(controlName(id));
-      this.control = ctl;
-      ctl.onmessage = (e: MessageEvent) => {
-        const m = e.data as { replaced?: unknown } | null;
-        if (typeof m?.replaced === 'string' && m.replaced > this.epoch) this.markStale();
-      };
-    }
   }
 
   /** A write of this book to the device ended: completed (null) or refused (the error). */
@@ -215,34 +499,77 @@ export class OpenBook {
     return () => this.writeListeners.delete(f);
   }
 
-  /** After a change of this tab's to the book's values: the pictures no value names any more are let go (never one still
-   *  named — History and its pool are values too), and y-indexeddb is compacted so their bytes leave IndexedDB
-   *  (it keeps every update until ~500 have gathered). A keystroke changes no value: nothing runs. */
+  /** The keys of the sections whose text has not arrived on this tab, in book order (empty: the book is whole). */
+  missingBodies(): string[] {
+    return sectionKeys(this.ydoc).filter((k) => {
+      if (!sectionHasBody(this.ydoc, k)) return false;
+      const d = bodyDoc(this.ydoc, k);
+      return !d || !isBodyKnown(d);
+    });
+  }
+
+  /** Settles when every section's text is here: at once when it is. Rejects when the book is closed or goes stale
+   *  first. A section that arrives later without its text makes missingBodies() non-empty again: ask again. */
+  get bodiesReady(): Promise<void> {
+    if (this.closed) return Promise.reject(new Error('this book is closed'));
+    if (!this.missingBodies().length) return Promise.resolve();
+    if (this.stale) return Promise.reject(new Error("this generation is no longer the book's"));
+    return new Promise<void>((res, rej) => this.waiters.push({ res, rej }));
+  }
+
+  private checkReady(): void {
+    if (!this.waiters.length || this.missingBodies().length) return;
+    for (const w of this.waiters.splice(0)) w.res();
+  }
+
+  private dropWaiters(why: string): void {
+    for (const w of this.waiters.splice(0)) w.rej(new Error(why));
+  }
+
+  /** Settles when every body's database has loaded (an open) or taken its first write (an import); rejects when one
+   *  cannot be opened. Bodies attached while it waits are waited for too. */
+  async whenSynced(): Promise<void> {
+    const done = new Set<Body>();
+    for (;;) {
+      const todo = [...this.bodies.values()].filter((b) => !done.has(b));
+      if (!todo.length) return;
+      await Promise.all(todo.map((b) => b.loaded));
+      todo.forEach((b) => done.add(b));
+    }
+  }
+
+  /** After a change of this tab's to the book's values (META, or anything nested in it): the pictures no value names
+   *  any more are let go (two-phase: collectBlobs), and the spine's store compacted when any went. A keystroke is a
+   *  body's, not the spine's: nothing runs. */
   private watchBlobs = (tr: Y.Transaction): void => {
-    if (this.stale || this.closed || !tr.local || tr.origin === BLOB_ORIGIN || !tr.changed.has(this.ydoc.getMap(META) as never)) return;
+    if (this.stale || this.closed || !tr.local || tr.origin === BLOB_ORIGIN || !changesValues(tr, this.ydoc.getMap(META))) return;
     if (this.blobTimer) clearTimeout(this.blobTimer);
     this.blobTimer = setTimeout(() => void this.collect(), BLOB_GC_MS);
   };
 
-  /** Let go of unnamed pictures now and compact the store when any went (also what the debounced watcher runs). */
-  async collect(): Promise<number> {
+  /** Let go of unnamed pictures now (what the debounced watcher runs): collectBlobs marks a picture no value names and
+   *  deletes it at a later sweep, BLOB_GRACE_MS or more after its mark, if it is still unnamed; y-indexeddb is compacted
+   *  when any went, so their bytes leave IndexedDB (it keeps every update until ~500 have gathered). `now` is the real
+   *  clock; a test may pass a later one. Returns how many went. */
+  async collect(now: number = Date.now()): Promise<number> {
     this.blobTimer = null;
     if (this.stale || this.closed) return 0;
-    const n = collectBlobs(this.ydoc);
+    const n = collectBlobs(this.ydoc, now);
     if (n) await storeState(this.persistence, true).catch(() => undefined);
     return n;
   }
 
-  private relay = (update: Uint8Array, origin: unknown): void => {
-    if (!this.stale && origin !== this.channel && this.channel) this.channel.postMessage({ u: update });
-  };
-
-  /** This generation is no longer the book's: stop relaying and storing, and tell whoever holds it. */
+  /** This generation is no longer the book's: stop relaying and storing, every doc, and tell whoever holds it. */
   markStale(): void {
     if (this.stale) return;
     this.stale = true;
     this.ydoc.off('update', this.relay);
     this.ydoc.off('update', this.persistence._storeUpdate);
+    for (const b of this.bodies.values()) {
+      b.offRelay();
+      if (b.p) b.doc.off('update', b.p._storeUpdate);
+    }
+    if (this.missingBodies().length) this.dropWaiters("this generation is no longer the book's");
     const cb = this.onStale;
     this.onStale = null;
     if (cb) queueMicrotask(() => cb(this));
@@ -258,10 +585,42 @@ export class OpenBook {
   }
 
   /** The book as book-format v1 (the `book` of a backup file). What a feature still holds unwritten (the Covenant
-   *  room's 300 ms pause) is written first. */
+   *  room's 300 ms pause) is written first. Throws BookNotArrivedError, writing nothing, while a chapter's text or a
+   *  named picture's bytes have not arrived on this tab. */
   export(): Rec {
     settleWrites();
+    const gaps = arrivalGaps(this.ydoc);
+    if (gaps) throw new BookNotArrivedError(gaps);
     return exportBook(this.ydoc);
+  }
+
+  /** sweepOrphanBodies (use that). */
+  async sweepOrphans(): Promise<number> {
+    if (this.closed || this.stale) return 0;
+    const orphans = new Map<string, string>(); // key -> its database
+    for (const n of (await databaseNames()) ?? []) {
+      const p = parseDbName(n);
+      if (p && p.model === 3 && p.id === this.id && p.epoch === this.epoch && p.key !== null) orphans.set(p.key, n);
+    }
+    for (const k of this.bodies.keys()) orphans.set(k, bodyDbName(this.id, this.epoch, k));
+    let n = 0;
+    for (const [k, name] of orphans) {
+      // read again for each: a section that came back meanwhile keeps its body
+      if (this.closed || this.stale || sectionByKey(this.ydoc, k) !== undefined) continue;
+      const b = this.bodies.get(k);
+      if (b) {
+        this.bodies.delete(k);
+        b.offRelay();
+        b.offTr();
+        if (b.p) await b.p.destroy().catch(() => undefined);
+        detachBody(this.ydoc, k);
+        books.delete(b.doc);
+        b.doc.destroy();
+      }
+      await clearAll([name]);
+      n++;
+    }
+    return n;
   }
 
   /** Close this book here (the data stays on the device). */
@@ -272,45 +631,129 @@ export class OpenBook {
     this.onStale = null;
     this.ydoc.off('update', this.relay);
     this.ydoc.off('afterTransaction', this.watchBlobs);
+    this.ydoc.off('afterTransaction', this.spineTr);
+    for (const off of this.offs.splice(0)) off();
     if (this.blobTimer) clearTimeout(this.blobTimer);
     this.blobTimer = null;
     this.channel?.close();
     this.control?.close();
     this.channel = null;
     this.control = null;
-    await this.persistence.destroy().catch(() => undefined);
+    this.dropWaiters('this book is closed');
+    this.updateListeners.clear();
+    const bodies = [...this.bodies];
+    this.bodies.clear();
+    for (const [, b] of bodies) {
+      b.offRelay();
+      b.offTr();
+    }
+    await Promise.all([this.persistence, ...bodies.map(([, b]) => b.p)].map((p) => (p ? p.destroy().catch(() => undefined) : undefined)));
+    for (const [k, b] of bodies) {
+      detachBody(this.ydoc, k);
+      books.delete(b.doc);
+      b.doc.destroy();
+    }
+    unguard(this.ydoc);
     this.ydoc.destroy();
   }
 }
 
-/** Open one generation; null (and nothing created that matters) when it holds no book. */
-async function openGeneration(id: string, epoch: string): Promise<OpenBook | null> {
-  const ydoc = new Y.Doc();
+/** Be told of every transaction that changed something in the book, in its spine (`docKey` '') or in any body (its
+ *  section key), bodies attached later included; `tr` is the whole transaction (tr.local, tr.origin, tr.changed).
+ *  Returns the unsubscribe. */
+export function onBookUpdate(book: OpenBook, fn: (docKey: string, tr: Y.Transaction) => void): () => void {
+  return book.addUpdateListener(fn);
+}
+
+/** Delete the body databases of this generation whose key no section has (and take such bodies off the spine). Run it
+ *  only when no other tab holds the generation (migrate.ts aloneOnGeneration): another tab may hold a body whose
+ *  section has not reached this one. Returns how many went. */
+export function sweepOrphanBodies(book: OpenBook): Promise<number> {
+  return book.sweepOrphans();
+}
+
+/* ---- generations ---- */
+
+/** Write each body attached to `spine` whole into its own database of generation (id, epoch), and wait until every
+ *  one has committed. On a refusal, every database begun here is deleted and the error thrown. */
+async function storeBodies(spine: Y.Doc, id: string, epoch: string): Promise<Map<string, IndexeddbPersistence>> {
+  const pre = new Map<string, IndexeddbPersistence>();
+  for (const [k, d] of bodyEntries(spine)) pre.set(k, new IndexeddbPersistence(bodyDbName(id, epoch, k), d));
+  try {
+    await Promise.all([...pre.values()].map(written));
+  } catch (e) {
+    await Promise.all([...pre.values()].map((p) => p.destroy().catch(() => undefined)));
+    await clearAll([...pre.values()].map((p) => p.name));
+    throw e;
+  }
+  return pre;
+}
+
+/** Then the spine, whole, into its database of generation (id, epoch). On a refusal the spine's and the bodies'
+ *  databases begun for it are deleted and the error thrown. */
+async function storeSpine(spine: Y.Doc, id: string, epoch: string, pre: Map<string, IndexeddbPersistence>): Promise<IndexeddbPersistence> {
+  const persistence = new IndexeddbPersistence(dbNameFor(id, epoch), spine); // stores the whole spine as its first update
+  try {
+    await written(persistence);
+  } catch (e) {
+    await Promise.all([persistence, ...pre.values()].map((p) => p.destroy().catch(() => undefined)));
+    await clearAll([persistence.name, ...[...pre.values()].map((p) => p.name)]);
+    throw e;
+  }
+  return persistence;
+}
+
+/** Write a spine an import filled (newSpine, then importBook: its bodies attached) as generation (id, epoch): every
+ *  body's database first, then the spine's. Nothing else: no registry entry, no announcement, nothing dropped
+ *  (importToDevice adds those; a migration persists a staging generation this way, then opens it again from the
+ *  device with openGeneration to check it). */
+export async function persistGeneration(ydoc: Y.Doc, id: string, epoch: string, textWarnings: TextWarning[] = []): Promise<OpenBook> {
+  const pre = await storeBodies(ydoc, id, epoch);
+  const persistence = await storeSpine(ydoc, id, epoch, pre);
+  const book = new OpenBook(id, epoch, ydoc, persistence, textWarnings, pre);
+  book.savedAt = Date.now(); // every database holds the book as of now
+  return book;
+}
+
+/** Open one v3 generation from the device: its spine, then every section's body from its own database. Null (and
+ *  nothing created that matters) when it holds no v3 book. `remember: false` leaves the registry as it is (a staging
+ *  generation opened again to check what the device holds). */
+export async function openGeneration(id: string, epoch: string, opts: { remember?: boolean } = {}): Promise<OpenBook | null> {
+  const ydoc = newSpine();
   const persistence = new IndexeddbPersistence(dbNameFor(id, epoch), ydoc);
-  await synced(persistence);
-  if (isEmptyDoc(ydoc)) {
+  try {
+    await synced(persistence);
+  } catch (e) {
+    unguard(ydoc);
+    ydoc.destroy();
+    throw e;
+  }
+  if (isEmptyDoc(ydoc) || ydoc.getMap(LAYOUT).get('model') !== MODEL) {
     await persistence.destroy();
+    unguard(ydoc);
     ydoc.destroy();
     return null;
   }
-  // a book stored before the picture store (waves 1a-1c held pictures inline in meta): packed once, then the old
-  // updates compacted away so the inline copies leave IndexedDB (a storage change only: the export is the same)
-  // a book stored before the section order was kept apart (model v1, one Y.Array): migrated once, in one transaction
-  // (sections.ts migrateSections: deterministic keys, so two tabs migrating at once converge), then compacted
-  const migrated = migrateSections(ydoc);
-  if (packBlobs(ydoc) || migrated) await storeState(persistence, true).catch(() => undefined);
-  remember(id, epoch, String(bookMeta(ydoc).title ?? ''));
-  return new OpenBook(id, epoch, ydoc, persistence);
+  const book = new OpenBook(id, epoch, ydoc, persistence);
+  try {
+    await book.whenSynced();
+  } catch (e) {
+    await book.close();
+    throw e;
+  }
+  if (opts.remember !== false) remember(id, epoch, String(bookMeta(ydoc).title ?? ''));
+  return book;
 }
 
-/** The newest generation of a book on this device that holds it: the registry's epoch and every listed one, newest first. */
+/** The newest v3 generation of a book on this device that holds it: the registry's epoch and every listed one, newest
+ *  first. (A v2 generation is opened by the migration, never here.) */
 export async function openStoredBook(id: string): Promise<OpenBook | null> {
   const epochs = new Set<string>();
   const reg = registryEpoch(id);
   const gens = await listGenerations();
   if (gens) {
     // only generations that exist (opening a missing one would create an empty database)
-    for (const g of gens) if (g.id === id) epochs.add(g.epoch);
+    for (const g of gens) if (g.id === id && g.model === 3) epochs.add(g.epoch);
   } else {
     // no list: the registry's epoch, and the fixed first generation 1.0's import writes
     if (reg) epochs.add(reg);
@@ -329,7 +772,7 @@ export async function openLastBook(): Promise<OpenBook | null> {
   return last ? openStoredBook(last) : null;
 }
 
-/** Any 2.0 book already on this device (the registry first, then every database listed), newest generation first.
+/** Any v3 book already on this device (the registry first, then every database listed), newest generation first.
  *  Rebuilds the registry from what it opens. Null when there is none (or the browser cannot list databases). */
 export async function discoverBook(): Promise<OpenBook | null> {
   const last = await openLastBook();
@@ -338,7 +781,7 @@ export async function discoverBook(): Promise<OpenBook | null> {
     const o = await openStoredBook(b.id);
     if (o) return o;
   }
-  const gens = (await listGenerations()) ?? [];
+  const gens = ((await listGenerations()) ?? []).filter((g) => g.model === 3);
   const newest = new Map<string, string>();
   for (const g of gens) if ((newest.get(g.id) ?? '') < g.epoch) newest.set(g.id, g.epoch);
   for (const [id] of [...newest].sort((a, b) => (a[1] < b[1] ? 1 : -1))) {
@@ -348,29 +791,73 @@ export async function discoverBook(): Promise<OpenBook | null> {
   return null;
 }
 
+/** Delete databases, never waiting more than a few seconds for one (a tab still holding it, or storage blocked). */
+async function clearAll(names: Iterable<string>): Promise<void> {
+  await Promise.all([...new Set(names)].map((n) => Promise.race([clearDocument(n).catch(() => undefined), wait(3000)])));
+}
+
+/** The section keys a stored v3 spine holds (the bodies to delete when the browser cannot list databases). */
+async function storedBodyKeys(id: string, epoch: string): Promise<string[]> {
+  const doc = new Y.Doc();
+  const p = new IndexeddbPersistence(dbNameFor(id, epoch), doc);
+  try {
+    await Promise.race([synced(p), wait(3000).then(() => Promise.reject(new Error('the spine did not load')))]);
+    return sectionKeys(doc);
+  } catch {
+    return [];
+  } finally {
+    void p.destroy().catch(() => undefined);
+    doc.destroy();
+  }
+}
+
+/** Every database of the book's generations except the v3 generation `keep` (null: every one): v2 and v3, spines and
+ *  bodies. `known` names epochs to delete by name even when the browser cannot list databases. */
+async function generationNames(id: string, keep: string | null, known: readonly string[]): Promise<Set<string>> {
+  const listed = await databaseNames();
+  const names = new Set<string>();
+  for (const e of new Set(known)) {
+    if (e === keep) continue;
+    names.add(dbNameV2(id, e));
+    names.add(dbNameFor(id, e));
+    if (!listed) for (const k of await storedBodyKeys(id, e)) names.add(bodyDbName(id, e, k));
+  }
+  for (const n of listed ?? []) {
+    const p = parseDbName(n);
+    if (p && p.id === id && !(p.model === 3 && p.epoch === keep)) names.add(n);
+  }
+  return names;
+}
+
 /** Delete every generation of a book except `keep` (after `keep` is persisted). Never waits more than a few seconds. */
 async function dropOlderGenerations(id: string, keep: string, known: string[]): Promise<void> {
-  const names = new Set(known.filter((e) => e !== keep).map((e) => dbNameFor(id, e)));
-  for (const g of (await listGenerations()) ?? []) if (g.id === id && g.epoch !== keep) names.add(g.name);
-  await Promise.all(
-    [...names].map((n) => Promise.race([clearDocument(n).catch(() => undefined), new Promise((r) => setTimeout(r, 3000))])),
-  );
+  await clearAll(await generationNames(id, keep, known));
+}
+
+/** Delete one v3 generation from the device, its spine and every body (a staging generation a check refused). */
+export async function dropGeneration(id: string, epoch: string): Promise<void> {
+  const listed = await databaseNames();
+  const names = new Set([dbNameFor(id, epoch)]);
+  if (listed) {
+    for (const n of listed) {
+      const p = parseDbName(n);
+      if (p && p.model === 3 && p.id === id && p.epoch === epoch) names.add(n);
+    }
+  } else for (const k of await storedBodyKeys(id, epoch)) names.add(bodyDbName(id, epoch, k));
+  await clearAll(names);
 }
 
 /** The writer opened a backup (or a book document): importBook (readBook first; throws BookImportError unless 'ok'), persist
  *  it as a NEW generation, tell the other tabs, then delete the book's older generations. Nothing is merged into an old one. */
 export async function importToDevice(doc: unknown): Promise<OpenBook> {
-  const ydoc = new Y.Doc();
+  const ydoc = newSpine();
   const res = importBook(doc, ydoc);
   const id = bookIdOf(ydoc);
   if (!id) throw new Error('the imported book has no bookId'); // readBook mints one, so this cannot happen
   const previous = registryEpoch(id);
   const epoch = newEpoch();
-  const persistence = new IndexeddbPersistence(dbNameFor(id, epoch), ydoc); // stores the whole doc as its first update
-  await synced(persistence);
+  const book = await persistGeneration(ydoc, id, epoch, res.textWarnings);
   remember(id, epoch, String(bookMeta(ydoc).title ?? ''));
-  const book = new OpenBook(id, epoch, ydoc, persistence, res.textWarnings);
-  book.savedAt = Date.now(); // y-indexeddb wrote the whole book before it synced: the device holds it as of now
   book.announce();
   await dropOlderGenerations(id, epoch, [LEGACY_EPOCH, ...(previous ? [previous] : [])]);
   return book;
@@ -391,21 +878,22 @@ function withImportLock<T>(fn: () => Promise<T>): Promise<T> {
 async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => void): Promise<{ book: OpenBook; imported: boolean }> {
   const existing = await discoverBook();
   if (existing) return { book: existing, imported: false };
-  const ydoc = new Y.Doc();
+  const ydoc = newSpine();
   const res = importBook(book, ydoc);
   const id = bookIdOf(ydoc);
   if (!id) throw new Error('the imported book has no bookId');
   const already = await openStoredBook(id); // finds LEGACY_EPOCH even without databases() or the registry
   if (already) {
+    unguard(ydoc);
     ydoc.destroy();
     return { book: already, imported: false };
   }
-  const persistence = new IndexeddbPersistence(dbNameFor(id, LEGACY_EPOCH), ydoc);
-  await synced(persistence);
+  const pre = await storeBodies(ydoc, id, LEGACY_EPOCH); // every chapter first: the spine never names a text the device lacks
+  const persistence = await storeSpine(ydoc, id, LEGACY_EPOCH, pre);
   remember(id, LEGACY_EPOCH, String(bookMeta(ydoc).title ?? ''));
   // the shelf link 1.0 kept for this book comes with it, before anything reads the book's link (legacy10.ts carryLegacyLink)
   if (carryLink) carryLink(id);
-  const legacy = new OpenBook(id, LEGACY_EPOCH, ydoc, persistence, res.textWarnings);
+  const legacy = new OpenBook(id, LEGACY_EPOCH, ydoc, persistence, res.textWarnings, pre);
   legacy.savedAt = Date.now(); // written whole before it synced, as importToDevice's
   return { book: legacy, imported: true };
 }
@@ -425,13 +913,12 @@ export async function startBook(
   return { book: r.book, importedLegacy: r.imported, picsMissing: r.imported ? legacy.missing ?? 0 : 0 };
 }
 
-/** Forget a book on this device: every generation's database deleted and its registry entry dropped (1.0's
- *  BEUK:remnants — Remove sample leaves nothing of the sample behind). Never call it for the book open in this tab. */
+/** Forget a book on this device: every generation's database deleted (v2 and v3, spines and bodies) and its registry
+ *  entries dropped (1.0's BEUK:remnants — Remove sample leaves nothing of the sample behind). Never call it for the book
+ *  open in this tab. */
 export async function forgetBook(id: string): Promise<void> {
-  const r = readRegistry();
-  const known = r.books.filter((b) => b.id === id).map((b) => b.epoch);
-  writeRegistry({ v: 1, last: r.last === id ? null : r.last, books: r.books.filter((b) => b.id !== id) });
-  await dropOlderGenerations(id, '', [LEGACY_EPOCH, ...known]);
+  const known = [...forgetRegistryEntry(id, REGISTRY_KEY_V3), ...forgetRegistryEntry(id, REGISTRY_KEY)];
+  await clearAll(await generationNames(id, null, [LEGACY_EPOCH, ...known]));
 }
 
 /* Writes a feature holds back for a pause (1.0 saved the book a moment after an edit; the Covenant room writes after
