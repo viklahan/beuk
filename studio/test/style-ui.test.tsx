@@ -229,7 +229,8 @@ describe('the Style tab in the studio', { timeout: 60_000 }, () => {
           st.theme = { ...keep, bodyFont: f };
           const out = cc.api.buildBookCss('');
           if (!out.includes("'" + f + "'")) bad.push('body ' + f);
-          if (['Inter', 'Source Sans 3'].includes(f) !== /'(?:Inter|Source Sans 3)', 'Noto Serif Devanagari', 'Amiri', 'Helvetica Neue'/.test(out)) bad.push('stack ' + f);
+          // the script faces (since 2026-11-28 the eight Indic Noto Serif faces after Amiri) sit between the face and the sans fallbacks
+          if (['Inter', 'Source Sans 3'].includes(f) !== /'(?:Inter|Source Sans 3)', 'Noto Serif Devanagari', 'Amiri', 'Noto Serif Bengali', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Serif Gujarati', 'Noto Serif Kannada', 'Noto Serif Oriya', 'Noto Serif Malayalam', 'Noto Serif Gurmukhi', 'Helvetica Neue'/.test(out)) bad.push('stack ' + f);
         }
         for (const f of cc.api.HEAD_FONTS) {
           st.theme = { ...keep, headFont: f };

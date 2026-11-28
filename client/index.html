@@ -37,7 +37,7 @@
     <link rel="preload" href="assets/fonts/karla/karla-latin-normal-400_500_600_700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/ebgaramond/ebgaramond-latin-normal-400_500_600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
-    <link rel="stylesheet" href="assets/fonts/fonts-scripts.css" /><!-- BEUK:scriptfonts — Amiri + Noto Serif Devanagari, script subsets only -->
+    <link rel="stylesheet" href="assets/fonts/fonts-scripts.css" /><!-- BEUK:scriptfonts — Amiri + Noto Serif Devanagari + the eight Indic Noto Serif faces, script subsets only -->
     <link rel="stylesheet" href="assets/fonts/fonts-display.css" /><!-- BEUK:displayfaces — Pinyon Script, Patrick Hand, Abril Fatface: headings only -->
     <!-- ==== /BEUK:fonts ==== -->
     <!-- ==== BEUK:local ==== Studio libraries, vendored for offline use: byte-identical
@@ -19983,9 +19983,12 @@
          face in every stack: the Latin face draws what it has (its
          @font-face unicode-ranges are Latin/Greek/Cyrillic), and
          Devanagari and Arabic-script characters fall to Noto Serif
-         Devanagari and Amiri (fonts-scripts.css; installed in the print
-         renderer; embedded in an EPUB that needs them). */
-      const SCRIPT_STACK = "'Noto Serif Devanagari', 'Amiri'";
+         Devanagari and Amiri, and Bengali, Tamil, Telugu, Gujarati,
+         Kannada, Odia, Malayalam and Gurmukhi to their Noto Serif faces
+         (fonts-scripts.css; installed in the print renderer; embedded in
+         an EPUB that needs them). A mark several of them cover (the
+         danda, ZWJ/ZWNJ, U+25CC) is drawn by the first that has it. */
+      const SCRIPT_STACK = "'Noto Serif Devanagari', 'Amiri', 'Noto Serif Bengali', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Serif Gujarati', 'Noto Serif Kannada', 'Noto Serif Oriya', 'Noto Serif Malayalam', 'Noto Serif Gurmukhi'";
       const SERIF_STACK = (f) => "'" + f + "', " + SCRIPT_STACK + ", Georgia, 'Times New Roman', serif";
       const SANS_STACK = (f) => "'" + f + "', " + SCRIPT_STACK + ", 'Helvetica Neue', Helvetica, Arial, sans-serif";
       const SANS_FONTS = ["Inter", "Source Sans 3", "Montserrat", "Oswald"];
@@ -20528,8 +20531,11 @@
         ).join("\n");
       }
       /* ==== BEUK:scriptfonts ==== The book's script faces for ebooks.
-         A book whose language is written in Devanagari (hi) or Arabic
-         script (ar, fa, ur) — or whose text holds at least
+         A book whose language is one a script face lists (langs below:
+         Devanagari hi, mr, ne, sa; Arabic script ar, fa, ur; Bengali
+         script bn, as; Tamil ta; Telugu te; Gujarati gu; Kannada kn;
+         Odia or; Malayalam ml; Gurmukhi pa — a code that is not a book
+         language yet simply waits) — or whose text holds at least
          SCRIPT_MIN_CHARS letters of one — carries that script's regular
          and bold TrueType face in its EPUB: fetched from this origin
          (assets/fonts/<dir>/, the same bytes the print renderer
@@ -20552,6 +20558,62 @@
           faces: [
             { weight: 400, file: "Amiri-normal-400.ttf", sha256: "7f19c4a5dc77b0ef435b430d750759170def15d6e3801006e0704dadc7f220e3" },
             { weight: 700, file: "Amiri-normal-700.ttf", sha256: "65e3e6fe6af66bb6d24959bd537a89ea35de14083f5a2e2290c246136c2b047b" }
+          ] },
+        beng: { family: "Noto Serif Bengali", dir: "notoserifbengali", langs: ["bn", "as"],
+          range: "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1",
+          re: /[\u0980-\u09FF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Bengali-normal-400.ttf", sha256: "b8db45a820e370a720766e424c2077cd9ec5a7def78a38d01f111b2e5a0a272b" },
+            { weight: 700, file: "Noto_Serif_Bengali-normal-700.ttf", sha256: "bc639f8c9e6d58fbdfb193f609c1ed27560a092d4c1285e50d3c8cd15baa830b" }
+          ] },
+        taml: { family: "Noto Serif Tamil", dir: "notoseriftamil", langs: ["ta"],
+          range: "U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC",
+          re: /[\u0B80-\u0BFF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Tamil-normal-400.ttf", sha256: "3550e9f8bcd8696aa6a873f30014ebf39e39facdec20059372b893a2162465e1" },
+            { weight: 700, file: "Noto_Serif_Tamil-normal-700.ttf", sha256: "3d100a6702ed1f3085374871f0260e9c294e90c0cbe024225535aab57baacb53" }
+          ] },
+        telu: { family: "Noto Serif Telugu", dir: "notoseriftelugu", langs: ["te"],
+          range: "U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC",
+          re: /[\u0C00-\u0C7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Telugu-normal-400.ttf", sha256: "ec852add3468c269e359a88471042644d077da0f4197daff383e68c7dcc54bfc" },
+            { weight: 700, file: "Noto_Serif_Telugu-normal-700.ttf", sha256: "c3b6f60670e972978b1c34eb8e56fa83b410c2ab2825656f439d6daa248744f9" }
+          ] },
+        gujr: { family: "Noto Serif Gujarati", dir: "notoserifgujarati", langs: ["gu"],
+          range: "U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839",
+          re: /[\u0A80-\u0AFF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Gujarati-normal-400.ttf", sha256: "878ec7410951db00e2a826cb97e5fd46da9b92aab8a04aa856e0ad3aad1ed30d" },
+            { weight: 700, file: "Noto_Serif_Gujarati-normal-700.ttf", sha256: "51d45928af23ff5fd8cbd7cf45f53b54d7030394a28bf490e632dd5f7154955b" }
+          ] },
+        knda: { family: "Noto Serif Kannada", dir: "notoserifkannada", langs: ["kn"],
+          range: "U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835",
+          re: /[\u0C80-\u0CFF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Kannada-normal-400.ttf", sha256: "2e21065ce0b9d64c8c0f605e0aa217cdd9c3075fd801eb435ef492f858264d5c" },
+            { weight: 700, file: "Noto_Serif_Kannada-normal-700.ttf", sha256: "09cd0293266cf3933cd32bda119a90fecf54238e1f21d9152e567cf715cd51fc" }
+          ] },
+        orya: { family: "Noto Serif Oriya", dir: "notoseriforiya", langs: ["or"],
+          range: "U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC",
+          re: /[\u0B00-\u0B7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Oriya-normal-400.ttf", sha256: "be52a40d18c4109d8867e22e204c9c6084c63f83ea369ea6bd8bd8891104bdc0" },
+            { weight: 700, file: "Noto_Serif_Oriya-normal-700.ttf", sha256: "45506eef18af90a6f60f748286160bc937a0391cfb322687ef327f054eb3b6e5" }
+          ] },
+        mlym: { family: "Noto Serif Malayalam", dir: "notoserifmalayalam", langs: ["ml"],
+          range: "U+0307, U+0323, U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832",
+          re: /[\u0D00-\u0D7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Malayalam-normal-400.ttf", sha256: "f3bd7d9f65bad43ae0913d7d685a167804b0b9992f70dc7d784a005eae586026" },
+            { weight: 700, file: "Noto_Serif_Malayalam-normal-700.ttf", sha256: "c317c0c785a88a312d99daaee5d101250cb5d29a1160c569fa3b53c117e04eda" }
+          ] },
+        guru: { family: "Noto Serif Gurmukhi", dir: "notoserifgurmukhi", langs: ["pa"],
+          range: "U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839",
+          re: /[\u0A00-\u0A7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Gurmukhi-normal-400.ttf", sha256: "7ec896c4dbaa6bba99c67931e6ffe26209747cef46f49b7f4dc34377872a5c35" },
+            { weight: 700, file: "Noto_Serif_Gurmukhi-normal-700.ttf", sha256: "8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3" }
           ] }
       };
       const scriptFontData = {};
