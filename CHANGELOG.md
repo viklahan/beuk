@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Advance copies that look like Beuk
+
+- **Reader emails in Beuk's own style.** Every advance-copy email now leads with the book: its title, then who wrote it. The code sits in one large box, and each email has a single button ("Enter your code", "Open your copy") instead of web addresses pasted into the text. "Not you?" and "No more email from" the author are short links at the bottom. Beuk's faint "b" sits behind the card, as on the founding invitation; mail apps that don't show pictures show the plain card. The plain-text part of each email still carries every full address.
+- **The reader's pages match.** The request page, the code page, the copy page and the Stop page use the site's look. On a phone, the Arabic request page was 10,390 pixels wide; it now fits the screen.
+- **The privacy page and the terms use the site's look,** with the site's own header and footer. Their words are unchanged. Their dates now say when each last changed: the privacy page on 28 November 2026, the terms on 16 November 2026. Both had still said 25 October.
+- The new button words are in English and drafted in the fourteen other languages, waiting to be signed off.
+
 ## 2026-11-28 — Advance review copies
 
 - **An ARC campaign on a book.** In the 2.0 studio's ARC panel you start a campaign for a book: up to 50 readers, a signup link you can share, and a launch date. Closing it, or passing its close date, stops new sign-ups. Copies already given keep opening.
