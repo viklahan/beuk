@@ -542,12 +542,21 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect($('pivCounter').textContent).toBe(before);
   });
 
-  it('Turn the print pages in a right-to-left book: ← goes on and → goes back; PageDown, PageUp, Home and End are not mirrored', async () => {
+  it('Turn the print pages in a right-to-left book: the keys follow the DRAWN direction (the view draws its spreads left to right), so → goes on and ← goes back, as in every book', async () => {
     const doc = LANTERN();
     (doc.meta as Rec).language = 'ar';
     await printViewOf(doc);
+    // what the reader sees: the spread is drawn left to right in this book too (only an across spread is mirrored),
+    // the lower page on the left (pivSpreadPages: left is the even page, right the odd one after it)
+    expect($('pivSpread').getAttribute('dir')).toBe('ltr');
+    expect(exportRun((cc) => String(cc.getState().meta.language))).toBe('ar');
     const N = spreadsAll();
-    for (const [key, want] of [['ArrowLeft', 2], ['ArrowLeft', 3], ['ArrowRight', 2], ['PageDown', 3], ['PageUp', 2], ['End', N], ['ArrowLeft', N], ['Home', 1], ['ArrowRight', 1]] as const) {
+    await press('ArrowRight', {}, document.body);
+    const drawn = Array.from($('pivSpread').querySelectorAll<HTMLElement>(':scope > .piv-page')).map((p) => Number(p.getAttribute('data-page')));
+    expect(drawn.length).toBe(2);
+    expect(drawn[0]! < drawn[1]!, 'the next page is drawn to the right').toBe(true);
+    await press('Home', {}, document.body);
+    for (const [key, want] of [['ArrowRight', 2], ['ArrowRight', 3], ['ArrowLeft', 2], ['PageDown', 3], ['PageUp', 2], ['End', N], ['ArrowRight', N], ['Home', 1], ['ArrowLeft', 1]] as const) {
       expect(await press(key, {}, document.body), key).toBe(true);
       expect(spreadNow(), key).toBe(want);
       expect($('pivLive').textContent, key).toBe(await liveWanted());
@@ -643,7 +652,22 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect(top()).toBe(0);
   });
 
-  it('Read the whole book on screen, a right-to-left book: ← reads on and → goes back; PageDown, PageUp, Home and End are not mirrored; the bar runs right to left', async () => {
+  it('Read the whole book on screen, a right-to-left book: the frame really is laid out right to left (its page says dir="rtl" and sets its text flush right)', async () => {
+    const { made } = blobs();
+    const doc = LANTERN();
+    (doc.meta as Rec).language = 'ar';
+    await studioWith(doc);
+    await openExport();
+    await click($('btnProofRead'));
+    await waitFor(() => expect(frame()).not.toBeNull());
+    const html = await made.get(frame()!.getAttribute('src')!)!.text();
+    expect(html).toMatch(/^<!DOCTYPE html>\n<html lang="ar" dir="rtl">/);
+    // buildBookCss's right-to-left rules (BEUK:scriptfonts): what a left-to-right book sets flush left is set flush right
+    expect(html).toContain('body { text-align: right; }');
+    // ...so the frame's ← and → follow that page and the bar under it (next test): ← is where its lines and its bar run
+  });
+
+  it('Read the whole book on screen, a right-to-left book: ← reads on and → goes back, as its lines and the bar run; PageDown, PageUp, Home and End are not mirrored; the bar runs right to left', async () => {
     const { top, key } = await proofReading({ dir: 'rtl', lang: 'ar' });
     for (const [k, want] of [['ArrowLeft', 540], ['ArrowLeft', 1080], ['ArrowRight', 540], ['PageDown', 1080], ['PageUp', 540], ['End', 5400], ['ArrowLeft', 5400], ['Home', 0], ['ArrowRight', 0]] as const) {
       expect(await key(k), k).toBe(true);

@@ -35,7 +35,10 @@ import { exportRun } from './state';
        ArrowDown/ArrowUp are the browser's own line (measured, Chromium headless: 40px a press, the frame focused, the
        listener not in its way); PageDown/Space and PageUp/Shift+Space go a screen less two lines of the book's own
        line height, so the line the reader was on is still in sight; ArrowRight/ArrowLeft go a screen too (V: "arrow
-       keys as next page"), mirrored in a right-to-left book (the page's own <html dir>: there ← goes on); Home/End the
+       keys as next page"), mirrored in a right-to-left book (the page's own <html dir>: there ← goes on). Kept, where
+       the print view's arrows are not (coordinator's ruling, 2026-11-28: the keys follow the DRAWN direction): this
+       frame does draw a right-to-left book right to left (dir="rtl", its text flush right: buildBookCss), and the
+       bar under it fills from the right, so ← goes the way its lines and its bar run; Home/End the
        top and the bottom. A screen is an instant jump, as a page turns. Not while a field in the book has the focus,
        with Ctrl/Alt/Meta held, or while composing. The frame takes the focus when the book arrives, so the keys work
        at once.
