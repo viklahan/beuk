@@ -5672,3 +5672,48 @@ Points worth a look:
 - **zh-Hans** 简体中文: `再次显示`
 - **hi** हिन्दी: `फिर से दिखाएँ`
 - **mr** मराठी: `पुन्हा दाखवा`
+
+### Fix round 3: 2 more keys (2026-11-28)
+
+Rulings R40 and R41. `next.compareWaits`: the quiet toast when 1.0's comparison of the desk with its shelf copy (a
+save's 409, the reconnect flush, the sign-in reconcile) has waited 5 s for a chapter still arriving in this tab; it
+runs when the chapter arrives. `next.goalsWait`: a Goals change (a goal, the deadline, the writing days, Clear
+tracking) asked for while a chapter is arriving; it is saved the moment the chapter arrives. Same places as the keys
+above (after `next.panelRetry`). **English is Claude's wording; 14 UNSIGNED drafts, generated with this list from one
+table.** "Shelf copy" follows `next.shelfWaits`.
+
+#### `next.compareWaits`
+
+- **en** (source): Comparing this book with your shelf copy waits for part of it to arrive in this tab: {what}.
+- **es** Español: `La comparación de este libro con tu copia de la estantería espera a que llegue a esta pestaña parte de él: {what}.`
+- **fr** Français: `La comparaison de ce livre avec votre copie de l’étagère attend qu’une partie arrive dans cet onglet : {what}.`
+- **de** Deutsch: `Der Vergleich dieses Buches mit Ihrer Regal-Kopie wartet, bis ein Teil davon in diesem Tab angekommen ist: {what}.`
+- **it** Italiano: `Il confronto di questo libro con la tua copia sullo scaffale aspetta che ne arrivi una parte in questa scheda: {what}.`
+- **pt** Português: `A comparação deste livro com a sua cópia na estante espera que parte dele chegue a este separador: {what}.`
+- **nl** Nederlands: `Het vergelijken van dit boek met uw kopie op de boekenplank wacht tot een deel ervan in dit tabblad is aangekomen: {what}.`
+- **pl** Polski: `Porównanie tej książki z jej kopią na półce czeka, aż część z niej dotrze do tej karty: {what}.`
+- **ru** Русский: `Сравнение этой книги с копией на полке ждёт, пока её часть придёт в эту вкладку: {what}.`
+- **tr** Türkçe: `Bu kitabın raftaki kopyanızla karşılaştırılması, bir kısmının bu sekmeye ulaşmasını bekliyor: {what}.`
+- **ar** العربية: `تنتظر مقارنة هذا الكتاب بنسختك على الرف وصول جزء منه إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `この本と本棚のコピーとの比較は、本の一部がこのタブに届くのを待っています：{what}。`
+- **zh-Hans** 简体中文: `将本书与书架副本比较，正在等待本书的一部分到达这个标签页：{what}。`
+- **hi** हिन्दी: `इस किताब की शेल्फ़ वाली कॉपी से तुलना, इसके एक हिस्से के इस टैब में पहुँचने का इंतज़ार कर रही है: {what}।`
+- **mr** मराठी: `या पुस्तकाची शेल्फवरील प्रतीशी तुलना, त्याचा काही भाग या टॅबमध्ये पोहोचण्याची वाट पाहत आहे: {what}.`
+
+#### `next.goalsWait`
+
+- **en** (source): Your goals are saved once all of this book has arrived in this tab: {what}.
+- **es** Español: `Tus metas se guardan en cuanto todo este libro haya llegado a esta pestaña: {what}.`
+- **fr** Français: `Vos objectifs seront enregistrés dès que tout ce livre sera arrivé dans cet onglet : {what}.`
+- **de** Deutsch: `Ihre Ziele werden gespeichert, sobald dieses ganze Buch in diesem Tab angekommen ist: {what}.`
+- **it** Italiano: `I tuoi obiettivi si salvano appena tutto questo libro sarà arrivato in questa scheda: {what}.`
+- **pt** Português: `Os seus objetivos são guardados assim que todo este livro tiver chegado a este separador: {what}.`
+- **nl** Nederlands: `Uw doelen worden opgeslagen zodra dit hele boek in dit tabblad is aangekomen: {what}.`
+- **pl** Polski: `Twoje cele zostaną zapisane, gdy cała ta książka dotrze do tej karty: {what}.`
+- **ru** Русский: `Ваши цели сохранятся, как только вся книга придёт в эту вкладку: {what}.`
+- **tr** Türkçe: `Hedefleriniz, bu kitabın tamamı bu sekmeye ulaştığında kaydedilir: {what}.`
+- **ar** العربية: `تُحفظ أهدافك حالما يصل هذا الكتاب كله إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `この本のすべてがこのタブに届きしだい、目標が保存されます：{what}。`
+- **zh-Hans** 简体中文: `本书全部到达这个标签页后，你的目标就会保存：{what}。`
+- **hi** हिन्दी: `जैसे ही यह पूरी किताब इस टैब में पहुँचेगी, आपके लक्ष्य सेव हो जाएँगे: {what}।`
+- **mr** मराठी: `हे संपूर्ण पुस्तक या टॅबमध्ये पोहोचताच तुमची उद्दिष्टे सेव्ह होतील: {what}.`
