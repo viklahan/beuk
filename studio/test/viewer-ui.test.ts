@@ -1,0 +1,212 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '../src/generated/packs/en.json';
+import meta from '../src/generated/strings-meta.json';
+import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
+import { createBookViewer, type BookViewerHandle, type ViewerBook } from '../src/viewer/viewer';
+
+/* The viewer itself (src/viewer/viewer.ts) on a made-up book: what it does with keys, motion and its own DOM. The
+   pages are stand-ins for 1.0's pivPageEl pages (the real ones are exercised in the browser runs). */
+const t = (k: string, p?: Record<string, unknown>) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
+const frag = (html: string) => {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  return tpl.content;
+};
+let built: number[] = [];
+function book(n = 12): ViewerBook {
+  return {
+    title: 'The Lantern Coast', author: 'April Carooke', trimLabel: '6 × 9 in', cover: null,
+    print: {
+      pageW: 576, pageH: 864,
+      pages: Array.from({ length: n }, (_, i) => ({ n: i + 1, blank: false, sectionId: i < 4 ? 's1' : 's2', title: i < 4 ? 'One' : 'Two', chapter: i < 4 ? 'One' : 'Two', kind: 'body', type: 'chapter' })),
+      pageEl: (i) => {
+        built.push(i);
+        const d = document.createElement('div');
+        d.className = 'piv-page';
+        d.setAttribute('data-page', String(i + 1));
+        d.textContent = 'page ' + (i + 1);
+        return d;
+      },
+    },
+    ebook: { sections: [{ id: 's1', title: 'One', kind: 'body', type: 'chapter', body: frag('<h1>One</h1><p>a</p>') }, { id: 's2', title: 'Two', kind: 'body', type: 'chapter', body: frag('<h1>Two</h1><p>b</p>') }], css: '', lang: 'en' },
+  };
+}
+let modal: HTMLElement;
+let v: BookViewerHandle | null = null;
+let reduced = false;
+const closed = vi.fn();
+const open = (b = book()) => {
+  modal = document.createElement('div');
+  modal.className = 'modal';
+  const host = document.createElement('div');
+  modal.appendChild(host);
+  document.body.appendChild(modal);
+  v = createBookViewer(host, b, { t, toggleTheme: () => undefined, close: closed, reduced: () => reduced });
+  return host;
+};
+const key = (k: string, o: Record<string, boolean> = {}) => {
+  const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o });
+  (modal.querySelector('.bv-viewer') as HTMLElement).dispatchEvent(e);
+  return e.defaultPrevented;
+};
+const st = () => v!.state() as Record<string, unknown>;
+const slotPages = () => [...modal.querySelectorAll('.bv-leafroot > .bv-slot')].map((s) => s.querySelector('.piv-page')?.getAttribute('data-page') ?? 'endpaper');
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] });
+  built = [];
+  reduced = false;
+  closed.mockReset();
+});
+afterEach(() => {
+  v?.destroy();
+  v = null;
+  document.body.innerHTML = '';
+  vi.useRealTimers();
+});
+
+describe('the book viewer: the closed cover, the turn, the keys', () => {
+  it('opens on the closed cover and says so; → opens it in 900 ms, on the first spread', () => {
+    open();
+    expect(st()).toMatchObject({ mode: 'print', open: false, pos: 'Cover · 12 pages', where: 'The Lantern Coast — April Carooke' });
+    expect(modal.querySelector('.bv-cover')?.getAttribute('aria-label')).toBe('Open the book');
+    expect(key('ArrowRight')).toBe(true);
+    expect(st().moving).toBe(true);
+    vi.advanceTimersByTime(950);
+    expect(st()).toMatchObject({ open: true, moving: false, spread: 0, pos: 'p. 1 of 12' });
+    expect(slotPages()).toEqual(['endpaper', '1']);
+  });
+
+  it('a key turn folds the live page: the leaf’s layers while it moves (hidden from screen readers), none once it lands', () => {
+    open();
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    key('ArrowRight');
+    vi.advanceTimersByTime(100);
+    expect(st().turning).toBe(true);
+    const layers = [...modal.querySelectorAll('.bv-turning')];
+    expect(layers.length).toBeGreaterThan(0);
+    for (const l of layers) expect(l.getAttribute('aria-hidden')).toBe('true');
+    vi.advanceTimersByTime(420);
+    expect(st()).toMatchObject({ turning: false, spread: 1, pos: 'pp. 2–3 of 12' });
+    expect(modal.querySelector('.bv-turning')).toBeNull();
+    expect(slotPages()).toEqual(['2', '3']);
+    // the settled page carries nothing the turn wrote
+    expect((modal.querySelectorAll('.bv-leafroot > .bv-slot')[1] as HTMLElement).style.getPropertyValue('clip-path')).toBe('');
+  });
+
+  it('a held key queues one turn (riffling), never more', () => {
+    open();
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    for (let i = 0; i < 6; i++) key('ArrowRight');
+    vi.advanceTimersByTime(2000);
+    expect(st().spread).toBe(2);
+  });
+
+  it('← on the first spread closes the book; ← PageUp Shift+Space go back; Home and End', () => {
+    open();
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    key('End');
+    vi.advanceTimersByTime(800);
+    expect(st().spread).toBe(6);
+    expect(st().pos).toBe('p. 12 of 12');
+    key('PageUp');
+    vi.advanceTimersByTime(600);
+    key(' ', { shiftKey: true });
+    vi.advanceTimersByTime(600);
+    expect(st().spread).toBe(4);
+    key('Home');
+    vi.advanceTimersByTime(800);
+    expect(st().spread).toBe(0);
+    key('ArrowLeft');
+    vi.advanceTimersByTime(1000);
+    expect(st().open).toBe(false);
+  });
+
+  it('reduced motion: the cover opens at once and every turn is a 240 ms cross-fade, no fold', () => {
+    reduced = true;
+    open();
+    key('ArrowRight');
+    expect(st().open).toBe(true);
+    key('ArrowRight');
+    expect(modal.querySelector('.bv-fade')).not.toBeNull();
+    expect(modal.querySelector('.bv-turning')).toBeNull();
+    vi.advanceTimersByTime(300);
+    expect(modal.querySelector('.bv-fade')).toBeNull();
+    expect(st().spread).toBe(1);
+    expect(slotPages()).toEqual(['2', '3']);
+  });
+
+  it('keys with Ctrl/Alt/Meta held, and keys in a field, are left alone', () => {
+    open();
+    expect(key('ArrowRight', { ctrlKey: true })).toBe(false);
+    expect(st().moving).toBe(false);
+    const input = document.createElement('input');
+    modal.querySelector('.bv-viewer')!.appendChild(input);
+    const e = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    input.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('Escape closes the contents first (taken); with nothing open it is left to the dialog (closes it)', () => {
+    open();
+    key('c');
+    expect(st().toc).toBe(true);
+    expect(key('Escape')).toBe(true);
+    expect(st().toc).toBe(false);
+    expect(key('Escape')).toBe(false);
+  });
+
+  it('the contents list the sections with their first page, and jump there', () => {
+    open();
+    key('c');
+    const items = [...modal.querySelectorAll('.bv-toc li')].map((li) => li.textContent);
+    expect(items).toEqual(['One1', 'Two5']);
+    (modal.querySelectorAll('.bv-toc li button')[1] as HTMLButtonElement).click();
+    vi.advanceTimersByTime(1500);
+    expect(st()).toMatchObject({ open: true, spread: 2, where: 'Two' });
+  });
+
+  it('M switches to the e-book and back; the switch says which is on', () => {
+    open();
+    key('m');
+    expect(st().mode).toBe('ebook');
+    const [p, e] = [...modal.querySelectorAll('.bv-seg button')];
+    expect([p!.getAttribute('aria-pressed'), e!.getAttribute('aria-pressed')]).toEqual(['false', 'true']);
+    key('m');
+    expect(st().mode).toBe('print');
+  });
+
+  it('the close button closes the dialog', () => {
+    open();
+    (modal.querySelector('#btnBookViewerClose') as HTMLButtonElement).click();
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('closed mid-turn: no turning layer, no frame loop, nothing of the viewer left', () => {
+    open();
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    key('ArrowRight');
+    vi.advanceTimersByTime(100);
+    expect(st().turning).toBe(true);
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+    v!.destroy();
+    v = null;
+    expect(cancel).toHaveBeenCalled();
+    expect(document.querySelector('.bv-turning, .bv-viewer')).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('pages are built as they are needed: the current spread and its neighbours, not the whole book', () => {
+    open(book(200));
+    key('ArrowRight');
+    vi.advanceTimersByTime(2000);
+    const n = new Set(built).size;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThanOrEqual(10);
+    expect(Math.max(...built)).toBeLessThan(10);
+  });
+});

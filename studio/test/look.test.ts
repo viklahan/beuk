@@ -24,6 +24,23 @@ const COLOUR_ALLOWLIST: { file: string; text: string; why: string }[] = [
      (--ink turns light in Candlelight); plan preflight ruling P3 */
   { file: 'styles/viewer.css', text: 'rgba(20,14,6,.42)', why: "1.0's .hc-shadow, verbatim (client/index.html: the hardcover's shadow, literal in Paper): the viewer's fold and gutter shade" },
   { file: 'styles/viewer.css', text: '#fff', why: "1.0's .piv-page background, verbatim (client/index.html: the print page is white in both themes): the leaf's highlight and plain paper" },
+  { file: 'styles/viewer.css', text: 'rgba(30,20,8,.30)', why: "1.0's .hc-gutter, verbatim: the gutter's shade on the paper" },
+  { file: 'styles/viewer.css', text: '#e9dcc0', why: "1.0's .hc-endpaper / .hc-inner, verbatim: the endpaper" },
+  { file: 'styles/viewer.css', text: '#efe5d0', why: "1.0's .hc-stack, verbatim: the page block's edges" },
+  { file: 'styles/viewer.css', text: 'rgba(110,90,60,.22)', why: "1.0's .hc-stack leaves, verbatim" },
+  { file: 'styles/viewer.css', text: '#f8f1e1', why: "1.0's .hc-paper-cream page, verbatim: the paper's tone" },
+  { file: 'styles/viewer.css', text: 'rgba(0,0,0,.30)', why: "1.0's .hc-hinge shade, verbatim: the cover's spine and hinge, the reader's shadow" },
+  { file: 'styles/viewer.css', text: 'rgba(255,255,255,.18)', why: "1.0's .hc-hinge light, verbatim: the cover's hinge and sheen" },
+  { file: 'styles/viewer.css', text: '#000000', why: "1.0's .frame-phone .screen, verbatim: Candlelight's dimming of the book (× 0.93)" },
+  { file: 'styles/viewer.css', text: '#2b3a55', why: "1.0's .hc-cloth default, verbatim: the case when the cover has no art" },
+  { file: 'styles/viewer.css', text: '#2c2c2e', why: "1.0's .frame-kindle, verbatim: the e-reader's bezel" },
+  { file: 'styles/viewer.css', text: '#454547', why: "1.0's .frame-kindle inset, verbatim: the e-reader's bevel" },
+  { file: 'styles/viewer.css', text: '#f6f4ee', why: "1.0's .frame-kindle .screen, verbatim: the e-reader's screen" },
+  { file: 'styles/viewer.css', text: '#1c1c1c', why: "1.0's .frame-kindle .screen ink, verbatim" },
+  { file: 'styles/viewer.css', text: 'rgba(20,14,4,.38)', why: "1.0's .hc-casebg shadow, verbatim (Paper)" },
+  { file: 'styles/viewer.css', text: 'rgba(20,14,4,.25)', why: "1.0's .hc-casebg shadow, verbatim (Paper)" },
+  { file: 'styles/viewer.css', text: 'rgba(0,0,0,.72)', why: "1.0's .hc-casebg shadow, verbatim (Candlelight)" },
+  { file: 'styles/viewer.css', text: 'rgba(0,0,0,.5)', why: "1.0's .hc-casebg shadow, verbatim (Candlelight)" },
 ];
 
 describe('the look: tokens only, logical properties only (review focus #3, #1)', () => {

@@ -5369,3 +5369,500 @@ Points worth a look:
 - **mr** मराठी: `पुस्तकात तुम्ही कुठपर्यंत पोहोचला आहात`
 - **ja** 日本語: `本のどこまで進んだか`
 - **zh-Hans** 简体中文: `全书读到了哪里`
+
+## 13. The book viewer (27 keys, 2026-11-29)
+
+The book viewer under Export → "See the whole book first" (`studio/src/viewer/viewer.ts`; the prototype V accepted on
+2026-11-28). Its 27 keys sit in `client/index.html` `UI_STRINGS`: the `BEUK:bookviewer` block (`BOOKVIEWER_STRINGS`,
+English and the 12 packs beside it, right after the `BEUK:proofkeys` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr`
+block, after `proof.progress`. **English is Claude's (most of it the prototype's own words), for V to confirm in the PR.
+All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
+translation service or API was called. The section number may change when another branch's section 13 merges first.
+`bv.coverPos` / `bv.coverPosPlural` are one count (1.0's "Plural" twin); languages with more plural forms (pl, ru, ar)
+carry only the two here, a known gap.
+
+### `bv.print`
+
+- **en** (source, Claude's): Print
+- **es** Español: `Impresión`
+- **fr** Français: `Impression`
+- **de** Deutsch: `Druck`
+- **it** Italiano: `Stampa`
+- **pt** Português: `Impressão`
+- **nl** Nederlands: `Druk`
+- **pl** Polski: `Druk`
+- **ru** Русский: `Печать`
+- **tr** Türkçe: `Baskı`
+- **ar** العربية: `الطباعة`
+- **hi** हिन्दी: `प्रिंट`
+- **mr** मराठी: `प्रिंट`
+- **ja** 日本語: `印刷`
+- **zh-Hans** 简体中文: `印刷`
+
+### `bv.ebook`
+
+- **en** (source, Claude's): E-book
+- **es** Español: `Libro electrónico`
+- **fr** Français: `Livre numérique`
+- **de** Deutsch: `E-Book`
+- **it** Italiano: `E-book`
+- **pt** Português: `Livro eletrónico`
+- **nl** Nederlands: `E-boek`
+- **pl** Polski: `E-book`
+- **ru** Русский: `Электронная книга`
+- **tr** Türkçe: `E-kitap`
+- **ar** العربية: `الكتاب الإلكتروني`
+- **hi** हिन्दी: `ई-बुक`
+- **mr** मराठी: `ई-बुक`
+- **ja** 日本語: `電子書籍`
+- **zh-Hans** 简体中文: `电子书`
+
+### `bv.printTip`
+
+- **en** (source, Claude's): Turn the print pages (M)
+- **es** Español: `Pasar las páginas impresas (M)`
+- **fr** Français: `Tourner les pages imprimées (M)`
+- **de** Deutsch: `Die Druckseiten umblättern (M)`
+- **it** Italiano: `Sfogliare le pagine di stampa (M)`
+- **pt** Português: `Folhear as páginas impressas (M)`
+- **nl** Nederlands: `De drukpagina’s omslaan (M)`
+- **pl** Polski: `Przewracanie stron druku (M)`
+- **ru** Русский: `Листать страницы печати (M)`
+- **tr** Türkçe: `Baskı sayfalarını çevir (M)`
+- **ar** العربية: `تقليب صفحات الطباعة (M)`
+- **hi** हिन्दी: `प्रिंट के पेज पलटें (M)`
+- **mr** मराठी: `प्रिंटची पाने उलटा (M)`
+- **ja** 日本語: `印刷ページをめくる (M)`
+- **zh-Hans** 简体中文: `翻阅印刷页面 (M)`
+
+### `bv.ebookTip`
+
+- **en** (source, Claude's): Read the whole book as an e-book (M)
+- **es** Español: `Leer el libro entero como libro electrónico (M)`
+- **fr** Français: `Lire tout le livre en livre numérique (M)`
+- **de** Deutsch: `Das ganze Buch als E-Book lesen (M)`
+- **it** Italiano: `Leggere tutto il libro come e-book (M)`
+- **pt** Português: `Ler o livro inteiro como livro eletrónico (M)`
+- **nl** Nederlands: `Het hele boek als e-boek lezen (M)`
+- **pl** Polski: `Czytanie całej książki jako e-booka (M)`
+- **ru** Русский: `Читать всю книгу как электронную (M)`
+- **tr** Türkçe: `Kitabın tamamını e-kitap olarak oku (M)`
+- **ar** العربية: `قراءة الكتاب كله كتابًا إلكترونيًا (M)`
+- **hi** हिन्दी: `पूरी किताब ई-बुक की तरह पढ़ें (M)`
+- **mr** मराठी: `संपूर्ण पुस्तक ई-बुकसारखे वाचा (M)`
+- **ja** 日本語: `本全体を電子書籍として読む (M)`
+- **zh-Hans** 简体中文: `以电子书阅读整本书 (M)`
+
+### `bv.view`
+
+- **en** (source, Claude's): View
+- **es** Español: `Vista`
+- **fr** Français: `Affichage`
+- **de** Deutsch: `Ansicht`
+- **it** Italiano: `Vista`
+- **pt** Português: `Vista`
+- **nl** Nederlands: `Weergave`
+- **pl** Polski: `Widok`
+- **ru** Русский: `Вид`
+- **tr** Türkçe: `Görünüm`
+- **ar** العربية: `العرض`
+- **hi** हिन्दी: `व्यू`
+- **mr** मराठी: `दृश्य`
+- **ja** 日本語: `表示`
+- **zh-Hans** 简体中文: `视图`
+
+### `bv.smaller`
+
+- **en** (source, Claude's): Smaller type
+- **es** Español: `Letra más pequeña`
+- **fr** Français: `Texte plus petit`
+- **de** Deutsch: `Kleinere Schrift`
+- **it** Italiano: `Testo più piccolo`
+- **pt** Português: `Letra mais pequena`
+- **nl** Nederlands: `Kleinere letter`
+- **pl** Polski: `Mniejsze litery`
+- **ru** Русский: `Мельче`
+- **tr** Türkçe: `Daha küçük yazı`
+- **ar** العربية: `خط أصغر`
+- **hi** हिन्दी: `छोटे अक्षर`
+- **mr** मराठी: `लहान अक्षरे`
+- **ja** 日本語: `文字を小さく`
+- **zh-Hans** 简体中文: `字号缩小`
+
+### `bv.larger`
+
+- **en** (source, Claude's): Larger type
+- **es** Español: `Letra más grande`
+- **fr** Français: `Texte plus grand`
+- **de** Deutsch: `Größere Schrift`
+- **it** Italiano: `Testo più grande`
+- **pt** Português: `Letra maior`
+- **nl** Nederlands: `Grotere letter`
+- **pl** Polski: `Większe litery`
+- **ru** Русский: `Крупнее`
+- **tr** Türkçe: `Daha büyük yazı`
+- **ar** العربية: `خط أكبر`
+- **hi** हिन्दी: `बड़े अक्षर`
+- **mr** मराठी: `मोठी अक्षरे`
+- **ja** 日本語: `文字を大きく`
+- **zh-Hans** 简体中文: `字号放大`
+
+### `bv.contents`
+
+- **en** (source, Claude's): Contents
+- **es** Español: `Índice`
+- **fr** Français: `Table des matières`
+- **de** Deutsch: `Inhalt`
+- **it** Italiano: `Indice`
+- **pt** Português: `Índice`
+- **nl** Nederlands: `Inhoud`
+- **pl** Polski: `Spis treści`
+- **ru** Русский: `Содержание`
+- **tr** Türkçe: `İçindekiler`
+- **ar** العربية: `المحتويات`
+- **hi** हिन्दी: `विषय-सूची`
+- **mr** मराठी: `अनुक्रमणिका`
+- **ja** 日本語: `目次`
+- **zh-Hans** 简体中文: `目录`
+
+### `bv.contentsTip`
+
+- **en** (source, Claude's): Contents (C)
+- **es** Español: `Índice (C)`
+- **fr** Français: `Table des matières (C)`
+- **de** Deutsch: `Inhalt (C)`
+- **it** Italiano: `Indice (C)`
+- **pt** Português: `Índice (C)`
+- **nl** Nederlands: `Inhoud (C)`
+- **pl** Polski: `Spis treści (C)`
+- **ru** Русский: `Содержание (C)`
+- **tr** Türkçe: `İçindekiler (C)`
+- **ar** العربية: `المحتويات (C)`
+- **hi** हिन्दी: `विषय-सूची (C)`
+- **mr** मराठी: `अनुक्रमणिका (C)`
+- **ja** 日本語: `目次 (C)`
+- **zh-Hans** 简体中文: `目录 (C)`
+
+### `bv.theme`
+
+- **en** (source, Claude's): Paper or Candlelight
+- **es** Español: `Papel o Luz de vela`
+- **fr** Français: `Papier ou Chandelle`
+- **de** Deutsch: `Papier oder Kerzenlicht`
+- **it** Italiano: `Carta o Lume di candela`
+- **pt** Português: `Papel ou Luz de vela`
+- **nl** Nederlands: `Papier of Kaarslicht`
+- **pl** Polski: `Papier lub Blask świec`
+- **ru** Русский: `Бумага или При свечах`
+- **tr** Türkçe: `Kâğıt ya da Mum ışığı`
+- **ar** العربية: `الورق أو ضوء الشموع`
+- **hi** हिन्दी: `कागज़ या मोमबत्ती की रोशनी`
+- **mr** मराठी: `कागद किंवा मेणबत्ती`
+- **ja** 日本語: `ペーパーまたはキャンドルライト`
+- **zh-Hans** 简体中文: `纸面或烛光`
+
+### `bv.full`
+
+- **en** (source, Claude's): Full screen (F)
+- **es** Español: `Pantalla completa (F)`
+- **fr** Français: `Plein écran (F)`
+- **de** Deutsch: `Vollbild (F)`
+- **it** Italiano: `Schermo intero (F)`
+- **pt** Português: `Ecrã inteiro (F)`
+- **nl** Nederlands: `Volledig scherm (F)`
+- **pl** Polski: `Pełny ekran (F)`
+- **ru** Русский: `Во весь экран (F)`
+- **tr** Türkçe: `Tam ekran (F)`
+- **ar** العربية: `ملء الشاشة (F)`
+- **hi** हिन्दी: `पूरी स्क्रीन (F)`
+- **mr** मराठी: `पूर्ण स्क्रीन (F)`
+- **ja** 日本語: `全画面表示 (F)`
+- **zh-Hans** 简体中文: `全屏 (F)`
+
+### `bv.prev`
+
+- **en** (source, Claude's): Previous page
+- **es** Español: `Página anterior`
+- **fr** Français: `Page précédente`
+- **de** Deutsch: `Vorige Seite`
+- **it** Italiano: `Pagina precedente`
+- **pt** Português: `Página anterior`
+- **nl** Nederlands: `Vorige pagina`
+- **pl** Polski: `Poprzednia strona`
+- **ru** Русский: `Предыдущая страница`
+- **tr** Türkçe: `Önceki sayfa`
+- **ar** العربية: `الصفحة السابقة`
+- **hi** हिन्दी: `पिछला पेज`
+- **mr** मराठी: `मागील पान`
+- **ja** 日本語: `前のページ`
+- **zh-Hans** 简体中文: `上一页`
+
+### `bv.next`
+
+- **en** (source, Claude's): Next page
+- **es** Español: `Página siguiente`
+- **fr** Français: `Page suivante`
+- **de** Deutsch: `Nächste Seite`
+- **it** Italiano: `Pagina successiva`
+- **pt** Português: `Página seguinte`
+- **nl** Nederlands: `Volgende pagina`
+- **pl** Polski: `Następna strona`
+- **ru** Русский: `Следующая страница`
+- **tr** Türkçe: `Sonraki sayfa`
+- **ar** العربية: `الصفحة التالية`
+- **hi** हिन्दी: `अगला पेज`
+- **mr** मराठी: `पुढील पान`
+- **ja** 日本語: `次のページ`
+- **zh-Hans** 简体中文: `下一页`
+
+### `bv.position`
+
+- **en** (source, Claude's): Position in the book
+- **es** Español: `Posición en el libro`
+- **fr** Français: `Position dans le livre`
+- **de** Deutsch: `Stelle im Buch`
+- **it** Italiano: `Posizione nel libro`
+- **pt** Português: `Posição no livro`
+- **nl** Nederlands: `Plaats in het boek`
+- **pl** Polski: `Miejsce w książce`
+- **ru** Русский: `Место в книге`
+- **tr** Türkçe: `Kitaptaki yer`
+- **ar** العربية: `الموضع في الكتاب`
+- **hi** हिन्दी: `किताब में जगह`
+- **mr** मराठी: `पुस्तकातील जागा`
+- **ja** 日本語: `本の中の位置`
+- **zh-Hans** 简体中文: `在书中的位置`
+
+### `bv.openBook`
+
+- **en** (source, Claude's): Open the book
+- **es** Español: `Abrir el libro`
+- **fr** Français: `Ouvrir le livre`
+- **de** Deutsch: `Das Buch öffnen`
+- **it** Italiano: `Apri il libro`
+- **pt** Português: `Abrir o livro`
+- **nl** Nederlands: `Het boek openen`
+- **pl** Polski: `Otwórz książkę`
+- **ru** Русский: `Открыть книгу`
+- **tr** Türkçe: `Kitabı aç`
+- **ar** العربية: `افتح الكتاب`
+- **hi** हिन्दी: `किताब खोलें`
+- **mr** मराठी: `पुस्तक उघडा`
+- **ja** 日本語: `本を開く`
+- **zh-Hans** 简体中文: `打开书`
+
+### `bv.pagesAria`
+
+- **en** (source, Claude's): The open book. The arrow keys turn the pages; drag a page edge to turn it by hand.
+- **es** Español: `El libro abierto. Las flechas pasan las páginas; arrastra el borde de una página para pasarla a mano.`
+- **fr** Français: `Le livre ouvert. Les flèches tournent les pages ; faites glisser le bord d’une page pour la tourner à la main.`
+- **de** Deutsch: `Das offene Buch. Die Pfeiltasten blättern um; ziehen Sie eine Seitenkante, um von Hand umzublättern.`
+- **it** Italiano: `Il libro aperto. Le frecce girano le pagine; trascina il bordo di una pagina per girarla a mano.`
+- **pt** Português: `O livro aberto. As setas viram as páginas; arraste a margem de uma página para a virar à mão.`
+- **nl** Nederlands: `Het open boek. De pijltjestoetsen slaan de pagina’s om; sleep een paginarand om met de hand om te slaan.`
+- **pl** Polski: `Otwarta książka. Strzałki przewracają strony; przeciągnij brzeg strony, aby przewrócić ją ręcznie.`
+- **ru** Русский: `Открытая книга. Стрелки листают страницы; потяните за край страницы, чтобы перевернуть её рукой.`
+- **tr** Türkçe: `Açık kitap. Ok tuşları sayfaları çevirir; elle çevirmek için bir sayfa kenarını sürükleyin.`
+- **ar** العربية: `الكتاب مفتوحًا. مفاتيح الأسهم تقلّب الصفحات؛ اسحب حافة صفحة لتقلبها بيدك.`
+- **hi** हिन्दी: `खुली किताब। तीर वाली कुंजियाँ पेज पलटती हैं; हाथ से पलटने के लिए पेज का किनारा खींचें।`
+- **mr** मराठी: `उघडलेले पुस्तक. बाणाच्या कळा पाने उलटतात; हाताने उलटण्यासाठी पानाची कड ओढा.`
+- **ja** 日本語: `開いた本。矢印キーでページをめくります。ページの端をドラッグすると手でめくれます。`
+- **zh-Hans** 简体中文: `打开的书。方向键翻页；拖动页边可用手翻页。`
+
+### `bv.reader`
+
+- **en** (source, Claude's): The book as an e-book. The arrow keys turn the pages; tap or drag to turn them by hand.
+- **es** Español: `El libro como libro electrónico. Las flechas pasan las páginas; toca o arrastra para pasarlas a mano.`
+- **fr** Français: `Le livre en livre numérique. Les flèches tournent les pages ; touchez ou faites glisser pour les tourner à la main.`
+- **de** Deutsch: `Das Buch als E-Book. Die Pfeiltasten blättern um; tippen oder ziehen Sie, um von Hand umzublättern.`
+- **it** Italiano: `Il libro come e-book. Le frecce girano le pagine; tocca o trascina per girarle a mano.`
+- **pt** Português: `O livro como livro eletrónico. As setas viram as páginas; toque ou arraste para as virar à mão.`
+- **nl** Nederlands: `Het boek als e-boek. De pijltjestoetsen slaan de pagina’s om; tik of sleep om met de hand om te slaan.`
+- **pl** Polski: `Książka jako e-book. Strzałki przewracają strony; dotknij lub przeciągnij, aby przewrócić je ręcznie.`
+- **ru** Русский: `Книга как электронная. Стрелки листают страницы; коснитесь или потяните, чтобы листать рукой.`
+- **tr** Türkçe: `E-kitap olarak kitap. Ok tuşları sayfaları çevirir; elle çevirmek için dokunun ya da sürükleyin.`
+- **ar** العربية: `الكتاب كتابًا إلكترونيًا. مفاتيح الأسهم تقلّب الصفحات؛ انقر أو اسحب لتقلبها بيدك.`
+- **hi** हिन्दी: `ई-बुक के रूप में किताब। तीर वाली कुंजियाँ पेज पलटती हैं; हाथ से पलटने के लिए टैप करें या खींचें।`
+- **mr** मराठी: `ई-बुकच्या रूपातील पुस्तक. बाणाच्या कळा पाने उलटतात; हाताने उलटण्यासाठी टॅप करा किंवा ओढा.`
+- **ja** 日本語: `電子書籍としての本。矢印キーでページをめくります。タップまたはドラッグで手でめくれます。`
+- **zh-Hans** 简体中文: `电子书形式的书。方向键翻页；点按或拖动可用手翻页。`
+
+### `bv.hintCover`
+
+- **en** (source, Claude's): Click the cover, or press →, to open the book
+- **es** Español: `Haz clic en la cubierta, o pulsa →, para abrir el libro`
+- **fr** Français: `Cliquez sur la couverture, ou appuyez sur →, pour ouvrir le livre`
+- **de** Deutsch: `Klicken Sie auf den Einband oder drücken Sie →, um das Buch zu öffnen`
+- **it** Italiano: `Fai clic sulla copertina, o premi →, per aprire il libro`
+- **pt** Português: `Clique na capa, ou prima →, para abrir o livro`
+- **nl** Nederlands: `Klik op het omslag, of druk op →, om het boek te openen`
+- **pl** Polski: `Kliknij okładkę lub naciśnij →, aby otworzyć książkę`
+- **ru** Русский: `Нажмите на обложку или клавишу →, чтобы открыть книгу`
+- **tr** Türkçe: `Kitabı açmak için kapağa tıklayın ya da → tuşuna basın`
+- **ar** العربية: `انقر الغلاف، أو اضغط →، لتفتح الكتاب`
+- **hi** हिन्दी: `किताब खोलने के लिए कवर पर क्लिक करें, या → दबाएँ`
+- **mr** मराठी: `पुस्तक उघडण्यासाठी मुखपृष्ठावर क्लिक करा, किंवा → दाबा`
+- **ja** 日本語: `表紙をクリックするか → を押して本を開きます`
+- **zh-Hans** 简体中文: `点击封面或按 → 打开书`
+
+### `bv.hintOpen`
+
+- **en** (source, Claude's): Drag a page corner, click a page edge, or use ← →
+- **es** Español: `Arrastra una esquina, haz clic en el borde de una página o usa ← →`
+- **fr** Français: `Faites glisser un coin, cliquez sur le bord d’une page ou utilisez ← →`
+- **de** Deutsch: `Ziehen Sie eine Ecke, klicken Sie auf eine Seitenkante oder nutzen Sie ← →`
+- **it** Italiano: `Trascina un angolo, fai clic sul bordo di una pagina o usa ← →`
+- **pt** Português: `Arraste um canto, clique na margem de uma página ou use ← →`
+- **nl** Nederlands: `Sleep een hoek, klik op een paginarand of gebruik ← →`
+- **pl** Polski: `Przeciągnij róg, kliknij brzeg strony lub użyj ← →`
+- **ru** Русский: `Потяните за уголок, нажмите на край страницы или используйте ← →`
+- **tr** Türkçe: `Bir köşeyi sürükleyin, bir sayfa kenarına tıklayın ya da ← → kullanın`
+- **ar** العربية: `اسحب زاوية صفحة، أو انقر حافتها، أو استخدم ← →`
+- **hi** हिन्दी: `पेज का कोना खींचें, पेज के किनारे पर क्लिक करें, या ← → इस्तेमाल करें`
+- **mr** मराठी: `पानाचा कोपरा ओढा, पानाच्या कडेवर क्लिक करा, किंवा ← → वापरा`
+- **ja** 日本語: `ページの角をドラッグするか、ページの端をクリックするか、← → を使います`
+- **zh-Hans** 简体中文: `拖动页角、点击页边，或使用 ← →`
+
+### `bv.coverPos`
+
+- **en** (source, Claude's): Cover · {n} page
+- **es** Español: `Cubierta · {n} página`
+- **fr** Français: `Couverture · {n} page`
+- **de** Deutsch: `Einband · {n} Seite`
+- **it** Italiano: `Copertina · {n} pagina`
+- **pt** Português: `Capa · {n} página`
+- **nl** Nederlands: `Omslag · {n} pagina`
+- **pl** Polski: `Okładka · {n} strona`
+- **ru** Русский: `Обложка · {n} страница`
+- **tr** Türkçe: `Kapak · {n} sayfa`
+- **ar** العربية: `الغلاف · {n} صفحة`
+- **hi** हिन्दी: `कवर · {n} पेज`
+- **mr** मराठी: `मुखपृष्ठ · {n} पान`
+- **ja** 日本語: `表紙 · 全 {n} ページ`
+- **zh-Hans** 简体中文: `封面 · 共 {n} 页`
+
+### `bv.coverPosPlural`
+
+- **en** (source, Claude's): Cover · {n} pages
+- **es** Español: `Cubierta · {n} páginas`
+- **fr** Français: `Couverture · {n} pages`
+- **de** Deutsch: `Einband · {n} Seiten`
+- **it** Italiano: `Copertina · {n} pagine`
+- **pt** Português: `Capa · {n} páginas`
+- **nl** Nederlands: `Omslag · {n} pagina’s`
+- **pl** Polski: `Okładka · stron: {n}`
+- **ru** Русский: `Обложка · страниц: {n}`
+- **tr** Türkçe: `Kapak · {n} sayfa`
+- **ar** العربية: `الغلاف · {n} صفحات`
+- **hi** हिन्दी: `कवर · {n} पेज`
+- **mr** मराठी: `मुखपृष्ठ · {n} पाने`
+- **ja** 日本語: `表紙 · 全 {n} ページ`
+- **zh-Hans** 简体中文: `封面 · 共 {n} 页`
+
+### `bv.byline`
+
+- **en** (source, Claude's): {title} — {author}
+- **es** Español: `{title} — {author}`
+- **fr** Français: `{title} — {author}`
+- **de** Deutsch: `{title} — {author}`
+- **it** Italiano: `{title} — {author}`
+- **pt** Português: `{title} — {author}`
+- **nl** Nederlands: `{title} — {author}`
+- **pl** Polski: `{title} — {author}`
+- **ru** Русский: `{title} — {author}`
+- **tr** Türkçe: `{title} — {author}`
+- **ar** العربية: `{title} — {author}`
+- **hi** हिन्दी: `{title} — {author}`
+- **mr** मराठी: `{title} — {author}`
+- **ja** 日本語: `{title} — {author}`
+- **zh-Hans** 简体中文: `{title} — {author}`
+
+### `bv.pp`
+
+- **en** (source, Claude's): pp. {a}–{b} of {n}
+- **es** Español: `págs. {a}–{b} de {n}`
+- **fr** Français: `p. {a}–{b} sur {n}`
+- **de** Deutsch: `S. {a}–{b} von {n}`
+- **it** Italiano: `pp. {a}–{b} di {n}`
+- **pt** Português: `pp. {a}–{b} de {n}`
+- **nl** Nederlands: `p. {a}–{b} van {n}`
+- **pl** Polski: `s. {a}–{b} z {n}`
+- **ru** Русский: `с. {a}–{b} из {n}`
+- **tr** Türkçe: `s. {a}–{b} / {n}`
+- **ar** العربية: `ص {a}–{b} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}–{b}`
+- **mr** मराठी: `{n} पैकी पाने {a}–{b}`
+- **ja** 日本語: `{a}–{b} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a}–{b} 页，共 {n} 页`
+
+### `bv.p`
+
+- **en** (source, Claude's): p. {a} of {n}
+- **es** Español: `pág. {a} de {n}`
+- **fr** Français: `p. {a} sur {n}`
+- **de** Deutsch: `S. {a} von {n}`
+- **it** Italiano: `p. {a} di {n}`
+- **pt** Português: `p. {a} de {n}`
+- **nl** Nederlands: `p. {a} van {n}`
+- **pl** Polski: `s. {a} z {n}`
+- **ru** Русский: `с. {a} из {n}`
+- **tr** Türkçe: `s. {a} / {n}`
+- **ar** العربية: `ص {a} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}`
+- **mr** मराठी: `{n} पैकी पान {a}`
+- **ja** 日本語: `{a} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a} 页，共 {n} 页`
+
+### `bv.pct`
+
+- **en** (source, Claude's): {p}%
+- **es** Español: `{p} %`
+- **fr** Français: `{p} %`
+- **de** Deutsch: `{p} %`
+- **it** Italiano: `{p}%`
+- **pt** Português: `{p}%`
+- **nl** Nederlands: `{p}%`
+- **pl** Polski: `{p}%`
+- **ru** Русский: `{p} %`
+- **tr** Türkçe: `%{p}`
+- **ar** العربية: `{p}٪`
+- **hi** हिन्दी: `{p}%`
+- **mr** मराठी: `{p}%`
+- **ja** 日本語: `{p}%`
+- **zh-Hans** 简体中文: `{p}%`
+
+### `bv.setting`
+
+- **en** (source, Claude's): Setting the pages…
+- **es** Español: `Componiendo las páginas…`
+- **fr** Français: `Mise en pages…`
+- **de** Deutsch: `Die Seiten werden gesetzt …`
+- **it** Italiano: `Impaginazione in corso…`
+- **pt** Português: `A compor as páginas…`
+- **nl** Nederlands: `De pagina’s worden gezet…`
+- **pl** Polski: `Składanie stron…`
+- **ru** Русский: `Страницы верстаются…`
+- **tr** Türkçe: `Sayfalar diziliyor…`
+- **ar** العربية: `جارٍ تنضيد الصفحات…`
+- **hi** हिन्दी: `पेज जमाए जा रहे हैं…`
+- **mr** मराठी: `पाने रचली जात आहेत…`
+- **ja** 日本語: `ページを組んでいます…`
+- **zh-Hans** 简体中文: `正在排版页面…`
+
+### `bv.part`
+
+- **en** (source, Claude's): Part · {title}
+- **es** Español: `Parte · {title}`
+- **fr** Français: `Partie · {title}`
+- **de** Deutsch: `Teil · {title}`
+- **it** Italiano: `Parte · {title}`
+- **pt** Português: `Parte · {title}`
+- **nl** Nederlands: `Deel · {title}`
+- **pl** Polski: `Część · {title}`
+- **ru** Русский: `Часть · {title}`
+- **tr** Türkçe: `Bölüm · {title}`
+- **ar** العربية: `الجزء · {title}`
+- **hi** हिन्दी: `भाग · {title}`
+- **mr** मराठी: `भाग · {title}`
+- **ja** 日本語: `部 · {title}`
+- **zh-Hans** 简体中文: `部分 · {title}`

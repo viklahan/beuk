@@ -1,14 +1,26 @@
 /*
- * The book viewer. Task 1: the turning leaf's layers and its light (studio/src/viewer/leaf.ts). The rest of the
- * viewer comes with Task 5.
+ * The book viewer (studio/src/viewer/): the prototype V accepted on 2026-11-28 (book-viewer-proto/index.html), its
+ * look ported. Its chrome takes the studio's tokens (they are the prototype's own: --panel-2 is its --chip, --accent,
+ * --gold, --muted, --line, --shadow the same); the book takes fixed colours, because the page is paper in both themes.
  *
- * The page is paper in both themes, so its light does not follow the theme tokens (--ink turns light in Candlelight).
- * The shades are 1.0's own paper-page colours, verbatim, each in look.test's COLOUR_ALLOWLIST with its 1.0 source:
- *   --bv-shade  rgba(20,14,6,.42)  1.0's .hc-shadow (client/index.html, the hardcover's shadow on the desk);
- *   --bv-light  #fff               1.0's .piv-page background (the print page's paper).
- * A band's strength is the prototype's (book-viewer-proto/index.html 443–486) × SHADOW or CURL, reached by mixing
- * --bv-shade with transparent: the result's alpha is .42 × the mix, so a prototype alpha α × SHADOW is a mix of
- * (α / .42) × SHADOW. --bv-sh and --bv-curl are set on each layer by createLeafStage (the defaults are the prototype's).
+ * Those fixed colours are 1.0's own, verbatim, each in look.test's COLOUR_ALLOWLIST with its 1.0 source (ruling P3):
+ *   --bv-shade       rgba(20,14,6,.42)    .hc-shadow           the fold's and the cover's shade
+ *   --bv-light       #fff                 .piv-page            the paper, the leaf's highlight
+ *   --bv-gutter      rgba(30,20,8,.30)    .hc-gutter           the gutter's shade
+ *   --bv-endpaper    #e9dcc0              .hc-endpaper         the endpaper
+ *   --bv-stack       #efe5d0              .hc-stack            the page block's edges
+ *   --bv-stack-line  rgba(110,90,60,.22)  .hc-stack            their leaves
+ *   --bv-cream       #f8f1e1              .hc-paper-cream      the paper tone
+ *   --bv-dark        rgba(0,0,0,.30)      .hc-hinge            the cover's spine and hinge shade, the reader's shadow
+ *   --bv-bright      rgba(255,255,255,.18) .hc-hinge           the cover's hinge and sheen light
+ *   --bv-black       #000000              .frame-phone .screen Candlelight's dimming (the book × 0.93)
+ *   --bv-cloth       #2b3a55              .hc-cloth            the case when the cover has no art
+ *   --bv-bezel       #2c2c2e              .frame-kindle        the e-reader
+ *   --bv-bezel-edge  #454547              .frame-kindle        its bevel
+ *   --bv-screen      #f6f4ee              .frame-kindle .screen
+ *   --bv-screen-ink  #1c1c1c              .frame-kindle .screen
+ * plus 1.0's case shadows, verbatim (.hc-casebg, both themes). A strength the prototype gives as an alpha is reached by
+ * mixing one of these with transparent (the result's alpha is the colour's × the mix).
  */
 .bv-modal,
 .bv-turning {
@@ -16,9 +28,177 @@
   --bv-light: #fff;
   --bv-paper: var(--bv-light);
 }
+.bv-modal {
+  --bv-gutter: rgba(30,20,8,.30);
+  --bv-endpaper: #e9dcc0;
+  --bv-stack: #efe5d0;
+  --bv-stack-line: rgba(110,90,60,.22);
+  --bv-cream: #f8f1e1;
+  --bv-dark: rgba(0,0,0,.30);
+  --bv-bright: rgba(255,255,255,.18);
+  --bv-black: #000000;
+  --bv-cloth: #2b3a55;
+  --bv-bezel: #2c2c2e;
+  --bv-bezel-edge: #454547;
+  --bv-screen: #f6f4ee;
+  --bv-screen-ink: #1c1c1c;
+  --bv-case: color-mix(in srgb, var(--bv-cloth) 82%, var(--bv-black));
+  --bv-case-shadow: 0 14px 34px rgba(20,14,4,.38), 0 2px 6px rgba(20,14,4,.25);
+  /* the paper's tone (the prototype's 0.35 of its cream, matched with 1.0's cream) and the endpaper, as printed */
+  --bv-tone: color-mix(in srgb, var(--bv-cream) 55%, var(--bv-light));
+  --bv-ep: var(--bv-endpaper);
+  /* the desk: the prototype's radial light, from the studio's tokens */
+  --bv-desk: var(--bg);
+  --bv-desk-edge: color-mix(in srgb, var(--bg) 82%, var(--ink));
+  --bv-book-font: "Literata", "EB Garamond", Georgia, serif;
+}
+:root[data-theme="candlelight"] .bv-modal {
+  --bv-case-shadow: 0 16px 40px rgba(0,0,0,.72), 0 2px 8px rgba(0,0,0,.5);
+  /* Candlelight dims the book to 93% (the book stays the brightest thing on the screen) */
+  --bv-tone: color-mix(in srgb, color-mix(in srgb, var(--bv-cream) 55%, var(--bv-light)) 93%, var(--bv-black));
+  --bv-ep: color-mix(in srgb, var(--bv-endpaper) 93%, var(--bv-black));
+  --bv-screen: color-mix(in srgb, #f6f4ee 93%, var(--bv-black));
+  --bv-desk: color-mix(in srgb, var(--panel-3) 60%, var(--bg));
+  --bv-desk-edge: color-mix(in srgb, var(--bg) 45%, var(--bv-black));
+}
 
-/* The layers sit in the stage's physical coordinates (transform and clip-path), so they run left to right; the pages
-   inside carry their own direction. */
+/* ---------- the dialog: the whole window ---------- */
+.modal-back:has(> .modal.bv-modal) { padding: 0; backdrop-filter: none; background: var(--bv-desk-edge); }
+.modal.bv-modal {
+  position: relative; max-width: none; max-height: none; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0;
+  box-shadow: none; overflow: hidden; background: var(--bv-desk-edge);
+}
+.bv-host { position: absolute; inset: 0; }
+.bv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bv-state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--muted); font-size: 15px; }
+.bv-state p { margin: 0; }
+
+.bv-viewer { position: absolute; inset: 0; overflow: hidden; color: var(--ink); font-family: var(--ui-font); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; outline: none; }
+.bv-viewer.bv-idle, .bv-viewer.bv-idle * { cursor: none !important; }
+.bv-viewer button { font: inherit; color: inherit; }
+.bv-stage { position: absolute; inset: 0; background: radial-gradient(110% 85% at 50% 46%, var(--bv-desk) 0%, var(--bv-desk) 30%, var(--bv-desk-edge) 100%); overflow: hidden; }
+.bv-view { position: absolute; inset: 0; transition: opacity .38s ease; }
+.bv-view.off { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .38s ease, visibility 0s linear .38s; }
+/* everything on the stage is placed by translate from its top-left corner */
+.bv-case, .bv-stack, .bv-cover, .bv-closedshadow, .bv-reader, .bv-screen, .bv-ebflow, .bv-ebhead, .bv-ebfoot, .bv-cv-endpaper, .bv-slot, .bv-spread {
+  position: absolute; top: 0; inset-inline-start: 0;
+}
+
+/* ---------- print ---------- */
+.bv-bookwrap { position: absolute; inset: 0; transition: transform .9s cubic-bezier(.45, .05, .35, 1); }
+.bv-case { border-radius: 4px; background: var(--bv-case); box-shadow: var(--bv-case-shadow); transition: opacity .5s ease .25s; }
+.bv-stack { background-color: var(--bv-stack); background-image: repeating-linear-gradient(90deg, var(--bv-stack-line) 0 1px, transparent 1px 3px); transition: opacity .4s ease .4s; }
+.bv-pages { position: absolute; inset: 0; touch-action: none; }
+.bv-spread { transform-origin: 0 0; }
+.bv-leafroot { position: relative; }
+.bv-slot { overflow: hidden; }
+.bv-fade { position: absolute; inset: 0; pointer-events: none; }
+.bv-warm { position: absolute; top: 0; inset-inline-start: 0; visibility: hidden; pointer-events: none; contain: layout; }
+.bv-sheet { position: relative; overflow: hidden; background: var(--bv-paper); }
+.bv-sheet > .piv-page { box-shadow: none; }
+.bv-tone { position: absolute; inset: 0; background: var(--bv-tone); mix-blend-mode: multiply; pointer-events: none; }
+/* the gutter's shade: .38 × GUTTER (0.6) at the binding, a third of it 30% out, nothing at 15.2% of the page */
+.bv-gutter { position: absolute; top: 0; bottom: 0; width: 15.2%; pointer-events: none; }
+.bv-sheet-lhs > .bv-gutter { inset-inline-end: 0; background: linear-gradient(to left, color-mix(in srgb, var(--bv-gutter) 76%, transparent), color-mix(in srgb, var(--bv-gutter) 22.8%, transparent) 30%, transparent); }
+.bv-sheet-rhs > .bv-gutter { inset-inline-start: 0; background: linear-gradient(to right, color-mix(in srgb, var(--bv-gutter) 76%, transparent), color-mix(in srgb, var(--bv-gutter) 22.8%, transparent) 30%, transparent); }
+.bv-endpaper { position: absolute; inset: 0; background: var(--bv-ep); }
+
+.bv-coverstage { position: absolute; inset: 0; perspective: 2600px; pointer-events: none; }
+.bv-closedshadow { border-radius: 3px; box-shadow: 0 22px 48px color-mix(in srgb, var(--bv-shade) 100%, transparent), 0 3px 8px color-mix(in srgb, var(--bv-shade) 60%, transparent); transition: opacity .45s ease; }
+.bv-cover { transform-style: preserve-3d; transform-origin: 0 50%; transition: transform .9s cubic-bezier(.45, .05, .35, 1); pointer-events: auto; cursor: pointer; }
+.bv-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.bv-cv-front { border-start-start-radius: 1px; border-end-start-radius: 1px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--bv-case); }
+.bv-cv-front img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.bv-cv-typo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6em; padding: 12% 10%; text-align: center; color: var(--bv-stack); font-family: var(--bv-book-font); }
+.bv-cv-title { font-size: 26px; line-height: 1.15; }
+.bv-cv-author { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+.bv-cv-hinge, .bv-cv-spine { position: absolute; top: 0; bottom: 0; }
+.bv-cv-hinge { inset-inline-start: 4%; width: 2.4%; background: linear-gradient(to right, color-mix(in srgb, var(--bv-dark) 73.3%, transparent), color-mix(in srgb, var(--bv-bright) 88.9%, transparent) 55%, color-mix(in srgb, var(--bv-dark) 26.7%, transparent)); }
+.bv-cv-spine { inset-inline-start: 0; width: 4%; background: linear-gradient(to right, color-mix(in srgb, var(--bv-dark) 93.3%, transparent), transparent); }
+.bv-cv-sheen { position: absolute; inset: 0; background: linear-gradient(112deg, color-mix(in srgb, var(--bv-bright) 88.9%, transparent), transparent 42%); }
+.bv-cv-back { transform: rotateY(180deg); background: var(--bv-case); }
+.bv-cv-endpaper { background: var(--bv-ep); }
+.bv-cover:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+
+/* ---------- e-book ---------- */
+.bv-reader { border-radius: 26px; background: linear-gradient(160deg, var(--bv-bezel-edge), var(--bv-bezel) 38%); box-shadow: 0 24px 60px color-mix(in srgb, var(--bv-dark) 100%, transparent), inset 0 1px 0 color-mix(in srgb, var(--bv-bright) 44%, transparent); }
+.bv-screen { overflow: hidden; background: var(--bv-screen); color: var(--bv-screen-ink); border-radius: 3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bv-dark) 83%, transparent); touch-action: none; cursor: default; user-select: none; }
+.bv-ebport { position: absolute; inset: 0; overflow: hidden; }
+.bv-ebflow { column-fill: auto; will-change: transform; }
+.bv-ebhead, .bv-ebfoot { font-family: var(--ui-font); color: color-mix(in srgb, var(--bv-screen-ink) 55%, var(--bv-screen)); display: flex; justify-content: space-between; gap: 1em; pointer-events: none; white-space: nowrap; box-sizing: border-box; }
+.bv-ebhead { justify-content: center; letter-spacing: .14em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; }
+.bv-ebfoot span { overflow: hidden; text-overflow: ellipsis; }
+.bv-ebwait { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--bv-book-font); font-style: italic; color: color-mix(in srgb, var(--bv-screen-ink) 55%, var(--bv-screen)); background: var(--bv-screen); }
+.bv-ebwait[hidden] { display: none; }
+
+/* ---------- chrome ---------- */
+.bv-chrome { position: absolute; inset-inline: 0; z-index: 20; transition: opacity .45s ease, transform .45s ease; }
+.bv-idle .bv-chrome { opacity: 0; pointer-events: none; }
+.bv-idle .bv-top { transform: translateY(-6px); }
+.bv-idle .bv-bottom { transform: translateY(6px); }
+.bv-top { top: 0; height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 18px; }
+.bv-brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1 1 0; }
+.bv-word { font-family: var(--bv-book-font); font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
+.bv-bookname { font-family: var(--bv-book-font); font-style: italic; color: var(--muted); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
+.bv-seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); }
+.bv-seg button { border: 0; background: transparent; padding: 6px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
+.bv-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.bv-seg button:disabled { opacity: .45; cursor: default; }
+.bv-tools { flex: 1 1 0; display: flex; justify-content: flex-end; gap: 6px; }
+.bv-ib { width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; color: var(--ink); padding: 0; }
+.bv-ib:hover { border-color: var(--accent); }
+.bv-ib:disabled { opacity: .45; cursor: default; border-color: var(--line); }
+.bv-ib svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bv-ib.bv-txt { width: auto; padding: 0 11px; font-family: var(--bv-book-font); font-size: 15px; }
+.bv-ib[hidden] { display: none; }
+.bv-viewer :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bv-bottom { bottom: 0; height: 88px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 18px 8px; }
+.bv-scrubwrap { position: relative; flex: 0 1 760px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bv-scrubmeta { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--muted); }
+.bv-where { font-family: var(--bv-book-font); font-style: italic; color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bv-pos { font-family: var(--mono-font); font-size: 12.5px; white-space: nowrap; }
+.bv-scrub { position: relative; height: 22px; cursor: pointer; touch-action: none; }
+.bv-rail { position: absolute; inset-inline: 0; top: 10px; height: 2px; background: var(--line); border-radius: 2px; }
+.bv-fill { position: absolute; inset-inline-start: 0; top: 10px; height: 2px; background: var(--accent); border-radius: 2px; }
+.bv-tick { position: absolute; top: 6px; width: 1px; height: 10px; background: var(--muted); opacity: .55; }
+.bv-tick.bv-tick-part { top: 3px; height: 16px; width: 2px; opacity: .8; background: var(--gold); }
+.bv-thumb { position: absolute; top: 4px; width: 14px; height: 14px; margin-inline-start: -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+.bv-bubble { position: absolute; bottom: 30px; transform: translateX(-50%); background: color-mix(in srgb, var(--panel) 95%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.bv-bubble b { font-family: var(--bv-book-font); font-style: italic; font-weight: 500; }
+.bv-bubble[hidden] { display: none; }
+
+.bv-panel { position: absolute; z-index: 30; background: color-mix(in srgb, var(--panel) 95%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--ink); backdrop-filter: blur(8px); }
+.bv-panel[hidden] { display: none; }
+.bv-toc { inset-inline-start: 16px; top: 68px; bottom: 96px; width: min(360px, calc(100% - 32px)); border-radius: 12px; display: flex; flex-direction: column; }
+.bv-toc h2 { font-family: var(--bv-book-font); font-size: 19px; font-weight: 700; margin: 0; padding: 16px 18px 10px; border-bottom: 1px solid var(--line); }
+.bv-toc ol { list-style: none; margin: 0; padding: 6px 0 10px; overflow: auto; }
+.bv-toc li button { width: 100%; display: flex; gap: 10px; align-items: baseline; border: 0; background: transparent; text-align: start; padding: 7px 18px; cursor: pointer; font-family: var(--bv-book-font); font-size: 15px; }
+.bv-toc li button:hover, .bv-toc li button:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.bv-toc li button .bv-t { flex: 1; }
+.bv-toc li button .bv-n { font-family: var(--mono-font); font-size: 12px; color: var(--muted); }
+.bv-toc li.bv-front button, .bv-toc li.bv-back-matter button { font-size: 13.5px; color: var(--muted); }
+.bv-toc li.bv-part button { font-variant: small-caps; letter-spacing: .06em; color: var(--gold); padding-top: 12px; }
+.bv-toc li.bv-chap button { padding-inline-start: 32px; }
+.bv-toc li.bv-here button { box-shadow: inset 3px 0 0 var(--accent); }
+
+.bv-hint { position: absolute; inset-inline: 0; bottom: 90px; text-align: center; z-index: 15; font-family: var(--bv-book-font); font-style: italic; font-size: 14px; color: var(--muted); pointer-events: none; transition: opacity .6s ease; white-space: nowrap; }
+.bv-hint.bv-gone { opacity: 0; }
+
+@media (max-width: 640px) {
+  .bv-bookname { display: none; }
+  .bv-top { gap: 8px; padding: 0 10px; }
+  .bv-seg button { padding: 6px 10px; }
+  .bv-bottom { padding: 0 10px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bv-bookwrap, .bv-cover, .bv-view, .bv-chrome { transition: none; }
+}
+
+/* ---------- the turning leaf (studio/src/viewer/leaf.ts) ----------
+   A band's strength is the prototype's (index.html 443–486) × SHADOW or CURL; --bv-sh and --bv-curl are set on each
+   layer by createLeafStage (the defaults are the prototype's). The layers sit in the stage's physical coordinates
+   (transform and clip-path), so they run left to right; the pages inside carry their own direction. */
 .bv-turning {
   --bv-sh: .6;
   --bv-curl: .5;
@@ -52,7 +232,6 @@
   height: 100%;
   background: var(--bv-paper);
 }
-
 /* a band: fixed 100 × 100 px, its gradient along x; leaf.ts only moves, turns and scales it */
 .bv-band {
   position: absolute;

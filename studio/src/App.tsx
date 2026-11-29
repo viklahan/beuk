@@ -21,6 +21,7 @@ import './generated/preview.css';
 import './generated/cover.css';
 import './generated/export.css';
 import './styles/export.css';
+import './styles/viewer.css';
 import './generated/local.css';
 import './generated/print.css';
 import './generated/import.css';
