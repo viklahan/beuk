@@ -20,6 +20,10 @@ const COLOUR_ALLOWLIST: { file: string; text: string; why: string }[] = [
   { file: 'styles/notebook.css', text: '#fff', why: "1.0's .rs-pdf: a PDF page frame is white in both themes (the PDF viewer paints its own page)" },
   { file: 'styles/outline.css', text: 'rgba(20,44,52,.08)', why: "1.0's .ol-card shadow, verbatim (1.0 keeps it literal in both themes; no token holds it)" },
   { file: 'styles/outline.css', text: 'rgba(20,44,52,.13)', why: "1.0's .ol-card:hover / .active shadow, verbatim (as above)" },
+  /* the book viewer: the page is paper in both themes, so its light is 1.0's paper-page colours, not theme tokens
+     (--ink turns light in Candlelight); plan preflight ruling P3 */
+  { file: 'styles/viewer.css', text: 'rgba(20,14,6,.42)', why: "1.0's .hc-shadow, verbatim (client/index.html: the hardcover's shadow, literal in Paper): the viewer's fold and gutter shade" },
+  { file: 'styles/viewer.css', text: '#fff', why: "1.0's .piv-page background, verbatim (client/index.html: the print page is white in both themes): the leaf's highlight and plain paper" },
 ];
 
 describe('the look: tokens only, logical properties only (review focus #3, #1)', () => {

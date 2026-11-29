@@ -1,0 +1,86 @@
+/*
+ * The book viewer. Task 1: the turning leaf's layers and its light (studio/src/viewer/leaf.ts). The rest of the
+ * viewer comes with Task 5.
+ *
+ * The page is paper in both themes, so its light does not follow the theme tokens (--ink turns light in Candlelight).
+ * The shades are 1.0's own paper-page colours, verbatim, each in look.test's COLOUR_ALLOWLIST with its 1.0 source:
+ *   --bv-shade  rgba(20,14,6,.42)  1.0's .hc-shadow (client/index.html, the hardcover's shadow on the desk);
+ *   --bv-light  #fff               1.0's .piv-page background (the print page's paper).
+ * A band's strength is the prototype's (book-viewer-proto/index.html 443–486) × SHADOW or CURL, reached by mixing
+ * --bv-shade with transparent: the result's alpha is .42 × the mix, so a prototype alpha α × SHADOW is a mix of
+ * (α / .42) × SHADOW. --bv-sh and --bv-curl are set on each layer by createLeafStage (the defaults are the prototype's).
+ */
+.bv-modal,
+.bv-turning {
+  --bv-shade: rgba(20,14,6,.42);
+  --bv-light: #fff;
+  --bv-paper: var(--bv-light);
+}
+
+/* The layers sit in the stage's physical coordinates (transform and clip-path), so they run left to right; the pages
+   inside carry their own direction. */
+.bv-turning {
+  --bv-sh: .6;
+  --bv-curl: .5;
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  direction: ltr;
+  pointer-events: none;
+}
+.bv-shade-beneath,
+.bv-shade-lift {
+  inset: 0;
+}
+.bv-under,
+.bv-back {
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.bv-back-inner {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 100%;
+}
+.bv-back-inner > .piv-page {
+  box-shadow: none;
+}
+.bv-paper {
+  width: 100%;
+  height: 100%;
+  background: var(--bv-paper);
+}
+
+/* a band: fixed 100 × 100 px, its gradient along x; leaf.ts only moves, turns and scales it */
+.bv-band {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 100px;
+  height: 100px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* the page beneath, where the leaf has lifted: .45 × SHADOW at the fold, to nothing */
+.bv-band-under {
+  background: linear-gradient(to right, color-mix(in srgb, var(--bv-shade) clamp(0%, calc(var(--bv-sh) * 107.143%), 100%), transparent), transparent);
+}
+/* the drop shadow along the fold: .38 × SHADOW (the prototype's shadowColor), over 6 + 22 × SHADOW px */
+.bv-band-drop {
+  background: linear-gradient(to right, color-mix(in srgb, var(--bv-shade) clamp(0%, calc(var(--bv-sh) * 90.476%), 100%), transparent), transparent);
+}
+/* the part still lying flat: .22 × SHADOW at the fold, to nothing */
+.bv-band-lift {
+  background: linear-gradient(to right, color-mix(in srgb, var(--bv-shade) clamp(0%, calc(var(--bv-sh) * 52.381%), 100%), transparent), transparent);
+}
+/* across the bend on the back face: shade .30 × SHADOW, a highlight .20 × CURL at 28%, .05 × CURL at 65%,
+   then the leaf's own slight shade .06 × SHADOW */
+.bv-band-bend {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--bv-shade) clamp(0%, calc(var(--bv-sh) * 71.429%), 100%), transparent) 0%,
+    color-mix(in srgb, var(--bv-light) clamp(0%, calc(var(--bv-curl) * 20%), 100%), transparent) 28%,
+    color-mix(in srgb, var(--bv-light) clamp(0%, calc(var(--bv-curl) * 5%), 100%), transparent) 65%,
+    color-mix(in srgb, var(--bv-shade) clamp(0%, calc(var(--bv-sh) * 14.286%), 100%), transparent) 100%);
+}
