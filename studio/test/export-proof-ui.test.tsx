@@ -302,6 +302,55 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect(document.querySelector('#modalBookViewer .bv-viewer')).toBeNull();
   });
 
+  it('the viewer keeps the focus inside: Shift+Tab from the viewer itself or its first control, Tab from its last, never reach the export screen under it (I3)', async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    await click($('btnProofPrint'));
+    await waitFor(() => expect(viewer()).not.toBeNull(), { timeout: 20_000 });
+    const box = document.querySelector('#modalBookViewer .modal') as HTMLElement;
+    const surface = box.querySelector('.bv-viewer') as HTMLElement;
+    const tab = async (shift: boolean) => {
+      let taken = false;
+      await act(async () => void (taken = !fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab', shiftKey: shift })));
+      return taken;
+    };
+    const { focusablesIn } = await import('../src/shell/Dialog');
+    // the book open: the cover is out of sight, and out of the list
+    await vkey('ArrowRight');
+    await wait(1000);
+    const list = focusablesIn(box);
+    expect(list.length).toBeGreaterThan(3);
+    expect(list.some((el) => el.classList.contains('bv-cover') || !!el.closest('[inert], .bv-ebflow'))).toBe(false);
+    // from the viewer's own surface (where the focus is as it opens)
+    await act(async () => void surface.focus());
+    expect(await tab(true)).toBe(true);
+    expect(box.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(list[list.length - 1]);
+    // from the first control, back to the last
+    await act(async () => void list[0]!.focus());
+    expect(await tab(true)).toBe(true);
+    expect(document.activeElement).toBe(list[list.length - 1]);
+    // from the last, on to the first
+    expect(await tab(false)).toBe(true);
+    expect(document.activeElement).toBe(list[0]);
+  });
+
+  it("a right-to-left book's e-book keeps its direction: every section says dir=\"rtl\" and its language (I2)", async () => {
+    const doc = LANTERN();
+    (doc.meta as Rec).language = 'ar';
+    await studioWith(doc);
+    await openExport();
+    await click($('btnProofRead'));
+    await waitFor(() => expect(viewer()).not.toBeNull(), { timeout: 20_000 });
+    const secs = Array.from(document.querySelectorAll<HTMLElement>('#modalBookViewer .bv-ebflow > section.bv-ebsec'));
+    expect(secs.length).toBeGreaterThan(5);
+    for (const s of secs) {
+      expect(s.getAttribute('dir')).toBe('rtl');
+      expect(s.getAttribute('lang')).toBe('ar');
+    }
+    expect(document.querySelector('#modalBookViewer .bv-ebflow')!.getAttribute('dir')).toBeNull();
+  });
+
   it("1.0's Print Interior View is where it was: the print section's own button opens it, unchanged", async () => {
     await studioWith(LANTERN());
     await openExport();

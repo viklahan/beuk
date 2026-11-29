@@ -210,3 +210,144 @@ describe('the book viewer: the closed cover, the turn, the keys', () => {
     expect(Math.max(...built)).toBeLessThan(10);
   });
 });
+
+/* ---- fix round 1 (review task-1-review.md: I1, I2, I3, M1, M2) ---- */
+const LINKED = '<h1>One</h1><p>See the note<a id="toNote" href="#n1"><sup>1</sup></a> and <a id="ext" href="https://example.org/x">a site</a>.</p>';
+function linkedBook(dir: 'ltr' | 'rtl' = 'ltr', lang = 'en'): ViewerBook {
+  const b = book();
+  b.ebook = {
+    sections: [
+      { id: 's1', title: 'One', kind: 'body', type: 'chapter', body: frag(LINKED) },
+      { id: 's2', title: 'Two', kind: 'body', type: 'chapter', body: frag('<h1>Two</h1><p id="n1">The note.</p><button id="inBook">x</button><span tabindex="0" id="spanTab">y</span>') },
+    ],
+    css: '', lang, dir,
+  };
+  return b;
+}
+/** The e-book on screen, laid out as if 5 pages wide (jsdom lays nothing out: the flow's width and the note's place are
+ *  given), with the reader's own page step. */
+async function ebookOn(b: ViewerBook, pages = 5) {
+  open(b);
+  const flow = modal.querySelector('.bv-ebflow') as HTMLElement;
+  let step = 0;
+  Object.defineProperty(flow, 'scrollWidth', { configurable: true, get: () => pages * step });
+  key('m');
+  step = Number((v!.state() as Record<string, unknown>).ebStep) || 0;
+  await vi.advanceTimersByTimeAsync(200);
+  return { flow, step: Number(st().ebStep) };
+}
+
+describe('fix round 1: the e-book’s links never navigate (I1)', () => {
+  it('an in-book link jumps to its target’s page, by click and by Enter; the address never changes', async () => {
+    const { flow, step } = await ebookOn(linkedBook());
+    expect(st()).toMatchObject({ mode: 'ebook', ebReady: true, ebPages: 5 });
+    const target = flow.querySelector('#n1') as HTMLElement;
+    target.getBoundingClientRect = () => ({ x: 3 * step, y: 0, left: 3 * step, top: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) }) as DOMRect;
+    const before = location.href;
+    const a = flow.querySelector('#toNote') as HTMLAnchorElement;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    a.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(st().ebPage).toBe(3);
+    expect(location.href).toBe(before);
+    key('Home');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(st().ebPage).toBe(0);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    a.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(st().ebPage).toBe(3);
+    expect(location.href).toBe(before);
+  });
+
+  it('a link out of the book does nothing (click or Enter), and says where it goes in its title', async () => {
+    const { flow } = await ebookOn(linkedBook());
+    const before = location.href;
+    const a = flow.querySelector('#ext') as HTMLAnchorElement;
+    expect(a.getAttribute('title')).toBe('https://example.org/x');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    a.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    a.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(st().ebPage).toBe(0);
+    expect(location.href).toBe(before);
+  });
+
+  it('nothing in the reading copy is in the tab order: links, buttons, tabindex elements', async () => {
+    const { flow } = await ebookOn(linkedBook());
+    const all = [...flow.querySelectorAll<HTMLElement>('a[href], area[href], button, input, select, textarea, [tabindex]')];
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    for (const el of all) expect(el.tabIndex, el.id).toBe(-1);
+  });
+});
+
+describe('fix round 1: a right-to-left e-book (I2)', () => {
+  it('each section carries the book’s direction and language; the flow does not, so its pages still count', async () => {
+    const { flow } = await ebookOn(linkedBook('rtl', 'ar'));
+    const secs = [...flow.querySelectorAll<HTMLElement>('.bv-ebsec')];
+    expect(secs.length).toBe(2);
+    for (const s of secs) {
+      expect(s.getAttribute('dir')).toBe('rtl');
+      expect(s.getAttribute('lang')).toBe('ar');
+    }
+    expect(flow.getAttribute('dir')).toBeNull();
+    expect(st()).toMatchObject({ ebReady: true, ebPages: 5 });
+  });
+});
+
+describe('fix round 1: what can take the focus is what can be seen (I3)', () => {
+  it('the cover leaves the tab order once the book is open; the views not shown and the warm pages are inert', async () => {
+    const { focusablesIn } = await import('../src/shell/Dialog');
+    open();
+    expect((modal.querySelector('.bv-cover') as HTMLElement).tabIndex).toBe(0);
+    expect(modal.querySelector('.bv-ebookview')!.hasAttribute('inert')).toBe(true);
+    expect(modal.querySelector('.bv-warm')!.hasAttribute('inert')).toBe(true);
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    expect((modal.querySelector('.bv-cover') as HTMLElement).tabIndex).toBe(-1);
+    expect(focusablesIn(modal).some((el) => el.classList.contains('bv-cover'))).toBe(false);
+    key('m');
+    expect(modal.querySelector('.bv-printview')!.hasAttribute('inert')).toBe(true);
+    expect(modal.querySelector('.bv-ebookview')!.hasAttribute('inert')).toBe(false);
+    for (const el of focusablesIn(modal)) expect(el.closest('[inert]'), el.className).toBeNull();
+  });
+});
+
+describe('fix round 1: M1 and M2', () => {
+  it('M1: a resize (or full screen) while the cover opens leaves the open book centred, not shifted', () => {
+    open();
+    key('ArrowRight');
+    vi.advanceTimersByTime(300);
+    window.dispatchEvent(new Event('resize'));
+    vi.advanceTimersByTime(700);
+    expect(st().open).toBe(true);
+    expect((modal.querySelector('.bv-bookwrap') as HTMLElement).style.getPropertyValue('transform')).toBe('none');
+  });
+
+  it('M2: keys pressed mid-drag (M, Home, End) are not taken, and the release finishes the drag without throwing', () => {
+    open();
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    const pages = modal.querySelector('.bv-pages') as HTMLElement;
+    const pe = (type: string, x: number, y: number) => {
+      const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+      Object.defineProperty(e, 'pointerId', { value: 1 });
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' });
+      pages.dispatchEvent(e);
+    };
+    // the leaf root's own px: the rhs page's outer edge, then a pull to the left
+    const r = (modal.querySelector('.bv-leafroot') as HTMLElement).getBoundingClientRect();
+    pe('pointerdown', r.left + 1, r.top + 1);
+    pe('pointermove', r.left - 40, r.top + 1);
+    expect(st().drag).toBe(true);
+    for (const k of ['m', 'Home', 'End']) expect(key(k), k).toBe(false);
+    expect(st().mode).toBe('print');
+    expect(() => pe('pointerup', r.left - 40, r.top + 1)).not.toThrow();
+    vi.advanceTimersByTime(600);
+    expect(st()).toMatchObject({ turning: false, drag: false, mode: 'print' });
+  });
+});

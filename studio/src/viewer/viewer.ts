@@ -33,7 +33,9 @@ export type PrintBook = {
   pageEl: (i: number, side: 'left' | 'right') => HTMLElement;
 };
 export type EbookSection = { id: string; title: string; kind: string; type: string; body: DocumentFragment };
-export type EbookBook = { sections: EbookSection[]; css: string; lang: string };
+/** `dir` is the book's own direction (1.0's standalone page sets it on its <html>); it goes on each section, never on
+ *  the multicol flow, whose columns (the pages) always run left to right. */
+export type EbookBook = { sections: EbookSection[]; css: string; lang: string; dir?: 'ltr' | 'rtl' };
 export type ViewerBook = { title: string; author: string; trimLabel: string; cover: string | null; print: PrintBook | null; ebook: EbookBook | null };
 export type ViewerEnv = {
   t: (key: string, params?: Record<string, unknown>) => string;
@@ -105,6 +107,12 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     timers.add(id);
     return id;
   };
+  /* one animation frame, cancelled with the viewer (review M4) */
+  const frameIds = new Set<number>();
+  const frameOnce = (fn: () => void) => {
+    const id = requestAnimationFrame(() => { frameIds.delete(id); fn(); });
+    frameIds.add(id);
+  };
   const off: (() => void)[] = [];
   const on = <T extends EventTarget>(target: T, type: string, fn: (e: never) => void, opts?: AddEventListenerOptions | boolean) => {
     target.addEventListener(type, fn as unknown as EventListener, opts);
@@ -128,6 +136,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   const slotL = el('div', 'bv-slot', leafRoot), slotR = el('div', 'bv-slot', leafRoot);
   const warm = el('div', 'bv-warm', pagesEl);
   warm.setAttribute('aria-hidden', 'true');
+  warm.setAttribute('inert', ''); /* pages built ahead, out of sight: never in the tab order */
   const coverStage = el('div', 'bv-coverstage', bookWrap);
   const closedShadow = el('div', 'bv-closedshadow', coverStage);
   const cover = el('div', 'bv-cover', coverStage);
@@ -156,6 +165,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   const cvEndpaper = el('div', 'bv-cv-endpaper', cvBack);
 
   const ebookView = el('div', 'bv-view bv-ebookview off', stageEl);
+  ebookView.setAttribute('inert', '');
   const reader = el('div', 'bv-reader', ebookView);
   const screen = el('div', 'bv-screen', reader);
   screen.setAttribute('role', 'region');
@@ -250,7 +260,8 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   const spine = { x: NW, top: 0, bottom: NH };
   const L = { pw: 0, ph: 0, sq: 0, stack: 0, spineX: 0, top: 0, s: 1, vw: 0, vh: 0, ox: 0, oy: 0, rect: { x: 0, y: 0 } };
   let cur = 0;
-  const book = { open: false, moving: false };
+  /* opening: the cover is swinging open (moving, not yet open): a layout meanwhile places the book where it is going */
+  const book = { open: false, moving: false, opening: false };
   type Anim = { t0: number; dur: number; ease: (x: number) => number; path: (e: number) => Pt; done: () => void };
   type Turn = { active: boolean; dir: Dir; from: number; to: number; G: Pt; P: Pt; base?: Pt; peek: boolean; drag: boolean; queue: Dir | null; corner?: 'top' | 'bottom'; leaving?: boolean; anim?: Anim | null; begun?: boolean };
   let T: Turn = { active: false } as Turn;
@@ -288,7 +299,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     place(cvEndpaper, L.sq, L.sq, L.pw, L.ph);
     placeStacks();
     bookWrap.style.setProperty('transition', 'none');
-    bookWrap.style.setProperty('transform', book.open ? 'none' : 'translateX(' + px(-(L.pw + L.sq) / 2) + ')');
+    bookWrap.style.setProperty('transform', book.open || book.opening ? 'none' : 'translateX(' + px(-(L.pw + L.sq) / 2) + ')');
     void bookWrap.offsetWidth;
     bookWrap.style.removeProperty('transition');
     const r = root.getBoundingClientRect();
@@ -486,9 +497,11 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   function openBook() {
     if (book.open || book.moving || !SPREADS) return;
     book.moving = true;
+    book.opening = true;
     hint(t('bv.hintOpen'), 4200);
     mount(cur);
-    const done = () => { book.moving = false; book.open = true; cover.style.setProperty('visibility', 'hidden'); placeStacks(); syncChrome(); warmAround(cur); };
+    syncFocusables();
+    const done = () => { book.moving = false; book.opening = false; book.open = true; cover.style.setProperty('visibility', 'hidden'); placeStacks(); syncChrome(); syncFocusables(); warmAround(cur); };
     if (reduced()) {
       cover.style.setProperty('transition', 'none');
       bookWrap.style.setProperty('transition', 'none');
@@ -523,15 +536,16 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       bookWrap.style.removeProperty('transition');
       placeStacks();
       syncChrome();
+      syncFocusables();
       return;
     }
     book.moving = true;
     placeStacks();
-    requestAnimationFrame(() => {
+    frameOnce(() => {
       cover.style.setProperty('transform', 'none');
       bookWrap.style.setProperty('transform', 'translateX(' + px(-(L.pw + L.sq) / 2) + ')');
       later(() => closedShadow.style.setProperty('opacity', '1'), 500);
-      later(() => { book.moving = false; placeStacks(); syncChrome(); }, COVER_MS + 20);
+      later(() => { book.moving = false; placeStacks(); syncChrome(); syncFocusables(); }, COVER_MS + 20);
     });
     syncChrome();
   }
@@ -633,6 +647,8 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     down = null;
     pagesEl.style.removeProperty('cursor');
     if (d.dragging === 'swipe') { if (!cancelled && d.dir) turn(d.dir); return; }
+    /* the drag's turn is gone (a resize, a mode switch, the viewer closing): nothing left to release (review M2) */
+    if (d.dragging && !(T.active && T.drag && T.G)) return;
     if (d.dragging) {
       const vx = releaseVelocity(d.samples, e.clientX, performance.now());
       const G2 = mirror(T.G);
@@ -659,6 +675,16 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   on(cover, 'click', () => openBook());
   on(cover, 'keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); openBook(); } });
 
+  /* something is moving, or about to (a pointer is down): the background work waits for it (review I4) */
+  const busy = () => T.active || book.moving || !!F || !!down;
+  /* What can take the focus is what can be seen (review I3): the cover only while it is the closed book on show; the
+     view not shown is inert. */
+  function syncFocusables() {
+    cover.tabIndex = ui.mode === 'print' && !book.open && !book.moving ? 0 : -1;
+    if (ui.mode === 'print') { ebookView.setAttribute('inert', ''); printView.removeAttribute('inert'); }
+    else { printView.setAttribute('inert', ''); ebookView.removeAttribute('inert'); }
+  }
+
   /* ================= the e-book ================= */
   const E = B.ebook;
   const EB = { page: 0, pages: 1, step: 1, starts: [] as number[], ready: false, scale: 1, key: '', pendingPage: null as number | null, W: 0, H: 0, padX: 0 };
@@ -672,17 +698,33 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       '.bv-ebflow .plate-page { height: var(--eb-h); }\n' +
       '.bv-ebflow .cover-page { height: var(--eb-h); display: flex; align-items: center; justify-content: center; }\n' +
       '.bv-ebflow .cover-page img.cover-img { width: auto; max-width: 100%; height: auto; max-height: var(--eb-h); }\n';
+  }
+  /* The reading copy goes into the page only when it is first laid out (review I4: not at open, and in the background
+     only while nothing moves). Each section carries the book's direction and language (review I2): the flow itself has
+     neither, so its columns, the pages, run left to right whatever the book's direction, as ebPlace and the paging
+     assume. Nothing in it is in the tab order, and its links never navigate (review I1, see activateLink). */
+  let flowBuilt = false;
+  function ensureFlow() {
+    if (flowBuilt || !E) return;
+    flowBuilt = true;
     E.sections.forEach((s, i) => {
       const sec = el('section', 'bv-ebsec', flow);
       sec.setAttribute('data-i', String(i));
+      sec.setAttribute('dir', E.dir === 'rtl' ? 'rtl' : 'ltr');
+      sec.setAttribute('lang', E.lang || 'en');
       sec.appendChild(s.body);
     });
-    flow.setAttribute('lang', E.lang || 'en');
+    for (const x of flow.querySelectorAll<HTMLElement>('a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable]')) x.tabIndex = -1;
+    for (const a of flow.querySelectorAll<HTMLElement>('a[href], area[href]')) {
+      const href = (a.getAttribute('href') || '').trim();
+      if (href && !href.startsWith('#') && !a.hasAttribute('title')) a.setAttribute('title', href);
+    }
   }
   ebHead.textContent = B.title;
   let ebJob = 0;
   function layoutEbook(): Promise<void> {
     if (!E) return Promise.resolve();
+    ensureFlow();
     const vw = root.clientWidth, vh = root.clientHeight;
     const z = ebookFrame(vw, vh);
     place(reader, Math.round((vw - z.devW) / 2), Math.round(z.TOP + (z.availH - z.devH) / 2), Math.round(z.devW), Math.round(z.devH));
@@ -717,8 +759,17 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     return Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))))
       .then(() => (document.fonts ? document.fonts.ready : undefined))
       .then(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
-      .then(() => {
-        if (job !== ebJob || destroyed) return;
+      .then(() => new Promise<void>((done) => {
+        /* the measuring pass reads the flow's layout: never while the print book is moving (review I4) */
+        const measure = () => {
+          if (job !== ebJob || destroyed) return done();
+          if (ui.mode !== 'ebook' && busy()) { later(measure, 120); return; }
+          measureFlow();
+          done();
+        };
+        measure();
+      }));
+    function measureFlow() {
         const fr = flow.getBoundingClientRect();
         EB.pages = ebookPageCount(flow.scrollWidth, padX, EB.step);
         EB.starts = [...flow.querySelectorAll('.bv-ebsec')].map((s) => ebookPageAt(s.getBoundingClientRect().left - fr.left, EB.step, EB.pages));
@@ -730,7 +781,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
         syncChrome();
         buildTicks();
         buildToc();
-      });
+    }
   }
   function ebPlace(animate: boolean) {
     const x = -EB.page * EB.step;
@@ -750,12 +801,41 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     syncChrome();
   }
   const ebSection = (p: number) => ebookSectionAt(EB.starts, p);
+  /* Links in the reading copy never navigate (review I1): an in-book link (#id) turns the reader to its target's page;
+     any other link does nothing here (its title says where it goes). */
+  const linkAt = (n: EventTarget | null): HTMLElement | null => {
+    const x = n as Element | null;
+    const a = x && typeof x.closest === 'function' ? (x.closest('a[href], area[href]') as HTMLElement | null) : null;
+    return a && flow.contains(a) ? a : null;
+  };
+  function activateLink(a: HTMLElement) {
+    const href = (a.getAttribute('href') || '').trim();
+    if (!href.startsWith('#') || href.length < 2 || !EB.ready) return;
+    let id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* as written */ }
+    const target = [...flow.querySelectorAll<HTMLElement>('[id]')].find((x) => x.id === id) || [...flow.querySelectorAll<HTMLElement>('a[name]')].find((x) => x.getAttribute('name') === id);
+    if (!target) return;
+    const p = ebookPageAt(target.getBoundingClientRect().left - flow.getBoundingClientRect().left, EB.step, EB.pages);
+    ebGo(p, Math.abs(p - EB.page) > 1 ? 'fade' : undefined);
+  }
+  on(flow, 'click', (e: MouseEvent) => {
+    const a = linkAt(e.target);
+    if (!a) return;
+    e.preventDefault();
+    activateLink(a);
+  });
+  on(flow, 'auxclick', (e: MouseEvent) => { if (linkAt(e.target)) e.preventDefault(); });
+  /* the boxes the reader and the book sit in are clipped, never scrolled: a focus or a find in page scrolling one would
+     leave the wrong page in view, so any scroll is put back at once */
+  for (const box of [root, stageEl, printView, bookWrap, pagesEl, ebookView, reader, screen, ebPort]) {
+    on(box, 'scroll', () => { if (box.scrollLeft || box.scrollTop) { box.scrollLeft = 0; box.scrollTop = 0; } });
+  }
   /* e-book pointer: tap zones and a finger-follow slide */
-  let ebDown: { x: number; y: number; id: number; drag: boolean; samples: Sample[] } | null = null;
+  let ebDown: { x: number; y: number; id: number; drag: boolean; samples: Sample[]; link: HTMLElement | null } | null = null;
   on(screen, 'pointerdown', (e: PointerEvent) => {
     if (!EB.ready) return;
     try { screen.setPointerCapture(e.pointerId); } catch { /* jsdom */ }
-    ebDown = { x: e.clientX, y: e.clientY, id: e.pointerId, drag: false, samples: [{ x: e.clientX, t: performance.now() }] };
+    ebDown = { x: e.clientX, y: e.clientY, id: e.pointerId, drag: false, samples: [{ x: e.clientX, t: performance.now() }], link: linkAt(e.target) };
   });
   on(screen, 'pointermove', (e: PointerEvent) => {
     if (!ebDown || e.pointerId !== ebDown.id) return;
@@ -780,6 +860,9 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       return;
     }
     if (cancelled) return;
+    /* a tap on a link is the link's, not a page turn (with the pointer captured, the browser may send the click to the
+       screen rather than the link, so the tap itself follows it) */
+    if (d.link) { activateLink(d.link); return; }
     const r = screen.getBoundingClientRect();
     ebGo(EB.page + ebookTap(r.width ? (d.x - r.left) / r.width : 0.5));
   }
@@ -968,6 +1051,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       }
     }
     root.setAttribute('data-mode', ui.mode);
+    syncFocusables();
     mPrint.setAttribute('aria-pressed', String(ui.mode === 'print'));
     mEbook.setAttribute('aria-pressed', String(ui.mode === 'ebook'));
     fontDown.hidden = fontUp.hidden = ui.mode !== 'ebook';
@@ -1026,6 +1110,11 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       if (!toc.hidden) { e.preventDefault(); showToc(false); }
       return; /* otherwise the dialog closes */
     }
+    /* Enter on a link in the reading copy: the link's, never the browser's navigation (review I1) */
+    const link = e.key === 'Enter' ? linkAt(at) : null;
+    if (link) { e.preventDefault(); activateLink(link); return; }
+    /* while a pointer is down (a drag), the reading keys wait for it (review M2) */
+    if (down || ebDown) return;
     /* Space and Enter on a button press it, as everywhere */
     if ((e.key === ' ' || e.key === 'Enter') && at && (at.tagName === 'BUTTON' || at.getAttribute('role') === 'button')) return;
     const a = viewerKey(e, ui.mode === 'print' && !book.open);
@@ -1103,11 +1192,18 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   if (!PB && E) setMode('ebook');
   buildTicks();
   buildToc();
+  syncFocusables();
   syncChrome();
   wake();
   try { root.focus({ preventScroll: true }); } catch { /* jsdom */ }
   /* the reading copy is laid out in the background so the switch is instant */
-  later(() => { if (!destroyed && ui.mode !== 'ebook') void layoutEbook(); }, 600);
+  /* (review I4: only while nothing moves; retried until then) */
+  const idleLayout = () => {
+    if (destroyed || ui.mode === 'ebook') return;
+    if (busy()) { later(idleLayout, 250); return; }
+    void layoutEbook();
+  };
+  later(idleLayout, 600);
   if (SPREADS) warmAround(0);
 
   return {
@@ -1116,6 +1212,8 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       for (const id of timers) clearTimeout(id);
+      for (const id of frameIds) cancelAnimationFrame(id);
+      frameIds.clear();
       timers.clear();
       for (const f of off) f();
       ro?.disconnect();
@@ -1128,7 +1226,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     setMode,
     state: () => ({
       mode: ui.mode, open: book.open, moving: book.moving, spread: cur, spreads: SPREADS, turning: T.active, peek: !!T.peek, drag: !!T.drag, fading: !!F,
-      ebPage: EB.page, ebPages: EB.pages, ebReady: EB.ready, toc: !toc.hidden, idle: root.classList.contains('bv-idle'),
+      ebPage: EB.page, ebPages: EB.pages, ebReady: EB.ready, ebStep: EB.step, toc: !toc.hidden, idle: root.classList.contains('bv-idle'),
       pos: posEl.textContent, where: whereEl.textContent,
     }),
   };

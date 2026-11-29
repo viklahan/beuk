@@ -77,7 +77,9 @@ function ebookBook(): { book: EbookBook | null; title: string; author: string; c
       });
       const css = cleanBookCss(String(c.api.buildBookCss('.bv-ebflow')), '.bv-ebflow').css;
       const lang = str(meta.language) || 'en';
-      return { book: { sections, css, lang }, title, author, cover };
+      // the book's direction, as the standalone page sets it on its <html> (1.0's bookDirAttr): it goes on each section
+      const dir: 'ltr' | 'rtl' = (doc.documentElement.getAttribute('dir') || '').trim().toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
+      return { book: { sections, css, lang, dir }, title, author, cover };
     }) ?? null
   );
 }
@@ -88,12 +90,9 @@ export async function loadViewerBook(untitled: string): Promise<ViewerBook | nul
   await loadPrint();
   const eb = ebookBook();
   if (!eb) return null;
-  /* The pagination depends on the book's typefaces. 1.0's view builds at once and builds again when
-     document.fonts.ready resolves; the viewer measures once to ask for the faces, waits for them, and only then builds
-     the model it shows, so it never shows a count about to change. (Measured 2026-11-29, headless: in one session the
-     viewer and the print seam give the same count, every time; across sessions 2.0's own count of the sample was 121,
-     122 or 123, and 1.0's page 122. Why it varies between sessions is not known: not explained by this wait.) */
-  printRun((pc) => pc.api.buildPrintViewModel());
+  /* The model is built once (review I4), after the typefaces already asked for have arrived. (Measured 2026-11-29,
+     headless: in one session the viewer and the print seam give the same page count every time; across sessions 2.0's
+     own count of the sample was 121, 122 or 123, and 1.0's page 122. Why it varies is not known.) */
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) await document.fonts.ready;
   const pr = printBook();
   return { title: eb.title || untitled, author: eb.author, trimLabel: pr ? pr.trimLabel : '', cover: eb.cover, print: pr ? pr.book : null, ebook: eb.book };
