@@ -639,7 +639,7 @@ describe('Task 8 (R34, R35b): the EPUB export and the import while a chapter is 
     await waitFor(() => expect(toasts().some((x) => x.includes(offline))).toBe(true));
   }, 60_000);
 
-  it('Import Document while the chapter is on its way: nothing imported, nothing asked, the reason said', async () => {
+  it('Import Document while the chapter is on its way (and stays so): nothing imported, nothing asked, the reason said', async () => {
     await openStudio(BOOK());
     await waitFor(() => expect(document.getElementById('btnImport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
     const y = spine();
@@ -649,7 +649,8 @@ describe('Task 8 (R34, R35b): the EPUB export and the import while a chapter is 
     const input = document.getElementById('fileInput') as HTMLInputElement;
     Object.defineProperty(input, 'files', { configurable: true, value: [new File(['# Elsewhere\n\nA manuscript from a file.'], 'elsewhere.md', { type: 'text/markdown' })] });
     await act(async () => void fireEvent.change(input));
-    await waitFor(() => expect(toasts().some((x) => x.includes(waitSaid))).toBe(true));
+    // (the import first waits a few seconds for the chapter, import.ts deskSettled; it never comes here)
+    await waitFor(() => expect(toasts().some((x) => x.includes(waitSaid))).toBe(true), { timeout: 8000 });
     expect(document.body.textContent).not.toContain(E['import.replaceTitle']);
     expect(JSON.stringify(exportBook(y, { pending: 'mark' }))).toBe(before);
   }, 60_000);

@@ -9,6 +9,7 @@ import { deskIsUntouchedSample, sampleArrival, sampleLoaded } from '../sample/sa
 import { carry, idsOk, writeBook } from '../structure/structure';
 import { styleSettle } from '../style/session';
 import { arrivingRefusal } from '../book/notArrived';
+import { allTextArrived } from '../book/store';
 import markup from '../generated/import-markup.json';
 
 /* Step 5 wave 6 (inventory G1, G2): the import — 1.0's own code, on 1.0's state of the open book.
@@ -194,6 +195,15 @@ export class ImportWaits extends Error {
     this.name = 'ImportWaits';
     this.userMessage = message;
   }
+}
+
+/** Settles once the desk names a book whose chapters are all here in this tab, or after `ms`. Right after a whole-book
+ *  write the desk still names the book it replaced (closed, its chapters gone with it) until the new book is drawn; a
+ *  chapter on its way from another tab usually arrives within moments. After `ms` the import's own refusal
+ *  (ImportWaits) says why. */
+export async function deskSettled(ms = 3000): Promise<void> {
+  const t0 = Date.now();
+  while (desk.ydoc && !allTextArrived(desk.ydoc) && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 10));
 }
 
 /** Open an import session on the open book (re-entrant: inside one, the same session). Null without a book, a closure
@@ -430,6 +440,7 @@ export async function importWire(): Promise<Closure> {
         // a whole-book write still in flight (an import before this one): this import waits for its new book, and its
         // confirm then asks over that book (V's ruling 2026-11-04: nothing of the first is lost)
         while (importPending()) await importPending();
+        await deskSettled();
         const wrapped = Object.assign(() => importRun(() => run()), run.raw !== undefined ? { raw: run.raw } : {});
         return wrapped;
       })(),

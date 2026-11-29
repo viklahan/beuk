@@ -13,7 +13,7 @@ import { StackEntry, useConfirm } from '../shell/Dialog';
 import { guardRoots } from '../style/session';
 import { desk } from '../environment/page';
 import { allTextArrived, whenAllArrived } from '../book/store';
-import { ImportWaits, importBegin, importPending, importRun, importUi, importWire } from './import';
+import { ImportWaits, deskSettled, importBegin, importPending, importRun, importUi, importWire } from './import';
 
 /** A chapter of the open book has not arrived in this tab (an import session would refuse: ImportWaits). */
 const importWaits = (): boolean => !!desk.ydoc && !allTextArrived(desk.ydoc);
@@ -54,7 +54,10 @@ function importGuard(root: HTMLElement): () => void {
     setTimeout(() => {
       const p = importPending();
       if (p) return void p.finally(replay);
-      for (const f of held.splice(0)) f();
+      // (and the desk names the new book: drawn a moment after the write)
+      void deskSettled().then(() => {
+        for (const f of held.splice(0)) f();
+      });
     }, 0);
   };
   for (const type of EVENTS) {
