@@ -415,3 +415,88 @@ describe('R39: Goals and Insights draw themselves again the moment the missing c
     }, 60_000);
   }
 });
+
+describe('R41: Goals draws from what is here, but every write waits for every chapter (then is done)', () => {
+  const GOAL_BOOK = (): Rec => ({ ...BOOK(), goals: { project: 50000, deadline: '2030-06-01' } });
+  /** The book's total words as 1.0 counts them, read strictly (every chapter here). */
+  async function wholeTotal(y: Y.Doc): Promise<number> {
+    const { loadClosure, bookState } = await import('../src/closure/index');
+    const c = await loadClosure();
+    const keep = c.getState();
+    c.setState(bookState(c, y).state);
+    const n = c.api.bookTotalWords() as number;
+    c.setState(keep);
+    return n;
+  }
+  const goals = (y: Y.Doc) => getMetaValue(y, 'goals') as Rec;
+  const waitSaid = (what: string) => E['next.goalsWait'].replace('{what}', what);
+  const AFAR = { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab, seven of them here.' };
+
+  it("opening the room takes no start count from a partial book; the moment the chapter arrives it is taken from the whole", async () => {
+    await openStudio(GOAL_BOOK());
+    const y = spine();
+    const { key, body } = otherTabAddsChapter(y, AFAR);
+    await settle(50);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnGoals')!);
+    });
+    await waitFor(() => expect(document.getElementById('goalDeadlineInput')).not.toBeNull(), { timeout: 10_000 });
+    await settle(200);
+    expect(goals(y).start).toBeUndefined(); // nothing written while the chapter is on its way
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await waitFor(() => expect(goals(y).start).toBeDefined(), { timeout: 5_000 });
+    expect((goals(y).start as Rec).w).toBe(await wholeTotal(y));
+  }, 60_000);
+
+  it('a deadline changed while a chapter is arriving waits (said), then is written with the start count of the whole book', async () => {
+    const book = GOAL_BOOK();
+    book.goals = { project: 50000 }; // no deadline yet: opening writes nothing
+    await openStudio(book);
+    const y = spine();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnGoals')!);
+    });
+    await waitFor(() => expect(document.getElementById('goalDeadlineInput')).not.toBeNull(), { timeout: 10_000 });
+    await settle(200);
+    const { key, body } = otherTabAddsChapter(y, AFAR);
+    await settle(50);
+    const dl = document.getElementById('goalDeadlineInput') as HTMLInputElement;
+    await act(async () => {
+      dl.value = '2030-06-01';
+      fireEvent.change(dl);
+    });
+    await settle(50);
+    expect(toasts()).toContain(waitSaid('From Afar'));
+    expect(goals(y).deadline || '').toBe(''); // not written while the chapter is on its way
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await waitFor(() => expect(goals(y).deadline).toBe('2030-06-01'), { timeout: 5_000 });
+    expect((goals(y).start as Rec).w).toBe(await wholeTotal(y));
+  }, 60_000);
+
+  it("Clear tracking while a chapter is arriving waits (said; no confirm yet); once it arrives it asks, and the new baseline is the whole book's total", async () => {
+    await openStudio(GOAL_BOOK());
+    const y = spine();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnGoals')!);
+    });
+    await waitFor(() => expect(document.getElementById('btnGoalClearData')).not.toBeNull(), { timeout: 10_000 });
+    await settle(200);
+    const { key, body } = otherTabAddsChapter(y, AFAR);
+    await settle(50);
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnGoalClearData')!);
+    });
+    await settle(50);
+    expect(toasts()).toContain(waitSaid('From Afar'));
+    expect(document.getElementById('btnConfirmYes')).toBeNull();
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await waitFor(() => expect(document.getElementById('btnConfirmYes')).not.toBeNull(), { timeout: 5_000 });
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnConfirmYes')!);
+    });
+    await settle(100);
+    const { loadClosure } = await import('../src/closure/index');
+    const c = await loadClosure();
+    expect((c.vars.wlog as { base: number }).base).toBe(await wholeTotal(y));
+  }, 60_000);
+});

@@ -854,6 +854,19 @@ export function allTextArrived(spine: Y.Doc): boolean {
   return sectionKeys(spine).every((k) => textArrived(spine, k));
 }
 
+/** Settles the moment every chapter's text has arrived on this tab (at once when it has): R41's deferred writes. A
+ *  book that closes first leaves it waiting (its caller checks the book is still the one it meant). */
+export function whenAllArrived(spine: Y.Doc): Promise<void> {
+  if (allTextArrived(spine)) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const off = watchBook(spine, () => {
+      if (!allTextArrived(spine)) return;
+      off();
+      resolve();
+    });
+  });
+}
+
 /** The book of `spine` for DISPLAY only (R35a): book-format v1, except that a chapter whose text has not arrived in
  *  this tab comes back with its fields, no content, and `pending: true` (exportBook's 'mark'). Never a copy that
  *  leaves the tab (that is exportOf), never written back. */

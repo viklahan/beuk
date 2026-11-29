@@ -3,6 +3,8 @@ import type * as Y from 'yjs';
 import { useBook } from '../book/BookProvider';
 import { ArrivingNote } from '../book/ArrivingNote';
 import { useAllArrived } from '../book/hooks';
+import { arrivingWhat } from '../book/notArrived';
+import { allTextArrived, whenAllArrived } from '../book/store';
 import { closureIfLoaded, loadClosure, structEnv, writeEnv, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog, useConfirm } from '../shell/Dialog';
@@ -143,7 +145,7 @@ const closestIn = (e: Event, sel: string) => {
 
 /** 1.0's openGoals and initGoals / initGoalRoad, on the room just drawn. */
 function GoalsWiring() {
-  const { lang } = useLocale();
+  const { lang, t } = useLocale();
   const bk = useBook();
   const ydoc = bk.book?.ydoc ?? null;
   const confirm = useConfirm();
@@ -162,7 +164,7 @@ function GoalsWiring() {
     if (!drawnPartial.current || !ydoc) return;
     drawnPartial.current = false;
     const c = closureIfLoaded();
-    if (c) goalsRun(c, ydoc, () => c.api.goalsRenderRoom());
+    if (c) goalsRun(c, ydoc, () => c.api.goalsRenderRoom(), { draw: true });
   }, [allHere, ydoc]);
 
   useLayoutEffect(() => {
@@ -177,22 +179,51 @@ function GoalsWiring() {
     const wire = (c: Closure) => {
       if (!alive) return;
       const y: Y.Doc = ydoc;
+      /* R41: a draw reads for display (the chapters that are here) and is never written; a write (a start count, a
+         goal, the deadline, the writing days, Clear tracking) reads strictly, so while a chapter's text has not arrived
+         in this tab it waits, said once (next.goalsWait), and is done the moment the chapter arrives */
       const run = <T,>(fn: () => T): T => goalsRun(c, y, fn);
+      const draw = <T,>(fn: () => T): T => goalsRun(c, y, fn, { draw: true });
+      const write = (fn: () => unknown): void => {
+        const what = arrivingWhat(y, t);
+        if (what === null) return void run(fn);
+        live.current.toast(t('next.goalsWait', { what }), 'Target');
+        void whenAllArrived(y).then(() => {
+          if (alive) run(fn);
+        });
+      };
       // 1.0's calm confirm and toast for Clear tracking data
       writeEnv.confirm = (o) => live.current.confirm(o as never);
       const a = c.api;
       // openGoals
       c.vars.goalCalCursor = null;
-      run(() => {
-        a.goalEnsureStart();
-        a.syncGoalInputs();
-        a.renderGoalCalendar();
-        a.goalsRenderRoom();
-      });
+      if (allTextArrived(y)) {
+        run(() => {
+          a.goalEnsureStart();
+          a.syncGoalInputs();
+          a.renderGoalCalendar();
+          a.goalsRenderRoom();
+        });
+      } else {
+        // drawn from what is here (the room's partial note says so); the start count (goalEnsureStart, a write) is taken
+        // the moment every chapter has arrived, from the whole book
+        draw(() => {
+          a.syncGoalInputs();
+          a.renderGoalCalendar();
+          a.goalsRenderRoom();
+        });
+        void whenAllArrived(y).then(() => {
+          if (alive)
+            run(() => {
+              a.goalEnsureStart();
+              a.goalsRenderRoom();
+            });
+        });
+      }
       const box = $('modalGoals')?.querySelector('.modal');
       if (box) box.scrollTop = 0;
       // initGoals
-      ['goalDailyInput', 'goalProjectInput', 'goalDeadlineInput'].forEach((id) => on($(id), 'change', () => run(() => a.commitGoals())));
+      ['goalDailyInput', 'goalProjectInput', 'goalDeadlineInput'].forEach((id) => on($(id), 'change', () => write(() => a.commitGoals())));
       on(document.querySelector('#modalGoals .goal-form'), 'click', (e) => {
         const b = closestIn(e, '[data-gclear]');
         if (!b) return;
@@ -200,7 +231,7 @@ function GoalsWiring() {
         const el = $(which === 'daily' ? 'goalDailyInput' : which === 'project' ? 'goalProjectInput' : 'goalDeadlineInput') as HTMLInputElement | null;
         if (el) {
           el.value = '';
-          run(() => a.commitGoals());
+          write(() => a.commitGoals());
         }
       });
       const daysWrap = $('goalDays');
@@ -208,7 +239,7 @@ function GoalsWiring() {
         const b = closestIn(e, '[data-gday]');
         if (!b || !daysWrap) return;
         const dow = parseInt(b.getAttribute('data-gday') || '', 10);
-        run(() => {
+        write(() => {
           const days = a.goalDays(a.normalizeGoals(c.getState().goals)).slice();
           days[dow] = days[dow] ? 0 : 1;
           if (!days.some(Boolean)) return; // at least one writing day stays
@@ -216,29 +247,32 @@ function GoalsWiring() {
         });
         (daysWrap.querySelector('[data-gday="' + dow + '"]') as HTMLElement | null)?.focus();
       });
-      on($('tglGoalDlDay'), 'click', () => run(() => a.goalsApply({ dlDay: !a.normalizeGoals(c.getState().goals).dlDay })));
+      on($('tglGoalDlDay'), 'click', () => write(() => a.goalsApply({ dlDay: !a.normalizeGoals(c.getState().goals).dlDay })));
       on($('tglGoalAuto'), 'click', () =>
-        run(() => {
+        write(() => {
           const g = a.normalizeGoals(c.getState().goals);
           if (!g.project || !g.deadline) return;
           a.goalsApply({ auto: !g.auto });
         }),
       );
-      on($('tglGoalJustWrite'), 'click', () => run(() => a.goalSetJustWrite(!a.goalJustWrite())));
-      on($('btnGoalClearData'), 'click', () => {
-        // 1.0's goalAskClearTracking: its calm confirm, then its toast (goals.cleared, the target icon)
-        const keep = structEnv.toast;
-        structEnv.toast = (msg) => live.current.toast(msg, 'Target');
-        void Promise.resolve(run(() => a.goalAskClearTracking())).finally(() => {
-          structEnv.toast = keep;
-        });
-      });
+      on($('tglGoalJustWrite'), 'click', () => write(() => a.goalSetJustWrite(!a.goalJustWrite())));
+      on($('btnGoalClearData'), 'click', () =>
+        // 1.0's goalAskClearTracking: its calm confirm, then its toast (goals.cleared, the target icon); a write (the new
+        // baseline is the book's total): it waits for every chapter (R41)
+        write(() => {
+          const keep = structEnv.toast;
+          structEnv.toast = (msg) => live.current.toast(msg, 'Target');
+          return Promise.resolve(run(() => a.goalAskClearTracking())).finally(() => {
+            structEnv.toast = keep;
+          });
+        }),
+      );
       const kept = $('goalKept');
       on(kept, 'click', (e) => {
         const b = closestIn(e, '[data-kperiod]');
         if (!b || !kept) return;
         c.vars.goalKeptPeriod = b.getAttribute('data-kperiod') || 'today';
-        run(() => a.renderGoalKept());
+        draw(() => a.renderGoalKept());
         (kept.querySelector('[data-kperiod="' + c.vars.goalKeptPeriod + '"]') as HTMLElement | null)?.focus();
       });
       const cal = $('goalCal');
@@ -252,7 +286,7 @@ function GoalsWiring() {
           cur = new Date(n.getFullYear(), n.getMonth(), 1);
         }
         c.vars.goalCalCursor = new Date(cur.getFullYear(), cur.getMonth() + step, 1);
-        run(() => a.renderGoalCalendar());
+        draw(() => a.renderGoalCalendar());
       });
       // initGoalRoad
       const host = $('goalRoad');
@@ -306,7 +340,7 @@ function GoalsWiring() {
             const s = rs();
             if (!s.model) return;
             const w = host.clientWidth;
-            if (w && Math.abs(w - s.width) > 4) run(() => a.renderGoalRoad());
+            if (w && Math.abs(w - s.width) > 4) draw(() => a.renderGoalRoad());
           });
           ro.observe(host);
           off.push(() => ro.disconnect());

@@ -1,6 +1,7 @@
 import type * as Y from 'yjs';
 import { bookState, closureIfLoaded, cloudFacts, writeEnv, type Closure } from '../closure/index';
 import { setMeta } from '../book/hooks';
+import { whenAllArrived } from '../book/store';
 import { placeKey } from '../notebook/notebook';
 
 /* Step 5 wave 3a, task 1 (inventory C2): goals, the streak, the writing log, the Road so far and just-write.
@@ -24,10 +25,12 @@ import { placeKey } from '../notebook/notebook';
 /** 1.0's goals code on the open book: `fn` runs on 1.0's state of it; if 1.0 called noteBookEdited, state.goals is
  *  written to the book. A promise (Clear tracking data asks first) keeps the hook until it settles; 1.0's state is
  *  rebuilt from the book when the confirm answers, so the edit lands on the book as it is then. */
-export function goalsRun<T>(c: Closure, ydoc: Y.Doc, fn: () => T): T {
-  // a display read (R35c): goals count the chapters that are here (GoalsDialog says when that is partial); 1.0 writes
-  // only state.goals back, never a section
-  bookState(c, ydoc, { display: true });
+export function goalsRun<T>(c: Closure, ydoc: Y.Doc, fn: () => T, opts: { draw?: boolean } = {}): T {
+  /* R41. `draw`: a display read (the chapters that are here; GoalsDialog says when that is partial) — for drawing only:
+     nothing 1.0 notes as edited in it is written. Otherwise (every write: a start count, a deadline, Clear tracking)
+     the read is strict: the caller has waited for every chapter (GoalsDialog), and a confirm that answers while one
+     is arriving waits for it before 1.0 goes on, so no count is ever taken from a book missing a chapter. */
+  bookState(c, ydoc, opts.draw ? { display: true } : {});
   let edited = false;
   const prevEdited = writeEnv.noteBookEdited;
   const prevConfirm = writeEnv.confirm;
@@ -36,14 +39,19 @@ export function goalsRun<T>(c: Closure, ydoc: Y.Doc, fn: () => T): T {
   };
   const confirmOuter = prevConfirm;
   writeEnv.confirm = (o) =>
-    Promise.resolve(confirmOuter(o)).then((r) => {
-      bookState(c, ydoc, { display: true });
-      return r;
-    });
+    Promise.resolve(confirmOuter(o))
+      .then(async (r) => {
+        if (!opts.draw) await whenAllArrived(ydoc);
+        return r;
+      })
+      .then((r) => {
+        bookState(c, ydoc, opts.draw ? { display: true } : {});
+        return r;
+      });
   const done = () => {
     writeEnv.noteBookEdited = prevEdited;
     writeEnv.confirm = prevConfirm;
-    if (edited) {
+    if (edited && !opts.draw) {
       // a book without a goals key (1.0 always writes one): it goes where serializeBook writes it
       ydoc.transact(() => {
         placeKey(ydoc, 'goals');
