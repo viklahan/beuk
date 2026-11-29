@@ -5717,3 +5717,28 @@ table.** "Shelf copy" follows `next.shelfWaits`.
 - **zh-Hans** 简体中文: `本书全部到达这个标签页后，你的目标就会保存：{what}。`
 - **hi** हिन्दी: `जैसे ही यह पूरी किताब इस टैब में पहुँचेगी, आपके लक्ष्य सेव हो जाएँगे: {what}।`
 - **mr** मराठी: `हे संपूर्ण पुस्तक या टॅबमध्ये पोहोचताच तुमची उद्दिष्टे सेव्ह होतील: {what}.`
+
+### Fix round 5: 1 more key (2026-11-28)
+
+Ruling R44. `next.goalsNotSaved`: a Goals change that waited for a chapter (`next.goalsWait`) and was never written,
+because its book closed or a newer generation replaced it before all of its chapters arrived in this tab. Same place as
+the keys above (after `next.goalsWait`). **English is Claude's wording; 14 UNSIGNED drafts, generated with this list from
+one table.** The quotes around the title follow each language's `shelf.removeAria` (Japanese 「」, Chinese 《》).
+
+#### `next.goalsNotSaved`
+
+- **en** (source): The change to your goals for “{title}” was not saved: the book closed before all of it had arrived in this tab.
+- **es** Español: `El cambio en tus metas de «{title}» no se guardó: el libro se cerró antes de que llegara entero a esta pestaña.`
+- **fr** Français: `La modification de vos objectifs pour « {title} » n’a pas été enregistrée : le livre a été fermé avant d’être arrivé en entier dans cet onglet.`
+- **de** Deutsch: `Die Änderung Ihrer Ziele für „{title}“ wurde nicht gespeichert: Das Buch wurde geschlossen, bevor es ganz in diesem Tab angekommen war.`
+- **it** Italiano: `La modifica ai tuoi obiettivi per «{title}» non è stata salvata: il libro è stato chiuso prima di arrivare per intero in questa scheda.`
+- **pt** Português: `A alteração aos seus objetivos de «{title}» não foi guardada: o livro foi fechado antes de chegar todo a este separador.`
+- **nl** Nederlands: `De wijziging van uw doelen voor ‘{title}’ is niet opgeslagen: het boek werd gesloten voordat het helemaal in dit tabblad was aangekomen.`
+- **pl** Polski: `Zmiana celów dla „{title}” nie została zapisana: książkę zamknięto, zanim cała dotarła do tej karty.`
+- **ru** Русский: `Изменение целей для «{title}» не сохранено: книгу закрыли раньше, чем она целиком пришла в эту вкладку.`
+- **tr** Türkçe: `“{title}” için hedeflerinizdeki değişiklik kaydedilmedi: kitap, tamamı bu sekmeye ulaşmadan kapandı.`
+- **ar** العربية: `لم يُحفظ تغيير أهدافك لكتاب «{title}»: أُغلق الكتاب قبل أن يصل كله إلى علامة التبويب هذه.`
+- **ja** 日本語: `「{title}」の目標の変更は保存されませんでした：本のすべてがこのタブに届く前に、本が閉じられました。`
+- **zh-Hans** 简体中文: `《{title}》的目标更改未保存：本书在全部到达这个标签页之前就已关闭。`
+- **hi** हिन्दी: `“{title}” के लक्ष्यों में किया बदलाव सेव नहीं हुआ: किताब इस टैब में पूरी पहुँचने से पहले ही बंद हो गई।`
+- **mr** मराठी: `“{title}” च्या उद्दिष्टांतील बदल सेव्ह झाला नाही: पुस्तक या टॅबमध्ये पूर्ण पोहोचण्याआधीच बंद झाले.`
