@@ -18,7 +18,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 # The book's own typefaces: the static TrueType faces Google Fonts serves
 # for exactly the families/weights/styles the studio loads (twenty book
-# families plus the script faces — Amiri (Arabic script), Noto Serif
+# families plus the script faces — Amiri (Arabic script), Noto Nastaliq
+# Urdu (Urdu books), Noto Serif
 # Devanagari and the Noto Serif faces for Bengali, Tamil, Telugu,
 # Gujarati, Kannada, Odia, Malayalam and Gurmukhi — and the display
 # faces; SIL OFL 1.1, each with its OFL.txt), every file checked

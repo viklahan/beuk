@@ -245,6 +245,8 @@ test('l10n book: dictation knows exactly the book languages', () => {
      the popover says so (dictLangInfo's fallback branch, checked below). */
   const NO_RECOGNISER: Record<string, string> = {
     as: "Assamese: Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no as-IN, and Google Cloud Speech-to-Text lists as-IN only for its Chirp models; no browser recogniser for it is verified",
+    or: "Odia: Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no or-IN, and Google Cloud Speech-to-Text (cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages, read 2026-11-28) lists or-IN only for its chirp_2 and chirp_3 models; no browser recogniser for it is verified",
+    pa: "Punjabi (Gurmukhi): Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no Punjabi at all, and Google Cloud Speech-to-Text (cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages, read 2026-11-28) lists pa-Guru-IN only for its Chirp models; no browser recogniser for it is verified",
   };
   for (const c of Object.keys(NO_RECOGNISER)) {
     assert.ok(LANG_PACKS[c], `NO_RECOGNISER names ${c}, which is not a book language any more`);
@@ -279,8 +281,9 @@ test('l10n book: the detector, its function words and the script faces name only
   /* Script faces shipped ahead of their book language (V, 2026-11-28): the face is
      embedded today by the text rule (SCRIPT_MIN_CHARS letters of the script); the
      language joins LANG_PACKS on a later branch. Each entry must still lack its
-     language — when the language lands, its entry here goes. */
-  const AWAITING_LANG: Record<string, string[]> = { telu: ['te'], gujr: ['gu'], knda: ['kn'], orya: ['or'], mlym: ['ml'], guru: ['pa'] };
+     language — when the language lands, its entry here goes. (Empty since
+     feat/book-langs-indic6: te, gu, kn, or, ml and pa are book languages.) */
+  const AWAITING_LANG: Record<string, string[]> = {};
   assert.deepEqual(Object.keys(AWAITING_LANG).filter((k) => !SCRIPT_FONTS[k]), [], 'AWAITING_LANG names a script SCRIPT_FONTS no longer has');
   for (const [script, f] of Object.entries(SCRIPT_FONTS)) {
     if (AWAITING_LANG[script]) {
@@ -288,7 +291,7 @@ test('l10n book: the detector, its function words and the script faces name only
       assert.ok(!f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script}: ${f.langs.join(', ')} is a book language now — drop it from AWAITING_LANG`);
       continue;
     }
-    // A face may cover languages Beuk does not list yet (Nepali and Sanskrit share Devanagari with Hindi and Marathi).
+    // A face may cover languages Beuk does not list (Sanskrit shares Devanagari with Hindi, Marathi and Nepali).
     assert.ok(f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script} covers no book language at all`);
   }
 });

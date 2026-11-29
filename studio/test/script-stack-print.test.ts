@@ -1,4 +1,6 @@
 import 'fake-indexeddb/auto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -12,7 +14,7 @@ import { installStandIns, type Rec } from './across-fixture';
 /* BEUK:scriptfonts — the print interior's font stacks follow the book (1.0's buildPrintHtml, through print's own
    module): the face of the book's own Indic script leads the script faces, the others follow in the default order.
    The print renderer's Chromium picks, per character, the first family in the stack that has it, so for a mark several
-   faces cover (the danda U+0964/5) the stack order decides the face. An Arabic-script book (ar, fa, ur) leads with Amiri; a Hindi or Latin book keeps the default. */
+   faces cover (the danda U+0964/5) the stack order decides the face. An Arabic or Persian book leads with Amiri, an Urdu book with Noto Nastaliq Urdu (its own face, which the default stack does not name); a Hindi or Latin book keeps the default. */
 
 type Api = PrintClosure['api'] & Rec;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -53,7 +55,7 @@ describe('print interior: the script faces follow the book', () => {
     ['hi', stackOf(DEFAULT), 'उस सुबह समुद्र शांत था।'],
     ['ar', lead('Amiri'), 'كان حارس المنارة العجوز'],
     ['fa', lead('Amiri'), 'می‌خواهم کتاب‌ها را بخوانم'],
-    ['ur', lead('Amiri'), 'یہ کتاب میری ہے'],
+    ['ur', lead('Noto Nastaliq Urdu'), 'یہ کتاب میری ہے'],
     ['en', stackOf(DEFAULT), 'The keeper climbed the stone steps.'],
   ] as const) {
     it(`${lang}: every stack in the print HTML lists the script faces as ${want.split(',')[0]} first`, async () => {
@@ -61,6 +63,30 @@ describe('print interior: the script faces follow the book', () => {
       const stacks = scriptStacks(html);
       expect(stacks.length, lang + ': stacks found').toBeGreaterThan(0);
       for (const s of stacks) expect(s, lang).toContain(want);
+    });
+  }
+});
+
+/* BEUK:book-langs — feat/book-langs-indic6 (V, 2026-11-28): Telugu, Gujarati, Kannada, Odia, Malayalam and Punjabi
+   (Gurmukhi) are book languages now. The print interior names the book's language on its <html> (so the renderer
+   hyphenates and shapes for it) and leads with that language's own face. The text is the opening of each language's
+   first sourced sample (tests/fixtures/book-lang-samples.json, Wikipedia, CC BY-SA 4.0). */
+const SAMPLE_TEXT = (() => {
+  const s = (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'book-lang-samples.json'), 'utf8')) as { samples: { id: string; text: string }[] }).samples;
+  return (lang: string) => { const t = s.find((x) => x.id === `${lang}-1`)!.text.slice(0, 160); return t.slice(0, t.lastIndexOf(' ')); };
+})();
+describe('print interior: the six own-script book languages', () => {
+  for (const [lang, fam] of [
+    ['te', 'Noto Serif Telugu'], ['gu', 'Noto Serif Gujarati'], ['kn', 'Noto Serif Kannada'],
+    ['or', 'Noto Serif Oriya'], ['ml', 'Noto Serif Malayalam'], ['pa', 'Noto Serif Gurmukhi'],
+  ] as const) {
+    it(`${lang}: the print HTML says lang="${lang}" and every stack leads with ${fam}`, async () => {
+      expect(Object.keys(c.api.LANG_PACKS as Record<string, unknown>), lang + ' is a book language').toContain(lang);
+      const html = await printHtmlFor(lang, SAMPLE_TEXT(lang));
+      expect(html).toMatch(new RegExp(`^<!DOCTYPE html>\\n<html lang="${lang}"(?: dir="ltr")?>`));
+      const stacks = scriptStacks(html);
+      expect(stacks.length, lang + ': stacks found').toBeGreaterThan(0);
+      for (const s of stacks) expect(s, lang).toContain(lead(fam));
     });
   }
 });
