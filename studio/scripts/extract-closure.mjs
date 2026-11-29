@@ -567,6 +567,9 @@ export const CLOUD_ROOTS = ['apiFetch', 'apiFetchReal', 'shelfPics', 'picPackFor
 
 /** What the cloud module takes from its page and from the rest of the studio (src/cloud/cloud.ts). */
 export const CLOUD_SUPPLIED = ['t', 'UI_STRINGS', 'uiLangState', '$', 'icons', 'fmtDateIntl', 'location', 'setTimeout', 'setInterval',
+  // Agora 0B, ruling R38: the shelf's transport (1.0's apiFetchReal fetch): 2.0's, which holds a shelf book's answer
+  // while a chapter's text has not arrived in this tab, so 1.0 never compares the shelf's copy with a desk missing it
+  'fetch',
   // the one `cloud` (src/closure/index.ts cloudFacts: every module reads the same object)
   'cloud',
   // the open book: 1.0's serializeBook of it, a whole book arriving on the desk (the backup-open path: a new generation),

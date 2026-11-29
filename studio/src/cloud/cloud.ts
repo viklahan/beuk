@@ -571,6 +571,31 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
   watched = { ydoc, off: watchBook(ydoc, onUpdate) };
 }
 
+/* ---- R38: 1.0 compares the shelf's copy with the desk only when the desk is whole ---- */
+
+/** How long a shelf book's answer is held for a chapter on its way before it is let through (a body that never
+ *  arrives: the compare then meets the display serialization, R35b, and takes its "not the same" path). */
+export const SHELF_HOLD_MS = 30 * 60_000;
+const isShelfBook = (input: unknown): boolean => {
+  const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input && typeof input === 'object' && 'url' in input ? String((input as { url: unknown }).url) : '';
+  return /\/api\/manuscripts(\/|\?|$)/.test(u);
+};
+/** 1.0's cloud transport (its apiFetchReal `fetch`): the page's fetch, at call time; an answer about a shelf book
+ *  (GET, PUT, POST /api/manuscripts…) is held while a chapter's text has not arrived in this tab, and handed on once it
+ *  has. Every 1.0 comparison of the shelf's copy with the desk (the 409 answer, the reconnect flush, the sign-in
+ *  reconcile) runs right after such an answer, so it always reads the whole book: no conflict notice from a desk that
+ *  only lacks a chapter on its way. The request itself goes at once. */
+async function shelfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const res = await globalThis.fetch(input, init);
+  if (!isShelfBook(input) || !deskNotArrived()) return res;
+  const t0 = Date.now();
+  await new Promise<void>((resolve) => {
+    const poll = () => (!deskNotArrived() || Date.now() - t0 > SHELF_HOLD_MS ? resolve() : void setTimeout(poll, 100));
+    poll();
+  });
+  return res;
+}
+
 /* ---- R35b: a beta link leaves the tab ---- */
 
 /** A beta link (create, republish) is the shelf's copy of the desk, brought up to the desk first: while a chapter's text
@@ -674,6 +699,7 @@ export function loadCloud(): Promise<CloudClosure> {
         },
         setTimeout: (fn: () => void, ms?: number) => globalThis.setTimeout(fn, ms),
         setInterval: (fn: () => void, ms?: number) => globalThis.setInterval(fn, ms),
+        fetch: shelfFetch,
         cloud: cloudFacts,
         serializeBook: deskSerialize,
         applyBookDoc,

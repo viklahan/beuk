@@ -244,6 +244,33 @@ describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and 
     expect(puts()).toEqual([]);
   }, 30_000);
 
+  it('R38: a 409 that comes back while a chapter is on its way raises no conflict notice; once it has arrived, 1.0 compares as before', async () => {
+    const { y, id } = await linked(SALT());
+    // the shelf moves on elsewhere (another device's save): this desk's next save meets a 409
+    const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title: 'Elsewhere', doc: READS() }) });
+    expect(r0.status).toBe(200);
+    // the chapter reaches this tab spine-first WHILE the save's PUT is in flight (after saveMustWait let it go)
+    let onItsWay: { key: string; body: Y.Doc } | null = null;
+    const inner = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!onItsWay && init?.method === 'PUT') onItsWay = chapterOnItsWay(y);
+      return inner(input, init);
+    }) as typeof fetch;
+    edit(y, 'Edited before the chapter came');
+    for (let i = 0; i < 60 && !onItsWay; i++) await tick(100);
+    expect(onItsWay).not.toBe(null);
+    await tick(1500);
+    // the 409's answer is held: 1.0 has not compared the shelf's copy with a desk missing a chapter's text
+    expect(cloudFacts.conflict).toBe(null);
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(false);
+    // the text arrives: the answer is handed on, 1.0 compares the whole book — the shelf really moved: its notice
+    const arrived = new Y.Doc();
+    Y.applyUpdate(arrived, Y.encodeStateAsUpdate(onItsWay!.body));
+    attachBody(y, onItsWay!.key, arrived);
+    for (let i = 0; i < 40 && !cloudFacts.conflict; i++) await tick(100);
+    expect(cloudFacts.conflict).not.toBe(null);
+  }, 30_000);
+
   it("R15: a save while a held picture's bytes are missing waits (never a name-only picture), then goes once they are back", async () => {
     const { y } = await linked(SALT());
     const data = 'iVBORw0KGgo'.repeat(200); // canonical base64 over PIC_MIN: kept in the picture store
