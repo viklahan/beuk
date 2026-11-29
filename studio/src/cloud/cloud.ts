@@ -606,7 +606,11 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
  *  comparison waits for that chapter, and runs when it arrives. */
 export const COMPARE_WAIT_SAY_MS = 5000;
 /** The comparison waiting for the whole desk (at most one: a later shelf copy answered replaces the earlier one). */
-let compareWaiting: { m: Rec; y: Y.Doc | null; owner: string } | null = null;
+let compareWaiting: { m: Rec; y: Y.Doc | null; owner: string; status428: boolean } | null = null;
+/** R46: the shelf copies a save's 428 answer carried ("revision required": this device holds no base revision), by
+ *  identity — the manuscript object 1.0 hands to raiseConflict is the one parsed from that answer (apiFetchReal:
+ *  `__body: data`). 1.0 never agrees on a 428: its agreement is for a 409 only. */
+const answered428 = new WeakSet<object>();
 /** Whose comparison it is: the account, the shelf copy, the desk's book (1.0's cloudSaveOwner, read here). */
 const compareOwner = (): string => [userId() ?? '', cloudFacts.linkedId ?? '', deskBookId() ?? ''].join('|');
 /** 1.0's bookDocsSame, wrapped: a partial serialization of the desk is never the same book. */
@@ -623,7 +627,7 @@ function raiseWhenWhole(same: (a: unknown, b: unknown) => boolean, raise: (m: un
     const y = cloudUi.ydoc();
     // one wait per desk book: a later copy of the same desk's comparison takes the earlier one's place
     const first = compareWaiting === null || compareWaiting.y !== y;
-    compareWaiting = { m, y, owner: compareOwner() };
+    compareWaiting = { m, y, owner: compareOwner(), status428: answered428.has(m) };
     if (!first) return undefined;
     void untilWholeDesk().then(() => {
       if (compareWaiting === null || compareWaiting.y !== y) return; // another desk's (its own wait runs it), or reset
@@ -632,7 +636,8 @@ function raiseWhenWhole(same: (a: unknown, b: unknown) => boolean, raise: (m: un
       const cm = loadedCloud;
       if (!cm || cloudUi.ydoc() !== w.y || compareOwner() !== w.owner || cloudFacts.conflict || deskNotArrived()) return;
       const doc = w.m.doc;
-      if (isRec(doc) && typeof w.m.revision === 'number' && same(doc, deskSerialize())) {
+      // R46: a 428 waits as every comparison does, and is then raised as 1.0 raises it — never agreed
+      if (!w.status428 && isRec(doc) && typeof w.m.revision === 'number' && same(doc, deskSerialize())) {
         // 1.0's "the shelf already holds exactly this book" (its BEUK:bugs / BEUK:savesync branches): agree on the shelf's
         // revision; there is nothing to choose between and nothing left to save
         cloudFacts.baseRevision = w.m.revision;
@@ -670,7 +675,19 @@ function untilWholeDesk(): Promise<void> {
 }
 /** 1.0's cloud transport (its apiFetchReal `fetch`): the page's fetch, at call time. R42: every request goes at once and
  *  every answer comes back at once; what waits for a chapter on its way is 1.0's comparison (raiseWhenWhole). */
-const shelfFetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => globalThis.fetch(input, init);
+async function shelfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const res = await globalThis.fetch(input, init);
+  // R46: a 428's shelf copy is known by its object when 1.0 raises it (nothing is held: the answer goes on at once)
+  if (res.status === 428) {
+    const json = res.json.bind(res);
+    res.json = async () => {
+      const data: unknown = await json();
+      if (isRec(data) && isRec(data.manuscript)) answered428.add(data.manuscript);
+      return data;
+    };
+  }
+  return res;
+}
 
 /* ---- R35b: a beta link leaves the tab ---- */
 

@@ -346,22 +346,61 @@ describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and 
     expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(true);
   }, 30_000);
 
-  it('R42: a 409 met while a chapter is on its way: no notice; once the chapter is here, the WHOLE book is compared (the shelf holds exactly it: agreed)', async () => {
-    const { y, id } = await linked(SALT());
-    const TITLE = 'Edited, the shelf already has it';
-    // the shelf copy is exactly what this desk will be once the chapter arrives: the book, the edit and the chapter
-    // (another tab of the writer's saved it from another device's session); this desk's revision note is behind
+  /** The shelf copy becomes exactly what this desk will be once the chapter on its way arrives: the book, the edit and
+   *  the chapter (saved from another of the writer's sessions); this desk's revision note is behind. Its new revision. */
+  async function shelfHoldsWhole(id: string, title: string): Promise<number> {
     const yW = new Y.Doc();
     importBook(SALT(), yW);
     insertSectionsAt(yW, sectionKeys(yW).length, [{ id: 'sR22', kind: 'body', type: 'chapter', title: 'On Its Way', content: 'The chapter typed in the other tab.' }]);
-    edit(yW, TITLE);
+    edit(yW, title);
     const live = cloudUi.ydoc;
     cloudUi.ydoc = () => yW;
     const whole = deskSerialize();
     cloudUi.ydoc = live;
-    const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title: TITLE, doc: whole }) });
+    const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title, doc: whole }) });
     expect(r0.status).toBe(200);
-    const shelfRev = ((await r0.json()) as { manuscript: { revision: number } }).manuscript.revision;
+    return ((await r0.json()) as { manuscript: { revision: number } }).manuscript.revision;
+  }
+
+  it('R45: the shelf module\'s sections of the desk are read again once a chapter arrives (a body attached with its text moves no version)', async () => {
+    const { y } = await linked(SALT());
+    const w = chapterOnItsWay(y);
+    const secs = () => (cm.getState() as { sections: Rec[] }).sections;
+    const mine = () => secs().find((s) => s.id === 'sR22');
+    expect(mine()).toBeTruthy(); // listed while it is on its way (a display read), its text not there
+    expect(String(mine()!.content ?? '')).not.toContain('typed in the other tab');
+    arrive(y, w);
+    expect(mine()!.content).toBe('The chapter typed in the other tab.');
+  }, 30_000);
+
+  it('R46: a 428 met while a chapter is on its way waits like a 409, and is then raised as 1.0 raises it (never agreed, even when the copies are the same)', async () => {
+    const { y, id } = await linked(SALT());
+    const TITLE = 'Edited, the shelf already has it';
+    await shelfHoldsWhole(id, TITLE);
+    cloudFacts.baseRevision = null; // this device holds no base revision: its PUT goes without If-Match → 428
+    const a = arrivalAt(y, (init) => init?.method === 'PUT');
+    edit(y, TITLE);
+    for (let i = 0; i < 60 && !a.got(); i++) await tick(100);
+    expect(a.got()).not.toBe(null);
+    await tick(1000);
+    // the desk's own save (the last PUT: the shelf copy's set-up above went through the same browser, with If-Match)
+    const put = writes().filter((w) => w.method === 'PUT' && w.path === '/api/manuscripts/' + id).at(-1)!;
+    expect(put.headers['if-match']).toBeUndefined();
+    expect(((cm.api.shelfPics as Rec).stats as Rec).status).toBe(428);
+    expect(cloudFacts.conflict).toBe(null); // it waits for the chapter, as every comparison does
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(false);
+    arrive(y, a.got()!);
+    for (let i = 0; i < 40 && !cloudFacts.conflict; i++) await tick(100);
+    // the whole desk equals the shelf copy, and still: 1.0 never agrees on a 428 — its notice
+    expect(cloudFacts.conflict).not.toBe(null);
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(true);
+    expect(cloudFacts.baseRevision).toBe(null);
+  }, 30_000);
+
+  it('R42: a 409 met while a chapter is on its way: no notice; once the chapter is here, the WHOLE book is compared (the shelf holds exactly it: agreed)', async () => {
+    const { y, id } = await linked(SALT());
+    const TITLE = 'Edited, the shelf already has it';
+    const shelfRev = await shelfHoldsWhole(id, TITLE);
     // the chapter reaches this tab spine-first while this desk's save of the same edit is in flight: the 409 answer
     const a = arrivalAt(y, (init) => init?.method === 'PUT');
     edit(y, TITLE);
