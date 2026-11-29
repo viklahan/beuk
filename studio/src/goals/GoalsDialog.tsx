@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import type * as Y from 'yjs';
 import { useBook } from '../book/BookProvider';
 import { ArrivingNote } from '../book/ArrivingNote';
+import { useAllArrived } from '../book/hooks';
 import { closureIfLoaded, loadClosure, structEnv, writeEnv, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog, useConfirm } from '../shell/Dialog';
@@ -149,6 +150,20 @@ function GoalsWiring() {
   const toast = useToast();
   const live = useRef({ confirm, toast });
   live.current = { confirm, toast };
+  // R39: the room drawn while a chapter's text had not arrived in this tab (partial counts) draws itself again the
+  // moment every chapter is here
+  const allHere = useAllArrived(ydoc);
+  const drawnPartial = useRef(false);
+  useEffect(() => {
+    if (!allHere) {
+      drawnPartial.current = true;
+      return;
+    }
+    if (!drawnPartial.current || !ydoc) return;
+    drawnPartial.current = false;
+    const c = closureIfLoaded();
+    if (c) goalsRun(c, ydoc, () => c.api.goalsRenderRoom());
+  }, [allHere, ydoc]);
 
   useLayoutEffect(() => {
     if (!ydoc) return;

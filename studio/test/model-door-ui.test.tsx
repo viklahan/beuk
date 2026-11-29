@@ -280,20 +280,36 @@ describe('R35: a display reads the book with a chapter arriving; a writer action
     expect(document.querySelector('[data-arriving]')).toBeNull();
   }, 60_000);
 
-  it('Use on every chapter and Auto-format are disabled with the reason while a chapter is arriving, enabled the moment it arrives', async () => {
+  it('Use on every chapter is disabled with the reason while a chapter is arriving, enabled the moment it arrives', async () => {
     await openStudio(BOOK());
     const y = spine();
     const { key, body } = otherTabAddsChapter(y, { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' });
     await settle(50);
     const every = () => document.getElementById('btnEveryChapter') as HTMLButtonElement;
-    const auto = () => document.getElementById('btnBeautify') as HTMLButtonElement;
     await waitFor(() => expect(every().disabled).toBe(true));
     expect(every().title).toBe(waitE('From Afar'));
-    expect(auto().disabled).toBe(true);
-    expect(auto().title).toBe(waitE('From Afar'));
     act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
     await waitFor(() => expect(every().disabled).toBe(false));
-    expect(auto().disabled).toBe(false);
+  }, 60_000);
+
+  it('R37: Auto-format stays enabled while a chapter is arriving, and formats only the open chapter', async () => {
+    const book = BOOK();
+    (book.sections as Rec[])[0]!.content = '"Straight quotes," she said... -- and on.';
+    await openStudio(book);
+    const y = spine();
+    const others = () => (exportBook(y, { pending: 'mark' }).sections as Rec[]).slice(1).map((s) => JSON.stringify(s));
+    otherTabAddsChapter(y, { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' });
+    await settle(50);
+    const auto = document.getElementById('btnBeautify') as HTMLButtonElement;
+    expect(auto.disabled).toBe(false);
+    const before = others();
+    await act(async () => {
+      fireEvent.click(auto);
+    });
+    await settle(50);
+    expect(toasts().some((x) => x.includes('Auto-Format applied'))).toBe(true);
+    expect(editor()!.getText()).toContain('“'); // the open chapter's quotes are curly now
+    expect(others()).toEqual(before); // no other chapter changed (the arriving one still pending)
   }, 60_000);
 
   it('History while a chapter is arriving: the list opens (a display read), says the count is partial, and Save waits with the reason', async () => {
@@ -372,4 +388,30 @@ describe('R35c: structure and chapter operations are refused with the reason whi
       pageToast.fn = keep;
     }
   }, 60_000);
+});
+
+describe('R39: Goals and Insights draw themselves again the moment the missing chapter arrives', () => {
+  for (const [room, btn, fn] of [
+    ['Insights', 'btnInsights', 'computeInsights'],
+    ['Goals', 'btnGoals', 'goalsRenderRoom'],
+  ] as const) {
+    it(`${room}: opened partial, redrawn on the arrival (no Refresh), its partial note gone`, async () => {
+      const { loadClosure } = await import('../src/closure/index');
+      const c = await loadClosure();
+      await openStudio(BOOK());
+      const y = spine();
+      const { key, body } = otherTabAddsChapter(y, { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab, four more.' });
+      await settle(50);
+      await act(async () => {
+        fireEvent.click(document.getElementById(btn)!);
+      });
+      await waitFor(() => expect(document.querySelector('[data-arriving="partial"]')).not.toBeNull(), { timeout: 10_000 });
+      await settle(200);
+      const spy = vi.spyOn(c.api, fn as 'computeInsights');
+      act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+      await waitFor(() => expect(spy).toHaveBeenCalled(), { timeout: 5_000 });
+      expect(document.querySelector('[data-arriving="partial"]')).toBeNull();
+      expect(document.querySelector('.panel-failed')).toBeNull();
+    }, 60_000);
+  }
 });

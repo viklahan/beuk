@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
 import { ArrivingNote } from '../book/ArrivingNote';
+import { useAllArrived } from '../book/hooks';
 import { loadClosure, type Closure, type CastRow, type CastData, type InsightsData } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
@@ -196,6 +197,20 @@ function InsightsBody({ onClose }: { onClose: () => void }) {
     const box = body.current?.closest('.modal');
     if (box) box.scrollTop = 0;
   }, [c, ydoc, render]);
+
+  // R39: drawn while a chapter's text had not arrived in this tab (partial counts), the room draws itself again the
+  // moment every chapter is here — never stale partial counts until Refresh
+  const allHere = useAllArrived(ydoc);
+  const drawnPartial = useRef(false);
+  useEffect(() => {
+    if (!allHere) {
+      drawnPartial.current = true;
+      return;
+    }
+    if (!drawnPartial.current) return;
+    drawnPartial.current = false;
+    render();
+  }, [allHere, render]);
 
   // the interface language changed: 1.0's insOnLangChange
   const firstLang = useRef(lang);
