@@ -1,7 +1,7 @@
 import type * as Y from 'yjs';
-import { bookState, closureIfLoaded, cloudFacts, writeEnv, type Closure } from '../closure/index';
+import { bookState, closureIfLoaded, cloudFacts, loadClosure, writeEnv, type Closure } from '../closure/index';
 import { setMeta } from '../book/hooks';
-import { whenAllArrived } from '../book/store';
+import { allTextArrived, bookOf, whenAllArrived } from '../book/store';
 import { placeKey } from '../notebook/notebook';
 
 /* Step 5 wave 3a, task 1 (inventory C2): goals, the streak, the writing log, the Road so far and just-write.
@@ -71,6 +71,84 @@ export function goalsRun<T>(c: Closure, ydoc: Y.Doc, fn: () => T, opts: { draw?:
   }
   done();
   return out;
+}
+
+/* ---- R43: a Goals write that waits for a chapter belongs to the book, not to the room ---- */
+
+/** A write of the Goals room (a goal, the deadline, the writing days, a switch, Clear tracking, the start count): 1.0's
+ *  code run on 1.0's state of the book (inside goalsRun). It reads nothing of the room's inputs: what the writer typed
+ *  is taken at the change (commitGoalsWith), so it runs the same with the room closed. */
+export type GoalsJob = (c: Closure) => unknown;
+/** Per book (the spine): the writes waiting for its chapters, in the order they were made. Outside any component, so a
+ *  room that closes (or opens again) while they wait changes nothing: each is done when the book is whole. */
+const waiting = new WeakMap<Y.Doc, GoalsJob[]>();
+
+/** Do `job` on the book now when every chapter's text has arrived in this tab and no earlier write is still waiting;
+ *  otherwise queue it behind them and do it the moment the book is whole (strict read: R41). True: done now. A job
+ *  queued for a book that closes first (a newer generation replaced it) is not done: there is no such book left. */
+export function goalsWrite(ydoc: Y.Doc, job: GoalsJob): boolean {
+  const q = waiting.get(ydoc);
+  const c = closureIfLoaded();
+  if (!q && c && allTextArrived(ydoc)) {
+    goalsRun(c, ydoc, () => job(c));
+    return true;
+  }
+  if (q) {
+    q.push(job);
+    return false;
+  }
+  waiting.set(ydoc, [job]);
+  void drain(ydoc);
+  return false;
+}
+/** Does the book's waiting writes, one after another, each on the book as it is then (a write that asks first, Clear
+ *  tracking, is answered before the next). Before each one it waits again if a chapter is on its way by then. */
+async function drain(ydoc: Y.Doc): Promise<void> {
+  const q = waiting.get(ydoc)!;
+  try {
+    for (;;) {
+      await whenAllArrived(ydoc);
+      if (bookOf(ydoc)?.isStale) return; // the book was replaced while these waited: nothing to write them into
+      const c = closureIfLoaded() ?? (await loadClosure());
+      if (!allTextArrived(ydoc)) continue;
+      const job = q.shift();
+      if (!job) return;
+      try {
+        await goalsRun(c, ydoc, () => job(c));
+      } catch (e) {
+        console.error('[goals] a waiting change could not be written', e);
+      }
+      if (!q.length) {
+        // the room, if it is open, shows what is stored now (its inputs too: a change made with it closed)
+        if (typeof document !== 'undefined' && document.getElementById('modalGoals')) {
+          goalsRun(c, ydoc, () => {
+            c.api.syncGoalInputs();
+            c.api.renderGoalCalendar();
+            c.api.goalsRenderRoom();
+          }, { draw: true });
+        }
+        return;
+      }
+    }
+  } finally {
+    if (waiting.get(ydoc) === q) waiting.delete(ydoc);
+  }
+}
+/** Writes still waiting for this book's chapters (tests, and the room's open: its start count goes behind them). */
+export const goalsWaiting = (ydoc: Y.Doc): number => waiting.get(ydoc)?.length ?? 0;
+
+/** 1.0's commitGoals with the room's three inputs as the writer left them at the change (daily, project, deadline;
+ *  undefined: the input was not there, as 1.0's `d ? … : 0`), so a change waiting for a chapter does not read a room
+ *  that may have closed meanwhile. Line for line 1.0's: auto keeps the daily figure it worked out. */
+export function commitGoalsWith(c: Closure, v: { daily?: string; project?: string; deadline?: string }): void {
+  const a = c.api;
+  const prev = a.normalizeGoals(c.getState().goals) as { auto?: boolean; project?: number; deadline?: string; daily?: number };
+  const autoOn = !!(prev.auto && prev.project && prev.deadline);
+  a.goalsApply({
+    daily: autoOn ? prev.daily : v.daily !== undefined ? parseInt(v.daily, 10) : 0,
+    project: v.project !== undefined ? parseInt(v.project, 10) : 0,
+    deadline: v.deadline !== undefined ? v.deadline : '',
+  });
 }
 
 /* ---- the shelf's streak (1.0's cloudLoadStreak / cloudHeartbeat over apiFetch) ---- */

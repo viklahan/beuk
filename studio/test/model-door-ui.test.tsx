@@ -473,6 +473,50 @@ describe('R41: Goals draws from what is here, but every write waits for every ch
     expect((goals(y).start as Rec).w).toBe(await wholeTotal(y));
   }, 60_000);
 
+  it('R43: a goal changed while a chapter is arriving, the room then closed: stored the moment the chapter arrives, and the room shows the stored value', async () => {
+    const book = GOAL_BOOK();
+    book.goals = { project: 50000 }; // no deadline: opening writes nothing
+    await openStudio(book);
+    const y = spine();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnGoals')!);
+    });
+    await waitFor(() => expect(document.getElementById('goalProjectInput')).not.toBeNull(), { timeout: 10_000 });
+    await settle(200);
+    const { key, body } = otherTabAddsChapter(y, AFAR);
+    await settle(50);
+    const pj = document.getElementById('goalProjectInput') as HTMLInputElement;
+    const dl = document.getElementById('goalDeadlineInput') as HTMLInputElement;
+    await act(async () => {
+      pj.value = '64000';
+      fireEvent.change(pj);
+    });
+    await act(async () => {
+      dl.value = '2031-03-01';
+      fireEvent.change(dl);
+    });
+    await settle(50);
+    expect(toasts()).toContain(waitSaid('From Afar'));
+    expect(goals(y).project).toBe(50000); // not written while the chapter is on its way
+    // the writer closes the room; the change is the book's, not the room's
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnCloseGoals')!);
+    });
+    await waitFor(() => expect(document.getElementById('goalProjectInput')).toBeNull());
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await waitFor(() => expect(goals(y).project).toBe(64000), { timeout: 5_000 });
+    expect(goals(y).deadline).toBe('2031-03-01');
+    expect((goals(y).start as Rec).w).toBe(await wholeTotal(y)); // the deadline's start count: the whole book's
+    // reopened, the room shows what is stored
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnGoals')!);
+    });
+    await waitFor(() => expect(document.getElementById('goalProjectInput')).not.toBeNull(), { timeout: 10_000 });
+    await settle(100);
+    expect((document.getElementById('goalProjectInput') as HTMLInputElement).value).toBe('64000');
+    expect((document.getElementById('goalDeadlineInput') as HTMLInputElement).value).toBe('2031-03-01');
+  }, 60_000);
+
   it("Clear tracking while a chapter is arriving waits (said; no confirm yet); once it arrives it asks, and the new baseline is the whole book's total", async () => {
     await openStudio(GOAL_BOOK());
     const y = spine();
