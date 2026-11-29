@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Read the whole book with the keys
+
+- **Turn the print pages with the keys.** In Export → "See the whole book first" → "Turn the print pages", → (or Page Down, or Space) turns to the next spread and ← (or Page Up, or Shift+Space) to the one before; Home goes to the first spread and End to the last. The Previous and Next buttons still work, and do exactly what the keys do. The arrows follow the way the spreads are drawn: this view draws every book's spreads left to right, a right-to-left book's too, so → is the next spread in every book. When the pages are bigger than the window (Actual size, or the single column on a phone), the keys scroll the pages as they did before, and the buttons turn the spreads.
+- **The keys start working at once.** When the view opens, the focus is on the pages, so the first key turns a page; it no longer lands on the Full screen or Close button. The keys do nothing while you are in the trim, section or notes list, while another dialog is open above the view, or while Ctrl, Alt or Cmd is held. Space on a button you moved to with Tab still presses that button. After you click Previous or Next with the mouse, the focus goes back to the pages, so Space and Shift+Space turn pages again.
+- **A screen reader hears where you are.** When you stop turning, it says "Pages 4–5 of 212" (or "Page 1 of 212" when the spread has one page). Holding a key down turns page after page and is said once, for the page you stop on. The counter under the pages is unchanged.
+- **Read the whole book on screen with the keys too.** In "Read the whole book on screen", Page Down, Space and → move down one screen, keeping the last two lines in sight so you do not lose your place. Page Up, Shift+Space and ← move back one screen. Home goes to the top and End to the bottom. ↓ and ↑ scroll a line, as they do on any page. This view lays a right-to-left book out right to left, so there the arrows are the other way round: ← reads on. The book has the focus as soon as it opens, so the keys work at once.
+- **A sense of place.** A thin bar under the book shows how far through it you are, and the title of the chapter or part you are reading stands beside it, in the book's own words. Both change as you scroll, and again if the book grows after it opens (a typeface or a picture arriving late).
+- The two new screen-reader phrases and the bar's name are in English and drafted in the fourteen other languages, waiting to be signed off.
+- **Not verified.** The keys were tested in the studio's test browser (jsdom), and the frame's key and scroll behaviour was measured once in headless Chromium. They were not tried by hand in Safari or Firefox, or with a real screen reader.
+
 ## 2026-11-28 — Urdu books in Nastaliq
 
 - **Urdu books now use Nastaliq.** An Urdu book is set in Noto Nastaliq Urdu, the flowing, slanting hand Urdu readers expect, in the preview, the print interior and the EPUB. Its EPUB carries that face with its licence. Before, Urdu books used Amiri, the Naskh face Beuk uses for Arabic.

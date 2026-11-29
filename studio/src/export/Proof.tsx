@@ -31,16 +31,67 @@ import { exportRun } from './state';
      - what still gets through (nothing known does; a refresh written into the page would) shows as the frame's second
        load: the book is framed again from its first page and the dialog says why. Never a blank frame: while the page
        is built the dialog says so, a book with no section in it is said in words, and so is an error.
+     - the keys a reader of printed books expects (2026-11-28, V's "go"), heard in the frame's document as Escape is:
+       ArrowDown/ArrowUp are the browser's own line (measured, Chromium headless: 40px a press, the frame focused, the
+       listener not in its way); PageDown/Space and PageUp/Shift+Space go a screen less two lines of the book's own
+       line height, so the line the reader was on is still in sight; ArrowRight/ArrowLeft go a screen too (V: "arrow
+       keys as next page"), mirrored in a right-to-left book (the page's own <html dir>: there ← goes on). Kept, where
+       the print view's arrows are not (coordinator's ruling, 2026-11-28: the keys follow the DRAWN direction): this
+       frame does draw a right-to-left book right to left (dir="rtl", and buildBookCss sets its text flush to the right edge), and the
+       bar under it fills from the right, so ← goes the way its lines and its bar run; Home/End the
+       top and the bottom. A screen is an instant jump, as a page turns. Not while a field in the book has the focus,
+       with Ctrl/Alt/Meta held, or while composing. The frame takes the focus when the book arrives, so the keys work
+       at once.
+     - under the frame, a thin bar says how far through the book the reader is (by the scroll position) and the
+       heading of the section they are reading next to it: the standalone page's own words, the first h1 of each
+       section.book-section (chapter-title, part-title, toc-title, tp-title: sectionHtml's headings), the last one
+       above the top third of the frame (at the very bottom: the last one in sight). Measured once a frame at most
+       while it scrolls, when the frame is resized, and when the book itself grows after it arrived (a ResizeObserver
+       on its <body>: a late typeface or picture), with a binary search over those headings; the dialog redraws only when the bar's tenth of a
+       percent or the heading changes.
    - "Turn the print pages" is 1.0's own Print Interior View: a click on 1.0's #btnOpenSpreads, nothing new. 1.0 closes
      the export screen as the view opens (openPrintInteriorView), and that is unchanged; when the view opened from here
-     closes, the export screen is opened again (onBack), so the writer ends where they started. */
+     closes, the export screen is opened again (onBack), so the writer ends where they started. Its own keys (1.0's
+     pivKey, BEUK:proofkeys) turn the spreads there. */
 
 type Shown = { kind: 'preparing' } | { kind: 'book'; url: string } | { kind: 'empty' } | { kind: 'failed'; error: string };
 /** What the dialog says under the frame: a link out of the book was stopped ("off": the reader is where they were), or
  *  the frame left the book and it was framed again ("back": from its first page). */
 type Notice = null | 'off' | 'back';
 type Rec = Record<string, unknown>;
+/** Where the reader is: how far through the book (tenths of a percent, by the scroll position), the heading of the
+ *  section they are reading (the page's own words; empty before the first), and the book's language and direction. */
+type Where = { permille: number; title: string; lang: string; dir: 'rtl' | 'ltr' };
 const XLINK = 'http://www.w3.org/1999/xlink';
+
+/** A key pressed here belongs to a field, not to the reading. */
+function typing(at: Element | null): boolean {
+  if (!at || typeof at.closest !== 'function') return false;
+  return !!at.closest('input, textarea, select') || !!(at as HTMLElement).isContentEditable;
+}
+
+/** Where a reading key takes the book's scroll, from `top`: null for a key that is not one of them (ArrowDown and
+ *  ArrowUp are the browser's own). `screen` is a screen less the overlap; `end` the bottom. */
+function proofKeyTarget(key: string, shift: boolean, rtl: boolean, top: number, screen: number, end: number): number | null {
+  if (key === ' ') return top + (shift ? -screen : screen);
+  if (shift) return null;
+  switch (key) {
+    case 'PageDown':
+      return top + screen;
+    case 'PageUp':
+      return top - screen;
+    case 'ArrowRight':
+      return top + (rtl ? -screen : screen);
+    case 'ArrowLeft':
+      return top + (rtl ? screen : -screen);
+    case 'Home':
+      return 0;
+    case 'End':
+      return end;
+    default:
+      return null;
+  }
+}
 
 /** Whether the link `a`, pressed in the book's document, stays in the book: it has no address, or its address is the
  *  page's own with (or without) a "#..." part. Anything else leaves: another page, a file, a mail address. */
@@ -91,6 +142,7 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
   // a new number is a new frame element: the book framed again after the frame went somewhere else
   const [frameNo, setFrameNo] = useState(0);
   const [notice, setNotice] = useState<Notice>(null);
+  const [where, setWhere] = useState<Where | null>(null);
   const loads = useRef(0);
   const url = useRef<string | null>(null);
   const release = () => {
@@ -102,6 +154,7 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
   const show = (on: boolean) => {
     setShown({ kind: 'preparing' });
     setNotice(null);
+    setWhere(null);
     setOpen(on);
   };
   useEffect(() => {
@@ -136,11 +189,90 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
     }
     if (!doc) return;
     const book = doc;
-    // Escape with the focus in the book: the dialog stack's own listener is on this page's document and never hears it
+    const root = book.documentElement;
+    const rtl = (root?.getAttribute('dir') ?? '').trim().toLowerCase() === 'rtl';
+    const lang = root?.getAttribute('lang') ?? '';
+    const scroller = () => book.scrollingElement ?? book.documentElement;
+    // the page's section headings, in order (the first h1 of each section; a section with none has no heading)
+    const heads = Array.from(book.querySelectorAll('section.book-section'))
+      .map((s) => s.querySelector('h1'))
+      .filter((h): h is HTMLHeadingElement => !!h);
+    /** One line of the book, in pixels: its body's computed line height (a number when the browser gives pixels). */
+    const line = () => {
+      try {
+        const v = book.defaultView?.getComputedStyle(book.body).lineHeight ?? '';
+        const px = v.endsWith('px') ? parseFloat(v) : NaN;
+        return px > 0 ? px : 24;
+      } catch {
+        return 24;
+      }
+    };
+    /* ---- where the reader is ---- */
+    let grows: ResizeObserver | null = null;
+    const measure = () => {
+      if (!book.defaultView) {
+        grows?.disconnect(); // this book has left the dialog
+        return;
+      }
+      const el = scroller();
+      const h = el.clientHeight;
+      const max = el.scrollHeight - h;
+      const top = el.scrollTop;
+      const permille = max > 0 ? Math.round(Math.min(1, Math.max(0, top / max)) * 1000) : 1000;
+      const mark = max <= 0 || top >= max - 2 ? h : h / 3;
+      let lo = 0, hi = heads.length - 1, at = -1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (heads[mid]!.getBoundingClientRect().top <= mark) {
+          at = mid;
+          lo = mid + 1;
+        } else hi = mid - 1;
+      }
+      const title = at >= 0 ? (heads[at]!.textContent ?? '').replace(/\s+/g, ' ').trim() : '';
+      setWhere((w) => (w && w.permille === permille && w.title === title && w.lang === lang ? w : { permille, title, lang, dir: rtl ? 'rtl' : 'ltr' }));
+    };
+    let queued = false;
+    const later = () => {
+      if (queued) return;
+      queued = true;
+      const run = () => {
+        queued = false;
+        measure();
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+      else setTimeout(run, 0);
+    };
+    book.addEventListener('scroll', later, { passive: true });
+    book.defaultView?.addEventListener('resize', later);
+    // the book growing after it arrived (a typeface or a picture landing late): this page's ResizeObserver on the
+    // frame's <body> (measured, Chromium headless: it fires when the frame's content grows, the frame running no script)
+    if (typeof ResizeObserver === 'function' && book.body) {
+      try {
+        grows = new ResizeObserver(later);
+        grows.observe(book.body);
+      } catch {
+        grows = null;
+      }
+    }
+    // Escape with the focus in the book: the dialog stack's own listener is on this page's document and never hears it.
+    // The reading keys are heard here too (see the header).
     book.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.defaultPrevented) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        show(false);
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (typing(e.target as Element | null)) return;
+      const el = scroller();
+      const h = el.clientHeight;
+      const end = Math.max(0, el.scrollHeight - h);
+      const to = proofKeyTarget(e.key, e.shiftKey, rtl, el.scrollTop, Math.max(h - 2 * line(), Math.round(h / 2)), end);
+      if (to === null) return;
       e.preventDefault();
-      show(false);
+      el.scrollTop = Math.max(0, Math.min(end, to));
+      later();
     });
     // a link that leaves the book is stopped where it is pressed; one inside the book is the browser's own jump
     const onLink = (e: Event) => {
@@ -152,6 +284,13 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
     };
     book.addEventListener('click', onLink);
     book.addEventListener('auxclick', onLink);
+    measure();
+    // the keys work at once: the book has the focus
+    try {
+      f.focus({ preventScroll: true });
+    } catch {
+      /* the frame went away */
+    }
   };
   const onLoad = (e: { currentTarget: HTMLIFrameElement }) => {
     loads.current++;
@@ -161,6 +300,7 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
     }
     // the frame loaded something else (nothing above stopped it): the book again, and the reason in words
     loads.current = 0;
+    setWhere(null);
     setFrameNo((n) => n + 1);
     setNotice('back');
   };
@@ -256,6 +396,18 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
                 It is not in the dialog stack's own list (aria-hidden), so Tab from Close still goes to the frame. */}
             <span className="proof-guard" tabIndex={0} aria-hidden="true" onFocus={() => document.getElementById('btnProofClose')?.focus()} />
             <iframe key={frameNo} className="proof-frame" title={t('proof.frame')} sandbox="allow-same-origin" referrerPolicy="no-referrer" src={shown.url} tabIndex={0} onLoad={onLoad} />
+            {/* how far through the book, and the heading being read (the book's own words, in its language): the row
+                runs in the book's direction, so the bar fills from the side its first page is on */}
+            {where ? (
+              <div className="proof-where" dir={where.dir}>
+                <span className="proof-chapter" lang={where.lang || undefined}>
+                  {where.title}
+                </span>
+                <div className="proof-bar" role="progressbar" aria-label={t('proof.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(where.permille / 10)}>
+                  <span className="proof-bar-fill" style={{ inlineSize: where.permille / 10 + '%' }} />
+                </div>
+              </div>
+            ) : null}
           </>
         ) : (
           <p className="proof-state" role={shown.kind === 'failed' ? 'alert' : 'status'}>

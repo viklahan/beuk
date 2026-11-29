@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-28 (an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-28 (the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5277,3 +5277,95 @@ neighbouring hi/mr strings (no translation service or API was called): Hindi wit
 - **en** (source): This book is itself an advance review copy, so it can't be sent out as one.
 - **hi** हिन्दी: `यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।`
 - **mr** मराठी: `हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.`
+
+## 12. The keys in "See the whole book first" (3 keys, 2026-11-28)
+
+Keyboard reading in the two views under Export → "See the whole book first" (V's "go", 2026-11-28; `client/index.html`
+`BEUK:proofkeys`, `studio/src/export/Proof.tsx`). Its 3 keys sit in `client/index.html` `UI_STRINGS`: the
+`BEUK:proofkeys` block (`PROOFKEYS_STRINGS`, English and the 12 packs beside it, right after the `BEUK:exportproof`
+block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `proof.linkBack`. **English is Claude's (the first
+from the brief, "Pages {a}–{b} of {n}"; the other two Claude's own), for V to confirm in the PR. All 14 other languages
+below are drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API
+was called.
+
+What each one is:
+
+- `piv.livePages`: what the Print Interior View says to a screen reader (a polite live region, `#pivLive`) when a spread
+  of two pages is turned to, by a key or by its Previous/Next buttons. `{a}` and `{b}` are the spread's two page numbers,
+  `{n}` the number of the book's last page. Never shown on screen.
+- `piv.livePage`: the same for a spread of one page (the first page, and a last page alone): the brief's one string
+  would have said "Pages 1–1".
+- `proof.progress`: the name of the thin bar under the whole book on screen (a progress bar: a screen reader says this
+  name and the percentage). Never shown on screen.
+
+How the drafts were made:
+
+- `{a}`, `{b}` and `{n}` byte for byte, each once; the en dash as in each pack's `piv.pagesRange`, whose word for "pages"
+  each draft reuses (with `piv.pageOne`'s for one page), and each pack's "of" from its `piv.spreadOf` (de, es, fr, it,
+  nl, pl, pt, ru, ar, hi, mr). **tr**, **ja** and **zh-Hans** follow their own `piv.spreadOf` shapes ("{a} / {b}",
+  "{a} / {b}", "共") rather than a word for "of".
+- `proof.progress`: the address form of each pack (*tú* es and it, *vous* fr, *Sie* de, the third-person verb pt, *u* nl,
+  *siz* tr, *вы* ru, Arabic second person, *आप* hi, *तुम्ही* mr); **pl** without a person ("Postęp w czytaniu książki",
+  "progress in reading the book"), **ja** and **zh-Hans** without a pronoun.
+
+Points worth a look:
+
+- **pl** `proof.progress` is a noun phrase ("reading progress"), not a question like the others.
+- **ru** `proof.progress` says "how much of the book you have gone through" (*Сколько книги вы уже прошли*).
+- **ar** `piv.livePage` says *الصفحة* (the page) where `piv.pageOne` says *صفحة* (a page): with "of {n}" the definite
+  form reads better. The native reader decides.
+- **ja** repeats ページ ("{a}–{b} ページ / 全 {n} ページ"); a shorter "{a}–{b} / {n} ページ" is possible.
+
+### `piv.livePages`
+
+- **en** (source, the brief's): Pages {a}–{b} of {n}
+- **es** Español: `Páginas {a}–{b} de {n}`
+- **fr** Français: `Pages {a}–{b} sur {n}`
+- **de** Deutsch: `Seiten {a}–{b} von {n}`
+- **it** Italiano: `Pagine {a}–{b} di {n}`
+- **pt** Português: `Páginas {a}–{b} de {n}`
+- **nl** Nederlands: `Pagina's {a}–{b} van {n}`
+- **pl** Polski: `Strony {a}–{b} z {n}`
+- **ru** Русский: `Страницы {a}–{b} из {n}`
+- **tr** Türkçe: `Sayfa {a}–{b} / {n}`
+- **ar** العربية: `الصفحات {a}–{b} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}–{b}`
+- **mr** मराठी: `{n} पैकी पाने {a}–{b}`
+- **ja** 日本語: `{a}–{b} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a}–{b} 页，共 {n} 页`
+
+### `piv.livePage`
+
+- **en** (source, Claude's): Page {a} of {n}
+- **es** Español: `Página {a} de {n}`
+- **fr** Français: `Page {a} sur {n}`
+- **de** Deutsch: `Seite {a} von {n}`
+- **it** Italiano: `Pagina {a} di {n}`
+- **pt** Português: `Página {a} de {n}`
+- **nl** Nederlands: `Pagina {a} van {n}`
+- **pl** Polski: `Strona {a} z {n}`
+- **ru** Русский: `Страница {a} из {n}`
+- **tr** Türkçe: `Sayfa {a} / {n}`
+- **ar** العربية: `الصفحة {a} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}`
+- **mr** मराठी: `{n} पैकी पान {a}`
+- **ja** 日本語: `{a} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a} 页，共 {n} 页`
+
+### `proof.progress`
+
+- **en** (source, Claude's): How far through the book
+- **es** Español: `Hasta dónde has llegado en el libro`
+- **fr** Français: `Où vous en êtes dans le livre`
+- **de** Deutsch: `Wie weit Sie im Buch sind`
+- **it** Italiano: `A che punto sei del libro`
+- **pt** Português: `Até onde chegou no livro`
+- **nl** Nederlands: `Hoe ver u in het boek bent`
+- **pl** Polski: `Postęp w czytaniu książki`
+- **ru** Русский: `Сколько книги вы уже прошли`
+- **tr** Türkçe: `Kitabın neresindesiniz`
+- **ar** العربية: `إلى أين وصلت في الكتاب`
+- **hi** हिन्दी: `किताब में आप कहाँ तक पहुँचे हैं`
+- **mr** मराठी: `पुस्तकात तुम्ही कुठपर्यंत पोहोचला आहात`
+- **ja** 日本語: `本のどこまで進んだか`
+- **zh-Hans** 简体中文: `全书读到了哪里`
