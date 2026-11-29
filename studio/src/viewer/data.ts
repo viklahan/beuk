@@ -88,10 +88,11 @@ export async function loadViewerBook(untitled: string): Promise<ViewerBook | nul
   await loadPrint();
   const eb = ebookBook();
   if (!eb) return null;
-  /* The pagination depends on the book's typefaces: a model measured before they have loaded counts other pages
-     (measured on the sample: 121 or 123 pages, against 122 once they are in — the count 1.0's own view and the print
-     seam give). 1.0's view builds at once and builds again when document.fonts.ready resolves; the viewer measures
-     once to ask for the faces, waits for them, and only then builds the model it shows. */
+  /* The pagination depends on the book's typefaces. 1.0's view builds at once and builds again when
+     document.fonts.ready resolves; the viewer measures once to ask for the faces, waits for them, and only then builds
+     the model it shows, so it never shows a count about to change. (Measured 2026-11-29, headless: in one session the
+     viewer and the print seam give the same count, every time; across sessions 2.0's own count of the sample was 121,
+     122 or 123, and 1.0's page 122. Why it varies between sessions is not known: not explained by this wait.) */
   printRun((pc) => pc.api.buildPrintViewModel());
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) await document.fonts.ready;
   const pr = printBook();
