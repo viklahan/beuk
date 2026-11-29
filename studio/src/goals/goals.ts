@@ -1,7 +1,7 @@
 import type * as Y from 'yjs';
-import { bookState, closureIfLoaded, cloudFacts, loadClosure, writeEnv, type Closure } from '../closure/index';
+import { bookState, closureIfLoaded, closureT, cloudFacts, loadClosure, pageToast, writeEnv, type Closure } from '../closure/index';
 import { setMeta } from '../book/hooks';
-import { allTextArrived, bookOf, whenAllArrived } from '../book/store';
+import { allTextArrived, bookMeta, bookOf, whenAllArrived } from '../book/store';
 import { placeKey } from '../notebook/notebook';
 
 /* Step 5 wave 3a, task 1 (inventory C2): goals, the streak, the writing log, the Road so far and just-write.
@@ -85,7 +85,8 @@ const waiting = new WeakMap<Y.Doc, GoalsJob[]>();
 
 /** Do `job` on the book now when every chapter's text has arrived in this tab and no earlier write is still waiting;
  *  otherwise queue it behind them and do it the moment the book is whole (strict read: R41). True: done now. A job
- *  queued for a book that closes first (a newer generation replaced it) is not done: there is no such book left. */
+ *  queued for a book that closes first (or a newer generation replaced it) is not done — there is no such book left —
+ *  and a toast says so, naming the book (R44: next.goalsNotSaved). */
 export function goalsWrite(ydoc: Y.Doc, job: GoalsJob): boolean {
   const q = waiting.get(ydoc);
   const c = closureIfLoaded();
@@ -93,6 +94,7 @@ export function goalsWrite(ydoc: Y.Doc, job: GoalsJob): boolean {
     goalsRun(c, ydoc, () => job(c));
     return true;
   }
+  titles.set(ydoc, titleOf(ydoc));
   if (q) {
     q.push(job);
     return false;
@@ -107,8 +109,15 @@ async function drain(ydoc: Y.Doc): Promise<void> {
   const q = waiting.get(ydoc)!;
   try {
     for (;;) {
-      await whenAllArrived(ydoc);
-      if (bookOf(ydoc)?.isStale) return; // the book was replaced while these waited: nothing to write them into
+      if (!(await untilWhole(ydoc))) {
+        // R44: the book closed, or a newer generation replaced it, before all of its chapters arrived: these changes
+        // are never written, and that is said (never silent), naming the book
+        q.length = 0;
+        const t = closureT();
+        const title = titles.get(ydoc) || t('misc.untitledBook');
+        pageToast.fn(t('next.goalsNotSaved', { title }), 'target');
+        return;
+      }
       const c = closureIfLoaded() ?? (await loadClosure());
       if (!allTextArrived(ydoc)) continue;
       const job = q.shift();
@@ -134,6 +143,29 @@ async function drain(ydoc: Y.Doc): Promise<void> {
     if (waiting.get(ydoc) === q) waiting.delete(ydoc);
   }
 }
+/** Settles true when every chapter of the book has arrived in this tab; false when the book closes or goes stale first
+ *  (R44). The arrival is seen by whenAllArrived (any transaction of the book). For a book the store opened, its end is
+ *  OpenBook.bodiesReady's rejection, on close and on stale: close clears the book-update listeners, so whenAllArrived
+ *  alone would wait for ever. (bodiesReady alone would miss an arrival the store does not check: it checks on a load,
+ *  a relayed update, a new section — not on every body transaction.) Whichever settles first. */
+function untilWhole(ydoc: Y.Doc): Promise<boolean> {
+  const b = bookOf(ydoc);
+  if (!b || b.ydoc !== ydoc) return whenAllArrived(ydoc).then(() => true);
+  if (b.isStale) return Promise.resolve(false);
+  return new Promise<boolean>((resolve) => {
+    void whenAllArrived(ydoc).then(() => resolve(!b.isStale));
+    b.bodiesReady.then(
+      () => resolve(!b.isStale),
+      () => resolve(false),
+    );
+  });
+}
+/** The book's title as it was when its last change was queued (said if those changes are never written: R44). */
+const titles = new WeakMap<Y.Doc, string>();
+const titleOf = (ydoc: Y.Doc): string => {
+  const v = bookMeta(ydoc).title;
+  return typeof v === 'string' ? v.trim() : '';
+};
 /** Writes still waiting for this book's chapters (tests, and the room's open: its start count goes behind them). */
 export const goalsWaiting = (ydoc: Y.Doc): number => waiting.get(ydoc)?.length ?? 0;
 

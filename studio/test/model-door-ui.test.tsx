@@ -416,6 +416,46 @@ describe('R39: Goals and Insights draw themselves again the moment the missing c
   }
 });
 
+describe('R44: a Goals change waiting for a chapter, its book closed or replaced first: never written, and said', () => {
+  const notSaved = (title: string) => E['next.goalsNotSaved'].replace('{title}', title);
+  /** A book opened by the store, another tab's chapter on its way, and a goal change queued for it (not run). */
+  async function queuedChange() {
+    const { importToDevice } = await import('../src/book/store');
+    const { loadClosure, pageToast } = await import('../src/closure/index');
+    const { goalsWaiting, goalsWrite } = await import('../src/goals/goals');
+    await loadClosure();
+    const book = await importToDevice({ ...BOOK(), goals: { project: 50000 } });
+    const y = book.ydoc;
+    otherTabAddsChapter(y, { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' });
+    await settle(50);
+    const said: string[] = [];
+    pageToast.fn = (m) => void said.push(m);
+    let ran = 0;
+    expect(goalsWrite(y, (c) => (ran++, c.api.goalsApply({ project: 64000 })))).toBe(false);
+    expect(goalsWaiting(y)).toBe(1);
+    return { book, y, said, ran: () => ran, waiting: () => goalsWaiting(y) };
+  }
+
+  it('the book closes before its chapter arrives: a toast names the book, nothing is written', async () => {
+    const q = await queuedChange();
+    await settle(100);
+    expect(q.said).toEqual([]); // waiting, not yet lost
+    await q.book.close();
+    await waitFor(() => expect(q.said).toContain(notSaved('Door Book')), { timeout: 5_000 });
+    expect(q.ran()).toBe(0);
+    expect(q.waiting()).toBe(0);
+  }, 60_000);
+
+  it('a newer generation replaces the book before its chapter arrives: a toast names the book, nothing is written', async () => {
+    const q = await queuedChange();
+    q.book.markStale(); // what another tab's replace does to this generation (store: the database's versionchange)
+    await waitFor(() => expect(q.said).toContain(notSaved('Door Book')), { timeout: 5_000 });
+    expect(q.ran()).toBe(0);
+    expect((getMetaValue(q.y, 'goals') as Rec).project).toBe(50000);
+    await q.book.close();
+  }, 60_000);
+});
+
 describe('R41: Goals draws from what is here, but every write waits for every chapter (then is done)', () => {
   const GOAL_BOOK = (): Rec => ({ ...BOOK(), goals: { project: 50000, deadline: '2030-06-01' } });
   /** The book's total words as 1.0 counts them, read strictly (every chapter here). */
