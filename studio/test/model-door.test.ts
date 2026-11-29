@@ -8,10 +8,15 @@ import { BLOBS, bodyFragment, exportBook, importBook, insertSectionsAt, observeM
 import { importToDevice, openGeneration, watchBook, type OpenBook } from '../src/book/store';
 import en from '../src/generated/packs/en.json';
 import stringsMeta from '../src/generated/strings-meta.json';
-import { coverEnv, loadClosure, setClosureT, type Closure } from '../src/closure/index';
+import { coverEnv, loadClosure, pageToast, setClosureT, type Closure } from '../src/closure/index';
 import { coverReady } from '../src/cover/cover';
 import { desk } from '../src/environment/page';
-import { exportEnter, exportRefusalText, exportRefused, exportReset, exportState } from '../src/export/state';
+import { exportEnter, exportRefusalText, exportRefused, exportReset, exportState, exportUi, loadSerialize } from '../src/export/state';
+import { CLOSE_CONTROL, exportGuard } from '../src/export/ExportModal';
+import { IMPORT_CLOSE, importGuard } from '../src/import/ImportHost';
+import exportMarkup from '../src/generated/export-markup.json';
+import printMarkup from '../src/generated/print-markup.json';
+import importMarkup from '../src/generated/import-markup.json';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { addPicture } from '../src/pictures/pictures';
 import { chopDuplicate, type ChopEnv } from '../src/chapters/chop';
@@ -154,7 +159,9 @@ const g5 = (f: Files) => counts(f, /\bexportBook\(/g, ['studio/src/book/store.ts
 const G6_ALLOW = [
   // ruling R4: the eight inside Task 9's flush ranges (export/state.ts exportFlush's three, each with its stored read;
   // notebook.ts writeNotebook; sample.ts staleSweep), with each use of their aliases. Task 9 rewrites those ranges and
-  // empties this part (the m.has reads and sample's `void m` are dead code kept only to hold R4's eight: review M-5).
+  // empties this part. The six m.has reads in export/state.ts are live key-presence checks (they decide `has:` in the
+  // stored reads, and whether a flush removes a key); only sample.ts's `void m;` is dead, kept to hold R4's eight
+  // (re-review N-3, review M-5).
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPlans
   'studio/src/export/state.ts: for (const k of PLAN_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPlans
@@ -547,6 +554,77 @@ describe('Task 8: two tabs write one value at once, through the door: both chang
     const include = (y: Y.Doc) => ((getMetaValue(y, 'audio') as Rec | undefined)?.include ?? {}) as Rec;
     await until(() => Object.keys(include(a.ydoc)).length === 5 && Object.keys(include(b.ydoc)).length === 5, 'both copies flagged in both tabs');
     for (const y of [a.ydoc, b.ydoc]) expect(include(y)).toEqual({ s1: false, s2: true, s3: true, [copyA]: false, [copyB]: true });
+  });
+
+  it("R50: the close controls the guards let through are exactly the markup's own: data-i18n '<x>.close' in the export and print dialogs, the report's and the summary's close in the import's", () => {
+    const ids = (html: string, sel: string): string[] => {
+      const t0 = document.createElement('template');
+      t0.innerHTML = html;
+      return [...t0.content.querySelectorAll(sel)].map((el) => el.id).sort();
+    };
+    const exp = Object.values(exportMarkup).filter((v): v is string => typeof v === 'string').join('');
+    const pr = Object.values(printMarkup).filter((v): v is string => typeof v === 'string').join('');
+    expect(ids(exp + pr, CLOSE_CONTROL)).toEqual(['btnAcxClose', 'btnCloseExport', 'btnCloseInspector', 'btnClosePrint', 'btnClosePrintView', 'btnCloseStore', 'btnMsClose']);
+    const imp = Object.values(importMarkup).filter((v): v is string => typeof v === 'string').join('');
+    expect(ids(imp, IMPORT_CLOSE)).toEqual(['btnImportSummaryClose', 'btnIrClose']);
+  });
+
+  it('R47 / R50: while a chapter is on its way the guards stop an action (cancelled) and let the writer leave: Close by click, Enter or Space, the backdrop, Escape, Tab — export, print and import dialogs', async () => {
+    await loadSerialize();
+    const y = new Y.Doc();
+    importBook(BOOK(), y);
+    const other = new Y.Doc();
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(y));
+    const sent: Uint8Array[] = [];
+    other.on('update', (u: Uint8Array) => sent.push(u));
+    insertSectionsAt(other, 2, [{ id: 's3', kind: 'body', type: 'chapter', title: 'Three', content: 'Elsewhere.' }]);
+    Y.applyUpdate(y, sent[0]!); // the spine's update only: Three has not arrived
+    desk.ydoc = y;
+    const toast0 = exportUi.toast, page0 = pageToast.fn;
+    exportUi.toast = () => undefined;
+    pageToast.fn = () => undefined;
+    const offs: (() => void)[] = [];
+    // false = the event was cancelled (stopped before 1.0's listener; an Enter cancelled is a button never pressed)
+    const fire = (el: Element, ev: Event): boolean => el.dispatchEvent(ev);
+    const key = (k: string) => new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+    const click = () => new MouseEvent('click', { bubbles: true, cancelable: true });
+    try {
+      exportReset();
+      const dialogs: [string, string, (r: HTMLElement) => () => void, string][] = [
+        ...(['modal', 'inspector', 'acx', 'ms', 'store'] as const).map((k) => [`export ${k}`, (exportMarkup as Record<string, string>)[k]!, exportGuard, CLOSE_CONTROL] as [string, string, (r: HTMLElement) => () => void, string]),
+        ...(['print', 'view'] as const).map((k) => [`print ${k}`, (printMarkup as Record<string, string>)[k]!, exportGuard, CLOSE_CONTROL] as [string, string, (r: HTMLElement) => () => void, string]),
+        ['import report', (importMarkup as Record<string, string>).report!, importGuard, IMPORT_CLOSE],
+      ];
+      for (const [name, html, guard, close] of dialogs) {
+        const host = document.createElement('div');
+        host.innerHTML = html;
+        document.body.appendChild(host);
+        const root = host.firstElementChild as HTMLElement;
+        offs.push(guard(root), () => host.remove());
+        const closer = root.querySelector(close)!;
+        const action = [...root.querySelectorAll('button')].find((b) => !b.matches(close))!;
+        expect(closer, name).toBeTruthy();
+        expect(action, name).toBeTruthy();
+        expect(fire(action, click()), `${name}: an action is stopped`).toBe(false);
+        expect(fire(closer, click()), `${name}: Close by click`).toBe(true);
+        expect(fire(root, click()), `${name}: the backdrop`).toBe(true);
+        if (guard === exportGuard) {
+          // (the import's guard sees clicks only: its keys reach the dialog stack untouched)
+          expect(fire(action, key('Enter')), `${name}: Enter on an action is stopped`).toBe(false);
+          expect(fire(closer, key('Enter')), `${name}: Enter on Close`).toBe(true);
+          expect(fire(closer, key(' ')), `${name}: Space on Close`).toBe(true);
+          expect(fire(action, key('Escape')), `${name}: Escape`).toBe(true);
+          expect(fire(action, key('Tab')), `${name}: Tab`).toBe(true);
+        }
+      }
+      expect(exportRefused()).not.toBeNull(); // the export's entry was refused throughout
+    } finally {
+      offs.forEach((f) => f());
+      exportUi.toast = toast0;
+      pageToast.fn = page0;
+      desk.ydoc = null;
+      exportReset();
+    }
   });
 
   it("R34: the export's state and the cover's serializeBook refuse a held picture whose bytes went, and a chapter not arrived (the writer's reason); once here, both carry the book", () => {

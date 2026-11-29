@@ -14,6 +14,7 @@ import { guardRoots } from '../style/session';
 import { desk } from '../environment/page';
 import { allTextArrived, whenAllArrived } from '../book/store';
 import { serializeIfLoaded } from '../export/state';
+import { leavesDialog } from '../export/ExportModal';
 import { ImportWaits, deskSettled, importBegin, importPending, importRun, importUi, importWire } from './import';
 
 /** A chapter of the open book has not arrived in this tab (an import session would refuse: ImportWaits). */
@@ -43,11 +44,13 @@ function importWhenHere(fn: Parameters<typeof importRun>[0]): void {
 
 /** 1.0's listeners on the report and the summary are all click listeners (initImport, initImportReport). */
 const EVENTS = ['click'] as const;
+/** The import dialogs' close controls (R50): the report's Close ("Open my book") and the summary's close. */
+export const IMPORT_CLOSE = '#btnIrClose, #btnImportSummaryClose';
 /** Every click on `root` opens an import session before 1.0's listener runs; its arrival back at the window (or the next
  *  task) closes it, writing what changed. While a whole-book write is in flight (an import, Undo the whole import), a
  *  click is HELD: kept, and given again to the same element (or the button of the same report item, redrawn) once the new
  *  book is open — the book it acts on is the one being written, so it waits for it (V's ruling 2026-11-04). */
-function importGuard(root: HTMLElement): () => void {
+export function importGuard(root: HTMLElement): () => void {
   const off: (() => void)[] = [];
   const held: (() => void)[] = [];
   const replay = () => {
@@ -84,6 +87,10 @@ function importGuard(root: HTMLElement): () => void {
         // a chapter of the open book has not arrived in this tab: 1.0's listener does not run, and the writer is told why
         if (!(err instanceof ImportWaits)) throw err;
         end = null;
+        // R50 (R47's rule): the writer can always leave — the report's Close ("Open my book"), the summary's close and
+        // a click on the report's backdrop go through (1.0's handlers only hide them: irCloseReport, the summary's
+        // style.display); only what would act on the book waits
+        if (leavesDialog(root, e, IMPORT_CLOSE)) return;
         e.stopImmediatePropagation();
         e.preventDefault();
         pageToast.fn(err.userMessage, 'alert-triangle');
@@ -262,7 +269,8 @@ export function ImportHost() {
       importRun((cc) => cc.api.irCloseReport());
     } catch (e) {
       if (!(e instanceof ImportWaits)) throw e;
-      toast(e.userMessage, toastIcon('alert-triangle'));
+      // R50: Escape always closes the report (1.0's irCloseReport only hides it), outside a session while one refuses
+      closure.current?.api.irCloseReport();
     }
   };
   return open && back.current ? createPortal(<StackEntry box={box} onClose={closeReport} />, back.current) : null;

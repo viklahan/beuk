@@ -79,17 +79,25 @@ const EVENTS = ['click', 'change', 'input', 'keydown', 'pointerdown', 'pointerup
    (exportRefused). What the writer does in the export's dialogs then is stopped before 1.0's listener (it would run on
    no state of this book: a download built from it could miss a chapter, or carry a picture by its name only), and the
    reason is said: next.notArrivedWait, once for the events of one gesture.
-   Ruling R47: the writer can always leave. A dialog's close control (1.0's btnClose… / …Close buttons), a click on its
-   backdrop (the dialog root itself, 1.0's .modal-back), Escape and Tab go through as they are: 1.0's close listeners
-   and the dialog stack (on the document) see them. Only what would act on the book waits. */
-const CLOSE_CONTROL = '[id^="btnClose"], [id$="Close"]';
-export function leavesDialog(root: HTMLElement, e: Event): boolean {
+   Ruling R47 / R50: the writer can always leave. A dialog's close control, a click on its backdrop (the dialog root
+   itself, 1.0's .modal-back), Escape and Tab, and Enter or Space on a close control, go through as they are: 1.0's close
+   listeners and the dialog stack (on the document) see them. Only what would act on the book waits.
+   The export and print dialogs' close controls are recognised by the marker each carries in 1.0's markup, its
+   data-i18n "<x>.close" (btnCloseExport, btnCloseInspector, btnAcxClose, btnMsClose, btnCloseStore, btnClosePrint,
+   btnClosePrintView; a test holds the set to both markup files). */
+export const CLOSE_CONTROL = '[data-i18n$=".close"]';
+/** Whether `e` on dialog `root` is the writer leaving it (R47 / R50): Escape, Tab, a click on the backdrop, or a click /
+ *  Enter / Space on one of its close controls (`close`, a selector). */
+export function leavesDialog(root: HTMLElement, e: Event, close: string = CLOSE_CONTROL): boolean {
+  const onClose = (): boolean => {
+    const el = e.target instanceof Element ? e.target.closest(close) : null;
+    return !!el && root.contains(el);
+  };
   if (e.type === 'keydown') {
     const k = (e as KeyboardEvent).key;
-    return k === 'Escape' || k === 'Tab';
+    return k === 'Escape' || k === 'Tab' || ((k === 'Enter' || k === ' ' || k === 'Spacebar') && onClose());
   }
-  if (e.target === root) return true;
-  return e.target instanceof Element && !!e.target.closest(CLOSE_CONTROL) && root.contains(e.target.closest(CLOSE_CONTROL));
+  return e.target === root || onClose();
 }
 
 /** Every event on `root` opens the export session before 1.0's listener runs; the event's arrival back at the window

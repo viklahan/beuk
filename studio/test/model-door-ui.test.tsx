@@ -742,3 +742,46 @@ describe('Task 8 fix round 1 (R47, R48): the writer can always leave; a waiting 
     // while it was open, and stays wired whatever book comes next)
   }, 90_000);
 });
+
+describe('Task 8 fix round 2 (R50): the import report can always be left while a chapter is on its way', () => {
+  it("its Escape and its Close leave it; Keep, an action, waits with the reason", async () => {
+    await openStudio(BOOK());
+    await waitFor(() => expect(document.getElementById('btnImport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+    const isReport = () => !!document.getElementById('modalImportReport')?.classList.contains('open');
+    const importMd = async () => {
+      const input = document.getElementById('fileInput') as HTMLInputElement;
+      Object.defineProperty(input, 'files', { configurable: true, value: [new File(['# Elsewhere\n\nA manuscript from a file.'], 'elsewhere.md', { type: 'text/markdown' })] });
+      await act(async () => void fireEvent.change(input));
+      await waitFor(() => expect(document.body.textContent).toContain(E['import.replaceTitle']), { timeout: 8000 });
+      const yes = Array.from(document.querySelectorAll('button')).find((x) => x.textContent === E['import.replaceYes'])!;
+      await act(async () => void fireEvent.click(yes));
+      await waitFor(() => expect(isReport()).toBe(true), { timeout: 20_000 });
+      await waitFor(() => expect(document.querySelector('#manuscript .ms-editor')).not.toBeNull(), { timeout: 20_000 });
+      await settle(20);
+    };
+    await importMd();
+    const y = spine();
+    const far = (n: number) => ({ id: `ir${n}`, kind: 'body', type: 'chapter', number: String(9 + n), title: `Away ${n}`, content: `Away text ${n}.` });
+    const { key, body } = otherTabAddsChapter(y, far(1));
+    await settle();
+    // an action of the report waits, with the reason
+    await act(async () => void fireEvent.click(document.getElementById('btnIrKeep')!));
+    await settle(20);
+    expect(toasts().some((x) => x.includes(E['next.notArrivedWait']!.replace('{what}', 'Away 1')))).toBe(true);
+    expect(isReport()).toBe(true);
+    // Escape (the dialog stack, from inside the report) leaves it
+    await act(async () => void fireEvent.keyDown(document.getElementById('btnIrKeep')!, { key: 'Escape' }));
+    await settle();
+    expect(isReport()).toBe(false);
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await settle();
+    // again, and its Close ("Open my book") leaves it
+    await act(async () => void fireEvent.click(document.getElementById('btnIrReopen')!));
+    await waitFor(() => expect(isReport()).toBe(true));
+    otherTabAddsChapter(y, far(2));
+    await settle();
+    await act(async () => void fireEvent.click(document.getElementById('btnIrClose')!));
+    await settle();
+    expect(isReport()).toBe(false);
+  }, 90_000);
+});
