@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { TextSelection } from '@tiptap/pm/state';
 import { observeMetaKeys, textOffsetToPos } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
-import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
+import { closureIfLoaded, loadClosure, pageToast, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog, useConfirm } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
@@ -112,12 +112,11 @@ export function CovenantHost() {
  *  to 1.0's bibleSeriesResolve. The book's own shelf conflict (Keep both) is the shelf's, wave 7. */
 export function SeriesConflict() {
   const { t } = useLocale();
-  const toast = useToast();
   const answer = (choice: 'shelf' | 'mine' | 'both') => () => {
     // R35b: each answer snapshots the desk or sends it: while a chapter's text has not arrived in this tab the notice
     // stays open, the reason said; the writer answers once it is here
     const why = arrivingRefusal(desk.ydoc, t);
-    if (why) return void toast(why, 'Info');
+    if (why) return void pageToast.fn(why, 'info'); // (the page's toast: this notice sits outside any provider)
     // wave 7a: 1.0's initPlatform wires the three buttons to resolveConflict, which asks the series Covenant first
     const cm = cloudIfLoaded();
     if (cm) return void cm.api.resolveConflict(choice);
