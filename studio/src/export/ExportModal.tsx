@@ -302,25 +302,6 @@ export function ExportModal() {
     if (backs.current.modal.classList.contains('open')) exportRun((cc) => cc.api.renderPlatformPresets());
   }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* The proof's "Turn the print pages": 1.0's Print Interior View closed the export screen as it opened; when that view
-     closes, the screen is opened again as the top bar's Export opens it (1.0's own #btnExport listener), with focus on
-     the button the writer pressed. The top bar's Export holds the focus first, so the screen's close returns it there. */
-  const refocus = useRef<string | null>(null);
-  const backFromPrint = () => {
-    if (!built || backs.current.modal?.classList.contains('open')) return;
-    refocus.current = 'btnProofPrint';
-    const top = document.getElementById('btnExport');
-    if (top && top !== opener) top.focus({ preventScroll: true });
-    exportOpen();
-    if (!backs.current.modal?.classList.contains('open')) refocus.current = null;
-  };
-  useEffect(() => {
-    if (!open.modal || !refocus.current) return;
-    const to = document.getElementById(refocus.current);
-    refocus.current = null;
-    to?.focus({ preventScroll: true });
-  }, [open.modal]);
-
   const box = (k: Dlg) => ({ get current() { return backs.current[k]?.querySelector<HTMLElement>('.modal') ?? null; } });
   // locked review copy (task 4): the stack's close (Escape) of the export modal and the manuscript dialog empties their
   // password fields, as 1.0's Escape handler does (BEUK:lockcopy: lockFieldsClear, 1.0's own)
@@ -337,7 +318,7 @@ export function ExportModal() {
         return open[k] && back ? createPortal(<StackEntry key={k} box={box(k)} onClose={() => stackClose(k)} />, back) : null;
       })}
       <LockPdfStack />
-      {proofHost ? createPortal(<ExportProof onBack={backFromPrint} />, proofHost) : null}
+      {proofHost ? createPortal(<ExportProof />, proofHost) : null}
       {arcSec ? createPortal(<ArcSection />, arcSec) : null}
     </>
   );

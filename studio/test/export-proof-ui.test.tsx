@@ -351,6 +351,56 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect(document.querySelector('#modalBookViewer .bv-ebflow')!.getAttribute('dir')).toBeNull();
   });
 
+  it('the remembered place: the first time on the closed cover; reopened, where the reader left off; never in the book', async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    let updates = 0;
+    const count = () => void updates++;
+    desk.ydoc!.on('update', count);
+    try {
+      await click($('btnProofPrint'));
+      await waitFor(() => expect(viewer()).not.toBeNull(), { timeout: 20_000 });
+      expect(viewer()).toMatchObject({ open: false, spread: 0 });
+      await vkey('ArrowRight');
+      await wait(1000);
+      await vkey('ArrowRight');
+      await wait(700);
+      await vkey('ArrowRight');
+      await wait(700);
+      expect(viewer()).toMatchObject({ open: true, spread: 2 });
+      await act(async () => void fireEvent.keyDown(document, { key: 'Escape' }));
+      expect($('modalBookViewer')).toBeNull();
+      await click($('btnProofPrint'));
+      await waitFor(() => expect(viewer()).not.toBeNull(), { timeout: 20_000 });
+      expect(viewer()).toMatchObject({ open: true, spread: 2, moving: false });
+      await act(async () => void fireEvent.keyDown(document, { key: 'Escape' }));
+    } finally {
+      desk.ydoc!.off('update', count);
+    }
+    expect(updates).toBe(0);
+    const stored = JSON.parse(localStorage.getItem('beuk.viewer.v1')!);
+    expect(Object.values(stored.books as Record<string, { print: unknown }>).map((b) => b.print)).toEqual([{ spread: 2, open: true }]);
+  });
+
+  it('storage that throws: the viewer still opens, on the closed cover, and nothing throws', async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    await click($('btnProofPrint'));
+    await waitFor(() => expect(viewer()).not.toBeNull(), { timeout: 20_000 });
+    expect(viewer()).toMatchObject({ open: false, spread: 0 });
+    await vkey('ArrowRight');
+    await wait(1000);
+    expect(viewer()!.open).toBe(true);
+    await act(async () => void fireEvent.keyDown(document, { key: 'Escape' }));
+    expect($('modalBookViewer')).toBeNull();
+  });
+
   it("1.0's Print Interior View is where it was: the print section's own button opens it, unchanged", async () => {
     await studioWith(LANTERN());
     await openExport();
@@ -631,29 +681,20 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
 describe('the words of the export screen (drafts in 12 languages, for V to sign off)', () => {
   const KEYS = [
     ...EXPORT_GROUPS.flatMap((g) => [g.title, g.sub]),
-    'proof.h', 'proof.sub', 'proof.read', 'proof.print', 'proof.title', 'proof.note', 'proof.preparing', 'proof.empty', 'proof.failed', 'proof.frame', 'proof.linkOff', 'proof.linkBack',
-    // the keys (2026-11-28, BEUK:proofkeys): the bar's name; the interior view's two live lines are piv.* (below)
-    'proof.progress',
+    'proof.h', 'proof.sub', 'proof.read', 'proof.print', 'proof.title', 'proof.preparing', 'proof.empty', 'proof.failed',
+    // (the scrolling frame's words, proof.note/frame/linkOff/linkBack/progress, went with it on 2026-11-29)
   ];
   const PIV_KEYS = ['piv.livePages', 'piv.livePage'];
   const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
   const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
   const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
-  it('there are 25, all in the English pack, and nothing else is under expg. or proof.; the interior view adds 2 (piv.live*)', () => {
-    expect(KEYS.length).toBe(25);
+  it('there are 20, all in the English pack, and nothing else is under expg. or proof.; the interior view adds 2 (piv.live*)', () => {
+    expect(KEYS.length).toBe(20);
     expect(Object.keys(en).filter((k) => k.startsWith('expg.') || k.startsWith('proof.')).sort()).toEqual([...KEYS].sort());
     expect(Object.keys(en).filter((k) => k.startsWith('piv.live')).sort()).toEqual([...PIV_KEYS].sort());
     const e = en as Record<string, string>;
-    expect([e['piv.livePages'], e['piv.livePage'], e['proof.progress']]).toEqual(['Pages {a}–{b} of {n}', 'Page {a} of {n}', 'How far through the book']);
-  });
-  it("the proof's words say what its links do: inside the book they work, out of it they are off; only the fallback speaks of the first page", () => {
-    const e = en as Record<string, string>;
-    expect(e['proof.note']).toMatch(/Links inside the book work/);
-    expect(e['proof.note']).toMatch(/links that leave (it|the book) are off/);
-    expect(e['proof.note']).not.toMatch(/switched off in this view/);
-    expect(e['proof.linkOff']).not.toMatch(/first page/);
-    expect(e['proof.linkOff']).toMatch(/where you were/);
-    expect(e['proof.linkBack']).toMatch(/first page/);
+    expect([e['piv.livePages'], e['piv.livePage']]).toEqual(['Pages {a}–{b} of {n}', 'Page {a} of {n}']);
+    for (const gone of ['proof.note', 'proof.frame', 'proof.linkOff', 'proof.linkBack', 'proof.progress']) expect(e[gone], gone).toBeUndefined();
   });
   it('every interface language has every key, as text of its own, with the English placeholders', () => {
     const e = pack('en');

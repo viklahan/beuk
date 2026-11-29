@@ -16,7 +16,7 @@ import type { ViewMode } from '../viewer/types';
    One switch inside goes from one to the other and keeps the place. 1.0's Print Interior View itself is unchanged and
    stays where it was, in the print section (#btnOpenSpreads). */
 
-export function ExportProof(_props: { onBack?: () => void }) {
+export function ExportProof() {
   const { t } = useLocale();
   const [open, setOpen] = useState<ViewMode | null>(null);
   return (
