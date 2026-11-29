@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BookExportError, PENDING, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
+import { BookExportError, PENDING, bodyDoc, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
 import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
 import { arrivingRefusal } from '../book/notArrived';
@@ -110,7 +110,9 @@ export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | u
     if (k === 'content' && typeof v === 'string' && text) {
       const frag = bodyFragment(spine, key)!;
       const was = prev ? prev.content : (sectionPlain(spine, key) as Rec).content;
-      if (was !== v) prosemirrorToYXmlFragment(toDoc(v), frag);
+      // in the body doc, under the origin of the spine's write this is part of (an operation's own origin, e.g. the
+      // picture library's, is not taken for the writer's typing by a watcher of the whole book)
+      if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
       continue;
     }
     const sk = escKey(k);
