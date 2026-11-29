@@ -37,7 +37,7 @@ import { exportRun } from './state';
        line height, so the line the reader was on is still in sight; ArrowRight/ArrowLeft go a screen too (V: "arrow
        keys as next page"), mirrored in a right-to-left book (the page's own <html dir>: there ← goes on). Kept, where
        the print view's arrows are not (coordinator's ruling, 2026-11-28: the keys follow the DRAWN direction): this
-       frame does draw a right-to-left book right to left (dir="rtl", its text flush right: buildBookCss), and the
+       frame does draw a right-to-left book right to left (dir="rtl", and buildBookCss sets its text flush to the right edge), and the
        bar under it fills from the right, so ← goes the way its lines and its bar run; Home/End the
        top and the bottom. A screen is an instant jump, as a page turns. Not while a field in the book has the focus,
        with Ctrl/Alt/Meta held, or while composing. The frame takes the focus when the book arrives, so the keys work

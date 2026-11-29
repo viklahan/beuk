@@ -766,6 +766,13 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
       expect(top(), k).toBe(want);
     }
     expect(document.querySelector('#modalProof .proof-where')!.getAttribute('dir')).toBe('rtl');
+    // the fill is sized by the logical inline-size (no physical width, left or right), so in this right-to-left row it
+    // starts at the row's start, the right edge, and grows leftward: at the bottom it is the whole way
+    const fill = document.querySelector<HTMLElement>('#modalProof .proof-bar-fill')!;
+    expect(fill.getAttribute('style')).toMatch(/^inline-size: \d+(\.\d+)?%;?$/);
+    await key('End');
+    expect(fill.style.inlineSize).toBe('100%');
+    expect(fill.closest('[dir]')!.getAttribute('dir')).toBe('rtl');
     expect(chapter()!.getAttribute('lang')).toBe('ar');
   });
 
