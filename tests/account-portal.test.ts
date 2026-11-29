@@ -658,7 +658,7 @@ test('delete my account: phrase + password required; everything the account owns
 
     // Every table that held this account's rows is empty of them.
     for (const table of ACCOUNT_DELETED_TABLES) {
-      const col = table === 'shares' ? 'owner_id' : table === 'users' ? 'id' : 'user_id';
+      const col = table === 'shares' || table === 'arc_campaigns' ? 'owner_id' : table === 'users' ? 'id' : 'user_id';
       const left = await db.query(`select 1 from ${table} where ${col} = $1`, [uid]);
       assert.equal(left.rows.length, 0, `${table} still holds rows`);
     }
@@ -813,7 +813,7 @@ test('wiring: Caddy sends /account* to the app; both workers leave it to the net
   }
 });
 
-test('studio: the shelf dialog links to /account, says "not confirmed" calmly, and every portal.* string ships in all 13 locales', () => {
+test('studio: the shelf dialog links to /account, says "not confirmed" calmly, and every portal.* string ships in all 15 locales', () => {
   const html = read('client', 'index.html');
   assert.match(html, /<a href="\/account" target="_blank" rel="noopener" id="portalLink" data-i18n="portal.page">/);
   assert.match(html, /id="btnPortalResend"/);
@@ -824,7 +824,7 @@ test('studio: the shelf dialog links to /account, says "not confirmed" calmly, a
   assert.equal(keys.length, 7);
   for (const k of keys) {
     const n = html.split(`"${k}":`).length - 1;
-    assert.equal(n, 13, `${k} appears in ${n} locale packs, expected 13`);
+    assert.equal(n, 15, `${k} appears in ${n} locale packs, expected 15`);
   }
   for (const v of [...enBlock[1].matchAll(/: "([^"]*)"/g)].map((m) => m[1])) assert.ok(!v.includes('!'), `calm copy: ${v}`);
   // The bring-it offer: after a fresh sign-in too, never an empty desk or the untouched sample.

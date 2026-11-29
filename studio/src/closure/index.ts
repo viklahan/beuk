@@ -4,6 +4,7 @@ import { epubState } from '@book/epub/state.js';
 import type { BookV1 } from '@book/schema.js';
 import meta from '../generated/strings-meta.json';
 import { drawIcons } from '../insights/insights';
+import { DEFAULT_DEVICE } from '../preview/defaultDevice';
 
 /* 1.0's own render/word-count/History code in the browser (step 5 design,
    decision 3): the generated module src/generated/closure.js
@@ -220,9 +221,30 @@ export type ClosureApi = {
   /** BEUK:platefit — 'fill' and 'whole'. */
   PLATE_FITS: string[];
   /** The fit a section's plate is typeset with: its stored choice, 'fill' when it has none. */
-  plateFitOf: (section: unknown) => 'fill' | 'whole';
-  /** The fit a newly chosen picture is given, by its pixel size against the trim (`trimId`, else state.printTrim). */
-  plateFitFor: (img: unknown, trimId?: string) => 'fill' | 'whole';
+  plateFitOf: (section: unknown) => 'fill' | 'whole' | 'across';
+  /** A section's opening plate as markup: (section, forExport, dataMedia, ownPage, acrossSrc). */
+  plateHtml: (section: unknown, forExport?: boolean, dataMedia?: boolean, ownPage?: boolean, acrossSrc?: string | null) => string;
+  /** The fit a newly chosen picture is given, by its pixel size against the trim (`trimId`, else state.printTrim);
+   *  never 'across' for a `section` with a backdropId stored. */
+  plateFitFor: (img: unknown, trimId?: string, section?: { backdropId?: unknown } | null) => 'fill' | 'whole' | 'across';
+  /** Across both pages — the output's one rule: a body chapter whose plate is drawn (plateImage, against state.images)
+   *  with the fit across has its backdrop set aside. */
+  acrossSetsBackdropAside: (section: unknown) => boolean;
+  /** Across both pages — the one two-page crop (source pixels): centred cover-crop to the open spread's shape, and its halves. */
+  acrossCrop: (
+    pxW: number,
+    pxH: number,
+    trim: { w: number; h: number },
+    bleedIn: number,
+    rtl: boolean,
+  ) => {
+    crop: { x: number; y: number; w: number; h: number };
+    verso: { x: number; y: number; w: number; h: number };
+    recto: { x: number; y: number; w: number; h: number };
+    ppi: number;
+  };
+  /** A picture's pixel size, read from its bytes' header; null when it cannot be read. */
+  imagePixelSize: (img: unknown) => { w: number; h: number } | null;
   fmtBytes: (n: number) => string;
   pickerImages: () => BookImage[];
   isFlourishImage: (im: unknown) => boolean;
@@ -658,7 +680,7 @@ export type ClosureApi = {
   hcDrawFlaps: (...args: unknown[]) => unknown;
   hcDrawGuides: (...args: unknown[]) => unknown;
   TRIM_SIZES: { id: string; label: string; w: number; h: number }[];
-  trimSize: () => { id: string; label: string; w: number; h: number };
+  trimSize: (id?: string) => { id: string; label: string; w: number; h: number };
   printPageEstimate: () => number;
   slug: (s: unknown) => string;
   downloadWrap: (kind: 'pdf' | 'jpg') => Promise<void>;
@@ -692,6 +714,12 @@ export type ClosureApi = {
   updateWrapDims: () => void;
   drawWrapPreview: () => void;
   paintCoverScene: (...args: unknown[]) => unknown;
+  // the cover picture's move and zoom (BEUK:coverpan)
+  coverArtPlace: (recipe: unknown) => CoverArtPlace;
+  coverArtRect: (iw: number, ih: number, W: number, H: number, place?: CoverArtPlace) => { x: number; y: number; w: number; h: number; scale: number };
+  coverArtPpi: (iw: number, ih: number, inW: number, inH: number, place?: CoverArtPlace) => number;
+  COVER_ZOOM_MAX: number;
+  COVER_SOFT_PPI: number;
   // wave 5a (F1, F7, F8): the export modal (src/export) — 1.0's own wiring, presets, package, downloads, inspector,
   // validator and accessibility audit
   initExport: () => void;
@@ -890,6 +918,8 @@ export type PlatformPreset = { id: string; name: string; sub: string; desc: stri
 export type EpubFile = { path: string; content: string; binary?: boolean };
 /** One text line drawCoverTo painted (1.0's cmItems). */
 export type CoverItem = { key: string; text: string; x: number; y: number };
+/** 1.0's coverArtPlace: which part of the cover picture shows (x, y 0–1) and its zoom (1–COVER_ZOOM_MAX). */
+export type CoverArtPlace = { x: number; y: number; zoom: number };
 /** 1.0's wrapDims: the wrap's sizes in inches. */
 export type WrapDims = Record<string, unknown> & { totalW: number; totalH: number; spine: number; binding: string; spineText: boolean; trim: { id: string; label: string; w: number; h: number }; panel: { w: number; h: number }; layout: Record<string, number> & { frontX: number; spineX: number; backX: number; topY: number; panelW: number; panelH: number } };
 /** One of 1.0's built-in themes (PRESETS). */
@@ -1082,7 +1112,7 @@ export type DeskState = { counts: Record<string, number>; total: number; sig: st
 const NO_DESK: DeskState = Object.freeze({ counts: Object.freeze({}), total: 0, sig: '', words: 0, run: null }) as DeskState;
 export const previewEnv: { render: () => void; deskSignature: () => string; desk: () => DeskState; device: () => string } = {
   render: () => undefined,
-  device: () => 'kindle',
+  device: () => DEFAULT_DEVICE,
   deskSignature: () => '',
   desk: () => NO_DESK,
 };

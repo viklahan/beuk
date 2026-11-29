@@ -52,7 +52,7 @@ test('fonts.css + fonts-help.css + fonts-scripts.css + fonts-display.css + fonts
   const faceKeys = (c: string) => [...c.matchAll(/font-family: '([^']+)';\s*font-style: (\w+);\s*font-weight: (\d+);/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`);
   assert.deepEqual([...new Set(faceKeys(helpCss))].sort(), ['Literata italic 500', 'Literata normal 700']);
   assert.ok(!faceKeys(studioCss).includes('Literata normal 700') && !faceKeys(studioCss).includes('Literata italic 500'));
-  // fonts-scripts.css: the book's script faces (Amiri, Noto Serif Devanagari), studio only
+  // fonts-scripts.css: the book's script faces (Amiri, Noto Serif Devanagari and the eight Indic Noto Serif faces), studio only
   // fonts-display.css: the heading-only display faces (Pinyon Script, Patrick Hand, Abril Fatface), studio only
   // fonts-weekly.css: Beuk Weekly's newspaper faces (Old Standard TT, plus the Oswald and Playfair Display blocks fonts.css already declares), Weekly pages only
   const css = studioCss + helpCss + readFileSync(path.join(FONTS, 'fonts-scripts.css'), 'utf8') + readFileSync(path.join(FONTS, 'fonts-display.css'), 'utf8') + readFileSync(path.join(FONTS, 'fonts-weekly.css'), 'utf8');
@@ -74,7 +74,7 @@ test('fonts.css + fonts-help.css + fonts-scripts.css + fonts-display.css + fonts
 
 test('every font family directory carries its SIL OFL 1.1 licence', () => {
   const dirs = readdirSync(FONTS).filter((d) => statSync(path.join(FONTS, d)).isDirectory());
-  assert.equal(dirs.length, 28); // 22 Latin/Greek/Cyrillic families + 2 script faces + 3 display faces + Old Standard TT (Beuk Weekly)
+  assert.equal(dirs.length, 37); // 22 Latin/Greek/Cyrillic families + 11 script faces (Amiri, Noto Serif Devanagari, since 2026-11-28 the eight Indic Noto Serif faces, and Noto Nastaliq Urdu) + 3 display faces + Old Standard TT (Beuk Weekly)
   for (const d of dirs) {
     const lic = path.join(FONTS, d, 'OFL.txt');
     assert.ok(existsSync(lic), `${d}/OFL.txt`);

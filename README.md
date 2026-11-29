@@ -44,11 +44,11 @@ Write in plain text with light marks; the preview page-turns the typeset result 
   </tr>
   <tr>
     <td><img src="client/site/shots/insights.webp" alt="Story Insights: chapter rhythm, cadence, dialogue share, crutch words, names on stage"></td>
-    <td><img src="client/site/shots/export.webp" alt="Export dialog with store presets and the Store-ready report"></td>
+    <td><img src="client/site/shots/export.webp" alt="Export dialog as it opens: the offer to read the whole book first, the Store-ready report, and the formats in six groups"></td>
   </tr>
   <tr>
     <td align="center"><sub><strong>Story Insights</strong> — rhythm, cadence, dialogue share, crutch words, echoes, a heatmap of the names your book keeps returning to. Computed on your device, never guessed.</sub></td>
-    <td align="center"><sub><strong>Export</strong> — store presets for EPUB, print, Word, Markdown, ACX, and the Store-ready? pass/fail report.</sub></td>
+    <td align="center"><sub><strong>Export</strong> — the whole book to read first, then store presets for EPUB, print, Word, Markdown, ACX, and the Store-ready? pass/fail report.</sub></td>
   </tr>
 </table>
 
@@ -96,7 +96,7 @@ Share a frozen, read-only copy by link; readers comment without an account, and 
 - **Covenant** — the people, places and things of your book (and your series), kept with the book, found in the text on your device. AI-free.
 - **Goals, streaks and History** — writing days, a daily target computed from your deadline, word-by-word compare against any snapshot. The streak forgives rest days by design.
 - **Imports that show their work** — Word, Markdown, plain text and PDF, each followed by a "Here's what we changed" report with per-item undo.
-- **13 studio languages, 36 book languages**, right-to-left books included, with real Arabic and Devanagari book faces embedded.
+- **15 studio languages, 45 book languages**, right-to-left books included, with real script faces embedded: Amiri for Arabic script, Noto Serif Devanagari, and Noto Serif Bengali, Tamil, Telugu, Gujarati, Kannada, Oriya, Malayalam and Gurmukhi.
 - **Offline-complete** — the studio installs as an app and keeps working without a network.
 
 ## Pricing

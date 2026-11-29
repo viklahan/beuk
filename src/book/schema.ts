@@ -103,6 +103,7 @@ export const LIMITS = {
   historyChopNameMax: 300, // CI:32202
   dictationRecentMax: 4, // CI:68702-68715
   printCustomMarginMin: 0, printCustomMarginMax: 3, // CI:50288
+  coverFocusMin: 0, coverFocusMax: 1, coverZoomMin: 1, coverZoomMax: 3, // BEUK:coverpan: normalizeCoverRecipe's ranges (COVER_ZOOM_MAX)
 } as const;
 
 /* ---- small shared pieces ---- */
@@ -128,6 +129,8 @@ const Meta = obj({
   castHidden: z.array(str).optional(),
   rightsMode: str.optional(), ccLicence: str.optional(), // KNOWN.rightsModes / ccLicences; warn-only
   firstPublished: str.optional(), editionHolder: str.optional(),
+  /** BEUK:arccopy — an imported advance review copy's reader id (the package's beuk:arc-recipient); every EPUB export writes it back. */
+  arcRecipient: str.optional(),
 });
 
 /* ---- theme (CI:19226, 19620-19639, 35173) ---- */
@@ -168,13 +171,18 @@ const Section = obj({
   plateId: strOrNull, plateAlt: str,
   // how the plate sits on its page; present only when set, absent reads as "fill" (BEUK:platefit).
   // enforced on load: normalizeSection keeps it only when it is one of PLATE_FITS
-  plateFit: z.enum(['fill', 'whole']).optional(),
+  plateFit: z.enum(['fill', 'whole', 'across']).optional(),
   backdropId: strOrNull,
   // enforced on load: normalizeSection (CI:50249) replaces anything outside BACKDROP_STRENGTHS (CI:29412) with "whisper" (CI:50108)
   backdropStrength: z.enum(['whisper', 'soft', 'strong', 'spread']),
   htLine1: strOrNull, htLine2: str, tocHeading: strOrNull,
   // the print running head's short form; present only when set (BEUK:headfit)
   runHead: str.optional(),
+  // Poem Mode (BEUK:poemmode): how the chapter is read, never a change to its text. Each present only when set:
+  // mode "verse" for a poem (absent reads as prose), verseAlign "left" when the writer chose left (absent reads as centred).
+  // enforced on load: normalizeSection keeps mode only when it is "verse" and verseAlign only when it is "left"
+  mode: z.enum(['verse']).optional(),
+  verseAlign: z.enum(['left']).optional(),
   scenes: z.array(Scene),
   // outline fields: present only when set (CI:32939)
   synopsis: str.optional(),
@@ -229,6 +237,10 @@ const CoverRecipe = obj({
   wrap: Wrap,
   elements: obj({ series: CoverElement, title: CoverElement, subtitle: CoverElement, tagline: CoverElement, author: CoverElement }),
   bookText: obj({ title: str, subtitle: str, author: str, series: str }).optional(),
+  // BEUK:coverpan — the cover picture's placement, present only once the writer moves or zooms it: bgFocus says which
+  // part of the picture shows (x, y 0-1, 0.5 centred), bgZoom how far it is zoomed (1-3). Absent reads as centred at
+  // 1x, the cover as it always was; the studio's normalizeCoverRecipe holds both to range.
+  bgFocus: obj({ x: num, y: num }).optional(), bgZoom: num.optional(),
 });
 
 /* ---- custom themes ---- */

@@ -226,6 +226,26 @@ test('read: series of 130 chars stays 130 chars, warning code over-limit path me
   assert.deepEqual(r.preserved, []);
 });
 
+const lantern = () => structuredClone(realFixtures().find((f) => f.name === 'lantern-coast-book-one.json')!.book) as Json & { coverRecipe: Record<string, unknown> };
+test('read: a cover picture placement out of range stays, with an over-limit warning per value; in range, no warning (BEUK:coverpan)', () => {
+  const b = lantern();
+  assert.ok(b.coverRecipe, 'the fixture has a made cover');
+  b.coverRecipe.bgFocus = { x: -0.25, y: 1.5 };
+  b.coverRecipe.bgZoom = 4;
+  const r = readBook(b);
+  const rc = r.book.coverRecipe as unknown as Record<string, unknown>;
+  assert.deepEqual([rc.bgFocus, rc.bgZoom], [{ x: -0.25, y: 1.5 }, 4], 'kept as written');
+  const paths = r.warnings.filter((w) => w.code === 'over-limit' && w.path.startsWith('coverRecipe.')).map((w) => w.path).sort();
+  assert.deepEqual(paths, ['coverRecipe.bgFocus.x', 'coverRecipe.bgFocus.y', 'coverRecipe.bgZoom']);
+  const ok = lantern();
+  ok.coverRecipe.bgFocus = { x: 0, y: 1 };
+  ok.coverRecipe.bgZoom = 3;
+  assert.deepEqual(readBook(ok).warnings.filter((w) => w.path.startsWith('coverRecipe.bg')), []);
+  const low = lantern();
+  low.coverRecipe.bgZoom = 0.5;
+  assert.ok(readBook(low).warnings.some((w) => w.code === 'over-limit' && w.path === 'coverRecipe.bgZoom'));
+});
+
 test('read: a wrong-typed value is replaced by the 1.0 default, raw in preserved, warning code bad-type', () => {
   const b = real();
   b.printBleed = 'yes';
@@ -274,6 +294,47 @@ test('read: section.plateFit is kept when fill or whole, dropped with a bad-enum
   assert.ok(r.warnings.some((w) => w.code === 'bad-enum' && w.path === 'sections[2].plateFit'));
   const untouched = readBook(real());
   assert.ok(untouched.book.sections.every((x) => !('plateFit' in x)), 'a book without the field gains none');
+});
+
+/* BEUK:poemmode — Poem Mode is two optional fields on a section: mode ("verse" for a poem; absent reads as prose)
+   and verseAlign ("left"; absent reads as centred). Each is kept only as that one value; anything else is dropped,
+   and a book without them is read untouched (an old book is prose, and gains no key). The text is never a party
+   to either. */
+test('read: section.mode is kept only as "verse" and section.verseAlign only as "left"; anything else is dropped with a bad-enum warning; neither is ever added', () => {
+  const b = real();
+  assert.ok(b.sections.length >= 6);
+  assert.ok(b.sections.every((x: Record<string, unknown>) => !('mode' in x) && !('verseAlign' in x)), 'the stored fixture predates the fields');
+  const contents = b.sections.map((x: Record<string, unknown>) => x.content);
+  b.sections[0].mode = 'verse';
+  b.sections[1].mode = 'verse';
+  b.sections[1].verseAlign = 'left';
+  b.sections[2].mode = 'prose';
+  b.sections[2].verseAlign = 'center';
+  b.sections[3].mode = 'poem';
+  b.sections[3].verseAlign = 'right';
+  b.sections[4].mode = true;
+  b.sections[4].verseAlign = null;
+  b.sections[5].verseAlign = 'left'; // remembered on a chapter that is prose now: kept
+  const r = readBook(b);
+  const sec = (i: number) => r.book.sections[i] as Record<string, unknown>;
+  assert.equal(sec(0).mode, 'verse');
+  assert.equal('verseAlign' in sec(0), false, 'a centred poem stores no alignment');
+  assert.equal(sec(1).mode, 'verse');
+  assert.equal(sec(1).verseAlign, 'left');
+  for (const i of [2, 3, 4]) {
+    assert.equal('mode' in sec(i), false, `sections[${i}].mode is dropped`);
+    assert.equal('verseAlign' in sec(i), false, `sections[${i}].verseAlign is dropped`);
+    assert.ok(r.warnings.some((w) => w.code === 'bad-enum' && w.path === `sections[${i}].mode`), `sections[${i}].mode`);
+    assert.ok(r.warnings.some((w) => w.code === 'bad-enum' && w.path === `sections[${i}].verseAlign`), `sections[${i}].verseAlign`);
+  }
+  assert.deepEqual(r.preserved.find((p) => p.path === 'sections[2].mode'), { path: 'sections[2].mode', raw: 'prose', used: undefined });
+  assert.deepEqual(r.preserved.find((p) => p.path === 'sections[3].verseAlign'), { path: 'sections[3].verseAlign', raw: 'right', used: undefined });
+  assert.equal('mode' in sec(5), false);
+  assert.equal(sec(5).verseAlign, 'left');
+  assert.deepEqual(r.book.sections.map((x) => x.content), contents, 'the text of every section is untouched');
+  assert.ok(!r.warnings.some((w) => /^sections\[[015]\]\.(mode|verseAlign)$/.test(w.path)), 'the kept values raise nothing');
+  const untouched = readBook(real());
+  assert.ok(untouched.book.sections.every((x) => !('mode' in x) && !('verseAlign' in x)), 'a book without the fields gains none: it reads as prose');
 });
 
 test('read: an unknown top-level key is kept and reported', () => {
@@ -375,4 +436,14 @@ test('read: full corpus (BEUK_BOOK_CORPUS)', { skip: corpusDir ? false : 'set BE
   t.diagnostic(`books read: ${books}`);
   t.diagnostic(`upgrades: ${fmt(upgrades)}`);
   t.diagnostic(`warnings: ${fmt(warns)}`);
+});
+
+/* BEUK:across — plateFit "across" is a third kept value; an unknown value is still dropped (the plate fills its page). */
+test('read: plateFit "across" is kept; an unknown value is still dropped (the plate fills its page)', () => {
+  const b = real();
+  b.sections[0].plateFit = 'across';
+  b.sections[1].plateFit = 'diagonal';
+  const r = readBook(b);
+  assert.equal((r.book.sections[0] as Record<string, unknown>).plateFit, 'across');
+  assert.equal('plateFit' in r.book.sections[1]!, false);
 });

@@ -3,8 +3,9 @@ import path from 'node:path';
 import { StripeBillingProvider } from '../billing.js';
 import { legalContactEmail, type Config } from '../config.js';
 import { offsiteSettings } from '../housekeeping/offsite.js';
+import { MARK } from '../school/render.js';
 import { escapeHtml as esc, renderMarkdown } from '../warmth/markdown.js';
-import { pageChrome, repoRoot } from '../warmth/pages.js';
+import { repoRoot, SITE_FOOT_LINKS, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV_LINKS } from '../warmth/pages.js';
 
 /**
  * The legal pages: GET /privacy and GET /terms (Caddy proxies both to
@@ -161,7 +162,7 @@ function humanDate(iso: string): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-/** The page body (inside the warmth chrome). */
+/** The page body (inside the site's shell, legalSitePage below). */
 export function renderLegalBody(page: LegalPage, doc: LegalDoc, config: Config): string {
   const flags = legalFlags(config);
   let html = renderMarkdown(applyConditionals(doc.body, flags));
@@ -219,7 +220,100 @@ const LEGAL_DESCRIPTIONS: Record<LegalPage, string> = {
   terms: 'The ground rules for using Beuk at beuk.studio.',
 };
 
+/** The site's top-bar classes for SITE_NAV_LINKS, as client/site/*.html
+ *  and src/school/render.ts write them: Help and Sign in drop out on a
+ *  narrow screen, Start writing is the button. */
+function navClass(href: string): string {
+  if (href === '/studio') return 'btn-sm';
+  return href === '/help' || href === '/studio?signin' ? 'nl opt' : 'nl';
+}
+
+/**
+ * The legal pages in the public site's own shell (V, 2026-11-28: "these
+ * pages need to follow the theme for the rest of the pages on Beuk"): the
+ * marketing site's top bar and footer, /site/site.css and the self-hosted
+ * /assets/fonts/fonts-site.css, as /features, /ramp and /school; the
+ * sheet-of-paper look for the text is client/site/legal.css. The links are
+ * src/warmth/pages.ts's SITE_NAV_LINKS and SITE_FOOT_LINKS (the same set as
+ * the static pages), and the footer's quiet version words come from
+ * site.css's .footline rule, as on every page that loads it. The article itself is
+ * renderLegalBody's, word for word. No script, no inline style: the page
+ * passes the Caddyfile's policy with room to spare.
+ */
+function legalSitePage(config: Config, page: LegalPage, title: string, article: string): string {
+  const canonical = `${config.appBaseUrl}/${page}`;
+  const description = LEGAL_DESCRIPTIONS[page];
+  const pageTitle = `${title} — Beuk`;
+  const nav = SITE_NAV_LINKS.map(([href, text]) => `<a class="${navClass(href)}" href="${href}">${esc(text)}</a>`).join('\n          ');
+  const foot = SITE_FOOT_LINKS.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join('\n            ');
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>${esc(pageTitle)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <link rel="canonical" href="${esc(canonical)}" />
+    ${SITE_ICON_HTML}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Beuk" />
+    <meta property="og:url" content="${esc(canonical)}" />
+    <meta property="og:title" content="${esc(pageTitle)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:image" content="${esc(config.appBaseUrl)}/site/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Self-hosted (assets/fonts): opening Beuk tells no font host the visitor's address. -->
+    <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />
+    <link rel="stylesheet" href="/site/site.css" />
+    <link rel="stylesheet" href="/site/legal.css" />
+  </head>
+  <body class="legal-page">
+    <a class="skip" href="#top">Skip to the text</a>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="lockup" href="${SITE_HOME_HREF}" aria-label="Beuk — home">
+          ${MARK}
+          <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
+          <span class="tagline">your EPUB &amp; print studio</span>
+        </a>
+        <nav aria-label="Site">
+          ${nav}
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <div class="wrap">
+${article}
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-in">
+          <div class="fl">
+            <a class="lockup" href="${SITE_HOME_HREF}" aria-label="Beuk — home">
+              ${MARK.replace('width="26" height="31"', 'width="24" height="28"')}
+              <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
+            </a>
+            <p>Beuk is a writing and typesetting studio: bring a manuscript in, and send a finished book out as an ebook and in print.</p>
+          </div>
+          <nav aria-label="Footer">
+            ${foot}
+          </nav>
+        </div>
+        <p class="footline">beuk.studio — your EPUB &amp; print studio.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
 export async function renderLegalPage(page: LegalPage, config: Config): Promise<string> {
   const doc = await readLegalDoc(page);
-  return pageChrome(config, doc.title, renderLegalBody(page, doc, config), { titleSuffix: 'Beuk', description: LEGAL_DESCRIPTIONS[page] });
+  return legalSitePage(config, page, doc.title, renderLegalBody(page, doc, config));
 }

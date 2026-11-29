@@ -487,6 +487,194 @@ unchanged: EPUB and print/standalone HTML carry only the writer's
 and the print renderer sets the library faces from its own installed
 TrueType files (`deploy/renderer/fonts.lock`).
 
+## Studio: carets when two writers edit one chapter (the caret keeper)
+
+When another writer's change rebuilds the paragraph a writer's caret is in (a paragraph made a heading, Enter before
+the caret, a join with the block above, an undo of one of those), y-tiptap deletes the characters the caret hangs on
+and writes the same text back as new Yjs items; its own answer for the caret is then a guess, and the caret jumps
+away: to the end of the paragraph (heading, its undo, join, a server-shaped heading) or into the line before (split,
+Beuk's Enter), as main's two-tab run shows. `studio/src/editor/caretKeeper.ts` (the `CaretKeeper` extension, wired
+into every chapter editor right after Collaboration in `createEditor.ts`) keeps it:
+
+- **What it does.** Just before each remote Yjs transaction it notes the caret (and a range's two ends) as a Yjs
+  relative position plus up to 24 letters either side; the note walks the chapter's blocks up to the caret's.
+  Just after, if the transaction touched its own chapter: if the character the caret hung on survived, Yjs's own
+  answer is used (`alive`); if it died, the keeper looks only in the text that transaction wrote for the same words
+  and puts the caret between them (`found`). Its own edits, undo and redo, the
+  position-migration clears and changes to other chapters are ignored. The result of each change it handles is in
+  `editor.storage.caretKeeper.last` (`{ outcome, moved, ms, searched }`).
+- **What it does not do.** It stores nothing and sends nothing: the book's bytes are the same with and without it.
+  It never invents a position: when the words are gone (a real deletion) the outcome is `lost` and y-tiptap's
+  answer stands. Its matching rule: the words before and after the caret both found in full, or one side found
+  in full and not empty while the other matches only up to the start or end of the written text (a split or a
+  join at the caret); one letter at an edge of the written text is never enough. During an IME composition it
+  does nothing (`composing`). It never throws into Yjs's transaction events (a throw there would stop the book
+  syncing and saving), and a throw in another listener of those events cannot leave it stuck (it drops what it
+  holds on `afterAllTransactions`).
+- **A side effect: each keeper move is an undo boundary.** The keeper's selection-only dispatch comes right after
+  y-tiptap rendered the remote change (marked not for history), and y-tiptap's view update then calls the
+  UndoManager's `stopCapturing`: the letters the writer typed before the move and after it are separate undo
+  steps. OBSERVED in `caret-keeper.test.ts` (one call in B during A's heading with the keeper, none without).
+- **What it reads of y-tiptap:** `absolutePositionToRelativePosition`, `relativePositionToAbsolutePosition`
+  and the sync binding (`ySyncPluginKey` state: `binding.mapping`).
+- **y-tiptap stays 3.0.10, with the position-migration hold** (`positionMigrations.ts`, whose header holds the
+  evidence; bisect of 2026-11-26). Every y-tiptap from 3.1.0 through 3.3.1 lets one undo of a toolbar edit move a
+  writer's character (`test/insert.test.ts`, 4 reds), because of Yjs 13.6.33's UndoManager
+  ([yjs#823](https://github.com/yjs/yjs/issues/823); #811 and #806 inferred to be the same family; the fix PR
+  [yjs#810](https://github.com/yjs/yjs/pull/810) is unmerged). y-tiptap up to 3.0.12 masked it by rewriting
+  the edited paragraph with fresh items. 3.0.11 and 3.0.12 give undo-caret reds with the hold. Of the versions
+  tested (3.0.10–3.3.1) only 3.0.10 is green on insert, undo-storm, undo-caret and dedupe. 3.0.10 writes
+  migration records; the hold keeps them out of the book.
+- **The rule: y-tiptap stays pinned exactly.** A candidate y-tiptap is taken only when `test/insert.test.ts`,
+  `test/undo-storm.test.ts`, `test/undo-caret.test.ts`, the `caret-keeper*.test.ts` suites, the keystroke
+  rescue's `test/rescue-core.test.ts`, `test/keystroke-rescue.test.ts`, `test/keystroke-rescue-controls.test.ts`,
+  `test/keystroke-rescue-hard.test.ts` and `test/keystroke-rescue-ui.test.tsx`, and
+  `E2E_ONLY=caret node e2e/book.mjs` are green on it, before merge. Watch yjs#810.
+- **Measured.** jsdom (`caret-keeper-hard.test.ts`): one server rewrite of a 63,130-character, 400-paragraph
+  chapter, keeper 1.15–3.63 ms of a 10.54–27.54 ms `applyUpdate` (the test asserts under half); 200 keystrokes
+  300 paragraphs away, 200 results, all `alive`, nothing searched, 2.22–11.73 ms in all; the same with B's caret in
+  the last of 401 paragraphs (the note walks every block before it), 11.54 and 12.45 ms in all in two runs whose
+  caret-at-the-top case took 3.81 and 2.22 ms; 100 heading + undo cycles, B's doc 1,957 bytes with and without
+  the keeper, every migration map empty. Chromium, two tabs (`E2E_ONLY=caret`, five runs): the same rewrite of
+  63,123 characters, keeper 2.4–2.9 ms, against 37.9–52.9 ms from A's write to B's editor showing it (5–7%) and
+  against 15.5–18.8 ms for B's own apply of it (15–18%); the last run, 2.50 ms of 37.90 ms and of 15.80 ms. Of
+  the two-tab cases, the build without the keeper (and main, 79026c7) moved the caret in nine:
+  split before the caret, heading, join, heading then undo, split then join, Beuk's Enter (a blank line), a
+  server-shaped heading, and typing through a heading or a split then join; with the keeper all but one stay
+  (0A's runs; the one, "typing through a split then join", is green with the keystroke rescue below).
+- **The keystroke rescue (Agora Part 0, item 9, 2026-11-27): a letter typed at the moment of a rebuild.** This
+  was 0A's known red (V's ruling, 2026-11-26).
+  - *The problem.* y-tiptap 3.0.10 writes a join, or a paragraph turned into a heading, as *delete the old block,
+    insert a new one*; a letter typed into the old block at that moment goes into its Yjs text, and Yjs drops an
+    insert into a parent another writer deleted concurrently. OBSERVED (Chromium, two real tabs, 4 of 4 runs in
+    0A): B's "n" keydown and A's join fell in the same millisecond, both tabs then read "broabcdefghijklmwn …
+    dog.opqrstuvwx" (the "n" gone from both, the keeper `lost`, the next letters at the block's end). A split is a
+    different shape: y-tiptap trims the first half in place and writes the second half as a new block, so the
+    letter stays alive at the end of the first half, away from its words, and the next letters follow it there
+    (OBSERVED, jsdom: "The nxyz⏎broabcwn"). Main had the same exposure without the keeper (DERIVED: same editor,
+    same Yjs).
+  - *What it does.* `studio/src/editor/rescueCore.ts` (`planRescue`, pure Yjs) and `rescueEditor.ts`
+    (`rescueAfter`, `flushRescue`), run by the caret keeper's extension right after the keeper, on every
+    transaction that touched the chapter and is not this editor's own (its binding's write or its UndoManager's
+    undo / redo): the other tab's changes, and also local transactions of other origins (y-indexeddb applying
+    stored updates, `BLOB_ORIGIN`, programmatic writes), which carry no incoming bytes and so give a harmless
+    `unknown` report when they delete own letters. One that deleted nothing is skipped first. It looks only at this
+    editor's own letters (`ContentString` items whose client id is `doc.clientID`):
+    - *dead*: deleted in this transaction because a block above them was deleted in it;
+    - *stranded*: alive after it while the letters on both sides of them were deleted in it (the split).
+    - *The knowledge gate (dead letters).* A dead letter is put back only when the incoming update's delete set
+      does not name it: a letter the sending document never had cannot be in it. The bytes come through the one
+      apply function, `applyRemoteUpdate` (`rescueCore.ts`, used by `store.ts` for every message on the tab
+      relay, the BroadcastChannel); the delete set is sorted and merged before the lookup. Named: `vetoed` (the
+      other writer had them). No bytes: nothing is done (`unknown`). Not every other tab's update comes that way:
+      y-indexeddb's `storeState` / `fetchUpdates` (run when its update store reaches 500 entries, and by
+      `store.ts`'s own compaction, `collect()`) applies the updates other tabs stored with a plain `Y.applyUpdate`,
+      no bytes kept: a deletion that reaches this tab only that way is `unknown`, nothing is put back and nobody
+      is told. The gate stays safe (no bytes, no write). A stranded letter needs no gate (DERIVED: a deletion of a
+      stretch deletes every item of it the deleter has). That holds for y-tiptap writers, whose `updateYText`
+      writes one contiguous diff per text (`@tiptap/y-tiptap` dist/index.js, about lines 880-890); it is not
+      shown for a writer that edits the Yjs document directly (Part 1).
+    - *The placement rule.* The words around the letters as the other writer could have seen them (this writer's
+      affected letters left out, 24 letters each side) must be found in the text the transaction wrote, by the
+      keeper's own rule (`findInText`); several matches: the nearest to where the caret was (`nearestOf`). The
+      change already holds the letters: nothing done (`carried`). Not found: a stranded letter stays where Yjs
+      left it (`stayed`), a dead one is not written (`unplaced`), except:
+    - *The C3 paragraph (V's ruling).* Letters typed into a chapter block the other tab deleted whole, never having
+      seen them, whose words are found nowhere, come back as a paragraph of their own where the deleted block
+      stood, in document order when several were deleted at once (`restored`).
+    - *One write, in the writer's undo.* Dead letters inserted at the place (with the marks of the place), stranded
+      ones moved there, C3 paragraphs inserted, all as ONE ProseMirror transaction in this writer's own editor,
+      with no history meta: it is the writer's own edit, reaches the other tab as an ordinary change, and joins
+      the writer's current undo step (OBSERVED, `keystroke-rescue.test.ts`: one undo takes the rescued "n" with
+      the "xyz" typed after it; "abc", typed before the remote change, stays).
+    - *The caret.* If the caret stood right after the letters (the keeper's note hangs on the run's last letter),
+      it is put right after them again, so the next keystroke follows them.
+    - *The IME wait.* During a composition nothing is written: the plan is made at once (the dead letters' text
+      must be read inside `afterTransaction`, before Yjs collects it), kept on the view with every place as a
+      `Y.RelativePosition` and every moved letter by its Yjs id, and written on the next turn after the
+      composition ends (`setTimeout(0)`, from `compositionend` or the plugin view's update; never a dispatch from
+      inside ProseMirror's update). A text place (an insert or a move) whose character (the relative position's
+      `item`) is no longer alive, or that no longer resolves to a live text, is not written (`unplaced` /
+      `stayed`): Yjs would resolve a deleted character to where it stood among the live letters, a position the
+      words no longer give. Not covered: a waiting C3 paragraph hangs on the live block before it and is resolved
+      outside that check, so if that block is deleted during the composition the paragraph is written at the
+      slid index (not tested; a stated limit). Faked in
+      jsdom (`view.composing`); no real IME tried.
+    - *The report.* `editor.storage.caretKeeper.rescue` (the last one) and the extension's `onRescue` option, one
+      per remote change that killed or stranded own letters: `{ rescued, moved, restored, carried, vetoed,
+      unplaced, unknown, uncounted, stayed, caret, ms }` (counts in code points; `ms` is planning plus the write,
+      not the IME wait).
+  - *What it never does.* It only ever writes characters read from this editor's **own** deleted or stranded
+    `ContentString` items, never another writer's, never a character that was not typed (no separator, no space),
+    never at a position the words do not give, except the C3 ruling's paragraph. It stores nothing and sends
+    nothing but its one ordinary edit; it never throws into Yjs's transaction events (its own try, after the
+    keeper's; a throw in one waiting plan costs no other plan its write or report); it writes nothing during an
+    IME composition.
+  - *The notice.* The letters the writer is told about are `vetoed + unplaced` (`lettersLost`): once per report, a
+    quiet Info toast with the exact count (`rescueNotice.ts`, `ChapterEditor.tsx`; strings `rescue.lost` /
+    `rescue.lostPlural`, the 12 other languages unsigned drafts in `docs/strings-pending-signoff.md` §6). A vetoed
+    run is told only when its words stand in the change without it (C2) or all its words went too (C1).
+    Everything else is `uncounted` and nothing is told:
+    - some of the run's words stand in what the change wrote and the letters do not stand where those words are
+      (part kept, part not): no exact count;
+    - ruling R6b: a block made only of the writer's own letters (items whose client id is this session's
+      `doc.clientID`) that the other tab deletes outright or rebuilds. R6b's behaviour stands; its stated premise
+      ("own" includes content created by opening the book) was wrong, and ruling R6c corrects it (DERIVED by the
+      final review from `store.ts`): a book REOPENED from the device keeps its items' original client ids
+      (`openGeneration` loads the y-indexeddb updates into a new `Y.Doc`), so there "own" letters are letters
+      this session wrote. Only the import paths write a whole book under this session's id (`importBook` in
+      `importToDevice`, and `importLegacyOnce`). So, for V's word: (a) R6b also silences letters really typed into
+      a reopened book; (b) in a session that IMPORTED the book, C1 / C2 can tell "N letters you typed…" about
+      imported letters. A possible later fix, not built: an import watermark (this session's clock after the
+      import), so that only own items written after it count as typed.
+    So the notice is exact but not complete.
+  - *Stated limits.*
+    - **A relay that held the letter.** The gate is sound, not complete: bytes from a document that held the letter
+      when the deletion reached it (a relay, or a full diff made after it absorbed the letter) name it, and it is
+      not put back (`keystroke-rescue-controls.test.ts`: the relay case, B told 1). Not exact on the tab relay
+      either, though there a tab's message is usually its own edit as it happened: the relay posts every
+      update a tab's doc emits that did not come from the channel, which includes what it applied from
+      y-indexeddb (DERIVED: `store.ts` `relay`, origin `!== this.channel`), and it answers a new tab's hello with
+      a full diff (`Y.encodeStateAsUpdate(ydoc, sv)`); either can name a letter the sender absorbed. Not exact on
+      Part 1's Hocuspocus, which broadcasts its own re-encoding (Part 1 needs the server-side complement, not
+      built).
+    - **Updates applied without bytes.** Another tab's deletion that reaches this tab only through y-indexeddb's
+      `fetchUpdates` (above) is `unknown`: nothing is put back and the writer is not told. Local transactions of
+      other origins (y-indexeddb, `BLOB_ORIGIN`, programmatic writes) that delete own letters give `unknown`
+      reports too, which write and tell nothing.
+    - **An IME plan that never flushes.** A waiting plan is dropped if the view is destroyed (`dropRescue`), and
+      is never written if neither an editor update nor a `compositionend` follows: those letters are lost and the
+      writer is not told. At the flush, a text place whose character (the relative position's `item`) is no
+      longer alive gives no position: its letters are `unplaced` and told (`keystroke-rescue-hard.test.ts`). A
+      waiting C3 paragraph is not covered by that check (see the IME bullet above).
+    - **Full diffs both ways.** Two documents that catch up by full diffs each way: the second diff names the
+      first writer's letter, so it is lost, and not told (`uncounted`; the controls' "BOTH as full diffs").
+    - **Long runs checked at their two ends.** Whether a run is `carried` is judged from its ends with the words
+      beside them (24 letters each), not letter by letter: a vetoed run's first and last 24 letters, a dead run's
+      last 24 before the words after it. A change that holds those ends but not the middle of a run longer than
+      that counts it carried (DERIVED from `rescueCore.ts`; no test drives it).
+    - **An undo of a rebuild (landing step 3).** A makes the paragraph a heading, B types "XYZ" in it (A receives
+      it), A undoes the heading: the undo deletes A's heading and B's "XYZ" with it. A had the letters, so the
+      gate says vetoed: lost, B told 3 (the controls' "LIMIT until landing step 3"). Only the undoer knows its
+      transaction was an undo; the undoer-side rule is designed, not built.
+    - **Two rebuilds of one paragraph.** Both tabs turn the same paragraph into a heading at once: each deletes it
+      and inserts its own heading, and the book holds the paragraph twice. Not the rescue's (no typing involved;
+      main has it with two tabs, DERIVED); a Part 1 risk of its own, not designed. Also untested: a place rebuilt
+      again while an IME plan waits (it goes `unplaced` / `stayed` by the rule above).
+    - Not touched: the Yjs UndoManager bug (yjs#823) above.
+  - *Measured.*
+    - jsdom (`keystroke-rescue-hard.test.ts`, printed, not asserted; Task 5's runs on the Legion): 200 remote
+      keystrokes 400 paragraphs away, 0 rescue reports; one whole-chapter rewrite of a 65,131-character chapter
+      with "n" in flight, B's rescue (its own write included) 3.65–6.28 ms in four runs against 13.36–19.62 ms for
+      B's apply of the rewrite; A's side of it (carried 64,723, vetoed 0) 21.58–31.94 ms.
+    - Chromium, two real tabs (`E2E_ONLY=caret`, three runs on 2026-11-27, every check passing in each): "typing
+      through a split then join" passes in all three, B's "n" keydown in the same millisecond as A's join each
+      time, B's rescue report `rescued 1, moved 0, vetoed 0, unplaced 0, caret true` (carried 6; 1.10, 0.70 and
+      0.70 ms). "Typing through a heading" passes too, but no own letter of B's was lost there in any run (report
+      `rescued 0, carried 7`: A's heading already held the 7 letters, B's nearest keystroke 14–17 ms away), so that
+      case did not exercise the rescue in the browser. The e2e prints each case's reports (`book.mjs`
+      `rescueSays`).
+
 ## Export archive storage (M2)
 
 Bytes are files, metadata is Postgres (`exports` table: format, optional
@@ -979,6 +1167,188 @@ screen (preview, EPUB, Zen) it leans in from the binding edge and is gone
 a third of the way across. A chapter backdrop without a plate prints over
 the opening's text area only (before, its 1.15 in overhang above the
 page area was painted onto the foot of the previous page).
+
+**Across both pages** (BEUK:across, `plateFit: "across"`, 2026-11-26). The
+third Fit: one picture opens the chapter across the whole spread, with
+nothing split by hand. Its left half fills the plate's page (the verso)
+edge to edge; its right half lies under the chapter's opening page (the
+recto) as the Spread layer does, with the Spread's fade toward the words.
+The book stores the one picture, whole (`plateId`, `plateAlt`). Every crop
+happens when the book is drawn, so a new trim crops it again by itself.
+
+- **The value.** `across` is in `PLATE_FITS` in the page (`normalizeSection`,
+  `plateFitOf`) and in the server's reader (`src/book/schema.ts`,
+  `src/book/read.ts`), and `docs/book-format.md` describes it. A reader that
+  predates it drops the value with a `bad-enum` warning, so the plate fills
+  its page. That reader also draws any backdrop the chapter had stored. This
+  is the accepted degradation: the plate is cropped, and nothing is lost.
+- **The one crop.** `acrossCrop(pxW, pxH, trim, bleedIn, rtl)` returns
+  `{ crop, verso, recto, ppi }`. It is a centred cover-crop to the open
+  spread's shape, (2W + 2b) : (H + 2b). b is the bleed in effect: 0.125 in
+  with bleed on, else 0. The sizes are computed multiply-first (`pxW * spreadH > pxH *
+  spreadW`, then `floor(pxH * spreadW / spreadH)`), so float rounding never
+  drops a pixel, and the crop is clamped to the picture. The verso is half
+  the crop's width rounded down and the recto has the rest, so the halves
+  never overlap or leave a gap. In a right-to-left book the verso is the
+  right half. `ppi` is the crop's width over 2W + 2b. Example: 1,408 × 768
+  on 6 × 9 gives a crop of 1,024 × 768 at x = 192, the halves at 192 and
+  704, and 85.3 ppi. It is lifted into the studio's closure (`acrossCrop`),
+  and print, the preview, printPlacements and the settings' note all use
+  it. Nothing else cuts.
+- **Print: baked halves through the press cache.** `printAcrossHalves(section)`
+  bakes the two halves once and keeps them in the press cache, under
+  `printAcrossKey`: `across|WxH|bleed B|ltr or rtl|inside I|src`. That is
+  the source, the trim, the bleed, the direction, and the gutter margin the
+  fade is measured from. One bake is in flight per key. A failure is
+  recorded and tried again next time. `preparePrintPress` bakes every
+  across chapter.
+  - Each half goes on a canvas the size of its page plus that page's bleed,
+    at the picture's own ppi clamped to 150–300, onto white. The halves are
+    JPEG 0.92.
+  - The verso half is not faded. The recto half carries
+    `spreadFadeStops(W + b, inside)` from the gutter, at the Spread's
+    strength.
+  - The print file gets `<figure class="plate-page plate-across"><img
+    src=VERSO alt=…>`, and the opening gets
+    `<div class="bd-layer bd-spread bd-page bd-baked">` with the recto as
+    its background. That layer replaces the chapter's own backdrop, which
+    stays stored and is not drawn.
+  - With bleed on, each across section gets a
+    `#ps-N .bd-layer.bd-page.bd-baked` size and position rule, for a
+    document that draws the layer itself.
+  - `deploy/renderer/spreads.mjs` reads `plate-page plate-across`. It
+    draws the plate and the layer exactly as given (`givenRect`: the trim
+    plus that page's bleed sides), never through `coverRect`, so the
+    renderer has no crop arithmetic of its own.
+  - "Fill the page" and "Show the whole picture" are unchanged. A snapshot
+    pins 32 print documents (4 fixtures, fill and whole, bleed off and on,
+    en and ar).
+- **A failed or unbaked bake prints the picture whole.** The plate goes
+  through `plateHtml` as `plate-page plate-whole`, with a per-section
+  `object-fit: contain` rule. There is no layer, and nothing is cut that
+  the writer did not see. The failure stays visible in `printPressReport()`
+  (`errors`, `seeThroughLeft`).
+- **The print preview is print.** The Print Interior View shows the same
+  halves the PDF gets.
+  - `printAcrossCached` reads the press cache. `pivSectionFlow` builds an
+    across chapter the way print builds it.
+  - `pivPageEl` lays the verso half over the whole plate leaf
+    (`piv-plate-across`) and the recto half over the whole opening leaf
+    (`piv-bleed piv-across`). The fade is the one baked in, with no CSS
+    mask on top.
+  - The halves are drawn only on a leaf standing on its print side.
+    Anything else, such as the hardcover's spread, which never mirrors,
+    gets print's fallback: the whole picture inside the margins and no
+    layer.
+  - `pivBakeAcross`, from `openPrintInteriorView` and `pivRebuild`, shows
+    the fallback until the halves land, then lays the view out again on
+    the same page. A failed bake leaves the fallback standing.
+  - In a right-to-left book `pivAcrossMirrored` draws the across spread
+    mirrored, with the plate on the right. Only that spread is mirrored
+    (see the follow-ups below).
+- **One-page views show it whole.** In `plateHtml`, an across plate is
+  `whole` everywhere except print's baked branch, which comes first. So the
+  EPUB's plate page is `plate-full plate-whole`. The standalone page and
+  the studio's preview get `plate-page plate-whole`. Zen shows it whole, as
+  it shows every plate. All of them keep the alt text, and
+  `bookHasWholePlate` counts across.
+- **The backdrop is set aside on every surface, by one rule.**
+  `acrossSetsBackdropAside(s)` is true for a body chapter that has a plate
+  (`plateImage`) and `plateFit: "across"`, and `printIsAcross` is that
+  test. `backdropInEffect(s)` returns `backdropImage(s)` unless that test
+  holds, and then null. Every reader goes through it:
+  - `backdropLayerHtml`, which covers the EPUB's chapter file, the
+    standalone page, the studio's preview (`sectionHtml`) and Zen's
+    stage (`zenStageHtml`);
+  - Zen's `has-backdrop` class;
+  - the Print Interior View's pairing (`pivPageEl`);
+  - `printPlacements`.
+  The EPUB does not ship a set-aside backdrop's picture
+  (`packagedImagesImpl`, and `packagedImagesFor` for a box set's volumes,
+  judged against that volume's own pictures). `zenStageSignature` includes
+  `plateFit`, so Zen redraws when the fit changes. The stored `backdropId`
+  and `backdropStrength` are never written. The names are in the server's
+  `EPUB_CLOSURE` list (`src/book/epub/closure.ts`).
+- **printPlacements** (the preflight's `images.resolution` and the
+  Store-ready DPI row) measures an across plate by its real two-page crop:
+  placed at 2W + 2b by H + 2b, at `acrossCrop`'s ppi. It does not measure
+  the set-aside backdrop. Examples: 3,000 × 3,000 on 6 × 9 measures 250
+  DPI (244.9 with bleed) and fails the 300 DPI rows; 1,408 × 768 measures
+  85. `printEdgeSections` counts across as art to the page edge, as it
+  counts fill.
+- **The suggestion** (`plateFitFor`, when a picture is chosen as a plate)
+  keeps today's rule. It picks `fill` when one page cuts no more than a
+  tenth (`PLATE_FIT_FAR`). Otherwise it picks `across` when the open
+  spread's shape (two trims side by side, bleed left out) cuts no more than
+  a tenth, and `whole` if not. It never picks `across` for a chapter with a
+  `backdropId` stored (its third argument, the section, read only): there
+  a picture that would get `across` gets `whole`, as before across, and the
+  backdrop keys are not written. Every chooser passes the section: 2.0's `ArtRows` (choose and
+  upload) and 1.0's own `chPlate` handlers. A size it cannot read gives `whole`. On 6 ×
+  9: 1,600 × 1,200 gives across (the two-page cut is 0); 1,408 × 768 gives
+  whole (27 %); 640 × 400 gives whole (16.7 %); 900 × 900 gives whole
+  (25 %). "Use on every chapter" copies across like the other fits.
+- **The chapter settings** (2.0, `studio/src/pictures/ArtRows.tsx`). The Fit
+  select (`#chPlateFit`) offers "Across both pages".
+  - While the output sets the backdrop aside, the Chapter backdrop and
+    Backdrop strength selects are disabled, and their keys are never
+    written, so switching Fit away brings the backdrop back as it was. One
+    line, `#plateAcrossNote`, says why. The settings ask the closure's own
+    `acrossSetsBackdropAside` (through `backdropSetAside` in
+    `studio/src/pictures/pictures.ts`, against the book's library), so a
+    plate that is not drawn (empty alt text, or its picture gone from the
+    library) leaves the rows enabled and shows neither line, as the output
+    draws the backdrop then.
+  - Under 200 ppi, `#plateAcrossSoft` gives the number. It is computed by
+    `acrossCrop` over the book's `printTrim` (else the default trim), with
+    the bleed only when `printBleed` is on, in the book language's
+    direction. Nothing blocks. Example: 2,400 × 2,400 on 6 × 9 gets no note
+    without bleed (200) and "196" with it.
+  - 1.0's own `#chPlateFit` was left without the option, because 1.0's
+    studio is not served.
+  - The three strings (`editor.plateFitAcross`, `editor.plateAcrossNote`,
+    `editor.plateAcrossSoft`) are English in the source. The 42 drafts in
+    the 14 other languages (36 in the first 12; hi and mr's 6 added when
+    main's Hindi and Marathi packs were merged in) are UNSIGNED,
+    `docs/strings-pending-signoff.md` §8.
+- **Tests.**
+  - Studio: `across-crop`, `across-print`, `across-preview`,
+    `across-onepage` (stand-ins in `across-fixture.ts`), `pictures-ui`,
+    `every-chapter`.
+  - Server: `tests/print-spreads.test.ts`, `tests/book-read.test.ts`.
+  - Page self-checks: `plate.across.print`, `plate.across.placements`,
+    `plate.across.preview`, and the one-page comparisons beside the EPUB
+    whole checks.
+  - The print and preview snapshots are tripwires. Re-record them only on
+    the code from before an intended change.
+  - Real browser: `studio/e2e/book.mjs` `acrossChecks` (E2E_ONLY=across).
+    The Fit row is driven through the UI. In the Print Interior View, on
+    6 × 9, bleed off and on, left to right and right to left, the stripe
+    in a 1,600 × 1,200 test picture shows on each side of the spine as
+    wide as `acrossCrop` puts it (±2 screen px). The columns either side of
+    the spine differ by no more than the picture's own difference over the
+    same distance (+1 per channel; worst seen −0.22, the same in 3 runs).
+    The verso is edge to edge. The EPUB's plate page holds the whole
+    picture with its alt text, and the chapter's XHTML has no backdrop
+    layer and ships no backdrop picture. A control switches Fit back to
+    fill and finds the stored backdrop drawn again, in the print view and
+    in the EPUB.
+  - `studio/test/across-onepage.test.ts` and the page self-check
+    `plate.fit.surfaces` check that the across chapter with its backdrop
+    still stored is byte for byte the whole plate with no backdrop. The
+    self-check covers the EPUB chapter file, the standalone page, the
+    preview and Zen. Their control, the whole or fill plate with its
+    backdrop, does draw the layer.
+- **Follow-ups (queued, not done).**
+  - The preview lays out every right-to-left book with the verso on the
+    left, the opposite of print. This was already so on main. The fix
+    that mirrors every RTL spread must remove `pivAcrossMirrored`, or the
+    across spread will be mirrored twice.
+  - `printBackdropKey` leaves out the direction and the gutter margin, so
+    a Spread backdrop baked left to right is reused after the book's
+    language changes to a right-to-left one in the same session. This was
+    already on main, and is separate from `printAcrossKey`, which includes
+    both.
 
 ### Print bleed (renderer)
 
@@ -2412,7 +2782,7 @@ The **Covenant** (sidebar tool row → **Covenant**) keeps the people, places an
 - **Underlines in the writing desk.** The desk is a `<textarea>`, which cannot style its own text, so the underlines are drawn on a mirror laid exactly over it: the same text in the textarea's own computed font, padding and wrapping (`white-space: pre-wrap`), transparent except for the lines, clipped to the textarea's client box (which also handles the scrollbar on the left in right-to-left text), moved with its scroll, re-laid on resize and font loads, and never taking the pointer. Only the active section is mirrored. Pointing at an underline (after a short pause), tapping or clicking it, or pressing **Alt+Enter** with the cursor on it shows a small card with the entry and an "Open in the Covenant" button; Escape closes it. No text is changed by any of this. A switch in the Covenant hides the underlines (kept per device). Measured in the harness on the 24,825-word sample with 8 entries (`bible.editor.perf`): whole-book mention pass ~6 ms, first draw of the longest chapter ~5 ms, ~5 ms per keystroke (budget: 10 ms median, 24 ms max), and the mirror's height equals the textarea's scroll height (same wrapping).
 - **Export and import.** **Export** saves the Covenant as JSON (`<title>-covenant.json`, `format: "beuk-story-bible"`, `version: 2`, with the pictures entries wear embedded; a series book exports the series entries it reads with its own). JSON rather than Markdown because it round-trips every field exactly (types, aliases, exact case, exclusions, tags, pictures); Markdown would need a parser that guesses. **Import** into another book adds the entries; an entry whose name the book already has (ignoring case) is skipped and listed; a picture joins the image library once (an identical picture already there is reused); a file that is not a Covenant export is refused.
 - **Spellcheck — not wired, honestly.** Beuk has no spellchecker or dictionary of its own (the brief's `dictlang` is the dictation language); the desk uses the browser's built-in spellcheck, which a web page cannot add words to. So entry names are not taught to any spellchecker; nothing pretends otherwise.
-- Strings ship in all 13 interface languages; the room mirrors in Arabic and stacks list → entry at phone width.
+- Strings ship in all 15 interface languages; the room mirrors in Arabic and stacks list → entry at phone width.
 - Self-checks (client-only, registered in `src/housekeeping/registry.ts`): `bible.seed.frominsights`, `bible.mentions.match`, `bible.mentions.heatmap` (every section count equals an independent brute-force count on the sample), `bible.notexported`, `bible.series.roundtrip`, `bible.model.compat`, `bible.change.anchor`, `bible.change.now`, `bible.card.folded`, `bible.change.mark`, `bible.links.facts`, `bible.series.number`, `bible.series.crossbook`, `bible.series.conflict`, `bible.series.signin`, `bible.series.join`, `bible.series.merge`, `bible.series.leave`, `bible.editor.perf`.
 
 ## Studio: Notebook (client-only)
@@ -2445,7 +2815,7 @@ three things more.
 - **In the sample.** *The Lantern Coast* ships with three notes
   (Research: "Keep the depths straight", "Notices to Mariners"; People:
   "Who keeps what"), each pinned to the chapters its facts come from.
-- All 13 interface languages. Self-check: `notebook.notes`.
+- All 15 interface languages. Self-check: `notebook.notes`.
 
 ### Research files (`BEUK:research`)
 
@@ -2507,7 +2877,7 @@ files it was written about and the link it came from.
   "East Bank sketch.svg" (labelled only with what the Prologue and the
   chapters say, marked "a sketch, not to scale"); "Notices to
   Mariners" links to Wikipedia's article on notices to mariners.
-- All 13 interface languages. Self-checks: `notebook.research`,
+- All 15 interface languages. Self-checks: `notebook.research`,
   `notebook.research.csp`, `notebook.research.webword`.
 
 ### Web pages and Word documents (`BEUK:webword`)
@@ -2671,7 +3041,7 @@ longer sends the reader back to page 1.
   editor activity, then changes font size, the chapter title and the
   device (on a phone they show
   the preview pane for the measure, then put the pane back); the Zen
-  check measures all 13 interface languages in the current window.
+  check measures all 15 interface languages in the current window.
 - **Hooks (tests only, never in the UI):** `window.beukReader`
   (`flush`, `pageOf`, `caretAnchor`, `pageAnchor`, `follow`).
 
@@ -2960,7 +3330,7 @@ audio script's closing credits when they carry the rights line.
   reserved and Custom; for Public domain and Creative Commons it names the
   choice and points to Project Settings.
 - The page's words are English, as the generated copyright page has always
-  been; the controls are in all 13 interface languages.
+  been; the controls are in all 15 interface languages.
 - Self-checks: `rights.pd.everywhere`, `rights.cc.licence`,
   `rights.legacy.unchanged`, `rights.settings.form`. The simulation marks
   its Gutenberg saga volumes public domain and checks their EPUBs
@@ -3166,7 +3536,7 @@ Founders' Shelf application; none of it touches pricing or checkout.
   warmth page is `beuk.studio`, the production domain
   (`BRAND_SUBLINE` / `BRAND_FOOTNOTE` in `src/warmth/pages.ts`; the
   static pages are kept equal to them by `tests/branding.test.ts`). The
-  studio tagline is "your EPUB & print studio" in all 13 interface
+  studio tagline is "your EPUB & print studio" in all 15 interface
   languages. **Beuk is not open source**: the repo has no licence file
   and `package.json` is private, so no page claims otherwise. The
   `ui.brand.domain` self-check fails if "free" or "open source" returns
@@ -3850,7 +4220,7 @@ The same Compose file runs locally — only `.env` differs.
   sample book's imprint), and says nothing about being free or open
   source. It says a 21-day free trial comes with the account, and that
   your own words stay downloadable after it. Its counts (11 store presets, 24 trim
-  sizes, 36 book languages) are checked against the studio's own tables
+  sizes, 45 book languages) are checked against the studio's own tables
   by `tests/site.test.ts`. Its fonts are self-hosted
   (`client/assets/fonts/fonts-site.css`: Karla, Literata and IBM Plex
   Mono, the same OFL files as the studio), and its picture is a WebP in
@@ -3945,6 +4315,142 @@ That happens only after the manuscript's first heading, so a centred title
 page stays the lines the title-page reader expects, and a centred chapter
 heading line stays a heading. Self-checks: `chapter.containers`,
 `chapter.verse`, `chapter.align`.
+
+## Poem Mode (BEUK:poemmode)
+
+Asked for by a reader aged ten: a chapter that is a poem from its first
+line to its last, without typing a fence. Work order: Poem Mode for the
+writer's desk, 2026-11-24.
+
+**The mark.** Two optional fields on the section (`docs/book-format.md`):
+`mode: "verse"`, stored only for a poem (absent, or anything else, reads as
+prose), and `verseAlign: "left"`, stored only when the writer chose left
+(absent reads as centred). Kept by `normalizeSection` in `client/index.html`
+and by the server's reader (`src/book/schema.ts`, `src/book/read.ts`: any
+other value is dropped with a `bad-enum` warning, as `plateFit` is). Nothing
+is migrated: a book made before the fields reads as prose and gains no key.
+Switching Poem Mode off removes `mode` and leaves `verseAlign`, so the
+choice is remembered. Only a body chapter can be a poem, never a Part and
+never front or back matter (`poemAlignOf` in the page, `poemCan` in the
+studio): the editor offers the mode nowhere else, and a `mode` stored on
+such a section is not read.
+
+**The text is the source of truth.** The fields say how the chapter's
+`content` is read and never change it. Read as a poem, a new line of the
+text is a line and a blank line parts two stanzas. That is what a
+`::: verse` block has always meant for the lines inside it, and it is what
+the 2.0 editor already types: Enter is a new line of the same block, a blank
+line starts a new block (`studio/src/editor/behaviour.ts`). So Poem Mode has
+no typing model of its own and no second verse markup. The one key that
+differs is Shift+Enter: in prose it writes the mark of a line break the
+page keeps (a backslash before the new line, BEUK:breaksshown); in a poem
+every new line is kept already, so it writes the plain new line. A mark
+already in the text (typed while the chapter was prose) is read as the end
+of its line and is not printed (`poemSeg`); it stays in the stored text.
+
+**The editor** (`studio/src/editor/poem.ts`, `PoemMode.tsx`,
+`studio/src/styles/poem.css`; 2.0 only, 1.0's page has no such control):
+
+- The P button, `#btnPoemMode`, opens the insert toolbar in a group of its
+  own (`data-tg="mode"`) on a chapter that can be a poem. A plain toggle
+  button: `aria-pressed`, named "Poem Mode" (`aria-label` and tooltip); the
+  italic P is `aria-hidden`. Pressed, it takes `--accent-soft` as its fill
+  and `--accent` as its border.
+- While on, the strip `#poemStrip` stands under the toolbar: the label and
+  the two-way choice `#segPoemAlign`, the desk's own `.seg` control, each
+  choice a button with `aria-pressed` (Centred first, the default; then
+  Left). In a right-to-left book the second choice is named Right, since a
+  "left" poem ranges where its lines begin; what is stored is the same.
+- Both write the section's Y map in one transaction and nothing else. They
+  show what the section stores (`usePoem` observes it), so another tab or an
+  undo is followed.
+- Layout is stylesheet work on the page's class (`ms-poem`, with
+  `ms-poem-center` or `ms-poem-left`), since a paragraph of the editor
+  already keeps its new lines: one grid column of at most 45 characters
+  centred on the page, type 21/19 of the prose size, a line height of 2.24
+  (1.4 times the prose page's 1.6; with the larger type that is 47px from
+  line to line against prose's 30.4px), one more line of space between
+  stanzas, a thin rule down the column's start edge in `--line-2` at 80%. Left: the column
+  is only as wide as the longest line (`fit-content`), so the block stands
+  centred as a whole, and a line that turns over hangs 1.5em
+  (`text-indent: 1.5em hanging each-line`, where the browser knows it).
+- The starter lines of an empty poem are a decoration of the editor's view
+  (`poemPlugin`: a class and a `data-ghost` attribute on the one empty
+  paragraph; the words are drawn by `::after`), and the title field's
+  "Name your poem" is a placeholder. Neither is in the document, so no
+  count, preview or export can read them, and one character typed removes
+  the lines. The editor's root carries the lines as `aria-placeholder`
+  meanwhile.
+- While a chapter is a poem the drop cap and small-caps switches are not
+  shown (`EditorMeta`; what they store is untouched), and the Verse tool is
+  off (`aria-disabled`, its tooltip saying why).
+
+**The page.** `contentBlocksToHtml` hands every stretch of a poem chapter's
+running text (everything outside a fence) to the verse block's own renderer,
+`CONTAINER_KINDS.verse`, as one verse block marked as the poem's (`poemSeg`).
+So stanzas, lines, scene breaks, note definitions and picture lines behave
+exactly as they do in a `::: verse` block, the chapter's first paragraph is
+never the drop-cap or lead-in paragraph, and no line is joined, justified,
+indented or hyphenated. A fenced block inside a poem chapter is set as it
+always was. `structureText(text, poem)` keeps the leading indent of a poem's
+lines, as it does inside a verse fence. The markup of one stanza:
+
+    <div class="verse poem poem-center"><p class="stanza"><span class="vl">Line one</span><br/><span class="vl">Line two</span></p></div>
+
+(`poem-left` for a left poem). This is the existing verse markup, and it
+differs from the work order's literal tags (`div.stanza`, `p.line`, "never
+`<br>`"): a stanza is a `p`, a line is a block-level `span`, and the `<br/>`
+between lines stays as the fallback for a reader that ignores the stylesheet
+(the stylesheet hides it). That was the briefing session's call, so that
+there is one verse renderer and not two.
+
+The book stylesheet (`buildBookCss`): `.verse.poem` stands at the page's own
+margin (the 1.5em a verse block is set in by has no prose to part it from
+here). `poem-center` centres every line and takes the hung turn-over off.
+`poem-left` is the verse block exactly: lines flush, a turn-over hung 1.5em,
+ragged, a stanza kept whole where it fits (`break-inside: avoid`). In print,
+in the Print Interior View and in the studio's preview a left poem's block
+is only as wide as its longest line and stands centred on the page
+(`printLayoutCss`, and the scoped rule in `buildBookCss`); the EPUB and the
+standalone page keep it at the margin, because an e-reader cannot be relied
+on to shrink a block to its lines. A right-to-left book mirrors through the
+verse block's own rules: a "left" poem ranges right.
+
+**The other surfaces.**
+
+- Word and the submission manuscript: `docxContentParas(raw, section)`
+  writes a poem's stanzas as Verse paragraphs with real line breaks, through
+  the verse block's own `docx()`. A centred poem's are centred and set flush
+  (`w:ind` left 0), so they are centred on the page and not on the Verse
+  style's inset.
+- Markdown: a poem's lines are written as the book stores them, never run
+  together (`contentToMarkdown(raw, section)`). The file does not say that
+  the chapter is a poem (Markdown has no way to), so a Markdown reader still
+  shows a stanza's lines run on.
+- The narration script: each line of a stanza is a line of the script's
+  paragraph (`poemLinesMarked`).
+- Word counts and Story Insights read the text and not the mode: the same
+  numbers with Poem Mode on and off.
+
+**Known limits of this first version.**
+
+- A stanza whose lines open with a list mark (`- `, `1. `), `>` or `#` is
+  still a list, a quotation or a heading in the editor's own model, and is
+  shown as one in the editor. The page sets it as lines of verse with the
+  marks as typed. The narration script reads such a list or heading as it
+  reads any other.
+- A Beuk EPUB imported back brings a poem home as a verse block inside a
+  prose chapter (the import reads the `verse` class), not as a chapter
+  marked as a poem.
+- No rhyme or syllable tools, no shaped (concrete) poetry, no per-poem
+  typeface, no drop cap.
+
+Tests: `tests/book-read.test.ts`, `tests/book-editor-model.test.ts`,
+`tests/poem-mode.test.ts` (the server's EPUB), `studio/test/poem-mode-data.test.ts`,
+`studio/test/poem-mode.test.tsx` (the editor), `studio/test/poem-mode-surfaces.test.ts`
+(the preview, EPUB, standalone and print pages), `studio/test/poem-mode-files.test.ts`
+(Word, the manuscript, Markdown, the narration script, the print file).
+Self-check: `chapter.poem`.
 
 ## Containers: texts and letters
 
@@ -4355,8 +4861,15 @@ Table 3. Tonnage by port, 1921
   ("unremark-able"; a capitalised "Unremarkable" still breaks
   "Unremarkabl/e"). A table with more or longer unbreakable cells than
   the measure holds will run past it; nothing prevents that yet. In a
-  right-to-left book a figure cell is `unicode-bidi: plaintext`, so
-  "+4%" is not set "4%+".
+  right-to-left book a figure column's words are wrapped in
+  `<span dir="auto">` (the cell's own direction from its first strong
+  letter, else left to right), so "+4%" is not set "4%+". This is markup,
+  not CSS: EPUB 3.3 (6.3.1.2) forbids `unicode-bidi` and `direction` in a
+  style sheet (EPUBCheck CSS-001), and the `unicode-bidi: plaintext` that
+  stood here until 2026-11-27 failed every right-to-left book's EPUB. The
+  span, not the cell, carries `dir`: on the cell it would also turn the
+  cell's logical padding round (measured in Chromium, the column gap moved
+  to the other side). Every surface sets the same span (the HTML is one).
 - **Words**: a bar is never a word or part of one (`countWordsRaw`: once
   redactions are out, every bar and the backslash escaping it is a space,
   the one rule for a fence's rows and for the plain `cell | cell` rows an
@@ -4508,12 +5021,26 @@ printed to PDF through `deploy/renderer` (the facing-pages pass included),
 and its spreads rendered from that PDF to WebP under `client/site/ramp/<slug>/`,
 untouched. A book opens on four spreads (four turns) in a full-screen
 reader: arrow keys, click either half, swipe, or `/ramp#<slug>` to open one
-directly. Today: *Rain on Calder Street* (noir, 8 × 8 in), *Four Kitchens*
+directly. Today, first on the shelf: *Poems of joy* (poems, 8.25 × 8.25 in, the poems in 18 pt), an
+author's own book. Destiny Hernandez wrote the poems and made the pictures
+with Gemini. It arrived as Beuk's PDF/X print, password-locked; its words
+were set from that print, unchanged, into a Beuk book file
+(`ramp-poems-of-joy.beuk-backup.json`: her theme and colour, each chapter a
+poem), and the book was printed by the renderer like the others. Each
+chapter's picture is one wide picture painted for the open book (2912 ×
+1440), cut by `tools/wide_spread_plates.py` at its centre line into two
+square halves of 1440 × 1440 (about 175 ppi over the 8.25 in page; trimmed
+only at the two outer edges, nothing enlarged): the left half is the
+chapter's plate, the right half its Spread backdrop, fading before the
+poem. It opens on its title page alone on the right; its shelf cover is
+the first chapter's spread. Its pictures have rows in `pictures.tsv`. Then
+*Rain on Calder Street*
+(noir, 8 × 8 in), *Four Kitchens*
 (cookbook, 8.5 × 8.5 in), *The Sunken Vault* (fantasy, 6 × 9 in), *Luna's
 Beach Treasure Hunt* and *The Woolly School* (picture books, 11 × 8.5 in
 landscape), *Salt Road* (memoir, 6 × 9 in), *The Book That Reads You*
 (ergodic novel, 6 × 9 in) and *The Travel Guide* (photo travel book, 11 ×
-8.5 in landscape). The pictures are V's, made with AI image tools and
+8.5 in landscape). In those books the pictures are V's, made with AI image tools and
 owner-licensed; each has a row in the gallery's `pictures.tsv`, which also
 says where a picture was enlarged to print resolution. The words are written
 for the gallery; in the stories every name is invented, and the travel
@@ -4526,7 +5053,12 @@ words) is three scripts in `beuk-whole-project/10-ramp-gallery/tools/`:
 `print_and_sheet.py <dir>` sends the studio's print interior (saved from
 `buildPrintHtml()` in the browser) to Beuk's renderer through the app
 container and makes a contact sheet of every page; `spreads.py <dir> <slug>
-L-R …` renders the four chosen spreads to `client/site/ramp/<slug>/`. Then
+L-R …` renders the four chosen spreads to `client/site/ramp/<slug>/`
+(`--out <dir>` for a worktree's `client/site/ramp`). A book whose pictures
+cross the gutter (the Calder pattern) is made by `make_spread_book.py
+specs/<slug>.json` instead, and `print_ramp.mjs <repo> <book> <dir>` saves
+the print interior headlessly (the studio page's `applyBookDoc`,
+`preparePrintPress`, `buildPrintHtml`) for `print_and_sheet.py`. Then
 add the book's shelf button and its `BOOKS` entry to `ramp.html`, and its
 slug to `tests/site-pages.test.ts`. `tests/site-pages.test.ts` checks every spread
 file against the size the reader states.
@@ -4622,6 +5154,8 @@ records against; `CHROME` points at a Chromium if the Playwright cache has
 none; `VOICE` picks the Kokoro voice (default `af_heart`). A `do:` command
 whose control the studio does not show **fails that lesson** and writes
 nothing for it, so a lesson can never narrate a button that isn't there.
+Each lesson starts in a fresh browser, so a lesson's first step has to
+open what it shows (`click "Export"`, then the group: `click "Print"`).
 Re-run after a studio change that moves a control. Then copy
 `./school-media` to the same folder beside `docker-compose.yml` on the box
 (e.g. `rsync -a school-media/ box:/opt/beuk/school-media/`); compose
@@ -4639,7 +5173,7 @@ School home shows the latest issue as a band.
 - **An issue** is a folder, `content/weekly/en/NNN/`: `issue.md` (volume,
   week, banner + bannerDeck, the lead story's slug, the two ears) and one
   Markdown file per story with its `place` — `lead`, `front`, `brief`,
-  `fold`, `notice`, `short` or `takeaway`. Pictures sit in the same folder and are served at
+  `fold`, `notice`, `short`, `takeaway` or `leader`. Pictures sit in the same folder and are served at
   `/school/weekly/<n>/img/<file>`. Format: `src/weekly/content.ts`.
 - **A news issue** (2026-11-20) adds to the same folder format: stories
   with `place: short` print whole on the front page under the lead, links
@@ -4655,9 +5189,16 @@ School home shows the latest issue as a band.
   reading keeps its forecast and late news. Optional `tagline`, `price`
   and `note` set the line under the masthead, a dateline entry and the
   line under the dateline.
+- **The leader** (No. 6, 2026-11-23) is the paper's own opinion: one
+  `place: leader` story, printed whole after the short stories in the same
+  grid (boxed, in italic; a sentence marked `*…*` stands upright) and with
+  a page of its own. It is kept apart from the news: `checkWeeklyContent`
+  refuses a leader whose `section` does not say "Opinion", one that links
+  nothing it answers, one that carries a "Why it matters" box, and a
+  second leader in the same issue.
 - **The shelf** runs in date order: No. 1 (19 Oct 2026), No. 2 (26 Oct),
   No. 3 (the School issue, week of 2 Nov, first published as No. 1), No. 4
-  (9 Nov), No. 5 (16 Nov). A renumbered issue says `formerly: <n>`; its
+  (9 Nov), No. 5 (16 Nov), No. 6 (23 Nov). A renumbered issue says `formerly: <n>`; its
   stories' addresses under the old number redirect (301) to the new ones.
   The next issue is the next folder; `/school/weekly` and the School
   home's band follow the highest number without being told.
@@ -5073,7 +5614,7 @@ as before.
 
 **"Untitled Book" is display-only.** Project Settings stores a blank
 title as `""` (the header, exports and shelf show the placeholder). A
-stored title equal to the placeholder in any of the 13 interface
+stored title equal to the placeholder in any of the 15 interface
 languages is treated as blank for these decisions; stored data is not
 rewritten otherwise.
 
@@ -5202,7 +5743,7 @@ template*, with two starting points each (one for the colophon):
   book is an error in the EPUB check and a finding in the print preflight,
   naming the page and the blanks, with a jump to the page.
 - **The book's language.** The starter text is written in the book's
-  language for the 13 interface languages, and in English for any other;
+  language for the 15 interface languages, and in English for any other;
   the strip itself follows the interface language.
 
 **An empty page is left out of the book.** A page with no words of its own —
@@ -5771,6 +6312,314 @@ Not changed here: the device autosave still serializes the whole book
 800 ms after the last keystroke (a separate piece of work: saving only
 what changed), and the hardcover print model is still whole-book when it
 does run.
+
+## Studio: the export screen in groups, and the proof of the whole book (2.0)
+
+V, 2026-11-23: "Don't we need to show a complete book from start to end
+before exporting" and "the export screen is getting longer and longer".
+Both are the 2.0 layer's (`studio/src/export/groups.ts`, `Proof.tsx`,
+`studio/src/styles/export.css`, wired in `ExportModal.tsx`). 1.0's export
+markup and its handlers in `client/index.html` are unchanged; that file
+gains only the words (`BEUK:exportproof`, below). No export makes a
+different file.
+
+**The groups.** Once 1.0's `#modalExport` markup is placed, its parts are
+moved, the very nodes, never cloned, into six groups, so every id and
+every listener 1.0's `initExport` puts on them is as it was:
+
+| Group | 1.0's parts in it |
+|---|---|
+| E-book (EPUB) | the platform presets block (loose siblings in 1.0: heading, line, grid, detail, tree, check list, Build and Inspect), Structural Validation, Accessibility |
+| Print | Print Preflight, Print Interior |
+| Manuscript and other files | Markdown, Standalone HTML, Word, Submission Manuscript |
+| Audiobook script | ACX |
+| Box set | Box Set |
+| Archive and sharing | `#archiveSec`, and the share section the cloud module injects after it (`betaInjectDom`) |
+
+- Each header is a real `<button>` with `aria-expanded` and
+  `aria-controls`. All are closed each time the screen opens; opening one
+  closes the others; nothing is stored.
+- The title, its line, Store-ready? and Close stay outside the groups.
+- A group none of whose parts shows hides its header too (the archive
+  before a shelf is linked), and shows it when 1.0 shows the part.
+- **Completeness guard.** A part of the modal no group claims (a section
+  1.0 gains later) is never hidden: it stays in view after the groups, and
+  `studio/test/export-groups.test.ts` fails naming it. Classify it in
+  `EXPORT_GROUPS` or `EXPORT_FIXED`; do not change the test.
+- **What 1.0 shows or moves to opens its group.** The validator's, the
+  audit's and the preflight's panels on every answer written (`ANSWERS`);
+  the print-ready note, the archive note and EPUBCheck's result when their
+  words are new (`NOTES`: they are also redrawn unasked); the scroll to the
+  trim sizes (`SCROLLS`, 1.0's `preflightJumpTo`); the focus of a new share
+  link's field (`FOCUSES`, 1.0's `betaCopy`). What 1.0 draws as the screen
+  opens opens nothing. A second guard in the same test lists every
+  `scrollIntoView` and `.focus(` in 1.0's lifted code by the declaration
+  it stands in; a new one fails until it is read and, if it reaches into
+  the export modal, named in `SCROLLS` or `FOCUSES`.
+- A group adds no inline padding and its header is whole pixels tall, and
+  the first section of a group loses only the margin above it: each of
+  1.0's sections keeps the box it has in 1.0's modal.
+- Seam for the e2e: `window.beukExport.group(id | null)`,
+  `.reveal(selector)`, `.openGroup()`.
+
+**The proof.** Under the title, above Store-ready?: an offer, never a
+gate. Nothing waits on it and nothing is disabled by it.
+
+- **Read the whole book on screen** opens a dialog on the dialog stack
+  that frames exactly the string 1.0's `buildStandaloneHtml()` returns for
+  the open book, built in the export session. The string is not parsed,
+  tidied or drawn again. While it is built the dialog says so; a book with
+  no section in it is said in words; so is an error.
+- The frame is filled from a `blob:` address (the served policy allows it:
+  `frame-src 'self' blob:`), not `srcdoc`: in a sandboxed `srcdoc` frame a
+  note's in-page link loads the studio's own address into the frame
+  (measured in Chromium).
+- The frame is `sandbox="allow-same-origin"` and nothing more: no script,
+  no form, no pop-up, no navigation of the page around it. Decided in the
+  session that built it, 2026-11-24 (not a ruling of V's; his to
+  overturn): the book is already drawn in the studio's own page by the
+  preview, so a frame of the same book that runs no script adds no
+  exposure. With the same origin, a link inside the book (a note and its
+  way back) is the browser's own in-page jump, and the page can listen in
+  the frame's document: a listener the page puts on
+  `frame.contentDocument` fires though the frame runs no script (measured,
+  Chromium 149). So Escape with the focus in the book closes the proof, and
+  a link that leaves the book (left button, middle button or Enter) is
+  stopped where it is pressed: the reader keeps their place, the dialog
+  says links out of the book are off, and nothing is requested. If the
+  frame still loads something else, the book is framed again from its
+  first page and the dialog says why.
+- A hidden stop before the frame keeps Shift+Tab in the dialog: the
+  browser itself walks the Tab order through the frame's links, and
+  without the stop Shift+Tab from the first link lands on the export
+  screen under the dialog (measured).
+- **Turn the print pages** clicks 1.0's `#btnOpenSpreads`. 1.0 closes the
+  export screen as the Print Interior View opens, and that is unchanged;
+  when a view opened from this button closes, the export screen is opened
+  again with focus on the button. 1.0's own button behaves as before.
+
+**The proof is the standalone page, not the EPUB.** Compared on the
+fixture books (`epubFiles()` beside `buildStandaloneHtml()`; the server
+builds the store-ready EPUB with the same 1.0 code,
+`src/book/epub/closure.ts`): every section that is in the book is in both,
+in the same order, with the same words, notes and pictures, and both
+stylesheets begin with `buildBookCss("")`. They differ in this:
+
+- The EPUB has `nav.xhtml`, `toc.ncx` and `package.opf` with its
+  metadata; the page has none of them.
+- The EPUB sets a section's plate on a page of its own, before the
+  section; the page sets it at the head of the section.
+- The EPUB embeds uploaded faces, the script faces a book's language
+  needs and the display faces its headings use (`epubFonts`); the page
+  embeds uploaded faces only, so the proof shows the device's fonts for
+  the rest.
+- The page adds four lines of its own to the stylesheet (page width,
+  space between sections, full-bleed pictures, print).
+- A cover section with no cover picture is left out of the EPUB; the page
+  shows 1.0's line "No cover image yet." for it.
+
+The dialog's own paragraph (`proof.note`) says that the view is that page,
+that an e-reader shows the book as pages with its own contents menu, and
+that the typefaces can differ. It does not speak of plates or of the cover
+line.
+
+**Words.** 24 keys in `client/index.html` (`EXPORTPROOF_STRINGS`): 12
+`expg.*` (each group's name and one line) and 12 `proof.*`. English is the
+source; the 12 other languages are drafts awaiting V's sign-off, listed in
+`docs/strings-pending-signoff.md` section 3.
+
+**Tests.** `studio/test/export-groups.test.ts` (the grouping on 1.0's own
+markup, the guards) and `studio/test/export-proof-ui.test.tsx` (in the
+studio). In Chromium, `studio/e2e/book.mjs`: `E2E_ONLY=proof` drives the
+proof with a real mouse and keys under the served policy, and waves 5a to
+5d, 7b and lockcopy open a control's group before acting on it. Their
+regions compared with 1.0's pixel for pixel are taken with the section
+standing alone in a window tall enough that neither modal scrolls, because
+what stands above a section is no longer what stands above it in 1.0's
+one column.
+
+**School and Help.** A lesson or guide that walks the export screen names
+the group to open before the control inside it. In a lesson's `do:` line
+that is one more command, for example `click "Print"`: the recorder takes
+the first visible control whose text is exactly, then starts with, then
+contains the words, and on the screen as it opens only the Print group's
+header starts with "Print".
+
+## Studio: one chapter's settings on every chapter (2.0)
+
+V, 2026-11-24: "do we have the option to allow chapter plate or backdrop
+to be applied across all the chapters?" (there was none: each is set one
+chapter at a time), then "add the backdrop on every chapter option - also
+check wherever bulk applications are necessary or helpful - we should
+provide that option." That is all he said. Every choice below was made in
+the session that built it and is his to overturn.
+
+It is the 2.0 layer's (`studio/src/chapters/everych.ts` and
+`EveryChapter.tsx`, placed by `studio/src/editor/EditorMeta.tsx`, styled in
+`studio/src/styles/pictures.css`). `client/index.html` gains only the
+words (`BEUK:everychapter`). The book format is unchanged: every value
+written is one a chapter's own settings already write. No export makes a
+different file from the same book.
+
+**What the writer sees.** At the end of a chapter's settings, after the
+art rows, a quiet button: "Use on every chapter…". It opens a dialog,
+"Use this chapter's settings on every chapter", with one checkbox row per
+setting, none ticked:
+
+| Row | What is copied | Offered when | Reaches |
+|---|---|---|---|
+| Chapter backdrop | `backdropId` and `backdropStrength`, together | always | every other chapter |
+| Drop cap | `dropCap`, on or off | always | every other chapter |
+| Small-caps lead-in | `smallCaps`, on or off | always | every other chapter |
+| Plate fit | `plateFit`, fill, whole or across | this chapter has a plate | other chapters that have a plate |
+
+Each row says this chapter's value in words (the picture's name and its
+strength, "No backdrop", "On", "Off", "Fill the page") and the exact
+number of other chapters that would change ("Other chapters that would
+change: 3 of 4", or "Every other chapter already has this."). Both are the
+checkbox's accessible description. The counts are read from the book as it
+stands, and read again if the book changes while the dialog is open. The
+action is disabled until a row is ticked. Cancel, Escape and a click
+outside change nothing, and focus returns to the button.
+
+**Every chapter** is every section the chapter settings show these rows
+for (1.0's `syncEditor`): a body section that is not a Part. A prologue or
+an interlude is one. A chapter left out of the export is one: it is still
+a chapter of the book. Front matter, back matter and Part dividers are
+never changed, though they store the same keys. The dialog says this in
+one line.
+
+**What is compared** is what the settings show, as 1.0 reads a section
+(`normalizeSection`, `plateFitOf`, `backdropImage`): the drop cap and the
+lead-in are on unless the section says `false`; a fit that is not `whole`
+is `fill`; a strength outside `BACKDROP_STRENGTHS` is `whisper`; a picture
+id that is not in the book's library is no picture (so an id that names
+nothing is never copied, and a chapter holding one "has no plate"). A
+chapter is changed only when what it shows differs, and then only the keys
+that differ are set. With no backdrop on the first chapter the others lose
+their picture and keep the strength they stored.
+
+**One transaction.** `applyToEvery` reads the book, takes a History
+snapshot of it as it stands (auto kind `chapterop`, as `chopRun` takes
+before a delete or a merge; it carries no `chop` record, so History names
+it "Before a chapter change", and it counts among the five such snapshots
+1.0 keeps), and writes History and then the changed keys in one Y
+transaction. History is written first because packing it is the one step
+that can fail: if it does, nothing has been written, and the message says
+so with the error. When nothing differs nothing is written and no snapshot
+is taken; the message says nothing was changed. No chapter's text is read
+for the counts, and none is written.
+
+**The way back: what is true, and nothing more.** The editor's own undo
+(Ctrl+Z) covers the open chapter's text only; it never covered chapter
+settings, and it does not cover this. Two things do:
+
+- The message that follows ("Other chapters changed. Chapter backdrop: 3
+  · Drop cap: 2") carries Undo for as long as 1.0's own Undo messages stay
+  (`CHOP_TOAST_MS`, ten seconds; it waits while pointed at or focused).
+  `undoEvery` puts back the exact value every changed key had (a key the
+  chapter did not store is removed again) in one Y transaction and removes
+  the spent snapshot. A chapter where a written key was changed again
+  since, or that is gone, is left as it is, whole; the message then says
+  how many were left and names the snapshot, which is kept. The record is
+  held in memory: it is gone with the page, and a whole other book
+  arriving takes the message down.
+- The snapshot in History. Restoring from it (one chapter, or the whole
+  book) is History's own restore: it also brings back the text as it was
+  then. The dialog says so.
+
+**A Spread backdrop.** `spread` is one of four strengths and needs
+nothing else to be valid: 1.0 keeps any strength on any body section
+(`normalizeSection`), the strength picker offers Spread on every chapter
+with a backdrop, and `backdropLayerHtml` draws `bd-spread` with or without
+a plate. So copying it cannot make a state a writer could not already make
+by hand, one chapter at a time. What it can do is put a picture beside a
+plate it was not painted for: a plate faces its chapter's opening page in
+print (`isPairedSpread`), and the sample's chapters each carry a pair, the
+two halves of one painting. When chapters with a plate would get the
+copied backdrop the row says how many, and that the plate and the
+backdrop will be side by side. Nothing is refused.
+
+**Not offered, on purpose.** The chapter's number, title, subtitle and
+running head, the plate picture and its alt text: each describes one
+chapter, and the same value on every chapter is never what a writer means
+(one plate picture before every chapter can be done, by hand, and is not
+made easy here). Scene pictures belong to one break in one chapter's text.
+Whether a section is included in the export is not a chapter setting and
+is not here either.
+
+**Rows are data.** `ROWS` in `everych.ts` is the list: a row is its label
+key, the section keys it may write, `offered`, `reaches`, `patch` and
+`said`, and optionally the words of its count line (`counted`, for a row
+that does not reach every chapter) and one more line of its own (`note`).
+The dialog, the counts, the write and the Undo are driven from it, and
+`EveryChapter.tsx` names no row. One more shared setting is one more entry
+there, plus its id in `RowId`. Poem Mode itself is not a row: whether a
+chapter is a poem is not offered for copying.
+
+**Poems.** Poem Mode (above) came to main the same day, on its own branch,
+and the two met in the merge. A chapter whose `mode` is `verse` takes no
+drop cap and no lead-in, its settings do not show those two switches, and
+Poem Mode leaves what they store as it is. So the drop cap and lead-in
+rows are not offered when the chapter copied from is a poem, and they
+never write to a poem (`isPoem` in `everych.ts`; `mode` is read, never
+written). The backdrop and the plate fit, which a poem does show, go to a
+poem as to any chapter. When a row leaves a poem out its count is of the
+chapters that are not poems, and its line says so (`everych.proseCount`,
+`everych.proseSame`, `everych.proseNone`); a book with no poem reads as it
+did before. A row's `spared` is how many other chapters it leaves out (not `left`: the studio's look guard reads that name as a physical CSS side).
+
+**Words.** 26 keys in `client/index.html` (`EVERYCHAPTER_STRINGS`,
+`everych.*`). Every count stands after a colon, so no key needs a plural
+form in any language. English is the source; the 12 other languages are
+drafts awaiting V's sign-off, listed in `docs/strings-pending-signoff.md`
+section 5. The rows' names and values are the chapter settings' own keys,
+but for "Plate fit" (`everych.plateFit`): the settings' own label there is
+"Fit", which says enough only under the plate row.
+
+**Tests.** `studio/test/every-chapter.test.tsx`: which sections are
+chapters; each row's count on a book with mixed settings, and that the
+count is the number of chapters the write then changes (from each of five
+chapters, every row); the write compared section by section, key by key,
+with every text byte for byte; the Part, front matter and back matter
+unmoved though they store the same keys; the fit only where a plate is; a
+row not picked changing nothing; one update per write and per Undo; the
+snapshot; a failed write changing nothing; Undo whole, Undo with a chapter
+changed since, with a chapter deleted, and on a book that is gone; the
+dialog (unticked, disabled, named and described, Escape, Cancel, a click
+outside, focus back on the button, the messages); poems (the two rows
+never reach one and are not offered from one, the counts leave poems out
+and still equal what the write changes, the count line names poems only
+when one is left out); the 26 keys in 13 packs and their place in the
+sign-off list. In Chromium, `studio/e2e/book.mjs`
+`E2E_ONLY=everyChapter` on the production build under the served policy:
+on the Lantern Coast a picture is uploaded as one chapter's backdrop and
+set to Spread, another chapter's plate is taken away, the dialog is opened
+and used by keyboard, every chapter's stored backdrop is read back from
+the exported book with nothing else moved, the preview is turned to the
+opening of another chapter and of the chapter with no plate, the Print
+Interior View is turned from first spread to last (four openings with the
+backdrop beside their plate, one with it and no plate), and a second use
+is undone from its message, the exported book then identical to the one
+before it, History included. Then one chapter is made a poem by its own P
+button: its settings show no drop cap or lead-in switch, the dialog opened
+from it offers neither row, and a use of the drop cap from another chapter
+says "3 of 3. Poems are left as they are.", turns the drop cap off in the
+three chapters that are not poems, and leaves the poem's section exactly
+as it was, every key and its text.
+
+**Not verified.** Firefox and Safari (neither is installed on the bench).
+What a screen reader speaks: the names and descriptions are checked as
+attributes, not heard. An EPUB or a print PDF built from a book after the
+copy: no export code changed and every value written is one a chapter's
+own settings write, but none was built and inspected for this. The dialog
+on a phone-width screen. Two tabs writing at once. The time the snapshot
+takes on a very long book (it is the same whole-book read a chapter delete
+makes). The 12 translations are drafts no native speaker has read.
+
+**Help.** No guide in `content/help/guides` describes setting a chapter's
+plate or backdrop (the three that name them speak of removing a picture,
+of empty pages and of bleed), so none was changed.
 
 ## What is deliberately NOT here yet
 

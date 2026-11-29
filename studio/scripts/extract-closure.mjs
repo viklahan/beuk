@@ -84,8 +84,9 @@ export const EXTRA_ROOTS = [
   // addresses and its result mapping, and the image library itself: the usage map, the unused list, removal and its
   // Undo, run on a state holding the book as book format (src/pictures/imagelib.ts)
   'imageTokensIn', 'parseImageLine', 'imageById', 'sceneEntryAt', 'editorBlocks', 'SCENE_BREAK_BLOCK_RE', 'BACKDROP_STRENGTHS',
-  // BEUK:platefit — the opening plate's fit: the stored choice as read, and the fit a newly chosen picture is given
-  'PLATE_FITS', 'plateFitOf', 'plateFitFor',
+  // BEUK:platefit — the opening plate's fit: the stored choice as read, and the fit a newly chosen picture is given;
+  // BEUK:across — and the output's own rule for when an across plate sets the chapter's backdrop aside (the settings' note)
+  'PLATE_FITS', 'plateFitOf', 'plateFitFor', 'acrossCrop', 'imagePixelSize', 'plateHtml', 'acrossSetsBackdropAside',
   'imageTokenText', 'cleanCaption', 'cleanAlt', 'fmtBytes', 'pickerImages', 'isFlourishImage', 'cmStockGate', 'stockSearchUrl', 'stockDirectUrl',
   'cmMapDirectResults', 'imglibUsageMap', 'imageUsage', 'imglibUnused', 'imglibIsSample', 'imglibBytes', 'imglibSize', 'imglibName',
   'imglibUseText', 'imglibSecName', 'imglibRemove', 'imglibUndo', 'IMGLIB_UNDO_MS', 'IMGLIB_COVER_TYPES', 'sampleState',
@@ -172,6 +173,8 @@ export const EXTRA_ROOTS = [
   'cmComputeBlocks', 'cmTitleKeywords', 'searchStockPhotos', 'cmRenderStockResults', 'choosePexelsPhoto', 'imCoverFollowBook', 'imBookCoverText',
   'hcTrimOffered', 'HC_SPEC', 'spineDirection', 'normalizeWrapSpine', 'normalizeWrapBack', 'wrapDefaults', 'stableJson',
   'setElText', 'sbBuildControls', 'sbSync', 'sbIconSvg', 'SB_CURATED_ICONS', 'hcSyncPanel', 'hcLegendHtml', 'updateWrapDims', 'drawWrapPreview', 'paintCoverScene',
+  // the cover picture's move and zoom (BEUK:coverpan): its placement, where it lands, its print sharpness
+  'coverArtPlace', 'coverArtRect', 'coverArtPpi', 'COVER_ZOOM_MAX', 'COVER_SOFT_PPI',
   // wave 5a (F1, F7, F8): the export modal — 1.0's own initExport wires it (the later waves' parts reach supplied, inert
   // stand-ins: BROWSER_SUPPLIED), the platform presets and the package tree, the package itself (epubFiles; the browser's
   // buildEpubBlob, the same text as the server's EPUB_ROOTS: test/export-closure.test.ts), the store-ready download
@@ -448,10 +451,10 @@ export const SERIALIZE_ROOTS = ['serializeBook'];
  *  always run on the preview's state, never on a state another part of the studio set into the main closure. The
  *  main closure's renderPreview, deskState and deskSignature are this module's (BROWSER_SUPPLIED there). */
 export const PREVIEW_ROOTS = ['renderPreview', 'queuePreview', 'initPreview', 'setDevice', 'measurePages', 'goToPage', 'fitDeviceFrame', 'renderDeviceDisplayNote',
-  'deviceReadingArea', 'scheduleDeskUpdate', 'updateDesk', 'renderDesk', 'renderDeskFacts', 'computeDeskCountsSync', 'deskState', 'deskSignature', 'deskGoToSection',
+  'deviceReadingArea', 'scheduleDeskUpdate', 'updateDesk', 'renderDesk', 'computeDeskCountsSync', 'deskState', 'deskSignature', 'deskGoToSection',
   'pvLeaving', 'pvResume', 'pvShowTitle', 'pvFlush', 'pvPageOfAnchor', 'pvCaretAnchor', 'pvPageAnchor', 'previewPageAtX', 'keepOrnamentsWithText', 'undoOrnamentRepairs',
   'insGlancePages', 'statsPages', 'statsDeskReady', 'pageCountCache', 'sectionHtml', 'buildBookCss', 'pivEnsureStyle',
-  'COL_GAP', 'DEVICE_FOOTERS', 'DEVICE_FACTS', 'DEVICE_NAMES', 'PAGE_GEOMETRY', 'DEVICE_DISPLAY', 'DISPLAY_RENDER',
+  'COL_GAP', 'DEFAULT_DEVICE', 'DESK_FOLD_KEY', 'deskOpenWanted', 'setDeskOpen', 'DEVICE_FOOTERS', 'DEVICE_FACTS', 'DEVICE_NAMES', 'PAGE_GEOMETRY', 'DEVICE_DISPLAY', 'DISPLAY_RENDER',
   // E2: the hardcover and full screen
   'hc', 'hcInit', 'hcRender', 'hcOnDevice', 'hcOnPreview', 'hcSetOpen', 'hcTurn', 'hcKey', 'hcEnsureModel', 'hcSignature', 'hcLook',
   'fsInit', 'fsToggle', 'fsExit', 'fsIsOn', 'fsActive', 'fsState', 'fsLabelFor', 'fsScaleFrame', 'FS_TARGETS', 'syncFsButtons'];
@@ -492,7 +495,12 @@ export const PRINT_ROOTS = ['initPrint', 'initPrintView', 'renderPrintControls',
   // so the module hands them out
   'buildPrintCss', 'printTypeCss', 'pivGeometry', 'PIV_PX', 'inCss', 'cssStr', 'printHeadText', 'printFolioPos', 'trimOptionsHtml', 'pivEnsureStyle',
   'printSolidTintCss', 'printBlendHex', 'printSolidSvgHtml', 'printPressCss', 'PRINT_PAGE', 'PRINT_INK', 'printEdgeSections', 'printBleedConfig', 'kdpEdgeMin',
-  'buildBookCss', 'printHeadsConfig', 'printBaseFontPt', 'printNotesAtFoot', 'isPairedSpread', 'printMarginsAuto', 'inBook', 'fontStack', 'labelFaceOf'];
+  'buildBookCss', 'printHeadsConfig', 'printBaseFontPt', 'printNotesAtFoot', 'isPairedSpread', 'printMarginsAuto', 'inBook', 'fontStack', 'labelFaceOf',
+  // BEUK:across — an across plate's two baked halves and their press-cache key (studio/test/across-print.test.ts; the
+  // print preview reads the same halves), and the Spread fade they are baked with
+  'printAcrossHalves', 'printAcrossKey', 'spreadFadeStops',
+  // BEUK:across — one leaf of the interior view, as the hardcover's spread draws it (studio/test/across-preview.test.ts)
+  'pivPageEl'];
 /** What the print module takes from its page and from the main studio (src/print/print.ts). */
 export const PRINT_SUPPLIED = ['t', 'document', 'window', 'setTimeout', 'requestAnimationFrame', 'ResizeObserver', 'UI_STRINGS', 'getUiLang', 'uiLangState',
   'fmtDateIntl', 'icons', '$', 'downloadBlob', 'samplePicsHold', 'samplePicsReady', 'Image',

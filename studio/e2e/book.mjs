@@ -29,7 +29,16 @@
       next animation frame) over 300 keystrokes in the Dumas book's largest
       chapter; p50 and p95 printed (p95 over 16 ms is reported, with the
       profile's hottest functions, not hidden).
+   coverpan (E2E_ONLY=coverpan): the cover picture moved by a drag, zoomed by the keyboard, kept by "Use as My
+      Cover", shown again after reopening and a reload (coverpanChecks).
+   caret (E2E_ONLY=caret): two tabs on one chapter; B's caret at "bro|wn"
+      stays there through each of A's edits (and a server-shaped raw Yjs
+      write), B's "#" lands "bro#wn"; the caret keeper's cost on a
+      400-paragraph rewrite (caretChecks).
    CSP: zero securitypolicyviolation events and no page errors throughout.
+   Across both pages (E2E_ONLY=across, acrossChecks): the Fit choice in the chapter settings, the print preview's two
+   halves meeting at the gutter (measured by pixel, bleed off and on, left to right and right to left), the EPUB's
+   whole picture.
    Screenshots: an open book in Paper, Candlelight and Arabic chrome next
    to 1.0 with the same book; the shell regions are diffed as part A does
    (gated), the editor surface is reported only. */
@@ -40,6 +49,7 @@ import { createRequire, register } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { crc32, deflateSync } from 'node:zlib';
 import { ONE, startServer } from './serve.mjs';
 import { covenantDumas } from './covenant-fixture.mjs';
 
@@ -124,7 +134,72 @@ async function watch(page) {
       else csp.errors.push(`${page.url()}: ${m.text()}`);
     }
   });
+  openGroupsFirst(page);
   return page;
+}
+/* A section of the export modal standing alone under Store-ready, the modal held to the top of the window (1.0's page
+   and 2.0's alike), for the regions compared pixel for pixel: `id` names an element in the section. exportTogether
+   puts back what exportAlone hid. */
+const exportAlone = (p, id) => p.evaluate((id) => {
+  const keep = document.getElementById(id).closest('.fmt-sec');
+  const back = document.getElementById('modalExport');
+  back.style.alignItems = 'flex-start';
+  const hidden = [];
+  const hide = (el) => { if (el !== keep && el.style.display !== 'none') { hidden.push(el); el.style.display = 'none'; } };
+  back.querySelectorAll('.fmt-sec').forEach(hide);
+  // 1.0's EPUB block: loose parts of the modal, not a .fmt-sec (in 2.0 it stands in the E-book group, closed)
+  for (let el = back.querySelector('.modal > h3'); el && !el.classList.contains('fmt-sec'); el = el.nextElementSibling) hide(el);
+  window.__exportHidden = hidden;
+}, id);
+const exportTogether = (p) => p.evaluate(() => {
+  (window.__exportHidden || []).forEach((el) => { el.style.display = ''; });
+  window.__exportHidden = [];
+  document.getElementById('modalExport').style.alignItems = '';
+});
+/* The export screen's groups (src/export/groups.ts, 2026-11-23): its formats stand in six groups, all closed when the
+   screen opens, so a control inside one is not in view until its group is open. Every step here that needs a control in
+   view (a click, a fill, a choice, a file, a wait for it to show) first opens the group that holds it, as a writer does:
+   window.beukExport.reveal(selector), the studio's own seam. Nothing happens on 1.0's page (it has no groups), for a
+   selector outside the export screen, or for one that is not CSS. */
+function openGroupsFirst(page) {
+  const reveal = (sel) => page.evaluate((s) => { try { return !!(window.beukExport && window.beukExport.reveal && window.beukExport.reveal(s)); } catch (e) { return false; } }, sel).catch(() => false);
+  for (const m of ['click', 'dblclick', 'fill', 'selectOption', 'setInputFiles', 'check', 'uncheck', 'hover', 'focus', 'press', 'type']) {
+    const own = page[m].bind(page);
+    page[m] = async (sel, ...rest) => {
+      if (typeof sel === 'string') await reveal(sel);
+      return own(sel, ...rest);
+    };
+  }
+  const wait = page.waitForSelector.bind(page);
+  page.waitForSelector = async (sel, opts) => {
+    // a wait for it to SHOW: once it is in the page, its group is opened, then the wait is the page's own
+    if (typeof sel === 'string' && (!opts || !opts.state || opts.state === 'visible')) {
+      await wait(sel, { ...(opts || {}), state: 'attached' });
+      await reveal(sel);
+    }
+    return wait(sel, opts);
+  };
+  // a locator's own steps too (a region's screenshot, a scroll to it): the group of the element it finds is opened first
+  const openFor = (l) => l.evaluate((el) => {
+    const g = el && el.closest ? el.closest('#modalExport [data-exg]') : null;
+    if (g && window.beukExport && window.beukExport.group && g.querySelector('.exg-head').getAttribute('aria-expanded') !== 'true') window.beukExport.group(g.getAttribute('data-exg'));
+  }, undefined, { timeout: 2000 }).catch(() => undefined);
+  const wrap = (l) => {
+    for (const m of ['screenshot', 'scrollIntoViewIfNeeded', 'click', 'fill', 'selectOption', 'hover', 'check', 'boundingBox']) {
+      const own = l[m].bind(l);
+      l[m] = async (...a) => {
+        await openFor(l);
+        return own(...a);
+      };
+    }
+    for (const m of ['locator', 'first', 'last', 'nth']) {
+      const own = l[m].bind(l);
+      l[m] = (...a) => wrap(own(...a));
+    }
+    return l;
+  };
+  const locator = page.locator.bind(page);
+  page.locator = (...a) => wrap(locator(...a));
 }
 async function harvestCsp(page) {
   try {
@@ -397,9 +472,9 @@ async function readOnlyRooms(page) {
  *  and off, the hardcover opened, turned, closed — and the pane left on the Kindle. */
 async function previewBrowse(page) {
   await page.waitForFunction(() => !!window.beukPreview, null, { timeout: 60_000 });
-  const devs = await page.$$eval('#deviceBar [data-device]', (bs) => bs.map((b) => b.getAttribute('data-device')));
+  const devs = await page.$$eval('#deviceBar option', (os) => os.map((o) => o.value));
   for (const d of devs) {
-    await page.click(`#deviceBar [data-device="${d}"]`);
+    await page.selectOption('#deviceBar', d);
     if (d === 'hardcover') {
       await page.waitForSelector('#hcStage:not([hidden])', { timeout: 10_000 });
       // an empty book has nothing to open (1.0: hcToggle off when empty and closed)
@@ -416,7 +491,7 @@ async function previewBrowse(page) {
     }
     await page.waitForTimeout(80);
   }
-  await page.click('#deviceBar [data-device="kindle"]');
+  await page.selectOption('#deviceBar', 'kindle');
   await page.waitForTimeout(400);
   if (!(await page.$eval('#btnNextPage', (b) => b.disabled))) await page.click('#btnNextPage');
   if (!(await page.$eval('#btnPrevPage', (b) => b.disabled))) await page.click('#btnPrevPage');
@@ -3261,13 +3336,13 @@ const W4B_DEVICE_LOOK = async ([devs, two]) => {
     out[d] = {
       cls: frame.className, maxW: getComputedStyle(frame).maxWidth, foot: document.getElementById('footDevice').textContent, display: frame.getAttribute('data-display'),
       filter: getComputedStyle(document.getElementById('deviceScreen')).filter, note: note.hidden ? '' : note.textContent,
-      active: document.querySelector('#deviceBar .dev-btn.active')?.getAttribute('data-device'), facts: document.getElementById('deskFacts').textContent,
+      active: document.getElementById('deviceBar').value, facts: document.getElementById('deskFacts') ? 'a device facts line' : '',
       hc: { mode: document.getElementById('pane-preview').classList.contains('hc-mode'), stage: !document.getElementById('hcStage').hidden, bar: !document.getElementById('hcBar').hidden, frame: getComputedStyle(frame).display },
     };
   }
   call('setDevice', 'kindle');
   frame.style.transition = '';
-  return { bar: [...document.querySelectorAll('#deviceBar .dev-btn')].map((b) => b.getAttribute('data-device') + ':' + b.textContent.trim()), devices: out };
+  return { bar: [...document.querySelectorAll('#deviceBar option')].map((o) => o.value + ':' + o.textContent.trim()), devices: out };
 };
 /** The hardcover beside 1.0's: closed (its parts, spine, counter, facts), then opened and turned. */
 const W4B_HC = async (two) => {
@@ -3317,9 +3392,9 @@ async function wave4bChrome(origin) {
       const two = await page.evaluate(W4B_DEVICE_LOOK, [W4B_DEVICES, true]);
       await one.bringToFront();
       const oneL = await one.evaluate(W4B_DEVICE_LOOK, [W4B_DEVICES, false]);
-      check(JSON.stringify(two.bar) === JSON.stringify(oneL.bar) && two.bar.length === 11, `wave4b (${ui}) preview.devices.expanded: the device bar reads as 1.0's (${two.bar.length} buttons: ${two.bar.map((x) => x.split(':')[0]).join(', ')})`);
+      check(JSON.stringify(two.bar) === JSON.stringify(oneL.bar) && two.bar.length === 11, `wave4b (${ui}) preview.devices.expanded: the device menu reads as 1.0's (${two.bar.length} choices: ${two.bar.map((x) => x.split(':')[0]).join(', ')})`);
       const bad = W4B_DEVICES.filter((d) => JSON.stringify(two.devices[d]) !== JSON.stringify(oneL.devices[d]));
-      check(bad.length === 0, `wave4b (${ui}) preview.devices.expanded + preview.devices.display-truth: every profile's frame, size, footer, display type, screen filter, truth note and facts equal 1.0's${bad.length ? ' — differ: ' + bad.map((d) => d + ' ' + JSON.stringify(two.devices[d]).slice(0, 160) + ' / 1.0 ' + JSON.stringify(oneL.devices[d]).slice(0, 160)).join('; ') : ''}`);
+      check(bad.length === 0, `wave4b (${ui}) preview.devices.expanded + preview.devices.display-truth: every profile's frame, size, footer, display type, screen filter, truth note, the menu's value and the desk (no facts line) equal 1.0's${bad.length ? ' — differ: ' + bad.map((d) => d + ' ' + JSON.stringify(two.devices[d]).slice(0, 160) + ' / 1.0 ' + JSON.stringify(oneL.devices[d]).slice(0, 160)).join('; ') : ''}`);
       // the visible chrome around the page and the typeset page itself, on the open section
       const chrome = (p) => p.evaluate(() => ({ counter: document.getElementById('pageCounter').textContent, name: document.getElementById('previewSectionName').textContent, rh: document.getElementById('rhBook').textContent + '|' + document.getElementById('rhChapter').textContent, total: document.getElementById('deskTotal').textContent, basis: document.getElementById('deskBasis').textContent, rail: document.getElementById('deskRail').innerText, flow: document.getElementById('pageFlow').innerHTML, prev: document.getElementById('btnPrevPage').disabled, next: document.getElementById('btnNextPage').disabled, dir: document.getElementById('pageFlow').dir, lang: document.getElementById('pageFlow').getAttribute('lang'), statPages: document.getElementById('statPages')?.textContent ?? null, statsNote: document.getElementById('statsNote')?.textContent ?? null }));
       await page.bringToFront();
@@ -3430,12 +3505,12 @@ async function wave4bReader(origin) {
     check(caret.want > 1 && caret.page === caret.want, `wave4b preview.follows-caret: a keystroke at a paragraph 60% into "${a.s.title}" (position ${target}) turns the preview to page ${caret.page}, the caret's page (${caret.want})`);
     // preview.desk.totals + desk.rail: the total is the rail's sum on two profiles; a rail row moves the preview there
     for (const d of ['kindle', 'android']) {
-      await page.click(`#deviceBar [data-device="${d}"]`);
+      await page.selectOption('#deviceBar', d);
       await page.waitForFunction((name) => document.getElementById('deskTotal').textContent.includes(name) && window.beukPreview.get('deskState').sig === window.beukPreview.call('deskSignature'), d === 'kindle' ? 'Kindle Paperwhite' : 'Android Tablet', { timeout: 60_000 });
       const t = await page.evaluate(() => ({ total: window.beukPreview.get('deskState').total, sum: Object.values(window.beukPreview.get('deskState').counts).reduce((x, y) => x + y, 0), text: document.getElementById('deskTotal').textContent }));
       check(t.total > 0 && t.total === t.sum && t.text.includes(String(t.total)), `wave4b preview.desk.totals on ${d}: the total (${t.total}) is the sections' sum (${t.sum}) and the desk says it ("${t.text}")`);
     }
-    await page.click('#deviceBar [data-device="kindle"]');
+    await page.selectOption('#deviceBar', 'kindle');
     const row = await page.$$('#deskRail .desk-item');
     const pick = row[Math.min(row.length - 1, b.i)];
     const pickId = await pick.getAttribute('data-desk-id');
@@ -3443,6 +3518,22 @@ async function wave4bReader(origin) {
     await page.waitForTimeout(600);
     const railed = await page.evaluate(() => ({ id: window.beukPreview.state().activeId, current: document.querySelector('#deskRail .desk-item.current')?.getAttribute('data-desk-id'), editor: document.getElementById('manuscript')?.getAttribute('data-section') }));
     check(railed.id === pickId && railed.current === pickId, `wave4b preview.desk.rail: a rail row moves the preview to its section (${railed.id === pickId}) and marks it current (${railed.current === pickId}); the editor opened it too (section ${railed.editor})`);
+    // preview.desk.fold: the desk folds away; the reader takes the height; the counts are still measured (the sidebar's "pages on…" reads them); it opens again
+    const foldH = () => page.evaluate(() => ({ h: document.getElementById('deviceFrame').getBoundingClientRect().height, w: document.getElementById('deviceFrame').getBoundingClientRect().width, expanded: document.getElementById('deskToggle').getAttribute('aria-expanded'), shown: getComputedStyle(document.getElementById('previewDesk')).display !== 'none', stored: localStorage.getItem('beuk.previewDesk.v1') }));
+    const open0 = await foldH();
+    await page.click('#deskToggle');
+    await page.waitForTimeout(700);
+    const shut = await foldH();
+    await page.selectOption('#deviceBar', 'android');
+    await page.waitForFunction(() => document.getElementById('deskTotal').textContent.includes('Android Tablet') && window.beukPreview.get('deskState').sig === window.beukPreview.call('deskSignature'), null, { timeout: 30_000 });
+    const measured = await page.evaluate(() => ({ total: window.beukPreview.get('deskState').total, ready: window.beukPreview.call('statsDeskReady') }));
+    await page.selectOption('#deviceBar', 'kindle');
+    await page.waitForTimeout(500);
+    await page.click('#deskToggle');
+    await page.waitForTimeout(700);
+    const again = await foldH();
+    check(open0.expanded === 'true' && open0.shown && shut.expanded === 'false' && !shut.shown && shut.h > open0.h && shut.stored === 'closed' && measured.total > 0 && measured.ready === true && again.expanded === 'true' && again.shown && Math.abs(again.h - open0.h) < 1.5 && again.stored === 'open',
+      `wave4b preview.desk.fold: the desk folds (aria-expanded ${open0.expanded} to ${shut.expanded}, remembered ${shut.stored}), the Kindle frame grows ${open0.h.toFixed(0)} to ${shut.h.toFixed(0)} px tall, the page counts are still measured while folded (${measured.total} pages, stats ready ${measured.ready}), and it opens again to ${again.h.toFixed(0)} px`);
     // preview.pagecount.fixed-geometry + desk.space: the counts do not follow the window; the frame grows with the column
     const counts = () => page.evaluate(() => JSON.stringify(window.beukPreview.call('computeDeskCountsSync')?.counts));
     const w1 = await page.evaluate(() => document.getElementById('deviceFrame').getBoundingClientRect().width);
@@ -3575,7 +3666,9 @@ async function wave4bRtl(origin) {
         P.call('goToPage', 1, true);
         const step = parseFloat(flow.style.columnWidth) + 64, fr = flow.getBoundingClientRect(), rtl = flow.dir === 'rtl';
         const scale = fr.width / flow.offsetWidth || 1;
-        const colOf = (r) => Math.floor(((rtl ? fr.right - r.right : r.left - fr.left) / scale) / step);
+        // + 1e-3 of a column: a paragraph starting exactly at a column's edge measures 10.999996 columns through the
+        // drawn scale (2026-11-27, at the taller frame the device menu frees) and must count as column 11
+        const colOf = (r) => Math.floor(((rtl ? fr.right - r.right : r.left - fr.left) / scale) / step + 1e-3);
         const alone = [...flow.querySelectorAll('.scene-break')].filter((o) => {
           const r = o.getBoundingClientRect(); if (!r.width && !r.height) return false;
           const c = colOf(r);
@@ -4007,10 +4100,10 @@ async function wave4cRoundTrip(origin) {
     check(JSON.stringify(oneRecipe) === JSON.stringify(out.coverRecipe), "wave4c: 1.0's adoptCoverRecipe on the same recipe writes the recipe 2.0 wrote");
     // the preview's hardcover (4b) wears the new cover, as a jacket
     await page.bringToFront();
-    await page.click('#deviceBar [data-device="hardcover"]');
+    await page.selectOption('#deviceBar', 'hardcover');
     await page.waitForFunction((d) => [...document.querySelectorAll('#pane-preview img')].some((i) => i.getAttribute('src') === d), 'data:image/jpeg;base64,' + out.cover.data, { timeout: 20_000 });
     check(true, "wave4c review focus #4: the preview's hardcover wears the cover made in the maker");
-    await one.evaluate(() => { const b = document.querySelector('#deviceBar [data-device="hardcover"]'); b.click(); });
+    await one.evaluate(() => { const b = document.getElementById('deviceBar'); b.value = 'hardcover'; b.dispatchEvent(new Event('change', { bubbles: true })); });
     const oneText = await one.evaluate(() => document.getElementById('hcBar')?.innerText || '');
     const twoText = await page.evaluate(() => document.getElementById('hcBar')?.innerText || '');
     check(oneText === twoText && oneText.length > 0, `wave4c: the hardcover's bar names the binding as 1.0's does (${JSON.stringify(twoText.slice(0, 80))})`);
@@ -5192,6 +5285,11 @@ async function wave5bScreens(origin) {
             const keep = document.getElementById('trimGrid').closest('.fmt-sec');
             const pf = document.getElementById('preflightResults').closest('.fmt-sec');
             document.querySelectorAll('#modalExport .fmt-sec').forEach((x) => { if (x !== keep && x !== pf) x.style.display = 'none'; });
+            // (2026-11-23, the export screen's groups) in 2.0 the EPUB block stands in the E-book group, closed while
+            // Print is open; in 1.0 it is loose parts of the modal, not a .fmt-sec, above the print section: hidden
+            // there too, so what stands above is alike again. 2.0's modal has no such loose heading: nothing happens.
+            const loose = document.querySelector('#modalExport .modal > h3');
+            for (let el = loose; el && !el.classList.contains('fmt-sec'); el = el.nextElementSibling) el.style.display = 'none';
           });
           await p.waitForTimeout(300);
         }
@@ -5633,16 +5731,30 @@ async function wave5cScreens(origin) {
           await p.waitForTimeout(3800); // toasts gone (wave 5d: the store-ready entry is shown in both, as 1.0 has it)
         }
         const secOf = (p, id) => p.locator('#' + id).locator('xpath=ancestor::div[contains(@class,"fmt-sec")]');
+        // (2026-11-23, the export screen's groups) each section is compared standing alone under Store-ready, in both
+        // apps, the modal held to the top of the window. In 2.0 the sections stand in groups with one open at a time,
+        // so what stands above a section is no longer what stands above it in 1.0's one column, and with it the
+        // subpixel row the region is cut at (wave 5b's note): alone, what stands above is alike again (2.0's own parts
+        // there, the proof and the groups' headers, are whole pixels tall).
+        const alone = exportAlone, together = exportTogether;
+        // and in a window tall enough that neither modal scrolls: 2.0's is the taller one (the proof and the groups'
+        // headers stand above the section) and scrolled here where 1.0's did not, and a modal whose content is a
+        // fraction of a pixel tall (1.0's 18.75px lines) stops its scroll between two pixel rows
+        for (const p of [one, two]) await p.setViewportSize({ width: 1280, height: 2400 });
         for (const id of ['btnDownloadDocx', 'btnMsOpen', 'btnAcxOpen', 'boxSetList']) {
           const la = secOf(one, id), lb = secOf(two, id);
+          for (const p of [one, two]) await alone(p, id);
           await la.scrollIntoViewIfNeeded();
           await lb.scrollIntoViewIfNeeded();
+          await two.waitForTimeout(200);
           const [sa, sb] = [await la.screenshot(), await lb.screenshot()];
+          for (const p of [one, two]) await together(p);
           writeFileSync(path.join(OUT, `w5c-sec-${id}-${tag}-one.png`), sa);
           writeFileSync(path.join(OUT, `w5c-sec-${id}-${tag}-two.png`), sb);
           const d = await pixelDiff(diffPage, sa, sb);
           check(d.ratio <= PIXEL_TOLERANCE, `wave5c screenshots ${tag}: the section of #${id} differs in ${(d.ratio * 100).toFixed(2)}% of pixels [${d.size}] (max ${PIXEL_TOLERANCE * 100}%)`);
         }
+        for (const p of [one, two]) await p.setViewportSize({ width: 1280, height: 800 });
         for (const [opener, modal] of [['#btnMsOpen', 'modalManuscript'], ['#btnAcxOpen', 'modalAcx']]) {
           for (const p of [one, two]) {
             if (!(await p.evaluate(() => document.getElementById('modalExport').classList.contains('open')))) await w5aOpenModal(p, '#btnExport');
@@ -6109,6 +6221,184 @@ async function wave5dScreens(origin) {
     }
   } finally {
     await diffCtx.close();
+  }
+}
+
+/* ---- the proof of the whole book (2026-11-24): proofChecks (E2E_ONLY=proof) ----
+   "Read the whole book on screen" (src/export/Proof.tsx) in a real browser, under the served policy. The frame is
+   sandbox="allow-same-origin" and runs no script, so NOTHING here is evaluated inside it: the harness's own init
+   scripts and frame evaluations are scripts too, and a frame that runs none logs each as "Blocked script execution"
+   (measured: with neither, the console is silent). The context is a bare one, and the frame is read from the page
+   around it, through frame.contentDocument, as the studio itself reads it. The mouse and the keys are real.
+   - the frame holds exactly buildStandaloneHtml()'s string, and none of the book's would-be scripts ran;
+   - a note's link lands on its note and the note's way back lands on its reference (the frame is not loaded again);
+   - Escape with the focus in the book (a real click in the frame first) closes the proof, and only the proof;
+   - a link out of the book, by the left button, the middle button and Enter: the frame, its address and the reader's
+     place are as they were, the dialog says so, no page opens, and the policy reports nothing;
+   - Tab and Shift+Tab, all the way round, never leave the dialog. */
+async function proofChecks(origin) {
+  const f = fixtures.find((x) => x.name === 'real/lantern-coast-book-one');
+  const en = JSON.parse(readFileSync(path.join(STUDIO, 'src', 'generated', 'packs', 'en.json'), 'utf8'));
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true, deviceScaleFactor: 1 });
+  const opened = [];
+  ctx.on('page', (p) => opened.push(p));
+  try {
+    const page = await watch(await ctx.newPage());
+    await page.goto(origin + '/studio/');
+    await page.evaluate(() => { try { localStorage.setItem('beuk.tour.v1', 'done'); } catch (e) { /* no storage */ } });
+    await page.reload();
+    await page.waitForSelector('#topbar');
+    // the page's own listeners, put there after it loaded (no init script in this context: see above)
+    await page.evaluate(() => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', (e) => window.__csp.push({ directive: e.violatedDirective, blocked: e.blockedURI }));
+      window.__blobs = {};
+      const make = URL.createObjectURL;
+      URL.createObjectURL = function (b) { const u = make.call(URL, b); window.__blobs[u] = b; return u; };
+    });
+    await openBackup(page, f.file);
+    await page.waitForFunction(() => !!window.beukExport && document.getElementById('btnExport')?.getAttribute('aria-disabled') === null, null, { timeout: 60_000 });
+    await w5aOpenModal(page);
+    const openProof = async () => {
+      await page.click('#btnProofRead');
+      await page.waitForFunction(() => { const fr = document.querySelector('#modalProof iframe'); return !!fr && !!fr.contentDocument && fr.contentDocument.querySelectorAll('section.book-section').length > 0; }, null, { timeout: 60_000 });
+      await page.evaluate(() => { const fr = document.querySelector('#modalProof iframe'); window.__proofLoads = 0; fr.addEventListener('load', () => { window.__proofLoads++; }); window.__proofFrame = fr; });
+      await page.waitForTimeout(300);
+    };
+    /** The frame as the page around it sees it. */
+    const seen = () => page.evaluate(() => {
+      const fr = document.querySelector('#modalProof iframe');
+      const d = fr && fr.contentDocument;
+      return {
+        open: !!document.getElementById('modalProof'), sameFrame: fr === window.__proofFrame, loads: window.__proofLoads,
+        url: d ? d.URL.replace(/^blob:.*?([#]|$)/, 'blob$1') : null, scroll: d ? Math.round(d.scrollingElement.scrollTop) : null,
+        off: document.querySelector('#modalProof .proof-off')?.textContent ?? null,
+        active: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
+        exportOpen: document.getElementById('modalExport').classList.contains('open'),
+      };
+    });
+    /** Where an element of the book stands in the window (it is brought into the frame's view first, from the page). */
+    const point = (sel, nth = 0) => page.evaluate(([sel, nth]) => {
+      const fr = document.querySelector('#modalProof iframe');
+      const el = fr.contentDocument.querySelectorAll(sel)[nth];
+      if (!el) return null;
+      el.scrollIntoView({ block: 'center' });
+      const fb = fr.getBoundingClientRect(), b = el.getBoundingClientRect();
+      return { x: fb.x + fr.clientLeft + b.x + b.width / 2, y: fb.y + fr.clientTop + b.y + b.height / 2, href: el.getAttribute('href') };
+    }, [sel, nth]);
+    /** Whether the element a link names stands in the frame's view. */
+    const inView = (hash) => page.evaluate((hash) => {
+      const fr = document.querySelector('#modalProof iframe');
+      const el = fr.contentDocument.getElementById(hash.slice(1));
+      if (!el) return 'no such element';
+      const b = el.getBoundingClientRect();
+      return b.bottom > 0 && b.top < fr.clientHeight ? 'in view (top ' + Math.round(b.top) + ' of ' + fr.clientHeight + ')' : 'out of view (top ' + Math.round(b.top) + ' of ' + fr.clientHeight + ')';
+    }, hash);
+
+    await openProof();
+    const facts = await page.evaluate(async () => {
+      const fr = document.querySelector('#modalProof iframe');
+      const d = fr.contentDocument;
+      const want = window.beukExport.run((api) => api.buildStandaloneHtml());
+      return {
+        sandbox: fr.getAttribute('sandbox'), src: fr.getAttribute('src').slice(0, 5), same: (await window.__blobs[fr.getAttribute('src')].text()) === want,
+        sections: d.querySelectorAll('section.book-section').length, wantSections: want.split('<section class="book-section">').length - 1,
+        scripts: d.scripts.length, inBook: d.querySelectorAll('a[href^="#"]').length, out: d.querySelectorAll('a[href]:not([href^="#"])').length,
+        note: document.querySelector('#modalProof .m-sub').textContent,
+      };
+    });
+    check(facts.sandbox === 'allow-same-origin' && facts.src === 'blob:' && facts.same && facts.sections === facts.wantSections && facts.sections > 0 && facts.scripts === 0,
+      `proof: the frame (sandbox="${facts.sandbox}", ${facts.src}) holds exactly buildStandaloneHtml()'s string (${facts.same}), ${facts.sections} of ${facts.wantSections} sections, ${facts.scripts} script element(s); ${facts.inBook} link(s) inside the book, ${facts.out} out of it`);
+    check(facts.note === en['proof.note'], `proof: the dialog says what the view is and what its links do ("${facts.note.slice(-70)}")`);
+
+    // 1a: a note's link, pressed with the mouse, lands on its note; the note's way back lands on its reference
+    const ref = await point('a[href^="#"]');
+    check(!!ref && ref.href.length > 1, `proof: the book has a link of its own to press (${ref && ref.href})`);
+    if (ref) {
+      const before = await seen();
+      await page.mouse.click(ref.x, ref.y);
+      await page.waitForTimeout(500);
+      const after = await seen();
+      const where = await inView(ref.href);
+      check(after.sameFrame && after.loads === 0 && after.url === 'blob' + ref.href && /^in view/.test(where) && after.off === null,
+        `proof 1a: a link inside the book (${ref.href}) lands on its target: ${where}; the frame's address ends ${after.url}, scrolled ${before.scroll} -> ${after.scroll}, not loaded again (${after.loads}), no notice ("${after.off}")`);
+      const backSel = 'a[href^="#"]';
+      const backs = await page.evaluate(([sel, hash]) => { const d = document.querySelector('#modalProof iframe').contentDocument; const target = d.getElementById(hash.slice(1)); const list = Array.from(d.querySelectorAll(sel)); return target ? list.findIndex((a) => target.contains(a)) : -1; }, [backSel, ref.href]);
+      if (backs !== -1) {
+        const bk = await point(backSel, backs);
+        await page.mouse.click(bk.x, bk.y);
+        await page.waitForTimeout(500);
+        const a2 = await seen();
+        const w2 = await inView(bk.href);
+        check(a2.sameFrame && a2.loads === 0 && a2.url === 'blob' + bk.href && /^in view/.test(w2), `proof 1a: the note's way back (${bk.href}) lands on its reference: ${w2}; address ends ${a2.url}, scroll ${a2.scroll}`);
+      } else note('proof 1a: the note pressed has no link back inside it; not checked');
+    }
+
+    // 1b: a real click in the middle of the frame, then Escape
+    const box = await (await page.$('#modalProof iframe')).boundingBox();
+    await page.evaluate(() => { document.querySelector('#modalProof iframe').contentDocument.querySelector('section.book-section p').scrollIntoView({ block: 'center' }); });
+    await page.mouse.click(box.x + box.width / 2, box.y + 12);
+    await page.waitForTimeout(200);
+    const focused = await seen();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    const closed = await seen();
+    check(focused.active === 'IFRAME' && !closed.open && closed.exportOpen && closed.active === 'btnProofRead',
+      `proof 1b: Escape with the focus inside the frame (the page's focused element: ${focused.active}) closes the proof (${!closed.open}), leaves the export screen open (${closed.exportOpen}), and focus is on ${closed.active}`);
+
+    // 1c: a link out of the book: left button, middle button, Enter
+    await openProof();
+    const out = await point('a[href]:not([href^="#"])');
+    check(!!out, `proof 1c: the book has a link out of it to press (${out && out.href})`);
+    if (out) {
+      const pagesBefore = opened.length;
+      const b0 = await seen();
+      const tries = [];
+      await page.mouse.click(out.x, out.y);
+      await page.waitForTimeout(900);
+      tries.push(['left button', await seen()]);
+      await page.mouse.click(out.x, out.y, { button: 'middle' });
+      await page.waitForTimeout(900);
+      tries.push(['middle button', await seen()]);
+      await page.evaluate(() => { document.querySelector('#modalProof iframe').contentDocument.querySelector('a[href]:not([href^="#"])').focus(); });
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(900);
+      tries.push(['Enter', await seen()]);
+      for (const [how, a] of tries) {
+        check(a.open && a.sameFrame && a.loads === 0 && a.url === b0.url && a.scroll === b0.scroll && a.off === en['proof.linkOff'],
+          `proof 1c: a link out of the book (${out.href}) by the ${how}: the same frame (${a.sameFrame}), not loaded again (${a.loads}), address ${a.url} (was ${b0.url}), scroll ${a.scroll} (was ${b0.scroll}), the dialog says "${a.off}"`);
+      }
+      check(opened.length === pagesBefore, `proof 1c: no page or tab was opened (${opened.length - pagesBefore})`);
+    }
+
+    // 1d: Tab and Shift+Tab, all the way round
+    const links = await page.evaluate(() => document.querySelector('#modalProof iframe').contentDocument.querySelectorAll('a[href]').length);
+    const walk = async (key, n) => {
+      const path = [];
+      for (let i = 0; i < n; i++) {
+        await page.keyboard.press(key);
+        path.push(await page.evaluate(() => { const a = document.activeElement; const d = a && a.tagName === 'IFRAME' ? a.contentDocument : null; const inner = d && d.activeElement && d.activeElement !== d.body ? d.activeElement.getAttribute('href') || d.activeElement.tagName : ''; return (a && a.closest('#modalProof') ? '' : 'OUTSIDE:') + (a ? a.id || a.className || a.tagName : 'none') + (inner ? '>' + inner : ''); }));
+      }
+      return path;
+    };
+    await page.focus('#btnProofClose');
+    const fw = await walk('Tab', links + 4);
+    await page.focus('#btnProofClose');
+    const bw = await walk('Shift+Tab', links + 4);
+    const round = (p) => p.filter((x) => x === 'btnProofClose').length >= 1 && p.some((x) => x.startsWith('proof-frame'));
+    check(!fw.some((x) => x.startsWith('OUTSIDE')) && !bw.some((x) => x.startsWith('OUTSIDE')) && round(fw) && round(bw),
+      `proof 1d: Tab (${links + 4} presses from Close: ${fw.join(' | ')}) and Shift+Tab (${bw.join(' | ')}) go round the frame's ${links} link(s) and Close, never outside the dialog`);
+
+    // 1f: what the policy reported, through all of the above
+    const reports = await page.evaluate(() => window.__csp.slice());
+    check(reports.length === 0, `proof 1f: the served policy reported nothing (${reports.length}${reports.length ? ': ' + JSON.stringify(reports.slice(0, 4)) : ''})`);
+    await page.focus('#btnProofClose');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const end = await seen();
+    check(!end.open && end.exportOpen && end.active === 'btnProofRead', `proof: Escape with the focus on Close closes the proof too (focus on ${end.active})`);
+  } finally {
+    await ctx.close();
   }
 }
 
@@ -8676,6 +8966,10 @@ async function wave7bScreens(srv) {
         // 1.0's desk holds the same book, linked to the same shelf copy (the same account)
         await one.evaluate(([b, i]) => { applyBookDoc(JSON.parse(JSON.stringify(b))); cloud.linkedId = i; cloud.linkState = 'linked'; cloudDirty = false; renderCloudChrome(); }, [book, id]);
         const shot = async (p, sel) => {
+          // (2026-11-23) in 2.0 the archive and the share section stand in the export screen's last group, closed when
+          // the screen opens: it is opened first (1.0's page has no groups, and the other regions are not in one)
+          const opened = await p.evaluate((s) => { try { return !!(window.beukExport && window.beukExport.reveal && window.beukExport.reveal(s)); } catch (e) { return false; } }, sel);
+          if (opened) await p.$eval(sel, (x) => x.scrollIntoView());
           await p.waitForTimeout(400);
           const el = await p.$(sel);
           return el ? el.screenshot({ animations: 'disabled' }) : null;
@@ -9453,8 +9747,16 @@ async function lockcopyScreens(srv) {
           await p.check('#lockDocxOn');
           await p.evaluate(() => document.fonts.ready);
           await p.waitForTimeout(3800);
+          // (2026-11-23, the export screen's groups) the Word section standing alone, in a window tall enough that
+          // neither modal scrolls: wave 5c's note (what stands above it is alike again, and no scroll stops between
+          // two pixel rows)
+          await p.setViewportSize({ width: 1280, height: 2400 });
+          await exportAlone(p, 'btnDownloadDocx');
           await p.locator('#lockDocx').scrollIntoViewIfNeeded();
+          await p.waitForTimeout(200);
           shots[app + ' fieldset'] = await p.locator('#lockDocx').screenshot();
+          await exportTogether(p);
+          await p.setViewportSize({ width: 1280, height: 800 });
           await lcPrintReadyDone(p, app);
           await p.click('#printReadyNote [data-pr-locked]');
           await p.waitForSelector('#modalLockPdf.open');
@@ -10193,6 +10495,1221 @@ async function importlockChecks() {
   }
 }
 
+/* ---- carets across two real tabs (Agora part 0A, task 5, 2026-11-26): caretChecks (E2E_ONLY=caret) ----
+   Two tabs of /studio/ on one book: one context, so one generation, and the tabs relay every change over its
+   BroadcastChannel (store.ts). Both are in the same chapter. Tab B parks its caret at "bro|wn"; tab A changes
+   the paragraph; B types "#" with the real keyboard; A's text must then read "bro#wn". The cases are the jsdom
+   suites' (caret-keeper.test.ts, caret-keeper-hard.test.ts), here in the production build. B's keeper result
+   (editor.storage.caretKeeper.last) is printed with each case. A build without the keeper (the negative control,
+   or main) runs the same cases: its keeper figures are then reported "no keeper on this build", neither passed
+   nor failed, and only the "bro#wn" texts are recorded. */
+const CARET_PARAS = ['Opening line above.', 'The brown fox jumps over the dog.'];
+const CARET_LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis.';
+const CARET_BIG = ['The brown fox jumps over the dog.', ...Array.from({ length: 400 }, (_, i) => `${i} ${CARET_LOREM}`)];
+const CARET_TYPED = 'abcdefghijklmnopqrstuvwx';
+
+/** In-page helpers, installed once per tab as window.__caret. */
+const CARET_HELPERS = () => {
+  const ed = () => document.getElementById('manuscript').beukEditor;
+  const text = () => {
+    const out = [];
+    ed().state.doc.forEach((n) => void out.push(n.textContent));
+    return out.join('\n');
+  };
+  const sig = () => JSON.stringify(ed().state.doc.toJSON());
+  const shape = () => {
+    const out = [];
+    ed().state.doc.forEach((n) => void out.push(n.type.name));
+    return out.join(',');
+  };
+  /** The position just after `prefix` in the block whose text starts "The" (caret-pair.ts's at()). */
+  const at = (prefix) => {
+    let t = null;
+    ed().state.doc.descendants((n, pos) => {
+      if (t === null && n.isText && n.text.startsWith('The')) t = pos + prefix.length;
+    });
+    if (t === null) throw new Error('no block starting "The"');
+    return t;
+  };
+  /** The position `k` letters into the first occurrence of `word`. */
+  const posOf = (word, k) => {
+    let t = null;
+    ed().state.doc.descendants((n, pos) => {
+      if (t === null && n.isText && n.text.includes(word)) t = pos + n.text.indexOf(word) + k;
+    });
+    if (t === null) throw new Error(`no "${word}" in the text`);
+    return t;
+  };
+  /** The start of the text of the first textblock whose text starts with `word`. */
+  const blockStarting = (word) => {
+    let t = null;
+    ed().state.doc.descendants((n, pos) => {
+      if (t === null && n.isTextblock && n.textContent.startsWith(word)) t = pos + 1;
+      return t === null;
+    });
+    if (t === null) throw new Error(`no block starting "${word}"`);
+    return t;
+  };
+  const firstBlock = () => {
+    let r = null;
+    ed().state.doc.forEach((n, off, i) => {
+      if (i === 0) r = { from: off, to: off + n.nodeSize };
+    });
+    return r;
+  };
+  const plugin = (name) => ed().state.plugins.find((p) => p.key.startsWith(name));
+  const um = () => plugin('y-undo$').getState(ed().state).undoManager;
+  const binding = () => plugin('y-sync$').getState(ed().state).binding;
+  /** Every keystroke-rescue report since markRescues(): the rescue writes storage.rescue once per report, and an
+   *  accessor on that property (the same object the extension holds) keeps each, so a case with two remote
+   *  changes (a split, then a join) shows both, not only the last. Nothing is changed in what the rescue does. */
+  const rescueLog = [];
+  let s0 = null;
+  try {
+    s0 = ed()?.storage?.caretKeeper ?? null;
+  } catch {
+    s0 = null;
+  }
+  if (s0 && 'rescue' in s0) {
+    let v = s0.rescue;
+    Object.defineProperty(s0, 'rescue', { configurable: true, enumerable: true, get: () => v, set: (r) => { v = r; rescueLog.push(r); } });
+  }
+  const markRescues = () => void (rescueLog.length = 0);
+  const keeper = () => {
+    const s = ed().storage.caretKeeper;
+    return s ? { has: true, last: s.last, hasRescue: 'rescue' in s, logged: s === s0, rescue: s.rescue ?? null, rescues: rescueLog.slice() } : { has: false, last: null, hasRescue: false, logged: false, rescue: null, rescues: [] };
+  };
+  const doc = (paras) => ({ type: 'doc', content: paras.map((t) => ({ type: 'paragraph', content: t ? [{ type: 'text', text: t }] : [] })) });
+  /** A server-shaped write: raw Yjs on this tab's own doc, outside its editor (the XmlElement / XmlText
+   *  constructors come from the existing children). "heading": the block starting "The brown" is replaced by a
+   *  level-2 heading copy; "rewrite": every block replaced by a copy, `append` added to the first. Returns the
+   *  time of the write (performance.timeOrigin-based, comparable across tabs). */
+  const serverWrite = (kind, append = '') => {
+    const b = binding();
+    const ydoc = b.doc;
+    const frag = b.type;
+    const kids = frag.toArray();
+    const XmlElement = kids[0].constructor;
+    const textCtor = (el) => {
+      for (const c of el.toArray()) {
+        if (!(c instanceof XmlElement)) return c.constructor;
+        const t = textCtor(c);
+        if (t) return t;
+      }
+      return null;
+    };
+    let XmlText = null;
+    for (const k of kids) if (!XmlText) XmlText = textCtor(k);
+    const plain = (el) => (el instanceof XmlText ? el.toDelta().map((o) => (typeof o.insert === 'string' ? o.insert : '')).join('') : el.toArray().map(plain).join(''));
+    const clone = (el, name = el.nodeName, attrs = el.getAttributes(), add = '') => {
+      const n = new XmlElement(name);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      n.insert(0, el.toArray().map((c) => {
+        if (c instanceof XmlText) {
+          const t = new XmlText();
+          t.applyDelta([...c.toDelta(), ...(add ? [{ insert: add }] : [])]);
+          return t;
+        }
+        return clone(c);
+      }));
+      return n;
+    };
+    const t0 = performance.timeOrigin + performance.now();
+    ydoc.transact(() => {
+      if (kind === 'heading') {
+        const i = kids.findIndex((k) => plain(k).startsWith('The brown'));
+        if (i < 0) throw new Error('no block starting "The brown"');
+        const h = clone(kids[i], 'heading', { level: 2 });
+        frag.delete(i, 1);
+        frag.insert(i, [h]);
+      } else {
+        const copies = kids.map((k, i) => clone(k, undefined, undefined, i === 0 ? append : ''));
+        frag.delete(0, frag.length);
+        frag.insert(0, copies);
+      }
+    }, 'e2e-server-writer');
+    return t0;
+  };
+  /** Time every remote Yjs transaction this tab applies from now on (listeners added after the keeper's, so the
+   *  end mark falls after the keeper placed the caret): window.__caretApplied = [{ t0, t1, shows }]. */
+  const timeRemote = (marker) => {
+    const ydoc = binding().doc;
+    window.__caretApplied = [];
+    let open = null;
+    const before = (tr) => {
+      if (!tr.local) open = performance.timeOrigin + performance.now();
+    };
+    const after = (tr) => {
+      if (tr.local) return;
+      window.__caretApplied.push({ t0: open, t1: performance.timeOrigin + performance.now(), shows: text().includes(marker) });
+      open = null;
+    };
+    ydoc.on('beforeTransaction', before);
+    ydoc.on('afterTransaction', after);
+    window.__caretUntime = () => {
+      ydoc.off('beforeTransaction', before);
+      ydoc.off('afterTransaction', after);
+    };
+  };
+  window.__caret = { ed, text, sig, shape, at, posOf, blockStarting, firstBlock, um, binding, keeper, markRescues, doc, serverWrite, timeRemote };
+};
+
+async function caretUntil(fn, ms = 5000, step = 25) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    if (await fn()) return true;
+    await new Promise((r) => setTimeout(r, step));
+  }
+  return false;
+}
+
+/** A keeper result as one short phrase. */
+const keeperSays = (k, fresh) => {
+  if (!k.has) return 'no keeper on this build';
+  if (!fresh || !k.last) return 'keeper: no new result';
+  const l = k.last;
+  return `keeper ${l.outcome}${l.moved ? ', moved' : ''}, ${l.ms.toFixed(2)} ms, searched ${l.searched}`;
+};
+
+/** B's keystroke-rescue report(s) for one case: each report since parkB, in order (rescued, moved, vetoed,
+ *  unplaced, caret, then any other count that is not 0). "no report" means no own letter of B's died or was
+ *  stranded in a remote change during the case: the rescue was not exercised. */
+const rescueSays = (k) => {
+  if (!k.has || !k.hasRescue) return 'no keystroke rescue on this build';
+  if (!k.logged) return `rescue log not attached to this editor; last report in storage: ${k.rescue ? JSON.stringify(k.rescue) : 'none'}`;
+  if (!k.rescues.length) return 'rescue: no report in this case (not exercised)';
+  const one = (r) => {
+    const more = ['restored', 'carried', 'stayed', 'uncounted', 'unknown'].filter((f) => r[f]).map((f) => `${f} ${r[f]}`);
+    return `rescued ${r.rescued}, moved ${r.moved}, vetoed ${r.vetoed}, unplaced ${r.unplaced}, caret ${r.caret}${more.length ? ', ' + more.join(', ') : ''}, ${r.ms.toFixed(2)} ms`;
+  };
+  return `rescue: ${k.rescues.length} report(s): ${k.rescues.map((r, i) => `[${i + 1}] ${one(r)}`).join('; ')}`;
+};
+
+async function caretChecks(origin) {
+  const f = fixtures.find((x) => x.name === 'real/lantern-coast-book-one');
+  const book = JSON.parse(JSON.stringify(f.book));
+  const si = book.sections.findIndex((s) => s.kind === 'body');
+  book.sections[si].content = 'Opening line above.\n\nThe brown fox jumps over the dog.';
+  const file = path.join(OUT, 'caret-book.json');
+  writeFileSync(file, JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: new Date().toISOString(), book }));
+  const log = [];
+  const ctx = await newContext({ serviceWorkers: 'block' });
+  try {
+    const A = await openNext(ctx, origin);
+    await openBackup(A, file);
+    const B = await openNext(ctx, origin); // same context: the same generation, so the two tabs relay
+    await B.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
+    await choose(A, si);
+    await choose(B, si);
+    for (const p of [A, B]) await p.evaluate(CARET_HELPERS);
+    const hasKeeper = (await B.evaluate(() => window.__caret.keeper().has));
+    note(`caret: two tabs on "${book.sections[si].title}" (section ${si}); ${hasKeeper ? 'the caret keeper is on this build' : 'NO caret keeper on this build: its figures are reported as such, not checked'}`);
+
+    const same = () => caretUntil(async () => (await A.evaluate(() => window.__caret.sig())) === (await B.evaluate(() => window.__caret.sig())));
+    /** A puts the chapter back to `paras`; B must show it. */
+    const reset = async (paras) => {
+      await A.evaluate((paras) => {
+        const c = window.__caret;
+        c.ed().commands.setContent(c.doc(paras));
+        c.um().stopCapturing();
+      }, paras);
+      const want = paras.join('\n');
+      if (!(await caretUntil(async () => (await B.evaluate(() => window.__caret.text())) === want, 10_000))) throw new Error("B's editor never showed A's reset");
+      if (!(await same())) throw new Error("B's doc never equalled A's after the reset");
+    };
+    /** B in front and focused, its caret at "bro|wn" (a keystroke sent before focus lands on <body>). */
+    const parkB = async () => {
+      await B.bringToFront();
+      await B.evaluate(() => {
+        const c = window.__caret;
+        c.ed().commands.setTextSelection(c.posOf('brown', 3));
+        c.ed().commands.focus();
+      });
+      await focused(B);
+      const got = await B.evaluate(() => {
+        const c = window.__caret;
+        c.ed().commands.setTextSelection(c.posOf('brown', 3));
+        const h = c.ed().state.selection.head;
+        window.__caretKBefore = c.keeper().last;
+        c.markRescues();
+        return c.ed().state.doc.textBetween(h - 3, h) + '|' + c.ed().state.doc.textBetween(h, h + 2);
+      });
+      if (got !== 'bro|wn') throw new Error(`B's caret is not at "bro|wn" before the edit (it reads "${got}")`);
+    };
+    const keeperB = () => B.evaluate(() => {
+      const k = window.__caret.keeper();
+      return { ...k, fresh: k.last !== window.__caretKBefore };
+    });
+    /** A's text around the first "#", newlines shown as ⏎. */
+    const around = (t, mark = '#') => {
+      const i = t.indexOf(mark);
+      return i < 0 ? `(no "${mark}" in "${t.slice(0, 60).replace(/\n/g, '⏎')}…")` : t.slice(Math.max(0, i - 16), i + mark.length + 10).replace(/\n/g, '⏎');
+    };
+
+    const inA = (fn) => (A_) => A_.evaluate(fn);
+    const CASES = [
+      ['type a word earlier in the paragraph', inA(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.at('The ')).insertContent('quick ').run(); })],
+      ['split before B', inA(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.at('The ')).splitBlock().run(); }), 'paragraph,paragraph,paragraph'],
+      ['split after B', inA(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.at('The brown fox ')).splitBlock().run(); }), 'paragraph,paragraph,paragraph'],
+      ['bold a word earlier', inA(() => { const c = window.__caret; c.ed().chain().setTextSelection({ from: c.at(''), to: c.at('The') }).toggleMark('strong').run(); })],
+      ["bold B's word", inA(() => { const c = window.__caret; c.ed().chain().setTextSelection({ from: c.at('The '), to: c.at('The brown') }).toggleMark('strong').run(); })],
+      ['paragraph → heading', inA(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.at('The ')).setNode('heading', { level: 2 }).run(); }), 'paragraph,heading'],
+      ['join with the paragraph above', inA(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.at('')).joinBackward().run(); }), 'paragraph'],
+      ['delete the paragraph above', inA(() => { const c = window.__caret; c.ed().chain().deleteRange(c.firstBlock()).run(); })],
+      ['heading, then A undoes it', async (A_) => {
+        const mid = await A_.evaluate(() => { const c = window.__caret; c.um().stopCapturing(); c.ed().chain().setTextSelection(c.at('The ')).setNode('heading', { level: 2 }).run(); c.um().stopCapturing(); return c.shape(); });
+        if (mid !== 'paragraph,heading') throw new Error(`A's heading did not take effect (A's blocks ${mid})`);
+        await A_.waitForTimeout(300);
+        await A_.evaluate(() => { const c = window.__caret; c.um().stopCapturing(); c.ed().commands.undo(); });
+      }, 'paragraph,paragraph'],
+      ['split before B, then A joins it back', async (A_) => {
+        const mid = await A_.evaluate(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.at('The ')).splitBlock().run(); return c.shape(); });
+        if (mid !== 'paragraph,paragraph,paragraph') throw new Error(`A's split did not take effect (A's blocks ${mid})`);
+        await A_.waitForTimeout(300);
+        await A_.evaluate(() => { const c = window.__caret; c.ed().chain().setTextSelection(c.blockStarting('brown')).joinBackward().run(); });
+      }, 'paragraph,paragraph'],
+      // Beuk's Enter is a "\n" in the text; two make a blank line, which splits the block once A's caret leaves it
+      ["Beuk's own Enter before B (A's keyboard, twice: a blank line), then A clicks into the paragraph above", async (A_) => {
+        await A_.bringToFront();
+        await A_.evaluate(() => { const c = window.__caret; c.ed().commands.setTextSelection(c.at('The ')); c.ed().commands.focus(); });
+        await focused(A_);
+        await A_.evaluate(() => { const c = window.__caret; c.ed().commands.setTextSelection(c.at('The ')); });
+        await A_.keyboard.press('Enter');
+        await A_.keyboard.press('Enter');
+        await A_.locator('#manuscript .ms-editor > p').first().click();
+        if (!(await caretUntil(() => A_.evaluate(() => window.__caret.shape().split(',').length === 3), 3000))) throw new Error("A's blank line never split the block (A's blocks " + (await A_.evaluate(() => window.__caret.shape())) + ')');
+      }, 'paragraph,paragraph,paragraph'],
+      ['server-shaped write (raw Yjs in A): the paragraph becomes a heading', inA(() => void window.__caret.serverWrite('heading')), 'paragraph,heading'],
+      ['server-shaped write (raw Yjs in A): the whole chapter re-sent, a word added above', inA(() => void window.__caret.serverWrite('rewrite', ' Added.'))],
+    ];
+
+    for (const [name, edit, want] of CASES) {
+      try {
+        await reset(CARET_PARAS);
+        await parkB();
+        await edit(A);
+        if (!(await same())) throw new Error("B's doc never equalled A's after the edit");
+        const k = await keeperB();
+        const shape = await A.evaluate(() => window.__caret.shape());
+        // A's edit took effect: the blocks it must leave (cases that change the block shape)
+        if (want && shape !== want) throw new Error(`A's edit did not take effect: A's blocks ${shape}, want ${want}`);
+        await B.bringToFront();
+        await focused(B);
+        await B.keyboard.type('#');
+        const ok = await caretUntil(async () => (await A.evaluate(() => window.__caret.text())).includes('bro#wn'));
+        const t = await A.evaluate(() => window.__caret.text());
+        log.push({ name, ok, text: t, shape, keeper: k });
+        check(ok, `caret: ${name}: B's "#" lands at "bro#wn" (A reads "…${around(t)}…"; A's blocks ${shape}; ${keeperSays(k, k.fresh)})`);
+      } catch (e) {
+        log.push({ name, ok: false, threw: String(e && e.stack ? e.stack : e) });
+        check(false, `caret: ${name}: the case threw: ${e && e.message ? e.message : e}`);
+      }
+    }
+
+    // typing through a restructure: B types 24 letters (delay 40 ms) while A's edits run in A's page
+    const THROUGH = [
+      ['typing through a heading', [() => { const t = performance.timeOrigin + performance.now(); const c = window.__caret; c.ed().chain().setTextSelection(c.at('The ')).setNode('heading', { level: 2 }).run(); return t; }]],
+      ['typing through a split then join', [
+        () => { const t = performance.timeOrigin + performance.now(); const c = window.__caret; c.ed().chain().setTextSelection(c.at('The ')).splitBlock().run(); return t; },
+        () => { const t = performance.timeOrigin + performance.now(); const c = window.__caret; c.ed().chain().setTextSelection(c.blockStarting('bro')).joinBackward().run(); return t; },
+      ]],
+    ];
+    const WANT = 'bro' + CARET_TYPED + 'wn';
+    for (const [name, edits] of THROUGH) {
+      try {
+        await reset(CARET_PARAS);
+        await parkB();
+        // the timeline: when B's page saw each key, and when A made each edit (timeOrigin-based, comparable across tabs)
+        await B.evaluate(() => {
+          window.__caretKeys = [];
+          window.__caretKeyOff?.();
+          const onKey = (e) => void window.__caretKeys.push({ key: e.key, t: performance.timeOrigin + performance.now() });
+          document.addEventListener('keydown', onKey, true);
+          window.__caretKeyOff = () => document.removeEventListener('keydown', onKey, true);
+        });
+        const typing = B.keyboard.type(CARET_TYPED, { delay: 40 });
+        const editAt = [];
+        for (const e of edits) {
+          await A.waitForTimeout(300);
+          editAt.push(await A.evaluate(e)); // each edit returns the time it began
+        }
+        await typing;
+        const keys = await B.evaluate(() => {
+          window.__caretKeyOff();
+          return window.__caretKeys;
+        });
+        const k0 = keys[0]?.t ?? 0;
+        note(`caret: ${name}: timeline from B's first key: A's edit(s) at ${editAt.map((t) => `+${(t - k0).toFixed(0)} ms`).join(', ')}; the key B typed nearest each: ${editAt.map((t) => {
+          const near = keys.reduce((b, k) => (!b || Math.abs(k.t - t) < Math.abs(b.t - t) ? k : b), null);
+          return near ? `"${near.key}" at +${(near.t - k0).toFixed(0)} ms` : 'none';
+        }).join(', ')}`);
+        const ok = await caretUntil(async () => (await A.evaluate(() => window.__caret.text())).includes(WANT));
+        const converged = await same();
+        const t = await A.evaluate(() => window.__caret.text());
+        const shape = await A.evaluate(() => window.__caret.shape());
+        const k = await keeperB();
+        log.push({ name, ok: ok && converged, text: t, shape, keeper: k });
+        check(ok && converged, `caret: ${name}: A reads "${WANT}" and both tabs hold the same doc (A reads "${t.replace(/\n/g, '⏎')}"; A's blocks ${shape}; converged ${converged}; ${keeperSays(k, k.fresh)}; B's ${rescueSays(k)})`);
+      } catch (e) {
+        log.push({ name, ok: false, threw: String(e && e.stack ? e.stack : e) });
+        check(false, `caret: ${name}: the case threw: ${e && e.message ? e.message : e}`);
+      }
+    }
+
+    // cost: one whole-chapter rewrite of a 400-paragraph chapter (B's block first, " Added." appended to it)
+    try {
+      await reset(CARET_BIG);
+      await parkB();
+      const chars = await B.evaluate(() => window.__caret.text().length);
+      await B.evaluate(() => window.__caret.timeRemote(' Added.'));
+      const t0 = await A.evaluate(() => window.__caret.serverWrite('rewrite', ' Added.'));
+      if (!(await caretUntil(async () => (await B.evaluate(() => window.__caretApplied.some((x) => x.shows))), 10_000))) throw new Error("B's editor never showed the rewrite");
+      const applied = await B.evaluate(() => {
+        window.__caretUntime();
+        return window.__caretApplied;
+      });
+      const shown = applied.find((x) => x.shows);
+      const whole = shown.t1 - t0;
+      const k = await keeperB();
+      const apply = shown.t0 === null ? null : shown.t1 - shown.t0;
+      const line = `rewrite of ${chars} chars (Chromium, two tabs): ${k.has && k.fresh && k.last ? `keeper ${k.last.ms.toFixed(2)} ms of` : `${keeperSays(k, k.fresh)};`} ${whole.toFixed(2)} ms from A's write to B's editor showing it (B's own apply of it ${apply === null ? 'not timed' : apply.toFixed(2) + ' ms'}; ${applied.length} remote transaction(s) in B)`;
+      note(`caret: ${line}`);
+      if (k.has) {
+        check(k.fresh && k.last?.outcome === 'found' && k.last.ms < 0.5 * whole, `caret: cost: the rewrite gives outcome "found" and the keeper's ms is under half the whole (${k.fresh && k.last ? `${k.last.outcome}, ${k.last.ms.toFixed(2)} ms < ${(0.5 * whole).toFixed(2)} ms` : 'no new result'})`);
+      } else note('caret: cost: no keeper on this build (not checked)');
+      await B.bringToFront();
+      await focused(B);
+      await B.keyboard.type('#');
+      const ok = await caretUntil(async () => (await A.evaluate(() => window.__caret.text())).includes('bro#wn'));
+      const t = await A.evaluate(() => window.__caret.text());
+      log.push({ name: 'rewrite of the 400-paragraph chapter', ok, text: t.slice(0, 80), keeper: k, whole, apply, line });
+      check(ok, `caret: rewrite of the 400-paragraph chapter: B's "#" lands at "bro#wn" (A reads "…${around(t)}…")`);
+    } catch (e) {
+      log.push({ name: 'rewrite of the 400-paragraph chapter', ok: false, threw: String(e && e.stack ? e.stack : e) });
+      check(false, `caret: rewrite of the 400-paragraph chapter: the case threw: ${e && e.message ? e.message : e}`);
+    }
+
+    note("caret: offline catch-up: covered by caret-keeper-hard.test.ts until Part 1's transport exists");
+    await harvestCsp(B);
+    await harvestCsp(A);
+  } finally {
+    writeFileSync(path.join(OUT, 'caret-e2e.json'), JSON.stringify(log, null, 1));
+    await ctx.close();
+  }
+}
+
+/* ---- "Use on every chapter…" (2026-11-24; src/chapters/EveryChapter.tsx, everych.ts) ----
+   On the Lantern Coast (five chapters of the body: a prologue and four chapters, each with its own plate and backdrop):
+   one chapter is given a new backdrop (a picture uploaded there, striped so a screenshot shows it) at Spread, and one
+   other chapter has its plate taken away, by the chapter settings' own controls. Then, by keyboard: the button, the
+   dialog, a row ticked, Escape (nothing changes); again, and used. Read back from the exported book: every chapter's stored backdrop and strength, and nothing else moved.
+   Seen: the preview on another chapter, on the chapter with no plate, and the print pages (a Spread beside a plate,
+   and a Spread with no plate). Then a second use and its Undo. No page error and no CSP violation in the block. */
+async function everyChapterChecks(origin) {
+  const f = fixtures.find((x) => x.name === 'real/lantern-coast-book-one');
+  const ctx = await newContext({ viewport: { width: 1600, height: 1000 } });
+  const shot = async (name, target) => {
+    const file = path.join(OUT, `every-chapter-${name}.png`);
+    writeFileSync(file, await target.screenshot());
+    note(`everyChapter: screenshot ${file}`);
+  };
+  try {
+    const page = await openNext(ctx, origin);
+    const e0 = csp.errors.length;
+    await openBackup(page, f.file);
+    const idx = (id) => f.book.sections.findIndex((s) => s.id === id);
+    const body = f.book.sections.filter((s) => s.kind === 'body' && s.type !== 'part').map((s) => s.id);
+    const FROM = 'sample-sec-9', OTHER = 'sample-sec-10', BARE = 'sample-sec-12';
+    check(body.length === 5 && body.includes(FROM) && body.includes(OTHER) && body.includes(BARE), `everyChapter: the fixture has ${body.length} chapters in its body`);
+    // a picture a screenshot can show: diagonal stripes over a gradient, drawn in the page, uploaded as a PNG file
+    const pic = { name: 'harbour-stripes.png', data: await page.evaluate(() => {
+      const cv = document.createElement('canvas');
+      cv.width = 600;
+      cv.height = 900;
+      const g = cv.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 600, 900);
+      grad.addColorStop(0, '#0b3d91');
+      grad.addColorStop(1, '#e07a1f');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 600, 900);
+      g.strokeStyle = 'rgba(255,255,255,.85)';
+      g.lineWidth = 14;
+      for (let x = -900; x < 600; x += 70) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 900, 900); g.stroke(); }
+      return cv.toDataURL('image/png').split(',')[1];
+    }) };
+    const settings = async (id) => {
+      await choose(page, idx(id));
+      await page.waitForSelector('#chBackdrop', { timeout: 60_000 });
+      await page.waitForSelector('#btnEveryChapter', { timeout: 60_000 });
+    };
+
+    // one chapter loses its plate; another gets the picture, at Spread: both by the chapter settings' own controls
+    await settings(BARE);
+    await page.selectOption('#chPlate', '');
+    await settings(FROM);
+    const had = await page.$eval('#chBackdrop', (x) => x.value);
+    await page.setInputFiles('#bdFileInput', { name: pic.name, mimeType: 'image/png', buffer: Buffer.from(pic.data, 'base64') });
+    await page.waitForFunction((was) => { const v = document.getElementById('chBackdrop').value; return !!v && v !== was; }, had, { timeout: 30_000 });
+    await page.selectOption('#chBackdropStrength', 'spread');
+    const mid = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape'); // the local pill's popover
+    const secOf = (book, id) => book.sections.find((s) => s.id === id);
+    const PIC = secOf(mid, FROM).backdropId;
+    check(PIC !== had && mid.images.some((im) => im.id === PIC && im.name === pic.name && im.data === pic.data), `everyChapter: the uploaded picture "${pic.name}" is in the book's library (${pic.data.length} characters of base64) and is this chapter's backdrop`);
+    check(secOf(mid, FROM).backdropId === PIC && secOf(mid, FROM).backdropStrength === 'spread' && secOf(mid, BARE).plateId === null,
+      `everyChapter: set by hand first — "${secOf(mid, FROM).title}" has the backdrop ${secOf(mid, FROM).backdropId} at ${secOf(mid, FROM).backdropStrength}; "${secOf(mid, BARE).title}" has no plate (${secOf(mid, BARE).plateId})`);
+    check(body.filter((id) => id !== FROM).every((id) => secOf(mid, id).backdropId !== PIC), 'everyChapter: no other chapter has that backdrop yet');
+
+    // the button: at the end of the chapter's settings, reached and pressed by keyboard
+    await settings(FROM);
+    const place = await page.evaluate(() => {
+      const b = document.getElementById('btnEveryChapter'), last = document.getElementById('chBackdropStrength');
+      return { text: b.textContent, after: !!(last.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), inRows: !!b.closest('#bodyArtRows'), tab: b.tabIndex };
+    });
+    check(place.text === 'Use on every chapter…' && place.after && place.inRows && place.tab === 0, `everyChapter: the button "${place.text}" stands after the art rows, in the Tab order (${JSON.stringify(place)})`);
+    await page.locator('#btnEveryChapter').scrollIntoViewIfNeeded();
+    await shot('1-button', page.locator('#editorMeta'));
+    await page.focus('#btnEveryChapter');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#modalEveryChapter [role="dialog"]');
+    const seen = () => page.evaluate(() => {
+      const dlg = document.querySelector('#modalEveryChapter [role="dialog"]');
+      const said = (id) => (document.getElementById(id) ? document.getElementById(id).textContent : null);
+      return {
+        title: said(dlg.getAttribute('aria-labelledby')), scope: said(dlg.getAttribute('aria-describedby')),
+        rows: [...dlg.querySelectorAll('.everych-row')].map((li) => {
+          const box = li.querySelector('input[type="checkbox"]');
+          return { row: li.getAttribute('data-row'), checked: box.checked, label: dlg.querySelector(`label[for="${box.id}"]`).textContent, described: [...document.getElementById(box.getAttribute('aria-describedby')).children].map((x) => x.textContent) };
+        }),
+        apply: document.getElementById('btnEveryChApply').disabled, active: document.activeElement ? document.activeElement.id : null,
+        warn: said('everyChReplace'),
+      };
+    });
+    const d0 = await seen();
+    check(d0.title === "Use this chapter's settings on every chapter" && /except Part dividers/.test(d0.scope) && /Front and back matter are not changed/.test(d0.scope), `everyChapter: the dialog is named "${d0.title}" and says its scope ("${d0.scope}")`);
+    check(JSON.stringify(d0.rows.map((r) => [r.row, r.checked])) === JSON.stringify([['backdrop', false], ['dropCap', false], ['smallCaps', false], ['plateFit', false]]) && d0.apply === true && d0.active === 'everyCh-backdrop',
+      `everyChapter: four rows, none ticked, the action disabled, focus on the first checkbox (${JSON.stringify(d0.rows.map((r) => [r.row, r.checked]))}, disabled ${d0.apply}, focus ${d0.active})`);
+    const bd = d0.rows[0].described;
+    check(bd[0] === `This chapter: ${pic.name} · Spread — across the gutter` && bd[1] === 'Other chapters that would change: 4 of 4' && bd[2].startsWith('Chapters with an opening plate that would get this backdrop: 3.'),
+      `everyChapter: the backdrop row says ${JSON.stringify(bd)}`);
+    check(JSON.stringify(d0.rows.slice(1).map((r) => r.described)) === JSON.stringify([['This chapter: On', 'Every other chapter already has this.'], ['This chapter: On', 'Every other chapter already has this.'], ['This chapter: Fill the page', 'Every other chapter with a plate already has this.']]),
+      `everyChapter: the other rows say what is already the same (${JSON.stringify(d0.rows.slice(1).map((r) => r.described))})`);
+    check(/loses the setting it has now/.test(d0.warn) && /Undo is offered in the message that follows/.test(d0.warn) && /named “Before a chapter change”/.test(d0.warn), `everyChapter: it says what is replaced and what brings it back ("${d0.warn}")`);
+    await page.keyboard.press('Space'); // the focused checkbox
+    const d1 = await seen();
+    check(d1.rows[0].checked && d1.apply === false, `everyChapter: Space ticks the backdrop row and the action is enabled (ticked ${d1.rows[0].checked}, disabled ${d1.apply})`);
+    await shot('2-dialog', page.locator('#modalEveryChapter .modal'));
+    // Tab walks the dialog and stays in it: four checkboxes, Cancel, the action, and round again
+    const stops = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      stops.push(await page.evaluate(() => document.activeElement.id));
+    }
+    check(JSON.stringify(stops) === JSON.stringify(['everyCh-dropCap', 'everyCh-smallCaps', 'everyCh-plateFit', 'btnEveryChCancel', 'btnEveryChApply', 'everyCh-backdrop']), `everyChapter: Tab stays in the dialog (${stops.join(' → ')})`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#modalEveryChapter', { state: 'detached' });
+    const backOn = await page.evaluate(() => (document.activeElement ? document.activeElement.id : null));
+    check(backOn === 'btnEveryChapter', `everyChapter: Escape closes the dialog and focus returns to the button (${backOn})`);
+    const afterEsc = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    check(JSON.stringify(afterEsc) === JSON.stringify(mid), 'everyChapter: Escape with a row ticked changes nothing (the exported book is identical)');
+    await page.focus('#btnEveryChapter'); // the export took the focus away
+
+    // again, by keyboard to the end: Enter on the button, Space on the row, Enter on the action
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#modalEveryChapter [role="dialog"]');
+    const d2 = await seen();
+    check(d2.rows.every((r) => !r.checked) && d2.apply === true, 'everyChapter: opened again, nothing is ticked');
+    await page.keyboard.press('Space');
+    await page.focus('#btnEveryChApply');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#modalEveryChapter', { state: 'detached' });
+    const told = await page.evaluate(() => ({ toast: [...document.querySelectorAll('#toasts .toast span')].map((x) => x.textContent), undo: document.querySelector('#toasts .toast .toast-action')?.textContent ?? null, active: document.activeElement ? document.activeElement.id : null }));
+    check(told.toast.includes('Other chapters changed. Chapter backdrop: 4') && told.undo === 'Undo' && told.active === 'btnEveryChapter', `everyChapter: the message says "${told.toast.join(' | ')}" with "${told.undo}", and focus is back on the button (${told.active})`);
+    await shot('3-used', page);
+
+    // every chapter's stored backdrop, read from the exported book; nothing else moved
+    const after = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    const stored = body.map((id) => [secOf(after, id).title, secOf(after, id).backdropId, secOf(after, id).backdropStrength]);
+    check(stored.every((s) => s[1] === PIC && s[2] === 'spread'), `everyChapter: every chapter of the body stores the backdrop: ${JSON.stringify(stored)}`);
+    const moved = [];
+    for (const s of mid.sections) {
+      const a = secOf(after, s.id);
+      for (const k of new Set([...Object.keys(s), ...Object.keys(a)])) if (JSON.stringify(s[k]) !== JSON.stringify(a[k])) moved.push(`${s.id}.${k}`);
+    }
+    const want = body.filter((id) => id !== FROM).flatMap((id) => [`${id}.backdropId`, `${id}.backdropStrength`]).sort();
+    check(JSON.stringify(moved.sort()) === JSON.stringify(want), `everyChapter: the only section keys that moved are the four other chapters' backdropId and backdropStrength (${moved.length} keys: ${moved.join(', ')})`);
+    check(after.sections.length === mid.sections.length && after.sections.every((s, i) => s.content === mid.sections[i].content), `everyChapter: every section's text is byte for byte what it was (${after.sections.length} sections)`);
+    const { sections: s1, history: h1, historyPool: p1, ...rest1 } = after;
+    const { sections: s0, history: h0, historyPool: p0, ...rest0 } = mid;
+    check(JSON.stringify(rest1) === JSON.stringify(rest0), 'everyChapter: nothing of the book besides its sections and its History moved');
+    check(h1.length === h0.length + 1 && h1[0].auto === 'chapterop' && !h1[0].chop, `everyChapter: History holds one more snapshot, automatic, of kind "${h1[0]?.auto}" (History ${h0.length} -> ${h1.length})`);
+
+    // seen: the preview on another chapter (it has a plate), and on the chapter with no plate
+    /* The preview on a tablet profile (the default Kindle draws in shades of grey), turned to the page the chapter
+       opens on (a plate has the page before it). The layer is the book stylesheet's own (.bd-layer: the width of the
+       chapter's heading block, at most 32em tall): it is "on the page" when most of its box lies inside the device's
+       screen. The screenshot is taken with the preview full screen, where the page is large enough to see it. */
+    await page.waitForFunction(() => !!window.beukPreview, null, { timeout: 60_000 });
+    await page.selectOption('#deviceBar', 'ipad');
+    const preview = async (id, name) => {
+      await choose(page, idx(id));
+      await page.waitForFunction(() => !!document.querySelector('#pageFlow .bd-layer'), null, { timeout: 60_000 });
+      await page.waitForTimeout(600);
+      const look = () => page.evaluate(() => {
+        const l = document.querySelector('#pageFlow .bd-layer');
+        const cs = getComputedStyle(l), b = l.getBoundingClientRect(), w = document.getElementById('flowWrap').getBoundingClientRect();
+        const ix = Math.max(0, Math.min(b.right, w.right) - Math.max(b.left, w.left)), iy = Math.max(0, Math.min(b.bottom, w.bottom) - Math.max(b.top, w.top));
+        return {
+          cls: l.className, bg: l.style.backgroundImage || cs.backgroundImage, w: Math.round(b.width), h: Math.round(b.height), own: b.width * b.height, seen: ix * iy,
+          hidden: l.getAttribute('aria-hidden'), opacity: cs.opacity, mask: (cs.maskImage || cs.webkitMaskImage || '').slice(0, 40), page: document.getElementById('pageCounter').textContent.trim(),
+        };
+      });
+      let pv = await look();
+      for (let i = 0; i < 8 && !(pv.own > 0 && pv.seen >= pv.own * 0.6) && !(await page.$eval('#btnNextPage', (b) => b.disabled)); i++) {
+        await page.click('#btnNextPage');
+        await page.waitForTimeout(500);
+        pv = await look();
+      }
+      await page.click('#pvFull');
+      await page.waitForTimeout(700);
+      const full = await look();
+      await shot(name, page);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      return { ...pv, fullW: full.w, fullH: full.h, fullSeen: full.own > 0 && full.seen >= full.own * 0.6 };
+    };
+    const head = pic.data.slice(0, 80);
+    for (const [id, name] of [[OTHER, '4-preview-other-chapter'], [BARE, '5-preview-chapter-without-plate']]) {
+      const pv = await preview(id, name);
+      check(/bd-spread/.test(pv.cls) && pv.bg.includes(head) && pv.own > 0 && pv.seen >= pv.own * 0.6 && pv.fullSeen && pv.fullW > 100 && pv.fullH > 40 && pv.hidden === 'true',
+        `everyChapter: the preview of "${secOf(after, id).title}" draws the copied backdrop on "${pv.page}" (class "${pv.cls}", the picture's own bytes: ${pv.bg.includes(head)}, aria-hidden ${pv.hidden}; its box ${pv.w} × ${pv.h} px in the pane and ${pv.fullW} × ${pv.fullH} px full screen, on the device's screen both times; mask "${pv.mask}…")`);
+    }
+
+    // seen: the print pages, every spread turned — a Spread beside a plate, and a Spread on the chapter with no plate
+    await page.waitForFunction(() => !!window.beukExport && document.getElementById('btnExport')?.getAttribute('aria-disabled') === null, null, { timeout: 60_000 });
+    await w5aOpenModal(page);
+    await page.click('#btnOpenSpreads');
+    await page.waitForFunction(() => document.getElementById('modalPrintView').classList.contains('open') && document.querySelectorAll('#pivSpread .piv-page').length > 0 && /\d/.test(document.getElementById('pivCounter').textContent), null, { timeout: 120_000 });
+    const spreads = await page.evaluate(() => Number((/of (\d+)/.exec(document.getElementById('pivCounter').textContent) || [0, 0])[1]));
+    // a layer counts where it is really drawn: where it covers part of the page it stands on
+    let paired = 0, alone = 0, shotPaired = false, shotAlone = false;
+    for (let i = 0; i < Math.min(spreads, 200); i++) {
+      const on = await page.evaluate(() => {
+        const area = (l) => {
+          const pg = l.closest('.piv-page') || document.getElementById('pivSpread');
+          const a = l.getBoundingClientRect(), b = pg.getBoundingClientRect();
+          return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        };
+        return {
+          paired: [...document.querySelectorAll('#pivSpread .piv-bleed')].filter((l) => area(l) > 2000).length,
+          alone: [...document.querySelectorAll('#pivSpread .bd-layer.bd-spread')].filter((l) => !l.closest('.piv-paired') && getComputedStyle(l).display !== 'none' && area(l) > 2000).length,
+          label: document.getElementById('pivCounter').textContent.trim(),
+        };
+      });
+      paired += on.paired;
+      alone += on.alone;
+      if (on.paired && !shotPaired) { shotPaired = true; await shot('6-print-spread-beside-plate', page.locator('#pivSpread')); }
+      if (on.alone && !shotAlone) { shotAlone = true; note(`everyChapter: the chapter with no plate opens on "${on.label}"`); await shot('7-print-spread-without-plate', page.locator('#pivSpread')); }
+      if (i < Math.min(spreads, 200) - 1) await page.click('#btnPivNext');
+    }
+    check(spreads > 0 && paired === 4 && alone === 1, `everyChapter: the print pages turn to the end (${spreads} spreads): ${paired} openings with the backdrop laid over the leaf beside their plate, ${alone} opening with it drawn and no plate`);
+    await page.click('#btnClosePrintView');
+    await page.waitForFunction(() => !document.getElementById('modalPrintView').classList.contains('open'), null, { timeout: 10_000 });
+    if (await page.evaluate(() => document.getElementById('modalExport').classList.contains('open'))) await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('modalExport').classList.contains('open'), null, { timeout: 10_000 });
+
+    // a second use, and its Undo from the message
+    await settings(FROM);
+    await page.click('#tglDropCap');
+    const pre = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    await page.click('#btnEveryChapter');
+    await page.waitForSelector('#modalEveryChapter [role="dialog"]');
+    const d3 = await seen();
+    check(JSON.stringify(d3.rows[1].described) === JSON.stringify(['This chapter: Off', 'Other chapters that would change: 4 of 4']) && d3.rows[0].described[1] === 'Every other chapter already has this.',
+      `everyChapter: with the drop cap off here, its row says ${JSON.stringify(d3.rows[1].described)}; the backdrop row now says "${d3.rows[0].described[1]}"`);
+    await page.click('label[for="everyCh-dropCap"]');
+    await page.click('#btnEveryChApply');
+    await page.waitForSelector('#toasts .toast .toast-action');
+    const msg = await page.$$eval('#toasts .toast span', (xs) => xs.map((x) => x.textContent));
+    await page.click('#toasts .toast .toast-action');
+    await page.waitForFunction(() => [...document.querySelectorAll('#toasts .toast span')].some((x) => x.textContent === 'Undone'), null, { timeout: 10_000 });
+    const undone = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    check(msg.includes('Other chapters changed. Drop cap: 4'), `everyChapter: the second use says "${msg.join(' | ')}"`);
+    check(JSON.stringify(undone) === JSON.stringify(pre), `everyChapter: Undo in the message gives the book back exactly, History included (${undone.history.length} snapshots, as before: ${pre.history.length})`);
+
+    // poems (Poem Mode): a chapter made a poem by its own P button shows no drop cap or lead-in switch; the dialog
+    // opened from it offers neither row, and a use from another chapter leaves the poem exactly as it was
+    await settings(OTHER);
+    await page.click('#btnPoemMode');
+    await page.waitForFunction(() => document.getElementById('btnPoemMode').getAttribute('aria-pressed') === 'true' && !document.getElementById('tglDropCap') && !document.getElementById('tglSmallCaps'), null, { timeout: 10_000 });
+    await page.click('#btnEveryChapter');
+    await page.waitForSelector('#modalEveryChapter [role="dialog"]');
+    const dPoem = await seen();
+    const poemRows = secOf(pre, OTHER).plateId ? ['backdrop', 'plateFit'] : ['backdrop'];
+    check(JSON.stringify(dPoem.rows.map((r) => r.row)) === JSON.stringify(poemRows), `everyChapter: "${secOf(pre, OTHER).title}" made a poem shows no drop cap or lead-in switch, and its dialog offers ${JSON.stringify(dPoem.rows.map((r) => r.row))}`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#modalEveryChapter', { state: 'detached' });
+    const poemBefore = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    await settings(FROM);
+    await page.click('#btnEveryChapter');
+    await page.waitForSelector('#modalEveryChapter [role="dialog"]');
+    const dc = (await seen()).rows.find((r) => r.row === 'dropCap');
+    check(!!dc && JSON.stringify(dc.described) === JSON.stringify(['This chapter: Off', 'Other chapters that would change: 3 of 3. Poems are left as they are.']), `everyChapter: with one chapter a poem the drop cap row says ${JSON.stringify(dc && dc.described)}`);
+    await page.click('label[for="everyCh-dropCap"]');
+    await page.click('#btnEveryChApply');
+    await page.waitForSelector('#modalEveryChapter', { state: 'detached' });
+    await page.waitForFunction(() => [...document.querySelectorAll('#toasts .toast span')].some((x) => x.textContent === 'Other chapters changed. Drop cap: 3'), null, { timeout: 10_000 });
+    const poemAfter = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    const poemSec = secOf(poemAfter, OTHER);
+    check(secOf(poemBefore, OTHER).mode === 'verse' && JSON.stringify(poemSec) === JSON.stringify(secOf(poemBefore, OTHER)), `everyChapter: the poem is exactly what it was, every key and its text (mode ${JSON.stringify(poemSec.mode)}, drop cap as stored: ${JSON.stringify(poemSec.dropCap)})`);
+    const turned = body.filter((id) => id !== FROM && id !== OTHER).map((id) => [secOf(poemAfter, id).title, secOf(poemAfter, id).dropCap]);
+    check(turned.length === 3 && turned.every(([, v]) => v === false), `everyChapter: the three chapters that are not poems now have the drop cap off (${JSON.stringify(turned)})`);
+
+    await harvestCsp(page);
+    check(csp.errors.length === e0, `everyChapter: no page error and no console error in the block (${csp.errors.length - e0}${csp.errors.length > e0 ? ': ' + csp.errors.slice(e0).join(' | ') : ''})`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/* ---- "Across both pages" (2026-11-26; plateFit 'across'): acrossChecks (E2E_ONLY=across) ----
+   On the Lantern Coast (6 × 9, the default trim; every chapter of its body has a plate and a backdrop; opened from a
+   copy in which the chapter's stored backdrop is a picture of its own, see acrossChecks), one chapter is
+   given a new opening plate: a 1,600 × 1,200 picture made here (the 2 × 6 : 9 spread's own shape), a smooth gradient
+   with a dark stripe 48 px wide centred on the picture's middle column, in its top half only. By the chapter settings'
+   own controls: the picture uploaded, the Fit row read (suggested), switched to Fill (the backdrop rows back as they
+   were) and to Across both pages again (the backdrop rows disabled, the note and the soft-print note shown). Read back
+   from the exported book: what is stored.
+   The print preview (the Print Interior View), turned to that chapter, guides off, bleed off and then on:
+   - the plate leaf carries the baked verso half over the whole leaf (edge to edge, bleed included), the opening leaf
+     the baked recto half; nothing else of the chapter's art (its stored backdrop, the original picture) is drawn;
+   - by pixel, on a screenshot: the stripe shows on each side of the spine as wide as acrossCrop's halves put it
+     there (±2 screen px), and below the stripe the column next to the spine on one side differs from the one on the
+     other by no more than the picture's own difference over the same distance inside the leaves + ACROSS_JOIN_TOL;
+     the verso's outer column, top row and bottom row hold the picture, not paper.
+   Then (left to right only) the EPUB, built by the server's own build from the body the studio's export sends:
+   the plate page holds the whole picture (plate-full plate-whole, its alt text), nothing cut, and the chapter's stored
+   backdrop is set aside there too (no layer in its XHTML, its picture not shipped).
+   Last, the control: Fit back to "Fill the page", and the print view draws the plate filled with the chapter's own
+   stored backdrop beside it again (so the search that found the backdrop nowhere above is shown to find it when drawn).
+   The same in an Arabic copy of the book (right to left): the plate leaf on the right, the halves mirrored.
+   Every wait that runs out is a FAIL, never a pass. */
+/* mean absolute difference per channel (0–255) allowed beyond the picture's own: measured join − own was −0.22 at most
+   over 3 runs × 4 spreads (Task 8 fix round 1), so 1 is the smallest whole level that is stable with a margin */
+const ACROSS_JOIN_TOL = 1;
+const ACROSS_RUN_TOL = 2; // screen px: the stripe's width on each side of the spine against acrossCrop's
+const ACROSS_STRIPE = [776, 824]; // source columns of the stripe (centred on 800), rows 0–599
+/** A PNG (8-bit RGB) of W × H, each pixel [r, g, b] = px(x, y). */
+function acrossPngOf(W, H, px) {
+  const row = W * 3 + 1;
+  const raw = Buffer.alloc(row * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * row + 1 + x * 3, p = px(x, y);
+      raw[i] = p[0];
+      raw[i + 1] = p[1];
+      raw[i + 2] = p[2];
+    }
+  }
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4), crc = Buffer.alloc(4), td = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    len.writeUInt32BE(data.length);
+    crc.writeUInt32BE(crc32(td) >>> 0);
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0);
+  ihdr.writeUInt32BE(H, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+/** The test picture: 1,600 × 1,200, a smooth gradient, the dark stripe in its top half. */
+const acrossPng = () => acrossPngOf(1600, 1200, (x, y) => (x >= ACROSS_STRIPE[0] && x < ACROSS_STRIPE[1] && y < 600
+  ? [12, 12, 12] : [Math.round(40 + (175 * x) / 1599), Math.round(60 + (140 * y) / 1199), 150]));
+/** 1.0's acrossCrop, restated (client/index.html): the halves a 1,600 × 1,200 picture is cut into, for the measure. */
+function acrossHalvesOf(pxW, pxH, trim, bleedIn, rtl) {
+  const spreadW = 2 * trim.w + 2 * bleedIn, spreadH = trim.h + 2 * bleedIn;
+  let w, h;
+  if (pxW * spreadH > pxH * spreadW) { h = pxH; w = Math.min(pxW, Math.floor((pxH * spreadW) / spreadH)); }
+  else { w = pxW; h = Math.min(pxH, Math.floor((pxW * spreadH) / spreadW)); }
+  const x = Math.floor((pxW - w) / 2), first = Math.floor(w / 2);
+  const a = { x, w: first }, b = { x: x + first, w: w - first };
+  return { verso: rtl ? b : a, recto: rtl ? a : b, ppi: w / spreadW };
+}
+const acrossStripeIn = (part) => Math.max(0, Math.min(part.x + part.w, ACROSS_STRIPE[1]) - Math.max(part.x, ACROSS_STRIPE[0]));
+/** In a blank page: a screenshot of the spread decoded, the stripe's width each side of the spine, the join, the verso's edges. */
+const ACROSS_MEASURE = async ([b64, g]) => {
+  const img = new Image();
+  img.src = 'data:image/png;base64,' + b64;
+  await img.decode();
+  const cv = document.createElement('canvas');
+  cv.width = img.width;
+  cv.height = img.height;
+  const cx = cv.getContext('2d');
+  cx.drawImage(img, 0, 0);
+  const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+  const px = (x, y) => { const i = (Math.round(y - g.oy) * cv.width + Math.round(x - g.ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+  const diff = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])) / 3;
+  // the k-th whole pixel column in from each leaf's gutter edge
+  const vx = (k) => (g.rtl ? Math.ceil(g.plate.l) + k : Math.floor(g.plate.r) - 1 - k);
+  const rx = (k) => (g.rtl ? Math.floor(g.open.r) - 1 - k : Math.ceil(g.open.l) + k);
+  const top = g.plate.t, h = g.plate.b - g.plate.t;
+  const rows = (a, b) => { const out = []; for (let y = Math.ceil(top + h * a); y < top + h * b; y += 2) out.push(y); return out; };
+  const dark = (p) => p[0] + p[1] + p[2] < 140;
+  const band = rows(0.08, 0.45);
+  let nv = 0, nr = 0;
+  for (const y of band) for (let k = 0; k < g.win; k++) { if (dark(px(vx(k), y))) nv++; if (dark(px(rx(k), y))) nr++; }
+  const low = rows(0.58, 0.92);
+  let join = 0, own = 0;
+  for (const y of low) {
+    const v3 = px(vx(3), y), v6 = px(vx(6), y), r3 = px(rx(3), y), r6 = px(rx(6), y);
+    join += diff(v3, r3);
+    own += diff(v3, v6) + diff(r3, r6);
+  }
+  const paper = (p) => Math.min(p[0], p[1], p[2]) > 235;
+  const outerX = g.rtl ? Math.floor(g.plate.r) - 4 : Math.ceil(g.plate.l) + 3;
+  let edges = 0, paperN = 0;
+  for (let y = Math.ceil(top) + 3; y < g.plate.b - 4; y += 2) { edges++; if (paper(px(outerX, y))) paperN++; }
+  for (let x = Math.ceil(g.plate.l) + 3; x < g.plate.r - 4; x += 2) {
+    for (const y of [Math.ceil(top) + 3, Math.floor(g.plate.b) - 4]) { edges++; if (paper(px(x, y))) paperN++; }
+  }
+  return { runV: nv / band.length, runR: nr / band.length, join: join / low.length, own: own / low.length, rows: [band.length, low.length], edges, paperN, size: [cv.width, cv.height] };
+};
+async function acrossChecks(origin) {
+  const f = fixtures.find((x) => x.name === 'real/lantern-coast-book-one');
+  const png = acrossPng();
+  const pic = { name: 'across-sweep.png', data: png.toString('base64') };
+  const SEC = 'sample-sec-9';
+  const ALT = 'A gradient with a dark stripe at its centre, the across test picture';
+  note(`across: the test picture ${pic.name}, 1600 x 1200, ${png.length} bytes (stripe at source columns ${ACROSS_STRIPE[0]}-${ACROSS_STRIPE[1] - 1}, rows 0-599)`);
+  /* Every picture in this fixture is the same 844-character JPEG, so the chapter's stored backdrop could not be told
+     from its scene picture by its bytes: the copy opened here gives the backdrop a picture of its own (a 300 × 450
+     checker), so "the stored backdrop is drawn nowhere" can be seen, and the control can find it when it is drawn. */
+  const bdPng = acrossPngOf(300, 450, (x, y) => ((x >> 4) + (y >> 4)) % 2 ? [196, 38, 120] : [250, 214, 72]);
+  const bdId = f.book.sections.find((s) => s.id === SEC).backdropId;
+  const copyOf = (lang) => {
+    const b = JSON.parse(JSON.stringify(f.book));
+    if (lang !== 'en') b.meta = { ...b.meta, language: lang };
+    const im = b.images.find((x) => x.id === bdId);
+    im.mediaType = 'image/png';
+    im.ext = 'png';
+    im.data = bdPng.toString('base64');
+    return b;
+  };
+  for (const lang of ['en', 'ar']) {
+    const book = copyOf(lang);
+    const file = w4File(`across-${lang}.beuk-backup.json`, JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: new Date(0).toISOString(), book }));
+    // Ruling 12: the suggestion is made only for a chapter with no backdrop stored — checked on a copy whose chapter has none
+    const bare = copyOf(lang);
+    const bs = bare.sections.find((s) => s.id === SEC);
+    delete bs.backdropId;
+    delete bs.backdropStrength;
+    const bareFile = w4File(`across-nobd-${lang}.beuk-backup.json`, JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: new Date(0).toISOString(), book: bare }));
+    await acrossSuggestRun(origin, bare, lang, bareFile, png, SEC);
+    await acrossRun(origin, { ...f, book }, lang, file, pic, png, SEC, ALT);
+  }
+}
+/** Ruling 12's other half: on a chapter with NO backdrop stored, the 1600 x 1200 picture uploaded as its plate on 6 x 9 is
+ *  suggested "Across both pages", with the set-aside note and the soft-print note as when Across is chosen by hand. */
+async function acrossSuggestRun(origin, book, lang, file, png, SEC) {
+  const tag = `across (${lang === 'ar' ? 'an Arabic book, right to left' : 'left to right'}), a chapter with no backdrop`;
+  const ctx = await newContext({ viewport: { width: 1600, height: 1000 } });
+  try {
+    const page = await openNext(ctx, origin);
+    const e0 = csp.errors.length;
+    await openBackup(page, file);
+    const sec0 = book.sections.find((s) => s.id === SEC);
+    await choose(page, book.sections.findIndex((s) => s.id === SEC));
+    await page.waitForSelector('#chPlate', { timeout: 60_000 });
+    const rowsNow = () => page.evaluate(() => {
+      const v = (id) => document.getElementById(id);
+      const txt = (id) => (v(id) ? v(id).textContent : null);
+      return {
+        plate: v('chPlate').value, fit: v('chPlateFit') ? v('chPlateFit').value : null, fits: v('chPlateFit') ? [...v('chPlateFit').options].map((o) => [o.value, o.textContent]) : [],
+        bd: v('chBackdrop').value, bdOff: v('chBackdrop').disabled, note: txt('plateAcrossNote'), soft: txt('plateAcrossSoft'),
+      };
+    });
+    const was = await rowsNow();
+    check(was.plate === sec0.plateId && was.bd === '' && !was.bdOff, `${tag}: "${sec0.title}" opens with its own plate (${was.plate}) and no backdrop ("${was.bd}"), the backdrop rows enabled`);
+    await page.setInputFiles('#plateFileInput', { name: 'across-sweep.png', mimeType: 'image/png', buffer: png });
+    try {
+      await page.waitForFunction((old) => { const v = document.getElementById('chPlate').value; return !!v && v !== old && !!document.getElementById('chPlateFit'); }, was.plate, { timeout: 30_000 });
+    } catch (e) {
+      check(false, `${tag}: the uploaded picture becomes the plate — not within 30 s (${String((e && e.message) || e).split('\n')[0]})`);
+      return;
+    }
+    const up = await rowsNow();
+    const wantSoft = 'This picture gives 133 pixels per inch across both pages; it may print soft.'; // the interface is English in both runs
+    check(up.fit === 'across' && up.bdOff && up.bd === '' && up.note === "The picture also covers the facing page, so this chapter's backdrop is set aside while this is chosen." && up.soft === wantSoft,
+      `${tag}: a 1600 x 1200 picture on 6 x 9 is suggested "Across both pages" (Fit ${up.fit}; the options ${JSON.stringify(up.fits)}; backdrop rows disabled ${up.bdOff}, no backdrop "${up.bd}"); the note "${up.note}"; the soft-print note "${up.soft}" (1600 / 12 in = 133.3)`);
+    await harvestCsp(page);
+    check(csp.errors.length === e0, `${tag}: no page error and no console error in the block (${csp.errors.length - e0}${csp.errors.length > e0 ? ': ' + csp.errors.slice(e0).join(' | ') : ''})`);
+  } finally {
+    await ctx.close();
+  }
+}
+async function acrossRun(origin, f, lang, file, pic, png, SEC, ALT) {
+  const rtl = lang === 'ar';
+  const tag = `across (${rtl ? 'an Arabic book, right to left' : 'left to right'})`;
+  const ctx = await newContext({ viewport: { width: 1600, height: 1000 } });
+  class Stop extends Error {}
+  try {
+    const page = await openNext(ctx, origin);
+    const tool = await ctx.newPage(); // a blank page: the screenshot decoded there, outside the studio
+    const e0 = csp.errors.length;
+    const until = async (fn, arg, ms, what) => {
+      try {
+        await page.waitForFunction(fn, arg, { timeout: ms });
+      } catch (e) {
+        check(false, `${what} — not within ${ms / 1000} s (${String((e && e.message) || e).split('\n')[0]})`);
+        throw new Stop();
+      }
+    };
+    const shot = async (name, buf) => {
+      const out = path.join(OUT, `across-${lang}-${name}.png`);
+      writeFileSync(out, buf);
+      note(`${tag}: screenshot ${out}`);
+    };
+    await openBackup(page, file);
+    const sec0 = f.book.sections.find((s) => s.id === SEC);
+    const idx = f.book.sections.findIndex((s) => s.id === SEC);
+    await choose(page, idx);
+    await page.waitForSelector('#chPlate', { timeout: 60_000 });
+    const rowsNow = () => page.evaluate(() => {
+      const v = (id) => document.getElementById(id);
+      const txt = (id) => (v(id) ? v(id).textContent : null);
+      return {
+        plate: v('chPlate').value, fit: v('chPlateFit') ? v('chPlateFit').value : null, fits: v('chPlateFit') ? [...v('chPlateFit').options].map((o) => [o.value, o.textContent]) : [],
+        bd: v('chBackdrop').value, bdOff: v('chBackdrop').disabled, strength: v('chBackdropStrength') ? v('chBackdropStrength').value : null,
+        strengthOff: v('chBackdropStrength') ? v('chBackdropStrength').disabled : null, note: txt('plateAcrossNote'), soft: txt('plateAcrossSoft'),
+      };
+    });
+    const was = await rowsNow();
+    check(was.plate === sec0.plateId && was.bd === sec0.backdropId && !was.bdOff, `${tag}: "${sec0.title}" opens with its own plate (${was.plate}) and backdrop (${was.bd}, ${was.strength}), the backdrop rows enabled`);
+
+    // the picture uploaded as this chapter's plate, by the settings' own file input
+    await page.setInputFiles('#plateFileInput', { name: pic.name, mimeType: 'image/png', buffer: png });
+    await until((old) => { const v = document.getElementById('chPlate').value; return !!v && v !== old && !!document.getElementById('chPlateFit'); }, was.plate, 30_000, `${tag}: the uploaded picture becomes the plate`);
+    const up = await rowsNow();
+    // Ruling 12 (6e1d45a): this chapter has a backdrop stored, so the suggestion is today's answer (whole) and the backdrop
+    // stays as it was; the chapter without one is suggested Across in acrossSuggestRun. Across is chosen by hand below.
+    check(up.fit === 'whole' && up.fits.some(([v]) => v === 'across') && !up.bdOff && up.strengthOff === false && up.bd === was.bd && up.strength === was.strength && up.note === null && up.soft === null,
+      `${tag}: a 1600 x 1200 picture on 6 x 9, on a chapter with a backdrop stored, is suggested "Show the whole picture", not Across (Fit ${up.fit}; the options ${JSON.stringify(up.fits)}); the backdrop rows enabled (${!up.bdOff}) and the backdrop untouched (${up.bd}, ${up.strength}); no set-aside note (${up.note}), no soft note (${up.soft})`);
+    await page.selectOption('#chPlateFit', 'fill');
+    await until(() => !document.getElementById('chBackdrop').disabled && !document.getElementById('plateAcrossNote'), null, 10_000, `${tag}: Fill gives the backdrop rows back`);
+    const fill = await rowsNow();
+    check(fill.fit === 'fill' && !fill.bdOff && fill.strengthOff === false && fill.bd === was.bd && fill.strength === was.strength && fill.note === null && fill.soft === null,
+      `${tag}: switched to "Fill the page", the chapter's backdrop is back as it was (${fill.bd}, ${fill.strength}; enabled), no note`);
+    await page.selectOption('#chPlateFit', 'across');
+    await until(() => document.getElementById('chBackdrop').disabled && !!document.getElementById('plateAcrossNote'), null, 10_000, `${tag}: Across both pages sets the backdrop rows aside`);
+    const acr = await rowsNow();
+    const wantSoft = 'This picture gives 133 pixels per inch across both pages; it may print soft.'; // the interface is English in both runs
+    check(acr.fit === 'across' && acr.bdOff && acr.strengthOff === true && acr.bd === was.bd && acr.strength === was.strength
+      && acr.note === "The picture also covers the facing page, so this chapter's backdrop is set aside while this is chosen."
+      && acr.soft === wantSoft,
+      `${tag}: chosen "Across both pages" through the Fit select: Chapter backdrop and Backdrop strength disabled, still showing ${acr.bd} / ${acr.strength}; the note "${acr.note}"; the soft-print note "${acr.soft}" (1600 / 12 in = 133.3)`);
+    await page.fill('#chPlateAlt', ALT);
+    await page.locator('#plateFitRow').scrollIntoViewIfNeeded();
+    await shot('1-settings', await page.locator('#editorMeta').screenshot());
+    const stored = (await exportBackup(page)).json.book;
+    await page.keyboard.press('Escape');
+    const s1 = stored.sections.find((s) => s.id === SEC);
+    const im = stored.images.find((x) => x.id === s1.plateId);
+    check(s1.plateFit === 'across' && !!im && im.name === pic.name && im.data === pic.data && s1.plateAlt === ALT && s1.backdropId === sec0.backdropId && s1.backdropStrength === sec0.backdropStrength,
+      `${tag}: stored: plateFit "${s1.plateFit}", the plate is the uploaded picture byte for byte (${im ? im.data.length : 0} characters of base64), its alt text; the backdrop left stored (${s1.backdropId}, ${s1.backdropStrength})`);
+    const bdIm = stored.images.find((x) => x.id === s1.backdropId);
+    // what is looked for in the spread: 80 characters from inside each picture's coded data (not its header)
+    const mid = (s) => s.slice(Math.floor(s.length / 2), Math.floor(s.length / 2) + 80);
+    const bdHead = bdIm ? mid(bdIm.data) : null, picHead = mid(pic.data);
+
+    // the print preview, bleed off and on
+    for (const bleed of [false, true]) {
+      const btag = `${tag}, bleed ${bleed ? 'on' : 'off'}`;
+      await page.waitForFunction(() => !!window.beukExport && document.getElementById('btnExport')?.getAttribute('aria-disabled') === null, null, { timeout: 60_000 });
+      if (!(await page.evaluate(() => document.getElementById('modalExport').classList.contains('open')))) await w5aOpenModal(page);
+      if ((await page.$eval('#tglBleed', (b) => b.getAttribute('aria-pressed'))) !== String(bleed)) await page.click('#tglBleed');
+      const bleedSaid = await page.$eval('#tglBleed', (b) => b.getAttribute('aria-pressed'));
+      await page.click('#btnOpenSpreads');
+      await until(() => document.getElementById('modalPrintView').classList.contains('open') && /\d/.test(document.getElementById('pivCounter').textContent), null, 120_000, `${btag}: the Print Interior View opens`);
+      const jumpTo = await page.$$eval('#pivJump option', (os, title) => (os.find((o) => o.textContent.includes(title)) || { value: null }).value, sec0.title);
+      if (jumpTo === null) { check(false, `${btag}: the view's jump list names "${sec0.title}"`); throw new Stop(); }
+      await page.selectOption('#pivJump', jumpTo);
+      if ((await page.$eval('#tglPivGuides', (b) => b.getAttribute('aria-pressed'))) === 'true') await page.click('#tglPivGuides');
+      await until(() => !!document.querySelector('#pivSpread .piv-plate-across') && !!document.querySelector('#pivSpread .piv-bleed.piv-across'), null, 120_000, `${btag}: the view shows the baked halves on "${sec0.title}"'s spread`);
+      // both halves decoded before the screenshot
+      await page.evaluate(async () => {
+        const sp = document.getElementById('pivSpread');
+        const a = sp.querySelector('.piv-plate-across');
+        const u = /url\("?([^")]+)"?\)/.exec(sp.querySelector('.piv-bleed.piv-across').style.backgroundImage)[1];
+        const b = new Image();
+        b.src = u;
+        await Promise.all([a.decode(), b.decode()]);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
+      await page.waitForTimeout(300);
+      const geo = await page.evaluate(([bdHead, picHead]) => {
+        const sp = document.getElementById('pivSpread');
+        const plate = sp.querySelector('.piv-plate-across'), lay = sp.querySelector('.piv-bleed.piv-across');
+        const pl = plate.closest('.piv-page'), op = lay.closest('.piv-page');
+        const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+        const tl = (e) => e.querySelector(':scope > .piv-trimline');
+        const clip = op.querySelector('.piv-clip');
+        const html = sp.innerHTML;
+        return {
+          sp: R(sp), plate: R(pl), open: R(op), img: R(plate), lay: R(lay), clip: clip ? R(clip) : null,
+          plateTrim: tl(pl) ? R(tl(pl)) : null, openTrim: tl(op) ? R(tl(op)) : null,
+          src: plate.getAttribute('src').slice(0, 23), bg: lay.style.backgroundImage.slice(0, 28), fit: getComputedStyle(plate).objectFit,
+          leaves: sp.querySelectorAll('.piv-page').length, spine: !!sp.querySelector('.piv-spine'), bleedOn: [pl, op].map((e) => e.classList.contains('piv-bleed-on')),
+          others: sp.querySelectorAll('.piv-plate-whole, .piv-plate-full').length, otherLayers: sp.querySelectorAll('.piv-bleed:not(.piv-across)').length,
+          inFlow: [...op.querySelectorAll('.piv-clip .bd-layer')].map((e) => getComputedStyle(e).display),
+          storedBd: bdHead ? html.includes(bdHead) : null, original: html.includes(picHead), guides: sp.querySelectorAll('.piv-guide').length,
+          // where the stored backdrop is, if anywhere: each element carrying it, how it is shown, and its area drawn on its leaf
+          bdWhere: bdHead ? [...sp.querySelectorAll('*')].filter((e) => [...e.attributes].some((a) => a.value.includes(bdHead)) || (e.tagName === 'STYLE' && e.textContent.includes(bdHead))).map((e) => {
+            const b = e.getBoundingClientRect(), cs = getComputedStyle(e), leaf = e.closest('.piv-page');
+            const lb = leaf ? leaf.getBoundingClientRect() : b;
+            const seen = Math.max(0, Math.min(b.right, lb.right) - Math.max(b.left, lb.left)) * Math.max(0, Math.min(b.bottom, lb.bottom) - Math.max(b.top, lb.top));
+            let hidden = false;
+            for (let x = e; x && x !== sp; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || Number(c.opacity) === 0) hidden = true; }
+            const chain = [];
+            for (let x = e.parentElement; x && x !== sp && chain.length < 8; x = x.parentElement) chain.push(x.tagName.toLowerCase() + (x.classList.length ? '.' + [...x.classList].join('.') : ''));
+            const attr = [...e.attributes].filter((a) => a.value.includes(bdHead)).map((a) => a.name + '=' + a.value.slice(0, 40)).join(' ');
+            const others = [...e.attributes].filter((a) => !a.value.includes(bdHead)).map((a) => a.name + '="' + a.value.slice(0, 60) + '"').join(' ');
+            return `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} [${attr}…] [${others}] under ${chain.join(' < ')} in ${leaf ? [...leaf.classList].join('.') : '-'}${e.closest('.piv-clip') ? ' (in the text clip)' : ''}: display ${cs.display}, opacity ${cs.opacity}, ${hidden ? 'hidden' : 'shown'}, ${Math.round(b.width)} x ${Math.round(b.height)} px at ${Math.round(b.left - lb.left)}, ${Math.round(b.top - lb.top)} from its leaf, ${Math.round(seen)} px² on it`;
+          }) : null,
+          trim: document.getElementById('pivTrim').value, counter: document.getElementById('pivCounter').textContent.trim(), sub: document.getElementById('pivSub').textContent,
+        };
+      }, [bdHead, picHead]);
+      const near = (a, b) => Math.abs(a - b) <= 1;
+      const sameBox = (a, b) => near(a.l, b.l) && near(a.r, b.r) && near(a.t, b.t) && near(a.b, b.b);
+      const order = rtl ? geo.open.r <= geo.plate.l : geo.plate.r <= geo.open.l;
+      check(geo.trim === '6x9' && geo.leaves === 2 && geo.spine && order && bleedSaid === String(bleed) && geo.bleedOn.every((x) => x === bleed) && geo.guides === 0,
+        `${btag}: the view on 6 x 9 ("${geo.sub}"), "${geo.counter}": two leaves and the spine, the plate leaf ${rtl ? 'right' : 'left'} of the opening; bleed ${bleedSaid}, each leaf drawn with it ${JSON.stringify(geo.bleedOn)}; guides off`);
+      check(sameBox(geo.img, geo.plate) && geo.fit === 'fill' && geo.src.startsWith('data:image/jpeg') && sameBox(geo.lay, geo.open) && geo.bg.includes('data:image/jpeg'),
+        `${btag}: the verso half covers its whole leaf edge to edge (${Math.round(geo.img.r - geo.img.l)} x ${Math.round(geo.img.b - geo.img.t)} px on a ${Math.round(geo.plate.r - geo.plate.l)} x ${Math.round(geo.plate.b - geo.plate.t)} px leaf, object-fit ${geo.fit}); the recto half covers the opening leaf; both are the press's baked JPEGs`);
+      check(geo.others === 0 && geo.otherLayers === 0 && geo.inFlow.every((x) => x === 'none') && geo.storedBd === false && geo.original === false,
+        `${btag}: nothing else of the chapter's art is drawn: no whole or fill plate (${geo.others}), no other layer (${geo.otherLayers}), the in-flow layer hidden (${JSON.stringify(geo.inFlow)}), the stored backdrop nowhere (${geo.storedBd}${geo.bdWhere && geo.bdWhere.length ? ': ' + geo.bdWhere.join('; ') : ''}), the original picture nowhere (${geo.original})`);
+      if (bleed) {
+        const gutV = rtl ? geo.plateTrim && near(geo.plateTrim.l, geo.plate.l) : geo.plateTrim && near(geo.plateTrim.r, geo.plate.r);
+        const gutR = rtl ? geo.openTrim && near(geo.openTrim.r, geo.open.r) : geo.openTrim && near(geo.openTrim.l, geo.open.l);
+        const outer = geo.plateTrim ? Math.round(((geo.plate.r - geo.plate.l) - (geo.plateTrim.r - geo.plateTrim.l)) * 10) / 10 : null;
+        check(!!gutV && !!gutR && outer > 0, `${btag}: both trim boxes meet the spine (no bleed at the gutter); the bleed stands on the outer edge (${outer} px on the plate leaf)`);
+      }
+      // the screenshot, measured
+      const clip = { x: Math.floor(geo.sp.l), y: Math.floor(geo.sp.t), width: Math.ceil(geo.sp.r) - Math.floor(geo.sp.l), height: Math.ceil(geo.sp.b) - Math.floor(geo.sp.t) };
+      const buf = await page.screenshot({ clip });
+      await shot(`2-spread-bleed-${bleed ? 'on' : 'off'}`, buf);
+      const inner = geo.clip ? Math.floor(rtl ? geo.open.r - geo.clip.r : geo.clip.l - geo.open.l) - 2 : 0;
+      const win = Math.min(40, inner);
+      const halves = acrossHalvesOf(1600, 1200, { w: 6, h: 9 }, bleed ? 0.125 : 0, rtl);
+      const plateW = geo.plate.r - geo.plate.l, openW = geo.open.r - geo.open.l;
+      const expV = (acrossStripeIn(halves.verso) * plateW) / halves.verso.w, expR = (acrossStripeIn(halves.recto) * openW) / halves.recto.w;
+      if (!(win > Math.max(expV, expR) + 4)) { check(false, `${btag}: the gutter margin leaves room to measure the stripe (${win} px window, the stripe ${expV.toFixed(1)} / ${expR.toFixed(1)} px)`); throw new Stop(); }
+      const m = await tool.evaluate(ACROSS_MEASURE, [buf.toString('base64'), { ox: clip.x, oy: clip.y, plate: geo.plate, open: geo.open, rtl, win }]);
+      note(`${btag}: measured on a ${m.size.join(' x ')} px screenshot: ${m.rows[0]} rows through the stripe, ${m.rows[1]} below it; a ${win} px window each side; ${(plateW / halves.verso.w).toFixed(3)} screen px per source px on the verso, ${(openW / halves.recto.w).toFixed(3)} on the recto`);
+      check(Math.abs(m.runV - expV) <= ACROSS_RUN_TOL && Math.abs(m.runR - expR) <= ACROSS_RUN_TOL,
+        `${btag}: the gutter falls on the crop's centre line: the stripe shows ${m.runV.toFixed(2)} px on the verso side and ${m.runR.toFixed(2)} px on the recto side of the spine; acrossCrop puts ${acrossStripeIn(halves.verso)} and ${acrossStripeIn(halves.recto)} of its 48 source columns there (${expV.toFixed(2)} and ${expR.toFixed(2)} px; tolerance ${ACROSS_RUN_TOL})`);
+      check(m.join <= m.own + ACROSS_JOIN_TOL,
+        `${btag}: no gap or step at the gutter: the columns 3 px either side of the spine differ by ${m.join.toFixed(2)} (mean per channel), the picture's own difference over the same 3 + 3 px inside the leaves is ${m.own.toFixed(2)} (tolerance ${ACROSS_JOIN_TOL})`);
+      check(m.edges > 100 && m.paperN === 0, `${btag}: the verso is edge to edge: its outer column, top row and bottom row (3 px in) show the picture at ${m.edges} points, paper at ${m.paperN}`);
+      await page.click('#btnClosePrintView');
+      await until(() => !document.getElementById('modalPrintView').classList.contains('open'), null, 10_000, `${btag}: the view closes`);
+    }
+    if (await page.evaluate(() => document.getElementById('modalExport').classList.contains('open'))) await page.keyboard.press('Escape');
+    await until(() => !document.getElementById('modalExport').classList.contains('open'), null, 10_000, `${tag}: the export screen closes`);
+    note(`${tag}: with bleed on, the soft-print note reads "${await page.$eval('#plateAcrossSoft', (x) => x.textContent).catch(() => '(not shown)')}" (acrossCrop with bleed: 1589 / 12.25 in = 129.7)`);
+
+    // the EPUB (left to right): the server's build of the body the studio's export sends
+    if (!rtl) {
+      const body = await page.evaluate(() => window.beukExport.body('en'));
+      const sent = JSON.parse(body).book.sections.find((s) => s.id === SEC);
+      check(sent.plateFit === 'across', `${tag}: the body the export sends carries plateFit "${sent.plateFit}"`);
+      const built = w5aServerBuild([body], true);
+      if (built.error) {
+        check(false, `${tag}: the server's EPUB build ran (${built.error})`);
+      } else {
+        const r = built.results[0];
+        const sha = createHash('sha256').update(png).digest('hex');
+        const imgs = (r.files || []).filter((x) => x.sha256 === sha);
+        const texts = Object.entries(r.texts || {});
+        const name = imgs.length ? imgs[0].path.split('/').pop() : null;
+        const pages = name ? texts.filter(([, t]) => t.includes(`../Images/${name}"`)) : [];
+        const want = `<div class="plate-full plate-whole"><img src="../Images/${name}" alt="${ALT}"/></div>`;
+        check(!r.error && imgs.length === 1 && pages.length === 1 && pages[0][1].includes(want),
+          `${tag}: the EPUB (${r.filename}) carries the picture once, byte for byte (${imgs.map((x) => x.path).join(', ') || 'none'}), on one plate page (${pages.map(([p]) => p).join(', ') || 'none'}) as the whole picture with its alt text: ${pages.length && pages[0][1].includes(want) ? want : '(not found)'}`);
+        check(!texts.some(([, t]) => /plate-across|bd-baked/.test(t)), `${tag}: nothing of print's halves in the EPUB (no plate-across, no bd-baked in ${texts.length} text files)`);
+        const opening = texts.find(([p, t]) => p.endsWith('.xhtml') && !/toc|nav|plate_/.test(p) && t.includes(sec0.title));
+        // the chapter's stored backdrop is set aside on the e-reader too: no layer in its XHTML, its picture not shipped
+        // (the backdrop is a picture of its own here, so its bytes and its file name are its alone)
+        const bdSha = bdIm ? createHash('sha256').update(Buffer.from(bdIm.data, 'base64')).digest('hex') : null;
+        const bdShipped = bdSha ? (r.files || []).filter((x) => x.sha256 === bdSha).map((x) => x.path) : [];
+        const bdLayer = opening ? (/<div class="bd-layer[^"]*"[^>]*>/.exec(opening[1]) || [''])[0] : null;
+        const bdNamed = texts.filter(([, t]) => t.includes(`-${s1.backdropId}.`)).map(([p]) => p);
+        check(!!opening && bdLayer === '' && !/has-backdrop/.test(opening[1]) && bdShipped.length === 0 && bdNamed.length === 0,
+          `${tag}: the chapter's stored backdrop is set aside in the EPUB: its XHTML (${opening ? opening[0] : 'not found'}) has no backdrop layer (${bdLayer === '' ? 'none' : bdLayer && bdLayer.slice(0, 80)}), its picture is not shipped (${bdShipped.join(', ') || 'none'}) and no file names it (${bdNamed.join(', ') || 'none'})`);
+      }
+    }
+
+    // the control: Fit back to "Fill the page", and the print view draws the chapter's own backdrop again beside the
+    // plate — the search above for it finds it when it is there
+    await page.selectOption('#chPlateFit', 'fill');
+    await until(() => !document.getElementById('chBackdrop').disabled, null, 10_000, `${tag}: Fill gives the backdrop rows back (the control)`);
+    await page.waitForFunction(() => !!window.beukExport && document.getElementById('btnExport')?.getAttribute('aria-disabled') === null, null, { timeout: 60_000 });
+    await w5aOpenModal(page);
+    await page.click('#btnOpenSpreads');
+    await until(() => document.getElementById('modalPrintView').classList.contains('open') && /\d/.test(document.getElementById('pivCounter').textContent), null, 120_000, `${tag}: the Print Interior View opens (the control)`);
+    const jumpBack = await page.$$eval('#pivJump option', (os, title) => (os.find((o) => o.textContent.includes(title)) || { value: null }).value, sec0.title);
+    if (jumpBack !== null) await page.selectOption('#pivJump', jumpBack);
+    await until((h) => { const sp = document.getElementById('pivSpread'); return !!sp.querySelector('.piv-plate-full') && sp.innerHTML.includes(h); }, bdHead, 60_000,
+      `${tag}: switched back to "Fill the page", the print view draws the plate filled and the chapter's own backdrop beside it (the control for "the stored backdrop nowhere")`);
+    const ctl = await page.evaluate((h) => { const sp = document.getElementById('pivSpread'); return { full: sp.querySelectorAll('.piv-plate-full').length, across: sp.querySelectorAll('.piv-plate-across, .piv-across').length, layers: [...sp.querySelectorAll('.piv-bleed')].filter((l) => l.style.backgroundImage.includes(h)).length }; }, bdHead);
+    check(ctl.full === 1 && ctl.across === 0 && ctl.layers === 1, `${tag}: the control: back on "Fill the page" the spread has the plate filled (${ctl.full}), no across half (${ctl.across}), and the chapter's own stored backdrop laid over the opening (${ctl.layers}) — the backdrop comes back as it was`);
+    await page.click('#btnClosePrintView');
+    await until(() => !document.getElementById('modalPrintView').classList.contains('open'), null, 10_000, `${tag}: the view closes (the control)`);
+    if (await page.evaluate(() => document.getElementById('modalExport').classList.contains('open'))) await page.keyboard.press('Escape');
+    if (!rtl && bdIm) {
+      // and the EPUB at Fill: the same search finds the stored backdrop's layer and its picture
+      const built2 = w5aServerBuild([await page.evaluate(() => window.beukExport.body('en'))], true);
+      const r2 = built2.error ? null : built2.results[0];
+      const bdSha2 = createHash('sha256').update(Buffer.from(bdIm.data, 'base64')).digest('hex');
+      const file2 = r2 ? ((r2.files || []).find((x) => x.sha256 === bdSha2) || { path: '' }).path.split('/').pop() : '';
+      const open2 = r2 ? Object.entries(r2.texts || {}).find(([p, t]) => p.endsWith('.xhtml') && !/toc|nav|plate_/.test(p) && t.includes(sec0.title)) : null;
+      const layer2 = open2 ? (/<div class="bd-layer[^"]*"[^>]*>/.exec(open2[1]) || [''])[0] : '';
+      check(!!r2 && !!file2 && layer2.includes(`../Images/${file2}`), `${tag}: the control, EPUB: back on "Fill the page" the chapter's XHTML (${open2 ? open2[0] : 'not found'}) draws the stored backdrop again (${layer2 ? layer2.replace(/url\(([^)]{0,60})[^)]*\)/, 'url($1…)') : built2.error || 'no layer'}), its picture shipped (${file2 || 'not shipped'})`);
+    }
+
+    await harvestCsp(page);
+    check(csp.errors.length === e0, `${tag}: no page error and no console error in the block (${csp.errors.length - e0}${csp.errors.length > e0 ? ': ' + csp.errors.slice(e0).join(' | ') : ''})`);
+  } catch (e) {
+    if (!(e instanceof Stop)) check(false, `${tag}: the run threw: ${e && e.stack ? e.stack : e}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/* ---- cover picture: move and zoom (design 2026-11-27): coverpanChecks (E2E_ONLY=coverpan) ----
+   The production build, a real Chromium, the Lantern Coast book. In the cover maker: a picture is uploaded as the
+   writer's art (four coloured quarters, 1200 × 800, so where it sits shows), the picture's controls appear; the
+   picture is dragged with the mouse on the cover, away from the text; the zoom slider is moved with the keyboard; the
+   preview changes; "Use as My Cover" keeps the placement in the book; the maker opened again, and after a reload,
+   shows it kept. Without a placement the cover paints exactly the pixels of an explicit centre at 1×. Screenshots
+   (E2E_OUT): coverpan-1-uploaded.png, coverpan-2-dragged.png, coverpan-3-zoomed.png, coverpan-4-reopened.png,
+   coverpan-5-reloaded.png, coverpan-6-controls.png (the picture's hint, sliders and sharpness line), coverpan-7-reset.png
+   (Reset picture beside Reset positions). */
+async function coverpanChecks(origin) {
+  const f = fixtures.find((x) => x.name === 'real/lantern-coast-book-one');
+  const ctx = await newContext({ serviceWorkers: 'block' });
+  const diffCtx = await browser.newContext();
+  const diffPage = await diffCtx.newPage();
+  const shot = async (page, name) => { const b = await page.locator('#cmCanvas').screenshot(); writeFileSync(path.join(OUT, name), b); return b; };
+  const openMaker = async (page) => {
+    await page.click('#btnSettings2');
+    await page.waitForSelector('#btnCoverMake');
+    await page.click('#btnCoverMake');
+    await page.waitForFunction(() => document.getElementById('modalCoverMaker').classList.contains('open'));
+  };
+  const recipe = (page) => page.evaluate(() => window.beukCover.run((_a, c) => JSON.parse(JSON.stringify(c.vars.cmRecipe))));
+  const sliders = (page) => page.evaluate(() => ['cmPicH', 'cmPicV', 'cmPicZoom'].map((id) => document.getElementById(id).value));
+  try {
+    const page = await w4cOpen(ctx, origin, f.file);
+    await openMaker(page);
+    // the writer's art: four quarters (red, blue / yellow, green)
+    const png = await page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+      const g = c.getContext('2d');
+      [['#c0392b', 0, 0], ['#2471a3', 600, 0], ['#f4d03f', 0, 400], ['#1e8449', 600, 400]].forEach(([col, x, y]) => { g.fillStyle = col; g.fillRect(x, y, 600, 400); });
+      return c.toDataURL('image/png').split(',')[1];
+    });
+    await page.setInputFiles('#cmArtInput', { name: 'quarters.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await page.waitForFunction(() => document.getElementById('cmPicRow').style.display === '' && document.getElementById('btnCmResetPic').style.display === '', null, { timeout: 20_000 });
+    await page.evaluate(() => document.fonts.ready);
+    const r0 = await recipe(page);
+    check(r0.bgType === 'image' && !('bgFocus' in r0) && !('bgZoom' in r0), `coverpan: the uploaded art paints the cover, centred at 1× (no placement yet: ${JSON.stringify([r0.bgType, r0.bgFocus, r0.bgZoom])})`);
+    check(JSON.stringify(await sliders(page)) === JSON.stringify(['500', '500', '100']), `coverpan: the picture's sliders start at the centre and 100% (${(await sliders(page)).join(', ')})`);
+    const labels = await page.evaluate(() => ['cmPicH', 'cmPicV', 'cmPicZoom'].map((id) => document.querySelector(`label[for="${id}"]`)?.textContent.trim() || ''));
+    check(labels.every((l) => /^Picture — (across|down|zoom) ·/.test(l)), `coverpan: the sliders are labelled (${labels.join(' | ')})`);
+    // without a placement the cover paints exactly what an explicit centre at 1× paints
+    const same = await page.evaluate(() => window.beukCover.run((a, c) => {
+      const r = c.vars.cmRecipe;
+      const px = (rr) => { const cv = a.renderCoverCanvas(rr, 800, 1280); return cv.getContext('2d').getImageData(0, 0, 800, 1280).data; };
+      const x = px(r), y = px(Object.assign({}, r, { bgFocus: { x: 0.5, y: 0.5 }, bgZoom: 1 }));
+      let n = 0; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) n++;
+      return n;
+    }));
+    check(same === 0, `coverpan: no placement paints the same pixels as an explicit centre at 1× (${same} channel values differ)`);
+    const s1 = await shot(page, 'coverpan-1-uploaded.png');
+    // a drag on the picture, away from every text block
+    const at = await page.evaluate(() => window.beukCover.run((_a, c) => {
+      const cv = document.getElementById('cmCanvas'), boxes = c.vars.cmBlocks;
+      for (const [fx, fy] of [[0.12, 0.62], [0.88, 0.62], [0.12, 0.15], [0.5, 0.62], [0.12, 0.97]]) {
+        const x = fx * cv.width, y = fy * cv.height;
+        if (!boxes.some((b) => x >= b.left - 30 && x <= b.right + 30 && y >= b.top - 30 && y <= b.bottom + 30)) return { fx, fy };
+      }
+      return null;
+    }));
+    check(!!at, `coverpan: a point on the picture away from the text (${JSON.stringify(at)})`);
+    const box = await page.locator('#cmCanvas').boundingBox();
+    const sx = box.x + box.width * at.fx, sy = box.y + box.height * at.fy;
+    await page.mouse.move(sx, sy);
+    await page.mouse.down();
+    await page.mouse.move(sx + 60, sy + 40, { steps: 6 });
+    await page.mouse.up();
+    const r1 = await recipe(page);
+    check(r1.bgFocus && r1.bgFocus.x < 0.5 && r1.bgZoom === 1 && r1.layout === r0.layout, `coverpan: dragging the picture to the right moved it (focus ${JSON.stringify(r1.bgFocus)}, zoom ${r1.bgZoom}; the text layout stays ${r1.layout})`);
+    const s2 = await shot(page, 'coverpan-2-dragged.png');
+    const d12 = await pixelDiff(diffPage, s1, s2);
+    check(d12.ratio > 0.05, `coverpan: the preview shows the picture moved (${(d12.ratio * 100).toFixed(1)}% of its pixels changed)`);
+    // the keyboard: the zoom slider, 80 steps up
+    await page.focus('#cmPicZoom');
+    for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
+    const r2 = await recipe(page);
+    const vt = await page.getAttribute('#cmPicZoom', 'aria-valuetext');
+    check(Math.abs(r2.bgZoom - 1.8) < 1e-9 && Math.abs(r2.bgFocus.x - r1.bgFocus.x) < 0.002 && vt === '180%', `coverpan: the zoom slider moved by the keyboard zooms to 1.8× (aria-valuetext ${vt}); the focus stays`);
+    const s3 = await shot(page, 'coverpan-3-zoomed.png');
+    check((await pixelDiff(diffPage, s2, s3)).ratio > 0.05, 'coverpan: the preview shows the zoom');
+    const soft = await page.evaluate(() => { const el = document.getElementById('cmPicSoft'); return { shown: el.style.display === '', text: el.textContent }; });
+    check(soft.shown && /about \d+ pixels per inch/.test(soft.text) && /larger picture/.test(soft.text) && !/Zoom out/.test(soft.text), `coverpan: zoomed, a 1200 × 800 picture is under 200 ppi on the print cover and one line says so; under 200 at 100% too, it asks only for a larger picture: ${JSON.stringify(soft.text)}`);
+    await page.locator('#cmPicRow').scrollIntoViewIfNeeded();
+    await page.locator('#cmPicRow').screenshot({ path: path.join(OUT, 'coverpan-6-controls.png') });
+    await page.locator('#btnCmResetPic').scrollIntoViewIfNeeded();
+    await page.locator('.cm-reset-row').screenshot({ path: path.join(OUT, 'coverpan-7-reset.png') });
+    // kept: Use as My Cover, then the export, the maker again, and a reload
+    await page.click('#btnCmUse');
+    await page.waitForFunction(() => !document.getElementById('modalCoverMaker').classList.contains('open'), null, { timeout: 30_000 });
+    await page.keyboard.press('Escape');
+    const out = (await exportBackup(page)).json.book;
+    check(JSON.stringify(out.coverRecipe.bgFocus) === JSON.stringify(r2.bgFocus) && out.coverRecipe.bgZoom === r2.bgZoom, `coverpan: "Use as My Cover" keeps the placement in the book (${JSON.stringify([out.coverRecipe.bgFocus, out.coverRecipe.bgZoom])})`);
+    await openMaker(page);
+    await page.waitForFunction(() => document.getElementById('cmPicRow').style.display === '', null, { timeout: 20_000 });
+    const back = await sliders(page);
+    check(JSON.stringify(back) === JSON.stringify([String(Math.round(r2.bgFocus.x * 1000)), String(Math.round(r2.bgFocus.y * 1000)), '180']), `coverpan: the maker opened again shows the placement (${back.join(', ')})`);
+    const s4 = await shot(page, 'coverpan-4-reopened.png');
+    check((await pixelDiff(diffPage, s3, s4)).ratio === 0, 'coverpan: the reopened cover is the zoomed, moved cover, pixel for pixel');
+    await page.click('#btnCmCancel');
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await page.waitForFunction(() => !!window.beukCover && !!window.lucide && document.querySelectorAll('#cmElFont option').length > 10, null, { timeout: 60_000 });
+    await openMaker(page);
+    await page.waitForFunction(() => document.getElementById('cmPicRow').style.display === '', null, { timeout: 20_000 });
+    const s5 = await shot(page, 'coverpan-5-reloaded.png');
+    check(JSON.stringify(await sliders(page)) === JSON.stringify(back) && (await pixelDiff(diffPage, s4, s5)).ratio === 0, 'coverpan: after a reload the maker shows the same placement and the same cover');
+    // Reset picture: centred at 1× again, the fields gone
+    await page.click('#btnCmResetPic');
+    const r3 = await recipe(page);
+    check(!('bgFocus' in r3) && !('bgZoom' in r3) && JSON.stringify(await sliders(page)) === JSON.stringify(['500', '500', '100']), 'coverpan: Reset picture centres it at 1× and takes the placement away');
+    await harvestCsp(page);
+  } finally {
+    await ctx.close();
+    await diffCtx.close();
+  }
+}
+
 const srv = await startServer({ repo: REPO });
 const srvRef = srv;
 const state = (x) => x.state;
@@ -10223,6 +11740,9 @@ try {
   if (run('wave5b')) await wave5bChecks(srv.origin);
   if (run('wave5c')) await wave5cChecks(srv.origin);
   if (run('wave5d')) await wave5dChecks(srv.origin);
+  if (run('proof')) await proofChecks(srv.origin);
+  if (run('everyChapter')) await everyChapterChecks(srv.origin);
+  if (run('across')) await acrossChecks(srv.origin);
   if (run('wave6')) await wave6Checks(srv.origin);
   if (run('wave7a')) await wave7aChecks();
   if (run('wave7b')) await wave7bChecks();
@@ -10233,6 +11753,8 @@ try {
   if (run('importlock')) await importlockChecks();
   if (run('insights')) await insightsChecks(srv.origin);
   if (run('notebook')) await notebookChecks(srv.origin);
+  if (run('caret')) await caretChecks(srv.origin);
+  if (run('coverpan')) await coverpanChecks(srv.origin);
   if (run('latency')) lat = await latency(srv.origin);
   if (run('screenshots')) await screenshots(srv.origin);
 } catch (e) {

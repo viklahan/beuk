@@ -1,0 +1,27 @@
+/* Beuk — the legal pages (/privacy, /terms; src/legal/render.ts) in the
+   public site's own look: loaded after /site/site.css, whose tokens, top
+   bar and footer they use, like /school with school.css. The text is
+   content/legal/*.md, untouched; this sheet only sets it as a sheet of
+   paper on the site's cream. Light only, as the site. */
+.legal-page main{padding:40px 0 8px}
+@media(max-width:560px){.legal-page main{padding-top:20px}}
+.legal{max-width:780px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:52px 60px 44px;box-shadow:0 24px 48px -28px rgba(13,74,95,.35);color:var(--ink);font-size:16.5px}
+@media(max-width:700px){.legal{padding:30px 22px 26px;border-radius:14px;font-size:16px}}
+.legal::before{content:"";display:block;width:46px;height:2px;background:var(--amber);margin:0 0 22px}
+.legal h1{font-size:clamp(32px,4.6vw,46px);letter-spacing:-.015em;margin:0 0 10px}
+.legal .legal-date{font-family:var(--book);font-style:italic;color:var(--muted);margin:0 0 28px}
+.legal h2{font-size:clamp(22px,2.6vw,26px);margin:42px 0 12px;scroll-margin-top:84px}
+.legal h3{font-size:19px;margin:28px 0 8px;scroll-margin-top:84px}
+.legal p{margin:0 0 14px}
+.legal ul,.legal ol{margin:0 0 18px;padding-inline-start:22px}
+.legal li{margin:7px 0}
+.legal li::marker{color:var(--amber2)}
+.legal strong{color:var(--ink);font-weight:700}
+.legal a{color:var(--accent2);text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
+.legal a:hover{color:var(--accent)}
+.legal code{font-family:var(--mono);font-size:.86em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.legal-who{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:0 0 18px}
+.legal-who p{margin:4px 0}
+.legal-pending{font-style:italic;color:var(--muted)}
+.legal-other{margin:40px 0 0;padding-top:18px;border-top:1px dashed var(--line);font-family:var(--book);font-style:italic;color:var(--muted)}
+.legal-other a{font-style:normal;font-weight:700}

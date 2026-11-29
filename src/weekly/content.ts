@@ -24,8 +24,8 @@ import { repoRoot } from '../warmth/pages.js';
  * and no sources is a problem. Such an issue needs no forecast. Optional:
  * tagline (the line under the masthead, when the issue sets its own),
  * price (a dateline entry), note (one line under the dateline), and
- * formerly (the number this issue was first published under: its stories'
- * old addresses then lead to the new ones).
+ * formerly (the number, or [numbers], this issue was published under before:
+ * its stories' old addresses then lead to the new ones).
  *
  * issue.md body (optional): the Sources foot. One `## ` line is its
  * heading; every `- ` line is a source, with the same inline Markdown.
@@ -42,6 +42,10 @@ import { repoRoot } from '../warmth/pages.js';
  *   takeaway  the numbered box that closes a news issue: title, optional
  *           deck (the line under it), one paragraph per instruction; no
  *           page of its own
+ *   leader  the paper's own opinion (No. 6, 2026-11-23), printed whole
+ *           after the short stories, with a page of its own. It is not
+ *           news: its section says "Opinion", it links what it answers,
+ *           it carries no "Why it matters", and an issue has one at most
  * plus optional deck, summary (the front-page text for front/fold stories),
  * frontHead (the lead's headline on the front page, under the banner),
  * image + caption, order.
@@ -52,8 +56,8 @@ import { repoRoot } from '../warmth/pages.js';
  */
 
 export const WEEKLY_LANGS = ['en'] as const;
-export type WeeklyPlace = 'lead' | 'front' | 'brief' | 'fold' | 'notice' | 'short' | 'takeaway';
-const PLACES: WeeklyPlace[] = ['lead', 'front', 'brief', 'fold', 'notice', 'short', 'takeaway'];
+export type WeeklyPlace = 'lead' | 'front' | 'brief' | 'fold' | 'notice' | 'short' | 'takeaway' | 'leader';
+const PLACES: WeeklyPlace[] = ['lead', 'front', 'brief', 'fold', 'notice', 'short', 'takeaway', 'leader'];
 
 export type StoryBlock =
   | { kind: 'p'; html: string; text: string }
@@ -78,7 +82,7 @@ export interface Story {
   blocks: StoryBlock[];
   words: number;
   readMinutes: number;
-  /** Lead, front, fold and short stories have a page; briefs, notices and takeaways do not. */
+  /** Lead, front, fold and short stories and the leader have a page; briefs, notices and takeaways do not. */
   hasPage: boolean;
   file: string;
 }
@@ -104,8 +108,8 @@ export interface Issue {
   tagline: string | null;
   price: string | null;
   note: string | null;
-  /** The number this issue was first published under, if it was renumbered. */
-  formerly: number | null;
+  /** The numbers this issue was published under before, if it was renumbered (oldest first); [] if never. */
+  formerly: number[];
   lead: Story;
   front: Story[];
   briefs: Story[];
@@ -113,6 +117,7 @@ export interface Issue {
   notices: Story[];
   shorts: Story[];
   takeaways: Story[];
+  leaders: Story[];
   sourcesHead: string | null;
   sources: { html: string; text: string }[];
   storyBySlug: Map<string, Story>;
@@ -156,6 +161,14 @@ const need = (meta: Record<string, unknown>, key: string, file: string): string 
 const opt = (meta: Record<string, unknown>, key: string): string | null =>
   typeof meta[key] === 'string' && (meta[key] as string).trim() ? (meta[key] as string).trim() : null;
 
+/** `formerly: 3` or `formerly: [1, 3]`: whole numbers, each an old issue number. */
+function formerlyOf(v: unknown, file: string): number[] {
+  if (v === undefined) return [];
+  const list = Array.isArray(v) ? v.map((x) => (/^\d+$/.test(String(x)) ? Number(x) : NaN)) : [typeof v === 'number' ? v : NaN];
+  if (list.some((n) => !Number.isInteger(n) || n < 1)) throw new Error(`${file}: formerly is an issue number or a list of them`);
+  return list;
+}
+
 const SAFE_IMAGE = /^[a-z0-9][a-z0-9._-]*\.(jpg|jpeg|png|webp)$/i;
 
 export function parseStory(source: string, file: string, issue: number): Story {
@@ -194,7 +207,7 @@ export function parseStory(source: string, file: string, issue: number): Story {
     blocks,
     words,
     readMinutes: Math.max(1, Math.ceil(words / 200)),
-    hasPage: place === 'lead' || place === 'front' || place === 'fold' || place === 'short',
+    hasPage: place === 'lead' || place === 'front' || place === 'fold' || place === 'short' || place === 'leader',
     file,
   };
 }
@@ -292,7 +305,7 @@ export function loadWeeklyContent(lang: (typeof WEEKLY_LANGS)[number] = 'en'): W
       tagline: opt(meta, 'tagline'),
       price: opt(meta, 'price'),
       note: opt(meta, 'note'),
-      formerly: typeof meta.formerly === 'number' ? meta.formerly : null,
+      formerly: formerlyOf(meta.formerly, ifile),
       lead,
       front: by('front'),
       briefs: by('brief'),
@@ -300,6 +313,7 @@ export function loadWeeklyContent(lang: (typeof WEEKLY_LANGS)[number] = 'en'): W
       notices: by('notice'),
       shorts: by('short'),
       takeaways: by('takeaway'),
+      leaders: by('leader'),
       sourcesHead: sources.head,
       sources: sources.items,
       storyBySlug,
@@ -316,7 +330,14 @@ export function checkWeeklyContent(c: WeeklyContent): string[] {
   c.issues.forEach((issue, i) => {
     if (issue.number !== i + 1) problems.push(`issue ${issue.number}: issues are numbered 001, 002, … without gaps`);
     if (issue.weather && !issue.sources.length) problems.push(`issue ${issue.number}: a weather reading needs its source in the issue's sources`);
-    if (issue.formerly !== null && issue.formerly === issue.number) problems.push(`issue ${issue.number}: formerly names its own number`);
+    if (issue.formerly.includes(issue.number)) problems.push(`issue ${issue.number}: formerly names its own number`);
+    // Opinion is kept apart from the news: said in its kicker, tied to what it answers, never dressed as a news story.
+    if (issue.leaders.length > 1) problems.push(`issue ${issue.number}: one leader to an issue`);
+    for (const s of new Set(issue.leaders)) {
+      if (!/\bopinion\b/i.test(s.section)) problems.push(`${s.file}: a leader is opinion and its section must say so`);
+      if (!s.blocks.some((b) => b.kind !== 'sub' && /<a href="/.test(b.html))) problems.push(`${s.file}: a leader links what it answers`);
+      if (s.blocks.some((b) => b.kind === 'why')) problems.push(`${s.file}: a leader is not news and carries no "Why it matters"`);
+    }
     for (const s of issue.storyBySlug.values()) {
       if (s.image && !existsSync(path.join(issue.dir, s.image))) problems.push(`${s.file}: image ${s.image} is not in the issue folder`);
       if ((s.place === 'front' || s.place === 'fold') && !s.summary) problems.push(`${s.file}: a ${s.place} story needs a summary for the front page`);
