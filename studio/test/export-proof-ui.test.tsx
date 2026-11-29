@@ -432,6 +432,40 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     await act(async () => void fireEvent.keyDown(document, { key: 'Escape' }));
   });
 
+  it('opened as an e-book, a switch to print at once builds the print model only after the across bake has landed (re-review 2)', async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    const { printIfLoaded } = await import('../src/print/print');
+    const pc = printIfLoaded()!;
+    const order: string[] = [];
+    let land: () => void = () => undefined;
+    const landed = new Promise<void>((r) => {
+      land = r;
+    });
+    vi.spyOn(pc.api, 'pivBakeAcross').mockImplementation(() => {
+      order.push('bake');
+      return landed.then(() => {
+        order.push('baked');
+        return false;
+      });
+    });
+    const real = pc.api.buildPrintViewModel;
+    vi.spyOn(pc.api, 'buildPrintViewModel').mockImplementation((...a: unknown[]) => {
+      order.push('model');
+      return real(...a);
+    });
+    await click($('btnProofRead'));
+    await waitFor(() => expect(viewer()?.mode).toBe('ebook'), { timeout: 20_000 });
+    await vkey('m');
+    await wait(200);
+    expect(viewer()!.mode).toBe('ebook');
+    expect(order).not.toContain('model');
+    await act(async () => land());
+    await waitFor(() => expect(viewer()!.mode).toBe('print'), { timeout: 20_000 });
+    expect(order.indexOf('model')).toBeGreaterThan(order.indexOf('baked'));
+    await act(async () => void fireEvent.keyDown(document, { key: 'Escape' }));
+  });
+
   it('storage that throws: the viewer still opens, on the closed cover, and nothing throws', async () => {
     await studioWith(LANTERN());
     await openExport();

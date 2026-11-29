@@ -453,30 +453,24 @@ keys and 32 `auth.*` plus 10 `backup.*` keys in all, most of them long since sig
 are the pending ones. The reports are the list.
 
 Total still waiting: 22 (this task) + 11 + 20 + 21 + 6 + 1 = 81 keys, counting each key once however many languages it has.
-(That total is of 2026-11-12, sections 1 and 2 only. Section 3 below adds 24 keys, section 4 adds 7, section 5 adds 26, section 6 adds 2, section 7 is the two whole Hindi and Marathi packs, section 8 adds 73, section 9 adds 90 and section 10 adds 3. Sets added between those two dates are not listed in this file: for example the 11 shelf-removal keys of 2026-11-20, `BEUK:shelfremove`, are marked as drafts only in `client/index.html`.)
+(That total is of 2026-11-12, sections 1 and 2 only. Section 3 below adds 20 keys (24 until 2026-11-29), section 4 adds 7, section 5 adds 26, section 6 adds 2, section 7 is the two whole Hindi and Marathi packs, section 8 adds 73, section 9 adds 90, section 10 adds 3, section 11 adds 3, section 12 adds 2 (3 until 2026-11-29) and section 13 adds 27. Sets added between those two dates are not listed in this file: for example the 11 shelf-removal keys of 2026-11-20, `BEUK:shelfremove`, are marked as drafts only in `client/index.html`.)
 
-## 3. The export screen: its groups and the proof (24 keys, 2026-11-23; the proof's link words changed 2026-11-24)
+## 3. The export screen: its groups and the proof (20 keys, 2026-11-23; 24 until 2026-11-29)
 
 **2026-11-29:** four of these keys are gone: `proof.note`, `proof.frame`, `proof.linkOff` and `proof.linkBack` were the
-scrolling frame's words, and the book viewer replaced the frame. Their entries are removed below; 20 keys remain
-in this section.
+scrolling frame's words, and the book viewer replaced the frame. Their entries, and the notes about them, are removed;
+20 keys remain in this section.
 
 Studio 2.0's export screen offers a proof of the whole book first and puts the formats in six groups
-(`studio/src/export/groups.ts`, `studio/src/export/Proof.tsx`). Its 24 keys are in `client/index.html` `UI_STRINGS`
-(the `BEUK:exportproof` block, `EXPORTPROOF_STRINGS`): 12 `expg.*` keys (each group's name and its one line) and 12 `proof.*` keys.
+(`studio/src/export/groups.ts`, `studio/src/export/Proof.tsx`). Its 20 keys are in `client/index.html` `UI_STRINGS`
+(the `BEUK:exportproof` block, `EXPORTPROOF_STRINGS`): 12 `expg.*` keys (each group's name and its one line) and 8 `proof.*` keys.
 English is the source. The 12 other languages below are drafts written by Claude: not approved, not read by a native speaker.
-
-Changed on 2026-11-24, when the proof's frame was given the studio's own origin (links inside the book work; links that leave it are stopped):
-
-- `proof.note`: its last sentence was "Links are switched off in this view." It now says links inside the book work and links that leave the book are off. All 12 drafts were reworded with it.
-- `proof.linkOff`: it used to say the book was shown again from its first page. It now says the link leaves the book, such links are off, and the reader is where they were. All 12 drafts were written again.
-- `proof.linkBack` is new (all 13 packs): the words for the one case where the book IS shown again from its first page (the frame left the book in a way nothing stopped).
 
 How the drafts were made:
 
 - The one placeholder (`{error}` in `proof.failed`) is kept byte for byte; `studio/test/export-proof-ui.test.tsx` checks it in every language.
 - Words follow the neighbouring 1.0 strings in each language: the shelf, the archive, the box set, beta readers, the submission
-  manuscript, trim size, the print check, and the name of "Standalone HTML" (`exp.htmlH`), which `proof.note` quotes.
+  manuscript, trim size and the print check.
 - The address form follows each language's shelf strings (for example *tú* in Spanish, *vous* in French, *Sie* in German, *u* in Dutch).
 - Quote marks follow each language's 1.0 strings.
 - No exclamation marks anywhere (a test checks it).
@@ -485,8 +479,6 @@ Points worth a look when you read them:
 
 - `expg.ebook` is the same letters as English in **it** and **pl** ("E-book (EPUB)"): the word is the same there.
 - `expg.archive` ("Archive and sharing"): **ru** says "Архив и доступ для читателей" (archive and access for readers), because a bare noun for "sharing" reads oddly there; **es** says "Archivo y compartir".
-- `proof.note` is the one long string. It says what the view is and where it differs from the EPUB (pages, the reader's own contents menu, typefaces) and what links do here. If the English changes, all 12 change.
-- `proof.linkOff` ends "You are still where you were." Each language says this in its own address form (**de** "Sie sind noch an derselben Stelle", **nl** "U bent nog waar u was", **ja** speaks of the place being read).
 - **de** uses the *Sie* form (the shelf strings do; the beta-reader strings in the 1.0 pack use *du*).
 - **ja** and **zh-Hans** call a section セクション / 章节; check them against the word you want for "section" there.
 
@@ -5210,16 +5202,16 @@ neighbouring hi/mr strings (no translation service or API was called): Hindi wit
 - **hi** हिन्दी: `यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।`
 - **mr** मराठी: `हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.`
 
-## 12. The keys in "See the whole book first" (3 keys, 2026-11-28)
+## 12. The keys in "See the whole book first" (2 keys, 2026-11-28; 3 until 2026-11-29)
 
 **2026-11-29:** `proof.progress` (the frame's progress bar) is gone with the frame; its entry is removed. The
 two `piv.live*` keys remain.
 
 Keyboard reading in the two views under Export → "See the whole book first" (V's "go", 2026-11-28; `client/index.html`
-`BEUK:proofkeys`, `studio/src/export/Proof.tsx`). Its 3 keys sit in `client/index.html` `UI_STRINGS`: the
+`BEUK:proofkeys`). Its 2 keys sit in `client/index.html` `UI_STRINGS`: the
 `BEUK:proofkeys` block (`PROOFKEYS_STRINGS`, English and the 12 packs beside it, right after the `BEUK:exportproof`
-block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `proof.linkBack`. **English is Claude's (the first
-from the brief, "Pages {a}–{b} of {n}"; the other two Claude's own), for V to confirm in the PR. All 14 other languages
+block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `proof.failed`. **English is Claude's (the first
+from the brief, "Pages {a}–{b} of {n}"; the other Claude's own), for V to confirm in the PR. All 14 other languages
 below are drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API
 was called.
 
@@ -5230,23 +5222,14 @@ What each one is:
   `{n}` the number of the book's last page. Never shown on screen.
 - `piv.livePage`: the same for a spread of one page (the first page, and a last page alone): the brief's one string
   would have said "Pages 1–1".
-- `proof.progress`: the name of the thin bar under the whole book on screen (a progress bar: a screen reader says this
-  name and the percentage). Never shown on screen.
-
 How the drafts were made:
 
 - `{a}`, `{b}` and `{n}` byte for byte, each once; the en dash as in each pack's `piv.pagesRange`, whose word for "pages"
   each draft reuses (with `piv.pageOne`'s for one page), and each pack's "of" from its `piv.spreadOf` (de, es, fr, it,
   nl, pl, pt, ru, ar, hi, mr). **tr**, **ja** and **zh-Hans** follow their own `piv.spreadOf` shapes ("{a} / {b}",
   "{a} / {b}", "共") rather than a word for "of".
-- `proof.progress`: the address form of each pack (*tú* es and it, *vous* fr, *Sie* de, the third-person verb pt, *u* nl,
-  *siz* tr, *вы* ru, Arabic second person, *आप* hi, *तुम्ही* mr); **pl** without a person ("Postęp w czytaniu książki",
-  "progress in reading the book"), **ja** and **zh-Hans** without a pronoun.
-
 Points worth a look:
 
-- **pl** `proof.progress` is a noun phrase ("reading progress"), not a question like the others.
-- **ru** `proof.progress` says "how much of the book you have gone through" (*Сколько книги вы уже прошли*).
 - **ar** `piv.livePage` says *الصفحة* (the page) where `piv.pageOne` says *صفحة* (a page): with "of {n}" the definite
   form reads better. The native reader decides.
 - **ja** repeats ページ ("{a}–{b} ページ / 全 {n} ページ"); a shorter "{a}–{b} / {n} ページ" is possible.

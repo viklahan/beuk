@@ -38,7 +38,8 @@ export type EbookSection = { id: string; title: string; kind: string; type: stri
  *  the multicol flow, whose columns (the pages) always run left to right. */
 export type EbookBook = { sections: EbookSection[]; css: string; lang: string; dir?: 'ltr' | 'rtl' };
 /** `ebookLater` / `printLater` build that half the first time it is wanted, when it is not given at once. */
-export type ViewerBook = { title: string; author: string; trimLabel: string; cover: string | null; print: PrintBook | null; ebook: EbookBook | null; ebookLater?: () => EbookBook | null; printLater?: () => { book: PrintBook; trimLabel: string } | null };
+export type ViewerBook = { title: string; author: string; trimLabel: string; cover: string | null; print: PrintBook | null; ebook: EbookBook | null; ebookLater?: () => EbookBook | null; printLater?: () => PrintLater | Promise<PrintLater> };
+type PrintLater = { book: PrintBook; trimLabel: string } | null;
 export type ViewerEnv = {
   t: (key: string, params?: Record<string, unknown>) => string;
   /** the studio's own Paper / Candlelight switch */
@@ -293,17 +294,24 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     place(slotL, 0, 0, NW, NH);
     place(slotR, NW, 0, NW, NH);
   }
+  /* the print half being made (it may wait for the book's faces and the across bake: re-review 2) */
+  let printComing: Promise<void> | null = null;
+  const adoptLater = (got: PrintLater) => {
+    if (!got || destroyed) return;
+    adoptPrint(got.book);
+    layoutPrint();
+    mount(cur);
+    if (got.trimLabel) bookName.textContent = byline() + ' · ' + got.trimLabel;
+  };
+  /** The print half, when it is here; else it is asked for (once) and null is returned meanwhile. */
   const needP = (): PrintBook | null => {
-    if (!PB && B.printLater) {
+    if (!PB && B.printLater && !printComing) {
       const make = B.printLater;
       B.printLater = undefined;
       const got = make();
-      if (got) {
-        adoptPrint(got.book);
-        layoutPrint();
-        mount(cur);
-        if (got.trimLabel) bookName.textContent = byline() + ' · ' + got.trimLabel;
-      }
+      if (got && typeof (got as Promise<PrintLater>).then === 'function') {
+        printComing = (got as Promise<PrintLater>).then(adoptLater, () => undefined).finally(() => { printComing = null; });
+      } else adoptLater(got as PrintLater);
     }
     return PB;
   };
@@ -1109,7 +1117,19 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   function setMode(m: ViewMode) {
     if (m === ui.mode) return;
     if (m === 'ebook' && !hasE) return;
-    if (m === 'print' && !needP()) return;
+    if (m === 'print' && !needP()) {
+      /* still being made: the e-book stays, says so, and print follows when it is here */
+      if (printComing) {
+        hint(t('proof.preparing'), 60000);
+        const waiting = printComing;
+        void waiting.then(() => {
+          if (destroyed || !PB) return;
+          hint('', 0);
+          setMode('print');
+        });
+      }
+      return;
+    }
     if (m === 'ebook') {
       let target: { ei: number; frac: number } | null = null;
       const sp = spreadPages(cur), pg = book.open ? (sp.rhs >= 0 ? sp.rhs : sp.lhs) : -1;

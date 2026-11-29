@@ -383,8 +383,26 @@ describe('fix round 1: a long book (I4)', () => {
     expect((modal.querySelectorAll('.bv-seg button')[0] as HTMLButtonElement).disabled).toBe(false);
     key('m');
     expect(made).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(0);
     expect(st()).toMatchObject({ mode: 'print', spreads: 7 });
     expect(modal.querySelector('.bv-bookname')!.textContent).toContain('6 × 9 in');
+  });
+
+  it('a switch to print waits for the print model (re-review 2: it waits for the faces and the across bake): the e-book stays, says it is preparing, then print', async () => {
+    const b = book();
+    let release: (v: { book: NonNullable<ViewerBook['print']>; trimLabel: string }) => void = () => undefined;
+    const made = vi.fn(() => new Promise<{ book: NonNullable<ViewerBook['print']>; trimLabel: string }>((r) => { release = r; }));
+    open({ ...b, print: null, printLater: made });
+    v!.setMode('ebook');
+    key('m');
+    key('m'); // a second press while it is being made asks for nothing more
+    expect(made).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(st().mode).toBe('ebook');
+    expect(modal.querySelector('.bv-hint')!.textContent).toBe(t('proof.preparing'));
+    release({ book: b.print!, trimLabel: '' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(st()).toMatchObject({ mode: 'print', spreads: 7 });
   });
 
   it('pages are not built ahead while the cover opens (they wait until nothing moves)', () => {
