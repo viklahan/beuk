@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import * as Y from 'yjs';
 import { BLOBS, bodyFragment, exportBook, importBook, insertSectionsAt, observeMetaKeys, sectionKeys, setMetaValue, getMetaValue, shaOfData } from '@book/editor/index.js';
 import { importToDevice, openGeneration, watchBook, type OpenBook } from '../src/book/store';
@@ -142,20 +143,33 @@ const G5_EXPECT: Record<string, number> = {
 };
 const g5 = (f: Files) => counts(f, /\bexportBook\(/g, ['studio/src/book/store.ts']);
 
-/** G6 (Task 8): the META map touched directly. A book value is read and written through the door (getMetaValue,
- *  setMetaValue, writeChanges; hooks.ts getMeta / setMeta / setMetaMany), so two writers' changes to one value merge.
- *  Allowed: exactly these lines (a multiset: an entry no longer hit is a red too). */
+/** G6 (Task 8; structural since fix round 1, R49): the META map touched directly. A book value is read and written
+ *  through the door (getMetaValue, setMetaValue, writeChanges; hooks.ts getMeta / setMeta / setMetaMany), so two
+ *  writers' changes to one value merge. Each file is parsed with the TypeScript compiler (comments are no code; a call
+ *  split over lines is one call). A reference to the map is `<x>.getMap(<name>)`, `<x>.share.get(<name>)` or
+ *  `<x>.get(<name>, <type>)`, where <name> is 'meta', META, or any constant or import alias bound to one of those.
+ *  Every binding initialised with a reference (or with another such binding) is an alias, resolved by scope, and every
+ *  later use of it is a touch. Each touch (a reference, or a use of an alias) is reported as `file: <its line>`;
+ *  allowed: exactly these lines (a multiset: an entry no longer hit is a red too). */
 const G6_ALLOW = [
   // ruling R4: the eight inside Task 9's flush ranges (export/state.ts exportFlush's three, each with its stored read;
-  // notebook.ts writeNotebook; sample.ts staleSweep). Task 9 rewrites those ranges and empties this part.
+  // notebook.ts writeNotebook; sample.ts staleSweep), with each use of their aliases. Task 9 rewrites those ranges and
+  // empties this part (the m.has reads and sample's `void m` are dead code kept only to hold R4's eight: review M-5).
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPlans
+  'studio/src/export/state.ts: for (const k of PLAN_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPlans
+  'studio/src/export/state.ts: } else if (m.has(k)) setMetaValue(y, k, undefined);',
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedStore
+  'studio/src/export/state.ts: for (const k of STORE_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushStore
+  'studio/src/export/state.ts: } else if (m.has(k)) setMetaValue(y, k, undefined);',
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPrint
+  'studio/src/export/state.ts: for (const k of PRINT_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
   'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPrint
+  'studio/src/export/state.ts: } else if (m.has(k)) setMetaValue(y, k, undefined);',
   "studio/src/notebook/notebook.ts: const cur = ydoc.getMap<unknown>(META).get('research');", // writeNotebook
   "studio/src/sample/sample.ts: const m = ydoc.getMap<unknown>('meta');", // staleSweep
+  'studio/src/sample/sample.ts: void m;',
   // no book value read or written: the store's own housekeeping of the spine (the empty-database check; the picture-gap
   // walk, which must see the stored names that getMetaValue fills in; the collect trigger's transaction filter) and the
   // preview's transaction filter (is a changed type under META)
@@ -163,8 +177,117 @@ const G6_ALLOW = [
   'studio/src/book/store.ts: for (const [key, v] of spine.getMap<unknown>(META).entries()) {',
   'studio/src/book/store.ts: if (this.stale || this.closed || !tr.local || tr.origin === BLOB_ORIGIN || !changesValues(tr, this.ydoc.getMap(META))) return;',
   'studio/src/preview/preview.ts: const meta = ydoc.getMap(META);',
+  'studio/src/preview/preview.ts: while (x !== meta && x._item) x = x._item.parent as Y.AbstractType<unknown>;',
+  'studio/src/preview/preview.ts: if (x === meta) return true;',
 ];
-const g6 = (f: Files) => hits(f, META_GET).sort();
+
+/** The touches of the META map in one source file (see G6), each as `name: <line, trimmed>`. Memoised by the file's
+ *  text (the mutation tests change one file at a time). A file that never names META or 'meta' touches nothing. */
+const touchCache = new Map<string, string[]>();
+function metaTouches(name: string, text: string): string[] {
+  if (!/\bMETA\b|['"`]meta['"`]/.test(text)) return [];
+  const key = name + '|' + text;
+  const hit = touchCache.get(key);
+  if (hit) return hit;
+  const got = metaTouchesParsed(name, text);
+  touchCache.set(key, got);
+  return got;
+}
+function metaTouchesParsed(name: string, text: string): string[] {
+  const sf = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, name.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const lines = code(text).split('\n'); // (a line's text without its comments)
+  const lineOf = (n: ts.Node) => `${name}: ${lines[sf.getLineAndCharacterOfPosition(n.getStart(sf)).line]!.trim()}`;
+  const strip = (e: ts.Expression): ts.Expression => {
+    while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e) || ts.isSatisfiesExpression(e) || ts.isTypeAssertionExpression(e)) e = e.expression;
+    return e;
+  };
+  // the names bound to the map's name: META itself, `import { META as X }`, `const X = META | 'meta' | <such a name>`
+  const names = new Set<string>(['META']);
+  const visitAll = (fn: (n: ts.Node) => void) => {
+    const go = (n: ts.Node): void => {
+      fn(n);
+      ts.forEachChild(n, go);
+    };
+    go(sf);
+  };
+  visitAll((n) => {
+    if (ts.isImportSpecifier(n) && (n.propertyName ?? n.name).text === 'META') names.add(n.name.text);
+  });
+  const isName = (e: ts.Expression | undefined): boolean => {
+    if (!e) return false;
+    e = strip(e);
+    if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text === 'meta';
+    return ts.isIdentifier(e) && names.has(e.text);
+  };
+  for (let grew = true; grew; ) {
+    grew = false;
+    visitAll((n) => {
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && !names.has(n.name.text) && isName(n.initializer)) {
+        names.add(n.name.text);
+        grew = true;
+      }
+    });
+  }
+  const isRef = (e: ts.Node): e is ts.CallExpression => {
+    if (!ts.isCallExpression(e) || !ts.isPropertyAccessExpression(e.expression)) return false;
+    const m = e.expression.name.text, on = strip(e.expression.expression);
+    if (m === 'getMap') return isName(e.arguments[0]);
+    if (m === 'get') return isName(e.arguments[0]) && (e.arguments.length >= 2 || (ts.isPropertyAccessExpression(on) && on.name.text === 'share'));
+    return false;
+  };
+  // the declaration a name resolves to: the nearest enclosing scope that declares it
+  const scopeDecl = (scope: ts.Node, id: string): ts.Node | null => {
+    let found: ts.Node | null = null;
+    const look = (n: ts.Node): void => {
+      if (found) return;
+      if ((ts.isVariableDeclaration(n) || ts.isParameter(n)) && ts.isIdentifier(n.name) && n.name.text === id) found = n;
+      else if (n !== scope && (ts.isFunctionLike(n) || ts.isBlock(n) || ts.isClassLike(n))) return; // an inner scope's own
+      ts.forEachChild(n, look);
+    };
+    if (ts.isFunctionLike(scope)) scope.parameters.forEach(look);
+    ts.forEachChild(scope, look);
+    return found;
+  };
+  const declOf = (id: ts.Identifier): ts.Node | null => {
+    for (let p: ts.Node | undefined = id.parent; p; p = p.parent) {
+      if (ts.isSourceFile(p) || ts.isBlock(p) || ts.isFunctionLike(p) || ts.isForStatement(p) || ts.isForOfStatement(p) || ts.isForInStatement(p) || ts.isCaseBlock(p)) {
+        const d = scopeDecl(p, id.text);
+        if (d) return d;
+      }
+    }
+    return null;
+  };
+  const aliases = new Set<ts.Node>();
+  const isAliasUse = (e: ts.Expression): boolean => {
+    e = strip(e);
+    if (!ts.isIdentifier(e) || !aliases.size) return false;
+    const d = declOf(e);
+    return !!d && aliases.has(d);
+  };
+  for (let grew = true; grew; ) {
+    grew = false;
+    visitAll((n) => {
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && !aliases.has(n)) {
+        const init = strip(n.initializer);
+        if (isRef(init) || isAliasUse(init)) {
+          aliases.add(n);
+          grew = true;
+        }
+      }
+    });
+  }
+  const aliasNames = new Set([...aliases].map((d) => ((d as ts.VariableDeclaration).name as ts.Identifier).text));
+  const out: string[] = [];
+  visitAll((n) => {
+    if (isRef(n)) out.push(lineOf(n));
+    else if (ts.isIdentifier(n) && aliasNames.has(n.text) && !(ts.isVariableDeclaration(n.parent) && n.parent.name === n) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n)) {
+      const d = declOf(n);
+      if (d && aliases.has(d)) out.push(lineOf(n));
+    }
+  });
+  return out;
+}
+const g6 = (f: Files) => [...f].flatMap(([name, text]) => metaTouches(name, text)).sort();
 
 describe('the guards: no studio source reaches a body or the book the old way', () => {
   const F = sources();
@@ -226,11 +349,54 @@ describe("the guards' mutations (R36): each variant the review found, injected, 
     ["G6 getMap<unknown>('meta').set", (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "ydoc.getMap<unknown>('meta').set('audio', {});"],
     ['G6 getMap(META).has', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "if (y.getMap(META).has('bible')) void 0;"],
     ['G6 getMap(META).delete', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), 'y.getMap( META ).delete(k);'],
+    // R49: the review's variants (task-8-review.md I-3)
+    ['G6 a getMap call split over lines', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), `const v = ydoc
+  .getMap(
+    META,
+  )
+  .get('images');`],
+    ["G6 ydoc.get('meta', Y.Map)", (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "ydoc.get('meta', Y.Map).set('x', 1);"],
+    ["G6 ydoc.share.get('meta')", (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "const sh = ydoc.share.get('meta');"],
+    ['G6 a renamed constant', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), `const NAME = META;
+const v2 = ydoc.getMap(NAME);`],
+    ["G6 a renamed 'meta' string", (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), `const KEY = 'meta';
+const v3 = ydoc.getMap<unknown>(KEY);`],
+    ['G6 an import alias of META', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), `import { META as M0 } from '@book/editor/index.js';
+void ydoc.getMap(M0).size;`],
+    ['G6 an alias of an alias, written through', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), `function f9(ydoc: Y.Doc) {
+  const a1 = ydoc.getMap(META);
+  const a2 = a1;
+  a2.delete('x');
+}`],
   ];
   it('the unmutated sources are green on every guard', () => {
     expect([g1(F), g2Marker(F), g2Walk(F), g3(F), g4(F)].every((x) => x.length === 0)).toBe(true);
     expect(g5(F)).toEqual(G5_EXPECT);
     expect(g6(F)).toEqual([...G6_ALLOW].sort());
+  });
+  it("R49: a raw write through an allowed alias turns G6 red (the review's flushPlans probe, storedPlans, sample's alias)", () => {
+    const allow = JSON.stringify([...G6_ALLOW].sort());
+    const st = 'studio/src/export/state.ts', sm = 'studio/src/sample/sample.ts';
+    const with1 = (file: string, from: string, to: string): Files => {
+      const t0 = F.get(file)!;
+      expect(t0.includes(from), from).toBe(true);
+      return new Map([...F, [file, t0.replace(from, to)]]);
+    };
+    // the very line this task removed, put back in flushPlans
+    expect(JSON.stringify(g6(with1(st, '} else if (m.has(k)) setMetaValue(y, k, undefined);', '} else if (m.has(k)) m.delete(k);')))).not.toBe(allow);
+    // a write added through storedPlans' alias
+    expect(JSON.stringify(g6(with1(st, '  const out: Stored = {};', `  const out: Stored = {};
+  m.set('audio', {});`)))).not.toBe(allow);
+    // a write through sample.ts's alias in place of its `void m`
+    expect(JSON.stringify(g6(with1(sm, 'void m;', "m.set('cover', {});")))).not.toBe(allow);
+    // a comment naming the pattern is no use of it
+    expect(JSON.stringify(g6(with1(sm, 'void m;', 'void m; // ydoc.getMap(META).set(k, v)')))).toBe(allow);
+    // another binding named `m` elsewhere in the file is not the alias
+    expect(JSON.stringify(g6(new Map([...F, [sm, F.get(sm)! + `
+export function other9(m: Map<string, number>) {
+  m.set("x", 1);
+}
+`]])))).toBe(allow);
   });
   it('a META read moved out of an allowlisted line, or a second one added there, turns G6 red', () => {
     const nb = 'studio/src/notebook/notebook.ts';
