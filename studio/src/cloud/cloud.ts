@@ -571,28 +571,62 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
   watched = { ydoc, off: watchBook(ydoc, onUpdate) };
 }
 
-/* ---- R38: 1.0 compares the shelf's copy with the desk only when the desk is whole ---- */
+/* ---- R38 / R40: 1.0 compares the shelf's copy with the desk only when the desk is whole ---- */
 
-/** How long a shelf book's answer is held for a chapter on its way before it is let through (a body that never
- *  arrives: the compare then meets the display serialization, R35b, and takes its "not the same" path). */
-export const SHELF_HOLD_MS = 30 * 60_000;
-const isShelfBook = (input: unknown): boolean => {
-  const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input && typeof input === 'object' && 'url' in input ? String((input as { url: unknown }).url) : '';
-  return /\/api\/manuscripts(\/|\?|$)/.test(u);
-};
-/** 1.0's cloud transport (its apiFetchReal `fetch`): the page's fetch, at call time; an answer about a shelf book
- *  (GET, PUT, POST /api/manuscripts…) is held while a chapter's text has not arrived in this tab, and handed on once it
- *  has. Every 1.0 comparison of the shelf's copy with the desk (the 409 answer, the reconnect flush, the sign-in
- *  reconcile) runs right after such an answer, so it always reads the whole book: no conflict notice from a desk that
- *  only lacks a chapter on its way. The request itself goes at once. */
-async function shelfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const res = await globalThis.fetch(input, init);
-  if (!isShelfBook(input) || !deskNotArrived()) return res;
+const urlOf = (input: unknown): string =>
+  typeof input === 'string' ? input : input instanceof URL ? input.href : input && typeof input === 'object' && 'url' in input ? String((input as { url: unknown }).url) : '';
+/** The desk book's own shelf id: the link 1.0 holds, else the one this device stored beside the book (the sign-in
+ *  reconcile reads that one before it sets cloud.linkedId). */
+function deskShelfId(): string | null {
+  if (cloudFacts.linkedId) return String(cloudFacts.linkedId);
+  const l = storedLink(deskBookId());
+  return l && l.linkedId ? l.linkedId : null;
+}
+/** R40: is this answer one 1.0 COMPARES with the desk? Exactly two kinds: a save's 409 / 428 (cloudSaveRun compares the
+ *  shelf copy it carries), and the GET of the desk book's own shelf copy (the reconnect flush and the sign-in reconcile
+ *  compare it). Every other answer — a save's 200, the first save's 201, the shelf list, another book opened, a
+ *  removal — is bookkeeping, and passes straight through. (Opening the desk book's own shelf copy is the same GET as the
+ *  two compares, and waits with them: the one open that does.) */
+export function comparedShelfAnswer(input: unknown, init: { method?: string } | undefined, status: number): boolean {
+  const m = /\/api\/manuscripts(?:\/([^/?#]+))?(?:[?#]|$)/.exec(urlOf(input));
+  if (!m) return false;
+  const method = (init?.method || 'GET').toUpperCase();
+  if ((method === 'PUT' || method === 'POST') && (status === 409 || status === 428)) return true;
+  if (method !== 'GET' || !m[1]) return false;
+  const id = deskShelfId();
+  return id !== null && decodeURIComponent(m[1]) === id;
+}
+
+/** After this long holding a compared answer for a chapter on its way, the writer is told, once, quietly (a toast,
+ *  closable): the comparison waits for that chapter, and runs when it arrives. */
+export const COMPARE_WAIT_SAY_MS = 5000;
+/** Settles when every chapter's text has arrived on this desk, or the desk holds another book (or none). */
+function untilWholeDesk(): Promise<void> {
+  const y0 = cloudUi.ydoc();
   const t0 = Date.now();
-  await new Promise<void>((resolve) => {
-    const poll = () => (!deskNotArrived() || Date.now() - t0 > SHELF_HOLD_MS ? resolve() : void setTimeout(poll, 100));
+  let said = false;
+  return new Promise<void>((resolve) => {
+    const poll = () => {
+      if (!deskNotArrived() || cloudUi.ydoc() !== y0) return resolve();
+      if (!said && Date.now() - t0 >= COMPARE_WAIT_SAY_MS) {
+        said = true;
+        const what = arrivingWhat(y0, closureT());
+        if (what !== null) pageToast.fn(closureT()('next.compareWaits', { what }), 'cloud');
+      }
+      setTimeout(poll, 100);
+    };
     poll();
   });
+}
+/** 1.0's cloud transport (its apiFetchReal `fetch`): the page's fetch, at call time. The request always goes at once,
+ *  and every answer comes back at once — except an answer 1.0 compares with the desk (comparedShelfAnswer) while a
+ *  chapter's text has not arrived in this tab: that one is handed on when the chapter has arrived, so the comparison
+ *  always reads the whole book (no conflict notice from a desk that only lacks a chapter on its way). A chapter that
+ *  never arrives: no comparison runs at all; the quiet note says it waits; nothing blocks or covers the studio. */
+async function shelfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const res = await globalThis.fetch(input, init);
+  if (!deskNotArrived() || !comparedShelfAnswer(input, init, res.status)) return res;
+  await untilWholeDesk();
   return res;
 }
 

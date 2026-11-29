@@ -7,7 +7,7 @@ import meta from '../src/generated/strings-meta.json';
 import markup from '../src/generated/cloud-markup.json';
 import { cloudFacts, loadClosure, pageToast, resetCloudFacts, setClosureLang, setClosureT } from '../src/closure/index';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
-import { betaJumpInStudio, bootCloud, cloudReset, cloudSeam, cloudUi, deskChanged, deskSerialize, loadCloud, LINKS_KEY, storedLink, type CloudClosure } from '../src/cloud/cloud';
+import { COMPARE_WAIT_SAY_MS, comparedShelfAnswer, betaJumpInStudio, bootCloud, cloudReset, cloudSeam, cloudUi, deskChanged, deskSerialize, loadCloud, LINKS_KEY, storedLink, type CloudClosure } from '../src/cloud/cloud';
 import { fixtures } from './fixtures';
 import { browser, startShelf, type Shelf } from './cloud-server';
 
@@ -269,6 +269,106 @@ describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and 
     attachBody(y, onItsWay!.key, arrived);
     for (let i = 0; i < 40 && !cloudFacts.conflict; i++) await tick(100);
     expect(cloudFacts.conflict).not.toBe(null);
+  }, 30_000);
+
+  /** Run `fn` with the chapter put on its way at the first request `when` matches (after saveMustWait let it go). */
+  function arrivalAt(y: Y.Doc, when: (init?: RequestInit) => boolean): { got: () => { key: string; body: Y.Doc } | null } {
+    let onItsWay: { key: string; body: Y.Doc } | null = null;
+    const inner = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!onItsWay && when(init)) onItsWay = chapterOnItsWay(y);
+      return inner(input, init);
+    }) as typeof fetch;
+    return { got: () => onItsWay };
+  }
+  const arrive = (y: Y.Doc, w: { key: string; body: Y.Doc }) => {
+    const d = new Y.Doc();
+    Y.applyUpdate(d, Y.encodeStateAsUpdate(w.body));
+    attachBody(y, w.key, d);
+  };
+
+  it('R40: exactly the answers 1.0 compares are held (a 409 / 428, the GET of the desk book\'s own shelf copy)', async () => {
+    const { id } = await linked(SALT());
+    const M = '/api/manuscripts';
+    expect(comparedShelfAnswer(M + '/' + id, { method: 'PUT' }, 409)).toBe(true);
+    expect(comparedShelfAnswer(M + '/' + id, { method: 'PUT' }, 428)).toBe(true);
+    expect(comparedShelfAnswer(M, { method: 'POST' }, 409)).toBe(true);
+    expect(comparedShelfAnswer(M + '/' + id, undefined, 200)).toBe(true); // the reconnect / sign-in GET
+    expect(comparedShelfAnswer(M + '/' + id, { method: 'PUT' }, 200)).toBe(false); // a save's answer
+    expect(comparedShelfAnswer(M, { method: 'POST' }, 201)).toBe(false); // the first save's answer
+    expect(comparedShelfAnswer(M, undefined, 200)).toBe(false); // the shelf list
+    expect(comparedShelfAnswer(M + '/another-book', undefined, 200)).toBe(false); // another book opened
+    expect(comparedShelfAnswer(M + '/' + id, { method: 'DELETE' }, 200)).toBe(false); // a removal
+    expect(comparedShelfAnswer('/api/pictures/abc', undefined, 200)).toBe(false);
+  }, 30_000);
+
+  it("R40: a save's 200 during the arrival window passes at once (the revision taken), and the next save is no 409", async () => {
+    const { y } = await linked(SALT());
+    const rev0 = cloudFacts.baseRevision as number;
+    const a = arrivalAt(y, (init) => init?.method === 'PUT');
+    edit(y, 'Edited, the chapter coming during the save');
+    for (let i = 0; i < 60 && cloudFacts.baseRevision === rev0; i++) await tick(100);
+    expect(a.got()).not.toBe(null); // the window was open while the answer came
+    expect(cloudFacts.baseRevision).toBe(rev0 + 1);
+    arrive(y, a.got()!);
+    edit(y, 'Edited again, the chapter here');
+    for (let i = 0; i < 60 && (cloudFacts.baseRevision as number) < rev0 + 2; i++) await tick(100);
+    expect(cloudFacts.baseRevision).toBe(rev0 + 2);
+    expect(cloudFacts.conflict).toBe(null);
+  }, 30_000);
+
+  it("R40: the first save's 201 during the arrival window passes at once: its shelf id is kept, the next save is a PUT to it (no second copy)", async () => {
+    desk(SALT());
+    await bootCloud();
+    await signUp();
+    const y = cloudUi.ydoc()!;
+    const a = arrivalAt(y, (init) => init?.method === 'POST');
+    await cm.api.cloudBringBook();
+    expect(a.got()).not.toBe(null);
+    expect(cloudFacts.linkState).toBe('linked');
+    const id = cloudFacts.linkedId!;
+    expect(id).toBeTruthy();
+    arrive(y, a.got()!);
+    edit(y, 'After the first save');
+    for (let i = 0; i < 60 && !writes().some((w) => w.method === 'PUT'); i++) await tick(100);
+    expect(writes().filter((w) => w.method === 'POST' && w.path === '/api/manuscripts').length).toBe(1);
+    expect(writes().filter((w) => w.method === 'PUT').map((w) => w.path)).toEqual(['/api/manuscripts/' + id]);
+  }, 30_000);
+
+  it('R40: the shelf list and opening another shelf book are never held during the arrival window', async () => {
+    const { y } = await linked(SALT());
+    const other = await postBook(READS());
+    chapterOnItsWay(y);
+    const t0 = Date.now();
+    await cm.api.cloudLoadShelf();
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect((cloudFacts.shelf as Rec[]).some((m) => m.id === other)).toBe(true);
+    const keepConfirm = cloudUi.confirm;
+    cloudUi.confirm = async () => true; // 1.0's shelf guard asks first (the desk holds writing not on the shelf): replace
+    const t1 = Date.now();
+    try {
+      await cm.api.cloudOpenBook(other);
+    } finally {
+      cloudUi.confirm = keepConfirm;
+    }
+    expect(Date.now() - t1).toBeLessThan(3000);
+    for (let i = 0; i < 30 && !replaces.length; i++) await tick(100); // (applyBookDoc's new generation opens async)
+    expect(replaces.length).toBe(1); // the other book arrived on the desk
+    expect(((replaces[0]!.meta as Rec).bookId)).toBe(idOf(READS()));
+  }, 30_000);
+
+  it('R40: a chapter that never arrives: the held 409 is never compared — a quiet note says it waits, no conflict notice', async () => {
+    const { y, id } = await linked(SALT());
+    const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title: 'Elsewhere', doc: READS() }) });
+    expect(r0.status).toBe(200);
+    const a = arrivalAt(y, (init) => init?.method === 'PUT');
+    edit(y, 'Edited before the chapter came');
+    for (let i = 0; i < 60 && !a.got(); i++) await tick(100);
+    expect(a.got()).not.toBe(null);
+    await tick(COMPARE_WAIT_SAY_MS + 1200);
+    expect(toasts).toContain(t('next.compareWaits', { what: 'On Its Way' }));
+    expect(cloudFacts.conflict).toBe(null);
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(false);
   }, 30_000);
 
   it("R15: a save while a held picture's bytes are missing waits (never a name-only picture), then goes once they are back", async () => {
