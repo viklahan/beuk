@@ -1513,6 +1513,7 @@
       .piv-zoomseg { min-width: 196px; }
       .piv-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
       .piv-stage { flex: 1; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 14px; }
+      .piv-stage.piv-autofocus:focus-visible { outline: none; } /* BEUK:proofkeys — the view's own focus on its spreads draws no ring (pivFocusStage) */
       .piv-box { position: relative; margin: 0 auto; }
       .piv-spread { position: absolute; left: 0; top: 0; display: flex; transform-origin: top left; }
       .piv-spread.stacked { flex-direction: column; align-items: center; }
@@ -56486,12 +56487,13 @@
         $("modalPrint").classList.remove("open");
         $("modalPrintView").classList.add("open");
         piv.spread = 0;
-        if ($("pivLive")) $("pivLive").textContent = ""; /* BEUK:proofkeys — nothing said until a page is turned */
+        clearTimeout(piv.sayTimer); piv.sayTimer = null; /* BEUK:proofkeys — nothing said until a page is turned */
+        if ($("pivLive")) $("pivLive").textContent = "";
         /* BEUK:proofkeys — the focus goes to the spreads, not to the first
            button (Space there would press Full screen or Close): the keys
            turn the pages at once. The button that opened the view is in the
            export screen this closes, where the focus could not stay. */
-        { const st = $("pivStage"); if (st && st.focus) { try { st.focus({ preventScroll: true }); } catch (e) { /* not focusable here */ } } }
+        pivFocusStage();
         piv.model = buildPrintViewModel();
         pivSyncChrome();
         renderPrintView();
@@ -56508,19 +56510,44 @@
          The spread is clamped to the book, laid out, and the pages now shown
          are said to a screen reader in the polite live region (#pivLive):
          "Pages 4–5 of 212", or "Page 1 of 212" for a spread of one page. The
-         counter is not live: it is rewritten by every lay-out (a trim, the
-         guides, a resize), which a reader did not ask to hear. */
+         page turns at once; the words wait until the turning has settled
+         (PIV_SAY_MS after the last turn), so a held key and its repeats are
+         said once, the spread it stopped on, never a queue of every spread
+         it passed. The counter is not live: it is rewritten by every lay-out
+         (a trim, the guides, a resize), which a reader did not ask to hear. */
+      const PIV_SAY_MS = 300;
       function pivTurnTo(n) {
         const model = piv.model; if (!model) return;
         piv.spread = Math.max(0, Math.min(model.spreads - 1, n));
         renderPrintView();
-        const live = $("pivLive"); if (!live) return;
+        clearTimeout(piv.sayTimer);
+        piv.sayTimer = setTimeout(pivSay, PIV_SAY_MS);
+      }
+      function pivSay() {
+        piv.sayTimer = null;
+        const live = $("pivLive"), model = piv.model, view = $("modalPrintView");
+        if (!live || !model || !view || !view.classList.contains("open")) return; /* closed meanwhile: nothing said */
         if (!model.pages.length) { live.textContent = ""; return; }
         const pr = pivSpreadPages(model, piv.spread);
         const first = pr.left || pr.right, last = pr.right || pr.left;
         const total = model.pages[model.pages.length - 1].n;
         live.textContent = first === last ? t("piv.livePage", { a: first.n, n: total }) : t("piv.livePages", { a: first.n, b: last.n, n: total });
       }
+      /* The view's own focus on its spreads (as it opens, and after a
+         pointer click on Previous/Next, so Space and Shift+Space are the
+         keys' again, not that button's). It is the view's focus, not the
+         writer's: no ring for it (piv-autofocus, until the stage loses the
+         focus); measured in Chromium, a focus set by script after a key
+         press matches :focus-visible and drew 1.0's ring round the whole
+         stage. The stage is not in the Tab order (tabindex -1). */
+      function pivFocusStage() {
+        const st = $("pivStage"); if (!st || !st.focus) return;
+        if (st.classList) st.classList.add("piv-autofocus");
+        try { st.focus({ preventScroll: true }); } catch (e) { /* not focusable here */ }
+      }
+      /* A click on Previous/Next: detail is the pointer's click count, 0
+         when Enter or Space pressed the button (the focus stays there). */
+      function pivAfterButton(e) { if (e && e.detail > 0) pivFocusStage(); }
       /* The keys a reader of printed books expects, while this view is the
          top dialog: → PageDown Space the next spread, ← PageUp Shift+Space
          the previous, Home the first, End the last. The arrows follow the
@@ -56544,6 +56571,12 @@
         const at = e.target && e.target.nodeType === 1 ? e.target : document.activeElement;
         if (at && at !== document.body && at !== document.documentElement && !view.contains(at)) return;
         if (fsTyping(at) || fsTyping(document.activeElement)) return;
+        /* Pages bigger than the stage (Actual size, or the stacked phone
+           column): these keys are the browser's own scrolling of it, as
+           before; they turn spreads only when the spread fits (a pixel of
+           rounding is not an overflow). */
+        const st = $("pivStage");
+        if (st && (st.scrollWidth > st.clientWidth + 1 || st.scrollHeight > st.clientHeight + 1)) return;
         let to = null;
         if (e.key === " " || e.key === "Spacebar") {
           if (at && at.closest && at.closest("button, a[href], summary, [role='button'], [role='switch']")) return;
@@ -56586,8 +56619,9 @@
         $("tglPivGuides").addEventListener("click", () => { piv.guides = !piv.guides; $("tglPivGuides").setAttribute("aria-pressed", String(!!piv.guides)); renderPrintView(); });
         $("pivZoomFit").addEventListener("click", () => { piv.zoom = "fit"; pivSyncChrome(); renderPrintView(); });
         $("pivZoomActual").addEventListener("click", () => { piv.zoom = "actual"; pivSyncChrome(); renderPrintView(); });
-        $("btnPivPrev").addEventListener("click", () => pivTurnTo(piv.spread - 1)); /* BEUK:proofkeys — the keys' own function */
-        $("btnPivNext").addEventListener("click", () => pivTurnTo(piv.spread + 1));
+        $("btnPivPrev").addEventListener("click", (e) => { pivTurnTo(piv.spread - 1); pivAfterButton(e); }); /* BEUK:proofkeys — the keys' own function */
+        $("btnPivNext").addEventListener("click", (e) => { pivTurnTo(piv.spread + 1); pivAfterButton(e); });
+        $("pivStage").addEventListener("blur", () => $("pivStage").classList.remove("piv-autofocus")); /* BEUK:proofkeys — the quiet focus ends */
         window.addEventListener("keydown", pivKey); /* BEUK:proofkeys (on the window, as the resize below: the studio's print module records its window listeners and replaces them when it wires again) */
         let pivRsz = null;
         window.addEventListener("resize", () => {

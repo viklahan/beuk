@@ -46,7 +46,8 @@ import { exportRun } from './state';
        heading of the section they are reading next to it: the standalone page's own words, the first h1 of each
        section.book-section (chapter-title, part-title, toc-title, tp-title: sectionHtml's headings), the last one
        above the top third of the frame (at the very bottom: the last one in sight). Measured once a frame at most
-       while it scrolls, with a binary search over those headings; the dialog redraws only when the bar's tenth of a
+       while it scrolls, when the frame is resized, and when the book itself grows after it arrived (a ResizeObserver
+       on its <body>: a late typeface or picture), with a binary search over those headings; the dialog redraws only when the bar's tenth of a
        percent or the heading changes.
    - "Turn the print pages" is 1.0's own Print Interior View: a click on 1.0's #btnOpenSpreads, nothing new. 1.0 closes
      the export screen as the view opens (openPrintInteriorView), and that is unchanged; when the view opened from here
@@ -207,8 +208,12 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
       }
     };
     /* ---- where the reader is ---- */
+    let grows: ResizeObserver | null = null;
     const measure = () => {
-      if (!book.defaultView) return; // this book has left the dialog
+      if (!book.defaultView) {
+        grows?.disconnect(); // this book has left the dialog
+        return;
+      }
       const el = scroller();
       const h = el.clientHeight;
       const max = el.scrollHeight - h;
@@ -239,6 +244,16 @@ export function ExportProof({ onBack }: { onBack: () => void }) {
     };
     book.addEventListener('scroll', later, { passive: true });
     book.defaultView?.addEventListener('resize', later);
+    // the book growing after it arrived (a typeface or a picture landing late): this page's ResizeObserver on the
+    // frame's <body> (measured, Chromium headless: it fires when the frame's content grows, the frame running no script)
+    if (typeof ResizeObserver === 'function' && book.body) {
+      try {
+        grows = new ResizeObserver(later);
+        grows.observe(book.body);
+      } catch {
+        grows = null;
+      }
+    }
     // Escape with the focus in the book: the dialog stack's own listener is on this page's document and never hears it.
     // The reading keys are heard here too (see the header).
     book.addEventListener('keydown', (e) => {

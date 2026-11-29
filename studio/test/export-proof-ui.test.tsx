@@ -442,6 +442,8 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     const n = m.pages[m.pages.length - 1]!.n;
     return first === last ? t('piv.livePage', { a: first.n, n }) : t('piv.livePages', { a: first.n, b: last.n, n });
   }
+  /** The live region speaks once the turning has settled (300 ms after the last turn): wait past that. */
+  const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 380)));
   async function printViewOf(doc: Rec) {
     await studioWith(doc);
     await openExport();
@@ -465,19 +467,23 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     ] as const) {
       expect(await press(key, o), key).toBe(true);
       expect(spreadNow(), `${key} ${JSON.stringify(o)}`).toBe(want);
+      await settle();
       expect($('pivLive').textContent, key).toBe(await liveWanted());
     }
     expect($('pivLive').textContent).toMatch(/^Page 1 of \d+$/);
     await press('End');
+    await settle();
     expect($('pivLive').textContent).toMatch(/^Pages? \d+(–\d+)? of \d+$/);
     // the buttons are the same function: they turn and are said the same way
     await press('Home');
     await click($('btnPivNext'));
     expect(spreadNow()).toBe(2);
+    await settle();
     expect($('pivLive').textContent).toBe(await liveWanted());
     expect($('pivLive').textContent).toMatch(/^Pages \d+–\d+ of \d+$/);
     await click($('btnPivPrev'));
     expect(spreadNow()).toBe(1);
+    await settle();
     expect($('pivLive').textContent).toBe(await liveWanted());
     // keys that are not the reader's are left alone
     for (const k of ['a', 'Enter', 'ArrowDown', 'ArrowUp', 'Tab']) expect(await press(k), k).toBe(false);
@@ -542,6 +548,91 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect($('pivCounter').textContent).toBe(before);
   });
 
+  it('Turn the print pages: ten fast turns (a held key, its repeats) turn ten spreads at once and are said once, the settled spread', async () => {
+    await printViewOf(LANTERN());
+    const N = spreadsAll();
+    expect(N).toBeGreaterThanOrEqual(10);
+    const said: string[] = [];
+    const mo = new MutationObserver(() => said.push($('pivLive').textContent ?? ''));
+    mo.observe($('pivLive'), { childList: true, characterData: true, subtree: true });
+    try {
+      // a held →: the first press, then the keyboard's repeats
+      expect(await press('ArrowRight', {}, document.body)).toBe(true);
+      for (let i = 0; i < 9; i++) await act(async () => void fireEvent.keyDown(document.body, { key: 'ArrowRight', repeat: true }));
+      expect(spreadNow()).toBe(Math.min(11, N)); // the turning is at once (ten turns from the first spread; the last book spread at most)
+      expect(said).toEqual([]); // nothing said while it turns
+      await settle();
+      expect(said).toEqual([await liveWanted()]);
+      // the buttons, pressed quickly, the same
+      for (let i = 0; i < 5; i++) await click($('btnPivPrev'));
+      expect(spreadNow()).toBe(Math.min(11, N) - 5);
+      expect(said.length).toBe(1);
+      await settle();
+      expect(said).toEqual([said[0], await liveWanted()]);
+      // closed before it settles: nothing is said into the closed view, and the next opening starts silent
+      await press('ArrowRight', {}, document.body);
+      await click($('btnClosePrintView'));
+      await settle();
+      expect(said.length).toBe(2);
+    } finally {
+      mo.disconnect();
+    }
+  });
+
+  it('Turn the print pages: a pointer click on Previous or Next gives the focus back to the spreads (Shift+Space then goes back); a keyboard press keeps it on the button', async () => {
+    await printViewOf(LANTERN());
+    // a pointer click (detail 1): the turn, then the focus on the spreads, quietly (no ring for this focus)
+    await act(async () => void fireEvent.click($('btnPivNext'), { detail: 1 }));
+    expect(spreadNow()).toBe(2);
+    expect(document.activeElement).toBe($('pivStage'));
+    expect($('pivStage').classList.contains('piv-autofocus')).toBe(true);
+    expect(await press(' ', { shiftKey: true })).toBe(true);
+    expect(spreadNow()).toBe(1);
+    await act(async () => void fireEvent.click($('btnPivNext'), { detail: 1 }));
+    await act(async () => void fireEvent.click($('btnPivPrev'), { detail: 1 }));
+    expect(spreadNow()).toBe(1);
+    expect(document.activeElement).toBe($('pivStage'));
+    // a keyboard press of the button (Enter or Space: a click with detail 0) leaves the focus where the writer put it
+    await act(async () => void $('btnPivNext').focus());
+    expect($('pivStage').classList.contains('piv-autofocus')).toBe(false); // the quiet focus is over once the stage loses it
+    await act(async () => void fireEvent.click($('btnPivNext'), { detail: 0 }));
+    expect(spreadNow()).toBe(2);
+    expect(document.activeElement).toBe($('btnPivNext'));
+  });
+
+  it('Turn the print pages: the focus as the view opens is on the spreads without a ring (that focus is the view\'s, not the writer\'s); the stylesheet takes the ring off only then', async () => {
+    await printViewOf(LANTERN());
+    expect($('pivStage').classList.contains('piv-autofocus')).toBe(true);
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n') + readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'index.html'), 'utf8');
+    expect(css).toContain('.piv-stage.piv-autofocus:focus-visible { outline: none; }');
+  });
+
+  it('Turn the print pages: when the pages are bigger than the stage (Actual size), the keys are the browser\'s own scrolling; when they fit, they turn', async () => {
+    await printViewOf(LANTERN());
+    const st = $('pivStage');
+    const size = (sw: number, cw: number, sh: number, ch: number) => {
+      Object.defineProperty(st, 'scrollWidth', { configurable: true, get: () => sw });
+      Object.defineProperty(st, 'clientWidth', { configurable: true, get: () => cw });
+      Object.defineProperty(st, 'scrollHeight', { configurable: true, get: () => sh });
+      Object.defineProperty(st, 'clientHeight', { configurable: true, get: () => ch });
+    };
+    try {
+      size(1800, 900, 700, 700); // wider than the stage
+      for (const k of ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', ' ', 'Home', 'End']) expect(await press(k, {}, st), `wide ${k}`).toBe(false);
+      size(900, 900, 2400, 700); // taller than the stage
+      for (const k of ['ArrowRight', 'PageDown', ' ', 'End']) expect(await press(k, {}, st), `tall ${k}`).toBe(false);
+      expect(spreadNow()).toBe(1);
+      size(900, 900, 700, 700); // it fits: the keys turn
+      expect(await press('ArrowRight', {}, st)).toBe(true);
+      expect(spreadNow()).toBe(2);
+      size(900, 900, 701, 700); // a pixel of rounding is not an overflow
+      expect(await press('PageDown', {}, st)).toBe(true);
+      expect(spreadNow()).toBe(3);
+    } finally {
+      for (const p of ['scrollWidth', 'clientWidth', 'scrollHeight', 'clientHeight']) delete (st as unknown as Rec)[p];
+    }
+  });
+
   it('Turn the print pages in a right-to-left book: the keys follow the DRAWN direction (the view draws its spreads left to right), so → goes on and ← goes back, as in every book', async () => {
     const doc = LANTERN();
     (doc.meta as Rec).language = 'ar';
@@ -559,8 +650,9 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     for (const [key, want] of [['ArrowRight', 2], ['ArrowRight', 3], ['ArrowLeft', 2], ['PageDown', 3], ['PageUp', 2], ['End', N], ['ArrowRight', N], ['Home', 1], ['ArrowLeft', 1]] as const) {
       expect(await press(key, {}, document.body), key).toBe(true);
       expect(spreadNow(), key).toBe(want);
-      expect($('pivLive').textContent, key).toBe(await liveWanted());
     }
+    await settle();
+    expect($('pivLive').textContent).toBe(await liveWanted());
     expect(await press(' ', {}, document.body)).toBe(true);
     expect(spreadNow()).toBe(2);
   });
@@ -711,6 +803,45 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     // a heading inside a chapter (h2) is not a section's: never shown
     await scroll(5300);
     expect(chapter()!.textContent).toBe('Part Two');
+  });
+
+  it('Read the whole book on screen: when the book grows after it arrived (a late typeface, a picture), the bar and the heading are measured again, without a scroll', async () => {
+    // jsdom has no ResizeObserver: a stand-in that records what is watched and lets the test say "it changed size"
+    // (Chromium, measured: the page's own ResizeObserver on the frame's <body> fires when the frame's content grows)
+    const watched: { cb: ResizeObserverCallback; els: Element[] }[] = [];
+    const had = (globalThis as Rec).ResizeObserver;
+    (globalThis as Rec).ResizeObserver = class {
+      private rec: { cb: ResizeObserverCallback; els: Element[] };
+      constructor(cb: ResizeObserverCallback) {
+        this.rec = { cb, els: [] };
+        watched.push(this.rec);
+      }
+      observe(el: Element) {
+        this.rec.els.push(el);
+      }
+      unobserve() {}
+      disconnect() {
+        this.rec.els = [];
+      }
+    };
+    try {
+      let total = 6000;
+      const { doc, el, key } = await proofReading();
+      Object.defineProperty(el, 'scrollHeight', { configurable: true, get: () => total });
+      const body = doc.body;
+      const mine = watched.find((w) => w.els.includes(body));
+      expect(mine, "the frame's body is watched").toBeTruthy();
+      await key('PageDown'); // 540 of 5400
+      expect(bar()!.getAttribute('aria-valuenow')).toBe('10');
+      // the book grows to 11400 tall (5400 → 10800 to scroll): the same place is now 5% of the way
+      total = 11400;
+      await act(async () => void mine!.cb([], {} as ResizeObserver));
+      await act(() => new Promise<void>((r) => setTimeout(r, 30)));
+      expect(bar()!.getAttribute('aria-valuenow')).toBe('5');
+      expect((bar()!.querySelector('.proof-bar-fill') as HTMLElement).style.inlineSize).toBe('5%');
+    } finally {
+      (globalThis as Rec).ResizeObserver = had;
+    }
   });
 
   it("the share section 1.0's cloud module injects lands in the archive group, and again when the modal is built for another book", async () => {
