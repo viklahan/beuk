@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-28 — Read the whole book with the keys
+
+- **Turn the print pages with the keys.** In Export → "See the whole book first" → "Turn the print pages", → (or Page Down, or Space) turns to the next spread and ← (or Page Up, or Shift+Space) to the one before; Home goes to the first spread and End to the last. The Previous and Next buttons still work, and do exactly what the keys do. In a right-to-left book the arrows are the other way round: ← turns to the next spread. Page Up, Page Down, Home and End are the same in every book.
+- **The keys start working at once.** When the view opens, the focus is on the pages, so the first key turns a page; it no longer lands on the Full screen or Close button. The keys do nothing while you are in the trim, section or notes list, while another dialog is open above the view, or while Ctrl, Alt or Cmd is held. Space on a button you moved to with Tab still presses that button.
+- **A screen reader hears where you are.** Each turn says "Pages 4–5 of 212" (or "Page 1 of 212" when the spread has one page). The counter under the pages is unchanged.
+- **Read the whole book on screen with the keys too.** In "Read the whole book on screen", Page Down, Space and → move down one screen, keeping the last two lines in sight so you do not lose your place. Page Up, Shift+Space and ← move back one screen. Home goes to the top and End to the bottom. ↓ and ↑ scroll a line, as they do on any page. In a right-to-left book the arrows are the other way round. The book has the focus as soon as it opens, so the keys work at once.
+- **A sense of place.** A thin bar under the book shows how far through it you are, and the title of the chapter or part you are reading stands beside it, in the book's own words. Both change as you scroll.
+- The two new screen-reader phrases and the bar's name are in English and drafted in the fourteen other languages, waiting to be signed off.
+- **Not verified.** The keys were tested in the studio's test browser (jsdom), and the frame's key and scroll behaviour was measured once in headless Chromium. They were not tried by hand in Safari or Firefox, or with a real screen reader.
+
 ## 2026-11-28 — Bengali and Tamil books get a proper face
 
 - **Bengali and Tamil books now carry their own typeface.** A Bengali or Tamil book's EPUB embeds Noto Serif Bengali or Noto Serif Tamil (regular and bold), with its licence, the way a Hindi book carries Noto Serif Devanagari and an Arabic book Amiri. Before, these books embedded no face at all and the reading app chose one. The print interior sets them in the same faces, and so does the studio's preview.

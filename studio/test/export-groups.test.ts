@@ -438,6 +438,7 @@ describe("COMPLETENESS GUARD: 1.0's scrolls and focuses are all known", () => {
       'closure.js: passwordAsk', // the password dialog's own field
       'closure.js: zenGoTo', 'closure.js: setZenMode', 'closure.js: dictBegin', // the editor
       'closure-print.js: initPrint', // the print frame's own window, before it prints
+      'closure-print.js: openPrintInteriorView', // #pivStage, in its own dialog (#modalPrintView), after it CLOSES the export modal (BEUK:proofkeys)
       'closure-cloud.js: openAuth', 'closure-cloud.js: twoStepFocus', 'closure-cloud.js: authorshipRecordOpen', // the sign-in and authorship dialogs
       'closure-cloud.js: betaCopy', // #betaNewUrl, inside the share section in the archive group: FOCUSES
     ].sort());
