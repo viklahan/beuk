@@ -4,8 +4,6 @@ import type * as Y from 'yjs';
 import { bookState, closureIfLoaded, loadClosure, type Closure, type ClosureApi } from '../closure';
 import type { UiKey } from '../i18n/strings';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useAllArrived } from '../book/hooks';
-import { arrivingRefusal } from '../book/notArrived';
 import { Dialog } from '../shell/Dialog';
 import { envRun } from '../environment/page';
 import { Icon, type IconName } from '../shell/Icon';
@@ -107,10 +105,6 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
   const [lnk, setLnk] = useState<{ words: string } | null>(null);
   const [mn, setMn] = useState<{ name: string; words: string } | null>(null);
   const [img, setImg] = useState(false);
-  // R35c: Auto-format reads the whole book for its language: disabled, with the reason, while a chapter's text has not
-  // arrived in this tab
-  const allHere = useAllArrived(ydoc);
-  const waitReason = allHere ? null : arrivingRefusal(ydoc, t);
 
   const live = (): Editor | null => (editor && !editor.isDestroyed ? editor : null);
   const back = () => {
@@ -128,9 +122,9 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       if (kind === 'link') return setLnk({ words: linkWordsOf(cur) });
       if (kind === 'margin') return setMn({ name: marginLastName(c, sectionTexts()), words: marginWordsOf(cur) });
       if (kind === 'autoformat') {
-        const why = arrivingRefusal(ydoc, t);
-        if (why) return void toast(why, 'Info');
-        if (ydoc) bookState(whole, ydoc); // 1.0's state for this book: its language picks the quotes
+        // 1.0's state for this book: its language picks the quotes. A display read (R37): Auto-format changes only the
+        // open chapter, so a chapter of another tab still arriving here never stops it
+        if (ydoc) bookState(whole, ydoc, { display: true });
         const next = autoFormatEdit(c, cur);
         const clean = next.text === textArea(cur.text, 0, 0).value; // 1.0 compares its textarea (no CR) before and after
         if (!clean) applyTextEdit(ed, next);
@@ -240,7 +234,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
               {t('dict.label')}
             </span>
           </button>
-          <button type="button" className="tool-btn accent" id="btnBeautify" title={waitReason ?? t('tool.autoFormatTitle')} disabled={!allHere} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
+          <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
             <Icon name="WandSparkles" />
             <span className="tl">{t('tool.autoFormat')}</span>
           </button>
