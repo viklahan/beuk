@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { importBook } from '../../src/book/editor/index';
+import { getMetaValue, importBook, setMetaValue } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import markup from '../src/generated/cloud-markup.json';
@@ -496,7 +496,8 @@ describe('day 22 unpaid (constraint 93): the server refuses, and the client says
 });
 
 describe('offline, the install area and the update bar (H5)', () => {
-  const edit = (y: Y.Doc, title: string) => y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title });
+  // a title edit through the value door (model v3: the book's meta is stored field by field)
+  const edit = (y: Y.Doc, title: string) => setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title });
   const puts = () => net.requests.filter((r) => r.method === 'PUT' && r.path.startsWith('/api/manuscripts'));
 
   it("offline: 1.0's pill and words; an edit stays on the device (no save) until the connection returns, then saves once with no conflict", async () => {
@@ -723,7 +724,8 @@ describe('review I-2: an error that quotes the open book (decision 5)', () => {
 });
 
 describe("the sync dot's pulse while typing (constraint 99; the main session's ruling, for V)", () => {
-  const edit = (y: Y.Doc, title: string) => y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title });
+  // a title edit through the value door (model v3: the book's meta is stored field by field)
+  const edit = (y: Y.Doc, title: string) => setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title });
   it('while keys are coming the dot shows gold and still (.typing); it pulses again once typing has been idle for 600 ms', async () => {
     const { y } = await linked(SALT());
     cm.api.renderAccountButton();
