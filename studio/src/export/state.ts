@@ -215,6 +215,20 @@ export function exportRefusalText(e: BookNotArrivedError): string {
   return t('next.notArrivedWait', { what: notArrivedWhat(e, t) });
 }
 
+/** Say the last refusal (exportRefusalText) through the export's toaster: once for the events of one gesture (the same
+ *  reason again within a second is not said twice), and again after the export has run in between. */
+let saidAt = 0, saidText = '';
+export function sayExportRefused(): void {
+  const r = refused;
+  if (!r) return;
+  const text = exportRefusalText(r);
+  const now = Date.now();
+  if (text === saidText && now - saidAt < 1000) return;
+  saidAt = now;
+  saidText = text;
+  exportUi.toast(text, 'alert-triangle');
+}
+
 /** Settles the moment the book can be exported in this tab (arrivalGaps: every chapter's text, every held picture's
  *  bytes here), at once when it can. */
 export function whenExportable(ydoc: Y.Doc): Promise<void> {
@@ -253,6 +267,7 @@ export function exportEnter(): Closure | null {
     refused = e;
     return null;
   }
+  saidText = ''; // the export ran: a later refusal is said again
   // wave 5c: the open book's box-set volumes, as this session left them (1.0 keeps them while the book stands)
   let vols = volumes.get(ydoc);
   if (!vols) volumes.set(ydoc, (vols = []));

@@ -11,7 +11,26 @@ import { drawIcons } from '../insights/insights';
 import { setSampleRecord, sampleSigOf } from '../sample/sample';
 import { StackEntry, useConfirm } from '../shell/Dialog';
 import { guardRoots } from '../style/session';
-import { importBegin, importPending, importRun, importUi, importWire } from './import';
+import { desk } from '../environment/page';
+import { allTextArrived, whenAllArrived } from '../book/store';
+import { ImportWaits, importBegin, importPending, importRun, importUi, importWire } from './import';
+
+/** A chapter of the open book has not arrived in this tab (an import session would refuse: ImportWaits). */
+const importWaits = (): boolean => !!desk.ydoc && !allTextArrived(desk.ydoc);
+
+/** importRun, or — while a chapter of the open book has not arrived in this tab (ImportWaits) — the same call again
+ *  the moment it has (for 1.0's own housekeeping of the report and its reopen button, nothing the writer asked now). */
+function importWhenHere(fn: Parameters<typeof importRun>[0]): void {
+  try {
+    importRun(fn);
+  } catch (e) {
+    const y = desk.ydoc;
+    if (!(e instanceof ImportWaits) || !y) throw e;
+    void whenAllArrived(y).then(() => {
+      if (desk.ydoc === y) importWhenHere(fn);
+    });
+  }
+}
 
 /* Step 5 wave 6 (G1, G2): 1.0's import in the studio — its markup, verbatim (client/index.html #importSummary and #irReopen
    under the Import button, #modalImportReport, #fileInput; extracted at build time into src/generated/import-markup.json),
@@ -55,7 +74,17 @@ function importGuard(root: HTMLElement): () => void {
         return;
       }
       end?.();
-      end = importBegin();
+      try {
+        end = importBegin();
+      } catch (err) {
+        // a chapter of the open book has not arrived in this tab: 1.0's listener does not run, and the writer is told why
+        if (!(err instanceof ImportWaits)) throw err;
+        end = null;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        pageToast.fn(err.userMessage, 'alert-triangle');
+        return;
+      }
       const mine = end;
       setTimeout(() => {
         if (end === mine) {
@@ -166,6 +195,8 @@ export function ImportHost() {
         // (the desk's Y.Doc is set by EnvironmentHost's effect: until 1.0's code runs, the next task tries again)
         const init = () => {
           if (!alive) return;
+          // (1.0's wiring reads the open book's state: once every chapter is here)
+          if (desk.ydoc && importWaits()) return void whenAllArrived(desk.ydoc).then(init);
           const ran = importRun((cc) => {
             cc.api.initImport();
             cc.api.initImportReport();
@@ -203,7 +234,7 @@ export function ImportHost() {
       const box = document.getElementById('importSummary');
       if (box) box.style.display = 'none';
     }
-    if (!importPending()) importRun((cc) => cc.api.irSyncReopen());
+    if (!importPending()) importWhenHere((cc) => cc.api.irSyncReopen());
   }, [ydoc]);
 
   // a language change: 1.0's words again (irOnLangChange: the reopen button, and the report if it is open)
@@ -216,9 +247,17 @@ export function ImportHost() {
     if (!c || !host.current || !slot) return;
     translateCover(c, slot);
     translateCover(c, host.current);
-    importRun((cc) => cc.api.irOnLangChange());
+    importWhenHere((cc) => cc.api.irOnLangChange());
   }, [lang]);
 
   const box = { get current() { return back.current?.querySelector<HTMLElement>('.modal') ?? null; } };
-  return open && back.current ? createPortal(<StackEntry box={box} onClose={() => importRun((cc) => cc.api.irCloseReport())} />, back.current) : null;
+  const closeReport = () => {
+    try {
+      importRun((cc) => cc.api.irCloseReport());
+    } catch (e) {
+      if (!(e instanceof ImportWaits)) throw e;
+      toast(e.userMessage, toastIcon('alert-triangle'));
+    }
+  };
+  return open && back.current ? createPortal(<StackEntry box={box} onClose={closeReport} />, back.current) : null;
 }

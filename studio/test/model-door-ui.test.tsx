@@ -584,3 +584,73 @@ describe('R41: Goals draws from what is here, but every write waits for every ch
     expect((c.vars.wlog as { base: number }).base).toBe(await wholeTotal(y));
   }, 60_000);
 });
+
+describe('Task 8 (R34, R35b): the EPUB export and the import while a chapter is arriving: a reason, never a throw or a partial copy', () => {
+  const FAR = { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' };
+  const waitSaid = E['next.notArrivedWait'].replace('{what}', 'From Afar');
+  const isOpen = () => !!document.getElementById('modalExport')?.classList.contains('open');
+  async function exportReady() {
+    await waitFor(() => expect(document.getElementById('btnExport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+  }
+
+  it("Export book: not opened while the chapter is on its way, the reason said; opened the moment it arrives", async () => {
+    await openStudio(BOOK());
+    await exportReady();
+    const y = spine();
+    const { key, body } = otherTabAddsChapter(y, FAR);
+    await settle();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnExport')!);
+    });
+    await settle();
+    expect(isOpen()).toBe(false);
+    expect(toasts().some((x) => x.includes(waitSaid))).toBe(true);
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await settle();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnExport')!);
+    });
+    await waitFor(() => expect(isOpen()).toBe(true));
+  }, 60_000);
+
+  it("the export screen open when a chapter goes on its way: Download EPUB is stopped before 1.0's listener, the reason said; it runs once the chapter is here", async () => {
+    await openStudio(BOOK());
+    await exportReady();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnExport')!);
+    });
+    await waitFor(() => expect(isOpen()).toBe(true));
+    const y = spine();
+    const { key, body } = otherTabAddsChapter(y, FAR);
+    await settle();
+    const offline = E['epub.offline'];
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnBuildEpub')!);
+    });
+    await settle(20);
+    expect(toasts().some((x) => x.includes(waitSaid))).toBe(true);
+    expect(toasts().some((x) => x.includes(offline))).toBe(false); // 1.0's buildEpub never ran
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await settle();
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnBuildEpub')!);
+    });
+    // 1.0's buildEpub ran on the whole book (no shelf in the test: it says it is offline)
+    await waitFor(() => expect(toasts().some((x) => x.includes(offline))).toBe(true));
+  }, 60_000);
+
+  it('Import Document while the chapter is on its way: nothing imported, nothing asked, the reason said', async () => {
+    await openStudio(BOOK());
+    await waitFor(() => expect(document.getElementById('btnImport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+    const y = spine();
+    otherTabAddsChapter(y, FAR);
+    await settle();
+    const before = JSON.stringify(exportBook(y, { pending: 'mark' }));
+    const input = document.getElementById('fileInput') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['# Elsewhere\n\nA manuscript from a file.'], 'elsewhere.md', { type: 'text/markdown' })] });
+    await act(async () => void fireEvent.change(input));
+    await waitFor(() => expect(toasts().some((x) => x.includes(waitSaid))).toBe(true));
+    expect(document.body.textContent).not.toContain(E['import.replaceTitle']);
+    expect(JSON.stringify(exportBook(y, { pending: 'mark' }))).toBe(before);
+  }, 60_000);
+});
