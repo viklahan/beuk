@@ -69,15 +69,16 @@ function stableNoteIds(doc: unknown): unknown {
 /** 1.0's state for the notebook: the book's settings, sections (no text), Covenant, and the notebook and research files
  *  as applyBookDoc reads them. Set as the closure's state. */
 export function nbState(c: Closure, ydoc: Y.Doc, research?: { files: ResearchFile[] }): NbState {
-  const m = ydoc.getMap<unknown>(META);
-  const meta = (isRec(m.get('meta')) ? structuredClone(m.get('meta')) : {}) as Rec;
+  // the book's values through the value door (each a fresh copy)
+  const stored = getMetaValue(ydoc, 'meta');
+  const meta = (isRec(stored) ? stored : {}) as Rec;
   const state = { meta, sections: lightSections(ydoc) } as unknown as NbState;
   c.setState(state);
   state.bible = c.api.bibleNormalize(getMetaValue(ydoc, 'bible') ?? null); // applyBookDoc: the Covenant as 1.0 holds it
   // research files can weigh 25 MB: a caller that already read them (they did not change) hands them in
   state.research = research ?? readResearch(c, ydoc);
   const ids = new Set(state.research.files.map((f) => f.id));
-  state.notebook = c.api.nbNormalize(stableNoteIds(structuredClone(m.get('notebook') ?? null)), state.sections, ids);
+  state.notebook = c.api.nbNormalize(stableNoteIds(getMetaValue(ydoc, 'notebook') ?? null), state.sections, ids);
   return state;
 }
 
@@ -86,7 +87,11 @@ export function readResearch(c: Closure, ydoc: Y.Doc): { files: ResearchFile[] }
   return c.api.rsNormalize(getMetaValue(ydoc, 'research') ?? null);
 }
 
-/** Put a top-level key into the book's key order where 1.0's serializeBook writes it (TOP_LEVEL_KEYS), if it is new. */
+/** Put a top-level key into the book's key order where 1.0's serializeBook writes it (TOP_LEVEL_KEYS), if it is new.
+ *  It writes the whole `layout.keys` array, one value (Agora Part 0B's decision for the key order: like a stored
+ *  object's `~keys`, the order is one last-writer-wins value). Two tabs placing two new keys at once keep one order;
+ *  the other key is not lost: exportBook writes a present key the order does not name after the ordered keys, sorted,
+ *  so every tab exports the same order. */
 export function placeKey(ydoc: Y.Doc, key: string): void {
   const layout = ydoc.getMap<unknown>(LAYOUT);
   const order = layout.get('keys');
@@ -107,9 +112,8 @@ export function placeKey(ydoc: Y.Doc, key: string): void {
 }
 
 function setKey(ydoc: Y.Doc, key: 'notebook' | 'research', value: unknown): void {
-  const m = ydoc.getMap<unknown>(META);
   if (value === undefined) {
-    if (m.has(key)) m.delete(key);
+    setMetaValue(ydoc, key, undefined); // through the door: nothing is written when the book has no such value
     return;
   }
   placeKey(ydoc, key);

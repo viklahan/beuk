@@ -1,10 +1,19 @@
 import 'fake-indexeddb/auto';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import * as Y from 'yjs';
-import { bodyFragment, importBook, observeMetaKeys, sectionKeys, setMetaValue, getMetaValue } from '@book/editor/index.js';
-import { watchBook } from '../src/book/store';
+import { BLOBS, bodyFragment, exportBook, importBook, insertSectionsAt, observeMetaKeys, sectionKeys, setMetaValue, getMetaValue, shaOfData } from '@book/editor/index.js';
+import { importToDevice, openGeneration, watchBook, type OpenBook } from '../src/book/store';
+import en from '../src/generated/packs/en.json';
+import stringsMeta from '../src/generated/strings-meta.json';
+import { coverEnv, loadClosure, setClosureT, type Closure } from '../src/closure/index';
+import { coverReady } from '../src/cover/cover';
+import { desk } from '../src/environment/page';
+import { exportEnter, exportRefusalText, exportRefused, exportReset, exportState } from '../src/export/state';
+import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
+import { addPicture } from '../src/pictures/pictures';
+import { chopDuplicate, type ChopEnv } from '../src/chapters/chop';
 
 /* Agora Part 0B, Task 7: the studio reads a chapter's body and watches the book on model v3 (a spine Y.Doc plus one
    body Y.Doc per chapter). These guards read the studio's sources (dedupe.test.ts's style): nothing reaches a body or
@@ -122,8 +131,9 @@ const META_SITES = [
  *  in this tab (exportBook itself refuses a chapter whose text has not arrived). */
 const G5_EXPECT: Record<string, number> = {
   'studio/src/closure/index.ts': 1, // bookState (display reads pass exportBook's 'mark')
-  'studio/src/cover/cover.ts': 1, // the cover code's serializeBook (carried to Task 8, R34)
-  'studio/src/export/state.ts': 2, // the export's state (Task 9's flush ranges; :368 carried to Task 8, R34)
+  // (Task 8, R34: the cover code's serializeBook and the export's state, both copies that leave the tab, go through
+  // exportOf now: cover.ts holds none, export/state.ts only flushStore's write-back read)
+  'studio/src/export/state.ts': 1, // flushStore's read of the book as stored, in this tab (Task 9's flush range)
   'studio/src/import/import.ts': 1, // the import's state
   'studio/src/outline/board.ts': 1, // the board's state (read only while every chapter is here)
   'studio/src/pictures/imagelib.ts': 1, // the library's state (read only while every chapter is here)
@@ -131,6 +141,30 @@ const G5_EXPECT: Record<string, number> = {
   'studio/src/structure/structure.ts': 1, // runOnBook's state (refused while a chapter is arriving)
 };
 const g5 = (f: Files) => counts(f, /\bexportBook\(/g, ['studio/src/book/store.ts']);
+
+/** G6 (Task 8): the META map touched directly. A book value is read and written through the door (getMetaValue,
+ *  setMetaValue, writeChanges; hooks.ts getMeta / setMeta / setMetaMany), so two writers' changes to one value merge.
+ *  Allowed: exactly these lines (a multiset: an entry no longer hit is a red too). */
+const G6_ALLOW = [
+  // ruling R4: the eight inside Task 9's flush ranges (export/state.ts exportFlush's three, each with its stored read;
+  // notebook.ts writeNotebook; sample.ts staleSweep). Task 9 rewrites those ranges and empties this part.
+  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPlans
+  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPlans
+  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedStore
+  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushStore
+  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPrint
+  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPrint
+  "studio/src/notebook/notebook.ts: const cur = ydoc.getMap<unknown>(META).get('research');", // writeNotebook
+  "studio/src/sample/sample.ts: const m = ydoc.getMap<unknown>('meta');", // staleSweep
+  // no book value read or written: the store's own housekeeping of the spine (the empty-database check; the picture-gap
+  // walk, which must see the stored names that getMetaValue fills in; the collect trigger's transaction filter) and the
+  // preview's transaction filter (is a changed type under META)
+  'studio/src/book/store.ts: sectionsCount(ydoc) === 0 && ydoc.getMap(META).size === 0 && ydoc.getMap(LAYOUT).size === 0;',
+  'studio/src/book/store.ts: for (const [key, v] of spine.getMap<unknown>(META).entries()) {',
+  'studio/src/book/store.ts: if (this.stale || this.closed || !tr.local || tr.origin === BLOB_ORIGIN || !changesValues(tr, this.ydoc.getMap(META))) return;',
+  'studio/src/preview/preview.ts: const meta = ydoc.getMap(META);',
+];
+const g6 = (f: Files) => hits(f, META_GET).sort();
 
 describe('the guards: no studio source reaches a body or the book the old way', () => {
   const F = sources();
@@ -153,6 +187,9 @@ describe('the guards: no studio source reaches a body or the book the old way', 
   });
   it('G5 (R22): exportBook outside the store only at the exact in-tab readers, counted in code', () => {
     expect(g5(F)).toEqual(G5_EXPECT);
+  });
+  it('G6 (Task 8): no studio source touches the META map directly, outside the exact allowlist (R4: Task 9 empties its part)', () => {
+    expect(g6(F)).toEqual([...G6_ALLOW].sort());
   });
 });
 
@@ -185,10 +222,23 @@ describe("the guards' mutations (R36): each variant the review found, injected, 
     ['G4 const m = getMap(META); m.entries()', (f) => g4(f).length > 0, 'const m2 = ydoc.getMap<unknown>(META); for (const e of m2.entries()) void e;'],
     ['G4 keysChanged', (f) => g4(f).length > 0, 'const on = (e: { keysChanged: Set<string> }) => e.keysChanged;'],
     ['G5 a new exportBook(ydoc)', (f) => JSON.stringify(g5(f)) !== JSON.stringify(G5_EXPECT), 'const b = exportBook(ydoc);'],
+    ['G6 getMap(META).get', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "const v = ydoc.getMap(META).get('images');"],
+    ["G6 getMap<unknown>('meta').set", (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "ydoc.getMap<unknown>('meta').set('audio', {});"],
+    ['G6 getMap(META).has', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), "if (y.getMap(META).has('bible')) void 0;"],
+    ['G6 getMap(META).delete', (f) => JSON.stringify(g6(f)) !== JSON.stringify([...G6_ALLOW].sort()), 'y.getMap( META ).delete(k);'],
   ];
   it('the unmutated sources are green on every guard', () => {
     expect([g1(F), g2Marker(F), g2Walk(F), g3(F), g4(F)].every((x) => x.length === 0)).toBe(true);
     expect(g5(F)).toEqual(G5_EXPECT);
+    expect(g6(F)).toEqual([...G6_ALLOW].sort());
+  });
+  it('a META read moved out of an allowlisted line, or a second one added there, turns G6 red', () => {
+    const nb = 'studio/src/notebook/notebook.ts';
+    const less = new Map([...F, [nb, F.get(nb)!.replace("ydoc.getMap<unknown>(META).get('research')", "getMetaValue(ydoc, 'research')")]]);
+    expect(JSON.stringify(g6(less))).not.toBe(JSON.stringify([...G6_ALLOW].sort()));
+    const st = 'studio/src/export/state.ts';
+    const more = new Map([...F, [st, F.get(st)! + '\nconst m = y.getMap<unknown>(META);\n']]);
+    expect(JSON.stringify(g6(more))).not.toBe(JSON.stringify([...G6_ALLOW].sort()));
   });
   for (const [name, red, line] of cases) it(`${name} → red`, () => expect(red(withLine(line))).toBe(true));
   it('a comment naming a pattern is not a use of it (G5 counts code)', () => {
@@ -246,6 +296,135 @@ describe('observeMetaKeys sees what a shallow META observer misses', () => {
     off();
     expect(got).toEqual([['meta'], ['images']]);
     expect(shallow).toEqual([]); // what every observer this task moved would have missed
+  });
+});
+
+/* ---- Task 8: the writes through the door merge (two OpenBooks of one generation: two tabs on one device) ---- */
+
+describe('Task 8: two tabs write one value at once, through the door: both changes stay', () => {
+  type Rec = Record<string, unknown>;
+  let c: Closure;
+  const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: stringsMeta.pluralForms as PluralForms }, 'en', k, p);
+  beforeAll(async () => {
+    c = await loadClosure();
+    setClosureT(t);
+  });
+  const open: OpenBook[] = [];
+  afterEach(async () => {
+    for (const b of open.splice(0)) await b.close();
+    localStorage.clear();
+    for (const d of await indexedDB.databases()) {
+      if (!d.name) continue;
+      await new Promise<void>((res) => {
+        const r = indexedDB.deleteDatabase(d.name!);
+        r.onsuccess = r.onerror = r.onblocked = () => res();
+      });
+    }
+  });
+  /** Tab A (the book imported) and tab B (the same generation opened from the device), each relaying to the other. */
+  async function twoTabs(doc: Rec): Promise<[OpenBook, OpenBook]> {
+    const a = await importToDevice(doc);
+    open.push(a);
+    const b = await openGeneration(a.id, a.epoch, { remember: false });
+    if (!b) throw new Error('tab B did not open');
+    open.push(b);
+    return [a, b];
+  }
+  async function until(ok: () => boolean, what: string): Promise<void> {
+    for (let i = 0; i < 400; i++) {
+      if (ok()) return;
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    throw new Error(`timed out waiting for ${what}`);
+  }
+  /** Canonical base64 of n bytes (long enough for the picture store to name it). */
+  function bytes(n: number, seed: number): string {
+    const u = new Uint8Array(n);
+    let x = (seed * 2654435761) >>> 0;
+    for (let i = 0; i < n; i++) {
+      x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+      u[i] = x & 255;
+    }
+    return btoa(String.fromCharCode(...u));
+  }
+  const ids = (y: Y.Doc): string[] => ((getMetaValue(y, 'images') as Rec[] | undefined) ?? []).map((im) => String(im.id)).sort();
+
+  it('adding a picture in two OpenBooks at once keeps both (pictures.ts through the door), with the one already there', async () => {
+    const kept = { id: 'p0', name: 'kept.png', mediaType: 'image/png', data: bytes(1500, 1) };
+    const [a, b] = await twoTabs({ ...BOOK(), images: [kept] });
+    const pa = { id: 'pA', name: 'a.png', mediaType: 'image/png', ext: 'png', data: bytes(1600, 2) };
+    const pb = { id: 'pB', name: 'b.png', mediaType: 'image/png', ext: 'png', data: bytes(1700, 3) };
+    // at once: both writes in one synchronous run, before either tab's channel message is delivered
+    addPicture(c, a.ydoc, pa as never);
+    addPicture(c, b.ydoc, pb as never);
+    await until(() => ids(a.ydoc).length === 3 && ids(b.ydoc).length === 3, 'both tabs to hold three pictures');
+    for (const y of [a.ydoc, b.ydoc]) {
+      expect(ids(y)).toEqual(['p0', 'pA', 'pB']);
+      const out = exportBook(y).images as Rec[];
+      expect(out.map((im) => im.data)).toEqual([kept.data, ...(out[1]!.id === 'pA' ? [pa.data, pb.data] : [pb.data, pa.data])]);
+    }
+    expect(JSON.stringify(exportBook(a.ydoc))).toBe(JSON.stringify(exportBook(b.ydoc)));
+  });
+
+  it("chop's audio include for two sections at once: both flags (a duplicate in each tab)", async () => {
+    const doc = {
+      ...BOOK(),
+      sections: [...BOOK().sections, { id: 's3', kind: 'body', type: 'chapter', number: '3', title: 'Three', content: 'Third words.' }],
+      audio: { include: { s1: false, s2: true, s3: true } },
+    };
+    const [a, b] = await twoTabs(doc);
+    const env = (y: Y.Doc): ChopEnv => ({ c, ydoc: y, t: t as ChopEnv['t'], activeId: null });
+    const da = chopDuplicate(env(a.ydoc), 's1');
+    const db = chopDuplicate(env(b.ydoc), 's2');
+    expect(da && db).toBeTruthy();
+    const copyA = String(da!.rec.data.copyId), copyB = String(db!.rec.data.copyId);
+    const include = (y: Y.Doc) => ((getMetaValue(y, 'audio') as Rec | undefined)?.include ?? {}) as Rec;
+    await until(() => Object.keys(include(a.ydoc)).length === 5 && Object.keys(include(b.ydoc)).length === 5, 'both copies flagged in both tabs');
+    for (const y of [a.ydoc, b.ydoc]) expect(include(y)).toEqual({ s1: false, s2: true, s3: true, [copyA]: false, [copyB]: true });
+  });
+
+  it("R34: the export's state and the cover's serializeBook refuse a held picture whose bytes went, and a chapter not arrived (the writer's reason); once here, both carry the book", () => {
+    const data = bytes(3000, 9);
+    const sha = shaOfData(data)!;
+    const pic = { id: 'p1', name: 'cover.png', mediaType: 'image/png', data };
+    const y = new Y.Doc();
+    importBook({ ...BOOK(), images: [pic] }, y);
+    coverReady(c);
+    desk.ydoc = y;
+    try {
+      exportReset();
+      expect(exportEnter()).not.toBeNull();
+      expect(JSON.stringify(coverEnv.serializeBook())).toBe(JSON.stringify({ formatVersion: 1, ...exportBook(y) }));
+      // a collect's delete reached this tab, then the name came back without its bytes (R15/R20's window)
+      y.transact(() => {
+        setMetaValue(y, 'images', []);
+        y.getMap(BLOBS).delete(sha);
+      });
+      setMetaValue(y, 'images', [{ ...pic, data: 'beuk-pic:' + sha }]);
+      expect(exportEnter()).toBeNull();
+      expect(exportRefused()!.pictures.map((p) => p.name)).toEqual(['cover.png']);
+      expect(exportRefusalText(exportRefused()!)).toBe(t('next.notArrivedWait', { what: 'cover.png' }));
+      expect(() => coverEnv.serializeBook()).toThrow(t('next.notArrived', { what: 'cover.png' }));
+      // the bytes come back (the namer's repair): both carry the picture with its bytes
+      y.getMap(BLOBS).set(sha, { mediaType: 'image/png', data });
+      expect(exportEnter()).not.toBeNull();
+      expect(exportRefused()).toBeNull();
+      expect(((exportState() as unknown as Rec).images as Rec[])[0]!.data).toBe(data);
+      expect(((coverEnv.serializeBook().images as Rec[])[0]!).data).toBe(data);
+      // another tab's chapter, its spine update first
+      const other = new Y.Doc();
+      Y.applyUpdate(other, Y.encodeStateAsUpdate(y));
+      const sent: Uint8Array[] = [];
+      other.on('update', (u: Uint8Array) => sent.push(u));
+      insertSectionsAt(other, 2, [{ id: 's3', kind: 'body', type: 'chapter', title: 'Three', content: 'Elsewhere.' }]);
+      Y.applyUpdate(y, sent[0]!);
+      expect(exportEnter()).toBeNull();
+      expect(exportRefused()!.sections.map((s) => s.title)).toEqual(['Three']);
+      expect(() => coverEnv.serializeBook()).toThrow(t('next.notArrived', { what: 'Three' }));
+    } finally {
+      desk.ydoc = null;
+      exportReset();
+    }
   });
 });
 

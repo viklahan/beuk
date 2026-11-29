@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BookExportError, PENDING, bodyFragment, escKey, META, sectionByKey, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
+import { BookExportError, PENDING, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
 import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
 import { arrivingRefusal } from '../book/notArrived';
@@ -138,9 +138,11 @@ export function writeSections(ydoc: Y.Doc, after: Rec[], prev: Rec[]): void {
   writeOrdered(ydoc, after, prev);
 }
 
-/** 1.0's state.audio.include rides along with a duplicate (a top-level `audio` value in 2.0's meta). */
+/** 1.0's state.audio.include rides along with a duplicate (a top-level `audio` value in 2.0's meta), read through the
+ *  value door (a fresh copy). It is written back with setMetaValue against the value as it stands: `include` is a record,
+ *  merged per section id, so a copy's flag added here and another tab's at the same moment both stay. */
 function audioInclude(ydoc: Y.Doc): Rec | null {
-  const a = ydoc.getMap<unknown>(META).get('audio');
+  const a = getMetaValue(ydoc, 'audio');
   return isRec(a) && isRec(a.include) ? a : null;
 }
 
@@ -256,7 +258,7 @@ export function chopUndo(env: ChopEnv, rec: ChopRec, isLive: (y: Y.Doc) => boole
       if (a && Object.hasOwn(a.include as Rec, copyId)) {
         const inc = { ...(a.include as Rec) };
         delete inc[copyId];
-        ydoc.getMap<unknown>(META).set('audio', { ...clone(a), include: inc });
+        setMetaValue(ydoc, 'audio', { ...a, include: inc });
       }
     }
     writeHistory(c, ydoc, L);
@@ -364,7 +366,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
     extra(d) {
       // the audio script's per-section choice rides along (reader comments stay with the original)
       const a = audioInclude(ydoc);
-      if (a && Object.hasOwn(a.include as Rec, id)) ydoc.getMap<unknown>(META).set('audio', { ...clone(a), include: { ...(a.include as Rec), [String(d.copyId)]: clone((a.include as Rec)[id]) } });
+      if (a && Object.hasOwn(a.include as Rec, id)) setMetaValue(ydoc, 'audio', { ...a, include: { ...(a.include as Rec), [String(d.copyId)]: clone((a.include as Rec)[id]) } });
     },
     settle(d, now) {
       d.copySig = sigOf(now.get(d.copyId));

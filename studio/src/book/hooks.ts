@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Y from 'yjs';
-import { insertSectionsAt, moveSection, observeMetaKeys, observeSections, removeSection, sectionKeys, sectionPlain, sectionsCount, setMetaValue, META } from '@book/editor/index.js';
+import { getMetaValue, insertSectionsAt, moveSection, observeMetaKeys, observeSections, removeSection, sectionKeys, sectionPlain, sectionsCount, setMetaValue, writeChanges } from '@book/editor/index.js';
 import type { BookV1 } from '@book/schema.js';
 import { useBook, useBookIfAny } from './BookProvider';
 import { allTextArrived, watchBook } from './store';
 
 /* Typed book hooks (step 5 wave 1a, task 2). Every write goes through Yjs:
-   - a book setting is a top-level key of the book, held in the Y `meta` map
-     as a JSON value. setMeta always stores a NEW value (a structured
-     clone), never the object a reader was handed, and never mutates in
-     place (step 4: "ported features must set new JSON values");
+   - a book setting is a top-level key of the book. Since Agora Part 0B (model v3) it is stored as nested Yjs types in
+     the `meta` map, and read and written only through the value door (src/book/editor model.ts getMetaValue,
+     setMetaValue, writeChanges): a write changes only what differs, so two writers' changes to one value merge.
+     setMeta never keeps the object it was handed, and a reader is always handed a fresh copy;
    - sections change only through structural operations through the
      sections door (src/book/editor/sections.ts: a move is one position
      write, the section itself stays), each one Y transaction (one undo
@@ -23,24 +23,46 @@ export type BookSection = BookV1['sections'][number];
 
 type Rec = Record<string, unknown>;
 
-/** A top-level book value as stored (undefined when the book has no such key). Treat it as read-only. A picture's data
- *  in it may be its name in the book's picture store ("beuk-pic:<sha256>", model.ts BLOBS): read bytes with
- *  getMetaValue (src/book/editor) or exportBook. */
+/** A top-level book value, read through the value door (getMetaValue: a fresh copy, its pictures' bytes filled in from
+ *  the picture store), or undefined when the book has no such key. */
 export function getMeta<K extends MetaKey>(ydoc: Y.Doc, key: K): MetaValue<K> | undefined {
-  return ydoc.getMap<unknown>(META).get(key) as MetaValue<K> | undefined;
+  return getMetaValue(ydoc, key) as MetaValue<K> | undefined;
 }
 
-/** Store a top-level book value: always a fresh copy, in one transaction. undefined removes the key. */
+/** Store a top-level book value through the door, against the value as it stands now: only what differs from it is
+ *  written (writeChanges), so what another writer changed elsewhere in the value stays. undefined removes the key; a
+ *  value equal to the stored one writes nothing (no transaction). */
 export function setMeta<K extends MetaKey>(ydoc: Y.Doc, key: K, value: MetaValue<K> | undefined): void {
   // pictures, fonts, the cover and research files are stored once in the picture store and named (model.ts BLOBS)
   setMetaValue(ydoc, key, value);
 }
 
-/** Several top-level values in ONE transaction (e.g. history and historyPool together). */
+/** Several top-level values in ONE transaction (e.g. history and historyPool together), through the door against the
+ *  values as they stand now: one writeChanges, so History's pair is written as one. Nothing changed: nothing written. */
 export function setMetaMany(ydoc: Y.Doc, values: Partial<{ [K in MetaKey]: MetaValue<K> | undefined }>): void {
-  ydoc.transact(() => {
-    for (const [k, v] of Object.entries(values)) setMetaValue(ydoc, k, v);
-  });
+  const before: Rec = {}, after: Rec = {};
+  for (const [k, v] of Object.entries(values)) {
+    Object.defineProperty(before, k, { value: getMetaValue(ydoc, k), enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(after, k, { value: v, enumerable: true, writable: true, configurable: true });
+  }
+  writeChanges(ydoc, before, after);
+}
+
+/* useMeta's version of each value: one observer per book (observeMetaKeys) counts the changes to each top-level key,
+   so a component re-reads a value (a fresh copy, getMetaValue) only when it changed, and a value that did not change
+   keeps its identity across renders (a memo or effect keyed on it does not run again). */
+const metaVersions = new WeakMap<Y.Doc, Map<string, number>>();
+function metaVersion(ydoc: Y.Doc, key: string): number {
+  let v = metaVersions.get(ydoc);
+  if (!v) {
+    const box = new Map<string, number>();
+    v = box;
+    metaVersions.set(ydoc, box);
+    observeMetaKeys(ydoc, (keys) => {
+      for (const k of keys) box.set(k, (box.get(k) ?? 0) + 1);
+    });
+  }
+  return v.get(key) ?? 0;
 }
 
 /** The open book's spine (BookProvider's context; null with no book, or outside <BookProvider>). A component bound to a
@@ -49,19 +71,26 @@ export function useSpine(): Y.Doc | null {
   return useBookIfAny()?.spine ?? null;
 }
 
-/** The open book's value for `key`, re-read when that key changes. */
+/** The open book's value for `key` (through the door: getMeta), re-read when that key changes and only then. */
 export function useMeta<K extends MetaKey>(key: K): MetaValue<K> | undefined {
   const { book } = useBook();
   const ydoc = book?.ydoc ?? null;
   const [, bump] = useState(0);
+  const ver = ydoc ? metaVersion(ydoc, key) : 0;
+  const seen = useRef(ver);
+  seen.current = ver;
   useEffect(() => {
     if (!ydoc) return;
     // the key's value changed, at its top or anywhere inside it (meta.title is a field of the stored meta map)
-    return observeMetaKeys(ydoc, (keys) => {
+    const off = observeMetaKeys(ydoc, (keys) => {
       if (keys.has(key)) bump((n) => n + 1);
     });
+    // a change between this render and the subscription: read again
+    if (metaVersion(ydoc, key) !== seen.current) bump((n) => n + 1);
+    return off;
   }, [ydoc, key]);
-  return ydoc ? getMeta(ydoc, key) : undefined;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => (ydoc ? getMeta(ydoc, key) : undefined), [ydoc, key, ver]);
 }
 
 /* ---- sections ---- */

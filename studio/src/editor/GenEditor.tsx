@@ -113,7 +113,9 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   const type = String(section.get(escKey('type')) ?? 'chapter');
   if (!c || !c.api.AUTO_TYPES.includes(type)) return <div id="genEditor" style={{ display: 'none' }} />;
 
-  const m = (isRec(getMeta(ydoc, 'meta')) ? getMeta(ydoc, 'meta') : {}) as Rec;
+  // the book's meta through the value door (getMeta: a fresh copy), read for this render
+  const stored = getMeta(ydoc, 'meta');
+  const m = (isRec(stored) ? stored : {}) as Rec;
   const get = (k: string) => sectionKey(section, k);
   const s: Rec = { type, htLine1: get('htLine1'), htLine2: get('htLine2'), tocHeading: get('tocHeading') };
   const read = <T,>(fn: () => T): T => withState(c, { meta: m, sections: [] }, fn);
@@ -129,9 +131,12 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
     return next;
   });
   const shownOr = (id: string, v: string) => (id in typed ? typed[id]! : v);
-  /** bindGenMeta: the book's own value edited in place (Project Settings' very state). */
+  /** bindGenMeta: the book's own value edited in place (Project Settings' very state). The meta is read again at the
+   *  keystroke (not this render's copy) and written through the door against it, so only this field (and its Source)
+   *  changes: another tab's change to another field of the meta stays. */
   const bindMeta = (key: string) => (v: string) => {
-    const next: Rec = { ...m, [key]: v };
+    const now = getMeta(ydoc, 'meta');
+    const next: Rec = { ...(isRec(now) ? now : {}), [key]: v };
     if (key === 'title' || key === 'subtitle' || key === 'author') {
       // imSetSource(key, imMetaValue(key) ? "writer" : "")
       const real = String(v || '').trim();

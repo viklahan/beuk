@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { exportBook, importBook, META, setMetaValue } from '@book/editor/index.js';
+import { exportBook, importBook, setMetaValue } from '@book/editor/index.js';
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import { bookState, stateFromBook, type Closure, type HistoryEntry, type State } from '../closure/index';
 import { live, repackHistory, snapshotDoc, takeSnapshot, writeHistory, type Live } from '../history/history';
@@ -394,7 +394,6 @@ export function fillSamplePictures(c: Closure, ydoc: Y.Doc): { filled: number; m
   for (const h of L.state.history) if (h.doc && typeof h.doc === 'object') hFilled += fillDoc(c, h.doc as Rec).filled;
   if (!r.filled && !hFilled) return r;
   fillDoc(c, L.state as unknown as Rec); // the state History is packed against holds the same pictures
-  const meta = ydoc.getMap<unknown>(META);
   ydoc.transact(() => {
     if (r.filled) {
       // the pictures go into the book's picture store once, named in images / cover (model.ts BLOBS)

@@ -236,7 +236,7 @@ export function styleFlush(): void {
         continue;
       }
       if (v === undefined) {
-        if (y.getMap('meta').has(k)) setMeta(y, k as never, undefined);
+        setMeta(y, k as never, undefined); // through the door: nothing is written when the book has no such value
       } else {
         placeKey(y, k);
         setMeta(y, k as never, v as never);

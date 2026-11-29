@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as Y from 'yjs';
-import { exportBook, importBook, META } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, importBook } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import es from '../src/generated/packs/es.json';
 import { App } from '../src/App';
@@ -30,7 +30,7 @@ describe('the Save rules (1.0 btnSaveSettings), on the meta object', () => {
     for (const f of fixtures('real')) {
       const y = new Y.Doc();
       importBook(f.book, y);
-      const meta = y.getMap(META).get('meta') as Rec;
+      const meta = getMetaValue(y, 'meta') as Rec;
       expect(settingsChange(c, meta, formFromMeta(c, meta)), f.name).toBeNull();
     }
   });
@@ -39,7 +39,7 @@ describe('the Save rules (1.0 btnSaveSettings), on the meta object', () => {
     const f = fixtures('real').find((x) => x.name === 'real/bookbinders-letter')!;
     const y = new Y.Doc();
     importBook(f.book, y);
-    const meta = y.getMap(META).get('meta') as Rec;
+    const meta = getMetaValue(y, 'meta') as Rec;
     const form = { ...formFromMeta(c, meta), publisher: 'Harbour Press' };
     const next = settingsChange(c, meta, form)!;
     expect(next).not.toBeNull();
@@ -253,8 +253,8 @@ describe('History and Settings leave the book alone', () => {
     importBook(f.book, y);
     let n = 0;
     y.on('update', () => n++);
-    formFromMeta(c, y.getMap(META).get('meta') as Rec);
+    formFromMeta(c, getMetaValue(y, 'meta') as Rec);
     expect(n).toBe(0);
-    expect(exportBook(y).meta).toEqual(y.getMap(META).get('meta'));
+    expect(exportBook(y).meta).toEqual(getMetaValue(y, 'meta'));
   });
 });

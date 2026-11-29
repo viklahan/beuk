@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { exportBookV2, importBook, isModelV2OrV1, sha256Hex } from '@book/editor/index.js';
+import { exportBookV2, getMetaValue, importBook, isModelV2OrV1, sha256Hex } from '@book/editor/index.js';
 import { swRegistration } from '../sw-register';
 import { backupFilename, backupJson } from './backup';
 import {
@@ -218,8 +218,12 @@ export function copyFile(c: OldCopy, d: Date = new Date()): { name: string; text
 
 /** The title an old doc holds, read without exporting it (for a raw copy's file name). */
 function rawTitle(doc: Y.Doc): string {
-  const m = doc.getMap<unknown>('meta').get('meta');
-  return isRec(m) && typeof m.title === 'string' ? m.title : '';
+  try {
+    const m = getMetaValue(doc, 'meta'); // a v1 or v2 doc holds its values as plain JSON: the door reads them as they are
+    return isRec(m) && typeof m.title === 'string' ? m.title : '';
+  } catch {
+    return ''; // a raw copy's name never stops the copy (the file is named without a title)
+  }
 }
 
 /* ---- what was moved (ruling R23) ---- */

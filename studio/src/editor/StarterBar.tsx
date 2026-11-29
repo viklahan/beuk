@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import * as Y from 'yjs';
-import { META, observeMetaKeys } from '@book/editor/index.js';
+import { getMetaValue, observeMetaKeys } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
@@ -42,7 +42,7 @@ function sectionNow(map: Y.Map<unknown>, text: string): Rec {
 
 /** A light 1.0 state for the offer (starterIds reads only state.meta.series). */
 function metaState(c: Closure, ydoc: Y.Doc): void {
-  const meta = ydoc.getMap<unknown>(META).get('meta');
+  const meta = getMetaValue(ydoc, 'meta'); // through the value door (a fresh copy)
   c.setState({ meta: meta && typeof meta === 'object' ? (meta as Rec) : {}, sections: [] });
 }
 

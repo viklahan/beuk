@@ -1,9 +1,11 @@
-import { META, exportBook, getMetaValue } from '@book/editor/index.js';
+import { META, exportBook, getMetaValue, setMetaValue } from '@book/editor/index.js';
 import type * as Y from 'yjs';
-import { closureIfLoaded, closureShare, covEnv, exportEnv, loadClosure, structEnv, type Closure, type State } from '../closure/index';
+import { BookExportError } from '@book/editor/index.js';
+import { closureIfLoaded, closureShare, closureT, covEnv, exportEnv, loadClosure, structEnv, type Closure, type State } from '../closure/index';
 import { setMeta } from '../book/hooks';
 import { desk } from '../environment/page';
-import { watchBook } from '../book/store';
+import { BookNotArrivedError, arrivalGaps, exportOf, watchBook } from '../book/store';
+import { arrivingRefusal, notArrivedWhat } from '../book/notArrived';
 import { placeKey } from '../notebook/notebook';
 import { styleSettle } from '../style/session';
 import { exportSafe } from './safe';
@@ -189,19 +191,49 @@ function verOf(ydoc: Y.Doc): { n: number } {
   return v;
 }
 
-/** 1.0's state of the open book for the export, corrected (safe.ts): built, set into the closure. */
+/** 1.0's state of the open book for the export, corrected (safe.ts): built, set into the closure. The book is taken
+ *  as a copy that leaves the tab is (ruling R34: the EPUB, the print PDF, the downloads are built from it): through
+ *  exportOf, which refuses (BookNotArrivedError, nothing built) while a chapter's text or a held picture's bytes have
+ *  not arrived in this tab — never an empty chapter, never a picture that is only its name. */
 export function exportStateOf(c: Closure, ydoc: Y.Doc): State {
-  const book = exportBook(ydoc) as Rec;
+  const book = exportOf(ydoc) as Rec;
   const st = arriveForExport(c, book);
   exportSafe(c, st as State & Rec, book);
   c.setState(st);
   return st;
 }
 
-/** 1.0's state of the open book, current, for the export. Null without a book or a closure. */
+/* Ruling R34 / R35b (Task 8): while part of the open book has not arrived in this tab, the export does not run. The
+   entry says no (exportEnter: null) and keeps the refusal, so what the writer did is refused with the reason
+   (exportRefusalText), never run on another state of the book and never an unhandled throw. */
+let refused: BookNotArrivedError | null = null;
+/** Why the last entry into the export was refused (part of the book has not arrived in this tab), or null. */
+export const exportRefused = (): BookNotArrivedError | null => refused;
+/** The refusal as the writer reads it: next.notArrivedWait, naming what has not arrived. */
+export function exportRefusalText(e: BookNotArrivedError): string {
+  const t = closureT() as (k: string, p?: Record<string, unknown>) => string;
+  return t('next.notArrivedWait', { what: notArrivedWhat(e, t) });
+}
+
+/** Settles the moment the book can be exported in this tab (arrivalGaps: every chapter's text, every held picture's
+ *  bytes here), at once when it can. */
+export function whenExportable(ydoc: Y.Doc): Promise<void> {
+  if (!arrivalGaps(ydoc)) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const off = watchBook(ydoc, () => {
+      if (arrivalGaps(ydoc)) return;
+      off();
+      resolve();
+    });
+  });
+}
+
+/** 1.0's state of the open book, current, for the export. Null without a book or a closure, and while part of the book
+ *  has not arrived in this tab (exportRefused says what). */
 export function exportEnter(): Closure | null {
   const c = closureIfLoaded();
   const ydoc = desk.ydoc;
+  refused = null;
   if (!c || !ydoc) return null;
   const s = session;
   if (s && s.ydoc === ydoc && s.ver === verOf(ydoc).n) {
@@ -211,9 +243,16 @@ export function exportEnter(): Closure | null {
     for (const f of exportStateListeners) f(s.state);
     return c;
   }
-  if (s && depth > 0) exportFlush(); // an open call's preset is written before the state is built again
+  if (s && depth > 0) flushOrSay(); // an open call's preset is written before the state is built again
   styleSettle(); // a held Style edit is in the book before the export reads it
-  const st = exportStateOf(c, ydoc);
+  let st: State;
+  try {
+    st = exportStateOf(c, ydoc);
+  } catch (e) {
+    if (!(e instanceof BookNotArrivedError)) throw e;
+    refused = e;
+    return null;
+  }
   // wave 5c: the open book's box-set volumes, as this session left them (1.0 keeps them while the book stands)
   let vols = volumes.get(ydoc);
   if (!vols) volumes.set(ydoc, (vols = []));
@@ -275,7 +314,7 @@ function flushPlans(c: Closure, s: Session): boolean {
       if (want.has) {
         placeKey(y, k);
         setMeta(y, k as never, structuredClone(want.v) as never);
-      } else if (m.has(k)) m.delete(k);
+      } else if (m.has(k)) setMetaValue(y, k, undefined);
     }
   });
   base.written = JSON.stringify(storedPlans(y));
@@ -377,7 +416,7 @@ function flushStore(c: Closure, s: Session): boolean {
       if (want.has) {
         placeKey(y, k);
         setMeta(y, k as never, structuredClone(want.v) as never);
-      } else if (m.has(k)) m.delete(k);
+      } else if (m.has(k)) setMetaValue(y, k, undefined);
     }
   });
   base.written = JSON.stringify(storedStore(y));
@@ -435,7 +474,7 @@ function flushPrint(c: Closure, s: Session): boolean {
       if (want.has) {
         placeKey(y, k);
         setMeta(y, k as never, structuredClone(want.v) as never);
-      } else if (m.has(k)) m.delete(k);
+      } else if (m.has(k)) setMetaValue(y, k, undefined);
     }
   });
   base.written = JSON.stringify(storedPrint(y));
@@ -475,9 +514,21 @@ export function exportBegin(): (() => void) | null {
         kept = null;
       }
       exportEnv.serialize = null;
-      exportFlush();
+      flushOrSay();
     }
   };
+}
+
+/** exportFlush, and when a chapter went on its way between a call's start and its end (exportFlush's store read
+ *  refuses it: BookExportError), the writer is told why, and what the call changed is not written (R35b: a reason,
+ *  never an unhandled throw). */
+function flushOrSay(): void {
+  try {
+    exportFlush();
+  } catch (e) {
+    if (!(e instanceof BookExportError)) throw e;
+    exportUi.toast(arrivingRefusal(desk.ydoc, closureT()) ?? e.message, 'alert-triangle');
+  }
 }
 
 /** Wave 5c: until the next task after an event on the export's dialogs, what 1.0's listener waits on resumes in the

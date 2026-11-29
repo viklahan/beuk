@@ -184,7 +184,7 @@ export function covFlush(): void {
     }
     if (json !== s.base) {
       if (out === undefined) {
-        if (y.getMap('meta').has('bible')) setMeta(y, 'bible', undefined);
+        setMeta(y, 'bible', undefined); // through the door: nothing is written when the book has no Covenant
       } else {
         placeKey(y, 'bible');
         setMeta(y, 'bible', out as never);
