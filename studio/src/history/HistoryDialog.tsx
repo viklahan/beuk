@@ -184,6 +184,8 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     const s = snaps.find((x) => x.id === id);
     const ok = await confirm({ title: t('history.delTitle'), body: t('history.delBody', { name: s ? snapshotLabel(s, t) : '' }), yes: t('history.delete'), no: t('confirm.keep') });
     if (ok !== true) return;
+    // (a chapter that arrived spine-first while the confirm waited: review M-f — on the book still live; a replaced one is gone())
+    if (bk.isLive(ydoc) && refused()) return;
     // the book this room read must still be the live one (another tab may have replaced it while the confirm waited)
     if (!bk.isLive(ydoc) || !deleteSnapshot(c, ydoc, id)) return gone();
     if (viewId === id) {
@@ -204,6 +206,8 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
       no: t('confirm.keep'),
     });
     if (ok !== true) return;
+    // (a chapter that arrived spine-first while the confirm waited: review M-f — on the book still live; a replaced one is gone())
+    if (bk.isLive(ydoc) && refused()) return;
     /* `ydoc` is the book this room read when Restore was clicked. While the confirm waited another tab may have opened
        a backup: this tab then moved to the newer generation and destroyed that Y.Doc. Restoring from it would replace the
        newer book with a stale one (and delete the newer generation), so ask the provider, live, first. */

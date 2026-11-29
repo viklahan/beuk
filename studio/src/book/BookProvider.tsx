@@ -516,6 +516,12 @@ export function BookProvider({ children }: { children: ReactNode }) {
             const ok = await confirm({ title: t('local.backupConfirmTitle'), body: t('local.backupConfirmBody', { title }), yes: t('local.backupConfirmYes'), no: t('confirm.keep') });
             // another tab may have replaced the book while the confirm waited: then this tab now holds a newer generation
             if (ok !== true || current.current !== open || open.isStale) return;
+            // a chapter that arrived spine-first while the confirm waited: the snapshot could not be whole (review M-f)
+            const late = arrivingRefusal(open.ydoc, t);
+            if (late) {
+              toast(late, "Info");
+              return;
+            }
           }
           const arrived = backupArrival(c, open.ydoc, raw, readDoc, untouched);
           if (arrived !== readDoc) doc = arrived;
