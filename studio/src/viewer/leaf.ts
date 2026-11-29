@@ -104,6 +104,10 @@ export function createLeafStage(root: HTMLElement, shade: { curl: number; shadow
     root.append(beneath, lift, face);
     const layers = [below, beneath, lift, face];
     for (const l of [beneath, lift, face]) l.style.setProperty('opacity', '0');
+    /* every element draw() moves has a transform from the start: a transform appearing where there was none is a
+       layout change to the browser (a new containing block), one going from one value to another is not */
+    face.style.setProperty('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    for (const b of [bUnder, bDrop, bLift, bBend]) b.style.setProperty('transform', 'translate(0px, 0px)');
     cur = {
       box, front, layers, face, beneath, lift, span, written: new Map(),
       rootBands: [

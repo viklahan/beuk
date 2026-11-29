@@ -68,7 +68,8 @@ const variant = arg('variant', '');
 const outPath = arg('out', '');
 const lockDir = arg('lock', process.env.BEUK_SUITE_LOCK || '');
 const lockOwner = arg('lock-owner', 'bv-gate');
-const reps = trial ? Number(arg('reps', 2)) : 2;
+/* ruling P1: every config twice. --reps 1 is one measurement (V's scope change of 2026-11-29); the table says so. */
+const reps = Math.max(1, Number(arg('reps', 2)) || 2);
 const TH = JSON.parse(readFileSync(path.join(here, 'thresholds.json'), 'utf8'));
 const configIdx = trial && arg('configs', '') ? arg('configs', '').split(',').map(Number) : TH.configs.map((_, i) => i);
 if (variant && !['will-change', 'contain-strict'].includes(variant)) { console.error('unknown --variant ' + variant); process.exit(2); }
@@ -205,9 +206,11 @@ function kindFails(s) {
 /* ---------- one config ---------- */
 async function runConfig(chromium, cfg, rep, base) {
   const res = { rep, config: cfg, mode: headed ? 'headed' : 'headless', variant: variant || 'none', status: '', void: [], fails: [], machine: {} };
+  /* free memory first: the process snapshot below runs a PowerShell, whose own memory would be counted against the
+     machine for a moment after it exits (measured: 3.64 GB before it, 3.43 GB just after) */
+  res.machine.freeGBAtStart = freeGB();
   const before = processes();
   const heavy0 = foreignHeavy(before);
-  res.machine.freeGBAtStart = freeGB();
   if (!trial && res.machine.freeGBAtStart < QUIET.freeGBMin) res.void.push('free memory ' + res.machine.freeGBAtStart + ' GB < ' + QUIET.freeGBMin);
   if (heavy0.length) res.void.push('other heavy runs at the start: ' + heavy0.join(' | '));
   const lk = lockState();
@@ -380,7 +383,7 @@ const verdicts = [...byCfg].map(([k, st]) => [k, st.length === reps && st.every(
 for (const [k, v] of verdicts) lines.push('config ' + k + ': ' + v + ' (runs: ' + byCfg.get(k).join(', ') + ')');
 const all = verdicts.map(([, v]) => v);
 const overall = code === 3 ? 'STOP (1.0 globals missing)' : all.length && all.every((v) => v === 'PASS') && configIdx.length === TH.configs.length && !trial ? 'PASS' : all.some((v) => v === 'FAIL') ? 'FAIL' : all.some((v) => v.startsWith('FAIL')) ? 'FAIL (not repeated)' : all.includes('ERROR') ? 'ERROR' : all.includes('DOES-NOT-FIT') && all.every((v) => v === 'PASS' || v === 'DOES-NOT-FIT') ? 'NOT ALL RUN (a headed config does not fit a screen)' : 'VOID';
-lines.push('overall: ' + overall);
+lines.push('overall: ' + overall + ' (' + reps + (reps === 1 ? ' run per config: ruling P1 asks for 2' : ' runs per config') + ')');
 console.log(lines.join('\n'));
 if (outPath) writeFileSync(outPath, JSON.stringify({ startedAt, endedAt: new Date().toISOString(), mode: headed ? 'headed' : 'headless', variant: variant || 'none', trial, overall, verdicts, pre, method: METHOD, thresholds: TH, results, table: lines }, null, 1));
 if (!code) code = overall === 'PASS' ? 0 : overall === 'FAIL' || overall === 'FAIL (not repeated)' ? 1 : overall.startsWith('NOT ALL RUN') ? 5 : overall === 'ERROR' ? 2 : 4;
