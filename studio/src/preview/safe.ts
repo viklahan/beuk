@@ -29,6 +29,66 @@ const DROP_ATTRS = new Set(['srcset', 'srcdoc', 'ping', 'formaction', 'action', 
   'attributename', 'from', 'to', 'values', 'by', 'http-equiv']);
 /** A data: picture, base64 (what 1.0's sectionHtml writes for every book picture). */
 const DATA_PIC = /^data:image\/[\w.+-]+;base64,[A-Za-z0-9+/=\s]*$/i;
+
+/* ---- pictures held aside ----
+   1.0 writes every use of a book picture as its whole base64 data: address, so a section with two large pictures is
+   megabytes of HTML, and a book with a picture in every chapter is a hundred (measured 2026-11-29 on a synthetic
+   376-page book, 130 picture uses: the print view's model took 4.9 s, almost all of it this file's cleaning of those
+   bytes; the same book without pictures, 0.43 s). The cleaner's every decision about a data: picture is by its form
+   (DATA_PIC, url(...) in a style), never by its bytes, and base64 needs no escaping when HTML is serialised. So a
+   large payload is swapped for a short stand-in of the same form while the HTML is parsed and cleaned, and put back
+   after: the result is byte for byte what cleaning the whole would give. */
+const PIC_MIME = /data:image\/[\w.+-]+$/;
+const NOT_B64 = /[^A-Za-z0-9+/=]/g;
+export type PicturesAside = { lean: string; restore: (s: string) => string; restoreTree: (root: ParentNode) => void };
+/** `html` with every large base64 picture payload (256 characters or more) swapped for a short unique stand-in
+ *  (`lean`), and the ways back. Found with indexOf, not a pattern over every byte: a book's HTML can be 100 MB. */
+export function picturesAside(html: string): PicturesAside {
+  const text = String(html);
+  const none = { lean: text, restore: (s: string) => s, restoreTree: () => undefined };
+  let at = text.indexOf(';base64,');
+  if (at === -1) return none;
+  let prefix = '';
+  do prefix = 'bvpic' + Math.random().toString(36).slice(2, 10) + 'q';
+  while (text.includes(prefix));
+  const payloads: string[] = [];
+  const index = new Map<string, number[]>(); /* a cheap key (length and ends) → the payloads that have it */
+  const parts: string[] = [];
+  let last = 0;
+  while (at !== -1) {
+    const start = text.lastIndexOf('data:image/', at);
+    const body = at + 8;
+    NOT_B64.lastIndex = body;
+    const stop = NOT_B64.exec(text);
+    const end = stop ? stop.index : text.length;
+    if (start !== -1 && at - start <= 80 && PIC_MIME.test(text.slice(start, at)) && end - body >= 256) {
+      const payload = text.slice(body, end);
+      const key = payload.length + ':' + payload.slice(0, 48) + payload.slice(-48);
+      const same = index.get(key) ?? [];
+      let i = same.find((k) => payloads[k] === payload);
+      if (i === undefined) {
+        i = payloads.length;
+        payloads.push(payload);
+        same.push(i);
+        index.set(key, same);
+      }
+      parts.push(text.slice(last, body), prefix + i + 'z');
+      last = end;
+    }
+    at = text.indexOf(';base64,', Math.max(end, at + 8));
+  }
+  if (!payloads.length) return none;
+  parts.push(text.slice(last));
+  const lean = parts.join('');
+  const back = new RegExp(prefix + '(\\d+)z', 'g');
+  const restore = (s: string) => s.replace(back, (m, i: string) => payloads[Number(i)] ?? m);
+  const restoreTree = (root: ParentNode) => {
+    for (const el of Array.from(root.querySelectorAll('*'))) {
+      for (const at of Array.from(el.attributes)) if (at.value.includes(prefix)) el.setAttribute(at.name, restore(at.value));
+    }
+  };
+  return { lean, restore, restoreTree };
+}
 /** A URL that resolves to this page's own origin (review round 2: resolved as the browser resolves it, so leading
  *  control characters or a protocol-relative form cannot pass for a path; controls, spaces and backslashes, which
  *  nothing 1.0 writes has in a path, are refused outright). */
