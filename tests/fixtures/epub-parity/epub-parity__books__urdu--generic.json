@@ -1,0 +1,98 @@
+{
+ "book": "epub-parity/books/urdu.json",
+ "platform": "generic",
+ "lang": "en",
+ "mintedBookId": false,
+ "files": [
+  {
+   "path": "mimetype",
+   "binary": false,
+   "sha256": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b"
+  },
+  {
+   "path": "META-INF/container.xml",
+   "binary": false,
+   "sha256": "2c0c65eaae082f46dcc83791bf329851d930f01dc9b7e074986328ddd5c29931"
+  },
+  {
+   "path": "OEBPS/Styles/blitz.css",
+   "binary": false,
+   "sha256": "e9bffd8c42826f5f74cb47fcad74188cc554e6dc7c28310aa670ba9046ef8493"
+  },
+  {
+   "path": "OEBPS/Text/titlepage.xhtml",
+   "binary": false,
+   "sha256": "12792c691e73520ee928d608b15726a5d5104dcc8f51b30890c0af9b14af59f2"
+  },
+  {
+   "path": "OEBPS/Text/preface.xhtml",
+   "binary": false,
+   "sha256": "5b491a1a23c949693a0e28164c916101621d386f494b9255e8a52a83b0ce03e9"
+  },
+  {
+   "path": "OEBPS/Text/chapter_01.xhtml",
+   "binary": false,
+   "sha256": "364c6099ef0ce2bc87e3a80b22c14df075fe09a846168103496364181cb9ac66"
+  },
+  {
+   "path": "OEBPS/Text/chapter_02.xhtml",
+   "binary": false,
+   "sha256": "84682b7c18127998a34e7090f2760a8cf555e053ec66b0e586a834828af48bf5"
+  },
+  {
+   "path": "OEBPS/Text/chapter_03.xhtml",
+   "binary": false,
+   "sha256": "a0cceb1172d76f9417f2eeacf68d7c9dd131a208ee9a5bce7347e015da453cad"
+  },
+  {
+   "path": "OEBPS/Text/chapter_04.xhtml",
+   "binary": false,
+   "sha256": "0564473c6fb8f715a24f5cd23b21f860b9e38eb7b83264dab56edbc8759c891f"
+  },
+  {
+   "path": "OEBPS/Text/chapter_05.xhtml",
+   "binary": false,
+   "sha256": "04f16d83c5f37faadb0484a6679c147feb898763fe095763521f28768a097fe5"
+  },
+  {
+   "path": "OEBPS/Text/chapter_06.xhtml",
+   "binary": false,
+   "sha256": "783640e8044e91453cbf1aee5437ad0d007d44b82131ae898795101318425f49"
+  },
+  {
+   "path": "OEBPS/Text/chapter_07.xhtml",
+   "binary": false,
+   "sha256": "ceb98ca440435542ae465e6e1e2538bbf54253e4a4b0f6b988c688dfe6012fd4"
+  },
+  {
+   "path": "OEBPS/Text/chapter_08.xhtml",
+   "binary": false,
+   "sha256": "f609381aa4f9f20ce283134cf1d29a225ace988d67f98cf3ed325948c1238d86"
+  },
+  {
+   "path": "OEBPS/Fonts/Noto_Nastaliq_Urdu-normal-400.ttf",
+   "binary": true,
+   "sha256": "6bbcf60259a05cab5dfbda13a1271c301851dd05477fe36ee1e89ec2c56b7935"
+  },
+  {
+   "path": "OEBPS/Fonts/Noto_Nastaliq_Urdu-normal-700.ttf",
+   "binary": true,
+   "sha256": "8812f7280a32bcf5341bed313ea47b7790270ad6fc5af204c02f5c6bbac9c6d7"
+  },
+  {
+   "path": "OEBPS/package.opf",
+   "binary": false,
+   "sha256": "76cb7c5085ebc471f4bed01bd722e174cb7fb867bb7b1ff161c653772d4e602e"
+  },
+  {
+   "path": "OEBPS/nav.xhtml",
+   "binary": false,
+   "sha256": "50dbba85749c31c8ed099a17961929c79d8531db055910e7ab8f375eec13ee6a"
+  },
+  {
+   "path": "OEBPS/toc.ncx",
+   "binary": false,
+   "sha256": "85b22dc790e5a98884f485d723a8dfa1a17b29bc01f10497241024a739307c2e"
+  }
+ ]
+}

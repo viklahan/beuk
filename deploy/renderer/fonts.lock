@@ -40,10 +40,16 @@
 # Oriya, Malayalam and Gurmukhi, each 400, 500, 600 and 700 upright, as
 # Noto Serif Devanagari is. The studio's font stacks follow the book:
 # the face of its own script first (Bengali for Bengali and Assamese,
-# Amiri for Arabic, Persian and Urdu, and so on), the others after it in
-# the default order (Devanagari, Amiri, then these eight); a Hindi or
-# Latin book keeps the default. All SIL OFL 1.1, no Reserved Font Name.
-# Their lines follow the display faces'.
+# Amiri for Arabic and Persian, and so on), the others after it in the
+# default order (Devanagari, Amiri, then these eight); a Hindi or Latin
+# book keeps the default. All SIL OFL 1.1, no Reserved Font Name. Their
+# lines follow the display faces'.
+#
+# Noto Nastaliq Urdu (added 2026-11-28, vendor-script-fonts.mjs --only,
+# resolved the same way the same day; V approved this one family): 400,
+# 500, 600 and 700. Urdu's own face, chosen by the book's language: an
+# Urdu book's stacks lead with it; no other book names it. SIL OFL 1.1, no
+# Reserved Font Name. Its lines are the last.
 6ab296ea2b6ea95302e1c3ffd9ed203483ce1e9a3b2ef23646e7780459f5cbd7  alegreya/Alegreya-italic-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UaSrEBBsBhlBjvfkSLk3abBFkvpkARTPlbgv6qm.ttf
 2f355df26680f857b950e338995b2945df5d5345dd4334fd61c60600d666fbb6  alegreya/Alegreya-normal-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNG9hUI_A.ttf
 3ae790f5b3f70bf2a9d990c07bbbfc22af476fb5835f309128f5978baf7a9bd6  alegreya/Alegreya-normal-500.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNGxBUI_A.ttf
@@ -194,3 +200,8 @@ c46c6565861b9786061cd73d7cf21efa7b9b64a7ad51f4f4d5bdd26b4f832114  notoserifgurmu
 598f7bf2d4360ea01ec86f9a5c766e865a463ca927d50d7fb8e5cc81e44d0c31  notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-600.ttf  https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr5gfhTN.ttf
 8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3  notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-700.ttf  https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr5ZfhTN.ttf
 3f7451b7e2c8381be0c5712f7b0dd5c2d75fe787ae16a99f18b7fa45627a0fde  notoserifgurmukhi/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifgurmukhi/OFL.txt
+b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-400.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qt_-DK0.ttf
+46415db4c7f8262890926b3f17394f8cb501dea3d314e3bb19ed7ce71aff154d  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-500.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qu3-DK0.ttf
+82be7c040ee35b186106377964b68a4c2e11d56c09a51a3d997c0d04b8350aae  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-600.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3QgH5DK0.ttf
+436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-700.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qjj5DK0.ttf
+e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907  notonastaliqurdu/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notonastaliqurdu/OFL.txt

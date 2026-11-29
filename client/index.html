@@ -20014,11 +20014,24 @@
          danda, ZWJ/ZWNJ, U+25CC) is drawn by the first that has it, so
          the stack follows the book: the face of its own script leads
          the script faces (a Bengali or Assamese book: Noto Serif
-         Bengali; an Arabic, Persian or Urdu book: Amiri, so a ZWNJ in
-         a word never switches face; then the rest in SCRIPT_STACK's
-         order), and a Hindi or Latin book keeps SCRIPT_STACK as it is.
+         Bengali; an Arabic or Persian book: Amiri, so a ZWNJ in a word
+         never switches face; an Urdu book: Noto Nastaliq Urdu, which
+         SCRIPT_STACK itself does not name; then the rest in
+         SCRIPT_STACK's order), and a Hindi or Latin book keeps
+         SCRIPT_STACK as it is.
          One stack for the preview, the print interior and the EPUB. */
       const SCRIPT_STACK = "'Noto Serif Devanagari', 'Amiri', 'Noto Serif Bengali', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Serif Gujarati', 'Noto Serif Kannada', 'Noto Serif Oriya', 'Noto Serif Malayalam', 'Noto Serif Gurmukhi'";
+      /* BEUK:scriptfonts — a book whose own-language face needs more
+         leading than the theme gives gets that much, and no other book's
+         leading moves: Nastaliq's diagonal cascade and tall marks put one
+         line's ink into the next at the usual 1.5–1.7 (Urdu fixture in
+         Chromium, 2026-11-28: overlapping ink at 1.55 and 1.8, none from
+         1.9; 2 leaves clear air). Preview, print and EPUB read it here. */
+      function bookLeading(lh) {
+        const lang = state && state.meta ? String(state.meta.language || "").split("-")[0] : "";
+        const own = lang ? Object.keys(SCRIPT_FONTS).find((k) => SCRIPT_FONTS[k].minLeading && SCRIPT_FONTS[k].langs.indexOf(lang) !== -1) : null;
+        return own && Number(lh) < SCRIPT_FONTS[own].minLeading ? SCRIPT_FONTS[own].minLeading : lh;
+      }
       function scriptStack() {
         const lang = state && state.meta ? String(state.meta.language || "").split("-")[0] : "";
         const own = lang ? Object.keys(SCRIPT_FONTS).find((k) => SCRIPT_FONTS[k].langs.indexOf(lang) !== -1) : null;
@@ -20569,10 +20582,11 @@
       }
       /* ==== BEUK:scriptfonts ==== The book's script faces for ebooks.
          A book whose language is one a script face lists (langs below:
-         Devanagari hi, mr, ne, sa; Arabic script ar, fa, ur; Bengali
+         Devanagari hi, mr, ne, sa; Arabic script ar, fa (Amiri) and ur
+         (Noto Nastaliq Urdu, by language only); Bengali
          script bn, as; Tamil ta; Telugu te; Gujarati gu; Kannada kn;
-         Odia or; Malayalam ml; Gurmukhi pa — a code that is not a book
-         language yet simply waits) — or whose text holds at least
+         Odia or; Malayalam ml; Gurmukhi pa — sa is not a book language,
+         so it simply waits) — or whose text holds at least
          SCRIPT_MIN_CHARS letters of one — carries that script's regular
          and bold TrueType face in its EPUB: fetched from this origin
          (assets/fonts/<dir>/, the same bytes the print renderer
@@ -20592,7 +20606,7 @@
             { weight: 400, file: "Noto_Serif_Devanagari-normal-400.ttf", sha256: "39ff220273661f9b01893e61d16756a612f6f3e358c1d2546b5fc24b6b7fecbb" },
             { weight: 700, file: "Noto_Serif_Devanagari-normal-700.ttf", sha256: "de5246a1e11ad12d16e5bff2b08a0f2dd4d8922f36d01a73020d40dff76cacaf" }
           ] },
-        arab: { family: "Amiri", dir: "amiri", langs: ["ar", "fa", "ur"],
+        arab: { family: "Amiri", dir: "amiri", langs: ["ar", "fa"],
           range: "U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1",
           re: /[؀-ۿݐ-ݿࡰ-ࣿﭐ-﷿ﹰ-ﻼ]/g,
           faces: [
@@ -20654,6 +20668,18 @@
           faces: [
             { weight: 400, file: "Noto_Serif_Gurmukhi-normal-400.ttf", sha256: "7ec896c4dbaa6bba99c67931e6ffe26209747cef46f49b7f4dc34377872a5c35" },
             { weight: 700, file: "Noto_Serif_Gurmukhi-normal-700.ttf", sha256: "8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3" }
+          ] },
+        /* Urdu's own face (V, 2026-11-28): Nastaliq, the hand Urdu readers
+           expect (Amiri is Naskh). Arabic, Persian and Urdu share one script,
+           so this face is the LANGUAGE's choice: no letters pattern of its
+           own (an Arabic-script passage in another book still brings Amiri),
+           and for an Urdu book it replaces Amiri — the book embeds this face
+           and not Amiri, and Arabic quoted in it is set in Nastaliq too. */
+        aran: { family: "Noto Nastaliq Urdu", dir: "notonastaliqurdu", langs: ["ur"], replaces: "arab", minLeading: 2,
+          range: "U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1",
+          faces: [
+            { weight: 400, file: "Noto_Nastaliq_Urdu-normal-400.ttf", sha256: "b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb" },
+            { weight: 700, file: "Noto_Nastaliq_Urdu-normal-700.ttf", sha256: "436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1" }
           ] }
       };
       const scriptFontData = {};
@@ -20663,9 +20689,13 @@
       function bookScripts(sections, lang, meta) {
         const primary = String(lang || "").split("-")[0];
         let text = null;
+        /* a language's own face that stands in for a script's (Urdu: Nastaliq for Amiri) */
+        const replaced = Object.keys(SCRIPT_FONTS).filter((k) => SCRIPT_FONTS[k].replaces && SCRIPT_FONTS[k].langs.indexOf(primary) !== -1).map((k) => SCRIPT_FONTS[k].replaces);
         return Object.keys(SCRIPT_FONTS).filter((k) => {
           const sf = SCRIPT_FONTS[k];
+          if (replaced.indexOf(k) !== -1) return false;
           if (sf.langs.indexOf(primary) !== -1) return true;
+          if (!sf.re) return false;
           if (text === null) {
             const m = meta || {};
             text = [m.title, m.subtitle, m.author].concat((sections || []).filter((s) => s && s.included)
@@ -29414,9 +29444,15 @@
         "hi":      { name: "Hindi",      native: "हिन्दी",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "mr":      { name: "Marathi",    native: "मराठी",            dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "ne":      { name: "Nepali",     native: "नेपाली",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "gu":      { name: "Gujarati",  native: "ગુજરાતી",        dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "pa":      { name: "Punjabi (Gurmukhi)", native: "ਪੰਜਾਬੀ",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "bn":      { name: "Bengali",    native: "বাংলা",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "as":      { name: "Assamese",   native: "অসমীয়া",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "or":      { name: "Odia",      native: "ଓଡ଼ିଆ",          dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "ta":      { name: "Tamil",      native: "தமிழ்",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "te":      { name: "Telugu",    native: "తెలుగు",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "kn":      { name: "Kannada",   native: "ಕನ್ನಡ",          dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "ml":      { name: "Malayalam", native: "മലയാളം",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "id":      { name: "Indonesian", native: "Bahasa Indonesia", dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "vi":      { name: "Vietnamese", native: "Tiếng Việt",       dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "th":      { name: "Thai",       native: "ไทย",              dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "characters" },
@@ -29494,8 +29530,13 @@
       function detectLanguageInText(text) {
         const sample = String(text || "").slice(0, 60000);
         if (sample.trim().length < 40) return null;
-        const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0 };
+        const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0,
+          gurmukhi: 0, gujarati: 0, oriya: 0, telugu: 0, kannada: 0, malayalam: 0 };
         let total = 0;
+        /* words: runs of one script's letters (a ZWJ / ZWNJ inside a word does not end it; the shared danda is no word) */
+        const words = {};
+        for (const k in buckets) words[k] = 0;
+        let run = null;
         for (const ch of sample) {
           const c = ch.codePointAt(0);
           let b = null;
@@ -29506,16 +29547,42 @@
           else if ((c >= 0x600 && c <= 0x6FF) || (c >= 0x750 && c <= 0x77F) || (c >= 0x8A0 && c <= 0x8FF) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) b = "arabic";
           else if (c >= 0x900 && c <= 0x97F) b = "devanagari";
           else if (c >= 0x980 && c <= 0x9FF) b = "bengali";
+          else if (c >= 0xA00 && c <= 0xA7F) b = "gurmukhi";
+          else if (c >= 0xA80 && c <= 0xAFF) b = "gujarati";
+          else if (c >= 0xB00 && c <= 0xB7F) b = "oriya";
           else if (c >= 0xB80 && c <= 0xBFF) b = "tamil";
+          else if (c >= 0xC00 && c <= 0xC7F) b = "telugu";
+          else if (c >= 0xC80 && c <= 0xCFF) b = "kannada";
+          else if (c >= 0xD00 && c <= 0xD7F) b = "malayalam";
           else if (c >= 0xE00 && c <= 0xE7F) b = "thai";
           else if ((c >= 0x3040 && c <= 0x309F) || (c >= 0x30A0 && c <= 0x30FF)) b = "kana";
           else if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) b = "han";
           else if ((c >= 0xAC00 && c <= 0xD7AF) || (c >= 0x1100 && c <= 0x11FF)) b = "hangul";
           if (b) { buckets[b]++; total++; }
+          if (c === 0x200C || c === 0x200D) continue;
+          const w = c === 0x964 || c === 0x965 ? null : b;
+          if (w && w !== run) words[w]++;
+          run = w;
         }
         if (total < 30) return null;
         const share = (b) => buckets[b] / total;
         const det = (code, strong, via) => ({ code, strong: !!strong, via: via || "text" });
+        /* BEUK:book-langs — Punjabi (Gurmukhi only: Punjabi in Shahmukhi is Arabic script and reads as Urdu
+           below), Gujarati, Odia, Telugu, Kannada and Malayalam (2026-11-28) are each the one Beuk language
+           written in its own script, so the script names the language — no word list, nothing a short token
+           can swing. Like every script here it needs 30% of the letters, and is confident from 55%. It must
+           also have more WORDS than every other non-Latin script in the text — words, not letters, because a
+           Telugu or Malayalam word runs to more letters than a Hindi one, so by letters a Hindi book that is
+           mostly Hindi would lose to one Telugu article. A Telugu book with a Hindi chapter is Telugu; a Hindi
+           book with fewer Telugu words than Hindi ones stays Hindi. When none of the six wins, their letters
+           are set aside and the text is read exactly as it was before Beuk knew them. */
+        const OWN_SCRIPT = { gurmukhi: "pa", gujarati: "gu", oriya: "or", telugu: "te", kannada: "kn", malayalam: "ml" };
+        let own = "gurmukhi";
+        for (const b in OWN_SCRIPT) if (words[b] > words[own]) own = b;
+        if (share(own) >= 0.3 && Object.keys(words).every((b) => b === own || b === "latin" || words[b] < words[own]))
+          return det(OWN_SCRIPT[own], share(own) >= 0.55);
+        for (const b in OWN_SCRIPT) { total -= buckets[b]; buckets[b] = 0; }
+        if (total < 30) return null;
         if (buckets.kana >= 8 && buckets.kana >= buckets.han * 0.04 && share("kana") + share("han") >= 0.3)
           return det("ja", share("kana") + share("han") >= 0.55);
         if (share("hangul") >= 0.3) return det("ko", share("hangul") >= 0.55);
@@ -31922,7 +31989,7 @@
           ? S + "p { margin: 0; text-indent: " + (t.indentDepth || "1.5em") + "; }\n" + S + "p.first, " + S + "blockquote + p, " + S + ".scene-break + p, " + S + "h2 + p, " + S + "h3 + p { text-indent: 0; }"
           : S + "p { margin: 0 0 0.85em 0; text-indent: 0; }";
         const css = [
-          root + " { font-family: " + bodyFf + "; font-size: " + (scope ? t.fontSize + "px" : "100%") + "; line-height: " + t.lineHeight + "; " +
+          root + " { font-family: " + bodyFf + "; font-size: " + (scope ? t.fontSize + "px" : "100%") + "; line-height: " + bookLeading(t.lineHeight) + "; " +
             "text-align: " + (t.justify ? "justify" : "left") + "; hyphens: " + (t.hyphens ? "auto" : "manual") + "; -webkit-hyphens: " + (t.hyphens ? "auto" : "manual") + "; }",
           S + "p { orphans: 2; widows: 2; }",
           para,
@@ -54936,7 +55003,7 @@
            "Untitled Chapter" opening above them. */
         if (printPictureBookOn()) rules.push(S + ".chapter-opening.ch-untitled { display: none; }");
         if (printBigType()) {
-          rules.push(root + " { font-size: " + printBaseFontPt() + "pt; line-height: " + printBigLead() + "; text-align: " + (isRtlLang(bookLang()) ? "right" : "left") + "; hyphens: manual; -webkit-hyphens: manual; }");
+          rules.push(root + " { font-size: " + printBaseFontPt() + "pt; line-height: " + bookLeading(printBigLead()) + "; text-align: " + (isRtlLang(bookLang()) ? "right" : "left") + "; hyphens: manual; -webkit-hyphens: manual; }");
           /* The title page is display type sized by the page, not by the
              body: at 18pt or 24pt its em-sized lines and the publisher's
              width-relative drop (34% of a landscape page's width) ran the
@@ -55109,7 +55176,7 @@
         const pt = (n) => Math.round(n * 72 * 1000) / 1000;
         return {
           trimW: pt(tr.w), trimH: pt(tr.h), top: pt(mg.top), bottom: pt(mg.bottom), inside: pt(mg.inside), outside: pt(mg.outside),
-          pitch: Math.round(printBaseFontPt() * (printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5) * 1000) / 1000,
+          pitch: Math.round(printBaseFontPt() * Number(bookLeading(printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5)) * 1000) / 1000,
           noteLine: printNoteLinePt(), rtl: isRtlLang(state.meta.language || "en"),
           justify: !!state.theme.justify && !printBigType(), cap: 0.5, orphans: 3, widows: 3
         };
@@ -55197,7 +55264,7 @@
         const block = flow.querySelector(".endnotes.fn-page");
         if (!block) return null;
         const lineH = printNoteLinePt() * PIV_PX / 72;
-        const pitch = printBaseFontPt() * (printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5) * PIV_PX / 72;
+        const pitch = printBaseFontPt() * Number(bookLeading(printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5)) * PIV_PX / 72;
         const W = g.contentW, H = g.contentH, step = W + PIV_GAP;
         const rtl = flow.dir === "rtl";
         const box = document.createElement("div");
@@ -85375,7 +85442,8 @@
         "nb": "nb-NO", "da": "da-DK", "fi": "fi-FI", "cs": "cs-CZ", "ro": "ro-RO",
         "hu": "hu-HU", "el": "el-GR", "ru": "ru-RU", "uk": "uk-UA", "bg": "bg-BG",
         "sr": "sr-RS", "tr": "tr-TR", "ar": "ar-SA", "fa": "fa-IR", "he": "he-IL",
-        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "ne": "ne-NP", "bn": "bn-IN", "ta": "ta-IN", "id": "id-ID",
+        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "ne": "ne-NP", "gu": "gu-IN", "bn": "bn-IN", "ta": "ta-IN",
+        "te": "te-IN", "kn": "kn-IN", "ml": "ml-IN", "id": "id-ID",
         "vi": "vi-VN", "th": "th-TH", "ja": "ja-JP", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
         "ko": "ko-KR"
       };

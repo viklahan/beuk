@@ -64,7 +64,12 @@ const FAMILIES = [
   { family: 'Noto Serif Kannada', query: 'Noto+Serif+Kannada:wght@400;500;600;700', subset: 'kannada', indic: true },
   { family: 'Noto Serif Oriya', query: 'Noto+Serif+Oriya:wght@400;500;600;700', subset: 'oriya', indic: true },
   { family: 'Noto Serif Malayalam', query: 'Noto+Serif+Malayalam:wght@400;500;600;700', subset: 'malayalam', indic: true },
-  { family: 'Noto Serif Gurmukhi', query: 'Noto+Serif+Gurmukhi:wght@400;500;600;700', subset: 'gurmukhi', indic: true }
+  { family: 'Noto Serif Gurmukhi', query: 'Noto+Serif+Gurmukhi:wght@400;500;600;700', subset: 'gurmukhi', indic: true },
+  // Urdu's own face (V approved this one family, 2026-11-28): Nastaliq, the
+  // hand Urdu readers expect, where Amiri is Naskh. Arabic script, so its
+  // arabic subset is kept as Google returns it; the studio picks it by the
+  // book's language (ur), never by its letters.
+  { family: 'Noto Nastaliq Urdu', query: 'Noto+Nastaliq+Urdu:wght@400;500;600;700', subset: 'arabic' }
 ];
 /* An Indic face's unicode-range keeps only its script's own and Indic
    code points: any part below U+0900 (Latin, Greek, Cyrillic, general

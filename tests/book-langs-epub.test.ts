@@ -95,3 +95,39 @@ test('epub: an Assamese book embeds exactly what a Bengali book does, and no Ben
   assert.ok(dandas >= 20, `${dandas} dandas in the Assamese book`);
   assert.deepEqual(as.fonts.map(([n]) => n), ['OEBPS/Fonts/Noto_Serif_Bengali-normal-400.ttf', 'OEBPS/Fonts/Noto_Serif_Bengali-normal-700.ttf'], 'its own Bengali-Assamese face, and no Devanagari');
 });
+
+/* BEUK:book-langs — feat/book-langs-indic6 (V, 2026-11-28): a small book in each of Telugu, Gujarati,
+   Kannada, Odia, Malayalam and Punjabi (Gurmukhi), made from that language's sourced samples. Each
+   names its language and carries its own script's face (SCRIPT_FONTS, shipped ahead of the language on
+   feat/indic-script-fonts) — and no Devanagari, though Odia and Punjabi end their sentences with the
+   shared danda. */
+const OWN_FACE: [lang: string, family: string, dir: string, title: string][] = [
+  ['te', 'Noto_Serif_Telugu', 'notoseriftelugu', 'ఆంధ్రప్రదేశ్'],
+  ['gu', 'Noto_Serif_Gujarati', 'notoserifgujarati', 'ગુજરાત'],
+  ['kn', 'Noto_Serif_Kannada', 'notoserifkannada', 'ಕರ್ನಾಟಕ'],
+  ['or', 'Noto_Serif_Oriya', 'notoseriforiya', 'ଓଡ଼ିଶା'],
+  ['ml', 'Noto_Serif_Malayalam', 'notoserifmalayalam', 'കേരളം'],
+  ['pa', 'Noto_Serif_Gurmukhi', 'notoserifgurmukhi', 'ਪੰਜਾਬ'],
+];
+for (const [lang, family, dir, title] of OWN_FACE) {
+  test(`epub: a ${lang} book names its language, embeds ${family.replace(/_/g, ' ')} regular and bold (byte-identical to MANIFEST.tsv), and no Devanagari`, async () => {
+    const { notes, entries, text, fonts } = await epubOf(lang, title);
+    assert.deepEqual(notes, [], 'nothing failed to load');
+    const opf = text('OEBPS/package.opf');
+    assert.match(opf, new RegExp(`<dc:language>${lang}</dc:language>`));
+    assert.doesNotMatch(opf, /page-progression-direction="rtl"/, 'left to right');
+    const pages = entries.filter((e) => /^OEBPS\/Text\/.*\.xhtml$/.test(e.name));
+    assert.ok(pages.length >= 5, `${pages.length} pages`);
+    for (const p of pages) assert.match(p.data.toString('utf8'), new RegExp(`<html [^>]*xml:lang="${lang}"[^>]*>`), `${p.name} carries xml:lang="${lang}"`);
+    const words = SAMPLES.find((s) => s.id === `${lang}-1`)!.text.split(/\s+/).slice(0, 4).join(' ');
+    const all = pages.map((p) => p.data.toString('utf8')).join('');
+    assert.ok(all.includes(words), 'the book\'s own text is in it');
+    const files = [`${family}-normal-400.ttf`, `${family}-normal-700.ttf`];
+    const got = new Map(fonts);
+    for (const f of files) assert.equal(got.get(`OEBPS/Fonts/${f}`), manifestSha.get(`${dir}/${f}`), `${f} embedded, as listed`);
+    assert.deepEqual(fonts.map(([n]) => n), files.map((f) => `OEBPS/Fonts/${f}`), 'its own face and nothing else');
+    assert.match(opf, new RegExp(`href="Fonts/${family}-normal-400\\.ttf"[^>]*media-type="font/ttf"`));
+    assert.doesNotMatch(all, /[ऀ-ॣ०-ॿ]/, 'no Devanagari letter or digit in the book');
+    if (lang === 'or' || lang === 'pa') assert.ok((all.match(/।/g) ?? []).length >= 20, `${lang}: the danda is there, and decides no script`);
+  });
+}
