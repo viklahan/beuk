@@ -7,7 +7,7 @@ import meta from '../src/generated/strings-meta.json';
 import markup from '../src/generated/cloud-markup.json';
 import { cloudFacts, loadClosure, pageToast, resetCloudFacts, setClosureLang, setClosureT } from '../src/closure/index';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
-import { COMPARE_WAIT_SAY_MS, comparedShelfAnswer, betaJumpInStudio, bootCloud, cloudReset, cloudSeam, cloudUi, deskChanged, deskSerialize, loadCloud, LINKS_KEY, storedLink, type CloudClosure } from '../src/cloud/cloud';
+import { COMPARE_WAIT_SAY_MS, betaJumpInStudio, bootCloud, cloudReset, cloudSeam, cloudUi, deskChanged, deskSerialize, loadCloud, LINKS_KEY, storedLink, type CloudClosure } from '../src/cloud/cloud';
 import { fixtures } from './fixtures';
 import { browser, startShelf, type Shelf } from './cloud-server';
 
@@ -287,19 +287,96 @@ describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and 
     attachBody(y, w.key, d);
   };
 
-  it('R40: exactly the answers 1.0 compares are held (a 409 / 428, the GET of the desk book\'s own shelf copy)', async () => {
+  /* R42: the wait is the comparison's, never the network answer's */
+
+  it("R42: the desk book's own shelf copy is delivered at once while a chapter is on its way (opening it waits for nothing)", async () => {
+    const { y, id } = await linked(SALT());
+    chapterOnItsWay(y);
+    const t0 = Date.now();
+    const r = (await cm.api.shelfGetBook(id, true)) as { manuscript?: { id: string; doc?: Rec } } | null;
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(r?.manuscript?.id).toBe(id);
+    expect(toasts).not.toContain(t('next.compareWaits', { what: 'On Its Way' }));
+  }, 30_000);
+
+  it('R42: a reconnect whose shelf revision matches compares nothing and waits for nothing', async () => {
+    const { y, id } = await linked(SALT());
+    expect(cloudFacts.baseUpdatedAt).toBeTruthy();
+    chapterOnItsWay(y);
+    cm.vars.cloudDirty = true; // writing the shelf has not seen (the flush's precondition)
+    net.requests.length = 0;
+    const t0 = Date.now();
+    await cm.api.cloudReconnectFlush();
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(net.requests.some((q) => q.method === 'GET' && q.path === '/api/manuscripts/' + id)).toBe(true);
+    expect(cloudFacts.conflict).toBe(null);
+    expect(puts()).toEqual([]); // its save waits for the chapter (saveMustWait), as every save does
+    await tick(COMPARE_WAIT_SAY_MS + 600);
+    expect(toasts).not.toContain(t('next.compareWaits', { what: 'On Its Way' })); // no comparison was waiting
+  }, 30_000);
+
+  it('R42: a sign-in while a chapter is on its way loads the shelf list at once; its comparison waits, then runs on the whole book', async () => {
     const { id } = await linked(SALT());
-    const M = '/api/manuscripts';
-    expect(comparedShelfAnswer(M + '/' + id, { method: 'PUT' }, 409)).toBe(true);
-    expect(comparedShelfAnswer(M + '/' + id, { method: 'PUT' }, 428)).toBe(true);
-    expect(comparedShelfAnswer(M, { method: 'POST' }, 409)).toBe(true);
-    expect(comparedShelfAnswer(M + '/' + id, undefined, 200)).toBe(true); // the reconnect / sign-in GET
-    expect(comparedShelfAnswer(M + '/' + id, { method: 'PUT' }, 200)).toBe(false); // a save's answer
-    expect(comparedShelfAnswer(M, { method: 'POST' }, 201)).toBe(false); // the first save's answer
-    expect(comparedShelfAnswer(M, undefined, 200)).toBe(false); // the shelf list
-    expect(comparedShelfAnswer(M + '/another-book', undefined, 200)).toBe(false); // another book opened
-    expect(comparedShelfAnswer(M + '/' + id, { method: 'DELETE' }, 200)).toBe(false); // a removal
-    expect(comparedShelfAnswer('/api/pictures/abc', undefined, 200)).toBe(false);
+    const user = cloudFacts.user;
+    // the shelf moves on elsewhere, and this device's copy has writing the shelf has not seen: the reconcile compares
+    const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title: 'Elsewhere', doc: READS() }) });
+    expect(r0.status).toBe(200);
+    const all = JSON.parse(localStorage.getItem(LINKS_KEY)!) as Record<string, { link: Rec }>;
+    all[idOf(SALT())]!.link.shelfDirty = true;
+    // a fresh page signed out, this device's link stored beside the book; the writer signs in
+    cloudReset();
+    resetCloudFacts();
+    localStorage.setItem(LINKS_KEY, JSON.stringify(all));
+    const y = desk(SALT());
+    const w = chapterOnItsWay(y);
+    cloudFacts.available = true;
+    cloudFacts.user = user;
+    net.requests.length = 0;
+    const t0 = Date.now();
+    await cm.api.cloudAfterSignIn();
+    expect(Date.now() - t0).toBeLessThan(3000);
+    expect(net.requests.some((q) => q.method === 'GET' && q.path === '/api/manuscripts')).toBe(true); // the shelf list
+    // the comparison waits: no notice from a desk that only lacks a chapter on its way
+    expect(cloudFacts.conflict).toBe(null);
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(false);
+    // the chapter arrives: 1.0 compares the whole book — the shelf really moved: its notice
+    arrive(y, w);
+    for (let i = 0; i < 40 && !cloudFacts.conflict; i++) await tick(100);
+    expect(cloudFacts.conflict).not.toBe(null);
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(true);
+  }, 30_000);
+
+  it('R42: a 409 met while a chapter is on its way: no notice; once the chapter is here, the WHOLE book is compared (the shelf holds exactly it: agreed)', async () => {
+    const { y, id } = await linked(SALT());
+    const TITLE = 'Edited, the shelf already has it';
+    // the shelf copy is exactly what this desk will be once the chapter arrives: the book, the edit and the chapter
+    // (another tab of the writer's saved it from another device's session); this desk's revision note is behind
+    const yW = new Y.Doc();
+    importBook(SALT(), yW);
+    insertSectionsAt(yW, sectionKeys(yW).length, [{ id: 'sR22', kind: 'body', type: 'chapter', title: 'On Its Way', content: 'The chapter typed in the other tab.' }]);
+    edit(yW, TITLE);
+    const live = cloudUi.ydoc;
+    cloudUi.ydoc = () => yW;
+    const whole = deskSerialize();
+    cloudUi.ydoc = live;
+    const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title: TITLE, doc: whole }) });
+    expect(r0.status).toBe(200);
+    const shelfRev = ((await r0.json()) as { manuscript: { revision: number } }).manuscript.revision;
+    // the chapter reaches this tab spine-first while this desk's save of the same edit is in flight: the 409 answer
+    const a = arrivalAt(y, (init) => init?.method === 'PUT');
+    edit(y, TITLE);
+    for (let i = 0; i < 60 && !a.got(); i++) await tick(100);
+    expect(a.got()).not.toBe(null);
+    await tick(1000);
+    expect(cloudFacts.conflict).toBe(null); // compared with the desk missing the chapter, it would be "not the same"
+    expect(document.getElementById('modalConflict')!.classList.contains('open')).toBe(false);
+    expect(cloudFacts.baseRevision).not.toBe(shelfRev); // nothing agreed on a partial desk either
+    arrive(y, a.got()!);
+    for (let i = 0; i < 40 && cloudFacts.baseRevision !== shelfRev; i++) await tick(100);
+    expect(cloudFacts.baseRevision).toBe(shelfRev);
+    expect(cloudFacts.conflict).toBe(null);
+    expect(cloudSeam.dirty).toBe(false);
+    expect(cloudFacts.syncStatus).toBe('saved');
   }, 30_000);
 
   it("R40: a save's 200 during the arrival window passes at once (the revision taken), and the next save is no 409", async () => {
@@ -357,7 +434,7 @@ describe('Agora 0B (R5 / R15 / R22): the save goes through the store export and 
     expect(((replaces[0]!.meta as Rec).bookId)).toBe(idOf(READS()));
   }, 30_000);
 
-  it('R40: a chapter that never arrives: the held 409 is never compared — a quiet note says it waits, no conflict notice', async () => {
+  it('R40 / R42: a chapter that never arrives: the 409 is never compared — a quiet note says the comparison waits, no conflict notice', async () => {
     const { y, id } = await linked(SALT());
     const r0 = await net.fetch('/api/manuscripts/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': '"' + cloudFacts.baseRevision + '"' }, body: JSON.stringify({ title: 'Elsewhere', doc: READS() }) });
     expect(r0.status).toBe(200);
