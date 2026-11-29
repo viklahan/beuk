@@ -9,7 +9,7 @@
  * Reading writes nothing: the export session writes only a setting a call changed, and these calls change none.
  */
 import { exportRun } from '../export/state';
-import { cleanBookCss, cleanFlowFragment } from '../preview/safe';
+import { cleanBookCss, cleanFlowFragment, picturesAside } from '../preview/safe';
 import { loadPrint, printRun } from '../print/print';
 import type { EbookBook, PrintBook, PrintPage, ViewerBook } from './viewer';
 
@@ -19,10 +19,23 @@ type ModelPage = { n: number; blank: boolean; section: Sec | null; chapter: Sec 
 type Model = { g: { pageW: number; pageH: number; bleedPx?: number; trim?: { label?: string } }; pages: ModelPage[]; spreads: number };
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
+/** `fn`, its time in the page's performance timeline as bv:<name> (the long-book measurements read them). */
+function timed<T>(name: string, fn: () => T): T {
+  const t0 = performance.now();
+  try {
+    return fn();
+  } finally {
+    try {
+      performance.measure('bv:' + name, { start: t0, end: performance.now() });
+    } catch {
+      /* no timeline */
+    }
+  }
+}
 
 function printBook(): { book: PrintBook; trimLabel: string } | null {
   const built = printRun((pc) => {
-    const model = pc.api.buildPrintViewModel() as Model;
+    const model = timed('printModel', () => pc.api.buildPrintViewModel() as Model);
     return { model, pc };
   });
   if (!built || !built.model.pages.length) return null;
@@ -50,7 +63,8 @@ function printBook(): { book: PrintBook; trimLabel: string } | null {
   return { book: { pageW: g.pageW + bpx, pageH: g.pageH + 2 * bpx, pages, pageEl }, trimLabel: str(g.trim?.label) };
 }
 
-function ebookBook(): { book: EbookBook | null; title: string; author: string; cover: string | null } | null {
+/** The book's title, author and cover, and (with `withSections`) the e-book's sections; `has`: the book has a section in it. */
+function ebookBook(withSections: boolean): { book: EbookBook | null; has: boolean; title: string; author: string; cover: string | null } | null {
   return (
     exportRun((c) => {
       const st = c.getState() as unknown as Rec & { sections?: Rec[]; meta?: Rec; cover?: unknown };
@@ -61,39 +75,50 @@ function ebookBook(): { book: EbookBook | null; title: string; author: string; c
       const cv = st.cover as { data?: unknown; mediaType?: unknown } | null | undefined;
       const mt = str(cv?.mediaType), d = str(cv?.data);
       const cover = d && /^[\w.+-]+\/[\w.+-]+$/.test(mt) && /^[A-Za-z0-9+/=\s]*$/.test(d) ? 'data:' + mt + ';base64,' + d : null;
-      if (!inBook.length) return { book: null, title, author, cover };
-      const html = String(c.api.buildStandaloneHtml());
-      const doc = new DOMParser().parseFromString(html, 'text/html');
+      if (!inBook.length || !withSections) return { book: null, has: inBook.length > 0, title, author, cover };
+      const html = timed('standalone', () => String(c.api.buildStandaloneHtml()));
+      // the pictures' bytes held aside while the page is parsed and cleaned, and put back in the cleaned sections
+      const aside = picturesAside(html);
+      const doc = timed('parse', () => new DOMParser().parseFromString(aside.lean, 'text/html'));
       const parts = [...doc.querySelectorAll('section.book-section')];
-      const sections = parts.map((p, i) => {
+      const sections = timed('clean', () => parts.map((p, i) => {
         const s = inBook[i] ?? {};
         const h = p.querySelector('h1');
         return {
           id: str(s.id) || 'sec-' + i,
           title: (h?.textContent ?? '').replace(/\s+/g, ' ').trim() || str(s.title),
           kind: str(s.kind), type: str(s.type),
-          body: cleanFlowFragment(p.innerHTML),
+          body: (() => {
+            const fr = cleanFlowFragment(p.innerHTML);
+            aside.restoreTree(fr);
+            return fr;
+          })(),
         };
-      });
+      }));
       const css = cleanBookCss(String(c.api.buildBookCss('.bv-ebflow')), '.bv-ebflow').css;
       const lang = str(meta.language) || 'en';
       // the book's direction, as the standalone page sets it on its <html> (1.0's bookDirAttr): it goes on each section
       const dir: 'ltr' | 'rtl' = (doc.documentElement.getAttribute('dir') || '').trim().toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
-      return { book: { sections, css, lang, dir }, title, author, cover };
+      return { book: { sections, css, lang, dir }, has: true, title, author, cover };
     }) ?? null
   );
 }
 
 /** The open book, for the viewer; null when there is no book (the export session is not open), and print or
  *  e-book null when that half has nothing in it. */
-export async function loadViewerBook(untitled: string): Promise<ViewerBook | null> {
+export async function loadViewerBook(untitled: string, mode: 'print' | 'ebook' = 'print'): Promise<ViewerBook | null> {
   await loadPrint();
-  const eb = ebookBook();
+  /* the e-book's sections only when the viewer opens on them; otherwise the first switch builds them (ebookLater):
+     measured 2026-11-29 on a 376-page book with pictures, they cost about 0.7 s at open */
+  const eb = ebookBook(mode === 'ebook');
   if (!eb) return null;
   /* The model is built once (review I4), after the typefaces already asked for have arrived. (Measured 2026-11-29,
      headless: in one session the viewer and the print seam give the same page count every time; across sessions 2.0's
      own count of the sample was 121, 122 or 123, and 1.0's page 122. Why it varies is not known.) */
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) await document.fonts.ready;
-  const pr = printBook();
-  return { title: eb.title || untitled, author: eb.author, trimLabel: pr ? pr.trimLabel : '', cover: eb.cover, print: pr ? pr.book : null, ebook: eb.book };
+  /* the print model likewise: only when the viewer opens on print; an e-book opening builds it on the first switch */
+  const pr = mode === 'print' ? printBook() : null;
+  const later = !eb.book && eb.has ? () => ebookBook(true)?.book ?? null : undefined;
+  const printLater = mode === 'print' || !eb.has ? undefined : () => printBook();
+  return { title: eb.title || untitled, author: eb.author, trimLabel: pr ? pr.trimLabel : '', cover: eb.cover, print: pr ? pr.book : null, ebook: eb.book, ebookLater: later, printLater };
 }

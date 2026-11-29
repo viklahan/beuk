@@ -21,6 +21,7 @@ import {
   clamp, COVER_MS, CONTROLS_FADE_MS, CURL, DRAG_START_PX, EBOOK_EASE, EBOOK_SLIDE_MS, easeInOut, easeOut, ebookDragTurn, ebookTap, lerp, PEEK_LEAVE_MS, PEEK_MS, peekK,
   REDUCED_FADE_MS, releaseCompletes, releaseMs, releaseVelocity, SHADOW, turnLift, turnMs, viewerKey, type Sample,
 } from './timing';
+import type { EbookPlace, PrintPlace } from './place';
 import type { Box, Dir, Pt, ViewMode } from './types';
 
 /* ---------------- what the viewer is given ---------------- */
@@ -36,13 +37,18 @@ export type EbookSection = { id: string; title: string; kind: string; type: stri
 /** `dir` is the book's own direction (1.0's standalone page sets it on its <html>); it goes on each section, never on
  *  the multicol flow, whose columns (the pages) always run left to right. */
 export type EbookBook = { sections: EbookSection[]; css: string; lang: string; dir?: 'ltr' | 'rtl' };
-export type ViewerBook = { title: string; author: string; trimLabel: string; cover: string | null; print: PrintBook | null; ebook: EbookBook | null };
+/** `ebookLater` / `printLater` build that half the first time it is wanted, when it is not given at once. */
+export type ViewerBook = { title: string; author: string; trimLabel: string; cover: string | null; print: PrintBook | null; ebook: EbookBook | null; ebookLater?: () => EbookBook | null; printLater?: () => { book: PrintBook; trimLabel: string } | null };
 export type ViewerEnv = {
   t: (key: string, params?: Record<string, unknown>) => string;
   /** the studio's own Paper / Candlelight switch */
   toggleTheme: () => void;
   close: () => void;
   reduced?: () => boolean;
+  /** where the reader left this book (src/viewer/place.ts); none: the first time, on the closed cover */
+  place?: { print?: PrintPlace | null; ebook?: EbookPlace | null };
+  /** where the reader now is, each time it settles (written by the host, never into the book) */
+  remember?: (mode: ViewMode, place: PrintPlace | EbookPlace) => void;
 };
 export type BookViewerHandle = { destroy(): void; mode(): ViewMode; setMode(m: ViewMode): void; state(): Record<string, unknown> };
 
@@ -230,21 +236,18 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   live.setAttribute('aria-live', 'polite');
 
   /* ================= the print book ================= */
-  const PB = B.print;
-  const pages = PB ? PB.pages : [];
-  const P = pages.length;
-  const SPREADS = P ? Math.ceil((P + 1) / 2) : 0;
+  /* the print half: given, or built the first time print is wanted (B.printLater: a viewer opened as an e-book does not
+     wait for the print model) */
+  let PB: PrintBook | null = null;
+  const hasP = !!B.print || !!B.printLater;
+  let pages: PrintPage[] = [];
+  let P = 0;
+  let SPREADS = 0;
   const spreadPages = (s: number) => ({ lhs: s >= 1 && 2 * s <= P ? 2 * s - 1 : -1, rhs: 2 * s + 1 <= P ? 2 * s : -1 });
   const spreadOf = (n: number) => Math.floor(n / 2);
   /* sections as they fall in print: first page (folio), last page */
   type PSec = { id: string; title: string; kind: string; type: string; n: number; end: number };
   const printSecs: PSec[] = [];
-  for (const p of pages) {
-    if (!p.sectionId) continue;
-    const last = printSecs[printSecs.length - 1];
-    if (last && last.id === p.sectionId) { last.end = p.n; continue; }
-    printSecs.push({ id: p.sectionId, title: p.title, kind: p.kind, type: p.type, n: p.n, end: p.n });
-  }
   const chapterOf = (i: number): string => {
     if (i < 0) return '';
     const pg = pages[i]!;
@@ -255,7 +258,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   };
 
   /* the layout, in the stage's px (L.*) and 1.0's page px (the leaf root) */
-  const NW = PB ? PB.pageW : 576, NH = PB ? PB.pageH : 864;
+  let NW = 576, NH = 864;
   const lhsBox: Box = { x: 0, y: 0, w: NW, h: NH }, rhsBox: Box = { x: NW, y: 0, w: NW, h: NH };
   const spine = { x: NW, top: 0, bottom: NH };
   const L = { pw: 0, ph: 0, sq: 0, stack: 0, spineX: 0, top: 0, s: 1, vw: 0, vh: 0, ox: 0, oy: 0, rect: { x: 0, y: 0 } };
@@ -267,10 +270,44 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   let T: Turn = { active: false } as Turn;
   let F: { t0: number; dur: number; layer: HTMLElement } | null = null;
   const stage = createLeafStage(leafRoot, { curl: CURL, shadow: SHADOW });
-  leafRoot.style.setProperty('width', px(2 * NW));
-  leafRoot.style.setProperty('height', px(NH));
-  place(slotL, 0, 0, NW, NH);
-  place(slotR, NW, 0, NW, NH);
+  /** The print half's pages, sections and page size, taken in (at boot, or on the first switch to print). */
+  function adoptPrint(pb: PrintBook) {
+    PB = pb;
+    pages = pb.pages;
+    P = pages.length;
+    SPREADS = P ? Math.ceil((P + 1) / 2) : 0;
+    printSecs.length = 0;
+    for (const p of pages) {
+      if (!p.sectionId) continue;
+      const last = printSecs[printSecs.length - 1];
+      if (last && last.id === p.sectionId) { last.end = p.n; continue; }
+      printSecs.push({ id: p.sectionId, title: p.title, kind: p.kind, type: p.type, n: p.n, end: p.n });
+    }
+    NW = pb.pageW;
+    NH = pb.pageH;
+    Object.assign(lhsBox, { x: 0, y: 0, w: NW, h: NH });
+    Object.assign(rhsBox, { x: NW, y: 0, w: NW, h: NH });
+    Object.assign(spine, { x: NW, top: 0, bottom: NH });
+    leafRoot.style.setProperty('width', px(2 * NW));
+    leafRoot.style.setProperty('height', px(NH));
+    place(slotL, 0, 0, NW, NH);
+    place(slotR, NW, 0, NW, NH);
+  }
+  const needP = (): PrintBook | null => {
+    if (!PB && B.printLater) {
+      const make = B.printLater;
+      B.printLater = undefined;
+      const got = make();
+      if (got) {
+        adoptPrint(got.book);
+        layoutPrint();
+        mount(cur);
+        if (got.trimLabel) bookName.textContent = byline() + ' · ' + got.trimLabel;
+      }
+    }
+    return PB;
+  };
+  if (B.print) adoptPrint(B.print);
 
   function layoutPrint() {
     const vw = root.clientWidth, vh = root.clientHeight;
@@ -342,7 +379,14 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   function ensureSpread(sp: number) {
     if (sp < 0 || sp >= SPREADS) return;
     const s = sheetsOf(sp);
-    for (const e of [s.lhs, s.rhs]) if (!e.isConnected) warm.appendChild(e);
+    for (const e of [s.lhs, s.rhs]) {
+      if (e.isConnected) continue;
+      warm.appendChild(e);
+      /* laid out now, in this (idle) task, and its pictures decoded ahead: measured 2026-11-29 on a long book with
+         pictures, a page inserted ahead was otherwise laid out, and its pictures decoded, in the frames of the next turn */
+      void e.offsetHeight;
+      decodeAhead(e);
+    }
   }
   function keepNear(c: number) {
     const keep = new Set<string>();
@@ -363,7 +407,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     const job = ++warmJob;
     const step = () => {
       if (job !== warmJob || k >= order.length) return;
-      if (T.active || F) { later(step, 120); return; }
+      if (busy()) { later(step, 120); return; }
       ensureSpread(order[k++]!);
       later(step, 30);
     };
@@ -374,6 +418,30 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     if (slotL.firstChild !== s.lhs || slotL.childNodes.length !== 1) slotL.replaceChildren(s.lhs);
     if (slotR.firstChild !== s.rhs || slotR.childNodes.length !== 1) slotR.replaceChildren(s.rhs);
   }
+
+  /** Ask the browser to decode the pictures in `box` now (img elements, and the data: pictures of inline
+   *  background images, the backdrops), off the motion's frames. */
+  function decodeAhead(box: Element) {
+    const srcs = new Set<string>();
+    for (const im of box.querySelectorAll('img')) if (im.src) srcs.add(im.src);
+    for (const x of box.querySelectorAll<HTMLElement>('[style*="url("]')) {
+      const v = x.getAttribute('style') || '';
+      const a = v.indexOf('url(');
+      if (a < 0) continue;
+      const b = v.indexOf(')', a);
+      const u = v.slice(a + 4, b < 0 ? undefined : b).trim().replace(/^['"]|['"]$/g, '');
+      if (u.startsWith('data:image/')) srcs.add(u);
+    }
+    for (const u of srcs) {
+      if (decoded.has(u)) continue;
+      decoded.add(u);
+      if (typeof Image !== 'function') continue;
+      const im = new Image();
+      im.src = u;
+      if (typeof im.decode === 'function') void im.decode().catch(() => undefined);
+    }
+  }
+  const decoded = new Set<string>();
 
   /* ---- the frame loop: runs only while something moves ---- */
   let raf = 0;
@@ -686,10 +754,23 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   }
 
   /* ================= the e-book ================= */
-  const E = B.ebook;
-  const EB = { page: 0, pages: 1, step: 1, starts: [] as number[], ready: false, scale: 1, key: '', pendingPage: null as number | null, W: 0, H: 0, padX: 0 };
+  /* the e-book's data: given, or built the first time the e-book is wanted (a long book with pictures costs seconds
+     to read into sections, so opening in print never pays for it) */
+  let E: EbookBook | null = B.ebook;
+  const hasE = !!B.ebook || !!B.ebookLater;
+  const needE = (): EbookBook | null => {
+    if (!E && B.ebookLater) {
+      const make = B.ebookLater;
+      B.ebookLater = undefined;
+      E = make();
+      ebookCss();
+    }
+    return E;
+  };
+  const EB = { pics: [] as { im: HTMLImageElement; p: number }[], page: 0, pages: 1, step: 1, starts: [] as number[], ready: false, scale: 1, key: '', pendingPage: null as number | null, W: 0, H: 0, padX: 0 };
   const ebStyle = el('style', '', root);
-  if (E) {
+  function ebookCss() {
+    if (!E) return;
     ebStyle.textContent = E.css + '\n' +
       '.bv-ebflow .bv-ebsec { break-before: column; }\n' +
       '.bv-ebflow .bv-ebsec:first-child { break-before: auto; }\n' +
@@ -699,19 +780,21 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       '.bv-ebflow .cover-page { height: var(--eb-h); display: flex; align-items: center; justify-content: center; }\n' +
       '.bv-ebflow .cover-page img.cover-img { width: auto; max-width: 100%; height: auto; max-height: var(--eb-h); }\n';
   }
+  ebookCss();
   /* The reading copy goes into the page only when it is first laid out (review I4: not at open, and in the background
      only while nothing moves). Each section carries the book's direction and language (review I2): the flow itself has
      neither, so its columns, the pages, run left to right whatever the book's direction, as ebPlace and the paging
      assume. Nothing in it is in the tab order, and its links never navigate (review I1, see activateLink). */
   let flowBuilt = false;
   function ensureFlow() {
-    if (flowBuilt || !E) return;
+    if (flowBuilt || !needE() || !E) return;
     flowBuilt = true;
-    E.sections.forEach((s, i) => {
+    const book = E;
+    book.sections.forEach((s, i) => {
       const sec = el('section', 'bv-ebsec', flow);
       sec.setAttribute('data-i', String(i));
-      sec.setAttribute('dir', E.dir === 'rtl' ? 'rtl' : 'ltr');
-      sec.setAttribute('lang', E.lang || 'en');
+      sec.setAttribute('dir', book.dir === 'rtl' ? 'rtl' : 'ltr');
+      sec.setAttribute('lang', book.lang || 'en');
       sec.appendChild(s.body);
     });
     for (const x of flow.querySelectorAll<HTMLElement>('a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable]')) x.tabIndex = -1;
@@ -723,7 +806,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   ebHead.textContent = B.title;
   let ebJob = 0;
   function layoutEbook(): Promise<void> {
-    if (!E) return Promise.resolve();
+    if (!needE()) return Promise.resolve();
     ensureFlow();
     const vw = root.clientWidth, vh = root.clientHeight;
     const z = ebookFrame(vw, vh);
@@ -773,6 +856,8 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
         const fr = flow.getBoundingClientRect();
         EB.pages = ebookPageCount(flow.scrollWidth, padX, EB.step);
         EB.starts = [...flow.querySelectorAll('.bv-ebsec')].map((s) => ebookPageAt(s.getBoundingClientRect().left - fr.left, EB.step, EB.pages));
+        /* where each picture falls, so the ones near the page shown are decoded ahead (ebNear) */
+        EB.pics = [...flow.querySelectorAll('img')].map((im) => ({ im, p: ebookPageAt(im.getBoundingClientRect().left - fr.left, EB.step, EB.pages) }));
         EB.ready = true;
         ebWait.hidden = true;
         EB.page = EB.pendingPage != null ? clamp(EB.pendingPage, 0, EB.pages - 1) : Math.round(frac * (EB.pages - 1));
@@ -784,9 +869,19 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     }
   }
   function ebPlace(animate: boolean) {
+    ebNear(EB.page);
     const x = -EB.page * EB.step;
     if (!animate || reduced()) { flow.style.setProperty('transition', 'none'); flow.style.setProperty('transform', 'translate3d(' + px(x) + ', 0px, 0px)'); }
     else { flow.style.setProperty('transition', 'transform ' + EBOOK_SLIDE_MS + 'ms ' + EBOOK_EASE); flow.style.setProperty('transform', 'translate3d(' + px(x) + ', 0px, 0px)'); }
+  }
+  /** The e-book's pictures within two pages of `p`, decoded ahead (measured 2026-11-29: the first slides after the
+   *  reading copy was laid out dropped frames decoding them). */
+  function ebNear(p: number) {
+    for (const x of EB.pics) {
+      if (Math.abs(x.p - p) > 2 || decoded.has(x.im.src)) continue;
+      decoded.add(x.im.src);
+      if (typeof x.im.decode === 'function') void x.im.decode().catch(() => undefined);
+    }
   }
   function ebGo(p: number, how?: 'fade') {
     if (!EB.ready) return;
@@ -890,7 +985,21 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     return { frac: f, pos: pct(f), where: (E && E.sections[ebSection(EB.page)]?.title) || '' };
   }
   let lastLive = '';
+  /** The settled place, handed to the host to remember (after boot; the print spread only when settled, which cur is). */
+  function rememberNow() {
+    if (!remembering || !env.remember) return;
+    if (ui.mode === 'print') {
+      if (PB) env.remember('print', { spread: cur, open: book.open || book.opening });
+      return;
+    }
+    if (!EB.ready || !E) return;
+    const i = ebSection(EB.page), sec = E.sections[i];
+    if (!sec) return;
+    const a = EB.starts[i] ?? 0, b = i + 1 < EB.starts.length ? EB.starts[i + 1]! : EB.pages;
+    env.remember('ebook', { section: sec.id, frac: Math.max(0, Math.min(0.999, (EB.page - a) / Math.max(1, b - a))) });
+  }
   function syncChrome() {
+    rememberNow();
     const p = position();
     whereEl.textContent = p.where;
     posEl.textContent = p.pos;
@@ -999,21 +1108,27 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   /* ---- mode switch: keep the reader's place by section ---- */
   function setMode(m: ViewMode) {
     if (m === ui.mode) return;
-    if (m === 'ebook' && !E) return;
-    if (m === 'print' && !PB) return;
+    if (m === 'ebook' && !hasE) return;
+    if (m === 'print' && !needP()) return;
     if (m === 'ebook') {
       let target: { ei: number; frac: number } | null = null;
       const sp = spreadPages(cur), pg = book.open ? (sp.rhs >= 0 ? sp.rhs : sp.lhs) : -1;
-      if (pg >= 0 && E) {
+      const EE = needE();
+      if (pg >= 0 && EE) {
         let i = -1;
         printSecs.forEach((s, k) => { if (s.n <= pages[pg]!.n) i = k; }); /* a blank verso belongs to the section before it */
         const s = printSecs[i];
         if (s) {
-          const ei = E.sections.findIndex((x) => x.id === s.id);
+          const ei = EE.sections.findIndex((x) => x.id === s.id);
           const frac = Math.min(0.999, (pages[pg]!.n - s.n) / Math.max(1, s.end - s.n + 1));
           if (ei >= 0) target = { ei, frac };
         }
       }
+      if (!target && ebookPlace && EE) {
+        const ei = EE.sections.findIndex((x) => x.id === ebookPlace!.section);
+        if (ei >= 0) target = { ei, frac: ebookPlace.frac };
+      }
+      ebookPlace = null;
       if (T.active) cancelTurn();
       ui.mode = 'ebook';
       printView.classList.add('off');
@@ -1174,22 +1289,30 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
 
   /* boot */
   let destroyed = false;
+  let remembering = false;
+  let ebookPlace: EbookPlace | null = env.place?.ebook ?? null;
   bookName.textContent = byline() + (B.trimLabel ? ' · ' + B.trimLabel : '');
   if (coverImg) {
     const img = coverImg;
     const tone = () => { const c = coverTone(img); if (c) root.style.setProperty('--bv-case', c); };
     if (img.complete) tone(); else img.addEventListener('load', tone, { once: true });
+    if (typeof img.decode === 'function') void img.decode().catch(() => undefined); /* before the cover swings */
   }
   layoutPrint();
-  if (SPREADS) mount(0);
-  hint(t('bv.hintCover'), 6000);
+  /* where the reader left off: the spread, open at once (no cover ritual after the first time); a book left on its
+     cover opens on its cover */
+  const was = env.place?.print;
+  if (was && SPREADS) cur = clamp(was.spread, 0, SPREADS - 1);
+  if (SPREADS) mount(cur);
+  if (was && was.open && SPREADS) openAtOnce();
+  else hint(t('bv.hintCover'), 6000);
   root.setAttribute('data-mode', 'print');
   mPrint.setAttribute('aria-pressed', 'true');
   mEbook.setAttribute('aria-pressed', 'false');
-  mPrint.disabled = !PB;
-  mEbook.disabled = !E;
+  mPrint.disabled = !hasP;
+  mEbook.disabled = !hasE;
   fontDown.hidden = fontUp.hidden = true;
-  if (!PB && E) setMode('ebook');
+  if (!hasP && hasE) setMode('ebook');
   buildTicks();
   buildToc();
   syncFocusables();
@@ -1197,17 +1320,29 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   wake();
   try { root.focus({ preventScroll: true }); } catch { /* jsdom */ }
   /* the reading copy is laid out in the background so the switch is instant */
-  /* (review I4: only while nothing moves; retried until then) */
-  const idleLayout = () => {
-    if (destroyed || ui.mode === 'ebook') return;
-    if (busy()) { later(idleLayout, 250); return; }
-    void layoutEbook();
-  };
-  later(idleLayout, 600);
-  if (SPREADS) warmAround(0);
+  /* The reading copy is laid out on the first switch to the e-book, not in the background: measured 2026-11-29 on a
+     376-page book with pictures, a background layout started while nothing moved still spilled its layout and picture
+     decoding into the turns that followed (frames of 33-129 ms). */
+  if (SPREADS) warmAround(cur);
+  remembering = true;
+
+  /** The book open on its current spread, without the cover's motion (a remembered place). */
+  function openAtOnce() {
+    book.open = true;
+    for (const e of [cover, bookWrap]) e.style.setProperty('transition', 'none');
+    cover.style.setProperty('transform', 'rotateY(-180deg)');
+    cover.style.setProperty('visibility', 'hidden');
+    bookWrap.style.setProperty('transform', 'none');
+    closedShadow.style.setProperty('opacity', '0');
+    void cover.offsetWidth;
+    for (const e of [cover, bookWrap]) e.style.removeProperty('transition');
+    placeStacks();
+  }
 
   return {
     destroy() {
+      rememberNow();
+      remembering = false;
       destroyed = true;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBook } from '../book/BookProvider';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { applyTheme, getTheme } from '../theme/theme';
 import { loadViewerBook } from './data';
+import { loadPlace, savePlace } from './place';
 import type { UiKey } from '../i18n/strings';
 import type { ViewMode } from './types';
 import { createBookViewer, type BookViewerHandle } from './viewer';
@@ -33,6 +35,10 @@ export const viewerSeam: { handle: BookViewerHandle | null } = { handle: null };
 
 export function BookViewer({ open, mode, onClose }: { open: boolean; mode: ViewMode; onClose: () => void }) {
   const { t } = useLocale();
+  /* the remembered place is per book (its id), in this device's storage, never in the book */
+  const bookId = useBook().book?.id ?? '';
+  const idRef = useRef(bookId);
+  idRef.current = bookId;
   const host = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<Shown>({ kind: 'preparing' });
   const close = useRef(onClose);
@@ -46,20 +52,31 @@ export function BookViewer({ open, mode, onClose }: { open: boolean; mode: ViewM
     let handle: BookViewerHandle | null = null;
     let dead = false;
     const cancel = afterPaint(() => {
-      loadViewerBook(tr.current('misc.untitledBook'))
+      loadViewerBook(tr.current('misc.untitledBook'), mode)
         .then((book) => {
           if (dead) return;
-          if (!book || (!book.print && !book.ebook)) {
+          if (!book || (!book.print && !book.ebook && !book.ebookLater && !book.printLater)) {
             setShown({ kind: 'empty' });
             return;
           }
           if (!host.current) return;
+          const t0 = performance.now();
           handle = createBookViewer(host.current, book, {
             t: (k, p) => tr.current(k as UiKey, p),
             toggleTheme: () => void applyTheme(getTheme() === 'paper' ? 'candlelight' : 'paper'),
+            place: { print: loadPlace(idRef.current, 'print'), ebook: loadPlace(idRef.current, 'ebook') },
+            remember: (m, p) => {
+              if (m === 'print') savePlace(idRef.current, 'print', p as { spread: number; open: boolean });
+              else savePlace(idRef.current, 'ebook', p as { section: string; frac: number });
+            },
             close: () => close.current(),
           });
           if (mode === 'ebook') handle.setMode('ebook');
+          try {
+            performance.measure('bv:viewer', { start: t0, end: performance.now() });
+          } catch {
+            /* no timeline */
+          }
           viewerSeam.handle = handle;
           (window as unknown as { beukViewer?: unknown }).beukViewer = { state: () => handle?.state() ?? null };
           setShown({ kind: 'book' });

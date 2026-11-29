@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
-import { createBookViewer, type BookViewerHandle, type ViewerBook } from '../src/viewer/viewer';
+import { createBookViewer, type BookViewerHandle, type ViewerBook, type ViewerEnv } from '../src/viewer/viewer';
 
 /* The viewer itself (src/viewer/viewer.ts) on a made-up book: what it does with keys, motion and its own DOM. The
    pages are stand-ins for 1.0's pivPageEl pages (the real ones are exercised in the browser runs). */
@@ -35,13 +35,13 @@ let modal: HTMLElement;
 let v: BookViewerHandle | null = null;
 let reduced = false;
 const closed = vi.fn();
-const open = (b = book()) => {
+const open = (b = book(), extra: Partial<ViewerEnv> = {}) => {
   modal = document.createElement('div');
   modal.className = 'modal';
   const host = document.createElement('div');
   modal.appendChild(host);
   document.body.appendChild(modal);
-  v = createBookViewer(host, b, { t, toggleTheme: () => undefined, close: closed, reduced: () => reduced });
+  v = createBookViewer(host, b, { t, toggleTheme: () => undefined, close: closed, reduced: () => reduced, ...extra });
   return host;
 };
 const key = (k: string, o: Record<string, boolean> = {}) => {
@@ -349,5 +349,102 @@ describe('fix round 1: M1 and M2', () => {
     expect(() => pe('pointerup', r.left - 40, r.top + 1)).not.toThrow();
     vi.advanceTimersByTime(600);
     expect(st()).toMatchObject({ turning: false, drag: false, mode: 'print' });
+  });
+});
+
+describe('fix round 1: a long book (I4)', () => {
+  it('opening in print builds no e-book: its data is made, and laid out, on the first switch', async () => {
+    const b = book();
+    const made = vi.fn(() => b.ebook);
+    const lazy: ViewerBook = { ...b, ebook: null, ebookLater: made };
+    open(lazy);
+    key('ArrowRight');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(made).not.toHaveBeenCalled();
+    expect(modal.querySelectorAll('.bv-ebsec').length).toBe(0);
+    expect((modal.querySelectorAll('.bv-seg button')[1] as HTMLButtonElement).disabled).toBe(false);
+    key('m');
+    expect(made).toHaveBeenCalledTimes(1);
+    expect(st().mode).toBe('ebook');
+    expect(modal.querySelectorAll('.bv-ebsec').length).toBe(2);
+    key('m');
+    key('m');
+    expect(made).toHaveBeenCalledTimes(1);
+  });
+
+  it('opening as an e-book builds no print model: it is made on the first switch to print, and the place is kept', async () => {
+    const b = book();
+    const made = vi.fn(() => ({ book: b.print!, trimLabel: '6 × 9 in' }));
+    const lazy: ViewerBook = { ...b, print: null, printLater: made, trimLabel: '' };
+    open(lazy);
+    v!.setMode('ebook'); // as BookViewer does for the Read button
+    expect(st().mode).toBe('ebook');
+    expect(made).not.toHaveBeenCalled();
+    expect((modal.querySelectorAll('.bv-seg button')[0] as HTMLButtonElement).disabled).toBe(false);
+    key('m');
+    expect(made).toHaveBeenCalledTimes(1);
+    expect(st()).toMatchObject({ mode: 'print', spreads: 7 });
+    expect(modal.querySelector('.bv-bookname')!.textContent).toContain('6 × 9 in');
+  });
+
+  it('pages are not built ahead while the cover opens (they wait until nothing moves)', () => {
+    open(book(200));
+    key('ArrowRight');
+    vi.advanceTimersByTime(600);
+    expect(st().moving).toBe(true);
+    expect([...new Set(built)]).toEqual([0]);
+    vi.advanceTimersByTime(2000);
+    expect(new Set(built).size).toBeGreaterThan(1);
+  });
+});
+
+describe('the remembered place (V, 2026-11-29: "where you left off")', () => {
+  it('none: the closed cover; a remembered open spread: opened there at once, with no cover motion', () => {
+    open(book(), { place: { print: null } });
+    expect(st()).toMatchObject({ open: false, spread: 0 });
+    v!.destroy();
+    document.body.innerHTML = '';
+    open(book(), { place: { print: { spread: 3, open: true } } });
+    expect(st()).toMatchObject({ open: true, moving: false, spread: 3, pos: 'pp. 6–7 of 12' });
+    expect(slotPages()).toEqual(['6', '7']);
+  });
+
+  it('a book left on its cover opens on its cover; a stored spread past the end opens on the last', () => {
+    open(book(), { place: { print: { spread: 4, open: false } } });
+    expect(st()).toMatchObject({ open: false, spread: 4 });
+    v!.destroy();
+    document.body.innerHTML = '';
+    open(book(), { place: { print: { spread: 99, open: true } } });
+    expect(st()).toMatchObject({ open: true, spread: 6 });
+  });
+
+  it('the settled place is handed over as it settles, and on close; closed mid-turn, the settled spread', () => {
+    const remember = vi.fn();
+    open(book(), { remember });
+    key('ArrowRight');
+    vi.advanceTimersByTime(950);
+    expect(remember).toHaveBeenLastCalledWith('print', { spread: 0, open: true });
+    key('ArrowRight');
+    vi.advanceTimersByTime(500);
+    expect(remember).toHaveBeenLastCalledWith('print', { spread: 1, open: true });
+    key('ArrowRight');
+    vi.advanceTimersByTime(100);
+    expect(st().turning).toBe(true);
+    v!.destroy();
+    v = null;
+    expect(remember).toHaveBeenLastCalledWith('print', { spread: 1, open: true });
+  });
+
+  it('the e-book: the first time it is entered, it opens on the remembered section and place in it', async () => {
+    const remember = vi.fn();
+    open(book(), { place: { ebook: { section: 's2', frac: 0.6 } }, remember });
+    const flow = modal.querySelector('.bv-ebflow') as HTMLElement;
+    let step = 0;
+    Object.defineProperty(flow, 'scrollWidth', { configurable: true, get: () => 5 * step });
+    key('m');
+    step = Number(st().ebStep);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(st()).toMatchObject({ mode: 'ebook', ebReady: true, ebPage: 3 });
+    expect(remember).toHaveBeenLastCalledWith('ebook', { section: 's2', frac: 0.6 });
   });
 });
