@@ -6365,40 +6365,29 @@ every listener 1.0's `initExport` puts on them is as it was:
 **The proof.** Under the title, above Store-ready?: an offer, never a
 gate. Nothing waits on it and nothing is disabled by it.
 
-- **Read the whole book on screen** opens a dialog on the dialog stack
-  that frames exactly the string 1.0's `buildStandaloneHtml()` returns for
-  the open book, built in the export session. The string is not parsed,
-  tidied or drawn again. While it is built the dialog says so; a book with
-  no section in it is said in words; so is an error.
-- The frame is filled from a `blob:` address (the served policy allows it:
-  `frame-src 'self' blob:`), not `srcdoc`: in a sandboxed `srcdoc` frame a
-  note's in-page link loads the studio's own address into the frame
-  (measured in Chromium).
-- The frame is `sandbox="allow-same-origin"` and nothing more: no script,
-  no form, no pop-up, no navigation of the page around it. Decided in the
-  session that built it, 2026-11-24 (not a ruling of V's; his to
-  overturn): the book is already drawn in the studio's own page by the
-  preview, so a frame of the same book that runs no script adds no
-  exposure. With the same origin, a link inside the book (a note and its
-  way back) is the browser's own in-page jump, and the page can listen in
-  the frame's document: a listener the page puts on
-  `frame.contentDocument` fires though the frame runs no script (measured,
-  Chromium 149). So Escape with the focus in the book closes the proof, and
-  a link that leaves the book (left button, middle button or Enter) is
-  stopped where it is pressed: the reader keeps their place, the dialog
-  says links out of the book are off, and nothing is requested. If the
-  frame still loads something else, the book is framed again from its
-  first page and the dialog says why.
-- A hidden stop before the frame keeps Shift+Tab in the dialog: the
-  browser itself walks the Tab order through the frame's links, and
-  without the stop Shift+Tab from the first link lands on the export
-  screen under the dialog (measured).
-- **Turn the print pages** clicks 1.0's `#btnOpenSpreads`. 1.0 closes the
-  export screen as the Print Interior View opens, and that is unchanged;
-  when a view opened from this button closes, the export screen is opened
-  again with focus on the button. 1.0's own button behaves as before.
+- Both buttons open the **book viewer** (`studio/src/viewer/`, 2026-11-29), one dialog over the whole
+  window on the dialog stack: **Turn the print pages** opens it as print, **Read the whole book on screen**
+  as an e-book; a switch inside (M) goes from one to the other and keeps the place. It is the prototype V
+  accepted on 2026-11-28, ported; its pages are live HTML, never pictures.
+- **Print**: 1.0's own Print Interior View pages (`buildPrintViewModel`, `pivPageEl`) as facing spreads in a
+  case, the cover closed the first time (900 ms opening); a corner fold that follows the pointer, 420 ms
+  key and click turns, a release scaled by the distance left, flick or spring-back, a corner peek, a held
+  key riffles; reduced motion cross-fades. The fold (`fold.ts`, `leaf.ts`) writes only transform,
+  clip-path and opacity while a page moves: the 60 fps gate (`tools/book-viewer-gate/`) measured it.
+  Pages are built as they are needed (the spread shown and two each way), laid out and their pictures
+  decoded ahead in an idle task.
+- **E-book**: the sections of 1.0's standalone page, parsed inert and cleaned (the preview's flow cleaner,
+  the pictures' bytes held aside meanwhile: `picturesAside`), in a 6-inch reader that pages them in
+  CSS columns and slides 300 ms; chapters start on a new page; the position is the chapter and a
+  percentage. Each section carries the book's direction and language (a right-to-left book reads right
+  to left; the columns still page left to right). Its links never navigate: an in-book link turns to
+  its target's page, any other does nothing and shows its address; nothing in it is in the tab order.
+- Each half is built when first wanted (a long book with pictures costs seconds), after the book's
+  typefaces have loaded. The place is remembered per book and per mode in this device's storage
+  (`beuk.viewer.v1`, at most 50 books), never in the book; reading writes nothing to the book.
+- 1.0's own Print Interior View stays in the print section (`#btnOpenSpreads`), unchanged.
 
-**The proof is the standalone page, not the EPUB.** Compared on the
+**The e-book is the standalone page, not the EPUB.** Compared on the
 fixture books (`epubFiles()` beside `buildStandaloneHtml()`; the server
 builds the store-ready EPUB with the same 1.0 code,
 `src/book/epub/closure.ts`): every section that is in the book is in both,
@@ -6411,27 +6400,24 @@ stylesheets begin with `buildBookCss("")`. They differ in this:
   section; the page sets it at the head of the section.
 - The EPUB embeds uploaded faces, the script faces a book's language
   needs and the display faces its headings use (`epubFonts`); the page
-  embeds uploaded faces only, so the proof shows the device's fonts for
+  embeds uploaded faces only, so the e-book shows the device's fonts for
   the rest.
 - The page adds four lines of its own to the stylesheet (page width,
   space between sections, full-bleed pictures, print).
 - A cover section with no cover picture is left out of the EPUB; the page
   shows 1.0's line "No cover image yet." for it.
 
-The dialog's own paragraph (`proof.note`) says that the view is that page,
-that an e-reader shows the book as pages with its own contents menu, and
-that the typefaces can differ. It does not speak of plates or of the cover
-line.
+(Until 2026-11-29 the proof was that page in a scrolling frame, and its own paragraph, `proof.note`, said so; the
+book viewer replaced both.)
 
-**Words.** 24 keys in `client/index.html` (`EXPORTPROOF_STRINGS`): 12
-`expg.*` (each group's name and one line) and 12 `proof.*`. English is the
-source; the 12 other languages are drafts awaiting V's sign-off, listed in
-`docs/strings-pending-signoff.md` section 3.
+**Words.** 20 keys in `client/index.html` (`EXPORTPROOF_STRINGS`): 12
+`expg.*` (each group's name and one line) and 8 `proof.*`; the viewer's own 27 `bv.*` keys are in
+`BOOKVIEWER_STRINGS` (`BEUK:bookviewer`). English is the source; the other languages are drafts awaiting
+V's sign-off, listed in `docs/strings-pending-signoff.md` sections 3 and 13.
 
 **Tests.** `studio/test/export-groups.test.ts` (the grouping on 1.0's own
 markup, the guards) and `studio/test/export-proof-ui.test.tsx` (in the
-studio). In Chromium, `studio/e2e/book.mjs`: `E2E_ONLY=proof` drives the
-proof with a real mouse and keys under the served policy, and waves 5a to
+studio), and the viewer's own `studio/test/viewer-*.test.ts`. In Chromium, `studio/e2e/book.mjs`: waves 5a to
 5d, 7b and lockcopy open a control's group before acting on it. Their
 regions compared with 1.0's pixel for pixel are taken with the section
 standing alone in a window tall enough that neither modal scrolls, because

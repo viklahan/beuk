@@ -457,6 +457,10 @@ Total still waiting: 22 (this task) + 11 + 20 + 21 + 6 + 1 = 81 keys, counting e
 
 ## 3. The export screen: its groups and the proof (24 keys, 2026-11-23; the proof's link words changed 2026-11-24)
 
+**2026-11-29:** four of these keys are gone: `proof.note`, `proof.frame`, `proof.linkOff` and `proof.linkBack` were the
+scrolling frame's words, and the book viewer replaced the frame. Their entries are removed below; 20 keys remain
+in this section.
+
 Studio 2.0's export screen offers a proof of the whole book first and puts the formats in six groups
 (`studio/src/export/groups.ts`, `studio/src/export/Proof.tsx`). Its 24 keys are in `client/index.html` `UI_STRINGS`
 (the `BEUK:exportproof` block, `EXPORTPROOF_STRINGS`): 12 `expg.*` keys (each group's name and its one line) and 12 `proof.*` keys.
@@ -792,24 +796,6 @@ Points worth a look when you read them:
 - **hi** हिन्दी: `पूरी किताब, पहले पेज से आखिरी तक`
 - **mr** मराठी: `पूर्ण पुस्तक, पहिल्या पानापासून शेवटपर्यंत`
 
-### `proof.note`
-
-- **en** (source): This is the page “Standalone HTML” downloads: the EPUB's sections, notes and pictures, in the same order, with the same stylesheet. An e-reader shows them as pages with its own contents menu, and the typefaces here can differ from the EPUB's. Links inside the book work here; links that leave the book are off.
-- **es** Español: `Esta es la página que descarga «HTML independiente»: las secciones, las notas y las imágenes del EPUB, en el mismo orden y con la misma hoja de estilo. Un lector electrónico las muestra en páginas con su propio menú de contenido, y las tipografías de aquí pueden ser distintas de las del EPUB. Los enlaces dentro del libro funcionan aquí; los que salen del libro están desactivados.`
-- **fr** Français: `Voici la page que télécharge « HTML autonome » : les sections, les notes et les images de l'EPUB, dans le même ordre, avec la même feuille de style. Une liseuse les présente en pages avec son propre menu de sommaire, et les polices affichées ici peuvent différer de celles de l'EPUB. Les liens internes au livre fonctionnent ici ; ceux qui sortent du livre sont désactivés.`
-- **de** Deutsch: `Dies ist die Seite, die „Eigenständiges HTML“ herunterlädt: die Abschnitte, Anmerkungen und Bilder des EPUB, in derselben Reihenfolge und mit demselben Stylesheet. Ein E-Reader zeigt sie als Seiten mit eigenem Inhaltsmenü, und die Schriften hier können von denen im EPUB abweichen. Links innerhalb des Buchs funktionieren hier; Links, die aus dem Buch hinausführen, sind abgeschaltet.`
-- **it** Italiano: `Questa è la pagina che «HTML autonomo» scarica: le sezioni, le note e le immagini dell'EPUB, nello stesso ordine e con lo stesso foglio di stile. Un e-reader le mostra in pagine con il suo menu dei contenuti, e i caratteri qui possono essere diversi da quelli dell'EPUB. I link interni al libro qui funzionano; quelli che escono dal libro sono disattivati.`
-- **pt** Português: `Esta é a página que «HTML autónomo» transfere: as secções, as notas e as imagens do EPUB, pela mesma ordem e com a mesma folha de estilo. Um leitor de livros eletrónicos mostra-as em páginas com o seu próprio menu de conteúdos, e os tipos de letra aqui podem ser diferentes dos do EPUB. As ligações dentro do livro funcionam aqui; as que saem do livro estão desligadas.`
-- **nl** Nederlands: `Dit is de pagina die “Zelfstandige HTML” downloadt: de secties, noten en afbeeldingen van de EPUB, in dezelfde volgorde en met hetzelfde stijlblad. Een e-reader toont ze als pagina's met een eigen inhoudsmenu, en de lettertypen hier kunnen afwijken van die in de EPUB. Links binnen het boek werken hier; links die het boek verlaten zijn uitgeschakeld.`
-- **pl** Polski: `To jest strona, którą pobiera „Samodzielny HTML”: sekcje, przypisy i ilustracje z EPUB, w tej samej kolejności i z tym samym arkuszem stylów. Czytnik pokazuje je jako strony z własnym menu spisu treści, a kroje pisma tutaj mogą różnić się od tych w EPUB. Linki wewnątrz książki tutaj działają; linki prowadzące poza książkę są wyłączone.`
-- **ru** Русский: `Это страница, которую скачивает «Автономный HTML»: разделы, примечания и иллюстрации EPUB в том же порядке и с той же таблицей стилей. Читалка показывает их постранично, со своим меню оглавления, а шрифты здесь могут отличаться от шрифтов в EPUB. Ссылки внутри книги здесь работают; ссылки, ведущие за пределы книги, отключены.`
-- **tr** Türkçe: `Bu, “Bağımsız HTML”nin indirdiği sayfadır: EPUB'ın bölümleri, notları ve resimleri, aynı sırayla ve aynı stil sayfasıyla. Bir e-okuyucu bunları kendi içindekiler menüsüyle sayfalar hâlinde gösterir; buradaki yazı tipleri EPUB'dakilerden farklı olabilir. Kitabın içindeki bağlantılar burada çalışır; kitabın dışına çıkan bağlantılar kapalıdır.`
-- **ar** العربية: `هذه هي الصفحة التي ينزّلها «HTML مستقل»: أقسام ملف EPUB وحواشيه وصوره، بالترتيب نفسه وبورقة الأنماط نفسها. يعرضها القارئ الإلكتروني صفحاتٍ مع قائمة محتوياته الخاصة، وقد تختلف الخطوط هنا عن خطوط ملف EPUB. الروابط داخل الكتاب تعمل هنا؛ أما الروابط التي تخرج من الكتاب فمعطّلة.`
-- **ja** 日本語: `これは「単独HTML」がダウンロードするページです。EPUBと同じセクション、注、画像が、同じ順序、同じスタイルシートで並びます。電子書籍リーダーはこれをページに分け、独自の目次メニューを付けます。ここでの書体はEPUBと異なる場合があります。本の中のリンクはここで使えます。本の外へ出るリンクは無効です。`
-- **zh-Hans** 简体中文: `这就是“独立 HTML”下载的页面：EPUB 的各个章节、注释和图片，顺序相同，样式表相同。电子书阅读器会把它们分页显示，并带有自己的目录菜单；这里的字体可能与 EPUB 中的不同。书内的链接在这里可用；通往书外的链接已关闭。`
-- **hi** हिन्दी: `यह वही पेज है जो “Standalone HTML” डाउनलोड करता है: EPUB के सेक्शन, नोट और तस्वीरें, उसी क्रम में, उसी स्टाइलशीट के साथ। ई-रीडर इन्हें अपने विषय-सूची मेन्यू के साथ पेजों के रूप में दिखाता है, और यहाँ के टाइपफ़ेस EPUB वालों से अलग हो सकते हैं। किताब के अंदर के लिंक यहाँ काम करते हैं; किताब से बाहर ले जाने वाले लिंक बंद हैं।`
-- **mr** मराठी: `“Standalone HTML” जे पान डाउनलोड करते तेच हे आहे: EPUB चे विभाग, टीपा आणि चित्रे, त्याच क्रमाने, त्याच स्टाइलशीटसह. ई-रीडर ते स्वतःच्या अनुक्रमणिका मेनूसह पानांच्या रूपात दाखवतो, आणि इथले टाइपफेस EPUB पेक्षा वेगळे असू शकतात. पुस्तकाच्या आतल्या लिंक इथे चालतात; पुस्तकाबाहेर नेणाऱ्या लिंक बंद आहेत.`
-
 ### `proof.preparing`
 
 - **en** (source): Preparing the book…
@@ -863,60 +849,6 @@ Points worth a look when you read them:
 - **zh-Hans** 简体中文: `无法准备这本书。错误：{error}`
 - **hi** हिन्दी: `किताब तैयार नहीं हो सकी। गड़बड़ी यह थी: {error}`
 - **mr** मराठी: `पुस्तक तयार करता आले नाही. त्रुटी अशी होती: {error}`
-
-### `proof.frame`
-
-- **en** (source): The whole book
-- **es** Español: `El libro entero`
-- **fr** Français: `Le livre en entier`
-- **de** Deutsch: `Das ganze Buch`
-- **it** Italiano: `Il libro intero`
-- **pt** Português: `O livro inteiro`
-- **nl** Nederlands: `Het hele boek`
-- **pl** Polski: `Cała książka`
-- **ru** Русский: `Вся книга`
-- **tr** Türkçe: `Kitabın tamamı`
-- **ar** العربية: `الكتاب كاملًا`
-- **ja** 日本語: `本全体`
-- **zh-Hans** 简体中文: `整本书`
-- **hi** हिन्दी: `पूरी किताब`
-- **mr** मराठी: `पूर्ण पुस्तक`
-
-### `proof.linkOff`
-
-- **en** (source): That link leaves the book, and links out of the book are off in this view. You are still where you were.
-- **es** Español: `Ese enlace sale del libro, y en esta vista los enlaces que salen del libro están desactivados. Sigues donde estabas.`
-- **fr** Français: `Ce lien sort du livre, et les liens qui sortent du livre sont désactivés dans cette vue. Vous êtes toujours au même endroit.`
-- **de** Deutsch: `Dieser Link führt aus dem Buch hinaus, und solche Links sind in dieser Ansicht abgeschaltet. Sie sind noch an derselben Stelle.`
-- **it** Italiano: `Quel link esce dal libro, e in questa vista i link che escono dal libro sono disattivati. Sei ancora dove eri.`
-- **pt** Português: `Essa ligação sai do livro, e nesta vista as ligações que saem do livro estão desligadas. Continua onde estava.`
-- **nl** Nederlands: `Die link verlaat het boek, en links die het boek verlaten zijn in deze weergave uitgeschakeld. U bent nog waar u was.`
-- **pl** Polski: `Ten link prowadzi poza książkę, a w tym widoku takie linki są wyłączone. Jesteś nadal w tym samym miejscu.`
-- **ru** Русский: `Эта ссылка ведёт за пределы книги, а такие ссылки в этом виде отключены. Вы остались на том же месте.`
-- **tr** Türkçe: `Bu bağlantı kitabın dışına çıkıyor ve bu görünümde kitabın dışına çıkan bağlantılar kapalıdır. Hâlâ bulunduğunuz yerdesiniz.`
-- **ar** العربية: `هذا الرابط يخرج من الكتاب، والروابط التي تخرج من الكتاب معطّلة في هذا العرض. ما زلت في مكانك.`
-- **ja** 日本語: `このリンクは本の外へ出ます。この表示では本の外へ出るリンクは無効です。読んでいた場所はそのままです。`
-- **zh-Hans** 简体中文: `这个链接通往书外，而此视图中通往书外的链接已关闭。你仍在原来的位置。`
-- **hi** हिन्दी: `यह लिंक किताब से बाहर ले जाता है, और इस व्यू में किताब से बाहर के लिंक बंद हैं। आप वहीं हैं जहाँ थे।`
-- **mr** मराठी: `ही लिंक पुस्तकाबाहेर नेते, आणि या दृश्यात पुस्तकाबाहेरच्या लिंक बंद आहेत. तुम्ही आहात तिथेच आहात.`
-
-### `proof.linkBack`
-
-- **en** (source): The view left the book, so the book is shown again from its first page.
-- **es** Español: `La vista salió del libro, así que el libro se muestra otra vez desde su primera página.`
-- **fr** Français: `La vue a quitté le livre ; le livre est donc affiché de nouveau depuis sa première page.`
-- **de** Deutsch: `Die Ansicht hat das Buch verlassen, deshalb wird das Buch wieder ab der ersten Seite gezeigt.`
-- **it** Italiano: `La vista è uscita dal libro, quindi il libro viene mostrato di nuovo dalla prima pagina.`
-- **pt** Português: `A vista saiu do livro, por isso o livro é mostrado de novo a partir da primeira página.`
-- **nl** Nederlands: `De weergave heeft het boek verlaten, dus het boek wordt opnieuw vanaf de eerste pagina getoond.`
-- **pl** Polski: `Widok opuścił książkę, więc książka jest znów pokazana od pierwszej strony.`
-- **ru** Русский: `Вид ушёл из книги, поэтому книга снова показана с первой страницы.`
-- **tr** Türkçe: `Görünüm kitaptan çıktı; bu yüzden kitap yeniden ilk sayfasından gösteriliyor.`
-- **ar** العربية: `خرج العرض من الكتاب، لذا يُعرض الكتاب من جديد من صفحته الأولى.`
-- **ja** 日本語: `表示が本から離れたため、本を最初のページからもう一度表示しています。`
-- **zh-Hans** 简体中文: `视图离开了这本书，因此这本书从第一页重新显示。`
-- **hi** हिन्दी: `व्यू किताब से बाहर चला गया था, इसलिए किताब फिर से उसके पहले पेज से दिखाई जा रही है।`
-- **mr** मराठी: `दृश्य पुस्तकाबाहेर गेले, म्हणून पुस्तक पुन्हा पहिल्या पानापासून दाखवले आहे.`
 
 ## 4. Poem Mode (7 keys, 2026-11-24)
 
@@ -5280,6 +5212,9 @@ neighbouring hi/mr strings (no translation service or API was called): Hindi wit
 
 ## 12. The keys in "See the whole book first" (3 keys, 2026-11-28)
 
+**2026-11-29:** `proof.progress` (the frame's progress bar) is gone with the frame; its entry is removed. The
+two `piv.live*` keys remain.
+
 Keyboard reading in the two views under Export → "See the whole book first" (V's "go", 2026-11-28; `client/index.html`
 `BEUK:proofkeys`, `studio/src/export/Proof.tsx`). Its 3 keys sit in `client/index.html` `UI_STRINGS`: the
 `BEUK:proofkeys` block (`PROOFKEYS_STRINGS`, English and the 12 packs beside it, right after the `BEUK:exportproof`
@@ -5352,30 +5287,12 @@ Points worth a look:
 - **ja** 日本語: `{a} ページ / 全 {n} ページ`
 - **zh-Hans** 简体中文: `第 {a} 页，共 {n} 页`
 
-### `proof.progress`
-
-- **en** (source, Claude's): How far through the book
-- **es** Español: `Hasta dónde has llegado en el libro`
-- **fr** Français: `Où vous en êtes dans le livre`
-- **de** Deutsch: `Wie weit Sie im Buch sind`
-- **it** Italiano: `A che punto sei del libro`
-- **pt** Português: `Até onde chegou no livro`
-- **nl** Nederlands: `Hoe ver u in het boek bent`
-- **pl** Polski: `Postęp w czytaniu książki`
-- **ru** Русский: `Сколько книги вы уже прошли`
-- **tr** Türkçe: `Kitabın neresindesiniz`
-- **ar** العربية: `إلى أين وصلت في الكتاب`
-- **hi** हिन्दी: `किताब में आप कहाँ तक पहुँचे हैं`
-- **mr** मराठी: `पुस्तकात तुम्ही कुठपर्यंत पोहोचला आहात`
-- **ja** 日本語: `本のどこまで進んだか`
-- **zh-Hans** 简体中文: `全书读到了哪里`
-
 ## 13. The book viewer (27 keys, 2026-11-29)
 
 The book viewer under Export → "See the whole book first" (`studio/src/viewer/viewer.ts`; the prototype V accepted on
 2026-11-28). Its 27 keys sit in `client/index.html` `UI_STRINGS`: the `BEUK:bookviewer` block (`BOOKVIEWER_STRINGS`,
 English and the 12 packs beside it, right after the `BEUK:proofkeys` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr`
-block, after `proof.progress`. **English is Claude's (most of it the prototype's own words), for V to confirm in the PR.
+block, after `piv.livePage` (until 2026-11-29 after `proof.progress`, since removed). **English is Claude's (most of it the prototype's own words), for V to confirm in the PR.
 All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
 translation service or API was called. The section number may change when another branch's section 13 merges first.
 `bv.coverPos` / `bv.coverPosPlural` are one count (1.0's "Plural" twin); languages with more plural forms (pl, ru, ar)

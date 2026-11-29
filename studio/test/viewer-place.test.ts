@@ -48,6 +48,19 @@ describe('the remembered place', () => {
     expect(savePlace('b1', 'print', { spread: 1, open: true })).toBe(false);
   });
 
+  it('an entry left broken in storage (null, a string) never stops later saves, even past 50 books', () => {
+    const books: Record<string, unknown> = { broken: null, alsoBroken: 'x' };
+    for (let i = 0; i < PLACE_BOOKS_MAX; i++) books['b' + i] = { t: 100 + i, print: { spread: i, open: true } };
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ v: 1, books }));
+    expect(savePlace('new', 'print', { spread: 9, open: true })).toBe(true);
+    expect(loadPlace('new', 'print')).toEqual({ spread: 9, open: true });
+    const kept = JSON.parse(localStorage.getItem(PLACE_KEY)!).books as Record<string, unknown>;
+    expect(Object.keys(kept).length).toBe(PLACE_BOOKS_MAX);
+    expect(kept.broken).toBeUndefined();
+    expect(kept.b0).toBeUndefined(); // the oldest real one gives way
+    expect(savePlace('another', 'ebook', { section: 's', frac: 0.5 })).toBe(true);
+  });
+
   it('no book id: nothing read, nothing written', () => {
     expect(savePlace('', 'print', { spread: 1, open: true })).toBe(false);
     expect(localStorage.getItem(PLACE_KEY)).toBeNull();

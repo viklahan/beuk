@@ -27,7 +27,11 @@ function read(): Store {
     if (!raw) return { v: 1, books: {} };
     const v = JSON.parse(raw) as Partial<Store> | null;
     if (!v || typeof v !== 'object' || v.v !== 1 || !v.books || typeof v.books !== 'object') return { v: 1, books: {} };
-    return { v: 1, books: v.books };
+    /* only entries that are objects: one null (or anything else) left in storage would otherwise make every later save
+       throw on it (re-review: caught, so nothing was ever saved again) */
+    const books: Record<string, Entry> = {};
+    for (const [id, e] of Object.entries(v.books)) if (e && typeof e === 'object' && !Array.isArray(e)) books[id] = e as Entry;
+    return { v: 1, books };
   } catch {
     return { v: 1, books: {} };
   }
@@ -64,7 +68,11 @@ export function savePlace(bookId: string, mode: 'print' | 'ebook', place: PrintP
     s.books[bookId] = e;
     const ids = Object.keys(s.books);
     if (ids.length > PLACE_BOOKS_MAX) {
-      ids.sort((a, b) => (num(s.books[a]!.t) ? s.books[a]!.t : 0) - (num(s.books[b]!.t) ? s.books[b]!.t : 0));
+      const when = (id: string) => {
+        const t = s.books[id]?.t;
+        return num(t) ? t : 0;
+      };
+      ids.sort((a, b) => when(a) - when(b));
       for (const id of ids.slice(0, ids.length - PLACE_BOOKS_MAX)) delete s.books[id];
     }
     st.setItem(PLACE_KEY, JSON.stringify(s));

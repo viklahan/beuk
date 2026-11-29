@@ -382,6 +382,56 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect(Object.values(stored.books as Record<string, { print: unknown }>).map((b) => b.print)).toEqual([{ spread: 2, open: true }]);
   });
 
+  it("the book's typefaces are loaded before the print model is built (re-review N1: a model on fallback metrics breaks its pages elsewhere than the PDF)", async () => {
+    await studioWith(LANTERN());
+    await openExport();
+    const { printIfLoaded } = await import('../src/print/print');
+    const pc = printIfLoaded()!;
+    const order: string[] = [];
+    const loads: string[] = [];
+    const had = Object.getOwnPropertyDescriptor(document, 'fonts');
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        load: (spec: string) => {
+          order.push('load');
+          loads.push(spec);
+          return new Promise((r) => setTimeout(() => r([]), 20));
+        },
+        ready: Promise.resolve(),
+      },
+    });
+    const real = pc.api.buildPrintViewModel;
+    vi.spyOn(pc.api, 'buildPrintViewModel').mockImplementation((...a: unknown[]) => {
+      order.push('model');
+      return real(...a);
+    });
+    const bake = pc.api.pivBakeAcross;
+    vi.spyOn(pc.api, 'pivBakeAcross').mockImplementation((...a: unknown[]) => {
+      order.push('bake');
+      return bake(...a);
+    });
+    try {
+      await click($('btnProofPrint'));
+      await waitFor(() => expect(viewer()).not.toBeNull(), { timeout: 20_000 });
+    } finally {
+      if (had) Object.defineProperty(document, 'fonts', had);
+      else delete (document as unknown as { fonts?: unknown }).fonts;
+    }
+    const st = exportRun((cc) => cc.getState() as Rec)!;
+    const th = st.theme as Rec;
+    const stack = (f: unknown) => String(pc.api.fontStack(f));
+    for (const face of [stack(th.bodyFont), stack(th.headFont), stack(pc.api.labelFaceOf(th))]) {
+      for (const style of ['', 'italic ', 'bold ', 'italic bold ']) expect(loads, style + face).toContain(style + '10pt ' + face);
+    }
+    expect(order.indexOf('model')).toBeGreaterThan(order.lastIndexOf('load'));
+    // the across halves are baked before the one model is built (1.0's view bakes, then builds again when they land)
+    expect(order.indexOf('bake')).toBeGreaterThan(-1);
+    expect(order.indexOf('model')).toBeGreaterThan(order.indexOf('bake'));
+    expect(order.filter((x) => x === 'model').length).toBe(1);
+    await act(async () => void fireEvent.keyDown(document, { key: 'Escape' }));
+  });
+
   it('storage that throws: the viewer still opens, on the closed cover, and nothing throws', async () => {
     await studioWith(LANTERN());
     await openExport();

@@ -104,6 +104,22 @@ function ebookBook(withSections: boolean): { book: EbookBook | null; has: boolea
   );
 }
 
+/** The book's typefaces as print sets them (1.0's fontStack of its body, head and label faces; the book stylesheet
+ *  1.0's view uses is put in place first, so uploaded faces are declared), each loaded in roman, italic and bold. */
+export async function loadBookFaces(): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts || typeof document.fonts.load !== 'function') return;
+  const stacks =
+    printRun((pc) => {
+      pc.api.pivEnsureStyle();
+      const th = ((pc.getState() as Rec | null)?.theme ?? {}) as Rec;
+      const stack = (f: unknown) => (f ? String(pc.api.fontStack(f)) : '');
+      return [stack(th.bodyFont), stack(th.headFont), stack(pc.api.labelFaceOf(th))];
+    }) ?? [];
+  const specs: string[] = [];
+  for (const f of new Set(stacks.filter(Boolean))) for (const style of ['', 'italic ', 'bold ', 'italic bold ']) specs.push(style + '10pt ' + f);
+  await Promise.all(specs.map((s) => document.fonts.load(s).catch(() => undefined)));
+}
+
 /** The open book, for the viewer; null when there is no book (the export session is not open), and print or
  *  e-book null when that half has nothing in it. */
 export async function loadViewerBook(untitled: string, mode: 'print' | 'ebook' = 'print'): Promise<ViewerBook | null> {
@@ -112,10 +128,17 @@ export async function loadViewerBook(untitled: string, mode: 'print' | 'ebook' =
      measured 2026-11-29 on a 376-page book with pictures, they cost about 0.7 s at open */
   const eb = ebookBook(mode === 'ebook');
   if (!eb) return null;
-  /* The model is built once (review I4), after the typefaces already asked for have arrived. (Measured 2026-11-29,
-     headless: in one session the viewer and the print seam give the same page count every time; across sessions 2.0's
-     own count of the sample was 121, 122 or 123, and 1.0's page 122. Why it varies is not known.) */
+  /* The model is built once (review I4), and only after the book's typefaces have loaded (re-review N1): nothing else on
+     the export screen may have asked for them, and a model measured on fallback metrics breaks its pages elsewhere than
+     the PDF does. So the faces are asked for here (body, heads and the label face, roman, italic and bold, as the PDF's
+     own path loads its label face first, print.ts printSeam.html), then fonts.ready is awaited. */
+  await loadBookFaces();
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) await document.fonts.ready;
+  /* An across chapter (its plate and opening as one picture over the gutter) flows with its baked halves, or, until they
+     are baked, as print's fallback: the two can break pages differently. 1.0's view bakes them and builds again when they
+     land; the viewer builds once, so it bakes first (an e-book opening starts the bake for a later switch to print). */
+  const bake = Promise.resolve(printRun((pc) => pc.api.pivBakeAcross() as Promise<unknown>)).catch(() => undefined);
+  if (mode === 'print') await bake;
   /* the print model likewise: only when the viewer opens on print; an e-book opening builds it on the first switch */
   const pr = mode === 'print' ? printBook() : null;
   const later = !eb.book && eb.has ? () => ebookBook(true)?.book ?? null : undefined;
