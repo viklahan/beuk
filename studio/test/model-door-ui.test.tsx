@@ -655,3 +655,90 @@ describe('Task 8 (R34, R35b): the EPUB export and the import while a chapter is 
     expect(JSON.stringify(exportBook(y, { pending: 'mark' }))).toBe(before);
   }, 60_000);
 });
+
+describe('Task 8 fix round 1 (R47, R48): the writer can always leave; a waiting Export says why; Import is wired for whichever book is open', () => {
+  const isOpen = () => !!document.getElementById('modalExport')?.classList.contains('open');
+  const said = (title: string) => E['next.notArrivedWait'].replace('{what}', title);
+  async function exportReady() {
+    await waitFor(() => expect(document.getElementById('btnExport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+  }
+  async function openExport() {
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnExport')!);
+    });
+    await waitFor(() => expect(isOpen()).toBe(true));
+  }
+  const chapter = (n: number) => ({ id: `far${n}`, kind: 'body', type: 'chapter', number: String(3 + n), title: `Far ${n}`, content: `Text ${n} from the other tab.` });
+
+  it('R47: with a chapter on its way, Close, Escape and a click on the backdrop each close the export screen; an export action only says why', async () => {
+    await openStudio(BOOK());
+    await exportReady();
+    const y = spine();
+    const leave: [string, () => void][] = [
+      ['Close', () => fireEvent.click(document.getElementById('btnCloseExport')!)],
+      ['Escape', () => fireEvent.keyDown(document.getElementById('btnBuildEpub')!, { key: 'Escape' })],
+      ['backdrop', () => fireEvent.click(document.getElementById('modalExport')!)],
+    ];
+    let n = 0;
+    for (const [how, act0] of leave) {
+      await openExport();
+      n++;
+      const { key, body } = otherTabAddsChapter(y, chapter(n));
+      await settle();
+      // an export action waits: the reason, nothing else (1.0's buildEpub never ran: no offline / sign-in word)
+      await act(async () => {
+        fireEvent.click(document.getElementById('btnBuildEpub')!);
+      });
+      await settle(20);
+      expect(toasts().some((x) => x.includes(said(`Far ${n}`))), how).toBe(true);
+      expect(toasts().some((x) => x.includes(E['epub.offline']!) || x.includes(E['epub.signin']!)), how).toBe(false);
+      expect(isOpen(), how).toBe(true);
+      // the writer leaves
+      await act(async () => act0());
+      await settle();
+      expect(isOpen(), how).toBe(false);
+      act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+      await settle();
+    }
+  }, 90_000);
+
+  it('R48: a book opened with a chapter missing — Export says why (its title, and when pressed); Import is wired at once (it never waits on the book) and refuses with the reason', async () => {
+    const { importToDevice, bodyDbName } = await import('../src/book/store');
+    const b = await importToDevice(BOOK());
+    const key = sectionKeys(b.ydoc)[1]!;
+    const name = bodyDbName(b.id, b.epoch, key);
+    await b.close();
+    await new Promise<void>((res) => {
+      const r = indexedDB.deleteDatabase(name);
+      r.onsuccess = r.onerror = r.onblocked = () => res();
+    });
+    render(
+      <LocaleProvider initial="en">
+        <App />
+      </LocaleProvider>,
+    );
+    // the book opens without the second chapter's text (its body: nowhere on this device, nobody to send it)
+    await waitFor(() => expect(document.querySelectorAll('#structureList .sec-item').length).toBe(3), { timeout: 20_000 });
+    const why = said('The Second');
+    const ex = () => document.getElementById('btnExport')!;
+    await waitFor(() => expect(ex().getAttribute('title')).toBe(why), { timeout: 10_000 });
+    expect(ex().getAttribute('aria-disabled')).toBe('true');
+    await act(async () => {
+      fireEvent.click(ex());
+    });
+    await waitFor(() => expect(toasts().some((x) => x.includes(why))).toBe(true));
+    expect(isOpen()).toBe(false);
+    // Import is wired at once (never waiting on this book), and refuses with the reason
+    await waitFor(() => expect(document.getElementById('btnImport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+    const input = document.getElementById('fileInput') as HTMLInputElement;
+    const md = () => new File(['# Elsewhere\n\nA manuscript from a file.'], 'elsewhere.md', { type: 'text/markdown' });
+    Object.defineProperty(input, 'files', { configurable: true, value: [md()] });
+    const before = toasts().filter((x) => x.includes(why)).length;
+    await act(async () => void fireEvent.change(input));
+    await waitFor(() => expect(toasts().filter((x) => x.includes(why)).length).toBeGreaterThan(before), { timeout: 8000 });
+    expect(document.body.textContent).not.toContain(E['import.replaceTitle']);
+    // (switching to another book in this state is itself refused while the chapter is missing — a backup, a new book
+    // and the sample each take a snapshot of this book first — so nothing here waits on this book: Import was wired
+    // while it was open, and stays wired whatever book comes next)
+  }, 90_000);
+});

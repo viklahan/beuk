@@ -13,6 +13,7 @@ import { StackEntry, useConfirm } from '../shell/Dialog';
 import { guardRoots } from '../style/session';
 import { desk } from '../environment/page';
 import { allTextArrived, whenAllArrived } from '../book/store';
+import { serializeIfLoaded } from '../export/state';
 import { ImportWaits, deskSettled, importBegin, importPending, importRun, importUi, importWire } from './import';
 
 /** A chapter of the open book has not arrived in this tab (an import session would refuse: ImportWaits). */
@@ -198,13 +199,15 @@ export function ImportHost() {
         // (the desk's Y.Doc is set by EnvironmentHost's effect: until 1.0's code runs, the next task tries again)
         const init = () => {
           if (!alive) return;
-          // (1.0's wiring reads the open book's state: once every chapter is here)
-          if (desk.ydoc && importWaits()) return void whenAllArrived(desk.ydoc).then(init);
-          const ran = importRun((cc) => {
+          // R48: wired for whichever book is open, never waiting on one. 1.0's initImport and initImportReport only add
+          // listeners; while a chapter of the open book has not arrived they are added outside an import session (which
+          // would refuse), and what the writer then does is refused with the reason (importGuard, handleImportFile)
+          const wire = (cc: Closure) => {
             cc.api.initImport();
             cc.api.initImportReport();
             return true;
-          });
+          };
+          const ran = importWaits() ? (serializeIfLoaded() ? wire(c) : undefined) : importRun(wire);
           if (ran) {
             setBuilt(true);
             // the test seam (e2e): is a whole-book write still in flight

@@ -24,7 +24,8 @@ import { TourHost } from '../tour/TourHost';
 import { StyleTab } from '../style/StyleTab';
 import { PreviewPane } from '../preview/PreviewPane';
 import { CoverMaker } from '../cover/CoverMaker';
-import { EXPORT_BUILT_EVENT, ExportModal, exportBuilt, exportOpen } from '../export/ExportModal';
+import { EXPORT_BUILT_EVENT, ExportModal, exportBuilt, exportOpen, useExportWait } from '../export/ExportModal';
+import { useToast } from './Toasts';
 import { PrintModals } from '../print/PrintModals';
 import { IMPORT_BUILT_EVENT, IMPORT_SLOT, ImportHost, importBuilt } from '../import/ImportHost';
 import { exportEnv } from '../closure/index';
@@ -149,6 +150,10 @@ export function Shell() {
     return () => window.removeEventListener(EXPORT_BUILT_EVENT, on);
   }, []);
   const canExport = bookOpen && exportReady;
+  // R48: an Export that is not ready because part of the book has not arrived in this tab says why (its title, and a
+  // toast when pressed), as the studio's other waiting controls do
+  const exportWait = useExportWait(bookOpen && !exportReady ? (bk.book?.ydoc ?? null) : null);
+  const toast = useToast();
   // wave 6: 1.0's Import button works once 1.0's initImport has wired it (src/import/ImportHost.tsx)
   const [importReady, setImportReady] = useState(importBuilt());
   useEffect(() => {
@@ -220,7 +225,8 @@ export function Shell() {
           data-tip="tips.export"
           aria-label="Export book"
           aria-disabled={canExport ? undefined : 'true'}
-          onClick={canExport ? () => exportOpen() : undefined}
+          title={!canExport && exportWait ? exportWait : undefined}
+          onClick={canExport ? () => exportOpen() : exportWait ? () => toast(exportWait, 'Info') : undefined}
         >
           <Icon name="Download" />
           <span className="tb-label">{t('top.export')}</span>
