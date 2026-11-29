@@ -255,6 +255,6 @@ describe('History and Settings leave the book alone', () => {
     y.on('update', () => n++);
     formFromMeta(c, getMetaValue(y, 'meta') as Rec);
     expect(n).toBe(0);
-    expect(exportBook(y).meta).toEqual(getMetaValue(y, 'meta'));
+    expect(exportBook(y).meta).toEqual((f.book as Rec).meta); // the book's own meta, as the fixture holds it (review M-9)
   });
 });
