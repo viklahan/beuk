@@ -277,7 +277,7 @@ export async function changedOldCopy(id: string): Promise<OldCopy | null> {
   if (gens) {
     const olds = gens.filter((g) => g.id === id && g.model === 2).map((g) => g.epoch).sort();
     if (!olds.length) {
-      writeMoved(id, null); // the old copy is gone (a backup opened over it): nothing left to tell
+      writeMoved(id, null); // the old copy is gone (the book forgotten, or its database deleted by hand): nothing left to tell
       return null;
     }
     epoch = olds[olds.length - 1]!;

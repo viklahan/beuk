@@ -22,10 +22,13 @@ import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, settleAndO
    GENERATIONS. Every import of a book starts a new generation (an epoch). Two generations made by two imports of the
    same book hold the same content under different Yjs client ids, so they must never meet: merging them would double
    every section. Tabs exchange updates only within a generation.
-   - Opening a backup (the writer's explicit choice) persists a NEW generation, then tells the other tabs ("replaced
-     → epoch E" on the book's control channel `beuk-next-book-<bookId>`), and only then deletes the older generations'
-     databases. A tab still on an old generation drops it and reopens the new one (also when it sees a newer epoch in
-     the registry, and when one of its databases is deleted under it).
+   - Opening a backup (the writer's explicit choice), and every other replace (History's whole restore, Import, the
+     shelf's newer copy arriving, the sample's arrival: importToDevice), persists a NEW generation, then tells the other
+     tabs ("replaced → epoch E" on the book's control channel `beuk-next-book-<bookId>`), and only then deletes the
+     older v3 generations' databases. An older build's (v2) copy of the book is never deleted by a replace (ruling
+     R61: migrate.ts keeps it, and watches it, R23); only forgetBook, the writer deleting the book, removes it. A tab
+     still on an old generation drops it and reopens the new one (also when it sees a newer epoch in the registry, and
+     when one of its databases is deleted under it).
    - The automatic import of 1.0's local book never clears or replaces anything: it first looks for any 2.0 book
      already on this device (the registry, then indexedDB.databases()), and opens that instead. It runs under a Web
      Lock and re-checks inside it, so two tabs opened together import once. It writes the fixed first generation
@@ -1214,27 +1217,32 @@ async function storedBodyKeys(id: string, epoch: string): Promise<string[]> {
   }
 }
 
-/** Every database of the book's generations except the v3 generation `keep` (null: every one): v2 and v3, spines and
- *  bodies. `known` names epochs to delete by name even when the browser cannot list databases. */
-async function generationNames(id: string, keep: string | null, known: readonly string[]): Promise<Set<string>> {
+/** The databases of the book's generations except the v3 generation `keep`: v3 spines and bodies, and, only when
+ *  `olderBuild` is true, the older build's (v2) databases too. `known` names epochs to delete by name even when the
+ *  browser cannot list databases. Ruling R61: the older build's copy of a book is never deleted by a replace (R1: the
+ *  old copy is kept; the R23 watch and the rollback caveat read it); only forgetBook, the writer deleting the book,
+ *  asks for it (`olderBuild`). */
+async function generationNames(id: string, keep: string | null, known: readonly string[], olderBuild: boolean): Promise<Set<string>> {
   const listed = await databaseNames();
   const names = new Set<string>();
   for (const e of new Set(known)) {
     if (e === keep) continue;
-    names.add(dbNameV2(id, e));
+    if (olderBuild) names.add(dbNameV2(id, e));
     names.add(dbNameFor(id, e));
     if (!listed) for (const k of await storedBodyKeys(id, e)) names.add(bodyDbName(id, e, k));
   }
   for (const n of listed ?? []) {
     const p = parseDbName(n);
-    if (p && p.id === id && !(p.model === 3 && p.epoch === keep)) names.add(n);
+    if (!p || p.id !== id) continue;
+    if (p.model === 2 ? olderBuild : p.epoch !== keep) names.add(n);
   }
   return names;
 }
 
-/** Delete every generation of a book except `keep` (after `keep` is persisted). Never waits more than a few seconds. */
+/** Delete every v3 generation of a book except `keep` (after `keep` is persisted); the older build's databases stay
+ *  (R61). Never waits more than a few seconds. */
 async function dropOlderGenerations(id: string, keep: string, known: string[]): Promise<void> {
-  await clearAll(await generationNames(id, keep, known));
+  await clearAll(await generationNames(id, keep, known, false));
 }
 
 /** Delete one v3 generation from the device, its spine and every body (a staging generation a check refused). */
@@ -1251,7 +1259,8 @@ export async function dropGeneration(id: string, epoch: string): Promise<void> {
 }
 
 /** The writer opened a backup (or a book document): importBook (readBook first; throws BookImportError unless 'ok'), persist
- *  it as a NEW generation, tell the other tabs, then delete the book's older generations. Nothing is merged into an old one.
+ *  it as a NEW generation, tell the other tabs, then delete the book's older v3 generations (never the older build's
+ *  copy: R61). Nothing is merged into an old one.
  *  `by` (R32): the writer's action (the default), or an arrival that replaces the desk's book on its own (the shelf's newer
  *  copy at sign-in, the sample's pre-rename arrival: `{ by: 'auto', follows: <the desk's book> }`). */
 export async function importToDevice(doc: unknown, by: Opener = BY_WRITER): Promise<OpenBook> {
@@ -1338,15 +1347,15 @@ export async function startBook(
   return { book: r.book, importedLegacy: r.imported, picsMissing: r.imported ? legacy.missing ?? 0 : 0, blocked: again };
 }
 
-/** Forget a book on this device: every generation's database deleted (v2 and v3, spines and bodies) and its registry
- *  entries dropped (1.0's BEUK:remnants — Remove sample leaves nothing of the sample behind). Never call it for the book
+/** Forget a book on this device: every generation's database deleted (v2 and v3, spines and bodies; the only path that
+ *  deletes an older build's copy, R61) and its registry entries dropped (1.0's BEUK:remnants — Remove sample leaves nothing of the sample behind). Never call it for the book
  *  open in this tab. */
 export async function forgetBook(id: string): Promise<void> {
   const known = [...forgetRegistryEntry(id, REGISTRY_KEY_V3), ...forgetRegistryEntry(id, REGISTRY_KEY)];
   forgetUnmoved(id);
   forgetMovedUnopened(id);
   const markers = ((await databaseNames()) ?? []).filter((n) => parseStagingName(n)?.id === id);
-  await clearAll([...(await generationNames(id, null, [LEGACY_EPOCH, ...known])), ...markers]);
+  await clearAll([...(await generationNames(id, null, [LEGACY_EPOCH, ...known], true)), ...markers]);
 }
 
 /* Writes a feature holds back for a pause (1.0 saved the book a moment after an edit; the Covenant room writes after

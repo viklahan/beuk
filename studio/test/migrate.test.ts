@@ -19,8 +19,8 @@ import {
   MOVED_KEY, MigrationBlockedError, aloneOnGeneration, changedOldCopy, firstDifference, migrateGeneration, movedRecord, readStoredDoc, releaseWaitingWorker,
 } from '../src/book/migrate';
 import {
-  BY_WRITER, LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, discoverBook, importToDevice, markStaging, newSpine, openStoredBook, openStoredV3,
-  persistGeneration, remember, retryUnmoved, setAside, stagingName, UNMOVED_KEY, unmovedRemembered, type BlockedBook, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook,
+  BY_WRITER, LEGACY_EPOCH, REGISTRY_KEY, REGISTRY_KEY_V3, bodyDbName, bookOf, dbNameFor, discoverBook, forgetBook, importToDevice, markStaging, newSpine, openStoredBook, openStoredV3,
+  persistGeneration, remember, retryUnmoved, setAside, stagingName, UNMOVED_KEY, unmovedRemembered, type BlockedBook, dbNameV2, listGenerations, newEpoch, parseDbName, readRegistry, startBook, type OpenBook, type Opener,
 } from '../src/book/store';
 import { loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
 import { desk } from '../src/environment/page';
@@ -821,7 +821,7 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     expect(await changedOldCopy(id)).not.toBeNull();
   });
 
-  it('R23: an old copy edited so it can no longer be exported is offered raw; one removed (a backup opened over it) is forgotten', async () => {
+  it('R23: an old copy edited so it can no longer be exported is offered raw; one removed (its database deleted: forgetBook, or by hand) is forgotten', async () => {
     const { id, epoch } = await oldV2(small());
     openOf(await migrateGeneration(id, epoch));
     const y = new Y.Doc();
@@ -1132,5 +1132,132 @@ describe('fix round 1', { timeout: 120_000 }, () => {
     w.state = 'installed';
     w.dispatchEvent(new Event('statechange'));
     expect(posted).toEqual([{ type: 'SKIP_WAITING' }]);
+  });
+});
+
+/* ---- final fix wave: ruling R61 (a replace keeps the older build's copy) ---- */
+
+/* Every replace of a book (History's whole restore, opening a backup, Import, the shelf's newer copy arriving at
+   sign-in, the sample's arrival) goes through importToDevice: a new generation, then the book's older generations
+   deleted. R61: the older build's (v2) databases are not among them; only forgetBook (the writer deleting the book)
+   removes those. The R23 record stays, and an edit made to the old copy afterwards is still told. */
+describe('final fix: R61 — a replace keeps the older build’s copy and the R23 watch', { timeout: 180_000 }, () => {
+  beforeAll(async () => {
+    await loadClosure();
+    setClosureT(t);
+    setClosureLang('en');
+  });
+
+  const openers: [string, Opener][] = [
+    ['the writer’s replace (History restore, backup open, Import)', BY_WRITER],
+    ['an arrival on its own (the shelf’s newer copy, the sample)', { by: 'auto', follows: BOOK_ID }],
+  ];
+  for (const [path, by] of openers) {
+    it(`R61 store: ${path} keeps the v2 database byte for byte and the R23 record; an old-copy edit afterwards is still told (both epochs, with and without databases())`, async () => {
+      for (const v2Epoch of [newEpoch(), LEGACY_EPOCH]) {
+        for (const listing of ['with databases()', 'without databases()'] as const) {
+          const what = `${v2Epoch === LEGACY_EPOCH ? 'LEGACY_EPOCH' : 'minted epoch'}, ${listing}`;
+          const { id, epoch } = await oldV2(small(), v2Epoch);
+          const moved = openOf(await migrateGeneration(id, epoch));
+          const before = await rawUpdates(dbNameV2(id, epoch));
+          const rec = movedRecord(id);
+          expect(rec, what).not.toBeNull();
+          const doc = moved.export();
+          const orig = indexedDB.databases;
+          if (listing === 'without databases()') (indexedDB as unknown as { databases: unknown }).databases = undefined;
+          let next: OpenBook;
+          try {
+            next = track(await importToDevice({ ...doc, meta: { ...(doc.meta as Rec), subtitle: 'The replace' } }, by));
+          } finally {
+            (indexedDB as unknown as { databases: unknown }).databases = orig;
+          }
+          expect(next.epoch, what).not.toBe(moved.epoch);
+          // the older build's copy: still there, not one byte written
+          expect(await names(), what).toContain(dbNameV2(id, epoch));
+          expect(await rawUpdates(dbNameV2(id, epoch)), what).toBe(before);
+          // the replaced v3 generation went (that part of the replace is unchanged)
+          expect((await v3Names(id)).every((n) => parseDbName(n)!.epoch === next.epoch), what).toBe(true);
+          // the R23 record survives, and the watch still reads the old copy as unchanged
+          expect(movedRecord(id), what).toEqual(rec);
+          expect(await changedOldCopy(id), what).toBeNull();
+          expect(movedRecord(id), what).toEqual(rec);
+          // an older build edits the old copy after the replace: still told
+          const edited = await olderBuildEdits(id, epoch, 'Written offline in the old build');
+          const c = await changedOldCopy(id);
+          expect(c && !c.raw && JSON.stringify(c.book), what).toBe(JSON.stringify(edited));
+          // only forgetBook (the writer deleting the book) removes the old copy
+          await wipeOpen();
+          await forgetBook(id);
+          expect(await names(), what).not.toContain(dbNameV2(id, epoch));
+          await wipe();
+        }
+      }
+    });
+  }
+
+  it('R61 in the studio: opening a backup of the book, then History restoring the book before it, keep the v2 copy byte for byte; the R23 notice still fires afterwards', async () => {
+    const { id, epoch } = await oldV2(small());
+    openOf(await migrateGeneration(id, epoch));
+    await wipeOpen();
+    const before = await rawUpdates(dbNameV2(id, epoch));
+    const rec = movedRecord(id);
+    localStorage.setItem('beuk.tour.v1', 'done');
+    resetSidePrefsCache();
+    styleReset();
+    exportReset();
+    render(createElement(LocaleProvider, { initial: 'en', children: createElement(App) }));
+    await waitFor(() => expect(bookOf(desk.ydoc)?.id).toBe(id), { timeout: 20_000 });
+    await waitFor(() => expect(document.querySelector('.desk')).not.toBeNull(), { timeout: 20_000 });
+    const E = en as Record<string, string>;
+    const toasts = () => document.getElementById('toasts')?.textContent ?? '';
+
+    // open a backup of the same book (another chapter text): 1.0's confirm, then Open
+    const backup = small();
+    (backup.sections as Rec[])[1] = { ...(backup.sections as Rec[])[1], content: 'The backup’s second chapter.' };
+    const file = new File([JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: '2026-11-30T00:00:00.000Z', book: backup })], 'a.beuk-backup.json', { type: 'application/json' });
+    const e0 = bookOf(desk.ydoc)!.epoch;
+    await act(async () => {
+      // dropped on the desk, as history-ui.test.tsx opens a backup over an open book
+      const ev = new Event('drop', { bubbles: true, cancelable: true }) as Event & { dataTransfer: unknown };
+      ev.dataTransfer = { files: [file], types: ['Files'] };
+      document.querySelector('.desk')!.dispatchEvent(ev);
+    });
+    await waitFor(() => expect(document.getElementById('modalConfirm')).not.toBeNull(), { timeout: 20_000 });
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnConfirmYes')!);
+    });
+    await waitFor(() => expect(bookOf(desk.ydoc)?.epoch).not.toBe(e0), { timeout: 20_000 });
+    const e1 = bookOf(desk.ydoc)!.epoch;
+    expect(await names(), 'after the backup opened').toContain(dbNameV2(id, epoch));
+    expect(await rawUpdates(dbNameV2(id, epoch)), 'after the backup opened').toBe(before);
+    expect(movedRecord(id), 'after the backup opened').toEqual(rec);
+
+    // History: restore "Before opening a backup" whole
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnHistory')!);
+    });
+    await waitFor(() => expect(document.querySelector('#historyList [data-hopen]')).not.toBeNull(), { timeout: 20_000 });
+    const first = document.querySelector('#historyList .hist-row')!;
+    expect(first.querySelector('.hist-name')!.textContent).toContain(E['history.auto.backup']);
+    await act(async () => {
+      fireEvent.click(first.querySelector('[data-hopen]')!);
+    });
+    await act(async () => {
+      fireEvent.click(document.querySelector('#historyDetail [data-hrestore]')!);
+    });
+    await waitFor(() => expect(document.getElementById('confirmTitle')?.textContent).toBe(E['history.restoreTitle']), { timeout: 10_000 });
+    await act(async () => {
+      fireEvent.click(document.getElementById('btnConfirmYes')!);
+    });
+    await waitFor(() => expect(toasts()).toContain(E['history.restoredToast']), { timeout: 20_000 });
+    expect(bookOf(desk.ydoc)!.epoch).not.toBe(e1);
+    expect(await names(), 'after the History restore').toContain(dbNameV2(id, epoch));
+    expect(await rawUpdates(dbNameV2(id, epoch)), 'after the History restore').toBe(before);
+    expect(movedRecord(id), 'after the History restore').toEqual(rec);
+
+    // an older build edits the old copy now: the studio still says so (asked again on focus)
+    await olderBuildEdits(id, epoch, 'Written offline in the old build');
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(toastTexts().some((x) => x.includes(t('local.movedEditedOld')))).toBe(true), { timeout: 20_000 });
   });
 });
