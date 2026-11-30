@@ -61718,10 +61718,12 @@
           const src = text(it.path);
           const doc = parseXmlDoc(src);
           const d = { path: it.path, src: src, doc: doc, plan: planOf(it.path), spineAt: spine.findIndex((s) => s.path === it.path), nav: it === navItem, used: { classes: new Set(), tags: new Set() } };
+          /* the package's stylesheet reaches only the documents that link it (Beuk's nav.xhtml links none) */
+          d.styled = !!doc && Array.prototype.some.call(doc.getElementsByTagName("link"), (l) => /(^|\s)stylesheet(\s|$)/i.test(l.getAttribute("rel") || ""));
           if (doc) Array.prototype.forEach.call(doc.getElementsByTagName("*"), (el) => {
             const tg = String(el.localName || "").toLowerCase();
-            d.used.tags.add(tg); used.tags.add(tg);
-            String(el.getAttribute("class") || "").split(/\s+/).filter(Boolean).forEach((c) => { d.used.classes.add(c); used.classes.add(c); });
+            d.used.tags.add(tg); if (d.styled) used.tags.add(tg);
+            String(el.getAttribute("class") || "").split(/\s+/).filter(Boolean).forEach((c) => { d.used.classes.add(c); if (d.styled) used.classes.add(c); });
           });
           docs.push(d);
         });
@@ -62074,7 +62076,7 @@
           if (!toc.doc || !toc.doc.doc) return { status: "na", text: t("store.ebk.f.noHtmlTocNa") };
           const d = toc.doc;
           const css = [];
-          ebookRulesInUse(P, d.used).forEach((r) => r.decls.forEach((x) => { if ((x.p === "display" && /^none\b/i.test(x.v)) || (x.p === "visibility" && /^(hidden|collapse)\b/i.test(x.v))) css.push(ebookCssLine(r, x)); }));
+          if (d.styled) ebookRulesInUse(P, d.used).forEach((r) => r.decls.forEach((x) => { if ((x.p === "display" && /^none\b/i.test(x.v)) || (x.p === "visibility" && /^(hidden|collapse)\b/i.test(x.v))) css.push(ebookCssLine(r, x)); }));
           Array.prototype.forEach.call(d.doc.getElementsByTagName("*"), (el) => { const s = String(el.getAttribute("style") || ""); if (/display\s*:\s*none|visibility\s*:\s*hidden/i.test(s)) css.push("<" + el.localName + ' style="' + s + '">'); });
           if (css.length) return { status: "fail", text: t("store.ebk.f.tocHiddenCss", { file: d.path.replace(/^OEBPS\//, ""), list: ebookWhere(css, 3) }), fix: t("store.ebk.fix.beuk") };
           const attr = Array.prototype.filter.call(d.doc.getElementsByTagName("*"), (el) => el.hasAttribute("hidden")).map((el) => "<" + el.localName + " hidden>");
@@ -62119,8 +62121,9 @@
             return (!tg || tg === String(el.localName).toLowerCase()) && (tg || cls.length) && cls.every((c) => has.indexOf(" " + c + " ") !== -1);
           });
           const loose = [];
-          P.spineDocs().forEach((d) => ["h1", "h2", "h3", "h4", "h5", "h6"].forEach((h) => Array.prototype.forEach.call(d.doc.getElementsByTagName(h), (el) => {
-            for (let a = el; a && a.nodeType === 1; a = a.parentNode) if (aligned.some((r) => matches(a, r.sel))) return;
+          P.spineDocs().filter((d) => d.styled).forEach((d) => ["h1", "h2", "h3", "h4", "h5", "h6"].forEach((h) => Array.prototype.forEach.call(d.doc.getElementsByTagName(h), (el) => {
+            /* the heading or a container of it, not the body text's alignment it inherits (KPG 11.3.1's point) */
+            for (let a = el; a && a.nodeType === 1 && !/^(body|html)$/i.test(a.localName); a = a.parentNode) if (aligned.some((r) => matches(a, r.sel))) return;
             loose.push("<" + h + ">");
           })));
           const bad = [];
