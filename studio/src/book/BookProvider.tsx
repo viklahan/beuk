@@ -248,7 +248,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
    *  the same commit as the new desk. */
   const drawn = useCallback(async (job: DeskJob, put: () => void) => {
     deskBusyStep(job, 'draw');
-    await deskBusyPaint();
+    await deskBusyPaint(job);
     put();
   }, []);
 
@@ -506,7 +506,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
         // reading the book into its new generation holds the page: its stage is painted first
         deskBusyStep(mine, 'read');
         deskBusyTitle(mine, title);
-        await deskBusyPaint();
+        await deskBusyPaint(mine);
         const b = await importToDevice(doc, by, stepsOf(mine));
         await drawn(mine, () => show(b));
         setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));

@@ -32,6 +32,8 @@ export class DeskJob {
   cancelled = false;
   ended = false;
   readonly quiet: boolean;
+  /** When it began (performance.now(), else Date.now()): the overlay shows itself only after OVERLAY_DELAY_MS. */
+  readonly startedAt: number = now();
   /** What had the focus when the overlay came up (given back when it goes). */
   back: Element | null = null;
   private holds = 1;
@@ -136,8 +138,15 @@ export function deskBusyCancel(): boolean {
   return true;
 }
 
-/** The stage is painted before a step that holds the page (a book read in one go, the desk drawn). */
-export function deskBusyPaint(): Promise<void> {
+/** The overlay shows itself this long after a job begins (studio/src/styles/dialogs.css #deskBusy's animation delay). */
+export const OVERLAY_DELAY_MS = 300;
+const now = (): number => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+
+/** The stage is painted before a step that holds the page (a book read in one go, the desk drawn) — only when there is
+ *  an overlay to see it: a quiet job draws none, and a job younger than the overlay's delay (less a frame) is not on
+ *  screen yet, so nothing waits (a quick arrival — the sample, a small backup — is exactly as quick as before). */
+export function deskBusyPaint(j?: DeskJob | null): Promise<void> {
+  if (j && (j.quiet || now() - j.startedAt < OVERLAY_DELAY_MS - 50)) return Promise.resolve();
   return new Promise((resolve) => {
     let done = false;
     const go = () => {
