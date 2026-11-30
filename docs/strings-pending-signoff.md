@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (your own trim size and the page rulers: section 14, 18 keys). Before that: 2026-11-28 (the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (your own trim size and the page rulers: section 14, 19 keys). Before that: 2026-11-28 (the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5767,10 +5767,10 @@ carry only the two here, a known gap.
 - **ja** 日本語: `部 · {title}`
 - **zh-Hans** 简体中文: `部分 · {title}`
 
-## 14. Your own trim size and the page rulers (18 keys, 2026-11-30)
+## 14. Your own trim size and the page rulers (19 keys, 2026-11-30)
 
 The writer's own trim size (Export → Print: the entry under the trim grid) and the page rulers on the Print Interior
-View (V's approval, 2026-11-30; `client/index.html` `BEUK:customtrim`). Its 18 keys sit in `client/index.html` `UI_STRINGS`:
+View (V's approval, 2026-11-30; `client/index.html` `BEUK:customtrim`). Its 19 keys sit in `client/index.html` `UI_STRINGS`:
 the `BEUK:customtrim strings` block (`CUSTOMTRIM_STRINGS`, English and the 12 packs beside it, right after the
 `BEUK:bookviewer` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `bv.part`. **English is Claude's,
 for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a
@@ -5796,6 +5796,7 @@ What each one is:
 - `ruler.bottom`: the bottom (foot) margin handle's name, with its value.
 - `ruler.inside`: the inside (gutter) margin handle's name, with its value.
 - `ruler.outside`: the outside margin handle's name, with its value.
+- `exp.rectoDescRtl` (added in review, 2026-11-30): the line under "Chapters open on a recto page" in a right-to-left book, where the odd (recto) pages are the left-hand ones; `exp.rectoDesc` ("Odd (right-hand) page starts…") stays for every other book. Each draft is its pack's own `exp.rectoDesc` with the side changed and the right-to-left book named.
 - `ruler.hint`: the line under the guides' hint in the Print Interior View, shown with the rulers (the Guides switch hides both).
 
 How the drafts were made:
@@ -5814,6 +5815,24 @@ Points worth a look:
 - **ja** and **zh-Hans** call a trim 判型 / 开本 here, as their store-check strings do, where `piv.trim` says 仕上がりサイズ /
   裁切尺寸.
 - **mr** treats ट्रिम as feminine, as its `store.c.trim.okCustom` does.
+
+### `exp.rectoDescRtl`
+
+- **en** (source, Claude's): Odd (left-hand, in a right-to-left book) page starts, the trade hardback convention — a blank verso is inserted when a chapter would land on one.
+- **es** Español: `Comienzos en página impar (la izquierda, en un libro de derecha a izquierda), la convención de la tapa dura — se inserta un verso en blanco cuando un capítulo caería en una.`
+- **fr** Français: `Départs en page impaire (celle de gauche, dans un livre de droite à gauche), la convention du livre relié — un verso blanc est inséré quand un chapitre tomberait dessus.`
+- **de** Deutsch: `Anfänge auf der ungeraden Seite (in einem Buch von rechts nach links die linke), die Konvention des gebundenen Buches — eine leere Verso-Seite wird eingefügt, wenn ein Kapitel darauf landen würde.`
+- **it** Italiano: `Inizi sulla pagina dispari (la sinistra, in un libro da destra a sinistra), la convenzione dell'edizione rilegata — viene inserito un verso vuoto quando un capitolo vi cadrebbe sopra.`
+- **pt** Português: `Inícios na página ímpar (a esquerda, num livro da direita para a esquerda), a convenção da capa dura — é inserido um verso em branco quando um capítulo cairia nele.`
+- **nl** Nederlands: `Aanvangen op de oneven pagina (de linker, in een boek van rechts naar links), de conventie van het gebonden boek — er wordt een blanco verso ingevoegd als een hoofdstuk daarop zou vallen.`
+- **pl** Polski: `Początki na nieparzystej stronie (w książce czytanej od prawej do lewej — lewej), konwencja wydania w twardej oprawie — pusta strona verso jest wstawiana, gdy rozdział miałby na niej wylądować.`
+- **ru** Русский: `Начала на нечётной странице (в книге справа налево — левой), конвенция издания в твёрдом переплёте — пустая оборотная страница вставляется, когда глава попала бы на неё.`
+- **tr** Türkçe: `Ciltli kitap geleneği olan tek sayfa başlangıçları (sağdan sola bir kitapta sol sayfa) — bir bölüm oraya düşecek olursa boş bir verso eklenir.`
+- **ar** العربية: `بدايات في الصفحة الفردية (اليسرى، في كتاب من اليمين إلى اليسار)، تقليد الطبعات المجلدة — تُدرج صفحة ظهر فارغة حين يقع فصل عليها.`
+- **hi** हिन्दी: `विषम पेज से शुरुआत (दाएँ से बाएँ पढ़ी जाने वाली किताब में बाएँ हाथ वाला पेज), हार्डबैक किताबों की परंपरा — अगर कोई अध्याय सम पेज पर पड़ता, तो एक खाली पेज जोड़ दिया जाता है।`
+- **mr** मराठी: `विषम पानावर सुरुवात (उजवीकडून डावीकडे वाचायच्या पुस्तकात डाव्या बाजूचे पान), हार्डबॅक पुस्तकांची रूढ पद्धत — एखादे प्रकरण सम पानावर सुरू होणार असेल तर तिथे एक कोरे पान घातले जाते.`
+- **ja** 日本語: `ハードカバーの慣習である奇数ページ始まり（右から左へ読む本では左ページ） — 章が偶数ページに来る場合は空白のページが挿入されます。`
+- **zh-Hans** 简体中文: `精装书的惯例：在奇数页开始（从右向左阅读的书中为左页） — 当章节会落在偶数页时，会插入一个空白页。`
 
 ### `trim.customH`
 

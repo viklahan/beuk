@@ -126,13 +126,13 @@ const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;
 const holes = (s: string) => (s.match(/\{\w+\}/g) || []).sort();
 const enPack = pack('en');
-const KEYS = Object.keys(enPack).filter((k) => k.startsWith('trim.') || k.startsWith('ruler.')).sort();
+const KEYS = Object.keys(enPack).filter((k) => k.startsWith('trim.') || k.startsWith('ruler.') || k === 'exp.rectoDescRtl').sort();
 const PAGE = readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'index.html'), 'utf8');
 
 describe('your own trim size and the page rulers: the words', () => {
-  it('there are 18, and the page uses every one', () => {
-    expect(KEYS.length).toBe(18);
-    for (const k of KEYS) expect(PAGE.includes('"' + k + '"') && (PAGE.includes('t("' + k + '"') || PAGE.includes('data-i18n="' + k + '"') || PAGE.includes('t("ruler." + ')), k).toBe(true);
+  it('there are 19, and the page uses every one', () => {
+    expect(KEYS.length).toBe(19);
+    for (const k of KEYS) expect(PAGE.includes('"' + k + '"') && (PAGE.includes('t("' + k + '"') || PAGE.includes('"' + k + '" : "') || PAGE.includes('data-i18n="' + k + '"') || PAGE.includes('t("ruler." + ')), k).toBe(true);
   });
   it('every interface language has every key, as text of its own, with the English placeholders', () => {
     for (const code of meta.order) {
