@@ -214,7 +214,8 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
         />
       </div>
       <span className="ir-value" aria-hidden="true">
-        {label}
+        {/* the number before its unit in either direction ("2 em", not "em 2" in a right-to-left book) */}
+        <bdi dir="ltr">{label}</bdi>
       </span>
       {block && (
         <p className="ir-note" id={noteId}>
