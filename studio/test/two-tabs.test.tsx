@@ -12,7 +12,7 @@ import { covReset, covRun } from '../src/covenant/covenant';
 import { createChapterEditor } from '../src/editor/createEditor';
 import { EditorMeta } from '../src/editor/EditorMeta';
 import { desk } from '../src/environment/page';
-import { saveNamed } from '../src/history/history';
+import { deleteSnapshot, live, saveNamed } from '../src/history/history';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { nbState, nowIso, writeNotes } from '../src/notebook/notebook';
 import { removePictures } from '../src/pictures/imagelib';
@@ -101,12 +101,12 @@ const settle = (ms = 0) =>
     await new Promise((r) => setTimeout(r, ms));
   });
 /** Wait until `ok()` holds (the relay, IndexedDB); fails after 8 s. */
-async function until(ok: () => boolean, what: string): Promise<void> {
+async function until(ok: () => boolean, what: string, got?: () => unknown): Promise<void> {
   for (let i = 0; i < 400; i++) {
     if (ok()) return;
     await settle(20);
   }
-  throw new Error(`timed out waiting for ${what}`);
+  throw new Error(`timed out waiting for ${what}` + (got ? `; got ${JSON.stringify(got())}` : ''));
 }
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 const click = async (el: Element | null) => {
@@ -129,7 +129,7 @@ function studioSpine(): Y.Doc {
 /** Tab B's channel, held on demand: while held, what tab B sends and what reaches it wait, in order; let go, what it
  *  sent is posted and what reached it is received, as the store's own handler receives it. The store's code is not
  *  touched: only the moment its messages travel. */
-function gate(b: OpenBook): { hold: () => void; release: () => void; held: () => number } {
+function gate(b: OpenBook): { hold: () => void; release: (after?: () => void) => void; held: () => number; inbox: () => number } {
   const ch = (b as unknown as { channel: BroadcastChannel }).channel;
   const receive = ch.onmessage as (e: MessageEvent) => void;
   const post = ch.postMessage.bind(ch);
@@ -141,14 +141,35 @@ function gate(b: OpenBook): { hold: () => void; release: () => void; held: () =>
   return {
     hold: () => void (holding = true),
     held: () => inbox.length + outbox.length,
-    release: () => {
+    inbox: () => inbox.length,
+    /** `after` runs in the same act as the delivery: after the updates are applied, before React draws again (an
+     *  event already queued behind the message, handled by the components as they were last drawn). */
+    release: (after?: () => void) => {
       holding = false;
       for (const m of outbox.splice(0)) post(m);
       act(() => {
         for (const e of inbox.splice(0)) receive.call(ch, e);
+        after?.();
       });
     },
   };
+}
+/** Type into an input as the writer does (its value, then the input event), with no act of its own. */
+const typeRaw = (el: HTMLInputElement, v: string) => {
+  el.value = v;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+};
+/** Tab B's Covenant code: covRun on tab B's book, the desk pointed at it for this one synchronous call. */
+function covRunOnB<T>(b: OpenBook, fn: (cc: Closure) => T): T | undefined {
+  const keep = { ydoc: desk.ydoc, active: desk.active };
+  desk.ydoc = b.ydoc;
+  desk.active = null;
+  try {
+    return covRun(fn);
+  } finally {
+    desk.ydoc = keep.ydoc;
+    desk.active = keep.active;
+  }
 }
 
 /** Tab A: the studio, opened on the book from this device. Tab B: the same generation opened again. */
@@ -234,9 +255,28 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     for (const y of [a.ydoc, b.ydoc]) expect(notes(y)).toEqual(['From tab A', 'From tab B']);
     // tab A's own list shows both
     await waitFor(() => expect(document.querySelectorAll('#nbList [data-nb]').length).toBe(2));
+    // fix round 1 (I10-2): tab A writes again from a notebook loaded BEFORE another change of tab B's arrived. Tab A's
+    // channel is held; tab B adds a second note; the moment it reaches tab A, before the dialog draws again, the writer
+    // retitles A's note in the dialog as it was last drawn (its notes, its state: without B's second note)
+    const ga = gate(a);
+    ga.hold();
+    const sb2 = nbState(c, b.ydoc);
+    writeNotes(c, b.ydoc, sb2, [{ id: 'noteB2', title: 'Again from tab B', body: '', at: nowIso() }, ...sb2.notebook.notes]);
+    await until(() => ga.inbox() > 0, "tab B's second note on its way to tab A");
+    expect($('nbTitle').value).toBe('From tab A');
+    ga.release(() => {
+      expect(notes(a.ydoc)).toContain('Again from tab B'); // it has arrived in the book…
+      expect(document.querySelectorAll('#nbList [data-nb]').length).toBe(2); // …and the dialog has not drawn it yet
+      typeRaw($('nbTitle'), 'From tab A, retitled');
+    });
+    const three = ['Again from tab B', 'From tab A, retitled', 'From tab B'];
+    await until(() => JSON.stringify(notes(a.ydoc)) === JSON.stringify(three) && JSON.stringify(notes(b.ydoc)) === JSON.stringify(three), 'all three notes in both tabs', () => ({ A: notes(a.ydoc), B: notes(b.ydoc) }));
+    await settle(100);
+    for (const y of [a.ydoc, b.ydoc]) expect(notes(y)).toEqual(three);
+    await waitFor(() => expect(document.querySelectorAll('#nbList [data-nb]').length).toBe(3));
     // and the export: tab A's backup download, tab B's export, and what the device holds
     for (const doc of [await backupOfA(), b.export(), await fromDevice(a)]) {
-      expect(((doc.notebook as { notes: Rec[] }).notes).map((n) => n.title).sort()).toEqual(['From tab A', 'From tab B']);
+      expect(((doc.notebook as { notes: Rec[] }).notes).map((n) => n.title).sort()).toEqual(three);
     }
     expect(JSON.stringify(view(a.ydoc))).toBe(JSON.stringify(view(b.ydoc)));
   });
@@ -249,18 +289,10 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     // tab B first, with tab A's room still closed: 1.0's own New entry (the room's btnBibNew → bibleNewEntry) through
     // covRun on tab B's book (the desk pointed at it for the call), and the name set on the entry as the name field's
     // handler sets it; covRun writes when the call returns
-    const keep = { ydoc: desk.ydoc, active: desk.active };
-    desk.ydoc = b.ydoc;
-    desk.active = null;
-    try {
-      covRun((cc) => {
-        const e = cc.api.bibleNewEntry() as Rec | null;
-        if (e) e.name = 'Hale';
-      });
-    } finally {
-      desk.ydoc = keep.ydoc;
-      desk.active = keep.active;
-    }
+    covRunOnB(b, (cc) => {
+      const e = cc.api.bibleNewEntry() as Rec | null;
+      if (e) e.name = 'Hale';
+    });
     expect(desk.ydoc).toBe(a.ydoc);
     // tab A: the room, New entry, the name typed (written after the room's 300 ms of quiet)
     await click($('btnBible'));
@@ -281,7 +313,39 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     await waitFor(() => expect(document.getElementById('modalBible')).toBeNull());
     await click($('btnBible'));
     await waitFor(() => expect(listed()).toEqual(['Hale', 'Mara']), { timeout: 10_000 });
-    expect(((await fromDevice(a)).bible as { entries: Rec[] }).entries.map((e) => e.name).sort()).toEqual(['Hale', 'Mara']);
+    // fix round 1 (I10-2): tab A writes again from a session loaded BEFORE another change of tab B's arrived. Mara's
+    // card open in A's room; tab B's channel held; tab B renames Hale (its own covRun); tab A types Mara's new name
+    // (the room's typing: held for 300 ms, in a session built from A's book without B's rename); tab B's channel is
+    // let go while A's edit is still held, so A's save runs after B's rename has arrived
+    const mara = ((getMetaValue(a.ydoc, 'bible') as { entries: Rec[] }).entries.find((e) => e.name === 'Mara')!).id as string;
+    await click(document.querySelector(`.bib-item[data-bib-id="${mara}"]`));
+    await waitFor(() => expect($('bibFName')?.value).toBe('Mara'));
+    g.hold();
+    covRunOnB(b, (cc) => {
+      const e = (cc.api.bibleAllEntries() as Rec[]).find((x) => x.name === 'Hale');
+      if (e) e.name = 'Captain Hale';
+    });
+    expect(names(b.ydoc)).toEqual(['Captain Hale', 'Mara']);
+    act(() => typeRaw($('bibFName'), 'Mara Quill'));
+    expect(names(a.ydoc)).toEqual(['Hale', 'Mara']); // A's edit is held (the room's pause), B's rename not here yet
+    const seenInA: unknown[][] = [];
+    const rec = () => void seenInA.push(names(a.ydoc));
+    a.ydoc.on('afterTransaction', rec);
+    g.release();
+    await until(() => seenInA.some((n) => n.includes('Captain Hale')), "B's rename in tab A", () => seenInA);
+    await settle(400); // A's held save runs (or ran when B's rename arrived), after B's rename
+    a.ydoc.off('afterTransaction', rec);
+    // the order: B's rename reached tab A while A's edit was still held, and A's save came after it
+    const arrived = seenInA.findIndex((n) => n.includes('Captain Hale'));
+    const saved = seenInA.findIndex((n) => n.includes('Mara Quill'));
+    expect(arrived).toBeGreaterThanOrEqual(0);
+    expect(seenInA[arrived]).toEqual(['Captain Hale', 'Mara']);
+    expect(saved).toBeGreaterThan(arrived);
+    const both = ['Captain Hale', 'Mara Quill'];
+    await until(() => JSON.stringify(names(a.ydoc)) === JSON.stringify(both) && JSON.stringify(names(b.ydoc)) === JSON.stringify(both), 'both renames in both tabs', () => ({ A: names(a.ydoc), B: names(b.ydoc), seenInA }));
+    await settle(100);
+    for (const y of [a.ydoc, b.ydoc]) expect(names(y)).toEqual(both);
+    expect(((await fromDevice(a)).bible as { entries: Rec[] }).entries.map((e) => e.name).sort()).toEqual(both);
     expect(JSON.stringify(view(a.ydoc))).toBe(JSON.stringify(view(b.ydoc)));
   });
 
@@ -326,10 +390,10 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     const sha = shaOfData(p.data);
     const { a, b, g } = await twoTabs(BOOK({ images: [{ id: 'p1', name: 'harbour.png', mediaType: 'image/png', ext: 'png', data: p.data }] }));
     const ids = (y: Y.Doc) => ((getMetaValue(y, 'images') as Rec[] | undefined) ?? []).map((im) => String(im.id));
-    const sweeps: number[] = [];
-    for (const t of [a, b]) {
+    const sweeps: { tab: 'A' | 'B'; at: number }[] = [];
+    for (const [t, tab] of [[a, 'A'], [b, 'B']] as const) {
       const orig = t.collect.bind(t);
-      (t as unknown as { collect: (now?: number) => Promise<number> }).collect = (now?: number) => (sweeps.push(Date.now()), orig(now));
+      (t as unknown as { collect: (now?: number) => Promise<number> }).collect = (now?: number) => (sweeps.push({ tab, at: Date.now() }), orig(now));
     }
     g.hold();
     // tab B lets it go: the image library's Remove (imagelib removePictures: 1.0's imglibRemove, with its "Before
@@ -350,9 +414,26 @@ describe('two tabs on one device: everything each writes is kept', { timeout: 90
     expect(at).toBeLessThan(BLOB_GC_MS);
     expect(sweeps).toEqual([]);
     await until(() => JSON.stringify(ids(a.ydoc)) === JSON.stringify([again]) && JSON.stringify(ids(b.ydoc)) === JSON.stringify([again]), 'one library in both tabs');
-    // both sweeps run (each tab changed the book's values)
+    // fix round 1 (I10-1): B's removal took a History snapshot ("Before removing a picture") that pools the same bytes,
+    // so the bytes would survive whatever became of A's re-add. That snapshot is the only other value naming them;
+    // it is deleted through History's own delete (HistoryDialog askDelete → deleteSnapshot), so that A's re-added
+    // library picture is the one value left naming the bytes when the sweeps run
+    const hist = (y: Y.Doc) => ((view(y).history as Rec[] | undefined) ?? []).map((h) => h.auto);
+    const holders = (y: Y.Doc) => JSON.stringify(view(y)).split(p.data).length - 1;
+    for (const y of [a.ydoc, b.ydoc]) {
+      expect(hist(y)).toEqual(['imgremove']);
+      expect(holders(y)).toBe(2); // the library picture and the snapshot's pool
+    }
+    const snapId = live(c, b.ydoc).state.history[0]!.id;
+    const tDel = Date.now();
+    expect(deleteSnapshot(c, b.ydoc, snapId)).toBe(true);
+    await until(() => hist(a.ydoc).length === 0 && hist(b.ydoc).length === 0, 'the snapshot gone in both tabs');
+    for (const y of [a.ydoc, b.ydoc]) expect(holders(y)).toBe(1); // A's re-added picture alone names the bytes now
+    // the sweeps run with only A's re-add naming the bytes: tab B's (its delete changed the book's values: due
+    // BLOB_GC_MS later), and one more now in each tab
     await settle(BLOB_GC_MS + 400);
-    expect(sweeps.length).toBeGreaterThanOrEqual(2);
+    expect(sweeps.some((s) => s.tab === 'B' && s.at > tDel)).toBe(true);
+    for (const t of [a, b]) await t.collect();
     for (const t of [a, b]) {
       const y = t.ydoc;
       expect((view(y).images as Rec[]).map((im) => [im.id, im.name, im.data])).toEqual([[again, 'harbour.png', p.data]]);
