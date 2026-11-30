@@ -62,8 +62,10 @@ export function withStableIds(list: unknown): unknown {
   });
 }
 
-export function live(c: Closure, ydoc: Y.Doc): Live {
-  const { book, state } = bookState(c, ydoc);
+/** History's state of the open book. `display`: for showing it only (bookState's display read: a chapter not arrived
+ *  in this tab comes back pending, never refused); every History action reads it strictly. */
+export function live(c: Closure, ydoc: Y.Doc, opts: { display?: boolean } = {}): Live {
+  const { book, state } = bookState(c, ydoc, opts);
   c.setState(state);
   state.history = c.api.normalizeHistory(withStableIds(book.history), book.historyPool);
   return { book, state: state as Live['state'] };

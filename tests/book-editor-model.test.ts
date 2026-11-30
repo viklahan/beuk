@@ -8,17 +8,27 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { fixturePath } from './book-fixtures.js';
 import { readBook } from '../src/book/read.js';
 import { toDoc } from '../src/book/editor/convert.js';
-import { BODY, BookImportError, LAYOUT, META, MODEL, ORDER, SECS, SECTIONS, exportBook, fragmentText, importBook } from '../src/book/editor/model.js';
-import { sectionAt, sectionsCount } from '../src/book/editor/sections.js';
+import { BookImportError, LAYOUT, META, MODEL, ORDER, SECS, SECTIONS, applyBookState, encodeBookState, exportBook, fragmentText, importBook } from '../src/book/editor/model.js';
+import { bodyFragment } from '../src/book/editor/bodies.js';
+import { sectionAt, sectionKeys, sectionsCount } from '../src/book/editor/sections.js';
+import { fromStored } from '../src/book/editor/values.js';
 
-/* BEUK:editor-model — a book goes into one Y.Doc and comes back as the same
-   book: readBook(exportAny(importBook(doc))).book deep-equals
-   readBook(doc).book for every fixture, legacy ones included. Editing one
-   chapter changes only that chapter's content; the Yjs update is the
-   persistence shape; concurrent edits to different chapters merge. */
+/* BEUK:editor-model — a book goes into a spine Y.Doc and its chapter body
+   docs (model v3) and comes back as the same book:
+   readBook(exportAny(importBook(doc))).book deep-equals readBook(doc).book
+   for every fixture, legacy ones included. Editing one chapter changes only
+   that chapter's content; the book's state (encodeBookState: the spine's and
+   each body's Yjs update) is the persistence shape; concurrent edits to
+   different chapters merge. */
 
 type Rec = Record<string, any>;
 const exportAny = (d: Y.Doc): Rec => exportBook(d);
+/** A copy of the book through its stored state: a fresh spine with fresh body docs. */
+const throughState = (d: Y.Doc): Y.Doc => {
+  const fresh = new Y.Doc();
+  applyBookState(fresh, encodeBookState(d));
+  return fresh;
+};
 
 function fixtureEnvelopes(): { name: string; env: Rec }[] {
   const out: { name: string; env: Rec }[] = [];
@@ -42,8 +52,7 @@ const contentIndexes = (book: Rec): number[] =>
 
 /** Replace a section's text the way an editor does: y-prosemirror diffs the new document into the existing fragment. */
 function editSection(ydoc: Y.Doc, i: number, text: string): void {
-  const m = sectionAt(ydoc, i) as Y.Map<unknown>;
-  prosemirrorToYXmlFragment(toDoc(text), m.get(BODY) as Y.XmlFragment);
+  prosemirrorToYXmlFragment(toDoc(text), bodyFragment(ydoc, sectionKeys(ydoc)[i]!)!);
 }
 
 test('model: every fixture book round-trips through the Y.Doc (readBook(exportBook(importBook(doc))).book equals readBook(doc).book)', (t) => {
@@ -62,9 +71,8 @@ test('model: every fixture book round-trips through the Y.Doc (readBook(exportBo
     const b = readBook(exported);
     assert.equal(b.status, 'ok', name);
     assert.deepStrictEqual(b.book, expected, name);
-    // the persistence shape: a Yjs update applied to a fresh doc exports the same book
-    const fresh = new Y.Doc();
-    Y.applyUpdate(fresh, Y.encodeStateAsUpdate(imp.ydoc));
+    // the persistence shape: the book's state (spine and bodies) applied to fresh docs exports the same book
+    const fresh = throughState(imp.ydoc);
     assert.deepStrictEqual(exportAny(fresh), exported, `${name}: through a Yjs update`);
     assert.equal(JSON.stringify(exportAny(fresh)), JSON.stringify(exported), `${name}: key order through a Yjs update`);
     books++;
@@ -72,12 +80,12 @@ test('model: every fixture book round-trips through the Y.Doc (readBook(exportBo
   t.diagnostic(`books ${books}`);
 });
 
-test('model: the Y.Doc layout is meta (JSON values), sections (model 2: secs + order, Y.Maps with a body fragment), scenes as attributes', () => {
+test('model: the Y.Doc layout is meta (stored values), sections (model 3: secs + order, Y.Maps; the text a body doc\'s fragment), scenes as attributes', () => {
   const env = JSON.parse(readFileSync(fixturePath('real', 'reads-you.json'), 'utf8')) as Rec;
   const { ydoc } = importBook(env.book);
   const meta = ydoc.getMap(META);
   assert.ok(!meta.has('sections'));
-  assert.deepStrictEqual(meta.get('meta'), readBook(env.book).book.meta);
+  assert.deepStrictEqual(fromStored(meta.get('meta')), readBook(env.book).book.meta);
   assert.ok(Array.isArray(ydoc.getMap(LAYOUT).get('keys')));
   assert.equal(ydoc.getMap(LAYOUT).get('model'), MODEL);
   assert.equal(ydoc.getArray(SECTIONS).length, 0);
@@ -86,10 +94,11 @@ test('model: the Y.Doc layout is meta (JSON values), sections (model 2: secs + o
   assert.equal(sectionsCount(ydoc), env.book.sections.length);
   const s0 = sectionAt(ydoc, 0) as Y.Map<unknown>;
   assert.ok(s0 instanceof Y.Map);
-  assert.ok(s0.get(BODY) instanceof Y.XmlFragment);
+  const f0 = bodyFragment(ydoc, sectionKeys(ydoc)[0]!);
+  assert.ok(f0 instanceof Y.XmlFragment);
   assert.equal(s0.has('content'), false);
   assert.ok(Array.isArray(s0.get('scenes')));
-  assert.equal(fragmentText(s0.get(BODY) as Y.XmlFragment), env.book.sections[0].content);
+  assert.equal(fragmentText(f0), env.book.sections[0].content);
 });
 
 test('model: a backup file imports as its book; a book readBook will not read as ok is refused', () => {
@@ -177,16 +186,15 @@ test('model: Poem Mode fields survive save and open, and setting or removing the
 test('model: two concurrent edits to different chapters merge', () => {
   const env = JSON.parse(readFileSync(fixturePath('real', 'valois-02-chicot.json'), 'utf8')) as Rec;
   const docA = importBook(env.book).ydoc;
-  const docB = new Y.Doc();
-  Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+  const docB = throughState(docA);
   const base = exportAny(docA);
   const [i, j] = contentIndexes(base).slice(10, 12) as [number, number];
   const textA = '*Edited* on one device.\n\n' + base.sections[i].content;
   const textB = base.sections[j].content + '\n\n***\n\nEdited on **another**.';
   editSection(docA, i, textA);
   editSection(docB, j, textB);
-  Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA, Y.encodeStateVector(docB)));
-  Y.applyUpdate(docA, Y.encodeStateAsUpdate(docB, Y.encodeStateVector(docA)));
+  applyBookState(docB, encodeBookState(docA));
+  applyBookState(docA, encodeBookState(docB));
   const a = exportAny(docA), b = exportAny(docB);
   assert.deepStrictEqual(a, b);
   const expect = structuredClone(base);
@@ -200,15 +208,16 @@ test('model: the Dumas book imports and exports in time', (t) => {
   const t0 = performance.now();
   const { ydoc } = importBook(env.book);
   const t1 = performance.now();
-  const update = Y.encodeStateAsUpdate(ydoc);
+  const update = encodeBookState(ydoc);
   const t2 = performance.now();
   const fresh = new Y.Doc();
-  Y.applyUpdate(fresh, update);
+  applyBookState(fresh, update);
   const t3 = performance.now();
   const out = exportAny(fresh);
   const t4 = performance.now();
   assert.deepStrictEqual(out.sections.map((s: Rec) => s.content), env.book.sections.map((s: Rec) => s.content));
-  t.diagnostic(`Dumas: importBook ${(t1 - t0).toFixed(0)} ms, encode ${(t2 - t1).toFixed(0)} ms (${update.length} bytes), apply ${(t3 - t2).toFixed(0)} ms, exportBook ${(t4 - t3).toFixed(0)} ms`);
+  const bytes = update.spine.length + Object.values(update.bodies).reduce((n, u) => n + u.length, 0);
+  t.diagnostic(`Dumas: importBook ${(t1 - t0).toFixed(0)} ms, encode ${(t2 - t1).toFixed(0)} ms (${bytes} bytes, ${Object.keys(update.bodies).length} bodies), apply ${(t3 - t2).toFixed(0)} ms, exportBook ${(t4 - t3).toFixed(0)} ms`);
   assert.ok(t4 - t0 < 15000, `Dumas import/export took ${(t4 - t0).toFixed(0)} ms (budget 15000 ms)`);
 });
 
@@ -230,8 +239,7 @@ test('model: full corpus round-trips through the Y.Doc (BEUK_BOOK_CORPUS)', { sk
     const env = JSON.parse(readFileSync(file, 'utf8')) as Rec;
     const a = readBook(env.book);
     const { ydoc } = importBook(env);
-    const fresh = new Y.Doc();
-    Y.applyUpdate(fresh, Y.encodeStateAsUpdate(ydoc));
+    const fresh = throughState(ydoc);
     const exported = exportAny(fresh);
     const expected = sameMintedId(a.book as unknown as Rec, exported, a.upgrades);
     assert.deepStrictEqual(exported, expected, name);
@@ -251,8 +259,7 @@ test('model: an unclosed ::: center / ::: right exports exactly, directly and th
   const texts = ['::: center\nHello', '::: right\nA\n\nB *em*', 'Intro.\n\n::: center\nTo the end\n\n', '::: center\nA\n::: right\nB'];
   idx.forEach((i, k) => { book.sections[i].content = texts[k]; });
   const { ydoc } = importBook(book);
-  const fresh = new Y.Doc();
-  Y.applyUpdate(fresh, Y.encodeStateAsUpdate(ydoc));
+  const fresh = throughState(ydoc);
   for (const d of [ydoc, fresh]) {
     const out = exportAny(d);
     idx.forEach((i, k) => { assert.equal(out.sections[i].content, texts[k]); });
@@ -275,8 +282,7 @@ test('model: lone surrogates are the one normalisation: replaced with U+FFFD at 
     ['lone-surrogate', `sections[${i}].content`, id, 'content', 2],
     ['lone-surrogate', `sections[${i}].zz.k${lo}`, id, 'k' + lo, 1],
   ]);
-  const fresh = new Y.Doc();
-  Y.applyUpdate(fresh, Y.encodeStateAsUpdate(ydoc));
+  const fresh = throughState(ydoc);
   for (const d of [ydoc, fresh]) {
     const out = exportAny(d);
     assert.equal(out.sections[i].content, 'cut ' + fffd + ' here and ' + fffd + ' there, ' + pair + ' kept');

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { exportBook, importBook, META, sectionPlain, insertSectionsAt, removeSection, sectionKeys, sectionByKey, sectionsCount } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, importBook, sectionPlain, insertSectionsAt, removeSection, sectionKeys, sectionsCount } from '../../src/book/editor/index';
 import { readBook } from '../../src/book/read';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -58,7 +58,7 @@ const sec = (ydoc: Y.Doc, id: string) => sections(ydoc).find((s) => s.id === id)
 function edit(ydoc: Y.Doc, id: string, patch: Rec): void {
   const i = sections(ydoc).findIndex((s) => s.id === id);
   const k = sectionKeys(ydoc)[i]!;
-  const s = { ...(sectionPlain(sectionByKey(ydoc, k)) as Rec), ...patch };
+  const s = { ...(sectionPlain(ydoc, k) as Rec), ...patch };
   ydoc.transact(() => {
     removeSection(ydoc, k);
     insertSectionsAt(ydoc, i, [s]);
@@ -358,7 +358,7 @@ describe('History storage: 1.0\'s saved form (review focus #2, model level)', ()
       c.api.bookWordTotal();
       for (const s of L.state.history) c.api.histSectionDiff(s.doc, liveDoc(L));
       expect(n, f.name).toBe(0);
-      expect(y.getMap(META).get('history')).toEqual((readBook(f.book).book as unknown as Rec).history);
+      expect(getMetaValue(y, 'history')).toEqual((readBook(f.book).book as unknown as Rec).history);
     }
   });
 });

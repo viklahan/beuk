@@ -227,7 +227,7 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   const config = testConfig();
   const ctx = buildCheckContext(db, config);
   const run = (id: string) => SELF_CHECK_CASES.find((c) => c.id === id)!.run!(ctx);
-  assert.match(await run('school.content.parses-clean'), /2 course\(s\), 18 lesson\(s\)/);
+  assert.match(await run('school.content.parses-clean'), /7 course\(s\), 48 lesson\(s\)/);
   assert.match(await run('school.schema.progress-table'), /0 lesson\(s\) marked done/);
   // No media on this server: reported as not configured, never as a pass.
   await assert.rejects(run('school.media.manifests-whole'), (e: unknown) => e instanceof NotConfigured);
@@ -236,7 +236,7 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   writeFileSync(path.join(dir, 'video.mp4'), 'x');
   writeFileSync(path.join(dir, 'step-1.jpg'), 'x');
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg'] }));
-  assert.match(await run('school.media.manifests-whole'), /1 of 18 lessons have video, 0 have audio/);
+  assert.match(await run('school.media.manifests-whole'), /1 of 48 lessons have video, 0 have audio/);
   // A manifest naming a screenshot that is not there fails the check.
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg', 'step-2.jpg'] }));
   await new Promise((r) => setTimeout(r, 20));
@@ -258,8 +258,9 @@ test('a course cover, when set, is a real file under client/ and leads the cours
     // Sectioned: the course sits in its band, with its level and counts.
     assert.match(html, /<section class="band" aria-labelledby="sec-1">\s*<div class="band-h">\s*<h2 id="sec-1">Start here<\/h2>\s*<p>The whole studio, end to end, on one book\.<\/p>/);
     assert.match(html, /<span class="lv" title="Level: Novice"><span class="bars" aria-hidden="true"><i class="on"><\/i><i><\/i><i><\/i><\/span>Novice<\/span><span class="n">12 lessons<\/span>/);
-    assert.match(html, /<h2 id="sec-2">Make it print<\/h2>[\s\S]*?href="\/school\/print-properly"/, 'the second band holds Print, properly');
-    assert.doesNotMatch(html, /Books in company/, 'a band with no course yet is not shown');
+    assert.match(html, /<h2 id="sec-2">While you write<\/h2>[\s\S]*?href="\/school\/the-working-draft"/, 'the second band holds The working draft');
+    assert.match(html, /<h2 id="sec-3">Make it print<\/h2>[\s\S]*?href="\/school\/print-properly"/, 'the third band holds Print, properly');
+    assert.match(html, /<h2 id="sec-4">Books in company<\/h2>[\s\S]*?href="\/school\/beta-readers"/, 'the fourth band holds Beta readers');
   } finally {
     await s.close();
   }
@@ -276,7 +277,7 @@ test('sections.md: names in order, each with a blurb; a course must name a liste
   assert.throws(() => parseSections('stray\n## A\nx\n', 'x.md'), /before the first/);
   assert.deepEqual(parseSections('<!-- a\nnote -->\n## A\nx\n', 'x.md'), [{ name: 'A', blurb: 'x' }]);
   const c = loadSchoolContent('en');
-  assert.deepEqual(c.sections.map((s) => s.name), ['Start here', 'Make it print']);
+  assert.deepEqual(c.sections.map((s) => s.name), ['Start here', 'While you write', 'Make it print', 'Books in company']);
   const pp = c.courseBySlug.get('print-properly');
   assert.ok(pp);
   assert.equal(pp.lessons.length, 6);
@@ -289,4 +290,25 @@ test('sections.md: names in order, each with a blurb; a course must name a liste
     }
   }
   assert.equal(c.courseBySlug.get('maiden-voyage')?.level, 'novice');
+});
+
+test('The working draft: eight lessons in the While you write band, each step narrated and pointing at the studio', () => {
+  const c = loadSchoolContent('en');
+  assert.deepEqual(checkSchoolContent(c), []);
+  const wd = c.courseBySlug.get('the-working-draft');
+  assert.ok(wd, 'the course is there');
+  assert.equal(wd.section, 'While you write');
+  assert.equal(wd.level, 'beginner');
+  assert.deepEqual(wd.stages, ['idea', 'draft']);
+  assert.equal(wd.setup, 'sample', 'every lesson follows the sample, which carries the notes, threads and earlier draft it points at');
+  assert.deepEqual(wd.lessons.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8]);
+  const help = new Set(['move-split-merge', 'saving']);
+  for (const l of wd.lessons) {
+    assert.ok(l.title && l.blurb && l.lede.length && l.takeaway, `${l.slug} has a title, blurb, lede and takeaway`);
+    if (l.guide) assert.ok(help.has(l.guide), `${l.slug} links a guide that covers it`);
+    for (const [i, st] of l.steps.entries()) {
+      assert.ok(st.say.length > 10, `${l.slug} step ${i + 1} is narrated`);
+      assert.ok(st.shots.some((cmd) => cmd.verb === 'show' || cmd.verb === 'click' || cmd.verb === 'tab'), `${l.slug} step ${i + 1} points at something`);
+    }
+  }
 });

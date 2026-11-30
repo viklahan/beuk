@@ -5,6 +5,9 @@
 ## Start here
 The whole studio, end to end, on one book.
 
+## While you write
+Notes, plans and a way back, for the long middle of a book.
+
 ## Make it print
 Pages, covers and files that a printer and a store will take.
 

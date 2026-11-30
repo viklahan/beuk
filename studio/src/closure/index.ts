@@ -868,7 +868,7 @@ export type ClosureApi = {
   downloadStoreReport: () => void;
   printPlacements: () => (Record<string, unknown> & { dpi: number })[];
   // wave 6 (G1, G2): the import and its report, 1.0's own (scripts/extract-closure.mjs EXTRA_ROOTS)
-  readImportFile: (file: unknown) => Promise<(() => unknown) & { raw?: string }>;
+  readImportFile: (file: unknown, opts?: unknown) => Promise<(() => unknown) & { raw?: string }>;
   handleImportFile: (file: unknown, opts?: { replaceOk?: boolean }) => Promise<void>;
   importConfirmReplace: (name: string) => Promise<unknown>;
   importExpandZips: (entries: { file: unknown; path?: string }[], opts?: { accept?: (name: string) => boolean }, depth?: number) => Promise<{ entries: { file: File; path: string }[]; skipped: { name: string; why: string }[] }>;
@@ -1059,7 +1059,7 @@ export type ClosureVars = {
   // wave 5d: what 1.0's storeAct calls for "Open the cover maker" (ExportModal points it at 2.0's opener, coverOpen)
   openCoverMaker: () => void;
   // wave 6: what src/import/import.ts wraps around 1.0's import (importWire), and the summary's last labels
-  readImportFile: (file: unknown) => Promise<(() => unknown) & { raw?: string }>;
+  readImportFile: (file: unknown, opts?: unknown) => Promise<(() => unknown) & { raw?: string }>;
   importConfirmReplace: (name: string) => Promise<unknown>;
   importSandboxed: (run: () => unknown) => Record<string, unknown>;
   markWritingActivity: () => void;
@@ -1680,9 +1680,11 @@ export function stateFromBook(c: Closure, book: Record<string, unknown>): State 
   return c.arrive(s);
 }
 
-/** 1.0's state for the open book: exportBook, then 1.0's state shape. */
-export function bookState(c: Closure, ydoc: Y.Doc): { book: Record<string, unknown>; state: State } {
-  const book = exportBook(ydoc);
+/** 1.0's state for the open book: exportBook, then 1.0's state shape. `display` (Task 7, R35a): a read for showing the
+ *  book, never for writing it back nor for a copy that leaves the tab — a chapter whose text has not arrived in this tab
+ *  comes back with its fields, no content, and `pending: true` (exportBook's 'mark'), instead of refusing. */
+export function bookState(c: Closure, ydoc: Y.Doc, opts: { display?: boolean } = {}): { book: Record<string, unknown>; state: State } {
+  const book = exportBook(ydoc, opts.display ? { pending: 'mark' } : {});
   return { book, state: stateFromBook(c, book) };
 }
 

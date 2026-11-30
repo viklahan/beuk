@@ -1,5 +1,8 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useBook } from '../book/BookProvider';
+import { ArrivingNote } from '../book/ArrivingNote';
+import { useAllArrived } from '../book/hooks';
+import { arrivingRefusal } from '../book/notArrived';
 import { loadClosure, setClosureT, type Closure, type DiffPart, type DiffRow, type HistoryEntry } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog, useConfirm } from '../shell/Dialog';
@@ -138,7 +141,17 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
 
   setClosureT(t as (k: string, p?: Record<string, unknown>) => string);
   // re-read when the book's meta or sections change (bk.rows is rebuilt then) or after an action here
-  const L: Live | null = useMemo(() => (open && c && ydoc ? live(c, ydoc) : null), [open, c, ydoc, bk.rows, tick, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  // (R35: a display read — a chapter whose text has not arrived in this tab is shown pending, never refused; the word
+  // count says it is partial, and History's actions wait until every chapter is here)
+  const all = useAllArrived(open ? ydoc : null);
+  const L: Live | null = useMemo(() => (open && c && ydoc ? live(c, ydoc, { display: true }) : null), [open, c, ydoc, bk.rows, tick, lang, all]); // eslint-disable-line react-hooks/exhaustive-deps
+  const waitReason = all ? null : arrivingRefusal(ydoc, t);
+  /** An action here waits while a chapter's text has not arrived in this tab: said, and nothing is done. */
+  const refused = (): boolean => {
+    const r = arrivingRefusal(ydoc, t);
+    if (r) toast(r, 'Info');
+    return r !== null;
+  };
 
   const snaps = L?.state.history ?? [];
   const snap = viewId ? snaps.find((s) => s.id === viewId) ?? null : null;
@@ -158,7 +171,7 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     toast(t('next.snapshotGone'), 'Info');
   };
   const doSave = () => {
-    if (!c || !ydoc || !bk.isLive(ydoc)) return;
+    if (!c || !ydoc || !bk.isLive(ydoc) || refused()) return;
     saveNamed(c, ydoc, name);
     setName('');
     setViewId(null);
@@ -167,10 +180,12 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     toast(t('history.savedToast'), 'History');
   };
   const askDelete = async (id: string) => {
-    if (!c || !ydoc) return;
+    if (!c || !ydoc || refused()) return;
     const s = snaps.find((x) => x.id === id);
     const ok = await confirm({ title: t('history.delTitle'), body: t('history.delBody', { name: s ? snapshotLabel(s, t) : '' }), yes: t('history.delete'), no: t('confirm.keep') });
     if (ok !== true) return;
+    // (a chapter that arrived spine-first while the confirm waited: review M-f — on the book still live; a replaced one is gone())
+    if (bk.isLive(ydoc) && refused()) return;
     // the book this room read must still be the live one (another tab may have replaced it while the confirm waited)
     if (!bk.isLive(ydoc) || !deleteSnapshot(c, ydoc, id)) return gone();
     if (viewId === id) {
@@ -180,9 +195,9 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     setTick((n) => n + 1);
   };
   const askRestore = async (id: string) => {
-    if (!c || !ydoc) return;
+    if (!c || !ydoc || refused()) return;
     const s = snaps.find((x) => x.id === id);
-    live(c, ydoc); // 1.0's state for the open book, for deskTrulyEmpty
+    live(c, ydoc, { display: true }); // 1.0's state for the open book, for deskTrulyEmpty (a read for showing the confirm)
     const empty = c.api.deskTrulyEmpty();
     const ok = await confirm({
       title: t('history.restoreTitle'),
@@ -191,6 +206,8 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
       no: t('confirm.keep'),
     });
     if (ok !== true) return;
+    // (a chapter that arrived spine-first while the confirm waited: review M-f — on the book still live; a replaced one is gone())
+    if (bk.isLive(ydoc) && refused()) return;
     /* `ydoc` is the book this room read when Restore was clicked. While the confirm waited another tab may have opened
        a backup: this tab then moved to the newer generation and destroyed that Y.Doc. Restoring from it would replace the
        newer book with a stale one (and delete the newer generation), so ask the provider, live, first. */
@@ -208,7 +225,7 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
     toast(t('history.restoredToast'), 'History');
   };
   const doRestoreSection = (secId: string) => {
-    if (!c || !ydoc || !viewId) return;
+    if (!c || !ydoc || !viewId || refused()) return;
     if (!bk.isLive(ydoc)) return gone();
     const at = restoreSection(c, ydoc, viewId, secId, deskIsUntouchedSample(c, ydoc));
     if (at === null) return gone();
@@ -343,10 +360,11 @@ export function HistoryDialog({ open, onClose }: { open: boolean; onClose: () =>
             }
           }}
         />
-        <button type="button" className="tb-btn" id="btnHistSave" onClick={doSave} disabled={!c || !ydoc}>
+        <button type="button" className="tb-btn" id="btnHistSave" onClick={doSave} disabled={!c || !ydoc || !all} title={waitReason ?? undefined}>
           {t('history.saveBtn')}
         </button>
       </div>
+      <ArrivingNote ydoc={open ? ydoc : null} kind="partial" />
       {body}
       <p className="hist-note">{t('history.storage')}</p>
       <p className="hist-note">{t('history.storageChop')}</p>

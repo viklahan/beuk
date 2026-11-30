@@ -372,6 +372,43 @@ describe('fix round 1: a long book (I4)', () => {
     expect(made).toHaveBeenCalledTimes(1);
   });
 
+  /* Agora 0B: a chapter on its way in this tab makes the export refuse, so a half built later can come back null. That
+     half is asked for again at the next switch, never left blank for the rest of the viewer. */
+  it('0B: an e-book half that comes back null is not switched to (the print stays) and is asked for again at the next M', () => {
+    const b = book();
+    let ready = false;
+    const made = vi.fn(() => (ready ? b.ebook : null));
+    open({ ...b, ebook: null, ebookLater: made });
+    key('m');
+    expect(made).toHaveBeenCalledTimes(1);
+    expect(st().mode).toBe('print');
+    ready = true;
+    key('m');
+    expect(made).toHaveBeenCalledTimes(2);
+    expect(st().mode).toBe('ebook');
+    expect(modal.querySelectorAll('.bv-ebsec').length).toBe(2);
+  });
+
+  it('0B: a print half that comes back null (at once, or later) leaves the e-book on and is asked for again at the next M', async () => {
+    const b = book();
+    let ready = 0;
+    const made = vi.fn(() => (ready === 0 ? null : ready === 1 ? Promise.resolve(null) : { book: b.print!, trimLabel: '6 × 9 in' }));
+    open({ ...b, print: null, printLater: made, trimLabel: '' });
+    v!.setMode('ebook');
+    key('m');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(st().mode).toBe('ebook');
+    ready = 1;
+    key('m');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(st().mode).toBe('ebook');
+    ready = 2;
+    key('m');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(made).toHaveBeenCalledTimes(3);
+    expect(st()).toMatchObject({ mode: 'print', spreads: 7 });
+  });
+
   it('opening as an e-book builds no print model: it is made on the first switch to print, and the place is kept', async () => {
     const b = book();
     const made = vi.fn(() => ({ book: b.print!, trimLabel: '6 × 9 in' }));

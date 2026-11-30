@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
+import { ArrivingNote } from '../book/ArrivingNote';
+import { useAllArrived } from '../book/hooks';
 import { loadClosure, type Closure, type CastRow, type CastData, type InsightsData } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
@@ -35,6 +37,7 @@ type Props = { open: boolean; onClose: () => void };
 
 export function InsightsDialog({ open, onClose }: Props) {
   const { t } = useLocale();
+  const bk = useBook();
   return (
     <Dialog open={open} onClose={onClose} id="modalInsights" z={70} labelledBy="insH" className="wide ins-modal">
       <h2 id="insH">
@@ -42,6 +45,8 @@ export function InsightsDialog({ open, onClose }: Props) {
         {t('insights.title')}
       </h2>
       <p className="m-sub">{t('insights.local')}</p>
+      {/* R35c: the counts are of the chapters that are here; while one is arriving in this tab, it says so */}
+      <ArrivingNote ydoc={open ? bk.book?.ydoc ?? null : null} kind="partial" />
       <InsightsBody onClose={onClose} />
     </Dialog>
   );
@@ -192,6 +197,20 @@ function InsightsBody({ onClose }: { onClose: () => void }) {
     const box = body.current?.closest('.modal');
     if (box) box.scrollTop = 0;
   }, [c, ydoc, render]);
+
+  // R39: drawn while a chapter's text had not arrived in this tab (partial counts), the room draws itself again the
+  // moment every chapter is here — never stale partial counts until Refresh
+  const allHere = useAllArrived(ydoc);
+  const drawnPartial = useRef(false);
+  useEffect(() => {
+    if (!allHere) {
+      drawnPartial.current = true;
+      return;
+    }
+    if (!drawnPartial.current) return;
+    drawnPartial.current = false;
+    render();
+  }, [allHere, render]);
 
   // the interface language changed: 1.0's insOnLangChange
   const firstLang = useRef(lang);

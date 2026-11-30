@@ -318,7 +318,11 @@ describe("V's ruling 2026-11-04: the report and a second import while a whole-bo
       g.restore();
     }
   }, 60_000);
-  it("a second import while the first's write is in flight waits for the first book, then asks over it", async () => {
+  // BEUK:importbusy (V, 2026-11-30: one import at a time, the page greyed while it runs) supersedes the second import that
+  // waited for the first's write: a second file chosen while the first is still being written is not started at all (the
+  // overlay covers the Import button; a change on the input is refused). What the 2026-11-04 ruling holds stays: nothing
+  // of the first is lost, and the next import, once the button is back, asks over the first book.
+  it("a second file while the first's write is in flight is not started; once the first book is open, the next import asks over it", async () => {
     await studioWith(book(LANTERN));
     const g = gateWrites();
     try {
@@ -328,12 +332,21 @@ describe("V's ruling 2026-11-04: the report and a second import while a whole-bo
       await waitFor(() => expect(document.body.textContent).toContain(t('import.replaceTitle')));
       await click(button(t('import.replaceYes'))!);
       await waitFor(() => expect(importPending()).not.toBeNull());
+      expect(($('btnImport') as HTMLButtonElement).disabled).toBe(true);
       Object.defineProperty(input, 'files', { configurable: true, value: [fileOf('frontmatter.md')] });
       await act(async () => void fireEvent.change(input));
       await act(() => tick(50));
-      expect(button(t('import.replaceYes'))).toBeUndefined(); // the second waits
+      expect(button(t('import.replaceYes'))).toBeUndefined(); // the second is not started
       g.open();
       await waitFor(() => expect((live().meta as Rec).title).toBe('THE NIGHT FERRY'));
+      await settle();
+      await act(() => tick(50));
+      expect(button(t('import.replaceYes'))).toBeUndefined(); // and nothing comes of it later
+      expect((live().meta as Rec).title).toBe('THE NIGHT FERRY');
+      await waitFor(() => expect(($('btnImport') as HTMLButtonElement).disabled).toBe(false));
+      // the button is back: the next import asks over the first book
+      Object.defineProperty(input, 'files', { configurable: true, value: [fileOf('frontmatter.md')] });
+      await act(async () => void fireEvent.change(input));
       await waitFor(() => expect(document.body.textContent).toContain(t('import.replaceTitle')));
       await click(button(t('import.replaceYes'))!);
       await settle();

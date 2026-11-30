@@ -1,19 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as Y from 'yjs';
-import { BODY, BookImportError, META, observeSections, sectionList, sectionsCount, unwrapBackup, type TextWarning } from '@book/editor/index.js';
+import { BookImportError, observeMetaKeys, observeSections, sectionList, sectionMapHasBody, sectionsCount, unwrapBackup, type TextWarning } from '@book/editor/index.js';
 import { readBook } from '@book/read.js';
 import { LANG_CODES } from '@book/upgrade.js';
 import { authorshipEnv, closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { backupArrival, live } from '../history/history';
 import { deskIsUntouchedSample } from '../sample/sample';
-import { useConfirm } from '../shell/Dialog';
+import { Dialog, useConfirm } from '../shell/Dialog';
+import { Icon } from '../shell/Icon';
 import meta from '../generated/strings-meta.json';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
 import { backupFilename, backupJson, downloadText, parseBackup } from './backup';
 import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
+import { sha256Hex } from '@book/editor/index.js';
+import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { REGISTRY_KEY, bookMeta, importToDevice, openStoredBook, registryEpoch, startBook, type OpenBook } from './store';
+import { arrivingRefusal, gapsWhat, notArrivedWhat, notArrivedText } from './notArrived';
+import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -35,7 +39,26 @@ import { REGISTRY_KEY, bookMeta, importToDevice, openStoredBook, registryEpoch, 
 
    Generations: when another tab replaces this book (it opened a backup),
    this tab's generation goes stale and the newest one is reopened in its
-   place, keeping the chosen section. */
+   place, keeping the chosen section.
+
+   A book an older build stored opens through its move to the new way of
+   keeping books (migrate.ts). While it cannot move (an older-build tab has
+   it open) a notice says so, with Try again; when the move was refused (its
+   word-for-word check failed, or the old book could not be exported) the
+   notice offers the old book as a file to download, Try again, and Close
+   this book (ruling R25). Nothing of that book is written. Another book on
+   the device opens behind the notice; with none, the desk stays starting
+   until the writer closes the notice, and closing it gives the usable desk
+   (never an empty book in the blocked one's place before that).
+
+   After a book opens (and on focus): if its old copy, kept for an older
+   build, was edited after the move (migrate.ts changedOldCopy, ruling R23),
+   a toast says so and offers that copy as a file. Never merged.
+
+   After a book opens: a chapter whose text never reached this device's
+   storage (its body's database holds nothing, and no other tab answers) is
+   marked arrived as an empty chapter by the store (OpenBook.settleNeverStored,
+   ruling R62), and a toast names it (next.neverStored). */
 
 export type Phase = 'starting' | 'empty' | 'open';
 /** Wave 5a, round 2 — 1.0's BEUK:local status, as far as 2.0's store knows it:
@@ -59,6 +82,10 @@ const errName = (e: unknown): string => String((e && typeof e === 'object' && (e
 export type BookApi = {
   phase: Phase;
   book: OpenBook | null;
+  /** The open book's spine (book.ydoc; Task 7): the Y.Doc of its values and its sections' fields and order. A chapter's
+   *  text is its own body doc (bodies.ts bodyFragment): a component bound to a fragment takes the spine from here, never
+   *  from the fragment's doc. */
+  spine: Y.Doc | null;
   /** The title as the top bar shows it (1.0's imRealTitle: trimmed, a stored "Untitled Book" in any language counts as none). */
   title: string;
   /** The author line as the top bar shows it (1.0: "by {author}", or nothing). */
@@ -76,11 +103,14 @@ export type BookApi = {
   /** Open `doc` in place of the open book as a new generation (a whole-book History restore). `from` is the Y.Doc the
    *  caller read: when it is no longer the live book (another tab replaced it while a confirm waited), nothing is
    *  replaced and this resolves false without a toast (the caller says so). */
-  replaceBook: (doc: Record<string, unknown>, from: Y.Doc) => Promise<boolean>;
+  replaceBook: (doc: Record<string, unknown>, from: Y.Doc, by?: Opener) => Promise<boolean>;
   /** Open `doc` as a new generation in place of the book `from` (the sample, the empty book of New book / Remove sample),
    *  or — `from` null — only while no book is open. Refused (null, no toast) when `from` is no longer the live book; a
-   *  book the device will not store has its toast. */
-  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null) => Promise<OpenBook | null>;
+   *  book the device will not store has its toast. `by` (ruling R32, store.ts mayTakeLast): the writer's action unless
+   *  said otherwise; an arrival that replaces the desk's book on its own (the shelf's newer copy at sign-in, the sample's
+   *  pre-rename sweep) passes `{ by: 'auto', follows: <the desk's book id> }`, so it never takes the registry's last book
+   *  from the writer's current one. */
+  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null, by?: Opener) => Promise<OpenBook | null>;
   /** Is this Y.Doc still the live, current book of this tab (not replaced, not stale)? Read at call time, never from a
    *  render: an async path that awaited a confirm asks this before it writes. */
   isLive: (ydoc: Y.Doc | null) => boolean;
@@ -88,7 +118,8 @@ export type BookApi = {
    *  a backup opened — which is where 1.0 runs its sweep of old sample copies (sampleSweepPreRename). Asking takes it. */
   takeOutsideArrival: (ydoc: Y.Doc) => boolean;
   /** 1.0's localExportBackup (BEUK:authorship): the backup with its authorship block, stamped when signed in, locked when
-   *  the popover's lock box is on. False when the lock refused (its message is in the box; nothing downloads). `plainOnly`:
+   *  the popover's lock box is on. False when the lock refused (its message is in the box; nothing downloads), or when
+   *  part of the book has not arrived in this tab yet (a toast names it; nothing downloads). `plainOnly`:
    *  the inline offer beside a failed device save, outside the popover, writes the plain backup. */
   exportBackup: (plainOnly?: boolean) => boolean;
   /** Final fix M3: an export is under way (from its start until its file has downloaded, or the lock said why it could
@@ -103,7 +134,7 @@ const BookContext = createContext<BookApi | null>(null);
 /** The section the desk opens on: the first body section with text, else the first section with text. */
 function firstChapter(b: OpenBook): number | null {
   const list = sectionList(b.ydoc);
-  const editable = (s: unknown): s is Y.Map<unknown> => s instanceof Y.Map && s.get(BODY) instanceof Y.XmlFragment;
+  const editable = (s: unknown): s is Y.Map<unknown> => s instanceof Y.Map && sectionMapHasBody(s);
   const body = list.findIndex((s) => editable(s) && s.get('kind') === 'body');
   if (body >= 0) return body;
   const any = list.findIndex(editable);
@@ -134,6 +165,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
   const [rev, setRev] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const [local, setLocal] = useState<LocalStatus>({ status: 'checking', errorName: '', persisted: null });
+  /** A stored book that could not be moved to v3 now (busy) or whose move was refused (failed): its notice. */
+  const [blocked, setBlocked] = useState<BlockedBook | null>(null);
   const failed = useCallback((e: unknown) => setLocal((l) => ({ ...l, status: localClassifyError(e), errorName: errName(e) })), []);
   const started = useRef(false);
   const current = useRef<OpenBook | null>(null);
@@ -162,7 +195,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
     if (prev && prev !== b) void prev.close();
   }, []);
 
-  // This tab's generation was replaced elsewhere: open the newest one in its place.
+  // This tab's generation was replaced elsewhere: open the newest one in its place (the studio's own open, R32: the
+  // same book, which keeps the registry's last book only if it already was it)
   reopen.current = (stale: OpenBook) => {
     if (current.current !== stale) return;
     void openStoredBook(stale.id)
@@ -176,7 +210,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
   // A newer generation in the registry (written by another tab) also makes this one stale.
   useEffect(() => {
     const check = (e?: StorageEvent) => {
-      if (e && e.key !== REGISTRY_KEY) return;
+      if (e && e.key !== REGISTRY_KEY_V3) return;
       const b = current.current;
       const ep = b && registryEpoch(b.id);
       if (b && ep && ep > b.epoch) b.markStale();
@@ -190,37 +224,195 @@ export function BookProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Start-up: the stored book, else 1.0's, else the empty desk. Run again when the notice of a blocked book is closed
+  // with no other book open.
+  const start = useCallback(async () => {
+    try {
+      const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink));
+      setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
+      if (r) {
+        outside.current.add(r.book.ydoc);
+        show(r.book);
+        setBlocked(r.blocked[0] ?? null);
+        // R27: the other books whose move was refused or could not run are tried again behind the current book (never
+        // opened in its place); one still blocked gets its notice
+        const opened = r.book;
+        // review m11: the books start-up already tried this load are not tried again behind it
+        void retryUnmoved([opened.id, ...r.blocked.map((x) => x.id)])
+          .then((bs) => {
+            if (bs.length && current.current === opened) setBlocked((b) => b ?? bs[0]!);
+          })
+          .catch(() => undefined)
+          .then(() => {
+            if (current.current === opened) tellMoved.current(opened.id);
+          });
+        if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
+        if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
+        return;
+      }
+      setBlocked(null);
+    } catch (e) {
+      // a stored book cannot move to v3 now, or its move was refused, and no other book opened: its notice; the desk
+      // stays starting until the notice is closed (no empty book opens in its place, nothing is written)
+      if (e instanceof MigrationBlockedError) {
+        setBlocked({ id: e.id, outcome: e.outcome });
+        return;
+      }
+      setBlocked(null);
+      /* storage refused or the book cannot be read: an empty desk, nothing written — the pill says so */
+      failed(e);
+    }
+    show(null);
+  }, [show, toast, t, failed]);
+
+  // R33: each book the background retry moved on its own and the writer has not opened since, said once per page load
+  // (a toast: "Open it" is the writer's action and opens it in place of the open book; "Not now" until the next load)
+  const toldMoved = useRef(new Set<string>());
+  const tellMoved = useRef<(deskId: string) => void>(() => undefined);
+  tellMoved.current = (deskId: string) => {
+    for (const m of movedUnopened()) {
+      if (m.id === deskId || toldMoved.current.has(m.id)) continue;
+      toldMoved.current.add(m.id);
+      toast(t('local.movedUnopened', { title: m.title.trim() || t('misc.untitledBook') }), 'BookOpen', {
+        label: t('local.movedUnopenedOpen'),
+        ms: 20_000,
+        tag: 'moved-' + m.id,
+        onClick: () => void openMoved.current(m.id),
+        second: { label: t('local.movedUnopenedNotNow'), onClick: () => undefined },
+      });
+    }
+  };
+  const openMoved = useRef<(id: string) => Promise<void>>(async () => undefined);
+  openMoved.current = async (id: string) => {
+    try {
+      const nb = await openStoredBook(id, BY_WRITER); // the writer chose it (R32): it becomes the last book, off the list
+      if (!nb) return void forgetMovedUnopened(id); // no longer on this device: nothing to tell
+      outside.current.add(nb.ydoc);
+      show(nb);
+      setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
+    } catch (e) {
+      if (e instanceof MigrationBlockedError) setBlocked({ id: e.id, outcome: e.outcome });
+      else failed(e);
+    }
+  };
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    // 1.0's localAskPersist with no writing yet: only the standing answer is read, never asked for
+    const sm = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+    if (!sm || typeof sm.persist !== 'function') setLocal((l) => ({ ...l, persisted: 'unsupported' }));
+    else if (typeof sm.persisted === 'function') void sm.persisted().then((p) => setLocal((l) => ({ ...l, persisted: !!p })), () => undefined);
+    void start();
+  }, [start]);
+
+  // the notice's Try again: that book again (one try at a time); it opens in place of whatever is open
+  const retrying = useRef(false);
+  const retry = useCallback(() => {
+    const b = blocked;
+    if (!b || retrying.current) return;
+    retrying.current = true;
     void (async () => {
-      // 1.0's localAskPersist with no writing yet: only the standing answer is read, never asked for
-      const sm = typeof navigator !== 'undefined' ? navigator.storage : undefined;
-      if (!sm || typeof sm.persist !== 'function') setLocal((l) => ({ ...l, persisted: 'unsupported' }));
-      else if (typeof sm.persisted === 'function') void sm.persisted().then((p) => setLocal((l) => ({ ...l, persisted: !!p })), () => undefined);
       try {
-        const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink));
-        setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
-        if (r) {
-          outside.current.add(r.book.ydoc);
-          show(r.book);
-          if (r.importedLegacy) toast(t('local.restored'), 'HardDrive');
-          if (r.picsMissing > 0) toast(t('local.picsMissing', { n: r.picsMissing }), 'ImageOff');
-          return;
-        }
+        const nb = await openStoredBook(b.id, BY_WRITER); // the writer chose this book (R32)
+        setBlocked(null);
+        if (nb) {
+          outside.current.add(nb.ydoc);
+          show(nb);
+          setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
+        } else if (!current.current) await start();
       } catch (e) {
-        /* storage refused or the book cannot be read: an empty desk, nothing written — the pill says so */
-        failed(e);
+        if (e instanceof MigrationBlockedError) setBlocked({ id: e.id, outcome: e.outcome });
+        else {
+          setBlocked(null);
+          failed(e);
+          if (!current.current) show(null);
+        }
+      } finally {
+        retrying.current = false;
       }
-      show(null);
     })();
-  }, [show, toast, t]);
+  }, [blocked, show, start, failed]);
+
+  // the notice's Close this book: set aside for this session (untouched); the desk is usable — the book open behind
+  // the notice, else the next book on this device, else the empty desk
+  const closeBlocked = useCallback(() => {
+    const b = blocked;
+    if (!b) return;
+    setAside.add(b.id);
+    setBlocked(null);
+    if (!current.current) void start();
+  }, [blocked, start]);
+
+  // the failed notice's download: the old book, exactly as the older build exported it, as a backup file; when it
+  // could not be exported, the stored generation itself (migrate.ts rawCopy)
+  const downloadBlocked = useCallback(() => {
+    const o = blocked?.outcome;
+    if (o?.kind !== 'failed') return;
+    const doc = o.backup();
+    const f = o.raw ? copyFile({ raw: true, record: doc, title: typeof doc.title === 'string' ? doc.title : '' }) : copyFile({ raw: false, book: doc });
+    downloadText(f.text, f.name);
+  }, [blocked]);
+
+  // R23: the old copy of this book (kept for an older build) edited after the move: said once per state of that copy
+  // this session, with the copy to download; asked again on focus (an older build in another window)
+  const warnedOld = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (!book) return;
+    let alive = true;
+    const check = () =>
+      void changedOldCopy(book.id)
+        .then((c) => {
+          if (!alive || !c || current.current !== book) return;
+          const seen = sha256Hex(new TextEncoder().encode(JSON.stringify(c.raw ? c.record.updates : c.book)));
+          if (warnedOld.current.get(book.id) === seen) return;
+          warnedOld.current.set(book.id, seen);
+          toast(t('local.movedEditedOld'), 'TriangleAlert', {
+            label: t('local.movedDownloadCopy'),
+            ms: 20_000,
+            onClick: () => {
+              const f = copyFile(c);
+              downloadText(f.text, f.name);
+            },
+          });
+        })
+        .catch(() => undefined);
+    check();
+    window.addEventListener('focus', check);
+    return () => {
+      alive = false;
+      window.removeEventListener('focus', check);
+    };
+  }, [book, toast, t]);
+
+  // R62: a chapter whose text never reached this device's storage, marked arrived as an empty chapter by the store
+  // (its body's database holds nothing, and no other tab answered): the writer is told which (next.neverStored)
+  useEffect(() => {
+    if (!book) return;
+    void book
+      .settleNeverStored()
+      .then((g) => {
+        if (g.length && current.current === book) toast(t('next.neverStored', { what: gapsWhat({ sections: g, pictures: [] }, t) }), 'TriangleAlert');
+      })
+      .catch(() => undefined);
+  }, [book, toast, t]);
 
   useEffect(() => () => void current.current?.close(), []);
 
   // final fix I1 (BEUK:authorship): a Word download's stamp fingerprints the book exportBackup fingerprints (b.export())
+  // Task 7: while part of the book has not arrived in this tab the export refuses; 1.0's authorshipStampDesk then sends
+  // no stamp (it catches the throw), and the writer is told why
+  const sayNotStamped = useRef((_e: BookNotArrivedError) => undefined as void);
+  sayNotStamped.current = (e) => toast(t('next.notArrivedStamp', { what: notArrivedWhat(e, t) }), 'Info');
   useEffect(() => {
-    const deskBook = () => current.current?.export() ?? null;
+    const deskBook = () => {
+      try {
+        return current.current?.export() ?? null;
+      } catch (e) {
+        if (e instanceof BookNotArrivedError) sayNotStamped.current(e);
+        throw e;
+      }
+    };
     authorshipEnv.deskBook = deskBook;
     return () => {
       if (authorshipEnv.deskBook === deskBook) authorshipEnv.deskBook = () => null;
@@ -242,23 +434,23 @@ export function BookProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!book) return;
     const bump = () => setRev((r) => r + 1);
-    const m = book.ydoc.getMap(META);
-    m.observe(bump);
+    // a value's change deeper down (meta.title is a field of the stored meta map) names its top-level key here
+    const offMeta = observeMetaKeys(book.ydoc, bump);
     const off = observeSections(book.ydoc, bump);
     return () => {
-      m.unobserve(bump);
+      offMeta();
       off();
     };
   }, [book]);
 
   /** Open `doc` as a new generation of its book, in place of the open one. Throws as importToDevice does. */
   const replace = useCallback(
-    async (doc: unknown) => {
+    async (doc: unknown, by: Opener = BY_WRITER) => {
       // the book open here is about to be replaced by this tab itself: its going stale is not news
       const prev = current.current;
       if (prev) prev.onStale = null;
       try {
-        const b = await importToDevice(doc);
+        const b = await importToDevice(doc, by);
         show(b);
         setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
         return b;
@@ -323,6 +515,13 @@ export function BookProvider({ children }: { children: ReactNode }) {
       // unchanged, the file itself goes to importBook (one readBook, exactly as step 4 opened it)
       let doc: unknown = parsed;
       const open = current.current;
+      // R35b/c: opening a backup over the open book first keeps that book as a History snapshot: while a chapter's text
+      // has not arrived in this tab that snapshot cannot be whole — refused, the reason said, nothing opened
+      const wait = open ? arrivingRefusal(open.ydoc, t) : null;
+      if (wait) {
+        toast(wait, 'Info');
+        return;
+      }
       try {
         if (open) {
           const c = await loadClosure();
@@ -334,6 +533,12 @@ export function BookProvider({ children }: { children: ReactNode }) {
             const ok = await confirm({ title: t('local.backupConfirmTitle'), body: t('local.backupConfirmBody', { title }), yes: t('local.backupConfirmYes'), no: t('confirm.keep') });
             // another tab may have replaced the book while the confirm waited: then this tab now holds a newer generation
             if (ok !== true || current.current !== open || open.isStale) return;
+            // a chapter that arrived spine-first while the confirm waited: the snapshot could not be whole (review M-f)
+            const late = arrivingRefusal(open.ydoc, t);
+            if (late) {
+              toast(late, "Info");
+              return;
+            }
           }
           const arrived = backupArrival(c, open.ydoc, raw, readDoc, untouched);
           if (arrived !== readDoc) doc = arrived;
@@ -372,10 +577,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const replaceBook = useCallback(
-    async (doc: Record<string, unknown>, from: Y.Doc) => {
+    async (doc: Record<string, unknown>, from: Y.Doc, by: Opener = BY_WRITER) => {
       if (!isLive(from)) return false;
       try {
-        await replace(doc);
+        await replace(doc, by);
         return true;
       } catch (e) {
         toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
@@ -386,10 +591,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
   );
 
   const replaceWith = useCallback(
-    async (doc: Record<string, unknown>, from: Y.Doc | null) => {
+    async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER) => {
       if (from ? !isLive(from) : current.current !== null) return null;
       try {
-        return await replace(doc);
+        return await replace(doc, by);
       } catch (e) {
         toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
         return null;
@@ -425,6 +630,12 @@ export function BookProvider({ children }: { children: ReactNode }) {
         doc = b.export();
       } catch (e) {
         busySet(false);
+        // Task 7: part of the book has not arrived in this tab (a chapter's text, a held picture's bytes): nothing is
+        // downloaded, and the writer is told what is missing (never an empty chapter, never a name-only picture)
+        if (e instanceof BookNotArrivedError) {
+          toast(notArrivedText(e, t), 'Info');
+          return false;
+        }
         throw e;
       }
       const m = (doc.meta ?? {}) as { title?: unknown };
@@ -460,6 +671,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
     return {
       phase,
       book,
+      spine: book?.ydoc ?? null,
       title: realTitle(m.title),
       author: m.author ? t('misc.byAuthor', { author: m.author }) : '',
       rows,
@@ -481,11 +693,46 @@ export function BookProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, book, rev, active, t, openBackupFile, replaceBook, replaceWith, isLive, takeOutsideArrival, exportBackup, backupBusy, local]);
 
-  return <BookContext.Provider value={value}>{children}</BookContext.Provider>;
+  return (
+    <BookContext.Provider value={value}>
+      {children}
+      <Dialog open={blocked !== null} onClose={() => undefined} id="modalMigrate" z={80} labelledBy="migrateTitle" describedBy="migrateBody" role="alertdialog" modalStyle={{ maxWidth: 460 }}>
+        {blocked && (
+          <>
+            {/* data-detail: the first path where the two exports differed, for support (never shown: it is not the writer's words) */}
+            <h2 data-kind={blocked.outcome.kind} data-detail={blocked.outcome.kind === 'failed' ? blocked.outcome.detail : undefined}>
+              <Icon name={blocked.outcome.kind === 'busy' ? 'BookOpen' : 'TriangleAlert'} />
+              <span id="migrateTitle">{t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyTitle' : 'local.migrateFailedTitle')}</span>
+            </h2>
+            <p className="m-sub" id="migrateBody">
+              {t(blocked.outcome.kind === 'busy' ? 'local.migrateBusyBody' : blocked.outcome.raw ? 'local.migrateFailedRawBody' : 'local.migrateFailedBody')}
+            </p>
+            <div className={'modal-actions' + (blocked.outcome.kind === 'failed' ? ' three' : '')}>
+              <button className="tb-btn" id="btnMigrateClose" type="button" onClick={closeBlocked}>
+                {t('local.migrateClose')}
+              </button>
+              {blocked.outcome.kind === 'failed' && (
+                <button className="tb-btn" id="btnMigrateBackup" type="button" onClick={downloadBlocked}>
+                  {t(blocked.outcome.raw ? 'local.movedDownloadCopy' : 'local.migrateFailedBackup')}
+                </button>
+              )}
+              <button className="tb-btn primary" id="btnMigrateRetry" type="button" onClick={retry}>
+                {t('local.migrateBusyRetry')}
+              </button>
+            </div>
+          </>
+        )}
+      </Dialog>
+    </BookContext.Provider>
+  );
 }
 
 export function useBook(): BookApi {
   const v = useContext(BookContext);
   if (!v) throw new Error('useBook() outside <BookProvider>');
   return v;
+}
+/** The book context, or null outside <BookProvider> (hooks.ts useSpine: a component mounted on its own in a test). */
+export function useBookIfAny(): BookApi | null {
+  return useContext(BookContext);
 }

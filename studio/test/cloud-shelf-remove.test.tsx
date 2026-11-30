@@ -5,6 +5,7 @@ import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
+import { getMetaValue, setMetaValue } from '../../src/book/editor/index';
 import { importToDevice } from '../src/book/store';
 import { cloudBootHook, cloudFacts, loadClosure, resetCloudFacts, setClosureLang, setClosureT } from '../src/closure/index';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
@@ -137,7 +138,8 @@ async function openShelf(n: number) {
 /** An edit of the desk's book, as the writer typing: the title changed. */
 function edit(title: string) {
   const y = cloudUi.ydoc()!;
-  act(() => void y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title }));
+  // through the value door (model v3: the book's meta is a nested map, field by field)
+  act(() => void setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title }));
 }
 
 describe('removing a book from the shelf', () => {

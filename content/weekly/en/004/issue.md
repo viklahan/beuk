@@ -1,24 +1,24 @@
 ---
 volume: I
-week: 2026-09-28
-banner: What an Indie Audio Catalogue Fetches
-bannerDeck: Private equity buys Podium, the audiobook house built on genre fiction and independent authors, at a reported price per title well above the last big audio sale
-lead: what-an-indie-audio-catalogue-fetches
+week: 2026-07-27
+banner: The Anthropic Money Is Approved
+bannerDeck: A federal judge signs off on the $1.5 billion settlement, trims the lawyers’ cut, and leaves the payment date open
+lead: the-anthropic-money-is-approved
 tagline: The indie publisher's broadsheet
 price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
-weatherPlace: Hanoi, Vietnam
-weatherReading: Clear and hot, 35 °C
-weatherNote: at local noon · afternoon high 37 °C
+weatherPlace: Helsinki, Finland
+weatherReading: Mostly cloudy, 18 °C
+weatherNote: just after local noon · high 21 °C, evening showers
 weatherIcon: weather.svg
 ---
-## Sources — fetched in full, all published 22–28 September 2026
+## Sources — fetched in full, all published 21 – 24 July 2026
 
-- [Latham & Watkins — Latham Advises Flexpoint Ford in Acquisition of Podium Entertainment (Sept. 23)](https://www.lw.com/en/news/2026/09/latham-advises-flexpoint-ford-in-acquisition-of-podium-entertainment)
-- [Publishing Perspectives — Around the Book World: Monday, September 28, 2026, by Carlo Carrenho (Sept. 28)](https://publishingperspectives.com/2026/09/around-the-book-world-september-28-2026/)
-- [Association of American Publishers — AAP July 2026 StatShot Report (Sept. 22)](https://publishers.org/news/aap-july-2026-statshot-report-overall-publishing-industry-up-14-0-for-the-month-of-july-and-up-5-4-year-to-date/)
-- [ALLi — News Summary: Amazon Cuts KDP Weekly Upload Limit to Two Titles Per Format, by Dan Holloway (Sept. 24)](https://selfpublishingadvice.org/amazon-cuts-kdp-weekly-upload-limit/)
-- [Rynek Książki — Ustawa o ochronie rynku książki trafi do wykazu prac legislacyjnych rządu (Sept. 22)](https://rynek-ksiazki.pl/aktualnosci/ustawa-o-ochronie-rynku-ksiazki-trafi-do-wykazu-prac-legislacyjnych-rzadu/)
-- [Writer Beware — How Those Personalized Generative AI Scam Emails Are Built, by Victoria Strauss (Sept. 25)](https://writerbeware.blog/2026/09/25/how-those-personalized-generative-ai-scam-emails-are-built)
-- [Börsenblatt — MVB kooperiert mit Snackz (Sept. 23)](https://www.boersenblatt.net/home/mvb-kooperiert-mit-snackz-441873)
-- [Iowa Environmental Mesonet — METAR archive, Noi Bai International Airport, Hanoi (VVNB), Sept. 29 (the weather ear: 05:00 UTC report at local noon, CAVOK, 35 °C; high 37 °C at 08:30 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=VVNB&data=metar&year1=2026&month1=9&day1=29&year2=2026&month2=9&day2=30&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report%5Ftype=3&report%5Ftype=4)
+- [Authors Guild — Court Grants Final Approval of $1.5 Billion Anthropic Copyright Settlement (July 21)](https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/)
+- [Publishing Perspectives — Court Grants Final Approval to Landmark $1.5 Billion Anthropic Settlement, by Andrew Richard Albanese (July 21)](https://publishingperspectives.com/2026/07/court-grants-final-approval-to-landmark-1-5-billion-anthropic-settlement/)
+- [Writer Beware — Anthropic Settlement Update: Final Settlement Approved, by Victoria Strauss (July 23)](https://writerbeware.blog/2026/07/23/anthropic-settlement-update-final-settlement-approved/)
+- [W3C — W3C Invites Implementations of EPUB 3.4, EPUB Reading Systems 3.4 and EPUB Accessibility 1.2 (July 21)](https://w3.org/news/2026/w3c-invites-implementations-of-epub-3-4-epub-reading-systems-3-4-and-epub-accessibility-1-2)
+- [W3C — EPUB Accessibility 1.2, Candidate Recommendation Snapshot (July 21)](https://www.w3.org/TR/2026/CR-epub-a11y-12-20260721/)
+- [W3C Publishing Maintenance Working Group — Telco minutes (July 23)](https://w3c.github.io/pm-wg/minutes/2026-07-23.html)
+- [ALLi — News Podcast: Perplexity Launches an Ebook Store; Library of Congress Acquires Indie Books; Spotify Passes 100 Million Audiobook Listeners, by Dan Holloway (July 24); also answered in The Leader](https://selfpublishingadvice.org/podcast-perplexity-launches-an-ebook-store/)
+- [Iowa Environmental Mesonet — METAR archive, Helsinki-Vantaa Airport (EFHK), July 27 (the weather ear: 09:20 UTC report, 12:20 local, broken cloud, 18 °C; high 21 °C at 14:20 UTC; showers from 18:20 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFHK&data=metar&year1=2026&month1=7&day1=27&year2=2026&month2=7&day2=28&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3&report_type=4)

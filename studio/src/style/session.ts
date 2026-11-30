@@ -1,11 +1,11 @@
 import * as Y from 'yjs';
-import { BODY, SECS, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
+import { bodyKeyOf, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, pageEnv, structEnv, styleEnv, writeEnv, type Closure, type State } from '../closure/index';
-import { setMeta } from '../book/hooks';
+import { ValueSession, patchValue, plainCopy } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
-import { onSettleWrites } from '../book/store';
+import { allTextArrived, onSettleWrites, watchBook } from '../book/store';
 import { pictureSrc } from '../pictures/pictures';
 import { readThemes, serializeThemes, writeThemes } from './themes';
 
@@ -41,7 +41,20 @@ export const STYLE_KEYS = ['theme', 'activePreset', 'colour', 'fonts', 'customTh
 type Key = (typeof STYLE_KEYS)[number];
 type Out = Partial<Record<Key, unknown>>;
 
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden };
+/** `base`: each key's serialized form as loaded (or last written), to see what a call changed; `values`: the book values
+ *  the state was loaded from (or last written), the base every write is made against (Task 9: what another tab changed
+ *  meanwhile stays). */
+/** `out`: each key as serializedStyle wrote it when the state was built (or last written): a write lays over the base
+ *  only what changed from it (fix round 1, I-1). */
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden; values: ValueSession; out: Out; whole: Whole };
+/** Fix round 2: the cover and its recipe as objects of the session's state (when it was built, or last written). 1.0
+ *  edits a recipe in place (a face leaving: its elements' fonts) but sets a new one when the writer chooses a whole
+ *  design: the cover maker's "Use as My Cover" (adoptCoverRecipe: state.coverRecipe = normalizeCoverRecipe(the maker's
+ *  working recipe), state.cover its picture), Project Settings' upload and Remove. A value the call replaced is the
+ *  writer's whole choice and is written whole; one it edited in place, only what changed in it. */
+type Whole = { coverRecipe: unknown; cover: unknown };
+const WHOLE_KEYS = ['coverRecipe', 'cover'] as const;
+const wholeOf = (st: State): Whole => ({ coverRecipe: (st as unknown as Rec).coverRecipe, cover: (st as unknown as Rec).cover });
 /** The book values the session hides from 1.0's code (sourceSafe), each with what the book stores, put back whenever
  *  the session writes that list: the book keeps them exactly. */
 type Hidden = { images: Map<unknown, Rec>; fonts: Map<unknown, Rec>; cover?: Rec };
@@ -60,19 +73,19 @@ function verOf(ydoc: Y.Doc): Ver {
   if (!v) {
     v = { n: 0, touched: new Set(), full: false };
     const box = v;
-    ydoc.on('afterTransaction', (tr: Y.Transaction) => {
+    // the whole book (watchBook): a transaction of the spine is anything but a chapter's text (values, the order, a
+    // section's own fields, the blobs); a transaction of a body doc (bodies.ts bodyKeyOf) is that chapter's text alone
+    watchBook(ydoc, (_docKey, tr: Y.Transaction) => {
       if (flushing && session?.ydoc === ydoc) return;
       box.n++;
       if (box.full) return;
-      for (const type of tr.changed.keys()) {
-        const key = bodyKeyOf(ydoc, type);
-        if (key === null) {
-          box.full = true;
-          box.touched.clear();
-          return;
-        }
-        box.touched.add(key);
+      const body = tr.doc === ydoc ? null : bodyKeyOf(tr.doc);
+      if (!body || body.spine !== ydoc) {
+        box.full = true;
+        box.touched.clear();
+        return;
       }
+      box.touched.add(body.key);
     });
     versions.set(ydoc, v);
   }
@@ -85,25 +98,6 @@ function settled(ydoc: Y.Doc): void {
   v.full = false;
 }
 const isCurrent = (v: Ver): boolean => !v.full && v.touched.size === 0;
-/** The `secs` key of the section whose body `type` is inside (the body fragment itself or anything under it), else
- *  null: a change anywhere else. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function bodyKeyOf(ydoc: Y.Doc, type: Y.AbstractType<any>): string | null {
-  const secs = ydoc.getMap(SECS);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let cur: Y.AbstractType<any> = type;
-  for (;;) {
-    const item = cur._item;
-    if (!item) return null; // a root type (meta, order, layout, blobs, secs itself)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parent = item.parent as Y.AbstractType<any>;
-    if (item.parentSub === BODY && parent instanceof Y.Map && cur instanceof Y.XmlFragment && !(cur instanceof Y.XmlElement)) {
-      const p = parent._item;
-      return p && p.parent === secs && typeof p.parentSub === 'string' ? p.parentSub : null;
-    }
-    cur = parent;
-  }
-}
 /** Session counters (tests and the e2e read them): full rebuilds, section patches, and the sections the last patch read. */
 export const styleStats = { builds: 0, patches: 0, lastRead: 0 };
 
@@ -155,6 +149,7 @@ function changedKeys(a: Sig, b: Sig): Key[] {
  *  custom themes and active preset lines), set into the closure. */
 function build(c: Closure, ydoc: Y.Doc): Session {
   const { book, state } = bookState(c, ydoc);
+  const values = new ValueSession(ydoc, STYLE_KEYS); // the base, read with the book the state is built from
   const st = state as State & Rec;
   const a = c.api;
   // applyBookDoc's lines ARRIVE (the EPUB build's arrival) leaves out
@@ -162,9 +157,11 @@ function build(c: Closure, ydoc: Y.Doc): Session {
   st.customThemes = readThemes(c, book.customThemes);
   const hidden = sourceSafe(c, st, book); // book values 1.0's code takes unescaped (below)
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden };
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden, values, out: {}, whole: wholeOf(st) };
   session = s;
-  s.base = sigOf(serializedStyle(c));
+  const out0 = serializedStyle(c);
+  s.base = sigOf(out0);
+  s.out = plainCopy(out0);
   settled(ydoc);
   styleStats.builds++;
   return s;
@@ -185,7 +182,7 @@ function patch(c: Closure, s: Session): boolean {
     const i = keys.indexOf(key);
     const map = sectionByKey(y, key);
     if (i < 0 || !(map instanceof Y.Map)) return false;
-    const plain = sectionPlain(map, `sections[${i}]`) as Rec;
+    const plain = sectionPlain(y, key, `sections[${i}]`) as Rec;
     const stored = typeof plain.id === 'string' && plain.id ? plain.id : null;
     if (stored !== null && list[i]!.id !== stored) return false;
     const sec = c.api.normalizeSection(structuredClone(plain));
@@ -202,11 +199,12 @@ function patch(c: Closure, s: Session): boolean {
   return true;
 }
 
-/** 1.0's state of the open book, current. Null without a book or a closure. */
+/** 1.0's state of the open book, current. Null without a book or a closure, or while a chapter's text has not arrived. */
 export function styleEnter(): Closure | null {
   const c = closureIfLoaded();
   const ydoc = desk.ydoc;
-  if (!c || !ydoc) return null;
+  // (Task 7) and while a chapter's text has not arrived in this tab: 1.0's state is the whole book, not readable yet
+  if (!c || !ydoc || !allTextArrived(ydoc)) return null;
   const s = session;
   const v = verOf(ydoc);
   if (s && s.ydoc === ydoc && (s.ver === v.n || isCurrent(v))) {
@@ -245,40 +243,34 @@ export function styleFlush(): void {
   const keys = changedKeys(s.base, sig);
   if (!keys.length) return;
   const y = s.ydoc;
+  // each changed key: only what changed in its serialized form since the state was built (or last written), laid over
+  // the stored base (Task 9; fix round 1, I-1: 1.0's defaults for what the stored value lacks are never written);
+  // undefined: the key goes (nothing is written when the book has none)
+  const after: Rec = {};
+  const replaced = (k: Key): boolean => (WHOLE_KEYS as readonly string[]).includes(k) && (s.state as unknown as Rec)[k] !== s.whole[k as keyof Whole];
+  for (const k of keys) if (k !== 'customThemes') after[k] = replaced(k) ? out[k] : patchValue(s.values.base(k), s.out[k], out[k]);
+  const themes = keys.includes('customThemes');
+  const themesAfter = themes ? patchValue(s.values.base('customThemes'), s.out.customThemes, out.customThemes) : undefined;
   const write = () => {
-    for (const k of keys) {
-      if (k === 'images' || k === 'fonts' || k === 'cover') continue;
-      const v = out[k];
-      if (k === 'customThemes') {
-        writeThemes(y, v);
-        continue;
-      }
-      if (v === undefined) {
-        if (y.getMap('meta').has(k)) setMeta(y, k as never, undefined);
-      } else {
-        placeKey(y, k);
-        setMeta(y, k as never, v as never);
-      }
-    }
+    for (const k of Object.keys(after)) if (after[k] !== undefined) placeKey(y, k);
+    s.values.flush(after);
+    if (themes) writeThemes(y, themesAfter, s.values);
   };
   flushing = true;
   try {
-    if (keys.includes('images') || keys.includes('fonts') || keys.includes('cover')) {
+    if (!s.values.changed(themes ? { ...after, customThemes: themesAfter } : after).length) {
+      // what changed in the serialized form is what the book already holds: nothing to write
+    } else if (keys.includes('images') || keys.includes('fonts') || keys.includes('cover')) {
       // History names the book's pictures, fonts and cover: packed again in the same transaction (wave 1a ruling 2)
-      repackHistory(c, y, () => {
-        write();
-        for (const k of ['images', 'fonts', 'cover'] as const) {
-          if (!keys.includes(k)) continue;
-          placeKey(y, k);
-          setMeta(y, k as never, out[k] as never);
-        }
-      });
+      repackHistory(c, y, write);
       c.setState(s.state); // repackHistory read the book with bookState, which set its own state: ours stands again
-    } else y.transact(() => write());
+    } else y.transact(write);
   } finally {
     flushing = false;
   }
   s.base = sig;
+  s.out = plainCopy(out);
+  s.whole = wholeOf(s.state);
   // the session's own writes are not counted (verOf), so a keystroke made before them is still owed to the state
   if (isCurrent(verOf(y))) s.ver = verOf(y).n;
   if (keys.includes('cover')) delete s.hidden.cover;

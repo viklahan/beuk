@@ -1,11 +1,10 @@
 import type * as Y from 'yjs';
-import { setMetaValue } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, covEnv, pageEnv, structEnv, writeEnv, type BibleEntry, type Closure, type State } from '../closure/index';
-import { getMeta, setMeta } from '../book/hooks';
+import { ValueSession, patchValue, plainCopy } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
-import { onSettleWrites } from '../book/store';
+import { allTextArrived, onSettleWrites, watchBook } from '../book/store';
 import { activeEditorSectionId } from '../editor/active';
 import { styleSettle } from '../style/session';
 
@@ -31,17 +30,24 @@ import { styleSettle } from '../style/session';
    fetches) and a toast's Undo. */
 
 type Rec = Record<string, unknown>;
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; wrote: string | null; bible: unknown };
+/** `base`, `images`, `series`: what the session's state serializes to as loaded (or last written), to see what a call
+ *  changed; `values`: the book values the state was loaded from (or last written), the base every write is made
+ *  against (Task 9: what another tab changed meanwhile stays). */
+/** `out`, `imgs`: the Covenant and the pictures as the state serialized them when it was built (or last written): what
+ *  a write lays over the base is only what changed from them (fix round 1, I-1). */
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; wrote: string | null; bible: unknown; values: ValueSession; out: unknown; imgs: unknown };
+/** The book values a Covenant session writes. */
+const COV_KEYS = ['bible', 'images', 'meta'] as const;
 
 let session: Session | null = null;
-/** Bumped by every transaction of the open book (one listener per Y.Doc). */
+/** Bumped by every transaction of the open book, its spine or any chapter's body doc (one watcher per book). */
 const versions = new WeakMap<Y.Doc, { n: number }>();
 function verOf(ydoc: Y.Doc): { n: number } {
   let v = versions.get(ydoc);
   if (!v) {
     v = { n: 0 };
     const box = v;
-    ydoc.on('afterTransaction', () => {
+    watchBook(ydoc, () => {
       box.n++;
     });
     versions.set(ydoc, v);
@@ -112,6 +118,7 @@ const imagesSig = (st: Rec): string => JSON.stringify(((st.images as Rec[] | und
  *  applyBookDoc holds it, the desk's open section active. Set into the closure. */
 function build(c: Closure, ydoc: Y.Doc): Session {
   const { book, state } = bookState(c, ydoc);
+  const values = new ValueSession(ydoc, COV_KEYS); // the base, read with the book the state is built from
   const st = state as State & { bible?: unknown; activeId?: unknown };
   const raw = (book as Rec).bible ?? null;
   const rawJson = JSON.stringify(raw);
@@ -125,17 +132,20 @@ function build(c: Closure, ydoc: Y.Doc): Session {
      synced one, before the Desk remounts it) */
   c.vars.editorSyncedSectionId = activeEditorSectionId();
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: '', images: imagesSig(st), series: seriesSig(st), wrote: session && session.ydoc === ydoc ? session.wrote : null, bible: st.bible };
-  s.base = editSig(serialized(c));
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: '', images: imagesSig(st), series: seriesSig(st), wrote: session && session.ydoc === ydoc ? session.wrote : null, bible: st.bible, values, out: undefined, imgs: plainCopy((st as Rec).images) };
+  s.out = plainCopy(serialized(c));
+  s.base = editSig(s.out);
   return s;
 }
 
 /** 1.0's state of the open book, current (built again only when the book changed or another part of the studio set
- *  its own state into the closure). Null without a book or a closure. */
+ *  its own state into the closure). Null without a book or a closure, and while a chapter's text has not arrived in
+ *  this tab (Task 7: the Covenant reads every section, and the book cannot be read whole yet — the marks are off and
+ *  the room waits; both come back with the next change, the text's arrival among them). */
 export function covEnter(): Closure | null {
   const c = closureIfLoaded();
   const ydoc = desk.ydoc;
-  if (!c || !ydoc) return null;
+  if (!c || !ydoc || !allTextArrived(ydoc)) return null;
   const s = session;
   if (!(s && s.ydoc === ydoc && s.ver === verOf(ydoc).n && c.getState() === s.state)) {
     /* what 1.0 changed in the session so far is written BEFORE the state is built again: a call that sets off another
@@ -171,40 +181,46 @@ export function covFlush(): void {
   const ser = seriesSig(s.state as Rec);
   if (json === s.base && img === s.images && ser === s.series) return;
   const y = s.ydoc;
+  // whether the state still matches the book (no other change since it was built): only then does it stay current
+  // after this write; else the next call builds it again, with what another tab changed (Task 9)
+  const current = s.ver === verOf(y).n;
+  // each value as this session would write it, written against the base it loaded (Task 9): only what 1.0 changed
+  const after: Rec = {};
+  if (ser !== s.series) {
+    // the series name, as 1.0's leave / rename set it (blank: the key goes); every other book setting as loaded
+    const stored = { ...((s.values.base('meta') ?? {}) as Rec) };
+    const v = ((s.state as Rec).meta as Rec).series;
+    if (typeof v === 'string' && v) stored.series = v;
+    else delete stored.series;
+    after.meta = stored;
+  }
+  // only what changed since the state was built (or last written), laid over the stored value (I-1): 1.0's defaults for
+  // what the stored value lacks are not written; undefined: the book has no Covenant (the key goes, if it had one)
+  if (json !== s.base) after.bible = patchValue(s.values.base('bible'), s.out, out);
+  if (img !== s.images) after.images = patchValue(s.values.base('images'), s.imgs, (s.state as Rec).images);
   const write = () => {
-    if (ser !== s.series) {
-      // the series name, as 1.0's leave / rename set it (blank: the key goes); every other book setting as stored
-      const stored = { ...((getMeta(y, 'meta') ?? {}) as Rec) };
-      const v = ((s.state as Rec).meta as Rec).series;
-      if (typeof v === 'string' && v) stored.series = v;
-      else delete stored.series;
-      setMeta(y, 'meta', stored as never);
-    }
-    if (json !== s.base) {
-      if (out === undefined) {
-        if (y.getMap('meta').has('bible')) setMeta(y, 'bible', undefined);
-      } else {
-        placeKey(y, 'bible');
-        setMeta(y, 'bible', out as never);
-      }
-    }
+    if (after.bible !== undefined) placeKey(y, 'bible');
+    if ('images' in after) placeKey(y, 'images');
+    s.values.flush(after);
   };
-  if (img !== s.images) {
+  if (!s.values.changed(after).length) {
+    // nothing differs from what the session loaded: nothing to write
+  } else if (img !== s.images) {
     // a picture joined the library: History names pictures, so it is packed again in the same transaction
-    repackHistory(c, y, () => {
-      write();
-      placeKey(y, 'images');
-      setMetaValue(y, 'images', (s.state as Rec).images);
-    });
+    repackHistory(c, y, write);
     // repackHistory read the book with bookState, which set its own state into the closure: ours stands again
     c.setState(s.state);
-  } else y.transact(() => write());
+  } else y.transact(write);
   s.base = json;
   s.images = img;
+  s.out = plainCopy(out);
+  s.imgs = plainCopy((s.state as Rec).images);
   s.series = ser;
-  s.wrote = JSON.stringify(out ?? null);
+  // what the book holds of the Covenant after this write, as far as this session knows (its base: the stored value with
+  // its change laid over it): a later build keeps 1.0's objects while the book still holds exactly that
+  s.wrote = JSON.stringify(s.values.base('bible') ?? null);
   s.bible = (s.state as Rec).bible;
-  s.ver = verOf(y).n;
+  if (current) s.ver = verOf(y).n;
 }
 
 /* 1.0's #modalBible is always in its page (open or not); 2.0's room is drawn only while open. A delete's Undo asks

@@ -35,7 +35,8 @@ type T = (key: string, params?: Record<string, unknown>) => string;
 
 /** 1.0's state for the open book, set as the closure's global (every lifted function reads it). */
 export function insightsState(c: Closure, ydoc: Y.Doc): State {
-  const { state } = bookState(c, ydoc);
+  // a display read (R35c): the chapters that are here are counted; InsightsDialog says when that is partial
+  const { state } = bookState(c, ydoc, { display: true });
   c.setState(state);
   return state;
 }

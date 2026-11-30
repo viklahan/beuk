@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import * as Y from 'yjs';
-import { exportBook, importBook, shaOfData, PIC_REF } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, importBook, picRefsInMeta, shaOfData } from '../../src/book/editor/index';
 import { readBook } from '../../src/book/read';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -143,10 +143,11 @@ describe('apply a My theme to another book (constraint 46: the book stays a 1.0 
     expect(JSON.parse(JSON.stringify(r.book))).toEqual(out);
     for (const k of Object.keys(b0)) if (!['fonts', 'images', 'customThemes', 'theme', 'activePreset', 'history', 'historyPool'].includes(k)) expect(out[k], k).toEqual(b0[k]);
     expect(Object.keys(out).filter((k) => !(k in b0)).sort()).toEqual(['activePreset', 'customThemes', 'fonts', 'theme'].filter((k) => !(k in b0)).sort());
-    // the bytes are packed once (blobs), never inline in meta
-    const metaFonts = y.getMap('meta').get('fonts') as Rec[];
-    expect(metaFonts[0]!.data).toBe(PIC_REF + shaOfData(font.data as string));
+    // the bytes are packed once (blobs), never inline in meta: meta names the picture (picRefsInMeta reads the stored
+    // values), and the value door fills its bytes back in from the store
+    expect(picRefsInMeta(y).has(shaOfData(font.data as string))).toBe(true);
     expect(y.getMap('blobs').has(shaOfData(font.data as string))).toBe(true);
+    expect((getMetaValue(y, 'fonts') as Rec[])[0]!.data).toBe(font.data);
     // 1.0's CSS for the book wears the face
     const css = styleRun((cc) => cc.api.buildBookCss('.fc-page'))!;
     expect(css).toContain("'Writer Hand'");
@@ -206,8 +207,9 @@ describe('apply a My theme to another book (constraint 46: the book stays a 1.0 
     expect(fonts[0]).toEqual(own); // the book's own face, untouched
     expect(fonts.length).toBe(2);
     expect(fonts[1]).toEqual({ ...carried, family: 'Writer Hand 2' });
-    // the book's own theme still names its own face (as 1.0's serializeBook writes a rewritten list: "header": null)
-    expect((out.customThemes as Rec[]).find((x) => x.id === 'ctOwn')).toEqual(JSON.parse(JSON.stringify(c.api.normalizeCustomTheme(ownTheme))));
+    // the book's own theme still names its own face, exactly as stored (Task 9 fix round 1, I-1: the list's other
+    // entries are not rewritten in 1.0's form — once that added "header": null — only the entry added is written)
+    expect((out.customThemes as Rec[]).find((x) => x.id === 'ctOwn')).toEqual(ownTheme);
     expect((((out.customThemes as Rec[]).find((x) => x.id === 'ctOwn')!.theme) as Rec).headFont).toBe('Writer Hand');
     const th = out.theme as Rec;
     expect(th.headFont).toBe('Writer Hand 2');

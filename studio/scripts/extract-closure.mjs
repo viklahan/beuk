@@ -573,6 +573,9 @@ export const CLOUD_ROOTS = ['apiFetch', 'apiFetchReal', 'shelfPics', 'picPackFor
 
 /** What the cloud module takes from its page and from the rest of the studio (src/cloud/cloud.ts). */
 export const CLOUD_SUPPLIED = ['t', 'UI_STRINGS', 'uiLangState', '$', 'icons', 'fmtDateIntl', 'location', 'setTimeout', 'setInterval',
+  // Agora 0B, ruling R38 (R42): the shelf's transport (1.0's apiFetchReal fetch): the page's fetch at call time. Since
+  // R42 it holds no answer (the comparison waits instead: CLOUD_VARS bookDocsSame / raiseConflict)
+  'fetch',
   // the one `cloud` (src/closure/index.ts cloudFacts: every module reads the same object)
   'cloud',
   // the open book: 1.0's serializeBook of it, a whole book arriving on the desk (the backup-open path: a new generation),
@@ -603,7 +606,12 @@ export const CLOUD_VARS = [
   // wave 7b (I9): the error report's build stamp (the worker's BEUK_SHELL_READY) and its count (tests: a fresh page)
   'beukErrBuild', 'beukErrCount',
   // account hardening (task 4, BEUK:twostep): the code step's challenge (tests: forgotten on close)
-  'twoStepChallenge'];
+  'twoStepChallenge',
+  // Agora 0B, ruling R42: 1.0's comparison of the shelf's copy with the desk (its three callers: the save's 409 / 428,
+  // the reconnect flush, the sign-in reconcile) waits for the whole desk. src/cloud/cloud.ts wraps both: a partial
+  // serialization (a chapter on its way) is never "the same", and the conflict notice it would raise waits for the
+  // chapter, then 1.0's comparison runs again on the whole book. The network answers themselves never wait
+  'bookDocsSame', 'raiseConflict'];
 
 /** Lifted declarations that may read the supplied FileReader (the Style tab's two uploads). */
 export const FILEREADER_READERS = ['handleFlourishFile', 'handleFontFile',

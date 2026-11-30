@@ -8,6 +8,8 @@ import { restoreDoc, withStableIds } from '../history/history';
 import { deskIsUntouchedSample, sampleArrival, sampleLoaded } from '../sample/sample';
 import { carry, idsOk, writeBook } from '../structure/structure';
 import { styleSettle } from '../style/session';
+import { arrivingRefusal } from '../book/notArrived';
+import { allTextArrived } from '../book/store';
 import markup from '../generated/import-markup.json';
 
 /* Step 5 wave 6 (inventory G1, G2): the import — 1.0's own code, on 1.0's state of the open book.
@@ -183,8 +185,30 @@ importEnv.untouched = () => {
   return !!sess && sess.untouched && !!c && !!c.api.sampleState.loaded;
 };
 
+/** Ruling R35b (Task 8): an import session does not open while part of the open book has not arrived in this tab (it
+ *  would read, and write back, the book without that chapter). importBegin throws this, writing nothing; its message —
+ *  also as `userMessage`, which 1.0's handleImportFile says — is the writer's reason (next.notArrivedWait). */
+export class ImportWaits extends Error {
+  readonly userMessage: string;
+  constructor(message: string) {
+    super(message);
+    this.name = 'ImportWaits';
+    this.userMessage = message;
+  }
+}
+
+/** Settles once the desk names a book whose chapters are all here in this tab, or after `ms`. Right after a whole-book
+ *  write the desk still names the book it replaced (closed, its chapters gone with it) until the new book is drawn; a
+ *  chapter on its way from another tab usually arrives within moments. After `ms` the import's own refusal
+ *  (ImportWaits) says why. */
+export async function deskSettled(ms = 3000): Promise<void> {
+  const t0 = Date.now();
+  while (desk.ydoc && !allTextArrived(desk.ydoc) && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 10));
+}
+
 /** Open an import session on the open book (re-entrant: inside one, the same session). Null without a book, a closure
- *  or 1.0's serializeBook. The returned function (once) ends it and writes what changed. */
+ *  or 1.0's serializeBook. Throws ImportWaits while a chapter of the open book has not arrived in this tab. The returned
+ *  function (once) ends it and writes what changed. */
 export function importBegin(): (() => void) | null {
   const c = closureIfLoaded();
   const ydoc = desk.ydoc;
@@ -196,6 +220,8 @@ export function importBegin(): (() => void) | null {
     c.setState(sess.state);
     return once(endOne);
   }
+  const why = ydoc ? arrivingRefusal(ydoc, closureT()) : null;
+  if (why) throw new ImportWaits(why);
   styleSettle(); // a held Style edit is in the book before the import reads it
   const untouched = ydoc ? deskIsUntouchedSample(c, ydoc) : false;
   // no book on this device yet: the desk is 1.0's empty book (an import onto it opens the first book)
@@ -402,19 +428,31 @@ export async function importWire(): Promise<Closure> {
   const v = c.vars;
   const read = v.readImportFile, confirmReplace = v.importConfirmReplace, sandboxed = v.importSandboxed;
   const toVolume = v.manuscriptFileToVolume, expand = v.boxSetExpandPick;
-  // the libraries first; then 1.0's synchronous step, run in an import session (the book is written whole after it)
-  v.readImportFile = (file: unknown) =>
+  // the libraries first; then 1.0's synchronous step, run in an import session (the book is written whole after it).
+  // BEUK:importbusy: 1.0's Import button hands its progress in (`opts.progress`, passed on to 1.0's reader); loading a
+  // library is a stage of its own, and the step answers the whole-book write it started (`importWriting`), so the Import
+  // button's overlay stays until the new book is saved
+  v.readImportFile = (file: unknown, opts?: unknown) =>
     exportEnv.resume(
       (async () => {
         const name = String((file as { name?: unknown } | null)?.name ?? '').toLowerCase();
+        const progress = isRec(opts) && typeof opts.progress === 'function' ? (opts.progress as (stage: string) => void) : null;
+        const needs = name.endsWith('.docx') || name.endsWith('.pdf') || name.endsWith('.epub') || name.endsWith('.odt') || name.endsWith('.zip');
+        if (needs && progress) progress('load');
         if (name.endsWith('.docx')) await loadMammoth();
         else if (name.endsWith('.pdf')) await loadPdfjs(c);
         if (name.endsWith('.epub') || name.endsWith('.docx') || name.endsWith('.odt') || name.endsWith('.zip')) await jszip(); // .odt: 1.0's odtRead (BEUK:docsimport) opens it with JSZip
-        const run = await read(file);
+        const run = await read(file, opts);
         // a whole-book write still in flight (an import before this one): this import waits for its new book, and its
         // confirm then asks over that book (V's ruling 2026-11-04: nothing of the first is lost)
         while (importPending()) await importPending();
-        const wrapped = Object.assign(() => importRun(() => run()), run.raw !== undefined ? { raw: run.raw } : {});
+        await deskSettled();
+        const step = () => {
+          importRun(() => run());
+          const writing = importPending();
+          return writing ? { importWriting: writing } : undefined;
+        };
+        const wrapped = Object.assign(step, run.raw !== undefined ? { raw: run.raw } : {});
         return wrapped;
       })(),
     );

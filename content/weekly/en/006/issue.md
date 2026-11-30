@@ -1,22 +1,23 @@
 ---
 volume: I
-week: 2026-10-26
-banner: The Wide Side Keeps Widening
-bannerDeck: Kobo switches on three more countries — subscription growth an author can actually count, in a week when the biggest store's arithmetic stayed hidden
-lead: wide-side-widening
+week: 2026-08-10
+banner: More Books, Thinner Slices
+bannerDeck: A study of 14,419 self-published titles says AI-assisted books are diluting the market, not just cluttering it
+lead: more-books-thinner-slices
 tagline: The indie publisher's broadsheet
 price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
-weatherPlace: Hobart, Tasmania
-weatherReading: Showers, 15 °C
-weatherNote: observed Oct. 26
+weatherPlace: Istanbul, Türkiye
+weatherReading: Partly cloudy, 28 °C
+weatherNote: just before local noon · brisk north-easterly
 weatherIcon: weather.svg
-formerly: 2
 ---
-## Sources — fetched in full
+## Sources — fetched in full, all published 3 – 7 August 2026
 
-- [Inkfluence AI — Why did my KENP drop? KDP Kindle+ reporting change](https://www.inkfluenceai.com/blog/kdp-kenp-page-reads-drop-kindle-plus-2026)
-- [Inkfluence AI — Self-publishing news roundup (Kobo, GPT-6.1 Terra)](https://www.inkfluenceai.com/blog/self-publishing-news-november-2026)
-- [Good e-Reader — Kobo Plus is now available in Estonia, Lithuania and Slovenia](https://goodereader.com/blog/kobo-ereader-news/kobo-plus-is-now-available-in-estonia-lithuania-and-slovenia)
-- [Publishing Perspectives — Around the Book World (Jerziobuk, Tohan HONYAL)](https://publishingperspectives.com/2026/11/around-the-book-world-monday-november-9-2026/)
-- [Bureau of Meteorology — Hobart daily observations, October 2026 (weather ear)](https://www.bom.gov.au/climate/dwo/202610/html/IDCJDW7021.202610.shtml)
+- [ALLi — News Summary: What the Viral Study of AI in Self-Published Amazon Books Really Sets Out to Do, by Dan Holloway (August 6)](https://selfpublishingadvice.org/ai-in-self-published-amazon-books/)
+- [Publishing Perspectives — U.S. Digital Audiobook Platform Libro.fm Adds Ebooks, by Erin L. Cox (August 7)](https://publishingperspectives.com/2026/08/u-s-digital-audiobook-platform-libro-fm-adds-ebooks/)
+- [Book Riot — Ebooks Are Coming to Libro.fm—With Exciting New Features (August 7)](https://bookriot.com/ebooks-are-coming-to-libro-fm/)
+- [Publishing Perspectives — Legal Battle Over U.S. Copyright Chief Heats Up Again, by Andrew Richard Albanese (August 4)](https://publishingperspectives.com/2026/08/legal-battle-over-u-s-copyright-chief-heats-up-again/)
+- [Nieman Lab — A record-breaking eight Pulitzer awardees disclosed AI use this year, by Andrew Deck (August 3)](https://niemanlab.org/2026/08/a-record-breaking-eight-pulitzer-awardees-disclosed-ai-use-this-year)
+- [ALLi — News Podcast: Literary Agents Update Ethics Rules; Seven-Figure Deal Shelved Over AI Claims; Study Examines AI Books on Amazon, by Dan Holloway (August 7); also the Leader](https://selfpublishingadvice.org/podcast-literary-agents-update-ethics-rules/)
+- [Iowa Environmental Mesonet — METAR archive, Istanbul Airport (LTFM), August 10 (the weather ear: 08:50 UTC report, 11:50 local, scattered cloud, 28 °C, wind 040° at 18 knots; the day’s highest reading)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=LTFM&data=metar&year1=2026&month1=8&day1=10&year2=2026&month2=8&day2=11&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3&report_type=4)

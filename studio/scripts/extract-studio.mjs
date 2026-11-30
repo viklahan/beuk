@@ -610,18 +610,22 @@ export function extractPrintMarkup(html) {
    src/generated/import-markup.json with the mammoth build 1.0 links (same file, same integrity). Fails loudly when 1.0 no
    longer has an anchor. */
 export const IMPORT_SELECTOR = /\.import-summary|(?<![\w-])\.ir-/;
-const IMPORT_ANCHORS = ['.import-summary', '.import-summary .is-head', '.import-summary .is-line', '.ir-reopen', '.ir-modal', '.ir-chips', '.ir-group', '.ir-item', '.ir-ba', '.ir-act', '.ir-actions'];
+const IMPORT_ANCHORS = ['.import-summary', '.import-summary .is-head', '.import-summary .is-line', '.ir-reopen', '.ir-modal', '.ir-chips', '.ir-group', '.ir-item', '.ir-ba', '.ir-act', '.ir-actions',
+  // BEUK:importbusy (2026-11-30): the overlay while the Import button's import runs, and its bar
+  '.ir-busy', '.ir-busy-bar', '.ir-busy-fill'];
 export function extractImportCss(html) {
   const tree = cssTree(headStyle(html));
   const taken = [];
   const hit = (sel) => sel.split(',').some((s) => IMPORT_SELECTOR.test(s));
   for (const node of tree) {
     if (node.kind === 'rule' && hit(node.prelude)) taken.push(node.text.trim());
+    else if (node.kind === 'at' && /^@keyframes irBusySlide\b/.test(node.prelude)) taken.push(node.text.trim()); // BEUK:importbusy — the indeterminate bar's motion
     else if (node.kind === 'group') {
       const kids = node.kids.filter((k) => k.kind === 'rule' && hit(k.prelude)).map((k) => '  ' + k.text.trim());
       if (kids.length) taken.push(node.prelude + ' {\n' + kids.join('\n') + '\n}');
     }
   }
+  if (!taken.some((t) => t.startsWith('@keyframes irBusySlide'))) fail("the import's stylesheet no longer has @keyframes irBusySlide");
   const missing = IMPORT_ANCHORS.filter((a) => !taken.some((t) => t.startsWith(a) || t.includes('\n  ' + a) || t.includes(', ' + a) || t.includes('{ ' + a)));
   if (missing.length) fail(`the import's stylesheet no longer has a rule for: ${missing.join(', ')}`);
   const css =
@@ -640,11 +644,14 @@ export function extractImportMarkup(html) {
   for (const id of ['importSummaryText', 'btnImportSummaryClose']) if (!summary.includes('id="' + id + '"')) fail(`the import summary no longer has #${id}`);
   if (!reopen.includes('id="btnIrReopen"')) fail("the import report's reopen block no longer has #btnIrReopen");
   for (const id of ['irH', 'irFile', 'irSub', 'irBody', 'irUndoAllNote', 'btnIrDismiss', 'btnIrUndoAll', 'btnIrClose', 'btnIrKeep', 'btnIrEvery', 'btnIrBack']) if (!report.includes('id="' + id + '"')) fail(`the import report no longer has #${id}`);
-  if (/<script|\son[a-z]+=/i.test(summary + reopen + report + fi[0])) fail("the import's markup carries a script or a handler attribute: the studio puts it in place as it is");
+  // BEUK:importbusy — the overlay while the Import button's import runs (1.0's handleImportFile draws it, initImport wires it)
+  const busy = divBlock(html, html.indexOf('<div class="ir-busy" id="importBusy" hidden>'), 'the import overlay (#importBusy)');
+  for (const id of ['importBusyTitle', 'importBusyFile', 'importBusyBar', 'importBusyFill', 'importBusyStage', 'importBusyNote', 'btnImportBusyCancel']) if (!busy.includes('id="' + id + '"')) fail(`the import overlay no longer has #${id}`);
+  if (/<script|\son[a-z]+=/i.test(summary + reopen + report + fi[0] + busy)) fail("the import's markup carries a script or a handler attribute: the studio puts it in place as it is");
   // the mammoth build 1.0 links (its .docx reader): the same file, the same integrity
   const mammoth = /<script src="assets\/vendor\/mammoth\.browser\.min\.js" integrity="([^"]+)"><\/script>/.exec(html);
   if (!mammoth) fail('client/index.html no longer links assets/vendor/mammoth.browser.min.js with its integrity');
-  return { summary, reopen, report, fileInput: fi[0], mammothSri: mammoth[1] };
+  return { summary, reopen, report, fileInput: fi[0], busy, mammothSri: mammoth[1] };
 }
 
 /* ---- the shelf's stylesheet and markup (wave 7a) ----

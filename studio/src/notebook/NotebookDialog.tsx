@@ -147,7 +147,8 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
   const a = c.api;
 
   /* ---- writes (1.0's nbTouch → noteBookEdited, here the book through Yjs) ---- */
-  const write = (ns: Note[], fs: ResearchFile[] = files) => writeNotebook(c, ydoc, ns, fs);
+  // against the base of the state the notes and files came from (Task 9): what another tab changed since stays
+  const write = (ns: Note[], fs: ResearchFile[] = files) => writeNotebook(c, ydoc, ns, fs, state);
   /** A note's own fields (never the files it names): the notebook alone is written. */
   const change = (id: string, fn: (n: Note) => void) => {
     const ns = notes.map((n) => {
@@ -189,7 +190,7 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
         list.splice(Math.min(i, list.length), 0, gone);
         // the files only this note named come back with it (1.0 keeps them on the desk while the toast is up)
         const have = new Set(now.research.files.map((f) => f.id));
-        writeNotebook(c, ydoc, list, now.research.files.concat(goneFiles.filter((f) => !have.has(f.id))));
+        writeNotebook(c, ydoc, list, now.research.files.concat(goneFiles.filter((f) => !have.has(f.id))), now);
         setSel(gone.id);
       },
     });
@@ -201,7 +202,7 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
     const now = nbState(c, ydoc);
     const r = addRead(c, now, sel, items, tt);
     if (r.added.length && r.note) {
-      writeNotebook(c, ydoc, r.notes, r.files);
+      writeNotebook(c, ydoc, r.notes, r.files, now);
       setRsOpen(r.added[r.added.length - 1]!.id);
       setSel(r.note.id);
       toast(r.added.length === 1 ? tt('rs.added1', { name: r.added[0]!.name }) : tt('rs.added', { n: a.fmtNum(r.added.length) }), 'Paperclip');
@@ -236,7 +237,7 @@ function NotebookBody({ onClose }: { onClose: () => void }) {
         fl.splice(Math.min(i, fl.length), 0, fileId);
         const ns = now.notebook.notes.map((x) => (x.id === noteId ? { ...x, files: fl } : x));
         const fs = now.research.files.some((x) => x.id === fileId) ? now.research.files : now.research.files.concat([f]);
-        writeNotebook(c, ydoc, ns, fs);
+        writeNotebook(c, ydoc, ns, fs, now);
       },
     });
   };
