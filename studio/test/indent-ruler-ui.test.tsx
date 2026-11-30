@@ -2,8 +2,8 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { Editor } from '@tiptap/core';
-import type * as Y from 'yjs';
-import { exportBook } from '../../src/book/editor/index';
+import * as Y from 'yjs';
+import { bodyDoc, bodyKeyOf, exportBook, getMetaValue, insertSectionsAt, sectionKeys } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
@@ -102,12 +102,28 @@ async function openStudio(book: Rec) {
   return r;
 }
 const page = () => document.getElementById('manuscript') as HTMLElement & { beukEditor?: Editor };
+/** The open book's spine (the editor is bound to the open chapter's body doc, model v3: bodyKeyOf goes back to it). */
 function ydoc(): Y.Doc {
   const collab = page().beukEditor!.extensionManager.extensions.find((x) => x.name === 'collaboration')!;
-  return (collab.options as { fragment: Y.XmlFragment }).fragment.doc!;
+  return bodyKeyOf((collab.options as { fragment: Y.XmlFragment }).fragment.doc!)!.spine;
 }
 const stored = (): Rec => exportBook(ydoc());
-const theme = (): Rec => stored().theme as Rec;
+/** The book's theme as the spine holds it (read directly: a whole-book read waits while a chapter is on its way). */
+const theme = (): Rec => getMetaValue(ydoc(), 'theme') as Rec;
+const toasts = () => Array.from(document.querySelectorAll('#toasts .toast')).map((x) => x.textContent || '');
+/** Another tab adds a chapter at the end: this tab gets the spine's update now and the chapter's body later (main's
+ *  test/model-door-ui.test.tsx). Returns the new section's key and its body's update, to deliver it. */
+function otherTabAddsChapter(y: Y.Doc, section: Rec): { key: string; body: Uint8Array } {
+  const other = new Y.Doc();
+  Y.applyUpdate(other, Y.encodeStateAsUpdate(y));
+  const sent: Uint8Array[] = [];
+  other.on('update', (u: Uint8Array) => sent.push(u));
+  const [key] = insertSectionsAt(other, sectionKeys(other).length, [section]);
+  const body = Y.encodeStateAsUpdate(bodyDoc(other, key!)!);
+  expect(sent).toHaveLength(1);
+  act(() => Y.applyUpdate(y, sent[0]!, 'another tab'));
+  return { key: key!, body };
+}
 const marker = () => document.querySelector('.ir-marker') as HTMLElement;
 const $ = (id: string) => document.getElementById(id) as HTMLSelectElement;
 const key = async (k: string) => {
@@ -202,12 +218,31 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     expect(spy).toHaveBeenCalledWith('1.75em');
     expect(theme().indentDepth).toBe('1.75em');
     expect(stored().activePreset ?? null).toBeNull();
+    // the capture's loss that every pointerup brings (the browser releases it) undoes nothing
+    await act(async () => {
+      fireEvent.lostPointerCapture(marker(), { pointerId: 1 });
+    });
+    await settle();
+    expect(theme().indentDepth).toBe('1.75em');
+    expect(page().style.getPropertyValue('--book-indent')).toBe('1.75em');
     // back to where it stood: the drag cancelled by the system writes nothing
     await pointer('pointerDown', 50);
     await pointer('pointerMove', 50 + 19);
     await act(async () => {
       fireEvent.pointerCancel(marker(), { pointerId: 1 });
     });
+    await settle();
+    expect(theme().indentDepth).toBe('1.75em');
+    expect(page().style.getPropertyValue('--book-indent')).toBe('1.75em');
+    // the capture lost (the element went away, another element took the pointer): the drag ends, nothing written, and
+    // a pointerup that follows writes nothing either
+    await pointer('pointerDown', 50);
+    await pointer('pointerMove', 50 + 19);
+    expect(page().style.getPropertyValue('--book-indent')).toBe('2.75em');
+    await act(async () => {
+      fireEvent.lostPointerCapture(marker(), { pointerId: 1 });
+    });
+    await pointer('pointerUp', 50 + 19);
     await settle();
     expect(theme().indentDepth).toBe('1.75em');
     expect(page().style.getPropertyValue('--book-indent')).toBe('1.75em');
@@ -299,6 +334,37 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     expect(page().hasAttribute('data-first')).toBe(false);
     expect(page().getAttribute('data-para')).toBe('indent');
     expect(page().getAttribute('data-type')).toBe('dedication'); // buildBookCss's .dedication p: every paragraph flush
+  });
+
+  it('a chapter still on its way from another tab: the write is refused, the reason said, the marker back where it was', async () => {
+    await openStudio(BOOK(THEME({ indentDepth: '1.5em' })));
+    const y = ydoc();
+    const far = otherTabAddsChapter(y, { id: 's9', kind: 'body', type: 'chapter', number: '3', title: 'From Afar', content: 'Words typed in the other tab.' });
+    await settle();
+    await key('ArrowRight');
+    await paused();
+    expect(toasts()).toContain(E['next.notArrivedWait']!.replace('{what}', 'From Afar'));
+    expect(marker().getAttribute('aria-valuenow')).toBe('1.5');
+    expect(theme().indentDepth).toBe('1.5em');
+    act(() => Y.applyUpdate(bodyDoc(y, far.key)!, far.body, 'another tab'));
+    await settle();
+    await key('ArrowRight');
+    await paused();
+    expect(theme().indentDepth).toBe('1.75em');
+  });
+
+  it('a Part: its first paragraph is indented, as the book sets it (partDividerHtml: no p.first)', async () => {
+    const book = BOOK(THEME());
+    (book.sections as Rec[]).push({ id: 's3', kind: 'body', type: 'part', number: 'One', title: 'The Coast', content: 'Here the coast begins.\n\nAnd here it goes on.' });
+    await openStudio(book);
+    expect(page().hasAttribute('data-first')).toBe(true); // the chapter first
+    await act(async () => {
+      fireEvent.click(document.querySelector('#structureList .sec-item[data-index="2"]')!);
+    });
+    await waitFor(() => expect(document.querySelector('#manuscript[data-section="2"] .ms-editor')).not.toBeNull());
+    await settle();
+    expect(page().getAttribute('data-type')).toBe('part');
+    expect(page().hasAttribute('data-first')).toBe(false);
   });
 
   it('a right-to-left book: the ruler runs right to left, and the arrow pointing into the line deepens the indent', async () => {

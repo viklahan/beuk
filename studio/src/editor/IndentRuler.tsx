@@ -2,7 +2,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { escKey } from '@book/editor/index.js';
-import { useMeta } from '../book/hooks';
+import { useMeta, useSpine } from '../book/hooks';
+import { arrivingRefusal } from '../book/notArrived';
+import { useToast } from '../shell/Toasts';
 import { useLocale } from '../i18n/LocaleProvider';
 import { styleSettle } from '../style/session';
 import { bookIndent, depthLabel, emDepth, emOf, RULER_MAX_EM, RULER_STEP_EM, setBookIndent, snapEm, stepEm, type Measure } from './indent';
@@ -46,6 +48,8 @@ const px = (v: string | null | undefined, d: number) => {
 
 export function IndentRuler({ page, editor, dir, section, shown }: Props) {
   const { t } = useLocale();
+  const toast = useToast();
+  const spine = useSpine();
   const theme = useMeta('theme');
   const { mode, depth } = bookIndent(theme);
   const block = mode === 'block';
@@ -55,6 +59,9 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
   const now = live ?? depth;
   const body = !section || String(section.get(escKey('kind')) ?? 'body') === 'body';
   const type = section ? String(section.get(escKey('type')) ?? 'chapter') : 'chapter';
+  // buildBookCss's p.first is contentBlocksToHtml's isFirst: a body section, but not a Part (partDividerHtml sets its
+  // text with isFirst false, so a Part's first paragraph is indented in the book)
+  const first = body && type !== 'part';
 
   // the page draws the book's indent (and the one being dragged)
   useLayoutEffect(() => {
@@ -63,7 +70,7 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     el.setAttribute('data-para', mode);
     el.setAttribute('data-type', type);
     el.style.setProperty('--book-indent', now);
-    if (body) el.setAttribute('data-first', '');
+    if (first) el.setAttribute('data-first', '');
     else el.removeAttribute('data-first');
   });
 
@@ -108,7 +115,12 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     }
     setLive(d);
     void setBookIndent(d, paused).then((ok) => {
-      if (!ok) setLive(null);
+      if (ok) return;
+      setLive(null);
+      // refused: said, not a silent snap back. The Style session waits while a chapter's text is on its way from
+      // another tab (the whole book is 1.0's state); the reason is the one every multi-chapter action gives
+      const why = arrivingRefusal(spine, t);
+      if (why) toast(why, 'Info');
     });
   };
 
@@ -152,6 +164,11 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     setLive(null);
   };
 
+  // the capture lost while a drag is still on (the marker went away, or something else took the pointer): the drag ends
+  // as a cancel does, nothing written. The loss that follows every pointerup finds no drag and does nothing.
+  const onLostCapture = (e: PointerEvent<HTMLDivElement>) => {
+    if (drag.current && drag.current.id === e.pointerId) onPointerCancel();
+  };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (block) return;
     const deeper = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -207,6 +224,7 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
+          onLostPointerCapture={onLostCapture}
           onKeyDown={onKeyDown}
           onBlur={() => styleSettle()}
         />
