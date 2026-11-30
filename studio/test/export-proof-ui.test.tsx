@@ -711,21 +711,21 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     }
   });
 
-  it('The Print Interior View in a right-to-left book: the keys follow the DRAWN direction (the view draws its spreads left to right), so → goes on and ← goes back, as in every book', async () => {
+  it("The Print Interior View in a right-to-left book: its spreads are drawn as they print (mirrored) and the arrows turn with them, ← on and → back (V's ruling, 2026-11-30)", async () => {
     const doc = LANTERN();
     (doc.meta as Rec).language = 'ar';
     await printViewOf(doc);
-    // what the reader sees: the spread is drawn left to right in this book too (only an across spread is mirrored),
-    // the lower page on the left (pivSpreadPages: left is the even page, right the odd one after it)
+    // what the reader sees: the spread mirrored as it prints (BEUK:customtrim, pivMirrored), the lower page on the RIGHT
+    // (pivSpreadPages: left is the even page, right the odd one after it; a right-to-left book draws the odd one left)
     expect($('pivSpread').getAttribute('dir')).toBe('ltr');
     expect(exportRun((cc) => String(cc.getState().meta.language))).toBe('ar');
     const N = spreadsAll();
-    await press('ArrowRight', {}, document.body);
+    await press('ArrowLeft', {}, document.body);
     const drawn = Array.from($('pivSpread').querySelectorAll<HTMLElement>(':scope > .piv-page')).map((p) => Number(p.getAttribute('data-page')));
     expect(drawn.length).toBe(2);
-    expect(drawn[0]! < drawn[1]!, 'the next page is drawn to the right').toBe(true);
+    expect(drawn[0]! > drawn[1]!, 'the next page is drawn to the left').toBe(true);
     await press('Home', {}, document.body);
-    for (const [key, want] of [['ArrowRight', 2], ['ArrowRight', 3], ['ArrowLeft', 2], ['PageDown', 3], ['PageUp', 2], ['End', N], ['ArrowRight', N], ['Home', 1], ['ArrowLeft', 1]] as const) {
+    for (const [key, want] of [['ArrowLeft', 2], ['ArrowLeft', 3], ['ArrowRight', 2], ['PageDown', 3], ['PageUp', 2], ['End', N], ['ArrowLeft', N], ['Home', 1], ['ArrowRight', 1]] as const) {
       expect(await press(key, {}, document.body), key).toBe(true);
       expect(spreadNow(), key).toBe(want);
     }

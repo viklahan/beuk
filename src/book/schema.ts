@@ -58,7 +58,8 @@ export const binaryString = z
 export const KNOWN = {
   /** PLATFORM_PRESETS ids, CI:19927-19972. 1.0 accepts any truthy value (CI:50271). */
   exportPlatforms: ['generic', 'kdp', 'apple', 'kobo', 'nook', 'd2d', 'overdrive', 'smashwords', 'tolino', 'scribd', 'googleplay'],
-  /** TRIM_SIZES ids, CI:44430-44454. 1.0 accepts any truthy value (CI:50272). */
+  /** TRIM_SIZES ids, CI:44430-44454. 1.0 accepts any truthy value (CI:50272). Besides these, the writer's own size,
+   *  "custom-<w>x<h><unit>" (BEUK:customtrim, docs/book-format.md "printTrim: the writer's own size"). */
   printTrims: [
     '4.25x7', '5x7', '5x8', '5.06x7.81', '5.25x8', '5.5x8.5', '5.83x8.27', '6x9', '6.14x9.21', '6.69x9.61', '7x10',
     '7.44x9.69', '7.5x9.25', '7x9', '6.63x10.25', '8x10', '8.27x11.69', '8.5x11', '8x8', '8.25x8.25', '8.5x8.5',
