@@ -50,13 +50,15 @@ const DISPLAY_FONTS = literal<{ family: string }[]>('const DISPLAY_FONTS = [', '
 const PRESETS = literal<{ id: string; genre: string; name: string; theme: { bodyFont: string; headFont: string } }[]>('const PRESETS = [', '\n      ];');
 const TRIM_GROUPS = literal<string[]>('const TRIM_GROUPS = [', '];');
 const TRIM_SIZES = literal<{ id: string; label: string; w: number; h: number; group: string; note: string }[]>('const TRIM_SIZES = [', '\n      ];');
+const TRIM_CUSTOM_UNITS = literal<Record<string, number>>('const TRIM_CUSTOM_UNITS = {', '};');
+const TRIM_CUSTOM = new Function(`${slice('const TRIM_CUSTOM_MIN_IN', ';')} return { min: TRIM_CUSTOM_MIN_IN, max: TRIM_CUSTOM_MAX_IN };`)() as { min: number; max: number };
 const SCRIPT_FONTS = literal<Record<string, { family: string; langs: string[] }>>('const SCRIPT_FONTS = {', '\n      };');
 type Trim = { w: number; h: number; avail?: Record<string, boolean> };
 type Range = { w: [number, number]; h: [number, number] };
 type Binding = { trims: Trim[]; custom?: Record<string, Range> };
 const { STORE_RULES, STORE_TRIM_TOL } = new Function(
   `${slice('function storeIsTrim(d) {', '\n      }')}\n${slice('const STORE_TRIM_TOL', 'const STORE_IDS').replace(/const STORE_IDS$/, '')}\nreturn { STORE_RULES, STORE_TRIM_TOL };`,
-)() as { STORE_RULES: Record<'kdp' | 'ingramspark', { bindings: Record<'paperback' | 'hardcover', Binding> }>; STORE_TRIM_TOL: number };
+)() as { STORE_RULES: Record<'kdp' | 'ingramspark', { sources: string[]; inks: { id: string; spine?: number | null }[]; bindings: Record<'paperback' | 'hardcover', Binding> }>; STORE_TRIM_TOL: number };
 
 /** The codes detectLanguageInText (and its Arabic-script and Cyrillic helpers) can return. */
 const DETECTED = new Set(
@@ -179,6 +181,7 @@ test('manifest PRINT: the trims are TRIM_SIZES in its groups, each with the stor
     assert.equal(span(li, 'lf')[0], t.note.replace(/ · IngramSpark$/, ''), `${t.id}: the studio's note (the store is said beside it)`);
     const want: string[] = [];
     if (near(kdp.paperback.trims, t) || near(kdp.hardcover.trims, t)) want.push('KDP');
+    else if (Object.values(kdp.paperback.custom ?? {}).some((r) => fits(r, t))) want.push('KDP custom trim');
     const hit = near(is.paperback.trims, t) ?? near(is.hardcover.trims, t);
     if (hit) {
       const papers = Object.keys(hit.avail ?? {}).filter((k) => hit.avail![k]);
@@ -193,3 +196,23 @@ test('manifest PRINT: the trims are TRIM_SIZES in its groups, each with the stor
   }
   assert.match(html, new RegExp(`<span class="mf-line">${TRIM_SIZES.length} trim sizes`));
 });
+
+test("manifest PRINT: your own size and KDP paperback's custom range are the code's", () => {
+  const units = Object.keys(TRIM_CUSTOM_UNITS);
+  const p = /<p data-custom-trim data-min="([^"]+)" data-max="([^"]+)" data-units="([^"]+)">([^<]+)<\/p>/.exec(card('print'));
+  assert.ok(p, 'the card says what your own size is');
+  assert.deepEqual([Number(p[1]), Number(p[2]), p[3]], [TRIM_CUSTOM.min, TRIM_CUSTOM.max, units.join(' ')]);
+  assert.ok(p[4].includes(`from ${TRIM_CUSTOM.min} to ${TRIM_CUSTOM.max} in on a side`), 'the visible bounds');
+  for (const u of units) assert.ok(new RegExp(`\\b${u}\\b`).test(p[4]), `the visible units name ${u}`);
+  const ranges = Object.values(STORE_RULES.kdp.bindings.paperback.custom ?? {});
+  assert.ok(ranges.length > 0, 'KDP paperback has a custom range in STORE_RULES');
+  for (const r of ranges) assert.deepEqual(r, ranges[0], 'one KDP paperback range for every paper');
+  assert.equal(STORE_RULES.kdp.bindings.hardcover.custom, undefined, 'no KDP hardcover custom range');
+  assert.ok(STORE_RULES.kdp.sources.includes('https://kdp.amazon.com/en_US/help/topic/G201834180'), 'the code cites G201834180');
+  const k = /<p data-kdp-custom data-w="([^"]+)" data-h="([^"]+)">([^<]+)<\/p>/.exec(card('print'));
+  assert.ok(k, "the card states KDP paperback's custom range");
+  const [w, h] = [ranges[0].w, ranges[0].h];
+  assert.deepEqual([k[1], k[2]], [w.join('-'), h.join('-')]);
+  assert.ok(k[3].includes(`${w[0]}–${w[1]} in wide × ${h[0]}–${h[1]} in high`) && k[3].includes('G201834180'), 'the visible range and its source');
+});
+

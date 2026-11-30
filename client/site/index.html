@@ -742,7 +742,7 @@
                 <h4>The cover maker</h4>
                 <p>Seven layouts: Classic Centred, Modern Stacked, Editorial, Banded, Ornate Framed, Minimal and Free.</p>
                 <h4>The print wrap</h4>
-                <p>Back cover, spine and front as one sheet, at the trim size plus 0.125 in of bleed on every side. The spine is arithmetic: page count × the paper's thickness per page — white 0.0025 in, cream 0.0027 in, or the factor your printer publishes. Below 0.5 in the spine carries no text. The sheet's background is the front image, a colour, a gradient or one of seven patterns.</p>
+                <p>Back cover, spine and front as one sheet, at the trim size plus 0.125 in of bleed on every side. The spine is arithmetic: page count × the paper's thickness per page, for white or cream paper or the factor your printer publishes, and Store-ready? checks it against the store's own published formula. Below 0.5 in the spine carries no text. The sheet's background is the front image, a colour, a gradient or one of seven patterns.</p>
                 <p>Hardcover wraps too, case laminate and dust jacket, sized by the formula IngramSpark publishes. With an account, Beuk's server paints the wrap as a PDF or a JPG.</p>
                 <h4>The 3D book</h4>
                 <p>Cover, spine and page block, turned by drag or by the arrow keys — the one at the helm, further on.</p>
@@ -751,11 +751,11 @@
             <details class="mf reveal d1" name="manifest" id="mf-print">
               <summary><span class="stamp amber">PRINT</span><h3>Print-ready interiors</h3><span class="mf-line">24 trim sizes for print-on-demand, paperback or hardback, typeset once and bound for paper as carefully as for screens.</span></summary>
               <div class="mf-card" data-card="print">
-                <p>The studio's 24 trims, in its own four groups. Beside each, the stores whose published size lists carry it, as Beuk's Store-ready? check reads them.</p>
+                <p>The studio's 24 standard trims, in its own four groups, and your own size. Beside each trim, the stores that print it, as Beuk's Store-ready? check reads their published lists: a standard size, or one inside the store's custom-trim range.</p>
                 <h5 class="mf-sub">Pocket &amp; mass-market <span>4</span></h5>
                 <ul class="mf-grid" data-pin="trims" data-group="pocket">
-                <li data-trim="4.25x7" data-stores="IngramSpark"><span class="ln">4.25 × 7 in</span><span class="lf">Mass-market paperback</span><span class="lf mf-st">IngramSpark</span></li>
-                <li data-trim="5x7" data-stores="IngramSpark"><span class="ln">5 × 7 in</span><span class="lf">Small trade</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="4.25x7" data-stores="KDP custom trim|IngramSpark"><span class="ln">4.25 × 7 in</span><span class="lf">Mass-market paperback</span><span class="lf mf-st">KDP custom trim · IngramSpark</span></li>
+                <li data-trim="5x7" data-stores="KDP custom trim|IngramSpark"><span class="ln">5 × 7 in</span><span class="lf">Small trade</span><span class="lf mf-st">KDP custom trim · IngramSpark</span></li>
                 <li data-trim="5x8" data-stores="KDP|IngramSpark"><span class="ln">5 × 8 in</span><span class="lf">Mass-market fiction</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="5.06x7.81" data-stores="KDP|IngramSpark"><span class="ln">5.06 × 7.81 in</span><span class="lf">KDP mass-market</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 </ul>
@@ -763,7 +763,7 @@
                 <ul class="mf-grid" data-pin="trims" data-group="trade">
                 <li data-trim="5.25x8" data-stores="KDP|IngramSpark"><span class="ln">5.25 × 8 in</span><span class="lf">Trade paperback</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="5.5x8.5" data-stores="KDP|IngramSpark"><span class="ln">5.5 × 8.5 in</span><span class="lf">Trade paperback · digest</span><span class="lf mf-st">KDP · IngramSpark</span></li>
-                <li data-trim="5.83x8.27" data-stores="IngramSpark"><span class="ln">5.83 × 8.27 in</span><span class="lf">A5 — the European trade standard</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="5.83x8.27" data-stores="KDP custom trim|IngramSpark"><span class="ln">5.83 × 8.27 in</span><span class="lf">A5 — the European trade standard</span><span class="lf mf-st">KDP custom trim · IngramSpark</span></li>
                 <li data-trim="6x9" data-stores="KDP|IngramSpark"><span class="ln">6 × 9 in</span><span class="lf">Standard trade — fiction &amp; nonfiction</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="6.14x9.21" data-stores="KDP|IngramSpark"><span class="ln">6.14 × 9.21 in</span><span class="lf">Royal — a hardback's proportions</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="6.69x9.61" data-stores="KDP|IngramSpark"><span class="ln">6.69 × 9.61 in</span><span class="lf">Large trade paperback</span><span class="lf mf-st">KDP · IngramSpark</span></li>
@@ -773,21 +773,24 @@
                 <li data-trim="7x10" data-stores="KDP|IngramSpark"><span class="ln">7 × 10 in</span><span class="lf">Workbooks &amp; illustrated books</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="7.44x9.69" data-stores="KDP|IngramSpark"><span class="ln">7.44 × 9.69 in</span><span class="lf">Trade octavo</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="7.5x9.25" data-stores="KDP|IngramSpark"><span class="ln">7.5 × 9.25 in</span><span class="lf">Large trade &amp; workbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
-                <li data-trim="7x9" data-stores="IngramSpark custom trim"><span class="ln">7 × 9 in</span><span class="lf">Workbooks &amp; journals</span><span class="lf mf-st">IngramSpark custom trim</span></li>
-                <li data-trim="6.63x10.25" data-stores="IngramSpark"><span class="ln">6.63 × 10.25 in</span><span class="lf">Graphic novels &amp; comics</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="7x9" data-stores="KDP custom trim|IngramSpark custom trim"><span class="ln">7 × 9 in</span><span class="lf">Workbooks &amp; journals</span><span class="lf mf-st">KDP custom trim · IngramSpark custom trim</span></li>
+                <li data-trim="6.63x10.25" data-stores="KDP custom trim|IngramSpark"><span class="ln">6.63 × 10.25 in</span><span class="lf">Graphic novels &amp; comics</span><span class="lf mf-st">KDP custom trim · IngramSpark</span></li>
                 <li data-trim="8x10" data-stores="KDP|IngramSpark"><span class="ln">8 × 10 in</span><span class="lf">Illustrated books &amp; workbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="8.27x11.69" data-stores="KDP|IngramSpark"><span class="ln">8.27 × 11.69 in</span><span class="lf">A4 — manuals &amp; textbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="8.5x11" data-stores="KDP|IngramSpark"><span class="ln">8.5 × 11 in</span><span class="lf">US Letter — manuals &amp; textbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 </ul>
                 <h5 class="mf-sub">Square &amp; landscape <span>6</span></h5>
                 <ul class="mf-grid" data-pin="trims" data-group="square">
-                <li data-trim="8x8" data-stores="IngramSpark"><span class="ln">8 × 8 in</span><span class="lf">Square — children's &amp; photo books</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="8x8" data-stores="KDP custom trim|IngramSpark"><span class="ln">8 × 8 in</span><span class="lf">Square — children's &amp; photo books</span><span class="lf mf-st">KDP custom trim · IngramSpark</span></li>
                 <li data-trim="8.25x8.25" data-stores="KDP|IngramSpark custom trim"><span class="ln">8.25 × 8.25 in</span><span class="lf">Square — children's &amp; photo books</span><span class="lf mf-st">KDP · IngramSpark custom trim</span></li>
                 <li data-trim="8.5x8.5" data-stores="KDP|IngramSpark"><span class="ln">8.5 × 8.5 in</span><span class="lf">Square — photo &amp; gift books</span><span class="lf mf-st">KDP · IngramSpark</span></li>
                 <li data-trim="8.25x6" data-stores="KDP|IngramSpark custom trim"><span class="ln">8.25 × 6 in</span><span class="lf">Landscape — children's &amp; photo books</span><span class="lf mf-st">KDP · IngramSpark custom trim</span></li>
                 <li data-trim="10x8" data-stores=""><span class="ln">10 × 8 in</span><span class="lf">Landscape — photo &amp; children's books</span><span class="lf mf-st">Not a standard KDP or IngramSpark size</span></li>
                 <li data-trim="11x8.5" data-stores="IngramSpark, premium colour only"><span class="ln">11 × 8.5 in</span><span class="lf">Landscape — photo books &amp; portfolios</span><span class="lf mf-st">IngramSpark, premium colour only</span></li>
                 </ul>
+                <h4>Your own size</h4>
+                <p data-custom-trim data-min="2" data-max="24" data-units="in mm cm">Any width × height from 2 to 24 in on a side, typed in in, mm or cm, and kept in the unit you typed. A size that is one of the 24 becomes that trim. Store-ready? then says, store by store, whether it prints: a standard size, inside the store's custom-trim range for the paper, or not.</p>
+                <p data-kdp-custom data-w="4-8.5" data-h="6-11.69">KDP paperback's custom range: 4–8.5 in wide × 6–11.69 in high, for every paper, as KDP's Set Trim Size, Bleed, and Margins page (G201834180) gives it. KDP publishes no custom range for hardcover. IngramSpark's custom ranges depend on the paper and the binding.</p>
                 <h4>Before it goes to the printer</h4>
                 <p>Store-ready? checks the book against KDP's or IngramSpark's own published print rules: trim, page count, margins, picture resolution, bleed, fonts, PDF/X, and the cover wrap's spine, barcode area and artwork. Nothing shows as passed unless it was checked. With an account, Beuk's server makes the print-ready PDF and converts the interior to PDF/X-1a.</p>
               </div>
