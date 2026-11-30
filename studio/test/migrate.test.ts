@@ -1261,3 +1261,40 @@ describe('final fix: R61 — a replace keeps the older build’s copy and the R2
     await waitFor(() => expect(toastTexts().some((x) => x.includes(t('local.movedEditedOld')))).toBe(true), { timeout: 20_000 });
   });
 });
+
+/* ---- final fix wave: ruling R62 in the studio (the writer is told) ---- */
+
+describe('final fix: R62 in the studio — a chapter whose text never reached this device', { timeout: 120_000 }, () => {
+  beforeAll(async () => {
+    await loadClosure();
+    setClosureT(t);
+    setClosureLang('en');
+  });
+
+  it('the book opens, the chapter is empty and writable, and a toast names it (next.neverStored); the export works', async () => {
+    const a = await importToDevice(small());
+    const key = bodyEntries(a.ydoc)[1]![0];
+    const name = bodyDbName(a.id, a.epoch, key);
+    await a.close();
+    await new Promise<void>((res) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = () => res(); });
+    localStorage.setItem('beuk.tour.v1', 'done');
+    resetSidePrefsCache();
+    styleReset();
+    exportReset();
+    render(createElement(LocaleProvider, { initial: 'en', children: createElement(App) }));
+    const said = t('next.neverStored', { what: 'Two' });
+    expect(said).toBe('This device never stored the text of: Two. Opened here as empty; if another tab still holds that text, it is merged in, never replaced.');
+    await waitFor(() => expect(toastTexts().some((x) => x.includes(said))).toBe(true), { timeout: 20_000 });
+    const b = bookOf(desk.ydoc)!;
+    expect(b.missingBodies()).toEqual([]);
+    const e = b.export();
+    expect((e.sections as Rec[])[1]!.content).toBe('');
+    expect((e.sections as Rec[])[0]!.content).toBe((small().sections as Rec[])[0]!.content);
+    // the chapter opens for writing: its editor, not the not-arrived note
+    await act(async () => {
+      fireEvent.click(document.querySelector('#structureList .sec-item[data-index="1"]')!);
+    });
+    await waitFor(() => expect(document.querySelector('#manuscript[data-section="1"] .ms-editor')).not.toBeNull(), { timeout: 20_000 });
+    expect(document.getElementById('bodyNotArrived')).toBeNull();
+  });
+});

@@ -2,11 +2,11 @@ import * as Y from 'yjs';
 import { IndexeddbPersistence, clearDocument, storeState } from 'y-indexeddb';
 import {
   BLOB_ORIGIN, BLOBS, BookExportError, LAYOUT, META, MISSING, MODEL, PIC_REF, attachBody, bodyDoc, bodyEntries, collectBlobs, detachBody, exportBook,
-  fromStored, getMetaValue, importBook, isBodyKnown, isPicRef, keepReferencedBlobs, observeSections, onBodyAttached, sectionByKey,
+  fromStored, getMetaValue, importBook, isBodyKnown, isPicRef, keepReferencedBlobs, markBodyKnown, observeSections, onBodyAttached, sectionByKey,
   sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
-import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, settleAndOpen, type BlockedOutcome } from './migrate';
+import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, type BlockedOutcome } from './migrate';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -632,6 +632,52 @@ export class OpenBook {
   onWrite(f: (err: unknown) => void): () => void {
     this.writeListeners.add(f);
     return () => this.writeListeners.delete(f);
+  }
+
+  /** Ruling R62, the escape hatch for a chapter whose text never reached this device's storage (the window: a new
+   *  chapter's spine write committed before its body's database did, and the tab died between; a split's moved text
+   *  the same). For each section whose body has not arrived here, when all three hold:
+   *  - its device database holds no update that carries anything (y-indexeddb's own open writes only an empty doc's
+   *    state there), and the body here holds nothing either;
+   *  - and no other tab answers the presence ping on this generation's channel (migrate.ts aloneOnGeneration, `ms`),
+   *  the chapter is marked arrived as an empty chapter: its creation marker is written here (bodies.ts markBodyKnown),
+   *  the only write. Each is read again after the ping. Text that arrives later (a woken tab's body, over the channel
+   *  or in the database) still merges in: the marker is outside the text. Returns the sections marked, in book order
+   *  (empty: none), for the writer to be told (next.neverStored). */
+  async settleNeverStored(ms = 400): Promise<SectionGap[]> {
+    const gone = (): boolean => this.closed || this.stale;
+    if (gone() || !this.missingBodies().length) return [];
+    try {
+      await this.whenSynced();
+    } catch {
+      return []; // a body's database refused: it is not known to hold nothing
+    }
+    const nothing = (d: Y.Doc): boolean => d.store.clients.size === 0 && !d.store.pendingStructs && !d.store.pendingDs;
+    const neverStored = async (key: string): Promise<boolean> => {
+      const d = bodyDoc(this.ydoc, key);
+      if (!d || isBodyKnown(d) || !nothing(d)) return false;
+      const stored = await readStoredDoc(bodyDbName(this.id, this.epoch, key));
+      try {
+        return !stored || nothing(stored);
+      } finally {
+        stored?.destroy();
+      }
+    };
+    const candidates: string[] = [];
+    for (const k of this.missingBodies()) if (await neverStored(k)) candidates.push(k);
+    if (!candidates.length || gone()) return [];
+    if (!(await aloneOnGeneration(dbNameFor(this.id, this.epoch), ms, this))) return [];
+    const out: SectionGap[] = [];
+    for (const g of arrivalGaps(this.ydoc)?.sections ?? []) {
+      if (!candidates.includes(g.key)) continue;
+      const still = await neverStored(g.key); // read again: arrived or stored while the ping waited
+      if (gone()) break;
+      if (!still) continue;
+      markBodyKnown(bodyDoc(this.ydoc, g.key)!);
+      out.push(g);
+    }
+    if (out.length) this.checkReady();
+    return out;
   }
 
   /** The keys of the sections whose text has not arrived on this tab, in book order (empty: the book is whole). */

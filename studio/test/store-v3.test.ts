@@ -611,3 +611,139 @@ describe('the v3 device store', () => {
     });
   });
 });
+
+/* ---- final fix wave: ruling R62 (a chapter whose text never reached this device's storage) ---- */
+
+/* The window: a new chapter's spine write commits before its body's database does, and the tab dies in between (or a
+   split's moved text). On the next open the spine names a section whose body never arrives. R62's escape hatch: when
+   that body has not arrived, its device database holds nothing (only y-indexeddb's own open-time writes of an empty
+   doc), and no other tab answers the presence ping, the chapter is marked arrived as an empty chapter (its creation
+   marker written here), and the writer is told. Text that arrives later still merges in: the hatch writes only the
+   marker, never the fragment. */
+
+/** Delete one database outright. */
+const dropDb = (name: string): Promise<void> =>
+  new Promise<void>((res) => {
+    const q = indexedDB.deleteDatabase(name);
+    q.onsuccess = q.onerror = q.onblocked = () => res();
+  });
+/** Write `doc`'s whole state into database `name` as y-indexeddb would (its open-time write), committed. */
+async function storeInto(name: string, doc: Y.Doc): Promise<void> {
+  const p = new IndexeddbPersistence(name, doc);
+  await p.whenSynced;
+  const db = await p._db;
+  await new Promise<void>((res, rej) => {
+    const tx = db.transaction(['updates'], 'readwrite');
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+  await p.destroy();
+}
+/** A stored book whose second chapter's body never reached the device: imported, closed, that body's database gone
+ *  (`emptyDb`: re-made holding only an empty doc's state, as a database created and never written). Returns the book's
+ *  id, the key, and the body as its creator held it (its creator's update: what a woken tab still holds). */
+async function crashWindow(emptyDb: boolean): Promise<{ id: string; key: string; creator: Uint8Array }> {
+  const a = await importToDevice(book());
+  const key = bodyKeys(a)[1]!;
+  const creator = Y.encodeStateAsUpdate(bodyDoc(a.ydoc, key)!);
+  const name = bodyDbName(a.id, a.epoch, key);
+  await a.close();
+  await dropDb(name);
+  if (emptyDb) await storeInto(name, new Y.Doc());
+  return { id: a.id, key, creator };
+}
+
+describe('final fix: R62 — a chapter whose text never reached this device', () => {
+  for (const emptyDb of [false, true]) {
+    it(`the hatch fires (body database ${emptyDb ? 'created and never written' : 'never created'}): the chapter is arrived and empty, the export works, the writer's section is named`, async () => {
+      const { id, key } = await crashWindow(emptyDb);
+      const b = track(await openStoredBook(id));
+      expect(b.missingBodies()).toEqual([key]);
+      expect(() => b.export()).toThrow(BookNotArrivedError);
+      const marked = await b.settleNeverStored();
+      expect(marked).toEqual([{ index: 1, key, id: 'c2', title: 'Two' }]);
+      expect(b.missingBodies()).toEqual([]);
+      expect(isBodyKnown(bodyDoc(b.ydoc, key)!)).toBe(true);
+      const e = b.export();
+      expect(sectionsOf(e)[1]!.content).toBe('');
+      expect(sectionsOf(e)[0]!.content).toBe(START);
+      // asked again: nothing more to mark
+      expect(await b.settleNeverStored()).toEqual([]);
+    });
+  }
+
+  it('text arriving later from a woken tab still merges in: over the channel, and in the device database (the next open)', async () => {
+    const { id, key, creator } = await crashWindow(true);
+    const b = track(await openStoredBook(id));
+    expect(await b.settleNeverStored()).toHaveLength(1);
+    // the woken tab sends its body (its answer to a hello: the whole doc)
+    rawChannel(b).postMessage({ d: key, u: creator });
+    await until(() => sectionsOf(b.export())[1]!.content === 'Second chapter text.', 'the woken tab’s text');
+    // and its own late write reaches the shared database: a fresh open reads both, the text merged with the marker
+    const name = bodyDbName(b.id, b.epoch, key);
+    await b.close();
+    open.splice(open.indexOf(b), 1);
+    const late = new Y.Doc();
+    Y.applyUpdate(late, creator);
+    await storeInto(name, late);
+    const again = track(await openStoredBook(id));
+    expect(again.missingBodies()).toEqual([]);
+    expect(sectionsOf(again.export())[1]!.content).toBe('Second chapter text.');
+
+    // a woken tab's text reaching a book that is still open and never got it over the channel: merged on the next open
+    const second = await crashWindow(false);
+    const c = track(await openStoredBook(second.id));
+    expect(await c.settleNeverStored()).toHaveLength(1);
+    const cName = bodyDbName(c.id, c.epoch, second.key);
+    const w = new Y.Doc();
+    Y.applyUpdate(w, second.creator);
+    await storeInto(cName, w);
+    await c.close();
+    open.splice(open.indexOf(c), 1);
+    const c2 = track(await openStoredBook(second.id));
+    expect(sectionsOf(c2.export())[1]!.content).toBe('Second chapter text.');
+  });
+
+  it('the hatch does not fire when the body database holds updates (another writer’s paragraph, no creator’s marker)', async () => {
+    const { id, key } = await crashWindow(false);
+    const reg = readRegistry().books.find((x) => x.id === id)!;
+    const stray = new Y.Doc();
+    stray.getXmlFragment('body').insert(0, [paragraph('A stray paragraph.')]);
+    await storeInto(bodyDbName(id, reg.epoch, key), stray);
+    const b = track(await openStoredBook(id));
+    expect(b.missingBodies()).toEqual([key]);
+    expect(await b.settleNeverStored()).toEqual([]);
+    expect(b.missingBodies()).toEqual([key]);
+    expect(isBodyKnown(bodyDoc(b.ydoc, key)!)).toBe(false);
+    expect(() => b.export()).toThrow(BookNotArrivedError);
+  });
+
+  it('the hatch does not fire when the body database holds updates this tab has not loaded (a woken tab’s late write after this open)', async () => {
+    const { id, key, creator } = await crashWindow(true);
+    const b = track(await openStoredBook(id));
+    expect(b.missingBodies()).toEqual([key]);
+    const late = new Y.Doc();
+    Y.applyUpdate(late, creator);
+    await storeInto(bodyDbName(b.id, b.epoch, key), late); // the doc here still holds nothing
+    expect(bodyDoc(b.ydoc, key)!.store.clients.size).toBe(0);
+    expect(await b.settleNeverStored()).toEqual([]);
+    expect(b.missingBodies()).toEqual([key]);
+    expect(() => b.export()).toThrow(BookNotArrivedError);
+    // the next open reads it: the chapter's own text
+    await b.close();
+    open.splice(open.indexOf(b), 1);
+    const again = track(await openStoredBook(id));
+    expect(sectionsOf(again.export())[1]!.content).toBe('Second chapter text.');
+  });
+
+  it('the hatch does not fire when another tab answers the presence ping', async () => {
+    const { id, key } = await crashWindow(true);
+    const b = track(await openStoredBook(id));
+    const other = track(await openStoredBook(id)); // another tab on the same generation
+    expect(other.epoch).toBe(b.epoch);
+    expect(await b.settleNeverStored()).toEqual([]);
+    expect(b.missingBodies()).toEqual([key]);
+    expect(isBodyKnown(bodyDoc(b.ydoc, key)!)).toBe(false);
+    expect(() => b.export()).toThrow(BookNotArrivedError);
+  });
+});

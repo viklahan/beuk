@@ -15,7 +15,10 @@ import * as Y from 'yjs';
 
    "Known" (arrived) means the body doc holds its creation marker (ruling R21): the root map BODY_MADE, key "made",
    value true, written by the body's creator in the same transaction as its first text (insertSectionsAt, which
-   importBook uses), and never written by anyone else. It travels inside the doc (with its updates, its stored state,
+   importBook uses), and by no one else, with one exception: the device store's escape hatch for a chapter whose text
+   never reached the device's storage (studio store.ts OpenBook.settleNeverStored, ruling R62: its body database holds
+   nothing and no other tab answers) writes the marker alone, so the chapter opens as an empty chapter, and the writer
+   is told. It travels inside the doc (with its updates, its stored state,
    encodeBookState), so whichever way a body reaches a tab, it is known exactly when its creator's write has arrived
    with it. Never by content: another writer's stray paragraph in a body that has not arrived does not make it the
    chapter's text. An export refuses a section whose body is not known, so a chapter whose text has not arrived is
@@ -99,8 +102,10 @@ export function onBodyAttached(spine: Y.Doc, fn: (key: string, doc: Y.Doc) => vo
   };
 }
 
-/** Write the body's creation marker (ruling R21). ONLY the body's creator calls it, in the transaction that writes the
- *  body's first text (insertSectionsAt). A doc that holds the marker already is left as it is (no write). */
+/** Write the body's creation marker (ruling R21). Only the body's creator calls it, in the transaction that writes the
+ *  body's first text (insertSectionsAt); the one exception is the device store's R62 escape hatch (a chapter whose text
+ *  never reached the device's storage, marked arrived as an empty chapter). A doc that holds the marker already is left
+ *  as it is (no write). */
 export function markBodyKnown(doc: Y.Doc): void {
   const m = doc.getMap<unknown>(BODY_MADE);
   if (m.get(MADE) !== true) m.set(MADE, true);

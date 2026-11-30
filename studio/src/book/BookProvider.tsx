@@ -16,7 +16,7 @@ import { carryLegacyLink, readLegacyBook, type LegacyLink } from './legacy10';
 import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
-import { arrivingRefusal, notArrivedWhat, notArrivedText } from './notArrived';
+import { arrivingRefusal, gapsWhat, notArrivedWhat, notArrivedText } from './notArrived';
 import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
@@ -53,7 +53,12 @@ import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedU
 
    After a book opens (and on focus): if its old copy, kept for an older
    build, was edited after the move (migrate.ts changedOldCopy, ruling R23),
-   a toast says so and offers that copy as a file. Never merged. */
+   a toast says so and offers that copy as a file. Never merged.
+
+   After a book opens: a chapter whose text never reached this device's
+   storage (its body's database holds nothing, and no other tab answers) is
+   marked arrived as an empty chapter by the store (OpenBook.settleNeverStored,
+   ruling R62), and a toast names it (next.neverStored). */
 
 export type Phase = 'starting' | 'empty' | 'open';
 /** Wave 5a, round 2 — 1.0's BEUK:local status, as far as 2.0's store knows it:
@@ -378,6 +383,18 @@ export function BookProvider({ children }: { children: ReactNode }) {
       alive = false;
       window.removeEventListener('focus', check);
     };
+  }, [book, toast, t]);
+
+  // R62: a chapter whose text never reached this device's storage, marked arrived as an empty chapter by the store
+  // (its body's database holds nothing, and no other tab answered): the writer is told which (next.neverStored)
+  useEffect(() => {
+    if (!book) return;
+    void book
+      .settleNeverStored()
+      .then((g) => {
+        if (g.length && current.current === book) toast(t('next.neverStored', { what: gapsWhat({ sections: g, pictures: [] }, t) }), 'TriangleAlert');
+      })
+      .catch(() => undefined);
   }, [book, toast, t]);
 
   useEffect(() => () => void current.current?.close(), []);
