@@ -1,0 +1,220 @@
+{
+  "note": "BEUK:looks — every page and email Beuk serves, with the look it wears TODAY (2026-11-28, on feat/arc-house-style df84797: /privacy and /terms moved to the site). This is a record of what is, not a wish list: a page on an older look stays classified as that look until V decides it moves (see .superpowers/look-audit/ for the audit), and then the page and this ledger change together. tests/page-looks.test.ts derives the routes from the app's own router, the static pages from client/, the Caddy rewrites from the Caddyfile and the email kinds from the `email-kind:` markers, so a new page or email fails until it is classified here with a reason. Never edit an entry to make a red go away without changing what the page actually serves.",
+  "looks": {
+    "site": {
+      "what": "The public site's shell: the landing page's tokens in client/site/site.css, the self-hosted site faces, the top bar and footer. Light only.",
+      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css\"", "<header class=\"topbar\""],
+      "forbids": ["/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/help/static/help\\.", "/account/account\\.css"]
+    },
+    "site-landing": {
+      "what": "The landing page: the site's top bar and faces, with its own inline copy of the site's tokens (client/site/site.css says the landing keeps it, so site.css can never change the front page). The guard checks the inline :root block equals site.css's.",
+      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "<header class=\"topbar\"", ":root\\{"],
+      "forbids": ["/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/help/static/help\\."],
+      "tokensEqual": "client/site/site.css"
+    },
+    "site-reader": {
+      "what": "ARC reader pages (src/arc/pages.ts): the site's tokens and faces (site.css, fonts-site.css) under a nonce'd page style, the Beuk mark not linked, no top bar and no marketing. Light only.",
+      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css\"", "<main class=\"arc\">", "<style nonce=\""],
+      "forbids": ["<header class=\"topbar\"", "/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/help/static/help\\."]
+    },
+    "help": {
+      "what": "Help's own chrome (src/help/render.ts chrome): client/help/help.css by its content hash, fonts.css + fonts-help.css, the Help header, Paper with a Candlelight night version (the studio's saved choice).",
+      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/static/help\\.[0-9a-f]+\\.css\"", "<body class=\"help\">", "/help/static/theme\\.[0-9a-f]+\\.js"],
+      "forbids": ["href=\"/site/site\\.css\"", "/help/warmth\\.css"]
+    },
+    "warmth": {
+      "what": "The older warmth chrome (src/warmth/pages.ts pageChrome, and the static pages under client/thanks, client/support, client/reset): /help/warmth.css + fonts.css + fonts-help.css, the .site-head header. Light only.",
+      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css\"", "<header class=\"site-head\">"],
+      "forbids": ["href=\"/site/site\\.css\"", "/account/account\\.css", "/help/static/help\\."]
+    },
+    "account": {
+      "what": "The account portal (src/account/page.ts portalChrome): the warmth chrome plus /account/account.css. Light only.",
+      "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css\"", "href=\"/account/account\\.css\"", "<header class=\"site-head\">"],
+      "forbids": ["href=\"/site/site\\.css\""]
+    },
+    "share-reader": {
+      "what": "The beta readers' page (src/shares/reader.ts shell): /help/warmth.css plus the reader's own nonce'd style, no site header, no web fonts of its own.",
+      "requires": ["href=\"/help/warmth\\.css\"", "<style nonce=\"", "<footer class=\"site-foot\">"],
+      "forbids": ["href=\"/site/site\\.css\"", "<header class=\"site-head\">", "<header class=\"topbar\""]
+    },
+    "oauth": {
+      "what": "The MCP connector's sign-in / consent / error pages (src/oauth/pages.ts page): one inline style of its own (system-ui, its own palette, a green button), no stylesheet, follows the OS dark setting.",
+      "requires": ["<style>", "prefers-color-scheme: dark"],
+      "forbids": ["rel=\"stylesheet\""]
+    },
+    "invite-admin": {
+      "what": "The owner's invite sender (src/routes/invite.ts invitePage): one inline style that copies the site's tokens, no stylesheet. Light only.",
+      "requires": ["<style>", "--bg:#f8f4e9"],
+      "forbids": ["rel=\"stylesheet\""]
+    },
+    "studio": {
+      "what": "Beuk 2.0, the React studio (studio/ built to client/next/, not committed). Its colours are tokens only (studio/test/look.test.ts); Paper and Candlelight.",
+      "requires": ["href=\"/studio/assets/index-[^\"]+\\.css\"", "/assets/fonts/fonts\\.css", "candlelight"],
+      "forbids": ["href=\"/site/site\\.css\"", "/help/warmth\\.css"]
+    },
+    "studio-1.0": {
+      "what": "Beuk 1.0's single page (client/index.html), retired 2026-11-20; served at /studio only under STUDIO_CLASSIC, and still the source of the strings and import code 2.0 lifts at build time.",
+      "requires": ["const UI_STRINGS = \\{", "candlelight"],
+      "forbids": []
+    },
+    "house-email": {
+      "what": "The email house style (src/email/invite.ts, src/arc/emails.ts): the site's cream, card, teal and gold as inline styles in tables, Georgia/Arial (email clients load no web fonts). Light only.",
+      "requires": ["background:#f8f4e9", "#fffdf4", "#c99b3f", "role=\"presentation\""],
+      "forbids": ["#f6f1e7", "#7a3e12"]
+    },
+    "account-email": {
+      "what": "The account email layout (src/email/layout.ts renderEmail): one centred Georgia column on its own warmer paper (#f6f1e7 / #fbf8f1, ink #2b2420, links #7a3e12) — not the site's tokens. Light only.",
+      "requires": ["background:#f6f1e7;", "background:#fbf8f1;", "color:#6b625a;"],
+      "forbids": ["role=\"presentation\""]
+    },
+    "bare-email": {
+      "what": "An HTML part with no layout at all: a few <p> elements, no document, no colours but one grey note.",
+      "requires": ["^<p>"],
+      "forbids": ["<!doctype", "<body", "background:"]
+    },
+    "text-only": {
+      "what": "No HTML part: the message is plain text only.",
+      "requires": [],
+      "forbids": []
+    },
+    "not-a-page": {
+      "what": "Not a page: a stylesheet, script, picture, download, redirect, robots.txt/sitemap.xml or a JSON answer. When a sample is given, the guard checks its answer is not HTML.",
+      "requires": [],
+      "forbids": []
+    },
+    "writer-content": {
+      "what": "The writer's own book (an HTML export they made), served back as they made it: not a Beuk page, never given a Beuk look.",
+      "requires": [],
+      "forbids": []
+    }
+  },
+  "pages": {
+    "GET /authorize": { "look": "oauth", "samples": [{ "path": "/authorize?response_type=code", "status": 400 }], "reason": "The MCP connector's sign-in, consent and refusal pages; English-only and on their own look since 2026-11-05." },
+    "POST /authorize/decision": { "look": "oauth", "samples": [{ "path": "/authorize/decision", "method": "POST", "form": {}, "status": 400 }], "reason": "The consent form's answer: the refusal page, or the page that returns to the app." },
+    "GET /.well-known/oauth-authorization-server": { "look": "not-a-page", "samples": [{ "path": "/.well-known/oauth-authorization-server", "status": 200 }], "reason": "RFC 8414 metadata (JSON)." },
+    "GET /.well-known/oauth-authorization-server/*": { "look": "not-a-page", "reason": "RFC 8414 metadata for a path-scoped issuer (JSON)." },
+    "GET /.well-known/oauth-protected-resource": { "look": "not-a-page", "samples": [{ "path": "/.well-known/oauth-protected-resource", "status": 200 }], "reason": "RFC 9728 metadata (JSON)." },
+    "GET /.well-known/oauth-protected-resource/*": { "look": "not-a-page", "reason": "RFC 9728 metadata for a path-scoped resource (JSON)." },
+
+    "GET /read/:token": { "look": "share-reader", "samples": [{ "path": "/read/{shareToken}", "status": 200 }, { "path": "/read/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "status": 404 }], "reason": "The beta readers' reading copy (and its gone / not-found pages), on warmth.css with its own style; readers with no account see it." },
+    "GET /read/:token/img/:imageId": { "look": "not-a-page", "reason": "A picture from the shared book." },
+    "GET /read/:token/comments": { "look": "not-a-page", "reason": "The reader's comments (JSON)." },
+    "POST /read/:token/comments": { "look": "not-a-page", "reason": "Posting a comment (JSON)." },
+
+    "GET /arc/r/:token": { "look": "site-reader", "samples": [{ "path": "/arc/r/{copyToken}", "status": 200 }], "reason": "A claimed ARC reader's copy page; moved to the site's tokens on 2026-11-28 (a38b1c4)." },
+    "HEAD /arc/r/:token/epub": { "look": "not-a-page", "reason": "The download's headers only." },
+    "GET /arc/r/:token/epub": { "look": "not-a-page", "reason": "The stamped EPUB. A refused download answers the copy page (renderCopyPage), the same shell GET /arc/r/:token checks; the 200 itself is the book." },
+    "GET /arc/m/:mailToken/:action": { "look": "site-reader", "samples": [{ "path": "/arc/m/{mailToken}/stop", "status": 200 }, { "path": "/arc/m/{mailToken}/not-me", "status": 200 }], "reason": "The page behind a reader email's Not me / Stop link: one button." },
+    "POST /arc/m/:mailToken/:action": { "look": "site-reader", "samples": [{ "path": "/arc/m/{mailToken}/stop", "method": "POST", "form": {}, "status": 400 }], "reason": "The button's answer (done / unavailable / the button page again)." },
+    "GET /arc/:signup": { "look": "site-reader", "samples": [{ "path": "/arc/{signup}", "status": 200 }, { "path": "/arc/AAAAAAAAAAAAAAAAAAAAAAAA", "status": 404 }], "reason": "The ARC claim page (and the closed / unknown pages)." },
+    "POST /arc/:signup": { "look": "site-reader", "samples": [{ "path": "/arc/{signup}", "method": "POST", "form": { "name": "", "email": "" }, "status": 400 }], "reason": "A claim: a 303 to the code page, or the claim page again with the reason." },
+    "GET /arc/:signup/check": { "look": "site-reader", "samples": [{ "path": "/arc/{signup}/check?r={codeRef}", "status": 200 }], "reason": "The code page." },
+    "POST /arc/:signup/check": { "look": "site-reader", "samples": [{ "path": "/arc/{signup}/check", "method": "POST", "form": { "r": "no-such-ref", "code": "000000" }, "status": 404 }], "reason": "A code: a 303 to the copy page, the waiting page, or the code page with the reason (the sample: a ref that names no claim, the code page's 404)." },
+    "GET /arc/:signup/cover": { "look": "not-a-page", "reason": "The campaign's cover picture." },
+
+    "GET /help/static/:file": { "look": "not-a-page", "reason": "Help's own content-hashed help.css / help.js / theme.js / lighthouse.js." },
+    "GET /help": { "look": "help", "samples": [{ "path": "/help", "status": 200 }], "reason": "Help's home, in Help's own chrome." },
+    "GET /help/": { "look": "help", "samples": [{ "path": "/help/", "status": 200 }], "reason": "Help's home, in Help's own chrome." },
+    "GET /help/index.html": { "look": "not-a-page", "reason": "301 to /help/ (the pre-H1 static address)." },
+    "GET /help/errors": { "look": "help", "samples": [{ "path": "/help/errors", "status": 200 }], "reason": "The error dictionary." },
+    "GET /help/errors/": { "look": "help", "samples": [{ "path": "/help/errors/", "status": 200 }], "reason": "The error dictionary." },
+    "GET /help/errors/:code": { "look": "help", "samples": [{ "path": "/help/errors/{errorCode}", "status": 200 }, { "path": "/help/errors/NO-SUCH-CODE", "status": 404 }], "reason": "One error-dictionary entry (and Help's not-found page)." },
+    "GET /help/search": { "look": "help", "samples": [{ "path": "/help/search?q=cover", "status": 200 }], "reason": "Server-rendered search results." },
+    "POST /help/search": { "look": "help", "samples": [{ "path": "/help/search", "method": "POST", "form": { "q": "cover" }, "status": 200 }], "reason": "The search form's post (a pasted report can be longer than a URL)." },
+    "GET /help/:page": { "look": "help", "samples": [{ "path": "/help/{guide}", "status": 200 }, { "path": "/help/no-such-guide", "status": 404 }], "reason": "One guide (content/help/guides/<slug>.md); English only today." },
+
+    "GET /school/weekly": { "look": "site", "samples": [{ "path": "/school/weekly", "status": 200 }], "reason": "Beuk Weekly's stand: the site shell plus school.css, fonts-weekly.css and weekly.css." },
+    "GET /school/weekly/:n": { "look": "site", "samples": [{ "path": "/school/weekly/{issue}", "status": 200 }], "reason": "One Weekly issue." },
+    "GET /school/weekly/:n/img/:file": { "look": "not-a-page", "reason": "A Weekly picture." },
+    "GET /school/weekly/:n/:story": { "look": "site", "samples": [{ "path": "/school/weekly/{issue}/{story}", "status": 200 }], "reason": "A Weekly story with a page of its own." },
+    "GET /school/bowmarket": { "look": "site", "samples": [{ "path": "/school/bowmarket", "status": 200 }], "reason": "Bowmarket: the site shell plus school.css and bowmarket.css." },
+    "GET /school/bowmarket/img/:file": { "look": "not-a-page", "reason": "A Bowmarket picture." },
+    "GET /school/bowmarket/:slug": { "look": "site", "samples": [{ "path": "/school/bowmarket/{bow}", "status": 200 }], "reason": "One Bowmarket book." },
+    "GET /school": { "look": "site", "samples": [{ "path": "/school", "status": 200 }], "reason": "Beuk School's home: the site shell plus school.css." },
+    "GET /school/:course": { "look": "site", "samples": [{ "path": "/school/{course}", "status": 200 }], "reason": "One course." },
+    "GET /school/:course/:lesson": { "look": "site", "samples": [{ "path": "/school/{course}/{lesson}", "status": 200 }, { "path": "/school/no-such-course/no-such-lesson", "status": 404 }], "reason": "One lesson (and the School's not-found page)." },
+
+    "GET /help/warmth.css": { "look": "not-a-page", "reason": "The warmth stylesheet." },
+    "GET /help/billing-gate.js": { "look": "not-a-page", "reason": "The Ko-fi gate script." },
+    "GET /thanks": { "look": "warmth", "samples": [{ "path": "/thanks", "status": 200 }], "reason": "The post-export thank-you page (client/thanks/index.html) on the warmth chrome; not moved to the site yet (V's call from the audit)." },
+    "GET /thanks/": { "look": "warmth", "samples": [{ "path": "/thanks/", "status": 200 }], "reason": "As /thanks." },
+    "GET /support": { "look": "warmth", "samples": [{ "path": "/support", "status": 200 }], "reason": "The Caife page (client/support/index.html), served only with KOFI_URL; warmth chrome." },
+    "GET /support/": { "look": "warmth", "samples": [{ "path": "/support/", "status": 200 }], "reason": "As /support." },
+    "GET /changelog": { "look": "help", "samples": [{ "path": "/changelog", "status": 200 }], "reason": "Rendered from CHANGELOG.md in Help's chrome (warmthRoutes, chrome())." },
+    "GET /roadmap": { "look": "help", "samples": [{ "path": "/roadmap", "status": 200 }], "reason": "Rendered from docs/roadmap.md in Help's chrome." },
+    "GET /privacy": { "look": "site", "samples": [{ "path": "/privacy", "status": 200 }], "reason": "Moved to the site's shell on 2026-11-28 (c78b269, V: \"these pages need to follow the theme for the rest of the pages\")." },
+    "GET /privacy/": { "look": "site", "samples": [{ "path": "/privacy/", "status": 200 }], "reason": "As /privacy." },
+    "GET /terms": { "look": "site", "samples": [{ "path": "/terms", "status": 200 }], "reason": "Moved to the site's shell on 2026-11-28 (c78b269)." },
+    "GET /terms/": { "look": "site", "samples": [{ "path": "/terms/", "status": 200 }], "reason": "As /terms." },
+    "GET /aris/aris.css": { "look": "not-a-page", "reason": "Aris's page stylesheet." },
+    "GET /aris/aris.js": { "look": "not-a-page", "reason": "Aris's page script." },
+    "GET /aris/calling.js": { "look": "not-a-page", "reason": "Aris's page script." },
+    "GET /aris/journey.js": { "look": "not-a-page", "reason": "Aris's page script." },
+    "GET /aris/cards/:n": { "look": "not-a-page", "reason": "An Aris card picture." },
+    "GET /aris": { "look": "help", "samples": [{ "path": "/aris", "status": 200 }], "reason": "Aris's one public page (only with ARIS_ENABLED), in Help's chrome with /aris/aris.css in its body." },
+    "GET /aris/": { "look": "help", "samples": [{ "path": "/aris/", "status": 200 }], "reason": "As /aris." },
+    "GET /robots.txt": { "look": "not-a-page", "samples": [{ "path": "/robots.txt", "status": 200 }], "reason": "robots.txt." },
+    "GET /sitemap.xml": { "look": "not-a-page", "samples": [{ "path": "/sitemap.xml", "status": 200 }], "reason": "sitemap.xml." },
+    "GET /status": { "look": "help", "samples": [{ "path": "/status", "status": 200 }], "reason": "The public status page, in Help's chrome." },
+    "GET /status/": { "look": "help", "samples": [{ "path": "/status/", "status": 200 }], "reason": "As /status." },
+    "GET /reset": { "look": "warmth", "samples": [{ "path": "/reset?token=example", "status": 200 }], "reason": "The choose-a-new-password page (client/reset/index.html) on the warmth chrome." },
+    "GET /reset/": { "look": "warmth", "samples": [{ "path": "/reset/", "status": 200 }], "reason": "As /reset." },
+    "GET /account/invite": { "look": "invite-admin", "samples": [{ "path": "/account/invite", "as": "admin", "status": 200 }], "reason": "The owner-only invite sender (admin; 404 to everyone else); its own inline style copying the site's tokens." },
+    "GET /account/account.css": { "look": "not-a-page", "reason": "The account page's stylesheet." },
+    "GET /account/account.js": { "look": "not-a-page", "reason": "The account page's script." },
+    "GET /account": { "look": "account", "samples": [{ "path": "/account", "status": 200 }, { "path": "/account", "as": "writer", "status": 200 }], "reason": "The account portal, signed out and signed in." },
+    "GET /account/": { "look": "account", "samples": [{ "path": "/account/", "status": 200 }], "reason": "As /account." },
+    "GET /account/confirm": { "look": "account", "samples": [{ "path": "/account/confirm?token=example", "status": 200 }], "reason": "The email-confirmation page an email link opens." },
+    "POST /account/confirm": { "look": "account", "samples": [{ "path": "/account/confirm", "method": "POST", "form": { "token": "example" }, "status": 400 }], "reason": "The confirmation's result page." },
+    "GET /account/deleted": { "look": "account", "samples": [{ "path": "/account/deleted", "status": 200 }], "reason": "After an account is deleted." },
+    "GET /studio": { "look": "studio", "samples": [{ "path": "/studio", "status": 200, "needsBuild": true }], "reason": "Beuk 2.0. The page exists only where the studio was built (client/next/, made in the image, gitignored); without a build the app answers 404 and this sample condition-skips." },
+    "GET /studio/": { "look": "studio", "samples": [{ "path": "/studio/", "status": 200, "needsBuild": true }], "reason": "As /studio." },
+    "GET /studio/*": { "look": "studio", "samples": [{ "path": "/studio/some/route", "status": 200, "needsBuild": true }], "reason": "The studio's own routes and its built files (assets, sw.js)." },
+    "(no route) page not found": { "look": "warmth", "samples": [{ "path": "/help-no-such-page", "status": 404, "accept": "text/html" }], "reason": "The app's own 404 page (src/app.ts → renderNotFoundPage, pageChrome) for an unknown page under an app-proxied prefix; Caddy sends other unknown paths to /studio." },
+
+    "GET /api/invite/preview": { "look": "house-email", "samples": [{ "path": "/api/invite/preview?name=Myra", "as": "admin", "status": 200 }], "reason": "The invite email rendered for the owner's browser (admin only)." },
+    "GET /api/exports/:id/file": { "look": "writer-content", "reason": "A stored export; an HTML export is the writer's own book as they made it." },
+    "GET /api/exports/:id/download": { "look": "writer-content", "reason": "As /api/exports/:id/file, by signed link." }
+  },
+  "files": {
+    "client/index.html": { "look": "studio-1.0", "reason": "Beuk 1.0's page: retired, served at /studio only under STUDIO_CLASSIC; Caddy answers /index.html with a 308 to /studio." },
+    "client/site/index.html": { "look": "site-landing", "reason": "The landing page (Caddy: / → /site/index.html)." },
+    "client/site/features.html": { "look": "site", "reason": "/features (Caddy rewrite)." },
+    "client/site/ramp.html": { "look": "site", "reason": "/ramp (Caddy rewrite)." },
+    "client/site/compare/index.html": { "look": "site", "reason": "/compare (Caddy rewrite)." },
+    "client/site/compare/atticus.html": { "look": "site", "reason": "/compare/atticus (Caddy rewrite)." },
+    "client/site/compare/dabble.html": { "look": "site", "reason": "/compare/dabble (Caddy rewrite)." },
+    "client/site/compare/novelcrafter.html": { "look": "site", "reason": "/compare/novelcrafter (Caddy rewrite)." },
+    "client/site/compare/reedsy-studio.html": { "look": "site", "reason": "/compare/reedsy-studio (Caddy rewrite)." },
+    "client/site/compare/scrivener.html": { "look": "site", "reason": "/compare/scrivener (Caddy rewrite)." },
+    "client/site/compare/vellum.html": { "look": "site", "reason": "/compare/vellum (Caddy rewrite)." },
+    "client/reset/index.html": { "look": "warmth", "reason": "Served by GET /reset (src/routes/reset-page.ts)." },
+    "client/support/index.html": { "look": "warmth", "reason": "Served by GET /support (with KOFI_URL)." },
+    "client/thanks/index.html": { "look": "warmth", "reason": "Served by GET /thanks." }
+  },
+  "emails": {
+    "signup-confirm": { "look": "account-email", "reason": "\"Send the link again\" (src/account/confirm.ts signupConfirmEmail): the account layout." },
+    "welcome": { "look": "account-email", "reason": "The sign-up email (src/email/welcome.ts): the account layout." },
+    "password-reset": { "look": "account-email", "reason": "src/routes/account.ts resetEmail: the account layout." },
+    "email-change-confirm": { "look": "account-email", "reason": "src/account/confirm.ts changeConfirmEmail: the account layout." },
+    "email-change-notice": { "look": "account-email", "reason": "src/account/confirm.ts changeNoticeEmail: the account layout." },
+    "security-new-sign-in": { "look": "account-email", "reason": "src/email/security.ts: the account layout." },
+    "security-two-step-on": { "look": "account-email", "reason": "src/email/security.ts: the account layout." },
+    "security-two-step-off": { "look": "account-email", "reason": "src/email/security.ts: the account layout." },
+    "security-recovery-used": { "look": "account-email", "reason": "src/email/security.ts: the account layout." },
+    "security-recovery-new": { "look": "account-email", "reason": "src/email/security.ts: the account layout." },
+    "security-app-connected": { "look": "account-email", "reason": "src/email/security.ts: the account layout." },
+    "housekeeping-test": { "look": "account-email", "reason": "Housekeeping's test email, built inline in src/routes/housekeeping.ts with renderEmail so it shows what writers' emails look like." },
+    "trial-ending": { "look": "bare-email", "reason": "src/trial-mail.ts trialEndingMessage: a few bare paragraphs, no layout (it predates the shared layout)." },
+    "invite": { "look": "house-email", "reason": "The founding-reader invitation (src/email/invite.ts): the house style's origin." },
+    "arc-code": { "look": "house-email", "reason": "ARC reader email (src/arc/emails.ts), house style since 2026-11-28 (9809971)." },
+    "arc-ready": { "look": "house-email", "reason": "ARC reader email, house style." },
+    "arc-pending": { "look": "house-email", "reason": "ARC reader email, house style." },
+    "arc-approved": { "look": "house-email", "reason": "ARC reader email, house style." },
+    "arc-declined": { "look": "house-email", "reason": "ARC reader email, house style." },
+    "arc-reader": { "look": "house-email", "reason": "sendArcMail, the one door the five reader emails go through (src/arc/mail.ts); it sends what their builders render." },
+    "arc-author-waiting": { "look": "house-email", "reason": "The author's \"a reader is waiting\" account email, drawn in the house style with the account footer's words." },
+    "backup-alert": { "look": "text-only", "reason": "The ops alert to the operator (src/ops/alerts.ts): plain text, scrubbed." },
+    "self-check-probe": { "look": "text-only", "reason": "Housekeeping's probe of an unconfigured mailer; never sent." }
+  }
+}
