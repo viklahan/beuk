@@ -6432,3 +6432,39 @@ one table.** The quotes around the title follow each language's `shelf.removeAri
 - **zh-Hans** 简体中文: `《{title}》的目标更改未保存：本书在全部到达这个标签页之前就已关闭。`
 - **hi** हिन्दी: `“{title}” के लक्ष्यों में किया बदलाव सेव नहीं हुआ: किताब इस टैब में पूरी पहुँचने से पहले ही बंद हो गई।`
 - **mr** मराठी: `“{title}” च्या उद्दिष्टांतील बदल सेव्ह झाला नाही: पुस्तक या टॅबमध्ये पूर्ण पोहोचण्याआधीच बंद झाले.`
+
+### Final fix wave: 1 more key (2026-11-30)
+
+Ruling R62. `next.neverStored`: the toast when a book opens with a chapter whose text never reached this device's
+storage (a new chapter's spine write committed before its body's database did, and the tab died between): its body's
+database holds nothing and no other tab answers, so the studio marks it arrived as an empty chapter
+(`studio/src/book/store.ts` `OpenBook.settleNeverStored`, `studio/src/book/BookProvider.tsx`). `{what}` lists those
+chapters by title, as `next.notArrived` does. Same place as the keys above (after `next.goalsNotSaved`, in all 15
+packs). **English is Claude's wording; 14 UNSIGNED drafts written by Claude by hand** (no translation service or API
+was called), generated into the packs and this list from one table, so they match byte for byte.
+
+Points worth a look:
+
+- "Merged in, never replaced": text another tab still holds joins the chapter (Yjs); it is not lost and does not
+  replace what the writer types meanwhile. The drafts keep that sense (fusiona, fusionné, zusammengeführt, unito,
+  integrado, samengevoegd, scalony, объединён, birleştirilir, يُدمج, 統合, 合并, जोड़ दिया, जोडला).
+- "Opened here as empty" is number-neutral on purpose: `{what}` may name several chapters.
+- The tab is each pack's word in `next.bookReplaced`.
+
+#### `next.neverStored`
+
+- **en** (source): This device never stored the text of: {what}. Opened here as empty; if another tab still holds that text, it is merged in, never replaced.
+- **es** Español: `Este dispositivo nunca guardó el texto de: {what}. Se abre aquí vacío; si otra pestaña aún tiene ese texto, se fusiona, nunca se reemplaza.`
+- **fr** Français: `Cet appareil n’a jamais enregistré le texte de : {what}. Ouvert ici vide ; si un autre onglet détient encore ce texte, il est fusionné, jamais remplacé.`
+- **de** Deutsch: `Dieses Gerät hat diesen Text nie gespeichert: {what}. Hier leer geöffnet; hat ein anderer Tab diesen Text noch, wird er zusammengeführt, nie ersetzt.`
+- **it** Italiano: `Questo dispositivo non ha mai salvato il testo di: {what}. Aperto qui vuoto; se un’altra scheda ha ancora quel testo, viene unito, mai sostituito.`
+- **pt** Português: `Este dispositivo nunca guardou o texto de: {what}. Aberto aqui vazio; se outro separador ainda tiver esse texto, ele é integrado, nunca substituído.`
+- **nl** Nederlands: `Dit apparaat heeft deze tekst nooit opgeslagen: {what}. Hier leeg geopend; heeft een ander tabblad die tekst nog, dan wordt hij samengevoegd, nooit vervangen.`
+- **pl** Polski: `To urządzenie nigdy nie zapisało tekstu: {what}. Otwarto tu jako pusty; jeśli inna karta wciąż ma ten tekst, zostanie on scalony, nigdy zastąpiony.`
+- **ru** Русский: `Это устройство так и не сохранило текст: {what}. Здесь открыто пустым; если этот текст ещё есть в другой вкладке, он будет объединён, а не заменён.`
+- **tr** Türkçe: `Bu cihaz şu metni hiç kaydetmedi: {what}. Burada boş açıldı; başka bir sekme bu metni hâlâ tutuyorsa metin birleştirilir, asla üzerine yazılmaz.`
+- **ar** العربية: `لم يحفظ هذا الجهاز نص: {what}. فُتح هنا فارغًا؛ وإن كانت علامة تبويب أخرى لا تزال تحتفظ بهذا النص، فإنه يُدمج ولا يُستبدل أبدًا.`
+- **ja** 日本語: `このデバイスには次の本文が一度も保存されていません：{what}。ここでは空の状態で開いています。別のタブにまだその本文があれば、置き換えられることなく統合されます。`
+- **zh-Hans** 简体中文: `这台设备从未保存过以下正文：{what}。这里以空白打开；如果另一个标签页仍保有这些正文，它们会被合并进来，绝不会被替换。`
+- **hi** हिन्दी: `इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।`
+- **mr** मराठी: `या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.`
