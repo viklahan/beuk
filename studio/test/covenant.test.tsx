@@ -145,7 +145,10 @@ describe("the data, 1.0's rules", () => {
     expect('links' in mid.bible.entries[0]!).toBe(false);
     expect(undo).toBeTruthy();
     undo!();
-    expect(JSON.stringify(exportBook(y).bible)).toBe(before);
+    // (Task 9 fix round 1, I-1: a write lays only what 1.0 changed over the stored value, so Mara keeps her stored
+    // form; Gullwick, written anew, is 1.0's whole entry.) 1.0 reads the book's Covenant back exactly as before the delete
+    expect(covRun((cc) => JSON.stringify(cc.api.bibleNormalize(structuredClone(exportBook(y).bible))))).toBe(before);
+    expect((exportBook(y).bible as { entries: Rec[] }).entries.find((e) => e.id === 'a1')!.links).toEqual([{ to: 'a2', label: 'sails from' }]);
   });
 
   it('bible.model.compat: a book with none of the new data serializes exactly as before; a full entry round-trips; bad AI/scope/links/anchors are dropped; export → import keeps it all; a version 1 file imports with the new keys absent', () => {

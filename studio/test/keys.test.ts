@@ -43,14 +43,22 @@ const NEXT_KEYS = [
   'next.themes.offerNo', 'next.themes.moveOffer', 'next.themes.moveYes', 'next.themes.deviceSuffix',
   'next.themes.conflict', 'next.themes.full', 'next.themes.refused',
 ] as const;
+/** The 14 keys Agora Part 0B added (a chapter or picture not arrived in this tab, the waits it causes, a panel's calm
+ *  failure note), each listed for V's sign-off in docs/strings-pending-signoff.md §15 and its fix rounds. */
+const AGORA_0B_KEYS = [
+  'next.bodyNotArrived', 'next.notArrived', 'next.notArrivedStamp', 'next.notArrivedPicture', 'next.arriving',
+  'next.arrivingShort', 'next.partial', 'next.notArrivedWait', 'next.shelfWaits', 'next.panelFailed', 'next.panelRetry',
+  'next.compareWaits', 'next.goalsWait', 'next.goalsNotSaved',
+] as const;
 const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
 const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22 and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 14 Agora 0B added, and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
-    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS].sort());
+    expect(AGORA_0B_KEYS.length).toBe(14);
+    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS].sort());
   });
   it('every interface language has every key, as non-empty text, with the English placeholders byte for byte', () => {
     const e = pack('en');

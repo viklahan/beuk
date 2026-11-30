@@ -1,6 +1,6 @@
 import type * as Y from 'yjs';
 import { bookState, closureIfLoaded, covEnv, pageEnv, structEnv, writeEnv, type BibleEntry, type Closure, type State } from '../closure/index';
-import { ValueSession } from '../book/valueSession';
+import { ValueSession, patchValue, plainCopy } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
@@ -33,7 +33,9 @@ type Rec = Record<string, unknown>;
 /** `base`, `images`, `series`: what the session's state serializes to as loaded (or last written), to see what a call
  *  changed; `values`: the book values the state was loaded from (or last written), the base every write is made
  *  against (Task 9: what another tab changed meanwhile stays). */
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; wrote: string | null; bible: unknown; values: ValueSession };
+/** `out`, `imgs`: the Covenant and the pictures as the state serialized them when it was built (or last written): what
+ *  a write lays over the base is only what changed from them (fix round 1, I-1). */
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; wrote: string | null; bible: unknown; values: ValueSession; out: unknown; imgs: unknown };
 /** The book values a Covenant session writes. */
 const COV_KEYS = ['bible', 'images', 'meta'] as const;
 
@@ -130,8 +132,9 @@ function build(c: Closure, ydoc: Y.Doc): Session {
      synced one, before the Desk remounts it) */
   c.vars.editorSyncedSectionId = activeEditorSectionId();
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: '', images: imagesSig(st), series: seriesSig(st), wrote: session && session.ydoc === ydoc ? session.wrote : null, bible: st.bible, values };
-  s.base = editSig(serialized(c));
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: '', images: imagesSig(st), series: seriesSig(st), wrote: session && session.ydoc === ydoc ? session.wrote : null, bible: st.bible, values, out: undefined, imgs: plainCopy((st as Rec).images) };
+  s.out = plainCopy(serialized(c));
+  s.base = editSig(s.out);
   return s;
 }
 
@@ -191,8 +194,10 @@ export function covFlush(): void {
     else delete stored.series;
     after.meta = stored;
   }
-  if (json !== s.base) after.bible = out; // undefined: the book has no Covenant (the key goes, if it had one)
-  if (img !== s.images) after.images = (s.state as Rec).images;
+  // only what changed since the state was built (or last written), laid over the stored value (I-1): 1.0's defaults for
+  // what the stored value lacks are not written; undefined: the book has no Covenant (the key goes, if it had one)
+  if (json !== s.base) after.bible = patchValue(s.values.base('bible'), s.out, out);
+  if (img !== s.images) after.images = patchValue(s.values.base('images'), s.imgs, (s.state as Rec).images);
   const write = () => {
     if (after.bible !== undefined) placeKey(y, 'bible');
     if ('images' in after) placeKey(y, 'images');
@@ -208,8 +213,12 @@ export function covFlush(): void {
   } else y.transact(write);
   s.base = json;
   s.images = img;
+  s.out = plainCopy(out);
+  s.imgs = plainCopy((s.state as Rec).images);
   s.series = ser;
-  s.wrote = JSON.stringify(out ?? null);
+  // what the book holds of the Covenant after this write, as far as this session knows (its base: the stored value with
+  // its change laid over it): a later build keeps 1.0's objects while the book still holds exactly that
+  s.wrote = JSON.stringify(s.values.base('bible') ?? null);
   s.bible = (s.state as Rec).bible;
   if (current) s.ver = verOf(y).n;
 }

@@ -23,7 +23,7 @@ import {
    (store.ts stagingName: `beuk-next-staging-<id>-<epoch>`, a name no build parses as a book). An ordinary open never
    opens a marked generation. The marker goes only after the registry names the generation (the check passed), so a
    crash mid-check, a refused check whose drop did not finish, or another tab opening mid-move never makes it the
-   book's. Under the lock, the next move settles what an earlier one left: a marked generation the registry names
+   book's. Under the lock, the next move settles what an earlier one did not finish: a marked generation the registry names
    passed its check (only its unmarking was lost): unmarked; any other marked generation is dropped, then unmarked.
 
    The old generation is left exactly as it was (R1): its database and its registry entry. An older build that runs

@@ -1,6 +1,6 @@
 import type * as Y from 'yjs';
 import { closureIfLoaded, closureShare, closureT, covEnv, exportEnv, loadClosure, structEnv, type Closure, type State } from '../closure/index';
-import { ValueSession } from '../book/valueSession';
+import { ValueSession, patchValue } from '../book/valueSession';
 import { desk } from '../environment/page';
 import { BookNotArrivedError, arrivalGaps, exportOf, watchBook } from '../book/store';
 import { notArrivedWhat } from '../book/notArrived';
@@ -353,7 +353,8 @@ function flushPlans(c: Closure, s: Session): boolean {
   if (!base || base.written !== JSON.stringify(cur)) planBases.set(y, (base = { raw: cur, written: '' }));
   const was = planSerialized(c, { audio: base.raw.audio!.v, manuscript: base.raw.manuscript!.v });
   const raw = base.raw;
-  writeAgainst(s, afterOf(changed, (k) => (same(now[k], was[k]) ? raw[k]! : { has: true, v: now[k] })));
+  // a key put back: its stored value again; else only what the call changed, laid over the base (fix round 1, I-1)
+  writeAgainst(s, afterOf(changed, (k) => (same(now[k], was[k]) ? raw[k]! : { has: true, v: patchValue(s.values.base(k), s.plans[k], now[k]) })));
   base.written = JSON.stringify(storedOf(s, PLAN_KEYS));
   s.plans = now;
   return true;
@@ -446,11 +447,14 @@ function flushStore(c: Closure, s: Session): boolean {
   const prev = c.getState();
   const stored = arriveForExport(c, doc) as unknown as Rec;
   c.setState(prev as never);
+  const before = storeSerialized(c, stored); // the book as stored, serialized, before the call's changes
   for (const k of changed) stored[STORE_STATE[k]] = patchInto(stored[STORE_STATE[k]], s.store[k], now[k]);
   const out = storeSerialized(c, stored);
   const raw = base.raw;
   const was = storeArrived(c, raw, stored);
-  writeAgainst(s, afterOf(changed, (k) => (same(out[k], was[k]) ? raw[k]! : out[k] === undefined ? { has: false, v: undefined } : { has: true, v: out[k] })));
+  // a key put back: its stored value again; else only what the call changed, laid over the base (fix round 1, I-1:
+  // never serializeBook's whole value, whose defaults for what the stored value lacks would go over another tab's)
+  writeAgainst(s, afterOf(changed, (k) => (same(out[k], was[k]) ? raw[k]! : out[k] === undefined ? { has: false, v: undefined } : { has: true, v: patchValue(s.values.base(k), before[k], out[k]) })));
   base.written = JSON.stringify(storedOf(s, STORE_KEYS));
   s.store = now;
   return true;
@@ -494,7 +498,8 @@ function flushPrint(c: Closure, s: Session): boolean {
   const doc: Rec = {};
   for (const k of PRINT_KEYS) if (raw[k]!.has) doc[k] = raw[k]!.v;
   const was = printSerialized(arrivePrint(c, doc, {}));
-  writeAgainst(s, afterOf(changed, (k) => (same(now[k], was[k]) ? raw[k]! : { has: true, v: now[k] })));
+  // a key put back: its stored value again; else only what the call changed, laid over the base (fix round 1, I-1)
+  writeAgainst(s, afterOf(changed, (k) => (same(now[k], was[k]) ? raw[k]! : { has: true, v: patchValue(s.values.base(k), s.print[k], now[k]) })));
   base.written = JSON.stringify(storedOf(s, PRINT_KEYS));
   s.print = now;
   return true;

@@ -1,7 +1,7 @@
 import * as Y from 'yjs';
 import { bodyKeyOf, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, pageEnv, structEnv, styleEnv, writeEnv, type Closure, type State } from '../closure/index';
-import { ValueSession } from '../book/valueSession';
+import { ValueSession, patchValue, plainCopy } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
@@ -44,7 +44,9 @@ type Out = Partial<Record<Key, unknown>>;
 /** `base`: each key's serialized form as loaded (or last written), to see what a call changed; `values`: the book values
  *  the state was loaded from (or last written), the base every write is made against (Task 9: what another tab changed
  *  meanwhile stays). */
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden; values: ValueSession };
+/** `out`: each key as serializedStyle wrote it when the state was built (or last written): a write lays over the base
+ *  only what changed from it (fix round 1, I-1). */
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden; values: ValueSession; out: Out };
 /** The book values the session hides from 1.0's code (sourceSafe), each with what the book stores, put back whenever
  *  the session writes that list: the book keeps them exactly. */
 type Hidden = { images: Map<unknown, Rec>; fonts: Map<unknown, Rec>; cover?: Rec };
@@ -147,9 +149,11 @@ function build(c: Closure, ydoc: Y.Doc): Session {
   st.customThemes = readThemes(c, book.customThemes);
   const hidden = sourceSafe(c, st, book); // book values 1.0's code takes unescaped (below)
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden, values };
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden, values, out: {} };
   session = s;
-  s.base = sigOf(serializedStyle(c));
+  const out0 = serializedStyle(c);
+  s.base = sigOf(out0);
+  s.out = plainCopy(out0);
   settled(ydoc);
   styleStats.builds++;
   return s;
@@ -231,19 +235,21 @@ export function styleFlush(): void {
   const keys = changedKeys(s.base, sig);
   if (!keys.length) return;
   const y = s.ydoc;
-  // each changed key as serializeBook writes it, written against the base the session loaded (Task 9): only what 1.0
-  // changed in it; undefined: the key goes (nothing is written when the book has none)
+  // each changed key: only what changed in its serialized form since the state was built (or last written), laid over
+  // the stored base (Task 9; fix round 1, I-1: 1.0's defaults for what the stored value lacks are never written);
+  // undefined: the key goes (nothing is written when the book has none)
   const after: Rec = {};
-  for (const k of keys) if (k !== 'customThemes') after[k] = out[k];
+  for (const k of keys) if (k !== 'customThemes') after[k] = patchValue(s.values.base(k), s.out[k], out[k]);
   const themes = keys.includes('customThemes');
+  const themesAfter = themes ? patchValue(s.values.base('customThemes'), s.out.customThemes, out.customThemes) : undefined;
   const write = () => {
     for (const k of Object.keys(after)) if (after[k] !== undefined) placeKey(y, k);
     s.values.flush(after);
-    if (themes) writeThemes(y, out.customThemes, s.values);
+    if (themes) writeThemes(y, themesAfter, s.values);
   };
   flushing = true;
   try {
-    if (!s.values.changed(themes ? { ...after, customThemes: out.customThemes } : after).length) {
+    if (!s.values.changed(themes ? { ...after, customThemes: themesAfter } : after).length) {
       // what changed in the serialized form is what the book already holds: nothing to write
     } else if (keys.includes('images') || keys.includes('fonts') || keys.includes('cover')) {
       // History names the book's pictures, fonts and cover: packed again in the same transaction (wave 1a ruling 2)
@@ -254,6 +260,7 @@ export function styleFlush(): void {
     flushing = false;
   }
   s.base = sig;
+  s.out = plainCopy(out);
   // the session's own writes are not counted (verOf), so a keystroke made before them is still owed to the state
   if (isCurrent(verOf(y))) s.ver = verOf(y).n;
   if (keys.includes('cover')) delete s.hidden.cover;

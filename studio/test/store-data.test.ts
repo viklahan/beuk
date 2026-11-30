@@ -216,7 +216,11 @@ describe("wave 5d: the store check's actions are 1.0's edits (constraint 72)", (
     const w = (out.coverRecipe as Rec).wrap as Rec;
     expect([w.trim, w.pages, w.paper]).toEqual(['', 212, 'custom']);
     expect(w.customFactor).toBe((acts[2] as Rec).factor);
-    expect(exportRun((cc) => ser(cc).coverRecipe)).toEqual(out.coverRecipe);
+    // 1.0 reads the stored recipe as it writes it (Task 9 fix round 1, I-1: the fixes write only what they change, so a
+    // legacy wrap's missing spine and back stay missing in the book; 1.0's normalizer fills them on every read)
+    expect(exportRun((cc) => ser(cc).coverRecipe)).toEqual(exportRun((cc) => cc.api.normalizeCoverRecipe(structuredClone(out.coverRecipe))));
+    const w0 = ((expected as Rec).coverRecipe as Rec).wrap as Rec | undefined;
+    expect(['spine' in w, 'back' in w]).toEqual([!!w0 && 'spine' in w0, !!w0 && 'back' in w0]);
     expect(Object.keys(out)).toEqual(keys);
     expect(((roundTrip(y).coverRecipe as Rec).wrap as Rec).customFactor).toBe((acts[2] as Rec).factor);
     // after the factor fix the spine row passes (1.0's store.spine.wrap-matches-store-factor, here on Lantern Coast's own wrap)
@@ -296,7 +300,9 @@ describe("wave 5d: the store check's actions are 1.0's edits (constraint 72)", (
     exportRun((cc) => cc.api.storeAct({ kind: 'wrapFactor', factor: 0.0025 }));
     const r1 = (exportBook(y) as Rec).coverRecipe as Rec;
     expect(withoutWrap(r1)).toEqual(withoutWrap(r0));
-    expect(changedWrapKeys(n0.wrap as Rec, r1.wrap as Rec).every((k) => k === 'customFactor' || k === 'paper')).toBe(true);
+    // only the fix's own fields changed in the stored wrap (Task 9 fix round 1, I-1: not the spine and back 1.0's
+    // normalizer adds to a legacy wrap)
+    expect(changedWrapKeys(r0.wrap as Rec, r1.wrap as Rec).every((k) => k === 'customFactor' || k === 'paper')).toBe(true);
     expect([(r1.wrap as Rec).paper, (r1.wrap as Rec).customFactor]).toEqual(['custom', 0.0025]);
     // 1.0 reads it back: its arrival keeps the face and the tagline as stored
     const back = arriveForExport(c, exportBook(y) as Rec) as unknown as Rec & { coverRecipe: Rec & { elements: Record<string, Rec> } };
@@ -316,12 +322,11 @@ describe("wave 5d: the store check's actions are 1.0's edits (constraint 72)", (
     });
     expect(exportBook(y)).toEqual(expected);
     const r0 = (exportBook(y) as Rec).coverRecipe as Rec;
-    const n0 = (arriveForExport(c, exportBook(y) as Rec) as unknown as Rec).coverRecipe as Rec;
     exportRun((cc) => cc.api.storeAct({ kind: 'wrapPages', pages: 212 }));
     const out = exportBook(y) as Rec;
     const r1 = out.coverRecipe as Rec;
     expect(withoutWrap(r1)).toEqual(withoutWrap(r0));
-    expect(changedWrapKeys(n0.wrap as Rec, r1.wrap as Rec)).toEqual(['pages']);
+    expect(changedWrapKeys(r0.wrap as Rec, r1.wrap as Rec)).toEqual(['pages']); // the stored wrap's own fields (I-1)
     // every other key is the book's own
     const { coverRecipe: _a, ...restOut } = out;
     const { coverRecipe: _b, ...restWant } = expected as Rec;

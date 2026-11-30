@@ -13,7 +13,13 @@ import { MISSING, deepEqual, getMetaValue, writeChanges } from '@book/editor/ind
    A ValueSession holds that base for a fixed set of top-level keys: each key's value as this session last read it
    (through the door, getMetaValue: a fresh copy, pictures filled in) or wrote it. The caller takes it at the moment
    its 1.0 state is (re)loaded, in the same synchronous step as the read that state is built from, so the two agree;
-   `reset` takes it again when the session reopens. */
+   `reset` takes it again when the session reopens.
+
+   What a session writes (fix round 1, review I-1): the difference between ITS OWN serialized form when it loaded and
+   its serialized form now, laid over the stored base (patchValue) — never 1.0's whole serialized value against the
+   raw stored one. 1.0's normalizers fill in what a stored value lacks (a cover recipe's wrap and elements, an entry's
+   description, a note's title); written whole, those defaults went over a field another tab had set, and wrote
+   settings this writer never touched. */
 
 type Rec = Record<string, unknown>;
 const setOwn = (o: Rec, k: string, v: unknown): void => {
@@ -21,6 +27,57 @@ const setOwn = (o: Rec, k: string, v: unknown): void => {
 };
 /** A value as writeChanges compares it: absent or undefined is MISSING (the value does not exist). */
 const side = (v: unknown): unknown => (v === undefined ? MISSING : v);
+const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+const same = (a: unknown, b: unknown): boolean => deepEqual(side(a), side(b));
+/** A copy of a plain (JSON) value: objects and arrays copied, strings shared (immutable: a picture's bytes are not
+ *  copied). undefined fields are left out. */
+export function plainCopy<T>(v: T): T {
+  if (Array.isArray(v)) return v.map((x) => plainCopy(x)) as T;
+  if (!isRec(v)) return v;
+  const o: Rec = {};
+  for (const k of Object.keys(v)) if (v[k] !== undefined) setOwn(o, k, plainCopy(v[k]));
+  return o as T;
+}
+/** A list whose elements are all objects with distinct non-empty string ids (merged element by element). */
+function byId(v: unknown): Map<string, Rec> | null {
+  if (!Array.isArray(v)) return null;
+  const m = new Map<string, Rec>();
+  for (const e of v) {
+    if (!isRec(e) || typeof e.id !== 'string' || !e.id || m.has(e.id)) return null;
+    m.set(e.id, e);
+  }
+  return m;
+}
+
+/** `base` (the stored value) with only what changed from `prev` to `now` (two serialized forms of the session's own
+ *  state: as it loaded or last wrote, and now) laid over it, and nothing else: a field the serializer filled in or
+ *  dropped, but that did not change between the two, keeps its stored form. Objects field by field; a list of objects
+ *  with ids element by element (an element the session added is taken whole as serialized; one it removed goes; one
+ *  it kept is patched; the order is the session's; a stored element its serializer dropped stays, after them);
+ *  anything else is replaced. undefined: no value. */
+export function patchValue(base: unknown, prev: unknown, now: unknown): unknown {
+  if (same(prev, now)) return base;
+  if (isRec(prev) && isRec(now) && isRec(base)) {
+    const out = plainCopy(base);
+    for (const k of new Set([...Object.keys(prev), ...Object.keys(now)])) {
+      const v = patchValue(Object.hasOwn(out, k) ? out[k] : undefined, prev[k], now[k]);
+      if (v === undefined) delete out[k];
+      else setOwn(out, k, v);
+    }
+    return out;
+  }
+  const bm = byId(base), pm = byId(prev), nm = byId(now);
+  if (bm && pm && nm) {
+    const out: unknown[] = [];
+    for (const [id, e] of nm) {
+      const b = bm.get(id), p = pm.get(id);
+      out.push(b && p ? patchValue(b, p, e) : plainCopy(e));
+    }
+    for (const [id, b] of bm) if (!pm.has(id) && !nm.has(id)) out.push(b);
+    return out;
+  }
+  return plainCopy(now);
+}
 
 export class ValueSession {
   private readonly bases = new Map<string, unknown>();
@@ -66,7 +123,7 @@ export class ValueSession {
           written = writeChanges(this.ydoc, before, after);
         }, origin);
     }
-    for (const k of keys) this.bases.set(k, after[k] === undefined ? undefined : structuredClone(after[k]));
+    for (const k of keys) this.bases.set(k, plainCopy(after[k]));
     return written;
   }
 
