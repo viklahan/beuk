@@ -687,12 +687,12 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
   the move was cut off and refused ("the new copy could not be read back from this device", OBSERVED on main by the
   test below). Now the move ends whole, and the arrival is written after it and is the book the device keeps.
 
-**Measured after** (the same probe, two runs each): five clicks 150 ms apart send one GET and write one generation;
-the desk goes once, to the first book clicked, at 2.7 s (the other four clicks land on the overlay), with 0.35–0.40 s
-of long tasks. One switch is still 4.9–5.0 s, almost all of it the download (the overlay names it: "Fetching the book
-from your shelf…" with Cancel, then reading, "Saving the chapters on this device: n of N", drawing), with 0.64–0.73 s
-of long tasks: the time is the network's and the work is the same; what changed is that the writer sees it and
-cannot pile more on.
+**Measured after** (the same probe, two runs each, on the final code): five clicks 150 ms apart send one GET and
+write one generation; the desk goes once, to the first book clicked, at 2.73–2.76 s (the other four clicks land on the
+overlay), with 0.37–0.39 s of long tasks. One switch is still 4.86–4.87 s, almost all of it the download (the overlay
+names it: "Fetching the book from your shelf…" with Cancel, then reading, "Saving the chapters on this device: n of N",
+drawing), with 0.64–0.66 s of long tasks and the longest frame gap 0.36–0.38 s: the time is the network's and the work
+is the same; what changed is that the writer sees it and cannot pile more on.
 
 Tests: `studio/test/desk-busy.test.tsx` (five clicks, one GET and one generation; the overlay during and gone after;
 Cancel writes nothing; a new generation during a move), `desk-busy-strings.test.ts`.
