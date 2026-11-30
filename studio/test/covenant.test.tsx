@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as Y from 'yjs';
-import { exportBook, importBook, sectionList } from '../../src/book/editor/index';
+import { exportBook, importBook, observeMetaKeys, sectionList } from '../../src/book/editor/index';
 import type { Editor } from '@tiptap/core';
 import { clearActiveEditor, setActiveEditor } from '../src/editor/active';
 import en from '../src/generated/packs/en.json';
@@ -145,7 +145,10 @@ describe("the data, 1.0's rules", () => {
     expect('links' in mid.bible.entries[0]!).toBe(false);
     expect(undo).toBeTruthy();
     undo!();
-    expect(JSON.stringify(exportBook(y).bible)).toBe(before);
+    // (Task 9 fix round 1, I-1: a write lays only what 1.0 changed over the stored value, so Mara keeps her stored
+    // form; Gullwick, written anew, is 1.0's whole entry.) 1.0 reads the book's Covenant back exactly as before the delete
+    expect(covRun((cc) => JSON.stringify(cc.api.bibleNormalize(structuredClone(exportBook(y).bible))))).toBe(before);
+    expect((exportBook(y).bible as { entries: Rec[] }).entries.find((e) => e.id === 'a1')!.links).toEqual([{ to: 'a2', label: 'sails from' }]);
   });
 
   it('bible.model.compat: a book with none of the new data serializes exactly as before; a full entry round-trips; bad AI/scope/links/anchors are dropped; export → import keeps it all; a version 1 file imports with the new keys absent', () => {
@@ -413,10 +416,11 @@ describe('the Covenant room in the studio', { timeout: 60_000 }, () => {
     await waitFor(() => expect(document.getElementById('bibFDesc')).not.toBeNull());
     const y = desk.ydoc!;
     let writes = 0;
-    const count = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('bible')) writes++;
-    };
-    y.getMap('meta').observe(count);
+    // one count per transaction that changed the Covenant, at any depth (model v3 stores it field by field and entry by
+    // entry: a description typed is a nested change, never META's own keysChanged)
+    const off = observeMetaKeys(y, (keys) => {
+      if (keys.has('bible')) writes++;
+    });
     try {
       for (const v of ['k', 'ke', 'kee', 'keep', 'keeper']) typeIn($('bibFDesc'), v);
       expect(writes).toBe(0);
@@ -428,7 +432,7 @@ describe('the Covenant room in the studio', { timeout: 60_000 }, () => {
       expect(writes).toBe(2);
       expect(((exportBook(y).bible as { entries: Rec[] }).entries[0]!).description).toBe('keeper of the light');
     } finally {
-      y.getMap('meta').unobserve(count);
+      off();
     }
   });
 

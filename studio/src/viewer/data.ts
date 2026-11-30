@@ -8,7 +8,7 @@
  *   is 1.0's buildBookCss for the viewer's scope, through the preview's CSS check.
  * Reading writes nothing: the export session writes only a setting a call changed, and these calls change none.
  */
-import { exportRun } from '../export/state';
+import { exportRefused, exportRun, sayExportRefused } from '../export/state';
 import { cleanBookCss, cleanFlowFragment, picturesAside } from '../preview/safe';
 import { loadPrint, printRun } from '../print/print';
 import type { EbookBook, PrintBook, PrintPage, ViewerBook } from './viewer';
@@ -141,13 +141,19 @@ export async function loadViewerBook(untitled: string, mode: 'print' | 'ebook' =
   if (mode === 'print') await bake;
   /* the print model likewise: only when the viewer opens on print; an e-book opening builds it on the first switch */
   const pr = mode === 'print' ? printBook() : null;
-  const later = !eb.book && eb.has ? () => ebookBook(true)?.book ?? null : undefined;
+  /* Agora 0B: a half built later is null when the export refuses (a chapter on its way in this tab): the reason is said,
+     and the viewer asks again at the next switch */
+  const said = <T,>(v: T | null): T | null => {
+    if (v === null && exportRefused()) sayExportRefused();
+    return v;
+  };
+  const later = !eb.book && eb.has ? () => said(ebookBook(true)?.book ?? null) : undefined;
   /* an e-book opening: the switch to print waits for the bake it started (and the faces) before the one model is built,
      or the model would be print's fallback for an across chapter, never built again (re-review 2) */
   const printLater = mode === 'print' || !eb.has ? undefined : async () => {
     await bake;
     await loadBookFaces();
-    return printBook();
+    return said(printBook());
   };
   return { title: eb.title || untitled, author: eb.author, trimLabel: pr ? pr.trimLabel : '', cover: eb.cover, print: pr ? pr.book : null, ebook: eb.book, ebookLater: later, printLater };
 }

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { exportBook, importBook } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, importBook, setMetaValue } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import markup from '../src/generated/cloud-markup.json';
@@ -111,7 +111,7 @@ describe('signed out: no API call but the probe and who is signed in', () => {
     await bootCloud();
     expect(cloudFacts.available).toBe(true);
     expect(cloudFacts.user).toBe(null);
-    y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title: 'Edited' });
+    setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title: 'Edited' }); // through the value door (model v3)
     await tick(2700);
     expect(b.requests.map((r) => r.method + ' ' + r.path)).toEqual(['GET /api/health', 'GET /api/auth/me']);
   }, 20_000);
@@ -154,7 +154,7 @@ describe('register, bring the book, save, edit, autosave (H1, H2)', () => {
     // an edit: 1.0's 2.5 s debounce, then PUT with If-Match on the revision
     const rev = cloudFacts.baseRevision;
     b.requests.length = 0;
-    y.getMap('meta').set('meta', { ...(y.getMap('meta').get('meta') as Rec), title: 'The Lantern Coast, revised' });
+    setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title: 'The Lantern Coast, revised' });
     expect(cm.vars.cloudDirty).toBe(true);
     await tick(1000);
     expect(b.requests.filter((r) => r.path.startsWith('/api/manuscripts')).length).toBe(0);

@@ -4,6 +4,10 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-30 — Your books move to the new way of keeping them, once
+
+- **Your books move to the new way of keeping them, once.** The first time you open a book after this update, Beuk copies it into the new form on this device and checks, word for word, that the copy is the same book. If it is not, nothing is changed and Beuk tells you. If the book is open in another tab running the older Beuk, Beuk asks you to reload that tab first.
+
 ## 2026-11-28 — Read the whole book with the keys
 
 - **Turn the print pages with the keys.** In Export → "See the whole book first" → "Turn the print pages", → (or Page Down, or Space) turns to the next spread and ← (or Page Up, or Shift+Space) to the one before; Home goes to the first spread and End to the last. The Previous and Next buttons still work, and do exactly what the keys do. The arrows follow the way the spreads are drawn: this view draws every book's spreads left to right, a right-to-left book's too, so → is the next spread in every book. When the pages are bigger than the window (Actual size, or the single column on a phone), the keys scroll the pages as they did before, and the buttons turn the spreads.

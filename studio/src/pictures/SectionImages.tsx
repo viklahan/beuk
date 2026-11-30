@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
+import { observeMetaKeys } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, type Closure, type ImageToken } from '../closure/index';
 import { applyTextEdit, editorText, textArea } from '../editor/insert';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -57,14 +58,13 @@ export function SectionImages({ editor, ydoc, sectionType }: { editor: Editor | 
     editor.on('update', later);
     // a thumbnail or a name changes with the library (an upload, a removal, an Undo)
     const onDoc = () => bump((n) => n + 1);
-    const meta = ydoc.getMap<unknown>('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('images')) onDoc();
-    };
-    meta.observe(onMeta);
+    // (an element added to or changed in images is a nested change: observeMetaKeys)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('images')) onDoc();
+    });
     return () => {
       editor.off('update', later);
-      meta.unobserve(onMeta);
+      offMeta();
       if (timer) clearTimeout(timer);
     };
   }, [editor, c, sectionType, ydoc]);

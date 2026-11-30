@@ -122,7 +122,9 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       if (kind === 'link') return setLnk({ words: linkWordsOf(cur) });
       if (kind === 'margin') return setMn({ name: marginLastName(c, sectionTexts()), words: marginWordsOf(cur) });
       if (kind === 'autoformat') {
-        if (ydoc) bookState(whole, ydoc); // 1.0's state for this book: its language picks the quotes
+        // 1.0's state for this book: its language picks the quotes. A display read (R37): Auto-format changes only the
+        // open chapter, so a chapter of another tab still arriving here never stops it
+        if (ydoc) bookState(whole, ydoc, { display: true });
         const next = autoFormatEdit(c, cur);
         const clean = next.text === textArea(cur.text, 0, 0).value; // 1.0 compares its textarea (no CR) before and after
         if (!clean) applyTextEdit(ed, next);

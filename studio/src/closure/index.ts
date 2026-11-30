@@ -1678,9 +1678,11 @@ export function stateFromBook(c: Closure, book: Record<string, unknown>): State 
   return c.arrive(s);
 }
 
-/** 1.0's state for the open book: exportBook, then 1.0's state shape. */
-export function bookState(c: Closure, ydoc: Y.Doc): { book: Record<string, unknown>; state: State } {
-  const book = exportBook(ydoc);
+/** 1.0's state for the open book: exportBook, then 1.0's state shape. `display` (Task 7, R35a): a read for showing the
+ *  book, never for writing it back nor for a copy that leaves the tab — a chapter whose text has not arrived in this tab
+ *  comes back with its fields, no content, and `pending: true` (exportBook's 'mark'), instead of refusing. */
+export function bookState(c: Closure, ydoc: Y.Doc, opts: { display?: boolean } = {}): { book: Record<string, unknown>; state: State } {
+  const book = exportBook(ydoc, opts.display ? { pending: 'mark' } : {});
   return { book, state: stateFromBook(c, book) };
 }
 

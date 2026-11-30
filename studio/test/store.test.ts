@@ -2,15 +2,16 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BODY, BookImportError, sectionAt, toDoc } from '@book/editor/index.js';
+import { BookImportError, bodyDoc, bodyFragment, sectionKeys, toDoc } from '@book/editor/index.js';
 import { readBook } from '@book/read.js';
 import { LEGACY_DB } from '../src/book/legacy10';
-import { LEGACY_EPOCH, REGISTRY_KEY, dbNameFor, importToDevice, openLastBook, openStoredBook, parseDbName, readRegistry, startBook, type OpenBook } from '../src/book/store';
+import { LEGACY_EPOCH, REGISTRY_KEY_V3, dbNameFor, importToDevice, openLastBook, openStoredBook, parseDbName, readRegistry, startBook, type OpenBook } from '../src/book/store';
 import { incomingUpdate } from '../src/editor/rescueCore';
 import { DUMAS, fixtures } from './fixtures';
 
-/* The store: a book opened on this device is a Y.Doc in its own
-   y-indexeddb database; reopening it from that database and exporting
+/* The store: a book opened on this device is a spine Y.Doc and one body Y.Doc
+   per chapter, each in its own y-indexeddb database (model v3; the v3 store's
+   own cases are store-v3.test.ts); reopening it from them and exporting
    gives back exactly what readBook read (review focus #1 at the model
    level, through persistence), and nothing touches 1.0's database. */
 
@@ -41,7 +42,8 @@ const expectedOf = (book: unknown, exported: Record<string, unknown>): unknown =
   return want;
 };
 
-const chapterFragment = (b: OpenBook, i: number): Y.XmlFragment => (sectionAt(b.ydoc, i) as Y.Map<unknown>).get(BODY) as Y.XmlFragment;
+/** Chapter `i`'s text: the fragment of its body doc (model v3). An edit to it is a transaction on that doc (`frag.doc`). */
+const bodyFragmentAt = (b: OpenBook, i: number): Y.XmlFragment => bodyFragment(b.ydoc, sectionKeys(b.ydoc)[i]!)!;
 
 describe('the store (y-indexeddb)', () => {
   it('no-edit gate, model level: every fixture imports, reopens from its database, and exports exactly what readBook read', async () => {
@@ -62,19 +64,19 @@ describe('the store (y-indexeddb)', () => {
     }
   }, 240_000);
 
-  it('the database name is beuk-next-book-<bookId>-<epoch>; the registry remembers the last book and its epoch; openLastBook reopens it', async () => {
+  it('the database name is beuk-next-book-<bookId>-<epoch>+3; the registry remembers the last book and its epoch; openLastBook reopens it', async () => {
     const f = fixtures('real').find((x) => x.name === 'real/lantern-coast-book-one')!;
     const a = track(await importToDevice(f.book));
     const bookId = (f.book.meta as { bookId: string }).bookId;
     expect(a.id).toBe(bookId);
     expect(a.epoch).toMatch(/^e[0-9]{15}[0-9a-f]{6}$/);
-    expect(dbNameFor(bookId, a.epoch)).toBe('beuk-next-book-' + bookId + '-' + a.epoch);
-    expect(parseDbName(dbNameFor(bookId, a.epoch))).toEqual({ id: bookId, epoch: a.epoch });
+    expect(dbNameFor(bookId, a.epoch)).toBe('beuk-next-book-' + bookId + '-' + a.epoch + '+3');
+    expect(parseDbName(dbNameFor(bookId, a.epoch))).toEqual({ id: bookId, epoch: a.epoch, model: 3, key: null });
     const names = (await indexedDB.databases()).map((d) => d.name);
-    expect(names).toContain('beuk-next-book-' + bookId + '-' + a.epoch);
+    expect(names).toContain('beuk-next-book-' + bookId + '-' + a.epoch + '+3');
     expect(names).not.toContain(LEGACY_DB);
     expect(readRegistry()).toMatchObject({ v: 1, last: bookId, books: [{ id: bookId, epoch: a.epoch, title: (f.book.meta as { title: string }).title }] });
-    expect(JSON.parse(localStorage.getItem(REGISTRY_KEY)!).last).toBe(bookId);
+    expect(JSON.parse(localStorage.getItem(REGISTRY_KEY_V3)!).last).toBe(bookId);
     await open.pop()!.close();
     const b = track(await openLastBook());
     expect(b.id).toBe(bookId);
@@ -84,8 +86,8 @@ describe('the store (y-indexeddb)', () => {
     const f = fixtures('real').find((x) => x.name === DUMAS)!;
     const a = await importToDevice(f.book);
     const before = a.export();
-    const frag = chapterFragment(a, 3);
-    a.ydoc.transact(() => {
+    const frag = bodyFragmentAt(a, 3);
+    frag.doc!.transact(() => {
       frag.delete(0, frag.length);
       prosemirrorToYXmlFragment(toDoc('A new first line.\n\nAnd *another*.'), frag);
     });
@@ -103,8 +105,8 @@ describe('the store (y-indexeddb)', () => {
     const a = track(await importToDevice(f.book));
     const b = track(await openStoredBook(a.id));
     const put = (bk: OpenBook, i: number, text: string) => {
-      const frag = chapterFragment(bk, i);
-      bk.ydoc.transact(() => {
+      const frag = bodyFragmentAt(bk, i);
+      frag.doc!.transact(() => {
         frag.delete(0, frag.length);
         prosemirrorToYXmlFragment(toDoc(text), frag);
       });
@@ -131,15 +133,17 @@ describe('the store (y-indexeddb)', () => {
     const a = track(await importToDevice(f.book));
     const b = track(await openStoredBook(a.id));
     const seen: boolean[] = [];
-    b.ydoc.on('afterTransaction', () => void seen.push(incomingUpdate(b.ydoc) !== null));
-    const frag = chapterFragment(a, 1);
-    a.ydoc.transact(() => {
+    // model v3: the chapter edit arrives at that chapter's body doc, so that is where its bytes are known
+    const bBody = bodyDoc(b.ydoc, sectionKeys(b.ydoc)[1]!)!;
+    bBody.on('afterTransaction', () => void seen.push(incomingUpdate(bBody) !== null));
+    const frag = bodyFragmentAt(a, 1);
+    frag.doc!.transact(() => {
       frag.delete(0, frag.length);
       prosemirrorToYXmlFragment(toDoc('Edited in tab A.'), frag);
     });
     await new Promise((r) => setTimeout(r, 200)); // BroadcastChannel delivery
     expect(seen.some((x) => x), 'a transaction on tab B saw the incoming bytes').toBe(true);
-    expect(incomingUpdate(b.ydoc)).toBeNull();
+    expect(incomingUpdate(bBody)).toBeNull();
   });
 
   it('a book readBook cannot open is refused (BookImportError) and nothing is stored', async () => {
@@ -176,8 +180,8 @@ describe('the store (y-indexeddb)', () => {
     const tab2 = track(await openStoredBook(tab1.id)); // a second tab on the same generation
     expect(tab2.epoch).toBe(tab1.epoch);
     // tab 2 edits, so its doc holds content the backup does not
-    const frag = chapterFragment(tab2, 1);
-    tab2.ydoc.transact(() => {
+    const frag = bodyFragmentAt(tab2, 1);
+    frag.doc!.transact(() => {
       frag.delete(0, frag.length);
       prosemirrorToYXmlFragment(toDoc('Tab two typed this.'), frag);
     });
@@ -202,12 +206,13 @@ describe('the store (y-indexeddb)', () => {
     expect(tab2.isStale).toBe(true);
     expect(reopened!.epoch).toBe(tab1b.epoch);
     expect(JSON.stringify(reopened!.export())).toBe(JSON.stringify(want));
-    // the old generation's database is gone; only the new one remains for this book
+    // the old generation's databases are gone (spine and bodies); only the new one's remain for this book
     const names = (await indexedDB.databases()).map((d) => d.name!).filter((n) => parseDbName(n)?.id === tab1.id);
-    expect(names).toEqual([dbNameFor(tab1.id, tab1b.epoch)]);
+    expect(names).toContain(dbNameFor(tab1.id, tab1b.epoch));
+    expect(names.filter((n) => parseDbName(n)!.epoch !== tab1b.epoch)).toEqual([]);
     // edits in the new generation still flow between the two tabs
-    const g = chapterFragment(tab1b, 2);
-    tab1b.ydoc.transact(() => {
+    const g = bodyFragmentAt(tab1b, 2);
+    g.doc!.transact(() => {
       g.delete(0, g.length);
       prosemirrorToYXmlFragment(toDoc('After the replace.'), g);
     });
@@ -223,14 +228,14 @@ describe('the store (y-indexeddb)', () => {
     const first = await startBook(legacyOf(f.book));
     expect(first!.importedLegacy).toBe(true);
     expect(first!.book.epoch).toBe(LEGACY_EPOCH);
-    const frag = chapterFragment(first!.book, 3);
-    first!.book.ydoc.transact(() => {
+    const frag = bodyFragmentAt(first!.book, 3);
+    frag.doc!.transact(() => {
       frag.delete(0, frag.length);
       prosemirrorToYXmlFragment(toDoc('Written in 2.0.'), frag);
     });
     await first!.book.close();
     for (const listing of ['with databases()', 'without databases()'] as const) {
-      localStorage.removeItem(REGISTRY_KEY);
+      localStorage.removeItem(REGISTRY_KEY_V3);
       const orig = indexedDB.databases;
       if (listing === 'without databases()') (indexedDB as unknown as { databases: unknown }).databases = undefined;
       try {
@@ -250,13 +255,13 @@ describe('the store (y-indexeddb)', () => {
     const first = await startBook(legacyOf(f.book));
     await first!.book.close();
     const replaced = await importToDevice(f.book);
-    const frag = chapterFragment(replaced, 2);
-    replaced.ydoc.transact(() => {
+    const frag = bodyFragmentAt(replaced, 2);
+    frag.doc!.transact(() => {
       frag.delete(0, frag.length);
       prosemirrorToYXmlFragment(toDoc('Newest generation.'), frag);
     });
     await replaced.close();
-    localStorage.removeItem(REGISTRY_KEY);
+    localStorage.removeItem(REGISTRY_KEY_V3);
     const again = await startBook(legacyOf(f.book));
     track(again!.book);
     expect(again!.importedLegacy).toBe(false);

@@ -194,8 +194,8 @@ export function CloudHost() {
     const b = live.current.book;
     return b && live.current.isLive(b.ydoc) ? b.ydoc : null;
   };
-  cloudUi.replace = async (doc, from) => {
-    const b = await live.current.replaceWith(doc, from);
+  cloudUi.replace = async (doc, from, by) => {
+    const b = await live.current.replaceWith(doc, from, by);
     return b ? b.ydoc : null;
   };
   cloudUi.confirm = (o) => confirm(o as never);

@@ -1,6 +1,7 @@
 import * as Y from 'yjs';
-import { exportBook, insertSectionsAt, removeSection, sectionByKey, sectionKeys, setMetaValue, setSectionOrder } from '@book/editor/index.js';
-import { stateFromBook, structEnv, type Closure, type State } from '../closure/index';
+import { exportBook, insertSectionsAt, removeSection, sectionByKey, sectionKeys, setSectionOrder, writeChanges } from '@book/editor/index.js';
+import { closureT, pageToast, stateFromBook, structEnv, type Closure, type State } from '../closure/index';
+import { arrivingRefusal } from '../book/notArrived';
 import { writeFields } from '../chapters/chop';
 import icons from '../generated/icons.json';
 import type { IconName } from '../shell/Icon';
@@ -22,7 +23,8 @@ import type { IconName } from '../shell/Icon';
    What 1.0's code leaves in that state is written back into the Y.Doc,
    only what changed, in ONE transaction (constraint 19: one Y transaction,
    one undo step):
-   - a top-level value that differs, through setMetaValue;
+   - each top-level value that differs, through writeChanges against the book the call read (Task 9: only what 1.0's
+     code changed in it);
    - the sections through writeOrdered: sections gone removed, new ones
      inserted, and every section that stays keeps its Y.Map: only the keys
      whose value changed are written (chop.ts writeFields: its text through
@@ -92,7 +94,7 @@ export function writeOrdered(ydoc: Y.Doc, after: Rec[], prev: Rec[]): void {
       const k = keys[i];
       const m = k === undefined ? undefined : sectionByKey(ydoc, k);
       if (k !== undefined && m instanceof Y.Map) {
-        writeFields(m as Y.Map<unknown>, s, prev[i]);
+        writeFields(ydoc, k, s, prev[i]);
         want.push(k);
       } else {
         if (k !== undefined) removeSection(ydoc, k);
@@ -119,7 +121,7 @@ export function writeOrdered(ydoc: Y.Doc, after: Rec[], prev: Rec[]): void {
   for (const k of sectionKeys(ydoc)) if (!used.has(k)) removeSection(ydoc, k);
   after.forEach((s, i) => {
     const k = want[i];
-    if (k) writeFields(sectionByKey(ydoc, k) as Y.Map<unknown>, s, prevById.get(String(s.id)));
+    if (k) writeFields(ydoc, k, s, prevById.get(String(s.id)));
     else want[i] = insertSectionsAt(ydoc, i, [clone(s)])[0]!;
   });
   setSectionOrder(ydoc, want as string[]);
@@ -131,12 +133,22 @@ export function writeBook(ydoc: Y.Doc, before: Rec, after: Rec): boolean {
   const changed = keys.filter((k) => !same(before[k], after[k]));
   if (!changed.length) return false;
   ydoc.transact(() => {
+    // the values against `before` (the book the caller read): only what changed in each is written (writeChanges)
+    const b: Rec = {}, a: Rec = {};
     for (const k of changed) {
       if (k === 'sections') writeOrdered(ydoc, after.sections as Rec[], before.sections as Rec[]);
-      else setMetaValue(ydoc, k, after[k]);
+      else {
+        setOwn(b, k, before[k]);
+        setOwn(a, k, after[k]);
+      }
     }
+    writeChanges(ydoc, b, a);
   });
   return true;
+}
+/** Own data property, so a key such as "__proto__" is set as data, never as the prototype. */
+function setOwn(o: Rec, k: string, v: unknown): void {
+  Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
 }
 
 /** What 1.0's code changed, laid over the book as stored. 1.0's functions run on 1.0's normalised state (ARRIVE:
@@ -185,6 +197,13 @@ export type RunOpts = { outline?: boolean; toast?: StructToast };
 
 /** Run `fn` (1.0's own code, reading `state`) on 1.0's state of the open book, then write back what it changed. */
 export function runOnBook<R>(c: Closure, ydoc: Y.Doc, fn: (st: State) => R, opts: RunOpts = {}): RunResult<R> {
+  // R35c: a structure operation reads and may rewrite every section: while a chapter's text has not arrived in this tab
+  // it is refused, and the writer is told why (nothing is written)
+  const why = arrivingRefusal(ydoc, closureT());
+  if (why) {
+    (opts.toast ?? pageToast.fn)(why, 'info');
+    return { value: undefined as R, wrote: false, selected: null, refused: true };
+  }
   const book = exportBook(ydoc);
   if (!Array.isArray(book.sections) || !idsOk(book.sections as unknown[])) return { value: undefined as R, wrote: false, selected: null, refused: true };
   const st = stateFromBook(c, book);

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { BLOBS, collectBlobs, exportBook, importBook, META, sectionsCount } from '../../src/book/editor/index';
+import { BLOBS, collectBlobs, exportBook, fromStored, getMetaValue, importBook, META, sectionsCount, setMetaValue } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { createOracle } from '../src/generated/closure-oracle.js';
@@ -119,9 +119,9 @@ describe("the image library: 1.0's own functions on the Y.Doc (inventory A8)", (
     expect(c.api.imglibUseText(v.usage.ilA![0]!)).toBe(t('imglib.useItem', { where: '⁨Chapter Three⁩', role: t('imglib.role.text') }));
     expect([...v.sample]).toEqual(['sample-img-ilS']);
     // art behind a solid cover reads as kept in the maker
-    const r = structuredClone(ydoc.getMap<unknown>(META).get('coverRecipe')) as Rec;
+    const r = getMetaValue(ydoc, 'coverRecipe') as Rec;
     r.bgType = 'solid';
-    ydoc.getMap<unknown>(META).set('coverRecipe', r);
+    setMetaValue(ydoc, 'coverRecipe', r);
     expect(libraryView(c, ydoc).usage.ilF!.map((u) => u.role).join(',')).toBe('coverKept');
   });
 
@@ -293,8 +293,10 @@ describe('constraint 14: History keeps restoring the OLD pictures', () => {
     const { ydoc } = fixtureDoc(true, false);
     const data = png(4242, 6000);
     addPicture(c, ydoc, { id: 'up1', name: 'up.png', mediaType: 'image/png', ext: 'png', data });
-    const stored = (ydoc.getMap<unknown>(META).get('images') as Rec[]).find((im) => im.id === 'up1')!;
+    // the stored form (model v3: the images list as nested Yjs types, read back as stored by fromStored): named, not bytes
+    const stored = (fromStored(ydoc.getMap<unknown>(META).get('images')) as Rec[]).find((im) => im.id === 'up1')!;
     expect(String(stored.data).startsWith('beuk-pic:')).toBe(true);
+    expect(ydoc.getMap(BLOBS).has(String(stored.data).slice('beuk-pic:'.length))).toBe(true);
     expect(imageById(ydoc, 'up1')!.data).toBe(data);
     const out = exportBook(ydoc);
     const y2 = new Y.Doc();

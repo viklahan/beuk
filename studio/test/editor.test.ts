@@ -4,7 +4,7 @@ import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
 import { prosemirrorToYXmlFragment as ytPmToFrag, yXmlFragmentToProseMirrorRootNode as ytFragToPm } from '@tiptap/y-tiptap';
 import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
-import { BODY, sectionList, bookSchema, exportBook, fragmentText, importBook, toDoc, toText } from '@book/editor/index.js';
+import { bodyDoc, bodyFragment, sectionHasBody, sectionKeys, bookSchema, exportBook, fragmentText, importBook, toDoc, toText } from '@book/editor/index.js';
 import { readBook } from '@book/read.js';
 import { createChapterEditor } from '../src/editor/createEditor';
 import { flushNormalize, pendingBlocks, toggleBookMark } from '../src/editor/behaviour';
@@ -99,11 +99,14 @@ describe('the no-edit gate with real editors (review focus #1, jsdom)', () => {
     for (const f of SMALL) {
       const { ydoc } = importBook(f.book);
       const updates: Uint8Array[] = [];
-      ydoc.on('update', (u: Uint8Array) => updates.push(u));
-      const sections = sectionList(ydoc);
-      for (const s of sections) {
-        if (!(s instanceof Y.Map) || !(s.get(BODY) instanceof Y.XmlFragment)) continue;
-        const ed = mount(s.get(BODY) as Y.XmlFragment);
+      const count = (u: Uint8Array) => updates.push(u);
+      ydoc.on('update', count);
+      // every chapter's editor, on its body doc's fragment (model v3): a write would be that body doc's update
+      const keys = sectionKeys(ydoc).filter((k) => sectionHasBody(ydoc, k));
+      expect(keys.length, f.name).toBeGreaterThan(0);
+      for (const k of keys) bodyDoc(ydoc, k)!.on('update', count);
+      for (const k of keys) {
+        const ed = mount(bodyFragment(ydoc, k)!);
         flushNormalize(ed); // the chapter closes
         ed.destroy();
       }

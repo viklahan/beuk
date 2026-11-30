@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (the import's overlay: section 14, 13 keys). Before that: 2026-11-28 (the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5767,15 +5767,716 @@ carry only the two here, a known gap.
 - **ja** 日本語: `部 · {title}`
 - **zh-Hans** 简体中文: `部分 · {title}`
 
-## 14. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30)
+## 14. Opening a device book stored by an older build (13 keys, 2026-11-28)
+
+Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
+keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
+(`studio/src/book/BookProvider.tsx`, the dialog `#modalMigrate`): a tab of an older build has the book open (**busy**, with
+Try again), or the move's word-for-word check refused the new copy (**failed**, with a backup download). Its keys sit in
+`client/index.html` in the `BEUK:local` block, after `local.shelfNewer`, beside the other book-open strings the studio uses
+(`local.restored`, `local.backupOpened`); Hindi and Marathi in the `BEUK:ui-hi-mr` block, after `local.shelfNewer` too.
+English is the source, given verbatim by the plan (Task 6). **All 14 other languages are UNSIGNED drafts written by Claude by
+hand** (no translation service or API was called): not approved, not read by a native speaker.
+
+What each one is:
+
+- `local.migrateBusyTitle` / `local.migrateBusyBody`: the busy notice's title and text.
+- `local.migrateBusyRetry`: its one button.
+- `local.migrateFailedTitle` / `local.migrateFailedBody`: the failed notice's title and text.
+- `local.migrateFailedBackup`: its one button; it downloads the book as the older build stored it, as a backup file.
+
+How the drafts were made:
+
+- The tab is each pack's word in `next.bookReplaced` (pestaña, onglet, Tab, scheda, separador, tabblad, karta, вкладка, sekme,
+  علامة تبويب, タブ, 标签页, टैब, टॅब); the device and the backup are each pack's `local.*` words (`local.detailFailed`,
+  `local.backup`); "reload" is each pack's `pwa.reload` verb; "Nothing was changed" follows `next.bookReplaced` /
+  `next.snapshotGone`; "try again" follows `arcp.offline`.
+- "Support" is each pack's `top.support` word (Soporte, Assistance, Support, Assistenza, Apoio, Ondersteuning, Wsparcie,
+  Поддержка, Destek, الدعم, サポート, 支持, सहायता, सहाय्य), capitalised where it names the place as the menu does.
+- The two buttons take the form of each pack's `local.backup` button: an infinitive in **es**, **fr**, **pt**, **nl**, **de**,
+  **ru**, an imperative in **it**, **pl**, **tr**, **hi**, **mr**, a verbal noun in **ar**, a plain verb phrase in **ja** and
+  **zh-Hans**.
+- Address forms as each pack's 1.0 strings: *tú* (es), *tu* (it), *vous* (fr), *Sie* (de), the third person (pt-PT), *u* (nl),
+  the second person (pl), *вы* (ru), *siz* (tr), the second person (ar), no pronoun (ja), *你* / 请 (zh-Hans), आप (hi), तुम्ही (mr).
+- No placeholders; no exclamation marks.
+
+Points worth a look when you read them:
+
+- "Its new way of keeping books on this device": a move between two storage shapes, not a new version of the book. Each draft
+  says "way"/"manner" (forma, façon, Art, modo, forma, manier, sposób, способ, yol, طريقة, 方法, 方式, तरीका, पद्धत); if one reads
+  as "the book was changed", that is the one to change.
+- **tr** `local.migrateBusyBody` says "daha eski bir Beuk sürümüyle" so no case suffix lands on the name Beuk (its vowel
+  harmony is not settled in the pack: `arcp.offline` has *Beuk'e*).
+- **hi** uses तरीके without a nukta, as `ir.card.looksLede` does; the pack also writes nukta forms elsewhere (शेल्फ़).
+- **mr** "send it to support" is *सहाय्य टीमला पाठवा*; `top.support` is *सहाय्य* alone. **hi** is *सहायता टीम को भेजें* on the same
+  pattern.
+- **ja** `local.migrateFailedBody` ends "原因を調べます" (we will look into the cause) for "so we can find out why".
+
+### `local.migrateBusyTitle`
+
+- **en** (source): This book is open in another tab
+- **es** Español: `Este libro está abierto en otra pestaña`
+- **fr** Français: `Ce livre est ouvert dans un autre onglet`
+- **de** Deutsch: `Dieses Buch ist in einem anderen Tab geöffnet`
+- **it** Italiano: `Questo libro è aperto in un’altra scheda`
+- **pt** Português: `Este livro está aberto noutro separador`
+- **nl** Nederlands: `Dit boek is geopend in een ander tabblad`
+- **pl** Polski: `Ta książka jest otwarta w innej karcie`
+- **ru** Русский: `Эта книга открыта в другой вкладке`
+- **tr** Türkçe: `Bu kitap başka bir sekmede açık`
+- **ar** العربية: `هذا الكتاب مفتوح في علامة تبويب أخرى`
+- **ja** 日本語: `この本は別のタブで開かれています`
+- **zh-Hans** 简体中文: `这本书已在另一个标签页中打开`
+- **hi** हिन्दी: `यह किताब दूसरे टैब में खुली है`
+- **mr** मराठी: `हे पुस्तक दुसऱ्या टॅबमध्ये उघडलेले आहे`
+
+### `local.migrateBusyBody`
+
+- **en** (source): Another tab has this book open in an older version of Beuk. Reload or close that tab, then try again here. Nothing has been changed.
+- **es** Español: `Otra pestaña tiene este libro abierto en una versión anterior de Beuk. Recarga o cierra esa pestaña y vuelve a intentarlo aquí. No se ha cambiado nada.`
+- **fr** Français: `Un autre onglet a ouvert ce livre dans une version plus ancienne de Beuk. Rechargez ou fermez cet onglet, puis réessayez ici. Rien n’a été modifié.`
+- **de** Deutsch: `In einem anderen Tab ist dieses Buch in einer älteren Version von Beuk geöffnet. Laden Sie diesen Tab neu oder schließen Sie ihn, und versuchen Sie es dann hier erneut. Es wurde nichts geändert.`
+- **it** Italiano: `Un’altra scheda ha aperto questo libro in una versione precedente di Beuk. Ricarica o chiudi quella scheda, poi riprova qui. Non è stato cambiato nulla.`
+- **pt** Português: `Outro separador tem este livro aberto numa versão anterior do Beuk. Recarregue ou feche esse separador e depois tente novamente aqui. Nada foi alterado.`
+- **nl** Nederlands: `In een ander tabblad is dit boek geopend in een oudere versie van Beuk. Laad dat tabblad opnieuw of sluit het, en probeer het daarna hier opnieuw. Er is niets gewijzigd.`
+- **pl** Polski: `W innej karcie ta książka jest otwarta w starszej wersji Beuk. Wczytaj ponownie lub zamknij tamtą kartę, a potem spróbuj ponownie tutaj. Nic nie zostało zmienione.`
+- **ru** Русский: `В другой вкладке эта книга открыта в более старой версии Beuk. Перезагрузите или закройте ту вкладку, а затем попробуйте ещё раз здесь. Ничего не изменено.`
+- **tr** Türkçe: `Bu kitap başka bir sekmede, daha eski bir Beuk sürümüyle açık. O sekmeyi yeniden yükleyin ya da kapatın, sonra burada yeniden deneyin. Hiçbir şey değiştirilmedi.`
+- **ar** العربية: `هذا الكتاب مفتوح في علامة تبويب أخرى بإصدار أقدم من Beuk. أعِد تحميل علامة التبويب تلك أو أغلقها، ثم حاول مرة أخرى هنا. لم يتغيّر شيء.`
+- **ja** 日本語: `別のタブで、この本が古いバージョンの Beuk で開かれています。そのタブを再読み込みするか閉じてから、ここでもう一度お試しください。何も変更していません。`
+- **zh-Hans** 简体中文: `另一个标签页正用旧版 Beuk 打开这本书。请重新加载或关闭那个标签页，然后在这里重试。什么都没有更改。`
+- **hi** हिन्दी: `दूसरे टैब में यह किताब Beuk के पुराने संस्करण में खुली है। उस टैब को फिर से लोड करें या बंद करें, फिर यहाँ दोबारा कोशिश करें। कुछ नहीं बदला गया।`
+- **mr** मराठी: `दुसऱ्या टॅबमध्ये हे पुस्तक Beuk च्या जुन्या आवृत्तीत उघडलेले आहे. तो टॅब पुन्हा लोड करा किंवा बंद करा, मग इथे पुन्हा प्रयत्न करा. काहीही बदलले नाही.`
+
+### `local.migrateBusyRetry`
+
+- **en** (source): Try again
+- **es** Español: `Reintentar`
+- **fr** Français: `Réessayer`
+- **de** Deutsch: `Erneut versuchen`
+- **it** Italiano: `Riprova`
+- **pt** Português: `Tentar novamente`
+- **nl** Nederlands: `Opnieuw proberen`
+- **pl** Polski: `Spróbuj ponownie`
+- **ru** Русский: `Попробовать ещё раз`
+- **tr** Türkçe: `Yeniden dene`
+- **ar** العربية: `إعادة المحاولة`
+- **ja** 日本語: `もう一度試す`
+- **zh-Hans** 简体中文: `重试`
+- **hi** हिन्दी: `फिर से कोशिश करें`
+- **mr** मराठी: `पुन्हा प्रयत्न करा`
+
+### `local.migrateFailedTitle`
+
+- **en** (source): This book could not be updated on this device
+- **es** Español: `Este libro no se pudo actualizar en este dispositivo`
+- **fr** Français: `Ce livre n’a pas pu être mis à jour sur cet appareil`
+- **de** Deutsch: `Dieses Buch konnte auf diesem Gerät nicht aktualisiert werden`
+- **it** Italiano: `Non è stato possibile aggiornare questo libro su questo dispositivo`
+- **pt** Português: `Não foi possível atualizar este livro neste dispositivo`
+- **nl** Nederlands: `Dit boek kon op dit apparaat niet worden bijgewerkt`
+- **pl** Polski: `Nie udało się zaktualizować tej książki na tym urządzeniu`
+- **ru** Русский: `Не удалось обновить эту книгу на этом устройстве`
+- **tr** Türkçe: `Bu kitap bu cihazda güncellenemedi`
+- **ar** العربية: `تعذّر تحديث هذا الكتاب على هذا الجهاز`
+- **ja** 日本語: `このデバイスでこの本を更新できませんでした`
+- **zh-Hans** 简体中文: `无法在这台设备上更新这本书`
+- **hi** हिन्दी: `इस डिवाइस पर यह किताब अपडेट नहीं हो सकी`
+- **mr** मराठी: `या डिव्हाइसवर हे पुस्तक अपडेट होऊ शकले नाही`
+
+### `local.migrateFailedBody`
+
+- **en** (source): Beuk could not move this book to its new way of keeping books on this device. Nothing was changed: the book is as it was. Download a backup and send it to support so we can find out why.
+- **es** Español: `Beuk no pudo pasar este libro a su nueva forma de guardar los libros en este dispositivo. No se cambió nada: el libro está como estaba. Descarga una copia de seguridad y envíala a Soporte para que podamos averiguar por qué.`
+- **fr** Français: `Beuk n’a pas pu faire passer ce livre à sa nouvelle façon de conserver les livres sur cet appareil. Rien n’a été modifié : le livre est tel qu’il était. Téléchargez une sauvegarde et envoyez-la à l’Assistance pour que nous puissions comprendre pourquoi.`
+- **de** Deutsch: `Beuk konnte dieses Buch nicht auf seine neue Art umstellen, Bücher auf diesem Gerät aufzubewahren. Es wurde nichts geändert: Das Buch ist so, wie es war. Laden Sie eine Sicherung herunter und schicken Sie sie an den Support, damit wir herausfinden können, warum.`
+- **it** Italiano: `Beuk non è riuscito a passare questo libro al suo nuovo modo di conservare i libri su questo dispositivo. Non è stato cambiato nulla: il libro è com’era. Scarica un backup e invialo all’Assistenza, così possiamo capire perché.`
+- **pt** Português: `O Beuk não conseguiu passar este livro para a sua nova forma de guardar livros neste dispositivo. Nada foi alterado: o livro está como estava. Descarregue uma cópia de segurança e envie-a ao Apoio para podermos perceber porquê.`
+- **nl** Nederlands: `Beuk kon dit boek niet overzetten naar de nieuwe manier waarop het boeken op dit apparaat bewaart. Er is niets gewijzigd: het boek is zoals het was. Download een back-up en stuur die naar Ondersteuning, zodat we kunnen uitzoeken waarom.`
+- **pl** Polski: `Beuk nie mógł przenieść tej książki na nowy sposób przechowywania książek na tym urządzeniu. Nic nie zostało zmienione: książka jest taka, jak była. Pobierz kopię zapasową i wyślij ją do Wsparcia, abyśmy mogli ustalić przyczynę.`
+- **ru** Русский: `Beuk не смог перевести эту книгу на новый способ хранения книг на этом устройстве. Ничего не изменено: книга осталась такой, какой была. Скачайте резервную копию и отправьте её в Поддержку, чтобы мы могли выяснить причину.`
+- **tr** Türkçe: `Beuk bu kitabı, kitapları bu cihazda saklamanın yeni yoluna taşıyamadı. Hiçbir şey değiştirilmedi: kitap olduğu gibi duruyor. Bir yedek indirin ve nedenini bulabilmemiz için Destek ekibine gönderin.`
+- **ar** العربية: `تعذّر على Beuk نقل هذا الكتاب إلى طريقته الجديدة في حفظ الكتب على هذا الجهاز. لم يتغيّر شيء: الكتاب كما كان. نزّل نسخة احتياطية وأرسلها إلى الدعم لنعرف السبب.`
+- **ja** 日本語: `Beuk は、このデバイスで本を保存する新しい方法にこの本を移せませんでした。何も変更していません。本は元のままです。バックアップをダウンロードしてサポートに送ってください。原因を調べます。`
+- **zh-Hans** 简体中文: `Beuk 未能把这本书转到它在这台设备上保存书的新方式。什么都没有更改：这本书保持原样。请下载一份备份并发给支持团队，以便我们查明原因。`
+- **hi** हिन्दी: `Beuk इस किताब को इस डिवाइस पर किताबें रखने के अपने नए तरीके में नहीं ले जा सका। कुछ नहीं बदला गया: किताब जैसी थी, वैसी ही है। एक बैकअप डाउनलोड करें और उसे सहायता टीम को भेजें, ताकि हम कारण पता कर सकें।`
+- **mr** मराठी: `Beuk हे पुस्तक या डिव्हाइसवर पुस्तके ठेवण्याच्या त्याच्या नव्या पद्धतीत नेऊ शकले नाही. काहीही बदलले नाही: पुस्तक होते तसेच आहे. एक बॅकअप डाउनलोड करा आणि तो सहाय्य टीमला पाठवा, म्हणजे आम्हाला कारण शोधता येईल.`
+
+### `local.migrateFailedBackup`
+
+- **en** (source): Download a backup
+- **es** Español: `Descargar una copia de seguridad`
+- **fr** Français: `Télécharger une sauvegarde`
+- **de** Deutsch: `Sicherung herunterladen`
+- **it** Italiano: `Scarica un backup`
+- **pt** Português: `Descarregar uma cópia de segurança`
+- **nl** Nederlands: `Back-up downloaden`
+- **pl** Polski: `Pobierz kopię zapasową`
+- **ru** Русский: `Скачать резервную копию`
+- **tr** Türkçe: `Yedek indir`
+- **ar** العربية: `تنزيل نسخة احتياطية`
+- **ja** 日本語: `バックアップをダウンロード`
+- **zh-Hans** 简体中文: `下载备份`
+- **hi** हिन्दी: `बैकअप डाउनलोड करें`
+- **mr** मराठी: `बॅकअप डाउनलोड करा`
+
+### Fix round 1: 3 more keys (2026-11-28)
+
+Added by Task 6's fix round 1 (controller rulings R23, R25, R26), in the same places as the 6 above (`BEUK:local` after
+`local.migrateFailedBackup`; `BEUK:ui-hi-mr` likewise). English is the controller's wording. **All 14 other languages
+are UNSIGNED drafts written by Claude by hand.**
+
+- `local.migrateClose`: the third button of both notices; the book is set aside for this session (untouched) and the
+  desk becomes usable.
+- `local.movedEditedOld`: a toast after a book opens, when the copy kept for an older build was edited after the move.
+- `local.movedDownloadCopy`: that toast's button (a backup of the old copy), and the failed notice's download button when
+  the old book could not be exported at all (then the file is the stored generation itself, `.beuk-device-copy.json`).
+
+Points worth a look:
+
+- "After it moved": each draft names the move the way the failed body does (es *pasar a la nueva forma de guardarse*, fr
+  *son passage à la nouvelle façon de le conserver*, de *Umstellung*, it *passaggio al nuovo modo*, pt *passar para a
+  nova forma*, nl *overzetten*, pl *przeniesieniu*, ru *перевода на новый способ хранения*, tr *taşındıktan*, ar *نقله*,
+  ja *移行*, zh-Hans *转换*, hi *नए तरीके में ले जाने*, mr *नव्या पद्धतीत नेल्यानंतर*). The shorter ones (nl, pl, tr, ar,
+  ja, zh-Hans) may read as "moved somewhere"; if so, add the "new way of keeping books" phrase.
+- "That copy": **de**, **nl**, **pl** and **ru** say *Fassung* / *versie* / *wersja* / *версия* (version), as each pack's
+  `local.shelfNewer` names an older copy of a book; the others say copy.
+- **hi** says *एडिट किया गया* for "edited", as `hcp.toChapter` does; **mr** *संपादित केले गेले*, as `ir.why.notes`.
+
+#### `local.migrateClose`
+
+- **en** (source): Close this book
+- **es** Español: `Cerrar este libro`
+- **fr** Français: `Fermer ce livre`
+- **de** Deutsch: `Dieses Buch schließen`
+- **it** Italiano: `Chiudi questo libro`
+- **pt** Português: `Fechar este livro`
+- **nl** Nederlands: `Dit boek sluiten`
+- **pl** Polski: `Zamknij tę książkę`
+- **ru** Русский: `Закрыть эту книгу`
+- **tr** Türkçe: `Bu kitabı kapat`
+- **ar** العربية: `إغلاق هذا الكتاب`
+- **ja** 日本語: `この本を閉じる`
+- **zh-Hans** 简体中文: `关闭这本书`
+- **hi** हिन्दी: `यह किताब बंद करें`
+- **mr** मराठी: `हे पुस्तक बंद करा`
+
+#### `local.movedEditedOld`
+
+- **en** (source): This book was also edited in an older version of Beuk after it moved
+- **es** Español: `Este libro también se editó en una versión anterior de Beuk después de pasar a la nueva forma de guardarse`
+- **fr** Français: `Ce livre a aussi été modifié dans une version plus ancienne de Beuk après son passage à la nouvelle façon de le conserver`
+- **de** Deutsch: `Dieses Buch wurde nach seiner Umstellung auch in einer älteren Version von Beuk bearbeitet`
+- **it** Italiano: `Questo libro è stato modificato anche in una versione precedente di Beuk dopo il passaggio al nuovo modo di conservarlo`
+- **pt** Português: `Este livro também foi editado numa versão anterior do Beuk depois de passar para a nova forma de o guardar`
+- **nl** Nederlands: `Dit boek is na het overzetten ook bewerkt in een oudere versie van Beuk`
+- **pl** Polski: `Ta książka była też edytowana w starszej wersji Beuk po przeniesieniu`
+- **ru** Русский: `Эту книгу также редактировали в более старой версии Beuk после перевода на новый способ хранения`
+- **tr** Türkçe: `Bu kitap taşındıktan sonra daha eski bir Beuk sürümünde de düzenlendi`
+- **ar** العربية: `عُدّل هذا الكتاب أيضًا في إصدار أقدم من Beuk بعد نقله`
+- **ja** 日本語: `この本は移行後に、古いバージョンの Beuk でも編集されました`
+- **zh-Hans** 简体中文: `这本书在转换之后，也在旧版 Beuk 中被编辑过`
+- **hi** हिन्दी: `इस किताब को नए तरीके में ले जाने के बाद Beuk के पुराने संस्करण में भी एडिट किया गया`
+- **mr** मराठी: `हे पुस्तक नव्या पद्धतीत नेल्यानंतर Beuk च्या जुन्या आवृत्तीतही संपादित केले गेले`
+
+#### `local.movedDownloadCopy`
+
+- **en** (source): Download that copy
+- **es** Español: `Descargar esa copia`
+- **fr** Français: `Télécharger cette copie`
+- **de** Deutsch: `Diese Fassung herunterladen`
+- **it** Italiano: `Scarica quella copia`
+- **pt** Português: `Descarregar essa cópia`
+- **nl** Nederlands: `Die versie downloaden`
+- **pl** Polski: `Pobierz tę wersję`
+- **ru** Русский: `Скачать эту версию`
+- **tr** Türkçe: `O kopyayı indir`
+- **ar** العربية: `تنزيل تلك النسخة`
+- **ja** 日本語: `そのコピーをダウンロード`
+- **zh-Hans** 简体中文: `下载那份副本`
+- **hi** हिन्दी: `वह कॉपी डाउनलोड करें`
+- **mr** मराठी: `ती प्रत डाउनलोड करा`
+
+### Fix round 2: 1 more key (2026-11-28)
+
+Ruling R29. When the old book cannot be exported at all, the failed notice's download is the stored generation itself
+(`.beuk-device-copy.json`), not a backup, and its button reads "Download that copy". The text above the button now says
+what the file is. It is a new key, `local.migrateFailedRawBody`, beside `local.migrateFailedBody`, which stays as it was
+for a refused check, where the download is a real backup. Its first two sentences repeat `local.migrateFailedBody`'s
+drafts word for word. **English is Claude's wording for V to confirm; all 14 other languages are UNSIGNED drafts written
+by Claude by hand.**
+
+Points worth a look:
+
+- "Raw copy": es *copia en bruto*, fr *copie brute*, de *Rohkopie*, it *copia grezza*, pt *cópia em bruto*, nl *ruwe
+  kopie*, pl *surowa kopia*, ru *необработанная копия*, tr *ham kopya*, ar *نسخة خام*, ja *生のコピー*, zh-Hans *原始副本*,
+  hi *कच्ची कॉपी*, mr *कच्ची प्रत*. If a word reads as "damaged", change it.
+- "Recover" (support recovers the book): es *recuperar*, fr *récupérer*, de *wiederherstellen*, it *recuperare*, pt
+  *recuperar*, nl *herstellen*, pl *odzyskać*, ru *восстановить*, tr *kurtarmak*, ar *استعادة*, ja *復元*, zh-Hans *恢复*, hi
+  *वापस लाना*, mr *परत मिळवणे*.
+
+#### `local.migrateFailedRawBody`
+
+- **en** (source): Beuk could not move this book to its new way of keeping books on this device, and could not read it as a book. Nothing was changed: the book is as it was. Download a raw copy of this book, exactly as this device stores it, and send it to support so we can recover it. It is for recovery, not a backup file: Beuk cannot open it as a backup.
+- **es** Español: `Beuk no pudo pasar este libro a su nueva forma de guardar los libros en este dispositivo, ni pudo leerlo como libro. No se cambió nada: el libro está como estaba. Descarga una copia en bruto de este libro, tal como lo guarda este dispositivo, y envíala a Soporte para que podamos recuperarlo. Sirve para recuperarlo, no es una copia de seguridad: Beuk no puede abrirla como tal.`
+- **fr** Français: `Beuk n’a pas pu faire passer ce livre à sa nouvelle façon de conserver les livres sur cet appareil, ni le lire comme un livre. Rien n’a été modifié : le livre est tel qu’il était. Téléchargez une copie brute de ce livre, telle que cet appareil la conserve, et envoyez-la à l’Assistance pour que nous puissions le récupérer. Elle sert à la récupération, ce n’est pas une sauvegarde : Beuk ne peut pas l’ouvrir comme telle.`
+- **de** Deutsch: `Beuk konnte dieses Buch nicht auf seine neue Art umstellen, Bücher auf diesem Gerät aufzubewahren, und konnte es auch nicht als Buch lesen. Es wurde nichts geändert: Das Buch ist so, wie es war. Laden Sie eine Rohkopie dieses Buches herunter, genau so, wie dieses Gerät es speichert, und schicken Sie sie an den Support, damit wir es wiederherstellen können. Sie dient der Wiederherstellung und ist keine Sicherung: Beuk kann sie nicht als Sicherung öffnen.`
+- **it** Italiano: `Beuk non è riuscito a passare questo libro al suo nuovo modo di conservare i libri su questo dispositivo, né a leggerlo come libro. Non è stato cambiato nulla: il libro è com’era. Scarica una copia grezza di questo libro, così come questo dispositivo la conserva, e inviala all’Assistenza, così possiamo recuperarlo. Serve al recupero, non è un backup: Beuk non può aprirla come backup.`
+- **pt** Português: `O Beuk não conseguiu passar este livro para a sua nova forma de guardar livros neste dispositivo, nem lê-lo como livro. Nada foi alterado: o livro está como estava. Descarregue uma cópia em bruto deste livro, tal como este dispositivo a guarda, e envie-a ao Apoio para podermos recuperá-lo. Serve para recuperação, não é uma cópia de segurança: o Beuk não a consegue abrir como tal.`
+- **nl** Nederlands: `Beuk kon dit boek niet overzetten naar de nieuwe manier waarop het boeken op dit apparaat bewaart, en kon het ook niet als boek lezen. Er is niets gewijzigd: het boek is zoals het was. Download een ruwe kopie van dit boek, precies zoals dit apparaat het bewaart, en stuur die naar Ondersteuning, zodat we het kunnen herstellen. Die is bedoeld voor herstel, niet als back-up: Beuk kan haar niet als back-up openen.`
+- **pl** Polski: `Beuk nie mógł przenieść tej książki na nowy sposób przechowywania książek na tym urządzeniu ani odczytać jej jako książki. Nic nie zostało zmienione: książka jest taka, jak była. Pobierz surową kopię tej książki, dokładnie w takiej postaci, w jakiej przechowuje ją to urządzenie, i wyślij ją do Wsparcia, abyśmy mogli ją odzyskać. Służy do odzyskania, nie jest kopią zapasową: Beuk nie otworzy jej jako kopii zapasowej.`
+- **ru** Русский: `Beuk не смог перевести эту книгу на новый способ хранения книг на этом устройстве и не смог прочитать её как книгу. Ничего не изменено: книга осталась такой, какой была. Скачайте необработанную копию этой книги — в точности такую, какой её хранит это устройство, — и отправьте её в Поддержку, чтобы мы могли её восстановить. Она нужна для восстановления и не является резервной копией: Beuk не может открыть её как резервную копию.`
+- **tr** Türkçe: `Beuk bu kitabı, kitapları bu cihazda saklamanın yeni yoluna taşıyamadı ve onu bir kitap olarak da okuyamadı. Hiçbir şey değiştirilmedi: kitap olduğu gibi duruyor. Bu kitabın, bu cihazın sakladığı haliyle ham bir kopyasını indirin ve kurtarabilmemiz için Destek ekibine gönderin. Bu kopya kurtarma içindir, bir yedek değildir: Beuk onu yedek olarak açamaz.`
+- **ar** العربية: `تعذّر على Beuk نقل هذا الكتاب إلى طريقته الجديدة في حفظ الكتب على هذا الجهاز، وتعذّرت عليه قراءته ككتاب. لم يتغيّر شيء: الكتاب كما كان. نزّل نسخة خامًا من هذا الكتاب كما يحفظه هذا الجهاز تمامًا، وأرسلها إلى الدعم لنتمكن من استعادته. هذه النسخة للاستعادة وليست نسخة احتياطية: لا يستطيع Beuk فتحها كنسخة احتياطية.`
+- **ja** 日本語: `Beuk は、このデバイスで本を保存する新しい方法にこの本を移せず、本として読み込むこともできませんでした。何も変更していません。本は元のままです。このデバイスが保存しているそのままの形で、この本の生のコピーをダウンロードしてサポートに送ってください。復元に使います。これはバックアップではなく、Beuk でバックアップとして開くことはできません。`
+- **zh-Hans** 简体中文: `Beuk 未能把这本书转到它在这台设备上保存书的新方式，也无法把它作为一本书读取。什么都没有更改：这本书保持原样。请下载这本书的原始副本（与这台设备保存的完全一样），并发给支持团队，以便我们恢复它。它用于恢复，不是备份文件：Beuk 无法把它作为备份打开。`
+- **hi** हिन्दी: `Beuk इस किताब को इस डिवाइस पर किताबें रखने के अपने नए तरीके में नहीं ले जा सका, और न ही इसे किताब की तरह पढ़ सका। कुछ नहीं बदला गया: किताब जैसी थी, वैसी ही है। इस किताब की कच्ची कॉपी, ठीक वैसी जैसी यह डिवाइस उसे रखता है, डाउनलोड करें और सहायता टीम को भेजें, ताकि हम उसे वापस ला सकें। यह वापस लाने के लिए है, बैकअप नहीं: Beuk इसे बैकअप की तरह नहीं खोल सकता।`
+- **mr** मराठी: `Beuk हे पुस्तक या डिव्हाइसवर पुस्तके ठेवण्याच्या त्याच्या नव्या पद्धतीत नेऊ शकले नाही, आणि ते पुस्तक म्हणून वाचूही शकले नाही. काहीही बदलले नाही: पुस्तक होते तसेच आहे. हे डिव्हाइस जसे ठेवते तशीच या पुस्तकाची कच्ची प्रत डाउनलोड करा आणि ती सहाय्य टीमला पाठवा, म्हणजे आम्हाला ते परत मिळवता येईल. ही प्रत परत मिळवण्यासाठी आहे, बॅकअप नाही: Beuk ती बॅकअप म्हणून उघडू शकत नाही.`
+
+### Fix round 5: 3 more keys (2026-11-28)
+
+Ruling R33. A book that start-up's background retry moved to the new way of keeping books on its own, behind the book the
+writer has open, is told on every load until the writer opens it. The notice is a toast (`studio/src/book/BookProvider.tsx`)
+with two buttons: "Open it" (the writer's own open: the book takes the desk and becomes the book that opens first) and
+"Not now" (until the next load). The keys sit in the same places as those above (`BEUK:local` after
+`local.movedDownloadCopy`; `BEUK:ui-hi-mr` likewise). **English is the controller's wording ("<book title> was moved to
+the new format"), with the title in the curly quotes `local.shelfNewer` uses. All 14 other languages are UNSIGNED drafts
+written by Claude by hand.**
+
+- `local.movedUnopened`: the toast's text; `{title}` is the book's title (or `misc.untitledBook`).
+- `local.movedUnopenedOpen`: its first button.
+- `local.movedUnopenedNotNow`: its second button.
+
+Points worth a look:
+
+- **"The new format"** is the controller's English. The other notices of this section say "its new way of keeping books
+  on this device". The drafts follow the English: es/it/pt/pl/ru *formato/formatu/формат*, fr/de *format/Format*, nl
+  *formaat*, tr *biçim*, ar *التنسيق*, ja *形式*, zh-Hans *格式*, hi *फ़ॉर्मैट*, mr *फॉरमॅट*. V may prefer the longer
+  phrase in every language.
+- The title's quotes follow each pack's `local.shelfNewer`: « » (es, it, pt, ru, ar; fr with spaces), „ “ (de), „ ” (pl),
+  “ ” (en, nl, tr, hi, mr), 『 』 (ja), 《 》 (zh-Hans).
+- **ru** starts with *Книга* so the participle *переведена* agrees with a feminine noun whatever the title is.
+- **"Not now"** is each pack's `auth.notNow`, word for word.
+- **"Open it"** takes the form of each pack's buttons, as in the sections above: an infinitive in es, fr, pt, nl, de and
+  ru, an imperative in it, pl, tr, hi and mr, a verbal noun in ar, and a plain verb in ja and zh-Hans.
+
+#### `local.movedUnopened`
+
+- **en** (source): “{title}” was moved to the new format
+- **es** Español: `«{title}» se pasó al nuevo formato`
+- **fr** Français: `« {title} » est passé au nouveau format`
+- **de** Deutsch: `„{title}“ wurde auf das neue Format umgestellt`
+- **it** Italiano: `«{title}» è passato al nuovo formato`
+- **pt** Português: `«{title}» passou para o novo formato`
+- **nl** Nederlands: `“{title}” is overgezet naar het nieuwe formaat`
+- **pl** Polski: `„{title}” przeniesiono do nowego formatu`
+- **ru** Русский: `Книга «{title}» переведена в новый формат`
+- **tr** Türkçe: `“{title}” yeni biçime taşındı`
+- **ar** العربية: `نُقل «{title}» إلى التنسيق الجديد`
+- **ja** 日本語: `『{title}』を新しい形式に移行しました`
+- **zh-Hans** 简体中文: `《{title}》已转换为新格式`
+- **hi** हिन्दी: `“{title}” को नए फ़ॉर्मैट में ले जाया गया`
+- **mr** मराठी: `“{title}” नव्या फॉरमॅटमध्ये नेले गेले`
+
+#### `local.movedUnopenedOpen`
+
+- **en** (source): Open it
+- **es** Español: `Abrirlo`
+- **fr** Français: `L’ouvrir`
+- **de** Deutsch: `Öffnen`
+- **it** Italiano: `Aprilo`
+- **pt** Português: `Abri-lo`
+- **nl** Nederlands: `Openen`
+- **pl** Polski: `Otwórz`
+- **ru** Русский: `Открыть`
+- **tr** Türkçe: `Aç`
+- **ar** العربية: `فتحه`
+- **ja** 日本語: `開く`
+- **zh-Hans** 简体中文: `打开`
+- **hi** हिन्दी: `इसे खोलें`
+- **mr** मराठी: `ते उघडा`
+
+#### `local.movedUnopenedNotNow`
+
+- **en** (source): Not now
+- **es** Español: `Ahora no`
+- **fr** Français: `Pas maintenant`
+- **de** Deutsch: `Nicht jetzt`
+- **it** Italiano: `Non ora`
+- **pt** Português: `Agora não`
+- **nl** Nederlands: `Niet nu`
+- **pl** Polski: `Nie teraz`
+- **ru** Русский: `Не сейчас`
+- **tr** Türkçe: `Şimdi değil`
+- **ar** العربية: `ليس الآن`
+- **ja** 日本語: `今はしない`
+- **zh-Hans** 简体中文: `暂不`
+- **hi** हिन्दी: `अभी नहीं`
+- **mr** मराठी: `आत्ता नको`
+
+## 15. Part of the book has not arrived in this tab (4 keys, 2026-11-28)
+
+Agora Part 0B, Task 7. A book is a spine plus one document per chapter; another tab's new chapter can reach this tab
+spine first, its text a moment later. Until the text is here the chapter is read-only (no editor: a write into a text
+that has not arrived would merge with the real one when it comes), and a copy of the book that leaves the tab (a
+backup, a Word download's authorship stamp, the shelf's save) is refused or waits — never an empty chapter, never a
+picture that is only its name. The keys sit in `client/index.html` in the `BEUK:next-strings` block, after
+`next.themes.refused`, in all 13 packs there; Hindi and Marathi in the `BEUK:ui-hi-mr` block after `next.themes.refused`
+too. **English is Claude's wording (the plan gives none). All 14 other languages are UNSIGNED drafts written by Claude by
+hand** (no translation service or API was called): not approved, not read by a native speaker.
+
+What each one is:
+
+- `next.bodyNotArrived`: the quiet note on the desk in place of the editor (`studio/src/book/Desk.tsx`, `#bodyNotArrived`).
+- `next.notArrived`: the toast when Export a backup is refused (`studio/src/book/BookProvider.tsx`); `{what}` lists what
+  is missing, each chapter by its title (`side.untitled` when it has none), each picture by its name.
+- `next.notArrivedStamp`: the toast when a Word download's authorship stamp is not sent for that reason (1.0's
+  `authorshipStampDesk` sends no stamp when the book cannot be read); `{what}` as above.
+- `next.notArrivedPicture`: what `{what}` says for a picture without a name.
+
+Points worth a look:
+
+- "Arrived in this tab": the text is on its way from another tab of this browser, not lost. Each draft keeps that
+  sense (llegado, arrivé, angekommen, arrivato, chegou, aangekomen, dotarł, пришёл, ulaşmadı, يصل, 届いて, 到达, पहुँचा,
+  पोहोचलेला); the tab is each pack's word in `next.bookReplaced` (ar: *علامة التبويب هذه*).
+- `{what}` is a plain list (", "), no quotes: a title is the writer's own words.
+- The stamp: *sellar / tamponner / stempeln / timbrare / carimbar / stempelen / oznaczyć / отметить / damgalamak / ختم /
+  刻印 / 印记 / मुहर / शिक्का*. If a pack has a fixed word for the authorship stamp elsewhere, that one should win.
+- Address forms as each pack's other `next.*` strings: *tú* (es), *tu* (it), *vous* (fr), *Sie* (de), the third person (pt),
+  *u* (nl), the second person (pl, impersonal in `next.bodyNotArrived`), *вы* (ru), *siz* (tr), ar second person, ja polite, zh
+  *你*, आप (hi), तुम्ही (mr).
+
+#### `next.bodyNotArrived`
+
+- **en** (source): This chapter’s text has not arrived in this tab yet. It opens for writing as soon as it does.
+- **es** Español: `El texto de este capítulo aún no ha llegado a esta pestaña. Podrás escribir en él en cuanto llegue.`
+- **fr** Français: `Le texte de ce chapitre n’est pas encore arrivé dans cet onglet. Vous pourrez y écrire dès qu’il sera là.`
+- **de** Deutsch: `Der Text dieses Kapitels ist in diesem Tab noch nicht angekommen. Sobald er da ist, können Sie darin schreiben.`
+- **it** Italiano: `Il testo di questo capitolo non è ancora arrivato in questa scheda. Potrai scriverci appena arriva.`
+- **pt** Português: `O texto deste capítulo ainda não chegou a este separador. Poderá escrever nele assim que chegar.`
+- **nl** Nederlands: `De tekst van dit hoofdstuk is nog niet in dit tabblad aangekomen. U kunt erin schrijven zodra hij er is.`
+- **pl** Polski: `Tekst tego rozdziału jeszcze nie dotarł do tej karty. Pisanie w nim będzie możliwe, gdy tylko dotrze.`
+- **ru** Русский: `Текст этой главы ещё не пришёл в эту вкладку. Писать в нём можно будет, как только он придёт.`
+- **tr** Türkçe: `Bu bölümün metni henüz bu sekmeye ulaşmadı. Ulaşır ulaşmaz içine yazabilirsiniz.`
+- **ar** العربية: `لم يصل نص هذا الفصل إلى علامة التبويب هذه بعد. يمكنك الكتابة فيه حالما يصل.`
+- **ja** 日本語: `この章の本文はまだこのタブに届いていません。届きしだい書けるようになります。`
+- **zh-Hans** 简体中文: `本章的正文还没有到达这个标签页。一到达就可以在其中写作。`
+- **hi** हिन्दी: `इस अध्याय का पाठ अभी इस टैब में नहीं पहुँचा है। जैसे ही पहुँचेगा, आप इसमें लिख सकेंगे।`
+- **mr** मराठी: `या प्रकरणाचा मजकूर अजून या टॅबमध्ये पोहोचलेला नाही. तो पोहोचताच तुम्ही त्यात लिहू शकाल.`
+
+#### `next.notArrived`
+
+- **en** (source): Part of this book has not arrived in this tab yet: {what}. Nothing was exported — try again in a moment.
+- **es** Español: `Parte de este libro aún no ha llegado a esta pestaña: {what}. No se exportó nada — inténtalo de nuevo en un momento.`
+- **fr** Français: `Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Rien n’a été exporté — réessayez dans un instant.`
+- **de** Deutsch: `Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Es wurde nichts exportiert — versuchen Sie es gleich noch einmal.`
+- **it** Italiano: `Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Non è stato esportato nulla — riprova tra un momento.`
+- **pt** Português: `Parte deste livro ainda não chegou a este separador: {what}. Nada foi exportado — tente de novo daqui a pouco.`
+- **nl** Nederlands: `Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Er is niets geëxporteerd — probeer het zo opnieuw.`
+- **pl** Polski: `Część tej książki jeszcze nie dotarła do tej karty: {what}. Nic nie zostało wyeksportowane — spróbuj ponownie za chwilę.`
+- **ru** Русский: `Часть этой книги ещё не пришла в эту вкладку: {what}. Ничего не экспортировано — попробуйте ещё раз через минуту.`
+- **tr** Türkçe: `Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Hiçbir şey dışa aktarılmadı — birazdan yeniden deneyin.`
+- **ar** العربية: `لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. لم يُصدَّر شيء — حاول مرة أخرى بعد لحظة.`
+- **ja** 日本語: `この本の一部がまだこのタブに届いていません：{what}。何も書き出されていません。少ししてからもう一度お試しください。`
+- **zh-Hans** 简体中文: `本书的一部分还没有到达这个标签页：{what}。没有导出任何内容——请稍后再试。`
+- **hi** हिन्दी: `इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। कुछ भी एक्सपोर्ट नहीं किया गया — थोड़ी देर में फिर से कोशिश करें।`
+- **mr** मराठी: `या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. काहीही एक्सपोर्ट केले नाही — थोड्या वेळाने पुन्हा प्रयत्न करा.`
+
+#### `next.notArrivedStamp`
+
+- **en** (source): Part of this book has not arrived in this tab yet: {what}. This download was not stamped as yours.
+- **es** Español: `Parte de este libro aún no ha llegado a esta pestaña: {what}. Esta descarga no se selló como tuya.`
+- **fr** Français: `Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Ce téléchargement n’a pas été tamponné à votre nom.`
+- **de** Deutsch: `Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Dieser Download wurde nicht als Ihrer gestempelt.`
+- **it** Italiano: `Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Questo download non è stato timbrato come tuo.`
+- **pt** Português: `Parte deste livro ainda não chegou a este separador: {what}. Esta transferência não foi carimbada como sua.`
+- **nl** Nederlands: `Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Deze download is niet als de uwe gestempeld.`
+- **pl** Polski: `Część tej książki jeszcze nie dotarła do tej karty: {what}. To pobranie nie zostało oznaczone jako twoje.`
+- **ru** Русский: `Часть этой книги ещё не пришла в эту вкладку: {what}. Эта загрузка не отмечена как ваша.`
+- **tr** Türkçe: `Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Bu indirme sizin adınıza damgalanmadı.`
+- **ar** العربية: `لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. لم يُختم هذا التنزيل باسمك.`
+- **ja** 日本語: `この本の一部がまだこのタブに届いていません：{what}。このダウンロードには、あなたのものである刻印が付いていません。`
+- **zh-Hans** 简体中文: `本书的一部分还没有到达这个标签页：{what}。这次下载没有盖上你的作者印记。`
+- **hi** हिन्दी: `इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। इस डाउनलोड पर आपके नाम की मुहर नहीं लगी।`
+- **mr** मराठी: `या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. या डाउनलोडवर तुमच्या नावाचा शिक्का लागला नाही.`
+
+#### `next.notArrivedPicture`
+
+- **en** (source): a picture
+- **es** Español: `una imagen`
+- **fr** Français: `une image`
+- **de** Deutsch: `ein Bild`
+- **it** Italiano: `un’immagine`
+- **pt** Português: `uma imagem`
+- **nl** Nederlands: `een afbeelding`
+- **pl** Polski: `obraz`
+- **ru** Русский: `изображение`
+- **tr** Türkçe: `bir görsel`
+- **ar** العربية: `صورة`
+- **ja** 日本語: `画像`
+- **zh-Hans** 简体中文: `一张图片`
+- **hi** हिन्दी: `एक चित्र`
+- **mr** मराठी: `एक चित्र`
+
+### Fix round 1: 7 more keys (2026-11-28)
+
+Ruling R35. While a chapter's text has not arrived in this tab: a display shows the book with that chapter marked
+(`next.arrivingShort`, the contents page's entry) or says so once (`next.arriving`); a count made without it says it is
+partial (`next.partial`: insights, goals, History's word count); a writer action that changes several chapters (structure
+and chapter operations, Use on every chapter, autoformat) and History's actions are refused with `next.notArrivedWait`;
+the shelf save that waits says why after a moment (`next.shelfWaits`). An error boundary around the studio's main
+panels says `next.panelFailed` with one button, `next.panelRetry`. Same places as the keys above (after
+`next.notArrivedPicture`, in all 15 packs). **English is Claude's wording. All 14 other languages are UNSIGNED drafts
+written by Claude by hand** (generated into the packs and this list from one table, so they match byte for byte).
+
+Points worth a look:
+
+- "Arriving" / "on its way": each pack's word of motion toward the tab (llegando, en route, unterwegs, in arrivo, a
+  chegar, onderweg, w drodze, в пути, ulaşıyor, في الطريق, 届いている途中, 传来, पहुँच रहा, पोहोचत); `next.arrivingShort`
+  follows a title in a list, so it is lower case where the pack allows.
+- `next.panelFailed` never says "error": the book is safe, only a panel did not draw.
+- `next.panelRetry` takes the form of each pack's other buttons.
+
+#### `next.arriving`
+
+- **en** (source): Still arriving in this tab: {what}.
+- **es** Español: `Aún llegando a esta pestaña: {what}.`
+- **fr** Français: `Encore en route vers cet onglet : {what}.`
+- **de** Deutsch: `Noch unterwegs zu diesem Tab: {what}.`
+- **it** Italiano: `Ancora in arrivo in questa scheda: {what}.`
+- **pt** Português: `Ainda a chegar a este separador: {what}.`
+- **nl** Nederlands: `Nog onderweg naar dit tabblad: {what}.`
+- **pl** Polski: `Wciąż w drodze do tej karty: {what}.`
+- **ru** Русский: `Ещё в пути в эту вкладку: {what}.`
+- **tr** Türkçe: `Bu sekmeye hâlâ ulaşıyor: {what}.`
+- **ar** العربية: `لا يزال في الطريق إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `このタブにまだ届いている途中です：{what}。`
+- **zh-Hans** 简体中文: `仍在传到这个标签页：{what}。`
+- **hi** हिन्दी: `अभी इस टैब में पहुँच रहा है: {what}।`
+- **mr** मराठी: `अजून या टॅबमध्ये पोहोचत आहे: {what}.`
+
+#### `next.arrivingShort`
+
+- **en** (source): arriving…
+- **es** Español: `llegando…`
+- **fr** Français: `en route…`
+- **de** Deutsch: `unterwegs…`
+- **it** Italiano: `in arrivo…`
+- **pt** Português: `a chegar…`
+- **nl** Nederlands: `onderweg…`
+- **pl** Polski: `w drodze…`
+- **ru** Русский: `в пути…`
+- **tr** Türkçe: `ulaşıyor…`
+- **ar** العربية: `في الطريق…`
+- **ja** 日本語: `届いている途中…`
+- **zh-Hans** 简体中文: `正在传来…`
+- **hi** हिन्दी: `पहुँच रहा है…`
+- **mr** मराठी: `पोहोचत आहे…`
+
+#### `next.partial`
+
+- **en** (source): Counted without what is still arriving in this tab: {what}.
+- **es** Español: `Contado sin lo que aún está llegando a esta pestaña: {what}.`
+- **fr** Français: `Compté sans ce qui est encore en route vers cet onglet : {what}.`
+- **de** Deutsch: `Gezählt ohne das, was noch zu diesem Tab unterwegs ist: {what}.`
+- **it** Italiano: `Contato senza ciò che è ancora in arrivo in questa scheda: {what}.`
+- **pt** Português: `Contado sem o que ainda está a chegar a este separador: {what}.`
+- **nl** Nederlands: `Geteld zonder wat nog onderweg is naar dit tabblad: {what}.`
+- **pl** Polski: `Policzono bez tego, co wciąż jest w drodze do tej karty: {what}.`
+- **ru** Русский: `Подсчитано без того, что ещё в пути в эту вкладку: {what}.`
+- **tr** Türkçe: `Bu sekmeye hâlâ ulaşmakta olanlar olmadan sayıldı: {what}.`
+- **ar** العربية: `حُسب دون ما لا يزال في الطريق إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `このタブにまだ届いていないものを除いて数えています：{what}。`
+- **zh-Hans** 简体中文: `统计时未包括仍在传到这个标签页的内容：{what}。`
+- **hi** हिन्दी: `इस टैब में अभी पहुँच रहे हिस्से के बिना गिना गया: {what}।`
+- **mr** मराठी: `या टॅबमध्ये अजून पोहोचत असलेल्या भागाशिवाय मोजले: {what}.`
+
+#### `next.notArrivedWait`
+
+- **en** (source): Part of this book has not arrived in this tab yet: {what}. Try again once it has.
+- **es** Español: `Parte de este libro aún no ha llegado a esta pestaña: {what}. Inténtalo de nuevo cuando haya llegado.`
+- **fr** Français: `Une partie de ce livre n’est pas encore arrivée dans cet onglet : {what}. Réessayez quand elle sera là.`
+- **de** Deutsch: `Ein Teil dieses Buches ist in diesem Tab noch nicht angekommen: {what}. Versuchen Sie es erneut, sobald er da ist.`
+- **it** Italiano: `Una parte di questo libro non è ancora arrivata in questa scheda: {what}. Riprova quando sarà arrivata.`
+- **pt** Português: `Parte deste livro ainda não chegou a este separador: {what}. Tente de novo quando tiver chegado.`
+- **nl** Nederlands: `Een deel van dit boek is nog niet in dit tabblad aangekomen: {what}. Probeer het opnieuw zodra het er is.`
+- **pl** Polski: `Część tej książki jeszcze nie dotarła do tej karty: {what}. Spróbuj ponownie, gdy dotrze.`
+- **ru** Русский: `Часть этой книги ещё не пришла в эту вкладку: {what}. Попробуйте ещё раз, когда она придёт.`
+- **tr** Türkçe: `Bu kitabın bir kısmı henüz bu sekmeye ulaşmadı: {what}. Ulaştığında yeniden deneyin.`
+- **ar** العربية: `لم يصل جزء من هذا الكتاب إلى علامة التبويب هذه بعد: {what}. حاول مرة أخرى حين يصل.`
+- **ja** 日本語: `この本の一部がまだこのタブに届いていません：{what}。届いてからもう一度お試しください。`
+- **zh-Hans** 简体中文: `本书的一部分还没有到达这个标签页：{what}。等它到达后再试。`
+- **hi** हिन्दी: `इस किताब का एक हिस्सा अभी इस टैब में नहीं पहुँचा है: {what}। उसके पहुँचने पर फिर से कोशिश करें।`
+- **mr** मराठी: `या पुस्तकाचा काही भाग अजून या टॅबमध्ये पोहोचलेला नाही: {what}. तो पोहोचल्यावर पुन्हा प्रयत्न करा.`
+
+#### `next.shelfWaits`
+
+- **en** (source): The shelf save waits for part of this book to arrive in this tab: {what}.
+- **es** Español: `El guardado en tu estantería espera a que llegue a esta pestaña parte de este libro: {what}.`
+- **fr** Français: `L’enregistrement sur votre étagère attend qu’une partie de ce livre arrive dans cet onglet : {what}.`
+- **de** Deutsch: `Das Speichern im Regal wartet, bis ein Teil dieses Buches in diesem Tab angekommen ist: {what}.`
+- **it** Italiano: `Il salvataggio sullo scaffale aspetta che una parte di questo libro arrivi in questa scheda: {what}.`
+- **pt** Português: `A gravação na sua estante espera que parte deste livro chegue a este separador: {what}.`
+- **nl** Nederlands: `Het opslaan op uw boekenplank wacht tot een deel van dit boek in dit tabblad is aangekomen: {what}.`
+- **pl** Polski: `Zapis na półce czeka, aż część tej książki dotrze do tej karty: {what}.`
+- **ru** Русский: `Сохранение на полку ждёт, пока часть этой книги придёт в эту вкладку: {what}.`
+- **tr** Türkçe: `Raf kaydı, bu kitabın bir kısmının bu sekmeye ulaşmasını bekliyor: {what}.`
+- **ar** العربية: `ينتظر الحفظ على رفّك وصول جزء من هذا الكتاب إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `本棚への保存は、この本の一部がこのタブに届くのを待っています：{what}。`
+- **zh-Hans** 简体中文: `书架保存正在等待本书的一部分到达这个标签页：{what}。`
+- **hi** हिन्दी: `शेल्फ़ पर सेव, इस किताब के एक हिस्से के इस टैब में पहुँचने का इंतज़ार कर रहा है: {what}।`
+- **mr** मराठी: `शेल्फवरील सेव्ह, या पुस्तकाचा काही भाग या टॅबमध्ये पोहोचण्याची वाट पाहत आहे: {what}.`
+
+#### `next.panelFailed`
+
+- **en** (source): This part of the studio could not be shown just now. Your book is safe on this device.
+- **es** Español: `Esta parte del estudio no se pudo mostrar ahora. Tu libro está a salvo en este dispositivo.`
+- **fr** Français: `Cette partie du studio n’a pas pu s’afficher pour le moment. Votre livre est en sécurité sur cet appareil.`
+- **de** Deutsch: `Dieser Teil des Studios konnte gerade nicht angezeigt werden. Ihr Buch ist auf diesem Gerät sicher.`
+- **it** Italiano: `Questa parte dello studio non si è potuta mostrare ora. Il tuo libro è al sicuro su questo dispositivo.`
+- **pt** Português: `Esta parte do estúdio não pôde ser mostrada agora. O seu livro está seguro neste dispositivo.`
+- **nl** Nederlands: `Dit deel van de studio kon nu niet worden getoond. Uw boek is veilig op dit apparaat.`
+- **pl** Polski: `Tej części studia nie udało się teraz pokazać. Twoja książka jest bezpieczna na tym urządzeniu.`
+- **ru** Русский: `Эту часть студии сейчас не удалось показать. Ваша книга в безопасности на этом устройстве.`
+- **tr** Türkçe: `Stüdyonun bu bölümü şu anda gösterilemedi. Kitabınız bu cihazda güvende.`
+- **ar** العربية: `تعذّر عرض هذا الجزء من الاستوديو الآن. كتابك في أمان على هذا الجهاز.`
+- **ja** 日本語: `スタジオのこの部分を今は表示できませんでした。本はこのデバイスに安全に保存されています。`
+- **zh-Hans** 简体中文: `工作室的这一部分暂时无法显示。你的书在这台设备上是安全的。`
+- **hi** हिन्दी: `स्टूडियो का यह हिस्सा अभी दिखाया नहीं जा सका। आपकी किताब इस डिवाइस पर सुरक्षित है।`
+- **mr** मराठी: `स्टुडिओचा हा भाग आत्ता दाखवता आला नाही. तुमचे पुस्तक या डिव्हाइसवर सुरक्षित आहे.`
+
+#### `next.panelRetry`
+
+- **en** (source): Show it again
+- **es** Español: `Mostrarla de nuevo`
+- **fr** Français: `L’afficher à nouveau`
+- **de** Deutsch: `Erneut anzeigen`
+- **it** Italiano: `Mostrala di nuovo`
+- **pt** Português: `Mostrar de novo`
+- **nl** Nederlands: `Opnieuw tonen`
+- **pl** Polski: `Pokaż ponownie`
+- **ru** Русский: `Показать снова`
+- **tr** Türkçe: `Yeniden göster`
+- **ar** العربية: `اعرضه مرة أخرى`
+- **ja** 日本語: `もう一度表示`
+- **zh-Hans** 简体中文: `再次显示`
+- **hi** हिन्दी: `फिर से दिखाएँ`
+- **mr** मराठी: `पुन्हा दाखवा`
+
+### Fix round 3: 2 more keys (2026-11-28)
+
+Rulings R40 and R41. `next.compareWaits`: the quiet toast when 1.0's comparison of the desk with its shelf copy (a
+save's 409, the reconnect flush, the sign-in reconcile) has waited 5 s for a chapter still arriving in this tab; it
+runs when the chapter arrives. `next.goalsWait`: a Goals change (a goal, the deadline, the writing days, Clear
+tracking) asked for while a chapter is arriving; it is saved the moment the chapter arrives. Same places as the keys
+above (after `next.panelRetry`). **English is Claude's wording; 14 UNSIGNED drafts, generated with this list from one
+table.** "Shelf copy" follows `next.shelfWaits`.
+
+#### `next.compareWaits`
+
+- **en** (source): Comparing this book with your shelf copy waits for part of it to arrive in this tab: {what}.
+- **es** Español: `La comparación de este libro con tu copia de la estantería espera a que llegue a esta pestaña parte de él: {what}.`
+- **fr** Français: `La comparaison de ce livre avec votre copie de l’étagère attend qu’une partie arrive dans cet onglet : {what}.`
+- **de** Deutsch: `Der Vergleich dieses Buches mit Ihrer Regal-Kopie wartet, bis ein Teil davon in diesem Tab angekommen ist: {what}.`
+- **it** Italiano: `Il confronto di questo libro con la tua copia sullo scaffale aspetta che ne arrivi una parte in questa scheda: {what}.`
+- **pt** Português: `A comparação deste livro com a sua cópia na estante espera que parte dele chegue a este separador: {what}.`
+- **nl** Nederlands: `Het vergelijken van dit boek met uw kopie op de boekenplank wacht tot een deel ervan in dit tabblad is aangekomen: {what}.`
+- **pl** Polski: `Porównanie tej książki z jej kopią na półce czeka, aż część z niej dotrze do tej karty: {what}.`
+- **ru** Русский: `Сравнение этой книги с копией на полке ждёт, пока её часть придёт в эту вкладку: {what}.`
+- **tr** Türkçe: `Bu kitabın raftaki kopyanızla karşılaştırılması, bir kısmının bu sekmeye ulaşmasını bekliyor: {what}.`
+- **ar** العربية: `تنتظر مقارنة هذا الكتاب بنسختك على الرف وصول جزء منه إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `この本と本棚のコピーとの比較は、本の一部がこのタブに届くのを待っています：{what}。`
+- **zh-Hans** 简体中文: `将本书与书架副本比较，正在等待本书的一部分到达这个标签页：{what}。`
+- **hi** हिन्दी: `इस किताब की शेल्फ़ वाली कॉपी से तुलना, इसके एक हिस्से के इस टैब में पहुँचने का इंतज़ार कर रही है: {what}।`
+- **mr** मराठी: `या पुस्तकाची शेल्फवरील प्रतीशी तुलना, त्याचा काही भाग या टॅबमध्ये पोहोचण्याची वाट पाहत आहे: {what}.`
+
+#### `next.goalsWait`
+
+- **en** (source): Your goals are saved once all of this book has arrived in this tab: {what}.
+- **es** Español: `Tus metas se guardan en cuanto todo este libro haya llegado a esta pestaña: {what}.`
+- **fr** Français: `Vos objectifs seront enregistrés dès que tout ce livre sera arrivé dans cet onglet : {what}.`
+- **de** Deutsch: `Ihre Ziele werden gespeichert, sobald dieses ganze Buch in diesem Tab angekommen ist: {what}.`
+- **it** Italiano: `I tuoi obiettivi si salvano appena tutto questo libro sarà arrivato in questa scheda: {what}.`
+- **pt** Português: `Os seus objetivos são guardados assim que todo este livro tiver chegado a este separador: {what}.`
+- **nl** Nederlands: `Uw doelen worden opgeslagen zodra dit hele boek in dit tabblad is aangekomen: {what}.`
+- **pl** Polski: `Twoje cele zostaną zapisane, gdy cała ta książka dotrze do tej karty: {what}.`
+- **ru** Русский: `Ваши цели сохранятся, как только вся книга придёт в эту вкладку: {what}.`
+- **tr** Türkçe: `Hedefleriniz, bu kitabın tamamı bu sekmeye ulaştığında kaydedilir: {what}.`
+- **ar** العربية: `تُحفظ أهدافك حالما يصل هذا الكتاب كله إلى علامة التبويب هذه: {what}.`
+- **ja** 日本語: `この本のすべてがこのタブに届きしだい、目標が保存されます：{what}。`
+- **zh-Hans** 简体中文: `本书全部到达这个标签页后，你的目标就会保存：{what}。`
+- **hi** हिन्दी: `जैसे ही यह पूरी किताब इस टैब में पहुँचेगी, आपके लक्ष्य सेव हो जाएँगे: {what}।`
+- **mr** मराठी: `हे संपूर्ण पुस्तक या टॅबमध्ये पोहोचताच तुमची उद्दिष्टे सेव्ह होतील: {what}.`
+
+### Fix round 5: 1 more key (2026-11-28)
+
+Ruling R44. `next.goalsNotSaved`: a Goals change that waited for a chapter (`next.goalsWait`) and was never written,
+because its book closed or a newer generation replaced it before all of its chapters arrived in this tab. Same place as
+the keys above (after `next.goalsWait`). **English is Claude's wording; 14 UNSIGNED drafts, generated with this list from
+one table.** The quotes around the title follow each language's `shelf.removeAria` (Japanese 「」, Chinese 《》).
+
+#### `next.goalsNotSaved`
+
+- **en** (source): The change to your goals for “{title}” was not saved: the book closed before all of it had arrived in this tab.
+- **es** Español: `El cambio en tus metas de «{title}» no se guardó: el libro se cerró antes de que llegara entero a esta pestaña.`
+- **fr** Français: `La modification de vos objectifs pour « {title} » n’a pas été enregistrée : le livre a été fermé avant d’être arrivé en entier dans cet onglet.`
+- **de** Deutsch: `Die Änderung Ihrer Ziele für „{title}“ wurde nicht gespeichert: Das Buch wurde geschlossen, bevor es ganz in diesem Tab angekommen war.`
+- **it** Italiano: `La modifica ai tuoi obiettivi per «{title}» non è stata salvata: il libro è stato chiuso prima di arrivare per intero in questa scheda.`
+- **pt** Português: `A alteração aos seus objetivos de «{title}» não foi guardada: o livro foi fechado antes de chegar todo a este separador.`
+- **nl** Nederlands: `De wijziging van uw doelen voor ‘{title}’ is niet opgeslagen: het boek werd gesloten voordat het helemaal in dit tabblad was aangekomen.`
+- **pl** Polski: `Zmiana celów dla „{title}” nie została zapisana: książkę zamknięto, zanim cała dotarła do tej karty.`
+- **ru** Русский: `Изменение целей для «{title}» не сохранено: книгу закрыли раньше, чем она целиком пришла в эту вкладку.`
+- **tr** Türkçe: `“{title}” için hedeflerinizdeki değişiklik kaydedilmedi: kitap, tamamı bu sekmeye ulaşmadan kapandı.`
+- **ar** العربية: `لم يُحفظ تغيير أهدافك لكتاب «{title}»: أُغلق الكتاب قبل أن يصل كله إلى علامة التبويب هذه.`
+- **ja** 日本語: `「{title}」の目標の変更は保存されませんでした：本のすべてがこのタブに届く前に、本が閉じられました。`
+- **zh-Hans** 简体中文: `《{title}》的目标更改未保存：本书在全部到达这个标签页之前就已关闭。`
+- **hi** हिन्दी: `“{title}” के लक्ष्यों में किया बदलाव सेव नहीं हुआ: किताब इस टैब में पूरी पहुँचने से पहले ही बंद हो गई।`
+- **mr** मराठी: `“{title}” च्या उद्दिष्टांतील बदल सेव्ह झाला नाही: पुस्तक या टॅबमध्ये पूर्ण पोहोचण्याआधीच बंद झाले.`
+
+### Final fix wave: 1 more key (2026-11-30)
+
+Ruling R62. `next.neverStored`: the toast when a book opens with a chapter whose text never reached this device's
+storage (a new chapter's spine write committed before its body's database did, and the tab died between): its body's
+database holds nothing and no other tab answers, so the studio marks it arrived as an empty chapter
+(`studio/src/book/store.ts` `OpenBook.settleNeverStored`, `studio/src/book/BookProvider.tsx`). `{what}` lists those
+chapters by title, as `next.notArrived` does. Same place as the keys above (after `next.goalsNotSaved`, in all 15
+packs). **English is Claude's wording; 14 UNSIGNED drafts written by Claude by hand** (no translation service or API
+was called), generated into the packs and this list from one table, so they match byte for byte.
+
+Points worth a look:
+
+- "Merged in, never replaced": text another tab still holds joins the chapter (Yjs); it is not lost and does not
+  replace what the writer types meanwhile. The drafts keep that sense (fusiona, fusionné, zusammengeführt, unito,
+  integrado, samengevoegd, scalony, объединён, birleştirilir, يُدمج, 統合, 合并, जोड़ दिया, जोडला).
+- "Opened here as empty" is number-neutral on purpose: `{what}` may name several chapters.
+- The tab is each pack's word in `next.bookReplaced`.
+
+#### `next.neverStored`
+
+- **en** (source): This device never stored the text of: {what}. Opened here as empty; if another tab still holds that text, it is merged in, never replaced.
+- **es** Español: `Este dispositivo nunca guardó el texto de: {what}. Se abre aquí vacío; si otra pestaña aún tiene ese texto, se fusiona, nunca se reemplaza.`
+- **fr** Français: `Cet appareil n’a jamais enregistré le texte de : {what}. Ouvert ici vide ; si un autre onglet détient encore ce texte, il est fusionné, jamais remplacé.`
+- **de** Deutsch: `Dieses Gerät hat diesen Text nie gespeichert: {what}. Hier leer geöffnet; hat ein anderer Tab diesen Text noch, wird er zusammengeführt, nie ersetzt.`
+- **it** Italiano: `Questo dispositivo non ha mai salvato il testo di: {what}. Aperto qui vuoto; se un’altra scheda ha ancora quel testo, viene unito, mai sostituito.`
+- **pt** Português: `Este dispositivo nunca guardou o texto de: {what}. Aberto aqui vazio; se outro separador ainda tiver esse texto, ele é integrado, nunca substituído.`
+- **nl** Nederlands: `Dit apparaat heeft deze tekst nooit opgeslagen: {what}. Hier leeg geopend; heeft een ander tabblad die tekst nog, dan wordt hij samengevoegd, nooit vervangen.`
+- **pl** Polski: `To urządzenie nigdy nie zapisało tekstu: {what}. Otwarto tu jako pusty; jeśli inna karta wciąż ma ten tekst, zostanie on scalony, nigdy zastąpiony.`
+- **ru** Русский: `Это устройство так и не сохранило текст: {what}. Здесь открыто пустым; если этот текст ещё есть в другой вкладке, он будет объединён, а не заменён.`
+- **tr** Türkçe: `Bu cihaz şu metni hiç kaydetmedi: {what}. Burada boş açıldı; başka bir sekme bu metni hâlâ tutuyorsa metin birleştirilir, asla üzerine yazılmaz.`
+- **ar** العربية: `لم يحفظ هذا الجهاز نص: {what}. فُتح هنا فارغًا؛ وإن كانت علامة تبويب أخرى لا تزال تحتفظ بهذا النص، فإنه يُدمج ولا يُستبدل أبدًا.`
+- **ja** 日本語: `このデバイスには次の本文が一度も保存されていません：{what}。ここでは空の状態で開いています。別のタブにまだその本文があれば、置き換えられることなく統合されます。`
+- **zh-Hans** 简体中文: `这台设备从未保存过以下正文：{what}。这里以空白打开；如果另一个标签页仍保有这些正文，它们会被合并进来，绝不会被替换。`
+- **hi** हिन्दी: `इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।`
+- **mr** मराठी: `या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.`
+
+## 16. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30)
 
 The overlay that greys the page while the Import button's import runs (`client/index.html` BEUK:importbusy; the 2.0
 studio shows 1.0's own markup, `studio/src/import/ImportHost.tsx`). Its 13 keys sit in `client/index.html` `UI_STRINGS`:
 the `BEUK:importbusy strings` block (`IMPORTBUSY_STRINGS`, English and the 12 packs beside it, right after the
 `BEUK:bookviewer` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `bv.part`. **UNSIGNED. English is
 Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not
-read by a native speaker.** No translation service or API was called. The section number may change when another branch's
-section 14 merges first.
+read by a native speaker.** No translation service or API was called. Numbered 16 after Agora 0B's sections 14 and 15 merged first.
 
 - `impbusy.pages` carries `{done}` and `{total}` (pages read of the whole, a PDF's), not `{n}`: 1.0's rule picks a
   `Plural` twin for an `{n}` call, and this line has no plural to choose. Hindi and Marathi put the total first, as their

@@ -219,8 +219,9 @@ describe('joining and merging (1.0\'s mocked shelf)', () => {
     // what stays in the book: the entry kept "only this book"; the rest went to the series
     expect(book.bible.entries.map((e) => e.name)).toEqual(['Gullwick']);
     expect(start.bible.entries.length).toBe(7);
-    // and 1.0's serializeBook of the same state writes exactly that (bibleNormalize, the counts it holds)
-    expect(JSON.stringify(book.bible)).toBe(JSON.stringify(covRun((cc) => (cc.api.bibleCountsNow(), cc.api.bibleNormalize((cc.getState() as Rec).bible)))));
+    // and 1.0 reads it as its serializeBook of the same state writes it (bibleNormalize, the counts it holds). (Task 9
+    // fix round 1, I-1: the kept entry keeps its stored form; only what the merge changed is written)
+    expect(covRun((cc) => JSON.stringify(cc.api.bibleNormalize(structuredClone(book.bible))))).toBe(JSON.stringify(covRun((cc) => (cc.api.bibleCountsNow(), cc.api.bibleNormalize((cc.getState() as Rec).bible)))));
   });
 
   it("bible.series.leave (its core): leaving copies into the book the series entries it mentions, keeps its own, drops the series name; the book is written as 1.0 saves it", () => {

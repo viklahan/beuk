@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type * as Y from 'yjs';
-import { escKey, getMetaValue, observeSections } from '@book/editor/index.js';
+import { PENDING, escKey, getMetaValue, observeMetaKeys, observeSections } from '@book/editor/index.js';
 import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
-import { getMeta, sectionsPlain, setMeta } from '../book/hooks';
+import { getMeta, sectionsPlain, setMeta, useAllArrived } from '../book/hooks';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
@@ -74,6 +74,8 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   const say = (msg: string, icon?: string) => toast(msg, toastIcon(icon));
   const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
   const [, bump] = useState(0);
+  // a chapter's text arriving in this tab redraws the contents' entries (its "arriving" mark goes)
+  useAllArrived(ydoc);
   const [makeReady, setMakeReady] = useState(coverMakerBuilt);
   /** What a field shows instead of the section's value while the page derives that value away (by field id). */
   const [typed, setTyped] = useState<Record<string, string>>({});
@@ -90,18 +92,17 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   // the section's own fields, the book's meta and cover, and (for the contents' entries) the sections
   useEffect(() => {
     const on = () => bump((n) => n + 1);
-    const meta = ydoc.getMap('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('meta') || e.keysChanged.has('cover')) on();
-    };
+    // a value changed at its top or anywhere inside it (meta.title is a field of the stored meta map)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('meta') || keys.has('cover')) on();
+    });
     section.observe(on);
-    meta.observe(onMeta);
     const offSecs = observeSections(ydoc, on);
     const ready = () => setMakeReady(coverMakerBuilt());
     window.addEventListener(COVER_BUILT_EVENT, ready);
     return () => {
       section.unobserve(on);
-      meta.unobserve(onMeta);
+      offMeta();
       offSecs();
       window.removeEventListener(COVER_BUILT_EVENT, ready);
     };
@@ -112,7 +113,9 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
   const type = String(section.get(escKey('type')) ?? 'chapter');
   if (!c || !c.api.AUTO_TYPES.includes(type)) return <div id="genEditor" style={{ display: 'none' }} />;
 
-  const m = (isRec(getMeta(ydoc, 'meta')) ? getMeta(ydoc, 'meta') : {}) as Rec;
+  // the book's meta through the value door (getMeta: a fresh copy), read for this render
+  const stored = getMeta(ydoc, 'meta');
+  const m = (isRec(stored) ? stored : {}) as Rec;
   const get = (k: string) => sectionKey(section, k);
   const s: Rec = { type, htLine1: get('htLine1'), htLine2: get('htLine2'), tocHeading: get('tocHeading') };
   const read = <T,>(fn: () => T): T => withState(c, { meta: m, sections: [] }, fn);
@@ -128,9 +131,12 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
     return next;
   });
   const shownOr = (id: string, v: string) => (id in typed ? typed[id]! : v);
-  /** bindGenMeta: the book's own value edited in place (Project Settings' very state). */
+  /** bindGenMeta: the book's own value edited in place (Project Settings' very state). The meta is read again at the
+   *  keystroke (not this render's copy) and written through the door against it, so only this field (and its Source)
+   *  changes: another tab's change to another field of the meta stays. */
   const bindMeta = (key: string) => (v: string) => {
-    const next: Rec = { ...m, [key]: v };
+    const now = getMeta(ydoc, 'meta');
+    const next: Rec = { ...(isRec(now) ? now : {}), [key]: v };
     if (key === 'title' || key === 'subtitle' || key === 'author') {
       // imSetSource(key, imMetaValue(key) ? "writer" : "")
       const real = String(v || '').trim();
@@ -265,10 +271,11 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
     );
   } else if (type === 'toc') {
     const items = read(() => {
-      const all = sectionsPlain(ydoc).map((x) => c.api.normalizeSection(structuredClone(x)));
+      // a display read (R35a): a chapter whose text has not arrived in this tab is listed by its title, marked arriving
+      const all = (sectionsPlain(ydoc, { display: true }) as Rec[]).map((x) => ({ s: c.api.normalizeSection(structuredClone(x)), pending: x[PENDING] === true }));
       return all
-        .filter((x) => c.api.inBook(x) && x.type !== 'toc' && x.type !== 'halftitle' && x.type !== 'cover' && x.type !== 'frontispiece')
-        .map((x) => c.api.sectionLabel(x));
+        .filter(({ s: x }) => c.api.inBook(x) && x.type !== 'toc' && x.type !== 'halftitle' && x.type !== 'cover' && x.type !== 'frontispiece')
+        .map(({ s: x, pending }) => ({ label: c.api.sectionLabel(x) as string, pending }));
     });
     body = (
       <div className="gen-panel">
@@ -288,8 +295,11 @@ export function GenEditor({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkno
         <div>
           <span className="field-lab">{t('gen.tocEntries')}</span>
           <ol className="gen-toc-list">
-            {items.map((label, i) => (
-              <li key={i}>{label}</li>
+            {items.map(({ label, pending }, i) => (
+              <li key={i}>
+                {label}
+                {pending && <span className="gen-arriving" data-arriving=""> — {t('next.arrivingShort')}</span>}
+              </li>
             ))}
           </ol>
         </div>

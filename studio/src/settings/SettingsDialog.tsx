@@ -111,7 +111,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
 
   const a11yPh = useMemo(() => {
     if (!c || !ydoc || !open) return '';
-    bookState(c, ydoc); // 1.0's state for this book: the default summary depends on its pictures
+    bookState(c, ydoc, { display: true }); // 1.0's state for this book (a display read): the default summary depends on its pictures
     return (c.api as unknown as { a11ySummaryDefault: () => string }).a11ySummaryDefault();
   }, [c, ydoc, open, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const languages = useMemo(() => (c ? bookLanguages(c) : []), [c]);

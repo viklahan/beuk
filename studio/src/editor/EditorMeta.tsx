@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as Y from 'yjs';
-import { BODY, escKey } from '@book/editor/index.js';
+import { bodyFragment, escKey, sectionByKey, sectionKeys, sectionMapHasBody } from '@book/editor/index.js';
+import { textArrived, watchBook } from '../book/store';
 import { EveryChapter } from '../chapters/EveryChapter';
 import { useLocale } from '../i18n/LocaleProvider';
 import { ArtRows } from '../pictures/ArtRows';
@@ -37,11 +38,16 @@ import { usePoem } from './PoemMode';
    asks for the poem's name ("Name your poem": a placeholder, never a value). */
 
 /** Whether the section's text is empty: no characters at all (one empty paragraph, or nothing). Read from the
- *  section's own fragment; re-read as it changes while `watch` is on. */
-function useNoText(section: Y.Map<unknown>, watch: boolean): boolean {
+ *  section's body doc (model v3: the text is not under the section's map); re-read as the writer types in it (or it
+ *  arrives) while `watch` is on. A text that has not arrived is not read as empty: it is not known yet. */
+function useNoText(ydoc: Y.Doc, section: Y.Map<unknown>, watch: boolean): boolean {
+  const keyOf = (): string | undefined => sectionKeys(ydoc).find((k) => sectionByKey(ydoc, k) === section);
   const read = (): boolean => {
-    const body = section.get(BODY);
-    if (!(body instanceof Y.XmlFragment)) return String(section.get('content') ?? '') === '';
+    if (!sectionMapHasBody(section)) return String(section.get('content') ?? '') === '';
+    const k = keyOf();
+    if (k === undefined || !textArrived(ydoc, k)) return false;
+    const body = bodyFragment(ydoc, k);
+    if (!body) return false;
     if (body.length === 0) return true;
     if (body.length > 1) return false;
     const first = body.get(0);
@@ -50,12 +56,20 @@ function useNoText(section: Y.Map<unknown>, watch: boolean): boolean {
   const [empty, setEmpty] = useState(read);
   useEffect(() => {
     if (!watch) return;
+    const k = keyOf();
     const on = () => setEmpty(read());
     on();
-    section.observeDeep(on);
-    return () => section.unobserveDeep(on);
+    // the section's own fields (its text marker) and its body doc (typing, its arrival); the spine for a move
+    section.observe(on);
+    const off = watchBook(ydoc, (dk) => {
+      if (dk === '' || dk === k) on();
+    });
+    return () => {
+      section.unobserve(on);
+      off();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [section, watch]);
+  }, [ydoc, section, watch]);
   return empty;
 }
 
@@ -94,7 +108,7 @@ export function EditorMeta({ ydoc, section }: { ydoc: Y.Doc; section: Y.Map<unkn
   const kind = get('kind') || 'body';
   const type = get('type') || 'chapter';
   const poem = usePoem(section);
-  const noText = useNoText(section, poem.on);
+  const noText = useNoText(ydoc, section, poem.on);
   if (kind !== 'body') return <div id="editorMeta" style={{ display: 'none' }} />;
 
   const title = str(get('title'));

@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { escKey, META, unpackValue, sectionList } from '@book/editor/index.js';
+import { escKey, getMetaValue, sectionList } from '@book/editor/index.js';
 import type { BookImage, Closure } from '../closure/index';
 import { repackHistory } from '../history/history';
 import { setMeta } from '../book/hooks';
@@ -231,27 +231,29 @@ export function setSectionKeys(ydoc: Y.Doc, id: unknown, patch: Rec): boolean {
   return true;
 }
 
-/** The book's pictures as stored (each picture's data its name in the store: read-only, cheap). */
+/** The book's pictures, read through the value door (getMetaValue: a fresh copy; each picture's data is its bytes, as
+ *  the picture store holds them — only shared strings, nothing is decoded). */
 export function storedImages(ydoc: Y.Doc): Rec[] {
-  const v = ydoc.getMap<unknown>(META).get('images');
+  const v = getMetaValue(ydoc, 'images');
   return Array.isArray(v) ? (v as Rec[]) : [];
 }
 
 /** Add one picture to the library (1.0: state.images.push(im)), and `also` in the same transaction (the plate or
- *  backdrop that takes it), with History repacked against the new library (constraint 14). */
+ *  backdrop that takes it), with History repacked against the new library (constraint 14). Through the door, against
+ *  the library as it stands: the new picture is one element inserted (another tab's picture added at the same moment
+ *  stays), and only its bytes are hashed and stored. */
 export function addPicture(c: Closure, ydoc: Y.Doc, im: BookImage, also?: () => void): void {
   repackHistory(c, ydoc, () => {
-    // the stored list keeps every other picture named, so only the new one's bytes are hashed and stored
     setMeta(ydoc, 'images', [...storedImages(ydoc), im] as never);
     also?.();
   });
 }
 
-/** One picture of the library with its bytes filled in (only that one is read from the store), or null. */
+/** One picture of the library with its bytes filled in (a fresh copy, storedImages), or null. */
 export function imageById(ydoc: Y.Doc, id: unknown): BookImage | null {
   if (typeof id !== 'string' || !id) return null;
   const im = storedImages(ydoc).find((x) => isRec(x) && x.id === id);
-  return im ? (unpackValue(ydoc, structuredClone(im)) as BookImage) : null;
+  return im ? (im as unknown as BookImage) : null;
 }
 
 /** BEUK:platefit — the fit a newly chosen plate picture is given: 1.0's plateFitFor (whole when filling the page would
@@ -260,7 +262,7 @@ export function imageById(ydoc: Y.Doc, id: unknown): BookImage | null {
  *  against the BOOK's trim (its stored printTrim, else 1.0's default for a book that has none). `im` carries its bytes
  *  (imageById, an upload); `section` is the chapter taking it (only its stored backdropId is read). */
 export function plateFitFor(c: Closure, ydoc: Y.Doc, im: BookImage, section: Y.Map<unknown> | null): 'fill' | 'whole' | 'across' {
-  const trim = ydoc.getMap<unknown>(META).get('printTrim');
+  const trim = getMetaValue(ydoc, 'printTrim');
   return c.api.plateFitFor(im, typeof trim === 'string' && trim ? trim : String(c.api.bookPrintDefaults().printTrim), { backdropId: sectionKey(section, 'backdropId') ?? null });
 }
 

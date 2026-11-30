@@ -1,6 +1,7 @@
-import { exportBook } from '@book/editor/index.js';
 import { closureIfLoaded, closureT, coverEnv, pageToast, type Closure, type StockPhoto } from '../closure/index';
 import { desk } from '../environment/page';
+import { BookNotArrivedError, exportOf } from '../book/store';
+import { notArrivedText } from '../book/notArrived';
 import { allowedStockUrl } from '../pictures/stock';
 import { styleCoverCleared, styleReset, styleRun, styleSettle } from '../style/session';
 
@@ -178,11 +179,24 @@ export function coverReady(c: Closure | null = closureIfLoaded()): Closure | nul
     coverEnv.downloadBlob = downloadBlob;
     // 1.0's serializeBook: the open book as book format (exportBook writes what readBook reads: what 1.0 writes)
     // (1.0's serializeBook writes formatVersion: 1 first, BEUK:bookformat; the meta's keys stand in the book's own order)
-    coverEnv.serializeBook = () => (desk.ydoc ? { formatVersion: 1, ...(exportBook(desk.ydoc) as Record<string, unknown>) } : {});
+    coverEnv.serializeBook = () => (desk.ydoc ? { formatVersion: 1, ...coverBook(desk.ydoc) } : {});
   }
   return c;
 }
 const installed = new WeakSet<Closure>();
+/** The book the cover code sends (1.0's downloadWrap posts it): a copy that leaves the tab, so through exportOf (ruling
+ *  R34). While a chapter's text or a held picture's bytes have not arrived in this tab it is refused: the error's
+ *  message is the writer's reason (next.notArrived), which 1.0's own catch says (wrap.failed); nothing is sent. */
+function coverBook(ydoc: Parameters<typeof exportOf>[0]): Record<string, unknown> {
+  try {
+    return exportOf(ydoc);
+  } catch (e) {
+    if (!(e instanceof BookNotArrivedError)) throw e;
+    const said = new Error(notArrivedText(e, closureT())) as Error & { userMessage?: string };
+    said.userMessage = said.message;
+    throw said;
+  }
+}
 /** Lucide is in (1.0's lucideKey now checks names against it): a session built before reads the recipe anew. */
 export function lucideArrived(): void {
   styleSettle();
