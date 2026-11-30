@@ -61608,7 +61608,10 @@
             { id: "kdp-e-02", src: "H1", quote: "We recommend validating the file with Kindle Previewer before you upload your book." },
             { id: "kdp-e-102", src: "KPG", at: "2.2.1", quote: "Amazon strongly recommends fixing all warnings and errors to ensure successful publishing of the book to the Kindle store" },
             { id: "kdp-e-106", src: "KPG", at: "2.2.1", quote: "Titles in EPUB format must be tested on Amazon software and/or hardware and must abide by the publishing guidelines in this document." },
-            { id: "kdp-e-103", src: "H4", quote: "You can download Kindle Previewer for Microsoft Windows 10 (64-bit) and above, Intel Mac and Apple Silicon M1 Mac (macOS 12 and above)." }] }
+            { id: "kdp-e-103", src: "H4", quote: "Kindle Previewer opens eBooks in .epub, .htm, .html, .xhtml, .opf, .kpf, .doc, and .docx formats." },
+            { id: "kdp-e-104", src: "H4", quote: "If your book is compatible, the value for Enhanced Typesetting is displayed as Supported." },
+            /* why Beuk can't run it: store-research/tools.md §1b (the systems Amazon builds it for; no Linux or server edition) */
+            { id: "tools-1b", src: "H4", quote: "You can download Kindle Previewer for Microsoft Windows 10 (64-bit) and above, Intel Mac and Apple Silicon M1 Mac (macOS 12 and above)." }] }
         }
       };
       /* ---- reading the package ---- */
@@ -77762,7 +77765,7 @@
       /* BEUK:ebookcheck — the eBook report's own self-checks: its rules are cited data, its verdict follows V's rulings
          (SPEC.md §8), and on the bundled sample every KDP line ran or says why not. */
       SELF_CHECKS.push(
-        { id: "store.ebook.rules-cited", feature: "epub", name: "Store-ready eBook: every KDP line, “Before you upload” line and the Kindle Previewer line cites research ids (kdp-e-NN), each with the store's own sentence and an https source on Amazon's own domains; every line names a shared check that exists and one of the four severity words",
+        { id: "store.ebook.rules-cited", feature: "epub", name: "Store-ready eBook: every KDP line, “Before you upload” line and the Kindle Previewer line cites research ids (kdp-e-NN, or a tools.md section), each with the store's own sentence and an https source on Amazon's own domains; every line names a shared check that exists and one of the four severity words",
           run() {
             const bad = [];
             const sevs = ["block", "warn", "rec", "ns"];
@@ -77770,7 +77773,7 @@
               const R = EBOOK_RULES[sid];
               const refs = (where, list) => list.forEach((x) => {
                 const src = R.sources[x.src];
-                if (!/^kdp-e-\d+$/.test(x.id)) bad.push(where + ": id " + x.id);
+                if (!/^(kdp-e-\d+|tools-\w+)$/.test(x.id)) bad.push(where + ": id " + x.id); /* a research id: kdp-ebook.md's, or a tools.md section */
                 if (!src || !/^https:\/\/(kdp\.amazon\.com|kindlegen\.s3\.amazonaws\.com)\//.test(src.url)) bad.push(where + ": source " + x.src);
                 if (!String(x.quote || "").trim()) bad.push(where + ": no quote for " + x.id);
               });
