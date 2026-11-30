@@ -1,7 +1,8 @@
 import * as Y from 'yjs';
-import { getMetaValue, LAYOUT, META, packValue, setMetaValue, sectionFields, sectionList } from '@book/editor/index.js';
+import { getMetaValue, LAYOUT, sectionFields, sectionList } from '@book/editor/index.js';
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import type { Closure, Note, ResearchFile, RsDocReply, RsDocView, State } from '../closure/index';
+import { ValueSession } from '../book/valueSession';
 import { repackHistory } from '../history/history';
 
 /* The book's Notebook and its research files (inventory C7, 1.0's
@@ -66,6 +67,17 @@ function stableNoteIds(doc: unknown): unknown {
   return { ...doc, notes };
 }
 
+/** The book values a notebook writes, and each state's base (Task 9): the values as they stood when nbState read the
+ *  state (or as its writes left them). A write made later from that state (the dialog's notes, a toast's Undo) is
+ *  written against it, so a note another tab added meanwhile stays. */
+const NB_KEYS = ['notebook', 'research'] as const;
+const bases = new WeakMap<NbState, ValueSession>();
+const baseOf = (ydoc: Y.Doc, state: NbState): ValueSession => {
+  let v = bases.get(state);
+  if (!v) bases.set(state, (v = new ValueSession(ydoc, NB_KEYS)));
+  return v;
+};
+
 /** 1.0's state for the notebook: the book's settings, sections (no text), Covenant, and the notebook and research files
  *  as applyBookDoc reads them. Set as the closure's state. */
 export function nbState(c: Closure, ydoc: Y.Doc, research?: { files: ResearchFile[] }): NbState {
@@ -79,6 +91,7 @@ export function nbState(c: Closure, ydoc: Y.Doc, research?: { files: ResearchFil
   state.research = research ?? readResearch(c, ydoc);
   const ids = new Set(state.research.files.map((f) => f.id));
   state.notebook = c.api.nbNormalize(stableNoteIds(getMetaValue(ydoc, 'notebook') ?? null), state.sections, ids);
+  bases.set(state, new ValueSession(ydoc, NB_KEYS));
   return state;
 }
 
@@ -111,14 +124,6 @@ export function placeKey(ydoc: Y.Doc, key: string): void {
   layout.set('keys', next);
 }
 
-function setKey(ydoc: Y.Doc, key: 'notebook' | 'research', value: unknown): void {
-  if (value === undefined) {
-    setMetaValue(ydoc, key, undefined); // through the door: nothing is written when the book has no such value
-    return;
-  }
-  placeKey(ydoc, key);
-  setMetaValue(ydoc, key, value); // research bytes stored once in the picture store, named in `research`
-}
 
 /** What 1.0's serializeBook writes for these notes and files: [notebook | undefined, research | undefined]. */
 export function packed(c: Closure, state: NbState): [unknown, unknown] {
@@ -128,33 +133,42 @@ export function packed(c: Closure, state: NbState): [unknown, unknown] {
   return [nb, rs];
 }
 
-/** Write the notebook as 1.0 saves it. When the research files it writes change, History is repacked in the same
+/** Write `after` against the base, each key where serializeBook puts it (undefined: the key goes); research bytes are
+ *  stored once in the picture store, named in `research`. Nothing differs from the base: no transaction. */
+function writeAgainst(c: Closure, ydoc: Y.Doc, base: ValueSession, after: Partial<Record<(typeof NB_KEYS)[number], unknown>>): void {
+  const changed = base.changed(after);
+  if (!changed.length) return;
+  const write = () => {
+    for (const k of changed) if (after[k as keyof typeof after] !== undefined) placeKey(ydoc, k);
+    base.flush(after);
+  };
+  // History's snapshots name the research files: when the files written change, it is packed again in the same transaction
+  if (changed.includes('research')) repackHistory(c, ydoc, write);
+  else ydoc.transact(write);
+}
+
+/** Write the notebook as 1.0 saves it, against the base of `from` (the state the notes and files were taken from; by
+ *  default the book as it stands now). When the research files it writes change, History is repacked in the same
  *  transaction (its snapshots name the files). */
-export function writeNotebook(c: Closure, ydoc: Y.Doc, notes: Note[], files: ResearchFile[]): void {
+export function writeNotebook(c: Closure, ydoc: Y.Doc, notes: Note[], files: ResearchFile[], from?: NbState): void {
+  const base = from ? baseOf(ydoc, from) : null;
   const state = nbState(c, ydoc);
   state.notebook = { notes };
   state.research = { files };
   const [nb, rs] = packed(c, state);
-  // compared as stored (named), so no file's bytes are read or written for a change that does not touch them
-  const cur = ydoc.getMap<unknown>(META).get('research');
-  if (JSON.stringify(cur ?? null) === JSON.stringify(packValue(ydoc, rs ?? null, false))) {
-    ydoc.transact(() => setKey(ydoc, 'notebook', nb));
-    return;
-  }
-  repackHistory(c, ydoc, () => {
-    setKey(ydoc, 'notebook', nb);
-    setKey(ydoc, 'research', rs);
-  });
+  // compared with the base as read (Task 8 review M-6: no longer the raw stored map against packValue's plain JSON,
+  // which never matched on v3): a write that does not touch the files writes the notebook alone
+  writeAgainst(c, ydoc, base ?? baseOf(ydoc, state), { notebook: nb, research: rs });
 }
 
 /** A change to the notes alone (their text, folder, link, pins, a new empty note — never which files they name): the
  *  notebook written as 1.0's nbPack writes it (nbNormalize against the sections and the files the book holds), the
- *  research files untouched. */
+ *  research files untouched; against the base of `state`. */
 export function writeNotes(c: Closure, ydoc: Y.Doc, state: NbState, notes: Note[]): void {
   c.setState(state);
   const ids = new Set(state.research.files.map((f) => f.id));
   const nb = notes.length ? JSON.parse(JSON.stringify(c.api.nbNormalize({ notes }, state.sections, ids))) : undefined;
-  ydoc.transact(() => setKey(ydoc, 'notebook', nb));
+  writeAgainst(c, ydoc, baseOf(ydoc, state), { notebook: nb });
 }
 
 export const nowIso = () => new Date().toISOString();

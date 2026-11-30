@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { BLOB_ORIGIN, exportBook, setMetaValue } from '@book/editor/index.js';
+import { BLOB_ORIGIN, exportBook, writeChanges } from '@book/editor/index.js';
 import { pictureEnv, type BookImage, type Closure, type ImageUse, type ImglibRec, type State } from '../closure/index';
 import { live, repackHistory, takeSnapshot, type Live } from '../history/history';
 import { styleSettle } from '../style/session';
@@ -21,7 +21,8 @@ import { watchBook } from '../book/store';
    that state is then written back into the Y.Doc, only what changed:
 
    - each top-level value that differs (images, theme, customThemes, cover,
-     coverRecipe, bible) through setMetaValue (pictures named in `blobs`);
+     coverRecipe, bible) through writeChanges against the book the call read (pictures named in `blobs`; Task 9:
+     only what 1.0's code changed in each);
    - sections through chop.ts writeSections (only changed keys; a changed
      text through y-prosemirror's diffing update, so an open chapter editor
      stays bound to its fragment);
@@ -71,10 +72,14 @@ function libraryState(book: Rec, history: unknown): State {
 /** Write what 1.0's code changed in `after` (against `before`, both book format) into the Y.Doc. In a transaction. */
 function writeBack(ydoc: Y.Doc, before: Rec, after: Rec): void {
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const b: Rec = {}, a: Rec = {};
   for (const k of keys) {
     if (k === 'sections' || k === 'history' || k === 'historyPool') continue;
-    if (!same(before[k], after[k])) setMetaValue(ydoc, k, after[k]);
+    if (same(before[k], after[k])) continue;
+    Object.defineProperty(b, k, { value: before[k], writable: true, enumerable: true, configurable: true });
+    Object.defineProperty(a, k, { value: after[k], writable: true, enumerable: true, configurable: true });
   }
+  writeChanges(ydoc, b, a);
   writeSections(ydoc, after.sections as Rec[], before.sections as Rec[]);
 }
 

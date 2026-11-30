@@ -142,12 +142,12 @@ const META_SITES = [
 const G5_EXPECT: Record<string, number> = {
   'studio/src/closure/index.ts': 1, // bookState (display reads pass exportBook's 'mark')
   // (Task 8, R34: the cover code's serializeBook and the export's state, both copies that leave the tab, go through
-  // exportOf now: cover.ts holds none, export/state.ts only flushStore's write-back read)
-  'studio/src/export/state.ts': 1, // flushStore's read of the book as stored, in this tab (Task 9's flush range)
+  // exportOf now: cover.ts holds none; Task 9: export/state.ts none either, flushStore writes against its session's
+  // base)
   'studio/src/import/import.ts': 1, // the import's state
   'studio/src/outline/board.ts': 1, // the board's state (read only while every chapter is here)
   'studio/src/pictures/imagelib.ts': 1, // the library's state (read only while every chapter is here)
-  'studio/src/sample/sample.ts': 5, // the sample's fingerprint and sweep; asOpened on a scratch doc
+  'studio/src/sample/sample.ts': 4, // the sample's fingerprint and sweep (Task 9: one read, its base); asOpened on a scratch doc
   'studio/src/structure/structure.ts': 1, // runOnBook's state (refused while a chapter is arriving)
 };
 const g5 = (f: Files) => counts(f, /\bexportBook\(/g, ['studio/src/book/store.ts']);
@@ -161,26 +161,8 @@ const g5 = (f: Files) => counts(f, /\bexportBook\(/g, ['studio/src/book/store.ts
  *  later use of it is a touch. Each touch (a reference, or a use of an alias) is reported as `file: <its line>`;
  *  allowed: exactly these lines (a multiset: an entry no longer hit is a red too). */
 const G6_ALLOW = [
-  // ruling R4: the eight inside Task 9's flush ranges (export/state.ts exportFlush's three, each with its stored read;
-  // notebook.ts writeNotebook; sample.ts staleSweep), with each use of their aliases. Task 9 rewrites those ranges and
-  // empties this part. The six m.has reads in export/state.ts are live key-presence checks (they decide `has:` in the
-  // stored reads, and whether a flush removes a key); only sample.ts's `void m;` is dead, kept to hold R4's eight
-  // (re-review N-3, review M-5).
-  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPlans
-  'studio/src/export/state.ts: for (const k of PLAN_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
-  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPlans
-  'studio/src/export/state.ts: } else if (m.has(k)) setMetaValue(y, k, undefined);',
-  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedStore
-  'studio/src/export/state.ts: for (const k of STORE_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
-  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushStore
-  'studio/src/export/state.ts: } else if (m.has(k)) setMetaValue(y, k, undefined);',
-  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // storedPrint
-  'studio/src/export/state.ts: for (const k of PRINT_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };',
-  'studio/src/export/state.ts: const m = y.getMap<unknown>(META);', // flushPrint
-  'studio/src/export/state.ts: } else if (m.has(k)) setMetaValue(y, k, undefined);',
-  "studio/src/notebook/notebook.ts: const cur = ydoc.getMap<unknown>(META).get('research');", // writeNotebook
-  "studio/src/sample/sample.ts: const m = ydoc.getMap<unknown>('meta');", // staleSweep
-  'studio/src/sample/sample.ts: void m;',
+  // (ruling R4's eight inside Task 9's flush ranges — export/state.ts exportFlush's three with their stored reads,
+  // notebook.ts writeNotebook, sample.ts staleSweep — are gone: Task 9 writes each against its session's base)
   // no book value read or written: the store's own housekeeping of the spine (the empty-database check; the picture-gap
   // walk, which must see the stored names that getMetaValue fills in; the collect trigger's transaction filter) and the
   // preview's transaction filter (is a changed type under META)
@@ -322,7 +304,7 @@ describe('the guards: no studio source reaches a body or the book the old way', 
   it('G5 (R22): exportBook outside the store only at the exact in-tab readers, counted in code', () => {
     expect(g5(F)).toEqual(G5_EXPECT);
   });
-  it('G6 (Task 8): no studio source touches the META map directly, outside the exact allowlist (R4: Task 9 empties its part)', () => {
+  it('G6 (Task 8): no studio source touches the META map directly, outside the exact allowlist (R4: Task 9 emptied its part)', () => {
     expect(g6(F)).toEqual([...G6_ALLOW].sort());
   });
 });
@@ -385,33 +367,33 @@ void ydoc.getMap(M0).size;`],
     expect(g5(F)).toEqual(G5_EXPECT);
     expect(g6(F)).toEqual([...G6_ALLOW].sort());
   });
-  it("R49: a raw write through an allowed alias turns G6 red (the review's flushPlans probe, storedPlans, sample's alias)", () => {
+  it("R49: a raw write through an allowed alias turns G6 red (the review's probes; since Task 9 on the one alias left, preview.ts's)", () => {
     const allow = JSON.stringify([...G6_ALLOW].sort());
-    const st = 'studio/src/export/state.ts', sm = 'studio/src/sample/sample.ts';
+    const st = 'studio/src/export/state.ts', pv = 'studio/src/preview/preview.ts';
     const with1 = (file: string, from: string, to: string): Files => {
       const t0 = F.get(file)!;
       expect(t0.includes(from), from).toBe(true);
       return new Map([...F, [file, t0.replace(from, to)]]);
     };
-    // the very line this task removed, put back in flushPlans
-    expect(JSON.stringify(g6(with1(st, '} else if (m.has(k)) setMetaValue(y, k, undefined);', '} else if (m.has(k)) m.delete(k);')))).not.toBe(allow);
-    // a write added through storedPlans' alias
-    expect(JSON.stringify(g6(with1(st, '  const out: Stored = {};', `  const out: Stored = {};
-  m.set('audio', {});`)))).not.toBe(allow);
-    // a write through sample.ts's alias in place of its `void m`
-    expect(JSON.stringify(g6(with1(sm, 'void m;', "m.set('cover', {});")))).not.toBe(allow);
+    // the raw delete Task 8 removed from flushPlans, put back there (with the alias it went through)
+    expect(JSON.stringify(g6(with1(st, '  const cur = storedOf(s, PLAN_KEYS);', `  const cur = storedOf(s, PLAN_KEYS);
+  const m = y.getMap<unknown>(META);
+  if (m.has('audio')) m.delete('audio');`)))).not.toBe(allow);
+    // a write added through an allowed alias (preview.ts's meta)
+    expect(JSON.stringify(g6(with1(pv, 'if (x === meta) return true;', "if (x === meta) return true;\n    meta.set('cover', {});")))).not.toBe(allow);
     // a comment naming the pattern is no use of it
-    expect(JSON.stringify(g6(with1(sm, 'void m;', 'void m; // ydoc.getMap(META).set(k, v)')))).toBe(allow);
-    // another binding named `m` elsewhere in the file is not the alias
-    expect(JSON.stringify(g6(new Map([...F, [sm, F.get(sm)! + `
-export function other9(m: Map<string, number>) {
-  m.set("x", 1);
+    expect(JSON.stringify(g6(with1(pv, 'if (x === meta) return true;', 'if (x === meta) return true; // ydoc.getMap(META).set(k, v)')))).toBe(allow);
+    // another binding named like the alias elsewhere in the file is not the alias
+    expect(JSON.stringify(g6(new Map([...F, [pv, F.get(pv)! + `
+export function other9(meta: Map<string, number>) {
+  meta.set("x", 1);
 }
 `]])))).toBe(allow);
   });
   it('a META read moved out of an allowlisted line, or a second one added there, turns G6 red', () => {
-    const nb = 'studio/src/notebook/notebook.ts';
-    const less = new Map([...F, [nb, F.get(nb)!.replace("ydoc.getMap<unknown>(META).get('research')", "getMetaValue(ydoc, 'research')")]]);
+    const sto = 'studio/src/book/store.ts';
+    expect(F.get(sto)!.includes('ydoc.getMap(META).size === 0')).toBe(true);
+    const less = new Map([...F, [sto, F.get(sto)!.replace('ydoc.getMap(META).size === 0', 'metaSize(ydoc) === 0')]]);
     expect(JSON.stringify(g6(less))).not.toBe(JSON.stringify([...G6_ALLOW].sort()));
     const st = 'studio/src/export/state.ts';
     const more = new Map([...F, [st, F.get(st)! + '\nconst m = y.getMap<unknown>(META);\n']]);

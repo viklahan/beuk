@@ -17,7 +17,7 @@ export {
   setSectionOrder, observeSections,
 } from './sections.js';
 export { BODY_ROOT, BODY_MADE, bodyDocName, attachBody, detachBody, bodyDoc, bodyFragment, bodyEntries, bodyKeyOf, onBodyAttached, markBodyKnown, isBodyKnown } from './bodies.js';
-export { LIST, KEYS, ABSENT, MISSING, KEYED_PATHS, isKeyedList, toStored, fromStored, applyChange, absentContainer } from './values.js';
+export { LIST, KEYS, ABSENT, MISSING, KEYED_PATHS, isKeyedList, toStored, fromStored, applyChange, absentContainer, deepEqual } from './values.js';
 export { splitHistory, combineHistory, stableJson, chopSameObj } from './historyStore.js';
 export type { EntryPool, StoredEntry } from './historyStore.js';
 export { importBookV2, exportBookV2, isModelV2OrV1, isV1, migrateSections, packBlobs } from './v2.js';

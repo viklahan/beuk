@@ -1,11 +1,9 @@
-import { META, exportBook, getMetaValue, setMetaValue } from '@book/editor/index.js';
 import type * as Y from 'yjs';
-import { BookExportError } from '@book/editor/index.js';
 import { closureIfLoaded, closureShare, closureT, covEnv, exportEnv, loadClosure, structEnv, type Closure, type State } from '../closure/index';
-import { setMeta } from '../book/hooks';
+import { ValueSession } from '../book/valueSession';
 import { desk } from '../environment/page';
 import { BookNotArrivedError, arrivalGaps, exportOf, watchBook } from '../book/store';
-import { arrivingRefusal, notArrivedWhat } from '../book/notArrived';
+import { notArrivedWhat } from '../book/notArrived';
 import { placeKey } from '../notebook/notebook';
 import { styleSettle } from '../style/session';
 import { exportSafe } from './safe';
@@ -159,7 +157,11 @@ export function arrivePrint(c: Closure, doc: Rec, s: Rec): Rec {
 
 /* ---- the session ---- */
 
-type Session = { ydoc: Y.Doc; state: State; ver: number; platform: unknown; print: Rec; plans: Rec; store: Rec };
+/** `platform`, `print`, `plans`, `store`: what the session's state serializes to as loaded (or last written), to see what
+ *  a call changed. `values`: the book values the state was loaded from (or last written), the base every write is made
+ *  against (Task 9: what another tab changed meanwhile stays). `book`: the book as loaded, uncorrected, less its
+ *  sections and History (flushStore's 1.0 state of the book as stored). */
+type Session = { ydoc: Y.Doc; state: State; ver: number; platform: unknown; print: Rec; plans: Rec; store: Rec; values: ValueSession; book: Rec };
 
 /* ---- wave 5c (constraints 65, 66) ----
    The submission manuscript's block (state.manuscript: msInit's fields) and the ACX audio plan (state.audio: acxInit's
@@ -191,16 +193,17 @@ function verOf(ydoc: Y.Doc): { n: number } {
   return v;
 }
 
-/** 1.0's state of the open book for the export, corrected (safe.ts): built, set into the closure. The book is taken
- *  as a copy that leaves the tab is (ruling R34: the EPUB, the print PDF, the downloads are built from it): through
- *  exportOf, which refuses (BookNotArrivedError, nothing built) while a chapter's text or a held picture's bytes have
- *  not arrived in this tab — never an empty chapter, never a picture that is only its name. */
-export function exportStateOf(c: Closure, ydoc: Y.Doc): State {
+/** 1.0's state of the open book for the export, corrected (safe.ts): built, set into the closure, with the book it was
+ *  built from (uncorrected). The book is taken as a copy that leaves the tab is (ruling R34: the EPUB, the print PDF,
+ *  the downloads are built from it): through exportOf, which refuses (BookNotArrivedError, nothing built) while a
+ *  chapter's text or a held picture's bytes have not arrived in this tab — never an empty chapter, never a picture that
+ *  is only its name. */
+export function exportStateOf(c: Closure, ydoc: Y.Doc): { book: Rec; state: State } {
   const book = exportOf(ydoc) as Rec;
   const st = arriveForExport(c, book);
   exportSafe(c, st as State & Rec, book);
   c.setState(st);
-  return st;
+  return { book, state: st };
 }
 
 /* Ruling R34 / R35b (Task 8): while part of the open book has not arrived in this tab, the export does not run. The
@@ -257,41 +260,45 @@ export function exportEnter(): Closure | null {
     for (const f of exportStateListeners) f(s.state);
     return c;
   }
-  if (s && depth > 0) flushOrSay(); // an open call's preset is written before the state is built again
+  if (s && depth > 0) exportFlush(); // an open call's preset is written before the state is built again
   styleSettle(); // a held Style edit is in the book before the export reads it
-  let st: State;
+  let st: State, book: Rec;
   try {
-    st = exportStateOf(c, ydoc);
+    ({ book, state: st } = exportStateOf(c, ydoc));
   } catch (e) {
     if (!(e instanceof BookNotArrivedError)) throw e;
     refused = e;
     return null;
   }
+  // the base, read with the book the state is built from (exportOf settled every held write first)
+  const values = new ValueSession(ydoc, EXPORT_KEYS);
   saidText = ''; // the export ran: a later refusal is said again
   // wave 5c: the open book's box-set volumes, as this session left them (1.0 keeps them while the book stands)
   let vols = volumes.get(ydoc);
   if (!vols) volumes.set(ydoc, (vols = []));
   (st as Rec).boxSetVolumes = vols;
+  const { sections: _sections, history: _history, historyPool: _pool, ...stored } = book;
   session = { ydoc, state: st, ver: verOf(ydoc).n, platform: (st as Rec).exportPlatform, print: printSerialized(st as Rec), plans: planSerialized(c, st as Rec),
-    store: storeSerialized(c, st as Rec) };
+    store: storeSerialized(c, st as Rec), values, book: stored };
   for (const f of exportStateListeners) f(st);
   return c;
 }
 
 /** Write what the export changed: exportPlatform, and (wave 5b) the print settings, each as serializeBook writes it,
- *  only when the call changed it. */
+ *  only when the call changed it — against the values the session loaded (Task 9), so what another tab changed in the
+ *  meantime stays. Reads no book: nothing here waits for a chapter on its way. */
 export function exportFlush(): void {
   const c = closureIfLoaded();
   const s = session;
   if (!c || !s) return;
   const now = (s.state as Rec).exportPlatform;
   const y = s.ydoc;
+  // whether the state still matches the book (no other change since it was built): only then does it stay current
+  // after these writes; else the next call builds it again, with what another tab changed (Task 9)
+  const current = s.ver === verOf(y).n;
   let wrote = false;
   if (now !== s.platform) {
-    y.transact(() => {
-      placeKey(y, 'exportPlatform');
-      setMeta(y, 'exportPlatform', now as never);
-    });
+    writeAgainst(s, { exportPlatform: now });
     s.platform = now;
     wrote = true;
   }
@@ -301,38 +308,53 @@ export function exportFlush(): void {
   // wave 5c: 1.0's Remove makes a new list (state.boxSetVolumes = …filter…): the open book keeps the one it made
   const vols = (s.state as Rec).boxSetVolumes;
   if (Array.isArray(vols)) volumes.set(y, vols);
-  if (wrote) s.ver = verOf(y).n;
+  if (wrote && current) s.ver = verOf(y).n;
+}
+
+/** Write `after` (each key as serializeBook writes it; undefined: no key) against the session's base, in one
+ *  transaction, each key put where serializeBook puts it. Nothing differs from the base: no transaction. */
+function writeAgainst(s: Session, after: Rec): void {
+  if (!s.values.changed(after).length) return;
+  const y = s.ydoc;
+  y.transact(() => {
+    for (const k of Object.keys(after)) if (after[k] !== undefined) placeKey(y, k);
+    s.values.flush(after);
+  });
+}
+/** The session's base for `keys`, as the "put back" rule reads it: each key with whether the book had it. */
+function storedOf(s: Session, keys: readonly string[]): Stored {
+  const out: Stored = {};
+  for (const k of keys) {
+    const v = s.values.base(k);
+    out[k] = v === undefined ? { has: false, v: undefined } : { has: true, v };
+  }
+  return out;
+}
+/** `want` for each changed key, as `after` for writeAgainst (a copy; absent: undefined). */
+function afterOf(changed: readonly string[], want: (k: string) => { has: boolean; v: unknown }): Rec {
+  const after: Rec = {};
+  for (const k of changed) {
+    const w = want(k);
+    after[k] = w.has ? structuredClone(w.v) : undefined;
+  }
+  return after;
 }
 
 /** Wave 5c: the manuscript block and the audio plan, written back (flushPrint's rule: a key put back to what 1.0 makes of
  *  the value the book stored is that stored value again, absent if it had none). */
 const planBases = new WeakMap<Y.Doc, { raw: Stored; written: string }>();
-function storedPlans(y: Y.Doc): Stored {
-  const m = y.getMap<unknown>(META);
-  const out: Stored = {};
-  for (const k of PLAN_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };
-  return out;
-}
 function flushPlans(c: Closure, s: Session): boolean {
   const now = planSerialized(c, s.state as Rec);
   const changed = PLAN_KEYS.filter((k) => !same(now[k], s.plans[k]));
   if (!changed.length) return false;
   const y = s.ydoc;
-  const cur = storedPlans(y);
+  const cur = storedOf(s, PLAN_KEYS);
   let base = planBases.get(y);
   if (!base || base.written !== JSON.stringify(cur)) planBases.set(y, (base = { raw: cur, written: '' }));
   const was = planSerialized(c, { audio: base.raw.audio!.v, manuscript: base.raw.manuscript!.v });
-  const m = y.getMap<unknown>(META);
-  y.transact(() => {
-    for (const k of changed) {
-      const want = same(now[k], was[k]) ? base.raw[k]! : { has: true, v: now[k] };
-      if (want.has) {
-        placeKey(y, k);
-        setMeta(y, k as never, structuredClone(want.v) as never);
-      } else if (m.has(k)) setMetaValue(y, k, undefined);
-    }
-  });
-  base.written = JSON.stringify(storedPlans(y));
+  const raw = base.raw;
+  writeAgainst(s, afterOf(changed, (k) => (same(now[k], was[k]) ? raw[k]! : { has: true, v: now[k] })));
+  base.written = JSON.stringify(storedOf(s, PLAN_KEYS));
   s.plans = now;
   return true;
 }
@@ -352,6 +374,8 @@ function flushPlans(c: Closure, s: Session): boolean {
    control character, a face named "Author's Hand", a hostile recipe's values stay as the book holds them (the safe path
    corrects them again on every read). */
 export const STORE_KEYS = ['storeCheck', 'coverRecipe', 'colour'] as const;
+/** The book values an export session writes (its base, Task 9). */
+export const EXPORT_KEYS = ['exportPlatform', ...PRINT_KEYS, ...PLAN_KEYS, ...STORE_KEYS] as const;
 /** serializeBook's lines for the three keys, on `st` (1.0's bookColour helpers read the closure's state: set to `st` for
  *  the call). */
 export function storeSerialized(c: Closure, st: Rec): Rec {
@@ -403,38 +427,31 @@ function patchInto(base: unknown, before: unknown, after: unknown): unknown {
 /** The state key each written key is held in (serializeBook's colour is state.bookColour). */
 const STORE_STATE: Record<(typeof STORE_KEYS)[number], string> = { storeCheck: 'storeCheck', coverRecipe: 'coverRecipe', colour: 'bookColour' };
 const storeBases = new WeakMap<Y.Doc, { raw: Stored; written: string }>();
-function storedStore(y: Y.Doc): Stored {
-  const m = y.getMap<unknown>(META);
-  const out: Stored = {};
-  for (const k of STORE_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };
-  return out;
-}
 function flushStore(c: Closure, s: Session): boolean {
   const now = storeSerialized(c, s.state as Rec);
   const changed = STORE_KEYS.filter((k) => !same(now[k], s.store[k]));
   if (!changed.length) return false;
   const y = s.ydoc;
-  const cur = storedStore(y);
+  const cur = storedOf(s, STORE_KEYS);
   let base = storeBases.get(y);
   if (!base || base.written !== JSON.stringify(cur)) storeBases.set(y, (base = { raw: cur, written: '' }));
-  // 1.0's state of the book as it stands, uncorrected; the call's own changes applied to it, field by field
+  // 1.0's state of the book as the session loaded it (Task 9: its base, not the book as it stands now), uncorrected;
+  // the call's own changes applied to it, field by field
+  const doc: Rec = { ...s.book };
+  for (const k of STORE_KEYS) {
+    const v = s.values.base(k);
+    if (v === undefined) delete doc[k];
+    else doc[k] = v;
+  }
   const prev = c.getState();
-  const stored = arriveForExport(c, exportBook(y) as Rec) as unknown as Rec;
+  const stored = arriveForExport(c, doc) as unknown as Rec;
   c.setState(prev as never);
   for (const k of changed) stored[STORE_STATE[k]] = patchInto(stored[STORE_STATE[k]], s.store[k], now[k]);
   const out = storeSerialized(c, stored);
-  const was = storeArrived(c, base.raw, stored);
-  const m = y.getMap<unknown>(META);
-  y.transact(() => {
-    for (const k of changed) {
-      const want = same(out[k], was[k]) ? base.raw[k]! : out[k] === undefined ? { has: false, v: undefined } : { has: true, v: out[k] };
-      if (want.has) {
-        placeKey(y, k);
-        setMeta(y, k as never, structuredClone(want.v) as never);
-      } else if (m.has(k)) setMetaValue(y, k, undefined);
-    }
-  });
-  base.written = JSON.stringify(storedStore(y));
+  const raw = base.raw;
+  const was = storeArrived(c, raw, stored);
+  writeAgainst(s, afterOf(changed, (k) => (same(out[k], was[k]) ? raw[k]! : out[k] === undefined ? { has: false, v: undefined } : { has: true, v: out[k] })));
+  base.written = JSON.stringify(storedOf(s, STORE_KEYS));
   s.store = now;
   return true;
 }
@@ -464,35 +481,21 @@ exportEnv.resuming = (): boolean => depth > 0 || lingering > 0;
    import), they are taken afresh. */
 type Stored = Record<string, { has: boolean; v: unknown }>;
 const printBases = new WeakMap<Y.Doc, { raw: Stored; written: string }>();
-function storedPrint(y: Y.Doc): Stored {
-  const m = y.getMap<unknown>(META);
-  const out: Stored = {};
-  for (const k of PRINT_KEYS) out[k] = m.has(k) ? { has: true, v: getMetaValue(y, k) } : { has: false, v: undefined };
-  return out;
-}
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 function flushPrint(c: Closure, s: Session): boolean {
   const now = printSerialized(s.state as Rec);
   const changed = PRINT_KEYS.filter((k) => !same(now[k], s.print[k]));
   if (!changed.length) return false;
   const y = s.ydoc;
-  const cur = storedPrint(y);
+  const cur = storedOf(s, PRINT_KEYS);
   let base = printBases.get(y);
   if (!base || base.written !== JSON.stringify(cur)) printBases.set(y, (base = { raw: cur, written: '' }));
+  const raw = base.raw;
   const doc: Rec = {};
-  for (const k of PRINT_KEYS) if (base.raw[k]!.has) doc[k] = base.raw[k]!.v;
+  for (const k of PRINT_KEYS) if (raw[k]!.has) doc[k] = raw[k]!.v;
   const was = printSerialized(arrivePrint(c, doc, {}));
-  const m = y.getMap<unknown>(META);
-  y.transact(() => {
-    for (const k of changed) {
-      const want = same(now[k], was[k]) ? base.raw[k]! : { has: true, v: now[k] };
-      if (want.has) {
-        placeKey(y, k);
-        setMeta(y, k as never, structuredClone(want.v) as never);
-      } else if (m.has(k)) setMetaValue(y, k, undefined);
-    }
-  });
-  base.written = JSON.stringify(storedPrint(y));
+  writeAgainst(s, afterOf(changed, (k) => (same(now[k], was[k]) ? raw[k]! : { has: true, v: now[k] })));
+  base.written = JSON.stringify(storedOf(s, PRINT_KEYS));
   s.print = now;
   return true;
 }
@@ -529,21 +532,9 @@ export function exportBegin(): (() => void) | null {
         kept = null;
       }
       exportEnv.serialize = null;
-      flushOrSay();
+      exportFlush();
     }
   };
-}
-
-/** exportFlush, and when a chapter went on its way between a call's start and its end (exportFlush's store read
- *  refuses it: BookExportError), the writer is told why, and what the call changed is not written (R35b: a reason,
- *  never an unhandled throw). */
-function flushOrSay(): void {
-  try {
-    exportFlush();
-  } catch (e) {
-    if (!(e instanceof BookExportError)) throw e;
-    exportUi.toast(arrivingRefusal(desk.ydoc, closureT()) ?? e.message, 'alert-triangle');
-  }
 }
 
 /** Wave 5c: until the next task after an event on the export's dialogs, what 1.0's listener waits on resumes in the

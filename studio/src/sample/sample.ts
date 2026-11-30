@@ -4,6 +4,7 @@ import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import { bookState, stateFromBook, type Closure, type HistoryEntry, type State } from '../closure/index';
 import { live, repackHistory, snapshotDoc, takeSnapshot, writeHistory, type Live } from '../history/history';
 import { writeSections } from '../chapters/chop';
+import { ValueSession } from '../book/valueSession';
 
 /* The sample book and New book (inventory I8; client/index.html
    BEUK:slim / BEUK:compare / BEUK:remnants / BEUK:newbook:
@@ -234,6 +235,8 @@ export function staleSweep(c: Closure, ydoc: Y.Doc, sw: { staleCover: boolean; o
   const snapped = !untouched;
   if (snapped) takeSnapshot(c, L, '', 'sampleupdate');
   const book = exportBook(ydoc);
+  // the base, read with the book the sweep's state is built from: only what the sweep changes is written (Task 9)
+  const base = new ValueSession(ydoc, ['meta', 'coverRecipe', 'images', 'cover']);
   const prevSections = clone(book.sections) as Rec[];
   const s = { meta: clone(book.meta), coverRecipe: book.coverRecipe ? clone(book.coverRecipe) : null, sections: clone(book.sections) as Rec[], images: clone(book.images ?? []) } as unknown as State;
   if (sw.oldAuthor) {
@@ -245,18 +248,17 @@ export function staleSweep(c: Closure, ydoc: Y.Doc, sw: { staleCover: boolean; o
     c,
     ydoc,
     () => {
-      const m = ydoc.getMap<unknown>('meta');
-      const put = (k: string, v: unknown) => {
-        if (JSON.stringify(exportBook(ydoc)[k] ?? null) !== JSON.stringify(v ?? null)) setMetaValue(ydoc, k, v);
-      };
-      void m;
-      if (cover) setMetaValue(ydoc, 'cover', cover);
+      const after: Rec = {};
+      // (null and no value are one here, as before: a book without a cover recipe is not given `coverRecipe: null`)
+      const put = (k: string, v: unknown) => (after[k] = v == null && base.base(k) == null ? base.base(k) : v);
+      if (cover) after.cover = cover;
       if (sw.oldAuthor) {
         put('meta', s.meta);
         put('coverRecipe', (s as Rec).coverRecipe);
         put('images', (s as Rec).images);
-        writeSections(ydoc, s.sections, prevSections);
       }
+      base.flush(after);
+      if (sw.oldAuthor) writeSections(ydoc, s.sections, prevSections);
     },
     L.state.history,
   );

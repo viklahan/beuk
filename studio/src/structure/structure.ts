@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { exportBook, insertSectionsAt, removeSection, sectionByKey, sectionKeys, setMetaValue, setSectionOrder } from '@book/editor/index.js';
+import { exportBook, insertSectionsAt, removeSection, sectionByKey, sectionKeys, setSectionOrder, writeChanges } from '@book/editor/index.js';
 import { closureT, pageToast, stateFromBook, structEnv, type Closure, type State } from '../closure/index';
 import { arrivingRefusal } from '../book/notArrived';
 import { writeFields } from '../chapters/chop';
@@ -23,7 +23,8 @@ import type { IconName } from '../shell/Icon';
    What 1.0's code leaves in that state is written back into the Y.Doc,
    only what changed, in ONE transaction (constraint 19: one Y transaction,
    one undo step):
-   - a top-level value that differs, through setMetaValue;
+   - each top-level value that differs, through writeChanges against the book the call read (Task 9: only what 1.0's
+     code changed in it);
    - the sections through writeOrdered: sections gone removed, new ones
      inserted, and every section that stays keeps its Y.Map: only the keys
      whose value changed are written (chop.ts writeFields: its text through
@@ -132,12 +133,22 @@ export function writeBook(ydoc: Y.Doc, before: Rec, after: Rec): boolean {
   const changed = keys.filter((k) => !same(before[k], after[k]));
   if (!changed.length) return false;
   ydoc.transact(() => {
+    // the values against `before` (the book the caller read): only what changed in each is written (writeChanges)
+    const b: Rec = {}, a: Rec = {};
     for (const k of changed) {
       if (k === 'sections') writeOrdered(ydoc, after.sections as Rec[], before.sections as Rec[]);
-      else setMetaValue(ydoc, k, after[k]);
+      else {
+        setOwn(b, k, before[k]);
+        setOwn(a, k, after[k]);
+      }
     }
+    writeChanges(ydoc, b, a);
   });
   return true;
+}
+/** Own data property, so a key such as "__proto__" is set as data, never as the prototype. */
+function setOwn(o: Rec, k: string, v: unknown): void {
+  Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
 }
 
 /** What 1.0's code changed, laid over the book as stored. 1.0's functions run on 1.0's normalised state (ARRIVE:

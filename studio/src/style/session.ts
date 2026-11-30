@@ -1,7 +1,7 @@
 import * as Y from 'yjs';
 import { bodyKeyOf, sectionByKey, sectionKeys, sectionPlain } from '@book/editor/index.js';
 import { bookState, closureIfLoaded, pageEnv, structEnv, styleEnv, writeEnv, type Closure, type State } from '../closure/index';
-import { setMeta } from '../book/hooks';
+import { ValueSession } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
 import { repackHistory } from '../history/history';
 import { desk } from '../environment/page';
@@ -41,7 +41,10 @@ export const STYLE_KEYS = ['theme', 'activePreset', 'colour', 'fonts', 'customTh
 type Key = (typeof STYLE_KEYS)[number];
 type Out = Partial<Record<Key, unknown>>;
 
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden };
+/** `base`: each key's serialized form as loaded (or last written), to see what a call changed; `values`: the book values
+ *  the state was loaded from (or last written), the base every write is made against (Task 9: what another tab changed
+ *  meanwhile stays). */
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden; values: ValueSession };
 /** The book values the session hides from 1.0's code (sourceSafe), each with what the book stores, put back whenever
  *  the session writes that list: the book keeps them exactly. */
 type Hidden = { images: Map<unknown, Rec>; fonts: Map<unknown, Rec>; cover?: Rec };
@@ -136,6 +139,7 @@ function changedKeys(a: Sig, b: Sig): Key[] {
  *  custom themes and active preset lines), set into the closure. */
 function build(c: Closure, ydoc: Y.Doc): Session {
   const { book, state } = bookState(c, ydoc);
+  const values = new ValueSession(ydoc, STYLE_KEYS); // the base, read with the book the state is built from
   const st = state as State & Rec;
   const a = c.api;
   // applyBookDoc's lines ARRIVE (the EPUB build's arrival) leaves out
@@ -143,7 +147,7 @@ function build(c: Closure, ydoc: Y.Doc): Session {
   st.customThemes = readThemes(c, book.customThemes);
   const hidden = sourceSafe(c, st, book); // book values 1.0's code takes unescaped (below)
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden };
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden, values };
   session = s;
   s.base = sigOf(serializedStyle(c));
   settled(ydoc);
@@ -227,36 +231,25 @@ export function styleFlush(): void {
   const keys = changedKeys(s.base, sig);
   if (!keys.length) return;
   const y = s.ydoc;
+  // each changed key as serializeBook writes it, written against the base the session loaded (Task 9): only what 1.0
+  // changed in it; undefined: the key goes (nothing is written when the book has none)
+  const after: Rec = {};
+  for (const k of keys) if (k !== 'customThemes') after[k] = out[k];
+  const themes = keys.includes('customThemes');
   const write = () => {
-    for (const k of keys) {
-      if (k === 'images' || k === 'fonts' || k === 'cover') continue;
-      const v = out[k];
-      if (k === 'customThemes') {
-        writeThemes(y, v);
-        continue;
-      }
-      if (v === undefined) {
-        setMeta(y, k as never, undefined); // through the door: nothing is written when the book has no such value
-      } else {
-        placeKey(y, k);
-        setMeta(y, k as never, v as never);
-      }
-    }
+    for (const k of Object.keys(after)) if (after[k] !== undefined) placeKey(y, k);
+    s.values.flush(after);
+    if (themes) writeThemes(y, out.customThemes, s.values);
   };
   flushing = true;
   try {
-    if (keys.includes('images') || keys.includes('fonts') || keys.includes('cover')) {
+    if (!s.values.changed(themes ? { ...after, customThemes: out.customThemes } : after).length) {
+      // what changed in the serialized form is what the book already holds: nothing to write
+    } else if (keys.includes('images') || keys.includes('fonts') || keys.includes('cover')) {
       // History names the book's pictures, fonts and cover: packed again in the same transaction (wave 1a ruling 2)
-      repackHistory(c, y, () => {
-        write();
-        for (const k of ['images', 'fonts', 'cover'] as const) {
-          if (!keys.includes(k)) continue;
-          placeKey(y, k);
-          setMeta(y, k as never, out[k] as never);
-        }
-      });
+      repackHistory(c, y, write);
       c.setState(s.state); // repackHistory read the book with bookState, which set its own state: ours stands again
-    } else y.transact(() => write());
+    } else y.transact(write);
   } finally {
     flushing = false;
   }
