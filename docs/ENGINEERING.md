@@ -500,7 +500,11 @@ holds the book so that two tabs of one book keep each other's changes.
 - **A body** is one Y.Doc per chapter: the chapter's text as the root fragment `body`, and a creation marker (a root
   map `bodyMade`, key `made`) written in the same transaction as the chapter's first text. A body is *known* (arrived)
   only when it holds that marker, never because of what else it holds. An export refuses while a section's body is not
-  known, naming the section; the cloud save waits and retries. An empty chapter is never written in its place.
+  known, naming the section; the cloud save waits and retries. An empty chapter is never written in its place, with
+  one stated exception (R62): when a book opens and a chapter's body has not arrived, its device database holds no
+  update that carries anything, and no other tab answers the presence ping, the studio writes that body's marker
+  itself, so the chapter opens empty, and a toast names it (`next.neverStored`; `OpenBook.settleNeverStored`). Text
+  another tab still holds merges in when it arrives; the marker is outside the text.
 - **Names on the device.** The spine database is `beuk-next-book-<id>-<epoch>+3`, a body is
   `beuk-next-book-<id>-<epoch>+3~<sectionKey>`, and the registry is `beuk.next.books.v3`. An older build parses
   neither the names nor the registry, so it never opens a v3 book.
@@ -526,7 +530,9 @@ so what another tab changed since `before` stays. The rules:
   the order goes after the ordered keys, sorted, so every tab exports the same order.
 - The optional containers (`colour`, `outline`, `bible`, `notebook`, `research`) and each known keyed list the book
   lacks are made at import as empty containers marked `~absent`; export leaves them out; the first real write clears
-  the mark. So two writers adding the first note, the first Covenant entry or the first picture at once both stay.
+  the mark. So two writers adding the first note, the first Covenant entry or the first picture at once both stay,
+  while that container is the one the import made. Once a value is emptied so that 1.0 leaves its key out (the last
+  note deleted), its container is deleted with it, and the next first writes are not merged: see the limits below.
 - **A long 1.0 session writes only what it changed (R53).** The Covenant room, Style, the export, the notebook and the
   sample sweep each load a copy of some values, let 1.0's code change it, and write later. `ValueSession` and
   `patchValue` (`studio/src/book/valueSession.ts`) keep the base the session loaded and write the difference between
@@ -570,15 +576,18 @@ reopen matters to the keystroke rescue: the migrating session owns none of the b
 - It runs under the Web Lock `beuk-next-migrate-<id>`, and only when no tab answers on the old generation's channel
   within 400 ms.
 - **Busy**: a tab running the older build answered. The book does not open; a notice says "This book is open in
-  another tab", with Try again; nothing was written. The tab's own writes go on into the old copy until a later try.
+  another tab", with Try again; nothing was written. The older-build tab keeps writing to the old copy; once that
+  tab is reloaded or closed, Try again moves the book with those writes.
 - **Failed**: the exports differ, or the old book cannot be exported at all. The staging generation is dropped, the old
   one is untouched, and the notice offers a download (a backup of the old export, or, when no export exists, the
   stored generation as it is, a raw copy for recovery rather than a backup file), Try again, and Close this book. A
   blocked book never hides the device's other books.
 - After a move, a waiting newer service worker is told to take over (and one that is installing, once, when it is
   installed), so the old build's cached shell is not served offline.
-- Only the book the writer last had open is moved when the app starts; other unmoved books move when opened, or in the
-  background; a book the background moves is listed ("moved to the new format", Open it) until opened or dismissed.
+- Only the book the writer last had open is moved when the app starts; other unmoved books move when the writer opens
+  them. Only a book whose move was refused or could not run (busy), and so is remembered, is tried again in the
+  background after the current book opens; a book the background moves is listed ("moved to the new format", Open
+  it) until opened or dismissed.
   The registry's "last" book changes only when the writer opens a book, or on a device's very first run.
 
 **What it costs (Task 11, `studio/e2e/open-time.mjs`).** Time from reload to an editable chapter on the Dumas fixture,
@@ -592,11 +601,33 @@ tab answers) was **not measured**.
   generation is new; nothing is merged across generations. An older build that runs after the move (an offline cached
   shell, a rollback) still sees only the old copy and edits it; those edits never reach the v3 book. This build checks
   at each open whether the old copy changed after the move; if it did, it tells the writer, and offers the old copy as
-  a download. It never merges it and never deletes it. This is the rollback caveat: going back to the older build
-  shows the book as it was at the move.
+  a download. It never merges it and never deletes it: a later replace of the book (History's whole restore, opening a
+  backup, Import, the shelf's newer copy arriving, the sample) keeps it and its move record too (R61); only deleting
+  the book (`forgetBook`) removes it. This is the rollback caveat: going back to the older build shows the book as it
+  was at the move.
 - **The Covenant room does not redraw live.** When another tab changes the covenant while the room is open, the entry is
   kept but the open room's list does not show it until the room is next drawn (closed and reopened). Main behaves the
-  same (`CovenantDialog.tsx` only reschedules its marks). Whether it should redraw is V's call.
+  same as read from main's `CovenantDialog.tsx` (it only reschedules its marks); that was read, not run. Whether it
+  should redraw is V's call.
+- **Covenant Undo after another tab's change does nothing.** When another tab's change has rebuilt the Covenant room's
+  list, the room's Undo works on the list it held before, which is no longer the book's, so it changes nothing and
+  says nothing. Found by reading the code in review (Task 9, M9-3); not run in a test.
+- **A value emptied and then written again by two tabs keeps one tab's write (Task 1 M1).** Deleting a value so that
+  1.0 leaves its key out (the last note) deletes its container, so what comes next is not merged. Seen with the
+  model's own functions on two docs (`setMetaValue`, `writeChanges`, `importBook`; not in a browser): a book that had
+  one note, its last note deleted, then two tabs each adding a first note at once: both tabs end with one note, the
+  other lost. One tab deleting its last note while another adds a note at once: both tabs end with no notes, the added
+  one lost. A book that never had a note (the import's `~absent` container) keeps both first notes.
+- **A stale edit brings back an element another tab deleted (Task 1 M2).** Seen the same way: tab B deletes note n1;
+  tab A, after B's delete reached it, writes an edit to n1 from a value it read before the delete (`writeChanges` with
+  that older base): n1 is back on both tabs, with A's edit. When the edit and the delete are concurrent (neither has
+  seen the other), the delete wins on both and the edit is lost. Which studio paths write from such an older base was
+  not traced; none was run in a browser for this.
+- **A chapter's text can miss the device (R62).** A chapter added while the book is open has its spine change stored
+  as it happens and its body's database opened then; a tab that dies between the two (a split's moved text the same)
+  leaves a spine naming a chapter whose text the device never stored. The next open marks it arrived as an empty
+  chapter and says so (above). Making the spine wait for the body's commit is a follow-up: it touches every chapter
+  operation's synchronous 1.0 path.
 - **One writer wins when two change the same thing.** The same field, or the same new key created below the top level
   at once (two facts for one new Covenant entity; the first `bgFocus` of a cover), keeps one of the two.
 - **Concurrent adds of two different section fields can export in different key orders on two tabs** (the content is

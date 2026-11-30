@@ -33,8 +33,13 @@ import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStored
      already on this device (the registry, then indexedDB.databases()), and opens that instead. It runs under a Web
      Lock and re-checks inside it, so two tabs opened together import once. It writes the fixed first generation
      LEGACY_EPOCH, which a browser without databases() can still find with the registry lost.
-   - A generation is written bodies first, then the spine: the device never holds a spine naming a section whose text
-     it does not hold (insertSectionsAt's rule, on the device).
+   - A generation is written bodies first, then the spine (persistGeneration, 1.0's import): a generation written
+     whole never names a section whose text it does not hold (insertSectionsAt's rule, on the device). A chapter added
+     while the book is open is not written that way: its spine change is stored as it happens and its body's database
+     is opened then, so a tab that dies between the two (a split's moved text the same) leaves a spine naming a section
+     whose text the device never stored. That window is a stated limit (docs/ENGINEERING.md); a later open marks such a
+     chapter arrived as an empty chapter and says so (OpenBook.settleNeverStored, ruling R62). Making the spine wait
+     for the body's commit is a follow-up.
 
    TABS. One BroadcastChannel per generation, named after its spine database. Its messages name the doc they carry:
    `{d, u}` (an update; d is '' for the spine, else a section key) and `{d, sv}` (a hello, answered with what that
@@ -51,7 +56,9 @@ import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStored
    is known (bodies.ts, ruling R21) when it holds its creator's marker, which comes with the creator's first text,
    however the body reaches this tab (made here, loaded, received); never by what else it holds.
    An export refuses while a section's body is not known, and while a named picture's bytes are missing after being
-   held here (BookNotArrivedError): never an empty chapter, never a picture that is only a name.
+   held here (BookNotArrivedError): never an empty chapter, never a picture that is only a name. The one exception is
+   R62's escape hatch above (a chapter whose text never reached the device's storage, no other tab answering): it is
+   marked arrived as an empty chapter, and the writer is told.
 
    The list of books (id, title, epoch) and the last one open is a small localStorage record; losing it loses nothing
    (the databases are the truth, and the record is rebuilt from them). */
