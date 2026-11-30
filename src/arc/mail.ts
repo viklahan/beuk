@@ -23,7 +23,8 @@ import { arcActionUrl } from './emails.js';
  *      reader's Not me and Stop links is refused;
  *   2. suppressed: "Not me" (scope 'all') or "Stop" for this author;
  *   3. the send limits (ARC_SEND_LIMITS), counted from arc_events;
- *   4. the transport, with the one-click unsubscribe headers;
+ *   4. the transport, with the one-click unsubscribe headers (and the
+ *      email's inline logo part, src/arc/emails.ts);
  * and only a delivered message is recorded, as '<kind>_sent'.
  *
  * One-click unsubscribe, RFC 8058 (read 2026-11-27 at
@@ -230,6 +231,8 @@ export async function sendArcMail(deps: ArcMailDeps, to: ArcMailTo, kind: ArcMai
     subject: mail.subject,
     text: mail.text,
     html: mail.html,
+    // The house style's inline logo (src/arc/emails.ts), referenced from the HTML as cid:.
+    ...(mail.attachments?.length ? { attachments: mail.attachments } : {}),
     headers: { 'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   });
   if (!result.delivered) return { sent: false, reason: 'refused', detail: result.reason };

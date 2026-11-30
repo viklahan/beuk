@@ -29,9 +29,17 @@ const StackContext = createContext<Stack | null>(null);
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** The focusable controls inside a dialog, in tab order (hidden ones left out). */
+/** Whether the browser can draw `el` (no display:none or visibility:hidden on the way up); true where it cannot tell. */
+function shown(el: HTMLElement): boolean {
+  const cv = (el as HTMLElement & { checkVisibility?: (o?: Record<string, boolean>) => boolean }).checkVisibility;
+  return typeof cv === 'function' ? cv.call(el, { visibilityProperty: true, checkVisibilityCSS: true }) : true;
+}
+/** The focusable controls inside a dialog, in tab order: only those Tab can reach (hidden, inert, out of sight, and
+ *  tabindex="-1" left out; the book viewer's closed cover once the book is open, for one, review I3). */
 export function focusablesIn(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest('[hidden]') && el.getAttribute('aria-hidden') !== 'true');
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && el.getAttribute('aria-hidden') !== 'true' && shown(el),
+  );
 }
 
 export function DialogStackProvider({ children }: { children: ReactNode }) {
@@ -60,6 +68,16 @@ export function DialogStackProvider({ children }: { children: ReactNode }) {
       if (!active || !box.contains(active)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
+      } else if (!list.includes(active)) {
+        /* the focus is inside, on something Tab itself never stops at (the dialog's own box, a surface with
+           tabindex="-1"): with no control before it (Shift+Tab) or after it (Tab), the browser would leave the
+           dialog, so the step wraps here (review I3) */
+        const before = (x: HTMLElement) => !!(x.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const next = e.shiftKey ? [...list].reverse().find(before) : list.find((x) => !before(x));
+        if (!next) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
       } else if (e.shiftKey && active === first) {
         e.preventDefault();
         last.focus();

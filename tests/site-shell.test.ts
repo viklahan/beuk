@@ -156,7 +156,7 @@ test('"Beuk 2.0": said once in every family\'s footer, as plain text, from one p
     assert.doesNotMatch(read(...f.split('/')), /Beuk 2\.0/, `${f} takes it from BRAND_VERSION, or from site.css`);
   const server = await startTestServer(await createTestDb(), undefined, { kofiUrl: KOFI });
   try {
-    for (const p of ['/help/', '/help/import-a-manuscript', '/changelog', '/roadmap', '/status', '/privacy', '/terms', '/thanks', '/support', '/reset', '/account', '/no-such-page']) {
+    for (const p of ['/help/', '/help/import-a-manuscript', '/changelog', '/roadmap', '/status', '/thanks', '/support', '/reset', '/account', '/no-such-page']) {
       const r = await get(server.base, p, AS_PAGE);
       assert.doesNotMatch(r.text, /BEUK_VERSION/, `${p}: no leftover slot`);
       const foot = text(footerOf(r.text));
@@ -164,11 +164,14 @@ test('"Beuk 2.0": said once in every family\'s footer, as plain text, from one p
       assert.equal(count(text(r.text), 'Beuk 2.0'), 1, `${p}: and nowhere else on the page`);
       assert.doesNotMatch(foot, /<a [^>]*>[^<]*Beuk 2\.0/, `${p}: not a link`);
     }
-    // The School is the site's own shell on site.css: the words come from that sheet, not its markup.
-    const school = await get(server.base, '/school', AS_PAGE);
-    assert.match(school.text, /<link rel="stylesheet" href="\/site\/site\.css" \/>/);
-    assert.match(school.text, /<p class="footline">/);
-    assert.doesNotMatch(school.text, /Beuk 2\.0/);
+    // The School and the legal pages (in the site's look since 2026-11-28) are the site's own shell on site.css:
+    // the words come from that sheet's .footline rule, not their markup.
+    for (const p of ['/school', '/privacy', '/terms']) {
+      const r = await get(server.base, p, AS_PAGE);
+      assert.match(r.text, /<link rel="stylesheet" href="\/site\/site\.css" \/>/, p);
+      assert.equal(count(footerOf(r.text), '<p class="footline">'), 1, `${p}: the footer's last line, once`);
+      assert.doesNotMatch(r.text, /Beuk 2\.0/, `${p} takes it from site.css`);
+    }
   } finally {
     await server.close();
   }

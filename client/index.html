@@ -37,7 +37,7 @@
     <link rel="preload" href="assets/fonts/karla/karla-latin-normal-400_500_600_700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/ebgaramond/ebgaramond-latin-normal-400_500_600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
-    <link rel="stylesheet" href="assets/fonts/fonts-scripts.css" /><!-- BEUK:scriptfonts — Amiri + Noto Serif Devanagari, script subsets only -->
+    <link rel="stylesheet" href="assets/fonts/fonts-scripts.css" /><!-- BEUK:scriptfonts — Amiri + Noto Serif Devanagari + the eight Indic Noto Serif faces, script subsets only -->
     <link rel="stylesheet" href="assets/fonts/fonts-display.css" /><!-- BEUK:displayfaces — Pinyon Script, Patrick Hand, Abril Fatface: headings only -->
     <!-- ==== /BEUK:fonts ==== -->
     <!-- ==== BEUK:local ==== Studio libraries, vendored for offline use: byte-identical
@@ -1513,6 +1513,7 @@
       .piv-zoomseg { min-width: 196px; }
       .piv-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
       .piv-stage { flex: 1; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 14px; }
+      .piv-stage.piv-autofocus:focus-visible { outline: none; } /* BEUK:proofkeys — the view's own focus on its spreads draws no ring (pivFocusStage) */
       .piv-box { position: relative; margin: 0 auto; }
       .piv-spread { position: absolute; left: 0; top: 0; display: flex; transform-origin: top left; }
       .piv-spread.stacked { flex-direction: column; align-items: center; }
@@ -4734,7 +4735,7 @@
           </div>
         </div>
         <p class="piv-hint" data-i18n="piv.guidesHint">Trim edge, margin boxes and gutter shading drawn over the page — on screen only, never in the printed file.</p>
-        <div class="piv-stage" id="pivStage">
+        <div class="piv-stage" id="pivStage" tabindex="-1"><!-- BEUK:proofkeys — the focus as the view opens: the keys turn its spreads -->
           <div class="piv-box" id="pivBox"><div class="piv-spread" id="pivSpread" dir="ltr"></div></div>
           <p class="piv-empty" id="pivEmpty" hidden data-i18n="piv.empty">Nothing to lay out yet — once the book has an included section, its spreads will appear here.</p>
         </div>
@@ -4742,6 +4743,7 @@
           <button class="tb-btn" id="btnPivPrev" type="button" data-i18n="piv.prev"><i data-lucide="chevron-left"></i>Previous spread</button>
           <span class="piv-counter" id="pivCounter"></span>
           <button class="tb-btn" id="btnPivNext" type="button" data-i18n="piv.next">Next spread<i data-lucide="chevron-right"></i></button>
+          <p class="sr-only" id="pivLive" aria-live="polite" aria-atomic="true"></p><!-- BEUK:proofkeys — the turned-to pages, said (pivTurnTo) -->
         </div>
       </div>
     </div>
@@ -8814,26 +8816,71 @@
       Object.keys(SHELFREMOVE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], SHELFREMOVE_STRINGS[code]); });
       /* ==== /BEUK:shelfremove ==== */
       /* ==== BEUK:exportproof ==== — Studio 2.0's export screen (studio/src/export/groups.ts, Proof.tsx): the six groups'
-         names and their one line each (expg.*), and the proof of the whole book before exporting (proof.*: 12 keys). 1.0's own
+         names and their one line each (expg.*), and the proof of the whole book before exporting (proof.*: 8 keys; the
+         scrolling frame's four went with it on 2026-11-29, when the book viewer replaced it). 1.0's own
          export modal does not use them. All 13 packs (the 12 beside English are drafts for V's sign-off:
          docs/strings-pending-signoff.md) */
       const EXPORTPROOF_STRINGS = {
-        "en": { "expg.ebook": "E-book (EPUB)", "expg.ebookSub": "Choose the store, check the package and download the EPUB.", "expg.print": "Print", "expg.printSub": "Trim size, margins, the print check and the print-ready PDF.", "expg.files": "Manuscript and other files", "expg.filesSub": "Markdown, a web page, Word and the submission manuscript.", "expg.audio": "Audiobook script", "expg.audioSub": "Narrator scripts in ACX order.", "expg.boxset": "Box set", "expg.boxsetSub": "Several books in one EPUB.", "expg.archive": "Archive and sharing", "expg.archiveSub": "Finished files kept on your shelf, and reading links for beta readers.", "proof.h": "See the whole book first", "proof.sub": "You can go through the whole book, first page to last, before you export it. Every export works without this.", "proof.read": "Read the whole book on screen", "proof.print": "Turn the print pages", "proof.title": "The whole book, first page to last", "proof.note": "This is the page “Standalone HTML” downloads: the EPUB's sections, notes and pictures, in the same order, with the same stylesheet. An e-reader shows them as pages with its own contents menu, and the typefaces here can differ from the EPUB's. Links inside the book work here; links that leave the book are off.", "proof.preparing": "Preparing the book…", "proof.empty": "There is nothing to show yet: every section of this book is empty or left out of the book.", "proof.failed": "The book could not be prepared. The error was: {error}", "proof.frame": "The whole book", "proof.linkOff": "That link leaves the book, and links out of the book are off in this view. You are still where you were.", "proof.linkBack": "The view left the book, so the book is shown again from its first page." },
-        "es": { "expg.ebook": "Libro electrónico (EPUB)", "expg.ebookSub": "Elige la tienda, comprueba el paquete y descarga el EPUB.", "expg.print": "Impresión", "expg.printSub": "Tamaño de corte, márgenes, la comprobación previa y el PDF listo para imprimir.", "expg.files": "Manuscrito y otros archivos", "expg.filesSub": "Markdown, una página web, Word y el manuscrito para envío.", "expg.audio": "Guion de audiolibro", "expg.audioSub": "Guiones para el narrador en el orden de ACX.", "expg.boxset": "Estuche", "expg.boxsetSub": "Varios libros en un solo EPUB.", "expg.archive": "Archivo y compartir", "expg.archiveSub": "Archivos terminados guardados en tu estantería y enlaces de lectura para lectores beta.", "proof.h": "Mira primero el libro entero", "proof.sub": "Puedes recorrer el libro entero, de la primera página a la última, antes de exportarlo. Todas las exportaciones funcionan sin este paso.", "proof.read": "Leer el libro entero en pantalla", "proof.print": "Pasar las páginas impresas", "proof.title": "El libro entero, de la primera página a la última", "proof.note": "Esta es la página que descarga «HTML independiente»: las secciones, las notas y las imágenes del EPUB, en el mismo orden y con la misma hoja de estilo. Un lector electrónico las muestra en páginas con su propio menú de contenido, y las tipografías de aquí pueden ser distintas de las del EPUB. Los enlaces dentro del libro funcionan aquí; los que salen del libro están desactivados.", "proof.preparing": "Preparando el libro…", "proof.empty": "Todavía no hay nada que mostrar: todas las secciones de este libro están vacías o fuera del libro.", "proof.failed": "No se pudo preparar el libro. El error fue: {error}", "proof.frame": "El libro entero", "proof.linkOff": "Ese enlace sale del libro, y en esta vista los enlaces que salen del libro están desactivados. Sigues donde estabas.", "proof.linkBack": "La vista salió del libro, así que el libro se muestra otra vez desde su primera página." },
-        "fr": { "expg.ebook": "Livre numérique (EPUB)", "expg.ebookSub": "Choisissez la boutique, vérifiez le paquet et téléchargez l'EPUB.", "expg.print": "Impression", "expg.printSub": "Format de coupe, marges, contrôle prépresse et PDF prêt à imprimer.", "expg.files": "Manuscrit et autres fichiers", "expg.filesSub": "Markdown, une page web, Word et le manuscrit de soumission.", "expg.audio": "Script de livre audio", "expg.audioSub": "Des scripts de narration dans l'ordre ACX.", "expg.boxset": "Coffret", "expg.boxsetSub": "Plusieurs livres dans un seul EPUB.", "expg.archive": "Archive et partage", "expg.archiveSub": "Les fichiers terminés gardés sur votre étagère, et les liens de lecture pour vos bêta-lecteurs.", "proof.h": "Voir d'abord le livre en entier", "proof.sub": "Vous pouvez parcourir le livre en entier, de la première page à la dernière, avant de l'exporter. Tous les exports fonctionnent sans cette étape.", "proof.read": "Lire le livre en entier à l'écran", "proof.print": "Tourner les pages imprimées", "proof.title": "Le livre en entier, de la première page à la dernière", "proof.note": "Voici la page que télécharge « HTML autonome » : les sections, les notes et les images de l'EPUB, dans le même ordre, avec la même feuille de style. Une liseuse les présente en pages avec son propre menu de sommaire, et les polices affichées ici peuvent différer de celles de l'EPUB. Les liens internes au livre fonctionnent ici ; ceux qui sortent du livre sont désactivés.", "proof.preparing": "Préparation du livre…", "proof.empty": "Il n'y a encore rien à montrer : toutes les sections de ce livre sont vides ou laissées hors du livre.", "proof.failed": "Le livre n'a pas pu être préparé. L'erreur était : {error}", "proof.frame": "Le livre en entier", "proof.linkOff": "Ce lien sort du livre, et les liens qui sortent du livre sont désactivés dans cette vue. Vous êtes toujours au même endroit.", "proof.linkBack": "La vue a quitté le livre ; le livre est donc affiché de nouveau depuis sa première page." },
-        "de": { "expg.ebook": "E-Book (EPUB)", "expg.ebookSub": "Shop wählen, Paket prüfen und das EPUB herunterladen.", "expg.print": "Druck", "expg.printSub": "Beschnittformat, Ränder, Druckvorstufen-Prüfung und das druckfertige PDF.", "expg.files": "Manuskript und andere Dateien", "expg.filesSub": "Markdown, eine Webseite, Word und das Einsendungsmanuskript.", "expg.audio": "Hörbuch-Skript", "expg.audioSub": "Sprecherskripte in ACX-Reihenfolge.", "expg.boxset": "Box-Set", "expg.boxsetSub": "Mehrere Bücher in einem EPUB.", "expg.archive": "Archiv und Teilen", "expg.archiveSub": "Fertige Dateien in Ihrem Regal und Leselinks für Testleser.", "proof.h": "Erst das ganze Buch ansehen", "proof.sub": "Sie können das ganze Buch von der ersten bis zur letzten Seite durchgehen, bevor Sie es exportieren. Jeder Export funktioniert auch ohne diesen Schritt.", "proof.read": "Das ganze Buch am Bildschirm lesen", "proof.print": "Die Druckseiten durchblättern", "proof.title": "Das ganze Buch, von der ersten bis zur letzten Seite", "proof.note": "Dies ist die Seite, die „Eigenständiges HTML“ herunterlädt: die Abschnitte, Anmerkungen und Bilder des EPUB, in derselben Reihenfolge und mit demselben Stylesheet. Ein E-Reader zeigt sie als Seiten mit eigenem Inhaltsmenü, und die Schriften hier können von denen im EPUB abweichen. Links innerhalb des Buchs funktionieren hier; Links, die aus dem Buch hinausführen, sind abgeschaltet.", "proof.preparing": "Das Buch wird vorbereitet…", "proof.empty": "Es gibt noch nichts zu zeigen: Jeder Abschnitt dieses Buchs ist leer oder nicht ins Buch aufgenommen.", "proof.failed": "Das Buch konnte nicht vorbereitet werden. Der Fehler war: {error}", "proof.frame": "Das ganze Buch", "proof.linkOff": "Dieser Link führt aus dem Buch hinaus, und solche Links sind in dieser Ansicht abgeschaltet. Sie sind noch an derselben Stelle.", "proof.linkBack": "Die Ansicht hat das Buch verlassen, deshalb wird das Buch wieder ab der ersten Seite gezeigt." },
-        "it": { "expg.ebook": "E-book (EPUB)", "expg.ebookSub": "Scegli lo store, controlla il pacchetto e scarica l'EPUB.", "expg.print": "Stampa", "expg.printSub": "Formato di taglio, margini, controllo prestampa e PDF pronto per la stampa.", "expg.files": "Manoscritto e altri file", "expg.filesSub": "Markdown, una pagina web, Word e il manoscritto per l'invio.", "expg.audio": "Copione per audiolibro", "expg.audioSub": "Copioni per il narratore nell'ordine ACX.", "expg.boxset": "Cofanetto", "expg.boxsetSub": "Più libri in un solo EPUB.", "expg.archive": "Archivio e condivisione", "expg.archiveSub": "I file finiti conservati nella tua libreria e i link di lettura per i beta reader.", "proof.h": "Guarda prima il libro intero", "proof.sub": "Puoi scorrere il libro intero, dalla prima pagina all'ultima, prima di esportarlo. Ogni esportazione funziona anche senza questo passaggio.", "proof.read": "Leggi il libro intero a schermo", "proof.print": "Sfoglia le pagine di stampa", "proof.title": "Il libro intero, dalla prima pagina all'ultima", "proof.note": "Questa è la pagina che «HTML autonomo» scarica: le sezioni, le note e le immagini dell'EPUB, nello stesso ordine e con lo stesso foglio di stile. Un e-reader le mostra in pagine con il suo menu dei contenuti, e i caratteri qui possono essere diversi da quelli dell'EPUB. I link interni al libro qui funzionano; quelli che escono dal libro sono disattivati.", "proof.preparing": "Preparazione del libro…", "proof.empty": "Non c'è ancora niente da mostrare: tutte le sezioni di questo libro sono vuote o escluse dal libro.", "proof.failed": "Non è stato possibile preparare il libro. L'errore era: {error}", "proof.frame": "Il libro intero", "proof.linkOff": "Quel link esce dal libro, e in questa vista i link che escono dal libro sono disattivati. Sei ancora dove eri.", "proof.linkBack": "La vista è uscita dal libro, quindi il libro viene mostrato di nuovo dalla prima pagina." },
-        "pt": { "expg.ebook": "Livro eletrónico (EPUB)", "expg.ebookSub": "Escolha a loja, verifique o pacote e transfira o EPUB.", "expg.print": "Impressão", "expg.printSub": "Tamanho de corte, margens, verificação pré-impressão e o PDF pronto para impressão.", "expg.files": "Manuscrito e outros ficheiros", "expg.filesSub": "Markdown, uma página web, Word e o manuscrito para submissão.", "expg.audio": "Guião de audiolivro", "expg.audioSub": "Guiões para o narrador na ordem ACX.", "expg.boxset": "Conjunto", "expg.boxsetSub": "Vários livros num só EPUB.", "expg.archive": "Arquivo e partilha", "expg.archiveSub": "Ficheiros terminados guardados na sua estante e ligações de leitura para leitores beta.", "proof.h": "Veja primeiro o livro inteiro", "proof.sub": "Pode percorrer o livro inteiro, da primeira página à última, antes de o exportar. Todas as exportações funcionam sem este passo.", "proof.read": "Ler o livro inteiro no ecrã", "proof.print": "Folhear as páginas de impressão", "proof.title": "O livro inteiro, da primeira página à última", "proof.note": "Esta é a página que «HTML autónomo» transfere: as secções, as notas e as imagens do EPUB, pela mesma ordem e com a mesma folha de estilo. Um leitor de livros eletrónicos mostra-as em páginas com o seu próprio menu de conteúdos, e os tipos de letra aqui podem ser diferentes dos do EPUB. As ligações dentro do livro funcionam aqui; as que saem do livro estão desligadas.", "proof.preparing": "A preparar o livro…", "proof.empty": "Ainda não há nada para mostrar: todas as secções deste livro estão vazias ou fora do livro.", "proof.failed": "Não foi possível preparar o livro. O erro foi: {error}", "proof.frame": "O livro inteiro", "proof.linkOff": "Essa ligação sai do livro, e nesta vista as ligações que saem do livro estão desligadas. Continua onde estava.", "proof.linkBack": "A vista saiu do livro, por isso o livro é mostrado de novo a partir da primeira página." },
-        "nl": { "expg.ebook": "E-boek (EPUB)", "expg.ebookSub": "Kies de winkel, controleer het pakket en download de EPUB.", "expg.print": "Druk", "expg.printSub": "Snijformaat, marges, de drukvoorcontrole en de drukklare pdf.", "expg.files": "Manuscript en andere bestanden", "expg.filesSub": "Markdown, een webpagina, Word en het inzendmanuscript.", "expg.audio": "Luisterboekscript", "expg.audioSub": "Vertellersscripts in ACX-volgorde.", "expg.boxset": "Boxset", "expg.boxsetSub": "Meerdere boeken in één EPUB.", "expg.archive": "Archief en delen", "expg.archiveSub": "Afgeronde bestanden op uw boekenplank, en leeslinks voor proeflezers.", "proof.h": "Bekijk eerst het hele boek", "proof.sub": "U kunt het hele boek doorlopen, van de eerste tot de laatste pagina, voordat u het exporteert. Elke export werkt ook zonder deze stap.", "proof.read": "Het hele boek op het scherm lezen", "proof.print": "Door de drukpagina's bladeren", "proof.title": "Het hele boek, van de eerste tot de laatste pagina", "proof.note": "Dit is de pagina die “Zelfstandige HTML” downloadt: de secties, noten en afbeeldingen van de EPUB, in dezelfde volgorde en met hetzelfde stijlblad. Een e-reader toont ze als pagina's met een eigen inhoudsmenu, en de lettertypen hier kunnen afwijken van die in de EPUB. Links binnen het boek werken hier; links die het boek verlaten zijn uitgeschakeld.", "proof.preparing": "Het boek wordt voorbereid…", "proof.empty": "Er is nog niets te tonen: elke sectie van dit boek is leeg of buiten het boek gelaten.", "proof.failed": "Het boek kon niet worden voorbereid. De fout was: {error}", "proof.frame": "Het hele boek", "proof.linkOff": "Die link verlaat het boek, en links die het boek verlaten zijn in deze weergave uitgeschakeld. U bent nog waar u was.", "proof.linkBack": "De weergave heeft het boek verlaten, dus het boek wordt opnieuw vanaf de eerste pagina getoond." },
-        "pl": { "expg.ebook": "E-book (EPUB)", "expg.ebookSub": "Wybierz sklep, sprawdź pakiet i pobierz EPUB.", "expg.print": "Druk", "expg.printSub": "Format cięcia, marginesy, kontrola przeddrukowa i PDF gotowy do druku.", "expg.files": "Maszynopis i inne pliki", "expg.filesSub": "Markdown, strona internetowa, Word i maszynopis do wysyłki.", "expg.audio": "Skrypt audiobooka", "expg.audioSub": "Skrypty dla lektora w kolejności ACX.", "expg.boxset": "Zestaw", "expg.boxsetSub": "Kilka książek w jednym EPUB.", "expg.archive": "Archiwum i udostępnianie", "expg.archiveSub": "Gotowe pliki przechowywane na twojej półce oraz linki do czytania dla betaczytelników.", "proof.h": "Najpierw zobacz całą książkę", "proof.sub": "Możesz przejrzeć całą książkę, od pierwszej strony do ostatniej, zanim ją wyeksportujesz. Każdy eksport działa także bez tego kroku.", "proof.read": "Przeczytaj całą książkę na ekranie", "proof.print": "Przewracaj strony do druku", "proof.title": "Cała książka, od pierwszej strony do ostatniej", "proof.note": "To jest strona, którą pobiera „Samodzielny HTML”: sekcje, przypisy i ilustracje z EPUB, w tej samej kolejności i z tym samym arkuszem stylów. Czytnik pokazuje je jako strony z własnym menu spisu treści, a kroje pisma tutaj mogą różnić się od tych w EPUB. Linki wewnątrz książki tutaj działają; linki prowadzące poza książkę są wyłączone.", "proof.preparing": "Przygotowywanie książki…", "proof.empty": "Nie ma jeszcze nic do pokazania: każda sekcja tej książki jest pusta albo pominięta w książce.", "proof.failed": "Nie udało się przygotować książki. Błąd: {error}", "proof.frame": "Cała książka", "proof.linkOff": "Ten link prowadzi poza książkę, a w tym widoku takie linki są wyłączone. Jesteś nadal w tym samym miejscu.", "proof.linkBack": "Widok opuścił książkę, więc książka jest znów pokazana od pierwszej strony." },
-        "ru": { "expg.ebook": "Электронная книга (EPUB)", "expg.ebookSub": "Выберите магазин, проверьте пакет и скачайте EPUB.", "expg.print": "Печать", "expg.printSub": "Обрезной формат, поля, предпечатная проверка и PDF, готовый к печати.", "expg.files": "Рукопись и другие файлы", "expg.filesSub": "Markdown, веб-страница, Word и рукопись для подачи.", "expg.audio": "Сценарий аудиокниги", "expg.audioSub": "Сценарии для чтеца в порядке ACX.", "expg.boxset": "Бокс-сет", "expg.boxsetSub": "Несколько книг в одном EPUB.", "expg.archive": "Архив и доступ для читателей", "expg.archiveSub": "Готовые файлы на вашей полке и ссылки для чтения для бета-читателей.", "proof.h": "Сначала посмотрите книгу целиком", "proof.sub": "Перед экспортом можно пройти всю книгу от первой страницы до последней. Любой экспорт работает и без этого шага.", "proof.read": "Прочитать всю книгу на экране", "proof.print": "Листать печатные страницы", "proof.title": "Вся книга, от первой страницы до последней", "proof.note": "Это страница, которую скачивает «Автономный HTML»: разделы, примечания и иллюстрации EPUB в том же порядке и с той же таблицей стилей. Читалка показывает их постранично, со своим меню оглавления, а шрифты здесь могут отличаться от шрифтов в EPUB. Ссылки внутри книги здесь работают; ссылки, ведущие за пределы книги, отключены.", "proof.preparing": "Книга готовится…", "proof.empty": "Показывать пока нечего: все разделы этой книги пусты или не включены в книгу.", "proof.failed": "Не удалось подготовить книгу. Ошибка: {error}", "proof.frame": "Вся книга", "proof.linkOff": "Эта ссылка ведёт за пределы книги, а такие ссылки в этом виде отключены. Вы остались на том же месте.", "proof.linkBack": "Вид ушёл из книги, поэтому книга снова показана с первой страницы." },
-        "tr": { "expg.ebook": "E-kitap (EPUB)", "expg.ebookSub": "Mağazayı seçin, paketi denetleyin ve EPUB'ı indirin.", "expg.print": "Baskı", "expg.printSub": "Kesim boyutu, kenar boşlukları, baskı öncesi kontrol ve baskıya hazır PDF.", "expg.files": "Müsvedde ve diğer dosyalar", "expg.filesSub": "Markdown, bir web sayfası, Word ve gönderim müsveddesi.", "expg.audio": "Sesli kitap metni", "expg.audioSub": "ACX sırasına göre anlatıcı metinleri.", "expg.boxset": "Kutu seti", "expg.boxsetSub": "Tek bir EPUB içinde birkaç kitap.", "expg.archive": "Arşiv ve paylaşım", "expg.archiveSub": "Rafınızda saklanan bitmiş dosyalar ve beta okurlar için okuma bağlantıları.", "proof.h": "Önce kitabın tamamına bakın", "proof.sub": "Dışa aktarmadan önce kitabın tamamını ilk sayfadan son sayfaya kadar gözden geçirebilirsiniz. Her dışa aktarma bu adım olmadan da çalışır.", "proof.read": "Kitabın tamamını ekranda oku", "proof.print": "Baskı sayfalarını çevir", "proof.title": "Kitabın tamamı, ilk sayfadan son sayfaya", "proof.note": "Bu, “Bağımsız HTML”nin indirdiği sayfadır: EPUB'ın bölümleri, notları ve resimleri, aynı sırayla ve aynı stil sayfasıyla. Bir e-okuyucu bunları kendi içindekiler menüsüyle sayfalar hâlinde gösterir; buradaki yazı tipleri EPUB'dakilerden farklı olabilir. Kitabın içindeki bağlantılar burada çalışır; kitabın dışına çıkan bağlantılar kapalıdır.", "proof.preparing": "Kitap hazırlanıyor…", "proof.empty": "Henüz gösterilecek bir şey yok: bu kitabın her bölümü boş ya da kitabın dışında bırakılmış.", "proof.failed": "Kitap hazırlanamadı. Hata şuydu: {error}", "proof.frame": "Kitabın tamamı", "proof.linkOff": "Bu bağlantı kitabın dışına çıkıyor ve bu görünümde kitabın dışına çıkan bağlantılar kapalıdır. Hâlâ bulunduğunuz yerdesiniz.", "proof.linkBack": "Görünüm kitaptan çıktı; bu yüzden kitap yeniden ilk sayfasından gösteriliyor." },
-        "ar": { "expg.ebook": "كتاب إلكتروني (EPUB)", "expg.ebookSub": "اختر المتجر، وافحص الحزمة، ونزّل ملف EPUB.", "expg.print": "الطباعة", "expg.printSub": "حجم القص، والهوامش، والفحص قبل الطباعة، وملف PDF الجاهز للطباعة.", "expg.files": "المخطوطة وملفات أخرى", "expg.filesSub": "Markdown، وصفحة ويب، وWord، ومخطوطة التقديم.", "expg.audio": "نص الكتاب الصوتي", "expg.audioSub": "نصوص للراوي بترتيب ACX.", "expg.boxset": "مجموعة صندوقية", "expg.boxsetSub": "عدة كتب في ملف EPUB واحد.", "expg.archive": "الأرشيف والمشاركة", "expg.archiveSub": "الملفات المنجزة المحفوظة على رفّك، وروابط القراءة للقرّاء التجريبيين.", "proof.h": "شاهد الكتاب كاملًا أولًا", "proof.sub": "يمكنك تصفّح الكتاب كاملًا، من صفحته الأولى إلى الأخيرة، قبل تصديره. كل تصدير يعمل من دون هذه الخطوة.", "proof.read": "اقرأ الكتاب كاملًا على الشاشة", "proof.print": "قلّب صفحات الطباعة", "proof.title": "الكتاب كاملًا، من الصفحة الأولى إلى الأخيرة", "proof.note": "هذه هي الصفحة التي ينزّلها «HTML مستقل»: أقسام ملف EPUB وحواشيه وصوره، بالترتيب نفسه وبورقة الأنماط نفسها. يعرضها القارئ الإلكتروني صفحاتٍ مع قائمة محتوياته الخاصة، وقد تختلف الخطوط هنا عن خطوط ملف EPUB. الروابط داخل الكتاب تعمل هنا؛ أما الروابط التي تخرج من الكتاب فمعطّلة.", "proof.preparing": "جارٍ تجهيز الكتاب…", "proof.empty": "لا شيء يُعرض بعد: كل أقسام هذا الكتاب فارغة أو مستبعدة من الكتاب.", "proof.failed": "تعذّر تجهيز الكتاب. الخطأ: {error}", "proof.frame": "الكتاب كاملًا", "proof.linkOff": "هذا الرابط يخرج من الكتاب، والروابط التي تخرج من الكتاب معطّلة في هذا العرض. ما زلت في مكانك.", "proof.linkBack": "خرج العرض من الكتاب، لذا يُعرض الكتاب من جديد من صفحته الأولى." },
-        "ja": { "expg.ebook": "電子書籍（EPUB）", "expg.ebookSub": "ストアを選び、パッケージを確認して、EPUBをダウンロードします。", "expg.print": "印刷", "expg.printSub": "仕上がりサイズ、余白、印刷プリフライト、印刷用PDF。", "expg.files": "原稿とその他のファイル", "expg.filesSub": "Markdown、ウェブページ、Word、投稿用原稿。", "expg.audio": "オーディオブック台本", "expg.audioSub": "ACXの順序で並べたナレーター用台本。", "expg.boxset": "ボックスセット", "expg.boxsetSub": "複数の本を1つのEPUBに。", "expg.archive": "保管庫と共有", "expg.archiveSub": "本棚に保管した完成ファイルと、ベータ読者向けの閲覧リンク。", "proof.h": "まず本全体を見る", "proof.sub": "書き出す前に、最初のページから最後のページまで本全体を通して確認できます。確認しなくても、どの書き出しも使えます。", "proof.read": "本全体を画面で読む", "proof.print": "印刷ページをめくる", "proof.title": "本全体、最初のページから最後のページまで", "proof.note": "これは「単独HTML」がダウンロードするページです。EPUBと同じセクション、注、画像が、同じ順序、同じスタイルシートで並びます。電子書籍リーダーはこれをページに分け、独自の目次メニューを付けます。ここでの書体はEPUBと異なる場合があります。本の中のリンクはここで使えます。本の外へ出るリンクは無効です。", "proof.preparing": "本を準備しています…", "proof.empty": "まだ表示するものがありません。この本のセクションはすべて空か、本から外されています。", "proof.failed": "本を準備できませんでした。エラー：{error}", "proof.frame": "本全体", "proof.linkOff": "このリンクは本の外へ出ます。この表示では本の外へ出るリンクは無効です。読んでいた場所はそのままです。", "proof.linkBack": "表示が本から離れたため、本を最初のページからもう一度表示しています。" },
-        "zh-Hans": { "expg.ebook": "电子书（EPUB）", "expg.ebookSub": "选择书店，检查文件包，下载 EPUB。", "expg.print": "印刷", "expg.printSub": "裁切尺寸、页边距、印前检查和可印刷 PDF。", "expg.files": "稿件和其他文件", "expg.filesSub": "Markdown、网页、Word 和投稿稿件。", "expg.audio": "有声书脚本", "expg.audioSub": "按 ACX 顺序排列的朗读者脚本。", "expg.boxset": "套装", "expg.boxsetSub": "多本书合为一个 EPUB。", "expg.archive": "存档与分享", "expg.archiveSub": "保存在你书架上的成品文件，以及给试读读者的阅读链接。", "proof.h": "先看完整本书", "proof.sub": "导出之前，你可以把整本书从第一页看到最后一页。不看也可以，任何导出都照常可用。", "proof.read": "在屏幕上通读整本书", "proof.print": "翻看印刷页面", "proof.title": "整本书，从第一页到最后一页", "proof.note": "这就是“独立 HTML”下载的页面：EPUB 的各个章节、注释和图片，顺序相同，样式表相同。电子书阅读器会把它们分页显示，并带有自己的目录菜单；这里的字体可能与 EPUB 中的不同。书内的链接在这里可用；通往书外的链接已关闭。", "proof.preparing": "正在准备这本书…", "proof.empty": "还没有可显示的内容：这本书的每个章节都是空的，或未收入书中。", "proof.failed": "无法准备这本书。错误：{error}", "proof.frame": "整本书", "proof.linkOff": "这个链接通往书外，而此视图中通往书外的链接已关闭。你仍在原来的位置。", "proof.linkBack": "视图离开了这本书，因此这本书从第一页重新显示。" }
+        "en": { "expg.ebook": "E-book (EPUB)", "expg.ebookSub": "Choose the store, check the package and download the EPUB.", "expg.print": "Print", "expg.printSub": "Trim size, margins, the print check and the print-ready PDF.", "expg.files": "Manuscript and other files", "expg.filesSub": "Markdown, a web page, Word and the submission manuscript.", "expg.audio": "Audiobook script", "expg.audioSub": "Narrator scripts in ACX order.", "expg.boxset": "Box set", "expg.boxsetSub": "Several books in one EPUB.", "expg.archive": "Archive and sharing", "expg.archiveSub": "Finished files kept on your shelf, and reading links for beta readers.", "proof.h": "See the whole book first", "proof.sub": "You can go through the whole book, first page to last, before you export it. Every export works without this.", "proof.read": "Read the whole book on screen", "proof.print": "Turn the print pages", "proof.title": "The whole book, first page to last", "proof.preparing": "Preparing the book…", "proof.empty": "There is nothing to show yet: every section of this book is empty or left out of the book.", "proof.failed": "The book could not be prepared. The error was: {error}" },
+        "es": { "expg.ebook": "Libro electrónico (EPUB)", "expg.ebookSub": "Elige la tienda, comprueba el paquete y descarga el EPUB.", "expg.print": "Impresión", "expg.printSub": "Tamaño de corte, márgenes, la comprobación previa y el PDF listo para imprimir.", "expg.files": "Manuscrito y otros archivos", "expg.filesSub": "Markdown, una página web, Word y el manuscrito para envío.", "expg.audio": "Guion de audiolibro", "expg.audioSub": "Guiones para el narrador en el orden de ACX.", "expg.boxset": "Estuche", "expg.boxsetSub": "Varios libros en un solo EPUB.", "expg.archive": "Archivo y compartir", "expg.archiveSub": "Archivos terminados guardados en tu estantería y enlaces de lectura para lectores beta.", "proof.h": "Mira primero el libro entero", "proof.sub": "Puedes recorrer el libro entero, de la primera página a la última, antes de exportarlo. Todas las exportaciones funcionan sin este paso.", "proof.read": "Leer el libro entero en pantalla", "proof.print": "Pasar las páginas impresas", "proof.title": "El libro entero, de la primera página a la última", "proof.preparing": "Preparando el libro…", "proof.empty": "Todavía no hay nada que mostrar: todas las secciones de este libro están vacías o fuera del libro.", "proof.failed": "No se pudo preparar el libro. El error fue: {error}" },
+        "fr": { "expg.ebook": "Livre numérique (EPUB)", "expg.ebookSub": "Choisissez la boutique, vérifiez le paquet et téléchargez l'EPUB.", "expg.print": "Impression", "expg.printSub": "Format de coupe, marges, contrôle prépresse et PDF prêt à imprimer.", "expg.files": "Manuscrit et autres fichiers", "expg.filesSub": "Markdown, une page web, Word et le manuscrit de soumission.", "expg.audio": "Script de livre audio", "expg.audioSub": "Des scripts de narration dans l'ordre ACX.", "expg.boxset": "Coffret", "expg.boxsetSub": "Plusieurs livres dans un seul EPUB.", "expg.archive": "Archive et partage", "expg.archiveSub": "Les fichiers terminés gardés sur votre étagère, et les liens de lecture pour vos bêta-lecteurs.", "proof.h": "Voir d'abord le livre en entier", "proof.sub": "Vous pouvez parcourir le livre en entier, de la première page à la dernière, avant de l'exporter. Tous les exports fonctionnent sans cette étape.", "proof.read": "Lire le livre en entier à l'écran", "proof.print": "Tourner les pages imprimées", "proof.title": "Le livre en entier, de la première page à la dernière", "proof.preparing": "Préparation du livre…", "proof.empty": "Il n'y a encore rien à montrer : toutes les sections de ce livre sont vides ou laissées hors du livre.", "proof.failed": "Le livre n'a pas pu être préparé. L'erreur était : {error}" },
+        "de": { "expg.ebook": "E-Book (EPUB)", "expg.ebookSub": "Shop wählen, Paket prüfen und das EPUB herunterladen.", "expg.print": "Druck", "expg.printSub": "Beschnittformat, Ränder, Druckvorstufen-Prüfung und das druckfertige PDF.", "expg.files": "Manuskript und andere Dateien", "expg.filesSub": "Markdown, eine Webseite, Word und das Einsendungsmanuskript.", "expg.audio": "Hörbuch-Skript", "expg.audioSub": "Sprecherskripte in ACX-Reihenfolge.", "expg.boxset": "Box-Set", "expg.boxsetSub": "Mehrere Bücher in einem EPUB.", "expg.archive": "Archiv und Teilen", "expg.archiveSub": "Fertige Dateien in Ihrem Regal und Leselinks für Testleser.", "proof.h": "Erst das ganze Buch ansehen", "proof.sub": "Sie können das ganze Buch von der ersten bis zur letzten Seite durchgehen, bevor Sie es exportieren. Jeder Export funktioniert auch ohne diesen Schritt.", "proof.read": "Das ganze Buch am Bildschirm lesen", "proof.print": "Die Druckseiten durchblättern", "proof.title": "Das ganze Buch, von der ersten bis zur letzten Seite", "proof.preparing": "Das Buch wird vorbereitet…", "proof.empty": "Es gibt noch nichts zu zeigen: Jeder Abschnitt dieses Buchs ist leer oder nicht ins Buch aufgenommen.", "proof.failed": "Das Buch konnte nicht vorbereitet werden. Der Fehler war: {error}" },
+        "it": { "expg.ebook": "E-book (EPUB)", "expg.ebookSub": "Scegli lo store, controlla il pacchetto e scarica l'EPUB.", "expg.print": "Stampa", "expg.printSub": "Formato di taglio, margini, controllo prestampa e PDF pronto per la stampa.", "expg.files": "Manoscritto e altri file", "expg.filesSub": "Markdown, una pagina web, Word e il manoscritto per l'invio.", "expg.audio": "Copione per audiolibro", "expg.audioSub": "Copioni per il narratore nell'ordine ACX.", "expg.boxset": "Cofanetto", "expg.boxsetSub": "Più libri in un solo EPUB.", "expg.archive": "Archivio e condivisione", "expg.archiveSub": "I file finiti conservati nella tua libreria e i link di lettura per i beta reader.", "proof.h": "Guarda prima il libro intero", "proof.sub": "Puoi scorrere il libro intero, dalla prima pagina all'ultima, prima di esportarlo. Ogni esportazione funziona anche senza questo passaggio.", "proof.read": "Leggi il libro intero a schermo", "proof.print": "Sfoglia le pagine di stampa", "proof.title": "Il libro intero, dalla prima pagina all'ultima", "proof.preparing": "Preparazione del libro…", "proof.empty": "Non c'è ancora niente da mostrare: tutte le sezioni di questo libro sono vuote o escluse dal libro.", "proof.failed": "Non è stato possibile preparare il libro. L'errore era: {error}" },
+        "pt": { "expg.ebook": "Livro eletrónico (EPUB)", "expg.ebookSub": "Escolha a loja, verifique o pacote e transfira o EPUB.", "expg.print": "Impressão", "expg.printSub": "Tamanho de corte, margens, verificação pré-impressão e o PDF pronto para impressão.", "expg.files": "Manuscrito e outros ficheiros", "expg.filesSub": "Markdown, uma página web, Word e o manuscrito para submissão.", "expg.audio": "Guião de audiolivro", "expg.audioSub": "Guiões para o narrador na ordem ACX.", "expg.boxset": "Conjunto", "expg.boxsetSub": "Vários livros num só EPUB.", "expg.archive": "Arquivo e partilha", "expg.archiveSub": "Ficheiros terminados guardados na sua estante e ligações de leitura para leitores beta.", "proof.h": "Veja primeiro o livro inteiro", "proof.sub": "Pode percorrer o livro inteiro, da primeira página à última, antes de o exportar. Todas as exportações funcionam sem este passo.", "proof.read": "Ler o livro inteiro no ecrã", "proof.print": "Folhear as páginas de impressão", "proof.title": "O livro inteiro, da primeira página à última", "proof.preparing": "A preparar o livro…", "proof.empty": "Ainda não há nada para mostrar: todas as secções deste livro estão vazias ou fora do livro.", "proof.failed": "Não foi possível preparar o livro. O erro foi: {error}" },
+        "nl": { "expg.ebook": "E-boek (EPUB)", "expg.ebookSub": "Kies de winkel, controleer het pakket en download de EPUB.", "expg.print": "Druk", "expg.printSub": "Snijformaat, marges, de drukvoorcontrole en de drukklare pdf.", "expg.files": "Manuscript en andere bestanden", "expg.filesSub": "Markdown, een webpagina, Word en het inzendmanuscript.", "expg.audio": "Luisterboekscript", "expg.audioSub": "Vertellersscripts in ACX-volgorde.", "expg.boxset": "Boxset", "expg.boxsetSub": "Meerdere boeken in één EPUB.", "expg.archive": "Archief en delen", "expg.archiveSub": "Afgeronde bestanden op uw boekenplank, en leeslinks voor proeflezers.", "proof.h": "Bekijk eerst het hele boek", "proof.sub": "U kunt het hele boek doorlopen, van de eerste tot de laatste pagina, voordat u het exporteert. Elke export werkt ook zonder deze stap.", "proof.read": "Het hele boek op het scherm lezen", "proof.print": "Door de drukpagina's bladeren", "proof.title": "Het hele boek, van de eerste tot de laatste pagina", "proof.preparing": "Het boek wordt voorbereid…", "proof.empty": "Er is nog niets te tonen: elke sectie van dit boek is leeg of buiten het boek gelaten.", "proof.failed": "Het boek kon niet worden voorbereid. De fout was: {error}" },
+        "pl": { "expg.ebook": "E-book (EPUB)", "expg.ebookSub": "Wybierz sklep, sprawdź pakiet i pobierz EPUB.", "expg.print": "Druk", "expg.printSub": "Format cięcia, marginesy, kontrola przeddrukowa i PDF gotowy do druku.", "expg.files": "Maszynopis i inne pliki", "expg.filesSub": "Markdown, strona internetowa, Word i maszynopis do wysyłki.", "expg.audio": "Skrypt audiobooka", "expg.audioSub": "Skrypty dla lektora w kolejności ACX.", "expg.boxset": "Zestaw", "expg.boxsetSub": "Kilka książek w jednym EPUB.", "expg.archive": "Archiwum i udostępnianie", "expg.archiveSub": "Gotowe pliki przechowywane na twojej półce oraz linki do czytania dla betaczytelników.", "proof.h": "Najpierw zobacz całą książkę", "proof.sub": "Możesz przejrzeć całą książkę, od pierwszej strony do ostatniej, zanim ją wyeksportujesz. Każdy eksport działa także bez tego kroku.", "proof.read": "Przeczytaj całą książkę na ekranie", "proof.print": "Przewracaj strony do druku", "proof.title": "Cała książka, od pierwszej strony do ostatniej", "proof.preparing": "Przygotowywanie książki…", "proof.empty": "Nie ma jeszcze nic do pokazania: każda sekcja tej książki jest pusta albo pominięta w książce.", "proof.failed": "Nie udało się przygotować książki. Błąd: {error}" },
+        "ru": { "expg.ebook": "Электронная книга (EPUB)", "expg.ebookSub": "Выберите магазин, проверьте пакет и скачайте EPUB.", "expg.print": "Печать", "expg.printSub": "Обрезной формат, поля, предпечатная проверка и PDF, готовый к печати.", "expg.files": "Рукопись и другие файлы", "expg.filesSub": "Markdown, веб-страница, Word и рукопись для подачи.", "expg.audio": "Сценарий аудиокниги", "expg.audioSub": "Сценарии для чтеца в порядке ACX.", "expg.boxset": "Бокс-сет", "expg.boxsetSub": "Несколько книг в одном EPUB.", "expg.archive": "Архив и доступ для читателей", "expg.archiveSub": "Готовые файлы на вашей полке и ссылки для чтения для бета-читателей.", "proof.h": "Сначала посмотрите книгу целиком", "proof.sub": "Перед экспортом можно пройти всю книгу от первой страницы до последней. Любой экспорт работает и без этого шага.", "proof.read": "Прочитать всю книгу на экране", "proof.print": "Листать печатные страницы", "proof.title": "Вся книга, от первой страницы до последней", "proof.preparing": "Книга готовится…", "proof.empty": "Показывать пока нечего: все разделы этой книги пусты или не включены в книгу.", "proof.failed": "Не удалось подготовить книгу. Ошибка: {error}" },
+        "tr": { "expg.ebook": "E-kitap (EPUB)", "expg.ebookSub": "Mağazayı seçin, paketi denetleyin ve EPUB'ı indirin.", "expg.print": "Baskı", "expg.printSub": "Kesim boyutu, kenar boşlukları, baskı öncesi kontrol ve baskıya hazır PDF.", "expg.files": "Müsvedde ve diğer dosyalar", "expg.filesSub": "Markdown, bir web sayfası, Word ve gönderim müsveddesi.", "expg.audio": "Sesli kitap metni", "expg.audioSub": "ACX sırasına göre anlatıcı metinleri.", "expg.boxset": "Kutu seti", "expg.boxsetSub": "Tek bir EPUB içinde birkaç kitap.", "expg.archive": "Arşiv ve paylaşım", "expg.archiveSub": "Rafınızda saklanan bitmiş dosyalar ve beta okurlar için okuma bağlantıları.", "proof.h": "Önce kitabın tamamına bakın", "proof.sub": "Dışa aktarmadan önce kitabın tamamını ilk sayfadan son sayfaya kadar gözden geçirebilirsiniz. Her dışa aktarma bu adım olmadan da çalışır.", "proof.read": "Kitabın tamamını ekranda oku", "proof.print": "Baskı sayfalarını çevir", "proof.title": "Kitabın tamamı, ilk sayfadan son sayfaya", "proof.preparing": "Kitap hazırlanıyor…", "proof.empty": "Henüz gösterilecek bir şey yok: bu kitabın her bölümü boş ya da kitabın dışında bırakılmış.", "proof.failed": "Kitap hazırlanamadı. Hata şuydu: {error}" },
+        "ar": { "expg.ebook": "كتاب إلكتروني (EPUB)", "expg.ebookSub": "اختر المتجر، وافحص الحزمة، ونزّل ملف EPUB.", "expg.print": "الطباعة", "expg.printSub": "حجم القص، والهوامش، والفحص قبل الطباعة، وملف PDF الجاهز للطباعة.", "expg.files": "المخطوطة وملفات أخرى", "expg.filesSub": "Markdown، وصفحة ويب، وWord، ومخطوطة التقديم.", "expg.audio": "نص الكتاب الصوتي", "expg.audioSub": "نصوص للراوي بترتيب ACX.", "expg.boxset": "مجموعة صندوقية", "expg.boxsetSub": "عدة كتب في ملف EPUB واحد.", "expg.archive": "الأرشيف والمشاركة", "expg.archiveSub": "الملفات المنجزة المحفوظة على رفّك، وروابط القراءة للقرّاء التجريبيين.", "proof.h": "شاهد الكتاب كاملًا أولًا", "proof.sub": "يمكنك تصفّح الكتاب كاملًا، من صفحته الأولى إلى الأخيرة، قبل تصديره. كل تصدير يعمل من دون هذه الخطوة.", "proof.read": "اقرأ الكتاب كاملًا على الشاشة", "proof.print": "قلّب صفحات الطباعة", "proof.title": "الكتاب كاملًا، من الصفحة الأولى إلى الأخيرة", "proof.preparing": "جارٍ تجهيز الكتاب…", "proof.empty": "لا شيء يُعرض بعد: كل أقسام هذا الكتاب فارغة أو مستبعدة من الكتاب.", "proof.failed": "تعذّر تجهيز الكتاب. الخطأ: {error}" },
+        "ja": { "expg.ebook": "電子書籍（EPUB）", "expg.ebookSub": "ストアを選び、パッケージを確認して、EPUBをダウンロードします。", "expg.print": "印刷", "expg.printSub": "仕上がりサイズ、余白、印刷プリフライト、印刷用PDF。", "expg.files": "原稿とその他のファイル", "expg.filesSub": "Markdown、ウェブページ、Word、投稿用原稿。", "expg.audio": "オーディオブック台本", "expg.audioSub": "ACXの順序で並べたナレーター用台本。", "expg.boxset": "ボックスセット", "expg.boxsetSub": "複数の本を1つのEPUBに。", "expg.archive": "保管庫と共有", "expg.archiveSub": "本棚に保管した完成ファイルと、ベータ読者向けの閲覧リンク。", "proof.h": "まず本全体を見る", "proof.sub": "書き出す前に、最初のページから最後のページまで本全体を通して確認できます。確認しなくても、どの書き出しも使えます。", "proof.read": "本全体を画面で読む", "proof.print": "印刷ページをめくる", "proof.title": "本全体、最初のページから最後のページまで", "proof.preparing": "本を準備しています…", "proof.empty": "まだ表示するものがありません。この本のセクションはすべて空か、本から外されています。", "proof.failed": "本を準備できませんでした。エラー：{error}" },
+        "zh-Hans": { "expg.ebook": "电子书（EPUB）", "expg.ebookSub": "选择书店，检查文件包，下载 EPUB。", "expg.print": "印刷", "expg.printSub": "裁切尺寸、页边距、印前检查和可印刷 PDF。", "expg.files": "稿件和其他文件", "expg.filesSub": "Markdown、网页、Word 和投稿稿件。", "expg.audio": "有声书脚本", "expg.audioSub": "按 ACX 顺序排列的朗读者脚本。", "expg.boxset": "套装", "expg.boxsetSub": "多本书合为一个 EPUB。", "expg.archive": "存档与分享", "expg.archiveSub": "保存在你书架上的成品文件，以及给试读读者的阅读链接。", "proof.h": "先看完整本书", "proof.sub": "导出之前，你可以把整本书从第一页看到最后一页。不看也可以，任何导出都照常可用。", "proof.read": "在屏幕上通读整本书", "proof.print": "翻看印刷页面", "proof.title": "整本书，从第一页到最后一页", "proof.preparing": "正在准备这本书…", "proof.empty": "还没有可显示的内容：这本书的每个章节都是空的，或未收入书中。", "proof.failed": "无法准备这本书。错误：{error}" }
       };
       Object.keys(EXPORTPROOF_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], EXPORTPROOF_STRINGS[code]); });
       /* ==== /BEUK:exportproof ==== */
+      /* ==== BEUK:proofkeys ==== — the keys in the two views of "See the whole book first" (2026-11-28): what the Print
+         Interior View says to a screen reader when a spread is turned (piv.livePages, piv.livePage: pivTurnTo). (The
+         progress bar's name, proof.progress, went with the scrolling frame on 2026-11-29: the book viewer replaced
+         it.) English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts
+         for V's sign-off: docs/strings-pending-signoff.md section 12. */
+      const PROOFKEYS_STRINGS = {
+        "en": { "piv.livePages": "Pages {a}–{b} of {n}", "piv.livePage": "Page {a} of {n}" },
+        "es": { "piv.livePages": "Páginas {a}–{b} de {n}", "piv.livePage": "Página {a} de {n}" },
+        "fr": { "piv.livePages": "Pages {a}–{b} sur {n}", "piv.livePage": "Page {a} sur {n}" },
+        "de": { "piv.livePages": "Seiten {a}–{b} von {n}", "piv.livePage": "Seite {a} von {n}" },
+        "it": { "piv.livePages": "Pagine {a}–{b} di {n}", "piv.livePage": "Pagina {a} di {n}" },
+        "pt": { "piv.livePages": "Páginas {a}–{b} de {n}", "piv.livePage": "Página {a} de {n}" },
+        "nl": { "piv.livePages": "Pagina's {a}–{b} van {n}", "piv.livePage": "Pagina {a} van {n}" },
+        "pl": { "piv.livePages": "Strony {a}–{b} z {n}", "piv.livePage": "Strona {a} z {n}" },
+        "ru": { "piv.livePages": "Страницы {a}–{b} из {n}", "piv.livePage": "Страница {a} из {n}" },
+        "tr": { "piv.livePages": "Sayfa {a}–{b} / {n}", "piv.livePage": "Sayfa {a} / {n}" },
+        "ar": { "piv.livePages": "الصفحات {a}–{b} من {n}", "piv.livePage": "الصفحة {a} من {n}" },
+        "ja": { "piv.livePages": "{a}–{b} ページ / 全 {n} ページ", "piv.livePage": "{a} ページ / 全 {n} ページ" },
+        "zh-Hans": { "piv.livePages": "第 {a}–{b} 页，共 {n} 页", "piv.livePage": "第 {a} 页，共 {n} 页" }
+      };
+      Object.keys(PROOFKEYS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], PROOFKEYS_STRINGS[code]); });
+      /* ==== /BEUK:proofkeys ==== */
+      /* ==== BEUK:bookviewer ==== — Studio 2.0's book viewer (studio/src/viewer/viewer.ts: Export → "See the whole book
+         first", print spreads that turn and the e-book in a reader): its controls, their names for a screen reader, the
+         hints, and the position it shows (pages in print, a percentage in the e-book). English and the 12 packs beside it
+         here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off:
+         docs/strings-pending-signoff.md, section "The book viewer". */
+      const BOOKVIEWER_STRINGS = {
+        "en": { "bv.print": "Print", "bv.ebook": "E-book", "bv.printTip": "Turn the print pages (M)", "bv.ebookTip": "Read the whole book as an e-book (M)", "bv.view": "View", "bv.smaller": "Smaller type", "bv.larger": "Larger type", "bv.contents": "Contents", "bv.contentsTip": "Contents (C)", "bv.theme": "Paper or Candlelight", "bv.full": "Full screen (F)", "bv.prev": "Previous page", "bv.next": "Next page", "bv.position": "Position in the book", "bv.openBook": "Open the book", "bv.pagesAria": "The open book. The arrow keys turn the pages; drag a page edge to turn it by hand.", "bv.reader": "The book as an e-book. The arrow keys turn the pages; tap or drag to turn them by hand.", "bv.hintCover": "Click the cover, or press →, to open the book", "bv.hintOpen": "Drag a page corner, click a page edge, or use ← →", "bv.coverPos": "Cover · {n} page", "bv.coverPosPlural": "Cover · {n} pages", "bv.byline": "{title} — {author}", "bv.pp": "pp. {a}–{b} of {n}", "bv.p": "p. {a} of {n}", "bv.pct": "{p}%", "bv.setting": "Setting the pages…", "bv.part": "Part · {title}" },
+        "es": { "bv.print": "Impresión", "bv.ebook": "Libro electrónico", "bv.printTip": "Pasar las páginas impresas (M)", "bv.ebookTip": "Leer el libro entero como libro electrónico (M)", "bv.view": "Vista", "bv.smaller": "Letra más pequeña", "bv.larger": "Letra más grande", "bv.contents": "Índice", "bv.contentsTip": "Índice (C)", "bv.theme": "Papel o Luz de vela", "bv.full": "Pantalla completa (F)", "bv.prev": "Página anterior", "bv.next": "Página siguiente", "bv.position": "Posición en el libro", "bv.openBook": "Abrir el libro", "bv.pagesAria": "El libro abierto. Las flechas pasan las páginas; arrastra el borde de una página para pasarla a mano.", "bv.reader": "El libro como libro electrónico. Las flechas pasan las páginas; toca o arrastra para pasarlas a mano.", "bv.hintCover": "Haz clic en la cubierta, o pulsa →, para abrir el libro", "bv.hintOpen": "Arrastra una esquina, haz clic en el borde de una página o usa ← →", "bv.coverPos": "Cubierta · {n} página", "bv.coverPosPlural": "Cubierta · {n} páginas", "bv.byline": "{title} — {author}", "bv.pp": "págs. {a}–{b} de {n}", "bv.p": "pág. {a} de {n}", "bv.pct": "{p} %", "bv.setting": "Componiendo las páginas…", "bv.part": "Parte · {title}" },
+        "fr": { "bv.print": "Impression", "bv.ebook": "Livre numérique", "bv.printTip": "Tourner les pages imprimées (M)", "bv.ebookTip": "Lire tout le livre en livre numérique (M)", "bv.view": "Affichage", "bv.smaller": "Texte plus petit", "bv.larger": "Texte plus grand", "bv.contents": "Table des matières", "bv.contentsTip": "Table des matières (C)", "bv.theme": "Papier ou Chandelle", "bv.full": "Plein écran (F)", "bv.prev": "Page précédente", "bv.next": "Page suivante", "bv.position": "Position dans le livre", "bv.openBook": "Ouvrir le livre", "bv.pagesAria": "Le livre ouvert. Les flèches tournent les pages ; faites glisser le bord d’une page pour la tourner à la main.", "bv.reader": "Le livre en livre numérique. Les flèches tournent les pages ; touchez ou faites glisser pour les tourner à la main.", "bv.hintCover": "Cliquez sur la couverture, ou appuyez sur →, pour ouvrir le livre", "bv.hintOpen": "Faites glisser un coin, cliquez sur le bord d’une page ou utilisez ← →", "bv.coverPos": "Couverture · {n} page", "bv.coverPosPlural": "Couverture · {n} pages", "bv.byline": "{title} — {author}", "bv.pp": "p. {a}–{b} sur {n}", "bv.p": "p. {a} sur {n}", "bv.pct": "{p} %", "bv.setting": "Mise en pages…", "bv.part": "Partie · {title}" },
+        "de": { "bv.print": "Druck", "bv.ebook": "E-Book", "bv.printTip": "Die Druckseiten umblättern (M)", "bv.ebookTip": "Das ganze Buch als E-Book lesen (M)", "bv.view": "Ansicht", "bv.smaller": "Kleinere Schrift", "bv.larger": "Größere Schrift", "bv.contents": "Inhalt", "bv.contentsTip": "Inhalt (C)", "bv.theme": "Papier oder Kerzenlicht", "bv.full": "Vollbild (F)", "bv.prev": "Vorige Seite", "bv.next": "Nächste Seite", "bv.position": "Stelle im Buch", "bv.openBook": "Das Buch öffnen", "bv.pagesAria": "Das offene Buch. Die Pfeiltasten blättern um; ziehen Sie eine Seitenkante, um von Hand umzublättern.", "bv.reader": "Das Buch als E-Book. Die Pfeiltasten blättern um; tippen oder ziehen Sie, um von Hand umzublättern.", "bv.hintCover": "Klicken Sie auf den Einband oder drücken Sie →, um das Buch zu öffnen", "bv.hintOpen": "Ziehen Sie eine Ecke, klicken Sie auf eine Seitenkante oder nutzen Sie ← →", "bv.coverPos": "Einband · {n} Seite", "bv.coverPosPlural": "Einband · {n} Seiten", "bv.byline": "{title} — {author}", "bv.pp": "S. {a}–{b} von {n}", "bv.p": "S. {a} von {n}", "bv.pct": "{p} %", "bv.setting": "Die Seiten werden gesetzt …", "bv.part": "Teil · {title}" },
+        "it": { "bv.print": "Stampa", "bv.ebook": "E-book", "bv.printTip": "Sfogliare le pagine di stampa (M)", "bv.ebookTip": "Leggere tutto il libro come e-book (M)", "bv.view": "Vista", "bv.smaller": "Testo più piccolo", "bv.larger": "Testo più grande", "bv.contents": "Indice", "bv.contentsTip": "Indice (C)", "bv.theme": "Carta o Lume di candela", "bv.full": "Schermo intero (F)", "bv.prev": "Pagina precedente", "bv.next": "Pagina successiva", "bv.position": "Posizione nel libro", "bv.openBook": "Apri il libro", "bv.pagesAria": "Il libro aperto. Le frecce girano le pagine; trascina il bordo di una pagina per girarla a mano.", "bv.reader": "Il libro come e-book. Le frecce girano le pagine; tocca o trascina per girarle a mano.", "bv.hintCover": "Fai clic sulla copertina, o premi →, per aprire il libro", "bv.hintOpen": "Trascina un angolo, fai clic sul bordo di una pagina o usa ← →", "bv.coverPos": "Copertina · {n} pagina", "bv.coverPosPlural": "Copertina · {n} pagine", "bv.byline": "{title} — {author}", "bv.pp": "pp. {a}–{b} di {n}", "bv.p": "p. {a} di {n}", "bv.pct": "{p}%", "bv.setting": "Impaginazione in corso…", "bv.part": "Parte · {title}" },
+        "pt": { "bv.print": "Impressão", "bv.ebook": "Livro eletrónico", "bv.printTip": "Folhear as páginas impressas (M)", "bv.ebookTip": "Ler o livro inteiro como livro eletrónico (M)", "bv.view": "Vista", "bv.smaller": "Letra mais pequena", "bv.larger": "Letra maior", "bv.contents": "Índice", "bv.contentsTip": "Índice (C)", "bv.theme": "Papel ou Luz de vela", "bv.full": "Ecrã inteiro (F)", "bv.prev": "Página anterior", "bv.next": "Página seguinte", "bv.position": "Posição no livro", "bv.openBook": "Abrir o livro", "bv.pagesAria": "O livro aberto. As setas viram as páginas; arraste a margem de uma página para a virar à mão.", "bv.reader": "O livro como livro eletrónico. As setas viram as páginas; toque ou arraste para as virar à mão.", "bv.hintCover": "Clique na capa, ou prima →, para abrir o livro", "bv.hintOpen": "Arraste um canto, clique na margem de uma página ou use ← →", "bv.coverPos": "Capa · {n} página", "bv.coverPosPlural": "Capa · {n} páginas", "bv.byline": "{title} — {author}", "bv.pp": "pp. {a}–{b} de {n}", "bv.p": "p. {a} de {n}", "bv.pct": "{p}%", "bv.setting": "A compor as páginas…", "bv.part": "Parte · {title}" },
+        "nl": { "bv.print": "Druk", "bv.ebook": "E-boek", "bv.printTip": "De drukpagina’s omslaan (M)", "bv.ebookTip": "Het hele boek als e-boek lezen (M)", "bv.view": "Weergave", "bv.smaller": "Kleinere letter", "bv.larger": "Grotere letter", "bv.contents": "Inhoud", "bv.contentsTip": "Inhoud (C)", "bv.theme": "Papier of Kaarslicht", "bv.full": "Volledig scherm (F)", "bv.prev": "Vorige pagina", "bv.next": "Volgende pagina", "bv.position": "Plaats in het boek", "bv.openBook": "Het boek openen", "bv.pagesAria": "Het open boek. De pijltjestoetsen slaan de pagina’s om; sleep een paginarand om met de hand om te slaan.", "bv.reader": "Het boek als e-boek. De pijltjestoetsen slaan de pagina’s om; tik of sleep om met de hand om te slaan.", "bv.hintCover": "Klik op het omslag, of druk op →, om het boek te openen", "bv.hintOpen": "Sleep een hoek, klik op een paginarand of gebruik ← →", "bv.coverPos": "Omslag · {n} pagina", "bv.coverPosPlural": "Omslag · {n} pagina’s", "bv.byline": "{title} — {author}", "bv.pp": "p. {a}–{b} van {n}", "bv.p": "p. {a} van {n}", "bv.pct": "{p}%", "bv.setting": "De pagina’s worden gezet…", "bv.part": "Deel · {title}" },
+        "pl": { "bv.print": "Druk", "bv.ebook": "E-book", "bv.printTip": "Przewracanie stron druku (M)", "bv.ebookTip": "Czytanie całej książki jako e-booka (M)", "bv.view": "Widok", "bv.smaller": "Mniejsze litery", "bv.larger": "Większe litery", "bv.contents": "Spis treści", "bv.contentsTip": "Spis treści (C)", "bv.theme": "Papier lub Blask świec", "bv.full": "Pełny ekran (F)", "bv.prev": "Poprzednia strona", "bv.next": "Następna strona", "bv.position": "Miejsce w książce", "bv.openBook": "Otwórz książkę", "bv.pagesAria": "Otwarta książka. Strzałki przewracają strony; przeciągnij brzeg strony, aby przewrócić ją ręcznie.", "bv.reader": "Książka jako e-book. Strzałki przewracają strony; dotknij lub przeciągnij, aby przewrócić je ręcznie.", "bv.hintCover": "Kliknij okładkę lub naciśnij →, aby otworzyć książkę", "bv.hintOpen": "Przeciągnij róg, kliknij brzeg strony lub użyj ← →", "bv.coverPos": "Okładka · {n} strona", "bv.coverPosPlural": "Okładka · stron: {n}", "bv.byline": "{title} — {author}", "bv.pp": "s. {a}–{b} z {n}", "bv.p": "s. {a} z {n}", "bv.pct": "{p}%", "bv.setting": "Składanie stron…", "bv.part": "Część · {title}" },
+        "ru": { "bv.print": "Печать", "bv.ebook": "Электронная книга", "bv.printTip": "Листать страницы печати (M)", "bv.ebookTip": "Читать всю книгу как электронную (M)", "bv.view": "Вид", "bv.smaller": "Мельче", "bv.larger": "Крупнее", "bv.contents": "Содержание", "bv.contentsTip": "Содержание (C)", "bv.theme": "Бумага или При свечах", "bv.full": "Во весь экран (F)", "bv.prev": "Предыдущая страница", "bv.next": "Следующая страница", "bv.position": "Место в книге", "bv.openBook": "Открыть книгу", "bv.pagesAria": "Открытая книга. Стрелки листают страницы; потяните за край страницы, чтобы перевернуть её рукой.", "bv.reader": "Книга как электронная. Стрелки листают страницы; коснитесь или потяните, чтобы листать рукой.", "bv.hintCover": "Нажмите на обложку или клавишу →, чтобы открыть книгу", "bv.hintOpen": "Потяните за уголок, нажмите на край страницы или используйте ← →", "bv.coverPos": "Обложка · {n} страница", "bv.coverPosPlural": "Обложка · страниц: {n}", "bv.byline": "{title} — {author}", "bv.pp": "с. {a}–{b} из {n}", "bv.p": "с. {a} из {n}", "bv.pct": "{p} %", "bv.setting": "Страницы верстаются…", "bv.part": "Часть · {title}" },
+        "tr": { "bv.print": "Baskı", "bv.ebook": "E-kitap", "bv.printTip": "Baskı sayfalarını çevir (M)", "bv.ebookTip": "Kitabın tamamını e-kitap olarak oku (M)", "bv.view": "Görünüm", "bv.smaller": "Daha küçük yazı", "bv.larger": "Daha büyük yazı", "bv.contents": "İçindekiler", "bv.contentsTip": "İçindekiler (C)", "bv.theme": "Kâğıt ya da Mum ışığı", "bv.full": "Tam ekran (F)", "bv.prev": "Önceki sayfa", "bv.next": "Sonraki sayfa", "bv.position": "Kitaptaki yer", "bv.openBook": "Kitabı aç", "bv.pagesAria": "Açık kitap. Ok tuşları sayfaları çevirir; elle çevirmek için bir sayfa kenarını sürükleyin.", "bv.reader": "E-kitap olarak kitap. Ok tuşları sayfaları çevirir; elle çevirmek için dokunun ya da sürükleyin.", "bv.hintCover": "Kitabı açmak için kapağa tıklayın ya da → tuşuna basın", "bv.hintOpen": "Bir köşeyi sürükleyin, bir sayfa kenarına tıklayın ya da ← → kullanın", "bv.coverPos": "Kapak · {n} sayfa", "bv.coverPosPlural": "Kapak · {n} sayfa", "bv.byline": "{title} — {author}", "bv.pp": "s. {a}–{b} / {n}", "bv.p": "s. {a} / {n}", "bv.pct": "%{p}", "bv.setting": "Sayfalar diziliyor…", "bv.part": "Bölüm · {title}" },
+        "ar": { "bv.print": "الطباعة", "bv.ebook": "الكتاب الإلكتروني", "bv.printTip": "تقليب صفحات الطباعة (M)", "bv.ebookTip": "قراءة الكتاب كله كتابًا إلكترونيًا (M)", "bv.view": "العرض", "bv.smaller": "خط أصغر", "bv.larger": "خط أكبر", "bv.contents": "المحتويات", "bv.contentsTip": "المحتويات (C)", "bv.theme": "الورق أو ضوء الشموع", "bv.full": "ملء الشاشة (F)", "bv.prev": "الصفحة السابقة", "bv.next": "الصفحة التالية", "bv.position": "الموضع في الكتاب", "bv.openBook": "افتح الكتاب", "bv.pagesAria": "الكتاب مفتوحًا. مفاتيح الأسهم تقلّب الصفحات؛ اسحب حافة صفحة لتقلبها بيدك.", "bv.reader": "الكتاب كتابًا إلكترونيًا. مفاتيح الأسهم تقلّب الصفحات؛ انقر أو اسحب لتقلبها بيدك.", "bv.hintCover": "انقر الغلاف، أو اضغط →، لتفتح الكتاب", "bv.hintOpen": "اسحب زاوية صفحة، أو انقر حافتها، أو استخدم ← →", "bv.coverPos": "الغلاف · {n} صفحة", "bv.coverPosPlural": "الغلاف · {n} صفحات", "bv.byline": "{title} — {author}", "bv.pp": "ص {a}–{b} من {n}", "bv.p": "ص {a} من {n}", "bv.pct": "{p}٪", "bv.setting": "جارٍ تنضيد الصفحات…", "bv.part": "الجزء · {title}" },
+        "ja": { "bv.print": "印刷", "bv.ebook": "電子書籍", "bv.printTip": "印刷ページをめくる (M)", "bv.ebookTip": "本全体を電子書籍として読む (M)", "bv.view": "表示", "bv.smaller": "文字を小さく", "bv.larger": "文字を大きく", "bv.contents": "目次", "bv.contentsTip": "目次 (C)", "bv.theme": "ペーパーまたはキャンドルライト", "bv.full": "全画面表示 (F)", "bv.prev": "前のページ", "bv.next": "次のページ", "bv.position": "本の中の位置", "bv.openBook": "本を開く", "bv.pagesAria": "開いた本。矢印キーでページをめくります。ページの端をドラッグすると手でめくれます。", "bv.reader": "電子書籍としての本。矢印キーでページをめくります。タップまたはドラッグで手でめくれます。", "bv.hintCover": "表紙をクリックするか → を押して本を開きます", "bv.hintOpen": "ページの角をドラッグするか、ページの端をクリックするか、← → を使います", "bv.coverPos": "表紙 · 全 {n} ページ", "bv.coverPosPlural": "表紙 · 全 {n} ページ", "bv.byline": "{title} — {author}", "bv.pp": "{a}–{b} ページ / 全 {n} ページ", "bv.p": "{a} ページ / 全 {n} ページ", "bv.pct": "{p}%", "bv.setting": "ページを組んでいます…", "bv.part": "部 · {title}" },
+        "zh-Hans": { "bv.print": "印刷", "bv.ebook": "电子书", "bv.printTip": "翻阅印刷页面 (M)", "bv.ebookTip": "以电子书阅读整本书 (M)", "bv.view": "视图", "bv.smaller": "字号缩小", "bv.larger": "字号放大", "bv.contents": "目录", "bv.contentsTip": "目录 (C)", "bv.theme": "纸面或烛光", "bv.full": "全屏 (F)", "bv.prev": "上一页", "bv.next": "下一页", "bv.position": "在书中的位置", "bv.openBook": "打开书", "bv.pagesAria": "打开的书。方向键翻页；拖动页边可用手翻页。", "bv.reader": "电子书形式的书。方向键翻页；点按或拖动可用手翻页。", "bv.hintCover": "点击封面或按 → 打开书", "bv.hintOpen": "拖动页角、点击页边，或使用 ← →", "bv.coverPos": "封面 · 共 {n} 页", "bv.coverPosPlural": "封面 · 共 {n} 页", "bv.byline": "{title} — {author}", "bv.pp": "第 {a}–{b} 页，共 {n} 页", "bv.p": "第 {a} 页，共 {n} 页", "bv.pct": "{p}%", "bv.setting": "正在排版页面…", "bv.part": "部分 · {title}" }
+      };
+      Object.keys(BOOKVIEWER_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], BOOKVIEWER_STRINGS[code]); });
+      /* ==== /BEUK:bookviewer ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -8880,6 +8927,28 @@
       };
       Object.keys(ARC_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARC_STRINGS[code]); });
       /* ==== /BEUK:arc ==== */
+      /* ==== BEUK:arccopystrings ==== — an imported advance review copy (BEUK:arccopy): the import report's line for it, with
+         the reader's name and without one (ir.k.arcCopy, ir.k.arcCopyNameless), and the ARC panel's refusal to start an ARC
+         for a book that is itself one (arcp.arcCopyRefused; studio/src/arc/ArcPanel.tsx). English is Claude's, for V to
+         confirm. All 13 packs here (the 12 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md
+         section 11); hi and mr: drafts in BEUK:ui-hi-mr. */
+      const ARCCOPY_STRINGS = {
+        "en": { "ir.k.arcCopy": "This is an advance review copy, prepared for {name}. Its copyright page keeps that line.", "ir.k.arcCopyNameless": "This is an advance review copy, but no line in it says who it was prepared for.", "arcp.arcCopyRefused": "This book is itself an advance review copy, so it can't be sent out as one." },
+        "es": { "ir.k.arcCopy": "Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.", "ir.k.arcCopyNameless": "Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.", "arcp.arcCopyRefused": "Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno." },
+        "fr": { "ir.k.arcCopy": "Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.", "ir.k.arcCopyNameless": "Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.", "arcp.arcCopyRefused": "Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel." },
+        "de": { "ir.k.arcCopy": "Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.", "ir.k.arcCopyNameless": "Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.", "arcp.arcCopyRefused": "Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden." },
+        "it": { "ir.k.arcCopy": "Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.", "ir.k.arcCopyNameless": "Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.", "arcp.arcCopyRefused": "Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale." },
+        "pt": { "ir.k.arcCopy": "Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.", "ir.k.arcCopyNameless": "Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.", "arcp.arcCopyRefused": "Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal." },
+        "nl": { "ir.k.arcCopy": "Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.", "ir.k.arcCopyNameless": "Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.", "arcp.arcCopyRefused": "Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd." },
+        "pl": { "ir.k.arcCopy": "To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.", "ir.k.arcCopyNameless": "To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.", "arcp.arcCopyRefused": "Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego." },
+        "ru": { "ir.k.arcCopy": "Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.", "ir.k.arcCopyNameless": "Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.", "arcp.arcCopyRefused": "Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя." },
+        "tr": { "ir.k.arcCopy": "Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.", "ir.k.arcCopyNameless": "Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.", "arcp.arcCopyRefused": "Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez." },
+        "ar": { "ir.k.arcCopy": "هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.", "ir.k.arcCopyNameless": "هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.", "arcp.arcCopyRefused": "هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة." },
+        "ja": { "ir.k.arcCopy": "これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。", "ir.k.arcCopyNameless": "これは発売前の献本ですが、誰のために用意されたかを示す行がありません。", "arcp.arcCopyRefused": "この本はそれ自体が発売前の献本なので、献本として送ることはできません。" },
+        "zh-Hans": { "ir.k.arcCopy": "这是为 {name} 准备的预发本。它的版权页保留了这一行。", "ir.k.arcCopyNameless": "这是一本预发本，但其中没有哪一行写明它是为谁准备的。", "arcp.arcCopyRefused": "这本书本身就是预发本，所以不能作为预发本发出。" }
+      };
+      Object.keys(ARCCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARCCOPY_STRINGS[code]); });
+      /* ==== /BEUK:arccopystrings ==== */
       /* ==== BEUK:everychapter ==== — Studio 2.0's "Use on every chapter…" (studio/src/chapters/EveryChapter.tsx, everych.ts): one chapter's
          backdrop, drop cap, lead-in or plate fit copied to every other chapter (everych.*: 26 keys). 1.0's own page does not use
          them. All 13 packs (the 12 beside English are drafts for V's sign-off: docs/strings-pending-signoff.md). Every count
@@ -20130,11 +20199,40 @@
          face in every stack: the Latin face draws what it has (its
          @font-face unicode-ranges are Latin/Greek/Cyrillic), and
          Devanagari and Arabic-script characters fall to Noto Serif
-         Devanagari and Amiri (fonts-scripts.css; installed in the print
-         renderer; embedded in an EPUB that needs them). */
-      const SCRIPT_STACK = "'Noto Serif Devanagari', 'Amiri'";
-      const SERIF_STACK = (f) => "'" + f + "', " + SCRIPT_STACK + ", Georgia, 'Times New Roman', serif";
-      const SANS_STACK = (f) => "'" + f + "', " + SCRIPT_STACK + ", 'Helvetica Neue', Helvetica, Arial, sans-serif";
+         Devanagari and Amiri, and Bengali, Tamil, Telugu, Gujarati,
+         Kannada, Odia, Malayalam and Gurmukhi to their Noto Serif faces
+         (fonts-scripts.css; installed in the print renderer; embedded in
+         an EPUB that needs them). A mark several of them cover (the
+         danda, ZWJ/ZWNJ, U+25CC) is drawn by the first that has it, so
+         the stack follows the book: the face of its own script leads
+         the script faces (a Bengali or Assamese book: Noto Serif
+         Bengali; an Arabic or Persian book: Amiri, so a ZWNJ in a word
+         never switches face; an Urdu book: Noto Nastaliq Urdu, which
+         SCRIPT_STACK itself does not name; then the rest in
+         SCRIPT_STACK's order), and a Hindi or Latin book keeps
+         SCRIPT_STACK as it is.
+         One stack for the preview, the print interior and the EPUB. */
+      const SCRIPT_STACK = "'Noto Serif Devanagari', 'Amiri', 'Noto Serif Bengali', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Serif Gujarati', 'Noto Serif Kannada', 'Noto Serif Oriya', 'Noto Serif Malayalam', 'Noto Serif Gurmukhi'";
+      /* BEUK:scriptfonts — a book whose own-language face needs more
+         leading than the theme gives gets that much, and no other book's
+         leading moves: Nastaliq's diagonal cascade and tall marks put one
+         line's ink into the next at the usual 1.5–1.7 (Urdu fixture in
+         Chromium, 2026-11-28: overlapping ink at 1.55 and 1.8, none from
+         1.9; 2 leaves clear air). Preview, print and EPUB read it here. */
+      function bookLeading(lh) {
+        const lang = state && state.meta ? String(state.meta.language || "").split("-")[0] : "";
+        const own = lang ? Object.keys(SCRIPT_FONTS).find((k) => SCRIPT_FONTS[k].minLeading && SCRIPT_FONTS[k].langs.indexOf(lang) !== -1) : null;
+        return own && Number(lh) < SCRIPT_FONTS[own].minLeading ? SCRIPT_FONTS[own].minLeading : lh;
+      }
+      function scriptStack() {
+        const lang = state && state.meta ? String(state.meta.language || "").split("-")[0] : "";
+        const own = lang ? Object.keys(SCRIPT_FONTS).find((k) => SCRIPT_FONTS[k].langs.indexOf(lang) !== -1) : null;
+        if (!own) return SCRIPT_STACK;
+        const lead = "'" + SCRIPT_FONTS[own].family + "'";
+        return [lead].concat(SCRIPT_STACK.split(", ").filter((x) => x !== lead)).join(", ");
+      }
+      const SERIF_STACK = (f) => "'" + f + "', " + scriptStack() + ", Georgia, 'Times New Roman', serif";
+      const SANS_STACK = (f) => "'" + f + "', " + scriptStack() + ", 'Helvetica Neue', Helvetica, Arial, sans-serif";
       const SANS_FONTS = ["Inter", "Source Sans 3", "Montserrat", "Oswald"];
       const fontStack = (f) => (SANS_FONTS.includes(f) ? SANS_STACK(f) : SERIF_STACK(f));
       const BODY_FONTS = ["EB Garamond", "Libre Baskerville", "Cormorant Garamond", "Newsreader", "Spectral", "Merriweather", "Lora", "Source Serif 4", "Crimson Pro", "Libre Caslon Text", "PT Serif", "Gentium Book Plus", "Alegreya", "Literata", "Playfair Display", "Inter", "Source Sans 3"];
@@ -20675,8 +20773,12 @@
         ).join("\n");
       }
       /* ==== BEUK:scriptfonts ==== The book's script faces for ebooks.
-         A book whose language is written in Devanagari (hi) or Arabic
-         script (ar, fa, ur) — or whose text holds at least
+         A book whose language is one a script face lists (langs below:
+         Devanagari hi, mr, ne, sa; Arabic script ar, fa (Amiri) and ur
+         (Noto Nastaliq Urdu, by language only); Bengali
+         script bn, as; Tamil ta; Telugu te; Gujarati gu; Kannada kn;
+         Odia or; Malayalam ml; Gurmukhi pa — sa is not a book language,
+         so it simply waits) — or whose text holds at least
          SCRIPT_MIN_CHARS letters of one — carries that script's regular
          and bold TrueType face in its EPUB: fetched from this origin
          (assets/fonts/<dir>/, the same bytes the print renderer
@@ -20688,17 +20790,88 @@
       const SCRIPT_FONTS = {
         deva: { family: "Noto Serif Devanagari", dir: "notoserifdevanagari", langs: ["hi", "mr", "ne", "sa"],
           range: "U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A",
-          re: /[ऀ-ॿ᳐-᳿꣠-ꣿ]/g,
+          /* not U+0964–0965: the danda and double danda are shared sentence
+             punctuation (Bengali, Gurmukhi, Odia… write them too), so they
+             decide no script; every Indic face here draws them itself */
+          re: /[\u0900-\u0963\u0966-\u097F\u1CD0-\u1CFF\uA8E0-\uA8FF]/g,
           faces: [
             { weight: 400, file: "Noto_Serif_Devanagari-normal-400.ttf", sha256: "39ff220273661f9b01893e61d16756a612f6f3e358c1d2546b5fc24b6b7fecbb" },
             { weight: 700, file: "Noto_Serif_Devanagari-normal-700.ttf", sha256: "de5246a1e11ad12d16e5bff2b08a0f2dd4d8922f36d01a73020d40dff76cacaf" }
           ] },
-        arab: { family: "Amiri", dir: "amiri", langs: ["ar", "fa", "ur"],
+        arab: { family: "Amiri", dir: "amiri", langs: ["ar", "fa"],
           range: "U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1",
           re: /[؀-ۿݐ-ݿࡰ-ࣿﭐ-﷿ﹰ-ﻼ]/g,
           faces: [
             { weight: 400, file: "Amiri-normal-400.ttf", sha256: "7f19c4a5dc77b0ef435b430d750759170def15d6e3801006e0704dadc7f220e3" },
             { weight: 700, file: "Amiri-normal-700.ttf", sha256: "65e3e6fe6af66bb6d24959bd537a89ea35de14083f5a2e2290c246136c2b047b" }
+          ] },
+        beng: { family: "Noto Serif Bengali", dir: "notoserifbengali", langs: ["bn", "as"],
+          range: "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1",
+          re: /[\u0980-\u09FF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Bengali-normal-400.ttf", sha256: "b8db45a820e370a720766e424c2077cd9ec5a7def78a38d01f111b2e5a0a272b" },
+            { weight: 700, file: "Noto_Serif_Bengali-normal-700.ttf", sha256: "bc639f8c9e6d58fbdfb193f609c1ed27560a092d4c1285e50d3c8cd15baa830b" }
+          ] },
+        taml: { family: "Noto Serif Tamil", dir: "notoseriftamil", langs: ["ta"],
+          range: "U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC",
+          re: /[\u0B80-\u0BFF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Tamil-normal-400.ttf", sha256: "3550e9f8bcd8696aa6a873f30014ebf39e39facdec20059372b893a2162465e1" },
+            { weight: 700, file: "Noto_Serif_Tamil-normal-700.ttf", sha256: "3d100a6702ed1f3085374871f0260e9c294e90c0cbe024225535aab57baacb53" }
+          ] },
+        telu: { family: "Noto Serif Telugu", dir: "notoseriftelugu", langs: ["te"],
+          range: "U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC",
+          re: /[\u0C00-\u0C7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Telugu-normal-400.ttf", sha256: "ec852add3468c269e359a88471042644d077da0f4197daff383e68c7dcc54bfc" },
+            { weight: 700, file: "Noto_Serif_Telugu-normal-700.ttf", sha256: "c3b6f60670e972978b1c34eb8e56fa83b410c2ab2825656f439d6daa248744f9" }
+          ] },
+        gujr: { family: "Noto Serif Gujarati", dir: "notoserifgujarati", langs: ["gu"],
+          range: "U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839",
+          re: /[\u0A80-\u0AFF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Gujarati-normal-400.ttf", sha256: "878ec7410951db00e2a826cb97e5fd46da9b92aab8a04aa856e0ad3aad1ed30d" },
+            { weight: 700, file: "Noto_Serif_Gujarati-normal-700.ttf", sha256: "51d45928af23ff5fd8cbd7cf45f53b54d7030394a28bf490e632dd5f7154955b" }
+          ] },
+        knda: { family: "Noto Serif Kannada", dir: "notoserifkannada", langs: ["kn"],
+          range: "U+0951-0952, U+0964-0965, U+0B83, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D, U+20B9, U+25CC, U+A830-A835",
+          re: /[\u0C80-\u0CFF]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Kannada-normal-400.ttf", sha256: "2e21065ce0b9d64c8c0f605e0aa217cdd9c3075fd801eb435ef492f858264d5c" },
+            { weight: 700, file: "Noto_Serif_Kannada-normal-700.ttf", sha256: "09cd0293266cf3933cd32bda119a90fecf54238e1f21d9152e567cf715cd51fc" }
+          ] },
+        orya: { family: "Noto Serif Oriya", dir: "notoseriforiya", langs: ["or"],
+          range: "U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC",
+          re: /[\u0B00-\u0B7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Oriya-normal-400.ttf", sha256: "be52a40d18c4109d8867e22e204c9c6084c63f83ea369ea6bd8bd8891104bdc0" },
+            { weight: 700, file: "Noto_Serif_Oriya-normal-700.ttf", sha256: "45506eef18af90a6f60f748286160bc937a0391cfb322687ef327f054eb3b6e5" }
+          ] },
+        mlym: { family: "Noto Serif Malayalam", dir: "notoserifmalayalam", langs: ["ml"],
+          range: "U+0951-0952, U+0964-0965, U+0B83, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A832",
+          re: /[\u0D00-\u0D7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Malayalam-normal-400.ttf", sha256: "f3bd7d9f65bad43ae0913d7d685a167804b0b9992f70dc7d784a005eae586026" },
+            { weight: 700, file: "Noto_Serif_Malayalam-normal-700.ttf", sha256: "c317c0c785a88a312d99daaee5d101250cb5d29a1160c569fa3b53c117e04eda" }
+          ] },
+        guru: { family: "Noto Serif Gurmukhi", dir: "notoserifgurmukhi", langs: ["pa"],
+          range: "U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839",
+          re: /[\u0A00-\u0A7F]/g,
+          faces: [
+            { weight: 400, file: "Noto_Serif_Gurmukhi-normal-400.ttf", sha256: "7ec896c4dbaa6bba99c67931e6ffe26209747cef46f49b7f4dc34377872a5c35" },
+            { weight: 700, file: "Noto_Serif_Gurmukhi-normal-700.ttf", sha256: "8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3" }
+          ] },
+        /* Urdu's own face (V, 2026-11-28): Nastaliq, the hand Urdu readers
+           expect (Amiri is Naskh). Arabic, Persian and Urdu share one script,
+           so this face is the LANGUAGE's choice: no letters pattern of its
+           own (an Arabic-script passage in another book still brings Amiri),
+           and for an Urdu book it replaces Amiri — the book embeds this face
+           and not Amiri, and Arabic quoted in it is set in Nastaliq too. */
+        aran: { family: "Noto Nastaliq Urdu", dir: "notonastaliqurdu", langs: ["ur"], replaces: "arab", minLeading: 2,
+          range: "U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1",
+          faces: [
+            { weight: 400, file: "Noto_Nastaliq_Urdu-normal-400.ttf", sha256: "b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb" },
+            { weight: 700, file: "Noto_Nastaliq_Urdu-normal-700.ttf", sha256: "436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1" }
           ] }
       };
       const scriptFontData = {};
@@ -20708,9 +20881,13 @@
       function bookScripts(sections, lang, meta) {
         const primary = String(lang || "").split("-")[0];
         let text = null;
+        /* a language's own face that stands in for a script's (Urdu: Nastaliq for Amiri) */
+        const replaced = Object.keys(SCRIPT_FONTS).filter((k) => SCRIPT_FONTS[k].replaces && SCRIPT_FONTS[k].langs.indexOf(primary) !== -1).map((k) => SCRIPT_FONTS[k].replaces);
         return Object.keys(SCRIPT_FONTS).filter((k) => {
           const sf = SCRIPT_FONTS[k];
+          if (replaced.indexOf(k) !== -1) return false;
           if (sf.langs.indexOf(primary) !== -1) return true;
+          if (!sf.re) return false;
           if (text === null) {
             const m = meta || {};
             text = [m.title, m.subtitle, m.author].concat((sections || []).filter((s) => s && s.included)
@@ -29458,8 +29635,16 @@
         "ur":      { name: "Urdu",       native: "اردو",              dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words", rtl: true },
         "hi":      { name: "Hindi",      native: "हिन्दी",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "mr":      { name: "Marathi",    native: "मराठी",            dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "ne":      { name: "Nepali",     native: "नेपाली",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "gu":      { name: "Gujarati",  native: "ગુજરાતી",        dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "pa":      { name: "Punjabi (Gurmukhi)", native: "ਪੰਜਾਬੀ",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "bn":      { name: "Bengali",    native: "বাংলা",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "as":      { name: "Assamese",   native: "অসমীয়া",           dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "or":      { name: "Odia",      native: "ଓଡ଼ିଆ",          dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "ta":      { name: "Tamil",      native: "தமிழ்",             dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "te":      { name: "Telugu",    native: "తెలుగు",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "kn":      { name: "Kannada",   native: "ಕನ್ನಡ",          dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
+        "ml":      { name: "Malayalam", native: "മലയാളം",         dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "id":      { name: "Indonesian", native: "Bahasa Indonesia", dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "vi":      { name: "Vietnamese", native: "Tiếng Việt",       dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "words" },
         "th":      { name: "Thai",       native: "ไทย",              dq: ["\u201C", "\u201D"], sq: ["\u2018", "\u2019"], count: "characters" },
@@ -29537,8 +29722,13 @@
       function detectLanguageInText(text) {
         const sample = String(text || "").slice(0, 60000);
         if (sample.trim().length < 40) return null;
-        const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0 };
+        const buckets = { latin: 0, greek: 0, cyrillic: 0, hebrew: 0, arabic: 0, devanagari: 0, bengali: 0, tamil: 0, thai: 0, kana: 0, han: 0, hangul: 0,
+          gurmukhi: 0, gujarati: 0, oriya: 0, telugu: 0, kannada: 0, malayalam: 0 };
         let total = 0;
+        /* words: runs of one script's letters (a ZWJ / ZWNJ inside a word does not end it; the shared danda is no word) */
+        const words = {};
+        for (const k in buckets) words[k] = 0;
+        let run = null;
         for (const ch of sample) {
           const c = ch.codePointAt(0);
           let b = null;
@@ -29549,16 +29739,42 @@
           else if ((c >= 0x600 && c <= 0x6FF) || (c >= 0x750 && c <= 0x77F) || (c >= 0x8A0 && c <= 0x8FF) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) b = "arabic";
           else if (c >= 0x900 && c <= 0x97F) b = "devanagari";
           else if (c >= 0x980 && c <= 0x9FF) b = "bengali";
+          else if (c >= 0xA00 && c <= 0xA7F) b = "gurmukhi";
+          else if (c >= 0xA80 && c <= 0xAFF) b = "gujarati";
+          else if (c >= 0xB00 && c <= 0xB7F) b = "oriya";
           else if (c >= 0xB80 && c <= 0xBFF) b = "tamil";
+          else if (c >= 0xC00 && c <= 0xC7F) b = "telugu";
+          else if (c >= 0xC80 && c <= 0xCFF) b = "kannada";
+          else if (c >= 0xD00 && c <= 0xD7F) b = "malayalam";
           else if (c >= 0xE00 && c <= 0xE7F) b = "thai";
           else if ((c >= 0x3040 && c <= 0x309F) || (c >= 0x30A0 && c <= 0x30FF)) b = "kana";
           else if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) b = "han";
           else if ((c >= 0xAC00 && c <= 0xD7AF) || (c >= 0x1100 && c <= 0x11FF)) b = "hangul";
           if (b) { buckets[b]++; total++; }
+          if (c === 0x200C || c === 0x200D) continue;
+          const w = c === 0x964 || c === 0x965 ? null : b;
+          if (w && w !== run) words[w]++;
+          run = w;
         }
         if (total < 30) return null;
         const share = (b) => buckets[b] / total;
         const det = (code, strong, via) => ({ code, strong: !!strong, via: via || "text" });
+        /* BEUK:book-langs — Punjabi (Gurmukhi only: Punjabi in Shahmukhi is Arabic script and reads as Urdu
+           below), Gujarati, Odia, Telugu, Kannada and Malayalam (2026-11-28) are each the one Beuk language
+           written in its own script, so the script names the language — no word list, nothing a short token
+           can swing. Like every script here it needs 30% of the letters, and is confident from 55%. It must
+           also have more WORDS than every other non-Latin script in the text — words, not letters, because a
+           Telugu or Malayalam word runs to more letters than a Hindi one, so by letters a Hindi book that is
+           mostly Hindi would lose to one Telugu article. A Telugu book with a Hindi chapter is Telugu; a Hindi
+           book with fewer Telugu words than Hindi ones stays Hindi. When none of the six wins, their letters
+           are set aside and the text is read exactly as it was before Beuk knew them. */
+        const OWN_SCRIPT = { gurmukhi: "pa", gujarati: "gu", oriya: "or", telugu: "te", kannada: "kn", malayalam: "ml" };
+        let own = "gurmukhi";
+        for (const b in OWN_SCRIPT) if (words[b] > words[own]) own = b;
+        if (share(own) >= 0.3 && Object.keys(words).every((b) => b === own || b === "latin" || words[b] < words[own]))
+          return det(OWN_SCRIPT[own], share(own) >= 0.55);
+        for (const b in OWN_SCRIPT) { total -= buckets[b]; buckets[b] = 0; }
+        if (total < 30) return null;
         if (buckets.kana >= 8 && buckets.kana >= buckets.han * 0.04 && share("kana") + share("han") >= 0.3)
           return det("ja", share("kana") + share("han") >= 0.55);
         if (share("hangul") >= 0.3) return det("ko", share("hangul") >= 0.55);
@@ -29576,13 +29792,37 @@
              is strong only when the Marathi words are fewer than 2 or outnumbered two to one. */
           const MR_WORDS = { "आहे": 1, "आहेत": 1, "आणि": 1, "नाही": 1, "मी": 1, "आम्ही": 1, "त्या": 1, "त्याने": 1, "त्याला": 1, "तिला": 1, "मला": 1, "काय": 1, "म्हणून": 1, "झाले": 1, "झाला": 1, "झाली": 1, "नव्हते": 1, "नव्हता": 1, "नव्हती": 1, "म्हणाला": 1, "म्हणाली": 1, "म्हणाले": 1, "असे": 1 };
           const HI_WORDS = { "है": 1, "हैं": 1, "और": 1, "नहीं": 1, "था": 1, "थी": 1, "थे": 1, "मैं": 1, "हम": 1, "वह": 1, "कि": 1, "को": 1, "से": 1, "में": 1, "भी": 1, "यह": 1, "लेकिन": 1 };
-          let mrN = 0, hiN = 0;
-          for (const w of sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"'()\u2014-]+/)) { if (MR_WORDS[w]) mrN++; else if (HI_WORDS[w]) hiN++; }
+          /* BEUK:book-langs — Nepali (2026-11-28). NE_WORDS holds words far more common in Nepali than in
+             Hindi or Marathi prose (छ / छन् / थियो against है / हैं / था; र / पनि against और / भी). Not one
+             is unknown to them: छ is also a Hindi spelling of "six", and यो is everyday Sanskrit, so Sanskrit
+             verse quoted in a Hindi book carries it. हो and को are everyday Hindi, तर everyday Marathi and
+             हामी Hindi too ("हामी भरना"), so they are left out. None of these words occurs in the Hindi or
+             Marathi interface packs (about 55,000 words) or in the Hindi and Marathi texts the tests read
+             (tests/book-lang-detect.test.ts). Nepali takes the margin Marathi takes — at least 3 of its
+             words and at least twice the larger of the Hindi and Marathi counts — and the 3 must be at
+             least 2 different words, so one word repeated (यो in Sanskrit verse) is never Nepali. Hindi is
+             strong only when no Nepali word is there or the Hindi words outnumber them two to one, so a
+             short Nepali section is never confident Hindi. */
+          const NE_WORDS = { "छ": 1, "छन्": 1, "छैन": 1, "थियो": 1, "थिए": 1, "थिइन्": 1, "थिएन": 1, "भयो": 1, "हुन्छ": 1, "हुन्": 1, "हुने": 1, "भएको": 1, "गरेको": 1, "गरिएको": 1, "रहेको": 1, "गर्न": 1, "गरी": 1, "र": 1, "पनि": 1, "यो": 1, "त्यो": 1, "तपाईं": 1, "तपाईँ": 1 };
+          let mrN = 0, hiN = 0, neN = 0;
+          const neSeen = {};
+          for (const w of sample.split(/[\s\u0964\u0965.,;:!?\u201C\u201D"'()\u2014-]+/)) { if (MR_WORDS[w]) mrN++; else if (HI_WORDS[w]) hiN++; else if (NE_WORDS[w]) { neN++; neSeen[w] = 1; } }
           const dense = share("devanagari") >= 0.55;
+          if (neN >= 3 && Object.keys(neSeen).length >= 2 && neN >= 2 * Math.max(hiN, mrN)) return det("ne", dense);
           if (mrN >= 3 && mrN >= 2 * hiN) return det("mr", dense);
-          return det("hi", dense && (mrN < 2 || hiN >= 2 * mrN));
+          return det("hi", dense && (mrN < 2 || hiN >= 2 * mrN) && (neN === 0 || hiN >= 2 * neN));
         }
-        if (share("bengali") >= 0.3) return det("bn", share("bengali") >= 0.55);
+        if (share("bengali") >= 0.3) {
+          /* BEUK:book-langs — Assamese (2026-11-28) shares the Bengali script but writes r as ৰ (U+09F0)
+             and w as ৱ (U+09F1), letters Bengali writes only when it quotes Assamese; Bengali writes r as
+             র (U+09B0), which Assamese does not. Assamese needs at least 3 of its letters and at least
+             twice the র count; anything less stays Bengali, as it always was, and that Bengali is strong
+             only when the Assamese letters are fewer than 2 or outnumbered two to one. */
+          const asN = countCharsFromSet(sample, "\u09F0\u09F1"), bnN = countCharsFromSet(sample, "\u09B0");
+          const dense = share("bengali") >= 0.55;
+          if (asN >= 3 && asN >= 2 * bnN) return det("as", dense);
+          return det("bn", dense && (asN < 2 || bnN >= 2 * asN));
+        }
         if (share("tamil") >= 0.3) return det("ta", share("tamil") >= 0.55);
         if (share("hebrew") >= 0.3) return det("he", share("hebrew") >= 0.55);
         if (share("greek") >= 0.3) return det("el", share("greek") >= 0.55);
@@ -31941,7 +32181,7 @@
           ? S + "p { margin: 0; text-indent: " + (t.indentDepth || "1.5em") + "; }\n" + S + "p.first, " + S + "blockquote + p, " + S + ".scene-break + p, " + S + "h2 + p, " + S + "h3 + p { text-indent: 0; }"
           : S + "p { margin: 0 0 0.85em 0; text-indent: 0; }";
         const css = [
-          root + " { font-family: " + bodyFf + "; font-size: " + (scope ? t.fontSize + "px" : "100%") + "; line-height: " + t.lineHeight + "; " +
+          root + " { font-family: " + bodyFf + "; font-size: " + (scope ? t.fontSize + "px" : "100%") + "; line-height: " + bookLeading(t.lineHeight) + "; " +
             "text-align: " + (t.justify ? "justify" : "left") + "; hyphens: " + (t.hyphens ? "auto" : "manual") + "; -webkit-hyphens: " + (t.hyphens ? "auto" : "manual") + "; }",
           S + "p { orphans: 2; widows: 2; }",
           para,
@@ -45054,6 +45294,50 @@
       const epubTypes = (el) => epubInAttr(el, "epub:type").toLowerCase().split(/\s+/).filter(Boolean);
       const epubClasses = (el) => epubInAttr(el, "class").split(/\s+/).filter(Boolean);
       const epubTag = (el) => String(el.localName || el.tagName || "").toLowerCase();
+      /* ==== BEUK:arccopy ==== An advance review copy stays one (design 2026-11-28, V's option "B"). Beuk's ARC stamp
+         (src/arc/stamp.ts) gives one reader's copy a line, "Advance Review Copy prepared for <name> (<email>)", first on
+         its copyright page (or on a page of its own when the book has none), and puts the reader's id in the package.
+         The import set Beuk's own copyright page aside and rebuilt it from the book's settings, and read no id, so Beuk
+         was the tool that took the stamp off. An ARC copy is now known by any one of: the id in the package, the stamp's
+         own paragraph, or a paragraph of a copyright page that is the stamp's sentence exactly (the stamp is English by
+         design, ARC ruling F16, so a copy Beuk exported again, whose line is plain text, is still known). Its copyright
+         page is kept as the book's own copyright text, stamp line first (epubPieces); its id becomes meta.arcRecipient,
+         which every EPUB export writes back under the prefix the stamp declares (epubFiles); the report says so
+         (irFinish). Any other EPUB imports exactly as before. */
+      const ARC_OPF_PREFIX = "beuk: https://beuk.studio/ns/arc#"; /* src/arc/stamp.ts ARC_OPF_PREFIX (tests/arc-copy-import.test.ts holds the two equal) */
+      const ARC_META_PROPERTY = "beuk:arc-recipient"; /* src/arc/stamp.ts ARC_META_PROPERTY */
+      const ARC_STAMP_CLASS = "beuk-arc-stamp";
+      /* The one rule, the server's too (whole-branch review 2026-11-28, controller rulings): a file is an ARC copy when
+         its package names a reader by an id of the stamp's shape, or when ANY paragraph of a copyright page is exactly
+         the stamp's sentence; and, the stamp's own mark, when its paragraph stands on a copyright page or alone on a
+         page of its own (anywhere else the class is ignored, and no page is retyped for it). src/arc/stamp.ts holds the
+         same two rules (ARC_STAMP_RE, ARC_PUBLIC_ID_RE); tests/arc-copy-import.test.ts holds the copies equal. */
+      /* the stamp's sentence (src/arc/strings.ts "arc.stamp"), the whole paragraph: the name is all before the last
+         " (", and the bracket holds one email address (no white space, one "@", a dot inside the domain) */
+      const ARC_STAMP_RE = /^Advance Review Copy prepared for (.+) \(([^\s@]+@[^\s@.][^\s@]*\.[^\s@]*[^\s@.])\)$/;
+      /* a reader id as the stamp writes one: the only id the import keeps and an export writes */
+      const ARC_PUBLIC_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+      /* What says the file is an ARC copy, read from the package and its pages as parsed (each { body, types }), before
+         any page is set aside: null for any other file, else { id, name, body }: the id ("" when the package names
+         none), the reader's name ("" when no line names one) and the page that holds the line (null when none does). */
+      function epubArcCopy(rd, pages) {
+        const id = rd.meta && typeof rd.meta.arcRecipient === "string" ? rd.meta.arcRecipient : "";
+        const all = (el, tag) => Array.prototype.slice.call(el.getElementsByTagName("*")).filter((e) => epubTag(e) === tag);
+        const said = (p) => ARC_STAMP_RE.exec(String(p.textContent || "").replace(/\s+/g, " ").trim());
+        for (const pg of pages) {
+          const ps = all(pg.body, "p");
+          const p = ps.find((e) => epubClasses(e).indexOf(ARC_STAMP_CLASS) !== -1);
+          if (!p || (pg.types.indexOf("copyright-page") === -1 && ps.length !== 1)) continue;
+          const bdi = all(p, "bdi")[0], m = said(p);
+          return { id, name: String(bdi ? bdi.textContent : m ? m[1] : "").trim(), body: pg.body };
+        }
+        for (const pg of pages) {
+          if (pg.types.indexOf("copyright-page") === -1) continue;
+          for (const p of all(pg.body, "p")) { const m = said(p); if (m) return { id, name: m[1].trim(), body: pg.body }; }
+        }
+        return id ? { id, name: "", body: null } : null;
+      }
+      /* ==== /BEUK:arccopy ==== */
       function epubResolve(base, href) {
         const parts = (base ? base.split("/").slice(0, -1) : []).concat(String(href || "").split("#")[0].split("/"));
         const out = [];
@@ -45077,6 +45361,8 @@
         const first = (tag) => { const e = byTag(tag)[0]; return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
         const meta = { title: first("title"), author: first("creator"), language: first("language"),
           beuk: byTag("meta").some((m) => /beuk/i.test(epubInAttr(m, "content")) && /generator/i.test(epubInAttr(m, "name"))) };
+        /* BEUK:arccopy — the ARC reader's id, as Beuk's stamp writes it into the package */
+        { const am = byTag("meta").find((m) => epubInAttr(m, "property") === ARC_META_PROPERTY); const id = am ? am.textContent.trim() : ""; if (ARC_PUBLIC_ID_RE.test(id)) meta.arcRecipient = id; } /* an id of another shape is not one */
         const manifest = new Map();
         byTag("item").forEach((it) => manifest.set(epubInAttr(it, "id"), { path: epubResolve(opfPath, epubInAttr(it, "href")), type: epubInAttr(it, "media-type"), props: epubInAttr(it, "properties") }));
         const docs = [];
@@ -45625,14 +45911,25 @@
         ir.epubHeads = []; ir.epubSub2 = []; ir.epubNoteOrphans = [];
         /* 1. Every page of the spine, parsed. The pages Beuk builds for itself (the cover, the title pages, the contents) are left out. */
         const pages = [], pageOf = new Map(), titleLines = [];
-        rd.docs.forEach((d) => {
-          if (d.nav) { ir.epubSkipped++; irAside("pages", irTallyDomText(new DOMParser().parseFromString(d.html, "text/html").body, null)); return; }
+        /* BEUK:arccopy — each page parsed first (nothing else happens here), so what says the file is an advance review
+           copy is known before any page is set aside; then each page in order, exactly as before */
+        const parsed = rd.docs.map((d) => {
+          if (d.nav) return null;
           let doc = new DOMParser().parseFromString(d.html, "application/xhtml+xml");
           if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(d.html, "text/html");
           const body = doc.body || doc.getElementsByTagName("body")[0];
-          if (!body) return;
+          if (!body) return null;
           const types = epubTypes(body).concat(Array.prototype.slice.call(body.children).filter((c) => /^(section|article|div)$/.test(epubTag(c))).slice(0, 1).reduce((a, c) => a.concat(epubTypes(c)), []));
-          const skip = types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && (rd.meta.beuk || !!body.querySelector(".copyright")));
+          return { doc, body, types };
+        });
+        const arc = epubArcCopy(rd, parsed.filter(Boolean));
+        if (arc) ir.arcCopy = arc;
+        rd.docs.forEach((d, di) => {
+          if (d.nav) { ir.epubSkipped++; irAside("pages", irTallyDomText(new DOMParser().parseFromString(d.html, "text/html").body, null)); return; }
+          if (!parsed[di]) return;
+          const { doc, body, types } = parsed[di];
+          /* an ARC copy's copyright page is never set aside: it is the copy's own (BEUK:arccopy) */
+          const skip = types.some((t) => EPUBIN_SKIP.has(t)) || (types.indexOf("copyright-page") !== -1 && !arc && (rd.meta.beuk || !!body.querySelector(".copyright")));
           if (skip) { ir.epubSkipped++; irAside("pages", irTallyDomText(body, null)); }
           /* BEUK:titlepage — the title page is left out as a page (Beuk sets its own from the book's details), and its
              lines are read by the rule every format shares for what those details have a place for: the subtitle, the
@@ -45665,7 +45962,8 @@
           else if (head) { pg.title = q(head, ".chapter-title") || q(head, "h1, h2"); pg.subtitle = q(head, ".chapter-subtitle"); const num = pg.label = q(head, ".chapter-number"); if (num) pg.number = parseChapterHeading(num).number || ""; }
           let kindType = null;
           pg.types.forEach((t) => { if (!kindType && EPUBIN_TYPES[t]) kindType = EPUBIN_TYPES[t]; });
-          if (pg.types.indexOf("copyright-page") !== -1) kindType = { kind: "front", type: "copyright", title: "Copyright" };
+          /* BEUK:arccopy — the page the stamp added to a book with no copyright page is that book's copyright page */
+          if (pg.types.indexOf("copyright-page") !== -1 || (arc && arc.body === pg.body)) kindType = { kind: "front", type: "copyright", title: "Copyright" };
           if (!kindType && pg.title) { const m = MATTER_HEADINGS[normHeading(pg.title)] || (normHeading(pg.title).indexOf("also by") === 0 ? { kind: "back", type: "alsoby", title: "Also by the Author" } : null); if (m) kindType = m; }
           if (!kindType && (head || pdiv)) kindType = pdiv ? EPUBIN_TYPES.part : EPUBIN_TYPES.chapter;
           pg.kindType = kindType;
@@ -45775,6 +46073,8 @@
           const pieces = epubPieces(rd, ir);
           const identity = { title: rd.meta.title, author: rd.meta.author, subtitle: "", via: "epub" };
           replaceBodyChapters(pieces, name, identity);
+          /* BEUK:arccopy — the ARC reader's id is the book's own now: every EPUB export of it writes the id back */
+          if (ir.arcCopy && ir.arcCopy.id) state.meta.arcRecipient = ir.arcCopy.id;
           const det = detectLanguageInText(pieces.map((p) => (p.body || []).join("\n")).join("\n"));
           offerDetectedLanguage(det);
           /* BEUK:epubcover — the EPUB's own cover becomes the book's cover */
@@ -47797,6 +48097,8 @@
         });
         if (ir.frontmatter) irAside("details", ir.frontmatter);
         if (ir.frontmatter) add({ kind: "frontmatter", group: "book", where: { secId: null, label: "" }, before: irClip(ir.frontmatter, 140), after: "", reversible: false, why: "source", data: {} });
+        /* BEUK:arccopy — an advance review copy says what it is, and who it was prepared for when a line names them */
+        if (ir.arcCopy) { const cp = state.sections.find((s) => s.type === "copyright"); add({ kind: "arcCopy", group: "book", where: { secId: cp ? cp.id : null, label: cp ? secName(cp) : "" }, before: "", after: "", reversible: false, why: "source", data: { name: ir.arcCopy.name } }); }
         /* Language and book details: what changed on the credit. */
         const pre = ir.pre.meta;
         if (det && det.code) {
@@ -48206,6 +48508,7 @@
           case "mdImage": return t("ir.k.mdImage", { n: d.n });
           case "mammoth": return t("ir.k.mammoth", { message: d.message }) + (d.n > 1 ? " ×" + d.n : "");
           case "frontmatter": return t("ir.k.frontmatter");
+          case "arcCopy": return d.name ? t("ir.k.arcCopy", { name: d.name }) : t("ir.k.arcCopyNameless"); /* BEUK:arccopy */
           case "language": return t("ir.k.language", { lang: (LANG_PACKS[d.code] ? langPack(d.code).native : d.code), via: t("ir.via." + d.via) }) + " — " + t("ir.lang." + d.status);
           case "meta": if (d.cleared) return t("ir.k.metaCleared", { field: t("ir.f." + d.field), value: d.prev }); /* BEUK:importmeta */
             return t("ir.k.meta", { field: t("ir.f." + d.field), value: it.after }) +
@@ -54307,8 +54610,10 @@
         const tocTarget = epubTocTarget((plan.find((p) => !p.plate && p.section.type === "toc") || {}).file);
         const spine = plan.map((p) => '    <itemref idref="' + p.id + '"/>')
           .concat(tocTarget.navInSpine ? ['    <itemref idref="nav" linear="no"/>'] : []);
+        /* BEUK:arccopy — an advance review copy keeps its reader's id, under the prefix Beuk's stamp declares; any other book's package is as it was */
+        const arcId = typeof m.arcRecipient === "string" && ARC_PUBLIC_ID_RE.test(m.arcRecipient.trim()) ? m.arcRecipient.trim() : ""; /* only an id of the stamp's shape */
         const opf =
-          '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="pub-id" version="3.0" xml:lang="' + esc(m.language) + '">\n' +
+          '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="pub-id" version="3.0" xml:lang="' + esc(m.language) + '"' + (arcId ? ' prefix="' + esc(ARC_OPF_PREFIX) + '"' : "") + '>\n' +
           '  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
           '    <dc:identifier id="pub-id">' + esc(m.isbn ? "urn:isbn:" + m.isbn.replace(/[^0-9Xx]/g, "") : m.bookId) + "</dc:identifier>\n" +
           "    <dc:title>" + esc(m.title) + "</dc:title>\n" +
@@ -54321,6 +54626,7 @@
           '    <meta property="dcterms:modified">' + modified + "</meta>\n" +
           (state.cover ? '    <meta name="cover" content="cover-image"/>\n' : "") +
           a11yMetaBlock(files) +
+          (arcId ? '    <meta property="' + ARC_META_PROPERTY + '">' + esc(arcId) + "</meta>\n" : "") +
           "  </metadata>\n" +
           "  <manifest>\n" + manifest.join("\n") + "\n  </manifest>\n" +
           '  <spine toc="ncx"' + (isRtlLang(m.language) ? ' page-progression-direction="rtl"' : "") + ">\n" + spine.join("\n") + "\n  </spine>\n" +
@@ -54889,7 +55195,7 @@
            "Untitled Chapter" opening above them. */
         if (printPictureBookOn()) rules.push(S + ".chapter-opening.ch-untitled { display: none; }");
         if (printBigType()) {
-          rules.push(root + " { font-size: " + printBaseFontPt() + "pt; line-height: " + printBigLead() + "; text-align: " + (isRtlLang(bookLang()) ? "right" : "left") + "; hyphens: manual; -webkit-hyphens: manual; }");
+          rules.push(root + " { font-size: " + printBaseFontPt() + "pt; line-height: " + bookLeading(printBigLead()) + "; text-align: " + (isRtlLang(bookLang()) ? "right" : "left") + "; hyphens: manual; -webkit-hyphens: manual; }");
           /* The title page is display type sized by the page, not by the
              body: at 18pt or 24pt its em-sized lines and the publisher's
              width-relative drop (34% of a landscape page's width) ran the
@@ -55062,7 +55368,7 @@
         const pt = (n) => Math.round(n * 72 * 1000) / 1000;
         return {
           trimW: pt(tr.w), trimH: pt(tr.h), top: pt(mg.top), bottom: pt(mg.bottom), inside: pt(mg.inside), outside: pt(mg.outside),
-          pitch: Math.round(printBaseFontPt() * (printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5) * 1000) / 1000,
+          pitch: Math.round(printBaseFontPt() * Number(bookLeading(printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5)) * 1000) / 1000,
           noteLine: printNoteLinePt(), rtl: isRtlLang(state.meta.language || "en"),
           justify: !!state.theme.justify && !printBigType(), cap: 0.5, orphans: 3, widows: 3
         };
@@ -55150,7 +55456,7 @@
         const block = flow.querySelector(".endnotes.fn-page");
         if (!block) return null;
         const lineH = printNoteLinePt() * PIV_PX / 72;
-        const pitch = printBaseFontPt() * (printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5) * PIV_PX / 72;
+        const pitch = printBaseFontPt() * Number(bookLeading(printBigType() ? printBigLead() : Number(state.theme.lineHeight) || 1.5)) * PIV_PX / 72;
         const W = g.contentW, H = g.contentH, step = W + PIV_GAP;
         const rtl = flow.dir === "rtl";
         const box = document.createElement("div");
@@ -56440,6 +56746,13 @@
         $("modalPrint").classList.remove("open");
         $("modalPrintView").classList.add("open");
         piv.spread = 0;
+        clearTimeout(piv.sayTimer); piv.sayTimer = null; /* BEUK:proofkeys — nothing said until a page is turned */
+        if ($("pivLive")) $("pivLive").textContent = "";
+        /* BEUK:proofkeys — the focus goes to the spreads, not to the first
+           button (Space there would press Full screen or Close): the keys
+           turn the pages at once. The button that opened the view is in the
+           export screen this closes, where the focus could not stay. */
+        pivFocusStage();
         piv.model = buildPrintViewModel();
         pivSyncChrome();
         renderPrintView();
@@ -56451,6 +56764,94 @@
           if ($("modalPrintView").classList.contains("open") && piv.model) pivRebuild(true);
         });
       }
+      /* ==== BEUK:proofkeys ====
+         Turning the spreads, by the buttons and by the keys: one function.
+         The spread is clamped to the book, laid out, and the pages now shown
+         are said to a screen reader in the polite live region (#pivLive):
+         "Pages 4–5 of 212", or "Page 1 of 212" for a spread of one page. The
+         page turns at once; the words wait until the turning has settled
+         (PIV_SAY_MS after the last turn), so a held key and its repeats are
+         said once, the spread it stopped on, never a queue of every spread
+         it passed. The counter is not live: it is rewritten by every lay-out
+         (a trim, the guides, a resize), which a reader did not ask to hear. */
+      const PIV_SAY_MS = 300;
+      function pivTurnTo(n) {
+        const model = piv.model; if (!model) return;
+        piv.spread = Math.max(0, Math.min(model.spreads - 1, n));
+        renderPrintView();
+        clearTimeout(piv.sayTimer);
+        piv.sayTimer = setTimeout(pivSay, PIV_SAY_MS);
+      }
+      function pivSay() {
+        piv.sayTimer = null;
+        const live = $("pivLive"), model = piv.model, view = $("modalPrintView");
+        if (!live || !model || !view || !view.classList.contains("open")) return; /* closed meanwhile: nothing said */
+        if (!model.pages.length) { live.textContent = ""; return; }
+        const pr = pivSpreadPages(model, piv.spread);
+        const first = pr.left || pr.right, last = pr.right || pr.left;
+        const total = model.pages[model.pages.length - 1].n;
+        live.textContent = first === last ? t("piv.livePage", { a: first.n, n: total }) : t("piv.livePages", { a: first.n, b: last.n, n: total });
+      }
+      /* The view's own focus on its spreads (as it opens, and after a
+         pointer click on Previous/Next, so Space and Shift+Space are the
+         keys' again, not that button's). It is the view's focus, not the
+         writer's: no ring for it (piv-autofocus, until the stage loses the
+         focus); measured in Chromium, a focus set by script after a key
+         press matches :focus-visible and drew 1.0's ring round the whole
+         stage. The stage is not in the Tab order (tabindex -1). */
+      function pivFocusStage() {
+        const st = $("pivStage"); if (!st || !st.focus) return;
+        if (st.classList) st.classList.add("piv-autofocus");
+        try { st.focus({ preventScroll: true }); } catch (e) { /* not focusable here */ }
+      }
+      /* A click on Previous/Next: detail is the pointer's click count, 0
+         when Enter or Space pressed the button (the focus stays there). */
+      function pivAfterButton(e) { if (e && e.detail > 0) pivFocusStage(); }
+      /* The keys a reader of printed books expects, while this view is the
+         top dialog: → PageDown Space the next spread, ← PageUp Shift+Space
+         the previous, Home the first, End the last. The arrows follow the
+         direction the spreads are DRAWN in, in every book: this view draws a
+         right-to-left book's spreads left to right too (#pivSpread is
+         dir="ltr"; only an across spread is mirrored), so → is the next spread
+         there as well (coordinator's ruling, 2026-11-28). When the view draws
+         right-to-left spreads right to left, the arrows must turn with it.
+         Nothing is done while
+         a field has the focus (the trim, the jump box, the notes choice:
+         their own arrows), while a dialog or anything focused outside this
+         view is above it, with Ctrl/Alt/Meta held, or while composing; Space
+         on a focused button presses that button, as it always has. A key
+         that turns is kept from scrolling the page behind. */
+      function pivKey(e) {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        const view = $("modalPrintView");
+        if (!view || !view.classList.contains("open") || !piv.model) return;
+        const open = document.querySelectorAll(".modal-back.open");
+        if (open[open.length - 1] !== view) return;
+        const at = e.target && e.target.nodeType === 1 ? e.target : document.activeElement;
+        if (at && at !== document.body && at !== document.documentElement && !view.contains(at)) return;
+        if (fsTyping(at) || fsTyping(document.activeElement)) return;
+        /* Pages bigger than the stage (Actual size, or the stacked phone
+           column): these keys are the browser's own scrolling of it, as
+           before; they turn spreads only when the spread fits (a pixel of
+           rounding is not an overflow). */
+        const st = $("pivStage");
+        if (st && (st.scrollWidth > st.clientWidth + 1 || st.scrollHeight > st.clientHeight + 1)) return;
+        let to = null;
+        if (e.key === " " || e.key === "Spacebar") {
+          if (at && at.closest && at.closest("button, a[href], summary, [role='button'], [role='switch']")) return;
+          to = piv.spread + (e.shiftKey ? -1 : 1);
+        } else if (e.shiftKey) return;
+        else if (e.key === "ArrowRight") to = piv.spread + 1;
+        else if (e.key === "ArrowLeft") to = piv.spread - 1;
+        else if (e.key === "PageDown") to = piv.spread + 1;
+        else if (e.key === "PageUp") to = piv.spread - 1;
+        else if (e.key === "Home") to = 0;
+        else if (e.key === "End") to = piv.model.spreads - 1;
+        else return;
+        e.preventDefault();
+        pivTurnTo(to);
+      }
+      /* ==== /BEUK:proofkeys ==== */
       function initPrintView() {
         /* Library pictures ride in the book as data URIs; warm them
            before the first measure so a scene image's height is final
@@ -56477,8 +56878,10 @@
         $("tglPivGuides").addEventListener("click", () => { piv.guides = !piv.guides; $("tglPivGuides").setAttribute("aria-pressed", String(!!piv.guides)); renderPrintView(); });
         $("pivZoomFit").addEventListener("click", () => { piv.zoom = "fit"; pivSyncChrome(); renderPrintView(); });
         $("pivZoomActual").addEventListener("click", () => { piv.zoom = "actual"; pivSyncChrome(); renderPrintView(); });
-        $("btnPivPrev").addEventListener("click", () => { piv.spread = Math.max(0, piv.spread - 1); renderPrintView(); });
-        $("btnPivNext").addEventListener("click", () => { piv.spread = Math.min(piv.model ? piv.model.spreads - 1 : 0, piv.spread + 1); renderPrintView(); });
+        $("btnPivPrev").addEventListener("click", (e) => { pivTurnTo(piv.spread - 1); pivAfterButton(e); }); /* BEUK:proofkeys — the keys' own function */
+        $("btnPivNext").addEventListener("click", (e) => { pivTurnTo(piv.spread + 1); pivAfterButton(e); });
+        $("pivStage").addEventListener("blur", () => $("pivStage").classList.remove("piv-autofocus")); /* BEUK:proofkeys — the quiet focus ends */
+        window.addEventListener("keydown", pivKey); /* BEUK:proofkeys (on the window, as the resize below: the studio's print module records its window listeners and replaces them when it wires again) */
         let pivRsz = null;
         window.addEventListener("resize", () => {
           if (!$("modalPrintView").classList.contains("open")) return;
@@ -57063,7 +57466,10 @@
           if (s.type === "halftitle") { parts.push(docxPara(halfTitleLine1(s) || "", "Title", { align: "center" })); if (halfTitleLine2(s)) parts.push(docxPara(halfTitleLine2(s), "Subtitle", { align: "center" })); return; }
           if (s.type === "copyright") {
             parts.push(docxPara("Copyright", "Heading1"));
-            copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal"))); /* BEUK:rights */
+            /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
+               sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
+            if (String(s.content || "").trim()) docxContentParas(shown, s).forEach((p) => parts.push(p));
+            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal"))); /* BEUK:rights */
             return;
           }
           if (s.type === "toc") {
@@ -85228,7 +85634,8 @@
         "nb": "nb-NO", "da": "da-DK", "fi": "fi-FI", "cs": "cs-CZ", "ro": "ro-RO",
         "hu": "hu-HU", "el": "el-GR", "ru": "ru-RU", "uk": "uk-UA", "bg": "bg-BG",
         "sr": "sr-RS", "tr": "tr-TR", "ar": "ar-SA", "fa": "fa-IR", "he": "he-IL",
-        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "bn": "bn-IN", "ta": "ta-IN", "id": "id-ID",
+        "ur": "ur-PK", "hi": "hi-IN", "mr": "mr-IN", "ne": "ne-NP", "gu": "gu-IN", "bn": "bn-IN", "ta": "ta-IN",
+        "te": "te-IN", "kn": "kn-IN", "ml": "ml-IN", "id": "id-ID",
         "vi": "vi-VN", "th": "th-TH", "ja": "ja-JP", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
         "ko": "ko-KR"
       };
@@ -89243,13 +89650,38 @@
         "proof.read": "पूरी किताब स्क्रीन पर पढ़ें",
         "proof.print": "प्रिंट के पेज पलटें",
         "proof.title": "पूरी किताब, पहले पेज से आखिरी तक",
-        "proof.note": "यह वही पेज है जो “Standalone HTML” डाउनलोड करता है: EPUB के सेक्शन, नोट और तस्वीरें, उसी क्रम में, उसी स्टाइलशीट के साथ। ई-रीडर इन्हें अपने विषय-सूची मेन्यू के साथ पेजों के रूप में दिखाता है, और यहाँ के टाइपफ़ेस EPUB वालों से अलग हो सकते हैं। किताब के अंदर के लिंक यहाँ काम करते हैं; किताब से बाहर ले जाने वाले लिंक बंद हैं।",
         "proof.preparing": "किताब तैयार हो रही है…",
         "proof.empty": "अभी दिखाने के लिए कुछ नहीं है: इस किताब का हर सेक्शन खाली है या किताब से बाहर रखा गया है।",
         "proof.failed": "किताब तैयार नहीं हो सकी। गड़बड़ी यह थी: {error}",
-        "proof.frame": "पूरी किताब",
-        "proof.linkOff": "यह लिंक किताब से बाहर ले जाता है, और इस व्यू में किताब से बाहर के लिंक बंद हैं। आप वहीं हैं जहाँ थे।",
-        "proof.linkBack": "व्यू किताब से बाहर चला गया था, इसलिए किताब फिर से उसके पहले पेज से दिखाई जा रही है।",
+        "piv.livePages": "{n} में से पेज {a}–{b}",
+        "piv.livePage": "{n} में से पेज {a}",
+        "bv.print": "प्रिंट",
+        "bv.ebook": "ई-बुक",
+        "bv.printTip": "प्रिंट के पेज पलटें (M)",
+        "bv.ebookTip": "पूरी किताब ई-बुक की तरह पढ़ें (M)",
+        "bv.view": "व्यू",
+        "bv.smaller": "छोटे अक्षर",
+        "bv.larger": "बड़े अक्षर",
+        "bv.contents": "विषय-सूची",
+        "bv.contentsTip": "विषय-सूची (C)",
+        "bv.theme": "कागज़ या मोमबत्ती की रोशनी",
+        "bv.full": "पूरी स्क्रीन (F)",
+        "bv.prev": "पिछला पेज",
+        "bv.next": "अगला पेज",
+        "bv.position": "किताब में जगह",
+        "bv.openBook": "किताब खोलें",
+        "bv.pagesAria": "खुली किताब। तीर वाली कुंजियाँ पेज पलटती हैं; हाथ से पलटने के लिए पेज का किनारा खींचें।",
+        "bv.reader": "ई-बुक के रूप में किताब। तीर वाली कुंजियाँ पेज पलटती हैं; हाथ से पलटने के लिए टैप करें या खींचें।",
+        "bv.hintCover": "किताब खोलने के लिए कवर पर क्लिक करें, या → दबाएँ",
+        "bv.hintOpen": "पेज का कोना खींचें, पेज के किनारे पर क्लिक करें, या ← → इस्तेमाल करें",
+        "bv.coverPos": "कवर · {n} पेज",
+        "bv.coverPosPlural": "कवर · {n} पेज",
+        "bv.byline": "{title} — {author}",
+        "bv.pp": "{n} में से पेज {a}–{b}",
+        "bv.p": "{n} में से पेज {a}",
+        "bv.pct": "{p}%",
+        "bv.setting": "पेज जमाए जा रहे हैं…",
+        "bv.part": "भाग · {title}",
         "poem.mode": "कविता मोड",
         "poem.alignAria": "कविता की पंक्तियाँ कैसे रखी जाएँ",
         "poem.titlePh": "अपनी कविता का नाम रखें",
@@ -89330,6 +89762,9 @@
         "arcp.sendWhy.refused": "मेल सर्वर ने उसे स्वीकार नहीं किया",
         "arcp.pastH": "इस किताब के पिछले ARC",
         "arcp.datesBad": "आज या उसके बाद की तारीखें चुनें, और साइन अप 400 दिनों के भीतर बंद हों।",
+        "ir.k.arcCopy": "यह {name} के लिए तैयार की गई रिलीज़ से पहले की प्रति है। इसके कॉपीराइट पेज पर वह पंक्ति बनी रहती है।",
+        "ir.k.arcCopyNameless": "यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।",
+        "arcp.arcCopyRefused": "यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।",
         "everych.open": "हर अध्याय पर लागू करें…",
         "everych.title": "इस अध्याय की सेटिंग्स हर अध्याय पर लागू करें",
         "everych.scope": "हर अध्याय का मतलब है किताब के मुख्य हिस्से का हर सेक्शन, भाग-विभाजकों को छोड़कर। जो अध्याय एक्सपोर्ट में शामिल नहीं हैं, वे भी बदलेंगे। शुरुआती पन्ने और आखिरी पन्ने नहीं बदलेंगे।",
@@ -92374,13 +92809,38 @@
         "proof.read": "पूर्ण पुस्तक स्क्रीनवर वाचा",
         "proof.print": "प्रिंटची पाने उलटा",
         "proof.title": "पूर्ण पुस्तक, पहिल्या पानापासून शेवटपर्यंत",
-        "proof.note": "“Standalone HTML” जे पान डाउनलोड करते तेच हे आहे: EPUB चे विभाग, टीपा आणि चित्रे, त्याच क्रमाने, त्याच स्टाइलशीटसह. ई-रीडर ते स्वतःच्या अनुक्रमणिका मेनूसह पानांच्या रूपात दाखवतो, आणि इथले टाइपफेस EPUB पेक्षा वेगळे असू शकतात. पुस्तकाच्या आतल्या लिंक इथे चालतात; पुस्तकाबाहेर नेणाऱ्या लिंक बंद आहेत.",
         "proof.preparing": "पुस्तक तयार होत आहे…",
         "proof.empty": "अजून दाखवण्यासारखे काही नाही: या पुस्तकाचा प्रत्येक विभाग रिकामा आहे किंवा पुस्तकातून वगळलेला आहे.",
         "proof.failed": "पुस्तक तयार करता आले नाही. त्रुटी अशी होती: {error}",
-        "proof.frame": "पूर्ण पुस्तक",
-        "proof.linkOff": "ही लिंक पुस्तकाबाहेर नेते, आणि या दृश्यात पुस्तकाबाहेरच्या लिंक बंद आहेत. तुम्ही आहात तिथेच आहात.",
-        "proof.linkBack": "दृश्य पुस्तकाबाहेर गेले, म्हणून पुस्तक पुन्हा पहिल्या पानापासून दाखवले आहे.",
+        "piv.livePages": "{n} पैकी पाने {a}–{b}",
+        "piv.livePage": "{n} पैकी पान {a}",
+        "bv.print": "प्रिंट",
+        "bv.ebook": "ई-बुक",
+        "bv.printTip": "प्रिंटची पाने उलटा (M)",
+        "bv.ebookTip": "संपूर्ण पुस्तक ई-बुकसारखे वाचा (M)",
+        "bv.view": "दृश्य",
+        "bv.smaller": "लहान अक्षरे",
+        "bv.larger": "मोठी अक्षरे",
+        "bv.contents": "अनुक्रमणिका",
+        "bv.contentsTip": "अनुक्रमणिका (C)",
+        "bv.theme": "कागद किंवा मेणबत्ती",
+        "bv.full": "पूर्ण स्क्रीन (F)",
+        "bv.prev": "मागील पान",
+        "bv.next": "पुढील पान",
+        "bv.position": "पुस्तकातील जागा",
+        "bv.openBook": "पुस्तक उघडा",
+        "bv.pagesAria": "उघडलेले पुस्तक. बाणाच्या कळा पाने उलटतात; हाताने उलटण्यासाठी पानाची कड ओढा.",
+        "bv.reader": "ई-बुकच्या रूपातील पुस्तक. बाणाच्या कळा पाने उलटतात; हाताने उलटण्यासाठी टॅप करा किंवा ओढा.",
+        "bv.hintCover": "पुस्तक उघडण्यासाठी मुखपृष्ठावर क्लिक करा, किंवा → दाबा",
+        "bv.hintOpen": "पानाचा कोपरा ओढा, पानाच्या कडेवर क्लिक करा, किंवा ← → वापरा",
+        "bv.coverPos": "मुखपृष्ठ · {n} पान",
+        "bv.coverPosPlural": "मुखपृष्ठ · {n} पाने",
+        "bv.byline": "{title} — {author}",
+        "bv.pp": "{n} पैकी पाने {a}–{b}",
+        "bv.p": "{n} पैकी पान {a}",
+        "bv.pct": "{p}%",
+        "bv.setting": "पाने रचली जात आहेत…",
+        "bv.part": "भाग · {title}",
         "poem.mode": "कविता मोड",
         "poem.alignAria": "कवितेच्या ओळी कशा मांडल्या आहेत",
         "poem.titlePh": "तुमच्या कवितेला नाव द्या",
@@ -92461,6 +92921,9 @@
         "arcp.sendWhy.refused": "मेल सर्व्हरने तो स्वीकारला नाही",
         "arcp.pastH": "या पुस्तकाचे आधीचे ARC",
         "arcp.datesBad": "आजपासून पुढच्या तारखा निवडा; नोंदणी बंद होण्याची तारीख 400 दिवसांच्या आत असावी.",
+        "ir.k.arcCopy": "ही {name} यांच्यासाठी तयार केलेली प्रकाशनापूर्वीची प्रत आहे. तिच्या कॉपीराइट पानावर ती ओळ तशीच राहते.",
+        "ir.k.arcCopyNameless": "ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.",
+        "arcp.arcCopyRefused": "हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.",
         "everych.open": "प्रत्येक प्रकरणाला लावा…",
         "everych.title": "या प्रकरणाची सेटिंग्ज प्रत्येक प्रकरणाला लावा",
         "everych.scope": "प्रत्येक प्रकरण म्हणजे पुस्तकाच्या मुख्य भागातील भाग-विभाजक सोडून प्रत्येक विभाग. एक्सपोर्टमध्ये समाविष्ट नसलेली प्रकरणेही बदलतात. सुरुवातीची पाने आणि शेवटची पाने बदलत नाहीत.",

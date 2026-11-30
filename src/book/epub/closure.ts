@@ -39,7 +39,7 @@ export const EPUB_ROOTS: readonly string[] = ['buildEpubBlob', 'platformFilename
 export const EPUB_SUPPLIED: readonly string[] = ['state', 'toast', 'samplePicsRequire', 'JSZip'];
 
 export const EPUB_CLOSURE: readonly string[] = [
-  '$', 'A11Y_CONFORMS_VALUE', 'APPLE_DISPLAY_OPTIONS', 'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS',
+  '$', 'A11Y_CONFORMS_VALUE', 'APPLE_DISPLAY_OPTIONS', 'ARC_META_PROPERTY', 'ARC_OPF_PREFIX', 'ARC_PUBLIC_ID_RE', 'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS',
   'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_MIN_LARGE',
   'COLOUR_MIN_TEXT', 'COLOUR_PAGE', 'COLOUR_TEXT', 'CONTAINER_BREAK_RE', 'CONTAINER_CLOSE_RE',
   'CONTAINER_KINDS', 'CONTAINER_NOTEDEF_RE', 'CONTAINER_OPEN_RE', 'COVER_BG_TYPES', 'COVER_FONTS',
@@ -57,7 +57,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'WRAP_SPINE_DIRS', 'WRAP_SPINE_SHOW', 'a11yFacts', 'a11yMetaBlock', 'a11yStampConformance',
   'a11ySummaryDefault', 'a11ySummaryText', 'acrossSetsBackdropAside', 'altSaid', 'applyLeadIn', 'auditAccessibility', 'backdropImage',
   'backdropInEffect', 'backdropLayerHtml', 'bodyFaceOf', 'bookColour', 'bookColourNormalize', 'bookColourRules',
-  'bookDirAttr', 'bookHasWholePlate', 'bookLang', 'bookScripts', 'bufToBase64', 'buildBookCss', 'buildEpubBlob',
+  'bookDirAttr', 'bookHasWholePlate', 'bookLang', 'bookLeading', 'bookScripts', 'bufToBase64', 'buildBookCss', 'buildEpubBlob',
   'chapterOpeningHtml', 'clampNum', 'colourContrast', 'colourForDark', 'colourHex', 'colourLum',
   'columnsHanging', 'containerIndent', 'containerKind', 'containerPassThrough', 'containerStanzas',
   'contentBlocksToHtml', 'copyrightPageParas', 'copyrightRightsParas', 'countWords', 'countWordsFresh',
@@ -87,7 +87,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'printNotesAtFootNow', 'printPageEstimate', 'printPictureBookOn', 'printSolidTintCss', 'printTextArea',
   'printTypeCss', 'quoteAttribution', 'quoteAttributionDash', 'redactBarHtml', 'redactBlocks', 'redactCharEm', 'resolvePkgPath',
   'rightsLine', 'rightsModeOf', 'rightsYear', 'sceneEntryAt', 'sceneFigureHtml', 'sceneImageAt',
-  'scriptFontData', 'scriptFontOfl', 'scriptFontsFor', 'sectionHtml', 'sectionLabel', 'sectionProseWords',
+  'scriptFontData', 'scriptFontOfl', 'scriptFontsFor', 'scriptStack', 'sectionHtml', 'sectionLabel', 'sectionProseWords',
   'sectionWords', 'sectionWordsMemo', 'sidewaysGroups', 'sidewaysPrintPages', 'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
   'tableCellShort', 'tableHasHeader', 'tableNumericCols', 'tableParts', 'tableRowCells', 'textsItems',

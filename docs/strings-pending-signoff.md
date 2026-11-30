@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-28 (opening a device book stored by an older build: section 11; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -453,26 +453,24 @@ keys and 32 `auth.*` plus 10 `backup.*` keys in all, most of them long since sig
 are the pending ones. The reports are the list.
 
 Total still waiting: 22 (this task) + 11 + 20 + 21 + 6 + 1 = 81 keys, counting each key once however many languages it has.
-(That total is of 2026-11-12, sections 1 and 2 only. Section 3 below adds 24 keys, section 4 adds 7, section 5 adds 26, section 6 adds 2, section 7 is the two whole Hindi and Marathi packs, section 8 adds 73, section 9 adds 90 and section 10 adds 3. Sets added between those two dates are not listed in this file: for example the 11 shelf-removal keys of 2026-11-20, `BEUK:shelfremove`, are marked as drafts only in `client/index.html`.)
+(That total is of 2026-11-12, sections 1 and 2 only. Section 3 below adds 20 keys (24 until 2026-11-29), section 4 adds 7, section 5 adds 26, section 6 adds 2, section 7 is the two whole Hindi and Marathi packs, section 8 adds 73, section 9 adds 90, section 10 adds 3, section 11 adds 3, section 12 adds 2 (3 until 2026-11-29) and section 13 adds 27. Sets added between those two dates are not listed in this file: for example the 11 shelf-removal keys of 2026-11-20, `BEUK:shelfremove`, are marked as drafts only in `client/index.html`.)
 
-## 3. The export screen: its groups and the proof (24 keys, 2026-11-23; the proof's link words changed 2026-11-24)
+## 3. The export screen: its groups and the proof (20 keys, 2026-11-23; 24 until 2026-11-29)
+
+**2026-11-29:** four of these keys are gone: `proof.note`, `proof.frame`, `proof.linkOff` and `proof.linkBack` were the
+scrolling frame's words, and the book viewer replaced the frame. Their entries, and the notes about them, are removed;
+20 keys remain in this section.
 
 Studio 2.0's export screen offers a proof of the whole book first and puts the formats in six groups
-(`studio/src/export/groups.ts`, `studio/src/export/Proof.tsx`). Its 24 keys are in `client/index.html` `UI_STRINGS`
-(the `BEUK:exportproof` block, `EXPORTPROOF_STRINGS`): 12 `expg.*` keys (each group's name and its one line) and 12 `proof.*` keys.
+(`studio/src/export/groups.ts`, `studio/src/export/Proof.tsx`). Its 20 keys are in `client/index.html` `UI_STRINGS`
+(the `BEUK:exportproof` block, `EXPORTPROOF_STRINGS`): 12 `expg.*` keys (each group's name and its one line) and 8 `proof.*` keys.
 English is the source. The 12 other languages below are drafts written by Claude: not approved, not read by a native speaker.
-
-Changed on 2026-11-24, when the proof's frame was given the studio's own origin (links inside the book work; links that leave it are stopped):
-
-- `proof.note`: its last sentence was "Links are switched off in this view." It now says links inside the book work and links that leave the book are off. All 12 drafts were reworded with it.
-- `proof.linkOff`: it used to say the book was shown again from its first page. It now says the link leaves the book, such links are off, and the reader is where they were. All 12 drafts were written again.
-- `proof.linkBack` is new (all 13 packs): the words for the one case where the book IS shown again from its first page (the frame left the book in a way nothing stopped).
 
 How the drafts were made:
 
 - The one placeholder (`{error}` in `proof.failed`) is kept byte for byte; `studio/test/export-proof-ui.test.tsx` checks it in every language.
 - Words follow the neighbouring 1.0 strings in each language: the shelf, the archive, the box set, beta readers, the submission
-  manuscript, trim size, the print check, and the name of "Standalone HTML" (`exp.htmlH`), which `proof.note` quotes.
+  manuscript, trim size and the print check.
 - The address form follows each language's shelf strings (for example *tú* in Spanish, *vous* in French, *Sie* in German, *u* in Dutch).
 - Quote marks follow each language's 1.0 strings.
 - No exclamation marks anywhere (a test checks it).
@@ -481,8 +479,6 @@ Points worth a look when you read them:
 
 - `expg.ebook` is the same letters as English in **it** and **pl** ("E-book (EPUB)"): the word is the same there.
 - `expg.archive` ("Archive and sharing"): **ru** says "Архив и доступ для читателей" (archive and access for readers), because a bare noun for "sharing" reads oddly there; **es** says "Archivo y compartir".
-- `proof.note` is the one long string. It says what the view is and where it differs from the EPUB (pages, the reader's own contents menu, typefaces) and what links do here. If the English changes, all 12 change.
-- `proof.linkOff` ends "You are still where you were." Each language says this in its own address form (**de** "Sie sind noch an derselben Stelle", **nl** "U bent nog waar u was", **ja** speaks of the place being read).
 - **de** uses the *Sie* form (the shelf strings do; the beta-reader strings in the 1.0 pack use *du*).
 - **ja** and **zh-Hans** call a section セクション / 章节; check them against the word you want for "section" there.
 
@@ -792,24 +788,6 @@ Points worth a look when you read them:
 - **hi** हिन्दी: `पूरी किताब, पहले पेज से आखिरी तक`
 - **mr** मराठी: `पूर्ण पुस्तक, पहिल्या पानापासून शेवटपर्यंत`
 
-### `proof.note`
-
-- **en** (source): This is the page “Standalone HTML” downloads: the EPUB's sections, notes and pictures, in the same order, with the same stylesheet. An e-reader shows them as pages with its own contents menu, and the typefaces here can differ from the EPUB's. Links inside the book work here; links that leave the book are off.
-- **es** Español: `Esta es la página que descarga «HTML independiente»: las secciones, las notas y las imágenes del EPUB, en el mismo orden y con la misma hoja de estilo. Un lector electrónico las muestra en páginas con su propio menú de contenido, y las tipografías de aquí pueden ser distintas de las del EPUB. Los enlaces dentro del libro funcionan aquí; los que salen del libro están desactivados.`
-- **fr** Français: `Voici la page que télécharge « HTML autonome » : les sections, les notes et les images de l'EPUB, dans le même ordre, avec la même feuille de style. Une liseuse les présente en pages avec son propre menu de sommaire, et les polices affichées ici peuvent différer de celles de l'EPUB. Les liens internes au livre fonctionnent ici ; ceux qui sortent du livre sont désactivés.`
-- **de** Deutsch: `Dies ist die Seite, die „Eigenständiges HTML“ herunterlädt: die Abschnitte, Anmerkungen und Bilder des EPUB, in derselben Reihenfolge und mit demselben Stylesheet. Ein E-Reader zeigt sie als Seiten mit eigenem Inhaltsmenü, und die Schriften hier können von denen im EPUB abweichen. Links innerhalb des Buchs funktionieren hier; Links, die aus dem Buch hinausführen, sind abgeschaltet.`
-- **it** Italiano: `Questa è la pagina che «HTML autonomo» scarica: le sezioni, le note e le immagini dell'EPUB, nello stesso ordine e con lo stesso foglio di stile. Un e-reader le mostra in pagine con il suo menu dei contenuti, e i caratteri qui possono essere diversi da quelli dell'EPUB. I link interni al libro qui funzionano; quelli che escono dal libro sono disattivati.`
-- **pt** Português: `Esta é a página que «HTML autónomo» transfere: as secções, as notas e as imagens do EPUB, pela mesma ordem e com a mesma folha de estilo. Um leitor de livros eletrónicos mostra-as em páginas com o seu próprio menu de conteúdos, e os tipos de letra aqui podem ser diferentes dos do EPUB. As ligações dentro do livro funcionam aqui; as que saem do livro estão desligadas.`
-- **nl** Nederlands: `Dit is de pagina die “Zelfstandige HTML” downloadt: de secties, noten en afbeeldingen van de EPUB, in dezelfde volgorde en met hetzelfde stijlblad. Een e-reader toont ze als pagina's met een eigen inhoudsmenu, en de lettertypen hier kunnen afwijken van die in de EPUB. Links binnen het boek werken hier; links die het boek verlaten zijn uitgeschakeld.`
-- **pl** Polski: `To jest strona, którą pobiera „Samodzielny HTML”: sekcje, przypisy i ilustracje z EPUB, w tej samej kolejności i z tym samym arkuszem stylów. Czytnik pokazuje je jako strony z własnym menu spisu treści, a kroje pisma tutaj mogą różnić się od tych w EPUB. Linki wewnątrz książki tutaj działają; linki prowadzące poza książkę są wyłączone.`
-- **ru** Русский: `Это страница, которую скачивает «Автономный HTML»: разделы, примечания и иллюстрации EPUB в том же порядке и с той же таблицей стилей. Читалка показывает их постранично, со своим меню оглавления, а шрифты здесь могут отличаться от шрифтов в EPUB. Ссылки внутри книги здесь работают; ссылки, ведущие за пределы книги, отключены.`
-- **tr** Türkçe: `Bu, “Bağımsız HTML”nin indirdiği sayfadır: EPUB'ın bölümleri, notları ve resimleri, aynı sırayla ve aynı stil sayfasıyla. Bir e-okuyucu bunları kendi içindekiler menüsüyle sayfalar hâlinde gösterir; buradaki yazı tipleri EPUB'dakilerden farklı olabilir. Kitabın içindeki bağlantılar burada çalışır; kitabın dışına çıkan bağlantılar kapalıdır.`
-- **ar** العربية: `هذه هي الصفحة التي ينزّلها «HTML مستقل»: أقسام ملف EPUB وحواشيه وصوره، بالترتيب نفسه وبورقة الأنماط نفسها. يعرضها القارئ الإلكتروني صفحاتٍ مع قائمة محتوياته الخاصة، وقد تختلف الخطوط هنا عن خطوط ملف EPUB. الروابط داخل الكتاب تعمل هنا؛ أما الروابط التي تخرج من الكتاب فمعطّلة.`
-- **ja** 日本語: `これは「単独HTML」がダウンロードするページです。EPUBと同じセクション、注、画像が、同じ順序、同じスタイルシートで並びます。電子書籍リーダーはこれをページに分け、独自の目次メニューを付けます。ここでの書体はEPUBと異なる場合があります。本の中のリンクはここで使えます。本の外へ出るリンクは無効です。`
-- **zh-Hans** 简体中文: `这就是“独立 HTML”下载的页面：EPUB 的各个章节、注释和图片，顺序相同，样式表相同。电子书阅读器会把它们分页显示，并带有自己的目录菜单；这里的字体可能与 EPUB 中的不同。书内的链接在这里可用；通往书外的链接已关闭。`
-- **hi** हिन्दी: `यह वही पेज है जो “Standalone HTML” डाउनलोड करता है: EPUB के सेक्शन, नोट और तस्वीरें, उसी क्रम में, उसी स्टाइलशीट के साथ। ई-रीडर इन्हें अपने विषय-सूची मेन्यू के साथ पेजों के रूप में दिखाता है, और यहाँ के टाइपफ़ेस EPUB वालों से अलग हो सकते हैं। किताब के अंदर के लिंक यहाँ काम करते हैं; किताब से बाहर ले जाने वाले लिंक बंद हैं।`
-- **mr** मराठी: `“Standalone HTML” जे पान डाउनलोड करते तेच हे आहे: EPUB चे विभाग, टीपा आणि चित्रे, त्याच क्रमाने, त्याच स्टाइलशीटसह. ई-रीडर ते स्वतःच्या अनुक्रमणिका मेनूसह पानांच्या रूपात दाखवतो, आणि इथले टाइपफेस EPUB पेक्षा वेगळे असू शकतात. पुस्तकाच्या आतल्या लिंक इथे चालतात; पुस्तकाबाहेर नेणाऱ्या लिंक बंद आहेत.`
-
 ### `proof.preparing`
 
 - **en** (source): Preparing the book…
@@ -863,60 +841,6 @@ Points worth a look when you read them:
 - **zh-Hans** 简体中文: `无法准备这本书。错误：{error}`
 - **hi** हिन्दी: `किताब तैयार नहीं हो सकी। गड़बड़ी यह थी: {error}`
 - **mr** मराठी: `पुस्तक तयार करता आले नाही. त्रुटी अशी होती: {error}`
-
-### `proof.frame`
-
-- **en** (source): The whole book
-- **es** Español: `El libro entero`
-- **fr** Français: `Le livre en entier`
-- **de** Deutsch: `Das ganze Buch`
-- **it** Italiano: `Il libro intero`
-- **pt** Português: `O livro inteiro`
-- **nl** Nederlands: `Het hele boek`
-- **pl** Polski: `Cała książka`
-- **ru** Русский: `Вся книга`
-- **tr** Türkçe: `Kitabın tamamı`
-- **ar** العربية: `الكتاب كاملًا`
-- **ja** 日本語: `本全体`
-- **zh-Hans** 简体中文: `整本书`
-- **hi** हिन्दी: `पूरी किताब`
-- **mr** मराठी: `पूर्ण पुस्तक`
-
-### `proof.linkOff`
-
-- **en** (source): That link leaves the book, and links out of the book are off in this view. You are still where you were.
-- **es** Español: `Ese enlace sale del libro, y en esta vista los enlaces que salen del libro están desactivados. Sigues donde estabas.`
-- **fr** Français: `Ce lien sort du livre, et les liens qui sortent du livre sont désactivés dans cette vue. Vous êtes toujours au même endroit.`
-- **de** Deutsch: `Dieser Link führt aus dem Buch hinaus, und solche Links sind in dieser Ansicht abgeschaltet. Sie sind noch an derselben Stelle.`
-- **it** Italiano: `Quel link esce dal libro, e in questa vista i link che escono dal libro sono disattivati. Sei ancora dove eri.`
-- **pt** Português: `Essa ligação sai do livro, e nesta vista as ligações que saem do livro estão desligadas. Continua onde estava.`
-- **nl** Nederlands: `Die link verlaat het boek, en links die het boek verlaten zijn in deze weergave uitgeschakeld. U bent nog waar u was.`
-- **pl** Polski: `Ten link prowadzi poza książkę, a w tym widoku takie linki są wyłączone. Jesteś nadal w tym samym miejscu.`
-- **ru** Русский: `Эта ссылка ведёт за пределы книги, а такие ссылки в этом виде отключены. Вы остались на том же месте.`
-- **tr** Türkçe: `Bu bağlantı kitabın dışına çıkıyor ve bu görünümde kitabın dışına çıkan bağlantılar kapalıdır. Hâlâ bulunduğunuz yerdesiniz.`
-- **ar** العربية: `هذا الرابط يخرج من الكتاب، والروابط التي تخرج من الكتاب معطّلة في هذا العرض. ما زلت في مكانك.`
-- **ja** 日本語: `このリンクは本の外へ出ます。この表示では本の外へ出るリンクは無効です。読んでいた場所はそのままです。`
-- **zh-Hans** 简体中文: `这个链接通往书外，而此视图中通往书外的链接已关闭。你仍在原来的位置。`
-- **hi** हिन्दी: `यह लिंक किताब से बाहर ले जाता है, और इस व्यू में किताब से बाहर के लिंक बंद हैं। आप वहीं हैं जहाँ थे।`
-- **mr** मराठी: `ही लिंक पुस्तकाबाहेर नेते, आणि या दृश्यात पुस्तकाबाहेरच्या लिंक बंद आहेत. तुम्ही आहात तिथेच आहात.`
-
-### `proof.linkBack`
-
-- **en** (source): The view left the book, so the book is shown again from its first page.
-- **es** Español: `La vista salió del libro, así que el libro se muestra otra vez desde su primera página.`
-- **fr** Français: `La vue a quitté le livre ; le livre est donc affiché de nouveau depuis sa première page.`
-- **de** Deutsch: `Die Ansicht hat das Buch verlassen, deshalb wird das Buch wieder ab der ersten Seite gezeigt.`
-- **it** Italiano: `La vista è uscita dal libro, quindi il libro viene mostrato di nuovo dalla prima pagina.`
-- **pt** Português: `A vista saiu do livro, por isso o livro é mostrado de novo a partir da primeira página.`
-- **nl** Nederlands: `De weergave heeft het boek verlaten, dus het boek wordt opnieuw vanaf de eerste pagina getoond.`
-- **pl** Polski: `Widok opuścił książkę, więc książka jest znów pokazana od pierwszej strony.`
-- **ru** Русский: `Вид ушёл из книги, поэтому книга снова показана с первой страницы.`
-- **tr** Türkçe: `Görünüm kitaptan çıktı; bu yüzden kitap yeniden ilk sayfasından gösteriliyor.`
-- **ar** العربية: `خرج العرض من الكتاب، لذا يُعرض الكتاب من جديد من صفحته الأولى.`
-- **ja** 日本語: `表示が本から離れたため、本を最初のページからもう一度表示しています。`
-- **zh-Hans** 简体中文: `视图离开了这本书，因此这本书从第一页重新显示。`
-- **hi** हिन्दी: `व्यू किताब से बाहर चला गया था, इसलिए किताब फिर से उसके पहले पेज से दिखाई जा रही है।`
-- **mr** मराठी: `दृश्य पुस्तकाबाहेर गेले, म्हणून पुस्तक पुन्हा पहिल्या पानापासून दाखवले आहे.`
 
 ## 4. Poem Mode (7 keys, 2026-11-24)
 
@@ -3252,7 +3176,7 @@ Points worth a look:
 - **ja** 日本語: `今日以降の日付を選んでください。申し込みの締め切りは400日以内にしてください。`
 - **zh-Hans** 简体中文: `请选择今天或以后的日期，报名截止日期须在 400 天之内。`
 
-## 9. ARC reader pages and reader emails (90 keys, 2026-11-27; 4 of them added by the final fix wave)
+## 9. ARC reader pages and reader emails (90 keys, 2026-11-27; 4 of them added by the final fix wave; 4 more on 2026-11-28 for the house style — the code counts 93 draft keys now)
 
 What a reader of an ARC campaign sees (slice 1, `src/arc/strings.ts`): the claim page, the code page, the waiting page,
 the copy page, the Not me / Stop pages, the calm error pages and their footer, and every reader email (the code, the
@@ -3271,6 +3195,19 @@ the code email, ruling C6), `arc.mail.code.for` (the name the code confirms, fin
 `arc.stop.doneCopy` (new), and `arc.stop.done` (changed: its second sentence, "Your copy keeps working.", is now `arc.stop.doneCopy`, shown only to a
 reader whose copy still opens, ruling C7; each draft was split at the same sentence). All are Claude's English and
 Claude's drafts, unsigned like the rest.
+
+**House style (2026-11-28), new drafts in this section:** the reader emails were redrawn in the founding-reader
+invitation's look (V: the code email had "3 urls … just pasted all over"). The HTML now shows no URL: the code page and
+the copy are one button each, and Not me / Stop are linked words. Four new keys, all Claude's English and Claude's
+drafts, unsigned like the rest: `arc.mail.kicker` (the small line above the book's title), `arc.mail.by` (the line under
+it, left out when the book names no author), `arc.mail.copy.button` (ready and approved) and `arc.mail.code.button`
+(the code email; each draft repeats that language's `arc.code.title`, the title of the page the button opens). The
+kicker reuses each language's book-copy word below. **`arc.mail.by`**: **pl** is `{author}` alone (a Polish byline
+names the author bare; *Autor:* would mark a gender), **ru** *Автор: {author}* as `arc.mail.ready.lead` already writes
+it, **tr** *Yazan: {author}* (no suffix), **de** *von {author}* (the dative rule), **ar** *بقلم*, **hi** *{author} द्वारा
+लिखित*, **mr** *लेखन: {author}* (no gender either way), **ja** and **zh-Hans** *{author} 著*. No new key for the footer's
+link words: they are `arc.notMe.title` and `arc.stop.title`, the titles of the pages they open. The code panel's
+label is `arc.code.label` (the code page's field label). The plain-text part is unchanged and keeps every URL.
 
 **Not translated, on purpose (6 keys, English in every language):**
 
@@ -3465,6 +3402,60 @@ Points worth a look:
 - **ja** 日本語: `献本はこちら：{url}`
 - **zh-Hans** 简体中文: `你的预发本：{url}`
 
+### `arc.mail.kicker`
+
+- **en** (source, Claude's — house style, 2026-11-28): Advance copy
+- **es** Español: `Ejemplar anticipado`
+- **fr** Français: `Exemplaire en avant-première`
+- **de** Deutsch: `Vorab-Exemplar`
+- **it** Italiano: `Copia in anteprima`
+- **pt** Português: `Exemplar antecipado`
+- **nl** Nederlands: `Voorpublicatie-exemplaar`
+- **pl** Polski: `Egzemplarz przedpremierowy`
+- **ru** Русский: `Сигнальный экземпляр`
+- **tr** Türkçe: `Ön okuma kopyası`
+- **ar** العربية: `نسخة مسبقة`
+- **hi** हिन्दी: `रिलीज़ से पहले की प्रति`
+- **mr** मराठी: `प्रकाशनापूर्वीची प्रत`
+- **ja** 日本語: `献本`
+- **zh-Hans** 简体中文: `预发本`
+
+### `arc.mail.by`
+
+- **en** (source, Claude's — house style, 2026-11-28): by {author}
+- **es** Español: `de {author}`
+- **fr** Français: `par {author}`
+- **de** Deutsch: `von {author}`
+- **it** Italiano: `di {author}`
+- **pt** Português: `de {author}`
+- **nl** Nederlands: `door {author}`
+- **pl** Polski: `{author}`
+- **ru** Русский: `Автор: {author}`
+- **tr** Türkçe: `Yazan: {author}`
+- **ar** العربية: `بقلم {author}`
+- **hi** हिन्दी: `{author} द्वारा लिखित`
+- **mr** मराठी: `लेखन: {author}`
+- **ja** 日本語: `{author} 著`
+- **zh-Hans** 简体中文: `{author} 著`
+
+### `arc.mail.copy.button`
+
+- **en** (source, Claude's — house style, 2026-11-28): Open your copy
+- **es** Español: `Abre tu ejemplar`
+- **fr** Français: `Ouvrez votre exemplaire`
+- **de** Deutsch: `Ihr Exemplar öffnen`
+- **it** Italiano: `Apri la tua copia`
+- **pt** Português: `Abra o seu exemplar`
+- **nl** Nederlands: `Open uw exemplaar`
+- **pl** Polski: `Otwórz swój egzemplarz`
+- **ru** Русский: `Открыть экземпляр`
+- **tr** Türkçe: `Kopyanızı açın`
+- **ar** العربية: `افتح نسختك`
+- **hi** हिन्दी: `अपनी प्रति खोलें`
+- **mr** मराठी: `तुमची प्रत उघडा`
+- **ja** 日本語: `献本を開く`
+- **zh-Hans** 简体中文: `打开你的预发本`
+
 ### `arc.theAuthor`
 
 - **en** (source, fixed by the plan/spec): the author
@@ -3554,6 +3545,24 @@ Points worth a look:
 - **mr** मराठी: `किंवा तो या पानावर टाका: {url}`
 - **ja** 日本語: `このページで入力することもできます：{url}`
 - **zh-Hans** 简体中文: `也可以在这个页面上输入：{url}`
+
+### `arc.mail.code.button`
+
+- **en** (source, Claude's — house style, 2026-11-28): Enter your code
+- **es** Español: `Escribe tu código`
+- **fr** Français: `Saisissez votre code`
+- **de** Deutsch: `Code eingeben`
+- **it** Italiano: `Inserisci il tuo codice`
+- **pt** Português: `Introduza o seu código`
+- **nl** Nederlands: `Vul uw code in`
+- **pl** Polski: `Wpisz kod`
+- **ru** Русский: `Введите код`
+- **tr** Türkçe: `Kodunuzu girin`
+- **ar** العربية: `أدخل رمزك`
+- **hi** हिन्दी: `अपना कोड डालें`
+- **mr** मराठी: `तुमचा कोड टाका`
+- **ja** 日本語: `確認コードを入力`
+- **zh-Hans** 简体中文: `输入验证码`
 
 ### `arc.mail.code.for`
 
@@ -5077,7 +5086,688 @@ Points worth a look:
 - **hi** हिन्दी: `यह तस्वीर दोनों पेजों पर {ppi} पिक्सेल प्रति इंच देती है; यह धुँधली छप सकती है।`
 - **mr** मराठी: `हे चित्र दोन्ही पानांवर {ppi} पिक्सेल प्रति इंच देते; ते धूसर छापले जाऊ शकते.`
 
-## 11. Opening a device book stored by an older build (13 keys, 2026-11-28)
+## 11. An imported advance review copy (3 keys, 2026-11-28)
+
+An ARC copy Beuk stamped for one reader can be imported back into Beuk; it now stays an ARC copy (design
+`docs/superpowers/specs/2026-11-28-arc-copy-import-design.md`, V's option "B"; `client/index.html` `BEUK:arccopy`). Its 3 keys
+sit in `client/index.html` `UI_STRINGS`: the `BEUK:arccopystrings` block (`ARCCOPY_STRINGS`, English and the 12 packs beside
+it, right after the `BEUK:arc` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, in English key order after
+`arcp.datesBad`. **English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude
+by hand: not approved, not read by a native speaker.** No translation service or API was called.
+
+What each one is:
+
+- `ir.k.arcCopy`: the import report's line, in its "book" part, when the file is an ARC copy and a line in it names the
+  reader. `{name}` is the reader's name as the stamp gave it (the stamp itself is English in every language, ARC ruling F16).
+  The sentence is the design's, word for word.
+- `ir.k.arcCopyNameless`: the same line when the package names a reader (its id) but no line in the file says who: the
+  writer deleted the stamp line by hand before exporting (controller ruling 2: its own key).
+- `arcp.arcCopyRefused`: the ARC panel's answer when the author starts an ARC for a book that is itself an imported ARC copy
+  (the server refuses it with the code `book-is-arc-copy`, `src/arc/campaigns.ts`; the reader copies could not be stamped).
+  The English is the controller's example sentence, word for word.
+
+How the drafts were made:
+
+- "Advance review copy" is each pack's own word for one ARC copy, the singular of its `arcp.secH`: *ejemplar anticipado*,
+  *exemplaire en avant-première*, *Vorab-Exemplar*, *copia in anteprima*, *exemplar antecipado*, *voorpublicatie-exemplaar*,
+  *egzemplarz przedpremierowy*, *сигнальный экземпляр*, *ön okuma kopyası*, *نسخة مسبقة للقرّاء*, *発売前の献本*, *预发本*,
+  hi *रिलीज़ से पहले की प्रति*, mr *प्रकाशनापूर्वीची प्रत*.
+- "Copyright page" is each pack's `import.type.copyright` (*página de créditos*, *page de copyright*, *Impressum*, *pagina del
+  copyright*, *página de direitos*, *copyrightpagina*, *strona redakcyjna*, *страница с выходными данными*, *telif sayfası*,
+  *صفحة حقوق النشر*, ja *著作権ページ* (the pack's label is *奥付・著作権ページ*; the shorter form reads better in a sentence),
+  *版权页*, hi *कॉपीराइट पेज*, mr *कॉपीराइट पान*).
+- `{name}` byte for byte, nothing added; address form as each pack (no direct address is needed in these three).
+- **pl** puts `{name}` after a colon (*przygotowany dla: {name}*) and **ru** names it as the recipient after a colon
+  (*получатель: {name}*), so the name stays in the nominative, as section 8's confirms do. **tr** uses *{name} için*, which takes
+  any name without a suffix. **mr** uses the respectful *{name} यांच्यासाठी*.
+
+Points worth a look:
+
+- **de** says *Sein Impressum behält diese Zeile*: the pack's word for the copyright page is *Impressum*.
+- **ja** omits さん after `{name}` (the name is the reader's as the stamp gave it).
+- **ar** says *أُعدّت من أجل {name}* rather than attaching *لـ* to a name that may be in Latin letters.
+- `arcp.arcCopyRefused`: **es** *ya es* ("is already"), **it** *già di per sé*, **pt** *ele próprio*, **pl** and **ru** repeat the
+  noun instead of "as one" (*jako egzemplarza przedpremierowego*, *как сигнальный экземпляр*), **hi** and **mr** say "as such a
+  copy" (*वैसी प्रति के रूप में*, *तशी प्रत म्हणून*).
+
+### `ir.k.arcCopy`
+
+- **en** (source, the design's): This is an advance review copy, prepared for {name}. Its copyright page keeps that line.
+- **es** Español: `Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.`
+- **fr** Français: `Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.`
+- **de** Deutsch: `Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.`
+- **it** Italiano: `Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.`
+- **pt** Português: `Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.`
+- **nl** Nederlands: `Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.`
+- **pl** Polski: `To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.`
+- **ru** Русский: `Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.`
+- **tr** Türkçe: `Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.`
+- **ar** العربية: `هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.`
+- **ja** 日本語: `これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。`
+- **zh-Hans** 简体中文: `这是为 {name} 准备的预发本。它的版权页保留了这一行。`
+
+### `ir.k.arcCopyNameless`
+
+- **en** (source, Claude's): This is an advance review copy, but no line in it says who it was prepared for.
+- **es** Español: `Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.`
+- **fr** Français: `Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.`
+- **de** Deutsch: `Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.`
+- **it** Italiano: `Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.`
+- **pt** Português: `Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.`
+- **nl** Nederlands: `Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.`
+- **pl** Polski: `To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.`
+- **ru** Русский: `Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.`
+- **tr** Türkçe: `Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.`
+- **ar** العربية: `هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.`
+- **ja** 日本語: `これは発売前の献本ですが、誰のために用意されたかを示す行がありません。`
+- **zh-Hans** 简体中文: `这是一本预发本，但其中没有哪一行写明它是为谁准备的。`
+
+### `arcp.arcCopyRefused`
+
+- **en** (source, the controller's): This book is itself an advance review copy, so it can't be sent out as one.
+- **es** Español: `Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno.`
+- **fr** Français: `Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel.`
+- **de** Deutsch: `Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden.`
+- **it** Italiano: `Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale.`
+- **pt** Português: `Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal.`
+- **nl** Nederlands: `Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd.`
+- **pl** Polski: `Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego.`
+- **ru** Русский: `Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя.`
+- **tr** Türkçe: `Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez.`
+- **ar** العربية: `هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة.`
+- **ja** 日本語: `この本はそれ自体が発売前の献本なので、献本として送ることはできません。`
+- **zh-Hans** 简体中文: `这本书本身就是预发本，所以不能作为预发本发出。`
+
+### Hindi and Marathi (6 strings, 2026-11-28)
+
+**All 6 are UNSIGNED drafts; none is approved.** Drafted by Claude by hand, with `docs/ui-hi-mr-glossary.md`'s register and the
+neighbouring hi/mr strings (no translation service or API was called): Hindi with आप where an address is needed, Marathi with
+तुम्ही, no nukta in Marathi, `{name}` byte for byte.
+
+#### `ir.k.arcCopy`
+
+- **en** (source): This is an advance review copy, prepared for {name}. Its copyright page keeps that line.
+- **hi** हिन्दी: `यह {name} के लिए तैयार की गई रिलीज़ से पहले की प्रति है। इसके कॉपीराइट पेज पर वह पंक्ति बनी रहती है।`
+- **mr** मराठी: `ही {name} यांच्यासाठी तयार केलेली प्रकाशनापूर्वीची प्रत आहे. तिच्या कॉपीराइट पानावर ती ओळ तशीच राहते.`
+
+#### `ir.k.arcCopyNameless`
+
+- **en** (source): This is an advance review copy, but no line in it says who it was prepared for.
+- **hi** हिन्दी: `यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।`
+- **mr** मराठी: `ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.`
+
+#### `arcp.arcCopyRefused`
+
+- **en** (source): This book is itself an advance review copy, so it can't be sent out as one.
+- **hi** हिन्दी: `यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।`
+- **mr** मराठी: `हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.`
+
+## 12. The keys in "See the whole book first" (2 keys, 2026-11-28; 3 until 2026-11-29)
+
+**2026-11-29:** `proof.progress` (the frame's progress bar) is gone with the frame; its entry is removed. The
+two `piv.live*` keys remain.
+
+Keyboard reading in the two views under Export → "See the whole book first" (V's "go", 2026-11-28; `client/index.html`
+`BEUK:proofkeys`). Its 2 keys sit in `client/index.html` `UI_STRINGS`: the
+`BEUK:proofkeys` block (`PROOFKEYS_STRINGS`, English and the 12 packs beside it, right after the `BEUK:exportproof`
+block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `proof.failed`. **English is Claude's (the first
+from the brief, "Pages {a}–{b} of {n}"; the other Claude's own), for V to confirm in the PR. All 14 other languages
+below are drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API
+was called.
+
+What each one is:
+
+- `piv.livePages`: what the Print Interior View says to a screen reader (a polite live region, `#pivLive`) when a spread
+  of two pages is turned to, by a key or by its Previous/Next buttons. `{a}` and `{b}` are the spread's two page numbers,
+  `{n}` the number of the book's last page. Never shown on screen.
+- `piv.livePage`: the same for a spread of one page (the first page, and a last page alone): the brief's one string
+  would have said "Pages 1–1".
+How the drafts were made:
+
+- `{a}`, `{b}` and `{n}` byte for byte, each once; the en dash as in each pack's `piv.pagesRange`, whose word for "pages"
+  each draft reuses (with `piv.pageOne`'s for one page), and each pack's "of" from its `piv.spreadOf` (de, es, fr, it,
+  nl, pl, pt, ru, ar, hi, mr). **tr**, **ja** and **zh-Hans** follow their own `piv.spreadOf` shapes ("{a} / {b}",
+  "{a} / {b}", "共") rather than a word for "of".
+Points worth a look:
+
+- **ar** `piv.livePage` says *الصفحة* (the page) where `piv.pageOne` says *صفحة* (a page): with "of {n}" the definite
+  form reads better. The native reader decides.
+- **ja** repeats ページ ("{a}–{b} ページ / 全 {n} ページ"); a shorter "{a}–{b} / {n} ページ" is possible.
+
+### `piv.livePages`
+
+- **en** (source, the brief's): Pages {a}–{b} of {n}
+- **es** Español: `Páginas {a}–{b} de {n}`
+- **fr** Français: `Pages {a}–{b} sur {n}`
+- **de** Deutsch: `Seiten {a}–{b} von {n}`
+- **it** Italiano: `Pagine {a}–{b} di {n}`
+- **pt** Português: `Páginas {a}–{b} de {n}`
+- **nl** Nederlands: `Pagina's {a}–{b} van {n}`
+- **pl** Polski: `Strony {a}–{b} z {n}`
+- **ru** Русский: `Страницы {a}–{b} из {n}`
+- **tr** Türkçe: `Sayfa {a}–{b} / {n}`
+- **ar** العربية: `الصفحات {a}–{b} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}–{b}`
+- **mr** मराठी: `{n} पैकी पाने {a}–{b}`
+- **ja** 日本語: `{a}–{b} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a}–{b} 页，共 {n} 页`
+
+### `piv.livePage`
+
+- **en** (source, Claude's): Page {a} of {n}
+- **es** Español: `Página {a} de {n}`
+- **fr** Français: `Page {a} sur {n}`
+- **de** Deutsch: `Seite {a} von {n}`
+- **it** Italiano: `Pagina {a} di {n}`
+- **pt** Português: `Página {a} de {n}`
+- **nl** Nederlands: `Pagina {a} van {n}`
+- **pl** Polski: `Strona {a} z {n}`
+- **ru** Русский: `Страница {a} из {n}`
+- **tr** Türkçe: `Sayfa {a} / {n}`
+- **ar** العربية: `الصفحة {a} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}`
+- **mr** मराठी: `{n} पैकी पान {a}`
+- **ja** 日本語: `{a} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a} 页，共 {n} 页`
+
+## 13. The book viewer (27 keys, 2026-11-29)
+
+The book viewer under Export → "See the whole book first" (`studio/src/viewer/viewer.ts`; the prototype V accepted on
+2026-11-28). Its 27 keys sit in `client/index.html` `UI_STRINGS`: the `BEUK:bookviewer` block (`BOOKVIEWER_STRINGS`,
+English and the 12 packs beside it, right after the `BEUK:proofkeys` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr`
+block, after `piv.livePage` (until 2026-11-29 after `proof.progress`, since removed). **English is Claude's (most of it the prototype's own words), for V to confirm in the PR.
+All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
+translation service or API was called. The section number may change when another branch's section 13 merges first.
+`bv.coverPos` / `bv.coverPosPlural` are one count (1.0's "Plural" twin); languages with more plural forms (pl, ru, ar)
+carry only the two here, a known gap.
+
+### `bv.print`
+
+- **en** (source, Claude's): Print
+- **es** Español: `Impresión`
+- **fr** Français: `Impression`
+- **de** Deutsch: `Druck`
+- **it** Italiano: `Stampa`
+- **pt** Português: `Impressão`
+- **nl** Nederlands: `Druk`
+- **pl** Polski: `Druk`
+- **ru** Русский: `Печать`
+- **tr** Türkçe: `Baskı`
+- **ar** العربية: `الطباعة`
+- **hi** हिन्दी: `प्रिंट`
+- **mr** मराठी: `प्रिंट`
+- **ja** 日本語: `印刷`
+- **zh-Hans** 简体中文: `印刷`
+
+### `bv.ebook`
+
+- **en** (source, Claude's): E-book
+- **es** Español: `Libro electrónico`
+- **fr** Français: `Livre numérique`
+- **de** Deutsch: `E-Book`
+- **it** Italiano: `E-book`
+- **pt** Português: `Livro eletrónico`
+- **nl** Nederlands: `E-boek`
+- **pl** Polski: `E-book`
+- **ru** Русский: `Электронная книга`
+- **tr** Türkçe: `E-kitap`
+- **ar** العربية: `الكتاب الإلكتروني`
+- **hi** हिन्दी: `ई-बुक`
+- **mr** मराठी: `ई-बुक`
+- **ja** 日本語: `電子書籍`
+- **zh-Hans** 简体中文: `电子书`
+
+### `bv.printTip`
+
+- **en** (source, Claude's): Turn the print pages (M)
+- **es** Español: `Pasar las páginas impresas (M)`
+- **fr** Français: `Tourner les pages imprimées (M)`
+- **de** Deutsch: `Die Druckseiten umblättern (M)`
+- **it** Italiano: `Sfogliare le pagine di stampa (M)`
+- **pt** Português: `Folhear as páginas impressas (M)`
+- **nl** Nederlands: `De drukpagina’s omslaan (M)`
+- **pl** Polski: `Przewracanie stron druku (M)`
+- **ru** Русский: `Листать страницы печати (M)`
+- **tr** Türkçe: `Baskı sayfalarını çevir (M)`
+- **ar** العربية: `تقليب صفحات الطباعة (M)`
+- **hi** हिन्दी: `प्रिंट के पेज पलटें (M)`
+- **mr** मराठी: `प्रिंटची पाने उलटा (M)`
+- **ja** 日本語: `印刷ページをめくる (M)`
+- **zh-Hans** 简体中文: `翻阅印刷页面 (M)`
+
+### `bv.ebookTip`
+
+- **en** (source, Claude's): Read the whole book as an e-book (M)
+- **es** Español: `Leer el libro entero como libro electrónico (M)`
+- **fr** Français: `Lire tout le livre en livre numérique (M)`
+- **de** Deutsch: `Das ganze Buch als E-Book lesen (M)`
+- **it** Italiano: `Leggere tutto il libro come e-book (M)`
+- **pt** Português: `Ler o livro inteiro como livro eletrónico (M)`
+- **nl** Nederlands: `Het hele boek als e-boek lezen (M)`
+- **pl** Polski: `Czytanie całej książki jako e-booka (M)`
+- **ru** Русский: `Читать всю книгу как электронную (M)`
+- **tr** Türkçe: `Kitabın tamamını e-kitap olarak oku (M)`
+- **ar** العربية: `قراءة الكتاب كله كتابًا إلكترونيًا (M)`
+- **hi** हिन्दी: `पूरी किताब ई-बुक की तरह पढ़ें (M)`
+- **mr** मराठी: `संपूर्ण पुस्तक ई-बुकसारखे वाचा (M)`
+- **ja** 日本語: `本全体を電子書籍として読む (M)`
+- **zh-Hans** 简体中文: `以电子书阅读整本书 (M)`
+
+### `bv.view`
+
+- **en** (source, Claude's): View
+- **es** Español: `Vista`
+- **fr** Français: `Affichage`
+- **de** Deutsch: `Ansicht`
+- **it** Italiano: `Vista`
+- **pt** Português: `Vista`
+- **nl** Nederlands: `Weergave`
+- **pl** Polski: `Widok`
+- **ru** Русский: `Вид`
+- **tr** Türkçe: `Görünüm`
+- **ar** العربية: `العرض`
+- **hi** हिन्दी: `व्यू`
+- **mr** मराठी: `दृश्य`
+- **ja** 日本語: `表示`
+- **zh-Hans** 简体中文: `视图`
+
+### `bv.smaller`
+
+- **en** (source, Claude's): Smaller type
+- **es** Español: `Letra más pequeña`
+- **fr** Français: `Texte plus petit`
+- **de** Deutsch: `Kleinere Schrift`
+- **it** Italiano: `Testo più piccolo`
+- **pt** Português: `Letra mais pequena`
+- **nl** Nederlands: `Kleinere letter`
+- **pl** Polski: `Mniejsze litery`
+- **ru** Русский: `Мельче`
+- **tr** Türkçe: `Daha küçük yazı`
+- **ar** العربية: `خط أصغر`
+- **hi** हिन्दी: `छोटे अक्षर`
+- **mr** मराठी: `लहान अक्षरे`
+- **ja** 日本語: `文字を小さく`
+- **zh-Hans** 简体中文: `字号缩小`
+
+### `bv.larger`
+
+- **en** (source, Claude's): Larger type
+- **es** Español: `Letra más grande`
+- **fr** Français: `Texte plus grand`
+- **de** Deutsch: `Größere Schrift`
+- **it** Italiano: `Testo più grande`
+- **pt** Português: `Letra maior`
+- **nl** Nederlands: `Grotere letter`
+- **pl** Polski: `Większe litery`
+- **ru** Русский: `Крупнее`
+- **tr** Türkçe: `Daha büyük yazı`
+- **ar** العربية: `خط أكبر`
+- **hi** हिन्दी: `बड़े अक्षर`
+- **mr** मराठी: `मोठी अक्षरे`
+- **ja** 日本語: `文字を大きく`
+- **zh-Hans** 简体中文: `字号放大`
+
+### `bv.contents`
+
+- **en** (source, Claude's): Contents
+- **es** Español: `Índice`
+- **fr** Français: `Table des matières`
+- **de** Deutsch: `Inhalt`
+- **it** Italiano: `Indice`
+- **pt** Português: `Índice`
+- **nl** Nederlands: `Inhoud`
+- **pl** Polski: `Spis treści`
+- **ru** Русский: `Содержание`
+- **tr** Türkçe: `İçindekiler`
+- **ar** العربية: `المحتويات`
+- **hi** हिन्दी: `विषय-सूची`
+- **mr** मराठी: `अनुक्रमणिका`
+- **ja** 日本語: `目次`
+- **zh-Hans** 简体中文: `目录`
+
+### `bv.contentsTip`
+
+- **en** (source, Claude's): Contents (C)
+- **es** Español: `Índice (C)`
+- **fr** Français: `Table des matières (C)`
+- **de** Deutsch: `Inhalt (C)`
+- **it** Italiano: `Indice (C)`
+- **pt** Português: `Índice (C)`
+- **nl** Nederlands: `Inhoud (C)`
+- **pl** Polski: `Spis treści (C)`
+- **ru** Русский: `Содержание (C)`
+- **tr** Türkçe: `İçindekiler (C)`
+- **ar** العربية: `المحتويات (C)`
+- **hi** हिन्दी: `विषय-सूची (C)`
+- **mr** मराठी: `अनुक्रमणिका (C)`
+- **ja** 日本語: `目次 (C)`
+- **zh-Hans** 简体中文: `目录 (C)`
+
+### `bv.theme`
+
+- **en** (source, Claude's): Paper or Candlelight
+- **es** Español: `Papel o Luz de vela`
+- **fr** Français: `Papier ou Chandelle`
+- **de** Deutsch: `Papier oder Kerzenlicht`
+- **it** Italiano: `Carta o Lume di candela`
+- **pt** Português: `Papel ou Luz de vela`
+- **nl** Nederlands: `Papier of Kaarslicht`
+- **pl** Polski: `Papier lub Blask świec`
+- **ru** Русский: `Бумага или При свечах`
+- **tr** Türkçe: `Kâğıt ya da Mum ışığı`
+- **ar** العربية: `الورق أو ضوء الشموع`
+- **hi** हिन्दी: `कागज़ या मोमबत्ती की रोशनी`
+- **mr** मराठी: `कागद किंवा मेणबत्ती`
+- **ja** 日本語: `ペーパーまたはキャンドルライト`
+- **zh-Hans** 简体中文: `纸面或烛光`
+
+### `bv.full`
+
+- **en** (source, Claude's): Full screen (F)
+- **es** Español: `Pantalla completa (F)`
+- **fr** Français: `Plein écran (F)`
+- **de** Deutsch: `Vollbild (F)`
+- **it** Italiano: `Schermo intero (F)`
+- **pt** Português: `Ecrã inteiro (F)`
+- **nl** Nederlands: `Volledig scherm (F)`
+- **pl** Polski: `Pełny ekran (F)`
+- **ru** Русский: `Во весь экран (F)`
+- **tr** Türkçe: `Tam ekran (F)`
+- **ar** العربية: `ملء الشاشة (F)`
+- **hi** हिन्दी: `पूरी स्क्रीन (F)`
+- **mr** मराठी: `पूर्ण स्क्रीन (F)`
+- **ja** 日本語: `全画面表示 (F)`
+- **zh-Hans** 简体中文: `全屏 (F)`
+
+### `bv.prev`
+
+- **en** (source, Claude's): Previous page
+- **es** Español: `Página anterior`
+- **fr** Français: `Page précédente`
+- **de** Deutsch: `Vorige Seite`
+- **it** Italiano: `Pagina precedente`
+- **pt** Português: `Página anterior`
+- **nl** Nederlands: `Vorige pagina`
+- **pl** Polski: `Poprzednia strona`
+- **ru** Русский: `Предыдущая страница`
+- **tr** Türkçe: `Önceki sayfa`
+- **ar** العربية: `الصفحة السابقة`
+- **hi** हिन्दी: `पिछला पेज`
+- **mr** मराठी: `मागील पान`
+- **ja** 日本語: `前のページ`
+- **zh-Hans** 简体中文: `上一页`
+
+### `bv.next`
+
+- **en** (source, Claude's): Next page
+- **es** Español: `Página siguiente`
+- **fr** Français: `Page suivante`
+- **de** Deutsch: `Nächste Seite`
+- **it** Italiano: `Pagina successiva`
+- **pt** Português: `Página seguinte`
+- **nl** Nederlands: `Volgende pagina`
+- **pl** Polski: `Następna strona`
+- **ru** Русский: `Следующая страница`
+- **tr** Türkçe: `Sonraki sayfa`
+- **ar** العربية: `الصفحة التالية`
+- **hi** हिन्दी: `अगला पेज`
+- **mr** मराठी: `पुढील पान`
+- **ja** 日本語: `次のページ`
+- **zh-Hans** 简体中文: `下一页`
+
+### `bv.position`
+
+- **en** (source, Claude's): Position in the book
+- **es** Español: `Posición en el libro`
+- **fr** Français: `Position dans le livre`
+- **de** Deutsch: `Stelle im Buch`
+- **it** Italiano: `Posizione nel libro`
+- **pt** Português: `Posição no livro`
+- **nl** Nederlands: `Plaats in het boek`
+- **pl** Polski: `Miejsce w książce`
+- **ru** Русский: `Место в книге`
+- **tr** Türkçe: `Kitaptaki yer`
+- **ar** العربية: `الموضع في الكتاب`
+- **hi** हिन्दी: `किताब में जगह`
+- **mr** मराठी: `पुस्तकातील जागा`
+- **ja** 日本語: `本の中の位置`
+- **zh-Hans** 简体中文: `在书中的位置`
+
+### `bv.openBook`
+
+- **en** (source, Claude's): Open the book
+- **es** Español: `Abrir el libro`
+- **fr** Français: `Ouvrir le livre`
+- **de** Deutsch: `Das Buch öffnen`
+- **it** Italiano: `Apri il libro`
+- **pt** Português: `Abrir o livro`
+- **nl** Nederlands: `Het boek openen`
+- **pl** Polski: `Otwórz książkę`
+- **ru** Русский: `Открыть книгу`
+- **tr** Türkçe: `Kitabı aç`
+- **ar** العربية: `افتح الكتاب`
+- **hi** हिन्दी: `किताब खोलें`
+- **mr** मराठी: `पुस्तक उघडा`
+- **ja** 日本語: `本を開く`
+- **zh-Hans** 简体中文: `打开书`
+
+### `bv.pagesAria`
+
+- **en** (source, Claude's): The open book. The arrow keys turn the pages; drag a page edge to turn it by hand.
+- **es** Español: `El libro abierto. Las flechas pasan las páginas; arrastra el borde de una página para pasarla a mano.`
+- **fr** Français: `Le livre ouvert. Les flèches tournent les pages ; faites glisser le bord d’une page pour la tourner à la main.`
+- **de** Deutsch: `Das offene Buch. Die Pfeiltasten blättern um; ziehen Sie eine Seitenkante, um von Hand umzublättern.`
+- **it** Italiano: `Il libro aperto. Le frecce girano le pagine; trascina il bordo di una pagina per girarla a mano.`
+- **pt** Português: `O livro aberto. As setas viram as páginas; arraste a margem de uma página para a virar à mão.`
+- **nl** Nederlands: `Het open boek. De pijltjestoetsen slaan de pagina’s om; sleep een paginarand om met de hand om te slaan.`
+- **pl** Polski: `Otwarta książka. Strzałki przewracają strony; przeciągnij brzeg strony, aby przewrócić ją ręcznie.`
+- **ru** Русский: `Открытая книга. Стрелки листают страницы; потяните за край страницы, чтобы перевернуть её рукой.`
+- **tr** Türkçe: `Açık kitap. Ok tuşları sayfaları çevirir; elle çevirmek için bir sayfa kenarını sürükleyin.`
+- **ar** العربية: `الكتاب مفتوحًا. مفاتيح الأسهم تقلّب الصفحات؛ اسحب حافة صفحة لتقلبها بيدك.`
+- **hi** हिन्दी: `खुली किताब। तीर वाली कुंजियाँ पेज पलटती हैं; हाथ से पलटने के लिए पेज का किनारा खींचें।`
+- **mr** मराठी: `उघडलेले पुस्तक. बाणाच्या कळा पाने उलटतात; हाताने उलटण्यासाठी पानाची कड ओढा.`
+- **ja** 日本語: `開いた本。矢印キーでページをめくります。ページの端をドラッグすると手でめくれます。`
+- **zh-Hans** 简体中文: `打开的书。方向键翻页；拖动页边可用手翻页。`
+
+### `bv.reader`
+
+- **en** (source, Claude's): The book as an e-book. The arrow keys turn the pages; tap or drag to turn them by hand.
+- **es** Español: `El libro como libro electrónico. Las flechas pasan las páginas; toca o arrastra para pasarlas a mano.`
+- **fr** Français: `Le livre en livre numérique. Les flèches tournent les pages ; touchez ou faites glisser pour les tourner à la main.`
+- **de** Deutsch: `Das Buch als E-Book. Die Pfeiltasten blättern um; tippen oder ziehen Sie, um von Hand umzublättern.`
+- **it** Italiano: `Il libro come e-book. Le frecce girano le pagine; tocca o trascina per girarle a mano.`
+- **pt** Português: `O livro como livro eletrónico. As setas viram as páginas; toque ou arraste para as virar à mão.`
+- **nl** Nederlands: `Het boek als e-boek. De pijltjestoetsen slaan de pagina’s om; tik of sleep om met de hand om te slaan.`
+- **pl** Polski: `Książka jako e-book. Strzałki przewracają strony; dotknij lub przeciągnij, aby przewrócić je ręcznie.`
+- **ru** Русский: `Книга как электронная. Стрелки листают страницы; коснитесь или потяните, чтобы листать рукой.`
+- **tr** Türkçe: `E-kitap olarak kitap. Ok tuşları sayfaları çevirir; elle çevirmek için dokunun ya da sürükleyin.`
+- **ar** العربية: `الكتاب كتابًا إلكترونيًا. مفاتيح الأسهم تقلّب الصفحات؛ انقر أو اسحب لتقلبها بيدك.`
+- **hi** हिन्दी: `ई-बुक के रूप में किताब। तीर वाली कुंजियाँ पेज पलटती हैं; हाथ से पलटने के लिए टैप करें या खींचें।`
+- **mr** मराठी: `ई-बुकच्या रूपातील पुस्तक. बाणाच्या कळा पाने उलटतात; हाताने उलटण्यासाठी टॅप करा किंवा ओढा.`
+- **ja** 日本語: `電子書籍としての本。矢印キーでページをめくります。タップまたはドラッグで手でめくれます。`
+- **zh-Hans** 简体中文: `电子书形式的书。方向键翻页；点按或拖动可用手翻页。`
+
+### `bv.hintCover`
+
+- **en** (source, Claude's): Click the cover, or press →, to open the book
+- **es** Español: `Haz clic en la cubierta, o pulsa →, para abrir el libro`
+- **fr** Français: `Cliquez sur la couverture, ou appuyez sur →, pour ouvrir le livre`
+- **de** Deutsch: `Klicken Sie auf den Einband oder drücken Sie →, um das Buch zu öffnen`
+- **it** Italiano: `Fai clic sulla copertina, o premi →, per aprire il libro`
+- **pt** Português: `Clique na capa, ou prima →, para abrir o livro`
+- **nl** Nederlands: `Klik op het omslag, of druk op →, om het boek te openen`
+- **pl** Polski: `Kliknij okładkę lub naciśnij →, aby otworzyć książkę`
+- **ru** Русский: `Нажмите на обложку или клавишу →, чтобы открыть книгу`
+- **tr** Türkçe: `Kitabı açmak için kapağa tıklayın ya da → tuşuna basın`
+- **ar** العربية: `انقر الغلاف، أو اضغط →، لتفتح الكتاب`
+- **hi** हिन्दी: `किताब खोलने के लिए कवर पर क्लिक करें, या → दबाएँ`
+- **mr** मराठी: `पुस्तक उघडण्यासाठी मुखपृष्ठावर क्लिक करा, किंवा → दाबा`
+- **ja** 日本語: `表紙をクリックするか → を押して本を開きます`
+- **zh-Hans** 简体中文: `点击封面或按 → 打开书`
+
+### `bv.hintOpen`
+
+- **en** (source, Claude's): Drag a page corner, click a page edge, or use ← →
+- **es** Español: `Arrastra una esquina, haz clic en el borde de una página o usa ← →`
+- **fr** Français: `Faites glisser un coin, cliquez sur le bord d’une page ou utilisez ← →`
+- **de** Deutsch: `Ziehen Sie eine Ecke, klicken Sie auf eine Seitenkante oder nutzen Sie ← →`
+- **it** Italiano: `Trascina un angolo, fai clic sul bordo di una pagina o usa ← →`
+- **pt** Português: `Arraste um canto, clique na margem de uma página ou use ← →`
+- **nl** Nederlands: `Sleep een hoek, klik op een paginarand of gebruik ← →`
+- **pl** Polski: `Przeciągnij róg, kliknij brzeg strony lub użyj ← →`
+- **ru** Русский: `Потяните за уголок, нажмите на край страницы или используйте ← →`
+- **tr** Türkçe: `Bir köşeyi sürükleyin, bir sayfa kenarına tıklayın ya da ← → kullanın`
+- **ar** العربية: `اسحب زاوية صفحة، أو انقر حافتها، أو استخدم ← →`
+- **hi** हिन्दी: `पेज का कोना खींचें, पेज के किनारे पर क्लिक करें, या ← → इस्तेमाल करें`
+- **mr** मराठी: `पानाचा कोपरा ओढा, पानाच्या कडेवर क्लिक करा, किंवा ← → वापरा`
+- **ja** 日本語: `ページの角をドラッグするか、ページの端をクリックするか、← → を使います`
+- **zh-Hans** 简体中文: `拖动页角、点击页边，或使用 ← →`
+
+### `bv.coverPos`
+
+- **en** (source, Claude's): Cover · {n} page
+- **es** Español: `Cubierta · {n} página`
+- **fr** Français: `Couverture · {n} page`
+- **de** Deutsch: `Einband · {n} Seite`
+- **it** Italiano: `Copertina · {n} pagina`
+- **pt** Português: `Capa · {n} página`
+- **nl** Nederlands: `Omslag · {n} pagina`
+- **pl** Polski: `Okładka · {n} strona`
+- **ru** Русский: `Обложка · {n} страница`
+- **tr** Türkçe: `Kapak · {n} sayfa`
+- **ar** العربية: `الغلاف · {n} صفحة`
+- **hi** हिन्दी: `कवर · {n} पेज`
+- **mr** मराठी: `मुखपृष्ठ · {n} पान`
+- **ja** 日本語: `表紙 · 全 {n} ページ`
+- **zh-Hans** 简体中文: `封面 · 共 {n} 页`
+
+### `bv.coverPosPlural`
+
+- **en** (source, Claude's): Cover · {n} pages
+- **es** Español: `Cubierta · {n} páginas`
+- **fr** Français: `Couverture · {n} pages`
+- **de** Deutsch: `Einband · {n} Seiten`
+- **it** Italiano: `Copertina · {n} pagine`
+- **pt** Português: `Capa · {n} páginas`
+- **nl** Nederlands: `Omslag · {n} pagina’s`
+- **pl** Polski: `Okładka · stron: {n}`
+- **ru** Русский: `Обложка · страниц: {n}`
+- **tr** Türkçe: `Kapak · {n} sayfa`
+- **ar** العربية: `الغلاف · {n} صفحات`
+- **hi** हिन्दी: `कवर · {n} पेज`
+- **mr** मराठी: `मुखपृष्ठ · {n} पाने`
+- **ja** 日本語: `表紙 · 全 {n} ページ`
+- **zh-Hans** 简体中文: `封面 · 共 {n} 页`
+
+### `bv.byline`
+
+- **en** (source, Claude's): {title} — {author}
+- **es** Español: `{title} — {author}`
+- **fr** Français: `{title} — {author}`
+- **de** Deutsch: `{title} — {author}`
+- **it** Italiano: `{title} — {author}`
+- **pt** Português: `{title} — {author}`
+- **nl** Nederlands: `{title} — {author}`
+- **pl** Polski: `{title} — {author}`
+- **ru** Русский: `{title} — {author}`
+- **tr** Türkçe: `{title} — {author}`
+- **ar** العربية: `{title} — {author}`
+- **hi** हिन्दी: `{title} — {author}`
+- **mr** मराठी: `{title} — {author}`
+- **ja** 日本語: `{title} — {author}`
+- **zh-Hans** 简体中文: `{title} — {author}`
+
+### `bv.pp`
+
+- **en** (source, Claude's): pp. {a}–{b} of {n}
+- **es** Español: `págs. {a}–{b} de {n}`
+- **fr** Français: `p. {a}–{b} sur {n}`
+- **de** Deutsch: `S. {a}–{b} von {n}`
+- **it** Italiano: `pp. {a}–{b} di {n}`
+- **pt** Português: `pp. {a}–{b} de {n}`
+- **nl** Nederlands: `p. {a}–{b} van {n}`
+- **pl** Polski: `s. {a}–{b} z {n}`
+- **ru** Русский: `с. {a}–{b} из {n}`
+- **tr** Türkçe: `s. {a}–{b} / {n}`
+- **ar** العربية: `ص {a}–{b} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}–{b}`
+- **mr** मराठी: `{n} पैकी पाने {a}–{b}`
+- **ja** 日本語: `{a}–{b} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a}–{b} 页，共 {n} 页`
+
+### `bv.p`
+
+- **en** (source, Claude's): p. {a} of {n}
+- **es** Español: `pág. {a} de {n}`
+- **fr** Français: `p. {a} sur {n}`
+- **de** Deutsch: `S. {a} von {n}`
+- **it** Italiano: `p. {a} di {n}`
+- **pt** Português: `p. {a} de {n}`
+- **nl** Nederlands: `p. {a} van {n}`
+- **pl** Polski: `s. {a} z {n}`
+- **ru** Русский: `с. {a} из {n}`
+- **tr** Türkçe: `s. {a} / {n}`
+- **ar** العربية: `ص {a} من {n}`
+- **hi** हिन्दी: `{n} में से पेज {a}`
+- **mr** मराठी: `{n} पैकी पान {a}`
+- **ja** 日本語: `{a} ページ / 全 {n} ページ`
+- **zh-Hans** 简体中文: `第 {a} 页，共 {n} 页`
+
+### `bv.pct`
+
+- **en** (source, Claude's): {p}%
+- **es** Español: `{p} %`
+- **fr** Français: `{p} %`
+- **de** Deutsch: `{p} %`
+- **it** Italiano: `{p}%`
+- **pt** Português: `{p}%`
+- **nl** Nederlands: `{p}%`
+- **pl** Polski: `{p}%`
+- **ru** Русский: `{p} %`
+- **tr** Türkçe: `%{p}`
+- **ar** العربية: `{p}٪`
+- **hi** हिन्दी: `{p}%`
+- **mr** मराठी: `{p}%`
+- **ja** 日本語: `{p}%`
+- **zh-Hans** 简体中文: `{p}%`
+
+### `bv.setting`
+
+- **en** (source, Claude's): Setting the pages…
+- **es** Español: `Componiendo las páginas…`
+- **fr** Français: `Mise en pages…`
+- **de** Deutsch: `Die Seiten werden gesetzt …`
+- **it** Italiano: `Impaginazione in corso…`
+- **pt** Português: `A compor as páginas…`
+- **nl** Nederlands: `De pagina’s worden gezet…`
+- **pl** Polski: `Składanie stron…`
+- **ru** Русский: `Страницы верстаются…`
+- **tr** Türkçe: `Sayfalar diziliyor…`
+- **ar** العربية: `جارٍ تنضيد الصفحات…`
+- **hi** हिन्दी: `पेज जमाए जा रहे हैं…`
+- **mr** मराठी: `पाने रचली जात आहेत…`
+- **ja** 日本語: `ページを組んでいます…`
+- **zh-Hans** 简体中文: `正在排版页面…`
+
+### `bv.part`
+
+- **en** (source, Claude's): Part · {title}
+- **es** Español: `Parte · {title}`
+- **fr** Français: `Partie · {title}`
+- **de** Deutsch: `Teil · {title}`
+- **it** Italiano: `Parte · {title}`
+- **pt** Português: `Parte · {title}`
+- **nl** Nederlands: `Deel · {title}`
+- **pl** Polski: `Część · {title}`
+- **ru** Русский: `Часть · {title}`
+- **tr** Türkçe: `Bölüm · {title}`
+- **ar** العربية: `الجزء · {title}`
+- **hi** हिन्दी: `भाग · {title}`
+- **mr** मराठी: `भाग · {title}`
+- **ja** 日本語: `部 · {title}`
+- **zh-Hans** 简体中文: `部分 · {title}`
+
+## 14. Opening a device book stored by an older build (13 keys, 2026-11-28)
 
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
@@ -5424,7 +6114,7 @@ Points worth a look:
 - **hi** हिन्दी: `अभी नहीं`
 - **mr** मराठी: `आत्ता नको`
 
-## 12. Part of the book has not arrived in this tab (4 keys, 2026-11-28)
+## 15. Part of the book has not arrived in this tab (4 keys, 2026-11-28)
 
 Agora Part 0B, Task 7. A book is a spine plus one document per chapter; another tab's new chapter can reach this tab
 spine first, its text a moment later. Until the text is here the chapter is read-only (no editor: a write into a text

@@ -33,6 +33,23 @@
 # 1.1; Abril Fatface carries the Reserved Font Names "Abril" and "Abril
 # Fatface" (the files are installed unmodified). Their lines follow the
 # script faces'.
+#
+# Indic script faces (added 2026-11-28, tools/fonts/vendor-script-fonts.mjs
+# --only, resolved the same way the same day; V approved exactly these
+# eight families): Noto Serif Bengali, Tamil, Telugu, Gujarati, Kannada,
+# Oriya, Malayalam and Gurmukhi, each 400, 500, 600 and 700 upright, as
+# Noto Serif Devanagari is. The studio's font stacks follow the book:
+# the face of its own script first (Bengali for Bengali and Assamese,
+# Amiri for Arabic and Persian, and so on), the others after it in the
+# default order (Devanagari, Amiri, then these eight); a Hindi or Latin
+# book keeps the default. All SIL OFL 1.1, no Reserved Font Name. Their
+# lines follow the display faces'.
+#
+# Noto Nastaliq Urdu (added 2026-11-28, vendor-script-fonts.mjs --only,
+# resolved the same way the same day; V approved this one family): 400,
+# 500, 600 and 700. Urdu's own face, chosen by the book's language: an
+# Urdu book's stacks lead with it; no other book names it. SIL OFL 1.1, no
+# Reserved Font Name. Its lines are the last.
 6ab296ea2b6ea95302e1c3ffd9ed203483ce1e9a3b2ef23646e7780459f5cbd7  alegreya/Alegreya-italic-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UaSrEBBsBhlBjvfkSLk3abBFkvpkARTPlbgv6qm.ttf
 2f355df26680f857b950e338995b2945df5d5345dd4334fd61c60600d666fbb6  alegreya/Alegreya-normal-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNG9hUI_A.ttf
 3ae790f5b3f70bf2a9d990c07bbbfc22af476fb5835f309128f5978baf7a9bd6  alegreya/Alegreya-normal-500.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNGxBUI_A.ttf
@@ -143,3 +160,48 @@ a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331  notoserifdevan
 377f4f9c19e935228552478eb68cc2ed82910988a60ba60e2ac73b09f32d02d1  patrickhand/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/patrickhand/OFL.txt
 c426e1328c73a1d1c1c36809ead3353b487ae71d3b387ac8daca2d4b6d9124c0  abrilfatface/Abril_Fatface-normal-400.ttf  https://fonts.gstatic.com/s/abrilfatface/v25/zOL64pLDlL1D99S8g8PtiKchm-A.ttf
 aba8997e16b1e3888c6e855ba883c70d96bd4375bff8cb9c7ce0f097200f74b8  abrilfatface/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/abrilfatface/OFL.txt
+b8db45a820e370a720766e424c2077cd9ec5a7def78a38d01f111b2e5a0a272b  notoserifbengali/Noto_Serif_Bengali-normal-400.ttf  https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JfcAHnqn.ttf
+824d256d0f8841d6b198aeb287523c40bfd63636f09039c7695ebae26038e1cf  notoserifbengali/Noto_Serif_Bengali-normal-500.ttf  https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JfcyHnqn.ttf
+001257778d27c2763978b2361c6999d7d1b736f943abc2bdeb4fa1a3e79b2d38  notoserifbengali/Noto_Serif_Bengali-normal-600.ttf  https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JffeGXqn.ttf
+bc639f8c9e6d58fbdfb193f609c1ed27560a092d4c1285e50d3c8cd15baa830b  notoserifbengali/Noto_Serif_Bengali-normal-700.ttf  https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JffnGXqn.ttf
+754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70  notoserifbengali/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifbengali/OFL.txt
+3550e9f8bcd8696aa6a873f30014ebf39e39facdec20059372b893a2162465e1  notoseriftamil/Noto_Serif_Tamil-normal-400.ttf  https://fonts.gstatic.com/s/notoseriftamil/v31/LYjndHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRJfi-Gf55IgAecattN-R8A.ttf
+caf7e84e93a6c35afb53cac2e18ae3d656cde7d749503a2103cbe9f1ac423ce9  notoseriftamil/Noto_Serif_Tamil-normal-500.ttf  https://fonts.gstatic.com/s/notoseriftamil/v31/LYjndHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRJfi-Gf55IgAecatht-R8A.ttf
+ccd0310cb02c05af35c49cd90d0985224e73449e9ff94ff9ce7516320b5c381b  notoseriftamil/Noto_Serif_Tamil-normal-600.ttf  https://fonts.gstatic.com/s/notoseriftamil/v31/LYjndHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRJfi-Gf55IgAecatatiR8A.ttf
+3d100a6702ed1f3085374871f0260e9c294e90c0cbe024225535aab57baacb53  notoseriftamil/Noto_Serif_Tamil-normal-700.ttf  https://fonts.gstatic.com/s/notoseriftamil/v31/LYjndHr-klIgTfc40komjQ5OObazYp-6H94dBF-RX6nNRJfi-Gf55IgAecatU9iR8A.ttf
+f8ff8ce7d0a81bf8d5e121c635ef027250c531f2fd37d5988b8dd6e45f19d7f1  notoseriftamil/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoseriftamil/OFL.txt
+ec852add3468c269e359a88471042644d077da0f4197daff383e68c7dcc54bfc  notoseriftelugu/Noto_Serif_Telugu-normal-400.ttf  https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbl2pCbnkEKmXNVmt2M1q6f4HWbbj6MRbYEeav7Fe9D9TCwuQ.ttf
+71d903d80b7223a6edb712272cbf70eebd0a7a0db71a4f483136eb6689d9628c  notoseriftelugu/Noto_Serif_Telugu-normal-500.ttf  https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbl2pCbnkEKmXNVmt2M1q6f4HWbbj6MRbYEeav7Fe9DxzCwuQ.ttf
+46dbbe07bb4a19d0067f2c9feba4a795b0ec06a3a53980a7f361230716dae9fe  notoseriftelugu/Noto_Serif_Telugu-normal-600.ttf  https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbl2pCbnkEKmXNVmt2M1q6f4HWbbj6MRbYEeav7Fe9DKzewuQ.ttf
+c3b6f60670e972978b1c34eb8e56fa83b410c2ab2825656f439d6daa248744f9  notoseriftelugu/Noto_Serif_Telugu-normal-700.ttf  https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbl2pCbnkEKmXNVmt2M1q6f4HWbbj6MRbYEeav7Fe9DEjewuQ.ttf
+481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102  notoseriftelugu/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoseriftelugu/OFL.txt
+878ec7410951db00e2a826cb97e5fd46da9b92aab8a04aa856e0ad3aad1ed30d  notoserifgujarati/Noto_Serif_Gujarati-normal-400.ttf  https://fonts.gstatic.com/s/notoserifgujarati/v29/hESa6WBlOixO-3OJ1FTmTsmqlBRUJBVkcgNLpdsspzP2HuYycIzu.ttf
+1ca8629fc2b215c5cd86a3a5c8f3f32b6f345668a55d91a79a40849a4b84cdbe  notoserifgujarati/Noto_Serif_Gujarati-normal-500.ttf  https://fonts.gstatic.com/s/notoserifgujarati/v29/hESa6WBlOixO-3OJ1FTmTsmqlBRUJBVkcgNLpdsspzP2HuYAcIzu.ttf
+0de0679ee821786cc2010de775a4c50da1ad1d929e67b6536d0a1475e01ef435  notoserifgujarati/Noto_Serif_Gujarati-normal-600.ttf  https://fonts.gstatic.com/s/notoserifgujarati/v29/hESa6WBlOixO-3OJ1FTmTsmqlBRUJBVkcgNLpdsspzP2Hubsd4zu.ttf
+51d45928af23ff5fd8cbd7cf45f53b54d7030394a28bf490e632dd5f7154955b  notoserifgujarati/Noto_Serif_Gujarati-normal-700.ttf  https://fonts.gstatic.com/s/notoserifgujarati/v29/hESa6WBlOixO-3OJ1FTmTsmqlBRUJBVkcgNLpdsspzP2HubVd4zu.ttf
+c0b88977aa18b5e4fd05d646d560da89fde61b6581fa4507cb00dd90bd1bf7d4  notoserifgujarati/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifgujarati/OFL.txt
+2e21065ce0b9d64c8c0f605e0aa217cdd9c3075fd801eb435ef492f858264d5c  notoserifkannada/Noto_Serif_Kannada-normal-400.ttf  https://fonts.gstatic.com/s/notoserifkannada/v30/v6-8GZHLJFKIhClqUYqXDiWqpxQxWSPoW6bz-l4hGHiNgcYDceQ.ttf
+97925665add967b0a46e17cca06019ea2e4a72b0cecfe7d651bd4477a0b5da8b  notoserifkannada/Noto_Serif_Kannada-normal-500.ttf  https://fonts.gstatic.com/s/notoserifkannada/v30/v6-8GZHLJFKIhClqUYqXDiWqpxQxWSPoW6bz-l4hGHiNgfQDceQ.ttf
+7b388ec209ab12450126cd6d833f4f2506c3ecb9ec4dd633320a91cff55799cf  notoserifkannada/Noto_Serif_Kannada-normal-600.ttf  https://fonts.gstatic.com/s/notoserifkannada/v30/v6-8GZHLJFKIhClqUYqXDiWqpxQxWSPoW6bz-l4hGHiNgRgEceQ.ttf
+09cd0293266cf3933cd32bda119a90fecf54238e1f21d9152e567cf715cd51fc  notoserifkannada/Noto_Serif_Kannada-normal-700.ttf  https://fonts.gstatic.com/s/notoserifkannada/v30/v6-8GZHLJFKIhClqUYqXDiWqpxQxWSPoW6bz-l4hGHiNgSEEceQ.ttf
+9d49a4e56df9b36403b139f48bf07fd87cc5e716cb3203c54b04b674adb16238  notoserifkannada/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifkannada/OFL.txt
+be52a40d18c4109d8867e22e204c9c6084c63f83ea369ea6bd8bd8891104bdc0  notoseriforiya/Noto_Serif_Oriya-normal-400.ttf  https://fonts.gstatic.com/s/notoseriforiya/v6/MjQQmj56u-r69izk_LDqWN7w0cYByutv9qeWYrvLaxrc_Hy-.ttf
+238ebdc1900681ebb445862cd23d01d45db7c594351ba3264e35473f070decd7  notoseriforiya/Noto_Serif_Oriya-normal-500.ttf  https://fonts.gstatic.com/s/notoseriforiya/v6/MjQQmj56u-r69izk_LDqWN7w0cYByutv9qeWYrvLaxru_Hy-.ttf
+83c19931622271f51020f97bdf66362128dc4bb0494678ba13d8104d94996a16  notoseriforiya/Noto_Serif_Oriya-normal-600.ttf  https://fonts.gstatic.com/s/notoseriforiya/v6/MjQQmj56u-r69izk_LDqWN7w0cYByutv9qeWYrvLaxoC-3y-.ttf
+45506eef18af90a6f60f748286160bc937a0391cfb322687ef327f054eb3b6e5  notoseriforiya/Noto_Serif_Oriya-normal-700.ttf  https://fonts.gstatic.com/s/notoseriforiya/v6/MjQQmj56u-r69izk_LDqWN7w0cYByutv9qeWYrvLaxo7-3y-.ttf
+c90ff15ade263a49148e35af34e9c177c6d56881e81260b29f10123e9e227eca  notoseriforiya/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoseriforiya/OFL.txt
+f3bd7d9f65bad43ae0913d7d685a167804b0b9992f70dc7d784a005eae586026  notoserifmalayalam/Noto_Serif_Malayalam-normal-400.ttf  https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAZUU5sdmdP_HMcVcZFcH7DeVBeGVgSMEk2cmVDq1ihUXL1t-xfnQ.ttf
+68110aadf0a414e6931cd003e2389fad52a2cd1290c3eca6dec57f9d4b863d33  notoserifmalayalam/Noto_Serif_Malayalam-normal-500.ttf  https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAZUU5sdmdP_HMcVcZFcH7DeVBeGVgSMEk2cmVDq1ihUXL1hexfnQ.ttf
+795285a8acceb46b6b94ad32febc0499fb6b0bc92b60690dd3ff298f74241f7d  notoserifmalayalam/Noto_Serif_Malayalam-normal-600.ttf  https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAZUU5sdmdP_HMcVcZFcH7DeVBeGVgSMEk2cmVDq1ihUXL1aetfnQ.ttf
+c317c0c785a88a312d99daaee5d101250cb5d29a1160c569fa3b53c117e04eda  notoserifmalayalam/Noto_Serif_Malayalam-normal-700.ttf  https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAZUU5sdmdP_HMcVcZFcH7DeVBeGVgSMEk2cmVDq1ihUXL1UOtfnQ.ttf
+1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2  notoserifmalayalam/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifmalayalam/OFL.txt
+7ec896c4dbaa6bba99c67931e6ffe26209747cef46f49b7f4dc34377872a5c35  notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-400.ttf  https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr6-eRTN.ttf
+c46c6565861b9786061cd73d7cf21efa7b9b64a7ad51f4f4d5bdd26b4f832114  notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-500.ttf  https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr6MeRTN.ttf
+598f7bf2d4360ea01ec86f9a5c766e865a463ca927d50d7fb8e5cc81e44d0c31  notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-600.ttf  https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr5gfhTN.ttf
+8896469ba21fae666266e81fa46f237f367d12a7918a2db75cb400aa66dc8bc3  notoserifgurmukhi/Noto_Serif_Gurmukhi-normal-700.ttf  https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92z-tA9LNqsg7tCYlXdCV1VPnAEeDU0vLoYMbylXk0xTCr5ZfhTN.ttf
+3f7451b7e2c8381be0c5712f7b0dd5c2d75fe787ae16a99f18b7fa45627a0fde  notoserifgurmukhi/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifgurmukhi/OFL.txt
+b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-400.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qt_-DK0.ttf
+46415db4c7f8262890926b3f17394f8cb501dea3d314e3bb19ed7ce71aff154d  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-500.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qu3-DK0.ttf
+82be7c040ee35b186106377964b68a4c2e11d56c09a51a3d997c0d04b8350aae  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-600.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3QgH5DK0.ttf
+436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-700.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qjj5DK0.ttf
+e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907  notonastaliqurdu/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notonastaliqurdu/OFL.txt

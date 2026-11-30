@@ -10,6 +10,7 @@ import { hydrateDoc } from '../pictures.js';
 import { renderSnapshot } from '../shares/render.js';
 import { arcApprovedEmail, arcDeclinedEmail, type ArcMailContext } from './emails.js';
 import { arcMailStatus, arcMailToken, arcSignupToken, sendArcMail, suppressionOf, type ArcSendOutcome } from './mail.js';
+import { ARC_PUBLIC_ID_RE, isArcCopyEpub, stampLineOf } from './stamp.js';
 import { arcLang, arcT } from './strings.js';
 
 /**
@@ -26,7 +27,9 @@ import { arcLang, arcT } from './strings.js';
  * is held during it; the unique index arc_campaigns_one_running_idx is
  * the judge of a race):
  *   1. 409 while ARC mail is not configured ({ error, mail });
- *   2. 404 unless the manuscript is this writer's;
+ *   2. 404 unless the manuscript is this writer's; 409 { error: 'book-is-arc-copy' }
+ *      when the book is itself an imported advance review copy (isArcCopy, and
+ *      after step 4 the built EPUB by the stamp's own rule, isArcCopyEpub);
  *   3. this book's campaigns past closes_at are ended (ended_at = closes_at),
  *      then 409 when one is still running;
  *   4. the doc is read once: the reading copy (renderSnapshot over the
@@ -373,6 +376,32 @@ function isRunningRace(err: unknown): boolean {
 
 const RUNNING = 'This book already has an ARC running. Close it before starting another.';
 
+/* An imported advance review copy (client/index.html BEUK:arccopy) is an ARC copy, and stampEpub refuses to stamp
+   one (arcCopyReason in src/arc/stamp.ts), so no reader of a campaign for it could ever download a copy: the author
+   is told why here, by its code, so the ARC panel says it in the author's language (controller ruling 2026-11-28).
+   ONE rule (whole-branch review, Important 1 and 2): the book carries a reader id of the stamp's own shape, or ANY
+   paragraph of its copyright page is exactly the stamp's sentence. isArcCopy reads the book's own text before
+   anything is built; the built EPUB is then read by the stamp's own rule (isArcCopyEpub), so the campaign refuses
+   exactly the books the stamp would refuse, and a campaign that starts can always stamp its readers' copies. */
+const ARC_COPY = "This book is itself an advance review copy, so it can't be sent out as one.";
+const arcCopyRefusal = (): ArcError => new ArcError(ARC_COPY, 409, { error: 'book-is-arc-copy', message: ARC_COPY });
+type Rec = Record<string, unknown>;
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
+/** The book is an ARC copy by its own data: an ARC reader's id of the stamp's shape (ARC_PUBLIC_ID_RE, the only id
+ *  the EPUB export writes), or a copyright section in the book whose own text has the stamp's sentence as any of
+ *  its paragraphs (stampLineOf). A copyright section left out of the book is not in its EPUB, so it does not count. */
+export function isArcCopy(doc: unknown): boolean {
+  if (!isRec(doc)) return false;
+  const id = isRec(doc.meta) ? doc.meta.arcRecipient : undefined;
+  if (typeof id === 'string' && ARC_PUBLIC_ID_RE.test(id.trim())) return true;
+  /* the sections as the book stores them, or in the older {frontMatter, body, backMatter} shape (readBook opens both) */
+  const secs: unknown[] = Array.isArray(doc.sections) ? doc.sections : isRec(doc.sections) ? Object.values(doc.sections).flatMap((v) => (Array.isArray(v) ? v : [])) : [];
+  return secs.some((s) => {
+    if (!isRec(s) || s.type !== 'copyright' || s.included === false || typeof s.content !== 'string') return false;
+    return s.content.split(/\n\s*\n/).some((b) => stampLineOf(b) !== null);
+  });
+}
+
 export async function createCampaign(
   deps: ArcDeps,
   userId: string,
@@ -390,6 +419,7 @@ export async function createCampaign(
   );
   const manuscript = m.rows[0];
   if (!manuscript) throw new ArcError('manuscript not found', 404);
+  if (isArcCopy(manuscript.doc)) throw arcCopyRefusal();
 
   // A campaign past its closing time has ended; it no longer holds the book.
   await db.query(
@@ -417,6 +447,8 @@ export async function createCampaign(
   const cover = coverOf(hydrated);
   const blurb = blurbOf(hydrated);
   const bytes = Buffer.from(out.bytes);
+  // the copy every reader would get, read by the stamp's own rule: a campaign never starts that the stamp refuses
+  if (isArcCopyEpub(bytes)) throw arcCopyRefusal();
   // The id is made here so the signup token can be derived from it (rotation 0).
   const campaignId = randomUUID();
   const token = arcSignupToken(config, campaignId, 0);

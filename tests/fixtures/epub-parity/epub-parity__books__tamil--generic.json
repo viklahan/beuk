@@ -1,0 +1,98 @@
+{
+ "book": "epub-parity/books/tamil.json",
+ "platform": "generic",
+ "lang": "en",
+ "mintedBookId": false,
+ "files": [
+  {
+   "path": "mimetype",
+   "binary": false,
+   "sha256": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b"
+  },
+  {
+   "path": "META-INF/container.xml",
+   "binary": false,
+   "sha256": "2c0c65eaae082f46dcc83791bf329851d930f01dc9b7e074986328ddd5c29931"
+  },
+  {
+   "path": "OEBPS/Styles/blitz.css",
+   "binary": false,
+   "sha256": "fe7ee89c16172f2620ff9f24c5984c1876d6d4b04f2a74d0432429b96044d3da"
+  },
+  {
+   "path": "OEBPS/Text/titlepage.xhtml",
+   "binary": false,
+   "sha256": "35a0ba60a7e1b5edff543a8ad1760b63d5759bc3ab24874747f81cbe3525f18e"
+  },
+  {
+   "path": "OEBPS/Text/preface.xhtml",
+   "binary": false,
+   "sha256": "3793f99fa78286f4849b4b513bb36de26955af9902b224f9ac443c5e4be1b4ae"
+  },
+  {
+   "path": "OEBPS/Text/chapter_01.xhtml",
+   "binary": false,
+   "sha256": "af3308b7f35c47b9025f196b2d0e339af85f14fb4ad5a6ed043ce87120c7f224"
+  },
+  {
+   "path": "OEBPS/Text/chapter_02.xhtml",
+   "binary": false,
+   "sha256": "af7c04ef9bd607e77b975f0fc1bab44282aa4bdd0ef1006b98d9d6167ed0d4a7"
+  },
+  {
+   "path": "OEBPS/Text/chapter_03.xhtml",
+   "binary": false,
+   "sha256": "3a57ffc6006305a563af8dad6fab6ef209355b337aded8727fb2bdb1e2cabe8a"
+  },
+  {
+   "path": "OEBPS/Text/chapter_04.xhtml",
+   "binary": false,
+   "sha256": "7f51b30ace4fd901b4ff823bab38dd2597ab210dc616f1a1b05808998837b547"
+  },
+  {
+   "path": "OEBPS/Text/chapter_05.xhtml",
+   "binary": false,
+   "sha256": "bbe81241c0c0222d8c81c3d39d8111ed15c1c636dd715826eb14520997ae9bdc"
+  },
+  {
+   "path": "OEBPS/Text/chapter_06.xhtml",
+   "binary": false,
+   "sha256": "ad6a0dcf8a8a93b5c41df5d006c0ddf99ae708df5f045e0b17395983d2d5f6a9"
+  },
+  {
+   "path": "OEBPS/Text/chapter_07.xhtml",
+   "binary": false,
+   "sha256": "51f78606f6153ab33c8afc61035974e92bf3e54f984c138a11f38bf3b01964eb"
+  },
+  {
+   "path": "OEBPS/Text/chapter_08.xhtml",
+   "binary": false,
+   "sha256": "ca9816c8c9fff14bb3641ff7bbec5438c796e32faf1d7febc50a7fca2f7c277a"
+  },
+  {
+   "path": "OEBPS/Fonts/Noto_Serif_Tamil-normal-400.ttf",
+   "binary": true,
+   "sha256": "bbbd15b4af90c8ae25b2a8d07d8e4bc74b841478d0b894c5802e0178dcb7c64b"
+  },
+  {
+   "path": "OEBPS/Fonts/Noto_Serif_Tamil-normal-700.ttf",
+   "binary": true,
+   "sha256": "512b4ff9f5826cfcf73f890a8b5e20c907290dfa21308769a8893159ae21717b"
+  },
+  {
+   "path": "OEBPS/package.opf",
+   "binary": false,
+   "sha256": "3edf1aea85976d44f1f2d4b4b3ae5963aec45ae7c47cf2282acae0a9d521a3a7"
+  },
+  {
+   "path": "OEBPS/nav.xhtml",
+   "binary": false,
+   "sha256": "65da463b6af635108a770d8ff72818379dffbb1ea1a63600da23e7627098593e"
+  },
+  {
+   "path": "OEBPS/toc.ncx",
+   "binary": false,
+   "sha256": "f526c83b10514b107e32c3a5707d07e2f4b71c677d964d66f3fb911d6910aa6b"
+  }
+ ]
+}

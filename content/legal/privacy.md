@@ -1,5 +1,5 @@
 title: Privacy
-updated: 2026-10-25
+updated: 2026-11-28
 note: Drafted from the code on 2026-10-25 (docs/privacy-inventory.md has the file:line evidence for every statement). Not legal advice. Review with a lawyer before relying on it.
 ===
 # How Beuk handles your data
@@ -62,7 +62,7 @@ A writer can give free advance copies of a book before it comes out. Readers ask
 - **A profile link, if the writer approves each reader** (a Goodreads or Amazon profile, say). Beuk stores it and shows it to the writer only as text. Beuk never opens it.
 - **Your time zone,** as your browser reports it, kept with your request so later emails about the book can be timed for you.
 - **A code.** Beuk emails a 6-digit code to confirm your address. Only a hash of the code is kept, and it stops working after a short time or a few wrong tries. A request that is never confirmed is deleted after 24 hours.
-- **Your copy.** Each copy has a line on its copyright page (or on a page of its own after the title page) reading "Advance Review Copy prepared for", then your name and email address, and carries a random reader number in the book's details, so the writer can tell whose copy a file came from if it's passed on. That deters sharing; it can't stop it. The book file is made fresh each time you download it and isn't stored.
+- **Your copy.** Each copy has a line on its copyright page (or on a page of its own after the title page) reading "Advance Review Copy prepared for", then your name and email address, and carries a random reader number in the book's details, so the writer can tell whose copy a file came from if it's passed on. That deters sharing; it can't stop it. The book file is made fresh each time you download it and isn't stored. If you import your copy into your own Beuk account, it becomes your book: the line stays in it like the rest of its text, and deleting the campaign or saying "Not you?" doesn't reach it.
 
 The writer sees your name, your address, your profile link if you gave one, and whether your request is waiting, approved or declined. The writer's Download all my data includes their readers' names and addresses. Your details are deleted when the writer deletes the campaign, the book or their account. Like anything deleted, they can remain in older backups (see "Backups").
 

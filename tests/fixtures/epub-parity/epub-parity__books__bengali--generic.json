@@ -1,0 +1,98 @@
+{
+ "book": "epub-parity/books/bengali.json",
+ "platform": "generic",
+ "lang": "en",
+ "mintedBookId": false,
+ "files": [
+  {
+   "path": "mimetype",
+   "binary": false,
+   "sha256": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b"
+  },
+  {
+   "path": "META-INF/container.xml",
+   "binary": false,
+   "sha256": "2c0c65eaae082f46dcc83791bf329851d930f01dc9b7e074986328ddd5c29931"
+  },
+  {
+   "path": "OEBPS/Styles/blitz.css",
+   "binary": false,
+   "sha256": "985822fd95ed0dd7cfc5b0d816c066fbfac07a046b12e7a9e11937c30bad33b9"
+  },
+  {
+   "path": "OEBPS/Text/titlepage.xhtml",
+   "binary": false,
+   "sha256": "c3c93314cc859dc91945e94df7a6425746497c0a80139b050a0f54125c0713fe"
+  },
+  {
+   "path": "OEBPS/Text/preface.xhtml",
+   "binary": false,
+   "sha256": "fce4549f6c2cc7bd0333e5dd3079133f5309877737174cbce1e29f9a8f02deea"
+  },
+  {
+   "path": "OEBPS/Text/chapter_01.xhtml",
+   "binary": false,
+   "sha256": "1ef31c649da808cf019d97a22540ca2dd6367b1ffa8640db89b462cb6e83c7c3"
+  },
+  {
+   "path": "OEBPS/Text/chapter_02.xhtml",
+   "binary": false,
+   "sha256": "084dbc465d32980955c6b49cdfe516743c671fdca48786ebdc58c900e33e0509"
+  },
+  {
+   "path": "OEBPS/Text/chapter_03.xhtml",
+   "binary": false,
+   "sha256": "1f6541b98eefdbfda197b92fd305d09b3ec2df22b1fc25a25de0645363f22e36"
+  },
+  {
+   "path": "OEBPS/Text/chapter_04.xhtml",
+   "binary": false,
+   "sha256": "0b34d38a62560f779f1f36cf552e32af823a1ca3520ba3657b71740b98322bb9"
+  },
+  {
+   "path": "OEBPS/Text/chapter_05.xhtml",
+   "binary": false,
+   "sha256": "c45e23c90ce002d9d28ef8955fe6b9b0932201d77ecec84381615913a41c2b4c"
+  },
+  {
+   "path": "OEBPS/Text/chapter_06.xhtml",
+   "binary": false,
+   "sha256": "ed66f31ab907febb3db2b9c0d946d453d2fab2eabd32c5e0fc914fd86aed38fd"
+  },
+  {
+   "path": "OEBPS/Text/chapter_07.xhtml",
+   "binary": false,
+   "sha256": "81274ffe0ce3c410ab803e0a7bb5877ed92b91f1c251db81d0ea65183d55dbe6"
+  },
+  {
+   "path": "OEBPS/Text/chapter_08.xhtml",
+   "binary": false,
+   "sha256": "2fe2790085676da2137e92bf3e5de49e27926edea0d449fd8d77fe9ca8ea108b"
+  },
+  {
+   "path": "OEBPS/Fonts/Noto_Serif_Bengali-normal-400.ttf",
+   "binary": true,
+   "sha256": "5aec2107152d5e2e3fb9443dc11169798d0b4192e391dbdbf356f79799fb2892"
+  },
+  {
+   "path": "OEBPS/Fonts/Noto_Serif_Bengali-normal-700.ttf",
+   "binary": true,
+   "sha256": "84008c11ad8e1c9b470c85e9800dc6437a8da42e3b5f116650363ee6d8557665"
+  },
+  {
+   "path": "OEBPS/package.opf",
+   "binary": false,
+   "sha256": "3ea4dd55b3f3121119401e22a734e0726dc235d489f37d583cd658c589ba779d"
+  },
+  {
+   "path": "OEBPS/nav.xhtml",
+   "binary": false,
+   "sha256": "417127f7ec5909735d52533c08db7cbe7b6a06f7c10418e6c3a41b67134c9ed7"
+  },
+  {
+   "path": "OEBPS/toc.ncx",
+   "binary": false,
+   "sha256": "043d545ee9bd5a3c6a65493217e814caee15f3cc3a63f49c41c8e7c360cfdc3b"
+  }
+ ]
+}

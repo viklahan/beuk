@@ -54,7 +54,9 @@ export const ARC_META_PROPERTY = 'beuk:arc-recipient';
  *  package this stamp does not understand, an already stamped copy). */
 export class StampError extends Error {}
 
-const PUBLIC_ID = /^[A-Za-z0-9_-]{8,64}$/;
+/** A reader id as the stamp writes one; the only shape the import keeps, an export writes and a campaign refuses on
+ *  (client/index.html ARC_PUBLIC_ID_RE holds the same; tests/arc-copy-import.test.ts holds the two equal). */
+export const ARC_PUBLIC_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const STAMP_CLASS = 'beuk-arc-stamp';
 const ADDED_ID = 'arc-copy';
 const ADDED_HREF = 'Text/arc-copy.xhtml';
@@ -125,8 +127,37 @@ function applyEdits(src: string, edits: Edit[]): string {
 
 /* ---------------- the line ---------------- */
 
+const escRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const STAMP_TEMPLATE = arcT('en')('arc.stamp');
+/** Which placeholder each of the sentence's groups holds, in the template's order. */
+const STAMP_GROUPS = [...STAMP_TEMPLATE.matchAll(/\{(name|email)\}/g)].map((m) => m[1] as 'name' | 'email');
+
+/** The email the stamp's bracket holds: one address as normalizeEmail (src/arc/mail.ts) takes one, no white space,
+ *  exactly one "@", a domain with a dot that neither opens nor closes it (whole-branch review, Important 2). */
+const STAMP_EMAIL = '[^\\s@]+@[^\\s@.][^\\s@]*\\.[^\\s@]*[^\\s@.]';
+
+/**
+ * The stamp's sentence as a whole paragraph, made from the stamp's own words (arc.stamp, English in every language,
+ * ruling F16): the name is one or more characters, all before the last " (", and the bracket holds one email address
+ * (STAMP_EMAIL), so a writer's own "Advance Review Copy prepared for … (uncorrected proof)" is no stamp. One rule for
+ * every reader of the line: a copy that carries it as any paragraph of a copyright page is not stamped again
+ * (stampEpub), a book with it in its copyright text is not sent out as an ARC (src/arc/campaigns.ts), and the
+ * studio's EPUB import knows an ARC copy by it (client/index.html BEUK:arccopy holds it as a literal;
+ * tests/arc-copy-import.test.ts holds the two equal).
+ */
+export const ARC_STAMP_RE: RegExp = new RegExp('^' + escRe(STAMP_TEMPLATE).replace(/\\\{(name|email)\\\}/g, (_m, k: string) => (k === 'name' ? '(.+)' : '(' + STAMP_EMAIL + ')')) + '$');
+
+/** The reader a text names when it is the stamp's sentence (white space read as single spaces), else null. */
+export function stampLineOf(text: unknown): { name: string; email: string } | null {
+  const m = ARC_STAMP_RE.exec(String(text ?? '').replace(/\s+/g, ' ').trim());
+  if (!m) return null;
+  const got = { name: '', email: '' };
+  STAMP_GROUPS.forEach((k, i) => { got[k] = m[i + 1]!.trim(); });
+  return got;
+}
+
 function checkStamp(stamp: ArcStamp): void {
-  if (!stamp || typeof stamp.publicId !== 'string' || !PUBLIC_ID.test(stamp.publicId)) {
+  if (!stamp || typeof stamp.publicId !== 'string' || !ARC_PUBLIC_ID_RE.test(stamp.publicId)) {
     throw new StampError('the recipient id must be 8-64 letters, digits, "_" or "-"');
   }
   for (const field of ['name', 'email'] as const) {
@@ -167,6 +198,11 @@ function bodyTag(xhtml: string): Tag | undefined {
 function bodyHasType(xhtml: string, type: string): boolean {
   const body = bodyTag(xhtml);
   return Boolean(body && (unescXml(body.attrs['epub:type'] ?? '')).split(/\s+/).includes(type));
+}
+
+/** Each <p>'s text: its tags dropped, its character references read. */
+function paragraphTexts(xhtml: string): string[] {
+  return [...xhtml.replace(OPAQUE_RE, '').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => unescXml(m[1]!.replace(/<[^>]*>/g, '')));
 }
 
 function insertAfterBody(xhtml: string, para: string): string {
@@ -212,14 +248,9 @@ function prefixedPackageTag(raw: string): string {
   return raw.slice(0, m.index) + m[1] + m[2] + next + m[2] + raw.slice(m.index + m[0].length);
 }
 
-/**
- * Stamp one reader's copy. Throws StampError when the id is malformed,
- * the bytes are not an EPUB this can read, or the copy is already
- * stamped.
- */
-export async function stampEpub(epub: Buffer, stamp: ArcStamp): Promise<Buffer> {
-  checkStamp(stamp);
-
+/** The package as the stamp reads it: its entries, the OPF and its tags, and the spine's content documents in order.
+ *  Throws StampError when the bytes are not an EPUB this stamp can read. */
+function readPackage(epub: Buffer) {
   let entries: ZipEntry[];
   try {
     entries = readZip(epub);
@@ -237,14 +268,13 @@ export async function stampEpub(epub: Buffer, stamp: ArcStamp): Promise<Buffer> 
   }
   const utf8 = (name: string): string => byName.get(name)!.data.toString('utf8');
 
-  /* 1. container → OPF; the spine's content documents, in order. */
+  /* container → OPF; the spine's content documents, in order. */
   const container = byName.get('META-INF/container.xml');
   const rootfile = container ? tagsOf(container.data.toString('utf8')).find((t) => t.name === 'rootfile' && !t.closing) : undefined;
   const opfPath = rootfile?.attrs['full-path'] ? unescXml(rootfile.attrs['full-path']) : '';
   if (!opfPath || !byName.has(opfPath)) throw new StampError('not an EPUB: META-INF/container.xml names no package document');
   const opfDir = dirOf(opfPath);
   const opfText = utf8(opfPath);
-  if (opfText.includes(ARC_META_PROPERTY)) throw new StampError('this copy is already stamped');
 
   const tags = tagsOf(opfText);
   const pkg = tags.find((t) => t.name === 'package' && !t.closing);
@@ -268,7 +298,48 @@ export async function stampEpub(epub: Buffer, stamp: ArcStamp): Promise<Buffer> 
     const path = resolvePath(opfDir, item.href).path;
     return byName.has(path) ? [{ ref, path, text: utf8(path) }] : [];
   });
-  if (spineDocs.some((d) => d.text.includes(`class="${STAMP_CLASS}"`))) throw new StampError('this copy is already stamped');
+  return { entries, byName, opfPath, opfDir, opfText, tags, pkg, metadataEnd, manifestEnd, spineOpen, items, itemrefs, spineDocs };
+}
+
+/**
+ * Why this package is already an ARC copy, or null. The one rule (whole-branch review, controller rulings
+ * 2026-11-28): its package names a reader (any beuk:arc-recipient: Beuk writes only ids of the stamp's shape, and a
+ * second id is never added), the stamp's own paragraph is on one of its pages, or ANY paragraph of a copyright page
+ * is exactly the stamp's sentence (ARC_STAMP_RE: a copy Beuk exported again after importing one whose package named
+ * no reader). A campaign for such a book is refused before it starts (src/arc/campaigns.ts, isArcCopyEpub).
+ */
+function arcCopyReason(opfText: string, spineDocs: { text: string }[]): string | null {
+  if (opfText.includes(ARC_META_PROPERTY)) return 'this copy is already stamped';
+  if (spineDocs.some((d) => d.text.includes(`class="${STAMP_CLASS}"`))) return 'this copy is already stamped';
+  if (spineDocs.some((d) => bodyHasType(d.text, 'copyright-page') && paragraphTexts(d.text).some((p) => stampLineOf(p))))
+    return 'this copy already carries an Advance Review Copy line on its copyright page';
+  return null;
+}
+
+/** The EPUB is already an ARC copy (arcCopyReason): stampEpub would refuse it. False for bytes it cannot read. */
+export function isArcCopyEpub(epub: Buffer): boolean {
+  try {
+    const p = readPackage(epub);
+    return arcCopyReason(p.opfText, p.spineDocs) !== null;
+  } catch (err) {
+    if (err instanceof StampError) return false;
+    throw err;
+  }
+}
+
+/**
+ * Stamp one reader's copy. Throws StampError when the id is malformed,
+ * the bytes are not an EPUB this can read, or the copy is already an ARC
+ * copy (arcCopyReason: an id in the package, the stamp's paragraph, or the
+ * stamp's sentence as any paragraph of a copyright page).
+ */
+export async function stampEpub(epub: Buffer, stamp: ArcStamp): Promise<Buffer> {
+  checkStamp(stamp);
+
+  /* 1. The package; never a second stamp. */
+  const { entries, byName, opfPath, opfDir, opfText, tags, pkg, metadataEnd, manifestEnd, spineOpen, items, itemrefs, spineDocs } = readPackage(epub);
+  const already = arcCopyReason(opfText, spineDocs);
+  if (already) throw new StampError(already);
 
   /* 2. The line. */
   const para = stampParagraph(stamp);

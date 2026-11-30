@@ -1,13 +1,15 @@
 // Maintainer-only (never runs in a visitor's browser, never at app start):
 // vendors the book's SCRIPT faces — the typefaces Beuk sets Devanagari
-// (Hindi) and Arabic-script text in — the same legal way as the Latin
+// (Hindi), Arabic-script and (since 2026-11-28) Bengali, Tamil, Telugu,
+// Gujarati, Kannada, Odia, Malayalam and Gurmukhi text in — the same legal way as the Latin
 // families (tools/fonts/vendor-web-fonts.mjs), and records them in the
 // same places:
 //
 //  1. Web (live preview): asks the Google Fonts CSS2 API — once, from the
 //     maintainer's machine, desktop Chrome UA — for exactly the families,
 //     weights and styles below and keeps ONLY each family's own script
-//     subset (Amiri: arabic; Noto Serif Devanagari: devanagari). The Latin
+//     subset (Amiri: arabic; Noto Serif Devanagari: devanagari; each
+//     Noto Serif Indic face: its own script's, e.g. bengali). The Latin
 //     text of a book stays with the book's chosen Latin face; these faces
 //     only ever draw their script (unicode-range). Written under
 //     client/assets/fonts/<dir>/ and declared in fonts-scripts.css.
@@ -28,13 +30,19 @@
 //     leave every other family's rows exactly as they are.
 // The fonts are not modified: the files are the bytes Google Fonts serves.
 //
-// Usage: node tools/fonts/vendor-script-fonts.mjs <repo root>
+// Usage: node tools/fonts/vendor-script-fonts.mjs <repo root> [--only "<family>,<family>"]
+//   --only fetches just those families and leaves every other family's
+//   files, MANIFEST.tsv rows, fonts-scripts.css blocks and fonts.lock
+//   lines exactly as they are: adding a face never re-fetches, and so
+//   never silently changes, the faces already shipped.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.argv[2];
-if (!root) { console.error('usage: node vendor-script-fonts.mjs <repo root>'); process.exit(2); }
+if (!root) { console.error('usage: node vendor-script-fonts.mjs <repo root> [--only "<family>,<family>"]'); process.exit(2); }
+const onlyAt = process.argv.indexOf('--only');
+const ONLY = onlyAt > 2 ? new Set(String(process.argv[onlyAt + 1] || '').split(',').map((x) => x.trim()).filter(Boolean)) : null;
 const OUT = path.join(root, 'client', 'assets', 'fonts');
 const LOCK = path.join(root, 'deploy', 'renderer', 'fonts.lock');
 
@@ -44,8 +52,39 @@ const FAMILIES = [
   { family: 'Amiri', query: 'Amiri:ital,wght@0,400;0,700;1,400;1,700', subset: 'arabic' },
   // Devanagari (Hindi): Noto Serif Devanagari — a contrasted book serif
   // with real weights for headings and bold; Devanagari has no italic.
-  { family: 'Noto Serif Devanagari', query: 'Noto+Serif+Devanagari:wght@400;500;600;700', subset: 'devanagari' }
+  { family: 'Noto Serif Devanagari', query: 'Noto+Serif+Devanagari:wght@400;500;600;700', subset: 'devanagari' },
+  // The Indic script faces (V approved exactly these eight, 2026-11-28),
+  // requested as Noto Serif Devanagari is: upright 400–700 (the renderer
+  // installs all four static weights, an EPUB embeds 400 and 700), no
+  // italic (Noto Serif Tamil's slanted style is not requested either).
+  { family: 'Noto Serif Bengali', query: 'Noto+Serif+Bengali:wght@400;500;600;700', subset: 'bengali', indic: true },
+  { family: 'Noto Serif Tamil', query: 'Noto+Serif+Tamil:wght@400;500;600;700', subset: 'tamil', indic: true },
+  { family: 'Noto Serif Telugu', query: 'Noto+Serif+Telugu:wght@400;500;600;700', subset: 'telugu', indic: true },
+  { family: 'Noto Serif Gujarati', query: 'Noto+Serif+Gujarati:wght@400;500;600;700', subset: 'gujarati', indic: true },
+  { family: 'Noto Serif Kannada', query: 'Noto+Serif+Kannada:wght@400;500;600;700', subset: 'kannada', indic: true },
+  { family: 'Noto Serif Oriya', query: 'Noto+Serif+Oriya:wght@400;500;600;700', subset: 'oriya', indic: true },
+  { family: 'Noto Serif Malayalam', query: 'Noto+Serif+Malayalam:wght@400;500;600;700', subset: 'malayalam', indic: true },
+  { family: 'Noto Serif Gurmukhi', query: 'Noto+Serif+Gurmukhi:wght@400;500;600;700', subset: 'gurmukhi', indic: true },
+  // Urdu's own face (V approved this one family, 2026-11-28): Nastaliq, the
+  // hand Urdu readers expect, where Amiri is Naskh. Arabic script, so its
+  // arabic subset is kept as Google returns it; the studio picks it by the
+  // book's language (ur), never by its letters.
+  { family: 'Noto Nastaliq Urdu', query: 'Noto+Nastaliq+Urdu:wght@400;500;600;700', subset: 'arabic' }
 ];
+/* An Indic face's unicode-range keeps only its script's own and Indic
+   code points: any part below U+0900 (Latin, Greek, Cyrillic, general
+   combining marks — Google's malayalam subset lists U+0307 and U+0323) is
+   dropped, so a Latin book's decomposed accents never make the preview
+   fetch an Indic face (seen 2026-11-28: m + U+0307 fetched the Malayalam
+   WOFF2). The font files are unchanged; only the declared range is. */
+function indicRange(range) {
+  return range.split(',').map((p) => p.trim()).filter((p) => {
+    const [a, b] = p.replace(/^U\+/i, '').split('-');
+    return parseInt(b ?? a, 16) >= 0x0900;
+  }).join(', ');
+}
+if (ONLY) for (const fam of ONLY) if (!FAMILIES.some((F) => F.family === fam)) { console.error('--only: not a script family here: ' + fam); process.exit(2); }
+const TODO = FAMILIES.filter((F) => !ONLY || ONLY.has(F.family));
 const EPUB_FACES = (b) => b.style === 'normal' && (b.weight === '400' || b.weight === '700');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const GF_COMMIT = 'e7db6ca603fd4862010383ff17ffd6cc4ffac1c0';
@@ -68,7 +107,7 @@ const prop = (body, k) => { const r = new RegExp(k + ':\\s*([^;]+);').exec(body)
 const manifest = [];
 const faces = [];
 const lock = [];
-for (const F of FAMILIES) {
+for (const F of TODO) {
   const dir = dirOf(F.family);
   await mkdir(path.join(OUT, dir), { recursive: true });
   const cssUrl = 'https://fonts.googleapis.com/css2?family=' + F.query + '&display=swap';
@@ -82,7 +121,7 @@ for (const F of FAMILIES) {
     const body = m[2];
     const src = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.woff2)\) format\('woff2'\)/.exec(body);
     if (!src || prop(body, 'font-family').replace(/^'|'$/g, '') !== F.family) { console.error('unexpected block for ' + F.family); process.exit(1); }
-    const b = { family: F.family, subset: m[1], style: prop(body, 'font-style'), weight: prop(body, 'font-weight'), range: prop(body, 'unicode-range'), url: src[1] };
+    const b = { family: F.family, subset: m[1], style: prop(body, 'font-style'), weight: prop(body, 'font-weight'), range: F.indic ? indicRange(prop(body, 'unicode-range')) : prop(body, 'unicode-range'), url: src[1] };
     faces.push(b);
     if (!byUrl.has(b.url)) byUrl.set(b.url, { style: b.style, weights: [] });
     byUrl.get(b.url).weights.push(b.weight);
@@ -135,29 +174,44 @@ for (const F of FAMILIES) {
 const face = (b) =>
   '/* ' + b.subset + ' */\n@font-face {\n  font-family: \'' + b.family + '\';\n  font-style: ' + b.style + ';\n  font-weight: ' + b.weight +
   ';\n  font-display: swap;\n  src: url(' + b.local + ') format(\'woff2\');\n  unicode-range: ' + b.range + ';\n}';
-await writeFile(path.join(OUT, 'fonts-scripts.css'),
+// (with --only, the other families' blocks are kept as they are; all in FAMILIES order)
+const cssPath = path.join(OUT, 'fonts-scripts.css');
+const keptBlocks = new Map();
+if (ONLY) {
+  for (const m of (await readFile(cssPath, 'utf8')).matchAll(/\/\* [a-z0-9-]+ \*\/\n@font-face \{[^}]*\}/g)) {
+    const fam = /font-family: '([^']+)';/.exec(m[0])[1];
+    if (!FAMILIES.some((F) => F.family === fam)) { console.error('fonts-scripts.css declares a family this script does not know: ' + fam); process.exit(1); }
+    if (ONLY.has(fam)) continue;
+    if (!keptBlocks.has(fam)) keptBlocks.set(fam, []);
+    keptBlocks.get(fam).push(m[0]);
+  }
+}
+const cssBlocks = FAMILIES.flatMap((F) => keptBlocks.get(F.family) || faces.filter((b) => b.family === F.family).map(face));
+await writeFile(cssPath,
   '/* Beuk web fonts, self-hosted: the book\'s script faces — Amiri (Arabic\n' +
-  '   script) and Noto Serif Devanagari (Hindi) — linked by the studio.\n' +
+  '   script), Noto Serif Devanagari (Hindi) and the Noto Serif faces for\n' +
+  '   Bengali, Tamil, Telugu, Gujarati, Kannada, Odia, Malayalam and\n' +
+  '   Gurmukhi — linked by the studio.\n' +
   '   Only each family\'s own script subset: a book\'s Latin text stays with\n' +
   '   its chosen Latin face, these draw only their script\n' +
   '   (tools/fonts/vendor-script-fonts.mjs; provenance, licences and sha256\n' +
   '   in README.md beside this file). No request leaves this origin. URLs\n' +
-  '   are relative to this stylesheet. */\n' + faces.map(face).join('\n') + '\n');
+  '   are relative to this stylesheet. */\n' + cssBlocks.join('\n') + '\n');
 
-// MANIFEST.tsv: replace this script's families' rows, keep every other row
-const mine = new Set(FAMILIES.map((F) => F.family));
+// MANIFEST.tsv: replace the fetched families' rows, keep every other row
+const mine = new Set(TODO.map((F) => F.family));
 const old = (await readFile(path.join(OUT, 'MANIFEST.tsv'), 'utf8')).trim().split('\n');
 const kept = old.slice(1).filter((l) => !mine.has(l.split('\t')[0]));
 await writeFile(path.join(OUT, 'MANIFEST.tsv'), old[0] + '\n' + kept.concat(manifest.map((r) => r.join('\t'))).join('\n') + '\n');
 
-// fonts.lock: replace this script's lines (by destination directory), keep the rest
-const dirs = FAMILIES.map((F) => dirOf(F.family) + '/');
+// fonts.lock: replace the fetched families' lines (by destination directory), keep the rest
+const dirs = TODO.map((F) => dirOf(F.family) + '/');
 const lockOld = (await readFile(LOCK, 'utf8')).replace(/\r\n/g, '\n').split('\n');
 const lockKept = lockOld.filter((l) => !(/^[0-9a-f]{64} {2}/.test(l) && dirs.some((d) => l.split('  ')[1].startsWith(d))));
 while (lockKept.length && lockKept[lockKept.length - 1] === '') lockKept.pop();
 await writeFile(LOCK, lockKept.concat(lock).join('\n') + '\n');
 
-console.log('script families: ' + FAMILIES.length + ', web files: ' + manifest.filter((r) => r[1].endsWith('.woff2')).length +
+console.log('script families fetched: ' + TODO.length + ' of ' + FAMILIES.length + ', web files: ' + manifest.filter((r) => r[1].endsWith('.woff2')).length +
   ' (' + manifest.filter((r) => r[1].endsWith('.woff2')).reduce((a, r) => a + r[2], 0) + ' bytes), EPUB TrueType: ' +
   manifest.filter((r) => r[1].endsWith('.ttf')).length + ' (' + manifest.filter((r) => r[1].endsWith('.ttf')).reduce((a, r) => a + r[2], 0) +
   ' bytes), renderer lock lines: ' + lock.length);

@@ -64,6 +64,16 @@
 /* the stop before the frame that keeps Shift+Tab inside the dialog: there, never seen */
 .proof-guard { position: fixed; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; outline: none; }
 .proof-off { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
+/* where the reader is: the heading being read, and a thin bar of how far through the book */
+.proof-where { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; margin-block-start: 8px; min-block-size: 18px; }
+.proof-chapter { flex: 0 1 auto; max-inline-size: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; line-height: 18px; color: var(--muted); }
+.proof-chapter:empty { display: none; }
+.proof-bar { flex: 1 1 auto; block-size: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.proof-bar-fill { display: block; block-size: 100%; background: var(--accent); }
+@media (forced-colors: active) {
+  .proof-bar { border: 1px solid CanvasText; block-size: 4px; }
+  .proof-bar-fill { forced-color-adjust: none; background: Highlight; }
+}
 .proof-modal > .modal-actions { margin-block-start: 14px; }
 
 @media (max-width: 700px) {

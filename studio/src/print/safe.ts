@@ -1,4 +1,4 @@
-import { cleanFlowHtml } from '../preview/safe';
+import { cleanFlowHtml, picturesAside } from '../preview/safe';
 
 /* Step 5 wave 5b, constraint 59: safety, print's turn.
 
@@ -194,12 +194,14 @@ export function cleanPrintDoc(html: string): string {
 
 /** The preview's flow cleaner (src/preview/safe.ts), for a section of the print document: what it would keep is
  *  compared with the inert parse of 1.0's own HTML; when nothing was taken out, 1.0's string is handed on as it is
- *  (the file is bytes: the parse would re-serialise an honest `<img … />` as `<img …>`), else the cleaned HTML. */
+ *  (the file is bytes: the parse would re-serialise an honest `<img … />` as `<img …>`), else the cleaned HTML.
+ *  The pictures' bytes are held aside meanwhile (picturesAside: the same result, without parsing megabytes). */
 export function printFlowSink(html: string): string {
-  const clean = cleanFlowHtml(html);
+  const aside = picturesAside(html);
+  const clean = cleanFlowHtml(aside.lean);
   const tpl = document.createElement('template');
-  tpl.innerHTML = String(html);
+  tpl.innerHTML = aside.lean;
   if (tpl.innerHTML === clean) return html;
   printSafety.flowsCleaned++;
-  return clean;
+  return aside.restore(clean);
 }
