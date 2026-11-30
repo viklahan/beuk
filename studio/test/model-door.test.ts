@@ -95,6 +95,10 @@ const G2_WALKS = [
   'studio/src/editor/behaviour.ts: map.forEach((_os, _oe, ns, ne) => {', // a ProseMirror StepMap
   'studio/src/editor/positionMigrations.ts: for (const k of [...m.keys()]) m.delete(k);', // y-tiptap's migration store
   'studio/src/editor/tools.ts: sectionTexts.forEach((x) =>', // the sections' texts (strings)
+  // the book viewer (merged from main, #84): plain arrays from exportRun / printRun; studio/src/viewer imports no yjs
+  'studio/src/viewer/viewer.ts: book.sections.forEach((s, i) => {', // EbookBook.sections: EbookSection[]
+  'studio/src/viewer/viewer.ts: printSecs.forEach((s) => { if (s.n <= pages[pg]!.n) k = s.id; });', // a local PSec[]
+  'studio/src/viewer/viewer.ts: printSecs.forEach((s, k) => { if (s.n <= pages[pg]!.n) i = k; });', // a local PSec[]
 ];
 const g2Walk = (f: Files) => hits(f, /\b(m|map|s|\w*[sS]ec(tion)?\w*|\w*[mM]ap)\??\.(keys|entries|values|forEach)\(/).filter((h) => !G2_WALKS.includes(h));
 

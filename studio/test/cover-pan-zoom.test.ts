@@ -338,7 +338,7 @@ describe('review of PR #66: fixes', () => {
     ihdr.writeUInt32BE(13, 0); ihdr.write('IHDR', 4, 'latin1'); ihdr.writeUInt32BE(12000, 8); ihdr.writeUInt32BE(9000, 12); ihdr[16] = 8; ihdr[17] = 6;
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), ihdr, Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82])]).toString('base64');
     const got = exportRun((cc) => {
-      const st = cc.getState() as Rec & { coverRecipe: Rec; images: Rec[] };
+      const st = cc.getState() as unknown as Rec & { coverRecipe: Rec; images: Rec[] };
       const art = st.images.find((i) => i.id === st.coverRecipe.bgImageId)!;
       art.mediaType = 'image/png';
       art.data = png;
