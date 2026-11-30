@@ -1058,14 +1058,14 @@
                 </div></div>
                 <span class="draghint">← drag to turn the book · arrow keys work too →</span>
                 <button type="button" class="fs3d" hidden aria-pressed="false" aria-keyshortcuts="F">Full screen</button>
-                <div class="readout" data-book="dims">Trim&nbsp;&nbsp;<b>9″ H × 6″ W</b> · 228.60 × 152.40 mm<br />Spine&nbsp;&nbsp;<b>0.58″</b> · 14.81 mm</div>
+                <div class="readout" data-book="dims">Trim&nbsp;&nbsp;<b>9″ H × 6″ W</b> · 228.60 × 152.40 mm<br />Spine&nbsp;&nbsp;<b>0.54″</b> · 13.72 mm</div>
               </div>
               <div class="field"><label for="cov-title">Your book's title</label><input type="text" id="cov-title" data-cov-in="title" placeholder="The Lantern Coast" autocomplete="off" /></div>
               <div class="field"><label for="cov-author">Author</label><input type="text" id="cov-author" data-cov-in="author" placeholder="April Carooke" autocomplete="off" /></div>
             </div>
             <div class="lab reveal d1" data-lab="spine">
               <h3>Take its measure</h3>
-              <p class="lab-sub">Tonnage by the shipwright's rule — pages × paper, on KDP's own factors: White 0.0025″, Cream 0.0027″ per page. Watch the book at the helm thicken as you slide.</p>
+              <p class="lab-sub">Tonnage by the shipwright's rule — pages × paper, on KDP's own factors: White 0.002252″, Cream 0.0025″ per page. Watch the book at the helm thicken as you slide.</p>
               <div class="spineviz"><div class="sv-spine" data-sp="bar"></div><div class="sv-pages"></div></div>
               <div class="field"><label for="sp-range">Pages — <span data-sp="pagesLabel">216</span></label><input type="range" id="sp-range" min="40" max="800" step="2" value="216" data-sp="range" /></div>
               <div class="field"><label>Paper stock</label><br /><span class="seg"><button data-sp-paper="white" aria-pressed="false">KDP White</button><button data-sp-paper="cream" aria-pressed="true">KDP Cream</button></span></div>
@@ -1523,7 +1523,7 @@
         });
 
         /* ---------- spine lab: real KDP factors, drives the 3D book ---------- */
-        var FACTOR = {white:0.0025, cream:0.0027};
+        var FACTOR = {white:0.002252, cream:0.0025}; /* KDP's own per-page factors, as Store-ready? cites them (STORE_RULES.kdp, G201953020) */
         document.querySelectorAll('[data-lab="spine"]').forEach(function(lab){
           var range = lab.querySelector('[data-sp="range"]');
           var label = lab.querySelector('[data-sp="pagesLabel"]');
@@ -1549,7 +1549,7 @@
             out.innerHTML =
               "Spine&nbsp;&nbsp;<b>" + f2(spine) + "″</b> · " + f2(spine*25.4) + " mm<br>" +
               "Wrap&nbsp;&nbsp;&nbsp;<b>" + f2(wrapW) + " × " + f2(wrapH) + "″</b> · " + f2(wrapW*25.4) + " × " + f2(wrapH*25.4) + " mm<br>" +
-              "Paper&nbsp;&nbsp;&nbsp;" + (paper==="cream" ? "KDP Cream · 0.0027″/page" : "KDP White · 0.0025″/page");
+              "Paper&nbsp;&nbsp;&nbsp;" + (paper==="cream" ? "KDP Cream · 0.0025″/page" : "KDP White · 0.002252″/page");
             bar.style.width = Math.max(5, spine * 95) + "px";
             var tot = wrapW, bp = (6.125/tot)*100, sp = (spine/tot)*100;
             wbB.style.width = bp + "%"; wbS.style.width = sp + "%"; wbF.style.width = (100-bp-sp) + "%";

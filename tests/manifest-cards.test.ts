@@ -216,3 +216,13 @@ test("manifest PRINT: your own size and KDP paperback's custom range are the cod
   assert.ok(k[3].includes(`${w[0]}–${w[1]} in wide × ${h[0]}–${h[1]} in high`) && k[3].includes('G201834180'), 'the visible range and its source');
 });
 
+test("the helm's spine lab uses KDP's own per-page factors, the ones Store-ready? cites", () => {
+  const ink = (id: string) => STORE_RULES.kdp.inks.find((i) => i.id === id)!.spine!;
+  const [white, cream] = [ink('bw_white'), ink('bw_cream')];
+  assert.ok(STORE_RULES.kdp.sources.includes('https://kdp.amazon.com/en_US/help/topic/G201953020'), 'the factors are cited');
+  assert.ok(html.includes(`var FACTOR = {white:${white}, cream:${cream}};`), 'the lab computes with them');
+  assert.ok(html.includes(`on KDP's own factors: White ${white}″, Cream ${cream}″ per page.`), 'the lab says them');
+  assert.ok(html.includes(`"KDP Cream · ${cream}″/page" : "KDP White · ${white}″/page"`), 'the readout says them');
+  const spine = 216 * cream;
+  assert.ok(html.includes(`Spine&nbsp;&nbsp;<b>${spine.toFixed(2)}″</b> · ${(spine * 25.4).toFixed(2)} mm</div>`), 'the page before script shows the same 216-page cream spine');
+});
