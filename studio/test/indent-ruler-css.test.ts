@@ -50,9 +50,13 @@ const BLOCK = '#manuscript[data-para="block"]';
 /** The editor's selector without the page's prefix. */
 const bare = (s: string) => {
   const type = /\[data-type="[\w-]+"\]/.exec(s)?.[0];
-  const rest = s.replace(INDENT, '').replace('[data-first]', '').replace(/\[data-type="[\w-]+"\]/, '').replace(':not(.ms-poem)', '').trim();
+  const rest = s.replace('#manuscript', '').replace('[data-para="indent"]', '').replace('[data-para]', '').replace('[data-first]', '')
+    .replace(/\[data-type="[\w-]+"\]/, '').replace(':not(.ms-poem)', '').trim();
   return type ? type + ' ' + rest : rest;
 };
+/** A page rule that applies in an indented book: indent mode's own, or either mode's rule for a section type (the two
+ *  flush pages). The footnote and quote-line rules (either mode, no type) are not the book's paragraphs. */
+const inIndentMode = (s: string) => s.startsWith(INDENT) || s.startsWith('#manuscript[data-para][data-type=');
 
 let closure: Closure | null = null;
 const C = async () => (closure ??= await loadClosure());
@@ -85,12 +89,20 @@ describe('the writing page’s indent is buildBookCss’s', () => {
 
     const page = rules(RULER_CSS);
     const drawn = new Set<string>();
-    for (const r of page) if (r.decls['text-indent'] === '0') for (const s of r.sels) if (s.startsWith(INDENT)) drawn.add(bare(s));
+    for (const r of page) if (r.decls['text-indent'] === '0') for (const s of r.sels) if (inIndentMode(s)) drawn.add(bare(s));
     const wanted = new Set(Object.values(BOOK_TO_EDITOR).filter((v): v is string => v !== null));
     expect([...drawn].sort()).toEqual([...wanted].sort());
     // the first paragraph is a body section's only (buildBookCss's p.first: contentBlocksToHtml's isFirst)
     const first = page.flatMap((r) => r.sels).find((s) => bare(s) === BOOK_TO_EDITOR['p.first']);
     expect(first).toContain('[data-first]');
+    // the two flush pages carry the book's own spacing too, in either mode (their rules name no data-para value)
+    for (const [bookSel, edSel] of [['.dedication p', '[data-type="dedication"] .ms-editor p'], ['.copyright p', '[data-type="copyright"] .ms-editor p']] as const) {
+      expect(BOOK_TO_EDITOR[bookSel]).toBe(edSel);
+      const bookMargin = book.find((r) => r.sels.includes(bookSel) && 'margin' in r.decls)!.decls.margin;
+      const pageRule = page.find((r) => r.sels.some((x) => bare(x) === edSel) && 'margin' in r.decls)!;
+      expect(pageRule.decls.margin, bookSel).toBe(bookMargin);
+      expect(pageRule.sels.every((x) => x.startsWith('#manuscript[data-para][')), bookSel + ': in both modes').toBe(true);
+    }
     // and nothing in the stylesheet draws a poem's page: every page rule leaves .ms-poem alone
     for (const s of page.flatMap((r) => r.sels).filter((x) => x.startsWith('#manuscript['))) expect(s, s).toContain(':not(.ms-poem)');
   }, 60_000);

@@ -1,14 +1,14 @@
 /* ==== BEUK:indentruler ==== (src/editor/IndentRuler.tsx, src/editor/indent.ts)
 
-   1. The writing page shows the book's paragraph rhythm, as buildBookCss sets it in the preview, the EPUB, print and
-      Word: in an indented book every paragraph opens on the book's first-line indent and the paragraphs touch; in a
-      spaced book ("block") they are spaced and never indented. The exceptions are buildBookCss's, in the editor's
-      markup (indent.ts BOOK_TO_EDITOR; test/indent-ruler-css.test.ts pins both lists to buildBookCss's output). The
-      page carries the values (IndentRuler sets them): data-para, data-first and --book-indent. A poem keeps its own
-      look (poem.css), and so does every ":::" block the editor keeps as its source (.ms-raw). */
+   1. The writing page shows the book's paragraph rhythm, as buildBookCss sets it in the preview, the EPUB and print
+      (not Word: buildDocxStylesXml has never read indentDepth or paraMode): in an indented book every paragraph opens
+      on the book's first-line indent and the paragraphs touch; in a spaced book ("block") they are spaced and never
+      indented. The exceptions are buildBookCss's, in the editor's markup (indent.ts BOOK_TO_EDITOR;
+      test/indent-ruler-css.test.ts pins both lists to buildBookCss's output, and the two flush pages' margins). The
+      page carries the values (IndentRuler sets them): data-para, data-first, data-type and --book-indent. A poem keeps
+      its own look (poem.css), and so does every ":::" block the editor keeps as its source (.ms-raw). */
 #manuscript { --book-indent: 1.5em; }
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor p { margin: 0; text-indent: var(--book-indent); }
-#manuscript[data-para="indent"][data-first]:not(.ms-poem) .ms-editor > p:nth-child(1 of p:not(.ms-fndef)),
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor blockquote + p,
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-scene + p,
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor h2 + p,
@@ -16,10 +16,15 @@
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor blockquote p,
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-container p,
 #manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-container + p,
-#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-raw + p,
-#manuscript[data-para="indent"][data-type="dedication"]:not(.ms-poem) .ms-editor p,
-#manuscript[data-para="indent"][data-type="copyright"]:not(.ms-poem) .ms-editor p { text-indent: 0; }
+#manuscript[data-para="indent"]:not(.ms-poem) .ms-editor .ms-raw + p { text-indent: 0; }
+/* a chapter's first paragraph (buildBookCss's p.first; data-first: a body section that is not a Part). A rule of its
+   own: a browser that does not read :nth-child(… of …) drops only this rule, not the list above. */
+#manuscript[data-para="indent"][data-first]:not(.ms-poem) .ms-editor > p:nth-child(1 of p:not(.ms-fndef)) { text-indent: 0; }
 #manuscript[data-para="block"]:not(.ms-poem) .ms-editor p { margin: 0 0 0.85em 0; text-indent: 0; }
+/* a dedication and a copyright page set every paragraph flush, with their own spacing, in either mode (buildBookCss's
+   .dedication p and .copyright p) */
+#manuscript[data-para][data-type="dedication"]:not(.ms-poem) .ms-editor p { text-indent: 0; margin: 0 0 0.6em 0; }
+#manuscript[data-para][data-type="copyright"]:not(.ms-poem) .ms-editor p { text-indent: 0; margin: 0 0 0.9em 0; }
 /* not paragraphs of the text, in either mode: a footnote's own line (the book sets it in the notes) and a quote's
    lines (the editor's lines of one quote) keep the editor's own look */
 #manuscript[data-para]:not(.ms-poem) .ms-editor p.ms-fndef { text-indent: 0; margin: 0 0 .9em; }

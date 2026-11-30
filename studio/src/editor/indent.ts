@@ -3,8 +3,10 @@ import { styleRoot, styleRun } from '../style/session';
 
 /* BEUK:indentruler — the book's first-line indent, on the writing page and on the ruler above it (V's ruling,
    2026-11-30): the indent is the BOOK's (theme.paraMode and theme.indentDepth, which buildBookCss writes into the
-   preview, the EPUB, print and Word alike); the ruler sets indentDepth to any value, every paragraph follows, and no
-   paragraph ever carries an indent of its own.
+   preview, the EPUB and print); the ruler sets indentDepth to any value, every paragraph follows, and no paragraph
+   ever carries an indent of its own. NOT Word: the Word export (client/index.html buildDocxStylesXml) has never read
+   indentDepth or paraMode, so a .docx keeps its own paragraph style whatever the ruler says (a known limit, stated in
+   the PR for V; the export is not changed here).
 
    - Reading: bookIndent() takes the theme as the book stores it and answers what 1.0's code makes of it — the book
      reader gives a missing or mistyped field 1.0's starting value (paraMode "indent", indentDepth "1.5em"), the Style
