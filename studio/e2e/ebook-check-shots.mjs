@@ -78,9 +78,9 @@ async function openEbook(page) {
   await page.click('#btnStoreReady');
   await page.waitForFunction(() => document.getElementById('modalStore')?.classList.contains('open'), null, { timeout: 30_000 });
   await page.click('#storeModeEbook');
-  await page.waitForSelector('#storeReport [data-ebook-store="kdp"] #storeVerdictEbook', { timeout: 60_000 });
+  await page.waitForSelector('#storeReport [data-ebook-store="kdp"] #storeVerdictEbook-kdp', { timeout: 60_000 });
 }
-const verdict = (page) => page.$eval('#storeVerdictEbook', (v) => ({ v: v.getAttribute('data-verdict'), text: v.querySelector('b').textContent }));
+const verdict = (page) => page.$eval('#storeVerdictEbook-kdp', (v) => ({ v: v.getAttribute('data-verdict'), text: v.querySelector('b').textContent }));
 /** The card's look facts: each line drawn has its severity word and a source link; nothing wider than the window. */
 const look = (page) => page.evaluate(() => {
   const rows = [...document.querySelectorAll('#storeReport .st-row[data-st-id]')];
@@ -120,7 +120,7 @@ try {
         check(f.page && f.wide.length === 0, `${where}: no horizontal overflow (${f.wide.join(', ') || 'none wider'})`);
         await shot(page, `${theme}-${tag}-1-check-in-kindle-previewer.png`);
         await page.click('#storeReport [data-st-id="previewer"] [data-st-act]');
-        await page.waitForFunction(() => document.getElementById('storeVerdictEbook')?.getAttribute('data-verdict') === 'ready', null, { timeout: 30_000 });
+        await page.waitForFunction(() => document.getElementById('storeVerdictEbook-kdp')?.getAttribute('data-verdict') === 'ready', null, { timeout: 30_000 });
         v = await verdict(page);
         check(v.v === 'ready' && /Ready for Amazon KDP/.test(v.text), `${where}: after the Kindle Previewer tick, Salt Road reads Ready (${v.text})`);
         await shot(page, `${theme}-${tag}-2-ready.png`);

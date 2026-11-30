@@ -453,8 +453,8 @@ describe('the eBook report in the store dialog', () => {
       const card = box.querySelector('[data-ebook-store="kdp"]')!;
       expect(card).not.toBeNull();
       const a = exportRun((cc) => (cc.api.storeUi.lastEbook as EbookAudit[])[0]!)!;
-      expect(card.querySelector('#storeVerdictEbook')!.getAttribute('data-verdict')).toBe(a.verdict);
-      expect(card.querySelector('#storeVerdictEbook b')!.textContent).toBe(t('store.ebk.v.' + a.verdict, { store: 'Amazon KDP' }));
+      expect(card.querySelector('#storeVerdictEbook-kdp')!.getAttribute('data-verdict')).toBe(a.verdict);
+      expect(card.querySelector('#storeVerdictEbook-kdp b')!.textContent).toBe(t('store.ebk.v.' + a.verdict, { store: 'Amazon KDP' }));
       const kp = card.querySelector('[data-st-id="previewer"]')!;
       expect(kp.getAttribute('data-st-status')).toBe('nc');
       expect(kp.querySelector('[data-st-act]')!.textContent).toBe(t('store.ebk.kpAttest'));
