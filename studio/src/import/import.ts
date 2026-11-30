@@ -428,20 +428,31 @@ export async function importWire(): Promise<Closure> {
   const v = c.vars;
   const read = v.readImportFile, confirmReplace = v.importConfirmReplace, sandboxed = v.importSandboxed;
   const toVolume = v.manuscriptFileToVolume, expand = v.boxSetExpandPick;
-  // the libraries first; then 1.0's synchronous step, run in an import session (the book is written whole after it)
-  v.readImportFile = (file: unknown) =>
+  // the libraries first; then 1.0's synchronous step, run in an import session (the book is written whole after it).
+  // BEUK:importbusy: 1.0's Import button hands its progress in (`opts.progress`, passed on to 1.0's reader); loading a
+  // library is a stage of its own, and the step answers the whole-book write it started (`importWriting`), so the Import
+  // button's overlay stays until the new book is saved
+  v.readImportFile = (file: unknown, opts?: unknown) =>
     exportEnv.resume(
       (async () => {
         const name = String((file as { name?: unknown } | null)?.name ?? '').toLowerCase();
+        const progress = isRec(opts) && typeof opts.progress === 'function' ? (opts.progress as (stage: string) => void) : null;
+        const needs = name.endsWith('.docx') || name.endsWith('.pdf') || name.endsWith('.epub') || name.endsWith('.odt') || name.endsWith('.zip');
+        if (needs && progress) progress('load');
         if (name.endsWith('.docx')) await loadMammoth();
         else if (name.endsWith('.pdf')) await loadPdfjs(c);
         if (name.endsWith('.epub') || name.endsWith('.docx') || name.endsWith('.odt') || name.endsWith('.zip')) await jszip(); // .odt: 1.0's odtRead (BEUK:docsimport) opens it with JSZip
-        const run = await read(file);
+        const run = await read(file, opts);
         // a whole-book write still in flight (an import before this one): this import waits for its new book, and its
         // confirm then asks over that book (V's ruling 2026-11-04: nothing of the first is lost)
         while (importPending()) await importPending();
         await deskSettled();
-        const wrapped = Object.assign(() => importRun(() => run()), run.raw !== undefined ? { raw: run.raw } : {});
+        const step = () => {
+          importRun(() => run());
+          const writing = importPending();
+          return writing ? { importWriting: writing } : undefined;
+        };
+        const wrapped = Object.assign(step, run.raw !== undefined ? { raw: run.raw } : {});
         return wrapped;
       })(),
     );

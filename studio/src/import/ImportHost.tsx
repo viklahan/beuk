@@ -184,9 +184,10 @@ export function ImportHost() {
         // a device with no book yet has none open)
         void importUi.jszip();
         // 1.0's own static markup (no script, no handler: the extractor checks): the summary and the reopen button under
-        // the Import button, as 1.0 has them; the report and the file input at the end of the page
+        // the Import button, as 1.0 has them; the report, the file input and the overlay over the page while an import
+        // runs (BEUK:importbusy: 1.0's handleImportFile draws it, its initImport wires its Cancel) at the end of the page
         slot.innerHTML = markup.summary + markup.reopen;
-        el.innerHTML = markup.report + markup.fileInput;
+        el.innerHTML = markup.report + markup.fileInput + markup.busy;
         const modal = el.querySelector<HTMLElement>('#modalImportReport')!;
         back.current = modal;
         drawIcons(slot);

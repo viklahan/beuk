@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -6468,3 +6468,252 @@ Points worth a look:
 - **zh-Hans** 简体中文: `这台设备从未保存过以下正文：{what}。这里以空白打开；如果另一个标签页仍保有这些正文，它们会被合并进来，绝不会被替换。`
 - **hi** हिन्दी: `इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।`
 - **mr** मराठी: `या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.`
+
+## 16. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30)
+
+The overlay that greys the page while the Import button's import runs (`client/index.html` BEUK:importbusy; the 2.0
+studio shows 1.0's own markup, `studio/src/import/ImportHost.tsx`). Its 13 keys sit in `client/index.html` `UI_STRINGS`:
+the `BEUK:importbusy strings` block (`IMPORTBUSY_STRINGS`, English and the 12 packs beside it, right after the
+`BEUK:bookviewer` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `bv.part`. **UNSIGNED. English is
+Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not
+read by a native speaker.** No translation service or API was called. Numbered 16 after Agora 0B's sections 14 and 15 merged first.
+
+- `impbusy.pages` carries `{done}` and `{total}` (pages read of the whole, a PDF's), not `{n}`: 1.0's rule picks a
+  `Plural` twin for an `{n}` call, and this line has no plural to choose. Hindi and Marathi put the total first, as their
+  page counts (`bv.p`) do.
+- `impbusy.cancel` repeats each language's "Cancel" (`set.cancel`): Turkish keeps `Vazgeç`.
+- `impbusy.wait` is shown only when a file was cancelled and its reading has not let go yet, and the next file waits for it.
+
+### `impbusy.title`
+
+- **en** (source, Claude's): Importing your manuscript
+- **es** Español: `Importando tu manuscrito`
+- **fr** Français: `Importation de votre manuscrit`
+- **de** Deutsch: `Ihr Manuskript wird importiert`
+- **it** Italiano: `Importazione del tuo manoscritto`
+- **pt** Português: `A importar o seu manuscrito`
+- **nl** Nederlands: `Uw manuscript wordt geïmporteerd`
+- **pl** Polski: `Importowanie rękopisu`
+- **ru** Русский: `Импорт рукописи`
+- **tr** Türkçe: `El yazmanız içe aktarılıyor`
+- **ar** العربية: `جارٍ استيراد مخطوطتك`
+- **hi** हिन्दी: `आपकी पांडुलिपि इम्पोर्ट हो रही है`
+- **mr** मराठी: `तुमचे हस्तलिखित इम्पोर्ट होत आहे`
+- **ja** 日本語: `原稿を読み込んでいます`
+- **zh-Hans** 简体中文: `正在导入你的书稿`
+
+### `impbusy.bar`
+
+- **en** (source, Claude's): Import progress
+- **es** Español: `Progreso de la importación`
+- **fr** Français: `Progression de l’importation`
+- **de** Deutsch: `Fortschritt des Imports`
+- **it** Italiano: `Avanzamento dell’importazione`
+- **pt** Português: `Progresso da importação`
+- **nl** Nederlands: `Voortgang van het importeren`
+- **pl** Polski: `Postęp importu`
+- **ru** Русский: `Ход импорта`
+- **tr** Türkçe: `İçe aktarma ilerlemesi`
+- **ar** العربية: `تقدّم الاستيراد`
+- **hi** हिन्दी: `इम्पोर्ट की प्रगति`
+- **mr** मराठी: `इम्पोर्टची प्रगती`
+- **ja** 日本語: `読み込みの進行状況`
+- **zh-Hans** 简体中文: `导入进度`
+
+### `impbusy.cancel`
+
+- **en** (source, Claude's): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `Vazgeç`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `impbusy.noCancel`
+
+- **en** (source, Claude's): This step writes your book, so it cannot be stopped part-way.
+- **es** Español: `Este paso escribe tu libro, así que no se puede detener a medias.`
+- **fr** Français: `Cette étape écrit votre livre : elle ne peut pas être interrompue en cours de route.`
+- **de** Deutsch: `Dieser Schritt schreibt Ihr Buch und kann daher nicht mittendrin angehalten werden.`
+- **it** Italiano: `Questo passaggio scrive il tuo libro, quindi non si può fermare a metà.`
+- **pt** Português: `Este passo escreve o seu livro, por isso não pode ser interrompido a meio.`
+- **nl** Nederlands: `Deze stap schrijft uw boek en kan daarom niet halverwege worden gestopt.`
+- **pl** Polski: `Ten krok zapisuje książkę, więc nie można go przerwać w połowie.`
+- **ru** Русский: `На этом шаге записывается ваша книга, поэтому его нельзя прервать на полпути.`
+- **tr** Türkçe: `Bu adım kitabınızı yazıyor; bu yüzden yarıda durdurulamaz.`
+- **ar** العربية: `هذه الخطوة تكتب كتابك، لذا لا يمكن إيقافها في منتصفها.`
+- **hi** हिन्दी: `यह चरण आपकी किताब लिख रहा है, इसलिए इसे बीच में रोका नहीं जा सकता।`
+- **mr** मराठी: `या टप्प्यात तुमचे पुस्तक लिहिले जात आहे, त्यामुळे ते मध्येच थांबवता येत नाही.`
+- **ja** 日本語: `この手順では本を書き込んでいるため、途中で止めることはできません。`
+- **zh-Hans** 简体中文: `这一步正在写入你的书，因此不能中途停止。`
+
+### `impbusy.cancelled`
+
+- **en** (source, Claude's): Import cancelled. Your book is just as it was.
+- **es** Español: `Importación cancelada. Tu libro está tal como estaba.`
+- **fr** Français: `Importation annulée. Votre livre est tel qu’il était.`
+- **de** Deutsch: `Import abgebrochen. Ihr Buch ist so, wie es war.`
+- **it** Italiano: `Importazione annullata. Il tuo libro è com’era.`
+- **pt** Português: `Importação cancelada. O seu livro está tal como estava.`
+- **nl** Nederlands: `Importeren geannuleerd. Uw boek is zoals het was.`
+- **pl** Polski: `Import anulowany. Książka jest taka jak przedtem.`
+- **ru** Русский: `Импорт отменён. Книга осталась такой, какой была.`
+- **tr** Türkçe: `İçe aktarma iptal edildi. Kitabınız olduğu gibi duruyor.`
+- **ar** العربية: `أُلغي الاستيراد. كتابك كما كان تمامًا.`
+- **hi** हिन्दी: `इम्पोर्ट रद्द हुआ। आपकी किताब वैसी ही है जैसी थी।`
+- **mr** मराठी: `इम्पोर्ट रद्द केले. तुमचे पुस्तक जसे होते तसेच आहे.`
+- **ja** 日本語: `読み込みをキャンセルしました。本は元のままです。`
+- **zh-Hans** 简体中文: `已取消导入。你的书保持原样。`
+
+### `impbusy.wait`
+
+- **en** (source, Claude's): Finishing with the file you cancelled…
+- **es** Español: `Terminando con el archivo que cancelaste…`
+- **fr** Français: `Libération du fichier que vous avez annulé…`
+- **de** Deutsch: `Die abgebrochene Datei wird noch freigegeben…`
+- **it** Italiano: `Rilascio del file che hai annullato…`
+- **pt** Português: `A libertar o ficheiro que cancelou…`
+- **nl** Nederlands: `Het geannuleerde bestand wordt nog vrijgegeven…`
+- **pl** Polski: `Zwalnianie anulowanego pliku…`
+- **ru** Русский: `Освобождаем отменённый файл…`
+- **tr** Türkçe: `İptal ettiğiniz dosya bırakılıyor…`
+- **ar** العربية: `جارٍ إفلات الملف الذي ألغيته…`
+- **hi** हिन्दी: `रद्द की गई फ़ाइल को छोड़ा जा रहा है…`
+- **mr** मराठी: `रद्द केलेली फाइल सोडली जात आहे…`
+- **ja** 日本語: `キャンセルしたファイルの処理を終えています…`
+- **zh-Hans** 简体中文: `正在释放你取消的文件…`
+
+### `impbusy.open`
+
+- **en** (source, Claude's): Opening the zip…
+- **es** Español: `Abriendo el zip…`
+- **fr** Français: `Ouverture du zip…`
+- **de** Deutsch: `Die ZIP-Datei wird geöffnet…`
+- **it** Italiano: `Apertura dello zip…`
+- **pt** Português: `A abrir o zip…`
+- **nl** Nederlands: `Het zip-bestand wordt geopend…`
+- **pl** Polski: `Otwieranie pliku zip…`
+- **ru** Русский: `Открываем zip-архив…`
+- **tr** Türkçe: `Zip dosyası açılıyor…`
+- **ar** العربية: `جارٍ فتح ملف zip…`
+- **hi** हिन्दी: `zip खोली जा रही है…`
+- **mr** मराठी: `zip उघडत आहे…`
+- **ja** 日本語: `zip を開いています…`
+- **zh-Hans** 简体中文: `正在打开 zip…`
+
+### `impbusy.load`
+
+- **en** (source, Claude's): Loading the reader for this kind of file…
+- **es** Español: `Cargando el lector para este tipo de archivo…`
+- **fr** Français: `Chargement du lecteur pour ce type de fichier…`
+- **de** Deutsch: `Das Leseprogramm für diese Dateiart wird geladen…`
+- **it** Italiano: `Caricamento del lettore per questo tipo di file…`
+- **pt** Português: `A carregar o leitor para este tipo de ficheiro…`
+- **nl** Nederlands: `De lezer voor dit soort bestand wordt geladen…`
+- **pl** Polski: `Wczytywanie czytnika dla tego rodzaju pliku…`
+- **ru** Русский: `Загружаем средство чтения для файлов этого типа…`
+- **tr** Türkçe: `Bu dosya türünün okuyucusu yükleniyor…`
+- **ar** العربية: `جارٍ تحميل القارئ لهذا النوع من الملفات…`
+- **hi** हिन्दी: `इस तरह की फ़ाइल का रीडर लोड हो रहा है…`
+- **mr** मराठी: `या प्रकारच्या फाइलचा रीडर लोड होत आहे…`
+- **ja** 日本語: `この種類のファイルの読み取り機能を読み込んでいます…`
+- **zh-Hans** 简体中文: `正在加载这类文件的读取器…`
+
+### `impbusy.read`
+
+- **en** (source, Claude's): Reading the file…
+- **es** Español: `Leyendo el archivo…`
+- **fr** Français: `Lecture du fichier…`
+- **de** Deutsch: `Die Datei wird gelesen…`
+- **it** Italiano: `Lettura del file…`
+- **pt** Português: `A ler o ficheiro…`
+- **nl** Nederlands: `Het bestand wordt gelezen…`
+- **pl** Polski: `Czytanie pliku…`
+- **ru** Русский: `Читаем файл…`
+- **tr** Türkçe: `Dosya okunuyor…`
+- **ar** العربية: `جارٍ قراءة الملف…`
+- **hi** हिन्दी: `फ़ाइल पढ़ी जा रही है…`
+- **mr** मराठी: `फाइल वाचत आहे…`
+- **ja** 日本語: `ファイルを読んでいます…`
+- **zh-Hans** 简体中文: `正在读取文件…`
+
+### `impbusy.convert`
+
+- **en** (source, Claude's): Converting the document…
+- **es** Español: `Convirtiendo el documento…`
+- **fr** Français: `Conversion du document…`
+- **de** Deutsch: `Das Dokument wird umgewandelt…`
+- **it** Italiano: `Conversione del documento…`
+- **pt** Português: `A converter o documento…`
+- **nl** Nederlands: `Het document wordt omgezet…`
+- **pl** Polski: `Przekształcanie dokumentu…`
+- **ru** Русский: `Преобразуем документ…`
+- **tr** Türkçe: `Belge dönüştürülüyor…`
+- **ar** العربية: `جارٍ تحويل المستند…`
+- **hi** हिन्दी: `डॉक्यूमेंट बदला जा रहा है…`
+- **mr** मराठी: `डॉक्युमेंट रूपांतरित होत आहे…`
+- **ja** 日本語: `文書を変換しています…`
+- **zh-Hans** 简体中文: `正在转换文档…`
+
+### `impbusy.pages`
+
+- **en** (source, Claude's): Reading the pages: {done} of {total}…
+- **es** Español: `Leyendo las páginas: {done} de {total}…`
+- **fr** Français: `Lecture des pages : {done} sur {total}…`
+- **de** Deutsch: `Die Seiten werden gelesen: {done} von {total}…`
+- **it** Italiano: `Lettura delle pagine: {done} di {total}…`
+- **pt** Português: `A ler as páginas: {done} de {total}…`
+- **nl** Nederlands: `De pagina’s worden gelezen: {done} van {total}…`
+- **pl** Polski: `Czytanie stron: {done} z {total}…`
+- **ru** Русский: `Читаем страницы: {done} из {total}…`
+- **tr** Türkçe: `Sayfalar okunuyor: {done} / {total}…`
+- **ar** العربية: `جارٍ قراءة الصفحات: {done} من {total}…`
+- **hi** हिन्दी: `पेज पढ़े जा रहे हैं: {total} में से {done}…`
+- **mr** मराठी: `पाने वाचत आहे: {total} पैकी {done}…`
+- **ja** 日本語: `ページを読んでいます：{done} / {total}…`
+- **zh-Hans** 简体中文: `正在读取页面：{done} / {total}…`
+
+### `impbusy.build`
+
+- **en** (source, Claude's): Building the chapters…
+- **es** Español: `Creando los capítulos…`
+- **fr** Français: `Création des chapitres…`
+- **de** Deutsch: `Die Kapitel werden angelegt…`
+- **it** Italiano: `Creazione dei capitoli…`
+- **pt** Português: `A criar os capítulos…`
+- **nl** Nederlands: `De hoofdstukken worden gemaakt…`
+- **pl** Polski: `Tworzenie rozdziałów…`
+- **ru** Русский: `Создаём главы…`
+- **tr** Türkçe: `Bölümler oluşturuluyor…`
+- **ar** العربية: `جارٍ إنشاء الفصول…`
+- **hi** हिन्दी: `अध्याय बनाए जा रहे हैं…`
+- **mr** मराठी: `प्रकरणे तयार होत आहेत…`
+- **ja** 日本語: `章を作成しています…`
+- **zh-Hans** 简体中文: `正在创建章节…`
+
+### `impbusy.save`
+
+- **en** (source, Claude's): Saving the book…
+- **es** Español: `Guardando el libro…`
+- **fr** Français: `Enregistrement du livre…`
+- **de** Deutsch: `Das Buch wird gespeichert…`
+- **it** Italiano: `Salvataggio del libro…`
+- **pt** Português: `A guardar o livro…`
+- **nl** Nederlands: `Het boek wordt opgeslagen…`
+- **pl** Polski: `Zapisywanie książki…`
+- **ru** Русский: `Сохраняем книгу…`
+- **tr** Türkçe: `Kitap kaydediliyor…`
+- **ar** العربية: `جارٍ حفظ الكتاب…`
+- **hi** हिन्दी: `किताब सेव हो रही है…`
+- **mr** मराठी: `पुस्तक सेव्ह होत आहे…`
+- **ja** 日本語: `本を保存しています…`
+- **zh-Hans** 简体中文: `正在保存书…`
