@@ -141,10 +141,11 @@ describe("wave 5d: the store check's actions are 1.0's edits (constraint 72)", (
     const y = onDesk(structuredClone(f.book));
     const expected = want(f.book, exportBook(y) as Rec);
     const keys = Object.keys(exportBook(y));
-    // 1.0's own route to the action: KDP does not print 8 × 8 in; its one-click fix is the nearest KDP trim
+    // 1.0's own route to the action: KDP does not print 11 × 8.5 in (not listed, wider than its custom range); its one-click
+    // fix is the nearest KDP trim (8 × 8 in until 2026-11-30: it is inside KDP's paperback custom range, G201834180)
     const before = exportRun((cc) => {
       const st = cc.getState() as Rec;
-      st.printTrim = '8x8';
+      st.printTrim = '11x8.5';
       const row = (cc.api.storeAudit({ store: 'kdp', binding: 'paperback', ink: 'bw_white' }) as Audit).groups.interior!.find((r) => r.id === 'trim')!;
       return row;
     })!;

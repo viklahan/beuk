@@ -60273,7 +60273,9 @@
             /* Fonts embedded, images ≥ 300 DPI, "PDF/X-1a is preferred", spine text 0.0625 in clearance, even page rounding. */
             "https://kdp.amazon.com/en_US/help/topic/G202145060",
             /* Barcode: suggested 2 × 1.2 in, minimum 1.4 × 0.8 in, at least 0.25 in from spine and trim. */
-            "https://kdp.amazon.com/en_US/help/topic/G5HDYGP4BXLX4RUW"
+            "https://kdp.amazon.com/en_US/help/topic/G5HDYGP4BXLX4RUW",
+            /* Set Trim Size, Bleed, and Margins: paperback custom trim size (BEUK:customtrim, read 2026-11-30). */
+            "https://kdp.amazon.com/en_US/help/topic/G201834180"
           ],
           /* Spine factor in inches per page — G201953020: "White paper: page count x 0.002252"", "Cream paper: page count x 0.0025"",
              "Premium Color paper: page count x 0.002347"", "Standard Color paper: page count x 0.002252"". Groundwood: no factor
@@ -60293,7 +60295,14 @@
                 ...[[8.5, 8.5], [8.5, 11]].map((d) => ({ w: d[0], h: d[1],
                   pages: { bw_white: [24, 590], bw_cream: [24, 550], bw_groundwood: [24, 578], std_color: [72, 600], premium_color: [24, 590] } })),
                 { w: 8.27, h: 11.69, pages: { bw_white: [24, 780], bw_cream: [24, 730], bw_groundwood: [24, 764], std_color: null, premium_color: [24, 590] } }
-              ]
+              ],
+              /* G201834180, "Set Trim Size, Bleed, and Margins": "For paperbacks, you can also enter your own custom trim
+                 size. Width must be within 4"-8.5" (10.16-21.59 cm). Height must be within 6"-11.69" (15.24-29.69 cm)."
+                 The page sets no condition by ink, paper or page count, so the range stands for every paperback ink; it
+                 says nothing of hardcover, so hardcover has no custom range (BEUK:customtrim, 2026-11-30). A custom size
+                 inside it passes the trim row; its page count stays "not checked" (no page range is published for it). */
+              custom: { bw_white: { w: [4, 8.5], h: [6, 11.69] }, bw_cream: { w: [4, 8.5], h: [6, 11.69] }, bw_groundwood: { w: [4, 8.5], h: [6, 11.69] },
+                std_color: { w: [4, 8.5], h: [6, 11.69] }, premium_color: { w: [4, 8.5], h: [6, 11.69] } }
             },
             /* GVBQ3CMEQW3W2VL6: hardcover 5.5×8.5, 6×9, 6.14×9.21, 7×10, 8.25×11; 75–550 pages for black ink on white or cream
                and premium colour on white; groundwood and standard colour "not available". */
@@ -75926,12 +75935,13 @@
               return scVerdict(ok && a.verdict === "notReady", rows.length + " low-resolution row(s), DPI " + places.map((p) => Math.round(p.dpi)).join("/") + ", verdict " + a.verdict);
             });
           } },
-        { id: "store.trim.unsupported-fails", feature: "print", name: "Store-ready: a trim KDP does not print (8 × 8 in) fails with a one-click switch to the nearest KDP trim; IngramSpark accepts the same trim",
+        { id: "store.trim.unsupported-fails", feature: "print", name: "Store-ready: a trim KDP does not print (11 × 8.5 in: neither listed nor inside its 4–8.5 × 6–11.69 in custom range) fails with a one-click switch to the nearest KDP trim; IngramSpark prints the same trim on premium colour",
           run() {
             return storeOnSample(() => {
-              state.printTrim = "8x8";
+              /* (8 × 8 in was the example until 2026-11-30: it is inside KDP's paperback custom trim range, G201834180) */
+              state.printTrim = "11x8.5";
               const k = storeAudit({ store: "kdp", binding: "paperback", ink: "bw_white" }).groups.interior.find((r) => r.id === "trim");
-              const i = storeAudit({ store: "ingramspark", binding: "paperback", ink: "bw_white" }).groups.interior.find((r) => r.id === "trim");
+              const i = storeAudit({ store: "ingramspark", binding: "paperback", ink: "premium_color" }).groups.interior.find((r) => r.id === "trim");
               const ok = k.status === "fail" && k.action && k.action.kind === "trim" && TRIM_SIZES.some((x) => x.id === k.action.trim && x.kdp) && i.status === "pass";
               return scVerdict(ok, "KDP " + k.status + " → " + (k.action ? k.action.trim : "no action") + "; IngramSpark " + i.status);
             });
@@ -83131,7 +83141,7 @@
               applyBookDoc(keepDoc); renderPrintControls();
             }
           } },
-        { id: "store.trim.custom", feature: "print", name: "Store-ready check, your own trim size: 6 × 9 passes on KDP; 5.3 × 7.9 in passes on IngramSpark inside its custom-trim range for white paper and fails on KDP (no custom range, a standard trim offered); 9 × 12 in fails on both; 148 × 210 mm is IngramSpark's A5, shown rounded; a custom size on KDP leaves the page count not checked",
+        { id: "store.trim.custom", feature: "print", name: "Store-ready check, your own trim size: 6 × 9 passes on KDP; 5.3 × 7.9 in passes on IngramSpark (its custom-trim range for white paper) and on KDP paperback (its custom trim size, 4–8.5 × 6–11.69 in, G201834180), never on KDP hardcover (no custom range); 148 × 210 mm passes on both (IngramSpark's A5, shown rounded; KDP's custom range); 9 × 12 in fails on both; a custom size on KDP leaves the page count not checked; of the eight trims KDP does not list, the six inside its custom range pass on KDP paperback and the two landscape ones wider than 8.5 in fail",
           async run() {
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
             const keepServer = storeUi.server;
@@ -83139,11 +83149,11 @@
             try {
               ctFixture("en", false);
               storeUi.server = null;
-              const row = (trim, store, id) => {
+              const row = (trim, store, id, binding) => {
                 state.printTrim = trim;
-                const a = storeAudit({ store: store, binding: "paperback", ink: "bw_white", attestSpine: false });
+                const a = storeAudit({ store: store, binding: binding || "paperback", ink: "bw_white", attestSpine: false });
                 const r = a.groups.interior.find((x) => x.id === (id || "trim"));
-                seen.push(trim + " " + store + (id ? " " + id : "") + ": " + (r ? r.status : "none"));
+                seen.push(trim + " " + store + (binding ? " " + binding : "") + (id ? " " + id : "") + ": " + (r ? r.status : "none"));
                 return r || { status: "none", evidence: "" };
               };
               let r = row("6x9", "kdp");
@@ -83151,7 +83161,9 @@
               r = row("custom-5.3x7.9in", "ingramspark");
               if (!(r.status === "pass" && r.evidence.indexOf("5.3 × 7.9 in") === 0 && r.evidence.indexOf("4–8.5 × 6–11 in") !== -1)) bad.push("5.3 x 7.9 on IngramSpark: " + r.status + " " + r.evidence);
               r = row("custom-5.3x7.9in", "kdp");
-              if (!(r.status === "fail" && r.action && r.action.kind === "trim" && TRIM_SIZES.some((x) => x.id === r.action.trim))) bad.push("5.3 x 7.9 on KDP: " + r.status + " " + JSON.stringify(r.action));
+              if (!(r.status === "pass" && r.evidence === t("store.c.trim.okCustom", { trim: "5.3 × 7.9 in", store: "Amazon KDP", range: "4–8.5 × 6–11.69 in" }))) bad.push("5.3 x 7.9 on KDP paperback: " + r.status + " " + r.evidence);
+              r = row("custom-5.3x7.9in", "kdp", null, "hardcover");
+              if (r.status !== "fail") bad.push("5.3 x 7.9 on KDP hardcover (no custom range): " + r.status + " " + r.evidence);
               r = row("custom-5.3x7.9in", "kdp", "pages");
               if (r.status !== "nc") bad.push("the page count of a custom size on KDP: " + r.status);
               r = row("custom-9x12in", "ingramspark");
@@ -83160,6 +83172,13 @@
               if (r.status !== "fail") bad.push("9 x 12 on KDP: " + r.status + " " + r.evidence);
               r = row("custom-148x210mm", "ingramspark");
               if (!(r.status === "pass" && r.evidence.indexOf("Beuk") !== -1 && r.evidence.indexOf("5.83 × 8.27 in") !== -1)) bad.push("148 x 210 mm on IngramSpark: " + r.status + " " + r.evidence);
+              r = row("custom-148x210mm", "kdp");
+              if (!(r.status === "pass" && r.evidence.indexOf("4–8.5 × 6–11.69 in") !== -1)) bad.push("148 x 210 mm on KDP paperback: " + r.status + " " + r.evidence);
+              /* the eight trims KDP does not list (kdp: null): inside 4–8.5 × 6–11.69 in they pass on KDP paperback */
+              const want = { "4.25x7": "pass", "5x7": "pass", "5.83x8.27": "pass", "7x9": "pass", "6.63x10.25": "pass", "8x8": "pass", "10x8": "fail", "11x8.5": "fail" };
+              const unlisted = TRIM_SIZES.filter((x) => !x.kdp).map((x) => x.id);
+              if (unlisted.slice().sort().join() !== Object.keys(want).sort().join()) bad.push("the trims KDP does not list are " + unlisted.join(", "));
+              unlisted.forEach((id) => { const k = row(id, "kdp"); if (k.status !== want[id]) bad.push(id + " on KDP paperback: " + k.status + " (want " + want[id] + ")"); });
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : seen.join("; "));
             } finally { storeUi.server = keepServer; applyBookDoc(keepDoc); }
           } },

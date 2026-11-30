@@ -116,9 +116,9 @@ describe("1.0's store-ready self-checks, on the main closure", () => {
 
   it('store.trim.unsupported-fails', () => {
     onSample((st) => {
-      st.printTrim = '8x8';
+      st.printTrim = '11x8.5'; // (8 × 8 in until 2026-11-30: inside KDP's paperback custom range, G201834180)
       const k = audit({ store: 'kdp', binding: 'paperback', ink: 'bw_white' }).groups.interior.find((r) => r.id === 'trim')!;
-      const i = audit({ store: 'ingramspark', binding: 'paperback', ink: 'bw_white' }).groups.interior.find((r) => r.id === 'trim')!;
+      const i = audit({ store: 'ingramspark', binding: 'paperback', ink: 'premium_color' }).groups.interior.find((r) => r.id === 'trim')!;
       expect(k.status).toBe('fail');
       expect(k.action!.kind).toBe('trim');
       expect((a.TRIM_SIZES as (Rec & { id: string })[]).some((x) => x.id === k.action!.trim && x.kdp)).toBe(true);
