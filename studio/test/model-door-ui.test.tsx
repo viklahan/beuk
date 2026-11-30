@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { useEffect, useRef } from 'react';
 import type { Editor } from '@tiptap/core';
@@ -703,7 +703,7 @@ describe('Task 8 fix round 1 (R47, R48): the writer can always leave; a waiting 
   }, 90_000);
 
   it('R48: a book opened with a chapter missing — Export says why (its title, and when pressed); Import is wired at once (it never waits on the book) and refuses with the reason', async () => {
-    const { importToDevice, bodyDbName } = await import('../src/book/store');
+    const { importToDevice, bodyDbName, dbNameFor } = await import('../src/book/store');
     const b = await importToDevice(BOOK());
     const key = sectionKeys(b.ydoc)[1]!;
     const name = bodyDbName(b.id, b.epoch, key);
@@ -712,12 +712,20 @@ describe('Task 8 fix round 1 (R47, R48): the writer can always leave; a waiting 
       const r = indexedDB.deleteDatabase(name);
       r.onsuccess = r.onerror = r.onblocked = () => res();
     });
+    // final fix wave (R62): a chapter whose body is nowhere on this device and that no tab holds is marked arrived as
+    // an empty chapter at open. This test is about a chapter still on its way, so another tab holds the generation: it
+    // answers the presence ping (an empty update, as a tab with nothing to add) and never sends the chapter's text
+    const other = new BroadcastChannel(dbNameFor(b.id, b.epoch));
+    other.onmessage = (e: MessageEvent) => {
+      if ((e.data as { probe?: unknown } | null)?.probe !== undefined) other.postMessage({ d: '', u: Y.encodeStateAsUpdate(new Y.Doc()) });
+    };
+    onTestFinished(() => other.close());
     render(
       <LocaleProvider initial="en">
         <App />
       </LocaleProvider>,
     );
-    // the book opens without the second chapter's text (its body: nowhere on this device, nobody to send it)
+    // the book opens without the second chapter's text (its body: nowhere on this device; the other tab does not send it)
     await waitFor(() => expect(document.querySelectorAll('#structureList .sec-item').length).toBe(3), { timeout: 20_000 });
     const why = said('The Second');
     const ex = () => document.getElementById('btnExport')!;
