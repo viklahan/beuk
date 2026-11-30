@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
+import { exportRefusalText, exportRefused } from '../export/state';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { applyTheme, getTheme } from '../theme/theme';
@@ -13,7 +14,7 @@ import { createBookViewer, type BookViewerHandle } from './viewer';
    it; with the contents open, Escape closes the contents first). It says in words while the book is being set, when
    there is nothing in it, and an error. The viewer itself is ./viewer.ts. */
 
-type Shown = { kind: 'preparing' } | { kind: 'book' } | { kind: 'empty' } | { kind: 'failed'; error: string };
+type Shown = { kind: 'preparing' } | { kind: 'book' } | { kind: 'empty' } | { kind: 'waiting'; text: string } | { kind: 'failed'; error: string };
 
 /** After the browser has painted what was just committed (the "preparing" line), then `fn`. */
 function afterPaint(fn: () => void): () => void {
@@ -55,6 +56,12 @@ export function BookViewer({ open, mode, onClose }: { open: boolean; mode: ViewM
       loadViewerBook(tr.current('misc.untitledBook'), mode)
         .then((book) => {
           if (dead) return;
+          /* Agora 0B: no book because the export refused (a chapter on its way in this tab): the reason, never "empty" */
+          const refused = book ? null : exportRefused();
+          if (refused) {
+            setShown({ kind: 'waiting', text: exportRefusalText(refused) });
+            return;
+          }
           if (!book || (!book.print && !book.ebook && !book.ebookLater && !book.printLater)) {
             setShown({ kind: 'empty' });
             return;
@@ -117,7 +124,7 @@ export function BookViewer({ open, mode, onClose }: { open: boolean; mode: ViewM
       {shown.kind !== 'book' ? (
         <div className="bv-state">
           <p role={shown.kind === 'failed' ? 'alert' : 'status'}>
-            {shown.kind === 'preparing' ? t('proof.preparing') : shown.kind === 'empty' ? t('proof.empty') : t('proof.failed', { error: shown.error })}
+            {shown.kind === 'preparing' ? t('proof.preparing') : shown.kind === 'empty' ? t('proof.empty') : shown.kind === 'waiting' ? shown.text : t('proof.failed', { error: shown.error })}
           </p>
           <button className="tb-btn" type="button" id="btnBookViewerCloseState" onClick={onClose}>
             {t('exp.close')}

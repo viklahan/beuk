@@ -1,7 +1,6 @@
 import * as Y from 'yjs';
 import { studioDoor } from './doors';
 import { onlyPositionMigrations } from '../editor/positionMigrations';
-import { exportBook } from '@book/editor/index.js';
 import { readBook } from '@book/read.js';
 import {
   closureIfLoaded,
@@ -27,7 +26,9 @@ import { drawIcons } from '../insights/insights';
 import { deskIsUntouchedSample } from '../sample/sample';
 import { covRun } from '../covenant/covenant';
 import { printRun, loadPrint } from '../print/print';
-import { bookMeta } from '../book/store';
+import { arrivalGaps, bookMeta, displayOf, exportOf, textArrived, watchBook, type Opener } from '../book/store';
+import { keyOfId } from '@book/editor/index.js';
+import { arrivingRefusal, arrivingWhat } from '../book/notArrived';
 import { desk as pageDesk } from '../environment/page';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
 
@@ -41,7 +42,7 @@ import { activeEditor, activeEditorSectionId } from '../editor/active';
    - `state`: 1.0's state of the open book as far as this code reads it (state.meta: the desk's meta; state.history, which
      resolveConflict re-seats after an arrival: the arrival has done it already, see applyBookDoc);
    - serializeBook: 1.0's own serializeBook (closure-serialize.js) of 1.0's state of the desk (applyBookDoc's lines over
-     the open book's exportBook, History unpacked) — the body 1.0 sends for the same book; a book still arriving (an
+     the open book's export (store.ts exportOf), History unpacked) — the body 1.0 sends for the same book; a book still arriving (an
      applyBookDoc whose new generation is not open yet) is serialized as it will open;
    - applyBookDoc: a whole book arriving on the desk is a new generation (the backup-open path: replaceWith), its History
      led by the desk's snapshot when 1.0 took one just before (resolveConflict's "Use the shelf copy");
@@ -62,8 +63,9 @@ export type CloudClosure = { api: Record<string, Fn> & Record<string, any>; vars
 export const cloudUi: {
   /** The book on the desk (null: none open). */
   ydoc: () => Y.Doc | null;
-  /** Open `doc` as a new generation in place of `from` (BookProvider.replaceWith); the new Y.Doc, or null. */
-  replace: (doc: Rec, from: Y.Doc | null) => Promise<Y.Doc | null>;
+  /** Open `doc` as a new generation in place of `from` (BookProvider.replaceWith, with its `by`: R32); the new Y.Doc, or
+   *  null. */
+  replace: (doc: Rec, from: Y.Doc | null, by: Opener) => Promise<Y.Doc | null>;
   focusEditor: () => void;
   localFailed: () => boolean;
   /** 1.0's cloudConfirm: the studio's calm confirm (src/shell/Dialog.tsx useConfirm). */
@@ -120,22 +122,36 @@ const stateProxy = new Proxy({} as Rec, {
 });
 
 /** Wave 7b: 1.0's state.sections of the desk (its arrival's lines), cached for an unchanged book. */
-let secCache: { key: unknown; ver: number; out: unknown[] } | null = null;
+let secCache: { key: unknown; ver: number; whole: boolean; out: unknown[] } | null = null;
 function deskSections(): unknown[] {
   const key = arriving ? arriving.doc : cloudUi.ydoc();
   const ver = arriving ? -1 : key ? verOf(key as Y.Doc) : 0;
-  if (secCache && secCache.key === key && secCache.ver === ver) return secCache.out;
-  const out = onDesk((_c, st) => ((st as unknown as { sections?: unknown[] }).sections ?? []).slice(), [] as unknown[]);
-  secCache = { key, ver, out };
+  // (as deskSerialize: a body attached with its text in it moves no version, so the arrival is part of the key)
+  const whole = !deskNotArrived();
+  if (secCache && secCache.key === key && secCache.ver === ver && secCache.whole === whole) return secCache.out;
+  // a display read (R35a): the beta code lists and names the sections (a chapter whose text has not arrived in this tab
+  // is listed pending, never refused); a beta link and a jump wait for it (betaGuard, betaJumpInStudio)
+  const out = onDesk((_c, st) => ((st as unknown as { sections?: unknown[] }).sections ?? []).slice(), [] as unknown[], true);
+  secCache = { key, ver, whole, out };
   return out;
 }
 
-/** The book format v1 of the desk: the arriving book, else the open book's exportBook. */
-function deskBook(): Rec | null {
+/** The book format v1 of the desk: the arriving book, else the open book through the store's export (R22: exportOf,
+ *  OpenBook.export() for a book the store opened). It refuses (BookNotArrivedError, nothing sent) while a chapter's
+ *  text or a held picture's bytes have not arrived in this tab: never an empty chapter, never a picture that is only a
+ *  name. The shelf's save waits for them first (saveMustWait) and goes when they are here. */
+function deskBook(display = false): Rec | null {
   if (arriving) return arriving.doc;
   const y = cloudUi.ydoc();
-  return y ? (exportBook(y) as Rec) : null;
+  if (!y) return null;
+  return display ? displayOf(y) : exportOf(y);
 }
+/** Part of the desk's book has not arrived in this tab (store.ts arrivalGaps): a chapter's text, a held picture's bytes. */
+const deskNotArrived = (): boolean => {
+  if (arriving) return false;
+  const y = cloudUi.ydoc();
+  return !!y && arrivalGaps(y) !== null;
+};
 
 /** 1.0's state of `book` (book format v1): applyBookDoc's lines, History unpacked. Sets it into the main closure. */
 function stateOfBook(c: Closure, book: Rec): State {
@@ -144,10 +160,11 @@ function stateOfBook(c: Closure, book: Rec): State {
   c.setState(st);
   return st;
 }
-/** Run `fn` on the main closure with 1.0's state of the desk; the main closure's state is put back after. */
-function onDesk<T>(fn: (c: Closure, st: State) => T, fallback: T): T {
+/** Run `fn` on the main closure with 1.0's state of the desk; the main closure's state is put back after. `display`:
+ *  a read for showing or comparing only (a chapter not arrived in this tab is pending, never refused). */
+function onDesk<T>(fn: (c: Closure, st: State) => T, fallback: T, display = false): T {
   const c = closureIfLoaded();
-  const book = deskBook();
+  const book = deskBook(display);
   if (!c || !book) return fallback;
   const prev = c.getState();
   try {
@@ -158,17 +175,34 @@ function onDesk<T>(fn: (c: Closure, st: State) => T, fallback: T): T {
 }
 
 /** 1.0's serializeBook of the desk (cached for an unchanged book). */
-let serCache: { key: unknown; ver: number; out: Rec } | null = null;
+let serCache: { key: unknown; ver: number; out: Rec; partial: boolean } | null = null;
 const versions = new WeakMap<Y.Doc, number>();
 const verOf = (y: Y.Doc) => versions.get(y) ?? 0;
+/** R42: the serializations handed out while part of the desk had not arrived (by identity: nothing is added to them).
+ *  1.0's bookDocsSame never calls one of them "the same" as the shelf's copy (see sameWhenWhole). */
+const partialSer = new WeakSet<object>();
+const handOut = (out: Rec, partial: boolean): Rec => {
+  const copy = structuredClone(out);
+  if (partial) partialSer.add(copy);
+  return copy;
+};
 export function deskSerialize(): Rec {
   const ser = serializeIfLoaded();
   const key = arriving ? arriving.doc : cloudUi.ydoc();
   const ver = arriving ? -1 : key ? verOf(key as Y.Doc) : 0;
-  if (serCache && serCache.key === key && serCache.ver === ver) return structuredClone(serCache.out);
-  const out = onDesk((c) => (ser ? ser(c) : {}), {} as Rec);
-  serCache = { key, ver, out };
-  return structuredClone(out);
+  const display = deskNotArrived();
+  // R42: a partial copy is never served once the desk is whole — a body attached with its text already in it changes
+  // no version (no transaction of the book), so the version alone would hand out the copy missing that chapter
+  if (serCache && serCache.key === key && serCache.ver === ver && serCache.partial === display) return handOut(serCache.out, serCache.partial);
+  /* R35b: 1.0 serializes the desk to SEND it (cloudSaveRun, which waits first — saveMustWait — so it never meets a
+     chapter that has not arrived) and to COMPARE it with the shelf's copy after an await (the 409 answer, the reconnect
+     flush, the sign-in reconcile). While a chapter's text has not arrived in this tab the compares get a display
+     serialization (that chapter pending, no content): it is never the shelf's copy, so 1.0 takes its "not the same"
+     path instead of an unhandled throw — and nothing of it is ever uploaded. R42: that path's conflict notice waits for
+     the chapter, and 1.0's compare then runs again on the whole book (raiseWhenWhole). */
+  const out = onDesk((c) => (ser ? ser(c) : {}), {} as Rec, display);
+  serCache = { key, ver, out, partial: display };
+  return handOut(out, display);
 }
 
 /** 1.0's applyBookDoc on the desk: the shelf's book arrives as a new generation (History first, when 1.0 took a
@@ -205,6 +239,12 @@ function applyBookDoc(doc: unknown): boolean {
   headSnap = null;
   const m = isRec(book.meta) ? (book.meta as Rec) : {};
   const mine = { doc: book, bookId: typeof m.bookId === 'string' ? m.bookId : null, from, toasts: [] as [string, string | undefined][] };
+  // ruling R32: the shelf's copy of the desk's OWN book replaces it — 1.0's localReconcileOnSignIn at boot or sign-in
+  // ("the shelf moved on": closure-cloud.js, no writer action), or the conflict's "keep the shelf's" — so it follows the
+  // desk's book and never takes the registry's last book from the writer's current one (store.ts mayTakeLast). Another
+  // book arriving is the writer's shelf open (cloudOpenBook: the shelf list, a ?book= link), the writer's action.
+  const deskId = from && typeof metaOf(from).bookId === 'string' ? (metaOf(from).bookId as string) : null;
+  const by: Opener = deskId !== null && mine.bookId === deskId ? { by: 'auto', follows: deskId } : { by: 'writer' };
   arriving = mine;
   serCache = null;
   void (async () => {
@@ -215,7 +255,7 @@ function applyBookDoc(doc: unknown): boolean {
       pageToast.fn(closureT()('toast.bookOpenFail'), 'alert-triangle');
       return null;
     }
-    return cloudUi.replace(book, from);
+    return cloudUi.replace(book, from, by);
   })()
     .catch(() => null)
     .then((y) => {
@@ -283,6 +323,13 @@ export async function betaJumpInStudio(c: Rec): Promise<void> {
   const i = secs.findIndex((x) => x && x.id === c.sectionId);
   if (i < 0) return;
   const s = secs[i]!;
+  // R35b: the comment's chapter whose text has not arrived in this tab cannot be searched yet: said, nothing opened
+  const y = arriving ? null : cloudUi.ydoc();
+  const k = y ? keyOfId(y, String(c.sectionId)) : null;
+  if (y && k !== null && !textArrived(y, k)) {
+    pageToast.fn(arrivingRefusal(cloudUi.ydoc(), closureT()) ?? closureT()('beta.cMoved'), 'info');
+    return;
+  }
   cm.api.betaCloseComments();
   pageDesk.select(i);
   pageDesk.setCenter('content');
@@ -446,13 +493,26 @@ function lockFree(bookId: string | null): Promise<boolean> {
   return locks.request('beuk-next-shelf-' + bookId, { ifAvailable: true }, (l) => !!l).then((v) => !!v, () => true);
 }
 /** Review C2, I5: a shelf save waits while there is no book to send (between generations) or another tab writes it;
- *  1.0's cloudSaveRun asks this through its samplePicsMissingInState / samplePicsEnsure seam and comes due again after. */
-const saveMustWait = (): boolean => (!arriving && !cloudUi.ydoc()) || !leader.is;
+ *  1.0's cloudSaveRun asks this through its samplePicsMissingInState / samplePicsEnsure seam and comes due again after.
+ *  R5 / R15 / R22: it waits too while part of the desk's book has not arrived in this tab (a chapter's text, a held
+ *  picture's bytes), and goes once it has: the save never sends an empty chapter or a picture that is only a name.
+ *  R42: and while a compare of the shelf's copy waits for the whole desk (raiseWhenWhole), so the save that comes
+ *  due after it runs on what that compare decided (the shelf's revision agreed, or the conflict notice open). */
+const saveMustWait = (): boolean => (!arriving && !cloudUi.ydoc()) || !leader.is || deskNotArrived() || compareWaiting !== null;
+/** How long a shelf save waits for part of the book before the writer is told why (M3: never "Saving…" unexplained). */
+export const SHELF_WAIT_SAY_MS = 5000;
 function saveCanGo(): Promise<boolean> {
   return new Promise((resolve) => {
     const t0 = Date.now();
+    let said = false;
     const poll = () => {
       if (!saveMustWait()) return resolve(true);
+      // (a compare waiting says so itself: next.compareWaits)
+      if (!said && Date.now() - t0 >= SHELF_WAIT_SAY_MS && deskNotArrived() && compareWaiting === null) {
+        said = true;
+        const what = arrivingWhat(cloudUi.ydoc(), closureT());
+        if (what !== null) pageToast.fn(closureT()('next.shelfWaits', { what }), 'cloud');
+      }
       if (Date.now() - t0 > 30 * 60_000) return resolve(false);
       setTimeout(poll, 200);
     };
@@ -508,7 +568,9 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
   // the shelf's own arrival: its link is the opened book's, on this device too
   if (own) writeLink();
   if (!ydoc) return;
-  const onUpdate = (_u: Uint8Array, origin: unknown, _d: Y.Doc, tr: Y.Transaction) => {
+  // the whole book (watchBook): typing is a chapter's body doc's transaction, a value the spine's
+  const onUpdate = (_docKey: string, tr: Y.Transaction) => {
+    const origin = tr.origin;
     versions.set(ydoc, verOf(ydoc) + 1);
     serCache = null;
     // a real edit: typed here, or in another tab of this generation (BroadcastChannel) when this tab is the writer
@@ -522,8 +584,132 @@ export function deskChanged(ydoc: Y.Doc | null, own = false): void {
     if (!leader.is || !loadedCloud) return;
     loadedCloud.api.noteBookEdited();
   };
-  ydoc.on('update', onUpdate);
-  watched = { ydoc, off: () => ydoc.off('update', onUpdate) };
+  watched = { ydoc, off: watchBook(ydoc, onUpdate) };
+}
+
+/* ---- R38 / R40 / R42: 1.0 compares the shelf's copy with the desk only when the desk is whole ---- */
+
+/* R42: the wait is the COMPARE's, never the network answer's. Every shelf answer reaches 1.0 at once (opening the
+   desk book's own shelf copy, a reconnect whose revision matches, the shelf list after a sign-in, a save's 200 / 201).
+   1.0 compares in three places — the save's 409 / 428, the reconnect flush, the sign-in reconcile — each as
+   bookDocsSame(shelf copy, serializeBook()) and, when that is false, raiseConflict(shelf copy). While part of the desk
+   has not arrived in this tab, serializeBook() is a partial (display) serialization:
+   - bookDocsSame never calls a partial serialization "the same" (so 1.0 never agrees on a copy missing a chapter);
+   - raiseConflict then waits: no notice; after COMPARE_WAIT_SAY_MS a quiet, closable note says the compare waits
+     (next.compareWaits); the moment the desk is whole, 1.0's compare runs again on the whole book — the same book:
+     1.0's agreement (the shelf's revision taken, nothing left to save); else 1.0's own raiseConflict, its notice.
+   A chapter that never arrives: no compare runs, nothing blocks or covers the studio, and the shelf save waits
+   (saveMustWait). A desk that holds another book (or another account, another shelf copy) by then drops it: the
+   compare was of a book no longer here. */
+
+/** After this long waiting for a chapter on its way, the writer is told, once, quietly (a toast, closable): the
+ *  compare waits for that chapter, and runs when it arrives. */
+export const COMPARE_WAIT_SAY_MS = 5000;
+/** The compare waiting for the whole desk (at most one: a later shelf copy answered replaces the earlier one). */
+let compareWaiting: { m: Rec; y: Y.Doc | null; owner: string; status428: boolean } | null = null;
+/** R46: the shelf copies a save's 428 answer carried ("revision required": this device holds no base revision), by
+ *  identity — the manuscript object 1.0 hands to raiseConflict is the one parsed from that answer (apiFetchReal:
+ *  `__body: data`). 1.0 never agrees on a 428: its agreement is for a 409 only. */
+const answered428 = new WeakSet<object>();
+/** Whose compare it is: the account, the shelf copy, the desk's book (1.0's cloudSaveOwner, read here). */
+const compareOwner = (): string => [userId() ?? '', cloudFacts.linkedId ?? '', deskBookId() ?? ''].join('|');
+/** 1.0's bookDocsSame, wrapped: a partial serialization of the desk is never the same book. */
+function sameWhenWhole(same: (a: unknown, b: unknown) => boolean): (a: unknown, b: unknown) => boolean {
+  return (a, b) => {
+    if ((isRec(a) && partialSer.has(a)) || (isRec(b) && partialSer.has(b))) return false;
+    return same(a, b);
+  };
+}
+/** 1.0's raiseConflict, wrapped: while part of the desk has not arrived, it waits, then compares the whole book. */
+function raiseWhenWhole(same: (a: unknown, b: unknown) => boolean, raise: (m: unknown) => unknown): (m: unknown) => unknown {
+  return (m) => {
+    if (!deskNotArrived() || !isRec(m)) return raise(m);
+    const y = cloudUi.ydoc();
+    // one wait per desk book: a later copy of the same desk's compare takes the earlier one's place
+    const first = compareWaiting === null || compareWaiting.y !== y;
+    compareWaiting = { m, y, owner: compareOwner(), status428: answered428.has(m) };
+    if (!first) return undefined;
+    void untilWholeDesk().then(() => {
+      if (compareWaiting === null || compareWaiting.y !== y) return; // another desk's (its own wait runs it), or reset
+      const w = compareWaiting;
+      compareWaiting = null;
+      const cm = loadedCloud;
+      if (!cm || cloudUi.ydoc() !== w.y || compareOwner() !== w.owner || cloudFacts.conflict || deskNotArrived()) return;
+      const doc = w.m.doc;
+      // R46: a 428 waits as every compare does, and is then raised as 1.0 raises it — never agreed
+      if (!w.status428 && isRec(doc) && typeof w.m.revision === 'number' && same(doc, deskSerialize())) {
+        // 1.0's "the shelf already holds exactly this book" (its BEUK:bugs / BEUK:savesync branches): agree on the shelf's
+        // revision; there is nothing to choose between and nothing left to save
+        cloudFacts.baseRevision = w.m.revision;
+        cloudFacts.baseUpdatedAt = (typeof w.m.updatedAt === 'string' && w.m.updatedAt) || cloudFacts.baseUpdatedAt;
+        cloudFacts.shelfUpdatedAt = cloudFacts.baseUpdatedAt;
+        cm.vars.cloudDirty = false;
+        cloudFacts.pendingSyncs = 0;
+        cm.api.setSyncStatus('saved');
+        clearTimeout(linkTimer);
+        writeLink();
+        return;
+      }
+      raise(w.m);
+    });
+    return undefined;
+  };
+}
+/** Settles when every chapter's text has arrived on this desk, or the desk holds another book (or none). */
+function untilWholeDesk(): Promise<void> {
+  const y0 = cloudUi.ydoc();
+  const t0 = Date.now();
+  let said = false;
+  return new Promise<void>((resolve) => {
+    const poll = () => {
+      if (!deskNotArrived() || cloudUi.ydoc() !== y0) return resolve();
+      if (!said && Date.now() - t0 >= COMPARE_WAIT_SAY_MS) {
+        said = true;
+        const what = arrivingWhat(y0, closureT());
+        if (what !== null) pageToast.fn(closureT()('next.compareWaits', { what }), 'cloud');
+      }
+      setTimeout(poll, 100);
+    };
+    poll();
+  });
+}
+/** 1.0's cloud transport (its apiFetchReal `fetch`): the page's fetch, at call time. R42: every request goes at once and
+ *  every answer comes back at once; what waits for a chapter on its way is 1.0's compare (raiseWhenWhole). */
+async function shelfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const res = await globalThis.fetch(input, init);
+  // R46: a 428's shelf copy is known by its object when 1.0 raises it (nothing is held: the answer goes on at once)
+  if (res.status === 428) {
+    const json = res.json.bind(res);
+    res.json = async () => {
+      const data: unknown = await json();
+      if (isRec(data) && isRec(data.manuscript)) answered428.add(data.manuscript);
+      return data;
+    };
+  }
+  return res;
+}
+
+/* ---- R35b: a beta link leaves the tab ---- */
+
+/** A beta link (create, republish) is the shelf's copy of the desk, brought up to the desk first: while a chapter's text
+ *  has not arrived in this tab it is refused at the click, before 1.0's handler, with the reason said (never a reading
+ *  copy taken without that chapter). Capture phase on the document: 1.0's delegated listener never sees the click. */
+let betaGuarded = false;
+function installBetaGuard(): void {
+  if (betaGuarded || typeof document === 'undefined') return;
+  betaGuarded = true;
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target instanceof Element ? e.target.closest('[data-beta="create"],[data-beta-republish]') : null;
+      if (!el || !deskNotArrived()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const why = arrivingRefusal(cloudUi.ydoc(), closureT());
+      if (why) pageToast.fn(why, 'info');
+    },
+    true,
+  );
 }
 
 /* ---- the module ---- */
@@ -606,6 +792,7 @@ export function loadCloud(): Promise<CloudClosure> {
         },
         setTimeout: (fn: () => void, ms?: number) => globalThis.setTimeout(fn, ms),
         setInterval: (fn: () => void, ms?: number) => globalThis.setInterval(fn, ms),
+        fetch: shelfFetch,
         cloud: cloudFacts,
         serializeBook: deskSerialize,
         applyBookDoc,
@@ -613,7 +800,8 @@ export function loadCloud(): Promise<CloudClosure> {
         snapshotForeignDoc,
         // resolveConflict prunes its re-seated History: the arrival has (applyBookDoc)
         pruneAutoSnapshots: () => undefined,
-        isEmptyDesk: () => onDesk((c) => !!c.api.isEmptyDesk(), true),
+        // a book part of which has not arrived in this tab is not an empty desk (it has a chapter on its way)
+        isEmptyDesk: () => (deskNotArrived() ? false : onDesk((c) => !!c.api.isEmptyDesk(), true)),
         deskIsUntouchedSample: () => {
           const c = closureIfLoaded();
           return !!c && !arriving && deskIsUntouchedSample(c, cloudUi.ydoc());
@@ -669,6 +857,11 @@ export function loadCloud(): Promise<CloudClosure> {
         Worker: PageWorker,
       }) as CloudClosure;
       loadedCloud = cm;
+      // R42: 1.0's compare of the shelf's copy with the desk waits for the whole desk (its answers never do)
+      const same = cm.vars.bookDocsSame as (a: unknown, b: unknown) => boolean;
+      cm.vars.bookDocsSame = sameWhenWhole(same);
+      cm.vars.raiseConflict = raiseWhenWhole(same, cm.vars.raiseConflict as (m: unknown) => unknown);
+      installBetaGuard();
       // the seams the earlier waves left (5b's print-ready panel, 5d's store check): 1.0's own four, here
       shelfEnv.makePrintJob = (o) => cm.api.storeMakePrintJob(o);
       shelfEnv.upload = (...a) => cm.api.storeUpload(...a);
@@ -866,6 +1059,7 @@ export function cloudReset(): void {
   headSnap = null;
   serCache = null;
   secCache = null;
+  compareWaiting = null;
   linkBook = null;
   local.signedOut = false;
   local.restoredLink = null;

@@ -7,9 +7,11 @@ import * as Y from 'yjs';
 import { fixturePath } from './book-fixtures.js';
 import { readBook } from '../src/book/read.js';
 import {
-  BLOBS, META, collectBlobs, exportBook, getMetaValue, importBook, isPicRef, packBlobs, packValue, picRefsInMeta, setMetaValue,
+  BLOBS, BLOB_GRACE_MS, META, collectBlobs, exportBook, getMetaValue, importBook, isPicRef, packValue, picRefsInMeta, setMetaValue,
 } from '../src/book/editor/model.js';
 import { sha256Hex } from '../src/book/editor/sha256.js';
+import { fromStored } from '../src/book/editor/values.js';
+import { exportBookV2, packBlobs } from '../src/book/editor/v2.js';
 
 /* BEUK:editor-blobs (step 5 wave 1c, fix round 1) — the book's pictures, fonts, cover and research files are stored
    once in the Y.Doc's `blobs` map, keyed by the SHA-256 of their bytes, and named in `meta` with 1.0's own
@@ -78,8 +80,8 @@ test('every real fixture, with pictures, a cover, research files and a History p
       const d = (v as { data: string }).data;
       assert.equal(k, createHash('sha256').update(Buffer.from(d, 'base64')).digest('hex'));
     }
-    for (const v of y.getMap<unknown>(META).values()) assert.equal(bigInline(v), 0, `${f.name}: no inline picture left in meta`);
-    assert.ok(isPicRef((y.getMap<unknown>(META).get('cover') as Rec).data));
+    for (const v of y.getMap<unknown>(META).values()) assert.equal(bigInline(fromStored(v)), 0, `${f.name}: no inline picture left in meta`);
+    assert.ok(isPicRef((fromStored(y.getMap<unknown>(META).get('cover')) as Rec).data));
     // and again through a second import of the export
     const y2 = new Y.Doc();
     importBook(exportBook(y), y2);
@@ -106,7 +108,7 @@ test('what is not named stays inline: small data, non-canonical base64, data wit
   assert.deepEqual(getMetaValue(y, 'x'), v);
 });
 
-test('a book stored before the picture store (inline in meta) is packed in one transaction; its export is the same before and after', () => {
+test('a book stored before the picture store (inline in meta) is packed in one transaction; its export is the same before and after (v2.ts: a model v2 doc)', () => {
   const book = withPictures(realFixtures()[0]!.book);
   const r = readBook(book);
   const y = new Y.Doc();
@@ -116,12 +118,12 @@ test('a book stored before the picture store (inline in meta) is packed in one t
     y.getMap<unknown>('layout').set('keys', Object.keys(r.book as unknown as Rec));
   });
   importBook({ ...book, images: [] }, new Y.Doc()); // (unrelated doc: the shared hash memo is warm or cold either way)
-  const before = JSON.stringify(exportBook(y));
+  const before = JSON.stringify(exportBookV2(y));
   let tx = 0;
   y.on('afterTransaction', () => tx++);
   assert.equal(packBlobs(y), true);
   assert.equal(tx, 1);
-  assert.equal(JSON.stringify(exportBook(y)), before);
+  assert.equal(JSON.stringify(exportBookV2(y)), before);
   assert.equal(y.getMap(BLOBS).size, 3);
   assert.equal(packBlobs(y), false);
 });
@@ -136,11 +138,15 @@ test('collectBlobs lets go of what no value names, and never of what History sti
     setMetaValue(y, 'research', undefined);
     setMetaValue(y, 'images', []);
   });
-  assert.equal(collectBlobs(y), 1);
+  // two-phase (ruling R17): the first collect marks what nothing names; one a day later lets it go
+  const t0 = Date.UTC(2026, 10, 28);
+  assert.equal(collectBlobs(y, t0), 0);
+  assert.ok(y.getMap(BLOBS).has(shaTxt), 'marked, not yet deleted');
+  assert.equal(collectBlobs(y, t0 + BLOB_GRACE_MS), 1);
   assert.ok(!y.getMap(BLOBS).has(shaTxt));
   assert.ok(y.getMap(BLOBS).has(shaJpg), 'the History pool still names it');
   assert.ok(picRefsInMeta(y).has(shaJpg));
-  assert.equal(collectBlobs(y), 0);
+  assert.equal(collectBlobs(y, t0 + 3 * BLOB_GRACE_MS), 0);
 });
 
 test('a rewrite of a value holding pictures adds only its names to the update log (20 research files added one by one, then 10 History pool rewrites)', () => {

@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { exportBook, importBook } from '../../src/book/editor/index';
-import { sectionAt, sectionsCount } from '../../src/book/editor/sections';
+import { bodyFragment, exportBook, importBook } from '../../src/book/editor/index';
+import { sectionAt, sectionKeys, sectionsCount } from '../../src/book/editor/sections';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { bookState, loadClosure, setClosureLang, setClosureT, type Closure } from '../src/closure/index';
@@ -36,7 +36,8 @@ const onDesk = (doc: Rec) => {
   styleReset();
   return y;
 };
-const body = (y: Y.Doc, i: number) => (sectionAt(y, i) as Y.Map<unknown>).get('body') as Y.XmlFragment;
+/** Section `i`'s text: its body doc's fragment (model v3; a typing there is that body doc's own transaction). */
+const body = (y: Y.Doc, i: number) => bodyFragment(y, sectionKeys(y)[i]!) as Y.XmlFragment;
 /** The first text node in a section's body (a paragraph's), or null for an empty body. */
 function firstText(t: Y.XmlFragment | Y.XmlElement): Y.XmlText | null {
   for (const k of t.toArray()) {

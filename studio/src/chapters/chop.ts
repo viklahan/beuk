@@ -1,7 +1,9 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BODY, escKey, META, sectionList, sectionPlain, toDoc } from '@book/editor/index.js';
-import type { Closure, HistoryEntry } from '../closure/index';
+import { BookExportError, PENDING, bodyDoc, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
+import { textArrived } from '../book/store';
+import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
+import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 
@@ -87,27 +89,38 @@ const numbersOf = (secs: Rec[]): Record<string, string> => {
 
 /* ---- writing the result into the Y.Doc ---- */
 
-/** Lay `plain` (one section as book format) over the stored section `map`: only changed keys are set, keys gone are
- *  deleted, the text through a diffing update of its fragment. */
-export function writeFields(map: Y.Map<unknown>, plain: Rec, prev: Rec | undefined): void {
+/** Lay `plain` (one section as book format) over the stored section `key` of `spine`: only changed keys are set, keys
+ *  gone are deleted, the text through a diffing update of its body doc's fragment (model v3: the text is not under the
+ *  section's map). The section's fields are walked through sectionFields (R10): its text marker is never read as a
+ *  field, so never deleted. A text that has not arrived in this tab is never written (it would merge with the real
+ *  text when it comes): refused with BookExportError before anything of this section is written. */
+export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | undefined): void {
   if (prev && same(prev, plain)) return; // untouched (the common case: every section the operation did not change)
+  const map = sectionByKey(spine, key);
+  if (!(map instanceof Y.Map)) return;
+  const text = sectionMapHasBody(map);
+  // a display read's section (R35a: a text section read pending, so with no content) is never written back, nor a
+  // text that has not arrived (a book's own field named "pending" sits beside its content, and is written as any)
+  const displayRead = text && plain[PENDING] === true && !Object.hasOwn(plain, 'content');
+  if (displayRead || (text && typeof plain.content === 'string' && !textArrived(spine, key))) {
+    const i = sectionKeys(spine).indexOf(key);
+    throw new BookExportError(`sections[${i}]: its text has not arrived`);
+  }
   for (const [k, v] of Object.entries(plain)) {
-    if (k === 'content' && typeof v === 'string' && map.get(BODY) instanceof Y.XmlFragment) {
-      const frag = map.get(BODY) as Y.XmlFragment;
-      const was = prev ? prev.content : (sectionPlain(map) as Rec).content;
-      if (was !== v) prosemirrorToYXmlFragment(toDoc(v), frag);
+    if (k === 'content' && typeof v === 'string' && text) {
+      const frag = bodyFragment(spine, key)!;
+      const was = prev ? prev.content : (sectionPlain(spine, key) as Rec).content;
+      // in the body doc, under the origin of the spine's write this is part of (an operation's own origin, e.g. the
+      // picture library's, is not taken for the writer's typing by a watcher of the whole book)
+      if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
       continue;
     }
-    const key = escKey(k);
-    const cur = map.get(key);
+    const sk = escKey(k);
+    const cur = map.get(sk);
     const curPlain = cur instanceof Y.AbstractType ? cur.toJSON() : cur;
-    if (!map.has(key) || !same(curPlain, v)) map.set(key, clone(v));
+    if (!map.has(sk) || !same(curPlain, v)) map.set(sk, clone(v));
   }
-  for (const key of [...map.keys()]) {
-    if (key === BODY) continue;
-    const k = key.startsWith('~') ? key.slice(1) : key;
-    if (!Object.hasOwn(plain, k)) map.delete(key);
-  }
+  for (const [k] of sectionFields(map)) if (!Object.hasOwn(plain, k)) map.delete(escKey(k));
 }
 
 /** True when every section has its own, unique string id (the writer below matches sections by id). */
@@ -127,9 +140,11 @@ export function writeSections(ydoc: Y.Doc, after: Rec[], prev: Rec[]): void {
   writeOrdered(ydoc, after, prev);
 }
 
-/** 1.0's state.audio.include rides along with a duplicate (a top-level `audio` value in 2.0's meta). */
+/** 1.0's state.audio.include rides along with a duplicate (a top-level `audio` value in 2.0's meta), read through the
+ *  value door (a fresh copy). It is written back with setMetaValue against the value as it stands: `include` is a record,
+ *  merged per section id, so a copy's flag added here and another tab's at the same moment both stay. */
 function audioInclude(ydoc: Y.Doc): Rec | null {
-  const a = ydoc.getMap<unknown>(META).get('audio');
+  const a = getMetaValue(ydoc, 'audio');
   return isRec(a) && isRec(a.include) ? a : null;
 }
 
@@ -152,14 +167,15 @@ type Spec = {
  *  would convert every chapter's text). */
 type Now = { ids: string[]; get: (id: unknown) => Rec | undefined; numbers: () => Record<string, string> };
 function nowOf(ydoc: Y.Doc): Now {
-  const list = sectionList(ydoc);
+  const keys = sectionKeys(ydoc);
+  const list = keys.map((k) => sectionByKey(ydoc, k));
   const idOf = (m: unknown): string => String(m instanceof Y.Map ? m.get('id') : isRec(m) ? m.id : '');
   const ids = list.map(idOf);
   return {
     ids,
     get: (id) => {
       const i = ids.indexOf(String(id));
-      return i < 0 ? undefined : (sectionPlain(list[i], `sections[${i}]`) as Rec);
+      return i < 0 ? undefined : (sectionPlain(ydoc, keys[i]!, `sections[${i}]`) as Rec);
     },
     numbers: () => {
       const m: Record<string, string> = {};
@@ -169,8 +185,17 @@ function nowOf(ydoc: Y.Doc): Now {
   };
 }
 
+/** R35c: a chapter operation reads every section (and may renumber them): refused while a chapter's text has not
+ *  arrived in this tab, the reason said (the page's toast); nothing is read or written. True when refused. */
+function refusedArriving(env: ChopEnv): boolean {
+  const why = arrivingRefusal(env.ydoc, env.t);
+  if (why) pageToast.fn(why, 'info');
+  return why !== null;
+}
+
 function chopRun(env: ChopEnv, spec: Spec): ChopDone | null {
   const { c, ydoc, t } = env;
+  if (refusedArriving(env)) return null;
   const L = live(c, ydoc);
   const before = clone(L.book.sections as Rec[]);
   if (!idsOk(before)) return null;
@@ -208,6 +233,7 @@ export function chopUndo(env: ChopEnv, rec: ChopRec, isLive: (y: Y.Doc) => boole
     rec.done = true;
     return { ok: false, changed: null };
   }
+  if (refusedArriving(env)) return { ok: false, changed: null };
   const { c, ydoc, t } = env;
   const L = live(c, ydoc);
   c.setState(L.state);
@@ -234,7 +260,7 @@ export function chopUndo(env: ChopEnv, rec: ChopRec, isLive: (y: Y.Doc) => boole
       if (a && Object.hasOwn(a.include as Rec, copyId)) {
         const inc = { ...(a.include as Rec) };
         delete inc[copyId];
-        ydoc.getMap<unknown>(META).set('audio', { ...clone(a), include: inc });
+        setMetaValue(ydoc, 'audio', { ...a, include: inc });
       }
     }
     writeHistory(c, ydoc, L);
@@ -252,15 +278,18 @@ const stateSection = (c: Closure, id: string): Rec | undefined => c.getState().s
 /** The row menu's items (1.0's chopMenuItems): act, label key, the reason it is refused ("" when allowed). */
 export type MenuItem = { act: 'dup' | 'split' | 'merge' | 'del'; icon: 'CopyPlus' | 'Scissors' | 'Merge' | 'Trash2'; label: string; why: string; danger?: boolean };
 export function chopMenuItems(c: Closure, ydoc: Y.Doc, id: string, t: T, splitWhy: (s: Rec) => string): MenuItem[] {
-  const L = live(c, ydoc);
+  // the menu is a display (R35a: a chapter not arrived is read pending); while one is arriving every operation is
+  // offered disabled, the reason as its "why" (R35c)
+  const L = live(c, ydoc, { display: true });
   c.setState(L.state);
   const s = stateSection(c, id);
   const items: MenuItem[] = [];
   if (!s || c.api.chopGenerated(s)) return items;
-  if (c.api.chopCanDuplicate(s)) items.push({ act: 'dup', icon: 'CopyPlus', label: t('chop.duplicate'), why: '' });
-  if (c.api.chopCanSplitKind(s)) items.push({ act: 'split', icon: 'Scissors', label: t('chop.split'), why: splitWhy(s) });
-  items.push({ act: 'merge', icon: 'Merge', label: t('chop.merge'), why: c.api.chopMergeWhy(s) });
-  if (c.api.chopCanDelete(s)) items.push({ act: 'del', icon: 'Trash2', label: t('chop.delete'), why: '', danger: true });
+  const wait = arrivingRefusal(ydoc, t);
+  if (c.api.chopCanDuplicate(s)) items.push({ act: 'dup', icon: 'CopyPlus', label: t('chop.duplicate'), why: wait ?? '' });
+  if (c.api.chopCanSplitKind(s)) items.push({ act: 'split', icon: 'Scissors', label: t('chop.split'), why: wait ?? splitWhy(s) });
+  items.push({ act: 'merge', icon: 'Merge', label: t('chop.merge'), why: wait ?? c.api.chopMergeWhy(s) });
+  if (c.api.chopCanDelete(s)) items.push({ act: 'del', icon: 'Trash2', label: t('chop.delete'), why: wait ?? '', danger: true });
   return items;
 }
 
@@ -276,6 +305,7 @@ export function chopSplitWhy(c: Closure, s: Rec, activeId: string | null, caret:
 
 /** 1.0's chopDelete. 'keepOne': refused because a book keeps one body section (1.0 says chop.keepOne). */
 export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | null {
+  if (refusedArriving(env)) return null;
   const { c, t } = env;
   const L = live(env.c, env.ydoc);
   c.setState(L.state);
@@ -316,6 +346,7 @@ export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | nul
 
 /** 1.0's chopDuplicate. */
 export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
+  if (refusedArriving(env)) return null;
   const { c, t, ydoc } = env;
   const L = live(c, ydoc);
   c.setState(L.state);
@@ -337,7 +368,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
     extra(d) {
       // the audio script's per-section choice rides along (reader comments stay with the original)
       const a = audioInclude(ydoc);
-      if (a && Object.hasOwn(a.include as Rec, id)) ydoc.getMap<unknown>(META).set('audio', { ...clone(a), include: { ...(a.include as Rec), [String(d.copyId)]: clone((a.include as Rec)[id]) } });
+      if (a && Object.hasOwn(a.include as Rec, id)) setMetaValue(ydoc, 'audio', { ...a, include: { ...(a.include as Rec), [String(d.copyId)]: clone((a.include as Rec)[id]) } });
     },
     settle(d, now) {
       d.copySig = sigOf(now.get(d.copyId));
@@ -354,6 +385,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
 
 /** 1.0's chopSplit at text offset `pos` of the section's content. */
 export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | null {
+  if (refusedArriving(env)) return null;
   const { c, ydoc } = env;
   const L = live(c, ydoc);
   c.setState(L.state);
@@ -402,6 +434,7 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
 
 /** 1.0's chopMerge: the section with the one after it. */
 export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
+  if (refusedArriving(env)) return null;
   const { c, t, ydoc } = env;
   const L = live(c, ydoc);
   c.setState(L.state);

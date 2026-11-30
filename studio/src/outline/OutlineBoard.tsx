@@ -11,6 +11,7 @@ import { useToast } from '../shell/Toasts';
 import { iconOf, idAt, indexOfId, type StructToast } from '../structure/structure';
 import { boardEdit, boardState, boardView, readPrefs, savePrefs, secIn, type BoardUi, type BoardView, type Item, type View } from './board';
 import { openCovenant } from '../covenant/CovenantDialog';
+import { allTextArrived, watchBook } from '../book/store';
 
 /* BEUK:outline — the outline board (inventory B5): Cards, List and Grid
    over the book's own sections (client/index.html olRender, olCard, olRow,
@@ -123,16 +124,21 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
   useEffect(() => {
     if (!c || !ydoc || !shown) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const read = () => setSt(boardState(c, ydoc));
+    // (while a chapter's text has not arrived in this tab the book cannot be read whole: the board drawn last stands,
+    // and the text's arrival, a change of the book, reads it again)
+    const read = () => {
+      if (allTextArrived(ydoc)) setSt(boardState(c, ydoc));
+    };
     read();
     const on = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(read, 120);
     };
-    ydoc.on('update', on);
+    // the whole book: a chapter's text is its own body doc
+    const off = watchBook(ydoc, on);
     return () => {
       if (timer) clearTimeout(timer);
-      ydoc.off('update', on);
+      off();
     };
   }, [c, ydoc, shown]);
 

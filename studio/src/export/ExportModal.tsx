@@ -3,7 +3,7 @@ import { ArcSection, arcShown } from '../arc/ArcPanel';
 import { cloudIfLoaded } from '../cloud/cloud';
 import { createPortal } from 'react-dom';
 import { useBook } from '../book/BookProvider';
-import { closureT, exportEnv, loadClosure, pageEnv, type Closure } from '../closure/index';
+import { closureIfLoaded, closureT, exportEnv, loadClosure, pageEnv, type Closure } from '../closure/index';
 import { coverReady } from '../cover/cover';
 import { coverOpen, translateCover } from '../cover/CoverMaker';
 import markup from '../generated/export-markup.json';
@@ -14,11 +14,34 @@ import { BodyModalStack } from '../shell/BodyModalStack';
 import { useToast } from '../shell/Toasts';
 import { guardRoots } from '../style/session';
 import { toastIcon } from '../style/StyleTab';
-import { exportBegin, exportBody, exportLinger, exportReset, exportResume, exportRun, exportUi, loadSerialize } from './state';
+import { exportBegin, exportBody, exportLinger, exportRefused, exportReset, exportResume, exportRun, exportUi, loadSerialize, sayExportRefused, whenExportable } from './state';
 import { groupExport, type ExportGroups, type GroupId } from './groups';
 import { ExportProof } from './Proof';
 import { printWire } from '../print/print';
 import { importUi, importWire } from '../import/import';
+import type * as Y from 'yjs';
+import { arrivalGaps, watchBook } from '../book/store';
+import { gapsWhat } from '../book/notArrived';
+
+/** Ruling R48: why the export cannot be opened now — part of the book `ydoc` has not arrived in this tab (a chapter's
+ *  text, a held picture's bytes: the export screen is built only once it can be exported) — as the writer reads it
+ *  (next.notArrivedWait), re-read as the book changes; null when nothing is missing (or no book). */
+export function useExportWait(ydoc: Y.Doc | null): string | null {
+  const { t } = useLocale();
+  const tt = t as (k: string, p?: Record<string, unknown>) => string;
+  const read = (): string | null => {
+    const g = ydoc ? arrivalGaps(ydoc) : null;
+    return g ? tt('next.notArrivedWait', { what: gapsWhat(g, tt) }) : null;
+  };
+  const [why, setWhy] = useState<string | null>(read);
+  useEffect(() => {
+    setWhy(read());
+    if (!ydoc) return;
+    return watchBook(ydoc, () => setWhy(read()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ydoc, t]);
+  return why;
+}
 
 /* Step 5 wave 5a (inventory F1, F7, F8): 1.0's export modal and package inspector — their markup, verbatim
    (client/index.html #modalExport and #modalInspector, extracted at build time into src/generated/export-markup.json):
@@ -51,15 +74,49 @@ function hideLater(root: HTMLElement): void {
 }
 
 const EVENTS = ['click', 'change', 'input', 'keydown', 'pointerdown', 'pointerup'] as const;
+
+/* Ruling R34 / R35b (Task 8): while part of the book has not arrived in this tab, the export session does not open
+   (exportRefused). What the writer does in the export's dialogs then is stopped before 1.0's listener (it would run on
+   no state of this book: a download built from it could miss a chapter, or carry a picture by its name only), and the
+   reason is said: next.notArrivedWait, once for the events of one gesture.
+   Ruling R47 / R50: the writer can always leave. A dialog's close control, a click on its backdrop (the dialog root
+   itself, 1.0's .modal-back), Escape and Tab, and Enter or Space on a close control, go through as they are: 1.0's close
+   listeners and the dialog stack (on the document) see them. Only what would act on the book waits.
+   The export and print dialogs' close controls are recognised by the marker each carries in 1.0's markup, its
+   data-i18n "<x>.close" (btnCloseExport, btnCloseInspector, btnAcxClose, btnMsClose, btnCloseStore, btnClosePrint,
+   btnClosePrintView; a test holds the set to both markup files). */
+export const CLOSE_CONTROL = '[data-i18n$=".close"]';
+/** Whether `e` on dialog `root` is the writer leaving it (R47 / R50): Escape, Tab, a click on the backdrop, or a click /
+ *  Enter / Space on one of its close controls (`close`, a selector). */
+export function leavesDialog(root: HTMLElement, e: Event, close: string = CLOSE_CONTROL): boolean {
+  const onClose = (): boolean => {
+    const el = e.target instanceof Element ? e.target.closest(close) : null;
+    return !!el && root.contains(el);
+  };
+  if (e.type === 'keydown') {
+    const k = (e as KeyboardEvent).key;
+    return k === 'Escape' || k === 'Tab' || ((k === 'Enter' || k === ' ' || k === 'Spacebar') && onClose());
+  }
+  return e.target === root || onClose();
+}
+
 /** Every event on `root` opens the export session before 1.0's listener runs; the event's arrival back at the window
- *  (or the next task) closes it, writing what changed (wave 5b: the print dialogs too, src/print/PrintModals.tsx). */
+ *  (or the next task) closes it, writing what changed (wave 5b: the print dialogs too, src/print/PrintModals.tsx). An
+ *  event the session refuses (part of the book has not arrived in this tab) goes no further, and the reason is said. */
 export function exportGuard(root: HTMLElement): () => void {
   const off: (() => void)[] = [];
   for (const type of EVENTS) {
     let end: (() => void) | null = null;
-    const open = () => {
+    const open = (e: Event) => {
       end?.();
       end = exportBegin();
+      if (!end && exportRefused()) {
+        if (leavesDialog(root, e)) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        sayExportRefused();
+        return;
+      }
       const mine = end;
       setTimeout(() => {
         if (end === mine) {
@@ -124,11 +181,18 @@ function setBuilt(v: boolean): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EXPORT_BUILT_EVENT));
 }
 
-/** Open 1.0's export modal: 1.0's own #btnExport click (initExport), on the open book's state. Nothing before it is built. */
+/** Open 1.0's export modal: 1.0's own #btnExport click (initExport), on the open book's state. Nothing before it is built.
+ *  While part of the book has not arrived in this tab, it does not open, and the reason is said (R34). */
 export function exportOpen(): void {
   if (!built || !opener) return;
   const b = opener;
-  exportRun(() => b.click());
+  const end = exportBegin();
+  if (!end) return sayExportRefused();
+  try {
+    b.click();
+  } finally {
+    end();
+  }
 }
 
 /** The dialogs this component puts in place (wave 5c: and 1.0's ACX script and submission manuscript dialogs; wave 5d:
@@ -170,7 +234,8 @@ export function ExportModal() {
     let alive = true;
     const off: (() => void)[] = [];
     void loadJszip(); // the browser's buildEpubBlob zips with it; nothing in the modal waits on it
-    void Promise.all([loadClosure(), loadSerialize()])
+    // 1.0's initExport runs on the book's state: built once every part of the book is here (at once, nearly always)
+    void Promise.all([loadClosure(), loadSerialize(), whenExportable(ydoc)])
       .then(([c]) => {
         if (!alive) return;
         // 1.0's downloadBlob and the page's fetch (held to the served policy), as the cover maker installs them
@@ -309,7 +374,14 @@ export function ExportModal() {
   const stackClose = (k: Dlg) => {
     backs.current[k]?.classList.remove('open');
     const scope = LOCK_SCOPE[k];
-    if (scope) exportRun((cc) => cc.api.lockFieldsClear(scope));
+    if (!scope) return;
+    // (while part of the book has not arrived the session does not open: the password fields are emptied all the same)
+    const end = exportBegin();
+    try {
+      (end ? closureIfLoaded() : closure.current)?.api.lockFieldsClear(scope);
+    } finally {
+      end?.();
+    }
   };
   return (
     <>

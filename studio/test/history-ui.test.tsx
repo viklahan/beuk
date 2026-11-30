@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import en from '../src/generated/packs/en.json';
 import { App } from '../src/App';
-import { importToDevice } from '../src/book/store';
+import { dbNameFor, importToDevice, parseDbName } from '../src/book/store';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { fixtures } from './fixtures';
 import { backupClicked } from './backup-wait';
@@ -194,8 +194,10 @@ describe('fix round 1: a whole restore never overwrites a newer generation', () 
       expect(document.getElementById('projectTitleDisplay')!.textContent).toBe('Written in tab 2');
       const now = await exported();
       expect(JSON.stringify(now)).toBe(JSON.stringify(tab2.export()));
-      const gens = (await indexedDB.databases()).map((d) => d.name).filter((n) => n?.startsWith('beuk-next-book-'));
-      expect(gens).toEqual([`beuk-next-book-${tab2.id}-${tab2.epoch}`]); // the newer generation, and no other
+      // model v3: a generation is its spine's database and one per chapter body; the newer generation, and no other
+      const names = (await indexedDB.databases()).map((d) => d.name!).filter((n) => n?.startsWith('beuk-next-book-'));
+      expect(names.filter((n) => parseDbName(n)?.key === null)).toEqual([dbNameFor(tab2.id, tab2.epoch)]);
+      expect(names.every((n) => { const g = parseDbName(n); return !!g && g.id === tab2.id && g.epoch === tab2.epoch; })).toBe(true);
     } finally {
       await tab2.close();
     }

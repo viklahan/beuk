@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as Y from 'yjs';
-import { exportBook, importBook, sectionAt } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, importBook, sectionAt, setMetaValue } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import ar from '../src/generated/packs/ar.json';
 import meta from '../src/generated/strings-meta.json';
@@ -217,8 +217,8 @@ describe('generated.halftitle.editor', { timeout: 30_000 }, () => {
     expect(secOut(y, 1).htLine1).toBeNull();
     expect($('genHtReset')!.style.display).toBe('none');
     act(() => {
-      const m = y.getMap('meta');
-      m.set('meta', { ...(m.get('meta') as Rec), title: 'A New Title' });
+      // another writer's retitle, through the value door (model v3 stores the meta as nested Yjs types)
+      setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), title: 'A New Title' });
     });
     expect($('genHt1')!.value).toBe('A New Title');
     expect(previewOf(y, 1)).toContain('<p class="ht-title">A New Title</p>');
@@ -289,8 +289,7 @@ describe("each generated kind shows 1.0's fields, in 1.0's order, and writes 1.0
     r.unmount();
     // Public domain chosen in Project Settings: the note, no rights field
     act(() => {
-      const mm = y.getMap('meta');
-      mm.set('meta', { ...(mm.get('meta') as Rec), rightsMode: 'pd' });
+      setMetaValue(y, 'meta', { ...(getMetaValue(y, 'meta') as Rec), rightsMode: 'pd' });
     });
     await mountGen(y, 3);
     expect($('genCpRights')).toBeNull();
