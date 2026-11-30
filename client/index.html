@@ -2533,6 +2533,24 @@
       .import-summary .is-line { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.55; margin: 7px 0 0; }
       .import-summary .is-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
       /* ==== BEUK:importreport ==== */
+      /* ==== BEUK:importbusy ==== the overlay over the whole page while the Import button's import runs */
+      .ir-busy { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--scrim); backdrop-filter: blur(2px); }
+      .ir-busy[hidden] { display: none; } /* display:flex outranks the browser's own rule for [hidden] */
+      .ir-busy-card { box-sizing: border-box; width: 100%; max-width: 420px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px 18px; }
+      .ir-busy-card:focus { outline: none; }
+      .ir-busy-title { margin: 0; font-size: 16px; font-weight: 700; }
+      .ir-busy-file { margin: 4px 0 16px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+      .ir-busy-file:empty { display: none; }
+      .ir-busy-bar { position: relative; height: 8px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-3); }
+      .ir-busy-fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; border-radius: inherit; background: var(--accent); transition: width .2s ease-out; }
+      .ir-busy-bar.indeterminate .ir-busy-fill { width: 32%; transition: none; animation: irBusySlide 1.3s ease-in-out infinite; } /* no value is known: a moving bar, never a number */
+      @keyframes irBusySlide { from { inset-inline-start: -32%; } to { inset-inline-start: 100%; } }
+      @media (prefers-reduced-motion: reduce) { .ir-busy-bar.indeterminate .ir-busy-fill { animation: none; width: 100%; opacity: .4; } }
+      .ir-busy-stage { margin: 12px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; min-height: 1.5em; }
+      .ir-busy-note { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+      .ir-busy-note[hidden] { display: none; }
+      .ir-busy-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+      /* ==== /BEUK:importbusy ==== */
       .ir-reopen { margin: 0 14px 12px; }
       .ir-reopen .side-btn { width: 100%; }
       .ir-modal.modal.wide { box-sizing: border-box; max-width: 944px; padding: 34px 40px 0; color: var(--ink); scroll-padding-bottom: 104px; } /* over .modal.wide, in either studio; its foot is the actions' own (below), and a control brought into view by the keyboard stops above them */
@@ -4791,6 +4809,18 @@
     </div>
     <!-- ==== /BEUK:bulkchip ==== -->
     <input type="file" id="fileInput" accept=".docx,.md,.markdown,.txt,.rtf,.odt,.html,.htm,.pdf,.epub,.zip,application/epub+zip,application/pdf,application/rtf,text/rtf,application/vnd.oasis.opendocument.text,text/html,application/zip,application/x-zip-compressed" style="display:none;" />
+    <!-- ==== BEUK:importbusy ==== the page greyed while the Import button's import runs: its stage, its bar and its Cancel -->
+    <div class="ir-busy" id="importBusy" hidden>
+      <div class="ir-busy-card" role="dialog" aria-modal="true" aria-labelledby="importBusyTitle" aria-describedby="importBusyStage" tabindex="-1">
+        <p class="ir-busy-title" id="importBusyTitle" data-i18n="impbusy.title">Importing your manuscript</p>
+        <p class="ir-busy-file" id="importBusyFile"></p>
+        <div class="ir-busy-bar indeterminate" id="importBusyBar" role="progressbar" data-i18n-aria="impbusy.bar" aria-label="Import progress"><span class="ir-busy-fill" id="importBusyFill"></span></div>
+        <p class="ir-busy-stage" id="importBusyStage" aria-live="polite"></p>
+        <p class="ir-busy-note" id="importBusyNote" data-i18n="impbusy.noCancel" hidden>This step writes your book, so it cannot be stopped part-way.</p>
+        <div class="ir-busy-actions"><button class="tb-btn" id="btnImportBusyCancel" type="button" data-i18n="impbusy.cancel">Cancel</button></div>
+      </div>
+    </div>
+    <!-- ==== /BEUK:importbusy ==== -->
     <input type="file" id="bulkFileInput" accept=".docx,.md,.markdown,.txt,.rtf,.odt,.html,.htm,.pdf,.epub,.zip,application/epub+zip,.png,.jpg,.jpeg,application/pdf,application/zip,application/x-zip-compressed" multiple style="display:none;" />
     <input type="file" id="bulkFolderInput" webkitdirectory style="display:none;" />
 
@@ -42757,8 +42787,13 @@
       const importLockPdfNeeds = (lib, e) => !!e && e.name === "PasswordException" && e.code === importLockPdfCode(lib, "NEED_PASSWORD", 1);
       const importLockPdfWrong = (lib, e) => !!e && e.name === "PasswordException" && e.code === importLockPdfCode(lib, "INCORRECT_PASSWORD", 2);
       /* ==== /BEUK:importlock ==== */
-      async function readImportFile(file) {
+      async function readImportFile(file, opts) {
         const name = file.name, lower = name.toLowerCase();
+        /* BEUK:importbusy — the Import button's import hands its progress in (opts.progress: the stage, and a page count
+           where one is counted); the other callers (bulk import, a box set's Add a Book) pass nothing */
+        const step = (opts && typeof opts.progress === "function") ? opts.progress : () => {};
+        const ask = async (...a) => { step("ask"); const v = await importLockAsk(...a); step("convert"); return v; }; /* a password dialog: the overlay steps aside for it */
+        step("read");
         /* BEUK:importtally — the file is counted here, before any reader touches it, by a reading of its own
            (irTallySource); what the readers then put aside is gathered from here on, and irFinish writes the tally into
            this import's report. A PDF's words are the reader's own gathering of its glyphs: there is no second reading
@@ -42783,10 +42818,10 @@
           const fresh = async () => new Uint8Array(await file.arrayBuffer());
           let first;
           try { first = await fresh(); } catch (e) { throw importRefusal(t("pdf.broken")); }
-          try { const data = first; first = null; ext = await pdfExtract(lib, data, { image: pdfImageToData }); }
+          try { const data = first; first = null; ext = await pdfExtract(lib, data, { image: pdfImageToData, progress: (n, total) => step("pages", n, total) /* BEUK:importbusy — pages read of the whole; it throws once the import is cancelled, and the reading stops there */ }); }
           catch (e) {
             if (!importLockPdfNeeds(lib, e)) throw importRefusal(e && e.name === "PasswordException" ? t("pdf.password") : t("pdf.broken"));
-            ext = await importLockAsk(name, async (password) => pdfExtract(lib, await fresh(), { image: pdfImageToData, password })
+            ext = await ask(name, async (password) => pdfExtract(lib, await fresh(), { image: pdfImageToData, password })
               .catch((err) => { throw importLockPdfWrong(lib, err) ? importLockError("wrong-password") : err; }), () => importRefusal(t("pdf.broken")));
           }
           if (pdfIsScanned(ext)) throw importRefusal(t("pdf.scanned", { n: ext.numPages }));
@@ -42796,12 +42831,14 @@
         if (lower.endsWith(".epub")) { /* BEUK:epubimport */
           if (!window.JSZip) throw importRefusal("The EPUB reader is still loading — try again in a moment");
           let rd;
+          step("convert");
           try { rd = await epubRead(await file.arrayBuffer()); }
           catch (e) { throw e && e.userMessage ? e : importRefusal("That EPUB could not be read — it may be damaged (" + (e && e.message ? e.message : "unknown error") + ")"); }
           return () => importEpubRead(name, rd);
         }
         if (lower.endsWith(".rtf")) { /* BEUK:rtfimport */
           let rd;
+          step("convert");
           try { rd = rtfRead(rtfBytesToString(await file.arrayBuffer())); } catch (e) { throw importRefusal("Could not import that file: " + (e && e.message ? e.message : "this is not an RTF file")); }
           return () => importRtfRead(name, rd);
         }
@@ -42815,10 +42852,11 @@
           if (lock === "unsupported") throw Object.assign(importRefusal(t("importLock.old")), { code: "unsupported" }); /* .code: Bulk import's row says why */
           if (lock === "agile") {
             const sealed = new Uint8Array(buf);
-            const plain = await importLockAsk(name, (password) => officeUnlock(sealed, password),
+            const plain = await ask(name, (password) => officeUnlock(sealed, password),
               (e) => Object.assign(importRefusal(t(e && e.code === "unsupported" ? "importLock.old" : "importLock.damaged")), { code: e && e.code === "unsupported" ? "unsupported" : "damaged" }));
             buf = plain.buffer.slice(plain.byteOffset, plain.byteOffset + plain.byteLength);
           }
+          step("convert");
           try {
             /* The file declares its own language in w:lang — a strong
                signal read before conversion; the prose itself is the
@@ -42837,6 +42875,7 @@
         if (lower.endsWith(".odt")) { /* BEUK:docsimport */
           if (!window.JSZip) throw importRefusal("The OpenDocument reader is still loading — try again in a moment");
           let rd;
+          step("convert");
           try { rd = await odtRead(await file.arrayBuffer()); }
           catch (e) { throw importRefusal(e && e.code === "locked" ? "That OpenDocument file is locked with a password — save a copy without the password and import that." : "That file could not be read as an OpenDocument text file — it may be damaged, or another kind of file renamed to .odt."); }
           const det = detectLanguageInText(rd.html.replace(/<[^>]*>/g, " "));
@@ -42844,6 +42883,7 @@
         }
         if (lower.endsWith(".html") || lower.endsWith(".htm")) { /* BEUK:docsimport */
           let rd;
+          step("convert");
           try { rd = await htmlRead(await file.text(), file.beukAssets || []); }
           catch (e) { throw importRefusal("That web page has no text in it to import."); }
           const det = detectLanguageInText(rd.html.replace(/<[^>]*>/g, " "));
@@ -42949,15 +42989,110 @@
       }
       async function manuscriptFileToBookDoc(file) { return importSandboxed(await readImportFile(file)); }
       /* ==== /BEUK:onereader ==== */
+      /* ==== BEUK:importbusy ==== one import at a time, with its progress and a Cancel (V, 2026-11-30: "If you click on
+         import multiple times, it tries multiple times, we should grayout with a progress bar and cancel button while
+         importing"). While the Import button's import runs, the page is greyed (#importBusy), the Import button is
+         switched off, and handleImportFile does not start a second file. The bar names the stage the import is in; it
+         shows a fraction only where one is counted (a PDF's pages read of the whole) and is an indeterminate bar
+         elsewhere, never a made-up percentage.
+         WHERE THE BOOK IS FIRST CHANGED: readImportFile only reads; nothing writes the desk, History or the import report
+         before the reader's synchronous step (`run`, after the replace confirm). Cancel is offered up to that step, so
+         there is nothing to undo: the import is let go, its reading is dropped when it returns (a PDF stops at its next
+         page; a Word file's conversion cannot be interrupted and runs to its end unseen), and the book stays exactly as
+         it was: no snapshot, no report. From the step on (it writes the book; in the 2.0 studio the new book is then
+         saved whole) Cancel is switched off and the overlay says why. A reading that was let go still holds the
+         readers' shared tally (IR_ASIDE, IR_TALLY_SRC), so the next import waits for it to let go first, and says so.
+         While the writer is asked something (the replace confirm, a locked file's password) the overlay steps aside for
+         that dialog; the lock stays. */
+      let importBusyJob = null, importBusyLetGo = null;
+      const IMPORT_BUSY_CANCELLABLE = { wait: 1, open: 1, load: 1, read: 1, convert: 1, pages: 1 };
+      function importBusyDraw() {
+        const job = importBusyJob, box = $("importBusy"), btn = $("btnImport");
+        if (btn) btn.disabled = !!job;
+        if (!box) return;
+        if (!job || job.stage === "ask") { box.hidden = true; return; }
+        const counted = job.stage === "pages" && job.total > 0;
+        const words = counted ? t("impbusy.pages", { done: job.n, total: job.total }) : t("impbusy." + (job.stage === "pages" ? "read" : job.stage));
+        const file = $("importBusyFile"), stage = $("importBusyStage"), bar = $("importBusyBar"), fill = $("importBusyFill"), note = $("importBusyNote"), cancel = $("btnImportBusyCancel");
+        if (file) file.textContent = job.name;
+        if (stage) stage.textContent = words;
+        if (bar) {
+          bar.classList.toggle("indeterminate", !counted);
+          if (counted) { bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(job.total)); bar.setAttribute("aria-valuenow", String(job.n)); bar.setAttribute("aria-valuetext", words); }
+          else ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach((a) => bar.removeAttribute(a)); /* an indeterminate bar has no value */
+        }
+        if (fill) fill.style.width = counted ? Math.round((1000 * job.n) / job.total) / 10 + "%" : "";
+        const can = !!IMPORT_BUSY_CANCELLABLE[job.stage];
+        if (cancel) cancel.disabled = !can;
+        if (note) note.hidden = can;
+        const opening = box.hidden;
+        box.hidden = false;
+        if (opening && !job.back) job.back = document.activeElement;
+        const card = box.querySelector(".ir-busy-card");
+        if (opening || !box.contains(document.activeElement) || (cancel && document.activeElement === cancel && !can)) {
+          const to = can && cancel ? cancel : card;
+          if (to) { try { to.focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ } }
+        }
+      }
+      function importBusyBegin(name) {
+        importBusyJob = { name: String(name || ""), stage: "read", n: 0, total: 0, cancelled: false, back: null, body: null };
+        importBusyDraw();
+        return importBusyJob;
+      }
+      /* the job moves to a stage; a job that was cancelled throws here, so the reading stops at its next step */
+      function importBusyStep(job, stage, n, total) {
+        if (job.cancelled) throw Object.assign(new Error("The import was cancelled."), { code: "cancelled" });
+        if (importBusyJob !== job) return;
+        job.stage = stage; job.n = n || 0; job.total = total || 0;
+        importBusyDraw();
+      }
+      function importBusyEnd(job) {
+        if (!job || importBusyJob !== job) return;
+        importBusyJob = null;
+        const box = $("importBusy"), had = !!box && box.contains(document.activeElement);
+        importBusyDraw();
+        if (had || !document.activeElement || document.activeElement === document.body) {
+          const back = job.back && job.back.isConnected && job.back !== document.body ? job.back : $("btnImport");
+          if (back && typeof back.focus === "function") { try { back.focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ } }
+        }
+      }
+      function importBusyCancel() {
+        const job = importBusyJob;
+        if (!job || !IMPORT_BUSY_CANCELLABLE[job.stage]) return;
+        job.cancelled = true;
+        const letGo = importBusyLetGo = Promise.resolve(job.body).then(() => {}, () => {}).then(() => { if (importBusyLetGo === letGo) importBusyLetGo = null; });
+        importBusyEnd(job);
+        toast(t("impbusy.cancelled"), "x");
+      }
+      /* the stage is painted before the step that cannot be interrupted runs (it holds the page until it is done) */
+      function importBusyPaint() {
+        return new Promise((resolve) => {
+          let done = false;
+          const go = () => { if (!done) { done = true; setTimeout(resolve, 0); } };
+          if (typeof requestAnimationFrame === "function") requestAnimationFrame(go);
+          setTimeout(go, 60); /* a hidden page runs no animation frame */
+        });
+      }
       async function handleImportFile(file, opts) {
+        if (importBusyJob) return; /* BEUK:importbusy — one import at a time: a second file is not started while one is in hand */
+        const job = importBusyBegin(file && file.name);
+        job.body = importFileRun(file, opts, job);
+        try { await job.body; } finally { importBusyEnd(job); }
+      }
+      async function importFileRun(file, opts, job) {
         let name = file.name;
         const askFirst = () => (opts && opts.replaceOk) ? Promise.resolve(true) : importConfirmReplace(name);
+        const step = (stage, n, total) => importBusyStep(job, stage, n, total);
         try {
+          /* BEUK:importbusy — a reading that Cancel let go still holds the readers' shared tally: wait for it first */
+          while (importBusyLetGo) { step("wait"); await importBusyLetGo; }
           let target = file;
           /* BEUK:onereader — a zip holding one manuscript is that manuscript;
              a zip of several is a library, for Bulk import or a box set. */
           if (/\.zip$/i.test(name)) {
+            step("open");
             const ex = await importExpandZips([{ file, path: name }], { accept: (nm) => bulkIsManuscript(nm) || bulkIsImage(nm) }); /* BEUK:docsimport — a zipped web page comes with its pictures */
+            step("read");
             const books = ex.entries.filter((e) => bulkIsManuscript(e.file.name));
             if (!books.length) throw importRefusal("That zip holds no manuscript Beuk can read (.docx, .odt, .rtf, .html, .pdf, .epub, .md or .txt).");
             if (books.length > 1) throw importRefusal("That zip holds " + books.length + " manuscripts — the Import button brings in one book. Use Bulk import on your shelf to bring them all, or Add a Book in a box set.");
@@ -42967,18 +43102,25 @@
             if (/\.(md|markdown)$/i.test(name)) { target.beukAssets = ex.entries.filter((e) => bulkIsImage(e.file.name)); target.beukPath = books[0].zipPath || name; }
           }
           if (/\.pdf$/i.test(name)) toast(t("pdf.reading", { name }), "loader");
-          const run = await readImportFile(target);
+          const run = await readImportFile(target, { progress: step });
+          step("ask"); /* (a job cancelled while it read throws here: what was read is dropped) */
           if (!(await askFirst())) return;
-          run();
+          /* BEUK:importbusy — from here the book is written: no Cancel */
+          step("build");
+          await importBusyPaint();
+          const wrote = run();
+          /* the 2.0 studio saves the new book whole after the step (src/import/import.ts): the import ends when it is saved */
+          if (wrote && wrote.importWriting) { step("save"); await wrote.importWriting; }
         } catch (err) {
           irAbort();
+          if (job.cancelled) return; /* BEUK:importbusy — let go by Cancel: nothing was written, and its toast has said so */
           if (err && err.code === "cancelled") return; /* BEUK:importlock — a locked file's Cancel: the desk is left alone, and nothing is said */
           toast(err && err.userMessage ? err.userMessage : "Could not import that file: " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
         }
       }
       function initImport() {
         const input = $("fileInput");
-        const open = () => input.click();
+        const open = () => { if (!importBusyJob) input.click(); }; /* BEUK:importbusy — no picker while an import is in hand */
         $("btnImport").addEventListener("click", open);
         input.addEventListener("change", () => {
           if (input.files && input.files[0]) handleImportFile(input.files[0]);
@@ -42986,7 +43128,21 @@
         });
         const isc = $("btnImportSummaryClose");
         if (isc) isc.addEventListener("click", () => { const b = $("importSummary"); if (b) b.style.display = "none"; });
+        /* BEUK:importbusy — the overlay's Cancel; Tab stays on the overlay, Escape is its Cancel, and nothing behind it hears a key */
+        const bc = $("btnImportBusyCancel"), box = $("importBusy");
+        if (bc) bc.addEventListener("click", importBusyCancel);
+        if (box) box.addEventListener("keydown", (e) => {
+          e.stopPropagation();
+          if (e.key === "Escape") { e.preventDefault(); importBusyCancel(); return; }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            const to = bc && !bc.disabled ? bc : box.querySelector(".ir-busy-card");
+            if (to) to.focus();
+          }
+        });
+        importBusyDraw();
       }
+      /* ==== /BEUK:importbusy ==== */
       if (typeof window !== "undefined") window.beukImport = { parseManuscript, importFoundList, replaceBodyChapters };
       /* ==== BEUK:importreport ==== */
       /* ================= Import report: "Here's what we changed" =================
@@ -79727,6 +79883,63 @@
               return scVerdict(keptOnNo && cleared && inHistory && noAskOnEmpty && lookKept,
                 "Keep leaves the book (" + keptOnNo + "), Clear removes everything old (" + cleared + "), History keeps the old book (" + inHistory + "), empty desk not asked (" + noAskOnEmpty + "), the look (typography) stays (" + lookKept + ")");
             } finally {
+              window.cloudConfirm = origConfirm; window.toast = origToast;
+              applyBookDoc(keepDoc);
+              state.history = keepHistory;
+              sampleState.loaded = keepLoaded; sampleState.loadedJson = keepJson; renderSampleButton();
+            }
+          } },
+        /* ---- BEUK:importbusy: one import at a time; Cancel while the file is read leaves the book as it was ---- */
+        { id: "import.busy.one-at-a-time-and-cancel", feature: "import", name: "While an import runs the page is greyed, the Import button is off and a second file is not started; Cancel while the file is read leaves the book exactly as it was (no snapshot, no report, no confirm); afterwards the next file imports and the button is back",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepLoaded = sampleState.loaded, keepJson = sampleState.loadedJson;
+            const keepHistory = state.history;
+            const origConfirm = window.cloudConfirm, origToast = window.toast;
+            const NL2 = String.fromCharCode(10, 10);
+            let asked = 0;
+            /* a file whose reading waits until the check lets it go, counting its reads */
+            const held = (name, text) => {
+              let open = null; const gate = new Promise((r) => { open = r; });
+              const f = new File([new TextEncoder().encode(text)], name), real = f.text.bind(f); let reads = 0;
+              Object.defineProperty(f, "text", { configurable: true, value: () => { reads++; return gate.then(real); } });
+              return { f, open: () => open(), reads: () => reads };
+            };
+            const desk = () => JSON.stringify([state.meta.title, state.sections.map((x) => [x.type, x.title, x.content]), (state.history || []).length, state.importReport || null]);
+            let a = null, b = null;
+            try {
+              window.toast = () => {};
+              window.cloudConfirm = () => { asked++; return Promise.resolve(true); };
+              applyBookDoc(buildEmptyBook());
+              state.history = [];
+              sampleState.loaded = false; sampleState.loadedJson = null;
+              replaceBodyChapters(parseManuscript("# Chapter 1" + NL2 + "The book on the desk.", "desk", {}), "desk.txt", {});
+              const before = desk();
+              const box = $("importBusy"), btn = $("btnImport"), cancel = $("btnImportBusyCancel");
+              a = held("a.txt", "# Chapter 1" + NL2 + "Words of the first file.");
+              const runA = handleImportFile(a.f);
+              await new Promise((r) => setTimeout(r, 0));
+              const greyed = !!box && !box.hidden && (!btn || btn.disabled) && !!cancel && !cancel.disabled;
+              b = held("b.txt", "# Chapter 1" + NL2 + "Words of the second file.");
+              await handleImportFile(b.f);
+              b.open();
+              const secondRefused = b.reads() === 0;
+              /* on 1.0's page the overlay's own Cancel (initImport wired it); a test page without the Import button calls what it runs */
+              const how = btn ? "the overlay's Cancel" : "importBusyCancel()";
+              if (btn) cancel.click(); else importBusyCancel();
+              const goneAtOnce = box.hidden && (!btn || !btn.disabled);
+              a.open();
+              await runA;
+              await new Promise((r) => setTimeout(r, 20));
+              const unchanged = desk() === before && asked === 0 && a.reads() > 0;
+              await handleImportFile(new File([new TextEncoder().encode("# Chapter 1" + NL2 + "Words of the third file.")], "c.txt"));
+              const worksAgain = desk().indexOf("Words of the third file.") !== -1 && asked === 1 && box.hidden && (!btn || !btn.disabled);
+              return scVerdict(greyed && secondRefused && goneAtOnce && unchanged && worksAgain,
+                "greyed with the button off and Cancel on (" + greyed + "), a second file not read (" + secondRefused + "), " + how + " takes the overlay away at once (" + goneAtOnce + "), the book, History and the report unchanged and no confirm asked (" + unchanged + "), the next file imports and the button is back (" + worksAgain + ")");
+            } finally {
+              if (importBusyJob) importBusyCancel(); /* a check that failed half-way never leaves the next checks locked out */
+              if (a) a.open();
+              if (b) b.open();
               window.cloudConfirm = origConfirm; window.toast = origToast;
               applyBookDoc(keepDoc);
               state.history = keepHistory;
