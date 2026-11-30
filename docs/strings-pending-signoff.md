@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-28 (the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (the indent ruler: section 14, 5 keys). Before that: 2026-11-28 (the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5766,3 +5766,131 @@ carry only the two here, a known gap.
 - **mr** मराठी: `भाग · {title}`
 - **ja** 日本語: `部 · {title}`
 - **zh-Hans** 简体中文: `部分 · {title}`
+
+## 14. The indent ruler (5 keys, 2026-11-30)
+
+The ruler above the writing page in Studio 2.0 (`studio/src/editor/IndentRuler.tsx`; V's ruling, 2026-11-30: one
+first-line marker that sets the BOOK's indent, any value) and the Style tab's Indent Depth list when the book's
+depth is none of its four (`client/index.html` `syncIndentDepthSelect`). Its 5 keys sit in `client/index.html`
+`UI_STRINGS`: the `BEUK:indentruler` block (`INDENTRULER_STRINGS`, English and the 12 packs beside it, right after the
+`BEUK:bookviewer` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `bv.part`. **English is
+Claude's (the brief's "Custom: 1.75em" for `type.indentCustom`), for V to confirm in the PR. All 14 other languages
+below are drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or
+API was called. The section number may change when another branch's section 14 merges first.
+
+What each one is:
+
+- `ruler.label`: the ruler's name for a screen reader (the strip is a group). Never shown on screen.
+- `ruler.marker`: the first-line marker's name, with its value (`{v}`, e.g. "1.75 em"). The marker is a slider; its
+  value is also its aria-valuetext.
+- `ruler.hint`: the marker's tooltip.
+- `ruler.blockNote`: shown under the ruler, and tied to the disabled marker, when the book's paragraphs are spaced.
+  `{indent}`, `{tab}` and `{section}` are filled with each pack's own `type.paraIndent`, `tab.type` and
+  `type.rhythmH`, so the note names the controls exactly as the Style tab does.
+- `type.indentCustom`: the Style tab's Indent Depth list, the entry for a depth that is none of its four (`{v}`, e.g.
+  "1.75 em").
+
+How the drafts were made:
+
+- Placeholders byte for byte, each once; a test checks every language (`studio/test/indent-ruler-strings.test.ts`).
+- "Custom" is each pack's word in `print.marginsCustom` / `covermk.wrap.paperCustom`, agreeing with the language's
+  word for the indent (es *sangría*: personalizada; it *rientro*: personalizzato; ru *отступ*: свой).
+- The indent's name is each pack's from `type.paraIndent` (es *sangría de primera línea*, fr *renfoncement*, de
+  *Erstzeileneinzug*, ru *красная строка*, mr *समास*, zh-Hans *首行缩进*…); each language's address form and quote marks
+  follow its neighbouring 1.0 strings.
+- **ar** writes the path {tab} ← {section} with the left arrow, as the Arabic pack's `goals.planMath` does.
+
+Points worth a look:
+
+- **ru** `ruler.marker` says only *Красная строка* (the indent itself), the pack's own word for it.
+- **ja** `ruler.hint` is two sentences ("…使います。…従います。"); one is possible.
+
+### `ruler.label`
+
+- **en** (source, Claude's): First-line indent ruler
+- **es** Español: `Regla de sangría de primera línea`
+- **fr** Français: `Règle du renfoncement de première ligne`
+- **de** Deutsch: `Lineal für den Erstzeileneinzug`
+- **it** Italiano: `Righello del rientro della prima riga`
+- **pt** Português: `Régua do avanço da primeira linha`
+- **nl** Nederlands: `Liniaal voor de inspringing van de eerste regel`
+- **pl** Polski: `Linijka wcięcia pierwszego wiersza`
+- **ru** Русский: `Линейка красной строки`
+- **tr** Türkçe: `İlk satır girintisi cetveli`
+- **ar** العربية: `مسطرة المسافة البادئة للسطر الأول`
+- **hi** हिन्दी: `पहली लाइन के इंडेंट का रूलर`
+- **mr** मराठी: `पहिल्या ओळीच्या समासाची पट्टी`
+- **ja** 日本語: `初行インデントのルーラー`
+- **zh-Hans** 简体中文: `首行缩进标尺`
+
+### `ruler.marker`
+
+- **en** (source, Claude's): First-line indent: {v}
+- **es** Español: `Sangría de primera línea: {v}`
+- **fr** Français: `Renfoncement de première ligne : {v}`
+- **de** Deutsch: `Erstzeileneinzug: {v}`
+- **it** Italiano: `Rientro della prima riga: {v}`
+- **pt** Português: `Avanço da primeira linha: {v}`
+- **nl** Nederlands: `Inspringing eerste regel: {v}`
+- **pl** Polski: `Wcięcie pierwszego wiersza: {v}`
+- **ru** Русский: `Красная строка: {v}`
+- **tr** Türkçe: `İlk satır girintisi: {v}`
+- **ar** العربية: `المسافة البادئة للسطر الأول: {v}`
+- **hi** हिन्दी: `पहली लाइन का इंडेंट: {v}`
+- **mr** मराठी: `पहिल्या ओळीचा समास: {v}`
+- **ja** 日本語: `初行インデント: {v}`
+- **zh-Hans** 简体中文: `首行缩进：{v}`
+
+### `ruler.hint`
+
+- **en** (source, Claude's): Drag, or use the arrow keys: every paragraph in the book follows.
+- **es** Español: `Arrastra o usa las teclas de flecha: todos los párrafos del libro la siguen.`
+- **fr** Français: `Faites glisser, ou utilisez les flèches du clavier : tous les paragraphes du livre suivent.`
+- **de** Deutsch: `Ziehen Sie, oder nutzen Sie die Pfeiltasten: Jeder Absatz im Buch folgt.`
+- **it** Italiano: `Trascina o usa i tasti freccia: tutti i paragrafi del libro lo seguono.`
+- **pt** Português: `Arraste ou use as teclas de seta: todos os parágrafos do livro acompanham.`
+- **nl** Nederlands: `Sleep, of gebruik de pijltjestoetsen: elke alinea in het boek volgt.`
+- **pl** Polski: `Przeciągnij albo użyj strzałek: każdy akapit w książce się dostosuje.`
+- **ru** Русский: `Перетащите или используйте клавиши со стрелками — все абзацы книги последуют за ним.`
+- **tr** Türkçe: `Sürükleyin ya da ok tuşlarını kullanın: kitaptaki her paragraf buna uyar.`
+- **ar** العربية: `اسحب أو استخدم مفاتيح الأسهم: تتبعه كل فقرات الكتاب.`
+- **hi** हिन्दी: `खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।`
+- **mr** मराठी: `ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.`
+- **ja** 日本語: `ドラッグするか矢印キーを使います。本のすべての段落がこれに従います。`
+- **zh-Hans** 简体中文: `拖动或使用方向键：书中每个段落都会随之改变。`
+
+### `ruler.blockNote`
+
+- **en** (source, Claude's): This book spaces its paragraphs instead of indenting them. To indent them, choose “{indent}” in {tab} → {section}.
+- **es** Español: `Este libro separa sus párrafos con espacio en lugar de sangrarlos. Para sangrarlos, elige «{indent}» en {tab} → {section}.`
+- **fr** Français: `Ce livre espace ses paragraphes au lieu de les renfoncer. Pour les renfoncer, choisissez « {indent} » dans {tab} → {section}.`
+- **de** Deutsch: `Dieses Buch trennt seine Absätze durch Abstand statt durch Einzug. Um sie einzurücken, wählen Sie „{indent}“ unter {tab} → {section}.`
+- **it** Italiano: `Questo libro separa i paragrafi con uno spazio invece di rientrarli. Per rientrarli, scegli «{indent}» in {tab} → {section}.`
+- **pt** Português: `Este livro separa os parágrafos com espaço em vez de os avançar. Para os avançar, escolha «{indent}» em {tab} → {section}.`
+- **nl** Nederlands: `Dit boek scheidt zijn alinea’s met witruimte in plaats van ze te laten inspringen. Kies „{indent}” in {tab} → {section} om ze te laten inspringen.`
+- **pl** Polski: `Ta książka oddziela akapity odstępem zamiast wcięcia. Aby je wciąć, wybierz „{indent}” w {tab} → {section}.`
+- **ru** Русский: `В этой книге абзацы разделены интервалом, а не красной строкой. Чтобы сделать отступ, выберите «{indent}» в разделе {tab} → {section}.`
+- **tr** Türkçe: `Bu kitap paragraflarını girinti yerine boşlukla ayırıyor. Girinti için {tab} → {section} bölümünde “{indent}” seçeneğini seçin.`
+- **ar** العربية: `يفصل هذا الكتاب فقراته بمسافات بدلًا من المسافة البادئة. لإضافة مسافة بادئة، اختر «{indent}» في {tab} ← {section}.`
+- **hi** हिन्दी: `यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।`
+- **mr** मराठी: `हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा.`
+- **ja** 日本語: `この本は段落をインデントではなく間隔で区切っています。インデントするには、{tab} → {section} で「{indent}」を選びます。`
+- **zh-Hans** 简体中文: `本书用段间间距分隔段落，而不是首行缩进。要缩进，请在 {tab} → {section} 中选择“{indent}”。`
+
+### `type.indentCustom`
+
+- **en** (source, Claude's): Custom: {v}
+- **es** Español: `Personalizada: {v}`
+- **fr** Français: `Personnalisé : {v}`
+- **de** Deutsch: `Benutzerdefiniert: {v}`
+- **it** Italiano: `Personalizzato: {v}`
+- **pt** Português: `Personalizado: {v}`
+- **nl** Nederlands: `Aangepast: {v}`
+- **pl** Polski: `Własne: {v}`
+- **ru** Русский: `Свой: {v}`
+- **tr** Türkçe: `Özel: {v}`
+- **ar** العربية: `مخصّص: {v}`
+- **hi** हिन्दी: `अपने हिसाब से: {v}`
+- **mr** मराठी: `स्वतःचे: {v}`
+- **ja** 日本語: `カスタム: {v}`
+- **zh-Hans** 简体中文: `自定义：{v}`
