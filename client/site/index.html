@@ -142,11 +142,42 @@
       /* ---------- manifest ---------- */
       .manifest{display:grid;grid-template-columns:1fr 1fr;gap:0 54px}
       @media(max-width:760px){.manifest{grid-template-columns:1fr}}
-      .manifest .mf{display:flex;gap:16px;padding:17px 0;border-bottom:1px dashed var(--line);align-items:baseline}
+      /* BEUK:manifest-cards — each item is a <details>: the summary is the stamped
+         one-liner, the card under it the detail, read from the studio's own tables
+         (tests/manifest-cards.test.ts pins the lists). One open at a time
+         (name="manifest"); an open card takes the whole row. */
+      .manifest .mf{border-bottom:1px dashed var(--line);min-width:0}
+      .manifest .mf>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px;padding:17px 0;align-items:baseline;cursor:pointer;list-style:none;border-radius:8px}
+      .manifest .mf>summary .stamp{grid-row:1/3}
+      .manifest .mf>summary h3,.manifest .mf>summary .mf-line{grid-column:2}
+      .manifest .mf>summary::-webkit-details-marker{display:none}
+      .manifest .mf>summary::after{content:"+";grid-column:3;grid-row:1/3;align-self:center;width:26px;height:26px;line-height:23px;text-align:center;font-family:var(--mono);font-size:17px;font-weight:600;color:var(--accent2);border:1.5px solid var(--line);border-radius:999px;transition:transform .25s ease,border-color .25s}
+      .manifest .mf>summary:hover::after{border-color:var(--accent)}
+      .manifest .mf[open]>summary::after{transform:rotate(45deg);border-color:var(--accent)}
+      .manifest .mf>summary:focus-visible{outline-offset:4px}
+      .manifest .mf[open]{grid-column:1/-1}
       .manifest .mf .stamp{font-family:var(--mono);font-size:11px;border:1.5px solid var(--accent);color:var(--accent2);border-radius:4px;padding:2px 7px;transform:rotate(-3deg);flex:none;font-weight:600}
       .manifest .mf .stamp.amber{border-color:var(--amber);color:var(--amber2)}
       .manifest .mf h3{font-size:18px;margin-bottom:3px}
-      .manifest .mf p{margin:0;color:var(--muted);font-size:14px}
+      .manifest .mf .mf-line{display:block;margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+      .mf-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 24px 20px;margin:0 0 20px;color:var(--ink)}
+      @media(max-width:560px){.mf-card{padding:4px 16px 16px}}
+      .mf-card h4{font-family:var(--ui);font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+      .mf-card h5.mf-sub{font-family:var(--book);font-size:15.5px;font-weight:600;margin:16px 0 4px;color:var(--ink)}
+      .mf-card h5.mf-sub span{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber2);margin-inline-start:6px}
+      .mf-card p{color:var(--muted);font-size:14.5px;line-height:1.6;margin:8px 0}
+      .mf-card a{color:var(--accent2);font-weight:700}
+      .mf-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:0 20px}
+      .mf-grid li{font-size:14px;line-height:1.45;padding:7px 0;border-bottom:1px dotted var(--line);min-width:0;overflow-wrap:anywhere}
+      .mf-grid .ln{font-weight:700}
+      .mf-grid .nn{color:var(--muted)}
+      .mf-grid .lf{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+      .mf-grid .mf-st{color:var(--accent2)}
+      .mf-tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:600;border:1px solid var(--amber);color:var(--amber2);border-radius:4px;padding:0 5px;margin-inline-start:6px}
+      .mf-list{margin:6px 0;padding-inline-start:20px;color:var(--muted);font-size:14.5px;line-height:1.55}
+      .mf-list li{margin:4px 0;padding-inline-start:2px}
+      .mf-list li::marker{color:var(--accent)}
+      @media(min-width:761px){.mf-list.mf-cols{columns:2;column-gap:36px}.mf-list.mf-cols li{break-inside:avoid}}
 
       /* ---------- helm benches ---------- */
       .playroom{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -384,9 +415,9 @@
       .deck #port-2 .bs-cap{margin-top:8px;font-size:13px}
       /* manifest in three columns, the helm's three instruments side by side */
       .deck .manifest{grid-template-columns:repeat(3,1fr);gap:0 34px}
-      .deck .manifest .mf{padding:9px 0;gap:12px}
+      .deck .manifest .mf>summary{padding:9px 0;column-gap:12px}
       .deck .manifest .mf h3{font-size:16.5px}
-      .deck .manifest .mf p{font-size:13px;line-height:1.5}
+      .deck .manifest .mf .mf-line{font-size:13px;line-height:1.5}
       .deck .playroom{grid-template-columns:repeat(3,1fr);gap:16px}
       .deck .lab{padding:18px 20px}
       .deck .lab.wide{grid-column:auto}
@@ -679,18 +710,325 @@
             <p>No fine print below deck. This is the whole cargo — the studio, the checks, the exports — as it actually sails.</p>
           </div>
           <div class="manifest">
-            <div class="mf reveal"><span class="stamp amber">21 DAYS</span><div><h3>21 days free, then one price</h3><p>You need an account from the start. It gives you 21 days of everything — the shelf, beta-reader links, the official EPUBCheck and the store-ready files. After that it is $20 a month. If you stop paying you can still write, typeset and preview, and take your words with you as the backup file, Word or Markdown.</p></div></div>
-            <div class="mf reveal d1"><span class="stamp">EPUB</span><div><h3>Checked, then checked again</h3><p>Every export is structurally validated and opened by the package inspector before it sails; with an account, the official EPUBCheck runs on Beuk's server too.</p></div></div>
-            <div class="mf reveal"><span class="stamp">WRAP</span><div><h3>Cover, wrap &amp; 3D</h3><p>A cover maker, a print wrap with a true spine calculator, and a book that turns in 3D so you can inspect it before it exists.</p></div></div>
-            <div class="mf reveal d1"><span class="stamp amber">PRINT</span><div><h3>Print-ready interiors</h3><p>24 trim sizes for print-on-demand, paperback or hardback, typeset once and bound for paper as carefully as for screens.</p></div></div>
-            <div class="mf reveal"><span class="stamp">45</span><div><h3>45 book languages</h3><p>Your manuscript's language is recognised automatically at embarkation — and the studio itself speaks 15 languages.</p></div></div>
-            <div class="mf reveal d1"><span class="stamp">DOC</span><div><h3>Markdown, HTML &amp; DOCX</h3><p>For every shore that doesn't take EPUB, the book still lands — exported cleanly in the format that harbour wants.</p></div></div>
-            <div class="mf reveal"><span class="stamp amber">TYPE</span><div><h3>A real typesetting engine</h3><p>Seventeen studio fonts and fifteen named themes, in Paper and Candlelight — drop caps, scene breaks, footnotes and endnotes set properly.</p></div></div>
-            <div class="mf reveal d1"><span class="stamp">ZEN</span><div><h3>Calm, on purpose</h3><p>Zen mode for undisturbed writing and a gentle daily streak that simply notices you showed up — nothing aboard shouts.</p></div></div>
-            <div class="mf reveal"><span class="stamp">LOOK</span><div><h3>Story Insights &amp; Goals</h3><p>The book at a glance, the rhythm of its chapters, the names on stage and the road so far — counted on your device, offered as things to look at, never as grades.</p></div></div>
-            <div class="mf reveal d1"><span class="stamp amber">SAFE</span><div><h3>Nothing is lost</h3><p>Saved on this device as you write, online or off. History keeps snapshots before every big change, and deleting a chapter or a picture comes with Undo.</p></div></div>
-            <div class="mf reveal"><span class="stamp">READ</span><div><h3>Beta readers, by the passage</h3><p>Send a reading link to a frozen copy of a draft; readers comment on the paragraph they mean, with no account of their own, and the comments come back to your desk.</p></div></div>
-            <div class="mf reveal d1"><span class="stamp amber">AUDIO</span><div><h3>Ready for the narrator</h3><p>Narrator scripts in ACX order, one file per chapter, with a pronunciation guide for the names a narrator might stumble on.</p></div></div>
+            <details class="mf reveal" name="manifest" id="mf-trial">
+              <summary><span class="stamp amber">21 DAYS</span><h3>21 days free, then one price</h3><span class="mf-line">You need an account from the start. It gives you 21 days of everything — the shelf, beta-reader links, the official EPUBCheck and the store-ready files. After that it is $20 a month. If you stop paying you can still write, typeset and preview, and take your words with you as the backup file, Word or Markdown.</span></summary>
+              <div class="mf-card" data-card="trial">
+                <p>The 21 days start when the account is made, and Beuk's server keeps the clock. One reminder email comes before they end.</p>
+                <h4>After day 21 without a plan, these pause</h4>
+                <ul class="mf-list"><li>Adding new books to your shelf</li><li>New beta-reader links</li><li>Server EPUBCheck checks</li><li>Saving new files to your export archive</li><li>Store-ready EPUB files</li><li>Print-ready PDFs</li><li>Cover wraps</li><li>New authorship stamps</li><li>Turning on two-step sign-in</li></ul>
+                <h4>These never pause</h4>
+                <ul class="mf-list"><li>Writing, typesetting and preview</li><li>The backup file, Word (.docx) and Markdown</li><li>Books already on your shelf, which keep saving</li><li>Downloads from your export archive</li><li>Beta-reader links you already made: readers keep reading and commenting</li><li>Download all my data, and your authorship record</li><li>Signing in, and two-step sign-in once it is on</li></ul>
+                <h4>The plan</h4>
+                <p>One price for everything, paid through Stripe. Choose it during the trial, with at least 49 hours of it left, and the first charge waits until the trial ends.</p>
+              </div>
+            </details>
+            <details class="mf reveal d1" name="manifest" id="mf-epub">
+              <summary><span class="stamp">EPUB</span><h3>Checked, then checked again</h3><span class="mf-line">Before the book sails, Beuk's structural validation and the package inspector open the exact package it ships, when you ask; with an account, the official EPUBCheck runs on Beuk's server too.</span></summary>
+              <div class="mf-card" data-card="epub">
+                <h4>Structural validation: 16 checks</h4>
+                <p>Run from Export for the store preset you picked. Each check reads pass, warning or error, and each line that is not a pass links to its code in the <a href="/help/errors/">error dictionary</a>.</p>
+                <ul class="mf-list mf-cols"><li>The mimetype leads the archive, stored uncompressed</li><li>container.xml points at a package document that is there</li><li>Every XML and XHTML file is well-formed</li><li>The manifest and the package's files agree, both ways</li><li>The spine's reading order resolves</li><li>A navigation document with contents and landmarks</li><li>An NCX for older readers, its targets resolving</li><li>Every internal link and anchor resolves</li><li>Manifest properties match the content</li><li>Every linked document is in the reading order</li><li>Every image carries alt text</li><li>The required metadata is present</li><li>A description (a warning when there is none)</li><li>An ISBN as the identifier (a warning when the book's UUID stands in)</li><li>The cover image declared as the cover</li><li>No starter-page blanks left in the text</li></ul>
+                <h4>Accessibility</h4>
+                <p>A second check reads the same package for pictures without descriptions, heading levels that skip, sections the navigation cannot reach, incomplete landmarks, links with no text, an undeclared language, a missing title or author, and contents that disagree with the reading order. It follows EPUB Accessibility 1.1 and WCAG 2.1 AA as far as a check in the browser can; it is not DAISY Ace and never calls a book certified.</p>
+                <h4>The package inspector</h4>
+                <p>The file tree, each file's size and its text, highlighted: the package exactly as a store receives it.</p>
+                <h4>The official EPUBCheck</h4>
+                <p>With an account, W3C's EPUBCheck runs on Beuk's server, from Store-ready? or from Run EPUBCheck in your archive.</p>
+              </div>
+            </details>
+            <details class="mf reveal" name="manifest" id="mf-wrap">
+              <summary><span class="stamp">WRAP</span><h3>Cover, wrap &amp; 3D</h3><span class="mf-line">A cover maker, a print wrap with a true spine calculator, and a book that turns in 3D so you can inspect it before it exists.</span></summary>
+              <div class="mf-card" data-card="wrap">
+                <h4>The cover maker</h4>
+                <p>Seven layouts: Classic Centred, Modern Stacked, Editorial, Banded, Ornate Framed, Minimal and Free.</p>
+                <h4>The print wrap</h4>
+                <p>Back cover, spine and front as one sheet, at the trim size plus 0.125 in of bleed on every side. The spine is arithmetic: page count × the paper's thickness per page — white 0.0025 in, cream 0.0027 in, or the factor your printer publishes. Below 0.5 in the spine carries no text. The sheet's background is the front image, a colour, a gradient or one of seven patterns.</p>
+                <p>Hardcover wraps too, case laminate and dust jacket, sized by the formula IngramSpark publishes. With an account, Beuk's server paints the wrap as a PDF or a JPG.</p>
+                <h4>The 3D book</h4>
+                <p>Cover, spine and page block, turned by drag or by the arrow keys — the one at the helm, further on.</p>
+              </div>
+            </details>
+            <details class="mf reveal d1" name="manifest" id="mf-print">
+              <summary><span class="stamp amber">PRINT</span><h3>Print-ready interiors</h3><span class="mf-line">24 trim sizes for print-on-demand, paperback or hardback, typeset once and bound for paper as carefully as for screens.</span></summary>
+              <div class="mf-card" data-card="print">
+                <p>The studio's 24 trims, in its own four groups. Beside each, the stores whose published size lists carry it, as Beuk's Store-ready? check reads them.</p>
+                <h5 class="mf-sub">Pocket &amp; mass-market <span>4</span></h5>
+                <ul class="mf-grid" data-pin="trims" data-group="pocket">
+                <li data-trim="4.25x7" data-stores="IngramSpark"><span class="ln">4.25 × 7 in</span><span class="lf">Mass-market paperback</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="5x7" data-stores="IngramSpark"><span class="ln">5 × 7 in</span><span class="lf">Small trade</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="5x8" data-stores="KDP|IngramSpark"><span class="ln">5 × 8 in</span><span class="lf">Mass-market fiction</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="5.06x7.81" data-stores="KDP|IngramSpark"><span class="ln">5.06 × 7.81 in</span><span class="lf">KDP mass-market</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                </ul>
+                <h5 class="mf-sub">Trade paperback <span>6</span></h5>
+                <ul class="mf-grid" data-pin="trims" data-group="trade">
+                <li data-trim="5.25x8" data-stores="KDP|IngramSpark"><span class="ln">5.25 × 8 in</span><span class="lf">Trade paperback</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="5.5x8.5" data-stores="KDP|IngramSpark"><span class="ln">5.5 × 8.5 in</span><span class="lf">Trade paperback · digest</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="5.83x8.27" data-stores="IngramSpark"><span class="ln">5.83 × 8.27 in</span><span class="lf">A5 — the European trade standard</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="6x9" data-stores="KDP|IngramSpark"><span class="ln">6 × 9 in</span><span class="lf">Standard trade — fiction &amp; nonfiction</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="6.14x9.21" data-stores="KDP|IngramSpark"><span class="ln">6.14 × 9.21 in</span><span class="lf">Royal — a hardback's proportions</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="6.69x9.61" data-stores="KDP|IngramSpark"><span class="ln">6.69 × 9.61 in</span><span class="lf">Large trade paperback</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                </ul>
+                <h5 class="mf-sub">Large &amp; illustrated <span>8</span></h5>
+                <ul class="mf-grid" data-pin="trims" data-group="large">
+                <li data-trim="7x10" data-stores="KDP|IngramSpark"><span class="ln">7 × 10 in</span><span class="lf">Workbooks &amp; illustrated books</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="7.44x9.69" data-stores="KDP|IngramSpark"><span class="ln">7.44 × 9.69 in</span><span class="lf">Trade octavo</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="7.5x9.25" data-stores="KDP|IngramSpark"><span class="ln">7.5 × 9.25 in</span><span class="lf">Large trade &amp; workbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="7x9" data-stores="IngramSpark custom trim"><span class="ln">7 × 9 in</span><span class="lf">Workbooks &amp; journals</span><span class="lf mf-st">IngramSpark custom trim</span></li>
+                <li data-trim="6.63x10.25" data-stores="IngramSpark"><span class="ln">6.63 × 10.25 in</span><span class="lf">Graphic novels &amp; comics</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="8x10" data-stores="KDP|IngramSpark"><span class="ln">8 × 10 in</span><span class="lf">Illustrated books &amp; workbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="8.27x11.69" data-stores="KDP|IngramSpark"><span class="ln">8.27 × 11.69 in</span><span class="lf">A4 — manuals &amp; textbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="8.5x11" data-stores="KDP|IngramSpark"><span class="ln">8.5 × 11 in</span><span class="lf">US Letter — manuals &amp; textbooks</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                </ul>
+                <h5 class="mf-sub">Square &amp; landscape <span>6</span></h5>
+                <ul class="mf-grid" data-pin="trims" data-group="square">
+                <li data-trim="8x8" data-stores="IngramSpark"><span class="ln">8 × 8 in</span><span class="lf">Square — children's &amp; photo books</span><span class="lf mf-st">IngramSpark</span></li>
+                <li data-trim="8.25x8.25" data-stores="KDP|IngramSpark custom trim"><span class="ln">8.25 × 8.25 in</span><span class="lf">Square — children's &amp; photo books</span><span class="lf mf-st">KDP · IngramSpark custom trim</span></li>
+                <li data-trim="8.5x8.5" data-stores="KDP|IngramSpark"><span class="ln">8.5 × 8.5 in</span><span class="lf">Square — photo &amp; gift books</span><span class="lf mf-st">KDP · IngramSpark</span></li>
+                <li data-trim="8.25x6" data-stores="KDP|IngramSpark custom trim"><span class="ln">8.25 × 6 in</span><span class="lf">Landscape — children's &amp; photo books</span><span class="lf mf-st">KDP · IngramSpark custom trim</span></li>
+                <li data-trim="10x8" data-stores=""><span class="ln">10 × 8 in</span><span class="lf">Landscape — photo &amp; children's books</span><span class="lf mf-st">Not a standard KDP or IngramSpark size</span></li>
+                <li data-trim="11x8.5" data-stores="IngramSpark, premium colour only"><span class="ln">11 × 8.5 in</span><span class="lf">Landscape — photo books &amp; portfolios</span><span class="lf mf-st">IngramSpark, premium colour only</span></li>
+                </ul>
+                <h4>Before it goes to the printer</h4>
+                <p>Store-ready? checks the book against KDP's or IngramSpark's own published print rules: trim, page count, margins, picture resolution, bleed, fonts, PDF/X, and the cover wrap's spine, barcode area and artwork. Nothing shows as passed unless it was checked. With an account, Beuk's server makes the print-ready PDF and converts the interior to PDF/X-1a.</p>
+              </div>
+            </details>
+            <details class="mf reveal" name="manifest" id="mf-languages">
+              <summary><span class="stamp">45</span><h3>45 book languages</h3><span class="mf-line">Your manuscript's language is recognised automatically at embarkation — and the studio itself speaks 15 languages.</span></summary>
+              <div class="mf-card" data-card="languages">
+                <p>One table drives each language: the EPUB's language tags, right-to-left pages, hyphenation in the preview, the smart quotes Auto-Format sets, and how the book is counted. 44 of the 45 are recognised from the text itself (a .docx can also declare its language); English (UK) is chosen by hand, and English text reads as English. A language picked by hand is never overridden. Where a script has its own face, the EPUB carries it.</p>
+                <h5 class="mf-sub">Latin <span>19</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Latin">
+                <li data-code="en" data-detect="text" data-count="words" data-dq="“”"><span class="ln">English</span> <bdi class="nn" lang="en">English</bdi><span class="lf">en · “…”</span></li>
+                <li data-code="en-GB" data-detect="hand" data-count="words" data-dq="“”"><span class="ln">English (UK)</span> <bdi class="nn" lang="en-GB">English · UK</bdi><span class="lf">en-GB · “…” · chosen by hand</span></li>
+                <li data-code="es" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Spanish</span> <bdi class="nn" lang="es">Español</bdi><span class="lf">es · «…»</span></li>
+                <li data-code="fr" data-detect="text" data-count="words" data-dq="«  »"><span class="ln">French</span> <bdi class="nn" lang="fr">Français</bdi><span class="lf">fr · «…»</span></li>
+                <li data-code="de" data-detect="text" data-count="words" data-dq="„“"><span class="ln">German</span> <bdi class="nn" lang="de">Deutsch</bdi><span class="lf">de · „…“</span></li>
+                <li data-code="it" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Italian</span> <bdi class="nn" lang="it">Italiano</bdi><span class="lf">it · «…»</span></li>
+                <li data-code="pt" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Portuguese</span> <bdi class="nn" lang="pt">Português</bdi><span class="lf">pt · «…»</span></li>
+                <li data-code="nl" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Dutch</span> <bdi class="nn" lang="nl">Nederlands</bdi><span class="lf">nl · “…”</span></li>
+                <li data-code="pl" data-detect="text" data-count="words" data-dq="„”"><span class="ln">Polish</span> <bdi class="nn" lang="pl">Polski</bdi><span class="lf">pl · „…”</span></li>
+                <li data-code="sv" data-detect="text" data-count="words" data-dq="””"><span class="ln">Swedish</span> <bdi class="nn" lang="sv">Svenska</bdi><span class="lf">sv · ”…”</span></li>
+                <li data-code="nb" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Norwegian Bokmål</span> <bdi class="nn" lang="nb">Norsk bokmål</bdi><span class="lf">nb · «…»</span></li>
+                <li data-code="da" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Danish</span> <bdi class="nn" lang="da">Dansk</bdi><span class="lf">da · «…»</span></li>
+                <li data-code="fi" data-detect="text" data-count="words" data-dq="””"><span class="ln">Finnish</span> <bdi class="nn" lang="fi">Suomi</bdi><span class="lf">fi · ”…”</span></li>
+                <li data-code="cs" data-detect="text" data-count="words" data-dq="„“"><span class="ln">Czech</span> <bdi class="nn" lang="cs">Čeština</bdi><span class="lf">cs · „…“</span></li>
+                <li data-code="ro" data-detect="text" data-count="words" data-dq="„”"><span class="ln">Romanian</span> <bdi class="nn" lang="ro">Română</bdi><span class="lf">ro · „…”</span></li>
+                <li data-code="hu" data-detect="text" data-count="words" data-dq="„”"><span class="ln">Hungarian</span> <bdi class="nn" lang="hu">Magyar</bdi><span class="lf">hu · „…”</span></li>
+                <li data-code="tr" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Turkish</span> <bdi class="nn" lang="tr">Türkçe</bdi><span class="lf">tr · “…”</span></li>
+                <li data-code="id" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Indonesian</span> <bdi class="nn" lang="id">Bahasa Indonesia</bdi><span class="lf">id · “…”</span></li>
+                <li data-code="vi" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Vietnamese</span> <bdi class="nn" lang="vi">Tiếng Việt</bdi><span class="lf">vi · “…”</span></li>
+                </ul>
+                <h5 class="mf-sub">Greek <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Greek">
+                <li data-code="el" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Greek</span> <bdi class="nn" lang="el">Ελληνικά</bdi><span class="lf">el · «…»</span></li>
+                </ul>
+                <h5 class="mf-sub">Cyrillic <span>4</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Cyrillic">
+                <li data-code="ru" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Russian</span> <bdi class="nn" lang="ru">Русский</bdi><span class="lf">ru · «…»</span></li>
+                <li data-code="uk" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Ukrainian</span> <bdi class="nn" lang="uk">Українська</bdi><span class="lf">uk · «…»</span></li>
+                <li data-code="bg" data-detect="text" data-count="words" data-dq="„“"><span class="ln">Bulgarian</span> <bdi class="nn" lang="bg">Български</bdi><span class="lf">bg · „…“</span></li>
+                <li data-code="sr" data-detect="text" data-count="words" data-dq="„“"><span class="ln">Serbian</span> <bdi class="nn" lang="sr">Српски</bdi><span class="lf">sr · „…“</span></li>
+                </ul>
+                <h5 class="mf-sub">Hebrew <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Hebrew">
+                <li data-code="he" data-rtl data-detect="text" data-count="words" data-dq="“”"><span class="ln">Hebrew</span> <bdi class="nn" lang="he" dir="rtl">עברית</bdi><span class="lf">he · “…” · right to left</span></li>
+                </ul>
+                <h5 class="mf-sub">Arabic <span>3</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Arabic">
+                <li data-code="ar" data-rtl data-face="Amiri" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Arabic</span> <bdi class="nn" lang="ar" dir="rtl">العربية</bdi><span class="lf">ar · «…» · right to left · Amiri</span></li>
+                <li data-code="fa" data-rtl data-face="Amiri" data-detect="text" data-count="words" data-dq="«»"><span class="ln">Persian</span> <bdi class="nn" lang="fa" dir="rtl">فارسی</bdi><span class="lf">fa · «…» · right to left · Amiri</span></li>
+                <li data-code="ur" data-rtl data-face="Noto Nastaliq Urdu" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Urdu</span> <bdi class="nn" lang="ur" dir="rtl">اردو</bdi><span class="lf">ur · “…” · right to left · Noto Nastaliq Urdu</span></li>
+                </ul>
+                <h5 class="mf-sub">Devanagari <span>3</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Devanagari">
+                <li data-code="hi" data-face="Noto Serif Devanagari" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Hindi</span> <bdi class="nn" lang="hi">हिन्दी</bdi><span class="lf">hi · “…” · Noto Serif Devanagari</span></li>
+                <li data-code="mr" data-face="Noto Serif Devanagari" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Marathi</span> <bdi class="nn" lang="mr">मराठी</bdi><span class="lf">mr · “…” · Noto Serif Devanagari</span></li>
+                <li data-code="ne" data-face="Noto Serif Devanagari" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Nepali</span> <bdi class="nn" lang="ne">नेपाली</bdi><span class="lf">ne · “…” · Noto Serif Devanagari</span></li>
+                </ul>
+                <h5 class="mf-sub">Bengali–Assamese <span>2</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Bengali–Assamese">
+                <li data-code="bn" data-face="Noto Serif Bengali" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Bengali</span> <bdi class="nn" lang="bn">বাংলা</bdi><span class="lf">bn · “…” · Noto Serif Bengali</span></li>
+                <li data-code="as" data-face="Noto Serif Bengali" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Assamese</span> <bdi class="nn" lang="as">অসমীয়া</bdi><span class="lf">as · “…” · Noto Serif Bengali</span></li>
+                </ul>
+                <h5 class="mf-sub">Gurmukhi <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Gurmukhi">
+                <li data-code="pa" data-face="Noto Serif Gurmukhi" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Punjabi (Gurmukhi)</span> <bdi class="nn" lang="pa">ਪੰਜਾਬੀ</bdi><span class="lf">pa · “…” · Noto Serif Gurmukhi</span></li>
+                </ul>
+                <h5 class="mf-sub">Gujarati <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Gujarati">
+                <li data-code="gu" data-face="Noto Serif Gujarati" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Gujarati</span> <bdi class="nn" lang="gu">ગુજરાતી</bdi><span class="lf">gu · “…” · Noto Serif Gujarati</span></li>
+                </ul>
+                <h5 class="mf-sub">Odia <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Odia">
+                <li data-code="or" data-face="Noto Serif Oriya" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Odia</span> <bdi class="nn" lang="or">ଓଡ଼ିଆ</bdi><span class="lf">or · “…” · Noto Serif Oriya</span></li>
+                </ul>
+                <h5 class="mf-sub">Tamil <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Tamil">
+                <li data-code="ta" data-face="Noto Serif Tamil" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Tamil</span> <bdi class="nn" lang="ta">தமிழ்</bdi><span class="lf">ta · “…” · Noto Serif Tamil</span></li>
+                </ul>
+                <h5 class="mf-sub">Telugu <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Telugu">
+                <li data-code="te" data-face="Noto Serif Telugu" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Telugu</span> <bdi class="nn" lang="te">తెలుగు</bdi><span class="lf">te · “…” · Noto Serif Telugu</span></li>
+                </ul>
+                <h5 class="mf-sub">Kannada <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Kannada">
+                <li data-code="kn" data-face="Noto Serif Kannada" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Kannada</span> <bdi class="nn" lang="kn">ಕನ್ನಡ</bdi><span class="lf">kn · “…” · Noto Serif Kannada</span></li>
+                </ul>
+                <h5 class="mf-sub">Malayalam <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Malayalam">
+                <li data-code="ml" data-face="Noto Serif Malayalam" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Malayalam</span> <bdi class="nn" lang="ml">മലയാളം</bdi><span class="lf">ml · “…” · Noto Serif Malayalam</span></li>
+                </ul>
+                <h5 class="mf-sub">Thai <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Thai">
+                <li data-code="th" data-detect="text" data-count="characters" data-dq="“”"><span class="ln">Thai</span> <bdi class="nn" lang="th">ไทย</bdi><span class="lf">th · “…” · counted in characters</span></li>
+                </ul>
+                <h5 class="mf-sub">Kana and kanji <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Kana and kanji">
+                <li data-code="ja" data-detect="text" data-count="characters" data-dq="「」"><span class="ln">Japanese</span> <bdi class="nn" lang="ja">日本語</bdi><span class="lf">ja · 「…」 · counted in characters</span></li>
+                </ul>
+                <h5 class="mf-sub">Chinese characters <span>2</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Chinese characters">
+                <li data-code="zh-Hans" data-detect="text" data-count="characters" data-dq="“”"><span class="ln">Chinese (Simplified)</span> <bdi class="nn" lang="zh-Hans">简体中文</bdi><span class="lf">zh-Hans · “…” · counted in characters</span></li>
+                <li data-code="zh-Hant" data-detect="text" data-count="characters" data-dq="“”"><span class="ln">Chinese (Traditional)</span> <bdi class="nn" lang="zh-Hant">繁體中文</bdi><span class="lf">zh-Hant · “…” · counted in characters</span></li>
+                </ul>
+                <h5 class="mf-sub">Hangul <span>1</span></h5>
+                <ul class="mf-grid" data-pin="book-languages" data-script="Hangul">
+                <li data-code="ko" data-detect="text" data-count="words" data-dq="“”"><span class="ln">Korean</span> <bdi class="nn" lang="ko">한국어</bdi><span class="lf">ko · “…”</span></li>
+                </ul>
+                <h4>The studio's own languages: 15</h4>
+                <p>Hindi and Marathi are complete drafts still being read by native speakers. In the other languages, some recently added words are also still in review.</p>
+                <ul class="mf-grid" data-pin="ui-languages">
+                <li data-code="en"><span class="ln">English</span> <bdi class="nn" lang="en">English</bdi></li>
+                <li data-code="es"><span class="ln">Spanish</span> <bdi class="nn" lang="es">Español</bdi></li>
+                <li data-code="fr"><span class="ln">French</span> <bdi class="nn" lang="fr">Français</bdi></li>
+                <li data-code="de"><span class="ln">German</span> <bdi class="nn" lang="de">Deutsch</bdi></li>
+                <li data-code="it"><span class="ln">Italian</span> <bdi class="nn" lang="it">Italiano</bdi></li>
+                <li data-code="pt"><span class="ln">Portuguese</span> <bdi class="nn" lang="pt">Português</bdi></li>
+                <li data-code="nl"><span class="ln">Dutch</span> <bdi class="nn" lang="nl">Nederlands</bdi></li>
+                <li data-code="pl"><span class="ln">Polish</span> <bdi class="nn" lang="pl">Polski</bdi></li>
+                <li data-code="ru"><span class="ln">Russian</span> <bdi class="nn" lang="ru">Русский</bdi></li>
+                <li data-code="tr"><span class="ln">Turkish</span> <bdi class="nn" lang="tr">Türkçe</bdi></li>
+                <li data-code="ar"><span class="ln">Arabic</span> <bdi class="nn" lang="ar" dir="rtl">العربية</bdi><span class="lf">right to left</span></li>
+                <li data-code="hi" data-review="whole"><span class="ln">Hindi</span> <bdi class="nn" lang="hi">हिन्दी</bdi><span class="mf-tag">translation in review</span></li>
+                <li data-code="mr" data-review="whole"><span class="ln">Marathi</span> <bdi class="nn" lang="mr">मराठी</bdi><span class="mf-tag">translation in review</span></li>
+                <li data-code="ja"><span class="ln">Japanese</span> <bdi class="nn" lang="ja">日本語</bdi></li>
+                <li data-code="zh-Hans"><span class="ln">Chinese (Simplified)</span> <bdi class="nn" lang="zh-Hans">简体中文</bdi></li>
+                </ul>
+              </div>
+            </details>
+            <details class="mf reveal d1" name="manifest" id="mf-doc">
+              <summary><span class="stamp">DOC</span><h3>Markdown, HTML &amp; DOCX</h3><span class="mf-line">For every shore that doesn't take EPUB, the book still lands — exported cleanly in the format that harbour wants.</span></summary>
+              <div class="mf-card" data-card="doc">
+                <h4>Markdown (.md)</h4>
+                <p>The manuscript as plain text, with front matter for title, subtitle, author, publisher, ISBN, language, year, rights and description. Download it or copy it.</p>
+                <h4>Standalone HTML</h4>
+                <p>The whole typeset book as one page, its styles and any fonts you uploaded inside it.</p>
+                <h4>Word (.docx)</h4>
+                <p>Word's own Title, Subtitle and Heading 1 to 6 styles, set in the book's fonts, with styles for quotes, verse, letters, text messages and transcripts, and endnotes gathered at the end.</p>
+                <h4>Submission manuscript</h4>
+                <p>A Word file in standard manuscript format for agents and publishers: 12 pt Times New Roman, double-spaced, one-inch margins, a title page with your contact details and word count, each chapter on a new page.</p>
+                <p>The Word file, the submission manuscript and the print-ready PDF can each be downloaded locked with a password.</p>
+              </div>
+            </details>
+            <details class="mf reveal" name="manifest" id="mf-type">
+              <summary><span class="stamp amber">TYPE</span><h3>A real typesetting engine</h3><span class="mf-line">Twenty-three studio typefaces and fifteen named book themes — drop caps, scene breaks, footnotes and endnotes set properly.</span></summary>
+              <div class="mf-card" data-card="type">
+                <h4>Text faces: 20</h4>
+                <p>17 for body text and 17 for headings, most of them both.</p>
+                <ul class="mf-grid" data-pin="text-faces">
+                <li data-face="Libre Baskerville" data-uses="body headings"><span class="ln">Libre Baskerville</span><span class="lf">body and headings</span></li>
+                <li data-face="EB Garamond" data-uses="body headings"><span class="ln">EB Garamond</span><span class="lf">body and headings</span></li>
+                <li data-face="Cinzel" data-uses="headings"><span class="ln">Cinzel</span><span class="lf">headings</span></li>
+                <li data-face="Playfair Display" data-uses="body headings"><span class="ln">Playfair Display</span><span class="lf">body and headings</span></li>
+                <li data-face="Newsreader" data-uses="body headings"><span class="ln">Newsreader</span><span class="lf">body and headings</span></li>
+                <li data-face="Spectral" data-uses="body headings"><span class="ln">Spectral</span><span class="lf">body and headings</span></li>
+                <li data-face="Montserrat" data-uses="headings"><span class="ln">Montserrat</span><span class="lf">headings</span></li>
+                <li data-face="Oswald" data-uses="headings"><span class="ln">Oswald</span><span class="lf">headings</span></li>
+                <li data-face="Cormorant Garamond" data-uses="body headings"><span class="ln">Cormorant Garamond</span><span class="lf">body and headings</span></li>
+                <li data-face="Merriweather" data-uses="body headings"><span class="ln">Merriweather</span><span class="lf">body and headings</span></li>
+                <li data-face="Lora" data-uses="body headings"><span class="ln">Lora</span><span class="lf">body and headings</span></li>
+                <li data-face="Crimson Pro" data-uses="body headings"><span class="ln">Crimson Pro</span><span class="lf">body and headings</span></li>
+                <li data-face="Alegreya" data-uses="body headings"><span class="ln">Alegreya</span><span class="lf">body and headings</span></li>
+                <li data-face="Libre Caslon Text" data-uses="body headings"><span class="ln">Libre Caslon Text</span><span class="lf">body and headings</span></li>
+                <li data-face="PT Serif" data-uses="body headings"><span class="ln">PT Serif</span><span class="lf">body and headings</span></li>
+                <li data-face="Inter" data-uses="body headings"><span class="ln">Inter</span><span class="lf">body and headings</span></li>
+                <li data-face="Source Sans 3" data-uses="body headings"><span class="ln">Source Sans 3</span><span class="lf">body and headings</span></li>
+                <li data-face="Source Serif 4" data-uses="body"><span class="ln">Source Serif 4</span><span class="lf">body</span></li>
+                <li data-face="Gentium Book Plus" data-uses="body"><span class="ln">Gentium Book Plus</span><span class="lf">body</span></li>
+                <li data-face="Literata" data-uses="body"><span class="ln">Literata</span><span class="lf">body</span></li>
+                </ul>
+                <h4>Display faces: 3</h4>
+                <p>For headings, never for running text.</p>
+                <ul class="mf-grid" data-pin="display-faces">
+                <li data-face="Pinyon Script"><span class="ln">Pinyon Script</span><span class="lf">headings only</span></li>
+                <li data-face="Patrick Hand"><span class="ln">Patrick Hand</span><span class="lf">headings only</span></li>
+                <li data-face="Abril Fatface"><span class="ln">Abril Fatface</span><span class="lf">headings only</span></li>
+                </ul>
+                <p>Your own TrueType or OpenType fonts can join them, and travel inside the EPUB.</p>
+                <h4>Book themes: 15</h4>
+                <p>Each sets the body and heading faces, size, leading, paragraphs, chapter opening, drop cap and scene-break ornament in one click; any of it can be changed after.</p>
+                <ul class="mf-grid" data-pin="themes">
+                <li data-theme="classic"><span class="ln">Classic Literary</span><span class="lf">Fiction · EB Garamond / Libre Baskerville</span></li>
+                <li data-theme="modern"><span class="ln">Modern Minimalist</span><span class="lf">Nonfiction · Source Serif 4 / Montserrat</span></li>
+                <li data-theme="romance"><span class="ln">Romance &amp; Flourish</span><span class="lf">Fiction · Romance · Cormorant Garamond / Cinzel</span></li>
+                <li data-theme="noir"><span class="ln">Noir &amp; Thriller</span><span class="lf">Fiction · Thriller · Merriweather / Oswald</span></li>
+                <li data-theme="epic"><span class="ln">Epic Fantasy</span><span class="lf">Fiction · Fantasy · Spectral / Cinzel</span></li>
+                <li data-theme="gothic"><span class="ln">Gothic &amp; Horror</span><span class="lf">Fiction · Gothic · Crimson Pro / Playfair Display</span></li>
+                <li data-theme="cozy"><span class="ln">Cozy Mystery</span><span class="lf">Fiction · Mystery · Lora / Libre Baskerville</span></li>
+                <li data-theme="scifi"><span class="ln">Science Fiction</span><span class="lf">Fiction · Sci-Fi · Newsreader / Montserrat</span></li>
+                <li data-theme="ya"><span class="ln">Young Adult</span><span class="lf">Fiction · Young Adult · Literata / Spectral</span></li>
+                <li data-theme="memoir"><span class="ln">Memoir &amp; Life Writing</span><span class="lf">Memoir · Alegreya / Lora</span></li>
+                <li data-theme="academic"><span class="ln">Academic &amp; Scholarly</span><span class="lf">Academic · PT Serif / Libre Caslon Text</span></li>
+                <li data-theme="history"><span class="ln">History &amp; Biography</span><span class="lf">Nonfiction · History · Libre Caslon Text / Playfair Display</span></li>
+                <li data-theme="practical"><span class="ln">Practical Nonfiction</span><span class="lf">Nonfiction · Practical · Source Sans 3 / Inter</span></li>
+                <li data-theme="childrens"><span class="ln">Children's Chapter Book</span><span class="lf">Children's · Gentium Book Plus / Montserrat</span></li>
+                <li data-theme="poetry"><span class="ln">Poetry &amp; Verse</span><span class="lf">Poetry · Cormorant Garamond / EB Garamond</span></li>
+                </ul>
+                <p>The studio itself works in Paper or Candlelight, a light and a dark room.</p>
+              </div>
+            </details>
+            <details class="mf reveal d1" name="manifest" id="mf-zen">
+              <summary><span class="stamp">ZEN</span><h3>Calm, on purpose</h3><span class="mf-line">Zen mode for undisturbed writing and a gentle daily streak that simply notices you showed up — nothing aboard shouts.</span></summary>
+              <div class="mf-card" data-card="zen">
+                <h4>Zen mode</h4>
+                <p>The manuscript fills the screen; the chapter's settings and its pictures fold behind one line each, and the word count waits for a hover.</p>
+                <h4>The streak</h4>
+                <ul class="mf-list"><li>Signed in and writing, the day is stamped by the server's own date, so no device clock can game it or lose it</li><li>A new account starts with one freeze; a missed day is covered by a freeze when you have one, and the ledger says so</li><li>A pause covers up to 30 days ahead and uses no freezes</li><li>Your longest streak is kept when a streak restarts</li><li>No leaderboard, and no streak emails</li></ul>
+              </div>
+            </details>
+            <details class="mf reveal" name="manifest" id="mf-look">
+              <summary><span class="stamp">LOOK</span><h3>Story Insights &amp; Goals</h3><span class="mf-line">The book at a glance, the rhythm of its chapters, the names on stage and the road so far — counted on your device, offered as things to look at, never as grades.</span></summary>
+              <div class="mf-card" data-card="look">
+                <h4>Story Insights</h4>
+                <ul class="mf-list"><li>At a glance: words, chapters, reading time at 238 words a minute, pages on your reading device, average sentence length and the share of dialogue</li><li>Chapter rhythm, Cadence, and Dialogue and narration, chapter by chapter</li><li>Reading ease, an approximate Flesch score, for English books</li><li>Words to look at: the small filter and hedge words, and the chapters where they gather</li><li>Names on stage: each name the book keeps returning to, section by section, found by capital letters</li></ul>
+                <h4>Goals</h4>
+                <p>A daily target, a project target, a deadline and the days you write; with a target and a deadline, the daily target can be worked out for you. The road so far draws the book's length only on the days the studio saw it, and leaves the other days as gaps.</p>
+              </div>
+            </details>
+            <details class="mf reveal d1" name="manifest" id="mf-safe">
+              <summary><span class="stamp amber">SAFE</span><h3>Nothing is lost</h3><span class="mf-line">Saved on this device as you write, online or off. History keeps snapshots before every big change, and deleting a chapter or a picture comes with Undo.</span></summary>
+              <div class="mf-card" data-card="safe">
+                <h4>On this device</h4>
+                <p>About a second after you pause, the whole book is saved in this browser: text, settings, cover, pictures, uploaded fonts and History. The save mark in the header says whether the browser promised to keep it; a backup file can be exported, and locked with a password.</p>
+                <h4>History</h4>
+                <p>Save a named snapshot whenever you like. Beuk takes one by itself before an import, a restore, opening a backup, loading the sample story, removing a picture, and deleting, duplicating, splitting or merging a chapter, and keeps a copy when the shelf and this device disagree. Restore the whole book or one section; a whole-book restore takes a snapshot first.</p>
+                <h4>On your shelf</h4>
+                <p>Signed in, the book also saves to your shelf. When the shelf and this device both changed, nothing is overwritten until you choose: keep mine, use the shelf copy, or keep both.</p>
+              </div>
+            </details>
+            <details class="mf reveal" name="manifest" id="mf-read">
+              <summary><span class="stamp">READ</span><h3>Beta readers, by the passage</h3><span class="mf-line">Send a reading link to a frozen copy of a draft; readers comment on the paragraph they mean, with no account of their own, and the comments come back to your desk.</span></summary>
+              <div class="mf-card" data-card="read">
+                <ul class="mf-list"><li>The copy is frozen until you republish it; your later edits stay with you</li><li>Choose when a link expires and whether comments are on</li><li>Named links: up to 50 readers per copy, each with a link of their own, closed one by one; a named reader sees only their own comments</li><li>A reader selects a passage and comments on it, or on the chapter; a comment holds up to 2,000 characters</li><li>Readers never see your email address</li><li>Comments arrive in Reader comments, grouped by section, each with a jump to its passage</li><li>Revoke a link and readers see that the copy is closed</li></ul>
+              </div>
+            </details>
+            <details class="mf reveal d1" name="manifest" id="mf-audio">
+              <summary><span class="stamp amber">AUDIO</span><h3>Ready for the narrator</h3><span class="mf-line">Narrator scripts in ACX order, one file per chapter, with a pronunciation guide for the names a narrator might stumble on.</span></summary>
+              <div class="mf-card" data-card="audio">
+                <p>One zip, in Word, plain text or both:</p>
+                <ul class="mf-list"><li>00 Opening Credits, then one script per narrated chapter or section, numbered in order, then the Closing Credits — the files ACX asks for</li><li>Each file opens with its spoken header; pictures become their descriptions, scene breaks become pauses, and footnotes become notes for the narrator to decide on</li><li>The contents, the copyright page and the colophon are left out by default and can be put back; the title pages are what the opening credits announce, and picture pages stay out</li><li>A pronunciation guide: Beuk suggests names, accented words and italic words from the manuscript, and you write how each sounds</li><li>A retail-sample suggestion, five minutes or less from the opening</li><li>Lengths estimated at ACX's average of 9,300 words an hour, with a warning for any file over 120 minutes</li></ul>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -1052,7 +1390,7 @@
         document.addEventListener("keydown", function(e){
           if(!deck || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
           if(typing(e.target) || bookBusy()) return;
-          var k = e.key, scene = scenes[cur], onControl = e.target && e.target.closest && e.target.closest("button, a, [tabindex]");
+          var k = e.key, scene = scenes[cur], onControl = e.target && e.target.closest && e.target.closest("button, a, summary, [tabindex]");
           var dir = 0;
           if(k === "ArrowRight") dir = 1;
           else if(k === "ArrowLeft") dir = -1;
@@ -1115,6 +1453,22 @@
           clickWait = setTimeout(function(){
             if(deck && cur === from && !selecting() && cur < N - 1) goTo(cur + 1);
           }, 260);
+        });
+
+        /* ---------- BEUK:manifest-cards: a card that opens stays in view ----------
+           The cards are <details>, so they open without script. Opening one may
+           close another above it (name="manifest"), which moves the page: bring
+           the opened summary back into view. On the tour, the scene's height
+           changes, so whether it scrolls inside itself is measured again (the
+           zoom is left as it was, so the words do not jump). */
+        document.querySelectorAll("details.mf").forEach(function(d){
+          d.addEventListener("toggle", function(){
+            var s = d.closest(".scene");
+            if(deck && s) s.classList.toggle("snug", s.scrollHeight - s.clientHeight <= 6);
+            if(!d.open) return;
+            var sum = d.querySelector("summary");
+            if(sum) try{ sum.scrollIntoView({block: "nearest", behavior: reduced ? "auto" : "smooth"}); }catch(e){ sum.scrollIntoView(false); }
+          });
         });
 
         /* ---------- chooser: points the course at a port ---------- */
