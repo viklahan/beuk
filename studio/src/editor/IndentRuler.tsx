@@ -22,7 +22,7 @@ import { bookIndent, depthLabel, emDepth, emOf, RULER_MAX_EM, RULER_STEP_EM, set
    - A book whose paragraphs are spaced (paraMode "block") shows its marker disabled, at the depth an indent would take,
      and a note naming the Style tab's switch: the ruler sets the depth only, the paragraph mode stays the Style tab's
      one control (a ruler that switched the book's whole paragraph look would be a second, hidden switch for it).
-   - Right to left: the scale, the ticks and the marker start at the inline start (the right), as the indent does.
+   - A right-to-left book: the scale, the ticks and the marker start at the inline start (the right), as the indent does.
    - The page itself is told what to draw, whether or not the ruler is shown: data-para (indent | block), data-first
      (a body section: its first paragraph is the book's p.first), data-type (the section's type: a dedication and a
      copyright page set every paragraph flush) and --book-indent (the depth, or the depth being dragged), read by
@@ -82,21 +82,19 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
       const padS = px(cs.paddingInlineStart, 0), padE = px(cs.paddingInlineEnd, 0);
       const font = px(cs.fontSize, FALLBACK.font);
       const root = px(getComputedStyle(document.documentElement).fontSize, FALLBACK.root);
+      // the column's edges from the ruler's own: in DOMRect x and width, so the start side follows the book's direction
+      const fromStartSide = r.x - box.x, fromEndSide = box.x + box.width - (r.x + r.width);
       const ltr = dir !== 'rtl';
-      const start = ltr ? r.left + padS - box.left : box.right - (r.right - padS);
-      const end = ltr ? box.right - (r.right - padE) : r.left + padE - box.left;
+      const start = (ltr ? fromStartSide : fromEndSide) + padS;
+      const end = (ltr ? fromEndSide : fromStartSide) + padE;
       const next = { font, root, column: r.width - padS - padE, start, end };
       setM((cur) => (Object.keys(next) as (keyof typeof next)[]).every((k) => Math.abs(cur[k] - next[k]) < 0.5) ? cur : next);
     };
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(ed);
-    ro?.observe(sc);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
+    ro?.observe(sc); // a window resize changes one of the two boxes, so no window listener is needed
+    return () => ro?.disconnect();
   }, [editor, dir, shown]);
 
   const em = Math.round(emOf(now, m) * 100) / 100;
