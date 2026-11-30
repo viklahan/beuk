@@ -315,7 +315,7 @@ describe('each KDP check: a passing and a failing package give the right line an
     // a paragraph that is only a number may be a section number: a warning, not a block
     expect(pick(look(edit(p, ch, (s) => s.replace('</body>', '<p>12</p></body>')), 'pageNums'))).toEqual(S('warn', 'warn'));
     expect(pick(look(p, 'dupes'))).toEqual(S('pass', 'block'));
-    const paras = (s: string) => (s.match(/<p( [^>]*)?>[\s\S]*?<\/p>/g) || []).filter((x) => !/class="(chapter-|endnote)/.test(x)).join('\n');
+    const paras = (s: string) => (s.match(/<p( [^>]*)?>[\s\S]*?<\/p>/g) || []).filter((x) => !/^<p class="(chapter-|endnote)/.test(x)).join('\n');
     const src = String(p.files.find((f) => f.path === ch)!.content);
     const copyInto = (q: Pkg, title?: string) => edit(q, ch2, (s) => (title ? s.replace(/<h1 class="chapter-title[^"]*">[\s\S]*?<\/h1>/, '<h1 class="chapter-title">' + title + '</h1>') : s).replace(/<\/header>[\s\S]*<\/body>/, '</header>' + paras(src) + '</body>'));
     expect(pick(look(copyInto(p), 'dupes'))).toEqual(S('fail', 'block'));
