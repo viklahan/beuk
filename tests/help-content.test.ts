@@ -247,6 +247,13 @@ const CORRECTED_2026_11_24: [string, string, string][] = [
   ["epub-error-decoder", "save the EPUB to Your Archive in the Export dialog, and choose Run EPUBCheck beside it.", "save the EPUB to Your Archive (under Archive and sharing in the Export dialog), and choose Run EPUBCheck beside it."],
 ];
 
+// 2026-11-30 (BEUK:manifest-cards): the typeface count, read from the studio's lists (BODY_FONTS, HEAD_FONTS before
+// the display faces join it, SANS_FONTS): twenty text faces, sixteen serifs and four sans, not "seventeen book serifs
+// plus a clean sans". A correction, not an addition. Applied after the lists above.
+const CORRECTED_2026_11_30: [string, string, string][] = [
+  ["typeset-a-chapter", "The library holds seventeen book serifs (EB Garamond, Libre Baskerville, Cormorant Garamond, Spectral, and friends) plus a clean sans for nonfiction.", "The library holds twenty text faces: sixteen book serifs (EB Garamond, Libre Baskerville, Cormorant Garamond, Spectral, and friends) and four sans (Inter, Source Sans 3, Montserrat and Oswald). Seventeen are offered for body text and seventeen for headings: Literata, Gentium Book Plus and Source Serif 4 are body faces only; Cinzel, Montserrat and Oswald are heading faces only."],
+];
+
 test('migrated guides keep their copy verbatim (rendered text vs the pre-H1 pages), with the two edits the spec asks for and the 2026-10-26 additions', async () => {
   const db = await createTestDb();
   const server = await startTestServer(db);
@@ -281,7 +288,7 @@ test('migrated guides keep their copy verbatim (rendered text vs the pre-H1 page
       }
       // 2026-10-26: the features added since H1 (removing a picture, the preview keeping its place,
       // the title read from the manuscript, Split at cursor, the Cover Maker), each added in place.
-      for (const [s, from, to] of [...ADDED_2026_10_26, ...ADDED_2026_10_29, ...ADDED_2026_10_30, ...ADDED_2026_10_31, ...ADDED_2026_11_15, ...ADDED_2026_11_20, ...CORRECTED_2026_11_22, ...CORRECTED_2026_11_24, ...ADDED_2026_11_24_POEM]) if (s === slug) {
+      for (const [s, from, to] of [...ADDED_2026_10_26, ...ADDED_2026_10_29, ...ADDED_2026_10_30, ...ADDED_2026_10_31, ...ADDED_2026_11_15, ...ADDED_2026_11_20, ...CORRECTED_2026_11_22, ...CORRECTED_2026_11_24, ...ADDED_2026_11_24_POEM, ...CORRECTED_2026_11_30]) if (s === slug) {
         assert.ok(expected.includes(from), `${slug}: the addition's anchor is in the fixture`);
         expected = expected.replace(from, to);
       }
