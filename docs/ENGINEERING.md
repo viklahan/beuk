@@ -487,6 +487,137 @@ unchanged: EPUB and print/standalone HTML carry only the writer's
 and the print renderer sets the library faces from its own installed
 TrueType files (`deploy/renderer/fonts.lock`).
 
+### The studio's book model: merge-safe, one spine and a document per chapter (Agora Part 0B, model v3)
+
+This is what the studio keeps on the device for an open book. The book **format** (`docs/book-format.md`) did not
+change: `exportBook` gives the same `JSON.stringify`, key order included, as before. What changed is how the studio
+holds the book so that two tabs of one book keep each other's changes.
+
+**The layout.**
+
+- **The spine** is one Y.Doc: the book's values (`meta`), the sections' fields and order, the layout keys, and the
+  picture bytes held once by hash (`blobs`, with `blobMarks` for the sweep below).
+- **A body** is one Y.Doc per chapter: the chapter's text as the root fragment `body`, and a creation marker (a root
+  map `bodyMade`, key `made`) written in the same transaction as the chapter's first text. A body is *known* (arrived)
+  only when it holds that marker, never because of what else it holds. An export refuses while a section's body is not
+  known, naming the section; the cloud save waits and retries. An empty chapter is never written in its place.
+- **Names on the device.** The spine database is `beuk-next-book-<id>-<epoch>+3`, a body is
+  `beuk-next-book-<id>-<epoch>+3~<sectionKey>`, and the registry is `beuk.next.books.v3`. An older build parses
+  neither the names nor the registry, so it never opens a v3 book.
+- **The relay.** One BroadcastChannel per generation, named after the spine database. A message is `{d, u}` (an
+  update) or `{d, sv}` (a hello, answered with what the sender lacks); `d` is `''` for the spine and a section key
+  for a body. A bare `{sv}` is a presence ping. Every update received goes through the keystroke rescue's one apply
+  function, `applyRemoteUpdate`, **once per message, on the one doc `d` names, with that message's own bytes and the
+  channel as origin** (see the keystroke rescue section below). All of a book's bodies load when it opens; lazy
+  loading is Part 1's to decide.
+
+**The write door.** A book's top-level values are stored as nested Yjs types (an object as a Y.Map, a list of objects
+with distinct non-empty ids as a keyed Y.Map, anything else as one JSON value) and written only through
+`writeChanges(before, after)` (`src/book/editor/values.ts`, `model.ts`): it writes only what differs between the two,
+so what another tab changed since `before` stays. The rules:
+
+- A list merges per element when every element is an object with a distinct non-empty string `id`, or when it sits at
+  a known keyed path while empty (`images`, `fonts`, `customThemes`, `history`, `outline.filters|threads|fields`,
+  `bible.entries`, `bible.entries[].changes`, `bible.fields.<type>`, `notebook.notes`, `research.files`). Any other
+  array, and any list with a missing or repeated id, is one value, and the last writer wins it (`section.scenes`,
+  `outline.tags`, `audio.pron`, the string arrays). Records merge per key.
+- A section's fields stay one JSON value per field.
+- An object's key order is stored with it (`~keys`). A key that two writers added at once and that is missing from
+  the order goes after the ordered keys, sorted, so every tab exports the same order.
+- The optional containers (`colour`, `outline`, `bible`, `notebook`, `research`) and each known keyed list the book
+  lacks are made at import as empty containers marked `~absent`; export leaves them out; the first real write clears
+  the mark. So two writers adding the first note, the first Covenant entry or the first picture at once both stay.
+- **A long 1.0 session writes only what it changed (R53).** The Covenant room, Style, the export, the notebook and the
+  sample sweep each load a copy of some values, let 1.0's code change it, and write later. `ValueSession` and
+  `patchValue` (`studio/src/book/valueSession.ts`) keep the base the session loaded and write the difference between
+  the session's own serialized form when it loaded and now, laid over what is stored. A session never writes its whole
+  stale value, so another tab's change made in between stays, and a default 1.0's normalizer filled in on read is not
+  written as the writer's choice.
+- **A cover or `coverRecipe` that a call replaced with a new object is written whole (R54):** adopting a cover
+  ("Use as My Cover"), uploading one and Remove each replace the object, and that is one whole choice. Edits made in
+  place to the same object are patched as above. A theme preset is applied as field changes, so it is patched.
+- **A session writes an object's keys in its own serialized order (R57).** The session's keys come first, in its
+  order, then the keys that someone else stored and this session never had, in stored order. Values never change, only
+  where a stored foreign key sits. Without this a note that gained `files` after it was first stored exported
+  `at` before `files`, which is not what 1.0 writes.
+
+**History** is stored one snapshot per id, each with its own small pool of pictures, fonts and covers, and exported
+recombined in 1.0's first-seen order (`src/book/editor/historyStore.ts`; the pool's own key order is stored inside the
+list's value, because the shelf's jsonb returns it reordered). Two modes:
+
+- **Split**: the above. Two tabs that each take a snapshot at once both keep theirs.
+- **Whole**: a pair that does not recombine exactly, or that holds an entry with no id, is kept as two whole values,
+  as before. `splitHistory` checks its own work and returns entries only when `combineHistory` rebuilds the input
+  exactly, so a shape it does not understand falls to whole and is never altered.
+- Counts (Task 2, `tests/book-editor-history.test.ts` and `studio/test/history-store.test.ts`): the 25 fixtures
+  (11 real, 14 legacy) split 25, whole 0 — but all 25 have an empty History, so that count shows only the empty pair.
+  The proof for entries is the oracle: for each of the 25 fixtures a History was built and
+  `combineHistory(splitHistory(histPack(list)))` equals 1.0's own `histPack(list)` byte for byte (220 pooled objects),
+  75 drop-one checks against 1.0's load path, and 6,519 `chopSameObj`/`stableJson` pair checks.
+
+**Pictures** are held once by hash in `blobs`. A blob entry deleted while a live value, a snapshot or a whole pair
+still names it is set again (`keepReferencedBlobs`), and a sweep is two-phase: it marks an unnamed blob and deletes it
+only if it is still unnamed and was marked at least `BLOB_GRACE_MS` (a day) earlier. An export or a cloud save refuses
+while a picture whose bytes this device held and then lost is named (the window of that race); a picture this device
+never had its bytes for is exported by name as 1.0 does, with 1.0's "pictures could not be read" message.
+
+**Migration** (`studio/src/book/migrate.ts`). A book a build stored as v1 or v2 opens as v3 the first time it is
+opened: its v2 database is read as it is (never written to), exported, imported into a new generation (new epoch, new
+client ids) under a staging marker, then **reopened from the device into fresh documents** and exported again; only
+when the two exports are the same, word for word and key for key, is the new generation registered and unmarked. The
+reopen matters to the keystroke rescue: the migrating session owns none of the book's text under its client id.
+
+- It runs under the Web Lock `beuk-next-migrate-<id>`, and only when no tab answers on the old generation's channel
+  within 400 ms.
+- **Busy**: a tab running the older build answered. The book does not open; a notice says "This book is open in
+  another tab", with Try again; nothing was written. The tab's own writes go on into the old copy until a later try.
+- **Failed**: the exports differ, or the old book cannot be exported at all. The staging generation is dropped, the old
+  one is untouched, and the notice offers a download (a backup of the old export, or, when no export exists, the
+  stored generation as it is, a raw copy for recovery rather than a backup file), Try again, and Close this book. A
+  blocked book never hides the device's other books.
+- After a move, a waiting newer service worker is told to take over (and one that is installing, once, when it is
+  installed), so the old build's cached shell is not served offline.
+- Only the book the writer last had open is moved when the app starts; other unmoved books move when opened, or in the
+  background; a book the background moves is listed ("moved to the new format", Open it) until opened or dismissed.
+  The registry's "last" book changes only when the writer opens a book, or on a device's very first run.
+
+**What it costs (Task 11, `studio/e2e/open-time.mjs`).** Time from reload to an editable chapter on the Dumas fixture,
+median of 5 reloads after one warm-up, service workers blocked, the same fixture in both trees (sha-256 9279cd00bdc6):
+**main 868 ms, this branch 935 ms, 1.08× (bound 2×)**. The cost of opening a second tab (one hello per chapter, each
+tab answers) was **not measured**.
+
+**Limits, stated plainly.**
+
+- **Migration leaves the old copy and writes one new generation (R1).** The v2 copy is kept byte for byte and the v3
+  generation is new; nothing is merged across generations. An older build that runs after the move (an offline cached
+  shell, a rollback) still sees only the old copy and edits it; those edits never reach the v3 book. This build checks
+  at each open whether the old copy changed after the move; if it did, it tells the writer, and offers the old copy as
+  a download. It never merges it and never deletes it. This is the rollback caveat: going back to the older build
+  shows the book as it was at the move.
+- **The Covenant room does not redraw live.** When another tab changes the covenant while the room is open, the entry is
+  kept but the open room's list does not show it until the room is next drawn (closed and reopened). Main behaves the
+  same (`CovenantDialog.tsx` only reschedules its marks). Whether it should redraw is V's call.
+- **One writer wins when two change the same thing.** The same field, or the same new key created below the top level
+  at once (two facts for one new Covenant entity; the first `bgFocus` of a cover), keeps one of the two.
+- **Concurrent adds of two different section fields can export in different key orders on two tabs** (the content is
+  equal; 1.0's own serialization does the same today). Fixing it needs a stored per-section field order, a section-map
+  shape change, a later model step.
+- **The `~keys` order is one value**: two writers that reorder an object's keys at once keep one order.
+- **History, whole mode.** A write that goes whole beats a concurrent split add, so a snapshot added at that moment is
+  lost. A writer whose base was whole brings back a snapshot another writer deleted (nothing is lost by this).
+- **A snapshot names a picture by id**, and 1.0 resolves it by id alone: if another tab replaces that picture at the
+  same moment a snapshot is taken, restoring the snapshot gives the new picture.
+- **Picture sweep.** The grace uses each collecting device's own clock (a clock a day fast deletes a day early); a
+  reference not seen for more than a day on a device whose copy is lost before it syncs loses the bytes; undoing a
+  picture's removal after its sweep brings the name back without bytes, and the export refuses until it is removed
+  (the undo-safety step).
+- **The orphan-body sweep runs only at open.** Mid-session, undoing a removed chapter must bring its text back.
+- **Opening loads every body**, as before; lazy loading is Part 1's.
+- **Not measured**: the cost of a second tab. The no-edit gate over the 23 fixtures and the 1.0-database identity
+  check did not run in a browser on either tree (main's own e2e groups `noEditGate` and `oneSafety` throw first), so
+  they are not claimed here.
+
+
 ## Studio: carets when two writers edit one chapter (the caret keeper)
 
 When another writer's change rebuilds the paragraph a writer's caret is in (a paragraph made a heading, Enter before
@@ -627,6 +758,12 @@ into every chapter editor right after Collaboration in `createEditor.ts`) keeps 
       a reopened book; (b) in a session that IMPORTED the book, C1 / C2 can tell "N letters you typed…" about
       imported letters. A possible later fix, not built: an import watermark (this session's clock after the
       import), so that only own items written after it count as typed.
+      Under model v3 (Agora Part 0B) this list of import paths does NOT gain the migration. Ruling R1 (the plan's
+      revision item 4, option a): `migrateGeneration` imports into a staging generation, persists it, then opens that
+      generation again from the device into fresh docs and exports those for the word-for-word check. The migrating
+      session therefore never holds the book's text under its own client id, and no migrated book has a session in
+      which C1 / C2 could tell "N letters you typed…" about letters the writer did not type. The paths that do write a
+      whole book under this session's id are still `importBook` in `importToDevice` and `importLegacyOnce`.
     So the notice is exact but not complete.
   - *Stated limits.*
     - **A relay that held the letter.** The gate is sound, not complete: bytes from a document that held the letter
@@ -637,7 +774,14 @@ into every chapter editor right after Collaboration in `createEditor.ts`) keeps 
       y-indexeddb (DERIVED: `store.ts` `relay`, origin `!== this.channel`), and it answers a new tab's hello with
       a full diff (`Y.encodeStateAsUpdate(ydoc, sv)`); either can name a letter the sender absorbed. Not exact on
       Part 1's Hocuspocus, which broadcasts its own re-encoding (Part 1 needs the server-side complement, not
-      built).
+      built). Under model v3 the tab relay carries one doc per message: `store.ts` calls `applyRemoteUpdate` once per
+      received message, on the one doc the message's `d` names (the spine or one chapter's body), with that
+      message's own bytes and the channel as origin. The rescue reads the bytes for the doc its editor is bound to,
+      which is a body doc, so bytes that were re-encoded, merged across docs or applied to another doc would leave it
+      `unknown` (nothing rescued, nobody told) with no test going red. Two guards keep it so: `rescue-core.test.ts`
+      (`store.ts` has no `Y.applyUpdate(` and exactly one `applyRemoteUpdate(`) and the check in `cloud.ts` that a
+      relay origin is a `BroadcastChannel`. A removed chapter no longer touches a body doc, and a body is a root
+      fragment, so the keeper's and the rescue's `frag._item?.deleted` tests are always false there (harmless).
     - **Updates applied without bytes.** Another tab's deletion that reaches this tab only through y-indexeddb's
       `fetchUpdates` (above) is `unknown`: nothing is put back and the writer is not told. Local transactions of
       other origins (y-indexeddb, `BLOB_ORIGIN`, programmatic writes) that delete own letters give `unknown`
