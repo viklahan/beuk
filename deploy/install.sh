@@ -38,7 +38,8 @@
 #   DEPLOY_WWW          default 1: also serve www.<domain> and redirect it
 #                       to <domain> (needs a www DNS record too); 0 = apex only
 #   INSTALL_TOOLS       default 1; set 0 to skip EPUBCheck/Ghostscript
-#   EPUBCHECK_VERSION   default 5.2.1
+#   EPUBCHECK_VERSION   default 5.4.0; a box holding another version is
+#                       switched to it (deploy/epubcheck-sync.sh)
 #
 # Idempotent: safe to re-run (e.g. after editing knobs) — it rebuilds and
 # restarts the stack with the current tree and .env.
@@ -69,7 +70,7 @@ fi
 DEPLOY_DOMAIN="${DEPLOY_DOMAIN:-beuk.studio}"
 APP_TIMEZONE="${APP_TIMEZONE:-UTC}"
 INSTALL_TOOLS="${INSTALL_TOOLS:-1}"
-EPUBCHECK_VERSION="${EPUBCHECK_VERSION:-5.2.1}"
+EPUBCHECK_VERSION="${EPUBCHECK_VERSION:-5.4.0}"
 
 log()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 note() { printf '   %s\n' "$*"; }
@@ -219,17 +220,16 @@ if [ "${INSTALL_TOOLS}" = "1" ]; then
   TOOLS_OK=1
   (
     set -e
-    mkdir -p tools-bin
-    if [ ! -f tools-bin/epubcheck.jar ]; then
-      TMPD="$(mktemp -d)"
-      note "downloading EPUBCheck v${EPUBCHECK_VERSION}…"
-      curl -fsSL -o "${TMPD}/epubcheck.zip" \
-        "https://github.com/w3c/epubcheck/releases/download/v${EPUBCHECK_VERSION}/epubcheck-${EPUBCHECK_VERSION}.zip"
-      (command -v unzip >/dev/null 2>&1 || ${SUDO} apt-get install -y unzip >/dev/null)
-      unzip -q "${TMPD}/epubcheck.zip" -d "${TMPD}"
-      cp -r "${TMPD}/epubcheck-${EPUBCHECK_VERSION}/." tools-bin/
-      rm -rf "${TMPD}"
-    fi
+    (command -v unzip >/dev/null 2>&1 || ${SUDO} apt-get install -y unzip >/dev/null)
+    # Installs EPUBCheck ${EPUBCHECK_VERSION} into tools-bin/, replacing a
+    # different installed version (download -> sha256 -> unpack -> swap).
+    # If the swap fails but a jar is already there, keep serving with it
+    # (the script leaves it untouched) and say so, rather than dropping the
+    # whole tools overlay.
+    bash "${SCRIPT_DIR}/epubcheck-sync.sh" tools-bin "${EPUBCHECK_VERSION}" || {
+      [ -f tools-bin/epubcheck.jar ] || exit 1
+      warn "could not install EPUBCheck ${EPUBCHECK_VERSION}; keeping the jar already in tools-bin/ (see above)"
+    }
     [ -f tools-bin/epubcheck.jar ]
   ) || TOOLS_OK=0
   if [ "${TOOLS_OK}" = "1" ]; then
