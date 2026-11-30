@@ -51,18 +51,29 @@ function byId(v: unknown): Map<string, Rec> | null {
 
 /** `base` (the stored value) with only what changed from `prev` to `now` (two serialized forms of the session's own
  *  state: as it loaded or last wrote, and now) laid over it, and nothing else: a field the serializer filled in or
- *  dropped, but that did not change between the two, keeps its stored form. Objects field by field; a list of objects
- *  with ids element by element (an element the session added is taken whole as serialized; one it removed goes; one
- *  it kept is patched; the order is the session's; a stored element its serializer dropped stays, after them);
- *  anything else is replaced. undefined: no value. */
+ *  dropped, but that did not change between the two, keeps its stored form. Objects field by field, in the session's
+ *  order (ruling R57): `now`'s keys first, in `now`'s order, each patched; then the stored keys the session never had
+ *  (in `base`, in neither `prev` nor `now`), in their stored order; a key `prev` has and `now` has not goes. So a
+ *  session's write is exactly what 1.0 writes when nothing else changed (a note stored before its files came gets
+ *  `files` where 1.0's nbPack puts it, before `at`). The order only: no value differs from the field-by-field patch.
+ *  A list of objects with ids element by element (an element the session added is taken whole as serialized; one it
+ *  removed goes; one it kept is patched; the order is the session's; a stored element its serializer dropped stays,
+ *  after them); anything else is replaced. undefined: no value. */
 export function patchValue(base: unknown, prev: unknown, now: unknown): unknown {
   if (same(prev, now)) return base;
   if (isRec(prev) && isRec(now) && isRec(base)) {
-    const out = plainCopy(base);
-    for (const k of new Set([...Object.keys(prev), ...Object.keys(now)])) {
-      const v = patchValue(Object.hasOwn(out, k) ? out[k] : undefined, prev[k], now[k]);
-      if (v === undefined) delete out[k];
-      else setOwn(out, k, v);
+    const out: Rec = {};
+    const field = (k: string): void => {
+      const v = patchValue(Object.hasOwn(base, k) ? base[k] : undefined, prev[k], now[k]);
+      if (v !== undefined) setOwn(out, k, plainCopy(v));
+    };
+    // the session's keys, in its order
+    for (const k of Object.keys(now)) field(k);
+    // a key only `prev` has: the session removed it (patchValue gives undefined), unless the patch keeps a stored form
+    for (const k of Object.keys(prev)) if (!Object.hasOwn(now, k)) field(k);
+    // the stored keys the session never had, in their stored order
+    for (const k of Object.keys(base)) {
+      if (!Object.hasOwn(prev, k) && !Object.hasOwn(now, k) && base[k] !== undefined) setOwn(out, k, plainCopy(base[k]));
     }
     return out;
   }

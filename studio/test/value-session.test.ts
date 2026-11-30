@@ -11,7 +11,7 @@ import { covFlush, covReset, covRun, covRunPaused } from '../src/covenant/covena
 import { styleFlush, styleReset, styleRun } from '../src/style/session';
 import { exportReset, exportRun, loadSerialize } from '../src/export/state';
 import { nbState, writeNotebook, writeNotes } from '../src/notebook/notebook';
-import { ValueSession } from '../src/book/valueSession';
+import { ValueSession, patchValue } from '../src/book/valueSession';
 
 /* Agora Part 0B, Task 9: long sessions write against their own base. A 1.0 session (the Covenant room, the Style tab,
    the export, the notebook) loads a copy of the book's values when it opens and writes back later; what another tab
@@ -344,5 +344,43 @@ describe('ValueSession: the base a session writes against', () => {
     const vs = new ValueSession(a, ['theme']);
     expect(() => vs.base('bible')).toThrow(/not one of this session's keys/);
     expect(() => vs.flush({ bible: {} })).toThrow(/not one of this session's keys/);
+  });
+});
+
+/* Task 11, ruling R57: the e2e "1.0 reads the notebook made in 2.0 and saves it byte for byte" was red on 0B only. A note
+   stored before its files were attached ({id, title, body, at}) gained `files` at the end, after `at`, where 1.0's
+   nbPack writes it before `at`. patchValue orders an object's keys as the session's `now` does; a stored key the
+   session never had stays, after them. Values never change; only the order. */
+describe('patchValue: the key order is the session\'s (R57)', () => {
+  it('a stored note without files, and a session whose note has files before at: the result is exactly the session\'s', () => {
+    const base = { id: 'n1', title: 'Made in 2.0', body: 'A note.', at: '2026-11-30T10:24:02.547Z' };
+    const prev = { id: 'n1', title: 'Made in 2.0', body: 'A note.', at: '2026-11-30T10:24:02.547Z' };
+    const now = { id: 'n1', title: 'Made in 2.0', body: 'A note.', files: ['f1', 'f2'], at: '2026-11-30T10:24:02.547Z' };
+    const out = patchValue(base, prev, now);
+    expect(JSON.stringify(out)).toBe(JSON.stringify(now));
+    // the same through a notebook's list of notes (the list branch patches each kept note)
+    const list = patchValue({ notes: [base] }, { notes: [prev] }, { notes: [now] });
+    expect(JSON.stringify(list)).toBe(JSON.stringify({ notes: [now] }));
+  });
+
+  it('a stored key the session never had stays, after the session\'s keys, its value untouched; a key the session removed goes', () => {
+    const base = { id: 'n1', foreign: { kept: 1 }, title: 'Old', gone: 'x', at: 't0' };
+    const prev = { id: 'n1', title: 'Old', gone: 'x', at: 't0' };
+    const now = { at: 't1', id: 'n1', title: 'New' };
+    const out = patchValue(base, prev, now) as Record<string, unknown>;
+    expect(Object.keys(out)).toEqual(['at', 'id', 'title', 'foreign']);
+    expect(out).toEqual({ at: 't1', id: 'n1', title: 'New', foreign: { kept: 1 } });
+    expect(out.foreign).toEqual(base.foreign);
+  });
+
+  it('a field the serializer filled in but the session did not change keeps its stored form, in the session\'s place', () => {
+    // 1.0 normalizes `folder` to '' in both prev and now; the stored note has none: it stays absent (R53), and the
+    // order of the keys that are there is the session's
+    const base = { title: 'T', id: 'n1', at: 't0' };
+    const prev = { id: 'n1', title: 'T', folder: '', at: 't0' };
+    const now = { id: 'n1', title: 'T2', folder: '', at: 't0' };
+    const out = patchValue(base, prev, now) as Record<string, unknown>;
+    expect(Object.keys(out)).toEqual(['id', 'title', 'at']);
+    expect(out).toEqual({ id: 'n1', title: 'T2', at: 't0' });
   });
 });
