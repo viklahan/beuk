@@ -114,10 +114,10 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     });
   };
 
-  // a drag: the marker follows the pointer from where it was grabbed, in quarter ems
-  const drag = useRef<{ id: number; x: number; from: number } | null>(null);
-  const at = (e: PointerEvent) => {
-    const g = drag.current!;
+  // a drag: the marker follows the pointer from where it was grabbed, in quarter ems; a press that does not move
+  // (a click, a tap) writes nothing, so a depth set elsewhere off the quarter grid is never snapped by touching it
+  const drag = useRef<{ id: number; x: number; from: number; moved: boolean } | null>(null);
+  const at = (e: { clientX: number }, g = drag.current!) => {
     const dx = (e.clientX - g.x) * (dir === 'rtl' ? -1 : 1);
     return snapEm(g.from + dx / m.font);
   };
@@ -130,17 +130,24 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     } catch {
       /* jsdom, or a pointer already gone */
     }
-    drag.current = { id: e.pointerId, x: e.clientX, from: Math.min(em, RULER_MAX_EM) };
+    drag.current = { id: e.pointerId, x: e.clientX, from: Math.min(em, RULER_MAX_EM), moved: false };
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current || drag.current.id !== e.pointerId) return;
+    const g = drag.current;
+    if (!g || g.id !== e.pointerId) return;
+    if (!g.moved && Math.abs(e.clientX - g.x) < 3) return;
+    g.moved = true;
     setLive(emDepth(at(e)));
   };
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current || drag.current.id !== e.pointerId) return;
-    const d = emDepth(at(e));
+    const g = drag.current;
+    if (!g || g.id !== e.pointerId) return;
     drag.current = null;
-    commit(d);
+    if (!g.moved && Math.abs(e.clientX - g.x) < 3) {
+      setLive(null);
+      return;
+    }
+    commit(emDepth(at({ clientX: e.clientX }, g)));
   };
   const onPointerCancel = () => {
     drag.current = null;

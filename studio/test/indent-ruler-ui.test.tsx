@@ -213,6 +213,22 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     expect(page().style.getPropertyValue('--book-indent')).toBe('1.75em');
   });
 
+  it('a press that does not move (a click, a tap) writes nothing, even off the quarter grid', async () => {
+    await openStudio(BOOK(THEME({ indentDepth: '1.3em' })));
+    const before = JSON.stringify(stored());
+    expect(marker().getAttribute('aria-valuenow')).toBe('1.3');
+    await pointer('pointerDown', 80);
+    await pointer('pointerMove', 81);
+    await pointer('pointerUp', 81);
+    await settle();
+    expect(JSON.stringify(stored())).toBe(before);
+    expect(marker().getAttribute('aria-valuenow')).toBe('1.3');
+    // a key steps onto the grid first: 1.3 → 1.25 + 0.25
+    await key('ArrowRight');
+    await paused();
+    expect(theme().indentDepth).toBe('1.5em');
+  });
+
   it('a free value survives a save and a reopen, and the Style tab lists it as itself, never rewritten', async () => {
     const r = await openStudio(BOOK(THEME({ indentDepth: '1.5em' })));
     await key('ArrowRight');
