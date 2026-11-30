@@ -247,6 +247,7 @@ test('rtf: every studio file picker and the bulk reader take .rtf', async () => 
   assert.match(html, /id="boxSetFileInput" accept="[^"]*\.rtf/);
   assert.match(html, /const BULK_MANUSCRIPT_EXT = \[[^\]]*"\.rtf"/);
   // The one import reader parses first (a bad file is refused before the
-  // desk is touched), then hands back the step that loads the book.
-  assert.match(html, /if \(lower\.endsWith\("\.rtf"\)\) \{[^\n]*\n\s*let rd;\n\s*try \{ rd = rtfRead\(rtfBytesToString\(await file\.arrayBuffer\(\)\)\); \} catch \(e\) \{ throw importRefusal\([^\n]*\n\s*return \(\) => importRtfRead\(name, rd\);/);
+  // desk is touched), then hands back the step that loads the book. The
+  // import overlay (BEUK:importbusy) names the stage first: step("convert").
+  assert.match(html, /if \(lower\.endsWith\("\.rtf"\)\) \{[^\n]*\n\s*let rd;\n\s*step\("convert"\);\n\s*try \{ rd = rtfRead\(rtfBytesToString\(await file\.arrayBuffer\(\)\)\); \} catch \(e\) \{ throw importRefusal\([^\n]*\n\s*return \(\) => importRtfRead\(name, rd\);/);
 });
