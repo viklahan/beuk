@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 190 keys, section 18, numbered after section 17; it may renumber when another branch's section merges first). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -7108,3 +7108,3481 @@ Points worth a look:
 - **mr** मराठी: `तो समास ठरवण्यासाठी रूलरवरचे हँडल ओढा, किंवा ते निवडून बाण-कळा वापरा. समास ‘स्वतःचे’ वर जातात.`
 - **ja** 日本語: `ルーラーのハンドルをドラッグするか、選択して矢印キーを使うと、その余白を設定できます。余白はカスタムに切り替わります。`
 - **zh-Hans** 简体中文: `拖动标尺上的手柄，或选中后使用方向键，即可设置该边距。边距会切换为自定义。`
+
+## 18. Store-ready? for eBooks: Amazon KDP (190 keys, 2026-11-30)
+
+Store publishing checks, slice 1 (`client/index.html` `BEUK:ebookcheck`): the Print / eBook switch at the top of the
+Store-ready? dialog, the KDP eBook verdict, the severity words, every check's name and findings, the Kindle Previewer
+attestation and the "Before you upload" lines. The keys sit in `client/index.html` `UI_STRINGS`: the
+`BEUK:ebookcheck strings` block (`EBOOKCHECK_STRINGS`, English and the 12 packs beside it, right after the
+`BEUK:importbusy strings` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `ruler.hint`.
+**English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand:
+not approved, not read by a native speaker.** No translation service or API was called. The section number may change
+when another branch's section merges first.
+
+What is NOT here, on purpose: the stores' own sentences. Each line of the report quotes KDP's or the Kindle Publishing
+Guidelines' words as written, in English, marked `lang="en"`, from `EBOOK_RULES` (a translation would put words in the
+store's mouth). Only Beuk's own words around them are translated.
+
+What the keys are:
+
+- `store.mode.*`: the Print / eBook switch (`lbl` is its group's visible label).
+- `store.st.na`: the status chip of a line that does not apply (beside 1.0's Pass / Fail / Warning / Not checked).
+- `store.ebk.sub`: the line under the switch in eBook mode.
+- `store.ebk.v.*`: the four verdicts (`{store}` is "Amazon KDP") and the line under each.
+- `store.ebk.facts`: the facts line under the verdict (`{file}` is the KDP file's name, `{date}` the day).
+- `store.ebk.sev.*`: the severity words, V's §3 wording: will block your upload / may get a warning or quality notice /
+  recommended / not stated by the store.
+- `store.ebk.lookH`, `passedH`, `tellH`, `tellSub`: the report's three headings and the line under "Before you upload".
+  `{k}` is a count; each draft words it with the count after a colon so one form fits every number.
+- `store.ebk.source`: the link under each quote (`{src}` is the page's title, in English, and the section).
+- `store.ebk.note.*`: the note on a line shown as a warning while a question is open (a CONFIRM rule; Beuk's own
+  stylesheet before V's upload test; the hidden landmarks list; position for the chapter backdrop).
+- `store.ebk.fix.*`, `store.ebk.act.settings`: remedies and one button.
+- `store.ebk.fld.*`: a field's name inside `matchOpf`, `matchTitlePage` and `coverTextField` (lower case in the
+  languages that put it mid-sentence).
+- `store.ebk.n.previewer`, `f.kpNc`, `f.kpOk`, `f.kpStale`, `kpAttest`, `kpUndo`: the Kindle Previewer line and its tick.
+- `store.ebk.n.*`: each check's name. `store.ebk.f.*`: what a check found. `{list}` is a list of section names, file
+  names or CSS (left as written); `{k}` and `{n2}` are counts; `{w}`, `{h}`, `{s}`, `{min}`, `{max}` numbers;
+  `{size}`, `{help}`, `{kpg}` sizes in MB.
+- `store.ebk.why.*`: the kinds of stray character, and two picture problems inside `foundIn`'s list.
+- `store.ebk.tell.*`: the "Before you upload" lines, each above KDP's own words.
+
+How the drafts were made:
+
+- Placeholders byte for byte, each as often as in English (the generator refuses a draft that changes them).
+- Status and store words follow each pack's own Store-ready? strings: `store.st.*` for Pass / Fail / Warning / Not
+  checked, `store.verdict.ready` for "Ready for", `store.act.cover`, `store.fixLabel`; each language's address form as
+  those strings use it (*tú* in Spanish, *vous* in French, *du* in German as the German store strings have it, *tu* in
+  Italian, *je* in Dutch; pt follows the pt-PT words its pack uses).
+- Kindle Previewer, KDP, EPUB, NCX, CSS property names and values (`display: none`, `position`) stay as written.
+
+Points worth a look:
+
+- **de** uses *du*, as the German Store-ready? strings do; the custom-trim drafts (section 17) use *Sie*.
+- **ar** keeps "EPUB" and the CSS words in Latin script inside the Arabic sentence.
+- **ja** and **zh-Hans** render "(eBook)" as （電子書籍）/（电子书） with full-width brackets, as their verdict lines
+  elsewhere do.
+- **pl** and **ru** put counts after a colon ("plików stron (HTML): {k}") so one form fits every number.
+- `store.ebk.f.picLow` and `picLowMaybe` are long: they carry the arithmetic Beuk uses (KDP's full page at 300 ppi is
+  1200 × 1800 px), so the writer can check it.
+
+### `store.mode.lbl`
+
+- **en** (source, Claude's): Check for
+- **es** Español: `Comprobar para`
+- **fr** Français: `Vérifier pour`
+- **de** Deutsch: `Prüfen für`
+- **it** Italiano: `Verifica per`
+- **pt** Português: `Verificar para`
+- **nl** Nederlands: `Controleren voor`
+- **pl** Polski: `Sprawdź dla`
+- **ru** Русский: `Проверить для`
+- **tr** Türkçe: `Şunun için denetle`
+- **ar** العربية: `افحص من أجل`
+- **hi** हिन्दी: `किसके लिए जाँचें`
+- **mr** मराठी: `कशासाठी तपासायचे`
+- **ja** 日本語: `確認する対象`
+- **zh-Hans** 简体中文: `检查对象`
+
+### `store.mode.print`
+
+- **en** (source, Claude's): Print
+- **es** Español: `Impresión`
+- **fr** Français: `Impression`
+- **de** Deutsch: `Druck`
+- **it** Italiano: `Stampa`
+- **pt** Português: `Impressão`
+- **nl** Nederlands: `Druk`
+- **pl** Polski: `Druk`
+- **ru** Русский: `Печать`
+- **tr** Türkçe: `Baskı`
+- **ar** العربية: `الطباعة`
+- **hi** हिन्दी: `प्रिंट`
+- **mr** मराठी: `प्रिंट`
+- **ja** 日本語: `印刷`
+- **zh-Hans** 简体中文: `印刷`
+
+### `store.mode.ebook`
+
+- **en** (source, Claude's): eBook
+- **es** Español: `Libro electrónico`
+- **fr** Français: `Livre numérique`
+- **de** Deutsch: `E-Book`
+- **it** Italiano: `eBook`
+- **pt** Português: `Livro eletrónico`
+- **nl** Nederlands: `E-book`
+- **pl** Polski: `E-book`
+- **ru** Русский: `Электронная книга`
+- **tr** Türkçe: `E-kitap`
+- **ar** العربية: `الكتاب الإلكتروني`
+- **hi** हिन्दी: `ई-बुक`
+- **mr** मराठी: `ई-बुक`
+- **ja** 日本語: `電子書籍`
+- **zh-Hans** 简体中文: `电子书`
+
+### `store.st.na`
+
+- **en** (source, Claude's): Does not apply
+- **es** Español: `No aplica`
+- **fr** Français: `Sans objet`
+- **de** Deutsch: `Entfällt`
+- **it** Italiano: `Non si applica`
+- **pt** Português: `Não se aplica`
+- **nl** Nederlands: `Niet van toepassing`
+- **pl** Polski: `Nie dotyczy`
+- **ru** Русский: `Не относится`
+- **tr** Türkçe: `Geçerli değil`
+- **ar** العربية: `لا ينطبق`
+- **hi** हिन्दी: `लागू नहीं`
+- **mr** मराठी: `लागू नाही`
+- **ja** 日本語: `対象外`
+- **zh-Hans** 简体中文: `不适用`
+
+### `store.ebk.sub`
+
+- **en** (source, Claude's): Checks the eBook file Beuk builds for each store against that store's published rules. Each line quotes the store's own words and links to them; anything Beuk can't check says so, and why.
+- **es** Español: `Comprueba el archivo de libro electrónico que Beuk prepara para cada tienda con las reglas publicadas de esa tienda. Cada línea cita las palabras de la propia tienda y enlaza a ellas; lo que Beuk no puede comprobar lo dice, y por qué.`
+- **fr** Français: `Vérifie le fichier de livre numérique que Beuk prépare pour chaque boutique d’après les règles publiées par cette boutique. Chaque ligne cite les mots de la boutique et renvoie vers eux ; ce que Beuk ne peut pas vérifier, il le dit, et pourquoi.`
+- **de** Deutsch: `Prüft die E-Book-Datei, die Beuk für jeden Shop erstellt, an den veröffentlichten Regeln dieses Shops. Jede Zeile zitiert den Shop im Wortlaut und verlinkt die Quelle; was Beuk nicht prüfen kann, sagt es, und warum.`
+- **it** Italiano: `Verifica il file eBook che Beuk prepara per ogni store secondo le regole pubblicate da quello store. Ogni riga cita le parole dello store e rimanda alla fonte; ciò che Beuk non può verificare lo dice, e spiega perché.`
+- **pt** Português: `Verifica o ficheiro de livro eletrónico que o Beuk prepara para cada loja segundo as regras publicadas dessa loja. Cada linha cita as palavras da própria loja e liga para elas; o que o Beuk não consegue verificar, di-lo, e porquê.`
+- **nl** Nederlands: `Controleert het e-bookbestand dat Beuk voor elke winkel maakt aan de gepubliceerde regels van die winkel. Elke regel citeert de winkel letterlijk en linkt naar de bron; wat Beuk niet kan controleren, zegt het, en waarom.`
+- **pl** Polski: `Sprawdza plik e-booka, który Beuk przygotowuje dla każdego sklepu, według opublikowanych zasad tego sklepu. Każdy wiersz cytuje słowa sklepu i podaje do nich link; czego Beuk nie może sprawdzić, mówi o tym i wyjaśnia dlaczego.`
+- **ru** Русский: `Проверяет файл электронной книги, который Beuk готовит для каждого магазина, по опубликованным правилам этого магазина. Каждая строка цитирует слова самого магазина и даёт ссылку на них; если Beuk не может что-то проверить, он так и говорит и объясняет почему.`
+- **tr** Türkçe: `Beuk'un her mağaza için hazırladığı e-kitap dosyasını o mağazanın yayımlanmış kurallarına göre denetler. Her satır mağazanın kendi sözlerini aktarır ve kaynağa bağlantı verir; Beuk'un denetleyemediği şeyler bunu ve nedenini söyler.`
+- **ar** العربية: `يفحص ملف الكتاب الإلكتروني الذي يُعدّه Beuk لكل متجر وفق القواعد المنشورة لذلك المتجر. كل سطر يقتبس كلمات المتجر نفسه ويربط إليها؛ وما لا يستطيع Beuk فحصه يقول ذلك ويذكر السبب.`
+- **hi** हिन्दी: `Beuk हर स्टोर के लिए जो ई-बुक फ़ाइल बनाता है, उसे उस स्टोर के छपे नियमों से जाँचता है। हर पंक्ति स्टोर के अपने शब्द उद्धृत करती है और उनका लिंक देती है; जो Beuk नहीं जाँच सकता, वह यह बताता है, और क्यों।`
+- **mr** मराठी: `Beuk प्रत्येक स्टोअरसाठी जी ई-बुक फाइल बनवतो, ती त्या स्टोअरच्या प्रकाशित नियमांनुसार तपासतो. प्रत्येक ओळ स्टोअरचेच शब्द उद्धृत करते आणि त्यांची लिंक देते; जे Beuk तपासू शकत नाही, ते तसे सांगते, आणि का तेही.`
+- **ja** 日本語: `Beuk が各ストア向けに作る電子書籍ファイルを、そのストアが公開しているルールで確認します。各行はストア自身の文言を引用し、出典にリンクします。Beuk が確認できないものは、そのことと理由を示します。`
+- **zh-Hans** 简体中文: `按照各商店公布的规则，检查 Beuk 为该商店生成的电子书文件。每一行都引用商店自己的原话并附上链接；Beuk 无法检查的内容会说明情况和原因。`
+
+### `store.ebk.v.ready`
+
+- **en** (source, Claude's): Ready for {store} (eBook)
+- **es** Español: `Listo para {store} (libro electrónico)`
+- **fr** Français: `Prêt pour {store} (livre numérique)`
+- **de** Deutsch: `Bereit für {store} (E-Book)`
+- **it** Italiano: `Pronto per {store} (eBook)`
+- **pt** Português: `Pronto para a {store} (livro eletrónico)`
+- **nl** Nederlands: `Klaar voor {store} (e-book)`
+- **pl** Polski: `Gotowe dla {store} (e-book)`
+- **ru** Русский: `Готово для {store} (электронная книга)`
+- **tr** Türkçe: `{store} için hazır (e-kitap)`
+- **ar** العربية: `جاهز لـ {store} (كتاب إلكتروني)`
+- **hi** हिन्दी: `{store} के लिए तैयार (ई-बुक)`
+- **mr** मराठी: `{store} साठी तयार (ई-बुक)`
+- **ja** 日本語: `{store} に入稿できます（電子書籍）`
+- **zh-Hans** 简体中文: `可以上架 {store}（电子书）`
+
+### `store.ebk.v.readySub`
+
+- **en** (source, Claude's): Nothing Beuk checked will block your upload, and every rule the store states as a must passed. The warnings and recommendations below are still worth a look.
+- **es** Español: `Nada de lo que Beuk comprobó bloqueará tu subida, y se cumple cada regla que la tienda da como obligatoria. Los avisos y recomendaciones de abajo siguen mereciendo un vistazo.`
+- **fr** Français: `Rien de ce que Beuk a vérifié ne bloquera votre envoi, et chaque règle que la boutique donne comme obligatoire est respectée. Les avertissements et recommandations ci-dessous méritent tout de même un coup d’œil.`
+- **de** Deutsch: `Nichts, was Beuk geprüft hat, blockiert deinen Upload, und jede Regel, die der Shop als Pflicht nennt, ist erfüllt. Die Warnungen und Empfehlungen unten lohnen trotzdem einen Blick.`
+- **it** Italiano: `Nulla di ciò che Beuk ha verificato bloccherà il tuo caricamento, e ogni regola che lo store indica come obbligatoria è rispettata. Gli avvisi e le raccomandazioni qui sotto meritano comunque un'occhiata.`
+- **pt** Português: `Nada do que o Beuk verificou vai bloquear o seu envio, e cada regra que a loja dá como obrigatória está cumprida. Os avisos e recomendações abaixo continuam a merecer um olhar.`
+- **nl** Nederlands: `Niets wat Beuk controleerde blokkeert je upload, en elke regel die de winkel als verplicht noemt is gehaald. De waarschuwingen en aanbevelingen hieronder zijn toch een blik waard.`
+- **pl** Polski: `Nic, co sprawdził Beuk, nie zablokuje przesłania, a każda zasada, którą sklep podaje jako obowiązkową, jest spełniona. Ostrzeżenia i zalecenia poniżej i tak warto przejrzeć.`
+- **ru** Русский: `Ничто из проверенного Beuk не заблокирует загрузку, и каждое правило, которое магазин называет обязательным, выполнено. На предупреждения и рекомендации ниже всё же стоит взглянуть.`
+- **tr** Türkçe: `Beuk'un denetlediği hiçbir şey yüklemenizi engellemeyecek ve mağazanın zorunlu dediği her kural karşılanıyor. Aşağıdaki uyarılara ve önerilere yine de göz atmaya değer.`
+- **ar** العربية: `لا شيء مما فحصه Beuk سيمنع رفعك، وكل قاعدة يذكرها المتجر على أنها لازمة متحققة. التحذيرات والتوصيات أدناه تستحق نظرة مع ذلك.`
+- **hi** हिन्दी: `Beuk ने जो जाँचा उसमें कुछ भी आपका अपलोड नहीं रोकेगा, और स्टोर जिन नियमों को ज़रूरी बताता है वे सब पूरे हैं। नीचे की चेतावनियाँ और सलाह फिर भी एक बार देख लें।`
+- **mr** मराठी: `Beuk ने तपासलेल्यापैकी काहीही तुमचे अपलोड अडवणार नाही, आणि स्टोअर ज्या नियमांना आवश्यक म्हणते ते सगळे पूर्ण आहेत. खालचे इशारे आणि सल्ले तरीही एकदा पाहा.`
+- **ja** 日本語: `Beuk が確認した中に入稿を妨げるものはなく、ストアが必須とするルールはすべて満たしています。下の注意と推奨事項も一度ご覧ください。`
+- **zh-Hans** 简体中文: `Beuk 检查的内容中没有会阻止上传的问题，商店列为必须的每条规则都已满足。下面的提醒和建议仍值得一看。`
+
+### `store.ebk.v.notReady`
+
+- **en** (source, Claude's): Not ready for {store} (eBook)
+- **es** Español: `No está listo para {store} (libro electrónico)`
+- **fr** Français: `Pas prêt pour {store} (livre numérique)`
+- **de** Deutsch: `Nicht bereit für {store} (E-Book)`
+- **it** Italiano: `Non pronto per {store} (eBook)`
+- **pt** Português: `Não está pronto para a {store} (livro eletrónico)`
+- **nl** Nederlands: `Niet klaar voor {store} (e-book)`
+- **pl** Polski: `Niegotowe dla {store} (e-book)`
+- **ru** Русский: `Не готово для {store} (электронная книга)`
+- **tr** Türkçe: `{store} için hazır değil (e-kitap)`
+- **ar** العربية: `غير جاهز لـ {store} (كتاب إلكتروني)`
+- **hi** हिन्दी: `{store} के लिए तैयार नहीं (ई-बुक)`
+- **mr** मराठी: `{store} साठी तयार नाही (ई-बुक)`
+- **ja** 日本語: `{store} にはまだ入稿できません（電子書籍）`
+- **zh-Hans** 简体中文: `尚不能上架 {store}（电子书）`
+
+### `store.ebk.v.notReadySub`
+
+- **en** (source, Claude's): At least one line below will block your upload. Each says what Beuk found and what the store says.
+- **es** Español: `Al menos una línea de abajo bloqueará tu subida. Cada una dice qué encontró Beuk y qué dice la tienda.`
+- **fr** Français: `Au moins une ligne ci-dessous bloquera votre envoi. Chacune dit ce que Beuk a trouvé et ce que dit la boutique.`
+- **de** Deutsch: `Mindestens eine Zeile unten blockiert deinen Upload. Jede sagt, was Beuk gefunden hat und was der Shop sagt.`
+- **it** Italiano: `Almeno una riga qui sotto bloccherà il tuo caricamento. Ognuna dice cosa ha trovato Beuk e cosa dice lo store.`
+- **pt** Português: `Pelo menos uma linha abaixo vai bloquear o seu envio. Cada uma diz o que o Beuk encontrou e o que a loja diz.`
+- **nl** Nederlands: `Minstens één regel hieronder blokkeert je upload. Elke regel zegt wat Beuk vond en wat de winkel zegt.`
+- **pl** Polski: `Co najmniej jeden wiersz poniżej zablokuje przesłanie. Każdy mówi, co znalazł Beuk i co mówi sklep.`
+- **ru** Русский: `Как минимум одна строка ниже заблокирует загрузку. В каждой сказано, что нашёл Beuk и что говорит магазин.`
+- **tr** Türkçe: `Aşağıdaki satırlardan en az biri yüklemenizi engelleyecek. Her biri Beuk'un ne bulduğunu ve mağazanın ne dediğini söyler.`
+- **ar** العربية: `سطر واحد على الأقل أدناه سيمنع رفعك. كل سطر يقول ما وجده Beuk وما يقوله المتجر.`
+- **hi** हिन्दी: `नीचे कम से कम एक पंक्ति आपका अपलोड रोकेगी। हर पंक्ति बताती है कि Beuk को क्या मिला और स्टोर क्या कहता है।`
+- **mr** मराठी: `खालीलपैकी किमान एक ओळ तुमचे अपलोड अडवेल. प्रत्येक ओळ सांगते की Beuk ला काय सापडले आणि स्टोअर काय म्हणते.`
+- **ja** 日本語: `下の行のうち少なくとも1つが入稿を妨げます。各行に Beuk が見つけたこととストアの記述を示しています。`
+- **zh-Hans** 简体中文: `下面至少有一行会阻止你上传。每一行都写明 Beuk 发现了什么以及商店怎么说。`
+
+### `store.ebk.v.checkBefore`
+
+- **en** (source, Claude's): Check before upload: {store} (eBook)
+- **es** Español: `Revisa antes de subir: {store} (libro electrónico)`
+- **fr** Français: `À vérifier avant l’envoi : {store} (livre numérique)`
+- **de** Deutsch: `Vor dem Upload prüfen: {store} (E-Book)`
+- **it** Italiano: `Controlla prima del caricamento: {store} (eBook)`
+- **pt** Português: `Verifique antes de enviar: {store} (livro eletrónico)`
+- **nl** Nederlands: `Controleer voor de upload: {store} (e-book)`
+- **pl** Polski: `Sprawdź przed przesłaniem: {store} (e-book)`
+- **ru** Русский: `Проверьте перед загрузкой: {store} (электронная книга)`
+- **tr** Türkçe: `Yüklemeden önce denetleyin: {store} (e-kitap)`
+- **ar** العربية: `افحص قبل الرفع: {store} (كتاب إلكتروني)`
+- **hi** हिन्दी: `अपलोड से पहले जाँचें: {store} (ई-बुक)`
+- **mr** मराठी: `अपलोडपूर्वी तपासा: {store} (ई-बुक)`
+- **ja** 日本語: `入稿前に確認してください：{store}（電子書籍）`
+- **zh-Hans** 简体中文: `上传前请检查：{store}（电子书）`
+
+### `store.ebk.v.checkBeforeSub`
+
+- **en** (source, Claude's): The store says the lines below must be so but doesn't say what happens if they aren't, or Beuk couldn't check them. Fix them, or check them with the store, before you upload.
+- **es** Español: `La tienda dice que lo de las líneas de abajo debe cumplirse, pero no qué pasa si no se cumple, o Beuk no pudo comprobarlo. Corrígelo, o compruébalo con la tienda, antes de subir.`
+- **fr** Français: `La boutique dit que les lignes ci-dessous doivent être respectées sans dire ce qui se passe sinon, ou Beuk n’a pas pu les vérifier. Corrigez-les, ou vérifiez-les auprès de la boutique, avant l’envoi.`
+- **de** Deutsch: `Der Shop sagt, dass die Zeilen unten so sein müssen, aber nicht, was sonst passiert, oder Beuk konnte sie nicht prüfen. Behebe sie oder kläre sie mit dem Shop, bevor du hochlädst.`
+- **it** Italiano: `Lo store dice che le righe qui sotto devono essere rispettate ma non cosa succede altrimenti, oppure Beuk non ha potuto verificarle. Correggile, o verificale con lo store, prima di caricare.`
+- **pt** Português: `A loja diz que as linhas abaixo têm de se cumprir, mas não o que acontece se não se cumprirem, ou o Beuk não as conseguiu verificar. Corrija-as, ou confirme-as com a loja, antes de enviar.`
+- **nl** Nederlands: `De winkel zegt dat de regels hieronder zo moeten zijn, maar niet wat er anders gebeurt, of Beuk kon ze niet controleren. Los ze op, of controleer ze bij de winkel, voordat je uploadt.`
+- **pl** Polski: `Sklep mówi, że wiersze poniżej muszą być spełnione, ale nie mówi, co się stanie, jeśli nie są, albo Beuk nie mógł ich sprawdzić. Popraw je lub sprawdź je ze sklepem przed przesłaniem.`
+- **ru** Русский: `Магазин говорит, что строки ниже должны выполняться, но не говорит, что будет, если нет, или Beuk не смог их проверить. Исправьте их или уточните у магазина перед загрузкой.`
+- **tr** Türkçe: `Mağaza aşağıdaki satırların öyle olması gerektiğini söylüyor ama olmazsa ne olacağını söylemiyor, ya da Beuk bunları denetleyemedi. Yüklemeden önce düzeltin ya da mağazayla doğrulayın.`
+- **ar** العربية: `يقول المتجر إن الأسطر أدناه لازمة لكنه لا يقول ما يحدث إن لم تتحقق، أو لم يستطع Beuk فحصها. أصلحها أو تحقّق منها مع المتجر قبل الرفع.`
+- **hi** हिन्दी: `स्टोर कहता है कि नीचे की पंक्तियाँ ज़रूरी हैं, पर यह नहीं बताता कि न होने पर क्या होगा, या Beuk उन्हें जाँच नहीं सका। अपलोड से पहले उन्हें ठीक करें, या स्टोर से पक्का करें।`
+- **mr** मराठी: `स्टोअर म्हणते की खालच्या ओळी आवश्यक आहेत, पण त्या नसल्या तर काय होते ते सांगत नाही, किंवा Beuk त्या तपासू शकला नाही. अपलोडपूर्वी त्या दुरुस्त करा, किंवा स्टोअरकडून खात्री करा.`
+- **ja** 日本語: `下の行はストアが必須としながら、守らない場合どうなるかを示していないもの、または Beuk が確認できなかったものです。入稿前に直すか、ストアに確認してください。`
+- **zh-Hans** 简体中文: `商店说下面这些必须做到，却没有说做不到会怎样，或者 Beuk 无法检查它们。上传前请修正，或向商店确认。`
+
+### `store.ebk.v.checkKp`
+
+- **en** (source, Claude's): Check in Kindle Previewer: {store} (eBook)
+- **es** Español: `Revisa en Kindle Previewer: {store} (libro electrónico)`
+- **fr** Français: `À vérifier dans Kindle Previewer : {store} (livre numérique)`
+- **de** Deutsch: `In Kindle Previewer prüfen: {store} (E-Book)`
+- **it** Italiano: `Controlla in Kindle Previewer: {store} (eBook)`
+- **pt** Português: `Verifique no Kindle Previewer: {store} (livro eletrónico)`
+- **nl** Nederlands: `Controleer in Kindle Previewer: {store} (e-book)`
+- **pl** Polski: `Sprawdź w Kindle Previewer: {store} (e-book)`
+- **ru** Русский: `Проверьте в Kindle Previewer: {store} (электронная книга)`
+- **tr** Türkçe: `Kindle Previewer'da denetleyin: {store} (e-kitap)`
+- **ar** العربية: `افحص في Kindle Previewer: {store} (كتاب إلكتروني)`
+- **hi** हिन्दी: `Kindle Previewer में जाँचें: {store} (ई-बुक)`
+- **mr** मराठी: `Kindle Previewer मध्ये तपासा: {store} (ई-बुक)`
+- **ja** 日本語: `Kindle Previewer で確認してください：{store}（電子書籍）`
+- **zh-Hans** 简体中文: `请在 Kindle Previewer 中检查：{store}（电子书）`
+
+### `store.ebk.v.checkKpSub`
+
+- **en** (source, Claude's): Beuk's own checks found nothing to fix first. Kindle Previewer runs Amazon's conversion, which Beuk can't run: open the file in it, then tick the line below.
+- **es** Español: `Las comprobaciones de Beuk no encontraron nada que corregir antes. Kindle Previewer hace la conversión de Amazon, que Beuk no puede hacer: abre el archivo en él y marca la línea de abajo.`
+- **fr** Français: `Les vérifications de Beuk n’ont rien trouvé à corriger d’abord. Kindle Previewer effectue la conversion d’Amazon, que Beuk ne peut pas effectuer : ouvrez-y le fichier, puis cochez la ligne ci-dessous.`
+- **de** Deutsch: `Beuks eigene Prüfungen haben nichts gefunden, was vorher zu beheben wäre. Kindle Previewer führt Amazons Konvertierung aus, die Beuk nicht ausführen kann: Öffne die Datei darin und hake dann die Zeile unten ab.`
+- **it** Italiano: `Le verifiche di Beuk non hanno trovato nulla da correggere prima. Kindle Previewer esegue la conversione di Amazon, che Beuk non può eseguire: apri il file lì, poi spunta la riga qui sotto.`
+- **pt** Português: `As verificações do Beuk não encontraram nada a corrigir antes. O Kindle Previewer faz a conversão da Amazon, que o Beuk não consegue fazer: abra o ficheiro nele e depois marque a linha abaixo.`
+- **nl** Nederlands: `Beuks eigen controles vonden niets om eerst op te lossen. Kindle Previewer voert Amazons conversie uit, die Beuk niet kan uitvoeren: open het bestand erin en vink dan de regel hieronder aan.`
+- **pl** Polski: `Własne sprawdzenia Beuka nie znalazły nic do poprawienia najpierw. Kindle Previewer wykonuje konwersję Amazona, której Beuk wykonać nie może: otwórz w nim plik, a potem zaznacz wiersz poniżej.`
+- **ru** Русский: `Собственные проверки Beuk не нашли ничего, что нужно исправить сначала. Kindle Previewer выполняет конвертацию Amazon, которую Beuk выполнить не может: откройте в нём файл, затем отметьте строку ниже.`
+- **tr** Türkçe: `Beuk'un kendi denetimleri önce düzeltilecek bir şey bulmadı. Kindle Previewer, Beuk'un çalıştıramadığı Amazon dönüştürmesini yapar: dosyayı orada açın, sonra aşağıdaki satırı işaretleyin.`
+- **ar** العربية: `لم تجد فحوص Beuk نفسها شيئًا يجب إصلاحه أولًا. يُجري Kindle Previewer تحويل Amazon الذي لا يستطيع Beuk إجراءه: افتح الملف فيه، ثم ضع علامة على السطر أدناه.`
+- **hi** हिन्दी: `Beuk की अपनी जाँचों में पहले ठीक करने लायक कुछ नहीं मिला। Kindle Previewer Amazon का बदलाव (कन्वर्ज़न) चलाता है, जो Beuk नहीं चला सकता: फ़ाइल उसमें खोलें, फिर नीचे की पंक्ति पर टिक करें।`
+- **mr** मराठी: `Beuk च्या स्वतःच्या तपासण्यांत आधी दुरुस्त करण्यासारखे काही सापडले नाही. Kindle Previewer Amazon चे रूपांतर चालवतो, जे Beuk चालवू शकत नाही: फाइल त्यात उघडा, मग खालच्या ओळीवर टिक करा.`
+- **ja** 日本語: `Beuk 自身の確認では、先に直すべきものは見つかりませんでした。Kindle Previewer は Beuk では実行できない Amazon の変換を行います。ファイルを開いて確認し、下の行にチェックを入れてください。`
+- **zh-Hans** 简体中文: `Beuk 自己的检查没有发现需要先修正的问题。Kindle Previewer 会执行 Beuk 无法执行的亚马逊转换：在其中打开文件，然后勾选下面这一行。`
+
+### `store.ebk.facts`
+
+- **en** (source, Claude's): Checked {file}, the file Beuk builds for {store} · {date}
+- **es** Español: `Se comprobó {file}, el archivo que Beuk prepara para {store} · {date}`
+- **fr** Français: `Vérifié : {file}, le fichier que Beuk prépare pour {store} · {date}`
+- **de** Deutsch: `Geprüft: {file}, die Datei, die Beuk für {store} erstellt · {date}`
+- **it** Italiano: `Verificato {file}, il file che Beuk prepara per {store} · {date}`
+- **pt** Português: `Verificado {file}, o ficheiro que o Beuk prepara para a {store} · {date}`
+- **nl** Nederlands: `Gecontroleerd: {file}, het bestand dat Beuk voor {store} maakt · {date}`
+- **pl** Polski: `Sprawdzono {file}, plik, który Beuk przygotowuje dla {store} · {date}`
+- **ru** Русский: `Проверен {file}, файл, который Beuk готовит для {store} · {date}`
+- **tr** Türkçe: `Denetlenen: {file}, Beuk'un {store} için hazırladığı dosya · {date}`
+- **ar** العربية: `فُحص {file}، الملف الذي يُعدّه Beuk لـ {store} · {date}`
+- **hi** हिन्दी: `जाँची गई {file}, वह फ़ाइल जो Beuk {store} के लिए बनाता है · {date}`
+- **mr** मराठी: `तपासलेली {file}, Beuk {store} साठी बनवतो ती फाइल · {date}`
+- **ja** 日本語: `確認したファイル：{file}（Beuk が {store} 向けに作るファイル）・{date}`
+- **zh-Hans** 简体中文: `已检查 {file}，即 Beuk 为 {store} 生成的文件 · {date}`
+
+### `store.ebk.sev.block`
+
+- **en** (source, Claude's): Will block your upload
+- **es** Español: `Bloqueará tu subida`
+- **fr** Français: `Bloquera votre envoi`
+- **de** Deutsch: `Blockiert deinen Upload`
+- **it** Italiano: `Bloccherà il caricamento`
+- **pt** Português: `Vai bloquear o envio`
+- **nl** Nederlands: `Blokkeert je upload`
+- **pl** Polski: `Zablokuje przesłanie`
+- **ru** Русский: `Заблокирует загрузку`
+- **tr** Türkçe: `Yüklemenizi engelleyecek`
+- **ar** العربية: `سيمنع رفعك`
+- **hi** हिन्दी: `आपका अपलोड रोकेगा`
+- **mr** मराठी: `तुमचे अपलोड अडवेल`
+- **ja** 日本語: `入稿できなくなります`
+- **zh-Hans** 简体中文: `会阻止上传`
+
+### `store.ebk.sev.warn`
+
+- **en** (source, Claude's): May get a warning or quality notice
+- **es** Español: `Puede recibir un aviso de calidad`
+- **fr** Français: `Peut valoir un avertissement qualité`
+- **de** Deutsch: `Kann eine Qualitätswarnung bringen`
+- **it** Italiano: `Può ricevere un avviso di qualità`
+- **pt** Português: `Pode receber um aviso de qualidade`
+- **nl** Nederlands: `Kan een kwaliteitswaarschuwing krijgen`
+- **pl** Polski: `Może dostać ostrzeżenie o jakości`
+- **ru** Русский: `Может получить предупреждение о качестве`
+- **tr** Türkçe: `Kalite uyarısı alabilir`
+- **ar** العربية: `قد يتلقى تحذيرًا أو إشعار جودة`
+- **hi** हिन्दी: `क्वालिटी चेतावनी मिल सकती है`
+- **mr** मराठी: `गुणवत्तेचा इशारा मिळू शकतो`
+- **ja** 日本語: `品質に関する警告を受ける可能性`
+- **zh-Hans** 简体中文: `可能收到质量警告`
+
+### `store.ebk.sev.rec`
+
+- **en** (source, Claude's): Recommended
+- **es** Español: `Recomendado`
+- **fr** Français: `Recommandé`
+- **de** Deutsch: `Empfohlen`
+- **it** Italiano: `Consigliato`
+- **pt** Português: `Recomendado`
+- **nl** Nederlands: `Aanbevolen`
+- **pl** Polski: `Zalecane`
+- **ru** Русский: `Рекомендуется`
+- **tr** Türkçe: `Önerilir`
+- **ar** العربية: `مُوصى به`
+- **hi** हिन्दी: `सलाह`
+- **mr** मराठी: `सल्ला`
+- **ja** 日本語: `推奨`
+- **zh-Hans** 简体中文: `建议`
+
+### `store.ebk.sev.ns`
+
+- **en** (source, Claude's): Not stated by the store
+- **es** Español: `La tienda no lo indica`
+- **fr** Français: `Non précisé par la boutique`
+- **de** Deutsch: `Vom Shop nicht angegeben`
+- **it** Italiano: `Non indicato dallo store`
+- **pt** Português: `Não indicado pela loja`
+- **nl** Nederlands: `Niet vermeld door de winkel`
+- **pl** Polski: `Sklep tego nie określa`
+- **ru** Русский: `Магазин не уточняет`
+- **tr** Türkçe: `Mağaza belirtmiyor`
+- **ar** العربية: `لم يحدده المتجر`
+- **hi** हिन्दी: `स्टोर ने नहीं बताया`
+- **mr** मराठी: `स्टोअरने सांगितलेले नाही`
+- **ja** 日本語: `ストアの記載なし`
+- **zh-Hans** 简体中文: `商店未说明`
+
+### `store.ebk.lookH`
+
+- **en** (source, Claude's): To look at
+- **es** Español: `Para revisar`
+- **fr** Français: `À regarder`
+- **de** Deutsch: `Anzusehen`
+- **it** Italiano: `Da guardare`
+- **pt** Português: `Para rever`
+- **nl** Nederlands: `Om naar te kijken`
+- **pl** Polski: `Do przejrzenia`
+- **ru** Русский: `Что посмотреть`
+- **tr** Türkçe: `Bakılacaklar`
+- **ar** العربية: `للمراجعة`
+- **hi** हिन्दी: `देखने लायक`
+- **mr** मराठी: `पाहण्यासारखे`
+- **ja** 日本語: `確認が必要な項目`
+- **zh-Hans** 简体中文: `需要查看`
+
+### `store.ebk.passedH`
+
+- **en** (source, Claude's): Passed or does not apply: {k}
+- **es** Español: `Aprobado o no aplica: {k}`
+- **fr** Français: `Réussi ou sans objet : {k}`
+- **de** Deutsch: `Bestanden oder entfällt: {k}`
+- **it** Italiano: `Superato o non si applica: {k}`
+- **pt** Português: `Aprovado ou não se aplica: {k}`
+- **nl** Nederlands: `Geslaagd of niet van toepassing: {k}`
+- **pl** Polski: `Zaliczone lub nie dotyczy: {k}`
+- **ru** Русский: `Пройдено или не относится: {k}`
+- **tr** Türkçe: `Geçen ya da geçerli olmayan: {k}`
+- **ar** العربية: `ناجح أو لا ينطبق: {k}`
+- **hi** हिन्दी: `पास या लागू नहीं: {k}`
+- **mr** मराठी: `पास किंवा लागू नाही: {k}`
+- **ja** 日本語: `合格または対象外：{k}`
+- **zh-Hans** 简体中文: `通过或不适用：{k}`
+
+### `store.ebk.tellH`
+
+- **en** (source, Claude's): Before you upload
+- **es** Español: `Antes de subir`
+- **fr** Français: `Avant l’envoi`
+- **de** Deutsch: `Vor dem Upload`
+- **it** Italiano: `Prima del caricamento`
+- **pt** Português: `Antes de enviar`
+- **nl** Nederlands: `Voor je uploadt`
+- **pl** Polski: `Przed przesłaniem`
+- **ru** Русский: `Перед загрузкой`
+- **tr** Türkçe: `Yüklemeden önce`
+- **ar** العربية: `قبل أن ترفع`
+- **hi** हिन्दी: `अपलोड से पहले`
+- **mr** मराठी: `अपलोड करण्यापूर्वी`
+- **ja** 日本語: `入稿の前に`
+- **zh-Hans** 简体中文: `上传之前`
+
+### `store.ebk.tellSub`
+
+- **en** (source, Claude's): Things Beuk can't check, each in {store}'s own words.
+- **es** Español: `Lo que Beuk no puede comprobar, cada punto con las palabras de {store}.`
+- **fr** Français: `Ce que Beuk ne peut pas vérifier, chaque point dans les mots de {store}.`
+- **de** Deutsch: `Was Beuk nicht prüfen kann, jeweils in den Worten von {store}.`
+- **it** Italiano: `Ciò che Beuk non può verificare, ogni punto con le parole di {store}.`
+- **pt** Português: `O que o Beuk não consegue verificar, cada ponto nas palavras da {store}.`
+- **nl** Nederlands: `Wat Beuk niet kan controleren, elk punt in de woorden van {store}.`
+- **pl** Polski: `To, czego Beuk nie może sprawdzić, każdy punkt słowami {store}.`
+- **ru** Русский: `То, что Beuk не может проверить, каждый пункт словами {store}.`
+- **tr** Türkçe: `Beuk'un denetleyemediği şeyler, her biri {store} mağazasının kendi sözleriyle.`
+- **ar** العربية: `أمور لا يستطيع Beuk فحصها، كلٌّ منها بكلمات {store} نفسه.`
+- **hi** हिन्दी: `जो Beuk नहीं जाँच सकता, हर बात {store} के अपने शब्दों में।`
+- **mr** मराठी: `Beuk जे तपासू शकत नाही ते, प्रत्येक मुद्दा {store} च्या स्वतःच्या शब्दांत.`
+- **ja** 日本語: `Beuk が確認できないこと。それぞれ {store} 自身の文言で示します。`
+- **zh-Hans** 简体中文: `Beuk 无法检查的事项，每一条都用 {store} 自己的原话。`
+
+### `store.ebk.source`
+
+- **en** (source, Claude's): Source: {src}
+- **es** Español: `Fuente: {src}`
+- **fr** Français: `Source : {src}`
+- **de** Deutsch: `Quelle: {src}`
+- **it** Italiano: `Fonte: {src}`
+- **pt** Português: `Fonte: {src}`
+- **nl** Nederlands: `Bron: {src}`
+- **pl** Polski: `Źródło: {src}`
+- **ru** Русский: `Источник: {src}`
+- **tr** Türkçe: `Kaynak: {src}`
+- **ar** العربية: `المصدر: {src}`
+- **hi** हिन्दी: `स्रोत: {src}`
+- **mr** मराठी: `स्रोत: {src}`
+- **ja** 日本語: `出典：{src}`
+- **zh-Hans** 简体中文: `来源：{src}`
+
+### `store.ebk.more`
+
+- **en** (source, Claude's): and {k} more
+- **es** Español: `y {k} más`
+- **fr** Français: `et {k} de plus`
+- **de** Deutsch: `und {k} weitere`
+- **it** Italiano: `e altri {k}`
+- **pt** Português: `e mais {k}`
+- **nl** Nederlands: `en nog {k}`
+- **pl** Polski: `i jeszcze {k}`
+- **ru** Русский: `и ещё {k}`
+- **tr** Türkçe: `ve {k} tane daha`
+- **ar** العربية: `و{k} غيرها`
+- **hi** हिन्दी: `और {k}`
+- **mr** मराठी: `आणि आणखी {k}`
+- **ja** 日本語: `ほか {k} 件`
+- **zh-Hans** 简体中文: `还有 {k} 项`
+
+### `store.ebk.sameAs`
+
+- **en** (source, Claude's): Same finding as “{name}” above.
+- **es** Español: `El mismo hallazgo que «{name}», más arriba.`
+- **fr** Français: `Même constat que « {name} », plus haut.`
+- **de** Deutsch: `Derselbe Befund wie bei „{name}“ oben.`
+- **it** Italiano: `Stesso risultato di «{name}», più su.`
+- **pt** Português: `A mesma conclusão que «{name}», mais acima.`
+- **nl** Nederlands: `Dezelfde bevinding als bij ‘{name}’ hierboven.`
+- **pl** Polski: `To samo co w „{name}” wyżej.`
+- **ru** Русский: `То же, что в строке «{name}» выше.`
+- **tr** Türkçe: `Yukarıdaki “{name}” ile aynı bulgu.`
+- **ar** العربية: `النتيجة نفسها كما في «{name}» أعلاه.`
+- **hi** हिन्दी: `ऊपर “{name}” जैसा ही नतीजा।`
+- **mr** मराठी: `वरच्या “{name}” सारखाच निष्कर्ष.`
+- **ja** 日本語: `上の「{name}」と同じ結果です。`
+- **zh-Hans** 简体中文: `与上面的“{name}”结果相同。`
+
+### `store.ebk.note.confirm`
+
+- **en** (source, Claude's): KDP's own pages disagree or leave this unclear, so Beuk shows it as a warning, never a fail, until it is settled.
+- **es** Español: `Las propias páginas de KDP se contradicen o no lo dejan claro, así que Beuk lo muestra como aviso, nunca como fallo, hasta que se aclare.`
+- **fr** Français: `Les pages de KDP se contredisent ou restent floues sur ce point ; Beuk l’affiche donc comme avertissement, jamais comme échec, jusqu’à ce que ce soit tranché.`
+- **de** Deutsch: `KDPs eigene Seiten widersprechen sich hier oder lassen es offen; deshalb zeigt Beuk es als Warnung, nie als Fehler, bis es geklärt ist.`
+- **it** Italiano: `Le pagine di KDP si contraddicono o non sono chiare su questo, quindi Beuk lo mostra come avviso, mai come errore, finché non sarà chiarito.`
+- **pt** Português: `As próprias páginas da KDP contradizem-se ou não são claras sobre isto, por isso o Beuk mostra-o como aviso, nunca como falha, até ficar esclarecido.`
+- **nl** Nederlands: `KDP’s eigen pagina’s spreken elkaar hier tegen of laten het open, dus toont Beuk dit als waarschuwing, nooit als fout, tot het is opgehelderd.`
+- **pl** Polski: `Strony KDP są tu ze sobą sprzeczne albo niejasne, więc Beuk pokazuje to jako ostrzeżenie, nigdy jako błąd, dopóki sprawa się nie wyjaśni.`
+- **ru** Русский: `Собственные страницы KDP здесь противоречат друг другу или неясны, поэтому Beuk показывает это как предупреждение, а не ошибку, пока вопрос не решён.`
+- **tr** Türkçe: `KDP'nin kendi sayfaları burada çelişiyor ya da net değil; bu yüzden Beuk bunu netleşene kadar hata değil, uyarı olarak gösterir.`
+- **ar** العربية: `صفحات KDP نفسها متناقضة أو غير واضحة هنا، لذا يعرض Beuk هذا تحذيرًا لا إخفاقًا أبدًا، حتى يُحسم الأمر.`
+- **hi** हिन्दी: `KDP के अपने पेज यहाँ आपस में मेल नहीं खाते या साफ़ नहीं हैं, इसलिए जब तक बात साफ़ न हो, Beuk इसे फ़ेल नहीं, चेतावनी दिखाता है।`
+- **mr** मराठी: `KDP ची स्वतःचीच पाने इथे एकमेकांशी जुळत नाहीत किंवा स्पष्ट नाहीत, म्हणून हे स्पष्ट होईपर्यंत Beuk याला फेल नव्हे, इशारा म्हणून दाखवतो.`
+- **ja** 日本語: `KDP 自身のページ同士で記述が食い違っているか、はっきりしないため、決着するまで Beuk は不合格ではなく注意として表示します。`
+- **zh-Hans** 简体中文: `KDP 自己的页面在这一点上互相矛盾或说得不清楚，因此在弄清之前，Beuk 只将其显示为提醒，绝不判为未通过。`
+
+### `store.ebk.note.beuk`
+
+- **en** (source, Claude's): Beuk's own stylesheet does this, in every Beuk eBook. Whether Kindle's conversion flags it hasn't been tested yet, so Beuk shows it as a warning for now.
+- **es** Español: `Esto lo hace la hoja de estilos de Beuk, en todos los libros electrónicos de Beuk. Aún no se ha probado si la conversión de Kindle lo señala, así que de momento Beuk lo muestra como aviso.`
+- **fr** Français: `C’est la feuille de style de Beuk qui fait cela, dans chaque livre numérique Beuk. On n’a pas encore testé si la conversion Kindle le signale ; Beuk l’affiche donc comme avertissement pour l’instant.`
+- **de** Deutsch: `Das macht Beuks eigenes Stylesheet, in jedem E-Book von Beuk. Ob Kindles Konvertierung es meldet, ist noch nicht getestet; deshalb zeigt Beuk es vorerst als Warnung.`
+- **it** Italiano: `Lo fa il foglio di stile di Beuk, in ogni eBook di Beuk. Non si è ancora verificato se la conversione Kindle lo segnala, quindi per ora Beuk lo mostra come avviso.`
+- **pt** Português: `É a folha de estilos do Beuk que faz isto, em todos os livros eletrónicos do Beuk. Ainda não se testou se a conversão do Kindle o assinala, por isso o Beuk mostra-o como aviso por agora.`
+- **nl** Nederlands: `Beuks eigen stylesheet doet dit, in elk e-book van Beuk. Of Kindles conversie het meldt, is nog niet getest, dus toont Beuk het voorlopig als waarschuwing.`
+- **pl** Polski: `Robi to własny arkusz stylów Beuka, w każdym e-booku z Beuka. Nie sprawdzono jeszcze, czy konwersja Kindle to zgłasza, więc na razie Beuk pokazuje to jako ostrzeżenie.`
+- **ru** Русский: `Это делает собственная таблица стилей Beuk, в каждой электронной книге Beuk. Отмечает ли это конвертация Kindle, ещё не проверено, поэтому пока Beuk показывает это как предупреждение.`
+- **tr** Türkçe: `Bunu Beuk'un kendi stil sayfası yapıyor, her Beuk e-kitabında. Kindle dönüştürmesinin bunu işaretleyip işaretlemediği henüz denenmedi; bu yüzden Beuk şimdilik uyarı olarak gösterir.`
+- **ar** العربية: `هذا من صنع ورقة أنماط Beuk نفسها، في كل كتاب إلكتروني من Beuk. لم يُختبر بعد إن كان تحويل Kindle يُنبّه إليه، لذا يعرضه Beuk تحذيرًا في الوقت الحالي.`
+- **hi** हिन्दी: `यह Beuk की अपनी स्टाइलशीट करती है, हर Beuk ई-बुक में। Kindle का कन्वर्ज़न इसे पकड़ता है या नहीं, यह अभी परखा नहीं गया, इसलिए अभी Beuk इसे चेतावनी दिखाता है।`
+- **mr** मराठी: `हे Beuk ची स्वतःची स्टाइलशीट करते, प्रत्येक Beuk ई-बुकमध्ये. Kindle चे रूपांतर हे पकडते का हे अजून तपासलेले नाही, म्हणून सध्या Beuk हे इशारा म्हणून दाखवतो.`
+- **ja** 日本語: `これは Beuk 自身のスタイルシートによるもので、Beuk のすべての電子書籍に当てはまります。Kindle の変換で指摘されるかはまだ試していないため、当面は注意として表示します。`
+- **zh-Hans** 简体中文: `这是 Beuk 自己的样式表所致，每本 Beuk 电子书都如此。Kindle 的转换是否会标出这一点尚未测试，因此 Beuk 暂时将其显示为提醒。`
+
+### `store.ebk.note.hidden`
+
+- **en** (source, Claude's): KDP names display: none and hidden values. Beuk hides its list of landmarks with the HTML hidden attribute, which hides it the same way; KDP doesn't say whether that counts, so Beuk shows it as a warning.
+- **es** Español: `KDP menciona los valores display: none y hidden. Beuk oculta su lista de puntos de referencia con el atributo HTML hidden, que la oculta igual; KDP no dice si eso cuenta, así que Beuk lo muestra como aviso.`
+- **fr** Français: `KDP cite les valeurs display: none et hidden. Beuk masque sa liste de repères avec l’attribut HTML hidden, qui la masque de la même façon ; KDP ne dit pas si cela compte, donc Beuk l’affiche comme avertissement.`
+- **de** Deutsch: `KDP nennt die Werte display: none und hidden. Beuk blendet seine Liste der Orientierungspunkte mit dem HTML-Attribut hidden aus, das sie genauso verbirgt; KDP sagt nicht, ob das zählt, deshalb zeigt Beuk es als Warnung.`
+- **it** Italiano: `KDP cita i valori display: none e hidden. Beuk nasconde il suo elenco dei punti di riferimento con l'attributo HTML hidden, che lo nasconde allo stesso modo; KDP non dice se conta, quindi Beuk lo mostra come avviso.`
+- **pt** Português: `A KDP refere os valores display: none e hidden. O Beuk oculta a sua lista de pontos de referência com o atributo HTML hidden, que a oculta da mesma forma; a KDP não diz se isso conta, por isso o Beuk mostra-o como aviso.`
+- **nl** Nederlands: `KDP noemt de waarden display: none en hidden. Beuk verbergt zijn lijst met oriëntatiepunten met het HTML-attribuut hidden, dat hem op dezelfde manier verbergt; KDP zegt niet of dat telt, dus toont Beuk het als waarschuwing.`
+- **pl** Polski: `KDP wymienia wartości display: none i hidden. Beuk ukrywa swoją listę punktów orientacyjnych atrybutem HTML hidden, który ukrywa ją tak samo; KDP nie mówi, czy to się liczy, więc Beuk pokazuje to jako ostrzeżenie.`
+- **ru** Русский: `KDP называет значения display: none и hidden. Beuk скрывает свой список ориентиров атрибутом HTML hidden, который скрывает его так же; KDP не говорит, считается ли это, поэтому Beuk показывает это как предупреждение.`
+- **tr** Türkçe: `KDP display: none ve hidden değerlerini anıyor. Beuk yer imleri listesini HTML hidden özniteliğiyle gizliyor, bu da onu aynı şekilde gizler; KDP bunun sayılıp sayılmadığını söylemiyor, bu yüzden Beuk uyarı olarak gösterir.`
+- **ar** العربية: `تذكر KDP القيمتين display: none وhidden. يُخفي Beuk قائمة المعالم بالسمة HTML hidden التي تخفيها بالطريقة نفسها؛ ولا تقول KDP إن كان ذلك يُحتسب، لذا يعرضه Beuk تحذيرًا.`
+- **hi** हिन्दी: `KDP display: none और hidden मानों का नाम लेता है। Beuk अपनी लैंडमार्क सूची HTML के hidden एट्रिब्यूट से छिपाता है, जो उसे उसी तरह छिपाता है; KDP यह नहीं बताता कि यह गिना जाता है या नहीं, इसलिए Beuk इसे चेतावनी दिखाता है।`
+- **mr** मराठी: `KDP display: none आणि hidden या मूल्यांचा उल्लेख करते. Beuk आपली लँडमार्क यादी HTML च्या hidden ॲट्रिब्यूटने लपवतो, जे तिला तशाच प्रकारे लपवते; हे मोजले जाते का हे KDP सांगत नाही, म्हणून Beuk हे इशारा म्हणून दाखवतो.`
+- **ja** 日本語: `KDP は display: none と hidden の値を挙げています。Beuk はランドマークの一覧を HTML の hidden 属性で隠しており、同じように非表示になります。それが該当するかを KDP は示していないため、Beuk は注意として表示します。`
+- **zh-Hans** 简体中文: `KDP 提到 display: none 和 hidden 值。Beuk 用 HTML 的 hidden 属性隐藏了它的地标列表，效果相同；KDP 没有说明这是否算在内，因此 Beuk 将其显示为提醒。`
+
+### `store.ebk.note.position`
+
+- **en** (source, Claude's): KDP names position used for alignment. Beuk uses it to lay a chapter's backdrop picture behind its opening; KDP doesn't say whether that counts, so Beuk shows it as a warning.
+- **es** Español: `KDP menciona position usado para alinear. Beuk lo usa para poner la imagen de fondo de un capítulo detrás de su apertura; KDP no dice si eso cuenta, así que Beuk lo muestra como aviso.`
+- **fr** Français: `KDP cite position utilisé pour l’alignement. Beuk l’utilise pour placer l’image de fond d’un chapitre derrière son ouverture ; KDP ne dit pas si cela compte, donc Beuk l’affiche comme avertissement.`
+- **de** Deutsch: `KDP nennt position zur Ausrichtung. Beuk nutzt es, um das Hintergrundbild eines Kapitels hinter seinen Anfang zu legen; KDP sagt nicht, ob das zählt, deshalb zeigt Beuk es als Warnung.`
+- **it** Italiano: `KDP cita position usato per l'allineamento. Beuk lo usa per mettere l'immagine di sfondo di un capitolo dietro la sua apertura; KDP non dice se conta, quindi Beuk lo mostra come avviso.`
+- **pt** Português: `A KDP refere position usado para alinhar. O Beuk usa-o para pôr a imagem de fundo de um capítulo atrás da sua abertura; a KDP não diz se isso conta, por isso o Beuk mostra-o como aviso.`
+- **nl** Nederlands: `KDP noemt position voor uitlijning. Beuk gebruikt het om de achtergrondafbeelding van een hoofdstuk achter het begin te leggen; KDP zegt niet of dat telt, dus toont Beuk het als waarschuwing.`
+- **pl** Polski: `KDP wymienia position używane do wyrównania. Beuk używa go, by umieścić obraz tła rozdziału za jego początkiem; KDP nie mówi, czy to się liczy, więc Beuk pokazuje to jako ostrzeżenie.`
+- **ru** Русский: `KDP называет position для выравнивания. Beuk использует его, чтобы положить фоновую картинку главы под её начало; KDP не говорит, считается ли это, поэтому Beuk показывает это как предупреждение.`
+- **tr** Türkçe: `KDP hizalama için kullanılan position'ı anıyor. Beuk bunu bir bölümün arka plan resmini açılışının arkasına yerleştirmek için kullanıyor; KDP bunun sayılıp sayılmadığını söylemiyor, bu yüzden Beuk uyarı olarak gösterir.`
+- **ar** العربية: `تذكر KDP الخاصية position المستعملة للمحاذاة. يستعملها Beuk لوضع صورة خلفية الفصل وراء افتتاحيته؛ ولا تقول KDP إن كان ذلك يُحتسب، لذا يعرضه Beuk تحذيرًا.`
+- **hi** हिन्दी: `KDP अलाइनमेंट के लिए position के इस्तेमाल का नाम लेता है। Beuk इसे अध्याय की पृष्ठभूमि तस्वीर को उसकी शुरुआत के पीछे रखने में इस्तेमाल करता है; KDP यह नहीं बताता कि यह गिना जाता है या नहीं, इसलिए Beuk इसे चेतावनी दिखाता है।`
+- **mr** मराठी: `KDP मांडणी जुळवण्यासाठी वापरलेल्या position चा उल्लेख करते. Beuk ते प्रकरणाचे पार्श्वभूमी चित्र त्याच्या सुरुवातीच्या मागे ठेवण्यासाठी वापरतो; हे मोजले जाते का हे KDP सांगत नाही, म्हणून Beuk हे इशारा म्हणून दाखवतो.`
+- **ja** 日本語: `KDP は配置のための position の使用を挙げています。Beuk は章の背景画像を章の冒頭の後ろに敷くために使っています。それが該当するかを KDP は示していないため、Beuk は注意として表示します。`
+- **zh-Hans** 简体中文: `KDP 提到用于对齐的 position。Beuk 用它把章节的背景图放在章节开头的后面；KDP 没有说明这是否算在内，因此 Beuk 将其显示为提醒。`
+
+### `store.ebk.fix.beuk`
+
+- **en** (source, Claude's): This comes from how Beuk builds the file, not from anything you wrote.
+- **es** Español: `Esto viene de cómo Beuk prepara el archivo, no de nada que hayas escrito.`
+- **fr** Français: `Cela vient de la façon dont Beuk prépare le fichier, pas de ce que vous avez écrit.`
+- **de** Deutsch: `Das kommt daher, wie Beuk die Datei erstellt, nicht von etwas, das du geschrieben hast.`
+- **it** Italiano: `Dipende da come Beuk prepara il file, non da qualcosa che hai scritto.`
+- **pt** Português: `Isto vem da forma como o Beuk prepara o ficheiro, não de nada que tenha escrito.`
+- **nl** Nederlands: `Dit komt door hoe Beuk het bestand maakt, niet door iets wat je schreef.`
+- **pl** Polski: `To wynika ze sposobu, w jaki Beuk przygotowuje plik, a nie z niczego, co napisałeś.`
+- **ru** Русский: `Это из-за того, как Beuk собирает файл, а не из-за того, что вы написали.`
+- **tr** Türkçe: `Bu, sizin yazdığınız bir şeyden değil, Beuk'un dosyayı hazırlama biçiminden kaynaklanıyor.`
+- **ar** العربية: `هذا ناتج عن طريقة إعداد Beuk للملف، لا عن شيء كتبتَه.`
+- **hi** हिन्दी: `यह Beuk के फ़ाइल बनाने के तरीक़े से आता है, आपके लिखे किसी हिस्से से नहीं।`
+- **mr** मराठी: `हे Beuk फाइल कशी बनवतो त्यामुळे आहे, तुम्ही लिहिलेल्या कशामुळे नाही.`
+- **ja** 日本語: `これは Beuk のファイルの作り方によるもので、あなたが書いた内容によるものではありません。`
+- **zh-Hans** 简体中文: `这来自 Beuk 生成文件的方式，而不是你写的任何内容。`
+
+### `store.ebk.fix.addToc`
+
+- **en** (source, Claude's): Add a Contents section to the book; Beuk then writes a Contents page of its own.
+- **es** Español: `Añade una sección de Índice al libro; Beuk escribirá entonces una página de índice propia.`
+- **fr** Français: `Ajoutez une section Table des matières au livre ; Beuk écrira alors sa propre page de table des matières.`
+- **de** Deutsch: `Füge dem Buch einen Abschnitt Inhalt hinzu; dann schreibt Beuk eine eigene Inhaltsseite.`
+- **it** Italiano: `Aggiungi al libro una sezione Indice; Beuk scriverà allora una sua pagina di indice.`
+- **pt** Português: `Acrescente uma secção Índice ao livro; o Beuk escreve então uma página de índice própria.`
+- **nl** Nederlands: `Voeg een sectie Inhoud toe aan het boek; Beuk schrijft dan een eigen inhoudspagina.`
+- **pl** Polski: `Dodaj do książki sekcję Spis treści; wtedy Beuk napisze własną stronę spisu treści.`
+- **ru** Русский: `Добавьте в книгу раздел «Содержание»; тогда Beuk напишет собственную страницу содержания.`
+- **tr** Türkçe: `Kitaba bir İçindekiler bölümü ekleyin; Beuk o zaman kendi içindekiler sayfasını yazar.`
+- **ar** العربية: `أضف إلى الكتاب قسم «المحتويات»؛ عندها يكتب Beuk صفحة محتويات خاصة به.`
+- **hi** हिन्दी: `किताब में एक विषय-सूची सेक्शन जोड़ें; तब Beuk अपना अलग विषय-सूची पेज लिखेगा।`
+- **mr** मराठी: `पुस्तकात अनुक्रमणिका विभाग जोडा; मग Beuk स्वतःचे अनुक्रमणिका पान लिहील.`
+- **ja** 日本語: `本に「目次」セクションを追加してください。Beuk が独自の目次ページを書き出します。`
+- **zh-Hans** 简体中文: `为书添加一个“目录”部分；Beuk 随后会写出自己的目录页。`
+
+### `store.ebk.act.settings`
+
+- **en** (source, Claude's): Open the book's settings
+- **es** Español: `Abrir los ajustes del libro`
+- **fr** Français: `Ouvrir les réglages du livre`
+- **de** Deutsch: `Die Einstellungen des Buchs öffnen`
+- **it** Italiano: `Apri le impostazioni del libro`
+- **pt** Português: `Abrir as definições do livro`
+- **nl** Nederlands: `De instellingen van het boek openen`
+- **pl** Polski: `Otwórz ustawienia książki`
+- **ru** Русский: `Открыть настройки книги`
+- **tr** Türkçe: `Kitabın ayarlarını aç`
+- **ar** العربية: `افتح إعدادات الكتاب`
+- **hi** हिन्दी: `किताब की सेटिंग्स खोलें`
+- **mr** मराठी: `पुस्तकाची सेटिंग्ज उघडा`
+- **ja** 日本語: `本の設定を開く`
+- **zh-Hans** 简体中文: `打开本书的设置`
+
+### `store.ebk.fld.title`
+
+- **en** (source, Claude's): title
+- **es** Español: `título`
+- **fr** Français: `titre`
+- **de** Deutsch: `Titel`
+- **it** Italiano: `titolo`
+- **pt** Português: `título`
+- **nl** Nederlands: `titel`
+- **pl** Polski: `tytuł`
+- **ru** Русский: `название`
+- **tr** Türkçe: `başlık`
+- **ar** العربية: `العنوان`
+- **hi** हिन्दी: `शीर्षक`
+- **mr** मराठी: `शीर्षक`
+- **ja** 日本語: `タイトル`
+- **zh-Hans** 简体中文: `书名`
+
+### `store.ebk.fld.subtitle`
+
+- **en** (source, Claude's): subtitle
+- **es** Español: `subtítulo`
+- **fr** Français: `sous-titre`
+- **de** Deutsch: `Untertitel`
+- **it** Italiano: `sottotitolo`
+- **pt** Português: `subtítulo`
+- **nl** Nederlands: `ondertitel`
+- **pl** Polski: `podtytuł`
+- **ru** Русский: `подзаголовок`
+- **tr** Türkçe: `alt başlık`
+- **ar** العربية: `العنوان الفرعي`
+- **hi** हिन्दी: `उपशीर्षक`
+- **mr** मराठी: `उपशीर्षक`
+- **ja** 日本語: `サブタイトル`
+- **zh-Hans** 简体中文: `副书名`
+
+### `store.ebk.fld.author`
+
+- **en** (source, Claude's): author
+- **es** Español: `autor`
+- **fr** Français: `auteur`
+- **de** Deutsch: `Autor`
+- **it** Italiano: `autore`
+- **pt** Português: `autor`
+- **nl** Nederlands: `auteur`
+- **pl** Polski: `autor`
+- **ru** Русский: `автор`
+- **tr** Türkçe: `yazar`
+- **ar** العربية: `المؤلف`
+- **hi** हिन्दी: `लेखक`
+- **mr** मराठी: `लेखक`
+- **ja** 日本語: `著者`
+- **zh-Hans** 简体中文: `作者`
+
+### `store.ebk.n.previewer`
+
+- **en** (source, Claude's): Kindle Previewer 4
+- **es** Español: `Kindle Previewer 4`
+- **fr** Français: `Kindle Previewer 4`
+- **de** Deutsch: `Kindle Previewer 4`
+- **it** Italiano: `Kindle Previewer 4`
+- **pt** Português: `Kindle Previewer 4`
+- **nl** Nederlands: `Kindle Previewer 4`
+- **pl** Polski: `Kindle Previewer 4`
+- **ru** Русский: `Kindle Previewer 4`
+- **tr** Türkçe: `Kindle Previewer 4`
+- **ar** العربية: `Kindle Previewer 4`
+- **hi** हिन्दी: `Kindle Previewer 4`
+- **mr** मराठी: `Kindle Previewer 4`
+- **ja** 日本語: `Kindle Previewer 4`
+- **zh-Hans** 简体中文: `Kindle Previewer 4`
+
+### `store.ebk.f.kpNc`
+
+- **en** (source, Claude's): Beuk can't run Kindle Previewer: Amazon makes it for Windows and macOS only. Download {file} (Export, Amazon KDP), open it in Kindle Previewer 4, and tick below once it shows no errors or warnings.
+- **es** Español: `Beuk no puede ejecutar Kindle Previewer: Amazon solo lo ofrece para Windows y macOS. Descarga {file} (Exportar, Amazon KDP), ábrelo en Kindle Previewer 4 y marca abajo cuando no muestre errores ni avisos.`
+- **fr** Français: `Beuk ne peut pas lancer Kindle Previewer : Amazon ne le propose que pour Windows et macOS. Téléchargez {file} (Exporter, Amazon KDP), ouvrez-le dans Kindle Previewer 4 et cochez ci-dessous quand il n’affiche ni erreur ni avertissement.`
+- **de** Deutsch: `Beuk kann Kindle Previewer nicht ausführen: Amazon bietet es nur für Windows und macOS an. Lade {file} herunter (Exportieren, Amazon KDP), öffne die Datei in Kindle Previewer 4 und hake unten ab, sobald keine Fehler oder Warnungen erscheinen.`
+- **it** Italiano: `Beuk non può avviare Kindle Previewer: Amazon lo offre solo per Windows e macOS. Scarica {file} (Esporta, Amazon KDP), aprilo in Kindle Previewer 4 e spunta qui sotto quando non mostra errori né avvisi.`
+- **pt** Português: `O Beuk não consegue executar o Kindle Previewer: a Amazon só o disponibiliza para Windows e macOS. Descarregue {file} (Exportar, Amazon KDP), abra-o no Kindle Previewer 4 e marque abaixo quando não mostrar erros nem avisos.`
+- **nl** Nederlands: `Beuk kan Kindle Previewer niet uitvoeren: Amazon maakt het alleen voor Windows en macOS. Download {file} (Exporteren, Amazon KDP), open het in Kindle Previewer 4 en vink hieronder aan zodra het geen fouten of waarschuwingen toont.`
+- **pl** Polski: `Beuk nie może uruchomić Kindle Previewer: Amazon udostępnia go tylko dla Windows i macOS. Pobierz {file} (Eksport, Amazon KDP), otwórz go w Kindle Previewer 4 i zaznacz poniżej, gdy nie pokaże błędów ani ostrzeżeń.`
+- **ru** Русский: `Beuk не может запустить Kindle Previewer: Amazon выпускает его только для Windows и macOS. Скачайте {file} (Экспорт, Amazon KDP), откройте его в Kindle Previewer 4 и отметьте ниже, когда он не покажет ни ошибок, ни предупреждений.`
+- **tr** Türkçe: `Beuk, Kindle Previewer'ı çalıştıramaz: Amazon onu yalnızca Windows ve macOS için sunuyor. {file} dosyasını indirin (Dışa aktar, Amazon KDP), Kindle Previewer 4'te açın ve hata ya da uyarı göstermediğinde aşağıyı işaretleyin.`
+- **ar** العربية: `لا يستطيع Beuk تشغيل Kindle Previewer: تتيحه Amazon لنظامَي Windows وmacOS فقط. نزّل {file} (تصدير، Amazon KDP)، وافتحه في Kindle Previewer 4، وضع علامة أدناه حين لا يعرض أخطاء ولا تحذيرات.`
+- **hi** हिन्दी: `Beuk Kindle Previewer नहीं चला सकता: Amazon इसे सिर्फ़ Windows और macOS के लिए देता है। {file} डाउनलोड करें (एक्सपोर्ट, Amazon KDP), इसे Kindle Previewer 4 में खोलें, और जब कोई गड़बड़ी या चेतावनी न दिखे तो नीचे टिक करें।`
+- **mr** मराठी: `Beuk Kindle Previewer चालवू शकत नाही: Amazon तो फक्त Windows आणि macOS साठी देतो. {file} डाउनलोड करा (एक्सपोर्ट, Amazon KDP), ती Kindle Previewer 4 मध्ये उघडा, आणि कोणतीही चूक किंवा इशारा दिसला नाही की खाली टिक करा.`
+- **ja** 日本語: `Beuk は Kindle Previewer を実行できません。Amazon は Windows と macOS 向けにしか提供していません。{file} をダウンロードし（エクスポート、Amazon KDP）、Kindle Previewer 4 で開いて、エラーも警告も出なければ下にチェックを入れてください。`
+- **zh-Hans** 简体中文: `Beuk 无法运行 Kindle Previewer：亚马逊只为 Windows 和 macOS 提供它。请下载 {file}（导出，Amazon KDP），在 Kindle Previewer 4 中打开，确认没有错误或警告后在下方勾选。`
+
+### `store.ebk.f.kpOk`
+
+- **en** (source, Claude's): You confirmed you opened {file} in Kindle Previewer 4 and it showed no errors or warnings.
+- **es** Español: `Confirmaste que abriste {file} en Kindle Previewer 4 y no mostró errores ni avisos.`
+- **fr** Français: `Vous avez confirmé avoir ouvert {file} dans Kindle Previewer 4 sans erreur ni avertissement.`
+- **de** Deutsch: `Du hast bestätigt, dass du {file} in Kindle Previewer 4 geöffnet hast und keine Fehler oder Warnungen erschienen.`
+- **it** Italiano: `Hai confermato di aver aperto {file} in Kindle Previewer 4 senza errori né avvisi.`
+- **pt** Português: `Confirmou que abriu {file} no Kindle Previewer 4 e que não mostrou erros nem avisos.`
+- **nl** Nederlands: `Je hebt bevestigd dat je {file} in Kindle Previewer 4 hebt geopend en dat het geen fouten of waarschuwingen toonde.`
+- **pl** Polski: `Potwierdziłeś, że otworzyłeś {file} w Kindle Previewer 4 i nie pokazał błędów ani ostrzeżeń.`
+- **ru** Русский: `Вы подтвердили, что открыли {file} в Kindle Previewer 4 и он не показал ни ошибок, ни предупреждений.`
+- **tr** Türkçe: `{file} dosyasını Kindle Previewer 4'te açtığınızı ve hata ya da uyarı göstermediğini onayladınız.`
+- **ar** العربية: `أكّدتَ أنك فتحت {file} في Kindle Previewer 4 ولم يعرض أخطاء ولا تحذيرات.`
+- **hi** हिन्दी: `आपने पक्का किया कि आपने {file} को Kindle Previewer 4 में खोला और उसमें कोई गड़बड़ी या चेतावनी नहीं दिखी।`
+- **mr** मराठी: `तुम्ही खात्री केली की तुम्ही {file} Kindle Previewer 4 मध्ये उघडली आणि त्यात कोणतीही चूक किंवा इशारा दिसला नाही.`
+- **ja** 日本語: `{file} を Kindle Previewer 4 で開き、エラーも警告も出なかったことを確認済みとされました。`
+- **zh-Hans** 简体中文: `你已确认在 Kindle Previewer 4 中打开了 {file}，且没有出现错误或警告。`
+
+### `store.ebk.f.kpStale`
+
+- **en** (source, Claude's): You ticked this for an earlier version of the book. The file has changed since: check {file} again, then tick again.
+- **es** Español: `Marcaste esto para una versión anterior del libro. El archivo ha cambiado desde entonces: vuelve a revisar {file} y márcalo de nuevo.`
+- **fr** Français: `Vous avez coché ceci pour une version antérieure du livre. Le fichier a changé depuis : revérifiez {file}, puis cochez de nouveau.`
+- **de** Deutsch: `Du hast dies für eine frühere Fassung des Buchs abgehakt. Die Datei hat sich seitdem geändert: Prüfe {file} erneut und hake dann wieder ab.`
+- **it** Italiano: `Hai spuntato questa riga per una versione precedente del libro. Il file è cambiato da allora: ricontrolla {file}, poi spunta di nuovo.`
+- **pt** Português: `Marcou isto para uma versão anterior do livro. O ficheiro mudou desde então: verifique {file} outra vez e volte a marcar.`
+- **nl** Nederlands: `Je hebt dit aangevinkt voor een eerdere versie van het boek. Het bestand is sindsdien veranderd: controleer {file} opnieuw en vink het dan weer aan.`
+- **pl** Polski: `Zaznaczyłeś to dla wcześniejszej wersji książki. Plik się od tego czasu zmienił: sprawdź {file} ponownie i zaznacz jeszcze raz.`
+- **ru** Русский: `Вы отметили это для более ранней версии книги. С тех пор файл изменился: проверьте {file} снова и отметьте ещё раз.`
+- **tr** Türkçe: `Bunu kitabın önceki bir sürümü için işaretlediniz. Dosya o zamandan beri değişti: {file} dosyasını yeniden denetleyin, sonra yeniden işaretleyin.`
+- **ar** العربية: `وضعتَ هذه العلامة لنسخة سابقة من الكتاب. تغيّر الملف منذ ذلك الحين: افحص {file} من جديد، ثم ضع العلامة مرة أخرى.`
+- **hi** हिन्दी: `आपने यह किताब के पुराने संस्करण के लिए टिक किया था। तब से फ़ाइल बदल गई है: {file} को फिर से जाँचें, फिर दोबारा टिक करें।`
+- **mr** मराठी: `तुम्ही हे पुस्तकाच्या आधीच्या आवृत्तीसाठी टिक केले होते. तेव्हापासून फाइल बदलली आहे: {file} पुन्हा तपासा, मग पुन्हा टिक करा.`
+- **ja** 日本語: `このチェックは本の以前の版に対するものです。その後ファイルが変わりました。{file} をもう一度確認してから、改めてチェックを入れてください。`
+- **zh-Hans** 简体中文: `你是为本书的早先版本勾选的。此后文件已经改变：请再次检查 {file}，然后重新勾选。`
+
+### `store.ebk.kpAttest`
+
+- **en** (source, Claude's): I opened it in Kindle Previewer 4; no errors
+- **es** Español: `Lo abrí en Kindle Previewer 4; sin errores`
+- **fr** Français: `Je l’ai ouvert dans Kindle Previewer 4 ; aucune erreur`
+- **de** Deutsch: `Ich habe es in Kindle Previewer 4 geöffnet; keine Fehler`
+- **it** Italiano: `L'ho aperto in Kindle Previewer 4; nessun errore`
+- **pt** Português: `Abri-o no Kindle Previewer 4; sem erros`
+- **nl** Nederlands: `Ik heb het geopend in Kindle Previewer 4; geen fouten`
+- **pl** Polski: `Otworzyłem go w Kindle Previewer 4; bez błędów`
+- **ru** Русский: `Я открыл его в Kindle Previewer 4; ошибок нет`
+- **tr** Türkçe: `Kindle Previewer 4'te açtım; hata yok`
+- **ar** العربية: `فتحته في Kindle Previewer 4؛ بلا أخطاء`
+- **hi** हिन्दी: `मैंने इसे Kindle Previewer 4 में खोला; कोई गड़बड़ी नहीं`
+- **mr** मराठी: `मी ती Kindle Previewer 4 मध्ये उघडली; कोणतीही चूक नाही`
+- **ja** 日本語: `Kindle Previewer 4 で開きました。エラーなし`
+- **zh-Hans** 简体中文: `我已在 Kindle Previewer 4 中打开；没有错误`
+
+### `store.ebk.kpUndo`
+
+- **en** (source, Claude's): Untick
+- **es** Español: `Desmarcar`
+- **fr** Français: `Décocher`
+- **de** Deutsch: `Haken entfernen`
+- **it** Italiano: `Togli la spunta`
+- **pt** Português: `Desmarcar`
+- **nl** Nederlands: `Uitvinken`
+- **pl** Polski: `Odznacz`
+- **ru** Русский: `Снять отметку`
+- **tr** Türkçe: `İşareti kaldır`
+- **ar** العربية: `أزل العلامة`
+- **hi** हिन्दी: `टिक हटाएँ`
+- **mr** मराठी: `टिक काढा`
+- **ja** 日本語: `チェックを外す`
+- **zh-Hans** 简体中文: `取消勾选`
+
+### `store.ebk.n.epub`
+
+- **en** (source, Claude's): EPUB file
+- **es** Español: `Archivo EPUB`
+- **fr** Français: `Fichier EPUB`
+- **de** Deutsch: `EPUB-Datei`
+- **it** Italiano: `File EPUB`
+- **pt** Português: `Ficheiro EPUB`
+- **nl** Nederlands: `EPUB-bestand`
+- **pl** Polski: `Plik EPUB`
+- **ru** Русский: `Файл EPUB`
+- **tr** Türkçe: `EPUB dosyası`
+- **ar** العربية: `ملف EPUB`
+- **hi** हिन्दी: `EPUB फ़ाइल`
+- **mr** मराठी: `EPUB फाइल`
+- **ja** 日本語: `EPUB ファイル`
+- **zh-Hans** 简体中文: `EPUB 文件`
+
+### `store.ebk.n.mobi`
+
+- **en** (source, Claude's): Fixed-layout MOBI
+- **es** Español: `MOBI de diseño fijo`
+- **fr** Français: `MOBI à mise en page fixe`
+- **de** Deutsch: `MOBI mit festem Layout`
+- **it** Italiano: `MOBI a layout fisso`
+- **pt** Português: `MOBI de paginação fixa`
+- **nl** Nederlands: `MOBI met vaste opmaak`
+- **pl** Polski: `MOBI o stałym układzie`
+- **ru** Русский: `MOBI с фиксированной вёрсткой`
+- **tr** Türkçe: `Sabit düzenli MOBI`
+- **ar** العربية: `MOBI بتخطيط ثابت`
+- **hi** हिन्दी: `फ़िक्स्ड-लेआउट MOBI`
+- **mr** मराठी: `फिक्स्ड-लेआउट MOBI`
+- **ja** 日本語: `固定レイアウトの MOBI`
+- **zh-Hans** 简体中文: `固定版式 MOBI`
+
+### `store.ebk.n.size`
+
+- **en** (source, Claude's): File size
+- **es** Español: `Tamaño del archivo`
+- **fr** Français: `Taille du fichier`
+- **de** Deutsch: `Dateigröße`
+- **it** Italiano: `Dimensione del file`
+- **pt** Português: `Tamanho do ficheiro`
+- **nl** Nederlands: `Bestandsgrootte`
+- **pl** Polski: `Rozmiar pliku`
+- **ru** Русский: `Размер файла`
+- **tr** Türkçe: `Dosya boyutu`
+- **ar** العربية: `حجم الملف`
+- **hi** हिन्दी: `फ़ाइल का साइज़`
+- **mr** मराठी: `फाइलचा आकार`
+- **ja** 日本語: `ファイルサイズ`
+- **zh-Hans** 简体中文: `文件大小`
+
+### `store.ebk.n.av`
+
+- **en** (source, Claude's): Audio and video
+- **es** Español: `Audio y vídeo`
+- **fr** Français: `Audio et vidéo`
+- **de** Deutsch: `Audio und Video`
+- **it** Italiano: `Audio e video`
+- **pt** Português: `Áudio e vídeo`
+- **nl** Nederlands: `Audio en video`
+- **pl** Polski: `Dźwięk i wideo`
+- **ru** Русский: `Аудио и видео`
+- **tr** Türkçe: `Ses ve video`
+- **ar** العربية: `الصوت والفيديو`
+- **hi** हिन्दी: `ऑडियो और वीडियो`
+- **mr** मराठी: `ऑडिओ आणि व्हिडिओ`
+- **ja** 日本語: `音声と動画`
+- **zh-Hans** 简体中文: `音频和视频`
+
+### `store.ebk.n.htmlSize`
+
+- **en** (source, Claude's): Size of each page file
+- **es** Español: `Tamaño de cada archivo de página`
+- **fr** Français: `Taille de chaque fichier de page`
+- **de** Deutsch: `Größe jeder Seitendatei`
+- **it** Italiano: `Dimensione di ogni file di pagina`
+- **pt** Português: `Tamanho de cada ficheiro de página`
+- **nl** Nederlands: `Grootte van elk paginabestand`
+- **pl** Polski: `Rozmiar każdego pliku strony`
+- **ru** Русский: `Размер каждого файла страниц`
+- **tr** Türkçe: `Her sayfa dosyasının boyutu`
+- **ar** العربية: `حجم كل ملف صفحات`
+- **hi** हिन्दी: `हर पेज फ़ाइल का साइज़`
+- **mr** मराठी: `प्रत्येक पान फाइलचा आकार`
+- **ja** 日本語: `各ページファイルのサイズ`
+- **zh-Hans** 简体中文: `每个页面文件的大小`
+
+### `store.ebk.n.htmlCount`
+
+- **en** (source, Claude's): Number of page files
+- **es** Español: `Número de archivos de página`
+- **fr** Français: `Nombre de fichiers de page`
+- **de** Deutsch: `Anzahl der Seitendateien`
+- **it** Italiano: `Numero di file di pagina`
+- **pt** Português: `Número de ficheiros de página`
+- **nl** Nederlands: `Aantal paginabestanden`
+- **pl** Polski: `Liczba plików stron`
+- **ru** Русский: `Число файлов страниц`
+- **tr** Türkçe: `Sayfa dosyası sayısı`
+- **ar** العربية: `عدد ملفات الصفحات`
+- **hi** हिन्दी: `पेज फ़ाइलों की संख्या`
+- **mr** मराठी: `पान फाइलींची संख्या`
+- **ja** 日本語: `ページファイルの数`
+- **zh-Hans** 简体中文: `页面文件数量`
+
+### `store.ebk.n.scripts`
+
+- **en** (source, Claude's): Scripts, forms and frames
+- **es** Español: `Scripts, formularios y marcos`
+- **fr** Français: `Scripts, formulaires et cadres`
+- **de** Deutsch: `Skripte, Formulare und Frames`
+- **it** Italiano: `Script, moduli e frame`
+- **pt** Português: `Scripts, formulários e frames`
+- **nl** Nederlands: `Scripts, formulieren en frames`
+- **pl** Polski: `Skrypty, formularze i ramki`
+- **ru** Русский: `Скрипты, формы и фреймы`
+- **tr** Türkçe: `Betikler, formlar ve çerçeveler`
+- **ar** العربية: `البرامج النصية والنماذج والإطارات`
+- **hi** हिन्दी: `स्क्रिप्ट, फ़ॉर्म और फ़्रेम`
+- **mr** मराठी: `स्क्रिप्ट, फॉर्म आणि फ्रेम`
+- **ja** 日本語: `スクリプト、フォーム、フレーム`
+- **zh-Hans** 简体中文: `脚本、表单和框架`
+
+### `store.ebk.n.nestedP`
+
+- **en** (source, Claude's): Paragraphs inside paragraphs
+- **es** Español: `Párrafos dentro de párrafos`
+- **fr** Français: `Paragraphes dans des paragraphes`
+- **de** Deutsch: `Absätze in Absätzen`
+- **it** Italiano: `Paragrafi dentro paragrafi`
+- **pt** Português: `Parágrafos dentro de parágrafos`
+- **nl** Nederlands: `Alinea’s in alinea’s`
+- **pl** Polski: `Akapity w akapitach`
+- **ru** Русский: `Абзацы внутри абзацев`
+- **tr** Türkçe: `Paragraf içinde paragraf`
+- **ar** العربية: `فقرات داخل فقرات`
+- **hi** हिन्दी: `पैराग्राफ़ के अंदर पैराग्राफ़`
+- **mr** मराठी: `परिच्छेदात परिच्छेद`
+- **ja** 日本語: `段落の中の段落`
+- **zh-Hans** 简体中文: `段落中嵌套段落`
+
+### `store.ebk.n.sectionFiles`
+
+- **en** (source, Claude's): One file per section
+- **es** Español: `Un archivo por sección`
+- **fr** Français: `Un fichier par section`
+- **de** Deutsch: `Eine Datei pro Abschnitt`
+- **it** Italiano: `Un file per sezione`
+- **pt** Português: `Um ficheiro por secção`
+- **nl** Nederlands: `Eén bestand per sectie`
+- **pl** Polski: `Jeden plik na sekcję`
+- **ru** Русский: `Один файл на раздел`
+- **tr** Türkçe: `Her bölüme bir dosya`
+- **ar** العربية: `ملف لكل قسم`
+- **hi** हिन्दी: `हर सेक्शन की एक फ़ाइल`
+- **mr** मराठी: `प्रत्येक विभागाची एक फाइल`
+- **ja** 日本語: `セクションごとに1ファイル`
+- **zh-Hans** 简体中文: `每个部分一个文件`
+
+### `store.ebk.n.features`
+
+- **en** (source, Claude's): Unsupported Kindle features
+- **es** Español: `Funciones de Kindle no admitidas`
+- **fr** Français: `Fonctions Kindle non prises en charge`
+- **de** Deutsch: `Nicht unterstützte Kindle-Funktionen`
+- **it** Italiano: `Funzioni Kindle non supportate`
+- **pt** Português: `Funções do Kindle não suportadas`
+- **nl** Nederlands: `Niet-ondersteunde Kindle-functies`
+- **pl** Polski: `Nieobsługiwane funkcje Kindle`
+- **ru** Русский: `Неподдерживаемые функции Kindle`
+- **tr** Türkçe: `Desteklenmeyen Kindle özellikleri`
+- **ar** العربية: `ميزات Kindle غير المدعومة`
+- **hi** हिन्दी: `Kindle में न चलने वाली सुविधाएँ`
+- **mr** मराठी: `Kindle मध्ये न चालणाऱ्या सुविधा`
+- **ja** 日本語: `Kindle 非対応の機能`
+- **zh-Hans** 简体中文: `Kindle 不支持的功能`
+
+### `store.ebk.n.coverPage`
+
+- **en** (source, Claude's): Cover page inside the book
+- **es** Español: `Página de cubierta dentro del libro`
+- **fr** Français: `Page de couverture dans le livre`
+- **de** Deutsch: `Umschlagseite im Buch`
+- **it** Italiano: `Pagina di copertina nel libro`
+- **pt** Português: `Página de capa dentro do livro`
+- **nl** Nederlands: `Omslagpagina in het boek`
+- **pl** Polski: `Strona okładki w książce`
+- **ru** Русский: `Страница обложки внутри книги`
+- **tr** Türkçe: `Kitabın içindeki kapak sayfası`
+- **ar** العربية: `صفحة غلاف داخل الكتاب`
+- **hi** हिन्दी: `किताब के अंदर कवर पेज`
+- **mr** मराठी: `पुस्तकाच्या आत मुखपृष्ठ पान`
+- **ja** 日本語: `本の中のカバーページ`
+- **zh-Hans** 简体中文: `书内的封面页`
+
+### `store.ebk.n.layout`
+
+- **en** (source, Claude's): Fixed layout
+- **es** Español: `Diseño fijo`
+- **fr** Français: `Mise en page fixe`
+- **de** Deutsch: `Festes Layout`
+- **it** Italiano: `Layout fisso`
+- **pt** Português: `Paginação fixa`
+- **nl** Nederlands: `Vaste opmaak`
+- **pl** Polski: `Stały układ`
+- **ru** Русский: `Фиксированная вёрстка`
+- **tr** Türkçe: `Sabit düzen`
+- **ar** العربية: `التخطيط الثابت`
+- **hi** हिन्दी: `फ़िक्स्ड लेआउट`
+- **mr** मराठी: `फिक्स्ड लेआउट`
+- **ja** 日本語: `固定レイアウト`
+- **zh-Hans** 简体中文: `固定版式`
+
+### `store.ebk.n.coverPx`
+
+- **en** (source, Claude's): Cover size
+- **es** Español: `Tamaño de la cubierta`
+- **fr** Français: `Taille de la couverture`
+- **de** Deutsch: `Größe des Umschlags`
+- **it** Italiano: `Dimensioni della copertina`
+- **pt** Português: `Tamanho da capa`
+- **nl** Nederlands: `Omslagformaat`
+- **pl** Polski: `Rozmiar okładki`
+- **ru** Русский: `Размер обложки`
+- **tr** Türkçe: `Kapak boyutu`
+- **ar** العربية: `مقاس الغلاف`
+- **hi** हिन्दी: `कवर का साइज़`
+- **mr** मराठी: `मुखपृष्ठाचा आकार`
+- **ja** 日本語: `カバーのサイズ`
+- **zh-Hans** 简体中文: `封面尺寸`
+
+### `store.ebk.n.coverShown`
+
+- **en** (source, Claude's): Cover shown on the store page
+- **es** Español: `Cubierta visible en la página de la tienda`
+- **fr** Français: `Couverture affichée sur la page de la boutique`
+- **de** Deutsch: `Umschlag auf der Shopseite gezeigt`
+- **it** Italiano: `Copertina mostrata nella pagina dello store`
+- **pt** Português: `Capa mostrada na página da loja`
+- **nl** Nederlands: `Omslag getoond op de winkelpagina`
+- **pl** Polski: `Okładka widoczna na stronie sklepu`
+- **ru** Русский: `Обложка на странице магазина`
+- **tr** Türkçe: `Kapağın mağaza sayfasında gösterilmesi`
+- **ar** العربية: `ظهور الغلاف في صفحة المتجر`
+- **hi** हिन्दी: `स्टोर पेज पर कवर दिखना`
+- **mr** मराठी: `स्टोअर पानावर मुखपृष्ठ दिसणे`
+- **ja** 日本語: `ストアページでのカバー表示`
+- **zh-Hans** 简体中文: `封面在商店页面显示`
+
+### `store.ebk.n.coverMax`
+
+- **en** (source, Claude's): Largest cover size
+- **es** Español: `Tamaño máximo de la cubierta`
+- **fr** Français: `Taille maximale de la couverture`
+- **de** Deutsch: `Größte Umschlaggröße`
+- **it** Italiano: `Dimensioni massime della copertina`
+- **pt** Português: `Tamanho máximo da capa`
+- **nl** Nederlands: `Grootste omslagformaat`
+- **pl** Polski: `Największy rozmiar okładki`
+- **ru** Русский: `Наибольший размер обложки`
+- **tr** Türkçe: `En büyük kapak boyutu`
+- **ar** العربية: `أكبر مقاس للغلاف`
+- **hi** हिन्दी: `कवर का सबसे बड़ा साइज़`
+- **mr** मराठी: `मुखपृष्ठाचा सर्वांत मोठा आकार`
+- **ja** 日本語: `カバーの最大サイズ`
+- **zh-Hans** 简体中文: `封面最大尺寸`
+
+### `store.ebk.n.coverIdeal`
+
+- **en** (source, Claude's): Ideal cover size
+- **es** Español: `Tamaño ideal de la cubierta`
+- **fr** Français: `Taille idéale de la couverture`
+- **de** Deutsch: `Ideale Umschlaggröße`
+- **it** Italiano: `Dimensioni ideali della copertina`
+- **pt** Português: `Tamanho ideal da capa`
+- **nl** Nederlands: `Ideaal omslagformaat`
+- **pl** Polski: `Idealny rozmiar okładki`
+- **ru** Русский: `Идеальный размер обложки`
+- **tr** Türkçe: `İdeal kapak boyutu`
+- **ar** العربية: `المقاس المثالي للغلاف`
+- **hi** हिन्दी: `कवर का आदर्श साइज़`
+- **mr** मराठी: `मुखपृष्ठाचा आदर्श आकार`
+- **ja** 日本語: `カバーの理想サイズ`
+- **zh-Hans** 简体中文: `封面理想尺寸`
+
+### `store.ebk.n.coverRatio`
+
+- **en** (source, Claude's): Cover shape
+- **es** Español: `Forma de la cubierta`
+- **fr** Français: `Forme de la couverture`
+- **de** Deutsch: `Form des Umschlags`
+- **it** Italiano: `Forma della copertina`
+- **pt** Português: `Formato da capa`
+- **nl** Nederlands: `Vorm van het omslag`
+- **pl** Polski: `Kształt okładki`
+- **ru** Русский: `Пропорции обложки`
+- **tr** Türkçe: `Kapağın biçimi`
+- **ar** العربية: `شكل الغلاف`
+- **hi** हिन्दी: `कवर का आकार`
+- **mr** मराठी: `मुखपृष्ठाचे प्रमाण`
+- **ja** 日本語: `カバーの縦横比`
+- **zh-Hans** 简体中文: `封面比例`
+
+### `store.ebk.n.coverType`
+
+- **en** (source, Claude's): Cover file type
+- **es** Español: `Tipo de archivo de la cubierta`
+- **fr** Français: `Type de fichier de la couverture`
+- **de** Deutsch: `Dateityp des Umschlags`
+- **it** Italiano: `Tipo di file della copertina`
+- **pt** Português: `Tipo de ficheiro da capa`
+- **nl** Nederlands: `Bestandstype van het omslag`
+- **pl** Polski: `Typ pliku okładki`
+- **ru** Русский: `Тип файла обложки`
+- **tr** Türkçe: `Kapak dosya türü`
+- **ar** العربية: `نوع ملف الغلاف`
+- **hi** हिन्दी: `कवर फ़ाइल का प्रकार`
+- **mr** मराठी: `मुखपृष्ठ फाइलचा प्रकार`
+- **ja** 日本語: `カバーのファイル形式`
+- **zh-Hans** 简体中文: `封面文件类型`
+
+### `store.ebk.n.coverRgb`
+
+- **en** (source, Claude's): Cover colour mode
+- **es** Español: `Modo de color de la cubierta`
+- **fr** Français: `Mode colorimétrique de la couverture`
+- **de** Deutsch: `Farbmodus des Umschlags`
+- **it** Italiano: `Modalità colore della copertina`
+- **pt** Português: `Modo de cor da capa`
+- **nl** Nederlands: `Kleurmodus van het omslag`
+- **pl** Polski: `Tryb kolorów okładki`
+- **ru** Русский: `Цветовой режим обложки`
+- **tr** Türkçe: `Kapak renk modu`
+- **ar** العربية: `نمط ألوان الغلاف`
+- **hi** हिन्दी: `कवर का कलर मोड`
+- **mr** मराठी: `मुखपृष्ठाचा कलर मोड`
+- **ja** 日本語: `カバーのカラーモード`
+- **zh-Hans** 简体中文: `封面颜色模式`
+
+### `store.ebk.n.coverBytes`
+
+- **en** (source, Claude's): Cover file size
+- **es** Español: `Peso del archivo de la cubierta`
+- **fr** Français: `Poids du fichier de couverture`
+- **de** Deutsch: `Dateigröße des Umschlags`
+- **it** Italiano: `Peso del file di copertina`
+- **pt** Português: `Peso do ficheiro da capa`
+- **nl** Nederlands: `Bestandsgrootte van het omslag`
+- **pl** Polski: `Waga pliku okładki`
+- **ru** Русский: `Вес файла обложки`
+- **tr** Türkçe: `Kapak dosya boyutu`
+- **ar** العربية: `حجم ملف الغلاف`
+- **hi** हिन्दी: `कवर फ़ाइल का वज़न`
+- **mr** मराठी: `मुखपृष्ठ फाइलचे वजन`
+- **ja** 日本語: `カバーのファイル容量`
+- **zh-Hans** 简体中文: `封面文件大小`
+
+### `store.ebk.n.coverEdge`
+
+- **en** (source, Claude's): Light cover edges
+- **es** Español: `Bordes claros de la cubierta`
+- **fr** Français: `Bords clairs de la couverture`
+- **de** Deutsch: `Helle Umschlagränder`
+- **it** Italiano: `Bordi chiari della copertina`
+- **pt** Português: `Margens claras da capa`
+- **nl** Nederlands: `Lichte omslagranden`
+- **pl** Polski: `Jasne brzegi okładki`
+- **ru** Русский: `Светлые края обложки`
+- **tr** Türkçe: `Kapağın açık renkli kenarları`
+- **ar** العربية: `حواف الغلاف الفاتحة`
+- **hi** हिन्दी: `कवर के हल्के किनारे`
+- **mr** मराठी: `मुखपृष्ठाच्या फिकट कडा`
+- **ja** 日本語: `カバーの明るい縁`
+- **zh-Hans** 简体中文: `封面浅色边缘`
+
+### `store.ebk.n.coverText`
+
+- **en** (source, Claude's): Title and author on the cover
+- **es** Español: `Título y autor en la cubierta`
+- **fr** Français: `Titre et auteur sur la couverture`
+- **de** Deutsch: `Titel und Autor auf dem Umschlag`
+- **it** Italiano: `Titolo e autore in copertina`
+- **pt** Português: `Título e autor na capa`
+- **nl** Nederlands: `Titel en auteur op het omslag`
+- **pl** Polski: `Tytuł i autor na okładce`
+- **ru** Русский: `Название и автор на обложке`
+- **tr** Türkçe: `Kapakta başlık ve yazar`
+- **ar** العربية: `العنوان والمؤلف على الغلاف`
+- **hi** हिन्दी: `कवर पर शीर्षक और लेखक`
+- **mr** मराठी: `मुखपृष्ठावर शीर्षक आणि लेखक`
+- **ja** 日本語: `カバーのタイトルと著者`
+- **zh-Hans** 简体中文: `封面上的书名和作者`
+
+### `store.ebk.n.picFormat`
+
+- **en** (source, Claude's): Picture formats
+- **es** Español: `Formatos de imagen`
+- **fr** Français: `Formats d’image`
+- **de** Deutsch: `Bildformate`
+- **it** Italiano: `Formati delle immagini`
+- **pt** Português: `Formatos de imagem`
+- **nl** Nederlands: `Afbeeldingsformaten`
+- **pl** Polski: `Formaty obrazów`
+- **ru** Русский: `Форматы изображений`
+- **tr** Türkçe: `Resim biçimleri`
+- **ar** العربية: `صيغ الصور`
+- **hi** हिन्दी: `तस्वीरों के फ़ॉर्मैट`
+- **mr** मराठी: `चित्रांचे फॉरमॅट`
+- **ja** 日本語: `画像の形式`
+- **zh-Hans** 简体中文: `图片格式`
+
+### `store.ebk.n.picData`
+
+- **en** (source, Claude's): Pictures written into the text
+- **es** Español: `Imágenes escritas dentro del texto`
+- **fr** Français: `Images écrites dans le texte`
+- **de** Deutsch: `In den Text geschriebene Bilder`
+- **it** Italiano: `Immagini scritte nel testo`
+- **pt** Português: `Imagens escritas dentro do texto`
+- **nl** Nederlands: `Afbeeldingen in de tekst geschreven`
+- **pl** Polski: `Obrazy zapisane w tekście`
+- **ru** Русский: `Изображения, записанные в текст`
+- **tr** Türkçe: `Metnin içine yazılmış resimler`
+- **ar** العربية: `صور مكتوبة داخل النص`
+- **hi** हिन्दी: `टेक्स्ट में लिखी तस्वीरें`
+- **mr** मराठी: `मजकुरात लिहिलेली चित्रे`
+- **ja** 日本語: `本文に埋め込まれた画像`
+- **zh-Hans** 简体中文: `写入正文的图片`
+
+### `store.ebk.n.picColour`
+
+- **en** (source, Claude's): Picture colour mode
+- **es** Español: `Modo de color de las imágenes`
+- **fr** Français: `Mode colorimétrique des images`
+- **de** Deutsch: `Farbmodus der Bilder`
+- **it** Italiano: `Modalità colore delle immagini`
+- **pt** Português: `Modo de cor das imagens`
+- **nl** Nederlands: `Kleurmodus van de afbeeldingen`
+- **pl** Polski: `Tryb kolorów obrazów`
+- **ru** Русский: `Цветовой режим изображений`
+- **tr** Türkçe: `Resimlerin renk modu`
+- **ar** العربية: `نمط ألوان الصور`
+- **hi** हिन्दी: `तस्वीरों का कलर मोड`
+- **mr** मराठी: `चित्रांचा कलर मोड`
+- **ja** 日本語: `画像のカラーモード`
+- **zh-Hans** 简体中文: `图片颜色模式`
+
+### `store.ebk.n.picRes`
+
+- **en** (source, Claude's): Picture resolution
+- **es** Español: `Resolución de las imágenes`
+- **fr** Français: `Résolution des images`
+- **de** Deutsch: `Bildauflösung`
+- **it** Italiano: `Risoluzione delle immagini`
+- **pt** Português: `Resolução das imagens`
+- **nl** Nederlands: `Resolutie van de afbeeldingen`
+- **pl** Polski: `Rozdzielczość obrazów`
+- **ru** Русский: `Разрешение изображений`
+- **tr** Türkçe: `Resim çözünürlüğü`
+- **ar** العربية: `دقة الصور`
+- **hi** हिन्दी: `तस्वीरों का रेज़ोल्यूशन`
+- **mr** मराठी: `चित्रांचे रेझोल्यूशन`
+- **ja** 日本語: `画像の解像度`
+- **zh-Hans** 简体中文: `图片分辨率`
+
+### `store.ebk.n.picFull`
+
+- **en** (source, Claude's): Full-page pictures at 300 ppi
+- **es** Español: `Imágenes a página completa a 300 ppp`
+- **fr** Français: `Images pleine page à 300 ppp`
+- **de** Deutsch: `Ganzseitige Bilder mit 300 ppi`
+- **it** Italiano: `Immagini a piena pagina a 300 ppi`
+- **pt** Português: `Imagens de página inteira a 300 ppp`
+- **nl** Nederlands: `Paginavullende afbeeldingen op 300 ppi`
+- **pl** Polski: `Obrazy całostronicowe w 300 ppi`
+- **ru** Русский: `Полностраничные изображения при 300 ppi`
+- **tr** Türkçe: `300 ppi'de tam sayfa resimler`
+- **ar** العربية: `الصور بملء الصفحة بدقة 300 ppi`
+- **hi** हिन्दी: `300 ppi पर पूरे पेज की तस्वीरें`
+- **mr** मराठी: `300 ppi वर पूर्ण पानाची चित्रे`
+- **ja** 日本語: `300 ppi での全面画像`
+- **zh-Hans** 简体中文: `300 ppi 下的整页图片`
+
+### `store.ebk.n.picSmall`
+
+- **en** (source, Claude's): Small photos
+- **es** Español: `Fotos pequeñas`
+- **fr** Français: `Petites photos`
+- **de** Deutsch: `Kleine Fotos`
+- **it** Italiano: `Foto piccole`
+- **pt** Português: `Fotografias pequenas`
+- **nl** Nederlands: `Kleine foto’s`
+- **pl** Polski: `Małe zdjęcia`
+- **ru** Русский: `Маленькие фотографии`
+- **tr** Türkçe: `Küçük fotoğraflar`
+- **ar** العربية: `صور فوتوغرافية صغيرة`
+- **hi** हिन्दी: `छोटी फ़ोटो`
+- **mr** मराठी: `लहान फोटो`
+- **ja** 日本語: `小さな写真`
+- **zh-Hans** 简体中文: `小照片`
+
+### `store.ebk.n.altLen`
+
+- **en** (source, Claude's): Length of picture descriptions
+- **es** Español: `Longitud de las descripciones de imagen`
+- **fr** Français: `Longueur des descriptions d’image`
+- **de** Deutsch: `Länge der Bildbeschreibungen`
+- **it** Italiano: `Lunghezza delle descrizioni delle immagini`
+- **pt** Português: `Comprimento das descrições de imagem`
+- **nl** Nederlands: `Lengte van afbeeldingsbeschrijvingen`
+- **pl** Polski: `Długość opisów obrazów`
+- **ru** Русский: `Длина описаний изображений`
+- **tr** Türkçe: `Resim açıklamalarının uzunluğu`
+- **ar** العربية: `طول أوصاف الصور`
+- **hi** हिन्दी: `तस्वीरों के विवरण की लंबाई`
+- **mr** मराठी: `चित्रांच्या वर्णनांची लांबी`
+- **ja** 日本語: `画像の説明の長さ`
+- **zh-Hans** 简体中文: `图片描述的长度`
+
+### `store.ebk.n.logicalToc`
+
+- **en** (source, Claude's): Navigation table of contents
+- **es** Español: `Índice de navegación`
+- **fr** Français: `Table des matières de navigation`
+- **de** Deutsch: `Navigations-Inhaltsverzeichnis`
+- **it** Italiano: `Indice di navigazione`
+- **pt** Português: `Índice de navegação`
+- **nl** Nederlands: `Navigatie-inhoudsopgave`
+- **pl** Polski: `Nawigacyjny spis treści`
+- **ru** Русский: `Навигационное оглавление`
+- **tr** Türkçe: `Gezinme içindekiler tablosu`
+- **ar** العربية: `جدول محتويات التنقل`
+- **hi** हिन्दी: `नेविगेशन विषय-सूची`
+- **mr** मराठी: `नेव्हिगेशन अनुक्रमणिका`
+- **ja** 日本語: `ナビゲーション目次`
+- **zh-Hans** 简体中文: `导航目录`
+
+### `store.ebk.n.ncx`
+
+- **en** (source, Claude's): NCX table of contents
+- **es** Español: `Índice NCX`
+- **fr** Français: `Table des matières NCX`
+- **de** Deutsch: `NCX-Inhaltsverzeichnis`
+- **it** Italiano: `Indice NCX`
+- **pt** Português: `Índice NCX`
+- **nl** Nederlands: `NCX-inhoudsopgave`
+- **pl** Polski: `Spis treści NCX`
+- **ru** Русский: `Оглавление NCX`
+- **tr** Türkçe: `NCX içindekiler tablosu`
+- **ar** العربية: `جدول محتويات NCX`
+- **hi** हिन्दी: `NCX विषय-सूची`
+- **mr** मराठी: `NCX अनुक्रमणिका`
+- **ja** 日本語: `NCX 目次`
+- **zh-Hans** 简体中文: `NCX 目录`
+
+### `store.ebk.n.tocDepth`
+
+- **en** (source, Claude's): Contents nesting
+- **es** Español: `Niveles del índice`
+- **fr** Français: `Niveaux de la table des matières`
+- **de** Deutsch: `Ebenen des Inhaltsverzeichnisses`
+- **it** Italiano: `Livelli dell'indice`
+- **pt** Português: `Níveis do índice`
+- **nl** Nederlands: `Niveaus van de inhoudsopgave`
+- **pl** Polski: `Poziomy spisu treści`
+- **ru** Русский: `Уровни оглавления`
+- **tr** Türkçe: `İçindekiler düzeyleri`
+- **ar** العربية: `مستويات جدول المحتويات`
+- **hi** हिन्दी: `विषय-सूची के स्तर`
+- **mr** मराठी: `अनुक्रमणिकेचे स्तर`
+- **ja** 日本語: `目次の階層`
+- **zh-Hans** 简体中文: `目录层级`
+
+### `store.ebk.n.htmlToc`
+
+- **en** (source, Claude's): Contents page
+- **es** Español: `Página de índice`
+- **fr** Français: `Page de table des matières`
+- **de** Deutsch: `Inhaltsseite`
+- **it** Italiano: `Pagina dell'indice`
+- **pt** Português: `Página de índice`
+- **nl** Nederlands: `Inhoudspagina`
+- **pl** Polski: `Strona spisu treści`
+- **ru** Русский: `Страница содержания`
+- **tr** Türkçe: `İçindekiler sayfası`
+- **ar** العربية: `صفحة المحتويات`
+- **hi** हिन्दी: `विषय-सूची पेज`
+- **mr** मराठी: `अनुक्रमणिका पान`
+- **ja** 日本語: `目次ページ`
+- **zh-Hans** 简体中文: `目录页`
+
+### `store.ebk.n.tocFront`
+
+- **en** (source, Claude's): Contents page near the start
+- **es** Español: `Página de índice cerca del principio`
+- **fr** Français: `Table des matières près du début`
+- **de** Deutsch: `Inhaltsseite nahe am Anfang`
+- **it** Italiano: `Indice vicino all'inizio`
+- **pt** Português: `Página de índice perto do início`
+- **nl** Nederlands: `Inhoudspagina vooraan`
+- **pl** Polski: `Spis treści blisko początku`
+- **ru** Русский: `Содержание ближе к началу`
+- **tr** Türkçe: `Başa yakın içindekiler sayfası`
+- **ar** العربية: `صفحة المحتويات قرب البداية`
+- **hi** हिन्दी: `शुरुआत के पास विषय-सूची पेज`
+- **mr** मराठी: `सुरुवातीजवळ अनुक्रमणिका पान`
+- **ja** 日本語: `冒頭近くの目次ページ`
+- **zh-Hans** 简体中文: `靠近开头的目录页`
+
+### `store.ebk.n.tocEntries`
+
+- **en** (source, Claude's): Contents entries
+- **es** Español: `Entradas del índice`
+- **fr** Français: `Entrées de la table des matières`
+- **de** Deutsch: `Einträge im Inhalt`
+- **it** Italiano: `Voci dell'indice`
+- **pt** Português: `Entradas do índice`
+- **nl** Nederlands: `Items in de inhoud`
+- **pl** Polski: `Pozycje spisu treści`
+- **ru** Русский: `Пункты содержания`
+- **tr** Türkçe: `İçindekiler girdileri`
+- **ar** العربية: `مداخل المحتويات`
+- **hi** हिन्दी: `विषय-सूची की प्रविष्टियाँ`
+- **mr** मराठी: `अनुक्रमणिकेतील नोंदी`
+- **ja** 日本語: `目次の項目`
+- **zh-Hans** 简体中文: `目录条目`
+
+### `store.ebk.n.tocSeparate`
+
+- **en** (source, Claude's): Navigation kept apart from the Contents page
+- **es** Español: `Navegación separada de la página de índice`
+- **fr** Français: `Navigation séparée de la page de table des matières`
+- **de** Deutsch: `Navigation getrennt von der Inhaltsseite`
+- **it** Italiano: `Navigazione separata dalla pagina dell'indice`
+- **pt** Português: `Navegação separada da página de índice`
+- **nl** Nederlands: `Navigatie apart van de inhoudspagina`
+- **pl** Polski: `Nawigacja oddzielona od strony spisu treści`
+- **ru** Русский: `Навигация отдельно от страницы содержания`
+- **tr** Türkçe: `Gezinmenin içindekiler sayfasından ayrı tutulması`
+- **ar** العربية: `التنقل منفصل عن صفحة المحتويات`
+- **hi** हिन्दी: `नेविगेशन विषय-सूची पेज से अलग`
+- **mr** मराठी: `नेव्हिगेशन अनुक्रमणिका पानापासून वेगळे`
+- **ja** 日本語: `目次ページと分けたナビゲーション`
+- **zh-Hans** 简体中文: `导航与目录页分开`
+
+### `store.ebk.n.tocHidden`
+
+- **en** (source, Claude's): Hidden parts of the Contents page
+- **es** Español: `Partes ocultas de la página de índice`
+- **fr** Français: `Parties masquées de la page de table des matières`
+- **de** Deutsch: `Verborgene Teile der Inhaltsseite`
+- **it** Italiano: `Parti nascoste della pagina dell'indice`
+- **pt** Português: `Partes ocultas da página de índice`
+- **nl** Nederlands: `Verborgen delen van de inhoudspagina`
+- **pl** Polski: `Ukryte części strony spisu treści`
+- **ru** Русский: `Скрытые части страницы содержания`
+- **tr** Türkçe: `İçindekiler sayfasının gizli bölümleri`
+- **ar** العربية: `أجزاء مخفية من صفحة المحتويات`
+- **hi** हिन्दी: `विषय-सूची पेज के छिपे हिस्से`
+- **mr** मराठी: `अनुक्रमणिका पानाचे लपवलेले भाग`
+- **ja** 日本語: `目次ページの非表示部分`
+- **zh-Hans** 简体中文: `目录页中被隐藏的部分`
+
+### `store.ebk.n.navName`
+
+- **en** (source, Claude's): Navigation file name
+- **es** Español: `Nombre del archivo de navegación`
+- **fr** Français: `Nom du fichier de navigation`
+- **de** Deutsch: `Name der Navigationsdatei`
+- **it** Italiano: `Nome del file di navigazione`
+- **pt** Português: `Nome do ficheiro de navegação`
+- **nl** Nederlands: `Naam van het navigatiebestand`
+- **pl** Polski: `Nazwa pliku nawigacji`
+- **ru** Русский: `Имя файла навигации`
+- **tr** Türkçe: `Gezinme dosyasının adı`
+- **ar** العربية: `اسم ملف التنقل`
+- **hi** हिन्दी: `नेविगेशन फ़ाइल का नाम`
+- **mr** मराठी: `नेव्हिगेशन फाइलचे नाव`
+- **ja** 日本語: `ナビゲーションファイルの名前`
+- **zh-Hans** 简体中文: `导航文件名`
+
+### `store.ebk.n.bodyDefaults`
+
+- **en** (source, Claude's): Body text size and line height
+- **es** Español: `Tamaño e interlineado del texto principal`
+- **fr** Français: `Taille et interligne du texte courant`
+- **de** Deutsch: `Größe und Zeilenabstand des Fließtexts`
+- **it** Italiano: `Corpo e interlinea del testo`
+- **pt** Português: `Tamanho e entrelinha do texto principal`
+- **nl** Nederlands: `Grootte en regelafstand van de lopende tekst`
+- **pl** Polski: `Rozmiar i interlinia tekstu głównego`
+- **ru** Русский: `Кегль и интерлиньяж основного текста`
+- **tr** Türkçe: `Gövde metninin boyutu ve satır aralığı`
+- **ar** العربية: `حجم النص الأساسي وتباعد أسطره`
+- **hi** हिन्दी: `मुख्य टेक्स्ट का साइज़ और लाइन-स्पेसिंग`
+- **mr** मराठी: `मुख्य मजकुराचा आकार आणि ओळींमधले अंतर`
+- **ja** 日本語: `本文の文字サイズと行間`
+- **zh-Hans** 简体中文: `正文字号和行距`
+
+### `store.ebk.n.bodyColour`
+
+- **en** (source, Claude's): Body text colour
+- **es** Español: `Color del texto principal`
+- **fr** Français: `Couleur du texte courant`
+- **de** Deutsch: `Farbe des Fließtexts`
+- **it** Italiano: `Colore del testo`
+- **pt** Português: `Cor do texto principal`
+- **nl** Nederlands: `Kleur van de lopende tekst`
+- **pl** Polski: `Kolor tekstu głównego`
+- **ru** Русский: `Цвет основного текста`
+- **tr** Türkçe: `Gövde metninin rengi`
+- **ar** العربية: `لون النص الأساسي`
+- **hi** हिन्दी: `मुख्य टेक्स्ट का रंग`
+- **mr** मराठी: `मुख्य मजकुराचा रंग`
+- **ja** 日本語: `本文の文字色`
+- **zh-Hans** 简体中文: `正文颜色`
+
+### `store.ebk.n.greys`
+
+- **en** (source, Claude's): Grey text
+- **es** Español: `Texto gris`
+- **fr** Français: `Texte gris`
+- **de** Deutsch: `Grauer Text`
+- **it** Italiano: `Testo grigio`
+- **pt** Português: `Texto cinzento`
+- **nl** Nederlands: `Grijze tekst`
+- **pl** Polski: `Szary tekst`
+- **ru** Русский: `Серый текст`
+- **tr** Türkçe: `Gri metin`
+- **ar** العربية: `النص الرمادي`
+- **hi** हिन्दी: `धूसर टेक्स्ट`
+- **mr** मराठी: `करडा मजकूर`
+- **ja** 日本語: `グレーの文字`
+- **zh-Hans** 简体中文: `灰色文字`
+
+### `store.ebk.n.align`
+
+- **en** (source, Claude's): Text alignment
+- **es** Español: `Alineación del texto`
+- **fr** Français: `Alignement du texte`
+- **de** Deutsch: `Textausrichtung`
+- **it** Italiano: `Allineamento del testo`
+- **pt** Português: `Alinhamento do texto`
+- **nl** Nederlands: `Tekstuitlijning`
+- **pl** Polski: `Wyrównanie tekstu`
+- **ru** Русский: `Выравнивание текста`
+- **tr** Türkçe: `Metin hizalaması`
+- **ar** العربية: `محاذاة النص`
+- **hi** हिन्दी: `टेक्स्ट का अलाइनमेंट`
+- **mr** मराठी: `मजकुराची मांडणी`
+- **ja** 日本語: `文字揃え`
+- **zh-Hans** 简体中文: `文字对齐`
+
+### `store.ebk.n.units`
+
+- **en** (source, Claude's): Fixed sizes and side margins
+- **es** Español: `Tamaños fijos y márgenes laterales`
+- **fr** Français: `Tailles fixes et marges latérales`
+- **de** Deutsch: `Feste Größen und seitliche Ränder`
+- **it** Italiano: `Misure fisse e margini laterali`
+- **pt** Português: `Tamanhos fixos e margens laterais`
+- **nl** Nederlands: `Vaste maten en zijmarges`
+- **pl** Polski: `Stałe rozmiary i marginesy boczne`
+- **ru** Русский: `Фиксированные размеры и боковые поля`
+- **tr** Türkçe: `Sabit boyutlar ve yan kenar boşlukları`
+- **ar** العربية: `المقاسات الثابتة والهوامش الجانبية`
+- **hi** हिन्दी: `तय साइज़ और बगल के हाशिए`
+- **mr** मराठी: `ठरावीक आकार आणि बाजूचे समास`
+- **ja** 日本語: `固定サイズと左右の余白`
+- **zh-Hans** 简体中文: `固定尺寸和左右边距`
+
+### `store.ebk.n.negative`
+
+- **en** (source, Claude's): Negative values
+- **es** Español: `Valores negativos`
+- **fr** Français: `Valeurs négatives`
+- **de** Deutsch: `Negative Werte`
+- **it** Italiano: `Valori negativi`
+- **pt** Português: `Valores negativos`
+- **nl** Nederlands: `Negatieve waarden`
+- **pl** Polski: `Wartości ujemne`
+- **ru** Русский: `Отрицательные значения`
+- **tr** Türkçe: `Negatif değerler`
+- **ar** العربية: `القيم السالبة`
+- **hi** हिन्दी: `ऋणात्मक मान`
+- **mr** मराठी: `ऋण मूल्ये`
+- **ja** 日本語: `負の値`
+- **zh-Hans** 简体中文: `负值`
+
+### `store.ebk.n.position`
+
+- **en** (source, Claude's): Positioning and columns
+- **es** Español: `Posicionamiento y columnas`
+- **fr** Français: `Positionnement et colonnes`
+- **de** Deutsch: `Positionierung und Spalten`
+- **it** Italiano: `Posizionamento e colonne`
+- **pt** Português: `Posicionamento e colunas`
+- **nl** Nederlands: `Positionering en kolommen`
+- **pl** Polski: `Pozycjonowanie i kolumny`
+- **ru** Русский: `Позиционирование и колонки`
+- **tr** Türkçe: `Konumlandırma ve sütunlar`
+- **ar** العربية: `تحديد المواضع والأعمدة`
+- **hi** हिन्दी: `पोज़िशनिंग और कॉलम`
+- **mr** मराठी: `पोझिशनिंग आणि स्तंभ`
+- **ja** 日本語: `位置指定と段組み`
+- **zh-Hans** 简体中文: `定位和分栏`
+
+### `store.ebk.n.gradient`
+
+- **en** (source, Claude's): Gradient backgrounds
+- **es** Español: `Fondos con degradado`
+- **fr** Français: `Fonds en dégradé`
+- **de** Deutsch: `Hintergründe mit Verlauf`
+- **it** Italiano: `Sfondi sfumati`
+- **pt** Português: `Fundos em degradê`
+- **nl** Nederlands: `Achtergronden met verloop`
+- **pl** Polski: `Tła z gradientem`
+- **ru** Русский: `Фоны с градиентом`
+- **tr** Türkçe: `Geçişli arka planlar`
+- **ar** العربية: `خلفيات متدرجة`
+- **hi** हिन्दी: `ग्रेडिएंट पृष्ठभूमि`
+- **mr** मराठी: `ग्रेडियंट पार्श्वभूमी`
+- **ja** 日本語: `グラデーションの背景`
+- **zh-Hans** 简体中文: `渐变背景`
+
+### `store.ebk.n.cssUnsupported`
+
+- **en** (source, Claude's): Styles Kindle doesn't support
+- **es** Español: `Estilos que Kindle no admite`
+- **fr** Français: `Styles que Kindle ne prend pas en charge`
+- **de** Deutsch: `Stile, die Kindle nicht unterstützt`
+- **it** Italiano: `Stili che Kindle non supporta`
+- **pt** Português: `Estilos que o Kindle não suporta`
+- **nl** Nederlands: `Stijlen die Kindle niet ondersteunt`
+- **pl** Polski: `Style, których Kindle nie obsługuje`
+- **ru** Русский: `Стили, которые Kindle не поддерживает`
+- **tr** Türkçe: `Kindle'ın desteklemediği stiller`
+- **ar** العربية: `أنماط لا يدعمها Kindle`
+- **hi** हिन्दी: `Kindle में न चलने वाली स्टाइल`
+- **mr** मराठी: `Kindle मध्ये न चालणाऱ्या स्टाइल`
+- **ja** 日本語: `Kindle 非対応のスタイル`
+- **zh-Hans** 简体中文: `Kindle 不支持的样式`
+
+### `store.ebk.n.fonts`
+
+- **en** (source, Claude's): Embedded fonts
+- **es** Español: `Fuentes incrustadas`
+- **fr** Français: `Polices incorporées`
+- **de** Deutsch: `Eingebettete Schriften`
+- **it** Italiano: `Font incorporati`
+- **pt** Português: `Tipos de letra incorporados`
+- **nl** Nederlands: `Ingesloten lettertypen`
+- **pl** Polski: `Osadzone fonty`
+- **ru** Русский: `Встроенные шрифты`
+- **tr** Türkçe: `Gömülü yazı tipleri`
+- **ar** العربية: `الخطوط المضمّنة`
+- **hi** हिन्दी: `एम्बेड किए फ़ॉन्ट`
+- **mr** मराठी: `एम्बेड केलेले फॉन्ट`
+- **ja** 日本語: `埋め込みフォント`
+- **zh-Hans** 简体中文: `嵌入字体`
+
+### `store.ebk.n.bodyStyle`
+
+- **en** (source, Claude's): Body text bold, italic, underlined or linked
+- **es** Español: `Texto principal en negrita, cursiva, subrayado o enlazado`
+- **fr** Français: `Texte courant en gras, italique, souligné ou en lien`
+- **de** Deutsch: `Fließtext fett, kursiv, unterstrichen oder verlinkt`
+- **it** Italiano: `Testo in grassetto, corsivo, sottolineato o con link`
+- **pt** Português: `Texto principal a negrito, itálico, sublinhado ou em ligação`
+- **nl** Nederlands: `Lopende tekst vet, cursief, onderstreept of gelinkt`
+- **pl** Polski: `Tekst główny pogrubiony, kursywą, podkreślony lub jako link`
+- **ru** Русский: `Основной текст жирным, курсивом, подчёркнутый или ссылкой`
+- **tr** Türkçe: `Kalın, italik, altı çizili ya da bağlantılı gövde metni`
+- **ar** العربية: `نص أساسي عريض أو مائل أو مسطّر أو رابط`
+- **hi** हिन्दी: `बोल्ड, इटैलिक, रेखांकित या लिंक वाला मुख्य टेक्स्ट`
+- **mr** मराठी: `ठळक, तिरका, अधोरेखित किंवा लिंक असलेला मुख्य मजकूर`
+- **ja** 日本語: `太字・斜体・下線・リンクの本文`
+- **zh-Hans** 简体中文: `加粗、斜体、下划线或链接的正文`
+
+### `store.ebk.n.pageNums`
+
+- **en** (source, Claude's): Page numbers in the text
+- **es** Español: `Números de página en el texto`
+- **fr** Français: `Numéros de page dans le texte`
+- **de** Deutsch: `Seitenzahlen im Text`
+- **it** Italiano: `Numeri di pagina nel testo`
+- **pt** Português: `Números de página no texto`
+- **nl** Nederlands: `Paginanummers in de tekst`
+- **pl** Polski: `Numery stron w tekście`
+- **ru** Русский: `Номера страниц в тексте`
+- **tr** Türkçe: `Metindeki sayfa numaraları`
+- **ar** العربية: `أرقام صفحات داخل النص`
+- **hi** हिन्दी: `टेक्स्ट में पेज नंबर`
+- **mr** मराठी: `मजकुरात पान क्रमांक`
+- **ja** 日本語: `本文中のページ番号`
+- **zh-Hans** 简体中文: `正文中的页码`
+
+### `store.ebk.n.dupes`
+
+- **en** (source, Claude's): Repeated text
+- **es** Español: `Texto repetido`
+- **fr** Français: `Texte répété`
+- **de** Deutsch: `Wiederholter Text`
+- **it** Italiano: `Testo ripetuto`
+- **pt** Português: `Texto repetido`
+- **nl** Nederlands: `Herhaalde tekst`
+- **pl** Polski: `Powtórzony tekst`
+- **ru** Русский: `Повторяющийся текст`
+- **tr** Türkçe: `Yinelenen metin`
+- **ar** العربية: `نص مكرر`
+- **hi** हिन्दी: `दोहराया गया टेक्स्ट`
+- **mr** मराठी: `पुन्हा आलेला मजकूर`
+- **ja** 日本語: `繰り返されたテキスト`
+- **zh-Hans** 简体中文: `重复的文字`
+
+### `store.ebk.n.stray`
+
+- **en** (source, Claude's): Stray characters
+- **es** Español: `Caracteres sueltos`
+- **fr** Français: `Caractères parasites`
+- **de** Deutsch: `Störende Zeichen`
+- **it** Italiano: `Caratteri spuri`
+- **pt** Português: `Caracteres soltos`
+- **nl** Nederlands: `Losse tekens`
+- **pl** Polski: `Zbędne znaki`
+- **ru** Русский: `Лишние символы`
+- **tr** Türkçe: `Fazladan karakterler`
+- **ar** العربية: `محارف شاردة`
+- **hi** हिन्दी: `भटके अक्षर`
+- **mr** मराठी: `भरकटलेली अक्षरे`
+- **ja** 日本語: `紛れ込んだ文字`
+- **zh-Hans** 简体中文: `多余字符`
+
+### `store.ebk.n.blankLines`
+
+- **en** (source, Claude's): Blank lines as page breaks
+- **es** Español: `Líneas en blanco como saltos de página`
+- **fr** Français: `Lignes vides en guise de saut de page`
+- **de** Deutsch: `Leerzeilen als Seitenumbruch`
+- **it** Italiano: `Righe vuote come interruzioni di pagina`
+- **pt** Português: `Linhas em branco como quebras de página`
+- **nl** Nederlands: `Lege regels als pagina-einde`
+- **pl** Polski: `Puste wiersze jako podział strony`
+- **ru** Русский: `Пустые строки вместо разрыва страницы`
+- **tr** Türkçe: `Sayfa sonu yerine boş satırlar`
+- **ar** العربية: `أسطر فارغة بدل فواصل الصفحات`
+- **hi** हिन्दी: `पेज ब्रेक की जगह ख़ाली लाइनें`
+- **mr** मराठी: `पान बदलाऐवजी रिकाम्या ओळी`
+- **ja** 日本語: `改ページ代わりの空行`
+- **zh-Hans** 简体中文: `用空行代替分页`
+
+### `store.ebk.n.tabs`
+
+- **en** (source, Claude's): Tab characters
+- **es** Español: `Tabulaciones`
+- **fr** Français: `Tabulations`
+- **de** Deutsch: `Tabulatorzeichen`
+- **it** Italiano: `Caratteri di tabulazione`
+- **pt** Português: `Tabulações`
+- **nl** Nederlands: `Tabtekens`
+- **pl** Polski: `Znaki tabulacji`
+- **ru** Русский: `Символы табуляции`
+- **tr** Türkçe: `Sekme karakterleri`
+- **ar** العربية: `محارف الجدولة`
+- **hi** हिन्दी: `टैब अक्षर`
+- **mr** मराठी: `टॅब अक्षरे`
+- **ja** 日本語: `タブ文字`
+- **zh-Hans** 简体中文: `制表符`
+
+### `store.ebk.n.headings`
+
+- **en** (source, Claude's): Chapter headings
+- **es** Español: `Encabezados de capítulo`
+- **fr** Français: `Titres de chapitre`
+- **de** Deutsch: `Kapitelüberschriften`
+- **it** Italiano: `Titoli dei capitoli`
+- **pt** Português: `Títulos de capítulo`
+- **nl** Nederlands: `Hoofdstuktitels`
+- **pl** Polski: `Tytuły rozdziałów`
+- **ru** Русский: `Заголовки глав`
+- **tr** Türkçe: `Bölüm başlıkları`
+- **ar** العربية: `عناوين الفصول`
+- **hi** हिन्दी: `अध्याय शीर्षक`
+- **mr** मराठी: `प्रकरणांची शीर्षके`
+- **ja** 日本語: `章見出し`
+- **zh-Hans** 简体中文: `章节标题`
+
+### `store.ebk.n.noteLinks`
+
+- **en** (source, Claude's): Footnotes linked both ways
+- **es** Español: `Notas enlazadas en ambos sentidos`
+- **fr** Français: `Notes liées dans les deux sens`
+- **de** Deutsch: `Fußnoten in beide Richtungen verlinkt`
+- **it** Italiano: `Note collegate in entrambi i sensi`
+- **pt** Português: `Notas ligadas nos dois sentidos`
+- **nl** Nederlands: `Voetnoten in beide richtingen gelinkt`
+- **pl** Polski: `Przypisy połączone w obie strony`
+- **ru** Русский: `Сноски со ссылками в обе стороны`
+- **tr** Türkçe: `İki yönlü bağlı dipnotlar`
+- **ar** العربية: `حواشٍ مرتبطة في الاتجاهين`
+- **hi** हिन्दी: `दोनों ओर से जुड़े फ़ुटनोट`
+- **mr** मराठी: `दोन्ही बाजूंनी जोडलेल्या तळटीपा`
+- **ja** 日本語: `双方向にリンクした脚注`
+- **zh-Hans** 简体中文: `双向链接的脚注`
+
+### `store.ebk.n.twoWay`
+
+- **en** (source, Claude's): Two-way links that aren't footnotes
+- **es** Español: `Enlaces de ida y vuelta que no son notas`
+- **fr** Français: `Liens aller-retour qui ne sont pas des notes`
+- **de** Deutsch: `Wechselseitige Links, die keine Fußnoten sind`
+- **it** Italiano: `Link di andata e ritorno che non sono note`
+- **pt** Português: `Ligações de ida e volta que não são notas`
+- **nl** Nederlands: `Wederzijdse links die geen voetnoten zijn`
+- **pl** Polski: `Linki w obie strony, które nie są przypisami`
+- **ru** Русский: `Двусторонние ссылки, которые не сноски`
+- **tr** Türkçe: `Dipnot olmayan iki yönlü bağlantılar`
+- **ar** العربية: `روابط في الاتجاهين ليست حواشي`
+- **hi** हिन्दी: `फ़ुटनोट न होते हुए दोनों ओर के लिंक`
+- **mr** मराठी: `तळटीप नसलेल्या दोन्ही बाजूंच्या लिंक`
+- **ja** 日本語: `脚注以外の双方向リンク`
+- **zh-Hans** 简体中文: `不是脚注的双向链接`
+
+### `store.ebk.n.linkText`
+
+- **en** (source, Claude's): Link wording
+- **es** Español: `Texto de los enlaces`
+- **fr** Français: `Libellé des liens`
+- **de** Deutsch: `Linktext`
+- **it** Italiano: `Testo dei link`
+- **pt** Português: `Texto das ligações`
+- **nl** Nederlands: `Linktekst`
+- **pl** Polski: `Tekst linków`
+- **ru** Русский: `Текст ссылок`
+- **tr** Türkçe: `Bağlantı metni`
+- **ar** العربية: `صياغة الروابط`
+- **hi** हिन्दी: `लिंक के शब्द`
+- **mr** मराठी: `लिंकचे शब्द`
+- **ja** 日本語: `リンクの文言`
+- **zh-Hans** 简体中文: `链接文字`
+
+### `store.ebk.n.storeLinks`
+
+- **en** (source, Claude's): Links to other stores
+- **es** Español: `Enlaces a otras tiendas`
+- **fr** Français: `Liens vers d’autres boutiques`
+- **de** Deutsch: `Links zu anderen Shops`
+- **it** Italiano: `Link ad altri store`
+- **pt** Português: `Ligações para outras lojas`
+- **nl** Nederlands: `Links naar andere winkels`
+- **pl** Polski: `Linki do innych sklepów`
+- **ru** Русский: `Ссылки на другие магазины`
+- **tr** Türkçe: `Başka mağazalara bağlantılar`
+- **ar** العربية: `روابط إلى متاجر أخرى`
+- **hi** हिन्दी: `दूसरे स्टोरों के लिंक`
+- **mr** मराठी: `इतर स्टोअरच्या लिंक`
+- **ja** 日本語: `他ストアへのリンク`
+- **zh-Hans** 简体中文: `指向其他商店的链接`
+
+### `store.ebk.n.refs`
+
+- **en** (source, Claude's): Links and file references
+- **es** Español: `Enlaces y referencias a archivos`
+- **fr** Français: `Liens et références de fichiers`
+- **de** Deutsch: `Links und Dateiverweise`
+- **it** Italiano: `Link e riferimenti ai file`
+- **pt** Português: `Ligações e referências a ficheiros`
+- **nl** Nederlands: `Links en bestandsverwijzingen`
+- **pl** Polski: `Linki i odwołania do plików`
+- **ru** Русский: `Ссылки и ссылки на файлы`
+- **tr** Türkçe: `Bağlantılar ve dosya başvuruları`
+- **ar** العربية: `الروابط والإحالات إلى الملفات`
+- **hi** हिन्दी: `लिंक और फ़ाइल संदर्भ`
+- **mr** मराठी: `लिंक आणि फाइल संदर्भ`
+- **ja** 日本語: `リンクとファイル参照`
+- **zh-Hans** 简体中文: `链接和文件引用`
+
+### `store.ebk.n.fileMatch`
+
+- **en** (source, Claude's): File matches your book's details
+- **es** Español: `El archivo coincide con los datos del libro`
+- **fr** Français: `Le fichier correspond aux informations du livre`
+- **de** Deutsch: `Datei passt zu den Angaben des Buchs`
+- **it** Italiano: `Il file corrisponde ai dati del libro`
+- **pt** Português: `O ficheiro coincide com os dados do livro`
+- **nl** Nederlands: `Bestand klopt met de gegevens van het boek`
+- **pl** Polski: `Plik zgadza się z danymi książki`
+- **ru** Русский: `Файл совпадает с данными книги`
+- **tr** Türkçe: `Dosya kitabın bilgileriyle uyuşuyor`
+- **ar** العربية: `الملف يطابق بيانات كتابك`
+- **hi** हिन्दी: `फ़ाइल किताब की जानकारी से मेल खाती है`
+- **mr** मराठी: `फाइल पुस्तकाच्या माहितीशी जुळते`
+- **ja** 日本語: `ファイルと本の情報の一致`
+- **zh-Hans** 简体中文: `文件与本书信息一致`
+
+### `store.ebk.n.a11y`
+
+- **en** (source, Claude's): Accessibility
+- **es** Español: `Accesibilidad`
+- **fr** Français: `Accessibilité`
+- **de** Deutsch: `Barrierefreiheit`
+- **it** Italiano: `Accessibilità`
+- **pt** Português: `Acessibilidade`
+- **nl** Nederlands: `Toegankelijkheid`
+- **pl** Polski: `Dostępność`
+- **ru** Русский: `Доступность`
+- **tr** Türkçe: `Erişilebilirlik`
+- **ar** العربية: `إمكانية الوصول`
+- **hi** हिन्दी: `सुलभता`
+- **mr** मराठी: `सुलभता`
+- **ja** 日本語: `アクセシビリティ`
+- **zh-Hans** 简体中文: `无障碍`
+
+### `store.ebk.f.epub`
+
+- **en** (source, Claude's): This package doesn't open the way an EPUB must: its first file must be the mimetype, and its package document must be readable.
+- **es** Español: `Este paquete no se abre como debe un EPUB: su primer archivo debe ser el mimetype y su documento de paquete debe poder leerse.`
+- **fr** Français: `Ce paquet ne s’ouvre pas comme doit le faire un EPUB : son premier fichier doit être le mimetype, et son document de paquet doit être lisible.`
+- **de** Deutsch: `Dieses Paket öffnet sich nicht so, wie ein EPUB es muss: Seine erste Datei muss mimetype sein, und sein Paketdokument muss lesbar sein.`
+- **it** Italiano: `Questo pacchetto non si apre come deve un EPUB: il primo file deve essere il mimetype e il documento del pacchetto deve essere leggibile.`
+- **pt** Português: `Este pacote não abre como um EPUB tem de abrir: o primeiro ficheiro tem de ser o mimetype e o documento do pacote tem de ser legível.`
+- **nl** Nederlands: `Dit pakket opent niet zoals een EPUB moet: het eerste bestand moet mimetype zijn en het pakketdocument moet leesbaar zijn.`
+- **pl** Polski: `Ten pakiet nie otwiera się tak, jak musi EPUB: pierwszym plikiem musi być mimetype, a dokument pakietu musi być czytelny.`
+- **ru** Русский: `Этот пакет открывается не так, как должен EPUB: первым файлом должен быть mimetype, а документ пакета должен читаться.`
+- **tr** Türkçe: `Bu paket bir EPUB'ın açılması gerektiği gibi açılmıyor: ilk dosyası mimetype olmalı ve paket belgesi okunabilmeli.`
+- **ar** العربية: `هذه الحزمة لا تُفتح كما يجب أن يُفتح ملف EPUB: يجب أن يكون أول ملف فيها mimetype، وأن تكون وثيقة الحزمة مقروءة.`
+- **hi** हिन्दी: `यह पैकेज वैसे नहीं खुलता जैसे EPUB को खुलना चाहिए: इसकी पहली फ़ाइल mimetype होनी चाहिए, और इसका पैकेज दस्तावेज़ पढ़ा जा सकना चाहिए।`
+- **mr** मराठी: `हे पॅकेज EPUB ने जसे उघडायला हवे तसे उघडत नाही: त्याची पहिली फाइल mimetype असायला हवी, आणि त्याचा पॅकेज दस्तऐवज वाचता यायला हवा.`
+- **ja** 日本語: `このパッケージは EPUB として正しく開けません。最初のファイルは mimetype であり、パッケージ文書が読める必要があります。`
+- **zh-Hans** 简体中文: `这个包无法像 EPUB 那样打开：第一个文件必须是 mimetype，包文档必须可读。`
+
+### `store.ebk.f.mobi`
+
+- **en** (source, Claude's): Beuk makes EPUB files, not MOBI.
+- **es** Español: `Beuk crea archivos EPUB, no MOBI.`
+- **fr** Français: `Beuk produit des fichiers EPUB, pas MOBI.`
+- **de** Deutsch: `Beuk erstellt EPUB-Dateien, keine MOBI-Dateien.`
+- **it** Italiano: `Beuk crea file EPUB, non MOBI.`
+- **pt** Português: `O Beuk faz ficheiros EPUB, não MOBI.`
+- **nl** Nederlands: `Beuk maakt EPUB-bestanden, geen MOBI.`
+- **pl** Polski: `Beuk tworzy pliki EPUB, nie MOBI.`
+- **ru** Русский: `Beuk делает файлы EPUB, а не MOBI.`
+- **tr** Türkçe: `Beuk MOBI değil, EPUB dosyaları üretir.`
+- **ar** العربية: `يصنع Beuk ملفات EPUB، لا MOBI.`
+- **hi** हिन्दी: `Beuk EPUB फ़ाइलें बनाता है, MOBI नहीं।`
+- **mr** मराठी: `Beuk EPUB फाइली बनवतो, MOBI नाही.`
+- **ja** 日本語: `Beuk が作るのは EPUB ファイルで、MOBI ではありません。`
+- **zh-Hans** 简体中文: `Beuk 生成的是 EPUB 文件，不是 MOBI。`
+
+### `store.ebk.f.size`
+
+- **en** (source, Claude's): The files in this EPUB come to {size} before compression; the limit is {max}.
+- **es** Español: `Los archivos de este EPUB suman {size} sin comprimir; el límite es {max}.`
+- **fr** Français: `Les fichiers de cet EPUB totalisent {size} avant compression ; la limite est de {max}.`
+- **de** Deutsch: `Die Dateien in diesem EPUB ergeben unkomprimiert {size}; die Grenze liegt bei {max}.`
+- **it** Italiano: `I file di questo EPUB arrivano a {size} non compressi; il limite è {max}.`
+- **pt** Português: `Os ficheiros deste EPUB somam {size} sem compressão; o limite é {max}.`
+- **nl** Nederlands: `De bestanden in deze EPUB komen ongecomprimeerd op {size}; de grens is {max}.`
+- **pl** Polski: `Pliki tego EPUB-a mają razem {size} przed kompresją; limit to {max}.`
+- **ru** Русский: `Файлы этого EPUB без сжатия занимают {size}; предел — {max}.`
+- **tr** Türkçe: `Bu EPUB'daki dosyalar sıkıştırılmadan {size} tutuyor; sınır {max}.`
+- **ar** العربية: `تبلغ ملفات هذا الـ EPUB {size} قبل الضغط؛ والحد {max}.`
+- **hi** हिन्दी: `इस EPUB की फ़ाइलें बिना कम्प्रेशन के {size} हैं; सीमा {max} है।`
+- **mr** मराठी: `या EPUB मधल्या फाइली दाबण्यापूर्वी {size} आहेत; मर्यादा {max} आहे.`
+- **ja** 日本語: `この EPUB のファイルは圧縮前で {size} です。上限は {max} です。`
+- **zh-Hans** 简体中文: `这个 EPUB 中的文件未压缩时共 {size}；上限为 {max}。`
+
+### `store.ebk.f.av`
+
+- **en** (source, Claude's): This EPUB carries {size} of audio and video; the limit is {max}.
+- **es** Español: `Este EPUB lleva {size} de audio y vídeo; el límite es {max}.`
+- **fr** Français: `Cet EPUB contient {size} d’audio et de vidéo ; la limite est de {max}.`
+- **de** Deutsch: `Dieses EPUB enthält {size} Audio und Video; die Grenze liegt bei {max}.`
+- **it** Italiano: `Questo EPUB contiene {size} di audio e video; il limite è {max}.`
+- **pt** Português: `Este EPUB leva {size} de áudio e vídeo; o limite é {max}.`
+- **nl** Nederlands: `Deze EPUB bevat {size} audio en video; de grens is {max}.`
+- **pl** Polski: `Ten EPUB zawiera {size} dźwięku i wideo; limit to {max}.`
+- **ru** Русский: `В этом EPUB {size} аудио и видео; предел — {max}.`
+- **tr** Türkçe: `Bu EPUB {size} ses ve video taşıyor; sınır {max}.`
+- **ar** العربية: `يحمل هذا الـ EPUB {size} من الصوت والفيديو؛ والحد {max}.`
+- **hi** हिन्दी: `इस EPUB में {size} ऑडियो और वीडियो है; सीमा {max} है।`
+- **mr** मराठी: `या EPUB मध्ये {size} ऑडिओ आणि व्हिडिओ आहे; मर्यादा {max} आहे.`
+- **ja** 日本語: `この EPUB には {size} の音声と動画が含まれています。上限は {max} です。`
+- **zh-Hans** 简体中文: `这个 EPUB 含有 {size} 的音频和视频；上限为 {max}。`
+
+### `store.ebk.f.htmlSize`
+
+- **en** (source, Claude's): These page files are {max} or larger: {list}.
+- **es** Español: `Estos archivos de página miden {max} o más: {list}.`
+- **fr** Français: `Ces fichiers de page font {max} ou plus : {list}.`
+- **de** Deutsch: `Diese Seitendateien sind {max} oder größer: {list}.`
+- **it** Italiano: `Questi file di pagina sono di {max} o più: {list}.`
+- **pt** Português: `Estes ficheiros de página têm {max} ou mais: {list}.`
+- **nl** Nederlands: `Deze paginabestanden zijn {max} of groter: {list}.`
+- **pl** Polski: `Te pliki stron mają {max} lub więcej: {list}.`
+- **ru** Русский: `Эти файлы страниц занимают {max} или больше: {list}.`
+- **tr** Türkçe: `Bu sayfa dosyaları {max} ya da daha büyük: {list}.`
+- **ar** العربية: `ملفات الصفحات هذه بحجم {max} أو أكبر: {list}.`
+- **hi** हिन्दी: `ये पेज फ़ाइलें {max} या उससे बड़ी हैं: {list}।`
+- **mr** मराठी: `या पान फाइली {max} किंवा त्याहून मोठ्या आहेत: {list}.`
+- **ja** 日本語: `次のページファイルは {max} 以上です：{list}。`
+- **zh-Hans** 简体中文: `以下页面文件达到 {max} 或更大：{list}。`
+
+### `store.ebk.f.htmlCount`
+
+- **en** (source, Claude's): This EPUB has {k} page (HTML) files; it must have fewer than {max}.
+- **es** Español: `Este EPUB tiene {k} archivos de página (HTML); debe tener menos de {max}.`
+- **fr** Français: `Cet EPUB compte {k} fichiers de page (HTML) ; il doit en avoir moins de {max}.`
+- **de** Deutsch: `Dieses EPUB hat {k} Seitendateien (HTML); es müssen weniger als {max} sein.`
+- **it** Italiano: `Questo EPUB ha {k} file di pagina (HTML); devono essere meno di {max}.`
+- **pt** Português: `Este EPUB tem {k} ficheiros de página (HTML); tem de ter menos de {max}.`
+- **nl** Nederlands: `Deze EPUB heeft {k} paginabestanden (HTML); dat moeten er minder dan {max} zijn.`
+- **pl** Polski: `Ten EPUB ma plików stron (HTML): {k}; musi ich mieć mniej niż {max}.`
+- **ru** Русский: `В этом EPUB файлов страниц (HTML): {k}; их должно быть меньше {max}.`
+- **tr** Türkçe: `Bu EPUB'da sayfa (HTML) dosyası sayısı: {k}; {max} değerinden az olmalı.`
+- **ar** العربية: `عدد ملفات الصفحات (HTML) في هذا الـ EPUB: {k}؛ ويجب أن يكون أقل من {max}.`
+- **hi** हिन्दी: `इस EPUB में पेज (HTML) फ़ाइलें: {k}; ये {max} से कम होनी चाहिए।`
+- **mr** मराठी: `या EPUB मध्ये पान (HTML) फाइली: {k}; त्या {max} पेक्षा कमी असायला हव्यात.`
+- **ja** 日本語: `この EPUB のページ（HTML）ファイル数：{k}。{max} 未満である必要があります。`
+- **zh-Hans** 简体中文: `这个 EPUB 的页面（HTML）文件数：{k}；必须少于 {max}。`
+
+### `store.ebk.f.foundIn`
+
+- **en** (source, Claude's): Found in: {list}.
+- **es** Español: `Encontrado en: {list}.`
+- **fr** Français: `Trouvé dans : {list}.`
+- **de** Deutsch: `Gefunden in: {list}.`
+- **it** Italiano: `Trovato in: {list}.`
+- **pt** Português: `Encontrado em: {list}.`
+- **nl** Nederlands: `Gevonden in: {list}.`
+- **pl** Polski: `Znaleziono w: {list}.`
+- **ru** Русский: `Найдено в: {list}.`
+- **tr** Türkçe: `Bulunduğu yer: {list}.`
+- **ar** العربية: `وُجد في: {list}.`
+- **hi** हिन्दी: `यहाँ मिला: {list}।`
+- **mr** मराठी: `इथे सापडले: {list}.`
+- **ja** 日本語: `見つかった場所：{list}。`
+- **zh-Hans** 简体中文: `所在位置：{list}。`
+
+### `store.ebk.f.coverPage`
+
+- **en** (source, Claude's): This EPUB has a cover page of its own ({file}) as well as the cover image.
+- **es** Español: `Este EPUB tiene una página de cubierta propia ({file}) además de la imagen de cubierta.`
+- **fr** Français: `Cet EPUB a sa propre page de couverture ({file}) en plus de l’image de couverture.`
+- **de** Deutsch: `Dieses EPUB hat neben dem Umschlagbild eine eigene Umschlagseite ({file}).`
+- **it** Italiano: `Questo EPUB ha una sua pagina di copertina ({file}) oltre all'immagine di copertina.`
+- **pt** Português: `Este EPUB tem uma página de capa própria ({file}) além da imagem de capa.`
+- **nl** Nederlands: `Deze EPUB heeft naast de omslagafbeelding een eigen omslagpagina ({file}).`
+- **pl** Polski: `Ten EPUB ma własną stronę okładki ({file}) oprócz obrazu okładki.`
+- **ru** Русский: `В этом EPUB есть собственная страница обложки ({file}) помимо изображения обложки.`
+- **tr** Türkçe: `Bu EPUB'da kapak resminin yanında kendine ait bir kapak sayfası ({file}) da var.`
+- **ar** العربية: `لهذا الـ EPUB صفحة غلاف خاصة ({file}) إلى جانب صورة الغلاف.`
+- **hi** हिन्दी: `इस EPUB में कवर तस्वीर के साथ अपना अलग कवर पेज ({file}) भी है।`
+- **mr** मराठी: `या EPUB मध्ये मुखपृष्ठ चित्राबरोबर स्वतःचे वेगळे मुखपृष्ठ पान ({file}) आहे.`
+- **ja** 日本語: `この EPUB には、カバー画像とは別に独自のカバーページ（{file}）があります。`
+- **zh-Hans** 简体中文: `这个 EPUB 除了封面图片外，还有一个单独的封面页（{file}）。`
+
+### `store.ebk.f.reflowable`
+
+- **en** (source, Claude's): This book is reflowable, so the fixed-layout rules don't apply.
+- **es** Español: `Este libro es de texto adaptable, así que las reglas de diseño fijo no se aplican.`
+- **fr** Français: `Ce livre est recomposable ; les règles de mise en page fixe ne s’appliquent donc pas.`
+- **de** Deutsch: `Dieses Buch hat umfließenden Text, daher gelten die Regeln für festes Layout nicht.`
+- **it** Italiano: `Questo libro è a testo adattabile, quindi le regole del layout fisso non si applicano.`
+- **pt** Português: `Este livro é de texto ajustável, por isso as regras de paginação fixa não se aplicam.`
+- **nl** Nederlands: `Dit boek heeft doorlopende tekst, dus de regels voor vaste opmaak gelden niet.`
+- **pl** Polski: `Ta książka ma tekst dopasowujący się do ekranu, więc zasady stałego układu jej nie dotyczą.`
+- **ru** Русский: `В этой книге текст перетекает, поэтому правила фиксированной вёрстки к ней не относятся.`
+- **tr** Türkçe: `Bu kitabın metni akışkan, bu yüzden sabit düzen kuralları geçerli değil.`
+- **ar** العربية: `نص هذا الكتاب متدفق، لذا لا تنطبق عليه قواعد التخطيط الثابت.`
+- **hi** हिन्दी: `यह किताब रीफ़्लो होने वाली है, इसलिए फ़िक्स्ड-लेआउट नियम लागू नहीं होते।`
+- **mr** मराठी: `हे पुस्तक रीफ्लो होणारे आहे, म्हणून फिक्स्ड-लेआउटचे नियम लागू होत नाहीत.`
+- **ja** 日本語: `この本はリフロー型なので、固定レイアウトのルールは当てはまりません。`
+- **zh-Hans** 简体中文: `这本书是流式排版，因此固定版式的规则不适用。`
+
+### `store.ebk.f.fixedLayout`
+
+- **en** (source, Claude's): This package says it is fixed layout ({layout}). Beuk only checks reflowable books.
+- **es** Español: `Este paquete dice que es de diseño fijo ({layout}). Beuk solo comprueba libros de texto adaptable.`
+- **fr** Français: `Ce paquet se déclare en mise en page fixe ({layout}). Beuk ne vérifie que les livres recomposables.`
+- **de** Deutsch: `Dieses Paket gibt ein festes Layout an ({layout}). Beuk prüft nur Bücher mit umfließendem Text.`
+- **it** Italiano: `Questo pacchetto si dichiara a layout fisso ({layout}). Beuk verifica solo libri a testo adattabile.`
+- **pt** Português: `Este pacote declara paginação fixa ({layout}). O Beuk só verifica livros de texto ajustável.`
+- **nl** Nederlands: `Dit pakket geeft een vaste opmaak op ({layout}). Beuk controleert alleen boeken met doorlopende tekst.`
+- **pl** Polski: `Ten pakiet deklaruje stały układ ({layout}). Beuk sprawdza tylko książki z tekstem dopasowującym się do ekranu.`
+- **ru** Русский: `Этот пакет объявлен как фиксированная вёрстка ({layout}). Beuk проверяет только книги с перетекающим текстом.`
+- **tr** Türkçe: `Bu paket sabit düzenli olduğunu söylüyor ({layout}). Beuk yalnızca akışkan metinli kitapları denetler.`
+- **ar** العربية: `تقول هذه الحزمة إنها بتخطيط ثابت ({layout}). لا يفحص Beuk إلا الكتب ذات النص المتدفق.`
+- **hi** हिन्दी: `यह पैकेज ख़ुद को फ़िक्स्ड लेआउट ({layout}) बताता है। Beuk सिर्फ़ रीफ़्लो होने वाली किताबें जाँचता है।`
+- **mr** मराठी: `हे पॅकेज स्वतःला फिक्स्ड लेआउट ({layout}) म्हणते. Beuk फक्त रीफ्लो होणारी पुस्तके तपासतो.`
+- **ja** 日本語: `このパッケージは固定レイアウト（{layout}）と宣言しています。Beuk が確認するのはリフロー型の本だけです。`
+- **zh-Hans** 简体中文: `这个包声明为固定版式（{layout}）。Beuk 只检查流式排版的书。`
+
+### `store.ebk.f.noCover`
+
+- **en** (source, Claude's): Beuk has no cover for this book, so it couldn't check one. KDP asks for the cover at title setup: check the file you upload against these numbers.
+- **es** Español: `Beuk no tiene cubierta para este libro, así que no pudo comprobarla. KDP pide la cubierta al configurar el título: comprueba el archivo que subas con estas cifras.`
+- **fr** Français: `Beuk n’a pas de couverture pour ce livre et n’a donc pas pu la vérifier. KDP demande la couverture lors de la création du titre : vérifiez le fichier que vous enverrez au regard de ces chiffres.`
+- **de** Deutsch: `Beuk hat für dieses Buch keinen Umschlag und konnte daher keinen prüfen. KDP verlangt den Umschlag beim Anlegen des Titels: Prüfe die Datei, die du hochlädst, anhand dieser Zahlen.`
+- **it** Italiano: `Beuk non ha una copertina per questo libro, quindi non ha potuto verificarla. KDP chiede la copertina alla configurazione del titolo: controlla il file che caricherai con questi numeri.`
+- **pt** Português: `O Beuk não tem capa para este livro, por isso não a pôde verificar. A KDP pede a capa ao configurar o título: verifique o ficheiro que enviar com estes números.`
+- **nl** Nederlands: `Beuk heeft geen omslag voor dit boek en kon er dus geen controleren. KDP vraagt het omslag bij het aanmaken van de titel: controleer het bestand dat je uploadt aan deze getallen.`
+- **pl** Polski: `Beuk nie ma okładki tej książki, więc nie mógł jej sprawdzić. KDP prosi o okładkę przy zakładaniu tytułu: sprawdź przesyłany plik według tych liczb.`
+- **ru** Русский: `У Beuk нет обложки этой книги, поэтому проверить её он не смог. KDP запрашивает обложку при создании издания: сверьте загружаемый файл с этими цифрами.`
+- **tr** Türkçe: `Beuk'ta bu kitap için kapak yok, bu yüzden bir kapak denetleyemedi. KDP kapağı başlık kurulumunda istiyor: yükleyeceğiniz dosyayı bu sayılarla karşılaştırın.`
+- **ar** العربية: `ليس لدى Beuk غلاف لهذا الكتاب، لذا لم يستطع فحص غلاف. تطلب KDP الغلاف عند إعداد العنوان: افحص الملف الذي سترفعه وفق هذه الأرقام.`
+- **hi** हिन्दी: `Beuk के पास इस किताब का कवर नहीं है, इसलिए वह कवर नहीं जाँच सका। KDP टाइटल सेटअप पर कवर माँगता है: जो फ़ाइल आप अपलोड करेंगे उसे इन संख्याओं से जाँचें।`
+- **mr** मराठी: `Beuk कडे या पुस्तकाचे मुखपृष्ठ नाही, म्हणून ते तपासता आले नाही. KDP शीर्षक सेटअपच्या वेळी मुखपृष्ठ मागते: तुम्ही अपलोड कराल ती फाइल या आकड्यांनुसार तपासा.`
+- **ja** 日本語: `この本のカバーが Beuk にないため、確認できませんでした。KDP はタイトル設定の際にカバーを求めます。アップロードするファイルをこれらの数値で確認してください。`
+- **zh-Hans** 简体中文: `Beuk 没有这本书的封面，因此无法检查。KDP 会在设置书目时要求上传封面：请按这些数字检查你要上传的文件。`
+
+### `store.ebk.f.coverUnread`
+
+- **en** (source, Claude's): Beuk couldn't read the cover picture's size or type.
+- **es** Español: `Beuk no pudo leer el tamaño ni el tipo de la imagen de cubierta.`
+- **fr** Français: `Beuk n’a pas pu lire la taille ou le type de l’image de couverture.`
+- **de** Deutsch: `Beuk konnte Größe oder Typ des Umschlagbilds nicht lesen.`
+- **it** Italiano: `Beuk non è riuscito a leggere dimensioni o tipo dell'immagine di copertina.`
+- **pt** Português: `O Beuk não conseguiu ler o tamanho nem o tipo da imagem da capa.`
+- **nl** Nederlands: `Beuk kon het formaat of type van de omslagafbeelding niet lezen.`
+- **pl** Polski: `Beuk nie mógł odczytać rozmiaru ani typu obrazu okładki.`
+- **ru** Русский: `Beuk не смог прочитать размер или тип изображения обложки.`
+- **tr** Türkçe: `Beuk kapak resminin boyutunu ya da türünü okuyamadı.`
+- **ar** العربية: `لم يستطع Beuk قراءة مقاس صورة الغلاف أو نوعها.`
+- **hi** हिन्दी: `Beuk कवर तस्वीर का साइज़ या प्रकार नहीं पढ़ सका।`
+- **mr** मराठी: `Beuk मुखपृष्ठ चित्राचा आकार किंवा प्रकार वाचू शकला नाही.`
+- **ja** 日本語: `Beuk はカバー画像のサイズまたは形式を読み取れませんでした。`
+- **zh-Hans** 简体中文: `Beuk 无法读取封面图片的尺寸或类型。`
+
+### `store.ebk.f.coverPx`
+
+- **en** (source, Claude's): Your cover is {w} × {h} px; KDP's minimum is {minW} px wide and {minH} px tall.
+- **es** Español: `Tu cubierta mide {w} × {h} px; el mínimo de KDP es {minW} px de ancho y {minH} px de alto.`
+- **fr** Français: `Votre couverture fait {w} × {h} px ; le minimum de KDP est de {minW} px de large et {minH} px de haut.`
+- **de** Deutsch: `Dein Umschlag ist {w} × {h} px groß; KDPs Minimum ist {minW} px breit und {minH} px hoch.`
+- **it** Italiano: `La tua copertina misura {w} × {h} px; il minimo di KDP è {minW} px di larghezza e {minH} px di altezza.`
+- **pt** Português: `A sua capa tem {w} × {h} px; o mínimo da KDP é {minW} px de largura e {minH} px de altura.`
+- **nl** Nederlands: `Je omslag is {w} × {h} px; het minimum van KDP is {minW} px breed en {minH} px hoog.`
+- **pl** Polski: `Twoja okładka ma {w} × {h} px; minimum KDP to {minW} px szerokości i {minH} px wysokości.`
+- **ru** Русский: `Ваша обложка {w} × {h} px; минимум KDP — {minW} px в ширину и {minH} px в высоту.`
+- **tr** Türkçe: `Kapağınız {w} × {h} px; KDP'nin en azı {minW} px genişlik ve {minH} px yükseklik.`
+- **ar** العربية: `مقاس غلافك {w} × {h} px؛ والحد الأدنى لدى KDP عرض {minW} px وارتفاع {minH} px.`
+- **hi** हिन्दी: `आपका कवर {w} × {h} px है; KDP का न्यूनतम {minW} px चौड़ा और {minH} px ऊँचा है।`
+- **mr** मराठी: `तुमचे मुखपृष्ठ {w} × {h} px आहे; KDP चे किमान {minW} px रुंद आणि {minH} px उंच आहे.`
+- **ja** 日本語: `カバーは {w} × {h} px です。KDP の最小は幅 {minW} px、高さ {minH} px です。`
+- **zh-Hans** 简体中文: `你的封面为 {w} × {h} px；KDP 的最小值为宽 {minW} px、高 {minH} px。`
+
+### `store.ebk.f.coverShown`
+
+- **en** (source, Claude's): Your cover's shortest side is {s} px; KDP doesn't show covers under {min} px on its website.
+- **es** Español: `El lado más corto de tu cubierta mide {s} px; KDP no muestra en su web las cubiertas de menos de {min} px.`
+- **fr** Français: `Le plus petit côté de votre couverture fait {s} px ; KDP n’affiche pas sur son site les couvertures de moins de {min} px.`
+- **de** Deutsch: `Die kürzeste Seite deines Umschlags misst {s} px; KDP zeigt Umschläge unter {min} px nicht auf seiner Website.`
+- **it** Italiano: `Il lato più corto della tua copertina misura {s} px; KDP non mostra sul suo sito le copertine sotto i {min} px.`
+- **pt** Português: `O lado mais curto da sua capa tem {s} px; a KDP não mostra no seu site capas com menos de {min} px.`
+- **nl** Nederlands: `De kortste zijde van je omslag is {s} px; KDP toont omslagen onder {min} px niet op zijn website.`
+- **pl** Polski: `Krótszy bok twojej okładki ma {s} px; KDP nie pokazuje na swojej stronie okładek poniżej {min} px.`
+- **ru** Русский: `Короткая сторона вашей обложки — {s} px; KDP не показывает на сайте обложки меньше {min} px.`
+- **tr** Türkçe: `Kapağınızın kısa kenarı {s} px; KDP {min} px altındaki kapakları web sitesinde göstermiyor.`
+- **ar** العربية: `أقصر ضلع في غلافك {s} px؛ ولا تعرض KDP على موقعها الأغلفة التي تقل عن {min} px.`
+- **hi** हिन्दी: `आपके कवर की छोटी भुजा {s} px है; KDP अपनी वेबसाइट पर {min} px से छोटे कवर नहीं दिखाता।`
+- **mr** मराठी: `तुमच्या मुखपृष्ठाची लहान बाजू {s} px आहे; KDP आपल्या वेबसाइटवर {min} px पेक्षा लहान मुखपृष्ठे दाखवत नाही.`
+- **ja** 日本語: `カバーの短辺は {s} px です。KDP は {min} px 未満のカバーをウェブサイトに表示しません。`
+- **zh-Hans** 简体中文: `你的封面短边为 {s} px；KDP 不会在网站上显示短边小于 {min} px 的封面。`
+
+### `store.ebk.f.coverMax`
+
+- **en** (source, Claude's): Your cover is {w} × {h} px; KDP says no side should be over {max} px.
+- **es** Español: `Tu cubierta mide {w} × {h} px; KDP dice que ningún lado debe pasar de {max} px.`
+- **fr** Français: `Votre couverture fait {w} × {h} px ; KDP dit qu’aucun côté ne devrait dépasser {max} px.`
+- **de** Deutsch: `Dein Umschlag ist {w} × {h} px groß; laut KDP sollte keine Seite über {max} px liegen.`
+- **it** Italiano: `La tua copertina misura {w} × {h} px; KDP dice che nessun lato dovrebbe superare {max} px.`
+- **pt** Português: `A sua capa tem {w} × {h} px; a KDP diz que nenhum lado deve passar de {max} px.`
+- **nl** Nederlands: `Je omslag is {w} × {h} px; volgens KDP mag geen zijde groter zijn dan {max} px.`
+- **pl** Polski: `Twoja okładka ma {w} × {h} px; według KDP żaden bok nie powinien przekraczać {max} px.`
+- **ru** Русский: `Ваша обложка {w} × {h} px; по словам KDP, ни одна сторона не должна быть больше {max} px.`
+- **tr** Türkçe: `Kapağınız {w} × {h} px; KDP hiçbir kenarın {max} px'i aşmaması gerektiğini söylüyor.`
+- **ar** العربية: `مقاس غلافك {w} × {h} px؛ وتقول KDP إنه لا ينبغي أن يتجاوز أي ضلع {max} px.`
+- **hi** हिन्दी: `आपका कवर {w} × {h} px है; KDP कहता है कोई भी भुजा {max} px से ज़्यादा नहीं होनी चाहिए।`
+- **mr** मराठी: `तुमचे मुखपृष्ठ {w} × {h} px आहे; KDP म्हणते कोणतीही बाजू {max} px पेक्षा जास्त नसावी.`
+- **ja** 日本語: `カバーは {w} × {h} px です。KDP はどの辺も {max} px を超えないようにとしています。`
+- **zh-Hans** 简体中文: `你的封面为 {w} × {h} px；KDP 说任何一边都不应超过 {max} px。`
+
+### `store.ebk.f.coverIdeal`
+
+- **en** (source, Claude's): Your cover is {w} × {h} px; KDP's ideal is {iw} × {ih} px.
+- **es** Español: `Tu cubierta mide {w} × {h} px; lo ideal para KDP es {iw} × {ih} px.`
+- **fr** Français: `Votre couverture fait {w} × {h} px ; l’idéal pour KDP est {iw} × {ih} px.`
+- **de** Deutsch: `Dein Umschlag ist {w} × {h} px groß; KDPs Idealmaß ist {iw} × {ih} px.`
+- **it** Italiano: `La tua copertina misura {w} × {h} px; l'ideale per KDP è {iw} × {ih} px.`
+- **pt** Português: `A sua capa tem {w} × {h} px; o ideal para a KDP é {iw} × {ih} px.`
+- **nl** Nederlands: `Je omslag is {w} × {h} px; het ideaal van KDP is {iw} × {ih} px.`
+- **pl** Polski: `Twoja okładka ma {w} × {h} px; ideał KDP to {iw} × {ih} px.`
+- **ru** Русский: `Ваша обложка {w} × {h} px; идеал KDP — {iw} × {ih} px.`
+- **tr** Türkçe: `Kapağınız {w} × {h} px; KDP'nin ideali {iw} × {ih} px.`
+- **ar** العربية: `مقاس غلافك {w} × {h} px؛ والمقاس المثالي لدى KDP هو {iw} × {ih} px.`
+- **hi** हिन्दी: `आपका कवर {w} × {h} px है; KDP का आदर्श {iw} × {ih} px है।`
+- **mr** मराठी: `तुमचे मुखपृष्ठ {w} × {h} px आहे; KDP चा आदर्श {iw} × {ih} px आहे.`
+- **ja** 日本語: `カバーは {w} × {h} px です。KDP の理想は {iw} × {ih} px です。`
+- **zh-Hans** 简体中文: `你的封面为 {w} × {h} px；KDP 的理想尺寸为 {iw} × {ih} px。`
+
+### `store.ebk.f.coverRatio`
+
+- **en** (source, Claude's): Your cover's height is {r} times its width; KDP's ideal is at least {min}.
+- **es** Español: `La altura de tu cubierta es {r} veces su anchura; lo ideal para KDP es al menos {min}.`
+- **fr** Français: `La hauteur de votre couverture vaut {r} fois sa largeur ; l’idéal pour KDP est d’au moins {min}.`
+- **de** Deutsch: `Dein Umschlag ist {r}-mal so hoch wie breit; KDPs Ideal ist mindestens {min}.`
+- **it** Italiano: `L'altezza della tua copertina è {r} volte la larghezza; l'ideale per KDP è almeno {min}.`
+- **pt** Português: `A altura da sua capa é {r} vezes a largura; o ideal para a KDP é pelo menos {min}.`
+- **nl** Nederlands: `Je omslag is {r} keer zo hoog als breed; het ideaal van KDP is minstens {min}.`
+- **pl** Polski: `Wysokość twojej okładki to {r} jej szerokości; ideał KDP to co najmniej {min}.`
+- **ru** Русский: `Высота вашей обложки в {r} раза больше ширины; идеал KDP — не меньше {min}.`
+- **tr** Türkçe: `Kapağınızın yüksekliği genişliğinin {r} katı; KDP'nin ideali en az {min}.`
+- **ar** العربية: `ارتفاع غلافك يساوي {r} ضعف عرضه؛ والمثالي لدى KDP هو {min} على الأقل.`
+- **hi** हिन्दी: `आपके कवर की ऊँचाई उसकी चौड़ाई की {r} गुना है; KDP का आदर्श कम से कम {min} है।`
+- **mr** मराठी: `तुमच्या मुखपृष्ठाची उंची रुंदीच्या {r} पट आहे; KDP चा आदर्श किमान {min} आहे.`
+- **ja** 日本語: `カバーの高さは幅の {r} 倍です。KDP の理想は {min} 以上です。`
+- **zh-Hans** 简体中文: `你的封面高度是宽度的 {r} 倍；KDP 的理想比例至少为 {min}。`
+
+### `store.ebk.f.coverType`
+
+- **en** (source, Claude's): Your cover is a {type} file; KDP's cover page names TIFF or JPEG.
+- **es** Español: `Tu cubierta es un archivo {type}; la página de cubiertas de KDP indica TIFF o JPEG.`
+- **fr** Français: `Votre couverture est un fichier {type} ; la page de KDP sur les couvertures indique TIFF ou JPEG.`
+- **de** Deutsch: `Dein Umschlag ist eine {type}-Datei; KDPs Umschlagseite nennt TIFF oder JPEG.`
+- **it** Italiano: `La tua copertina è un file {type}; la pagina di KDP sulle copertine indica TIFF o JPEG.`
+- **pt** Português: `A sua capa é um ficheiro {type}; a página de capas da KDP indica TIFF ou JPEG.`
+- **nl** Nederlands: `Je omslag is een {type}-bestand; KDP’s omslagpagina noemt TIFF of JPEG.`
+- **pl** Polski: `Twoja okładka to plik {type}; strona KDP o okładkach wymienia TIFF lub JPEG.`
+- **ru** Русский: `Ваша обложка — файл {type}; на странице KDP об обложках названы TIFF или JPEG.`
+- **tr** Türkçe: `Kapağınız bir {type} dosyası; KDP'nin kapak sayfası TIFF ya da JPEG diyor.`
+- **ar** العربية: `غلافك ملف {type}؛ وصفحة الأغلفة لدى KDP تذكر TIFF أو JPEG.`
+- **hi** हिन्दी: `आपका कवर {type} फ़ाइल है; KDP का कवर पेज TIFF या JPEG बताता है।`
+- **mr** मराठी: `तुमचे मुखपृष्ठ {type} फाइल आहे; KDP चे मुखपृष्ठ पान TIFF किंवा JPEG सांगते.`
+- **ja** 日本語: `カバーは {type} ファイルです。KDP のカバーのページには TIFF または JPEG とあります。`
+- **zh-Hans** 简体中文: `你的封面是 {type} 文件；KDP 的封面页面写的是 TIFF 或 JPEG。`
+
+### `store.ebk.f.coverCmyk`
+
+- **en** (source, Claude's): Your cover is saved in CMYK; KDP asks for RGB.
+- **es** Español: `Tu cubierta está guardada en CMYK; KDP pide RGB.`
+- **fr** Français: `Votre couverture est enregistrée en CMJN ; KDP demande du RVB.`
+- **de** Deutsch: `Dein Umschlag ist in CMYK gespeichert; KDP verlangt RGB.`
+- **it** Italiano: `La tua copertina è salvata in CMYK; KDP chiede RGB.`
+- **pt** Português: `A sua capa está guardada em CMYK; a KDP pede RGB.`
+- **nl** Nederlands: `Je omslag is in CMYK opgeslagen; KDP vraagt RGB.`
+- **pl** Polski: `Twoja okładka jest zapisana w CMYK; KDP prosi o RGB.`
+- **ru** Русский: `Ваша обложка сохранена в CMYK; KDP просит RGB.`
+- **tr** Türkçe: `Kapağınız CMYK olarak kaydedilmiş; KDP RGB istiyor.`
+- **ar** العربية: `غلافك محفوظ بنمط CMYK؛ وتطلب KDP نمط RGB.`
+- **hi** हिन्दी: `आपका कवर CMYK में सेव है; KDP RGB माँगता है।`
+- **mr** मराठी: `तुमचे मुखपृष्ठ CMYK मध्ये सेव्ह आहे; KDP RGB मागते.`
+- **ja** 日本語: `カバーは CMYK で保存されています。KDP は RGB を求めています。`
+- **zh-Hans** 简体中文: `你的封面以 CMYK 保存；KDP 要求 RGB。`
+
+### `store.ebk.f.coverBytes`
+
+- **en** (source, Claude's): Your cover file is {size}. KDP's help page says under {help}; its Publishing Guidelines say {kpg} or less.
+- **es** Español: `Tu archivo de cubierta pesa {size}. La página de ayuda de KDP dice menos de {help}; sus directrices de publicación dicen {kpg} o menos.`
+- **fr** Français: `Votre fichier de couverture pèse {size}. La page d’aide de KDP dit moins de {help} ; ses consignes de publication disent {kpg} ou moins.`
+- **de** Deutsch: `Deine Umschlagdatei ist {size} groß. KDPs Hilfeseite sagt unter {help}; seine Publishing Guidelines sagen {kpg} oder weniger.`
+- **it** Italiano: `Il tuo file di copertina pesa {size}. La pagina di aiuto di KDP dice meno di {help}; le sue linee guida di pubblicazione dicono {kpg} o meno.`
+- **pt** Português: `O seu ficheiro de capa tem {size}. A página de ajuda da KDP diz menos de {help}; as suas diretrizes de publicação dizem {kpg} ou menos.`
+- **nl** Nederlands: `Je omslagbestand is {size}. KDP’s hulppagina zegt onder {help}; zijn publicatierichtlijnen zeggen {kpg} of minder.`
+- **pl** Polski: `Twój plik okładki ma {size}. Strona pomocy KDP mówi: poniżej {help}; jego wytyczne publikacji mówią: {kpg} lub mniej.`
+- **ru** Русский: `Файл вашей обложки весит {size}. Справка KDP говорит: меньше {help}; его правила публикации говорят: {kpg} или меньше.`
+- **tr** Türkçe: `Kapak dosyanız {size}. KDP'nin yardım sayfası {help} altı diyor; yayın yönergeleri {kpg} ya da daha az diyor.`
+- **ar** العربية: `حجم ملف غلافك {size}. تقول صفحة المساعدة لدى KDP أقل من {help}؛ وتقول إرشادات النشر لديها {kpg} أو أقل.`
+- **hi** हिन्दी: `आपकी कवर फ़ाइल {size} की है। KDP का सहायता पेज {help} से कम कहता है; उसकी प्रकाशन गाइडलाइन {kpg} या कम कहती हैं।`
+- **mr** मराठी: `तुमची मुखपृष्ठ फाइल {size} ची आहे. KDP चे मदत पान {help} पेक्षा कमी म्हणते; त्यांची प्रकाशन मार्गदर्शक तत्त्वे {kpg} किंवा कमी म्हणतात.`
+- **ja** 日本語: `カバーのファイルは {size} です。KDP のヘルプページは {help} 未満、出版ガイドラインは {kpg} 以下としています。`
+- **zh-Hans** 简体中文: `你的封面文件为 {size}。KDP 的帮助页面说小于 {help}；其出版指南说 {kpg} 或更小。`
+
+### `store.ebk.f.edgeLight`
+
+- **en** (source, Claude's): Your cover's edges are light ({pct}% brightness), so it may vanish against a white page.
+- **es** Español: `Los bordes de tu cubierta son claros ({pct} % de brillo), así que puede perderse sobre una página blanca.`
+- **fr** Français: `Les bords de votre couverture sont clairs ({pct} % de luminosité) ; elle peut se fondre dans une page blanche.`
+- **de** Deutsch: `Die Ränder deines Umschlags sind hell ({pct} % Helligkeit), er kann sich also vor einer weißen Seite verlieren.`
+- **it** Italiano: `I bordi della tua copertina sono chiari ({pct}% di luminosità), quindi può confondersi con una pagina bianca.`
+- **pt** Português: `As margens da sua capa são claras ({pct}% de brilho), por isso pode perder-se numa página branca.`
+- **nl** Nederlands: `De randen van je omslag zijn licht ({pct}% helderheid), dus het kan wegvallen tegen een witte pagina.`
+- **pl** Polski: `Brzegi twojej okładki są jasne (jasność {pct}%), więc może zniknąć na białej stronie.`
+- **ru** Русский: `Края вашей обложки светлые (яркость {pct} %), поэтому на белой странице она может потеряться.`
+- **tr** Türkçe: `Kapağınızın kenarları açık renkli (%{pct} parlaklık), bu yüzden beyaz bir sayfada kaybolabilir.`
+- **ar** العربية: `حواف غلافك فاتحة (سطوع {pct}%)، لذا قد يختفي على صفحة بيضاء.`
+- **hi** हिन्दी: `आपके कवर के किनारे हल्के हैं ({pct}% चमक), इसलिए यह सफ़ेद पेज पर खो सकता है।`
+- **mr** मराठी: `तुमच्या मुखपृष्ठाच्या कडा फिकट आहेत ({pct}% उजळपणा), म्हणून ते पांढऱ्या पानावर हरवू शकते.`
+- **ja** 日本語: `カバーの縁が明るい（明るさ {pct}%）ため、白いページの上で埋もれるおそれがあります。`
+- **zh-Hans** 简体中文: `你的封面边缘颜色较浅（亮度 {pct}%），在白色页面上可能看不清边界。`
+
+### `store.ebk.f.edgePending`
+
+- **en** (source, Claude's): Beuk is still reading the cover's edges; this line updates by itself.
+- **es** Español: `Beuk aún está leyendo los bordes de la cubierta; esta línea se actualiza sola.`
+- **fr** Français: `Beuk lit encore les bords de la couverture ; cette ligne se met à jour d’elle-même.`
+- **de** Deutsch: `Beuk liest die Ränder des Umschlags noch; diese Zeile aktualisiert sich von selbst.`
+- **it** Italiano: `Beuk sta ancora leggendo i bordi della copertina; questa riga si aggiorna da sola.`
+- **pt** Português: `O Beuk ainda está a ler as margens da capa; esta linha atualiza-se sozinha.`
+- **nl** Nederlands: `Beuk leest de randen van het omslag nog; deze regel werkt zichzelf bij.`
+- **pl** Polski: `Beuk wciąż odczytuje brzegi okładki; ten wiersz zaktualizuje się sam.`
+- **ru** Русский: `Beuk ещё читает края обложки; эта строка обновится сама.`
+- **tr** Türkçe: `Beuk kapağın kenarlarını hâlâ okuyor; bu satır kendiliğinden güncellenir.`
+- **ar** العربية: `ما يزال Beuk يقرأ حواف الغلاف؛ سيتحدّث هذا السطر وحده.`
+- **hi** हिन्दी: `Beuk अभी कवर के किनारे पढ़ रहा है; यह पंक्ति अपने आप बदल जाएगी।`
+- **mr** मराठी: `Beuk अजून मुखपृष्ठाच्या कडा वाचत आहे; ही ओळ आपोआप बदलेल.`
+- **ja** 日本語: `Beuk はカバーの縁をまだ読み取っています。この行は自動で更新されます。`
+- **zh-Hans** 简体中文: `Beuk 仍在读取封面边缘；这一行会自动更新。`
+
+### `store.ebk.f.edgeUnread`
+
+- **en** (source, Claude's): Beuk couldn't read the cover's pixels to measure its edges.
+- **es** Español: `Beuk no pudo leer los píxeles de la cubierta para medir sus bordes.`
+- **fr** Français: `Beuk n’a pas pu lire les pixels de la couverture pour mesurer ses bords.`
+- **de** Deutsch: `Beuk konnte die Pixel des Umschlags nicht lesen, um seine Ränder zu messen.`
+- **it** Italiano: `Beuk non è riuscito a leggere i pixel della copertina per misurarne i bordi.`
+- **pt** Português: `O Beuk não conseguiu ler os píxeis da capa para medir as margens.`
+- **nl** Nederlands: `Beuk kon de pixels van het omslag niet lezen om de randen te meten.`
+- **pl** Polski: `Beuk nie mógł odczytać pikseli okładki, by zmierzyć jej brzegi.`
+- **ru** Русский: `Beuk не смог прочитать пиксели обложки, чтобы измерить её края.`
+- **tr** Türkçe: `Beuk kenarlarını ölçmek için kapağın piksellerini okuyamadı.`
+- **ar** العربية: `لم يستطع Beuk قراءة بكسلات الغلاف لقياس حوافه.`
+- **hi** हिन्दी: `Beuk किनारे नापने के लिए कवर के पिक्सल नहीं पढ़ सका।`
+- **mr** मराठी: `कडा मोजण्यासाठी Beuk मुखपृष्ठाचे पिक्सेल वाचू शकला नाही.`
+- **ja** 日本語: `Beuk はカバーのピクセルを読み取れず、縁を測れませんでした。`
+- **zh-Hans** 简体中文: `Beuk 无法读取封面的像素来测量边缘。`
+
+### `store.ebk.f.coverTextUpload`
+
+- **en** (source, Claude's): Beuk can't read the words in an uploaded cover picture. Check that it shows the title and author as your book's details spell them.
+- **es** Español: `Beuk no puede leer las palabras de una imagen de cubierta subida. Comprueba que muestre el título y el autor tal como los escriben los datos de tu libro.`
+- **fr** Français: `Beuk ne peut pas lire les mots d’une image de couverture importée. Vérifiez qu’elle montre le titre et l’auteur tels que les écrivent les informations de votre livre.`
+- **de** Deutsch: `Beuk kann die Wörter in einem hochgeladenen Umschlagbild nicht lesen. Prüfe, ob es Titel und Autor so zeigt, wie die Angaben deines Buchs sie schreiben.`
+- **it** Italiano: `Beuk non può leggere le parole in un'immagine di copertina caricata. Controlla che mostri titolo e autore come li scrivono i dati del tuo libro.`
+- **pt** Português: `O Beuk não consegue ler as palavras de uma imagem de capa carregada. Confirme que mostra o título e o autor tal como os dados do seu livro os escrevem.`
+- **nl** Nederlands: `Beuk kan de woorden in een geüploade omslagafbeelding niet lezen. Controleer of die titel en auteur toont zoals de gegevens van je boek ze schrijven.`
+- **pl** Polski: `Beuk nie potrafi odczytać słów z przesłanego obrazu okładki. Sprawdź, czy pokazuje tytuł i autora tak, jak zapisują je dane twojej książki.`
+- **ru** Русский: `Beuk не может прочитать слова на загруженной картинке обложки. Проверьте, что на ней название и автор написаны так же, как в данных вашей книги.`
+- **tr** Türkçe: `Beuk yüklenmiş bir kapak resmindeki sözcükleri okuyamaz. Başlığın ve yazarın kitabınızın bilgilerindeki gibi yazıldığını denetleyin.`
+- **ar** العربية: `لا يستطيع Beuk قراءة الكلمات في صورة غلاف مرفوعة. تحقّق من أنها تُظهر العنوان والمؤلف كما تكتبهما بيانات كتابك.`
+- **hi** हिन्दी: `Beuk अपलोड की गई कवर तस्वीर के शब्द नहीं पढ़ सकता। जाँचें कि उसमें शीर्षक और लेखक वैसे ही लिखे हैं जैसे आपकी किताब की जानकारी में हैं।`
+- **mr** मराठी: `Beuk अपलोड केलेल्या मुखपृष्ठ चित्रातील शब्द वाचू शकत नाही. त्यावर शीर्षक आणि लेखक तुमच्या पुस्तकाच्या माहितीत लिहिल्याप्रमाणेच आहेत का ते तपासा.`
+- **ja** 日本語: `Beuk はアップロードされたカバー画像の文字を読み取れません。タイトルと著者が本の情報どおりの表記になっているか確認してください。`
+- **zh-Hans** 简体中文: `Beuk 无法读取上传的封面图片中的文字。请确认封面上的书名和作者与本书信息中的写法一致。`
+
+### `store.ebk.f.coverTextField`
+
+- **en** (source, Claude's): The cover's {field} reads “{cover}”; your book's details say “{book}”.
+- **es** Español: `En la cubierta, el {field} dice «{cover}»; los datos de tu libro dicen «{book}».`
+- **fr** Français: `Sur la couverture, le {field} indique « {cover} » ; les informations de votre livre disent « {book} ».`
+- **de** Deutsch: `Auf dem Umschlag lautet der {field} „{cover}“; die Angaben deines Buchs sagen „{book}“.`
+- **it** Italiano: `In copertina il {field} dice «{cover}»; i dati del tuo libro dicono «{book}».`
+- **pt** Português: `Na capa, o {field} diz «{cover}»; os dados do seu livro dizem «{book}».`
+- **nl** Nederlands: `Op het omslag staat als {field} ‘{cover}’; de gegevens van je boek zeggen ‘{book}’.`
+- **pl** Polski: `Na okładce {field} brzmi „{cover}”; dane twojej książki mówią „{book}”.`
+- **ru** Русский: `На обложке {field}: «{cover}»; в данных вашей книги: «{book}».`
+- **tr** Türkçe: `Kapakta {field} “{cover}” yazıyor; kitabınızın bilgilerinde “{book}” yazıyor.`
+- **ar** العربية: `{field} على الغلاف هو «{cover}»؛ وبيانات كتابك تقول «{book}».`
+- **hi** हिन्दी: `कवर पर {field} “{cover}” है; आपकी किताब की जानकारी में “{book}” है।`
+- **mr** मराठी: `मुखपृष्ठावर {field} “{cover}” आहे; तुमच्या पुस्तकाच्या माहितीत “{book}” आहे.`
+- **ja** 日本語: `カバーの{field}は「{cover}」ですが、本の情報では「{book}」です。`
+- **zh-Hans** 简体中文: `封面上的{field}是“{cover}”；本书信息中是“{book}”。`
+
+### `store.ebk.f.picLow`
+
+- **en** (source, Claude's): Shown on a full page, these pictures fall below {min} ppi: {list}. KDP's full page at 300 ppi is 1200 × 1800 px, so {min} ppi there is {w} × {h} px.
+- **es** Español: `Mostradas a página completa, estas imágenes quedan por debajo de {min} ppp: {list}. La página completa de KDP a 300 ppp mide 1200 × 1800 px, así que {min} ppp equivalen allí a {w} × {h} px.`
+- **fr** Français: `Affichées en pleine page, ces images passent sous {min} ppp : {list}. La pleine page de KDP à 300 ppp fait 1200 × 1800 px ; {min} ppp y correspondent donc à {w} × {h} px.`
+- **de** Deutsch: `Ganzseitig gezeigt, liegen diese Bilder unter {min} ppi: {list}. KDPs ganze Seite mit 300 ppi misst 1200 × 1800 px, {min} ppi sind dort also {w} × {h} px.`
+- **it** Italiano: `Mostrate a piena pagina, queste immagini scendono sotto i {min} ppi: {list}. La piena pagina di KDP a 300 ppi misura 1200 × 1800 px, quindi lì {min} ppi corrispondono a {w} × {h} px.`
+- **pt** Português: `Mostradas em página inteira, estas imagens ficam abaixo de {min} ppp: {list}. A página inteira da KDP a 300 ppp tem 1200 × 1800 px, por isso {min} ppp correspondem ali a {w} × {h} px.`
+- **nl** Nederlands: `Paginavullend getoond komen deze afbeeldingen onder {min} ppi: {list}. KDP’s volle pagina op 300 ppi is 1200 × 1800 px, dus {min} ppi is daar {w} × {h} px.`
+- **pl** Polski: `Pokazane na całej stronie, te obrazy spadają poniżej {min} ppi: {list}. Cała strona KDP w 300 ppi to 1200 × 1800 px, więc {min} ppi to tam {w} × {h} px.`
+- **ru** Русский: `На всю страницу эти изображения опускаются ниже {min} ppi: {list}. Полная страница KDP при 300 ppi — 1200 × 1800 px, значит, {min} ppi там — это {w} × {h} px.`
+- **tr** Türkçe: `Tam sayfa gösterildiğinde bu resimler {min} ppi'nin altına düşüyor: {list}. KDP'nin 300 ppi'deki tam sayfası 1200 × 1800 px, yani orada {min} ppi {w} × {h} px eder.`
+- **ar** العربية: `حين تُعرض هذه الصور بملء الصفحة تنزل دقتها عن {min} ppi: {list}. الصفحة الكاملة لدى KDP بدقة 300 ppi هي 1200 × 1800 px، فدقة {min} ppi هناك تساوي {w} × {h} px.`
+- **hi** हिन्दी: `पूरे पेज पर दिखाने पर ये तस्वीरें {min} ppi से नीचे आती हैं: {list}। KDP का 300 ppi पर पूरा पेज 1200 × 1800 px है, इसलिए वहाँ {min} ppi का मतलब {w} × {h} px है।`
+- **mr** मराठी: `पूर्ण पानावर दाखवल्यास ही चित्रे {min} ppi च्या खाली येतात: {list}. KDP चे 300 ppi वरचे पूर्ण पान 1200 × 1800 px आहे, म्हणून तिथे {min} ppi म्हणजे {w} × {h} px.`
+- **ja** 日本語: `全面表示すると、次の画像は {min} ppi を下回ります：{list}。KDP の 300 ppi の全面は 1200 × 1800 px なので、そこでの {min} ppi は {w} × {h} px です。`
+- **zh-Hans** 简体中文: `整页显示时，这些图片低于 {min} ppi：{list}。KDP 在 300 ppi 下的整页为 1200 × 1800 px，因此那里的 {min} ppi 相当于 {w} × {h} px。`
+
+### `store.ebk.f.picLowMaybe`
+
+- **en** (source, Claude's): These pictures are under {w} × {h} px: {list}. Whether they show below {min} ppi depends on how large a reader's screen shows them, which Beuk can't measure in an eBook.
+- **es** Español: `Estas imágenes miden menos de {w} × {h} px: {list}. Que se muestren por debajo de {min} ppp depende del tamaño con que las muestre la pantalla del lector, algo que Beuk no puede medir en un libro electrónico.`
+- **fr** Français: `Ces images font moins de {w} × {h} px : {list}. Qu’elles s’affichent sous {min} ppp dépend de la taille à laquelle l’écran du lecteur les montre, ce que Beuk ne peut pas mesurer dans un livre numérique.`
+- **de** Deutsch: `Diese Bilder sind kleiner als {w} × {h} px: {list}. Ob sie unter {min} ppi angezeigt werden, hängt davon ab, wie groß der Bildschirm des Lesers sie zeigt, und das kann Beuk in einem E-Book nicht messen.`
+- **it** Italiano: `Queste immagini sono più piccole di {w} × {h} px: {list}. Se appaiano sotto i {min} ppi dipende da quanto grandi le mostra lo schermo del lettore, cosa che Beuk non può misurare in un eBook.`
+- **pt** Português: `Estas imagens têm menos de {w} × {h} px: {list}. Se aparecem abaixo de {min} ppp depende do tamanho com que o ecrã do leitor as mostra, o que o Beuk não consegue medir num livro eletrónico.`
+- **nl** Nederlands: `Deze afbeeldingen zijn kleiner dan {w} × {h} px: {list}. Of ze onder {min} ppi worden getoond, hangt af van hoe groot het scherm van de lezer ze toont, en dat kan Beuk in een e-book niet meten.`
+- **pl** Polski: `Te obrazy są mniejsze niż {w} × {h} px: {list}. Czy pokażą się poniżej {min} ppi, zależy od tego, jak duże pokaże je ekran czytelnika, a tego Beuk nie może zmierzyć w e-booku.`
+- **ru** Русский: `Эти изображения меньше {w} × {h} px: {list}. Покажутся ли они ниже {min} ppi, зависит от того, насколько крупно их покажет экран читателя, а этого Beuk в электронной книге измерить не может.`
+- **tr** Türkçe: `Bu resimler {w} × {h} px'den küçük: {list}. {min} ppi'nin altında görünüp görünmeyecekleri, okurun ekranının onları ne kadar büyük gösterdiğine bağlı; Beuk bunu bir e-kitapta ölçemez.`
+- **ar** العربية: `هذه الصور أصغر من {w} × {h} px: {list}. ظهورها بأقل من {min} ppi يتوقف على حجم عرضها على شاشة القارئ، وهذا ما لا يستطيع Beuk قياسه في كتاب إلكتروني.`
+- **hi** हिन्दी: `ये तस्वीरें {w} × {h} px से छोटी हैं: {list}। ये {min} ppi से नीचे दिखेंगी या नहीं, यह इस पर निर्भर है कि पाठक की स्क्रीन इन्हें कितना बड़ा दिखाती है, और यह Beuk ई-बुक में नाप नहीं सकता।`
+- **mr** मराठी: `ही चित्रे {w} × {h} px पेक्षा लहान आहेत: {list}. ती {min} ppi च्या खाली दिसतील का हे वाचकाची स्क्रीन ती किती मोठी दाखवते यावर अवलंबून आहे, आणि Beuk हे ई-बुकमध्ये मोजू शकत नाही.`
+- **ja** 日本語: `次の画像は {w} × {h} px 未満です：{list}。{min} ppi を下回って表示されるかは読者の画面での表示サイズ次第で、Beuk は電子書籍ではそれを測れません。`
+- **zh-Hans** 简体中文: `这些图片小于 {w} × {h} px：{list}。它们是否会以低于 {min} ppi 显示，取决于读者屏幕把它们显示得多大，而 Beuk 无法在电子书中测量这一点。`
+
+### `store.ebk.f.picUnread`
+
+- **en** (source, Claude's): Beuk couldn't read the size of these pictures: {list}.
+- **es** Español: `Beuk no pudo leer el tamaño de estas imágenes: {list}.`
+- **fr** Français: `Beuk n’a pas pu lire la taille de ces images : {list}.`
+- **de** Deutsch: `Beuk konnte die Größe dieser Bilder nicht lesen: {list}.`
+- **it** Italiano: `Beuk non è riuscito a leggere le dimensioni di queste immagini: {list}.`
+- **pt** Português: `O Beuk não conseguiu ler o tamanho destas imagens: {list}.`
+- **nl** Nederlands: `Beuk kon het formaat van deze afbeeldingen niet lezen: {list}.`
+- **pl** Polski: `Beuk nie mógł odczytać rozmiaru tych obrazów: {list}.`
+- **ru** Русский: `Beuk не смог прочитать размер этих изображений: {list}.`
+- **tr** Türkçe: `Beuk bu resimlerin boyutunu okuyamadı: {list}.`
+- **ar** العربية: `لم يستطع Beuk قراءة مقاس هذه الصور: {list}.`
+- **hi** हिन्दी: `Beuk इन तस्वीरों का साइज़ नहीं पढ़ सका: {list}।`
+- **mr** मराठी: `Beuk या चित्रांचा आकार वाचू शकला नाही: {list}.`
+- **ja** 日本語: `Beuk は次の画像のサイズを読み取れませんでした：{list}。`
+- **zh-Hans** 简体中文: `Beuk 无法读取这些图片的尺寸：{list}。`
+
+### `store.ebk.f.picFull`
+
+- **en** (source, Claude's): These full-page pictures are under {w} × {h} px: {list}.
+- **es** Español: `Estas imágenes a página completa miden menos de {w} × {h} px: {list}.`
+- **fr** Français: `Ces images pleine page font moins de {w} × {h} px : {list}.`
+- **de** Deutsch: `Diese ganzseitigen Bilder sind kleiner als {w} × {h} px: {list}.`
+- **it** Italiano: `Queste immagini a piena pagina sono più piccole di {w} × {h} px: {list}.`
+- **pt** Português: `Estas imagens de página inteira têm menos de {w} × {h} px: {list}.`
+- **nl** Nederlands: `Deze paginavullende afbeeldingen zijn kleiner dan {w} × {h} px: {list}.`
+- **pl** Polski: `Te obrazy całostronicowe są mniejsze niż {w} × {h} px: {list}.`
+- **ru** Русский: `Эти полностраничные изображения меньше {w} × {h} px: {list}.`
+- **tr** Türkçe: `Bu tam sayfa resimler {w} × {h} px'den küçük: {list}.`
+- **ar** العربية: `هذه الصور بملء الصفحة أصغر من {w} × {h} px: {list}.`
+- **hi** हिन्दी: `पूरे पेज की ये तस्वीरें {w} × {h} px से छोटी हैं: {list}।`
+- **mr** मराठी: `पूर्ण पानाची ही चित्रे {w} × {h} px पेक्षा लहान आहेत: {list}.`
+- **ja** 日本語: `次の全面画像は {w} × {h} px 未満です：{list}。`
+- **zh-Hans** 简体中文: `这些整页图片小于 {w} × {h} px：{list}。`
+
+### `store.ebk.f.picSmall`
+
+- **en** (source, Claude's): These pictures are under {w} × {h} px: {list}. If they are photographs, KDP says they may look blurry.
+- **es** Español: `Estas imágenes miden menos de {w} × {h} px: {list}. Si son fotografías, KDP dice que pueden verse borrosas.`
+- **fr** Français: `Ces images font moins de {w} × {h} px : {list}. S’il s’agit de photographies, KDP dit qu’elles peuvent paraître floues.`
+- **de** Deutsch: `Diese Bilder sind kleiner als {w} × {h} px: {list}. Wenn es Fotos sind, können sie laut KDP unscharf wirken.`
+- **it** Italiano: `Queste immagini sono più piccole di {w} × {h} px: {list}. Se sono fotografie, KDP dice che possono risultare sfocate.`
+- **pt** Português: `Estas imagens têm menos de {w} × {h} px: {list}. Se forem fotografias, a KDP diz que podem ficar desfocadas.`
+- **nl** Nederlands: `Deze afbeeldingen zijn kleiner dan {w} × {h} px: {list}. Als het foto’s zijn, kunnen ze volgens KDP wazig worden.`
+- **pl** Polski: `Te obrazy są mniejsze niż {w} × {h} px: {list}. Jeśli to zdjęcia, według KDP mogą wyglądać nieostro.`
+- **ru** Русский: `Эти изображения меньше {w} × {h} px: {list}. Если это фотографии, по словам KDP, они могут выглядеть размытыми.`
+- **tr** Türkçe: `Bu resimler {w} × {h} px'den küçük: {list}. Fotoğrafsa, KDP bulanık görünebileceklerini söylüyor.`
+- **ar** العربية: `هذه الصور أصغر من {w} × {h} px: {list}. إن كانت صورًا فوتوغرافية، فتقول KDP إنها قد تبدو ضبابية.`
+- **hi** हिन्दी: `ये तस्वीरें {w} × {h} px से छोटी हैं: {list}। अगर ये फ़ोटो हैं, तो KDP कहता है कि ये धुंधली दिख सकती हैं।`
+- **mr** मराठी: `ही चित्रे {w} × {h} px पेक्षा लहान आहेत: {list}. ते फोटो असतील तर KDP म्हणते ते धूसर दिसू शकतात.`
+- **ja** 日本語: `次の画像は {w} × {h} px 未満です：{list}。写真の場合、ぼやけて見えることがあると KDP は述べています。`
+- **zh-Hans** 简体中文: `这些图片小于 {w} × {h} px：{list}。如果是照片，KDP 说可能会显得模糊。`
+
+### `store.ebk.f.picCmyk`
+
+- **en** (source, Claude's): These pictures are saved in CMYK: {list}.
+- **es** Español: `Estas imágenes están guardadas en CMYK: {list}.`
+- **fr** Français: `Ces images sont enregistrées en CMJN : {list}.`
+- **de** Deutsch: `Diese Bilder sind in CMYK gespeichert: {list}.`
+- **it** Italiano: `Queste immagini sono salvate in CMYK: {list}.`
+- **pt** Português: `Estas imagens estão guardadas em CMYK: {list}.`
+- **nl** Nederlands: `Deze afbeeldingen zijn in CMYK opgeslagen: {list}.`
+- **pl** Polski: `Te obrazy są zapisane w CMYK: {list}.`
+- **ru** Русский: `Эти изображения сохранены в CMYK: {list}.`
+- **tr** Türkçe: `Bu resimler CMYK olarak kaydedilmiş: {list}.`
+- **ar** العربية: `هذه الصور محفوظة بنمط CMYK: {list}.`
+- **hi** हिन्दी: `ये तस्वीरें CMYK में सेव हैं: {list}।`
+- **mr** मराठी: `ही चित्रे CMYK मध्ये सेव्ह आहेत: {list}.`
+- **ja** 日本語: `次の画像は CMYK で保存されています：{list}。`
+- **zh-Hans** 简体中文: `这些图片以 CMYK 保存：{list}。`
+
+### `store.ebk.f.altLen`
+
+- **en** (source, Claude's): Picture descriptions of {max} characters or more, in: {list}.
+- **es** Español: `Descripciones de imagen de {max} caracteres o más, en: {list}.`
+- **fr** Français: `Descriptions d’image de {max} caractères ou plus, dans : {list}.`
+- **de** Deutsch: `Bildbeschreibungen mit {max} oder mehr Zeichen, in: {list}.`
+- **it** Italiano: `Descrizioni di immagini di {max} caratteri o più, in: {list}.`
+- **pt** Português: `Descrições de imagem com {max} caracteres ou mais, em: {list}.`
+- **nl** Nederlands: `Afbeeldingsbeschrijvingen van {max} tekens of meer, in: {list}.`
+- **pl** Polski: `Opisy obrazów mające {max} znaków lub więcej, w: {list}.`
+- **ru** Русский: `Описания изображений длиной {max} знаков и больше, в: {list}.`
+- **tr** Türkçe: `{max} ya da daha fazla karakterli resim açıklamaları, şuralarda: {list}.`
+- **ar** العربية: `أوصاف صور من {max} حرفًا أو أكثر، في: {list}.`
+- **hi** हिन्दी: `{max} या ज़्यादा अक्षरों वाले तस्वीर विवरण, यहाँ: {list}।`
+- **mr** मराठी: `{max} किंवा जास्त अक्षरांची चित्र वर्णने, इथे: {list}.`
+- **ja** 日本語: `{max} 文字以上の画像の説明がある場所：{list}。`
+- **zh-Hans** 简体中文: `长度达到 {max} 个字符或更多的图片描述，位于：{list}。`
+
+### `store.ebk.f.logicalToc`
+
+- **en** (source, Claude's): This EPUB has neither a navigation table of contents nor an NCX with entries.
+- **es** Español: `Este EPUB no tiene ni índice de navegación ni un NCX con entradas.`
+- **fr** Français: `Cet EPUB n’a ni table des matières de navigation ni NCX avec des entrées.`
+- **de** Deutsch: `Dieses EPUB hat weder ein Navigations-Inhaltsverzeichnis noch ein NCX mit Einträgen.`
+- **it** Italiano: `Questo EPUB non ha né un indice di navigazione né un NCX con voci.`
+- **pt** Português: `Este EPUB não tem índice de navegação nem um NCX com entradas.`
+- **nl** Nederlands: `Deze EPUB heeft geen navigatie-inhoudsopgave en ook geen NCX met items.`
+- **pl** Polski: `Ten EPUB nie ma ani nawigacyjnego spisu treści, ani NCX z pozycjami.`
+- **ru** Русский: `В этом EPUB нет ни навигационного оглавления, ни NCX с пунктами.`
+- **tr** Türkçe: `Bu EPUB'da ne gezinme içindekiler tablosu ne de girdileri olan bir NCX var.`
+- **ar** العربية: `ليس في هذا الـ EPUB جدول محتويات للتنقل ولا ملف NCX فيه مداخل.`
+- **hi** हिन्दी: `इस EPUB में न नेविगेशन विषय-सूची है, न प्रविष्टियों वाली NCX।`
+- **mr** मराठी: `या EPUB मध्ये ना नेव्हिगेशन अनुक्रमणिका आहे, ना नोंदी असलेली NCX.`
+- **ja** 日本語: `この EPUB にはナビゲーション目次も、項目のある NCX もありません。`
+- **zh-Hans** 简体中文: `这个 EPUB 既没有导航目录，也没有含条目的 NCX。`
+
+### `store.ebk.f.noNcx`
+
+- **en** (source, Claude's): This EPUB has no NCX; its navigation document is its table of contents.
+- **es** Español: `Este EPUB no tiene NCX; su documento de navegación es su índice.`
+- **fr** Français: `Cet EPUB n’a pas de NCX ; son document de navigation lui sert de table des matières.`
+- **de** Deutsch: `Dieses EPUB hat kein NCX; sein Navigationsdokument ist sein Inhaltsverzeichnis.`
+- **it** Italiano: `Questo EPUB non ha un NCX; il suo documento di navigazione fa da indice.`
+- **pt** Português: `Este EPUB não tem NCX; o seu documento de navegação é o seu índice.`
+- **nl** Nederlands: `Deze EPUB heeft geen NCX; het navigatiedocument is de inhoudsopgave.`
+- **pl** Polski: `Ten EPUB nie ma NCX; jego dokument nawigacji jest jego spisem treści.`
+- **ru** Русский: `В этом EPUB нет NCX; его оглавлением служит документ навигации.`
+- **tr** Türkçe: `Bu EPUB'da NCX yok; içindekiler tablosu gezinme belgesidir.`
+- **ar** العربية: `ليس في هذا الـ EPUB ملف NCX؛ ووثيقة التنقل فيه هي جدول محتوياته.`
+- **hi** हिन्दी: `इस EPUB में NCX नहीं है; इसका नेविगेशन दस्तावेज़ ही इसकी विषय-सूची है।`
+- **mr** मराठी: `या EPUB मध्ये NCX नाही; त्याचा नेव्हिगेशन दस्तऐवजच त्याची अनुक्रमणिका आहे.`
+- **ja** 日本語: `この EPUB には NCX がありません。ナビゲーション文書が目次の役割を果たします。`
+- **zh-Hans** 简体中文: `这个 EPUB 没有 NCX；它的导航文档就是目录。`
+
+### `store.ebk.f.ncxUnread`
+
+- **en** (source, Claude's): Beuk couldn't read the NCX file.
+- **es** Español: `Beuk no pudo leer el archivo NCX.`
+- **fr** Français: `Beuk n’a pas pu lire le fichier NCX.`
+- **de** Deutsch: `Beuk konnte die NCX-Datei nicht lesen.`
+- **it** Italiano: `Beuk non è riuscito a leggere il file NCX.`
+- **pt** Português: `O Beuk não conseguiu ler o ficheiro NCX.`
+- **nl** Nederlands: `Beuk kon het NCX-bestand niet lezen.`
+- **pl** Polski: `Beuk nie mógł odczytać pliku NCX.`
+- **ru** Русский: `Beuk не смог прочитать файл NCX.`
+- **tr** Türkçe: `Beuk NCX dosyasını okuyamadı.`
+- **ar** العربية: `لم يستطع Beuk قراءة ملف NCX.`
+- **hi** हिन्दी: `Beuk NCX फ़ाइल नहीं पढ़ सका।`
+- **mr** मराठी: `Beuk NCX फाइल वाचू शकला नाही.`
+- **ja** 日本語: `Beuk は NCX ファイルを読み取れませんでした。`
+- **zh-Hans** 简体中文: `Beuk 无法读取 NCX 文件。`
+
+### `store.ebk.f.ncxMissing`
+
+- **en** (source, Claude's): The NCX leaves out: {list}.
+- **es** Español: `El NCX omite: {list}.`
+- **fr** Français: `Le NCX omet : {list}.`
+- **de** Deutsch: `Im NCX fehlt: {list}.`
+- **it** Italiano: `L'NCX omette: {list}.`
+- **pt** Português: `O NCX omite: {list}.`
+- **nl** Nederlands: `De NCX laat weg: {list}.`
+- **pl** Polski: `W NCX brakuje: {list}.`
+- **ru** Русский: `В NCX пропущено: {list}.`
+- **tr** Türkçe: `NCX'te eksik olanlar: {list}.`
+- **ar** العربية: `يُغفل ملف NCX: {list}.`
+- **hi** हिन्दी: `NCX में छूटे हुए: {list}।`
+- **mr** मराठी: `NCX मध्ये सुटलेले: {list}.`
+- **ja** 日本語: `NCX に抜けているもの：{list}。`
+- **zh-Hans** 简体中文: `NCX 中缺少：{list}。`
+
+### `store.ebk.f.ncxDupes`
+
+- **en** (source, Claude's): The NCX lists twice: {list}.
+- **es** Español: `El NCX repite: {list}.`
+- **fr** Français: `Le NCX répète : {list}.`
+- **de** Deutsch: `Das NCX führt doppelt: {list}.`
+- **it** Italiano: `L'NCX elenca due volte: {list}.`
+- **pt** Português: `O NCX repete: {list}.`
+- **nl** Nederlands: `De NCX noemt dubbel: {list}.`
+- **pl** Polski: `NCX podaje dwa razy: {list}.`
+- **ru** Русский: `В NCX дважды: {list}.`
+- **tr** Türkçe: `NCX'te iki kez geçenler: {list}.`
+- **ar** العربية: `يكرر ملف NCX: {list}.`
+- **hi** हिन्दी: `NCX में दो बार: {list}।`
+- **mr** मराठी: `NCX मध्ये दोनदा: {list}.`
+- **ja** 日本語: `NCX で重複しているもの：{list}。`
+- **zh-Hans** 简体中文: `NCX 中重复列出：{list}。`
+
+### `store.ebk.f.ncxOrder`
+
+- **en** (source, Claude's): The NCX leaves the book's order at {item}.
+- **es** Español: `El NCX se sale del orden del libro en {item}.`
+- **fr** Français: `Le NCX quitte l’ordre du livre à {item}.`
+- **de** Deutsch: `Das NCX weicht bei {item} von der Reihenfolge des Buchs ab.`
+- **it** Italiano: `L'NCX esce dall'ordine del libro a {item}.`
+- **pt** Português: `O NCX sai da ordem do livro em {item}.`
+- **nl** Nederlands: `De NCX wijkt bij {item} af van de volgorde van het boek.`
+- **pl** Polski: `NCX odchodzi od kolejności książki przy: {item}.`
+- **ru** Русский: `NCX сбивается с порядка книги на пункте {item}.`
+- **tr** Türkçe: `NCX, {item} noktasında kitabın sırasından ayrılıyor.`
+- **ar** العربية: `يخرج ملف NCX عن ترتيب الكتاب عند {item}.`
+- **hi** हिन्दी: `NCX {item} पर किताब के क्रम से हट जाती है।`
+- **mr** मराठी: `NCX {item} पाशी पुस्तकाच्या क्रमापासून दूर जाते.`
+- **ja** 日本語: `NCX は {item} で本の順序から外れています。`
+- **zh-Hans** 简体中文: `NCX 在 {item} 处偏离了书的顺序。`
+
+### `store.ebk.f.tocDepth`
+
+- **en** (source, Claude's): The table of contents goes {k} levels deep; Kindle supports {max}.
+- **es** Español: `El índice tiene {k} niveles; Kindle admite {max}.`
+- **fr** Français: `La table des matières descend sur {k} niveaux ; Kindle en prend en charge {max}.`
+- **de** Deutsch: `Das Inhaltsverzeichnis reicht {k} Ebenen tief; Kindle unterstützt {max}.`
+- **it** Italiano: `L'indice scende di {k} livelli; Kindle ne supporta {max}.`
+- **pt** Português: `O índice tem {k} níveis; o Kindle suporta {max}.`
+- **nl** Nederlands: `De inhoudsopgave gaat {k} niveaus diep; Kindle ondersteunt er {max}.`
+- **pl** Polski: `Spis treści ma poziomów: {k}; Kindle obsługuje {max}.`
+- **ru** Русский: `Уровней оглавления: {k}; Kindle поддерживает {max}.`
+- **tr** Türkçe: `İçindekiler tablosunun düzey sayısı: {k}; Kindle {max} düzeyi destekler.`
+- **ar** العربية: `عدد مستويات جدول المحتويات: {k}؛ ويدعم Kindle {max}.`
+- **hi** हिन्दी: `विषय-सूची के स्तर: {k}; Kindle {max} स्तर सँभालता है।`
+- **mr** मराठी: `अनुक्रमणिकेचे स्तर: {k}; Kindle {max} स्तर हाताळते.`
+- **ja** 日本語: `目次の階層数：{k}。Kindle が対応するのは {max} 階層です。`
+- **zh-Hans** 简体中文: `目录层级数：{k}；Kindle 支持 {max} 级。`
+
+### `store.ebk.f.noHtmlToc`
+
+- **en** (source, Claude's): This book has no Contents section, so Beuk puts its navigation document in the reading order as the contents page.
+- **es** Español: `Este libro no tiene sección de Índice, así que Beuk pone su documento de navegación en el orden de lectura como página de índice.`
+- **fr** Français: `Ce livre n’a pas de section Table des matières ; Beuk place donc son document de navigation dans l’ordre de lecture comme page de table des matières.`
+- **de** Deutsch: `Dieses Buch hat keinen Abschnitt Inhalt, daher setzt Beuk sein Navigationsdokument als Inhaltsseite in die Lesereihenfolge.`
+- **it** Italiano: `Questo libro non ha una sezione Indice, quindi Beuk mette il documento di navigazione nell'ordine di lettura come pagina dell'indice.`
+- **pt** Português: `Este livro não tem secção Índice, por isso o Beuk põe o documento de navegação na ordem de leitura como página de índice.`
+- **nl** Nederlands: `Dit boek heeft geen sectie Inhoud, dus Beuk zet zijn navigatiedocument als inhoudspagina in de leesvolgorde.`
+- **pl** Polski: `Ta książka nie ma sekcji Spis treści, więc Beuk umieszcza dokument nawigacji w kolejności czytania jako stronę spisu treści.`
+- **ru** Русский: `В этой книге нет раздела «Содержание», поэтому Beuk ставит документ навигации в порядок чтения как страницу содержания.`
+- **tr** Türkçe: `Bu kitapta İçindekiler bölümü yok, bu yüzden Beuk gezinme belgesini içindekiler sayfası olarak okuma sırasına koyuyor.`
+- **ar** العربية: `ليس في هذا الكتاب قسم «المحتويات»، لذا يضع Beuk وثيقة التنقل في ترتيب القراءة صفحةً للمحتويات.`
+- **hi** हिन्दी: `इस किताब में विषय-सूची सेक्शन नहीं है, इसलिए Beuk अपना नेविगेशन दस्तावेज़ विषय-सूची पेज के रूप में पढ़ने के क्रम में रखता है।`
+- **mr** मराठी: `या पुस्तकात अनुक्रमणिका विभाग नाही, म्हणून Beuk आपला नेव्हिगेशन दस्तऐवज अनुक्रमणिका पान म्हणून वाचनक्रमात ठेवतो.`
+- **ja** 日本語: `この本には「目次」セクションがないため、Beuk はナビゲーション文書を目次ページとして読む順序に入れています。`
+- **zh-Hans** 简体中文: `这本书没有“目录”部分，因此 Beuk 把导航文档作为目录页放进阅读顺序。`
+
+### `store.ebk.f.noHtmlTocNa`
+
+- **en** (source, Claude's): This book has no Contents page of its own.
+- **es** Español: `Este libro no tiene página de índice propia.`
+- **fr** Français: `Ce livre n’a pas de page de table des matières à lui.`
+- **de** Deutsch: `Dieses Buch hat keine eigene Inhaltsseite.`
+- **it** Italiano: `Questo libro non ha una sua pagina dell'indice.`
+- **pt** Português: `Este livro não tem página de índice própria.`
+- **nl** Nederlands: `Dit boek heeft geen eigen inhoudspagina.`
+- **pl** Polski: `Ta książka nie ma własnej strony spisu treści.`
+- **ru** Русский: `У этой книги нет собственной страницы содержания.`
+- **tr** Türkçe: `Bu kitabın kendine ait bir içindekiler sayfası yok.`
+- **ar** العربية: `ليس لهذا الكتاب صفحة محتويات خاصة به.`
+- **hi** हिन्दी: `इस किताब का अपना विषय-सूची पेज नहीं है।`
+- **mr** मराठी: `या पुस्तकाचे स्वतःचे अनुक्रमणिका पान नाही.`
+- **ja** 日本語: `この本には独自の目次ページがありません。`
+- **zh-Hans** 简体中文: `这本书没有自己的目录页。`
+
+### `store.ebk.f.tocLate`
+
+- **en** (source, Claude's): The Contents page comes after the first chapter.
+- **es** Español: `La página de índice va después del primer capítulo.`
+- **fr** Français: `La page de table des matières vient après le premier chapitre.`
+- **de** Deutsch: `Die Inhaltsseite kommt nach dem ersten Kapitel.`
+- **it** Italiano: `La pagina dell'indice viene dopo il primo capitolo.`
+- **pt** Português: `A página de índice vem depois do primeiro capítulo.`
+- **nl** Nederlands: `De inhoudspagina komt na het eerste hoofdstuk.`
+- **pl** Polski: `Strona spisu treści jest po pierwszym rozdziale.`
+- **ru** Русский: `Страница содержания идёт после первой главы.`
+- **tr** Türkçe: `İçindekiler sayfası ilk bölümden sonra geliyor.`
+- **ar** العربية: `صفحة المحتويات تأتي بعد الفصل الأول.`
+- **hi** हिन्दी: `विषय-सूची पेज पहले अध्याय के बाद आता है।`
+- **mr** मराठी: `अनुक्रमणिका पान पहिल्या प्रकरणानंतर येते.`
+- **ja** 日本語: `目次ページが最初の章より後にあります。`
+- **zh-Hans** 简体中文: `目录页位于第一章之后。`
+
+### `store.ebk.f.tocNoLinks`
+
+- **en** (source, Claude's): Entries on the Contents page that are not links: {k} of {n2}.
+- **es** Español: `Entradas de la página de índice que no son enlaces: {k} de {n2}.`
+- **fr** Français: `Entrées de la table des matières qui ne sont pas des liens : {k} sur {n2}.`
+- **de** Deutsch: `Einträge auf der Inhaltsseite, die keine Links sind: {k} von {n2}.`
+- **it** Italiano: `Voci della pagina dell'indice che non sono link: {k} su {n2}.`
+- **pt** Português: `Entradas da página de índice que não são ligações: {k} de {n2}.`
+- **nl** Nederlands: `Items op de inhoudspagina die geen link zijn: {k} van {n2}.`
+- **pl** Polski: `Pozycje spisu treści, które nie są linkami: {k} z {n2}.`
+- **ru** Русский: `Пункты содержания, которые не являются ссылками: {k} из {n2}.`
+- **tr** Türkçe: `İçindekiler sayfasında bağlantı olmayan girdiler: {n2} girdiden {k}.`
+- **ar** العربية: `مداخل في صفحة المحتويات ليست روابط: {k} من {n2}.`
+- **hi** हिन्दी: `विषय-सूची पेज की वे प्रविष्टियाँ जो लिंक नहीं हैं: {n2} में से {k}।`
+- **mr** मराठी: `अनुक्रमणिका पानावरील लिंक नसलेल्या नोंदी: {n2} पैकी {k}.`
+- **ja** 日本語: `リンクになっていない目次の項目：{n2} 件中 {k} 件。`
+- **zh-Hans** 简体中文: `目录页中不是链接的条目：{n2} 条中有 {k} 条。`
+
+### `store.ebk.f.tocTable`
+
+- **en** (source, Claude's): The Contents page is laid out as a table.
+- **es** Español: `La página de índice está maquetada como tabla.`
+- **fr** Français: `La page de table des matières est mise en forme comme un tableau.`
+- **de** Deutsch: `Die Inhaltsseite ist als Tabelle angelegt.`
+- **it** Italiano: `La pagina dell'indice è impaginata come tabella.`
+- **pt** Português: `A página de índice está paginada como tabela.`
+- **nl** Nederlands: `De inhoudspagina is als tabel opgemaakt.`
+- **pl** Polski: `Strona spisu treści jest złożona jako tabela.`
+- **ru** Русский: `Страница содержания свёрстана таблицей.`
+- **tr** Türkçe: `İçindekiler sayfası tablo olarak düzenlenmiş.`
+- **ar** العربية: `صفحة المحتويات مصفوفة على هيئة جدول.`
+- **hi** हिन्दी: `विषय-सूची पेज टेबल की तरह बना है।`
+- **mr** मराठी: `अनुक्रमणिका पान टेबलसारखे मांडले आहे.`
+- **ja** 日本語: `目次ページが表として組まれています。`
+- **zh-Hans** 简体中文: `目录页以表格排版。`
+
+### `store.ebk.f.tocPageNums`
+
+- **en** (source, Claude's): Entries on the Contents page that end in a page number: {k}.
+- **es** Español: `Entradas de la página de índice que terminan en un número de página: {k}.`
+- **fr** Français: `Entrées de la table des matières qui finissent par un numéro de page : {k}.`
+- **de** Deutsch: `Einträge auf der Inhaltsseite, die auf eine Seitenzahl enden: {k}.`
+- **it** Italiano: `Voci della pagina dell'indice che finiscono con un numero di pagina: {k}.`
+- **pt** Português: `Entradas da página de índice que acabam num número de página: {k}.`
+- **nl** Nederlands: `Items op de inhoudspagina die op een paginanummer eindigen: {k}.`
+- **pl** Polski: `Pozycje spisu treści kończące się numerem strony: {k}.`
+- **ru** Русский: `Пункты содержания, которые заканчиваются номером страницы: {k}.`
+- **tr** Türkçe: `İçindekiler sayfasında sayfa numarasıyla biten girdiler: {k}.`
+- **ar** العربية: `مداخل في صفحة المحتويات تنتهي برقم صفحة: {k}.`
+- **hi** हिन्दी: `विषय-सूची पेज की वे प्रविष्टियाँ जो पेज नंबर पर ख़त्म होती हैं: {k}।`
+- **mr** मराठी: `अनुक्रमणिका पानावरील पान क्रमांकाने संपणाऱ्या नोंदी: {k}.`
+- **ja** 日本語: `ページ番号で終わる目次の項目：{k} 件。`
+- **zh-Hans** 简体中文: `目录页中以页码结尾的条目：{k} 条。`
+
+### `store.ebk.f.tocIsNav`
+
+- **en** (source, Claude's): The navigation document is also the book's contents page.
+- **es** Español: `El documento de navegación es también la página de índice del libro.`
+- **fr** Français: `Le document de navigation est aussi la page de table des matières du livre.`
+- **de** Deutsch: `Das Navigationsdokument ist zugleich die Inhaltsseite des Buchs.`
+- **it** Italiano: `Il documento di navigazione è anche la pagina dell'indice del libro.`
+- **pt** Português: `O documento de navegação é também a página de índice do livro.`
+- **nl** Nederlands: `Het navigatiedocument is ook de inhoudspagina van het boek.`
+- **pl** Polski: `Dokument nawigacji jest zarazem stroną spisu treści książki.`
+- **ru** Русский: `Документ навигации одновременно служит страницей содержания книги.`
+- **tr** Türkçe: `Gezinme belgesi aynı zamanda kitabın içindekiler sayfası.`
+- **ar** العربية: `وثيقة التنقل هي أيضًا صفحة محتويات الكتاب.`
+- **hi** हिन्दी: `नेविगेशन दस्तावेज़ ही किताब का विषय-सूची पेज भी है।`
+- **mr** मराठी: `नेव्हिगेशन दस्तऐवजच पुस्तकाचे अनुक्रमणिका पानही आहे.`
+- **ja** 日本語: `ナビゲーション文書が本の目次ページも兼ねています。`
+- **zh-Hans** 简体中文: `导航文档同时也是本书的目录页。`
+
+### `store.ebk.f.tocHiddenCss`
+
+- **en** (source, Claude's): The contents page ({file}) has content set to display: none or hidden: {list}.
+- **es** Español: `La página de índice ({file}) tiene contenido con display: none u oculto: {list}.`
+- **fr** Français: `La page de table des matières ({file}) contient des éléments en display: none ou masqués : {list}.`
+- **de** Deutsch: `Die Inhaltsseite ({file}) hat Inhalte mit display: none oder verborgen: {list}.`
+- **it** Italiano: `La pagina dell'indice ({file}) ha contenuti con display: none o nascosti: {list}.`
+- **pt** Português: `A página de índice ({file}) tem conteúdo com display: none ou oculto: {list}.`
+- **nl** Nederlands: `De inhoudspagina ({file}) heeft inhoud met display: none of verborgen: {list}.`
+- **pl** Polski: `Strona spisu treści ({file}) ma treść z display: none lub ukrytą: {list}.`
+- **ru** Русский: `На странице содержания ({file}) есть содержимое с display: none или скрытое: {list}.`
+- **tr** Türkçe: `İçindekiler sayfasında ({file}) display: none ya da gizli içerik var: {list}.`
+- **ar** العربية: `في صفحة المحتويات ({file}) محتوى مضبوط على display: none أو مخفي: {list}.`
+- **hi** हिन्दी: `विषय-सूची पेज ({file}) में display: none या छिपाई गई सामग्री है: {list}।`
+- **mr** मराठी: `अनुक्रमणिका पानात ({file}) display: none किंवा लपवलेला मजकूर आहे: {list}.`
+- **ja** 日本語: `目次ページ（{file}）に display: none または非表示の内容があります：{list}。`
+- **zh-Hans** 简体中文: `目录页（{file}）中有设为 display: none 或隐藏的内容：{list}。`
+
+### `store.ebk.f.tocHiddenAttr`
+
+- **en** (source, Claude's): The contents page ({file}) has a part hidden with the HTML hidden attribute: {list}.
+- **es** Español: `La página de índice ({file}) tiene una parte oculta con el atributo HTML hidden: {list}.`
+- **fr** Français: `La page de table des matières ({file}) a une partie masquée par l’attribut HTML hidden : {list}.`
+- **de** Deutsch: `Die Inhaltsseite ({file}) hat einen Teil, der mit dem HTML-Attribut hidden verborgen ist: {list}.`
+- **it** Italiano: `La pagina dell'indice ({file}) ha una parte nascosta con l'attributo HTML hidden: {list}.`
+- **pt** Português: `A página de índice ({file}) tem uma parte oculta com o atributo HTML hidden: {list}.`
+- **nl** Nederlands: `De inhoudspagina ({file}) heeft een deel dat met het HTML-attribuut hidden is verborgen: {list}.`
+- **pl** Polski: `Strona spisu treści ({file}) ma część ukrytą atrybutem HTML hidden: {list}.`
+- **ru** Русский: `На странице содержания ({file}) есть часть, скрытая атрибутом HTML hidden: {list}.`
+- **tr** Türkçe: `İçindekiler sayfasında ({file}) HTML hidden özniteliğiyle gizlenmiş bir bölüm var: {list}.`
+- **ar** العربية: `في صفحة المحتويات ({file}) جزء مخفي بالسمة HTML hidden: {list}.`
+- **hi** हिन्दी: `विषय-सूची पेज ({file}) का एक हिस्सा HTML hidden एट्रिब्यूट से छिपा है: {list}।`
+- **mr** मराठी: `अनुक्रमणिका पानाचा ({file}) एक भाग HTML hidden ॲट्रिब्यूटने लपवलेला आहे: {list}.`
+- **ja** 日本語: `目次ページ（{file}）に HTML の hidden 属性で隠された部分があります：{list}。`
+- **zh-Hans** 简体中文: `目录页（{file}）中有用 HTML hidden 属性隐藏的部分：{list}。`
+
+### `store.ebk.f.noNav`
+
+- **en** (source, Claude's): This EPUB has no navigation document.
+- **es** Español: `Este EPUB no tiene documento de navegación.`
+- **fr** Français: `Cet EPUB n’a pas de document de navigation.`
+- **de** Deutsch: `Dieses EPUB hat kein Navigationsdokument.`
+- **it** Italiano: `Questo EPUB non ha un documento di navigazione.`
+- **pt** Português: `Este EPUB não tem documento de navegação.`
+- **nl** Nederlands: `Deze EPUB heeft geen navigatiedocument.`
+- **pl** Polski: `Ten EPUB nie ma dokumentu nawigacji.`
+- **ru** Русский: `В этом EPUB нет документа навигации.`
+- **tr** Türkçe: `Bu EPUB'da gezinme belgesi yok.`
+- **ar** العربية: `ليس في هذا الـ EPUB وثيقة تنقل.`
+- **hi** हिन्दी: `इस EPUB में नेविगेशन दस्तावेज़ नहीं है।`
+- **mr** मराठी: `या EPUB मध्ये नेव्हिगेशन दस्तऐवज नाही.`
+- **ja** 日本語: `この EPUB にはナビゲーション文書がありません。`
+- **zh-Hans** 简体中文: `这个 EPUB 没有导航文档。`
+
+### `store.ebk.f.navName`
+
+- **en** (source, Claude's): Beuk names the navigation document {file}.
+- **es** Español: `Beuk llama {file} al documento de navegación.`
+- **fr** Français: `Beuk nomme le document de navigation {file}.`
+- **de** Deutsch: `Beuk nennt das Navigationsdokument {file}.`
+- **it** Italiano: `Beuk chiama {file} il documento di navigazione.`
+- **pt** Português: `O Beuk chama {file} ao documento de navegação.`
+- **nl** Nederlands: `Beuk noemt het navigatiedocument {file}.`
+- **pl** Polski: `Beuk nazywa dokument nawigacji {file}.`
+- **ru** Русский: `Beuk называет документ навигации {file}.`
+- **tr** Türkçe: `Beuk gezinme belgesine {file} adını veriyor.`
+- **ar** العربية: `يسمّي Beuk وثيقة التنقل {file}.`
+- **hi** हिन्दी: `Beuk नेविगेशन दस्तावेज़ का नाम {file} रखता है।`
+- **mr** मराठी: `Beuk नेव्हिगेशन दस्तऐवजाला {file} हे नाव देतो.`
+- **ja** 日本語: `Beuk はナビゲーション文書を {file} という名前にしています。`
+- **zh-Hans** 简体中文: `Beuk 将导航文档命名为 {file}。`
+
+### `store.ebk.f.cssIn`
+
+- **en** (source, Claude's): The stylesheet, as your book uses it: {list}.
+- **es** Español: `La hoja de estilos, tal como la usa tu libro: {list}.`
+- **fr** Français: `La feuille de style, telle que votre livre l’utilise : {list}.`
+- **de** Deutsch: `Das Stylesheet, so wie dein Buch es nutzt: {list}.`
+- **it** Italiano: `Il foglio di stile, come lo usa il tuo libro: {list}.`
+- **pt** Português: `A folha de estilos, tal como o seu livro a usa: {list}.`
+- **nl** Nederlands: `De stylesheet, zoals je boek hem gebruikt: {list}.`
+- **pl** Polski: `Arkusz stylów, tak jak używa go twoja książka: {list}.`
+- **ru** Русский: `Таблица стилей в том виде, как её использует ваша книга: {list}.`
+- **tr** Türkçe: `Kitabınızın kullandığı haliyle stil sayfası: {list}.`
+- **ar** العربية: `ورقة الأنماط كما يستعملها كتابك: {list}.`
+- **hi** हिन्दी: `स्टाइलशीट, जैसे आपकी किताब उसे इस्तेमाल करती है: {list}।`
+- **mr** मराठी: `स्टाइलशीट, तुमचे पुस्तक ती जशी वापरते तशी: {list}.`
+- **ja** 日本語: `本で使われている形でのスタイルシート：{list}。`
+- **zh-Hans** 简体中文: `按本书实际使用的样式表：{list}。`
+
+### `store.ebk.f.alignForced`
+
+- **en** (source, Claude's): Body text set right or centred: {list}.
+- **es** Español: `Texto principal alineado a la derecha o centrado: {list}.`
+- **fr** Français: `Texte courant aligné à droite ou centré : {list}.`
+- **de** Deutsch: `Fließtext rechtsbündig oder zentriert: {list}.`
+- **it** Italiano: `Testo allineato a destra o centrato: {list}.`
+- **pt** Português: `Texto principal alinhado à direita ou centrado: {list}.`
+- **nl** Nederlands: `Lopende tekst rechts uitgelijnd of gecentreerd: {list}.`
+- **pl** Polski: `Tekst główny wyrównany do prawej lub wyśrodkowany: {list}.`
+- **ru** Русский: `Основной текст выровнен вправо или по центру: {list}.`
+- **tr** Türkçe: `Sağa ya da ortaya hizalanmış gövde metni: {list}.`
+- **ar** العربية: `نص أساسي محاذى إلى اليمين أو في الوسط: {list}.`
+- **hi** हिन्दी: `दाएँ या बीच में अलाइन मुख्य टेक्स्ट: {list}।`
+- **mr** मराठी: `उजवीकडे किंवा मध्यभागी मांडलेला मुख्य मजकूर: {list}.`
+- **ja** 日本語: `右揃えまたは中央揃えの本文：{list}。`
+- **zh-Hans** 简体中文: `右对齐或居中的正文：{list}。`
+
+### `store.ebk.f.alignHeadings`
+
+- **en** (source, Claude's): Headings with no alignment of their own: {list}.
+- **es** Español: `Encabezados sin alineación propia: {list}.`
+- **fr** Français: `Titres sans alignement propre : {list}.`
+- **de** Deutsch: `Überschriften ohne eigene Ausrichtung: {list}.`
+- **it** Italiano: `Titoli senza un allineamento proprio: {list}.`
+- **pt** Português: `Títulos sem alinhamento próprio: {list}.`
+- **nl** Nederlands: `Koppen zonder eigen uitlijning: {list}.`
+- **pl** Polski: `Nagłówki bez własnego wyrównania: {list}.`
+- **ru** Русский: `Заголовки без собственного выравнивания: {list}.`
+- **tr** Türkçe: `Kendi hizalaması olmayan başlıklar: {list}.`
+- **ar** العربية: `عناوين بلا محاذاة خاصة بها: {list}.`
+- **hi** हिन्दी: `बिना अपने अलाइनमेंट वाले शीर्षक: {list}।`
+- **mr** मराठी: `स्वतःची मांडणी नसलेली शीर्षके: {list}.`
+- **ja** 日本語: `独自の揃えがない見出し：{list}。`
+- **zh-Hans** 简体中文: `没有自己对齐方式的标题：{list}。`
+
+### `store.ebk.f.unitsFixed`
+
+- **en** (source, Claude's): Sizes in points or pixels: {list}.
+- **es** Español: `Tamaños en puntos o píxeles: {list}.`
+- **fr** Français: `Tailles en points ou en pixels : {list}.`
+- **de** Deutsch: `Größen in Punkt oder Pixel: {list}.`
+- **it** Italiano: `Misure in punti o pixel: {list}.`
+- **pt** Português: `Tamanhos em pontos ou píxeis: {list}.`
+- **nl** Nederlands: `Maten in punten of pixels: {list}.`
+- **pl** Polski: `Rozmiary w punktach lub pikselach: {list}.`
+- **ru** Русский: `Размеры в пунктах или пикселях: {list}.`
+- **tr** Türkçe: `Punto ya da piksel cinsinden boyutlar: {list}.`
+- **ar** العربية: `مقاسات بالنقاط أو البكسلات: {list}.`
+- **hi** हिन्दी: `पॉइंट या पिक्सल में साइज़: {list}।`
+- **mr** मराठी: `पॉइंट किंवा पिक्सेलमधील आकार: {list}.`
+- **ja** 日本語: `ポイントまたはピクセルで指定したサイズ：{list}。`
+- **zh-Hans** 简体中文: `以磅或像素指定的尺寸：{list}。`
+
+### `store.ebk.f.unitsMargins`
+
+- **en** (source, Claude's): Body text with side margins: {list}.
+- **es** Español: `Texto principal con márgenes laterales: {list}.`
+- **fr** Français: `Texte courant avec des marges latérales : {list}.`
+- **de** Deutsch: `Fließtext mit seitlichen Rändern: {list}.`
+- **it** Italiano: `Testo con margini laterali: {list}.`
+- **pt** Português: `Texto principal com margens laterais: {list}.`
+- **nl** Nederlands: `Lopende tekst met zijmarges: {list}.`
+- **pl** Polski: `Tekst główny z marginesami bocznymi: {list}.`
+- **ru** Русский: `Основной текст с боковыми полями: {list}.`
+- **tr** Türkçe: `Yan kenar boşluğu olan gövde metni: {list}.`
+- **ar** العربية: `نص أساسي بهوامش جانبية: {list}.`
+- **hi** हिन्दी: `बगल के हाशियों वाला मुख्य टेक्स्ट: {list}।`
+- **mr** मराठी: `बाजूचे समास असलेला मुख्य मजकूर: {list}.`
+- **ja** 日本語: `左右に余白のある本文：{list}。`
+- **zh-Hans** 简体中文: `带左右边距的正文：{list}。`
+
+### `store.ebk.f.noBodyText`
+
+- **en** (source, Claude's): This book has no body text yet.
+- **es** Español: `Este libro aún no tiene texto principal.`
+- **fr** Français: `Ce livre n’a pas encore de texte courant.`
+- **de** Deutsch: `Dieses Buch hat noch keinen Fließtext.`
+- **it** Italiano: `Questo libro non ha ancora testo.`
+- **pt** Português: `Este livro ainda não tem texto principal.`
+- **nl** Nederlands: `Dit boek heeft nog geen lopende tekst.`
+- **pl** Polski: `Ta książka nie ma jeszcze tekstu głównego.`
+- **ru** Русский: `В этой книге ещё нет основного текста.`
+- **tr** Türkçe: `Bu kitapta henüz gövde metni yok.`
+- **ar** العربية: `ليس في هذا الكتاب نص أساسي بعد.`
+- **hi** हिन्दी: `इस किताब में अभी मुख्य टेक्स्ट नहीं है।`
+- **mr** मराठी: `या पुस्तकात अजून मुख्य मजकूर नाही.`
+- **ja** 日本語: `この本にはまだ本文がありません。`
+- **zh-Hans** 简体中文: `这本书还没有正文。`
+
+### `store.ebk.f.bodyStyle`
+
+- **en** (source, Claude's): {pct}% of the body text is bold, italic, underlined or a link.
+- **es** Español: `El {pct} % del texto principal está en negrita, cursiva, subrayado o es un enlace.`
+- **fr** Français: `{pct} % du texte courant est en gras, en italique, souligné ou en lien.`
+- **de** Deutsch: `{pct} % des Fließtexts sind fett, kursiv, unterstrichen oder ein Link.`
+- **it** Italiano: `Il {pct}% del testo è in grassetto, corsivo, sottolineato o è un link.`
+- **pt** Português: `{pct}% do texto principal está a negrito, itálico, sublinhado ou é uma ligação.`
+- **nl** Nederlands: `{pct}% van de lopende tekst is vet, cursief, onderstreept of een link.`
+- **pl** Polski: `{pct}% tekstu głównego jest pogrubione, kursywą, podkreślone lub jest linkiem.`
+- **ru** Русский: `{pct} % основного текста набрано жирным, курсивом, подчёркнуто или является ссылкой.`
+- **tr** Türkçe: `Gövde metninin %{pct} kadarı kalın, italik, altı çizili ya da bağlantı.`
+- **ar** العربية: `{pct}% من النص الأساسي عريض أو مائل أو مسطّر أو رابط.`
+- **hi** हिन्दी: `मुख्य टेक्स्ट का {pct}% बोल्ड, इटैलिक, रेखांकित या लिंक है।`
+- **mr** मराठी: `मुख्य मजकुरापैकी {pct}% ठळक, तिरका, अधोरेखित किंवा लिंक आहे.`
+- **ja** 日本語: `本文の {pct}% が太字、斜体、下線、またはリンクです。`
+- **zh-Hans** 简体中文: `{pct}% 的正文为加粗、斜体、下划线或链接。`
+
+### `store.ebk.f.pageNums`
+
+- **en** (source, Claude's): Paragraphs that read as page numbers: {list}.
+- **es** Español: `Párrafos que parecen números de página: {list}.`
+- **fr** Français: `Paragraphes qui se lisent comme des numéros de page : {list}.`
+- **de** Deutsch: `Absätze, die wie Seitenzahlen aussehen: {list}.`
+- **it** Italiano: `Paragrafi che sembrano numeri di pagina: {list}.`
+- **pt** Português: `Parágrafos que parecem números de página: {list}.`
+- **nl** Nederlands: `Alinea’s die als paginanummer lezen: {list}.`
+- **pl** Polski: `Akapity, które wyglądają jak numery stron: {list}.`
+- **ru** Русский: `Абзацы, похожие на номера страниц: {list}.`
+- **tr** Türkçe: `Sayfa numarası gibi okunan paragraflar: {list}.`
+- **ar** العربية: `فقرات تُقرأ كأرقام صفحات: {list}.`
+- **hi** हिन्दी: `पेज नंबर जैसे पढ़ने वाले पैराग्राफ़: {list}।`
+- **mr** मराठी: `पान क्रमांकासारखे वाचणारे परिच्छेद: {list}.`
+- **ja** 日本語: `ページ番号のように読める段落：{list}。`
+- **zh-Hans** 简体中文: `看起来像页码的段落：{list}。`
+
+### `store.ebk.f.pageNumsMaybe`
+
+- **en** (source, Claude's): Paragraphs that are only a number: {list}. If they are page numbers carried over from a print file, take them out: KDP calls in-line page numbers a Critical Issue.
+- **es** Español: `Párrafos que son solo un número: {list}. Si son números de página que vienen de un archivo de impresión, quítalos: KDP considera los números de página en el texto un problema crítico.`
+- **fr** Français: `Paragraphes qui ne contiennent qu’un nombre : {list}. S’il s’agit de numéros de page repris d’un fichier d’impression, retirez-les : KDP considère les numéros de page dans le texte comme un problème critique.`
+- **de** Deutsch: `Absätze, die nur aus einer Zahl bestehen: {list}. Wenn es Seitenzahlen aus einer Druckdatei sind, nimm sie heraus: KDP wertet Seitenzahlen im Text als kritisches Problem.`
+- **it** Italiano: `Paragrafi fatti solo di un numero: {list}. Se sono numeri di pagina rimasti da un file di stampa, toglili: KDP considera i numeri di pagina nel testo un problema critico.`
+- **pt** Português: `Parágrafos que são só um número: {list}. Se forem números de página vindos de um ficheiro de impressão, retire-os: a KDP considera os números de página no texto um problema crítico.`
+- **nl** Nederlands: `Alinea’s die alleen een getal zijn: {list}. Als het paginanummers uit een drukbestand zijn, haal ze weg: KDP noemt paginanummers in de tekst een kritiek probleem.`
+- **pl** Polski: `Akapity, które są tylko liczbą: {list}. Jeśli to numery stron przeniesione z pliku do druku, usuń je: KDP uznaje numery stron w tekście za problem krytyczny.`
+- **ru** Русский: `Абзацы, состоящие только из числа: {list}. Если это номера страниц из файла для печати, уберите их: KDP считает номера страниц в тексте критической проблемой.`
+- **tr** Türkçe: `Yalnızca bir sayıdan oluşan paragraflar: {list}. Bunlar bir baskı dosyasından gelen sayfa numaralarıysa çıkarın: KDP metindeki sayfa numaralarını kritik sorun sayar.`
+- **ar** العربية: `فقرات ليست سوى رقم: {list}. إن كانت أرقام صفحات منقولة من ملف طباعة فاحذفها: تعدّ KDP أرقام الصفحات داخل النص مشكلة حرجة.`
+- **hi** हिन्दी: `सिर्फ़ एक संख्या वाले पैराग्राफ़: {list}। अगर ये प्रिंट फ़ाइल से आए पेज नंबर हैं, तो इन्हें हटा दें: KDP टेक्स्ट के अंदर पेज नंबर को गंभीर समस्या मानता है।`
+- **mr** मराठी: `फक्त एक संख्या असलेले परिच्छेद: {list}. हे प्रिंट फाइलमधून आलेले पान क्रमांक असतील तर काढून टाका: KDP मजकुरातील पान क्रमांकांना गंभीर समस्या मानते.`
+- **ja** 日本語: `数字だけの段落：{list}。印刷用ファイルから持ち込まれたページ番号なら削除してください。KDP は本文中のページ番号を重大な問題としています。`
+- **zh-Hans** 简体中文: `只有一个数字的段落：{list}。如果这些是从印刷文件带过来的页码，请删除：KDP 将正文中的页码视为严重问题。`
+
+### `store.ebk.f.dupeMislabeled`
+
+- **en** (source, Claude's): Chapters with the same text under different titles: {list}.
+- **es** Español: `Capítulos con el mismo texto bajo títulos distintos: {list}.`
+- **fr** Français: `Chapitres au même texte sous des titres différents : {list}.`
+- **de** Deutsch: `Kapitel mit demselben Text unter verschiedenen Titeln: {list}.`
+- **it** Italiano: `Capitoli con lo stesso testo sotto titoli diversi: {list}.`
+- **pt** Português: `Capítulos com o mesmo texto sob títulos diferentes: {list}.`
+- **nl** Nederlands: `Hoofdstukken met dezelfde tekst onder verschillende titels: {list}.`
+- **pl** Polski: `Rozdziały z tym samym tekstem pod różnymi tytułami: {list}.`
+- **ru** Русский: `Главы с одинаковым текстом под разными названиями: {list}.`
+- **tr** Türkçe: `Farklı başlıklar altında aynı metne sahip bölümler: {list}.`
+- **ar** العربية: `فصول لها النص نفسه تحت عناوين مختلفة: {list}.`
+- **hi** हिन्दी: `अलग-अलग शीर्षकों के नीचे एक जैसे टेक्स्ट वाले अध्याय: {list}।`
+- **mr** मराठी: `वेगवेगळ्या शीर्षकांखाली सारखाच मजकूर असलेली प्रकरणे: {list}.`
+- **ja** 日本語: `異なるタイトルで同じ本文を持つ章：{list}。`
+- **zh-Hans** 简体中文: `标题不同但正文相同的章节：{list}。`
+
+### `store.ebk.f.dupeChapter`
+
+- **en** (source, Claude's): Chapters with the same text: {list}.
+- **es** Español: `Capítulos con el mismo texto: {list}.`
+- **fr** Français: `Chapitres au même texte : {list}.`
+- **de** Deutsch: `Kapitel mit demselben Text: {list}.`
+- **it** Italiano: `Capitoli con lo stesso testo: {list}.`
+- **pt** Português: `Capítulos com o mesmo texto: {list}.`
+- **nl** Nederlands: `Hoofdstukken met dezelfde tekst: {list}.`
+- **pl** Polski: `Rozdziały z tym samym tekstem: {list}.`
+- **ru** Русский: `Главы с одинаковым текстом: {list}.`
+- **tr** Türkçe: `Aynı metne sahip bölümler: {list}.`
+- **ar** العربية: `فصول لها النص نفسه: {list}.`
+- **hi** हिन्दी: `एक जैसे टेक्स्ट वाले अध्याय: {list}।`
+- **mr** मराठी: `सारखाच मजकूर असलेली प्रकरणे: {list}.`
+- **ja** 日本語: `同じ本文を持つ章：{list}。`
+- **zh-Hans** 简体中文: `正文相同的章节：{list}。`
+
+### `store.ebk.f.dupeParas`
+
+- **en** (source, Claude's): Long paragraphs that appear more than once: {k}, in {list}.
+- **es** Español: `Párrafos largos que aparecen más de una vez: {k}, en {list}.`
+- **fr** Français: `Longs paragraphes présents plus d’une fois : {k}, dans {list}.`
+- **de** Deutsch: `Lange Absätze, die mehr als einmal vorkommen: {k}, in {list}.`
+- **it** Italiano: `Paragrafi lunghi che compaiono più di una volta: {k}, in {list}.`
+- **pt** Português: `Parágrafos longos que aparecem mais de uma vez: {k}, em {list}.`
+- **nl** Nederlands: `Lange alinea’s die meer dan eens voorkomen: {k}, in {list}.`
+- **pl** Polski: `Długie akapity występujące więcej niż raz: {k}, w {list}.`
+- **ru** Русский: `Длинные абзацы, которые встречаются больше одного раза: {k}, в {list}.`
+- **tr** Türkçe: `Birden çok kez geçen uzun paragraflar: {k}, şuralarda: {list}.`
+- **ar** العربية: `فقرات طويلة تتكرر أكثر من مرة: {k}، في {list}.`
+- **hi** हिन्दी: `एक से ज़्यादा बार आने वाले लंबे पैराग्राफ़: {k}, यहाँ: {list}।`
+- **mr** मराठी: `एकापेक्षा जास्त वेळा आलेले लांब परिच्छेद: {k}, इथे: {list}.`
+- **ja** 日本語: `複数回出てくる長い段落：{k} 件、場所：{list}。`
+- **zh-Hans** 简体中文: `出现不止一次的长段落：{k} 处，位于 {list}。`
+
+### `store.ebk.f.tabs`
+
+- **en** (source, Claude's): Tab characters in the text: {k}, in {list}.
+- **es** Español: `Tabulaciones en el texto: {k}, en {list}.`
+- **fr** Français: `Tabulations dans le texte : {k}, dans {list}.`
+- **de** Deutsch: `Tabulatorzeichen im Text: {k}, in {list}.`
+- **it** Italiano: `Caratteri di tabulazione nel testo: {k}, in {list}.`
+- **pt** Português: `Tabulações no texto: {k}, em {list}.`
+- **nl** Nederlands: `Tabtekens in de tekst: {k}, in {list}.`
+- **pl** Polski: `Znaki tabulacji w tekście: {k}, w {list}.`
+- **ru** Русский: `Символы табуляции в тексте: {k}, в {list}.`
+- **tr** Türkçe: `Metindeki sekme karakterleri: {k}, şuralarda: {list}.`
+- **ar** العربية: `محارف جدولة في النص: {k}، في {list}.`
+- **hi** हिन्दी: `टेक्स्ट में टैब अक्षर: {k}, यहाँ: {list}।`
+- **mr** मराठी: `मजकुरातील टॅब अक्षरे: {k}, इथे: {list}.`
+- **ja** 日本語: `本文中のタブ文字：{k} 個、場所：{list}。`
+- **zh-Hans** 简体中文: `正文中的制表符：{k} 个，位于 {list}。`
+
+### `store.ebk.f.noteLinks`
+
+- **en** (source, Claude's): Notes that don't link both ways: {k}, in {list}.
+- **es** Español: `Notas que no enlazan en ambos sentidos: {k}, en {list}.`
+- **fr** Français: `Notes qui ne sont pas liées dans les deux sens : {k}, dans {list}.`
+- **de** Deutsch: `Anmerkungen, die nicht in beide Richtungen verlinkt sind: {k}, in {list}.`
+- **it** Italiano: `Note non collegate in entrambi i sensi: {k}, in {list}.`
+- **pt** Português: `Notas que não ligam nos dois sentidos: {k}, em {list}.`
+- **nl** Nederlands: `Noten die niet in beide richtingen linken: {k}, in {list}.`
+- **pl** Polski: `Przypisy niepołączone w obie strony: {k}, w {list}.`
+- **ru** Русский: `Примечания без ссылок в обе стороны: {k}, в {list}.`
+- **tr** Türkçe: `İki yönlü bağlanmayan notlar: {k}, şuralarda: {list}.`
+- **ar** العربية: `حواشٍ غير مرتبطة في الاتجاهين: {k}، في {list}.`
+- **hi** हिन्दी: `दोनों ओर से न जुड़े नोट: {k}, यहाँ: {list}।`
+- **mr** मराठी: `दोन्ही बाजूंनी न जोडलेल्या टीपा: {k}, इथे: {list}.`
+- **ja** 日本語: `双方向にリンクしていない注：{k} 件、場所：{list}。`
+- **zh-Hans** 简体中文: `没有双向链接的注释：{k} 条，位于 {list}。`
+
+### `store.ebk.f.twoWay`
+
+- **en** (source, Claude's): Links that aren't footnotes but link both ways: {k}, in {list}.
+- **es** Español: `Enlaces que no son notas pero enlazan en ambos sentidos: {k}, en {list}.`
+- **fr** Français: `Liens qui ne sont pas des notes mais vont dans les deux sens : {k}, dans {list}.`
+- **de** Deutsch: `Links, die keine Fußnoten sind, aber in beide Richtungen verlinken: {k}, in {list}.`
+- **it** Italiano: `Link che non sono note ma collegano in entrambi i sensi: {k}, in {list}.`
+- **pt** Português: `Ligações que não são notas mas ligam nos dois sentidos: {k}, em {list}.`
+- **nl** Nederlands: `Links die geen voetnoot zijn maar in beide richtingen linken: {k}, in {list}.`
+- **pl** Polski: `Linki, które nie są przypisami, a łączą w obie strony: {k}, w {list}.`
+- **ru** Русский: `Ссылки, которые не сноски, но ведут в обе стороны: {k}, в {list}.`
+- **tr** Türkçe: `Dipnot olmadığı hâlde iki yönlü bağlanan bağlantılar: {k}, şuralarda: {list}.`
+- **ar** العربية: `روابط ليست حواشي لكنها مرتبطة في الاتجاهين: {k}، في {list}.`
+- **hi** हिन्दी: `फ़ुटनोट न होते हुए दोनों ओर जुड़े लिंक: {k}, यहाँ: {list}।`
+- **mr** मराठी: `तळटीप नसूनही दोन्ही बाजूंनी जोडलेल्या लिंक: {k}, इथे: {list}.`
+- **ja** 日本語: `脚注ではないのに双方向にリンクしているリンク：{k} 件、場所：{list}。`
+- **zh-Hans** 简体中文: `不是脚注却双向链接的链接：{k} 个，位于 {list}。`
+
+### `store.ebk.f.storeLinks`
+
+- **en** (source, Claude's): Links to other eBook stores, in: {list}.
+- **es** Español: `Enlaces a otras tiendas de libros electrónicos, en: {list}.`
+- **fr** Français: `Liens vers d’autres boutiques de livres numériques, dans : {list}.`
+- **de** Deutsch: `Links zu anderen E-Book-Shops, in: {list}.`
+- **it** Italiano: `Link ad altri store di eBook, in: {list}.`
+- **pt** Português: `Ligações para outras lojas de livros eletrónicos, em: {list}.`
+- **nl** Nederlands: `Links naar andere e-bookwinkels, in: {list}.`
+- **pl** Polski: `Linki do innych sklepów z e-bookami, w: {list}.`
+- **ru** Русский: `Ссылки на другие магазины электронных книг, в: {list}.`
+- **tr** Türkçe: `Başka e-kitap mağazalarına bağlantılar, şuralarda: {list}.`
+- **ar** العربية: `روابط إلى متاجر كتب إلكترونية أخرى، في: {list}.`
+- **hi** हिन्दी: `दूसरे ई-बुक स्टोरों के लिंक, यहाँ: {list}।`
+- **mr** मराठी: `इतर ई-बुक स्टोअरच्या लिंक, इथे: {list}.`
+- **ja** 日本語: `他の電子書籍ストアへのリンクがある場所：{list}。`
+- **zh-Hans** 简体中文: `指向其他电子书商店的链接，位于：{list}。`
+
+### `store.ebk.f.matchOpf`
+
+- **en** (source, Claude's): The file's {field} reads “{file}”; your book's details say “{book}”.
+- **es** Español: `En el archivo, el {field} dice «{file}»; los datos de tu libro dicen «{book}».`
+- **fr** Français: `Dans le fichier, le {field} indique « {file} » ; les informations de votre livre disent « {book} ».`
+- **de** Deutsch: `In der Datei lautet der {field} „{file}“; die Angaben deines Buchs sagen „{book}“.`
+- **it** Italiano: `Nel file il {field} dice «{file}»; i dati del tuo libro dicono «{book}».`
+- **pt** Português: `No ficheiro, o {field} diz «{file}»; os dados do seu livro dizem «{book}».`
+- **nl** Nederlands: `In het bestand staat als {field} ‘{file}’; de gegevens van je boek zeggen ‘{book}’.`
+- **pl** Polski: `W pliku {field} brzmi „{file}”; dane twojej książki mówią „{book}”.`
+- **ru** Русский: `В файле {field}: «{file}»; в данных вашей книги: «{book}».`
+- **tr** Türkçe: `Dosyada {field} “{file}” yazıyor; kitabınızın bilgilerinde “{book}” yazıyor.`
+- **ar** العربية: `{field} في الملف هو «{file}»؛ وبيانات كتابك تقول «{book}».`
+- **hi** हिन्दी: `फ़ाइल में {field} “{file}” है; आपकी किताब की जानकारी में “{book}” है।`
+- **mr** मराठी: `फाइलमध्ये {field} “{file}” आहे; तुमच्या पुस्तकाच्या माहितीत “{book}” आहे.`
+- **ja** 日本語: `ファイルの{field}は「{file}」ですが、本の情報では「{book}」です。`
+- **zh-Hans** 简体中文: `文件中的{field}是“{file}”；本书信息中是“{book}”。`
+
+### `store.ebk.f.matchTitlePage`
+
+- **en** (source, Claude's): The title page doesn't show the {field} from your book's details (“{book}”).
+- **es** Español: `La portadilla no muestra el {field} de los datos de tu libro («{book}»).`
+- **fr** Français: `La page de titre ne montre pas le {field} des informations de votre livre (« {book} »).`
+- **de** Deutsch: `Die Titelseite zeigt den {field} aus den Angaben deines Buchs nicht („{book}“).`
+- **it** Italiano: `Il frontespizio non mostra il {field} dei dati del tuo libro («{book}»).`
+- **pt** Português: `A página de rosto não mostra o {field} dos dados do seu livro («{book}»).`
+- **nl** Nederlands: `De titelpagina toont de {field} uit de gegevens van je boek niet (‘{book}’).`
+- **pl** Polski: `Strona tytułowa nie pokazuje pola {field} z danych twojej książki („{book}”).`
+- **ru** Русский: `На титульной странице нет поля «{field}» из данных вашей книги («{book}»).`
+- **tr** Türkçe: `Başlık sayfası, kitabınızın bilgilerindeki {field} değerini göstermiyor (“{book}”).`
+- **ar** العربية: `صفحة العنوان لا تُظهر {field} من بيانات كتابك («{book}»).`
+- **hi** हिन्दी: `शीर्षक पेज आपकी किताब की जानकारी का {field} (“{book}”) नहीं दिखाता।`
+- **mr** मराठी: `शीर्षक पान तुमच्या पुस्तकाच्या माहितीतील {field} (“{book}”) दाखवत नाही.`
+- **ja** 日本語: `扉ページに本の情報の{field}（「{book}」）が表示されていません。`
+- **zh-Hans** 简体中文: `书名页没有显示本书信息中的{field}（“{book}”）。`
+
+### `store.ebk.f.a11y`
+
+- **en** (source, Claude's): Beuk's accessibility check found problems: {k} ({list}).
+- **es** Español: `La comprobación de accesibilidad de Beuk encontró problemas: {k} ({list}).`
+- **fr** Français: `La vérification d’accessibilité de Beuk a trouvé des problèmes : {k} ({list}).`
+- **de** Deutsch: `Beuks Barrierefreiheitsprüfung hat Probleme gefunden: {k} ({list}).`
+- **it** Italiano: `La verifica di accessibilità di Beuk ha trovato problemi: {k} ({list}).`
+- **pt** Português: `A verificação de acessibilidade do Beuk encontrou problemas: {k} ({list}).`
+- **nl** Nederlands: `Beuks toegankelijkheidscontrole vond problemen: {k} ({list}).`
+- **pl** Polski: `Sprawdzenie dostępności w Beuku znalazło problemy: {k} ({list}).`
+- **ru** Русский: `Проверка доступности Beuk нашла проблемы: {k} ({list}).`
+- **tr** Türkçe: `Beuk'un erişilebilirlik denetimi sorunlar buldu: {k} ({list}).`
+- **ar** العربية: `وجد فحص إمكانية الوصول في Beuk مشكلات: {k} ({list}).`
+- **hi** हिन्दी: `Beuk की सुलभता जाँच में समस्याएँ मिलीं: {k} ({list})।`
+- **mr** मराठी: `Beuk च्या सुलभता तपासणीत समस्या सापडल्या: {k} ({list}).`
+- **ja** 日本語: `Beuk のアクセシビリティ確認で問題が見つかりました：{k} 件（{list}）。`
+- **zh-Hans** 简体中文: `Beuk 的无障碍检查发现了问题：{k} 个（{list}）。`
+
+### `store.ebk.f.error`
+
+- **en** (source, Claude's): Beuk's check stopped before it finished: {error}
+- **es** Español: `La comprobación de Beuk se detuvo antes de terminar: {error}`
+- **fr** Français: `La vérification de Beuk s’est arrêtée avant la fin : {error}`
+- **de** Deutsch: `Beuks Prüfung hat vor dem Ende abgebrochen: {error}`
+- **it** Italiano: `La verifica di Beuk si è fermata prima della fine: {error}`
+- **pt** Português: `A verificação do Beuk parou antes de terminar: {error}`
+- **nl** Nederlands: `Beuks controle stopte voordat hij klaar was: {error}`
+- **pl** Polski: `Sprawdzenie Beuka zatrzymało się przed końcem: {error}`
+- **ru** Русский: `Проверка Beuk остановилась, не завершившись: {error}`
+- **tr** Türkçe: `Beuk'un denetimi bitmeden durdu: {error}`
+- **ar** العربية: `توقف فحص Beuk قبل أن ينتهي: {error}`
+- **hi** हिन्दी: `Beuk की जाँच पूरी होने से पहले रुक गई: {error}`
+- **mr** मराठी: `Beuk ची तपासणी पूर्ण होण्याआधी थांबली: {error}`
+- **ja** 日本語: `Beuk の確認が途中で止まりました：{error}`
+- **zh-Hans** 简体中文: `Beuk 的检查未完成就停止了：{error}`
+
+### `store.ebk.why.frames`
+
+- **en** (source, Claude's): moving GIF
+- **es** Español: `GIF animado`
+- **fr** Français: `GIF animé`
+- **de** Deutsch: `animiertes GIF`
+- **it** Italiano: `GIF animata`
+- **pt** Português: `GIF animado`
+- **nl** Nederlands: `bewegende GIF`
+- **pl** Polski: `animowany GIF`
+- **ru** Русский: `анимированный GIF`
+- **tr** Türkçe: `hareketli GIF`
+- **ar** العربية: `GIF متحرك`
+- **hi** हिन्दी: `चलती GIF`
+- **mr** मराठी: `हलणारी GIF`
+- **ja** 日本語: `アニメーション GIF`
+- **zh-Hans** 简体中文: `动态 GIF`
+
+### `store.ebk.why.alpha`
+
+- **en** (source, Claude's): transparency
+- **es** Español: `transparencia`
+- **fr** Français: `transparence`
+- **de** Deutsch: `Transparenz`
+- **it** Italiano: `trasparenza`
+- **pt** Português: `transparência`
+- **nl** Nederlands: `transparantie`
+- **pl** Polski: `przezroczystość`
+- **ru** Русский: `прозрачность`
+- **tr** Türkçe: `saydamlık`
+- **ar** العربية: `شفافية`
+- **hi** हिन्दी: `पारदर्शिता`
+- **mr** मराठी: `पारदर्शकता`
+- **ja** 日本語: `透過`
+- **zh-Hans** 简体中文: `透明`
+
+### `store.ebk.why.shy`
+
+- **en** (source, Claude's): Soft hyphens: {k}, in {list}.
+- **es** Español: `Guiones suaves: {k}, en {list}.`
+- **fr** Français: `Traits d’union conditionnels : {k}, dans {list}.`
+- **de** Deutsch: `Bedingte Trennstriche: {k}, in {list}.`
+- **it** Italiano: `Trattini facoltativi: {k}, in {list}.`
+- **pt** Português: `Hífenes condicionais: {k}, em {list}.`
+- **nl** Nederlands: `Zachte afbreekstreepjes: {k}, in {list}.`
+- **pl** Polski: `Miękkie łączniki: {k}, w {list}.`
+- **ru** Русский: `Мягкие переносы: {k}, в {list}.`
+- **tr** Türkçe: `Yumuşak tireler: {k}, şuralarda: {list}.`
+- **ar** العربية: `واصلات لينة: {k}، في {list}.`
+- **hi** हिन्दी: `सॉफ़्ट हाइफ़न: {k}, यहाँ: {list}।`
+- **mr** मराठी: `सॉफ्ट हायफन: {k}, इथे: {list}.`
+- **ja** 日本語: `ソフトハイフン：{k} 個、場所：{list}。`
+- **zh-Hans** 简体中文: `软连字符：{k} 个，位于 {list}。`
+
+### `store.ebk.why.fffd`
+
+- **en** (source, Claude's): Replacement characters (�): {k}, in {list}.
+- **es** Español: `Caracteres de reemplazo (�): {k}, en {list}.`
+- **fr** Français: `Caractères de remplacement (�) : {k}, dans {list}.`
+- **de** Deutsch: `Ersatzzeichen (�): {k}, in {list}.`
+- **it** Italiano: `Caratteri sostitutivi (�): {k}, in {list}.`
+- **pt** Português: `Caracteres de substituição (�): {k}, em {list}.`
+- **nl** Nederlands: `Vervangingstekens (�): {k}, in {list}.`
+- **pl** Polski: `Znaki zastępcze (�): {k}, w {list}.`
+- **ru** Русский: `Символы замены (�): {k}, в {list}.`
+- **tr** Türkçe: `Yerine koyma karakterleri (�): {k}, şuralarda: {list}.`
+- **ar** العربية: `محارف بديلة (�): {k}، في {list}.`
+- **hi** हिन्दी: `बदले हुए अक्षर (�): {k}, यहाँ: {list}।`
+- **mr** मराठी: `बदललेली अक्षरे (�): {k}, इथे: {list}.`
+- **ja** 日本語: `置換文字（�）：{k} 個、場所：{list}。`
+- **zh-Hans** 简体中文: `替换字符（�）：{k} 个，位于 {list}。`
+
+### `store.ebk.why.ctl`
+
+- **en** (source, Claude's): Control characters: {k}, in {list}.
+- **es** Español: `Caracteres de control: {k}, en {list}.`
+- **fr** Français: `Caractères de contrôle : {k}, dans {list}.`
+- **de** Deutsch: `Steuerzeichen: {k}, in {list}.`
+- **it** Italiano: `Caratteri di controllo: {k}, in {list}.`
+- **pt** Português: `Caracteres de controlo: {k}, em {list}.`
+- **nl** Nederlands: `Stuurtekens: {k}, in {list}.`
+- **pl** Polski: `Znaki sterujące: {k}, w {list}.`
+- **ru** Русский: `Управляющие символы: {k}, в {list}.`
+- **tr** Türkçe: `Denetim karakterleri: {k}, şuralarda: {list}.`
+- **ar** العربية: `محارف تحكّم: {k}، في {list}.`
+- **hi** हिन्दी: `कंट्रोल अक्षर: {k}, यहाँ: {list}।`
+- **mr** मराठी: `कंट्रोल अक्षरे: {k}, इथे: {list}.`
+- **ja** 日本語: `制御文字：{k} 個、場所：{list}。`
+- **zh-Hans** 简体中文: `控制字符：{k} 个，位于 {list}。`
+
+### `store.ebk.why.tags`
+
+- **en** (source, Claude's): HTML tags written as text: {k}, in {list}.
+- **es** Español: `Etiquetas HTML escritas como texto: {k}, en {list}.`
+- **fr** Français: `Balises HTML écrites en texte : {k}, dans {list}.`
+- **de** Deutsch: `Als Text geschriebene HTML-Tags: {k}, in {list}.`
+- **it** Italiano: `Tag HTML scritti come testo: {k}, in {list}.`
+- **pt** Português: `Etiquetas HTML escritas como texto: {k}, em {list}.`
+- **nl** Nederlands: `HTML-tags als tekst geschreven: {k}, in {list}.`
+- **pl** Polski: `Znaczniki HTML zapisane jako tekst: {k}, w {list}.`
+- **ru** Русский: `Теги HTML, записанные текстом: {k}, в {list}.`
+- **tr** Türkçe: `Metin olarak yazılmış HTML etiketleri: {k}, şuralarda: {list}.`
+- **ar** العربية: `وسوم HTML مكتوبة نصًّا: {k}، في {list}.`
+- **hi** हिन्दी: `टेक्स्ट की तरह लिखे HTML टैग: {k}, यहाँ: {list}।`
+- **mr** मराठी: `मजकुरासारखे लिहिलेले HTML टॅग: {k}, इथे: {list}.`
+- **ja** 日本語: `文字として書かれた HTML タグ：{k} 個、場所：{list}。`
+- **zh-Hans** 简体中文: `以文字形式写出的 HTML 标签：{k} 个，位于 {list}。`
+
+### `store.ebk.tell.formats`
+
+- **en** (source, Claude's): KDP also takes Kindle Create (KPF), Word and other files; Beuk's file is EPUB.
+- **es** Español: `KDP también acepta Kindle Create (KPF), Word y otros archivos; el archivo de Beuk es EPUB.`
+- **fr** Français: `KDP accepte aussi Kindle Create (KPF), Word et d’autres fichiers ; le fichier de Beuk est un EPUB.`
+- **de** Deutsch: `KDP nimmt auch Kindle Create (KPF), Word und andere Dateien an; Beuks Datei ist ein EPUB.`
+- **it** Italiano: `KDP accetta anche Kindle Create (KPF), Word e altri file; il file di Beuk è un EPUB.`
+- **pt** Português: `A KDP também aceita Kindle Create (KPF), Word e outros ficheiros; o ficheiro do Beuk é EPUB.`
+- **nl** Nederlands: `KDP neemt ook Kindle Create (KPF), Word en andere bestanden aan; Beuks bestand is een EPUB.`
+- **pl** Polski: `KDP przyjmuje też Kindle Create (KPF), Worda i inne pliki; plik z Beuka to EPUB.`
+- **ru** Русский: `KDP принимает также Kindle Create (KPF), Word и другие файлы; файл Beuk — это EPUB.`
+- **tr** Türkçe: `KDP Kindle Create (KPF), Word ve başka dosyaları da kabul ediyor; Beuk'un dosyası EPUB.`
+- **ar** العربية: `تقبل KDP أيضًا Kindle Create (KPF) وWord وملفات أخرى؛ وملف Beuk هو EPUB.`
+- **hi** हिन्दी: `KDP Kindle Create (KPF), Word और दूसरी फ़ाइलें भी लेता है; Beuk की फ़ाइल EPUB है।`
+- **mr** मराठी: `KDP Kindle Create (KPF), Word आणि इतर फाइलीही घेते; Beuk ची फाइल EPUB आहे.`
+- **ja** 日本語: `KDP は Kindle Create（KPF）、Word などのファイルも受け付けます。Beuk のファイルは EPUB です。`
+- **zh-Hans** 简体中文: `KDP 也接受 Kindle Create（KPF）、Word 和其他文件；Beuk 的文件是 EPUB。`
+
+### `store.ebk.tell.quality`
+
+- **en** (source, Claude's): After publishing, KDP flags quality issues by email, and a critical one takes the book off sale until it is fixed.
+- **es** Español: `Tras publicar, KDP avisa de los problemas de calidad por correo, y uno crítico retira el libro de la venta hasta que se corrija.`
+- **fr** Français: `Après publication, KDP signale les problèmes de qualité par e-mail, et un problème critique retire le livre de la vente jusqu’à sa correction.`
+- **de** Deutsch: `Nach der Veröffentlichung meldet KDP Qualitätsprobleme per E-Mail, und ein kritisches nimmt das Buch aus dem Verkauf, bis es behoben ist.`
+- **it** Italiano: `Dopo la pubblicazione, KDP segnala i problemi di qualità via e-mail, e uno critico toglie il libro dalla vendita finché non è corretto.`
+- **pt** Português: `Depois de publicar, a KDP assinala problemas de qualidade por e-mail, e um problema crítico retira o livro da venda até ser corrigido.`
+- **nl** Nederlands: `Na publicatie meldt KDP kwaliteitsproblemen per e-mail, en een kritiek probleem haalt het boek uit de verkoop tot het is opgelost.`
+- **pl** Polski: `Po publikacji KDP zgłasza problemy z jakością e-mailem, a problem krytyczny wycofuje książkę ze sprzedaży do czasu poprawki.`
+- **ru** Русский: `После публикации KDP сообщает о проблемах качества по почте, а из-за критической проблемы книга снимается с продажи, пока её не исправят.`
+- **tr** Türkçe: `Yayımladıktan sonra KDP kalite sorunlarını e-postayla bildirir; kritik bir sorun kitabı düzeltilene kadar satıştan kaldırır.`
+- **ar** العربية: `بعد النشر، تُبلغ KDP عن مشكلات الجودة بالبريد، والمشكلة الحرجة تسحب الكتاب من البيع حتى تُصلح.`
+- **hi** हिन्दी: `प्रकाशन के बाद KDP क्वालिटी की समस्याएँ ईमेल से बताता है, और कोई गंभीर समस्या किताब को ठीक होने तक बिक्री से हटा देती है।`
+- **mr** मराठी: `प्रकाशनानंतर KDP गुणवत्तेच्या समस्या ईमेलने कळवते, आणि एखादी गंभीर समस्या पुस्तक दुरुस्त होईपर्यंत विक्रीतून काढते.`
+- **ja** 日本語: `出版後、KDP は品質の問題をメールで知らせ、重大な問題があると修正されるまで本の販売を停止します。`
+- **zh-Hans** 简体中文: `出版后，KDP 会通过邮件提示质量问题，严重问题会让书下架，直到修正为止。`
+
+### `store.ebk.tell.spelling`
+
+- **en** (source, Claude's): Run a spelling check before you upload.
+- **es** Español: `Pasa un corrector ortográfico antes de subir.`
+- **fr** Français: `Lancez une vérification orthographique avant l’envoi.`
+- **de** Deutsch: `Lass vor dem Upload eine Rechtschreibprüfung laufen.`
+- **it** Italiano: `Fai un controllo ortografico prima di caricare.`
+- **pt** Português: `Faça uma verificação ortográfica antes de enviar.`
+- **nl** Nederlands: `Doe een spellingcontrole voordat je uploadt.`
+- **pl** Polski: `Przed przesłaniem sprawdź pisownię.`
+- **ru** Русский: `Перед загрузкой проверьте орфографию.`
+- **tr** Türkçe: `Yüklemeden önce yazım denetimi yapın.`
+- **ar** العربية: `شغّل تدقيقًا إملائيًا قبل الرفع.`
+- **hi** हिन्दी: `अपलोड से पहले वर्तनी जाँच चलाएँ।`
+- **mr** मराठी: `अपलोडपूर्वी शुद्धलेखन तपासा.`
+- **ja** 日本語: `入稿前にスペルチェックをしてください。`
+- **zh-Hans** 简体中文: `上传前请做一次拼写检查。`
+
+### `store.ebk.tell.frontload`
+
+- **en** (source, Claude's): Don't put bonus content ahead of the book itself.
+- **es** Español: `No pongas contenido adicional antes del libro en sí.`
+- **fr** Français: `Ne placez pas de contenu bonus avant le livre lui-même.`
+- **de** Deutsch: `Stell keine Bonusinhalte vor das eigentliche Buch.`
+- **it** Italiano: `Non mettere contenuti bonus prima del libro vero e proprio.`
+- **pt** Português: `Não ponha conteúdo extra antes do livro propriamente dito.`
+- **nl** Nederlands: `Zet geen bonusmateriaal vóór het eigenlijke boek.`
+- **pl** Polski: `Nie umieszczaj materiałów dodatkowych przed właściwą książką.`
+- **ru** Русский: `Не ставьте бонусные материалы перед самой книгой.`
+- **tr** Türkçe: `Ek içerikleri kitabın kendisinden önceye koymayın.`
+- **ar** العربية: `لا تضع محتوى إضافيًا قبل الكتاب نفسه.`
+- **hi** हिन्दी: `बोनस सामग्री को असली किताब से पहले न रखें।`
+- **mr** मराठी: `बोनस मजकूर मूळ पुस्तकाच्या आधी ठेवू नका.`
+- **ja** 日本語: `特典コンテンツを本編の前に置かないでください。`
+- **zh-Hans** 简体中文: `不要把附赠内容放在正文之前。`
+
+### `store.ebk.tell.review`
+
+- **en** (source, Claude's): Read the whole book through for missing, wrong or repeated content before you upload.
+- **es** Español: `Lee el libro entero buscando contenido que falte, esté mal o se repita antes de subir.`
+- **fr** Français: `Relisez tout le livre à la recherche de contenu manquant, erroné ou répété avant l’envoi.`
+- **de** Deutsch: `Lies das ganze Buch vor dem Upload auf fehlende, falsche oder doppelte Inhalte durch.`
+- **it** Italiano: `Rileggi tutto il libro cercando contenuti mancanti, sbagliati o ripetuti prima di caricare.`
+- **pt** Português: `Leia o livro inteiro à procura de conteúdo em falta, errado ou repetido antes de enviar.`
+- **nl** Nederlands: `Lees het hele boek door op ontbrekende, verkeerde of herhaalde inhoud voordat je uploadt.`
+- **pl** Polski: `Przed przesłaniem przeczytaj całą książkę, szukając brakującej, błędnej lub powtórzonej treści.`
+- **ru** Русский: `Перед загрузкой прочитайте всю книгу, проверяя, нет ли пропущенного, неверного или повторяющегося текста.`
+- **tr** Türkçe: `Yüklemeden önce kitabın tamamını eksik, yanlış ya da yinelenen içerik için okuyun.`
+- **ar** العربية: `اقرأ الكتاب كله بحثًا عن محتوى ناقص أو خاطئ أو مكرر قبل الرفع.`
+- **hi** हिन्दी: `अपलोड से पहले पूरी किताब पढ़कर देखें कि कुछ छूटा, ग़लत या दोहराया तो नहीं।`
+- **mr** मराठी: `अपलोडपूर्वी संपूर्ण पुस्तक वाचून पाहा की काही सुटले, चुकले किंवा पुन्हा आले नाही ना.`
+- **ja** 日本語: `入稿前に本全体を読み、抜けや誤り、重複がないか確認してください。`
+- **zh-Hans** 简体中文: `上传前通读全书，检查是否有缺漏、错误或重复的内容。`
+
+### `store.ebk.tell.content`
+
+- **en** (source, Claude's): Public-domain and misleading content: KDP's content rules.
+- **es** Español: `Dominio público y contenido engañoso: las reglas de contenido de KDP.`
+- **fr** Français: `Domaine public et contenu trompeur : les règles de contenu de KDP.`
+- **de** Deutsch: `Gemeinfreie und irreführende Inhalte: KDPs Inhaltsregeln.`
+- **it** Italiano: `Pubblico dominio e contenuti ingannevoli: le regole di contenuto di KDP.`
+- **pt** Português: `Domínio público e conteúdo enganador: as regras de conteúdo da KDP.`
+- **nl** Nederlands: `Publiek domein en misleidende inhoud: de inhoudsregels van KDP.`
+- **pl** Polski: `Domena publiczna i treści wprowadzające w błąd: zasady treści KDP.`
+- **ru** Русский: `Общественное достояние и вводящее в заблуждение содержание: правила KDP о содержании.`
+- **tr** Türkçe: `Kamu malı ve yanıltıcı içerik: KDP'nin içerik kuralları.`
+- **ar** العربية: `الملك العام والمحتوى المضلّل: قواعد المحتوى لدى KDP.`
+- **hi** हिन्दी: `पब्लिक डोमेन और भ्रामक सामग्री: KDP के सामग्री नियम।`
+- **mr** मराठी: `सार्वजनिक क्षेत्रातील आणि दिशाभूल करणारा मजकूर: KDP चे मजकूर नियम.`
+- **ja** 日本語: `パブリックドメインと誤解を招く内容：KDP のコンテンツルール。`
+- **zh-Hans** 简体中文: `公有领域和误导性内容：KDP 的内容规则。`
+
+### `store.ebk.tell.links`
+
+- **en** (source, Claude's): Keep only links that help the reader; KDP may remove links.
+- **es** Español: `Deja solo los enlaces que ayuden al lector; KDP puede quitar enlaces.`
+- **fr** Français: `Ne gardez que les liens utiles au lecteur ; KDP peut retirer des liens.`
+- **de** Deutsch: `Behalte nur Links, die dem Leser helfen; KDP kann Links entfernen.`
+- **it** Italiano: `Tieni solo i link utili al lettore; KDP può rimuovere i link.`
+- **pt** Português: `Mantenha só as ligações que ajudam o leitor; a KDP pode remover ligações.`
+- **nl** Nederlands: `Houd alleen links die de lezer helpen; KDP kan links verwijderen.`
+- **pl** Polski: `Zostaw tylko linki pomocne dla czytelnika; KDP może usuwać linki.`
+- **ru** Русский: `Оставьте только полезные читателю ссылки; KDP может удалять ссылки.`
+- **tr** Türkçe: `Yalnızca okura yardımcı olan bağlantıları bırakın; KDP bağlantıları kaldırabilir.`
+- **ar** العربية: `أبقِ فقط الروابط التي تفيد القارئ؛ وقد تحذف KDP روابط.`
+- **hi** हिन्दी: `सिर्फ़ वही लिंक रखें जो पाठक के काम आएँ; KDP लिंक हटा सकता है।`
+- **mr** मराठी: `वाचकाला उपयोगी असलेल्या लिंकच ठेवा; KDP लिंक काढू शकते.`
+- **ja** 日本語: `読者に役立つリンクだけを残してください。KDP はリンクを削除することがあります。`
+- **zh-Hans** 简体中文: `只保留对读者有帮助的链接；KDP 可能会删除链接。`
+
+### `store.ebk.tell.coverContent`
+
+- **en** (source, Claude's): The cover must not mention prices or offers, and you must hold the rights to it.
+- **es** Español: `La cubierta no debe mencionar precios ni ofertas, y debes tener los derechos sobre ella.`
+- **fr** Français: `La couverture ne doit mentionner ni prix ni offre, et vous devez en détenir les droits.`
+- **de** Deutsch: `Der Umschlag darf keine Preise oder Angebote nennen, und du musst die Rechte daran haben.`
+- **it** Italiano: `La copertina non deve citare prezzi né offerte, e devi averne i diritti.`
+- **pt** Português: `A capa não pode referir preços nem promoções, e tem de deter os direitos sobre ela.`
+- **nl** Nederlands: `Het omslag mag geen prijzen of aanbiedingen noemen, en jij moet de rechten erop hebben.`
+- **pl** Polski: `Okładka nie może wymieniać cen ani promocji, a ty musisz mieć do niej prawa.`
+- **ru** Русский: `На обложке не должно быть цен и акций, и права на неё должны быть у вас.`
+- **tr** Türkçe: `Kapakta fiyat ya da kampanya geçmemeli ve kapağın hakları sizde olmalı.`
+- **ar** العربية: `يجب ألا يذكر الغلاف أسعارًا أو عروضًا، ويجب أن تملك حقوقه.`
+- **hi** हिन्दी: `कवर पर दाम या ऑफ़र नहीं होने चाहिए, और उसके अधिकार आपके पास होने चाहिए।`
+- **mr** मराठी: `मुखपृष्ठावर किंमत किंवा ऑफर नसावी, आणि त्याचे हक्क तुमच्याकडे असायला हवेत.`
+- **ja** 日本語: `カバーに価格やキャンペーンを載せてはならず、カバーの権利を持っている必要があります。`
+- **zh-Hans** 简体中文: `封面不得提及价格或优惠，且你必须拥有封面的权利。`
+
+### `store.ebk.tell.images`
+
+- **en** (source, Claude's): Photographs as JPEG, and no pictures in place of text.
+- **es** Español: `Fotografías en JPEG, y ninguna imagen en lugar de texto.`
+- **fr** Français: `Les photographies en JPEG, et aucune image à la place du texte.`
+- **de** Deutsch: `Fotos als JPEG und keine Bilder anstelle von Text.`
+- **it** Italiano: `Fotografie in JPEG, e nessuna immagine al posto del testo.`
+- **pt** Português: `Fotografias em JPEG, e nenhuma imagem no lugar de texto.`
+- **nl** Nederlands: `Foto’s als JPEG, en geen afbeeldingen in plaats van tekst.`
+- **pl** Polski: `Zdjęcia w JPEG i żadnych obrazów zamiast tekstu.`
+- **ru** Русский: `Фотографии в JPEG, и никаких изображений вместо текста.`
+- **tr** Türkçe: `Fotoğraflar JPEG olarak, ve metin yerine resim yok.`
+- **ar** العربية: `الصور الفوتوغرافية بصيغة JPEG، ولا صور بدل النص.`
+- **hi** हिन्दी: `फ़ोटो JPEG में, और टेक्स्ट की जगह कोई तस्वीर नहीं।`
+- **mr** मराठी: `फोटो JPEG मध्ये, आणि मजकुराऐवजी कोणतेही चित्र नको.`
+- **ja** 日本語: `写真は JPEG で。文章の代わりに画像を使わないでください。`
+- **zh-Hans** 简体中文: `照片用 JPEG，不要用图片代替文字。`
+
+### `store.ebk.tell.fonts`
+
+- **en** (source, Claude's): Readers can switch your fonts off, and the font licences are yours to hold.
+- **es** Español: `Los lectores pueden desactivar tus fuentes, y las licencias de las fuentes son cosa tuya.`
+- **fr** Français: `Les lecteurs peuvent désactiver vos polices, et les licences des polices vous incombent.`
+- **de** Deutsch: `Leser können deine Schriften abschalten, und die Schriftlizenzen liegen bei dir.`
+- **it** Italiano: `I lettori possono disattivare i tuoi font, e le licenze dei font spettano a te.`
+- **pt** Português: `Os leitores podem desligar os seus tipos de letra, e as licenças dos tipos de letra são da sua responsabilidade.`
+- **nl** Nederlands: `Lezers kunnen je lettertypen uitzetten, en de lettertypelicenties zijn jouw verantwoordelijkheid.`
+- **pl** Polski: `Czytelnicy mogą wyłączyć twoje fonty, a licencje fontów są twoją sprawą.`
+- **ru** Русский: `Читатели могут отключить ваши шрифты, а лицензии на шрифты — ваша забота.`
+- **tr** Türkçe: `Okurlar yazı tiplerinizi kapatabilir; yazı tipi lisansları sizin sorumluluğunuzda.`
+- **ar** العربية: `يستطيع القراء إيقاف خطوطك، وتراخيص الخطوط مسؤوليتك.`
+- **hi** हिन्दी: `पाठक आपके फ़ॉन्ट बंद कर सकते हैं, और फ़ॉन्ट के लाइसेंस आपकी ज़िम्मेदारी हैं।`
+- **mr** मराठी: `वाचक तुमचे फॉन्ट बंद करू शकतात, आणि फॉन्टचे परवाने तुमची जबाबदारी आहेत.`
+- **ja** 日本語: `読者はあなたのフォントをオフにできます。フォントのライセンスはご自身の責任です。`
+- **zh-Hans** 简体中文: `读者可以关闭你的字体，字体授权由你负责。`
+
+### `store.ebk.tell.backgrounds`
+
+- **en** (source, Claude's): Check that the text reads well in every background colour: white, black, mint and sepia.
+- **es** Español: `Comprueba que el texto se lea bien con cada color de fondo: blanco, negro, menta y sepia.`
+- **fr** Français: `Vérifiez que le texte se lit bien sur chaque couleur de fond : blanc, noir, menthe et sépia.`
+- **de** Deutsch: `Prüfe, ob der Text auf jeder Hintergrundfarbe gut lesbar ist: Weiß, Schwarz, Mint und Sepia.`
+- **it** Italiano: `Controlla che il testo si legga bene con ogni colore di sfondo: bianco, nero, menta e seppia.`
+- **pt** Português: `Confirme que o texto se lê bem em cada cor de fundo: branco, preto, menta e sépia.`
+- **nl** Nederlands: `Controleer of de tekst goed leesbaar is op elke achtergrondkleur: wit, zwart, mint en sepia.`
+- **pl** Polski: `Sprawdź, czy tekst dobrze się czyta na każdym kolorze tła: białym, czarnym, miętowym i sepii.`
+- **ru** Русский: `Проверьте, что текст хорошо читается на каждом цвете фона: белом, чёрном, мятном и сепии.`
+- **tr** Türkçe: `Metnin her arka plan renginde iyi okunduğunu denetleyin: beyaz, siyah, nane ve sepya.`
+- **ar** العربية: `تحقّق من أن النص يُقرأ جيدًا على كل لون خلفية: الأبيض والأسود والنعناعي والبنّي الداكن.`
+- **hi** हिन्दी: `जाँचें कि हर पृष्ठभूमि रंग में टेक्स्ट अच्छे से पढ़ा जाए: सफ़ेद, काला, मिंट और सीपिया।`
+- **mr** मराठी: `प्रत्येक पार्श्वभूमी रंगावर मजकूर नीट वाचता येतो का ते तपासा: पांढरा, काळा, मिंट आणि सेपिया.`
+- **ja** 日本語: `白、黒、ミント、セピアのどの背景色でも文字が読みやすいか確認してください。`
+- **zh-Hans** 简体中文: `检查文字在白色、黑色、薄荷色和棕褐色每种背景色下都清晰易读。`
