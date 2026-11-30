@@ -70,7 +70,7 @@ describe('the export screen in groups', () => {
     }
     // the sections of a group keep 1.0's order
     expect(Array.from(body('ebook').children).map((c) => c.querySelector('[id]')?.id || c.id || c.tagName)).toEqual(['H3', 'P', 'platformGrid', 'platformDetail', 'exportTree', 'coverCheck', 'btnBuildEpub', 'btnValidate', 'btnA11y']);
-    expect(Array.from(body('print').children).map((c) => c.querySelector('button')!.id)).toEqual(['btnPreflight', 'tglRecto']);
+    expect(Array.from(body('print').children).map((c) => c.querySelector('button')!.id)).toEqual(['btnPreflight', 'btnTrimCustom']); // (the print section's first button: your own size's, BEUK:customtrim)
     expect(Array.from(body('files').children).map((c) => c.querySelector('button')!.id)).toEqual(['btnDownloadMd', 'btnDownloadHtml', 'btnDownloadDocx', 'btnMsOpen']);
   });
 
@@ -441,6 +441,9 @@ describe("COMPLETENESS GUARD: 1.0's scrolls and focuses are all known", () => {
       // #pivStage, in its own dialog (#modalPrintView): as the view opens (after it CLOSES the export modal) and after a
       // pointer click on its own Previous/Next (BEUK:proofkeys)
       'closure-print.js: pivFocusStage',
+      // a page ruler's handle (BEUK:customtrim), in the same dialog (#modalPrintView): when a pointer takes it, and again
+      // when the pages are laid out anew under a handle that had the focus
+      'closure-print.js: pivRulerDown', 'closure-print.js: pivRulersRender',
       'closure-cloud.js: openAuth', 'closure-cloud.js: twoStepFocus', 'closure-cloud.js: authorshipRecordOpen', // the sign-in and authorship dialogs
       'closure-cloud.js: betaCopy', // #betaNewUrl, inside the share section in the archive group: FOCUSES
     ].sort());
