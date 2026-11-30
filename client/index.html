@@ -56923,11 +56923,13 @@
       }
       /* A value for `key`, clamped to its field and to the text area left by
          the margin opposite it, and snapped to the field's step. */
-      function pivRulerClamp(key, v, mg, tr) {
+      function pivRulerClamp(key, v, mg, tr, keep) {
         const L = pivRulerLimits(key);
         const opposite = { top: "bottom", bottom: "top", inside: "outside", outside: "inside" }[key];
         const span = key === "top" || key === "bottom" ? tr.h : tr.w;
-        const hi = Math.max(L.min, Math.min(L.max, span - mg[opposite] - PIV_RULER_MIN_TEXT));
+        /* (a margin typed past the ceiling, `keep`, stays where it is: the handle can narrow it, never widen it, and
+           never jumps it down to the ceiling — the fields take such values as typed, so the handle does not undo them) */
+        const hi = Math.max(L.min, Math.min(L.max, Math.max(span - mg[opposite] - PIV_RULER_MIN_TEXT, keep == null ? mg[key] : keep)));
         let x = Math.round(v / L.step) * L.step;
         if (x > hi) x = Math.floor(hi / L.step + 1e-9) * L.step;
         if (x < L.min) x = L.min;
@@ -57097,26 +57099,42 @@
         const perIn = (across ? r.width / R.tr.w : r.height / R.tr.h) || 1;
         return across ? (e.clientX - r.left) / perIn : (e.clientY - r.top) / perIn;
       }
+      /* A drag moves the margin by the pointer's movement only: where on the handle it was taken (its hit area reaches
+         well past the margin's line) is kept as an offset, and nothing moves, nothing is written and Auto stays Auto
+         until the pointer has gone PIV_RULER_SLOP px along the ruler — a click or a tap on a handle only focuses it. */
+      const PIV_RULER_SLOP = 3;
       function pivRulerDown(e, key) {
         const R = piv.rulers; if (!R || (e.pointerType === "mouse" && e.button !== 0)) return;
         e.preventDefault();
         const h = R.handles[key];
         try { h.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
         try { h.focus({ preventScroll: true }); } catch (err) { /* not focusable here */ }
-        R.drag = { key, id: e.pointerId, from: Object.assign({}, R.mg) };
+        const across = key === "inside" || key === "outside";
+        R.drag = { key, id: e.pointerId, from: Object.assign({}, R.mg), at: across ? e.clientX : e.clientY, moved: false,
+          offset: pivRulerPos(e, key) - pivRulerAt(key, R.mg, R.tr, R.insideAtRight) };
         h.classList.add("dragging");
+      }
+      /* The margin the pointer now means, or null while it has not moved past the slop. */
+      function pivRulerDragValue(e, key) {
+        const R = piv.rulers, d = R.drag;
+        const across = key === "inside" || key === "outside";
+        if (!d.moved && Math.abs((across ? e.clientX : e.clientY) - d.at) <= PIV_RULER_SLOP) return null;
+        d.moved = true;
+        return pivRulerClamp(key, pivRulerValue(key, pivRulerPos(e, key) - d.offset, R.tr, R.insideAtRight), R.mg, R.tr, d.from[key]);
       }
       function pivRulerMove(e, key) {
         const R = piv.rulers; if (!R || !R.drag || R.drag.key !== key || R.drag.id !== e.pointerId) return;
         e.preventDefault();
-        pivRulerPreview(key, pivRulerClamp(key, pivRulerValue(key, pivRulerPos(e, key), R.tr, R.insideAtRight), R.mg, R.tr));
+        const v = pivRulerDragValue(e, key);
+        if (v != null) pivRulerPreview(key, v);
       }
       function pivRulerUp(e, key) {
         const R = piv.rulers; if (!R || !R.drag || R.drag.key !== key || R.drag.id !== e.pointerId) return;
         e.preventDefault();
-        const v = pivRulerClamp(key, pivRulerValue(key, pivRulerPos(e, key), R.tr, R.insideAtRight), R.mg, R.tr);
+        const v = pivRulerDragValue(e, key);
         R.drag = null;
         R.handles[key].classList.remove("dragging");
+        if (v == null) return; /* a click or a tap: the focus, nothing else */
         pivRulerSet(key, v);
         pivRebuild(true);
       }
@@ -83204,7 +83222,7 @@
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : "printTrim \"custom-14.8x21cm\" written, read back by applyBookDoc and through the backup file, the book file byte for byte the same");
             } finally { applyBookDoc(keepDoc); }
           } },
-        { id: "print.rulers.drag", feature: "print", name: "Page rulers: dragging a handle sets exactly what typing the value in its margin field sets (the print settings and the print stylesheet are identical), the fields follow while it moves, it snaps to the field's step and stops at the field's limits and before the text area vanishes; from Auto it switches to Custom keeping the three margins it did not move",
+        { id: "print.rulers.drag", feature: "print", name: "Page rulers: dragging a handle sets exactly what typing the value in its margin field sets (the print settings and the print stylesheet are identical), the fields follow while it moves, it snaps to the field's step and stops at the field's limits and before the text area vanishes; from Auto it switches to Custom keeping the three margins it did not move; a click or tap with no drag changes nothing, and a drag taken off the handle's centre moves the margin by the pointer's movement only",
           async run() {
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
             const keepGuides = piv.guides, keepZoom = piv.zoom;
@@ -83256,6 +83274,32 @@
               const insideNow = state.printCustomMargins.inside, wantOut = Math.min(3, 6 - insideNow - 0.5);
               if (Math.abs(v - wantOut) > 1e-9) bad.push("outside dragged across the page: " + v + " (want " + wantOut + ")");
               $("modalPrintView").classList.remove("open");
+              /* a press and release with no drag, off the handle's centre, moves nothing and writes nothing (Auto stays Auto) */
+              for (const custom of [false, true]) {
+                ctFixture("en", custom);
+                ctOpenAt(3);
+                const before = JSON.stringify([state.printMarginMode, state.printCustomMargins, printMargins()]);
+                ["inside", "outside", "top", "bottom"].forEach((key, k) => {
+                  const hh = piv.rulers.handles[key], cc = ctCenter(hh), dx = k % 2 ? -8 : 8, dy = k % 2 ? 7 : -7;
+                  ctPointer(hh, "pointerdown", cc.x + dx, cc.y + dy);
+                  ctPointer(hh, "pointermove", cc.x + dx + 1, cc.y + dy + 1); /* a tremble under the threshold */
+                  ctPointer(piv.rulers.handles[key], "pointerup", cc.x + dx + 1, cc.y + dy + 1);
+                });
+                const after = JSON.stringify([state.printMarginMode, state.printCustomMargins, printMargins()]);
+                if (after !== before) bad.push((custom ? "Custom" : "Auto") + ": a press without a drag changed the margins: " + before + " -> " + after);
+                $("modalPrintView").classList.remove("open");
+              }
+              /* a drag that starts off the handle's centre moves the margin by the pointer's movement only */
+              ctFixture("en", true);
+              ctOpenAt(3);
+              {
+                const hh = piv.rulers.handles.inside, cc = ctCenter(hh), ppiNow = trimRect().width / 6;
+                ctPointer(hh, "pointerdown", cc.x + 6, cc.y);
+                ctPointer(hh, "pointermove", cc.x + 6 + 0.5 * ppiNow, cc.y);
+                ctPointer(hh, "pointerup", cc.x + 6 + 0.5 * ppiNow, cc.y);
+                if (Math.abs(state.printCustomMargins.inside - 1.125) > 1e-9) bad.push("a drag begun 6 px off the handle's centre, moved 0.5 in, set the inside margin to " + state.printCustomMargins.inside + " (want 0.625 + 0.5 = 1.125)");
+              }
+              $("modalPrintView").classList.remove("open");
               /* from Auto: Custom, the other three as they were shown */
               ctFixture("en", false);
               ctOpenAt(3);
@@ -83265,7 +83309,7 @@
               if (!(state.printMarginMode === "custom" && cm.top === 1 && cm.inside === shown.inside && cm.outside === shown.outside && cm.bottom === shown.bottom)) bad.push("from Auto: " + state.printMarginMode + " " + JSON.stringify(cm) + " (shown " + JSON.stringify(shown) + ")");
               if ($("selMarginMode").value !== "custom" || $("pmFields").hidden) bad.push("the margin fields do not show Custom");
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
-                "the inside handle dragged to 0.9 in set exactly what typing 0.9 in #pmIn sets (print settings and stylesheet identical), the field followed while it moved and the margin was set on release, the pages re-laid; 0.913 snapped to 0.925, the edge stopped at 0, the top at the field's max 3, the outside at 6 - inside - 0.5; from Auto the top went Custom with the shown " + JSON.stringify(shown));
+                "the inside handle dragged to 0.9 in set exactly what typing 0.9 in #pmIn sets (print settings and stylesheet identical), the field followed while it moved and the margin was set on release, the pages re-laid; 0.913 snapped to 0.925, the edge stopped at 0, the top at the field's max 3, the outside at 6 - inside - 0.5; from Auto the top went Custom with the shown " + JSON.stringify(shown) + "; a press and release on each handle, 7-8 px off its centre, with a 1 px tremble, changed nothing in Auto or Custom; a drag begun 6 px off centre moved the gutter by the pointer's 0.5 in only");
             } catch (e) {
               bad.push("threw: " + (e && e.message ? e.message : String(e)));
               return scVerdict(false, bad.join("; "));
@@ -83320,6 +83364,18 @@
               const f = document.activeElement;
               if (!(f && f.getAttribute && f.getAttribute("data-margin") === "top" && piv.rulers && piv.rulers.handles.top === f)) bad.push("the focus left the handle when the pages were laid out again");
               if (!(piv.model && piv.model.g.mg.top === 2.75)) bad.push("the pages were not laid out again after the keys");
+              /* typed margins that leave less than 0.5 in of text: a handle keeps its value (it never jumps to the ceiling), can
+                 narrow its margin and cannot widen it */
+              $("pmIn").value = "3"; $("pmIn").dispatchEvent(new Event("change", { bubbles: true }));
+              $("pmOut").value = "2.8"; $("pmOut").dispatchEvent(new Event("change", { bubbles: true }));
+              p = press("inside", "End");
+              if (!near(p.v, 3)) bad.push("inside 3 beside outside 2.8 on a 6 in page, End: " + p.v + " (want it kept at 3)");
+              p = press("inside", "ArrowUp");
+              if (!near(p.v, 3)) bad.push("inside 3 beside outside 2.8, ↑ (wider): " + p.v + " (want 3)");
+              p = press("inside", "ArrowDown");
+              if (!near(p.v, 2.975)) bad.push("inside 3 beside outside 2.8, ↓ (narrower): " + p.v + " (want 2.975)");
+              $("pmIn").value = "0.625"; $("pmIn").dispatchEvent(new Event("change", { bubbles: true }));
+              $("pmOut").value = "0.5"; $("pmOut").dispatchEvent(new Event("change", { bubbles: true }));
               /* typed in its field: the handle moves */
               $("pmTop").value = "1"; $("pmTop").dispatchEvent(new Event("change", { bubbles: true }));
               const R = piv.rulers, rr = (R.ref.el.querySelector(":scope > .piv-trimbox") || R.ref.el).getBoundingClientRect();
@@ -83327,7 +83383,7 @@
               if (Math.abs(at - want) > 1.5) bad.push("typing 1 in the top field put its handle at " + at.toFixed(1) + " px (want " + want.toFixed(1) + ")");
               if (R.handles.top.getAttribute("aria-label") !== t("ruler.top", { v: "1" })) bad.push("the top handle's name after typing: " + R.handles.top.getAttribute("aria-label"));
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
-                "four sliders named for their margin and value; ↓ moved the top down (0.6 to 0.625) and the foot's handle down (0.75 to 0.725), → moved a left-to-right recto's gutter wider and its outside narrower, across a ruler ↑ → widened and ← narrowed, Home 0, End 3, PageDown ten steps, each in its field; the spread never turned; the focus stayed on the handle when the pages re-laid; 1 typed in the top field put its handle 1 in down the page");
+                "four sliders named for their margin and value (and a gutter typed at 3 in beside a 2.8 in outside, past the text's 0.5 in floor, kept at 3 by End and ↑, narrowed by ↓); ↓ moved the top down (0.6 to 0.625) and the foot's handle down (0.75 to 0.725), → moved a left-to-right recto's gutter wider and its outside narrower, across a ruler ↑ → widened and ← narrowed, Home 0, End 3, PageDown ten steps, each in its field; the spread never turned; the focus stayed on the handle when the pages re-laid; 1 typed in the top field put its handle 1 in down the page");
             } finally {
               $("modalPrintView").classList.remove("open");
               piv.guides = keepGuides; piv.zoom = keepZoom;
