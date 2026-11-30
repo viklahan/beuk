@@ -4,7 +4,7 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-11-30 — Two tabs, one book, nothing lost
+## 2026-11-30 — Your books move to the new way of keeping them, once
 
 - **Your books move to the new way of keeping them, once.** The first time you open a book after this update, Beuk copies it into the new form on this device and checks, word for word, that the copy is the same book. If it is not, nothing is changed and Beuk tells you. If the book is open in another tab running the older Beuk, Beuk asks you to reload that tab first.
 
