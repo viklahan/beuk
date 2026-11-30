@@ -5,7 +5,7 @@ blurb: Paperback pages from the same manuscript — twenty-four trim sizes, gutt
 group: ship
 audience: [shipping]
 updated: 2026-11-30
-readMinutes: 4
+readMinutes: 5
 related: [exports-and-archive]
 sourced-from: client/index.html TRIM_SIZES and TRIM_GROUPS (the twenty-four trims, their groups and notes, KDP's page range per trim), BEUK:customtrim (your own size: trimCustomCheck's 2–24 in bounds and its units; the Print Interior View's page rulers), printMarginsAuto (the gutter steps), the print export strings (exp.printH, exp.rectoTitle, exp.downloadPrintHtml, exp.largePrintTitle, exp.preflightBtn), preflight.intro, covermk.wrap.pdfNote and store.running; README "Jobs (M5)" for the server PDF/X job
 ---
