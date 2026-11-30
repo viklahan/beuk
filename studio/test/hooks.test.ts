@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { exportBook, importBook, META } from '../../src/book/editor/index';
+import { exportBook, getMetaValue, importBook } from '../../src/book/editor/index';
 import { getMeta, sectionOps, setMeta, setMetaMany } from '../src/book/hooks';
 import { DUMAS, fixtures } from './fixtures';
 
@@ -31,17 +31,25 @@ describe('setMeta / getMeta', () => {
     const meta = getMeta(ydoc, 'meta')!;
     const next = { ...meta, title: 'A New Title' };
     expect(updates(ydoc, () => setMeta(ydoc, 'meta', next))).toBe(1);
-    const stored = ydoc.getMap(META).get('meta') as Rec;
+    // read through the value door (model v3: the stored value is nested Yjs types, never the object handed in)
+    const stored = getMetaValue(ydoc, 'meta') as Rec;
     expect(stored).not.toBe(next);
     next.title = 'mutated after';
-    expect((ydoc.getMap(META).get('meta') as Rec).title).toBe('A New Title');
+    expect((getMetaValue(ydoc, 'meta') as Rec).title).toBe('A New Title');
     expect((exportBook(ydoc).meta as Rec).title).toBe('A New Title');
     expect(meta.title).not.toBe('A New Title'); // the value read before is untouched
   });
 
   it('setMetaMany writes several keys in one transaction', () => {
     const ydoc = open();
-    expect(updates(ydoc, () => setMetaMany(ydoc, { history: [], historyPool: { images: [], fonts: [], covers: [] } }))).toBe(1);
+    // (the fixture's History is already empty: written again as it is, the door writes nothing — no transaction)
+    expect(getMetaValue(ydoc, 'history')).toEqual([]);
+    expect(updates(ydoc, () => setMetaMany(ydoc, { history: [], historyPool: getMetaValue(ydoc, 'historyPool') as never }))).toBe(0);
+    // several keys that change: one transaction, each stored
+    const meta = { ...(getMeta(ydoc, 'meta') as Rec), title: 'Many at Once' };
+    expect(updates(ydoc, () => setMetaMany(ydoc, { meta: meta as never, exportPlatform: 'kdp' as never, printTrim: '5x8' as never }))).toBe(1);
+    expect((getMetaValue(ydoc, 'meta') as Rec).title).toBe('Many at Once');
+    expect([getMetaValue(ydoc, 'exportPlatform'), getMetaValue(ydoc, 'printTrim')]).toEqual(['kdp', '5x8']);
   });
 });
 

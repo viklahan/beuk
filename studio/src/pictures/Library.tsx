@@ -8,6 +8,7 @@ import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { libraryView, removePictures, undoRemoval, watchEdits, type LibraryView, type Removal } from './imagelib';
 import { pictureSrc } from './pictures';
+import { allTextArrived, watchBook } from '../book/store';
 
 /* BEUK:imagelib — the library grid both pickers show (1.0's renderImgLib /
    renderSceneLib cells, decorated by imglibDecorate), the cleanup row
@@ -24,7 +25,8 @@ export function useLibrary(ydoc: Y.Doc | null, open: boolean): { c: Closure | nu
     if (!ydoc) return;
     void loadClosure().then((cl) => {
       setC(cl);
-      setView(libraryView(cl, ydoc));
+      // the whole book is read (the pictures' uses): not while a chapter's text has not arrived (the last view stands)
+      if (allTextArrived(ydoc)) setView(libraryView(cl, ydoc));
     });
   }, [ydoc]);
   useEffect(() => {
@@ -35,9 +37,9 @@ export function useLibrary(ydoc: Y.Doc | null, open: boolean): { c: Closure | nu
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(read, 120);
     };
-    ydoc.on('update', on);
+    const off = watchBook(ydoc, on);
     return () => {
-      ydoc.off('update', on);
+      off();
       if (timer.current) clearTimeout(timer.current);
       timer.current = null;
     };

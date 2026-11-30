@@ -432,6 +432,10 @@ describe("COMPLETENESS GUARD: 1.0's scrolls and focuses are all known", () => {
       'closure.js: bibleMarkSave', 'closure.js: bibleNewEntry', 'closure.js: bibleOnField',
       'closure.js: insertAtCursor', 'closure.js: wrapSelection', 'closure.js: redactSelection', 'closure.js: applyList', 'closure.js: applyContainer', 'closure.js: applyBlockquote', 'closure.js: applyAttribution',
       'closure.js: initImportReport', // the import card's own button
+      // BEUK:importbusy: the import overlay's own Cancel or card (#importBusy, outside the export modal) as it opens and as
+      // Tab is kept on it; when the import ends, what had focus before it (the Import button, or its file picker's
+      // opener: an import starts from the sidebar, never from inside the export modal), else #btnImport
+      'closure.js: importBusyDraw', 'closure.js: initImport', 'closure.js: importBusyEnd',
       'closure.js: initCoverMaker', // the cover maker's stage
       'closure.js: a11yJumpTo', // #editorArea, after it CLOSES the export modal
       'closure.js: lockPdfOpen', 'closure-print.js: lockPdfOpen', // #lockPdfPw, in its own dialog (#modalLockPdf)

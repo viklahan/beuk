@@ -35,6 +35,11 @@
       stays there through each of A's edits (and a server-shaped raw Yjs
       write), B's "#" lands "bro#wn"; the caret keeper's cost on a
       400-paragraph rewrite (caretChecks).
+   model3 (E2E_ONLY=model3, model3Checks; Agora Part 0B): a device an older build left a model v2 book on opens it as
+      model v3 (its export is readBook's book; the old database is left exactly as it was, ruling R1); the same device
+      with an older-build tab answering on the book's channel shows the busy notice, and Try again opens the book once
+      that tab is gone; two tabs change the title and the print trim at once, and each adds a note, and both tabs
+      export all four; the opening time (open-time.mjs) printed.
    CSP: zero securitypolicyviolation events and no page errors throughout.
    Across both pages (E2E_ONLY=across, acrossChecks): the Fit choice in the chapter settings, the print preview's two
    halves meeting at the gutter (measured by pixel, bleed off and on, left to right and right to left), the EPUB's
@@ -52,6 +57,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 import { ONE, startServer } from './serve.mjs';
 import { covenantDumas } from './covenant-fixture.mjs';
+import { dumasOf, openTime, openTimeLine } from './open-time.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(STUDIO, '..');
@@ -84,6 +90,9 @@ export async function resolve(spec, ctx, next) {
 }`;
 register('data:text/javascript,' + encodeURIComponent(hook));
 const { readBook } = await import(pathToFileURL(path.join(REPO, 'src', 'book', 'read.ts')).href);
+// model3 (Agora Part 0B): a model v2 book made in Node, as an older build stored it, to seed a device with
+const { importBookV2 } = await import(pathToFileURL(path.join(REPO, 'src', 'book', 'editor', 'v2.ts')).href);
+const Y = await import('yjs');
 
 const pw = await import(process.env.PLAYWRIGHT_CORE ? pathToFileURL(path.join(process.env.PLAYWRIGHT_CORE, 'index.mjs')).href : 'playwright-core');
 const browser = await pw.chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
@@ -234,6 +243,24 @@ function noHistory(b) {
   delete o.importReport;
   return o;
 }
+
+/** In the page: the 2.0 book databases on the device (model v3, Agora Part 0B, studio/src/book/store.ts). A generation
+ *  is one spine, `beuk-next-book-<id>-<epoch>+3`, and holds one database per chapter body, `<spine>~<key>`; a model v2
+ *  generation is one database, `beuk-next-book-<id>-<epoch>`. `gens`: every generation (v3 spines and v2 databases);
+ *  `v2`: the v2 ones; `bodies`: every body; `strayBodies`: the bodies whose spine is not on the device; `staging`: a
+ *  move's staging markers (`beuk-next-staging-…`). */
+const bookDatabases = async () => {
+  const names = (await indexedDB.databases()).map((d) => d.name);
+  const books = names.filter((n) => n.startsWith('beuk-next-book-'));
+  const bodies = books.filter((n) => n.includes('+3~'));
+  const spines = books.filter((n) => n.endsWith('+3'));
+  const v2 = books.filter((n) => !n.includes('+3'));
+  return {
+    gens: [...spines, ...v2].sort(), spines, v2, bodies,
+    strayBodies: bodies.filter((n) => !spines.includes(n.slice(0, n.indexOf('+3~') + 2))),
+    staging: names.filter((n) => n.startsWith('beuk-next-staging-')),
+  };
+};
 
 /* ---- the studio, driven ---- */
 async function openNext(ctx, origin) {
@@ -663,8 +690,8 @@ async function editAndPersist(origin) {
     check(r1.json.book.history.length === 1 && r1.json.book.history[0].auto === 'backup' && !!r1.json.book.history[0].chopDoc,
       `wave 1a: the replaced book stands in the backup's History as "Before opening a backup" (${JSON.stringify(r1.json.book.history.map((h) => h.auto))})`);
     check(JSON.stringify(r2.json.book) === JSON.stringify(r1.json.book), `fix 1: tab 2 moved to the new generation (${sectionsOf(r2.json.book).length} sections)`);
-    const gens = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).filter((n) => n.startsWith('beuk-next-book-')));
-    check(gens.length === 1, `fix 1: one generation left on the device (${JSON.stringify(gens)})`);
+    const dbs = await page.evaluate(bookDatabases);
+    check(dbs.gens.length === 1 && dbs.strayBodies.length === 0, `fix 1: one generation left on the device (${JSON.stringify(dbs.gens)}; ${dbs.bodies.length} chapter bodies, ${dbs.strayBodies.length} of another generation)`);
     await page.reload();
     await page.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
     const r3 = await exportBackup(page);
@@ -741,9 +768,9 @@ async function oneSafety(origin) {
     const exp = await exportBackup(next);
     const stored = JSON.parse(before.out.book.json).book;
     check(JSON.stringify(exp.json.book) === JSON.stringify(expected(stored, exp.json.book)), '#4 the book /studio/ imported from 1.0 exports exactly what readBook reads from 1.0\'s copy');
-    const gens1 = await next.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).filter((n) => n.startsWith('beuk-next-book-')));
-    check(JSON.stringify(twinOut.json.book) === JSON.stringify(exp.json.book) && sectionsOf(twinOut.json.book).length === sectionsOf(stored).length && gens1.length === 1,
-      `fix 1: two tabs opened together imported 1.0's book once (${sectionsOf(twinOut.json.book).length} sections, ${gens1.length} generation)`);
+    const dbs1 = await next.evaluate(bookDatabases);
+    check(JSON.stringify(twinOut.json.book) === JSON.stringify(exp.json.book) && sectionsOf(twinOut.json.book).length === sectionsOf(stored).length && dbs1.gens.length === 1 && dbs1.strayBodies.length === 0,
+      `fix 1: two tabs opened together imported 1.0's book once (${sectionsOf(twinOut.json.book).length} sections, ${dbs1.gens.length} generation, ${dbs1.bodies.length} chapter bodies, ${dbs1.strayBodies.length} of another generation)`);
     const after = await next.evaluate(DUMP_10);
     check(JSON.stringify(after) === JSON.stringify(before), `#4 1.0's database is identical after /studio/ imported it (version ${before.version}, stores ${JSON.stringify(before.stores)}, keys ${JSON.stringify(Object.keys(before.out))})`);
     await harvestCsp(next);
@@ -1029,8 +1056,8 @@ async function historyChecks(origin) {
       const labelOk = back.json.book.formatVersion === undefined || back.json.book.formatVersion === 1;
       check(labelOk && JSON.stringify(noLabel(back.json.book)) === JSON.stringify(noLabel(old.json.book)), `wave 1a #1: "Restore the whole book" brings the old book back exactly (export-equal, key order included, History and 1.0's formatVersion label aside; label ${JSON.stringify(back.json.book.formatVersion)})`);
       check(back.json.book.history[0]?.auto === 'restore' && back.json.book.history[1]?.auto === 'backup', `wave 1a #1: and the restore is itself undoable (History: ${JSON.stringify(back.json.book.history.map((h) => h.auto))})`);
-      const gens = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).filter((n) => n.startsWith('beuk-next-book-')));
-      note(`book generations on the device after the restore: ${gens.length}`);
+      const dbs = await page.evaluate(bookDatabases);
+      note(`book generations on the device after the restore: ${dbs.gens.length} (${dbs.bodies.length} chapter bodies, ${dbs.strayBodies.length} of another generation)`);
       await harvestCsp(page);
     } finally {
       await ctx.close();
@@ -11536,6 +11563,235 @@ async function coverpanChecks(origin) {
   }
 }
 
+/* ---- model3 (Agora Part 0B, Task 11): a model v2 book moved to v3 in a real browser; two tabs; the opening time ----
+   The device is seeded as an older build left it: the v2 book's Y.Doc state (importBookV2 in Node, the build's own
+   import) written as ONE update into a database named `beuk-next-book-<id>-<epoch>` with the stores y-indexeddb 9.0.12
+   creates (src/y-indexeddb.js: `indexedDB.open(name)` at version 1, stores 'updates' {autoIncrement: true} and
+   'custom'; each update one Uint8Array record), and the older build's registry entry (`beuk.next.books.v1`). The seed
+   is written from a page of the same origin that does not run the studio (a 404 page), before /studio/ opens. */
+const M3_EPOCH = () => 'e' + String(Date.now()).padStart(15, '0') + 'a1b2c3';
+
+/** In the page: what a y-indexeddb database holds, read without writing (null when it does not exist): its version,
+ *  stores, update keys, and each update's length and sha-256. */
+const storedDump = async (name) => {
+  const db = await new Promise((res, rej) => {
+    let absent = false;
+    const r = indexedDB.open(name);
+    r.onupgradeneeded = () => { absent = true; r.transaction.abort(); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = (e) => { if (absent) { e.preventDefault(); res(null); } else rej(r.error); };
+  });
+  if (!db) return null;
+  try {
+    const stores = Array.from(db.objectStoreNames).sort();
+    if (!stores.includes('updates')) return { version: db.version, stores };
+    const st = db.transaction('updates', 'readonly').objectStore('updates');
+    const ask = (q) => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    const [keys, vals] = await Promise.all([ask(st.getAllKeys()), ask(st.getAll())]);
+    const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+    const updates = [];
+    for (const v of vals) updates.push(`${v.byteLength}:${hex(await crypto.subtle.digest('SHA-256', v))}`);
+    return { version: db.version, stores, keys, updates };
+  } finally {
+    db.close();
+  }
+};
+
+/** A v2 book (fixture `f`) seeded on a context's device; returns what was written. */
+async function seedV2(ctx, origin, f) {
+  const { ydoc } = importBookV2(f.book);
+  const update = Y.encodeStateAsUpdate(ydoc);
+  ydoc.destroy();
+  const id = f.book.meta.bookId;
+  const epoch = M3_EPOCH();
+  const name = `beuk-next-book-${id}-${epoch}`;
+  const reg = { v: 1, last: id, books: [{ id, title: f.book.meta.title, openedAt: new Date().toISOString(), epoch }] };
+  const page = await ctx.newPage();
+  await page.goto(origin + '/e2e-seed-device'); // a page of the origin that is not the studio: storage, nothing running
+  await page.evaluate(async ({ name, b64, reg }) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open(name, 1);
+      r.onupgradeneeded = () => {
+        r.result.createObjectStore('updates', { autoIncrement: true });
+        r.result.createObjectStore('custom');
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise((res, rej) => {
+      const tx = db.transaction('updates', 'readwrite');
+      tx.objectStore('updates').add(bytes);
+      tx.oncomplete = () => res();
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+    db.close();
+    localStorage.setItem('beuk.next.books.v1', JSON.stringify(reg));
+  }, { name, b64: Buffer.from(update).toString('base64'), reg });
+  const dump = await page.evaluate(storedDump, name);
+  await page.close();
+  const sha = createHash('sha256').update(update).digest('hex');
+  return { id, epoch, name, dump, bytes: update.length, sha };
+}
+
+const m3Title = (page) => page.textContent('#projectTitleDisplay').then((t) => (t || '').trim());
+
+async function model3Checks(origin) {
+  const f = fixtures.find((x) => x.name === 'real/salt-road-book-one');
+  const want = () => expected(f.book);
+  const TITLE = f.book.meta.title;
+
+  // 1. the move: a v2 book on the device opens as v3, and the old copy stays as it was (R1)
+  const ctx = await newContext({ serviceWorkers: 'block' });
+  try {
+    const seed = await seedV2(ctx, origin, f);
+    check(seed.dump && seed.dump.version === 1 && JSON.stringify(seed.dump.stores) === '["custom","updates"]' && seed.dump.updates.length === 1 && seed.dump.updates[0] === `${seed.bytes}:${seed.sha}`,
+      `model3 seed: ${seed.name.replace(seed.id, '<id>')} holds the v2 book as y-indexeddb 9.0.12 stores it (version ${seed.dump?.version}, stores ${JSON.stringify(seed.dump?.stores)}, ${seed.dump?.updates?.length} update of ${seed.bytes} bytes)`);
+    const page = await openNext(ctx, origin);
+    await page.waitForFunction((t) => (document.getElementById('projectTitleDisplay')?.textContent || '').trim() === t && !document.getElementById('btnOpenBackup'), TITLE, { timeout: 60_000 });
+    await page.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
+    const out = await exportBackup(page);
+    const w = want();
+    check(JSON.stringify(out.json.book) === JSON.stringify(w), `model3 #1: the v2 book opened as v3, and its backup export equals readBook's book (${sectionsOf(out.json.book).length} sections, title "${await m3Title(page)}")`);
+    const dbs = await page.evaluate(bookDatabases);
+    const after = await page.evaluate(storedDump, seed.name);
+    // Brief: "no beuk-next-book-* database without +3 is left". Ruling R1 (migrate.ts header, Task 6 review) keeps the
+    // old v2 generation exactly as it was, for an older build; so the one database without +3 must be that one,
+    // unchanged, and nothing else of the old model or of the move may be left.
+    check(dbs.v2.length === 1 && dbs.v2[0] === seed.name && JSON.stringify(after) === JSON.stringify(seed.dump),
+      `model3 #1: the only book database without "+3" is the seeded v2 one, byte-identical (R1: the move never writes into it; ${dbs.v2.length} without "+3", updates ${JSON.stringify(after?.updates?.map((u) => u.split(':')[0]))})`);
+    check(dbs.spines.length === 1 && dbs.spines[0].startsWith(`beuk-next-book-${seed.id}-e`) && dbs.spines[0] !== seed.name + '+3' && dbs.strayBodies.length === 0 && dbs.bodies.length === sectionsOf(w).length && dbs.staging.length === 0,
+      `model3 #1: one v3 generation of a new epoch (${dbs.spines.length} spine, ${dbs.bodies.length} chapter bodies for ${sectionsOf(w).length} sections, ${dbs.strayBodies.length} stray), no staging marker left (${dbs.staging.length})`);
+    await harvestCsp(page);
+
+    // 3. two tabs at once, through the real UI: A the title (book settings), B the print trim (export screen); then a
+    // note each in the Notebook
+    const tabB = await openNext(ctx, origin);
+    await tabB.waitForFunction((t) => (document.getElementById('projectTitleDisplay')?.textContent || '').trim() === t, TITLE, { timeout: 60_000 });
+    await tabB.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
+    const NEW_TITLE = 'Salt Road — Two Tabs';
+    const NEW_TRIM = f.book.printTrim === '5.5x8.5' ? '5x8' : '5.5x8.5';
+    await page.bringToFront();
+    await page.click('#btnSettings2');
+    await page.waitForSelector('#modalSettings #setTitle', { timeout: 60_000 });
+    await tabB.bringToFront();
+    await w5aOpenModal(tabB);
+    await page.bringToFront();
+    await page.fill('#setTitle', NEW_TITLE);
+    await tabB.bringToFront();
+    await tabB.click(`#trimGrid [data-trim="${NEW_TRIM}"]`);
+    await page.bringToFront();
+    await page.click('#btnSaveSettings');
+    await page.waitForSelector('#modalSettings', { state: 'detached', timeout: 10_000 });
+    await tabB.bringToFront();
+    await tabB.click('#btnCloseExport');
+    // the notes: both Notebooks open, then each adds one
+    for (const p of [page, tabB]) {
+      await p.bringToFront();
+      await p.click('#btnNotebook');
+      await p.waitForSelector('#modalNotebook #nbList', { timeout: 60_000 });
+    }
+    const NOTES = [[page, 'From tab A', 'Tab A wrote this note.'], [tabB, 'From tab B', 'Tab B wrote this note.']];
+    for (const [p, title, body] of NOTES) {
+      await p.bringToFront();
+      await p.click('#btnNbNew');
+      await p.fill('#nbTitle', title);
+      await p.fill('#nbBody', body);
+    }
+    for (const [p] of NOTES) {
+      await p.bringToFront();
+      await closeByEscape(p, '#modalNotebook');
+    }
+    const all4 = (b) => b.meta?.title === NEW_TITLE && b.printTrim === NEW_TRIM && ['From tab A', 'From tab B'].every((t) => (b.notebook?.notes || []).some((n) => n.title === t));
+    const show = (b) => JSON.stringify({ title: b.meta?.title, printTrim: b.printTrim, notes: (b.notebook?.notes || []).map((n) => n.title) });
+    let ea, eb;
+    for (let tries = 0; tries < 12; tries++) { // the tabs exchange updates over a BroadcastChannel: give it up to ~6 s
+      await page.waitForTimeout(500);
+      ea = (await exportBackup(page)).json.book;
+      eb = (await exportBackup(tabB)).json.book;
+      if (all4(ea) && all4(eb) && JSON.stringify(ea) === JSON.stringify(eb)) break;
+    }
+    check(all4(ea) && all4(eb), `model3 #3: two tabs at once (A the title, B the print trim, a note each): both exports hold all four (A ${show(ea)}; B ${show(eb)})`);
+    check(JSON.stringify(ea) === JSON.stringify(eb), 'model3 #3: …and the two tabs export the same book');
+    const rest = (b) => {
+      const o = { ...b, meta: { ...b.meta } };
+      delete o.notebook;
+      delete o.printTrim;
+      delete o.meta.title;
+      delete o.meta.titleSource; // a title the writer typed is marked theirs, as 1.0 marks it (client/index.html titleSource "writer")
+      delete o.history;
+      delete o.historyPool;
+      return o;
+    };
+    const ra = rest(ea), rw = rest(w);
+    const differ = [...new Set([...Object.keys(ra), ...Object.keys(rw)])].flatMap((k) => {
+      if (JSON.stringify(ra[k]) === JSON.stringify(rw[k])) return [];
+      if (k === 'meta' && ra.meta && rw.meta) return [...new Set([...Object.keys(ra.meta), ...Object.keys(rw.meta)])].filter((m) => JSON.stringify(ra.meta[m]) !== JSON.stringify(rw.meta[m])).map((m) => `meta.${m}: ${JSON.stringify(rw.meta[m])} → ${JSON.stringify(ra.meta[m])}`.slice(0, 160));
+      return [`${k}: ${JSON.stringify(rw[k])} → ${JSON.stringify(ra[k])}`.slice(0, 160)];
+    });
+    const keyOrder = Object.keys(ra).join() === Object.keys(rw).join();
+    check(differ.length === 0 && keyOrder && ea.meta.titleSource === 'writer', `model3 #3: …and nothing else of the book changed (title, its titleSource "writer" [${ea.meta.titleSource}], print trim, Notebook and History aside)${differ.length ? ': ' + differ.join('; ') : ''}${keyOrder ? '' : ` (key order: ${Object.keys(ra).join()} vs ${Object.keys(rw).join()})`}`);
+    await harvestCsp(tabB);
+    await tabB.close();
+    await page.reload();
+    await page.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
+    const er = (await exportBackup(page)).json.book;
+    check(JSON.stringify(er) === JSON.stringify(ea), 'model3 #3: a reload afterwards holds all four');
+    await harvestCsp(page);
+  } finally {
+    await ctx.close();
+  }
+
+  // 2. busy: an older-build tab answers on the v2 book's channel, so nothing is moved; Try again once it is gone
+  const ctx2 = await newContext({ serviceWorkers: 'block' });
+  try {
+    const seed = await seedV2(ctx2, origin, f);
+    const old = await ctx2.newPage();
+    await old.goto(origin + '/e2e-older-build-tab');
+    await old.evaluate((name) => {
+      // as an older build's store answers a hello ({sv} → {u}) on its generation's channel
+      window.__heard = 0;
+      const ch = new BroadcastChannel(name);
+      window.__ch = ch;
+      ch.onmessage = (e) => {
+        const m = e.data;
+        if (m && typeof m === 'object' && m.sv && !m.u) {
+          window.__heard++;
+          ch.postMessage({ u: new Uint8Array([0, 0]) });
+        }
+      };
+    }, seed.name);
+    const page = await openNext(ctx2, origin);
+    const shown = await page.waitForSelector('#modalMigrate h2[data-kind="busy"]', { timeout: 60_000 }).then(() => true, () => false);
+    const heard = await old.evaluate(() => window.__heard);
+    const busyText = shown ? (await page.textContent('#migrateTitle')).trim() : '';
+    const dbs = await page.evaluate(bookDatabases);
+    check(shown && heard > 0 && dbs.spines.length === 0 && dbs.bodies.length === 0 && dbs.staging.length === 0,
+      `model3 #2: an older-build tab on the book: the busy notice shows ("${busyText}"; the tab was asked ${heard}×), and nothing was moved (${dbs.spines.length} v3 spines, ${dbs.staging.length} staging)`);
+    await old.close();
+    await page.click('#btnMigrateRetry');
+    await page.waitForSelector('#modalMigrate', { state: 'detached', timeout: 60_000 });
+    await page.waitForFunction((t) => (document.getElementById('projectTitleDisplay')?.textContent || '').trim() === t, TITLE, { timeout: 60_000 });
+    await page.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
+    const out = await exportBackup(page);
+    const after = await page.evaluate(storedDump, seed.name);
+    const dbs2 = await page.evaluate(bookDatabases);
+    check(JSON.stringify(out.json.book) === JSON.stringify(want()) && JSON.stringify(after) === JSON.stringify(seed.dump) && dbs2.spines.length === 1 && dbs2.staging.length === 0,
+      `model3 #2: that tab closed, Try again opens the book: its export equals readBook's book, the v2 copy is untouched, one v3 generation (${dbs2.spines.length})`);
+    await harvestCsp(page);
+  } finally {
+    await ctx2.close();
+  }
+
+  // 4. the opening time, as open-time.mjs measures it, on this build
+  try {
+    const d = dumasOf(REPO);
+    note(openTimeLine('this branch', await openTime(browser, origin, d.file), d.sha));
+  } catch (e) {
+    check(false, `model3 #4: the opening time could not be measured: ${e && e.stack ? e.stack : e}`);
+  }
+}
+
 const srv = await startServer({ repo: REPO });
 const srvRef = srv;
 const state = (x) => x.state;
@@ -11550,6 +11806,7 @@ try {
   if (run('editAndPersist')) await editAndPersist(srv.origin);
   if (run('oneSafety')) await oneSafety(srv.origin);
   if (run('oneSafety')) await onePackedPics(srv.origin);
+  if (run('model3')) await model3Checks(srv.origin);
   if (run('historyChecks')) await historyChecks(srv.origin);
   if (run('tooltipScan')) await tooltipScan(srv.origin);
   if (run('wave1b')) await wave1bChecks(srv.origin);

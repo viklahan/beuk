@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { BODY, sectionList } from '@book/editor/index.js';
+import { sectionList, sectionMapHasBody } from '@book/editor/index.js';
 
 /* The outline's rows: each section's name by 1.0's sidebar rule
    (client/index.html renderSidebar):
@@ -35,7 +35,7 @@ export function chopName(s: SectionLike, t: T): string {
   return lbl !== k ? lbl : t('side.untitled');
 }
 
-/** The outline rows of a book's Y.Doc. `editable`: the section's content is text (it has a fragment). */
+/** The outline rows of a book's Y.Doc. `editable`: the section's content is text (its text is a body doc, model v3). */
 export function outlineRows(ydoc: Y.Doc, t: T): OutlineRow[] {
   return sectionList(ydoc).map((s, index) => {
     if (!(s instanceof Y.Map)) return { index, id: String(index), name: '', chopName: '', kind: '', type: '', isPart: false, editable: false, isSection: false };
@@ -43,6 +43,6 @@ export function outlineRows(ydoc: Y.Doc, t: T): OutlineRow[] {
     const sec: SectionLike = { title: get('title'), number: get('number'), type: get('type'), kind: get('kind') };
     const id = typeof get('id') === 'string' ? (get('id') as string) : String(index);
     const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-    return { index, id, name: sectionName(sec, t), chopName: chopName(sec, t), kind: str(sec.kind), type: str(sec.type), isPart: sec.type === 'part', editable: get(BODY) instanceof Y.XmlFragment, isSection: true };
+    return { index, id, name: sectionName(sec, t), chopName: chopName(sec, t), kind: str(sec.kind), type: str(sec.type), isPart: sec.type === 'part', editable: sectionMapHasBody(s), isSection: true };
   });
 }

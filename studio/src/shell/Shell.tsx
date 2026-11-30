@@ -24,11 +24,13 @@ import { TourHost } from '../tour/TourHost';
 import { StyleTab } from '../style/StyleTab';
 import { PreviewPane } from '../preview/PreviewPane';
 import { CoverMaker } from '../cover/CoverMaker';
-import { EXPORT_BUILT_EVENT, ExportModal, exportBuilt, exportOpen } from '../export/ExportModal';
+import { EXPORT_BUILT_EVENT, ExportModal, exportBuilt, exportOpen, useExportWait } from '../export/ExportModal';
+import { useToast } from './Toasts';
 import { PrintModals } from '../print/PrintModals';
 import { IMPORT_BUILT_EVENT, IMPORT_SLOT, ImportHost, importBuilt } from '../import/ImportHost';
 import { exportEnv } from '../closure/index';
 import { Icon } from './Icon';
+import { PanelBoundary } from './PanelBoundary';
 import { BookTitle } from './BookTitle';
 import { LocalPill } from '../book/LocalPill';
 import { CLOUD_SLOTS, CloudHost, CloudSlot } from '../cloud/CloudHost';
@@ -148,6 +150,10 @@ export function Shell() {
     return () => window.removeEventListener(EXPORT_BUILT_EVENT, on);
   }, []);
   const canExport = bookOpen && exportReady;
+  // R48: an Export that is not ready because part of the book has not arrived in this tab says why (its title, and a
+  // toast when pressed), as the studio's other waiting controls do
+  const exportWait = useExportWait(bookOpen && !exportReady ? (bk.book?.ydoc ?? null) : null);
+  const toast = useToast();
   // wave 6: 1.0's Import button works once 1.0's initImport has wired it (src/import/ImportHost.tsx)
   const [importReady, setImportReady] = useState(importBuilt());
   useEffect(() => {
@@ -219,7 +225,8 @@ export function Shell() {
           data-tip="tips.export"
           aria-label="Export book"
           aria-disabled={canExport ? undefined : 'true'}
-          onClick={canExport ? () => exportOpen() : undefined}
+          title={!canExport && exportWait ? exportWait : undefined}
+          onClick={canExport ? () => exportOpen() : exportWait ? () => toast(exportWait, 'Info') : undefined}
         >
           <Icon name="Download" />
           <span className="tb-label">{t('top.export')}</span>
@@ -408,17 +415,29 @@ export function Shell() {
           </div>
           <div className="center-body" role="tabpanel">
             <div id="panelContent" className="center-inner" style={showContent ? undefined : { display: 'none' }}>
-              <Desk />
+              <PanelBoundary id="desk">
+                <Desk />
+              </PanelBoundary>
             </div>
-            {bookOpen ? <StyleTab key={bk.book!.id + ':' + bk.book!.epoch} shown={showType} /> : <div id="panelType" className="center-inner" style={{ display: 'none' }} />}
+            {bookOpen ? (
+              <PanelBoundary id="type">
+                <StyleTab key={bk.book!.id + ':' + bk.book!.epoch} shown={showType} />
+              </PanelBoundary>
+            ) : (
+              <div id="panelType" className="center-inner" style={{ display: 'none' }} />
+            )}
             <div id="panelOutline" className="center-inner ol-inner" style={showOutline ? undefined : { display: 'none' }}>
-              <OutlineBoard shown={showOutline} onOpen={openOnDesk} />
+              <PanelBoundary id="outline">
+                <OutlineBoard shown={showOutline} onOpen={openOnDesk} />
+              </PanelBoundary>
             </div>
           </div>
         </section>
 
         <section id="pane-preview" className="pane" aria-label={t('tabs.preview')}>
-          <PreviewPane mobile={mobile} />
+          <PanelBoundary id="preview">
+            <PreviewPane mobile={mobile} />
+          </PanelBoundary>
         </section>
       </main>
       {ops.menu}
@@ -432,11 +451,21 @@ export function Shell() {
           else host?.querySelector<HTMLElement>('[contenteditable="true"]')?.focus();
         }}
       />
-      <HistoryDialog open={dialog === 'history' && bookOpen} onClose={() => setDialog(null)} />
-      <SettingsDialog open={dialog === 'settings' && bookOpen} onClose={() => setDialog(null)} />
-      <InsightsDialog open={dialog === 'insights' && bookOpen} onClose={() => setDialog(null)} />
-      <NotebookDialog open={dialog === 'notebook' && bookOpen} onClose={() => setDialog(null)} />
-      <GoalsDialog open={dialog === 'goals' && bookOpen} onClose={() => setDialog(null)} />
+      <PanelBoundary id="history">
+        <HistoryDialog open={dialog === 'history' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="settings">
+        <SettingsDialog open={dialog === 'settings' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="insights">
+        <InsightsDialog open={dialog === 'insights' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="notebook">
+        <NotebookDialog open={dialog === 'notebook' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
+      <PanelBoundary id="goals">
+        <GoalsDialog open={dialog === 'goals' && bookOpen} onClose={() => setDialog(null)} />
+      </PanelBoundary>
       <EnvironmentHost setCenter={setCenter} />
       <CovenantHost />
       {bookOpen ? <CoverMaker key={bk.book!.id + ':' + bk.book!.epoch} /> : null}

@@ -1,6 +1,6 @@
 import type * as Y from 'yjs';
 import type { Closure, CustomTheme } from '../closure/index';
-import { setMeta } from '../book/hooks';
+import type { ValueSession } from '../book/valueSession';
 import { placeKey } from '../notebook/notebook';
 
 /* Step 5 wave 4a (D2): the writer's own themes — where they are read, normalised and written (constraint 33). It sits
@@ -23,8 +23,9 @@ export function serializeThemes(c: Closure, list: unknown): CustomTheme[] {
   return JSON.parse(JSON.stringify(readThemes(c, list))) as CustomTheme[];
 }
 
-/** Write the book's themes (serializeThemes' form), in the caller's transaction, where serializeBook puts the key. */
-export function writeThemes(ydoc: Y.Doc, value: unknown): void {
+/** Write the book's themes (serializeThemes' form), in the caller's transaction, where serializeBook puts the key:
+ *  against the themes the caller's session loaded (`values`, Task 9), so a theme another tab changed meanwhile stays. */
+export function writeThemes(ydoc: Y.Doc, value: unknown, values: ValueSession): void {
   placeKey(ydoc, 'customThemes');
-  setMeta(ydoc, 'customThemes', value as never);
+  values.flush({ customThemes: value });
 }

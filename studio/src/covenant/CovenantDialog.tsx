@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
-import { textOffsetToPos } from '@book/editor/index.js';
+import { observeMetaKeys, textOffsetToPos } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
-import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
+import { closureIfLoaded, loadClosure, pageToast, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog, useConfirm } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
@@ -15,6 +14,7 @@ import { desk } from '../environment/page';
 import { covEnv, covReset, covRun, covRunPaused, covSettle, covUi } from './covenant';
 import { installSeriesNet, installSeriesRetry } from './net';
 import { cloudIfLoaded } from '../cloud/cloud';
+import { arrivingRefusal } from '../book/notArrived';
 import { probeCloud } from '../pictures/stock';
 import { covenantDesk, setMarksClosure } from './marks';
 import { drawIcons } from '../insights/insights';
@@ -82,17 +82,16 @@ export function CovenantHost() {
       })
       .catch(() => undefined);
     // the Covenant or the book's language changed in the book (another tab, an undo, History): the marks follow
-    const m = ydoc.getMap('meta');
-    const onMeta = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has('bible') || e.keysChanged.has('meta')) covenantDesk.schedule();
-    };
-    m.observe(onMeta);
+    // (at any depth: an entry of bible, the language inside meta — observeMetaKeys)
+    const offMeta = observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('bible') || keys.has('meta')) covenantDesk.schedule();
+    });
     // a series save that failed goes again (online, every 30 s), and an edit waiting goes when the page hides
     const unRetry = installSeriesRetry();
     return () => {
       alive = false;
       unRetry();
-      m.unobserve(onMeta);
+      offMeta();
       // the book went (closed, replaced, another opened): what the room still holds is written, then the session and
       // its state (the whole book) are let go
       covSettle();
@@ -114,6 +113,10 @@ export function CovenantHost() {
 export function SeriesConflict() {
   const { t } = useLocale();
   const answer = (choice: 'shelf' | 'mine' | 'both') => () => {
+    // R35b: each answer snapshots the desk or sends it: while a chapter's text has not arrived in this tab the notice
+    // stays open, the reason said; the writer answers once it is here
+    const why = arrivingRefusal(desk.ydoc, t);
+    if (why) return void pageToast.fn(why, 'info'); // (the page's toast: this notice sits outside any provider)
     // wave 7a: 1.0's initPlatform wires the three buttons to resolveConflict, which asks the series Covenant first
     const cm = cloudIfLoaded();
     if (cm) return void cm.api.resolveConflict(choice);

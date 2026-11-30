@@ -2,16 +2,18 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { IndexeddbPersistence } from 'y-indexeddb';
-import { BLOBS, META, exportBook, sectionAt, setMetaValue } from '../../src/book/editor/index';
+import { BLOBS, BLOB_GRACE_MS, META, bodyFragment, fromStored, sectionKeys, setMetaValue } from '../../src/book/editor/index';
 import { BLOB_GC_MS, importToDevice, openStoredBook } from '../src/book/store';
 import { fixtures } from './fixtures';
 
-/* Wave 1c, fix round 1: the picture store (src/book/editor/model.ts BLOBS) on the device.
+/* Wave 1c, fix round 1: the picture store (src/book/editor/model.ts BLOBS) on the device (model v3: in the spine).
    - Measured: 20 research files of 5 MB added one by one, then 10 History snapshots that hold them, stored in
      IndexedDB (y-indexeddb's update log) at no more than ~1.3× the distinct content; all files removed → the store
-     lets them go and compaction takes the bytes out of IndexedDB.
-   - A 2.0 book stored before the store (pictures inline in meta, waves 1a-1c) is packed when it opens; its export is
-     identical before and after. */
+     lets them go (two-phase since ruling R17: marked at the first sweep, deleted at a sweep a day or more later) and
+     compaction takes the bytes out of IndexedDB.
+   - A picture is stored once (named in the values, its bytes once in `blobs`), and a reopen exports it the same.
+     (A 2.0 book stored before the store, waves 1a-1c, is a v2 generation: it opens through the migration, whose
+     importBook packs every picture; this file no longer opens one.) */
 
 type Rec = Record<string, unknown>;
 const MB = 1024 * 1024;
@@ -79,12 +81,13 @@ describe('the picture store in IndexedDB', () => {
     console.log(`blobs e2e (fake-indexeddb): stored ${(full / MB).toFixed(1)} MB for ${(distinct / MB).toFixed(1)} MB distinct (${ratio.toFixed(3)}×); y-indexeddb updates kept before compaction`);
     expect(ratio).toBeLessThanOrEqual(1.3);
     expect(b.ydoc.getMap(BLOBS).size).toBe(20);
-    // every file leaves the book (and History's pool): the store lets them go and compacts
+    // every file leaves the book (and History's pool): the store marks them, lets them go a day later, and compacts
     b.ydoc.transact(() => {
       setMetaValue(b.ydoc, 'research', undefined);
       setMetaValue(b.ydoc, 'historyPool', { images: [], fonts: [], covers: [] });
     });
-    expect(await b.collect()).toBe(20);
+    expect(await b.collect(), 'the first sweep only marks them (R17)').toBe(0);
+    expect(await b.collect(Date.now() + BLOB_GRACE_MS)).toBe(20);
     await new Promise((r) => setTimeout(r, 300));
     const after = (await storedBytes(name)) - base;
     console.log(`blobs e2e: after removing every file and compacting: ${(after / MB).toFixed(2)} MB above the book's own`);
@@ -93,31 +96,24 @@ describe('the picture store in IndexedDB', () => {
     await b.close();
   }, 240_000);
 
-  it('a book stored by waves 1a-1c (pictures inline in meta) is packed when it opens; the export is identical; the inline bytes are compacted away', async () => {
+  it('a picture used twice is stored once (named in the values, its bytes once in blobs and once in IndexedDB); reopened, the export is identical', async () => {
     const f = fixtures('real').find((x) => x.name === 'real/lunas-beach-standalone')!;
     const pic = payload(300 * 1024, 7);
     const book = { ...structuredClone(f.book), images: [{ id: 'p1', name: 'p.png', mediaType: 'image/png', data: pic }, { id: 'p2', name: 'q.png', mediaType: 'image/png', data: pic }] };
     const b = await importToDevice(book);
     const id = b.id, name = b.persistence.name;
     const want = JSON.stringify(b.export());
-    // rewrite it the old way: inline values in meta (what waves 1a-1c stored), the store emptied
-    const inline = exportBook(b.ydoc) as Rec;
-    b.ydoc.transact(() => {
-      const m = b.ydoc.getMap<unknown>(META);
-      for (const [k, v] of Object.entries(inline)) if (k !== 'sections') m.set(k, v);
-      const blobs = b.ydoc.getMap<unknown>(BLOBS);
-      for (const k of Array.from(blobs.keys())) blobs.delete(k);
-    });
-    expect(JSON.stringify(b.export())).toBe(want);
+    expect(b.ydoc.getMap(BLOBS).size).toBe(1);
     await settle(b);
     await b.close();
     const reopened = (await openStoredBook(id))!;
     expect(reopened.ydoc.getMap(BLOBS).size).toBe(1);
     expect(JSON.stringify(reopened.export())).toBe(want);
-    const images = reopened.ydoc.getMap<unknown>(META).get('images') as Rec[];
+    const images = fromStored(reopened.ydoc.getMap<unknown>(META).get('images')) as Rec[];
+    expect(images).toHaveLength(2);
     expect(images.every((im) => String(im.data).startsWith('beuk-pic:'))).toBe(true);
     await new Promise((r) => setTimeout(r, 300));
-    // compacted: one state, which holds the picture once
+    // the spine's database holds the picture once
     const bytes = await storedBytes(name);
     expect(bytes).toBeLessThan(pic.length * 1.3 + 200 * 1024);
     await reopened.close();
@@ -129,9 +125,9 @@ describe('the picture store in IndexedDB', () => {
     let runs = 0;
     const orig = b.collect.bind(b);
     (b as unknown as { collect: () => Promise<number> }).collect = () => (runs++, orig());
-    const s = (sectionAt(b.ydoc, 2) as Y.Map<unknown>);
-    const frag = s.get('body') as Y.XmlFragment;
-    for (let i = 0; i < 5; i++) b.ydoc.transact(() => frag.insert(0, [new Y.XmlText('x')]));
+    // model v3: a section's text is its body doc, so a keystroke is a transaction there, not on the spine
+    const frag = bodyFragment(b.ydoc, sectionKeys(b.ydoc)[2]!)!;
+    for (let i = 0; i < 5; i++) frag.doc!.transact(() => frag.insert(0, [new Y.XmlText('x')]));
     await new Promise((r) => setTimeout(r, BLOB_GC_MS + 200));
     expect(runs).toBe(0);
     for (let i = 0; i < 3; i++) b.ydoc.transact(() => setMetaValue(b.ydoc, 'goals', { daily: 100 + i }));

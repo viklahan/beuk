@@ -56,6 +56,8 @@ Adding a table or page trips self-checks until it is classified:
   `src/account/data.ts`.
 - New server-rendered page → the `tests/fixtures/l10n-english-only.json`
   ledger, with a reason.
+- New page, route or email kind → `tests/fixtures/page-looks.json` with the
+  look it wears and a reason (`tests/page-looks.test.ts`).
 
 One missed classification cascades reds across the restore, promotion-gate
 and off-site suites from that single cause. Classify first, then run tests.

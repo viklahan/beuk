@@ -9,8 +9,9 @@ import { Icon, type IconName } from './Icon';
    Wave 1b (1.0's chopRun toasts): an action may ask for focus on its button
    (a keyboard pick), hand focus on when the toast leaves holding it
    (onGone), and carry a tag so a later event can take it down
-   (useDismissToasts: 1.0's chopBookArrived removes the Undo toasts). */
-export type ToastAction = { label: string; onClick: () => void; ms?: number; focus?: boolean; onGone?: () => void; tag?: string };
+   (useDismissToasts: 1.0's chopBookArrived removes the Undo toasts).
+   Agora 0B ruling R33: an action may carry a second button (`second`, e.g. "Not now"); either one takes the toast down. */
+export type ToastAction = { label: string; onClick: () => void; ms?: number; focus?: boolean; onGone?: () => void; tag?: string; second?: { label: string; onClick: () => void } };
 type Toast = { id: number; msg: string; icon: IconName; action?: ToastAction; fading: boolean };
 type ToastFn = (msg: string, icon?: IconName, action?: ToastAction) => void;
 
@@ -91,6 +92,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 }}
               >
                 {x.action.label}
+              </button>
+            )}
+            {x.action?.second && (
+              <button
+                type="button"
+                className="toast-action"
+                onClick={() => {
+                  remove(x.id);
+                  x.action!.second!.onClick();
+                }}
+              >
+                {x.action.second.label}
               </button>
             )}
           </div>

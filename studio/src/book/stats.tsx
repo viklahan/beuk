@@ -4,6 +4,7 @@ import { bookState, loadClosure, type Closure, type State } from '../closure/ind
 import { useBook } from './BookProvider';
 import { startDeskClock } from '../goals/goals';
 import { deskEvents, previewIfLoaded } from '../preview/preview';
+import { watchBook } from './store';
 
 /* The book's counts (inventory C1: 1.0's statsCells, renderSideStatusSummary,
    renderProgress and the outline's per-row count, client/index.html
@@ -123,12 +124,13 @@ export function StatsProvider({ children }: { children: ReactNode }) {
       startDeskClock(cl);
       run(); // at once on open
     }).catch(() => undefined);
-    ydoc.on('update', soon);
+    // the whole book: its values and every chapter's text (each a body doc)
+    const offBook = watchBook(ydoc, soon);
     // wave 4b: the desk has measured (1.0's statsPagesRefresh): the pages are counted again
     deskEvents.addEventListener('measured', soon);
     return () => {
       alive = false;
-      ydoc.off('update', soon);
+      offBook();
       deskEvents.removeEventListener('measured', soon);
       if (timer.current) clearTimeout(timer.current);
       timer.current = null;

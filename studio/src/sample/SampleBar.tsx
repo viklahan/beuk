@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBook } from '../book/BookProvider';
-import { forgetBook } from '../book/store';
+import { BookNotArrivedError, bookIdOf, bookMeta, forgetBook } from '../book/store';
 import { useStats } from '../book/stats';
 import { bookState, closureIfLoaded, loadClosure, loadSample, type Closure } from '../closure/index';
 import { fmtNum } from '../history/HistoryDialog';
@@ -53,17 +53,37 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
     if (!c || !ydoc) return;
     let alive = true;
     const book = bk.book!;
-    const waiting = () => samplePicsMissing(c, book.export()) > 0;
-    if (!waiting()) return;
-    void ensureSamplePictures(c).then(() => {
-      if (!alive || !bk.isLive(ydoc)) return;
-      const r = fillSamplePictures(c, ydoc);
-      if (r.missing && !warned.current) {
-        warned.current = true;
-        toast(t('sample.picsOffline'), 'ImageOff');
+    // Task 7: the check reads the whole book (OpenBook.export()). While part of it has not arrived in this tab the export
+    // refuses (BookNotArrivedError): the check waits for the chapters' text (bodiesReady), or a moment for a held
+    // picture's bytes, and asks again; nothing is filled from a book that is not all here
+    // (a held picture's bytes: asked again after 1 s, then twice as long each time up to 30 s — review M5: never a
+    // whole export every second for the life of the tab)
+    const waiting = async (): Promise<boolean> => {
+      for (let wait = 1000; ; wait = Math.min(wait * 2, 30_000)) {
+        try {
+          return samplePicsMissing(c, book.export()) > 0;
+        } catch (e) {
+          if (!(e instanceof BookNotArrivedError)) throw e;
+          if (e.sections.length) await book.bodiesReady;
+          else await new Promise((r) => setTimeout(r, wait));
+          if (!alive) return false;
+        }
       }
-      if (!r.missing) warned.current = false;
-    });
+    };
+    void waiting()
+      .then((w) => {
+        if (!w || !alive) return;
+        return ensureSamplePictures(c).then(() => {
+          if (!alive || !bk.isLive(ydoc)) return;
+          const r = fillSamplePictures(c, ydoc);
+          if (r.missing && !warned.current) {
+            warned.current = true;
+            toast(t('sample.picsOffline'), 'ImageOff');
+          }
+          if (!r.missing) warned.current = false;
+        });
+      })
+      .catch(() => undefined); // the book closed or went stale while it waited: a new one runs this again
     return () => {
       alive = false;
     };
@@ -84,7 +104,9 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
         if (sw.kind === 'prerename' || sw.staleCover) await loadSample();
         if (!bk.isLive(ydoc)) return;
         if (sw.kind === 'prerename') {
-          const b = await bk.replaceWith(preRenameArrival(c, ydoc), ydoc);
+          // on its own (no writer action): it follows the desk's book, never taking the registry's last book from the
+          // writer's current one (ruling R32, store.ts mayTakeLast)
+          const b = await bk.replaceWith(preRenameArrival(c, ydoc), ydoc, { by: 'auto', follows: bookIdOf(ydoc) });
           if (!b) return;
           let sig: string | null = null;
           try {
@@ -129,7 +151,8 @@ export function SampleBar({ openHistory }: { openHistory?: () => void } = {}) {
     if (from && sampleLoaded(from)) return;
     const untouched = deskIsUntouchedSample(c, from);
     if (from && !deskEmpty(c, from) && !untouched) {
-      const title = String(bk.book!.export().meta && (bk.book!.export().meta as { title?: unknown }).title || '') || t('misc.untitledBook');
+      // the title only: read from the book's meta value (no whole-book export, so no chapter has to have arrived)
+      const title = String(bookMeta(from).title || '') || t('misc.untitledBook');
       const ok = await confirm({ title: t('sample.confirmLoadTitle'), body: t('sample.confirmLoadBody', { title }), yes: t('sample.confirmLoadYes'), no: t('confirm.keep') });
       if (ok !== true) return;
     }

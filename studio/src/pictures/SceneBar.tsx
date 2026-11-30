@@ -9,6 +9,7 @@ import { useToast } from '../shell/Toasts';
 import { imageById, pictureSrc, sectionKey, sectionMapById, setSectionKeys } from './pictures';
 import { maybeOnBreak, sceneBreakAt, sceneCaret, scenesWithout, type SceneAt } from './scene';
 import { SceneDialog } from './SceneDialog';
+import { watchBook } from '../book/store';
 
 /* BEUK:sceneimages — 1.0's scene bar (#sceneBar, updateSceneBar): while the
    cursor stands on a scene break in the editor, it names the break ("Scene
@@ -59,11 +60,11 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
     const onDoc = () => {
       if (infoRef.current) bump((n) => n + 1);
     };
-    ydoc.on('update', onDoc);
+    const offDoc = watchBook(ydoc, onDoc);
     return () => {
       editor.off('selectionUpdate', later);
       editor.off('update', later);
-      ydoc.off('update', onDoc);
+      offDoc();
     };
   }, [editor, c, read, ydoc]);
 

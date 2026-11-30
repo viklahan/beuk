@@ -46,6 +46,13 @@ the only API; Postgres holds everything else.
 - Export archive: metadata in `exports` (format, preset, filename, byte
   size, SHA-256); bytes as files at `EXPORT_DIR/<user_id>/<export_id>`
   on the `exportdata` volume.
+- The studio's own copy of a book (in the browser, not on the server):
+  since Agora Part 0B it is a spine document plus one document per
+  chapter, written through one door that stores only what a writer
+  changed, so two tabs of one book keep each other's changes. The book
+  format does not change, and the server never sees this layout; it reads
+  and stores the same manuscript JSON. Layout, rules and limits:
+  `docs/ENGINEERING.md`, "Local-first saving (studio)".
 - Housekeeping evidence: `housekeeping_audit` (one row per action),
   `housekeeping_check_runs` (Self-checks results stamped with the build
   stamp), `housekeeping_signoffs` (promotion sign-offs per build stamp).

@@ -11,7 +11,28 @@ import { drawIcons } from '../insights/insights';
 import { setSampleRecord, sampleSigOf } from '../sample/sample';
 import { StackEntry, useConfirm } from '../shell/Dialog';
 import { guardRoots } from '../style/session';
-import { importBegin, importPending, importRun, importUi, importWire } from './import';
+import { desk } from '../environment/page';
+import { allTextArrived, whenAllArrived } from '../book/store';
+import { serializeIfLoaded } from '../export/state';
+import { leavesDialog } from '../export/ExportModal';
+import { ImportWaits, deskSettled, importBegin, importPending, importRun, importUi, importWire } from './import';
+
+/** A chapter of the open book has not arrived in this tab (an import session would refuse: ImportWaits). */
+const importWaits = (): boolean => !!desk.ydoc && !allTextArrived(desk.ydoc);
+
+/** importRun, or — while a chapter of the open book has not arrived in this tab (ImportWaits) — the same call again
+ *  the moment it has (for 1.0's own housekeeping of the report and its reopen button, nothing the writer asked now). */
+function importWhenHere(fn: Parameters<typeof importRun>[0]): void {
+  try {
+    importRun(fn);
+  } catch (e) {
+    const y = desk.ydoc;
+    if (!(e instanceof ImportWaits) || !y) throw e;
+    void whenAllArrived(y).then(() => {
+      if (desk.ydoc === y) importWhenHere(fn);
+    });
+  }
+}
 
 /* Step 5 wave 6 (G1, G2): 1.0's import in the studio — its markup, verbatim (client/index.html #importSummary and #irReopen
    under the Import button, #modalImportReport, #fileInput; extracted at build time into src/generated/import-markup.json),
@@ -23,11 +44,13 @@ import { importBegin, importPending, importRun, importUi, importWire } from './i
 
 /** 1.0's listeners on the report and the summary are all click listeners (initImport, initImportReport). */
 const EVENTS = ['click'] as const;
+/** The import dialogs' close controls (R50): the report's Close ("Open my book") and the summary's close. */
+export const IMPORT_CLOSE = '#btnIrClose, #btnImportSummaryClose';
 /** Every click on `root` opens an import session before 1.0's listener runs; its arrival back at the window (or the next
  *  task) closes it, writing what changed. While a whole-book write is in flight (an import, Undo the whole import), a
  *  click is HELD: kept, and given again to the same element (or the button of the same report item, redrawn) once the new
  *  book is open — the book it acts on is the one being written, so it waits for it (V's ruling 2026-11-04). */
-function importGuard(root: HTMLElement): () => void {
+export function importGuard(root: HTMLElement): () => void {
   const off: (() => void)[] = [];
   const held: (() => void)[] = [];
   const replay = () => {
@@ -35,7 +58,10 @@ function importGuard(root: HTMLElement): () => void {
     setTimeout(() => {
       const p = importPending();
       if (p) return void p.finally(replay);
-      for (const f of held.splice(0)) f();
+      // (and the desk names the new book: drawn a moment after the write)
+      void deskSettled().then(() => {
+        for (const f of held.splice(0)) f();
+      });
     }, 0);
   };
   for (const type of EVENTS) {
@@ -55,7 +81,21 @@ function importGuard(root: HTMLElement): () => void {
         return;
       }
       end?.();
-      end = importBegin();
+      try {
+        end = importBegin();
+      } catch (err) {
+        // a chapter of the open book has not arrived in this tab: 1.0's listener does not run, and the writer is told why
+        if (!(err instanceof ImportWaits)) throw err;
+        end = null;
+        // R50 (R47's rule): the writer can always leave — the report's Close ("Open my book"), the summary's close and
+        // a click on the report's backdrop go through (1.0's handlers only hide them: irCloseReport, the summary's
+        // style.display); only what would act on the book waits
+        if (leavesDialog(root, e, IMPORT_CLOSE)) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        pageToast.fn(err.userMessage, 'alert-triangle');
+        return;
+      }
       const mine = end;
       setTimeout(() => {
         if (end === mine) {
@@ -144,9 +184,10 @@ export function ImportHost() {
         // a device with no book yet has none open)
         void importUi.jszip();
         // 1.0's own static markup (no script, no handler: the extractor checks): the summary and the reopen button under
-        // the Import button, as 1.0 has them; the report and the file input at the end of the page
+        // the Import button, as 1.0 has them; the report, the file input and the overlay over the page while an import
+        // runs (BEUK:importbusy: 1.0's handleImportFile draws it, its initImport wires its Cancel) at the end of the page
         slot.innerHTML = markup.summary + markup.reopen;
-        el.innerHTML = markup.report + markup.fileInput;
+        el.innerHTML = markup.report + markup.fileInput + markup.busy;
         const modal = el.querySelector<HTMLElement>('#modalImportReport')!;
         back.current = modal;
         drawIcons(slot);
@@ -166,11 +207,15 @@ export function ImportHost() {
         // (the desk's Y.Doc is set by EnvironmentHost's effect: until 1.0's code runs, the next task tries again)
         const init = () => {
           if (!alive) return;
-          const ran = importRun((cc) => {
+          // R48: wired for whichever book is open, never waiting on one. 1.0's initImport and initImportReport only add
+          // listeners; while a chapter of the open book has not arrived they are added outside an import session (which
+          // would refuse), and what the writer then does is refused with the reason (importGuard, handleImportFile)
+          const wire = (cc: Closure) => {
             cc.api.initImport();
             cc.api.initImportReport();
             return true;
-          });
+          };
+          const ran = importWaits() ? (serializeIfLoaded() ? wire(c) : undefined) : importRun(wire);
           if (ran) {
             setBuilt(true);
             // the test seam (e2e): is a whole-book write still in flight
@@ -203,7 +248,7 @@ export function ImportHost() {
       const box = document.getElementById('importSummary');
       if (box) box.style.display = 'none';
     }
-    if (!importPending()) importRun((cc) => cc.api.irSyncReopen());
+    if (!importPending()) importWhenHere((cc) => cc.api.irSyncReopen());
   }, [ydoc]);
 
   // a language change: 1.0's words again (irOnLangChange: the reopen button, and the report if it is open)
@@ -216,9 +261,18 @@ export function ImportHost() {
     if (!c || !host.current || !slot) return;
     translateCover(c, slot);
     translateCover(c, host.current);
-    importRun((cc) => cc.api.irOnLangChange());
+    importWhenHere((cc) => cc.api.irOnLangChange());
   }, [lang]);
 
   const box = { get current() { return back.current?.querySelector<HTMLElement>('.modal') ?? null; } };
-  return open && back.current ? createPortal(<StackEntry box={box} onClose={() => importRun((cc) => cc.api.irCloseReport())} />, back.current) : null;
+  const closeReport = () => {
+    try {
+      importRun((cc) => cc.api.irCloseReport());
+    } catch (e) {
+      if (!(e instanceof ImportWaits)) throw e;
+      // R50: Escape always closes the report (1.0's irCloseReport only hides it), outside a session while one refuses
+      closure.current?.api.irCloseReport();
+    }
+  };
+  return open && back.current ? createPortal(<StackEntry box={box} onClose={closeReport} />, back.current) : null;
 }

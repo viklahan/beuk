@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as Y from 'yjs';
-import { exportBook, importBook } from '../../src/book/editor/index';
+import { bodyKeyOf, exportBook, importBook } from '../../src/book/editor/index';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
@@ -285,10 +285,11 @@ const strip = (x: Rec) => {
   delete o.formatVersion; // 1.0's label: a snapshot carries it as 1.0's do (V, 2026-11-04), so a restored book carries it as 1.0's restore writes it
   return o;
 };
-/** The open book's Y.Doc, reached through the open chapter editor's collaboration binding. */
+/** The open book's Y.Doc (its spine), reached through the open chapter editor's collaboration binding: the editor is
+ *  bound to the chapter's body doc (model v3), and bodyKeyOf goes back from it to the spine. */
 const openYdoc = (): Y.Doc => {
   const ed = (document.getElementById('manuscript') as unknown as { beukEditor: { extensionManager: { extensions: { name: string; options: { fragment?: Y.XmlFragment } }[] } } }).beukEditor;
-  return ed.extensionManager.extensions.find((e) => e.name === 'collaboration')!.options.fragment!.doc!;
+  return bodyKeyOf(ed.extensionManager.extensions.find((e) => e.name === 'collaboration')!.options.fragment!.doc!)!.spine;
 };
 const btn = () => document.getElementById('btnSampleStory')!;
 const title = () => document.getElementById('projectTitleDisplay')!.textContent;

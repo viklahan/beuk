@@ -308,10 +308,15 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
     if (!PB && B.printLater && !printComing) {
       const make = B.printLater;
       B.printLater = undefined;
+      /* Agora 0B: null when the export refused (a chapter on its way in this tab): asked for again at the next switch */
+      const kept = (g: PrintLater) => {
+        if (!g) B.printLater = make;
+        adoptLater(g);
+      };
       const got = make();
       if (got && typeof (got as Promise<PrintLater>).then === 'function') {
-        printComing = (got as Promise<PrintLater>).then(adoptLater, () => undefined).finally(() => { printComing = null; });
-      } else adoptLater(got as PrintLater);
+        printComing = (got as Promise<PrintLater>).then(kept, () => undefined).finally(() => { printComing = null; });
+      } else kept(got as PrintLater);
     }
     return PB;
   };
@@ -771,6 +776,7 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
       const make = B.ebookLater;
       B.ebookLater = undefined;
       E = make();
+      if (!E) B.ebookLater = make; /* Agora 0B: the export refused (a chapter on its way): asked again at the next switch */
       ebookCss();
     }
     return E;
@@ -1123,13 +1129,14 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
         hint(t('proof.preparing'), 60000);
         const waiting = printComing;
         void waiting.then(() => {
-          if (destroyed || !PB) return;
+          if (destroyed) return;
           hint('', 0);
-          setMode('print');
+          if (PB) setMode('print');
         });
       }
       return;
     }
+    if (m === 'ebook' && !needE()) return; /* Agora 0B: not here (the export refused): the print stays */
     if (m === 'ebook') {
       let target: { ei: number; frac: number } | null = null;
       const sp = spreadPages(cur), pg = book.open ? (sp.rhs >= 0 ? sp.rhs : sp.lhs) : -1;

@@ -3,6 +3,7 @@ import type * as Y from 'yjs';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import { BLOB_ORIGIN } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
+import { watchBook } from '../book/store';
 import { useStats } from '../book/stats';
 import { loadClosure, type Closure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -57,8 +58,8 @@ export function TourHost({ onWrite }: { onWrite: () => void }) {
         }
       }
     };
-    ydoc.on('afterTransaction', on);
-    return () => ydoc.off('afterTransaction', on);
+    // typing is a chapter's body doc's transaction: the whole book is watched
+    return watchBook(ydoc, (_k, tr) => on(tr));
   }, [ydoc]);
 
   // the device's book is known once start-up is done (and an open book has its first count)

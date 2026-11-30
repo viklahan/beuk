@@ -1,5 +1,6 @@
 import type * as Y from 'yjs';
-import { META, SECTIONS } from '@book/editor/index.js';
+import { META, ORDER, SECS, observeSections } from '@book/editor/index.js';
+import { allTextArrived, watchBook } from '../book/store';
 import { closureIfLoaded, closureLang, closureT, cloudFacts, fmtDateIntl, previewEnv, printEnv, stateFromBook, structEnv, untitledStrings, type DeskState, type State } from '../closure/index';
 import { drawIcons } from '../insights/insights';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
@@ -335,6 +336,9 @@ function noBookState(): State | null {
 export function pvRefresh(): boolean {
   const pc = loaded;
   if (!pc) return false;
+  // Task 7: while a chapter's text has not arrived in this tab the book cannot be read whole: the page drawn last
+  // stands (never an empty book in its place); the text's arrival is a change of the book, and draws it
+  if (desk.ydoc && !allTextArrived(desk.ydoc)) return false;
   previewSafety.reads++;
   const prev = pc.getState() as (State & Rec) | null;
   if (prev) Object.assign(view, { device: prev.device ?? view.device, page: prev.page ?? view.page, pageCount: prev.pageCount ?? view.pageCount });
@@ -501,21 +505,44 @@ let typedTimer: ReturnType<typeof setTimeout> | undefined;
 /** Watch the open book: a keystroke queues the preview (and marks 1.0's editorTypedAt, which the desk's measuring
  *  yields to), anything else draws at once. Returns the unwatcher. */
 export function queueTyped(ydoc: Y.Doc): () => void {
-  const meta = ydoc.getMap(META) as unknown as never;
-  const secs = ydoc.getArray(SECTIONS) as unknown as never;
-  const on = (tr: Y.Transaction) => {
+  const meta = ydoc.getMap(META);
+  const secs = ydoc.getMap(SECS), order = ydoc.getMap(ORDER);
+  // the sections' list, order and own fields draw at once (observeSections); a book value too, at any depth (a field
+  // of the stored meta map, an element of images); a chapter's text (its body doc) and the spine's housekeeping
+  // (the layout, picture bytes arriving) are typing: 120 ms after the last change
+  const offSecs = observeSections(ydoc, () => {
+    if (started) requestRender();
+  });
+  const underMeta = (tr: Y.Transaction): boolean => {
+    for (const t of tr.changed.keys()) {
+      let x = t as Y.AbstractType<unknown>;
+      while (x !== meta && x._item) x = x._item.parent as Y.AbstractType<unknown>;
+      if (x === meta) return true;
+    }
+    return false;
+  };
+  const sections = (tr: Y.Transaction): boolean => {
+    for (const t of tr.changed.keys()) {
+      let x = t as Y.AbstractType<unknown>;
+      while (x._item) x = x._item.parent as Y.AbstractType<unknown>;
+      if (x === secs || x === order) return true;
+    }
+    return false;
+  };
+  const off = watchBook(ydoc, (docKey, tr) => {
     if (!started || !tr.changed.size) return;
-    if (tr.changed.has(meta) || tr.changed.has(secs)) {
+    if (docKey === '' && underMeta(tr)) {
       requestRender();
       return;
     }
+    if (docKey === '' && sections(tr)) return; // drawn by observeSections
     if (loaded) loaded.vars.editorTypedAt = performance.now();
     clearTimeout(typedTimer);
     typedTimer = setTimeout(renderNow, PREVIEW_TYPING_MS);
-  };
-  ydoc.on('afterTransaction', on);
+  });
   return () => {
-    ydoc.off('afterTransaction', on);
+    offSecs();
+    off();
     clearTimeout(typedTimer);
   };
 }
