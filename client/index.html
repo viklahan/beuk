@@ -54852,8 +54852,9 @@
       const trimNum = (n) => String(Math.round(n * 1000) / 1000);
       /* A typed width, height and unit, judged: { ok, id, w, h (inches),
          standard } or { ok: false, error: "number" | "range" | "unit" }.
-         A size that is one of the twenty-four (to a thousandth of an
-         inch) is that trim's own id. */
+         A size that is one of the twenty-four, to Beuk's trim tolerance
+         (STORE_TRIM_TOL, the store check's own: 148 × 210 mm is A5,
+         210 × 297 mm A4), is that trim's own id. */
       function trimCustomCheck(w, h, unit) {
         const per = Object.prototype.hasOwnProperty.call(TRIM_CUSTOM_UNITS, unit) ? TRIM_CUSTOM_UNITS[unit] : 0;
         if (!per) return { ok: false, error: "unit" };
@@ -54864,7 +54865,7 @@
         const wi = ra / per, hi = rb / per;
         const inside = (x) => x >= TRIM_CUSTOM_MIN_IN - 1e-9 && x <= TRIM_CUSTOM_MAX_IN + 1e-9;
         if (ra <= 0 || rb <= 0 || !inside(wi) || !inside(hi)) return { ok: false, error: "range" };
-        const std = TRIM_SIZES.find((x) => Math.abs(x.w - wi) < 0.0005 && Math.abs(x.h - hi) < 0.0005);
+        const std = TRIM_SIZES.find((x) => Math.abs(x.w - wi) <= STORE_TRIM_TOL && Math.abs(x.h - hi) <= STORE_TRIM_TOL);
         if (std) return { ok: true, id: std.id, w: std.w, h: std.h, standard: true };
         return { ok: true, id: "custom-" + trimNum(ra) + "x" + trimNum(rb) + unit, w: wi, h: hi, standard: false };
       }
@@ -83080,7 +83081,9 @@
             try {
               const ok = (w, h, u, id) => { const r = trimCustomCheck(w, h, u); if (!r.ok || r.id !== id) bad.push(w + " x " + h + " " + u + " gave " + JSON.stringify(r)); };
               const no = (w, h, u, err) => { const r = trimCustomCheck(w, h, u); if (r.ok || r.error !== err) bad.push(w + " x " + h + " " + u + " was not refused as " + err + ": " + JSON.stringify(r)); };
-              ok("5.3", "7.9", "in", "custom-5.3x7.9in"); ok(148, 210, "mm", "custom-148x210mm"); ok("14,8", "21", "cm", "custom-14.8x21cm");
+              ok("5.3", "7.9", "in", "custom-5.3x7.9in"); ok(150, 220, "mm", "custom-150x220mm"); ok("15,5", "23", "cm", "custom-15.5x23cm");
+              /* a standard size typed, to Beuk's trim tolerance (STORE_TRIM_TOL, 0.006 in): A5 and A4 in millimetres are those trims */
+              ok(148, 210, "mm", "5.83x8.27"); ok(210, 297, "mm", "8.27x11.69"); ok(6.004, 9, "in", "6x9"); ok(6.01, 9, "in", "custom-6.01x9in");
               ok(6, 9, "in", "6x9"); ok(152.4, 228.6, "mm", "6x9"); ok(2, 24, "in", "custom-2x24in"); ok(50.8, 609.6, "mm", "custom-50.8x609.6mm"); ok("5.12345", "8", "in", "custom-5.123x8in");
               no("", "9", "in", "number"); no("abc", "9", "in", "number"); no(0, 9, "in", "number"); no(-5, 9, "in", "number"); no("5", "-9", "in", "number");
               no(NaN, 9, "in", "number"); no(Infinity, 9, "in", "number"); no("1e3", "9", "in", "number");
@@ -83092,17 +83095,19 @@
               applyBookDoc(buildEmptyBook());
               renderPrintControls();
               const W = $("trimCustomW"), H = $("trimCustomH"), U = $("trimCustomUnit"), B = $("btnTrimCustom"), M = $("trimCustomMsg");
-              W.value = "148"; H.value = "210"; U.value = "mm"; B.click();
-              const btn = $("trimGrid").querySelector('[data-trim="custom-148x210mm"]');
-              if (state.printTrim !== "custom-148x210mm") bad.push("the entry set " + state.printTrim);
-              if (!btn || btn.getAttribute("aria-checked") !== "true" || !btn.classList.contains("active") || btn.textContent.indexOf("148 × 210 mm") === -1) bad.push("the grid does not show the size chosen");
+              W.value = "150"; H.value = "220"; U.value = "mm"; B.click();
+              const btn = $("trimGrid").querySelector('[data-trim="custom-150x220mm"]');
+              if (state.printTrim !== "custom-150x220mm") bad.push("the entry set " + state.printTrim);
+              if (!btn || btn.getAttribute("aria-checked") !== "true" || !btn.classList.contains("active") || btn.textContent.indexOf("150 × 220 mm") === -1) bad.push("the grid does not show the size chosen");
               if ($("trimGrid").querySelectorAll(".trim-btn.active").length !== 1) bad.push("not exactly one trim is chosen in the grid");
-              if (M.textContent.indexOf(t("trim.chosen", { trim: "148 × 210 mm (5.827 × 8.268 in)" })) !== 0 || M.classList.contains("bad")) bad.push("the message: " + M.textContent);
-              if ($("printNote").innerHTML.indexOf("148 × 210 mm (5.827 × 8.268 in) trim") === -1) bad.push("the print note does not name it");
+              if (M.textContent.indexOf(t("trim.chosen", { trim: "150 × 220 mm (5.906 × 8.661 in)" })) !== 0 || M.classList.contains("bad")) bad.push("the message: " + M.textContent);
+              if ($("printNote").innerHTML.indexOf("150 × 220 mm (5.906 × 8.661 in) trim") === -1) bad.push("the print note does not name it");
               W.value = "0"; B.click();
-              if (state.printTrim !== "custom-148x210mm" || !M.classList.contains("bad") || M.textContent !== t("trim.badNumber")) bad.push("zero was not refused with its reason: " + M.textContent);
+              if (state.printTrim !== "custom-150x220mm" || !M.classList.contains("bad") || M.textContent !== t("trim.badNumber")) bad.push("zero was not refused with its reason: " + M.textContent);
               W.value = "1000"; B.click();
-              if (state.printTrim !== "custom-148x210mm" || M.textContent !== t("trim.badRange", { min: "50.8 mm", max: "609.6 mm" })) bad.push("1000 mm was not refused with the bounds: " + M.textContent);
+              if (state.printTrim !== "custom-150x220mm" || M.textContent !== t("trim.badRange", { min: "50.8 mm", max: "609.6 mm" })) bad.push("1000 mm was not refused with the bounds: " + M.textContent);
+              W.value = "148"; H.value = "210"; B.click();
+              if (state.printTrim !== "5.83x8.27" || M.textContent !== t("trim.standard", { trim: "5.83 × 8.27 in" })) bad.push("148 x 210 mm typed is not the A5 trim: " + state.printTrim + " / " + M.textContent);
               W.value = "6"; H.value = "9"; U.value = "in"; B.click();
               if (state.printTrim !== "6x9" || M.textContent !== t("trim.standard", { trim: "6 × 9 in" })) bad.push("6 x 9 typed is not the standard trim: " + state.printTrim + " / " + M.textContent);
               if ($("trimGrid").querySelector('[data-trim^="custom-"]')) bad.push("the own-size button stayed after a standard trim");
@@ -83111,7 +83116,7 @@
               $("trimGrid").querySelector('[data-trim="5x8"]').click();
               if (state.printTrim !== "5x8" || M.textContent !== "") bad.push("a standard trim chosen in the grid did not clear the message: " + M.textContent);
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
-                "in, mm and cm sizes taken (a comma decimal too, three decimals kept), 6 x 9 typed in inches or millimetres is the 6x9 trim; empty, letters, zero, negative, NaN, Infinity, 1e3, under 2 in and over 24 in refused with their reasons; 148 x 210 mm reads as 5.827 x 8.268 in to the micron; a stored size that is not a page is 6 x 9; the entry, Enter, the grid, the note and the message agree");
+                "in, mm and cm sizes taken (a comma decimal too, three decimals kept), 6 x 9 typed in inches or millimetres (or 6.004 in) is the 6x9 trim, 148 x 210 mm A5 and 210 x 297 mm A4, 6.01 in stays its own; empty, letters, zero, negative, NaN, Infinity, 1e3, under 2 in and over 24 in refused with their reasons; 148 x 210 mm reads as 5.827 x 8.268 in to the micron; a stored size that is not a page is 6 x 9; the entry, Enter, the grid, the note and the message agree");
             } finally { applyBookDoc(keepDoc); renderPrintControls(); }
           } },
         { id: "print.trim.custom.everywhere", feature: "print", name: "Your own trim size reaches everything that reads the trim: the print file's @page size and file name, the page estimate, the footnote geometry, the Print Interior View (its pages and its trim list), the cover wrap calculator (spine and wrap at that trim), the preflight and the store check's book signature",

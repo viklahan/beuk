@@ -113,25 +113,27 @@ try {
   {
     const { ctx, page } = await studio();
     await openPrint(page);
-    await useSize(page, '148', '210', 'mm');
-    await page.waitForFunction(() => document.querySelector('#trimGrid .trim-btn.active')?.getAttribute('data-trim') === 'custom-148x210mm');
-    check((await page.textContent('#trimCustomMsg')).includes('148 × 210 mm (5.827 × 8.268 in)'), 'the entry says the book\'s trim is now 148 × 210 mm (5.827 × 8.268 in)');
+    await useSize(page, '150', '220', 'mm');
+    await page.waitForFunction(() => document.querySelector('#trimGrid .trim-btn.active')?.getAttribute('data-trim') === 'custom-150x220mm');
+    check((await page.textContent('#trimCustomMsg')).includes('150 × 220 mm (5.906 × 8.661 in)'), 'the entry says the book\'s trim is now 150 × 220 mm (5.906 × 8.661 in)');
     await page.locator('#trimGrid').scrollIntoViewIfNeeded();
     await shot(page, '01-custom-trim-entry.png', '#trimCustom >> xpath=ancestor::div[contains(@class,"fmt-sec")]');
     // a size that cannot be a page
-    await useSize(page, '1000', '210', 'mm');
+    await useSize(page, '1000', '220', 'mm');
     check((await page.textContent('#trimCustomMsg')).includes('50.8 mm') && (await page.$eval('#trimCustomMsg', (m) => m.classList.contains('bad'))), 'a 1000 mm side is refused with the bounds in mm');
     await shot(page, '02-custom-trim-refused.png', '#trimCustom');
-    await useSize(page, '148', '210', 'mm');
+    await useSize(page, '150', '220', 'mm');
+    // the store check: inside IngramSpark's custom range for white paper, and KDP paperback's own (G201834180): both pass
     // the store check's verdict on it
     await page.click('#btnStoreReady');
     await page.waitForFunction(() => document.getElementById('modalStore')?.classList.contains('open') && document.querySelectorAll('#storeReport .st-row').length > 3, null, { timeout: 30_000 });
     for (const [store, name] of [['ingramspark', '03-store-verdict-ingramspark.png'], ['kdp', '04-store-verdict-kdp.png']]) {
       await page.selectOption('#storeSel', store);
       await page.waitForTimeout(400);
-      const row = page.locator('#storeReport .st-row').filter({ hasText: /148 × 210 mm/ }).first();
+      const row = page.locator('#storeReport [data-st-id="trim"]').first();
       const txt = (await row.count()) ? await row.textContent() : '';
-      check(!!txt, `the store check (${store}) names 148 × 210 mm in its trim row: ${txt.replace(/\s+/g, ' ').slice(0, 160)}`);
+      const status = (await row.count()) ? await row.getAttribute('data-st-status') : null;
+      check(status === 'pass' && txt.includes('150 × 220 mm'), `the store check (${store}) passes 150 × 220 mm in its trim row (${status}): ${txt.replace(/\s+/g, ' ').slice(0, 160)}`);
       await shot(page, name, '#modalStore .modal');
     }
     await ctx.close();
@@ -207,7 +209,7 @@ try {
   {
     const { ctx, page } = await studio({ width: 390, height: 844 });
     await openPrint(page);
-    await useSize(page, '148', '210', 'mm');
+    await useSize(page, '150', '220', 'mm');
     let o = await noOverflow(page);
     check(o.page && o.wide.length === 0, `390 px, the entry: no horizontal overflow (${o.wide.join(', ') || 'none wider'})`);
     await page.locator('#trimCustom').scrollIntoViewIfNeeded();
