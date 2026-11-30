@@ -46,7 +46,15 @@ type Out = Partial<Record<Key, unknown>>;
  *  meanwhile stays). */
 /** `out`: each key as serializedStyle wrote it when the state was built (or last written): a write lays over the base
  *  only what changed from it (fix round 1, I-1). */
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden; values: ValueSession; out: Out };
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: Sig; hidden: Hidden; values: ValueSession; out: Out; whole: Whole };
+/** Fix round 2: the cover and its recipe as objects of the session's state (when it was built, or last written). 1.0
+ *  edits a recipe in place (a face leaving: its elements' fonts) but sets a new one when the writer chooses a whole
+ *  design: the cover maker's "Use as My Cover" (adoptCoverRecipe: state.coverRecipe = normalizeCoverRecipe(the maker's
+ *  working recipe), state.cover its picture), Project Settings' upload and Remove. A value the call replaced is the
+ *  writer's whole choice and is written whole; one it edited in place, only what changed in it. */
+type Whole = { coverRecipe: unknown; cover: unknown };
+const WHOLE_KEYS = ['coverRecipe', 'cover'] as const;
+const wholeOf = (st: State): Whole => ({ coverRecipe: (st as unknown as Rec).coverRecipe, cover: (st as unknown as Rec).cover });
 /** The book values the session hides from 1.0's code (sourceSafe), each with what the book stores, put back whenever
  *  the session writes that list: the book keeps them exactly. */
 type Hidden = { images: Map<unknown, Rec>; fonts: Map<unknown, Rec>; cover?: Rec };
@@ -149,7 +157,7 @@ function build(c: Closure, ydoc: Y.Doc): Session {
   st.customThemes = readThemes(c, book.customThemes);
   const hidden = sourceSafe(c, st, book); // book values 1.0's code takes unescaped (below)
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden, values, out: {} };
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: { json: {}, images: [], fonts: [], cover: [] }, hidden, values, out: {}, whole: wholeOf(st) };
   session = s;
   const out0 = serializedStyle(c);
   s.base = sigOf(out0);
@@ -239,7 +247,8 @@ export function styleFlush(): void {
   // the stored base (Task 9; fix round 1, I-1: 1.0's defaults for what the stored value lacks are never written);
   // undefined: the key goes (nothing is written when the book has none)
   const after: Rec = {};
-  for (const k of keys) if (k !== 'customThemes') after[k] = patchValue(s.values.base(k), s.out[k], out[k]);
+  const replaced = (k: Key): boolean => (WHOLE_KEYS as readonly string[]).includes(k) && (s.state as unknown as Rec)[k] !== s.whole[k as keyof Whole];
+  for (const k of keys) if (k !== 'customThemes') after[k] = replaced(k) ? out[k] : patchValue(s.values.base(k), s.out[k], out[k]);
   const themes = keys.includes('customThemes');
   const themesAfter = themes ? patchValue(s.values.base('customThemes'), s.out.customThemes, out.customThemes) : undefined;
   const write = () => {
@@ -261,6 +270,7 @@ export function styleFlush(): void {
   }
   s.base = sig;
   s.out = plainCopy(out);
+  s.whole = wholeOf(s.state);
   // the session's own writes are not counted (verOf), so a keystroke made before them is still owed to the state
   if (isCurrent(verOf(y))) s.ver = verOf(y).n;
   if (keys.includes('cover')) delete s.hidden.cover;
