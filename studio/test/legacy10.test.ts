@@ -162,6 +162,7 @@ describe("1.0's shelf link comes with its book", () => {
     const store = readFileSync(new URL('../src/book/store.ts', import.meta.url), 'utf8');
     expect(store).toMatch(/remember\(id, LEGACY_EPOCH[^\n]*\n[^\n]*\n\s*if \(carryLink\) carryLink\(id\);\n\s*const legacy = new OpenBook\(/);
     const provider = readFileSync(new URL('../src/book/BookProvider.tsx', import.meta.url), 'utf8');
-    expect(provider).toContain('startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink))');
+    // (BEUK:deskbusy: a third argument, the start-up's progress for the desk overlay, follows the link carrier)
+    expect(provider).toContain('startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink), ');
   });
 });

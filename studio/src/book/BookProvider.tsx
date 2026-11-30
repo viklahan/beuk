@@ -242,14 +242,16 @@ export function BookProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  /** BEUK:deskbusy — the desk drawn under the job: the stage named and painted first, then the book shown, then one
-   *  more paint (React has committed the new desk), so the overlay goes when the book is on the desk. */
+  /** BEUK:deskbusy — the desk drawn under the job: the stage named and painted first, then the book shown. The caller
+   *  goes on at once (what it does next with the new book — its outside-arrival mark, the import's own arrival, the
+   *  sample record — must be in place before the new desk's effects run) and lets go of the job: the overlay goes in
+   *  the same commit as the new desk. */
   const drawn = useCallback(async (job: DeskJob, put: () => void) => {
     deskBusyStep(job, 'draw');
     await deskBusyPaint();
     put();
-    await deskBusyPaint();
   }, []);
+
 
   // Start-up: the stored book, else 1.0's, else the empty desk. Run again when the notice of a blocked book is closed
   // with no other book open.

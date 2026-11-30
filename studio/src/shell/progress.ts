@@ -10,7 +10,8 @@ import progress from '../generated/progress.json';
      aria-valuemin / max / now, and aria-valuetext when the words beside the bar are given.
    - Indeterminate (no fraction known): no fill, the boat bobbing at the start, no value at all. The words beside the
      bar carry the meaning; never a made-up number.
-   - Reduced motion: no bob, no sailing (the boat jumps). Right to left: inline-start to inline-end, the hull turned.
+   - Reduced motion: no bob, no sailing (the boat jumps). In right-to-left pages it still sails inline-start to inline-end,
+     the hull turned to face the way it goes.
    ENGINEERING.md "The Beuk progress bar" says when to use it. */
 
 /** 1.0's BK_PROGRESS_BOAT: the boat (aria-hidden), in token colours. */
