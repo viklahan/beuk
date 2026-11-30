@@ -1,28 +1,23 @@
 ---
 volume: I
-week: 2026-11-23
-banner: Vellum Blinks Twice
-bannerDeck: The Mac formatter added an AI hookup, pulled it in a day, and has now put it back — off by default — after two weeks that split its authors down the middle
-lead: vellum-blinks-twice
+week: 2026-09-14
+banner: Spotify Will Read Your Ebook Aloud, Five Times Free
+bannerDeck: A new tool turns an EPUB into a digitally narrated audiobook for US self-published authors, and the label stays on
+lead: spotify-reads-your-ebook-aloud
 tagline: The indie publisher's broadsheet
 price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
-weatherPlace: Nuuk, Greenland
-weatherReading: Few clouds, −8 °C
-weatherNote: at press time · sunset 4:04 p.m.
+weatherPlace: Nairobi, Kenya
+weatherReading: Mostly cloudy, 18 °C
+weatherNote: at local noon · afternoon high 20 °C
 weatherIcon: weather.svg
-formerly: 6
+formerly: 2
 ---
-## Sources — fetched in full, November 23, 2026
+## Sources — fetched in full, all published 8–14 September 2026
 
-- [Vellum blog — Vellum 4.2: Introducing Automation (Nov. 4; the page is also dated Nov. 18)](https://blog.vellum.pub/2026/11/vellum-4-2-introducing-automation/)
-- [Vellum blog — We've Removed Vellum Automation (Nov. 5; updated Nov. 18)](https://blog.vellum.pub/2026/11/weve-removed-vellum-automation/)
-- [Vellum blog — Moving Forward with Automation (Nov. 18)](https://blog.vellum.pub/2026/11/moving-forward-with-automation/)
-- [Indie Author Magazine — Vellum Gives Authors the Option to Automatically Update Formats Across Titles—Again (Nov. 20)](https://indieauthormagazine.com/vellum-gives-authors-the-option-to-automatically-update-formats-across-titles-again/)
-- [Anthropic Copyright Settlement administrator (JND) — homepage & key dates (read Nov. 23)](https://www.anthropiccopyrightsettlement.com/)
-- [Publishing Perspectives — Talking accessible ebooks with PRH's Liisa McCloy-Kelley (Nov. 17)](https://publishingperspectives.com/2026/11/every-book-available-to-reader-publishing-perspectives-talks-accessible-ebooks-with-penguin-random-houses-liisa-mccloy-kelley)
-- [Flaming Hydra — Welcome to the Phoenix Library Service (Nov. 18)](https://flaminghydra.com/welcome-to-the-phoenix-library-service/)
-- [Words & Money — Weekly Newsletter, November 20, 2026](https://www.wordsandmoney.com/the-words-money-weekly-newsletter-november-20-2026/)
-- [Jane Friedman — Why the AI Detection Scandals Will End—Probably Quite Soon (Oct. 30)](https://janefriedman.com/why-the-ai-detection-scandals-will-end-probably-quite-soon/)
-- [Ogimet — Nuuk airport (BGGH) weather observations, Nov. 23, 17:00 to 18:59 UTC (the weather ear: the 17:51 report)](https://www.ogimet.com/display_metars2.php?lang=en&lugar=BGGH&tipo=SA&ord=REV&nil=SI&fmt=txt&ano=2026&mes=11&day=23&hora=17&anof=2026&mesf=11&dayf=23&horaf=18&minf=59&send=send)
-- [timeanddate.com — Nuuk sunrise and sunset, November 2026 (the weather ear: sunset on Nov. 23)](https://www.timeanddate.com/sun/greenland/nuuk?month=11&year=2026)
+- [Spotify for Authors — Audiobook Creation Tools launch announcement (Sept. 9)](https://authors.spotify.com/blog/creationtools)
+- [PublishNews — Feira de Frankfurt publica relatório sobre uso de IA em audiolivros, by Redação PublishNews (Sept. 9; in Portuguese, on a Frankfurt Book Fair report released a few days earlier)](https://www.publishnews.com.br/materias/2026/09/09/feira-de-frankfurt-publica-relatorio-sobre-uso-de-inteligencia-artificial-em-audiolivros)
+- [Oxford University Press — Supporting researchers to disclose AI use with confidence (Sept. 10)](https://corp.oup.com/news/supporting-researchers-to-disclose-ai-use-with-confidence/)
+- [W3C — EPUB Accessibility 1.2, Candidate Recommendation Draft (Sept. 12)](https://www.w3.org/TR/2026/CRD-epub-a11y-12-20260912/)
+- [The New Publishing Standard — Folk Taxonomy: The Insecurity Behind the Em-Dash Panic, by Mark Williams (Sept. 13)](https://thenewpublishingstandard.com/2026/09/13/folk-taxonomy-em-dash-panic/)
+- [Iowa Environmental Mesonet — METAR archive, Nairobi Jomo Kenyatta Airport (HKJK), Sept. 15 (the weather ear: 09:00 UTC report at local noon, scattered cloud at 1,800 ft and broken at 8,000 ft, 18 °C; high 20 °C in the afternoon; recent rain reported at 04:30 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=HKJK&data=metar&year1=2026&month1=9&day1=15&year2=2026&month2=9&day2=16&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report%5Ftype=3&report%5Ftype=4)
