@@ -2505,10 +2505,10 @@
       .bulk-chip[hidden] { display: none; }
       html[dir="rtl"] .bulk-chip { inset-inline-end: max(16px, env(safe-area-inset-left, 0px)); } /* in RTL the chip sits on the left: its notch inset is the left one */
       .bulk-chip .bc-ico { width: 15px; height: 15px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
-      .bulk-chip.busy .bc-ico { border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: bc-spin .8s linear infinite; }
+      .bulk-chip.busy .bc-ico { display: none; } /* BEUK:progressbar — while the batch runs, the Beuk progress bar under the line says how far it is (it was a spinner) */
+      .bulk-chip .bk-progress { margin-block-start: 3px; min-width: 150px; }
+      .bulk-chip:not(.busy) .bk-progress { display: none; }
       .bulk-chip.done .bc-ico::before { content: "\2713"; color: var(--good); font-weight: 700; font-size: 14px; }
-      @keyframes bc-spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { .bulk-chip.busy .bc-ico { animation: none; } }
       .bulk-chip .bc-body { min-width: 0; display: flex; flex-direction: column; }
       .bulk-chip .bc-text { font-size: 13px; color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .bulk-chip .bc-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2533,6 +2533,29 @@
       .import-summary .is-line { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.55; margin: 7px 0 0; }
       .import-summary .is-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
       /* ==== BEUK:importreport ==== */
+      /* ==== BEUK:progressbar ==== the Beuk progress bar (V, 2026-11-30: "reuse the simple animation for the progress bar we
+         created on the landing page, the boat moves forward"; "Excellent, make that our default progress bar for beuk"):
+         the landing page's tour boat (client/site/index.html .tb-boat) on a line. The track (.bk-progress) is the
+         progressbar; the boat on it is a picture (aria-hidden). Measured: the boat stands at the real fraction
+         (--bk-at, 0 to 100) with the fill behind it. .indeterminate (no fraction known): no fill, the boat bobs at the
+         start, and the words beside the bar carry the meaning — never a made-up number. Reduced motion: no bob, the
+         boat jumps. Right to left: it sails from inline-start to inline-end, its hull turned to face the way it goes.
+         Tokens only (the site's --card, --amber, --accent2 and #c8443a pennant are the studio's --panel-2, --gold,
+         --accent and --bad). One markup (BK_PROGRESS_BOAT), one setter (bkProgressSet); the 2.0 studio takes both
+         through its extract (studio/src/shell/progress.ts) and a test pins its setter to this one. ENGINEERING.md,
+         "The Beuk progress bar". */
+      .bk-progress { position: relative; height: 22px; --bk-at: 0; }
+      .bk-progress::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%; height: 2px; margin-block-start: -1px; border-radius: 2px; background: var(--line-2); }
+      .bk-progress-fill { position: absolute; inset-inline-start: 0; inset-block-start: 50%; height: 2px; margin-block-start: -1px; border-radius: 2px; width: calc(var(--bk-at) * 1%); background: var(--accent); transition: width .3s ease; }
+      .bk-progress.indeterminate .bk-progress-fill { display: none; }
+      .bk-progress-boat { position: absolute; inset-block-start: 50%; inset-inline-start: calc((100% - 24px) * var(--bk-at) / 100); width: 24px; height: 18px; margin-block-start: -16px; transition: inset-inline-start .3s ease; pointer-events: none; }
+      .bk-progress.indeterminate .bk-progress-boat { inset-inline-start: 0; transition: none; } /* bobs in place: its place says nothing */
+      .bk-progress-hull { display: block; }
+      [dir="rtl"] .bk-progress-hull { transform: scaleX(-1); } /* the hull faces the way the boat sails */
+      .bk-progress-boat svg { display: block; animation: bkProgressBob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+      @keyframes bkProgressBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-1.5px) rotate(3deg); } }
+      @media (prefers-reduced-motion: reduce) { .bk-progress-fill, .bk-progress-boat { transition: none; } .bk-progress-boat svg { animation: none; } }
+      /* ==== /BEUK:progressbar ==== */
       /* ==== BEUK:importbusy ==== the overlay over the whole page while the Import button's import runs */
       .ir-busy { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--scrim); backdrop-filter: blur(2px); }
       .ir-busy[hidden] { display: none; } /* display:flex outranks the browser's own rule for [hidden] */
@@ -2541,15 +2564,13 @@
       .ir-busy-title { margin: 0; font-size: 16px; font-weight: 700; }
       .ir-busy-file { margin: 4px 0 16px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
       .ir-busy-file:empty { display: none; }
-      .ir-busy-bar { position: relative; height: 8px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-3); }
-      .ir-busy-fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; border-radius: inherit; background: var(--accent); transition: width .2s ease-out; }
-      .ir-busy-bar.indeterminate .ir-busy-fill { width: 32%; transition: none; animation: irBusySlide 1.3s ease-in-out infinite; } /* no value is known: a moving bar, never a number */
-      @keyframes irBusySlide { from { inset-inline-start: -32%; } to { inset-inline-start: 100%; } }
-      @media (prefers-reduced-motion: reduce) { .ir-busy-bar.indeterminate .ir-busy-fill { animation: none; width: 100%; opacity: .4; } }
+      .ir-busy .bk-progress { margin-block-start: 2px; } /* the bar is the Beuk progress bar (BEUK:progressbar) */
       .ir-busy-stage { margin: 12px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; min-height: 1.5em; }
       .ir-busy-note { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
       .ir-busy-note[hidden] { display: none; }
       .ir-busy-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+      .ir-busy .ir-busy-actions .tb-btn:disabled { opacity: .5; cursor: default; filter: none; transform: none; } /* Cancel off is seen to be off (the note under the stage says why) */
+      @media (forced-colors: active) { .ir-busy .ir-busy-actions .tb-btn:disabled { color: GrayText; border-color: GrayText; opacity: 1; } }
       /* ==== /BEUK:importbusy ==== */
       .ir-reopen { margin: 0 14px 12px; }
       .ir-reopen .side-btn { width: 100%; }
@@ -4803,7 +4824,7 @@
     <!-- ==== BEUK:bulkchip ==== persistent import status, OUTSIDE the shelf modal so the writer can close it and keep writing; "Open" brings the shelf to the front -->
     <div class="bulk-chip" id="bulkChip" role="status" aria-live="polite" hidden>
       <span class="bc-ico" id="bulkChipIcon" aria-hidden="true"></span>
-      <div class="bc-body"><span class="bc-text" id="bulkChipText"></span><span class="bc-sub" id="bulkChipSub" hidden></span></div>
+      <div class="bc-body"><span class="bc-text" id="bulkChipText"></span><span class="bc-sub" id="bulkChipSub" hidden></span><div class="bk-progress indeterminate" id="bulkChipBar" role="progressbar" data-i18n-aria="bulk.title" aria-label="Bulk import"><span class="bk-progress-fill"></span><span class="bk-progress-boat" aria-hidden="true"><span class="bk-progress-hull"><svg viewBox="0 0 24 18" width="24" height="18" focusable="false"><path d="M12 1.2V12" stroke="var(--ink)" stroke-width="1.2"/><path d="M12.7 1.8 20 11.2h-7.3z" fill="var(--panel-2)" stroke="var(--ink)" stroke-width=".8" stroke-linejoin="round"/><path d="M11.3 3.4 6.2 11.2h5.1z" fill="var(--gold)"/><path d="m12 1.2 4 1.2-4 1.2z" fill="var(--bad)"/><path d="M2.5 12h19l-3 4H5.5z" fill="var(--accent)"/></svg></span></span></div></div>
       <button class="bc-open" id="bulkChipOpen" type="button" hidden></button>
       <button class="bc-x" id="bulkChipDismiss" type="button" data-tip="insights.close"><i data-lucide="x"></i></button>
     </div>
@@ -4814,7 +4835,7 @@
       <div class="ir-busy-card" role="dialog" aria-modal="true" aria-labelledby="importBusyTitle" aria-describedby="importBusyStage" tabindex="-1">
         <p class="ir-busy-title" id="importBusyTitle" data-i18n="impbusy.title">Importing your manuscript</p>
         <p class="ir-busy-file" id="importBusyFile"></p>
-        <div class="ir-busy-bar indeterminate" id="importBusyBar" role="progressbar" data-i18n-aria="impbusy.bar" aria-label="Import progress"><span class="ir-busy-fill" id="importBusyFill"></span></div>
+        <div class="bk-progress indeterminate" id="importBusyBar" role="progressbar" data-i18n-aria="impbusy.bar" aria-label="Import progress"><span class="bk-progress-fill" id="importBusyFill"></span><span class="bk-progress-boat" aria-hidden="true"><span class="bk-progress-hull"><svg viewBox="0 0 24 18" width="24" height="18" focusable="false"><path d="M12 1.2V12" stroke="var(--ink)" stroke-width="1.2"/><path d="M12.7 1.8 20 11.2h-7.3z" fill="var(--panel-2)" stroke="var(--ink)" stroke-width=".8" stroke-linejoin="round"/><path d="M11.3 3.4 6.2 11.2h5.1z" fill="var(--gold)"/><path d="m12 1.2 4 1.2-4 1.2z" fill="var(--bad)"/><path d="M2.5 12h19l-3 4H5.5z" fill="var(--accent)"/></svg></span></span></div>
         <p class="ir-busy-stage" id="importBusyStage" aria-live="polite"></p>
         <p class="ir-busy-note" id="importBusyNote" data-i18n="impbusy.noCancel" hidden>This step writes your book, so it cannot be stopped part-way.</p>
         <div class="ir-busy-actions"><button class="tb-btn" id="btnImportBusyCancel" type="button" data-i18n="impbusy.cancel">Cancel</button></div>
@@ -43158,6 +43179,32 @@
       }
       async function manuscriptFileToBookDoc(file) { return importSandboxed(await readImportFile(file)); }
       /* ==== /BEUK:onereader ==== */
+      /* ==== BEUK:progressbar ==== the Beuk progress bar: its one markup and its one setter (its look: BEUK:progressbar in
+         the head). The 2.0 studio takes BK_PROGRESS_BOAT through its extract (src/generated/progress.json) and runs a setter
+         that a test pins to this one (studio/test/progress-bar.test.ts). */
+      const BK_PROGRESS_BOAT = '<span class="bk-progress-boat" aria-hidden="true"><span class="bk-progress-hull"><svg viewBox="0 0 24 18" width="24" height="18" focusable="false"><path d="M12 1.2V12" stroke="var(--ink)" stroke-width="1.2"/><path d="M12.7 1.8 20 11.2h-7.3z" fill="var(--panel-2)" stroke="var(--ink)" stroke-width=".8" stroke-linejoin="round"/><path d="M11.3 3.4 6.2 11.2h5.1z" fill="var(--gold)"/><path d="m12 1.2 4 1.2-4 1.2z" fill="var(--bad)"/><path d="M2.5 12h19l-3 4H5.5z" fill="var(--accent)"/></svg></span></span>';
+      /* A whole bar (the track is the progressbar, named by `label`), indeterminate until bkProgressSet gives it a value. */
+      function bkProgressHtml(id, label) {
+        return '<div class="bk-progress indeterminate"' + (id ? ' id="' + esc(id) + '"' : "") + ' role="progressbar" aria-label="' + esc(label || "") + '"><span class="bk-progress-fill"></span>' + BK_PROGRESS_BOAT + "</div>";
+      }
+      /* Measured when `total` > 0: the boat at `done` of `total` (--bk-at, a percentage to one decimal), the fill behind it,
+         and the value on the track (aria-valuetext: the words beside the bar, when given). Otherwise indeterminate: no
+         fill, the boat bobbing at the start, and no value at all — never a made-up number. */
+      function bkProgressSet(bar, done, total, text) {
+        if (!bar) return;
+        const counted = typeof total === "number" && total > 0;
+        bar.classList.toggle("indeterminate", !counted);
+        if (counted) {
+          const n = Math.max(0, Math.min(Number(done) || 0, total));
+          bar.style.setProperty("--bk-at", String(Math.round((1000 * n) / total) / 10));
+          bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(total)); bar.setAttribute("aria-valuenow", String(n));
+          if (text) bar.setAttribute("aria-valuetext", String(text)); else bar.removeAttribute("aria-valuetext");
+        } else {
+          bar.style.removeProperty("--bk-at");
+          ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach((a) => bar.removeAttribute(a)); /* an indeterminate bar has no value */
+        }
+      }
+      /* ==== /BEUK:progressbar ==== */
       /* ==== BEUK:importbusy ==== one import at a time, with its progress and a Cancel (V, 2026-11-30: "If you click on
          import multiple times, it tries multiple times, we should grayout with a progress bar and cancel button while
          importing"). While the Import button's import runs, the page is greyed (#importBusy), the Import button is
@@ -43182,15 +43229,10 @@
         if (!job || job.stage === "ask") { box.hidden = true; return; }
         const counted = job.stage === "pages" && job.total > 0;
         const words = counted ? t("impbusy.pages", { done: job.n, total: job.total }) : t("impbusy." + (job.stage === "pages" ? "read" : job.stage));
-        const file = $("importBusyFile"), stage = $("importBusyStage"), bar = $("importBusyBar"), fill = $("importBusyFill"), note = $("importBusyNote"), cancel = $("btnImportBusyCancel");
+        const file = $("importBusyFile"), stage = $("importBusyStage"), bar = $("importBusyBar"), note = $("importBusyNote"), cancel = $("btnImportBusyCancel");
         if (file) file.textContent = job.name;
         if (stage) stage.textContent = words;
-        if (bar) {
-          bar.classList.toggle("indeterminate", !counted);
-          if (counted) { bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(job.total)); bar.setAttribute("aria-valuenow", String(job.n)); bar.setAttribute("aria-valuetext", words); }
-          else ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach((a) => bar.removeAttribute(a)); /* an indeterminate bar has no value */
-        }
-        if (fill) fill.style.width = counted ? Math.round((1000 * job.n) / job.total) / 10 + "%" : "";
+        bkProgressSet(bar, counted ? job.n : 0, counted ? job.total : 0, words); /* BEUK:progressbar — the boat at the pages read, or bobbing at the start */
         const can = !!IMPORT_BUSY_CANCELLABLE[job.stage];
         if (cancel) cancel.disabled = !can;
         if (note) note.hidden = can;
@@ -65113,15 +65155,15 @@
         const prog = $("bulkProgress");
         const sum = $("bulkSummary");
         if (sum) sum.style.display = "none";
-        const setProg = (txt) => { if (prog) { prog.style.display = ""; prog.textContent = txt; } bulkChipBusy(txt); };
+        const setProg = (txt, done, total) => { if (prog) { prog.style.display = ""; prog.textContent = txt; } bulkChipBusy(txt, done, total); }; /* BEUK:progressbar — the files done of the whole */
         /* BEUK:onereader — a zip opens into its files first; what it holds that Beuk cannot read is named in the summary */
-        importExpandZips(usable).then((ex) => bulkPrepareEntries(ex.entries, (idx, total, name) => setProg(t("bulk.reading", { current: idx + 1, total, name })),
+        importExpandZips(usable).then((ex) => bulkPrepareEntries(ex.entries, (idx, total, name) => setProg(t("bulk.reading", { current: idx + 1, total, name }), idx, total),
           (prep) => {
             ex.skipped.forEach((sk) => prep.items.push({ name: sk.name, path: sk.name, error: sk.why === "unsupported" ? "unsupported" : "unreadable" }));
             bulkShelfFingerprints((fps) => {
               const ctx = bulkBatchContext(prep.items, { vault: prep.vault || undefined, images: prep.imageMap });
               bulkRunQueue(prep.items, { ctx, shelfFingerprints: fps, createBook: bulkCreateShelfBook },
-                (idx, total, item) => setProg(t("bulk.progress", { current: idx + 1, total, name: item.name })),
+                (idx, total, item) => setProg(t("bulk.progress", { current: idx + 1, total, name: item.name }), idx, total),
                 (summary) => {
                   bulkBusy = false;
                   renderShelfList(); /* BEUK:bulkquiet — the shelf stayed steady through the batch; render it settled once now (so a failed reload still shows the new books), then reconcile with the server */
@@ -65205,10 +65247,11 @@
          shelf (bring it to the front). Strings are reused and already
          localized: bulk.progress, bulk.summaryTitle, bulk.added,
          shelf.openBtn, and insights.close for the dismiss tooltip. */
-      function bulkChipBusy(text) {
+      function bulkChipBusy(text, done, total) {
         const chip = $("bulkChip"); if (!chip) return;
         chip.classList.add("busy"); chip.classList.remove("done");
         const tx = $("bulkChipText"); if (tx) tx.textContent = text || t("bulk.summaryTitle");
+        bkProgressSet($("bulkChipBar"), done, total, text); /* BEUK:progressbar — the files done of the whole; none counted: the boat bobs */
         const sub = $("bulkChipSub"); if (sub) { sub.textContent = ""; sub.hidden = true; }
         const open = $("bulkChipOpen"); if (open) open.hidden = true;
         chip.hidden = false;

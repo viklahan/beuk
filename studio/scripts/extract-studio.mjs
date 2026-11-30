@@ -611,21 +611,20 @@ export function extractPrintMarkup(html) {
    longer has an anchor. */
 export const IMPORT_SELECTOR = /\.import-summary|(?<![\w-])\.ir-/;
 const IMPORT_ANCHORS = ['.import-summary', '.import-summary .is-head', '.import-summary .is-line', '.ir-reopen', '.ir-modal', '.ir-chips', '.ir-group', '.ir-item', '.ir-ba', '.ir-act', '.ir-actions',
-  // BEUK:importbusy (2026-11-30): the overlay while the Import button's import runs, and its bar
-  '.ir-busy', '.ir-busy-bar', '.ir-busy-fill'];
+  // BEUK:importbusy (2026-11-30): the overlay while the Import button's import runs (its bar is the Beuk progress bar:
+  // extractProgress)
+  '.ir-busy', '.ir-busy-card', '.ir-busy-stage'];
 export function extractImportCss(html) {
   const tree = cssTree(headStyle(html));
   const taken = [];
   const hit = (sel) => sel.split(',').some((s) => IMPORT_SELECTOR.test(s));
   for (const node of tree) {
     if (node.kind === 'rule' && hit(node.prelude)) taken.push(node.text.trim());
-    else if (node.kind === 'at' && /^@keyframes irBusySlide\b/.test(node.prelude)) taken.push(node.text.trim()); // BEUK:importbusy — the indeterminate bar's motion
     else if (node.kind === 'group') {
       const kids = node.kids.filter((k) => k.kind === 'rule' && hit(k.prelude)).map((k) => '  ' + k.text.trim());
       if (kids.length) taken.push(node.prelude + ' {\n' + kids.join('\n') + '\n}');
     }
   }
-  if (!taken.some((t) => t.startsWith('@keyframes irBusySlide'))) fail("the import's stylesheet no longer has @keyframes irBusySlide");
   const missing = IMPORT_ANCHORS.filter((a) => !taken.some((t) => t.startsWith(a) || t.includes('\n  ' + a) || t.includes(', ' + a) || t.includes('{ ' + a)));
   if (missing.length) fail(`the import's stylesheet no longer has a rule for: ${missing.join(', ')}`);
   const css =
@@ -647,11 +646,44 @@ export function extractImportMarkup(html) {
   // BEUK:importbusy — the overlay while the Import button's import runs (1.0's handleImportFile draws it, initImport wires it)
   const busy = divBlock(html, html.indexOf('<div class="ir-busy" id="importBusy" hidden>'), 'the import overlay (#importBusy)');
   for (const id of ['importBusyTitle', 'importBusyFile', 'importBusyBar', 'importBusyFill', 'importBusyStage', 'importBusyNote', 'btnImportBusyCancel']) if (!busy.includes('id="' + id + '"')) fail(`the import overlay no longer has #${id}`);
+  // BEUK:progressbar — the overlay's bar is the Beuk progress bar: the boat in it is BK_PROGRESS_BOAT, verbatim
+  if (!busy.includes(extractProgress(html).boat)) fail("the import overlay's bar no longer carries BK_PROGRESS_BOAT verbatim");
   if (/<script|\son[a-z]+=/i.test(summary + reopen + report + fi[0] + busy)) fail("the import's markup carries a script or a handler attribute: the studio puts it in place as it is");
   // the mammoth build 1.0 links (its .docx reader): the same file, the same integrity
   const mammoth = /<script src="assets\/vendor\/mammoth\.browser\.min\.js" integrity="([^"]+)"><\/script>/.exec(html);
   if (!mammoth) fail('client/index.html no longer links assets/vendor/mammoth.browser.min.js with its integrity');
   return { summary, reopen, report, fileInput: fi[0], busy, mammothSri: mammoth[1] };
+}
+
+/* ---- the Beuk progress bar (BEUK:progressbar, 2026-11-30) ----
+   1.0's rules for the bar (every rule naming .bk-progress, its bob, and the reduced-motion group's rules for it), verbatim
+   into src/generated/progress.css; its one markup, BK_PROGRESS_BOAT (a string constant in 1.0's script), into
+   src/generated/progress.json. The studio's component (src/shell/progress.ts) draws exactly that markup. */
+export const PROGRESS_SELECTOR = /\.bk-progress/;
+export function extractProgress(html) {
+  const tree = cssTree(headStyle(html));
+  const taken = [];
+  const hit = (sel) => sel.split(',').some((s) => PROGRESS_SELECTOR.test(s));
+  for (const node of tree) {
+    if (node.kind === 'rule' && hit(node.prelude)) taken.push(node.text.trim());
+    else if (node.kind === 'at' && /^@keyframes bkProgressBob\b/.test(node.prelude)) taken.push(node.text.trim());
+    else if (node.kind === 'group') {
+      const kids = node.kids.filter((k) => k.kind === 'rule' && hit(k.prelude)).map((k) => '  ' + k.text.trim());
+      if (kids.length) taken.push(node.prelude + ' {\n' + kids.join('\n') + '\n}');
+    }
+  }
+  for (const a of ['.bk-progress {', '.bk-progress-fill', '.bk-progress-boat', '@keyframes bkProgressBob', '@media (prefers-reduced-motion: reduce)'])
+    if (!taken.some((t) => t.startsWith(a))) fail(`the Beuk progress bar's stylesheet no longer has: ${a}`);
+  const m = /\n\s*const BK_PROGRESS_BOAT = '([^'\n]+)';\n/.exec(html);
+  if (!m) fail('client/index.html no longer declares BK_PROGRESS_BOAT as one single-quoted string');
+  const boat = m[1];
+  if (!/^<span class="bk-progress-boat" aria-hidden="true">/.test(boat) || /<script|\son[a-z]+=|#[0-9a-f]{3,8}\b|rgb\(/i.test(boat)) fail('BK_PROGRESS_BOAT must be an aria-hidden boat in token colours, with no script or handler');
+  const css =
+    '/* GENERATED by studio/scripts/extract-studio.mjs from client/index.html — do not edit.\n' +
+    "   1.0's rules for the Beuk progress bar (BEUK:progressbar, PROGRESS_SELECTOR), verbatim, in 1.0's order. */\n" +
+    taken.join('\n') +
+    '\n';
+  return { css, boat, rules: taken.length };
 }
 
 /* ---- the shelf's stylesheet and markup (wave 7a) ----
@@ -813,6 +845,9 @@ async function main() {
   writeFileSync(path.join(out, 'print.css'), extractPrintCss(html).css);
   writeFileSync(path.join(out, 'print-markup.json'), JSON.stringify(extractPrintMarkup(html)));
   writeFileSync(path.join(out, 'import.css'), extractImportCss(html).css);
+  const prog = extractProgress(html);
+  writeFileSync(path.join(out, 'progress.css'), prog.css);
+  writeFileSync(path.join(out, 'progress.json'), JSON.stringify({ boat: prog.boat }));
   writeFileSync(path.join(out, 'import-markup.json'), JSON.stringify(extractImportMarkup(html)));
   writeFileSync(path.join(out, 'cloud.css'), extractCloudCss(html).css);
   writeFileSync(path.join(out, 'cloud-markup.json'), JSON.stringify(extractCloudMarkup(html)));
