@@ -97,3 +97,34 @@ Send the book out, hear back, and know whose copy is whose.
 Order I'd make them in: **Print, properly** first (most-asked, and it
 fills the "Make it print" band), then **Beta readers** (opens the second
 band), then the rest. The page shows a band only once it has a course.
+
+---
+
+## 6. The working draft
+Section: While you write · Level: beginner · Stages: idea, draft
+
+Added 2026-11-29, once all five courses above had been written. The
+first five teach the finished book; this one teaches the draft, and it
+needs a band of its own, **While you write**, placed after Start here in
+`sections.md` (the order a book is made in). The sample novella already
+carries everything the lessons point at: three notes with two research
+files and a source link, three plot threads, three custom fields, and
+the snapshot "Chapter One, an earlier draft".
+
+| # | Lesson | Teaches | Source |
+|---|---|---|---|
+| 1 | A notebook beside the book | Notes → Notebook: notes, folders, search, never exported | Changelog 2026-10-29 |
+| 2 | Pin a note to a chapter | pins, pinned notes first, names from the Covenant | Changelog 2026-10-29 |
+| 3 | Research files | Add files (pictures, PDFs, recordings, clips, web pages, Word), limits, source link | Changelog 2026-10-29, 2026-10-31 |
+| 4 | Plot threads on the grid | Outline → Grid: plot threads, Covenant columns, Whole book | Changelog 2026-10-29 |
+| 5 | Fields of your own | Custom fields: text, list, checkbox, date | Changelog 2026-10-29 |
+| 6 | Reshape the book | More actions: duplicate, split, merge, delete with Undo | Help: move-split-merge |
+| 7 | Snapshots and Compare | Save a snapshot, Since this snapshot, Compare, restore | Help: saving; Changelog 2026-10-29 |
+| 8 | Saved, and backed up | the save indicator, locked backups, Keep mine / Use the shelf copy / Keep both | Help: saving; Changelog 2026-11-09 |
+
+Lessons 1 to 5 have no Help guide to link yet (the Notebook and the
+Outline's Grid are documented only in the changelog), so their
+`guide:` is left empty rather than pointing at a guide that does not
+cover them. Lesson 6's first steps point at the section row: the row's
+`…` button has no visible text for the recorder to find, so the video
+rings the row the button sits on.
