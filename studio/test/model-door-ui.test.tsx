@@ -785,3 +785,41 @@ describe('Task 8 fix round 2 (R50): the import report can always be left while a
     expect(isReport()).toBe(false);
   }, 90_000);
 });
+
+describe("the book viewer (merged from main, #84) while a chapter is on its way: the reason, never 'nothing to show'", () => {
+  const FAR = { id: 's4', kind: 'body', type: 'chapter', number: '4', title: 'From Afar', content: 'Words typed in the other tab.' };
+  const waitSaid = E['next.notArrivedWait'].replace('{what}', 'From Afar');
+  const stateText = () => document.querySelector('#modalBookViewer .bv-state p')?.textContent ?? '';
+
+  async function exportOpen() {
+    await openStudio(BOOK());
+    await waitFor(() => expect(document.getElementById('btnExport')?.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+    await act(async () => void fireEvent.click(document.getElementById('btnExport')!));
+    await waitFor(() => expect(document.getElementById('modalExport')?.classList.contains('open')).toBe(true));
+  }
+
+  it('the export screen open, another tab adds a chapter: "Read the whole book on screen" is stopped by the export guard with the reason; once it arrives the viewer opens', async () => {
+    await exportOpen();
+    const y = spine();
+    const { key, body } = otherTabAddsChapter(y, FAR);
+    await settle();
+    await act(async () => void fireEvent.click(document.getElementById('btnProofRead')!));
+    await settle(20);
+    expect(document.getElementById('modalBookViewer')).toBeNull();
+    expect(toasts().some((x) => x.includes(waitSaid))).toBe(true);
+    act(() => Y.applyUpdate(bodyDoc(y, key)!, body, 'another tab'));
+    await settle();
+    await act(async () => void fireEvent.click(document.getElementById('btnProofRead')!));
+    await waitFor(() => expect(document.querySelector('#modalBookViewer .bv-viewer')).not.toBeNull(), { timeout: 20_000 });
+  }, 60_000);
+
+  it('the chapter goes on its way after the click but before the viewer is built: the reason, not proof.empty', async () => {
+    await exportOpen();
+    const y = spine();
+    await act(async () => void fireEvent.click(document.getElementById('btnProofRead')!));
+    // the viewer builds after the next paint (BookViewer afterPaint): the chapter leaves in between
+    otherTabAddsChapter(y, FAR);
+    await waitFor(() => expect(['', E['proof.preparing']]).not.toContain(stateText()), { timeout: 10_000 });
+    expect(stateText()).toBe(waitSaid);
+  }, 60_000);
+});
