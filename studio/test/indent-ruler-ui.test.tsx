@@ -97,7 +97,7 @@ async function openStudio(book: Rec) {
     fireEvent.change(document.querySelector('#btnOpenBackup + input')!, { target: { files: [backupFile(book)] } });
   });
   await waitFor(() => expect(document.querySelector('#manuscript .ms-editor')).not.toBeNull(), { timeout: 20_000 });
-  await waitFor(() => expect(document.querySelector('.ir-marker')).not.toBeNull(), { timeout: 20_000 });
+  await waitFor(() => expect(document.querySelector('.irl-marker')).not.toBeNull(), { timeout: 20_000 });
   await settle();
   return r;
 }
@@ -124,7 +124,7 @@ function otherTabAddsChapter(y: Y.Doc, section: Rec): { key: string; body: Uint8
   act(() => Y.applyUpdate(y, sent[0]!, 'another tab'));
   return { key: key!, body };
 }
-const marker = () => document.querySelector('.ir-marker') as HTMLElement;
+const marker = () => document.querySelector('.irl-marker') as HTMLElement;
 const $ = (id: string) => document.getElementById(id) as HTMLSelectElement;
 const key = async (k: string) => {
   await act(async () => {
@@ -161,8 +161,8 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     expect(marker().getAttribute('role')).toBe('slider');
     expect(marker().getAttribute('tabindex')).toBe('0');
     expect(marker().getAttribute('aria-valuenow')).toBe('1.5');
-    expect(marker().getAttribute('aria-label')).toBe(t('ruler.marker', { v: '1.5 em' }));
-    expect(document.querySelector('.indent-ruler')!.getAttribute('aria-label')).toBe(E['ruler.label']);
+    expect(marker().getAttribute('aria-label')).toBe(t('indentRuler.marker', { v: '1.5 em' }));
+    expect(document.querySelector('.indent-ruler')!.getAttribute('aria-label')).toBe(E['indentRuler.label']);
     expect(page().getAttribute('data-para')).toBe('indent');
     expect(page().style.getPropertyValue('--book-indent')).toBe('1.5em');
     expect(page().hasAttribute('data-first')).toBe(true); // a body chapter: its first paragraph is the book's p.first
@@ -177,7 +177,7 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     expect(theme().indentDepth).toBe('1.75em');
     expect(stored().activePreset ?? null).toBeNull(); // customTheme(): the writer's own theme, as the list makes it
     expect(theme().paraMode).toBe('indent');
-    expect(marker().getAttribute('aria-label')).toBe(t('ruler.marker', { v: '1.75 em' }));
+    expect(marker().getAttribute('aria-label')).toBe(t('indentRuler.marker', { v: '1.75 em' }));
 
     // a run of presses is one write, after the pause
     spy.mockClear();
@@ -309,8 +309,8 @@ describe('the indent ruler sets the book’s first-line indent through the Style
     await openStudio(BOOK(THEME({ paraMode: 'block', indentDepth: '1.5em' })));
     expect(page().getAttribute('data-para')).toBe('block');
     expect(marker().getAttribute('aria-disabled')).toBe('true');
-    const note = document.querySelector('.ir-note')!;
-    expect(note.textContent).toBe(t('ruler.blockNote', { indent: E['type.paraIndent'], tab: E['tab.type'], section: E['type.rhythmH'] }));
+    const note = document.querySelector('.irl-note')!;
+    expect(note.textContent).toBe(t('indentRuler.blockNote', { indent: E['type.paraIndent'], tab: E['tab.type'], section: E['type.rhythmH'] }));
     expect(marker().getAttribute('aria-describedby')).toBe(note.id);
     const before = JSON.stringify(stored());
     const spy = vi.spyOn(c.api, 'setIndentDepth');

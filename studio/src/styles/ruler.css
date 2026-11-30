@@ -33,47 +33,47 @@
 /* 2. The ruler: a thin scale over the text column (its start and end measured on the editor; the fallbacks are the
       page's border and padding), ticks in em of the page's type, the first-line marker hanging over the page. */
 .indent-ruler { position: relative; margin: 0 0 4px; user-select: none; -webkit-user-select: none; font-family: var(--ui-font, inherit); }
-.ir-scale {
+.irl-scale {
   position: relative; block-size: 26px; margin-inline: 57px;
   font-family: "EB Garamond", Georgia, serif; font-size: 19px; line-height: 1;
   border-block-end: 1px solid var(--line-2);
 }
-.ir-tick { position: absolute; inset-block-end: 0; inline-size: 0; border-inline-start: 1px solid var(--line-2); }
-.ir-tick.ir-em { block-size: 8px; border-color: var(--muted); }
-.ir-tick.ir-half { block-size: 5px; }
-.ir-tick.ir-quarter { block-size: 3px; }
-.ir-num {
+.irl-tick { position: absolute; inset-block-end: 0; inline-size: 0; border-inline-start: 1px solid var(--line-2); }
+.irl-tick.irl-em { block-size: 8px; border-color: var(--muted); }
+.irl-tick.irl-half { block-size: 5px; }
+.irl-tick.irl-quarter { block-size: 3px; }
+.irl-num {
   position: absolute; inset-inline-start: 0; inset-block-end: 10px;
   inline-size: 2.4em; margin-inline-start: -1.2em; text-align: center;
   font: 500 10px/1 var(--ui-font, inherit); color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.ir-span { position: absolute; inset-inline-start: 0; inset-block-end: 0; block-size: 3px; background: var(--accent-soft); }
-.ir-marker {
+.irl-span { position: absolute; inset-inline-start: 0; inset-block-end: 0; block-size: 3px; background: var(--accent-soft); }
+.irl-marker {
   position: absolute; inset-block: 0; inline-size: 24px; margin-inline-start: -12px;
   cursor: ew-resize; touch-action: none; border-radius: 4px;
 }
-.ir-marker::before {
+.irl-marker::before {
   content: ""; position: absolute; inset-block-end: -1px; inset-inline-start: 5px; inline-size: 14px; block-size: 10px;
   background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-.ir-marker:hover::before { background: var(--ink); }
-.ir-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.ir-value {
+.irl-marker:hover::before { background: var(--ink); }
+.irl-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.irl-value {
   position: absolute; inset-inline-end: 0; inset-block-start: 4px; inline-size: 52px; text-align: center;
   font: 600 11px/1 var(--ui-font, inherit); color: var(--muted); font-variant-numeric: tabular-nums;
 }
 /* a spaced book: the marker shown where an indent would stand, disabled, and the note naming the Style tab's switch */
-.ir-block .ir-marker { cursor: not-allowed; }
-.ir-block .ir-marker::before { background: var(--line-2); }
-.ir-block .ir-span { display: none; }
-.ir-note { margin: 6px 0 2px; margin-inline: 57px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.irl-block .irl-marker { cursor: not-allowed; }
+.irl-block .irl-marker::before { background: var(--line-2); }
+.irl-block .irl-span { display: none; }
+.irl-note { margin: 6px 0 2px; margin-inline: 57px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 @media (max-width: 560px) {
-  .ir-scale, .ir-note { margin-inline: 23px; }
+  .irl-scale, .irl-note { margin-inline: 23px; }
   /* a phone: the page's margin is too narrow for the value beside the scale; the marker's name carries it, and the
      page shows the indent itself */
-  .ir-value { display: none; }
+  .irl-value { display: none; }
 }
 @media (forced-colors: active) {
-  .ir-marker::before, .ir-block .ir-marker::before { forced-color-adjust: none; background: CanvasText; }
-  .ir-block .ir-marker::before { background: GrayText; }
+  .irl-marker::before, .irl-block .irl-marker::before { forced-color-adjust: none; background: CanvasText; }
+  .irl-block .irl-marker::before { background: GrayText; }
 }

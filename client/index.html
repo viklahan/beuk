@@ -1484,6 +1484,15 @@
       .trim-group-label:first-child { margin-top: 0; }
       .print-note { font-size: 12.5px; color: var(--ink-2); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; line-height: 1.55; margin: 0 0 12px; }
       .print-note b { color: var(--ink); }
+      /* BEUK:customtrim — the writer's own width × height, under the trim grid */
+      .trim-custom { margin: 0 0 12px; }
+      .trim-custom-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
+      .trim-custom-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+      .trim-custom-row input, .trim-custom-row select { background: var(--panel); border: 1px solid var(--line-2); color: var(--ink); border-radius: 8px; padding: 7px 9px; font-size: 13.5px; inline-size: 7.5em; max-inline-size: 100%; }
+      .trim-custom-row select { inline-size: auto; }
+      .trim-custom-x { color: var(--muted); padding-block-end: 8px; }
+      .trim-custom-msg { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.45; min-block-size: 1em; }
+      .trim-custom-msg.bad { color: var(--bad); }
       #printFrame { width: 100%; height: 56dvh; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; }
       @media (max-width: 700px) { .trim-grid { grid-template-columns: 1fr 1fr; } }
       /* Print layout controls: margins mode, running head & folios */
@@ -1548,7 +1557,35 @@
       .piv-trimline { position: absolute; pointer-events: none; z-index: 4; border: 1px dashed rgba(206,52,38,.95); box-sizing: border-box; box-shadow: 0 0 0 48px rgba(96,104,120,.32); }
       .piv-guide-margin { border: 1px dashed rgba(38,92,206,.85); }
       .piv-guide-gutter { top: 0; bottom: 0; }
+      /* BEUK:customtrim — the page rulers, on screen only: placed in px by
+         pivRulersRender (the wrapper is dir="ltr", as the spread is, so the
+         logical sides below are the page's own) */
+      .piv-rulers { position: absolute; inset: 0; pointer-events: none; }
+      .piv-ruler { position: absolute; box-sizing: border-box; overflow: hidden; background: var(--panel-2); border: 1px solid var(--line-2); }
+      .piv-ruler-cap { position: absolute; white-space: nowrap; font: 600 11px/18px var(--ui-font); color: var(--ink-2); }
+      .piv-ruler-unit { position: absolute; display: flex; align-items: center; justify-content: center; font: 700 10px/1 var(--ui-font); color: var(--muted); }
+      .piv-rzone { position: absolute; background: var(--line); }
+      .piv-ruler-h .piv-rzone { inset-block: 0; }
+      .piv-ruler-v .piv-rzone { inset-inline: 0; }
+      .piv-tick { position: absolute; background: var(--control-edge); }
+      .piv-ruler-h .piv-tick { inset-block-end: 0; inline-size: 1px; block-size: 4px; }
+      .piv-ruler-h .piv-tick-half { block-size: 7px; }
+      .piv-ruler-h .piv-tick-in { block-size: 11px; }
+      .piv-ruler-v .piv-tick { inset-inline-end: 0; block-size: 1px; inline-size: 4px; }
+      .piv-ruler-v .piv-tick-half { inline-size: 7px; }
+      .piv-ruler-v .piv-tick-in { inline-size: 11px; }
+      .piv-tick-num { position: absolute; font: 600 9.5px/1 var(--mono-font); color: var(--muted); white-space: nowrap; }
+      .piv-ruler-h .piv-tick-num { inset-block-start: 2px; transform: translateX(-50%); }
+      .piv-ruler-v .piv-tick-num { inset-inline-start: 2px; transform: translateY(-50%); }
+      .piv-tick-num.piv-tick-end { color: var(--ink-2); }
+      .piv-rhandle { position: absolute; pointer-events: auto; touch-action: none; box-sizing: border-box; inline-size: 14px; block-size: 22px; margin-inline-start: -7px; cursor: ew-resize; outline: none; }
+      .piv-rhandle-v { inline-size: 22px; block-size: 14px; margin-inline-start: 0; margin-block-start: -7px; cursor: ns-resize; }
+      .piv-rhandle::before { content: ""; position: absolute; inset: 3px 4px; border-radius: 2px; background: var(--accent); }
+      .piv-rhandle-v::before { inset: 4px 3px; }
+      .piv-rhandle::after { content: ""; position: absolute; inset: -9px; } /* a finger's reach */
+      .piv-rhandle:focus-visible::before, .piv-rhandle.dragging::before { box-shadow: 0 0 0 2px var(--panel-2), 0 0 0 4px var(--focus); }
       .piv-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+      .piv-nav[dir="rtl"] .tb-btn svg { transform: scaleX(-1); } /* BEUK:customtrim — a right-to-left book's Previous / Next (pivNavDir) */
       .piv-counter { font-size: 13px; color: var(--ink-2); font-weight: 600; text-align: center; }
       .piv-empty { text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6; padding: 44px 22px; margin: 0; }
       .piv-measure { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
@@ -3915,6 +3952,18 @@
           <h3 data-i18n="exp.printH"><i data-lucide="printer"></i>Print Interior — Print Preview and Print-Ready PDF</h3>
           <p>A paginated print interior at a real trim size: mirrored gutter margins for binding that follow KDP / IngramSpark interior guidance for this book's page count — or your own custom margins — a running head and page numbers placed by the rules you set below, and every chapter opening on a fresh page. The print view is a preview. To print it yourself, open it and use your browser's <b>Print → Save as PDF</b> (paper size set to the trim, margins “None”, background graphics on). The PDF to send to a store is made on the server: use <b>Download print-ready PDF</b> below.</p>
           <div class="trim-grid" id="trimGrid" role="radiogroup" aria-label="Trim size"></div>
+          <!-- BEUK:customtrim — the writer's own width × height -->
+          <div class="trim-custom" id="trimCustom">
+            <p class="pm-head" data-i18n="trim.customH">Your own size</p>
+            <div class="trim-custom-row">
+              <label><span data-i18n="trim.width">Width</span><input type="text" id="trimCustomW" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+              <span class="trim-custom-x" aria-hidden="true">×</span>
+              <label><span data-i18n="trim.height">Height</span><input type="text" id="trimCustomH" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+              <label><span data-i18n="trim.unit">Unit</span><select id="trimCustomUnit"><option value="in" data-i18n="ruler.unit">in</option><option value="mm">mm</option><option value="cm">cm</option></select></label>
+              <button class="tb-btn" id="btnTrimCustom" type="button" data-i18n="trim.use">Use this size</button>
+            </div>
+            <p class="trim-custom-msg" id="trimCustomMsg" role="status" aria-live="polite"></p>
+          </div>
           <div class="switch-row" style="border:none; padding:2px 0 10px;">
             <div class="sw-txt"><b data-i18n="exp.rectoTitle">Chapters open on a recto page</b><span data-i18n="exp.rectoDesc">Odd (right-hand) page starts, the trade hardback convention — a blank verso is inserted when a chapter would land on one.</span></div>
             <button class="switch" id="tglRecto" aria-pressed="true" aria-label="Toggle recto chapter starts"></button>
@@ -4785,6 +4834,7 @@
           </div>
         </div>
         <p class="piv-hint" data-i18n="piv.guidesHint">Trim edge, margin boxes and gutter shading drawn over the page — on screen only, never in the printed file.</p>
+        <p class="piv-hint" id="pivRulerHint" data-i18n="ruler.hint">Drag a handle on the rulers, or focus it and use the arrow keys, to set that margin. The margins switch to Custom.</p><!-- BEUK:customtrim -->
         <div class="piv-stage" id="pivStage" tabindex="-1"><!-- BEUK:proofkeys — the focus as the view opens: the keys turn its spreads -->
           <div class="piv-box" id="pivBox"><div class="piv-spread" id="pivSpread" dir="ltr"></div></div>
           <p class="piv-empty" id="pivEmpty" hidden data-i18n="piv.empty">Nothing to lay out yet — once the book has an included section, its spreads will appear here.</p>
@@ -8950,22 +9000,43 @@
          BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
          section "The indent ruler". */
       const INDENTRULER_STRINGS = {
-        "en": { "type.indentCustom": "Custom: {v}", "ruler.label": "First-line indent ruler", "ruler.marker": "First-line indent: {v}", "ruler.hint": "Drag, or use the arrow keys: every paragraph in the book follows.", "ruler.blockNote": "This book spaces its paragraphs instead of indenting them. To indent them, choose “{indent}” in {tab} → {section}." },
-        "es": { "type.indentCustom": "Personalizada: {v}", "ruler.label": "Regla de sangría de primera línea", "ruler.marker": "Sangría de primera línea: {v}", "ruler.hint": "Arrastra o usa las teclas de flecha: todos los párrafos del libro la siguen.", "ruler.blockNote": "Este libro separa sus párrafos con espacio en lugar de sangrarlos. Para sangrarlos, elige «{indent}» en {tab} → {section}." },
-        "fr": { "type.indentCustom": "Personnalisé : {v}", "ruler.label": "Règle du renfoncement de première ligne", "ruler.marker": "Renfoncement de première ligne : {v}", "ruler.hint": "Faites glisser, ou utilisez les flèches du clavier : tous les paragraphes du livre suivent.", "ruler.blockNote": "Ce livre espace ses paragraphes au lieu de les renfoncer. Pour les renfoncer, choisissez « {indent} » dans {tab} → {section}." },
-        "de": { "type.indentCustom": "Benutzerdefiniert: {v}", "ruler.label": "Lineal für den Erstzeileneinzug", "ruler.marker": "Erstzeileneinzug: {v}", "ruler.hint": "Ziehen Sie, oder nutzen Sie die Pfeiltasten: Jeder Absatz im Buch folgt.", "ruler.blockNote": "Dieses Buch trennt seine Absätze durch Abstand statt durch Einzug. Um sie einzurücken, wählen Sie „{indent}“ unter {tab} → {section}." },
-        "it": { "type.indentCustom": "Personalizzato: {v}", "ruler.label": "Righello del rientro della prima riga", "ruler.marker": "Rientro della prima riga: {v}", "ruler.hint": "Trascina o usa i tasti freccia: tutti i paragrafi del libro lo seguono.", "ruler.blockNote": "Questo libro separa i paragrafi con uno spazio invece di rientrarli. Per rientrarli, scegli «{indent}» in {tab} → {section}." },
-        "pt": { "type.indentCustom": "Personalizado: {v}", "ruler.label": "Régua do avanço da primeira linha", "ruler.marker": "Avanço da primeira linha: {v}", "ruler.hint": "Arraste ou use as teclas de seta: todos os parágrafos do livro acompanham.", "ruler.blockNote": "Este livro separa os parágrafos com espaço em vez de os avançar. Para os avançar, escolha «{indent}» em {tab} → {section}." },
-        "nl": { "type.indentCustom": "Aangepast: {v}", "ruler.label": "Liniaal voor de inspringing van de eerste regel", "ruler.marker": "Inspringing eerste regel: {v}", "ruler.hint": "Sleep, of gebruik de pijltjestoetsen: elke alinea in het boek volgt.", "ruler.blockNote": "Dit boek scheidt zijn alinea’s met witruimte in plaats van ze te laten inspringen. Kies „{indent}” in {tab} → {section} om ze te laten inspringen." },
-        "pl": { "type.indentCustom": "Własne: {v}", "ruler.label": "Linijka wcięcia pierwszego wiersza", "ruler.marker": "Wcięcie pierwszego wiersza: {v}", "ruler.hint": "Przeciągnij albo użyj strzałek: każdy akapit w książce się dostosuje.", "ruler.blockNote": "Ta książka oddziela akapity odstępem zamiast wcięcia. Aby je wciąć, wybierz „{indent}” w {tab} → {section}." },
-        "ru": { "type.indentCustom": "Свой: {v}", "ruler.label": "Линейка красной строки", "ruler.marker": "Красная строка: {v}", "ruler.hint": "Перетащите или используйте клавиши со стрелками — все абзацы книги последуют за ним.", "ruler.blockNote": "В этой книге абзацы разделены интервалом, а не красной строкой. Чтобы сделать отступ, выберите «{indent}» в разделе {tab} → {section}." },
-        "tr": { "type.indentCustom": "Özel: {v}", "ruler.label": "İlk satır girintisi cetveli", "ruler.marker": "İlk satır girintisi: {v}", "ruler.hint": "Sürükleyin ya da ok tuşlarını kullanın: kitaptaki her paragraf buna uyar.", "ruler.blockNote": "Bu kitap paragraflarını girinti yerine boşlukla ayırıyor. Girinti için {tab} → {section} bölümünde “{indent}” seçeneğini seçin." },
-        "ar": { "type.indentCustom": "مخصّص: {v}", "ruler.label": "مسطرة المسافة البادئة للسطر الأول", "ruler.marker": "المسافة البادئة للسطر الأول: {v}", "ruler.hint": "اسحب أو استخدم مفاتيح الأسهم: تتبعه كل فقرات الكتاب.", "ruler.blockNote": "يفصل هذا الكتاب فقراته بمسافات بدلًا من المسافة البادئة. لإضافة مسافة بادئة، اختر «{indent}» في {tab} ← {section}." },
-        "ja": { "type.indentCustom": "カスタム: {v}", "ruler.label": "初行インデントのルーラー", "ruler.marker": "初行インデント: {v}", "ruler.hint": "ドラッグするか矢印キーを使います。本のすべての段落がこれに従います。", "ruler.blockNote": "この本は段落をインデントではなく間隔で区切っています。インデントするには、{tab} → {section} で「{indent}」を選びます。" },
-        "zh-Hans": { "type.indentCustom": "自定义：{v}", "ruler.label": "首行缩进标尺", "ruler.marker": "首行缩进：{v}", "ruler.hint": "拖动或使用方向键：书中每个段落都会随之改变。", "ruler.blockNote": "本书用段间间距分隔段落，而不是首行缩进。要缩进，请在 {tab} → {section} 中选择“{indent}”。" }
+        "en": { "type.indentCustom": "Custom: {v}", "indentRuler.label": "First-line indent ruler", "indentRuler.marker": "First-line indent: {v}", "indentRuler.hint": "Drag, or use the arrow keys: every paragraph in the book follows.", "indentRuler.blockNote": "This book spaces its paragraphs instead of indenting them. To indent them, choose “{indent}” in {tab} → {section}." },
+        "es": { "type.indentCustom": "Personalizada: {v}", "indentRuler.label": "Regla de sangría de primera línea", "indentRuler.marker": "Sangría de primera línea: {v}", "indentRuler.hint": "Arrastra o usa las teclas de flecha: todos los párrafos del libro la siguen.", "indentRuler.blockNote": "Este libro separa sus párrafos con espacio en lugar de sangrarlos. Para sangrarlos, elige «{indent}» en {tab} → {section}." },
+        "fr": { "type.indentCustom": "Personnalisé : {v}", "indentRuler.label": "Règle du renfoncement de première ligne", "indentRuler.marker": "Renfoncement de première ligne : {v}", "indentRuler.hint": "Faites glisser, ou utilisez les flèches du clavier : tous les paragraphes du livre suivent.", "indentRuler.blockNote": "Ce livre espace ses paragraphes au lieu de les renfoncer. Pour les renfoncer, choisissez « {indent} » dans {tab} → {section}." },
+        "de": { "type.indentCustom": "Benutzerdefiniert: {v}", "indentRuler.label": "Lineal für den Erstzeileneinzug", "indentRuler.marker": "Erstzeileneinzug: {v}", "indentRuler.hint": "Ziehen Sie, oder nutzen Sie die Pfeiltasten: Jeder Absatz im Buch folgt.", "indentRuler.blockNote": "Dieses Buch trennt seine Absätze durch Abstand statt durch Einzug. Um sie einzurücken, wählen Sie „{indent}“ unter {tab} → {section}." },
+        "it": { "type.indentCustom": "Personalizzato: {v}", "indentRuler.label": "Righello del rientro della prima riga", "indentRuler.marker": "Rientro della prima riga: {v}", "indentRuler.hint": "Trascina o usa i tasti freccia: tutti i paragrafi del libro lo seguono.", "indentRuler.blockNote": "Questo libro separa i paragrafi con uno spazio invece di rientrarli. Per rientrarli, scegli «{indent}» in {tab} → {section}." },
+        "pt": { "type.indentCustom": "Personalizado: {v}", "indentRuler.label": "Régua do avanço da primeira linha", "indentRuler.marker": "Avanço da primeira linha: {v}", "indentRuler.hint": "Arraste ou use as teclas de seta: todos os parágrafos do livro acompanham.", "indentRuler.blockNote": "Este livro separa os parágrafos com espaço em vez de os avançar. Para os avançar, escolha «{indent}» em {tab} → {section}." },
+        "nl": { "type.indentCustom": "Aangepast: {v}", "indentRuler.label": "Liniaal voor de inspringing van de eerste regel", "indentRuler.marker": "Inspringing eerste regel: {v}", "indentRuler.hint": "Sleep, of gebruik de pijltjestoetsen: elke alinea in het boek volgt.", "indentRuler.blockNote": "Dit boek scheidt zijn alinea’s met witruimte in plaats van ze te laten inspringen. Kies „{indent}” in {tab} → {section} om ze te laten inspringen." },
+        "pl": { "type.indentCustom": "Własne: {v}", "indentRuler.label": "Linijka wcięcia pierwszego wiersza", "indentRuler.marker": "Wcięcie pierwszego wiersza: {v}", "indentRuler.hint": "Przeciągnij albo użyj strzałek: każdy akapit w książce się dostosuje.", "indentRuler.blockNote": "Ta książka oddziela akapity odstępem zamiast wcięcia. Aby je wciąć, wybierz „{indent}” w {tab} → {section}." },
+        "ru": { "type.indentCustom": "Свой: {v}", "indentRuler.label": "Линейка красной строки", "indentRuler.marker": "Красная строка: {v}", "indentRuler.hint": "Перетащите или используйте клавиши со стрелками — все абзацы книги последуют за ним.", "indentRuler.blockNote": "В этой книге абзацы разделены интервалом, а не красной строкой. Чтобы сделать отступ, выберите «{indent}» в разделе {tab} → {section}." },
+        "tr": { "type.indentCustom": "Özel: {v}", "indentRuler.label": "İlk satır girintisi cetveli", "indentRuler.marker": "İlk satır girintisi: {v}", "indentRuler.hint": "Sürükleyin ya da ok tuşlarını kullanın: kitaptaki her paragraf buna uyar.", "indentRuler.blockNote": "Bu kitap paragraflarını girinti yerine boşlukla ayırıyor. Girinti için {tab} → {section} bölümünde “{indent}” seçeneğini seçin." },
+        "ar": { "type.indentCustom": "مخصّص: {v}", "indentRuler.label": "مسطرة المسافة البادئة للسطر الأول", "indentRuler.marker": "المسافة البادئة للسطر الأول: {v}", "indentRuler.hint": "اسحب أو استخدم مفاتيح الأسهم: تتبعه كل فقرات الكتاب.", "indentRuler.blockNote": "يفصل هذا الكتاب فقراته بمسافات بدلًا من المسافة البادئة. لإضافة مسافة بادئة، اختر «{indent}» في {tab} ← {section}." },
+        "ja": { "type.indentCustom": "カスタム: {v}", "indentRuler.label": "初行インデントのルーラー", "indentRuler.marker": "初行インデント: {v}", "indentRuler.hint": "ドラッグするか矢印キーを使います。本のすべての段落がこれに従います。", "indentRuler.blockNote": "この本は段落をインデントではなく間隔で区切っています。インデントするには、{tab} → {section} で「{indent}」を選びます。" },
+        "zh-Hans": { "type.indentCustom": "自定义：{v}", "indentRuler.label": "首行缩进标尺", "indentRuler.marker": "首行缩进：{v}", "indentRuler.hint": "拖动或使用方向键：书中每个段落都会随之改变。", "indentRuler.blockNote": "本书用段间间距分隔段落，而不是首行缩进。要缩进，请在 {tab} → {section} 中选择“{indent}”。" }
       };
       Object.keys(INDENTRULER_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], INDENTRULER_STRINGS[code]); });
       /* ==== /BEUK:indentruler ==== */
+      /* ==== BEUK:customtrim strings ==== — the writer's own trim size (the entry under the trim grid) and the page
+         rulers on the Print Interior View (2026-11-30). English and the 12 packs beside it here; Hindi and Marathi in
+         BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
+         section "Your own trim size and the page rulers". */
+      const CUSTOMTRIM_STRINGS = {
+        "en": { "exp.rectoDescRtl": "Odd (left-hand, in a right-to-left book) page starts, the trade hardback convention — a blank verso is inserted when a chapter would land on one.", "trim.customH": "Your own size", "trim.width": "Width", "trim.height": "Height", "trim.unit": "Unit", "trim.use": "Use this size", "trim.storeNote": "Store-ready? says, store by store, whether this size prints there.", "trim.badNumber": "Type the width and the height as numbers greater than zero.", "trim.badRange": "A page can be {min} to {max} on each side.", "trim.standard": "{trim} is one of the standard trims, so that trim is chosen.", "trim.chosen": "{trim} is the book's trim now.", "ruler.group": "Page rulers for a {size} page, in inches", "ruler.page": "Page {size}", "ruler.unit": "in", "ruler.top": "Top margin, {v} in", "ruler.bottom": "Bottom margin (foot), {v} in", "ruler.inside": "Inside margin (gutter), {v} in", "ruler.outside": "Outside margin, {v} in", "ruler.hint": "Drag a handle on the rulers, or focus it and use the arrow keys, to set that margin. The margins switch to Custom." },
+        "es": { "exp.rectoDescRtl": "Comienzos en página impar (la izquierda, en un libro de derecha a izquierda), la convención de la tapa dura — se inserta un verso en blanco cuando un capítulo caería en una.", "trim.customH": "Tu propio tamaño", "trim.width": "Ancho", "trim.height": "Alto", "trim.unit": "Unidad", "trim.use": "Usar este tamaño", "trim.storeNote": "«¿Listo para la tienda?» dice, tienda por tienda, si imprime este tamaño.", "trim.badNumber": "Escribe el ancho y el alto como números mayores que cero.", "trim.badRange": "Cada lado de una página puede medir de {min} a {max}.", "trim.standard": "{trim} es uno de los cortes estándar, así que se elige ese corte.", "trim.chosen": "{trim} es ahora el corte del libro.", "ruler.group": "Reglas de página para una página de {size}, en pulgadas", "ruler.page": "Página {size}", "ruler.unit": "pulg.", "ruler.top": "Margen superior, {v} pulg.", "ruler.bottom": "Margen inferior (pie), {v} pulg.", "ruler.inside": "Margen interior (lomo), {v} pulg.", "ruler.outside": "Margen exterior, {v} pulg.", "ruler.hint": "Arrastra un tirador de las reglas, o selecciónalo y usa las flechas, para fijar ese margen. Los márgenes pasan a Personalizado." },
+        "fr": { "exp.rectoDescRtl": "Départs en page impaire (celle de gauche, dans un livre de droite à gauche), la convention du livre relié — un verso blanc est inséré quand un chapitre tomberait dessus.", "trim.customH": "Votre propre format", "trim.width": "Largeur", "trim.height": "Hauteur", "trim.unit": "Unité", "trim.use": "Utiliser ce format", "trim.storeNote": "« Prêt pour la boutique ? » indique, boutique par boutique, si ce format s’imprime.", "trim.badNumber": "Saisissez la largeur et la hauteur en nombres supérieurs à zéro.", "trim.badRange": "Chaque côté d’une page peut mesurer de {min} à {max}.", "trim.standard": "{trim} est l’un des formats standard : ce format est choisi.", "trim.chosen": "{trim} est désormais le format du livre.", "ruler.group": "Règles de la page pour une page de {size}, en pouces", "ruler.page": "Page {size}", "ruler.unit": "po", "ruler.top": "Marge supérieure, {v} po", "ruler.bottom": "Marge inférieure (pied), {v} po", "ruler.inside": "Marge intérieure (gouttière), {v} po", "ruler.outside": "Marge extérieure, {v} po", "ruler.hint": "Faites glisser une poignée des règles, ou sélectionnez-la et utilisez les flèches, pour régler cette marge. Les marges passent en Personnalisées." },
+        "de": { "exp.rectoDescRtl": "Anfänge auf der ungeraden Seite (in einem Buch von rechts nach links die linke), die Konvention des gebundenen Buches — eine leere Verso-Seite wird eingefügt, wenn ein Kapitel darauf landen würde.", "trim.customH": "Eigenes Format", "trim.width": "Breite", "trim.height": "Höhe", "trim.unit": "Einheit", "trim.use": "Dieses Format verwenden", "trim.storeNote": "„Bereit für den Shop?“ sagt Ihnen für jeden Shop, ob er dieses Format druckt.", "trim.badNumber": "Geben Sie Breite und Höhe als Zahlen größer als null ein.", "trim.badRange": "Jede Kante einer Seite kann {min} bis {max} messen.", "trim.standard": "{trim} ist eines der Standardformate; dieses Format wird gewählt.", "trim.chosen": "{trim} ist jetzt das Format des Buchs.", "ruler.group": "Seitenlineale für eine Seite von {size}, in Zoll", "ruler.page": "Seite {size}", "ruler.unit": "Zoll", "ruler.top": "Oberer Rand, {v} Zoll", "ruler.bottom": "Unterer Rand (Fuß), {v} Zoll", "ruler.inside": "Innenrand (Bundsteg), {v} Zoll", "ruler.outside": "Außenrand, {v} Zoll", "ruler.hint": "Ziehen Sie einen Griff auf den Linealen oder wählen Sie ihn aus und nutzen Sie die Pfeiltasten, um diesen Rand einzustellen. Die Ränder wechseln zu Benutzerdefiniert." },
+        "it": { "exp.rectoDescRtl": "Inizi sulla pagina dispari (la sinistra, in un libro da destra a sinistra), la convenzione dell'edizione rilegata — viene inserito un verso vuoto quando un capitolo vi cadrebbe sopra.", "trim.customH": "Il tuo formato", "trim.width": "Larghezza", "trim.height": "Altezza", "trim.unit": "Unità", "trim.use": "Usa questo formato", "trim.storeNote": "«Pronto per lo store?» ti dice, store per store, se stampa questo formato.", "trim.badNumber": "Scrivi la larghezza e l’altezza come numeri maggiori di zero.", "trim.badRange": "Ogni lato di una pagina può misurare da {min} a {max}.", "trim.standard": "{trim} è uno dei formati standard, quindi viene scelto quel formato.", "trim.chosen": "{trim} è ora il formato del libro.", "ruler.group": "Righelli per una pagina di {size}, in pollici", "ruler.page": "Pagina {size}", "ruler.unit": "poll.", "ruler.top": "Margine superiore, {v} poll.", "ruler.bottom": "Margine inferiore (piede), {v} poll.", "ruler.inside": "Margine interno (cucitura), {v} poll.", "ruler.outside": "Margine esterno, {v} poll.", "ruler.hint": "Trascina una maniglia sui righelli, oppure selezionala e usa le frecce, per impostare quel margine. I margini passano a Personalizzati." },
+        "pt": { "exp.rectoDescRtl": "Inícios na página ímpar (a esquerda, num livro da direita para a esquerda), a convenção da capa dura — é inserido um verso em branco quando um capítulo cairia nele.", "trim.customH": "Formato próprio", "trim.width": "Largura", "trim.height": "Altura", "trim.unit": "Unidade", "trim.use": "Usar este formato", "trim.storeNote": "«Pronto para a loja?» diz, loja a loja, se este formato é impresso.", "trim.badNumber": "Escreva a largura e a altura como números maiores do que zero.", "trim.badRange": "Cada lado de uma página pode ter de {min} a {max}.", "trim.standard": "{trim} é um dos formatos padrão, por isso é esse o formato escolhido.", "trim.chosen": "{trim} é agora o formato do livro.", "ruler.group": "Réguas para uma página de {size}, em polegadas", "ruler.page": "Página {size}", "ruler.unit": "pol.", "ruler.top": "Margem superior, {v} pol.", "ruler.bottom": "Margem inferior (pé), {v} pol.", "ruler.inside": "Margem interna (lombada), {v} pol.", "ruler.outside": "Margem externa, {v} pol.", "ruler.hint": "Arraste uma pega das réguas, ou selecione-a e use as setas, para definir essa margem. As margens passam a Personalizado." },
+        "nl": { "exp.rectoDescRtl": "Aanvangen op de oneven pagina (de linker, in een boek van rechts naar links), de conventie van het gebonden boek — er wordt een blanco verso ingevoegd als een hoofdstuk daarop zou vallen.", "trim.customH": "Eigen formaat", "trim.width": "Breedte", "trim.height": "Hoogte", "trim.unit": "Eenheid", "trim.use": "Dit formaat gebruiken", "trim.storeNote": "‘Klaar voor de winkel?’ zegt per winkel of dit formaat gedrukt wordt.", "trim.badNumber": "Typ de breedte en de hoogte als getallen groter dan nul.", "trim.badRange": "Elke kant van een pagina kan {min} tot {max} zijn.", "trim.standard": "{trim} is een van de standaardformaten, dus dat formaat is gekozen.", "trim.chosen": "{trim} is nu het formaat van het boek.", "ruler.group": "Linialen voor een pagina van {size}, in inch", "ruler.page": "Pagina {size}", "ruler.unit": "inch", "ruler.top": "Bovenmarge, {v} inch", "ruler.bottom": "Ondermarge (voet), {v} inch", "ruler.inside": "Binnenmarge (rug), {v} inch", "ruler.outside": "Buitenmarge, {v} inch", "ruler.hint": "Sleep een greep op de linialen, of selecteer hem en gebruik de pijltoetsen, om die marge in te stellen. De marges gaan naar Aangepast." },
+        "pl": { "exp.rectoDescRtl": "Początki na nieparzystej stronie (w książce czytanej od prawej do lewej — lewej), konwencja wydania w twardej oprawie — pusta strona verso jest wstawiana, gdy rozdział miałby na niej wylądować.", "trim.customH": "Własny format", "trim.width": "Szerokość", "trim.height": "Wysokość", "trim.unit": "Jednostka", "trim.use": "Użyj tego formatu", "trim.storeNote": "„Gotowe dla sklepu?” mówi dla każdego sklepu, czy drukuje ten format.", "trim.badNumber": "Wpisz szerokość i wysokość jako liczby większe od zera.", "trim.badRange": "Każdy bok strony może mieć od {min} do {max}.", "trim.standard": "{trim} to jeden ze standardowych formatów, więc wybrano ten format.", "trim.chosen": "{trim} jest teraz formatem książki.", "ruler.group": "Linijki dla strony {size}, w calach", "ruler.page": "Strona {size}", "ruler.unit": "cale", "ruler.top": "Margines górny, {v} cala", "ruler.bottom": "Margines dolny (stopka), {v} cala", "ruler.inside": "Margines wewnętrzny (grzbiet), {v} cala", "ruler.outside": "Margines zewnętrzny, {v} cala", "ruler.hint": "Przeciągnij uchwyt na linijkach albo zaznacz go i użyj strzałek, aby ustawić ten margines. Marginesy przechodzą na Własne." },
+        "ru": { "exp.rectoDescRtl": "Начала на нечётной странице (в книге справа налево — левой), конвенция издания в твёрдом переплёте — пустая оборотная страница вставляется, когда глава попала бы на неё.", "trim.customH": "Свой формат", "trim.width": "Ширина", "trim.height": "Высота", "trim.unit": "Единица", "trim.use": "Использовать этот формат", "trim.storeNote": "«Готово для магазина?» скажет по каждому магазину, печатает ли он этот формат.", "trim.badNumber": "Введите ширину и высоту числами больше нуля.", "trim.badRange": "Каждая сторона страницы может быть от {min} до {max}.", "trim.standard": "{trim} — один из стандартных форматов, поэтому выбран он.", "trim.chosen": "{trim} — теперь формат книги.", "ruler.group": "Линейки для страницы {size}, в дюймах", "ruler.page": "Страница {size}", "ruler.unit": "дюймы", "ruler.top": "Верхнее поле, {v} дюйма", "ruler.bottom": "Нижнее поле (подвал), {v} дюйма", "ruler.inside": "Внутреннее поле (корешок), {v} дюйма", "ruler.outside": "Внешнее поле, {v} дюйма", "ruler.hint": "Перетащите маркер на линейке или выберите его и используйте стрелки, чтобы задать это поле. Поля переключатся на «Свои»." },
+        "tr": { "exp.rectoDescRtl": "Ciltli kitap geleneği olan tek sayfa başlangıçları (sağdan sola bir kitapta sol sayfa) — bir bölüm oraya düşecek olursa boş bir verso eklenir.", "trim.customH": "Kendi boyutunuz", "trim.width": "Genişlik", "trim.height": "Yükseklik", "trim.unit": "Birim", "trim.use": "Bu boyutu kullan", "trim.storeNote": "“Mağazaya hazır mı?” her mağaza için bu boyutu basıp basmadığını söyler.", "trim.badNumber": "Genişliği ve yüksekliği sıfırdan büyük sayılar olarak yazın.", "trim.badRange": "Bir sayfanın her kenarı {min} ile {max} arasında olabilir.", "trim.standard": "{trim} standart kesimlerden biri; bu yüzden o kesim seçildi.", "trim.chosen": "{trim} artık kitabın kesim boyutu.", "ruler.group": "{size} sayfa için cetveller, inç cinsinden", "ruler.page": "Sayfa {size}", "ruler.unit": "inç", "ruler.top": "Üst kenar boşluğu, {v} inç", "ruler.bottom": "Alt kenar boşluğu (dip), {v} inç", "ruler.inside": "İç kenar boşluğu (sırt), {v} inç", "ruler.outside": "Dış kenar boşluğu, {v} inç", "ruler.hint": "O kenar boşluğunu ayarlamak için cetvellerdeki bir tutamacı sürükleyin ya da seçip ok tuşlarını kullanın. Kenar boşlukları Özel’e geçer." },
+        "ar": { "exp.rectoDescRtl": "بدايات في الصفحة الفردية (اليسرى، في كتاب من اليمين إلى اليسار)، تقليد الطبعات المجلدة — تُدرج صفحة ظهر فارغة حين يقع فصل عليها.", "trim.customH": "مقاسك الخاص", "trim.width": "العرض", "trim.height": "الارتفاع", "trim.unit": "الوحدة", "trim.use": "استخدم هذا المقاس", "trim.storeNote": "«جاهز للمتجر؟» يخبرك، متجرًا متجرًا، هل يطبع هذا المقاس.", "trim.badNumber": "اكتب العرض والارتفاع أرقامًا أكبر من الصفر.", "trim.badRange": "يمكن أن يكون كل جانب من الصفحة من {min} إلى {max}.", "trim.standard": "{trim} من المقاسات القياسية، لذلك اختير هذا المقاس.", "trim.chosen": "{trim} هو الآن مقاس قص الكتاب.", "ruler.group": "مساطر لصفحة مقاسها {size}، بالبوصة", "ruler.page": "الصفحة {size}", "ruler.unit": "بوصة", "ruler.top": "الهامش العلوي، {v} بوصة", "ruler.bottom": "الهامش السفلي (التذييل)، {v} بوصة", "ruler.inside": "الهامش الداخلي (التجليد)، {v} بوصة", "ruler.outside": "الهامش الخارجي، {v} بوصة", "ruler.hint": "اسحب مقبضًا على المساطر، أو حدّده واستخدم مفاتيح الأسهم، لضبط ذلك الهامش. تتحوّل الهوامش إلى مخصّص." },
+        "ja": { "exp.rectoDescRtl": "ハードカバーの慣習である奇数ページ始まり（右から左へ読む本では左ページ） — 章が偶数ページに来る場合は空白のページが挿入されます。", "trim.customH": "任意のサイズ", "trim.width": "幅", "trim.height": "高さ", "trim.unit": "単位", "trim.use": "このサイズを使う", "trim.storeNote": "「ストア入稿OK？」で、このサイズを印刷できるかをストアごとに確認できます。", "trim.badNumber": "幅と高さを 0 より大きい数値で入力してください。", "trim.badRange": "ページの各辺は {min}～{max} にできます。", "trim.standard": "{trim} は標準の判型の一つなので、その判型を選びました。", "trim.chosen": "{trim} が本の判型になりました。", "ruler.group": "{size} のページのルーラー（インチ）", "ruler.page": "ページ {size}", "ruler.unit": "インチ", "ruler.top": "上の余白、{v} インチ", "ruler.bottom": "下の余白（フッター）、{v} インチ", "ruler.inside": "内側の余白（のど）、{v} インチ", "ruler.outside": "外側の余白、{v} インチ", "ruler.hint": "ルーラーのハンドルをドラッグするか、選択して矢印キーを使うと、その余白を設定できます。余白はカスタムに切り替わります。" },
+        "zh-Hans": { "exp.rectoDescRtl": "精装书的惯例：在奇数页开始（从右向左阅读的书中为左页） — 当章节会落在偶数页时，会插入一个空白页。", "trim.customH": "自定义尺寸", "trim.width": "宽度", "trim.height": "高度", "trim.unit": "单位", "trim.use": "使用此尺寸", "trim.storeNote": "“可以上架了吗？”会逐个商店告诉你是否印刷此尺寸。", "trim.badNumber": "请以大于零的数字输入宽度和高度。", "trim.badRange": "页面每条边可为 {min} 至 {max}。", "trim.standard": "{trim} 是标准开本之一，因此已选择该开本。", "trim.chosen": "{trim} 现在是本书的开本。", "ruler.group": "{size} 页面的标尺（英寸）", "ruler.page": "页面 {size}", "ruler.unit": "英寸", "ruler.top": "上边距，{v} 英寸", "ruler.bottom": "下边距（页脚），{v} 英寸", "ruler.inside": "内侧边距（订口），{v} 英寸", "ruler.outside": "外侧边距，{v} 英寸", "ruler.hint": "拖动标尺上的手柄，或选中后使用方向键，即可设置该边距。边距会切换为自定义。" }
+      };
+      Object.keys(CUSTOMTRIM_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], CUSTOMTRIM_STRINGS[code]); });
+      /* ==== /BEUK:customtrim strings ==== */
       /* ==== BEUK:importbusy strings ==== — the overlay over the page while the Import button's import runs (handleImportFile,
          BEUK:importbusy): its title, the bar's name for a screen reader, Cancel and why Cancel is off while the book is
          written, the toast after a Cancel, and each stage's name (impbusy.pages counts a PDF's pages read of the whole).
@@ -55169,7 +55240,75 @@
         { id: "10x8", label: "10 × 8 in", w: 10, h: 8, group: "square", note: "Landscape — photo & children's books · IngramSpark", kdp: null },
         { id: "11x8.5", label: "11 × 8.5 in", w: 11, h: 8.5, group: "square", note: "Landscape — photo books & portfolios · IngramSpark", kdp: null }
       ];
-      const trimSize = (id) => TRIM_SIZES.find((t) => t.id === (id || state.printTrim)) || TRIM_SIZES.find((t) => t.id === "6x9");
+      const trimSize = (id) => {
+        const k = id || state.printTrim;
+        return TRIM_SIZES.find((t) => t.id === k) || trimCustomOf(k) || TRIM_SIZES.find((t) => t.id === "6x9");
+      };
+      /* ==== BEUK:customtrim ==== The writer's own trim (V, 2026-11-30):
+         any width × height besides the twenty-four. ANY size is taken;
+         the Store-ready check then says, store by store, whether it
+         prints there (standard, inside the store's custom-trim range
+         for the paper, or not). Only a size that cannot be a page at
+         all is refused: not a number, zero or less, or outside
+         TRIM_CUSTOM_MIN_IN–TRIM_CUSTOM_MAX_IN on a side. 2 in is the
+         floor because a narrower page cannot hold Auto margins (the
+         gutter steps to 1.125 in, the outside is 0.5 in) and still set
+         a line of text; 24 in is the ceiling because no print-on-
+         demand store prints a book page that large (the stores' own
+         ranges stop at 8.5 × 11 in; trade art books stop near 18 in).
+         Units: inches, millimetres or centimetres. The stores publish
+         their trims in inches and millimetres, A-sizes are millimetre
+         sizes, and outside the US a book's size is most often given
+         in centimetres (14 × 21 cm). The size is kept as typed, in its
+         own unit, so 148 × 210 mm stays exactly that; every geometry
+         reads it in inches through trimSize().
+         Stored in the book's printTrim as "custom-<w>x<h><unit>"
+         ("custom-148x210mm", "custom-5.3x7.9in"): the field the format
+         already has, a string every loader takes as it stands. A build
+         of the page before this one finds no such trim and falls back
+         to its 6 × 9 in default (trimSize), shows 6 × 9 in, and keeps
+         the string on save until the writer picks another trim. */
+      const TRIM_CUSTOM_UNITS = { in: 1, mm: 25.4, cm: 2.54 };
+      const TRIM_CUSTOM_MIN_IN = 2, TRIM_CUSTOM_MAX_IN = 24;
+      const TRIM_CUSTOM_RE = /^custom-(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)(in|mm|cm)$/;
+      const trimNum = (n) => String(Math.round(n * 1000) / 1000);
+      /* A typed width, height and unit, judged: { ok, id, w, h (inches),
+         standard } or { ok: false, error: "number" | "range" | "unit" }.
+         A size that is one of the twenty-four, to Beuk's trim tolerance
+         (STORE_TRIM_TOL, the store check's own: 148 × 210 mm is A5,
+         210 × 297 mm A4), is that trim's own id. */
+      function trimCustomCheck(w, h, unit) {
+        const per = Object.prototype.hasOwnProperty.call(TRIM_CUSTOM_UNITS, unit) ? TRIM_CUSTOM_UNITS[unit] : 0;
+        if (!per) return { ok: false, error: "unit" };
+        const num = (v) => (typeof v === "number" ? v : typeof v === "string" && /^\s*\d*(?:[.,]\d+)?\s*$/.test(v) && /\d/.test(v) ? Number(v.trim().replace(",", ".")) : NaN);
+        const a = num(w), b = num(h);
+        if (!isFinite(a) || !isFinite(b) || a <= 0 || b <= 0) return { ok: false, error: "number" };
+        const ra = Math.round(a * 1000) / 1000, rb = Math.round(b * 1000) / 1000;
+        const wi = ra / per, hi = rb / per;
+        const inside = (x) => x >= TRIM_CUSTOM_MIN_IN - 1e-9 && x <= TRIM_CUSTOM_MAX_IN + 1e-9;
+        if (ra <= 0 || rb <= 0 || !inside(wi) || !inside(hi)) return { ok: false, error: "range" };
+        const std = TRIM_SIZES.find((x) => Math.abs(x.w - wi) <= STORE_TRIM_TOL && Math.abs(x.h - hi) <= STORE_TRIM_TOL);
+        if (std) return { ok: true, id: std.id, w: std.w, h: std.h, standard: true };
+        return { ok: true, id: "custom-" + trimNum(ra) + "x" + trimNum(rb) + unit, w: wi, h: hi, standard: false };
+      }
+      /* The trim a stored custom id names, or null (not one, or not a
+         page: an out-of-bounds id falls back to 6 × 9 like any unknown). */
+      function trimCustomOf(id) {
+        const m = TRIM_CUSTOM_RE.exec(String(id || ""));
+        if (!m) return null;
+        const per = TRIM_CUSTOM_UNITS[m[3]], uw = Number(m[1]), uh = Number(m[2]);
+        const wi = uw / per, hi = uh / per;
+        const inside = (x) => x >= TRIM_CUSTOM_MIN_IN - 1e-9 && x <= TRIM_CUSTOM_MAX_IN + 1e-9;
+        if (!inside(wi) || !inside(hi)) return null;
+        const label = trimNum(uw) + " × " + trimNum(uh) + " " + m[3] + (m[3] === "in" ? "" : " (" + trimNum(wi) + " × " + trimNum(hi) + " in)");
+        return { id: String(id), label: label, w: wi, h: hi, group: "custom", note: "", kdp: null, custom: { w: uw, h: uh, unit: m[3] } };
+      }
+      /* The bounds, said in a unit (the entry's message). */
+      function trimCustomBounds(unit) {
+        const per = TRIM_CUSTOM_UNITS[unit] || 1;
+        return { min: trimNum(TRIM_CUSTOM_MIN_IN * per) + " " + unit, max: trimNum(TRIM_CUSTOM_MAX_IN * per) + " " + unit };
+      }
+      /* ==== /BEUK:customtrim ==== */
       /* The grouped <optgroup> markup every trim <select> shares —
          the Print Interior View's picker and the wrap calculator's —
          so the groups can never drift apart between surfaces. */
@@ -56448,6 +56587,47 @@
       window.preparePrintPress = preparePrintPress;
       window.printPressReport = printPressReport;
       /* ==== /BEUK:print ==== */
+      /* ==== BEUK:customtrim ==== the entry under the trim grid. The
+         grid shows the book's own size as a chosen trim of its own group
+         while it is the trim; the fields show it, in its unit. */
+      function trimCustomGridHtml() {
+        const tr = trimCustomOf(state.printTrim);
+        if (!tr) return "";
+        return '<div class="trim-group-label" role="presentation">' + esc(t("trim.customH")) + "</div>" +
+          '<button type="button" class="trim-btn active" role="radio" aria-checked="true" data-trim="' + esc(tr.id) + '"><span class="tr-name">' + esc(tr.label) + '</span><span class="tr-sub">' + esc(t("trim.storeNote")) + "</span></button>";
+      }
+      function trimCustomFill() {
+        const wEl = $("trimCustomW"), hEl = $("trimCustomH"), uEl = $("trimCustomUnit"), msg = $("trimCustomMsg");
+        if (!wEl || !hEl || !uEl) return;
+        const tr = trimCustomOf(state.printTrim);
+        const typing = document.activeElement === wEl || document.activeElement === hEl || document.activeElement === uEl;
+        if (tr && !typing) { wEl.value = trimNum(tr.custom.w); hEl.value = trimNum(tr.custom.h); uEl.value = tr.custom.unit; }
+        /* (a message stays while the trim it was about is the trim) */
+        if (msg && msg.getAttribute("data-for") !== String(state.printTrim)) {
+          msg.classList.remove("bad");
+          msg.textContent = tr ? t("trim.storeNote") : "";
+          msg.setAttribute("data-for", String(state.printTrim));
+        }
+      }
+      /* "Use this size": the typed size becomes the book's trim, or the
+         message says why it cannot be a page (the trim stays). */
+      function trimCustomApply() {
+        const wEl = $("trimCustomW"), hEl = $("trimCustomH"), uEl = $("trimCustomUnit"), msg = $("trimCustomMsg");
+        if (!wEl || !hEl || !uEl) return null;
+        const unit = uEl.value;
+        const r = trimCustomCheck(wEl.value, hEl.value, unit);
+        if (msg) msg.classList.toggle("bad", !r.ok);
+        if (!r.ok) {
+          if (msg) { msg.textContent = r.error === "range" ? t("trim.badRange", trimCustomBounds(unit)) : t("trim.badNumber"); msg.setAttribute("data-for", String(state.printTrim)); }
+          return r;
+        }
+        state.printTrim = r.id;
+        renderPrintControls();
+        if (msg) { msg.textContent = r.standard ? t("trim.standard", { trim: trimSize().label }) : t("trim.chosen", { trim: trimSize().label }) + " " + t("trim.storeNote"); msg.setAttribute("data-for", String(state.printTrim)); }
+        if ($("modalPrintView") && $("modalPrintView").classList.contains("open") && piv.model) pivRebuild(true);
+        return r;
+      }
+      /* ==== /BEUK:customtrim ==== */
       function renderPrintControls() {
         const grid = $("trimGrid"); if (!grid) return;
         grid.innerHTML = TRIM_GROUPS.map((g) =>
@@ -56455,11 +56635,12 @@
           TRIM_SIZES.filter((x) => x.group === g).map((t) =>
             '<button type="button" class="trim-btn' + (state.printTrim === t.id ? " active" : "") + '" role="radio" aria-checked="' + (state.printTrim === t.id) + '" data-trim="' + t.id + '"><span class="tr-name">' + t.label + '</span><span class="tr-sub">' + esc(t.note) + "</span></button>"
           ).join("")
-        ).join("");
+        ).join("") + trimCustomGridHtml(); /* BEUK:customtrim */
         grid.querySelectorAll("[data-trim]").forEach((b) => b.addEventListener("click", () => {
           state.printTrim = b.getAttribute("data-trim");
           renderPrintControls();
         }));
+        trimCustomFill(); /* BEUK:customtrim */
         const tr = trimSize();
         const mg = printMargins();
         const note = $("printNote");
@@ -56470,6 +56651,12 @@
           " The print view is a preview for checking the pages and printing them yourself. The file for the printer is <b>Download print-ready PDF</b>: Beuk's server makes it and converts the interior to PDF/X-1a, and calls it PDF/X only when the converted file itself says so.";
         const tg = $("tglRecto");
         if (tg) tg.setAttribute("aria-pressed", String(!!state.printRecto));
+        /* BEUK:customtrim — the recto line names the side the odd pages are on: the left in a right-to-left book */
+        const rdesc = tg && tg.parentElement ? tg.parentElement.querySelector('[data-i18n="exp.rectoDesc"], [data-i18n="exp.rectoDescRtl"]') : null;
+        if (rdesc) {
+          const rk = isRtlLang(bookLang()) ? "exp.rectoDescRtl" : "exp.rectoDesc";
+          if (rdesc.getAttribute("data-i18n") !== rk) { rdesc.setAttribute("data-i18n", rk); rdesc.textContent = t(rk); }
+        }
         const lg = $("tglLargePrint");
         if (lg) lg.setAttribute("aria-pressed", String(!!state.printLargePrint));
         const pbt = $("tglPictureBook");
@@ -56519,10 +56706,14 @@
         $("tglLargePrint").addEventListener("click", () => { state.printLargePrint = !state.printLargePrint; if (state.printLargePrint) state.printPictureBook = false; renderPrintControls(); });
         $("tglPictureBook").addEventListener("click", () => { state.printPictureBook = !printPictureBookOn(); if (state.printPictureBook) state.printLargePrint = false; renderPrintControls(); });
         $("tglBleed").addEventListener("click", () => { state.printBleed = !printBleedOn(); renderPrintControls(); }); /* BEUK:bleed */
-        $("selMarginMode").addEventListener("change", (e) => { state.printMarginMode = e.target.value === "custom" ? "custom" : "auto"; renderPrintControls(); });
-        const marginInput = (id, key) => { const el = $(id); if (!el) return; el.addEventListener("change", () => { const v = parseFloat(el.value); if (isFinite(v)) state.printCustomMargins[key] = Math.min(3, Math.max(0, v)); renderPrintControls(); }); };
+        $("selMarginMode").addEventListener("change", (e) => { state.printMarginMode = e.target.value === "custom" ? "custom" : "auto"; renderPrintControls(); pivRulersFollow(); });
+        const marginInput = (id, key) => { const el = $(id); if (!el) return; el.addEventListener("change", () => { const v = parseFloat(el.value); if (isFinite(v)) state.printCustomMargins[key] = Math.min(3, Math.max(0, v)); renderPrintControls(); pivRulersFollow(); }); };
         marginInput("pmIn", "inside"); marginInput("pmOut", "outside"); marginInput("pmTop", "top"); marginInput("pmBottom", "bottom");
-        $("btnMarginReset").addEventListener("click", () => { state.printMarginMode = "auto"; renderPrintControls(); });
+        /* BEUK:customtrim — the writer's own size: the button, or Enter in a field */
+        const tcb = $("btnTrimCustom");
+        if (tcb) tcb.addEventListener("click", () => { trimCustomApply(); });
+        ["trimCustomW", "trimCustomH"].forEach((id) => { const el = $(id); if (el) el.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); trimCustomApply(); } }); });
+        $("btnMarginReset").addEventListener("click", () => { state.printMarginMode = "auto"; renderPrintControls(); pivRulersFollow(); });
         $("selHeadContent").addEventListener("change", (e) => { state.printHeadContent = e.target.value; renderPrintControls(); });
         $("selHeadPlace").addEventListener("change", (e) => { state.printHeadPlace = e.target.value; renderPrintControls(); });
         $("selFolio").addEventListener("change", (e) => { state.printFolio = e.target.value; renderPrintControls(); });
@@ -56662,13 +56853,30 @@
           right: 2 * s + 1 <= P ? model.pages[2 * s] : null
         };
       }
-      /* BEUK:across — a spread whose verso is an across chapter's plate leaf,
-         in a right-to-left book: drawn mirrored (renderPrintView). NOTE: the
-         queued fix that mirrors every RTL spread in the preview must remove
-         this across-only mirror, or the across spread is mirrored twice. */
-      function pivAcrossMirrored(pr) {
-        return !!(pr.left && pr.right && !pr.left.blank && pr.left.col === 0 && pr.right.section === pr.left.section &&
-          printIsAcross(pr.left.section) && isRtlLang(bookLang()));
+      /* BEUK:customtrim (the rulers, 2026-11-30) — a right-to-left book's
+         spreads are drawn as they print: mirrored, its recto (the odd page)
+         on the LEFT with its gutter on its right edge. The print file binds
+         that way: in a dir="rtl" document Chromium makes the first page a
+         :left page (measured 2026-11-30 on Chromium 1228: a three-page
+         dir="rtl" PDF ran LEFT, RIGHT, LEFT), so its @page :left rule puts
+         the inside margin on page 1's right edge. Until then only an across
+         spread was mirrored (BEUK:across, which this replaces: the across
+         spread is now mirrored once, with every other); the guides and the
+         rulers showed a right-to-left book's gutter on the wrong edge. */
+      function pivMirrored() { return isRtlLang(bookLang()); }
+      /* The view's Previous / Next follow the drawn direction too: in a right-to-left book Next sits on the left, its
+         chevron pointing left (the CSS turns both chevrons in a dir="rtl" nav). The counter keeps the interface's own
+         direction. A left-to-right book's nav is as it was. */
+      function pivNavDir(mirror) {
+        const next = $("btnPivNext"), nav = next && next.parentElement, counter = $("pivCounter");
+        if (!nav) return;
+        if (mirror) {
+          nav.setAttribute("dir", "rtl");
+          if (counter) counter.setAttribute("dir", document.documentElement.getAttribute("dir") === "rtl" ? "rtl" : "ltr");
+        } else {
+          nav.removeAttribute("dir");
+          if (counter) counter.removeAttribute("dir");
+        }
       }
       /* BEUK:across — the halves the view shows are print's own: bake any
          across chapter's that are not yet (printAcrossHalves, into the press
@@ -56895,7 +57103,8 @@
         const g = model ? model.g : pivGeometry();
         $("pivSub").textContent = (state.meta.title || t("misc.untitledBook")) + " · " + g.trim.label + " trim" + (state.printLargePrint ? " · " + t("print.lpTag") : printPictureBookOn() ? " · " + t("print.pbTag") : "") + (printBleedOn() ? " · " + t("print.bleedTag") : "") + " · " + t("piv.pages", { n: model ? model.pages.length : 0 });
         const ts = $("pivTrim");
-        ts.innerHTML = trimOptionsHtml();
+        const own = trimCustomOf(state.printTrim); /* BEUK:customtrim — the book's own size, chosen, in the list too */
+        ts.innerHTML = trimOptionsHtml() + (own ? '<optgroup label="' + esc(t("trim.customH")) + '"><option value="' + esc(own.id) + '">' + esc(own.label) + "</option></optgroup>" : "");
         ts.value = state.printTrim;
         const js = $("pivJump");
         if (model) {
@@ -56923,6 +57132,7 @@
         box.style.display = empty ? "none" : "";
         spreadEl.innerHTML = "";
         if (empty) {
+          pivRulersClear(); /* BEUK:customtrim */
           $("pivCounter").textContent = "";
           $("btnPivPrev").disabled = true;
           $("btnPivNext").disabled = true;
@@ -56933,30 +57143,34 @@
         const stacked = pivStacked();
         spreadEl.classList.toggle("stacked", stacked);
         spreadEl.style.gap = stacked && pr.left && pr.right ? PIV_STACK_GAP + "px" : "0px";
-        /* BEUK:across — an across chapter's spread in a right-to-left book is
-           drawn as it prints: its plate (the verso) on the right, the opening
-           on the left, so the two halves meet at the spine. (Every other spread
-           is laid out as before. A fix mirroring every RTL spread must remove
-           this, or the across spread is mirrored twice.) */
-        const mirror = pivAcrossMirrored(pr);
+        /* A right-to-left book's spreads are drawn as they print (pivMirrored:
+           BEUK:customtrim): the recto on the left, the verso on the right, so
+           an across chapter's two halves meet at the spine too. Stacked at
+           phone width the pages keep their reading order. */
+        const mirror = pivMirrored();
+        pivNavDir(mirror);
         const pa = mirror && !stacked ? pr.right : pr.left, pb = mirror && !stacked ? pr.left : pr.right;
         const sideOf = (p) => (p === pr.left) !== mirror ? "left" : "right";
-        if (pa) spreadEl.appendChild(pivPageEl(pa, sideOf(pa), model));
+        const shownEls = []; /* BEUK:customtrim — the pages drawn, with their sides, for the rulers */
+        if (pa) { const el = pivPageEl(pa, sideOf(pa), model); spreadEl.appendChild(el); shownEls.push({ page: pa, side: sideOf(pa), el: el }); }
         if (pr.left && pr.right && !stacked) {
           const sp = document.createElement("div");
           sp.className = "piv-spine";
           sp.style.height = (model.g.pageH + 2 * (model.g.bleedPx || 0)) + "px";
           spreadEl.appendChild(sp);
         }
-        if (pb) spreadEl.appendChild(pivPageEl(pb, sideOf(pb), model));
+        if (pb) { const el = pivPageEl(pb, sideOf(pb), model); spreadEl.appendChild(el); shownEls.push({ page: pb, side: sideOf(pb), el: el }); }
         const g = model.g;
         const shown = (pr.left ? 1 : 0) + (pr.right ? 1 : 0);
         let contentW, contentH;
         const bpx = g.bleedPx || 0; /* BEUK:bleed — each page is drawn trim + bleed */
         if (stacked) { contentW = g.pageW + bpx; contentH = (g.pageH + 2 * bpx) * shown + (shown === 2 ? PIV_STACK_GAP : 0); }
         else { contentW = (g.pageW + bpx) * shown + (shown === 2 ? PIV_SPINE : 0); contentH = g.pageH + 2 * bpx; }
-        const availW = Math.max(160, stage.clientWidth - 28);
-        const availH = Math.max(160, stage.clientHeight - 44);
+        /* BEUK:customtrim — the rulers (with the guides) take a strip above
+           and beside the spread: the spread moves in by it */
+        const rul = piv.guides ? { x: PIV_RULER, y: PIV_RULER + PIV_RULER_CAP } : { x: 0, y: 0 };
+        const availW = Math.max(160, stage.clientWidth - 28 - rul.x);
+        const availH = Math.max(160, stage.clientHeight - 44 - rul.y);
         let scale = piv.zoom === "actual" ? 1 : Math.min(availW / contentW, availH / contentH);
         /* Stacked at phone width, fit means fit the column's width and
            let the stage scroll down the pages — a whole-spread fit
@@ -56965,8 +57179,10 @@
         if (stacked) scale = Math.min(1, availW / contentW);
         scale = Math.max(0.05, scale);
         spreadEl.style.transform = "scale(" + scale + ")";
-        box.style.width = (contentW * scale) + "px";
-        box.style.height = (contentH * scale) + "px";
+        spreadEl.style.left = rul.x + "px"; spreadEl.style.top = rul.y + "px";
+        box.style.width = (contentW * scale + rul.x) + "px";
+        box.style.height = (contentH * scale + rul.y) + "px";
+        pivRulersRender(shownEls, stacked, scale, rul); /* BEUK:customtrim */
         const first = pr.left || pr.right, last = pr.right || pr.left;
         $("pivCounter").textContent = t("piv.spreadOf", { a: piv.spread + 1, b: model.spreads }) + " · " +
           (pr.left && pr.right ? t("piv.pagesRange", { a: first.n, b: last.n }) : t("piv.pageOne", { n: first.n }));
@@ -57062,12 +57278,12 @@
       /* The keys a reader of printed books expects, while this view is the
          top dialog: → PageDown Space the next spread, ← PageUp Shift+Space
          the previous, Home the first, End the last. The arrows follow the
-         direction the spreads are DRAWN in, in every book: this view draws a
-         right-to-left book's spreads left to right too (#pivSpread is
-         dir="ltr"; only an across spread is mirrored), so → is the next spread
-         there as well (coordinator's ruling, 2026-11-28). When the view draws
-         right-to-left spreads right to left, the arrows must turn with it.
-         Nothing is done while
+         direction the spreads are DRAWN in, in every book (coordinator's
+         ruling, 2026-11-28). Since 2026-11-30 (BEUK:customtrim, pivMirrored)
+         this view draws a right-to-left book's spreads right to left, as they
+         print, so the arrows turn with it there: ← is the next spread, → the
+         previous. PageDown, PageUp, Space, Home and End are the same in every
+         book. Nothing is done while
          a field has the focus (the trim, the jump box, the notes choice:
          their own arrows), while a dialog or anything focused outside this
          view is above it, with Ctrl/Alt/Meta held, or while composing; Space
@@ -57090,11 +57306,11 @@
         if (st && (st.scrollWidth > st.clientWidth + 1 || st.scrollHeight > st.clientHeight + 1)) return;
         let to = null;
         if (e.key === " " || e.key === "Spacebar") {
-          if (at && at.closest && at.closest("button, a[href], summary, [role='button'], [role='switch']")) return;
+          if (at && at.closest && at.closest("button, a[href], summary, [role='button'], [role='switch'], [role='slider']")) return; /* (a ruler's handle: BEUK:customtrim) */
           to = piv.spread + (e.shiftKey ? -1 : 1);
         } else if (e.shiftKey) return;
-        else if (e.key === "ArrowRight") to = piv.spread + 1;
-        else if (e.key === "ArrowLeft") to = piv.spread - 1;
+        else if (e.key === "ArrowRight") to = piv.spread + (pivMirrored() ? -1 : 1);
+        else if (e.key === "ArrowLeft") to = piv.spread + (pivMirrored() ? 1 : -1);
         else if (e.key === "PageDown") to = piv.spread + 1;
         else if (e.key === "PageUp") to = piv.spread - 1;
         else if (e.key === "Home") to = 0;
@@ -57104,6 +57320,308 @@
         pivTurnTo(to);
       }
       /* ==== /BEUK:proofkeys ==== */
+      /* ==== BEUK:customtrim — the page rulers (V, 2026-11-30) ====
+         Word's page rulers, on the Print Interior View: a ruler above the
+         page and one beside it, in inches (the unit the margin fields and
+         the stores' margin rules are in), each running the page's own
+         width or height, with four handles — top, bottom (foot), inside
+         (gutter) and outside. They follow the trim, a custom one too, and
+         are drawn with the guides (the Guides switch hides both).
+         The ruled page is the recto of a two-page spread, else the page
+         shown (stacked at phone width: the first page); inside is that
+         page's binding edge, as the view draws it (pivPageEl's side: a
+         page drawn on the left of its spread binds on its right edge), so
+         a verso's and a right-to-left book's gutter (pivMirrored) are on
+         the edge they print on.
+         A handle sets exactly what the margin fields set: Custom margins
+         (from Auto, the four margins shown become the custom four, so
+         nothing the writer did not move moves), the value clamped to the
+         field's own min and max and snapped to its step; the fields show
+         it as it moves. A handle also stops where the text area would be
+         narrower than PIV_RULER_MIN_TEXT, so two handles never cross.
+         Dragging (pointer events: mouse, pen and touch) moves the handle,
+         the margin guides and the fields live and sets the margin on
+         release, when the pages are laid out again. The keys: the arrows
+         along the ruler move the handle the way they point; across it,
+         ↑ and → widen the margin and ↓ and ← narrow it (a slider's own
+         keys); PageUp / PageDown ten steps; Home / End the field's min and
+         max. Each handle is a focusable slider named for its margin and
+         value. The rulers are this view's DOM only: buildPrintHtml never
+         hears of them. */
+      const PIV_RULER = 22;     /* px: a ruler's thickness */
+      const PIV_RULER_CAP = 18; /* px: the page-size line above the top ruler */
+      const PIV_RULER_MIN_TEXT = 0.5; /* in: the narrowest text area a drag leaves */
+      const PIV_RULER_FIELDS = { top: "pmTop", bottom: "pmBottom", inside: "pmIn", outside: "pmOut" };
+      /* The page the rulers measure: the recto of two side by side, else the first shown. */
+      function pivRulerRef(shownEls, stacked) {
+        if (!shownEls.length) return null;
+        if (stacked) return shownEls[0];
+        return shownEls.find((x) => x.page.n % 2 === 1) || shownEls[0];
+      }
+      /* A margin field's own limits (its min, max and step attributes; the
+         markup's values when the field is not on the page). */
+      function pivRulerLimits(key) {
+        const el = $(PIV_RULER_FIELDS[key]);
+        const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+        return { min: num(el && el.getAttribute("min"), 0), max: num(el && el.getAttribute("max"), 3), step: num(el && el.getAttribute("step"), 0.025) };
+      }
+      /* A value for `key`, clamped to its field and to the text area left by
+         the margin opposite it, and snapped to the field's step. */
+      function pivRulerClamp(key, v, mg, tr, keep) {
+        const L = pivRulerLimits(key);
+        const opposite = { top: "bottom", bottom: "top", inside: "outside", outside: "inside" }[key];
+        const span = key === "top" || key === "bottom" ? tr.h : tr.w;
+        /* (a margin typed past the ceiling, `keep`, stays where it is: the handle can narrow it, never widen it, and
+           never jumps it down to the ceiling — the fields take such values as typed, so the handle does not undo them) */
+        const hi = Math.max(L.min, Math.min(L.max, Math.max(span - mg[opposite] - PIV_RULER_MIN_TEXT, keep == null ? mg[key] : keep)));
+        let x = Math.round(v / L.step) * L.step;
+        if (x > hi) x = Math.floor(hi / L.step + 1e-9) * L.step;
+        if (x < L.min) x = L.min;
+        return Number(x.toFixed(4));
+      }
+      /* Where a margin's edge lies on the ruled page, in inches from the
+         trim's left (inside, outside) or top (top, bottom). */
+      function pivRulerAt(key, mg, tr, insideAtRight) {
+        if (key === "top") return mg.top;
+        if (key === "bottom") return tr.h - mg.bottom;
+        if (key === "inside") return insideAtRight ? tr.w - mg.inside : mg.inside;
+        return insideAtRight ? mg.outside : tr.w - mg.outside;
+      }
+      /* The margin a handle at `pos` inches stands for (pivRulerAt, the other way). */
+      function pivRulerValue(key, pos, tr, insideAtRight) {
+        if (key === "top") return pos;
+        if (key === "bottom") return tr.h - pos;
+        if (key === "inside") return insideAtRight ? tr.w - pos : pos;
+        return insideAtRight ? pos : tr.w - pos;
+      }
+      function pivRulerLabel(key, v) { return t("ruler." + key, { v: trimNum(v) }); }
+      function pivRulersClear() {
+        const box = $("pivBox");
+        const old = box && box.querySelector(":scope > .piv-rulers");
+        if (old) old.remove();
+        piv.rulers = null;
+      }
+      function pivRulersRender(shownEls, stacked, scale, rul) {
+        const box = $("pivBox"); if (!box) return;
+        const had = document.activeElement && document.activeElement.getAttribute && box.contains(document.activeElement) ? document.activeElement.getAttribute("data-margin") : null;
+        pivRulersClear();
+        const hint = $("pivRulerHint"); if (hint) hint.hidden = !piv.guides;
+        const ref = piv.guides ? pivRulerRef(shownEls, stacked) : null;
+        if (!ref || !piv.model) return;
+        const g = piv.model.g, tr = g.trim, bpx = g.bleedPx || 0;
+        const mg = { top: g.mg.top, bottom: g.mg.bottom, inside: g.mg.inside, outside: g.mg.outside };
+        const insideAtRight = ref.side === "left";
+        const ppi = PIV_PX * scale;
+        const x0 = rul.x + (ref.el.offsetLeft + (bpx && ref.side === "left" ? bpx : 0)) * scale;
+        const y0 = rul.y + (ref.el.offsetTop + bpx) * scale;
+        const wrap = document.createElement("div");
+        wrap.className = "piv-rulers";
+        wrap.dir = "ltr";
+        wrap.setAttribute("role", "group");
+        wrap.setAttribute("aria-label", t("ruler.group", { size: tr.label }));
+        const part = (cls, css) => { const d = document.createElement("div"); d.className = cls; Object.keys(css).forEach((k) => { d.style[k] = css[k]; }); wrap.appendChild(d); return d; };
+        const cap = part("piv-ruler-cap", { left: x0 + "px", top: (y0 - PIV_RULER - PIV_RULER_CAP) + "px", height: PIV_RULER_CAP + "px" });
+        cap.textContent = t("ruler.page", { size: tr.label });
+        const corner = part("piv-ruler-unit", { left: (rul.x - PIV_RULER) + "px", top: (y0 - PIV_RULER) + "px", width: PIV_RULER + "px", height: PIV_RULER + "px" });
+        corner.textContent = t("ruler.unit");
+        corner.setAttribute("aria-hidden", "true");
+        const hr = part("piv-ruler piv-ruler-h", { left: x0 + "px", top: (y0 - PIV_RULER) + "px", width: (tr.w * ppi) + "px", height: PIV_RULER + "px" });
+        const vr = part("piv-ruler piv-ruler-v", { left: (rul.x - PIV_RULER) + "px", top: y0 + "px", width: PIV_RULER + "px", height: (tr.h * ppi) + "px" });
+        hr.setAttribute("aria-hidden", "true"); vr.setAttribute("aria-hidden", "true");
+        /* ticks every quarter inch, numbered every inch; a right-to-left
+           book's top ruler counts from its right edge, where its lines start */
+        const rtl = pivMirrored();
+        const ticks = (el, len, across) => {
+          const quarters = Math.floor(len * 4 + 1e-6);
+          for (let q = 1; q <= quarters; q++) {
+            const at = q / 4;
+            if (at > len - 1e-6) break; /* (the end is the size label's) */
+            const tk = document.createElement("span");
+            tk.className = "piv-tick" + (q % 4 === 0 ? " piv-tick-in" : q % 2 === 0 ? " piv-tick-half" : "");
+            const px = (across && rtl ? len - at : at) * ppi;
+            if (across) tk.style.left = px + "px"; else tk.style.top = px + "px";
+            el.appendChild(tk);
+            if (q % 4 === 0) {
+              const nm = document.createElement("span");
+              nm.className = "piv-tick-num";
+              nm.textContent = String(q / 4);
+              if (across) nm.style.left = px + "px"; else nm.style.top = px + "px";
+              el.appendChild(nm);
+            }
+          }
+          const end = document.createElement("span"); /* the page's own size at the ruler's end */
+          end.className = "piv-tick-num piv-tick-end";
+          end.textContent = trimNum(len);
+          if (across) { end.style.left = (rtl ? 2 : len * ppi - 2) + "px"; end.style.transform = rtl ? "none" : "translateX(-100%)"; }
+          else { end.style.top = (len * ppi - 1) + "px"; end.style.transform = "translateY(-100%)"; }
+          el.appendChild(end);
+        };
+        ticks(hr, tr.w, true);
+        ticks(vr, tr.h, false);
+        /* the margins, shaded on each ruler */
+        const zones = {
+          h1: document.createElement("span"), h2: document.createElement("span"), v1: document.createElement("span"), v2: document.createElement("span")
+        };
+        Object.keys(zones).forEach((k) => { zones[k].className = "piv-rzone"; (k.charAt(0) === "h" ? hr : vr).appendChild(zones[k]); });
+        const handles = {};
+        ["top", "bottom", "inside", "outside"].forEach((key) => {
+          const across = key === "inside" || key === "outside";
+          const h = document.createElement("div");
+          h.className = "piv-rhandle " + (across ? "piv-rhandle-h" : "piv-rhandle-v");
+          h.setAttribute("role", "slider");
+          h.setAttribute("tabindex", "0");
+          h.setAttribute("data-margin", key);
+          h.setAttribute("aria-orientation", across ? "horizontal" : "vertical");
+          const L = pivRulerLimits(key);
+          h.setAttribute("aria-valuemin", String(L.min));
+          h.setAttribute("aria-valuemax", String(L.max));
+          wrap.appendChild(h);
+          handles[key] = h;
+          h.addEventListener("keydown", (e) => pivRulerKey(e, key));
+          h.addEventListener("pointerdown", (e) => pivRulerDown(e, key));
+          h.addEventListener("pointermove", (e) => pivRulerMove(e, key));
+          h.addEventListener("pointerup", (e) => pivRulerUp(e, key));
+          h.addEventListener("pointercancel", () => pivRulerCancel());
+        });
+        box.appendChild(wrap);
+        piv.rulers = { ref, shownEls, tr, mg, insideAtRight, ppi, x0, y0, vx: rul.x - PIV_RULER, handles, zones, drag: null, timer: null };
+        pivRulersPlace();
+        if (had && handles[had]) { try { handles[had].focus({ preventScroll: true }); } catch (e) { /* not focusable here */ } }
+      }
+      /* The handles, the shading and the guides at the rulers' margins (mg). */
+      function pivRulersPlace() {
+        const R = piv.rulers; if (!R) return;
+        const { tr, mg, ppi, x0, y0, insideAtRight } = R;
+        ["top", "bottom", "inside", "outside"].forEach((key) => {
+          const h = R.handles[key], at = pivRulerAt(key, mg, tr, insideAtRight) * ppi;
+          if (key === "inside" || key === "outside") { h.style.left = (x0 + at) + "px"; h.style.top = (y0 - PIV_RULER) + "px"; }
+          else { h.style.left = R.vx + "px"; h.style.top = (y0 + at) + "px"; }
+          h.setAttribute("aria-valuenow", String(mg[key]));
+          h.setAttribute("aria-valuetext", trimNum(mg[key]) + " " + t("ruler.unit"));
+          h.setAttribute("aria-label", pivRulerLabel(key, mg[key]));
+        });
+        const left = insideAtRight ? mg.outside : mg.inside, right = insideAtRight ? mg.inside : mg.outside;
+        const z = R.zones;
+        z.h1.style.left = "0px"; z.h1.style.width = (left * ppi) + "px";
+        z.h2.style.left = ((tr.w - right) * ppi) + "px"; z.h2.style.width = (right * ppi) + "px";
+        z.v1.style.top = "0px"; z.v1.style.height = (mg.top * ppi) + "px";
+        z.v2.style.top = ((tr.h - mg.bottom) * ppi) + "px"; z.v2.style.height = (mg.bottom * ppi) + "px";
+        /* the margin guides of the pages shown move with them */
+        R.shownEls.forEach((s) => {
+          const mb = s.el.querySelector(".piv-guide-margin"), gt = s.el.querySelector(".piv-guide-gutter");
+          const ml = s.side === "left" ? mg.outside : mg.inside, mr = s.side === "left" ? mg.inside : mg.outside;
+          if (mb) { mb.style.left = (ml * PIV_PX) + "px"; mb.style.right = (mr * PIV_PX) + "px"; mb.style.top = (mg.top * PIV_PX) + "px"; mb.style.bottom = (mg.bottom * PIV_PX) + "px"; }
+          if (gt) gt.style.width = (mg.inside * PIV_PX) + "px";
+        });
+      }
+      /* A margin moved (not yet set): the rulers, the guides and the fields show it. */
+      function pivRulerPreview(key, v) {
+        const R = piv.rulers; if (!R) return;
+        R.mg[key] = v;
+        pivRulersPlace();
+        const f = $(PIV_RULER_FIELDS[key]);
+        if (f) f.value = v;
+      }
+      /* A margin set: exactly what typing it in its field sets (initPrint's
+         marginInput), Custom first when the margins were Auto, the four
+         margins shown taken as the custom four. */
+      function pivRulerSet(key, v) {
+        if (state.printMarginMode !== "custom") {
+          const shown = printMargins();
+          state.printCustomMargins = { inside: shown.inside, outside: shown.outside, top: shown.top, bottom: shown.bottom };
+          state.printMarginMode = "custom";
+        }
+        if (!state.printCustomMargins) state.printCustomMargins = {};
+        state.printCustomMargins[key] = Math.min(3, Math.max(0, v));
+        renderPrintControls();
+      }
+      function pivRulerPos(e, key) {
+        const R = piv.rulers;
+        const host = R.ref.el.querySelector(":scope > .piv-trimbox") || R.ref.el;
+        const r = host.getBoundingClientRect();
+        const across = key === "inside" || key === "outside";
+        const perIn = (across ? r.width / R.tr.w : r.height / R.tr.h) || 1;
+        return across ? (e.clientX - r.left) / perIn : (e.clientY - r.top) / perIn;
+      }
+      /* A drag moves the margin by the pointer's movement only: where on the handle it was taken (its hit area reaches
+         well past the margin's line) is kept as an offset, and nothing moves, nothing is written and Auto stays Auto
+         until the pointer has gone PIV_RULER_SLOP px along the ruler — a click or a tap on a handle only focuses it. */
+      const PIV_RULER_SLOP = 3;
+      function pivRulerDown(e, key) {
+        const R = piv.rulers; if (!R || (e.pointerType === "mouse" && e.button !== 0)) return;
+        e.preventDefault();
+        const h = R.handles[key];
+        try { h.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+        try { h.focus({ preventScroll: true }); } catch (err) { /* not focusable here */ }
+        const across = key === "inside" || key === "outside";
+        R.drag = { key, id: e.pointerId, from: Object.assign({}, R.mg), at: across ? e.clientX : e.clientY, moved: false,
+          offset: pivRulerPos(e, key) - pivRulerAt(key, R.mg, R.tr, R.insideAtRight) };
+        h.classList.add("dragging");
+      }
+      /* The margin the pointer now means, or null while it has not moved past the slop. */
+      function pivRulerDragValue(e, key) {
+        const R = piv.rulers, d = R.drag;
+        const across = key === "inside" || key === "outside";
+        if (!d.moved && Math.abs((across ? e.clientX : e.clientY) - d.at) <= PIV_RULER_SLOP) return null;
+        d.moved = true;
+        return pivRulerClamp(key, pivRulerValue(key, pivRulerPos(e, key) - d.offset, R.tr, R.insideAtRight), R.mg, R.tr, d.from[key]);
+      }
+      function pivRulerMove(e, key) {
+        const R = piv.rulers; if (!R || !R.drag || R.drag.key !== key || R.drag.id !== e.pointerId) return;
+        e.preventDefault();
+        const v = pivRulerDragValue(e, key);
+        if (v != null) pivRulerPreview(key, v);
+      }
+      function pivRulerUp(e, key) {
+        const R = piv.rulers; if (!R || !R.drag || R.drag.key !== key || R.drag.id !== e.pointerId) return;
+        e.preventDefault();
+        const v = pivRulerDragValue(e, key);
+        R.drag = null;
+        R.handles[key].classList.remove("dragging");
+        if (v == null) return; /* a click or a tap: the focus, nothing else */
+        pivRulerSet(key, v);
+        pivRebuild(true);
+      }
+      function pivRulerCancel() {
+        const R = piv.rulers; if (!R || !R.drag) return;
+        R.mg = R.drag.from; R.drag = null;
+        renderPrintControls();
+        renderPrintView();
+      }
+      function pivRulerKey(e, key) {
+        const R = piv.rulers; if (!R || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        const across = key === "inside" || key === "outside";
+        const L = pivRulerLimits(key);
+        const cur = R.mg[key];
+        let v = null;
+        /* along the ruler: the handle goes where the arrow points */
+        const along = across ? { ArrowRight: 1, ArrowLeft: -1 } : { ArrowDown: 1, ArrowUp: -1 };
+        /* across it: a slider's own keys, ↑ → wider */
+        const wider = across ? { ArrowUp: 1, ArrowDown: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
+        if (Object.prototype.hasOwnProperty.call(along, e.key)) {
+          const pos = pivRulerAt(key, R.mg, R.tr, R.insideAtRight) + along[e.key] * L.step;
+          v = pivRulerValue(key, pos, R.tr, R.insideAtRight);
+        } else if (Object.prototype.hasOwnProperty.call(wider, e.key)) v = cur + wider[e.key] * L.step;
+        else if (e.key === "PageUp") v = cur + 10 * L.step;
+        else if (e.key === "PageDown") v = cur - 10 * L.step;
+        else if (e.key === "Home") v = L.min;
+        else if (e.key === "End") v = L.max;
+        else return;
+        e.preventDefault();
+        v = pivRulerClamp(key, v, R.mg, R.tr);
+        pivRulerPreview(key, v);
+        pivRulerSet(key, v);
+        /* the pages are laid out again once the keys rest */
+        clearTimeout(R.timer);
+        R.timer = setTimeout(() => { if (piv.rulers === R && $("modalPrintView").classList.contains("open")) pivRebuild(true); }, 300);
+      }
+      /* A margin typed, its mode chosen or reset, a trim chosen, while the
+         view is open: the pages and the rulers follow. */
+      function pivRulersFollow() {
+        const v = $("modalPrintView");
+        if (v && v.classList.contains("open") && piv.model) pivRebuild(true);
+      }
+      /* ==== /BEUK:customtrim rulers ==== */
       function initPrintView() {
         /* Library pictures ride in the book as data URIs; warm them
            before the first measure so a scene image's height is final
@@ -60168,7 +60686,7 @@
         const f = a.facts;
         const factsLine = esc(t("preflight.checkedLine", { trim: f.trim.label, pages: fmtNum(f.pages), gutter: String(Math.round(f.mg.inside * 1000) / 1000) })) + " " +
           esc(t("preflight.fontsLine", { body: f.bodyFont, head: f.headFont })) +
-          (f.trim.kdp ? "" : " " + esc(t("preflight.kdpTrimNote"))) +
+          (f.trim.kdp ? "" : " " + esc(f.trim.custom ? t("trim.storeNote") : t("preflight.kdpTrimNote"))) + /* BEUK:customtrim — the writer's own size: the store check says */
           (f.largePrint ? " " + esc(t("print.lpTag")) + "." : "");
         if (!a.findings.length) {
           box.innerHTML = '<div class="a11y-clean"><i data-lucide="clipboard-check"></i><span><b>' + esc(t("preflight.clean")) + ".</b> " + esc(t("preflight.cleanSub")) + "<br/>" + factsLine + "<br/>" + esc(t("preflight.pdfxNote")) + "</span></div>";
@@ -60217,7 +60735,9 @@
             /* Fonts embedded, images ≥ 300 DPI, "PDF/X-1a is preferred", spine text 0.0625 in clearance, even page rounding. */
             "https://kdp.amazon.com/en_US/help/topic/G202145060",
             /* Barcode: suggested 2 × 1.2 in, minimum 1.4 × 0.8 in, at least 0.25 in from spine and trim. */
-            "https://kdp.amazon.com/en_US/help/topic/G5HDYGP4BXLX4RUW"
+            "https://kdp.amazon.com/en_US/help/topic/G5HDYGP4BXLX4RUW",
+            /* Set Trim Size, Bleed, and Margins: paperback custom trim size (BEUK:customtrim, read 2026-11-30). */
+            "https://kdp.amazon.com/en_US/help/topic/G201834180"
           ],
           /* Spine factor in inches per page — G201953020: "White paper: page count x 0.002252"", "Cream paper: page count x 0.0025"",
              "Premium Color paper: page count x 0.002347"", "Standard Color paper: page count x 0.002252"". Groundwood: no factor
@@ -60237,7 +60757,14 @@
                 ...[[8.5, 8.5], [8.5, 11]].map((d) => ({ w: d[0], h: d[1],
                   pages: { bw_white: [24, 590], bw_cream: [24, 550], bw_groundwood: [24, 578], std_color: [72, 600], premium_color: [24, 590] } })),
                 { w: 8.27, h: 11.69, pages: { bw_white: [24, 780], bw_cream: [24, 730], bw_groundwood: [24, 764], std_color: null, premium_color: [24, 590] } }
-              ]
+              ],
+              /* G201834180, "Set Trim Size, Bleed, and Margins": "For paperbacks, you can also enter your own custom trim
+                 size. Width must be within 4"-8.5" (10.16-21.59 cm). Height must be within 6"-11.69" (15.24-29.69 cm)."
+                 The page sets no condition by ink, paper or page count, so the range stands for every paperback ink; it
+                 says nothing of hardcover, so hardcover has no custom range (BEUK:customtrim, 2026-11-30). A custom size
+                 inside it passes the trim row; its page count stays "not checked" (no page range is published for it). */
+              custom: { bw_white: { w: [4, 8.5], h: [6, 11.69] }, bw_cream: { w: [4, 8.5], h: [6, 11.69] }, bw_groundwood: { w: [4, 8.5], h: [6, 11.69] },
+                std_color: { w: [4, 8.5], h: [6, 11.69] }, premium_color: { w: [4, 8.5], h: [6, 11.69] } }
             },
             /* GVBQ3CMEQW3W2VL6: hardcover 5.5×8.5, 6×9, 6.14×9.21, 7×10, 8.25×11; 75–550 pages for black ink on white or cream
                and premium colour on white; groundwood and standard colour "not available". */
@@ -75870,12 +76397,13 @@
               return scVerdict(ok && a.verdict === "notReady", rows.length + " low-resolution row(s), DPI " + places.map((p) => Math.round(p.dpi)).join("/") + ", verdict " + a.verdict);
             });
           } },
-        { id: "store.trim.unsupported-fails", feature: "print", name: "Store-ready: a trim KDP does not print (8 × 8 in) fails with a one-click switch to the nearest KDP trim; IngramSpark accepts the same trim",
+        { id: "store.trim.unsupported-fails", feature: "print", name: "Store-ready: a trim KDP does not print (11 × 8.5 in: neither listed nor inside its 4–8.5 × 6–11.69 in custom range) fails with a one-click switch to the nearest KDP trim; IngramSpark prints the same trim on premium colour",
           run() {
             return storeOnSample(() => {
-              state.printTrim = "8x8";
+              /* (8 × 8 in was the example until 2026-11-30: it is inside KDP's paperback custom trim range, G201834180) */
+              state.printTrim = "11x8.5";
               const k = storeAudit({ store: "kdp", binding: "paperback", ink: "bw_white" }).groups.interior.find((r) => r.id === "trim");
-              const i = storeAudit({ store: "ingramspark", binding: "paperback", ink: "bw_white" }).groups.interior.find((r) => r.id === "trim");
+              const i = storeAudit({ store: "ingramspark", binding: "paperback", ink: "premium_color" }).groups.interior.find((r) => r.id === "trim");
               const ok = k.status === "fail" && k.action && k.action.kind === "trim" && TRIM_SIZES.some((x) => x.id === k.action.trim && x.kdp) && i.status === "pass";
               return scVerdict(ok, "KDP " + k.status + " → " + (k.action ? k.action.trim : "no action") + "; IngramSpark " + i.status);
             });
@@ -83020,6 +83548,458 @@
           return scVerdict(rows.every((r) => r[1]), rows.map((r) => r[0] + " " + (r[1] ? "ends the full window" : "left it on")).join("; "));
         } });
       /* ==== /BEUK:fullscreen ==== */
+      /* ==== BEUK:customtrim checks ==== the writer's own trim size and the page rulers (2026-11-30) */
+      const ctTick = (ms) => new Promise((r) => setTimeout(r, ms || 30));
+      /* A book with enough words for a few spreads, on the desk (custom margins 0.625 / 0.5 / 0.6 / 0.75 when `custom`). */
+      function ctFixture(lang, custom) {
+        applyBookDoc(buildEmptyBook());
+        state.meta.title = "Ruler Fixture"; state.meta.author = "Fixture Author"; state.meta.language = lang || "en";
+        const ch = state.sections.find((s) => s.type === "chapter");
+        ch.title = "One";
+        ch.content = Array.from({ length: 30 }, () => "The tide came in over the mud flats and the gulls rose all at once, crying over the harbour while the ferry sounded its horn twice for the far shore.").join("\n\n");
+        state.printTrim = "6x9"; state.printRecto = true; state.printBleed = false; state.printLargePrint = false; state.printPictureBook = false;
+        state.printMarginMode = custom ? "custom" : "auto";
+        state.printCustomMargins = { inside: 0.625, outside: 0.5, top: 0.6, bottom: 0.75 };
+        piv.guides = true; piv.zoom = "fit";
+      }
+      /* The Print Interior View open on the spread holding page `n`; the rulers and their page's trim box. */
+      function ctOpenAt(n) {
+        openPrintInteriorView();
+        piv.spread = Math.floor(n / 2); renderPrintView();
+        const R = piv.rulers;
+        const host = R ? (R.ref.el.querySelector(":scope > .piv-trimbox") || R.ref.el) : null;
+        return { R: R, rect: host ? host.getBoundingClientRect() : null };
+      }
+      const ctPointer = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: 41, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      const ctKey = (el, key) => { const e = new KeyboardEvent("keydown", { key: key, bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; };
+      const ctCenter = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+      SELF_CHECKS_ASYNC.push(
+        { id: "print.trim.custom.entry", feature: "print", name: "Your own trim size: any width × height in inches, millimetres or centimetres is taken (a standard size is that trim), only what cannot be a page is refused (not a number, zero or less, outside 2–24 in a side) with the reason, the entry sets the book's trim and the grid and the print note show it, and a stored size that is not a page falls back to 6 × 9",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const bad = [];
+            try {
+              const ok = (w, h, u, id) => { const r = trimCustomCheck(w, h, u); if (!r.ok || r.id !== id) bad.push(w + " x " + h + " " + u + " gave " + JSON.stringify(r)); };
+              const no = (w, h, u, err) => { const r = trimCustomCheck(w, h, u); if (r.ok || r.error !== err) bad.push(w + " x " + h + " " + u + " was not refused as " + err + ": " + JSON.stringify(r)); };
+              ok("5.3", "7.9", "in", "custom-5.3x7.9in"); ok(150, 220, "mm", "custom-150x220mm"); ok("15,5", "23", "cm", "custom-15.5x23cm");
+              /* a standard size typed, to Beuk's trim tolerance (STORE_TRIM_TOL, 0.006 in): A5 and A4 in millimetres are those trims */
+              ok(148, 210, "mm", "5.83x8.27"); ok(210, 297, "mm", "8.27x11.69"); ok(6.004, 9, "in", "6x9"); ok(6.01, 9, "in", "custom-6.01x9in");
+              ok(6, 9, "in", "6x9"); ok(152.4, 228.6, "mm", "6x9"); ok(2, 24, "in", "custom-2x24in"); ok(50.8, 609.6, "mm", "custom-50.8x609.6mm"); ok("5.12345", "8", "in", "custom-5.123x8in");
+              no("", "9", "in", "number"); no("abc", "9", "in", "number"); no(0, 9, "in", "number"); no(-5, 9, "in", "number"); no("5", "-9", "in", "number");
+              no(NaN, 9, "in", "number"); no(Infinity, 9, "in", "number"); no("1e3", "9", "in", "number");
+              no(1.99, 9, "in", "range"); no(6, 24.01, "in", "range"); no(50, 210, "mm", "range"); no(5, 61, "cm", "range"); no(6, 9, "pt", "unit");
+              const a5 = trimSize("custom-148x210mm");
+              if (!(a5.id === "custom-148x210mm" && Math.abs(a5.w * 25.4 - 148) < 1e-9 && Math.abs(a5.h * 25.4 - 210) < 1e-9 && a5.label === "148 × 210 mm (5.827 × 8.268 in)" && a5.group === "custom" && a5.kdp === null)) bad.push("trimSize of a millimetre size: " + JSON.stringify(a5));
+              ["custom-1x9in", "custom-0x9in", "custom-6x30in", "custom-6x9pt", "custom-x9in", "custom-6x9"].forEach((id) => { if (trimSize(id).id !== "6x9") bad.push(id + " is not 6 x 9"); });
+              if (TRIM_SIZES.length !== 24) bad.push("the shelf of twenty-four changed");
+              applyBookDoc(buildEmptyBook());
+              renderPrintControls();
+              const W = $("trimCustomW"), H = $("trimCustomH"), U = $("trimCustomUnit"), B = $("btnTrimCustom"), M = $("trimCustomMsg");
+              W.value = "150"; H.value = "220"; U.value = "mm"; B.click();
+              const btn = $("trimGrid").querySelector('[data-trim="custom-150x220mm"]');
+              if (state.printTrim !== "custom-150x220mm") bad.push("the entry set " + state.printTrim);
+              if (!btn || btn.getAttribute("aria-checked") !== "true" || !btn.classList.contains("active") || btn.textContent.indexOf("150 × 220 mm") === -1) bad.push("the grid does not show the size chosen");
+              if ($("trimGrid").querySelectorAll(".trim-btn.active").length !== 1) bad.push("not exactly one trim is chosen in the grid");
+              if (M.textContent.indexOf(t("trim.chosen", { trim: "150 × 220 mm (5.906 × 8.661 in)" })) !== 0 || M.classList.contains("bad")) bad.push("the message: " + M.textContent);
+              if ($("printNote").innerHTML.indexOf("150 × 220 mm (5.906 × 8.661 in) trim") === -1) bad.push("the print note does not name it");
+              W.value = "0"; B.click();
+              if (state.printTrim !== "custom-150x220mm" || !M.classList.contains("bad") || M.textContent !== t("trim.badNumber")) bad.push("zero was not refused with its reason: " + M.textContent);
+              W.value = "1000"; B.click();
+              if (state.printTrim !== "custom-150x220mm" || M.textContent !== t("trim.badRange", { min: "50.8 mm", max: "609.6 mm" })) bad.push("1000 mm was not refused with the bounds: " + M.textContent);
+              W.value = "148"; H.value = "210"; B.click();
+              if (state.printTrim !== "5.83x8.27" || M.textContent !== t("trim.standard", { trim: "5.83 × 8.27 in" })) bad.push("148 x 210 mm typed is not the A5 trim: " + state.printTrim + " / " + M.textContent);
+              W.value = "6"; H.value = "9"; U.value = "in"; B.click();
+              if (state.printTrim !== "6x9" || M.textContent !== t("trim.standard", { trim: "6 × 9 in" })) bad.push("6 x 9 typed is not the standard trim: " + state.printTrim + " / " + M.textContent);
+              if ($("trimGrid").querySelector('[data-trim^="custom-"]')) bad.push("the own-size button stayed after a standard trim");
+              W.value = "5.3"; H.value = "7.9"; W.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+              if (state.printTrim !== "custom-5.3x7.9in") bad.push("Enter did not use the size: " + state.printTrim);
+              $("trimGrid").querySelector('[data-trim="5x8"]').click();
+              if (state.printTrim !== "5x8" || M.textContent !== "") bad.push("a standard trim chosen in the grid did not clear the message: " + M.textContent);
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
+                "in, mm and cm sizes taken (a comma decimal too, three decimals kept), 6 x 9 typed in inches or millimetres (or 6.004 in) is the 6x9 trim, 148 x 210 mm A5 and 210 x 297 mm A4, 6.01 in stays its own; empty, letters, zero, negative, NaN, Infinity, 1e3, under 2 in and over 24 in refused with their reasons; 148 x 210 mm reads as 5.827 x 8.268 in to the micron; a stored size that is not a page is 6 x 9; the entry, Enter, the grid, the note and the message agree");
+            } finally { applyBookDoc(keepDoc); renderPrintControls(); }
+          } },
+        { id: "print.trim.custom.everywhere", feature: "print", name: "Your own trim size reaches everything that reads the trim: the print file's @page size and file name, the page estimate, the footnote geometry, the Print Interior View (its pages and its trim list), the cover wrap calculator (spine and wrap at that trim), the preflight and the store check's book signature",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepGuides = piv.guides, keepZoom = piv.zoom;
+            const bad = [];
+            try {
+              ctFixture("en", false);
+              const est69 = printPageEstimate();
+              const id = "custom-148x210mm";
+              state.printTrim = id;
+              const tr = trimSize();
+              const size = "size: " + tr.w + "in " + tr.h + "in;";
+              if (!buildPrintCss(id, false).includes(size)) bad.push("buildPrintCss lacks " + size);
+              if (!buildPrintHtml().includes(size)) bad.push("the print file lacks " + size);
+              if (printFilename().indexOf("-print-custom-148x210mm.html") === -1) bad.push("file name " + printFilename());
+              const est = printPageEstimate();
+              if (!(est > est69)) bad.push("the estimate at A5 (" + est + ") is not above 6 x 9's (" + est69 + ")");
+              const fc = printFootnoteConfig();
+              if (Math.abs(fc.trimW - tr.w * 72) > 0.001 || Math.abs(fc.trimH - tr.h * 72) > 0.001) bad.push("footnote geometry " + fc.trimW + " x " + fc.trimH);
+              const g = pivGeometry();
+              if (g.trim.id !== id || g.pageW !== tr.w * PIV_PX || g.pageH !== tr.h * PIV_PX) bad.push("the view's geometry");
+              const wrapOf = (trim) => wrapDims({ wrap: { trim: trim, pages: 200, paper: "white", customFactor: 0.0025, blurb: "", quote: "", imprint: "" } });
+              const d = wrapOf("");
+              if (!(d.trim.id === id && Math.abs(d.totalW - (tr.w * 2 + 200 * 0.0025 + WRAP_BLEED * 2)) < 1e-9 && Math.abs(d.totalH - (tr.h + WRAP_BLEED * 2)) < 1e-9)) bad.push("the wrap does not follow the book's own size: " + d.trim.id + " " + d.totalW + " x " + d.totalH);
+              const d2 = wrapOf("6x9");
+              if (d2.trim.id !== "6x9") bad.push("a wrap's own 6 x 9 did not stand");
+              const a = auditPrintInterior();
+              if (a.facts.trim.id !== id) bad.push("the preflight's trim " + a.facts.trim.id);
+              if (storeBookSig().indexOf(id + "|") !== 0) bad.push("the store signature does not carry the size");
+              openPrintInteriorView();
+              const ts = $("pivTrim");
+              if (!(piv.model && piv.model.g.trim.id === id && ts.value === id && ts.selectedOptions[0] && ts.selectedOptions[0].textContent === tr.label)) bad.push("the view's model or trim list (" + ts.value + ")");
+              if ($("pivSub").textContent.indexOf(tr.label + " trim") === -1) bad.push("the view's line");
+              const pg = $("pivSpread").querySelector(".piv-page");
+              if (!pg || Math.abs(parseFloat(pg.style.width) - tr.w * PIV_PX) > 0.01) bad.push("the view's page is not the size");
+              ts.value = "5x8"; ts.dispatchEvent(new Event("change", { bubbles: true }));
+              if (state.printTrim !== "5x8" || piv.model.g.trim.id !== "5x8") bad.push("a trim picked in the view did not land");
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
+                "at 148 x 210 mm: @page " + size + " in the stylesheet and the print file, the file named for it, " + est + " pages estimated (6 x 9: " + est69 + "), the footnote geometry, the view's pages and list, the wrap " + d.totalW.toFixed(3) + " x " + d.totalH.toFixed(3) + " in (a wrap's own 6 x 9 kept), the preflight and the store signature; a trim picked in the view lands");
+            } finally {
+              $("modalPrintView").classList.remove("open");
+              piv.guides = keepGuides; piv.zoom = keepZoom;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } },
+        { id: "store.trim.custom", feature: "print", name: "Store-ready check, your own trim size: 6 × 9 passes on KDP; 5.3 × 7.9 in passes on IngramSpark (its custom-trim range for white paper) and on KDP paperback (its custom trim size, 4–8.5 × 6–11.69 in, G201834180), never on KDP hardcover (no custom range); 148 × 210 mm passes on both (IngramSpark's A5, shown rounded; KDP's custom range); 9 × 12 in fails on both; a custom size on KDP leaves the page count not checked; of the eight trims KDP does not list, the six inside its custom range pass on KDP paperback and the two landscape ones wider than 8.5 in fail",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepServer = storeUi.server;
+            const bad = [], seen = [];
+            try {
+              ctFixture("en", false);
+              storeUi.server = null;
+              const row = (trim, store, id, binding) => {
+                state.printTrim = trim;
+                const a = storeAudit({ store: store, binding: binding || "paperback", ink: "bw_white", attestSpine: false });
+                const r = a.groups.interior.find((x) => x.id === (id || "trim"));
+                seen.push(trim + " " + store + (binding ? " " + binding : "") + (id ? " " + id : "") + ": " + (r ? r.status : "none"));
+                return r || { status: "none", evidence: "" };
+              };
+              let r = row("6x9", "kdp");
+              if (!(r.status === "pass" && r.evidence.indexOf("6 × 9 in") !== -1)) bad.push("6 x 9 on KDP: " + r.status + " " + r.evidence);
+              r = row("custom-5.3x7.9in", "ingramspark");
+              if (!(r.status === "pass" && r.evidence.indexOf("5.3 × 7.9 in") === 0 && r.evidence.indexOf("4–8.5 × 6–11 in") !== -1)) bad.push("5.3 x 7.9 on IngramSpark: " + r.status + " " + r.evidence);
+              r = row("custom-5.3x7.9in", "kdp");
+              if (!(r.status === "pass" && r.evidence === t("store.c.trim.okCustom", { trim: "5.3 × 7.9 in", store: "Amazon KDP", range: "4–8.5 × 6–11.69 in" }))) bad.push("5.3 x 7.9 on KDP paperback: " + r.status + " " + r.evidence);
+              r = row("custom-5.3x7.9in", "kdp", null, "hardcover");
+              if (r.status !== "fail") bad.push("5.3 x 7.9 on KDP hardcover (no custom range): " + r.status + " " + r.evidence);
+              r = row("custom-5.3x7.9in", "kdp", "pages");
+              if (r.status !== "nc") bad.push("the page count of a custom size on KDP: " + r.status);
+              r = row("custom-9x12in", "ingramspark");
+              if (r.status !== "fail") bad.push("9 x 12 on IngramSpark: " + r.status + " " + r.evidence);
+              r = row("custom-9x12in", "kdp");
+              if (r.status !== "fail") bad.push("9 x 12 on KDP: " + r.status + " " + r.evidence);
+              r = row("custom-148x210mm", "ingramspark");
+              if (!(r.status === "pass" && r.evidence.indexOf("Beuk") !== -1 && r.evidence.indexOf("5.83 × 8.27 in") !== -1)) bad.push("148 x 210 mm on IngramSpark: " + r.status + " " + r.evidence);
+              r = row("custom-148x210mm", "kdp");
+              if (!(r.status === "pass" && r.evidence.indexOf("4–8.5 × 6–11.69 in") !== -1)) bad.push("148 x 210 mm on KDP paperback: " + r.status + " " + r.evidence);
+              /* the eight trims KDP does not list (kdp: null): inside 4–8.5 × 6–11.69 in they pass on KDP paperback */
+              const want = { "4.25x7": "pass", "5x7": "pass", "5.83x8.27": "pass", "7x9": "pass", "6.63x10.25": "pass", "8x8": "pass", "10x8": "fail", "11x8.5": "fail" };
+              const unlisted = TRIM_SIZES.filter((x) => !x.kdp).map((x) => x.id);
+              if (unlisted.slice().sort().join() !== Object.keys(want).sort().join()) bad.push("the trims KDP does not list are " + unlisted.join(", "));
+              unlisted.forEach((id) => { const k = row(id, "kdp"); if (k.status !== want[id]) bad.push(id + " on KDP paperback: " + k.status + " (want " + want[id] + ")"); });
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : seen.join("; "));
+            } finally { storeUi.server = keepServer; applyBookDoc(keepDoc); }
+          } },
+        { id: "print.trim.custom.roundtrip", feature: "print", name: "Your own trim size survives the book file and a backup round trip: serializeBook writes it as printTrim \"custom-…\", applyBookDoc and the backup file (backupExportText, localParseBackup) bring it back, and the book file is byte for byte the same",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const bad = [];
+            try {
+              ctFixture("en", false);
+              state.printTrim = "custom-14.8x21cm";
+              const doc = JSON.parse(JSON.stringify(serializeBook()));
+              if (doc.printTrim !== "custom-14.8x21cm") bad.push("serializeBook wrote " + doc.printTrim);
+              applyBookDoc(buildEmptyBook());
+              applyBookDoc(JSON.parse(JSON.stringify(doc)));
+              if (state.printTrim !== "custom-14.8x21cm" || trimSize().label !== "14.8 × 21 cm (5.827 × 8.268 in)") bad.push("the book file brought back " + state.printTrim + " / " + trimSize().label);
+              const text = await backupExportText(serializeBook());
+              const back = localParseBackup(text);
+              if (!back || back.printTrim !== "custom-14.8x21cm") bad.push("the backup file carries " + (back && back.printTrim));
+              applyBookDoc(buildEmptyBook());
+              if (back) applyBookDoc(back);
+              if (state.printTrim !== "custom-14.8x21cm") bad.push("the backup brought back " + state.printTrim);
+              if (JSON.stringify(serializeBook()) !== JSON.stringify(doc)) bad.push("the book file is not the same after the backup round trip");
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : "printTrim \"custom-14.8x21cm\" written, read back by applyBookDoc and through the backup file, the book file byte for byte the same");
+            } finally { applyBookDoc(keepDoc); }
+          } },
+        { id: "print.rulers.drag", feature: "print", name: "Page rulers: dragging a handle sets exactly what typing the value in its margin field sets (the print settings and the print stylesheet are identical), the fields follow while it moves, it snaps to the field's step and stops at the field's limits and before the text area vanishes; from Auto it switches to Custom keeping the three margins it did not move; a click or tap with no drag changes nothing, and a drag taken off the handle's centre moves the margin by the pointer's movement only",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepGuides = piv.guides, keepZoom = piv.zoom;
+            const bad = [];
+            const printed = () => {
+              const b = JSON.parse(JSON.stringify(serializeBook()));
+              return { keys: { printMarginMode: b.printMarginMode, printCustomMargins: b.printCustomMargins }, css: buildPrintCss(state.printTrim, !!state.printRecto), mode: $("selMarginMode").value, field: $("pmIn").value };
+            };
+            const trimRect = () => { const R = piv.rulers; return (R.ref.el.querySelector(":scope > .piv-trimbox") || R.ref.el).getBoundingClientRect(); };
+            const drag = (key, x, y) => {
+              const hh = piv.rulers.handles[key], cc = ctCenter(hh);
+              const tx = x == null ? cc.x : x, ty = y == null ? cc.y : y;
+              ctPointer(hh, "pointerdown", cc.x, cc.y); ctPointer(hh, "pointermove", tx, ty); ctPointer(hh, "pointerup", tx, ty);
+              return state.printCustomMargins[key];
+            };
+            try {
+              /* by the handle: the inside margin of the recto (page 3, left to right: its gutter on its left edge) to 0.9 in */
+              ctFixture("en", true);
+              let o = ctOpenAt(3);
+              if (!o.R || o.R.ref.page.n !== 3) throw new Error("the rulers do not measure page 3");
+              const ppi = o.rect.width / trimSize().w;
+              const h = o.R.handles.inside, c = ctCenter(h);
+              ctPointer(h, "pointerdown", c.x, c.y);
+              ctPointer(h, "pointermove", o.rect.left + 0.9 * ppi, c.y);
+              const live = $("pmIn").value;
+              if (Math.abs(parseFloat(live) - 0.9) > 1e-9) bad.push("the field did not follow the drag (" + live + ")");
+              if (state.printCustomMargins.inside !== 0.625) bad.push("the margin was set before the handle was let go");
+              ctPointer(h, "pointerup", o.rect.left + 0.9 * ppi, c.y);
+              const byDrag = printed();
+              if (state.printCustomMargins.inside !== 0.9) bad.push("the drag set " + state.printCustomMargins.inside);
+              if (!(piv.model && piv.model.g.mg.inside === 0.9)) bad.push("the pages were not laid out again at the new margin");
+              $("modalPrintView").classList.remove("open");
+              /* by typing, from the same book */
+              ctFixture("en", true);
+              renderPrintControls();
+              $("pmIn").value = "0.9"; $("pmIn").dispatchEvent(new Event("change", { bubbles: true }));
+              const byTyping = printed();
+              if (JSON.stringify(byDrag) !== JSON.stringify(byTyping)) bad.push("drag and typing differ: " + JSON.stringify(byDrag.keys) + " / " + JSON.stringify(byTyping.keys) + " (stylesheet same: " + (byDrag.css === byTyping.css) + ")");
+              /* snapping, the limits, never past the opposite margin */
+              ctFixture("en", true);
+              ctOpenAt(3);
+              let v = drag("inside", trimRect().left + 0.913 * (trimRect().width / 6));
+              if (Math.abs(v - 0.925) > 1e-9) bad.push("0.913 in did not snap to the step: " + v);
+              v = drag("inside", trimRect().left - 200);
+              if (v !== 0) bad.push("dragged past the edge: " + v + " (want the field's min, 0)");
+              v = drag("top", null, trimRect().top + 8.9 * (trimRect().height / 9));
+              if (v !== 3) bad.push("top dragged to 8.9 in: " + v + " (want the field's max, 3)");
+              v = drag("outside", trimRect().left + 0.1 * (trimRect().width / 6));
+              const insideNow = state.printCustomMargins.inside, wantOut = Math.min(3, 6 - insideNow - 0.5);
+              if (Math.abs(v - wantOut) > 1e-9) bad.push("outside dragged across the page: " + v + " (want " + wantOut + ")");
+              $("modalPrintView").classList.remove("open");
+              /* a press and release with no drag, off the handle's centre, moves nothing and writes nothing (Auto stays Auto) */
+              for (const custom of [false, true]) {
+                ctFixture("en", custom);
+                ctOpenAt(3);
+                const before = JSON.stringify([state.printMarginMode, state.printCustomMargins, printMargins()]);
+                ["inside", "outside", "top", "bottom"].forEach((key, k) => {
+                  const hh = piv.rulers.handles[key], cc = ctCenter(hh), dx = k % 2 ? -8 : 8, dy = k % 2 ? 7 : -7;
+                  ctPointer(hh, "pointerdown", cc.x + dx, cc.y + dy);
+                  ctPointer(hh, "pointermove", cc.x + dx + 1, cc.y + dy + 1); /* a tremble under the threshold */
+                  ctPointer(piv.rulers.handles[key], "pointerup", cc.x + dx + 1, cc.y + dy + 1);
+                });
+                const after = JSON.stringify([state.printMarginMode, state.printCustomMargins, printMargins()]);
+                if (after !== before) bad.push((custom ? "Custom" : "Auto") + ": a press without a drag changed the margins: " + before + " -> " + after);
+                $("modalPrintView").classList.remove("open");
+              }
+              /* a drag that starts off the handle's centre moves the margin by the pointer's movement only */
+              ctFixture("en", true);
+              ctOpenAt(3);
+              {
+                const hh = piv.rulers.handles.inside, cc = ctCenter(hh), ppiNow = trimRect().width / 6;
+                ctPointer(hh, "pointerdown", cc.x + 6, cc.y);
+                ctPointer(hh, "pointermove", cc.x + 6 + 0.5 * ppiNow, cc.y);
+                ctPointer(hh, "pointerup", cc.x + 6 + 0.5 * ppiNow, cc.y);
+                if (Math.abs(state.printCustomMargins.inside - 1.125) > 1e-9) bad.push("a drag begun 6 px off the handle's centre, moved 0.5 in, set the inside margin to " + state.printCustomMargins.inside + " (want 0.625 + 0.5 = 1.125)");
+              }
+              $("modalPrintView").classList.remove("open");
+              /* from Auto: Custom, the other three as they were shown */
+              ctFixture("en", false);
+              ctOpenAt(3);
+              const shown = printMargins();
+              drag("top", null, trimRect().top + 1 * (trimRect().height / 9));
+              const cm = state.printCustomMargins;
+              if (!(state.printMarginMode === "custom" && cm.top === 1 && cm.inside === shown.inside && cm.outside === shown.outside && cm.bottom === shown.bottom)) bad.push("from Auto: " + state.printMarginMode + " " + JSON.stringify(cm) + " (shown " + JSON.stringify(shown) + ")");
+              if ($("selMarginMode").value !== "custom" || $("pmFields").hidden) bad.push("the margin fields do not show Custom");
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
+                "the inside handle dragged to 0.9 in set exactly what typing 0.9 in #pmIn sets (print settings and stylesheet identical), the field followed while it moved and the margin was set on release, the pages re-laid; 0.913 snapped to 0.925, the edge stopped at 0, the top at the field's max 3, the outside at 6 - inside - 0.5; from Auto the top went Custom with the shown " + JSON.stringify(shown) + "; a press and release on each handle, 7-8 px off its centre, with a 1 px tremble, changed nothing in Auto or Custom; a drag begun 6 px off centre moved the gutter by the pointer's 0.5 in only");
+            } catch (e) {
+              bad.push("threw: " + (e && e.message ? e.message : String(e)));
+              return scVerdict(false, bad.join("; "));
+            } finally {
+              $("modalPrintView").classList.remove("open");
+              piv.guides = keepGuides; piv.zoom = keepZoom;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } },
+        { id: "print.rulers.keys", feature: "print", name: "Page rulers: each handle is a focusable slider named for its margin and value; the arrows along a ruler move it the way they point (a step of its field), across it ↑ → widen and ↓ ← narrow, PageUp/PageDown ten steps, Home and End the field's limits; the keys never turn the spread, the focus stays on the handle when the pages are laid out again, and a margin typed in its field moves its handle",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepGuides = piv.guides, keepZoom = piv.zoom;
+            const bad = [];
+            try {
+              ctFixture("en", true);
+              ctOpenAt(3);
+              const spread = piv.spread;
+              const H = () => piv.rulers.handles;
+              ["top", "bottom", "inside", "outside"].forEach((k) => {
+                const h = H()[k];
+                const want = t("ruler." + k, { v: trimNum(state.printCustomMargins[k]) });
+                if (!(h.getAttribute("role") === "slider" && h.tabIndex === 0 && h.getAttribute("aria-label") === want && Number(h.getAttribute("aria-valuenow")) === state.printCustomMargins[k] && h.getAttribute("aria-valuemin") === "0" && h.getAttribute("aria-valuemax") === "3")) bad.push(k + ": " + h.getAttribute("aria-label") + " (want " + want + ")");
+              });
+              const press = (k, key) => { const h = H()[k]; h.focus(); const taken = ctKey(h, key); return { taken: taken, v: state.printCustomMargins[k], label: H()[k].getAttribute("aria-label") }; };
+              const near = (a, b) => Math.abs(a - b) < 1e-9;
+              let p = press("top", "ArrowDown");
+              if (!(p.taken && near(p.v, 0.625) && p.label === t("ruler.top", { v: "0.625" }))) bad.push("top ↓: " + JSON.stringify(p));
+              p = press("top", "ArrowUp");
+              if (!near(p.v, 0.6)) bad.push("top ↑: " + p.v);
+              p = press("top", "ArrowRight");
+              if (!near(p.v, 0.625)) bad.push("top → (wider): " + p.v);
+              p = press("top", "ArrowLeft");
+              if (!near(p.v, 0.6)) bad.push("top ← (narrower): " + p.v);
+              p = press("bottom", "ArrowDown");
+              if (!near(p.v, 0.725)) bad.push("bottom ↓ (the handle moves down: the foot narrows): " + p.v);
+              p = press("inside", "ArrowRight");
+              if (!near(p.v, 0.65)) bad.push("inside → on a left-to-right recto (gutter at the left): " + p.v);
+              p = press("outside", "ArrowRight");
+              if (!near(p.v, 0.475)) bad.push("outside → on a left-to-right recto: " + p.v);
+              p = press("outside", "ArrowUp");
+              if (!near(p.v, 0.5)) bad.push("outside ↑ (wider): " + p.v);
+              p = press("top", "Home");
+              if (!near(p.v, 0)) bad.push("top Home: " + p.v);
+              p = press("top", "End");
+              if (!near(p.v, 3)) bad.push("top End: " + p.v);
+              p = press("top", "PageDown");
+              if (!near(p.v, 2.75)) bad.push("top PageDown: " + p.v);
+              if (!$("pmTop") || Math.abs(parseFloat($("pmTop").value) - 2.75) > 1e-9) bad.push("the top field does not show it (" + ($("pmTop") && $("pmTop").value) + ")");
+              if (piv.spread !== spread) bad.push("a handle's key turned the spread");
+              await ctTick(420);
+              const f = document.activeElement;
+              if (!(f && f.getAttribute && f.getAttribute("data-margin") === "top" && piv.rulers && piv.rulers.handles.top === f)) bad.push("the focus left the handle when the pages were laid out again");
+              if (!(piv.model && piv.model.g.mg.top === 2.75)) bad.push("the pages were not laid out again after the keys");
+              /* typed margins that leave less than 0.5 in of text: a handle keeps its value (it never jumps to the ceiling), can
+                 narrow its margin and cannot widen it */
+              $("pmIn").value = "3"; $("pmIn").dispatchEvent(new Event("change", { bubbles: true }));
+              $("pmOut").value = "2.8"; $("pmOut").dispatchEvent(new Event("change", { bubbles: true }));
+              p = press("inside", "End");
+              if (!near(p.v, 3)) bad.push("inside 3 beside outside 2.8 on a 6 in page, End: " + p.v + " (want it kept at 3)");
+              p = press("inside", "ArrowUp");
+              if (!near(p.v, 3)) bad.push("inside 3 beside outside 2.8, ↑ (wider): " + p.v + " (want 3)");
+              p = press("inside", "ArrowDown");
+              if (!near(p.v, 2.975)) bad.push("inside 3 beside outside 2.8, ↓ (narrower): " + p.v + " (want 2.975)");
+              $("pmIn").value = "0.625"; $("pmIn").dispatchEvent(new Event("change", { bubbles: true }));
+              $("pmOut").value = "0.5"; $("pmOut").dispatchEvent(new Event("change", { bubbles: true }));
+              /* typed in its field: the handle moves */
+              $("pmTop").value = "1"; $("pmTop").dispatchEvent(new Event("change", { bubbles: true }));
+              const R = piv.rulers, rr = (R.ref.el.querySelector(":scope > .piv-trimbox") || R.ref.el).getBoundingClientRect();
+              const at = ctCenter(R.handles.top).y - rr.top, want = 1 * rr.height / 9;
+              if (Math.abs(at - want) > 1.5) bad.push("typing 1 in the top field put its handle at " + at.toFixed(1) + " px (want " + want.toFixed(1) + ")");
+              if (R.handles.top.getAttribute("aria-label") !== t("ruler.top", { v: "1" })) bad.push("the top handle's name after typing: " + R.handles.top.getAttribute("aria-label"));
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
+                "four sliders named for their margin and value (and a gutter typed at 3 in beside a 2.8 in outside, past the text's 0.5 in floor, kept at 3 by End and ↑, narrowed by ↓); ↓ moved the top down (0.6 to 0.625) and the foot's handle down (0.75 to 0.725), → moved a left-to-right recto's gutter wider and its outside narrower, across a ruler ↑ → widened and ← narrowed, Home 0, End 3, PageDown ten steps, each in its field; the spread never turned; the focus stayed on the handle when the pages re-laid; 1 typed in the top field put its handle 1 in down the page");
+            } finally {
+              $("modalPrintView").classList.remove("open");
+              piv.guides = keepGuides; piv.zoom = keepZoom;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } },
+        { id: "print.rulers.binding", feature: "print", name: "Page rulers follow the binding: inside is the gutter of the page measured (a left-to-right recto's left edge, a verso's right edge), and a right-to-left book's spreads are drawn as they print (recto on the left, its gutter on its right edge: Chromium makes a dir=rtl document's first page a :left page), with ← turning to the next spread there; the rulers run the trim, a custom one too, and say its size and unit",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepGuides = piv.guides, keepZoom = piv.zoom;
+            const bad = [];
+            try {
+              const mg = { top: 0.6, bottom: 0.75, inside: 0.625, outside: 0.5 }, tr = trimSize("6x9");
+              if (pivRulerAt("inside", mg, tr, true) !== 6 - 0.625 || pivRulerAt("inside", mg, tr, false) !== 0.625 || pivRulerAt("outside", mg, tr, true) !== 0.5) bad.push("pivRulerAt");
+              const pg = (n) => ({ page: { n: n } });
+              if (pivRulerRef([pg(2), pg(3)], false).page.n !== 3 || pivRulerRef([pg(3), pg(2)], false).page.n !== 3 || pivRulerRef([pg(2), pg(3)], true).page.n !== 2 || pivRulerRef([pg(4)], false).page.n !== 4) bad.push("pivRulerRef");
+              const edge = (o) => {
+                const R = o.R, r = o.rect, x = ctCenter(R.handles.inside).x;
+                return { atLeft: Math.abs(x - (r.left + 0.625 * r.width / 6)) < 1.5, atRight: Math.abs(x - (r.right - 0.625 * r.width / 6)) < 1.5, side: R.ref.side, n: R.ref.page.n };
+              };
+              /* left to right */
+              ctFixture("en", true);
+              let o = ctOpenAt(3);
+              let e = edge(o);
+              if (!(e.n === 3 && e.side === "right" && e.atLeft)) bad.push("left to right, recto 3: " + JSON.stringify(e));
+              const p2 = $("pivSpread").querySelector('.piv-page[data-page="2"]'), p3 = $("pivSpread").querySelector('.piv-page[data-page="3"]');
+              if (!(p2 && p3 && p2.getBoundingClientRect().right <= p3.getBoundingClientRect().left + 0.5)) bad.push("left to right: page 2 is not on the left");
+              const gm2 = p2 && p2.querySelector(".piv-guide-margin");
+              if (!(gm2 && parseFloat(gm2.style.right) === 0.625 * PIV_PX)) bad.push("left to right: the verso's gutter guide is not on its right edge");
+              const nl = $("btnPivNext").getBoundingClientRect(), pl = $("btnPivPrev").getBoundingClientRect();
+              const flipL = (b) => { const svg = b.querySelector("svg"); return !!svg && getComputedStyle(svg).transform.indexOf("matrix(-1") === 0; };
+              if (!(pl.right <= nl.left + 0.5) || flipL($("btnPivNext"))) bad.push("left to right: the Next/Previous buttons moved or turned");
+              renderPrintControls();
+              const ld = document.querySelector('#modalExport [data-i18n="exp.rectoDesc"]');
+              if (!ld || ld.textContent !== t("exp.rectoDesc")) bad.push("left to right: the recto line is not the right-hand one");
+              const sp0 = piv.spread;
+              pivFocusStage();
+              ctKey($("pivStage"), "ArrowRight");
+              if (piv.spread !== sp0 + 1) bad.push("left to right: → did not turn to the next spread");
+              $("modalPrintView").classList.remove("open");
+              /* right to left */
+              ctFixture("ar", true);
+              o = ctOpenAt(3);
+              e = edge(o);
+              if (!(e.n === 3 && e.side === "left" && e.atRight)) bad.push("right to left, recto 3: " + JSON.stringify(e));
+              const q2 = $("pivSpread").querySelector('.piv-page[data-page="2"]'), q3 = $("pivSpread").querySelector('.piv-page[data-page="3"]');
+              if (!(q2 && q3 && q3.getBoundingClientRect().right <= q2.getBoundingClientRect().left + 0.5)) bad.push("right to left: page 3 is not on the left of page 2");
+              const gm3 = q3 && q3.querySelector(".piv-guide-margin");
+              if (!(gm3 && parseFloat(gm3.style.right) === 0.625 * PIV_PX)) bad.push("right to left: the recto's gutter guide is not on its right edge");
+              /* the view's chrome follows: Next spread on the left, its chevron pointing left; the recto line says left-hand */
+              const nb = $("btnPivNext").getBoundingClientRect(), pb = $("btnPivPrev").getBoundingClientRect();
+              const flip = (b) => { const svg = b.querySelector("svg"); return !!svg && getComputedStyle(svg).transform.indexOf("matrix(-1") === 0; };
+              if (!(nb.right <= pb.left + 0.5) || !flip($("btnPivNext")) || !flip($("btnPivPrev"))) bad.push("right to left: Next is not on the left of Previous with the chevrons turned");
+              renderPrintControls();
+              const rd = document.querySelector('#modalExport [data-i18n="exp.rectoDescRtl"]');
+              if (!rd || rd.textContent !== t("exp.rectoDescRtl")) bad.push("right to left: the recto line does not say the odd page is the left-hand one");
+              const s1 = piv.spread;
+              pivFocusStage();
+              ctKey($("pivStage"), "ArrowLeft");
+              if (piv.spread !== s1 + 1) bad.push("right to left: ← did not turn to the next spread");
+              ctKey($("pivStage"), "ArrowRight");
+              if (piv.spread !== s1) bad.push("right to left: → did not turn back");
+              piv.spread = 0; renderPrintView();
+              const one = piv.rulers;
+              if (!(one && one.ref.page.n === 1 && one.ref.side === "left")) bad.push("right to left: page 1 alone is not drawn as a left-hand page");
+              $("modalPrintView").classList.remove("open");
+              /* a custom trim: the rulers run it and say it */
+              ctFixture("en", true);
+              state.printTrim = "custom-5.5x7.25in";
+              o = ctOpenAt(3);
+              const wrap = $("pivBox").querySelector(":scope > .piv-rulers"), ctr = trimSize();
+              const hr = wrap && wrap.querySelector(".piv-ruler-h"), vr = wrap && wrap.querySelector(".piv-ruler-v");
+              if (!(wrap && wrap.getAttribute("aria-label") === t("ruler.group", { size: ctr.label }))) bad.push("the rulers' name");
+              if (!(wrap && wrap.querySelector(".piv-ruler-cap").textContent === t("ruler.page", { size: ctr.label }) && wrap.querySelector(".piv-ruler-unit").textContent === t("ruler.unit"))) bad.push("the size or the unit is not shown");
+              const ends = wrap ? Array.from(wrap.querySelectorAll(".piv-tick-end")).map((x) => x.textContent) : [];
+              if (ends.join(",") !== "5.5,7.25") bad.push("the rulers end at " + ends.join(","));
+              if (!(hr && vr && Math.abs(hr.getBoundingClientRect().width - o.rect.width) < 1 && Math.abs(vr.getBoundingClientRect().height - o.rect.height) < 1)) bad.push("the rulers do not run the trim");
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") :
+                "left to right: the rulers measure recto 3 (drawn right), its gutter handle at its left edge, the verso's gutter guide on its right edge, → turns on; right to left: the spread drawn mirrored (3 left of 2), Next on the left of Previous with both chevrons turned, the recto line saying left-hand, recto 3's gutter handle and guide at its right edge, page 1 alone drawn as a left-hand page, ← turns on and → back; at 5.5 x 7.25 in the rulers run the trim, end at 5.5 and 7.25, and are named for it in inches");
+            } finally {
+              $("modalPrintView").classList.remove("open");
+              piv.guides = keepGuides; piv.zoom = keepZoom;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } },
+        { id: "print.rulers.screen-only", feature: "print", name: "Page rulers are on screen only: they sit beside the pages in the view, never on a page, never in the print file, and go with the guides",
+          async run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepGuides = piv.guides, keepZoom = piv.zoom;
+            const bad = [];
+            try {
+              ctFixture("en", true);
+              ctOpenAt(3);
+              const box = $("pivBox");
+              if (box.querySelectorAll(".piv-rulers .piv-rhandle").length !== 4) bad.push("not four handles");
+              if ($("pivSpread").querySelector(".piv-rulers, .piv-ruler, .piv-rhandle")) bad.push("a ruler is on a page");
+              const html = buildPrintHtml();
+              ["piv-ruler", "piv-rhandle", "data-margin", t("ruler.hint")].forEach((s) => { if (html.indexOf(s) !== -1) bad.push("the print file carries " + s); });
+              $("tglPivGuides").click();
+              if (box.querySelector(".piv-rulers") || !$("pivRulerHint").hidden) bad.push("the rulers stayed with the guides off");
+              $("tglPivGuides").click();
+              if (!box.querySelector(".piv-rulers") || $("pivRulerHint").hidden) bad.push("the rulers did not come back with the guides");
+              return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : "four handles beside the pages and none on a page; the print file (" + html.length + " chars) carries no ruler; Guides off hides them and their hint, on brings them back");
+            } finally {
+              $("modalPrintView").classList.remove("open");
+              piv.guides = keepGuides; piv.zoom = keepZoom;
+              applyBookDoc(keepDoc); renderPrintControls();
+            }
+          } }
+      );
+      /* ==== /BEUK:customtrim checks ==== */
       if (typeof window !== "undefined") { window.BEUK_SELF_CHECKS_ASYNC = SELF_CHECKS_ASYNC; window.runBeukAsyncSelfChecks = runAsyncSelfChecks; }
       /* ==== /BEUK:sound ==== */
 
@@ -90005,10 +90985,29 @@
         "bv.setting": "पेज जमाए जा रहे हैं…",
         "bv.part": "भाग · {title}",
         "type.indentCustom": "अपने हिसाब से: {v}",
-        "ruler.label": "पहली लाइन के इंडेंट का रूलर",
-        "ruler.marker": "पहली लाइन का इंडेंट: {v}",
-        "ruler.hint": "खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।",
-        "ruler.blockNote": "यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।",
+        "indentRuler.label": "पहली लाइन के इंडेंट का रूलर",
+        "indentRuler.marker": "पहली लाइन का इंडेंट: {v}",
+        "indentRuler.hint": "खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।",
+        "indentRuler.blockNote": "यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।",
+        "trim.customH": "आपका अपना साइज़",
+        "trim.width": "चौड़ाई",
+        "trim.height": "ऊँचाई",
+        "trim.unit": "इकाई",
+        "trim.use": "यह साइज़ इस्तेमाल करें",
+        "trim.storeNote": "“स्टोर के लिए तैयार?” हर स्टोर के लिए बताता है कि वह यह साइज़ छापता है या नहीं।",
+        "trim.badNumber": "चौड़ाई और ऊँचाई शून्य से बड़ी संख्याओं में लिखें।",
+        "trim.badRange": "पेज की हर भुजा {min} से {max} तक हो सकती है।",
+        "trim.standard": "{trim} स्टैंडर्ड ट्रिम में से एक है, इसलिए वही ट्रिम चुना गया है।",
+        "trim.chosen": "{trim} अब किताब का ट्रिम है।",
+        "ruler.group": "{size} पेज के रूलर, इंच में",
+        "ruler.page": "पेज {size}",
+        "ruler.unit": "in",
+        "ruler.top": "ऊपर का हाशिया, {v} in",
+        "ruler.bottom": "नीचे का हाशिया, {v} in",
+        "ruler.inside": "अंदर का हाशिया (गटर), {v} in",
+        "ruler.outside": "बाहर का हाशिया, {v} in",
+        "ruler.hint": "वह हाशिया तय करने के लिए रूलर पर कोई हैंडल खींचें, या उसे चुनकर तीर वाली कुंजियाँ इस्तेमाल करें। हाशिये ‘अपने हिसाब से’ पर चले जाते हैं।",
+        "exp.rectoDescRtl": "विषम पेज से शुरुआत (दाएँ से बाएँ पढ़ी जाने वाली किताब में बाएँ हाथ वाला पेज), हार्डबैक किताबों की परंपरा — अगर कोई अध्याय सम पेज पर पड़ता, तो एक खाली पेज जोड़ दिया जाता है।",
         "impbusy.title": "आपकी पांडुलिपि इम्पोर्ट हो रही है",
         "impbusy.bar": "इम्पोर्ट की प्रगति",
         "impbusy.cancel": "रद्द करें",
@@ -93183,10 +94182,29 @@
         "bv.setting": "पाने रचली जात आहेत…",
         "bv.part": "भाग · {title}",
         "type.indentCustom": "स्वतःचे: {v}",
-        "ruler.label": "पहिल्या ओळीच्या समासाची पट्टी",
-        "ruler.marker": "पहिल्या ओळीचा समास: {v}",
-        "ruler.hint": "ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.",
-        "ruler.blockNote": "हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा.",
+        "indentRuler.label": "पहिल्या ओळीच्या समासाची पट्टी",
+        "indentRuler.marker": "पहिल्या ओळीचा समास: {v}",
+        "indentRuler.hint": "ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.",
+        "indentRuler.blockNote": "हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा.",
+        "trim.customH": "तुमचा स्वतःचा आकार",
+        "trim.width": "रुंदी",
+        "trim.height": "उंची",
+        "trim.unit": "एकक",
+        "trim.use": "हा आकार वापरा",
+        "trim.storeNote": "“स्टोअरसाठी तयार?” प्रत्येक स्टोअरसाठी सांगते की तो हा आकार छापतो की नाही.",
+        "trim.badNumber": "रुंदी आणि उंची शून्यापेक्षा मोठ्या संख्यांत लिहा.",
+        "trim.badRange": "पानाची प्रत्येक बाजू {min} ते {max} असू शकते.",
+        "trim.standard": "{trim} ही प्रमाणित ट्रिमपैकी एक आहे, म्हणून तीच ट्रिम निवडली आहे.",
+        "trim.chosen": "{trim} ही आता पुस्तकाची ट्रिम आहे.",
+        "ruler.group": "{size} पानासाठी रूलर, इंचांत",
+        "ruler.page": "पान {size}",
+        "ruler.unit": "in",
+        "ruler.top": "वरचा समास, {v} in",
+        "ruler.bottom": "तळाचा समास, {v} in",
+        "ruler.inside": "आतील समास (गटर), {v} in",
+        "ruler.outside": "बाहेरील समास, {v} in",
+        "ruler.hint": "तो समास ठरवण्यासाठी रूलरवरचे हँडल ओढा, किंवा ते निवडून बाण-कळा वापरा. समास ‘स्वतःचे’ वर जातात.",
+        "exp.rectoDescRtl": "विषम पानावर सुरुवात (उजवीकडून डावीकडे वाचायच्या पुस्तकात डाव्या बाजूचे पान), हार्डबॅक पुस्तकांची रूढ पद्धत — एखादे प्रकरण सम पानावर सुरू होणार असेल तर तिथे एक कोरे पान घातले जाते.",
         "impbusy.title": "तुमचे हस्तलिखित इम्पोर्ट होत आहे",
         "impbusy.bar": "इम्पोर्टची प्रगती",
         "impbusy.cancel": "रद्द करा",

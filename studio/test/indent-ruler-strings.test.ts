@@ -10,14 +10,14 @@ const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;
 const holes = (s: string) => (s.match(/\{\w+\}/g) || []).sort();
 const en = pack('en');
-const KEYS = ['type.indentCustom', ...Object.keys(en).filter((k) => k.startsWith('ruler.'))].sort();
+const KEYS = ['type.indentCustom', ...Object.keys(en).filter((k) => k.startsWith('indentRuler.'))].sort();
 const files = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(path.join(dir, f)).isDirectory() ? (f === 'generated' ? [] : files(path.join(dir, f))) : [path.join(dir, f)]));
 
 describe('the indent ruler’s words', () => {
   it('there are 5, and each is used: the ruler’s four in the studio, the custom depth in 1.0’s Style code', () => {
-    expect(KEYS).toEqual(['ruler.blockNote', 'ruler.hint', 'ruler.label', 'ruler.marker', 'type.indentCustom']);
+    expect(KEYS).toEqual(['indentRuler.blockNote', 'indentRuler.hint', 'indentRuler.label', 'indentRuler.marker', 'type.indentCustom']);
     const src = files(path.join(SRC, 'editor')).map((f) => readFileSync(f, 'utf8')).join('\n');
-    for (const k of KEYS.filter((x) => x.startsWith('ruler.'))) expect(src.includes("'" + k + "'"), k).toBe(true);
+    for (const k of KEYS.filter((x) => x.startsWith('indentRuler.'))) expect(src.includes("'" + k + "'"), k).toBe(true);
     const html = readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'index.html'), 'utf8');
     expect(html).toContain('t("type.indentCustom", { v: indentDepthLabel(v) })');
   });

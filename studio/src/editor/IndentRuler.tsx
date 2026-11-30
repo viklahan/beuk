@@ -198,20 +198,20 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
     ticks.push({ at: pos, kind });
   }
   return (
-    <div className={'indent-ruler' + (block ? ' ir-block' : '')} dir={dir} role="group" aria-label={t('ruler.label')}>
-      <div className="ir-scale" ref={scale} style={m.column ? { marginInlineStart: m.start, marginInlineEnd: m.end, fontSize: m.font } : undefined}>
+    <div className={'indent-ruler' + (block ? ' irl-block' : '')} dir={dir} role="group" aria-label={t('indentRuler.label')}>
+      <div className="irl-scale" ref={scale} style={m.column ? { marginInlineStart: m.start, marginInlineEnd: m.end, fontSize: m.font } : undefined}>
         {ticks.map((k) => (
-          <span key={k.at} className={'ir-tick ir-' + k.kind} style={{ insetInlineStart: k.at + 'em' }} aria-hidden="true">
-            {k.kind === 'em' && <span className="ir-num">{k.at}</span>}
+          <span key={k.at} className={'irl-tick irl-' + k.kind} style={{ insetInlineStart: k.at + 'em' }} aria-hidden="true">
+            {k.kind === 'em' && <span className="irl-num">{k.at}</span>}
           </span>
         ))}
-        <span className="ir-span" style={{ inlineSize: Math.min(em, width || em) + 'em' }} aria-hidden="true" />
+        <span className="irl-span" style={{ inlineSize: Math.min(em, width || em) + 'em' }} aria-hidden="true" />
         <div
-          className="ir-marker"
+          className="irl-marker"
           role="slider"
           tabIndex={0}
           style={{ insetInlineStart: em + 'em' }}
-          aria-label={t('ruler.marker', { v: label })}
+          aria-label={t('indentRuler.marker', { v: label })}
           aria-valuemin={0}
           aria-valuemax={Math.max(RULER_MAX_EM, em)}
           aria-valuenow={em}
@@ -219,7 +219,7 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
           aria-orientation="horizontal"
           aria-disabled={block ? 'true' : undefined}
           aria-describedby={block ? noteId : undefined}
-          data-tip={block ? undefined : 'ruler.hint'}
+          data-tip={block ? undefined : 'indentRuler.hint'}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -229,13 +229,13 @@ export function IndentRuler({ page, editor, dir, section, shown }: Props) {
           onBlur={() => styleSettle()}
         />
       </div>
-      <span className="ir-value" aria-hidden="true">
+      <span className="irl-value" aria-hidden="true">
         {/* the number before its unit in either direction ("2 em", not "em 2" in a right-to-left book) */}
         <bdi dir="ltr">{label}</bdi>
       </span>
       {block && (
-        <p className="ir-note" id={noteId}>
-          {t('ruler.blockNote', { indent: t('type.paraIndent'), tab: t('tab.type'), section: t('type.rhythmH') })}
+        <p className="irl-note" id={noteId}>
+          {t('indentRuler.blockNote', { indent: t('type.paraIndent'), tab: t('tab.type'), section: t('type.rhythmH') })}
         </p>
       )}
     </div>

@@ -556,15 +556,15 @@ export function extractExportMarkup(html) {
 }
 
 /* ---- print's stylesheet and markup (wave 5b) ----
-   1.0's own rules for the export modal's print section (the trim grid, the margins / running head / page numbers
-   block, the print note) and the print frame (#printFrame), lifted verbatim into src/generated/print.css
+   1.0's own rules for the export modal's print section (the trim grid, the writer's own size under it — BEUK:customtrim —,
+   the margins / running head / page numbers block, the print note) and the print frame (#printFrame), lifted verbatim into src/generated/print.css
    (PRINT_SELECTOR; a rule no earlier extraction took — the print frame's full-screen rules and the Print Interior
    View's .piv-* rules are the preview's already, 4b — and inside @media the same test rule by rule). The markup is
    1.0's, verbatim: the print view (#modalPrint), the Print Interior View (#modalPrintView) and its measurer
    (#pivMeasure), each cut by counting its <div>s, into src/generated/print-markup.json. Fails loudly when 1.0 no
    longer has an anchor. */
-export const PRINT_SELECTOR = /\.trim-grid|\.trim-btn|\.trim-group-label|\.print-note|#printFrame|\.pm-(block|head|row|fields|hint)/;
-const PRINT_ANCHORS = ['.trim-grid', '.trim-btn', '.trim-group-label', '.print-note', '#printFrame', '.pm-block', '.pm-row', '.pm-fields', '.pm-hint'];
+export const PRINT_SELECTOR = /\.trim-grid|\.trim-btn|\.trim-group-label|\.trim-custom|\.print-note|#printFrame|\.pm-(block|head|row|fields|hint)/;
+const PRINT_ANCHORS = ['.trim-grid', '.trim-btn', '.trim-group-label', '.trim-custom', '.print-note', '#printFrame', '.pm-block', '.pm-row', '.pm-fields', '.pm-hint'];
 export function extractPrintCss(html) {
   const tree = cssTree(headStyle(html));
   const taken = [];
