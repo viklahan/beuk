@@ -17,7 +17,9 @@ import { sha256Hex } from '@book/editor/index.js';
 import { MigrationBlockedError, changedOldCopy, copyFile } from './migrate';
 import { outlineRows, type OutlineRow } from './outlineRows';
 import { arrivingRefusal, gapsWhat, notArrivedWhat, notArrivedText } from './notArrived';
-import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener } from './store';
+import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedUnopened, importToDevice, movedUnopened, openStoredBook, registryEpoch, retryUnmoved, setAside, startBook, type BlockedBook, type OpenBook, type Opener, type StoreProgress } from './store';
+import { DeskBusy } from './DeskBusy';
+import { DeskBusyError, deskBusyBegin, deskBusyBeginWhenIdle, deskBusyPaint, deskBusyStep, deskBusyTitle, type DeskJob } from './deskJob';
 
 /* useBook(): the book open in the studio (/studio/), its outline, and what the writer can
    do with it (open a backup, export one). One open book in step 4; the
@@ -58,7 +60,14 @@ import { BY_WRITER, BookNotArrivedError, REGISTRY_KEY_V3, bookMeta, forgetMovedU
    After a book opens: a chapter whose text never reached this device's
    storage (its body's database holds nothing, and no other tab answers) is
    marked arrived as an empty chapter by the store (OpenBook.settleNeverStored,
-   ruling R62), and a toast names it (next.neverStored). */
+   ruling R62), and a toast names it (next.neverStored).
+
+   BEUK:deskbusy (V, 2026-11-30; deskJob.ts): every book brought to the desk here is a desk job, one at a time, under
+   the busy overlay (DeskBusy.tsx) — replace (a backup, a History restore, the sample, a new book, a shelf book: the
+   cloud module hands its job in) and the device opens (start-up, Try again, "Open it"). A second one the writer asks for
+   while a book is on its way is refused with deskbusy.wait (the overlay takes every click; this is for the paths that
+   are not clicks). An arrival the writer did not ask for (by 'auto') and the import's own write (quiet: its overlay is
+   #importBusy) wait for the job in hand instead. */
 
 export type Phase = 'starting' | 'empty' | 'open';
 /** Wave 5a, round 2 — 1.0's BEUK:local status, as far as 2.0's store knows it:
@@ -110,7 +119,7 @@ export type BookApi = {
    *  said otherwise; an arrival that replaces the desk's book on its own (the shelf's newer copy at sign-in, the sample's
    *  pre-rename sweep) passes `{ by: 'auto', follows: <the desk's book id> }`, so it never takes the registry's last book
    *  from the writer's current one. */
-  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null, by?: Opener) => Promise<OpenBook | null>;
+  replaceWith: (doc: Record<string, unknown>, from: Y.Doc | null, by?: Opener, opts?: { job?: DeskJob | null; quiet?: boolean }) => Promise<OpenBook | null>;
   /** Is this Y.Doc still the live, current book of this tab (not replaced, not stale)? Read at call time, never from a
    *  render: an async path that awaited a confirm asks this before it writes. */
   isLive: (ydoc: Y.Doc | null) => boolean;
@@ -140,6 +149,15 @@ function firstChapter(b: OpenBook): number | null {
   const any = list.findIndex(editable);
   return any >= 0 ? any : null;
 }
+/** The arriving book's title for the overlay (1.0's imRealTitle; '' when it has none). */
+const docTitle = (doc: unknown): string => {
+  const d = doc && typeof doc === 'object' ? (doc as { meta?: unknown; book?: { meta?: unknown } }) : null;
+  const m = d ? d.meta ?? d.book?.meta : null;
+  return realTitle(m && typeof m === 'object' ? (m as { title?: unknown }).title : '');
+};
+/** The store's progress, as the job's stages. */
+const stepsOf = (job: DeskJob): StoreProgress => (stage, n, total) => deskBusyStep(job, stage, n, total);
+
 const BOOK_RTL: readonly string[] = (meta as { bookRtl?: string[] }).bookRtl ?? [];
 const UNTITLED: readonly string[] = ['Untitled Book', ...((meta as { untitledBook?: string[] }).untitledBook ?? [])];
 
@@ -224,11 +242,25 @@ export function BookProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  /** BEUK:deskbusy — the desk drawn under the job: the stage named and painted first, then the book shown, then one
+   *  more paint (React has committed the new desk), so the overlay goes when the book is on the desk. */
+  const drawn = useCallback(async (job: DeskJob, put: () => void) => {
+    deskBusyStep(job, 'draw');
+    await deskBusyPaint();
+    put();
+    await deskBusyPaint();
+  }, []);
+
   // Start-up: the stored book, else 1.0's, else the empty desk. Run again when the notice of a blocked book is closed
   // with no other book open.
   const start = useCallback(async () => {
+    // BEUK:deskbusy — the book this device holds, opened (and moved once to model v3 when an older build kept it) under
+    // the overlay; the job ends as the desk is shown (no Cancel: opening the device copy writes its registry entry)
+    const job = deskBusyBegin('', 'device');
+    const end = () => job?.release();
     try {
-      const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink));
+      const r = await startBook(readLegacyBook, (id, link) => void carryLegacyLink(id, link as LegacyLink), job ? stepsOf(job) : undefined);
+      end();
       setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
       if (r) {
         outside.current.add(r.book.ydoc);
@@ -252,6 +284,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
       }
       setBlocked(null);
     } catch (e) {
+      end();
       // a stored book cannot move to v3 now, or its move was refused, and no other book opened: its notice; the desk
       // stays starting until the notice is closed (no empty book opens in its place, nothing is written)
       if (e instanceof MigrationBlockedError) {
@@ -277,22 +310,27 @@ export function BookProvider({ children }: { children: ReactNode }) {
         label: t('local.movedUnopenedOpen'),
         ms: 20_000,
         tag: 'moved-' + m.id,
-        onClick: () => void openMoved.current(m.id),
+        onClick: () => void openMoved.current(m.id, m.title.trim()),
         second: { label: t('local.movedUnopenedNotNow'), onClick: () => undefined },
       });
     }
   };
-  const openMoved = useRef<(id: string) => Promise<void>>(async () => undefined);
-  openMoved.current = async (id: string) => {
+  const openMoved = useRef<(id: string, title?: string) => Promise<void>>(async () => undefined);
+  openMoved.current = async (id: string, title = '') => {
+    // BEUK:deskbusy — one book on its way to the desk at a time, under the overlay
+    const job = deskBusyBegin(title, 'device');
+    if (!job) return void toast(t('deskbusy.wait'), 'Info');
     try {
-      const nb = await openStoredBook(id, BY_WRITER); // the writer chose it (R32): it becomes the last book, off the list
+      const nb = await openStoredBook(id, BY_WRITER, stepsOf(job)); // the writer chose it (R32): it becomes the last book, off the list
       if (!nb) return void forgetMovedUnopened(id); // no longer on this device: nothing to tell
       outside.current.add(nb.ydoc);
-      show(nb);
+      await drawn(job, () => show(nb));
       setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
     } catch (e) {
       if (e instanceof MigrationBlockedError) setBlocked({ id: e.id, outcome: e.outcome });
       else failed(e);
+    } finally {
+      job.release();
     }
   };
 
@@ -311,14 +349,17 @@ export function BookProvider({ children }: { children: ReactNode }) {
   const retry = useCallback(() => {
     const b = blocked;
     if (!b || retrying.current) return;
+    // BEUK:deskbusy — one book on its way to the desk at a time, under the overlay (its move to v3 included)
+    const job = deskBusyBegin('', 'device');
+    if (!job) return void toast(t('deskbusy.wait'), 'Info');
     retrying.current = true;
     void (async () => {
       try {
-        const nb = await openStoredBook(b.id, BY_WRITER); // the writer chose this book (R32)
+        const nb = await openStoredBook(b.id, BY_WRITER, stepsOf(job)); // the writer chose this book (R32)
         setBlocked(null);
         if (nb) {
           outside.current.add(nb.ydoc);
-          show(nb);
+          await drawn(job, () => show(nb));
           setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
         } else if (!current.current) await start();
       } catch (e) {
@@ -329,10 +370,11 @@ export function BookProvider({ children }: { children: ReactNode }) {
           if (!current.current) show(null);
         }
       } finally {
+        job.release();
         retrying.current = false;
       }
     })();
-  }, [blocked, show, start, failed]);
+  }, [blocked, show, start, failed, toast, t, drawn]);
 
   // the notice's Close this book: set aside for this session (untouched); the desk is usable — the book open behind
   // the notice, else the next book on this device, else the empty desk
@@ -443,15 +485,28 @@ export function BookProvider({ children }: { children: ReactNode }) {
     };
   }, [book]);
 
-  /** Open `doc` as a new generation of its book, in place of the open one. Throws as importToDevice does. */
+  /** Open `doc` as a new generation of its book, in place of the open one, as a desk job (`opts.job`: the one the caller
+   *  began, held here until the desk is drawn; else one begun here — refused with DeskBusyError while another book is on
+   *  its way, unless `by` is 'auto' or `opts.quiet`, which wait for it). Throws as importToDevice does. */
   const replace = useCallback(
-    async (doc: unknown, by: Opener = BY_WRITER) => {
+    async (doc: unknown, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean } = {}) => {
+      const title = docTitle(doc);
+      let job: DeskJob | null = opts.job ?? null;
+      if (job) job.hold();
+      else if (opts.quiet || by.by === 'auto') job = await deskBusyBeginWhenIdle(title, 'read', { quiet: !!opts.quiet });
+      else job = deskBusyBegin(title, 'read');
+      if (!job) throw new DeskBusyError();
+      const mine = job;
       // the book open here is about to be replaced by this tab itself: its going stale is not news
       const prev = current.current;
       if (prev) prev.onStale = null;
       try {
-        const b = await importToDevice(doc, by);
-        show(b);
+        // reading the book into its new generation holds the page: its stage is painted first
+        deskBusyStep(mine, 'read');
+        deskBusyTitle(mine, title);
+        await deskBusyPaint();
+        const b = await importToDevice(doc, by, stepsOf(mine));
+        await drawn(mine, () => show(b));
         setLocal((l) => ({ ...l, status: 'saved', errorName: '' }));
         return b;
       } catch (e) {
@@ -459,9 +514,11 @@ export function BookProvider({ children }: { children: ReactNode }) {
         // the device would not store the book (not a refused book): the pill says why, as 1.0's says a failed save
         if (!(e instanceof BookImportError)) failed(e);
         throw e;
+      } finally {
+        mine.release();
       }
     },
-    [show, failed],
+    [show, failed, drawn],
   );
 
   const openBackupRun = useCallback(
@@ -555,7 +612,9 @@ export function BookProvider({ children }: { children: ReactNode }) {
         // 1.0's localApplyBackup: state.meta.title || "Untitled Book"
         opened = t('local.backupOpened', { title: String(bookMeta(b.ydoc).title || '') || t('misc.untitledBook') });
       } catch (e) {
-        // anything but a refused book: this device would not store it (storage blocked or full)
+        // BEUK:deskbusy: another book on its way (nothing written); anything but a refused book: this device would not
+        // store it (storage blocked or full)
+        if (e instanceof DeskBusyError) return void toast(t('deskbusy.wait'), 'Info');
         toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
         return;
       }
@@ -583,7 +642,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
         await replace(doc, by);
         return true;
       } catch (e) {
-        toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
+        if (e instanceof DeskBusyError) toast(t('deskbusy.wait'), 'Info');
+        else toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
         return false;
       }
     },
@@ -591,12 +651,13 @@ export function BookProvider({ children }: { children: ReactNode }) {
   );
 
   const replaceWith = useCallback(
-    async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER) => {
+    async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean } = {}) => {
       if (from ? !isLive(from) : current.current !== null) return null;
       try {
-        return await replace(doc, by);
+        return await replace(doc, by, opts);
       } catch (e) {
-        toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
+        if (e instanceof DeskBusyError) toast(t('deskbusy.wait'), 'Info');
+        else toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
         return null;
       }
     },
@@ -696,6 +757,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
   return (
     <BookContext.Provider value={value}>
       {children}
+      <DeskBusy />
       <Dialog open={blocked !== null} onClose={() => undefined} id="modalMigrate" z={80} labelledBy="migrateTitle" describedBy="migrateBody" role="alertdialog" modalStyle={{ maxWidth: 460 }}>
         {blocked && (
           <>

@@ -66,6 +66,12 @@ export class MigrationBlockedError extends Error {
   }
 }
 
+/** BEUK:deskbusy — a book's move lock, for a write of a new generation of that book (store.ts importToDevice): it waits
+ *  for a move of the same book under way, and a move waits for it. Never taken inside a move (it would wait on itself). */
+export function withMigrateLock<T>(id: string, fn: () => Promise<T>): Promise<T> {
+  return withLock(`beuk-next-migrate-${id}`, fn);
+}
+
 /** Same-tab fallback when the browser has no Web Locks: one at a time per name. */
 const chains = new Map<string, Promise<unknown>>();
 function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
@@ -523,11 +529,12 @@ async function oldEpochs(id: string): Promise<string[]> {
 
 /** Open a book that only an older build stored (no v3 generation yet) as v3: its newest v1/v2 generation holding a book
  *  goes through migrateGeneration. Null when no such generation is on this device. */
-export async function migrateStoredBook(id: string, opts: { verify?: (a: unknown, b: unknown) => boolean; by?: Opener } = {}): Promise<OpenOutcome | null> {
+export async function migrateStoredBook(id: string, opts: { verify?: (a: unknown, b: unknown) => boolean; by?: Opener; progress?: (stage: 'move') => void } = {}): Promise<OpenOutcome | null> {
   for (const epoch of await oldEpochs(id)) {
     const old = await readOld(id, epoch);
     if (!old) continue;
     old.doc.destroy();
+    opts.progress?.('move'); // BEUK:deskbusy — the one-time move begins (the overlay says so; no Cancel from here)
     return migrateGeneration(id, epoch, opts);
   }
   return null;

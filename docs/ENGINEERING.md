@@ -649,6 +649,90 @@ tab answers) was **not measured**.
   they are not claimed here.
 
 
+### Bringing a book to the desk: one at a time, greyed, with its stage (BEUK:deskbusy)
+
+V, 2026-11-30: "when switching between books on shelf, it takes time and user clicked multiple books to be brought on
+the desk and we followed each almost freezing the app for a lonnnnnnnnnnnng time. When we are doing heavy tasks we
+should show the user whats happening and navigate the user to not abuse the page." Ruling: "show progress bar and gray
+out, just keep cancel".
+
+**What it was** (`studio/e2e/shelf-switch-time.mjs`, real Chromium, the real app on PGlite, seven corpus books of
+4.8–9.8 MB on the shelf, 20 Mbit/s down and 60 ms of latency): 1.0's `cloudOpenBook` had no guard. Each click on a
+shelf book started its own GET of the whole book; five clicks 150 ms apart sent five GETs that shared the link, and as
+each one landed it wrote a whole new generation (`importToDevice`) and redrew the desk. The desk then flipped through
+four or five books between 9.4 s and 15.3 s after the clicks, ending on whichever download landed last (not always
+the last book clicked), with 1.8–2.3 s of main-thread long tasks. One switch alone took 4.8–5.1 s, almost all of it
+the download, with 0.6–0.9 s of long tasks and the longest frame gap 0.36–0.50 s; nothing on the page said a book was
+on its way.
+
+**Now** (`src/book/deskJob.ts`, `DeskBusy.tsx`): every way a book reaches the desk is a *desk job*, one at a time —
+a shelf book (1.0's `cloudOpenBook` begins it through the supplied `shelfBusyBegin`/`Step`/`End`; `applyBookDoc` and
+the provider's `replace` hold it on to the drawn desk), a backup opened, a History restore, the sample, a new book,
+and the device opens (start-up, the notice's Try again, "Open it"). While one is in hand:
+- the page is greyed under the overlay (the import's look, `.ir-busy`, with the Beuk progress bar), naming the book
+  and the stage: fetching it from the shelf; its pictures (counted); opening the copy on this device; moving it to
+  the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
+  chapters on this device (counted); drawing the page. The overlay shows itself after 0.3 s, so a book that arrives
+  in a blink never flashes it; it takes the page's clicks from the first moment;
+- a second book is not begun: further clicks land on the overlay, and a path that is not a click (an "Open it" toast,
+  a backup chosen) is refused with `deskbusy.wait`. An arrival the writer did not ask for (`by: 'auto'`) and the
+  import's own write (a *quiet* job: its overlay is `#importBusy`) wait for the job in hand instead;
+- **Cancel only while nothing is written**: the shelf's GET and its pictures (`CANCELLABLE`). A cancelled open is let
+  go at once (the overlay goes, `deskbusy.cancelled` is said); 1.0's open stops at its next step (`shelfBusyStep`
+  throws), so the desk keeps its book, the same generation, and no database or registry entry is touched. From
+  `applyBookDoc` on, and in every device open, Cancel is off and the overlay says why (the move has its own note).
+- **A new generation waits for the book's move.** `importToDevice` writes under the book's move lock
+  (`migrate.ts withMigrateLock`, `beuk-next-migrate-<id>`). Before, a new generation of a book whose one-time move
+  was under way was written beside it, and its older-generation sweep deleted the move's staging generation mid-build:
+  the move was cut off and refused ("the new copy could not be read back from this device", OBSERVED on main by the
+  test below). Now the move ends whole, and the arrival is written after it and is the book the device keeps.
+
+**Measured after** (the same probe, two runs each): five clicks 150 ms apart send one GET and write one generation;
+the desk goes once, to the first book clicked, at 2.7 s (the other four clicks land on the overlay), with 0.35–0.40 s
+of long tasks. One switch is still 4.9–5.0 s, almost all of it the download (the overlay names it: "Fetching the book
+from your shelf…" with Cancel, then reading, "Saving the chapters on this device: n of N", drawing), with 0.64–0.73 s
+of long tasks: the time is the network's and the work is the same; what changed is that the writer sees it and
+cannot pile more on.
+
+Tests: `studio/test/desk-busy.test.tsx` (five clicks, one GET and one generation; the overlay during and gone after;
+Cancel writes nothing; a new generation during a move), `desk-busy-strings.test.ts`.
+
+## Studio: the Beuk progress bar (BEUK:progressbar)
+
+V, 2026-11-30: "reuse the simple animation for the progress bar we created on the landing page, the boat moves
+forward", then "Excellent, make that our default progress bar for beuk". The landing page's tour boat on a line is the
+one progress bar of the studio, 1.0's page and the 2.0 shell alike. **Use it for every task the writer waits on.**
+
+- **One source.** The look is `client/index.html` `BEUK:progressbar` (head CSS: `.bk-progress`, `.bk-progress-fill`,
+  `.bk-progress-boat`, `.bk-progress-hull`, `@keyframes bkProgressBob`); the markup is the string `BK_PROGRESS_BOAT`;
+  the setter is `bkProgressSet(bar, done, total, text)`, and `bkProgressHtml(id, label)` builds a whole bar. The studio
+  takes the CSS and the boat through its extract (`src/generated/progress.css`, `progress.json`) and draws them with
+  `src/shell/progress.ts` (`progressSet`, `progressElement`) and `src/shell/BeukProgress.tsx` (`<BeukProgress>`).
+  `studio/test/progress-bar.test.ts` holds the two setters equal case by case, the two builders equal byte for byte,
+  the studio's boat equal to 1.0's, and fails when 1.0's page draws any other `role="progressbar"`.
+- **Measured** (a real count: pages read of a PDF, pictures fetched, chapters saved or loaded, files of a bulk
+  import): `total > 0`. The boat stands at `done / total` (`--bk-at`, a percentage to one decimal), the fill runs
+  behind it, and the track carries `aria-valuemin/max/now` and, when given, `aria-valuetext` (the words beside the
+  bar). A new count (a new stage) starts a new bar (`<BeukProgress key={stage}>`), so the boat never sails backwards.
+- **Indeterminate** (no count exists): `total` 0. No fill, no value on the track, the boat bobbing at the start. The
+  words beside the bar carry the meaning. Never move the boat as if it were progress, and never make up a number.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): no bob, and the boat and fill jump instead of sailing.
+- **Right to left**: logical properties throughout; the boat sails from inline-start to inline-end and its hull is
+  turned (`[dir="rtl"] .bk-progress-hull { transform: scaleX(-1) }`) to face the way it goes.
+- **Tokens only**: track `--line-2`, fill and hull `--accent`, sail `--panel-2` with an `--ink` mast and outline,
+  jib `--gold`, pennant `--bad` (the landing page's `#c8443a`; its `--card`, `--amber` and `--accent2` are the
+  studio's `--panel-2`, `--gold` and `--accent`). Paper and Candlelight both define every one.
+- **Accessibility**: the boat is `aria-hidden`; the track is the `role="progressbar"`, named by its `aria-label`.
+- **Where it is**: the import's overlay (`#importBusyBar`, BEUK:importbusy), the desk's overlay while a book is brought
+  to the desk (`#deskBusyBar`, BEUK:deskbusy), the bulk import chip (`#bulkChipBar`, in place of its spinner), and the
+  book viewer's "Setting the pages…" (indeterminate).
+- **Not converted, on purpose**: the sidebar's section completion meters (`#progressBlock`), the Goals room's meters and
+  calendar, History's change bars and the book viewer's page scrubber are readouts of the book's own numbers or a
+  control, not a task the writer waits on; a bobbing boat beside the writing would be motion that never ends (WCAG
+  2.2.2 asks for a way to stop it). The toasts' small `loader` icon stays: "Reading <file>…" for a PDF (the import's
+  overlay and its bar are up for the same work) and "JSZip is still loading — try again in a moment" (a refusal that
+  nothing started, not a task under way).
+
 ## Studio: carets when two writers edit one chapter (the caret keeper)
 
 When another writer's change rebuilds the paragraph a writer's caret is in (a paragraph made a heading, Enter before

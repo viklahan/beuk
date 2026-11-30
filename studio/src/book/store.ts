@@ -6,7 +6,7 @@ import {
   sectionHasBody, sectionKeys, sectionsCount, type TextWarning,
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
-import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, type BlockedOutcome } from './migrate';
+import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -716,11 +716,22 @@ export class OpenBook {
 
   /** Settles when every body's database has loaded (an open) or taken its first write (an import); rejects when one
    *  cannot be opened. Bodies attached while it waits are waited for too. */
-  async whenSynced(): Promise<void> {
+  async whenSynced(progress?: (done: number, total: number) => void): Promise<void> {
     const done = new Set<Body>();
+    // BEUK:deskbusy — the chapters loaded of the whole, for the overlay's bar (each body counted once, as it loads)
+    const counted = new Set<Body>();
+    let loaded = 0;
     for (;;) {
       const todo = [...this.bodies.values()].filter((b) => !done.has(b));
       if (!todo.length) return;
+      if (progress) {
+        if (!counted.size) progress(0, this.bodies.size);
+        for (const b of todo) {
+          if (counted.has(b)) continue;
+          counted.add(b);
+          void b.loaded.then(() => progress(++loaded, this.bodies.size), () => undefined);
+        }
+      }
       await Promise.all(todo.map((b) => b.loaded));
       todo.forEach((b) => done.add(b));
     }
@@ -953,13 +964,20 @@ export function sweepOrphanBodies(book: OpenBook): Promise<number> {
 
 /* ---- generations ---- */
 
+/** BEUK:deskbusy — what a book on its way to the desk reports (src/book/deskJob.ts draws it): opening the device copy,
+ *  its one-time move to model v3, its chapters loaded, its chapters saved (n of total where counted). */
+export type StoreProgress = (stage: 'device' | 'move' | 'chapters' | 'save', done?: number, total?: number) => void;
+
 /** Write each body attached to `spine` whole into its own database of generation (id, epoch), and wait until every
  *  one has committed. On a refusal, every database begun here is deleted and the error thrown. */
-async function storeBodies(spine: Y.Doc, id: string, epoch: string): Promise<Map<string, IndexeddbPersistence>> {
+async function storeBodies(spine: Y.Doc, id: string, epoch: string, progress?: StoreProgress): Promise<Map<string, IndexeddbPersistence>> {
   const pre = new Map<string, IndexeddbPersistence>();
   for (const [k, d] of bodyEntries(spine)) pre.set(k, new IndexeddbPersistence(bodyDbName(id, epoch, k), d));
   try {
-    await Promise.all([...pre.values()].map(written));
+    // BEUK:deskbusy — the chapters saved of the whole, as each body's database commits
+    let saved = 0;
+    progress?.('save', 0, pre.size);
+    await Promise.all([...pre.values()].map((p) => written(p).then(() => progress?.('save', ++saved, pre.size))));
   } catch (e) {
     await Promise.all([...pre.values()].map((p) => p.destroy().catch(() => undefined)));
     await clearAll([...pre.values()].map((p) => p.name));
@@ -986,8 +1004,8 @@ async function storeSpine(spine: Y.Doc, id: string, epoch: string, pre: Map<stri
  *  body's database first, then the spine's. Nothing else: no registry entry, no announcement, nothing dropped
  *  (importToDevice adds those; a migration persists a staging generation this way, then opens it again from the
  *  device with openGeneration to check it). */
-export async function persistGeneration(ydoc: Y.Doc, id: string, epoch: string, textWarnings: TextWarning[] = []): Promise<OpenBook> {
-  const pre = await storeBodies(ydoc, id, epoch);
+export async function persistGeneration(ydoc: Y.Doc, id: string, epoch: string, textWarnings: TextWarning[] = [], progress?: StoreProgress): Promise<OpenBook> {
+  const pre = await storeBodies(ydoc, id, epoch, progress);
   const persistence = await storeSpine(ydoc, id, epoch, pre);
   const book = new OpenBook(id, epoch, ydoc, persistence, textWarnings, pre);
   book.savedAt = Date.now(); // every database holds the book as of now
@@ -997,7 +1015,7 @@ export async function persistGeneration(ydoc: Y.Doc, id: string, epoch: string, 
 /** Open one v3 generation from the device: its spine, then every section's body from its own database. Null (and
  *  nothing created that matters) when it holds no v3 book. `remember: false` leaves the registry as it is (a staging
  *  generation opened again to check what the device holds). */
-export async function openGeneration(id: string, epoch: string, opts: { remember?: boolean; by?: Opener } = {}): Promise<OpenBook | null> {
+export async function openGeneration(id: string, epoch: string, opts: { remember?: boolean; by?: Opener; progress?: StoreProgress } = {}): Promise<OpenBook | null> {
   const ydoc = newSpine();
   const persistence = new IndexeddbPersistence(dbNameFor(id, epoch), ydoc);
   try {
@@ -1014,8 +1032,9 @@ export async function openGeneration(id: string, epoch: string, opts: { remember
     return null;
   }
   const book = new OpenBook(id, epoch, ydoc, persistence);
+  const pr = opts.progress;
   try {
-    await book.whenSynced();
+    await book.whenSynced(pr ? (n, total) => pr('chapters', n, total) : undefined);
   } catch (e) {
     await book.close();
     throw e;
@@ -1027,7 +1046,7 @@ export async function openGeneration(id: string, epoch: string, opts: { remember
 /** The newest v3 generation of a book on this device that holds it: the registry's epoch and every listed one, newest
  *  first. Never a v1/v2 generation (openStoredBook moves those), never a move's staging one. Once it is open, its orphan bodies are swept, but only
  *  when it has one and no other tab holds the generation (aloneOnGeneration on its channel; the open does not wait). */
-export async function openStoredV3(id: string, by: Opener = ON_ITS_OWN): Promise<OpenBook | null> {
+export async function openStoredV3(id: string, by: Opener = ON_ITS_OWN, progress?: StoreProgress): Promise<OpenBook | null> {
   const epochs = new Set<string>();
   const reg = registryEpoch(id);
   // one listing for both questions (which generations exist, which are staging): a move between two listings could
@@ -1047,7 +1066,7 @@ export async function openStoredV3(id: string, by: Opener = ON_ITS_OWN): Promise
   for (const epoch of [...epochs].sort().reverse()) {
     // a move's staging generation is never opened here (R24): only the move settles it, under its lock
     if (await isStaging(id, epoch, listed)) continue;
-    const b = await openGeneration(id, epoch, { by });
+    const b = await openGeneration(id, epoch, { by, progress });
     if (b) {
       forgetUnmoved(id);
       // only a book with an orphan to sweep asks (each answer to the ping is the other tab's whole spine)
@@ -1063,10 +1082,11 @@ export async function openStoredV3(id: string, by: Opener = ON_ITS_OWN): Promise
 /** The book as v3: its newest v3 generation, else its newest v1/v2 generation moved to v3 once (migrate.ts). Null when
  *  the device holds neither. Throws MigrationBlockedError (nothing written) when the move cannot run now (an older-build
  *  tab holds the book) or was refused (its check failed). */
-export async function openStoredBook(id: string, by: Opener = ON_ITS_OWN): Promise<OpenBook | null> {
-  const b = await openStoredV3(id, by);
+export async function openStoredBook(id: string, by: Opener = ON_ITS_OWN, progress?: StoreProgress): Promise<OpenBook | null> {
+  progress?.('device');
+  const b = await openStoredV3(id, by, progress);
   if (b) return b;
-  const r = await migrateStoredBook(id, { by });
+  const r = await migrateStoredBook(id, { by, progress });
   if (!r) {
     // no old copy to move, but a marked generation (a move whose unmarking was lost): settled under the lock (review m1)
     const listed = await databaseNames();
@@ -1198,7 +1218,7 @@ export const setAside = new Set<string>();
  *  named in the registry, and takes the registry's last only when it is the current book or on a first run. A book
  *  that cannot open now (MigrationBlockedError) is passed by and named in `opts.blocked`, and so is every id in
  *  `opts.skip` (not named); the next is tried. Null when no book opens. */
-export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?: BlockedBook[] } = {}): Promise<OpenBook | null> {
+export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?: BlockedBook[]; progress?: StoreProgress } = {}): Promise<OpenBook | null> {
   const skip = opts.skip ?? setAside;
   const tried = new Set<string>();
   // every open here is the studio's own (R32): the book takes the registry's last only when it is the current book
@@ -1207,7 +1227,7 @@ export async function discoverBook(opts: { skip?: ReadonlySet<string>; blocked?:
     if (!id || tried.has(id) || skip.has(id)) return null;
     tried.add(id);
     try {
-      return v3Only ? await openStoredV3(id, ON_ITS_OWN) : await openStoredBook(id, ON_ITS_OWN);
+      return v3Only ? await openStoredV3(id, ON_ITS_OWN, opts.progress) : await openStoredBook(id, ON_ITS_OWN, opts.progress);
     } catch (e) {
       if (!(e instanceof MigrationBlockedError)) throw e;
       opts.blocked?.push({ id: e.id, outcome: e.outcome });
@@ -1316,18 +1336,25 @@ export async function dropGeneration(id: string, epoch: string): Promise<void> {
  *  copy: R61). Nothing is merged into an old one.
  *  `by` (R32): the writer's action (the default), or an arrival that replaces the desk's book on its own (the shelf's newer
  *  copy at sign-in, the sample's pre-rename arrival: `{ by: 'auto', follows: <the desk's book> }`). */
-export async function importToDevice(doc: unknown, by: Opener = BY_WRITER): Promise<OpenBook> {
+export async function importToDevice(doc: unknown, by: Opener = BY_WRITER, progress?: StoreProgress): Promise<OpenBook> {
   const ydoc = newSpine();
   const res = importBook(doc, ydoc);
   const id = bookIdOf(ydoc);
   if (!id) throw new Error('the imported book has no bookId'); // readBook mints one, so this cannot happen
-  const previous = registryEpoch(id);
-  const epoch = newEpoch();
-  const book = await persistGeneration(ydoc, id, epoch, res.textWarnings);
-  remember(id, epoch, String(bookMeta(ydoc).title ?? ''), by);
-  book.announce();
-  await dropOlderGenerations(id, epoch, [LEGACY_EPOCH, ...(previous ? [previous] : [])]);
-  return book;
+  /* BEUK:deskbusy — under the book's move lock (migrate.ts withMigrateLock): a one-time move of this same book already
+     under way (its staging generation half written, R24) finishes first, and this generation is written after it, so
+     a move is never cut off and its staging generation is never dropped mid-build by the older-generation sweep below.
+     Before this, the two ran side by side and this sweep deleted the move's staging generation mid-build: the move was
+     refused ("the new copy could not be read back from this device"; studio/test/desk-busy.test.tsx, OBSERVED on main). */
+  return withMigrateLock(id, async () => {
+    const previous = registryEpoch(id);
+    const epoch = newEpoch();
+    const book = await persistGeneration(ydoc, id, epoch, res.textWarnings, progress);
+    remember(id, epoch, String(bookMeta(ydoc).title ?? ''), by);
+    book.announce();
+    await dropOlderGenerations(id, epoch, [LEGACY_EPOCH, ...(previous ? [previous] : [])]);
+    return book;
+  });
 }
 
 /** Same-tab fallback when the browser has no Web Locks: one start-up at a time. */
@@ -1378,9 +1405,10 @@ async function importLegacyOnce(book: unknown, carryLink?: (bookId: string) => v
 export async function startBook(
   readLegacy: () => Promise<{ book: Rec; missing?: number; link?: unknown } | null>,
   carryLink?: (bookId: string, link: unknown) => void,
+  progress?: StoreProgress,
 ): Promise<{ book: OpenBook; importedLegacy: boolean; picsMissing: number; blocked: BlockedBook[] } | null> {
   const blocked: BlockedBook[] = [];
-  const found = await discoverBook({ blocked });
+  const found = await discoverBook({ blocked, progress });
   if (found) return { book: found, importedLegacy: false, picsMissing: 0, blocked };
   const refuse = (): never => {
     const b = blocked[0]!;

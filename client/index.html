@@ -63039,18 +63039,20 @@
       }
       /* A shelf doc with its pictures filled back in, or null when one
          could not be fetched (the caller treats that as out of reach). */
-      async function picHydrate(doc) {
+      async function picHydrate(doc, progress) {
         const refs = picRefsIn(doc);
         if (!refs.length) return doc;
         if (refs.some((h) => !shelfPics.dataOf.has(h))) await picLearnDesk();
         const need = refs.filter((h) => !shelfPics.dataOf.has(h));
-        let failed = false, next = 0;
+        let failed = false, next = 0, got = 0;
+        /* BEUK:deskbusy — the pictures fetched of the whole, for the overlay's bar; it throws once the open is cancelled, and the fetching stops there */
+        if (progress && need.length) progress(0, need.length);
         const worker = async () => {
           while (next < need.length && !failed) {
             const h = need[next++];
             const r = await apiFetch("/api/pictures/" + h, {});
             const p = r && r.picture;
-            if (p && typeof p.data === "string" && p.sha256 === h) { shelfPics.dataOf.set(h, p.data); shelfPics.shaOf.set(p.data, h); if (cloud.user) shelfPics.held.add(cloud.user.id + "|" + h); }
+            if (p && typeof p.data === "string" && p.sha256 === h) { shelfPics.dataOf.set(h, p.data); shelfPics.shaOf.set(p.data, h); if (cloud.user) shelfPics.held.add(cloud.user.id + "|" + h); if (progress) progress(++got, need.length); }
             else failed = true;
           }
         };
@@ -63067,10 +63069,10 @@
       /* GET a shelf book with its pictures named; whole = fill them in
          (opening, comparing); otherwise the names stand (titles, word
          counts, book ids — nothing that needs the bytes). */
-      async function shelfGetBook(id, whole) {
+      async function shelfGetBook(id, whole, progress) {
         const r = await apiFetch("/api/manuscripts/" + encodeURIComponent(id), { headers: { "Beuk-Pictures": "ref" } });
         if (!whole || !r || !r.manuscript || !r.manuscript.doc) return r;
-        const d = await picHydrate(r.manuscript.doc);
+        const d = await picHydrate(r.manuscript.doc, progress);
         if (!d) return null;
         r.manuscript.doc = d;
         return r;
@@ -63774,6 +63776,21 @@
         return cloud.linkState === "linked" && !!cloud.linkedId && !cloudDirty && !cloud.conflict && cloud.syncStatus === "saved";
       }
       /* ==== /BEUK:shelfguard ==== */
+      /* ==== BEUK:deskbusy ==== 1.0's own: one shelf book on its way at a time (no overlay on this page). The 2.0 studio
+         supplies its own three (src/cloud/cloud.ts, from src/book/deskJob.ts: the overlay, its stages and its Cancel). */
+      let shelfBusyJob = null;
+      function shelfBusyBegin(title) {
+        if (shelfBusyJob) return null;
+        shelfBusyJob = { title: String(title || ""), cancelled: false };
+        return shelfBusyJob;
+      }
+      function shelfBusyStep(job) {
+        if (job && job.cancelled) throw Object.assign(new Error("The open was cancelled."), { code: "cancelled" });
+      }
+      function shelfBusyEnd(job) {
+        if (shelfBusyJob === job) shelfBusyJob = null;
+      }
+      /* ==== /BEUK:deskbusy ==== */
       async function cloudOpenBook(id) {
         if (!cloud.user || !id) return;
         if (id === cloud.linkedId) { $("modalShelf").classList.remove("open"); return; }
@@ -63800,12 +63817,34 @@
           if (id === cloud.linkedId) { $("modalShelf").classList.remove("open"); return; }
         }
         /* ==== /BEUK:shelfguard ==== */
-        const r = await shelfGetBook(id, true); /* BEUK:pics — named pictures, filled in from this desk first */
-        if (!r || !r.manuscript || !r.manuscript.doc) {
-          toast(t("toast.bookOpenFail"), "alert-triangle");
-          return;
+        /* ==== BEUK:deskbusy ==== one book on its way to the desk at a time (V, 2026-11-30: "user clicked multiple books
+           to be brought on the desk and we followed each almost freezing the app"; ruling: "show progress bar and gray
+           out, just keep cancel"). shelfBusyBegin answers null while a book is on its way: this click starts nothing.
+           While the book and its pictures are fetched nothing is written, so the 2.0 studio's overlay offers Cancel
+           there; a cancelled open stops at its next step (shelfBusyStep throws) and the desk keeps its book. From
+           applyBookDoc on the book is written: no Cancel. The studio supplies the three (src/book/deskJob.ts); 1.0's
+           own below keep only the one-at-a-time rule. */
+        const listed = (cloud.shelf || []).find((x) => x && x.id === id);
+        const job = shelfBusyBegin(listed && listed.title ? listed.title : t("misc.untitledBook"));
+        if (!job) return;
+        let r = null;
+        try {
+          try {
+            r = await shelfGetBook(id, true, (done, total) => shelfBusyStep(job, "pictures", done, total)); /* BEUK:pics — named pictures, filled in from this desk first */
+            shelfBusyStep(job, "read"); /* a cancelled open stops here: nothing written */
+          } catch (e) {
+            if (job.cancelled) return;
+            throw e;
+          }
+          if (!r || !r.manuscript || !r.manuscript.doc) {
+            toast(t("toast.bookOpenFail"), "alert-triangle");
+            return;
+          }
+          applyBookDoc(r.manuscript.doc, { busy: job }); /* the studio's arrival holds the job until the new book is drawn */
+        } finally {
+          shelfBusyEnd(job);
         }
-        applyBookDoc(r.manuscript.doc);
+        /* ==== /BEUK:deskbusy ==== */
         cloud.linkedId = id; cloud.linkState = "linked"; cloudDirty = false;
         cloud.baseRevision = typeof r.manuscript.revision === "number" ? r.manuscript.revision : null; /* BEUK:local */
         if (typeof sampleState !== "undefined") { sampleState.loaded = false; sampleState.loadedJson = null; renderSampleButton(); } /* BEUK:local */
