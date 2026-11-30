@@ -52,7 +52,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'PRINT_PICTURE_BOOK_PT', 'QUOTE_ATTR_RE', 'QUOTE_DASH_LINE_RE', 'REDACT_RE', 'SANS_FONTS', 'SANS_STACK',
   'SCRIPT_FONTS', 'SCRIPT_MIN_CHARS', 'SCRIPT_STACK', 'SERIF_STACK', 'SW_MIN_ZOOM', 'TABLE_BAR_RE', 'TABLE_NUM_RE',
   'TEXTS_LINE_RE',
-  'TEXT_HEAD_FONTS', 'TRANSCRIPT_DIR_RE', 'TRANSCRIPT_LINE_RE', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS',
+  'TEXT_HEAD_FONTS', 'TRANSCRIPT_DIR_RE', 'TRANSCRIPT_LINE_RE', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS',
   'WRAP_BG_DIRS', 'WRAP_BG_MODES', 'WRAP_HEX', 'WRAP_PANEL_COLOR', 'WRAP_PANEL_COLOR2', 'WRAP_PATTERNS',
   'WRAP_SPINE_DIRS', 'WRAP_SPINE_SHOW', 'a11yFacts', 'a11yMetaBlock', 'a11yStampConformance',
   'a11ySummaryDefault', 'a11ySummaryText', 'acrossSetsBackdropAside', 'altSaid', 'applyLeadIn', 'auditAccessibility', 'backdropImage',
@@ -91,7 +91,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'sectionWords', 'sectionWordsMemo', 'sidewaysGroups', 'sidewaysPrintPages', 'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
   'tableCellShort', 'tableHasHeader', 'tableNumericCols', 'tableParts', 'tableRowCells', 'textsItems',
-  'themeFlourishImages', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimSize', 'uiLangState',
+  'themeFlourishImages', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',
   'uiPluralCategory', 'uiPluralRulesCache', 'uid', 'unredactForReading', 'uploadedFontByFamily',
   'uploadedFonts', 'usedDisplayFonts', 'usedUploadedFonts', 'verseParts', 'wordsOfClean', 'wrapDefaults', 'xhtmlDoc',
 ];
