@@ -106,9 +106,9 @@ describe("1.0's box-set and Word self-checks (feature boxset-docx, 7)", () => {
     const nav = scText(files, 'OEBPS/nav.xhtml');
     const ncx = scText(files, 'OEBPS/toc.ncx');
     const title = a.esc(st.meta.title);
-    expect(nav).toContain('<a href="Text/vol02-divider.xhtml">The Second Tide</a>');
-    expect(nav).toContain('<a href="Text/vol02-chapter_01.xhtml">Chapter One · First Light</a>');
-    expect(nav).toContain('<a href="Text/vol01-divider.xhtml">' + title + '</a>');
+    expect(nav).toContain('<a class="toc-link" href="Text/vol02-divider.xhtml">The Second Tide</a>');
+    expect(nav).toContain('<a class="toc-link" href="Text/vol02-chapter_01.xhtml">Chapter One · First Light</a>');
+    expect(nav).toContain('<a class="toc-link" href="Text/vol01-divider.xhtml">' + title + '</a>');
     expect(nav.includes('epub:type="toc"') && nav.includes('epub:type="bodymatter"')).toBe(true);
     expect(ncx).toContain('<meta name="dtb:depth" content="2"/>');
     expect(ncx.includes('<text>The Second Tide</text>') && ncx.includes('<text>' + title + '</text>')).toBe(true);

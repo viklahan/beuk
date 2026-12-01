@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -11250,3 +11250,55 @@ Points worth a look:
 - **mr** मराठी: `या PNG चित्रांमध्ये पारदर्शक पिक्सेल आहेत का हे Beuk वाचू शकले नाही: {list}. ती Kindle Previewer मध्ये तपासा.`
 - **ja** 日本語: `これらの PNG 画像に透明なピクセルがあるか、Beuk は読み取れませんでした: {list}。Kindle Previewer で確認してください。`
 - **zh-Hans** 简体中文: `Beuk 无法读取这些 PNG 图片是否有透明像素：{list}。请在 Kindle Previewer 中检查。`
+
+## 24. Store-ready? for eBooks: KDP follow-up — body style and a Contents page at the end (2 keys, 2026-12-01)
+
+V's two rulings of 2026-12-01 on the KDP eBook card (`client/index.html` `BEUK:ebookcheck`). The keys sit beside
+section 23's: in `EBOOKCHECK_STRINGS` (English and the 12 packs beside it) right after `store.ebk.f.tocLate`, and for
+Hindi and Marathi in the `BEUK:ui-hi-mr` block after the same key. **English is Claude's, for V to confirm in the PR.
+All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
+translation service or API was called. The section number may change when another branch's section merges first.
+
+- `store.ebk.f.bodyKp`: the body-text line (kdp-e-77) when the book's CSS sets a body font size or line height. It
+  passes on V's Kindle Previewer 4.0.5 check (Enhanced Typesetting): the reader's font and size settings applied over
+  a forced body size. `{list}` is the CSS, left as written. It does not say KDP ruled, and does not claim the colour or
+  the line height were checked: only the size was observed.
+- `store.ebk.f.tocAtEnd`: the "Contents page near the beginning" line (kdp-e-67, recommended) when the book has no
+  Contents page of its own, so Kindle shows the navigation list as one, at the end. KPG 5.1's sentence is quoted beside
+  it in English, as written, and is not translated.
+
+### `store.ebk.f.bodyKp`
+
+- **en** (source, Claude's): This book's body style sets {list}. Checked in Kindle Previewer 4.0.5 (Enhanced Typesetting): readers' font and size settings apply over this book's body style.
+- **es** Español: `El estilo del texto principal de este libro fija {list}. Comprobado en Kindle Previewer 4.0.5 (Enhanced Typesetting): los ajustes de fuente y tamaño del lector se aplican por encima del estilo del texto principal del libro.`
+- **fr** Français: `Le style du texte courant de ce livre fixe {list}. Vérifié dans Kindle Previewer 4.0.5 (Enhanced Typesetting) : les réglages de police et de taille du lecteur s’appliquent par-dessus le style du texte courant de ce livre.`
+- **de** Deutsch: `Der Fließtextstil dieses Buchs setzt {list}. Geprüft im Kindle Previewer 4.0.5 (Enhanced Typesetting): Schrift- und Größeneinstellungen der Leser gelten über dem Fließtextstil dieses Buchs.`
+- **it** Italiano: `Lo stile del testo principale di questo libro imposta {list}. Verificato in Kindle Previewer 4.0.5 (Enhanced Typesetting): le impostazioni di carattere e dimensione del lettore si applicano sopra lo stile del testo principale del libro.`
+- **pt** Português: `O estilo do texto principal deste livro define {list}. Verificado no Kindle Previewer 4.0.5 (Enhanced Typesetting): as definições de tipo de letra e tamanho do leitor aplicam-se por cima do estilo do texto principal do livro.`
+- **nl** Nederlands: `De stijl van de lopende tekst van dit boek stelt {list} in. Gecontroleerd in Kindle Previewer 4.0.5 (Enhanced Typesetting): de lettertype- en grootte-instellingen van lezers gaan boven de stijl van de lopende tekst van dit boek.`
+- **pl** Polski: `Styl tekstu głównego tej książki ustawia {list}. Sprawdzono w Kindle Previewer 4.0.5 (Enhanced Typesetting): ustawienia czcionki i rozmiaru czytelnika mają pierwszeństwo przed stylem tekstu głównego tej książki.`
+- **ru** Русский: `Стиль основного текста этой книги задаёт {list}. Проверено в Kindle Previewer 4.0.5 (Enhanced Typesetting): настройки шрифта и размера у читателя применяются поверх стиля основного текста книги.`
+- **tr** Türkçe: `Bu kitabın gövde metni stili {list} ayarlıyor. Kindle Previewer 4.0.5'te (Enhanced Typesetting) denetlendi: okurların yazı tipi ve boyut ayarları bu kitabın gövde metni stilinin üzerinde uygulanır.`
+- **ar** العربية: `يضبط نمط نص المتن في هذا الكتاب {list}. فُحص في Kindle Previewer 4.0.5 ‏(Enhanced Typesetting): تُطبَّق إعدادات الخط والحجم لدى القرّاء فوق نمط نص المتن في هذا الكتاب.`
+- **hi** हिन्दी: `इस किताब के मुख्य पाठ की शैली {list} तय करती है। Kindle Previewer 4.0.5 (Enhanced Typesetting) में जाँचा गया: पाठकों की फ़ॉन्ट और आकार की सेटिंग इस किताब के मुख्य पाठ की शैली के ऊपर लागू होती हैं।`
+- **mr** मराठी: `या पुस्तकाच्या मुख्य मजकुराची शैली {list} ठरवते. Kindle Previewer 4.0.5 (Enhanced Typesetting) मध्ये तपासले: वाचकांच्या फॉन्ट आणि आकाराच्या सेटिंग्ज या पुस्तकाच्या मुख्य मजकुराच्या शैलीवर लागू होतात.`
+- **ja** 日本語: `この本の本文スタイルは {list} を指定しています。Kindle Previewer 4.0.5（Enhanced Typesetting）で確認済み: 読者のフォントとサイズの設定が、この本の本文スタイルより優先されます。`
+- **zh-Hans** 简体中文: `本书的正文样式设置了 {list}。已在 Kindle Previewer 4.0.5（Enhanced Typesetting）中检查：读者的字体和字号设置会覆盖本书的正文样式。`
+
+### `store.ebk.f.tocAtEnd`
+
+- **en** (source, Claude's): This book has no Contents page of its own, so Kindle shows its list of chapters as the Contents page, at the end of the book. Beuk can add a Contents page near the beginning: add Table of Contents from the structure list.
+- **es** Español: `Este libro no tiene una página de contenido propia, así que Kindle muestra su lista de capítulos como página de contenido, al final del libro. Beuk puede añadir una página de contenido cerca del principio: añade Tabla de contenido desde la lista de estructura.`
+- **fr** Français: `Ce livre n’a pas de page de sommaire à lui, donc Kindle affiche sa liste de chapitres comme sommaire, à la fin du livre. Beuk peut ajouter une page de sommaire près du début : ajoutez Table des matières depuis la liste de structure.`
+- **de** Deutsch: `Dieses Buch hat keine eigene Inhaltsseite, daher zeigt Kindle seine Kapitelliste als Inhaltsseite, am Ende des Buchs. Beuk kann eine Inhaltsseite am Anfang hinzufügen: Fügen Sie Inhaltsverzeichnis über die Strukturliste hinzu.`
+- **it** Italiano: `Questo libro non ha una propria pagina dell'indice, quindi Kindle mostra il suo elenco dei capitoli come indice, alla fine del libro. Beuk può aggiungere una pagina dell'indice vicino all'inizio: aggiungi Sommario dall'elenco della struttura.`
+- **pt** Português: `Este livro não tem uma página de índice própria, por isso o Kindle mostra a sua lista de capítulos como índice, no fim do livro. O Beuk pode acrescentar uma página de índice perto do início: acrescente Índice a partir da lista da estrutura.`
+- **nl** Nederlands: `Dit boek heeft geen eigen inhoudspagina, dus toont Kindle de lijst met hoofdstukken als inhoudspagina, aan het einde van het boek. Beuk kan een inhoudspagina vooraan toevoegen: voeg Inhoudsopgave toe vanuit de structuurlijst.`
+- **pl** Polski: `Ta książka nie ma własnej strony spisu treści, więc Kindle pokazuje listę rozdziałów jako spis treści, na końcu książki. Beuk może dodać stronę spisu treści blisko początku: dodaj Spis treści z listy struktury.`
+- **ru** Русский: `В этой книге нет своей страницы содержания, поэтому Kindle показывает список глав как содержание, в конце книги. Beuk может добавить страницу содержания в начале: добавьте «Оглавление» из списка структуры.`
+- **tr** Türkçe: `Bu kitabın kendi İçindekiler sayfası yok, bu yüzden Kindle bölüm listesini İçindekiler sayfası olarak kitabın sonunda gösterir. Beuk başa yakın bir İçindekiler sayfası ekleyebilir: yapı listesinden İçindekiler ekleyin.`
+- **ar** العربية: `ليس لهذا الكتاب صفحة محتويات خاصة به، لذا يعرض Kindle قائمة فصوله كصفحة المحتويات في نهاية الكتاب. يستطيع Beuk إضافة صفحة محتويات قرب البداية: أضف «جدول المحتويات» من قائمة البنية.`
+- **hi** हिन्दी: `इस किताब का अपना विषय-सूची पेज नहीं है, इसलिए Kindle इसके अध्यायों की सूची को विषय-सूची पेज की तरह, किताब के अंत में दिखाता है। Beuk शुरुआत के पास एक विषय-सूची पेज जोड़ सकता है: संरचना सूची से विषय-सूची जोड़ें।`
+- **mr** मराठी: `या पुस्तकाला स्वतःचे अनुक्रमणिका पान नाही, म्हणून Kindle त्याची प्रकरणांची यादी अनुक्रमणिका पान म्हणून पुस्तकाच्या शेवटी दाखवते. Beuk सुरुवातीजवळ अनुक्रमणिका पान जोडू शकते: रचना यादीतून अनुक्रमणिका जोडा.`
+- **ja** 日本語: `この本には独自の目次ページがないため、Kindle は章の一覧を目次ページとして本の最後に表示します。Beuk は冒頭近くに目次ページを追加できます。構成リストから「目次」を追加してください。`
+- **zh-Hans** 简体中文: `本书没有自己的目录页，因此 Kindle 会把章节列表作为目录页显示在书的末尾。Beuk 可以在开头附近添加目录页：从结构列表中添加“目录”。`
