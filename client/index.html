@@ -2542,10 +2542,10 @@
       .bulk-chip[hidden] { display: none; }
       html[dir="rtl"] .bulk-chip { inset-inline-end: max(16px, env(safe-area-inset-left, 0px)); } /* in RTL the chip sits on the left: its notch inset is the left one */
       .bulk-chip .bc-ico { width: 15px; height: 15px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
-      .bulk-chip.busy .bc-ico { border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: bc-spin .8s linear infinite; }
+      .bulk-chip.busy .bc-ico { display: none; } /* BEUK:progressbar — while the batch runs, the Beuk progress bar under the line says how far it is (it was a spinner) */
+      .bulk-chip .bk-progress { margin-block-start: 3px; min-width: 150px; }
+      .bulk-chip:not(.busy) .bk-progress { display: none; }
       .bulk-chip.done .bc-ico::before { content: "\2713"; color: var(--good); font-weight: 700; font-size: 14px; }
-      @keyframes bc-spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { .bulk-chip.busy .bc-ico { animation: none; } }
       .bulk-chip .bc-body { min-width: 0; display: flex; flex-direction: column; }
       .bulk-chip .bc-text { font-size: 13px; color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .bulk-chip .bc-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2570,6 +2570,29 @@
       .import-summary .is-line { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.55; margin: 7px 0 0; }
       .import-summary .is-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
       /* ==== BEUK:importreport ==== */
+      /* ==== BEUK:progressbar ==== the Beuk progress bar (V, 2026-11-30: "reuse the simple animation for the progress bar we
+         created on the landing page, the boat moves forward"; "Excellent, make that our default progress bar for beuk"):
+         the landing page's tour boat (client/site/index.html .tb-boat) on a line. The track (.bk-progress) is the
+         progressbar; the boat on it is a picture (aria-hidden). Measured: the boat stands at the real fraction
+         (--bk-at, 0 to 100) with the fill behind it. .indeterminate (no fraction known): no fill, the boat bobs at the
+         start, and the words beside the bar carry the meaning — never a made-up number. Reduced motion: no bob, the
+         boat jumps. Right to left: it sails from inline-start to inline-end, its hull turned to face the way it goes.
+         Tokens only (the site's --card, --amber, --accent2 and #c8443a pennant are the studio's --panel-2, --gold,
+         --accent and --bad). One markup (BK_PROGRESS_BOAT), one setter (bkProgressSet); the 2.0 studio takes both
+         through its extract (studio/src/shell/progress.ts) and a test pins its setter to this one. ENGINEERING.md,
+         "The Beuk progress bar". */
+      .bk-progress { position: relative; height: 22px; --bk-at: 0; }
+      .bk-progress::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%; height: 2px; margin-block-start: -1px; border-radius: 2px; background: var(--line-2); }
+      .bk-progress-fill { position: absolute; inset-inline-start: 0; inset-block-start: 50%; height: 2px; margin-block-start: -1px; border-radius: 2px; width: calc(var(--bk-at) * 1%); background: var(--accent); transition: width .3s ease; }
+      .bk-progress.indeterminate .bk-progress-fill { display: none; }
+      .bk-progress-boat { position: absolute; inset-block-start: 50%; inset-inline-start: calc((100% - 24px) * var(--bk-at) / 100); width: 24px; height: 18px; margin-block-start: -16px; transition: inset-inline-start .3s ease; pointer-events: none; }
+      .bk-progress.indeterminate .bk-progress-boat { inset-inline-start: 0; transition: none; } /* bobs in place: its place says nothing */
+      .bk-progress-hull { display: block; }
+      [dir="rtl"] .bk-progress-hull { transform: scaleX(-1); } /* the hull faces the way the boat sails */
+      .bk-progress-boat svg { display: block; animation: bkProgressBob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+      @keyframes bkProgressBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-1.5px) rotate(3deg); } }
+      @media (prefers-reduced-motion: reduce) { .bk-progress-fill, .bk-progress-boat { transition: none; } .bk-progress-boat svg { animation: none; } }
+      /* ==== /BEUK:progressbar ==== */
       /* ==== BEUK:importbusy ==== the overlay over the whole page while the Import button's import runs */
       .ir-busy { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--scrim); backdrop-filter: blur(2px); }
       .ir-busy[hidden] { display: none; } /* display:flex outranks the browser's own rule for [hidden] */
@@ -2578,15 +2601,13 @@
       .ir-busy-title { margin: 0; font-size: 16px; font-weight: 700; }
       .ir-busy-file { margin: 4px 0 16px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
       .ir-busy-file:empty { display: none; }
-      .ir-busy-bar { position: relative; height: 8px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-3); }
-      .ir-busy-fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; border-radius: inherit; background: var(--accent); transition: width .2s ease-out; }
-      .ir-busy-bar.indeterminate .ir-busy-fill { width: 32%; transition: none; animation: irBusySlide 1.3s ease-in-out infinite; } /* no value is known: a moving bar, never a number */
-      @keyframes irBusySlide { from { inset-inline-start: -32%; } to { inset-inline-start: 100%; } }
-      @media (prefers-reduced-motion: reduce) { .ir-busy-bar.indeterminate .ir-busy-fill { animation: none; width: 100%; opacity: .4; } }
+      .ir-busy .bk-progress { margin-block-start: 2px; } /* the bar is the Beuk progress bar (BEUK:progressbar) */
       .ir-busy-stage { margin: 12px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; min-height: 1.5em; }
       .ir-busy-note { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
       .ir-busy-note[hidden] { display: none; }
       .ir-busy-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+      .ir-busy .ir-busy-actions .tb-btn:disabled { opacity: .5; cursor: default; filter: none; transform: none; } /* Cancel off is seen to be off (the note under the stage says why) */
+      @media (forced-colors: active) { .ir-busy .ir-busy-actions .tb-btn:disabled { color: GrayText; border-color: GrayText; opacity: 1; } }
       /* ==== /BEUK:importbusy ==== */
       .ir-reopen { margin: 0 14px 12px; }
       .ir-reopen .side-btn { width: 100%; }
@@ -4866,7 +4887,7 @@
       <div class="ir-busy-card" role="dialog" aria-modal="true" aria-labelledby="importBusyTitle" aria-describedby="importBusyStage" tabindex="-1">
         <p class="ir-busy-title" id="importBusyTitle" data-i18n="impbusy.title">Importing your manuscript</p>
         <p class="ir-busy-file" id="importBusyFile"></p>
-        <div class="ir-busy-bar indeterminate" id="importBusyBar" role="progressbar" data-i18n-aria="impbusy.bar" aria-label="Import progress"><span class="ir-busy-fill" id="importBusyFill"></span></div>
+        <div class="bk-progress indeterminate" id="importBusyBar" role="progressbar" data-i18n-aria="impbusy.bar" aria-label="Import progress"><span class="bk-progress-fill" id="importBusyFill"></span><span class="bk-progress-boat" aria-hidden="true"><span class="bk-progress-hull"><svg viewBox="0 0 24 18" width="24" height="18" focusable="false"><path d="M12 1.2V12" stroke="var(--ink)" stroke-width="1.2"/><path d="M12.7 1.8 20 11.2h-7.3z" fill="var(--panel-2)" stroke="var(--ink)" stroke-width=".8" stroke-linejoin="round"/><path d="M11.3 3.4 6.2 11.2h5.1z" fill="var(--gold)"/><path d="m12 1.2 4 1.2-4 1.2z" fill="var(--bad)"/><path d="M2.5 12h19l-3 4H5.5z" fill="var(--accent)"/></svg></span></span></div>
         <p class="ir-busy-stage" id="importBusyStage" aria-live="polite"></p>
         <p class="ir-busy-note" id="importBusyNote" data-i18n="impbusy.noCancel" hidden>This step writes your book, so it cannot be stopped part-way.</p>
         <div class="ir-busy-actions"><button class="tb-btn" id="btnImportBusyCancel" type="button" data-i18n="impbusy.cancel">Cancel</button></div>
@@ -9085,6 +9106,29 @@
       };
       Object.keys(IMPORTBUSY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], IMPORTBUSY_STRINGS[code]); });
       /* ==== /BEUK:importbusy strings ==== */
+      /* ==== BEUK:deskbusy strings ==== — the overlay over the page while a book is brought to the desk (studio
+         src/book/deskJob.ts, DeskBusy.tsx: a shelf book, a backup, a History restore, the sample, a book reopened from this
+         device): its title, the bar's name for a screen reader, Cancel and why Cancel is off, the toast after a Cancel, the
+         refusal while a book is on its way, and each stage's name ({done} of {total} where a stage is counted). English and
+         the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's
+         sign-off: docs/strings-pending-signoff.md, section 22. */
+      const DESKBUSY_STRINGS = {
+        "en": { "deskbusy.title": "Bringing a book to your desk", "deskbusy.bar": "Progress of bringing the book to your desk", "deskbusy.cancel": "Cancel", "deskbusy.noCancel": "This step writes the book on this device, so it cannot be stopped part-way.", "deskbusy.moveNote": "Beuk keeps books a new way now. This book moves once, and the move cannot be stopped part-way, so the book is never left half-moved.", "deskbusy.cancelled": "Cancelled. The book on your desk is just as it was.", "deskbusy.wait": "A book is on its way to your desk. Try again when it has arrived.", "deskbusy.fetch": "Fetching the book from your shelf…", "deskbusy.pictures": "Fetching its pictures: {done} of {total}…", "deskbusy.device": "Opening the copy on this device…", "deskbusy.move": "Moving it to the new way of keeping books…", "deskbusy.chapters": "Loading the chapters: {done} of {total}…", "deskbusy.read": "Reading the book…", "deskbusy.save": "Saving the chapters on this device: {done} of {total}…", "deskbusy.saveAll": "Saving the book on this device…", "deskbusy.draw": "Drawing the page…" },
+        "es": { "deskbusy.title": "Llevando un libro a tu escritorio", "deskbusy.bar": "Progreso de llevar el libro a tu escritorio", "deskbusy.cancel": "Cancelar", "deskbusy.noCancel": "Este paso escribe el libro en este dispositivo, así que no se puede detener a medias.", "deskbusy.moveNote": "Beuk guarda ahora los libros de otra manera. Este libro se traslada una sola vez y el traslado no se puede detener a medias, así que el libro nunca queda a medio trasladar.", "deskbusy.cancelled": "Cancelado. El libro de tu escritorio está tal como estaba.", "deskbusy.wait": "Ya va un libro de camino a tu escritorio. Vuelve a intentarlo cuando haya llegado.", "deskbusy.fetch": "Trayendo el libro de tu estantería…", "deskbusy.pictures": "Trayendo sus imágenes: {done} de {total}…", "deskbusy.device": "Abriendo la copia de este dispositivo…", "deskbusy.move": "Pasándolo a la nueva manera de guardar los libros…", "deskbusy.chapters": "Cargando los capítulos: {done} de {total}…", "deskbusy.read": "Leyendo el libro…", "deskbusy.save": "Guardando los capítulos en este dispositivo: {done} de {total}…", "deskbusy.saveAll": "Guardando el libro en este dispositivo…", "deskbusy.draw": "Dibujando la página…" },
+        "fr": { "deskbusy.title": "Votre livre arrive sur le bureau", "deskbusy.bar": "Progression de l’arrivée du livre sur le bureau", "deskbusy.cancel": "Annuler", "deskbusy.noCancel": "Cette étape écrit le livre sur cet appareil : elle ne peut pas être interrompue en cours de route.", "deskbusy.moveNote": "Beuk conserve désormais les livres autrement. Ce livre est déplacé une seule fois, et ce déplacement ne peut pas être interrompu : le livre n’est jamais laissé à moitié déplacé.", "deskbusy.cancelled": "Annulé. Le livre de votre bureau est tel qu’il était.", "deskbusy.wait": "Un livre est déjà en route vers votre bureau. Réessayez quand il sera arrivé.", "deskbusy.fetch": "Récupération du livre sur votre étagère…", "deskbusy.pictures": "Récupération de ses images : {done} sur {total}…", "deskbusy.device": "Ouverture de la copie de cet appareil…", "deskbusy.move": "Passage à la nouvelle façon de conserver les livres…", "deskbusy.chapters": "Chargement des chapitres : {done} sur {total}…", "deskbusy.read": "Lecture du livre…", "deskbusy.save": "Enregistrement des chapitres sur cet appareil : {done} sur {total}…", "deskbusy.saveAll": "Enregistrement du livre sur cet appareil…", "deskbusy.draw": "Affichage de la page…" },
+        "de": { "deskbusy.title": "Ein Buch kommt auf Ihren Schreibtisch", "deskbusy.bar": "Fortschritt: das Buch kommt auf den Schreibtisch", "deskbusy.cancel": "Abbrechen", "deskbusy.noCancel": "Dieser Schritt schreibt das Buch auf diesem Gerät und kann daher nicht mittendrin angehalten werden.", "deskbusy.moveNote": "Beuk bewahrt Bücher jetzt auf eine neue Art auf. Dieses Buch wird einmal umgezogen, und der Umzug kann nicht mittendrin angehalten werden, damit das Buch nie halb umgezogen bleibt.", "deskbusy.cancelled": "Abgebrochen. Das Buch auf Ihrem Schreibtisch ist so, wie es war.", "deskbusy.wait": "Ein Buch ist schon auf dem Weg zu Ihrem Schreibtisch. Versuchen Sie es noch einmal, wenn es angekommen ist.", "deskbusy.fetch": "Das Buch wird aus Ihrem Regal geholt…", "deskbusy.pictures": "Seine Bilder werden geholt: {done} von {total}…", "deskbusy.device": "Die Kopie auf diesem Gerät wird geöffnet…", "deskbusy.move": "Es zieht auf die neue Art der Aufbewahrung um…", "deskbusy.chapters": "Die Kapitel werden geladen: {done} von {total}…", "deskbusy.read": "Das Buch wird gelesen…", "deskbusy.save": "Die Kapitel werden auf diesem Gerät gespeichert: {done} von {total}…", "deskbusy.saveAll": "Das Buch wird auf diesem Gerät gespeichert…", "deskbusy.draw": "Die Seite wird gezeichnet…" },
+        "it": { "deskbusy.title": "Un libro sta arrivando sulla tua scrivania", "deskbusy.bar": "Avanzamento dell’arrivo del libro sulla scrivania", "deskbusy.cancel": "Annulla", "deskbusy.noCancel": "Questo passaggio scrive il libro su questo dispositivo, quindi non si può fermare a metà.", "deskbusy.moveNote": "Beuk ora conserva i libri in un modo nuovo. Questo libro viene spostato una sola volta e lo spostamento non si può fermare a metà, così il libro non resta mai spostato a metà.", "deskbusy.cancelled": "Annullato. Il libro sulla tua scrivania è com’era.", "deskbusy.wait": "Un libro sta già arrivando sulla tua scrivania. Riprova quando sarà arrivato.", "deskbusy.fetch": "Recupero del libro dal tuo scaffale…", "deskbusy.pictures": "Recupero delle sue immagini: {done} di {total}…", "deskbusy.device": "Apertura della copia su questo dispositivo…", "deskbusy.move": "Passaggio al nuovo modo di conservare i libri…", "deskbusy.chapters": "Caricamento dei capitoli: {done} di {total}…", "deskbusy.read": "Lettura del libro…", "deskbusy.save": "Salvataggio dei capitoli su questo dispositivo: {done} di {total}…", "deskbusy.saveAll": "Salvataggio del libro su questo dispositivo…", "deskbusy.draw": "Disegno della pagina…" },
+        "pt": { "deskbusy.title": "A trazer um livro para a sua secretária", "deskbusy.bar": "Progresso da chegada do livro à secretária", "deskbusy.cancel": "Cancelar", "deskbusy.noCancel": "Este passo escreve o livro neste dispositivo, por isso não pode ser interrompido a meio.", "deskbusy.moveNote": "O Beuk guarda agora os livros de uma nova maneira. Este livro muda uma única vez, e a mudança não pode ser interrompida a meio, para que o livro nunca fique meio mudado.", "deskbusy.cancelled": "Cancelado. O livro da sua secretária está tal como estava.", "deskbusy.wait": "Já vem um livro a caminho da sua secretária. Tente de novo quando tiver chegado.", "deskbusy.fetch": "A buscar o livro à sua estante…", "deskbusy.pictures": "A buscar as imagens: {done} de {total}…", "deskbusy.device": "A abrir a cópia deste dispositivo…", "deskbusy.move": "A passá-lo para a nova maneira de guardar livros…", "deskbusy.chapters": "A carregar os capítulos: {done} de {total}…", "deskbusy.read": "A ler o livro…", "deskbusy.save": "A guardar os capítulos neste dispositivo: {done} de {total}…", "deskbusy.saveAll": "A guardar o livro neste dispositivo…", "deskbusy.draw": "A desenhar a página…" },
+        "nl": { "deskbusy.title": "Een boek komt naar uw bureau", "deskbusy.bar": "Voortgang van het boek naar het bureau", "deskbusy.cancel": "Annuleren", "deskbusy.noCancel": "Deze stap schrijft het boek op dit apparaat en kan daarom niet halverwege worden gestopt.", "deskbusy.moveNote": "Beuk bewaart boeken nu op een nieuwe manier. Dit boek verhuist één keer, en die verhuizing kan niet halverwege worden gestopt, zodat het boek nooit half verhuisd blijft.", "deskbusy.cancelled": "Geannuleerd. Het boek op uw bureau is zoals het was.", "deskbusy.wait": "Er is al een boek onderweg naar uw bureau. Probeer het opnieuw als het er is.", "deskbusy.fetch": "Het boek wordt van uw boekenplank gehaald…", "deskbusy.pictures": "De afbeeldingen worden gehaald: {done} van {total}…", "deskbusy.device": "De kopie op dit apparaat wordt geopend…", "deskbusy.move": "Het verhuist naar de nieuwe manier van bewaren…", "deskbusy.chapters": "De hoofdstukken worden geladen: {done} van {total}…", "deskbusy.read": "Het boek wordt gelezen…", "deskbusy.save": "De hoofdstukken worden op dit apparaat opgeslagen: {done} van {total}…", "deskbusy.saveAll": "Het boek wordt op dit apparaat opgeslagen…", "deskbusy.draw": "De pagina wordt getekend…" },
+        "pl": { "deskbusy.title": "Książka trafia na Twoje biurko", "deskbusy.bar": "Postęp przenoszenia książki na biurko", "deskbusy.cancel": "Anuluj", "deskbusy.noCancel": "Ten krok zapisuje książkę na tym urządzeniu, więc nie można go przerwać w połowie.", "deskbusy.moveNote": "Beuk przechowuje teraz książki w nowy sposób. Ta książka zostaje przeniesiona raz i przenosin nie można przerwać w połowie, więc książka nigdy nie zostaje przeniesiona tylko częściowo.", "deskbusy.cancelled": "Anulowano. Książka na Twoim biurku jest taka jak przedtem.", "deskbusy.wait": "Jedna książka jest już w drodze na Twoje biurko. Spróbuj ponownie, gdy dotrze.", "deskbusy.fetch": "Pobieranie książki z Twojej półki…", "deskbusy.pictures": "Pobieranie jej obrazów: {done} z {total}…", "deskbusy.device": "Otwieranie kopii na tym urządzeniu…", "deskbusy.move": "Przenoszenie do nowego sposobu przechowywania książek…", "deskbusy.chapters": "Wczytywanie rozdziałów: {done} z {total}…", "deskbusy.read": "Czytanie książki…", "deskbusy.save": "Zapisywanie rozdziałów na tym urządzeniu: {done} z {total}…", "deskbusy.saveAll": "Zapisywanie książki na tym urządzeniu…", "deskbusy.draw": "Rysowanie strony…" },
+        "ru": { "deskbusy.title": "Книга переносится на ваш стол", "deskbusy.bar": "Ход переноса книги на стол", "deskbusy.cancel": "Отмена", "deskbusy.noCancel": "На этом шаге книга записывается на это устройство, поэтому его нельзя прервать на полпути.", "deskbusy.moveNote": "Теперь Beuk хранит книги по-новому. Эта книга переезжает один раз, и переезд нельзя прервать на полпути, поэтому книга никогда не остаётся перенесённой наполовину.", "deskbusy.cancelled": "Отменено. Книга на вашем столе осталась такой, какой была.", "deskbusy.wait": "Одна книга уже на пути к вашему столу. Попробуйте снова, когда она прибудет.", "deskbusy.fetch": "Берём книгу с вашей полки…", "deskbusy.pictures": "Загружаем её изображения: {done} из {total}…", "deskbusy.device": "Открываем копию на этом устройстве…", "deskbusy.move": "Переносим её в новый способ хранения книг…", "deskbusy.chapters": "Загружаем главы: {done} из {total}…", "deskbusy.read": "Читаем книгу…", "deskbusy.save": "Сохраняем главы на этом устройстве: {done} из {total}…", "deskbusy.saveAll": "Сохраняем книгу на этом устройстве…", "deskbusy.draw": "Рисуем страницу…" },
+        "tr": { "deskbusy.title": "Bir kitap masanıza geliyor", "deskbusy.bar": "Kitabın masanıza gelme ilerlemesi", "deskbusy.cancel": "Vazgeç", "deskbusy.noCancel": "Bu adım kitabı bu cihaza yazıyor; bu yüzden yarıda durdurulamaz.", "deskbusy.moveNote": "Beuk artık kitapları yeni bir şekilde saklıyor. Bu kitap bir kez taşınır ve taşıma yarıda durdurulamaz; böylece kitap hiçbir zaman yarı taşınmış kalmaz.", "deskbusy.cancelled": "Vazgeçildi. Masanızdaki kitap olduğu gibi duruyor.", "deskbusy.wait": "Bir kitap zaten masanıza doğru yolda. Geldiğinde yeniden deneyin.", "deskbusy.fetch": "Kitap rafınızdan alınıyor…", "deskbusy.pictures": "Resimleri alınıyor: {done} / {total}…", "deskbusy.device": "Bu cihazdaki kopya açılıyor…", "deskbusy.move": "Kitapları saklamanın yeni yoluna taşınıyor…", "deskbusy.chapters": "Bölümler yükleniyor: {done} / {total}…", "deskbusy.read": "Kitap okunuyor…", "deskbusy.save": "Bölümler bu cihaza kaydediliyor: {done} / {total}…", "deskbusy.saveAll": "Kitap bu cihaza kaydediliyor…", "deskbusy.draw": "Sayfa çiziliyor…" },
+        "ar": { "deskbusy.title": "جارٍ إحضار كتاب إلى مكتبك", "deskbusy.bar": "تقدّم إحضار الكتاب إلى مكتبك", "deskbusy.cancel": "إلغاء", "deskbusy.noCancel": "هذه الخطوة تكتب الكتاب على هذا الجهاز، لذا لا يمكن إيقافها في منتصفها.", "deskbusy.moveNote": "يحفظ Beuk الكتب الآن بطريقة جديدة. يُنقل هذا الكتاب مرة واحدة، ولا يمكن إيقاف النقل في منتصفه، فلا يبقى الكتاب منقولًا إلى نصفه أبدًا.", "deskbusy.cancelled": "أُلغي. الكتاب الذي على مكتبك كما كان تمامًا.", "deskbusy.wait": "هناك كتاب في طريقه إلى مكتبك. حاول مرة أخرى عندما يصل.", "deskbusy.fetch": "جارٍ جلب الكتاب من رفّك…", "deskbusy.pictures": "جارٍ جلب صوره: {done} من {total}…", "deskbusy.device": "جارٍ فتح النسخة التي على هذا الجهاز…", "deskbusy.move": "جارٍ نقله إلى الطريقة الجديدة لحفظ الكتب…", "deskbusy.chapters": "جارٍ تحميل الفصول: {done} من {total}…", "deskbusy.read": "جارٍ قراءة الكتاب…", "deskbusy.save": "جارٍ حفظ الفصول على هذا الجهاز: {done} من {total}…", "deskbusy.saveAll": "جارٍ حفظ الكتاب على هذا الجهاز…", "deskbusy.draw": "جارٍ رسم الصفحة…" },
+        "ja": { "deskbusy.title": "本を机に運んでいます", "deskbusy.bar": "本を机に運ぶ進行状況", "deskbusy.cancel": "キャンセル", "deskbusy.noCancel": "この手順ではこのデバイスに本を書き込んでいるため、途中で止めることはできません。", "deskbusy.moveNote": "Beuk は本を新しい方法で保管するようになりました。この本の移行は一度だけで、途中で止めることはできません。そのため本が中途半端に移行された状態になることはありません。", "deskbusy.cancelled": "キャンセルしました。机の上の本は元のままです。", "deskbusy.wait": "別の本がすでに机に向かっています。届いてからもう一度お試しください。", "deskbusy.fetch": "本棚から本を取り出しています…", "deskbusy.pictures": "画像を取得しています：{done} / {total}…", "deskbusy.device": "このデバイスのコピーを開いています…", "deskbusy.move": "新しい保管方法に移しています…", "deskbusy.chapters": "章を読み込んでいます：{done} / {total}…", "deskbusy.read": "本を読んでいます…", "deskbusy.save": "章をこのデバイスに保存しています：{done} / {total}…", "deskbusy.saveAll": "本をこのデバイスに保存しています…", "deskbusy.draw": "ページを描いています…" },
+        "zh-Hans": { "deskbusy.title": "正在把书拿到你的书桌上", "deskbusy.bar": "把书拿到书桌上的进度", "deskbusy.cancel": "取消", "deskbusy.noCancel": "这一步正在把书写入此设备，因此不能中途停止。", "deskbusy.moveNote": "Beuk 现在用新的方式保存书。这本书只迁移一次，而且迁移不能中途停止，所以书绝不会只迁移一半。", "deskbusy.cancelled": "已取消。你书桌上的书保持原样。", "deskbusy.wait": "已有一本书正在送往你的书桌。等它到了再试一次。", "deskbusy.fetch": "正在从你的书架取书…", "deskbusy.pictures": "正在获取书中的图片：{done} / {total}…", "deskbusy.device": "正在打开此设备上的副本…", "deskbusy.move": "正在迁移到新的保存方式…", "deskbusy.chapters": "正在加载章节：{done} / {total}…", "deskbusy.read": "正在读取书…", "deskbusy.save": "正在把章节保存到此设备：{done} / {total}…", "deskbusy.saveAll": "正在把书保存到此设备…", "deskbusy.draw": "正在绘制页面…" }
+      };
+      Object.keys(DESKBUSY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], DESKBUSY_STRINGS[code]); });
+      /* ==== /BEUK:deskbusy strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -43323,6 +43367,32 @@
       }
       async function manuscriptFileToBookDoc(file) { return importSandboxed(await readImportFile(file)); }
       /* ==== /BEUK:onereader ==== */
+      /* ==== BEUK:progressbar ==== the Beuk progress bar: its one markup and its one setter (its look: BEUK:progressbar in
+         the head). The 2.0 studio takes BK_PROGRESS_BOAT through its extract (src/generated/progress.json) and runs a setter
+         that a test pins to this one (studio/test/progress-bar.test.ts). */
+      const BK_PROGRESS_BOAT = '<span class="bk-progress-boat" aria-hidden="true"><span class="bk-progress-hull"><svg viewBox="0 0 24 18" width="24" height="18" focusable="false"><path d="M12 1.2V12" stroke="var(--ink)" stroke-width="1.2"/><path d="M12.7 1.8 20 11.2h-7.3z" fill="var(--panel-2)" stroke="var(--ink)" stroke-width=".8" stroke-linejoin="round"/><path d="M11.3 3.4 6.2 11.2h5.1z" fill="var(--gold)"/><path d="m12 1.2 4 1.2-4 1.2z" fill="var(--bad)"/><path d="M2.5 12h19l-3 4H5.5z" fill="var(--accent)"/></svg></span></span>';
+      /* A whole bar (the track is the progressbar, named by `label`), indeterminate until bkProgressSet gives it a value. */
+      function bkProgressHtml(id, label) {
+        return '<div class="bk-progress indeterminate"' + (id ? ' id="' + esc(id) + '"' : "") + ' role="progressbar" aria-label="' + esc(label || "") + '"><span class="bk-progress-fill"></span>' + BK_PROGRESS_BOAT + "</div>";
+      }
+      /* Measured when `total` > 0: the boat at `done` of `total` (--bk-at, a percentage to one decimal), the fill behind it,
+         and the value on the track (aria-valuetext: the words beside the bar, when given). Otherwise indeterminate: no
+         fill, the boat bobbing at the start, and no value at all — never a made-up number. */
+      function bkProgressSet(bar, done, total, text) {
+        if (!bar) return;
+        const counted = typeof total === "number" && total > 0;
+        bar.classList.toggle("indeterminate", !counted);
+        if (counted) {
+          const n = Math.max(0, Math.min(Number(done) || 0, total));
+          bar.style.setProperty("--bk-at", String(Math.round((1000 * n) / total) / 10));
+          bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(total)); bar.setAttribute("aria-valuenow", String(n));
+          if (text) bar.setAttribute("aria-valuetext", String(text)); else bar.removeAttribute("aria-valuetext");
+        } else {
+          bar.style.removeProperty("--bk-at");
+          ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach((a) => bar.removeAttribute(a)); /* an indeterminate bar has no value */
+        }
+      }
+      /* ==== /BEUK:progressbar ==== */
       /* ==== BEUK:importbusy ==== one import at a time, with its progress and a Cancel (V, 2026-11-30: "If you click on
          import multiple times, it tries multiple times, we should grayout with a progress bar and cancel button while
          importing"). While the Import button's import runs, the page is greyed (#importBusy), the Import button is
@@ -43347,15 +43417,10 @@
         if (!job || job.stage === "ask") { box.hidden = true; return; }
         const counted = job.stage === "pages" && job.total > 0;
         const words = counted ? t("impbusy.pages", { done: job.n, total: job.total }) : t("impbusy." + (job.stage === "pages" ? "read" : job.stage));
-        const file = $("importBusyFile"), stage = $("importBusyStage"), bar = $("importBusyBar"), fill = $("importBusyFill"), note = $("importBusyNote"), cancel = $("btnImportBusyCancel");
+        const file = $("importBusyFile"), stage = $("importBusyStage"), bar = $("importBusyBar"), note = $("importBusyNote"), cancel = $("btnImportBusyCancel");
         if (file) file.textContent = job.name;
         if (stage) stage.textContent = words;
-        if (bar) {
-          bar.classList.toggle("indeterminate", !counted);
-          if (counted) { bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(job.total)); bar.setAttribute("aria-valuenow", String(job.n)); bar.setAttribute("aria-valuetext", words); }
-          else ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach((a) => bar.removeAttribute(a)); /* an indeterminate bar has no value */
-        }
-        if (fill) fill.style.width = counted ? Math.round((1000 * job.n) / job.total) / 10 + "%" : "";
+        bkProgressSet(bar, counted ? job.n : 0, counted ? job.total : 0, words); /* BEUK:progressbar — the boat at the pages read, or bobbing at the start */
         const can = !!IMPORT_BUSY_CANCELLABLE[job.stage];
         if (cancel) cancel.disabled = !can;
         if (note) note.hidden = can;
@@ -63725,18 +63790,20 @@
       }
       /* A shelf doc with its pictures filled back in, or null when one
          could not be fetched (the caller treats that as out of reach). */
-      async function picHydrate(doc) {
+      async function picHydrate(doc, progress) {
         const refs = picRefsIn(doc);
         if (!refs.length) return doc;
         if (refs.some((h) => !shelfPics.dataOf.has(h))) await picLearnDesk();
         const need = refs.filter((h) => !shelfPics.dataOf.has(h));
-        let failed = false, next = 0;
+        let failed = false, next = 0, got = 0;
+        /* BEUK:deskbusy — the pictures fetched of the whole, for the overlay's bar; it throws once the open is cancelled, and the fetching stops there */
+        if (progress && need.length) progress(0, need.length);
         const worker = async () => {
           while (next < need.length && !failed) {
             const h = need[next++];
             const r = await apiFetch("/api/pictures/" + h, {});
             const p = r && r.picture;
-            if (p && typeof p.data === "string" && p.sha256 === h) { shelfPics.dataOf.set(h, p.data); shelfPics.shaOf.set(p.data, h); if (cloud.user) shelfPics.held.add(cloud.user.id + "|" + h); }
+            if (p && typeof p.data === "string" && p.sha256 === h) { shelfPics.dataOf.set(h, p.data); shelfPics.shaOf.set(p.data, h); if (cloud.user) shelfPics.held.add(cloud.user.id + "|" + h); if (progress) progress(++got, need.length); }
             else failed = true;
           }
         };
@@ -63753,10 +63820,10 @@
       /* GET a shelf book with its pictures named; whole = fill them in
          (opening, comparing); otherwise the names stand (titles, word
          counts, book ids — nothing that needs the bytes). */
-      async function shelfGetBook(id, whole) {
+      async function shelfGetBook(id, whole, progress) {
         const r = await apiFetch("/api/manuscripts/" + encodeURIComponent(id), { headers: { "Beuk-Pictures": "ref" } });
         if (!whole || !r || !r.manuscript || !r.manuscript.doc) return r;
-        const d = await picHydrate(r.manuscript.doc);
+        const d = await picHydrate(r.manuscript.doc, progress);
         if (!d) return null;
         r.manuscript.doc = d;
         return r;
@@ -64460,6 +64527,21 @@
         return cloud.linkState === "linked" && !!cloud.linkedId && !cloudDirty && !cloud.conflict && cloud.syncStatus === "saved";
       }
       /* ==== /BEUK:shelfguard ==== */
+      /* ==== BEUK:deskbusy ==== 1.0's own: one shelf book on its way at a time (no overlay on this page). The 2.0 studio
+         supplies its own three (src/cloud/cloud.ts, from src/book/deskJob.ts: the overlay, its stages and its Cancel). */
+      let shelfBusyJob = null;
+      function shelfBusyBegin(title) {
+        if (shelfBusyJob) return null;
+        shelfBusyJob = { title: String(title || ""), cancelled: false };
+        return shelfBusyJob;
+      }
+      function shelfBusyStep(job) {
+        if (job && job.cancelled) throw Object.assign(new Error("The open was cancelled."), { code: "cancelled" });
+      }
+      function shelfBusyEnd(job) {
+        if (shelfBusyJob === job) shelfBusyJob = null;
+      }
+      /* ==== /BEUK:deskbusy ==== */
       async function cloudOpenBook(id) {
         if (!cloud.user || !id) return;
         if (id === cloud.linkedId) { $("modalShelf").classList.remove("open"); return; }
@@ -64486,12 +64568,34 @@
           if (id === cloud.linkedId) { $("modalShelf").classList.remove("open"); return; }
         }
         /* ==== /BEUK:shelfguard ==== */
-        const r = await shelfGetBook(id, true); /* BEUK:pics — named pictures, filled in from this desk first */
-        if (!r || !r.manuscript || !r.manuscript.doc) {
-          toast(t("toast.bookOpenFail"), "alert-triangle");
-          return;
+        /* ==== BEUK:deskbusy ==== one book on its way to the desk at a time (V, 2026-11-30: "user clicked multiple books
+           to be brought on the desk and we followed each almost freezing the app"; ruling: "show progress bar and gray
+           out, just keep cancel"). shelfBusyBegin answers null while a book is on its way: this click starts nothing.
+           While the book and its pictures are fetched nothing is written, so the 2.0 studio's overlay offers Cancel
+           there; a cancelled open stops at its next step (shelfBusyStep throws) and the desk keeps its book. From
+           applyBookDoc on the book is written: no Cancel. The studio supplies the three (src/book/deskJob.ts); 1.0's
+           own below keep only the one-at-a-time rule. */
+        const listed = (cloud.shelf || []).find((x) => x && x.id === id);
+        const job = shelfBusyBegin(listed && listed.title ? listed.title : t("misc.untitledBook"));
+        if (!job) { toast(t("deskbusy.wait"), "info"); return; } /* a ?book= link, or the shelf's save-first path, while a book is on its way: said, never silent */
+        let r = null;
+        try {
+          try {
+            r = await shelfGetBook(id, true, (done, total) => shelfBusyStep(job, "pictures", done, total)); /* BEUK:pics — named pictures, filled in from this desk first */
+            shelfBusyStep(job, "read"); /* a cancelled open stops here: nothing written */
+          } catch (e) {
+            if (job.cancelled) return;
+            throw e;
+          }
+          if (!r || !r.manuscript || !r.manuscript.doc) {
+            toast(t("toast.bookOpenFail"), "alert-triangle");
+            return;
+          }
+          applyBookDoc(r.manuscript.doc, { busy: job }); /* the studio's arrival holds the job until the new book is drawn */
+        } finally {
+          shelfBusyEnd(job);
         }
-        applyBookDoc(r.manuscript.doc);
+        /* ==== /BEUK:deskbusy ==== */
         cloud.linkedId = id; cloud.linkState = "linked"; cloudDirty = false;
         cloud.baseRevision = typeof r.manuscript.revision === "number" ? r.manuscript.revision : null; /* BEUK:local */
         if (typeof sampleState !== "undefined") { sampleState.loaded = false; sampleState.loadedJson = null; renderSampleButton(); } /* BEUK:local */
@@ -65864,15 +65968,15 @@
         const prog = $("bulkProgress");
         const sum = $("bulkSummary");
         if (sum) sum.style.display = "none";
-        const setProg = (txt) => { if (prog) { prog.style.display = ""; prog.textContent = txt; } bulkChipBusy(txt); };
+        const setProg = (txt, done, total) => { if (prog) { prog.style.display = ""; prog.textContent = txt; } bulkChipBusy(txt, done, total); }; /* BEUK:progressbar — the files done of the whole */
         /* BEUK:onereader — a zip opens into its files first; what it holds that Beuk cannot read is named in the summary */
-        importExpandZips(usable).then((ex) => bulkPrepareEntries(ex.entries, (idx, total, name) => setProg(t("bulk.reading", { current: idx + 1, total, name })),
+        importExpandZips(usable).then((ex) => bulkPrepareEntries(ex.entries, (idx, total, name) => setProg(t("bulk.reading", { current: idx + 1, total, name }), idx, total),
           (prep) => {
             ex.skipped.forEach((sk) => prep.items.push({ name: sk.name, path: sk.name, error: sk.why === "unsupported" ? "unsupported" : "unreadable" }));
             bulkShelfFingerprints((fps) => {
               const ctx = bulkBatchContext(prep.items, { vault: prep.vault || undefined, images: prep.imageMap });
               bulkRunQueue(prep.items, { ctx, shelfFingerprints: fps, createBook: bulkCreateShelfBook },
-                (idx, total, item) => setProg(t("bulk.progress", { current: idx + 1, total, name: item.name })),
+                (idx, total, item) => setProg(t("bulk.progress", { current: idx + 1, total, name: item.name }), idx, total),
                 (summary) => {
                   bulkBusy = false;
                   renderShelfList(); /* BEUK:bulkquiet — the shelf stayed steady through the batch; render it settled once now (so a failed reload still shows the new books), then reconcile with the server */
@@ -65956,10 +66060,14 @@
          shelf (bring it to the front). Strings are reused and already
          localized: bulk.progress, bulk.summaryTitle, bulk.added,
          shelf.openBtn, and insights.close for the dismiss tooltip. */
-      function bulkChipBusy(text) {
+      function bulkChipBusy(text, done, total) {
         const chip = $("bulkChip"); if (!chip) return;
         chip.classList.add("busy"); chip.classList.remove("done");
         const tx = $("bulkChipText"); if (tx) tx.textContent = text || t("bulk.summaryTitle");
+        /* BEUK:progressbar — the Beuk progress bar under the line (made the first time, named in the language of now): the files done of the whole; none counted: the boat bobs */
+        if (!$("bulkChipBar")) { const body = chip.querySelector(".bc-body"); if (body) body.insertAdjacentHTML("beforeend", bkProgressHtml("bulkChipBar", t("bulk.title"))); }
+        const bar = $("bulkChipBar"); if (bar) bar.setAttribute("aria-label", t("bulk.title"));
+        bkProgressSet(bar, done, total, text);
         const sub = $("bulkChipSub"); if (sub) { sub.textContent = ""; sub.hidden = true; }
         const open = $("bulkChipOpen"); if (open) open.hidden = true;
         chip.hidden = false;
@@ -91244,6 +91352,22 @@
         "impbusy.pages": "पेज पढ़े जा रहे हैं: {total} में से {done}…",
         "impbusy.build": "अध्याय बनाए जा रहे हैं…",
         "impbusy.save": "किताब सेव हो रही है…",
+        "deskbusy.title": "किताब आपकी मेज़ पर लाई जा रही है",
+        "deskbusy.bar": "किताब को मेज़ पर लाने की प्रगति",
+        "deskbusy.cancel": "रद्द करें",
+        "deskbusy.noCancel": "यह चरण किताब को इस डिवाइस पर लिख रहा है, इसलिए इसे बीच में रोका नहीं जा सकता।",
+        "deskbusy.moveNote": "Beuk अब किताबें नए तरीके से रखता है। यह किताब एक बार ही नए तरीके में जाती है, और यह बदलाव बीच में रोका नहीं जा सकता, ताकि किताब कभी आधी-अधूरी न रहे।",
+        "deskbusy.cancelled": "रद्द हुआ। आपकी मेज़ पर रखी किताब वैसी ही है जैसी थी।",
+        "deskbusy.wait": "एक किताब पहले से आपकी मेज़ की ओर आ रही है। उसके पहुँचने के बाद फिर कोशिश करें।",
+        "deskbusy.fetch": "किताब आपकी शेल्फ़ से लाई जा रही है…",
+        "deskbusy.pictures": "उसकी तस्वीरें लाई जा रही हैं: {total} में से {done}…",
+        "deskbusy.device": "इस डिवाइस पर रखी कॉपी खोली जा रही है…",
+        "deskbusy.move": "इसे किताबें रखने के नए तरीके में ले जाया जा रहा है…",
+        "deskbusy.chapters": "अध्याय लोड हो रहे हैं: {total} में से {done}…",
+        "deskbusy.read": "किताब पढ़ी जा रही है…",
+        "deskbusy.save": "अध्याय इस डिवाइस पर सेव हो रहे हैं: {total} में से {done}…",
+        "deskbusy.saveAll": "किताब इस डिवाइस पर सेव हो रही है…",
+        "deskbusy.draw": "पेज बनाया जा रहा है…",
         "poem.mode": "कविता मोड",
         "poem.alignAria": "कविता की पंक्तियाँ कैसे रखी जाएँ",
         "poem.titlePh": "अपनी कविता का नाम रखें",
@@ -94446,6 +94570,22 @@
         "impbusy.pages": "पाने वाचत आहे: {total} पैकी {done}…",
         "impbusy.build": "प्रकरणे तयार होत आहेत…",
         "impbusy.save": "पुस्तक सेव्ह होत आहे…",
+        "deskbusy.title": "पुस्तक तुमच्या टेबलावर आणले जात आहे",
+        "deskbusy.bar": "पुस्तक टेबलावर आणण्याची प्रगती",
+        "deskbusy.cancel": "रद्द करा",
+        "deskbusy.noCancel": "या टप्प्यात पुस्तक या डिव्हाइसवर लिहिले जात आहे, म्हणून तो मध्येच थांबवता येत नाही.",
+        "deskbusy.moveNote": "Beuk आता पुस्तके नव्या पद्धतीने ठेवते. हे पुस्तक एकदाच नव्या पद्धतीत जाते, आणि हा बदल मध्येच थांबवता येत नाही, त्यामुळे पुस्तक कधीही अर्धवट राहत नाही.",
+        "deskbusy.cancelled": "रद्द केले. तुमच्या टेबलावरचे पुस्तक जसे होते तसेच आहे.",
+        "deskbusy.wait": "एक पुस्तक आधीच तुमच्या टेबलाकडे येत आहे. ते पोहोचल्यावर पुन्हा प्रयत्न करा.",
+        "deskbusy.fetch": "पुस्तक तुमच्या शेल्फवरून आणत आहे…",
+        "deskbusy.pictures": "त्याची चित्रे आणत आहे: {total} पैकी {done}…",
+        "deskbusy.device": "या डिव्हाइसवरची प्रत उघडत आहे…",
+        "deskbusy.move": "पुस्तके ठेवण्याच्या नव्या पद्धतीत नेत आहे…",
+        "deskbusy.chapters": "प्रकरणे लोड होत आहेत: {total} पैकी {done}…",
+        "deskbusy.read": "पुस्तक वाचत आहे…",
+        "deskbusy.save": "प्रकरणे या डिव्हाइसवर सेव्ह होत आहेत: {total} पैकी {done}…",
+        "deskbusy.saveAll": "पुस्तक या डिव्हाइसवर सेव्ह होत आहे…",
+        "deskbusy.draw": "पान तयार होत आहे…",
         "poem.mode": "कविता मोड",
         "poem.alignAria": "कवितेच्या ओळी कशा मांडल्या आहेत",
         "poem.titlePh": "तुमच्या कवितेला नाव द्या",

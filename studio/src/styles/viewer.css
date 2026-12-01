@@ -133,6 +133,8 @@
 .bv-ebfoot span { overflow: hidden; text-overflow: ellipsis; }
 .bv-ebwait { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--bv-book-font); font-style: italic; color: color-mix(in srgb, var(--bv-screen-ink) 55%, var(--bv-screen)); background: var(--bv-screen); }
 .bv-ebwait[hidden] { display: none; }
+.bv-ebwait { align-content: center; gap: 10px; } /* the words, and the Beuk progress bar under them (BEUK:progressbar) */
+.bv-ebwait .bk-progress { width: min(200px, 60%); font-style: normal; }
 
 /* ---------- chrome ---------- */
 .bv-chrome { position: absolute; inset-inline: 0; z-index: 20; transition: opacity .45s ease, transform .45s ease; }

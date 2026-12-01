@@ -153,7 +153,8 @@ export function ImportHost() {
   }
   importUi.confirm = (o) => confirm(o as never);
   importUi.replace = async (doc, from) => {
-    const b = await live.current.replaceWith(doc, from);
+    // BEUK:deskbusy: the import's own overlay (#importBusy) is up; its write takes the desk's lock without a second one
+    const b = await live.current.replaceWith(doc, from, undefined, { quiet: true });
     return b ? b.ydoc : null;
   };
   importUi.sampleArrived = (ydoc) => {

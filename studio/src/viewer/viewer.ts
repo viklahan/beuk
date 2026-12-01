@@ -22,6 +22,7 @@ import {
   REDUCED_FADE_MS, releaseCompletes, releaseMs, releaseVelocity, SHADOW, turnLift, turnMs, viewerKey, type Sample,
 } from './timing';
 import type { EbookPlace, PrintPlace } from './place';
+import { progressElement } from '../shell/progress';
 import type { Box, Dir, Pt, ViewMode } from './types';
 
 /* ---------------- what the viewer is given ---------------- */
@@ -184,6 +185,9 @@ export function createBookViewer(host: HTMLElement, B: ViewerBook, env: ViewerEn
   const ebChap = el('span', '', ebFoot), ebPos = el('span', '', ebFoot);
   const ebWait = el('div', 'bv-ebwait', screen);
   ebWait.textContent = t('bv.setting');
+  // BEUK:progressbar — the Beuk progress bar under the words while the pages are set: indeterminate (the setting is one
+  // measuring pass with no count to show), the boat bobbing, the words carrying the meaning
+  ebWait.appendChild(progressElement(t('bv.setting')));
 
   const top = el('header', 'bv-chrome bv-top', root);
   const brand = el('div', 'bv-brand', top);

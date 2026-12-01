@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -7429,3 +7429,310 @@ How the drafts were made:
 - **mr** मराठी: `KDP प्रीमियम रंगीत · प्रति पान 0.002347 in`
 - **ja** 日本語: `KDP プレミアムカラー · 1ページ 0.002347 in`
 - **zh-Hans** 简体中文: `KDP 高级彩色 · 每页 0.002347 in`
+
+## 22. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30)
+
+The overlay that greys the page while a book is brought to the desk (`studio/src/book/deskJob.ts` and `DeskBusy.tsx`:
+a shelf book, a backup opened, a History restore, the sample, a new book, a book reopened from this device). Its 16 keys
+sit in `client/index.html` `UI_STRINGS`: the `BEUK:deskbusy strings` block (`DESKBUSY_STRINGS`, English and the 12 packs
+beside it, right after the `BEUK:importbusy strings` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after
+`impbusy.save`. **UNSIGNED. English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts
+written by Claude by hand: not approved, not read by a native speaker.** No translation service or API was called.
+Numbered 22: sections 14 to 18 were taken, and main's sections 19 (the EPUBCheck line), 20 (KDP's custom paperback trims) and 21 (the print wrap's paper menu) merged first.
+
+- `deskbusy.pictures`, `deskbusy.chapters` and `deskbusy.save` carry `{done}` and `{total}` (counted of the whole), not
+  `{n}`: 1.0's rule picks a `Plural` twin for an `{n}` call, and these lines have no plural to choose. Hindi and Marathi
+  put the total first, as `impbusy.pages` does.
+- `deskbusy.cancel` repeats each language's "Cancel" (`impbusy.cancel`): Turkish keeps `Vazgeç`, and `deskbusy.cancelled`
+  follows it there (`Vazgeçildi`).
+- `deskbusy.moveNote` is shown only while a book an older build kept moves to model v3 (the one-time move, `migrate.ts`).
+- `deskbusy.wait` is said only when something asks for a second book while one is on its way (the overlay takes every
+  click, so it is a toast for the paths that are not clicks).
+
+### `deskbusy.title`
+
+- **en** (source, Claude's): Bringing a book to your desk
+- **es** Español: `Llevando un libro a tu escritorio`
+- **fr** Français: `Votre livre arrive sur le bureau`
+- **de** Deutsch: `Ein Buch kommt auf Ihren Schreibtisch`
+- **it** Italiano: `Un libro sta arrivando sulla tua scrivania`
+- **pt** Português: `A trazer um livro para a sua secretária`
+- **nl** Nederlands: `Een boek komt naar uw bureau`
+- **pl** Polski: `Książka trafia na Twoje biurko`
+- **ru** Русский: `Книга переносится на ваш стол`
+- **tr** Türkçe: `Bir kitap masanıza geliyor`
+- **ar** العربية: `جارٍ إحضار كتاب إلى مكتبك`
+- **hi** हिन्दी: `किताब आपकी मेज़ पर लाई जा रही है`
+- **mr** मराठी: `पुस्तक तुमच्या टेबलावर आणले जात आहे`
+- **ja** 日本語: `本を机に運んでいます`
+- **zh-Hans** 简体中文: `正在把书拿到你的书桌上`
+
+### `deskbusy.bar`
+
+- **en** (source, Claude's): Progress of bringing the book to your desk
+- **es** Español: `Progreso de llevar el libro a tu escritorio`
+- **fr** Français: `Progression de l’arrivée du livre sur le bureau`
+- **de** Deutsch: `Fortschritt: das Buch kommt auf den Schreibtisch`
+- **it** Italiano: `Avanzamento dell’arrivo del libro sulla scrivania`
+- **pt** Português: `Progresso da chegada do livro à secretária`
+- **nl** Nederlands: `Voortgang van het boek naar het bureau`
+- **pl** Polski: `Postęp przenoszenia książki na biurko`
+- **ru** Русский: `Ход переноса книги на стол`
+- **tr** Türkçe: `Kitabın masanıza gelme ilerlemesi`
+- **ar** العربية: `تقدّم إحضار الكتاب إلى مكتبك`
+- **hi** हिन्दी: `किताब को मेज़ पर लाने की प्रगति`
+- **mr** मराठी: `पुस्तक टेबलावर आणण्याची प्रगती`
+- **ja** 日本語: `本を机に運ぶ進行状況`
+- **zh-Hans** 简体中文: `把书拿到书桌上的进度`
+
+### `deskbusy.cancel`
+
+- **en** (source, Claude's): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `Vazgeç`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `deskbusy.noCancel`
+
+- **en** (source, Claude's): This step writes the book on this device, so it cannot be stopped part-way.
+- **es** Español: `Este paso escribe el libro en este dispositivo, así que no se puede detener a medias.`
+- **fr** Français: `Cette étape écrit le livre sur cet appareil : elle ne peut pas être interrompue en cours de route.`
+- **de** Deutsch: `Dieser Schritt schreibt das Buch auf diesem Gerät und kann daher nicht mittendrin angehalten werden.`
+- **it** Italiano: `Questo passaggio scrive il libro su questo dispositivo, quindi non si può fermare a metà.`
+- **pt** Português: `Este passo escreve o livro neste dispositivo, por isso não pode ser interrompido a meio.`
+- **nl** Nederlands: `Deze stap schrijft het boek op dit apparaat en kan daarom niet halverwege worden gestopt.`
+- **pl** Polski: `Ten krok zapisuje książkę na tym urządzeniu, więc nie można go przerwać w połowie.`
+- **ru** Русский: `На этом шаге книга записывается на это устройство, поэтому его нельзя прервать на полпути.`
+- **tr** Türkçe: `Bu adım kitabı bu cihaza yazıyor; bu yüzden yarıda durdurulamaz.`
+- **ar** العربية: `هذه الخطوة تكتب الكتاب على هذا الجهاز، لذا لا يمكن إيقافها في منتصفها.`
+- **hi** हिन्दी: `यह चरण किताब को इस डिवाइस पर लिख रहा है, इसलिए इसे बीच में रोका नहीं जा सकता।`
+- **mr** मराठी: `या टप्प्यात पुस्तक या डिव्हाइसवर लिहिले जात आहे, म्हणून तो मध्येच थांबवता येत नाही.`
+- **ja** 日本語: `この手順ではこのデバイスに本を書き込んでいるため、途中で止めることはできません。`
+- **zh-Hans** 简体中文: `这一步正在把书写入此设备，因此不能中途停止。`
+
+### `deskbusy.moveNote`
+
+- **en** (source, Claude's): Beuk keeps books a new way now. This book moves once, and the move cannot be stopped part-way, so the book is never left half-moved.
+- **es** Español: `Beuk guarda ahora los libros de otra manera. Este libro se traslada una sola vez y el traslado no se puede detener a medias, así que el libro nunca queda a medio trasladar.`
+- **fr** Français: `Beuk conserve désormais les livres autrement. Ce livre est déplacé une seule fois, et ce déplacement ne peut pas être interrompu : le livre n’est jamais laissé à moitié déplacé.`
+- **de** Deutsch: `Beuk bewahrt Bücher jetzt auf eine neue Art auf. Dieses Buch wird einmal umgezogen, und der Umzug kann nicht mittendrin angehalten werden, damit das Buch nie halb umgezogen bleibt.`
+- **it** Italiano: `Beuk ora conserva i libri in un modo nuovo. Questo libro viene spostato una sola volta e lo spostamento non si può fermare a metà, così il libro non resta mai spostato a metà.`
+- **pt** Português: `O Beuk guarda agora os livros de uma nova maneira. Este livro muda uma única vez, e a mudança não pode ser interrompida a meio, para que o livro nunca fique meio mudado.`
+- **nl** Nederlands: `Beuk bewaart boeken nu op een nieuwe manier. Dit boek verhuist één keer, en die verhuizing kan niet halverwege worden gestopt, zodat het boek nooit half verhuisd blijft.`
+- **pl** Polski: `Beuk przechowuje teraz książki w nowy sposób. Ta książka zostaje przeniesiona raz i przenosin nie można przerwać w połowie, więc książka nigdy nie zostaje przeniesiona tylko częściowo.`
+- **ru** Русский: `Теперь Beuk хранит книги по-новому. Эта книга переезжает один раз, и переезд нельзя прервать на полпути, поэтому книга никогда не остаётся перенесённой наполовину.`
+- **tr** Türkçe: `Beuk artık kitapları yeni bir şekilde saklıyor. Bu kitap bir kez taşınır ve taşıma yarıda durdurulamaz; böylece kitap hiçbir zaman yarı taşınmış kalmaz.`
+- **ar** العربية: `يحفظ Beuk الكتب الآن بطريقة جديدة. يُنقل هذا الكتاب مرة واحدة، ولا يمكن إيقاف النقل في منتصفه، فلا يبقى الكتاب منقولًا إلى نصفه أبدًا.`
+- **hi** हिन्दी: `Beuk अब किताबें नए तरीके से रखता है। यह किताब एक बार ही नए तरीके में जाती है, और यह बदलाव बीच में रोका नहीं जा सकता, ताकि किताब कभी आधी-अधूरी न रहे।`
+- **mr** मराठी: `Beuk आता पुस्तके नव्या पद्धतीने ठेवते. हे पुस्तक एकदाच नव्या पद्धतीत जाते, आणि हा बदल मध्येच थांबवता येत नाही, त्यामुळे पुस्तक कधीही अर्धवट राहत नाही.`
+- **ja** 日本語: `Beuk は本を新しい方法で保管するようになりました。この本の移行は一度だけで、途中で止めることはできません。そのため本が中途半端に移行された状態になることはありません。`
+- **zh-Hans** 简体中文: `Beuk 现在用新的方式保存书。这本书只迁移一次，而且迁移不能中途停止，所以书绝不会只迁移一半。`
+
+### `deskbusy.cancelled`
+
+- **en** (source, Claude's): Cancelled. The book on your desk is just as it was.
+- **es** Español: `Cancelado. El libro de tu escritorio está tal como estaba.`
+- **fr** Français: `Annulé. Le livre de votre bureau est tel qu’il était.`
+- **de** Deutsch: `Abgebrochen. Das Buch auf Ihrem Schreibtisch ist so, wie es war.`
+- **it** Italiano: `Annullato. Il libro sulla tua scrivania è com’era.`
+- **pt** Português: `Cancelado. O livro da sua secretária está tal como estava.`
+- **nl** Nederlands: `Geannuleerd. Het boek op uw bureau is zoals het was.`
+- **pl** Polski: `Anulowano. Książka na Twoim biurku jest taka jak przedtem.`
+- **ru** Русский: `Отменено. Книга на вашем столе осталась такой, какой была.`
+- **tr** Türkçe: `Vazgeçildi. Masanızdaki kitap olduğu gibi duruyor.`
+- **ar** العربية: `أُلغي. الكتاب الذي على مكتبك كما كان تمامًا.`
+- **hi** हिन्दी: `रद्द हुआ। आपकी मेज़ पर रखी किताब वैसी ही है जैसी थी।`
+- **mr** मराठी: `रद्द केले. तुमच्या टेबलावरचे पुस्तक जसे होते तसेच आहे.`
+- **ja** 日本語: `キャンセルしました。机の上の本は元のままです。`
+- **zh-Hans** 简体中文: `已取消。你书桌上的书保持原样。`
+
+### `deskbusy.wait`
+
+- **en** (source, Claude's): A book is on its way to your desk. Try again when it has arrived.
+- **es** Español: `Ya va un libro de camino a tu escritorio. Vuelve a intentarlo cuando haya llegado.`
+- **fr** Français: `Un livre est déjà en route vers votre bureau. Réessayez quand il sera arrivé.`
+- **de** Deutsch: `Ein Buch ist schon auf dem Weg zu Ihrem Schreibtisch. Versuchen Sie es noch einmal, wenn es angekommen ist.`
+- **it** Italiano: `Un libro sta già arrivando sulla tua scrivania. Riprova quando sarà arrivato.`
+- **pt** Português: `Já vem um livro a caminho da sua secretária. Tente de novo quando tiver chegado.`
+- **nl** Nederlands: `Er is al een boek onderweg naar uw bureau. Probeer het opnieuw als het er is.`
+- **pl** Polski: `Jedna książka jest już w drodze na Twoje biurko. Spróbuj ponownie, gdy dotrze.`
+- **ru** Русский: `Одна книга уже на пути к вашему столу. Попробуйте снова, когда она прибудет.`
+- **tr** Türkçe: `Bir kitap zaten masanıza doğru yolda. Geldiğinde yeniden deneyin.`
+- **ar** العربية: `هناك كتاب في طريقه إلى مكتبك. حاول مرة أخرى عندما يصل.`
+- **hi** हिन्दी: `एक किताब पहले से आपकी मेज़ की ओर आ रही है। उसके पहुँचने के बाद फिर कोशिश करें।`
+- **mr** मराठी: `एक पुस्तक आधीच तुमच्या टेबलाकडे येत आहे. ते पोहोचल्यावर पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `別の本がすでに机に向かっています。届いてからもう一度お試しください。`
+- **zh-Hans** 简体中文: `已有一本书正在送往你的书桌。等它到了再试一次。`
+
+### `deskbusy.fetch`
+
+- **en** (source, Claude's): Fetching the book from your shelf…
+- **es** Español: `Trayendo el libro de tu estantería…`
+- **fr** Français: `Récupération du livre sur votre étagère…`
+- **de** Deutsch: `Das Buch wird aus Ihrem Regal geholt…`
+- **it** Italiano: `Recupero del libro dal tuo scaffale…`
+- **pt** Português: `A buscar o livro à sua estante…`
+- **nl** Nederlands: `Het boek wordt van uw boekenplank gehaald…`
+- **pl** Polski: `Pobieranie książki z Twojej półki…`
+- **ru** Русский: `Берём книгу с вашей полки…`
+- **tr** Türkçe: `Kitap rafınızdan alınıyor…`
+- **ar** العربية: `جارٍ جلب الكتاب من رفّك…`
+- **hi** हिन्दी: `किताब आपकी शेल्फ़ से लाई जा रही है…`
+- **mr** मराठी: `पुस्तक तुमच्या शेल्फवरून आणत आहे…`
+- **ja** 日本語: `本棚から本を取り出しています…`
+- **zh-Hans** 简体中文: `正在从你的书架取书…`
+
+### `deskbusy.pictures`
+
+- **en** (source, Claude's): Fetching its pictures: {done} of {total}…
+- **es** Español: `Trayendo sus imágenes: {done} de {total}…`
+- **fr** Français: `Récupération de ses images : {done} sur {total}…`
+- **de** Deutsch: `Seine Bilder werden geholt: {done} von {total}…`
+- **it** Italiano: `Recupero delle sue immagini: {done} di {total}…`
+- **pt** Português: `A buscar as imagens: {done} de {total}…`
+- **nl** Nederlands: `De afbeeldingen worden gehaald: {done} van {total}…`
+- **pl** Polski: `Pobieranie jej obrazów: {done} z {total}…`
+- **ru** Русский: `Загружаем её изображения: {done} из {total}…`
+- **tr** Türkçe: `Resimleri alınıyor: {done} / {total}…`
+- **ar** العربية: `جارٍ جلب صوره: {done} من {total}…`
+- **hi** हिन्दी: `उसकी तस्वीरें लाई जा रही हैं: {total} में से {done}…`
+- **mr** मराठी: `त्याची चित्रे आणत आहे: {total} पैकी {done}…`
+- **ja** 日本語: `画像を取得しています：{done} / {total}…`
+- **zh-Hans** 简体中文: `正在获取书中的图片：{done} / {total}…`
+
+### `deskbusy.device`
+
+- **en** (source, Claude's): Opening the copy on this device…
+- **es** Español: `Abriendo la copia de este dispositivo…`
+- **fr** Français: `Ouverture de la copie de cet appareil…`
+- **de** Deutsch: `Die Kopie auf diesem Gerät wird geöffnet…`
+- **it** Italiano: `Apertura della copia su questo dispositivo…`
+- **pt** Português: `A abrir a cópia deste dispositivo…`
+- **nl** Nederlands: `De kopie op dit apparaat wordt geopend…`
+- **pl** Polski: `Otwieranie kopii na tym urządzeniu…`
+- **ru** Русский: `Открываем копию на этом устройстве…`
+- **tr** Türkçe: `Bu cihazdaki kopya açılıyor…`
+- **ar** العربية: `جارٍ فتح النسخة التي على هذا الجهاز…`
+- **hi** हिन्दी: `इस डिवाइस पर रखी कॉपी खोली जा रही है…`
+- **mr** मराठी: `या डिव्हाइसवरची प्रत उघडत आहे…`
+- **ja** 日本語: `このデバイスのコピーを開いています…`
+- **zh-Hans** 简体中文: `正在打开此设备上的副本…`
+
+### `deskbusy.move`
+
+- **en** (source, Claude's): Moving it to the new way of keeping books…
+- **es** Español: `Pasándolo a la nueva manera de guardar los libros…`
+- **fr** Français: `Passage à la nouvelle façon de conserver les livres…`
+- **de** Deutsch: `Es zieht auf die neue Art der Aufbewahrung um…`
+- **it** Italiano: `Passaggio al nuovo modo di conservare i libri…`
+- **pt** Português: `A passá-lo para a nova maneira de guardar livros…`
+- **nl** Nederlands: `Het verhuist naar de nieuwe manier van bewaren…`
+- **pl** Polski: `Przenoszenie do nowego sposobu przechowywania książek…`
+- **ru** Русский: `Переносим её в новый способ хранения книг…`
+- **tr** Türkçe: `Kitapları saklamanın yeni yoluna taşınıyor…`
+- **ar** العربية: `جارٍ نقله إلى الطريقة الجديدة لحفظ الكتب…`
+- **hi** हिन्दी: `इसे किताबें रखने के नए तरीके में ले जाया जा रहा है…`
+- **mr** मराठी: `पुस्तके ठेवण्याच्या नव्या पद्धतीत नेत आहे…`
+- **ja** 日本語: `新しい保管方法に移しています…`
+- **zh-Hans** 简体中文: `正在迁移到新的保存方式…`
+
+### `deskbusy.chapters`
+
+- **en** (source, Claude's): Loading the chapters: {done} of {total}…
+- **es** Español: `Cargando los capítulos: {done} de {total}…`
+- **fr** Français: `Chargement des chapitres : {done} sur {total}…`
+- **de** Deutsch: `Die Kapitel werden geladen: {done} von {total}…`
+- **it** Italiano: `Caricamento dei capitoli: {done} di {total}…`
+- **pt** Português: `A carregar os capítulos: {done} de {total}…`
+- **nl** Nederlands: `De hoofdstukken worden geladen: {done} van {total}…`
+- **pl** Polski: `Wczytywanie rozdziałów: {done} z {total}…`
+- **ru** Русский: `Загружаем главы: {done} из {total}…`
+- **tr** Türkçe: `Bölümler yükleniyor: {done} / {total}…`
+- **ar** العربية: `جارٍ تحميل الفصول: {done} من {total}…`
+- **hi** हिन्दी: `अध्याय लोड हो रहे हैं: {total} में से {done}…`
+- **mr** मराठी: `प्रकरणे लोड होत आहेत: {total} पैकी {done}…`
+- **ja** 日本語: `章を読み込んでいます：{done} / {total}…`
+- **zh-Hans** 简体中文: `正在加载章节：{done} / {total}…`
+
+### `deskbusy.read`
+
+- **en** (source, Claude's): Reading the book…
+- **es** Español: `Leyendo el libro…`
+- **fr** Français: `Lecture du livre…`
+- **de** Deutsch: `Das Buch wird gelesen…`
+- **it** Italiano: `Lettura del libro…`
+- **pt** Português: `A ler o livro…`
+- **nl** Nederlands: `Het boek wordt gelezen…`
+- **pl** Polski: `Czytanie książki…`
+- **ru** Русский: `Читаем книгу…`
+- **tr** Türkçe: `Kitap okunuyor…`
+- **ar** العربية: `جارٍ قراءة الكتاب…`
+- **hi** हिन्दी: `किताब पढ़ी जा रही है…`
+- **mr** मराठी: `पुस्तक वाचत आहे…`
+- **ja** 日本語: `本を読んでいます…`
+- **zh-Hans** 简体中文: `正在读取书…`
+
+### `deskbusy.save`
+
+- **en** (source, Claude's): Saving the chapters on this device: {done} of {total}…
+- **es** Español: `Guardando los capítulos en este dispositivo: {done} de {total}…`
+- **fr** Français: `Enregistrement des chapitres sur cet appareil : {done} sur {total}…`
+- **de** Deutsch: `Die Kapitel werden auf diesem Gerät gespeichert: {done} von {total}…`
+- **it** Italiano: `Salvataggio dei capitoli su questo dispositivo: {done} di {total}…`
+- **pt** Português: `A guardar os capítulos neste dispositivo: {done} de {total}…`
+- **nl** Nederlands: `De hoofdstukken worden op dit apparaat opgeslagen: {done} van {total}…`
+- **pl** Polski: `Zapisywanie rozdziałów na tym urządzeniu: {done} z {total}…`
+- **ru** Русский: `Сохраняем главы на этом устройстве: {done} из {total}…`
+- **tr** Türkçe: `Bölümler bu cihaza kaydediliyor: {done} / {total}…`
+- **ar** العربية: `جارٍ حفظ الفصول على هذا الجهاز: {done} من {total}…`
+- **hi** हिन्दी: `अध्याय इस डिवाइस पर सेव हो रहे हैं: {total} में से {done}…`
+- **mr** मराठी: `प्रकरणे या डिव्हाइसवर सेव्ह होत आहेत: {total} पैकी {done}…`
+- **ja** 日本語: `章をこのデバイスに保存しています：{done} / {total}…`
+- **zh-Hans** 简体中文: `正在把章节保存到此设备：{done} / {total}…`
+
+### `deskbusy.saveAll`
+
+- **en** (source, Claude's): Saving the book on this device…
+- **es** Español: `Guardando el libro en este dispositivo…`
+- **fr** Français: `Enregistrement du livre sur cet appareil…`
+- **de** Deutsch: `Das Buch wird auf diesem Gerät gespeichert…`
+- **it** Italiano: `Salvataggio del libro su questo dispositivo…`
+- **pt** Português: `A guardar o livro neste dispositivo…`
+- **nl** Nederlands: `Het boek wordt op dit apparaat opgeslagen…`
+- **pl** Polski: `Zapisywanie książki na tym urządzeniu…`
+- **ru** Русский: `Сохраняем книгу на этом устройстве…`
+- **tr** Türkçe: `Kitap bu cihaza kaydediliyor…`
+- **ar** العربية: `جارٍ حفظ الكتاب على هذا الجهاز…`
+- **hi** हिन्दी: `किताब इस डिवाइस पर सेव हो रही है…`
+- **mr** मराठी: `पुस्तक या डिव्हाइसवर सेव्ह होत आहे…`
+- **ja** 日本語: `本をこのデバイスに保存しています…`
+- **zh-Hans** 简体中文: `正在把书保存到此设备…`
+
+### `deskbusy.draw`
+
+- **en** (source, Claude's): Drawing the page…
+- **es** Español: `Dibujando la página…`
+- **fr** Français: `Affichage de la page…`
+- **de** Deutsch: `Die Seite wird gezeichnet…`
+- **it** Italiano: `Disegno della pagina…`
+- **pt** Português: `A desenhar a página…`
+- **nl** Nederlands: `De pagina wordt getekend…`
+- **pl** Polski: `Rysowanie strony…`
+- **ru** Русский: `Рисуем страницу…`
+- **tr** Türkçe: `Sayfa çiziliyor…`
+- **ar** العربية: `جارٍ رسم الصفحة…`
+- **hi** हिन्दी: `पेज बनाया जा रहा है…`
+- **mr** मराठी: `पान तयार होत आहे…`
+- **ja** 日本語: `ページを描いています…`
+- **zh-Hans** 简体中文: `正在绘制页面…`

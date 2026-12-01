@@ -592,6 +592,9 @@ export const CLOUD_SUPPLIED = ['t', 'UI_STRINGS', 'uiLangState', '$', 'icons', '
   // wave 7b (H7): a comment's "Jump to paragraph" lands in 2.0's editor (1.0's betaJump drives its textarea): 2.0's own
   'betaJump',
 
+  // BEUK:deskbusy (2026-11-30): one book on its way to the desk at a time — the studio's overlay, its stages and its Cancel
+  // (src/book/deskBusy.ts), in place of 1.0's own lock
+  'shelfBusyBegin', 'shelfBusyStep', 'shelfBusyEnd',
   // the calm confirm (2.0's useConfirm, 1.0's cloudConfirm), and the print file storeMakePrintJob uploads (print's module,
   // in the export session)
   'cloudConfirm', 'buildPrintHtml', 'preparePrintPress', 'printFilename',

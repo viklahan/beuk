@@ -43,7 +43,8 @@ test('shelfguard: the shelf-open guard no longer depends on edits made this sess
   assert.match(body, /if \(deskHoldsUnshelvedWork\(\)\) \{/);
   // The guard runs before the shelf book is fetched.
   // BEUK:pics — the fetch is shelfGetBook (named pictures, filled in from the desk).
-  const fetchAt = body.indexOf('await shelfGetBook(id, true)');
+  // (BEUK:deskbusy: a third argument, the overlay's picture count, may follow)
+  const fetchAt = body.indexOf('await shelfGetBook(id, true');
   assert.ok(fetchAt > 0, 'the shelf book is fetched through shelfGetBook');
   assert.ok(body.indexOf('deskHoldsUnshelvedWork()') < fetchAt);
 });
