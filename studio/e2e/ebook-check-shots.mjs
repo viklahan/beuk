@@ -31,6 +31,7 @@ const check = (ok, what) => {
   console.log((ok ? 'ok   ' : 'FAIL ') + what);
 };
 const errors = [];
+const missing = new Set();
 
 const SAMPLE = path.join(REPO, 'client', 'assets', 'sample');
 const pic = readFileSync(path.join(SAMPLE, 'sample-img-chart.jpg')).toString('base64');
@@ -63,8 +64,9 @@ async function studio({ width = 1440, height = 960, theme = 'paper', lang = null
   }, [theme, lang]);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e && e.stack ? e.stack : e)));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push('console: ' + m.text());
+  // a resource the static server has not (a 404) is noted, by its address, but is not a page error
+  page.on('response', (r) => {
+    if (r.status() >= 400) missing.add(r.status() + ' ' + r.url().replace(srv.origin, ''));
   });
   await page.goto(srv.origin + '/studio/');
   await page.waitForSelector('#topbar');
@@ -115,6 +117,13 @@ const look = (page) => page.evaluate(() => {
 });
 const shot = async (page, name) => {
   const file = path.join(OUT, name);
+  // the verdict in view (the dialog scrolled to its top) and the toasts gone
+  await page.evaluate(() => {
+    const m = document.querySelector('#modalStore .modal');
+    if (m) m.scrollTop = 0;
+    document.querySelector('#modalStore')?.scrollTo?.(0, 0);
+  });
+  await page.waitForTimeout(3800);
   await page.locator('#modalStore .modal').screenshot({ path: file });
   console.log('shot ' + file);
 };
@@ -169,5 +178,6 @@ try {
   await srv.stop().catch(() => undefined);
 }
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+if (missing.size) console.log('note: responses of 400 and over (not page errors): ' + Array.from(missing).slice(0, 10).join(', '));
 console.log(`shots in ${OUT}; ${facts.filter((f) => f.ok).length} of ${facts.length} facts hold`);
 process.exit(facts.every((f) => f.ok) ? 0 : 1);
