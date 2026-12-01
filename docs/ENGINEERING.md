@@ -4306,15 +4306,21 @@ repo) on every pull request, on every push to `main`, and by hand
   the result is exactly `known-not-passing.json`; that ledger was written
   from Windows runs, so a Linux difference shows up as a red to explain,
   never as a ledger entry added for green.
-  The browser setup (shared with the e2e jobs) rides out flaky Ubuntu
-  mirrors. apt retries each download (`Acquire::Retries=5`). The libraries
-  and the browser are each installed in up to 3 attempts, with backoff.
-  The browser store is cached per playwright-core version and OS release,
-  and so are the .deb files apt downloads for the libraries (the font
-  packages were what the mirrors failed to serve). apt checks each cached
-  file against its index before using it.
-  A job that still fails in that step ran no test: its red is the mirrors,
-  not Beuk.
+  This job and the e2e jobs run in Playwright's own image,
+  `mcr.microsoft.com/playwright:v1.61.1-noble`, which holds Chromium's
+  system libraries and the 1.61.1 browsers. So no job runs apt: the
+  Ubuntu mirrors had failed jobs before any test ran, even with apt
+  retries. The image tag must equal the playwright-core version in
+  `.github/actions/browser`; change both together.
+  The job passes `--timing report` (V, 2026-12-01: "CI reports, the
+  Legion gates"). Three checks hold a time budget tuned to the Legion:
+  `bible.editor.perf`, `insights.perf` and `perf.typing.longbook`. Each
+  notes apart whether its budget held and whether the rest held (the
+  page's `scTiming`). With the switch, such a check whose rest held prints
+  `MEASURED (not gated on CI …)` with its times and budgets, and counts
+  neither as a pass nor as a failure. One whose rest failed fails as
+  before. Without the switch (the Legion), nothing changes: the same
+  verdicts, the same output.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
   all against one production build of the studio (the `studio-build` job,
   passed on as an artifact). `wave6` is left out of the matrix because it

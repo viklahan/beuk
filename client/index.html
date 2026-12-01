@@ -29915,6 +29915,7 @@
                 const BUDGET = { book: 150, cold: 60, keyMed: 10, keyMax: 24 };
                 const bookMs = med(book), keyMed = med(keys), keyMax = Math.max.apply(null, keys);
                 const within = bookMs <= BUDGET.book && cold <= BUDGET.cold && keyMed <= BUDGET.keyMed && keyMax <= BUDGET.keyMax;
+                scTiming("bible.editor.perf", within, heightGap <= 2 && deskHits === want && want > 0 && made === BIBLE_CHANGE_MAX && dotsOk);
                 return scVerdict(within && heightGap <= 2 && deskHits === want && want > 0 && made === BIBLE_CHANGE_MAX && dotsOk,
                   words + " story words, " + entries.length + " entries with " + made + " changes (" + gotDots + " margin dots on this chapter, " + wantDots + " expected: " + dotsOk + "): whole-book pass median " + bookMs.toFixed(1) + " ms (budget " + BUDGET.book + "); longest section “" + castSecLabel(big) + "” (" + orig.length + " chars) first draw " + cold.toFixed(1) + " ms (budget " + BUDGET.cold + ") with " + deskHits + " underlines (" + want + " in the mentions pass); 24 keystrokes: median " + keyMed.toFixed(2) + " ms, max " + keyMax.toFixed(2) + " ms (budgets " + BUDGET.keyMed + "/" + BUDGET.keyMax + "); mirror height vs textarea scrollHeight: " + bibleDesk.inner.offsetHeight + "/" + area.scrollHeight);
               });
@@ -67475,6 +67476,13 @@
       const scFile = (files, path) => files.find((f) => f.path === path);
       const scText = (files, path) => (scFile(files, path) || {}).content || "";
       const scVerdict = (cond, detail) => ({ pass: !!cond, detail });
+      /* A check whose verdict holds a time budget (ms, tuned to the Legion) also notes, apart, whether the budget held
+         (`within`) and whether everything else held (`rest`): its verdict stays `within && rest`, as before. Only the
+         page self-checks harness reads the note, and only with `--timing report` (CI: "CI reports, Legion gates",
+         V 2026-12-01), to report the timing instead of gating on it. Nothing else reads it. */
+      const scTiming = (id, within, rest) => {
+        if (typeof window !== "undefined") (window.BEUK_SELF_CHECK_TIMING = window.BEUK_SELF_CHECK_TIMING || {})[id] = { within: !!within, rest: !!rest };
+      };
       const FAKE_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
       /* A real, tiny TrueType face — DejaVu Serif subset to a few
          dozen glyphs and renamed "Beuk Check Serif" — so the
@@ -76362,6 +76370,7 @@
               computeInsights();
               const warm = performance.now() - t1;
               const hit = insCache.hit === true;
+              scTiming("insights.perf", cold < 600 && warm < 50, hit && html.length > 1000);
               return scVerdict(cold < 600 && hit && warm < 50 && html.length > 1000, "sample from cold: " + Math.round(cold) + " ms (budget 600 ms) for its " + fmtNum(d.frequency.total) + " words of prose; unchanged book again: cache hit " + hit + " in " + warm.toFixed(1) + " ms");
             } finally { insFacts = keepFacts; }
           } },
@@ -85127,6 +85136,9 @@
             }
             const S = runs[1], L = runs[11];
             if (!(L.words >= 240000)) bad.push("the long book has " + L.words + " words, not ~250,000");
+            /* everything above is the rest; the four below are time budgets (ms): the handler's median and p95, and how
+               the handler's and the next frame's medians grow from the short book to the long one */
+            scTiming("perf.typing.longbook", L.hMed <= 40 && L.hP95 <= 150 && L.hMed <= 2 * S.hMed + 4 && L.fMed <= 2 * S.fMed + 16, bad.length === 0);
             if (!(L.hMed <= 40)) bad.push("long-book handler median " + r1(L.hMed) + " ms over 40 ms");
             if (!(L.hP95 <= 150)) bad.push("long-book handler p95 " + r1(L.hP95) + " ms over 150 ms");
             if (!(L.hMed <= 2 * S.hMed + 4)) bad.push("the long book's handler median " + r1(L.hMed) + " ms grows with the book (short book " + r1(S.hMed) + " ms)");

@@ -3,29 +3,32 @@
 # The repo carries no playwright-core of its own: tools/page-selfchecks/run.mjs and studio/e2e/book.mjs import it from
 # PLAYWRIGHT_CORE (a package directory) and launch Chromium from CHROMIUM when that is set, else from Playwright's own
 # browser store. Here playwright-core is installed outside the checkout (it must never land in either package.json)
-# at the version the Legion's local runs use (1.61.1, checked 2026-12-01), and its own Chromium is
-# installed with the Linux libraries it needs (apt). CHROMIUM is left unset so the scripts launch
-# Playwright's matching build.
+# at the version the Legion's local runs use (1.61.1, checked 2026-12-01). CHROMIUM is left unset so the scripts
+# launch Playwright's matching build.
 #
-# Resilience (run 46659003336: across, twostep and caret, and earlier wave2a, failed here before any test ran, apt
-# timing out on Ubuntu's mirrors):
-# - apt retries each download 5 times (Acquire::Retries=5, the same option as `apt-get -o Acquire::Retries=5`, written
-#   to apt.conf.d because Playwright runs apt-get itself), with a 30 s connect timeout so a dead mirror fails fast
-#   enough to be retried;
-# - the system libraries and the browser are each installed in a bounded loop: 3 attempts, 20 s then 40 s apart;
-# - Playwright's browser store (~/.cache/ms-playwright) is cached, keyed on the playwright-core version, the OS
-#   release and the CPU, so a hit skips the browser download;
-# - the .deb files apt downloads for the libraries are cached too (see below): those downloads are what failed, while
-#   the package index came through.
+# No apt. The jobs that use this action run in Playwright's own image, mcr.microsoft.com/playwright:v1.61.1-noble
+# (ci.yml), which already holds Chromium's system libraries and the browsers for 1.61.1 at PLAYWRIGHT_BROWSERS_PATH.
+# Before, `playwright install --with-deps` fetched ~22 MB of .deb files from Ubuntu's mirrors in every job, and the
+# mirrors timed out often enough to fail jobs before any test ran (runs 46659003336 and 46664457812), even with
+# Acquire::Retries=5 and three attempts. The image's version must equal `version` below: change both together.
 name: playwright-core + Chromium
-description: Installs playwright-core outside the repo, its Chromium and Chromium's Linux deps; exports PLAYWRIGHT_CORE.
+description: Installs playwright-core outside the repo and checks its Chromium in the Playwright image; exports PLAYWRIGHT_CORE.
 inputs:
   version:
-    description: playwright-core version
+    description: playwright-core version (the same as the mcr.microsoft.com/playwright image tag in ci.yml)
     default: '1.61.1'
 runs:
   using: composite
   steps:
+    - name: In Playwright's image?
+      shell: bash
+      run: |
+        if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
+          echo "::error::this action expects the job to run in mcr.microsoft.com/playwright:v${{ inputs.version }}-noble (PLAYWRIGHT_BROWSERS_PATH is unset)"
+          exit 1
+        fi
+        echo "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH"; ls "$PLAYWRIGHT_BROWSERS_PATH"
+
     - name: Install playwright-core ${{ inputs.version }} outside the checkout
       shell: bash
       run: |
@@ -34,101 +37,21 @@ runs:
         npm install --prefix "$dir" --no-save --no-package-lock --no-audit --no-fund "playwright-core@${{ inputs.version }}"
         echo "PLAYWRIGHT_CORE=$dir/node_modules/playwright-core" >> "$GITHUB_ENV"
 
-    - name: Browser cache key
-      id: key
-      shell: bash
-      run: |
-        . /etc/os-release
-        echo "key=ms-playwright-${{ inputs.version }}-${ID}-${VERSION_ID}-$(uname -m)" >> "$GITHUB_OUTPUT"
-    - name: Restore the browser store
-      id: cache
-      uses: actions/cache/restore@v6
-      with:
-        path: ~/.cache/ms-playwright
-        key: ${{ steps.key.outputs.key }}
-
-    - name: apt retries
-      shell: bash
-      run: |
-        printf '%s\n' 'Acquire::Retries "5";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
-          | sudo tee /etc/apt/apt.conf.d/80-beuk-ci-retries > /dev/null
-        cat /etc/apt/apt.conf.d/80-beuk-ci-retries
-
-    # The .deb files Chromium's libraries need (~22 MB: fonts-ipafont-gothic, fonts-unifont, fonts-wqy-zenhei and the
-    # like) are what the mirrors fail to serve; the package index itself comes through (run 46664457812, wave1b). apt
-    # keeps what it downloaded in /var/cache/apt/archives and checks each file against the index's hash before using
-    # it, so a restored .deb whose version moved on is simply downloaded again. The cached set is named by the hash of
-    # its file names: the newest set is restored by prefix, and a new set is saved only when the files changed.
-    - name: Restore the downloaded .deb files
-      id: debs
-      uses: actions/cache/restore@v6
-      with:
-        path: ${{ runner.temp }}/apt-debs
-        key: apt-debs-${{ steps.key.outputs.key }}-restore
-        restore-keys: apt-debs-${{ steps.key.outputs.key }}-
-    - name: Put the .deb files where apt looks
-      if: steps.debs.outputs.cache-matched-key != ''
-      shell: bash
-      run: |
-        n=$(find "$RUNNER_TEMP/apt-debs" -maxdepth 1 -name '*.deb' | wc -l)
-        echo "restored $n .deb file(s) from ${{ steps.debs.outputs.cache-matched-key }}"
-        [ "$n" -gt 0 ] && sudo cp "$RUNNER_TEMP"/apt-debs/*.deb /var/cache/apt/archives/ || true
-
-    - name: Install Chromium's system libraries (3 attempts)
+    # With the image's browsers matching, this downloads nothing; if they ever differ, it fetches the matching build from
+    # Playwright's CDN (not apt), in up to 3 attempts, 20 s then 40 s apart.
+    - name: Check Chromium (3 attempts)
       shell: bash
       run: |
         for attempt in 1 2 3; do
-          if node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install-deps chromium; then exit 0; fi
+          if node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install chromium; then
+            ls "$PLAYWRIGHT_BROWSERS_PATH"
+            exit 0
+          fi
           if [ "$attempt" -lt 3 ]; then
             wait=$((attempt * 20))
-            echo "::warning::install-deps attempt $attempt of 3 failed; retrying in ${wait} s"
+            echo "::warning::browser check attempt $attempt of 3 failed; retrying in ${wait} s"
             sleep "$wait"
           fi
         done
-        echo "::error::install-deps failed 3 times (apt could not reach the mirrors); no test ran"
+        echo "::error::the browser could not be installed in 3 attempts; no test ran"
         exit 1
-
-    # After a successful install: drop the files the current index no longer offers (autoclean), and name the set
-    - name: Collect the .deb files
-      id: debset
-      shell: bash
-      run: |
-        sudo apt-get autoclean -qq
-        rm -rf "$RUNNER_TEMP/apt-debs" && mkdir -p "$RUNNER_TEMP/apt-debs"
-        cp /var/cache/apt/archives/*.deb "$RUNNER_TEMP/apt-debs/" 2>/dev/null || true
-        n=$(find "$RUNNER_TEMP/apt-debs" -maxdepth 1 -name '*.deb' | wc -l)
-        sum=$(find "$RUNNER_TEMP/apt-debs" -maxdepth 1 -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)
-        echo "$n .deb file(s) in apt's archive, set $sum"
-        echo "n=$n" >> "$GITHUB_OUTPUT"
-        echo "key=apt-debs-${{ steps.key.outputs.key }}-$sum" >> "$GITHUB_OUTPUT"
-    # Parallel jobs with the same new set race to save one key: one wins, the others' saves are refused (continue).
-    - name: Save the .deb files (only a new set)
-      if: steps.debset.outputs.n != '0' && steps.debset.outputs.key != steps.debs.outputs.cache-matched-key
-      continue-on-error: true
-      uses: actions/cache/save@v6
-      with:
-        path: ${{ runner.temp }}/apt-debs
-        key: ${{ steps.debset.outputs.key }}
-
-    - name: Install Chromium (3 attempts; a cache hit makes this a check)
-      shell: bash
-      run: |
-        for attempt in 1 2 3; do
-          if node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install chromium; then exit 0; fi
-          if [ "$attempt" -lt 3 ]; then
-            wait=$((attempt * 20))
-            echo "::warning::browser install attempt $attempt of 3 failed; retrying in ${wait} s"
-            sleep "$wait"
-          fi
-        done
-        echo "::error::the browser install failed 3 times; no test ran"
-        exit 1
-
-    # Only on a miss. Parallel jobs that all missed race to save the same key: one wins, the others log a warning.
-    - name: Save the browser store
-      if: steps.cache.outputs.cache-hit != 'true'
-      continue-on-error: true
-      uses: actions/cache/save@v6
-      with:
-        path: ~/.cache/ms-playwright
-        key: ${{ steps.key.outputs.key }}
