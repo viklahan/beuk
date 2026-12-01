@@ -276,7 +276,11 @@ describe("an automatic arrival that waited for the writer's switch (review of #9
     const [w, a] = await Promise.all([writer, auto]);
     expect(w).not.toBeNull();
     expect(a).toBeNull();
-    expect(String(bookMeta(h.api!.spine!).title)).toBe(titleOf(book('reads-you'))); // (its meta: its chapters may still be loading)
+    // the desk holds the writer's book, and stays on it (its meta: its chapters may still be loading)
+    await waitFor(() => expect(h.api!.spine).toBe(w!.ydoc));
+    expect(String(bookMeta(h.api!.spine!).title)).toBe(titleOf(book('reads-you')));
+    await new Promise((r) => setTimeout(r, 500));
+    expect(h.api!.spine).toBe(w!.ydoc);
     const kept = await openStoredV3(String((book('salt-road-book-one').meta as Rec).bookId));
     expect(kept).toBeNull(); // nothing of the late arrival was written
   }, 60_000);
