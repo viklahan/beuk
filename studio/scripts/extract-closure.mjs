@@ -554,6 +554,8 @@ export const CLOUD_ROOTS = ['apiFetch', 'apiFetchReal', 'shelfPics', 'picPackFor
   'onReconnect', 'renderNetPill', 'bookDocsSame', 'bookIdsMatch', 'picIsRef', 'PIC_REF',
   // wave 7b: the archive list (H1's remainder) — the shelf's exports, a file saved there, and EPUBCheck on one
   'cloudLoadArchive', 'renderArchiveList', 'cloudArchiveExport', 'cloudRunEpubCheck', 'epubCheckResultHtml',
+  // BEUK:reportcopy: EPUBCheck's answer with its Copy report / Download report (studio/test/report-copy-ui.test.tsx)
+  'epubCheckAttach',
   // wave 7b (H7): beta readers, the author's side (BEUK:beta) — the share section in the export modal (create with its
   // expiry and comment settings, the list, copy, republish, revoke), the token kept on this device only
   // (beuk.betaTokens.v1), the sidebar's Comments button and the reader comments dialog (grouped by section, resolve,

@@ -4401,12 +4401,21 @@ repo) on every pull request, on every push to `main`, and by hand
   section object, and a 2.0 import session hands 1.0 new objects on
   every click. With the memo also found by section id, the report's own
   part of a click fell from 36-46 ms to 11-19 ms (an interleaved A/B on
-  the Legion). The whole group then passed on the Legion. But the import
-  session around each click costs 35-53 ms there, and the bar measured
-  43.6-68.7 ms over five runs: it is marginal, and on a slower runner
-  it may fail. It is a plain check, not a p95 line, so
-  `BEUK_E2E_P95=report` does not cover it. Whether it should is V's
-  call. `lockcopy` gets the DOCX oracle
+  the Legion). The whole group then passed on the Legion, but the import
+  session around each click still cost 30-55 ms there, and the bar
+  measured 43.6-68.7 ms over five runs: marginal. V kept the bar
+  (2026-12-01), and the session was made cheaper (`studio/src/import/
+  import.ts`, "PERF"). Its time on Dumas was all JSON work on the whole
+  book: exportBook ~14-18 ms, arriveForExport ~5-6, the state's clone
+  ~6, the flush's two stringifies of the sections ~7. exportBook's book
+  is now kept while nothing in the book changed (any transaction on the
+  spine or a body, or a change in which bodies are attached, lets it
+  go; each session gets its own structuredClone), and the session's
+  start is kept as each key's JSON, parsed only when something changed.
+  Both give exactly what they replace (`test/import-session-perf.test.ts`).
+  In an interleaved A/B the bar measured 20.6-22.7 ms against main's
+  40.0-43.8. It is a plain check, not a p95 line, so
+  `BEUK_E2E_P95=report` does not cover it. `lockcopy` gets the DOCX oracle
   venv. It is built with uv's standalone Python, because setup-python's
   Python had no working ssl module inside the Playwright container. Its
   lock-off comparison still reports NOT RUN without

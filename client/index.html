@@ -2716,6 +2716,8 @@
       .ir-link { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 12px 0; min-height: 44px; text-decoration: underline; cursor: pointer; }
       .ir-link:disabled { opacity: .6; cursor: default; }
       .ir-head .ir-link { font-size: 14.5px; color: var(--accent); padding: 0; min-height: 0; }
+      /* BEUK:reportcopy — Copy report and Download report: under the title and the file, in either view */
+      .ir-rpt { order: 4; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 20px; }
       /* the actions stay in reach: they hold to the foot of the report's own scroll box while the card or the account scrolls under them, across its whole width, on the card's own ground */
       .ir-modal .ir-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; flex-wrap: wrap; gap: 10px; margin-block: 26px 0; margin-inline: -40px; padding-block: 14px 28px; padding-inline: 40px; background: var(--panel-2); border-top: 1px solid var(--line); }
       .ir-modal:not(.ir-card-view) .ir-actions { margin-block-start: 30px; padding-block-start: 18px; }
@@ -2825,6 +2827,7 @@
         .ir-head .ir-back { display: none; } /* "Back to the summary" is in the actions, which hold to the foot of the screen */
         .ir-head #irH { font-size: 28px; }
         .ir-head .ir-link { min-height: 44px; }
+        .ir-rpt { flex-basis: auto; } /* the head is a column here: the pair is one row under the file */
         .ir-card { gap: 22px; padding-block-end: 16px; } /* the last line's focus ring clears the actions that hold to the foot */
         .ir-verdict { gap: 14px; padding: 18px 18px 16px; }
         .ir-vhead { align-items: flex-start; gap: 10px; }
@@ -4520,7 +4523,10 @@
         <div class="modal-actions st-actions">
           <button class="tb-btn" id="btnStoreServer" type="button" data-i18n="store.runServer"><i data-lucide="server"></i>Run full server check</button>
           <button class="tb-btn" id="btnStoreRecheck" type="button" data-i18n="store.recheck"><i data-lucide="refresh-cw"></i>Check again</button>
-          <button class="tb-btn" id="btnStoreDownload" type="button" data-i18n="store.download"><i data-lucide="download"></i>Download report</button>
+          <!-- BEUK:reportcopy: the report on screen (Print or eBook) as plain text; the print report's web page keeps its own button -->
+          <button class="tb-btn" id="btnStoreCopy" type="button" data-i18n="rpt.copy"><i data-lucide="copy"></i>Copy report</button>
+          <button class="tb-btn" id="btnStoreText" type="button" data-i18n="rpt.download"><i data-lucide="file-down"></i>Download report</button>
+          <button class="tb-btn" id="btnStoreDownload" type="button" data-i18n="rpt.downloadPage"><i data-lucide="download"></i>Download as a web page</button>
           <button class="tb-btn primary" id="btnCloseStore" type="button" data-i18n="store.close">Close</button>
         </div>
       </div>
@@ -4647,6 +4653,8 @@
           <h2 id="irH"><span>Your book is in.</span></h2>
           <p class="ir-file" id="irFile"></p>
           <button class="ir-link ir-back" id="btnIrBack" type="button" data-i18n="ir.card.back">Back to the summary</button>
+          <!-- BEUK:reportcopy: the whole report (the card and the full account) as plain text, to the clipboard or to a .txt file -->
+          <div class="ir-rpt"><button class="ir-link" id="btnIrCopy" type="button" data-i18n="rpt.copy">Copy report</button><button class="ir-link" id="btnIrSave" type="button" data-i18n="rpt.download">Download report</button></div>
         </div>
         <p class="m-sub ir-intro" id="irSub"></p>
         <div id="irBody"></div>
@@ -9163,7 +9171,7 @@
          taskBusySeam, DeskBusy.tsx): its heading per task, each stage ({done} of {total} where counted), the bar's name, why
          Cancel is off, the server wait's Keep working, the toast after a Cancel and the refusal while something else runs.
          English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED
-         drafts for V's sign-off: docs/strings-pending-signoff.md, section 27. */
+         drafts for V's sign-off: docs/strings-pending-signoff.md, section 28. */
       const TASKBUSY_STRINGS = {
         "en": { "taskbusy.title.epub": "Building your store-ready EPUB", "taskbusy.title.docx": "Building your Word document", "taskbusy.title.boxset": "Building your box set", "taskbusy.title.ms": "Building your submission manuscript", "taskbusy.title.acx": "Building your audio script", "taskbusy.title.wrap": "Making your cover wrap", "taskbusy.title.lockedPdf": "Locking your print-ready PDF", "taskbusy.title.boxAdd": "Adding books to your box set", "taskbusy.title.pdfx": "Making your print-ready PDF", "taskbusy.title.epubcheck": "Checking your EPUB with EPUBCheck", "taskbusy.title.storecheck": "Running the store check", "taskbusy.title.archive": "Saving a copy to your archive", "taskbusy.stage.server": "Beuk's server is making the file…", "taskbusy.stage.build": "Putting the file together…", "taskbusy.stage.fonts": "Fetching the typefaces it needs…", "taskbusy.stage.pack": "Packing the file…", "taskbusy.stage.lock": "Locking it with your password…", "taskbusy.stage.read": "Reading the books: {done} of {total}…", "taskbusy.stage.readAll": "Reading the books…", "taskbusy.stage.fetchFile": "Fetching the file from your exports…", "taskbusy.stage.upload": "Sending the book to Beuk's server…", "taskbusy.stage.wait": "Beuk's server is working on it. A long book can take a few minutes…", "taskbusy.stage.save": "Saving the file…", "taskbusy.bar": "Progress of this task", "taskbusy.noCancel": "This step is saving, so it cannot be stopped part-way.", "taskbusy.waitNote": "The server is already working on this and it cannot be stopped from here. You can keep working: the answer will be in its panel when it is ready.", "taskbusy.background": "Keep working", "taskbusy.cancelled": "Stopped. Nothing was saved.", "taskbusy.busy": "Something else is under way. Try again when it has finished." },
         "es": { "taskbusy.title.epub": "Creando tu EPUB listo para tiendas", "taskbusy.title.docx": "Creando tu documento de Word", "taskbusy.title.boxset": "Creando tu colección", "taskbusy.title.ms": "Creando tu manuscrito para envío", "taskbusy.title.acx": "Creando tu guion de audio", "taskbusy.title.wrap": "Creando la cubierta completa", "taskbusy.title.lockedPdf": "Bloqueando tu PDF listo para imprenta", "taskbusy.title.boxAdd": "Añadiendo libros a tu colección", "taskbusy.title.pdfx": "Creando tu PDF listo para imprenta", "taskbusy.title.epubcheck": "Comprobando tu EPUB con EPUBCheck", "taskbusy.title.storecheck": "Haciendo la comprobación de tiendas", "taskbusy.title.archive": "Guardando una copia en tu archivo", "taskbusy.stage.server": "El servidor de Beuk está creando el archivo…", "taskbusy.stage.build": "Montando el archivo…", "taskbusy.stage.fonts": "Trayendo las tipografías que necesita…", "taskbusy.stage.pack": "Empaquetando el archivo…", "taskbusy.stage.lock": "Bloqueándolo con tu contraseña…", "taskbusy.stage.read": "Leyendo los libros: {done} de {total}…", "taskbusy.stage.readAll": "Leyendo los libros…", "taskbusy.stage.fetchFile": "Trayendo el archivo de tus exportaciones…", "taskbusy.stage.upload": "Enviando el libro al servidor de Beuk…", "taskbusy.stage.wait": "El servidor de Beuk está trabajando en ello. Un libro largo puede tardar unos minutos…", "taskbusy.stage.save": "Guardando el archivo…", "taskbusy.bar": "Progreso de esta tarea", "taskbusy.noCancel": "Este paso está guardando, así que no se puede detener a medias.", "taskbusy.waitNote": "El servidor ya está trabajando en esto y no se puede detener desde aquí. Puedes seguir trabajando: la respuesta estará en su panel cuando esté lista.", "taskbusy.background": "Seguir trabajando", "taskbusy.cancelled": "Detenido. No se ha guardado nada.", "taskbusy.busy": "Hay otra cosa en marcha. Vuelve a intentarlo cuando termine." },
@@ -9225,6 +9233,28 @@
       };
       Object.keys(TITLEFLAG_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TITLEFLAG_STRINGS[code]); });
       /* ==== /BEUK:titleflag strings ==== */
+      /* ==== BEUK:reportcopy strings ==== — every import and export report can be copied whole as plain text or downloaded as
+         the same text (V, 2026-12-01: "allow user to copy or download the full export/import reports"): the two buttons, the
+         print report's web page (its own button, renamed beside them), the toasts, the text's header and each report's name.
+         English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED
+         drafts for V's sign-off: docs/strings-pending-signoff.md, section 27. *
+      const REPORTCOPY_STRINGS = {
+        "en": { "rpt.copy": "Copy report", "rpt.download": "Download report", "rpt.downloadPage": "Download as a web page", "rpt.copied": "Report copied", "rpt.copyRefused": "Your browser did not let Beuk copy to the clipboard. Download report saves the same text as a file.", "rpt.h.book": "Book", "rpt.h.file": "File checked", "rpt.h.fileImported": "File imported", "rpt.h.store": "Store and preset", "rpt.h.when": "Date and time", "rpt.h.build": "Beuk build", "rpt.noTitle": "no title yet", "rpt.noFile": "none: this check reads the book as it is laid out for print", "rpt.buildUnknown": "not known: this page does not name its build", "rpt.shelf": "your shelf (several books)", "rpt.n.import": "Import report", "rpt.n.storePrint": "Store-ready? Print", "rpt.n.storeEbook": "Store-ready? eBook", "rpt.n.epubcheck": "EPUBCheck report", "rpt.n.preflight": "Print preflight", "rpt.n.validate": "Structural validation", "rpt.n.a11y": "Accessibility check", "rpt.n.bulk": "Bulk import" },
+        "es": { "rpt.copy": "Copiar el informe", "rpt.download": "Descargar el informe", "rpt.downloadPage": "Descargar como página web", "rpt.copied": "Informe copiado", "rpt.copyRefused": "Tu navegador no permitió que Beuk copiara al portapapeles. Descargar el informe guarda el mismo texto en un archivo.", "rpt.h.book": "Libro", "rpt.h.file": "Archivo revisado", "rpt.h.fileImported": "Archivo importado", "rpt.h.store": "Tienda y ajuste predefinido", "rpt.h.when": "Fecha y hora", "rpt.h.build": "Versión de Beuk", "rpt.noTitle": "aún sin título", "rpt.noFile": "ninguno: esta comprobación lee el libro tal como se maqueta para imprenta", "rpt.buildUnknown": "desconocida: esta página no indica su versión", "rpt.shelf": "tu estantería (varios libros)", "rpt.n.import": "Informe de importación", "rpt.n.storePrint": "¿Listo para la tienda? Impresión", "rpt.n.storeEbook": "¿Listo para la tienda? Libro electrónico", "rpt.n.epubcheck": "Informe de EPUBCheck", "rpt.n.preflight": "Comprobación previa de imprenta", "rpt.n.validate": "Validación estructural", "rpt.n.a11y": "Comprobación de accesibilidad", "rpt.n.bulk": "Importación masiva" },
+        "fr": { "rpt.copy": "Copier le rapport", "rpt.download": "Télécharger le rapport", "rpt.downloadPage": "Télécharger en page web", "rpt.copied": "Rapport copié", "rpt.copyRefused": "Votre navigateur n’a pas permis à Beuk de copier dans le presse-papiers. Télécharger le rapport enregistre le même texte dans un fichier.", "rpt.h.book": "Livre", "rpt.h.file": "Fichier vérifié", "rpt.h.fileImported": "Fichier importé", "rpt.h.store": "Boutique et préréglage", "rpt.h.when": "Date et heure", "rpt.h.build": "Version de Beuk", "rpt.noTitle": "pas encore de titre", "rpt.noFile": "aucun : ce contrôle lit le livre tel qu’il est mis en page pour l’impression", "rpt.buildUnknown": "inconnue : cette page n’indique pas sa version", "rpt.shelf": "votre étagère (plusieurs livres)", "rpt.n.import": "Rapport d’import", "rpt.n.storePrint": "Prêt pour la boutique ? Impression", "rpt.n.storeEbook": "Prêt pour la boutique ? Livre numérique", "rpt.n.epubcheck": "Rapport EPUBCheck", "rpt.n.preflight": "Contrôle prépresse", "rpt.n.validate": "Validation structurelle", "rpt.n.a11y": "Contrôle d’accessibilité", "rpt.n.bulk": "Import groupé" },
+        "de": { "rpt.copy": "Bericht kopieren", "rpt.download": "Bericht herunterladen", "rpt.downloadPage": "Als Webseite herunterladen", "rpt.copied": "Bericht kopiert", "rpt.copyRefused": "Dein Browser hat Beuk das Kopieren in die Zwischenablage nicht erlaubt. „Bericht herunterladen“ speichert denselben Text als Datei.", "rpt.h.book": "Buch", "rpt.h.file": "Geprüfte Datei", "rpt.h.fileImported": "Importierte Datei", "rpt.h.store": "Shop und Vorgabe", "rpt.h.when": "Datum und Uhrzeit", "rpt.h.build": "Beuk-Version", "rpt.noTitle": "noch kein Titel", "rpt.noFile": "keine: diese Prüfung liest das Buch so, wie es für den Druck gesetzt ist", "rpt.buildUnknown": "unbekannt: diese Seite nennt ihre Version nicht", "rpt.shelf": "dein Regal (mehrere Bücher)", "rpt.n.import": "Importbericht", "rpt.n.storePrint": "Bereit für den Shop? Druck", "rpt.n.storeEbook": "Bereit für den Shop? E-Book", "rpt.n.epubcheck": "EPUBCheck-Bericht", "rpt.n.preflight": "Druckvorstufen-Prüfung", "rpt.n.validate": "Strukturelle Prüfung", "rpt.n.a11y": "Prüfung der Barrierefreiheit", "rpt.n.bulk": "Massenimport" },
+        "it": { "rpt.copy": "Copia il rapporto", "rpt.download": "Scarica il rapporto", "rpt.downloadPage": "Scarica come pagina web", "rpt.copied": "Rapporto copiato", "rpt.copyRefused": "Il tuo browser non ha permesso a Beuk di copiare negli appunti. Scarica il rapporto salva lo stesso testo in un file.", "rpt.h.book": "Libro", "rpt.h.file": "File controllato", "rpt.h.fileImported": "File importato", "rpt.h.store": "Store e preimpostazione", "rpt.h.when": "Data e ora", "rpt.h.build": "Versione di Beuk", "rpt.noTitle": "ancora senza titolo", "rpt.noFile": "nessuno: questo controllo legge il libro come è impaginato per la stampa", "rpt.buildUnknown": "sconosciuta: questa pagina non indica la sua versione", "rpt.shelf": "il tuo scaffale (più libri)", "rpt.n.import": "Rapporto di importazione", "rpt.n.storePrint": "Pronto per lo store? Stampa", "rpt.n.storeEbook": "Pronto per lo store? eBook", "rpt.n.epubcheck": "Rapporto EPUBCheck", "rpt.n.preflight": "Controllo prestampa", "rpt.n.validate": "Validazione strutturale", "rpt.n.a11y": "Controllo di accessibilità", "rpt.n.bulk": "Importazione multipla" },
+        "pt": { "rpt.copy": "Copiar o relatório", "rpt.download": "Transferir o relatório", "rpt.downloadPage": "Transferir como página web", "rpt.copied": "Relatório copiado", "rpt.copyRefused": "O seu navegador não deixou o Beuk copiar para a área de transferência. Transferir o relatório guarda o mesmo texto num ficheiro.", "rpt.h.book": "Livro", "rpt.h.file": "Ficheiro verificado", "rpt.h.fileImported": "Ficheiro importado", "rpt.h.store": "Loja e predefinição", "rpt.h.when": "Data e hora", "rpt.h.build": "Versão do Beuk", "rpt.noTitle": "ainda sem título", "rpt.noFile": "nenhum: esta verificação lê o livro tal como está paginado para impressão", "rpt.buildUnknown": "desconhecida: esta página não indica a sua versão", "rpt.shelf": "a sua estante (vários livros)", "rpt.n.import": "Relatório de importação", "rpt.n.storePrint": "Pronto para a loja? Impressão", "rpt.n.storeEbook": "Pronto para a loja? Livro eletrónico", "rpt.n.epubcheck": "Relatório do EPUBCheck", "rpt.n.preflight": "Verificação pré-impressão", "rpt.n.validate": "Validação estrutural", "rpt.n.a11y": "Verificação de acessibilidade", "rpt.n.bulk": "Importação em lote" },
+        "nl": { "rpt.copy": "Rapport kopiëren", "rpt.download": "Rapport downloaden", "rpt.downloadPage": "Downloaden als webpagina", "rpt.copied": "Rapport gekopieerd", "rpt.copyRefused": "Je browser liet Beuk niet naar het klembord kopiëren. Met Rapport downloaden bewaar je dezelfde tekst als bestand.", "rpt.h.book": "Boek", "rpt.h.file": "Gecontroleerd bestand", "rpt.h.fileImported": "Geïmporteerd bestand", "rpt.h.store": "Winkel en voorinstelling", "rpt.h.when": "Datum en tijd", "rpt.h.build": "Beuk-versie", "rpt.noTitle": "nog geen titel", "rpt.noFile": "geen: deze controle leest het boek zoals het voor druk is opgemaakt", "rpt.buildUnknown": "onbekend: deze pagina noemt haar versie niet", "rpt.shelf": "je boekenplank (meerdere boeken)", "rpt.n.import": "Importrapport", "rpt.n.storePrint": "Klaar voor de winkel? Druk", "rpt.n.storeEbook": "Klaar voor de winkel? E-book", "rpt.n.epubcheck": "EPUBCheck-rapport", "rpt.n.preflight": "Drukvoorcontrole", "rpt.n.validate": "Structurele validatie", "rpt.n.a11y": "Toegankelijkheidscontrole", "rpt.n.bulk": "Bulkimport" },
+        "pl": { "rpt.copy": "Kopiuj raport", "rpt.download": "Pobierz raport", "rpt.downloadPage": "Pobierz jako stronę internetową", "rpt.copied": "Skopiowano raport", "rpt.copyRefused": "Twoja przeglądarka nie pozwoliła Beuk skopiować do schowka. „Pobierz raport” zapisze ten sam tekst w pliku.", "rpt.h.book": "Książka", "rpt.h.file": "Sprawdzony plik", "rpt.h.fileImported": "Zaimportowany plik", "rpt.h.store": "Sklep i ustawienie", "rpt.h.when": "Data i godzina", "rpt.h.build": "Wersja Beuk", "rpt.noTitle": "jeszcze bez tytułu", "rpt.noFile": "brak: ta kontrola czyta książkę tak, jak jest złożona do druku", "rpt.buildUnknown": "nieznana: ta strona nie podaje swojej wersji", "rpt.shelf": "twoja półka (kilka książek)", "rpt.n.import": "Raport z importu", "rpt.n.storePrint": "Gotowe dla sklepu? Druk", "rpt.n.storeEbook": "Gotowe dla sklepu? E-book", "rpt.n.epubcheck": "Raport EPUBCheck", "rpt.n.preflight": "Kontrola przeddrukowa", "rpt.n.validate": "Walidacja strukturalna", "rpt.n.a11y": "Kontrola dostępności", "rpt.n.bulk": "Import zbiorczy" },
+        "ru": { "rpt.copy": "Копировать отчёт", "rpt.download": "Скачать отчёт", "rpt.downloadPage": "Скачать как веб-страницу", "rpt.copied": "Отчёт скопирован", "rpt.copyRefused": "Браузер не разрешил Beuk скопировать текст в буфер обмена. Кнопка «Скачать отчёт» сохранит тот же текст в файл.", "rpt.h.book": "Книга", "rpt.h.file": "Проверенный файл", "rpt.h.fileImported": "Импортированный файл", "rpt.h.store": "Магазин и набор настроек", "rpt.h.when": "Дата и время", "rpt.h.build": "Версия Beuk", "rpt.noTitle": "пока без названия", "rpt.noFile": "нет: эта проверка читает книгу в том виде, в каком она свёрстана для печати", "rpt.buildUnknown": "неизвестна: эта страница не называет свою версию", "rpt.shelf": "ваша полка (несколько книг)", "rpt.n.import": "Отчёт об импорте", "rpt.n.storePrint": "Готово для магазина? Печать", "rpt.n.storeEbook": "Готово для магазина? Электронная книга", "rpt.n.epubcheck": "Отчёт EPUBCheck", "rpt.n.preflight": "Предпечатная проверка", "rpt.n.validate": "Структурная проверка", "rpt.n.a11y": "Проверка доступности", "rpt.n.bulk": "Массовый импорт" },
+        "tr": { "rpt.copy": "Raporu kopyala", "rpt.download": "Raporu indir", "rpt.downloadPage": "Web sayfası olarak indir", "rpt.copied": "Rapor kopyalandı", "rpt.copyRefused": "Tarayıcınız Beuk'un panoya kopyalamasına izin vermedi. Raporu indir aynı metni bir dosyaya kaydeder.", "rpt.h.book": "Kitap", "rpt.h.file": "Denetlenen dosya", "rpt.h.fileImported": "İçe aktarılan dosya", "rpt.h.store": "Mağaza ve ön ayar", "rpt.h.when": "Tarih ve saat", "rpt.h.build": "Beuk sürümü", "rpt.noTitle": "henüz başlık yok", "rpt.noFile": "yok: bu kontrol kitabı baskı için dizildiği hâliyle okur", "rpt.buildUnknown": "bilinmiyor: bu sayfa sürümünü belirtmiyor", "rpt.shelf": "rafınız (birkaç kitap)", "rpt.n.import": "İçe aktarma raporu", "rpt.n.storePrint": "Mağazaya hazır mı? Baskı", "rpt.n.storeEbook": "Mağazaya hazır mı? E-kitap", "rpt.n.epubcheck": "EPUBCheck raporu", "rpt.n.preflight": "Baskı öncesi kontrol", "rpt.n.validate": "Yapısal doğrulama", "rpt.n.a11y": "Erişilebilirlik kontrolü", "rpt.n.bulk": "Toplu içe aktarma" },
+        "ar": { "rpt.copy": "نسخ التقرير", "rpt.download": "تنزيل التقرير", "rpt.downloadPage": "التنزيل كصفحة ويب", "rpt.copied": "نُسخ التقرير", "rpt.copyRefused": "لم يسمح متصفحك لـ Beuk بالنسخ إلى الحافظة. يحفظ «تنزيل التقرير» النص نفسه في ملف.", "rpt.h.book": "الكتاب", "rpt.h.file": "الملف الذي فُحص", "rpt.h.fileImported": "الملف المستورد", "rpt.h.store": "المتجر والإعداد المسبق", "rpt.h.when": "التاريخ والوقت", "rpt.h.build": "إصدار Beuk", "rpt.noTitle": "بلا عنوان بعد", "rpt.noFile": "لا يوجد: يقرأ هذا الفحص الكتاب كما هو منسّق للطباعة", "rpt.buildUnknown": "غير معروف: لا تذكر هذه الصفحة إصدارها", "rpt.shelf": "رفّك (عدة كتب)", "rpt.n.import": "تقرير الاستيراد", "rpt.n.storePrint": "جاهز للمتجر؟ الطباعة", "rpt.n.storeEbook": "جاهز للمتجر؟ الكتاب الإلكتروني", "rpt.n.epubcheck": "تقرير EPUBCheck", "rpt.n.preflight": "الفحص قبل الطباعة", "rpt.n.validate": "التحقق البنيوي", "rpt.n.a11y": "فحص إمكانية الوصول", "rpt.n.bulk": "الاستيراد الجماعي" },
+        "ja": { "rpt.copy": "レポートをコピー", "rpt.download": "レポートをダウンロード", "rpt.downloadPage": "Webページとしてダウンロード", "rpt.copied": "レポートをコピーしました", "rpt.copyRefused": "ブラウザーが Beuk によるクリップボードへのコピーを許可しませんでした。「レポートをダウンロード」で同じテキストをファイルに保存できます。", "rpt.h.book": "本", "rpt.h.file": "確認したファイル", "rpt.h.fileImported": "取り込んだファイル", "rpt.h.store": "ストアとプリセット", "rpt.h.when": "日時", "rpt.h.build": "Beuk のビルド", "rpt.noTitle": "書名はまだありません", "rpt.noFile": "なし：この確認は印刷用に組まれた本を読みます", "rpt.buildUnknown": "不明：このページはビルド名を示していません", "rpt.shelf": "本棚（複数の本）", "rpt.n.import": "インポートレポート", "rpt.n.storePrint": "ストア入稿OK？ 印刷", "rpt.n.storeEbook": "ストア入稿OK？ 電子書籍", "rpt.n.epubcheck": "EPUBCheck レポート", "rpt.n.preflight": "印刷プリフライト", "rpt.n.validate": "構造検証", "rpt.n.a11y": "アクセシビリティチェック", "rpt.n.bulk": "一括インポート" },
+        "zh-Hans": { "rpt.copy": "复制报告", "rpt.download": "下载报告", "rpt.downloadPage": "下载为网页", "rpt.copied": "报告已复制", "rpt.copyRefused": "你的浏览器不允许 Beuk 复制到剪贴板。“下载报告”会把同样的文字保存为文件。", "rpt.h.book": "书", "rpt.h.file": "检查的文件", "rpt.h.fileImported": "导入的文件", "rpt.h.store": "商店与预设", "rpt.h.when": "日期和时间", "rpt.h.build": "Beuk 版本", "rpt.noTitle": "还没有书名", "rpt.noFile": "无：此项检查读取按印刷排版的书", "rpt.buildUnknown": "未知：此页面没有标明它的版本", "rpt.shelf": "你的书架（多本书）", "rpt.n.import": "导入报告", "rpt.n.storePrint": "可以上架了吗？印刷", "rpt.n.storeEbook": "可以上架了吗？电子书", "rpt.n.epubcheck": "EPUBCheck 报告", "rpt.n.preflight": "印前检查", "rpt.n.validate": "结构验证", "rpt.n.a11y": "无障碍检查", "rpt.n.bulk": "批量导入" }
+      };
+      Object.keys(REPORTCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], REPORTCOPY_STRINGS[code]); });
+      /* ==== /BEUK:reportcopy strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -49605,6 +49635,30 @@
         parts.forEach((p) => { html += '<div class="ir-part" id="ir-g-' + p.id + '"><h3 class="ir-ph">' + esc(p.head) + "</h3>" + p.body + "</div>"; });
         return html;
       }
+      /* The full account's opening lines (irRenderReport's #irSub, and the copied report's) */
+      function irIntro(rep) {
+        return [t("ir.acc.intro")].concat(rep.items.some((it) => it.group === "typography") ? [] : [t("ir.acc.asGiven", { button: t("tool.autoFormat") })], [t("ir.acc.introParts")]).join(" ");
+      }
+      /* BEUK:reportcopy — the whole report as text, whichever view is open: the card (every chapter, as "Show all" shows
+         them) and then the full account (every row of every fold), drawn from the same functions as the screen; a
+         set-aside kind's own lines go in only while the report shows them (irLinesOpen) */
+      function irReportMade() {
+        const rep = state.importReport;
+        if (!rep) return null;
+        const v = irVerdict(rep);
+        const was = irCardAll;
+        let html;
+        irCardAll = true;
+        try {
+          html = "<h2>" + esc(irCardTitle(v)) + '</h2><div class="ir-card">' + irCardHtml(rep, v) + "</div>" +
+            "<h2>" + esc(t("ir.acc.title")) + "</h2><p>" + esc(t("ir.acc.file", { file: rep.file, when: fmtDateIntl(new Date(rep.at)) })) + "</p><p>" + esc(irIntro(rep)) + "</p>" +
+            '<div class="ir-list">' + irAccountHtml(rep, v, new Set()) + "</div>";
+        } finally { irCardAll = was; }
+        const av = irUndoAllAvailability();
+        if (!av.ok) html += "<p>" + esc(t("ir.undoAllNA", { reason: t("ir.why." + av.why) })) + "</p>";
+        const at = new Date(rep.at);
+        return rptMade({ key: "import-report", name: t("rpt.n.import"), file: rep.file, fileKey: "rpt.h.fileImported", at, lines: rptLinesOf(rptBox(html)) });
+      }
       function irRenderReport() {
         const body = $("irBody");
         if (!body) return;
@@ -49622,7 +49676,7 @@
            button for it (a report saved before this, whose import did tidy, lists its typography changes instead). They are
            the account's: the stylesheet keeps them off the card. */
         const sub = $("irSub");
-        if (sub) sub.textContent = [t("ir.acc.intro")].concat(rep.items.some((it) => it.group === "typography") ? [] : [t("ir.acc.asGiven", { button: t("tool.autoFormat") })], [t("ir.acc.introParts")]).join(" ");
+        if (sub) sub.textContent = irIntro(rep);
         /* the card's primary action says the book is opened as it is, when something differs */
         ["btnIrClose", "btnIrKeep"].forEach((id) => { const b = $(id); if (b) b.textContent = t(v.state === "differs" ? "ir.card.openAsIs" : "ir.card.open"); });
         /* BEUK:hyphensgiven — a fold the reader has open stays open when the account is drawn again: joining one word of a
@@ -49729,6 +49783,7 @@
             .then((ok) => { if (ok) irDismiss(); });
         });
         $("btnIrReopen").addEventListener("click", irOpenReport);
+        rptWire($("btnIrCopy"), $("btnIrSave"), irReportMade); /* BEUK:reportcopy */
         irSyncReopen();
       }
       if (typeof window !== "undefined") window.beukImportReport = { state, importDocxConverted, mammothOpts: IR_MAMMOTH_OPTS, importPlainManuscript, open: irOpenReport, undo: irUndoItem, undoAll: irUndoAll, dismiss: irDismiss, docxHtmlToText: irDocxHtmlToText, begin: irBegin, finish: irFinish, plainPrep: irPlainTextPrep, label: irItemLabel };
@@ -55419,6 +55474,203 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
         else fallbackCopy(text, done);
       }
+      /* ==== BEUK:reportcopy ==== Copy report and Download report (V, 2026-12-01: "Need to allow user to copy or download the
+         full export/import reports"). Every report Beuk shows a writer about an import or an export has the two buttons: the
+         import report (its card and its full account), Store-ready? (Print and eBook), EPUBCheck's answer in the archive, the
+         print preflight, the structural validation, the accessibility check and bulk import's summary. Both give the SAME
+         plain text, made here in the browser: a header (the report, the book, the file checked, the store or preset, when the
+         report was made, the Beuk build), then every line the report shows, in its order, read off the report as it is drawn
+         (rptLinesOf) — the statuses in their words, a link's address after its words, a store's quoted words in quotation
+         marks. A report's buttons are actions, not lines, and are left out; nothing of the manuscript goes in that the report
+         does not show. The words keep their logical order, so a right-to-left report reads right in any editor. A copy the
+         browser refuses says so and offers Download, which saves <book>-<report>-<YYYY-MM-DD>.txt. */
+      const RPT_BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|CAPTION|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|TBODY|TFOOT|THEAD|TR|UL)$/;
+      /* inline elements a report's stylesheet sets on lines of their own */
+      const RPT_OWN_LINE = ".st-verdict b, .st-verdict span, .ir-dc small, .ir-set small, .ir-fas small, .ir-tally-t small, .ir-tally-sum small, .ir-twhy > *, .ir-row, .ir-page";
+      /* not lines of a report: icons, a fold's "Show all", what is hidden, form fields, the two buttons themselves */
+      const RPT_SKIP = 'svg, i[data-lucide], script, style, template, input, select, textarea, [aria-hidden="true"], [hidden], .ir-fold > summary, .rpt-actions';
+      /* grids whose cells stand side by side with no row element of their own: how many cells make one line */
+      const RPT_GRID = [[".ir-vrows", 2], [".ir-diffgrid", 3]];
+      /* A button is an action, not a line of the report — except the import card's chapters and pages, and a reason in the
+         count's table, which are buttons that are also the report's words. */
+      function rptSkips(el) {
+        if (el.matches(RPT_SKIP)) return true;
+        if (el.style && el.style.display === "none") return true;
+        if (el.tagName === "BUTTON") return !(el.matches(".ir-page, .ir-row") || (el.matches(".ir-seelist") && !!el.closest(".ir-twhy")));
+        return false;
+      }
+      /* The report's lines as drawn under `root`: a block element is a line (an item of a list starts "- ", indented by its
+         depth; a heading has an empty line before it); elements side by side in one line are joined by " · "; the words are
+         the drawn text, whitespace collapsed, except in set text (.ir-set, pre), whose own line ends are kept. */
+      function rptLinesOf(root, status) {
+        const out = [];
+        let cur = "", sep = false, depth = 0, lead = false;
+        const flush = () => {
+          const s = cur.replace(/\s+/g, " ").trim();
+          if (s) { out.push("  ".repeat(Math.max(0, depth - (lead ? 1 : 0))) + (lead ? "- " : "") + s); lead = false; }
+          cur = ""; sep = false;
+        };
+        const add = (s) => {
+          if (!s) return;
+          if (!/\S/.test(s)) { cur += " "; return; }
+          if (sep && /\S$/.test(cur) && /^\S/.test(s)) cur += " · ";
+          sep = false;
+          cur += s;
+        };
+        const href = (a) => {
+          const h = a.getAttribute("href") || "";
+          if (!h || h.charAt(0) === "#" || /^javascript:/i.test(h)) return "";
+          try { return new URL(h, location.href).href; } catch (e) { return h; }
+        };
+        const kids = (node, pre) => {
+          let prevEl = false;
+          for (let ch = node.firstChild; ch; ch = ch.nextSibling) {
+            if (ch.nodeType === 3) {
+              prevEl = false;
+              if (pre) String(ch.data).split("\n").forEach((part, i) => { if (i) flush(); add(part); });
+              else add(ch.data);
+            } else if (ch.nodeType === 1 && !rptSkips(ch)) {
+              if (prevEl) sep = true; /* two elements side by side, nothing between them: two cells, two words of a row */
+              visit(ch, pre);
+              prevEl = true;
+            }
+          }
+        };
+        const visit = (el, pre) => {
+          const tag = el.tagName;
+          if (tag === "BR") { flush(); return; }
+          pre = pre || tag === "PRE" || el.matches(".ir-set");
+          const grid = RPT_GRID.find((g) => el.matches(g[0]));
+          if (grid) {
+            flush();
+            let n = 0;
+            for (let ch = el.firstElementChild; ch; ch = ch.nextElementSibling) {
+              if (rptSkips(ch)) continue;
+              if (n % grid[1]) sep = true;
+              visit(ch, pre);
+              n++;
+              if (!(n % grid[1])) flush();
+            }
+            flush();
+            return;
+          }
+          const block = RPT_BLOCK.test(tag) || el.matches(RPT_OWN_LINE);
+          if (/^H[1-4]$/.test(tag)) { flush(); if (out.length && out[out.length - 1] !== "") out.push(""); }
+          else if (block) flush();
+          if (tag === "LI") { depth++; lead = true; }
+          const word = status ? status(el) : "";
+          if (word) add(word + ": "); /* a status the report shows by its icon alone, in its word (`status`: the report's own) */
+          if (tag === "Q") add("“");
+          kids(el, pre);
+          if (tag === "Q") cur += "”";
+          const u = tag === "A" ? href(el) : "";
+          if (u && u !== String(el.textContent || "").trim()) cur += " <" + u + ">";
+          if (tag === "LI") { flush(); depth--; lead = false; }
+          else if (block) flush();
+        };
+        kids(root, false);
+        flush();
+        while (out.length && out[0] === "") out.shift();
+        while (out.length && out[out.length - 1] === "") out.pop();
+        return out;
+      }
+      /* A report drawn from its own HTML, where nothing of it can load or run (an inert document): its lines are read there */
+      function rptBox(html) {
+        const box = document.implementation.createHTMLDocument("").createElement("div");
+        box.innerHTML = html;
+        return box;
+      }
+      /* When, to the minute, in the writer's own time, with its offset from UTC: the same in every language */
+      function rptStamp(d) {
+        d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
+        const p = (n) => String(n).padStart(2, "0"), off = -d.getTimezoneOffset();
+        return rptDay(d) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + " (UTC" + (off < 0 ? "-" : "+") + p(Math.floor(Math.abs(off) / 60)) + ":" + p(Math.abs(off) % 60) + ")";
+      }
+      function rptDay(d) {
+        d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      /* The book's name in a file name: its letters and digits in any script, lower case, joined by "-" */
+      function rptSlug(s) {
+        const out = String(s || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+        return out || "book";
+      }
+      /* The build of Beuk that drew the report: the studio's own script, named by its build (assets/index-<hash>.js) */
+      function rptBuild() {
+        try {
+          const src = Array.prototype.map.call(document.querySelectorAll("script[src]"), (s) => s.getAttribute("src") || "").find((x) => /(^|\/)assets\/index-[\w-]+\.js([?#]|$)/.test(x));
+          if (src) return src.replace(/[?#].*$/, "").replace(/^.*\//, "");
+        } catch (e) { /* no page to read */ }
+        return t("rpt.buildUnknown");
+      }
+      /* The whole text: { name, book (null: no book line), file, fileKey, store, at, lines } */
+      function rptText(o) {
+        const head = [o.name];
+        const line = (k, v) => { if (v != null && String(v).trim()) head.push(t(k) + ": " + String(v).trim()); };
+        if (o.book !== null) line("rpt.h.book", o.book != null ? o.book : (state && state.meta && String(state.meta.title || "").trim()) || t("rpt.noTitle"));
+        line(o.fileKey || "rpt.h.file", o.file);
+        line("rpt.h.store", o.store);
+        line("rpt.h.when", rptStamp(o.at));
+        line("rpt.h.build", rptBuild());
+        return head.concat([""], o.lines || []).join("\n") + "\n";
+      }
+      /* <book>-<report>-<YYYY-MM-DD>.txt, the date the report was made */
+      function rptFileName(o) {
+        const title = o.slugOf != null ? o.slugOf : state && state.meta ? state.meta.title : "";
+        return rptSlug(title) + "-" + o.key + "-" + rptDay(o.at) + ".txt";
+      }
+      function rptMade(o) { return { text: rptText(o), file: rptFileName(o) }; }
+      function rptSave(r) { downloadBlob(new Blob([r.text], { type: "text/plain;charset=utf-8" }), r.file); }
+      /* The clipboard first; where the browser has none or refuses it, the page's own copy; where that fails too, the writer
+         is told so, offered Download, and the focus goes to it */
+      function rptCopy(text, refused, save) {
+        const ok = () => toast(t("rpt.copied"), "copy");
+        const no = () => {
+          toast(t("rpt.copyRefused"), "alert-triangle", save ? { label: t("rpt.download"), onClick: save } : undefined);
+          if (refused) refused();
+        };
+        const page = () => {
+          let done = false;
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            done = !!(document.execCommand && document.execCommand("copy"));
+            ta.remove();
+          } catch (e) { done = false; }
+          if (done) ok(); else no();
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, page); return; }
+        } catch (e) { /* the page's own copy below */ }
+        page();
+      }
+      /* The two buttons of one report: `make` gives { text, file } as the report stands now, or null when there is none */
+      function rptWire(copyBtn, saveBtn, make) {
+        const save = () => { const r = make(); if (r) rptSave(r); };
+        if (copyBtn) copyBtn.addEventListener("click", () => { const r = make(); if (r) rptCopy(r.text, () => { if (saveBtn && saveBtn.focus) saveBtn.focus(); }, save); });
+        if (saveBtn) saveBtn.addEventListener("click", save);
+      }
+      /* The two buttons under a report drawn into `box` (the page's button style: `cls` is the row's, .fmt-actions by default) */
+      function rptAttach(box, make, cls) {
+        if (!box) return;
+        const old = box.querySelector(".rpt-actions");
+        if (old) old.remove();
+        const row = document.createElement("div");
+        row.className = (cls || "fmt-actions") + " rpt-actions";
+        const btn = (which, icon, key) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "tb-btn"; b.setAttribute("data-rpt", which);
+          const i = document.createElement("i"); i.setAttribute("data-lucide", icon);
+          b.appendChild(i); b.appendChild(document.createTextNode(t(key)));
+          row.appendChild(b);
+          return b;
+        };
+        const c = btn("copy", "copy", "rpt.copy"), s = btn("save", "file-down", "rpt.download");
+        box.appendChild(row);
+        rptWire(c, s, make);
+      }
+      /* ==== /BEUK:reportcopy ==== */
       /* The EPUB blob builder, shared by the download and by the
          cloud archive upload — same generator, same bytes, both ways. */
       async function buildEpubBlob(make) {
@@ -60886,6 +61138,10 @@
           ". Structural checks only — the full EPUBCheck suite runs on Beuk's server (Store-ready?, or Run EPUBCheck in your archive).</div>" +
           validationListHtml(sorted, iconFor);
         box.style.display = "";
+        /* BEUK:reportcopy — each line's level is its icon on screen: in the text, its word */
+        const at = new Date(), preset = platformPreset().name, file = platformFilename();
+        const level = (el) => el.tagName !== "LI" ? "" : el.classList.contains("v-error") ? t("store.st.fail") : el.classList.contains("v-warning") ? t("store.st.warn") : el.classList.contains("v-pass") ? t("store.st.pass") : "";
+        rptAttach(box, () => rptMade({ key: "structural-validation", name: t("rpt.n.validate"), file, store: preset, at, lines: rptLinesOf(box, level) }));
         icons();
       }
       if (typeof window !== "undefined") { window.BEUK_VALIDATE = validateEpubPackage; }
@@ -61141,6 +61397,9 @@
           }));
         }
         box.style.display = "";
+        /* BEUK:reportcopy — a finding's warning sign, in its word */
+        const at = new Date(), preset = platformPreset().name, file = platformFilename();
+        rptAttach(box, () => rptMade({ key: "accessibility", name: t("rpt.n.a11y"), file, store: preset, at, lines: rptLinesOf(box, (el) => el.tagName === "LI" && el.closest(".a11y-list") ? t("store.st.warn") : "") }));
         icons();
       }
       if (typeof window !== "undefined") { window.BEUK_A11Y = auditAccessibility; window.BEUK_A11Y_RUN = runA11yCheck; }
@@ -61362,6 +61621,9 @@
           }));
         }
         box.style.display = "";
+        /* BEUK:reportcopy — a finding's warning sign, in its word; the trim, pages and fonts are the report's own line */
+        const at = new Date();
+        rptAttach(box, () => rptMade({ key: "print-preflight", name: t("rpt.n.preflight"), file: t("rpt.noFile"), at, lines: rptLinesOf(box, (el) => el.tagName === "LI" && el.closest(".a11y-list") ? t("store.st.warn") : "") }));
         icons();
       }
       if (typeof window !== "undefined") { window.BEUK_PREFLIGHT = auditPrintInterior; window.BEUK_PREFLIGHT_RUN = runPrintPreflight; }
@@ -65209,6 +65471,23 @@
           "<h2>" + esc(t("store.reportSources")) + '</h2><ul class="src">' + a.rules.sources.map((u) => "<li>" + esc(u) + "</li>").join("") + "</ul>" +
           "<p><small>" + esc(t("store.reportNote")) + "</small></p></main></body></html>";
       }
+      /* BEUK:reportcopy — the report on screen, Print or eBook, as text: its verdict, every line (the passed ones behind
+         their fold too), the store's quoted words and their sources, and the server check's note when it shows */
+      function storeReportMade() {
+        const box = $("storeReport");
+        if (!box) return null;
+        const note = $("storeServerNote");
+        const lines = rptLinesOf(box).concat(note && note.style.display !== "none" && note.textContent.trim() ? ["", note.textContent.trim()] : []);
+        if (storeUi.mode === "ebook") {
+          const audits = storeUi.lastEbook || [];
+          if (!audits.length) return null;
+          const files = audits.map((a) => a.file).filter((f, i, all) => f && all.indexOf(f) === i);
+          return rptMade({ key: "store-ready-ebook", name: t("rpt.n.storeEbook"), file: files.join(", "), store: audits.map((a) => a.rules.name).join(", "), at: audits[0].at, lines });
+        }
+        const a = storeUi.last;
+        if (!a) return null;
+        return rptMade({ key: "store-ready-print", name: t("rpt.n.storePrint"), file: t("rpt.noFile"), store: [a.rules.name, t("store.bind." + a.sc.binding), t("store.ink." + a.ink)].join(" · "), at: a.at, lines });
+      }
       function downloadStoreReport() {
         const a = storeUi.last || storeAudit();
         const day = a.at.toISOString().slice(0, 10);
@@ -65224,6 +65503,7 @@
         $("storeInk").addEventListener("change", (e) => { state.storeCheck = normalizeStoreCheck(Object.assign({}, state.storeCheck, { ink: e.target.value, attestSpine: false })); noteBookEdited(); renderStoreReport(); });
         $("btnStoreServer").addEventListener("click", storeRunServer);
         $("btnStoreDownload").addEventListener("click", downloadStoreReport);
+        rptWire($("btnStoreCopy"), $("btnStoreText"), storeReportMade); /* BEUK:reportcopy */
         $("btnStoreRecheck").addEventListener("click", storeRecheck);
         /* BEUK:ebookcheck — the Print / eBook switch */
         $("storeModePrint").addEventListener("click", () => { storeUi.mode = "print"; renderStoreReport(); });
@@ -66702,7 +66982,7 @@
           toast("That file couldn\u2019t be archived just now — it is still yours to download above", "alert-triangle");
         }
       }
-      function epubCheckResultHtml(job) {
+      function epubCheckResultHtml(job, all) { /* all (BEUK:reportcopy): every message, for the copied report */
         const r = (job && job.result) || {};
         if (!job || job.status === "failed") {
           if (r.configured === false) {
@@ -66715,12 +66995,24 @@
           c.fatal + " fatal · " + c.errors + " errors · " + c.warnings + " warnings · " + c.infos + " info · " + c.usages + " usage</span>";
         const msgs = Array.isArray(r.messages) ? r.messages : [];
         if (msgs.length) {
-          h += '<ul class="cr-msgs">' + msgs.slice(0, 8).map((m) =>
+          h += '<ul class="cr-msgs">' + (all ? msgs : msgs.slice(0, 8)).map((m) =>
             "<li><b>" + esc(m.severity || "") + "</b> " + esc(m.message || "") +
             (m.location ? ' <span class="cr-loc">' + esc(m.location) + "</span>" : "") + /* ==== BEUK:help ==== */ beukCodeLinkHtml(m.beuk) /* ==== /BEUK:help ==== */ + "</li>").join("") + "</ul>";
-          if (msgs.length > 8) h += '<p class="cr-more">…and ' + (msgs.length - 8) + " more messages in the full report.</p>";
+          if (msgs.length > 8 && !all) h += '<p class="cr-more">…and ' + (msgs.length - 8) + " more messages in the full report.</p>";
         }
         return h + "</div>";
+      }
+      /* BEUK:reportcopy — EPUBCheck's answer as text: every message the server's report holds (the panel shows the first
+         eight), the file it checked and its preset, the book it is of (the archive holds every book's files) */
+      function epubCheckAttach(box, job, exportId) {
+        const x = (cloud.archive || []).find((e) => e.id === exportId) || {};
+        const mine = !!x.manuscriptId && x.manuscriptId === cloud.linkedId;
+        const shelf = !mine && x.manuscriptId ? (cloud.shelf || []).find((b) => b && b.id === x.manuscriptId) : null;
+        const book = mine ? undefined : shelf && shelf.title ? String(shelf.title) : null; /* undefined: the open book's title; null: not known, no line */
+        const at = job && job.finishedAt ? new Date(job.finishedAt) : new Date();
+        const base = String(x.filename || "").replace(/\.epub$/i, "");
+        rptAttach(box, () => rptMade({ key: "epubcheck", name: t("rpt.n.epubcheck"), book, file: x.filename || "", store: x.preset || "", at,
+          slugOf: book === undefined ? undefined : book || base, lines: rptLinesOf(rptBox(epubCheckResultHtml(job, true))) }));
       }
       async function cloudRunEpubCheck(exportId) {
         const box = $("epubCheckResult"); if (!box) return;
@@ -66741,7 +67033,7 @@
             await new Promise((res) => setTimeout(res, 2500));
             const got = await apiFetch("/api/jobs/" + encodeURIComponent(id), {});
             if (!got || !got.job) continue;
-            if (got.job.status === "done" || got.job.status === "failed") { box.innerHTML = epubCheckResultHtml(got.job); icons(); return; }
+            if (got.job.status === "done" || got.job.status === "failed") { box.innerHTML = epubCheckResultHtml(got.job); epubCheckAttach(box, got.job, exportId); icons(); return; }
           }
           box.innerHTML = '<p class="cr-wait">Still checking — it is taking longer than usual. Leave this open a little longer, or run it again later.</p>';
         } finally {
@@ -67755,6 +68047,9 @@
           h += "<p>" + esc(t("bulk.emptyBatch")) + "</p>";
         box.innerHTML = h;
         box.style.display = "";
+        /* BEUK:reportcopy — the batch's summary as text: every book added, skipped or left out, and why */
+        const at = new Date();
+        rptAttach(box, () => rptMade({ key: "bulk-import", name: t("rpt.n.bulk"), book: t("rpt.shelf"), slugOf: "shelf", at, lines: rptLinesOf(box) }), "bulk-actions");
         icons();
       }
       let bulkBusy = false;
@@ -95417,7 +95712,31 @@
         "next.compareWaits": "इस किताब की शेल्फ़ वाली कॉपी से तुलना, इसके एक हिस्से के इस टैब में पहुँचने का इंतज़ार कर रही है: {what}।",
         "next.goalsWait": "जैसे ही यह पूरी किताब इस टैब में पहुँचेगी, आपके लक्ष्य सेव हो जाएँगे: {what}।",
         "next.goalsNotSaved": "“{title}” के लक्ष्यों में किया बदलाव सेव नहीं हुआ: किताब इस टैब में पूरी पहुँचने से पहले ही बंद हो गई।",
-        "next.neverStored": "इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।"
+        "next.neverStored": "इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।",
+        /* BEUK:reportcopy (section 27 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "rpt.copy": "रिपोर्ट कॉपी करें",
+        "rpt.download": "रिपोर्ट डाउनलोड करें",
+        "rpt.downloadPage": "वेब पेज के रूप में डाउनलोड करें",
+        "rpt.copied": "रिपोर्ट कॉपी हो गई",
+        "rpt.copyRefused": "आपके ब्राउज़र ने Beuk को क्लिपबोर्ड पर कॉपी नहीं करने दिया। “रिपोर्ट डाउनलोड करें” वही टेक्स्ट एक फ़ाइल में सेव करता है।",
+        "rpt.h.book": "किताब",
+        "rpt.h.file": "जाँची गई फ़ाइल",
+        "rpt.h.fileImported": "इम्पोर्ट की गई फ़ाइल",
+        "rpt.h.store": "स्टोर और प्रीसेट",
+        "rpt.h.when": "तारीख़ और समय",
+        "rpt.h.build": "Beuk का बिल्ड",
+        "rpt.noTitle": "अभी कोई शीर्षक नहीं",
+        "rpt.noFile": "कोई नहीं: यह जाँच किताब को वैसे पढ़ती है जैसे वह प्रिंट के लिए सजाई गई है",
+        "rpt.buildUnknown": "पता नहीं: यह पेज अपना बिल्ड नहीं बताता",
+        "rpt.shelf": "आपका शेल्फ़ (कई किताबें)",
+        "rpt.n.import": "इम्पोर्ट रिपोर्ट",
+        "rpt.n.storePrint": "स्टोर के लिए तैयार? प्रिंट",
+        "rpt.n.storeEbook": "स्टोर के लिए तैयार? ई-बुक",
+        "rpt.n.epubcheck": "EPUBCheck रिपोर्ट",
+        "rpt.n.preflight": "प्रिंट से पहले की जाँच",
+        "rpt.n.validate": "ढाँचे की जाँच",
+        "rpt.n.a11y": "सुलभता की जाँच",
+        "rpt.n.bulk": "एक साथ कई इम्पोर्ट"
       };
       UI_STRINGS["mr"] = {
         "top.signIn": "साइन इन करा",
@@ -98867,7 +99186,31 @@
         "next.compareWaits": "या पुस्तकाची शेल्फवरील प्रतीशी तुलना, त्याचा काही भाग या टॅबमध्ये पोहोचण्याची वाट पाहत आहे: {what}.",
         "next.goalsWait": "हे संपूर्ण पुस्तक या टॅबमध्ये पोहोचताच तुमची उद्दिष्टे सेव्ह होतील: {what}.",
         "next.goalsNotSaved": "“{title}” च्या उद्दिष्टांतील बदल सेव्ह झाला नाही: पुस्तक या टॅबमध्ये पूर्ण पोहोचण्याआधीच बंद झाले.",
-        "next.neverStored": "या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही."
+        "next.neverStored": "या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.",
+        /* BEUK:reportcopy (section 27 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "rpt.copy": "अहवाल कॉपी करा",
+        "rpt.download": "अहवाल डाउनलोड करा",
+        "rpt.downloadPage": "वेब पेज म्हणून डाउनलोड करा",
+        "rpt.copied": "अहवाल कॉपी झाला",
+        "rpt.copyRefused": "तुमच्या ब्राउझरने Beuk ला क्लिपबोर्डवर कॉपी करू दिले नाही. “अहवाल डाउनलोड करा” तोच मजकूर फाइलमध्ये सेव्ह करते.",
+        "rpt.h.book": "पुस्तक",
+        "rpt.h.file": "तपासलेली फाइल",
+        "rpt.h.fileImported": "इम्पोर्ट केलेली फाइल",
+        "rpt.h.store": "स्टोअर आणि प्रीसेट",
+        "rpt.h.when": "तारीख आणि वेळ",
+        "rpt.h.build": "Beuk चा बिल्ड",
+        "rpt.noTitle": "अजून शीर्षक नाही",
+        "rpt.noFile": "काहीही नाही: ही तपासणी पुस्तक प्रिंटसाठी जसे मांडले आहे तसे वाचते",
+        "rpt.buildUnknown": "माहीत नाही: हे पेज आपला बिल्ड सांगत नाही",
+        "rpt.shelf": "तुमचे शेल्फ (अनेक पुस्तके)",
+        "rpt.n.import": "इम्पोर्ट अहवाल",
+        "rpt.n.storePrint": "स्टोअरसाठी तयार? प्रिंट",
+        "rpt.n.storeEbook": "स्टोअरसाठी तयार? ई-बुक",
+        "rpt.n.epubcheck": "EPUBCheck अहवाल",
+        "rpt.n.preflight": "प्रिंट प्रीफ्लाइट",
+        "rpt.n.validate": "रचनेची तपासणी",
+        "rpt.n.a11y": "सुलभतेची तपासणी",
+        "rpt.n.bulk": "एकत्र इम्पोर्ट"
       };
       /* ==== /BEUK:ui-hi-mr ==== */
       const BETA_TOKENS_KEY = "beuk.betaTokens.v1";
