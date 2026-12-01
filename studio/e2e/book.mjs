@@ -1034,6 +1034,21 @@ const dropOn = (page, file) =>
     document.querySelector('.desk').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   }, [readFileSync(file, 'utf8'), path.basename(file)]);
 const titleIs = (page, t) => page.waitForFunction((x) => document.getElementById('projectTitleDisplay')?.textContent === x, t, { timeout: 60_000 });
+/** In the page: the drop has been answered, by a "Backup opened" toast that came after the drop or (withConfirm) by the
+ *  replace confirm. Toasts up before the drop carry data-e2e-earlier (dropBackup) and do not count. */
+const dropAnswered = (withConfirm) =>
+  (withConfirm && !!document.getElementById('modalConfirm')) ||
+  [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((t) => /Backup opened/.test(t.textContent || ''));
+/** Drop a backup on a desk that holds a book and answer the replace confirm if it asks; resolves once the confirm is
+ *  pressed or the book opened without one. The toasts already up are not this drop's answer: a book opened before
+ *  says "Backup opened" for TOAST_MS (3.4 s), and the wait would pass at once on it, before the confirm is on the
+ *  page, leaving the confirm unpressed (insights' red on CI, #107). So they are marked before the drop. */
+async function dropBackup(page, file) {
+  await page.evaluate(() => document.querySelectorAll('#toasts .toast').forEach((t) => t.setAttribute('data-e2e-earlier', '')));
+  await dropOn(page, file);
+  await page.waitForFunction(dropAnswered, true, { timeout: 60_000 });
+  if (await page.$('#modalConfirm')) await page.click('#modalConfirm #btnConfirmYes');
+}
 
 async function historyChecks(origin) {
   const A = fixtures.find((f) => f.name === 'real/lunas-beach-standalone');
@@ -1103,12 +1118,8 @@ async function historyChecks(origin) {
       await page.waitForSelector('#btnOpenBackup, .desk', { timeout: 60_000 });
       if (await page.$('#btnOpenBackup')) await openBackup(page, file10);
       else {
-        await dropOn(page, file10);
-        await page.waitForFunction(() => !!document.getElementById('modalConfirm') || /Backup opened/.test(document.getElementById('toasts')?.textContent || ''), null, { timeout: 60_000 });
-        if (await page.$('#modalConfirm')) {
-          await page.click('#modalConfirm #btnConfirmYes');
-          await page.waitForFunction(() => /Backup opened/.test(document.getElementById('toasts')?.textContent || ''), null, { timeout: 60_000 });
-        }
+        await dropBackup(page, file10);
+        await page.waitForFunction(dropAnswered, false, { timeout: 60_000 }); // this drop's "Backup opened"
       }
       await page.click('#btnHistory');
       await page.waitForSelector('#historyList .hist-row', { timeout: 60_000 });
@@ -1932,13 +1943,7 @@ async function wave2cChecks(origin) {
 async function openInNext(page, file) {
   if (await page.$('#btnOpenBackup')) return openBackup(page, file);
   const title = JSON.parse(readFileSync(file, 'utf8')).book.meta.title;
-  // the toasts already up are not this drop's answer: the book opened before this one says "Backup opened" for
-  // TOAST_MS (3.4 s), so without this mark the wait below could pass at once on it, before the replace confirm is on
-  // the page, and the confirm was then never pressed (CI's red: titleIs timing out behind an open confirm)
-  await page.evaluate(() => document.querySelectorAll('#toasts .toast').forEach((t) => t.setAttribute('data-e2e-earlier', '')));
-  await dropOn(page, file);
-  await page.waitForFunction(() => !!document.getElementById('modalConfirm') || [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((t) => /Backup opened/.test(t.textContent || '')), null, { timeout: 60_000 });
-  if (await page.$('#modalConfirm')) await page.click('#modalConfirm #btnConfirmYes');
+  await dropBackup(page, file);
   await titleIs(page, title);
 }
 
