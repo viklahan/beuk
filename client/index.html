@@ -63826,7 +63826,7 @@
            own below keep only the one-at-a-time rule. */
         const listed = (cloud.shelf || []).find((x) => x && x.id === id);
         const job = shelfBusyBegin(listed && listed.title ? listed.title : t("misc.untitledBook"));
-        if (!job) return;
+        if (!job) { toast(t("deskbusy.wait"), "info"); return; } /* a ?book= link, or the shelf's save-first path, while a book is on its way: said, never silent */
         let r = null;
         try {
           try {

@@ -489,9 +489,12 @@ export function BookProvider({ children }: { children: ReactNode }) {
 
   /** Open `doc` as a new generation of its book, in place of the open one, as a desk job (`opts.job`: the one the caller
    *  began, held here until the desk is drawn; else one begun here — refused with DeskBusyError while another book is on
-   *  its way, unless `by` is 'auto' or `opts.quiet`, which wait for it). Throws as importToDevice does. */
+   *  its way, unless `by` is 'auto' or `opts.quiet`, which wait for it). `opts.from`, when given, is the book the caller
+   *  read (null: none open): it is asked again once the job is in hand — after a wait, a switch the writer made may have
+   *  put another book on the desk, and then nothing is written and this answers null (review of #97: a late automatic
+   *  arrival never replaces the writer's choice). Throws as importToDevice does. */
   const replace = useCallback(
-    async (doc: unknown, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean } = {}) => {
+    async (doc: unknown, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean; from?: Y.Doc | null } = {}): Promise<OpenBook | null> => {
       const title = docTitle(doc);
       let job: DeskJob | null = opts.job ?? null;
       if (job) job.hold();
@@ -499,6 +502,14 @@ export function BookProvider({ children }: { children: ReactNode }) {
       else job = deskBusyBegin(title, 'read');
       if (!job) throw new DeskBusyError();
       const mine = job;
+      if ('from' in opts) {
+        const cur = current.current;
+        const still = opts.from ? !!cur && cur.ydoc === opts.from && !cur.isStale : cur === null;
+        if (!still) {
+          mine.release();
+          return null;
+        }
+      }
       // the book open here is about to be replaced by this tab itself: its going stale is not news
       const prev = current.current;
       if (prev) prev.onStale = null;
@@ -608,7 +619,9 @@ export function BookProvider({ children }: { children: ReactNode }) {
       }
       let opened: string;
       try {
-        const b = await replace(doc);
+        // (the book read before the confirm: a switch since then leaves this backup unopened, said as the sample bar says it)
+        const b = await replace(doc, BY_WRITER, { from: open ? open.ydoc : null });
+        if (!b) return void toast(t('next.bookReplaced'), 'Info');
         outside.current.add(b.ydoc);
         // 1.0's localApplyBackup clears sampleState.loaded: the new generation starts without the sample record
         // 1.0's localApplyBackup: state.meta.title || "Untitled Book"
@@ -641,8 +654,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
     async (doc: Record<string, unknown>, from: Y.Doc, by: Opener = BY_WRITER) => {
       if (!isLive(from)) return false;
       try {
-        await replace(doc, by);
-        return true;
+        return (await replace(doc, by, { from })) !== null;
       } catch (e) {
         if (e instanceof DeskBusyError) toast(t('deskbusy.wait'), 'Info');
         else toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');
@@ -656,7 +668,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
     async (doc: Record<string, unknown>, from: Y.Doc | null, by: Opener = BY_WRITER, opts: { job?: DeskJob | null; quiet?: boolean } = {}) => {
       if (from ? !isLive(from) : current.current !== null) return null;
       try {
-        return await replace(doc, by, opts);
+        return await replace(doc, by, { ...opts, from });
       } catch (e) {
         if (e instanceof DeskBusyError) toast(t('deskbusy.wait'), 'Info');
         else toast(t(e instanceof BookImportError ? 'local.backupBad' : 'local.blocked'), 'HardDrive');

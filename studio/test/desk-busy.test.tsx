@@ -7,6 +7,9 @@ import { exportBookV2, importBookV2 } from '@book/editor/index.js';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
+import { BookProvider, useBook, type BookApi } from '../src/book/BookProvider';
+import { ToastProvider } from '../src/shell/Toasts';
+import { DialogStackProvider } from '../src/shell/Dialog';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { BY_WRITER, REGISTRY_KEY, REGISTRY_KEY_V3, dbNameV2, exportOf, importToDevice, newEpoch, openStoredBook, openStoredV3, parseDbName, type OpenBook } from '../src/book/store';
 import { loadClosure, resetCloudFacts, setClosureLang, setClosureT, cloudFacts } from '../src/closure/index';
@@ -166,8 +169,11 @@ describe('bringing a book from the shelf to the desk', () => {
     // the five Open buttons, clicked one after another while the first book is on its way
     for (const id of ids) {
       const btn = document.querySelector(`[data-open-book="${id}"]`);
-      if (btn) await click(btn);
+      expect(btn, 'the Open button of ' + id).not.toBeNull();
+      await click(btn);
     }
+    // the four later clicks are told why nothing happened (review of #97: never silent)
+    await waitFor(() => expect(toasts()).toContain(t('deskbusy.wait')));
     // greyed, naming the first book and its stage, Cancel offered while it is fetched
     await waitFor(() => expect($('deskBusy')).not.toBeNull());
     expect($('deskBusyBook').textContent).toBe(titleOf(book(FIVE[0]!)));
@@ -176,9 +182,22 @@ describe('bringing a book from the shelf to the desk', () => {
     expect($('deskBusyBar').getAttribute('role')).toBe('progressbar');
     expect($('deskBusyBar').classList.contains('indeterminate')).toBe(true);
     expect($('deskBusyBar').hasAttribute('aria-valuenow')).toBe(false);
+    // what a screen reader is told is the stage, in a live region of its own; the counts are seen, not said
+    expect($('deskBusyStage').hasAttribute('aria-live')).toBe(false);
+    expect($('deskBusySaid').getAttribute('aria-live')).toBe('polite');
+    expect($('deskBusySaid').textContent).toBe(t('deskbusy.fetch'));
+    // the page under it is inert, and the focus cannot leave it (review of #97)
+    for (const el of Array.from(document.body.children)) if (el.id !== 'deskBusy') expect(el.hasAttribute('inert'), el.id || el.className).toBe(true);
+    act(() => $('btnAccount').focus());
+    expect($('deskBusy').contains(document.activeElement)).toBe(true);
+    act(() => void fireEvent.keyDown(document.body, { key: 'Tab' }));
+    expect($('deskBusy').contains(document.activeElement)).toBe(true);
     held.release();
     await waitFor(() => expect(deskTitle()).toBe(titleOf(book(FIVE[0]!))), { timeout: 20_000 });
     await waitFor(() => expect($('deskBusy')).toBeNull(), { timeout: 20_000 });
+    // the page is the page again, and the focus is in the new book's editor (not on <body>, not in the closed shelf)
+    for (const el of Array.from(document.body.children)) expect(el.hasAttribute('inert'), el.id || el.className).toBe(false);
+    await waitFor(() => expect(document.getElementById('manuscript')!.contains(document.activeElement)).toBe(true), { timeout: 5_000 });
     await new Promise((r) => setTimeout(r, 300));
     // one fetch, one book: the other four clicks started nothing
     expect(gets()).toEqual(['/api/manuscripts/' + ids[0]]);
@@ -207,9 +226,12 @@ describe('bringing a book from the shelf to the desk', () => {
     await waitFor(() => expect($('deskBusy')).not.toBeNull());
     const cancel = $('btnDeskBusyCancel') as HTMLButtonElement;
     expect(cancel.disabled).toBe(false);
-    await click(cancel);
-    // gone at once, and said
+    // Escape, wherever the focus is, is the overlay's Cancel and never reaches the shelf dialog under it (review of #97)
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
+    act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }));
+    // gone at once, and said; the shelf is where the writer left it
     expect($('deskBusy')).toBeNull();
+    expect(isOpen('modalShelf')).toBe(true);
     await waitFor(() => expect(toasts()).toContain(t('deskbusy.cancelled')));
     held.release();
     await new Promise((r) => setTimeout(r, 1500));
@@ -221,10 +243,43 @@ describe('bringing a book from the shelf to the desk', () => {
     expect(cloudFacts.linkedId).not.toBe(ids[1]);
     // and the shelf works again
     globalThis.fetch = net.fetch;
-    expect(isOpen('modalShelf')).toBe(true); // the shelf is where the writer left it
     await click(document.querySelector(`[data-open-book="${ids[2]}"]`));
     await waitFor(() => expect(deskTitle()).toBe(titleOf(book(FIVE[2]!))), { timeout: 20_000 });
   }, 90_000);
+});
+
+describe("an automatic arrival that waited for the writer's switch (review of #97)", () => {
+  it('never replaces the book the writer chose: it asks again once the desk is free, and writes nothing', async () => {
+    await importToDevice(book('lantern-coast-book-one'));
+    const h: { api: BookApi | null } = { api: null };
+    function Grab() {
+      h.api = useBook();
+      return null;
+    }
+    render(
+      <LocaleProvider initial="en">
+        <ToastProvider>
+          <DialogStackProvider>
+            <BookProvider>
+              <Grab />
+            </BookProvider>
+          </DialogStackProvider>
+        </ToastProvider>
+      </LocaleProvider>,
+    );
+    await waitFor(() => expect(h.api?.phase).toBe('open'), { timeout: 20_000 });
+    const fromA = h.api!.spine!;
+    // the writer's switch to B begins (its job is in hand at once) ...
+    const writer = h.api!.replaceWith(book('reads-you'), fromA);
+    // ... and an arrival the writer did not ask for, read from A, passes its check and waits for the desk
+    const auto = h.api!.replaceWith(book('salt-road-book-one'), fromA, { by: 'auto', follows: null });
+    const [w, a] = await Promise.all([writer, auto]);
+    expect(w).not.toBeNull();
+    expect(a).toBeNull();
+    expect(titleOf(exportOf(h.api!.spine!))).toBe(titleOf(book('reads-you')));
+    const kept = await openStoredV3(String((book('salt-road-book-one').meta as Rec).bookId));
+    expect(kept).toBeNull(); // nothing of the late arrival was written
+  }, 60_000);
 });
 
 describe('a new generation while the book moves to model v3', () => {
