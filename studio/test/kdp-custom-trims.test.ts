@@ -146,6 +146,42 @@ describe("the six trims KDP takes as custom paperback sizes", () => {
   });
 });
 
+/* BEUK:wordspacing (2026-12-01): the preflight's clean line said "the page count sits inside KDP's range for this trim"
+   for every trim, though the page count is checked only against a KDP range Beuk has (TRIM_SIZES[].kdp). Where there is
+   none it now says the page count was not checked against one; where there is one it says what it said. */
+describe("the print preflight's clean line says only what was checked", () => {
+  it("a trim with no KDP page range: the clean line does not claim one; a trim with one: as before", () => {
+    const none = [...SIX, '10x8', '11x8.5', 'custom-5.3x7.9in'];
+    for (const id of none) {
+      const text = preflight(id);
+      expect(text, id + ': the book is clean here, so the line is shown').toContain(t('preflight.clean'));
+      expect(text, id).toContain(t('preflight.cleanSubNoRange'));
+      expect(text, id).not.toContain(t('preflight.cleanSub'));
+      expect(text, id).not.toMatch(/inside KDP's range/);
+    }
+    for (const id of ['6x9', '5x8']) {
+      const text = preflight(id);
+      expect(text, id).toContain(t('preflight.clean'));
+      expect(text, id).toContain(t('preflight.cleanSub'));
+      expect(text, id).not.toContain(t('preflight.cleanSubNoRange'));
+    }
+  });
+  it('every interface language has preflight.cleanSubNoRange as text of its own, and section 26 lists it as an UNSIGNED draft', () => {
+    const enPack = pack('en');
+    for (const code of meta.order) {
+      const p = pack(code);
+      expect(typeof p['preflight.cleanSubNoRange'] === 'string' && p['preflight.cleanSubNoRange'] !== '', code).toBe(true);
+      if (code !== 'en') expect(p['preflight.cleanSubNoRange'], code).not.toBe(enPack['preflight.cleanSubNoRange']);
+      expect(p['preflight.cleanSubNoRange'], code).not.toMatch(/KDP/);
+    }
+    const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
+    const sec = doc.slice(doc.indexOf("## 26. The print preflight's clean line"));
+    expect(sec.length).toBeGreaterThan(100);
+    expect(sec).toContain('UNSIGNED');
+    expect(sec).toContain('### `preflight.cleanSubNoRange`');
+  });
+});
+
 /* ---- the words ---- */
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;

@@ -163,10 +163,10 @@ describe('Word follows the book\'s paragraph style', () => {
         expect(stripPPr(doc)).toBe(stripPPr(before));
         expect(texts(doc)).toEqual(texts(before));
       }
-      // the paragraph properties themselves, against main's whole document: a block book's is main's byte for byte; an
-      // indented book's may differ, and the check above is not vacuous only if some do
-      if (paraMode !== 'indent') expect(sha(doc), name + ": a block book's document is main's, whole").toBe(main[name]!.whole);
-      else if (sha(doc) !== main[name]!.whole) changed++;
+      // the paragraph properties themselves, against main's whole document: an indented book's may differ, and the check
+      // above is not vacuous only if some do. A block book's is main's but for the lines the book sets apart
+      // (BEUK:wordspacing, 2026-12-01): that is the spacing test below, against spacing.main.json.
+      if (paraMode === 'indent' && sha(doc) !== main[name]!.whole) changed++;
     }
     expect(changed, "the check is not vacuous: indented books whose paragraph properties differ from main's").toBeGreaterThan(5);
   }, 300_000);
@@ -228,7 +228,8 @@ describe('Word follows the book\'s paragraph style', () => {
     for (const s of indented) expect(pStyle(para(doc, s)), s).toBe('Normal');
     // set apart, flush and with the space they always had: the dedication, centred lines, the scene break, a table's rows
     for (const s of ['For the keepers', 'And for the ones', 'Name | Age', 'Ann | 30']) expect(para(doc, s), s).toContain('<w:spacing w:after="160"/><w:ind w:firstLine="0"/>');
-    expect(para(doc, '* * *')).toContain('<w:spacing w:before="160" w:after="160"/><w:ind w:firstLine="0"/><w:jc w:val="center"/>');
+    // the scene break: the book's 1.5em above and below it (BEUK:wordspacing; main wrote 160 and 160)
+    expect(para(doc, '* * *')).toContain('<w:spacing w:before="360" w:after="360"/><w:ind w:firstLine="0"/><w:jc w:val="center"/>');
     expect(para(doc, 'Centred words.')).toContain('<w:ind w:firstLine="0"/><w:jc w:val="center"/>');
     expect(para(doc, 'Words to the right.')).toContain('<w:ind w:firstLine="0"/><w:jc w:val="right"/>');
     // every other paragraph style keeps the look it had: none takes Normal's indent
@@ -240,4 +241,115 @@ describe('Word follows the book\'s paragraph style', () => {
     const map = /const IR_MAMMOTH_OPTS = \{ styleMap: \[([\s\S]*?)\] \};/.exec(page)?.[1] ?? '';
     expect(map).toContain(`"p[style-name='First Paragraph'] => p:fresh"`);
   });
+});
+
+/* V's ruling, 2026-12-01 ("YES", BEUK:wordspacing): the lines the book sets apart follow the book's own spacing in Word, in
+   both paragraph modes — the scene break 1.5em above and below, a copyright page's paragraphs 0.9em at the page's 0.82em
+   size after, a contents entry 0.7em after, an endnote 0.4em at the notes' 0.85em size after (an em: 240 twips, the 12 pt
+   body), and a dedication's paragraphs centred. Nothing else moves.
+
+   fixtures/docx-paragraphs/spacing.main.json was recorded on main's page (45914b69, before the change) with
+   BEUK_DOCX_SPACING_RECORD=1. For every fixture book, the made book, the made book in block mode and Lantern Coast with a
+   copyright page of its own words, it holds: the sha256 of the list of every paragraph's properties with those lines'
+   masked (so every other paragraph's properties must be main's, in order, byte for byte), and for each kind of line, the
+   properties main wrote and how many times. The test maps main's properties through the one change the ruling makes and
+   requires exactly the new document's. The words are main.json's check above. */
+type Kind = 'scene' | 'copyright' | 'toc' | 'endnote' | 'dedication';
+const KINDS: Kind[] = ['scene', 'copyright', 'toc', 'endnote', 'dedication'];
+const SPACING_MAIN = path.join(DIR, 'spacing.main.json');
+const SPACING_RECORD = process.env.BEUK_DOCX_SPACING_RECORD === '1';
+const PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+const pPrOf = (p: string) => /<w:pPr>[\s\S]*?<\/w:pPr>/.exec(p)?.[0] ?? '';
+const isNormal = (p: string) => pStyle(p) === '' || pStyle(p) === 'Normal';
+/** Each paragraph of the Word document: which of the five kinds of line it is, or null. Sections are read from the open
+ *  book (1.0's own inBook): one per page break, cover and title page left out as the export leaves them, then the
+ *  Endnotes when there are notes. A section's lines are its Normal paragraphs after its Heading 1. */
+function kindsOf(doc: string): (Kind | null)[] {
+  const secs = ((c.getState() as unknown as Rec).sections as Rec[]).filter((s) => api().inBook!(s) && s.type !== 'cover' && s.type !== 'titlepage');
+  const ps = paras(doc);
+  const segs = ps.filter((p) => p === PAGE_BREAK).length + 1;
+  const notes = ps.some((p) => pStyle(p) === 'Heading1' && texts(p).join('') === 'Endnotes');
+  expect(segs, 'one part of the document per section (and the Endnotes)').toBe(secs.length + (notes ? 1 : 0));
+  let seg = 0, headed = false;
+  return ps.map((p) => {
+    if (p === PAGE_BREAK) { seg++; headed = false; return null; }
+    if (isNormal(p) && texts(p).join('') === '* * *' && pPrOf(p).includes('<w:jc w:val="center"/>')) return 'scene';
+    if (!headed) { if (pStyle(p) === 'Heading1') headed = true; return null; }
+    if (!isNormal(p)) return null;
+    const type = seg < secs.length ? String(secs[seg]!.type) : 'endnotes';
+    return type === 'copyright' ? 'copyright' : type === 'toc' ? 'toc' : type === 'dedication' ? 'dedication' : type === 'endnotes' ? 'endnote' : null;
+  });
+}
+function spacingOf(doc: string) {
+  const ks = kindsOf(doc);
+  const pp = paras(doc).map(pPrOf);
+  const per = Object.fromEntries(KINDS.map((k) => [k, {} as Record<string, number>])) as Record<Kind, Record<string, number>>;
+  ks.forEach((k, i) => { if (k) per[k][pp[i]!] = (per[k][pp[i]!] ?? 0) + 1; });
+  return { masked: sha(JSON.stringify(pp.map((x, i) => (ks[i] ? '*' : x)))), per };
+}
+/** The one change the ruling makes to a line's properties as main wrote them (docxPara's order: style, spacing, indent, alignment). */
+const setSpacing = (pPr: string, spacing: string) => (/<w:spacing [^>]*\/>/.test(pPr) ? pPr.replace(/<w:spacing [^>]*\/>/, spacing) : pPr.replace(/(<w:pStyle [^>]*\/>)/, '$1' + spacing));
+const RULED: Record<Kind, (pPr: string) => string> = {
+  scene: (x) => setSpacing(x, '<w:spacing w:before="360" w:after="360"/>'), // 1.5em
+  copyright: (x) => setSpacing(x, '<w:spacing w:after="177"/>'), // 0.9 × 0.82em = 177.12
+  toc: (x) => setSpacing(x, '<w:spacing w:after="168"/>'), // 0.7em
+  endnote: (x) => setSpacing(x, '<w:spacing w:after="82"/>'), // 0.4 × 0.85em = 81.6
+  dedication: (x) => (x.includes('<w:jc ') ? x : x.replace('</w:pPr>', '<w:jc w:val="center"/></w:pPr>')),
+};
+const OWN_COPYRIGHT = 'Copyright © 2026 April Carooke. All rights reserved.\n\nFirst edition.';
+const SPACING_BOOKS: [string, () => Book][] = [
+  ...BOOKS,
+  ['containers (block)', () => containersBook({ paraMode: 'block' })],
+  ['lantern-own-copyright', () => { const b = fixture('real/lantern-coast-book-one'); b.sections.find((s) => s.type === 'copyright')!.content = OWN_COPYRIGHT; return b; }],
+  ['lantern-own-copyright (block)', () => { const b = withTheme(fixture('real/lantern-coast-book-one'), { paraMode: 'block' }); b.sections.find((s) => s.type === 'copyright')!.content = OWN_COPYRIGHT; return b; }],
+];
+
+describe("Word follows the book's spacing for the lines it sets apart", () => {
+  it.runIf(SPACING_RECORD)("records main's lines (BEUK_DOCX_SPACING_RECORD=1, on main only)", () => {
+    const out: Rec = {};
+    for (const [name, make] of SPACING_BOOKS) out[name] = spacingOf(word(make()).doc);
+    writeFileSync(SPACING_MAIN, JSON.stringify(out, null, 2) + '\n');
+    expect(Object.keys(out).length).toBe(SPACING_BOOKS.length);
+  }, 300_000);
+
+  it.skipIf(SPACING_RECORD)("every book: the five kinds of line take the book's spacing, and every other paragraph's properties are main's", () => {
+    expect(existsSync(SPACING_MAIN), 'the baseline recorded on main').toBe(true);
+    const main = JSON.parse(readFileSync(SPACING_MAIN, 'utf8')) as Record<string, ReturnType<typeof spacingOf>>;
+    expect(Object.keys(main).sort()).toEqual(SPACING_BOOKS.map(([n]) => n).sort());
+    const seen = Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<Kind, number>;
+    const modes = new Set<unknown>();
+    for (const [name, make] of SPACING_BOOKS) {
+      const { doc, paraMode } = word(make());
+      const now = spacingOf(doc);
+      expect(now.masked, name + ": every other paragraph's properties").toBe(main[name]!.masked);
+      for (const k of KINDS) {
+        const want: Record<string, number> = {};
+        for (const [x, n] of Object.entries(main[name]!.per[k])) want[RULED[k](x)] = (want[RULED[k](x)] ?? 0) + n;
+        expect(now.per[k], name + ' ' + k).toEqual(want);
+        const n = Object.values(want).reduce((a, b) => a + b, 0);
+        seen[k] += n;
+        if (n) modes.add(k + ':' + (paraMode === 'indent' ? 'indent' : 'block'));
+      }
+    }
+    // not vacuous: every kind is met, in both modes
+    for (const k of KINDS) expect(seen[k], k + ' lines met').toBeGreaterThan(0);
+    for (const k of KINDS) for (const m of ['indent', 'block']) expect(modes.has(k + ':' + m), k + ' in a ' + m + ' book').toBe(true);
+  }, 300_000);
+
+  it.skipIf(SPACING_RECORD)("the numbers are the book's: buildBookCss says them, and the made book's lines carry them in both modes", () => {
+    const css = String(api().buildBookCss!());
+    for (const rule of ['.scene-break { text-align: center; margin: 1.5em auto;', '.copyright { font-size: 0.82em;', '.copyright p { text-indent: 0; margin: 0 0 0.9em 0;',
+      '.toc-list li { display: flex; align-items: baseline; gap: 0.5em; margin: 0 0 0.7em 0;', '.endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em;',
+      '.endnote { text-indent: 0; margin: 0 0 0.4em 0;', '.dedication p { text-indent: 0; margin: 0 0 0.6em 0; text-align: center;'])
+      expect(css, rule).toContain(rule);
+    const indent = word(containersBook({ paraMode: 'indent', indentDepth: '1.5em' })).doc;
+    expect(pPrOf(para(indent, '* * *'))).toBe('<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:before="360" w:after="360"/><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr>');
+    expect(pPrOf(para(indent, 'For the keepers'))).toBe('<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="160"/><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr>');
+    const block = word(containersBook({ paraMode: 'block' })).doc;
+    expect(pPrOf(para(block, '* * *'))).toBe('<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:before="360" w:after="360"/><w:jc w:val="center"/></w:pPr>');
+    expect(pPrOf(para(block, 'For the keepers'))).toBe('<w:pPr><w:pStyle w:val="Normal"/><w:jc w:val="center"/></w:pPr>');
+    const own = (mode: string) => { const b = withTheme(fixture('real/lantern-coast-book-one'), { paraMode: mode }); b.sections.find((s) => s.type === 'copyright')!.content = OWN_COPYRIGHT; return word(b).doc; };
+    expect(pPrOf(para(own('indent'), 'First edition.'))).toBe('<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="177"/><w:ind w:firstLine="0"/></w:pPr>');
+    expect(pPrOf(para(own('block'), 'First edition.'))).toBe('<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="177"/></w:pPr>');
+  }, 120_000);
 });
