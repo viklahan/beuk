@@ -13,7 +13,7 @@ import { importToDevice } from '../src/book/store';
 import { cloudFacts, loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { loadPack } from '../src/i18n/strings';
-import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
+import { translate, type Pack, type PluralForms, type Tables } from '../src/i18n/translate';
 import { desk } from '../src/environment/page';
 import { styleReset } from '../src/style/session';
 import { exportReset, exportRun } from '../src/export/state';
@@ -33,7 +33,7 @@ import { installCanvas } from './print-fixture';
      a fold's "Show all", an icon, something hidden), never a hand-written list. */
 
 type Rec = Record<string, unknown>;
-const tr = (pack: Rec, lang: string) => (k: string, p?: Rec) => translate({ packs: { [lang]: pack as Pack }, pluralForms: meta.pluralForms as PluralForms }, lang, k, p);
+const tr = (pack: Rec, lang: string) => (k: string, p?: Rec) => translate({ packs: { [lang]: pack as Pack }, pluralForms: meta.pluralForms as PluralForms } as unknown as Tables, lang, k, p); // a one-language table: the computed key is not known to be `en`
 const t = tr(en, 'en');
 const tAr = tr(ar, 'ar');
 
