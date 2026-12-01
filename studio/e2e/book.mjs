@@ -2035,6 +2035,14 @@ async function insightsChecks(origin) {
         await page.click('#btnCloseInsights');
         await page.waitForSelector('#modalInsights', { state: 'detached' });
       };
+      const MB = (x) => (x / 1048576).toFixed(2);
+      // DIAG: does the heap move with no reopening at all, after the book is open?
+      if (process.env.DIAG_IDLE === '1') {
+        const idle = [];
+        const t0 = Date.now();
+        for (let i = 0; i < 10; i++) { idle.push(`${((Date.now() - t0) / 1000).toFixed(1)}s:${MB(await heap())}`); await page.waitForTimeout(1500); }
+        note(`DIAG insights idle after openBackup (no Insights yet): ${idle.join(' ')}`);
+      }
       const before = await listeners();
       const cold = await openRoom();
       // the keyboard: roving focus and the tooltip's first line (1.0's insFactValues)
@@ -2051,12 +2059,25 @@ async function insightsChecks(origin) {
       await closeRoom();
       const after1 = await listeners();
       const h0 = await heap();
+      const h0b = await heap();
       const times = [];
+      const series = [h0];
       for (let i = 0; i < 10; i++) {
         times.push(await openRoom());
         await closeRoom();
+        series.push(await heap());
       }
-      const h1 = await heap();
+      const h1 = series[10];
+      // DIAG: twenty more reopenings, a sample after each (a leak climbs with the count; a one-time cost levels off)
+      for (let i = 0; i < 20; i++) {
+        await openRoom();
+        await closeRoom();
+        series.push(await heap());
+      }
+      const idleAfter = [];
+      for (let i = 0; i < 4; i++) { await page.waitForTimeout(1500); idleAfter.push(MB(await heap())); }
+      note(`DIAG insights h0 ${MB(h0)} (read again ${MB(h0b)}); after each reopening 1..30: ${series.slice(1).map(MB).join(' ')}; idle after: ${idleAfter.join(' ')}`);
+      note(`DIAG insights growth 0-10: ${MB(series[10] - series[0])} MB, 10-20: ${MB(series[20] - series[10])} MB, 20-30: ${MB(series[30] - series[20])} MB`);
       const after = await listeners();
       const grow = h1 - h0;
       note(`wave 1c #5: Dumas Insights — first open ${cold.toFixed(0)} ms (cold: computed and drawn), second ${warm.toFixed(0)} ms, ten more: median ${times.slice().sort((a, b) => a - b)[5].toFixed(0)} ms, max ${Math.max(...times).toFixed(0)} ms`);
@@ -2530,9 +2551,47 @@ async function wave3aChecks(origin) {
         await one.waitForFunction(() => document.documentElement.getAttribute('data-local-restore') !== 'pending', null, { timeout: 30_000 });
         const oneSees = await one.evaluate(() => [zenScenePref(), zenPaintPref()]);
         check(oneSees.join() === 'waves,mind', `wave3a: 1.0 on the same device reads 2.0's beuk.zenScene.v1 / beuk.zen.painting.v1 as ${oneSees.join(' / ')}`);
-        await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); });
-        const twoSees = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
+        // DIAG: when do 1.0's two writes reach 2.0's tab (its 'storage' events), against when the read ran
+        await page.evaluate(() => {
+          window.__se = [];
+          addEventListener('storage', (e) => window.__se.push([e.key, e.newValue, Math.round(performance.timeOrigin + performance.now())]));
+        });
+        const wrote = await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); return Math.round(performance.timeOrigin + performance.now()); });
+        const twoSeesFull = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1'), Math.round(performance.timeOrigin + performance.now()), JSON.stringify(window.__se)]);
+        const twoSees = twoSeesFull.slice(0, 2);
+        await page.waitForFunction(() => window.__se.length >= 2, null, { timeout: 10_000, polling: 5 }).catch(() => undefined);
+        const evs = await page.evaluate(() => JSON.stringify(window.__se));
+        note(`DIAG wave3a: 1.0 wrote at ${wrote}; 2.0 read ${twoSees.join(' / ')} at ${twoSeesFull[2]} (${twoSeesFull[2] - wrote} ms after), storage events by then ${twoSeesFull[3]}; events after waiting ${evs}`);
         check(twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}`);
+        // DIAG repro: 2.0's tab busy while 1.0 writes the painting (the scene already seen by 2.0)
+        for (const variant of ['read-in-busy-task', 'read-after-busy-task']) {
+          await one.evaluate(() => { zenSceneSetPref('waves'); localStorage.setItem(ZEN_PAINT_KEY, 'mind'); });
+          await page.waitForFunction(() => window.beukZenSound.scene() === 'waves' && localStorage.getItem('beuk.zen.painting.v1') === 'mind', null, { timeout: 10_000 });
+          await one.evaluate(() => zenSceneSetPref('wind'));
+          await page.waitForFunction(() => window.beukZenSound.scene() === 'wind', null, { timeout: 10_000 });
+          await page.evaluate((v) => {
+            window.__blk = null;
+            setTimeout(() => {
+              const s = performance.timeOrigin + performance.now();
+              while (performance.timeOrigin + performance.now() - s < 1500) { /* busy */ }
+              window.__blk = { s: Math.round(s), e: Math.round(performance.timeOrigin + performance.now()), seen: v === 'read-in-busy-task' ? [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')] : null };
+            }, 0);
+          }, variant);
+          await new Promise((r) => setTimeout(r, 500));
+          const wroteAt = await one.evaluate(() => { localStorage.setItem(ZEN_PAINT_KEY, 'calm'); return Math.round(performance.timeOrigin + performance.now()); });
+          let seen;
+          if (variant === 'read-in-busy-task') {
+            await page.waitForFunction(() => !!window.__blk, null, { timeout: 10_000 });
+            seen = await page.evaluate(() => window.__blk.seen);
+          } else {
+            seen = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
+            await page.waitForFunction(() => !!window.__blk, null, { timeout: 10_000 });
+          }
+          const blk = await page.evaluate(() => window.__blk);
+          await page.waitForFunction(() => localStorage.getItem('beuk.zen.painting.v1') === 'calm', null, { timeout: 10_000 }).catch(() => undefined);
+          const later = await page.evaluate(() => localStorage.getItem('beuk.zen.painting.v1'));
+          note(`DIAG wave3a repro ${variant}: 2.0 busy ${blk.s}..${blk.e}, 1.0 wrote calm at ${wroteAt} (inside: ${wroteAt > blk.s && wroteAt < blk.e}); 2.0 read ${seen.join(' / ')}; later ${later}`);
+        }
 
         // ---- the look in Zen next to 1.0 (reduced motion, settled, the same painting and light): reported ----
         await one.evaluate((b) => applyBookDoc(JSON.parse(JSON.stringify(b))), start);

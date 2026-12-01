@@ -1,0 +1,85 @@
+# DIAGNOSTIC ONLY (branch diag/e2e-insights-heap-wave3a, never merged): insights and wave3a, repeated, with the
+# diagnostic notes in book.mjs. Same build and container as ci.yml's e2e job.
+name: diag-e2e
+
+on:
+  push:
+    branches: ['diag/**']
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  studio-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+        working-directory: studio
+      - run: npm run build
+        working-directory: studio
+      - uses: actions/upload-artifact@v7
+        with:
+          name: client-next
+          path: |
+            client/next/
+            studio/src/generated/
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
+  e2e:
+    name: diag ${{ matrix.group }} idle=${{ matrix.idle }} rep ${{ matrix.rep }}
+    needs: studio-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
+      options: --ipc=host --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { group: insights, idle: '0', rep: 1 }
+          - { group: insights, idle: '0', rep: 2 }
+          - { group: insights, idle: '0', rep: 3 }
+          - { group: insights, idle: '0', rep: 4 }
+          - { group: insights, idle: '1', rep: 1 }
+          - { group: insights, idle: '1', rep: 2 }
+          - { group: wave3a, idle: '0', rep: 1 }
+          - { group: wave3a, idle: '0', rep: 2 }
+          - { group: wave3a, idle: '0', rep: 3 }
+          - { group: wave3a, idle: '0', rep: 4 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: studio
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-next
+          path: .
+      - uses: ./.github/actions/browser
+      - name: book.mjs (E2E_ONLY=${{ matrix.group }})
+        run: node studio/e2e/book.mjs
+        env:
+          E2E_ONLY: ${{ matrix.group }}
+          E2E_OUT: ${{ runner.temp }}/e2e-out
+          BEUK_E2E_P95: report
+          DIAG_IDLE: ${{ matrix.idle }}
