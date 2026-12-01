@@ -37,6 +37,17 @@ books drafted for the gallery, not real writers' content).
 | `real/salt-road-standalone.json` | `books/ramp-salt-road.beuk-backup.json` | 4 | Standalone book with colour, no printBleed or manuscript keys (pre-bleed shape), embedded images |
 | `real/valois-02-chicot.json` | `sagas/valois/02-chicot-the-jester.beuk-backup.json` | 0 | Series volume with bible and 108 sections (section-heavy) |
 
+## Edits by ruling
+
+One fixture departs from its gallery source, by V's ruling, and says so in its own `_fixture.edited`:
+
+- `real/lantern-coast-book-one.json` (2026-12-01): `meta.title` is "The Lantern Coast", the title on its cover and on
+  the bundled sample. The gallery backup said "The Lantern Coast — Book One", which the KDP eBook card flagged
+  against the cover. "Book One" is series information, so it is `meta.seriesNumber: 1` beside the existing
+  `meta.series` "The Lantern Coast". Nothing else in the book changed. The recorded baselines read from this book
+  were captured again on the same page, and only the files and entries that carry the title changed (PR for
+  `fix/sample-title-lantern-coast`).
+
 ## Full-corpus run
 
 `read: full corpus (BEUK_BOOK_CORPUS)` in `tests/book-read.test.ts` is skipped

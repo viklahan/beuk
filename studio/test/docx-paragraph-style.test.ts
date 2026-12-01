@@ -21,7 +21,15 @@ import { fixtures } from './fixtures';
    word/document.xml with each paragraph's properties (<w:pPr>…</w:pPr>) taken out is byte for byte what main wrote.
    fixtures/docx-paragraphs/main.json holds, per book, the sha256 of that stripped document and its paragraph count,
    recorded on main 519b2c3e (before the change) with BEUK_DOCX_PARAS_RECORD=1; containers.main.xml is the made book's
-   whole word/document.xml from that same run, kept readable for the review. */
+   whole word/document.xml from that same run, kept readable for the review.
+
+   2026-12-01: real/lantern-coast-book-one's title became "The Lantern Coast" (V's ruling; it was "The Lantern Coast —
+   Book One"), and the made book is built from it. Only what the title changes was carried into the baselines: their
+   "stripped" and "texts" from a re-recording on this page with the new fixture; containers.main.xml is the file above
+   with its two Title paragraphs' text replaced (checked equal to the re-recording, paragraph properties aside). Their
+   "whole" is still the pre-change document with the old title, so it only ever counts as differing. acx.main.json:
+   re-recorded; only Lantern Coast's opening credits, closing credits and pronunciation guide changed, which name the
+   title. */
 
 type Rec = Record<string, unknown>;
 type Book = Rec & { sections: Rec[]; theme?: Rec };

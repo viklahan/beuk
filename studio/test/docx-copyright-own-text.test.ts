@@ -20,7 +20,11 @@ import { fixtures } from './fixtures';
    real/lantern-coast-book-one (its copyright page has no text of its own) as main ae007fa wrote it, recorded before the
    change with BEUK_DOCX_RECORD=1. Since the Word export follows the book's paragraph style (docx-paragraph-style.test.ts:
    Lantern Coast is an indented book, so its lines that are not running prose carry their own paragraph properties), the
-   hold is on everything but each paragraph's properties (<w:pPr>…</w:pPr>): the words, the runs and the paragraphs. */
+   hold is on everything but each paragraph's properties (<w:pPr>…</w:pPr>): the words, the runs and the paragraphs.
+
+   2026-12-01: the book's title became "The Lantern Coast" (V's ruling; it was "The Lantern Coast — Book One"). The
+   baseline's two Title paragraphs (the title page and the half title) had their text replaced to match; nothing else in
+   it changed. */
 
 type Rec = Record<string, unknown>;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
