@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -7236,3 +7236,41 @@ Points worth a look:
 - **mr** मराठी: `स्वतःचे: {v}`
 - **ja** 日本語: `カスタム: {v}`
 - **zh-Hans** 简体中文: `自定义：{v}`
+
+## 19. The EPUBCheck line on a fail names the version (1 key changed, 2026-11-30)
+
+Store-ready's eBook group shows which EPUBCheck judged the book. The pass line (`store.c.epub.ok`) already carried
+`{ver}`; the fail line (`store.c.epub.fail`) did not, so a writer with a failing book could not tell which release
+had judged it (`client/index.html`, the `store.c.epub.fail` key in every pack). Slice 0 of the store publishing checks
+(branch `fix/epubcheck-current`). **English is Claude's, for V to confirm in the PR. All 14 other languages below are
+drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API was
+called. The section number may change when another branch's section 18 merges first.
+
+- `store.c.epub.fail`: the line on the EPUBCheck row when the server's EPUBCheck finished and found a fatal error or an
+  error. `{ver}` is the version EPUBCheck itself reports (`checker.checkerVersion` in its JSON), for example `5.4.0`; `{f}` and
+  `{e}` are the counts, as before.
+
+How the drafts were made:
+
+- `{ver}` sits right after the word EPUBCheck, as it does in each pack's own `store.c.epub.ok` line; the rest of each
+  sentence is the pack's existing wording, unchanged.
+- Placeholders (`{ver}`, `{f}`, `{e}`) byte for byte, each once.
+- If a report carries no version the page collapses the double space it would leave.
+
+### `store.c.epub.fail`
+
+- **en** (source, Claude's): EPUBCheck {ver} found {f} fatal error(s) and {e} error(s).
+- **es** Español: `EPUBCheck {ver} encontró {f} error(es) fatal(es) y {e} error(es).`
+- **fr** Français: `EPUBCheck {ver} a trouvé {f} erreur(s) fatale(s) et {e} erreur(s).`
+- **de** Deutsch: `EPUBCheck {ver} hat {f} schwere(n) Fehler und {e} Fehler gefunden.`
+- **it** Italiano: `EPUBCheck {ver} ha trovato {f} errore/i fatale/i e {e} errore/i.`
+- **pt** Português: `O EPUBCheck {ver} encontrou {f} erro(s) fatal(is) e {e} erro(s).`
+- **nl** Nederlands: `EPUBCheck {ver} vond {f} fatale fout(en) en {e} fout(en).`
+- **pl** Polski: `EPUBCheck {ver} znalazł błędy krytyczne: {f} i błędy: {e}.`
+- **ru** Русский: `EPUBCheck {ver} нашёл критических ошибок: {f}, ошибок: {e}.`
+- **tr** Türkçe: `EPUBCheck {ver} {f} ölümcül hata ve {e} hata buldu.`
+- **ar** العربية: `وجد EPUBCheck {ver} أخطاء قاتلة: {f} وأخطاء: {e}.`
+- **hi** हिन्दी: `EPUBCheck {ver} को {f} गंभीर गड़बड़ियाँ और {e} गड़बड़ियाँ मिलीं।`
+- **mr** मराठी: `EPUBCheck {ver} ला {f} गंभीर त्रुटी आणि {e} त्रुटी आढळल्या.`
+- **ja** 日本語: `EPUBCheck {ver} が致命的エラー {f} 件、エラー {e} 件を見つけました。`
+- **zh-Hans** 简体中文: `EPUBCheck {ver} 发现 {f} 个致命错误和 {e} 个错误。`

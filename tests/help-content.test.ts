@@ -18,7 +18,7 @@ const read = (...p: string[]) => readFileSync(path.join(root, ...p), 'utf8');
 
 /** EPUBCheck's own message bundle (Java .properties, UTF-8), by id. */
 function epubcheckBundle(): Map<string, string> {
-  const text = read('tests', 'fixtures', 'epubcheck', 'MessageBundle-5.2.1.properties');
+  const text = read('tests', 'fixtures', 'epubcheck', 'MessageBundle-5.4.0.properties');
   const map = new Map<string, string>();
   let pending = '';
   for (const raw of text.split('\n')) {
@@ -65,15 +65,15 @@ test('help content: every error entry names a guide that exists, and the diction
   assert.equal(new Set(c.errors.map((e) => e.code)).size, c.errors.length);
 });
 
-test('error dictionary: every EPUBCheck code exists in the bundled EPUBCheck 5.2.1 bundle, and every EPUBCheck line is its message text', () => {
+test('error dictionary: every EPUBCheck code exists in the bundled EPUBCheck 5.4.0 bundle, and every EPUBCheck line is its message text', () => {
   const bundle = epubcheckBundle();
-  assert.equal(bundle.size, 264, 'the whole bundle parsed (264 messages in 5.2.1)');
+  assert.equal(bundle.size, 280, 'the whole bundle parsed (280 messages in 5.4.0; 264 in 5.2.1)');
   const c = loadHelpContent();
   let codes = 0;
   let lines = 0;
   for (const e of c.errors) {
     for (const id of e.maps.epubcheck) {
-      assert.ok(bundle.has(bundleKey(id)), `${e.code}: ${id} is not an EPUBCheck 5.2.1 message id`);
+      assert.ok(bundle.has(bundleKey(id)), `${e.code}: ${id} is not an EPUBCheck 5.4.0 message id`);
       codes++;
     }
     for (const s of e.says.filter((x) => x.from === 'epubcheck')) {
