@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildApp } from '../src/app.js';
 import type { BillingProvider } from '../src/billing.js';
-import type { Config } from '../src/config.js';
+import { GEMINI_TEXT_MODEL, type Config } from '../src/config.js';
 import { runMigrations, type Db, type QueryResult } from '../src/db.js';
 import type { Mailer } from '../src/mailer.js';
 import type { AccountLimits, BackgroundTasks } from '../src/routes/account.js';
@@ -187,6 +187,12 @@ export function testConfig(overrides?: Partial<Config>): Config {
     arisKeySecret: null,
     arisOpenrouterBase: 'https://openrouter.ai/api/v1',
     arisAnthropicBase: 'https://api.anthropic.com',
+    // Workshop generators (the optional Gemini provider): no key secret
+    // unless a test gives one; the server's own defaults otherwise.
+    geminiTextModel: GEMINI_TEXT_MODEL,
+    generatorKeySecret: null,
+    generatorRateBurst: 20,
+    generatorRateWindowMs: 600_000,
     // Hardening: tests talk to the app directly; one trusted hop lets a
     // test pose as distinct clients via X-Forwarded-For. The auth rate
     // limit is generous by default so suites that register many users

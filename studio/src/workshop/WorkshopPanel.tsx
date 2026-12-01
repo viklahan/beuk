@@ -142,7 +142,7 @@ export function WorkshopPanel({
   });
   const [language, setLanguage] = useState<BookLanguage>(() => asBookLanguage(book.meta?.lang));
   const [nameKind, setNameKind] = useState<NameKind>('person');
-  const [gender, setGender] = useState<'any' | NameGender>('any');
+  const [gender, setGender] = useState<'any' | NonNullable<NameGender>>('any');
   const [titleStyle, setTitleStyle] = useState<TitleStyle>('literary');
   const [chapterStyle, setChapterStyle] = useState<ChapterStyle>('evocative');
   const [frameKind, setFrameKind] = useState<FrameKind>('letterhead');
@@ -786,7 +786,7 @@ export function WorkshopPanel({
                 <select
                   aria-label={t('ws.gender')}
                   value={gender}
-                  onChange={(e) => setGender(e.target.value as 'any' | NameGender)}
+                  onChange={(e) => setGender(e.target.value as 'any' | NonNullable<NameGender>)}
                   className="h-9 w-auto shrink-0 rounded-md border border-stone-300 bg-white px-2.5 text-xs dark:border-stone-700 dark:bg-stone-950"
                 >
                   <option value="any">{t('ws.gender.any')}</option>

@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import * as Y from 'yjs';
-import { attachBody } from '../src/book/editor/bodies.js';
 import { exportBook, importBook } from '../src/book/editor/model.js';
 import { readBook } from '../src/book/read.js';
 import type { BookV1 } from '../src/book/schema.js';
@@ -22,25 +20,7 @@ import {
 import { validateGeneratedItems } from '../src/generators/validate.js';
 import { extractNameParts, generateDeterministic } from '../studio/src/generators/deterministic.js';
 import { ERA_RULESETS } from '../studio/src/generators/eras.js';
-import {
-  acceptBookTitle,
-  acceptChapterName,
-  acceptEpigraph,
-  acceptFrame,
-  acceptImagePrompt,
-  acceptName,
-  acceptPrompt,
-  applyBookTitle,
-  applyChapterTitle,
-  bindCharacterName,
-  insertFrameIntoSection,
-  insertImagePromptIntoSection,
-  removeAcceptedItem,
-  saveBookTitleToNotebook,
-  saveImagePromptToNotebook,
-  savePromptToNotebook,
-  setSectionEpigraph,
-} from '../studio/src/generators/model.js';
+import { acceptName } from '../studio/src/generators/model.js';
 import { LANGUAGE_POOLS } from '../studio/src/generators/pools/index.js';
 import {
   EN_WORKSHOP_STRINGS,
@@ -479,139 +459,6 @@ test('books without generated data export byte-identically through importBook ->
   assert.equal(JSON.stringify(exported), JSON.stringify(base));
 });
 
-test('Yjs studio model accepts items, merges concurrent edits, records History on bind, sets epigraph, inserts frame', () => {
-  const base = makeBaseBook();
-  const { ydoc: docA, bodies: bodiesA } = importBook(base);
-  const docB = new Y.Doc();
-  Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
-  for (const [k, body] of bodiesA) {
-    const cloneBody = new Y.Doc();
-    Y.applyUpdate(cloneBody, Y.encodeStateAsUpdate(body));
-    attachBody(docB, k, cloneBody);
-  }
-
-  const [nameA] = generateDeterministic({ kind: 'names', count: 1, language: 'en', nameKind: 'person', seed: 'peer-a' }).items as NameItem[];
-  const [nameB] = generateDeterministic({ kind: 'names', count: 1, language: 'en', nameKind: 'person', seed: 'peer-b' }).items as NameItem[];
-  const [ep] = generateDeterministic({ kind: 'epigraphs', count: 1, language: 'en', seed: 'ep-a' }).items as EpigraphItem[];
-  const [frame] = generateDeterministic({ kind: 'frames', count: 1, language: 'en', frameKind: 'telegram', seed: 'fr-a' }).items as FrameItem[];
-
-  // Concurrent accepts on two separate replicas merge cleanly via Y.Doc updates.
-  acceptName(docA, nameA);
-  acceptName(docB, nameB);
-  const uA = Y.encodeStateAsUpdate(docA);
-  const uB = Y.encodeStateAsUpdate(docB);
-  Y.applyUpdate(docA, uB);
-  Y.applyUpdate(docB, uA);
-
-  const mergedA = exportBook(docA) as BookV1;
-  const mergedB = exportBook(docB) as BookV1;
-  assert.equal(mergedA.generated?.names?.length, 2);
-  assert.deepEqual(
-    mergedA.generated?.names?.map((n) => n.id).sort(),
-    mergedB.generated?.names?.map((n) => n.id).sort(),
-  );
-
-  // Binding a Covenant character records a History snapshot.
-  const historyBefore = mergedA.history.length;
-  const afterBind = bindCharacterName(docA, 'char-elena', nameA.id);
-  assert.equal(afterBind.generated?.bindings?.['char-elena'], nameA.id);
-  assert.equal(afterBind.history.length, historyBefore + 1);
-  assert.equal(afterBind.history[0]!.name, 'Bound character name');
-
-  // Removing a bound name also cleans its binding.
-  const afterRemove = removeAcceptedItem(docA, 'names', nameA.id);
-  assert.equal(afterRemove.generated?.bindings?.['char-elena'], undefined);
-
-  // Epigraph acceptance + attachment to section.
-  acceptEpigraph(docA, ep);
-  const afterEp = setSectionEpigraph(docA, 'sec-ch1', { text: ep.text, attributedTo: ep.attributedTo });
-  assert.deepEqual(afterEp.sections[0]!.epigraph, { text: ep.text, attributedTo: ep.attributedTo });
-
-  // Frame acceptance + insertion as `::: insert` container.
-  acceptFrame(docA, frame);
-  const afterFrame = insertFrameIntoSection(docA, 'sec-ch1', frame);
-  assert.ok(afterFrame.sections[0]!.content.includes('::: insert Telegram'));
-  assert.ok(afterFrame.sections[0]!.content.includes(':::'));
-
-  // Prompt acceptance + saving into Notebook + removal.
-  const [prompt] = generateDeterministic({
-    kind: 'prompts',
-    count: 1,
-    language: 'en',
-    promptKind: 'opening',
-    premise: 'a watch stopped twelve minutes early',
-    seed: 'pr-a',
-  }).items as PromptItem[];
-  const afterPrompt = acceptPrompt(docA, prompt);
-  assert.equal(afterPrompt.generated?.prompts?.length, 1);
-  const afterNb = savePromptToNotebook(docA, prompt);
-  const nbNotes = (afterNb.notebook as { notes?: Array<{ id: string; title: string; body: string }> })?.notes ?? [];
-  assert.ok(nbNotes.some((n) => n.id === `nb-${prompt.id}` && n.title === prompt.title));
-  const afterRemovePrompt = removeAcceptedItem(docA, 'prompts', prompt.id);
-  assert.equal(afterRemovePrompt.generated?.prompts, undefined);
-
-  // Chapter name acceptance + applying to current chapter + removal.
-  const [chapter] = generateDeterministic({
-    kind: 'chapters',
-    count: 1,
-    language: 'en',
-    chapterStyle: 'classic',
-    premise: 'a customs ledger with one missing page',
-    seed: 'ch-a',
-  }).items as ChapterNameItem[];
-  const afterChapter = acceptChapterName(docA, chapter);
-  assert.equal(afterChapter.generated?.chapters?.length, 1);
-  const afterApplyChapter = applyChapterTitle(docA, 'sec-ch1', chapter);
-  assert.equal(afterApplyChapter.sections[0]!.title, chapter.title);
-  assert.equal(afterApplyChapter.sections[0]!.subtitle, chapter.subtitle ?? '');
-  const afterRemoveChapter = removeAcceptedItem(docA, 'chapters', chapter.id);
-  assert.equal(afterRemoveChapter.generated?.chapters, undefined);
-
-  // Image prompt acceptance + Notebook save + chapter brief insert + removal.
-  const [imgPrompt] = generateDeterministic({
-    kind: 'images',
-    count: 1,
-    language: 'en',
-    imageUse: 'cover',
-    imageMedium: 'woodcut',
-    premise: 'a customs ledger with one missing page',
-    seed: 'img-a',
-  }).items as ImagePromptItem[];
-  const afterImg = acceptImagePrompt(docA, imgPrompt);
-  assert.equal(afterImg.generated?.imagePrompts?.length, 1);
-  const afterImgNb = saveImagePromptToNotebook(docA, imgPrompt);
-  const imgNbNotes = (afterImgNb.notebook as { notes?: Array<{ id: string; title: string; body: string }> })?.notes ?? [];
-  assert.ok(imgNbNotes.some((n) => n.id === `nb-${imgPrompt.id}` && n.body.includes(imgPrompt.altText)));
-  const afterImgBrief = insertImagePromptIntoSection(docA, 'sec-ch1', imgPrompt);
-  assert.ok(afterImgBrief.sections[0]!.content.includes('::: note'));
-  assert.ok(afterImgBrief.sections[0]!.content.includes(imgPrompt.altText));
-  const afterRemoveImg = removeAcceptedItem(docA, 'imagePrompts', imgPrompt.id);
-  assert.equal(afterRemoveImg.generated?.imagePrompts, undefined);
-
-  // Book title acceptance + applying as book title/subtitle + Notebook save + removal.
-  const [bookTitle] = generateDeterministic({
-    kind: 'titles',
-    count: 1,
-    language: 'en',
-    titleStyle: 'historical',
-    era: 'Victorian',
-    premise: 'a missing admiralty ledger in fogbound London',
-    seed: 'bt-a',
-  }).items as BookTitleItem[];
-  const afterTitle = acceptBookTitle(docA, bookTitle);
-  assert.equal(afterTitle.generated?.titles?.length, 1);
-  const afterApplyTitle = applyBookTitle(docA, bookTitle);
-  assert.equal(afterApplyTitle.meta.title, bookTitle.title);
-  if (bookTitle.subtitle) {
-    assert.equal(afterApplyTitle.meta.subtitle, bookTitle.subtitle);
-  }
-  const afterTitleNb = saveBookTitleToNotebook(docA, bookTitle);
-  const titleNbNotes = (afterTitleNb.notebook as { notes?: Array<{ id: string; title: string; body: string }> })?.notes ?? [];
-  assert.ok(titleNbNotes.some((n) => n.id === `nb-${bookTitle.id}` && n.body.includes(bookTitle.tagline)));
-  const afterRemoveTitle = removeAcceptedItem(docA, 'titles', bookTitle.id);
-  assert.equal(afterRemoveTitle.generated?.titles, undefined);
-});
-
 test('Workshop UI strings cover all 15 Beuk UI languages + 3 bonus languages (18 total) with complete guide & tooltip keys', () => {
   assert.equal(WORKSHOP_UI_LANGUAGES.length, 18);
   assert.equal(UNSIGNED_DRAFT_LANGUAGES.length, 17);
@@ -861,21 +708,17 @@ test('next-book and next-story prompts reflect era rulesets and inline Gemini ke
   assert.equal(nsMod.items.length, 3);
   assert.ok((nsMod.items as PromptItem[]).every((p) => p.kind === 'next-story' && p.id.startsWith('next-story-')));
 
-  // Inline BYOK Gemini key entry UI, count inputs, and separate Reroll button must not exist in Studio 1.0 or Studio 2.0 Workshop components.
-  const studio1Js = fs.readFileSync(path.resolve('client/workshop/workshop.js'), 'utf8');
+  // Inline BYOK Gemini key entry UI, count inputs, and separate Reroll button must not exist in the 2.0 Workshop panel
+  // (the 1.0 Workshop, client/workshop/, is not shipped).
   const studio2Tsx = fs.readFileSync(path.resolve('studio/src/workshop/WorkshopPanel.tsx'), 'utf8');
   for (const forbidden of ['toggle-key', 'save-key', 'test-key', 'wsKeyInput', 'wsCount', 'data-ws-act="reroll"', 'handleReroll', "t('ws.reroll')", "t('ws.count')"]) {
-    assert.equal(studio1Js.includes(forbidden), false, `client/workshop/workshop.js must not contain "${forbidden}"`);
     assert.equal(studio2Tsx.includes(forbidden), false, `studio/src/workshop/WorkshopPanel.tsx must not contain "${forbidden}"`);
   }
-  assert.ok(studio1Js.includes('TOOL_GROUPS') && studio1Js.includes('ws-pillars') && studio1Js.includes('data-ws-group'), 'Studio 1.0 should expose the visible 3-pillar navigation');
   assert.ok(studio2Tsx.includes('TOOL_GROUPS') && studio2Tsx.includes('lastTabByGroup') && studio2Tsx.includes("label: 'Prompts'"), 'Studio 2.0 should expose the visible 3-pillar navigation');
   for (const worldKind of ["'ship'", "'tavern'", "'castle'", "'organization'"]) {
     assert.ok(studio2Tsx.includes(worldKind), `Studio 2.0 should include ${worldKind} in NAME_KINDS`);
   }
-  for (const worldKind of ['"ship"', '"tavern"', '"castle"', '"organization"']) {
-    assert.ok(studio1Js.includes(worldKind), `Studio 1.0 should include ${worldKind} in NAME_KINDS`);
-  }
+  assert.equal(fs.existsSync(path.resolve('client/workshop')), false, 'the 1.0 Workshop (client/workshop/) is not shipped');
 });
 
 test('world-building name categories (ship, tavern, castle, organization) are era-distinct, non-repeating, and valid in BookV1', () => {
