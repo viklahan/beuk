@@ -23,11 +23,6 @@
       "verified": "Not verified in a real window. Fails at 1280x720 and at 1920x1080."
     },
     {
-      "id": "chapter.margin",
-      "why": "Its print-view case, a paragraph moved on with its margin notes, did not occur at this window size, so that part went unexercised. The check reports that as not passing rather than assume it.",
-      "verified": "Not verified at any size where the case occurs."
-    },
-    {
       "id": "sample.spreadbleed",
       "why": "The sample book's Epilogue has no painting yet: 16 of its 17 body sections carry their pair.",
       "verified": "Observed, three runs. It is the sample's content, not code."

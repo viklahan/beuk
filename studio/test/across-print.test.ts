@@ -135,40 +135,45 @@ describe('Across both pages in print (Task 3)', () => {
        ".toc-link { color: inherit; text-decoration: none; }" (BEUK:toclinks; print sets its contents as text, no link).
        Proved to be that line only: a copy of this test that hashed each print HTML after removing that one line (with
        its newline) matched every value recorded before, 32/32; the line was found exactly once in each document, and no
-       "toc-link" was left after removing it. */
+       "toc-link" was left after removing it.
+       All 32 re-recorded again on feat/viewer-matches-kindle (PR #121), which removes one book-CSS line, the drop cap's
+       "@supports (initial-letter: D) { .dropcap { float: none; padding: 0; initial-letter: D; -webkit-initial-letter: D; } }"
+       (BEUK:dropcapfloat). Proved to be that line only: a copy of this test that hashed each print HTML after putting that
+       line back (right after each ".dropcap { float: left; … }" line, D read off that line's font-size) matched every value
+       recorded before, 32/32. The new values are the ones CI printed for this branch. */
     const SNAP: Record<string, string> = {
-      'real/bookbinders-letter fill en': '56e414a238df4525ce4c9c1d68113480a725c025026dfef901ab7907d3d3d0e3',
-      'real/bookbinders-letter fill ar': '8a399393e527643ec61cf5e41b995851993da2655d7d97fbe0d95aa210624763',
-      'real/bookbinders-letter fill bleed en': 'e4d6f81b33651882e13a06dda46213b969e06a1226ed633a6bec2a1ac1894b1a',
-      'real/bookbinders-letter fill bleed ar': '14ce21f2bbbdd5a54abfc92a034e57f884f7668def0b00a4dc55e0502dcca2ea',
-      'real/bookbinders-letter whole en': 'fb904fa94bfed0d7617a841afc5fba67bf75793f981e1ce42cf60730c34dbaef',
-      'real/bookbinders-letter whole ar': 'a4ed18bd5a81cd739d2b46825a49eb722c5e3c41f49012c45c977d69348a033a',
-      'real/bookbinders-letter whole bleed en': '6337dc85e709e15cbdca554a273b60d5309762ad19c7a7d9cafbf36174bdf350',
-      'real/bookbinders-letter whole bleed ar': '26b6d4000e02002aeb3fac78af11000ca14f73ffa8c561a1617325dadb792c41',
-      'real/lantern-coast-print fill en': '60db6e483a0868fdce7fd08f4a6700db5a3cf24eb0ef4fd09d7739247a5c554c',
-      'real/lantern-coast-print fill ar': '51b6d6b20a34b626032d706709b55d580af84ab39bb996aa268f5d4b34c01a60',
-      'real/lantern-coast-print fill bleed en': '7e8caf2314e6134e53c284014db2e45050a42965253d9456e234d4bbdbc10352',
-      'real/lantern-coast-print fill bleed ar': 'af27aab634ea4502474be6ede3101f9f779385298e2ebfc4dca08c0a8bb9f290',
-      'real/lantern-coast-print whole en': 'f4d0da16d1a78766bc41e2b17afd35bfa0e5c2e56f4874388d35886c2eccac06',
-      'real/lantern-coast-print whole ar': '0086cf49b3030a73b0bd073f3c97c4ae3c7c7b77e2a1fd80442bacce36daff39',
-      'real/lantern-coast-print whole bleed en': '6ddc1adc44f93b89374591ffb87575398c1fda4e57c9493ba0e7df0e91101536',
-      'real/lantern-coast-print whole bleed ar': 'd99e2790d3f61583f19cb10e737897e7bb6ee3ca53ea8652ed67321a2c59e56b',
-      'real/lunas-beach-standalone fill en': 'eef77f0373a962c7cae46406599109c56db7a39bb827cb517c8422047b6329ed',
-      'real/lunas-beach-standalone fill ar': '65e61b34c4129c6f853f08bd4571300f68a56b48acf9233c2ef116b35fbbbbb0',
-      'real/lunas-beach-standalone fill bleed en': '1d8557ac847aa1356ec03f6fc9aa47115699cccfbcc1cb94d8edf3ebc7194381',
-      'real/lunas-beach-standalone fill bleed ar': 'eb940487c0f7e16206edf0c011b989da9de42454e5a6d150bf67b4b2c9589f1a',
-      'real/lunas-beach-standalone whole en': '6c036706b26c4d7fe532d355669096b4b140bd995b124c3610f621d42be792f2',
-      'real/lunas-beach-standalone whole ar': '2c272a0eba5effafcb326cdb166789d54e86bc9ed97805920ba238743d512413',
-      'real/lunas-beach-standalone whole bleed en': '201b8ac54b9220bda74c37f39ceda6685969ef1dfe3a7d6f560d6a2a06f68c00',
-      'real/lunas-beach-standalone whole bleed ar': '7339d1a05dc20fdc2f49289d49d097cdd4ae7e350429d6fea94e54fe0e4adca2',
-      'real/salt-road-book-one fill en': '348b7913ee88176c741c4d999aad0f83fdf7081438dd788f4f0e752535ce834d',
-      'real/salt-road-book-one fill ar': 'e10f1257cccb682654ec488d12a665ec024ce4e118d54c522f4022b00c9c4cd4',
-      'real/salt-road-book-one fill bleed en': 'b824c163ba533fc2d6a0e3122c9e1a13b69e98ffb0c95ad24338136931b56938',
-      'real/salt-road-book-one fill bleed ar': '82c4bf538fd65888838e9a8dd091a8846418efa039fccf50bb00ebcd3ad2e49a',
-      'real/salt-road-book-one whole en': 'd2f4237a1965826234d2ebce2ff83b1d774a16192203a39ebab6002cd8805921',
-      'real/salt-road-book-one whole ar': '7035aea8c7d43724b732a04f34c27479d2c2477aaf7f9e817bed95194a69c009',
-      'real/salt-road-book-one whole bleed en': '241627eb101d7627396351c70ca337533a267ba5b6cdf39332345eb74e7eb155',
-      'real/salt-road-book-one whole bleed ar': '14606b28f044ac2ad0ab01d05e21470bb13c7fbf961aa76dd9aac3ef88f853db',
+      'real/bookbinders-letter fill en': '9f35512a3a63594ec8b39875274b3870a9c364a0cdebb9e15269932565293eb4',
+      'real/bookbinders-letter fill ar': 'f1cd9f41800f7c0cd81b90373e23f5e6ed229c919bc795e5e189a164fbd9b070',
+      'real/bookbinders-letter fill bleed en': 'f3bba02dcb5ac2cbdfa053366e39d30a3bc34d348635e47491cf65f568e2954f',
+      'real/bookbinders-letter fill bleed ar': '257359eaebeabd80b1e41ca10dee6021b76942b6bdba98aa3ba9c1da8d73d13d',
+      'real/bookbinders-letter whole en': 'aff5f6cf79cdf831f7a99982473ecc4ebf3a5e45f65bdb4f90d10c0838e60090',
+      'real/bookbinders-letter whole ar': 'ad5d78bfcb104a738f79c376f38d5b01677cc560b743a2afd22ae11c3e975e66',
+      'real/bookbinders-letter whole bleed en': '500ac6648ff6abbdd93a28dc3e912399306734b6ce4e32a2a6ede7ccabf9f8ff',
+      'real/bookbinders-letter whole bleed ar': '11362b3d5fabd47468a4fbddf09394b448983b4cf4f2eb8539c6f96a93b34fbc',
+      'real/lantern-coast-print fill en': '4d4191e0b0962489b66ae5bbe52d5fa84012a879a8a3bc7f654a103672fdaa24',
+      'real/lantern-coast-print fill ar': '4cc488493cfa34c31f688de83b2ac14cfc92064ac1eeb3eab0b130220c2fd910',
+      'real/lantern-coast-print fill bleed en': '06d47160bb3168cea174f458e38e9df6d693ef1a34a695e63065dd89bb817a6d',
+      'real/lantern-coast-print fill bleed ar': '5f1852e5b7a62bdd995d5fe8e354ba4e114bdf04c8d80342b82bc622b5d7b52f',
+      'real/lantern-coast-print whole en': 'ff33748f03428d34d0b56b0fbf6cc645f56dab7cf087923f83b72e10cdf7afb1',
+      'real/lantern-coast-print whole ar': 'ea19079650adbc91e5f7912fa92669daffe686e3138f8369f9c9c015d2a68479',
+      'real/lantern-coast-print whole bleed en': 'd937acef959bd357ff5c029c199465b3eaed2aa701e3b11c95e67823773155e7',
+      'real/lantern-coast-print whole bleed ar': '4f03ae1ef918b0ed299e86b37e967453405fb6256672b214a30e6cb04c26eac2',
+      'real/lunas-beach-standalone fill en': '8c911c4c99ff46e3144bdebd6774b3900c57d0406f2f4bd5c13d881c55abc616',
+      'real/lunas-beach-standalone fill ar': '196db9a50d3375d6267bf8450618812c8bc7f305cb8a0edd1979c2a0bbc466bd',
+      'real/lunas-beach-standalone fill bleed en': '58cba791cfa443a4847b3be00b4ed0d21de1e02bae57f2180df9136cdb898ed2',
+      'real/lunas-beach-standalone fill bleed ar': 'cbb9a24e6064b6898874f7cc4f1b029fa7a3b67c512261c4afe57f16da9d5b0f',
+      'real/lunas-beach-standalone whole en': '7e00251a32797af564a384c0f0075f92c98433aefbf3fb0a132432ee12421f70',
+      'real/lunas-beach-standalone whole ar': '61fa2a33d09b51617645befd4387090758fc8ba58ab42f64cbbc3e3db3c6f3da',
+      'real/lunas-beach-standalone whole bleed en': 'e1cb647b3d1553cc48a01c09e88d8bea4443155059145c463ea40f214234c7a9',
+      'real/lunas-beach-standalone whole bleed ar': '66dad8f7efc286228b542c981bb7a9cf63e69a617472626efbd3e1b212c6d5fc',
+      'real/salt-road-book-one fill en': '43a1eba40e3f5514601900c2aaaba3fdc5630c7ef2331de40e643441128d46ef',
+      'real/salt-road-book-one fill ar': '58ca15de4101ec2dc7440f776238a13fc536d0ef4adae365975af7d6df180815',
+      'real/salt-road-book-one fill bleed en': '4d4bea7651df9fc98ebfda00dd6ebb847b3d2c042daa0981d0772794d577f026',
+      'real/salt-road-book-one fill bleed ar': 'c24f0bfde97d1c9aba80bfb45814f9a145bedf17a563f2ab6cba67926670fdb5',
+      'real/salt-road-book-one whole en': 'a22601e1936011190f327ed1c8c60f6bba5b7146d2407aa5631ab3dbc4d94ec3',
+      'real/salt-road-book-one whole ar': 'c6b3bba676f8d77419c11c12387537bc6accaa51bd7ed202e7e3de75ef713d15',
+      'real/salt-road-book-one whole bleed en': '9f2433620de61268606f348b9dd392e5bc9bcab5e4ac411558dbc16dc356792b',
+      'real/salt-road-book-one whole bleed ar': '9f415ca85f6f3719f6a2d82a00089612fd9d48e62f6baaf6311fa0dbe4bfde67',
     };
     const got: Record<string, string> = {};
     const names = ['real/lantern-coast-print', 'real/lunas-beach-standalone', 'real/salt-road-book-one', 'real/bookbinders-letter'];

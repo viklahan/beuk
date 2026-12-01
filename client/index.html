@@ -32873,10 +32873,12 @@
           S + ".pre-break { page-break-after: avoid; break-after: avoid; }",
           /* BEUK:dropcapfloat — the drop cap is the float, in every engine. It had an `@supports (initial-letter: N)` path
              that took the float off: measured 2026-12-01 on V's KDP EPUB page itself (Playwright, unpaged and paged), only
-             Chromium takes that path (WebKit 26.5 answers no to the unprefixed test, so it floats), and Chromium then
-             set the letter RAISED on the first line, not dropped: the bug V saw in Beuk's preview, and what any Blink
-             reader of the EPUB would draw. Kindle Previewer 4.0.5 and WebKit draw the float. One rule now, the same
-             drop everywhere. */
+             Chromium takes that path (WebKit 26.5 answers no to the unprefixed test, so it floats). Chromium 149 applies
+             initial-letter to a ::first-letter only, not to an element: on Beuk's .dropcap span it did nothing, so the
+             path took the float off and left a large inline letter on the first line, RAISED, not dropped (the bug V
+             saw in Beuk's preview, and what a Blink reader of the EPUB would draw). WebKit 26.5 does the same with a
+             span, which it never met for the same @supports reason. Kindle Previewer 4.0.5 and WebKit draw the float.
+             One rule now, the float, in every engine. */
           S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + (t.dropDepth * 0.92) + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
           S + ".leadin { font-variant: small-caps; -webkit-font-variant: small-caps; letter-spacing: 0.045em; font-weight: 600; }",
           /* A link wears the text's own ink, underlined; in print it is
@@ -62807,7 +62809,7 @@
           const hits = [], bd = [];
           ebookRulesInUse(P).forEach((r) => r.decls.forEach((x) => {
             if ((x.p === "position" && /^(absolute|relative|fixed|sticky)\b/i.test(x.v)) || ((x.p === "column-count" || x.p === "columns" || x.p === "column-width") && !/^(auto|1|none)\b/i.test(x.v)))
-              (/(^|[^\w-])\.(bd-[\w-]+|ch-wrap|has-bd|has-backdrop)\b/.test(r.sel) ? bd : hits).push(ebookCssLine(r, x));
+              (/\.(bd-[\w-]+|ch-wrap|has-bd|has-backdrop)(?![\w-])/.test(r.sel) ? bd : hits).push(ebookCssLine(r, x));
           }));
           const bdDocs = P.docs.filter((d) => d.doc && Array.prototype.some.call(d.doc.getElementsByTagName("*"), (el) => /(^|\s)bd-layer(\s|$)/.test(el.getAttribute("class") || "")));
           if (hits.length) return { status: "fail", text: t("store.ebk.f.cssIn", { list: ebookWhere(hits, 4) }), fix: t("store.ebk.fix.beuk") };
