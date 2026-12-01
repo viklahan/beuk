@@ -166,7 +166,8 @@ describe('the KDP eBook rules are cited data on shared checks', () => {
       expect(typeof tests[L.test as string], L.id as string).toBe('function');
       expect(['block', 'warn', 'rec', 'ns'], L.id as string).toContain(L.sev);
       for (const q of L.rules) {
-        expect(q.id, L.id as string).toMatch(/^kdp-e-\d+$/);
+        // kdp-e-NN: store-research/kdp-ebook.md; meta-kdp-NN: store-research/listing-metadata.md (BEUK:titleflag)
+        expect(q.id, L.id as string).toMatch(/^(kdp-e|meta-kdp)-\d+$/);
         expect(src[q.src as string]?.url, L.id as string).toMatch(/^https:\/\/(kdp\.amazon\.com|kindlegen\.s3\.amazonaws\.com)\//);
         expect(String(q.quote).trim().length, L.id as string).toBeGreaterThan(10);
       }
