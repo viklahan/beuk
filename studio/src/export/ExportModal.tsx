@@ -427,6 +427,7 @@ function archiveWire(c: Closure, modal: HTMLElement): () => void {
   };
   on('btnArcEpub', async () => {
     if (jszipMissing()) return;
+    c.api.epubTitleFlag(); // 1.0's BEUK:titleflag: a blank or placeholder title is flagged, the build goes on
     const blob = (await exportResume(c.api.buildEpubBlob())) as Blob;
     return arc('epub', blob, c.api.platformFilename(), (c.getState() as unknown as { exportPlatform?: unknown }).exportPlatform);
   });

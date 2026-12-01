@@ -153,6 +153,7 @@
     "GET /aris/cards/:n": { "look": "not-a-page", "reason": "An Aris card picture." },
     "GET /aris": { "look": "help", "samples": [{ "path": "/aris", "status": 200 }], "reason": "Aris's one public page (only with ARIS_ENABLED), in Help's chrome with /aris/aris.css in its body." },
     "GET /aris/": { "look": "help", "samples": [{ "path": "/aris/", "status": 200 }], "reason": "As /aris." },
+    "GET /homeport": { "look": "not-a-page", "reason": "302 to /?home (the landing page; ?home keeps a signed-in writer there). The studio's Homeport button, as an address." },
     "GET /robots.txt": { "look": "not-a-page", "samples": [{ "path": "/robots.txt", "status": 200 }], "reason": "robots.txt." },
     "GET /sitemap.xml": { "look": "not-a-page", "samples": [{ "path": "/sitemap.xml", "status": 200 }], "reason": "sitemap.xml." },
     "GET /status": { "look": "help", "samples": [{ "path": "/status", "status": 200 }], "reason": "The public status page, in Help's chrome." },

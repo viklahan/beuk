@@ -64,8 +64,13 @@ function writeTo(config: Config): string {
   return config.supportName ? `write to ${esc(config.supportName)} at` : 'write to';
 }
 
+/** The studio's own wording (top.homeport / top.homeportAria); /homeport redirects to the landing page. */
+const HOMEPORT_LINK = `<p class="homeport-link"><a href="/homeport" aria-label="Homeport — Beuk’s home page">Homeport</a>: Beuk's home page</p>`;
+
 function supportBlock(config: Config): string {
-  if (!config.supportEmail) return '';
+  // No SUPPORT_EMAIL: no promise of a human. The section stays only for the Homeport link,
+  // so /help/#support still lands somewhere and the page claims nothing it cannot back.
+  if (!config.supportEmail) return `<section class="h-support" id="support" aria-label="Home">${HOMEPORT_LINK}</section>`;
   const email = esc(config.supportEmail);
   const promise = config.supportReplyPromise
     ? `<p>The promise: ${esc(config.supportReplyPromise)}. Email is the official support channel — it always reaches a human, even when everything else is quiet.</p>`
@@ -77,6 +82,7 @@ function supportBlock(config: Config): string {
       <p class="support-email"><a href="mailto:${email}">${email}</a></p>
       ${promise}
       <p class="muted small">It helps to say what you were doing, what you saw, and the BEUK- code if the page gave you one. Never attach your manuscript unless you mean to.</p>
+      ${HOMEPORT_LINK}
     </section>`;
 }
 
