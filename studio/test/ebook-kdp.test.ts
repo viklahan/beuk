@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { deflateSync, inflateSync } from 'node:zlib';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { importBook } from '../../src/book/editor/index';
@@ -49,6 +50,60 @@ const jpeg = (w: number, h: number, comps = 3, pad = 0) => {
 /** A PNG: signature and IHDR (colour type 2 = RGB, 6 = RGBA), then IEND. */
 const png = (w: number, h: number, colourType = 2) => b64([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...be32(13), 0x49, 0x48, 0x44, 0x52, ...be32(w), ...be32(h), 8, colourType, 0, 0, 0, 0, 0, 0, 0,
   ...be32(0), 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+/** A real w × h RGBA PNG (colour type 6), every pixel opaque except the ones at alpha `seeThrough` (index → alpha). */
+const CRC = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+const crc32 = (u: Buffer) => {
+  let c = 0xffffffff;
+  for (const x of u) c = CRC[(c ^ x) & 255]! ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+const chunk = (type: string, data: Buffer) => {
+  const td = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  return Buffer.concat([Buffer.from(be32(data.length)), td, Buffer.from(be32(crc32(td)))]);
+};
+const rgbaPng = (w: number, h: number, seeThrough: Record<number, number> = {}) => {
+  const raw: number[] = [];
+  for (let y = 0; y < h; y++) {
+    raw.push(0);
+    for (let x = 0; x < w; x++) raw.push(51, 102, 153, seeThrough[y * w + x] ?? 255);
+  }
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', Buffer.from([...be32(w), ...be32(h), 8, 6, 0, 0, 0])),
+    chunk('IDAT', deflateSync(Buffer.from(raw))), chunk('IEND', Buffer.alloc(0))]).toString('base64');
+};
+/** jsdom has no canvas: the page's pixel reader (EBOOK_PIXELS.decode) swapped for one that decodes these PNGs (filter 0,
+ *  RGBA), two rows a strip so the strip walk is exercised. Anything else does not decode, as a broken picture would not. */
+const pngPixels = (src: string, done: (px: { w: number; h: number; step: number; rows: (y: number, n: number) => ArrayLike<number> } | null) => void) => {
+  const buf = Buffer.from(src.replace(/^data:image\/png;base64,/, ''), 'base64');
+  const idat: Buffer[] = [];
+  let w = 0, h = 0, ct = -1;
+  for (let i = 8; i + 8 <= buf.length;) {
+    const len = buf.readUInt32BE(i), type = buf.toString('latin1', i + 4, i + 8);
+    if (type === 'IHDR') { w = buf.readUInt32BE(i + 8); h = buf.readUInt32BE(i + 12); ct = buf[i + 17]!; }
+    if (type === 'IDAT') idat.push(buf.subarray(i + 8, i + 8 + len));
+    i += 12 + len;
+  }
+  if (ct !== 6 || !idat.length) return done(null);
+  const raw = inflateSync(Buffer.concat(idat));
+  done({ w, h, step: 2, rows: (y, n) => {
+    const out: number[] = [];
+    for (let r = y; r < y + n; r++) out.push(...raw.subarray(r * (1 + 4 * w) + 1, (r + 1) * (1 + 4 * w)));
+    return out;
+  } });
+};
+function withPixels<T>(fn: () => T): T {
+  const px = c.api.EBOOK_PIXELS;
+  const keep = px.decode;
+  px.decode = pngPixels;
+  try {
+    return fn();
+  } finally {
+    px.decode = keep;
+  }
+}
 /** A GIF with `frames` image blocks. */
 const gif = (w: number, h: number, frames: number) => {
   const head = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, w & 255, w >> 8, h & 255, h >> 8, 0, 0, 0];
@@ -219,9 +274,31 @@ describe('each KDP check: a passing and a failing package give the right line an
     const first = p.files.find((f) => /^OEBPS\/Images\//.test(f.path))!.path;
     const one = (data: string) => ({ ...p, files: p.files.map((f) => (f.path === first ? { ...f, content: data } : f)) });
     expect(pick(look(p, 'picFormat'))).toEqual(S('pass', 'ns'));
-    expect(pick(look(one(png(1600, 2400, 6)), 'picFormat'))).toEqual(S('fail', 'ns'));
+    // transparency is read from the pixels: an RGBA PNG with every pixel opaque passes; one see-through pixel fails
+    withPixels(() => {
+      expect(pick(look(one(rgbaPng(4, 5)), 'picFormat'))).toEqual(S('pass', 'ns'));
+      const clear = look(one(rgbaPng(4, 5, { 17: 0 })), 'picFormat');
+      expect(pick(clear)).toEqual(S('fail', 'ns'));
+      expect(clear.evidence).toContain(t('store.ebk.why.alpha'));
+      expect(pick(look(one(rgbaPng(4, 5, { 3: 254 })), 'picFormat'))).toEqual(S('fail', 'ns'));
+      // a PNG whose pixels can't be read is not checked, never passed
+      const unread = look(one(png(1600, 2400, 6)), 'picFormat');
+      expect(pick(unread)).toEqual(S('nc', 'ns'));
+      expect(unread.evidence).toContain(t('store.ebk.f.alphaUnread', { list: '' }).split(':')[0]!);
+    });
+    // decoded once per picture: the reader is not asked again for the same picture
+    let asked = 0;
+    withPixels(() => {
+      const px = c.api.EBOOK_PIXELS, inner = px.decode;
+      px.decode = (s, d) => { asked++; inner(s, d); };
+      const q = one(rgbaPng(6, 3));
+      look(q, 'picFormat');
+      look(q, 'picFormat');
+    });
+    expect(asked).toBe(1);
+    // an RGB PNG's header allows no transparency: nothing to decode
+    expect(pick(look(one(png(1600, 2400, 2)), 'picFormat'))).toEqual(S('pass', 'ns'));
     expect(pick(look(one(gif(1600, 2400, 2)), 'picFormat'))).toEqual(S('fail', 'ns'));
-    expect(look(one(png(1600, 2400, 6)), 'picFormat').evidence).toContain(t('store.ebk.why.alpha'));
     expect(pick(look(p, 'picData'))).toEqual(S('pass', 'ns'));
     expect(pick(look(edit(p, chapter(p), (s) => s.replace('</body>', '<p><img src="data:image/png;base64,' + png(4, 4) + '" alt="x"/></p></body>')), 'picData'))).toEqual(S('fail', 'ns'));
     expect(pick(look(p, 'picColour'))).toEqual(S('pass', 'ns'));
@@ -231,6 +308,15 @@ describe('each KDP check: a passing and a failing package give the right line an
     // a full-page plate under 72 ppi fails the conversion: KDP's full page is 1200 × 1800 px at 300 ppi (4 × 6 in)
     expect(pick(look(p, 'picRes'))).toEqual(S('pass', 'block'));
     expect(pick(look(pictures(pkg(SALT), jpeg(200, 300)), 'picRes'))).toEqual(S('fail', 'block'));
+    // a picture that is not a full page shows at a size Beuk can't know: a warning that never decides, sent to Previewer
+    const inline = { ...edit(p, 'OEBPS/package.opf', (s) => s.replace('</manifest>', '<item id="x-small" href="Images/x-small.jpg" media-type="image/jpeg"/></manifest>')) };
+    inline.files = [...inline.files, { path: 'OEBPS/Images/x-small.jpg', content: jpeg(200, 300), binary: true } as EpubFile];
+    const small = look(inline, 'picRes');
+    expect(pick(small)).toEqual(S('warn', 'block'));
+    expect(small.decides).toBe(true);
+    expect(small.evidence).toContain('x-small.jpg (200 × 300 px)');
+    expect(small.evidence).toContain('Kindle Previewer');
+    expect(audit(inline, { cover: COVER }).must).toBe(0);
     expect(pick(look(p, 'picFull'))).toEqual(S('pass', 'ns'));
     const full = look(pictures(pkg(SALT), jpeg(800, 1200)), 'picFull');
     expect(pick(full)).toEqual(S('warn', 'ns'));
@@ -267,10 +353,11 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect(pick(look(salt, 'tocSeparate'))).toEqual(S('warn', 'rec'));
     // hidden parts of the contents page: CSS display: none fails; the landmarks list's HTML hidden attribute is a warning
     expect(pick(look(lantern, 'tocHidden'))).toEqual(S('pass', 'ns'));
-    const attr = look(salt, 'tocHidden');
+    const attr = line(audit(salt), 'tocHidden');
     expect(pick(attr)).toEqual(S('warn', 'ns'));
-    expect(attr.decides).toBe(false);
-    expect(pick(look(edit(lantern, 'OEBPS/Text/toc.xhtml', (s) => s.replace('<h1 class="toc-title">', '<h1 class="toc-title" style="display: none">')), 'tocHidden'))).toEqual(S('fail', 'ns'));
+    expect([attr.decides, attr.confirm, attr.note]).toEqual([false, true, t('store.ebk.note.hidden')]);
+    const css = line(audit(edit(lantern, 'OEBPS/Text/toc.xhtml', (s) => s.replace('<h1 class="toc-title">', '<h1 class="toc-title" style="display: none">'))), 'tocHidden');
+    expect([css.status, css.sev, css.decides, css.confirm]).toEqual(['fail', 'ns', true, false]);
     // CONFIRM kdp-e-72: "Name it toc.html or toc.xhtml"; Beuk's is nav.xhtml — a warning, never a fail
     const nav = look(salt, 'navName');
     expect(pick(nav)).toEqual(S('warn', 'ns'));
@@ -281,10 +368,11 @@ describe('each KDP check: a passing and a failing package give the right line an
     const p = pkg(SALT);
     const ch = chapter(p);
     // Beuk's own body line-height and font-size: 100% — a cited warning until V's upload test (the slice's instruction)
-    const body = look(p, 'bodyDefaults');
+    // CONFIRM: Beuk isn't sure KPG 11.3.2 covers its own stylesheet's body rule; V is confirming
+    const body = line(audit(p), 'bodyDefaults');
     expect(pick(body)).toEqual(S('warn', 'ns'));
     expect(body.evidence).toMatch(/body \{ line-height: /);
-    expect(body.decides).toBe(false);
+    expect([body.decides, body.confirm, body.note]).toEqual([false, true, t('store.ebk.note.beuk')]);
     expect(pick(look(edit(p, 'OEBPS/Styles/blitz.css', (s) => s.replace(/font-size: 100%; line-height: [\d.]+; /, '')), 'bodyDefaults'))).toEqual(S('pass', 'ns'));
     expect(pick(look(p, 'bodyColour'))).toEqual(S('pass', 'rec'));
     expect(pick(look(addCss(p, 'body { color: #333333; }'), 'bodyColour'))).toEqual(S('warn', 'rec'));
@@ -300,8 +388,9 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect(pick(look(addCss(p, 'p { text-indent: -2em; }'), 'negative'))).toEqual(S('fail', 'ns'));
     // position: Beuk's chapter backdrop (Lantern Coast) is a warning — KPG names position used for alignment
     expect(pick(look(p, 'position'))).toEqual(S('pass', 'ns'));
-    const pos = look(pkg(LANTERN), 'position');
+    const pos = line(audit(pkg(LANTERN)), 'position');
     expect(pick(pos)).toEqual(S('warn', 'ns'));
+    expect([pos.decides, pos.confirm, pos.note]).toEqual([false, true, t('store.ebk.note.position')]);
     expect(pos.evidence).toContain('.bd-layer { position: absolute }');
     expect(pick(look(p, 'gradient'))).toEqual(S('pass', 'ns'));
     expect(pick(look(addCss(p, '.chapter-title { background-image: linear-gradient(red, blue); }'), 'gradient'))).toEqual(S('fail', 'ns'));
@@ -432,7 +521,10 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     const a = audit(edit(p, chapter(p), (s) => s.replace('</body>', '<p><a href="https://books.apple.com/book/id1">Apple Books</a></p></body>')), CTX);
     expect(line(a, 'storeLinks').status).toBe('fail');
     expect(a.verdict).toBe('notReady');
-    expect(exportRun((cc) => cc.api.ebookVerdict([{ sev: 'rec', status: 'warn' }, { sev: 'warn', status: 'warn' }, { sev: 'rec', status: 'nc' }], true).verdict)).toBe('ready');
+    // the real rows, every must passing and every warning and recommendation line not passing: still Ready once ticked
+    const soft = a.rows.map((r) => ({ ...r, status: r.sev === 'rec' || r.sev === 'warn' ? (r.sev === 'rec' ? 'nc' : 'warn') : 'pass' }) as EbookRow);
+    expect(soft.some((r) => r.status !== 'pass')).toBe(true);
+    expect(exportRun((cc) => cc.api.ebookVerdict(soft, true).verdict)).toBe('ready');
   });
 
   it('a CONFIRM rule never hard-fails: each one is a warning at worst and never decides the verdict', () => {
@@ -440,7 +532,9 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     const worst = edit(pictures(p, jpeg(800, 1200, 4)), 'OEBPS/package.opf', (s) => s);
     const a = audit(worst, { cover: { data: jpeg(1600, 2560, 3, 5_200_000), mediaType: 'image/jpeg', ext: 'jpg' } });
     const confirm = (c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap === 'confirm').map((L) => L.id as string);
-    expect(confirm.sort()).toEqual(['coverBytes', 'coverPage', 'navName', 'picColour', 'picFull']);
+    expect(confirm.sort()).toEqual(['bodyDefaults', 'coverBytes', 'coverPage', 'navName', 'picColour', 'picFull', 'position']);
+    // there is no other cap: every line's cap is CONFIRM or none
+    expect((c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap && L.cap !== 'confirm').map((L) => L.id)).toEqual([]);
     for (const id of confirm) {
       const r = line(a, id);
       expect(r.status, id).not.toBe('fail');
@@ -448,6 +542,16 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     }
     expect(['coverBytes', 'navName', 'picColour', 'picFull'].map((id) => line(a, id).status)).toEqual(['warn', 'warn', 'warn', 'warn']);
     expect(line(a, 'navName').note).toBe(t('store.ebk.note.confirm'));
+  });
+
+  it('no silent caps: on real books, every "will block" or "not stated" line that does not decide is CONFIRM, and says why when it is not a pass', () => {
+    for (const a of [audit(clean(), CTX), audit(pkg(LANTERN)), audit(pkg(SALT), { cover: null })]) {
+      for (const r of a.rows) {
+        if (r.sev !== 'block' && r.sev !== 'ns') continue;
+        expect(r.decides, r.id).toBe(!r.confirm);
+        if (r.confirm && r.status !== 'pass' && r.status !== 'na') expect(r.note, r.id).toMatch(/\S/);
+      }
+    }
   });
 });
 
@@ -482,6 +586,8 @@ describe('the eBook report in the store dialog', () => {
       expect(card.querySelectorAll('[data-st-tell]').length).toBe((c.api.EBOOK_RULES.kdp!.tell as unknown[]).length);
       // the tick, from the card's own button
       exportRun(() => (kp.querySelector('[data-st-act]') as HTMLButtonElement).click());
+      // the tick redraws from the package on screen: the same rows, not a new build
+      expect(exportRun((cc) => (cc.api.storeUi.lastEbook as EbookAudit[])[0]!.rows)).toBe(a.rows);
       const kp2 = box.querySelector('[data-st-id="previewer"]')!;
       expect(kp2.getAttribute('data-st-status')).toBe('pass');
       expect(kp2.querySelector('[data-st-act]')!.textContent).toBe(t('store.ebk.kpUndo'));

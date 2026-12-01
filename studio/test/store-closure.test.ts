@@ -39,7 +39,7 @@ export const WAVE5D = {
   // store publishing checks, slice 1 (BEUK:ebookcheck): the eBook report is 1.0's too — its cited rules, shared checks,
   // verdict, Kindle Previewer fingerprint and report
   ebook: ['EBOOK_MB', 'EBOOK_STORE_IDS', 'EBOOK_RULES', 'EBOOK_TESTS', 'ebookPackage', 'ebookImageFacts', 'ebookContext', 'ebookAudit', 'ebookAuditFiles', 'ebookVerdict',
-    'ebookVerdictText', 'ebookSig', 'ebookRowHtml', 'ebookCardHtml', 'renderEbookReport'],
+    'ebookVerdictText', 'ebookSig', 'ebookRowHtml', 'ebookCardHtml', 'renderEbookReport', 'ebookAttested', 'ebookPngAlpha', 'EBOOK_PIXELS'],
   // what the audit reads of print that the main closure did not lift before (print's module has its own copy)
   print: ['printPlacements', 'imagePixelSize', 'printEdgeSections', 'printNotesAtFoot', 'preflightJumpTo'],
 };

@@ -218,7 +218,7 @@ export const EXTRA_ROOTS = [
   // (ebookVerdict), the Kindle Previewer fingerprint (ebookSig) and the report (renderEbookReport, reached from
   // renderStoreReport's eBook mode)
   'EBOOK_RULES', 'EBOOK_STORE_IDS', 'EBOOK_TESTS', 'ebookAudit', 'ebookAuditFiles', 'ebookContext', 'ebookVerdict', 'ebookVerdictText', 'ebookSig',
-  'ebookImageFacts', 'ebookPackage', 'ebookCardHtml', 'renderEbookReport',
+  'ebookImageFacts', 'ebookPackage', 'ebookCardHtml', 'renderEbookReport', 'ebookAttested', 'ebookPngAlpha', 'EBOOK_PIXELS',
   // (already lifted for the audit: named so the tests run 1.0's own store self-checks, studio/test/store-selfchecks.test.ts)
   'printPlacements', 'printEdgeSections', 'sectionLabel',
   // wave 6 (G1, G2): the import, 1.0's own (BEUK:onereader) — the one reader of every file (readImportFile: DOCX through

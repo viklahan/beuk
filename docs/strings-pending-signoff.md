@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 190 keys, section 18, numbered after section 17; it may renumber when another branch's section merges first). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 18, numbered after section 17; it may renumber when another branch's section merges first). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -7109,7 +7109,7 @@ Points worth a look:
 - **ja** 日本語: `ルーラーのハンドルをドラッグするか、選択して矢印キーを使うと、その余白を設定できます。余白はカスタムに切り替わります。`
 - **zh-Hans** 简体中文: `拖动标尺上的手柄，或选中后使用方向键，即可设置该边距。边距会切换为自定义。`
 
-## 18. Store-ready? for eBooks: Amazon KDP (190 keys, 2026-11-30)
+## 18. Store-ready? for eBooks: Amazon KDP (192 keys, 2026-11-30)
 
 Store publishing checks, slice 1 (`client/index.html` `BEUK:ebookcheck`): the Print / eBook switch at the top of the
 Store-ready? dialog, the KDP eBook verdict, the severity words, every check's name and findings, the Kindle Previewer
@@ -7637,57 +7637,57 @@ Points worth a look:
 
 ### `store.ebk.note.beuk`
 
-- **en** (source, Claude's): Beuk's own stylesheet does this, in every Beuk eBook. Whether Kindle's conversion flags it hasn't been tested yet, so Beuk shows it as a warning for now.
-- **es** Español: `Esto lo hace la hoja de estilos de Beuk, en todos los libros electrónicos de Beuk. Aún no se ha probado si la conversión de Kindle lo señala, así que de momento Beuk lo muestra como aviso.`
-- **fr** Français: `C’est la feuille de style de Beuk qui fait cela, dans chaque livre numérique Beuk. On n’a pas encore testé si la conversion Kindle le signale ; Beuk l’affiche donc comme avertissement pour l’instant.`
-- **de** Deutsch: `Das macht Beuks eigenes Stylesheet, in jedem E-Book von Beuk. Ob Kindles Konvertierung es meldet, ist noch nicht getestet; deshalb zeigt Beuk es vorerst als Warnung.`
-- **it** Italiano: `Lo fa il foglio di stile di Beuk, in ogni eBook di Beuk. Non si è ancora verificato se la conversione Kindle lo segnala, quindi per ora Beuk lo mostra come avviso.`
-- **pt** Português: `É a folha de estilos do Beuk que faz isto, em todos os livros eletrónicos do Beuk. Ainda não se testou se a conversão do Kindle o assinala, por isso o Beuk mostra-o como aviso por agora.`
-- **nl** Nederlands: `Beuks eigen stylesheet doet dit, in elk e-book van Beuk. Of Kindles conversie het meldt, is nog niet getest, dus toont Beuk het voorlopig als waarschuwing.`
-- **pl** Polski: `Robi to własny arkusz stylów Beuka, w każdym e-booku z Beuka. Nie sprawdzono jeszcze, czy konwersja Kindle to zgłasza, więc na razie Beuk pokazuje to jako ostrzeżenie.`
-- **ru** Русский: `Это делает собственная таблица стилей Beuk, в каждой электронной книге Beuk. Отмечает ли это конвертация Kindle, ещё не проверено, поэтому пока Beuk показывает это как предупреждение.`
-- **tr** Türkçe: `Bunu Beuk'un kendi stil sayfası yapıyor, her Beuk e-kitabında. Kindle dönüştürmesinin bunu işaretleyip işaretlemediği henüz denenmedi; bu yüzden Beuk şimdilik uyarı olarak gösterir.`
-- **ar** العربية: `هذا من صنع ورقة أنماط Beuk نفسها، في كل كتاب إلكتروني من Beuk. لم يُختبر بعد إن كان تحويل Kindle يُنبّه إليه، لذا يعرضه Beuk تحذيرًا في الوقت الحالي.`
-- **hi** हिन्दी: `यह Beuk की अपनी स्टाइलशीट करती है, हर Beuk ई-बुक में। Kindle का कन्वर्ज़न इसे पकड़ता है या नहीं, यह अभी परखा नहीं गया, इसलिए अभी Beuk इसे चेतावनी दिखाता है।`
-- **mr** मराठी: `हे Beuk ची स्वतःची स्टाइलशीट करते, प्रत्येक Beuk ई-बुकमध्ये. Kindle चे रूपांतर हे पकडते का हे अजून तपासलेले नाही, म्हणून सध्या Beuk हे इशारा म्हणून दाखवतो.`
-- **ja** 日本語: `これは Beuk 自身のスタイルシートによるもので、Beuk のすべての電子書籍に当てはまります。Kindle の変換で指摘されるかはまだ試していないため、当面は注意として表示します。`
-- **zh-Hans** 简体中文: `这是 Beuk 自己的样式表所致，每本 Beuk 电子书都如此。Kindle 的转换是否会标出这一点尚未测试，因此 Beuk 暂时将其显示为提醒。`
+- **en** (source, Claude's): Beuk's own stylesheet does this, in every Beuk eBook. Beuk isn't sure KDP's body-text rule covers this use and is confirming it; until then it's a warning and doesn't decide whether the book is ready.
+- **es** Español: `Lo hace la propia hoja de estilos de Beuk, en cada libro electrónico de Beuk. Beuk no está seguro de que la regla de KDP sobre el texto principal cubra este uso y lo está confirmando; hasta entonces es un aviso y no decide si el libro está listo.`
+- **fr** Français: `C’est la feuille de style de Beuk qui fait cela, dans chaque livre numérique Beuk. Beuk n’est pas sûr que la règle de KDP sur le texte courant couvre cet usage et le fait confirmer ; d’ici là, c’est un avertissement qui ne décide pas si le livre est prêt.`
+- **de** Deutsch: `Das macht Beuks eigenes Stylesheet, in jedem Beuk-E-Book. Beuk ist nicht sicher, ob die KDP-Regel zum Fließtext diesen Gebrauch erfasst, und lässt es klären; bis dahin ist es eine Warnung und entscheidet nicht, ob das Buch bereit ist.`
+- **it** Italiano: `Lo fa il foglio di stile di Beuk, in ogni eBook di Beuk. Beuk non è sicuro che la regola di KDP sul testo principale copra questo uso e lo sta verificando; fino ad allora è un avviso e non decide se il libro è pronto.`
+- **pt** Português: `É a própria folha de estilos do Beuk que faz isto, em cada livro eletrónico do Beuk. O Beuk não tem a certeza de que a regra da KDP sobre o texto principal abranja este uso e está a confirmá-lo; até lá é um aviso e não decide se o livro está pronto.`
+- **nl** Nederlands: `Beuks eigen stylesheet doet dit, in elk Beuk-e-book. Beuk weet niet zeker of de KDP-regel voor de lopende tekst dit gebruik dekt en laat het bevestigen; tot dan is het een waarschuwing en beslist het niet of het boek klaar is.`
+- **pl** Polski: `Robi to własny arkusz stylów Beuk, w każdym e-booku Beuk. Beuk nie ma pewności, czy reguła KDP dotycząca tekstu głównego obejmuje takie użycie, i to potwierdza; do tego czasu to ostrzeżenie, które nie rozstrzyga, czy książka jest gotowa.`
+- **ru** Русский: `Так делает собственная таблица стилей Beuk, в каждой электронной книге Beuk. Beuk не уверен, что правило KDP об основном тексте распространяется на такое использование, и уточняет это; до тех пор это предупреждение, и оно не решает, готова ли книга.`
+- **tr** Türkçe: `Bunu Beuk'un kendi stil sayfası yapar, her Beuk e-kitabında. Beuk, KDP'nin gövde metni kuralının bu kullanımı kapsayıp kapsamadığından emin değil ve bunu doğruluyor; o zamana kadar bu bir uyarıdır ve kitabın hazır olup olmadığına karar vermez.`
+- **ar** العربية: `تفعل هذا ورقة أنماط Beuk نفسها، في كل كتاب إلكتروني من Beuk. لا يتأكد Beuk من أن قاعدة KDP الخاصة بنص المتن تشمل هذا الاستخدام، وهو يتحقق من ذلك؛ وحتى ذلك الحين يبقى تحذيرًا ولا يقرر ما إذا كان الكتاب جاهزًا.`
+- **hi** हिन्दी: `यह Beuk की अपनी स्टाइलशीट करती है, हर Beuk ई-बुक में। Beuk को पक्का नहीं है कि मुख्य पाठ के बारे में KDP का नियम इस उपयोग पर लागू होता है, और वह इसकी पुष्टि कर रहा है; तब तक यह एक चेतावनी है और यह तय नहीं करती कि किताब तैयार है या नहीं।`
+- **mr** मराठी: `हे Beuk ची स्वतःची स्टाइलशीट करते, प्रत्येक Beuk ई-बुकमध्ये. मुख्य मजकुराबद्दलचा KDP चा नियम या वापराला लागू होतो की नाही याची Beuk ला खात्री नाही, आणि तो याची खात्री करत आहे; तोपर्यंत ही एक सूचना आहे आणि पुस्तक तयार आहे की नाही हे ती ठरवत नाही.`
+- **ja** 日本語: `これは Beuk 自身のスタイルシートが、すべての Beuk 電子書籍で行っています。本文についての KDP のルールがこの使い方に当てはまるか Beuk は確信がなく、確認中です。それまでは警告で、本の準備ができているかの判定には使いません。`
+- **zh-Hans** 简体中文: `这是 Beuk 自己的样式表所做的，在每本 Beuk 电子书中都是如此。Beuk 不确定 KDP 关于正文的规则是否涵盖这种用法，正在确认；在此之前它只是警告，不决定书是否已准备好。`
 
 ### `store.ebk.note.hidden`
 
-- **en** (source, Claude's): KDP names display: none and hidden values. Beuk hides its list of landmarks with the HTML hidden attribute, which hides it the same way; KDP doesn't say whether that counts, so Beuk shows it as a warning.
-- **es** Español: `KDP menciona los valores display: none y hidden. Beuk oculta su lista de puntos de referencia con el atributo HTML hidden, que la oculta igual; KDP no dice si eso cuenta, así que Beuk lo muestra como aviso.`
-- **fr** Français: `KDP cite les valeurs display: none et hidden. Beuk masque sa liste de repères avec l’attribut HTML hidden, qui la masque de la même façon ; KDP ne dit pas si cela compte, donc Beuk l’affiche comme avertissement.`
-- **de** Deutsch: `KDP nennt die Werte display: none und hidden. Beuk blendet seine Liste der Orientierungspunkte mit dem HTML-Attribut hidden aus, das sie genauso verbirgt; KDP sagt nicht, ob das zählt, deshalb zeigt Beuk es als Warnung.`
-- **it** Italiano: `KDP cita i valori display: none e hidden. Beuk nasconde il suo elenco dei punti di riferimento con l'attributo HTML hidden, che lo nasconde allo stesso modo; KDP non dice se conta, quindi Beuk lo mostra come avviso.`
-- **pt** Português: `A KDP refere os valores display: none e hidden. O Beuk oculta a sua lista de pontos de referência com o atributo HTML hidden, que a oculta da mesma forma; a KDP não diz se isso conta, por isso o Beuk mostra-o como aviso.`
-- **nl** Nederlands: `KDP noemt de waarden display: none en hidden. Beuk verbergt zijn lijst met oriëntatiepunten met het HTML-attribuut hidden, dat hem op dezelfde manier verbergt; KDP zegt niet of dat telt, dus toont Beuk het als waarschuwing.`
-- **pl** Polski: `KDP wymienia wartości display: none i hidden. Beuk ukrywa swoją listę punktów orientacyjnych atrybutem HTML hidden, który ukrywa ją tak samo; KDP nie mówi, czy to się liczy, więc Beuk pokazuje to jako ostrzeżenie.`
-- **ru** Русский: `KDP называет значения display: none и hidden. Beuk скрывает свой список ориентиров атрибутом HTML hidden, который скрывает его так же; KDP не говорит, считается ли это, поэтому Beuk показывает это как предупреждение.`
-- **tr** Türkçe: `KDP display: none ve hidden değerlerini anıyor. Beuk yer imleri listesini HTML hidden özniteliğiyle gizliyor, bu da onu aynı şekilde gizler; KDP bunun sayılıp sayılmadığını söylemiyor, bu yüzden Beuk uyarı olarak gösterir.`
-- **ar** العربية: `تذكر KDP القيمتين display: none وhidden. يُخفي Beuk قائمة المعالم بالسمة HTML hidden التي تخفيها بالطريقة نفسها؛ ولا تقول KDP إن كان ذلك يُحتسب، لذا يعرضه Beuk تحذيرًا.`
-- **hi** हिन्दी: `KDP display: none और hidden मानों का नाम लेता है। Beuk अपनी लैंडमार्क सूची HTML के hidden एट्रिब्यूट से छिपाता है, जो उसे उसी तरह छिपाता है; KDP यह नहीं बताता कि यह गिना जाता है या नहीं, इसलिए Beuk इसे चेतावनी दिखाता है।`
-- **mr** मराठी: `KDP display: none आणि hidden या मूल्यांचा उल्लेख करते. Beuk आपली लँडमार्क यादी HTML च्या hidden ॲट्रिब्यूटने लपवतो, जे तिला तशाच प्रकारे लपवते; हे मोजले जाते का हे KDP सांगत नाही, म्हणून Beuk हे इशारा म्हणून दाखवतो.`
-- **ja** 日本語: `KDP は display: none と hidden の値を挙げています。Beuk はランドマークの一覧を HTML の hidden 属性で隠しており、同じように非表示になります。それが該当するかを KDP は示していないため、Beuk は注意として表示します。`
-- **zh-Hans** 简体中文: `KDP 提到 display: none 和 hidden 值。Beuk 用 HTML 的 hidden 属性隐藏了它的地标列表，效果相同；KDP 没有说明这是否算在内，因此 Beuk 将其显示为提醒。`
+- **en** (source, Claude's): Beuk hides its list of landmarks with the HTML hidden attribute. KDP names display: none and hidden values; Beuk isn't sure the rule covers this use and is confirming it; until then it's a warning and doesn't decide whether the book is ready.
+- **es** Español: `Beuk oculta su lista de puntos de referencia con el atributo HTML hidden. KDP menciona los valores display: none y hidden; Beuk no está seguro de que la regla cubra este uso y lo está confirmando; hasta entonces es un aviso y no decide si el libro está listo.`
+- **fr** Français: `Beuk masque sa liste de repères avec l’attribut HTML hidden. KDP cite les valeurs display: none et hidden ; Beuk n’est pas sûr que la règle couvre cet usage et le fait confirmer ; d’ici là, c’est un avertissement qui ne décide pas si le livre est prêt.`
+- **de** Deutsch: `Beuk verbirgt seine Liste der Orientierungspunkte mit dem HTML-Attribut hidden. KDP nennt die Werte display: none und hidden; Beuk ist nicht sicher, ob die Regel diesen Gebrauch erfasst, und lässt es klären; bis dahin ist es eine Warnung und entscheidet nicht, ob das Buch bereit ist.`
+- **it** Italiano: `Beuk nasconde il suo elenco dei punti di riferimento con l'attributo HTML hidden. KDP cita i valori display: none e hidden; Beuk non è sicuro che la regola copra questo uso e lo sta verificando; fino ad allora è un avviso e non decide se il libro è pronto.`
+- **pt** Português: `O Beuk esconde a sua lista de pontos de referência com o atributo HTML hidden. A KDP refere os valores display: none e hidden; o Beuk não tem a certeza de que a regra abranja este uso e está a confirmá-lo; até lá é um aviso e não decide se o livro está pronto.`
+- **nl** Nederlands: `Beuk verbergt zijn lijst met oriëntatiepunten met het HTML-attribuut hidden. KDP noemt de waarden display: none en hidden; Beuk weet niet zeker of de regel dit gebruik dekt en laat het bevestigen; tot dan is het een waarschuwing en beslist het niet of het boek klaar is.`
+- **pl** Polski: `Beuk ukrywa swoją listę punktów orientacyjnych atrybutem HTML hidden. KDP wymienia wartości display: none i hidden; Beuk nie ma pewności, czy reguła obejmuje takie użycie, i to potwierdza; do tego czasu to ostrzeżenie, które nie rozstrzyga, czy książka jest gotowa.`
+- **ru** Русский: `Beuk скрывает свой список ориентиров HTML-атрибутом hidden. KDP называет значения display: none и hidden; Beuk не уверен, что правило распространяется на такое использование, и уточняет это; до тех пор это предупреждение, и оно не решает, готова ли книга.`
+- **tr** Türkçe: `Beuk, yer işaretleri listesini HTML hidden özniteliğiyle gizler. KDP display: none ve hidden değerlerini anar; Beuk, kuralın bu kullanımı kapsayıp kapsamadığından emin değil ve bunu doğruluyor; o zamana kadar bu bir uyarıdır ve kitabın hazır olup olmadığına karar vermez.`
+- **ar** العربية: `يُخفي Beuk قائمة المعالم بسمة HTML hidden. تذكر KDP القيمتين display: none وhidden؛ لا يتأكد Beuk من أن القاعدة تشمل هذا الاستخدام، وهو يتحقق من ذلك؛ وحتى ذلك الحين يبقى تحذيرًا ولا يقرر ما إذا كان الكتاب جاهزًا.`
+- **hi** हिन्दी: `Beuk अपनी लैंडमार्क सूची को HTML के hidden एट्रिब्यूट से छिपाता है। KDP display: none और hidden मानों का नाम लेता है; Beuk को पक्का नहीं है कि यह नियम इस उपयोग पर लागू होता है, और वह इसकी पुष्टि कर रहा है; तब तक यह एक चेतावनी है और यह तय नहीं करती कि किताब तैयार है या नहीं।`
+- **mr** मराठी: `Beuk आपली लँडमार्क यादी HTML च्या hidden ॲट्रिब्यूटने लपवते. KDP display: none आणि hidden या मूल्यांचा उल्लेख करते; हा नियम या वापराला लागू होतो की नाही याची Beuk ला खात्री नाही, आणि तो याची खात्री करत आहे; तोपर्यंत ही एक सूचना आहे आणि पुस्तक तयार आहे की नाही हे ती ठरवत नाही.`
+- **ja** 日本語: `Beuk はランドマークの一覧を HTML の hidden 属性で隠しています。KDP は display: none と hidden の値を挙げています。このルールがこの使い方に当てはまるか Beuk は確信がなく、確認中です。それまでは警告で、本の準備ができているかの判定には使いません。`
+- **zh-Hans** 简体中文: `Beuk 用 HTML 的 hidden 属性隐藏其地标列表。KDP 提到了 display: none 和 hidden 值；Beuk 不确定该规则是否涵盖这种用法，正在确认；在此之前它只是警告，不决定书是否已准备好。`
 
 ### `store.ebk.note.position`
 
-- **en** (source, Claude's): KDP names position used for alignment. Beuk uses it to lay a chapter's backdrop picture behind its opening; KDP doesn't say whether that counts, so Beuk shows it as a warning.
-- **es** Español: `KDP menciona position usado para alinear. Beuk lo usa para poner la imagen de fondo de un capítulo detrás de su apertura; KDP no dice si eso cuenta, así que Beuk lo muestra como aviso.`
-- **fr** Français: `KDP cite position utilisé pour l’alignement. Beuk l’utilise pour placer l’image de fond d’un chapitre derrière son ouverture ; KDP ne dit pas si cela compte, donc Beuk l’affiche comme avertissement.`
-- **de** Deutsch: `KDP nennt position zur Ausrichtung. Beuk nutzt es, um das Hintergrundbild eines Kapitels hinter seinen Anfang zu legen; KDP sagt nicht, ob das zählt, deshalb zeigt Beuk es als Warnung.`
-- **it** Italiano: `KDP cita position usato per l'allineamento. Beuk lo usa per mettere l'immagine di sfondo di un capitolo dietro la sua apertura; KDP non dice se conta, quindi Beuk lo mostra come avviso.`
-- **pt** Português: `A KDP refere position usado para alinhar. O Beuk usa-o para pôr a imagem de fundo de um capítulo atrás da sua abertura; a KDP não diz se isso conta, por isso o Beuk mostra-o como aviso.`
-- **nl** Nederlands: `KDP noemt position voor uitlijning. Beuk gebruikt het om de achtergrondafbeelding van een hoofdstuk achter het begin te leggen; KDP zegt niet of dat telt, dus toont Beuk het als waarschuwing.`
-- **pl** Polski: `KDP wymienia position używane do wyrównania. Beuk używa go, by umieścić obraz tła rozdziału za jego początkiem; KDP nie mówi, czy to się liczy, więc Beuk pokazuje to jako ostrzeżenie.`
-- **ru** Русский: `KDP называет position для выравнивания. Beuk использует его, чтобы положить фоновую картинку главы под её начало; KDP не говорит, считается ли это, поэтому Beuk показывает это как предупреждение.`
-- **tr** Türkçe: `KDP hizalama için kullanılan position'ı anıyor. Beuk bunu bir bölümün arka plan resmini açılışının arkasına yerleştirmek için kullanıyor; KDP bunun sayılıp sayılmadığını söylemiyor, bu yüzden Beuk uyarı olarak gösterir.`
-- **ar** العربية: `تذكر KDP الخاصية position المستعملة للمحاذاة. يستعملها Beuk لوضع صورة خلفية الفصل وراء افتتاحيته؛ ولا تقول KDP إن كان ذلك يُحتسب، لذا يعرضه Beuk تحذيرًا.`
-- **hi** हिन्दी: `KDP अलाइनमेंट के लिए position के इस्तेमाल का नाम लेता है। Beuk इसे अध्याय की पृष्ठभूमि तस्वीर को उसकी शुरुआत के पीछे रखने में इस्तेमाल करता है; KDP यह नहीं बताता कि यह गिना जाता है या नहीं, इसलिए Beuk इसे चेतावनी दिखाता है।`
-- **mr** मराठी: `KDP मांडणी जुळवण्यासाठी वापरलेल्या position चा उल्लेख करते. Beuk ते प्रकरणाचे पार्श्वभूमी चित्र त्याच्या सुरुवातीच्या मागे ठेवण्यासाठी वापरतो; हे मोजले जाते का हे KDP सांगत नाही, म्हणून Beuk हे इशारा म्हणून दाखवतो.`
-- **ja** 日本語: `KDP は配置のための position の使用を挙げています。Beuk は章の背景画像を章の冒頭の後ろに敷くために使っています。それが該当するかを KDP は示していないため、Beuk は注意として表示します。`
-- **zh-Hans** 简体中文: `KDP 提到用于对齐的 position。Beuk 用它把章节的背景图放在章节开头的后面；KDP 没有说明这是否算在内，因此 Beuk 将其显示为提醒。`
+- **en** (source, Claude's): Beuk uses position to lay a chapter's backdrop picture behind its opening, not for alignment. Beuk isn't sure KDP's rule covers this use and is confirming it; until then it's a warning and doesn't decide whether the book is ready.
+- **es** Español: `Beuk usa position para poner la imagen de fondo de un capítulo detrás de su apertura, no para alinear. Beuk no está seguro de que la regla de KDP cubra este uso y lo está confirmando; hasta entonces es un aviso y no decide si el libro está listo.`
+- **fr** Français: `Beuk utilise position pour placer l’image de fond d’un chapitre derrière son ouverture, pas pour l’alignement. Beuk n’est pas sûr que la règle de KDP couvre cet usage et le fait confirmer ; d’ici là, c’est un avertissement qui ne décide pas si le livre est prêt.`
+- **de** Deutsch: `Beuk nutzt position, um das Hintergrundbild eines Kapitels hinter seinen Anfang zu legen, nicht zur Ausrichtung. Beuk ist nicht sicher, ob die KDP-Regel diesen Gebrauch erfasst, und lässt es klären; bis dahin ist es eine Warnung und entscheidet nicht, ob das Buch bereit ist.`
+- **it** Italiano: `Beuk usa position per mettere l'immagine di sfondo di un capitolo dietro la sua apertura, non per l'allineamento. Beuk non è sicuro che la regola di KDP copra questo uso e lo sta verificando; fino ad allora è un avviso e non decide se il libro è pronto.`
+- **pt** Português: `O Beuk usa position para pôr a imagem de fundo de um capítulo atrás da sua abertura, não para alinhar. O Beuk não tem a certeza de que a regra da KDP abranja este uso e está a confirmá-lo; até lá é um aviso e não decide se o livro está pronto.`
+- **nl** Nederlands: `Beuk gebruikt position om de achtergrondafbeelding van een hoofdstuk achter het begin te leggen, niet voor uitlijning. Beuk weet niet zeker of de KDP-regel dit gebruik dekt en laat het bevestigen; tot dan is het een waarschuwing en beslist het niet of het boek klaar is.`
+- **pl** Polski: `Beuk używa position, aby umieścić obraz tła rozdziału za jego początkiem, a nie do wyrównania. Beuk nie ma pewności, czy reguła KDP obejmuje takie użycie, i to potwierdza; do tego czasu to ostrzeżenie, które nie rozstrzyga, czy książka jest gotowa.`
+- **ru** Русский: `Beuk использует position, чтобы положить фоновое изображение главы под её начало, а не для выравнивания. Beuk не уверен, что правило KDP распространяется на такое использование, и уточняет это; до тех пор это предупреждение, и оно не решает, готова ли книга.`
+- **tr** Türkçe: `Beuk, position'ı hizalama için değil, bir bölümün arka plan resmini açılışının arkasına yerleştirmek için kullanır. Beuk, KDP'nin kuralının bu kullanımı kapsayıp kapsamadığından emin değil ve bunu doğruluyor; o zamana kadar bu bir uyarıdır ve kitabın hazır olup olmadığına karar vermez.`
+- **ar** العربية: `يستخدم Beuk الخاصية position لوضع صورة خلفية الفصل خلف افتتاحيته، لا للمحاذاة. لا يتأكد Beuk من أن قاعدة KDP تشمل هذا الاستخدام، وهو يتحقق من ذلك؛ وحتى ذلك الحين يبقى تحذيرًا ولا يقرر ما إذا كان الكتاب جاهزًا.`
+- **hi** हिन्दी: `Beuk position का इस्तेमाल अध्याय की पृष्ठभूमि वाली तस्वीर को उसकी शुरुआत के पीछे रखने के लिए करता है, अलाइनमेंट के लिए नहीं। Beuk को पक्का नहीं है कि KDP का नियम इस उपयोग पर लागू होता है, और वह इसकी पुष्टि कर रहा है; तब तक यह एक चेतावनी है और यह तय नहीं करती कि किताब तैयार है या नहीं।`
+- **mr** मराठी: `Beuk position चा वापर प्रकरणाचे पार्श्वभूमी चित्र त्याच्या सुरुवातीमागे ठेवण्यासाठी करते, मांडणी जुळवण्यासाठी नाही. KDP चा नियम या वापराला लागू होतो की नाही याची Beuk ला खात्री नाही, आणि तो याची खात्री करत आहे; तोपर्यंत ही एक सूचना आहे आणि पुस्तक तयार आहे की नाही हे ती ठरवत नाही.`
+- **ja** 日本語: `Beuk は position を、配置の調整ではなく、章の背景画像を冒頭の後ろに敷くために使っています。KDP のルールがこの使い方に当てはまるか Beuk は確信がなく、確認中です。それまでは警告で、本の準備ができているかの判定には使いません。`
+- **zh-Hans** 简体中文: `Beuk 使用 position 把章节的背景图片放在章节开头的后面，而不是用于对齐。Beuk 不确定 KDP 的规则是否涵盖这种用法，正在确认；在此之前它只是警告，不决定书是否已准备好。`
 
 ### `store.ebk.fix.beuk`
 
@@ -9491,21 +9491,21 @@ Points worth a look:
 
 ### `store.ebk.f.picLowMaybe`
 
-- **en** (source, Claude's): These pictures are under {w} × {h} px: {list}. Whether they show below {min} ppi depends on how large a reader's screen shows them, which Beuk can't measure in an eBook.
-- **es** Español: `Estas imágenes miden menos de {w} × {h} px: {list}. Que se muestren por debajo de {min} ppp depende del tamaño con que las muestre la pantalla del lector, algo que Beuk no puede medir en un libro electrónico.`
-- **fr** Français: `Ces images font moins de {w} × {h} px : {list}. Qu’elles s’affichent sous {min} ppp dépend de la taille à laquelle l’écran du lecteur les montre, ce que Beuk ne peut pas mesurer dans un livre numérique.`
-- **de** Deutsch: `Diese Bilder sind kleiner als {w} × {h} px: {list}. Ob sie unter {min} ppi angezeigt werden, hängt davon ab, wie groß der Bildschirm des Lesers sie zeigt, und das kann Beuk in einem E-Book nicht messen.`
-- **it** Italiano: `Queste immagini sono più piccole di {w} × {h} px: {list}. Se appaiano sotto i {min} ppi dipende da quanto grandi le mostra lo schermo del lettore, cosa che Beuk non può misurare in un eBook.`
-- **pt** Português: `Estas imagens têm menos de {w} × {h} px: {list}. Se aparecem abaixo de {min} ppp depende do tamanho com que o ecrã do leitor as mostra, o que o Beuk não consegue medir num livro eletrónico.`
-- **nl** Nederlands: `Deze afbeeldingen zijn kleiner dan {w} × {h} px: {list}. Of ze onder {min} ppi worden getoond, hangt af van hoe groot het scherm van de lezer ze toont, en dat kan Beuk in een e-book niet meten.`
-- **pl** Polski: `Te obrazy są mniejsze niż {w} × {h} px: {list}. Czy pokażą się poniżej {min} ppi, zależy od tego, jak duże pokaże je ekran czytelnika, a tego Beuk nie może zmierzyć w e-booku.`
-- **ru** Русский: `Эти изображения меньше {w} × {h} px: {list}. Покажутся ли они ниже {min} ppi, зависит от того, насколько крупно их покажет экран читателя, а этого Beuk в электронной книге измерить не может.`
-- **tr** Türkçe: `Bu resimler {w} × {h} px'den küçük: {list}. {min} ppi'nin altında görünüp görünmeyecekleri, okurun ekranının onları ne kadar büyük gösterdiğine bağlı; Beuk bunu bir e-kitapta ölçemez.`
-- **ar** العربية: `هذه الصور أصغر من {w} × {h} px: {list}. ظهورها بأقل من {min} ppi يتوقف على حجم عرضها على شاشة القارئ، وهذا ما لا يستطيع Beuk قياسه في كتاب إلكتروني.`
-- **hi** हिन्दी: `ये तस्वीरें {w} × {h} px से छोटी हैं: {list}। ये {min} ppi से नीचे दिखेंगी या नहीं, यह इस पर निर्भर है कि पाठक की स्क्रीन इन्हें कितना बड़ा दिखाती है, और यह Beuk ई-बुक में नाप नहीं सकता।`
-- **mr** मराठी: `ही चित्रे {w} × {h} px पेक्षा लहान आहेत: {list}. ती {min} ppi च्या खाली दिसतील का हे वाचकाची स्क्रीन ती किती मोठी दाखवते यावर अवलंबून आहे, आणि Beuk हे ई-बुकमध्ये मोजू शकत नाही.`
-- **ja** 日本語: `次の画像は {w} × {h} px 未満です：{list}。{min} ppi を下回って表示されるかは読者の画面での表示サイズ次第で、Beuk は電子書籍ではそれを測れません。`
-- **zh-Hans** 简体中文: `这些图片小于 {w} × {h} px：{list}。它们是否会以低于 {min} ppi 显示，取决于读者屏幕把它们显示得多大，而 Beuk 无法在电子书中测量这一点。`
+- **en** (source, Claude's): Beuk can't tell the size these pictures show at, as they don't fill a page; check them in Kindle Previewer: {list}.
+- **es** Español: `Beuk no puede saber a qué tamaño se muestran estas imágenes, porque no ocupan una página; compruébalas en Kindle Previewer: {list}.`
+- **fr** Français: `Beuk ne peut pas savoir à quelle taille ces images s’affichent, car elles ne remplissent pas une page ; vérifiez-les dans Kindle Previewer : {list}.`
+- **de** Deutsch: `Beuk kann nicht sagen, in welcher Größe diese Bilder erscheinen, da sie keine ganze Seite füllen; prüfen Sie sie im Kindle Previewer: {list}.`
+- **it** Italiano: `Beuk non può sapere a che dimensione appaiono queste immagini, perché non riempiono una pagina; controllale in Kindle Previewer: {list}.`
+- **pt** Português: `O Beuk não consegue saber o tamanho a que estas imagens aparecem, porque não ocupam uma página; verifique-as no Kindle Previewer: {list}.`
+- **nl** Nederlands: `Beuk kan niet zien op welk formaat deze afbeeldingen verschijnen, omdat ze geen pagina vullen; controleer ze in Kindle Previewer: {list}.`
+- **pl** Polski: `Beuk nie może ustalić, w jakim rozmiarze wyświetlą się te obrazy, bo nie wypełniają strony; sprawdź je w Kindle Previewer: {list}.`
+- **ru** Русский: `Beuk не может узнать, в каком размере покажутся эти изображения, так как они не занимают страницу; проверьте их в Kindle Previewer: {list}.`
+- **tr** Türkçe: `Beuk bu resimlerin hangi boyutta gösterileceğini bilemez, çünkü bir sayfayı doldurmuyorlar; onları Kindle Previewer'da denetleyin: {list}.`
+- **ar** العربية: `لا يستطيع Beuk معرفة الحجم الذي تظهر به هذه الصور، لأنها لا تملأ صفحة؛ افحصها في Kindle Previewer: {list}.`
+- **hi** हिन्दी: `Beuk नहीं बता सकता कि ये तस्वीरें किस आकार में दिखेंगी, क्योंकि ये पूरा पेज नहीं भरतीं; इन्हें Kindle Previewer में जाँचें: {list}।`
+- **mr** मराठी: `ही चित्रे कोणत्या आकारात दिसतील हे Beuk सांगू शकत नाही, कारण ती पूर्ण पान भरत नाहीत; ती Kindle Previewer मध्ये तपासा: {list}.`
+- **ja** 日本語: `これらの画像はページ全体を占めないため、どの大きさで表示されるか Beuk にはわかりません。Kindle Previewer で確認してください: {list}。`
+- **zh-Hans** 简体中文: `这些图片没有占满一页，Beuk 无法得知它们以多大尺寸显示；请在 Kindle Previewer 中检查：{list}。`
 
 ### `store.ebk.f.picUnread`
 
@@ -10586,3 +10586,39 @@ Points worth a look:
 - **mr** मराठी: `प्रत्येक पार्श्वभूमी रंगावर मजकूर नीट वाचता येतो का ते तपासा: पांढरा, काळा, मिंट आणि सेपिया.`
 - **ja** 日本語: `白、黒、ミント、セピアのどの背景色でも文字が読みやすいか確認してください。`
 - **zh-Hans** 简体中文: `检查文字在白色、黑色、薄荷色和棕褐色每种背景色下都清晰易读。`
+
+### `store.ebk.f.alphaPending`
+
+- **en** (source, Claude's): Beuk is still reading whether these PNG pictures have see-through pixels; this line updates by itself: {list}.
+- **es** Español: `Beuk aún está comprobando si estas imágenes PNG tienen píxeles transparentes; esta línea se actualiza sola: {list}.`
+- **fr** Français: `Beuk vérifie encore si ces images PNG ont des pixels transparents ; cette ligne se met à jour d’elle-même : {list}.`
+- **de** Deutsch: `Beuk prüft noch, ob diese PNG-Bilder durchsichtige Pixel haben; diese Zeile aktualisiert sich von selbst: {list}.`
+- **it** Italiano: `Beuk sta ancora verificando se queste immagini PNG hanno pixel trasparenti; questa riga si aggiorna da sola: {list}.`
+- **pt** Português: `O Beuk ainda está a verificar se estas imagens PNG têm píxeis transparentes; esta linha atualiza-se sozinha: {list}.`
+- **nl** Nederlands: `Beuk controleert nog of deze PNG-afbeeldingen doorzichtige pixels hebben; deze regel werkt zichzelf bij: {list}.`
+- **pl** Polski: `Beuk wciąż sprawdza, czy te obrazy PNG mają przezroczyste piksele; ten wiersz zaktualizuje się sam: {list}.`
+- **ru** Русский: `Beuk ещё проверяет, есть ли в этих PNG-изображениях прозрачные пиксели; эта строка обновится сама: {list}.`
+- **tr** Türkçe: `Beuk bu PNG resimlerinde saydam piksel olup olmadığını hâlâ okuyor; bu satır kendiliğinden güncellenir: {list}.`
+- **ar** العربية: `ما زال Beuk يفحص ما إذا كانت في صور PNG هذه بكسلات شفافة؛ يتحدّث هذا السطر من تلقاء نفسه: {list}.`
+- **hi** हिन्दी: `Beuk अभी पढ़ रहा है कि इन PNG तस्वीरों में पारदर्शी पिक्सेल हैं या नहीं; यह पंक्ति अपने आप अपडेट होगी: {list}।`
+- **mr** मराठी: `या PNG चित्रांमध्ये पारदर्शक पिक्सेल आहेत का हे Beuk अजून वाचत आहे; ही ओळ आपोआप अद्ययावत होईल: {list}.`
+- **ja** 日本語: `これらの PNG 画像に透明なピクセルがあるか、Beuk はまだ読み取っています。この行は自動で更新されます: {list}。`
+- **zh-Hans** 简体中文: `Beuk 仍在读取这些 PNG 图片是否有透明像素；此行会自动更新：{list}。`
+
+### `store.ebk.f.alphaUnread`
+
+- **en** (source, Claude's): Beuk couldn't read whether these PNG pictures have see-through pixels: {list}. Check them in Kindle Previewer.
+- **es** Español: `Beuk no pudo leer si estas imágenes PNG tienen píxeles transparentes: {list}. Compruébalas en Kindle Previewer.`
+- **fr** Français: `Beuk n’a pas pu lire si ces images PNG ont des pixels transparents : {list}. Vérifiez-les dans Kindle Previewer.`
+- **de** Deutsch: `Beuk konnte nicht lesen, ob diese PNG-Bilder durchsichtige Pixel haben: {list}. Prüfen Sie sie im Kindle Previewer.`
+- **it** Italiano: `Beuk non è riuscito a leggere se queste immagini PNG hanno pixel trasparenti: {list}. Controllale in Kindle Previewer.`
+- **pt** Português: `O Beuk não conseguiu ler se estas imagens PNG têm píxeis transparentes: {list}. Verifique-as no Kindle Previewer.`
+- **nl** Nederlands: `Beuk kon niet lezen of deze PNG-afbeeldingen doorzichtige pixels hebben: {list}. Controleer ze in Kindle Previewer.`
+- **pl** Polski: `Beuk nie mógł odczytać, czy te obrazy PNG mają przezroczyste piksele: {list}. Sprawdź je w Kindle Previewer.`
+- **ru** Русский: `Beuk не смог прочитать, есть ли в этих PNG-изображениях прозрачные пиксели: {list}. Проверьте их в Kindle Previewer.`
+- **tr** Türkçe: `Beuk bu PNG resimlerinde saydam piksel olup olmadığını okuyamadı: {list}. Onları Kindle Previewer'da denetleyin.`
+- **ar** العربية: `لم يستطع Beuk قراءة ما إذا كانت في صور PNG هذه بكسلات شفافة: {list}. افحصها في Kindle Previewer.`
+- **hi** हिन्दी: `Beuk यह नहीं पढ़ सका कि इन PNG तस्वीरों में पारदर्शी पिक्सेल हैं या नहीं: {list}। इन्हें Kindle Previewer में जाँचें।`
+- **mr** मराठी: `या PNG चित्रांमध्ये पारदर्शक पिक्सेल आहेत का हे Beuk वाचू शकले नाही: {list}. ती Kindle Previewer मध्ये तपासा.`
+- **ja** 日本語: `これらの PNG 画像に透明なピクセルがあるか、Beuk は読み取れませんでした: {list}。Kindle Previewer で確認してください。`
+- **zh-Hans** 简体中文: `Beuk 无法读取这些 PNG 图片是否有透明像素：{list}。请在 Kindle Previewer 中检查。`
