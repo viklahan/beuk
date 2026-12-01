@@ -3713,8 +3713,26 @@ async function wave4bRtl(origin) {
           const c = colOf(r);
           return ![...flow.querySelectorAll('p')].some((p) => !p.closest('.chapter-opening') && [...p.getClientRects()].some((x) => x.width > 0 && colOf(x) === c));
         }).length;
-        return { n, empty: seen.filter((h) => h === 0).length, alone, dir: flow.dir };
+        // W4B-DIAG (temporary): what stands in each column, and where
+        const diag = { seen, step, scale, scrollW: flow.scrollWidth, flowH: flow.offsetHeight, colW: flow.style.columnWidth, wrap: [wr.left, wr.top, wr.width, wr.height].map((v) => +v.toFixed(1)), fr: [fr.left, fr.top, fr.width, fr.height].map((v) => +v.toFixed(1)), tf: flow.style.transform, clip: document.getElementById('flowWrap').style.clipPath, cols: {} };
+        for (const el of flow.querySelectorAll('p, figure, img, .scene-break, h1, h2, h3, .chapter-opening, div, section')) {
+          for (const x of el.getClientRects()) {
+            if (!(x.width > 0 || x.height > 0)) continue;
+            const c = colOf(x);
+            (diag.cols[c] ||= []).push(`${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).replace(/\s+/g, '.') : ''}${el.dataset.ornSplit ? '[split]' : ''}${el.dataset.ornKept ? '[kept]' : ''}${el.style.breakBefore ? '[bb=' + el.style.breakBefore + ']' : ''} y${((x.top - fr.top) / scale).toFixed(0)}-${((x.bottom - fr.top) / scale).toFixed(0)} "${(el.innerText || el.alt || '').slice(0, 24).replace(/\s+/g, ' ')}"`);
+          }
+        }
+        return { n, empty: seen.filter((h) => h === 0).length, alone, dir: flow.dir, diag };
       });
+      note(`W4B-DIAG ${name}: ${JSON.stringify({ ...pages.diag, cols: undefined })}`);
+      for (const [c, els] of Object.entries(pages.diag.cols).sort((a, b) => a[0] - b[0])) note(`W4B-DIAG col ${c} (page ${+c + 1}, hits ${pages.diag.seen[c]}): ${els.join(' | ')}`);
+      for (let p = 1; p <= pages.n; p++) {
+        if (!pages.empty) break;
+        await page.evaluate((q) => window.beukPreview.call('goToPage', q, true), p);
+        await page.waitForTimeout(100);
+        await page.locator('#deviceFrame').screenshot({ path: path.join(OUT, `w4b-diag-${bk === ar ? 'ar' : 'orn'}-page${p}.png`) }).catch(() => {});
+        await page.evaluate(() => window.beukPreview.call('goToPage', 1, true));
+      }
       check(pages.empty === 0 && pages.alone === 0, `wave4b ${name}: all ${pages.n} pages show the book (${pages.empty} empty, flow ${pages.dir}); ${pages.alone} ornament(s) alone on a page`);
       for (const p of [page, one]) await harvestCsp(p);
     } finally {
