@@ -4309,7 +4309,10 @@ repo) on every pull request, on every push to `main`, and by hand
   The browser setup (shared with the e2e jobs) rides out flaky Ubuntu
   mirrors. apt retries each download (`Acquire::Retries=5`). The libraries
   and the browser are each installed in up to 3 attempts, with backoff.
-  The browser store is cached per playwright-core version and OS release.
+  The browser store is cached per playwright-core version and OS release,
+  and so are the .deb files apt downloads for the libraries (the font
+  packages were what the mirrors failed to serve). apt checks each cached
+  file against its index before using it.
   A job that still fails in that step ran no test: its red is the mirrors,
   not Beuk.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
