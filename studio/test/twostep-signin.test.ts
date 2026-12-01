@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { importBook } from '../../src/book/editor/index';
 import { base32Decode, totpCode, totpStep } from '../../src/twostep/totp';
@@ -86,15 +86,27 @@ async function signInDialog() {
   cm.api.openAuth();
   return b;
 }
+/** 1.0's twoStepFocus moves the caret on a 30 ms timer of its own, after every answer that leaves a field to fill. The
+ *  test must not end before that focus has happened: a timer left over fires after jsdom is torn down ("document is not
+ *  defined", 2 of 3 CI runs). So after a step that schedules it, wait for the focus itself, not for a number of ms. */
+async function focusLanded() {
+  const mode = cm.vars.authMode;
+  const err = document.getElementById('authError');
+  // code step reached or wrong code (401): focus goes to the code field; expired (410): back to the password field
+  const target = mode === 'code' ? 'authCode' : mode === 'login' && shown(err) ? 'authPassword' : null;
+  if (target) await vi.waitFor(() => expect(document.activeElement?.id).toBe(target), { timeout: 5_000 });
+}
 /** The writer types the address and the password, and presses Sign in. */
 async function password(email: string, pw = PASSWORD) {
   $('authEmail').value = email;
   $('authPassword').value = pw;
   await cm.api.cloudAuthSubmit();
+  await focusLanded();
 }
 async function code(value: string) {
   $('authCode').value = value;
   await cm.api.cloudAuthSubmit();
+  await focusLanded();
 }
 const inCodeStep = () => {
   expect(cm.vars.authMode).toBe('code');
