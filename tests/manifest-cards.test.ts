@@ -178,7 +178,9 @@ test('manifest PRINT: the trims are TRIM_SIZES in its groups, each with the stor
     const t = TRIM_SIZES.find((x) => x.id === attr(open, 'data-trim'))!;
     assert.equal(group, t.group, `${t.id}: its group`);
     assert.deepEqual(span(li, 'ln'), [t.label], `${t.id}: label`);
-    assert.equal(span(li, 'lf')[0], t.note.replace(/ · IngramSpark$/, ''), `${t.id}: the studio's note (the store is said beside it)`);
+    // the note's store clause (BEUK:kdpcustom wording) is said beside it, as the stores Store-ready? finds below
+    const desc = t.note.replace(/ · (?:IngramSpark(?: · KDP paperback as a custom size)?|a custom size at IngramSpark and KDP \(paperback\)|not printed by KDP or IngramSpark)$/, '');
+    assert.equal(span(li, 'lf')[0], desc, `${t.id}: the studio's note (the store is said beside it)`);
     const want: string[] = [];
     if (near(kdp.paperback.trims, t) || near(kdp.hardcover.trims, t)) want.push('KDP');
     else if (Object.values(kdp.paperback.custom ?? {}).some((r) => fits(r, t))) want.push('KDP custom trim');
