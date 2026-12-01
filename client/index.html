@@ -54039,7 +54039,7 @@
          in duotone ink and gilt, its subtitle and author from the
          sample book itself, the back blurb drawn from its own
          description, and a wrap spec of its own (5.5 × 8.5 in,
-         216 pp on cream — spine 0.58 in, wide enough for its spine
+         216 pp on cream — spine 0.54 in at KDP's 0.0025, wide enough for its spine
          text), so every dimension the stand shows for it is a real
          computed one. */
       function sampleWrapRecipe() {
@@ -67290,7 +67290,7 @@
             const f2 = wrap3dFaces(r2);
             return scVerdict(
               isImg(f1.front) && isImg(f1.spine) && isImg(f1.back) && f1.front !== f1.back && f1.front !== f1.spine &&
-              Math.abs(f1.dims.spine - 0.75) < 1e-9 && Math.abs(f2.dims.spine - 0.3) < 1e-9 &&
+              Math.abs(f1.dims.spine - 300 * 0.002252) < 1e-9 && Math.abs(f2.dims.spine - 120 * 0.002252) < 1e-9 &&
               f2.front !== f1.front && f2.px.spine < f1.px.spine,
               "300 pp: three distinct face textures sliced from the one wrap render (spine slice " + f1.px.spine + " px at " + Math.round(f1.px.perInch) + " px/in); at 120 pp under a new title the front texture changes and the spine slice narrows to " + f2.px.spine + " px");
           } },
@@ -67313,9 +67313,9 @@
               const g2 = w3.geom, d2 = wrapDims(cmRecipe);
               const ratio2 = g2 ? g2.depth / g2.h : 0, want2 = d2.spine / d2.trim.h;
               return scVerdict(
-                Math.abs(d1.spine - 0.5) < 1e-9 && Math.abs(d2.spine - 1.2) < 1e-9 &&
+                Math.abs(d1.spine - 200 * 0.002252) < 1e-9 && Math.abs(d2.spine - 480 * 0.002252) < 1e-9 &&
                 Math.abs(ratio1 - want1) < 0.01 && Math.abs(ratio2 - want2) < 0.01 && ratio2 > ratio1 * 2,
-                "200 pp → spine 0.50 in, model depth/height " + ratio1.toFixed(3) + " (true " + want1.toFixed(3) + "); typing 480 into the page-count field → spine 1.20 in, model " + ratio2.toFixed(3) + " (true " + want2.toFixed(3) + ") — the spine fattens with the calculator");
+                "200 pp on KDP White → spine " + d1.spine.toFixed(4) + " in, model depth/height " + ratio1.toFixed(3) + " (true " + want1.toFixed(3) + "); typing 480 into the page-count field → spine " + d2.spine.toFixed(4) + " in, model " + ratio2.toFixed(3) + " (true " + want2.toFixed(3) + ") — the spine fattens with the calculator");
             } finally {
               $("modalCoverMaker").classList.remove("open");
               state.coverRecipe = keepRecipe;
