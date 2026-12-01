@@ -344,10 +344,15 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect(pick(look(lantern, 'tocFront'))).toEqual(S('pass', 'rec'));
     const late = edit(lantern, 'OEBPS/package.opf', (s) => { const ref = '    <itemref idref="sec-toc"/>\n'; return s.replace(ref, '').replace('  </spine>', ref + '  </spine>'); });
     expect(pick(look(late, 'tocFront'))).toEqual(S('warn', 'rec'));
-    // Beuk's own Contents page lists its entries as text, not links: KPG 5.1's must
-    const entries = look(lantern, 'tocEntries');
+    // KPG 5.1's must, "The entries in the TOC must be HTML links": the Contents page's list is written here, so the case
+    // does not hang on what Beuk's own Contents builder emits
+    const contents = (items: string) => edit(lantern, 'OEBPS/Text/toc.xhtml', (s) => s.replace(/<body([^>]*)>[\s\S]*<\/body>/, '<body$1><h1 class="toc-title">Contents</h1><ol>' + items + '</ol></body>'));
+    expect(pick(look(contents('<li><a href="ch-1.xhtml">One</a></li><li><a href="ch-2.xhtml">Two</a></li>'), 'tocEntries'))).toEqual(S('pass', 'ns'));
+    const entries = look(contents('<li>One</li><li><span class="toc-label">Two</span></li>'), 'tocEntries');
     expect(pick(entries)).toEqual(S('fail', 'ns'));
     expect(entries.decides).toBe(true);
+    expect(pick(look(contents('<li><a href="ch-1.xhtml">One</a></li><li>Two</li>'), 'tocEntries'))).toEqual(S('fail', 'ns'));
+    expect(pick(look(contents('<li><a href="ch-1.xhtml">One</a> ....... 12</li>'), 'tocEntries'))).toEqual(S('fail', 'ns'));
     expect(pick(look(salt, 'tocEntries'))).toEqual(S('pass', 'ns'));
     expect(pick(look(lantern, 'tocSeparate'))).toEqual(S('pass', 'rec'));
     expect(pick(look(salt, 'tocSeparate'))).toEqual(S('warn', 'rec'));
