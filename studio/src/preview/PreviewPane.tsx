@@ -69,6 +69,8 @@ const Frame = memo(function Frame({ t }: { t: (k: string, p?: Record<string, unk
           <div id="hcStage" className="hc-stage" hidden tabIndex={0} />
         </div>
         <p className="device-display-note" id="deviceDisplayNote" aria-live="polite" hidden />
+        {/* BEUK:kindlebackdrop: 1.0's renderDeviceDisplayNote fills it on a Kindle profile, for a chapter with a backdrop */}
+        <p className="device-display-note" id="deviceBackdropNote" hidden />
         <div className="page-controls">
           <button type="button" className="page-btn" id="btnPrevPage">
             <Icon name="ChevronLeft" />

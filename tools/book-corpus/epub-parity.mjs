@@ -48,6 +48,8 @@ if (corpus) {
     .map((f) => ({ file: path.join(ROOT, 'tests', 'fixtures', sub, f), rel: `${sub}/${f}`, platform: 'generic' }));
   jobs.push(...fx('books/real'), ...fx('books/legacy'), ...fx('epub-parity/books'));
   for (const platform of ['kdp', 'apple', 'd2d']) jobs.push({ file: path.join(ROOT, 'tests/fixtures/books/real/salt-road-standalone.json'), rel: 'books/real/salt-road-standalone.json', platform });
+  /* BEUK:kindlebackdrop — a book with chapter backdrops at the KDP preset, whose file leaves them out */
+  jobs.push({ file: path.join(ROOT, 'tests/fixtures/books/real/lantern-coast-book-one.json'), rel: 'books/real/lantern-coast-book-one.json', platform: 'kdp' });
 }
 const outDir = corpus ? path.resolve(process.env.BEUK_EPUB_PARITY_OUT || path.join(ROOT, '.scratch', 'epub-parity-corpus')) : path.join(ROOT, 'tests', 'fixtures', 'epub-parity');
 const todo = jobs.filter((j) => !only || j.rel.includes(only));
