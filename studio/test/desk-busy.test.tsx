@@ -11,7 +11,7 @@ import { BookProvider, useBook, type BookApi } from '../src/book/BookProvider';
 import { ToastProvider } from '../src/shell/Toasts';
 import { DialogStackProvider } from '../src/shell/Dialog';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
-import { BY_WRITER, REGISTRY_KEY, REGISTRY_KEY_V3, dbNameV2, exportOf, importToDevice, newEpoch, openStoredBook, openStoredV3, parseDbName, type OpenBook } from '../src/book/store';
+import { BY_WRITER, REGISTRY_KEY, REGISTRY_KEY_V3, bookMeta, dbNameV2, exportOf, importToDevice, newEpoch, openStoredBook, openStoredV3, parseDbName, type OpenBook } from '../src/book/store';
 import { loadClosure, resetCloudFacts, setClosureLang, setClosureT, cloudFacts } from '../src/closure/index';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
@@ -276,7 +276,7 @@ describe("an automatic arrival that waited for the writer's switch (review of #9
     const [w, a] = await Promise.all([writer, auto]);
     expect(w).not.toBeNull();
     expect(a).toBeNull();
-    expect(titleOf(exportOf(h.api!.spine!))).toBe(titleOf(book('reads-you')));
+    expect(String(bookMeta(h.api!.spine!).title)).toBe(titleOf(book('reads-you'))); // (its meta: its chapters may still be loading)
     const kept = await openStoredV3(String((book('salt-road-book-one').meta as Rec).bookId));
     expect(kept).toBeNull(); // nothing of the late arrival was written
   }, 60_000);
