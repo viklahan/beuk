@@ -178,9 +178,13 @@ writer picks another trim there.
 
 ## Upgrade steps
 
-Fifteen steps run in this order, on a copy of the book, before defaults are filled. A step fires when it changed the book. Each names the 1.0 code it mirrors. `readBook` lists the ones that fired in `upgrades`.
+Sixteen steps run in this order, on a copy of the book, before defaults are filled. A step fires when it changed the book. Each names the code it mirrors: fifteen mirror 1.0 or the server export, and `title-toplevel` mirrors the server's own reading of a stored book's name. `readBook` lists the ones that fired in `upgrades`.
 
 Three steps are record-only: `rights-mode`, `history-doc`, `optional-empties`. They change nothing. They fire on every read of a book that has their shape, so a book they fired on fires them again the next time.
+
+### `title-toplevel`
+
+Detects a book with no title in `meta` (no `meta`, or a blank `meta.title`) and a non-blank string `title` at the top level: the older `{title, sections}` shape, as the shelf's `POST /api/manuscripts` names a stored book (`src/routes/manuscripts.ts:135`). Moves that title into `meta.title`, creating `meta` when the book has none, and removes the top-level key. Nothing is invented: a blank or non-string top-level `title` fires nothing, and a book whose `meta.title` is set keeps it and leaves a top-level `title` as an unknown key. Only `title` is read this way: no older book seen carries a top-level `author` or `subtitle`. 1.0's `applyBookDoc` does not read it (it takes `meta` alone), so the studio shows such a book untitled.
 
 ### `sections-split`
 
