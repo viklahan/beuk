@@ -24,6 +24,7 @@ set -euo pipefail
 DIR="${1:?usage: epubcheck-sync.sh <dir> <version>}"
 VER="${2:?usage: epubcheck-sync.sh <dir> <version>}"
 DIR="${DIR%/}"
+[ -n "${DIR}" ] || { echo "   ✗ refusing to use / as the EPUBCheck directory" >&2; exit 1; }
 
 # SHA-256 of epubcheck-<version>.zip, as published by GitHub for the release
 # asset (https://github.com/w3c/epubcheck/releases) and re-computed locally
@@ -48,7 +49,8 @@ if [ "${HAVE}" = "${VER}" ]; then
   echo "   EPUBCheck ${VER} already installed"
   exit 0
 fi
-echo "   EPUBCheck installed: ${HAVE:-none}; wanted: ${VER}"
+if [ -n "${HAVE}" ]; then INST="${HAVE}"; elif [ -f "${DIR}/epubcheck.jar" ]; then INST="unknown (no pom.properties)"; else INST="none"; fi
+echo "   EPUBCheck installed: ${INST}; wanted: ${VER}"
 
 URL="${EPUBCHECK_URL:-https://github.com/w3c/epubcheck/releases/download/v${VER}/epubcheck-${VER}.zip}"
 WANT_SHA="${EPUBCHECK_SHA256:-$(pinned_sha "${VER}")}"
@@ -78,6 +80,9 @@ GOT_VER="$(jar_version "${SRC}/epubcheck.jar")"
 [ "${GOT_VER}" = "${VER}" ] || { echo "   ✗ the downloaded jar says version '${GOT_VER}', not ${VER}" >&2; exit 1; }
 
 # Swap. mv within one filesystem; the old tree goes last.
+# A crash on an earlier run can leave these behind; mv would then nest
+# the new tree inside them instead of replacing them.
+rm -rf "${DIR}.next" "${DIR}.old"
 mv "${SRC}" "${DIR}.next"
 if [ -e "${DIR}" ]; then mv "${DIR}" "${DIR}.old"; fi
 mv "${DIR}.next" "${DIR}"

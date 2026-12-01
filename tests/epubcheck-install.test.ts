@@ -96,6 +96,39 @@ test('install: a box on another EPUBCheck version is switched to the one asked f
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 
+test('install: a stale .next or .old left by a crashed run is replaced, never nested into', { skip: SKIP }, async () => {
+  const base = mkdtempSync(path.join(os.tmpdir(), 'beuk-ecs-'));
+  try {
+    const dir = await boxWith(base, '5.2.1');
+    for (const stale of ['tools-bin.next', 'tools-bin.old']) {
+      mkdirSync(path.join(base, stale), { recursive: true });
+      writeFileSync(path.join(base, stale, 'epubcheck.jar'), await fakeJar('0.0.1'));
+    }
+    const zip = await releaseZip('9.9.9');
+    writeFileSync(path.join(base, 'rel.zip'), zip);
+    const r = sync(dir, '9.9.9', { EPUBCHECK_URL: fileUrl(path.join(base, 'rel.zip')), EPUBCHECK_SHA256: sha(zip) });
+    assert.equal(r.code, 0, r.out);
+    assert.equal(installedVersion(dir), '9.9.9');
+    assert.ok(!existsSync(path.join(dir, 'epubcheck-9.9.9')), 'nothing nested inside the installed directory');
+    assert.deepEqual(readdirSync(base).sort(), ['rel.zip', 'tools-bin']);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
+test('install: a jar with no pom.properties is logged as unknown, and / is refused as the directory', { skip: SKIP }, async () => {
+  const base = mkdtempSync(path.join(os.tmpdir(), 'beuk-ecs-'));
+  try {
+    const dir = path.join(base, 'tools-bin');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, 'epubcheck.jar'), await zipBytes({ 'x.txt': 'x' }));
+    const r = sync(dir, '9.9.9', { EPUBCHECK_URL: fileUrl(path.join(base, 'nope.zip')) });
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /installed: unknown \(no pom\.properties\)/);
+    const root = sync('/', '9.9.9', {});
+    assert.notEqual(root.code, 0);
+    assert.match(root.out, /refusing to use \//);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
 test('install: a re-run on the version already there changes nothing and downloads nothing', { skip: SKIP }, async () => {
   const base = mkdtempSync(path.join(os.tmpdir(), 'beuk-ecs-'));
   try {

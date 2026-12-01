@@ -220,7 +220,9 @@ if [ "${INSTALL_TOOLS}" = "1" ]; then
   TOOLS_OK=1
   (
     set -e
-    (command -v unzip >/dev/null 2>&1 || ${SUDO} apt-get install -y unzip >/dev/null)
+    # Best effort: the sync script says so and fails cleanly if unzip is
+    # missing, and a jar already in tools-bin/ then keeps being used.
+    (command -v unzip >/dev/null 2>&1 || ${SUDO} apt-get install -y unzip >/dev/null) || true
     # Installs EPUBCheck ${EPUBCHECK_VERSION} into tools-bin/, replacing a
     # different installed version (download -> sha256 -> unpack -> swap).
     # If the swap fails but a jar is already there, keep serving with it
