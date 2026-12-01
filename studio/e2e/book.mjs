@@ -1932,8 +1932,12 @@ async function wave2cChecks(origin) {
 async function openInNext(page, file) {
   if (await page.$('#btnOpenBackup')) return openBackup(page, file);
   const title = JSON.parse(readFileSync(file, 'utf8')).book.meta.title;
+  // the toasts already up are not this drop's answer: the book opened before this one says "Backup opened" for
+  // TOAST_MS (3.4 s), so without this mark the wait below could pass at once on it, before the replace confirm is on
+  // the page, and the confirm was then never pressed (CI's red: titleIs timing out behind an open confirm)
+  await page.evaluate(() => document.querySelectorAll('#toasts .toast').forEach((t) => t.setAttribute('data-e2e-earlier', '')));
   await dropOn(page, file);
-  await page.waitForFunction(() => !!document.getElementById('modalConfirm') || /Backup opened/.test(document.getElementById('toasts')?.textContent || ''), null, { timeout: 60_000 });
+  await page.waitForFunction(() => !!document.getElementById('modalConfirm') || [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((t) => /Backup opened/.test(t.textContent || '')), null, { timeout: 60_000 });
   if (await page.$('#modalConfirm')) await page.click('#modalConfirm #btnConfirmYes');
   await titleIs(page, title);
 }
