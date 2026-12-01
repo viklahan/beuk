@@ -112,6 +112,9 @@ async function openStore() {
   await openExport();
   await click($('btnStoreReady'));
   await waitFor(() => expect(isOpen('modalStore')).toBe(true));
+  // the Print / eBook switch is the page's, kept from an earlier test: every test starts on Print
+  if ($('storeModePrint').getAttribute('aria-pressed') !== 'true') await click($('storeModePrint'));
+  await waitFor(() => expect($('modalStore').classList.contains('st-ebook')).toBe(false));
 }
 
 /** The day as the writer's clock reads it (the file name's date) */

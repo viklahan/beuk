@@ -55387,7 +55387,7 @@
          browser refuses says so and offers Download, which saves <book>-<report>-<YYYY-MM-DD>.txt. */
       const RPT_BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|CAPTION|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|TBODY|TFOOT|THEAD|TR|UL)$/;
       /* inline elements a report's stylesheet sets on lines of their own */
-      const RPT_OWN_LINE = ".st-verdict b, .st-verdict span, .ir-dc small, .ir-set small, .ir-fas small, .ir-tally-t small, .ir-tally-sum small, .ir-twhy > *";
+      const RPT_OWN_LINE = ".st-verdict b, .st-verdict span, .ir-dc small, .ir-set small, .ir-fas small, .ir-tally-t small, .ir-tally-sum small, .ir-twhy > *, .ir-row, .ir-page";
       /* not lines of a report: icons, a fold's "Show all", what is hidden, form fields, the two buttons themselves */
       const RPT_SKIP = 'svg, i[data-lucide], script, style, template, input, select, textarea, [aria-hidden="true"], [hidden], .ir-fold > summary, .rpt-actions';
       /* grids whose cells stand side by side with no row element of their own: how many cells make one line */
