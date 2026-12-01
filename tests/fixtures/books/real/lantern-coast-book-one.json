@@ -4,7 +4,7 @@
   "exportedAt": "2026-10-28T00:34:42.585Z",
   "book": {
     "meta": {
-      "title": "The Lantern Coast — Book One",
+      "title": "The Lantern Coast",
       "subtitle": "A novella of Gullwick",
       "author": "April Carooke",
       "publisher": "Quiet Shelf Studio",
@@ -17,7 +17,8 @@
       "description": "A complete sample novella bundled with Beuk: a buried channel, a true ledger, and the town that sold its own sea back to itself.",
       "a11ySummary": "",
       "bookId": "urn:uuid:fb8a4a7d-0c78-4112-b6f4-26d1ca21e2e0",
-      "series": "The Lantern Coast"
+      "series": "The Lantern Coast",
+      "seriesNumber": 1
     },
     "theme": {
       "bodyFont": "EB Garamond",
@@ -636,6 +637,7 @@
       "images[11].data",
       "images[12].data"
     ],
-    "why": "Series book with bible, no colour key, printBleed present"
+    "why": "Series book with bible, no colour key, printBleed present",
+    "edited": "V's ruling 2026-12-01: the title is \"The Lantern Coast\" (the cover's and the bundled sample's). The gallery backup said \"The Lantern Coast — Book One\"; \"Book One\" is series information, so it is meta.seriesNumber 1 beside the existing meta.series \"The Lantern Coast\". Nothing else changed."
   }
 }

@@ -93,12 +93,21 @@ export const deskBusyUi: { cancelled: () => void } = { cancelled: () => undefine
 /** The job in hand, or null. */
 export const deskBusyJob = (): DeskJob | null => job;
 
-/** Begin a job: null when one is in hand already (nothing is started). */
-export function deskBusyBegin(title: string, stage: DeskStage, opts: { quiet?: boolean } = {}): DeskJob | null {
+/** Begin a job: null when one is in hand already (nothing is started). `now` (a shelf open; V, 2026-12-01: "1st click
+ *  and we show busy until the process is done and only provide cancel option until"): the overlay is up from this very
+ *  moment, so no further click reaches another book. Otherwise it is put up OVERLAY_DELAY_MS in, for the paths where a
+ *  quick finish is normal and a flash would be noise (the device opens at start-up and on Try again / "Open it", a
+ *  backup, a History restore, the sample, a new book). */
+export function deskBusyBegin(title: string, stage: DeskStage, opts: { quiet?: boolean; now?: boolean } = {}): DeskJob | null {
   if (job) return null;
   const j = new DeskJob(title, stage, !!opts.quiet);
   job = j;
   if (!j.quiet && typeof document !== 'undefined') j.back = document.activeElement;
+  if (!j.quiet && opts.now) {
+    j.visible = true;
+    tell();
+    return j;
+  }
   // a quick arrival (the sample, a small backup, a new book) ends before this: the page never hears of it
   if (!j.quiet)
     setTimeout(() => {

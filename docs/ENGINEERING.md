@@ -673,9 +673,12 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
 - the page is greyed under the overlay (the import's look, `.ir-busy`, with the Beuk progress bar), naming the book
   and the stage: fetching it from the shelf; its pictures (counted); opening the copy on this device; moving it to
   the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
-  chapters on this device (counted); drawing the page. The overlay is put up 0.3 s into the job, so a book that
-  arrives in a blink never flashes it (and never moves the focus); from the first moment the job itself refuses a
-  second book. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
+  chapters on this device (counted); drawing the page. **A shelf open puts the overlay up on the first click**
+  (V, 2026-12-01: "1st click and we show busy until the process is done and only provide cancel option until"), so
+  no further click reaches another book. Every other path puts it up 0.3 s into the job, where a quick finish is
+  normal and a flash would be noise: the device opens (start-up, Try again, "Open it"), a backup opened, a History
+  restore, the sample, a new book; a book that arrives in a blink there never flashes it (and never moves the focus).
+  On every path the job itself refuses a second book from the first moment. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
   before any dialog below hears them (Escape is its Cancel and never closes the shelf under it, Tab stays on it), and
   a focus that lands elsewhere is brought back. A screen reader hears each stage once, as it begins (`#deskBusySaid`),
   never every count. When it goes, a book that reached the desk gets the focus in its chapter editor; a cancelled
@@ -4350,12 +4353,21 @@ repo) on every pull request, on every push to `main`, and by hand
   section object, and a 2.0 import session hands 1.0 new objects on
   every click. With the memo also found by section id, the report's own
   part of a click fell from 36-46 ms to 11-19 ms (an interleaved A/B on
-  the Legion). The whole group then passed on the Legion. But the import
-  session around each click costs 35-53 ms there, and the bar measured
-  43.6-68.7 ms over five runs: it is marginal, and on a slower runner
-  it may fail. It is a plain check, not a p95 line, so
-  `BEUK_E2E_P95=report` does not cover it. Whether it should is V's
-  call. `lockcopy` gets the DOCX oracle
+  the Legion). The whole group then passed on the Legion, but the import
+  session around each click still cost 30-55 ms there, and the bar
+  measured 43.6-68.7 ms over five runs: marginal. V kept the bar
+  (2026-12-01), and the session was made cheaper (`studio/src/import/
+  import.ts`, "PERF"). Its time on Dumas was all JSON work on the whole
+  book: exportBook ~14-18 ms, arriveForExport ~5-6, the state's clone
+  ~6, the flush's two stringifies of the sections ~7. exportBook's book
+  is now kept while nothing in the book changed (any transaction on the
+  spine or a body, or a change in which bodies are attached, lets it
+  go; each session gets its own structuredClone), and the session's
+  start is kept as each key's JSON, parsed only when something changed.
+  Both give exactly what they replace (`test/import-session-perf.test.ts`).
+  In an interleaved A/B the bar measured 20.6-22.7 ms against main's
+  40.0-43.8. It is a plain check, not a p95 line, so
+  `BEUK_E2E_P95=report` does not cover it. `lockcopy` gets the DOCX oracle
   venv. It is built with uv's standalone Python, because setup-python's
   Python had no working ssl module inside the Playwright container. Its
   lock-off comparison still reports NOT RUN without
