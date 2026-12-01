@@ -9182,6 +9182,27 @@
       };
       Object.keys(EBOOKCHECK_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], EBOOKCHECK_STRINGS[code]); });
       /* ==== /BEUK:ebookcheck strings ==== */
+      /* ==== BEUK:titleflag strings ==== — a blank or placeholder title (V, 2026-12-01: "Flag it"): the warning before an
+         EPUB is built, and the Store-ready title line (print, and the KDP eBook card's "title" line). English and the 12
+         packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's
+         sign-off: docs/strings-pending-signoff.md, section 25. */
+      const TITLEFLAG_STRINGS = {
+        "en": { "epub.titleNone": "This book has no title. Give it one in Project Settings before you send this EPUB to a store.", "epub.titlePlaceholder": "This book's title is “{title}”, the placeholder Beuk shows for a book with no title. Give it its own title in Project Settings before you send this EPUB to a store.", "store.c.title.name": "Book title", "store.c.title.ok": "The book's title is “{title}”.", "store.c.title.none": "This book has no title.", "store.c.title.placeholder": "The title is “{title}”, the placeholder Beuk shows for a book with no title.", "store.c.title.fix": "Give the book its title in Project Settings.", "store.ebk.n.title": "Book title" },
+        "es": { "epub.titleNone": "Este libro no tiene título. Ponle uno en Ajustes del proyecto antes de enviar este EPUB a una tienda.", "epub.titlePlaceholder": "El título de este libro es «{title}», el marcador que Beuk muestra para un libro sin título. Ponle su propio título en Ajustes del proyecto antes de enviar este EPUB a una tienda.", "store.c.title.name": "Título del libro", "store.c.title.ok": "El título del libro es «{title}».", "store.c.title.none": "Este libro no tiene título.", "store.c.title.placeholder": "El título es «{title}», el marcador que Beuk muestra para un libro sin título.", "store.c.title.fix": "Pon el título del libro en Ajustes del proyecto.", "store.ebk.n.title": "Título del libro" },
+        "fr": { "epub.titleNone": "Ce livre n’a pas de titre. Donnez-lui-en un dans Réglages du projet avant d’envoyer cet EPUB à une boutique.", "epub.titlePlaceholder": "Le titre de ce livre est « {title} », le titre provisoire que Beuk affiche pour un livre sans titre. Donnez-lui son propre titre dans Réglages du projet avant d’envoyer cet EPUB à une boutique.", "store.c.title.name": "Titre du livre", "store.c.title.ok": "Le titre du livre est « {title} ».", "store.c.title.none": "Ce livre n’a pas de titre.", "store.c.title.placeholder": "Le titre est « {title} », le titre provisoire que Beuk affiche pour un livre sans titre.", "store.c.title.fix": "Donnez au livre son titre dans Réglages du projet.", "store.ebk.n.title": "Titre du livre" },
+        "de": { "epub.titleNone": "Dieses Buch hat keinen Titel. Gib ihm einen in den Projekteinstellungen, bevor du dieses EPUB an einen Shop schickst.", "epub.titlePlaceholder": "Der Titel dieses Buchs ist „{title}“, der Platzhalter, den Beuk für ein Buch ohne Titel zeigt. Gib ihm in den Projekteinstellungen seinen eigenen Titel, bevor du dieses EPUB an einen Shop schickst.", "store.c.title.name": "Buchtitel", "store.c.title.ok": "Der Titel des Buchs ist „{title}“.", "store.c.title.none": "Dieses Buch hat keinen Titel.", "store.c.title.placeholder": "Der Titel ist „{title}“, der Platzhalter, den Beuk für ein Buch ohne Titel zeigt.", "store.c.title.fix": "Gib dem Buch in den Projekteinstellungen seinen Titel.", "store.ebk.n.title": "Buchtitel" },
+        "it": { "epub.titleNone": "Questo libro non ha un titolo. Dagliene uno in Impostazioni del progetto prima di inviare questo EPUB a uno store.", "epub.titlePlaceholder": "Il titolo di questo libro è «{title}», il segnaposto che Beuk mostra per un libro senza titolo. Dagli il suo titolo in Impostazioni del progetto prima di inviare questo EPUB a uno store.", "store.c.title.name": "Titolo del libro", "store.c.title.ok": "Il titolo del libro è «{title}».", "store.c.title.none": "Questo libro non ha un titolo.", "store.c.title.placeholder": "Il titolo è «{title}», il segnaposto che Beuk mostra per un libro senza titolo.", "store.c.title.fix": "Dai al libro il suo titolo in Impostazioni del progetto.", "store.ebk.n.title": "Titolo del libro" },
+        "pt": { "epub.titleNone": "Este livro não tem título. Dê-lhe um nas Definições do projeto antes de enviar este EPUB para uma loja.", "epub.titlePlaceholder": "O título deste livro é «{title}», o marcador que o Beuk mostra para um livro sem título. Dê-lhe o seu próprio título nas Definições do projeto antes de enviar este EPUB para uma loja.", "store.c.title.name": "Título do livro", "store.c.title.ok": "O título do livro é «{title}».", "store.c.title.none": "Este livro não tem título.", "store.c.title.placeholder": "O título é «{title}», o marcador que o Beuk mostra para um livro sem título.", "store.c.title.fix": "Dê ao livro o seu título nas Definições do projeto.", "store.ebk.n.title": "Título do livro" },
+        "nl": { "epub.titleNone": "Dit boek heeft geen titel. Geef het er een in Projectinstellingen voordat je deze EPUB naar een winkel stuurt.", "epub.titlePlaceholder": "De titel van dit boek is ‘{title}’, de tijdelijke titel die Beuk toont voor een boek zonder titel. Geef het een eigen titel in Projectinstellingen voordat je deze EPUB naar een winkel stuurt.", "store.c.title.name": "Titel van het boek", "store.c.title.ok": "De titel van het boek is ‘{title}’.", "store.c.title.none": "Dit boek heeft geen titel.", "store.c.title.placeholder": "De titel is ‘{title}’, de tijdelijke titel die Beuk toont voor een boek zonder titel.", "store.c.title.fix": "Geef het boek zijn titel in Projectinstellingen.", "store.ebk.n.title": "Titel van het boek" },
+        "pl": { "epub.titleNone": "Ta książka nie ma tytułu. Nadaj jej tytuł w Ustawieniach projektu, zanim wyślesz ten EPUB do sklepu.", "epub.titlePlaceholder": "Tytuł tej książki to „{title}”, zastępczy tytuł, który Beuk pokazuje dla książki bez tytułu. Nadaj jej własny tytuł w Ustawieniach projektu, zanim wyślesz ten EPUB do sklepu.", "store.c.title.name": "Tytuł książki", "store.c.title.ok": "Tytuł książki to „{title}”.", "store.c.title.none": "Ta książka nie ma tytułu.", "store.c.title.placeholder": "Tytuł to „{title}”, zastępczy tytuł, który Beuk pokazuje dla książki bez tytułu.", "store.c.title.fix": "Nadaj książce tytuł w Ustawieniach projektu.", "store.ebk.n.title": "Tytuł książki" },
+        "ru": { "epub.titleNone": "У этой книги нет названия. Задайте его в «Настройках проекта», прежде чем отправлять этот EPUB в магазин.", "epub.titlePlaceholder": "Название этой книги — «{title}»: это заглушка, которую Beuk показывает для книги без названия. Задайте ей собственное название в «Настройках проекта», прежде чем отправлять этот EPUB в магазин.", "store.c.title.name": "Название книги", "store.c.title.ok": "Название книги — «{title}».", "store.c.title.none": "У этой книги нет названия.", "store.c.title.placeholder": "Название — «{title}»: это заглушка, которую Beuk показывает для книги без названия.", "store.c.title.fix": "Задайте название книги в «Настройках проекта».", "store.ebk.n.title": "Название книги" },
+        "tr": { "epub.titleNone": "Bu kitabın başlığı yok. Bu EPUB'u bir mağazaya göndermeden önce Proje ayarları'ndan ona bir başlık verin.", "epub.titlePlaceholder": "Bu kitabın başlığı “{title}”; bu, Beuk'un başlığı olmayan bir kitap için gösterdiği yer tutucu. Bu EPUB'u bir mağazaya göndermeden önce Proje ayarları'ndan ona kendi başlığını verin.", "store.c.title.name": "Kitap başlığı", "store.c.title.ok": "Kitabın başlığı “{title}”.", "store.c.title.none": "Bu kitabın başlığı yok.", "store.c.title.placeholder": "Başlık “{title}”; bu, Beuk'un başlığı olmayan bir kitap için gösterdiği yer tutucu.", "store.c.title.fix": "Kitaba Proje ayarları'ndan başlığını verin.", "store.ebk.n.title": "Kitap başlığı" },
+        "ar": { "epub.titleNone": "ليس لهذا الكتاب عنوان. أعطه عنوانًا في إعدادات المشروع قبل أن ترسل ملف EPUB هذا إلى متجر.", "epub.titlePlaceholder": "عنوان هذا الكتاب «{title}»، وهو العنوان المؤقت الذي يعرضه Beuk لكتاب بلا عنوان. أعطه عنوانه الخاص في إعدادات المشروع قبل أن ترسل ملف EPUB هذا إلى متجر.", "store.c.title.name": "عنوان الكتاب", "store.c.title.ok": "عنوان الكتاب «{title}».", "store.c.title.none": "ليس لهذا الكتاب عنوان.", "store.c.title.placeholder": "العنوان «{title}»، وهو العنوان المؤقت الذي يعرضه Beuk لكتاب بلا عنوان.", "store.c.title.fix": "أعطِ الكتاب عنوانه في إعدادات المشروع.", "store.ebk.n.title": "عنوان الكتاب" },
+        "ja": { "epub.titleNone": "この本には書名がありません。この EPUB をストアに送る前に、プロジェクト設定で書名を付けてください。", "epub.titlePlaceholder": "この本の書名は「{title}」で、書名のない本に Beuk が表示する仮の書名です。この EPUB をストアに送る前に、プロジェクト設定で本来の書名を付けてください。", "store.c.title.name": "書名", "store.c.title.ok": "本の書名は「{title}」です。", "store.c.title.none": "この本には書名がありません。", "store.c.title.placeholder": "書名は「{title}」で、書名のない本に Beuk が表示する仮の書名です。", "store.c.title.fix": "プロジェクト設定で本の書名を付けてください。", "store.ebk.n.title": "書名" },
+        "zh-Hans": { "epub.titleNone": "这本书没有书名。在把这个 EPUB 发送给书店之前，请在项目设置中为它起一个书名。", "epub.titlePlaceholder": "这本书的书名是“{title}”，这是 Beuk 为没有书名的书显示的占位名称。在把这个 EPUB 发送给书店之前，请在项目设置中为它填写自己的书名。", "store.c.title.name": "书名", "store.c.title.ok": "本书的书名是“{title}”。", "store.c.title.none": "这本书没有书名。", "store.c.title.placeholder": "书名是“{title}”，这是 Beuk 为没有书名的书显示的占位名称。", "store.c.title.fix": "请在项目设置中填写本书的书名。", "store.ebk.n.title": "书名" }
+      };
+      Object.keys(TITLEFLAG_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TITLEFLAG_STRINGS[code]); });
+      /* ==== /BEUK:titleflag strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -11908,6 +11929,7 @@
         "preflight.intro": "A pre-press check over the print interior itself — the same pages the Print Interior View lays out: margins and gutter against the printer minimums for this book's page count and trim, every picture's effective resolution at the size it will print, the page count against KDP's limits for the chosen trim, and the fonts in use, listed plainly. One standing truth: true PDF/X-1a conversion happens in the server pipeline — this check exists so the interior passes it the first time.",
         "preflight.clean": "This interior is ready for the printer",
         "preflight.cleanSub": "Margins and gutter sit above the printer minimums for this page count, every picture carries print resolution at its placed size, and the page count sits inside KDP's range for this trim.",
+        "preflight.cleanSubNoRange": "Margins and gutter sit above the printer minimums for this page count, and every picture carries print resolution at its placed size. The page count was not checked against a store's page range for this trim.",
         "preflight.issues": "{n} thing to look at", "preflight.issuesPlural": "{n} things to look at",
         "preflight.checkedLine": "Checked the print interior: {trim} trim · about {pages} pages · gutter {gutter} in.",
         "preflight.fontsLine": "Type: {body} for the text, {head} for the headings.",
@@ -11935,6 +11957,7 @@
         "preflight.intro": "Una comprobación previa sobre el propio interior de imprenta — las mismas páginas que compone la vista del interior: márgenes y margen de lomo frente a los mínimos de la imprenta para el número de páginas y el corte de este libro, la resolución efectiva de cada imagen al tamaño al que se imprimirá, el número de páginas frente a los límites de KDP para el corte elegido, y las fuentes en uso, enumeradas con claridad. Una verdad permanente: la conversión verdadera a PDF/X-1a ocurre en el servidor — esta comprobación existe para que el interior la supere a la primera.",
         "preflight.clean": "Este interior está listo para la imprenta",
         "preflight.cleanSub": "Los márgenes y el margen de lomo superan los mínimos de la imprenta para este número de páginas, cada imagen tiene resolución de imprenta a su tamaño colocado, y el número de páginas está dentro del rango de KDP para este corte.",
+        "preflight.cleanSubNoRange": "Los márgenes y el margen de lomo superan los mínimos de la imprenta para este número de páginas, y cada imagen tiene resolución de imprenta a su tamaño colocado. El número de páginas no se comprobó con el rango de páginas de ninguna tienda para este corte.",
         "preflight.issues": "{n} cosa por revisar", "preflight.issuesPlural": "{n} cosas por revisar",
         "preflight.checkedLine": "Se comprobó el interior de imprenta: corte {trim} · unas {pages} páginas · margen de lomo de {gutter} pulg.",
         "preflight.fontsLine": "Tipografía: {body} para el texto, {head} para los títulos.",
@@ -11962,6 +11985,7 @@
         "preflight.intro": "Un contrôle prépresse de l’intérieur imprimé lui-même — les mêmes pages que compose l’aperçu de l’intérieur : marges et gouttière face aux minimums de l’imprimeur pour ce nombre de pages et ce format, résolution effective de chaque image à la taille où elle sera imprimée, nombre de pages face aux limites de KDP pour le format choisi, et les polices utilisées, énumérées clairement. Une vérité permanente : la vraie conversion PDF/X-1a a lieu dans la chaîne du serveur — ce contrôle existe pour que l’intérieur la réussisse du premier coup.",
         "preflight.clean": "Cet intérieur est prêt pour l’imprimeur",
         "preflight.cleanSub": "Les marges et la gouttière dépassent les minimums de l’imprimeur pour ce nombre de pages, chaque image a la résolution d’impression à sa taille placée, et le nombre de pages se situe dans la plage de KDP pour ce format.",
+        "preflight.cleanSubNoRange": "Les marges et la gouttière dépassent les minimums de l’imprimeur pour ce nombre de pages, et chaque image a la résolution d’impression à sa taille placée. Le nombre de pages n’a été comparé à la plage de pages d’aucune boutique pour ce format.",
         "preflight.issues": "{n} point à regarder", "preflight.issuesPlural": "{n} points à regarder",
         "preflight.checkedLine": "Intérieur d’impression contrôlé : format {trim} · environ {pages} pages · gouttière de {gutter} po.",
         "preflight.fontsLine": "Caractères : {body} pour le texte, {head} pour les titres.",
@@ -11989,6 +12013,7 @@
         "preflight.intro": "Eine Prüfung der Druckvorstufe am Druckinnenleben selbst — denselben Seiten, die die Druckansicht setzt: Ränder und Bundsteg gegen die Mindestwerte der Druckerei für diese Seitenzahl und diesen Beschnitt, die wirksame Auflösung jedes Bildes in der Größe, in der es gedruckt wird, die Seitenzahl gegen die KDP-Grenzen für das gewählte Format und die verwendeten Schriften, klar aufgeführt. Eine bleibende Wahrheit: Die echte PDF/X-1a-Umwandlung geschieht in der Server-Pipeline — diese Prüfung sorgt dafür, dass das Innenleben sie beim ersten Mal besteht.",
         "preflight.clean": "Dieses Innenleben ist bereit für die Druckerei",
         "preflight.cleanSub": "Ränder und Bundsteg liegen über den Mindestwerten der Druckerei für diese Seitenzahl, jedes Bild trägt Druckauflösung in seiner platzierten Größe, und die Seitenzahl liegt im KDP-Bereich für dieses Format.",
+        "preflight.cleanSubNoRange": "Ränder und Bundsteg liegen über den Mindestwerten der Druckerei für diese Seitenzahl, und jedes Bild trägt Druckauflösung in seiner platzierten Größe. Die Seitenzahl wurde für dieses Format mit keinem Seitenbereich eines Shops abgeglichen.",
         "preflight.issues": "{n} Sache zum Ansehen", "preflight.issuesPlural": "{n} Sachen zum Ansehen",
         "preflight.checkedLine": "Druckinnenleben geprüft: Beschnitt {trim} · etwa {pages} Seiten · Bundsteg {gutter} Zoll.",
         "preflight.fontsLine": "Schriften: {body} für den Text, {head} für die Überschriften.",
@@ -12016,6 +12041,7 @@
         "preflight.intro": "Un controllo prestampa sull’interno di stampa stesso — le stesse pagine che compone la vista dell’interno: margini e margine di rilegatura a confronto con i minimi dello stampatore per questo numero di pagine e questo taglio, la risoluzione effettiva di ogni immagine alla dimensione a cui verrà stampata, il numero di pagine a confronto con i limiti KDP per il taglio scelto, e i caratteri in uso, elencati con chiarezza. Una verità permanente: la vera conversione PDF/X-1a avviene nella pipeline del server — questo controllo esiste perché l’interno la superi al primo colpo.",
         "preflight.clean": "Questo interno è pronto per lo stampatore",
         "preflight.cleanSub": "Margini e margine di rilegatura superano i minimi dello stampatore per questo numero di pagine, ogni immagine ha risoluzione di stampa alla sua dimensione collocata, e il numero di pagine rientra nell’intervallo KDP per questo taglio.",
+        "preflight.cleanSubNoRange": "Margini e margine di rilegatura superano i minimi dello stampatore per questo numero di pagine, e ogni immagine ha risoluzione di stampa alla sua dimensione collocata. Il numero di pagine non è stato confrontato con l’intervallo di pagine di alcuno store per questo taglio.",
         "preflight.issues": "{n} cosa da guardare", "preflight.issuesPlural": "{n} cose da guardare",
         "preflight.checkedLine": "Interno di stampa controllato: taglio {trim} · circa {pages} pagine · margine di rilegatura di {gutter} poll.",
         "preflight.fontsLine": "Caratteri: {body} per il testo, {head} per i titoli.",
@@ -12043,6 +12069,7 @@
         "preflight.intro": "Uma verificação pré-impressão sobre o próprio interior de impressão — as mesmas páginas que a vista do interior compõe: margens e margem de lombada face aos mínimos da gráfica para este número de páginas e este corte, a resolução efetiva de cada imagem ao tamanho a que será impressa, o número de páginas face aos limites da KDP para o corte escolhido, e os tipos em uso, listados com clareza. Uma verdade permanente: a verdadeira conversão para PDF/X-1a acontece na linha do servidor — esta verificação existe para o interior a passar à primeira.",
         "preflight.clean": "Este interior está pronto para a gráfica",
         "preflight.cleanSub": "As margens e a margem de lombada superam os mínimos da gráfica para este número de páginas, cada imagem tem resolução de impressão ao seu tamanho colocado, e o número de páginas está dentro do intervalo da KDP para este corte.",
+        "preflight.cleanSubNoRange": "As margens e a margem de lombada superam os mínimos da gráfica para este número de páginas, e cada imagem tem resolução de impressão ao seu tamanho colocado. O número de páginas não foi comparado com o intervalo de páginas de nenhuma loja para este corte.",
         "preflight.issues": "{n} coisa a ver", "preflight.issuesPlural": "{n} coisas a ver",
         "preflight.checkedLine": "Interior de impressão verificado: corte {trim} · cerca de {pages} páginas · margem de lombada de {gutter} pol.",
         "preflight.fontsLine": "Tipos: {body} para o texto, {head} para os títulos.",
@@ -12070,6 +12097,7 @@
         "preflight.intro": "Een drukvoorcontrole over het drukbinnenwerk zelf — dezelfde pagina’s die het drukvoorbeeld zet: marges en rugmarge tegen de minimums van de drukker voor dit aantal pagina’s en dit snijformaat, de werkelijke resolutie van elke afbeelding op het formaat waarop ze wordt gedrukt, het aantal pagina’s tegen de KDP-grenzen voor het gekozen formaat, en de gebruikte letters, duidelijk opgesomd. Eén blijvende waarheid: de echte PDF/X-1a-omzetting gebeurt in de serverpijplijn — deze controle bestaat zodat het binnenwerk er de eerste keer doorheen komt.",
         "preflight.clean": "Dit binnenwerk is klaar voor de drukker",
         "preflight.cleanSub": "Marges en rugmarge liggen boven de minimums van de drukker voor dit aantal pagina’s, elke afbeelding draagt drukresolutie op haar geplaatste formaat, en het aantal pagina’s valt binnen het KDP-bereik voor dit formaat.",
+        "preflight.cleanSubNoRange": "Marges en rugmarge liggen boven de minimums van de drukker voor dit aantal pagina’s, en elke afbeelding draagt drukresolutie op haar geplaatste formaat. Het aantal pagina’s is voor dit formaat niet getoetst aan het paginabereik van een winkel.",
         "preflight.issues": "{n} ding om naar te kijken", "preflight.issuesPlural": "{n} dingen om naar te kijken",
         "preflight.checkedLine": "Drukbinnenwerk gecontroleerd: snijformaat {trim} · ongeveer {pages} pagina’s · rugmarge {gutter} inch.",
         "preflight.fontsLine": "Letters: {body} voor de tekst, {head} voor de koppen.",
@@ -12097,6 +12125,7 @@
         "preflight.intro": "Kontrola przeddrukowa samego wnętrza do druku — tych samych stron, które składa podgląd wnętrza: marginesy i margines grzbietowy wobec minimów drukarni dla tej liczby stron i tego formatu, rzeczywista rozdzielczość każdego obrazu w rozmiarze, w jakim zostanie wydrukowany, liczba stron wobec limitów KDP dla wybranego formatu oraz użyte kroje, wymienione wprost. Jedna stała prawda: prawdziwa konwersja do PDF/X-1a odbywa się w potoku serwera — ta kontrola istnieje po to, by wnętrze przeszło ją za pierwszym razem.",
         "preflight.clean": "To wnętrze jest gotowe dla drukarni",
         "preflight.cleanSub": "Marginesy i margines grzbietowy przekraczają minima drukarni dla tej liczby stron, każdy obraz ma rozdzielczość druku w swoim umieszczonym rozmiarze, a liczba stron mieści się w zakresie KDP dla tego formatu.",
+        "preflight.cleanSubNoRange": "Marginesy i margines grzbietowy przekraczają minima drukarni dla tej liczby stron, a każdy obraz ma rozdzielczość druku w swoim umieszczonym rozmiarze. Liczby stron nie sprawdzono z zakresem stron żadnego sklepu dla tego formatu.",
         "preflight.issues": "{n} rzecz do sprawdzenia", "preflight.issuesPlural": "{n} rzeczy do sprawdzenia",
         "preflight.checkedLine": "Sprawdzono wnętrze do druku: format {trim} · około {pages} stron · margines grzbietowy {gutter} cala.",
         "preflight.fontsLine": "Kroje: {body} dla tekstu, {head} dla nagłówków.",
@@ -12124,6 +12153,7 @@
         "preflight.intro": "Предпечатная проверка самого печатного блока — тех же страниц, что набирает просмотр блока: поля и корешковое поле против минимумов типографии для этого числа страниц и этого формата, фактическое разрешение каждой картинки в размере, в котором она будет напечатана, число страниц против пределов KDP для выбранного формата и используемые шрифты, перечисленные открыто. Одна неизменная истина: настоящее преобразование в PDF/X-1a происходит в серверном конвейере — эта проверка существует, чтобы блок прошёл его с первого раза.",
         "preflight.clean": "Этот блок готов к типографии",
         "preflight.cleanSub": "Поля и корешковое поле выше минимумов типографии для этого числа страниц, каждая картинка несёт печатное разрешение в своём размещённом размере, а число страниц внутри диапазона KDP для этого формата.",
+        "preflight.cleanSubNoRange": "Поля и корешковое поле выше минимумов типографии для этого числа страниц, а каждая картинка несёт печатное разрешение в своём размещённом размере. Число страниц не сверялось с диапазоном страниц какого-либо магазина для этого формата.",
         "preflight.issues": "{n} вещь, на которую стоит посмотреть", "preflight.issuesPlural": "{n} вещи, на которые стоит посмотреть",
         "preflight.checkedLine": "Проверен печатный блок: формат {trim} · около {pages} страниц · корешковое поле {gutter} дюйм.",
         "preflight.fontsLine": "Шрифты: {body} для текста, {head} для заголовков.",
@@ -12151,6 +12181,7 @@
         "preflight.intro": "Baskı içinin kendisinin baskı öncesi kontrolü — Baskı İçi Görünümün dizdiği aynı sayfalar: bu sayfa sayısı ve kesim için yazıcının minimumlarına karşı kenar boşlukları ve cilt payı, her resmin basılacağı boyuttaki etkin çözünürlüğü, seçilen kesim için KDP sınırlarına karşı sayfa sayısı ve kullanılan yazı tipleri, açıkça listelenmiş. Bir kalıcı gerçek: gerçek PDF/X-1a dönüştürmesi sunucu hattında olur — bu kontrol, için ilk seferde geçmesi için var.",
         "preflight.clean": "Bu iç baskıya hazır",
         "preflight.cleanSub": "Kenar boşlukları ve cilt payı bu sayfa sayısı için yazıcının minimumlarının üzerinde, her resim yerleştirildiği boyutta baskı çözünürlüğü taşıyor ve sayfa sayısı bu kesim için KDP aralığında.",
+        "preflight.cleanSubNoRange": "Kenar boşlukları ve cilt payı bu sayfa sayısı için yazıcının minimumlarının üzerinde ve her resim yerleştirildiği boyutta baskı çözünürlüğü taşıyor. Sayfa sayısı bu kesim için hiçbir mağazanın sayfa aralığıyla karşılaştırılmadı.",
         "preflight.issues": "Bakılacak {n} şey", "preflight.issuesPlural": "Bakılacak {n} şey",
         "preflight.checkedLine": "Baskı içi kontrol edildi: kesim {trim} · yaklaşık {pages} sayfa · cilt payı {gutter} inç.",
         "preflight.fontsLine": "Yazı tipleri: metin için {body}, başlıklar için {head}.",
@@ -12178,6 +12209,7 @@
         "preflight.intro": "فحص قبل الطباعة لداخلية الطباعة نفسها — الصفحات ذاتها التي ينضّدها عرض داخلية الطباعة: الهوامش وهامش التجليد مقابل حدود المطبعة الدنيا لعدد صفحات هذا الكتاب ومقاسه، والدقة الفعلية لكل صورة بالمقاس الذي ستُطبع به، وعدد الصفحات مقابل حدود KDP للمقاس المختار، والخطوط المستخدمة مدرجة بوضوح. حقيقة ثابتة: التحويل الحقيقي إلى PDF/X-1a يحدث في خط أنابيب الخادم — وهذا الفحص موجود لتجتازه الداخلية من أول مرة.",
         "preflight.clean": "هذه الداخلية جاهزة للمطبعة",
         "preflight.cleanSub": "الهوامش وهامش التجليد فوق حدود المطبعة الدنيا لعدد الصفحات هذا، وكل صورة تحمل دقة طباعة بمقاسها الموضوع، وعدد الصفحات داخل نطاق KDP لهذا المقاس.",
+        "preflight.cleanSubNoRange": "الهوامش وهامش التجليد فوق حدود المطبعة الدنيا لعدد الصفحات هذا، وكل صورة تحمل دقة طباعة بمقاسها الموضوع. لم يُقارَن عدد الصفحات بنطاق صفحات أي متجر لهذا المقاس.",
         "preflight.issues": "{n} شيء يستحق النظر", "preflight.issuesPlural": "{n} أشياء تستحق النظر",
         "preflight.checkedLine": "تم فحص داخلية الطباعة: مقاس {trim} · نحو {pages} صفحة · هامش التجليد {gutter} بوصة.",
         "preflight.fontsLine": "الخطوط: {body} للنص، و{head} للعناوين.",
@@ -12205,6 +12237,7 @@
         "preflight.intro": "印刷内面そのもののプリフライト検査 — 印刷内面ビューが組むのと同じページで：この本のページ数と仕上がりに対する印刷所の最小値と余白・ノドを比べ、すべての絵が印刷される大きさでの実効解像度、選んだ仕上がりに対するKDPの制限とページ数、使用中のフォントを明快に並べます。一つ変わらない真実：本当のPDF/X-1a変換はサーバーのパイプラインで行われます — この検査は、内面が一回で合格するためのものです。",
         "preflight.clean": "この内面は印刷所に出せます",
         "preflight.cleanSub": "余白とノドはこのページ数に対する印刷所の最小値を上回り、すべての絵は置かれた大きさで印刷解像度を備え、ページ数はこの仕上がりに対するKDPの範囲内です。",
+        "preflight.cleanSubNoRange": "余白とノドはこのページ数に対する印刷所の最小値を上回り、すべての絵は置かれた大きさで印刷解像度を備えています。ページ数は、この仕上がりについてどのストアのページ範囲とも照合していません。",
         "preflight.issues": "確認したい点が{n}件", "preflight.issuesPlural": "確認したい点が{n}件",
         "preflight.checkedLine": "印刷内面を検査しました：仕上がり{trim}・約{pages}ページ・ノド{gutter}インチ。",
         "preflight.fontsLine": "フォント：本文は{body}、見出しは{head}。",
@@ -12232,6 +12265,7 @@
         "preflight.intro": "对印刷内页本身的印前检查——与印刷内页视图所排的同一批页面：页边距与订口对照印刷厂对本书页数和开本的最低要求，每张图片在其印刷尺寸下的实际分辨率，页数对照所选开本的KDP限制，以及所用字体，清楚列明。一条不变的事实：真正的PDF/X-1a转换在服务器管线中完成——这项检查的存在，是为了让内页一次通过。",
         "preflight.clean": "这份内页可以送印了",
         "preflight.cleanSub": "页边距与订口高于印刷厂对这一页数的最低要求，每张图片在其放置尺寸下都具备印刷分辨率，页数也落在该开本的KDP范围内。",
+        "preflight.cleanSubNoRange": "页边距与订口高于印刷厂对这一页数的最低要求，每张图片在其放置尺寸下都具备印刷分辨率。页数未与任何书店对该开本的页数范围核对。",
         "preflight.issues": "有{n}处值得看看", "preflight.issuesPlural": "有{n}处值得看看",
         "preflight.checkedLine": "已检查印刷内页：开本{trim}·约{pages}页·订口{gutter}英寸。",
         "preflight.fontsLine": "字体：正文用{body}，标题用{head}。",
@@ -41284,6 +41318,24 @@
         return f === "title" && imIsPlaceholderTitle(v) ? "" : v;
       }
       function imRealTitle() { return imMetaValue("title"); }
+      /* BEUK:titleflag (V, 2026-12-01: "Flag it") — a book whose stored title is blank, or is still the placeholder
+         Beuk shows for a book with none ("Untitled Book", or the same placeholder in any interface language:
+         imIsPlaceholderTitle), has no title of the writer's. The studio flags it — a warning before an EPUB is built
+         (epubTitleFlag), a must-level fail on Store-ready (print, and the eBook card's "title" line) — and never refuses
+         the export or puts a title in. Returns null for the writer's own title, else { kind: "none" | "placeholder",
+         title: the stored text }. */
+      function bookTitleFlag(meta) {
+        const v = String((meta && meta.title) || "").trim();
+        if (!v) return { kind: "none", title: "" };
+        return imIsPlaceholderTitle(v) ? { kind: "placeholder", title: v } : null;
+      }
+      /* The warning shown before an EPUB of this book is built (the store-ready download, "Save this EPUB", the box
+         set). The build goes on either way: the server's own refusal of a blank title stands as it is. */
+      function epubTitleFlag() {
+        const f = bookTitleFlag(state.meta);
+        if (f) toast(t(f.kind === "none" ? "epub.titleNone" : "epub.titlePlaceholder", { title: f.title }), "alert-triangle");
+        return f;
+      }
       function imSourceOf(f) { const s = state.meta[f + "Source"]; return s === "writer" || s === "import" ? s : ""; }
       function imSetSource(f, v) { if (v === "writer" || v === "import") state.meta[f + "Source"] = v; else delete state.meta[f + "Source"]; }
       /* Trailing draft/version words — Beuk's own rule of thumb, left
@@ -55294,6 +55346,7 @@
          server check job's upload (gated there by archive.upload/jobs.run). */
       async function buildEpub() {
         const btn = $("btnBuildEpub");
+        epubTitleFlag(); /* BEUK:titleflag — flagged, never refused here */
         if (typeof cloud === "undefined" || !cloud.available || !net.online) { toast(t("epub.offline"), "cloud-off"); return; }
         if (!cloud.user) { toast(t("epub.signin"), "cloud"); if (!buildEpub.noOpen) { $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */ openAuth(); } return; }
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>' + esc(t("epub.building")); icons();
@@ -58120,6 +58173,7 @@
         if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; }
         if (!(state.boxSetVolumes || []).length) { toast("Add at least one more book to make a box set — this book alone is Book One", "library-big"); return; }
         const btn = $("btnBuildBoxSet");
+        epubTitleFlag(); /* BEUK:titleflag — the box set's title is this book's */
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>Building…'; icons();
         try {
           const sf = await ensureScriptFonts(boxSetVolumesAll().reduce((a, v) => a.concat(v.sections || []), []), state.meta.language, state.meta); /* BEUK:scriptfonts */
@@ -58334,7 +58388,9 @@
            copyright or dedication paragraph, a scene break, an endnote, a table's row) in a book whose Normal is indented
            with no space after (docxParaLook): set flush, with the 8 pt after it always had. opts.noIndent: a centred or
            right-set paragraph, flush (an indent would push it off its centre or its edge), its spacing Normal's. */
-        const spaceAfter = opts.setApart ? 160 : 0;
+        /* BEUK:wordspacing — opts.after: the space after this line in twips, the book's own (docxBookSpacing), in place of
+           setApart's 8 pt (a setApart line stays flush) */
+        const spaceAfter = opts.after != null ? opts.after : opts.setApart ? 160 : 0;
         const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") + (spaceBefore || spaceAfter ? "<w:spacing" + (spaceBefore ? ' w:before="' + spaceBefore + '"' : "") + (spaceAfter ? ' w:after="' + spaceAfter + '"' : "") + "/>" : "") +
           (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : opts.setApart || opts.noIndent ? '<w:ind w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
         const runs = opts.rawRuns != null ? opts.rawRuns : docxInlineRuns(String(text == null ? "" : text));
@@ -58395,7 +58451,11 @@
          heading or a margin note stays indented, as the book sets it. book.flat (a copyright or dedication page, whose
          paragraphs the book sets flush): each set apart (docxPara's setApart). Inside a fenced block the kind's own
          style sets its paragraphs, as it did; a centred or right-set Normal paragraph there is flush. */
-      function docxContentParas(raw, section, book) {
+      /* BEUK:wordspacing — `word`: the Word book export's spacing for this section (buildDocxDocumentXml, in either paragraph
+         mode; null for the submission manuscript and every other caller, written exactly as before): word.scene, the
+         scene break's space above and below (docxBookSpacing); word.after, the space after each Normal paragraph of a
+         copyright page; word.center, a dedication's Normal paragraphs centred, as the book sets them. */
+      function docxContentParas(raw, section, book, word) {
         const poem = poemAlignOf(section);
         const text = structureText(raw || "", !!poem); /* BEUK:asgiven — the characters as stored: no surface tidies */
         if (!text) return [];
@@ -58418,7 +58478,9 @@
           }
           if (/^(\*\*\*|❦|⁂)$/.test(block)) {
             /* BEUK:wordparas — in an indented book the paragraphs around it have no space after: the break keeps the 8 pt above and below it that it had */
-            into.push(docxPara("", "Normal", book ? { align: "center", rawRuns: docxRun("* * *", {}), before: 160, setApart: true } : { align: "center", rawRuns: docxRun("* * *", {}) }));
+            /* BEUK:wordspacing — in the Word book export, the book's own 1.5em above and below it (word.scene) */
+            into.push(docxPara("", "Normal", word ? Object.assign({ align: "center", rawRuns: docxRun("* * *", {}), before: word.scene.before, after: word.scene.after }, book ? { setApart: true } : {})
+              : book ? { align: "center", rawRuns: docxRun("* * *", {}), before: 160, setApart: true } : { align: "center", rawRuns: docxRun("* * *", {}) }));
             if (top) top.after = true;
             return;
           }
@@ -58478,6 +58540,11 @@
             else if (al.align) po = Object.assign({}, al, { noIndent: true });
             else if (top && (top.first || top.after)) style = "FirstParagraph";
           }
+          /* BEUK:wordspacing — a copyright page's paragraph takes the book's space after it; a dedication's is centred */
+          if (word && style === "Normal") {
+            if (word.after != null) po = Object.assign({}, po, { after: word.after });
+            if (word.center && !po.align) po = Object.assign({}, po, { align: "center" });
+          }
           if (top) { top.first = false; top.after = false; }
           into.push(docxPara(paraBreaksHeld(block), style, po)); /* BEUK:breaksshown — a marked newline a Word line break, a bare one a space */
         };
@@ -58521,6 +58588,9 @@
         const indented = docxParaLook().indent;
         const ap = indented ? { setApart: true } : {};
         const lookOf = (s) => (indented ? { first: s.kind === "body" && s.type !== "part", flat: s.type === "copyright" || s.type === "dedication" } : null);
+        /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
+        const sp = docxBookSpacing();
+        const wordOf = (s) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
         parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
         if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
         if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
@@ -58538,14 +58608,14 @@
             parts.push(docxPara("Copyright", "Heading1"));
             /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
                sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
-            if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s)).forEach((p) => parts.push(p));
-            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", ap))); /* BEUK:rights */
+            if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p));
+            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", Object.assign({ after: sp.copyright }, ap)))); /* BEUK:rights; BEUK:wordspacing */
             return;
           }
           if (s.type === "toc") {
             parts.push(docxPara(tocHeadingOf(s), "Heading1"));
             state.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", ap)));
+              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
             return;
           }
           /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
@@ -58553,12 +58623,12 @@
             : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
           parts.push(docxPara(heading, "Heading1"));
           if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
-          docxContentParas(shown, s, lookOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
+          docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
         });
         if (notes.length) {
           parts.push(docxPageBreak());
           parts.push(docxPara("Endnotes", "Heading1"));
-          notes.forEach((nt) => parts.push(docxPara("", "Normal", Object.assign({ rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text) }, ap))));
+          notes.forEach((nt) => parts.push(docxPara("", "Normal", Object.assign({ rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text), after: sp.endnote }, ap)))); /* BEUK:wordspacing */
         }
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\n' +
@@ -58584,6 +58654,23 @@
          narrator scripts keep it: their package is the Word export's with its document swapped (acxDocxFiles), and a
          script is no typeset book (a centred "[PAUSE — scene break]" line stays on its centre). */
       const DOCX_PLAIN_LOOK = { indent: false, firstLine: 0, after: 160 };
+      /* BEUK:wordspacing (V, 2026-12-01: "YES") — the lines the book sets apart take the book's own spacing in Word, in
+         both paragraph modes, from buildBookCss's numbers (an em is 240 twips, as above; a line inside a smaller-set block
+         is reckoned at that block's size, so the space is the book's own on the page):
+           scene break  ".scene-break { margin: 1.5em auto }"                       360 above and 360 below;
+           copyright    ".copyright { font-size: 0.82em }", ".copyright p { margin: 0 0 0.9em 0 }"   0.9 × 0.82 em = 177 after;
+           contents     ".toc-list li { margin: 0 0 0.7em 0 }"                       168 after;
+           endnote      ".endnotes { font-size: 0.85em }", ".endnote { margin: 0 0 0.4em 0 }"        0.4 × 0.85 em = 82 after;
+           dedication   ".dedication p { text-align: center }"                       centred (docxContentParas' word.center).
+         The scene break's 1.5em is written as it stands, above and below, in both modes. In a block book the paragraph
+         before it has 0.85em after: CSS collapses the two margins into the larger, 1.5em. Word's default is reported to
+         use the larger of a paragraph's space after and the next one's space before as well, unless "Don't use HTML
+         paragraph auto spacing" is set — reported by Microsoft's forum and typographyforlawyers.com, not tried in Word
+         here. The ACX scripts' document is their own (acxDocxFiles), never this. */
+      function docxBookSpacing() {
+        const EM = 240, scene = Math.round(1.5 * EM);
+        return { scene: { before: scene, after: scene }, copyright: Math.round(0.9 * 0.82 * EM), toc: Math.round(0.7 * EM), endnote: Math.round(0.4 * 0.85 * EM) };
+      }
       /* ==== /BEUK:wordparas ==== */
       /* look: the paragraph look to write (docxParaLook's shape); the book's own when none is given */
       function buildDocxStylesXml(look) {
@@ -61033,7 +61120,7 @@
           (f.trim.kdp ? "" : " " + esc(t(trimStoresNoteKey(f.trim)))) + /* BEUK:customtrim — the writer's own size: the store check says; BEUK:kdpcustom — a standard trim KDP has no page range for: what each store does with it */
           (f.largePrint ? " " + esc(t("print.lpTag")) + "." : "");
         if (!a.findings.length) {
-          box.innerHTML = '<div class="a11y-clean"><i data-lucide="clipboard-check"></i><span><b>' + esc(t("preflight.clean")) + ".</b> " + esc(t("preflight.cleanSub")) + "<br/>" + factsLine + "<br/>" + esc(t("preflight.pdfxNote")) + "</span></div>";
+          box.innerHTML = '<div class="a11y-clean"><i data-lucide="clipboard-check"></i><span><b>' + esc(t("preflight.clean")) + ".</b> " + esc(t(f.trim.kdp ? "preflight.cleanSub" : "preflight.cleanSubNoRange")) /* BEUK:wordspacing — the page count is checked only against a KDP range Beuk has for this trim (auditPrintInterior's pages.range); without one the line says so */ + "<br/>" + factsLine + "<br/>" + esc(t("preflight.pdfxNote")) + "</span></div>";
         } else {
           box.innerHTML =
             '<div class="val-summary"><b>' + esc(t("preflight.issues", { n: a.findings.length })) + ".</b> " + factsLine + " " + esc(t("preflight.pdfxNote")) + "</div>" +
@@ -61358,6 +61445,15 @@
           groups[group].push({ id: id, required: required, status: status, name: name, evidence: evidence, fix: fix || "", action: action || null });
 
         /* ---- Interior ---- */
+        /* BEUK:titleflag (V's ruling, 2026-12-01): a blank or placeholder title is a must-level fail, for either store.
+           KDP's words (Books Titles & Editions, GW7J4WEKBVU25YEC, read from the page's raw HTML on 2026-12-01): "The title
+           field should only contain the actual title of your book as it appears on your book cover." and (kdp-e-22) "The
+           title, subtitle, author name, series information, and ISBN in your manuscript file must match the details you
+           entered during title setup." IngramSpark: no title rule was researched; the line is V's ruling there. */
+        const titleFlag = bookTitleFlag(state.meta);
+        if (!titleFlag) row("interior", "title", true, "pass", t("store.c.title.name"), t("store.c.title.ok", { title: String(state.meta.title).trim() }));
+        else row("interior", "title", true, "fail", t("store.c.title.name"), t(titleFlag.kind === "none" ? "store.c.title.none" : "store.c.title.placeholder", { title: titleFlag.title }),
+          t("store.c.title.fix"), { kind: "settings", label: t("store.ebk.act.settings") });
         /* A trim counts as printed only on the paper chosen: IngramSpark's matrix shades each trim per paper, so a listed
            trim with a blank cell is "not standard on this paper" (custom trim may cover it), never a pass. */
         const listed = storeMatchTrim(B.trims, tr);
@@ -61755,7 +61851,9 @@
             H8: { url: "https://kdp.amazon.com/en_US/help/topic/GY3AD8C6C6GAG42N", label: "KDP Help: Navigation Guidelines" },
             H9: { url: "https://kdp.amazon.com/en_US/help/topic/G201605710", label: "KDP Help: Create a Table of Contents with a Navigation Document" },
             H10: { url: "https://kdp.amazon.com/en_US/help/topic/G200672390", label: "KDP Help: Content Guidelines" },
-            H11: { url: "https://kdp.amazon.com/en_US/help/topic/GWCUU33VBJHFSRYN", label: "KDP Help: Quality Notifications Dashboard" }
+            H11: { url: "https://kdp.amazon.com/en_US/help/topic/GWCUU33VBJHFSRYN", label: "KDP Help: Quality Notifications Dashboard" },
+            /* store-research/listing-metadata.md meta-kdp-01; its quote read from the page's raw HTML on 2026-12-01 */
+            H12: { url: "https://kdp.amazon.com/en_US/help/topic/GW7J4WEKBVU25YEC", label: "KDP Help: Books Titles & Editions" }
           },
           /* One line per finding the writer sees. test = the shared check; sev = the severity word; rules = the
              research ids with source, section and the store's sentence; the rest are this store's numbers. */
@@ -61912,6 +62010,12 @@
             { id: "refs", test: "refs", sev: "ns", rules: [
               { id: "kdp-e-95", src: "KPG", at: "6.5", quote: "all file references (fonts, images, etc.) must match the case and spelling of the" },
               { id: "kdp-e-15", src: "H5", quote: "All links in your book should navigate correctly to the place where the reader would expect them to go." }] },
+            /* BEUK:titleflag — the book has a title of the writer's: not blank, not Beuk's placeholder. V's ruling
+               (2026-12-01): a must-level line ("ns": kdp-e-22's "must match", no consequence stated). fileMatch below
+               compares the file with the book details, so it passes a blank or placeholder title that both carry. */
+            { id: "title", test: "title", sev: "ns", rules: [
+              { id: "meta-kdp-01", src: "H12", quote: "The title field should only contain the actual title of your book as it appears on your book cover." },
+              { id: "kdp-e-22", src: "H7", quote: "The title, subtitle, author name, series information, and ISBN in your manuscript file must match the details you entered during title setup." }] },
             /* M-FILEMATCH */
             { id: "fileMatch", test: "fileMatch", sev: "ns", rules: [
               { id: "kdp-e-21", src: "H5", quote: "The title, series name, edition, subtitle, volume, or contributor in your file don't match the metadata you entered." },
@@ -62778,6 +62882,11 @@
           const v = validateEpubPackage(this.files);
           const bad = v.results.filter((r) => r.level === "error" && (r.id === "links.anchors-resolve" || r.id === "manifest.matches-files" || r.id === "spine.resolves"));
           return !bad.length ? ebookPass : { status: "fail", text: bad.map((r) => r.name + ": " + r.detail).join(" ") };
+        },
+        title(P, L, ctx) {
+          const f = bookTitleFlag(ctx.meta);
+          return !f ? ebookPass : { status: "fail", text: t(f.kind === "none" ? "store.c.title.none" : "store.c.title.placeholder", { title: f.title }),
+            fix: t("store.c.title.fix"), action: { kind: "settings", label: t("store.ebk.act.settings") } };
         },
         fileMatch(P, L, ctx) {
           const m = ctx.meta || {};
@@ -66630,7 +66739,7 @@
         $("btnConfirmYes").addEventListener("click", () => cloudConfirmDone(true));
         $("btnConfirmNo").addEventListener("click", () => cloudConfirmDone(false));
         { const alt = $("btnConfirmAlt"); if (alt) alt.addEventListener("click", () => cloudConfirmDone("alt")); } /* BEUK:shelfguard */
-        $("btnArcEpub").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } cloudArchiveExport("epub", await buildEpubBlob(), platformFilename(), state.exportPlatform); });
+        $("btnArcEpub").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } epubTitleFlag(); /* BEUK:titleflag */ cloudArchiveExport("epub", await buildEpubBlob(), platformFilename(), state.exportPlatform); });
         $("btnArcMd").addEventListener("click", () => cloudArchiveExport("markdown", new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" }), slug(state.meta.title) + ".md", null));
         $("btnArcHtml").addEventListener("click", function arcHtml() { if (samplePicsHold(arcHtml)) return; /* BEUK:slim */ cloudArchiveExport("html", new Blob([buildStandaloneHtml()], { type: "text/html;charset=utf-8" }), slug(state.meta.title) + ".html", null); });
         $("btnArcDocx").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } cloudArchiveExport("docx", await buildDocxBlob(), slug(state.meta.title) + ".docx", null); });
@@ -78373,7 +78482,7 @@
       /* BEUK:ebookcheck — the eBook report's own self-checks: its rules are cited data, its verdict follows V's rulings
          (SPEC.md §8), and on the bundled sample every KDP line ran or says why not. */
       SELF_CHECKS.push(
-        { id: "store.ebook.rules-cited", feature: "epub", name: "Store-ready eBook: every KDP line, “Before you upload” line and the Kindle Previewer line cites research ids (kdp-e-NN, or a tools.md section), each with the store's own sentence and an https source on Amazon's own domains; every line names a shared check that exists and one of the four severity words",
+        { id: "store.ebook.rules-cited", feature: "epub", name: "Store-ready eBook: every KDP line, “Before you upload” line and the Kindle Previewer line cites research ids (kdp-e-NN, meta-kdp-NN, or a tools.md section), each with the store's own sentence and an https source on Amazon's own domains; every line names a shared check that exists and one of the four severity words",
           run() {
             const bad = [];
             const sevs = ["block", "warn", "rec", "ns"];
@@ -78381,7 +78490,7 @@
               const R = EBOOK_RULES[sid];
               const refs = (where, list) => list.forEach((x) => {
                 const src = R.sources[x.src];
-                if (!/^(kdp-e-\d+|tools-\w+)$/.test(x.id)) bad.push(where + ": id " + x.id); /* a research id: kdp-ebook.md's, or a tools.md section */
+                if (!/^(kdp-e-\d+|meta-kdp-\d+|tools-\w+)$/.test(x.id)) bad.push(where + ": id " + x.id); /* a research id: kdp-ebook.md's, listing-metadata.md's (BEUK:titleflag), or a tools.md section */
                 if (!src || !/^https:\/\/(kdp\.amazon\.com|kindlegen\.s3\.amazonaws\.com)\//.test(src.url)) bad.push(where + ": source " + x.src);
                 if (!String(x.quote || "").trim()) bad.push(where + ": no quote for " + x.id);
                 /* one run of the store's words: a quote cut short ends " …", and nothing is stitched mid-quote */
@@ -93090,6 +93199,15 @@
         "store.ebk.f.tocLate": "विषय-सूची पेज पहले अध्याय के बाद आता है।",
         "store.ebk.f.bodyKp": "इस किताब के मुख्य पाठ की शैली {list} तय करती है। Kindle Previewer 4.0.5 (Enhanced Typesetting) में जाँचा गया: पाठकों की फ़ॉन्ट और आकार की सेटिंग इस किताब के मुख्य पाठ की शैली के ऊपर लागू होती हैं।",
         "store.ebk.f.tocAtEnd": "इस किताब का अपना विषय-सूची पेज नहीं है, इसलिए Kindle इसके अध्यायों की सूची को विषय-सूची पेज की तरह, किताब के अंत में दिखाता है। Beuk शुरुआत के पास एक विषय-सूची पेज जोड़ सकता है: संरचना सूची से विषय-सूची जोड़ें।",
+        /* BEUK:titleflag (section 25 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "epub.titleNone": "इस किताब का कोई शीर्षक नहीं है। यह EPUB किसी स्टोर को भेजने से पहले प्रोजेक्ट सेटिंग्स में इसे एक शीर्षक दें।",
+        "epub.titlePlaceholder": "इस किताब का शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है। यह EPUB किसी स्टोर को भेजने से पहले प्रोजेक्ट सेटिंग्स में इसे इसका अपना शीर्षक दें।",
+        "store.c.title.name": "किताब का शीर्षक",
+        "store.c.title.ok": "किताब का शीर्षक “{title}” है।",
+        "store.c.title.none": "इस किताब का कोई शीर्षक नहीं है।",
+        "store.c.title.placeholder": "शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है।",
+        "store.c.title.fix": "प्रोजेक्ट सेटिंग्स में किताब को उसका शीर्षक दें।",
+        "store.ebk.n.title": "किताब का शीर्षक",
         "store.ebk.f.tocNoLinks": "विषय-सूची पेज की वे प्रविष्टियाँ जो लिंक नहीं हैं: {n2} में से {k}।",
         "store.ebk.f.tocTable": "विषय-सूची पेज टेबल की तरह बना है।",
         "store.ebk.f.tocPageNums": "विषय-सूची पेज की वे प्रविष्टियाँ जो पेज नंबर पर ख़त्म होती हैं: {k}।",
@@ -93697,6 +93815,7 @@
         "preflight.intro": "प्रिंट से पहले अंदर के पेजों की ही जाँच — वही पेज जो “अंदर के पेज (प्रिंट)” व्यू में दिखते हैं: इस किताब के पेजों और ट्रिम के हिसाब से प्रिंटर की न्यूनतम सीमा के सामने हाशिये और बीच का हिस्सा (गटर), हर तस्वीर का असल रेज़ोल्यूशन उस साइज़ पर जिस पर वह छपेगी, चुने गए ट्रिम के लिए KDP की सीमा के सामने पेज गिनती, और इस्तेमाल हुए फ़ॉन्ट, साफ़-साफ़ सूची में। एक पक्की बात: असली PDF/X-1a बदलाव सर्वर पर होता है — यह जाँच इसलिए है कि अंदर के पेज उसमें पहली ही बार में पास हो जाएँ।",
         "preflight.clean": "ये अंदर के पेज प्रिंटर के लिए तैयार हैं",
         "preflight.cleanSub": "हाशिये और बीच का हिस्सा इन पेजों के लिए प्रिंटर की न्यूनतम सीमा से ऊपर हैं, हर तस्वीर अपने लगाए गए साइज़ पर प्रिंट लायक रेज़ोल्यूशन रखती है, और पेज गिनती इस ट्रिम के लिए KDP की सीमा के अंदर है।",
+        "preflight.cleanSubNoRange": "हाशिये और बीच का हिस्सा इन पेजों के लिए प्रिंटर की न्यूनतम सीमा से ऊपर हैं, और हर तस्वीर अपने लगाए गए साइज़ पर प्रिंट लायक रेज़ोल्यूशन रखती है। इस ट्रिम के लिए पेज गिनती किसी स्टोर की पेज सीमा से नहीं जाँची गई।",
         "preflight.issues": "{n} चीज़ देखनी है",
         "preflight.issuesPlural": "{n} चीज़ें देखनी हैं",
         "preflight.checkedLine": "अंदर के पेज जाँचे गए: {trim} ट्रिम · लगभग {pages} पेज · गटर {gutter} in।",
@@ -96502,6 +96621,15 @@
         "store.ebk.f.tocLate": "अनुक्रमणिका पान पहिल्या प्रकरणानंतर येते.",
         "store.ebk.f.bodyKp": "या पुस्तकाच्या मुख्य मजकुराची शैली {list} ठरवते. Kindle Previewer 4.0.5 (Enhanced Typesetting) मध्ये तपासले: वाचकांच्या फॉन्ट आणि आकाराच्या सेटिंग्ज या पुस्तकाच्या मुख्य मजकुराच्या शैलीवर लागू होतात.",
         "store.ebk.f.tocAtEnd": "या पुस्तकाला स्वतःचे अनुक्रमणिका पान नाही, म्हणून Kindle त्याची प्रकरणांची यादी अनुक्रमणिका पान म्हणून पुस्तकाच्या शेवटी दाखवते. Beuk सुरुवातीजवळ अनुक्रमणिका पान जोडू शकते: रचना यादीतून अनुक्रमणिका जोडा.",
+        /* BEUK:titleflag (section 25 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "epub.titleNone": "या पुस्तकाला शीर्षक नाही. हे EPUB एखाद्या स्टोअरला पाठवण्यापूर्वी प्रोजेक्ट सेटिंग्जमध्ये त्याला शीर्षक द्या.",
+        "epub.titlePlaceholder": "या पुस्तकाचे शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते. हे EPUB एखाद्या स्टोअरला पाठवण्यापूर्वी प्रोजेक्ट सेटिंग्जमध्ये त्याला त्याचे स्वतःचे शीर्षक द्या.",
+        "store.c.title.name": "पुस्तकाचे शीर्षक",
+        "store.c.title.ok": "पुस्तकाचे शीर्षक “{title}” आहे.",
+        "store.c.title.none": "या पुस्तकाला शीर्षक नाही.",
+        "store.c.title.placeholder": "शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते.",
+        "store.c.title.fix": "प्रोजेक्ट सेटिंग्जमध्ये पुस्तकाला त्याचे शीर्षक द्या.",
+        "store.ebk.n.title": "पुस्तकाचे शीर्षक",
         "store.ebk.f.tocNoLinks": "अनुक्रमणिका पानावरील लिंक नसलेल्या नोंदी: {n2} पैकी {k}.",
         "store.ebk.f.tocTable": "अनुक्रमणिका पान टेबलसारखे मांडले आहे.",
         "store.ebk.f.tocPageNums": "अनुक्रमणिका पानावरील पान क्रमांकाने संपणाऱ्या नोंदी: {k}.",
@@ -97109,6 +97237,7 @@
         "preflight.intro": "प्रिंटच्या आतील पानांचीच छपाईपूर्व तपासणी — प्रिंट इंटिरियर व्ह्यू जी पाने मांडतो तीच: या पुस्तकाच्या पानसंख्येसाठी आणि ट्रिमसाठी प्रिंटरच्या किमान मर्यादांशी समास आणि गटर, प्रत्येक चित्राचे ज्या आकारात ते छापले जाईल त्या आकारातले प्रत्यक्ष रिझोल्यूशन, निवडलेल्या ट्रिमसाठी KDP च्या मर्यादांशी पानसंख्या, आणि वापरलेले फॉन्ट, स्पष्टपणे यादीत. एक कायमचे सत्य: खरे PDF/X-1a रूपांतर सर्व्हरवर होते — ही तपासणी यासाठी आहे की आतील पाने त्यात पहिल्याच वेळी पास व्हावीत.",
         "preflight.clean": "ही आतील पाने प्रिंटरसाठी तयार आहेत",
         "preflight.cleanSub": "या पानसंख्येसाठी समास आणि गटर प्रिंटरच्या किमान मर्यादेपेक्षा जास्त आहेत, प्रत्येक चित्राला ठेवलेल्या आकारात छपाईचे रिझोल्यूशन आहे, आणि पानसंख्या या ट्रिमसाठी KDP च्या मर्यादेत आहे.",
+        "preflight.cleanSubNoRange": "या पानसंख्येसाठी समास आणि गटर प्रिंटरच्या किमान मर्यादेपेक्षा जास्त आहेत, आणि प्रत्येक चित्राला ठेवलेल्या आकारात छपाईचे रिझोल्यूशन आहे. या ट्रिमसाठी पानसंख्या कोणत्याही स्टोअरच्या पानमर्यादेशी तपासली नाही.",
         "preflight.issues": "पाहण्यासारखी {n} गोष्ट",
         "preflight.issuesPlural": "पाहण्यासारख्या {n} गोष्टी",
         "preflight.checkedLine": "प्रिंटची आतील पाने तपासली: {trim} ट्रिम · सुमारे {pages} पाने · गटर {gutter} in.",

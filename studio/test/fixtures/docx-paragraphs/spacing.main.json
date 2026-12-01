@@ -1,0 +1,404 @@
+{
+  "real/bookbinders-letter": {
+    "masked": "f2efc23864e38dc01ac22993895e6903c083281cbebd532f29592f022866544c",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 2
+      },
+      "copyright": {},
+      "toc": {},
+      "endnote": {},
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 1
+      }
+    }
+  },
+  "real/dartagnan-01-three-musketeers": {
+    "masked": "2b06ae9c6a5e6d06a6cddf642fd2b7f53e12840c0d8c3dd701db2c5b6937cc1b",
+    "per": {
+      "scene": {},
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 4
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 71
+      },
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "real/four-kitchens-book-one": {
+    "masked": "cfc2c6741544b9db781e7ccf5e5f8aba668380f030e1c931a207d2233fdf490b",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "real/lantern-coast-book-one": {
+    "masked": "d80ead56386a4feeae29789a8986ad6b22d351e47b8aebeaa5b507c8cab0ef97",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 13
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 11
+      },
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 1
+      },
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 1
+      }
+    }
+  },
+  "real/lantern-coast-print": {
+    "masked": "8f2bb855fabd1d9ae74e1862175c866f6f5c77e1460a40592763308b60503ebf",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 37
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 26
+      },
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 4
+      },
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 1
+      }
+    }
+  },
+  "real/lunas-beach-standalone": {
+    "masked": "19d25cb26fe13f05cc2c56175c52d8f78d3be8a90c4537e5fdc653a464aca811",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "real/oz-14-glinda": {
+    "masked": "ec7acb8d296178ac893fb493863a43e1872daffc14a1802030f04ac1fe8a0c2c",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 3
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 4
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 28
+      },
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "real/reads-you": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "real/salt-road-book-one": {
+    "masked": "078112e6c9c5b90d722a4ed6cfeac999d49780db7854f3aec007dde9553b5c64",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "real/salt-road-standalone": {
+    "masked": "0f8229eb0799484091701b8982d3b1acea8a52e5a25fc9b18f78e1ddbbe7860a",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 8
+      },
+      "dedication": {}
+    }
+  },
+  "real/valois-02-chicot": {
+    "masked": "00f358fc0fe02313732e6f1df9fcf8b969468b269a928b8d29b8d16d273486a6",
+    "per": {
+      "scene": {},
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 4
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 100
+      },
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "legacy/activeid-fallback": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/bookid-legacy": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/bookid-missing": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/bookid-sample": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/lang-source": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/lang-unknown": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/notes-end": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/optional-empties": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/print-defaults": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/rights-mode": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/sections-missing": {
+    "masked": "a34e28b1d6630bc3f506d84b523c9eb968c393b188fe50cf94357da1449f1b3f",
+    "per": {
+      "scene": {},
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 4
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 3
+      },
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "legacy/sections-split": {
+    "masked": "a34e28b1d6630bc3f506d84b523c9eb968c393b188fe50cf94357da1449f1b3f",
+    "per": {
+      "scene": {},
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 4
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 3
+      },
+      "endnote": {},
+      "dedication": {}
+    }
+  },
+  "legacy/theme-display-body": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "legacy/theme-missing": {
+    "masked": "56fb19a0548e22e385a53736f76dd7e074a328e1c461e8aa4e0226499916a662",
+    "per": {
+      "scene": {},
+      "copyright": {},
+      "toc": {},
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "dedication": {}
+    }
+  },
+  "containers": {
+    "masked": "9d8bd54d20eb7d81e6700259bbdf9ca5d6e45b3c434c355ebf2cca9e0ac0792f",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 11
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 5
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 11
+      },
+      "endnote": {},
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 2
+      }
+    }
+  },
+  "containers (block)": {
+    "masked": "a779659942c355e6bd0188aaa1aad00bd034021798685cd93f646d504389483f",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:jc w:val=\"center\"/></w:pPr>": 11
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 5
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 11
+      },
+      "endnote": {},
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 2
+      }
+    }
+  },
+  "lantern-own-copyright": {
+    "masked": "45783435ce7e6670dc7563a39a5387c782306c5e3751d2235cc94ecbd20b837d",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:before=\"160\" w:after=\"160\"/><w:ind w:firstLine=\"0\"/><w:jc w:val=\"center\"/></w:pPr>": 13
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 2
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 11
+      },
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 1
+      },
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:spacing w:after=\"160\"/><w:ind w:firstLine=\"0\"/></w:pPr>": 1
+      }
+    }
+  },
+  "lantern-own-copyright (block)": {
+    "masked": "cf0b3c93affab3ef2128c47e2384a134605267d640ca248150e0a768300d961f",
+    "per": {
+      "scene": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/><w:jc w:val=\"center\"/></w:pPr>": 13
+      },
+      "copyright": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 2
+      },
+      "toc": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 11
+      },
+      "endnote": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 1
+      },
+      "dedication": {
+        "<w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr>": 1
+      }
+    }
+  }
+}

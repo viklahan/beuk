@@ -29,6 +29,15 @@ export function siteRoutes(config: Config): Router {
   const router = Router();
   const base = config.appBaseUrl;
 
+  // /homeport: the studio's Homeport button, as an address you can say aloud. `?home` keeps a
+  // signed-in writer on the landing page; any query the link came with rides along after it.
+  router.get('/homeport', (req, res) => {
+    const q = req.originalUrl.indexOf('?');
+    const rest = q === -1 ? '' : req.originalUrl.slice(q + 1);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.redirect(302, rest ? `/?home&${rest}` : '/?home');
+  });
+
   router.get('/robots.txt', (_req, res) => {
     res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'public, max-age=3600');
     res.send(
