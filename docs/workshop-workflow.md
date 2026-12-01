@@ -1,116 +1,66 @@
-# Beuk Workshop — Technical Draft & User Workflow
+# The Workshop — how it works
 
-This document explains how the **Workshop** tab works end to end—for writers using it on their desk and for engineers maintaining the offline generator, optional connected provider, storage model, and export pipeline.
+The Workshop is the studio's fourth centre tab (after Chapter Content, Typography Studio and Outline). It makes names,
+book titles, chapter names, epigraphs, fictional documents ("frames"), writing prompts and image prompts for the open
+book. It works offline: there is no provider to choose, no account or key, and no network call (V's ruling of
+2026-12-01, "Offline only, drop Gemini"). Gemini's first build had an optional Gemini provider with the writer's own
+key; it was taken out before this shipped.
 
----
+## For the writer
 
-## 1. End-to-End Writer Workflow
+1. **Open a book, then the Workshop tab.** With no book open the tab is disabled, as Outline is. In Zen it is hidden.
+2. **Pick what to make.** Three groups: *Names & Titles* (names, book titles, chapter names), *Manuscript* (epigraphs,
+   frames) and *Prompts* (writing prompts, image prompts). Each has its own controls in one row (kind, gender, style,
+   era, premise…) and one **Generate** button, which makes five candidates.
+3. **Story presets** (for titles, chapter names and prompts) fill Genre, Era and Premise from a sample setup and
+   generate at once; the setups are in English. **Options** holds the generator's language (any of Beuk's 45 book
+   languages; it starts on the book's language), genre, era and the seed.
+4. **Accept or dismiss.** Candidates live in the panel only. **Accept** writes the item into the book; **Dismiss**
+   drops it from the list. Names and titles shown once for a book, language, era and kind are not shown again on this
+   device (the list is kept in the browser, never in the book); "Allow them again" clears it.
+5. **Use what you accepted** (the "Saved in this book" list under the candidates):
+   - a name can be **bound to a Covenant character**: the exports then print the name in the character's place. The
+     book's text keeps the character's own name. History keeps a snapshot of the book before each binding change;
+   - a book title can be **applied** as the book's title (and subtitle) or saved to the Notebook;
+   - a chapter name can be **applied** to the chapter open on the desk;
+   - an epigraph can be **attached** under the open chapter's title (and taken off again);
+   - a frame can be **inserted** at the end of the open chapter as a `::: insert` block;
+   - a writing prompt can be saved to the Notebook;
+   - an image prompt can be copied, saved to the Notebook, or inserted at the end of the open chapter as a
+     `::: note` illustration brief with its alt text.
 
-```
-┌────────────────────────────────────────────────────────────────────────────┐
-│  1. PICK PROVIDER                                                          │
-│     • Offline (default): instant, local, zero account/key, 45 languages    │
-│     • Gemini (optional): writer's own encrypted key, enabled after test    │
-└───────────────────────────────────┬────────────────────────────────────────┘
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  2. PICK CATEGORY & STARTER SUGGESTION                                     │
-│     • Names           (person or place; auto-transliteration for non-Latin)│
-│     • Chapter names   (evocative, numbered, action, place, minimal, classic│
-│     • Epigraphs       (fictional quotes; always invented attributions)     │
-│     • Frames          (letterhead, telegram, waybill, stamp)               │
-│     • Writing prompts (scene, conflict, opening, dialogue, twist, world)   │
-│     • Image prompts   (cover, plate, scene, map, portrait, vignette × 6    │
-│                        art media with aspect ratio & accessibility alt)    │
-│     • Starter Suggestions: 1-click presets filling Genre, Era & Premise    │
-└───────────────────────────────────┬────────────────────────────────────────┘
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  3. TUNE CONTROLS & SEED                                                   │
-│     • Book language (all 45 Beuk book languages)                           │
-│     • Count (1–20), Genre, Era, Premise/Focus                              │
-│     • Seed (same seed + params = identical offline output on every device) │
-│     • Re-roll increments the seed (chapter-1 -> chapter-2 -> ...)          │
-└───────────────────────────────────┬────────────────────────────────────────┘
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  4. REVIEW CANDIDATES                                                      │
-│     • Candidates are ephemeral until accepted                              │
-│     • Accept -> persists in book.generated                                 │
-│     • Dismiss -> removes from current candidate batch                      │
-└───────────────────────────────────┬────────────────────────────────────────┘
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  5. INTEGRATE INTO MANUSCRIPT & EXPORT                                     │
-│     • Names           -> Bind to Covenant character (records History snap; │
-│                          resolved consistently in EPUB/PDF/Word/HTML/MD/TXT│
-│     • Chapter names   -> Apply directly to active chapter title & subtitle │
-│     • Epigraphs       -> Attach to active chapter (section.epigraph)       │
-│     • Frames          -> Insert as `::: insert <Kind>` in active chapter   │
-│     • Writing prompts -> Save to Notebook or insert as `::: note` cue      │
-│     • Image prompts   -> Copy art brief, save to Notebook, or insert as    │
-│                          `::: note` brief with alt text in active chapter  │
-│     • Build Guarantee: NOTHING is ever regenerated at export/build time    │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+The headings these write into the book (a Notebook note's title, a brief's heading, a frame's heading) are in the
+interface language; the generated names, quotes and fields are in the generator's language.
 
----
+## For the engineer
 
-## 2. Two Providers, One Contract
+| Piece | Where |
+|---|---|
+| The tab and the panel | `studio/src/shell/Shell.tsx` (`#tabBtnWorkshop`, `#panelWorkshop`), `studio/src/workshop/WorkshopPanel.tsx`, `studio/src/styles/workshop.css` |
+| The offline generator | `studio/src/generators/deterministic.ts` (+ `eras.ts`, `world-names.ts`, `prng.ts`, `pools/*.json`) |
+| Item types and schemas | `src/generators/types.ts`; post-validator `src/generators/validate.ts` with `src/generators/blocklist.json` |
+| Writes into the book | `studio/src/generators/model.ts`; frame formatting `studio/src/generators/frames.ts` |
+| Exports | `client/index.html` (`resolveBoundText` / `resolveBoundSection`, the `chapter-epigraph` markup, Markdown and Word epigraph lines); the 2.0 export state carries `generated` (`studio/src/export/state.ts`) |
+| Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 29 |
 
-| Dimension | Offline Deterministic (Default) | Gemini (Optional, Writer's Own Key) |
-|---|---|---|
-| Network / Account required | No — works offline, no sign-in | Signed-in account + writer's own API key |
-| Execution location | Browser (`client/workshop/workshop.js` & `studio/src/generators/deterministic.ts`) | Server route `POST /api/generate` (`src/generators/gemini.ts`) |
-| Reproducibility | Exact (`mulberry32` PRNG seeded from `seed + canonicalJson(params)`) | Per-user/manuscript 24h DB cache keyed on request parameters |
-| ID generation | Code-made: `${kind}-${sha256(seed + index + params).slice(0, 10)}` | Same code-made deterministic ID scheme (never trusted from model) |
-| Output validation | Zod schema + HTML/script tag check + blocklist + real-public-figure filter | Structured JSON (`responseMimeType: 'application/json'`, `responseSchema`) + same validator + retry once with error appended |
-| Failure behaviour | Reports validation error explicitly | Reports provider/validation `errorClass`; **never silently falls back** to offline |
-
----
-
-## 3. Storage & Book Format Integration
-
-Accepted Workshop items live inside the optional top-level `book.generated` field (`src/generators/types.ts`, `src/book/schema.ts`, `src/book/editor/model.ts`):
-
-```json
-{
-  "generated": {
-    "names": [{ "id": "person-...", "kind": "person", "language": "en", "display": "...", "transliteration": null, "gender": "f", "meaning": "...", "seedRef": "det:chapter-1:0" }],
-    "chapters": [{ "id": "chapter-...", "style": "evocative", "language": "en", "title": "...", "subtitle": "...", "note": "...", "seedRef": "det:chapter-1:0" }],
-    "epigraphs": [{ "id": "epigraph-...", "language": "en", "text": "...", "attributedTo": "..." }],
-    "frames": [{ "id": "telegram-...", "kind": "telegram", "language": "en", "fields": [{ "label": "Office", "value": "..." }] }],
-    "prompts": [{ "id": "scene-...", "kind": "scene", "language": "en", "title": "...", "prompt": "...", "hook": "...", "seedRef": "det:chapter-1:0" }],
-    "imagePrompts": [{ "id": "image-...", "use": "cover", "medium": "woodcut", "aspectRatio": "2:3", "language": "en", "title": "...", "prompt": "...", "altText": "...", "seedRef": "det:chapter-1:0" }],
-    "bindings": { "char-elena": "person-..." }
-  }
-}
-```
-
-- **Zero impact on books that do not use Workshop:** When no items are accepted and no bindings exist, `generated` is omitted completely so existing books serialize byte-for-byte identically.
-- **CRDT & sync ready:** In Studio 2.0 (`studio/src/generators/model.ts`), `generated.*` arrays are keyed by `id` in `KEYED_PATHS` so concurrent accepts across devices merge cleanly through Yjs.
-- **Export resolution (`src/book/generators/resolve.ts`):**
-  - Bound character names resolve consistently in chapter titles and prose across EPUB, Print PDF, Standalone HTML, Word, Markdown, and plain text.
-  - `section.epigraph` renders directly beneath the chapter heading in every export format.
-  - Inserted document frames use Beuk's existing `::: insert` container in rich formats and clean labelled lines in Markdown/TXT.
-  - Scene-break ornaments (`ornament`, `CONTAINER_BREAK_RE`, `ORNAMENT_RE`, `sceneBreak`) are untouched by Workshop.
-
----
-
-## 4. Security, Privacy & Content Safety
-
-1. **Writer-Owned Keys Only:** Beuk never supplies a shared Gemini key or quota. Keys are stored per user in `user_generator_keys`, encrypted at rest with AES-256-GCM via `src/aris/vault.ts` (PBKDF2 key derivation + unique salt + IV + auth tag).
-2. **Never Logged, Returned, or Backed Up:** After `PUT /api/generate/key`, the plaintext key is never returned by any endpoint (only `last4` and test status). `user_generator_keys` and `generator_cache` are listed in `EXCLUDED_TABLES` (never included in backups) and `ACCOUNT_DELETED_TABLES` (wiped on account deletion).
-3. **Test Before Use:** `POST /api/generate/key/test` makes one minimal probe call and returns `{ ok: true }` or `{ ok: false, errorClass }` without leaking provider response bodies. The Gemini toggle remains disabled until a saved key passes this test.
-4. **Shared Post-Validation (`src/generators/validate.ts`):** Both providers pass through the same post-validator rejecting HTML/script markup (`<...>`, `javascript:`), writer-defined terms in `src/generators/blocklist.json`, and epigraph attributions matching real public figures.
-
----
-
-## 5. Language Coverage
-
-- **45 Book Generation Languages (Offline & Gemini):** Every Beuk book language (`BOOK_LANGUAGES`) ships with a curated offline JSON pool under `studio/src/generators/pools/` containing gendered/neutral given names, surnames, places, fictional epigraphs, and 4 document frame templates. Non-Latin scripts (`ar`, `bg`, `bn`, `el`, `fa`, `gu`, `he`, `hi`, `ja`, `kn`, `ko`, `ml`, `mr`, `or`, `pa`, `ru`, `sr`, `ta`, `te`, `uk`, `ur`, `zh-Hans`, `zh-Hant`) automatically include transliterations.
-- **18 Workshop UI Languages (15 Core Beuk UI Languages + 3 Bonus):**
-  - **Source of truth:** English (`en`)
-  - **14 Core Beuk UI languages (unsigned drafts):** `es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `ru`, `tr`, `ar`, `hi`, `mr`, `ja`, `zh-Hans`
-  - **3 Bonus UI languages (unsigned drafts):** Korean (`ko`), Swedish (`sv`), Bengali (`bn`)
-  - Every UI label, workflow step, and contextual tooltip is verified by automated tests for 100% key parity across all 18 languages.
+- **Deterministic.** A batch is `mulberry32` seeded from the seed and the request's parameters
+  (`canonicalJson`); the same seed and settings give the same list on any device. The panel moves to the next seed
+  (`chapter-1` → `chapter-2`) when a seed was already used for the same settings, so Generate never deals the same batch
+  twice. Item ids are made by code (`makeGeneratedId`). Every batch passes the post-validator (schema, no HTML or
+  script, the blocklist, no real public figure as an epigraph's attribution).
+- **One write path.** The panel holds no copy of the book. It reads the BookProvider's Y.Doc and writes through the
+  book's own doors: `generated`, `notebook` and `meta` through `setMetaValue` (the editor's one write door); a
+  chapter's title, subtitle and `epigraph` on its section map; a chapter's text in its body doc, diffed in as the
+  chapter operations write it, and refused while that chapter's text has not arrived in the tab. The binding snapshot
+  is the studio's own `autoSnapshot` (kind `wsbind`).
+- **Storage.** Accepted items are the optional top-level `book.generated`
+  (`names`, `titles`, `chapters`, `epigraphs`, `frames`, `prompts`, `imagePrompts`, `bindings`); see
+  `docs/book-format.md`. A book that keeps nothing from the Workshop has no `generated`, so it serializes as before.
+  All seven lists merge per item by id across devices (`KEYED_PATHS`).
+- **Exports never generate.** They read what the book stores. Tested: the epigraph and a bound name in the EPUB (the
+  server's and the studio's), Word, Markdown and the standalone HTML (`tests/generators-builder.test.ts`,
+  `studio/test/workshop-exports.test.ts`). Not checked separately: the print PDF.
+- **Tests.** `tests/generators-deterministic.test.ts` and `tests/generators-builder.test.ts` (engine, pools,
+  validator, EPUB); `studio/test/generators-model.test.ts` (every write, merging, reload),
+  `studio/test/workshop-ui.test.tsx` (Generate gives the generator's batch, Accept survives a reload, no provider or key
+  field), `studio/test/workshop-exports.test.ts`, `studio/test/workshop-strings.test.ts`.
