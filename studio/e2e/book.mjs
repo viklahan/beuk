@@ -3739,9 +3739,11 @@ async function wave4bRtl(origin) {
             (diag.cols[c] ||= []).push(`${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).replace(/\s+/g, '.') : ''}${el.dataset.ornSplit ? '[split]' : ''}${el.dataset.ornKept ? '[kept]' : ''}${el.style.breakBefore ? '[bb=' + el.style.breakBefore + ']' : ''} y${((x.top - fr.top) / scale).toFixed(0)}-${((x.bottom - fr.top) / scale).toFixed(0)} "${(el.innerText || el.alt || '').slice(0, 24).replace(/\s+/g, ' ')}"`);
           }
         }
+        diag.imgs = [...flow.querySelectorAll('img')].slice(0, 4).map((im) => `${im.parentElement.className}: complete ${im.complete} natural ${im.naturalWidth}x${im.naturalHeight} css ${getComputedStyle(im).width}x${getComputedStyle(im).height} src ${String(im.getAttribute('src')).slice(0, 48)}`);
         return { n, empty: seen.filter((h) => h === 0).length, alone, dir: flow.dir, diag };
       });
       note(`W4B-DIAG ${name}: ${JSON.stringify({ ...pages.diag, cols: undefined })}`);
+      note(`W4B-DIAG 1.0 imgs: ${JSON.stringify(await one.evaluate(() => [...document.getElementById('pageFlow').querySelectorAll('img')].slice(0, 4).map((im) => `${im.parentElement.className}: complete ${im.complete} natural ${im.naturalWidth}x${im.naturalHeight} css ${getComputedStyle(im).width}x${getComputedStyle(im).height} src ${String(im.getAttribute('src')).slice(0, 48)}`)).catch((e) => String(e)))}`);
       for (const [c, els] of Object.entries(pages.diag.cols).sort((a, b) => a[0] - b[0])) note(`W4B-DIAG col ${c} (page ${+c + 1}, hits ${pages.diag.seen[c]}): ${els.join(' | ')}`);
       for (let p = 1; p <= pages.n; p++) {
         if (!pages.empty) break;
