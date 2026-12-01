@@ -399,7 +399,9 @@ const TAGS = new Set(['div', 'span', 'p', 'b', 'i', 'em', 'strong', 'small', 'br
   // pronunciation tables, the contact block's address field)
   'h3', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'textarea',
   // wave 6: the import report (irRenderReport: its groups as <details>, each item's before and after as <code>)
-  'details', 'summary', 'code']);
+  'details', 'summary', 'code',
+  // store publishing checks (BEUK:ebookcheck): a store's own sentence, quoted as the store wrote it
+  'q']);
 const ATTRS = new Set(['class', 'id', 'title', 'alt', 'role', 'tabindex', 'type', 'value', 'label', 'for', 'min', 'max', 'step', 'checked', 'disabled', 'selected',
   'placeholder', 'xmlns', 'viewbox', 'focusable', 'width', 'height', 'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'fill', 'stroke', 'stroke-width',
   'stroke-linecap', 'stroke-linejoin', 'opacity', 'src', 'style',
@@ -410,7 +412,9 @@ const ATTRS = new Set(['class', 'id', 'title', 'alt', 'role', 'tabindex', 'type'
   // wave 6: a report group shown open (irRenderReport: the dropped group, or one of six items or fewer)
   'open',
   // wave 7b: the new beta link's field (betaRenderSection: readonly)
-  'readonly']);
+  'readonly',
+  // store publishing checks (BEUK:ebookcheck): the quoted store sentence's language (lang="en"; a language tag only)
+  'lang']);
 
 const STYLE_PROPS = new Set(['font-family', 'font-size', 'font-weight', 'font-style', 'font-variant', 'text-align', 'text-transform', 'letter-spacing',
   'line-height', 'opacity', 'margin', 'margin-top', 'margin-bottom', 'display', '--sw',
@@ -433,7 +437,10 @@ const HELP_LINK = /^\/help\/errors\/BEUK-[A-Z]\d{3}$/;
 const IR_LINK = /^#ir-g-[a-z]+$/;
 /** Wave 7b: the archive's Download link (renderArchiveList: /api/exports/<id>/download, this site's own). */
 const ARC_LINK = /^\/api\/exports\/[0-9a-f-]{36}\/download$/;
-const linkOk = (v: string): boolean => HELP_LINK.test(v) || IR_LINK.test(v) || ARC_LINK.test(v);
+/** Store publishing checks (BEUK:ebookcheck): the store's own published rule page a line cites (EBOOK_RULES.kdp.sources:
+ *  a KDP help topic, the Kindle Publishing Guidelines PDF), opened in a new tab. A later store adds its own pages here. */
+const STORE_SOURCE_LINK = /^https:\/\/(kdp\.amazon\.com\/en_US\/help\/topic\/[A-Z0-9]+|kindlegen\.s3\.amazonaws\.com\/AmazonKindlePublishingGuidelines\.pdf)$/;
+const linkOk = (v: string): boolean => HELP_LINK.test(v) || IR_LINK.test(v) || ARC_LINK.test(v) || STORE_SOURCE_LINK.test(v);
 
 function cleanStyle(v: string): string {
   const out: string[] = [];
@@ -456,6 +463,7 @@ function cleanAttr(el: Element, name: string, value: string): string | null {
   if (n === 'rel') return el.tagName.toLowerCase() === 'a' && /^noopener( noreferrer)?$/.test(value) ? value : null;
   if (!ATTRS.has(n)) return null;
   if (n === 'style') return cleanStyle(value) || null;
+  if (n === 'lang') return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(value) ? value : null;
   if (n === 'src') {
     if (el.tagName.toLowerCase() !== 'img') return null;
     const m = /^data:([^;,]*);base64,([A-Za-z0-9+/=]*)$/.exec(value);

@@ -62496,12 +62496,12 @@
         const ok = a.rows.filter((r) => r.status === "pass" || r.status === "na");
         const tell = a.tell.map((x) => '<li class="st-row st-tell" data-st-tell="' + esc(x.id) + '"><i data-lucide="help-circle"></i><div class="st-body"><div class="st-head"><b>' + esc(x.text) + '</b><span class="st-sev st-sev-' + x.sev + '">' + esc(t("store.ebk.sev." + x.sev)) + "</span></div>" +
           '<ul class="st-quotes">' + x.rules.map((q) => '<li><span class="st-rule">' + esc(q.id) + '</span> <q lang="en" dir="ltr">' + esc(q.quote) + '</q> <a class="st-src" href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("store.ebk.source", { src: q.label })) + "</a></li>").join("") + "</ul></div></li>").join("");
-        return '<section class="st-card" data-ebook-store="' + esc(a.store) + '">' +
+        return '<div class="st-card" data-ebook-store="' + esc(a.store) + '">' +
           '<div class="st-verdict st-v-' + a.verdict + '" id="storeVerdictEbook-' + esc(a.store) + '" data-verdict="' + a.verdict + '"><i data-lucide="' + EBOOK_VERDICT_ICON[a.verdict] + '"></i><div><b>' + esc(ebookVerdictText(a)) + "</b><span>" + esc(t("store.ebk.v." + a.verdict + "Sub")) + '</span><span class="st-facts">' +
           esc(t("store.ebk.facts", { store: a.rules.name, file: a.file, date: fmtDateIntl(a.at) })) + "</span></div></div>" +
           '<h4 class="st-gh">' + esc(t("store.ebk.lookH")) + '</h4><ul class="st-list">' + (a.kp ? ebookRowHtml(a.kp, seen, said) : "") + look.map((r) => ebookRowHtml(r, seen, said)).join("") + "</ul>" +
           '<details class="st-passed"><summary>' + esc(t("store.ebk.passedH", { k: fmtNum(ok.length) })) + '</summary><ul class="st-list">' + ok.map((r) => ebookRowHtml(r, seen, said)).join("") + "</ul></details>" +
-          '<h4 class="st-gh">' + esc(t("store.ebk.tellH")) + '</h4><p class="st-tell-sub">' + esc(t("store.ebk.tellSub", { store: a.rules.name })) + '</p><ul class="st-list">' + tell + "</ul></section>";
+          '<h4 class="st-gh">' + esc(t("store.ebk.tellH")) + '</h4><p class="st-tell-sub">' + esc(t("store.ebk.tellSub", { store: a.rules.name })) + '</p><ul class="st-list">' + tell + "</ul></div>";
       }
       function renderEbookReport(box) {
         const audits = EBOOK_STORE_IDS.map((id) => ebookAudit(id));
