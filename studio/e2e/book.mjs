@@ -2530,9 +2530,40 @@ async function wave3aChecks(origin) {
         await one.waitForFunction(() => document.documentElement.getAttribute('data-local-restore') !== 'pending', null, { timeout: 30_000 });
         const oneSees = await one.evaluate(() => [zenScenePref(), zenPaintPref()]);
         check(oneSees.join() === 'waves,mind', `wave3a: 1.0 on the same device reads 2.0's beuk.zenScene.v1 / beuk.zen.painting.v1 as ${oneSees.join(' / ')}`);
+        // DIAG injection (DIAG_DELAY=1): in 1.0's tab the painting's write lands 500 ms late (the write path delayed)
+        if (process.env.DIAG_DELAY === '1') {
+          await one.evaluate(() => {
+            const real = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (k, v) {
+              if (k === 'beuk.zen.painting.v1') { setTimeout(() => real.call(this, k, v), 500); Storage.prototype.setItem = real; return; }
+              return real.call(this, k, v);
+            };
+          });
+          note('DIAG wave3a: injection on: 1.0 writes the painting 500 ms late');
+        }
+        if (process.env.DIAG_CODE === 'fix') {
+        // 1.0's writes reach 2.0's tab later, not at once: Chromium gives each renderer its own copy of an origin's
+        // localStorage and brings another tab's writes over as tasks, each announced by a 'storage' event there. Read
+        // too early (2.0's main thread busy when they land) and 2.0 still has its old copy: CI's "wind / mind". So 2.0's
+        // tab listens before 1.0 writes, and reads once both keys' events have arrived (2.0 has no cache of its own:
+        // scene() and the painting read localStorage each time, so a stale value after the events is still a red).
+        await page.evaluate(() => {
+          const got = new Set();
+          window.__w3aStorage = got;
+          addEventListener('storage', (e) => { if (e.key) got.add(e.key); });
+        });
+        await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); });
+        const arrived = await page
+          .waitForFunction(() => window.__w3aStorage.has('beuk.zenScene.v1') && window.__w3aStorage.has('beuk.zen.painting.v1'), null, { timeout: 10_000 })
+          .then(() => true, () => false);
+        const twoSees = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
+        check(arrived && twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}${arrived ? '' : " (no 'storage' event for both keys reached 2.0's tab within 10 s)"}`);
+        } else {
         await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); });
         const twoSees = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
         check(twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}`);
+        }
+        if (process.env.DIAG_DELAY === '1') await page.waitForFunction(() => localStorage.getItem('beuk.zen.painting.v1') === 'calm', null, { timeout: 10_000 }).catch(() => undefined);
 
         // ---- the look in Zen next to 1.0 (reduced motion, settled, the same painting and light): reported ----
         await one.evaluate((b) => applyBookDoc(JSON.parse(JSON.stringify(b))), start);
