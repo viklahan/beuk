@@ -55841,37 +55841,6 @@
         const parts = state.sections.filter((s) => inBook(s) && s.type !== "cover").map(sectionToMarkdown);
         return head.join("\n") + parts.join("\n\n") + "\n";
       }
-      function sectionToPlainText(s) {
-        s = resolveBoundSection(s);
-        const parts = [];
-        const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled"))
-          : s.type === "part" ? ((s.number ? "Part " + s.number + ": " : "") + (s.title || "Part")) : (s.title || "");
-        if (heading) parts.push(heading);
-        if (s.subtitle) parts.push(s.subtitle);
-        if (s.epigraph && s.epigraph.text) {
-          parts.push("“" + s.epigraph.text + "”" + (s.epigraph.attributedTo ? " — " + s.epigraph.attributedTo : ""));
-        }
-        const raw = String(s.content || "").replace(/\r\n?/g, "\n");
-        if (raw.trim()) {
-          const plain = parseContainers(raw).map((seg) => {
-            if (!seg.kind) return seg.text.trim();
-            return (seg.arg ? seg.arg.trim() + "\n" : "") + seg.text.trim();
-          }).filter(Boolean).join("\n\n");
-          if (plain) parts.push(plain);
-        }
-        return parts.join("\n\n");
-      }
-      function buildPlainText() {
-        const m = state.meta;
-        const chunks = [];
-        if (m.title) chunks.push(m.title);
-        if (m.author) chunks.push(m.author);
-        state.sections.filter((s) => inBook(s) && s.type !== "cover").forEach((s) => {
-          const t = sectionToPlainText(s);
-          if (t) chunks.push(t);
-        });
-        return chunks.join("\n\n\n") + "\n";
-      }
 
       /* ================= Standalone HTML export ================= */
       function buildStandaloneHtml() {
