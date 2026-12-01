@@ -734,6 +734,9 @@ export type ClosureApi = {
   epubFiles: (presetId?: string) => EpubFile[];
   buildEpubBlob: () => Promise<Blob>;
   buildEpub: (() => Promise<void>) & { noOpen?: boolean };
+  /** BEUK:titleflag: the warning before an EPUB is built when the title is blank or the placeholder (null: the writer's own). */
+  epubTitleFlag: () => { kind: 'none' | 'placeholder'; title: string } | null;
+  bookTitleFlag: (meta: Record<string, unknown> | null | undefined) => { kind: 'none' | 'placeholder'; title: string } | null;
   buildMarkdown: () => string;
   buildStandaloneHtml: () => string;
   copyText: (text: string, doneMsg: string) => void;
