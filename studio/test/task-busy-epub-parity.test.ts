@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { createRequire } from 'node:module';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { importBook } from '../../src/book/editor/index';
@@ -18,6 +19,14 @@ import { DUMAS, fixtures } from './fixtures';
    order, with the same bytes — the one per-build field, package.opf's dcterms:modified (the build's time), masked. */
 
 type Rec = Record<string, unknown>;
+createRequire(import.meta.url)('../../client/assets/vendor/jszip.min.js'); // its UMD sets the global JSZip (the closure's)
+const JSZip = (globalThis as unknown as { JSZip: { loadAsync: (b: ArrayBuffer) => Promise<{ files: Record<string, { dir: boolean; async: (t: 'string') => Promise<string> }> }> } }).JSZip;
+async function entries(blob: Blob): Promise<string[]> {
+  const z = await JSZip.loadAsync(await blob.arrayBuffer());
+  const out: string[] = [];
+  for (const n of Object.keys(z.files)) if (!z.files[n]!.dir) out.push(n + '' + (await z.files[n]!.async('string')));
+  return out;
+}
 type EpubFile = { path: string; content: unknown; binary?: boolean };
 type Api = {
   epubFiles: (id?: string) => EpubFile[];
@@ -25,6 +34,7 @@ type Api = {
   boxSetFiles: (id?: string) => EpubFile[];
   boxSetFilesMade: (id: string | undefined, job: unknown) => Promise<EpubFile[]>;
   bookDocToVolume: (book: Rec, name: string) => Rec;
+  buildDocxBlob: (job?: unknown) => Promise<Blob>;
   PLATFORM_PRESETS: { id: string }[];
 };
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -117,5 +127,36 @@ describe('a task’s EPUB build, given back to the page between its pages, is ep
       Date.now = realNow;
     }
     expect(yields, 'the page was given back').toBeGreaterThan(100);
+  }, 600_000);
+
+  it('Word: the document written a slice at a time is the one written at once, entry for entry, on every fixture', async () => {
+    let yields = 0;
+    (window as unknown as Rec).beukTaskBusy = { yield: () => new Promise<void>((r) => setTimeout(() => { yields++; r(); }, 0)) };
+    const realNow = Date.now;
+    let skew = 0;
+    Date.now = () => realNow() + (skew += 50);
+    let compared = 0;
+    try {
+      for (const f of fixtures('all')) {
+        if (!Array.isArray(f.book.sections)) continue;
+        const y = new Y.Doc();
+        importBook(structuredClone(f.book), y);
+        desk.ydoc = y;
+        exportReset();
+        // one after the other: the two builds share 1.0's numbering and links (docxNums, docxLinks)
+        let p: Promise<Blob> | undefined;
+        exportRun((cc) => void (p = (cc.api as unknown as Api).buildDocxBlob()));
+        const direct = await entries(await p!);
+        exportRun((cc) => void (p = (cc.api as unknown as Api).buildDocxBlob({})));
+        const made = await entries(await p!);
+        expect(made, f.name).toEqual(direct);
+        compared++;
+        y.destroy();
+      }
+    } finally {
+      Date.now = realNow;
+    }
+    expect(compared).toBeGreaterThan(10);
+    expect(yields, 'the page was given back').toBeGreaterThan(50);
   }, 600_000);
 });

@@ -220,7 +220,8 @@ describe('every heavy task on the boat', { timeout: 120_000 }, () => {
     const held = holdZips();
     await click($('btnBuildBoxSet'));
     await boatUp('boxset');
-    expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.pack'));
+    // the overlay is up from the click; the task's steps (each painted first) bring it to this stage
+    await waitFor(() => expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.pack')), { timeout: 10_000 });
     expect($('deskBusyBar').getAttribute('aria-valuemax')).toBe('100');
     expect($('deskBusyBar').getAttribute('aria-valuenow')).toBe('0');
     held.release();
@@ -243,7 +244,8 @@ describe('every heavy task on the boat', { timeout: 120_000 }, () => {
     Object.defineProperty(input, 'files', { value: [slow, backupFile(book('real/four-kitchens-book-one'), 'four.json')], configurable: true });
     await act(async () => void fireEvent.change(input));
     await boatUp('boxAdd');
-    expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.read', { done: 0, total: 2 }));
+    // the overlay is up from the click; the task's steps (each painted first) bring it to this stage
+    await waitFor(() => expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.read', { done: 0, total: 2 })), { timeout: 10_000 });
     expect($('deskBusyBar').getAttribute('aria-valuenow')).toBe('0');
     expect($('deskBusyBar').getAttribute('aria-valuemax')).toBe('2');
     await click($('btnDeskBusyCancel'));
@@ -290,7 +292,8 @@ describe('every heavy task on the boat', { timeout: 120_000 }, () => {
     const got = downloads();
     await click($('btnBuildEpub'));
     await boatUp('epub');
-    expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.server'));
+    // the overlay is up from the click; the task's steps (each painted first) bring it to this stage
+    await waitFor(() => expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.server')), { timeout: 10_000 });
     await click($('btnDeskBusyCancel'));
     open();
     await new Promise((r) => setTimeout(r, 300));
