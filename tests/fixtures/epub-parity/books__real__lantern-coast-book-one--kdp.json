@@ -22,17 +22,17 @@
   {
    "path": "OEBPS/Text/cover.xhtml",
    "binary": false,
-   "sha256": "3d80289b1eb1a2bacdb36ee37a63937a56e7f0271ffe9115f0bbbc4a2ea9e264"
+   "sha256": "5e051cdbd5a0afaa6eac9e99f7718a39e0353fe5726d378dacb7244c9606c8eb"
   },
   {
    "path": "OEBPS/Text/halftitle.xhtml",
    "binary": false,
-   "sha256": "e2a2cb21e0f1262257ee3889ae509e1864da64447c778566e0571cbd0eed39e7"
+   "sha256": "90cc8da02560e696f3b8abdc028fe45b3c621fe52831d3d5cc0432fa3ba20363"
   },
   {
    "path": "OEBPS/Text/titlepage.xhtml",
    "binary": false,
-   "sha256": "9b04424ef873d43f1d8ed96b0a348f1dce590bafff412aa26b2b347f49d4d872"
+   "sha256": "558069663e3c2c1f67392b9ed011a1360b43772c49cc4dc9515eade7b924f0f4"
   },
   {
    "path": "OEBPS/Text/copyright.xhtml",
@@ -162,7 +162,7 @@
   {
    "path": "OEBPS/package.opf",
    "binary": false,
-   "sha256": "f8660f543ea25418bd74b01f77e6e715f4a44ebbc22cb46f677b7640848e89b5"
+   "sha256": "d7918c7d446a9365d9c4c7c5f47c64c766f9482d125774b4e490774a028092a1"
   },
   {
    "path": "OEBPS/nav.xhtml",
@@ -172,7 +172,7 @@
   {
    "path": "OEBPS/toc.ncx",
    "binary": false,
-   "sha256": "083a5dfc0990f17ea848a15d1dc1180ed555ff2b97aba9825f57dce979d6e229"
+   "sha256": "caa35488820b8fa6afa1daabb12021c54ebb0aec4142b248177f6b1969918023"
   }
  ]
 }
