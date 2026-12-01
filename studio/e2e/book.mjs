@@ -2078,8 +2078,20 @@ async function insightsChecks(origin) {
         note(`DIAG snapdiff ${tag} total self-size ${(d.total / 1024).toFixed(1)} KB`);
         note(`DIAG snapdiff ${tag} by size: ${d.bySize.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
       };
-      const S0 = hs.aggregate(await hs.takeSnap(cdp, null));
+      const snap0 = await hs.takeSnap(cdp, null);
+      const S0 = hs.aggregate(snap0);
       const h0snap = await heap();
+      // DIAG v4: nothing done for 3 s; does the heap step up on its own, and what is new?
+      await page.waitForTimeout(3000);
+      const h0later = await heap();
+      const snapL = await hs.takeSnap(cdp, null);
+      const SL = hs.aggregate(snapL);
+      note(`DIAG v4 h0 ${MB(h0)}, read again ${MB(h0b)}, after S0 snapshot ${MB(h0snap)}, 3 s later ${MB(h0later)}`);
+      {
+        const dl = hs.diff(S0, SL, 25);
+        show('h0->h0+3s', dl);
+        for (const r of dl.bySize.slice(0, 4)) for (const pth of hs.retainers(snapL, S0.ids, r.k, 1, 25)) note(`DIAG v4 retainer ${pth}`);
+      }
       for (let i = 0; i < 10; i++) {
         times.push(await openRoom());
         await closeRoom();

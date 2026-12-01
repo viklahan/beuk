@@ -49,14 +49,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: insights, fix: '0', idle: '0', rep: 1, snap: '' }
-          - { group: insights, fix: '0', idle: '0', rep: 2, snap: '' }
-          - { group: insights, fix: '0', idle: '1', rep: 1, snap: '' }
-          - { group: insights, fix: '0', idle: '1', rep: 2, snap: '' }
-          - { group: insights, fix: '1', idle: '0', rep: 1, snap: '' }
-          - { group: insights, fix: '1', idle: '0', rep: 2, snap: '' }
           - { group: insights, fix: '1', idle: '1', rep: 1, snap: '' }
           - { group: insights, fix: '1', idle: '1', rep: 2, snap: '' }
+          - { group: insights, fix: '1', idle: '1', rep: 3, snap: '' }
+          - { group: insights, fix: '1', idle: '1', rep: 4, snap: '' }
+          - { group: insights, fix: '1', idle: '1', rep: 5, snap: '' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
