@@ -166,11 +166,13 @@ describe('bringing a book from the shelf to the desk', () => {
     const ids = await shelfOfSix();
     const before = (await names()).filter((n) => parseDbName(n)?.model === 3 && parseDbName(n)?.key === null);
     const held = holdGets();
-    // the five Open buttons, clicked one after another while the first book is on its way
-    for (const id of ids) {
+    // the five Open buttons, clicked one after another while the first book is on its way. V, 2026-12-01: "1st click and
+    // we show busy until the process is done": the overlay is up from the first click itself, with no grace period
+    for (const [i, id] of ids.entries()) {
       const btn = document.querySelector(`[data-open-book="${id}"]`);
       expect(btn, 'the Open button of ' + id).not.toBeNull();
       await click(btn);
+      if (i === 0) expect($('deskBusy'), 'the overlay at once, on the first click').not.toBeNull();
     }
     // the four later clicks are told why nothing happened (review of #97: never silent)
     await waitFor(() => expect(toasts()).toContain(t('deskbusy.wait')));
