@@ -85136,9 +85136,10 @@
             }
             const S = runs[1], L = runs[11];
             if (!(L.words >= 240000)) bad.push("the long book has " + L.words + " words, not ~250,000");
-            /* everything above is the rest; the four below are time budgets (ms): the handler's median and p95, and how
-               the handler's and the next frame's medians grow from the short book to the long one */
-            scTiming("perf.typing.longbook", L.hMed <= 40 && L.hP95 <= 150 && L.hMed <= 2 * S.hMed + 4 && L.fMed <= 2 * S.fMed + 16, bad.length === 0);
+            /* the time budgets are the long book's handler median and p95 (ms, absolute, tuned to the Legion); the rest is
+               everything above and the two growth limits below, which compare the long book with the short one on the
+               same machine: they measure scaling, not raw speed, so they stay gated everywhere (ruling 2026-12-01) */
+            scTiming("perf.typing.longbook", L.hMed <= 40 && L.hP95 <= 150, bad.length === 0 && L.hMed <= 2 * S.hMed + 4 && L.fMed <= 2 * S.fMed + 16);
             if (!(L.hMed <= 40)) bad.push("long-book handler median " + r1(L.hMed) + " ms over 40 ms");
             if (!(L.hP95 <= 150)) bad.push("long-book handler p95 " + r1(L.hP95) + " ms over 150 ms");
             if (!(L.hMed <= 2 * S.hMed + 4)) bad.push("the long book's handler median " + r1(L.hMed) + " ms grows with the book (short book " + r1(S.hMed) + " ms)");

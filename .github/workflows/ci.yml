@@ -244,10 +244,74 @@ jobs:
           # MEASURED with the p95 and the bar, neither pass nor fail. The bar is the Legion's, and a runner is
           # slower. Set here only; on the Legion (unset) they gate as before.
           BEUK_E2E_P95: report
-      - if: failure()
+      # TEMPORARY (namedlinks investigation, PR #108): the fonts Chromium falls back to in the image
+      - if: always() && matrix.group == 'namedlinks'
+        name: fonts (diagnostic)
+        run: |
+          for f in sans-serif system-ui serif Karla Literata Georgia; do echo "$f -> $(fc-match "$f")"; done
+          fc-list : family | sort -u
+      - if: failure() || matrix.group == 'namedlinks'
         uses: actions/upload-artifact@v7
         with:
           name: e2e-out-${{ matrix.group }}
+          path: ${{ runner.temp }}/e2e-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # TEMPORARY (namedlinks investigation, PR #108; removed once classified): namedlinks on the runner host, as before the
+  # Playwright image, with the host's own fonts (default) and with fontconfig told to prefer the image's sans fallback
+  # (WenQuanYi Zen Hei, which Playwright's deps install on the host too) for sans-serif and system-ui.
+  nl-host:
+    name: nl-host ${{ matrix.fonts }}
+    needs: studio-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        fonts: [default, wqy]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: studio
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-next
+          path: .
+      - name: playwright-core and Chromium with deps (host, 3 attempts)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.61.1
+          echo "PLAYWRIGHT_CORE=$RUNNER_TEMP/pw/node_modules/playwright-core" >> "$GITHUB_ENV"
+          for a in 1 2 3; do node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install --with-deps chromium && exit 0; sleep $((a * 20)); done; exit 1
+      - if: matrix.fonts == 'wqy'
+        name: prefer WenQuanYi Zen Hei for sans-serif and system-ui
+        run: |
+          mkdir -p ~/.config/fontconfig
+          printf '%s\n' '<?xml version="1.0"?>' '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">' '<fontconfig>' \
+            '<alias binding="strong"><family>sans-serif</family><prefer><family>WenQuanYi Zen Hei</family></prefer></alias>' \
+            '<alias binding="strong"><family>system-ui</family><prefer><family>WenQuanYi Zen Hei</family></prefer></alias>' \
+            '</fontconfig>' > ~/.config/fontconfig/fonts.conf
+          fc-cache -f > /dev/null
+      - name: fonts (diagnostic)
+        run: for f in sans-serif system-ui serif Karla Literata Georgia; do echo "$f -> $(fc-match "$f")"; done
+      - name: book.mjs (E2E_ONLY=namedlinks)
+        run: node studio/e2e/book.mjs
+        env:
+          E2E_ONLY: namedlinks
+          E2E_OUT: ${{ runner.temp }}/e2e-out
+          BEUK_E2E_P95: report
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nl-host-${{ matrix.fonts }}
           path: ${{ runner.temp }}/e2e-out/
           retention-days: 7
           if-no-files-found: ignore

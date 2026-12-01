@@ -4323,7 +4323,12 @@ repo) on every pull request, on every push to `main`, and by hand
   `MEASURED (not gated on CI …)` with its times and budgets, and counts
   neither as a pass nor as a failure. One whose rest failed fails as
   before. Without the switch (the Legion), nothing changes: the same
-  verdicts, the same output.
+  verdicts, the same output. Only absolute bars count as timing. In
+  `perf.typing.longbook` those are the long book's handler median
+  (≤ 40 ms) and p95 (≤ 150 ms). Its two growth limits stay gated on CI.
+  They compare the long book's medians with the short book's on the same
+  machine, so they measure scaling, not raw speed (ruling 2026-12-01). If
+  they flake on runners, that goes back to V.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
   all against one production build of the studio (the `studio-build` job,
   passed on as an artifact). `wave6` is left out of the matrix because it
