@@ -137,22 +137,22 @@ jobs:
         # Every group studio/e2e/book.mjs runs (its `run('<group>')` list at the end of the file), one per job, so a
         # group that throws cannot hide the groups after it.
         #
-        # EXCLUDED, all three red on main today (CLAUDE.md's honesty rule: a known red is stated, not run into the
-        # gate until it is fixed):
-        #   noEditGate  throws on a waitForSelector for the hidden Title Page editor before the 23-fixture no-edit
-        #               gate runs; root cause a LEAD, not established. Tracked in PR #85's open items (a, b) and
-        #               docs/ENGINEERING.md ("Not measured", the model v3 section).
+        # EXCLUDED, red on main today (CLAUDE.md's honesty rule: a known red is stated, not run into the gate until it
+        # is fixed):
         #   wave6       2 failing on main 670ddaa3 (Legion queue run shelf-main-e2e-wave6-1): constraint 79 (the import report's
         #               HTML vs 1.0's) and the run throwing on #btnIrDismiss not visible. Tracked in PR #85's open
         #               items (a) and PR #97's gate notes.
-        #   oneSafety   (runs oneSafety and onePackedPics) main's known red: the same throw as noEditGate, a
-        #               waitForSelector timeout on the hidden Title Page editor (#manuscript[data-section="0"]
-        #               .ms-editor), recorded in PR #85's open items (a). Seen again in this workflow's first runs on
-        #               PR #102. Excluded until fixed.
-        # Put each back here when it is green on main.
+        # Put it back here when it is green on main.
+        #
+        # Back in (2026-12-01): noEditGate and oneSafety (oneSafety runs oneSafety and onePackedPics). Both threw in
+        # book.mjs's choose() waiting for the Title Page's .ms-editor to be visible: since task 4 (f54bad9a) a generated
+        # page hides it as 1.0's syncEditor does and shows #genEditor. choose() now waits for the section's editor to be
+        # mounted and for it or #genEditor to be shown; both groups green on the Legion queue.
         group:
           - bundle
+          - noEditGate
           - editAndPersist
+          - oneSafety
           - model3
           - historyChecks
           - tooltipScan

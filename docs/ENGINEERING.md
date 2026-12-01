@@ -644,9 +644,10 @@ tab answers) was **not measured**.
   (the undo-safety step).
 - **The orphan-body sweep runs only at open.** Mid-session, undoing a removed chapter must bring its text back.
 - **Opening loads every body**, as before; lazy loading is Part 1's.
-- **Not measured**: the cost of a second tab. The no-edit gate over the 23 fixtures and the 1.0-database identity
-  check did not run in a browser on either tree (main's own e2e groups `noEditGate` and `oneSafety` throw first), so
-  they are not claimed here.
+- **Not measured**: the cost of a second tab. The no-edit gate and the 1.0-database identity check did not run in a
+  browser when model v3 landed (the e2e groups `noEditGate` and `oneSafety` threw first in `choose()`). Since the
+  2026-12-01 fix of `choose()` both run on model v3 and pass on the Legion: the no-edit gate over all 25 fixtures (the
+  two without a sections array refused as 1.0 refuses them), and 1.0's database identical after the import.
 
 
 ### Bringing a book to the desk: one at a time, greyed, with its stage (BEUK:deskbusy)
@@ -4307,11 +4308,14 @@ repo) on every pull request, on every push to `main`, and by hand
   never as a ledger entry added for green.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
   all against one production build of the studio (the `studio-build` job,
-  passed on as an artifact). `noEditGate`, `wave6` and `oneSafety` are
-  left out of the matrix because they are red on `main`; the workflow
-  says why and where each is tracked. `oneSafety` is main's known red, the
-  same throw as `noEditGate` (recorded in PR #85), and it stays out until
-  fixed. Put each back when it is green. `lockcopy` gets the DOCX oracle
+  passed on as an artifact). `wave6` is left out of the matrix because it
+  is red on `main`; the workflow says why and where it is tracked. Put it
+  back when it is green. `noEditGate` and `oneSafety` are back in
+  (2026-12-01): both threw in `choose()`, which waited for the Title
+  Page's text editor to be visible, though a generated page hides it and
+  shows `#genEditor` (1.0's syncEditor, studio task 4). `choose()` now
+  waits for the section's editor to be mounted and for it or
+  `#genEditor` to be shown. `lockcopy` gets the DOCX oracle
   venv; its lock-off comparison still reports NOT RUN without
   `LOCKCOPY_BASE`. `studio/e2e/shell.mjs` is not in CI.
 - **Typing latency: CI reports, the Legion gates** (V, 2026-12-01). The
