@@ -18,7 +18,9 @@ import { fixtures } from './fixtures';
 
    "Exactly as before" is held byte for byte: fixtures/docx-copyright/generated-page.main.xml is word/document.xml of
    real/lantern-coast-book-one (its copyright page has no text of its own) as main ae007fa wrote it, recorded before the
-   change with BEUK_DOCX_RECORD=1. */
+   change with BEUK_DOCX_RECORD=1. Since the Word export follows the book's paragraph style (docx-paragraph-style.test.ts:
+   Lantern Coast is an indented book, so its lines that are not running prose carry their own paragraph properties), the
+   hold is on everything but each paragraph's properties (<w:pPr>…</w:pPr>): the words, the runs and the paragraphs. */
 
 type Rec = Record<string, unknown>;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -59,17 +61,18 @@ function copyrightPage(doc: string): string {
   const end = doc.indexOf('<w:br w:type="page"/>', at);
   return doc.slice(doc.lastIndexOf('<w:p>', at), end === -1 ? undefined : end);
 }
+const stripPPr = (xml: string) => xml.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/g, '');
 const texts = (xml: string) => [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]);
 
 describe('Word prints the copyright page the writer wrote', () => {
-  it('a book with no text of its own on its copyright page gets the generated page, byte for byte as main wrote it', () => {
+  it('a book with no text of its own on its copyright page gets the generated page, byte for byte as main wrote it but for its paragraph properties', () => {
     const doc = documentXml(lantern(''));
     if (process.env.BEUK_DOCX_RECORD === '1') {
       mkdirSync(path.dirname(BASELINE), { recursive: true });
       writeFileSync(BASELINE, doc);
     }
     expect(existsSync(BASELINE), 'the baseline recorded on main').toBe(true);
-    expect(doc).toBe(readFileSync(BASELINE, 'utf8'));
+    expect(stripPPr(doc)).toBe(stripPPr(readFileSync(BASELINE, 'utf8')));
     // and what that page is: 1.0's generated paragraphs, under the Heading 1 "Copyright"
     expect(texts(copyrightPage(doc))).toEqual(['Copyright', ...GENERATED]);
     // white space alone is no text of the writer's: the same page

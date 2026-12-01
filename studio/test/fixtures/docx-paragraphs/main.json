@@ -1,0 +1,158 @@
+{
+  "real/bookbinders-letter": {
+    "stripped": "5dee293de2381c1ab649ec9791ee5be90fc76c26f8b551103df55bba241bf07c",
+    "paragraphs": 50,
+    "texts": "3403ac7487d63a27fdccc0e0cf717dcd66ca1aefc7776089f25590804b72c942",
+    "runs": 45
+  },
+  "real/dartagnan-01-three-musketeers": {
+    "stripped": "227deb3c8c8c59223a2c27f0f42ae357244b27fd89bed06bbc95043bcd6d6578",
+    "paragraphs": 8337,
+    "texts": "9ed92761ade6ccc2fc5f731cc23b6d52927f03b02ad66a20f7e735a7f991c658",
+    "runs": 8916
+  },
+  "real/four-kitchens-book-one": {
+    "stripped": "e545799b38fd09de4bdaeb2fa51a36ae238a7c09ff4a2d8b0e6c574c7fde72ce",
+    "paragraphs": 25,
+    "texts": "5b5387a60de3e512e6daff623f105880f6a95adeef52ffcaa5c0e3edbbbfe191",
+    "runs": 28
+  },
+  "real/lantern-coast-book-one": {
+    "stripped": "fcc9e90d0b37ee42c27db7f51672843a632c916c3104d6f80bf27c0dfe265c1b",
+    "paragraphs": 143,
+    "texts": "f76e6b169a7ef7f665ec531251549f5bb78c951d9f81b95847de95ae36599e79",
+    "runs": 139
+  },
+  "real/lantern-coast-print": {
+    "stripped": "b9cfe8cf2f5289b15200c819d837491fadff023a615912568450928d4fdb2ef8",
+    "paragraphs": 360,
+    "texts": "f6c6457188aa4e4edc6133d4968bf8374c2c4d8375f368566f606c6ee692e2d0",
+    "runs": 349
+  },
+  "real/lunas-beach-standalone": {
+    "stripped": "e24e1969d843e1bb527786bbdea7c4d4c47a10d3f0f214814aff8e64c6e233c5",
+    "paragraphs": 56,
+    "texts": "2857a85ceda5d3335fc8e55c71f990282443bb2842fb1a2e83ad162b75445204",
+    "runs": 48
+  },
+  "real/oz-14-glinda": {
+    "stripped": "9cc43103b1831ab3c65fc66606561f4cf23227476afac2743ad1f6407d880307",
+    "paragraphs": 1206,
+    "texts": "9706c8b87628adcf56015e203c2518e839ea168bebfb10da3f38d4b9d514f6bd",
+    "runs": 1266
+  },
+  "real/reads-you": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "real/salt-road-book-one": {
+    "stripped": "71c024e1f0f34a04c8a0aed559aba4482d94c6cbf7c1401bb1c4ed7c760a654c",
+    "paragraphs": 38,
+    "texts": "0628e493168b2f7d865725901192df3e1e9b4c645366ce00ccc02c822f350d44",
+    "runs": 57
+  },
+  "real/salt-road-standalone": {
+    "stripped": "4365cc2c3804a579b7f0e620b928f6b890db8fe0a1d8337dc864cddadcd8e868",
+    "paragraphs": 90,
+    "texts": "7d360c9b27a3d6398c025059daf5f42ae4632bad16453c75b3502f1da4a5a662",
+    "runs": 119
+  },
+  "real/valois-02-chicot": {
+    "stripped": "f976e8524b764bc0d4936c6ef49192383488b8a22c0314de291b22ddf58e7da8",
+    "paragraphs": 7709,
+    "texts": "b9f2987a848763a80726e70aad750635519160c841a4e0a94a6db8fad80b9097",
+    "runs": 7619
+  },
+  "legacy/activeid-fallback": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/bookid-legacy": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/bookid-missing": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/bookid-sample": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/lang-source": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/lang-unknown": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/notes-end": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/optional-empties": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/print-defaults": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/rights-mode": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/sections-missing": {
+    "stripped": "ef1c68cb4a14a000a6499749d842d4e851e3c002da08c7610f15bf87bec10384",
+    "paragraphs": 17,
+    "texts": "7a5d1f738a1020d092ea793dd46b60947341c283f3b5b30c582ae8fc03a75504",
+    "runs": 14
+  },
+  "legacy/sections-split": {
+    "stripped": "ef1c68cb4a14a000a6499749d842d4e851e3c002da08c7610f15bf87bec10384",
+    "paragraphs": 17,
+    "texts": "7a5d1f738a1020d092ea793dd46b60947341c283f3b5b30c582ae8fc03a75504",
+    "runs": 14
+  },
+  "legacy/theme-display-body": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "legacy/theme-missing": {
+    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "paragraphs": 112,
+    "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
+    "runs": 163
+  },
+  "containers": {
+    "stripped": "cf41210cd92d77ff04b9d92f10f4910ffae092a9e96704a8d51e8e89ad452d93",
+    "paragraphs": 157,
+    "texts": "164bfbf1b5b007f1f3780cae27d088d5c2b50b8f87802fbb5a26f1fd23729285",
+    "runs": 157
+  }
+}

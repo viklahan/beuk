@@ -30483,8 +30483,8 @@
             const unbar = (xml) => xml.replace(//g, "|");
             const line = (r, inh) => unbar(r.filter(Boolean).map((c) => cx.runs(c, inh)).join(cx.run(" | ")));
             return (tb.pre.length ? cx.blocks(tb.pre.join("\n\n")) : [])
-              .concat(tb.caption ? [cx.para("Normal", unbar(cx.runs(tb.caption)))] : [])
-              .concat(tb.rows.filter((r) => r.some(Boolean)).map((r) => cx.para("Normal", line(r, r === tb.header ? { b: true } : undefined))))
+              .concat(tb.caption ? [cx.para("Normal", unbar(cx.runs(tb.caption)), cx.setApart)] : []) /* BEUK:wordparas — cx.setApart: a row is no paragraph of prose, never indented */
+              .concat(tb.rows.filter((r) => r.some(Boolean)).map((r) => cx.para("Normal", line(r, r === tb.header ? { b: true } : undefined), cx.setApart)))
               .concat(tb.after.trim() ? cx.blocks(tb.after) : []);
           }
         }
@@ -46899,6 +46899,8 @@
         /* BEUK:layout — margin notes, sideways and upside-down blocks */
         "p[style-name='Margin Note'] => p:fresh", "p[style-name='Sideways'] => p:fresh", "p[style-name='Upside Down'] => p:fresh",
         "p[style-name='Hanging'] => p:fresh", "p[style-name='Columns'] => p:fresh", "p[style-name='Columns Hanging'] => p:fresh",
+        /* BEUK:wordparas — the flush opening paragraph of an indented book's Word export (Pandoc's style of that name too) */
+        "p[style-name='First Paragraph'] => p:fresh",
         /* BEUK:headdepths — Word's Heading 7, 8 and 9: the converter knows Heading 1 to 6 and set these as plain paragraphs.
            Each is a heading, handed on as an h6 that says its own level (irDocxHtmlToText reads the class). */
         "p[style-name='heading 7'] => h6.ir-level-7:fresh", "p[style-name='heading 8'] => h6.ir-level-8:fresh", "p[style-name='heading 9'] => h6.ir-level-9:fresh"] };
@@ -58034,7 +58036,13 @@
       function docxPara(text, style, opts) {
         opts = opts || {};
         const spaceBefore = opts.spaceBefore || opts.before; /* BEUK:documents spaceBefore, back matter before */
-        const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") + (spaceBefore ? '<w:spacing w:before="' + spaceBefore + '"/>' : "") + (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
+        /* BEUK:wordparas — opts.setApart: a line that is not the running prose (a title page's line, a contents entry, a
+           copyright or dedication paragraph, a scene break, an endnote, a table's row) in a book whose Normal is indented
+           with no space after (docxParaLook): set flush, with the 8 pt after it always had. opts.noIndent: a centred or
+           right-set paragraph, flush (an indent would push it off its centre or its edge), its spacing Normal's. */
+        const spaceAfter = opts.setApart ? 160 : 0;
+        const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") + (spaceBefore || spaceAfter ? "<w:spacing" + (spaceBefore ? ' w:before="' + spaceBefore + '"' : "") + (spaceAfter ? ' w:after="' + spaceAfter + '"' : "") + "/>" : "") +
+          (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : opts.setApart || opts.noIndent ? '<w:ind w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
         const runs = opts.rawRuns != null ? opts.rawRuns : docxInlineRuns(String(text == null ? "" : text));
         return "<w:p>" + pPr + runs + "</w:p>";
       }
@@ -58083,14 +58091,27 @@
       /* BEUK:poemmode — `section`: the section the text is of, when the caller has one. A poem chapter's running
          text is written as Verse paragraphs (a stanza each, a real line break after each line), as a verse block
          is; without a section, or for prose, the text is read exactly as it always was. */
-      function docxContentParas(raw, section) {
+      /* BEUK:wordparas — `book`: the Word book export's paragraph look for this section when the book is set "indent"
+         (buildDocxDocumentXml; null for a "block" book, the submission manuscript and every other caller, whose
+         paragraphs are written exactly as they always were). The running text then follows buildBookCss: Normal is
+         indented (its first line, by the theme's depth), and a paragraph the stylesheet sets flush is Word's First
+         Paragraph: the section's first paragraph of prose when it is a body section other than a Part (p.first), and a
+         paragraph straight after a block quote, a scene break, a "# " or "## " heading (h2, h3) or a fenced block other
+         than a margin note (".verse + p", ".letter + p" and the rest). A paragraph after a list, a picture, a deeper
+         heading or a margin note stays indented, as the book sets it. book.flat (a copyright or dedication page, whose
+         paragraphs the book sets flush): each set apart (docxPara's setApart). Inside a fenced block the kind's own
+         style sets its paragraphs, as it did; a centred or right-set Normal paragraph there is flush. */
+      function docxContentParas(raw, section, book) {
         const poem = poemAlignOf(section);
         const text = structureText(raw || "", !!poem); /* BEUK:asgiven — the characters as stored: no surface tidies */
         if (!text) return [];
         const out = [];
+        /* the running text's state (BEUK:wordparas): the opening paragraph still to come, the last block one a paragraph after it is set flush */
+        const flow = book ? { first: !!book.first, after: false } : null;
         /* opts.align: a centre/right container's alignment, carried
            onto every paragraph it encloses as Word's own w:jc. */
-        const emitBlock = (block, opts, into) => {
+        /* top: the running text's flow, when the block is the section's own and not a fenced block's (BEUK:wordparas) */
+        const emitBlock = (block, opts, into, top) => {
           const al = opts && opts.align ? { align: opts.align } : {};
           if (NOTE_DEF_RE.test(block)) return; /* definitions ship in the Endnotes section */
           const tok = parseImageLine(block);
@@ -58098,22 +58119,30 @@
             into.push(docxPara("[Image: " + (tok.alt || "untitled") + "]", "Caption", { align: "center" }));
             /* The writer's caption: a Caption paragraph under the picture's place. */
             if (tok.caption) into.push(docxPara(tok.caption, "Caption", { align: "center" }));
+            if (top) top.after = false;
             return;
           }
-          if (/^(\*\*\*|❦|⁂)$/.test(block)) { into.push(docxPara("", "Normal", { align: "center", rawRuns: docxRun("* * *", {}) })); return; }
+          if (/^(\*\*\*|❦|⁂)$/.test(block)) {
+            /* BEUK:wordparas — in an indented book the paragraphs around it have no space after: the break keeps the 8 pt above and below it that it had */
+            into.push(docxPara("", "Normal", book ? { align: "center", rawRuns: docxRun("* * *", {}), before: 160, setApart: true } : { align: "center", rawRuns: docxRun("* * *", {}) }));
+            if (top) top.after = true;
+            return;
+          }
           const lines = block.split("\n");
           if (lines.every((l) => l.startsWith(">"))) {
             const qa = quoteAttribution(lines);
             into.push(docxPara(quoteBreaksHeld(qa ? lines.slice(0, -1) : lines, !!qa), "Quote", al)); /* BEUK:breaksshown — a marked line of the quotation ends on a Word line break; its other lines run on, as they did */
             /* The attribution: its own paragraph, ranged right under the quote. */
             if (qa) into.push(docxPara(quoteAttributionDash(lines) + " " + qa, "QuoteAttribution", { align: "right" }));
+            if (top) top.after = true;
             return;
           }
           /* BEUK:headdepths — a heading inside a section in Word's own heading style of its depth, under the section's
              Heading 1: "# " Heading 2 and "## " Heading 3, as they were, and "### " to "##### " Heading 4 to Heading 6 */
-          { const hd = /^#{1,5} /.exec(block); if (hd) { into.push(docxPara(block.slice(hd[0].length).trim(), "Heading" + hd[0].length, al)); return; } }
+          { const hd = /^#{1,5} /.exec(block); if (hd) { into.push(docxPara(block.slice(hd[0].length).trim(), "Heading" + hd[0].length, al)); if (top) top.after = hd[0].length <= 3; return; } }
           const list = listItemsOf(lines);
           if (list) {
+            if (top) top.after = false;
             /* A list exports as a real Word list: its own numbering
                instance, so a numbered list restarts at its own start. */
             /* BEUK:listmarksgiven — the numbers as stored. Word numbers a list by counting on from its start, so an item whose
@@ -58148,11 +58177,19 @@
             });
             return;
           }
-          into.push(docxPara(paraBreaksHeld(block), (opts && opts.style) || "Normal", al)); /* BEUK:breaksshown — a marked newline a Word line break, a bare one a space */
+          /* BEUK:wordparas — a paragraph of the running text in an indented book: flush where the book sets it flush */
+          let style = (opts && opts.style) || "Normal", po = al;
+          if (book && style === "Normal") {
+            if (book.flat) po = Object.assign({}, al, { setApart: true });
+            else if (al.align) po = Object.assign({}, al, { noIndent: true });
+            else if (top && (top.first || top.after)) style = "FirstParagraph";
+          }
+          if (top) { top.first = false; top.after = false; }
+          into.push(docxPara(paraBreaksHeld(block), style, po)); /* BEUK:breaksshown — a marked newline a Word line break, a bare one a space */
         };
-        const blocksOf = (txt, opts) => {
+        const blocksOf = (txt, opts, top) => {
           const into = [];
-          looseListBlocks(String(txt || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)).forEach((b) => emitBlock(b, opts, into)); /* BEUK:looselists */
+          looseListBlocks(String(txt || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)).forEach((b) => emitBlock(b, opts, into, top)); /* BEUK:looselists */
           return into;
         };
         /* Containers export through their kind's docx(): paragraphs
@@ -58164,14 +58201,19 @@
           run: (s) => docxRun(s, {}),
           lineBreak: "<w:r><w:br/></w:r>",
           para: (style, runsXml, opts) => docxPara("", style, Object.assign({}, opts || {}, { rawRuns: runsXml })),
-          sectionBreak: docxColumnBreak
+          sectionBreak: docxColumnBreak,
+          /* BEUK:wordparas — a Normal line that is not running prose (a table's row), in an indented book: set apart */
+          setApart: book ? { setApart: true } : null
         };
         parseContainers(text).forEach((seg) => {
           const k = containerKind(seg.kind);
-          if (!k && poem) { CONTAINER_KINDS.verse.docx(poemSeg(seg, poem), cx).forEach((p) => { if (p) out.push(p); }); return; } /* BEUK:poemmode */
-          if (!k || !k.docx) { blocksOf(seg.text).forEach((p) => out.push(p)); return; }
+          if (!k && poem) { CONTAINER_KINDS.verse.docx(poemSeg(seg, poem), cx).forEach((p) => { if (p) out.push(p); }); if (flow) flow.after = true; return; } /* BEUK:poemmode */
+          if (!k || !k.docx) { blocksOf(seg.text, undefined, flow).forEach((p) => out.push(p)); return; }
           const res = k.docx(seg, cx);
-          (Array.isArray(res) ? res : [res]).forEach((p) => { if (p) out.push(p); });
+          let n = 0;
+          (Array.isArray(res) ? res : [res]).forEach((p) => { if (p) { out.push(p); n++; } });
+          /* the paragraph after a fenced block opens flush, as the book's ".verse + p" and its kin set it; after a margin note it does not */
+          if (flow && n) flow.after = k !== CONTAINER_KINDS.margin;
         });
         return out;
       }
@@ -58179,10 +58221,16 @@
         const m = state.meta;
         const parts = [];
         docxHadColumns = false;
+        /* BEUK:wordparas — the book's paragraph look (docxParaLook). In an indented book every Normal line that is not
+           running prose is set apart (flush, the space after it had: ap), and each section's text is read with its
+           look (lookOf: docxContentParas' `book`); a "block" book's document is written exactly as it was. */
+        const indented = docxParaLook().indent;
+        const ap = indented ? { setApart: true } : {};
+        const lookOf = (s) => (indented ? { first: s.kind === "body" && s.type !== "part", flat: s.type === "copyright" || s.type === "dedication" } : null);
         parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
         if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
-        if (m.author) parts.push(docxPara(m.author, "Normal", { align: "center" }));
-        if (m.publisher) parts.push(docxPara(m.publisher, "Normal", { align: "center" }));
+        if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
+        if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
         const notes = [];
         let firstSection = true;
         state.sections.filter(inBook).forEach((s) => {
@@ -58196,41 +58244,65 @@
             parts.push(docxPara("Copyright", "Heading1"));
             /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
                sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
-            if (String(s.content || "").trim()) docxContentParas(shown, s).forEach((p) => parts.push(p));
-            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal"))); /* BEUK:rights */
+            if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s)).forEach((p) => parts.push(p));
+            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", ap))); /* BEUK:rights */
             return;
           }
           if (s.type === "toc") {
             parts.push(docxPara(tocHeadingOf(s), "Heading1"));
             state.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal")));
+              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", ap)));
             return;
           }
           /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
           const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
             : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
           parts.push(docxPara(heading, "Heading1"));
-          if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", { align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }));
-          docxContentParas(shown, s).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
+          if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
+          docxContentParas(shown, s, lookOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
         });
         if (notes.length) {
           parts.push(docxPageBreak());
           parts.push(docxPara("Endnotes", "Heading1"));
-          notes.forEach((nt) => parts.push(docxPara("", "Normal", { rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text) })));
+          notes.forEach((nt) => parts.push(docxPara("", "Normal", Object.assign({ rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text) }, ap))));
         }
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\n' +
           parts.join("\n") +
           "\n<w:sectPr>" + (docxHadColumns ? '<w:type w:val="continuous"/>' : "") + DOCX_PAGE_PROPS + "</w:sectPr></w:body></w:document>";
       }
+      /* ==== BEUK:wordparas ==== The Word export follows the book's paragraph style (V, 2026-11-30): the look
+         buildBookCss gives the EPUB and print, from the theme's paraMode and indentDepth. "indent": no space between
+         paragraphs and a first-line indent of indentDepth; any other mode is "block", as buildBookCss reads it: no
+         indent and 0.85em after each paragraph. Word's body is 12 pt (Normal's w:sz 24, in half-points), so an em is
+         240 twips, and a rem too (the document's root is that same body); a pt is 20 twips, a CSS px three quarters of
+         a point (15); a % is of the measure, as text-indent's is (the 12240-twip page less its two 1440 margins: 9360).
+         A depth CSS would drop (a number with no unit, or no length at all) indents nothing, as the stylesheet then
+         does; no depth at all is buildBookCss's 1.5em. */
+      function docxParaLook() {
+        const t = state.theme || {};
+        if (t.paraMode !== "indent") return { indent: false, firstLine: 0, after: Math.round(0.85 * 240) };
+        const m = /^\s*(\d*\.?\d+)\s*(em|rem|pt|px|%)?\s*$/i.exec(String(t.indentDepth || "1.5em"));
+        const per = { em: 240, rem: 240, pt: 20, px: 15, "%": 93.6 };
+        return { indent: true, firstLine: m && m[2] ? Math.round(parseFloat(m[1]) * per[m[2].toLowerCase()]) : 0, after: 0 };
+      }
+      /* ==== /BEUK:wordparas ==== */
       function buildDocxStylesXml() {
         const bodyF = state.theme.bodyFont || "Georgia", headF = state.theme.headFont || "Georgia";
+        /* BEUK:wordparas — an indented book's Normal carries the indent, and every style based on it would take it: each
+           paragraph style that says no first-line indent of its own says 0 (its look as it was); one that hangs its
+           lines keeps its hang */
+        const look = docxParaLook();
+        const ownIndent = (pPr) => (!look.indent || /w:(?:firstLine|hanging)=/.test(pPr) ? pPr
+          : /<w:ind /.test(pPr) ? pPr.replace(/<w:ind ([^>]*?)\/>/, '<w:ind $1 w:firstLine="0"/>') : pPr.replace(/<w:jc |<w:outlineLvl |<\/w:pPr>/, '<w:ind w:firstLine="0"/>$&'));
         const style = (id, name, based, rPr, pPr) =>
-          '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + (pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
+          '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + ownIndent(pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
         const fonts = (f) => '<w:rFonts w:ascii="' + esc(f) + '" w:hAnsi="' + esc(f) + '" w:cs="' + esc(f) + '"/>';
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
           '<w:docDefaults><w:rPrDefault><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>' +
-          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
+          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="' + look.after + '" w:line="360" w:lineRule="auto"/>' + (look.indent ? '<w:ind w:firstLine="' + look.firstLine + '"/>' : "") + '</w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
+          /* BEUK:wordparas — a paragraph the book sets flush in an indented book (docxContentParas): Normal with no first-line indent */
+          (look.indent ? style("FirstParagraph", "First Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:ind w:firstLine="0"/></w:pPr>') : "") +
           style("Title", "Title", "Normal", fonts(headF) + '<w:b/><w:sz w:val="52"/>', '<w:pPr><w:spacing w:before="480" w:after="240"/></w:pPr>') +
           style("Subtitle", "Subtitle", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="28"/>', '<w:pPr><w:spacing w:after="240"/></w:pPr>') +
           style("Heading1", "heading 1", "Normal", fonts(headF) + '<w:b/><w:sz w:val="32"/>', '<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="200"/><w:outlineLvl w:val="0"/></w:pPr>') +
@@ -58274,7 +58346,8 @@
           style("ColumnsHanging", "Columns Hanging", "Hanging", fonts(bodyF) + '<w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="20" w:line="276" w:lineRule="auto"/><w:ind w:left="360" w:hanging="360"/></w:pPr>') +
           /* A quote's attribution line: ranged right under the Quote, upright. */
           style("QuoteAttribution", "Quote Attribution", "Quote", fonts(bodyF) + '<w:i w:val="0"/><w:sz w:val="22"/>', '<w:pPr><w:ind w:left="720" w:right="720"/><w:spacing w:before="0" w:after="200"/><w:jc w:val="right"/></w:pPr>') +
-          style("ListParagraph", "List Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="80"/><w:ind w:left="720"/></w:pPr>') +
+          /* BEUK:wordparas — in an indented book the list's own hang (its numbering's: left 720, hanging 360) is said here too, so the item never takes Normal's first-line indent */
+          style("ListParagraph", "List Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="80"/><w:ind w:left="720"' + (look.indent ? ' w:hanging="360"' : "") + "/></w:pPr>") +
           /* Word's own character style for a link: blue, underlined. */
           '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:unhideWhenUsed/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>' +
           "</w:styles>";
