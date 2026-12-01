@@ -3657,7 +3657,7 @@ async function wave4bRtl(origin) {
   const lines = [];
   for (let k = 1; k <= 28; k++) {
     lines.push(Array.from({ length: k % 5 + 1 }, (_, j) => `Paragraph ${k}.${j} runs on for a line or two of plain prose so the page fills at its own pace.`).join('\n\n'));
-    lines.push(pic && k % 3 === 0 ? `![a picture](${pic.id})\n\n***` : '***');
+    lines.push(pic && k % 3 === 0 ? `![a picture](img:${pic.id})\n\n***` : '***');
   }
   ornSec.content = lines.join('\n\n');
   for (const [name, bk] of [['an Arabic book (preview.rtl-book-pages-turn)', ar], ['scene breaks beside pictures (pagination.ornament.keep)', orn]]) {
