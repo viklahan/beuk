@@ -4,8 +4,18 @@
 # PLAYWRIGHT_CORE (a package directory) and launch Chromium from CHROMIUM when that is set, else from Playwright's own
 # browser store. Here playwright-core is installed outside the checkout (it must never land in either package.json)
 # at the version the Legion's local runs use (1.61.1, checked 2026-12-01), and its own Chromium is
-# installed with the Linux libraries it needs (--with-deps: apt). CHROMIUM is left unset so the scripts launch
+# installed with the Linux libraries it needs (apt). CHROMIUM is left unset so the scripts launch
 # Playwright's matching build.
+#
+# Resilience (run 46659003336: across, twostep and caret, and earlier wave2a, failed here before any test ran, apt
+# timing out on Ubuntu's mirrors):
+# - apt retries each download 5 times (Acquire::Retries=5, the same option as `apt-get -o Acquire::Retries=5`, written
+#   to apt.conf.d because Playwright runs apt-get itself), with a 30 s connect timeout so a dead mirror fails fast
+#   enough to be retried;
+# - the system libraries and the browser are each installed in a bounded loop: 3 attempts, 20 s then 40 s apart;
+# - Playwright's browser store (~/.cache/ms-playwright) is cached, keyed on the playwright-core version, the OS
+#   release and the CPU, so a hit skips the browser download. The .deb files are not cached: apt still needs the
+#   mirrors for its index, and the runner image's own packages move under them.
 name: playwright-core + Chromium
 description: Installs playwright-core outside the repo, its Chromium and Chromium's Linux deps; exports PLAYWRIGHT_CORE.
 inputs:
@@ -22,6 +32,59 @@ runs:
         mkdir -p "$dir"
         npm install --prefix "$dir" --no-save --no-package-lock --no-audit --no-fund "playwright-core@${{ inputs.version }}"
         echo "PLAYWRIGHT_CORE=$dir/node_modules/playwright-core" >> "$GITHUB_ENV"
-    - name: Install Chromium and its system libraries
+
+    - name: Browser cache key
+      id: key
       shell: bash
-      run: node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install --with-deps chromium
+      run: |
+        . /etc/os-release
+        echo "key=ms-playwright-${{ inputs.version }}-${ID}-${VERSION_ID}-$(uname -m)" >> "$GITHUB_OUTPUT"
+    - name: Restore the browser store
+      id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.key.outputs.key }}
+
+    - name: apt retries
+      shell: bash
+      run: |
+        printf '%s\n' 'Acquire::Retries "5";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
+          | sudo tee /etc/apt/apt.conf.d/80-beuk-ci-retries > /dev/null
+        cat /etc/apt/apt.conf.d/80-beuk-ci-retries
+
+    - name: Install Chromium's system libraries (3 attempts)
+      shell: bash
+      run: |
+        for attempt in 1 2 3; do
+          if node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install-deps chromium; then exit 0; fi
+          if [ "$attempt" -lt 3 ]; then
+            wait=$((attempt * 20))
+            echo "::warning::install-deps attempt $attempt of 3 failed; retrying in ${wait} s"
+            sleep "$wait"
+          fi
+        done
+        echo "::error::install-deps failed 3 times (apt could not reach the mirrors); no test ran"
+        exit 1
+
+    - name: Install Chromium (3 attempts; a cache hit makes this a check)
+      shell: bash
+      run: |
+        for attempt in 1 2 3; do
+          if node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install chromium; then exit 0; fi
+          if [ "$attempt" -lt 3 ]; then
+            wait=$((attempt * 20))
+            echo "::warning::browser install attempt $attempt of 3 failed; retrying in ${wait} s"
+            sleep "$wait"
+          fi
+        done
+        echo "::error::the browser install failed 3 times; no test ran"
+        exit 1
+
+    # Only on a miss. Parallel jobs that all missed race to save the same key: one wins, the others log a warning.
+    - name: Save the browser store
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.key.outputs.key }}

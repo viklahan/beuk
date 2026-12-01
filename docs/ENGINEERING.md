@@ -4306,6 +4306,12 @@ repo) on every pull request, on every push to `main`, and by hand
   the result is exactly `known-not-passing.json`; that ledger was written
   from Windows runs, so a Linux difference shows up as a red to explain,
   never as a ledger entry added for green.
+  The browser setup (shared with the e2e jobs) rides out flaky Ubuntu
+  mirrors. apt retries each download (`Acquire::Retries=5`). The libraries
+  and the browser are each installed in up to 3 attempts, with backoff.
+  The browser store is cached per playwright-core version and OS release.
+  A job that still fails in that step ran no test: its red is the mirrors,
+  not Beuk.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
   all against one production build of the studio (the `studio-build` job,
   passed on as an artifact). `wave6` is left out of the matrix because it
