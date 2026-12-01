@@ -9172,6 +9172,28 @@
       };
       Object.keys(DESKBUSY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], DESKBUSY_STRINGS[code]); });
       /* ==== /BEUK:deskbusy strings ==== */
+      /* ==== BEUK:taskbusy strings ==== — the overlay over the page while a heavy task runs (studio src/book/deskJob.ts
+         taskBusySeam, DeskBusy.tsx): its heading per task, each stage ({done} of {total} where counted), the bar's name, why
+         Cancel is off, the server wait's Keep working, the toast after a Cancel and the refusal while something else runs.
+         English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED
+         drafts for V's sign-off: docs/strings-pending-signoff.md, section 29. */
+      const TASKBUSY_STRINGS = {
+        "en": { "taskbusy.title.epub": "Building your store-ready EPUB", "taskbusy.title.docx": "Building your Word document", "taskbusy.title.boxset": "Building your box set", "taskbusy.title.ms": "Building your submission manuscript", "taskbusy.title.acx": "Building your audio script", "taskbusy.title.wrap": "Making your cover wrap", "taskbusy.title.lockedPdf": "Locking your print-ready PDF", "taskbusy.title.boxAdd": "Adding books to your box set", "taskbusy.title.pdfx": "Making your print-ready PDF", "taskbusy.title.epubcheck": "Checking your EPUB with EPUBCheck", "taskbusy.title.storecheck": "Running the store check", "taskbusy.title.archive": "Saving a copy to your archive", "taskbusy.stage.server": "Beuk's server is making the file…", "taskbusy.stage.build": "Putting the file together…", "taskbusy.stage.fonts": "Fetching the typefaces it needs…", "taskbusy.stage.pack": "Packing the file…", "taskbusy.stage.lock": "Locking it with your password…", "taskbusy.stage.read": "Reading the books: {done} of {total}…", "taskbusy.stage.readAll": "Reading the books…", "taskbusy.stage.fetchFile": "Fetching the file from your exports…", "taskbusy.stage.upload": "Sending the book to Beuk's server…", "taskbusy.stage.wait": "Beuk's server is working on it. A long book can take a few minutes…", "taskbusy.stage.save": "Saving the file…", "taskbusy.bar": "Progress of this task", "taskbusy.noCancel": "This step is saving, so it cannot be stopped part-way.", "taskbusy.waitNote": "The server is already working on this and it cannot be stopped from here. You can keep working: the answer will be in its panel when it is ready.", "taskbusy.background": "Keep working", "taskbusy.cancelled": "Stopped. Nothing was saved.", "taskbusy.busy": "Something else is under way. Try again when it has finished." },
+        "es": { "taskbusy.title.epub": "Creando tu EPUB listo para tiendas", "taskbusy.title.docx": "Creando tu documento de Word", "taskbusy.title.boxset": "Creando tu colección", "taskbusy.title.ms": "Creando tu manuscrito para envío", "taskbusy.title.acx": "Creando tu guion de audio", "taskbusy.title.wrap": "Creando la cubierta completa", "taskbusy.title.lockedPdf": "Bloqueando tu PDF listo para imprenta", "taskbusy.title.boxAdd": "Añadiendo libros a tu colección", "taskbusy.title.pdfx": "Creando tu PDF listo para imprenta", "taskbusy.title.epubcheck": "Comprobando tu EPUB con EPUBCheck", "taskbusy.title.storecheck": "Haciendo la comprobación de tiendas", "taskbusy.title.archive": "Guardando una copia en tu archivo", "taskbusy.stage.server": "El servidor de Beuk está creando el archivo…", "taskbusy.stage.build": "Montando el archivo…", "taskbusy.stage.fonts": "Trayendo las tipografías que necesita…", "taskbusy.stage.pack": "Empaquetando el archivo…", "taskbusy.stage.lock": "Bloqueándolo con tu contraseña…", "taskbusy.stage.read": "Leyendo los libros: {done} de {total}…", "taskbusy.stage.readAll": "Leyendo los libros…", "taskbusy.stage.fetchFile": "Trayendo el archivo de tus exportaciones…", "taskbusy.stage.upload": "Enviando el libro al servidor de Beuk…", "taskbusy.stage.wait": "El servidor de Beuk está trabajando en ello. Un libro largo puede tardar unos minutos…", "taskbusy.stage.save": "Guardando el archivo…", "taskbusy.bar": "Progreso de esta tarea", "taskbusy.noCancel": "Este paso está guardando, así que no se puede detener a medias.", "taskbusy.waitNote": "El servidor ya está trabajando en esto y no se puede detener desde aquí. Puedes seguir trabajando: la respuesta estará en su panel cuando esté lista.", "taskbusy.background": "Seguir trabajando", "taskbusy.cancelled": "Detenido. No se ha guardado nada.", "taskbusy.busy": "Hay otra cosa en marcha. Vuelve a intentarlo cuando termine." },
+        "fr": { "taskbusy.title.epub": "Création de votre EPUB prêt pour les librairies", "taskbusy.title.docx": "Création de votre document Word", "taskbusy.title.boxset": "Création de votre coffret", "taskbusy.title.ms": "Création de votre manuscrit de soumission", "taskbusy.title.acx": "Création de votre script audio", "taskbusy.title.wrap": "Création de votre couverture complète", "taskbusy.title.lockedPdf": "Verrouillage de votre PDF prêt à imprimer", "taskbusy.title.boxAdd": "Ajout de livres à votre coffret", "taskbusy.title.pdfx": "Création de votre PDF prêt à imprimer", "taskbusy.title.epubcheck": "Vérification de votre EPUB avec EPUBCheck", "taskbusy.title.storecheck": "Vérification pour les librairies en cours", "taskbusy.title.archive": "Enregistrement d’une copie dans votre archive", "taskbusy.stage.server": "Le serveur de Beuk crée le fichier…", "taskbusy.stage.build": "Assemblage du fichier…", "taskbusy.stage.fonts": "Récupération des polices nécessaires…", "taskbusy.stage.pack": "Compression du fichier…", "taskbusy.stage.lock": "Verrouillage avec votre mot de passe…", "taskbusy.stage.read": "Lecture des livres : {done} sur {total}…", "taskbusy.stage.readAll": "Lecture des livres…", "taskbusy.stage.fetchFile": "Récupération du fichier dans vos exports…", "taskbusy.stage.upload": "Envoi du livre au serveur de Beuk…", "taskbusy.stage.wait": "Le serveur de Beuk y travaille. Un long livre peut prendre quelques minutes…", "taskbusy.stage.save": "Enregistrement du fichier…", "taskbusy.bar": "Progression de cette tâche", "taskbusy.noCancel": "Cette étape enregistre : elle ne peut pas être interrompue en cours de route.", "taskbusy.waitNote": "Le serveur y travaille déjà et cela ne peut pas être arrêté d’ici. Vous pouvez continuer à travailler : la réponse sera dans son panneau quand elle sera prête.", "taskbusy.background": "Continuer à travailler", "taskbusy.cancelled": "Arrêté. Rien n’a été enregistré.", "taskbusy.busy": "Une autre tâche est en cours. Réessayez quand elle sera terminée." },
+        "de": { "taskbusy.title.epub": "Ihr shopfertiges EPUB wird erstellt", "taskbusy.title.docx": "Ihr Word-Dokument wird erstellt", "taskbusy.title.boxset": "Ihre Sammelausgabe wird erstellt", "taskbusy.title.ms": "Ihr Einsendemanuskript wird erstellt", "taskbusy.title.acx": "Ihr Hörbuchskript wird erstellt", "taskbusy.title.wrap": "Ihr Rundumumschlag wird erstellt", "taskbusy.title.lockedPdf": "Ihr druckfertiges PDF wird verschlossen", "taskbusy.title.boxAdd": "Bücher werden Ihrer Sammelausgabe hinzugefügt", "taskbusy.title.pdfx": "Ihr druckfertiges PDF wird erstellt", "taskbusy.title.epubcheck": "Ihr EPUB wird mit EPUBCheck geprüft", "taskbusy.title.storecheck": "Die Shop-Prüfung läuft", "taskbusy.title.archive": "Eine Kopie wird in Ihrem Archiv gespeichert", "taskbusy.stage.server": "Der Beuk-Server erstellt die Datei…", "taskbusy.stage.build": "Die Datei wird zusammengestellt…", "taskbusy.stage.fonts": "Die nötigen Schriften werden geholt…", "taskbusy.stage.pack": "Die Datei wird gepackt…", "taskbusy.stage.lock": "Sie wird mit Ihrem Passwort verschlossen…", "taskbusy.stage.read": "Die Bücher werden gelesen: {done} von {total}…", "taskbusy.stage.readAll": "Die Bücher werden gelesen…", "taskbusy.stage.fetchFile": "Die Datei wird aus Ihren Exporten geholt…", "taskbusy.stage.upload": "Das Buch wird an den Beuk-Server gesendet…", "taskbusy.stage.wait": "Der Beuk-Server arbeitet daran. Ein langes Buch kann einige Minuten dauern…", "taskbusy.stage.save": "Die Datei wird gespeichert…", "taskbusy.bar": "Fortschritt dieser Aufgabe", "taskbusy.noCancel": "Dieser Schritt speichert und kann daher nicht mittendrin angehalten werden.", "taskbusy.waitNote": "Der Server arbeitet bereits daran, das lässt sich von hier aus nicht anhalten. Sie können weiterarbeiten: Die Antwort steht in seinem Bereich, sobald sie da ist.", "taskbusy.background": "Weiterarbeiten", "taskbusy.cancelled": "Angehalten. Es wurde nichts gespeichert.", "taskbusy.busy": "Gerade läuft schon etwas anderes. Versuchen Sie es noch einmal, wenn es fertig ist." },
+        "it": { "taskbusy.title.epub": "Creazione del tuo EPUB pronto per i negozi", "taskbusy.title.docx": "Creazione del tuo documento Word", "taskbusy.title.boxset": "Creazione del tuo cofanetto", "taskbusy.title.ms": "Creazione del tuo manoscritto per l’invio", "taskbusy.title.acx": "Creazione del tuo copione audio", "taskbusy.title.wrap": "Creazione della tua copertina completa", "taskbusy.title.lockedPdf": "Blocco del tuo PDF pronto per la stampa", "taskbusy.title.boxAdd": "Aggiunta di libri al tuo cofanetto", "taskbusy.title.pdfx": "Creazione del tuo PDF pronto per la stampa", "taskbusy.title.epubcheck": "Controllo del tuo EPUB con EPUBCheck", "taskbusy.title.storecheck": "Controllo per i negozi in corso", "taskbusy.title.archive": "Salvataggio di una copia nel tuo archivio", "taskbusy.stage.server": "Il server di Beuk sta creando il file…", "taskbusy.stage.build": "Composizione del file…", "taskbusy.stage.fonts": "Recupero dei caratteri necessari…", "taskbusy.stage.pack": "Compressione del file…", "taskbusy.stage.lock": "Blocco con la tua password…", "taskbusy.stage.read": "Lettura dei libri: {done} di {total}…", "taskbusy.stage.readAll": "Lettura dei libri…", "taskbusy.stage.fetchFile": "Recupero del file dalle tue esportazioni…", "taskbusy.stage.upload": "Invio del libro al server di Beuk…", "taskbusy.stage.wait": "Il server di Beuk ci sta lavorando. Un libro lungo può richiedere qualche minuto…", "taskbusy.stage.save": "Salvataggio del file…", "taskbusy.bar": "Avanzamento di questa attività", "taskbusy.noCancel": "Questo passaggio sta salvando, quindi non si può fermare a metà.", "taskbusy.waitNote": "Il server ci sta già lavorando e non si può fermare da qui. Puoi continuare a lavorare: la risposta sarà nel suo pannello quando è pronta.", "taskbusy.background": "Continua a lavorare", "taskbusy.cancelled": "Interrotto. Non è stato salvato nulla.", "taskbusy.busy": "C’è già qualcos’altro in corso. Riprova quando ha finito." },
+        "pt": { "taskbusy.title.epub": "A criar o seu EPUB pronto para as lojas", "taskbusy.title.docx": "A criar o seu documento Word", "taskbusy.title.boxset": "A criar a sua coletânea", "taskbusy.title.ms": "A criar o seu manuscrito para submissão", "taskbusy.title.acx": "A criar o seu guião de áudio", "taskbusy.title.wrap": "A criar a sua capa completa", "taskbusy.title.lockedPdf": "A bloquear o seu PDF pronto para impressão", "taskbusy.title.boxAdd": "A adicionar livros à sua coletânea", "taskbusy.title.pdfx": "A criar o seu PDF pronto para impressão", "taskbusy.title.epubcheck": "A verificar o seu EPUB com o EPUBCheck", "taskbusy.title.storecheck": "A fazer a verificação para as lojas", "taskbusy.title.archive": "A guardar uma cópia no seu arquivo", "taskbusy.stage.server": "O servidor do Beuk está a criar o ficheiro…", "taskbusy.stage.build": "A montar o ficheiro…", "taskbusy.stage.fonts": "A buscar os tipos de letra de que precisa…", "taskbusy.stage.pack": "A comprimir o ficheiro…", "taskbusy.stage.lock": "A bloqueá-lo com a sua palavra-passe…", "taskbusy.stage.read": "A ler os livros: {done} de {total}…", "taskbusy.stage.readAll": "A ler os livros…", "taskbusy.stage.fetchFile": "A buscar o ficheiro às suas exportações…", "taskbusy.stage.upload": "A enviar o livro para o servidor do Beuk…", "taskbusy.stage.wait": "O servidor do Beuk está a tratar disso. Um livro longo pode demorar alguns minutos…", "taskbusy.stage.save": "A guardar o ficheiro…", "taskbusy.bar": "Progresso desta tarefa", "taskbusy.noCancel": "Este passo está a guardar, por isso não pode ser interrompido a meio.", "taskbusy.waitNote": "O servidor já está a tratar disto e não pode ser interrompido daqui. Pode continuar a trabalhar: a resposta estará no painel quando estiver pronta.", "taskbusy.background": "Continuar a trabalhar", "taskbusy.cancelled": "Parado. Nada foi guardado.", "taskbusy.busy": "Já está outra coisa em curso. Tente de novo quando terminar." },
+        "nl": { "taskbusy.title.epub": "Uw winkelklare EPUB wordt gemaakt", "taskbusy.title.docx": "Uw Word-document wordt gemaakt", "taskbusy.title.boxset": "Uw verzamelbundel wordt gemaakt", "taskbusy.title.ms": "Uw inzendingsmanuscript wordt gemaakt", "taskbusy.title.acx": "Uw audioscript wordt gemaakt", "taskbusy.title.wrap": "Uw complete omslag wordt gemaakt", "taskbusy.title.lockedPdf": "Uw drukklare pdf wordt vergrendeld", "taskbusy.title.boxAdd": "Er worden boeken aan uw verzamelbundel toegevoegd", "taskbusy.title.pdfx": "Uw drukklare pdf wordt gemaakt", "taskbusy.title.epubcheck": "Uw EPUB wordt gecontroleerd met EPUBCheck", "taskbusy.title.storecheck": "De winkelcontrole loopt", "taskbusy.title.archive": "Een kopie wordt in uw archief bewaard", "taskbusy.stage.server": "De server van Beuk maakt het bestand…", "taskbusy.stage.build": "Het bestand wordt samengesteld…", "taskbusy.stage.fonts": "De benodigde lettertypen worden opgehaald…", "taskbusy.stage.pack": "Het bestand wordt ingepakt…", "taskbusy.stage.lock": "Het wordt vergrendeld met uw wachtwoord…", "taskbusy.stage.read": "De boeken worden gelezen: {done} van {total}…", "taskbusy.stage.readAll": "De boeken worden gelezen…", "taskbusy.stage.fetchFile": "Het bestand wordt uit uw exports gehaald…", "taskbusy.stage.upload": "Het boek wordt naar de server van Beuk gestuurd…", "taskbusy.stage.wait": "De server van Beuk is ermee bezig. Een lang boek kan een paar minuten duren…", "taskbusy.stage.save": "Het bestand wordt opgeslagen…", "taskbusy.bar": "Voortgang van deze taak", "taskbusy.noCancel": "Deze stap slaat op en kan daarom niet halverwege worden gestopt.", "taskbusy.waitNote": "De server is hier al mee bezig en dat kan hiervandaan niet worden gestopt. U kunt verder werken: het antwoord staat in het paneel zodra het klaar is.", "taskbusy.background": "Verder werken", "taskbusy.cancelled": "Gestopt. Er is niets opgeslagen.", "taskbusy.busy": "Er loopt al iets anders. Probeer het opnieuw als dat klaar is." },
+        "pl": { "taskbusy.title.epub": "Tworzenie EPUB-a gotowego dla księgarni", "taskbusy.title.docx": "Tworzenie dokumentu Word", "taskbusy.title.boxset": "Tworzenie zestawu książek", "taskbusy.title.ms": "Tworzenie maszynopisu do wysłania", "taskbusy.title.acx": "Tworzenie scenariusza audio", "taskbusy.title.wrap": "Tworzenie pełnej okładki", "taskbusy.title.lockedPdf": "Blokowanie PDF-u gotowego do druku", "taskbusy.title.boxAdd": "Dodawanie książek do zestawu", "taskbusy.title.pdfx": "Tworzenie PDF-u gotowego do druku", "taskbusy.title.epubcheck": "Sprawdzanie EPUB-a narzędziem EPUBCheck", "taskbusy.title.storecheck": "Trwa sprawdzanie dla księgarni", "taskbusy.title.archive": "Zapisywanie kopii w Twoim archiwum", "taskbusy.stage.server": "Serwer Beuk tworzy plik…", "taskbusy.stage.build": "Składanie pliku…", "taskbusy.stage.fonts": "Pobieranie potrzebnych krojów pisma…", "taskbusy.stage.pack": "Pakowanie pliku…", "taskbusy.stage.lock": "Blokowanie Twoim hasłem…", "taskbusy.stage.read": "Czytanie książek: {done} z {total}…", "taskbusy.stage.readAll": "Czytanie książek…", "taskbusy.stage.fetchFile": "Pobieranie pliku z Twoich eksportów…", "taskbusy.stage.upload": "Wysyłanie książki na serwer Beuk…", "taskbusy.stage.wait": "Serwer Beuk nad tym pracuje. Długa książka może zająć kilka minut…", "taskbusy.stage.save": "Zapisywanie pliku…", "taskbusy.bar": "Postęp tego zadania", "taskbusy.noCancel": "Ten krok zapisuje, więc nie można go przerwać w połowie.", "taskbusy.waitNote": "Serwer już nad tym pracuje i nie da się tego zatrzymać stąd. Możesz pracować dalej: odpowiedź pojawi się w jego panelu, gdy będzie gotowa.", "taskbusy.background": "Pracuj dalej", "taskbusy.cancelled": "Zatrzymano. Nic nie zostało zapisane.", "taskbusy.busy": "Trwa już coś innego. Spróbuj ponownie, gdy się skończy." },
+        "ru": { "taskbusy.title.epub": "Создаём EPUB, готовый для магазинов", "taskbusy.title.docx": "Создаём документ Word", "taskbusy.title.boxset": "Создаём сборник", "taskbusy.title.ms": "Создаём рукопись для отправки", "taskbusy.title.acx": "Создаём сценарий аудиокниги", "taskbusy.title.wrap": "Создаём развёрнутую обложку", "taskbusy.title.lockedPdf": "Защищаем паролем PDF для печати", "taskbusy.title.boxAdd": "Добавляем книги в сборник", "taskbusy.title.pdfx": "Создаём PDF для печати", "taskbusy.title.epubcheck": "Проверяем EPUB с помощью EPUBCheck", "taskbusy.title.storecheck": "Идёт проверка для магазинов", "taskbusy.title.archive": "Сохраняем копию в ваш архив", "taskbusy.stage.server": "Сервер Beuk создаёт файл…", "taskbusy.stage.build": "Собираем файл…", "taskbusy.stage.fonts": "Загружаем нужные шрифты…", "taskbusy.stage.pack": "Упаковываем файл…", "taskbusy.stage.lock": "Защищаем вашим паролем…", "taskbusy.stage.read": "Читаем книги: {done} из {total}…", "taskbusy.stage.readAll": "Читаем книги…", "taskbusy.stage.fetchFile": "Загружаем файл из ваших экспортов…", "taskbusy.stage.upload": "Отправляем книгу на сервер Beuk…", "taskbusy.stage.wait": "Сервер Beuk работает над этим. Длинная книга может занять несколько минут…", "taskbusy.stage.save": "Сохраняем файл…", "taskbusy.bar": "Ход этой задачи", "taskbusy.noCancel": "На этом шаге идёт сохранение, поэтому его нельзя прервать на полпути.", "taskbusy.waitNote": "Сервер уже работает над этим, и отсюда это не остановить. Можно продолжать работу: ответ появится в его панели, когда будет готов.", "taskbusy.background": "Продолжить работу", "taskbusy.cancelled": "Остановлено. Ничего не сохранено.", "taskbusy.busy": "Уже выполняется другая задача. Попробуйте снова, когда она закончится." },
+        "tr": { "taskbusy.title.epub": "Mağazaya hazır EPUB'ınız oluşturuluyor", "taskbusy.title.docx": "Word belgeniz oluşturuluyor", "taskbusy.title.boxset": "Kutu setiniz oluşturuluyor", "taskbusy.title.ms": "Gönderim taslağınız oluşturuluyor", "taskbusy.title.acx": "Sesli kitap metniniz oluşturuluyor", "taskbusy.title.wrap": "Kapak sargınız oluşturuluyor", "taskbusy.title.lockedPdf": "Baskıya hazır PDF'iniz kilitleniyor", "taskbusy.title.boxAdd": "Kutu setinize kitaplar ekleniyor", "taskbusy.title.pdfx": "Baskıya hazır PDF'iniz oluşturuluyor", "taskbusy.title.epubcheck": "EPUB'ınız EPUBCheck ile denetleniyor", "taskbusy.title.storecheck": "Mağaza denetimi çalışıyor", "taskbusy.title.archive": "Bir kopya arşivinize kaydediliyor", "taskbusy.stage.server": "Beuk sunucusu dosyayı oluşturuyor…", "taskbusy.stage.build": "Dosya bir araya getiriliyor…", "taskbusy.stage.fonts": "Gereken yazı tipleri alınıyor…", "taskbusy.stage.pack": "Dosya paketleniyor…", "taskbusy.stage.lock": "Parolanızla kilitleniyor…", "taskbusy.stage.read": "Kitaplar okunuyor: {done} / {total}…", "taskbusy.stage.readAll": "Kitaplar okunuyor…", "taskbusy.stage.fetchFile": "Dosya dışa aktarımlarınızdan alınıyor…", "taskbusy.stage.upload": "Kitap Beuk sunucusuna gönderiliyor…", "taskbusy.stage.wait": "Beuk sunucusu üzerinde çalışıyor. Uzun bir kitap birkaç dakika sürebilir…", "taskbusy.stage.save": "Dosya kaydediliyor…", "taskbusy.bar": "Bu görevin ilerlemesi", "taskbusy.noCancel": "Bu adım kaydediyor; bu yüzden yarıda durdurulamaz.", "taskbusy.waitNote": "Sunucu zaten bunun üzerinde çalışıyor ve buradan durdurulamaz. Çalışmaya devam edebilirsiniz: yanıt hazır olduğunda kendi panelinde olacak.", "taskbusy.background": "Çalışmaya devam et", "taskbusy.cancelled": "Durduruldu. Hiçbir şey kaydedilmedi.", "taskbusy.busy": "Şu anda başka bir iş sürüyor. Bittiğinde yeniden deneyin." },
+        "ar": { "taskbusy.title.epub": "جارٍ إنشاء ملف EPUB الجاهز للمتاجر", "taskbusy.title.docx": "جارٍ إنشاء مستند Word", "taskbusy.title.boxset": "جارٍ إنشاء مجموعتك", "taskbusy.title.ms": "جارٍ إنشاء مخطوطة التقديم", "taskbusy.title.acx": "جارٍ إنشاء النص الصوتي", "taskbusy.title.wrap": "جارٍ إنشاء الغلاف الكامل", "taskbusy.title.lockedPdf": "جارٍ قفل ملف PDF الجاهز للطباعة", "taskbusy.title.boxAdd": "جارٍ إضافة كتب إلى مجموعتك", "taskbusy.title.pdfx": "جارٍ إنشاء ملف PDF الجاهز للطباعة", "taskbusy.title.epubcheck": "جارٍ فحص ملف EPUB بأداة EPUBCheck", "taskbusy.title.storecheck": "جارٍ فحص الجاهزية للمتاجر", "taskbusy.title.archive": "جارٍ حفظ نسخة في أرشيفك", "taskbusy.stage.server": "خادم Beuk يُنشئ الملف…", "taskbusy.stage.build": "جارٍ تجميع الملف…", "taskbusy.stage.fonts": "جارٍ جلب الخطوط التي يحتاجها…", "taskbusy.stage.pack": "جارٍ حزم الملف…", "taskbusy.stage.lock": "جارٍ قفله بكلمة المرور…", "taskbusy.stage.read": "جارٍ قراءة الكتب: {done} من {total}…", "taskbusy.stage.readAll": "جارٍ قراءة الكتب…", "taskbusy.stage.fetchFile": "جارٍ جلب الملف من صادراتك…", "taskbusy.stage.upload": "جارٍ إرسال الكتاب إلى خادم Beuk…", "taskbusy.stage.wait": "خادم Beuk يعمل على ذلك. قد يستغرق كتاب طويل بضع دقائق…", "taskbusy.stage.save": "جارٍ حفظ الملف…", "taskbusy.bar": "تقدّم هذه المهمة", "taskbusy.noCancel": "هذه الخطوة تحفظ، لذا لا يمكن إيقافها في منتصفها.", "taskbusy.waitNote": "الخادم يعمل على هذا بالفعل ولا يمكن إيقافه من هنا. يمكنك متابعة العمل: ستجد النتيجة في لوحتها عندما تجهز.", "taskbusy.background": "متابعة العمل", "taskbusy.cancelled": "توقّف. لم يُحفظ شيء.", "taskbusy.busy": "هناك شيء آخر قيد التنفيذ. حاول مرة أخرى عندما ينتهي." },
+        "ja": { "taskbusy.title.epub": "ストア向け EPUB を作成しています", "taskbusy.title.docx": "Word 文書を作成しています", "taskbusy.title.boxset": "ボックスセットを作成しています", "taskbusy.title.ms": "投稿用原稿を作成しています", "taskbusy.title.acx": "オーディオ台本を作成しています", "taskbusy.title.wrap": "カバー全体を作成しています", "taskbusy.title.lockedPdf": "印刷用 PDF をロックしています", "taskbusy.title.boxAdd": "ボックスセットに本を追加しています", "taskbusy.title.pdfx": "印刷用 PDF を作成しています", "taskbusy.title.epubcheck": "EPUBCheck で EPUB を確認しています", "taskbusy.title.storecheck": "ストア確認を実行しています", "taskbusy.title.archive": "保管庫にコピーを保存しています", "taskbusy.stage.server": "Beuk のサーバーがファイルを作成しています…", "taskbusy.stage.build": "ファイルを組み立てています…", "taskbusy.stage.fonts": "必要な書体を取得しています…", "taskbusy.stage.pack": "ファイルをまとめています…", "taskbusy.stage.lock": "パスワードでロックしています…", "taskbusy.stage.read": "本を読み込んでいます：{done} / {total}…", "taskbusy.stage.readAll": "本を読み込んでいます…", "taskbusy.stage.fetchFile": "エクスポートからファイルを取得しています…", "taskbusy.stage.upload": "本を Beuk のサーバーへ送っています…", "taskbusy.stage.wait": "Beuk のサーバーが作業中です。長い本は数分かかることがあります…", "taskbusy.stage.save": "ファイルを保存しています…", "taskbusy.bar": "この作業の進行状況", "taskbusy.noCancel": "この手順では保存しているため、途中で止めることはできません。", "taskbusy.waitNote": "サーバーはすでにこの作業を進めており、ここからは止められません。作業を続けられます。準備ができたら結果はそのパネルに表示されます。", "taskbusy.background": "作業を続ける", "taskbusy.cancelled": "停止しました。何も保存されていません。", "taskbusy.busy": "別の作業が進行中です。終わってからもう一度お試しください。" },
+        "zh-Hans": { "taskbusy.title.epub": "正在生成可上架的 EPUB", "taskbusy.title.docx": "正在生成 Word 文档", "taskbusy.title.boxset": "正在生成套装书", "taskbusy.title.ms": "正在生成投稿稿件", "taskbusy.title.acx": "正在生成有声书脚本", "taskbusy.title.wrap": "正在生成完整封面", "taskbusy.title.lockedPdf": "正在锁定可印刷的 PDF", "taskbusy.title.boxAdd": "正在向套装书添加书", "taskbusy.title.pdfx": "正在生成可印刷的 PDF", "taskbusy.title.epubcheck": "正在用 EPUBCheck 检查 EPUB", "taskbusy.title.storecheck": "正在进行上架检查", "taskbusy.title.archive": "正在把副本保存到你的存档", "taskbusy.stage.server": "Beuk 的服务器正在生成文件…", "taskbusy.stage.build": "正在组装文件…", "taskbusy.stage.fonts": "正在获取所需的字体…", "taskbusy.stage.pack": "正在打包文件…", "taskbusy.stage.lock": "正在用你的密码锁定…", "taskbusy.stage.read": "正在读取书：{done} / {total}…", "taskbusy.stage.readAll": "正在读取书…", "taskbusy.stage.fetchFile": "正在从你的导出中获取文件…", "taskbusy.stage.upload": "正在把书发送到 Beuk 的服务器…", "taskbusy.stage.wait": "Beuk 的服务器正在处理。长书可能需要几分钟…", "taskbusy.stage.save": "正在保存文件…", "taskbusy.bar": "这项任务的进度", "taskbusy.noCancel": "这一步正在保存，因此不能中途停止。", "taskbusy.waitNote": "服务器已经在处理，无法从这里停止。你可以继续工作：准备好后，结果会显示在它的面板里。", "taskbusy.background": "继续工作", "taskbusy.cancelled": "已停止。没有保存任何内容。", "taskbusy.busy": "另一项任务正在进行。等它完成后再试一次。" }
+      };
+      Object.keys(TASKBUSY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TASKBUSY_STRINGS[code]); });
+      /* ==== /BEUK:taskbusy strings ==== */
       /* ==== BEUK:ebookcheck strings ==== */
       /* Store-ready? — eBook (store publishing checks, slice 1: Amazon KDP, 2026-11-30): the Print / eBook switch, the eBook
          verdicts, the severity words, each check's name and findings, the Kindle Previewer attestation and the "Before you upload"
@@ -43622,6 +43644,62 @@
         }
       }
       /* ==== /BEUK:progressbar ==== */
+      /* ==== BEUK:taskbusy ==== a heavy task the writer waits on — an export, a file made on Beuk's server, books read into a
+         box set, a server job — one at a time, on the busy overlay (V, 2026-12-01: "yes, put them all on the boat"). These
+         three are 1.0's own: a lock only. The 2.0 studio hands them its own through window.beukTaskBusy
+         (studio/src/book/deskJob.ts taskBusySeam: the page greyed with the Beuk progress bar, the stage named, Cancel only
+         while nothing has been written, a server job's wait sent to the background, and one lock shared with a book
+         brought to the desk), so every module of 1.0's code the studio runs meets the same one. taskBusyStep throws (code
+         "cancelled") once Cancel let the task go: the task stops there, having written nothing. Nothing here changes what
+         a task makes: the steps only name where it is. */
+      let taskBusyHeld = null;
+      const taskBusySeam = () => (typeof window !== "undefined" && window.beukTaskBusy) || null;
+      function taskBusyBegin(kind, name) {
+        const seam = taskBusySeam(); if (seam) return seam.begin(kind, name);
+        if (taskBusyHeld) { toast(t("taskbusy.busy"), "info"); return null; }
+        taskBusyHeld = { kind: kind, name: String(name || ""), cancelled: false };
+        return taskBusyHeld;
+      }
+      function taskBusyStep(job, stage, n, total) {
+        const seam = taskBusySeam(); if (seam) return seam.step(job, stage, n, total);
+        if (job && job.cancelled) throw Object.assign(new Error("The task was cancelled."), { code: "cancelled" });
+      }
+      function taskBusyEnd(job) {
+        const seam = taskBusySeam(); if (seam) return seam.end(job);
+        if (taskBusyHeld === job) taskBusyHeld = null;
+      }
+      /* A step whose work holds the page (a book serialized, a file put together in one go): the stage is painted
+         before it runs, so the writer sees the boat and the words first (V, 2026-12-01, on a Kindle export of a long
+         book: "I thought the app froze"). The studio's seam waits two animation frames; 1.0's own page goes on at once.
+         A task let go by Cancel meanwhile stops here. */
+      async function taskBusyStage(job, stage, n, total) {
+        taskBusyStep(job, stage, n, total);
+        const seam = taskBusySeam();
+        if (seam && seam.paint) { await seam.paint(job); taskBusyStep(job, stage, n, total); }
+      }
+      /* Work that is long because it is many short steps (a long book's pages) gives the page back between them: once
+         about 40 ms have run, the next await lets the browser paint (the boat, the stage) before the work goes on. The
+         studio's seam yields one task (resumed in the export session); 1.0's own page goes on at once. A task let go by
+         Cancel meanwhile stops there. */
+      /* A dialog that asks the writer something (passwordAsk: a locked file's password, while Add a Book reads it) opens
+         over a task: the studio's overlay steps aside until it closes (the returned function). */
+      function taskBusyAside() {
+        const seam = taskBusySeam();
+        return seam && seam.aside ? seam.aside() : () => {};
+      }
+      async function taskBusyYield(job) {
+        const seam = taskBusySeam();
+        if (seam && seam.yield) await seam.yield(job);
+      }
+      function taskBusySlicer(job) {
+        let last = Date.now();
+        return async () => {
+          if (Date.now() - last < 40) return;
+          await taskBusyYield(job);
+          last = Date.now();
+        };
+      }
+      /* ==== /BEUK:taskbusy ==== */
       /* ==== BEUK:importbusy ==== one import at a time, with its progress and a Cancel (V, 2026-11-30: "If you click on
          import multiple times, it tries multiple times, we should grayout with a progress bar and cancel button while
          importing"). While the Import button's import runs, the page is greyed (#importBusy), the Import button is
@@ -54328,9 +54406,12 @@
         const btns = [$("btnCmWrapPdf"), $("btnCmWrapJpg")].filter(Boolean);
         const btn = kind === "jpg" ? $("btnCmWrapJpg") : $("btnCmWrapPdf");
         const keepHtml = btn ? btn.innerHTML : "";
+        const job = taskBusyBegin("wrap", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         btns.forEach((b) => { b.disabled = true; });
         if (btn) { btn.innerHTML = '<i data-lucide="loader-2"></i><span>' + esc(t("wrap.building")) + "</span>"; icons(); }
         try {
+          await taskBusyStage(job, "build"); /* BEUK:taskbusy — the boat is on screen before the book is serialized */
           /* The desk's book with the maker's recipe as it stands (the same recipe the preview draws); History, notes and research files stay home. */
           const book = serializeBook();
           ["history", "historyPool", "notebook", "research", "audio", "importReport"].forEach((k) => { delete book[k]; });
@@ -54342,7 +54423,9 @@
           book.images = (Array.isArray(book.images) ? book.images : []).filter((im) => im && want.indexOf(im.id) !== -1);
           const bnd = cmRecipe.wrap && cmRecipe.wrap.binding;
           const fallback = slug(state.meta.title || "cover") + (bnd === "case" ? "-case-laminate-wrap" : bnd === "jacket" ? "-dust-jacket" : "-cover-wrap") + "." + (kind === "jpg" ? "jpg" : "pdf");
+          taskBusyStep(job, "server");
           const r = await apiFetch("/api/wrap", { method: "POST", body: JSON.stringify({ book: book, kind: kind === "jpg" ? "jpg" : "pdf", lang: getUiLang() }), blob: true, quiet402: true });
+          taskBusyStep(job, "save"); /* BEUK:taskbusy — cancelled while the server made it: nothing is downloaded */
           if (!r) { toast(t("wrap.offline"), "cloud-off"); return; }
           if (r.__error) {
             if (r.__status === 402) toast(t("plan.pausedToast"), "alert-triangle");
@@ -54353,8 +54436,10 @@
           }
           downloadBlob(r.__blob, wrapFileName(r.__headers, fallback));
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast(t("wrap.failed", { error: err && err.message ? err.message : String(err) }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           btns.forEach((b) => { b.disabled = false; });
           if (btn) { btn.innerHTML = keepHtml; icons(); }
         }
@@ -55287,13 +55372,43 @@
 
       /* One generator for the whole package: the EPUB download and the
          package inspector both read from this exact file set. */
-      function epubFiles(presetId) {
+      /* BEUK:taskbusy — one section's page of the package (epubFiles' plan entry `p`): epubFiles writes it, and
+         epubFilesMade writes the same pages ahead, a few at a time, so a long book's build gives the page back between
+         them (V, 2026-12-01, on a long book's export: "I thought the app froze"). One function, so both write the same bytes. */
+      const epubTocHrefOf = (plan) => {
+        const sectionFile = new Map(plan.filter((p) => !p.plate).map((p) => [p.section, p.file]));
+        return (s) => { const f = sectionFile.get(s); return f ? f.replace(/^Text\//, "") : ""; };
+      };
+      function epubPlanPage(p, tocHref) {
+        if (p.plate) return xhtmlDoc("Plate — " + (p.section.title || "Chapter"), plateHtml(p.section, true, false, true), "");
+        const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.title;
+        return xhtmlDoc(title, sectionHtml(p.section, true, false, { skipPlate: true, tocHref: tocHref }), EPUB_TYPES[p.section.type] || "");
+      }
+      /* epubFiles with its section pages written ahead (`made`: file → page), a slice at a time, the page given back
+         between slices (taskBusyYield). The package is epubFiles' own: the pages are epubPlanPage's, the rest is
+         written by epubFiles as ever. */
+      async function epubFilesMade(presetId, job) {
+        /* BEUK:kindlebackdrop — the KDP preset's flag (epubNoBackdrops) is set while each page is written, as epubFiles
+           sets it, and put back before the page is given back, so nothing else runs with it set */
+        const noBd = !!platformPreset(presetId).noBackdrops;
+        const withFlag = (fn) => { const keep = epubNoBackdrops; epubNoBackdrops = noBd; try { return fn(); } finally { epubNoBackdrops = keep; } };
+        const plan = withFlag(() => epubPlan());
+        const tocHref = epubTocHrefOf(plan);
+        const made = new Map();
+        const slice = taskBusySlicer(job);
+        for (const p of plan) {
+          made.set(p.file, withFlag(() => epubPlanPage(p, tocHref)));
+          await slice();
+        }
+        return epubFiles(presetId, made);
+      }
+      function epubFiles(presetId, made) {
         /* BEUK:kindlebackdrop — the KDP preset's package leaves chapter backdrops out (epubNoBackdrops); put back after */
         const keep = epubNoBackdrops;
         epubNoBackdrops = !!platformPreset(presetId).noBackdrops;
-        try { return epubFilesOf(presetId); } finally { epubNoBackdrops = keep; }
+        try { return epubFilesOf(presetId, made); } finally { epubNoBackdrops = keep; }
       }
-      function epubFilesOf(presetId) {
+      function epubFilesOf(presetId, made) {
         const preset = platformPreset(presetId);
         const m = state.meta;
         const plan = epubPlan();
@@ -55309,15 +55424,9 @@
            plate (the nav below points to the same files). Every plan file
            sits in Text/, as the Contents page does, so the link is the
            file's own name. */
-        const sectionFile = new Map(plan.filter((p) => !p.plate).map((p) => [p.section, p.file]));
-        const tocHref = (s) => { const f = sectionFile.get(s); return f ? f.replace(/^Text\//, "") : ""; };
+        const tocHref = epubTocHrefOf(plan);
         plan.forEach((p) => {
-          if (p.plate) {
-            files.push({ path: "OEBPS/" + p.file, content: xhtmlDoc("Plate — " + (p.section.title || "Chapter"), plateHtml(p.section, true, false, true), "") });
-            return;
-          }
-          const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.title;
-          files.push({ path: "OEBPS/" + p.file, content: xhtmlDoc(title, sectionHtml(p.section, true, false, { skipPlate: true, tocHref: tocHref }), EPUB_TYPES[p.section.type] || "") });
+          files.push({ path: "OEBPS/" + p.file, content: made && made.has(p.file) ? made.get(p.file) : epubPlanPage(p, tocHref) });
         });
         if (state.cover) files.push({ path: "OEBPS/Images/cover." + state.cover.ext, content: state.cover.data, binary: true });
         packagedImages().forEach((img) => files.push({ path: "OEBPS/Images/" + imageFileName(img), content: img.data, binary: true }));
@@ -55639,12 +55748,14 @@
       /* ==== /BEUK:reportcopy ==== */
       /* The EPUB blob builder, shared by the download and by the
          cloud archive upload — same generator, same bytes, both ways. */
-      async function buildEpubBlob() {
+      async function buildEpubBlob(make) {
         await samplePicsRequire(); /* BEUK:slim — never without the sample's pictures */
         /* BEUK:scriptfonts — the script faces the book needs, before the package is assembled */
         const sf = await ensureScriptFonts(state.sections, state.meta.language, state.meta);
         if (sf.failed.length) toast(t("sf.fetchFail", { list: sf.failed.join(", ") }), "alert-triangle"); if (sf.displayFailed && sf.displayFailed.length) toast(t("df.fetchFail", { list: sf.displayFailed.join(", ") }), "alert-triangle");
-        const files = epubFiles();
+        /* BEUK:taskbusy — `make`: a task's own way to the same files (epubFilesMade: the page given back between its
+           pages); the server's build (src/book/epub) calls this with none */
+        const files = make ? await make() : epubFiles();
         const zip = new JSZip();
         files.forEach((f) => {
           const parts = f.path.split("/");
@@ -55666,12 +55777,17 @@
         epubTitleFlag(); /* BEUK:titleflag — flagged, never refused here */
         if (typeof cloud === "undefined" || !cloud.available || !net.online) { toast(t("epub.offline"), "cloud-off"); return; }
         if (!cloud.user) { toast(t("epub.signin"), "cloud"); if (!buildEpub.noOpen) { $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */ openAuth(); } return; }
+        const job = taskBusyBegin("epub", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>' + esc(t("epub.building")); icons();
         try {
+          await taskBusyStage(job, "build"); /* BEUK:taskbusy — the boat is on screen before the book is serialized */
           /* The desk's book, pictures inline (the shelf copy may be behind the desk); History, notes and research files do not go into an EPUB, so they stay home. */
           const book = serializeBook();
           ["history", "historyPool", "notebook", "research", "audio", "importReport"].forEach((k) => { delete book[k]; });
+          taskBusyStep(job, "server");
           const r = await apiFetch("/api/epub", { method: "POST", body: JSON.stringify({ book: book, platform: state.exportPlatform, lang: getUiLang() }), blob: true, quiet402: true });
+          taskBusyStep(job, "save"); /* BEUK:taskbusy — cancelled while the server made it: nothing is downloaded */
           if (!r) { toast(t("epub.offline"), "cloud-off"); return; }
           if (r.__error) {
             if (r.__status === 402) toast(t("plan.pausedToast"), "alert-triangle");
@@ -55686,8 +55802,10 @@
           $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */
           toast(platformPreset().name + " EPUB exported — " + epubPlan().length + " sections, " + Math.round(r.__blob.size / 1024) + " KB", "package-check");
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel: nothing downloaded, and the overlay has said so */
           toast(t("epub.failed", { error: err && err.message ? err.message : String(err) }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           btn.disabled = false; renderPlatformPresets(); icons();
         }
       }
@@ -58386,13 +58504,27 @@
         return vols.length > 1 ? (state.meta.title + " — The Complete Box Set") : state.meta.title;
       }
       const boxSetFilename = (presetId) => slug(state.meta.title) + "-box-set" + platformPreset(presetId).suffix + ".epub";
-      function boxSetFiles(presetId) {
+      /* BEUK:taskbusy — boxSetFiles with its pages written ahead (`made`: file → page), a slice at a time, the page given
+         back between slices (taskBusySlicer), as epubFilesMade does for one book. The package is boxSetFiles' own. */
+      async function boxSetFilesMade(presetId, job) {
+        /* BEUK:kindlebackdrop — the flag set while each page is written, as boxSetFiles sets it, put back before the page is given back */
+        const noBd = !!platformPreset(presetId).noBackdrops;
+        const withFlag = (fn) => { const keep = epubNoBackdrops; epubNoBackdrops = noBd; try { return fn(); } finally { epubNoBackdrops = keep; } };
+        const made = new Map();
+        const slice = taskBusySlicer(job);
+        for (const e of withFlag(() => boxSetPlan())) {
+          made.set(e.file, withFlag(() => renderBoxSetEntry(e)));
+          await slice();
+        }
+        return boxSetFiles(presetId, made);
+      }
+      function boxSetFiles(presetId, made) {
         /* BEUK:kindlebackdrop — as epubFiles: the KDP preset's set leaves chapter backdrops out */
         const keep = epubNoBackdrops;
         epubNoBackdrops = !!platformPreset(presetId).noBackdrops;
-        try { return boxSetFilesOf(presetId); } finally { epubNoBackdrops = keep; }
+        try { return boxSetFilesOf(presetId, made); } finally { epubNoBackdrops = keep; }
       }
-      function boxSetFilesOf(presetId) {
+      function boxSetFilesOf(presetId, made) {
         const preset = platformPreset(presetId);
         const m = state.meta;
         const vols = boxSetVolumesAll();
@@ -58404,7 +58536,7 @@
         if (preset.appleOptions) files.push({ path: "META-INF/com.apple.ibooks.display-options.xml", content: APPLE_DISPLAY_OPTIONS });
         const bsUsedFonts = epubFonts(vols.reduce((a, v) => a.concat(v.sections || []), []), m.language, m); /* BEUK:scriptfonts */
         files.push({ path: "OEBPS/Styles/blitz.css", content: buildBookCss("") + (bsUsedFonts.length ? "\n" + fontFaceCss((f) => "../Fonts/" + fontFileName(f), bsUsedFonts) : "") });
-        plan.forEach((e) => files.push({ path: "OEBPS/" + e.file, content: renderBoxSetEntry(e) }));
+        plan.forEach((e) => files.push({ path: "OEBPS/" + e.file, content: made && made.has(e.file) ? made.get(e.file) : renderBoxSetEntry(e) }));
         vols.forEach((vol, vi) => { if (vol.cover) files.push({ path: "OEBPS/Images/" + volumeCoverFileName(vi, vol.cover), content: vol.cover.data, binary: true }); });
         vols.forEach((vol) => packagedImagesFor(vol.sections, vol.images).forEach((img) => files.push({ path: "OEBPS/Images/" + imageFileName(img), content: img.data, binary: true })));
         /* The current theme's flourishes are referenced from the
@@ -58497,11 +58629,15 @@
         if (!(state.boxSetVolumes || []).length) { toast("Add at least one more book to make a box set — this book alone is Book One", "library-big"); return; }
         const btn = $("btnBuildBoxSet");
         epubTitleFlag(); /* BEUK:titleflag — the box set's title is this book's */
+        const job = taskBusyBegin("boxset", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>Building…'; icons();
         try {
+          await taskBusyStage(job, "fonts");
           const sf = await ensureScriptFonts(boxSetVolumesAll().reduce((a, v) => a.concat(v.sections || []), []), state.meta.language, state.meta); /* BEUK:scriptfonts */
           if (sf.failed.length) toast(t("sf.fetchFail", { list: sf.failed.join(", ") }), "alert-triangle"); if (sf.displayFailed && sf.displayFailed.length) toast(t("df.fetchFail", { list: sf.displayFailed.join(", ") }), "alert-triangle");
-          const files = boxSetFiles();
+          await taskBusyStage(job, "build");
+          const files = await boxSetFilesMade(undefined, job); /* BEUK:taskbusy — the page given back between its pages */
           const zip = new JSZip();
           files.forEach((f) => {
             const parts = f.path.split("/");
@@ -58509,12 +58645,17 @@
             for (let i = 0; i < parts.length - 1; i++) folder = folder.folder(parts[i]);
             folder.file(parts[parts.length - 1], f.content, f.path === "mimetype" ? { compression: "STORE" } : f.binary ? { base64: true } : {});
           });
-          const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" });
+          taskBusyStep(job, "pack", 0, 100);
+          /* BEUK:taskbusy — JSZip's own progress (percent of the archive written): the bar's true fraction; it never changes the file */
+          const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" }, (m) => { if (!job.cancelled) taskBusyStep(job, "pack", Math.floor(m.percent), 100); });
+          taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
           downloadBlob(blob, boxSetFilename());
           toast("Box set exported — " + boxSetVolumesAll().length + " books, " + boxSetPlan().length + " files in the spine, " + Math.round(blob.size / 1024) + " KB", "library-big");
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast("Box set failed: " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>Build Box Set .epub'; icons();
         }
       }
@@ -58901,7 +59042,25 @@
         });
         return out;
       }
+      /* BEUK:taskbusy — the Word document in three steps: its start (the title lines), one section, its end (the
+         endnotes, the wrapper). buildDocxDocumentXml runs them at once, as it always wrote the document;
+         docxDocumentXmlMade runs the same steps a slice at a time, giving the page back between them (taskBusySlicer),
+         for a heavy task (V, 2026-12-01, on a long book's export: "I thought the app froze"). Same steps, same bytes. */
       function buildDocxDocumentXml() {
+        const d = docxDocumentStart();
+        d.sections.forEach((s) => docxDocumentSection(d, s));
+        return docxDocumentEnd(d);
+      }
+      async function docxDocumentXmlMade(job) {
+        const d = docxDocumentStart();
+        const slice = taskBusySlicer(job);
+        for (const s of d.sections) {
+          docxDocumentSection(d, s);
+          await slice();
+        }
+        return docxDocumentEnd(d);
+      }
+      function docxDocumentStart() {
         const m = state.meta;
         const parts = [];
         docxHadColumns = false;
@@ -58918,36 +59077,39 @@
         if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
         if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
         if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
-        const notes = [];
-        let firstSection = true;
-        state.sections.filter(inBook).forEach((s) => {
-          if (s.type === "cover" || s.type === "titlepage") return;
-          const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
-          collectDocxNotesFrom(shown).forEach((nt) => notes.push({ label: sectionLabel(s), n: nt.n, text: nt.text }));
-          if (!firstSection) parts.push(docxPageBreak());
-          firstSection = false;
-          if (s.type === "halftitle") { parts.push(docxPara(halfTitleLine1(s) || "", "Title", { align: "center" })); if (halfTitleLine2(s)) parts.push(docxPara(halfTitleLine2(s), "Subtitle", { align: "center" })); return; }
-          if (s.type === "copyright") {
-            parts.push(docxPara("Copyright", "Heading1"));
-            /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
-               sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
-            if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p));
-            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", Object.assign({ after: sp.copyright }, ap)))); /* BEUK:rights; BEUK:wordspacing */
-            return;
-          }
-          if (s.type === "toc") {
-            parts.push(docxPara(tocHeadingOf(s), "Heading1"));
-            state.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
-            return;
-          }
-          /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
-          const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
-            : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
-          parts.push(docxPara(heading, "Heading1"));
-          if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
-          docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
-        });
+        return { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: state.sections.filter(inBook) };
+      }
+      function docxDocumentSection(d, s) {
+        const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
+        if (s.type === "cover" || s.type === "titlepage") return;
+        const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
+        collectDocxNotesFrom(shown).forEach((nt) => notes.push({ label: sectionLabel(s), n: nt.n, text: nt.text }));
+        if (!d.firstSection) parts.push(docxPageBreak());
+        d.firstSection = false;
+        if (s.type === "halftitle") { parts.push(docxPara(halfTitleLine1(s) || "", "Title", { align: "center" })); if (halfTitleLine2(s)) parts.push(docxPara(halfTitleLine2(s), "Subtitle", { align: "center" })); return; }
+        if (s.type === "copyright") {
+          parts.push(docxPara("Copyright", "Heading1"));
+          /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
+             sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
+          if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p));
+          else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", Object.assign({ after: sp.copyright }, ap)))); /* BEUK:rights; BEUK:wordspacing */
+          return;
+        }
+        if (s.type === "toc") {
+          parts.push(docxPara(tocHeadingOf(s), "Heading1"));
+          state.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
+            .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
+          return;
+        }
+        /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
+        const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
+          : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
+        parts.push(docxPara(heading, "Heading1"));
+        if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
+        docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
+      }
+      function docxDocumentEnd(d) {
+        const parts = d.parts, notes = d.notes, ap = d.ap, sp = d.sp;
         if (notes.length) {
           parts.push(docxPageBreak());
           parts.push(docxPara("Endnotes", "Heading1"));
@@ -59072,12 +59234,12 @@
           "</Relationships>";
       }
       /* look: buildDocxStylesXml's (BEUK:wordparas: the ACX scripts pass DOCX_PLAIN_LOOK); the book's own when none is given */
-      function buildDocxFiles(look) {
+      function buildDocxFiles(look, made) {
         const m = state.meta;
         return [
           { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
           { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
-          { path: "word/document.xml", content: (docxNums = [], docxLinks = [], buildDocxDocumentXml()) },
+          { path: "word/document.xml", content: made != null ? made : (docxNums = [], docxLinks = [], buildDocxDocumentXml()) }, /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
           { path: "word/numbering.xml", content: buildDocxNumberingXml() },
           { path: "word/styles.xml", content: buildDocxStylesXml(look) },
           { path: "word/_rels/document.xml.rels", content: docxDocumentRelsXml() },
@@ -59086,10 +59248,14 @@
         ];
       }
       /* The DOCX blob builder, shared by the download and the archive. */
-      async function buildDocxBlob() {
+      async function buildDocxBlob(job) {
         await samplePicsRequire(); /* BEUK:slim — never without the sample's pictures */
         const zip = new JSZip();
-        buildDocxFiles().forEach((f) => {
+        /* BEUK:taskbusy — a task's build writes the document a slice at a time (its numbering and links begin empty, as
+           buildDocxFiles begins them), giving the page back between sections */
+        let made = null;
+        if (job) { docxNums = []; docxLinks = []; made = await docxDocumentXmlMade(job); }
+        buildDocxFiles(undefined, made).forEach((f) => {
           const parts = f.path.split("/");
           let folder = zip;
           for (let i = 0; i < parts.length - 1; i++) folder = folder.folder(parts[i]);
@@ -59103,22 +59269,29 @@
         if (btn.disabled) return; /* BEUK:lockcopy — one run at a time */
         const lock = lockFieldsTake("docx"); /* BEUK:lockcopy — read once, emptied at once */
         if (lock.error) return;
+        const job = taskBusyBegin("docx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) { lockFieldsClear("docx"); return; }
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>Building…'; icons();
         let locking = false;
         try {
-          const blob = await buildDocxBlob();
+          await taskBusyStage(job, "build");
+          const blob = await buildDocxBlob(job);
           if (lock.password) {
+            await taskBusyStage(job, "lock");
             locking = true; btn.innerHTML = '<i data-lucide="loader-2"></i>' + esc(t("lock.working")); icons();
-            await lockDocxDownload(blob, lock.password, slug(state.meta.title) + "-locked.docx");
+            await lockDocxDownload(blob, lock.password, slug(state.meta.title) + "-locked.docx", job);
           } else {
+            taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
             downloadBlob(blob, slug(state.meta.title) + ".docx");
             toast("Word document downloaded — headings, scene breaks and endnotes included", "file-type-2");
           }
           authorshipStampDesk("docx"); /* BEUK:authorship — fire and forget, after the download */
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           if (locking) toast(lockFailedText(err, lock.password), "alert-triangle");
           else toast("DOCX export failed: " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           lockFieldsClear("docx"); /* BEUK:lockcopy — nothing typed during the run survives it */
           btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>Download .docx'; icons();
         }
@@ -59400,22 +59573,29 @@
         if (btn && btn.disabled) return; /* BEUK:lockcopy — one run at a time */
         const lock = lockFieldsTake("ms"); /* BEUK:lockcopy — read once, emptied at once */
         if (lock.error) return;
+        const job = taskBusyBegin("ms", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) { lockFieldsClear("ms"); return; }
         if (btn) { btn.disabled = true; btn.textContent = t("ms.building"); }
         let locking = false;
         try {
+          await taskBusyStage(job, "build");
           const blob = await msBlob(plan);
           if (lock.password) {
+            await taskBusyStage(job, "lock");
             locking = true; if (btn) btn.textContent = t("lock.working");
-            await lockDocxDownload(blob, lock.password, msFilename().replace(/\.docx$/, "") + "-locked.docx");
+            await lockDocxDownload(blob, lock.password, msFilename().replace(/\.docx$/, "") + "-locked.docx", job);
           } else {
+            taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
             downloadBlob(blob, msFilename());
             toast(t("ms.done", { sections: fmtNum(plan.body.length), words: fmtNum(plan.rounded) }), "file-type-2");
           }
           authorshipStampDesk("docx"); /* BEUK:authorship — fire and forget, after the download */
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           if (locking) toast(lockFailedText(err, lock.password), "alert-triangle");
           else toast(t("ms.fail", { msg: err && err.message ? err.message : "unknown error" }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           lockFieldsClear("ms"); /* BEUK:lockcopy — nothing typed during the run survives it */
           if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>' + esc(t("ms.download")); icons(); }
         }
@@ -59986,9 +60166,32 @@
       const ACX_COMMON_CAPS = new Set(("I Mr Mrs Ms Miss Dr St Sir Madam Lord Lady God OK Monday Tuesday Wednesday Thursday Friday Saturday Sunday " +
         "January February March April May June July August September October November December English French German Spanish Italian " +
         "Chapter Part Book Christmas Easter TV").toLowerCase().split(" "));
+      /* BEUK:taskbusy — the detection in steps: its start, one section read, its end (the list). acxDetectCandidates runs
+         them at once, as it always did; acxDetectCandidatesMade runs the same steps a slice at a time, giving the page
+         back between sections (taskBusySlicer), for the audio script's download. While that download writes its
+         pronunciation guide, the list it made stands for the one the guide asks for (acxDetectAhead, set only for that
+         one synchronous call). Same steps, same list. */
+      let acxDetectAhead = null;
       function acxDetectCandidates(limit) {
+        if (acxDetectAhead && acxDetectAhead.limit === limit) return acxDetectAhead.out;
+        const d = acxDetectStart();
+        if (d.skip) return d.out;
+        d.sections.forEach((s) => acxDetectSection(d, s));
+        return acxDetectEnd(d, limit);
+      }
+      async function acxDetectCandidatesMade(limit, job) {
+        const d = acxDetectStart();
+        if (d.skip) return d.out;
+        const slice = taskBusySlicer(job);
+        for (const s of d.sections) {
+          acxDetectSection(d, s);
+          await slice();
+        }
+        return acxDetectEnd(d, limit);
+      }
+      function acxDetectStart() {
         const out = { list: [], skipped: false };
-        if (!acxEstimable()) { out.skipped = true; return out; }
+        if (!acxEstimable()) { out.skipped = true; return { out: out, skip: true }; }
         const english = bookLang().split("-")[0] === "en";
         const lowerSeen = new Map();
         const cand = new Map();
@@ -59998,38 +60201,43 @@
           if (!c) { c = { word: word, count: 0, mid: 0, reasons: new Set(), first: where, snippet: snippet }; cand.set(word, c); }
           return c;
         };
-        state.sections.filter((s) => s.included && !acxSectionSkipReason(s)).forEach((s) => {
-          const label = sectionLabel(s);
-          stripContainerMarks(spokenContainerText(structureText(s.content || ""), " ")).split(/\n\s*\n/).forEach((block) => {
-            block = block.trim();
-            if (!block || parseImageLine(block) || ACX_SCENE_BREAK.test(block)) return;
-            block = block.replace(/^\[(?:\^[^\]\s]+|\d{1,3})\]:\s*/, "").replace(/^>\s?/gm, "").replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "").replace(noteMarkRe(), " ");
-            /* italics: mark spans, then strip the asterisks */
-            const italicWords = new Set();
-            block.replace(/\*([^*\n]+)\*/g, (m0, inner) => { (inner.match(tokenRe) || []).forEach((w) => italicWords.add(w)); return m0; });
-            const plain = block.replace(/\*/g, "");
-            let mm;
-            tokenRe.lastIndex = 0;
-            while ((mm = tokenRe.exec(plain)) !== null) {
-              const raw = mm[0].replace(/['’]s$/u, "").replace(/['’-]+$/u, "");
-              if (raw.length < 2) continue;
-              const before = plain.slice(0, mm.index).replace(/["“”‘’'(\[\s—–-]+$/u, "");
-              const sentenceStart = !before || /[.!?…:]$/.test(before);
-              const isCap = /^\p{Lu}\p{Ll}/u.test(raw);
-              const lc = raw.toLowerCase();
-              const snippet = () => plain.slice(Math.max(0, mm.index - 30), mm.index + raw.length + 30).replace(/\s+/g, " ").trim();
-              if (!isCap && raw === lc && !italicWords.has(mm[0])) lowerSeen.set(lc, (lowerSeen.get(lc) || 0) + 1);
-              if (isCap || italicWords.has(mm[0]) || (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, "")))) {
-                const key = isCap ? raw : lc;
-                const c = cand.get(key) || touch(key, null, label, snippet());
-                c.count++;
-                if (isCap && !sentenceStart) c.mid++;
-                if (italicWords.has(mm[0])) c.reasons.add("italic");
-                if (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, ""))) c.reasons.add("accent");
-              }
+        return { out: out, skip: false, english: english, lowerSeen: lowerSeen, cand: cand, tokenRe: tokenRe, touch: touch, sections: state.sections.filter((s) => s.included && !acxSectionSkipReason(s)) };
+      }
+      function acxDetectSection(d, s) {
+        const english = d.english, lowerSeen = d.lowerSeen, cand = d.cand, tokenRe = d.tokenRe, touch = d.touch;
+        const label = sectionLabel(s);
+        stripContainerMarks(spokenContainerText(structureText(s.content || ""), " ")).split(/\n\s*\n/).forEach((block) => {
+          block = block.trim();
+          if (!block || parseImageLine(block) || ACX_SCENE_BREAK.test(block)) return;
+          block = block.replace(/^\[(?:\^[^\]\s]+|\d{1,3})\]:\s*/, "").replace(/^>\s?/gm, "").replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "").replace(noteMarkRe(), " ");
+          /* italics: mark spans, then strip the asterisks */
+          const italicWords = new Set();
+          block.replace(/\*([^*\n]+)\*/g, (m0, inner) => { (inner.match(tokenRe) || []).forEach((w) => italicWords.add(w)); return m0; });
+          const plain = block.replace(/\*/g, "");
+          let mm;
+          tokenRe.lastIndex = 0;
+          while ((mm = tokenRe.exec(plain)) !== null) {
+            const raw = mm[0].replace(/['’]s$/u, "").replace(/['’-]+$/u, "");
+            if (raw.length < 2) continue;
+            const before = plain.slice(0, mm.index).replace(/["“”‘’'(\[\s—–-]+$/u, "");
+            const sentenceStart = !before || /[.!?…:]$/.test(before);
+            const isCap = /^\p{Lu}\p{Ll}/u.test(raw);
+            const lc = raw.toLowerCase();
+            const snippet = () => plain.slice(Math.max(0, mm.index - 30), mm.index + raw.length + 30).replace(/\s+/g, " ").trim();
+            if (!isCap && raw === lc && !italicWords.has(mm[0])) lowerSeen.set(lc, (lowerSeen.get(lc) || 0) + 1);
+            if (isCap || italicWords.has(mm[0]) || (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, "")))) {
+              const key = isCap ? raw : lc;
+              const c = cand.get(key) || touch(key, null, label, snippet());
+              c.count++;
+              if (isCap && !sentenceStart) c.mid++;
+              if (italicWords.has(mm[0])) c.reasons.add("italic");
+              if (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, ""))) c.reasons.add("accent");
             }
-          });
+          }
         });
+      }
+      function acxDetectEnd(d, limit) {
+        const out = d.out, lowerSeen = d.lowerSeen, cand = d.cand;
         const dismissed = new Set(state.audio.dismissed.map((w) => w.toLowerCase()));
         cand.forEach((c) => {
           const lc = c.word.toLowerCase();
@@ -60158,25 +60366,48 @@
           notes: w.n + " footnote(s) appear as narrator-decision notes." })[w.key] || w.key;
       }
       /* The zip's file list, synchronous: [{ path, text } | { path, docx }]. */
+      /* BEUK:taskbusy — the scripts in steps: one script file (its .docx and/or .txt), then the rest (the pronunciation
+         guide, the sample, the summary). acxZipEntries runs them at once, as it always made the entries; acxZipEntriesMade
+         runs the same steps a slice at a time, giving the page back between scripts (taskBusySlicer). Same steps, same bytes. */
       function acxZipEntries(plan) {
+        const run = acxZipEntriesRun(plan);
+        plan.files.forEach(run.file);
+        return run.end();
+      }
+      async function acxZipEntriesMade(plan, job) {
+        const run = acxZipEntriesRun(plan);
+        const slice = taskBusySlicer(job);
+        for (const f of plan.files) {
+          run.file(f);
+          await slice();
+        }
+        /* the pronunciation guide's detection (every section read again) a slice at a time too: its list stands for the
+           one the guide asks for, during this one synchronous call only */
+        acxDetectAhead = { limit: 60, out: await acxDetectCandidatesMade(60, job) };
+        try { return run.end(); } finally { acxDetectAhead = null; }
+      }
+      function acxZipEntriesRun(plan) {
         const fmt = state.audio.format;
         const out = [];
         /* the package skeleton once; only word/document.xml differs per script */
         const tpl = fmt !== "txt" ? buildDocxFiles(DOCX_PLAIN_LOOK).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: "" } : f)) : null; /* BEUK:wordparas — a script keeps Word's plain look */
-        plan.files.forEach((f) => {
+        const file = (f) => {
           if (fmt !== "txt") out.push({ path: "DOCX/" + f.name + ".docx", docx: acxDocxFiles(f.lines, tpl) });
           if (fmt !== "docx") out.push({ path: "TXT/" + f.name + ".txt", text: acxFileTxt(f) });
-        });
-        const pron = acxPronLines(plan);
-        if (fmt !== "txt") out.push({ path: "Pronunciation Guide.docx", docx: acxDocxFiles(pron, tpl) });
-        if (fmt !== "docx") out.push({ path: "Pronunciation Guide.txt", text: pron.map(acxLineTxt).join("\n\n") + "\n" });
-        if (plan.sample) out.push({ path: "Retail Sample - suggestion.txt", text: "[RETAIL SAMPLE SUGGESTION — from the opening of " + plan.sample.file + ", " + plan.sample.words + " words" + (plan.sample.minutes == null ? "" : " ≈ " + acxRound(plan.sample.minutes, 1) + " min") + ". ACX: 5 minutes or less, the first five minutes of the audiobook, no explicit material (not checked).]\n\n" + plan.sample.text + "\n" });
-        out.push({ path: "Audio Script Summary.txt", text: acxSummaryTxt(plan) });
-        return out;
+        };
+        const end = () => {
+          const pron = acxPronLines(plan);
+          if (fmt !== "txt") out.push({ path: "Pronunciation Guide.docx", docx: acxDocxFiles(pron, tpl) });
+          if (fmt !== "docx") out.push({ path: "Pronunciation Guide.txt", text: pron.map(acxLineTxt).join("\n\n") + "\n" });
+          if (plan.sample) out.push({ path: "Retail Sample - suggestion.txt", text: "[RETAIL SAMPLE SUGGESTION — from the opening of " + plan.sample.file + ", " + plan.sample.words + " words" + (plan.sample.minutes == null ? "" : " ≈ " + acxRound(plan.sample.minutes, 1) + " min") + ". ACX: 5 minutes or less, the first five minutes of the audiobook, no explicit material (not checked).]\n\n" + plan.sample.text + "\n" });
+          out.push({ path: "Audio Script Summary.txt", text: acxSummaryTxt(plan) });
+          return out;
+        };
+        return { file: file, end: end };
       }
-      async function acxBuildZipBlob(plan) {
+      async function acxBuildZipBlob(plan, job) {
         const zip = new JSZip();
-        const entries = acxZipEntries(plan || acxBuildPlan());
+        const entries = job ? await acxZipEntriesMade(plan || acxBuildPlan(), job) : acxZipEntries(plan || acxBuildPlan()); /* BEUK:taskbusy */
         for (const e of entries) {
           if (e.text != null) { zip.file(e.path, e.text); continue; }
           const inner = new JSZip();
@@ -60187,17 +60418,26 @@
       }
       async function acxDownload() {
         if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; }
-        const plan = acxBuildPlan();
-        if (!plan.narrated) { toast(t("acx.empty"), "alert-triangle"); return; }
         const btn = $("btnAcxDownload");
+        const job = taskBusyBegin("acx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         if (btn) { btn.disabled = true; btn.textContent = t("acx.building"); }
         try {
-          const blob = await acxBuildZipBlob(plan);
+          await taskBusyStage(job, "build");
+          /* BEUK:taskbusy — the plan (every section read for the narrator) is made once the boat is on screen: on a long
+             book it holds the page for a while (The Three Musketeers: the plan and the scripts were one 0.6 s task) */
+          const plan = acxBuildPlan();
+          if (!plan.narrated) { toast(t("acx.empty"), "alert-triangle"); return; }
+          await taskBusyYield(job);
+          const blob = await acxBuildZipBlob(plan, job);
+          taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
           downloadBlob(blob, slug(state.meta.title || "book") + "-audio-script.zip");
           toast(t("acx.done", { n: plan.files.length }), "headphones");
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast(t("acx.fail", { msg: err && err.message ? err.message : "unknown error" }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>' + esc(t("acx.download")); icons(); }
         }
       }
@@ -63611,25 +63851,30 @@
       }
       async function storeRunServer() {
         if (storeUi.running || typeof cloud === "undefined" || !cloud.available || !cloud.user) return;
+        const busy = taskBusyBegin("storecheck", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!busy) return;
         storeUi.running = true;
         const note = $("storeServerNote");
         if (note) { note.style.display = ""; note.textContent = t("store.running"); }
         renderStoreReport();
         const out = { sig: storeBookSig(), at: new Date(), pdfx: null, epubcheck: null, error: "" };
         try {
+          await taskBusyStage(busy, "upload");
           const made = await storeMakePrintJob();
           if (made.needShelf) { out.error = t("store.serverNeedShelf"); }
           else {
             out.pdfx = made.job;
             if (window.JSZip) {
-              const epubId = await storeUpload("epub", await buildEpubBlob(), platformFilename(), state.exportPlatform);
+              const epubId = await storeUpload("epub", await buildEpubBlob(() => epubFilesMade(undefined, busy)), platformFilename(), state.exportPlatform);
               out.epubcheck = await storeCreateJob("epubcheck", epubId);
             }
             storeUi.server = out;
+            taskBusyStep(busy, "wait"); /* BEUK:taskbusy — the wait can be sent to the background: the report keeps the answer */
             /* Wait up to 15 minutes here; past that the jobs keep running on the server and "Check again" folds them in. */
             for (let i = 0; i < 450 && !(await storeRefreshJobs(out)); i++) await new Promise((res) => setTimeout(res, 2000));
           }
         } catch (e) { out.error = e && e.message ? e.message : String(e); }
+        taskBusyEnd(busy);
         storeUi.server = out;
         storeUi.running = false;
         if (note) note.textContent = t("store.serverDone");
@@ -63682,11 +63927,14 @@
           if (!ui.noOpen) { $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */ openAuth(); }
           return;
         }
+        const busy = taskBusyBegin("pdfx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!busy) return;
         ui.running = true;
         printReadySet("running", t("pr.running"));
         try {
           let job = ui.pending && ui.pending.id && ui.sig === storeBookSig() ? ui.pending : null;
           if (!job) {
+            await taskBusyStage(busy, "upload");
             const made = await storeMakePrintJob({ quiet: true });
             if (made.needShelf) { printReadySet("failed", t("store.serverNeedShelf")); return; }
             if (made.fail) {
@@ -63698,6 +63946,7 @@
             job = made.job; ui.sig = storeBookSig();
           }
           /* Jobs drain one at a time and a long book takes minutes: poll like the store check (15 minutes at most). */
+          taskBusyStep(busy, "wait"); /* BEUK:taskbusy — the wait can be sent to the background: the panel keeps the answer */
           const out = { pdfx: job };
           for (let i = 0; i < 450 && !(await storeRefreshJobs(out)); i++) await new Promise((res) => setTimeout(res, ui.pollMs));
           job = out.pdfx;
@@ -63706,7 +63955,7 @@
           else if (job.status === "failed") { ui.pending = null; printReadySet("failed", t("pr.failed", { error: (job.result && job.result.error) || t("store.serverUnreachable") })); }
           else { ui.pending = job; printReadySet("running", t("pr.stillRunning")); }
         } catch (e) { printReadySet("failed", t("pr.failed", { error: e && e.message ? e.message : String(e) })); }
-        finally { ui.running = false; printReadyRender(); }
+        finally { taskBusyEnd(busy); ui.running = false; printReadyRender(); }
       }
       /* ==== /BEUK:printready ==== */
       /* ==== BEUK:lockcopy ==== The locked review copy (design 2026-11-06): a PDF or DOCX the writer locks with a
@@ -64727,9 +64976,10 @@
         return t("lock.failed", { error: !msg || (password && msg.indexOf(password) >= 0) ? "unknown error" : msg });
       }
       /** The Word bytes of `blob`, locked, downloaded as `name`. */
-      async function lockDocxDownload(blob, password, name) {
+      async function lockDocxDownload(blob, password, name, job) {
         await lockYield();
         const out = await lockDocxBytes(new Uint8Array(await blob.arrayBuffer()), password);
+        if (job) taskBusyStep(job, "save"); /* BEUK:taskbusy — a cancelled lock stops here: nothing is downloaded */
         downloadBlob(new Blob([out], { type: blob.type || "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), name);
         toast(t("lock.done"), "file-type-2");
       }
@@ -64788,20 +65038,27 @@
         if (!btn || btn.disabled) return;
         const lock = lockFieldsTake("pdf");
         if (!lock.password) return;
+        const job = taskBusyBegin("lockedPdf", baseName || ""); /* BEUK:taskbusy */
+        if (!job) { lockFieldsClear("pdf"); return; }
         btn.disabled = true; btn.textContent = t("lock.working");
         try {
           await lockYield();
+          taskBusyStep(job, "fetchFile");
           const r = await fetch("/api/exports/" + encodeURIComponent(exportId) + "/download", { credentials: "same-origin" });
           if (!r.ok) throw new Error("the server answered " + r.status);
           const cd = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "");
           const base = (cd ? cd[1].replace(/[\\/]/g, "_").replace(/\.pdf$/i, "") : "") || baseName || "beuk-export";
+          await taskBusyStage(job, "lock");
           const out = await lockPdfBytes(new Uint8Array(await r.arrayBuffer()), lock.password);
+          taskBusyStep(job, "save"); /* a cancelled lock stops here: nothing is downloaded */
           downloadBlob(new Blob([out], { type: "application/pdf" }), base + "-locked.pdf");
           toast(t("lock.done"), "download");
           lockPdfClose();
         } catch (e) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast(lockFailedText(e, lock.password), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           lockFieldsClear("pdf"); /* nothing typed during the run survives it */
           btn.disabled = false; btn.textContent = t("lock.pdf");
         }
@@ -65384,18 +65641,38 @@
           const input = $("boxSetFileInput");
           const picked = Array.prototype.slice.call(input.files || []);
           input.value = "";
-          const pick = await boxSetExpandPick(picked); /* BEUK:onereader — a zip of books adds them all */
-          pick.skipped.forEach((sk) => toast("Not added: " + sk.name + (sk.why === "unsupported" ? " — Beuk reads .docx, .pdf, .epub, .rtf, .md, .txt and Beuk backups" : " — it could not be read"), "alert-triangle"));
-          const files = pick.files;
-          for (const f of files) {
-            try {
-              const vol = await manuscriptFileToVolume(f);
-              state.boxSetVolumes.push(vol);
-              toast("Added as Book " + bookWord(state.boxSetVolumes.length) + ": " + vol.meta.title, "book-plus");
-            } catch (err) {
-              toast("Could not add " + f.name + ": " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
+          if (!picked.length) return;
+          /* BEUK:taskbusy — one reading at a time, on the overlay: the books are read (counted) and only then added, all
+             together, so a Cancel while they are read adds nothing */
+          const job = taskBusyBegin("boxAdd", picked.length === 1 ? picked[0].name : "");
+          if (!job) return;
+          const vols = [];
+          try {
+            await taskBusyStage(job, "read");
+            const pick = await boxSetExpandPick(picked); /* BEUK:onereader — a zip of books adds them all */
+            pick.skipped.forEach((sk) => toast("Not added: " + sk.name + (sk.why === "unsupported" ? " — Beuk reads .docx, .pdf, .epub, .rtf, .md, .txt and Beuk backups" : " — it could not be read"), "alert-triangle"));
+            const files = pick.files;
+            for (let i = 0; i < files.length; i++) {
+              const f = files[i];
+              await taskBusyStage(job, "read", i, files.length);
+              try {
+                vols.push(await manuscriptFileToVolume(f));
+              } catch (err) {
+                if (job.cancelled) throw err;
+                toast("Could not add " + f.name + ": " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
+              }
             }
+            taskBusyStep(job, "save"); /* a cancelled reading stops here: no book is added */
+          } catch (err) {
+            if (job.cancelled) return; /* let go by Cancel: nothing added, and the overlay has said so */
+            throw err;
+          } finally {
+            taskBusyEnd(job);
           }
+          vols.forEach((vol) => {
+            state.boxSetVolumes.push(vol);
+            toast("Added as Book " + bookWord(state.boxSetVolumes.length) + ": " + vol.meta.title, "book-plus");
+          });
           renderBoxSetList();
         });
         renderBoxSetList();
@@ -66774,6 +67051,24 @@
         await cloudSaveNow();
         return !!cloud.linkedId;
       }
+      /* BEUK:taskbusy — the archive's Save buttons put the file together on this page: that build is a heavy task, on
+         the boat (Cancel until it is put together; null then, and nothing is sent). The send to the shelf comes after the
+         overlay has gone: it may bring the book to the shelf first (cloudEnsureLinked), which can ask the writer. */
+      async function archiveBuild(format) {
+        const job = taskBusyBegin("archive", state.meta.title || t("misc.untitledBook"));
+        if (!job) return null;
+        try {
+          await taskBusyStage(job, "build");
+          const blob = format === "epub" ? await buildEpubBlob(() => epubFilesMade(undefined, job)) : await buildDocxBlob(job);
+          taskBusyStep(job, "build"); /* a build let go by Cancel sends nothing */
+          return blob;
+        } catch (err) {
+          if (job.cancelled) return null;
+          throw err;
+        } finally {
+          taskBusyEnd(job);
+        }
+      }
       async function cloudArchiveExport(format, blob, filename, preset) {
         if (!cloud.user) return;
         if (!(await cloudEnsureLinked())) {
@@ -66828,21 +67123,29 @@
       }
       async function cloudRunEpubCheck(exportId) {
         const box = $("epubCheckResult"); if (!box) return;
-        box.style.display = "";
-        box.innerHTML = '<p class="cr-wait">EPUBCheck is reading your book — the full, unforgiving read. This can take a little while…</p>';
-        const created = await apiFetch("/api/jobs/epubcheck", { method: "POST", body: JSON.stringify({ exportId }) });
-        if (!created || !created.job) {
-          box.innerHTML = '<p class="cr-wait">The check couldn\u2019t be started — the shelf may be out of reach just now. Your book is safe in the archive; try again in a moment.</p>';
-          return;
+        const busy = taskBusyBegin("epubcheck", ""); /* BEUK:taskbusy — the wait can be sent to the background: the box keeps the answer */
+        if (!busy) return;
+        try {
+          box.style.display = "";
+          box.innerHTML = '<p class="cr-wait">EPUBCheck is reading your book — the full, unforgiving read. This can take a little while…</p>';
+          await taskBusyStage(busy, "upload");
+          const created = await apiFetch("/api/jobs/epubcheck", { method: "POST", body: JSON.stringify({ exportId }) });
+          if (!created || !created.job) {
+            box.innerHTML = '<p class="cr-wait">The check couldn\u2019t be started — the shelf may be out of reach just now. Your book is safe in the archive; try again in a moment.</p>';
+            return;
+          }
+          const id = created.job.id;
+          taskBusyStep(busy, "wait");
+          for (let i = 0; i < 48; i++) {
+            await new Promise((res) => setTimeout(res, 2500));
+            const got = await apiFetch("/api/jobs/" + encodeURIComponent(id), {});
+            if (!got || !got.job) continue;
+            if (got.job.status === "done" || got.job.status === "failed") { box.innerHTML = epubCheckResultHtml(got.job); epubCheckAttach(box, got.job, exportId); icons(); return; }
+          }
+          box.innerHTML = '<p class="cr-wait">Still checking — it is taking longer than usual. Leave this open a little longer, or run it again later.</p>';
+        } finally {
+          taskBusyEnd(busy);
         }
-        const id = created.job.id;
-        for (let i = 0; i < 48; i++) {
-          await new Promise((res) => setTimeout(res, 2500));
-          const got = await apiFetch("/api/jobs/" + encodeURIComponent(id), {});
-          if (!got || !got.job) continue;
-          if (got.job.status === "done" || got.job.status === "failed") { box.innerHTML = epubCheckResultHtml(got.job); epubCheckAttach(box, got.job, exportId); icons(); return; }
-        }
-        box.innerHTML = '<p class="cr-wait">Still checking — it is taking longer than usual. Leave this open a little longer, or run it again later.</p>';
       }
 
       /* ==== BEUK:auth ==== account basics (P0 #5)
@@ -67125,10 +67428,10 @@
         $("btnConfirmYes").addEventListener("click", () => cloudConfirmDone(true));
         $("btnConfirmNo").addEventListener("click", () => cloudConfirmDone(false));
         { const alt = $("btnConfirmAlt"); if (alt) alt.addEventListener("click", () => cloudConfirmDone("alt")); } /* BEUK:shelfguard */
-        $("btnArcEpub").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } epubTitleFlag(); /* BEUK:titleflag */ cloudArchiveExport("epub", await buildEpubBlob(), platformFilename(), state.exportPlatform); });
+        $("btnArcEpub").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } epubTitleFlag(); /* BEUK:titleflag */ const blob = await archiveBuild("epub"); if (blob) cloudArchiveExport("epub", blob, platformFilename(), state.exportPlatform); });
         $("btnArcMd").addEventListener("click", () => cloudArchiveExport("markdown", new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" }), slug(state.meta.title) + ".md", null));
         $("btnArcHtml").addEventListener("click", function arcHtml() { if (samplePicsHold(arcHtml)) return; /* BEUK:slim */ cloudArchiveExport("html", new Blob([buildStandaloneHtml()], { type: "text/html;charset=utf-8" }), slug(state.meta.title) + ".html", null); });
-        $("btnArcDocx").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } cloudArchiveExport("docx", await buildDocxBlob(), slug(state.meta.title) + ".docx", null); });
+        $("btnArcDocx").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } const blob = await archiveBuild("docx"); if (blob) cloudArchiveExport("docx", blob, slug(state.meta.title) + ".docx", null); });
         document.addEventListener("input", (e) => {
           const t = e.target;
           if (t && t.closest && (t.closest("#panes") || t.closest("#modalSettings"))) noteBookEdited();
@@ -87608,6 +87911,7 @@
         if (passwordAskEnd) passwordAskEnd();
         const old = $(id.modal);
         if (old) old.remove();
+        const aside = taskBusyAside(); /* BEUK:taskbusy — a task's overlay steps aside while this asks */
         const m = document.createElement("div");
         m.className = "modal-back"; m.id = id.modal; m.style.zIndex = "80";
         m.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="' + id.head + '"' + (o.lead ? ' aria-describedby="' + id.lead + '"' : "") + ' style="max-width:440px;">' +
@@ -87630,6 +87934,7 @@
             field.value = "";
             m.classList.remove("open");
             m.remove();
+            aside(); /* BEUK:taskbusy — the task's overlay comes back */
             if (ok) resolve(v); else reject(v);
           };
           const cancel = () => finish(true, null);
@@ -93738,6 +94043,34 @@
         "deskbusy.save": "अध्याय इस डिवाइस पर सेव हो रहे हैं: {total} में से {done}…",
         "deskbusy.saveAll": "किताब इस डिवाइस पर सेव हो रही है…",
         "deskbusy.draw": "पेज बनाया जा रहा है…",
+        "taskbusy.title.epub": "स्टोर के लिए तैयार आपकी EPUB बन रही है",
+        "taskbusy.title.docx": "आपका Word दस्तावेज़ बन रहा है",
+        "taskbusy.title.boxset": "आपका बॉक्स सेट बन रहा है",
+        "taskbusy.title.ms": "भेजने के लिए आपकी पांडुलिपि बन रही है",
+        "taskbusy.title.acx": "आपकी ऑडियो स्क्रिप्ट बन रही है",
+        "taskbusy.title.wrap": "आपका पूरा कवर बन रहा है",
+        "taskbusy.title.lockedPdf": "छपाई के लिए तैयार आपकी PDF लॉक हो रही है",
+        "taskbusy.title.boxAdd": "आपके बॉक्स सेट में किताबें जोड़ी जा रही हैं",
+        "taskbusy.title.pdfx": "छपाई के लिए तैयार आपकी PDF बन रही है",
+        "taskbusy.title.epubcheck": "EPUBCheck से आपकी EPUB जाँची जा रही है",
+        "taskbusy.title.storecheck": "स्टोर जाँच चल रही है", "taskbusy.title.archive": "आपके संग्रह में एक प्रति सेव की जा रही है",
+        "taskbusy.stage.server": "Beuk का सर्वर फ़ाइल बना रहा है…",
+        "taskbusy.stage.build": "फ़ाइल जोड़ी जा रही है…",
+        "taskbusy.stage.fonts": "ज़रूरी टाइपफ़ेस लाए जा रहे हैं…",
+        "taskbusy.stage.pack": "फ़ाइल पैक हो रही है…",
+        "taskbusy.stage.lock": "आपके पासवर्ड से लॉक हो रही है…",
+        "taskbusy.stage.read": "किताबें पढ़ी जा रही हैं: {total} में से {done}…",
+        "taskbusy.stage.readAll": "किताबें पढ़ी जा रही हैं…",
+        "taskbusy.stage.fetchFile": "आपके एक्सपोर्ट से फ़ाइल लाई जा रही है…",
+        "taskbusy.stage.upload": "किताब Beuk के सर्वर पर भेजी जा रही है…",
+        "taskbusy.stage.wait": "Beuk का सर्वर इस पर काम कर रहा है। लंबी किताब में कुछ मिनट लग सकते हैं…",
+        "taskbusy.stage.save": "फ़ाइल सेव हो रही है…",
+        "taskbusy.bar": "इस काम की प्रगति",
+        "taskbusy.noCancel": "यह चरण सेव कर रहा है, इसलिए इसे बीच में रोका नहीं जा सकता।",
+        "taskbusy.waitNote": "सर्वर पहले से इस पर काम कर रहा है और इसे यहाँ से रोका नहीं जा सकता। आप काम जारी रख सकते हैं: तैयार होने पर जवाब उसके पैनल में मिलेगा।",
+        "taskbusy.background": "काम जारी रखें",
+        "taskbusy.cancelled": "रोक दिया गया। कुछ भी सेव नहीं हुआ।",
+        "taskbusy.busy": "कुछ और चल रहा है। उसके पूरा होने पर फिर कोशिश करें।",
         "poem.mode": "कविता मोड",
         "poem.alignAria": "कविता की पंक्तियाँ कैसे रखी जाएँ",
         "poem.titlePh": "अपनी कविता का नाम रखें",
@@ -97188,6 +97521,34 @@
         "deskbusy.save": "प्रकरणे या डिव्हाइसवर सेव्ह होत आहेत: {total} पैकी {done}…",
         "deskbusy.saveAll": "पुस्तक या डिव्हाइसवर सेव्ह होत आहे…",
         "deskbusy.draw": "पान तयार होत आहे…",
+        "taskbusy.title.epub": "स्टोरसाठी तयार तुमची EPUB तयार होत आहे",
+        "taskbusy.title.docx": "तुमचा Word दस्तऐवज तयार होत आहे",
+        "taskbusy.title.boxset": "तुमचा बॉक्स सेट तयार होत आहे",
+        "taskbusy.title.ms": "पाठवण्यासाठी तुमचे हस्तलिखित तयार होत आहे",
+        "taskbusy.title.acx": "तुमची ऑडिओ स्क्रिप्ट तयार होत आहे",
+        "taskbusy.title.wrap": "तुमचे पूर्ण कव्हर तयार होत आहे",
+        "taskbusy.title.lockedPdf": "छपाईसाठी तयार तुमची PDF लॉक होत आहे",
+        "taskbusy.title.boxAdd": "तुमच्या बॉक्स सेटमध्ये पुस्तके जोडली जात आहेत",
+        "taskbusy.title.pdfx": "छपाईसाठी तयार तुमची PDF तयार होत आहे",
+        "taskbusy.title.epubcheck": "EPUBCheck ने तुमची EPUB तपासली जात आहे",
+        "taskbusy.title.storecheck": "स्टोर तपासणी चालू आहे", "taskbusy.title.archive": "तुमच्या संग्रहात एक प्रत सेव्ह केली जात आहे",
+        "taskbusy.stage.server": "Beuk चा सर्व्हर फाइल तयार करत आहे…",
+        "taskbusy.stage.build": "फाइल जुळवली जात आहे…",
+        "taskbusy.stage.fonts": "आवश्यक टाइपफेस आणत आहे…",
+        "taskbusy.stage.pack": "फाइल पॅक होत आहे…",
+        "taskbusy.stage.lock": "तुमच्या पासवर्डने लॉक होत आहे…",
+        "taskbusy.stage.read": "पुस्तके वाचत आहे: {total} पैकी {done}…",
+        "taskbusy.stage.readAll": "पुस्तके वाचत आहे…",
+        "taskbusy.stage.fetchFile": "तुमच्या एक्सपोर्टमधून फाइल आणत आहे…",
+        "taskbusy.stage.upload": "पुस्तक Beuk च्या सर्व्हरवर पाठवत आहे…",
+        "taskbusy.stage.wait": "Beuk चा सर्व्हर यावर काम करत आहे. मोठ्या पुस्तकाला काही मिनिटे लागू शकतात…",
+        "taskbusy.stage.save": "फाइल सेव्ह होत आहे…",
+        "taskbusy.bar": "या कामाची प्रगती",
+        "taskbusy.noCancel": "या टप्प्यात सेव्ह होत आहे, म्हणून तो मध्येच थांबवता येत नाही.",
+        "taskbusy.waitNote": "सर्व्हर आधीच यावर काम करत आहे आणि ते इथून थांबवता येत नाही. तुम्ही काम सुरू ठेवू शकता: तयार झाल्यावर उत्तर त्याच्या पॅनेलमध्ये मिळेल.",
+        "taskbusy.background": "काम सुरू ठेवा",
+        "taskbusy.cancelled": "थांबवले. काहीही सेव्ह झाले नाही.",
+        "taskbusy.busy": "दुसरे काहीतरी चालू आहे. ते पूर्ण झाल्यावर पुन्हा प्रयत्न करा.",
         "poem.mode": "कविता मोड",
         "poem.alignAria": "कवितेच्या ओळी कशा मांडल्या आहेत",
         "poem.titlePh": "तुमच्या कवितेला नाव द्या",

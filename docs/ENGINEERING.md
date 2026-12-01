@@ -675,7 +675,8 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
   the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
   chapters on this device (counted); drawing the page. **A shelf open puts the overlay up on the first click**
   (V, 2026-12-01: "1st click and we show busy until the process is done and only provide cancel option until"), so
-  no further click reaches another book. Every other path puts it up 0.3 s into the job, where a quick finish is
+  no further click reaches another book (a heavy task's overlay is up at its click too: "Every heavy task on the overlay"
+  below). Every other path puts it up 0.3 s into the job, where a quick finish is
   normal and a flash would be noise: the device opens (start-up, Try again, "Open it"), a backup opened, a History
   restore, the sample, a new book; a book that arrives in a blink there never flashes it (and never moves the focus).
   On every path the job itself refuses a second book from the first moment. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
@@ -735,8 +736,69 @@ one progress bar of the studio, 1.0's page and the 2.0 shell alike. **Use it for
   studio's `--panel-2`, `--gold` and `--accent`). Paper and Candlelight both define every one.
 - **Accessibility**: the boat is `aria-hidden`; the track is the `role="progressbar"`, named by its `aria-label`.
 - **Where it is**: the import's overlay (`#importBusyBar`, BEUK:importbusy), the desk's overlay while a book is brought
-  to the desk (`#deskBusyBar`, BEUK:deskbusy), the bulk import chip (`#bulkChipBar`, in place of its spinner), and the
-  book viewer's "Setting the pages…" (indeterminate).
+  to the desk (`#deskBusyBar`, BEUK:deskbusy) — the same overlay for every heavy task (BEUK:taskbusy, below) — the bulk
+  import chip (`#bulkChipBar`, in place of its spinner), the book viewer's "Setting the pages…" and its "Preparing the
+  book" (`#bvPreparingBar`), both indeterminate.
+
+### Every heavy task on the overlay (BEUK:taskbusy)
+
+V, 2026-12-01: "yes, put them all on the boat." A heavy task the writer waits on is a job of the desk overlay's own
+kind (`studio/src/book/deskJob.ts`, `DeskBusy.tsx`), so the whole studio has one busy look and one lock: one heavy task
+at a time, never beside a book on its way to the desk (a second one is refused with `taskbusy.busy`). 1.0's code names
+its steps through `taskBusyBegin` / `taskBusyStep` / `taskBusyEnd` (client/index.html BEUK:taskbusy), which reach the
+studio's job through `window.beukTaskBusy` (1.0's own page keeps a lock only). The steps only name where a task is:
+nothing it makes changes (the EPUB parity, the DOCX baselines and the print tests hold).
+
+| Task | Its stages | Cancel |
+|---|---|---|
+| The store-ready EPUB (made on Beuk's server) | server, save | while the server makes it: the answer is dropped, nothing downloaded |
+| Word, the submission manuscript, the audio script | build, (lock), save | until the file is saved |
+| The box set | fonts, build, pack (counted: JSZip's own percent), save | until the file is saved |
+| A box set's Add a Book | read (counted: books read of the whole), save | while they are read: they are added together only after, so a Cancel adds none |
+| The cover wrap (made on Beuk's server) | server, save | while the server makes it |
+| A locked print-ready PDF | fetchFile, lock, save | until the file is saved |
+| The print-ready PDF, the store check, EPUBCheck (jobs on Beuk's server) | upload, wait | none: the job is on the server. The wait offers **Keep working**: the page is let go, the job goes on, and its panel keeps the answer |
+| The archive's Save this EPUB / Save DOCX | build | until the file is put together; the send to the shelf follows once the overlay has gone (it may bring the book to the shelf first, which can ask the writer) |
+
+**Up at the click, painted before the work.** V, 2026-12-01, on a Kindle export of a long book: "I thought the app
+froze". A task's overlay is up from its click (`deskBusyBegin(..., { now: true })`, as a shelf open's is), and a step
+whose work holds the page waits for it to be painted: `taskBusyStage(job, stage)` names the stage, then awaits the
+seam's `paint` (two animation frames, resumed in the export session through `exportEnv.resume`). 1.0's own page goes on
+at once.
+
+**Long builds give the page back.** A CSS animation cannot be relied on while the main thread is held, and the stage
+words cannot change, so a build made of many short steps yields between them: `taskBusySlicer(job)` lets about 40 ms
+run, then `taskBusyYield` gives the page one task (the seam's `yield`, resumed in the session; a Cancel meanwhile stops
+the task there). The builds that do this write the same bytes by construction, from the same functions:
+- the EPUB in the page (`epubFilesMade`: each section page by `epubPlanPage`, the function `epubFiles` calls; then
+  `epubFiles` with the pages written ahead). `buildEpubBlob(make)` takes the task's way to its files; the server's build
+  calls it with none, and lifts only `epubPlanPage` and `epubTocHrefOf` (`src/book/epub/closure.ts`);
+- the box set (`boxSetFilesMade`, each page by `renderBoxSetEntry`);
+- Word (`docxDocumentXmlMade`: `buildDocxDocumentXml` is three steps, start, one section, end, run at once; the task
+  runs the same steps a slice at a time).
+- the audio script (its plan is made once the boat is painted; `acxZipEntriesMade` makes one script per step, and the
+  pronunciation guide's detection, `acxDetectCandidatesMade`, reads one section per step; its list stands for the one
+  the guide asks for during that one synchronous call, `acxDetectAhead`).
+`studio/test/task-busy-epub-parity.test.ts` holds each to the at-once build on every fixture, with every page its own slice.
+
+**Measured on The Three Musketeers (Dumas), the studio as built, Legion** (scratchpad scripts `measure-kdp.mjs`,
+`measure-exports.mjs`: long tasks by PerformanceObserver, frame gaps by requestAnimationFrame, a CPU profile by CDP).
+The longest main-thread task from the click to the download, main then this branch:
+
+| Task | main | here | overlay on screen |
+|---|---|---|---|
+| Kindle EPUB (made on the server; 2.1 to 2.8 s of it is the server) | none | none | none on main; 35 to 43 ms after the click here |
+| Word | 121 ms | 60 ms | about 40 ms |
+| Submission manuscript | 140 ms | 108 ms | about 40 ms |
+| Audio script | 635 ms | 184 ms | about 40 ms |
+| Box set | 232 ms | 149 ms | about 40 ms |
+| Add a Book (Chicot) | 61 ms | 67 ms | 13 ms |
+
+So the Kindle export never held the page: for 2 to 3 s it showed only the button's words. The three checks in the export
+screen are short and stay off the overlay (a follow-up splits them if a longer book needs it): Validate 225 to 267 ms
+(one task), Accessibility 138 to 160 ms, Print preflight 38 to 52 ms; Markdown and HTML at most 84 ms. The print
+preview's first build and the print interior view's pagination are not measured here. The print bake (`pivBakeAcross`)
+runs behind an open print view, which stays usable and redraws when it lands.
 - **Not converted, on purpose**: the sidebar's section completion meters (`#progressBlock`), the Goals room's meters and
   calendar, History's change bars and the book viewer's page scrubber are readouts of the book's own numbers or a
   control, not a task the writer waits on; a bobbing boat beside the writing would be motion that never ends (WCAG

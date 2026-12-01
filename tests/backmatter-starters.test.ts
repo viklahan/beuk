@@ -38,7 +38,8 @@ test('starters: every exporter reads the book through inBook, so an empty page s
   assert.match(html, /function inBook\(s\) \{ return !!s && !!s\.included && !emptyOut\(s\); \}/);
   assert.match(fnBody(html, 'emptyOut'), /!AUTO_TYPES\.includes\(s\.type\) && s\.type !== "toc"/, 'generated pages are never left out');
   assert.match(fnBody(html, 'emptyOut'), /s\.kind !== "body"/, 'a body piece is never left out');
-  for (const fn of ['epubPlan', 'buildMarkdown', 'buildStandaloneHtml', 'buildPrintHtml', 'buildPrintViewModel', 'boxSetPlan', 'buildDocxDocumentXml', 'msPlan', 'acxBuildPlan', 'tocTree', 'printPlacements']) {
+  // (Word's document picks its sections in docxDocumentStart, the first of the three steps buildDocxDocumentXml runs: BEUK:taskbusy)
+  for (const fn of ['epubPlan', 'buildMarkdown', 'buildStandaloneHtml', 'buildPrintHtml', 'buildPrintViewModel', 'boxSetPlan', 'docxDocumentStart', 'msPlan', 'acxBuildPlan', 'tocTree', 'printPlacements']) {
     const body = fnBody(html, fn);
     assert.match(body, /inBook/, `${fn} reads inBook`);
     assert.doesNotMatch(body, /\.filter\(\(\w\) => \w\.included[ )&]/, `${fn} has no bare included filter left`);

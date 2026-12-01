@@ -65,7 +65,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'displayFaceRules', 'displayFontData', 'displayFontOf', 'displayFontOfl', 'displayFontsFor',
   'docxRedactRun', 'docxRedactedPlainRuns', 'docxRun', 'emptyOut', 'ensureDisplayFonts', 'ensureScriptFonts',
   'epubApplyManifestProperties', 'epubAttr', 'epubCssHasRemote', 'epubDetectProps', 'epubFiles', 'epubFilesOf', 'epubFonts',
-  'epubIsRemoteRef', 'epubManifestPropertyReport', 'epubNoBackdrops', 'epubOpfPathOf', 'epubPlan', 'epubTocTarget', 'esc',
+  'epubIsRemoteRef', 'epubManifestPropertyReport', 'epubNoBackdrops', 'epubOpfPathOf', 'epubPlan', 'epubPlanPage', 'epubTocHrefOf', 'epubTocTarget', 'esc',
   'escRedacted', 'flourishOf', 'flourishSrc', 'fontFaceCss', 'fontFileName', 'fontStack', 'frontBackHtml',
   'frontispieceCaption', 'frontispiecePlateHtml', 'halfTitleLine1', 'halfTitleLine2', 'hangingDocx',
   'hangingHtml', 'hangingParts', 'headerDesignRules', 'headingFlourishHtml', 'heartPath',

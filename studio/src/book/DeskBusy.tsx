@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { BeukProgress } from '../shell/BeukProgress';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
-import { CANCELLABLE, deskBusyCancel, deskBusyJob, deskBusySubscribe, deskBusyUi, deskBusyVersion, type DeskJob, type DeskStage } from './deskJob';
+import { exportEnv } from '../closure';
+import { TASK_COUNTED, deskBusyBackground, deskBusyCancel, deskBusyJob, deskBusySubscribe, deskBusyUi, deskBusyVersion, taskBusySeam, type DeskJob, type DeskStage, type TaskStage } from './deskJob';
 
 /* The overlay while a book is brought to the desk (deskJob.ts): the import's own overlay (client/index.html
    BEUK:importbusy, #importBusy — its classes, its card, its keys' manner) with the Beuk progress bar (BEUK:progressbar,
@@ -20,7 +21,16 @@ import { CANCELLABLE, deskBusyCancel, deskBusyJob, deskBusySubscribe, deskBusyUi
      (a move to the new way of keeping books has its own note);
    - when it goes: a book that reached the desk puts the focus in its editor; a cancelled switch gives it back to what
      had it (the shelf's button, its dialog still open);
-   - a quiet job (the import's own write, under #importBusy) draws nothing here. */
+   - a quiet job (the import's own write, under #importBusy) draws nothing here.
+   BEUK:taskbusy: a heavy task (an export, a file made on Beuk's server, books read into a box set, a server job) wears
+   the same overlay with its own heading and stages (taskbusy.*); a server job's wait offers "Keep working" (the wait
+   goes to the background, the job goes on) instead of Cancel; when it goes, the focus goes back to what started it. */
+
+// 1.0's code reaches the studio's heavy-task jobs here (client/index.html taskBusyBegin / Step / End)
+if (typeof window !== 'undefined') (window as unknown as { beukTaskBusy?: typeof taskBusySeam }).beukTaskBusy = taskBusySeam;
+// a painted frame a task waits on (taskBusySeam.paint) resumes in the export session the task runs in (its next step
+// reads the export's state of the book; outside a session exportEnv.resume hands the value back as it is)
+deskBusyUi.resume = (v) => exportEnv.resume(v);
 
 const COUNTED: ReadonlySet<DeskStage> = new Set<DeskStage>(['pictures', 'chapters', 'save']);
 
@@ -49,23 +59,27 @@ const canTake = (el: Element | null): el is HTMLElement =>
 export function DeskBusy() {
   const { t } = useLocale();
   const toast = useToast();
-  deskBusyUi.cancelled = () => toast(t('deskbusy.cancelled'), 'X');
+  deskBusyUi.cancelled = (j) => toast(t(j.kind === 'desk' ? 'deskbusy.cancelled' : 'taskbusy.cancelled'), 'X');
+  deskBusyUi.busy = () => toast(t(deskBusyJob()?.kind === 'desk' ? 'deskbusy.wait' : 'taskbusy.busy'), 'Info');
   useSyncExternalStore(deskBusySubscribe, deskBusyVersion, deskBusyVersion);
   const job = deskBusyJob();
   // put up OVERLAY_DELAY_MS into the job (deskJob.ts `visible`): a book that lands in a blink never puts anything over the
   // page (and never takes the focus); until then a second book is still refused by the job itself
-  const shown = !!job && !job.quiet && job.visible;
+  // a dialog asking the writer something (a locked file's password) has the page meanwhile: the overlay steps aside
+  const shown = !!job && !job.quiet && job.visible && !job.asking;
   const box = useRef<HTMLDivElement | null>(null);
   const cancelBtn = useRef<HTMLButtonElement | null>(null);
+  const bgBtn = useRef<HTMLButtonElement | null>(null);
   const card = useRef<HTMLDivElement | null>(null);
   const last = useRef<DeskJob | null>(null);
-  const can = !!job && CANCELLABLE.has(job.stage) && !job.cancelled;
-  const canRef = useRef(can);
-  canRef.current = can;
+  const can = !!job && job.cancellable;
+  const bg = !!job && job.backgroundable;
+  const canRef = useRef({ can, bg });
+  canRef.current = { can, bg };
   // the stage a screen reader is told, once per stage (its words as the stage began)
-  const said = useRef<{ stage: DeskStage | null; words: string }>({ stage: null, words: '' });
+  const said = useRef<{ stage: string | null; words: string }>({ stage: null, words: '' });
 
-  const into = (): void => focusOn(canRef.current ? cancelBtn.current : card.current);
+  const into = (): void => focusOn(canRef.current.can ? cancelBtn.current : canRef.current.bg ? bgBtn.current : card.current);
 
   // the focus: on Cancel when it is offered, else on the card
   useLayoutEffect(() => {
@@ -74,7 +88,7 @@ export function DeskBusy() {
     const b = box.current;
     if (!b) return;
     const at = document.activeElement;
-    if (!b.contains(at) || (at === cancelBtn.current && !can)) into();
+    if (!b.contains(at) || (at === cancelBtn.current && !can) || (at === bgBtn.current && !bg)) into();
   });
 
   // while it shows: the rest of <body> inert, keys caught before anything below hears them, the focus kept on it
@@ -88,11 +102,14 @@ export function DeskBusy() {
       el.setAttribute('inert', '');
       made.push(el);
     }
+    // a dialog that asks the writer something has the page from the moment it opens (before this is drawn away)
+    const asked = (): boolean => !!deskBusyJob()?.asking;
     const onKey = (e: KeyboardEvent): void => {
+      if (asked()) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        deskBusyCancel();
+        if (!deskBusyCancel()) deskBusyBackground(); // a server job's wait: Escape sends it to the background
         return;
       }
       if (e.key === 'Tab') {
@@ -107,6 +124,7 @@ export function DeskBusy() {
       }
     };
     const onFocus = (e: FocusEvent): void => {
+      if (asked()) return;
       if (!b.contains(e.target as Node)) into();
     };
     window.addEventListener('keydown', onKey, true);
@@ -122,11 +140,13 @@ export function DeskBusy() {
   useEffect(() => {
     if (shown) return;
     const j = last.current;
+    if (j && !j.ended && j.asking) return; // stepped aside for a dialog: the dialog has the focus, and the job goes on
     last.current = null;
     if (!j) return;
     const at = document.activeElement;
     if (at && at !== document.body) return; // something has the focus already
-    if (j.cancelled) {
+    // a cancelled switch, and any heavy task: back to what started it (an export's button, its dialog still open)
+    if (j.cancelled || j.kind !== 'desk') {
       if (canTake(j.back)) focusOn(j.back);
       return;
     }
@@ -143,14 +163,21 @@ export function DeskBusy() {
   }, [shown]);
 
   if (!shown) return null;
-  const counted = COUNTED.has(job.stage) && job.total > 0;
+  const desk = job.kind === 'desk';
+  const counted = desk ? COUNTED.has(job.stage as DeskStage) && job.total > 0 : TASK_COUNTED.has(job.stage as TaskStage) && job.total > 0;
   // a counted stage with nothing to count says what it is doing without a number
-  const plain: Record<string, string> = { save: 'deskbusy.saveAll', pictures: 'deskbusy.fetch', chapters: 'deskbusy.device' };
-  const words = counted
-    ? t(('deskbusy.' + job.stage) as 'deskbusy.save', { done: job.n, total: job.total })
-    : t((plain[job.stage] ?? 'deskbusy.' + job.stage) as 'deskbusy.read');
+  const plain: Record<string, string> = desk
+    ? { save: 'deskbusy.saveAll', pictures: 'deskbusy.fetch', chapters: 'deskbusy.device' }
+    : { read: 'taskbusy.stage.readAll' };
+  const words = desk
+    ? counted
+      ? t(('deskbusy.' + job.stage) as 'deskbusy.save', { done: job.n, total: job.total })
+      : t((plain[job.stage] ?? 'deskbusy.' + job.stage) as 'deskbusy.read')
+    : counted
+      ? t(('taskbusy.stage.' + job.stage) as 'taskbusy.stage.read', { done: job.n, total: job.total })
+      : t((plain[job.stage] ?? 'taskbusy.stage.' + job.stage) as 'taskbusy.stage.build');
   if (said.current.stage !== job.stage) said.current = { stage: job.stage, words };
-  const note = can ? null : job.stage === 'move' ? t('deskbusy.moveNote') : t('deskbusy.noCancel');
+  const note = can ? null : desk ? (job.stage === 'move' ? t('deskbusy.moveNote') : t('deskbusy.noCancel')) : bg ? t('taskbusy.waitNote') : t('taskbusy.noCancel');
   return createPortal(
     <div
       className="ir-busy"
@@ -163,13 +190,13 @@ export function DeskBusy() {
     >
       <div className="ir-busy-card" ref={card} role="dialog" aria-modal="true" aria-labelledby="deskBusyTitle" aria-describedby="deskBusyStage" tabIndex={-1}>
         <p className="ir-busy-title" id="deskBusyTitle">
-          {t('deskbusy.title')}
+          {desk ? t('deskbusy.title') : t(('taskbusy.title.' + job.kind) as 'taskbusy.title.epub')}
         </p>
         <p className="ir-busy-file" id="deskBusyBook">
           {job.title}
         </p>
         {/* the Beuk progress bar: the track is the progressbar, the boat a picture; a new stage starts a new bar */}
-        <BeukProgress key={job.stage} id="deskBusyBar" label={t('deskbusy.bar')} done={counted ? job.n : 0} total={counted ? job.total : 0} text={words} />
+        <BeukProgress key={job.stage} id="deskBusyBar" label={t(desk ? 'deskbusy.bar' : 'taskbusy.bar')} done={counted ? job.n : 0} total={counted ? job.total : 0} text={words} />
         {/* what is seen moves with every count; what is said is the stage, once, as it begins */}
         <p className="ir-busy-stage" id="deskBusyStage">
           {words}
@@ -183,6 +210,11 @@ export function DeskBusy() {
           </p>
         )}
         <div className="ir-busy-actions">
+          {bg && (
+            <button className="tb-btn" id="btnDeskBusyBackground" type="button" ref={bgBtn} onClick={() => deskBusyBackground()}>
+              {t('taskbusy.background')}
+            </button>
+          )}
           <button className="tb-btn" id="btnDeskBusyCancel" type="button" ref={cancelBtn} disabled={!can} onClick={() => deskBusyCancel()}>
             {t('deskbusy.cancel')}
           </button>
