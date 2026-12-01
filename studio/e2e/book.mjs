@@ -8210,18 +8210,17 @@ const NL_READ = () => {
   };
 };
 /** pdf.js (1.0's pdfLoadLib) over a PDF: every page's text, and the page drawn to a canvas (scale 1.5), split into
- *  16 px cells: the cells clear of every text item, and of those the "stamp cells" (see below). */
-const NL_PDF = async ([b64]) => {
+ *  16 px cells: the cells clear of every text item, and of those the "stamp cells" (see below). With a second PDF, the
+ *  same page printed with the stamp layer hidden (the control), also the cells where the stamp itself added ink: see
+ *  "added" below. */
+const NL_PDF = async ([b64, controlB64]) => {
   /* global pdfLoadLib */
   const lib = await pdfLoadLib();
-  const data = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const task = lib.getDocument({ data, verbosity: 0, useWasm: false, isOffscreenCanvasSupported: false });
-  const d = await task.promise;
-  const pages = [];
-  for (let i = 1; i <= d.numPages; i++) {
-    const pg = await d.getPage(i);
-    const tc = await pg.getTextContent();
-    const vp = pg.getViewport({ scale: 1.5 });
+  const open = async (s) => {
+    const task = lib.getDocument({ data: Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), verbosity: 0, useWasm: false, isOffscreenCanvasSupported: false });
+    return { task, d: await task.promise };
+  };
+  const draw = async (pg, vp) => {
     const c = document.createElement('canvas');
     c.width = Math.ceil(vp.width);
     c.height = Math.ceil(vp.height);
@@ -8229,6 +8228,16 @@ const NL_PDF = async ([b64]) => {
     g.fillStyle = '#fff';
     g.fillRect(0, 0, c.width, c.height);
     await pg.render({ canvasContext: g, canvas: c, viewport: vp }).promise;
+    return { c, g };
+  };
+  const { task, d } = await open(b64);
+  const ctl = controlB64 ? await open(controlB64) : null;
+  const pages = [];
+  for (let i = 1; i <= d.numPages; i++) {
+    const pg = await d.getPage(i);
+    const tc = await pg.getTextContent();
+    const vp = pg.getViewport({ scale: 1.5 });
+    const { c, g } = await draw(pg, vp);
     // every text item's box (ascent 1.0 em above the baseline, 0.35 em below), widened by 3 px: the text mask
     const W = c.width, H = c.height;
     const mask = new Uint8Array(W * H);
@@ -8263,7 +8272,35 @@ const NL_PDF = async ([b64]) => {
       ink += n;
       if (n >= 4 && dark === 0) inked++;
     }
-    pages.push({ text: tc.items.map((x) => x.str).join(' '), free, inked, ink, size: [W, H] });
+    /* "added": the stamp's own ink, by difference with the control page (the same print, the stamp layer hidden; it
+       is position: fixed, so the text lies exactly where it lay). A pixel is the stamp's when it is the stamp's light,
+       cool ink here (the rule above) and bare paper (every channel ≥ 250) on the control: ink the stamp added and that
+       nothing covers. An "added" cell holds ≥ 4 such pixels. Unlike the cells clear of text, this does not depend on
+       where the text happens to fall: on a page set densely enough, every stamp can sit across lines of text and
+       leave no 16 px cell wholly clear of the text mask (CI's Playwright image, run 46678025713: page 3 of 4,
+       stamped, 1 such cell of 1297). A page without the stamp adds no pixel at all. */
+    let added = 0, addedPx = 0, ctlText = null;
+    if (ctl && i <= ctl.d.numPages) {
+      const cp = await ctl.d.getPage(i);
+      ctlText = (await cp.getTextContent()).items.map((x) => x.str).join(' ');
+      const k = (await draw(cp, cp.getViewport({ scale: 1.5 }))).g.getImageData(0, 0, W, H).data;
+      for (let y0 = 0; y0 + CELL <= H; y0 += CELL) for (let x0 = 0; x0 + CELL <= W; x0 += CELL) {
+        let n = 0;
+        for (let y = y0; y < y0 + CELL; y++) for (let x = x0; x < x0 + CELL; x++) {
+          const o = (y * W + x) * 4;
+          const hi = Math.max(px[o], px[o + 1], px[o + 2]), lo = Math.min(px[o], px[o + 1], px[o + 2]);
+          const stampInk = lo >= 200 && hi <= 249 && px[o + 2] >= px[o + 1] && px[o + 1] >= px[o] && px[o + 2] > px[o];
+          if (stampInk && Math.min(k[o], k[o + 1], k[o + 2]) >= 250) n++;
+        }
+        addedPx += n;
+        if (n >= 4) added++;
+      }
+    }
+    pages.push({ text: tc.items.map((x) => x.str).join(' '), free, inked, ink, added, addedPx, ctlText, size: [W, H] });
+  }
+  if (ctl) {
+    for (const x of pages) x.ctlPages = ctl.d.numPages;
+    await ctl.task.destroy();
   }
   await task.destroy();
   return pages;
@@ -8593,12 +8630,20 @@ async function namedLinksWatermark(srv, samUrl, want, one) {
       const pdf = await p.pdf({ format: 'A4' });
       writeFileSync(path.join(OUT, 'nl-sam-print.pdf'), pdf);
       note(`namedlinks watermark (print): chapter ${best.i} of ${n} (${best.len} characters of text), printed A4 by Chromium ${browser.version()} (page.pdf, background graphics off, as a reader's Print would be); pdf.js 6.4.299 in the 1.0 page`);
-      const pages = await one.evaluate(NL_PDF, [pdf.toString('base64')]);
+      // the control: the same page printed again with the stamp layer hidden (fixed, so the text does not move). Through
+      // the CSSOM, which the page's CSP allows (an injected <style> it would refuse, and report)
+      const hid = await p.evaluate(() => [...document.querySelectorAll('.rd-stamp')].map((el) => el.style.setProperty('display', 'none', 'important')).length);
+      check(hid === 1, `namedlinks watermark (print): the control hides the page's one stamp layer (${hid})`);
+      const control = await p.pdf({ format: 'A4' });
+      writeFileSync(path.join(OUT, 'nl-sam-print-nostamp.pdf'), control);
+      const pages = await one.evaluate(NL_PDF, [pdf.toString('base64'), control.toString('base64')]);
       check(pages.length >= 2, `namedlinks watermark (print): the chapter prints to ${pages.length} pages (≥ 2)`);
       check(pages[0] && pages[0].text.includes('Shared with Sam') && pages[0].text.includes(want), `namedlinks watermark (print): pdf.js finds "${want}" in page 1's text`);
       note(`namedlinks watermark (print): per page, cells clear of text / with the stamp's light ink / light-ink pixels: ${pages.map((x, i) => `p${i + 1} ${x.free}/${x.inked}/${x.ink}`).join(', ')}`);
-      const bad = pages.map((x, i) => [i + 1, x]).filter(([, x]) => !(x.free > 0 && x.inked >= 8));
-      check(pages.length >= 2 && bad.length === 0, `namedlinks watermark (print): on every page (${pages.length}), drawn by pdf.js, the stamp's ink is in the cells with no text (≥ 8 cells of 16 px)${bad.length ? ' — missing on page(s) ' + bad.map(([i, x]) => `${i} (${x.inked} of ${x.free})`).join(', ') : ''}`);
+      note(`namedlinks watermark (print): per page, against the print without the stamp, cells / pixels of ink the stamp added: ${pages.map((x, i) => `p${i + 1} ${x.added}/${x.addedPx}`).join(', ')}`);
+      check(pages.length >= 2 && pages.every((x) => x.ctlPages === pages.length && x.ctlText === x.text), `namedlinks watermark (print): without the stamp layer the print has the same ${pages.length} pages with the same text on each (${pages[0] ? pages[0].ctlPages : '?'} pages): the stamp moves nothing, so the two can be compared`);
+      const bad = pages.map((x, i) => [i + 1, x]).filter(([, x]) => !(x.added >= 8));
+      check(pages.length >= 2 && bad.length === 0, `namedlinks watermark (print): on every page (${pages.length}), drawn by pdf.js, the stamp adds its ink where the print without it is bare paper (≥ 8 cells of 16 px)${bad.length ? ' — missing on page(s) ' + bad.map(([i, x]) => `${i} (${x.added} cells, ${x.addedPx} px)`).join(', ') : ''}`);
       check(!pages.slice(1).some((x) => x.text.includes(want)), `namedlinks watermark (print): the stamp is an image, not text (no "${want}" in the text after page 1) — the canvas check above is what proves it on every page`);
       await harvestCsp(p);
     } finally {
