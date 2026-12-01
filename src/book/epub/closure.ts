@@ -88,7 +88,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'printTypeCss', 'quoteAttribution', 'quoteAttributionDash', 'redactBarHtml', 'redactBlocks', 'redactCharEm', 'resolvePkgPath',
   'rightsLine', 'rightsModeOf', 'rightsYear', 'sceneEntryAt', 'sceneFigureHtml', 'sceneImageAt',
   'scriptFontData', 'scriptFontOfl', 'scriptFontsFor', 'scriptStack', 'sectionHtml', 'sectionLabel', 'sectionProseWords',
-  'sectionWords', 'sectionWordsMemo', 'sidewaysGroups', 'sidewaysPrintPages', 'slug', 'splitRedactions',
+  'sectionWords', 'sectionWordsById', 'sectionWordsMemo', 'sectionWordsRecounts', 'sidewaysGroups', 'sidewaysPrintPages', 'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
   'tableCellShort', 'tableHasHeader', 'tableNumericCols', 'tableParts', 'tableRowCells', 'textsItems',
   'themeFlourishImages', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',

@@ -6502,8 +6502,24 @@ async function w6Backup(page) {
   await page.waitForTimeout(150);
   return exportBackup(page);
 }
-/** The report's HTML, masked: its items' ids and the date in the subtitle. */
-const w6MaskReport = (h) => String(h).replace(/data-ir(id|undo)="[^"]*"/g, 'data-ir$1="#"');
+/** The report's HTML, masked: its items' ids blanked; a link to a section (the card's pages and rows and the account's
+ *  Change buttons, data-irsec since BEUK:importcard, 2026-11-20) named by that section's place in the report's own book,
+ *  not by its id. The ids are fresh in every import, 1.0's own too (two 1.0 imports of one file differ there and nowhere
+ *  else: W6DIAG run, 2026-12-01); the place keeps the link to the same section checked. An id that names no section of
+ *  the book is left as it is, and differs. */
+const w6MaskReport = (h, book) => {
+  const at = new Map(((book && book.sections) || []).map((s, i) => [s.id, i]));
+  return String(h)
+    .replace(/data-ir(id|undo)="[^"]*"/g, 'data-ir$1="#"')
+    .replace(/data-irsec="([^"]*)"/g, (m, id) => (at.has(id) ? `data-irsec="§${at.get(id)}"` : m));
+};
+/** The report's HTML as the page holds it once its tooltips have taken the titles in (BEUK:tips, in 1.0 and 2.0 alike,
+ *  moves a title into data-tip-text on a sweep every 1.5 s, not at once: the card's rows carry a title since
+ *  BEUK:importcard, so a read could land either side of a sweep). The sweep is run first, in either page. */
+const w6ReportHtml = (page) => page.evaluate(() => {
+  window.beukTips.flush();
+  return document.getElementById('irBody').innerHTML;
+});
 async function w6Desk2(ctx, origin, deskKind, deskBook) {
   const page = await openNext(ctx, origin);
   if (deskKind === 'empty') await page.waitForSelector('#btnOpenBackup', { timeout: 30_000 });
@@ -6661,13 +6677,17 @@ async function wave6Report(origin) {
       const r1 = await one.evaluate(W6_ONE, [lan, w6B64(f), 'lantern']);
       const two = await w6Desk2(c2, origin, 'lantern', lan);
       const r2 = await w6Two(two, f, 'yes');
-      const h2 = await two.evaluate(() => document.getElementById('irBody').innerHTML);
-      if (r2.done === 'report' && w6MaskReport(h2) === w6MaskReport(r1.report)) htmlEq++;
-      else bad.push(`${f.name}: the report's HTML differs`);
+      // both read once the tooltips' sweep has run (w6ReportHtml); each section link by its place in its own book
+      const h1 = await w6ReportHtml(one);
+      const h2 = await w6ReportHtml(two);
+      const book2 = (await w6Backup(two)).json.book;
+      const m1 = w6MaskReport(h1, r1.book), m2 = w6MaskReport(h2, book2);
+      if (r2.done === 'report' && m1 === m2) htmlEq++;
+      else bad.push(`${f.name}: the report's HTML differs${w6Diff(m1, m2)}`);
       // every reversible item, in order, in both
       const items = await one.evaluate(() => state.importReport.items.map((it) => ({ id: it.id, rev: it.reversible && it.state === 'applied', kind: it.kind }))); // eslint-disable-line no-undef
       // the report's items in the book's order (the dialog draws them by group): the same order as 1.0's state's
-      const ids2 = (await w6Backup(two)).json.book.importReport.items.map((it) => it.id);
+      const ids2 = book2.importReport.items.map((it) => it.id);
       await two.click('#btnIrReopen');
       for (const [i, it] of items.entries()) {
         if (!it.rev) continue;
@@ -6704,7 +6724,7 @@ async function wave6Report(origin) {
       await c2.close();
     }
   }
-  check(htmlEq === subset.length, `wave6 constraint 79: the report's HTML equals 1.0's (items' ids masked) for ${htmlEq} of ${subset.length} imports (3 DOCX, 1 EPUB, 1 PDF)${bad.length ? ' — ' + bad.slice(0, 3).join('; ') : ''}`);
+  check(htmlEq === subset.length, `wave6 constraint 79: the report's HTML equals 1.0's (items' ids masked, section links by place, after the tooltips' sweep) for ${htmlEq} of ${subset.length} imports (3 DOCX, 1 EPUB, 1 PDF)${bad.length ? ' — ' + bad.slice(0, 3).join('; ') : ''}`);
   check(undoEq === undos && undos > 0, `wave6 constraint 79: every reversible item's undo gives 1.0's book: ${undoEq} of ${undos}${bad.length ? ' — ' + bad.join(' | ') : ''}`);
   check(allEq === subset.length, `wave6 constraint 79: Undo the whole import gives 1.0's book for ${allEq} of ${subset.length}`);
   // edited since: the text an item names is changed, its undo is refused in 1.0's words; Dismiss and the reopen survive a reload
@@ -6725,6 +6745,14 @@ async function wave6Report(origin) {
     await two.click('#btnIrReopen');
     const opened = await two.evaluate(() => document.getElementById('modalImportReport').classList.contains('open') && document.querySelectorAll('#irBody .ir-item').length > 0);
     check(reopen && opened, 'wave6 constraint 79: after a reload the report rides in the book: its reopen button stands and opens it');
+    // the report opens on its card (BEUK:importcard, 2026-11-20); Dismiss report is the full account's, one step behind
+    // it ("See the full account"), as 1.0's own check import.card.opens-on-the-book has it: the writer's way there
+    const shown = (id) => two.evaluate((x) => { const e = document.getElementById(x); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }, id);
+    const onCard = await two.evaluate(() => document.querySelector('#modalImportReport .ir-modal').classList.contains('ir-card-view'));
+    const cardHides = onCard && !(await shown('btnIrDismiss')) && (await shown('btnIrEvery'));
+    await two.click('#btnIrEvery');
+    const accountShows = !(await two.evaluate(() => document.querySelector('#modalImportReport .ir-modal').classList.contains('ir-card-view'))) && (await shown('btnIrDismiss'));
+    check(cardHides && accountShows, `wave6 constraint 79: the reopened report is the card, Dismiss report one step behind it on the full account, as in 1.0 (card: ${cardHides}, full account: ${accountShows})`);
     await two.click('#btnIrDismiss');
     await two.click('button:text-is("Dismiss")');
     await two.waitForTimeout(500);

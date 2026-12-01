@@ -4308,14 +4308,29 @@ repo) on every pull request, on every push to `main`, and by hand
   never as a ledger entry added for green.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
   all against one production build of the studio (the `studio-build` job,
-  passed on as an artifact). `wave6` is left out of the matrix because it
-  is red on `main`; the workflow says why and where it is tracked. Put it
-  back when it is green. `noEditGate` and `oneSafety` are back in
+  passed on as an artifact). Every group is in the matrix; a group red
+  on `main` is left out, with the workflow saying why, and put back when
+  it is green. `noEditGate` and `oneSafety` are back in
   (2026-12-01): both threw in `choose()`, which waited for the Title
   Page's text editor to be visible, though a generated page hides it and
   shows `#genEditor` (1.0's syncEditor, studio task 4). `choose()` now
   waits for the section's editor to be mounted and for it or
-  `#genEditor` to be shown. `lockcopy` gets the DOCX oracle
+  `#genEditor` to be shown. `wave6` is back in the matrix (2026-12-01). Its two reds on
+  `main`, constraint 79's report HTML and the throw on `#btnIrDismiss`,
+  came from the import card (BEUK:importcard, af0af97e, 2026-11-20),
+  which the e2e had never followed; now it does. Behind them was a
+  third red: "a report event on Dumas costs under ~50 ms" (V,
+  2026-11-04). The card made it 53 ms (32.8 ms before) by counting the
+  book's words on every draw. BEUK:typingperf's memo was keyed by
+  section object, and a 2.0 import session hands 1.0 new objects on
+  every click. With the memo also found by section id, the report's own
+  part of a click fell from 36-46 ms to 11-19 ms (an interleaved A/B on
+  the Legion). The whole group then passed on the Legion. But the import
+  session around each click costs 35-53 ms there, and the bar measured
+  43.6-68.7 ms over five runs: it is marginal, and on a slower runner
+  it may fail. It is a plain check, not a p95 line, so
+  `BEUK_E2E_P95=report` does not cover it. Whether it should is V's
+  call. `lockcopy` gets the DOCX oracle
   venv; its lock-off comparison still reports NOT RUN without
   `LOCKCOPY_BASE`. `studio/e2e/shell.mjs` is not in CI.
 - **Typing latency: CI reports, the Legion gates** (V, 2026-12-01). The
