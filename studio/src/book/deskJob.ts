@@ -118,17 +118,30 @@ export const deskBusyVersion = (): number => version;
 
 /** What the page says (DeskBusy.tsx sets these to its toasts): a job cancelled; a heavy task refused because something
  *  else is under way. */
-export const deskBusyUi: { cancelled: (j: DeskJob) => void; busy: () => void } = { cancelled: () => undefined, busy: () => undefined };
+export const deskBusyUi: { cancelled: (j: DeskJob) => void; busy: () => void; resume: <T>(v: T) => T } = {
+  cancelled: () => undefined,
+  busy: () => undefined,
+  /** A value 1.0's task code waits on (a painted frame) resumes where that code runs (DeskBusy.tsx sets the export
+   *  session's: an export's next step reads the export's state of the book, src/export/state.ts exportResume). */
+  resume: (v) => v,
+};
 
 /** The job in hand, or null. */
 export const deskBusyJob = (): DeskJob | null => job;
 
 /** Begin a job: null when one is in hand already (nothing is started). */
-export function deskBusyBegin(title: string, stage: DeskStage | TaskStage, opts: { quiet?: boolean; kind?: TaskKind } = {}): DeskJob | null {
+export function deskBusyBegin(title: string, stage: DeskStage | TaskStage, opts: { quiet?: boolean; kind?: TaskKind; now?: boolean } = {}): DeskJob | null {
   if (job) return null;
   const j = new DeskJob(title, stage, !!opts.quiet, opts.kind ?? 'desk');
   job = j;
   if (!j.quiet && typeof document !== 'undefined') j.back = document.activeElement;
+  // a heavy task (opts.now) is on screen from its click: V, 2026-12-01, on a Kindle export of a long book: "I thought
+  // the app froze". Its work waits for the overlay to be painted (taskBusySeam.paint)
+  if (!j.quiet && opts.now) {
+    j.visible = true;
+    tell();
+    return j;
+  }
   // a quick arrival (the sample, a small backup, a new book) ends before this: the page never hears of it
   if (!j.quiet)
     setTimeout(() => {
@@ -193,9 +206,16 @@ export function deskBusyBackground(): boolean {
  *  "cancelled"), and ends. */
 export const taskBusySeam = {
   begin(kind: TaskKind, name: string): DeskJob | null {
-    const j = deskBusyBegin(String(name || ''), 'build', { kind });
+    const j = deskBusyBegin(String(name || ''), 'build', { kind, now: true });
     if (!j) deskBusyUi.busy();
     return j;
+  },
+  /** Settles once the overlay, at the job's stage, has been painted (two animation frames): what follows may hold the
+   *  page (a book serialized, a file put together) and the writer has already seen the boat and the stage. A job
+   *  that is not shown (none, ended, quiet) settles at once. */
+  paint(j: DeskJob | null): Promise<void> {
+    if (!j || j.ended || !j.visible) return Promise.resolve();
+    return deskBusyUi.resume(framesPainted());
   },
   step(j: DeskJob | null, stage: TaskStage, n?: number, total?: number): void {
     if (j) deskBusyStep(j, stage, n ?? 0, total ?? 0);
@@ -204,6 +224,22 @@ export const taskBusySeam = {
     j?.release();
   },
 };
+
+/** Two animation frames: what was drawn before the first has been painted by the second. A hidden page runs no
+ *  animation frame, so a timer settles it too. */
+export function framesPainted(): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const go = (): void => {
+      if (!done) {
+        done = true;
+        resolve();
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(go));
+    setTimeout(go, 100);
+  });
+}
 
 /** The overlay is put up this long after a job begins (DeskBusy.tsx): a quicker arrival shows nothing. */
 export const OVERLAY_DELAY_MS = 300;

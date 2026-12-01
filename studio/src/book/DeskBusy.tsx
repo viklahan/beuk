@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { BeukProgress } from '../shell/BeukProgress';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
+import { exportEnv } from '../closure';
 import { TASK_COUNTED, deskBusyBackground, deskBusyCancel, deskBusyJob, deskBusySubscribe, deskBusyUi, deskBusyVersion, taskBusySeam, type DeskJob, type DeskStage, type TaskStage } from './deskJob';
 
 /* The overlay while a book is brought to the desk (deskJob.ts): the import's own overlay (client/index.html
@@ -27,6 +28,9 @@ import { TASK_COUNTED, deskBusyBackground, deskBusyCancel, deskBusyJob, deskBusy
 
 // 1.0's code reaches the studio's heavy-task jobs here (client/index.html taskBusyBegin / Step / End)
 if (typeof window !== 'undefined') (window as unknown as { beukTaskBusy?: typeof taskBusySeam }).beukTaskBusy = taskBusySeam;
+// a painted frame a task waits on (taskBusySeam.paint) resumes in the export session the task runs in (its next step
+// reads the export's state of the book; outside a session exportEnv.resume hands the value back as it is)
+deskBusyUi.resume = (v) => exportEnv.resume(v);
 
 const COUNTED: ReadonlySet<DeskStage> = new Set<DeskStage>(['pictures', 'chapters', 'save']);
 

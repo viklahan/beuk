@@ -7,7 +7,7 @@ import meta from '../src/generated/strings-meta.json';
 import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { importToDevice } from '../src/book/store';
-import { cloudFacts, loadClosure, setClosureLang, setClosureT, shelfEnv } from '../src/closure/index';
+import { cloudFacts, exportEnv, loadClosure, setClosureLang, setClosureT, shelfEnv } from '../src/closure/index';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { desk } from '../src/environment/page';
@@ -24,7 +24,7 @@ import { fixtures } from './fixtures';
 type Rec = Record<string, unknown>;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
 createRequire(import.meta.url)('../../client/assets/vendor/jszip.min.js'); // its UMD sets the global JSZip
-const JSZip = (globalThis as unknown as { JSZip: { prototype: { generateAsync: (...a: unknown[]) => Promise<unknown> } } }).JSZip;
+const JSZip = (globalThis as unknown as { JSZip: { prototype: { generateAsync: (...a: unknown[]) => Promise<unknown>; file: (...a: unknown[]) => unknown } } }).JSZip;
 /** The desk's job module: absent on the code before BEUK:taskbusy (where these tests ran red first). */
 let jobs: Rec | null = null;
 beforeAll(async () => {
@@ -112,7 +112,74 @@ async function boatUp(kind: string) {
   for (const el of Array.from(document.body.children)) if (el.id !== 'deskBusy') expect(el.hasAttribute('inert'), el.id || el.className).toBe(true);
 }
 
+/** Animation frames drawn, as entries in `log` ('frame'), from now on. */
+function countFrames(log: string[]): void {
+  const raf = window.requestAnimationFrame.bind(window);
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) =>
+    raf((ts: number) => {
+      log.push('frame');
+      cb(ts);
+    }),
+  );
+}
+/** The frames drawn between the click and the work, and whether the overlay was up when the work began. */
+function before(log: string[]): { frames: number; work: string | undefined } {
+  const at = log.indexOf('click'), work = log.findIndex((x) => x.startsWith('work'));
+  return { frames: log.slice(at, work < 0 ? undefined : work).filter((x) => x === 'frame').length, work: log[work] };
+}
+
 describe('every heavy task on the boat', { timeout: 120_000 }, () => {
+  /* V, 2026-12-01, on a Kindle export of a long book: "I thought the app froze". The overlay is put up at the click and
+     painted (two animation frames) before the work that holds the page begins: Word's file put together (synchronous,
+     just before its first zip entry is written), the store-ready EPUB's book serialized. */
+  it('the boat is on screen before the work begins: two frames drawn with the overlay up before Word is put together, and before the EPUB’s book is serialized', async () => {
+    await studioWith(book('real/lantern-coast-book-one'));
+    await openExport();
+    const log: string[] = [];
+    countFrames(log);
+    const realFile = JSZip.prototype.file;
+    vi.spyOn(JSZip.prototype, 'file').mockImplementation(function (this: unknown, ...a: unknown[]) {
+      if (!log.some((x) => x.startsWith('work'))) log.push($('deskBusy') ? 'work, the overlay up' : 'work, no overlay');
+      return realFile.apply(this, a);
+    });
+    const got = downloads();
+    log.push('click');
+    await click($('btnDownloadDocx'));
+    await waitFor(() => expect(got.length).toBe(1), { timeout: 30_000 });
+    expect(before(log).work, 'Word').toBe('work, the overlay up');
+    expect(before(log).frames, 'frames drawn before Word is put together').toBeGreaterThanOrEqual(2);
+    await waitFor(() => expect($('deskBusy')).toBeNull());
+
+    // the store-ready EPUB: its book is serialized (exportEnv.serialize, 1.0's serializeBook on the export's state)
+    log.length = 0;
+    cloudFacts.available = true;
+    cloudFacts.user = { id: 'u1', email: 'a@example.test' } as never;
+    shelfEnv.apiFetch = async (path: string) => (path === '/api/epub' ? { __blob: new Blob(['x'], { type: 'application/epub+zip' }), __headers: new Headers() } : null);
+    let ser = exportEnv.serialize;
+    Object.defineProperty(exportEnv, 'serialize', {
+      configurable: true,
+      get: () =>
+        ser &&
+        (() => {
+          if (!log.some((x) => x.startsWith('work'))) log.push($('deskBusy') ? 'work, the overlay up' : 'work, no overlay');
+          return ser!();
+        }),
+      set: (v) => {
+        ser = v;
+      },
+    });
+    try {
+      log.push('click');
+      await click($('btnBuildEpub'));
+      await waitFor(() => expect(got.length).toBe(2), { timeout: 30_000 });
+    } finally {
+      Object.defineProperty(exportEnv, 'serialize', { configurable: true, writable: true, enumerable: true, value: null });
+    }
+    expect(before(log).work, 'the EPUB').toBe('work, the overlay up');
+    expect(before(log).frames, 'frames drawn before the book is serialized').toBeGreaterThanOrEqual(2);
+  });
+
+
   it('Word: greyed with the boat while it is built; Cancel saves nothing; one heavy task at a time; the page is the page again after', async () => {
     await studioWith(book('real/lantern-coast-book-one'));
     await openExport();
