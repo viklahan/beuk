@@ -14,6 +14,7 @@ import { backupJson, parseBackup } from '../src/book/backup';
 import { exportBook, importBook } from '../../src/book/editor/index';
 import { readBook } from '../../src/book/read';
 import { installCanvas } from './print-fixture';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* BEUK:customtrim (2026-11-30): the writer's own trim size, through the studio's lifted 1.0 code and the book format —
    the print file's page size (print's module), the wrap calculator and the store check (the main closure), and a
@@ -145,13 +146,10 @@ describe('your own trim size and the page rulers: the words', () => {
       if (code !== 'en') expect(KEYS.filter((k) => p[k] !== enPack[k]).length, code + ' has its own text for most keys').toBeGreaterThan(KEYS.length - 3);
     }
   });
-  it('docs/strings-pending-signoff.md lists every key as a draft, and approves none', () => {
+  it("docs/strings-pending-signoff.md lists every key, and section 17 records V's blanket sign-off (2026-11-30)", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf('Your own trim size and the page rulers (');
-    expect(at).toBeGreaterThan(0);
-    const sec = doc.slice(at);
-    expect(sec).toContain('not approved');
+    const sec = docSection(doc, "Your own trim size and the page rulers (");
+    expectBlanketSignoff(sec, '2026-11-30');
     for (const k of KEYS) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });

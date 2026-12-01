@@ -1,10 +1,24 @@
 # Interface strings waiting for V's sign-off
 
-**None of this is approved.** Every translation below is a draft written by Claude: it is not approved, has not been reviewed by a native
-speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-English text is the source; it is the only column that is final wording.
+**Sections 1 to 13 and 25 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
+Sections 14 to 24 are signed off: see "Signed off" below. Section 25 is not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
-Last updated 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+## Signed off
+
+| Sections | Date | What V gave |
+|---|---|---|
+| 14 to 18 | 2026-11-30 | "a blanket sign-off of the pending strings, sections 14–18 (not a per-string read)" |
+| 19 to 24 | 2026-12-01 | answered "Yes" to signing off sections 19–24 |
+
+This is **blanket sign-off by V, not a per-string read**. It was not recorded here when it was given; it was recorded on 2026-12-01.
+The drafts in these sections were written by Claude and no native speaker reviewed them. Each signed-off section's heading says so, and its drafts
+stay below as written. The sign-off covers the keys listed in those sections; it does not make a claim about any single string's wording.
+
+**Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
+language). Whether to translate them is V's decision, still pending. They stay English-only.
+
+Last updated 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5767,7 +5781,9 @@ carry only the two here, a known gap.
 - **ja** 日本語: `部 · {title}`
 - **zh-Hans** 简体中文: `部分 · {title}`
 
-## 14. Opening a device book stored by an older build (13 keys, 2026-11-28)
+## 14. Opening a device book stored by an older build (13 keys, 2026-11-28) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
@@ -6114,7 +6130,9 @@ Points worth a look:
 - **hi** हिन्दी: `अभी नहीं`
 - **mr** मराठी: `आत्ता नको`
 
-## 15. Part of the book has not arrived in this tab (4 keys, 2026-11-28)
+## 15. Part of the book has not arrived in this tab (4 keys, 2026-11-28) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Agora Part 0B, Task 7. A book is a spine plus one document per chapter; another tab's new chapter can reach this tab
 spine first, its text a moment later. Until the text is here the chapter is read-only (no editor: a write into a text
@@ -6469,7 +6487,9 @@ Points worth a look:
 - **hi** हिन्दी: `इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।`
 - **mr** मराठी: `या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.`
 
-## 16. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30)
+## 16. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The overlay that greys the page while the Import button's import runs (`client/index.html` BEUK:importbusy; the 2.0
 studio shows 1.0's own markup, `studio/src/import/ImportHost.tsx`). Its 13 keys sit in `client/index.html` `UI_STRINGS`:
@@ -6718,7 +6738,9 @@ read by a native speaker.** No translation service or API was called. Numbered 1
 - **ja** 日本語: `本を保存しています…`
 - **zh-Hans** 简体中文: `正在保存书…`
 
-## 17. Your own trim size and the page rulers (19 keys, 2026-11-30)
+## 17. Your own trim size and the page rulers (19 keys, 2026-11-30) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The writer's own trim size (Export → Print: the entry under the trim grid) and the page rulers on the Print Interior
 View (V's approval, 2026-11-30; `client/index.html` `BEUK:customtrim`). Its 19 keys sit in `client/index.html` `UI_STRINGS`:
@@ -7109,7 +7131,9 @@ Points worth a look:
 - **ja** 日本語: `ルーラーのハンドルをドラッグするか、選択して矢印キーを使うと、その余白を設定できます。余白はカスタムに切り替わります。`
 - **zh-Hans** 简体中文: `拖动标尺上的手柄，或选中后使用方向键，即可设置该边距。边距会切换为自定义。`
 
-## 18. The indent ruler (5 keys, 2026-11-30)
+## 18. The indent ruler (5 keys, 2026-11-30) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The ruler above the writing page in Studio 2.0 (`studio/src/editor/IndentRuler.tsx`; V's ruling, 2026-11-30: one
 first-line marker that sets the BOOK's indent, any value) and the Style tab's Indent Depth list when the book's
@@ -7237,7 +7261,9 @@ Points worth a look:
 - **ja** 日本語: `カスタム: {v}`
 - **zh-Hans** 简体中文: `自定义：{v}`
 
-## 19. The EPUBCheck line on a fail names the version (1 key changed, 2026-11-30)
+## 19. The EPUBCheck line on a fail names the version (1 key changed, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Store-ready's eBook group shows which EPUBCheck judged the book. The pass line (`store.c.epub.ok`) already carried
 `{ver}`; the fail line (`store.c.epub.fail`) did not, so a writer with a failing book could not tell which release
@@ -7275,7 +7301,9 @@ How the drafts were made:
 - **ja** 日本語: `EPUBCheck {ver} が致命的エラー {f} 件、エラー {e} 件を見つけました。`
 - **zh-Hans** 简体中文: `EPUBCheck {ver} 发现 {f} 个致命错误和 {e} 个错误。`
 
-## 20. KDP's custom paperback trims (3 keys, 2026-11-30)
+## 20. KDP's custom paperback trims (3 keys, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line. The 7 changed `TRIM_SIZES` notes below stay English-only: that is an OPEN question for V, not covered by this sign-off.
 
 The six standard trims KDP publishes no page range for but takes as custom paperback sizes (4.25 × 7, 5 × 7, A5,
 7 × 9, 6.63 × 10.25 and 8 × 8 in; KDP help G201834180), V's approval 2026-11-30; `client/index.html` `BEUK:kdpcustom`.
@@ -7373,7 +7401,9 @@ review's ruling (2026-11-30) they are not translated now. Before → after:
 - **ja** 日本語: `KDPもIngramSparkも、この仕上がりはカスタムサイズとしても印刷しません。`
 - **zh-Hans** 简体中文: `KDP 和 IngramSpark 都不印这个开本，即使作为自定义尺寸也不印。`
 
-## 21. The print wrap's paper menu: KDP's spine factors (2 new keys, 2 changed numbers, 2026-11-30)
+## 21. The print wrap's paper menu: KDP's spine factors (2 new keys, 2 changed numbers, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The Cover Maker's Print Wrap **Paper stock** menu (`client/index.html` `#cmWrapPaper`, keys `covermk.wrap.paper*` in every
 `UI_STRINGS` pack, Hindi and Marathi in `BEUK:ui-hi-mr`). Branch fix/wrap-spine-factors: the menu's factors are now
@@ -7430,7 +7460,9 @@ How the drafts were made:
 - **ja** 日本語: `KDP プレミアムカラー · 1ページ 0.002347 in`
 - **zh-Hans** 简体中文: `KDP 高级彩色 · 每页 0.002347 in`
 
-## 22. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30)
+## 22. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The overlay that greys the page while a book is brought to the desk (`studio/src/book/deskJob.ts` and `DeskBusy.tsx`:
 a shelf book, a backup opened, a History restore, the sample, a new book, a book reopened from this device). Its 16 keys
@@ -7737,7 +7769,9 @@ Numbered 22: sections 14 to 18 were taken, and main's sections 19 (the EPUBCheck
 - **ja** 日本語: `ページを描いています…`
 - **zh-Hans** 简体中文: `正在绘制页面…`
 
-## 23. Store-ready? for eBooks: Amazon KDP (192 keys, 2026-11-30)
+## 23. Store-ready? for eBooks: Amazon KDP (192 keys, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Store publishing checks, slice 1 (`client/index.html` `BEUK:ebookcheck`): the Print / eBook switch at the top of the
 Store-ready? dialog, the KDP eBook verdict, the severity words, every check's name and findings, the Kindle Previewer
@@ -11251,7 +11285,9 @@ Points worth a look:
 - **ja** 日本語: `これらの PNG 画像に透明なピクセルがあるか、Beuk は読み取れませんでした: {list}。Kindle Previewer で確認してください。`
 - **zh-Hans** 简体中文: `Beuk 无法读取这些 PNG 图片是否有透明像素：{list}。请在 Kindle Previewer 中检查。`
 
-## 24. Store-ready? for eBooks: KDP follow-up — body style and a Contents page at the end (2 keys, 2026-12-01)
+## 24. Store-ready? for eBooks: KDP follow-up — body style and a Contents page at the end (2 keys, 2026-12-01) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 V's two rulings of 2026-12-01 on the KDP eBook card (`client/index.html` `BEUK:ebookcheck`). The keys sit beside
 section 23's: in `EBOOKCHECK_STRINGS` (English and the 12 packs beside it) right after `store.ebk.f.tocLate`, and for

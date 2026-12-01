@@ -10,6 +10,7 @@ import { arriveForExport } from '../src/export/state';
 import { exportSafe } from '../src/export/safe';
 import { loadPrint, type PrintClosure } from '../src/print/print';
 import { installCanvas } from './print-fixture';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* BEUK:kdpcustom (2026-11-30). Since KDP's paperback custom trim range (4–8.5 × 6–11.69 in, KDP help G201834180) went
    into the store check, six of Beuk's standard trims that KDP publishes no page range for pass KDP paperback as custom
@@ -164,13 +165,14 @@ describe("KDP's custom paperback trims: the words", () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md lists the three as drafts, and approves none', () => {
+  it("docs/strings-pending-signoff.md lists the three keys, records V's blanket sign-off (2026-12-01), and keeps the English-only trim notes open", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf("KDP's custom paperback trims (");
-    expect(at).toBeGreaterThan(0);
-    const sec = doc.slice(at);
-    expect(sec).toContain('UNSIGNED');
+    const sec = docSection(doc, "KDP's custom paperback trims (");
+    expectBlanketSignoff(sec, '2026-12-01');
     for (const k of KEYS) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
+    // the sign-off covers the keys, not a decision to translate the seven changed TRIM_SIZES notes: that stays open
+    expect(sec).toContain('OPEN question for V');
+    expect(sec).toContain('Changed English-only notes (no key, no translation; for V to decide)');
+    expect(doc).toContain('**Still open (not covered by the sign-off):**');
   });
 });
