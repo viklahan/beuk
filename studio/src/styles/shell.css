@@ -189,6 +189,10 @@ body.zen .pane-fold { display: none; }
 
 /* ---------- Centre: the tab row and the writing page ---------- */
 .center-tabs { display: flex; gap: 4px; padding: 12px 18px 0; flex: 0 0 auto; }
+/* Four tabs (the Workshop's is the fourth) are wider than a phone's, or a narrow window's, centre pane: the row scrolls
+   on its own, so every tab can be reached, and the pane never scrolls sideways under it. The row is raised 1px over the
+   page's top border (padding + negative margin) so the open tab still runs into the page. */
+.center-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; position: relative; z-index: 1; padding-block-end: 1px; margin-block-end: -1px; }
 .ctab {
   border: 1px solid transparent; border-block-end: none; background: transparent; color: var(--muted);
   padding: 9px 16px; font-size: 13px; font-weight: 600; border-start-start-radius: 9px; border-start-end-radius: 9px;
