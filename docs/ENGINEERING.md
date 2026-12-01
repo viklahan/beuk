@@ -776,15 +776,29 @@ the task there). The builds that do this write the same bytes by construction, f
 - the box set (`boxSetFilesMade`, each page by `renderBoxSetEntry`);
 - Word (`docxDocumentXmlMade`: `buildDocxDocumentXml` is three steps, start, one section, end, run at once; the task
   runs the same steps a slice at a time).
+- the audio script (its plan is made once the boat is painted; `acxZipEntriesMade` makes one script per step, and the
+  pronunciation guide's detection, `acxDetectCandidatesMade`, reads one section per step; its list stands for the one
+  the guide asks for during that one synchronous call, `acxDetectAhead`).
 `studio/test/task-busy-epub-parity.test.ts` holds each to the at-once build on every fixture, with every page its own slice.
 
-**Measured on The Three Musketeers (Dumas), the studio as built, Legion.** On main the Kindle EPUB (`#btnBuildEpub`, made
-on the server) holds the page for no long task at all: the 2 to 3 s are the server's build, with only the button's
-words to show for them. The three checks in the export screen are short: Validate 239 ms (one long task, 205 ms),
-Accessibility 155 ms (118 ms), Print preflight 50 ms; Markdown 341 ms (54 ms) and HTML 234 ms (80 ms). They stay off
-the overlay (a follow-up splits them if a longer book needs it). The print preview's first build and the print interior
-view's pagination are not measured here. The print bake (`pivBakeAcross`) runs behind an open print view, which stays
-usable and redraws when it lands.
+**Measured on The Three Musketeers (Dumas), the studio as built, Legion** (scratchpad scripts `measure-kdp.mjs`,
+`measure-exports.mjs`: long tasks by PerformanceObserver, frame gaps by requestAnimationFrame, a CPU profile by CDP).
+The longest main-thread task from the click to the download, main then this branch:
+
+| Task | main | here | overlay on screen |
+|---|---|---|---|
+| Kindle EPUB (made on the server; 2.1 to 2.8 s of it is the server) | none | none | none on main; 35 to 43 ms after the click here |
+| Word | 121 ms | 60 ms | about 40 ms |
+| Submission manuscript | 140 ms | 108 ms | about 40 ms |
+| Audio script | 635 ms | 184 ms | about 40 ms |
+| Box set | 232 ms | 149 ms | about 40 ms |
+| Add a Book (Chicot) | 61 ms | 67 ms | 13 ms |
+
+So the Kindle export never held the page: for 2 to 3 s it showed only the button's words. The three checks in the export
+screen are short and stay off the overlay (a follow-up splits them if a longer book needs it): Validate 225 to 267 ms
+(one task), Accessibility 138 to 160 ms, Print preflight 38 to 52 ms; Markdown and HTML at most 84 ms. The print
+preview's first build and the print interior view's pagination are not measured here. The print bake (`pivBakeAcross`)
+runs behind an open print view, which stays usable and redraws when it lands.
 - **Not converted, on purpose**: the sidebar's section completion meters (`#progressBlock`), the Goals room's meters and
   calendar, History's change bars and the book viewer's page scrubber are readouts of the book's own numbers or a
   control, not a task the writer waits on; a bobbing boat beside the writing would be motion that never ends (WCAG
