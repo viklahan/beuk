@@ -87,6 +87,8 @@ export function arriveForExport(c: Closure, book: Rec): State {
   s.outline = a.olNormalize(doc.outline, s.sections);
   s.images = Array.isArray(doc.images) ? doc.images : [];
   s.research = a.rsNormalize(doc.research);
+  // BEUK:generators — 1.0's applyBookDoc: the Workshop's accepted items and Covenant bindings (resolveBoundText reads them)
+  s.generated = isRec(doc.generated) ? (structuredClone(doc.generated) as Rec) : undefined;
   s.customThemes = Array.isArray(doc.customThemes) ? doc.customThemes.map((x) => a.normalizeCustomTheme(x)).filter(Boolean) : [];
   arrivePrint(c, doc, s);
   if (doc.exportPlatform) s.exportPlatform = doc.exportPlatform;
