@@ -22447,12 +22447,30 @@
          its own string to itself — no recount — so the book's total is
          a sum of remembered numbers, identical to a full recount. */
       const sectionWordsMemo = new WeakMap();
+      /* BEUK:typingperf — and by the section's id: the 2.0 studio hands 1.0 a new copy of the book for each import
+         session (every click on the import report: src/import/import.ts importBegin), new section objects holding the
+         same words. The import card counts the book's words each time it is drawn (irCardWords), and a memo by object
+         alone recounted the whole book on every click (Dumas: ~30 ms a click, wave6's "a report event on Dumas"). A
+         count is found again by id only when its text, title, subtitle and the book's language are exactly the ones
+         it was counted from, so it still equals a recount. The entry then holds the new copy's strings, so the old
+         copy's text is not kept alive; the map is let go past 4096 ids (sections deleted since). */
+      const sectionWordsById = new Map();
+      let sectionWordsRecounts = 0; /* the sections counted afresh, not remembered (the self-check perf.words.same-words-new-copy reads it) */
       function sectionProseWords(s) {
         const lang = state.meta.language;
-        const m = countWordsFresh ? null : sectionWordsMemo.get(s);
-        if (m && m.c === s.content && m.t === s.title && m.st === s.subtitle && m.l === lang) return m.w;
+        const m = countWordsFresh ? null : (sectionWordsMemo.get(s) || (s.id != null ? sectionWordsById.get(s.id) : undefined));
+        if (m && m.c === s.content && m.t === s.title && m.st === s.subtitle && m.l === lang) {
+          if (sectionWordsMemo.get(s) !== m) { const again = { c: s.content, t: s.title, st: s.subtitle, l: lang, w: m.w }; sectionWordsMemo.set(s, again); sectionWordsById.set(s.id, again); }
+          return m.w;
+        }
+        sectionWordsRecounts++;
         const w = countWords(s.content) + countWords(s.title) + countWords(s.subtitle);
-        sectionWordsMemo.set(s, { c: s.content, t: s.title, st: s.subtitle, l: lang, w });
+        const e = { c: s.content, t: s.title, st: s.subtitle, l: lang, w };
+        sectionWordsMemo.set(s, e);
+        if (s.id != null) {
+          if (sectionWordsById.size > 4096) sectionWordsById.clear();
+          sectionWordsById.set(s.id, e);
+        }
         return w;
       }
       function sectionChars(s) {
@@ -85145,6 +85163,39 @@
             if (cloudDirty) cloudAutosaveTick();
           }
         } }/* /BEUK:typingperf-check */);
+      /* a new copy of a section with the same words keeps its remembered count (found by its id); a copy whose words
+         changed is counted afresh; every count equals one taken from scratch */
+      SELF_CHECKS_ASYNC.push({ id: "perf.words.same-words-new-copy", feature: "perf", name: "A section's word count is remembered across a new copy of it holding the same words (the 2.0 studio hands 1.0 a new copy of the book for each click on the import report): the copy is not counted again; a copy whose words, title or the book's language changed is counted afresh; every count equals a count from scratch",
+        async run() {
+          const NL2 = String.fromCharCode(10, 10);
+          const keepLang = state.meta.language;
+          const id = "sc-words-" + Date.now().toString(36);
+          const copy = (x, over) => Object.assign({}, x, { content: (" " + x.content).slice(1), title: (" " + x.title).slice(1) }, over || {}); /* new strings of the same text, as a new copy of the book has */
+          const scratch = (s) => { countWordsFresh = true; try { return sectionWords(s); } finally { countWordsFresh = false; } };
+          try {
+            state.meta.language = "en"; /* the words below are English: counted as such, whatever book is on the desk */
+            const a = { id, type: "chapter", kind: "body", title: "The Harbour", subtitle: "", content: "Dawn broke over the water." + NL2 + "Fog lay on the quay, and the boats waited." };
+            const w1 = sectionWords(a);
+            const r0 = sectionWordsRecounts;
+            const b = copy(a);
+            const w2 = sectionWords(b), kept = sectionWordsRecounts === r0;
+            const c = copy(a, { content: a.content + " Rain came sideways." });
+            const w3 = sectionWords(c), recounted = sectionWordsRecounts === r0 + 1;
+            const d = copy(a, { title: "The Crossing Home" });
+            const w4 = sectionWords(d), retitled = sectionWordsRecounts === r0 + 2;
+            state.meta.language = "fr";
+            const e = copy(a);
+            sectionWords(e);
+            const relang = sectionWordsRecounts === r0 + 3;
+            state.meta.language = "en";
+            const exact = w1 === scratch(a) && w2 === w1 && w3 === scratch(c) && w3 === w1 + 3 && w4 === scratch(d) && w4 === w1 + 1;
+            return scVerdict(kept && recounted && retitled && relang && exact,
+              "the same words in a new copy kept (" + kept + "), changed words counted afresh (" + recounted + "), a changed title (" + retitled + "), another language (" + relang + "); the counts " + [w1, w2, w3, w4].join(", ") + " equal counts from scratch (" + exact + ")");
+          } finally {
+            state.meta.language = keepLang;
+            sectionWordsById.delete(id);
+          }
+        } });
       /* ==== /BEUK:typingperf ==== */
       /* ==== BEUK:slim ==== */
       SELF_CHECKS_ASYNC.push({ id: "shell.sample.external", feature: "sample",
