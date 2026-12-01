@@ -6,7 +6,7 @@ import meta from '../src/generated/strings-meta.json';
 import { TASK_KINDS, TASK_STAGES } from '../src/book/deskJob';
 
 /* The heavy tasks' overlay words (client/index.html BEUK:taskbusy strings, and BEUK:ui-hi-mr): English, and UNSIGNED
-   drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 25. DeskBusy.tsx
+   drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 27. DeskBusy.tsx
    draws a task's heading and stage by name ('taskbusy.title.' + kind, 'taskbusy.stage.' + stage). */
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const SRC = path.join(import.meta.dirname, '..', 'src');
@@ -38,9 +38,9 @@ describe('the heavy tasks’ overlay words', () => {
     }
     expect(holes(en['taskbusy.stage.read']!)).toEqual(['{done}', '{total}']);
   });
-  it('docs/strings-pending-signoff.md section 25 lists every key as an UNSIGNED draft, and approves none', () => {
+  it('docs/strings-pending-signoff.md section 27 lists every key as an UNSIGNED draft, and approves none', () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf('## 25. Every heavy task on the boat');
+    const at = doc.indexOf('## 27. Every heavy task on the boat');
     expect(at).toBeGreaterThan(0);
     const sec = doc.slice(at);
     expect(sec).toContain('UNSIGNED');

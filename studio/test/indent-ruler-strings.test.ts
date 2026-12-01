@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* The indent ruler's words (client/index.html BEUK:indentruler, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in
    the 14 other interface languages, listed for V in docs/strings-pending-signoff.md. */
@@ -31,13 +32,10 @@ describe('the indent ruler’s words', () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md lists every key as a draft, and approves none', () => {
+  it("docs/strings-pending-signoff.md lists every key, and section 18 records V's blanket sign-off (2026-11-30)", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf('The indent ruler (');
-    expect(at).toBeGreaterThan(0);
-    const sec = doc.slice(at);
-    expect(sec).toContain('not approved');
+    const sec = docSection(doc, "The indent ruler (");
+    expectBlanketSignoff(sec, '2026-11-30');
     for (const k of KEYS) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { loadClosure, type Closure } from '../src/closure/index';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* The cover wrap's spine factors are KDP's own (fix/wrap-spine-factors, 2026-11-30).
 
@@ -88,12 +89,10 @@ describe("the wrap's spine is KDP's published formula", () => {
     }
   });
 
-  it('docs/strings-pending-signoff.md lists the two new papers as drafts, and approves none', () => {
+  it("docs/strings-pending-signoff.md lists the two new papers, and section 21 records V's blanket sign-off (2026-12-01)", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = doc.slice(doc.indexOf("## 21. The print wrap's paper menu"));
-    expect(sec.length).toBeGreaterThan(100);
-    expect(sec).toContain('not approved');
+    const sec = docSection(doc, "## 21. The print wrap's paper menu");
+    expectBlanketSignoff(sec, '2026-12-01');
     for (const k of ['covermk.wrap.paperStdColor', 'covermk.wrap.paperPremiumColor']) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });

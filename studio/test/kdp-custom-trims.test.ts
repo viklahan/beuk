@@ -10,6 +10,7 @@ import { arriveForExport } from '../src/export/state';
 import { exportSafe } from '../src/export/safe';
 import { loadPrint, type PrintClosure } from '../src/print/print';
 import { installCanvas } from './print-fixture';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* BEUK:kdpcustom (2026-11-30). Since KDP's paperback custom trim range (4–8.5 × 6–11.69 in, KDP help G201834180) went
    into the store check, six of Beuk's standard trims that KDP publishes no page range for pass KDP paperback as custom
@@ -39,11 +40,11 @@ beforeAll(async () => {
 });
 const SIX = ['4.25x7', '5x7', '5.83x8.27', '7x9', '6.63x10.25', '8x8'];
 const PARA = 'The tide came in over the mud flats and the gulls rose all at once, crying over the harbour while the ferry sounded its horn twice for the far shore.';
-function book(trim: string): Rec {
+function book(trim: string, paras = 30): Rec {
   const b = structuredClone((c.api as Api).buildEmptyBook()) as Rec;
   const ch = (b.sections as Rec[]).find((s) => s.type === 'chapter')!;
   ch.title = 'One';
-  ch.content = Array.from({ length: 30 }, () => PARA).join('\n\n');
+  ch.content = Array.from({ length: paras }, () => PARA).join('\n\n');
   b.printTrim = trim;
   return b;
 }
@@ -55,14 +56,14 @@ function stateOf(b: Rec, into: { setState: (s: never) => void }): Rec {
 }
 const note = (id: string) => ((c.api as Api).TRIM_SIZES as { id: string; note: string }[]).find((x) => x.id === id)!.note;
 /** The print preflight's text for a book at `trim`, as 1.0's runPrintPreflight writes it (print's module). */
-function preflight(trim: string): string {
+function preflight(trim: string, paras?: number): string {
   let box = document.getElementById('preflightResults');
   if (!box) {
     document.body.insertAdjacentHTML('beforeend', '<div id="preflightResults" style="display:none;"></div>');
     box = document.getElementById('preflightResults')!;
   }
   box.innerHTML = '';
-  stateOf(book(trim), pc);
+  stateOf(book(trim, paras), pc);
   (pc.api as Api).runPrintPreflight();
   return box.textContent || '';
 }
@@ -146,6 +147,43 @@ describe("the six trims KDP takes as custom paperback sizes", () => {
   });
 });
 
+/* BEUK:wordspacing (2026-12-01): the preflight's clean line said "the page count sits inside KDP's range for this trim"
+   for every trim, though the page count is checked only against a KDP range Beuk has (TRIM_SIZES[].kdp). Where there is
+   none it now says the page count was not checked against one; where there is one it says what it said. */
+describe("the print preflight's clean line says only what was checked", () => {
+  it("a trim with no KDP page range: the clean line does not claim one; a trim with one: as before", () => {
+    const none = [...SIX, '10x8', '11x8.5', 'custom-5.3x7.9in'];
+    for (const id of none) {
+      const text = preflight(id);
+      expect(text, id + ': the book is clean here, so the line is shown').toContain(t('preflight.clean'));
+      expect(text, id).toContain(t('preflight.cleanSubNoRange'));
+      expect(text, id).not.toContain(t('preflight.cleanSub'));
+      expect(text, id).not.toMatch(/inside KDP's range/);
+    }
+    // a book long enough for KDP's 24-page minimum (the 30-paragraph book is about 4 pages), so the range is checked and holds
+    for (const id of ['6x9', '5x8']) {
+      const text = preflight(id, 240);
+      expect(text, id).toContain(t('preflight.clean'));
+      expect(text, id).toContain(t('preflight.cleanSub'));
+      expect(text, id).not.toContain(t('preflight.cleanSubNoRange'));
+    }
+  });
+  it('every interface language has preflight.cleanSubNoRange as text of its own, and section 26 lists it as an UNSIGNED draft', () => {
+    const enPack = pack('en');
+    for (const code of meta.order) {
+      const p = pack(code);
+      expect(typeof p['preflight.cleanSubNoRange'] === 'string' && p['preflight.cleanSubNoRange'] !== '', code).toBe(true);
+      if (code !== 'en') expect(p['preflight.cleanSubNoRange'], code).not.toBe(enPack['preflight.cleanSubNoRange']);
+      expect(p['preflight.cleanSubNoRange'], code).not.toMatch(/KDP/);
+    }
+    const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
+    const sec = doc.slice(doc.indexOf("## 26. The print preflight's clean line"));
+    expect(sec.length).toBeGreaterThan(100);
+    expect(sec).toContain('UNSIGNED');
+    expect(sec).toContain('### `preflight.cleanSubNoRange`');
+  });
+});
+
 /* ---- the words ---- */
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;
@@ -164,13 +202,14 @@ describe("KDP's custom paperback trims: the words", () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md lists the three as drafts, and approves none', () => {
+  it("docs/strings-pending-signoff.md lists the three keys, records V's blanket sign-off (2026-12-01), and keeps the English-only trim notes open", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf("KDP's custom paperback trims (");
-    expect(at).toBeGreaterThan(0);
-    const sec = doc.slice(at);
-    expect(sec).toContain('UNSIGNED');
+    const sec = docSection(doc, "KDP's custom paperback trims (");
+    expectBlanketSignoff(sec, '2026-12-01');
     for (const k of KEYS) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
+    // the sign-off covers the keys, not a decision to translate the seven changed TRIM_SIZES notes: that stays open
+    expect(sec).toContain('OPEN question for V');
+    expect(sec).toContain('Changed English-only notes (no key, no translation; for V to decide)');
+    expect(doc).toContain('**Still open (not covered by the sign-off):**');
   });
 });

@@ -247,6 +247,11 @@
 	handle /roadmap {
 		reverse_proxy app:3000
 	}
+	# /homeport: the app answers with a 302 to /?home (src/routes/site.ts).
+	@homeport path /homeport /homeport/
+	handle @homeport {
+		reverse_proxy app:3000
+	}
 	# Aris: the one page that explains and enables it, plus its script
 	# (served by the app only while ARIS_ENABLED; 404 otherwise).
 	@aris path /aris /aris/*

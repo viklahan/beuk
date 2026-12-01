@@ -129,14 +129,18 @@ export const deskBusyUi: { cancelled: (j: DeskJob) => void; busy: () => void; re
 /** The job in hand, or null. */
 export const deskBusyJob = (): DeskJob | null => job;
 
-/** Begin a job: null when one is in hand already (nothing is started). */
+/** Begin a job: null when one is in hand already (nothing is started). `now` (a shelf open; V, 2026-12-01: "1st click
+ *  and we show busy until the process is done and only provide cancel option until"): the overlay is up from this very
+ *  moment, so no further click reaches another book. Otherwise it is put up OVERLAY_DELAY_MS in, for the paths where a
+ *  quick finish is normal and a flash would be noise (the device opens at start-up and on Try again / "Open it", a
+ *  backup, a History restore, the sample, a new book). A heavy task (BEUK:taskbusy) begins with `now` too: V, 2026-12-01,
+ *  on a Kindle export of a long book, "I thought the app froze"; its work waits for the overlay to be painted
+ *  (taskBusySeam.paint). */
 export function deskBusyBegin(title: string, stage: DeskStage | TaskStage, opts: { quiet?: boolean; kind?: TaskKind; now?: boolean } = {}): DeskJob | null {
   if (job) return null;
   const j = new DeskJob(title, stage, !!opts.quiet, opts.kind ?? 'desk');
   job = j;
   if (!j.quiet && typeof document !== 'undefined') j.back = document.activeElement;
-  // a heavy task (opts.now) is on screen from its click: V, 2026-12-01, on a Kindle export of a long book: "I thought
-  // the app froze". Its work waits for the overlay to be painted (taskBusySeam.paint)
   if (!j.quiet && opts.now) {
     j.visible = true;
     tell();

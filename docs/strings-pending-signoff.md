@@ -1,10 +1,24 @@
 # Interface strings waiting for V's sign-off
 
-**None of this is approved.** Every translation below is a draft written by Claude: it is not approved, has not been reviewed by a native
-speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-English text is the source; it is the only column that is final wording.
+**Sections 1 to 13, 25 and 26 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 and 26 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
-Last updated 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+## Signed off
+
+| Sections | Date | What V gave |
+|---|---|---|
+| 14 to 18 | 2026-11-30 | "a blanket sign-off of the pending strings, sections 14–18 (not a per-string read)" |
+| 19 to 24 | 2026-12-01 | answered "Yes" to signing off sections 19–24 |
+
+This is **blanket sign-off by V, not a per-string read**. It was not recorded here when it was given; it was recorded on 2026-12-01.
+The drafts in these sections were written by Claude and no native speaker reviewed them. Each signed-off section's heading says so, and its drafts
+stay below as written. The sign-off covers the keys listed in those sections; it does not make a claim about any single string's wording.
+
+**Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
+language). Whether to translate them is V's decision, still pending. They stay English-only.
+
+Last updated 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -5767,7 +5781,9 @@ carry only the two here, a known gap.
 - **ja** 日本語: `部 · {title}`
 - **zh-Hans** 简体中文: `部分 · {title}`
 
-## 14. Opening a device book stored by an older build (13 keys, 2026-11-28)
+## 14. Opening a device book stored by an older build (13 keys, 2026-11-28) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Agora Part 0B, Task 6. A book an older build of Beuk keeps on this device opens through a one-time move to the new way of
 keeping books (`studio/src/book/migrate.ts`). The studio shows one of two notices while it cannot open the book
@@ -6114,7 +6130,9 @@ Points worth a look:
 - **hi** हिन्दी: `अभी नहीं`
 - **mr** मराठी: `आत्ता नको`
 
-## 15. Part of the book has not arrived in this tab (4 keys, 2026-11-28)
+## 15. Part of the book has not arrived in this tab (4 keys, 2026-11-28) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Agora Part 0B, Task 7. A book is a spine plus one document per chapter; another tab's new chapter can reach this tab
 spine first, its text a moment later. Until the text is here the chapter is read-only (no editor: a write into a text
@@ -6469,7 +6487,9 @@ Points worth a look:
 - **hi** हिन्दी: `इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।`
 - **mr** मराठी: `या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.`
 
-## 16. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30)
+## 16. The import's overlay: one import at a time, its progress and its Cancel (13 keys, 2026-11-30) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The overlay that greys the page while the Import button's import runs (`client/index.html` BEUK:importbusy; the 2.0
 studio shows 1.0's own markup, `studio/src/import/ImportHost.tsx`). Its 13 keys sit in `client/index.html` `UI_STRINGS`:
@@ -6718,7 +6738,9 @@ read by a native speaker.** No translation service or API was called. Numbered 1
 - **ja** 日本語: `本を保存しています…`
 - **zh-Hans** 简体中文: `正在保存书…`
 
-## 17. Your own trim size and the page rulers (19 keys, 2026-11-30)
+## 17. Your own trim size and the page rulers (19 keys, 2026-11-30) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The writer's own trim size (Export → Print: the entry under the trim grid) and the page rulers on the Print Interior
 View (V's approval, 2026-11-30; `client/index.html` `BEUK:customtrim`). Its 19 keys sit in `client/index.html` `UI_STRINGS`:
@@ -7109,7 +7131,9 @@ Points worth a look:
 - **ja** 日本語: `ルーラーのハンドルをドラッグするか、選択して矢印キーを使うと、その余白を設定できます。余白はカスタムに切り替わります。`
 - **zh-Hans** 简体中文: `拖动标尺上的手柄，或选中后使用方向键，即可设置该边距。边距会切换为自定义。`
 
-## 18. The indent ruler (5 keys, 2026-11-30)
+## 18. The indent ruler (5 keys, 2026-11-30) — signed off (blanket, 2026-11-30)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-11-30, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The ruler above the writing page in Studio 2.0 (`studio/src/editor/IndentRuler.tsx`; V's ruling, 2026-11-30: one
 first-line marker that sets the BOOK's indent, any value) and the Style tab's Indent Depth list when the book's
@@ -7237,7 +7261,9 @@ Points worth a look:
 - **ja** 日本語: `カスタム: {v}`
 - **zh-Hans** 简体中文: `自定义：{v}`
 
-## 19. The EPUBCheck line on a fail names the version (1 key changed, 2026-11-30)
+## 19. The EPUBCheck line on a fail names the version (1 key changed, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Store-ready's eBook group shows which EPUBCheck judged the book. The pass line (`store.c.epub.ok`) already carried
 `{ver}`; the fail line (`store.c.epub.fail`) did not, so a writer with a failing book could not tell which release
@@ -7275,7 +7301,9 @@ How the drafts were made:
 - **ja** 日本語: `EPUBCheck {ver} が致命的エラー {f} 件、エラー {e} 件を見つけました。`
 - **zh-Hans** 简体中文: `EPUBCheck {ver} 发现 {f} 个致命错误和 {e} 个错误。`
 
-## 20. KDP's custom paperback trims (3 keys, 2026-11-30)
+## 20. KDP's custom paperback trims (3 keys, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line. The 7 changed `TRIM_SIZES` notes below stay English-only: that is an OPEN question for V, not covered by this sign-off.
 
 The six standard trims KDP publishes no page range for but takes as custom paperback sizes (4.25 × 7, 5 × 7, A5,
 7 × 9, 6.63 × 10.25 and 8 × 8 in; KDP help G201834180), V's approval 2026-11-30; `client/index.html` `BEUK:kdpcustom`.
@@ -7373,7 +7401,9 @@ review's ruling (2026-11-30) they are not translated now. Before → after:
 - **ja** 日本語: `KDPもIngramSparkも、この仕上がりはカスタムサイズとしても印刷しません。`
 - **zh-Hans** 简体中文: `KDP 和 IngramSpark 都不印这个开本，即使作为自定义尺寸也不印。`
 
-## 21. The print wrap's paper menu: KDP's spine factors (2 new keys, 2 changed numbers, 2026-11-30)
+## 21. The print wrap's paper menu: KDP's spine factors (2 new keys, 2 changed numbers, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The Cover Maker's Print Wrap **Paper stock** menu (`client/index.html` `#cmWrapPaper`, keys `covermk.wrap.paper*` in every
 `UI_STRINGS` pack, Hindi and Marathi in `BEUK:ui-hi-mr`). Branch fix/wrap-spine-factors: the menu's factors are now
@@ -7430,7 +7460,9 @@ How the drafts were made:
 - **ja** 日本語: `KDP プレミアムカラー · 1ページ 0.002347 in`
 - **zh-Hans** 简体中文: `KDP 高级彩色 · 每页 0.002347 in`
 
-## 22. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30)
+## 22. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 The overlay that greys the page while a book is brought to the desk (`studio/src/book/deskJob.ts` and `DeskBusy.tsx`:
 a shelf book, a backup opened, a History restore, the sample, a new book, a book reopened from this device). Its 16 keys
@@ -7737,7 +7769,9 @@ Numbered 22: sections 14 to 18 were taken, and main's sections 19 (the EPUBCheck
 - **ja** 日本語: `ページを描いています…`
 - **zh-Hans** 简体中文: `正在绘制页面…`
 
-## 23. Store-ready? for eBooks: Amazon KDP (192 keys, 2026-11-30)
+## 23. Store-ready? for eBooks: Amazon KDP (192 keys, 2026-11-30) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 Store publishing checks, slice 1 (`client/index.html` `BEUK:ebookcheck`): the Print / eBook switch at the top of the
 Store-ready? dialog, the KDP eBook verdict, the severity words, every check's name and findings, the Kindle Previewer
@@ -11251,7 +11285,9 @@ Points worth a look:
 - **ja** 日本語: `これらの PNG 画像に透明なピクセルがあるか、Beuk は読み取れませんでした: {list}。Kindle Previewer で確認してください。`
 - **zh-Hans** 简体中文: `Beuk 无法读取这些 PNG 图片是否有透明像素：{list}。请在 Kindle Previewer 中检查。`
 
-## 24. Store-ready? for eBooks: KDP follow-up — body style and a Contents page at the end (2 keys, 2026-12-01)
+## 24. Store-ready? for eBooks: KDP follow-up — body style and a Contents page at the end (2 keys, 2026-12-01) — signed off (blanket, 2026-12-01)
+
+> **Status: SIGNED OFF. Blanket sign-off by V, 2026-12-01, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
 
 V's two rulings of 2026-12-01 on the KDP eBook card (`client/index.html` `BEUK:ebookcheck`). The keys sit beside
 section 23's: in `EBOOKCHECK_STRINGS` (English and the 12 packs beside it) right after `store.ebk.f.tocLate`, and for
@@ -11303,7 +11339,137 @@ translation service or API was called. The section number may change when anothe
 - **ja** 日本語: `この本には独自の目次ページがないため、Kindle は章の一覧を目次ページとして本の最後に表示します。Beuk は冒頭近くに目次ページを追加できます。構成リストから「目次」を追加してください。`
 - **zh-Hans** 简体中文: `本书没有自己的目录页，因此 Kindle 会把章节列表作为目录页显示在书的末尾。Beuk 可以在开头附近添加目录页：从结构列表中添加“目录”。`
 
-## 25. Every heavy task on the boat: its heading, its stages, its Cancel (28 keys, 2026-12-01)
+## 25. A blank or placeholder title is flagged (8 keys, 2026-12-01)
+
+V's ruling of 2026-12-01 ("Flag it", `client/index.html` `BEUK:titleflag`): when the book's title is blank or is still the
+placeholder Beuk shows for a book with none ("Untitled Book", or the same placeholder in another interface language), the
+export warns before an EPUB is built, and Store-ready shows a must-level fail (print, both stores; the KDP eBook card's
+"title" line). The keys are in `TITLEFLAG_STRINGS` (English and the 12 packs beside it), and for Hindi and Marathi in the
+`BEUK:ui-hi-mr` block after `store.ebk.f.tocAtEnd`. **English is Claude's, for V to confirm in the PR. All 14 other
+languages below are UNSIGNED drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service
+or API was called. "Project Settings" follows each language's `set.title`; the quote marks follow each language's
+`store.ebk.f.matchOpf`. The section number may change when another branch's section merges first.
+
+- `epub.titleNone`, `epub.titlePlaceholder`: the warning toast before the EPUB is built (the store-ready download, "Save
+  this EPUB", the box set). They make no claim about any store's rule; the server's own refusal of a blank title is
+  unchanged and still follows for the store-ready download.
+- `store.c.title.*`: the print report's "Book title" row; `none` and `placeholder` are also the eBook card line's finding.
+  `{title}` is the stored text as written.
+- `store.ebk.n.title`: the eBook card line's name. The store's own sentences beside it (meta-kdp-01, kdp-e-22) are quoted
+  in English, as KDP wrote them, and are not translated.
+
+### `epub.titleNone`
+
+- **en** (source, Claude's): This book has no title. Give it one in Project Settings before you send this EPUB to a store.
+- **es** Español: `Este libro no tiene título. Ponle uno en Ajustes del proyecto antes de enviar este EPUB a una tienda.`
+- **fr** Français: `Ce livre n’a pas de titre. Donnez-lui-en un dans Réglages du projet avant d’envoyer cet EPUB à une boutique.`
+- **de** Deutsch: `Dieses Buch hat keinen Titel. Gib ihm einen in den Projekteinstellungen, bevor du dieses EPUB an einen Shop schickst.`
+- **it** Italiano: `Questo libro non ha un titolo. Dagliene uno in Impostazioni del progetto prima di inviare questo EPUB a uno store.`
+- **pt** Português: `Este livro não tem título. Dê-lhe um nas Definições do projeto antes de enviar este EPUB para uma loja.`
+- **nl** Nederlands: `Dit boek heeft geen titel. Geef het er een in Projectinstellingen voordat je deze EPUB naar een winkel stuurt.`
+- **pl** Polski: `Ta książka nie ma tytułu. Nadaj jej tytuł w Ustawieniach projektu, zanim wyślesz ten EPUB do sklepu.`
+- **ru** Русский: `У этой книги нет названия. Задайте его в «Настройках проекта», прежде чем отправлять этот EPUB в магазин.`
+- **tr** Türkçe: `Bu kitabın başlığı yok. Bu EPUB'u bir mağazaya göndermeden önce Proje ayarları'ndan ona bir başlık verin.`
+- **ar** العربية: `ليس لهذا الكتاب عنوان. أعطه عنوانًا في إعدادات المشروع قبل أن ترسل ملف EPUB هذا إلى متجر.`
+- **hi** हिन्दी: `इस किताब का कोई शीर्षक नहीं है। यह EPUB किसी स्टोर को भेजने से पहले प्रोजेक्ट सेटिंग्स में इसे एक शीर्षक दें।`
+- **mr** मराठी: `या पुस्तकाला शीर्षक नाही. हे EPUB एखाद्या स्टोअरला पाठवण्यापूर्वी प्रोजेक्ट सेटिंग्जमध्ये त्याला शीर्षक द्या.`
+- **ja** 日本語: `この本には書名がありません。この EPUB をストアに送る前に、プロジェクト設定で書名を付けてください。`
+- **zh-Hans** 简体中文: `这本书没有书名。在把这个 EPUB 发送给书店之前，请在项目设置中为它起一个书名。`
+
+### `epub.titlePlaceholder`
+
+- **en** (source, Claude's): This book's title is “{title}”, the placeholder Beuk shows for a book with no title. Give it its own title in Project Settings before you send this EPUB to a store.
+- **es** Español: `El título de este libro es «{title}», el marcador que Beuk muestra para un libro sin título. Ponle su propio título en Ajustes del proyecto antes de enviar este EPUB a una tienda.`
+- **fr** Français: `Le titre de ce livre est « {title} », le titre provisoire que Beuk affiche pour un livre sans titre. Donnez-lui son propre titre dans Réglages du projet avant d’envoyer cet EPUB à une boutique.`
+- **de** Deutsch: `Der Titel dieses Buchs ist „{title}“, der Platzhalter, den Beuk für ein Buch ohne Titel zeigt. Gib ihm in den Projekteinstellungen seinen eigenen Titel, bevor du dieses EPUB an einen Shop schickst.`
+- **it** Italiano: `Il titolo di questo libro è «{title}», il segnaposto che Beuk mostra per un libro senza titolo. Dagli il suo titolo in Impostazioni del progetto prima di inviare questo EPUB a uno store.`
+- **pt** Português: `O título deste livro é «{title}», o marcador que o Beuk mostra para um livro sem título. Dê-lhe o seu próprio título nas Definições do projeto antes de enviar este EPUB para uma loja.`
+- **nl** Nederlands: `De titel van dit boek is ‘{title}’, de tijdelijke titel die Beuk toont voor een boek zonder titel. Geef het een eigen titel in Projectinstellingen voordat je deze EPUB naar een winkel stuurt.`
+- **pl** Polski: `Tytuł tej książki to „{title}”, zastępczy tytuł, który Beuk pokazuje dla książki bez tytułu. Nadaj jej własny tytuł w Ustawieniach projektu, zanim wyślesz ten EPUB do sklepu.`
+- **ru** Русский: `Название этой книги — «{title}»: это заглушка, которую Beuk показывает для книги без названия. Задайте ей собственное название в «Настройках проекта», прежде чем отправлять этот EPUB в магазин.`
+- **tr** Türkçe: `Bu kitabın başlığı “{title}”; bu, Beuk'un başlığı olmayan bir kitap için gösterdiği yer tutucu. Bu EPUB'u bir mağazaya göndermeden önce Proje ayarları'ndan ona kendi başlığını verin.`
+- **ar** العربية: `عنوان هذا الكتاب «{title}»، وهو العنوان المؤقت الذي يعرضه Beuk لكتاب بلا عنوان. أعطه عنوانه الخاص في إعدادات المشروع قبل أن ترسل ملف EPUB هذا إلى متجر.`
+- **hi** हिन्दी: `इस किताब का शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है। यह EPUB किसी स्टोर को भेजने से पहले प्रोजेक्ट सेटिंग्स में इसे इसका अपना शीर्षक दें।`
+- **mr** मराठी: `या पुस्तकाचे शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते. हे EPUB एखाद्या स्टोअरला पाठवण्यापूर्वी प्रोजेक्ट सेटिंग्जमध्ये त्याला त्याचे स्वतःचे शीर्षक द्या.`
+- **ja** 日本語: `この本の書名は「{title}」で、書名のない本に Beuk が表示する仮の書名です。この EPUB をストアに送る前に、プロジェクト設定で本来の書名を付けてください。`
+- **zh-Hans** 简体中文: `这本书的书名是“{title}”，这是 Beuk 为没有书名的书显示的占位名称。在把这个 EPUB 发送给书店之前，请在项目设置中为它填写自己的书名。`
+
+### `store.c.title.name`
+
+- **en** (source, Claude's): Book title
+- **es** `Título del libro` · **fr** `Titre du livre` · **de** `Buchtitel` · **it** `Titolo del libro` · **pt** `Título do livro` · **nl** `Titel van het boek` · **pl** `Tytuł książki` · **ru** `Название книги` · **tr** `Kitap başlığı` · **ar** `عنوان الكتاب` · **hi** `किताब का शीर्षक` · **mr** `पुस्तकाचे शीर्षक` · **ja** `書名` · **zh-Hans** `书名`
+
+### `store.ebk.n.title`
+
+The same words as `store.c.title.name`, in every language.
+
+- **en** (source, Claude's): Book title
+- **es** `Título del libro` · **fr** `Titre du livre` · **de** `Buchtitel` · **it** `Titolo del libro` · **pt** `Título do livro` · **nl** `Titel van het boek` · **pl** `Tytuł książki` · **ru** `Название книги` · **tr** `Kitap başlığı` · **ar** `عنوان الكتاب` · **hi** `किताब का शीर्षक` · **mr** `पुस्तकाचे शीर्षक` · **ja** `書名` · **zh-Hans** `书名`
+
+### `store.c.title.ok`
+
+- **en** (source, Claude's): The book's title is “{title}”.
+- **es** `El título del libro es «{title}».` · **fr** `Le titre du livre est « {title} ».` · **de** `Der Titel des Buchs ist „{title}“.` · **it** `Il titolo del libro è «{title}».` · **pt** `O título do livro é «{title}».` · **nl** `De titel van het boek is ‘{title}’.` · **pl** `Tytuł książki to „{title}”.` · **ru** `Название книги — «{title}».` · **tr** `Kitabın başlığı “{title}”.` · **ar** `عنوان الكتاب «{title}».` · **hi** `किताब का शीर्षक “{title}” है।` · **mr** `पुस्तकाचे शीर्षक “{title}” आहे.` · **ja** `本の書名は「{title}」です。` · **zh-Hans** `本书的书名是“{title}”。`
+
+### `store.c.title.none`
+
+- **en** (source, Claude's): This book has no title.
+- **es** `Este libro no tiene título.` · **fr** `Ce livre n’a pas de titre.` · **de** `Dieses Buch hat keinen Titel.` · **it** `Questo libro non ha un titolo.` · **pt** `Este livro não tem título.` · **nl** `Dit boek heeft geen titel.` · **pl** `Ta książka nie ma tytułu.` · **ru** `У этой книги нет названия.` · **tr** `Bu kitabın başlığı yok.` · **ar** `ليس لهذا الكتاب عنوان.` · **hi** `इस किताब का कोई शीर्षक नहीं है।` · **mr** `या पुस्तकाला शीर्षक नाही.` · **ja** `この本には書名がありません。` · **zh-Hans** `这本书没有书名。`
+
+### `store.c.title.placeholder`
+
+- **en** (source, Claude's): The title is “{title}”, the placeholder Beuk shows for a book with no title.
+- **es** `El título es «{title}», el marcador que Beuk muestra para un libro sin título.`
+- **fr** `Le titre est « {title} », le titre provisoire que Beuk affiche pour un livre sans titre.`
+- **de** `Der Titel ist „{title}“, der Platzhalter, den Beuk für ein Buch ohne Titel zeigt.`
+- **it** `Il titolo è «{title}», il segnaposto che Beuk mostra per un libro senza titolo.`
+- **pt** `O título é «{title}», o marcador que o Beuk mostra para um livro sem título.`
+- **nl** `De titel is ‘{title}’, de tijdelijke titel die Beuk toont voor een boek zonder titel.`
+- **pl** `Tytuł to „{title}”, zastępczy tytuł, który Beuk pokazuje dla książki bez tytułu.`
+- **ru** `Название — «{title}»: это заглушка, которую Beuk показывает для книги без названия.`
+- **tr** `Başlık “{title}”; bu, Beuk'un başlığı olmayan bir kitap için gösterdiği yer tutucu.`
+- **ar** `العنوان «{title}»، وهو العنوان المؤقت الذي يعرضه Beuk لكتاب بلا عنوان.`
+- **hi** `शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है।`
+- **mr** `शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते.`
+- **ja** `書名は「{title}」で、書名のない本に Beuk が表示する仮の書名です。`
+- **zh-Hans** `书名是“{title}”，这是 Beuk 为没有书名的书显示的占位名称。`
+
+### `store.c.title.fix`
+
+- **en** (source, Claude's): Give the book its title in Project Settings.
+- **es** `Pon el título del libro en Ajustes del proyecto.` · **fr** `Donnez au livre son titre dans Réglages du projet.` · **de** `Gib dem Buch in den Projekteinstellungen seinen Titel.` · **it** `Dai al libro il suo titolo in Impostazioni del progetto.` · **pt** `Dê ao livro o seu título nas Definições do projeto.` · **nl** `Geef het boek zijn titel in Projectinstellingen.` · **pl** `Nadaj książce tytuł w Ustawieniach projektu.` · **ru** `Задайте название книги в «Настройках проекта».` · **tr** `Kitaba Proje ayarları'ndan başlığını verin.` · **ar** `أعطِ الكتاب عنوانه في إعدادات المشروع.` · **hi** `प्रोजेक्ट सेटिंग्स में किताब को उसका शीर्षक दें।` · **mr** `प्रोजेक्ट सेटिंग्जमध्ये पुस्तकाला त्याचे शीर्षक द्या.` · **ja** `プロジェクト設定で本の書名を付けてください。` · **zh-Hans** `请在项目设置中填写本书的书名。`
+
+## 26. The print preflight's clean line says only what was checked (1 key, 2026-12-01)
+
+The preflight's clean summary (`preflight.cleanSub`) says "the page count sits inside KDP's range for this trim". The
+preflight checks the page count only against the KDP range Beuk has for the trim (`TRIM_SIZES[].kdp`); for a trim
+with none (KDP's custom sizes, a writer's own size, the IngramSpark-only and no-store trims) nothing was checked, so
+the line was not true there. `runPrintPreflight` now shows `preflight.cleanSubNoRange` for those trims;
+`preflight.cleanSub` is unchanged and still shown where a range was checked. The key sits after `preflight.cleanSub`
+in each of the 15 packs. **English is Claude's, for V to confirm in the PR. All 14 other languages below are UNSIGNED
+drafts written by Claude by hand: not approved, not read by a native speaker.** Each reuses the words of that
+language's `preflight.cleanSub` for the margins and the pictures. No translation service or API was called. The section number may
+change when another branch's section merges first. It is not covered by V's sign-off of sections 14 to 24.
+
+### `preflight.cleanSubNoRange`
+
+- **en** (source, Claude's): Margins and gutter sit above the printer minimums for this page count, and every picture carries print resolution at its placed size. The page count was not checked against a store's page range for this trim.
+- **es** Español: `Los márgenes y el margen de lomo superan los mínimos de la imprenta para este número de páginas, y cada imagen tiene resolución de imprenta a su tamaño colocado. El número de páginas no se comprobó con el rango de páginas de ninguna tienda para este corte.`
+- **fr** Français: `Les marges et la gouttière dépassent les minimums de l’imprimeur pour ce nombre de pages, et chaque image a la résolution d’impression à sa taille placée. Le nombre de pages n’a été comparé à la plage de pages d’aucune boutique pour ce format.`
+- **de** Deutsch: `Ränder und Bundsteg liegen über den Mindestwerten der Druckerei für diese Seitenzahl, und jedes Bild trägt Druckauflösung in seiner platzierten Größe. Die Seitenzahl wurde für dieses Format mit keinem Seitenbereich eines Shops abgeglichen.`
+- **it** Italiano: `Margini e margine di rilegatura superano i minimi dello stampatore per questo numero di pagine, e ogni immagine ha risoluzione di stampa alla sua dimensione collocata. Il numero di pagine non è stato confrontato con l’intervallo di pagine di alcuno store per questo taglio.`
+- **pt** Português: `As margens e a margem de lombada superam os mínimos da gráfica para este número de páginas, e cada imagem tem resolução de impressão ao seu tamanho colocado. O número de páginas não foi comparado com o intervalo de páginas de nenhuma loja para este corte.`
+- **nl** Nederlands: `Marges en rugmarge liggen boven de minimums van de drukker voor dit aantal pagina’s, en elke afbeelding draagt drukresolutie op haar geplaatste formaat. Het aantal pagina’s is voor dit formaat niet getoetst aan het paginabereik van een winkel.`
+- **pl** Polski: `Marginesy i margines grzbietowy przekraczają minima drukarni dla tej liczby stron, a każdy obraz ma rozdzielczość druku w swoim umieszczonym rozmiarze. Liczby stron nie sprawdzono z zakresem stron żadnego sklepu dla tego formatu.`
+- **ru** Русский: `Поля и корешковое поле выше минимумов типографии для этого числа страниц, а каждая картинка несёт печатное разрешение в своём размещённом размере. Число страниц не сверялось с диапазоном страниц какого-либо магазина для этого формата.`
+- **tr** Türkçe: `Kenar boşlukları ve cilt payı bu sayfa sayısı için yazıcının minimumlarının üzerinde ve her resim yerleştirildiği boyutta baskı çözünürlüğü taşıyor. Sayfa sayısı bu kesim için hiçbir mağazanın sayfa aralığıyla karşılaştırılmadı.`
+- **ar** العربية: `الهوامش وهامش التجليد فوق حدود المطبعة الدنيا لعدد الصفحات هذا، وكل صورة تحمل دقة طباعة بمقاسها الموضوع. لم يُقارَن عدد الصفحات بنطاق صفحات أي متجر لهذا المقاس.`
+- **hi** हिन्दी: `हाशिये और बीच का हिस्सा इन पेजों के लिए प्रिंटर की न्यूनतम सीमा से ऊपर हैं, और हर तस्वीर अपने लगाए गए साइज़ पर प्रिंट लायक रेज़ोल्यूशन रखती है। इस ट्रिम के लिए पेज गिनती किसी स्टोर की पेज सीमा से नहीं जाँची गई।`
+- **mr** मराठी: `या पानसंख्येसाठी समास आणि गटर प्रिंटरच्या किमान मर्यादेपेक्षा जास्त आहेत, आणि प्रत्येक चित्राला ठेवलेल्या आकारात छपाईचे रिझोल्यूशन आहे. या ट्रिमसाठी पानसंख्या कोणत्याही स्टोअरच्या पानमर्यादेशी तपासली नाही.`
+- **ja** 日本語: `余白とノドはこのページ数に対する印刷所の最小値を上回り、すべての絵は置かれた大きさで印刷解像度を備えています。ページ数は、この仕上がりについてどのストアのページ範囲とも照合していません。`
+- **zh-Hans** 简体中文: `页边距与订口高于印刷厂对这一页数的最低要求，每张图片在其放置尺寸下都具备印刷分辨率。页数未与任何书店对该开本的页数范围核对。`
+
+## 27. Every heavy task on the boat: its heading, its stages, its Cancel (28 keys, 2026-12-01)
 
 The overlay that greys the page while a heavy task runs (V, 2026-12-01: "yes, put them all on the boat"): the
 exports, a box set's Add a Book, and the jobs on Beuk's server (`studio/src/book/deskJob.ts` taskBusySeam,
