@@ -18,15 +18,38 @@
    A job is held by every part working on it (hold / release) and ends when the last lets go: the shelf's open holds it
    while it fetches, the cloud module's arrival while the new generation opens, the provider's replace until the desk is
    drawn. A `quiet` job (the import's own write: its overlay, #importBusy, is up already) takes the lock and draws
-   nothing. */
+   nothing.
+
+   BEUK:taskbusy (V, 2026-12-01: "yes, put them all on the boat"): a heavy task the writer waits on is a job too, of
+   its own kind — the exports (the store-ready EPUB, Word, the box set, the submission manuscript, the audio script,
+   the cover wrap, a locked PDF), a box set's Add a Book, and a job on Beuk's server (the print-ready PDF, EPUBCheck, the
+   store check). 1.0's code names its steps through window.beukTaskBusy (taskBusySeam below, installed by DeskBusy.tsx).
+   The same one lock: one heavy task at a time, never beside a book on its way to the desk. Cancel only while nothing
+   has been written (TASK_CANCELLABLE: the file made but not yet saved — the download is the write); a server job's wait
+   (TASK_BACKGROUND) cannot be stopped from here, so the overlay offers to send the wait to the background instead: the
+   job goes on, and its panel keeps the answer. */
 
 export type DeskStage = 'fetch' | 'pictures' | 'device' | 'move' | 'chapters' | 'read' | 'save' | 'draw';
 /** The stages that write nothing: the only ones Cancel is offered in. */
 export const CANCELLABLE: ReadonlySet<DeskStage> = new Set<DeskStage>(['fetch', 'pictures']);
+/** BEUK:taskbusy — what a heavy task is, and where it is. */
+export type TaskKind = 'epub' | 'docx' | 'boxset' | 'ms' | 'acx' | 'wrap' | 'lockedPdf' | 'boxAdd' | 'pdfx' | 'epubcheck' | 'storecheck';
+export type TaskStage = 'server' | 'build' | 'fonts' | 'pack' | 'lock' | 'read' | 'fetchFile' | 'upload' | 'wait' | 'save';
+export const TASK_KINDS: readonly TaskKind[] = ['epub', 'docx', 'boxset', 'ms', 'acx', 'wrap', 'lockedPdf', 'boxAdd', 'pdfx', 'epubcheck', 'storecheck'];
+export const TASK_STAGES: readonly TaskStage[] = ['server', 'build', 'fonts', 'pack', 'lock', 'read', 'fetchFile', 'upload', 'wait', 'save'];
+/** A task's stages that write nothing (its file is made in the page or on the server, and not yet saved): Cancel lets it
+ *  go, and it stops at its next step. */
+export const TASK_CANCELLABLE: ReadonlySet<TaskStage> = new Set<TaskStage>(['server', 'build', 'fonts', 'pack', 'lock', 'read', 'fetchFile']);
+/** A server job's wait: it cannot be stopped from here; the wait can be sent to the background. */
+export const TASK_BACKGROUND: ReadonlySet<TaskStage> = new Set<TaskStage>(['wait']);
+/** The counted task stages (n of total): books read, the archive written (JSZip's percent). */
+export const TASK_COUNTED: ReadonlySet<TaskStage> = new Set<TaskStage>(['read', 'pack']);
 
 export class DeskJob {
   title: string;
-  stage: DeskStage;
+  stage: DeskStage | TaskStage;
+  /** 'desk': a book on its way to the desk; otherwise the heavy task it is (BEUK:taskbusy). */
+  readonly kind: 'desk' | TaskKind;
   /** Counted progress (n of total) in this stage; total 0: none counted. */
   n = 0;
   total = 0;
@@ -38,10 +61,11 @@ export class DeskJob {
   /** What had the focus when the overlay came up (given back when it goes). */
   back: Element | null = null;
   private holds = 1;
-  constructor(title: string, stage: DeskStage, quiet: boolean) {
+  constructor(title: string, stage: DeskStage | TaskStage, quiet: boolean, kind: 'desk' | TaskKind = 'desk') {
     this.title = title;
     this.stage = stage;
     this.quiet = quiet;
+    this.kind = kind;
   }
   /** Another part works on this job: it ends only when every holder has let go. */
   hold(): void {
@@ -52,7 +76,12 @@ export class DeskJob {
     if (--this.holds <= 0) endJob(this);
   }
   get cancellable(): boolean {
-    return !this.ended && !this.cancelled && CANCELLABLE.has(this.stage);
+    if (this.ended || this.cancelled) return false;
+    return this.kind === 'desk' ? CANCELLABLE.has(this.stage as DeskStage) : TASK_CANCELLABLE.has(this.stage as TaskStage);
+  }
+  /** A server job's wait: the overlay can let the page go while the job goes on. */
+  get backgroundable(): boolean {
+    return !this.ended && !this.cancelled && this.kind !== 'desk' && TASK_BACKGROUND.has(this.stage as TaskStage);
   }
 }
 
@@ -87,16 +116,17 @@ export const deskBusySubscribe = (l: () => void): (() => void) => {
 };
 export const deskBusyVersion = (): number => version;
 
-/** Said once a job is cancelled (DeskBusy.tsx sets it to the page's toast). */
-export const deskBusyUi: { cancelled: () => void } = { cancelled: () => undefined };
+/** What the page says (DeskBusy.tsx sets these to its toasts): a job cancelled; a heavy task refused because something
+ *  else is under way. */
+export const deskBusyUi: { cancelled: (j: DeskJob) => void; busy: () => void } = { cancelled: () => undefined, busy: () => undefined };
 
 /** The job in hand, or null. */
 export const deskBusyJob = (): DeskJob | null => job;
 
 /** Begin a job: null when one is in hand already (nothing is started). */
-export function deskBusyBegin(title: string, stage: DeskStage, opts: { quiet?: boolean } = {}): DeskJob | null {
+export function deskBusyBegin(title: string, stage: DeskStage | TaskStage, opts: { quiet?: boolean; kind?: TaskKind } = {}): DeskJob | null {
   if (job) return null;
-  const j = new DeskJob(title, stage, !!opts.quiet);
+  const j = new DeskJob(title, stage, !!opts.quiet, opts.kind ?? 'desk');
   job = j;
   if (!j.quiet && typeof document !== 'undefined') j.back = document.activeElement;
   // a quick arrival (the sample, a small backup, a new book) ends before this: the page never hears of it
@@ -110,7 +140,7 @@ export function deskBusyBegin(title: string, stage: DeskStage, opts: { quiet?: b
 }
 
 /** The job moves to a stage (n of total where it is counted). A job Cancel let go throws DeskCancelled here. */
-export function deskBusyStep(j: DeskJob, stage: DeskStage, n = 0, total = 0): void {
+export function deskBusyStep(j: DeskJob, stage: DeskStage | TaskStage, n = 0, total = 0): void {
   if (j.cancelled) throw new DeskCancelled();
   if (j.ended) return;
   j.stage = stage;
@@ -145,9 +175,35 @@ export function deskBusyCancel(): boolean {
   if (!j || !j.cancellable) return false;
   j.cancelled = true;
   endJob(j);
-  deskBusyUi.cancelled();
+  deskBusyUi.cancelled(j);
   return true;
 }
+
+/** BEUK:taskbusy — a server job's wait sent to the background: the page is let go, the job goes on (its panel keeps the
+ *  answer), and its later steps change nothing here. True when it did. */
+export function deskBusyBackground(): boolean {
+  const j = job;
+  if (!j || !j.backgroundable) return false;
+  endJob(j);
+  return true;
+}
+
+/** BEUK:taskbusy — what 1.0's code calls (window.beukTaskBusy; client/index.html taskBusyBegin / Step / End): a task
+ *  begins (null, said, when something else is under way), names its steps (a cancelled one throws DeskCancelled, code
+ *  "cancelled"), and ends. */
+export const taskBusySeam = {
+  begin(kind: TaskKind, name: string): DeskJob | null {
+    const j = deskBusyBegin(String(name || ''), 'build', { kind });
+    if (!j) deskBusyUi.busy();
+    return j;
+  },
+  step(j: DeskJob | null, stage: TaskStage, n?: number, total?: number): void {
+    if (j) deskBusyStep(j, stage, n ?? 0, total ?? 0);
+  },
+  end(j: DeskJob | null): void {
+    j?.release();
+  },
+};
 
 /** The overlay is put up this long after a job begins (DeskBusy.tsx): a quicker arrival shows nothing. */
 export const OVERLAY_DELAY_MS = 300;

@@ -732,8 +732,34 @@ one progress bar of the studio, 1.0's page and the 2.0 shell alike. **Use it for
   studio's `--panel-2`, `--gold` and `--accent`). Paper and Candlelight both define every one.
 - **Accessibility**: the boat is `aria-hidden`; the track is the `role="progressbar"`, named by its `aria-label`.
 - **Where it is**: the import's overlay (`#importBusyBar`, BEUK:importbusy), the desk's overlay while a book is brought
-  to the desk (`#deskBusyBar`, BEUK:deskbusy), the bulk import chip (`#bulkChipBar`, in place of its spinner), and the
-  book viewer's "Setting the pages…" (indeterminate).
+  to the desk (`#deskBusyBar`, BEUK:deskbusy) — the same overlay for every heavy task (BEUK:taskbusy, below) — the bulk
+  import chip (`#bulkChipBar`, in place of its spinner), the book viewer's "Setting the pages…" and its "Preparing the
+  book" (`#bvPreparingBar`), both indeterminate.
+
+### Every heavy task on the overlay (BEUK:taskbusy)
+
+V, 2026-12-01: "yes, put them all on the boat." A heavy task the writer waits on is a job of the desk overlay's own
+kind (`studio/src/book/deskJob.ts`, `DeskBusy.tsx`), so the whole studio has one busy look and one lock: one heavy task
+at a time, never beside a book on its way to the desk (a second one is refused with `taskbusy.busy`). 1.0's code names
+its steps through `taskBusyBegin` / `taskBusyStep` / `taskBusyEnd` (client/index.html BEUK:taskbusy), which reach the
+studio's job through `window.beukTaskBusy` (1.0's own page keeps a lock only). The steps only name where a task is:
+nothing it makes changes (the EPUB parity, the DOCX baselines and the print tests hold).
+
+| Task | Its stages | Cancel |
+|---|---|---|
+| The store-ready EPUB (made on Beuk's server) | server, save | while the server makes it: the answer is dropped, nothing downloaded |
+| Word, the submission manuscript, the audio script | build, (lock), save | until the file is saved |
+| The box set | fonts, build, pack (counted: JSZip's own percent), save | until the file is saved |
+| A box set's Add a Book | read (counted: books read of the whole), save | while they are read: they are added together only after, so a Cancel adds none |
+| The cover wrap (made on Beuk's server) | server, save | while the server makes it |
+| A locked print-ready PDF | fetchFile, lock, save | until the file is saved |
+| The print-ready PDF, the store check, EPUBCheck (jobs on Beuk's server) | upload, wait | none: the job is on the server. The wait offers **Keep working**: the page is let go, the job goes on, and its panel keeps the answer |
+
+The overlay is put up 0.3 s into a task (a quick one never flashes). Not on it, and why: the three checks in the export
+screen (Validate, Accessibility, Print preflight), the print preview's first build and the print interior view's
+pagination each run in one synchronous step, so no overlay could be painted while they run; putting them on the boat
+means splitting that work first (a follow-up). The print bake (`pivBakeAcross`) runs behind an open print view, which
+stays usable and redraws when it lands; Markdown and HTML downloads are single synchronous writes.
 - **Not converted, on purpose**: the sidebar's section completion meters (`#progressBlock`), the Goals room's meters and
   calendar, History's change bars and the book viewer's page scrubber are readouts of the book's own numbers or a
   control, not a task the writer waits on; a bobbing boat beside the writing would be motion that never ends (WCAG

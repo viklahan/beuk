@@ -43502,6 +43502,31 @@
         }
       }
       /* ==== /BEUK:progressbar ==== */
+      /* ==== BEUK:taskbusy ==== a heavy task the writer waits on — an export, a file made on Beuk's server, books read into a
+         box set, a server job — one at a time, on the busy overlay (V, 2026-12-01: "yes, put them all on the boat"). These
+         three are 1.0's own: a lock only. The 2.0 studio hands them its own through window.beukTaskBusy
+         (studio/src/book/deskJob.ts taskBusySeam: the page greyed with the Beuk progress bar, the stage named, Cancel only
+         while nothing has been written, a server job's wait sent to the background, and one lock shared with a book
+         brought to the desk), so every module of 1.0's code the studio runs meets the same one. taskBusyStep throws (code
+         "cancelled") once Cancel let the task go: the task stops there, having written nothing. Nothing here changes what
+         a task makes: the steps only name where it is. */
+      let taskBusyHeld = null;
+      const taskBusySeam = () => (typeof window !== "undefined" && window.beukTaskBusy) || null;
+      function taskBusyBegin(kind, name) {
+        const seam = taskBusySeam(); if (seam) return seam.begin(kind, name);
+        if (taskBusyHeld) { toast(t("taskbusy.busy"), "info"); return null; }
+        taskBusyHeld = { kind: kind, name: String(name || ""), cancelled: false };
+        return taskBusyHeld;
+      }
+      function taskBusyStep(job, stage, n, total) {
+        const seam = taskBusySeam(); if (seam) return seam.step(job, stage, n, total);
+        if (job && job.cancelled) throw Object.assign(new Error("The task was cancelled."), { code: "cancelled" });
+      }
+      function taskBusyEnd(job) {
+        const seam = taskBusySeam(); if (seam) return seam.end(job);
+        if (taskBusyHeld === job) taskBusyHeld = null;
+      }
+      /* ==== /BEUK:taskbusy ==== */
       /* ==== BEUK:importbusy ==== one import at a time, with its progress and a Cancel (V, 2026-11-30: "If you click on
          import multiple times, it tries multiple times, we should grayout with a progress bar and cancel button while
          importing"). While the Import button's import runs, the page is greyed (#importBusy), the Import button is
@@ -54183,6 +54208,8 @@
         const btns = [$("btnCmWrapPdf"), $("btnCmWrapJpg")].filter(Boolean);
         const btn = kind === "jpg" ? $("btnCmWrapJpg") : $("btnCmWrapPdf");
         const keepHtml = btn ? btn.innerHTML : "";
+        const job = taskBusyBegin("wrap", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         btns.forEach((b) => { b.disabled = true; });
         if (btn) { btn.innerHTML = '<i data-lucide="loader-2"></i><span>' + esc(t("wrap.building")) + "</span>"; icons(); }
         try {
@@ -54197,7 +54224,9 @@
           book.images = (Array.isArray(book.images) ? book.images : []).filter((im) => im && want.indexOf(im.id) !== -1);
           const bnd = cmRecipe.wrap && cmRecipe.wrap.binding;
           const fallback = slug(state.meta.title || "cover") + (bnd === "case" ? "-case-laminate-wrap" : bnd === "jacket" ? "-dust-jacket" : "-cover-wrap") + "." + (kind === "jpg" ? "jpg" : "pdf");
+          taskBusyStep(job, "server");
           const r = await apiFetch("/api/wrap", { method: "POST", body: JSON.stringify({ book: book, kind: kind === "jpg" ? "jpg" : "pdf", lang: getUiLang() }), blob: true, quiet402: true });
+          taskBusyStep(job, "save"); /* BEUK:taskbusy — cancelled while the server made it: nothing is downloaded */
           if (!r) { toast(t("wrap.offline"), "cloud-off"); return; }
           if (r.__error) {
             if (r.__status === 402) toast(t("plan.pausedToast"), "alert-triangle");
@@ -54208,8 +54237,10 @@
           }
           downloadBlob(r.__blob, wrapFileName(r.__headers, fallback));
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast(t("wrap.failed", { error: err && err.message ? err.message : String(err) }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           btns.forEach((b) => { b.disabled = false; });
           if (btn) { btn.innerHTML = keepHtml; icons(); }
         }
@@ -55317,12 +55348,16 @@
         const btn = $("btnBuildEpub");
         if (typeof cloud === "undefined" || !cloud.available || !net.online) { toast(t("epub.offline"), "cloud-off"); return; }
         if (!cloud.user) { toast(t("epub.signin"), "cloud"); if (!buildEpub.noOpen) { $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */ openAuth(); } return; }
+        const job = taskBusyBegin("epub", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>' + esc(t("epub.building")); icons();
         try {
           /* The desk's book, pictures inline (the shelf copy may be behind the desk); History, notes and research files do not go into an EPUB, so they stay home. */
           const book = serializeBook();
           ["history", "historyPool", "notebook", "research", "audio", "importReport"].forEach((k) => { delete book[k]; });
+          taskBusyStep(job, "server");
           const r = await apiFetch("/api/epub", { method: "POST", body: JSON.stringify({ book: book, platform: state.exportPlatform, lang: getUiLang() }), blob: true, quiet402: true });
+          taskBusyStep(job, "save"); /* BEUK:taskbusy — cancelled while the server made it: nothing is downloaded */
           if (!r) { toast(t("epub.offline"), "cloud-off"); return; }
           if (r.__error) {
             if (r.__status === 402) toast(t("plan.pausedToast"), "alert-triangle");
@@ -55337,8 +55372,10 @@
           $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */
           toast(platformPreset().name + " EPUB exported — " + epubPlan().length + " sections, " + Math.round(r.__blob.size / 1024) + " KB", "package-check");
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel: nothing downloaded, and the overlay has said so */
           toast(t("epub.failed", { error: err && err.message ? err.message : String(err) }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           btn.disabled = false; renderPlatformPresets(); icons();
         }
       }
@@ -58141,10 +58178,14 @@
         if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; }
         if (!(state.boxSetVolumes || []).length) { toast("Add at least one more book to make a box set — this book alone is Book One", "library-big"); return; }
         const btn = $("btnBuildBoxSet");
+        const job = taskBusyBegin("boxset", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>Building…'; icons();
         try {
+          taskBusyStep(job, "fonts");
           const sf = await ensureScriptFonts(boxSetVolumesAll().reduce((a, v) => a.concat(v.sections || []), []), state.meta.language, state.meta); /* BEUK:scriptfonts */
           if (sf.failed.length) toast(t("sf.fetchFail", { list: sf.failed.join(", ") }), "alert-triangle"); if (sf.displayFailed && sf.displayFailed.length) toast(t("df.fetchFail", { list: sf.displayFailed.join(", ") }), "alert-triangle");
+          taskBusyStep(job, "build");
           const files = boxSetFiles();
           const zip = new JSZip();
           files.forEach((f) => {
@@ -58153,12 +58194,17 @@
             for (let i = 0; i < parts.length - 1; i++) folder = folder.folder(parts[i]);
             folder.file(parts[parts.length - 1], f.content, f.path === "mimetype" ? { compression: "STORE" } : f.binary ? { base64: true } : {});
           });
-          const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" });
+          taskBusyStep(job, "pack", 0, 100);
+          /* BEUK:taskbusy — JSZip's own progress (percent of the archive written): the bar's true fraction; it never changes the file */
+          const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip" }, (m) => { if (!job.cancelled) taskBusyStep(job, "pack", Math.floor(m.percent), 100); });
+          taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
           downloadBlob(blob, boxSetFilename());
           toast("Box set exported — " + boxSetVolumesAll().length + " books, " + boxSetPlan().length + " files in the spine, " + Math.round(blob.size / 1024) + " KB", "library-big");
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast("Box set failed: " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>Build Box Set .epub'; icons();
         }
       }
@@ -58714,22 +58760,29 @@
         if (btn.disabled) return; /* BEUK:lockcopy — one run at a time */
         const lock = lockFieldsTake("docx"); /* BEUK:lockcopy — read once, emptied at once */
         if (lock.error) return;
+        const job = taskBusyBegin("docx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) { lockFieldsClear("docx"); return; }
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>Building…'; icons();
         let locking = false;
         try {
+          taskBusyStep(job, "build");
           const blob = await buildDocxBlob();
           if (lock.password) {
+            taskBusyStep(job, "lock");
             locking = true; btn.innerHTML = '<i data-lucide="loader-2"></i>' + esc(t("lock.working")); icons();
-            await lockDocxDownload(blob, lock.password, slug(state.meta.title) + "-locked.docx");
+            await lockDocxDownload(blob, lock.password, slug(state.meta.title) + "-locked.docx", job);
           } else {
+            taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
             downloadBlob(blob, slug(state.meta.title) + ".docx");
             toast("Word document downloaded — headings, scene breaks and endnotes included", "file-type-2");
           }
           authorshipStampDesk("docx"); /* BEUK:authorship — fire and forget, after the download */
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           if (locking) toast(lockFailedText(err, lock.password), "alert-triangle");
           else toast("DOCX export failed: " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           lockFieldsClear("docx"); /* BEUK:lockcopy — nothing typed during the run survives it */
           btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>Download .docx'; icons();
         }
@@ -59011,22 +59064,29 @@
         if (btn && btn.disabled) return; /* BEUK:lockcopy — one run at a time */
         const lock = lockFieldsTake("ms"); /* BEUK:lockcopy — read once, emptied at once */
         if (lock.error) return;
+        const job = taskBusyBegin("ms", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) { lockFieldsClear("ms"); return; }
         if (btn) { btn.disabled = true; btn.textContent = t("ms.building"); }
         let locking = false;
         try {
+          taskBusyStep(job, "build");
           const blob = await msBlob(plan);
           if (lock.password) {
+            taskBusyStep(job, "lock");
             locking = true; if (btn) btn.textContent = t("lock.working");
-            await lockDocxDownload(blob, lock.password, msFilename().replace(/\.docx$/, "") + "-locked.docx");
+            await lockDocxDownload(blob, lock.password, msFilename().replace(/\.docx$/, "") + "-locked.docx", job);
           } else {
+            taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
             downloadBlob(blob, msFilename());
             toast(t("ms.done", { sections: fmtNum(plan.body.length), words: fmtNum(plan.rounded) }), "file-type-2");
           }
           authorshipStampDesk("docx"); /* BEUK:authorship — fire and forget, after the download */
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           if (locking) toast(lockFailedText(err, lock.password), "alert-triangle");
           else toast(t("ms.fail", { msg: err && err.message ? err.message : "unknown error" }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           lockFieldsClear("ms"); /* BEUK:lockcopy — nothing typed during the run survives it */
           if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>' + esc(t("ms.download")); icons(); }
         }
@@ -59801,14 +59861,20 @@
         const plan = acxBuildPlan();
         if (!plan.narrated) { toast(t("acx.empty"), "alert-triangle"); return; }
         const btn = $("btnAcxDownload");
+        const job = taskBusyBegin("acx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!job) return;
         if (btn) { btn.disabled = true; btn.textContent = t("acx.building"); }
         try {
+          taskBusyStep(job, "build");
           const blob = await acxBuildZipBlob(plan);
+          taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
           downloadBlob(blob, slug(state.meta.title || "book") + "-audio-script.zip");
           toast(t("acx.done", { n: plan.files.length }), "headphones");
         } catch (err) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast(t("acx.fail", { msg: err && err.message ? err.message : "unknown error" }), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="download"></i>' + esc(t("acx.download")); icons(); }
         }
       }
@@ -63167,12 +63233,15 @@
       }
       async function storeRunServer() {
         if (storeUi.running || typeof cloud === "undefined" || !cloud.available || !cloud.user) return;
+        const busy = taskBusyBegin("storecheck", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!busy) return;
         storeUi.running = true;
         const note = $("storeServerNote");
         if (note) { note.style.display = ""; note.textContent = t("store.running"); }
         renderStoreReport();
         const out = { sig: storeBookSig(), at: new Date(), pdfx: null, epubcheck: null, error: "" };
         try {
+          taskBusyStep(busy, "upload");
           const made = await storeMakePrintJob();
           if (made.needShelf) { out.error = t("store.serverNeedShelf"); }
           else {
@@ -63182,10 +63251,12 @@
               out.epubcheck = await storeCreateJob("epubcheck", epubId);
             }
             storeUi.server = out;
+            taskBusyStep(busy, "wait"); /* BEUK:taskbusy — the wait can be sent to the background: the report keeps the answer */
             /* Wait up to 15 minutes here; past that the jobs keep running on the server and "Check again" folds them in. */
             for (let i = 0; i < 450 && !(await storeRefreshJobs(out)); i++) await new Promise((res) => setTimeout(res, 2000));
           }
         } catch (e) { out.error = e && e.message ? e.message : String(e); }
+        taskBusyEnd(busy);
         storeUi.server = out;
         storeUi.running = false;
         if (note) note.textContent = t("store.serverDone");
@@ -63238,11 +63309,14 @@
           if (!ui.noOpen) { $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */ openAuth(); }
           return;
         }
+        const busy = taskBusyBegin("pdfx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
+        if (!busy) return;
         ui.running = true;
         printReadySet("running", t("pr.running"));
         try {
           let job = ui.pending && ui.pending.id && ui.sig === storeBookSig() ? ui.pending : null;
           if (!job) {
+            taskBusyStep(busy, "upload");
             const made = await storeMakePrintJob({ quiet: true });
             if (made.needShelf) { printReadySet("failed", t("store.serverNeedShelf")); return; }
             if (made.fail) {
@@ -63254,6 +63328,7 @@
             job = made.job; ui.sig = storeBookSig();
           }
           /* Jobs drain one at a time and a long book takes minutes: poll like the store check (15 minutes at most). */
+          taskBusyStep(busy, "wait"); /* BEUK:taskbusy — the wait can be sent to the background: the panel keeps the answer */
           const out = { pdfx: job };
           for (let i = 0; i < 450 && !(await storeRefreshJobs(out)); i++) await new Promise((res) => setTimeout(res, ui.pollMs));
           job = out.pdfx;
@@ -63262,7 +63337,7 @@
           else if (job.status === "failed") { ui.pending = null; printReadySet("failed", t("pr.failed", { error: (job.result && job.result.error) || t("store.serverUnreachable") })); }
           else { ui.pending = job; printReadySet("running", t("pr.stillRunning")); }
         } catch (e) { printReadySet("failed", t("pr.failed", { error: e && e.message ? e.message : String(e) })); }
-        finally { ui.running = false; printReadyRender(); }
+        finally { taskBusyEnd(busy); ui.running = false; printReadyRender(); }
       }
       /* ==== /BEUK:printready ==== */
       /* ==== BEUK:lockcopy ==== The locked review copy (design 2026-11-06): a PDF or DOCX the writer locks with a
@@ -64283,9 +64358,10 @@
         return t("lock.failed", { error: !msg || (password && msg.indexOf(password) >= 0) ? "unknown error" : msg });
       }
       /** The Word bytes of `blob`, locked, downloaded as `name`. */
-      async function lockDocxDownload(blob, password, name) {
+      async function lockDocxDownload(blob, password, name, job) {
         await lockYield();
         const out = await lockDocxBytes(new Uint8Array(await blob.arrayBuffer()), password);
+        if (job) taskBusyStep(job, "save"); /* BEUK:taskbusy — a cancelled lock stops here: nothing is downloaded */
         downloadBlob(new Blob([out], { type: blob.type || "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), name);
         toast(t("lock.done"), "file-type-2");
       }
@@ -64344,20 +64420,27 @@
         if (!btn || btn.disabled) return;
         const lock = lockFieldsTake("pdf");
         if (!lock.password) return;
+        const job = taskBusyBegin("lockedPdf", baseName || ""); /* BEUK:taskbusy */
+        if (!job) { lockFieldsClear("pdf"); return; }
         btn.disabled = true; btn.textContent = t("lock.working");
         try {
           await lockYield();
+          taskBusyStep(job, "fetchFile");
           const r = await fetch("/api/exports/" + encodeURIComponent(exportId) + "/download", { credentials: "same-origin" });
           if (!r.ok) throw new Error("the server answered " + r.status);
           const cd = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "");
           const base = (cd ? cd[1].replace(/[\\/]/g, "_").replace(/\.pdf$/i, "") : "") || baseName || "beuk-export";
+          taskBusyStep(job, "lock");
           const out = await lockPdfBytes(new Uint8Array(await r.arrayBuffer()), lock.password);
+          taskBusyStep(job, "save"); /* a cancelled lock stops here: nothing is downloaded */
           downloadBlob(new Blob([out], { type: "application/pdf" }), base + "-locked.pdf");
           toast(t("lock.done"), "download");
           lockPdfClose();
         } catch (e) {
+          if (job.cancelled) return; /* BEUK:taskbusy — let go by Cancel */
           toast(lockFailedText(e, lock.password), "alert-triangle");
         } finally {
+          taskBusyEnd(job);
           lockFieldsClear("pdf"); /* nothing typed during the run survives it */
           btn.disabled = false; btn.textContent = t("lock.pdf");
         }
@@ -64922,18 +65005,38 @@
           const input = $("boxSetFileInput");
           const picked = Array.prototype.slice.call(input.files || []);
           input.value = "";
-          const pick = await boxSetExpandPick(picked); /* BEUK:onereader — a zip of books adds them all */
-          pick.skipped.forEach((sk) => toast("Not added: " + sk.name + (sk.why === "unsupported" ? " — Beuk reads .docx, .pdf, .epub, .rtf, .md, .txt and Beuk backups" : " — it could not be read"), "alert-triangle"));
-          const files = pick.files;
-          for (const f of files) {
-            try {
-              const vol = await manuscriptFileToVolume(f);
-              state.boxSetVolumes.push(vol);
-              toast("Added as Book " + bookWord(state.boxSetVolumes.length) + ": " + vol.meta.title, "book-plus");
-            } catch (err) {
-              toast("Could not add " + f.name + ": " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
+          if (!picked.length) return;
+          /* BEUK:taskbusy — one reading at a time, on the overlay: the books are read (counted) and only then added, all
+             together, so a Cancel while they are read adds nothing */
+          const job = taskBusyBegin("boxAdd", picked.length === 1 ? picked[0].name : "");
+          if (!job) return;
+          const vols = [];
+          try {
+            taskBusyStep(job, "read");
+            const pick = await boxSetExpandPick(picked); /* BEUK:onereader — a zip of books adds them all */
+            pick.skipped.forEach((sk) => toast("Not added: " + sk.name + (sk.why === "unsupported" ? " — Beuk reads .docx, .pdf, .epub, .rtf, .md, .txt and Beuk backups" : " — it could not be read"), "alert-triangle"));
+            const files = pick.files;
+            for (let i = 0; i < files.length; i++) {
+              const f = files[i];
+              taskBusyStep(job, "read", i, files.length);
+              try {
+                vols.push(await manuscriptFileToVolume(f));
+              } catch (err) {
+                if (job.cancelled) throw err;
+                toast("Could not add " + f.name + ": " + (err && err.message ? err.message : "unknown error"), "alert-triangle");
+              }
             }
+            taskBusyStep(job, "save"); /* a cancelled reading stops here: no book is added */
+          } catch (err) {
+            if (job.cancelled) return; /* let go by Cancel: nothing added, and the overlay has said so */
+            throw err;
+          } finally {
+            taskBusyEnd(job);
           }
+          vols.forEach((vol) => {
+            state.boxSetVolumes.push(vol);
+            toast("Added as Book " + bookWord(state.boxSetVolumes.length) + ": " + vol.meta.title, "book-plus");
+          });
           renderBoxSetList();
         });
         renderBoxSetList();
@@ -66354,21 +66457,29 @@
       }
       async function cloudRunEpubCheck(exportId) {
         const box = $("epubCheckResult"); if (!box) return;
-        box.style.display = "";
-        box.innerHTML = '<p class="cr-wait">EPUBCheck is reading your book — the full, unforgiving read. This can take a little while…</p>';
-        const created = await apiFetch("/api/jobs/epubcheck", { method: "POST", body: JSON.stringify({ exportId }) });
-        if (!created || !created.job) {
-          box.innerHTML = '<p class="cr-wait">The check couldn\u2019t be started — the shelf may be out of reach just now. Your book is safe in the archive; try again in a moment.</p>';
-          return;
+        const busy = taskBusyBegin("epubcheck", ""); /* BEUK:taskbusy — the wait can be sent to the background: the box keeps the answer */
+        if (!busy) return;
+        try {
+          box.style.display = "";
+          box.innerHTML = '<p class="cr-wait">EPUBCheck is reading your book — the full, unforgiving read. This can take a little while…</p>';
+          taskBusyStep(busy, "upload");
+          const created = await apiFetch("/api/jobs/epubcheck", { method: "POST", body: JSON.stringify({ exportId }) });
+          if (!created || !created.job) {
+            box.innerHTML = '<p class="cr-wait">The check couldn\u2019t be started — the shelf may be out of reach just now. Your book is safe in the archive; try again in a moment.</p>';
+            return;
+          }
+          const id = created.job.id;
+          taskBusyStep(busy, "wait");
+          for (let i = 0; i < 48; i++) {
+            await new Promise((res) => setTimeout(res, 2500));
+            const got = await apiFetch("/api/jobs/" + encodeURIComponent(id), {});
+            if (!got || !got.job) continue;
+            if (got.job.status === "done" || got.job.status === "failed") { box.innerHTML = epubCheckResultHtml(got.job); icons(); return; }
+          }
+          box.innerHTML = '<p class="cr-wait">Still checking — it is taking longer than usual. Leave this open a little longer, or run it again later.</p>';
+        } finally {
+          taskBusyEnd(busy);
         }
-        const id = created.job.id;
-        for (let i = 0; i < 48; i++) {
-          await new Promise((res) => setTimeout(res, 2500));
-          const got = await apiFetch("/api/jobs/" + encodeURIComponent(id), {});
-          if (!got || !got.job) continue;
-          if (got.job.status === "done" || got.job.status === "failed") { box.innerHTML = epubCheckResultHtml(got.job); icons(); return; }
-        }
-        box.innerHTML = '<p class="cr-wait">Still checking — it is taking longer than usual. Leave this open a little longer, or run it again later.</p>';
       }
 
       /* ==== BEUK:auth ==== account basics (P0 #5)

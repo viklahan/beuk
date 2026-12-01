@@ -72,6 +72,7 @@
 .bv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bv-state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--muted); font-size: 15px; }
 .bv-state p { margin: 0; }
+.bv-state .bk-progress { width: min(220px, 70vw); } /* BEUK:taskbusy — the Beuk progress bar while the book is prepared */
 
 .bv-viewer { position: absolute; inset: 0; overflow: hidden; color: var(--ink); font-family: var(--ui-font); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; outline: none; }
 .bv-viewer.bv-idle, .bv-viewer.bv-idle * { cursor: none !important; }
