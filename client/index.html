@@ -58367,13 +58367,18 @@
         const per = { em: 240, rem: 240, pt: 20, px: 15, "%": 93.6 };
         return { indent: true, firstLine: m && m[2] ? Math.round(parseFloat(m[1]) * per[m[2].toLowerCase()]) : 0, after: 0 };
       }
+      /* The look Word's export had for every book before BEUK:wordparas (Normal: 8 pt after, no indent). The ACX
+         narrator scripts keep it: their package is the Word export's with its document swapped (acxDocxFiles), and a
+         script is no typeset book (a centred "[PAUSE — scene break]" line stays on its centre). */
+      const DOCX_PLAIN_LOOK = { indent: false, firstLine: 0, after: 160 };
       /* ==== /BEUK:wordparas ==== */
-      function buildDocxStylesXml() {
+      /* look: the paragraph look to write (docxParaLook's shape); the book's own when none is given */
+      function buildDocxStylesXml(look) {
         const bodyF = state.theme.bodyFont || "Georgia", headF = state.theme.headFont || "Georgia";
         /* BEUK:wordparas — an indented book's Normal carries the indent, and every style based on it would take it: each
            paragraph style that says no first-line indent of its own says 0 (its look as it was); one that hangs its
            lines keeps its hang */
-        const look = docxParaLook();
+        look = look || docxParaLook();
         const ownIndent = (pPr) => (!look.indent || /w:(?:firstLine|hanging)=/.test(pPr) ? pPr
           : /<w:ind /.test(pPr) ? pPr.replace(/<w:ind ([^>]*?)\/>/, '<w:ind $1 w:firstLine="0"/>') : pPr.replace(/<w:jc |<w:outlineLvl |<\/w:pPr>/, '<w:ind w:firstLine="0"/>$&'));
         const style = (id, name, based, rPr, pPr) =>
@@ -58443,14 +58448,15 @@
           links.map((u, i) => '<Relationship Id="rIdLink' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + esc(u) + '" TargetMode="External"/>').join("") +
           "</Relationships>";
       }
-      function buildDocxFiles() {
+      /* look: buildDocxStylesXml's (BEUK:wordparas: the ACX scripts pass DOCX_PLAIN_LOOK); the book's own when none is given */
+      function buildDocxFiles(look) {
         const m = state.meta;
         return [
           { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
           { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
           { path: "word/document.xml", content: (docxNums = [], docxLinks = [], buildDocxDocumentXml()) },
           { path: "word/numbering.xml", content: buildDocxNumberingXml() },
-          { path: "word/styles.xml", content: buildDocxStylesXml() },
+          { path: "word/styles.xml", content: buildDocxStylesXml(look) },
           { path: "word/_rels/document.xml.rels", content: docxDocumentRelsXml() },
           { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
           { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
@@ -59472,7 +59478,7 @@
          (buildDocxFiles) with only word/document.xml swapped. */
       function acxDocxFiles(lines, tpl) {
         const xml = acxDocxXml(lines);
-        return (tpl || buildDocxFiles()).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: xml } : f));
+        return (tpl || buildDocxFiles(DOCX_PLAIN_LOOK)).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: xml } : f)); /* BEUK:wordparas — a script keeps Word's plain look */
       }
       function acxPronLines(plan) {
         const rows = acxGuideRows();
@@ -59533,7 +59539,7 @@
         const fmt = state.audio.format;
         const out = [];
         /* the package skeleton once; only word/document.xml differs per script */
-        const tpl = fmt !== "txt" ? buildDocxFiles().map((f) => (f.path === "word/document.xml" ? { path: f.path, content: "" } : f)) : null;
+        const tpl = fmt !== "txt" ? buildDocxFiles(DOCX_PLAIN_LOOK).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: "" } : f)) : null; /* BEUK:wordparas — a script keeps Word's plain look */
         plan.files.forEach((f) => {
           if (fmt !== "txt") out.push({ path: "DOCX/" + f.name + ".docx", docx: acxDocxFiles(f.lines, tpl) });
           if (fmt !== "docx") out.push({ path: "TXT/" + f.name + ".txt", text: acxFileTxt(f) });

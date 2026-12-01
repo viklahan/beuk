@@ -40,12 +40,31 @@ beforeAll(async () => {
 
 type Api = Record<string, (...a: unknown[]) => unknown>;
 const api = () => c.api as unknown as Api;
-function word(book: Rec): { doc: string; styles: string } {
-  c.setState(arriveForExport(c, book));
+function word(book: Rec): { doc: string; styles: string; paraMode: unknown } {
+  const st = arriveForExport(c, book) as unknown as Rec;
+  c.setState(st as never);
   const files = api().buildDocxFiles!() as EpubFile[];
   const part = (p: string) => String(files.find((f) => f.path === p)?.content ?? '');
-  return { doc: part('word/document.xml'), styles: part('word/styles.xml') };
+  return { doc: part('word/document.xml'), styles: part('word/styles.xml'), paraMode: (st.theme as Rec | undefined)?.paraMode };
 }
+/** The ACX narrator scripts' Word files for `book` (1.0's acxZipEntries, format "docx"): each .docx's styles.xml and
+ *  document.xml, by its path in the zip. */
+function acxWord(book: Rec): Record<string, { styles: string; document: string }> {
+  const st = arriveForExport(c, book) as unknown as Rec;
+  st.audio = Object.assign({}, st.audio as Rec, { format: 'docx' });
+  c.setState(st as never);
+  const entries = api().acxZipEntries!(api().acxBuildPlan!()) as { path: string; docx?: EpubFile[] }[];
+  const out: Record<string, { styles: string; document: string }> = {};
+  for (const e of entries) {
+    if (!e.docx) continue;
+    const part = (p: string) => String(e.docx!.find((f) => f.path === p)?.content ?? '');
+    out[e.path] = { styles: part('word/styles.xml'), document: part('word/document.xml') };
+  }
+  return out;
+}
+/** The ACX scripts' look must stay main's: an indented book at 1.5em and at 2em, and a block book. */
+const ACX_BOOKS = ['real/lantern-coast-book-one', 'real/bookbinders-letter', 'real/four-kitchens-book-one'];
+const ACX_MAIN = path.join(DIR, 'acx.main.json');
 const fixture = (name: string): Book => structuredClone(fixtures('all').find((f) => f.name === name)!.book) as Book;
 const withTheme = (b: Book, theme: Rec): Book => Object.assign(b, { theme: Object.assign({}, b.theme || {}, theme) });
 const stripPPr = (xml: string) => xml.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/g, '');
@@ -112,20 +131,29 @@ describe('Word follows the book\'s paragraph style', () => {
     mkdirSync(DIR, { recursive: true });
     for (const [name, make] of BOOKS) {
       const { doc } = word(make());
-      out[name] = { stripped: sha(stripPPr(doc)), paragraphs: paras(doc).length, texts: sha(JSON.stringify(texts(doc))), runs: texts(doc).length };
+      out[name] = { stripped: sha(stripPPr(doc)), whole: sha(doc), paragraphs: paras(doc).length, texts: sha(JSON.stringify(texts(doc))), runs: texts(doc).length };
       if (name === 'containers') writeFileSync(CONTAINERS_MAIN, doc);
     }
     writeFileSync(MAIN, JSON.stringify(out, null, 2) + '\n');
     expect(Object.keys(out).length).toBe(BOOKS.length);
+    // the ACX scripts: one styles.xml for all of a book's scripts (kept whole, readable), each document by its sha256
+    const acx: Rec = {};
+    for (const name of ACX_BOOKS) {
+      const files = acxWord(fixture(name));
+      const styles = [...new Set(Object.values(files).map((f) => f.styles))];
+      expect(styles.length, name + ': one styles.xml for every script').toBe(1);
+      acx[name] = { styles: styles[0], documents: Object.fromEntries(Object.entries(files).map(([p, f]) => [p, sha(f.document)])) };
+    }
+    writeFileSync(ACX_MAIN, JSON.stringify(acx, null, 2) + '\n');
   }, 300_000);
 
   it.skipIf(RECORD)('the words do not move: every book\'s document is main\'s, byte for byte, but for its paragraph properties', () => {
     expect(existsSync(MAIN), 'the baseline recorded on main').toBe(true);
-    const main = JSON.parse(readFileSync(MAIN, 'utf8')) as Record<string, { stripped: string; paragraphs: number; texts: string; runs: number }>;
+    const main = JSON.parse(readFileSync(MAIN, 'utf8')) as Record<string, { stripped: string; whole: string; paragraphs: number; texts: string; runs: number }>;
     expect(Object.keys(main).sort()).toEqual(BOOKS.map(([n]) => n).sort());
     let changed = 0;
     for (const [name, make] of BOOKS) {
-      const { doc } = word(make());
+      const { doc, paraMode } = word(make());
       expect(texts(doc).length, name + ': the number of text runs').toBe(main[name]!.runs);
       expect(sha(JSON.stringify(texts(doc))), name + ': the text runs').toBe(main[name]!.texts);
       expect(paras(doc).length, name + ': the paragraphs').toBe(main[name]!.paragraphs);
@@ -135,10 +163,31 @@ describe('Word follows the book\'s paragraph style', () => {
         expect(stripPPr(doc)).toBe(stripPPr(before));
         expect(texts(doc)).toEqual(texts(before));
       }
-      if (sha(doc) !== sha(stripPPr(doc))) changed++;
+      // the paragraph properties themselves, against main's whole document: a block book's is main's byte for byte; an
+      // indented book's may differ, and the check above is not vacuous only if some do
+      if (paraMode !== 'indent') expect(sha(doc), name + ": a block book's document is main's, whole").toBe(main[name]!.whole);
+      else if (sha(doc) !== main[name]!.whole) changed++;
     }
-    expect(changed, 'the check is not vacuous: books whose paragraphs carry properties').toBeGreaterThan(0);
+    expect(changed, "the check is not vacuous: indented books whose paragraph properties differ from main's").toBeGreaterThan(5);
   }, 300_000);
+
+  it.skipIf(RECORD)("the ACX narrator scripts keep main's Word look: styles.xml and every document.xml byte for byte, indented book or not", () => {
+    expect(existsSync(ACX_MAIN), 'the ACX baseline recorded on main').toBe(true);
+    const main = JSON.parse(readFileSync(ACX_MAIN, 'utf8')) as Record<string, { styles: string; documents: Record<string, string> }>;
+    expect(Object.keys(main).sort()).toEqual([...ACX_BOOKS].sort());
+    for (const name of ACX_BOOKS) {
+      const files = acxWord(fixture(name));
+      expect(Object.keys(files).sort(), name + ': the scripts').toEqual(Object.keys(main[name]!.documents).sort());
+      expect(Object.keys(files).length, name).toBeGreaterThan(1);
+      for (const [p, f] of Object.entries(files)) {
+        expect(f.styles, name + ' ' + p + ': styles.xml').toBe(main[name]!.styles);
+        expect(sha(f.document), name + ' ' + p + ': document.xml').toBe(main[name]!.documents[p]);
+      }
+      // what main's look is: Normal 8 pt after and no indent, so the centred pause line sits on its centre
+      expect(main[name]!.styles).toContain('<w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr>');
+      expect(main[name]!.styles).not.toContain('FirstParagraph');
+    }
+  }, 120_000);
 
   it.skipIf(RECORD)('indent at 1.5em: Normal indents its first line 360 twips (1.5 × the 12 pt body) and sets no space after', () => {
     const { styles } = word(withTheme(fixture('real/salt-road-book-one'), { paraMode: 'indent', indentDepth: '1.5em' }));

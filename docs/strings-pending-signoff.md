@@ -7305,6 +7305,20 @@ Points worth a look:
   reads more naturally there than a separate clause.
 - **mr** treats ट्रिम as feminine, as its `store.c.trim.okCustom` does.
 
+Changed English-only notes (no key, no translation; for V to decide): the trim grid's note under each trim button is
+`TRIM_SIZES[].note` in `client/index.html`, written into the grid as it stands. Trim notes have always been English
+only: no note has a string key or a translation in any language, and no commit on this file has ever added
+one (`git log -S'"trim.note.'`). This branch changes seven of them, and per the
+review's ruling (2026-11-30) they are not translated now. Before → after:
+
+- `4.25x7`: `Mass-market paperback · IngramSpark` → `Mass-market paperback · IngramSpark · KDP paperback as a custom size`
+- `5x7`: `Small trade · IngramSpark` → `Small trade · IngramSpark · KDP paperback as a custom size`
+- `5.83x8.27`: `A5 — the European trade standard · IngramSpark` → `A5 — the European trade standard · IngramSpark · KDP paperback as a custom size`
+- `7x9`: `Workbooks & journals · IngramSpark` → `Workbooks & journals · a custom size at IngramSpark and KDP (paperback)`
+- `6.63x10.25`: `Graphic novels & comics · IngramSpark` → `Graphic novels & comics · IngramSpark · KDP paperback as a custom size`
+- `8x8`: `Square — children's & photo books · IngramSpark` → `Square — children's & photo books · IngramSpark · KDP paperback as a custom size`
+- `10x8`: `Landscape — photo & children's books · IngramSpark` → `Landscape — photo & children's books · not printed by KDP or IngramSpark`
+
 ### `store.c.trim.okCustomAny`
 
 - **en** (source, Claude's): {trim} isn't a standard {store} trim, but it sits inside its custom-trim range, the same for every paper ({range}).
