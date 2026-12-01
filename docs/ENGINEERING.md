@@ -4312,9 +4312,11 @@ repo) on every pull request, on every push to `main`, and by hand
   Ubuntu mirrors had failed jobs before any test ran, even with apt
   retries. The image tag must equal the playwright-core version in
   `.github/actions/browser`; change both together. The image is the
-  `-resolute` (Ubuntu 26.04) one, the same release as the runner host, so
-  the fonts the print and pixel checks see are the ones these gates were
-  first run with.
+  `-resolute` (Ubuntu 26.04) one, the same release as the runner host.
+  Its fonts are not the host's: it has no DejaVu. The pages' sans
+  (`--ui`) falls back to WenQuanYi Zen Hei there, against DejaVu Sans on
+  the host, so the same chapter can lay out and print differently (4 A4
+  pages against 5). A layout-dependent check has to hold in both.
   The job passes `--timing report` (V, 2026-12-01: "CI reports, the
   Legion gates"). Three checks hold a time budget tuned to the Legion:
   `bible.editor.perf`, `insights.perf` and `perf.typing.longbook`. Each
