@@ -167,7 +167,7 @@ describe('the KDP eBook rules are cited data on shared checks', () => {
     const R = c.api.EBOOK_RULES.kdp!;
     const tests = (c.api as unknown as Rec).EBOOK_TESTS as Record<string, unknown>;
     const src = R.sources as Record<string, { url: string }>;
-    for (const L of R.lines as (Rec & { rules: Rec[] })[]) {
+    for (const L of R.lines as unknown as (Rec & { rules: Rec[] })[]) {
       expect(typeof tests[L.test as string], L.id as string).toBe('function');
       expect(['block', 'warn', 'rec', 'ns'], L.id as string).toContain(L.sev);
       for (const q of L.rules) {
@@ -178,7 +178,7 @@ describe('the KDP eBook rules are cited data on shared checks', () => {
       }
     }
     // the KDP NEW-CHECK rows of SPEC.md §2.3 that slice 1 builds, each on a line (kdp-e-100 is DAISY Ace's, slice A)
-    const cited = new Set((R.lines as { rules: { id: string }[] }[]).flatMap((L) => L.rules.map((q) => q.id)));
+    const cited = new Set((R.lines as unknown as { rules: { id: string }[] }[]).flatMap((L) => L.rules.map((q) => q.id)));
     const NEW = [1, 6, 7, 8, 9, 10, 13, 17, 18, 19, 20, 21, 22, 30, 31, 33, 34, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 49, 51, 54, 57, 58, 61, 66, 67, 68, 71, 73, 75, 76,
       77, 78, 79, 80, 81, 84, 85, 86, 87, 89, 90, 92, 93, 94, 96, 97, 98, 99];
     expect(NEW.map((n) => 'kdp-e-' + String(n).padStart(2, '0')).filter((id) => !cited.has(id))).toEqual([]);
