@@ -6,9 +6,10 @@
    A desk job is one book on its way to the desk: a shelf book (1.0's cloudOpenBook, through the cloud module's
    shelfBusyBegin), a backup opened, a History restore, the sample, a new book, a book reopened from this device (Try
    again, "Open it") — every path that ends in BookProvider's replace or openStoredBook. While a job is in hand:
-   - the page is greyed under the busy overlay (DeskBusy.tsx: the import's look, BEUK:importbusy, with its boat bar),
-     naming the book and the stage; a fraction only where one is counted (pictures fetched, chapters saved or loaded, of
-     the whole); elsewhere the boat bobs in place, never a made-up number;
+   - after OVERLAY_DELAY_MS (a quicker arrival shows nothing) the page is greyed under the busy overlay (DeskBusy.tsx:
+     the import's look, BEUK:importbusy, with the Beuk progress bar), naming the book and the stage; a fraction only
+     where one is counted (pictures fetched, chapters saved or loaded, of the whole); elsewhere the boat bobs in place,
+     never a made-up number;
    - a second job is not begun (deskBusyBegin answers null): further clicks on books start nothing;
    - Cancel is offered only while nothing has been written (CANCELLABLE: the shelf's book and its pictures fetched). A
      cancelled job is let go: the caller checks `cancelled` when its fetch returns and stops there, so the desk keeps
@@ -32,8 +33,8 @@ export class DeskJob {
   cancelled = false;
   ended = false;
   readonly quiet: boolean;
-  /** When it began (performance.now(), else Date.now()): the overlay shows itself only after OVERLAY_DELAY_MS. */
-  readonly startedAt: number = now();
+  /** Put up on the page (OVERLAY_DELAY_MS after it began, still in hand): until then nothing of it is drawn or told. */
+  visible = false;
   /** What had the focus when the overlay came up (given back when it goes). */
   back: Element | null = null;
   private holds = 1;
@@ -95,10 +96,17 @@ export const deskBusyJob = (): DeskJob | null => job;
 /** Begin a job: null when one is in hand already (nothing is started). */
 export function deskBusyBegin(title: string, stage: DeskStage, opts: { quiet?: boolean } = {}): DeskJob | null {
   if (job) return null;
-  job = new DeskJob(title, stage, !!opts.quiet);
-  if (!job.quiet && typeof document !== 'undefined') job.back = document.activeElement;
-  tell();
-  return job;
+  const j = new DeskJob(title, stage, !!opts.quiet);
+  job = j;
+  if (!j.quiet && typeof document !== 'undefined') j.back = document.activeElement;
+  // a quick arrival (the sample, a small backup, a new book) ends before this: the page never hears of it
+  if (!j.quiet)
+    setTimeout(() => {
+      if (job !== j || j.ended) return;
+      j.visible = true;
+      tell();
+    }, OVERLAY_DELAY_MS);
+  return j;
 }
 
 /** The job moves to a stage (n of total where it is counted). A job Cancel let go throws DeskCancelled here. */
@@ -108,14 +116,14 @@ export function deskBusyStep(j: DeskJob, stage: DeskStage, n = 0, total = 0): vo
   j.stage = stage;
   j.n = n;
   j.total = total;
-  if (job === j) tell();
+  if (job === j && j.visible) tell();
 }
 
 /** A job's title, once the book is known (a shelf book's title from the list; the arriving book's own). */
 export function deskBusyTitle(j: DeskJob, title: string): void {
   if (j.ended || !title || j.title === title) return;
   j.title = title;
-  if (job === j) tell();
+  if (job === j && j.visible) tell();
 }
 
 function endJob(j: DeskJob): void {
@@ -123,9 +131,12 @@ function endJob(j: DeskJob): void {
   j.ended = true;
   if (job === j) {
     job = null;
-    tell();
+    if (j.visible) tell();
+    for (const w of [...idleWaiters]) w();
   }
 }
+/** Who waits for no job to be in hand (deskBusyIdle). */
+const idleWaiters = new Set<() => void>();
 
 /** The overlay's Cancel: only while nothing has been written. The job ends at once (the overlay goes, the page works
  *  again); what it was waiting for is dropped when it returns. True when it cancelled. */
@@ -138,15 +149,14 @@ export function deskBusyCancel(): boolean {
   return true;
 }
 
-/** The overlay shows itself this long after a job begins (studio/src/styles/dialogs.css #deskBusy's animation delay). */
+/** The overlay is put up this long after a job begins (DeskBusy.tsx): a quicker arrival shows nothing. */
 export const OVERLAY_DELAY_MS = 300;
-const now = (): number => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 
-/** The stage is painted before a step that holds the page (a book read in one go, the desk drawn) — only when there is
- *  an overlay to see it: a quiet job draws none, and a job younger than the overlay's delay (less a frame) is not on
- *  screen yet, so nothing waits (a quick arrival — the sample, a small backup — is exactly as quick as before). */
+/** The stage is painted before a step that holds the page (a book read in one go, the desk drawn) — only when the
+ *  overlay is up: a quiet job draws none, and one not yet put up is not on screen, so nothing waits (a quick arrival —
+ *  the sample, a small backup — is exactly as quick as before). */
 export function deskBusyPaint(j?: DeskJob | null): Promise<void> {
-  if (j && (j.quiet || now() - j.startedAt < OVERLAY_DELAY_MS - 50)) return Promise.resolve();
+  if (j && !j.visible) return Promise.resolve();
   return new Promise((resolve) => {
     let done = false;
     const go = () => {
@@ -165,11 +175,11 @@ export function deskBusyPaint(j?: DeskJob | null): Promise<void> {
 export function deskBusyIdle(): Promise<void> {
   if (!job) return Promise.resolve();
   return new Promise<void>((res) => {
-    const off = deskBusySubscribe(() => {
-      if (job) return;
-      off();
+    const w = (): void => {
+      idleWaiters.delete(w);
       res();
-    });
+    };
+    idleWaiters.add(w);
   });
 }
 
@@ -188,5 +198,6 @@ export function deskBusyReset(): void {
     job.ended = true;
     job = null;
     tell();
+    for (const w of [...idleWaiters]) w();
   }
 }

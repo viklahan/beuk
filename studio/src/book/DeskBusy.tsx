@@ -23,7 +23,9 @@ export function DeskBusy() {
   deskBusyUi.cancelled = () => toast(t('deskbusy.cancelled'), 'X');
   useSyncExternalStore(deskBusySubscribe, deskBusyVersion, deskBusyVersion);
   const job = deskBusyJob();
-  const shown = !!job && !job.quiet;
+  // put up OVERLAY_DELAY_MS into the job (deskJob.ts `visible`): a book that lands in a blink never puts anything over the
+  // page (and never takes the focus); until then a second book is still refused by the job itself
+  const shown = !!job && !job.quiet && job.visible;
   const box = useRef<HTMLDivElement | null>(null);
   const cancelBtn = useRef<HTMLButtonElement | null>(null);
   const card = useRef<HTMLDivElement | null>(null);

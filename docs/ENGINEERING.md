@@ -672,8 +672,9 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
 - the page is greyed under the overlay (the import's look, `.ir-busy`, with the Beuk progress bar), naming the book
   and the stage: fetching it from the shelf; its pictures (counted); opening the copy on this device; moving it to
   the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
-  chapters on this device (counted); drawing the page. The overlay shows itself after 0.3 s, so a book that arrives
-  in a blink never flashes it; it takes the page's clicks from the first moment;
+  chapters on this device (counted); drawing the page. The overlay is put up 0.3 s into the job, so a book that
+  arrives in a blink never flashes it (and never moves the focus); from the first moment the job itself refuses a
+  second book;
 - a second book is not begun: further clicks land on the overlay, and a path that is not a click (an "Open it" toast,
   a backup chosen) is refused with `deskbusy.wait`. An arrival the writer did not ask for (`by: 'auto'`) and the
   import's own write (a *quiet* job: its overlay is `#importBusy`) wait for the job in hand instead;

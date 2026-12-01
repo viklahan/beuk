@@ -80,7 +80,7 @@ select.txt-input { appearance: none; }
 .legal-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* BEUK:deskbusy — the overlay while a book is brought to the desk (src/book/DeskBusy.tsx) wears the import's look
-   (.ir-busy, BEUK:importbusy). It takes the page's clicks at once and shows itself after a moment, so a book that
-   arrives in a blink never flashes the page. */
-#deskBusy { animation: deskBusyIn .15s ease-out .3s both; }
+   (.ir-busy, BEUK:importbusy). It is put up 0.3 s into the job (a book that arrives in a blink never flashes the page)
+   and fades in. */
+#deskBusy { animation: deskBusyIn .15s ease-out both; }
 @keyframes deskBusyIn { from { opacity: 0; } to { opacity: 1; } }
