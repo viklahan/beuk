@@ -32349,7 +32349,7 @@
         const cap = tok.caption ? '<p class="plate-caption">' + inlineMd(tok.caption) + "</p>" : "";
         return '<div class="plate-full' + (cap ? " has-caption" : "") + '"><img src="' + src + '" alt="' + esc(altSaid(tok.alt)) + '"/>' + cap + "</div>";
       }
-      function frontBackHtml(section, forExport, dataCover) {
+      function frontBackHtml(section, forExport, dataCover, opts) {
         const m = state.meta;
         switch (section.type) {
           case "cover": {
@@ -32389,7 +32389,21 @@
           }
           case "toc": {
             const tree = tocTree();
-            const li = (e, cls) => '<li' + (cls ? ' class="' + cls + '"' : "") + '><span class="toc-label">' + esc(sectionLabel(e.s)) + '</span><span class="toc-dots"></span></li>';
+            /* BEUK:toclinks — in the EPUB each entry is a link to the file
+               of the section it names (Kindle Publishing Guidelines 5.1:
+               "The entries in the TOC must be HTML links"). The targets
+               come from the export plan (opts.tocHref, handed in by
+               epubFiles), the same files nav.xhtml points to. Only the
+               wrapping changes: the label, its order and the dots leader
+               are as they were. The preview, print and the standalone
+               HTML hand in no targets and set the entry as text. */
+            const href = (opts && opts.tocHref) || null;
+            const label = (e) => {
+              const span = '<span class="toc-label">' + esc(sectionLabel(e.s)) + "</span>";
+              const to = href ? href(e.s) : "";
+              return to ? '<a class="toc-link" href="' + esc(to) + '">' + span + "</a>" : span;
+            };
+            const li = (e, cls) => '<li' + (cls ? ' class="' + cls + '"' : "") + ">" + label(e) + '<span class="toc-dots"></span></li>';
             return '<div class="toc"><h1 class="toc-title">' + esc(tocHeadingOf(section)) + '</h1><ol class="toc-list">' +
               tree.map((e) => li(e, e.s.type === "part" ? "toc-part" : "") + e.children.map((c) => li(c, "toc-child")).join("")).join("") + "</ol></div>";
           }
@@ -32436,7 +32450,7 @@
         }
         /* Front and back matter may lead with a plate too (a dedication
            facing its picture); the EPUB ships it as its own page. */
-        return ((opts && opts.skipPlate) ? "" : plateHtml(section, forExport, dataCover, false)) + frontBackHtml(section, forExport, dataCover);
+        return ((opts && opts.skipPlate) ? "" : plateHtml(section, forExport, dataCover, false)) + frontBackHtml(section, forExport, dataCover, opts);
       }
 
       /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
@@ -32800,6 +32814,8 @@
           S + ".toc-list { list-style: none; margin: 0; padding: 0; }",
           S + ".toc-list li { display: flex; align-items: baseline; gap: 0.5em; margin: 0 0 0.7em 0; }",
           S + ".toc-dots { flex: 1; border-bottom: 1px dotted currentColor; opacity: 0.5; transform: translateY(-0.25em); }",
+          /* BEUK:toclinks — an EPUB contents entry is a link; it wears the entry's own colour and no underline */
+          S + ".toc-link { color: inherit; text-decoration: none; }",
           S + ".part-divider { text-align: center; padding-top: 26%; page-break-inside: avoid; }",
           S + ".part-kicker { font-family: " + headFf + "; font-size: 0.8em; letter-spacing: 0.32em; text-transform: uppercase; text-indent: 0; margin: 0 0 1em 0; opacity: 0.75; }",
           S + ".part-title { font-family: " + headFf + "; font-weight: 600; font-size: 2.1em; line-height: 1.18; margin: 0; text-align: center; }",
@@ -55044,13 +55060,20 @@
         if (preset.appleOptions) files.push({ path: "META-INF/com.apple.ibooks.display-options.xml", content: APPLE_DISPLAY_OPTIONS });
         const usedFonts = epubFonts(state.sections, m.language, m); /* BEUK:scriptfonts */
         files.push({ path: "OEBPS/Styles/blitz.css", content: buildBookCss("") + (usedFonts.length ? "\n" + fontFaceCss((f) => "../Fonts/" + fontFileName(f), usedFonts) : "") });
+        /* BEUK:toclinks — the Contents page links each entry to the file
+           this plan gives its section: the section's own page, never its
+           plate (the nav below points to the same files). Every plan file
+           sits in Text/, as the Contents page does, so the link is the
+           file's own name. */
+        const sectionFile = new Map(plan.filter((p) => !p.plate).map((p) => [p.section, p.file]));
+        const tocHref = (s) => { const f = sectionFile.get(s); return f ? f.replace(/^Text\//, "") : ""; };
         plan.forEach((p) => {
           if (p.plate) {
             files.push({ path: "OEBPS/" + p.file, content: xhtmlDoc("Plate — " + (p.section.title || "Chapter"), plateHtml(p.section, true, false, true), "") });
             return;
           }
           const title = p.section.kind === "body" ? (p.section.title || "Chapter") : p.section.title;
-          files.push({ path: "OEBPS/" + p.file, content: xhtmlDoc(title, sectionHtml(p.section, true, false, { skipPlate: true }), EPUB_TYPES[p.section.type] || "") });
+          files.push({ path: "OEBPS/" + p.file, content: xhtmlDoc(title, sectionHtml(p.section, true, false, { skipPlate: true, tocHref: tocHref }), EPUB_TYPES[p.section.type] || "") });
         });
         if (state.cover) files.push({ path: "OEBPS/Images/cover." + state.cover.ext, content: state.cover.data, binary: true });
         packagedImages().forEach((img) => files.push({ path: "OEBPS/Images/" + imageFileName(img), content: img.data, binary: true }));
@@ -76293,6 +76316,63 @@
               epubLinksOutsideSpine(boxSetFiles("kdp")).forEach((o) => bad.push("box set: " + o.from + " -> " + o.href));
               return scVerdict(!bad.length && tocPageOk && navInSpineOk,
                 bad.length ? bad.slice(0, 4).join("; ") : "no link leaves the spine in any preset or the box set; contents landmark -> Text/toc.xhtml (" + tocPageOk + "); without a contents page the nav rides the spine non-linear (" + navInSpineOk + ")");
+            } finally { applyBookDoc(keepDoc); state.boxSetVolumes = keepVols; }
+          } },
+        /* BEUK:toclinks — Kindle Publishing Guidelines 5.1: "The entries in the TOC must be HTML links so that users can
+           click to go to a specific location." */
+        { id: "epub.toc.entries-link-spine", feature: "epub", name: "Contents page links: in every preset each Contents entry (Parts and the chapters under them) is a link to a spine file, the same file and label the EPUB navigation gives it, in the same order; the preview and print set the entries as text; the box set ships no Contents page",
+          run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepVols = state.boxSetVolumes;
+            try {
+              applyBookDoc(buildSampleBook());
+              const bad = [];
+              const tocSec = state.sections.find((s) => s.type === "toc" && inBook(s));
+              if (!tocSec) return scVerdict(false, "the sample book has no Contents page in the book");
+              const ITEM = /^<li(?: class="(toc-part|toc-child)")?><a class="toc-link" href="([^"]+)"><span class="toc-label">([^<]*)<\/span><\/a><span class="toc-dots"><\/span><\/li>$/;
+              let entries = 0, parts = 0, children = 0;
+              PLATFORM_PRESETS.forEach((p) => {
+                const files = epubFiles(p.id);
+                const page = scText(files, "OEBPS/Text/toc.xhtml");
+                if (!page) { bad.push(p.id + ": no Text/toc.xhtml"); return; }
+                const opf = scText(files, "OEBPS/package.opf");
+                const byId = {}; let m;
+                const ire = /<item\b[^>]*?\/?>/g;
+                while ((m = ire.exec(opf)) !== null) byId[epubAttr(m[0], "id")] = resolvePkgPath("OEBPS/package.opf", epubAttr(m[0], "href")).path;
+                const spine = {}; const sre = /<itemref\b[^>]*?idref="([^"]+)"/g;
+                while ((m = sre.exec(opf)) !== null) if (byId[m[1]]) spine[byId[m[1]]] = true;
+                const navToc = (scText(files, "OEBPS/nav.xhtml").match(/<nav epub:type="toc"[\s\S]*?<\/nav>/) || [""])[0];
+                const nav = []; const nre = /<a href="([^"]+)">([^<]*)<\/a>/g;
+                while ((m = nre.exec(navToc)) !== null) nav.push({ target: resolvePkgPath("OEBPS/nav.xhtml", m[1]).path, label: m[2] });
+                const list = (page.match(/<ol class="toc-list">([\s\S]*?)<\/ol>/) || ["", ""])[1];
+                const items = list.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) || [];
+                if (items.length !== nav.length || !items.length) bad.push(p.id + ": " + items.length + " Contents entries, " + nav.length + " navigation entries");
+                items.forEach((li, i) => {
+                  const e = li.match(ITEM);
+                  if (!e) { bad.push(p.id + ": entry " + (i + 1) + " is not a link: " + li.slice(0, 90)); return; }
+                  const target = resolvePkgPath("OEBPS/Text/toc.xhtml", e[2]).path;
+                  if (!spine[target]) bad.push(p.id + ": " + e[2] + " -> " + target + " is not a spine item");
+                  if (!files.some((f) => f.path === target)) bad.push(p.id + ": " + target + " is not in the package");
+                  if (!nav[i] || nav[i].target !== target) bad.push(p.id + ": entry " + (i + 1) + " links " + target + ", the navigation " + (nav[i] ? nav[i].target : "nothing"));
+                  if (!nav[i] || nav[i].label !== e[3]) bad.push(p.id + ": entry " + (i + 1) + " reads \"" + e[3] + "\", the navigation \"" + (nav[i] ? nav[i].label : "") + "\"");
+                  if (p.id === "generic") { entries++; if (e[1] === "toc-part") parts++; if (e[1] === "toc-child") children++; }
+                });
+              });
+              /* the writer's words: the labels are the contents tree's own, in its order */
+              const want = tocTree().reduce((a, e) => a.concat([esc(sectionLabel(e.s))], e.children.map((c) => esc(sectionLabel(c.s)))), []);
+              const got = (scText(epubFiles("generic"), "OEBPS/Text/toc.xhtml").match(/<span class="toc-label">[^<]*<\/span>/g) || []).map((x) => x.replace(/<[^>]+>/g, ""));
+              if (JSON.stringify(got) !== JSON.stringify(want)) bad.push("the Contents labels differ from the contents tree's");
+              if (!parts || !children) bad.push("the sample's Parts (" + parts + ") and the chapters under them (" + children + ") were not both linked");
+              /* the look: the link wears the entry's colour, no underline */
+              if (!/(^|\n)\.toc-link \{ color: inherit; text-decoration: none; \}/.test(scText(epubFiles("kdp"), "OEBPS/Styles/blitz.css"))) bad.push("blitz.css lacks the .toc-link rule");
+              /* the preview and print set the entries as text: a link there would leave the studio, or print as a link */
+              if (frontBackHtml(tocSec, false, false).indexOf("<a ") !== -1) bad.push("the preview's Contents carries a link");
+              if (sectionHtml(tocSec, true, true).indexOf("<a ") !== -1) bad.push("the print / standalone Contents carries a link");
+              /* the box set leaves each book's Contents page out (boxSetPlan): there is no Contents page to link */
+              state.boxSetVolumes = [{ id: "scvol2", meta: { title: "The Second Tide", subtitle: "", author: "April Carooke", publisher: "", isbn: "", language: "en", year: "2026", rights: "", description: "", bookId: "urn:uuid:sc-boxset-vol2" },
+                sections: [mkSection("front", "titlepage", "Title Page"), mkSection("front", "toc", "Contents"), mkSection("body", "chapter", "First Light", { number: "One", content: "Book two opens quietly." })], cover: null, images: [] }];
+              if (boxSetFiles("kdp").some((f) => !f.binary && String(f.content).indexOf('class="toc-list"') !== -1)) bad.push("the box set ships a Contents page; its entries are not checked here");
+              return scVerdict(!bad.length, bad.length ? bad.slice(0, 4).join("; ") : entries + " Contents entries in each of " + PLATFORM_PRESETS.length + " presets link to spine files, as the navigation does (" + parts + " Parts, " + children + " chapters under them); preview and print set text; the box set has no Contents page");
             } finally { applyBookDoc(keepDoc); state.boxSetVolumes = keepVols; }
           } },
         { id: "validator.catches.undeclared-svg-and-off-spine-link", feature: "validator", name: "Validator catches an inline-SVG document without properties=\"svg\" and a nav link to a document removed from the spine",
