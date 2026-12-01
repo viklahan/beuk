@@ -293,7 +293,12 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
       try {
         (cc.api.storeUi as Rec).mode = 'ebook';
         cc.api.renderStoreReport();
-        return document.querySelector('#storeReport [data-ebook-store="kdp"]') ? 'drawn' : 'not drawn: ' + $('storeReport').innerHTML.slice(0, 300);
+        if (document.querySelector('#storeReport [data-ebook-store="kdp"]')) return 'drawn';
+        const ui = cc.api.storeUi as Rec;
+        const box = $('storeReport'), html = box.innerHTML;
+        return 'not drawn: ' + JSON.stringify({ reports: document.querySelectorAll('[id="storeReport"]').length, len: html.length, card: html.indexOf('st-card'), store: html.indexOf('data-ebook-store'),
+          ids: (cc.api as unknown as Rec).EBOOK_STORE_IDS, last: Array.isArray(ui.lastEbook) ? (ui.lastEbook as Rec[]).map((x) => x.verdict) : String(ui.lastEbook),
+          sections: box.querySelectorAll('section').length, tail: html.slice(-300) });
       } catch (e) {
         return String((e as Error).stack);
       } finally {
