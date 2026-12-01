@@ -3665,7 +3665,9 @@ async function wave4bRtl(origin) {
   const lines = [];
   for (let k = 1; k <= 28; k++) {
     lines.push(Array.from({ length: k % 5 + 1 }, (_, j) => `Paragraph ${k}.${j} runs on for a line or two of plain prose so the page fills at its own pace.`).join('\n\n'));
-    lines.push(pic && k % 3 === 0 ? `![a picture](${pic.id})\n\n***` : '***');
+    // `img:` is the book's picture marker; a bare id is set as literal text (it was, until 2026-12-01: this chapter
+    // then had no picture at all). The fixture's pictures are 1×1 px JPEGs, so each stands as a figure 1 px tall.
+    lines.push(pic && k % 3 === 0 ? `![a picture](img:${pic.id})\n\n***` : '***');
   }
   ornSec.content = lines.join('\n\n');
   for (const [name, bk] of [['an Arabic book (preview.rtl-book-pages-turn)', ar], ['scene breaks beside pictures (pagination.ornament.keep)', orn]]) {
@@ -3702,12 +3704,29 @@ async function wave4bRtl(origin) {
         const P = window.beukPreview;
         P.call('setDevice', 'kindle');
         await new Promise((r) => setTimeout(r, 700));
-        const flow = document.getElementById('pageFlow'), wr = document.getElementById('flowWrap').getBoundingClientRect();
+        const flow = document.getElementById('pageFlow'), wrap = document.getElementById('flowWrap'), wr = wrap.getBoundingClientRect();
         const n = P.state().pageCount, seen = [];
+        // A page shows the book when a run of its text, a picture or an ornament is drawn on the screen and is the
+        // topmost thing at that spot. Probed where the book's own marks are, not on a fixed grid: a 5×5 grid over the
+        // screen missed a last page holding two lines and its ornament in the top 14% of the column (CI, Linux, run
+        // 46650748417: page 11 of 11, text y0-104 of 736), and called it empty.
+        const ins = ((wrap.style.clipPath || '').match(/inset\(([\d.]+)px ([\d.]+)px\)/) || [0, '0', '0']).slice(1).map(Number);
+        const box = { l: wr.left + ins[1], r: wr.right - ins[1], t: wr.top + ins[0], b: wr.bottom - ins[0] }; // the screen less its letterbox
+        const marks = () => {
+          const out = [], tw = document.createTreeWalker(flow, NodeFilter.SHOW_TEXT);
+          for (let t; (t = tw.nextNode());) { if (!t.nodeValue.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); out.push(...rg.getClientRects()); }
+          for (const el of flow.querySelectorAll('img, .scene-break')) out.push(...el.getClientRects());
+          return out;
+        };
         for (let p = 1; p <= n; p++) {
           P.call('goToPage', p, true);
           let hit = 0;
-          for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) { const el = document.elementFromPoint(wr.left + wr.width * i / 6, wr.top + wr.height * j / 6); if (el && el !== flow && flow.contains(el)) hit++; }
+          for (const x of marks()) {
+            const l = Math.max(x.left, box.l), r = Math.min(x.right, box.r), t = Math.max(x.top, box.t), b = Math.min(x.bottom, box.b);
+            if (r - l < 0.5 || b - t < 0.5) continue;
+            const el = document.elementFromPoint((l + r) / 2, (t + b) / 2);
+            if (el && el !== flow && flow.contains(el)) hit++;
+          }
           seen.push(hit);
         }
         P.call('goToPage', 1, true);
