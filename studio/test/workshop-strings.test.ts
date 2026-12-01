@@ -43,13 +43,23 @@ describe("the Workshop's words", () => {
     const sec = docSection(doc, '## 29. The Workshop');
     expect(sec).toContain('UNSIGNED');
     expect(sec).not.toContain('SIGNED OFF');
-    for (const k of KEYS) {
-      const at = sec.indexOf('### `' + k + '`');
-      expect(at, k).toBeGreaterThan(0);
-      const next = sec.indexOf('\n### ', at + 4);
-      const part = sec.slice(at, next === -1 ? undefined : next);
-      expect(part).toMatch(new RegExp("- \\*\\*en\\*\\* \\(source, (Gemini|Claude)'s\\): " + en[k]!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-      for (const code of meta.order) if (code !== 'en') expect(part, `${code} ${k}`).toMatch(new RegExp('- \\*\\*' + code + '\\*\\* [^\\n]*: `' + pack(code)[k]!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '`'));
+    // one part per key ("### `key`" up to the next), its lines indexed once (127 keys x 15 languages)
+    const parts = new Map<string, Set<string>>();
+    for (const part of sec.split('\n### ').slice(1)) {
+      const m = part.match(/^`([^`]+)`/);
+      if (m) parts.set(m[1]!, new Set(part.split('\n')));
     }
-  });
+    const packs = Object.fromEntries(meta.order.map((code) => [code, pack(code)]));
+    for (const k of KEYS) {
+      const lines = parts.get(k);
+      expect(lines, k).toBeDefined();
+      const en0 = [`- **en** (source, Gemini's): ${en[k]}`, `- **en** (source, Claude's): ${en[k]}`];
+      expect(en0.some((l) => lines!.has(l)), `${k} en`).toBe(true);
+      for (const code of meta.order) {
+        if (code === 'en') continue;
+        const want = '`' + packs[code]![k] + '`';
+        expect([...lines!].some((l) => l.startsWith(`- **${code}** `) && l.endsWith(': ' + want)), `${code} ${k}`).toBe(true);
+      }
+    }
+  }, 30_000);
 });
