@@ -344,6 +344,22 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect(pick(look(lantern, 'tocFront'))).toEqual(S('pass', 'rec'));
     const late = edit(lantern, 'OEBPS/package.opf', (s) => { const ref = '    <itemref idref="sec-toc"/>\n'; return s.replace(ref, '').replace('  </spine>', ref + '  </spine>'); });
     expect(pick(look(late, 'tocFront'))).toEqual(S('warn', 'rec'));
+    // V, 2026-12-01: no Contents page in the book, so Kindle shows the navigation document at the end. A recommendation
+    // that never decides, quoting kdp-e-67, with the way to add one
+    const atEnd = line(audit(salt), 'tocFront');
+    expect([atEnd.status, atEnd.sev, atEnd.decides, atEnd.evidence]).toEqual(['warn', 'rec', false, t('store.ebk.f.tocAtEnd')]);
+    expect(atEnd.rules.map((q) => [q.id, q.quote, q.label])).toEqual([['kdp-e-67', 'Place the HTML TOC towards the beginning of the book and not at the end of the book.', 'Kindle Publishing Guidelines 2026.3 5.1']]);
+    // nav.xhtml wears the book's stylesheet: its Contents title and plain links, the same Styles/blitz.css the pages link
+    const navDoc = String(salt.files.find((f) => f.path === 'OEBPS/nav.xhtml')!.content);
+    expect(navDoc).toContain('<head><title>Table of Contents</title><link rel="stylesheet" type="text/css" href="Styles/blitz.css"/></head>');
+    expect(navDoc).toContain('<nav epub:type="toc" id="toc"><h1 class="toc-title">Contents</h1><ol>');
+    const tocNav = navDoc.match(/<nav epub:type="toc"[\s\S]*?<\/nav>/)![0];
+    expect((tocNav.match(/<a /g) || []).length).toBeGreaterThan(3);
+    expect((tocNav.match(/<a class="toc-link" href="/g) || []).length).toBe((tocNav.match(/<a /g) || []).length);
+    expect(navDoc).toContain('<nav epub:type="landmarks" hidden="hidden"><ol><li><a epub:type=');
+    const bookCss = String(salt.files.find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content);
+    expect(bookCss).toContain('.toc-link { color: inherit; text-decoration: none; }');
+    expect(bookCss).toMatch(/\.toc-title \{ font-family: /);
     // KPG 5.1's must, "The entries in the TOC must be HTML links": the Contents page's list is written here, so the case
     // does not hang on what Beuk's own Contents builder emits
     const contents = (items: string) => edit(lantern, 'OEBPS/Text/toc.xhtml', (s) => s.replace(/<body([^>]*)>[\s\S]*<\/body>/, '<body$1><h1 class="toc-title">Contents</h1><ol>' + items + '</ol></body>'));
@@ -372,12 +388,18 @@ describe('each KDP check: a passing and a failing package give the right line an
   it('T-CSS (kdp-e-75 above; 77, 78, 79, 80, 85, 86, 87, 96, 97) and F-FONTS (kdp-e-81)', () => {
     const p = pkg(SALT);
     const ch = chapter(p);
-    // Beuk's own body line-height and font-size: 100% — a cited warning until V's upload test (the slice's instruction)
-    // CONFIRM: Beuk isn't sure KPG 11.3.2 covers its own stylesheet's body rule; V is confirming
+    // V's ruling, 2026-12-01: a body font-size or line-height in CSS passes, on what Kindle Previewer 4.0.5 showed (the
+    // reader's size setting applied over a forced body size); no longer CONFIRM, and the line says what was checked
     const body = line(audit(p), 'bodyDefaults');
-    expect(pick(body)).toEqual(S('warn', 'ns'));
-    expect(body.evidence).toMatch(/body \{ line-height: /);
-    expect([body.decides, body.confirm, body.note]).toEqual([false, true, t('store.ebk.note.beuk')]);
+    expect(pick(body)).toEqual(S('pass', 'ns'));
+    expect([body.decides, body.confirm, body.note]).toEqual([true, false, '']);
+    expect(body.evidence).toMatch(/^This book's body style sets body \{ (font-size|line-height): /);
+    expect(body.evidence).toContain("Checked in Kindle Previewer 4.0.5 (Enhanced Typesetting): readers' font and size settings apply over this book's body style.");
+    expect(body.rules[0]!.quote).toBe('Body text must use the default font size (1em) and line height. Body text should not use the <font size="..."> tag or the font-size and line-height attributes in CSS.');
+    // a writer's forced body size passes too (that is what was observed); a <font size> tag was not checked and still fails
+    expect(pick(look(addCss(p, 'body { font-size: 28px !important; }'), 'bodyDefaults'))).toEqual(S('pass', 'ns'));
+    const tag = look(edit(p, ch, (s) => s.replace('</body>', '<p><font size="5">big</font></p></body>')), 'bodyDefaults');
+    expect([tag.status, tag.sev, tag.decides]).toEqual(['fail', 'ns', true]);
     expect(pick(look(edit(p, 'OEBPS/Styles/blitz.css', (s) => s.replace(/font-size: 100%; line-height: [\d.]+; /, '')), 'bodyDefaults'))).toEqual(S('pass', 'ns'));
     expect(pick(look(p, 'bodyColour'))).toEqual(S('pass', 'rec'));
     expect(pick(look(addCss(p, 'body { color: #333333; }'), 'bodyColour'))).toEqual(S('warn', 'rec'));
@@ -537,7 +559,7 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     const worst = edit(pictures(p, jpeg(800, 1200, 4)), 'OEBPS/package.opf', (s) => s);
     const a = audit(worst, { cover: { data: jpeg(1600, 2560, 3, 5_200_000), mediaType: 'image/jpeg', ext: 'jpg' } });
     const confirm = (c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap === 'confirm').map((L) => L.id as string);
-    expect(confirm.sort()).toEqual(['bodyDefaults', 'coverBytes', 'coverPage', 'navName', 'picColour', 'picFull', 'position']);
+    expect(confirm.sort()).toEqual(['coverBytes', 'coverPage', 'navName', 'picColour', 'picFull', 'position']);
     // there is no other cap: every line's cap is CONFIRM or none
     expect((c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap && L.cap !== 'confirm').map((L) => L.id)).toEqual([]);
     for (const id of confirm) {
