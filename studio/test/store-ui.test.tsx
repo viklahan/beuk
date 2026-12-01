@@ -277,4 +277,34 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
     }
     expect((window as unknown as { __pw?: unknown }).__pw).toBeUndefined();
   });
+
+  it("store publishing checks, slice 1: the Print / eBook switch is 1.0's (initStoreReady); eBook draws the KDP card, its Kindle Previewer tick works from its own button, and Print comes back as it was; the book is unchanged", async () => {
+    const doc = LANTERN();
+    await studioWith(doc);
+    await openStore();
+    const printRows = rowsOf();
+    expect($('storeModePrint').getAttribute('aria-pressed')).toBe('true');
+    await click($('storeModeEbook'));
+    await waitFor(() => expect(document.querySelector('#storeReport [data-ebook-store="kdp"]')).not.toBeNull(), { timeout: 30_000 });
+    expect($('storeModeEbook').getAttribute('aria-pressed')).toBe('true');
+    expect($('modalStore').classList.contains('st-ebook')).toBe(true);
+    const verdict = () => $('storeVerdictEbook-kdp').getAttribute('data-verdict');
+    const a = exportRun((cc) => ((cc.api.storeUi as Rec).lastEbook as { verdict: string }[])[0]!)!;
+    expect(verdict()).toBe(a.verdict);
+    // The Lantern Coast's Contents page lists its entries as text, not links (KPG 5.1's must): Check before upload at best
+    expect(document.querySelector('#storeReport [data-st-id="tocEntries"]')!.getAttribute('data-st-status')).toBe('fail');
+    expect(['checkBefore', 'notReady']).toContain(verdict());
+    const tick = () => document.querySelector('#storeReport [data-st-id="previewer"] [data-st-act]') as HTMLElement;
+    expect(tick().textContent).toBe(t('store.ebk.kpAttest'));
+    await click(tick());
+    await waitFor(() => expect(document.querySelector('#storeReport [data-st-id="previewer"]')!.getAttribute('data-st-status')).toBe('pass'));
+    await click(tick());
+    await waitFor(() => expect(document.querySelector('#storeReport [data-st-id="previewer"]')!.getAttribute('data-st-status')).toBe('nc'));
+    // every icon the card names is drawn
+    expect(Array.from(document.querySelectorAll('#modalStore i[data-lucide]')).map((i) => i.getAttribute('data-lucide'))).toEqual([]);
+    await click($('storeModePrint'));
+    await waitFor(() => expect($('modalStore').classList.contains('st-ebook')).toBe(false));
+    expect(rowsOf()).toEqual(printRows);
+    expect(await backup()).toEqual(want(doc));
+  });
 });

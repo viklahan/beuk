@@ -62,7 +62,10 @@ async function studio({ width = 1440, height = 960, theme = 'paper', lang = null
     }
   }, [theme, lang]);
   const page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e && e.stack ? e.stack : e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push('console: ' + m.text());
+  });
   await page.goto(srv.origin + '/studio/');
   await page.waitForSelector('#topbar');
   await page.waitForSelector('#btnOpenBackup', { state: 'attached', timeout: 30_000 });
@@ -78,7 +81,21 @@ async function openEbook(page) {
   await page.click('#btnStoreReady');
   await page.waitForFunction(() => document.getElementById('modalStore')?.classList.contains('open'), null, { timeout: 30_000 });
   await page.click('#storeModeEbook');
-  await page.waitForSelector('#storeReport [data-ebook-store="kdp"] #storeVerdictEbook-kdp', { timeout: 60_000 });
+  try {
+    await page.waitForSelector('#storeReport [data-ebook-store="kdp"] #storeVerdictEbook-kdp', { state: 'attached', timeout: 60_000 });
+  } catch (e) {
+    // what the dialog shows instead, and why: the page's errors, the mode, the report's first words
+    const seen = await page.evaluate(() => ({
+      pressed: document.getElementById('storeModeEbook')?.getAttribute('aria-pressed'),
+      ebookClass: document.getElementById('modalStore')?.classList.contains('st-ebook'),
+      report: (document.getElementById('storeReport')?.innerHTML || '').slice(0, 600),
+    }));
+    console.log('FAIL the eBook card did not appear: ' + JSON.stringify(seen) + '
+errors: ' + errors.join('
+'));
+    await page.screenshot({ path: path.join(OUT, 'debug-ebook-card-missing.png') });
+    throw e;
+  }
 }
 const verdict = (page) => page.$eval('#storeVerdictEbook-kdp', (v) => ({ v: v.getAttribute('data-verdict'), text: v.querySelector('b').textContent }));
 /** The card's look facts: each line drawn has its severity word and a source link; nothing wider than the window. */
