@@ -207,7 +207,8 @@ describe("wave 5d: the store check's actions are 1.0's edits (constraint 72)", (
     const y = onDesk(structuredClone(f.book));
     const expected = want(f.book, exportBook(y) as Rec);
     const keys = Object.keys(exportBook(y));
-    // 1.0's spine row on Lantern Coast (Beuk's white factor against KDP's white): its fix is the store's factor
+    // 1.0's spine row on Lantern Coast (its white wrap against KDP's white). Since the wrap reads KDP's own factor, the row
+    // offers a factor fix only when the factors differ; when it offers none the test applies one of its own
     const spine = exportRun((cc) => (cc.api.storeAudit({ store: 'kdp', binding: 'paperback', ink: 'bw_white' }) as Audit).groups.cover!.find((r) => r.id === 'spine')!)!;
     const acts: Rec[] = [{ kind: 'wrapTrim' }, { kind: 'wrapPages', pages: 212 }];
     if (spine.action && spine.action.kind === 'wrapFactor') acts.push(spine.action);

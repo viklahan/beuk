@@ -3870,7 +3870,7 @@ const W4C_DIMS = ([two]) => {
     const rows = [];
     for (const trim of ['', ...a.TRIM_SIZES.map((x) => x.id)])
       for (const pages of [0, 24, 151, 600, 828])
-        for (const paper of ['white', 'cream', 'custom'])
+        for (const paper of ['white', 'cream', 'stdColor', 'premiumColor', 'custom'])
           for (const binding of a.HC_BINDINGS)
             for (const hcSpine of [0, 1.25]) {
               const r = JSON.parse(JSON.stringify(base));

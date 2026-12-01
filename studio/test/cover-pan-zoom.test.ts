@@ -172,7 +172,7 @@ function renderLogs(a: Closure['api'], recipes: Record<string, Recipe>): Record<
   return out;
 }
 
-/* Recorded on main 3dcabd1, before the placement code existed; re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 22/22 (254 runs rewritten in the canvas font strings), with no script-face name left outside a rewritten run. */
+/* Recorded on main 3dcabd1, before the placement code existed; re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 22/22 (254 runs rewritten in the canvas font strings), with no script-face name left outside a rewritten run. Re-recorded again on fix/wrap-spine-factors (2026-11-30): the eight wrap pins only, as the wrap now uses KDP's white factor 0.002252 (was 0.0025) - the paperback spine is narrower, and the jacket (template spine) returns dims whose factor field changed; the 14 front-cover pins are unchanged. The PR records the check that put the old factor back and compared with the old pins. */
 const PINS: Record<string, string> = {
   'front-800:art-landscape': '1b591f398149c6418f376254a0e564e38ea962bcffcbb8f459f1a4729eafd615',
   'front-800:art-portrait-free': 'b661aa0cdd4cd9a6ae9ecc8f5fb212dbdaeede37842f8da501e625b4c47474c7',
@@ -188,14 +188,14 @@ const PINS: Record<string, string> = {
   'front-ebook:gradient': '9c8dd8496dc50e506c6803c4defabeeea8b9a69aafa8e0bc317ee871e3df21d9',
   'front-ebook:photo': 'b90e5fc5c1a8999e2ca1944ed9dfd77e4b0d80063f90f6d6059b150c22540e6b',
   'front-ebook:solid': 'f5b572d6aff1af1eaec0a55877d8a8396a48f22eb05f5653ae7b8a841935b181',
-  'wrap-jacket:art-landscape': '8da4797ff6e5e806ec2eff7f79080be93cc1bcbc8357af99ac6d93cda4ff522c',
-  'wrap-jacket:duotone-art': '559c36cefe155f20d6c6e0e6a5502c1b5d0e107128db55f19fe06fea55af63a4',
-  'wrap-jacket:photo': '3b0b6f1f84eafb76c07068c24654ab79e5091041942147f1aa0c8b3d68952bf5',
-  'wrap-jacket:solid': '54b58d4814ba065353275c18e2312dc561f7e93861b70885495d631adbb874ca',
-  'wrap-paperback:art-landscape': '53917ec1e9fbf9330eb0f03479138492ba1552d8b545574634066fe3cbbb414a',
-  'wrap-paperback:duotone-art': 'c6d70786b4a3262ce44f03097fb94b86d8bf7a6ab37d41531c408c99d9d1bb45',
-  'wrap-paperback:photo': '83cb2cc58b8a0d08e446773a7f8c8107c3a8050f4179c98e325565a037ce3215',
-  'wrap-paperback:solid': '739c8c3b0433a9f20102d686157fde8f28f787c59e23d44407272ec07266d810',
+  'wrap-jacket:art-landscape': '228ac8558884c0884be1cf0795eee88ea25f0f58844119c8b3f6f9a4d6e1a338',
+  'wrap-jacket:duotone-art': '9abd5c8dcb5c95475bec0c93fab2c91b82b54ca163e0692cd4395b445c1b9b21',
+  'wrap-jacket:photo': '8acb7b96914c52916d22be2866bdcd85667c1dd10e1039929becefed7c27509b',
+  'wrap-jacket:solid': 'dcfaa36a47e9112e26a8ca703a90e94a1d06d90fd320b514aeb1558c7f57cd9c',
+  'wrap-paperback:art-landscape': 'cc4dbe22451c8075bdb5011b43a66cdaa1d9b4fad6acc17384d3d82e204124a8',
+  'wrap-paperback:duotone-art': '18880330c496d8d5fc83676c30d9fd55a00f176ad8de45d105acb27fee0bd339',
+  'wrap-paperback:photo': '658d407fd817ede3e1776fe3a5933ea7d74bc1cf0445343a847ac5a985e58c5c',
+  'wrap-paperback:solid': '8c8183e4a984dd85903a960791c0a5cb8416ed31ea01bdf68789f2cfa5a12ffb',
 };
 
 describe('cover picture placement: covers without it render exactly as before', () => {
