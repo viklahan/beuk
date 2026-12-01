@@ -103,6 +103,18 @@ const check = (ok, what) => {
   if (!ok) failures.push(what);
 };
 const note = (what) => console.log(`     ${what}`);
+/* BEUK_E2E_P95=report (V's ruling 2026-12-01, "CI reports, Legion gates"; set only by .github/workflows/ci.yml's e2e
+   matrix): the "p95 under N ms" typing constraints are measured and printed with their bar, never gated. The bar is
+   the Legion's, and a GitHub runner is slower. Such a line counts neither as a pass nor as a failure. A part of the
+   same check that is not about speed (`gate`, e.g. enough keystrokes measured) still fails the run. Without the
+   variable, p95Check is check: the same gates and the same failures as before. */
+const P95_REPORT = process.env.BEUK_E2E_P95 === 'report';
+const p95Measured = [];
+const p95Check = (ok, what, gate = true) => {
+  if (!P95_REPORT || !gate) return check(ok, what);
+  p95Measured.push(what);
+  console.log(`MEASURED (not gated on CI: runner speed; the bar is the Legion's) ${what} — ${ok ? 'within' : 'over'} the bar`);
+};
 
 const CSP_LISTENER = () => {
   window.__csp = [];
@@ -2917,7 +2929,7 @@ async function wave3bChecks(origin) {
     const q = (p) => lat[Math.min(lat.length - 1, Math.ceil(p * lat.length) - 1)];
     const p50 = q(0.5), p95 = q(0.95), max = lat[lat.length - 1];
     note(`wave3b latency, Dumas section ${big} ("${secs[big].title}"), ${fullBook.bible.entries.length} Covenant entries, ${ranges.length} marks: ${lat.length} keystrokes: p50 ${p50.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms, max ${max.toFixed(1)} ms`);
-    check(lat.length >= 290 && p95 < 16, `wave3b constraint 27: typing p95 ${p95.toFixed(1)} ms (p50 ${p50.toFixed(1)} ms) with a full Covenant, under 16 ms`);
+    p95Check(lat.length >= 290 && p95 < 16, `wave3b constraint 27: typing p95 ${p95.toFixed(1)} ms (p50 ${p50.toFixed(1)} ms) with a full Covenant, under 16 ms`, lat.length >= 290);
     const after = await twoRanges(page);
     const ref2 = await (async () => {
       const o = await openOne(ctx, origin);
@@ -3792,7 +3804,7 @@ async function wave4bChecks(origin) {
     // typing with pauses past 1.0's 120 ms preview timer: the preview draws between keys (final review, Important 3)
     const r2 = await latency(origin, { delay: 200, count: 60, quick: true });
     note(`wave4b latency with the pane open, 200 ms between keys (the preview redraws between them): p50 ${r2.p50.toFixed(1)} ms, p95 ${r2.p95.toFixed(1)} ms, max ${r2.max.toFixed(1)} ms over ${r2.n} keystrokes`);
-    check(r2.p95 < LATENCY_P95_TARGET_MS, `wave4b constraint 37: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the pane open while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
+    p95Check(r2.p95 < LATENCY_P95_TARGET_MS, `wave4b constraint 37: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the pane open while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
   }
 }
 
@@ -4354,7 +4366,7 @@ async function wave4cChecks(origin) {
   if (only.includes('latency') && !(process.env.E2E_ONLY || '').split(',').includes('latency')) {
     const r = await latency(origin);
     note(`wave4c latency (the cover maker mounted, closed): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
-    check(r.p95 < LATENCY_P95_TARGET_MS, `wave4c constraint 45: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the cover maker closed (${r.p95.toFixed(1)} ms)`);
+    p95Check(r.p95 < LATENCY_P95_TARGET_MS, `wave4c constraint 45: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the cover maker closed (${r.p95.toFixed(1)} ms)`);
   }
 }
 
@@ -5371,10 +5383,10 @@ async function wave5bChecks(origin) {
   if (only.includes('latency') && !(process.env.E2E_ONLY || '').split(',').includes('latency')) {
     const r = await latency(origin);
     note(`wave5b latency (the print dialogs mounted, closed): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
-    check(r.p95 < LATENCY_P95_TARGET_MS, `wave5b constraint 61: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the interior view closed (${r.p95.toFixed(1)} ms)`);
+    p95Check(r.p95 < LATENCY_P95_TARGET_MS, `wave5b constraint 61: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the interior view closed (${r.p95.toFixed(1)} ms)`);
     const r2 = await latency(origin, { delay: 200, count: 60, quick: true });
     note(`wave5b latency with the preview redrawing between keys (200 ms): p50 ${r2.p50.toFixed(1)} ms, p95 ${r2.p95.toFixed(1)} ms, max ${r2.max.toFixed(1)} ms over ${r2.n} keystrokes`);
-    check(r2.p95 < LATENCY_P95_TARGET_MS, `wave5b constraint 61: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
+    p95Check(r2.p95 < LATENCY_P95_TARGET_MS, `wave5b constraint 61: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
   }
 }
 
@@ -5822,10 +5834,10 @@ async function wave5cChecks(origin) {
   if (only.includes('latency') && !(process.env.E2E_ONLY || '').split(',').includes('latency')) {
     const r = await latency(origin);
     note(`wave5c latency (the Word, box-set, manuscript and ACX dialogs mounted, closed): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
-    check(r.p95 < LATENCY_P95_TARGET_MS, `wave5c constraint 70: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with these dialogs closed (${r.p95.toFixed(1)} ms)`);
+    p95Check(r.p95 < LATENCY_P95_TARGET_MS, `wave5c constraint 70: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with these dialogs closed (${r.p95.toFixed(1)} ms)`);
     const r2 = await latency(origin, { delay: 200, count: 60, quick: true });
     note(`wave5c latency with the preview redrawing between keys (200 ms): p50 ${r2.p50.toFixed(1)} ms, p95 ${r2.p95.toFixed(1)} ms, max ${r2.max.toFixed(1)} ms over ${r2.n} keystrokes`);
-    check(r2.p95 < LATENCY_P95_TARGET_MS, `wave5c constraint 70: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
+    p95Check(r2.p95 < LATENCY_P95_TARGET_MS, `wave5c constraint 70: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
   }
 }
 
@@ -6267,10 +6279,10 @@ async function wave5dChecks(origin) {
   if (only.includes('latency') && !(process.env.E2E_ONLY || '').split(',').includes('latency')) {
     const r = await latency(origin);
     note(`wave5d latency (the store modal mounted, closed): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
-    check(r.p95 < LATENCY_P95_TARGET_MS, `wave5d constraint 76: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the store modal closed (${r.p95.toFixed(1)} ms)`);
+    p95Check(r.p95 < LATENCY_P95_TARGET_MS, `wave5d constraint 76: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the store modal closed (${r.p95.toFixed(1)} ms)`);
     const r2 = await latency(origin, { delay: 200, count: 60, quick: true });
     note(`wave5d latency with the preview redrawing between keys (200 ms): p50 ${r2.p50.toFixed(1)} ms, p95 ${r2.p95.toFixed(1)} ms, max ${r2.max.toFixed(1)} ms over ${r2.n} keystrokes`);
-    check(r2.p95 < LATENCY_P95_TARGET_MS, `wave5d constraint 76: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
+    p95Check(r2.p95 < LATENCY_P95_TARGET_MS, `wave5d constraint 76: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
   }
 }
 
@@ -6967,10 +6979,10 @@ async function wave6Checks(origin) {
   if (only.includes('latency') && !(process.env.E2E_ONLY || '').split(',').includes('latency')) {
     const r = await latency(origin);
     note(`wave6 latency (the import wired, none run): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
-    check(r.p95 < LATENCY_P95_TARGET_MS, `wave6 constraint 83: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the import wired (${r.p95.toFixed(1)} ms)`);
+    p95Check(r.p95 < LATENCY_P95_TARGET_MS, `wave6 constraint 83: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas with the import wired (${r.p95.toFixed(1)} ms)`);
     const r2 = await latency(origin, { delay: 200, count: 60, quick: true });
     note(`wave6 latency with the preview redrawing between keys (200 ms): p50 ${r2.p50.toFixed(1)} ms, p95 ${r2.p95.toFixed(1)} ms, max ${r2.max.toFixed(1)} ms over ${r2.n} keystrokes`);
-    check(r2.p95 < LATENCY_P95_TARGET_MS, `wave6 constraint 83: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
+    p95Check(r2.p95 < LATENCY_P95_TARGET_MS, `wave6 constraint 83: p95 under ${LATENCY_P95_TARGET_MS} ms while the preview redraws between keys (${r2.p95.toFixed(1)} ms)`);
   }
 }
 
@@ -7815,7 +7827,7 @@ async function wave7aLatency(srv) {
   const out = !!process.env.W7A_LAT_OUT;
   const r = await latency(srv.origin, { prepare: async (ctx) => (out ? undefined : w7aSignUp(ctx, srv.origin, w7aEmail('l'))), afterOpen: async (page) => { await w7aWait(page, out ? () => window.beukCloud?.cloud?.available : () => window.beukCloud?.cloud?.user, null, 30_000); if (process.env.W7A_LAT_CSS) await page.addStyleTag({ content: process.env.W7A_LAT_CSS }); if (process.env.W7A_LAT_DOT) await page.evaluate(() => { const d = document.createElement('span'); d.className = 'sync-dot saving'; d.style.cssText = 'position:fixed;left:4px;top:4px;display:block'; document.body.appendChild(d); }); if (process.env.W7A_LAT_NOOP) await page.evaluate(() => { window.beukCloud.api.noteBookEdited = () => undefined; }); } });
   note(`wave7a latency (signed in, autosave running): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
-  check(r.p95 < LATENCY_P95_TARGET_MS, `wave7a constraint 91: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas, signed in (${r.p95.toFixed(1)} ms)`);
+  p95Check(r.p95 < LATENCY_P95_TARGET_MS, `wave7a constraint 91: p95 under ${LATENCY_P95_TARGET_MS} ms on Dumas, signed in (${r.p95.toFixed(1)} ms)`);
 }
 
 async function wave7aChecks() {
@@ -9559,7 +9571,7 @@ async function lockcopyLatency(origin) {
   note(`lockcopy latency: ${info.rounds} rounds of locks before the typing (each: the Word file and the manuscript locked through their dialogs, and the PDF fixture locked in ${(info.pdfMs || []).map((x) => x.toFixed(0)).join('/')} ms), then the dialogs closed (${JSON.stringify(info.open)} open): p50 ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)} ms, max ${r.max.toFixed(1)} ms over ${r.n} keystrokes`);
   note(`lockcopy latency: a DOCX lock stalls the page for about ${maxBlock.toFixed(0)} ms (the longest Long Task during each Word-file lock: ${(info.docxBlocks || []).map((x) => x.toFixed(0)).join(', ')} ms) — a note, not a check`);
   check(info.rounds === 5 && Array.isArray(info.open) && info.open.length === 0, `lockcopy latency: ${info.rounds} rounds of locks ran to the end and every dialog was closed before the typing`);
-  check(r.p95 < LATENCY_P95_TARGET_MS, `lockcopy latency: Dumas p95 under ${LATENCY_P95_TARGET_MS} ms after the locks (${r.p95.toFixed(1)} ms)`);
+  p95Check(r.p95 < LATENCY_P95_TARGET_MS, `lockcopy latency: Dumas p95 under ${LATENCY_P95_TARGET_MS} ms after the locks (${r.p95.toFixed(1)} ms)`);
 }
 
 /* Screenshots: the Word file's fieldset (ticked: its fields shown) and the print-ready PDF's dialog, beside 1.0's, in
@@ -11847,6 +11859,6 @@ try {
   await browser.close();
   await srv.stop().catch(() => undefined);
 }
-writeFileSync(path.join(OUT, 'book-e2e.json'), JSON.stringify({ failures, latency: lat }, null, 1));
-console.log(`\n${failures.length ? 'FAILED' : 'PASSED'}: ${failures.length} failing check(s), ${((Date.now() - t0) / 1000).toFixed(0)} s; output in ${OUT}`);
+writeFileSync(path.join(OUT, 'book-e2e.json'), JSON.stringify({ failures, latency: lat, ...(P95_REPORT ? { p95Measured } : {}) }, null, 1));
+console.log(`\n${failures.length ? 'FAILED' : 'PASSED'}: ${failures.length} failing check(s)${P95_REPORT ? `, ${p95Measured.length} p95 line(s) MEASURED, not gated (BEUK_E2E_P95=report)` : ''}, ${((Date.now() - t0) / 1000).toFixed(0)} s; output in ${OUT}`);
 process.exit(failures.length ? 1 : 0);

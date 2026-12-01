@@ -28,7 +28,14 @@ everywhere: a skip states its reason; fake-green is forbidden.
   shell). They run unchanged on Linux.
 - Baseline (2026-11-17): Windows 1017 tests / 1001 pass / 0 fail / 16 skip;
   Linux 1017 / 1012 / 0 / 5. Compare failures against this before claiming a
-  regression.
+  regression. Both lines are stale (the suite has grown since); the Linux
+  line is to be re-established from the first green CI run on main.
+- CI (`.github/workflows/ci.yml`) runs the gates on GitHub's Linux runners,
+  in parallel: server tests, studio suite, page self-checks, and the e2e
+  groups (one job each; `noEditGate`, `wave6` and `oneSafety` left out while
+  red on main). CI reports the typing p95 (`BEUK_E2E_P95=report`); the Legion
+  gates it. The Legion queue stays for local work. See docs/ENGINEERING.md, "CI on
+  GitHub (Linux)".
 
 ## The page's own self-checks — neither suite runs them
 

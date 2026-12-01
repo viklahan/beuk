@@ -1,0 +1,234 @@
+# Beuk's gates on GitHub-hosted Linux runners, in parallel jobs, instead of one at a time on the 16 GB Legion.
+#
+#   server       npm ci, npm test (node:test, every tests/*.test.ts on PGlite; CLAUDE.md: plain npm test is fine on
+#                Linux/CI, the --test-concurrency=2 cap is for the 16 GB Windows bench)
+#   studio       studio/: npm ci, npx vitest run (the 2.0 suite; test/global-setup.ts runs the extraction first)
+#   selfchecks   tools/page-selfchecks/run.mjs: client/index.html's own checks in headless Chromium, held against
+#                tools/page-selfchecks/known-not-passing.json (run.mjs exits 1 unless the result is exactly the ledger)
+#   e2e          studio/e2e/book.mjs, one job per group (E2E_ONLY=<group>), against ONE production build of the
+#                studio (the studio-build job, shared as an artifact)
+#
+# Runners: standard ubuntu-latest only. Never a larger runner: those are billed even on a public repo.
+# Secrets: none. The suites run on controlled fakes (tests/helpers.ts sets the tool env seams off), and the logs of
+# this public repo are public.
+# The uptime workflow (uptime.yml) is separate and untouched.
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# A newer push to the same branch or PR cancels the run it supersedes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24' # the Dockerfile's node:24-slim; studio/ needs >=22.22.2, e2e/book.mjs Node 22.18+ / 24
+
+jobs:
+  server:
+    name: server tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  studio:
+    name: studio suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      # studio/test imports server code (src/), whose packages resolve from the repo root
+      - run: npm ci
+      - run: npm ci
+        working-directory: studio
+      # The DOCX oracle (msoffcrypto-tool 6.1.0, the Legion venv's version) in the gitignored venv the tests look for.
+      # BEUK_DOCX_ORACLE=required makes a missing oracle a red instead of a condition-skip.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: DOCX oracle venv
+        run: |
+          python -m venv studio/e2e/oracles/.venv
+          studio/e2e/oracles/.venv/bin/python -m pip install --disable-pip-version-check --quiet msoffcrypto-tool==6.1.0
+          studio/e2e/oracles/.venv/bin/python studio/e2e/oracles/docx-decrypt.py --probe
+      - run: npx vitest run
+        working-directory: studio
+        env:
+          BEUK_DOCX_ORACLE: required
+
+  selfchecks:
+    name: page self-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: ./.github/actions/browser
+      # run.mjs serves client/ itself and needs nothing but playwright-core: no npm ci
+      - run: node tools/page-selfchecks/run.mjs --out "$RUNNER_TEMP/selfchecks.json"
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: selfchecks-result
+          path: ${{ runner.temp }}/selfchecks.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  studio-build:
+    name: studio build (for e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+        working-directory: studio
+      # extraction, typecheck, vite build: writes client/next/ (as the Dockerfile's studio stage does) and
+      # studio/src/generated/ (the extraction; gitignored), which book.mjs reads too (its language packs)
+      - run: npm run build
+        working-directory: studio
+      - uses: actions/upload-artifact@v7
+        with:
+          name: client-next
+          path: |
+            client/next/
+            studio/src/generated/
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
+  e2e:
+    name: e2e ${{ matrix.group }}
+    needs: studio-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every group studio/e2e/book.mjs runs (its `run('<group>')` list at the end of the file), one per job, so a
+        # group that throws cannot hide the groups after it.
+        #
+        # EXCLUDED, all three red on main today (CLAUDE.md's honesty rule: a known red is stated, not run into the
+        # gate until it is fixed):
+        #   noEditGate  throws on a waitForSelector for the hidden Title Page editor before the 23-fixture no-edit
+        #               gate runs; root cause a LEAD, not established. Tracked in PR #85's open items (a, b) and
+        #               docs/ENGINEERING.md ("Not measured", the model v3 section).
+        #   wave6       2 failing on main 670ddaa3 (Legion queue run shelf-main-e2e-wave6-1): constraint 79 (the import report's
+        #               HTML vs 1.0's) and the run throwing on #btnIrDismiss not visible. Tracked in PR #85's open
+        #               items (a) and PR #97's gate notes.
+        #   oneSafety   (runs oneSafety and onePackedPics) main's known red: the same throw as noEditGate, a
+        #               waitForSelector timeout on the hidden Title Page editor (#manuscript[data-section="0"]
+        #               .ms-editor), recorded in PR #85's open items (a). Seen again in this workflow's first runs on
+        #               PR #102. Excluded until fixed.
+        # Put each back here when it is green on main.
+        group:
+          - bundle
+          - editAndPersist
+          - model3
+          - historyChecks
+          - tooltipScan
+          - wave1b
+          - wave2a
+          - wave2b
+          - wave2c
+          - wave3a
+          - wave3b
+          - wave4a
+          - wave4b
+          - wave4c
+          - userThemes
+          - wave5a
+          - wave5b
+          - wave5c
+          - wave5d
+          - everyChapter
+          - across
+          - wave7a
+          - wave7b
+          - lockcopy
+          - namedlinks
+          - authorship
+          - twostep
+          - importlock
+          - insights
+          - notebook
+          - caret
+          - coverpan
+          - latency
+          - screenshots
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      # root: tsx, PGlite and the app for serve.mjs's real /api (wave7a and later); studio: yjs, zod, prosemirror
+      # for book.mjs's Node-side readBook
+      - run: npm ci
+      - run: npm ci
+        working-directory: studio
+      # the artifact holds client/next/ and studio/src/generated/ under their repo-relative paths
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-next
+          path: .
+      - uses: ./.github/actions/browser
+      # lockcopy decrypts the locked DOCX through msoffcrypto-tool in studio/e2e/oracles/.venv (book.mjs LC_PY)
+      - if: matrix.group == 'lockcopy'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - if: matrix.group == 'lockcopy'
+        name: DOCX oracle venv
+        run: |
+          python -m venv studio/e2e/oracles/.venv
+          studio/e2e/oracles/.venv/bin/python -m pip install --disable-pip-version-check --quiet msoffcrypto-tool==6.1.0
+          studio/e2e/oracles/.venv/bin/python studio/e2e/oracles/docx-decrypt.py --probe
+      - name: book.mjs (E2E_ONLY=${{ matrix.group }})
+        run: node studio/e2e/book.mjs
+        env:
+          E2E_ONLY: ${{ matrix.group }}
+          E2E_OUT: ${{ runner.temp }}/e2e-out
+          # V's ruling 2026-12-01, "CI reports, Legion gates": the "p95 under N ms" typing constraints print
+          # MEASURED with the p95 and the bar, neither pass nor fail. The bar is the Legion's, and a runner is
+          # slower. Set here only; on the Legion (unset) they gate as before.
+          BEUK_E2E_P95: report
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-out-${{ matrix.group }}
+          path: ${{ runner.temp }}/e2e-out/
+          retention-days: 7
+          if-no-files-found: ignore

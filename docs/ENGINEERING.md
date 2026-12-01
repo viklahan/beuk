@@ -4284,6 +4284,56 @@ on the page is the nonce'd helper); the per-IP and per-share comment
 limits; and the owner's email absent from every public page and the
 public comment API.
 
+### CI on GitHub (Linux)
+
+`.github/workflows/ci.yml` runs the gates on GitHub-hosted `ubuntu-latest`
+runners (standard runners only; larger runners are billed even on a public
+repo) on every pull request, on every push to `main`, and by hand
+(workflow_dispatch). The jobs run in parallel:
+
+- **server tests**: `npm ci`, then plain `npm test` (node's default
+  concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
+  cap).
+- **studio suite**: `npm ci` at the root (studio tests import server code),
+  `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
+  (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
+  set, so a missing oracle is a red, not a condition-skip.
+- **page self-checks**: `node tools/page-selfchecks/run.mjs` with
+  playwright-core 1.61.1 installed outside the checkout
+  (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and
+  Playwright's own Chromium with its Linux libraries. It passes only when
+  the result is exactly `known-not-passing.json`; that ledger was written
+  from Windows runs, so a Linux difference shows up as a red to explain,
+  never as a ledger entry added for green.
+- **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
+  all against one production build of the studio (the `studio-build` job,
+  passed on as an artifact). `noEditGate`, `wave6` and `oneSafety` are
+  left out of the matrix because they are red on `main`; the workflow
+  says why and where each is tracked. `oneSafety` is main's known red, the
+  same throw as `noEditGate` (recorded in PR #85), and it stays out until
+  fixed. Put each back when it is green. `lockcopy` gets the DOCX oracle
+  venv; its lock-off comparison still reports NOT RUN without
+  `LOCKCOPY_BASE`. `studio/e2e/shell.mjs` is not in CI.
+- **Typing latency: CI reports, the Legion gates** (V, 2026-12-01). The
+  e2e matrix sets `BEUK_E2E_P95=report`, and only the matrix sets it.
+  With it, each "p95 under N ms" constraint in `book.mjs` prints
+  `MEASURED (not gated on CI: runner speed; the bar is the Legion's)`
+  with the measured p95 and the bar. Such a line is neither a pass nor a
+  failure, and the run's last line counts these lines separately. A
+  non-speed part of the same check (wave3b's "at least 290 keystrokes
+  measured") still fails the run. Without the variable (the Legion),
+  these constraints gate exactly as before. A GitHub runner measured
+  p95 17.6–20.4 ms where the Legion measured 11.5 ms (PR #94), so the
+  16 ms bar is held on the Legion.
+
+No secret is used: the suites run on controlled fakes and CI logs are
+public. A newer push to the same ref cancels the run it supersedes.
+
+The Legion's queue stays for local work (a branch before it is pushed, a
+re-run alone, a real-tool check). The Linux baseline in CLAUDE.md
+(2026-11-17) is stale; re-establish it from the first green CI run on
+`main` (its job summary lines), not from memory.
+
 ## Deploy to Hetzner (outline)
 
 **Step-by-step launch list:** `docs/launch-checklist.md` (server size,
