@@ -2069,6 +2069,23 @@ async function insightsChecks(origin) {
       const warm = await openRoom();
       await closeRoom();
       const after1 = await listeners();
+      {
+        // DIAG v5: the state right after the warm close, before any sampling; then single reads; then later
+        const hsx = await import('./diag-heapsnap.mjs');
+        const one = async () => { await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize; };
+        const sa = await hsx.takeSnap(cdp, null);
+        const ra = await one();
+        const reads = [];
+        for (let i = 0; i < 10; i++) reads.push(MB(await one()));
+        const sb = await hsx.takeSnap(cdp, null);
+        await page.waitForTimeout(3000);
+        const rc = await one();
+        const sc = await hsx.takeSnap(cdp, null);
+        note(`DIAG v5 read after snapshot A ${MB(ra)}; ten single reads ${reads.join(' ')}; 3 s later ${MB(rc)}`);
+        note(`DIAG v5 types A: ${hsx.typeTotalsLine(hsx.typeTotals(sa))}`);
+        note(`DIAG v5 types B: ${hsx.typeTotalsLine(hsx.typeTotals(sb))}`);
+        note(`DIAG v5 types C: ${hsx.typeTotalsLine(hsx.typeTotals(sc))}`);
+      }
       const h0 = await heap();
       const h0b = await heap();
       const times = [];

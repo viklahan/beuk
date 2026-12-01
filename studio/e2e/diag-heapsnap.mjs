@@ -91,3 +91,21 @@ export function retainers(p, Aids, k, howMany = 2, depth = 14) {
   }
   return out;
 }
+
+/** Totals per node type, plus a few code kinds by name. */
+export function typeTotals(p) {
+  const t = new Map();
+  for (let i = 0; i < p.N; i++) {
+    const ty = p.nodeTypes[p.s.nodes[i * p.NF + p.iType]];
+    let k = ty;
+    if (ty === 'code') {
+      const nm = String(p.s.strings[p.s.nodes[i * p.NF + p.iName]]);
+      if (/BytecodeArray|InstructionStream|FeedbackVector|UncompiledData|Code$/.test(nm)) k = 'code:' + nm.replace('system / ', '');
+    }
+    t.set(k, (t.get(k) || 0) + p.s.nodes[i * p.NF + p.iSize]);
+  }
+  return t;
+}
+export function typeTotalsLine(t) {
+  return [...t.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${(v / 1048576).toFixed(2)}`).join(' ');
+}
