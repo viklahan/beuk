@@ -137,11 +137,16 @@ async function episode(page, label, clickIds, titles, gets) {
   await page.click('#btnAccount');
   await page.waitForSelector('#modalShelf.open');
   for (const id of clickIds) await page.waitForSelector(`#shelfList [data-open-book="${id}"]`, { timeout: 30_000 });
-  const boxes = [];
-  for (const id of clickIds) {
-    const b = await page.locator(`#shelfList [data-open-book="${id}"]`).boundingBox();
-    boxes.push(b);
+  // the shelf list is drawn again when the shelf answers (cloudLoadShelf): a button read mid-redraw has no box, so the
+  // boxes are read once the list has been still for 500 ms
+  let boxes = [];
+  for (let tries = 0; tries < 20; tries++) {
+    await page.waitForTimeout(500);
+    boxes = [];
+    for (const id of clickIds) boxes.push(await page.locator(`#shelfList [data-open-book="${id}"]`).boundingBox());
+    if (boxes.every(Boolean)) break;
   }
+  if (!boxes.every(Boolean)) throw new Error('the shelf list never held still long enough to read its buttons');
   const dbBefore = await page.evaluate(() => window.__sw.opened.length);
   const ltBefore = await page.evaluate(() => window.__sw.longtasks.length);
   gets.length = 0;
