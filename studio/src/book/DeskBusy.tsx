@@ -65,7 +65,8 @@ export function DeskBusy() {
   const job = deskBusyJob();
   // put up OVERLAY_DELAY_MS into the job (deskJob.ts `visible`): a book that lands in a blink never puts anything over the
   // page (and never takes the focus); until then a second book is still refused by the job itself
-  const shown = !!job && !job.quiet && job.visible;
+  // a dialog asking the writer something (a locked file's password) has the page meanwhile: the overlay steps aside
+  const shown = !!job && !job.quiet && job.visible && !job.asking;
   const box = useRef<HTMLDivElement | null>(null);
   const cancelBtn = useRef<HTMLButtonElement | null>(null);
   const bgBtn = useRef<HTMLButtonElement | null>(null);
@@ -101,7 +102,10 @@ export function DeskBusy() {
       el.setAttribute('inert', '');
       made.push(el);
     }
+    // a dialog that asks the writer something has the page from the moment it opens (before this is drawn away)
+    const asked = (): boolean => !!deskBusyJob()?.asking;
     const onKey = (e: KeyboardEvent): void => {
+      if (asked()) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -120,6 +124,7 @@ export function DeskBusy() {
       }
     };
     const onFocus = (e: FocusEvent): void => {
+      if (asked()) return;
       if (!b.contains(e.target as Node)) into();
     };
     window.addEventListener('keydown', onKey, true);
@@ -135,6 +140,7 @@ export function DeskBusy() {
   useEffect(() => {
     if (shown) return;
     const j = last.current;
+    if (j && !j.ended && j.asking) return; // stepped aside for a dialog: the dialog has the focus, and the job goes on
     last.current = null;
     if (!j) return;
     const at = document.activeElement;

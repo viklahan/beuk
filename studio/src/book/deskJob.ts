@@ -58,6 +58,9 @@ export class DeskJob {
   readonly quiet: boolean;
   /** Put up on the page (OVERLAY_DELAY_MS after it began, still in hand): until then nothing of it is drawn or told. */
   visible = false;
+  /** Dialogs open over the page that ask the writer something (a locked file's password): while any is, the overlay
+   *  steps aside (DeskBusy draws nothing and makes nothing inert), so the dialog takes the focus and the keys. */
+  asking = 0;
   /** What had the focus when the overlay came up (given back when it goes). */
   back: Element | null = null;
   private holds = 1;
@@ -220,6 +223,21 @@ export const taskBusySeam = {
   paint(j: DeskJob | null): Promise<void> {
     if (!j || j.ended || !j.visible) return Promise.resolve();
     return deskBusyUi.resume(framesPainted());
+  },
+  /** A dialog that asks the writer something opens (client/index.html passwordAsk: a locked file's password, in Add a
+   *  Book's reading): the overlay of the job in hand steps aside until the returned function is called. */
+  aside(): () => void {
+    const j = job;
+    if (!j || j.ended) return () => undefined;
+    j.asking++;
+    tell();
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      j.asking--;
+      if (job === j && !j.ended) tell();
+    };
   },
   /** Gives the page back for one task (the browser paints the boat and the stage if a frame is due), resumed where the
    *  task runs; a job Cancel let go meanwhile throws DeskCancelled. Between the slices of work made of many short steps

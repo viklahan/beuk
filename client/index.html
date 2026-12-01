@@ -43622,6 +43622,12 @@
          about 40 ms have run, the next await lets the browser paint (the boat, the stage) before the work goes on. The
          studio's seam yields one task (resumed in the export session); 1.0's own page goes on at once. A task let go by
          Cancel meanwhile stops there. */
+      /* A dialog that asks the writer something (passwordAsk: a locked file's password, while Add a Book reads it) opens
+         over a task: the studio's overlay steps aside until it closes (the returned function). */
+      function taskBusyAside() {
+        const seam = taskBusySeam();
+        return seam && seam.aside ? seam.aside() : () => {};
+      }
       async function taskBusyYield(job) {
         const seam = taskBusySeam();
         if (seam && seam.yield) await seam.yield(job);
@@ -87744,6 +87750,7 @@
         if (passwordAskEnd) passwordAskEnd();
         const old = $(id.modal);
         if (old) old.remove();
+        const aside = taskBusyAside(); /* BEUK:taskbusy — a task's overlay steps aside while this asks */
         const m = document.createElement("div");
         m.className = "modal-back"; m.id = id.modal; m.style.zIndex = "80";
         m.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="' + id.head + '"' + (o.lead ? ' aria-describedby="' + id.lead + '"' : "") + ' style="max-width:440px;">' +
@@ -87766,6 +87773,7 @@
             field.value = "";
             m.classList.remove("open");
             m.remove();
+            aside(); /* BEUK:taskbusy — the task's overlay comes back */
             if (ok) resolve(v); else reject(v);
           };
           const cancel = () => finish(true, null);
