@@ -442,28 +442,6 @@ export const GeneratedBookDataSchema = z.object({
 });
 export type GeneratedBookData = z.infer<typeof GeneratedBookDataSchema>;
 
-/** Raw model outputs (before code assigns deterministic IDs). */
-export const RawNameItemSchema = NameItemSchema.omit({ id: true, seedRef: true });
-export type RawNameItem = z.infer<typeof RawNameItemSchema>;
-
-export const RawBookTitleItemSchema = BookTitleItemSchema.omit({ id: true, seedRef: true });
-export type RawBookTitleItem = z.infer<typeof RawBookTitleItemSchema>;
-
-export const RawChapterNameItemSchema = ChapterNameItemSchema.omit({ id: true, seedRef: true });
-export type RawChapterNameItem = z.infer<typeof RawChapterNameItemSchema>;
-
-export const RawEpigraphItemSchema = EpigraphItemSchema.omit({ id: true });
-export type RawEpigraphItem = z.infer<typeof RawEpigraphItemSchema>;
-
-export const RawFrameItemSchema = FrameItemSchema.omit({ id: true });
-export type RawFrameItem = z.infer<typeof RawFrameItemSchema>;
-
-export const RawPromptItemSchema = PromptItemSchema.omit({ id: true, seedRef: true });
-export type RawPromptItem = z.infer<typeof RawPromptItemSchema>;
-
-export const RawImagePromptItemSchema = ImagePromptItemSchema.omit({ id: true, seedRef: true });
-export type RawImagePromptItem = z.infer<typeof RawImagePromptItemSchema>;
-
 export const GenerateKindSchema = z.enum(['names', 'titles', 'chapters', 'epigraphs', 'frames', 'prompts', 'images']);
 export type GenerateKind = z.infer<typeof GenerateKindSchema>;
 
@@ -473,7 +451,6 @@ export const GenerateRequestSchema = z
     count: z.number().int().min(1).max(20),
     language: BookLanguageSchema,
     seed: z.string().trim().min(1).max(120).optional(),
-    manuscriptId: z.string().min(1).max(80).optional(),
     nameKind: NameKindSchema.optional(),
     gender: z.enum(['f', 'm', 'n', 'any']).optional(),
     titleStyle: TitleStyleSchema.optional(),
@@ -510,7 +487,7 @@ export function canonicalJson(value: unknown): string {
 }
 
 /**
- * Deterministic ID generator used by both offline and Gemini providers.
+ * Deterministic ID generator for the Workshop's offline generator.
  * IDs are always created by code, never by a model:
  *   `${kind}-${sha256(seed + index + params).slice(0, 10)}`
  */

@@ -1,5 +1,5 @@
 {
-  "_comment": "Writer-extensible blocklist for Beuk Generators. Add forbidden names or attributions to 'blocked'; Beuk rejects matches from both the offline and Gemini generators. 'realPublicFigures' prevents fictional epigraphs or generated names from attributing to real people.",
+  "_comment": "Writer-extensible blocklist for Beuk Generators. Add forbidden names or attributions to 'blocked'; the Workshop's generator rejects matches. 'realPublicFigures' prevents fictional epigraphs or generated names from attributing to real people.",
   "blocked": [],
   "realPublicFigures": [
     "Abraham Lincoln",

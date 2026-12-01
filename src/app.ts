@@ -39,7 +39,6 @@ import { sessionRoutes } from './routes/sessions.js';
 import { securityEmails } from './email/security.js';
 import { stockRoutes } from './routes/stock.js';
 import { arisRoutes } from './aris/routes.js';
-import { generatorRoutes } from './generators/routes.js';
 import { streakRoutes } from './routes/streak.js';
 import { warmthRoutes } from './routes/warmth.js';
 import { renderNotFoundPage } from './warmth/pages.js';
@@ -248,8 +247,6 @@ export function buildApp({
   // Aris (AI addon): mounted always, gated per request on ARIS_ENABLED
   // (see aris/routes.ts); must precede the /api catch-all below.
   app.use('/api/aris', arisRoutes(db, config));
-  // Generators (optional writer-key Gemini provider): mounted at /api/generate.
-  app.use('/api/generate', generatorRoutes(db, config));
 
   // M4 warmth: public status + public config + Founders' Shelf intake.
   app.use('/api/status', statusRoutes(db, config));

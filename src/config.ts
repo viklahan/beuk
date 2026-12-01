@@ -2,9 +2,6 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-/** Confirmed default Gemini text model id for optional Generators; override via GEMINI_TEXT_MODEL env var. */
-export const GEMINI_TEXT_MODEL = 'gemini-4-hydrogen';
-
 export interface Config {
   port: number;
   databaseUrl: string | null;
@@ -246,17 +243,6 @@ export interface Config {
   arisOpenrouterBase: string;
   /** Aris: Anthropic API base (ARIS_ANTHROPIC_BASE); tests stub it. */
   arisAnthropicBase: string;
-  /** Generators (optional Gemini provider): model id (GEMINI_TEXT_MODEL,
-   *  default GEMINI_TEXT_MODEL). */
-  geminiTextModel: string;
-  /** Generators: secret sealing writers' stored Gemini keys
-   *  (GENERATOR_KEY_SECRET; falls back to ARIS_KEY_SECRET if unset). Never
-   *  sent to clients and excluded from backups. */
-  generatorKeySecret: string | null;
-  /** Generators: per-user sliding-window rate cap for POST /api/generate
-   *  (GENERATOR_RATE_BURST, default 20; GENERATOR_RATE_WINDOW_MS, default 10m). */
-  generatorRateBurst: number;
-  generatorRateWindowMs: number;
   /** Hardening: how many reverse-proxy hops sit in front of the app
    *  (TRUST_PROXY_HOPS, default 1 = Caddy). Handed to Express's
    *  `trust proxy` so req.ip is the real client address. Set 0 when the
@@ -490,10 +476,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     arisKeySecret: env.ARIS_KEY_SECRET || null,
     arisOpenrouterBase: (env.ARIS_OPENROUTER_BASE ?? 'https://openrouter.ai/api/v1').replace(/\/$/, ''),
     arisAnthropicBase: (env.ARIS_ANTHROPIC_BASE ?? 'https://api.anthropic.com').replace(/\/$/, ''),
-    geminiTextModel: env.GEMINI_TEXT_MODEL?.trim() || GEMINI_TEXT_MODEL,
-    generatorKeySecret: env.GENERATOR_KEY_SECRET || null,
-    generatorRateBurst: positiveInt(env.GENERATOR_RATE_BURST, 20),
-    generatorRateWindowMs: positiveInt(env.GENERATOR_RATE_WINDOW_MS, 600_000),
     trustProxyHops: Number(env.TRUST_PROXY_HOPS ?? 1),
     authRateBurst: Number(env.AUTH_RATE_BURST ?? 10),
     authRateRefillMs: Number(env.AUTH_RATE_REFILL_MS ?? 60_000),

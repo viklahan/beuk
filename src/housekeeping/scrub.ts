@@ -19,7 +19,6 @@ export function collectSecrets(config: Config): string[] {
   add(config.offsite?.b2KeyId);
   add(config.stripeWebhookSecret);
   add(config.arisKeySecret);
-  add(config.generatorKeySecret);
   // Ops: a Slack/Discord-style webhook URL carries its own token.
   add(config.ops?.alertWebhookUrl);
   // P0 #5: SMTP_URL carries the mail password.

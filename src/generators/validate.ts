@@ -19,8 +19,7 @@ import {
 } from './types.js';
 
 /**
- * Shared post-validator used by BOTH the offline deterministic provider and
- * the optional Gemini provider.
+ * Post-validator for the Workshop's offline deterministic generator.
  *
  * Rules enforced on every generated item:
  * 1. Zod schema conformance (word caps, field counts, valid language/kind/gender).

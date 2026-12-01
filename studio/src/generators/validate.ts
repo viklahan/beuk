@@ -1,7 +1,7 @@
 /**
- * Re-export Beuk's single shared post-validator so the offline Studio
- * deterministic provider and the server Gemini provider enforce identical
- * zod, HTML/script, blocklist, and real-public-figure rules.
+ * Re-export Beuk's single post-validator (src/generators/validate.ts) for the
+ * offline Studio deterministic generator: zod, HTML/script, blocklist, and
+ * real-public-figure rules.
  */
 export {
   containsHtmlOrScript,
