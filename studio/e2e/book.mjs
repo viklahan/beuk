@@ -294,7 +294,15 @@ async function rows(page) {
 }
 async function choose(page, i) {
   await page.locator(`#structureList .sec-item[data-index="${i}"]`).click();
-  await page.waitForSelector(`#manuscript[data-section="${i}"] .ms-editor`, { timeout: 30_000 });
+  // the section's text editor is mounted (coverage() and the probes read it)...
+  await page.waitForSelector(`#manuscript[data-section="${i}"] .ms-editor`, { state: 'attached', timeout: 30_000 });
+  // ...and the writer is shown the section's editing surface: its text editor or, on a generated page (cover, half
+  // title, title page, copyright, contents), #genEditor in its place, the text editor hidden as 1.0's syncEditor
+  // hides it (task 4, f54bad9a; a copyright page that brought its own words shows both)
+  await page.waitForFunction((i) => {
+    const shown = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none';
+    return shown(document.querySelector(`#manuscript[data-section="${i}"] .ms-editor`)) || shown(document.getElementById('genEditor'));
+  }, i, { timeout: 30_000 });
 }
 async function exportBackup(page) {
   const dl = page.waitForEvent('download', { timeout: 60_000 });
