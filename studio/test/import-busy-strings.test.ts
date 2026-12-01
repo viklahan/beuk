@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* The import overlay's words (client/index.html BEUK:importbusy strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts
    in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md. 1.0's own code uses them
@@ -45,14 +46,10 @@ describe('the import overlay’s words', () => {
     // a count, never an {n}: 1.0 would look for a Plural twin of an {n} key
     expect(holes(en['impbusy.pages']!)).toEqual(['{done}', '{total}']);
   });
-  it('docs/strings-pending-signoff.md lists every key as an UNSIGNED draft, and approves none', () => {
+  it("docs/strings-pending-signoff.md lists every key, and section 16 records V's blanket sign-off (2026-11-30)", () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf("The import's overlay: one import at a time");
-    expect(at).toBeGreaterThan(0);
-    const sec = doc.slice(at);
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).toContain('not approved');
+    const sec = docSection(doc, "The import's overlay: one import at a time");
+    expectBlanketSignoff(sec, '2026-11-30');
     for (const k of KEYS) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });

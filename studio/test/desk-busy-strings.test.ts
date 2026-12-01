@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
+import { docSection, expectBlanketSignoff } from './signoff-doc';
 
 /* The desk overlay's words (client/index.html BEUK:deskbusy strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in
    the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 22. The studio's own code
@@ -40,14 +41,10 @@ describe('the desk overlay’s words', () => {
     // counts, never an {n}: 1.0 would look for a Plural twin of an {n} key
     for (const k of ['deskbusy.pictures', 'deskbusy.chapters', 'deskbusy.save']) expect(holes(en[k]!)).toEqual(['{done}', '{total}']);
   });
-  it('docs/strings-pending-signoff.md section 22 lists every key as an UNSIGNED draft, and approves none', () => {
+  it("docs/strings-pending-signoff.md section 22 lists every key, and records V's blanket sign-off (2026-12-01)", () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf('## 22. Bringing a book to the desk');
-    expect(at).toBeGreaterThan(0);
-    const sec = doc.slice(at);
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).toContain('not approved');
+    const sec = docSection(doc, "## 22. Bringing a book to the desk");
+    expectBlanketSignoff(sec, '2026-12-01');
     for (const k of KEYS) expect(sec, k).toContain('### `' + k + '`');
-    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });
