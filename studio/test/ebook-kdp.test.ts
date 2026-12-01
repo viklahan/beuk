@@ -126,6 +126,11 @@ function pkg(name: string, edit?: (b: Rec) => void): Pkg {
   onDesk(b);
   return exportRun((cc) => ({ files: cc.api.epubFiles('kdp') as EpubFile[], ctx: cc.api.ebookContext('kdp') as Pkg['ctx'] }))!;
 }
+/** The same, with another preset's files (the KDP audit of a package the KDP preset did not build). */
+function pkgAt(name: string, preset: string): Pkg {
+  onDesk(book(name));
+  return exportRun((cc) => ({ files: cc.api.epubFiles(preset) as EpubFile[], ctx: cc.api.ebookContext(preset) as Pkg['ctx'] }))!;
+}
 const audit = (p: Pkg, ctx?: Rec): EbookAudit => exportRun((cc) => cc.api.ebookAuditFiles('kdp', p.files, { ...p.ctx, ...(ctx || {}) }) as EbookAudit)!;
 const line = (a: EbookAudit, id: string): EbookRow => {
   const r = a.rows.find((x) => x.id === id);
@@ -414,12 +419,22 @@ describe('each KDP check: a passing and a failing package give the right line an
     expect(pick(look(p, 'negative'))).toEqual(S('pass', 'ns'));
     expect(pick(look(addCss(p, 'p { line-height: -1em; }'), 'negative'))).toEqual(S('fail', 'ns'));
     expect(pick(look(addCss(p, 'p { text-indent: -2em; }'), 'negative'))).toEqual(S('fail', 'ns'));
-    // position: Beuk's chapter backdrop (Lantern Coast) is a warning — KPG names position used for alignment
+    // position (BEUK:kindlebackdrop, V 2026-12-01): the KDP file leaves Lantern Coast's chapter backdrops out, so the line
+    // passes and says so in a note; a package that still carries them (the generic preset's) is a WARNING stating the
+    // evidence, never deciding; any other position is KDP's must as written
     expect(pick(look(p, 'position'))).toEqual(S('pass', 'ns'));
-    const pos = line(audit(pkg(LANTERN)), 'position');
+    expect(line(audit(p), 'position').note).toBe('');
+    const out = line(audit(pkg(LANTERN)), 'position');
+    expect(pick(out)).toEqual(S('pass', 'ns'));
+    expect([out.decides, out.confirm, out.warning, out.note]).toEqual([true, false, false, t('store.ebk.note.backdropsOut')]);
+    const pos = line(audit(pkgAt(LANTERN, 'generic')), 'position');
     expect(pick(pos)).toEqual(S('warn', 'ns'));
-    expect([pos.decides, pos.confirm, pos.note]).toEqual([false, true, t('store.ebk.note.position')]);
-    expect(pos.evidence).toContain('.bd-layer { position: absolute }');
+    expect([pos.decides, pos.confirm, pos.warning, pos.note]).toEqual([false, false, true, t('store.ebk.note.position')]);
+    expect(pos.evidence).toMatch(/^Chapter backdrops don't show on Kindle\. In Kindle Previewer 4\.0\.5 /);
+    expect(pos.evidence).not.toContain('{ position');
+    const other = line(audit(addCss(p, '.chapter-title { position: absolute; }')), 'position');
+    expect([other.status, other.sev, other.decides, other.warning]).toEqual(['fail', 'ns', true, false]);
+    expect(other.evidence).toContain('.chapter-title { position: absolute }');
     expect(pick(look(p, 'gradient'))).toEqual(S('pass', 'ns'));
     expect(pick(look(addCss(p, '.chapter-title { background-image: linear-gradient(red, blue); }'), 'gradient'))).toEqual(S('fail', 'ns'));
     expect(pick(look(p, 'cssUnsupported'))).toEqual(S('pass', 'ns'));
@@ -560,7 +575,7 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     const worst = edit(pictures(p, jpeg(800, 1200, 4)), 'OEBPS/package.opf', (s) => s);
     const a = audit(worst, { cover: { data: jpeg(1600, 2560, 3, 5_200_000), mediaType: 'image/jpeg', ext: 'jpg' } });
     const confirm = (c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap === 'confirm').map((L) => L.id as string);
-    expect(confirm.sort()).toEqual(['coverBytes', 'coverPage', 'navName', 'picColour', 'picFull', 'position']);
+    expect(confirm.sort()).toEqual(['coverBytes', 'coverPage', 'navName', 'picColour', 'picFull']);
     // there is no other cap: every line's cap is CONFIRM or none
     expect((c.api.EBOOK_RULES.kdp!.lines as Rec[]).filter((L) => L.cap && L.cap !== 'confirm').map((L) => L.id)).toEqual([]);
     for (const id of confirm) {
@@ -572,12 +587,12 @@ describe("the KDP eBook verdict follows V's rulings (SPEC.md §8)", () => {
     expect(line(a, 'navName').note).toBe(t('store.ebk.note.confirm'));
   });
 
-  it('no silent caps: on real books, every "will block" or "not stated" line that does not decide is CONFIRM, and says why when it is not a pass', () => {
-    for (const a of [audit(clean(), CTX), audit(pkg(LANTERN)), audit(pkg(SALT), { cover: null })]) {
+  it('no silent caps: on real books, every "will block" or "not stated" line that does not decide is CONFIRM or a WARNING (V’s ruling), and says why when it is not a pass', () => {
+    for (const a of [audit(clean(), CTX), audit(pkg(LANTERN)), audit(pkgAt(LANTERN, 'generic')), audit(pkg(SALT), { cover: null })]) {
       for (const r of a.rows) {
         if (r.sev !== 'block' && r.sev !== 'ns') continue;
-        expect(r.decides, r.id).toBe(!r.confirm);
-        if (r.confirm && r.status !== 'pass' && r.status !== 'na') expect(r.note, r.id).toMatch(/\S/);
+        expect(r.decides, r.id).toBe(!(r.confirm || r.warning));
+        if ((r.confirm || r.warning) && r.status !== 'pass' && r.status !== 'na') expect(r.note, r.id).toMatch(/\S/);
       }
     }
   });

@@ -72,10 +72,15 @@ function backdropViews(fit: string, bd: boolean) {
   };
 }
 /* The values: re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 10/10 (64 runs rewritten), with no script-face name left outside a rewritten run. epubCss and standalone moved; epubPlate, zen and page did not.
-   epubCss and standalone re-recorded again on fix/epub-toc-links (af0e490e), which adds one book-CSS line, ".toc-link { color: inherit; text-decoration: none; }" (BEUK:toclinks). Proved to be that line only: a copy of this test that hashed each output after removing that one line (with its newline) matched every value recorded before, 10/10; the line was found exactly once in each epubCss and standalone output and in none of epubPlate, zen and page, and no "toc-link" was left after removing it. */
+   epubCss and standalone re-recorded again on fix/epub-toc-links (af0e490e), which adds one book-CSS line, ".toc-link { color: inherit; text-decoration: none; }" (BEUK:toclinks). Proved to be that line only: a copy of this test that hashed each output after removing that one line (with its newline) matched every value recorded before, 10/10; the line was found exactly once in each epubCss and standalone output and in none of epubPlate, zen and page, and no "toc-link" was left after removing it.
+   epubCss and standalone re-recorded again on feat/viewer-matches-kindle (PR #121), which removes one book-CSS line, the
+   drop cap's "@supports (initial-letter: D) { .dropcap { float: none; padding: 0; initial-letter: D; -webkit-initial-letter:
+   D; } }" (BEUK:dropcapfloat). Proved to be that line only: a copy of this test that hashed each output after putting that
+   line back (right after the ".dropcap { float: left; … }" line) matched every value recorded before, 10/10; the line went
+   back exactly once in each epubCss and standalone output (4 in all) and in none of epubPlate, zen and page. */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'fdac3eed0a620669', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: '69169383691f09d3' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '138c94a250fe8256', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '7dc72ad7f08652af' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: '3eb2a2fce11db04b', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'c3b404df24ceee59' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '783dfbb89db54d45', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '9b8f9f58a8543a97' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {

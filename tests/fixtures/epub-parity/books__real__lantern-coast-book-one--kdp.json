@@ -1,0 +1,178 @@
+{
+ "book": "books/real/lantern-coast-book-one.json",
+ "platform": "kdp",
+ "lang": "en",
+ "mintedBookId": false,
+ "files": [
+  {
+   "path": "mimetype",
+   "binary": false,
+   "sha256": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b"
+  },
+  {
+   "path": "META-INF/container.xml",
+   "binary": false,
+   "sha256": "2c0c65eaae082f46dcc83791bf329851d930f01dc9b7e074986328ddd5c29931"
+  },
+  {
+   "path": "OEBPS/Styles/blitz.css",
+   "binary": false,
+   "sha256": "119068f4931d5fab2af420ae6f7d393f139bdebfc2b39ca6dd4ce8ba0ca17bcc"
+  },
+  {
+   "path": "OEBPS/Text/cover.xhtml",
+   "binary": false,
+   "sha256": "5e051cdbd5a0afaa6eac9e99f7718a39e0353fe5726d378dacb7244c9606c8eb"
+  },
+  {
+   "path": "OEBPS/Text/halftitle.xhtml",
+   "binary": false,
+   "sha256": "90cc8da02560e696f3b8abdc028fe45b3c621fe52831d3d5cc0432fa3ba20363"
+  },
+  {
+   "path": "OEBPS/Text/titlepage.xhtml",
+   "binary": false,
+   "sha256": "558069663e3c2c1f67392b9ed011a1360b43772c49cc4dc9515eade7b924f0f4"
+  },
+  {
+   "path": "OEBPS/Text/copyright.xhtml",
+   "binary": false,
+   "sha256": "6c9c1d76f38193dde1327be8287172e014b3b7b68ca5270827808276d5b2b197"
+  },
+  {
+   "path": "OEBPS/Text/epigraph.xhtml",
+   "binary": false,
+   "sha256": "b271cbdc4549275375319e262c29fb2203b49b47e1283b96dac25ab758e8b732"
+  },
+  {
+   "path": "OEBPS/Text/plate_01.xhtml",
+   "binary": false,
+   "sha256": "f568d56556a670cf96f0a9f5a5ec01639a5eb2e6c28e469ec5695e317c03a002"
+  },
+  {
+   "path": "OEBPS/Text/dedication.xhtml",
+   "binary": false,
+   "sha256": "c125c927ddb1f5618d7d4620b6766c2cc26351bbd7a5375c994d022bf462d38e"
+  },
+  {
+   "path": "OEBPS/Text/toc.xhtml",
+   "binary": false,
+   "sha256": "60155384d689cb8d5023bd59bab18153ec7c1e00f90a36856ea691a03de67c5b"
+  },
+  {
+   "path": "OEBPS/Text/frontispiece.xhtml",
+   "binary": false,
+   "sha256": "316051917ac124bb9748c999c893cc1030475388c8ea2112d86b8721c7748cd8"
+  },
+  {
+   "path": "OEBPS/Text/plate_02.xhtml",
+   "binary": false,
+   "sha256": "d7dcbb91b9375a1c8e9478a90a94c123650d1c06134fd3c99146e2dba4ced1c8"
+  },
+  {
+   "path": "OEBPS/Text/prologue.xhtml",
+   "binary": false,
+   "sha256": "cc1dbeeea879e692ba4d7e0b3a33dfb404650c11388aa36eea2dc63f3abdad89"
+  },
+  {
+   "path": "OEBPS/Text/plate_03.xhtml",
+   "binary": false,
+   "sha256": "b3ec3e12ce9a6ab6db71b59b4443f4d6d30bdb41e187c7597ecd2cd6b223bbb5"
+  },
+  {
+   "path": "OEBPS/Text/chapter_01.xhtml",
+   "binary": false,
+   "sha256": "c1544fedd95ced256d78e6ba96bc5d88ac842bfbb993e1f5f8b7efa2ffbe10d0"
+  },
+  {
+   "path": "OEBPS/Text/plate_04.xhtml",
+   "binary": false,
+   "sha256": "ccf02324148c6e59c46de6a4c340f586a6905168caaf48386fa0bcced0553fc6"
+  },
+  {
+   "path": "OEBPS/Text/chapter_02.xhtml",
+   "binary": false,
+   "sha256": "24df9f0f1d2de13d4ed26bc562f482ac0ed238b6ceba68cc0678fd96027031d8"
+  },
+  {
+   "path": "OEBPS/Text/plate_05.xhtml",
+   "binary": false,
+   "sha256": "227ad95ef4df5ff14fe41f26a7c2ca1acc4f17ee1fe92a543e5437e14e637dfc"
+  },
+  {
+   "path": "OEBPS/Text/chapter_03.xhtml",
+   "binary": false,
+   "sha256": "c9acc7325a7fdfee7638b74aa7406665fcd3cad52e52dc1f379297d0e6b37cf3"
+  },
+  {
+   "path": "OEBPS/Text/plate_06.xhtml",
+   "binary": false,
+   "sha256": "c0555e6edf768797925e983e21aebeaff9783a1ab3cb01516aa491e4df4b2738"
+  },
+  {
+   "path": "OEBPS/Text/chapter_04.xhtml",
+   "binary": false,
+   "sha256": "7bd648a1b70a7186cac36a78b68f43a7a471682133d7b0e59580be1e341fc0a1"
+  },
+  {
+   "path": "OEBPS/Text/alsoby.xhtml",
+   "binary": false,
+   "sha256": "fa0fedad20447e2bfac886eea5d2733cd5bf4495267a7cb3d9b3cf3e26423244"
+  },
+  {
+   "path": "OEBPS/Images/cover.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/for-the-keepers-of-unlisted-channels-ded-sample-img-dedication.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/the-harbour-chart-frontispiece-sample-img-chart.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/the-beacon-at-first-light-left-page-sample-img-prologue-left.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/the-ferry-spread-left-page-sample-img-ferry-left.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/the-house-at-gull-terrace-left-page-sample-img-gull-terrace-left.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/the-wrong-way-water-left-page-sample-img-wrong-way-left.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/Images/the-tide-table-left-page-sample-img-tide-table-left.jpg",
+   "binary": true,
+   "sha256": "9ca382bb51d04064b5474dc30e547eac097f74326c7aafb9ae82a8c0d6b0b267"
+  },
+  {
+   "path": "OEBPS/package.opf",
+   "binary": false,
+   "sha256": "d7918c7d446a9365d9c4c7c5f47c64c766f9482d125774b4e490774a028092a1"
+  },
+  {
+   "path": "OEBPS/nav.xhtml",
+   "binary": false,
+   "sha256": "d6f1aefe9e557767e2dcc9233b212afc8cd959ae23604a69339a20b4b411f4a3"
+  },
+  {
+   "path": "OEBPS/toc.ncx",
+   "binary": false,
+   "sha256": "caa35488820b8fa6afa1daabb12021c54ebb0aec4142b248177f6b1969918023"
+  }
+ ]
+}
