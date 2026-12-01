@@ -55421,12 +55421,14 @@
       }
       /* The EPUB blob builder, shared by the download and by the
          cloud archive upload — same generator, same bytes, both ways. */
-      async function buildEpubBlob(job) {
+      async function buildEpubBlob(make) {
         await samplePicsRequire(); /* BEUK:slim — never without the sample's pictures */
         /* BEUK:scriptfonts — the script faces the book needs, before the package is assembled */
         const sf = await ensureScriptFonts(state.sections, state.meta.language, state.meta);
         if (sf.failed.length) toast(t("sf.fetchFail", { list: sf.failed.join(", ") }), "alert-triangle"); if (sf.displayFailed && sf.displayFailed.length) toast(t("df.fetchFail", { list: sf.displayFailed.join(", ") }), "alert-triangle");
-        const files = job ? await epubFilesMade(undefined, job) : epubFiles(); /* BEUK:taskbusy — a task's build gives the page back between its pages */
+        /* BEUK:taskbusy — `make`: a task's own way to the same files (epubFilesMade: the page given back between its
+           pages); the server's build (src/book/epub) calls this with none */
+        const files = make ? await make() : epubFiles();
         const zip = new JSZip();
         files.forEach((f) => {
           const parts = f.path.split("/");
@@ -63440,7 +63442,7 @@
           else {
             out.pdfx = made.job;
             if (window.JSZip) {
-              const epubId = await storeUpload("epub", await buildEpubBlob(busy), platformFilename(), state.exportPlatform);
+              const epubId = await storeUpload("epub", await buildEpubBlob(() => epubFilesMade(undefined, busy)), platformFilename(), state.exportPlatform);
               out.epubcheck = await storeCreateJob("epubcheck", epubId);
             }
             storeUi.server = out;
@@ -66616,7 +66618,7 @@
         if (!job) return null;
         try {
           await taskBusyStage(job, "build");
-          const blob = format === "epub" ? await buildEpubBlob(job) : await buildDocxBlob(job);
+          const blob = format === "epub" ? await buildEpubBlob(() => epubFilesMade(undefined, job)) : await buildDocxBlob(job);
           taskBusyStep(job, "build"); /* a build let go by Cancel sends nothing */
           return blob;
         } catch (err) {
