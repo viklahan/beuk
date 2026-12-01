@@ -93,7 +93,8 @@ describe('your own trim size, in the studio’s lifted code and the book format'
     expect(inStatus).toBe('pass');
     expect(inWords).toBe(t('store.c.trim.okCustom', { trim: '5.3 × 7.9 in', store: 'IngramSpark', range: '4–8.5 × 6–11 in' }));
     // KDP paperback's own custom trim size, 4–8.5 × 6–11.69 in (KDP help G201834180); KDP hardcover has none
-    expect(verdict('custom-5.3x7.9in', 'kdp')).toEqual(['pass', t('store.c.trim.okCustom', { trim: '5.3 × 7.9 in', store: 'Amazon KDP', range: '4–8.5 × 6–11.69 in' })]);
+    // (BEUK:kdpcustom: KDP's one range is the same for every paper, so its verdict says so, not "for this paper")
+    expect(verdict('custom-5.3x7.9in', 'kdp')).toEqual(['pass', t('store.c.trim.okCustomAny', { trim: '5.3 × 7.9 in', store: 'Amazon KDP', range: '4–8.5 × 6–11.69 in' })]);
     expect(verdict('custom-148x210mm', 'kdp')[0]).toBe('pass');
     expect(verdict('custom-9x12in', 'ingramspark')[0]).toBe('fail');
     expect(verdict('custom-9x12in', 'kdp')[0]).toBe('fail');

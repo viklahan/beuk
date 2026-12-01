@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -7274,3 +7274,101 @@ How the drafts were made:
 - **mr** मराठी: `EPUBCheck {ver} ला {f} गंभीर त्रुटी आणि {e} त्रुटी आढळल्या.`
 - **ja** 日本語: `EPUBCheck {ver} が致命的エラー {f} 件、エラー {e} 件を見つけました。`
 - **zh-Hans** 简体中文: `EPUBCheck {ver} 发现 {f} 个致命错误和 {e} 个错误。`
+
+## 20. KDP's custom paperback trims (3 keys, 2026-11-30)
+
+The six standard trims KDP publishes no page range for but takes as custom paperback sizes (4.25 × 7, 5 × 7, A5,
+7 × 9, 6.63 × 10.25 and 8 × 8 in; KDP help G201834180), V's approval 2026-11-30; `client/index.html` `BEUK:kdpcustom`.
+The three keys are new: no existing key's English changed, so no existing translation went stale. They sit in
+`client/index.html` `UI_STRINGS`: the `BEUK:kdpcustom strings` block (`KDPCUSTOM_STRINGS`, English and the 12 packs beside
+it, right after the `BEUK:customtrim strings` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after
+`ruler.hint`. **English is Claude's, for V to confirm in the PR. All 14 other languages below are UNSIGNED drafts written
+by Claude by hand: not approved, not read by a native speaker.** No translation service or API was called. This section is numbered 20, after main's section 18 (the indent ruler) and section 19 (the EPUBCheck fail line).
+
+What each one is:
+
+- `store.c.trim.okCustomAny`: the store check's Trim size row when a size is not one of the store's standard trims but sits inside its custom-trim range, and that range is the same for every paper (KDP paperback, 4–8.5 × 6–11.69 in). IngramSpark's ranges differ by paper, so its verdict keeps `store.c.trim.okCustom` ("for this paper"). `{trim}` is the trim's label, `{store}` the store's name, `{range}` the range in inches.
+- `preflight.kdpCustomNote`: the print preflight's facts line, for a standard trim KDP has no page range for but takes as a custom paperback size (the six above). Before, those six showed `preflight.kdpTrimNote` ("KDP doesn't print this trim — IngramSpark does."), which was no longer true of KDP, and for 7 × 9 in not of IngramSpark's standard list either.
+- `preflight.noStoreTrimNote`: the same line for 10 × 8 in, which is in neither store's trim list nor inside either store's custom range (both stop at 8.5 in wide). `preflight.kdpTrimNote` stays, unchanged, for 11 × 8.5 in (IngramSpark lists it, premium colour only).
+
+How the drafts were made:
+
+- Placeholders (`{trim}`, `{store}`, `{range}`) byte for byte, each once.
+- `store.c.trim.okCustomAny` is each pack's own `store.c.trim.okCustom` with "for this paper" replaced by "the same for
+  every paper", in that pack's words for paper and custom trim.
+- The trim word in the two preflight lines is each pack's `preflight.kdpTrimNote` word (corte, format, Format, taglio,
+  formaat, формат, kesim, مقاس, 仕上がり, 开本, ट्रिम); "paperback" is each pack's `store.bind.paperback`.
+
+Points worth a look:
+
+- **ja** puts "the same for every paper" inside the brackets with the range (`（{range}、どの用紙でも同じ）`), which
+  reads more naturally there than a separate clause.
+- **mr** treats ट्रिम as feminine, as its `store.c.trim.okCustom` does.
+
+Changed English-only notes (no key, no translation; for V to decide): the trim grid's note under each trim button is
+`TRIM_SIZES[].note` in `client/index.html`, written into the grid as it stands. Trim notes have always been English
+only: no note has a string key or a translation in any language, and no commit on this file has ever added
+one (`git log -S'"trim.note.'`). This branch changes seven of them, and per the
+review's ruling (2026-11-30) they are not translated now. Before → after:
+
+- `4.25x7`: `Mass-market paperback · IngramSpark` → `Mass-market paperback · IngramSpark · KDP paperback as a custom size`
+- `5x7`: `Small trade · IngramSpark` → `Small trade · IngramSpark · KDP paperback as a custom size`
+- `5.83x8.27`: `A5 — the European trade standard · IngramSpark` → `A5 — the European trade standard · IngramSpark · KDP paperback as a custom size`
+- `7x9`: `Workbooks & journals · IngramSpark` → `Workbooks & journals · a custom size at IngramSpark and KDP (paperback)`
+- `6.63x10.25`: `Graphic novels & comics · IngramSpark` → `Graphic novels & comics · IngramSpark · KDP paperback as a custom size`
+- `8x8`: `Square — children's & photo books · IngramSpark` → `Square — children's & photo books · IngramSpark · KDP paperback as a custom size`
+- `10x8`: `Landscape — photo & children's books · IngramSpark` → `Landscape — photo & children's books · not printed by KDP or IngramSpark`
+
+### `store.c.trim.okCustomAny`
+
+- **en** (source, Claude's): {trim} isn't a standard {store} trim, but it sits inside its custom-trim range, the same for every paper ({range}).
+- **es** Español: `{trim} no es un corte estándar de {store}, pero está dentro de su rango de corte personalizado, el mismo para todos los papeles ({range}).`
+- **fr** Français: `{trim} n’est pas un format standard {store}, mais il entre dans sa plage de formats personnalisés, la même pour tous les papiers ({range}).`
+- **de** Deutsch: `{trim} ist kein Standardformat von {store}, liegt aber innerhalb des Bereichs für Sonderformate, der für jedes Papier gleich ist ({range}).`
+- **it** Italiano: `{trim} non è un formato standard di {store}, ma rientra nel suo intervallo di formati personalizzati, uguale per ogni carta ({range}).`
+- **pt** Português: `{trim} não é um formato padrão da {store}, mas cabe no seu intervalo de formatos personalizados, o mesmo para todos os papéis ({range}).`
+- **nl** Nederlands: `{trim} is geen standaardformaat van {store}, maar valt binnen het bereik voor afwijkende formaten, dat voor elk papier hetzelfde is ({range}).`
+- **pl** Polski: `{trim} nie jest standardowym formatem {store}, ale mieści się w zakresie formatów niestandardowych, takim samym dla każdego papieru ({range}).`
+- **ru** Русский: `{trim} — не стандартный формат {store}, но он входит в диапазон нестандартных форматов, одинаковый для любой бумаги ({range}).`
+- **tr** Türkçe: `{trim} standart bir {store} boyutu değil, ama her kâğıt için aynı olan özel kesim aralığının içinde ({range}).`
+- **ar** العربية: `{trim} ليس مقاسًا قياسيًا لدى {store}، لكنه يقع ضمن نطاق المقاسات المخصّصة، وهو واحد لكل أنواع الورق ({range}).`
+- **hi** हिन्दी: `{trim}, {store} का स्टैंडर्ड ट्रिम नहीं है, पर यह उसकी कस्टम-ट्रिम रेंज ({range}) के अंदर आता है, जो हर कागज़ के लिए एक ही है।`
+- **mr** मराठी: `{trim} ही {store} ची प्रमाणित ट्रिम नाही, पण ती त्याच्या कस्टम-ट्रिम मर्यादेत ({range}) बसते, जी प्रत्येक कागदासाठी सारखीच आहे.`
+- **ja** 日本語: `{trim} は {store} の標準判型ではありませんが、カスタム判型の範囲（{range}、どの用紙でも同じ）に入っています。`
+- **zh-Hans** 简体中文: `{trim} 不是 {store} 的标准开本，但在其自定义开本范围内（{range}，所有纸张相同）。`
+
+### `preflight.kdpCustomNote`
+
+- **en** (source, Claude's): KDP takes this trim as a custom size, for paperbacks only, and publishes no page range for it.
+- **es** Español: `KDP acepta este corte como tamaño personalizado, solo en tapa blanda, y no publica un rango de páginas para él.`
+- **fr** Français: `KDP accepte ce format comme format personnalisé, en broché uniquement, et ne publie pas de plage de pages pour lui.`
+- **de** Deutsch: `KDP nimmt dieses Format als Sonderformat an, nur als Taschenbuch, und nennt dafür keinen Seitenbereich.`
+- **it** Italiano: `KDP accetta questo taglio come formato personalizzato, solo in brossura, e non pubblica un intervallo di pagine per esso.`
+- **pt** Português: `A KDP aceita este corte como formato personalizado, apenas em brochura, e não publica um intervalo de páginas para ele.`
+- **nl** Nederlands: `KDP neemt dit formaat aan als afwijkend formaat, alleen als paperback, en noemt er geen paginabereik voor.`
+- **pl** Polski: `KDP przyjmuje ten format jako format niestandardowy, tylko w oprawie miękkiej, i nie podaje dla niego zakresu stron.`
+- **ru** Русский: `KDP принимает этот формат как нестандартный, только в мягкой обложке, и не публикует для него диапазон страниц.`
+- **tr** Türkçe: `KDP bu kesimi yalnızca karton kapakta özel boyut olarak kabul ediyor ve bunun için bir sayfa aralığı yayımlamıyor.`
+- **ar** العربية: `تقبل KDP هذا المقاس مقاسًا مخصّصًا، للغلاف الورقي فقط، ولا تنشر له نطاقًا لعدد الصفحات.`
+- **hi** हिन्दी: `KDP यह ट्रिम कस्टम साइज़ के रूप में लेता है, सिर्फ़ पेपरबैक के लिए, और इसके लिए कोई पेज-रेंज नहीं बताता।`
+- **mr** मराठी: `KDP ही ट्रिम कस्टम आकार म्हणून घेते, फक्त पेपरबॅकसाठी, आणि तिच्यासाठी पानांची मर्यादा प्रसिद्ध करत नाही.`
+- **ja** 日本語: `KDPはこの仕上がりをカスタムサイズとして受け付けます（ペーパーバックのみ）。ページ数の範囲は公開されていません。`
+- **zh-Hans** 简体中文: `KDP 将此开本作为自定义尺寸接受，仅限平装，且未公布其页数范围。`
+
+### `preflight.noStoreTrimNote`
+
+- **en** (source, Claude's): Neither KDP nor IngramSpark prints this trim, even as a custom size.
+- **es** Español: `Ni KDP ni IngramSpark imprimen este corte, ni siquiera como tamaño personalizado.`
+- **fr** Français: `Ni KDP ni IngramSpark n’impriment ce format, même en format personnalisé.`
+- **de** Deutsch: `Weder KDP noch IngramSpark druckt dieses Format, auch nicht als Sonderformat.`
+- **it** Italiano: `Né KDP né IngramSpark stampano questo taglio, nemmeno come formato personalizzato.`
+- **pt** Português: `Nem a KDP nem a IngramSpark imprimem este corte, nem mesmo como formato personalizado.`
+- **nl** Nederlands: `KDP noch IngramSpark drukt dit formaat, ook niet als afwijkend formaat.`
+- **pl** Polski: `Ani KDP, ani IngramSpark nie drukuje tego formatu, nawet jako formatu niestandardowego.`
+- **ru** Русский: `Ни KDP, ни IngramSpark не печатают этот формат, даже как нестандартный.`
+- **tr** Türkçe: `Ne KDP ne de IngramSpark bu kesimi basıyor, özel boyut olarak bile.`
+- **ar** العربية: `لا تطبع KDP ولا IngramSpark هذا المقاس، ولا حتى مقاسًا مخصّصًا.`
+- **hi** हिन्दी: `न KDP यह ट्रिम छापता है, न IngramSpark — कस्टम साइज़ के रूप में भी नहीं।`
+- **mr** मराठी: `KDP किंवा IngramSpark दोघेही ही ट्रिम छापत नाहीत — कस्टम आकार म्हणूनही नाही.`
+- **ja** 日本語: `KDPもIngramSparkも、この仕上がりはカスタムサイズとしても印刷しません。`
+- **zh-Hans** 简体中文: `KDP 和 IngramSpark 都不印这个开本，即使作为自定义尺寸也不印。`

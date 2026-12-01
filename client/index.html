@@ -9037,6 +9037,30 @@
       };
       Object.keys(CUSTOMTRIM_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], CUSTOMTRIM_STRINGS[code]); });
       /* ==== /BEUK:customtrim strings ==== */
+      /* ==== BEUK:kdpcustom strings ==== — the six standard trims KDP takes as custom paperback sizes (4.25 × 7, 5 × 7,
+         A5, 7 × 9, 6.63 × 10.25 and 8 × 8 in, since KDP's custom range: G201834180), 2026-11-30: the store check's KDP
+         verdict for a size inside a custom range that is the same for every paper (store.c.trim.okCustomAny), and the
+         print preflight's line for a trim KDP has no page range for (preflight.kdpCustomNote: KDP takes it as a custom
+         paperback size; preflight.noStoreTrimNote: neither store prints it, 10 × 8 in). English and the 12 packs beside
+         it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off:
+         docs/strings-pending-signoff.md, section "KDP's custom paperback trims". */
+      const KDPCUSTOM_STRINGS = {
+        "en": { "store.c.trim.okCustomAny": "{trim} isn't a standard {store} trim, but it sits inside its custom-trim range, the same for every paper ({range}).", "preflight.kdpCustomNote": "KDP takes this trim as a custom size, for paperbacks only, and publishes no page range for it.", "preflight.noStoreTrimNote": "Neither KDP nor IngramSpark prints this trim, even as a custom size." },
+        "es": { "store.c.trim.okCustomAny": "{trim} no es un corte estándar de {store}, pero está dentro de su rango de corte personalizado, el mismo para todos los papeles ({range}).", "preflight.kdpCustomNote": "KDP acepta este corte como tamaño personalizado, solo en tapa blanda, y no publica un rango de páginas para él.", "preflight.noStoreTrimNote": "Ni KDP ni IngramSpark imprimen este corte, ni siquiera como tamaño personalizado." },
+        "fr": { "store.c.trim.okCustomAny": "{trim} n’est pas un format standard {store}, mais il entre dans sa plage de formats personnalisés, la même pour tous les papiers ({range}).", "preflight.kdpCustomNote": "KDP accepte ce format comme format personnalisé, en broché uniquement, et ne publie pas de plage de pages pour lui.", "preflight.noStoreTrimNote": "Ni KDP ni IngramSpark n’impriment ce format, même en format personnalisé." },
+        "de": { "store.c.trim.okCustomAny": "{trim} ist kein Standardformat von {store}, liegt aber innerhalb des Bereichs für Sonderformate, der für jedes Papier gleich ist ({range}).", "preflight.kdpCustomNote": "KDP nimmt dieses Format als Sonderformat an, nur als Taschenbuch, und nennt dafür keinen Seitenbereich.", "preflight.noStoreTrimNote": "Weder KDP noch IngramSpark druckt dieses Format, auch nicht als Sonderformat." },
+        "it": { "store.c.trim.okCustomAny": "{trim} non è un formato standard di {store}, ma rientra nel suo intervallo di formati personalizzati, uguale per ogni carta ({range}).", "preflight.kdpCustomNote": "KDP accetta questo taglio come formato personalizzato, solo in brossura, e non pubblica un intervallo di pagine per esso.", "preflight.noStoreTrimNote": "Né KDP né IngramSpark stampano questo taglio, nemmeno come formato personalizzato." },
+        "pt": { "store.c.trim.okCustomAny": "{trim} não é um formato padrão da {store}, mas cabe no seu intervalo de formatos personalizados, o mesmo para todos os papéis ({range}).", "preflight.kdpCustomNote": "A KDP aceita este corte como formato personalizado, apenas em brochura, e não publica um intervalo de páginas para ele.", "preflight.noStoreTrimNote": "Nem a KDP nem a IngramSpark imprimem este corte, nem mesmo como formato personalizado." },
+        "nl": { "store.c.trim.okCustomAny": "{trim} is geen standaardformaat van {store}, maar valt binnen het bereik voor afwijkende formaten, dat voor elk papier hetzelfde is ({range}).", "preflight.kdpCustomNote": "KDP neemt dit formaat aan als afwijkend formaat, alleen als paperback, en noemt er geen paginabereik voor.", "preflight.noStoreTrimNote": "KDP noch IngramSpark drukt dit formaat, ook niet als afwijkend formaat." },
+        "pl": { "store.c.trim.okCustomAny": "{trim} nie jest standardowym formatem {store}, ale mieści się w zakresie formatów niestandardowych, takim samym dla każdego papieru ({range}).", "preflight.kdpCustomNote": "KDP przyjmuje ten format jako format niestandardowy, tylko w oprawie miękkiej, i nie podaje dla niego zakresu stron.", "preflight.noStoreTrimNote": "Ani KDP, ani IngramSpark nie drukuje tego formatu, nawet jako formatu niestandardowego." },
+        "ru": { "store.c.trim.okCustomAny": "{trim} — не стандартный формат {store}, но он входит в диапазон нестандартных форматов, одинаковый для любой бумаги ({range}).", "preflight.kdpCustomNote": "KDP принимает этот формат как нестандартный, только в мягкой обложке, и не публикует для него диапазон страниц.", "preflight.noStoreTrimNote": "Ни KDP, ни IngramSpark не печатают этот формат, даже как нестандартный." },
+        "tr": { "store.c.trim.okCustomAny": "{trim} standart bir {store} boyutu değil, ama her kâğıt için aynı olan özel kesim aralığının içinde ({range}).", "preflight.kdpCustomNote": "KDP bu kesimi yalnızca karton kapakta özel boyut olarak kabul ediyor ve bunun için bir sayfa aralığı yayımlamıyor.", "preflight.noStoreTrimNote": "Ne KDP ne de IngramSpark bu kesimi basıyor, özel boyut olarak bile." },
+        "ar": { "store.c.trim.okCustomAny": "{trim} ليس مقاسًا قياسيًا لدى {store}، لكنه يقع ضمن نطاق المقاسات المخصّصة، وهو واحد لكل أنواع الورق ({range}).", "preflight.kdpCustomNote": "تقبل KDP هذا المقاس مقاسًا مخصّصًا، للغلاف الورقي فقط، ولا تنشر له نطاقًا لعدد الصفحات.", "preflight.noStoreTrimNote": "لا تطبع KDP ولا IngramSpark هذا المقاس، ولا حتى مقاسًا مخصّصًا." },
+        "ja": { "store.c.trim.okCustomAny": "{trim} は {store} の標準判型ではありませんが、カスタム判型の範囲（{range}、どの用紙でも同じ）に入っています。", "preflight.kdpCustomNote": "KDPはこの仕上がりをカスタムサイズとして受け付けます（ペーパーバックのみ）。ページ数の範囲は公開されていません。", "preflight.noStoreTrimNote": "KDPもIngramSparkも、この仕上がりはカスタムサイズとしても印刷しません。" },
+        "zh-Hans": { "store.c.trim.okCustomAny": "{trim} 不是 {store} 的标准开本，但在其自定义开本范围内（{range}，所有纸张相同）。", "preflight.kdpCustomNote": "KDP 将此开本作为自定义尺寸接受，仅限平装，且未公布其页数范围。", "preflight.noStoreTrimNote": "KDP 和 IngramSpark 都不印这个开本，即使作为自定义尺寸也不印。" }
+      };
+      Object.keys(KDPCUSTOM_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], KDPCUSTOM_STRINGS[code]); });
+      /* ==== /BEUK:kdpcustom strings ==== */
       /* ==== BEUK:importbusy strings ==== — the overlay over the page while the Import button's import runs (handleImportFile,
          BEUK:importbusy): its title, the bar's name for a screen reader, Cancel and why Cancel is off while the book is
          written, the toast after a Cancel, and each stage's name (impbusy.pages counts a PDF's pages read of the whole).
@@ -30506,8 +30530,8 @@
             const unbar = (xml) => xml.replace(//g, "|");
             const line = (r, inh) => unbar(r.filter(Boolean).map((c) => cx.runs(c, inh)).join(cx.run(" | ")));
             return (tb.pre.length ? cx.blocks(tb.pre.join("\n\n")) : [])
-              .concat(tb.caption ? [cx.para("Normal", unbar(cx.runs(tb.caption)))] : [])
-              .concat(tb.rows.filter((r) => r.some(Boolean)).map((r) => cx.para("Normal", line(r, r === tb.header ? { b: true } : undefined))))
+              .concat(tb.caption ? [cx.para("Normal", unbar(cx.runs(tb.caption)), cx.setApart)] : []) /* BEUK:wordparas — cx.setApart: a row is no paragraph of prose, never indented */
+              .concat(tb.rows.filter((r) => r.some(Boolean)).map((r) => cx.para("Normal", line(r, r === tb.header ? { b: true } : undefined), cx.setApart)))
               .concat(tb.after.trim() ? cx.blocks(tb.after) : []);
           }
         }
@@ -46957,6 +46981,8 @@
         /* BEUK:layout — margin notes, sideways and upside-down blocks */
         "p[style-name='Margin Note'] => p:fresh", "p[style-name='Sideways'] => p:fresh", "p[style-name='Upside Down'] => p:fresh",
         "p[style-name='Hanging'] => p:fresh", "p[style-name='Columns'] => p:fresh", "p[style-name='Columns Hanging'] => p:fresh",
+        /* BEUK:wordparas — the flush opening paragraph of an indented book's Word export (Pandoc's style of that name too) */
+        "p[style-name='First Paragraph'] => p:fresh",
         /* BEUK:headdepths — Word's Heading 7, 8 and 9: the converter knows Heading 1 to 6 and set these as plain paragraphs.
            Each is a heading, handed on as an h6 that says its own level (irDocxHtmlToText reads the class). */
         "p[style-name='heading 7'] => h6.ir-level-7:fresh", "p[style-name='heading 8'] => h6.ir-level-8:fresh", "p[style-name='heading 9'] => h6.ir-level-9:fresh"] };
@@ -55235,32 +55261,47 @@
          KDP / IngramSpark common set, grouped the way the printers
          group them; `kdp` carries KDP's own published paperback page
          range for the trim (black ink, white paper) and is null
-         where KDP does not print the size — IngramSpark does. */
+         where KDP publishes none. The range is the one the store
+         check reads (STORE_RULES.kdp, paperback, bw_white: KDP help
+         GVBQ3CMEQW3W2VL6): 24–828 for most trims, 24–800 for
+         8.25 × 6 and 8.25 × 8.25, 24–590 for 8.5 × 8.5 and
+         8.5 × 11, 24–780 for A4 (BEUK:kdpcustom, 2026-11-30: every
+         trim said 24–828 before). BEUK:kdpcustom: of
+         those eight, the six inside KDP's paperback custom range
+         (4–8.5 × 6–11.69 in, G201834180) are KDP custom sizes,
+         paperback only; each note names what each store does with
+         its size, as the store check (STORE_RULES) reads it:
+         IngramSpark's trim size matrix lists 4.25 × 7, 5 × 7, A5,
+         6.625 × 10.25, 8 × 8 and 11 × 8.5 (that one on premium
+         colour only); 7 × 9 is not in it (inside its custom-trim
+         range for white and groundwood paper); 10 × 8 is in neither
+         store's list nor inside either custom range (both stop at
+         8.5 in wide). */
       const TRIM_GROUPS = ["pocket", "trade", "large", "square"];
       const TRIM_SIZES = [
-        { id: "4.25x7", label: "4.25 × 7 in", w: 4.25, h: 7, group: "pocket", note: "Mass-market paperback · IngramSpark", kdp: null },
-        { id: "5x7", label: "5 × 7 in", w: 5, h: 7, group: "pocket", note: "Small trade · IngramSpark", kdp: null },
+        { id: "4.25x7", label: "4.25 × 7 in", w: 4.25, h: 7, group: "pocket", note: "Mass-market paperback · IngramSpark · KDP paperback as a custom size", kdp: null },
+        { id: "5x7", label: "5 × 7 in", w: 5, h: 7, group: "pocket", note: "Small trade · IngramSpark · KDP paperback as a custom size", kdp: null },
         { id: "5x8", label: "5 × 8 in", w: 5, h: 8, group: "pocket", note: "Mass-market fiction", kdp: { min: 24, max: 828 } },
         { id: "5.06x7.81", label: "5.06 × 7.81 in", w: 5.06, h: 7.81, group: "pocket", note: "KDP mass-market", kdp: { min: 24, max: 828 } },
         { id: "5.25x8", label: "5.25 × 8 in", w: 5.25, h: 8, group: "trade", note: "Trade paperback", kdp: { min: 24, max: 828 } },
         { id: "5.5x8.5", label: "5.5 × 8.5 in", w: 5.5, h: 8.5, group: "trade", note: "Trade paperback · digest", kdp: { min: 24, max: 828 } },
-        { id: "5.83x8.27", label: "5.83 × 8.27 in", w: 5.83, h: 8.27, group: "trade", note: "A5 — the European trade standard · IngramSpark", kdp: null },
+        { id: "5.83x8.27", label: "5.83 × 8.27 in", w: 5.83, h: 8.27, group: "trade", note: "A5 — the European trade standard · IngramSpark · KDP paperback as a custom size", kdp: null },
         { id: "6x9", label: "6 × 9 in", w: 6, h: 9, group: "trade", note: "Standard trade — fiction & nonfiction", kdp: { min: 24, max: 828 } },
         { id: "6.14x9.21", label: "6.14 × 9.21 in", w: 6.14, h: 9.21, group: "trade", note: "Royal — a hardback's proportions", kdp: { min: 24, max: 828 } },
         { id: "6.69x9.61", label: "6.69 × 9.61 in", w: 6.69, h: 9.61, group: "trade", note: "Large trade paperback", kdp: { min: 24, max: 828 } },
         { id: "7x10", label: "7 × 10 in", w: 7, h: 10, group: "large", note: "Workbooks & illustrated books", kdp: { min: 24, max: 828 } },
         { id: "7.44x9.69", label: "7.44 × 9.69 in", w: 7.44, h: 9.69, group: "large", note: "Trade octavo", kdp: { min: 24, max: 828 } },
         { id: "7.5x9.25", label: "7.5 × 9.25 in", w: 7.5, h: 9.25, group: "large", note: "Large trade & workbooks", kdp: { min: 24, max: 828 } },
-        { id: "7x9", label: "7 × 9 in", w: 7, h: 9, group: "large", note: "Workbooks & journals · IngramSpark", kdp: null },
-        { id: "6.63x10.25", label: "6.63 × 10.25 in", w: 6.63, h: 10.25, group: "large", note: "Graphic novels & comics · IngramSpark", kdp: null },
+        { id: "7x9", label: "7 × 9 in", w: 7, h: 9, group: "large", note: "Workbooks & journals · a custom size at IngramSpark and KDP (paperback)", kdp: null },
+        { id: "6.63x10.25", label: "6.63 × 10.25 in", w: 6.63, h: 10.25, group: "large", note: "Graphic novels & comics · IngramSpark · KDP paperback as a custom size", kdp: null },
         { id: "8x10", label: "8 × 10 in", w: 8, h: 10, group: "large", note: "Illustrated books & workbooks", kdp: { min: 24, max: 828 } },
-        { id: "8.27x11.69", label: "8.27 × 11.69 in", w: 8.27, h: 11.69, group: "large", note: "A4 — manuals & textbooks", kdp: { min: 24, max: 828 } },
-        { id: "8.5x11", label: "8.5 × 11 in", w: 8.5, h: 11, group: "large", note: "US Letter — manuals & textbooks", kdp: { min: 24, max: 828 } },
-        { id: "8x8", label: "8 × 8 in", w: 8, h: 8, group: "square", note: "Square — children's & photo books · IngramSpark", kdp: null },
-        { id: "8.25x8.25", label: "8.25 × 8.25 in", w: 8.25, h: 8.25, group: "square", note: "Square — children's & photo books", kdp: { min: 24, max: 828 } },
-        { id: "8.5x8.5", label: "8.5 × 8.5 in", w: 8.5, h: 8.5, group: "square", note: "Square — photo & gift books", kdp: { min: 24, max: 828 } },
-        { id: "8.25x6", label: "8.25 × 6 in", w: 8.25, h: 6, group: "square", note: "Landscape — children's & photo books", kdp: { min: 24, max: 828 } },
-        { id: "10x8", label: "10 × 8 in", w: 10, h: 8, group: "square", note: "Landscape — photo & children's books · IngramSpark", kdp: null },
+        { id: "8.27x11.69", label: "8.27 × 11.69 in", w: 8.27, h: 11.69, group: "large", note: "A4 — manuals & textbooks", kdp: { min: 24, max: 780 } },
+        { id: "8.5x11", label: "8.5 × 11 in", w: 8.5, h: 11, group: "large", note: "US Letter — manuals & textbooks", kdp: { min: 24, max: 590 } },
+        { id: "8x8", label: "8 × 8 in", w: 8, h: 8, group: "square", note: "Square — children's & photo books · IngramSpark · KDP paperback as a custom size", kdp: null },
+        { id: "8.25x8.25", label: "8.25 × 8.25 in", w: 8.25, h: 8.25, group: "square", note: "Square — children's & photo books", kdp: { min: 24, max: 800 } },
+        { id: "8.5x8.5", label: "8.5 × 8.5 in", w: 8.5, h: 8.5, group: "square", note: "Square — photo & gift books", kdp: { min: 24, max: 590 } },
+        { id: "8.25x6", label: "8.25 × 6 in", w: 8.25, h: 6, group: "square", note: "Landscape — children's & photo books", kdp: { min: 24, max: 800 } },
+        { id: "10x8", label: "10 × 8 in", w: 10, h: 8, group: "square", note: "Landscape — photo & children's books · not printed by KDP or IngramSpark", kdp: null },
         { id: "11x8.5", label: "11 × 8.5 in", w: 11, h: 8.5, group: "square", note: "Landscape — photo books & portfolios · IngramSpark", kdp: null }
       ];
       const trimSize = (id) => {
@@ -58099,7 +58140,13 @@
       function docxPara(text, style, opts) {
         opts = opts || {};
         const spaceBefore = opts.spaceBefore || opts.before; /* BEUK:documents spaceBefore, back matter before */
-        const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") + (spaceBefore ? '<w:spacing w:before="' + spaceBefore + '"/>' : "") + (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
+        /* BEUK:wordparas — opts.setApart: a line that is not the running prose (a title page's line, a contents entry, a
+           copyright or dedication paragraph, a scene break, an endnote, a table's row) in a book whose Normal is indented
+           with no space after (docxParaLook): set flush, with the 8 pt after it always had. opts.noIndent: a centred or
+           right-set paragraph, flush (an indent would push it off its centre or its edge), its spacing Normal's. */
+        const spaceAfter = opts.setApart ? 160 : 0;
+        const pPr = "<w:pPr>" + (style ? '<w:pStyle w:val="' + style + '"/>' : "") + (spaceBefore || spaceAfter ? "<w:spacing" + (spaceBefore ? ' w:before="' + spaceBefore + '"' : "") + (spaceAfter ? ' w:after="' + spaceAfter + '"' : "") + "/>" : "") +
+          (opts.flush ? '<w:ind w:left="0" w:firstLine="0"/>' : opts.setApart || opts.noIndent ? '<w:ind w:firstLine="0"/>' : "") /* BEUK:poemmode — flush: no inset of the style's, no first-line indent (a centred poem's stanza) */ + (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : "") + "</w:pPr>";
         const runs = opts.rawRuns != null ? opts.rawRuns : docxInlineRuns(String(text == null ? "" : text));
         return "<w:p>" + pPr + runs + "</w:p>";
       }
@@ -58148,14 +58195,27 @@
       /* BEUK:poemmode — `section`: the section the text is of, when the caller has one. A poem chapter's running
          text is written as Verse paragraphs (a stanza each, a real line break after each line), as a verse block
          is; without a section, or for prose, the text is read exactly as it always was. */
-      function docxContentParas(raw, section) {
+      /* BEUK:wordparas — `book`: the Word book export's paragraph look for this section when the book is set "indent"
+         (buildDocxDocumentXml; null for a "block" book, the submission manuscript and every other caller, whose
+         paragraphs are written exactly as they always were). The running text then follows buildBookCss: Normal is
+         indented (its first line, by the theme's depth), and a paragraph the stylesheet sets flush is Word's First
+         Paragraph: the section's first paragraph of prose when it is a body section other than a Part (p.first), and a
+         paragraph straight after a block quote, a scene break, a "# " or "## " heading (h2, h3) or a fenced block other
+         than a margin note (".verse + p", ".letter + p" and the rest). A paragraph after a list, a picture, a deeper
+         heading or a margin note stays indented, as the book sets it. book.flat (a copyright or dedication page, whose
+         paragraphs the book sets flush): each set apart (docxPara's setApart). Inside a fenced block the kind's own
+         style sets its paragraphs, as it did; a centred or right-set Normal paragraph there is flush. */
+      function docxContentParas(raw, section, book) {
         const poem = poemAlignOf(section);
         const text = structureText(raw || "", !!poem); /* BEUK:asgiven — the characters as stored: no surface tidies */
         if (!text) return [];
         const out = [];
+        /* the running text's state (BEUK:wordparas): the opening paragraph still to come, the last block one a paragraph after it is set flush */
+        const flow = book ? { first: !!book.first, after: false } : null;
         /* opts.align: a centre/right container's alignment, carried
            onto every paragraph it encloses as Word's own w:jc. */
-        const emitBlock = (block, opts, into) => {
+        /* top: the running text's flow, when the block is the section's own and not a fenced block's (BEUK:wordparas) */
+        const emitBlock = (block, opts, into, top) => {
           const al = opts && opts.align ? { align: opts.align } : {};
           if (NOTE_DEF_RE.test(block)) return; /* definitions ship in the Endnotes section */
           const tok = parseImageLine(block);
@@ -58163,22 +58223,30 @@
             into.push(docxPara("[Image: " + (tok.alt || "untitled") + "]", "Caption", { align: "center" }));
             /* The writer's caption: a Caption paragraph under the picture's place. */
             if (tok.caption) into.push(docxPara(tok.caption, "Caption", { align: "center" }));
+            if (top) top.after = false;
             return;
           }
-          if (/^(\*\*\*|❦|⁂)$/.test(block)) { into.push(docxPara("", "Normal", { align: "center", rawRuns: docxRun("* * *", {}) })); return; }
+          if (/^(\*\*\*|❦|⁂)$/.test(block)) {
+            /* BEUK:wordparas — in an indented book the paragraphs around it have no space after: the break keeps the 8 pt above and below it that it had */
+            into.push(docxPara("", "Normal", book ? { align: "center", rawRuns: docxRun("* * *", {}), before: 160, setApart: true } : { align: "center", rawRuns: docxRun("* * *", {}) }));
+            if (top) top.after = true;
+            return;
+          }
           const lines = block.split("\n");
           if (lines.every((l) => l.startsWith(">"))) {
             const qa = quoteAttribution(lines);
             into.push(docxPara(quoteBreaksHeld(qa ? lines.slice(0, -1) : lines, !!qa), "Quote", al)); /* BEUK:breaksshown — a marked line of the quotation ends on a Word line break; its other lines run on, as they did */
             /* The attribution: its own paragraph, ranged right under the quote. */
             if (qa) into.push(docxPara(quoteAttributionDash(lines) + " " + qa, "QuoteAttribution", { align: "right" }));
+            if (top) top.after = true;
             return;
           }
           /* BEUK:headdepths — a heading inside a section in Word's own heading style of its depth, under the section's
              Heading 1: "# " Heading 2 and "## " Heading 3, as they were, and "### " to "##### " Heading 4 to Heading 6 */
-          { const hd = /^#{1,5} /.exec(block); if (hd) { into.push(docxPara(block.slice(hd[0].length).trim(), "Heading" + hd[0].length, al)); return; } }
+          { const hd = /^#{1,5} /.exec(block); if (hd) { into.push(docxPara(block.slice(hd[0].length).trim(), "Heading" + hd[0].length, al)); if (top) top.after = hd[0].length <= 3; return; } }
           const list = listItemsOf(lines);
           if (list) {
+            if (top) top.after = false;
             /* A list exports as a real Word list: its own numbering
                instance, so a numbered list restarts at its own start. */
             /* BEUK:listmarksgiven — the numbers as stored. Word numbers a list by counting on from its start, so an item whose
@@ -58213,11 +58281,19 @@
             });
             return;
           }
-          into.push(docxPara(paraBreaksHeld(block), (opts && opts.style) || "Normal", al)); /* BEUK:breaksshown — a marked newline a Word line break, a bare one a space */
+          /* BEUK:wordparas — a paragraph of the running text in an indented book: flush where the book sets it flush */
+          let style = (opts && opts.style) || "Normal", po = al;
+          if (book && style === "Normal") {
+            if (book.flat) po = Object.assign({}, al, { setApart: true });
+            else if (al.align) po = Object.assign({}, al, { noIndent: true });
+            else if (top && (top.first || top.after)) style = "FirstParagraph";
+          }
+          if (top) { top.first = false; top.after = false; }
+          into.push(docxPara(paraBreaksHeld(block), style, po)); /* BEUK:breaksshown — a marked newline a Word line break, a bare one a space */
         };
-        const blocksOf = (txt, opts) => {
+        const blocksOf = (txt, opts, top) => {
           const into = [];
-          looseListBlocks(String(txt || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)).forEach((b) => emitBlock(b, opts, into)); /* BEUK:looselists */
+          looseListBlocks(String(txt || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)).forEach((b) => emitBlock(b, opts, into, top)); /* BEUK:looselists */
           return into;
         };
         /* Containers export through their kind's docx(): paragraphs
@@ -58229,14 +58305,19 @@
           run: (s) => docxRun(s, {}),
           lineBreak: "<w:r><w:br/></w:r>",
           para: (style, runsXml, opts) => docxPara("", style, Object.assign({}, opts || {}, { rawRuns: runsXml })),
-          sectionBreak: docxColumnBreak
+          sectionBreak: docxColumnBreak,
+          /* BEUK:wordparas — a Normal line that is not running prose (a table's row), in an indented book: set apart */
+          setApart: book ? { setApart: true } : null
         };
         parseContainers(text).forEach((seg) => {
           const k = containerKind(seg.kind);
-          if (!k && poem) { CONTAINER_KINDS.verse.docx(poemSeg(seg, poem), cx).forEach((p) => { if (p) out.push(p); }); return; } /* BEUK:poemmode */
-          if (!k || !k.docx) { blocksOf(seg.text).forEach((p) => out.push(p)); return; }
+          if (!k && poem) { CONTAINER_KINDS.verse.docx(poemSeg(seg, poem), cx).forEach((p) => { if (p) out.push(p); }); if (flow) flow.after = true; return; } /* BEUK:poemmode */
+          if (!k || !k.docx) { blocksOf(seg.text, undefined, flow).forEach((p) => out.push(p)); return; }
           const res = k.docx(seg, cx);
-          (Array.isArray(res) ? res : [res]).forEach((p) => { if (p) out.push(p); });
+          let n = 0;
+          (Array.isArray(res) ? res : [res]).forEach((p) => { if (p) { out.push(p); n++; } });
+          /* the paragraph after a fenced block opens flush, as the book's ".verse + p" and its kin set it; after a margin note it does not */
+          if (flow && n) flow.after = k !== CONTAINER_KINDS.margin;
         });
         return out;
       }
@@ -58244,10 +58325,16 @@
         const m = state.meta;
         const parts = [];
         docxHadColumns = false;
+        /* BEUK:wordparas — the book's paragraph look (docxParaLook). In an indented book every Normal line that is not
+           running prose is set apart (flush, the space after it had: ap), and each section's text is read with its
+           look (lookOf: docxContentParas' `book`); a "block" book's document is written exactly as it was. */
+        const indented = docxParaLook().indent;
+        const ap = indented ? { setApart: true } : {};
+        const lookOf = (s) => (indented ? { first: s.kind === "body" && s.type !== "part", flat: s.type === "copyright" || s.type === "dedication" } : null);
         parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
         if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
-        if (m.author) parts.push(docxPara(m.author, "Normal", { align: "center" }));
-        if (m.publisher) parts.push(docxPara(m.publisher, "Normal", { align: "center" }));
+        if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
+        if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
         const notes = [];
         let firstSection = true;
         state.sections.filter(inBook).forEach((s) => {
@@ -58261,41 +58348,70 @@
             parts.push(docxPara("Copyright", "Heading1"));
             /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
                sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
-            if (String(s.content || "").trim()) docxContentParas(shown, s).forEach((p) => parts.push(p));
-            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal"))); /* BEUK:rights */
+            if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s)).forEach((p) => parts.push(p));
+            else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", ap))); /* BEUK:rights */
             return;
           }
           if (s.type === "toc") {
             parts.push(docxPara(tocHeadingOf(s), "Heading1"));
             state.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal")));
+              .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", ap)));
             return;
           }
           /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
           const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
             : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
           parts.push(docxPara(heading, "Heading1"));
-          if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", { align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }));
-          docxContentParas(shown, s).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
+          if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
+          docxContentParas(shown, s, lookOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
         });
         if (notes.length) {
           parts.push(docxPageBreak());
           parts.push(docxPara("Endnotes", "Heading1"));
-          notes.forEach((nt) => parts.push(docxPara("", "Normal", { rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text) })));
+          notes.forEach((nt) => parts.push(docxPara("", "Normal", Object.assign({ rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text) }, ap))));
         }
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
           '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\n' +
           parts.join("\n") +
           "\n<w:sectPr>" + (docxHadColumns ? '<w:type w:val="continuous"/>' : "") + DOCX_PAGE_PROPS + "</w:sectPr></w:body></w:document>";
       }
-      function buildDocxStylesXml() {
+      /* ==== BEUK:wordparas ==== The Word export follows the book's paragraph style (V, 2026-11-30): the look
+         buildBookCss gives the EPUB and print, from the theme's paraMode and indentDepth. "indent": no space between
+         paragraphs and a first-line indent of indentDepth; any other mode is "block", as buildBookCss reads it: no
+         indent and 0.85em after each paragraph. Word's body is 12 pt (Normal's w:sz 24, in half-points), so an em is
+         240 twips, and a rem too (the document's root is that same body); a pt is 20 twips, a CSS px three quarters of
+         a point (15); a % is of the measure, as text-indent's is (the 12240-twip page less its two 1440 margins: 9360).
+         A depth CSS would drop (a number with no unit, or no length at all) indents nothing, as the stylesheet then
+         does; no depth at all is buildBookCss's 1.5em. */
+      function docxParaLook() {
+        const t = state.theme || {};
+        if (t.paraMode !== "indent") return { indent: false, firstLine: 0, after: Math.round(0.85 * 240) };
+        const m = /^\s*(\d*\.?\d+)\s*(em|rem|pt|px|%)?\s*$/i.exec(String(t.indentDepth || "1.5em"));
+        const per = { em: 240, rem: 240, pt: 20, px: 15, "%": 93.6 };
+        return { indent: true, firstLine: m && m[2] ? Math.round(parseFloat(m[1]) * per[m[2].toLowerCase()]) : 0, after: 0 };
+      }
+      /* The look Word's export had for every book before BEUK:wordparas (Normal: 8 pt after, no indent). The ACX
+         narrator scripts keep it: their package is the Word export's with its document swapped (acxDocxFiles), and a
+         script is no typeset book (a centred "[PAUSE — scene break]" line stays on its centre). */
+      const DOCX_PLAIN_LOOK = { indent: false, firstLine: 0, after: 160 };
+      /* ==== /BEUK:wordparas ==== */
+      /* look: the paragraph look to write (docxParaLook's shape); the book's own when none is given */
+      function buildDocxStylesXml(look) {
         const bodyF = state.theme.bodyFont || "Georgia", headF = state.theme.headFont || "Georgia";
+        /* BEUK:wordparas — an indented book's Normal carries the indent, and every style based on it would take it: each
+           paragraph style that says no first-line indent of its own says 0 (its look as it was); one that hangs its
+           lines keeps its hang */
+        look = look || docxParaLook();
+        const ownIndent = (pPr) => (!look.indent || /w:(?:firstLine|hanging)=/.test(pPr) ? pPr
+          : /<w:ind /.test(pPr) ? pPr.replace(/<w:ind ([^>]*?)\/>/, '<w:ind $1 w:firstLine="0"/>') : pPr.replace(/<w:jc |<w:outlineLvl |<\/w:pPr>/, '<w:ind w:firstLine="0"/>$&'));
         const style = (id, name, based, rPr, pPr) =>
-          '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + (pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
+          '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + ownIndent(pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
         const fonts = (f) => '<w:rFonts w:ascii="' + esc(f) + '" w:hAnsi="' + esc(f) + '" w:cs="' + esc(f) + '"/>';
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
           '<w:docDefaults><w:rPrDefault><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>' +
-          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
+          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="' + look.after + '" w:line="360" w:lineRule="auto"/>' + (look.indent ? '<w:ind w:firstLine="' + look.firstLine + '"/>' : "") + '</w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
+          /* BEUK:wordparas — a paragraph the book sets flush in an indented book (docxContentParas): Normal with no first-line indent */
+          (look.indent ? style("FirstParagraph", "First Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:ind w:firstLine="0"/></w:pPr>') : "") +
           style("Title", "Title", "Normal", fonts(headF) + '<w:b/><w:sz w:val="52"/>', '<w:pPr><w:spacing w:before="480" w:after="240"/></w:pPr>') +
           style("Subtitle", "Subtitle", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="28"/>', '<w:pPr><w:spacing w:after="240"/></w:pPr>') +
           style("Heading1", "heading 1", "Normal", fonts(headF) + '<w:b/><w:sz w:val="32"/>', '<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="200"/><w:outlineLvl w:val="0"/></w:pPr>') +
@@ -58339,7 +58455,8 @@
           style("ColumnsHanging", "Columns Hanging", "Hanging", fonts(bodyF) + '<w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="20" w:line="276" w:lineRule="auto"/><w:ind w:left="360" w:hanging="360"/></w:pPr>') +
           /* A quote's attribution line: ranged right under the Quote, upright. */
           style("QuoteAttribution", "Quote Attribution", "Quote", fonts(bodyF) + '<w:i w:val="0"/><w:sz w:val="22"/>', '<w:pPr><w:ind w:left="720" w:right="720"/><w:spacing w:before="0" w:after="200"/><w:jc w:val="right"/></w:pPr>') +
-          style("ListParagraph", "List Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="80"/><w:ind w:left="720"/></w:pPr>') +
+          /* BEUK:wordparas — in an indented book the list's own hang (its numbering's: left 720, hanging 360) is said here too, so the item never takes Normal's first-line indent */
+          style("ListParagraph", "List Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="80"/><w:ind w:left="720"' + (look.indent ? ' w:hanging="360"' : "") + "/></w:pPr>") +
           /* Word's own character style for a link: blue, underlined. */
           '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:unhideWhenUsed/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>' +
           "</w:styles>";
@@ -58354,14 +58471,15 @@
           links.map((u, i) => '<Relationship Id="rIdLink' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + esc(u) + '" TargetMode="External"/>').join("") +
           "</Relationships>";
       }
-      function buildDocxFiles() {
+      /* look: buildDocxStylesXml's (BEUK:wordparas: the ACX scripts pass DOCX_PLAIN_LOOK); the book's own when none is given */
+      function buildDocxFiles(look) {
         const m = state.meta;
         return [
           { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
           { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
           { path: "word/document.xml", content: (docxNums = [], docxLinks = [], buildDocxDocumentXml()) },
           { path: "word/numbering.xml", content: buildDocxNumberingXml() },
-          { path: "word/styles.xml", content: buildDocxStylesXml() },
+          { path: "word/styles.xml", content: buildDocxStylesXml(look) },
           { path: "word/_rels/document.xml.rels", content: docxDocumentRelsXml() },
           { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
           { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
@@ -59383,7 +59501,7 @@
          (buildDocxFiles) with only word/document.xml swapped. */
       function acxDocxFiles(lines, tpl) {
         const xml = acxDocxXml(lines);
-        return (tpl || buildDocxFiles()).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: xml } : f));
+        return (tpl || buildDocxFiles(DOCX_PLAIN_LOOK)).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: xml } : f)); /* BEUK:wordparas — a script keeps Word's plain look */
       }
       function acxPronLines(plan) {
         const rows = acxGuideRows();
@@ -59444,7 +59562,7 @@
         const fmt = state.audio.format;
         const out = [];
         /* the package skeleton once; only word/document.xml differs per script */
-        const tpl = fmt !== "txt" ? buildDocxFiles().map((f) => (f.path === "word/document.xml" ? { path: f.path, content: "" } : f)) : null;
+        const tpl = fmt !== "txt" ? buildDocxFiles(DOCX_PLAIN_LOOK).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: "" } : f)) : null; /* BEUK:wordparas — a script keeps Word's plain look */
         plan.files.forEach((f) => {
           if (fmt !== "txt") out.push({ path: "DOCX/" + f.name + ".docx", docx: acxDocxFiles(f.lines, tpl) });
           if (fmt !== "docx") out.push({ path: "TXT/" + f.name + ".txt", text: acxFileTxt(f) });
@@ -60703,13 +60821,26 @@
         }
         a11yJumpTo(jump);
       }
+      /* BEUK:kdpcustom — the preflight's line for a trim KDP publishes no page range for (kdp: null), read from the store
+         rules the store check reads, so the two never disagree: the writer's own size points to the store check; a trim
+         inside KDP's paperback custom range is one KDP takes as a custom size (paperback only); one outside it that
+         IngramSpark lists is "KDP doesn't print this trim — IngramSpark does"; one neither store prints, even inside a
+         custom range, says so (10 × 8 in: wider than both stores' 8.5 in). */
+      function trimStoresNoteKey(tr) {
+        if (tr.custom) return "trim.storeNote";
+        const inRange = (cr) => !!cr && tr.w >= cr.w[0] && tr.w <= cr.w[1] && tr.h >= cr.h[0] && tr.h <= cr.h[1];
+        if (inRange(STORE_RULES.kdp.bindings.paperback.custom.bw_white)) return "preflight.kdpCustomNote";
+        const IS = STORE_RULES.ingramspark.bindings;
+        const isPrints = ["paperback", "hardcover"].some((b) => !!storeMatchTrim(IS[b].trims, tr) || Object.keys(IS[b].custom).some((k) => inRange(IS[b].custom[k])));
+        return isPrints ? "preflight.kdpTrimNote" : "preflight.noStoreTrimNote";
+      }
       function runPrintPreflight() {
         const box = $("preflightResults"); if (!box) return;
         const a = auditPrintInterior();
         const f = a.facts;
         const factsLine = esc(t("preflight.checkedLine", { trim: f.trim.label, pages: fmtNum(f.pages), gutter: String(Math.round(f.mg.inside * 1000) / 1000) })) + " " +
           esc(t("preflight.fontsLine", { body: f.bodyFont, head: f.headFont })) +
-          (f.trim.kdp ? "" : " " + esc(f.trim.custom ? t("trim.storeNote") : t("preflight.kdpTrimNote"))) + /* BEUK:customtrim — the writer's own size: the store check says */
+          (f.trim.kdp ? "" : " " + esc(t(trimStoresNoteKey(f.trim)))) + /* BEUK:customtrim — the writer's own size: the store check says; BEUK:kdpcustom — a standard trim KDP has no page range for: what each store does with it */
           (f.largePrint ? " " + esc(t("print.lpTag")) + "." : "");
         if (!a.findings.length) {
           box.innerHTML = '<div class="a11y-clean"><i data-lucide="clipboard-check"></i><span><b>' + esc(t("preflight.clean")) + ".</b> " + esc(t("preflight.cleanSub")) + "<br/>" + factsLine + "<br/>" + esc(t("preflight.pdfxNote")) + "</span></div>";
@@ -60787,7 +60918,10 @@
                  says nothing of hardcover, so hardcover has no custom range (BEUK:customtrim, 2026-11-30). A custom size
                  inside it passes the trim row; its page count stays "not checked" (no page range is published for it). */
               custom: { bw_white: { w: [4, 8.5], h: [6, 11.69] }, bw_cream: { w: [4, 8.5], h: [6, 11.69] }, bw_groundwood: { w: [4, 8.5], h: [6, 11.69] },
-                std_color: { w: [4, 8.5], h: [6, 11.69] }, premium_color: { w: [4, 8.5], h: [6, 11.69] } }
+                std_color: { w: [4, 8.5], h: [6, 11.69] }, premium_color: { w: [4, 8.5], h: [6, 11.69] } },
+              /* BEUK:kdpcustom — the one range for every paper (above), so the verdict says so (store.c.trim.okCustomAny) and
+                 never "for this paper", as IngramSpark's per-paper ranges are said */
+              customAnyPaper: true
             },
             /* GVBQ3CMEQW3W2VL6: hardcover 5.5×8.5, 6×9, 6.14×9.21, 7×10, 8.25×11; 75–550 pages for black ink on white or cream
                and premium colour on white; groundwood and standard colour "not available". */
@@ -61054,7 +61188,7 @@
             row("interior", "trim", true, "nc", t("store.c.trim.name"), t("store.nc.trimMaybeCustom", Object.assign({ range: nearRange(cr) }, P)), t("store.c.trim.fixStandard", P), { kind: "print", label: t("preflight.fixPrint") });
           } else if (inCustom) {
             trimOk = true;
-            row("interior", "trim", true, "pass", t("store.c.trim.name"), t("store.c.trim.okCustom", Object.assign({ range: nearRange(cr) }, P)));
+            row("interior", "trim", true, "pass", t("store.c.trim.name"), t(B.customAnyPaper ? "store.c.trim.okCustomAny" : "store.c.trim.okCustom", Object.assign({ range: nearRange(cr) }, P)));
           } else if (B.custom && !cr) {
             /* A colour paper and a size that isn't standard on it: the custom-trim page names no range for colour papers,
                so this can be neither passed nor failed. */
@@ -83759,7 +83893,7 @@
               applyBookDoc(keepDoc); renderPrintControls();
             }
           } },
-        { id: "store.trim.custom", feature: "print", name: "Store-ready check, your own trim size: 6 × 9 passes on KDP; 5.3 × 7.9 in passes on IngramSpark (its custom-trim range for white paper) and on KDP paperback (its custom trim size, 4–8.5 × 6–11.69 in, G201834180), never on KDP hardcover (no custom range); 148 × 210 mm passes on both (IngramSpark's A5, shown rounded; KDP's custom range); 9 × 12 in fails on both; a custom size on KDP leaves the page count not checked; of the eight trims KDP does not list, the six inside its custom range pass on KDP paperback and the two landscape ones wider than 8.5 in fail",
+        { id: "store.trim.custom", feature: "print", name: "Store-ready check, your own trim size: 6 × 9 passes on KDP; 5.3 × 7.9 in passes on IngramSpark (its custom-trim range for white paper) and on KDP paperback (its custom trim size, 4–8.5 × 6–11.69 in, G201834180), never on KDP hardcover (no custom range); 148 × 210 mm passes on both (IngramSpark's A5, shown rounded; KDP's custom range); 9 × 12 in fails on both; a custom size on KDP leaves the page count not checked; of the eight trims KDP does not list, the six inside its custom range pass on KDP paperback and the two landscape ones wider than 8.5 in fail; KDP's verdict says its range is the same for every paper (BEUK:kdpcustom), and for each of the six the trim grid's note and the print preflight never say KDP does not print it",
           async run() {
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
             const keepServer = storeUi.server;
@@ -83779,7 +83913,7 @@
               r = row("custom-5.3x7.9in", "ingramspark");
               if (!(r.status === "pass" && r.evidence.indexOf("5.3 × 7.9 in") === 0 && r.evidence.indexOf("4–8.5 × 6–11 in") !== -1)) bad.push("5.3 x 7.9 on IngramSpark: " + r.status + " " + r.evidence);
               r = row("custom-5.3x7.9in", "kdp");
-              if (!(r.status === "pass" && r.evidence === t("store.c.trim.okCustom", { trim: "5.3 × 7.9 in", store: "Amazon KDP", range: "4–8.5 × 6–11.69 in" }))) bad.push("5.3 x 7.9 on KDP paperback: " + r.status + " " + r.evidence);
+              if (!(r.status === "pass" && r.evidence === t("store.c.trim.okCustomAny", { trim: "5.3 × 7.9 in", store: "Amazon KDP", range: "4–8.5 × 6–11.69 in" }))) bad.push("5.3 x 7.9 on KDP paperback: " + r.status + " " + r.evidence);
               r = row("custom-5.3x7.9in", "kdp", null, "hardcover");
               if (r.status !== "fail") bad.push("5.3 x 7.9 on KDP hardcover (no custom range): " + r.status + " " + r.evidence);
               r = row("custom-5.3x7.9in", "kdp", "pages");
@@ -83797,6 +83931,21 @@
               const unlisted = TRIM_SIZES.filter((x) => !x.kdp).map((x) => x.id);
               if (unlisted.slice().sort().join() !== Object.keys(want).sort().join()) bad.push("the trims KDP does not list are " + unlisted.join(", "));
               unlisted.forEach((id) => { const k = row(id, "kdp"); if (k.status !== want[id]) bad.push(id + " on KDP paperback: " + k.status + " (want " + want[id] + ")"); });
+              /* BEUK:kdpcustom — the six KDP takes as custom sizes: the grid's note (as renderPrintControls draws it) and the
+                 preflight's line (runPrintPreflight, on its own box) never say KDP does not print them */
+              const noKdp = /KDP doesn['’]t print|KDP does not print|not printed by KDP|Neither KDP/;
+              const pfBox = $("preflightResults"), pfKeep = pfBox ? pfBox.innerHTML : "", pfShown = pfBox ? pfBox.style.display : "";
+              try {
+                Object.keys(want).filter((id) => want[id] === "pass").forEach((id) => {
+                  state.printTrim = id;
+                  renderPrintControls();
+                  const sub = $("trimGrid") && $("trimGrid").querySelector('[data-trim="' + id + '"] .tr-sub');
+                  if (!sub || noKdp.test(sub.textContent) || !/KDP paperback|KDP \(paperback\)/.test(sub.textContent)) bad.push(id + " grid note: " + (sub ? sub.textContent : "none"));
+                  runPrintPreflight();
+                  const pf = pfBox ? pfBox.textContent : "";
+                  if (noKdp.test(pf) || pf.indexOf(t("preflight.kdpCustomNote")) === -1) bad.push(id + " preflight: " + pf.slice(0, 300));
+                });
+              } finally { if (pfBox) { pfBox.innerHTML = pfKeep; pfBox.style.display = pfShown; } }
               return scVerdict(bad.length === 0, bad.length ? bad.join("; ") : seen.join("; "));
             } finally { storeUi.server = keepServer; applyBookDoc(keepDoc); }
           } },
@@ -91102,6 +91251,9 @@
         "ruler.inside": "अंदर का हाशिया (गटर), {v} in",
         "ruler.outside": "बाहर का हाशिया, {v} in",
         "ruler.hint": "वह हाशिया तय करने के लिए रूलर पर कोई हैंडल खींचें, या उसे चुनकर तीर वाली कुंजियाँ इस्तेमाल करें। हाशिये ‘अपने हिसाब से’ पर चले जाते हैं।",
+        "store.c.trim.okCustomAny": "{trim}, {store} का स्टैंडर्ड ट्रिम नहीं है, पर यह उसकी कस्टम-ट्रिम रेंज ({range}) के अंदर आता है, जो हर कागज़ के लिए एक ही है।",
+        "preflight.kdpCustomNote": "KDP यह ट्रिम कस्टम साइज़ के रूप में लेता है, सिर्फ़ पेपरबैक के लिए, और इसके लिए कोई पेज-रेंज नहीं बताता।",
+        "preflight.noStoreTrimNote": "न KDP यह ट्रिम छापता है, न IngramSpark — कस्टम साइज़ के रूप में भी नहीं।",
         "exp.rectoDescRtl": "विषम पेज से शुरुआत (दाएँ से बाएँ पढ़ी जाने वाली किताब में बाएँ हाथ वाला पेज), हार्डबैक किताबों की परंपरा — अगर कोई अध्याय सम पेज पर पड़ता, तो एक खाली पेज जोड़ दिया जाता है।",
         "impbusy.title": "आपकी पांडुलिपि इम्पोर्ट हो रही है",
         "impbusy.bar": "इम्पोर्ट की प्रगति",
@@ -94299,6 +94451,9 @@
         "ruler.inside": "आतील समास (गटर), {v} in",
         "ruler.outside": "बाहेरील समास, {v} in",
         "ruler.hint": "तो समास ठरवण्यासाठी रूलरवरचे हँडल ओढा, किंवा ते निवडून बाण-कळा वापरा. समास ‘स्वतःचे’ वर जातात.",
+        "store.c.trim.okCustomAny": "{trim} ही {store} ची प्रमाणित ट्रिम नाही, पण ती त्याच्या कस्टम-ट्रिम मर्यादेत ({range}) बसते, जी प्रत्येक कागदासाठी सारखीच आहे.",
+        "preflight.kdpCustomNote": "KDP ही ट्रिम कस्टम आकार म्हणून घेते, फक्त पेपरबॅकसाठी, आणि तिच्यासाठी पानांची मर्यादा प्रसिद्ध करत नाही.",
+        "preflight.noStoreTrimNote": "KDP किंवा IngramSpark दोघेही ही ट्रिम छापत नाहीत — कस्टम आकार म्हणूनही नाही.",
         "exp.rectoDescRtl": "विषम पानावर सुरुवात (उजवीकडून डावीकडे वाचायच्या पुस्तकात डाव्या बाजूचे पान), हार्डबॅक पुस्तकांची रूढ पद्धत — एखादे प्रकरण सम पानावर सुरू होणार असेल तर तिथे एक कोरे पान घातले जाते.",
         "impbusy.title": "तुमचे हस्तलिखित इम्पोर्ट होत आहे",
         "impbusy.bar": "इम्पोर्टची प्रगती",
