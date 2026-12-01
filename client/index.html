@@ -78008,31 +78008,6 @@
               } finally { storeUi.kpAttest = keepAtt; }
             });
           } },
-        /* an RGBA PNG with every pixel opaque passes; one see-through pixel fails (the pixels read, not the header) */
-        { id: "store.ebook.png-alpha", feature: "epub", name: "Store-ready eBook: a PNG's transparency is read from its pixels — an RGBA PNG with every pixel opaque is not flagged, one with a see-through pixel is",
-          async run() {
-            /* two real 4 × 4 RGBA PNGs (colour type 6), built here: every pixel alpha 255, and one pixel at alpha 200 */
-            const T = [];
-            for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
-            const crc = (u) => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-            const be = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
-            const chunk = (type, data) => { const td = type.split("").map((ch) => ch.charCodeAt(0)).concat(Array.from(data)); return be(data.length).concat(td, be(crc(td))); };
-            const make = async (seeThrough) => {
-              const raw = [];
-              for (let y = 0; y < 4; y++) { raw.push(0); for (let x = 0; x < 4; x++) raw.push(51, 102, 153, seeThrough && x === 1 && y === 1 ? 200 : 255); }
-              const z = new Uint8Array(await new Response(new Blob([new Uint8Array(raw)]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
-              const bytes = [137, 80, 78, 71, 13, 10, 26, 10].concat(chunk("IHDR", be(4).concat(be(4), [8, 6, 0, 0, 0])), chunk("IDAT", z), chunk("IEND", []));
-              let str = "";
-              bytes.forEach((x) => { str += String.fromCharCode(x); });
-              return btoa(str);
-            };
-            const opaque = await make(false), clear = await make(true);
-            const head = (d) => ebookImageFacts(d, "image/png");
-            const wait = async (d) => { for (let i = 0; i < 100; i++) { const a = ebookPngAlpha(d); if (a.state !== "pending") return a; await new Promise((res) => setTimeout(res, 20)); } return ebookPngAlpha(d); };
-            const a = await wait(opaque), b = await wait(clear);
-            const ok = head(opaque).alpha && a.state === "done" && !a.any && b.state === "done" && b.any;
-            return scVerdict(ok, "opaque RGBA: header allows alpha " + head(opaque).alpha + ", pixels " + a.state + (a.any ? " see-through" : " opaque") + "; one pixel at alpha 200: " + b.state + (b.any ? " see-through" : " opaque"));
-          } },
         { id: "store.ebook.sample-kdp", feature: "epub", name: "Store-ready eBook: on the bundled sample, the KDP report runs every line on the package Beuk builds for KDP; each line is a pass, a fail, a warning, not checked or does not apply (the last three with their reason) and cites a source; the verdict is never “Ready” before the Kindle Previewer tick, and the tick stands for that package",
           run() {
             return storeOnSample(() => {
@@ -84215,6 +84190,34 @@
         return out;
       }
       SELF_CHECKS_ASYNC.push(...msAsyncSelfChecks()); /* BEUK:manuscript */
+      /* BEUK:ebookcheck — an RGBA PNG with every pixel opaque passes; one see-through pixel fails (the pixels read, not the
+         header). Async (the browser decodes the picture), so it sits with the async checks, declared after BEUK:store. */
+      SELF_CHECKS_ASYNC.push(
+        { id: "store.ebook.png-alpha", feature: "epub", name: "Store-ready eBook: a PNG's transparency is read from its pixels — an RGBA PNG with every pixel opaque is not flagged, one with a see-through pixel is",
+          async run() {
+            /* two real 4 × 4 RGBA PNGs (colour type 6), built here: every pixel alpha 255, and one pixel at alpha 200 */
+            const T = [];
+            for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+            const crc = (u) => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+            const be = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+            const chunk = (type, data) => { const td = type.split("").map((ch) => ch.charCodeAt(0)).concat(Array.from(data)); return be(data.length).concat(td, be(crc(td))); };
+            const make = async (seeThrough) => {
+              const raw = [];
+              for (let y = 0; y < 4; y++) { raw.push(0); for (let x = 0; x < 4; x++) raw.push(51, 102, 153, seeThrough && x === 1 && y === 1 ? 200 : 255); }
+              const z = new Uint8Array(await new Response(new Blob([new Uint8Array(raw)]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+              const bytes = [137, 80, 78, 71, 13, 10, 26, 10].concat(chunk("IHDR", be(4).concat(be(4), [8, 6, 0, 0, 0])), chunk("IDAT", z), chunk("IEND", []));
+              let str = "";
+              bytes.forEach((x) => { str += String.fromCharCode(x); });
+              return btoa(str);
+            };
+            const opaque = await make(false), clear = await make(true);
+            const head = (d) => ebookImageFacts(d, "image/png");
+            const wait = async (d) => { for (let i = 0; i < 100; i++) { const a = ebookPngAlpha(d); if (a.state !== "pending") return a; await new Promise((res) => setTimeout(res, 20)); } return ebookPngAlpha(d); };
+            const a = await wait(opaque), b = await wait(clear);
+            const ok = head(opaque).alpha && a.state === "done" && !a.any && b.state === "done" && b.any;
+            return scVerdict(ok, "opaque RGBA: header allows alpha " + head(opaque).alpha + ", pixels " + a.state + (a.any ? " see-through" : " opaque") + "; one pixel at alpha 200: " + b.state + (b.any ? " see-through" : " opaque"));
+          } }
+      );
       /* ==== BEUK:localpics — self-check ==== on a scratch database of its own; the writer's device save is never touched */
       SELF_CHECKS_ASYNC.push({ id: "local.pics", feature: "local",
         name: "The device save names its pictures: every picture and research file is stored once (a picture used twice, once), the record carries names not bytes, a second save writes no picture again, a file no copy names any more is deleted, and the desk comes back byte for byte; messy input is handled, never thrown: base64 with a line break and plain garbage ride inline, a book's own text that looks like a name is left alone, a missing or malformed stored picture is counted and the last-good copy is opened when it is whole, a torn record falls back, an old record with its bytes inline opens as it is, and with the hash worker gone the page hashes the same answer itself",
