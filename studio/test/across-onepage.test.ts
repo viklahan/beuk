@@ -71,10 +71,11 @@ function backdropViews(fit: string, bd: boolean) {
     standalone: String(a.buildStandaloneHtml()),
   };
 }
-/* The values: re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 10/10 (64 runs rewritten), with no script-face name left outside a rewritten run. epubCss and standalone moved; epubPlate, zen and page did not. */
+/* The values: re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 10/10 (64 runs rewritten), with no script-face name left outside a rewritten run. epubCss and standalone moved; epubPlate, zen and page did not.
+   epubCss and standalone re-recorded again on fix/epub-toc-links (af0e490e), which adds one book-CSS line, ".toc-link { color: inherit; text-decoration: none; }" (BEUK:toclinks). Proved to be that line only: a copy of this test that hashed each output after removing that one line (with its newline) matched every value recorded before, 10/10; the line was found exactly once in each epubCss and standalone output and in none of epubPlate, zen and page, and no "toc-link" was left after removing it. */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: '76d82c97c3a5adbc', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: '54a4292197f633aa' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '41a335f1a3e2d6cb', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'b4a1e667247119fa' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'fdac3eed0a620669', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: '69169383691f09d3' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '138c94a250fe8256', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '7dc72ad7f08652af' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {
