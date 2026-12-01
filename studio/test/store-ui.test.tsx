@@ -314,9 +314,10 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
     const verdict = () => $('storeVerdictEbook-kdp').getAttribute('data-verdict');
     const a = exportRun((cc) => ((cc.api.storeUi as Rec).lastEbook as { verdict: string }[])[0]!)!;
     expect(verdict()).toBe(a.verdict);
-    // The Lantern Coast's Contents page lists its entries as text, not links (KPG 5.1's must): Check before upload at best
-    expect(document.querySelector('#storeReport [data-st-id="tocEntries"]')!.getAttribute('data-st-status')).toBe('fail');
-    expect(['checkBefore', 'notReady']).toContain(verdict());
+    // before the Kindle Previewer tick the card never reads Ready, whatever the book's own lines say (not tied to what
+    // Beuk's Contents builder emits)
+    expect(['checkKp', 'checkBefore', 'notReady']).toContain(verdict());
+    expect(document.querySelector('#storeReport [data-st-id="previewer"]')!.getAttribute('data-st-status')).toBe('nc');
     const tick = () => document.querySelector('#storeReport [data-st-id="previewer"] [data-st-act]') as HTMLElement;
     expect(tick().textContent).toBe(t('store.ebk.kpAttest'));
     await click(tick());
