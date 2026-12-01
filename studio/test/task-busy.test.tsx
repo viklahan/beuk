@@ -122,9 +122,12 @@ describe('every heavy task on the boat', { timeout: 120_000 }, () => {
     await boatUp('docx');
     expect($('deskBusyStage').textContent).toBe(t('taskbusy.stage.build'));
     expect(($('btnDeskBusyCancel') as HTMLButtonElement).disabled).toBe(false);
-    // a second heavy task is refused while this one runs, and the writer is told
-    await click($('btnBuildBoxSet'));
-    expect(toasts()).toContain(t('taskbusy.busy'));
+    // a second heavy task (a box set's Add a Book) is refused while this one runs, and the writer is told
+    const input = $('boxSetFileInput') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [backupFile(book('real/reads-you'), 'reads-you.json')], configurable: true });
+    await act(async () => void fireEvent.change(input));
+    await waitFor(() => expect(toasts()).toContain(t('taskbusy.busy')));
+    expect($('boxSetList').querySelectorAll('.bs-row').length).toBe(1);
     await click($('btnDeskBusyCancel'));
     expect($('deskBusy')).toBeNull();
     await waitFor(() => expect(toasts()).toContain(t('taskbusy.cancelled')));
@@ -164,8 +167,11 @@ describe('every heavy task on the boat', { timeout: 120_000 }, () => {
     let open: () => void = () => undefined;
     const gate = new Promise<void>((r) => (open = r));
     const slow = backupFile(book('real/reads-you'), 'reads-you.json');
-    const real = slow.text.bind(slow);
-    Object.defineProperty(slow, 'text', { configurable: true, value: () => gate.then(real) });
+    // the first book's reading waits at the gate (the studio reads a picked file through Blob.prototype.text)
+    const realText = Blob.prototype.text;
+    vi.spyOn(Blob.prototype, 'text').mockImplementation(function (this: Blob) {
+      return this === slow ? gate.then(() => realText.call(this)) : realText.call(this);
+    });
     const input = $('boxSetFileInput') as HTMLInputElement;
     Object.defineProperty(input, 'files', { value: [slow, backupFile(book('real/four-kitchens-book-one'), 'four.json')], configurable: true });
     await act(async () => void fireEvent.change(input));
