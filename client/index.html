@@ -77700,7 +77700,7 @@
                 const spine = {}; const sre = /<itemref\b[^>]*?idref="([^"]+)"/g;
                 while ((m = sre.exec(opf)) !== null) if (byId[m[1]]) spine[byId[m[1]]] = true;
                 const navToc = (scText(files, "OEBPS/nav.xhtml").match(/<nav epub:type="toc"[\s\S]*?<\/nav>/) || [""])[0];
-                const nav = []; const nre = /<a href="([^"]+)">([^<]*)<\/a>/g;
+                const nav = []; const nre = /<a(?: class="toc-link")? href="([^"]+)">([^<]*)<\/a>/g; /* nav entries wear .toc-link since 2026-12-01 */
                 while ((m = nre.exec(navToc)) !== null) nav.push({ target: resolvePkgPath("OEBPS/nav.xhtml", m[1]).path, label: m[2] });
                 const list = (page.match(/<ol class="toc-list">([\s\S]*?)<\/ol>/) || ["", ""])[1];
                 const items = list.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) || [];
