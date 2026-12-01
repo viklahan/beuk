@@ -183,7 +183,7 @@ export const EXTRA_ROOTS = [
   // (buildEpub: POST /api/epub), Markdown and standalone HTML, the package inspector, the structural validator, and the
   // accessibility audit with its conformance stamp
   'initExport', 'renderPlatformPresets', 'refreshExportTree', 'PLATFORM_PRESETS', 'platformPreset', 'platformFilename', 'epubPlan', 'epubFiles', 'buildEpubBlob',
-  'buildEpub', 'buildMarkdown', 'buildStandaloneHtml', 'copyText', 'openInspector', 'selectInspFile', 'highlightCode', 'fileSize',
+  'buildEpub', 'epubTitleFlag', 'bookTitleFlag', 'buildMarkdown', 'buildStandaloneHtml', 'copyText', 'openInspector', 'selectInspFile', 'highlightCode', 'fileSize',
   'runValidation', 'validateEpubPackage', 'validationListHtml', 'BEUK_VALIDATOR_CODES', 'epubManifestPropertyReport', 'epubDetectProps', 'epubApplyManifestProperties',
   'epubLinksOutsideSpine', 'epubTocTarget', 'EPUB_DETECTED_PROPS', 'runA11yCheck', 'auditAccessibility', 'a11yFacts', 'a11yMetaBlock', 'a11yStampConformance',
   'a11ySummaryText', 'a11ySummaryDefault', 'A11Y_CONFORMS_VALUE', 'a11yJumpTo',

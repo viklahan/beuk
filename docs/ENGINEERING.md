@@ -4306,6 +4306,31 @@ repo) on every pull request, on every push to `main`, and by hand
   the result is exactly `known-not-passing.json`; that ledger was written
   from Windows runs, so a Linux difference shows up as a red to explain,
   never as a ledger entry added for green.
+  This job and the e2e jobs run in Playwright's own image,
+  `mcr.microsoft.com/playwright:v1.61.1-resolute`, which holds Chromium's
+  system libraries and the 1.61.1 browsers. So no job runs apt: the
+  Ubuntu mirrors had failed jobs before any test ran, even with apt
+  retries. The image tag must equal the playwright-core version in
+  `.github/actions/browser`; change both together. The image is the
+  `-resolute` (Ubuntu 26.04) one, the same release as the runner host.
+  Its fonts are not the host's: it has no DejaVu. The pages' sans
+  (`--ui`) falls back to WenQuanYi Zen Hei there, against DejaVu Sans on
+  the host, so the same chapter can lay out and print differently (4 A4
+  pages against 5). A layout-dependent check has to hold in both.
+  The job passes `--timing report` (V, 2026-12-01: "CI reports, the
+  Legion gates"). Three checks hold a time budget tuned to the Legion:
+  `bible.editor.perf`, `insights.perf` and `perf.typing.longbook`. Each
+  notes apart whether its budget held and whether the rest held (the
+  page's `scTiming`). With the switch, such a check whose rest held prints
+  `MEASURED (not gated on CI …)` with its times and budgets, and counts
+  neither as a pass nor as a failure. One whose rest failed fails as
+  before. Without the switch (the Legion), nothing changes: the same
+  verdicts, the same output. Only absolute bars count as timing. In
+  `perf.typing.longbook` those are the long book's handler median
+  (≤ 40 ms) and p95 (≤ 150 ms). Its two growth limits stay gated on CI.
+  They compare the long book's medians with the short book's on the same
+  machine, so they measure scaling, not raw speed (ruling 2026-12-01). If
+  they flake on runners, that goes back to V.
 - **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
   all against one production build of the studio (the `studio-build` job,
   passed on as an artifact). Every group is in the matrix; a group red
@@ -4340,7 +4365,9 @@ repo) on every pull request, on every push to `main`, and by hand
   In an interleaved A/B the bar measured 20.6-22.7 ms against main's
   40.0-43.8. It is a plain check, not a p95 line, so
   `BEUK_E2E_P95=report` does not cover it. `lockcopy` gets the DOCX oracle
-  venv; its lock-off comparison still reports NOT RUN without
+  venv. It is built with uv's standalone Python, because setup-python's
+  Python had no working ssl module inside the Playwright container. Its
+  lock-off comparison still reports NOT RUN without
   `LOCKCOPY_BASE`. `studio/e2e/shell.mjs` is not in CI.
 - **Typing latency: CI reports, the Legion gates** (V, 2026-12-01). The
   e2e matrix sets `BEUK_E2E_P95=report`, and only the matrix sets it.

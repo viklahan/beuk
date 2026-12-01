@@ -16,7 +16,13 @@
  * pass mark: each entry is a red, stated. The run fails when a check fails that the ledger does not name, and when a
  * check the ledger names passes (take it out: the ledger must not go stale either).
  *
- *   node tools/page-selfchecks/run.mjs [--out result.json] [--width 1920 --height 1080]
+ *   node tools/page-selfchecks/run.mjs [--out result.json] [--width 1920 --height 1080] [--timing report]
+ *
+ * --timing report (V's ruling 2026-12-01, "CI reports, Legion gates"; only .github/workflows/ci.yml passes it): a
+ * check whose verdict holds a time budget tuned to the Legion notes, apart, whether its budget held and whether the rest
+ * held (the page's scTiming: bible.editor.perf, insights.perf, perf.typing.longbook). With the switch, such a check
+ * whose rest held prints MEASURED (not gated on CI) with its detail (the times and their budgets), and counts neither as
+ * a pass nor as a failure. One whose rest failed fails as before. Without the switch nothing changes.
  *
  * Needs playwright-core: PLAYWRIGHT_CORE=<path to the playwright-core package> (else it is imported by name), and
  * optionally CHROMIUM=<path to a Chromium executable>.
@@ -30,6 +36,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.resolve(here, '..', '..', 'client');
 const arg = (name, fallback) => { const i = process.argv.indexOf('--' + name); return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
 const outPath = arg('out', '');
+const timingReport = arg('timing', '') === 'report';
 const width = Number(arg('width', 1920)), height = Number(arg('height', 1080));
 const ledger = JSON.parse(readFileSync(path.join(here, 'known-not-passing.json'), 'utf8'));
 
@@ -48,7 +55,7 @@ const base = 'http://127.0.0.1:' + server.address().port + '/';
 const pw = await import(process.env.PLAYWRIGHT_CORE ? pathToFileURL(path.join(process.env.PLAYWRIGHT_CORE, 'index.mjs')).href : 'playwright-core');
 const chromium = pw.chromium || pw.default.chromium;
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
-let results = [], error = '', desk = null;
+let results = [], error = '', desk = null, timing = {};
 try {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -66,21 +73,27 @@ try {
   try { asyncRes = await page.evaluate(async () => (await window.runBeukAsyncSelfChecks()).map((r) => ({ id: r.id, feature: r.feature, pass: r.pass, detail: String(r.detail) }))); }
   catch (e) { error = 'the async checks did not finish: ' + String(e && e.message ? e.message : e).slice(0, 300); }
   results = sync.map((r) => pick(r, 'sync')).concat(asyncRes.map((r) => pick(r, 'async')));
+  if (timingReport) timing = await page.evaluate(() => window.BEUK_SELF_CHECK_TIMING || {});
 } catch (e) { error = String(e && e.stack ? e.stack : e).slice(0, 600); }
 await browser.close();
 server.close();
 
-const failing = results.filter((r) => !r.pass);
+/* --timing report: a timing check whose rest held is MEASURED, neither a pass nor a failure (empty without the switch) */
+const measured = timingReport ? results.filter((r) => timing[r.id] && timing[r.id].rest) : [];
+const measuredIds = new Set(measured.map((r) => r.id));
+const judged = results.filter((r) => !measuredIds.has(r.id));
+const failing = judged.filter((r) => !r.pass);
 const known = new Map(ledger.checks.map((c) => [c.id, c]));
 const ran = new Set(results.map((r) => r.id));
 const unexplained = failing.filter((r) => !known.has(r.id));
 /* an entry marked "sometimes" has been seen to pass on one run and not on the next in this harness: it is never a
    reason for the run to fail, either way, and its entry says how often it was seen each way */
-const stale = ledger.checks.filter((c) => !c.sometimes && ran.has(c.id) && !failing.some((r) => r.id === c.id));
+const stale = ledger.checks.filter((c) => !c.sometimes && ran.has(c.id) && !measuredIds.has(c.id) && !failing.some((r) => r.id === c.id));
 const gone = ledger.checks.filter((c) => !ran.has(c.id));
-if (outPath) writeFileSync(outPath, JSON.stringify({ error, desk, window: { width, height }, results }, null, 1));
+if (outPath) writeFileSync(outPath, JSON.stringify({ error, desk, window: { width, height }, results, ...(timingReport ? { timing, measured: [...measuredIds] } : {}) }, null, 1));
 
-console.log('page self-checks: ' + results.length + ' run, ' + (results.length - failing.length) + ' pass, ' + failing.length + ' do not (' + width + 'x' + height + ', sample book on the desk)');
+console.log('page self-checks: ' + results.length + ' run, ' + (judged.length - failing.length) + ' pass, ' + failing.length + ' do not' + (timingReport ? ', ' + measured.length + ' MEASURED (timing not gated: --timing report)' : '') + ' (' + width + 'x' + height + ', sample book on the desk)');
+for (const r of measured) console.log("  MEASURED (not gated on CI: runner speed; the budget is the Legion's): " + r.id + ' — ' + (timing[r.id].within ? 'within its time budget' : 'over its time budget') + ', the rest held :: ' + r.detail.replace(/\s+/g, ' ').slice(0, 600));
 for (const r of failing.filter((x) => known.has(x.id))) console.log('  not passing, in the ledger: ' + r.id + ' — ' + known.get(r.id).why);
 for (const r of unexplained) console.log('  FAILS, NOT IN THE LEDGER: ' + r.id + ' :: ' + r.detail.replace(/\s+/g, ' ').slice(0, 300));
 for (const c of stale) console.log('  PASSES NOW, STILL IN THE LEDGER (take it out): ' + c.id);
