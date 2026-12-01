@@ -54,10 +54,12 @@ describe("1.0's cover self-checks, re-expressed", () => {
         return a.wrapDims(r);
       };
       const white = mk(300, 'white'), cream = mk(300, 'cream'), custom = mk(200, 'custom', 0.003), small = mk(100, 'white', 0.0025, '5x8');
-      expect([close(white.spine, 0.75), close(white.totalW, 13), close(white.totalH, 9.25)]).toEqual([true, true, true]);
-      expect([close(cream.spine, 0.81), close(cream.totalW, 13.06), close(cream.totalH, 9.25)]).toEqual([true, true, true]);
+      const std = mk(300, 'stdColor'), prem = mk(300, 'premiumColor');
+      expect([close(white.spine, 0.6756), close(white.totalW, 12.9256), close(white.totalH, 9.25)]).toEqual([true, true, true]);
+      expect([close(cream.spine, 0.75), close(cream.totalW, 13), close(cream.totalH, 9.25)]).toEqual([true, true, true]);
+      expect([close(std.spine, 0.6756), close(prem.spine, 0.7041)]).toEqual([true, true]);
       expect([close(custom.spine, 0.6), close(custom.totalW, 12.85)]).toEqual([true, true]);
-      expect([close(small.spine, 0.25), close(small.totalW, 10.5), close(small.totalH, 8.25)]).toEqual([true, true, true]);
+      expect([close(small.spine, 0.2252), close(small.totalW, 10.4752), close(small.totalH, 8.25)]).toEqual([true, true, true]);
     });
   });
 
@@ -83,7 +85,7 @@ describe("1.0's cover self-checks, re-expressed", () => {
       const est = a.wrapDims(rs) as unknown as Rec & { spine: number; spineSource: string };
       (rs.wrap as Rec).hcSpine = 0.912;
       const tpl = a.wrapDims(rs) as unknown as Rec & { spine: number; spineSource: string };
-      expect([est.spineSource, close(est.spine, 300 * 0.0027 + 0.1), tpl.spineSource, Math.abs(tpl.spine - 0.912) < 1e-12]).toEqual(['estimate', true, 'template', true]);
+      expect([est.spineSource, close(est.spine, 300 * 0.0025 + 0.1), tpl.spineSource, Math.abs(tpl.spine - 0.912) < 1e-12]).toEqual(['estimate', true, 'template', true]);
       expect(t('covermk.hc.spineSrcEstimate')).toContain('not checked');
       expect([a.hcTrimOffered('case', '6x9'), a.hcTrimOffered('jacket', '6x9'), a.hcTrimOffered('case', '7x10'), a.hcTrimOffered('jacket', '7x10'), a.hcTrimOffered('case', '4.25x7'), a.hcTrimOffered('jacket', '4.25x7'), a.hcTrimOffered('paperback', '4.25x7')])
         .toEqual([true, true, true, false, false, false, true]);

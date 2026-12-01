@@ -26,6 +26,7 @@ import './styles/viewer.css';
 import './generated/local.css';
 import './generated/print.css';
 import './generated/import.css';
+import './generated/progress.css';
 import { BookProvider } from './book/BookProvider';
 import { StatsProvider } from './book/stats';
 import { DialogStackProvider } from './shell/Dialog';

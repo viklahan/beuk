@@ -31,6 +31,7 @@ import { keyOfId } from '@book/editor/index.js';
 import { arrivingRefusal, arrivingWhat } from '../book/notArrived';
 import { desk as pageDesk } from '../environment/page';
 import { activeEditor, activeEditorSectionId } from '../editor/active';
+import { DeskJob, deskBusyBegin, deskBusyStep, type DeskStage } from '../book/deskJob';
 
 /* Step 5 wave 7a (inventory H1-H4): the shelf. 1.0's own cloud code (client/index.html, lifted into its own module by
    scripts/extract-closure.mjs: src/generated/closure-cloud.js) runs here — the transport and its guards, the shelf
@@ -65,7 +66,7 @@ export const cloudUi: {
   ydoc: () => Y.Doc | null;
   /** Open `doc` as a new generation in place of `from` (BookProvider.replaceWith, with its `by`: R32); the new Y.Doc, or
    *  null. */
-  replace: (doc: Rec, from: Y.Doc | null, by: Opener) => Promise<Y.Doc | null>;
+  replace: (doc: Rec, from: Y.Doc | null, by: Opener, job?: DeskJob | null) => Promise<Y.Doc | null>;
   focusEditor: () => void;
   localFailed: () => boolean;
   /** 1.0's cloudConfirm: the studio's calm confirm (src/shell/Dialog.tsx useConfirm). */
@@ -207,8 +208,11 @@ export function deskSerialize(): Rec {
 
 /** 1.0's applyBookDoc on the desk: the shelf's book arrives as a new generation (History first, when 1.0 took a
  *  snapshot of the desk just before). Synchronous as 1.0's: what 1.0 reads next (the title, a save of the book) is the
- *  arriving book's while its generation opens. */
-function applyBookDoc(doc: unknown): boolean {
+ *  arriving book's while its generation opens. BEUK:deskbusy: `opts.busy`, the desk job 1.0's cloudOpenBook began
+ *  (shelfBusyBegin), is held until the new generation is open and drawn (or did not open), so the overlay stays over
+ *  the whole arrival. */
+function applyBookDoc(doc: unknown, opts?: unknown): boolean {
+  const job = isRec(opts) && opts.busy instanceof DeskJob ? opts.busy : null;
   if (!isRec(doc)) {
     headSnap = null; // review M1: a snapshot taken for an arrival that never comes leads no later book
     return false;
@@ -247,6 +251,7 @@ function applyBookDoc(doc: unknown): boolean {
   const by: Opener = deskId !== null && mine.bookId === deskId ? { by: 'auto', follows: deskId } : { by: 'writer' };
   arriving = mine;
   serCache = null;
+  job?.hold();
   void (async () => {
     // review I4: a book another tab of this device is writing is not opened here (its generation would replace that
     // tab's, with writing the shelf has not seen): 1.0's own "could not open" words
@@ -255,10 +260,11 @@ function applyBookDoc(doc: unknown): boolean {
       pageToast.fn(closureT()('toast.bookOpenFail'), 'alert-triangle');
       return null;
     }
-    return cloudUi.replace(book, from, by);
+    return cloudUi.replace(book, from, by, job);
   })()
     .catch(() => null)
     .then((y) => {
+      job?.release();
       if (arriving !== mine) return;
       arriving = null;
       serCache = null;
@@ -850,6 +856,12 @@ export function loadCloud(): Promise<CloudClosure> {
         betaJump: (c: Rec) => void cloudUi.jump(c),
         printReadyUi,
         cloudConfirm: (o: Rec) => cloudUi.confirm(o),
+        // BEUK:deskbusy: one book on its way to the desk at a time, under the studio's overlay (src/book/deskJob.ts) —
+        // 1.0's cloudOpenBook begins the job (null: one is in hand, the click starts nothing), steps it (it throws once
+        // Cancel let it go) and lets go of it; applyBookDoc holds it on to the drawn desk
+        shelfBusyBegin: (title: string) => deskBusyBegin(String(title || ''), 'fetch'),
+        shelfBusyStep: (job: DeskJob, stage: DeskStage, n?: number, total?: number) => deskBusyStep(job, stage, n, total),
+        shelfBusyEnd: (job: DeskJob | null) => job?.release(),
         // the print file storeMakePrintJob uploads: print's own code, on the open book's export state
         buildPrintHtml: () => printRun((pc) => (pc.vars.buildPrintHtml as () => string)()),
         preparePrintPress: () => printRun((pc) => pc.api.preparePrintPress()),
