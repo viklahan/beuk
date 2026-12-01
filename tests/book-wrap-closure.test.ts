@@ -100,6 +100,20 @@ test('wrap closure: Lantern Coast print renders a 300-DPI JPEG of the wrap size,
   assert.deepEqual(pdf.items, jpg.items, 'the same layout either way');
 });
 
+test("wrap closure: the server's spine is KDP's published factor — Lantern Coast print, white paper, 100 pages: 100 × 0.002252 in", async () => {
+  /* KDP "Create a Paperback Cover" (https://kdp.amazon.com/en_US/help/topic/G201953020, fetched 2026-11-30):
+     "White paper: page count x 0.002252" (0.0572 mm)". The fixture's wrap is paper "white", pages 0 (the book's own
+     estimate, 100 here); wrapDims applies no rounding to the spine. Before the fix the server, lifting the studio's
+     WRAP_PAPERS, drew 100 × 0.0025 = 0.25 in. */
+  const sb = loadWrapClosure(html, CLIENT);
+  const { dims } = await sb.render(wrapState(bookOf('real/lantern-coast-print.json')), 'jpg', { lang: 'en' });
+  const d = dims as unknown as { pages: number; factor: number; spine: number; totalW: number };
+  assert.equal(d.pages, 100);
+  assert.equal(d.factor, 0.002252);
+  assert.equal(d.spine, 100 * 0.002252);
+  assert.equal(d.totalW, 6 + 6 + 100 * 0.002252 + 0.25);
+});
+
 test('wrap closure: a cover picture the shelf no longer has is named, not painted blank', async () => {
   const sb = loadWrapClosure(html, CLIENT);
   const state = wrapState(bookOf('real/lantern-coast-print.json')) as { images: { id: string }[] };
