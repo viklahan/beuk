@@ -284,8 +284,26 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
     await openStore();
     const printRows = rowsOf();
     expect($('storeModePrint').getAttribute('aria-pressed')).toBe('true');
+    // an error inside a listener would only reach window's error event: hold it, to say what went wrong
+    const errs: string[] = [];
+    const onErr = (e: ErrorEvent) => errs.push(String((e.error as Error | undefined)?.stack || e.message));
+    window.addEventListener('error', onErr);
+    // the report itself, drawn in eBook mode in the export session, throws nothing
+    const direct = exportRun((cc) => {
+      try {
+        (cc.api.storeUi as Rec).mode = 'ebook';
+        cc.api.renderStoreReport();
+        return document.querySelector('#storeReport [data-ebook-store="kdp"]') ? 'drawn' : 'not drawn: ' + $('storeReport').innerHTML.slice(0, 300);
+      } catch (e) {
+        return String((e as Error).stack);
+      } finally {
+        (cc.api.storeUi as Rec).mode = 'print';
+        cc.api.renderStoreReport();
+      }
+    });
+    expect(direct).toBe('drawn');
     await click($('storeModeEbook'));
-    await waitFor(() => expect(document.querySelector('#storeReport [data-ebook-store="kdp"]')).not.toBeNull(), { timeout: 30_000 });
+    await waitFor(() => expect(document.querySelector('#storeReport [data-ebook-store="kdp"]'), 'errors: ' + errs.join(' | ') + '; mode: ' + String(exportRun((cc) => (cc.api.storeUi as Rec).mode))).not.toBeNull(), { timeout: 30_000 });
     expect($('storeModeEbook').getAttribute('aria-pressed')).toBe('true');
     expect($('modalStore').classList.contains('st-ebook')).toBe(true);
     const verdict = () => $('storeVerdictEbook-kdp').getAttribute('data-verdict');
@@ -305,6 +323,8 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
     await click($('storeModePrint'));
     await waitFor(() => expect($('modalStore').classList.contains('st-ebook')).toBe(false));
     expect(rowsOf()).toEqual(printRows);
+    window.removeEventListener('error', onErr);
+    expect(errs).toEqual([]);
     expect(await backup()).toEqual(want(doc));
   });
 });
