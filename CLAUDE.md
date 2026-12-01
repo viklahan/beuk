@@ -32,8 +32,7 @@ everywhere: a skip states its reason; fake-green is forbidden.
   line is to be re-established from the first green CI run on main.
 - CI (`.github/workflows/ci.yml`) runs the gates on GitHub's Linux runners,
   in parallel: server tests, studio suite, page self-checks, and the e2e
-  groups (one job each; `noEditGate`, `wave6` and `oneSafety` left out while
-  red on main). CI reports the typing p95 (`BEUK_E2E_P95=report`); the Legion
+  groups (one job each; `wave6` left out while red on main). CI reports the typing p95 (`BEUK_E2E_P95=report`); the Legion
   gates it. The Legion queue stays for local work. See docs/ENGINEERING.md, "CI on
   GitHub (Linux)".
 
