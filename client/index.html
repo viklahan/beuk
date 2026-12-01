@@ -59830,9 +59830,32 @@
       const ACX_COMMON_CAPS = new Set(("I Mr Mrs Ms Miss Dr St Sir Madam Lord Lady God OK Monday Tuesday Wednesday Thursday Friday Saturday Sunday " +
         "January February March April May June July August September October November December English French German Spanish Italian " +
         "Chapter Part Book Christmas Easter TV").toLowerCase().split(" "));
+      /* BEUK:taskbusy — the detection in steps: its start, one section read, its end (the list). acxDetectCandidates runs
+         them at once, as it always did; acxDetectCandidatesMade runs the same steps a slice at a time, giving the page
+         back between sections (taskBusySlicer), for the audio script's download. While that download writes its
+         pronunciation guide, the list it made stands for the one the guide asks for (acxDetectAhead, set only for that
+         one synchronous call). Same steps, same list. */
+      let acxDetectAhead = null;
       function acxDetectCandidates(limit) {
+        if (acxDetectAhead && acxDetectAhead.limit === limit) return acxDetectAhead.out;
+        const d = acxDetectStart();
+        if (d.skip) return d.out;
+        d.sections.forEach((s) => acxDetectSection(d, s));
+        return acxDetectEnd(d, limit);
+      }
+      async function acxDetectCandidatesMade(limit, job) {
+        const d = acxDetectStart();
+        if (d.skip) return d.out;
+        const slice = taskBusySlicer(job);
+        for (const s of d.sections) {
+          acxDetectSection(d, s);
+          await slice();
+        }
+        return acxDetectEnd(d, limit);
+      }
+      function acxDetectStart() {
         const out = { list: [], skipped: false };
-        if (!acxEstimable()) { out.skipped = true; return out; }
+        if (!acxEstimable()) { out.skipped = true; return { out: out, skip: true }; }
         const english = bookLang().split("-")[0] === "en";
         const lowerSeen = new Map();
         const cand = new Map();
@@ -59842,38 +59865,43 @@
           if (!c) { c = { word: word, count: 0, mid: 0, reasons: new Set(), first: where, snippet: snippet }; cand.set(word, c); }
           return c;
         };
-        state.sections.filter((s) => s.included && !acxSectionSkipReason(s)).forEach((s) => {
-          const label = sectionLabel(s);
-          stripContainerMarks(spokenContainerText(structureText(s.content || ""), " ")).split(/\n\s*\n/).forEach((block) => {
-            block = block.trim();
-            if (!block || parseImageLine(block) || ACX_SCENE_BREAK.test(block)) return;
-            block = block.replace(/^\[(?:\^[^\]\s]+|\d{1,3})\]:\s*/, "").replace(/^>\s?/gm, "").replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "").replace(noteMarkRe(), " ");
-            /* italics: mark spans, then strip the asterisks */
-            const italicWords = new Set();
-            block.replace(/\*([^*\n]+)\*/g, (m0, inner) => { (inner.match(tokenRe) || []).forEach((w) => italicWords.add(w)); return m0; });
-            const plain = block.replace(/\*/g, "");
-            let mm;
-            tokenRe.lastIndex = 0;
-            while ((mm = tokenRe.exec(plain)) !== null) {
-              const raw = mm[0].replace(/['’]s$/u, "").replace(/['’-]+$/u, "");
-              if (raw.length < 2) continue;
-              const before = plain.slice(0, mm.index).replace(/["“”‘’'(\[\s—–-]+$/u, "");
-              const sentenceStart = !before || /[.!?…:]$/.test(before);
-              const isCap = /^\p{Lu}\p{Ll}/u.test(raw);
-              const lc = raw.toLowerCase();
-              const snippet = () => plain.slice(Math.max(0, mm.index - 30), mm.index + raw.length + 30).replace(/\s+/g, " ").trim();
-              if (!isCap && raw === lc && !italicWords.has(mm[0])) lowerSeen.set(lc, (lowerSeen.get(lc) || 0) + 1);
-              if (isCap || italicWords.has(mm[0]) || (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, "")))) {
-                const key = isCap ? raw : lc;
-                const c = cand.get(key) || touch(key, null, label, snippet());
-                c.count++;
-                if (isCap && !sentenceStart) c.mid++;
-                if (italicWords.has(mm[0])) c.reasons.add("italic");
-                if (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, ""))) c.reasons.add("accent");
-              }
+        return { out: out, skip: false, english: english, lowerSeen: lowerSeen, cand: cand, tokenRe: tokenRe, touch: touch, sections: state.sections.filter((s) => s.included && !acxSectionSkipReason(s)) };
+      }
+      function acxDetectSection(d, s) {
+        const english = d.english, lowerSeen = d.lowerSeen, cand = d.cand, tokenRe = d.tokenRe, touch = d.touch;
+        const label = sectionLabel(s);
+        stripContainerMarks(spokenContainerText(structureText(s.content || ""), " ")).split(/\n\s*\n/).forEach((block) => {
+          block = block.trim();
+          if (!block || parseImageLine(block) || ACX_SCENE_BREAK.test(block)) return;
+          block = block.replace(/^\[(?:\^[^\]\s]+|\d{1,3})\]:\s*/, "").replace(/^>\s?/gm, "").replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "").replace(noteMarkRe(), " ");
+          /* italics: mark spans, then strip the asterisks */
+          const italicWords = new Set();
+          block.replace(/\*([^*\n]+)\*/g, (m0, inner) => { (inner.match(tokenRe) || []).forEach((w) => italicWords.add(w)); return m0; });
+          const plain = block.replace(/\*/g, "");
+          let mm;
+          tokenRe.lastIndex = 0;
+          while ((mm = tokenRe.exec(plain)) !== null) {
+            const raw = mm[0].replace(/['’]s$/u, "").replace(/['’-]+$/u, "");
+            if (raw.length < 2) continue;
+            const before = plain.slice(0, mm.index).replace(/["“”‘’'(\[\s—–-]+$/u, "");
+            const sentenceStart = !before || /[.!?…:]$/.test(before);
+            const isCap = /^\p{Lu}\p{Ll}/u.test(raw);
+            const lc = raw.toLowerCase();
+            const snippet = () => plain.slice(Math.max(0, mm.index - 30), mm.index + raw.length + 30).replace(/\s+/g, " ").trim();
+            if (!isCap && raw === lc && !italicWords.has(mm[0])) lowerSeen.set(lc, (lowerSeen.get(lc) || 0) + 1);
+            if (isCap || italicWords.has(mm[0]) || (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, "")))) {
+              const key = isCap ? raw : lc;
+              const c = cand.get(key) || touch(key, null, label, snippet());
+              c.count++;
+              if (isCap && !sentenceStart) c.mid++;
+              if (italicWords.has(mm[0])) c.reasons.add("italic");
+              if (english && /[^\x00-\x7F]/.test(raw.replace(/[’]/g, ""))) c.reasons.add("accent");
             }
-          });
+          }
         });
+      }
+      function acxDetectEnd(d, limit) {
+        const out = d.out, lowerSeen = d.lowerSeen, cand = d.cand;
         const dismissed = new Set(state.audio.dismissed.map((w) => w.toLowerCase()));
         cand.forEach((c) => {
           const lc = c.word.toLowerCase();
@@ -60017,7 +60045,10 @@
           run.file(f);
           await slice();
         }
-        return run.end();
+        /* the pronunciation guide's detection (every section read again) a slice at a time too: its list stands for the
+           one the guide asks for, during this one synchronous call only */
+        acxDetectAhead = { limit: 60, out: await acxDetectCandidatesMade(60, job) };
+        try { return run.end(); } finally { acxDetectAhead = null; }
       }
       function acxZipEntriesRun(plan) {
         const fmt = state.audio.format;
