@@ -930,7 +930,7 @@ export type StoreRow = { id: string; required: boolean; status: 'pass' | 'fail' 
 /** Store publishing checks (BEUK:ebookcheck): a severity word — will block / may get a warning / recommended / not stated. */
 export type EbookSev = 'block' | 'warn' | 'rec' | 'ns';
 /** One line of 1.0's eBook report: the rule ids it cites, each with the store's own sentence and page. */
-export type EbookRow = { id: string; test: string; sev: EbookSev; status: 'pass' | 'fail' | 'warn' | 'nc' | 'na'; decides?: boolean; confirm?: boolean; name: string; evidence: string; note: string; fix: string;
+export type EbookRow = { id: string; test: string; sev: EbookSev; status: 'pass' | 'fail' | 'warn' | 'nc' | 'na'; decides?: boolean; confirm?: boolean; warning?: boolean; name: string; evidence: string; note: string; fix: string;
   action: (Record<string, unknown> & { kind: string; label?: string }) | null; rules: { id: string; quote: string; url: string; label: string }[] };
 /** 1.0's ebookAuditFiles result. */
 export type EbookAudit = { store: string; rules: Record<string, unknown> & { id: string; name: string }; rows: EbookRow[]; kp: EbookRow | null; tell: { id: string; sev: EbookSev; text: string; rules: EbookRow['rules'] }[];

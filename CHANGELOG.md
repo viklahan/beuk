@@ -15,6 +15,13 @@ to make well.
 - The Workshop's new words are in English and shipped as unsigned drafts in the fourteen other interface languages plus three bonus languages (Korean, Swedish and Bengali — 18 interface languages total), waiting to be signed off.
 - **Not verified.** The Workshop tab wiring inside the 2.0 React shell (`studio/src/shell/Shell.tsx`), full JVM EPUBCheck validation, and the full pre-existing server test suite could not be run in this snapshot because files after `src/jobs/pdfinspect.ts` and Java were absent; EPUB packages were checked with Beuk's own structural package validator.
 
+## 2026-12-01 — Drop caps drop in Chromium too, and chapter backdrops stay out of the Kindle file
+
+- **A drop cap drops in Chromium-based readers too.** Beuk's EPUB gave the drop cap a second way to draw itself for readers that offer it. Chromium took that way and set the letter raised on the first line instead of dropped (you could see it in Beuk's own preview); Kindle Previewer and WebKit drew it dropped. That second way is gone: every reader is now given the one rule Kindle draws.
+- **Kindle doesn't show chapter backdrops, so the file for KDP leaves them out.** In Kindle Previewer 4.0.5 the painting behind a chapter's opening was gone and the words were fine. The KDP file now carries no backdrop at all; the files for every other store are unchanged, and your book keeps its backdrops. The KDP eBook check says why in a note.
+- **The Kindle previews show it too.** On the Kindle Paperwhite, Oasis, Kindle and Colorsoft previews a chapter is drawn without its backdrop, with "Backdrop not shown on Kindle" under the screen. The other devices still draw the backdrop: how they show one hasn't been tested.
+- The new words are in English and drafted in the fourteen other languages, waiting to be signed off.
+
 ## 2026-12-01 — The Word export keeps the book's spacing around its set-apart lines
 
 - **Word now spaces these lines as your book does,** whether the book's paragraphs are indented or spaced:
