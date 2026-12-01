@@ -1,0 +1,743 @@
+{
+  "_note": "Every quote the KDP eBook report shows, pinned to its rule id and place. Each was checked verbatim on 2026-11-30 against its cited source: the KDP help page as captured that day (raw HTML, tags and entities folded to text) or the Kindle Publishing Guidelines 2026.3 PDF text (kpg.txt). A quote ending in \" …\" is cut short where the PDF table runs its columns together; the words before the ellipsis are verbatim. Changing a quote in client/index.html means re-checking it against its source and updating it here.",
+  "quotes": [
+    {
+      "where": "line epub",
+      "id": "kdp-e-01",
+      "src": "H1",
+      "quote": "We support books in EPUB format that meet the specifications outlined in the Kindle Publishing Guidelines."
+    },
+    {
+      "where": "line mobi",
+      "id": "kdp-e-06",
+      "src": "H1",
+      "quote": "Effective March 2025, we will no longer accept MOBI files for fixed-layout eBooks."
+    },
+    {
+      "where": "line size",
+      "id": "kdp-e-07",
+      "src": "KPG 11.4.2",
+      "quote": "The maximum file size of an EPUB is 650 MB."
+    },
+    {
+      "where": "line av",
+      "id": "kdp-e-10",
+      "src": "KPG 15.3.3",
+      "quote": "Limit the combined file sizes of all audio and video files to 600 MB or less for each title."
+    },
+    {
+      "where": "line htmlSize",
+      "id": "kdp-e-08",
+      "src": "KPG 9",
+      "quote": "individual HTML files within the eBook must be smaller than 30 MB."
+    },
+    {
+      "where": "line htmlCount",
+      "id": "kdp-e-09",
+      "src": "KPG 9",
+      "quote": "The eBook must contain fewer than 300 HTML files."
+    },
+    {
+      "where": "line scripts",
+      "id": "kdp-e-92",
+      "src": "KPG 6.3",
+      "quote": "Scripting is not supported. All scripts are stripped from the source during conversion."
+    },
+    {
+      "where": "line scripts",
+      "id": "kdp-e-93",
+      "src": "KPG 6.1",
+      "quote": "Kindle supports most HTML 5.0 features, although the following HTML features are not fully supported: forms, frames, and JavaScript."
+    },
+    {
+      "where": "line nestedP",
+      "id": "kdp-e-94",
+      "src": "KPG 6.4",
+      "quote": "Files with nested <p> tags do not convert properly."
+    },
+    {
+      "where": "line sectionFiles",
+      "id": "kdp-e-98",
+      "src": "KPG 11.3.7",
+      "quote": "Use the CSS page-break-before and page-break-after attributes to separate sections. Alternatively, place each section of content that should appear after a page break in a new HTML document."
+    },
+    {
+      "where": "line features",
+      "id": "kdp-e-99",
+      "src": "KPG 21.2",
+      "quote": "If the file has such features, Kindle displays an error message and fails the conversion."
+    },
+    {
+      "where": "line coverPage",
+      "id": "kdp-e-52",
+      "src": "KPG 4.2",
+      "quote": "Do not add an HTML cover page to the content in addition to the cover image. This may result in the cover appearing twice in the book or cause the book to fail conversion."
+    },
+    {
+      "where": "line coverPage",
+      "id": "kdp-e-29",
+      "src": "KPG 4.2",
+      "quote": "This cover image guidance doesn't apply to KDP eBooks."
+    },
+    {
+      "where": "line coverPage",
+      "id": "kdp-e-36",
+      "src": "H3",
+      "quote": "Don't include your cover image in your manuscript file."
+    },
+    {
+      "where": "line layout",
+      "id": "kdp-e-19",
+      "src": "H5",
+      "quote": "Primary content is oriented in landscape mode without any detail page disclaimer"
+    },
+    {
+      "where": "line layout",
+      "id": "kdp-e-76",
+      "src": "H9",
+      "quote": "Do not nest anchor tags in fixed-layout books."
+    },
+    {
+      "where": "line layout",
+      "id": "kdp-e-84",
+      "src": "KPG 12",
+      "quote": "Fixed-layout titles do not allow users to choose and vary fonts."
+    },
+    {
+      "where": "line layout",
+      "id": "kdp-e-88",
+      "src": "KPG 6.8",
+      "quote": "Using fixed-layout format just to replicate print layout is not allowed in Kindle books because customers report this as a bad user experience."
+    },
+    {
+      "where": "line layout",
+      "id": "kdp-e-89",
+      "src": "KPG 2.1.1",
+      "quote": "Convert your content to reflowable format when possible."
+    },
+    {
+      "where": "line layout",
+      "id": "kdp-e-90",
+      "src": "H6",
+      "quote": "Internal hyperlinks are not currently supported on E-reader devices in fixed-layout books."
+    },
+    {
+      "where": "line coverPx",
+      "id": "kdp-e-43",
+      "src": "H2",
+      "quote": "Minimum dimensions of 1000 pixels in height and 625 pixels in width."
+    },
+    {
+      "where": "line coverShown",
+      "id": "kdp-e-47",
+      "src": "KPG 4.1",
+      "quote": "Covers with less than 500 pixels on the shortest side are not displayed on the website."
+    },
+    {
+      "where": "line coverMax",
+      "id": "kdp-e-43",
+      "src": "H2",
+      "quote": "Cover image should not exceed 10,000 pixels in height and in width."
+    },
+    {
+      "where": "line coverIdeal",
+      "id": "kdp-e-42",
+      "src": "H2",
+      "quote": "Ideal dimensions for cover files are 2,560 pixels in height x 1,600 pixels in width."
+    },
+    {
+      "where": "line coverRatio",
+      "id": "kdp-e-44",
+      "src": "H2",
+      "quote": "An ideal height/width ratio of at least 1.6:1"
+    },
+    {
+      "where": "line coverType",
+      "id": "kdp-e-41",
+      "src": "H2",
+      "quote": "TIFF (.tif/.tiff) or JPEG (.jpeg/.jpg) format"
+    },
+    {
+      "where": "line coverType",
+      "id": "kdp-e-41",
+      "src": "KPG 4.1",
+      "quote": "JPEG is the preferred format."
+    },
+    {
+      "where": "line coverRgb",
+      "id": "kdp-e-46",
+      "src": "KPG 4.1",
+      "quote": "Use RGB as the color profile when saving your cover image files."
+    },
+    {
+      "where": "line coverRgb",
+      "id": "kdp-e-46",
+      "src": "KPG 4.1",
+      "quote": "Kindle does not support CMYK."
+    },
+    {
+      "where": "line coverBytes",
+      "id": "kdp-e-45",
+      "src": "H2",
+      "quote": "Your cover image must be less than 50MB."
+    },
+    {
+      "where": "line coverBytes",
+      "id": "kdp-e-45",
+      "src": "KPG 4.1",
+      "quote": "File size: 5MB or fewer"
+    },
+    {
+      "where": "line coverEdge",
+      "id": "kdp-e-51",
+      "src": "KPG 4.1",
+      "quote": "Cover art with white or very light backgrounds can seem to disappear against the white background. Try adding a narrow (3-4 pixel) border in medium gray to define the boundaries of the cover."
+    },
+    {
+      "where": "line coverText",
+      "id": "kdp-e-49",
+      "src": "KPG 4.1",
+      "quote": "Make sure the cover includes the Title and Author/Contributor information."
+    },
+    {
+      "where": "line coverText",
+      "id": "kdp-e-49",
+      "src": "KPG 4.1",
+      "quote": "Make sure any text on your cover does not contradict your Amazon detail page (for example, the author name or book title is spelled differently)."
+    },
+    {
+      "where": "line picFormat",
+      "id": "kdp-e-54",
+      "src": "KPG 11.4.1",
+      "quote": "Kindle devices and reading applications do not support TIFF, multi-frame GIFs, or any image with a transparency."
+    },
+    {
+      "where": "line picFormat",
+      "id": "kdp-e-54",
+      "src": "KPG 11.4.1",
+      "quote": "Kindle supports JPEG and PNG."
+    },
+    {
+      "where": "line picData",
+      "id": "kdp-e-61",
+      "src": "KPG 18.2.3",
+      "quote": "Use an online tool to decode the Base64 image and provide …"
+    },
+    {
+      "where": "line picColour",
+      "id": "kdp-e-55",
+      "src": "KPG 11.4.1",
+      "quote": "Use RGB as the color profile when saving your files. Kindle does not support sRGB or CMYK."
+    },
+    {
+      "where": "line picRes",
+      "id": "kdp-e-57",
+      "src": "KPG 11.4.5",
+      "quote": "Any images below 72 ppi will cause the book to fail conversion."
+    },
+    {
+      "where": "line picRes",
+      "id": "kdp-e-56",
+      "src": "KPG 11.4.2",
+      "quote": "At 300 ppi, this image must be a minimum of 1200 x 1800 pixels."
+    },
+    {
+      "where": "line picFull",
+      "id": "kdp-e-56",
+      "src": "KPG 11.4.2",
+      "quote": "Images must meet the minimum quality standard of 300 ppi for the intended display size."
+    },
+    {
+      "where": "line picFull",
+      "id": "kdp-e-56",
+      "src": "KPG 11.4.2",
+      "quote": "At 300 ppi, this image must be a minimum of 1200 x 1800 pixels."
+    },
+    {
+      "where": "line picSmall",
+      "id": "kdp-e-58",
+      "src": "KPG 11.4.5",
+      "quote": "Photographs of less than 300 x 400 pixels will be scaled based on the device resolution and may become blurry as a result."
+    },
+    {
+      "where": "line altLen",
+      "id": "kdp-e-60",
+      "src": "KPG 11.4.1",
+      "quote": "The alt text should be less than 140 characters"
+    },
+    {
+      "where": "line logicalToc",
+      "id": "kdp-e-64",
+      "src": "KPG 5",
+      "quote": "Amazon requires that all Kindle books include a logical TOC."
+    },
+    {
+      "where": "line logicalToc",
+      "id": "kdp-e-16",
+      "src": "H5",
+      "quote": "Missing Logical Table of Contents (NCX)"
+    },
+    {
+      "where": "line ncx",
+      "id": "kdp-e-70",
+      "src": "H8",
+      "quote": "The NCX is not missing any chapters/sections, or contain any duplicates."
+    },
+    {
+      "where": "line ncx",
+      "id": "kdp-e-70",
+      "src": "KPG 5.2.2",
+      "quote": "Amazon requires that the NCX elements follow the same order as the book."
+    },
+    {
+      "where": "line tocDepth",
+      "id": "kdp-e-71",
+      "src": "H8",
+      "quote": "Kindle devices and applications support two levels of nesting."
+    },
+    {
+      "where": "line htmlToc",
+      "id": "kdp-e-66",
+      "src": "KPG 5",
+      "quote": "Amazon strongly recommends the use of an HTML table of contents (TOC) for all books that would benefit from this navigation feature."
+    },
+    {
+      "where": "line tocFront",
+      "id": "kdp-e-67",
+      "src": "KPG 5.1",
+      "quote": "Place the HTML TOC towards the beginning of the book and not at the end of the book."
+    },
+    {
+      "where": "line tocEntries",
+      "id": "kdp-e-68",
+      "src": "KPG 5.1",
+      "quote": "The entries in the TOC must be HTML links so that users can click to go to a specific location."
+    },
+    {
+      "where": "line tocEntries",
+      "id": "kdp-e-68",
+      "src": "KPG 5.1",
+      "quote": "Do not create a TOC using HTML <table> tags."
+    },
+    {
+      "where": "line tocEntries",
+      "id": "kdp-e-68",
+      "src": "KPG 5.1",
+      "quote": "Do not use page numbers in the TOC."
+    },
+    {
+      "where": "line tocSeparate",
+      "id": "kdp-e-73",
+      "src": "H8",
+      "quote": "The toc nav element should be a separate HTML document from the HTML ToC."
+    },
+    {
+      "where": "line tocHidden",
+      "id": "kdp-e-75",
+      "src": "KPG 18.2.3",
+      "quote": "Remove display: none or hidden values from ToC HTML …"
+    },
+    {
+      "where": "line navName",
+      "id": "kdp-e-72",
+      "src": "H9",
+      "quote": "Name it toc.html or toc.xhtml."
+    },
+    {
+      "where": "line navName",
+      "id": "kdp-e-72",
+      "src": "H9",
+      "quote": "Required for all Kindle books"
+    },
+    {
+      "where": "line bodyDefaults",
+      "id": "kdp-e-77",
+      "src": "KPG 11.3.2",
+      "quote": "Body text must use the default font size (1em) and line height. Body text should not use the <font size=\"...\"> tag or the font-size and line-height attributes in CSS."
+    },
+    {
+      "where": "line bodyColour",
+      "id": "kdp-e-78",
+      "src": "KPG 11.3.2",
+      "quote": "Body text should not have an imposed font color throughout the book."
+    },
+    {
+      "where": "line greys",
+      "id": "kdp-e-79",
+      "src": "KPG 11.3.2",
+      "quote": "For grays, use colors within the hex value range of #666 to #999."
+    },
+    {
+      "where": "line align",
+      "id": "kdp-e-80",
+      "src": "KPG 11.3.1",
+      "quote": "Amazon strongly recommends specifying the appropriate CSS alignment for all headings"
+    },
+    {
+      "where": "line align",
+      "id": "kdp-e-80",
+      "src": "KPG 11.3.2",
+      "quote": "Avoid forced right/center alignment of body text."
+    },
+    {
+      "where": "line units",
+      "id": "kdp-e-85",
+      "src": "KPG 11.3.4",
+      "quote": "Avoid using fixed values such as points and pixels for CSS properties such as font-size, width, height, margin, padding, and text-indent."
+    },
+    {
+      "where": "line units",
+      "id": "kdp-e-85",
+      "src": "KPG 11.3.5",
+      "quote": "Always set left and right margins to 0 for normal body text to allow users the full range of margin selection using device defaults."
+    },
+    {
+      "where": "line negative",
+      "id": "kdp-e-86",
+      "src": "KPG 6.2",
+      "quote": "Do not use negative values for the line-height attribute. They aren't supported."
+    },
+    {
+      "where": "line negative",
+      "id": "kdp-e-86",
+      "src": "KPG 6.2",
+      "quote": "if you want to use text-indent: -2em you also need to apply padding-left: 2em."
+    },
+    {
+      "where": "line position",
+      "id": "kdp-e-87",
+      "src": "KPG 11.2",
+      "quote": "Create the content using single column layout. Do not use the CSS position: property for alignments."
+    },
+    {
+      "where": "line gradient",
+      "id": "kdp-e-96",
+      "src": "KPG 18.2.3",
+      "quote": "Use a media query to specify a replacement, such as the background-color property."
+    },
+    {
+      "where": "line cssUnsupported",
+      "id": "kdp-e-97",
+      "src": "KPG 18.2.3",
+      "quote": "Remove the text-decoration: line-through styles from your book"
+    },
+    {
+      "where": "line cssUnsupported",
+      "id": "kdp-e-97",
+      "src": "KPG 18.2.3",
+      "quote": "Because visibility: collapse is not supported inside …"
+    },
+    {
+      "where": "line cssUnsupported",
+      "id": "kdp-e-97",
+      "src": "KPG 18.2.3",
+      "quote": "Use a media query to specify a replacement for Kindle using the CSS ::first-letter Selector."
+    },
+    {
+      "where": "line cssUnsupported",
+      "id": "kdp-e-97",
+      "src": "KPG 18.2.3",
+      "quote": "Remove the SVG namespace prefix from SVG element(s)"
+    },
+    {
+      "where": "line fonts",
+      "id": "kdp-e-81",
+      "src": "KPG 11.3.8",
+      "quote": "These fonts can be either Open Type (OTF) or True Type (TTF). Kindle does not recommend the use of Type 1 (Postscript) fonts."
+    },
+    {
+      "where": "line bodyStyle",
+      "id": "kdp-e-17",
+      "src": "H5",
+      "quote": "Body text rendered as bold, italicized, underlined or hyperlinked text"
+    },
+    {
+      "where": "line bodyStyle",
+      "id": "kdp-e-78",
+      "src": "KPG 11.3.2",
+      "quote": "Body text should not be primarily bold or italicized."
+    },
+    {
+      "where": "line pageNums",
+      "id": "kdp-e-18",
+      "src": "H5",
+      "quote": "In-line page numbering is present"
+    },
+    {
+      "where": "line pageNums",
+      "id": "kdp-e-37",
+      "src": "H3",
+      "quote": "eBooks are reflowable and can be viewed with different font sizes, so page numbers and page count don't apply."
+    },
+    {
+      "where": "line dupes",
+      "id": "kdp-e-20",
+      "src": "H5",
+      "quote": "This refers to any text which repeats in the book when it is not intended to repeat."
+    },
+    {
+      "where": "line dupes",
+      "id": "kdp-e-20",
+      "src": "H5",
+      "quote": "A repeated chapter that is also mislabeled"
+    },
+    {
+      "where": "line stray",
+      "id": "kdp-e-13",
+      "src": "KPG 9",
+      "quote": "Make sure your book is free of typos, such as numbers in place of letters, letters in place of numbers, incorrect punctuation, soft hyphens, missing letters, HTML tags in place of characters, and junk characters."
+    },
+    {
+      "where": "line blankLines",
+      "id": "kdp-e-38",
+      "src": "KPG 11.3.7",
+      "quote": "Do not insert blank lines of text to create page breaks."
+    },
+    {
+      "where": "line blankLines",
+      "id": "kdp-e-38",
+      "src": "H3",
+      "quote": "Hard returns can change the design of your book in unintended ways."
+    },
+    {
+      "where": "line tabs",
+      "id": "kdp-e-39",
+      "src": "H3",
+      "quote": "indent paragraphs (Tab spacing doesn't convert to Kindle)"
+    },
+    {
+      "where": "line headings",
+      "id": "kdp-e-40",
+      "src": "H3",
+      "quote": "As you write your book, apply Heading 1 to chapter titles."
+    },
+    {
+      "where": "line noteLinks",
+      "id": "kdp-e-30",
+      "src": "H3",
+      "quote": "Footnotes in your eBook must have working links so readers can click easily from content to footnote and back."
+    },
+    {
+      "where": "line noteLinks",
+      "id": "kdp-e-31",
+      "src": "H6",
+      "quote": "Amazon requires formatting footnotes with bi-directional hyperlinks"
+    },
+    {
+      "where": "line twoWay",
+      "id": "kdp-e-31",
+      "src": "H6",
+      "quote": "internal links that are not footnotes should not be formatted with bi-directional hyperlinks"
+    },
+    {
+      "where": "line linkText",
+      "id": "kdp-e-33",
+      "src": "H6",
+      "quote": "Avoid phrases such as \"click here,\" \"see more,\" or \"additional details\"."
+    },
+    {
+      "where": "line storeLinks",
+      "id": "kdp-e-34",
+      "src": "H6",
+      "quote": "Some examples of prohibited links include:"
+    },
+    {
+      "where": "line storeLinks",
+      "id": "kdp-e-34",
+      "src": "H6",
+      "quote": "Links to commercial eBook store sites other than Amazon"
+    },
+    {
+      "where": "line refs",
+      "id": "kdp-e-95",
+      "src": "KPG 6.5",
+      "quote": "all file references (fonts, images, etc.) must match the case and spelling of the"
+    },
+    {
+      "where": "line refs",
+      "id": "kdp-e-15",
+      "src": "H5",
+      "quote": "All links in your book should navigate correctly to the place where the reader would expect them to go."
+    },
+    {
+      "where": "line fileMatch",
+      "id": "kdp-e-21",
+      "src": "H5",
+      "quote": "The title, series name, edition, subtitle, volume, or contributor in your file don't match the metadata you entered."
+    },
+    {
+      "where": "line fileMatch",
+      "id": "kdp-e-22",
+      "src": "H7",
+      "quote": "The title, subtitle, author name, series information, and ISBN in your manuscript file must match the details you entered during title setup."
+    },
+    {
+      "where": "line a11y",
+      "id": "kdp-e-25",
+      "src": "KPG 9",
+      "quote": "These errors negatively affect readability and may require the Amazon team to suppress the title to protect the reader's experience."
+    },
+    {
+      "where": "tell formats",
+      "id": "kdp-e-03",
+      "src": "H1",
+      "quote": "It's a go-to method for avoiding any formatting issues."
+    },
+    {
+      "where": "tell formats",
+      "id": "kdp-e-04",
+      "src": "H1",
+      "quote": "Most DOC/DOCX files convert well to eBooks."
+    },
+    {
+      "where": "tell formats",
+      "id": "kdp-e-05",
+      "src": "H1",
+      "quote": "We only support PDF files in the following languages: English, French, German, Italian, Portuguese, Spanish, Catalan, Galician, and Basque."
+    },
+    {
+      "where": "tell quality",
+      "id": "kdp-e-11",
+      "src": "H5",
+      "quote": "any Critical Issue will result in the book being removed from sale until corrections are made."
+    },
+    {
+      "where": "tell quality",
+      "id": "kdp-e-12",
+      "src": "H5",
+      "quote": "can lead to the book being removed from sale until the corrections are made."
+    },
+    {
+      "where": "tell quality",
+      "id": "kdp-e-28",
+      "src": "H11",
+      "quote": "Until all issues are resolved, you'll receive an email a month pointing you to the Dashboard."
+    },
+    {
+      "where": "tell spelling",
+      "id": "kdp-e-14",
+      "src": "H7",
+      "quote": "should always run spelling checks on your manuscript before uploading to KDP"
+    },
+    {
+      "where": "tell frontload",
+      "id": "kdp-e-23",
+      "src": "H5",
+      "quote": "Do not frontload bonus content"
+    },
+    {
+      "where": "tell review",
+      "id": "kdp-e-24",
+      "src": "KPG 9",
+      "quote": "Amazon encourages you to review the entire book for:"
+    },
+    {
+      "where": "tell content",
+      "id": "kdp-e-26",
+      "src": "H10",
+      "quote": "we won't allow undifferentiated versions of public domain titles if a free version is available in our store"
+    },
+    {
+      "where": "tell content",
+      "id": "kdp-e-27",
+      "src": "H10",
+      "quote": "We do not allow descriptive content meant to mislead customers"
+    },
+    {
+      "where": "tell links",
+      "id": "kdp-e-32",
+      "src": "H6",
+      "quote": "External links within Kindle books should be present only if they directly enhance the reader experience"
+    },
+    {
+      "where": "tell links",
+      "id": "kdp-e-35",
+      "src": "H6",
+      "quote": "Amazon reserves the right to remove links in its sole discretion."
+    },
+    {
+      "where": "tell coverContent",
+      "id": "kdp-e-48",
+      "src": "KPG 4.1",
+      "quote": "Mention pricing or other temporary promotional offers."
+    },
+    {
+      "where": "tell coverContent",
+      "id": "kdp-e-50",
+      "src": "H2",
+      "quote": "you have all rights necessary for the content of your cover image."
+    },
+    {
+      "where": "tell images",
+      "id": "kdp-e-59",
+      "src": "KPG 11.4.4",
+      "quote": "If an image is a photograph, it should be formatted as a JPEG."
+    },
+    {
+      "where": "tell images",
+      "id": "kdp-e-62",
+      "src": "KPG 11.4.2",
+      "quote": "Images shouldn't be used in place of text (more than a paragraph) instead of reflowable text."
+    },
+    {
+      "where": "tell fonts",
+      "id": "kdp-e-82",
+      "src": "KPG 11.3.8",
+      "quote": "customers have the option to turn publisher-provided fonts on or off."
+    },
+    {
+      "where": "tell fonts",
+      "id": "kdp-e-83",
+      "src": "KPG 11.3.8",
+      "quote": "It is the responsibility of the publisher to secure the appropriate license rights for fonts."
+    },
+    {
+      "where": "tell backgrounds",
+      "id": "kdp-e-107",
+      "src": "KPG 9.1",
+      "quote": "Confirm that your text is legible in all background color modes (white, black, mint, and sepia)."
+    },
+    {
+      "where": "previewer",
+      "id": "kdp-e-101",
+      "src": "KPG 2.2.1",
+      "quote": "Kindle Previewer compiles the EPUB file and runs checks for common errors. Any errors or warnings will prevent titles from becoming available."
+    },
+    {
+      "where": "previewer",
+      "id": "kdp-e-02",
+      "src": "H1",
+      "quote": "We recommend validating the file with Kindle Previewer before you upload your book."
+    },
+    {
+      "where": "previewer",
+      "id": "kdp-e-102",
+      "src": "KPG 2.2.1",
+      "quote": "Amazon strongly recommends fixing all warnings and errors to ensure successful publishing of the book to the Kindle store"
+    },
+    {
+      "where": "previewer",
+      "id": "kdp-e-106",
+      "src": "KPG 2.2.1",
+      "quote": "Titles in EPUB format must be tested on Amazon software and/or hardware and must abide by the publishing guidelines in this document."
+    },
+    {
+      "where": "previewer",
+      "id": "kdp-e-103",
+      "src": "H4",
+      "quote": "Kindle Previewer opens eBooks in .epub, .htm, .html, .xhtml, .opf, .kpf, .doc, and .docx formats."
+    },
+    {
+      "where": "previewer",
+      "id": "kdp-e-104",
+      "src": "H4",
+      "quote": "If your book is compatible, the value for Enhanced Typesetting is displayed as Supported."
+    },
+    {
+      "where": "previewer",
+      "id": "tools-1b",
+      "src": "H4",
+      "quote": "You can download Kindle Previewer for Microsoft Windows 10 (64-bit) and above, Intel Mac and Apple Silicon M1 Mac (macOS 12 and above)."
+    }
+  ]
+}

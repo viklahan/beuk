@@ -80,6 +80,28 @@ describe('the allowlist cleaner', () => {
     }
   });
 
+  it("the eBook report's source links (every EBOOK_RULES source: KDP help topics and the Kindle Publishing Guidelines PDF) pass the cleaner with their href; a lookalike host does not", () => {
+    const sources = Object.values(c.api.EBOOK_RULES).flatMap((R) => Object.values(R.sources as Record<string, { url: string }>).map((s) => s.url));
+    expect(sources.length).toBeGreaterThan(5);
+    for (const url of sources) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = '<li><q lang="en" dir="ltr">x</q> <a class="st-src" href="' + url + '" target="_blank" rel="noopener noreferrer">Source</a></li>';
+      cleanFragment(tpl.content);
+      const a = tpl.content.querySelector('a.st-src');
+      expect(a, url).not.toBeNull();
+      expect(a!.getAttribute('href'), url).toBe(url);
+      expect(a!.getAttribute('target')).toBe('_blank');
+      expect(a!.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(tpl.content.querySelector('q')!.getAttribute('lang')).toBe('en');
+    }
+    for (const bad of ['https://kdp.amazon.com.evil.example/en_US/help/topic/G200634390', 'http://kdp.amazon.com/en_US/help/topic/G200634390', 'https://kindlegen.s3.amazonaws.com/other.pdf']) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = '<a class="st-src" href="' + bad + '">Source</a>';
+      cleanFragment(tpl.content);
+      expect(tpl.content.querySelector('a'), bad).toBeNull();
+    }
+  });
+
   it('1.0\'s own Style markup passes unchanged in what it shows (presets with their fonts, ornament SVGs, swatches, the creator)', () => {
     const host = document.createElement('div');
     const card = '<button class="preset-card" data-preset="classic"><span class="p-name" style="font-family:\'Libre Baskerville\', serif;">Classic</span></button>';
