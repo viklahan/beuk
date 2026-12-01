@@ -49,16 +49,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: insights, idle: '0', rep: 1 }
-          - { group: insights, idle: '0', rep: 2 }
-          - { group: insights, idle: '0', rep: 3 }
-          - { group: insights, idle: '0', rep: 4 }
-          - { group: insights, idle: '1', rep: 1 }
-          - { group: insights, idle: '1', rep: 2 }
-          - { group: wave3a, idle: '0', rep: 1 }
-          - { group: wave3a, idle: '0', rep: 2 }
-          - { group: wave3a, idle: '0', rep: 3 }
-          - { group: wave3a, idle: '0', rep: 4 }
+          - { group: insights, idle: '0', rep: 1, snap: '1' }
+          - { group: insights, idle: '0', rep: 2, snap: '' }
+          - { group: insights, idle: '0', rep: 3, snap: '' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -83,3 +76,11 @@ jobs:
           E2E_OUT: ${{ runner.temp }}/e2e-out
           BEUK_E2E_P95: report
           DIAG_IDLE: ${{ matrix.idle }}
+          DIAG_SNAP: ${{ matrix.snap }}
+      - if: always() && matrix.snap == '1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: diag-heapsnap
+          path: ${{ runner.temp }}/e2e-out/*.heapsnapshot
+          retention-days: 3
+          if-no-files-found: ignore

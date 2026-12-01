@@ -2068,11 +2068,23 @@ async function insightsChecks(origin) {
         series.push(await heap());
       }
       const h1 = series[10];
+      const hs = await import('./diag-heapsnap.mjs');
+      const snapA = await hs.takeSnap(cdp, process.env.DIAG_SNAP ? path.join(OUT, 'after10.heapsnapshot') : null);
+      const A = hs.aggregate(snapA);
       // DIAG: twenty more reopenings, a sample after each (a leak climbs with the count; a one-time cost levels off)
       for (let i = 0; i < 20; i++) {
         await openRoom();
         await closeRoom();
         series.push(await heap());
+      }
+      const snapB = await hs.takeSnap(cdp, process.env.DIAG_SNAP ? path.join(OUT, 'after30.heapsnapshot') : null);
+      const B = hs.aggregate(snapB);
+      const d = hs.diff(A, B);
+      note(`DIAG snapdiff 10->30 total self-size ${(d.total / 1024).toFixed(1)} KB`);
+      note(`DIAG snapdiff by size: ${d.bySize.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
+      note(`DIAG snapdiff by count: ${d.byCount.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
+      for (const r of d.byCount.slice(0, 6)) {
+        for (const pth of hs.retainers(snapB, A.ids, r.k)) note(`DIAG retainer ${pth}`);
       }
       const idleAfter = [];
       for (let i = 0; i < 4; i++) { await page.waitForTimeout(1500); idleAfter.push(MB(await heap())); }
