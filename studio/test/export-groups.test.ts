@@ -450,6 +450,10 @@ describe("COMPLETENESS GUARD: 1.0's scrolls and focuses are all known", () => {
       'closure-print.js: pivRulerDown', 'closure-print.js: pivRulersRender',
       'closure-cloud.js: openAuth', 'closure-cloud.js: twoStepFocus', 'closure-cloud.js: authorshipRecordOpen', // the sign-in and authorship dialogs
       'closure-cloud.js: betaCopy', // #betaNewUrl, inside the share section in the archive group: FOCUSES
+      // BEUK:reportcopy: a refused copy hands the focus to the same report's Download report, the button beside the Copy
+      // report just pressed: in the export modal (a check's answer, EPUBCheck's), its group is the open one, the one that
+      // Copy was pressed in, so there is nothing to open first (studio/test/report-copy-ui.test.tsx: the refused clipboard)
+      'closure.js: rptWire', 'closure-print.js: rptWire', 'closure-cloud.js: rptWire',
     ].sort());
     expect(FOCUSES).toEqual(['betaNewUrl']);
   });

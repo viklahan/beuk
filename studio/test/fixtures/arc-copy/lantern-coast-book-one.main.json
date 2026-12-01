@@ -2,7 +2,7 @@
  "doc": {
   "formatVersion": 1,
   "meta": {
-   "title": "The Lantern Coast — Book One",
+   "title": "The Lantern Coast",
    "subtitle": "A novella of Gullwick",
    "author": "April Carooke",
    "publisher": "",
@@ -1255,12 +1255,12 @@
      "label": ""
     },
     "before": "",
-    "after": "The Lantern Coast — Book One",
+    "after": "The Lantern Coast",
     "reversible": true,
     "data": {
      "field": "title",
      "prev": "",
-     "value": "The Lantern Coast — Book One",
+     "value": "The Lantern Coast",
      "via": "epub",
      "stripped": "",
      "prevSource": "",
@@ -1317,12 +1317,12 @@
   "tally": {
    "v": 3,
    "counted": true,
-   "file": 31752,
+   "file": 31736,
    "book": 30958,
    "aside": {
     "noteMarks": 2,
     "headingMarks": 28,
-    "pages": 781
+    "pages": 765
    },
    "unaccounted": -17,
    "marks": 4,
@@ -1395,12 +1395,12 @@
     },
     {
      "key": "picDescWords",
-     "file": 1157,
+     "file": 1149,
      "book": 1127,
      "why": [
       {
        "k": "none",
-       "n": 30,
+       "n": 22,
        "side": 1
       }
      ]

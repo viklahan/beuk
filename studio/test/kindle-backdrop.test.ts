@@ -114,9 +114,9 @@ describe('the words of BEUK:kindlebackdrop', () => {
     expect(en0['store.ebk.note.position']).toContain('not a ruling from KDP');
     expect(en0['preview.backdropKindle']).toBe('Backdrop not shown on Kindle');
   });
-  it('docs/strings-pending-signoff.md section 27 lists every key as an UNSIGNED draft, and approves none', () => {
+  it('docs/strings-pending-signoff.md section 28 lists every key as an UNSIGNED draft, and approves none', () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf('## 27. Chapter backdrops on Kindle');
+    const at = doc.indexOf('## 28. Chapter backdrops on Kindle');
     expect(at).toBeGreaterThan(0);
     const sec = doc.slice(at);
     expect(sec).toContain('UNSIGNED');

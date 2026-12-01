@@ -2020,15 +2020,39 @@ async function insightsChecks(origin) {
         }
         return out;
       };
+      // One read after forced collections is not a sample: on CI runners a single read jumped by 6-8 MB and fell back
+      // on the next. A sample is the median of five reads, each after two forced collections.
+      const median = async () => {
+        const reads = [];
+        for (let i = 0; i < 5; i++) {
+          await cdp.send('HeapProfiler.collectGarbage');
+          await cdp.send('HeapProfiler.collectGarbage');
+          reads.push((await cdp.send('Runtime.getHeapUsage')).usedSize);
+        }
+        return reads.sort((a, b) => a - b)[2];
+      };
+      // And the heap is read once it has settled. Just after the room closes, about 2.4 MB of strings arrive a
+      // moment later with nothing done (heap snapshots on CI: the book's chapter texts, as `sections[].content` of a
+      // fresh book state held in 1.0's closure; one state, not one per reopening). A sample taken before them reads
+      // about 2 MB low, and the next sample looks like growth. Settled: two samples 1 s apart within 0.25 MB (at most
+      // ten tries; the note says when it did not).
       const heap = async () => {
-        await cdp.send('HeapProfiler.collectGarbage');
-        await cdp.send('HeapProfiler.collectGarbage');
-        return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+        let prev = await median();
+        for (let i = 0; i < 10; i++) {
+          await page.waitForTimeout(1000);
+          const cur = await median();
+          if (Math.abs(cur - prev) < 0.25 * 1048576) return { v: cur, settled: true };
+          prev = cur;
+        }
+        return { v: prev, settled: false };
       };
       const openRoom = async () => {
         const t0 = await page.evaluate(() => performance.now());
         await page.click('#btnInsights');
-        await page.waitForSelector('#insBody .cast-sec', { timeout: 60_000 });
+        // a locator's wait keeps no handle. page.waitForSelector returned an ElementHandle that was never disposed:
+        // a DevTools global handle on each room's .cast-sec kept that closed room's whole DOM alive, ~85 KB of heap
+        // per reopening, which this check then counted as Insights' own growth
+        await page.locator('#insBody .cast-sec').waitFor({ timeout: 60_000 });
         return (await page.evaluate(() => performance.now())) - t0;
       };
       const closeRoom = async () => {
@@ -2050,17 +2074,19 @@ async function insightsChecks(origin) {
       const warm = await openRoom();
       await closeRoom();
       const after1 = await listeners();
-      const h0 = await heap();
+      const s0 = await heap();
       const times = [];
       for (let i = 0; i < 10; i++) {
         times.push(await openRoom());
         await closeRoom();
       }
-      const h1 = await heap();
+      const s1 = await heap();
+      const h0 = s0.v, h1 = s1.v;
       const after = await listeners();
       const grow = h1 - h0;
+      const unsettled = [s0.settled ? '' : 'the first', s1.settled ? '' : 'the second'].filter(Boolean).join(' and ');
       note(`wave 1c #5: Dumas Insights — first open ${cold.toFixed(0)} ms (cold: computed and drawn), second ${warm.toFixed(0)} ms, ten more: median ${times.slice().sort((a, b) => a - b)[5].toFixed(0)} ms, max ${Math.max(...times).toFixed(0)} ms`);
-      note(`wave 1c #5: heap after one open/close ${(h0 / 1048576).toFixed(2)} MB, after ten more ${(h1 / 1048576).toFixed(2)} MB (${grow >= 0 ? '+' : ''}${(grow / 1048576).toFixed(2)} MB)`);
+      note(`wave 1c #5: heap after one open/close ${(h0 / 1048576).toFixed(2)} MB, after ten more ${(h1 / 1048576).toFixed(2)} MB (${grow >= 0 ? '+' : ''}${(grow / 1048576).toFixed(2)} MB)${unsettled ? ` — ${unsettled} sample did not settle in ten tries` : ''}`);
       check(JSON.stringify(after1) === JSON.stringify(before) && JSON.stringify(after) === JSON.stringify(before), `wave 1c #5: closing Insights releases its listeners (window/document listeners before ${JSON.stringify(before)}, after one ${JSON.stringify(after1)}, after eleven ${JSON.stringify(after)})`);
       check(grow < 2 * 1048576, `wave 1c #5: ten reopenings do not grow the heap past noise (${(grow / 1048576).toFixed(2)} MB, limit 2 MB)`);
       check(!(await page.$('#insTip')), 'wave 1c #5: the tooltip leaves with the room');
@@ -2530,9 +2556,22 @@ async function wave3aChecks(origin) {
         await one.waitForFunction(() => document.documentElement.getAttribute('data-local-restore') !== 'pending', null, { timeout: 30_000 });
         const oneSees = await one.evaluate(() => [zenScenePref(), zenPaintPref()]);
         check(oneSees.join() === 'waves,mind', `wave3a: 1.0 on the same device reads 2.0's beuk.zenScene.v1 / beuk.zen.painting.v1 as ${oneSees.join(' / ')}`);
+        // 1.0's writes reach 2.0's tab later, not at once: Chromium gives each renderer its own copy of an origin's
+        // localStorage and brings another tab's writes over as tasks, each announced by a 'storage' event there. A read
+        // before the painting's write has landed still sees 2.0's old copy: CI's "wind / mind". So 2.0's tab listens
+        // before 1.0 writes, and reads once both keys' events have arrived (2.0 has no cache of its own: scene() and the
+        // painting read localStorage each time, so a stale value after the events is still a red).
+        await page.evaluate(() => {
+          const got = new Set();
+          window.__w3aStorage = got;
+          addEventListener('storage', (e) => { if (e.key) got.add(e.key); });
+        });
         await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); });
+        const arrived = await page
+          .waitForFunction(() => window.__w3aStorage.has('beuk.zenScene.v1') && window.__w3aStorage.has('beuk.zen.painting.v1'), null, { timeout: 10_000 })
+          .then(() => true, () => false);
         const twoSees = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
-        check(twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}`);
+        check(arrived && twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}${arrived ? '' : " (no 'storage' event for both keys reached 2.0's tab within 10 s)"}`);
 
         // ---- the look in Zen next to 1.0 (reduced motion, settled, the same painting and light): reported ----
         await one.evaluate((b) => applyBookDoc(JSON.parse(JSON.stringify(b))), start);
