@@ -39,11 +39,11 @@ beforeAll(async () => {
 });
 const SIX = ['4.25x7', '5x7', '5.83x8.27', '7x9', '6.63x10.25', '8x8'];
 const PARA = 'The tide came in over the mud flats and the gulls rose all at once, crying over the harbour while the ferry sounded its horn twice for the far shore.';
-function book(trim: string): Rec {
+function book(trim: string, paras = 30): Rec {
   const b = structuredClone((c.api as Api).buildEmptyBook()) as Rec;
   const ch = (b.sections as Rec[]).find((s) => s.type === 'chapter')!;
   ch.title = 'One';
-  ch.content = Array.from({ length: 30 }, () => PARA).join('\n\n');
+  ch.content = Array.from({ length: paras }, () => PARA).join('\n\n');
   b.printTrim = trim;
   return b;
 }
@@ -55,14 +55,14 @@ function stateOf(b: Rec, into: { setState: (s: never) => void }): Rec {
 }
 const note = (id: string) => ((c.api as Api).TRIM_SIZES as { id: string; note: string }[]).find((x) => x.id === id)!.note;
 /** The print preflight's text for a book at `trim`, as 1.0's runPrintPreflight writes it (print's module). */
-function preflight(trim: string): string {
+function preflight(trim: string, paras?: number): string {
   let box = document.getElementById('preflightResults');
   if (!box) {
     document.body.insertAdjacentHTML('beforeend', '<div id="preflightResults" style="display:none;"></div>');
     box = document.getElementById('preflightResults')!;
   }
   box.innerHTML = '';
-  stateOf(book(trim), pc);
+  stateOf(book(trim, paras), pc);
   (pc.api as Api).runPrintPreflight();
   return box.textContent || '';
 }
@@ -159,8 +159,9 @@ describe("the print preflight's clean line says only what was checked", () => {
       expect(text, id).not.toContain(t('preflight.cleanSub'));
       expect(text, id).not.toMatch(/inside KDP's range/);
     }
+    // a book long enough for KDP's 24-page minimum (the 30-paragraph book is about 4 pages), so the range is checked and holds
     for (const id of ['6x9', '5x8']) {
-      const text = preflight(id);
+      const text = preflight(id, 240);
       expect(text, id).toContain(t('preflight.clean'));
       expect(text, id).toContain(t('preflight.cleanSub'));
       expect(text, id).not.toContain(t('preflight.cleanSubNoRange'));
