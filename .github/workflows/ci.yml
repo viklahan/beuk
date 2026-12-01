@@ -112,13 +112,16 @@ jobs:
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
         working-directory: studio
-      # extraction, typecheck, vite build: writes client/next/ (as the Dockerfile's studio stage does)
+      # extraction, typecheck, vite build: writes client/next/ (as the Dockerfile's studio stage does) and
+      # studio/src/generated/ (the extraction; gitignored), which book.mjs reads too (its language packs)
       - run: npm run build
         working-directory: studio
       - uses: actions/upload-artifact@v7
         with:
           name: client-next
-          path: client/next/
+          path: |
+            client/next/
+            studio/src/generated/
           retention-days: 1
           if-no-files-found: error
           include-hidden-files: true
@@ -193,10 +196,11 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: studio
+      # the artifact holds client/next/ and studio/src/generated/ under their repo-relative paths
       - uses: actions/download-artifact@v8
         with:
           name: client-next
-          path: client/next/
+          path: .
       - uses: ./.github/actions/browser
       # lockcopy decrypts the locked DOCX through msoffcrypto-tool in studio/e2e/oracles/.venv (book.mjs LC_PY)
       - if: matrix.group == 'lockcopy'
