@@ -673,9 +673,12 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
 - the page is greyed under the overlay (the import's look, `.ir-busy`, with the Beuk progress bar), naming the book
   and the stage: fetching it from the shelf; its pictures (counted); opening the copy on this device; moving it to
   the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
-  chapters on this device (counted); drawing the page. The overlay is put up 0.3 s into the job, so a book that
-  arrives in a blink never flashes it (and never moves the focus); from the first moment the job itself refuses a
-  second book. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
+  chapters on this device (counted); drawing the page. **A shelf open puts the overlay up on the first click**
+  (V, 2026-12-01: "1st click and we show busy until the process is done and only provide cancel option until"), so
+  no further click reaches another book. Every other path puts it up 0.3 s into the job, where a quick finish is
+  normal and a flash would be noise: the device opens (start-up, Try again, "Open it"), a backup opened, a History
+  restore, the sample, a new book; a book that arrives in a blink there never flashes it (and never moves the focus).
+  On every path the job itself refuses a second book from the first moment. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
   before any dialog below hears them (Escape is its Cancel and never closes the shelf under it, Tab stays on it), and
   a focus that lands elsewhere is brought back. A screen reader hears each stage once, as it begins (`#deskBusySaid`),
   never every count. When it goes, a book that reached the desk gets the focus in its chapter editor; a cancelled

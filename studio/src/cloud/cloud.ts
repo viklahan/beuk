@@ -859,7 +859,8 @@ export function loadCloud(): Promise<CloudClosure> {
         // BEUK:deskbusy: one book on its way to the desk at a time, under the studio's overlay (src/book/deskJob.ts) —
         // 1.0's cloudOpenBook begins the job (null: one is in hand, the click starts nothing), steps it (it throws once
         // Cancel let it go) and lets go of it; applyBookDoc holds it on to the drawn desk
-        shelfBusyBegin: (title: string) => deskBusyBegin(String(title || ''), 'fetch'),
+        // the overlay up from the first click (V, 2026-12-01: "1st click and we show busy until the process is done")
+        shelfBusyBegin: (title: string) => deskBusyBegin(String(title || ''), 'fetch', { now: true }),
         shelfBusyStep: (job: DeskJob, stage: DeskStage, n?: number, total?: number) => deskBusyStep(job, stage, n, total),
         shelfBusyEnd: (job: DeskJob | null) => job?.release(),
         // the print file storeMakePrintJob uploads: print's own code, on the open book's export state
