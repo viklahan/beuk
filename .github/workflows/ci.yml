@@ -146,11 +146,10 @@ jobs:
         # mounted and for it or #genEditor to be shown; both groups green on the Legion queue.
         #
         # wave6 is back (2026-12-01): it passed whole on the Legion, 0 failing. One of its checks is a plain timing
-        # check that BEUK_E2E_P95 does not cover: "a report event on Dumas costs under ~50 ms" (V, 2026-11-04). With
-        # the word-count fix it measured 43.6-68.7 ms over five Legion runs, so it is marginal there, and a slower
-        # runner may fail it. A wave6 red on that line alone is not yet a regression: read its measured number and
-        # the Legion's first. Whether that bar only reports here, as the p95 lines do, is V's call. See
-        # docs/ENGINEERING.md (CI, e2e).
+        # check that BEUK_E2E_P95 does not cover: "a report event on Dumas costs under ~50 ms" (V, 2026-11-04). V kept
+        # the bar (2026-12-01) and the import session around each report click was made cheaper: the bar measured
+        # 20.6-22.7 ms on the Legion against main's 40.0-43.8 ms (an interleaved A/B, four rounds); 42.2 ms on this
+        # runner before that change. It gates here as on the Legion. See docs/ENGINEERING.md (CI, e2e).
         group:
           - bundle
           - noEditGate
