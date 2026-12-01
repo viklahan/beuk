@@ -675,7 +675,8 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
   the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
   chapters on this device (counted); drawing the page. **A shelf open puts the overlay up on the first click**
   (V, 2026-12-01: "1st click and we show busy until the process is done and only provide cancel option until"), so
-  no further click reaches another book. Every other path puts it up 0.3 s into the job, where a quick finish is
+  no further click reaches another book (a heavy task's overlay is up at its click too: "Every heavy task on the overlay"
+  below). Every other path puts it up 0.3 s into the job, where a quick finish is
   normal and a flash would be noise: the device opens (start-up, Try again, "Open it"), a backup opened, a History
   restore, the sample, a new book; a book that arrives in a blink there never flashes it (and never moves the focus).
   On every path the job itself refuses a second book from the first moment. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
@@ -757,12 +758,33 @@ nothing it makes changes (the EPUB parity, the DOCX baselines and the print test
 | The cover wrap (made on Beuk's server) | server, save | while the server makes it |
 | A locked print-ready PDF | fetchFile, lock, save | until the file is saved |
 | The print-ready PDF, the store check, EPUBCheck (jobs on Beuk's server) | upload, wait | none: the job is on the server. The wait offers **Keep working**: the page is let go, the job goes on, and its panel keeps the answer |
+| The archive's Save this EPUB / Save DOCX | build | until the file is put together; the send to the shelf follows once the overlay has gone (it may bring the book to the shelf first, which can ask the writer) |
 
-The overlay is put up 0.3 s into a task (a quick one never flashes). Not on it, and why: the three checks in the export
-screen (Validate, Accessibility, Print preflight), the print preview's first build and the print interior view's
-pagination each run in one synchronous step, so no overlay could be painted while they run; putting them on the boat
-means splitting that work first (a follow-up). The print bake (`pivBakeAcross`) runs behind an open print view, which
-stays usable and redraws when it lands; Markdown and HTML downloads are single synchronous writes.
+**Up at the click, painted before the work.** V, 2026-12-01, on a Kindle export of a long book: "I thought the app
+froze". A task's overlay is up from its click (`deskBusyBegin(..., { now: true })`, as a shelf open's is), and a step
+whose work holds the page waits for it to be painted: `taskBusyStage(job, stage)` names the stage, then awaits the
+seam's `paint` (two animation frames, resumed in the export session through `exportEnv.resume`). 1.0's own page goes on
+at once.
+
+**Long builds give the page back.** A CSS animation cannot be relied on while the main thread is held, and the stage
+words cannot change, so a build made of many short steps yields between them: `taskBusySlicer(job)` lets about 40 ms
+run, then `taskBusyYield` gives the page one task (the seam's `yield`, resumed in the session; a Cancel meanwhile stops
+the task there). The builds that do this write the same bytes by construction, from the same functions:
+- the EPUB in the page (`epubFilesMade`: each section page by `epubPlanPage`, the function `epubFiles` calls; then
+  `epubFiles` with the pages written ahead). `buildEpubBlob(make)` takes the task's way to its files; the server's build
+  calls it with none, and lifts only `epubPlanPage` and `epubTocHrefOf` (`src/book/epub/closure.ts`);
+- the box set (`boxSetFilesMade`, each page by `renderBoxSetEntry`);
+- Word (`docxDocumentXmlMade`: `buildDocxDocumentXml` is three steps, start, one section, end, run at once; the task
+  runs the same steps a slice at a time).
+`studio/test/task-busy-epub-parity.test.ts` holds each to the at-once build on every fixture, with every page its own slice.
+
+**Measured on The Three Musketeers (Dumas), the studio as built, Legion.** On main the Kindle EPUB (`#btnBuildEpub`, made
+on the server) holds the page for no long task at all: the 2 to 3 s are the server's build, with only the button's
+words to show for them. The three checks in the export screen are short: Validate 239 ms (one long task, 205 ms),
+Accessibility 155 ms (118 ms), Print preflight 50 ms; Markdown 341 ms (54 ms) and HTML 234 ms (80 ms). They stay off
+the overlay (a follow-up splits them if a longer book needs it). The print preview's first build and the print interior
+view's pagination are not measured here. The print bake (`pivBakeAcross`) runs behind an open print view, which stays
+usable and redraws when it lands.
 - **Not converted, on purpose**: the sidebar's section completion meters (`#progressBlock`), the Goals room's meters and
   calendar, History's change bars and the book viewer's page scrubber are readouts of the book's own numbers or a
   control, not a task the writer waits on; a bobbing boat beside the writing would be motion that never ends (WCAG
