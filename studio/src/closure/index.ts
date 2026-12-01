@@ -581,6 +581,8 @@ export type ClosureApi = {
   syncStudioControls: () => void;
   initStudio: () => void;
   customTheme: () => void;
+  /** BEUK:indentruler: the Indent Depth control's change handler (the theme's indentDepth, then customTheme and renderPreview). */
+  setIndentDepth: (v: string) => void;
   renderFlourishes: () => void;
   flourishImages: () => BookImage[];
   handleFlourishFile: (file: Blob | null | undefined) => void;
