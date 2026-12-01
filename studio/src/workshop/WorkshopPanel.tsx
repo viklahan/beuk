@@ -29,6 +29,7 @@ import {
   type TitleStyle,
 } from '../../../src/generators/types.js';
 import { useBook } from '../book/BookProvider';
+import { watchBook } from '../book/store';
 import { closureIfLoaded, loadClosure } from '../closure/index';
 import { extractNameParts, generateDeterministic, type NameExclusionSet } from '../generators/deterministic.js';
 import { ERA_PRESETS, detectEraProfile } from '../generators/eras.js';
@@ -79,6 +80,8 @@ const IMAGE_USES: readonly ImageUse[] = ['cover', 'chapter-plate', 'scene-illust
 const IMAGE_MEDIA: readonly ImageMedium[] = ['woodcut', 'watercolor', 'oil-painting', 'ink-etching', 'photography', 'linocut'];
 const BATCH = 5;
 
+/** An option's key: its list's prefix and its value (ws.nameKind + person = ws.nameKind.person), every one in the pack. */
+const keyOf = (prefix: string, value: string): UiKey => `${prefix}.${value}` as UiKey;
 function asBookLanguage(lang: unknown): BookLanguage {
   return typeof lang === 'string' && (BOOK_LANGUAGES as readonly string[]).includes(lang) ? (lang as BookLanguage) : 'en';
 }
@@ -149,11 +152,10 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const [rev, setRev] = useState(0);
   useEffect(() => {
     if (!ydoc || !shown) return;
-    const on = (tr: Y.Transaction) => {
-      if (tr.changed.size) setRev((n) => n + 1);
-    };
-    ydoc.on('afterTransaction', on);
-    return () => ydoc.off('afterTransaction', on);
+    // the spine only ('' : the book's values and its sections' fields); a chapter's typing is its own body doc
+    return watchBook(ydoc, (docKey) => {
+      if (docKey === '') setRev((n) => n + 1);
+    });
   }, [ydoc, shown]);
   const activeId = ydoc ? idAt(ydoc, bk.active) : null;
   const view = useMemo(() => (ydoc && shown ? readView(ydoc, activeId) : null), [ydoc, shown, activeId, rev]);
@@ -341,7 +343,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   };
   const active = view.active;
   const imageLine = (img: ImagePromptItem) =>
-    `${t(`ws.imageUse.${img.use}` as UiKey)} · ${t(`ws.imageMedium.${img.medium}` as UiKey)} · ${t('ws.aspectLabel')}: ${img.aspectRatio}`;
+    `${t(keyOf('ws.imageUse', img.use))} · ${t(keyOf('ws.imageMedium', img.medium))} · ${t('ws.aspectLabel')}: ${img.aspectRatio}`;
   const copy = async (img: ImagePromptItem) => {
     try {
       await navigator.clipboard.writeText(img.prompt);
@@ -356,7 +358,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     <select className="txt-input ws-ctl" aria-label={t(label)} value={value} onChange={(e) => set(e.target.value as V)}>
       {values.map((v) => (
         <option key={v} value={v}>
-          {t(`${prefix}.${v}` as UiKey)}
+          {t(keyOf(prefix, v))}
         </option>
       ))}
     </select>
@@ -523,7 +525,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
               className="tb-btn ws-btn"
               disabled={!active || !active.hasText}
               title={needsChapter ?? t('ws.tip.insertFrame')}
-              onClick={() => active && write(() => appendToSection(ydoc, active.id, formatFrameAsContainer(f, t(`ws.frameKind.${f.kind}` as UiKey))), 'fr:' + f.id)}
+              onClick={() => active && write(() => appendToSection(ydoc, active.id, formatFrameAsContainer(f, t(keyOf('ws.frameKind', f.kind)))), 'fr:' + f.id)}
             >
               {flash === 'fr:' + f.id ? t('ws.inserted') : t('ws.insertFrame')}
             </button>
