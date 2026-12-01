@@ -72,10 +72,10 @@ function langPackKeys(): string[] {
   return init.properties.map((p) => (ts.isPropertyAssignment(p) && (ts.isStringLiteral(p.name) || ts.isIdentifier(p.name)) ? p.name.text : ''));
 }
 
-test('upgrade: STEPS are the fifteen named steps, in the brief\'s order, each citing 1.0', () => {
-  assert.deepEqual(STEPS.map((s) => s.name), ['sections-split', 'sections-missing', 'bookid-missing', 'bookid-legacy', 'bookid-sample', 'lang-unknown',
+test('upgrade: STEPS are the sixteen named steps, in the brief\'s order, each citing the code it mirrors', () => {
+  assert.deepEqual(STEPS.map((s) => s.name), ['title-toplevel', 'sections-split', 'sections-missing', 'bookid-missing', 'bookid-legacy', 'bookid-sample', 'lang-unknown',
     'lang-source', 'theme-missing', 'theme-display-body', 'print-defaults', 'notes-end', 'rights-mode', 'history-doc', 'optional-empties', 'activeid-fallback']);
-  for (const s of STEPS) assert.match(s.cite, /(client\/index\.html|src\/account\/data\.ts)/, `${s.name} cites the 1.0 code it mirrors`);
+  for (const s of STEPS) assert.match(s.cite, /(client\/index\.html|src\/account\/data\.ts|src\/routes\/manuscripts\.ts)/, `${s.name} cites the 1.0 code it mirrors`);
 });
 
 test('upgrade: sections-split — {frontMatter, body, backMatter} → flat array with kind (src/account/data.ts:262-286)', () => {
@@ -311,5 +311,30 @@ test('upgrade: a step that cannot be grounded is listed by the test as untested 
     try { legacyFixture(n); return false; } catch { return true; }
   });
   t.diagnostic(`steps without a legacy fixture: ${ungrounded.length ? ungrounded.join(', ') : 'none'}`);
-  assert.deepEqual(ungrounded, ['history-doc'], 'only history-doc has no fixture; the reason is in its own test');
+  assert.deepEqual(ungrounded, ['title-toplevel', 'history-doc'], 'only history-doc and title-toplevel have no fixture file: history-doc says why in its own test; title-toplevel builds its book inline in its own tests (a fixture file would need a 1.0 studio capture in the EPUB parity suite)');
+});
+
+test('title-toplevel: a book stored as {title, sections} with no meta keeps its title as meta.title', () => {
+  const older = { title: 'The Quiet Machine', sections: [{ id: 'ch1', kind: 'body', type: 'chapter', title: 'One', content: 'Hello.' }] };
+  const r = readBook(older);
+  assert.equal(meta(r).title, 'The Quiet Machine');
+  assert.ok(r.upgrades.includes('title-toplevel'));
+  assert.equal(Object.hasOwn(r.book as object, 'title'), false, 'the value moved into meta, not copied beside it');
+  assert.equal(r.warnings.some((x) => x.code === 'unknown-key' && x.path === 'title'), false);
+  assert.equal(older.title, 'The Quiet Machine', 'the input is not mutated');
+  assert.equal(readBook(r.book).upgrades.includes('title-toplevel'), false, 'a second read has nothing left to do');
+});
+
+test('title-toplevel: meta.title wins, a blank top-level title is not a title, nothing is invented', () => {
+  const sec = [{ id: 'a', type: 'chapter', kind: 'body' }];
+  const both = readBook({ title: 'Old', meta: { title: 'New' }, sections: sec });
+  assert.equal(meta(both).title, 'New');
+  assert.equal(both.upgrades.includes('title-toplevel'), false);
+  const blank = readBook({ title: '   ', sections: sec });
+  assert.equal(meta(blank).title, '');
+  assert.equal(blank.upgrades.includes('title-toplevel'), false);
+  assert.equal(meta(readBook({ title: 42, sections: sec })).title, '');
+  const blankMeta = readBook({ title: 'Kept', meta: { title: '', author: 'A' }, sections: sec });
+  assert.equal(meta(blankMeta).title, 'Kept');
+  assert.equal(meta(blankMeta).author, 'A');
 });

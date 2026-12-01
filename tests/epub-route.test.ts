@@ -225,3 +225,47 @@ test('housekeeping registers the server EPUB build as a server self-check, and i
   const detail = await c.run!({ db, config: on.config, fixtures: undefined as never });
   assert.match(detail, /font file/);
 });
+
+/* The older shape: a book stored as {title, sections} with no meta (the corpus's "The Quiet Machine"). */
+const olderShape = () => ({
+  title: 'The Quiet Machine',
+  sections: [{ id: 'ch1', kind: 'body', type: 'chapter', title: 'The Box in the Corner', number: '1', content: 'The server arrived on a Tuesday.' }],
+});
+const opfTitle = (bytes: Buffer): string => {
+  const opf = readZip(bytes).find((e) => e.name.endsWith('package.opf'));
+  assert.ok(opf, 'the package has an OPF');
+  return /<dc:title>([^<]*)<\/dc:title>/.exec(Buffer.from(opf.data).toString('utf8'))?.[1] ?? '(no dc:title)';
+};
+
+test('the older {title, sections} shape: the book keeps its real title in dc:title', async () => {
+  const w = await writer(on.base);
+  const r = await postEpub(on.base, w.c, { book: olderShape() });
+  assert.equal(r.status, 200, r.bytes.toString('utf8').slice(0, 300));
+  assert.equal(opfTitle(r.bytes), 'The Quiet Machine');
+  /* The older shape never carried an author, so the package check names that one gap and nothing else:
+     the title is no longer among them. Beuk does not invent an author either. */
+  assert.deepEqual(failed(r.bytes).map((c) => [c.id, c.detail]), [['metadata-required', 'missing dc:creator']]);
+});
+
+test('the older shape from the shelf (manuscriptId) keeps its title too', async () => {
+  const w = await writer(on.base);
+  const made = await w.c.request('POST', '/api/manuscripts', { doc: olderShape() });
+  assert.equal(made.status, 201);
+  const r = await postEpub(on.base, w.c, { manuscriptId: (made.body as { manuscript: { id: string } }).manuscript.id });
+  assert.equal(r.status, 200, r.bytes.toString('utf8').slice(0, 300));
+  assert.equal(opfTitle(r.bytes), 'The Quiet Machine');
+});
+
+test('a book with no title at all is refused with a clear message, never given an invented one', async () => {
+  const w = await writer(on.base);
+  const blank = realBook('reads-you.json') as { meta: Record<string, unknown> };
+  for (const title of ['', '   ']) {
+    const r = await postEpub(on.base, w.c, { book: { ...blank, meta: { ...blank.meta, title } } });
+    assert.equal(r.status, 422, JSON.stringify(title));
+    assert.equal(r.json().error, 'Give your book a title before exporting it: stores reject a book without one.');
+    assert.equal(r.json().reason, 'no-title');
+  }
+  const none = await postEpub(on.base, w.c, { book: { sections: olderShape().sections } });
+  assert.equal(none.status, 422);
+  assert.equal(none.json().reason, 'no-title');
+});

@@ -90,7 +90,7 @@ describe("the wrap's spine is KDP's published formula", () => {
 
   it('docs/strings-pending-signoff.md lists the two new papers as drafts, and approves none', () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = doc.slice(doc.indexOf("## 19. The print wrap's paper menu"));
+    const sec = doc.slice(doc.indexOf("## 20. The print wrap's paper menu"));
     expect(sec.length).toBeGreaterThan(100);
     expect(sec).toContain('not approved');
     for (const k of ['covermk.wrap.paperStdColor', 'covermk.wrap.paperPremiumColor']) expect(sec, k).toContain('### `' + k + '`');
