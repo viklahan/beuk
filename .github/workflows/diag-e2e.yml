@@ -38,7 +38,7 @@ jobs:
           include-hidden-files: true
 
   e2e:
-    name: diag insights fix=${{ matrix.fix }} idle=${{ matrix.idle }} rep ${{ matrix.rep }}
+    name: diag insights idle=${{ matrix.idle }} retain=${{ matrix.retain }} rep ${{ matrix.rep }}
     needs: studio-build
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -49,11 +49,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: insights, fix: '1', idle: '1', rep: 1, snap: '' }
-          - { group: insights, fix: '1', idle: '1', rep: 2, snap: '' }
-          - { group: insights, fix: '1', idle: '1', rep: 3, snap: '' }
-          - { group: insights, fix: '1', idle: '1', rep: 4, snap: '' }
-          - { group: insights, fix: '1', idle: '1', rep: 5, snap: '' }
+          - { group: insights, idle: '1', retain: '1', rep: 1 }
+          - { group: insights, idle: '1', retain: '1', rep: 2 }
+          - { group: insights, idle: '1', retain: '1', rep: 3 }
+          - { group: insights, idle: '1', retain: '0', rep: 1 }
+          - { group: insights, idle: '1', retain: '0', rep: 2 }
+          - { group: insights, idle: '1', retain: '0', rep: 3 }
+          - { group: insights, idle: '0', retain: '0', rep: 1 }
+          - { group: insights, idle: '0', retain: '0', rep: 2 }
+          - { group: insights, idle: '0', retain: '0', rep: 3 }
+          - { group: insights, idle: '0', retain: '0', rep: 4 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -78,8 +83,7 @@ jobs:
           E2E_OUT: ${{ runner.temp }}/e2e-out
           BEUK_E2E_P95: report
           DIAG_IDLE: ${{ matrix.idle }}
-          DIAG_SNAP: ${{ matrix.snap }}
-          DIAG_FIX: ${{ matrix.fix }}
+          DIAG_RETAIN: ${{ matrix.retain }}
       - if: always() && matrix.snap == '1'
         uses: actions/upload-artifact@v7
         with:

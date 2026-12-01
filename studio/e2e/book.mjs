@@ -2020,13 +2020,9 @@ async function insightsChecks(origin) {
         }
         return out;
       };
-      const FIX = process.env.DIAG_FIX === '1';
-      const heap = async () => {
-        if (!FIX) {
-          await cdp.send('HeapProfiler.collectGarbage');
-          await cdp.send('HeapProfiler.collectGarbage');
-          return (await cdp.send('Runtime.getHeapUsage')).usedSize;
-        }
+      // One read after forced collections is not a sample: on CI runners a single read jumped by 6-8 MB and fell back
+      // on the next. A sample is the median of five reads, each after two forced collections.
+      const median = async () => {
         const reads = [];
         for (let i = 0; i < 5; i++) {
           await cdp.send('HeapProfiler.collectGarbage');
@@ -2035,11 +2031,26 @@ async function insightsChecks(origin) {
         }
         return reads.sort((a, b) => a - b)[2];
       };
+      // And the heap is read once it has settled. Just after the room closes, about 2.4 MB of strings arrive a
+      // moment later with nothing done, so a sample taken before them reads about 2 MB low, and the next looks like
+      // growth. Settled: two samples 1 s apart within 0.25 MB (at most ten tries; the note says when it did not).
+      const heap = async () => {
+        let prev = await median();
+        for (let i = 0; i < 10; i++) {
+          await page.waitForTimeout(1000);
+          const cur = await median();
+          if (Math.abs(cur - prev) < 0.25 * 1048576) return { v: cur, settled: true };
+          prev = cur;
+        }
+        return { v: prev, settled: false };
+      };
       const openRoom = async () => {
         const t0 = await page.evaluate(() => performance.now());
         await page.click('#btnInsights');
-        if (FIX) await page.locator('#insBody .cast-sec').waitFor({ timeout: 60_000 });
-        else await page.waitForSelector('#insBody .cast-sec', { timeout: 60_000 });
+        // a locator's wait keeps no handle. page.waitForSelector returned an ElementHandle that was never disposed:
+        // a DevTools global handle on each room's .cast-sec kept that closed room's whole DOM alive, ~85 KB of heap
+        // per reopening, which this check then counted as Insights' own growth
+        await page.locator('#insBody .cast-sec').waitFor({ timeout: 60_000 });
         return (await page.evaluate(() => performance.now())) - t0;
       };
       const closeRoom = async () => {
@@ -2047,12 +2058,11 @@ async function insightsChecks(origin) {
         await page.waitForSelector('#modalInsights', { state: 'detached' });
       };
       const MB = (x) => (x / 1048576).toFixed(2);
-      // DIAG: does the heap move with no reopening at all, after the book is open?
       if (process.env.DIAG_IDLE === '1') {
+        const one = async () => { await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize; };
         const idle = [];
-        const t0 = Date.now();
-        for (let i = 0; i < 10; i++) { idle.push(`${((Date.now() - t0) / 1000).toFixed(1)}s:${MB(await heap())}`); await page.waitForTimeout(1500); }
-        note(`DIAG insights idle after openBackup (no Insights yet): ${idle.join(' ')}`);
+        for (let i = 0; i < 10; i++) { idle.push(MB(await one())); await page.waitForTimeout(1500); }
+        note(`DIAG idle phase: ${idle.join(' ')}`);
       }
       const before = await listeners();
       const cold = await openRoom();
@@ -2069,82 +2079,32 @@ async function insightsChecks(origin) {
       const warm = await openRoom();
       await closeRoom();
       const after1 = await listeners();
-      {
-        // DIAG v5: the state right after the warm close, before any sampling; then single reads; then later
-        const hsx = await import('./diag-heapsnap.mjs');
-        const one = async () => { await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize; };
-        const sa = await hsx.takeSnap(cdp, null);
-        const ra = await one();
-        const reads = [];
-        for (let i = 0; i < 10; i++) reads.push(MB(await one()));
-        const sb = await hsx.takeSnap(cdp, null);
-        await page.waitForTimeout(3000);
-        const rc = await one();
-        const sc = await hsx.takeSnap(cdp, null);
-        note(`DIAG v5 read after snapshot A ${MB(ra)}; ten single reads ${reads.join(' ')}; 3 s later ${MB(rc)}`);
-        note(`DIAG v5 types A: ${hsx.typeTotalsLine(hsx.typeTotals(sa))}`);
-        note(`DIAG v5 types B: ${hsx.typeTotalsLine(hsx.typeTotals(sb))}`);
-        note(`DIAG v5 types C: ${hsx.typeTotalsLine(hsx.typeTotals(sc))}`);
+      if (process.env.DIAG_RETAIN === '1') {
+        const hs = await import('./diag-heapsnap.mjs');
+        const sa = await hs.takeSnap(cdp, null);
+        await page.waitForTimeout(4000);
+        const sb = await hs.takeSnap(cdp, null);
+        const A = hs.aggregate(sa), B = hs.aggregate(sb);
+        note(`DIAG v6 types A: ${hs.typeTotalsLine(hs.typeTotals(sa)).slice(0, 200)}`);
+        note(`DIAG v6 types B: ${hs.typeTotalsLine(hs.typeTotals(sb)).slice(0, 200)}`);
+        const d = hs.diff(A, B, 12);
+        note(`DIAG v6 A->B by size: ${d.bySize.map((r) => `${r.k.slice(0, 60)} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
+        for (const r of d.bySize.filter((x) => x.k.startsWith('string:')).slice(0, 3)) for (const pth of hs.retainers(sb, A.ids, r.k, 1, 30)) note(`DIAG v6 retainer ${pth}`);
       }
-      const h0 = await heap();
-      const h0b = await heap();
+      const s0 = await heap();
       const times = [];
-      const series = [h0];
-      const hs = await import('./diag-heapsnap.mjs');
-      const show = (tag, d) => {
-        note(`DIAG snapdiff ${tag} total self-size ${(d.total / 1024).toFixed(1)} KB`);
-        note(`DIAG snapdiff ${tag} by size: ${d.bySize.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
-      };
-      const snap0 = await hs.takeSnap(cdp, null);
-      const S0 = hs.aggregate(snap0);
-      const h0snap = await heap();
-      // DIAG v4: nothing done for 3 s; does the heap step up on its own, and what is new?
-      await page.waitForTimeout(3000);
-      const h0later = await heap();
-      const snapL = await hs.takeSnap(cdp, null);
-      const SL = hs.aggregate(snapL);
-      note(`DIAG v4 h0 ${MB(h0)}, read again ${MB(h0b)}, after S0 snapshot ${MB(h0snap)}, 3 s later ${MB(h0later)}`);
-      {
-        const dl = hs.diff(S0, SL, 25);
-        show('h0->h0+3s', dl);
-        for (const r of dl.bySize.slice(0, 4)) for (const pth of hs.retainers(snapL, S0.ids, r.k, 1, 25)) note(`DIAG v4 retainer ${pth}`);
-      }
       for (let i = 0; i < 10; i++) {
         times.push(await openRoom());
         await closeRoom();
-        series.push(await heap());
-        if (i === 0) {
-          const S1 = hs.aggregate(await hs.takeSnap(cdp, null));
-          show('h0->1', hs.diff(S0, S1, 20));
-        }
       }
-      note(`DIAG heap read right after the h0 snapshot: ${MB(h0snap)}`);
-      const h1 = series[10];
-      const snapA = await hs.takeSnap(cdp, process.env.DIAG_SNAP ? path.join(OUT, 'after10.heapsnapshot') : null);
-      const A = hs.aggregate(snapA);
-      // DIAG: twenty more reopenings, a sample after each (a leak climbs with the count; a one-time cost levels off)
-      for (let i = 0; i < 20; i++) {
-        await openRoom();
-        await closeRoom();
-        series.push(await heap());
-      }
-      const snapB = await hs.takeSnap(cdp, process.env.DIAG_SNAP ? path.join(OUT, 'after30.heapsnapshot') : null);
-      const B = hs.aggregate(snapB);
-      const d = hs.diff(A, B);
-      note(`DIAG snapdiff 10->30 total self-size ${(d.total / 1024).toFixed(1)} KB`);
-      note(`DIAG snapdiff by size: ${d.bySize.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
-      note(`DIAG snapdiff by count: ${d.byCount.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
-      for (const r of d.byCount.slice(0, 6)) {
-        for (const pth of hs.retainers(snapB, A.ids, r.k)) note(`DIAG retainer ${pth}`);
-      }
-      const idleAfter = [];
-      for (let i = 0; i < 4; i++) { await page.waitForTimeout(1500); idleAfter.push(MB(await heap())); }
-      note(`DIAG insights h0 ${MB(h0)} (read again ${MB(h0b)}); after each reopening 1..30: ${series.slice(1).map(MB).join(' ')}; idle after: ${idleAfter.join(' ')}`);
-      note(`DIAG insights growth 0-10: ${MB(series[10] - series[0])} MB, 10-20: ${MB(series[20] - series[10])} MB, 20-30: ${MB(series[30] - series[20])} MB`);
+      const s1 = await heap();
+      const h0 = s0.v, h1 = s1.v;
+      note(`DIAG v6 settled: first ${s0.settled}, second ${s1.settled}`);
       const after = await listeners();
       const grow = h1 - h0;
+      const unsettled = [s0.settled ? '' : 'the first', s1.settled ? '' : 'the second'].filter(Boolean).join(' and ');
       note(`wave 1c #5: Dumas Insights — first open ${cold.toFixed(0)} ms (cold: computed and drawn), second ${warm.toFixed(0)} ms, ten more: median ${times.slice().sort((a, b) => a - b)[5].toFixed(0)} ms, max ${Math.max(...times).toFixed(0)} ms`);
-      note(`wave 1c #5: heap after one open/close ${(h0 / 1048576).toFixed(2)} MB, after ten more ${(h1 / 1048576).toFixed(2)} MB (${grow >= 0 ? '+' : ''}${(grow / 1048576).toFixed(2)} MB)`);
+      note(`wave 1c #5: heap after one open/close ${(h0 / 1048576).toFixed(2)} MB, after ten more ${(h1 / 1048576).toFixed(2)} MB (${grow >= 0 ? '+' : ''}${(grow / 1048576).toFixed(2)} MB)${unsettled ? ` — ${unsettled} sample did not settle in ten tries` : ''}`);
       check(JSON.stringify(after1) === JSON.stringify(before) && JSON.stringify(after) === JSON.stringify(before), `wave 1c #5: closing Insights releases its listeners (window/document listeners before ${JSON.stringify(before)}, after one ${JSON.stringify(after1)}, after eleven ${JSON.stringify(after)})`);
       check(grow < 2 * 1048576, `wave 1c #5: ten reopenings do not grow the heap past noise (${(grow / 1048576).toFixed(2)} MB, limit 2 MB)`);
       check(!(await page.$('#insTip')), 'wave 1c #5: the tooltip leaves with the room');
@@ -2614,47 +2574,22 @@ async function wave3aChecks(origin) {
         await one.waitForFunction(() => document.documentElement.getAttribute('data-local-restore') !== 'pending', null, { timeout: 30_000 });
         const oneSees = await one.evaluate(() => [zenScenePref(), zenPaintPref()]);
         check(oneSees.join() === 'waves,mind', `wave3a: 1.0 on the same device reads 2.0's beuk.zenScene.v1 / beuk.zen.painting.v1 as ${oneSees.join(' / ')}`);
-        // DIAG: when do 1.0's two writes reach 2.0's tab (its 'storage' events), against when the read ran
+        // 1.0's writes reach 2.0's tab later, not at once: Chromium gives each renderer its own copy of an origin's
+        // localStorage and brings another tab's writes over as tasks, each announced by a 'storage' event there. A read
+        // before the painting's write has landed still sees 2.0's old copy: CI's "wind / mind". So 2.0's tab listens
+        // before 1.0 writes, and reads once both keys' events have arrived (2.0 has no cache of its own: scene() and the
+        // painting read localStorage each time, so a stale value after the events is still a red).
         await page.evaluate(() => {
-          window.__se = [];
-          addEventListener('storage', (e) => window.__se.push([e.key, e.newValue, Math.round(performance.timeOrigin + performance.now())]));
+          const got = new Set();
+          window.__w3aStorage = got;
+          addEventListener('storage', (e) => { if (e.key) got.add(e.key); });
         });
-        const wrote = await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); return Math.round(performance.timeOrigin + performance.now()); });
-        const twoSeesFull = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1'), Math.round(performance.timeOrigin + performance.now()), JSON.stringify(window.__se)]);
-        const twoSees = twoSeesFull.slice(0, 2);
-        await page.waitForFunction(() => window.__se.length >= 2, null, { timeout: 10_000, polling: 5 }).catch(() => undefined);
-        const evs = await page.evaluate(() => JSON.stringify(window.__se));
-        note(`DIAG wave3a: 1.0 wrote at ${wrote}; 2.0 read ${twoSees.join(' / ')} at ${twoSeesFull[2]} (${twoSeesFull[2] - wrote} ms after), storage events by then ${twoSeesFull[3]}; events after waiting ${evs}`);
-        check(twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}`);
-        // DIAG repro: 2.0's tab busy while 1.0 writes the painting (the scene already seen by 2.0)
-        for (const variant of ['read-in-busy-task', 'read-after-busy-task']) {
-          await one.evaluate(() => { zenSceneSetPref('waves'); localStorage.setItem(ZEN_PAINT_KEY, 'mind'); });
-          await page.waitForFunction(() => window.beukZenSound.scene() === 'waves' && localStorage.getItem('beuk.zen.painting.v1') === 'mind', null, { timeout: 10_000 });
-          await one.evaluate(() => zenSceneSetPref('wind'));
-          await page.waitForFunction(() => window.beukZenSound.scene() === 'wind', null, { timeout: 10_000 });
-          await page.evaluate((v) => {
-            window.__blk = null;
-            setTimeout(() => {
-              const s = performance.timeOrigin + performance.now();
-              while (performance.timeOrigin + performance.now() - s < 1500) { /* busy */ }
-              window.__blk = { s: Math.round(s), e: Math.round(performance.timeOrigin + performance.now()), seen: v === 'read-in-busy-task' ? [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')] : null };
-            }, 0);
-          }, variant);
-          await new Promise((r) => setTimeout(r, 500));
-          const wroteAt = await one.evaluate(() => { localStorage.setItem(ZEN_PAINT_KEY, 'calm'); return Math.round(performance.timeOrigin + performance.now()); });
-          let seen;
-          if (variant === 'read-in-busy-task') {
-            await page.waitForFunction(() => !!window.__blk, null, { timeout: 10_000 });
-            seen = await page.evaluate(() => window.__blk.seen);
-          } else {
-            seen = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
-            await page.waitForFunction(() => !!window.__blk, null, { timeout: 10_000 });
-          }
-          const blk = await page.evaluate(() => window.__blk);
-          await page.waitForFunction(() => localStorage.getItem('beuk.zen.painting.v1') === 'calm', null, { timeout: 10_000 }).catch(() => undefined);
-          const later = await page.evaluate(() => localStorage.getItem('beuk.zen.painting.v1'));
-          note(`DIAG wave3a repro ${variant}: 2.0 busy ${blk.s}..${blk.e}, 1.0 wrote calm at ${wroteAt} (inside: ${wroteAt > blk.s && wroteAt < blk.e}); 2.0 read ${seen.join(' / ')}; later ${later}`);
-        }
+        await one.evaluate(() => { zenSceneSetPref('wind'); localStorage.setItem(ZEN_PAINT_KEY, 'calm'); });
+        const arrived = await page
+          .waitForFunction(() => window.__w3aStorage.has('beuk.zenScene.v1') && window.__w3aStorage.has('beuk.zen.painting.v1'), null, { timeout: 10_000 })
+          .then(() => true, () => false);
+        const twoSees = await page.evaluate(() => [window.beukZenSound.scene(), localStorage.getItem('beuk.zen.painting.v1')]);
+        check(arrived && twoSees.join() === 'wind,calm', `wave3a: 2.0 reads 1.0's choices back: ${twoSees.join(' / ')}${arrived ? '' : " (no 'storage' event for both keys reached 2.0's tab within 10 s)"}`);
 
         // ---- the look in Zen next to 1.0 (reduced motion, settled, the same painting and light): reported ----
         await one.evaluate((b) => applyBookDoc(JSON.parse(JSON.stringify(b))), start);
