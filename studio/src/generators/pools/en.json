@@ -1,0 +1,413 @@
+{
+  "language": "en",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Maren",
+        "transliteration": null,
+        "meaning": "of the sea"
+      },
+      {
+        "display": "Clara",
+        "transliteration": null,
+        "meaning": "bright and clear"
+      },
+      {
+        "display": "Hazel",
+        "transliteration": null,
+        "meaning": "hazel tree"
+      },
+      {
+        "display": "Nora",
+        "transliteration": null,
+        "meaning": "honor and light"
+      },
+      {
+        "display": "Sylvie",
+        "transliteration": null,
+        "meaning": "from the forest"
+      },
+      {
+        "display": "Tessa",
+        "transliteration": null,
+        "meaning": "harvester"
+      },
+      {
+        "display": "Masie",
+        "transliteration": null,
+        "meaning": "pearl"
+      },
+      {
+        "display": "Sloane",
+        "transliteration": null,
+        "meaning": "raider"
+      },
+      {
+        "display": "Kate",
+        "transliteration": null,
+        "meaning": "pure"
+      },
+      {
+        "display": "Carrie",
+        "transliteration": null,
+        "meaning": "free woman"
+      }
+    ],
+    "m": [
+      {
+        "display": "Rowan",
+        "transliteration": null,
+        "meaning": "red-berried tree"
+      },
+      {
+        "display": "Gideon",
+        "transliteration": null,
+        "meaning": "feller of trees"
+      },
+      {
+        "display": "Caleb",
+        "transliteration": null,
+        "meaning": "faithful companion"
+      },
+      {
+        "display": "Arthur",
+        "transliteration": null,
+        "meaning": "stone bear"
+      },
+      {
+        "display": "Bram",
+        "transliteration": null,
+        "meaning": "bramble thicket"
+      },
+      {
+        "display": "Elias",
+        "transliteration": null,
+        "meaning": "steadfast witness"
+      }
+    ],
+    "n": [
+      {
+        "display": "Avery",
+        "transliteration": null,
+        "meaning": "wise counselor"
+      },
+      {
+        "display": "Morgan",
+        "transliteration": null,
+        "meaning": "sea circle"
+      },
+      {
+        "display": "Quinn",
+        "transliteration": null,
+        "meaning": "descendant of counsel"
+      },
+      {
+        "display": "Linden",
+        "transliteration": null,
+        "meaning": "lime tree valley"
+      },
+      {
+        "display": "Ellis",
+        "transliteration": null,
+        "meaning": "kindly and benevolent"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "bright fame"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Ashworth",
+      "transliteration": null,
+      "meaning": "ash tree homestead"
+    },
+    {
+      "display": "Fenwick",
+      "transliteration": null,
+      "meaning": "marsh dairy farm"
+    },
+    {
+      "display": "Calder",
+      "transliteration": null,
+      "meaning": "rocky water"
+    },
+    {
+      "display": "Aldridge",
+      "transliteration": null,
+      "meaning": "old ridge"
+    },
+    {
+      "display": "Whitmore",
+      "transliteration": null,
+      "meaning": "white moor"
+    },
+    {
+      "display": "Mercer",
+      "transliteration": null,
+      "meaning": "cloth merchant"
+    },
+    {
+      "display": "Andrews",
+      "transliteration": null,
+      "meaning": "son of Andrew"
+    },
+    {
+      "display": "Reyes",
+      "transliteration": null,
+      "meaning": "royal lineage"
+    },
+    {
+      "display": "Vance",
+      "transliteration": null,
+      "meaning": "dweller by the fen"
+    }
+  ],
+  "places": [
+    {
+      "display": "Alderford",
+      "transliteration": null,
+      "meaning": "alder river crossing"
+    },
+    {
+      "display": "Briarhaven",
+      "transliteration": null,
+      "meaning": "sheltered thorn harbor"
+    },
+    {
+      "display": "Cinderhollow",
+      "transliteration": null,
+      "meaning": "ash-lined valley"
+    },
+    {
+      "display": "Dunmore",
+      "transliteration": null,
+      "meaning": "hill by the moor"
+    },
+    {
+      "display": "Glassmere",
+      "transliteration": null,
+      "meaning": "clear still lake"
+    },
+    {
+      "display": "Oakhaven",
+      "transliteration": null,
+      "meaning": "safe oak port"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "No harbor forgets the hull that wintered inside its seawall.",
+      "attributedTo": "Captain Orin Halvorsen, Tide-Log of 1894"
+    },
+    {
+      "text": "Every ledger keeps two accounts: what was weighed, and what was hidden.",
+      "attributedTo": "Mireille Vance, Customs Almanac"
+    },
+    {
+      "text": "Maps are polite agreements about where the mist begins.",
+      "attributedTo": "Corwin Bell, Coastal Surveys"
+    },
+    {
+      "text": "A locked drawer holds less than the hesitation before the key turns.",
+      "attributedTo": "Hester Bramwell, Letters from Dunmore"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Office",
+            "value": "Harbor Customs House, {place}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "From",
+            "value": "{person}"
+          },
+          {
+            "label": "Subject",
+            "value": "Berth clearance and cargo manifest"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Office",
+            "value": "Northern Railway Syndicate, {place}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "From",
+            "value": "{person}"
+          },
+          {
+            "label": "Subject",
+            "value": "Quarterly timber survey"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Station",
+            "value": "{place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "To",
+            "value": "{person}"
+          },
+          {
+            "label": "Dispatch",
+            "value": "VESSEL DELAYED BY FOG STOP HOLD BERTH UNTIL DAWN STOP"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Station",
+            "value": "{place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "To",
+            "value": "{person}"
+          },
+          {
+            "label": "Dispatch",
+            "value": "LEDGER ARRIVED INTACT STOP AWAIT FURTHER INSTRUCTIONS STOP"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Waybill No.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origin",
+            "value": "{place}"
+          },
+          {
+            "label": "Consignee",
+            "value": "{person}"
+          },
+          {
+            "label": "Consignment",
+            "value": "Twelve crates of brass instruments and chart paper"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Waybill No.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origin",
+            "value": "{place}"
+          },
+          {
+            "label": "Consignee",
+            "value": "{person}"
+          },
+          {
+            "label": "Consignment",
+            "value": "Six casks of lamp oil and hemp cordage"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Authority",
+            "value": "Port Inspection Seal — {place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Officer",
+            "value": "{person}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Authority",
+            "value": "Municipal Registry — {place}"
+          },
+          {
+            "label": "Date",
+            "value": "{date}"
+          },
+          {
+            "label": "Officer",
+            "value": "{person}"
+          },
+          {
+            "label": "Reference",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

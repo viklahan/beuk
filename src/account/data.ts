@@ -43,6 +43,10 @@ export const ACCOUNT_DELETED_TABLES = [
   'aris_settings',
   'aris_keys',
   'ai_writes',
+  // Generators (migration 032): the writer's encrypted Gemini key and
+  // generation cache are removed with the account.
+  'generator_keys',
+  'generator_cache',
   'password_resets',
   'email_confirmations',
   'manuscripts',
@@ -881,6 +885,8 @@ export async function deleteAccount(
     }
     await tx.query('update billing_subscriptions set user_id = null where user_id = $1', [userId]);
     await tx.query('update billing_events set user_id = null where user_id = $1', [userId]);
+    await del('generator_cache', 'delete from generator_cache where user_id = $1', [userId]);
+    await del('generator_keys', 'delete from generator_keys where user_id = $1', [userId]);
     await del('oauth_tokens', 'delete from oauth_tokens where user_id = $1', [userId]);
     await del('sessions', 'delete from sessions where user_id = $1', [userId]);
     await del('users', 'delete from users where id = $1', [userId]);

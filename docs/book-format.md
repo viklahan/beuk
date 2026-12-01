@@ -128,6 +128,20 @@ The studio replaces any value outside these lists with the follow-the-front defa
 
 Binary fields (`images[].data`, `cover.data`, `fonts[].data`, `research.files[].data`, and the same inside history and `historyPool`) hold canonical base64 or a stored-picture ref, `beuk-pic:` plus a SHA-256 in hex. Base64 that is not canonical stays inline in 1.0 and is accepted. A dehydrated book from the server is therefore valid.
 
+### Generators (`generated` and `section.epigraph`)
+
+Optional top-level `generated` (omitted when empty so books without accepted generator items serialize unchanged) holds `{ names?, chapters?, epigraphs?, frames?, prompts?, imagePrompts?, bindings? }`:
+
+- `names[]`: accepted character and place names (`NameItem`: `id`, `kind`, `language`, `display`, `transliteration`, `gender`, `meaning`, `seedRef`).
+- `chapters[]`: accepted chapter name suggestions (`ChapterNameItem`: `id`, `style`, `language`, `title`, `subtitle`, `note`, `seedRef`); can be applied directly to the active chapter's `title` and `subtitle`.
+- `epigraphs[]`: accepted fictional epigraphs (`EpigraphItem`: `id`, `language`, `text`, `attributedTo`).
+- `frames[]`: accepted fictional document frames (`FrameItem`: `id`, `kind`, `language`, `fields: { label, value }[]`).
+- `prompts[]`: accepted writing prompts (`PromptItem`: `id`, `kind`, `language`, `title`, `prompt`, `hook`, `seedRef`); can also be copied into `notebook.notes` or inserted as a draft note in a chapter.
+- `imagePrompts[]`: accepted art-direction image prompts (`ImagePromptItem`: `id`, `use`, `medium`, `aspectRatio`, `language`, `title`, `prompt`, `altText`, `seedRef`); can be copied, saved into `notebook.notes`, or inserted as a draft art brief note in a chapter.
+- `bindings`: map of Covenant character id (`bible.entries[].id`) to accepted `NameItem.id`; resolved consistently across exports without regenerating anything at build time.
+
+Optional `section.epigraph` (`{ text, attributedTo }`) attaches an epigraph directly under a chapter's opening title across preview, EPUB, Print PDF, Standalone HTML, Word, Markdown, and plain text.
+
 Ids: a section id is `s` plus 7 base36 characters; a `bookId` is `urn:uuid:<uuid>`. Legacy ids are upgraded (`bookId`) or warned about, never dropped.
 
 ### Enums

@@ -1,0 +1,378 @@
+{
+  "language": "hu",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Eszter",
+        "transliteration": null,
+        "meaning": "csillag"
+      },
+      {
+        "display": "Zsófia",
+        "transliteration": null,
+        "meaning": "bölcsesség"
+      },
+      {
+        "display": "Ilona",
+        "transliteration": null,
+        "meaning": "ragyogó fény"
+      },
+      {
+        "display": "Borbála",
+        "transliteration": null,
+        "meaning": "messziről jött"
+      },
+      {
+        "display": "Katalin",
+        "transliteration": null,
+        "meaning": "tiszta"
+      },
+      {
+        "display": "Réka",
+        "transliteration": null,
+        "meaning": "tiszta víz"
+      }
+    ],
+    "m": [
+      {
+        "display": "Gábor",
+        "transliteration": null,
+        "meaning": "erős hírnök"
+      },
+      {
+        "display": "István",
+        "transliteration": null,
+        "meaning": "koszorús"
+      },
+      {
+        "display": "László",
+        "transliteration": null,
+        "meaning": "dicső uralkodó"
+      },
+      {
+        "display": "Miklós",
+        "transliteration": null,
+        "meaning": "nép győzelme"
+      },
+      {
+        "display": "Péter",
+        "transliteration": null,
+        "meaning": "kőszikla"
+      },
+      {
+        "display": "Zoltán",
+        "transliteration": null,
+        "meaning": "hűséges vezető"
+      }
+    ],
+    "n": [
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "védelmező"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "fényes hírnév"
+      },
+      {
+        "display": "Alex",
+        "transliteration": null,
+        "meaning": "oltalmazó"
+      },
+      {
+        "display": "Noa",
+        "transliteration": null,
+        "meaning": "nyugalom"
+      },
+      {
+        "display": "Csaba",
+        "transliteration": null,
+        "meaning": "vándorló ajándék"
+      },
+      {
+        "display": "Bence",
+        "transliteration": null,
+        "meaning": "áldott"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Kovács",
+      "transliteration": null,
+      "meaning": "kovács"
+    },
+    {
+      "display": "Szabó",
+      "transliteration": null,
+      "meaning": "szabó"
+    },
+    {
+      "display": "Molnár",
+      "transliteration": null,
+      "meaning": "molnár"
+    },
+    {
+      "display": "Varga",
+      "transliteration": null,
+      "meaning": "varga"
+    },
+    {
+      "display": "Farkas",
+      "transliteration": null,
+      "meaning": "farkas"
+    },
+    {
+      "display": "Balogh",
+      "transliteration": null,
+      "meaning": "balkezes"
+    }
+  ],
+  "places": [
+    {
+      "display": "Fehérvár-Alsó",
+      "transliteration": null,
+      "meaning": "alsó fehér vár"
+    },
+    {
+      "display": "Kőhíd",
+      "transliteration": null,
+      "meaning": "kőből épült híd"
+    },
+    {
+      "display": "Ködfalva",
+      "transliteration": null,
+      "meaning": "ködös falu"
+    },
+    {
+      "display": "Tiszapart",
+      "transliteration": null,
+      "meaning": "folyóparti település"
+    },
+    {
+      "display": "Sötétvölgy",
+      "transliteration": null,
+      "meaning": "árnyas völgy"
+    },
+    {
+      "display": "Régi Kikötő",
+      "transliteration": null,
+      "meaning": "régi kikötő"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "A folyó köde egyenlővé teszi a világítótornyot és a zseblámpát.",
+      "attributedTo": "Endre Molnár, Kikötői napló"
+    },
+    {
+      "text": "A gondosan vezetett főkönyv hallgat arról, mit nem mértek le.",
+      "attributedTo": "Erzsébet Varga, Kőhídi levelek"
+    },
+    {
+      "text": "A menetrend pontos, csak a tél nem olvassa el.",
+      "attributedTo": "Árpád Szabó, Vasúti krónika"
+    },
+    {
+      "text": "Aki a pecsétet őrzi, az ajtó súlyát is ismeri.",
+      "attributedTo": "Sarolta Farkas, Városi levéltár"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Hivatal",
+            "value": "Kikötői Vámhivatal, {place}"
+          },
+          {
+            "label": "Iktatószám",
+            "value": "{ref}"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          },
+          {
+            "label": "Feladó",
+            "value": "{person}"
+          },
+          {
+            "label": "Tárgy",
+            "value": "Rakományjegyzék és kikötési engedély"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Hivatal",
+            "value": "Északi Vasúti Igazgatóság, {place}"
+          },
+          {
+            "label": "Iktatószám",
+            "value": "{ref}"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          },
+          {
+            "label": "Feladó",
+            "value": "{person}"
+          },
+          {
+            "label": "Tárgy",
+            "value": "Negyedéves forgalmi jelentés"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Távíróállomás",
+            "value": "{place}"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          },
+          {
+            "label": "Címzett",
+            "value": "{person}"
+          },
+          {
+            "label": "Távirat",
+            "value": "HAJÓ KÖD MIATT KÉSIK STOP VÁRJON A RAKPARTON STOP"
+          },
+          {
+            "label": "Iktatószám",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Távíróállomás",
+            "value": "{place}"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          },
+          {
+            "label": "Címzett",
+            "value": "{person}"
+          },
+          {
+            "label": "Távirat",
+            "value": "IRATOK SÉRTETLENÜL MEGÉRKEZTEK STOP IGAZOLJA VISSZA STOP"
+          },
+          {
+            "label": "Iktatószám",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Fuvarlevél sz.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Feladás helye",
+            "value": "{place}"
+          },
+          {
+            "label": "Címzett",
+            "value": "{person}"
+          },
+          {
+            "label": "Küldemény",
+            "value": "Tíz láda mérőműszer és térkép"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Fuvarlevél sz.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Feladás helye",
+            "value": "{place}"
+          },
+          {
+            "label": "Címzett",
+            "value": "{person}"
+          },
+          {
+            "label": "Küldemény",
+            "value": "Hat bála nyomdai papír"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Hatóság",
+            "value": "Vámhivatal — {place}"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          },
+          {
+            "label": "Tisztviselő",
+            "value": "{person}"
+          },
+          {
+            "label": "Iktatószám",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Hatóság",
+            "value": "Városi Jegyzőség — {place}"
+          },
+          {
+            "label": "Dátum",
+            "value": "{date}"
+          },
+          {
+            "label": "Tisztviselő",
+            "value": "{person}"
+          },
+          {
+            "label": "Iktatószám",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

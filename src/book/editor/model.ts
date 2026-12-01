@@ -139,6 +139,7 @@ const OPTIONAL: Readonly<Record<string, readonly string[]>> = {
   bible: ['entries'],
   notebook: ['notes'],
   research: ['files'],
+  generated: ['names', 'epigraphs', 'frames', 'prompts'],
 };
 
 /** Each optional container the book lacks, and each such list missing from one it has, made empty and marked absent. */

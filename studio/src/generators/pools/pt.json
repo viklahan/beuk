@@ -1,0 +1,378 @@
+{
+  "language": "pt",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Inês",
+        "transliteration": null,
+        "meaning": "serena e pura"
+      },
+      {
+        "display": "Beatriz",
+        "transliteration": null,
+        "meaning": "viajante feliz"
+      },
+      {
+        "display": "Helena",
+        "transliteration": null,
+        "meaning": "claridade"
+      },
+      {
+        "display": "Leonor",
+        "transliteration": null,
+        "meaning": "luz compassiva"
+      },
+      {
+        "display": "Catarina",
+        "transliteration": null,
+        "meaning": "límpida"
+      },
+      {
+        "display": "Mariana",
+        "transliteration": null,
+        "meaning": "graça do mar"
+      }
+    ],
+    "m": [
+      {
+        "display": "Duarte",
+        "transliteration": null,
+        "meaning": "guardião próspero"
+      },
+      {
+        "display": "Henrique",
+        "transliteration": null,
+        "meaning": "senhor da casa"
+      },
+      {
+        "display": "Rafael",
+        "transliteration": null,
+        "meaning": "cura e auxílio"
+      },
+      {
+        "display": "Tiago",
+        "transliteration": null,
+        "meaning": "aquele que segue"
+      },
+      {
+        "display": "Afonso",
+        "transliteration": null,
+        "meaning": "nobre e pronto"
+      },
+      {
+        "display": "Vasco",
+        "transliteration": null,
+        "meaning": "corvo das falésias"
+      }
+    ],
+    "n": [
+      {
+        "display": "Ariel",
+        "transliteration": null,
+        "meaning": "espírito atento"
+      },
+      {
+        "display": "Noa",
+        "transliteration": null,
+        "meaning": "repouso"
+      },
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "defensor"
+      },
+      {
+        "display": "Gael",
+        "transliteration": null,
+        "meaning": "generoso"
+      },
+      {
+        "display": "Cruz",
+        "transliteration": null,
+        "meaning": "encruzilhada"
+      },
+      {
+        "display": "Luan",
+        "transliteration": null,
+        "meaning": "clarão lunar"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Almeida",
+      "transliteration": null,
+      "meaning": "planalto"
+    },
+    {
+      "display": "Nogueira",
+      "transliteration": null,
+      "meaning": "árvore de nozes"
+    },
+    {
+      "display": "Ribeiro",
+      "transliteration": null,
+      "meaning": "ribeiro de água"
+    },
+    {
+      "display": "Carvalho",
+      "transliteration": null,
+      "meaning": "carvalho antigo"
+    },
+    {
+      "display": "Teixeira",
+      "transliteration": null,
+      "meaning": "bosque de teixos"
+    },
+    {
+      "display": "Mendes",
+      "transliteration": null,
+      "meaning": "filho de Mendo"
+    }
+  ],
+  "places": [
+    {
+      "display": "Porto Velho",
+      "transliteration": null,
+      "meaning": "ancoradouro antigo"
+    },
+    {
+      "display": "Vila Clara",
+      "transliteration": null,
+      "meaning": "vila luminosa"
+    },
+    {
+      "display": "Serra Branca",
+      "transliteration": null,
+      "meaning": "serra de neblina"
+    },
+    {
+      "display": "Ribeira Alta",
+      "transliteration": null,
+      "meaning": "margem elevada"
+    },
+    {
+      "display": "Cabo Frio",
+      "transliteration": null,
+      "meaning": "promontório fresco"
+    },
+    {
+      "display": "Ponte Nova",
+      "transliteration": null,
+      "meaning": "travessia recente"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "O nevoeiro do cais mede melhor a espera do que qualquer relógio.",
+      "attributedTo": "Gaspar Nogueira, Cadernos do Cais"
+    },
+    {
+      "text": "Cada mapa guarda uma enseada que nenhum piloto quis nomear.",
+      "attributedTo": "Guiomar Almeida, Diário de Maré"
+    },
+    {
+      "text": "O papel aceita a tinta com paciência; o silêncio guarda o resto.",
+      "attributedTo": "Baltazar Ribeiro, Cartas da Ribeira"
+    },
+    {
+      "text": "Quem confere o peso das caixas raramente pergunta o que levam.",
+      "attributedTo": "Cândida Teixeira, Registos de Alfândega"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Repartição",
+            "value": "Capitania do Porto, {place}"
+          },
+          {
+            "label": "Referência",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Remetente",
+            "value": "{person}"
+          },
+          {
+            "label": "Assunto",
+            "value": "Despacho aduaneiro e manifesto"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Repartição",
+            "value": "Direção de Correios e Telégrafos, {place}"
+          },
+          {
+            "label": "Referência",
+            "value": "{ref}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Remetente",
+            "value": "{person}"
+          },
+          {
+            "label": "Assunto",
+            "value": "Conferência trimestral de arquivo"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Estação Telegráfica",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinatário",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegrama",
+            "value": "NAVIO RETIDO PELA NEBLINA STOP AGUARDAR NO CAIS SUL STOP"
+          },
+          {
+            "label": "Referência",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Estação Telegráfica",
+            "value": "{place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Destinatário",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegrama",
+            "value": "ENCOMENDA ENTREGUE INTACTA STOP CONFIRMAR PARTIDA STOP"
+          },
+          {
+            "label": "Referência",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Guia de remessa",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origem",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatário",
+            "value": "{person}"
+          },
+          {
+            "label": "Carga",
+            "value": "Dez caixas de bússolas e papel de linho"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Guia de remessa",
+            "value": "{ref}"
+          },
+          {
+            "label": "Origem",
+            "value": "{place}"
+          },
+          {
+            "label": "Destinatário",
+            "value": "{person}"
+          },
+          {
+            "label": "Carga",
+            "value": "Seis fardos de lona náutica"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Autoridade",
+            "value": "Alfândega Marítima — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Escrivão",
+            "value": "{person}"
+          },
+          {
+            "label": "Referência",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Autoridade",
+            "value": "Registo Municipal — {place}"
+          },
+          {
+            "label": "Data",
+            "value": "{date}"
+          },
+          {
+            "label": "Escrivão",
+            "value": "{person}"
+          },
+          {
+            "label": "Referência",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}
