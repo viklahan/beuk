@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 and 26 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 27 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 and 26 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 27 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -11468,3 +11468,435 @@ change when another branch's section merges first. It is not covered by V's sign
 - **mr** मराठी: `या पानसंख्येसाठी समास आणि गटर प्रिंटरच्या किमान मर्यादेपेक्षा जास्त आहेत, आणि प्रत्येक चित्राला ठेवलेल्या आकारात छपाईचे रिझोल्यूशन आहे. या ट्रिमसाठी पानसंख्या कोणत्याही स्टोअरच्या पानमर्यादेशी तपासली नाही.`
 - **ja** 日本語: `余白とノドはこのページ数に対する印刷所の最小値を上回り、すべての絵は置かれた大きさで印刷解像度を備えています。ページ数は、この仕上がりについてどのストアのページ範囲とも照合していません。`
 - **zh-Hans** 简体中文: `页边距与订口高于印刷厂对这一页数的最低要求，每张图片在其放置尺寸下都具备印刷分辨率。页数未与任何书店对该开本的页数范围核对。`
+
+## 27. Copy report and Download report (23 keys, 2026-12-01)
+
+V's request of 2026-12-01 ("Need to allow user to copy or download the full export/import reports", `client/index.html`
+`BEUK:reportcopy`): every import and export report has "Copy report" and "Download report", giving the same plain text; the
+text opens with a header whose labels are these keys. The keys are in `REPORTCOPY_STRINGS` (English and the 12 packs beside it),
+and for Hindi and Marathi in the `BEUK:ui-hi-mr` block after `next.neverStored`. **English is Claude's, for V to confirm in the PR.
+All 14 other languages below are UNSIGNED drafts written by Claude by hand: not approved, not read by a native speaker.** No
+translation service or API was called. Where a language already had the words ("Download report" is each pack's `store.download`;
+"Store-ready?", "Print" and "eBook" are each pack's `store.title`, `store.mode.print`, `store.mode.ebook`), the drafts reuse them.
+The section number may change when another branch's section merges first.
+
+- `rpt.copy`, `rpt.download`: the two buttons, on every report. `rpt.downloadPage`: the print report's existing HTML download
+  (`#btnStoreDownload`, which said "Download report" before), renamed so the store modal does not carry two buttons of one name.
+- `rpt.copied`, `rpt.copyRefused`: the toasts after Copy; the refusal offers Download.
+- `rpt.h.*`: the header's labels. `rpt.noTitle`, `rpt.noFile`, `rpt.buildUnknown`, `rpt.shelf`: header values Beuk writes when
+  there is no title, no file (a print check reads the laid-out book), no build name on the page, or several books (bulk import).
+- `rpt.n.*`: each report's name, the text's first line.
+
+### `rpt.copy`
+
+- **en** (source, Claude's): Copy report
+- **es** Español: `Copiar el informe`
+- **fr** Français: `Copier le rapport`
+- **de** Deutsch: `Bericht kopieren`
+- **it** Italiano: `Copia il rapporto`
+- **pt** Português: `Copiar o relatório`
+- **nl** Nederlands: `Rapport kopiëren`
+- **pl** Polski: `Kopiuj raport`
+- **ru** Русский: `Копировать отчёт`
+- **tr** Türkçe: `Raporu kopyala`
+- **ar** العربية: `نسخ التقرير`
+- **hi** हिन्दी: `रिपोर्ट कॉपी करें`
+- **mr** मराठी: `अहवाल कॉपी करा`
+- **ja** 日本語: `レポートをコピー`
+- **zh-Hans** 简体中文: `复制报告`
+
+### `rpt.download`
+
+- **en** (source, Claude's): Download report
+- **es** Español: `Descargar el informe`
+- **fr** Français: `Télécharger le rapport`
+- **de** Deutsch: `Bericht herunterladen`
+- **it** Italiano: `Scarica il rapporto`
+- **pt** Português: `Transferir o relatório`
+- **nl** Nederlands: `Rapport downloaden`
+- **pl** Polski: `Pobierz raport`
+- **ru** Русский: `Скачать отчёт`
+- **tr** Türkçe: `Raporu indir`
+- **ar** العربية: `تنزيل التقرير`
+- **hi** हिन्दी: `रिपोर्ट डाउनलोड करें`
+- **mr** मराठी: `अहवाल डाउनलोड करा`
+- **ja** 日本語: `レポートをダウンロード`
+- **zh-Hans** 简体中文: `下载报告`
+
+### `rpt.downloadPage`
+
+- **en** (source, Claude's): Download as a web page
+- **es** Español: `Descargar como página web`
+- **fr** Français: `Télécharger en page web`
+- **de** Deutsch: `Als Webseite herunterladen`
+- **it** Italiano: `Scarica come pagina web`
+- **pt** Português: `Transferir como página web`
+- **nl** Nederlands: `Downloaden als webpagina`
+- **pl** Polski: `Pobierz jako stronę internetową`
+- **ru** Русский: `Скачать как веб-страницу`
+- **tr** Türkçe: `Web sayfası olarak indir`
+- **ar** العربية: `التنزيل كصفحة ويب`
+- **hi** हिन्दी: `वेब पेज के रूप में डाउनलोड करें`
+- **mr** मराठी: `वेब पेज म्हणून डाउनलोड करा`
+- **ja** 日本語: `Webページとしてダウンロード`
+- **zh-Hans** 简体中文: `下载为网页`
+
+### `rpt.copied`
+
+- **en** (source, Claude's): Report copied
+- **es** Español: `Informe copiado`
+- **fr** Français: `Rapport copié`
+- **de** Deutsch: `Bericht kopiert`
+- **it** Italiano: `Rapporto copiato`
+- **pt** Português: `Relatório copiado`
+- **nl** Nederlands: `Rapport gekopieerd`
+- **pl** Polski: `Skopiowano raport`
+- **ru** Русский: `Отчёт скопирован`
+- **tr** Türkçe: `Rapor kopyalandı`
+- **ar** العربية: `نُسخ التقرير`
+- **hi** हिन्दी: `रिपोर्ट कॉपी हो गई`
+- **mr** मराठी: `अहवाल कॉपी झाला`
+- **ja** 日本語: `レポートをコピーしました`
+- **zh-Hans** 简体中文: `报告已复制`
+
+### `rpt.copyRefused`
+
+- **en** (source, Claude's): Your browser did not let Beuk copy to the clipboard. Download report saves the same text as a file.
+- **es** Español: `Tu navegador no permitió que Beuk copiara al portapapeles. Descargar el informe guarda el mismo texto en un archivo.`
+- **fr** Français: `Votre navigateur n’a pas permis à Beuk de copier dans le presse-papiers. Télécharger le rapport enregistre le même texte dans un fichier.`
+- **de** Deutsch: `Dein Browser hat Beuk das Kopieren in die Zwischenablage nicht erlaubt. „Bericht herunterladen“ speichert denselben Text als Datei.`
+- **it** Italiano: `Il tuo browser non ha permesso a Beuk di copiare negli appunti. Scarica il rapporto salva lo stesso testo in un file.`
+- **pt** Português: `O seu navegador não deixou o Beuk copiar para a área de transferência. Transferir o relatório guarda o mesmo texto num ficheiro.`
+- **nl** Nederlands: `Je browser liet Beuk niet naar het klembord kopiëren. Met Rapport downloaden bewaar je dezelfde tekst als bestand.`
+- **pl** Polski: `Twoja przeglądarka nie pozwoliła Beuk skopiować do schowka. „Pobierz raport” zapisze ten sam tekst w pliku.`
+- **ru** Русский: `Браузер не разрешил Beuk скопировать текст в буфер обмена. Кнопка «Скачать отчёт» сохранит тот же текст в файл.`
+- **tr** Türkçe: `Tarayıcınız Beuk'un panoya kopyalamasına izin vermedi. Raporu indir aynı metni bir dosyaya kaydeder.`
+- **ar** العربية: `لم يسمح متصفحك لـ Beuk بالنسخ إلى الحافظة. يحفظ «تنزيل التقرير» النص نفسه في ملف.`
+- **hi** हिन्दी: `आपके ब्राउज़र ने Beuk को क्लिपबोर्ड पर कॉपी नहीं करने दिया। “रिपोर्ट डाउनलोड करें” वही टेक्स्ट एक फ़ाइल में सेव करता है।`
+- **mr** मराठी: `तुमच्या ब्राउझरने Beuk ला क्लिपबोर्डवर कॉपी करू दिले नाही. “अहवाल डाउनलोड करा” तोच मजकूर फाइलमध्ये सेव्ह करते.`
+- **ja** 日本語: `ブラウザーが Beuk によるクリップボードへのコピーを許可しませんでした。「レポートをダウンロード」で同じテキストをファイルに保存できます。`
+- **zh-Hans** 简体中文: `你的浏览器不允许 Beuk 复制到剪贴板。“下载报告”会把同样的文字保存为文件。`
+
+### `rpt.h.book`
+
+- **en** (source, Claude's): Book
+- **es** Español: `Libro`
+- **fr** Français: `Livre`
+- **de** Deutsch: `Buch`
+- **it** Italiano: `Libro`
+- **pt** Português: `Livro`
+- **nl** Nederlands: `Boek`
+- **pl** Polski: `Książka`
+- **ru** Русский: `Книга`
+- **tr** Türkçe: `Kitap`
+- **ar** العربية: `الكتاب`
+- **hi** हिन्दी: `किताब`
+- **mr** मराठी: `पुस्तक`
+- **ja** 日本語: `本`
+- **zh-Hans** 简体中文: `书`
+
+### `rpt.h.file`
+
+- **en** (source, Claude's): File checked
+- **es** Español: `Archivo revisado`
+- **fr** Français: `Fichier vérifié`
+- **de** Deutsch: `Geprüfte Datei`
+- **it** Italiano: `File controllato`
+- **pt** Português: `Ficheiro verificado`
+- **nl** Nederlands: `Gecontroleerd bestand`
+- **pl** Polski: `Sprawdzony plik`
+- **ru** Русский: `Проверенный файл`
+- **tr** Türkçe: `Denetlenen dosya`
+- **ar** العربية: `الملف الذي فُحص`
+- **hi** हिन्दी: `जाँची गई फ़ाइल`
+- **mr** मराठी: `तपासलेली फाइल`
+- **ja** 日本語: `確認したファイル`
+- **zh-Hans** 简体中文: `检查的文件`
+
+### `rpt.h.fileImported`
+
+- **en** (source, Claude's): File imported
+- **es** Español: `Archivo importado`
+- **fr** Français: `Fichier importé`
+- **de** Deutsch: `Importierte Datei`
+- **it** Italiano: `File importato`
+- **pt** Português: `Ficheiro importado`
+- **nl** Nederlands: `Geïmporteerd bestand`
+- **pl** Polski: `Zaimportowany plik`
+- **ru** Русский: `Импортированный файл`
+- **tr** Türkçe: `İçe aktarılan dosya`
+- **ar** العربية: `الملف المستورد`
+- **hi** हिन्दी: `इम्पोर्ट की गई फ़ाइल`
+- **mr** मराठी: `इम्पोर्ट केलेली फाइल`
+- **ja** 日本語: `取り込んだファイル`
+- **zh-Hans** 简体中文: `导入的文件`
+
+### `rpt.h.store`
+
+- **en** (source, Claude's): Store and preset
+- **es** Español: `Tienda y ajuste predefinido`
+- **fr** Français: `Boutique et préréglage`
+- **de** Deutsch: `Shop und Vorgabe`
+- **it** Italiano: `Store e preimpostazione`
+- **pt** Português: `Loja e predefinição`
+- **nl** Nederlands: `Winkel en voorinstelling`
+- **pl** Polski: `Sklep i ustawienie`
+- **ru** Русский: `Магазин и набор настроек`
+- **tr** Türkçe: `Mağaza ve ön ayar`
+- **ar** العربية: `المتجر والإعداد المسبق`
+- **hi** हिन्दी: `स्टोर और प्रीसेट`
+- **mr** मराठी: `स्टोअर आणि प्रीसेट`
+- **ja** 日本語: `ストアとプリセット`
+- **zh-Hans** 简体中文: `商店与预设`
+
+### `rpt.h.when`
+
+- **en** (source, Claude's): Date and time
+- **es** Español: `Fecha y hora`
+- **fr** Français: `Date et heure`
+- **de** Deutsch: `Datum und Uhrzeit`
+- **it** Italiano: `Data e ora`
+- **pt** Português: `Data e hora`
+- **nl** Nederlands: `Datum en tijd`
+- **pl** Polski: `Data i godzina`
+- **ru** Русский: `Дата и время`
+- **tr** Türkçe: `Tarih ve saat`
+- **ar** العربية: `التاريخ والوقت`
+- **hi** हिन्दी: `तारीख़ और समय`
+- **mr** मराठी: `तारीख आणि वेळ`
+- **ja** 日本語: `日時`
+- **zh-Hans** 简体中文: `日期和时间`
+
+### `rpt.h.build`
+
+- **en** (source, Claude's): Beuk build
+- **es** Español: `Versión de Beuk`
+- **fr** Français: `Version de Beuk`
+- **de** Deutsch: `Beuk-Version`
+- **it** Italiano: `Versione di Beuk`
+- **pt** Português: `Versão do Beuk`
+- **nl** Nederlands: `Beuk-versie`
+- **pl** Polski: `Wersja Beuk`
+- **ru** Русский: `Версия Beuk`
+- **tr** Türkçe: `Beuk sürümü`
+- **ar** العربية: `إصدار Beuk`
+- **hi** हिन्दी: `Beuk का बिल्ड`
+- **mr** मराठी: `Beuk चा बिल्ड`
+- **ja** 日本語: `Beuk のビルド`
+- **zh-Hans** 简体中文: `Beuk 版本`
+
+### `rpt.noTitle`
+
+- **en** (source, Claude's): no title yet
+- **es** Español: `aún sin título`
+- **fr** Français: `pas encore de titre`
+- **de** Deutsch: `noch kein Titel`
+- **it** Italiano: `ancora senza titolo`
+- **pt** Português: `ainda sem título`
+- **nl** Nederlands: `nog geen titel`
+- **pl** Polski: `jeszcze bez tytułu`
+- **ru** Русский: `пока без названия`
+- **tr** Türkçe: `henüz başlık yok`
+- **ar** العربية: `بلا عنوان بعد`
+- **hi** हिन्दी: `अभी कोई शीर्षक नहीं`
+- **mr** मराठी: `अजून शीर्षक नाही`
+- **ja** 日本語: `書名はまだありません`
+- **zh-Hans** 简体中文: `还没有书名`
+
+### `rpt.noFile`
+
+- **en** (source, Claude's): none: this check reads the book as it is laid out for print
+- **es** Español: `ninguno: esta comprobación lee el libro tal como se maqueta para imprenta`
+- **fr** Français: `aucun : ce contrôle lit le livre tel qu’il est mis en page pour l’impression`
+- **de** Deutsch: `keine: diese Prüfung liest das Buch so, wie es für den Druck gesetzt ist`
+- **it** Italiano: `nessuno: questo controllo legge il libro come è impaginato per la stampa`
+- **pt** Português: `nenhum: esta verificação lê o livro tal como está paginado para impressão`
+- **nl** Nederlands: `geen: deze controle leest het boek zoals het voor druk is opgemaakt`
+- **pl** Polski: `brak: ta kontrola czyta książkę tak, jak jest złożona do druku`
+- **ru** Русский: `нет: эта проверка читает книгу в том виде, в каком она свёрстана для печати`
+- **tr** Türkçe: `yok: bu kontrol kitabı baskı için dizildiği hâliyle okur`
+- **ar** العربية: `لا يوجد: يقرأ هذا الفحص الكتاب كما هو منسّق للطباعة`
+- **hi** हिन्दी: `कोई नहीं: यह जाँच किताब को वैसे पढ़ती है जैसे वह प्रिंट के लिए सजाई गई है`
+- **mr** मराठी: `काहीही नाही: ही तपासणी पुस्तक प्रिंटसाठी जसे मांडले आहे तसे वाचते`
+- **ja** 日本語: `なし：この確認は印刷用に組まれた本を読みます`
+- **zh-Hans** 简体中文: `无：此项检查读取按印刷排版的书`
+
+### `rpt.buildUnknown`
+
+- **en** (source, Claude's): not known: this page does not name its build
+- **es** Español: `desconocida: esta página no indica su versión`
+- **fr** Français: `inconnue : cette page n’indique pas sa version`
+- **de** Deutsch: `unbekannt: diese Seite nennt ihre Version nicht`
+- **it** Italiano: `sconosciuta: questa pagina non indica la sua versione`
+- **pt** Português: `desconhecida: esta página não indica a sua versão`
+- **nl** Nederlands: `onbekend: deze pagina noemt haar versie niet`
+- **pl** Polski: `nieznana: ta strona nie podaje swojej wersji`
+- **ru** Русский: `неизвестна: эта страница не называет свою версию`
+- **tr** Türkçe: `bilinmiyor: bu sayfa sürümünü belirtmiyor`
+- **ar** العربية: `غير معروف: لا تذكر هذه الصفحة إصدارها`
+- **hi** हिन्दी: `पता नहीं: यह पेज अपना बिल्ड नहीं बताता`
+- **mr** मराठी: `माहीत नाही: हे पेज आपला बिल्ड सांगत नाही`
+- **ja** 日本語: `不明：このページはビルド名を示していません`
+- **zh-Hans** 简体中文: `未知：此页面没有标明它的版本`
+
+### `rpt.shelf`
+
+- **en** (source, Claude's): your shelf (several books)
+- **es** Español: `tu estantería (varios libros)`
+- **fr** Français: `votre étagère (plusieurs livres)`
+- **de** Deutsch: `dein Regal (mehrere Bücher)`
+- **it** Italiano: `il tuo scaffale (più libri)`
+- **pt** Português: `a sua estante (vários livros)`
+- **nl** Nederlands: `je boekenplank (meerdere boeken)`
+- **pl** Polski: `twoja półka (kilka książek)`
+- **ru** Русский: `ваша полка (несколько книг)`
+- **tr** Türkçe: `rafınız (birkaç kitap)`
+- **ar** العربية: `رفّك (عدة كتب)`
+- **hi** हिन्दी: `आपका शेल्फ़ (कई किताबें)`
+- **mr** मराठी: `तुमचे शेल्फ (अनेक पुस्तके)`
+- **ja** 日本語: `本棚（複数の本）`
+- **zh-Hans** 简体中文: `你的书架（多本书）`
+
+### `rpt.n.import`
+
+- **en** (source, Claude's): Import report
+- **es** Español: `Informe de importación`
+- **fr** Français: `Rapport d’import`
+- **de** Deutsch: `Importbericht`
+- **it** Italiano: `Rapporto di importazione`
+- **pt** Português: `Relatório de importação`
+- **nl** Nederlands: `Importrapport`
+- **pl** Polski: `Raport z importu`
+- **ru** Русский: `Отчёт об импорте`
+- **tr** Türkçe: `İçe aktarma raporu`
+- **ar** العربية: `تقرير الاستيراد`
+- **hi** हिन्दी: `इम्पोर्ट रिपोर्ट`
+- **mr** मराठी: `इम्पोर्ट अहवाल`
+- **ja** 日本語: `インポートレポート`
+- **zh-Hans** 简体中文: `导入报告`
+
+### `rpt.n.storePrint`
+
+- **en** (source, Claude's): Store-ready? Print
+- **es** Español: `¿Listo para la tienda? Impresión`
+- **fr** Français: `Prêt pour la boutique ? Impression`
+- **de** Deutsch: `Bereit für den Shop? Druck`
+- **it** Italiano: `Pronto per lo store? Stampa`
+- **pt** Português: `Pronto para a loja? Impressão`
+- **nl** Nederlands: `Klaar voor de winkel? Druk`
+- **pl** Polski: `Gotowe dla sklepu? Druk`
+- **ru** Русский: `Готово для магазина? Печать`
+- **tr** Türkçe: `Mağazaya hazır mı? Baskı`
+- **ar** العربية: `جاهز للمتجر؟ الطباعة`
+- **hi** हिन्दी: `स्टोर के लिए तैयार? प्रिंट`
+- **mr** मराठी: `स्टोअरसाठी तयार? प्रिंट`
+- **ja** 日本語: `ストア入稿OK？ 印刷`
+- **zh-Hans** 简体中文: `可以上架了吗？印刷`
+
+### `rpt.n.storeEbook`
+
+- **en** (source, Claude's): Store-ready? eBook
+- **es** Español: `¿Listo para la tienda? Libro electrónico`
+- **fr** Français: `Prêt pour la boutique ? Livre numérique`
+- **de** Deutsch: `Bereit für den Shop? E-Book`
+- **it** Italiano: `Pronto per lo store? eBook`
+- **pt** Português: `Pronto para a loja? Livro eletrónico`
+- **nl** Nederlands: `Klaar voor de winkel? E-book`
+- **pl** Polski: `Gotowe dla sklepu? E-book`
+- **ru** Русский: `Готово для магазина? Электронная книга`
+- **tr** Türkçe: `Mağazaya hazır mı? E-kitap`
+- **ar** العربية: `جاهز للمتجر؟ الكتاب الإلكتروني`
+- **hi** हिन्दी: `स्टोर के लिए तैयार? ई-बुक`
+- **mr** मराठी: `स्टोअरसाठी तयार? ई-बुक`
+- **ja** 日本語: `ストア入稿OK？ 電子書籍`
+- **zh-Hans** 简体中文: `可以上架了吗？电子书`
+
+### `rpt.n.epubcheck`
+
+- **en** (source, Claude's): EPUBCheck report
+- **es** Español: `Informe de EPUBCheck`
+- **fr** Français: `Rapport EPUBCheck`
+- **de** Deutsch: `EPUBCheck-Bericht`
+- **it** Italiano: `Rapporto EPUBCheck`
+- **pt** Português: `Relatório do EPUBCheck`
+- **nl** Nederlands: `EPUBCheck-rapport`
+- **pl** Polski: `Raport EPUBCheck`
+- **ru** Русский: `Отчёт EPUBCheck`
+- **tr** Türkçe: `EPUBCheck raporu`
+- **ar** العربية: `تقرير EPUBCheck`
+- **hi** हिन्दी: `EPUBCheck रिपोर्ट`
+- **mr** मराठी: `EPUBCheck अहवाल`
+- **ja** 日本語: `EPUBCheck レポート`
+- **zh-Hans** 简体中文: `EPUBCheck 报告`
+
+### `rpt.n.preflight`
+
+- **en** (source, Claude's): Print preflight
+- **es** Español: `Comprobación previa de imprenta`
+- **fr** Français: `Contrôle prépresse`
+- **de** Deutsch: `Druckvorstufen-Prüfung`
+- **it** Italiano: `Controllo prestampa`
+- **pt** Português: `Verificação pré-impressão`
+- **nl** Nederlands: `Drukvoorcontrole`
+- **pl** Polski: `Kontrola przeddrukowa`
+- **ru** Русский: `Предпечатная проверка`
+- **tr** Türkçe: `Baskı öncesi kontrol`
+- **ar** العربية: `الفحص قبل الطباعة`
+- **hi** हिन्दी: `प्रिंट से पहले की जाँच`
+- **mr** मराठी: `प्रिंट प्रीफ्लाइट`
+- **ja** 日本語: `印刷プリフライト`
+- **zh-Hans** 简体中文: `印前检查`
+
+### `rpt.n.validate`
+
+- **en** (source, Claude's): Structural validation
+- **es** Español: `Validación estructural`
+- **fr** Français: `Validation structurelle`
+- **de** Deutsch: `Strukturelle Prüfung`
+- **it** Italiano: `Validazione strutturale`
+- **pt** Português: `Validação estrutural`
+- **nl** Nederlands: `Structurele validatie`
+- **pl** Polski: `Walidacja strukturalna`
+- **ru** Русский: `Структурная проверка`
+- **tr** Türkçe: `Yapısal doğrulama`
+- **ar** العربية: `التحقق البنيوي`
+- **hi** हिन्दी: `ढाँचे की जाँच`
+- **mr** मराठी: `रचनेची तपासणी`
+- **ja** 日本語: `構造検証`
+- **zh-Hans** 简体中文: `结构验证`
+
+### `rpt.n.a11y`
+
+- **en** (source, Claude's): Accessibility check
+- **es** Español: `Comprobación de accesibilidad`
+- **fr** Français: `Contrôle d’accessibilité`
+- **de** Deutsch: `Prüfung der Barrierefreiheit`
+- **it** Italiano: `Controllo di accessibilità`
+- **pt** Português: `Verificação de acessibilidade`
+- **nl** Nederlands: `Toegankelijkheidscontrole`
+- **pl** Polski: `Kontrola dostępności`
+- **ru** Русский: `Проверка доступности`
+- **tr** Türkçe: `Erişilebilirlik kontrolü`
+- **ar** العربية: `فحص إمكانية الوصول`
+- **hi** हिन्दी: `सुलभता की जाँच`
+- **mr** मराठी: `सुलभतेची तपासणी`
+- **ja** 日本語: `アクセシビリティチェック`
+- **zh-Hans** 简体中文: `无障碍检查`
+
+### `rpt.n.bulk`
+
+- **en** (source, Claude's): Bulk import
+- **es** Español: `Importación masiva`
+- **fr** Français: `Import groupé`
+- **de** Deutsch: `Massenimport`
+- **it** Italiano: `Importazione multipla`
+- **pt** Português: `Importação em lote`
+- **nl** Nederlands: `Bulkimport`
+- **pl** Polski: `Import zbiorczy`
+- **ru** Русский: `Массовый импорт`
+- **tr** Türkçe: `Toplu içe aktarma`
+- **ar** العربية: `الاستيراد الجماعي`
+- **hi** हिन्दी: `एक साथ कई इम्पोर्ट`
+- **mr** मराठी: `एकत्र इम्पोर्ट`
+- **ja** 日本語: `一括インポート`
+- **zh-Hans** 简体中文: `批量导入`
