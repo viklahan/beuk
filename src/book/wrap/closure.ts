@@ -58,7 +58,7 @@ export const WRAP_CLOSURE: readonly string[] = [
   'noteLeadRe', 'noteMarkRe', 'olCleanTag', 'olSectionFields', 'olTagKey', 'paintCoverBackground', 'paintCoverScene',
   'paintCoverTexture', 'paintPanelBackground', 'parseImageLine', 'printBaseFontPt', 'printMargins',
   'printMarginsAuto', 'printPageEstimate', 'printPictureBookOn', 'printTextArea', 'renderCoverCanvas',
-  'renderWrapCanvas', 'scriptStack', 'sectionProseWords', 'sectionWords', 'sectionWordsMemo', 'slug', 'spineDirection', 't',
+  'renderWrapCanvas', 'scriptStack', 'sectionProseWords', 'sectionWords', 'sectionWordsById', 'sectionWordsMemo', 'sectionWordsRecounts', 'slug', 'spineDirection', 't',
   'tCountForm', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState', 'uiPluralCategory', 'uiPluralRulesCache', 'uid',
   'uploadedFontByFamily', 'uploadedFonts', 'wordsOfClean', 'wrapDefaults', 'wrapDims', 'wrapFactor', 'wrapLines', 'wrapPictureIds',
 ];
