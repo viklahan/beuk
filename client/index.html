@@ -9182,6 +9182,27 @@
       };
       Object.keys(EBOOKCHECK_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], EBOOKCHECK_STRINGS[code]); });
       /* ==== /BEUK:ebookcheck strings ==== */
+      /* ==== BEUK:titleflag strings ==== — a blank or placeholder title (V, 2026-12-01: "Flag it"): the warning before an
+         EPUB is built, and the Store-ready title line (print, and the KDP eBook card's "title" line). English and the 12
+         packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's
+         sign-off: docs/strings-pending-signoff.md, section 25. */
+      const TITLEFLAG_STRINGS = {
+        "en": { "epub.titleNone": "This book has no title. Give it one in Project Settings before you send this EPUB to a store.", "epub.titlePlaceholder": "This book's title is “{title}”, the placeholder Beuk shows for a book with no title. Give it its own title in Project Settings before you send this EPUB to a store.", "store.c.title.name": "Book title", "store.c.title.ok": "The book's title is “{title}”.", "store.c.title.none": "This book has no title.", "store.c.title.placeholder": "The title is “{title}”, the placeholder Beuk shows for a book with no title.", "store.c.title.fix": "Give the book its title in Project Settings.", "store.ebk.n.title": "Book title" },
+        "es": { "epub.titleNone": "Este libro no tiene título. Ponle uno en Ajustes del proyecto antes de enviar este EPUB a una tienda.", "epub.titlePlaceholder": "El título de este libro es «{title}», el marcador que Beuk muestra para un libro sin título. Ponle su propio título en Ajustes del proyecto antes de enviar este EPUB a una tienda.", "store.c.title.name": "Título del libro", "store.c.title.ok": "El título del libro es «{title}».", "store.c.title.none": "Este libro no tiene título.", "store.c.title.placeholder": "El título es «{title}», el marcador que Beuk muestra para un libro sin título.", "store.c.title.fix": "Pon el título del libro en Ajustes del proyecto.", "store.ebk.n.title": "Título del libro" },
+        "fr": { "epub.titleNone": "Ce livre n’a pas de titre. Donnez-lui-en un dans Réglages du projet avant d’envoyer cet EPUB à une boutique.", "epub.titlePlaceholder": "Le titre de ce livre est « {title} », le titre provisoire que Beuk affiche pour un livre sans titre. Donnez-lui son propre titre dans Réglages du projet avant d’envoyer cet EPUB à une boutique.", "store.c.title.name": "Titre du livre", "store.c.title.ok": "Le titre du livre est « {title} ».", "store.c.title.none": "Ce livre n’a pas de titre.", "store.c.title.placeholder": "Le titre est « {title} », le titre provisoire que Beuk affiche pour un livre sans titre.", "store.c.title.fix": "Donnez au livre son titre dans Réglages du projet.", "store.ebk.n.title": "Titre du livre" },
+        "de": { "epub.titleNone": "Dieses Buch hat keinen Titel. Gib ihm einen in den Projekteinstellungen, bevor du dieses EPUB an einen Shop schickst.", "epub.titlePlaceholder": "Der Titel dieses Buchs ist „{title}“, der Platzhalter, den Beuk für ein Buch ohne Titel zeigt. Gib ihm in den Projekteinstellungen seinen eigenen Titel, bevor du dieses EPUB an einen Shop schickst.", "store.c.title.name": "Buchtitel", "store.c.title.ok": "Der Titel des Buchs ist „{title}“.", "store.c.title.none": "Dieses Buch hat keinen Titel.", "store.c.title.placeholder": "Der Titel ist „{title}“, der Platzhalter, den Beuk für ein Buch ohne Titel zeigt.", "store.c.title.fix": "Gib dem Buch in den Projekteinstellungen seinen Titel.", "store.ebk.n.title": "Buchtitel" },
+        "it": { "epub.titleNone": "Questo libro non ha un titolo. Dagliene uno in Impostazioni del progetto prima di inviare questo EPUB a uno store.", "epub.titlePlaceholder": "Il titolo di questo libro è «{title}», il segnaposto che Beuk mostra per un libro senza titolo. Dagli il suo titolo in Impostazioni del progetto prima di inviare questo EPUB a uno store.", "store.c.title.name": "Titolo del libro", "store.c.title.ok": "Il titolo del libro è «{title}».", "store.c.title.none": "Questo libro non ha un titolo.", "store.c.title.placeholder": "Il titolo è «{title}», il segnaposto che Beuk mostra per un libro senza titolo.", "store.c.title.fix": "Dai al libro il suo titolo in Impostazioni del progetto.", "store.ebk.n.title": "Titolo del libro" },
+        "pt": { "epub.titleNone": "Este livro não tem título. Dê-lhe um nas Definições do projeto antes de enviar este EPUB para uma loja.", "epub.titlePlaceholder": "O título deste livro é «{title}», o marcador que o Beuk mostra para um livro sem título. Dê-lhe o seu próprio título nas Definições do projeto antes de enviar este EPUB para uma loja.", "store.c.title.name": "Título do livro", "store.c.title.ok": "O título do livro é «{title}».", "store.c.title.none": "Este livro não tem título.", "store.c.title.placeholder": "O título é «{title}», o marcador que o Beuk mostra para um livro sem título.", "store.c.title.fix": "Dê ao livro o seu título nas Definições do projeto.", "store.ebk.n.title": "Título do livro" },
+        "nl": { "epub.titleNone": "Dit boek heeft geen titel. Geef het er een in Projectinstellingen voordat je deze EPUB naar een winkel stuurt.", "epub.titlePlaceholder": "De titel van dit boek is ‘{title}’, de tijdelijke titel die Beuk toont voor een boek zonder titel. Geef het een eigen titel in Projectinstellingen voordat je deze EPUB naar een winkel stuurt.", "store.c.title.name": "Titel van het boek", "store.c.title.ok": "De titel van het boek is ‘{title}’.", "store.c.title.none": "Dit boek heeft geen titel.", "store.c.title.placeholder": "De titel is ‘{title}’, de tijdelijke titel die Beuk toont voor een boek zonder titel.", "store.c.title.fix": "Geef het boek zijn titel in Projectinstellingen.", "store.ebk.n.title": "Titel van het boek" },
+        "pl": { "epub.titleNone": "Ta książka nie ma tytułu. Nadaj jej tytuł w Ustawieniach projektu, zanim wyślesz ten EPUB do sklepu.", "epub.titlePlaceholder": "Tytuł tej książki to „{title}”, zastępczy tytuł, który Beuk pokazuje dla książki bez tytułu. Nadaj jej własny tytuł w Ustawieniach projektu, zanim wyślesz ten EPUB do sklepu.", "store.c.title.name": "Tytuł książki", "store.c.title.ok": "Tytuł książki to „{title}”.", "store.c.title.none": "Ta książka nie ma tytułu.", "store.c.title.placeholder": "Tytuł to „{title}”, zastępczy tytuł, który Beuk pokazuje dla książki bez tytułu.", "store.c.title.fix": "Nadaj książce tytuł w Ustawieniach projektu.", "store.ebk.n.title": "Tytuł książki" },
+        "ru": { "epub.titleNone": "У этой книги нет названия. Задайте его в «Настройках проекта», прежде чем отправлять этот EPUB в магазин.", "epub.titlePlaceholder": "Название этой книги — «{title}»: это заглушка, которую Beuk показывает для книги без названия. Задайте ей собственное название в «Настройках проекта», прежде чем отправлять этот EPUB в магазин.", "store.c.title.name": "Название книги", "store.c.title.ok": "Название книги — «{title}».", "store.c.title.none": "У этой книги нет названия.", "store.c.title.placeholder": "Название — «{title}»: это заглушка, которую Beuk показывает для книги без названия.", "store.c.title.fix": "Задайте название книги в «Настройках проекта».", "store.ebk.n.title": "Название книги" },
+        "tr": { "epub.titleNone": "Bu kitabın başlığı yok. Bu EPUB'u bir mağazaya göndermeden önce Proje ayarları'ndan ona bir başlık verin.", "epub.titlePlaceholder": "Bu kitabın başlığı “{title}”; bu, Beuk'un başlığı olmayan bir kitap için gösterdiği yer tutucu. Bu EPUB'u bir mağazaya göndermeden önce Proje ayarları'ndan ona kendi başlığını verin.", "store.c.title.name": "Kitap başlığı", "store.c.title.ok": "Kitabın başlığı “{title}”.", "store.c.title.none": "Bu kitabın başlığı yok.", "store.c.title.placeholder": "Başlık “{title}”; bu, Beuk'un başlığı olmayan bir kitap için gösterdiği yer tutucu.", "store.c.title.fix": "Kitaba Proje ayarları'ndan başlığını verin.", "store.ebk.n.title": "Kitap başlığı" },
+        "ar": { "epub.titleNone": "ليس لهذا الكتاب عنوان. أعطه عنوانًا في إعدادات المشروع قبل أن ترسل ملف EPUB هذا إلى متجر.", "epub.titlePlaceholder": "عنوان هذا الكتاب «{title}»، وهو العنوان المؤقت الذي يعرضه Beuk لكتاب بلا عنوان. أعطه عنوانه الخاص في إعدادات المشروع قبل أن ترسل ملف EPUB هذا إلى متجر.", "store.c.title.name": "عنوان الكتاب", "store.c.title.ok": "عنوان الكتاب «{title}».", "store.c.title.none": "ليس لهذا الكتاب عنوان.", "store.c.title.placeholder": "العنوان «{title}»، وهو العنوان المؤقت الذي يعرضه Beuk لكتاب بلا عنوان.", "store.c.title.fix": "أعطِ الكتاب عنوانه في إعدادات المشروع.", "store.ebk.n.title": "عنوان الكتاب" },
+        "ja": { "epub.titleNone": "この本には書名がありません。この EPUB をストアに送る前に、プロジェクト設定で書名を付けてください。", "epub.titlePlaceholder": "この本の書名は「{title}」で、書名のない本に Beuk が表示する仮の書名です。この EPUB をストアに送る前に、プロジェクト設定で本来の書名を付けてください。", "store.c.title.name": "書名", "store.c.title.ok": "本の書名は「{title}」です。", "store.c.title.none": "この本には書名がありません。", "store.c.title.placeholder": "書名は「{title}」で、書名のない本に Beuk が表示する仮の書名です。", "store.c.title.fix": "プロジェクト設定で本の書名を付けてください。", "store.ebk.n.title": "書名" },
+        "zh-Hans": { "epub.titleNone": "这本书没有书名。在把这个 EPUB 发送给书店之前，请在项目设置中为它起一个书名。", "epub.titlePlaceholder": "这本书的书名是“{title}”，这是 Beuk 为没有书名的书显示的占位名称。在把这个 EPUB 发送给书店之前，请在项目设置中为它填写自己的书名。", "store.c.title.name": "书名", "store.c.title.ok": "本书的书名是“{title}”。", "store.c.title.none": "这本书没有书名。", "store.c.title.placeholder": "书名是“{title}”，这是 Beuk 为没有书名的书显示的占位名称。", "store.c.title.fix": "请在项目设置中填写本书的书名。", "store.ebk.n.title": "书名" }
+      };
+      Object.keys(TITLEFLAG_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TITLEFLAG_STRINGS[code]); });
+      /* ==== /BEUK:titleflag strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -41284,6 +41305,24 @@
         return f === "title" && imIsPlaceholderTitle(v) ? "" : v;
       }
       function imRealTitle() { return imMetaValue("title"); }
+      /* BEUK:titleflag (V, 2026-12-01: "Flag it") — a book whose stored title is blank, or is still the placeholder
+         Beuk shows for a book with none ("Untitled Book", or the same placeholder in any interface language:
+         imIsPlaceholderTitle), has no title of the writer's. The studio flags it — a warning before an EPUB is built
+         (epubTitleFlag), a must-level fail on Store-ready (print, and the eBook card's "title" line) — and never refuses
+         the export or puts a title in. Returns null for the writer's own title, else { kind: "none" | "placeholder",
+         title: the stored text }. */
+      function bookTitleFlag(meta) {
+        const v = String((meta && meta.title) || "").trim();
+        if (!v) return { kind: "none", title: "" };
+        return imIsPlaceholderTitle(v) ? { kind: "placeholder", title: v } : null;
+      }
+      /* The warning shown before an EPUB of this book is built (the store-ready download, "Save this EPUB", the box
+         set). The build goes on either way: the server's own refusal of a blank title stands as it is. */
+      function epubTitleFlag() {
+        const f = bookTitleFlag(state.meta);
+        if (f) toast(t(f.kind === "none" ? "epub.titleNone" : "epub.titlePlaceholder", { title: f.title }), "alert-triangle");
+        return f;
+      }
       function imSourceOf(f) { const s = state.meta[f + "Source"]; return s === "writer" || s === "import" ? s : ""; }
       function imSetSource(f, v) { if (v === "writer" || v === "import") state.meta[f + "Source"] = v; else delete state.meta[f + "Source"]; }
       /* Trailing draft/version words — Beuk's own rule of thumb, left
@@ -55294,6 +55333,7 @@
          server check job's upload (gated there by archive.upload/jobs.run). */
       async function buildEpub() {
         const btn = $("btnBuildEpub");
+        epubTitleFlag(); /* BEUK:titleflag — flagged, never refused here */
         if (typeof cloud === "undefined" || !cloud.available || !net.online) { toast(t("epub.offline"), "cloud-off"); return; }
         if (!cloud.user) { toast(t("epub.signin"), "cloud"); if (!buildEpub.noOpen) { $("modalExport").classList.remove("open"); lockFieldsClear("docx"); /* BEUK:lockcopy */ openAuth(); } return; }
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>' + esc(t("epub.building")); icons();
@@ -58120,6 +58160,7 @@
         if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; }
         if (!(state.boxSetVolumes || []).length) { toast("Add at least one more book to make a box set — this book alone is Book One", "library-big"); return; }
         const btn = $("btnBuildBoxSet");
+        epubTitleFlag(); /* BEUK:titleflag — the box set's title is this book's */
         btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-2"></i>Building…'; icons();
         try {
           const sf = await ensureScriptFonts(boxSetVolumesAll().reduce((a, v) => a.concat(v.sections || []), []), state.meta.language, state.meta); /* BEUK:scriptfonts */
@@ -61358,6 +61399,15 @@
           groups[group].push({ id: id, required: required, status: status, name: name, evidence: evidence, fix: fix || "", action: action || null });
 
         /* ---- Interior ---- */
+        /* BEUK:titleflag (V's ruling, 2026-12-01): a blank or placeholder title is a must-level fail, for either store.
+           KDP's words (Books Titles & Editions, GW7J4WEKBVU25YEC, read from the page's raw HTML on 2026-12-01): "The title
+           field should only contain the actual title of your book as it appears on your book cover." and (kdp-e-22) "The
+           title, subtitle, author name, series information, and ISBN in your manuscript file must match the details you
+           entered during title setup." IngramSpark: no title rule was researched; the line is V's ruling there. */
+        const titleFlag = bookTitleFlag(state.meta);
+        if (!titleFlag) row("interior", "title", true, "pass", t("store.c.title.name"), t("store.c.title.ok", { title: String(state.meta.title).trim() }));
+        else row("interior", "title", true, "fail", t("store.c.title.name"), t(titleFlag.kind === "none" ? "store.c.title.none" : "store.c.title.placeholder", { title: titleFlag.title }),
+          t("store.c.title.fix"), { kind: "settings", label: t("store.ebk.act.settings") });
         /* A trim counts as printed only on the paper chosen: IngramSpark's matrix shades each trim per paper, so a listed
            trim with a blank cell is "not standard on this paper" (custom trim may cover it), never a pass. */
         const listed = storeMatchTrim(B.trims, tr);
@@ -61755,7 +61805,9 @@
             H8: { url: "https://kdp.amazon.com/en_US/help/topic/GY3AD8C6C6GAG42N", label: "KDP Help: Navigation Guidelines" },
             H9: { url: "https://kdp.amazon.com/en_US/help/topic/G201605710", label: "KDP Help: Create a Table of Contents with a Navigation Document" },
             H10: { url: "https://kdp.amazon.com/en_US/help/topic/G200672390", label: "KDP Help: Content Guidelines" },
-            H11: { url: "https://kdp.amazon.com/en_US/help/topic/GWCUU33VBJHFSRYN", label: "KDP Help: Quality Notifications Dashboard" }
+            H11: { url: "https://kdp.amazon.com/en_US/help/topic/GWCUU33VBJHFSRYN", label: "KDP Help: Quality Notifications Dashboard" },
+            /* store-research/listing-metadata.md meta-kdp-01; its quote read from the page's raw HTML on 2026-12-01 */
+            H12: { url: "https://kdp.amazon.com/en_US/help/topic/GW7J4WEKBVU25YEC", label: "KDP Help: Books Titles & Editions" }
           },
           /* One line per finding the writer sees. test = the shared check; sev = the severity word; rules = the
              research ids with source, section and the store's sentence; the rest are this store's numbers. */
@@ -61912,6 +61964,12 @@
             { id: "refs", test: "refs", sev: "ns", rules: [
               { id: "kdp-e-95", src: "KPG", at: "6.5", quote: "all file references (fonts, images, etc.) must match the case and spelling of the" },
               { id: "kdp-e-15", src: "H5", quote: "All links in your book should navigate correctly to the place where the reader would expect them to go." }] },
+            /* BEUK:titleflag — the book has a title of the writer's: not blank, not Beuk's placeholder. V's ruling
+               (2026-12-01): a must-level line ("ns": kdp-e-22's "must match", no consequence stated). fileMatch below
+               compares the file with the book details, so it passes a blank or placeholder title that both carry. */
+            { id: "title", test: "title", sev: "ns", rules: [
+              { id: "meta-kdp-01", src: "H12", quote: "The title field should only contain the actual title of your book as it appears on your book cover." },
+              { id: "kdp-e-22", src: "H7", quote: "The title, subtitle, author name, series information, and ISBN in your manuscript file must match the details you entered during title setup." }] },
             /* M-FILEMATCH */
             { id: "fileMatch", test: "fileMatch", sev: "ns", rules: [
               { id: "kdp-e-21", src: "H5", quote: "The title, series name, edition, subtitle, volume, or contributor in your file don't match the metadata you entered." },
@@ -62778,6 +62836,11 @@
           const v = validateEpubPackage(this.files);
           const bad = v.results.filter((r) => r.level === "error" && (r.id === "links.anchors-resolve" || r.id === "manifest.matches-files" || r.id === "spine.resolves"));
           return !bad.length ? ebookPass : { status: "fail", text: bad.map((r) => r.name + ": " + r.detail).join(" ") };
+        },
+        title(P, L, ctx) {
+          const f = bookTitleFlag(ctx.meta);
+          return !f ? ebookPass : { status: "fail", text: t(f.kind === "none" ? "store.c.title.none" : "store.c.title.placeholder", { title: f.title }),
+            fix: t("store.c.title.fix"), action: { kind: "settings", label: t("store.ebk.act.settings") } };
         },
         fileMatch(P, L, ctx) {
           const m = ctx.meta || {};
@@ -66630,7 +66693,7 @@
         $("btnConfirmYes").addEventListener("click", () => cloudConfirmDone(true));
         $("btnConfirmNo").addEventListener("click", () => cloudConfirmDone(false));
         { const alt = $("btnConfirmAlt"); if (alt) alt.addEventListener("click", () => cloudConfirmDone("alt")); } /* BEUK:shelfguard */
-        $("btnArcEpub").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } cloudArchiveExport("epub", await buildEpubBlob(), platformFilename(), state.exportPlatform); });
+        $("btnArcEpub").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } epubTitleFlag(); /* BEUK:titleflag */ cloudArchiveExport("epub", await buildEpubBlob(), platformFilename(), state.exportPlatform); });
         $("btnArcMd").addEventListener("click", () => cloudArchiveExport("markdown", new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" }), slug(state.meta.title) + ".md", null));
         $("btnArcHtml").addEventListener("click", function arcHtml() { if (samplePicsHold(arcHtml)) return; /* BEUK:slim */ cloudArchiveExport("html", new Blob([buildStandaloneHtml()], { type: "text/html;charset=utf-8" }), slug(state.meta.title) + ".html", null); });
         $("btnArcDocx").addEventListener("click", async () => { if (!(await samplePicsReady())) return; /* BEUK:slim */ if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; } cloudArchiveExport("docx", await buildDocxBlob(), slug(state.meta.title) + ".docx", null); });
@@ -78373,7 +78436,7 @@
       /* BEUK:ebookcheck — the eBook report's own self-checks: its rules are cited data, its verdict follows V's rulings
          (SPEC.md §8), and on the bundled sample every KDP line ran or says why not. */
       SELF_CHECKS.push(
-        { id: "store.ebook.rules-cited", feature: "epub", name: "Store-ready eBook: every KDP line, “Before you upload” line and the Kindle Previewer line cites research ids (kdp-e-NN, or a tools.md section), each with the store's own sentence and an https source on Amazon's own domains; every line names a shared check that exists and one of the four severity words",
+        { id: "store.ebook.rules-cited", feature: "epub", name: "Store-ready eBook: every KDP line, “Before you upload” line and the Kindle Previewer line cites research ids (kdp-e-NN, meta-kdp-NN, or a tools.md section), each with the store's own sentence and an https source on Amazon's own domains; every line names a shared check that exists and one of the four severity words",
           run() {
             const bad = [];
             const sevs = ["block", "warn", "rec", "ns"];
@@ -78381,7 +78444,7 @@
               const R = EBOOK_RULES[sid];
               const refs = (where, list) => list.forEach((x) => {
                 const src = R.sources[x.src];
-                if (!/^(kdp-e-\d+|tools-\w+)$/.test(x.id)) bad.push(where + ": id " + x.id); /* a research id: kdp-ebook.md's, or a tools.md section */
+                if (!/^(kdp-e-\d+|meta-kdp-\d+|tools-\w+)$/.test(x.id)) bad.push(where + ": id " + x.id); /* a research id: kdp-ebook.md's, listing-metadata.md's (BEUK:titleflag), or a tools.md section */
                 if (!src || !/^https:\/\/(kdp\.amazon\.com|kindlegen\.s3\.amazonaws\.com)\//.test(src.url)) bad.push(where + ": source " + x.src);
                 if (!String(x.quote || "").trim()) bad.push(where + ": no quote for " + x.id);
                 /* one run of the store's words: a quote cut short ends " …", and nothing is stitched mid-quote */
@@ -93090,6 +93153,15 @@
         "store.ebk.f.tocLate": "विषय-सूची पेज पहले अध्याय के बाद आता है।",
         "store.ebk.f.bodyKp": "इस किताब के मुख्य पाठ की शैली {list} तय करती है। Kindle Previewer 4.0.5 (Enhanced Typesetting) में जाँचा गया: पाठकों की फ़ॉन्ट और आकार की सेटिंग इस किताब के मुख्य पाठ की शैली के ऊपर लागू होती हैं।",
         "store.ebk.f.tocAtEnd": "इस किताब का अपना विषय-सूची पेज नहीं है, इसलिए Kindle इसके अध्यायों की सूची को विषय-सूची पेज की तरह, किताब के अंत में दिखाता है। Beuk शुरुआत के पास एक विषय-सूची पेज जोड़ सकता है: संरचना सूची से विषय-सूची जोड़ें।",
+        /* BEUK:titleflag (section 25 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "epub.titleNone": "इस किताब का कोई शीर्षक नहीं है। यह EPUB किसी स्टोर को भेजने से पहले प्रोजेक्ट सेटिंग्स में इसे एक शीर्षक दें।",
+        "epub.titlePlaceholder": "इस किताब का शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है। यह EPUB किसी स्टोर को भेजने से पहले प्रोजेक्ट सेटिंग्स में इसे इसका अपना शीर्षक दें।",
+        "store.c.title.name": "किताब का शीर्षक",
+        "store.c.title.ok": "किताब का शीर्षक “{title}” है।",
+        "store.c.title.none": "इस किताब का कोई शीर्षक नहीं है।",
+        "store.c.title.placeholder": "शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है।",
+        "store.c.title.fix": "प्रोजेक्ट सेटिंग्स में किताब को उसका शीर्षक दें।",
+        "store.ebk.n.title": "किताब का शीर्षक",
         "store.ebk.f.tocNoLinks": "विषय-सूची पेज की वे प्रविष्टियाँ जो लिंक नहीं हैं: {n2} में से {k}।",
         "store.ebk.f.tocTable": "विषय-सूची पेज टेबल की तरह बना है।",
         "store.ebk.f.tocPageNums": "विषय-सूची पेज की वे प्रविष्टियाँ जो पेज नंबर पर ख़त्म होती हैं: {k}।",
@@ -96502,6 +96574,15 @@
         "store.ebk.f.tocLate": "अनुक्रमणिका पान पहिल्या प्रकरणानंतर येते.",
         "store.ebk.f.bodyKp": "या पुस्तकाच्या मुख्य मजकुराची शैली {list} ठरवते. Kindle Previewer 4.0.5 (Enhanced Typesetting) मध्ये तपासले: वाचकांच्या फॉन्ट आणि आकाराच्या सेटिंग्ज या पुस्तकाच्या मुख्य मजकुराच्या शैलीवर लागू होतात.",
         "store.ebk.f.tocAtEnd": "या पुस्तकाला स्वतःचे अनुक्रमणिका पान नाही, म्हणून Kindle त्याची प्रकरणांची यादी अनुक्रमणिका पान म्हणून पुस्तकाच्या शेवटी दाखवते. Beuk सुरुवातीजवळ अनुक्रमणिका पान जोडू शकते: रचना यादीतून अनुक्रमणिका जोडा.",
+        /* BEUK:titleflag (section 25 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "epub.titleNone": "या पुस्तकाला शीर्षक नाही. हे EPUB एखाद्या स्टोअरला पाठवण्यापूर्वी प्रोजेक्ट सेटिंग्जमध्ये त्याला शीर्षक द्या.",
+        "epub.titlePlaceholder": "या पुस्तकाचे शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते. हे EPUB एखाद्या स्टोअरला पाठवण्यापूर्वी प्रोजेक्ट सेटिंग्जमध्ये त्याला त्याचे स्वतःचे शीर्षक द्या.",
+        "store.c.title.name": "पुस्तकाचे शीर्षक",
+        "store.c.title.ok": "पुस्तकाचे शीर्षक “{title}” आहे.",
+        "store.c.title.none": "या पुस्तकाला शीर्षक नाही.",
+        "store.c.title.placeholder": "शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते.",
+        "store.c.title.fix": "प्रोजेक्ट सेटिंग्जमध्ये पुस्तकाला त्याचे शीर्षक द्या.",
+        "store.ebk.n.title": "पुस्तकाचे शीर्षक",
         "store.ebk.f.tocNoLinks": "अनुक्रमणिका पानावरील लिंक नसलेल्या नोंदी: {n2} पैकी {k}.",
         "store.ebk.f.tocTable": "अनुक्रमणिका पान टेबलसारखे मांडले आहे.",
         "store.ebk.f.tocPageNums": "अनुक्रमणिका पानावरील पान क्रमांकाने संपणाऱ्या नोंदी: {k}.",

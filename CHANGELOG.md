@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-01 — A book with no title is flagged before it goes to a store
+
+- **The export warns you.** When your book's title is blank, or is still "Untitled Book" (the placeholder Beuk shows for a book with no title, in any of the interface languages), Beuk now says so before it builds an EPUB: the store-ready download, "Save this EPUB" and the box set. The export still goes ahead; Beuk never puts a title in your book for you. As before, the store-ready download itself is refused by the server when the title is blank.
+- **Store-ready? shows it as a must.** The print report has a new "Book title" line, for KDP and IngramSpark, that fails while the title is blank or the placeholder, and points you to the book's settings. The KDP eBook card has the same line, citing KDP's own words: "The title field should only contain the actual title of your book as it appears on your book cover." and "The title, subtitle, author name, series information, and ISBN in your manuscript file must match the details you entered during title setup."
+- The new words are in English and drafted in the fourteen other languages, waiting to be signed off.
+
 ## 2026-11-30 — The print wrap's spine now uses KDP's own numbers
 
 - **Covers made before this had a spine too wide for KDP. Re-export your wrap.** The Cover Maker's Print Wrap worked out the spine from 0.0025 in per page for KDP White and 0.0027 in for KDP Cream. KDP's cover page (https://kdp.amazon.com/en_US/help/topic/G201953020, read 2026-11-30) says 0.002252 in for white paper and 0.0025 in for cream. So a white book's spine came out about 11% too wide, and a cream book's about 8%: on a 300-page book, 0.75 in instead of 0.6756 in (white), and 0.81 in instead of 0.75 in (cream). Beuk's Store-ready check already used KDP's numbers, which is why it flagged the spine.
