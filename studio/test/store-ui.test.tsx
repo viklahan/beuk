@@ -177,7 +177,7 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
 
   it("a row's button is 1.0's edit: the trim fix sets the trim and the line passes; the book carries it", async () => {
     const doc = LANTERN();
-    doc.printTrim = '8x8';
+    doc.printTrim = '11x8.5'; // a trim KDP does not print (8 × 8 in is inside its paperback custom range since 2026-11-30)
     await studioWith(doc);
     await openStore();
     const btn = document.querySelector('#storeReport [data-st-act="trim"]') as HTMLButtonElement;

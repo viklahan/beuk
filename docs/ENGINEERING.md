@@ -674,10 +674,16 @@ and the device opens (start-up, the notice's Try again, "Open it"). While one is
   the new way of keeping books (the one-time v3 move); loading its chapters (counted); reading the book; saving its
   chapters on this device (counted); drawing the page. The overlay is put up 0.3 s into the job, so a book that
   arrives in a blink never flashes it (and never moves the focus); from the first moment the job itself refuses a
-  second book;
+  second book. While it shows it sits on `<body>` and the rest of `<body>` is `inert`; keys are caught at the window
+  before any dialog below hears them (Escape is its Cancel and never closes the shelf under it, Tab stays on it), and
+  a focus that lands elsewhere is brought back. A screen reader hears each stage once, as it begins (`#deskBusySaid`),
+  never every count. When it goes, a book that reached the desk gets the focus in its chapter editor; a cancelled
+  switch gives it back to the shelf's button;
 - a second book is not begun: further clicks land on the overlay, and a path that is not a click (an "Open it" toast,
-  a backup chosen) is refused with `deskbusy.wait`. An arrival the writer did not ask for (`by: 'auto'`) and the
-  import's own write (a *quiet* job: its overlay is `#importBusy`) wait for the job in hand instead;
+  a backup chosen, a `?book=` link, the shelf's save-first path) is refused with `deskbusy.wait`. An arrival the
+  writer did not ask for (`by: 'auto'`) and the import's own write (a *quiet* job: its overlay is `#importBusy`) wait
+  for the job in hand instead, and then ask again whether the book they read is still the desk's: if the writer's
+  switch has put another book there, they write nothing (review of #97);
 - **Cancel only while nothing is written**: the shelf's GET and its pictures (`CANCELLABLE`). A cancelled open is let
   go at once (the overlay goes, `deskbusy.cancelled` is said); 1.0's open stops at its next step (`shelfBusyStep`
   throws), so the desk keeps its book, the same generation, and no database or registry entry is touched. From
@@ -3872,8 +3878,9 @@ support-request form and no Housekeeping triage** (H3–H5 are out).
 - `errors.json` — the BEUK- error dictionary (24 entries): `code,
   category, title, severity, says[], cause, steps[], guide, maps
   {epubcheck, validator, http, store}, sources[]`. Every EPUBCheck code
-  and line is checked against the bundled EPUBCheck 5.2.1 message bundle
-  (`tests/fixtures/epubcheck/`); validator, studio and server lines
+  and line is checked against the bundled EPUBCheck 5.4.0 message bundle
+  (`tests/fixtures/epubcheck/MessageBundle-5.4.0.properties`; the report and console
+  captures beside it are real 5.2.1 runs, labelled as such); validator, studio and server lines
   against the repo's own strings. Store wording is shown only when it
   was found on the store's own page — none was this round, so the KDP
   and Apple entries cite their pages but quote nothing.

@@ -6070,12 +6070,12 @@ async function wave5dGate(origin) {
       await ctx.close();
     }
   }
-  // the actions are edits, in 1.0's shape, and 1.0 reads them back: a trim fix (an 8 × 8 in book, KDP), the wrap's
-  // fixes and a paper chosen
+  // the actions are edits, in 1.0's shape, and 1.0 reads them back: a trim fix (an 11 × 8.5 in book, KDP: 8 × 8 in until
+  // 2026-11-30, when it fell inside KDP's paperback custom trim range, G201834180), the wrap's fixes and a paper chosen
   const f = fixtures.find((x) => x.name === 'real/lantern-coast-book-one');
   const book = JSON.parse(JSON.stringify(f.book));
-  book.printTrim = '8x8';
-  const file = w4File('w5d-8x8.json', JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: new Date(0).toISOString(), book }));
+  book.printTrim = '11x8.5';
+  const file = w4File('w5d-11x8.5.json', JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: new Date(0).toISOString(), book }));
   const ctx = await newContext({ serviceWorkers: 'block', acceptDownloads: true });
   try {
     const page = await w5aOpen(ctx, origin, file);
@@ -6097,7 +6097,7 @@ async function wave5dGate(origin) {
     await page.click('#btnCloseExport');
     const out = (await exportBackup(page)).json.book;
     const w = expected(book, out);
-    check(out.printTrim !== '8x8' && out.storeCheck.ink === 'bw_cream' && Object.keys(out).join() === Object.keys(w).join(), `wave5d constraint 72: the trim fix ("${trimLabel}" → ${out.printTrim}), ${acts.join('; ') || 'no wrap fix offered'} and a paper chosen are 1.0's printTrim / coverRecipe.wrap / storeCheck, in their places (wrap ${JSON.stringify({ trim: out.coverRecipe.wrap.trim, pages: out.coverRecipe.wrap.pages, paper: out.coverRecipe.wrap.paper, customFactor: out.coverRecipe.wrap.customFactor })})`);
+    check(out.printTrim !== '11x8.5' && out.storeCheck.ink === 'bw_cream' && Object.keys(out).join() === Object.keys(w).join(), `wave5d constraint 72: the trim fix ("${trimLabel}" → ${out.printTrim}), ${acts.join('; ') || 'no wrap fix offered'} and a paper chosen are 1.0's printTrim / coverRecipe.wrap / storeCheck, in their places (wrap ${JSON.stringify({ trim: out.coverRecipe.wrap.trim, pages: out.coverRecipe.wrap.pages, paper: out.coverRecipe.wrap.paper, customFactor: out.coverRecipe.wrap.customFactor })})`);
     const back = w4File('w5d-changed.json', JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: new Date(0).toISOString(), book: out }));
     const one = await openOne(ctx, origin);
     await one.setInputFiles('#localBackupInput', back);

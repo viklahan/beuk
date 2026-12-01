@@ -104,6 +104,11 @@ export async function buildEpub(
     const read = readBook(full);
     if (read.status === 'newer') throw new EpubInputError('This book was saved by a newer Beuk than this server knows, so it cannot be built here yet.', 422);
     if (read.status === 'failed') throw new EpubInputError('This book could not be read.', 422);
+    /* A book with no title is the writer's to title: Beuk never invents one into their book. The package would carry an
+       empty dc:title, which EPUBCheck reports as an error and every store rejects, so the build says so instead. */
+    if (!String(read.book.meta.title ?? '').trim()) {
+      throw new EpubInputError('Give your book a title before exporting it: stores reject a book without one.', 422, { reason: 'no-title' });
+    }
     const state = epubState(read.book, platform ?? read.book.exportPlatform);
     return studioEpub().build(state, { lang, timeoutMs: limits.timeoutMs, heapMb: limits.heapMb });
   };

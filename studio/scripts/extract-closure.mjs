@@ -152,6 +152,8 @@ export const EXTRA_ROOTS = [
   // handlers, drawing into the tab's ids and wired by 1.0's own initStudio (src/style); the presets, ornaments, fonts,
   // the book colour and its guard, flourish and font uploads, the header design
   'PRESETS', 'ORNAMENTS', 'ornamentSvg', 'renderStudio', 'syncStudioControls', 'initStudio', 'customTheme', 'renderFlourishes', 'flourishImages',
+  // BEUK:indentruler: the Indent Depth control's own handler, which the indent ruler runs (src/editor/indent.ts)
+  'setIndentDepth',
   'handleFlourishFile', 'removeFlourishImage', 'renderMyThemes', 'applyCustomTheme', 'duplicateCustomTheme', 'deleteCustomTheme', 'tcBaseOptions',
   'openThemeCreator', 'closeThemeCreator', 'tcReseedFromBase', 'buildCreatorControls', 'fillCreatorControls', 'tcSet', 'renderTcPreview',
   'saveThemeCreator', 'renderFonts', 'fontFamilyFromFile', 'handleFontFile', 'removeUploadedFont', 'fillFontSelects', 'refreshFontPickers',

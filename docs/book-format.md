@@ -56,7 +56,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `fonts` | array | no | `[]` | CI:19660, CI:50262 |
 | `customThemes` | array | no | `[]` | CI:19650, CI:50263 |
 | `exportPlatform` | string | no | `"generic"` | CI:20535, CI:50271 |
-| `printTrim` | string | no | `"6x9"` | CI:20535, CI:50272 |
+| `printTrim` | string: a trim id (`"6x9"`), or the writer's own size `"custom-<w>x<h><unit>"` (see [printTrim](#printtrim-the-writers-own-size)) | no | `"6x9"` | CI:20535, CI:50272 |
 | `printRecto` | boolean | no | true | CI:20535 |
 | `printLargePrint` | boolean | no | false | CI:20535 |
 | `printPictureBook` | boolean | backfilled | false | CI:50275 |
@@ -139,6 +139,18 @@ Where 1.0 enforces a value on load, the schema is strict and the reader replaces
 
 The known lists are `KNOWN` in `src/book/schema.ts`.
 
+### printTrim: the writer's own size
+
+Added 2026-11-30 (`BEUK:customtrim`); a widening of what `printTrim` may hold, not a new field. Besides the 24 trim ids
+(`KNOWN.printTrims`), `printTrim` may be the writer's own size: `custom-<w>x<h><unit>`, for example `custom-148x210mm`,
+`custom-5.3x7.9in`, `custom-14.8x21cm`. `<w>` and `<h>` are decimal numbers as typed, to three decimals; `<unit>` is `in`,
+`mm` or `cm`. The studio reads it in inches (25.4 mm, 2.54 cm to the inch) through `trimSize()`. Each side must be 2 to
+24 in (50.8 to 609.6 mm); a `custom-` value outside that, or not in that shape, is read as 6 × 9 in, as any unknown
+trim id always was. A size typed that equals one of the 24 is stored as that trim's id. The reader takes the string as it
+stands (it is a string field), the Y.Doc and the backup file keep it, and a build of the studio from before 2026-11-30
+shows such a book at 6 × 9 in (its `trimSize()` falls back) while keeping the string when it saves the book, until the
+writer picks another trim there.
+
 ### Limits
 
 1.0 truncates or caps these. The reader keeps the value and warns. The caps are `LIMITS` in `src/book/schema.ts`.
@@ -166,9 +178,13 @@ The known lists are `KNOWN` in `src/book/schema.ts`.
 
 ## Upgrade steps
 
-Fifteen steps run in this order, on a copy of the book, before defaults are filled. A step fires when it changed the book. Each names the 1.0 code it mirrors. `readBook` lists the ones that fired in `upgrades`.
+Sixteen steps run in this order, on a copy of the book, before defaults are filled. A step fires when it changed the book. Each names the code it mirrors: fifteen mirror 1.0 or the server export, and `title-toplevel` mirrors the server's own reading of a stored book's name. `readBook` lists the ones that fired in `upgrades`.
 
 Three steps are record-only: `rights-mode`, `history-doc`, `optional-empties`. They change nothing. They fire on every read of a book that has their shape, so a book they fired on fires them again the next time.
+
+### `title-toplevel`
+
+Detects a book with no title in `meta` (no `meta`, or a blank `meta.title`) and a non-blank string `title` at the top level: the older `{title, sections}` shape, as the shelf's `POST /api/manuscripts` names a stored book (`src/routes/manuscripts.ts:135`). Moves that title into `meta.title`, creating `meta` when the book has none, and removes the top-level key. Nothing is invented: a blank or non-string top-level `title` fires nothing, and a book whose `meta.title` is set keeps it and leaves a top-level `title` as an unknown key. Only `title` is read this way: no older book seen carries a top-level `author` or `subtitle`. 1.0's `applyBookDoc` does not read it (it takes `meta` alone), so the studio shows such a book untitled.
 
 ### `sections-split`
 

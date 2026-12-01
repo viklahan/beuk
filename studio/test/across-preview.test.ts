@@ -236,10 +236,10 @@ describe('Across both pages in the print preview (Task 4)', () => {
     expect(px(clip.style.left)).toBe(mg.outside * 96);
     const gut = openEl.querySelector<HTMLElement>('.piv-guide-gutter')!;
     expect(gut.style.right).toBe('0px');
-    // only the across spread is mirrored: the fill plate's spread in the same book is drawn as before (the preview
-    // lays every other spread out left to right, verso on the left; see the task report)
+    // every spread of a right-to-left book is mirrored as it prints (BEUK:customtrim, pivMirrored; V's ruling of
+    // 2026-11-30, which replaced the across-only mirror): the fill plate's spread too, its verso plate on the right
     const f = spreadOf(ch2);
-    expect(f.plateEl.classList.contains('piv-left')).toBe(true);
+    expect(f.plateEl.classList.contains('piv-right')).toBe(true);
     expect(f.plateEl.querySelector('img.piv-plate-full')).toBeTruthy();
     // a left-to-right book keeps the across plate on the left
     const l = acrossBook({ lang: 'en' });
@@ -350,42 +350,44 @@ describe('Across both pages in the print preview (Task 4)', () => {
   });
 
   it("the preview of fill and whole plates is unchanged (fixture books: every spread's DOM, snapshot before the change)", () => {
+    // (the " ar" entries re-recorded 2026-11-30, BEUK:customtrim: every right-to-left spread is now drawn mirrored, as
+    // it prints — V's ruling of that day. The " en" entries are the original snapshot, unchanged.)
     /* Recorded on 22e841c (the preview code before this task's edits) with these stand-ins and two columns a section:
        sha256 of every spread's markup, in order, for each fixture with plates as stored (fill) and every plate set to
        whole, bleed off and on, left to right and right to left. If an intended preview change elsewhere moves these,
        re-record them only on the code before that change, never to get a green.
        All 32 values re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 32/32 (912 runs rewritten; the ar cases also lead with Amiri now, which the rewrite folds back into main's order), with no script-face name left outside a rewritten run. */
     const SNAP: Record<string, string> = {
-      'real/bookbinders-letter fill ar': 'd4230e6a3de80e94849a6df152391e5c83fe888bbff37fa9c848008bb2eae33c',
-      'real/bookbinders-letter fill bleed ar': '93e0303145d5604dcd77a95b2ebf25eccfee21704bfbe0452421841aab8fdf00',
+      'real/bookbinders-letter fill ar': '5f0f13c0aba85d020427cfd0808441eebd470d018d19d73b663632aea42261c8',
+      'real/bookbinders-letter fill bleed ar': '0ac0be01c715573ece7a3ec4c8694826d8f746725a1e96a38cd704bc26323a12',
       'real/bookbinders-letter fill bleed en': 'cbd02bd240dfdf6727789a206c9d8cb939cb59ee4619885492ac84faf1976ee6',
       'real/bookbinders-letter fill en': '760daa7effae9d72883b24a409247c7b9d678e320b35465c0c8b06c05c428df1',
-      'real/bookbinders-letter whole ar': '5092ae2174b964733f1ca7c2b8d36ad61e3d59c3fa1d0582d150047a7d013b9b',
-      'real/bookbinders-letter whole bleed ar': '54a4c3bd4651cdbe5fd7e0445d7269da64630a8737649200d1c3c8002d3035d4',
+      'real/bookbinders-letter whole ar': 'cdb99f8f138ead612304b393bb24ec60f2a1b847ab7a1ce4d9f956be4c873b4c',
+      'real/bookbinders-letter whole bleed ar': 'ed58a43b8edfd8f1d87d320dd4ff6f50ccdb66cf81b8bababc57f46300d8da5f',
       'real/bookbinders-letter whole bleed en': 'ae3fcda36fbfb840fde84e48019ab5b1c7493d0f24bf7e51d57d34ae291ecead',
       'real/bookbinders-letter whole en': 'e30d4358848b9644bbc45a655e2ccdadf95986d04bbb4f9a762836966f064d08',
-      'real/lantern-coast-print fill ar': 'ceaa23cbde9f5c2e7d7db2fb4a4b48d6fc11edfd7d050686a3b198f93202705b',
-      'real/lantern-coast-print fill bleed ar': 'a47b34f9249903a4d0167f1b6fa6da64f6c4ba0599db38c433e0c5c378913e9f',
+      'real/lantern-coast-print fill ar': '6dec1afd291e7af0703dbf246f9f0f9f278c8be0f229d66d160873c6529e97d8',
+      'real/lantern-coast-print fill bleed ar': '1b1534f9383f57371b3effb133b47a0d53770606c3f07f5e0982246e7c8dcd02',
       'real/lantern-coast-print fill bleed en': 'cf198a9f69c08957c634a4457e01d7932c66dac15d93c0390d90d4ce612a6c45',
       'real/lantern-coast-print fill en': '07f55359ea2437110f50b8099e0ad5cff61669c00c31491f15a6b5d19bd68578',
-      'real/lantern-coast-print whole ar': 'c2ff03225190692b4ca01b87265dc3ce19fedae992fcb71802f3db7d45bf058c',
-      'real/lantern-coast-print whole bleed ar': 'ff55b95b74a6425dd9c2c917c733bd2f584829294cd9628afc8b0bcdc9517082',
+      'real/lantern-coast-print whole ar': 'c6513d48dd895405cead3eaeed636c302b1c41e3f2fe540794afa5cd87b1a365',
+      'real/lantern-coast-print whole bleed ar': '6a38cdd0555279b2739374aee1333a1ecd3a7ad43ee34baec15aba88cfbd0b5c',
       'real/lantern-coast-print whole bleed en': '688ea1416d147abc2995f0cb1f8011972bec15380ca18c327c9660f612ebd56b',
       'real/lantern-coast-print whole en': 'bd0edcc73f55714edf315bf8e0498a42943d79efb2631d5fc4d41a1b287020e7',
-      'real/lunas-beach-standalone fill ar': '0168cbaeeaba333105bf8022dee8f23e28cb79cf4f4cf0c9ae0db90479ecb4c7',
-      'real/lunas-beach-standalone fill bleed ar': '4da24a1a60accea733c948f9c182ae1c2e811bd7d37b4be3c6ea1858161d24e4',
+      'real/lunas-beach-standalone fill ar': 'cd0787e36136215ccd84ab18636fa0ac6f92b214d6b44761f9cf9095f9d44e3c',
+      'real/lunas-beach-standalone fill bleed ar': 'f6ead5c537430a6e19720bdc07ed4b4338d961525ffad05509698604018cd289',
       'real/lunas-beach-standalone fill bleed en': 'ba69d3d700cb6d9253847eaa9636d95e7dec7650f3268418a9eb5a381d7aef96',
       'real/lunas-beach-standalone fill en': '7a1b1e9ff2264323c69410948dde05e6facd9d2adc503eca6f4c516b40694fd6',
-      'real/lunas-beach-standalone whole ar': 'd8213885e6e342e49fa59278800e6a494c366484bad04cfa735922b47b638669',
-      'real/lunas-beach-standalone whole bleed ar': 'b11e02f637138fdad7fcf560ec77f12a657a3d9dccca2ccf0cf6eeaa3736495c',
+      'real/lunas-beach-standalone whole ar': 'a38211bfc873ab1e0469e37af0cba77cc455aff7021632f7be83b78d07eef0de',
+      'real/lunas-beach-standalone whole bleed ar': '323d4ccdcc67e98a0c8e12b8af62583c0a223483f24a95b020f673e8a1f72455',
       'real/lunas-beach-standalone whole bleed en': 'ea3aeeaaf91ced163d50b92dfc99545f528696275d0f516febc529c6ccec2846',
       'real/lunas-beach-standalone whole en': '861759205a7facfd4ac69ce767de047c8165a77a08722607bb9eeb898c0849db',
-      'real/salt-road-book-one fill ar': 'd04e4bc2deae22f26720b30a2c65e6cc0e6b771d4c15d034163566795cb85ec2',
-      'real/salt-road-book-one fill bleed ar': '436316df10fa54395e71bf57892de19132097f053aeb3d0e4906f99744cf0964',
+      'real/salt-road-book-one fill ar': 'f9fa0af042874584fbf8ebb81942d5d01dc3bf9ed3eddf89c9319109a60d996e',
+      'real/salt-road-book-one fill bleed ar': '992a13d6011eddd9aab6d59ca9a04b2f32711d7a233de6c9ca9682c4dbc499d0',
       'real/salt-road-book-one fill bleed en': '3c701565726241d283a128cd3e54fc03edc7ddc028d3a7c75187cd0d0bec36fb',
       'real/salt-road-book-one fill en': 'fd1e13b77e0829b9b92a487313201674bfd0c42d268f3ae0813b18a3ba14ff10',
-      'real/salt-road-book-one whole ar': '432a9f100cfdd6ab37a72f0fe227147a12349e65cee766267904024fee669304',
-      'real/salt-road-book-one whole bleed ar': '371ded653d867aebb281c49c0301b96eb4da2883fc9a21117251686203f4dd09',
+      'real/salt-road-book-one whole ar': '62b38de0e87e92d471b14b96339e339d5830ff3caea1df84094a232a67379ba8',
+      'real/salt-road-book-one whole bleed ar': 'fc73edc41b112ea070977d8a4970a14e32a2f0a20219661214f1e4859b46243a',
       'real/salt-road-book-one whole bleed en': '7f4ec9f1c972501eb3d5b42091e873fc9cd7db2fb0cfb5b93714bfce2a7f0896',
       'real/salt-road-book-one whole en': 'fe6ecf974ffe03a5e91bc66461a170eb9dbaa5195f2f065e739d5275a2d920d2',
     };

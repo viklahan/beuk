@@ -45,7 +45,7 @@ export const WRAP_CLOSURE: readonly string[] = [
   'OL_STATUSES', 'OL_THREADS_MAX', 'OL_THREAD_ID', 'PLATE_FITS', 'PRINT_PICTURE_BOOK_PT', 'SANS_FONTS', 'SANS_STACK',
   'SCRIPT_FONTS', 'SCRIPT_STACK', 'SERIF_STACK', 'SPINE_CLEAR_IN', 'SPINE_ICON_GAP_IN', 'SPINE_ICON_INSET_IN',
   'SPINE_ICON_MIN_IN', 'SPINE_IMPRINT_FLOOR_IN', 'SPINE_MARGIN_IN', 'SPINE_TEXT_ROOM_IN', 'SPINE_TTB_LANGS',
-  'TEXT_HEAD_FONTS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS', 'WRAP_BG_DIRS', 'WRAP_BG_MODES',
+  'TEXT_HEAD_FONTS', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS', 'WRAP_BG_DIRS', 'WRAP_BG_MODES',
   'WRAP_BLEED', 'WRAP_HEX', 'WRAP_PANEL_COLOR', 'WRAP_PANEL_COLOR2', 'WRAP_PAPERS', 'WRAP_PATTERNS',
   'WRAP_SPINE_DIRS', 'WRAP_SPINE_MIN', 'WRAP_SPINE_SHOW', 'countWords', 'countWordsClean', 'countWordsFresh', 'countWordsRaw',
   'countWordsShort', 'coverArtPlace', 'coverArtRect', 'coverBgSource', 'coverImgCache', 'coverLines', 'defaultCoverRecipe', 'displayFontOf',
@@ -59,7 +59,7 @@ export const WRAP_CLOSURE: readonly string[] = [
   'paintCoverTexture', 'paintPanelBackground', 'parseImageLine', 'printBaseFontPt', 'printMargins',
   'printMarginsAuto', 'printPageEstimate', 'printPictureBookOn', 'printTextArea', 'renderCoverCanvas',
   'renderWrapCanvas', 'scriptStack', 'sectionProseWords', 'sectionWords', 'sectionWordsMemo', 'slug', 'spineDirection', 't',
-  'tCountForm', 'trimSize', 'uiLangState', 'uiPluralCategory', 'uiPluralRulesCache', 'uid',
+  'tCountForm', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState', 'uiPluralCategory', 'uiPluralRulesCache', 'uid',
   'uploadedFontByFamily', 'uploadedFonts', 'wordsOfClean', 'wrapDefaults', 'wrapDims', 'wrapFactor', 'wrapLines', 'wrapPictureIds',
 ];
 

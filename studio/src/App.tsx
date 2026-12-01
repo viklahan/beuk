@@ -5,6 +5,7 @@ import './styles/history.css';
 import './styles/sidebar.css';
 import './styles/toolbar.css';
 import './styles/poem.css';
+import './styles/ruler.css';
 import './styles/tour.css';
 import './styles/insights.css';
 import './styles/notebook.css';

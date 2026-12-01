@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (bringing a book to the desk, 16 keys, section 20, numbered after main's section 19 when it merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -6718,7 +6718,564 @@ read by a native speaker.** No translation service or API was called. Numbered 1
 - **ja** 日本語: `本を保存しています…`
 - **zh-Hans** 简体中文: `正在保存书…`
 
-## 19. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30)
+## 17. Your own trim size and the page rulers (19 keys, 2026-11-30)
+
+The writer's own trim size (Export → Print: the entry under the trim grid) and the page rulers on the Print Interior
+View (V's approval, 2026-11-30; `client/index.html` `BEUK:customtrim`). Its 19 keys sit in `client/index.html` `UI_STRINGS`:
+the `BEUK:customtrim strings` block (`CUSTOMTRIM_STRINGS`, English and the 12 packs beside it, right after the
+`BEUK:bookviewer` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `bv.part`. **English is Claude's,
+for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a
+native speaker.** No translation service or API was called. The section number may change when another branch's section 14
+merges first.
+
+What each one is:
+
+- `trim.customH`: the heading of the entry under the trim grid in Export → Print, the trim grid's group label while the book has its own size, and the Print Interior View's trim list group for it.
+- `trim.width`: the width field's label.
+- `trim.height`: the height field's label.
+- `trim.unit`: the unit choice's label (in, mm, cm).
+- `trim.use`: the button that makes the typed size the book's trim (Enter in a field does the same).
+- `trim.storeNote`: under the entry while the book has its own size, under its button in the trim grid, and in the print preflight's facts line: where to find out which stores print it. "Store-ready?" is the name of the store check's button (`store.btn`); each draft quotes its own language's `store.btn`.
+- `trim.badNumber`: when a width or height is empty, not a number, zero or less.
+- `trim.badRange`: when a side is outside 2–24 in. `{min}` and `{max}` are the bounds in the unit chosen, with its symbol ("2 in", "50.8 mm", "5.08 cm").
+- `trim.standard`: when the size typed is one of the 24 standard trims: that trim is chosen. `{trim}` is its label ("6 × 9 in").
+- `trim.chosen`: when the size typed becomes the book's trim. `{trim}` is its label ("148 × 210 mm (5.827 × 8.268 in)"). `trim.storeNote` follows it.
+- `ruler.group`: the rulers' name for a screen reader (a group). `{size}` is the trim's label.
+- `ruler.page`: the line above the top ruler: the page's size. `{size}` is the trim's label.
+- `ruler.unit`: the unit the rulers and the margin fields measure in: shown in the rulers' corner, as the inch choice in the unit list, and after each handle's value for a screen reader. Each draft is its pack's own word for inches in `print.mInside` (hi and mr keep `in`, as their packs do).
+- `ruler.top`: the top margin handle's name for a screen reader, with its value. `{v}` is the value in inches ("0.6").
+- `ruler.bottom`: the bottom (foot) margin handle's name, with its value.
+- `ruler.inside`: the inside (gutter) margin handle's name, with its value.
+- `ruler.outside`: the outside margin handle's name, with its value.
+- `exp.rectoDescRtl` (added in review, 2026-11-30): the line under "Chapters open on a recto page" in a right-to-left book, where the odd (recto) pages are the left-hand ones; `exp.rectoDesc` ("Odd (right-hand) page starts…") stays for every other book. Each draft is its pack's own `exp.rectoDesc` with the side changed and the right-to-left book named.
+- `ruler.hint`: the line under the guides' hint in the Print Interior View, shown with the rulers (the Guides switch hides both).
+
+How the drafts were made:
+
+- Placeholders (`{min}`, `{max}`, `{trim}`, `{size}`, `{v}`) byte for byte, each once.
+- The margin names follow each pack's `print.mInside` / `print.mOutside` / `print.mTop` / `print.mBottom` words (the gutter
+  word in brackets as there), "Custom" is each pack's `print.marginsCustom`, the trim word each pack's `piv.trim` /
+  `store.c.trim.name`, and the store check's name each pack's `store.btn`, quoted as that language quotes.
+- Each language's address form as its neighbouring strings use it (*tú* in Spanish, *vous* in French, *Sie* in German,
+  *tu* in Italian, *u* in Dutch; pt follows the pt-PT words its pack uses).
+
+Points worth a look:
+
+- **pl** and **ru** put the inch value in the genitive (`{v} cala`, `{v} дюйма`), which reads right for the fractional
+  values a margin has (0.625); a whole number (1, 2, 3) would want another form. The native reader decides.
+- **ja** and **zh-Hans** call a trim 判型 / 开本 here, as their store-check strings do, where `piv.trim` says 仕上がりサイズ /
+  裁切尺寸.
+- **mr** treats ट्रिम as feminine, as its `store.c.trim.okCustom` does.
+
+### `exp.rectoDescRtl`
+
+- **en** (source, Claude's): Odd (left-hand, in a right-to-left book) page starts, the trade hardback convention — a blank verso is inserted when a chapter would land on one.
+- **es** Español: `Comienzos en página impar (la izquierda, en un libro de derecha a izquierda), la convención de la tapa dura — se inserta un verso en blanco cuando un capítulo caería en una.`
+- **fr** Français: `Départs en page impaire (celle de gauche, dans un livre de droite à gauche), la convention du livre relié — un verso blanc est inséré quand un chapitre tomberait dessus.`
+- **de** Deutsch: `Anfänge auf der ungeraden Seite (in einem Buch von rechts nach links die linke), die Konvention des gebundenen Buches — eine leere Verso-Seite wird eingefügt, wenn ein Kapitel darauf landen würde.`
+- **it** Italiano: `Inizi sulla pagina dispari (la sinistra, in un libro da destra a sinistra), la convenzione dell'edizione rilegata — viene inserito un verso vuoto quando un capitolo vi cadrebbe sopra.`
+- **pt** Português: `Inícios na página ímpar (a esquerda, num livro da direita para a esquerda), a convenção da capa dura — é inserido um verso em branco quando um capítulo cairia nele.`
+- **nl** Nederlands: `Aanvangen op de oneven pagina (de linker, in een boek van rechts naar links), de conventie van het gebonden boek — er wordt een blanco verso ingevoegd als een hoofdstuk daarop zou vallen.`
+- **pl** Polski: `Początki na nieparzystej stronie (w książce czytanej od prawej do lewej — lewej), konwencja wydania w twardej oprawie — pusta strona verso jest wstawiana, gdy rozdział miałby na niej wylądować.`
+- **ru** Русский: `Начала на нечётной странице (в книге справа налево — левой), конвенция издания в твёрдом переплёте — пустая оборотная страница вставляется, когда глава попала бы на неё.`
+- **tr** Türkçe: `Ciltli kitap geleneği olan tek sayfa başlangıçları (sağdan sola bir kitapta sol sayfa) — bir bölüm oraya düşecek olursa boş bir verso eklenir.`
+- **ar** العربية: `بدايات في الصفحة الفردية (اليسرى، في كتاب من اليمين إلى اليسار)، تقليد الطبعات المجلدة — تُدرج صفحة ظهر فارغة حين يقع فصل عليها.`
+- **hi** हिन्दी: `विषम पेज से शुरुआत (दाएँ से बाएँ पढ़ी जाने वाली किताब में बाएँ हाथ वाला पेज), हार्डबैक किताबों की परंपरा — अगर कोई अध्याय सम पेज पर पड़ता, तो एक खाली पेज जोड़ दिया जाता है।`
+- **mr** मराठी: `विषम पानावर सुरुवात (उजवीकडून डावीकडे वाचायच्या पुस्तकात डाव्या बाजूचे पान), हार्डबॅक पुस्तकांची रूढ पद्धत — एखादे प्रकरण सम पानावर सुरू होणार असेल तर तिथे एक कोरे पान घातले जाते.`
+- **ja** 日本語: `ハードカバーの慣習である奇数ページ始まり（右から左へ読む本では左ページ） — 章が偶数ページに来る場合は空白のページが挿入されます。`
+- **zh-Hans** 简体中文: `精装书的惯例：在奇数页开始（从右向左阅读的书中为左页） — 当章节会落在偶数页时，会插入一个空白页。`
+
+### `trim.customH`
+
+- **en** (source, Claude's): Your own size
+- **es** Español: `Tu propio tamaño`
+- **fr** Français: `Votre propre format`
+- **de** Deutsch: `Eigenes Format`
+- **it** Italiano: `Il tuo formato`
+- **pt** Português: `Formato próprio`
+- **nl** Nederlands: `Eigen formaat`
+- **pl** Polski: `Własny format`
+- **ru** Русский: `Свой формат`
+- **tr** Türkçe: `Kendi boyutunuz`
+- **ar** العربية: `مقاسك الخاص`
+- **hi** हिन्दी: `आपका अपना साइज़`
+- **mr** मराठी: `तुमचा स्वतःचा आकार`
+- **ja** 日本語: `任意のサイズ`
+- **zh-Hans** 简体中文: `自定义尺寸`
+
+### `trim.width`
+
+- **en** (source, Claude's): Width
+- **es** Español: `Ancho`
+- **fr** Français: `Largeur`
+- **de** Deutsch: `Breite`
+- **it** Italiano: `Larghezza`
+- **pt** Português: `Largura`
+- **nl** Nederlands: `Breedte`
+- **pl** Polski: `Szerokość`
+- **ru** Русский: `Ширина`
+- **tr** Türkçe: `Genişlik`
+- **ar** العربية: `العرض`
+- **hi** हिन्दी: `चौड़ाई`
+- **mr** मराठी: `रुंदी`
+- **ja** 日本語: `幅`
+- **zh-Hans** 简体中文: `宽度`
+
+### `trim.height`
+
+- **en** (source, Claude's): Height
+- **es** Español: `Alto`
+- **fr** Français: `Hauteur`
+- **de** Deutsch: `Höhe`
+- **it** Italiano: `Altezza`
+- **pt** Português: `Altura`
+- **nl** Nederlands: `Hoogte`
+- **pl** Polski: `Wysokość`
+- **ru** Русский: `Высота`
+- **tr** Türkçe: `Yükseklik`
+- **ar** العربية: `الارتفاع`
+- **hi** हिन्दी: `ऊँचाई`
+- **mr** मराठी: `उंची`
+- **ja** 日本語: `高さ`
+- **zh-Hans** 简体中文: `高度`
+
+### `trim.unit`
+
+- **en** (source, Claude's): Unit
+- **es** Español: `Unidad`
+- **fr** Français: `Unité`
+- **de** Deutsch: `Einheit`
+- **it** Italiano: `Unità`
+- **pt** Português: `Unidade`
+- **nl** Nederlands: `Eenheid`
+- **pl** Polski: `Jednostka`
+- **ru** Русский: `Единица`
+- **tr** Türkçe: `Birim`
+- **ar** العربية: `الوحدة`
+- **hi** हिन्दी: `इकाई`
+- **mr** मराठी: `एकक`
+- **ja** 日本語: `単位`
+- **zh-Hans** 简体中文: `单位`
+
+### `trim.use`
+
+- **en** (source, Claude's): Use this size
+- **es** Español: `Usar este tamaño`
+- **fr** Français: `Utiliser ce format`
+- **de** Deutsch: `Dieses Format verwenden`
+- **it** Italiano: `Usa questo formato`
+- **pt** Português: `Usar este formato`
+- **nl** Nederlands: `Dit formaat gebruiken`
+- **pl** Polski: `Użyj tego formatu`
+- **ru** Русский: `Использовать этот формат`
+- **tr** Türkçe: `Bu boyutu kullan`
+- **ar** العربية: `استخدم هذا المقاس`
+- **hi** हिन्दी: `यह साइज़ इस्तेमाल करें`
+- **mr** मराठी: `हा आकार वापरा`
+- **ja** 日本語: `このサイズを使う`
+- **zh-Hans** 简体中文: `使用此尺寸`
+
+### `trim.storeNote`
+
+- **en** (source, Claude's): Store-ready? says, store by store, whether this size prints there.
+- **es** Español: `«¿Listo para la tienda?» dice, tienda por tienda, si imprime este tamaño.`
+- **fr** Français: `« Prêt pour la boutique ? » indique, boutique par boutique, si ce format s’imprime.`
+- **de** Deutsch: `„Bereit für den Shop?“ sagt Ihnen für jeden Shop, ob er dieses Format druckt.`
+- **it** Italiano: `«Pronto per lo store?» ti dice, store per store, se stampa questo formato.`
+- **pt** Português: `«Pronto para a loja?» diz, loja a loja, se este formato é impresso.`
+- **nl** Nederlands: `‘Klaar voor de winkel?’ zegt per winkel of dit formaat gedrukt wordt.`
+- **pl** Polski: `„Gotowe dla sklepu?” mówi dla każdego sklepu, czy drukuje ten format.`
+- **ru** Русский: `«Готово для магазина?» скажет по каждому магазину, печатает ли он этот формат.`
+- **tr** Türkçe: `“Mağazaya hazır mı?” her mağaza için bu boyutu basıp basmadığını söyler.`
+- **ar** العربية: `«جاهز للمتجر؟» يخبرك، متجرًا متجرًا، هل يطبع هذا المقاس.`
+- **hi** हिन्दी: `“स्टोर के लिए तैयार?” हर स्टोर के लिए बताता है कि वह यह साइज़ छापता है या नहीं।`
+- **mr** मराठी: `“स्टोअरसाठी तयार?” प्रत्येक स्टोअरसाठी सांगते की तो हा आकार छापतो की नाही.`
+- **ja** 日本語: `「ストア入稿OK？」で、このサイズを印刷できるかをストアごとに確認できます。`
+- **zh-Hans** 简体中文: `“可以上架了吗？”会逐个商店告诉你是否印刷此尺寸。`
+
+### `trim.badNumber`
+
+- **en** (source, Claude's): Type the width and the height as numbers greater than zero.
+- **es** Español: `Escribe el ancho y el alto como números mayores que cero.`
+- **fr** Français: `Saisissez la largeur et la hauteur en nombres supérieurs à zéro.`
+- **de** Deutsch: `Geben Sie Breite und Höhe als Zahlen größer als null ein.`
+- **it** Italiano: `Scrivi la larghezza e l’altezza come numeri maggiori di zero.`
+- **pt** Português: `Escreva a largura e a altura como números maiores do que zero.`
+- **nl** Nederlands: `Typ de breedte en de hoogte als getallen groter dan nul.`
+- **pl** Polski: `Wpisz szerokość i wysokość jako liczby większe od zera.`
+- **ru** Русский: `Введите ширину и высоту числами больше нуля.`
+- **tr** Türkçe: `Genişliği ve yüksekliği sıfırdan büyük sayılar olarak yazın.`
+- **ar** العربية: `اكتب العرض والارتفاع أرقامًا أكبر من الصفر.`
+- **hi** हिन्दी: `चौड़ाई और ऊँचाई शून्य से बड़ी संख्याओं में लिखें।`
+- **mr** मराठी: `रुंदी आणि उंची शून्यापेक्षा मोठ्या संख्यांत लिहा.`
+- **ja** 日本語: `幅と高さを 0 より大きい数値で入力してください。`
+- **zh-Hans** 简体中文: `请以大于零的数字输入宽度和高度。`
+
+### `trim.badRange`
+
+- **en** (source, Claude's): A page can be {min} to {max} on each side.
+- **es** Español: `Cada lado de una página puede medir de {min} a {max}.`
+- **fr** Français: `Chaque côté d’une page peut mesurer de {min} à {max}.`
+- **de** Deutsch: `Jede Kante einer Seite kann {min} bis {max} messen.`
+- **it** Italiano: `Ogni lato di una pagina può misurare da {min} a {max}.`
+- **pt** Português: `Cada lado de uma página pode ter de {min} a {max}.`
+- **nl** Nederlands: `Elke kant van een pagina kan {min} tot {max} zijn.`
+- **pl** Polski: `Każdy bok strony może mieć od {min} do {max}.`
+- **ru** Русский: `Каждая сторона страницы может быть от {min} до {max}.`
+- **tr** Türkçe: `Bir sayfanın her kenarı {min} ile {max} arasında olabilir.`
+- **ar** العربية: `يمكن أن يكون كل جانب من الصفحة من {min} إلى {max}.`
+- **hi** हिन्दी: `पेज की हर भुजा {min} से {max} तक हो सकती है।`
+- **mr** मराठी: `पानाची प्रत्येक बाजू {min} ते {max} असू शकते.`
+- **ja** 日本語: `ページの各辺は {min}～{max} にできます。`
+- **zh-Hans** 简体中文: `页面每条边可为 {min} 至 {max}。`
+
+### `trim.standard`
+
+- **en** (source, Claude's): {trim} is one of the standard trims, so that trim is chosen.
+- **es** Español: `{trim} es uno de los cortes estándar, así que se elige ese corte.`
+- **fr** Français: `{trim} est l’un des formats standard : ce format est choisi.`
+- **de** Deutsch: `{trim} ist eines der Standardformate; dieses Format wird gewählt.`
+- **it** Italiano: `{trim} è uno dei formati standard, quindi viene scelto quel formato.`
+- **pt** Português: `{trim} é um dos formatos padrão, por isso é esse o formato escolhido.`
+- **nl** Nederlands: `{trim} is een van de standaardformaten, dus dat formaat is gekozen.`
+- **pl** Polski: `{trim} to jeden ze standardowych formatów, więc wybrano ten format.`
+- **ru** Русский: `{trim} — один из стандартных форматов, поэтому выбран он.`
+- **tr** Türkçe: `{trim} standart kesimlerden biri; bu yüzden o kesim seçildi.`
+- **ar** العربية: `{trim} من المقاسات القياسية، لذلك اختير هذا المقاس.`
+- **hi** हिन्दी: `{trim} स्टैंडर्ड ट्रिम में से एक है, इसलिए वही ट्रिम चुना गया है।`
+- **mr** मराठी: `{trim} ही प्रमाणित ट्रिमपैकी एक आहे, म्हणून तीच ट्रिम निवडली आहे.`
+- **ja** 日本語: `{trim} は標準の判型の一つなので、その判型を選びました。`
+- **zh-Hans** 简体中文: `{trim} 是标准开本之一，因此已选择该开本。`
+
+### `trim.chosen`
+
+- **en** (source, Claude's): {trim} is the book's trim now.
+- **es** Español: `{trim} es ahora el corte del libro.`
+- **fr** Français: `{trim} est désormais le format du livre.`
+- **de** Deutsch: `{trim} ist jetzt das Format des Buchs.`
+- **it** Italiano: `{trim} è ora il formato del libro.`
+- **pt** Português: `{trim} é agora o formato do livro.`
+- **nl** Nederlands: `{trim} is nu het formaat van het boek.`
+- **pl** Polski: `{trim} jest teraz formatem książki.`
+- **ru** Русский: `{trim} — теперь формат книги.`
+- **tr** Türkçe: `{trim} artık kitabın kesim boyutu.`
+- **ar** العربية: `{trim} هو الآن مقاس قص الكتاب.`
+- **hi** हिन्दी: `{trim} अब किताब का ट्रिम है।`
+- **mr** मराठी: `{trim} ही आता पुस्तकाची ट्रिम आहे.`
+- **ja** 日本語: `{trim} が本の判型になりました。`
+- **zh-Hans** 简体中文: `{trim} 现在是本书的开本。`
+
+### `ruler.group`
+
+- **en** (source, Claude's): Page rulers for a {size} page, in inches
+- **es** Español: `Reglas de página para una página de {size}, en pulgadas`
+- **fr** Français: `Règles de la page pour une page de {size}, en pouces`
+- **de** Deutsch: `Seitenlineale für eine Seite von {size}, in Zoll`
+- **it** Italiano: `Righelli per una pagina di {size}, in pollici`
+- **pt** Português: `Réguas para uma página de {size}, em polegadas`
+- **nl** Nederlands: `Linialen voor een pagina van {size}, in inch`
+- **pl** Polski: `Linijki dla strony {size}, w calach`
+- **ru** Русский: `Линейки для страницы {size}, в дюймах`
+- **tr** Türkçe: `{size} sayfa için cetveller, inç cinsinden`
+- **ar** العربية: `مساطر لصفحة مقاسها {size}، بالبوصة`
+- **hi** हिन्दी: `{size} पेज के रूलर, इंच में`
+- **mr** मराठी: `{size} पानासाठी रूलर, इंचांत`
+- **ja** 日本語: `{size} のページのルーラー（インチ）`
+- **zh-Hans** 简体中文: `{size} 页面的标尺（英寸）`
+
+### `ruler.page`
+
+- **en** (source, Claude's): Page {size}
+- **es** Español: `Página {size}`
+- **fr** Français: `Page {size}`
+- **de** Deutsch: `Seite {size}`
+- **it** Italiano: `Pagina {size}`
+- **pt** Português: `Página {size}`
+- **nl** Nederlands: `Pagina {size}`
+- **pl** Polski: `Strona {size}`
+- **ru** Русский: `Страница {size}`
+- **tr** Türkçe: `Sayfa {size}`
+- **ar** العربية: `الصفحة {size}`
+- **hi** हिन्दी: `पेज {size}`
+- **mr** मराठी: `पान {size}`
+- **ja** 日本語: `ページ {size}`
+- **zh-Hans** 简体中文: `页面 {size}`
+
+### `ruler.unit`
+
+- **en** (source, Claude's): in
+- **es** Español: `pulg.`
+- **fr** Français: `po`
+- **de** Deutsch: `Zoll`
+- **it** Italiano: `poll.`
+- **pt** Português: `pol.`
+- **nl** Nederlands: `inch`
+- **pl** Polski: `cale`
+- **ru** Русский: `дюймы`
+- **tr** Türkçe: `inç`
+- **ar** العربية: `بوصة`
+- **hi** हिन्दी: `in`
+- **mr** मराठी: `in`
+- **ja** 日本語: `インチ`
+- **zh-Hans** 简体中文: `英寸`
+
+### `ruler.top`
+
+- **en** (source, Claude's): Top margin, {v} in
+- **es** Español: `Margen superior, {v} pulg.`
+- **fr** Français: `Marge supérieure, {v} po`
+- **de** Deutsch: `Oberer Rand, {v} Zoll`
+- **it** Italiano: `Margine superiore, {v} poll.`
+- **pt** Português: `Margem superior, {v} pol.`
+- **nl** Nederlands: `Bovenmarge, {v} inch`
+- **pl** Polski: `Margines górny, {v} cala`
+- **ru** Русский: `Верхнее поле, {v} дюйма`
+- **tr** Türkçe: `Üst kenar boşluğu, {v} inç`
+- **ar** العربية: `الهامش العلوي، {v} بوصة`
+- **hi** हिन्दी: `ऊपर का हाशिया, {v} in`
+- **mr** मराठी: `वरचा समास, {v} in`
+- **ja** 日本語: `上の余白、{v} インチ`
+- **zh-Hans** 简体中文: `上边距，{v} 英寸`
+
+### `ruler.bottom`
+
+- **en** (source, Claude's): Bottom margin (foot), {v} in
+- **es** Español: `Margen inferior (pie), {v} pulg.`
+- **fr** Français: `Marge inférieure (pied), {v} po`
+- **de** Deutsch: `Unterer Rand (Fuß), {v} Zoll`
+- **it** Italiano: `Margine inferiore (piede), {v} poll.`
+- **pt** Português: `Margem inferior (pé), {v} pol.`
+- **nl** Nederlands: `Ondermarge (voet), {v} inch`
+- **pl** Polski: `Margines dolny (stopka), {v} cala`
+- **ru** Русский: `Нижнее поле (подвал), {v} дюйма`
+- **tr** Türkçe: `Alt kenar boşluğu (dip), {v} inç`
+- **ar** العربية: `الهامش السفلي (التذييل)، {v} بوصة`
+- **hi** हिन्दी: `नीचे का हाशिया, {v} in`
+- **mr** मराठी: `तळाचा समास, {v} in`
+- **ja** 日本語: `下の余白（フッター）、{v} インチ`
+- **zh-Hans** 简体中文: `下边距（页脚），{v} 英寸`
+
+### `ruler.inside`
+
+- **en** (source, Claude's): Inside margin (gutter), {v} in
+- **es** Español: `Margen interior (lomo), {v} pulg.`
+- **fr** Français: `Marge intérieure (gouttière), {v} po`
+- **de** Deutsch: `Innenrand (Bundsteg), {v} Zoll`
+- **it** Italiano: `Margine interno (cucitura), {v} poll.`
+- **pt** Português: `Margem interna (lombada), {v} pol.`
+- **nl** Nederlands: `Binnenmarge (rug), {v} inch`
+- **pl** Polski: `Margines wewnętrzny (grzbiet), {v} cala`
+- **ru** Русский: `Внутреннее поле (корешок), {v} дюйма`
+- **tr** Türkçe: `İç kenar boşluğu (sırt), {v} inç`
+- **ar** العربية: `الهامش الداخلي (التجليد)، {v} بوصة`
+- **hi** हिन्दी: `अंदर का हाशिया (गटर), {v} in`
+- **mr** मराठी: `आतील समास (गटर), {v} in`
+- **ja** 日本語: `内側の余白（のど）、{v} インチ`
+- **zh-Hans** 简体中文: `内侧边距（订口），{v} 英寸`
+
+### `ruler.outside`
+
+- **en** (source, Claude's): Outside margin, {v} in
+- **es** Español: `Margen exterior, {v} pulg.`
+- **fr** Français: `Marge extérieure, {v} po`
+- **de** Deutsch: `Außenrand, {v} Zoll`
+- **it** Italiano: `Margine esterno, {v} poll.`
+- **pt** Português: `Margem externa, {v} pol.`
+- **nl** Nederlands: `Buitenmarge, {v} inch`
+- **pl** Polski: `Margines zewnętrzny, {v} cala`
+- **ru** Русский: `Внешнее поле, {v} дюйма`
+- **tr** Türkçe: `Dış kenar boşluğu, {v} inç`
+- **ar** العربية: `الهامش الخارجي، {v} بوصة`
+- **hi** हिन्दी: `बाहर का हाशिया, {v} in`
+- **mr** मराठी: `बाहेरील समास, {v} in`
+- **ja** 日本語: `外側の余白、{v} インチ`
+- **zh-Hans** 简体中文: `外侧边距，{v} 英寸`
+
+### `ruler.hint`
+
+- **en** (source, Claude's): Drag a handle on the rulers, or focus it and use the arrow keys, to set that margin. The margins switch to Custom.
+- **es** Español: `Arrastra un tirador de las reglas, o selecciónalo y usa las flechas, para fijar ese margen. Los márgenes pasan a Personalizado.`
+- **fr** Français: `Faites glisser une poignée des règles, ou sélectionnez-la et utilisez les flèches, pour régler cette marge. Les marges passent en Personnalisées.`
+- **de** Deutsch: `Ziehen Sie einen Griff auf den Linealen oder wählen Sie ihn aus und nutzen Sie die Pfeiltasten, um diesen Rand einzustellen. Die Ränder wechseln zu Benutzerdefiniert.`
+- **it** Italiano: `Trascina una maniglia sui righelli, oppure selezionala e usa le frecce, per impostare quel margine. I margini passano a Personalizzati.`
+- **pt** Português: `Arraste uma pega das réguas, ou selecione-a e use as setas, para definir essa margem. As margens passam a Personalizado.`
+- **nl** Nederlands: `Sleep een greep op de linialen, of selecteer hem en gebruik de pijltoetsen, om die marge in te stellen. De marges gaan naar Aangepast.`
+- **pl** Polski: `Przeciągnij uchwyt na linijkach albo zaznacz go i użyj strzałek, aby ustawić ten margines. Marginesy przechodzą na Własne.`
+- **ru** Русский: `Перетащите маркер на линейке или выберите его и используйте стрелки, чтобы задать это поле. Поля переключатся на «Свои».`
+- **tr** Türkçe: `O kenar boşluğunu ayarlamak için cetvellerdeki bir tutamacı sürükleyin ya da seçip ok tuşlarını kullanın. Kenar boşlukları Özel’e geçer.`
+- **ar** العربية: `اسحب مقبضًا على المساطر، أو حدّده واستخدم مفاتيح الأسهم، لضبط ذلك الهامش. تتحوّل الهوامش إلى مخصّص.`
+- **hi** हिन्दी: `वह हाशिया तय करने के लिए रूलर पर कोई हैंडल खींचें, या उसे चुनकर तीर वाली कुंजियाँ इस्तेमाल करें। हाशिये ‘अपने हिसाब से’ पर चले जाते हैं।`
+- **mr** मराठी: `तो समास ठरवण्यासाठी रूलरवरचे हँडल ओढा, किंवा ते निवडून बाण-कळा वापरा. समास ‘स्वतःचे’ वर जातात.`
+- **ja** 日本語: `ルーラーのハンドルをドラッグするか、選択して矢印キーを使うと、その余白を設定できます。余白はカスタムに切り替わります。`
+- **zh-Hans** 简体中文: `拖动标尺上的手柄，或选中后使用方向键，即可设置该边距。边距会切换为自定义。`
+
+## 18. The indent ruler (5 keys, 2026-11-30)
+
+The ruler above the writing page in Studio 2.0 (`studio/src/editor/IndentRuler.tsx`; V's ruling, 2026-11-30: one
+first-line marker that sets the BOOK's indent, any value) and the Style tab's Indent Depth list when the book's
+depth is none of its four (`client/index.html` `syncIndentDepthSelect`). Its 5 keys sit in `client/index.html`
+`UI_STRINGS`: the `BEUK:indentruler` block (`INDENTRULER_STRINGS`, English and the 12 packs beside it, right after the
+`BEUK:bookviewer` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `bv.part`. **English is
+Claude's (the brief's "Custom: 1.75em" for `type.indentCustom`), for V to confirm in the PR. All 14 other languages
+below are drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or
+API was called. Numbered 18 after main's sections 14 to 17. Its keys are `indentRuler.*`: the page rulers of section 17 use `ruler.*`, and their `ruler.hint` would have replaced this one's.
+
+What each one is:
+
+- `indentRuler.label`: the ruler's name for a screen reader (the strip is a group). Never shown on screen.
+- `indentRuler.marker`: the first-line marker's name, with its value (`{v}`, e.g. "1.75 em"). The marker is a slider; its
+  value is also its aria-valuetext.
+- `indentRuler.hint`: the marker's tooltip.
+- `indentRuler.blockNote`: shown under the ruler, and tied to the disabled marker, when the book's paragraphs are spaced.
+  `{indent}`, `{tab}` and `{section}` are filled with each pack's own `type.paraIndent`, `tab.type` and
+  `type.rhythmH`, so the note names the controls exactly as the Style tab does.
+- `type.indentCustom`: the Style tab's Indent Depth list, the entry for a depth that is none of its four (`{v}`, e.g.
+  "1.75 em").
+
+How the drafts were made:
+
+- Placeholders byte for byte, each once; a test checks every language (`studio/test/indent-ruler-strings.test.ts`).
+- "Custom" is each pack's word in `print.marginsCustom` / `covermk.wrap.paperCustom`, agreeing with the language's
+  word for the indent (es *sangría*: personalizada; it *rientro*: personalizzato; ru *отступ*: свой).
+- The indent's name is each pack's from `type.paraIndent` (es *sangría de primera línea*, fr *renfoncement*, de
+  *Erstzeileneinzug*, ru *красная строка*, mr *समास*, zh-Hans *首行缩进*…); each language's address form and quote marks
+  follow its neighbouring 1.0 strings.
+- **ar** writes the path {tab} ← {section} with the left arrow, as the Arabic pack's `goals.planMath` does.
+
+Points worth a look:
+
+- **ru** `indentRuler.marker` says only *Красная строка* (the indent itself), the pack's own word for it.
+- **ja** `indentRuler.hint` is two sentences ("…使います。…従います。"); one is possible.
+
+### `indentRuler.label`
+
+- **en** (source, Claude's): First-line indent ruler
+- **es** Español: `Regla de sangría de primera línea`
+- **fr** Français: `Règle du renfoncement de première ligne`
+- **de** Deutsch: `Lineal für den Erstzeileneinzug`
+- **it** Italiano: `Righello del rientro della prima riga`
+- **pt** Português: `Régua do avanço da primeira linha`
+- **nl** Nederlands: `Liniaal voor de inspringing van de eerste regel`
+- **pl** Polski: `Linijka wcięcia pierwszego wiersza`
+- **ru** Русский: `Линейка красной строки`
+- **tr** Türkçe: `İlk satır girintisi cetveli`
+- **ar** العربية: `مسطرة المسافة البادئة للسطر الأول`
+- **hi** हिन्दी: `पहली लाइन के इंडेंट का रूलर`
+- **mr** मराठी: `पहिल्या ओळीच्या समासाची पट्टी`
+- **ja** 日本語: `初行インデントのルーラー`
+- **zh-Hans** 简体中文: `首行缩进标尺`
+
+### `indentRuler.marker`
+
+- **en** (source, Claude's): First-line indent: {v}
+- **es** Español: `Sangría de primera línea: {v}`
+- **fr** Français: `Renfoncement de première ligne : {v}`
+- **de** Deutsch: `Erstzeileneinzug: {v}`
+- **it** Italiano: `Rientro della prima riga: {v}`
+- **pt** Português: `Avanço da primeira linha: {v}`
+- **nl** Nederlands: `Inspringing eerste regel: {v}`
+- **pl** Polski: `Wcięcie pierwszego wiersza: {v}`
+- **ru** Русский: `Красная строка: {v}`
+- **tr** Türkçe: `İlk satır girintisi: {v}`
+- **ar** العربية: `المسافة البادئة للسطر الأول: {v}`
+- **hi** हिन्दी: `पहली लाइन का इंडेंट: {v}`
+- **mr** मराठी: `पहिल्या ओळीचा समास: {v}`
+- **ja** 日本語: `初行インデント: {v}`
+- **zh-Hans** 简体中文: `首行缩进：{v}`
+
+### `indentRuler.hint`
+
+- **en** (source, Claude's): Drag, or use the arrow keys: every paragraph in the book follows.
+- **es** Español: `Arrastra o usa las teclas de flecha: todos los párrafos del libro la siguen.`
+- **fr** Français: `Faites glisser, ou utilisez les flèches du clavier : tous les paragraphes du livre suivent.`
+- **de** Deutsch: `Ziehen Sie, oder nutzen Sie die Pfeiltasten: Jeder Absatz im Buch folgt.`
+- **it** Italiano: `Trascina o usa i tasti freccia: tutti i paragrafi del libro lo seguono.`
+- **pt** Português: `Arraste ou use as teclas de seta: todos os parágrafos do livro acompanham.`
+- **nl** Nederlands: `Sleep, of gebruik de pijltjestoetsen: elke alinea in het boek volgt.`
+- **pl** Polski: `Przeciągnij albo użyj strzałek: każdy akapit w książce się dostosuje.`
+- **ru** Русский: `Перетащите или используйте клавиши со стрелками — все абзацы книги последуют за ним.`
+- **tr** Türkçe: `Sürükleyin ya da ok tuşlarını kullanın: kitaptaki her paragraf buna uyar.`
+- **ar** العربية: `اسحب أو استخدم مفاتيح الأسهم: تتبعه كل فقرات الكتاب.`
+- **hi** हिन्दी: `खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।`
+- **mr** मराठी: `ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.`
+- **ja** 日本語: `ドラッグするか矢印キーを使います。本のすべての段落がこれに従います。`
+- **zh-Hans** 简体中文: `拖动或使用方向键：书中每个段落都会随之改变。`
+
+### `indentRuler.blockNote`
+
+- **en** (source, Claude's): This book spaces its paragraphs instead of indenting them. To indent them, choose “{indent}” in {tab} → {section}.
+- **es** Español: `Este libro separa sus párrafos con espacio en lugar de sangrarlos. Para sangrarlos, elige «{indent}» en {tab} → {section}.`
+- **fr** Français: `Ce livre espace ses paragraphes au lieu de les renfoncer. Pour les renfoncer, choisissez « {indent} » dans {tab} → {section}.`
+- **de** Deutsch: `Dieses Buch trennt seine Absätze durch Abstand statt durch Einzug. Um sie einzurücken, wählen Sie „{indent}“ unter {tab} → {section}.`
+- **it** Italiano: `Questo libro separa i paragrafi con uno spazio invece di rientrarli. Per rientrarli, scegli «{indent}» in {tab} → {section}.`
+- **pt** Português: `Este livro separa os parágrafos com espaço em vez de os avançar. Para os avançar, escolha «{indent}» em {tab} → {section}.`
+- **nl** Nederlands: `Dit boek scheidt zijn alinea’s met witruimte in plaats van ze te laten inspringen. Kies „{indent}” in {tab} → {section} om ze te laten inspringen.`
+- **pl** Polski: `Ta książka oddziela akapity odstępem zamiast wcięcia. Aby je wciąć, wybierz „{indent}” w {tab} → {section}.`
+- **ru** Русский: `В этой книге абзацы разделены интервалом, а не красной строкой. Чтобы сделать отступ, выберите «{indent}» в разделе {tab} → {section}.`
+- **tr** Türkçe: `Bu kitap paragraflarını girinti yerine boşlukla ayırıyor. Girinti için {tab} → {section} bölümünde “{indent}” seçeneğini seçin.`
+- **ar** العربية: `يفصل هذا الكتاب فقراته بمسافات بدلًا من المسافة البادئة. لإضافة مسافة بادئة، اختر «{indent}» في {tab} ← {section}.`
+- **hi** हिन्दी: `यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।`
+- **mr** मराठी: `हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा.`
+- **ja** 日本語: `この本は段落をインデントではなく間隔で区切っています。インデントするには、{tab} → {section} で「{indent}」を選びます。`
+- **zh-Hans** 简体中文: `本书用段间间距分隔段落，而不是首行缩进。要缩进，请在 {tab} → {section} 中选择“{indent}”。`
+
+### `type.indentCustom`
+
+- **en** (source, Claude's): Custom: {v}
+- **es** Español: `Personalizada: {v}`
+- **fr** Français: `Personnalisé : {v}`
+- **de** Deutsch: `Benutzerdefiniert: {v}`
+- **it** Italiano: `Personalizzato: {v}`
+- **pt** Português: `Personalizado: {v}`
+- **nl** Nederlands: `Aangepast: {v}`
+- **pl** Polski: `Własne: {v}`
+- **ru** Русский: `Свой: {v}`
+- **tr** Türkçe: `Özel: {v}`
+- **ar** العربية: `مخصّص: {v}`
+- **hi** हिन्दी: `अपने हिसाब से: {v}`
+- **mr** मराठी: `स्वतःचे: {v}`
+- **ja** 日本語: `カスタム: {v}`
+- **zh-Hans** 简体中文: `自定义：{v}`
+
+## 19. The EPUBCheck line on a fail names the version (1 key changed, 2026-11-30)
+
+Store-ready's eBook group shows which EPUBCheck judged the book. The pass line (`store.c.epub.ok`) already carried
+`{ver}`; the fail line (`store.c.epub.fail`) did not, so a writer with a failing book could not tell which release
+had judged it (`client/index.html`, the `store.c.epub.fail` key in every pack). Slice 0 of the store publishing checks
+(branch `fix/epubcheck-current`). **English is Claude's, for V to confirm in the PR. All 14 other languages below are
+drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API was
+called. The section number may change when another branch's section 18 merges first.
+
+- `store.c.epub.fail`: the line on the EPUBCheck row when the server's EPUBCheck finished and found a fatal error or an
+  error. `{ver}` is the version EPUBCheck itself reports (`checker.checkerVersion` in its JSON), for example `5.4.0`; `{f}` and
+  `{e}` are the counts, as before.
+
+How the drafts were made:
+
+- `{ver}` sits right after the word EPUBCheck, as it does in each pack's own `store.c.epub.ok` line; the rest of each
+  sentence is the pack's existing wording, unchanged.
+- Placeholders (`{ver}`, `{f}`, `{e}`) byte for byte, each once.
+- If a report carries no version the page collapses the double space it would leave.
+
+### `store.c.epub.fail`
+
+- **en** (source, Claude's): EPUBCheck {ver} found {f} fatal error(s) and {e} error(s).
+- **es** Español: `EPUBCheck {ver} encontró {f} error(es) fatal(es) y {e} error(es).`
+- **fr** Français: `EPUBCheck {ver} a trouvé {f} erreur(s) fatale(s) et {e} erreur(s).`
+- **de** Deutsch: `EPUBCheck {ver} hat {f} schwere(n) Fehler und {e} Fehler gefunden.`
+- **it** Italiano: `EPUBCheck {ver} ha trovato {f} errore/i fatale/i e {e} errore/i.`
+- **pt** Português: `O EPUBCheck {ver} encontrou {f} erro(s) fatal(is) e {e} erro(s).`
+- **nl** Nederlands: `EPUBCheck {ver} vond {f} fatale fout(en) en {e} fout(en).`
+- **pl** Polski: `EPUBCheck {ver} znalazł błędy krytyczne: {f} i błędy: {e}.`
+- **ru** Русский: `EPUBCheck {ver} нашёл критических ошибок: {f}, ошибок: {e}.`
+- **tr** Türkçe: `EPUBCheck {ver} {f} ölümcül hata ve {e} hata buldu.`
+- **ar** العربية: `وجد EPUBCheck {ver} أخطاء قاتلة: {f} وأخطاء: {e}.`
+- **hi** हिन्दी: `EPUBCheck {ver} को {f} गंभीर गड़बड़ियाँ और {e} गड़बड़ियाँ मिलीं।`
+- **mr** मराठी: `EPUBCheck {ver} ला {f} गंभीर त्रुटी आणि {e} त्रुटी आढळल्या.`
+- **ja** 日本語: `EPUBCheck {ver} が致命的エラー {f} 件、エラー {e} 件を見つけました。`
+- **zh-Hans** 简体中文: `EPUBCheck {ver} 发现 {f} 个致命错误和 {e} 个错误。`
+
+## 20. Bringing a book to the desk: one at a time, its progress and its Cancel (16 keys, 2026-11-30)
 
 The overlay that greys the page while a book is brought to the desk (`studio/src/book/deskJob.ts` and `DeskBusy.tsx`:
 a shelf book, a backup opened, a History restore, the sample, a new book, a book reopened from this device). Its 16 keys
@@ -6726,7 +7283,7 @@ sit in `client/index.html` `UI_STRINGS`: the `BEUK:deskbusy strings` block (`DES
 beside it, right after the `BEUK:importbusy strings` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after
 `impbusy.save`. **UNSIGNED. English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts
 written by Claude by hand: not approved, not read by a native speaker.** No translation service or API was called.
-Numbered 19: sections 14 to 18 are taken.
+Numbered 20: sections 14 to 18 were taken, and main's section 19 (the EPUBCheck line) merged first.
 
 - `deskbusy.pictures`, `deskbusy.chapters` and `deskbusy.save` carry `{done}` and `{total}` (counted of the whole), not
   `{n}`: 1.0's rule picks a `Plural` twin for an `{n}` call, and these lines have no plural to choose. Hindi and Marathi

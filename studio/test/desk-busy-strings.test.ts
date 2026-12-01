@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
 
 /* The desk overlay's words (client/index.html BEUK:deskbusy strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in
-   the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 19. The studio's own code
+   the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 20. The studio's own code
    uses them (src/book/DeskBusy.tsx draws a stage by name: 'deskbusy.' + stage). */
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const SRC = path.join(import.meta.dirname, '..', 'src');
@@ -40,9 +40,9 @@ describe('the desk overlay’s words', () => {
     // counts, never an {n}: 1.0 would look for a Plural twin of an {n} key
     for (const k of ['deskbusy.pictures', 'deskbusy.chapters', 'deskbusy.save']) expect(holes(en[k]!)).toEqual(['{done}', '{total}']);
   });
-  it('docs/strings-pending-signoff.md section 19 lists every key as an UNSIGNED draft, and approves none', () => {
+  it('docs/strings-pending-signoff.md section 20 lists every key as an UNSIGNED draft, and approves none', () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const at = doc.indexOf('## 19. Bringing a book to the desk');
+    const at = doc.indexOf('## 20. Bringing a book to the desk');
     expect(at).toBeGreaterThan(0);
     const sec = doc.slice(at);
     expect(sec).toContain('UNSIGNED');
