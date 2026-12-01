@@ -16,8 +16,8 @@ const en = pack('en');
 const KEYS = Object.keys(en).filter((k) => k.startsWith('taskbusy.')).sort();
 
 describe('the heavy tasks’ overlay words', () => {
-  it('there are 28: a heading for every task kind, a line for every stage, and the overlay’s own; every one is used', () => {
-    expect(KEYS.length).toBe(28);
+  it('there are 29: a heading for every task kind, a line for every stage, and the overlay’s own; every one is used', () => {
+    expect(KEYS.length).toBe(29);
     for (const k of TASK_KINDS) expect(KEYS, 'heading of ' + k).toContain('taskbusy.title.' + k);
     for (const s of TASK_STAGES) expect(KEYS, 'stage ' + s).toContain('taskbusy.stage.' + s);
     const ui = readFileSync(path.join(SRC, 'book', 'DeskBusy.tsx'), 'utf8');

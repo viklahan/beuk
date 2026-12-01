@@ -33,9 +33,9 @@ export type DeskStage = 'fetch' | 'pictures' | 'device' | 'move' | 'chapters' | 
 /** The stages that write nothing: the only ones Cancel is offered in. */
 export const CANCELLABLE: ReadonlySet<DeskStage> = new Set<DeskStage>(['fetch', 'pictures']);
 /** BEUK:taskbusy — what a heavy task is, and where it is. */
-export type TaskKind = 'epub' | 'docx' | 'boxset' | 'ms' | 'acx' | 'wrap' | 'lockedPdf' | 'boxAdd' | 'pdfx' | 'epubcheck' | 'storecheck';
+export type TaskKind = 'epub' | 'docx' | 'boxset' | 'ms' | 'acx' | 'wrap' | 'lockedPdf' | 'boxAdd' | 'pdfx' | 'epubcheck' | 'storecheck' | 'archive';
 export type TaskStage = 'server' | 'build' | 'fonts' | 'pack' | 'lock' | 'read' | 'fetchFile' | 'upload' | 'wait' | 'save';
-export const TASK_KINDS: readonly TaskKind[] = ['epub', 'docx', 'boxset', 'ms', 'acx', 'wrap', 'lockedPdf', 'boxAdd', 'pdfx', 'epubcheck', 'storecheck'];
+export const TASK_KINDS: readonly TaskKind[] = ['epub', 'docx', 'boxset', 'ms', 'acx', 'wrap', 'lockedPdf', 'boxAdd', 'pdfx', 'epubcheck', 'storecheck', 'archive'];
 export const TASK_STAGES: readonly TaskStage[] = ['server', 'build', 'fonts', 'pack', 'lock', 'read', 'fetchFile', 'upload', 'wait', 'save'];
 /** A task's stages that write nothing (its file is made in the page or on the server, and not yet saved): Cancel lets it
  *  go, and it stops at its next step. */
@@ -220,6 +220,13 @@ export const taskBusySeam = {
   paint(j: DeskJob | null): Promise<void> {
     if (!j || j.ended || !j.visible) return Promise.resolve();
     return deskBusyUi.resume(framesPainted());
+  },
+  /** Gives the page back for one task (the browser paints the boat and the stage if a frame is due), resumed where the
+   *  task runs; a job Cancel let go meanwhile throws DeskCancelled. Between the slices of work made of many short steps
+   *  (client/index.html taskBusySlicer). */
+  async yield(j: DeskJob | null): Promise<void> {
+    await deskBusyUi.resume(new Promise<void>((r) => setTimeout(r, 0)));
+    if (j?.cancelled) throw new DeskCancelled();
   },
   step(j: DeskJob | null, stage: TaskStage, n?: number, total?: number): void {
     if (j) deskBusyStep(j, stage, n ?? 0, total ?? 0);

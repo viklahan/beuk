@@ -11469,15 +11469,15 @@ change when another branch's section merges first. It is not covered by V's sign
 - **ja** 日本語: `余白とノドはこのページ数に対する印刷所の最小値を上回り、すべての絵は置かれた大きさで印刷解像度を備えています。ページ数は、この仕上がりについてどのストアのページ範囲とも照合していません。`
 - **zh-Hans** 简体中文: `页边距与订口高于印刷厂对这一页数的最低要求，每张图片在其放置尺寸下都具备印刷分辨率。页数未与任何书店对该开本的页数范围核对。`
 
-## 27. Every heavy task on the boat: its heading, its stages, its Cancel (28 keys, 2026-12-01)
+## 27. Every heavy task on the boat: its heading, its stages, its Cancel (29 keys, 2026-12-01)
 
 The overlay that greys the page while a heavy task runs (V, 2026-12-01: "yes, put them all on the boat"): the
 exports, a box set's Add a Book, and the jobs on Beuk's server (`studio/src/book/deskJob.ts` taskBusySeam,
-`DeskBusy.tsx`). Its 28 keys sit in `client/index.html` `UI_STRINGS`: the `BEUK:taskbusy strings` block
+`DeskBusy.tsx`). Its 29 keys sit in `client/index.html` `UI_STRINGS`: the `BEUK:taskbusy strings` block
 (`TASKBUSY_STRINGS`, English and the 12 packs beside it, right after the `BEUK:deskbusy strings` block) and, for Hindi
 and Marathi, the `BEUK:ui-hi-mr` block, after `deskbusy.draw`. **UNSIGNED. English is Claude's, for V to confirm in the
 PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
-translation service or API was called. Numbered 25: sections 1 to 24 are taken.
+translation service or API was called. Numbered 27: sections 1 to 26 are taken.
 
 - `taskbusy.stage.read` carries `{done}` and `{total}` (books read of the whole), not `{n}`: 1.0's rule picks a `Plural`
   twin for an `{n}` call. Hindi and Marathi put the total first, as `deskbusy.chapters` does.
@@ -11681,6 +11681,24 @@ translation service or API was called. Numbered 25: sections 1 to 24 are taken.
 - **mr** मराठी: `स्टोर तपासणी चालू आहे`
 - **ja** 日本語: `ストア確認を実行しています`
 - **zh-Hans** 简体中文: `正在进行上架检查`
+
+### `taskbusy.title.archive`
+
+- **en** (source, Claude's): Saving a copy to your archive
+- **es** Español: `Guardando una copia en tu archivo`
+- **fr** Français: `Enregistrement d’une copie dans votre archive`
+- **de** Deutsch: `Eine Kopie wird in Ihrem Archiv gespeichert`
+- **it** Italiano: `Salvataggio di una copia nel tuo archivio`
+- **pt** Português: `A guardar uma cópia no seu arquivo`
+- **nl** Nederlands: `Een kopie wordt in uw archief bewaard`
+- **pl** Polski: `Zapisywanie kopii w Twoim archiwum`
+- **ru** Русский: `Сохраняем копию в ваш архив`
+- **tr** Türkçe: `Bir kopya arşivinize kaydediliyor`
+- **ar** العربية: `جارٍ حفظ نسخة في أرشيفك`
+- **hi** हिन्दी: `आपके संग्रह में एक प्रति सेव की जा रही है`
+- **mr** मराठी: `तुमच्या संग्रहात एक प्रत सेव्ह केली जात आहे`
+- **ja** 日本語: `保管庫にコピーを保存しています`
+- **zh-Hans** 简体中文: `正在把副本保存到你的存档`
 
 ### `taskbusy.stage.server`
 
