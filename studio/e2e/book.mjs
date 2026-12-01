@@ -2020,15 +2020,26 @@ async function insightsChecks(origin) {
         }
         return out;
       };
+      const FIX = process.env.DIAG_FIX === '1';
       const heap = async () => {
-        await cdp.send('HeapProfiler.collectGarbage');
-        await cdp.send('HeapProfiler.collectGarbage');
-        return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+        if (!FIX) {
+          await cdp.send('HeapProfiler.collectGarbage');
+          await cdp.send('HeapProfiler.collectGarbage');
+          return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+        }
+        const reads = [];
+        for (let i = 0; i < 5; i++) {
+          await cdp.send('HeapProfiler.collectGarbage');
+          await cdp.send('HeapProfiler.collectGarbage');
+          reads.push((await cdp.send('Runtime.getHeapUsage')).usedSize);
+        }
+        return reads.sort((a, b) => a - b)[2];
       };
       const openRoom = async () => {
         const t0 = await page.evaluate(() => performance.now());
         await page.click('#btnInsights');
-        await page.waitForSelector('#insBody .cast-sec', { timeout: 60_000 });
+        if (FIX) await page.locator('#insBody .cast-sec').waitFor({ timeout: 60_000 });
+        else await page.waitForSelector('#insBody .cast-sec', { timeout: 60_000 });
         return (await page.evaluate(() => performance.now())) - t0;
       };
       const closeRoom = async () => {
@@ -2062,13 +2073,24 @@ async function insightsChecks(origin) {
       const h0b = await heap();
       const times = [];
       const series = [h0];
+      const hs = await import('./diag-heapsnap.mjs');
+      const show = (tag, d) => {
+        note(`DIAG snapdiff ${tag} total self-size ${(d.total / 1024).toFixed(1)} KB`);
+        note(`DIAG snapdiff ${tag} by size: ${d.bySize.map((r) => `${r.k} ${r.dc >= 0 ? '+' : ''}${r.dc}/${(r.ds / 1024).toFixed(1)}KB`).join(' | ')}`);
+      };
+      const S0 = hs.aggregate(await hs.takeSnap(cdp, null));
+      const h0snap = await heap();
       for (let i = 0; i < 10; i++) {
         times.push(await openRoom());
         await closeRoom();
         series.push(await heap());
+        if (i === 0) {
+          const S1 = hs.aggregate(await hs.takeSnap(cdp, null));
+          show('h0->1', hs.diff(S0, S1, 20));
+        }
       }
+      note(`DIAG heap read right after the h0 snapshot: ${MB(h0snap)}`);
       const h1 = series[10];
-      const hs = await import('./diag-heapsnap.mjs');
       const snapA = await hs.takeSnap(cdp, process.env.DIAG_SNAP ? path.join(OUT, 'after10.heapsnapshot') : null);
       const A = hs.aggregate(snapA);
       // DIAG: twenty more reopenings, a sample after each (a leak climbs with the count; a one-time cost levels off)
