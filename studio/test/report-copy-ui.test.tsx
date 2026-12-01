@@ -228,7 +228,7 @@ describe('Copy report and Download report give the same full text (BEUK:reportco
     const quotes = Array.from(box.querySelectorAll('.st-quotes q'));
     expect(quotes.length).toBeGreaterThan(0);
     for (const q of quotes) expect(r.copied).toContain('“' + (q.textContent || '').replace(/\s+/g, ' ').trim() + '”');
-    for (const a of Array.from(box.querySelectorAll<HTMLAnchorElement>('.st-quotes a.st-src'))) expect(r.copied).toContain((a.textContent || '').trim() + ' <' + a.getAttribute('href') + '>');
+    for (const a of Array.from(box.querySelectorAll<HTMLAnchorElement>('.st-quotes a.st-src'))) expect(r.copied).toContain((a.textContent || '').trim() + ' <' + new URL(a.getAttribute('href')!).href + '>');
   });
 
   it('the export screen: Structural validation, Accessibility and the print preflight — each has the two buttons under its answer, with the same text both ways', async () => {
