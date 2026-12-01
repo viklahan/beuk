@@ -143,6 +143,25 @@ const OPTIONAL_KEYS = ['colour', 'outline', 'bible', 'notebook', 'research'] as 
 
 export const STEPS: UpgradeStep[] = [
   {
+    /* The older shape {title, sections}: the shelf names a stored book by its top-level `title` (POST /api/manuscripts),
+       and some books were stored with only that. 1.0's applyBookDoc reads `meta` alone, so this is the one step the studio
+       does not share. Only a real title moves; a blank or non-string one is left to the unknown-key warning. */
+    name: 'title-toplevel',
+    cite: 'src/routes/manuscripts.ts:135',
+    apply(b) {
+      const t = get(b, 'title');
+      if (typeof t !== 'string' || !t.trim()) return false;
+      if (has(b, 'meta') && !isRec(get(b, 'meta'))) return false;
+      const m = metaOf(b);
+      const cur = m ? get(m, 'title') : undefined;
+      if (typeof cur === 'string' ? cur.trim() : cur) return false;
+      if (m) setOwn(m, 'title', t);
+      else setOwn(b, 'meta', { title: t });
+      delete b['title'];
+      return true;
+    },
+  },
+  {
     name: 'sections-split',
     cite: 'src/account/data.ts:262-286',
     apply(b, ctx) {

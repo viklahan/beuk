@@ -1,5 +1,5 @@
 {
-  "about": "Beuk's error dictionary. Every 'says' line is copied from where it comes from: EPUBCheck lines are the message text of the bundled EPUBCheck 5.2.1 message bundle (com/adobe/epubcheck/messages/MessageBundle.properties; a %1$s placeholder is shown as …), Beuk lines are the exact strings in this repo (path in sources). Store wording appears only when it was found on the store's own documentation page (URL in sources). tests/help-content.test.ts checks every EPUBCheck code and line against the bundle.",
+  "about": "Beuk's error dictionary. Every 'says' line is copied from where it comes from: EPUBCheck lines are the message text of the bundled EPUBCheck 5.4.0 message bundle (com/adobe/epubcheck/messages/MessageBundle.properties; a %1$s placeholder is shown as …), Beuk lines are the exact strings in this repo (path in sources). Store wording appears only when it was found on the store's own documentation page (URL in sources). tests/help-content.test.ts checks every EPUBCheck code and line against the bundle.",
   "errors": [
     {
       "code": "BEUK-P101",
@@ -8,7 +8,7 @@
       "severity": "error",
       "says": [
         { "from": "epubcheck", "code": "PKG-006", "text": "Mimetype file entry is missing or is not the first file in the archive." },
-        { "from": "epubcheck", "code": "PKG-007", "text": "Mimetype file should only contain the string \"application/epub+zip\" and should not be compressed." },
+        { "from": "epubcheck", "code": "PKG-007", "text": "The content of the mimetype file must be the string \"application/epub+zip\"…" },
         { "from": "epubcheck", "code": "PKG-005", "text": "The mimetype file has an extra field of length …. The use of the extra field feature of the ZIP format is not permitted for the mimetype file." },
         { "from": "validator", "code": "mimetype.first-stored", "text": "Mimetype is not the first, uncompressed entry" }
       ],

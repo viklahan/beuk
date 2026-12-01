@@ -9023,6 +9023,29 @@
       };
       Object.keys(BOOKVIEWER_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], BOOKVIEWER_STRINGS[code]); });
       /* ==== /BEUK:bookviewer ==== */
+      /* ==== BEUK:indentruler ==== — the indent ruler above the writing page (studio/src/editor/IndentRuler.tsx): the
+         ruler's name, its first-line marker's name (with the value), its hint, the note it shows for a book whose
+         paragraphs are spaced, and the Style tab's Indent Depth when the book's value is none of its four choices
+         (type.indentCustom, syncIndentDepthSelect). English and the 12 packs beside it here; Hindi and Marathi in
+         BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
+         section "The indent ruler". */
+      const INDENTRULER_STRINGS = {
+        "en": { "type.indentCustom": "Custom: {v}", "indentRuler.label": "First-line indent ruler", "indentRuler.marker": "First-line indent: {v}", "indentRuler.hint": "Drag, or use the arrow keys: every paragraph in the book follows.", "indentRuler.blockNote": "This book spaces its paragraphs instead of indenting them. To indent them, choose “{indent}” in {tab} → {section}." },
+        "es": { "type.indentCustom": "Personalizada: {v}", "indentRuler.label": "Regla de sangría de primera línea", "indentRuler.marker": "Sangría de primera línea: {v}", "indentRuler.hint": "Arrastra o usa las teclas de flecha: todos los párrafos del libro la siguen.", "indentRuler.blockNote": "Este libro separa sus párrafos con espacio en lugar de sangrarlos. Para sangrarlos, elige «{indent}» en {tab} → {section}." },
+        "fr": { "type.indentCustom": "Personnalisé : {v}", "indentRuler.label": "Règle du renfoncement de première ligne", "indentRuler.marker": "Renfoncement de première ligne : {v}", "indentRuler.hint": "Faites glisser, ou utilisez les flèches du clavier : tous les paragraphes du livre suivent.", "indentRuler.blockNote": "Ce livre espace ses paragraphes au lieu de les renfoncer. Pour les renfoncer, choisissez « {indent} » dans {tab} → {section}." },
+        "de": { "type.indentCustom": "Benutzerdefiniert: {v}", "indentRuler.label": "Lineal für den Erstzeileneinzug", "indentRuler.marker": "Erstzeileneinzug: {v}", "indentRuler.hint": "Ziehen Sie, oder nutzen Sie die Pfeiltasten: Jeder Absatz im Buch folgt.", "indentRuler.blockNote": "Dieses Buch trennt seine Absätze durch Abstand statt durch Einzug. Um sie einzurücken, wählen Sie „{indent}“ unter {tab} → {section}." },
+        "it": { "type.indentCustom": "Personalizzato: {v}", "indentRuler.label": "Righello del rientro della prima riga", "indentRuler.marker": "Rientro della prima riga: {v}", "indentRuler.hint": "Trascina o usa i tasti freccia: tutti i paragrafi del libro lo seguono.", "indentRuler.blockNote": "Questo libro separa i paragrafi con uno spazio invece di rientrarli. Per rientrarli, scegli «{indent}» in {tab} → {section}." },
+        "pt": { "type.indentCustom": "Personalizado: {v}", "indentRuler.label": "Régua do avanço da primeira linha", "indentRuler.marker": "Avanço da primeira linha: {v}", "indentRuler.hint": "Arraste ou use as teclas de seta: todos os parágrafos do livro acompanham.", "indentRuler.blockNote": "Este livro separa os parágrafos com espaço em vez de os avançar. Para os avançar, escolha «{indent}» em {tab} → {section}." },
+        "nl": { "type.indentCustom": "Aangepast: {v}", "indentRuler.label": "Liniaal voor de inspringing van de eerste regel", "indentRuler.marker": "Inspringing eerste regel: {v}", "indentRuler.hint": "Sleep, of gebruik de pijltjestoetsen: elke alinea in het boek volgt.", "indentRuler.blockNote": "Dit boek scheidt zijn alinea’s met witruimte in plaats van ze te laten inspringen. Kies „{indent}” in {tab} → {section} om ze te laten inspringen." },
+        "pl": { "type.indentCustom": "Własne: {v}", "indentRuler.label": "Linijka wcięcia pierwszego wiersza", "indentRuler.marker": "Wcięcie pierwszego wiersza: {v}", "indentRuler.hint": "Przeciągnij albo użyj strzałek: każdy akapit w książce się dostosuje.", "indentRuler.blockNote": "Ta książka oddziela akapity odstępem zamiast wcięcia. Aby je wciąć, wybierz „{indent}” w {tab} → {section}." },
+        "ru": { "type.indentCustom": "Свой: {v}", "indentRuler.label": "Линейка красной строки", "indentRuler.marker": "Красная строка: {v}", "indentRuler.hint": "Перетащите или используйте клавиши со стрелками — все абзацы книги последуют за ним.", "indentRuler.blockNote": "В этой книге абзацы разделены интервалом, а не красной строкой. Чтобы сделать отступ, выберите «{indent}» в разделе {tab} → {section}." },
+        "tr": { "type.indentCustom": "Özel: {v}", "indentRuler.label": "İlk satır girintisi cetveli", "indentRuler.marker": "İlk satır girintisi: {v}", "indentRuler.hint": "Sürükleyin ya da ok tuşlarını kullanın: kitaptaki her paragraf buna uyar.", "indentRuler.blockNote": "Bu kitap paragraflarını girinti yerine boşlukla ayırıyor. Girinti için {tab} → {section} bölümünde “{indent}” seçeneğini seçin." },
+        "ar": { "type.indentCustom": "مخصّص: {v}", "indentRuler.label": "مسطرة المسافة البادئة للسطر الأول", "indentRuler.marker": "المسافة البادئة للسطر الأول: {v}", "indentRuler.hint": "اسحب أو استخدم مفاتيح الأسهم: تتبعه كل فقرات الكتاب.", "indentRuler.blockNote": "يفصل هذا الكتاب فقراته بمسافات بدلًا من المسافة البادئة. لإضافة مسافة بادئة، اختر «{indent}» في {tab} ← {section}." },
+        "ja": { "type.indentCustom": "カスタム: {v}", "indentRuler.label": "初行インデントのルーラー", "indentRuler.marker": "初行インデント: {v}", "indentRuler.hint": "ドラッグするか矢印キーを使います。本のすべての段落がこれに従います。", "indentRuler.blockNote": "この本は段落をインデントではなく間隔で区切っています。インデントするには、{tab} → {section} で「{indent}」を選びます。" },
+        "zh-Hans": { "type.indentCustom": "自定义：{v}", "indentRuler.label": "首行缩进标尺", "indentRuler.marker": "首行缩进：{v}", "indentRuler.hint": "拖动或使用方向键：书中每个段落都会随之改变。", "indentRuler.blockNote": "本书用段间间距分隔段落，而不是首行缩进。要缩进，请在 {tab} → {section} 中选择“{indent}”。" }
+      };
+      Object.keys(INDENTRULER_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], INDENTRULER_STRINGS[code]); });
+      /* ==== /BEUK:indentruler ==== */
       /* ==== BEUK:customtrim strings ==== — the writer's own trim size (the entry under the trim grid) and the page
          rulers on the Print Interior View (2026-11-30). English and the 12 packs beside it here; Hindi and Marathi in
          BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
@@ -15421,7 +15444,7 @@
         "store.c.cpdfx.fix": "Convert the wrap PDF to PDF/X-1a (for example Acrobat Pro → Preflight) before uploading — Beuk's server converts interiors only.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} passed — no fatal errors, no errors ({w} warnings).",
-        "store.c.epub.fail": "EPUBCheck found {f} fatal error(s) and {e} error(s).",
+        "store.c.epub.fail": "EPUBCheck {ver} found {f} fatal error(s) and {e} error(s).",
         "store.c.epub.fix": "Run Structural Validation in the Export dialog to find and fix them, then check again.",
         "store.c.eimg.name": "eBook picture size",
         "store.c.eimg.ok": "Every picture ({n}) is at or under 3.2 million pixels.",
@@ -15617,7 +15640,7 @@
         "store.c.cpdfx.fix": "Convierte el PDF de la cubierta a PDF/X-1a (por ejemplo, Acrobat Pro → Comprobaciones) antes de subirlo — el servidor de Beuk solo convierte interiores.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} aprobado — sin errores fatales ni errores ({w} avisos).",
-        "store.c.epub.fail": "EPUBCheck encontró {f} error(es) fatal(es) y {e} error(es).",
+        "store.c.epub.fail": "EPUBCheck {ver} encontró {f} error(es) fatal(es) y {e} error(es).",
         "store.c.epub.fix": "Ejecuta la validación estructural en el diálogo de exportación para encontrarlos y corregirlos, y vuelve a comprobar.",
         "store.c.eimg.name": "Tamaño de las imágenes del eBook",
         "store.c.eimg.ok": "Cada imagen ({n}) tiene 3,2 millones de píxeles o menos.",
@@ -15813,7 +15836,7 @@
         "store.c.cpdfx.fix": "Convertissez le PDF de la couverture en PDF/X-1a (par exemple Acrobat Pro → Contrôle en amont) avant l’envoi — le serveur Beuk ne convertit que les intérieurs.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} réussi — aucune erreur fatale, aucune erreur ({w} avertissements).",
-        "store.c.epub.fail": "EPUBCheck a trouvé {f} erreur(s) fatale(s) et {e} erreur(s).",
+        "store.c.epub.fail": "EPUBCheck {ver} a trouvé {f} erreur(s) fatale(s) et {e} erreur(s).",
         "store.c.epub.fix": "Lancez la validation structurelle dans la fenêtre d’export pour les trouver et les corriger, puis vérifiez à nouveau.",
         "store.c.eimg.name": "Taille des images du livre numérique",
         "store.c.eimg.ok": "Chaque image ({n}) fait au plus 3,2 millions de pixels.",
@@ -16009,7 +16032,7 @@
         "store.c.cpdfx.fix": "Wandle das Umschlag-PDF vor dem Hochladen in PDF/X-1a um (zum Beispiel Acrobat Pro → Preflight) — der Beuk-Server wandelt nur Innenteile um.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} bestanden — keine schweren Fehler, keine Fehler ({w} Warnungen).",
-        "store.c.epub.fail": "EPUBCheck hat {f} schwere(n) Fehler und {e} Fehler gefunden.",
+        "store.c.epub.fail": "EPUBCheck {ver} hat {f} schwere(n) Fehler und {e} Fehler gefunden.",
         "store.c.epub.fix": "Starte die Strukturprüfung im Export-Dialog, um sie zu finden und zu beheben, und prüfe dann erneut.",
         "store.c.eimg.name": "Bildgröße im E-Book",
         "store.c.eimg.ok": "Jedes Bild ({n}) hat höchstens 3,2 Millionen Pixel.",
@@ -16205,7 +16228,7 @@
         "store.c.cpdfx.fix": "Converti il PDF della copertina in PDF/X-1a (per esempio Acrobat Pro → Verifica preliminare) prima del caricamento — il server di Beuk converte solo gli interni.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} superato — nessun errore fatale, nessun errore ({w} avvisi).",
-        "store.c.epub.fail": "EPUBCheck ha trovato {f} errore/i fatale/i e {e} errore/i.",
+        "store.c.epub.fail": "EPUBCheck {ver} ha trovato {f} errore/i fatale/i e {e} errore/i.",
         "store.c.epub.fix": "Esegui la convalida strutturale nella finestra di esportazione per trovarli e correggerli, poi controlla di nuovo.",
         "store.c.eimg.name": "Dimensione delle immagini dell’eBook",
         "store.c.eimg.ok": "Ogni immagine ({n}) ha al massimo 3,2 milioni di pixel.",
@@ -16401,7 +16424,7 @@
         "store.c.cpdfx.fix": "Converta o PDF da capa para PDF/X-1a (por exemplo Acrobat Pro → Preflight) antes de o enviar — o servidor do Beuk só converte miolos.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} aprovado — sem erros fatais nem erros ({w} avisos).",
-        "store.c.epub.fail": "O EPUBCheck encontrou {f} erro(s) fatal(is) e {e} erro(s).",
+        "store.c.epub.fail": "O EPUBCheck {ver} encontrou {f} erro(s) fatal(is) e {e} erro(s).",
         "store.c.epub.fix": "Execute a validação estrutural na janela de exportação para os encontrar e corrigir, e verifique de novo.",
         "store.c.eimg.name": "Tamanho das imagens do eBook",
         "store.c.eimg.ok": "Cada imagem ({n}) tem no máximo 3,2 milhões de píxeis.",
@@ -16597,7 +16620,7 @@
         "store.c.cpdfx.fix": "Zet de omslag-pdf vóór het uploaden om naar PDF/X-1a (bijvoorbeeld Acrobat Pro → Preflight) — de Beuk-server zet alleen binnenwerken om.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} geslaagd — geen fatale fouten, geen fouten ({w} waarschuwingen).",
-        "store.c.epub.fail": "EPUBCheck vond {f} fatale fout(en) en {e} fout(en).",
+        "store.c.epub.fail": "EPUBCheck {ver} vond {f} fatale fout(en) en {e} fout(en).",
         "store.c.epub.fix": "Voer de structuurvalidatie in het exportvenster uit om ze te vinden en op te lossen, en controleer dan opnieuw.",
         "store.c.eimg.name": "Afbeeldingsgrootte in het e-book",
         "store.c.eimg.ok": "Elke afbeelding ({n}) heeft hoogstens 3,2 miljoen pixels.",
@@ -16793,7 +16816,7 @@
         "store.c.cpdfx.fix": "Przekonwertuj PDF okładki do PDF/X-1a (np. Acrobat Pro → Preflight) przed wysłaniem — serwer Beuk konwertuje tylko wnętrza.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} zaliczony — bez błędów krytycznych i bez błędów (ostrzeżenia: {w}).",
-        "store.c.epub.fail": "EPUBCheck znalazł błędy krytyczne: {f} i błędy: {e}.",
+        "store.c.epub.fail": "EPUBCheck {ver} znalazł błędy krytyczne: {f} i błędy: {e}.",
         "store.c.epub.fix": "Uruchom walidację struktury w oknie eksportu, by je znaleźć i poprawić, a potem sprawdź ponownie.",
         "store.c.eimg.name": "Rozmiar ilustracji w e-booku",
         "store.c.eimg.ok": "Każda ilustracja ({n}) ma najwyżej 3,2 mln pikseli.",
@@ -16989,7 +17012,7 @@
         "store.c.cpdfx.fix": "Преобразуйте PDF обложки в PDF/X-1a (например, Acrobat Pro → Предпечатная проверка) перед загрузкой — сервер Beuk преобразует только внутренние блоки.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} пройден — нет критических ошибок и ошибок (предупреждений: {w}).",
-        "store.c.epub.fail": "EPUBCheck нашёл критических ошибок: {f}, ошибок: {e}.",
+        "store.c.epub.fail": "EPUBCheck {ver} нашёл критических ошибок: {f}, ошибок: {e}.",
         "store.c.epub.fix": "Запустите структурную проверку в окне экспорта, чтобы найти и исправить их, затем проверьте снова.",
         "store.c.eimg.name": "Размер иллюстраций в электронной книге",
         "store.c.eimg.ok": "Каждая иллюстрация ({n}) — не больше 3,2 млн пикселей.",
@@ -17185,7 +17208,7 @@
         "store.c.cpdfx.fix": "Yüklemeden önce kapak PDF’ini PDF/X-1a’ya dönüştürün (örneğin Acrobat Pro → Preflight) — Beuk sunucusu yalnızca iç sayfaları dönüştürür.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} geçti — ölümcül hata yok, hata yok ({w} uyarı).",
-        "store.c.epub.fail": "EPUBCheck {f} ölümcül hata ve {e} hata buldu.",
+        "store.c.epub.fail": "EPUBCheck {ver} {f} ölümcül hata ve {e} hata buldu.",
         "store.c.epub.fix": "Bulup düzeltmek için dışa aktarma penceresinde Yapısal Doğrulama’yı çalıştırın, sonra yeniden denetleyin.",
         "store.c.eimg.name": "E-kitap görsel boyutu",
         "store.c.eimg.ok": "Her görsel ({n}) en fazla 3,2 milyon piksel.",
@@ -17381,7 +17404,7 @@
         "store.c.cpdfx.fix": "حوّل ملف PDF للغلاف إلى PDF/X-1a (مثلًا Acrobat Pro ← Preflight) قبل الرفع — خادم Beuk يحوّل الصفحات الداخلية فقط.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "نجح EPUBCheck {ver} — لا أخطاء قاتلة ولا أخطاء (تحذيرات: {w}).",
-        "store.c.epub.fail": "وجد EPUBCheck أخطاء قاتلة: {f} وأخطاء: {e}.",
+        "store.c.epub.fail": "وجد EPUBCheck {ver} أخطاء قاتلة: {f} وأخطاء: {e}.",
         "store.c.epub.fix": "شغّل التحقق البنيوي في نافذة التصدير لإيجادها وإصلاحها، ثم افحص مجددًا.",
         "store.c.eimg.name": "حجم صور الكتاب الإلكتروني",
         "store.c.eimg.ok": "كل صورة ({n}) لا تتجاوز 3.2 مليون بكسل.",
@@ -17577,7 +17600,7 @@
         "store.c.cpdfx.fix": "アップロード前にカバー PDF を PDF/X-1a に変換してください（例：Acrobat Pro → プリフライト）— Beuk のサーバーが変換するのは本文だけです。",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} 合格 — 致命的エラーもエラーもありません（警告 {w} 件）。",
-        "store.c.epub.fail": "EPUBCheck が致命的エラー {f} 件、エラー {e} 件を見つけました。",
+        "store.c.epub.fail": "EPUBCheck {ver} が致命的エラー {f} 件、エラー {e} 件を見つけました。",
         "store.c.epub.fix": "書き出しダイアログで構造チェックを実行して見つけて直し、もう一度確認してください。",
         "store.c.eimg.name": "電子書籍の画像サイズ",
         "store.c.eimg.ok": "どの画像（{n} 点）も 320 万ピクセル以下です。",
@@ -17773,7 +17796,7 @@
         "store.c.cpdfx.fix": "上传前请把封面 PDF 转为 PDF/X-1a（例如 Acrobat Pro → 印前检查）——Beuk 服务器只转换内页。",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} 通过——无致命错误、无错误（{w} 条警告）。",
-        "store.c.epub.fail": "EPUBCheck 发现 {f} 个致命错误和 {e} 个错误。",
+        "store.c.epub.fail": "EPUBCheck {ver} 发现 {f} 个致命错误和 {e} 个错误。",
         "store.c.epub.fix": "请在导出对话框中运行结构校验，找到并修复它们，然后重新检查。",
         "store.c.eimg.name": "电子书图片尺寸",
         "store.c.eimg.ok": "每张图片（{n} 张）都不超过 320 万像素。",
@@ -38446,7 +38469,7 @@
         $("rngSize").value = t.fontSize; $("valSize").textContent = t.fontSize + " px";
         $("rngLeading").value = t.lineHeight; $("valLeading").textContent = Number(t.lineHeight).toFixed(2);
         $("selHeaderStyle").value = t.headerStyle || "classic_centered";
-        $("selIndentDepth").value = t.indentDepth || "1.5em";
+        syncIndentDepthSelect($("selIndentDepth"), t.indentDepth || "1.5em"); /* BEUK:indentruler */
         $("indentDepthCtl").style.display = t.paraMode === "indent" ? "" : "none";
         $("selDropDepth").value = String(t.dropDepth);
         $("rngSmallCaps").value = t.smallCapsWords; $("valSmallCaps").textContent = t.smallCapsWords + " words";
@@ -38456,6 +38479,25 @@
         renderStudio();
       }
       function customTheme() { state.activePreset = null; }
+      /* ==== BEUK:indentruler ==== — the book's first-line indent is free: the indent ruler above Studio 2.0's writing
+         page (studio/src/editor/IndentRuler.tsx) sets any depth, not only the four the Indent Depth control offers.
+         setIndentDepth is that control's own change handler, named so the ruler runs the very same code (in the Style
+         session, so the book is written as if the writer had picked from the list). A depth that is none of the four
+         is shown in the list as itself ("Custom: 1.75 em", an option of its own, removed again when a listed depth is
+         chosen): never a blank list, and never one of the four in its place. */
+      function setIndentDepth(v) { state.theme.indentDepth = v; customTheme(); renderPreview(); }
+      function indentDepthLabel(v) { return String(v).replace(/^(\d*\.?\d+)([a-z%]+)$/i, "$1 $2"); }
+      function syncIndentDepthSelect(sel, v) {
+        let own = sel.querySelector("option[data-own-depth]");
+        const listed = Array.prototype.some.call(sel.options, (o) => o !== own && o.value === v);
+        if (listed) { if (own) own.remove(); }
+        else {
+          if (!own) { own = document.createElement("option"); own.setAttribute("data-own-depth", ""); sel.appendChild(own); }
+          own.value = v; own.textContent = t("type.indentCustom", { v: indentDepthLabel(v) });
+        }
+        sel.value = v;
+      }
+      /* ==== /BEUK:indentruler ==== */
       function initStudio() {
         fillFontSelects();
         $("selBodyFont").addEventListener("change", (e) => { state.theme.bodyFont = e.target.value; customTheme(); renderStudio(); renderPreview(); });
@@ -38463,7 +38505,7 @@
         $("rngSize").addEventListener("input", (e) => { state.theme.fontSize = parseFloat(e.target.value); $("valSize").textContent = state.theme.fontSize + " px"; customTheme(); queuePreview(); });
         $("rngLeading").addEventListener("input", (e) => { state.theme.lineHeight = parseFloat(e.target.value); $("valLeading").textContent = state.theme.lineHeight.toFixed(2); customTheme(); queuePreview(); });
         $("selHeaderStyle").addEventListener("change", (e) => { state.theme.headerStyle = e.target.value; customTheme(); renderPreview(); });
-        $("selIndentDepth").addEventListener("change", (e) => { state.theme.indentDepth = e.target.value; customTheme(); renderPreview(); });
+        $("selIndentDepth").addEventListener("change", (e) => { setIndentDepth(e.target.value); syncIndentDepthSelect(e.target, e.target.value); }); /* BEUK:indentruler: the handler, named; a listed depth chosen takes the custom entry away */
         $("selDropDepth").addEventListener("change", (e) => { state.theme.dropDepth = parseInt(e.target.value, 10); customTheme(); renderPreview(); });
         $("rngSmallCaps").addEventListener("input", (e) => { state.theme.smallCapsWords = parseInt(e.target.value, 10); $("valSmallCaps").textContent = state.theme.smallCapsWords + " words"; customTheme(); queuePreview(); });
         $("segParaMode").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
@@ -61337,8 +61379,8 @@
         const ej = srv ? srv.epubcheck : null;
         if (ej && ej.status === "done" && ej.result) {
           const c = ej.result.counts || {};
-          if (ej.result.passed) row("ebook", "epubcheck", false, "pass", t("store.c.epub.name"), t("store.c.epub.ok", { ver: ej.result.toolVersion || "", w: c.warnings || 0 }));
-          else row("ebook", "epubcheck", false, "fail", t("store.c.epub.name"), t("store.c.epub.fail", { f: c.fatal || 0, e: c.errors || 0 }), t("store.c.epub.fix"), { kind: "validate", label: t("store.act.validate") });
+          if (ej.result.passed) row("ebook", "epubcheck", false, "pass", t("store.c.epub.name"), t("store.c.epub.ok", { ver: ej.result.toolVersion || "", w: c.warnings || 0 }).replace(/ {2,}/g, " "));
+          else row("ebook", "epubcheck", false, "fail", t("store.c.epub.name"), t("store.c.epub.fail", { ver: ej.result.toolVersion || "", f: c.fatal || 0, e: c.errors || 0 }).replace(/ {2,}/g, " "), t("store.c.epub.fix"), { kind: "validate", label: t("store.act.validate") });
         } else { const ef = storeServerFix("epubcheck"); row("ebook", "epubcheck", false, "nc", t("store.c.epub.name"), storeServerReason("epubcheck"), ef.fix, ef.action); }
         if (R.ebookLimits) {
           const L = R.ebookLimits;
@@ -77871,6 +77913,21 @@
                   "; printBlack " + bookColour().printBlack + "; after: " + (after && after.status) + " → " + (after && after.action ? after.action.kind : "no action"));
               } finally { state.bookColour = keepColour; }
             });
+          } },
+        { id: "store.epubcheck.version-on-pass-and-fail", feature: "print", name: "Store-ready: the EPUBCheck line names the EPUBCheck version that judged the book, on a pass and on a fail (the version comes from the server's own report), and shows no stray gap when the report carries none",
+          run() {
+            return storeOnSample(() => {
+              const sc = { store: "kdp", binding: "paperback", ink: "bw_white" };
+              const line = (passed, ver) => {
+                storeUi.server = { sig: storeBookSig(), at: new Date(), error: "", pdfx: null,
+                  epubcheck: { status: "done", result: { passed: passed, toolVersion: ver, counts: passed ? { fatal: 0, errors: 0, warnings: 3 } : { fatal: 1, errors: 2, warnings: 0 } } } };
+                const r = storeAudit(sc).groups.ebook.find((x) => x.id === "epubcheck");
+                return r ? r.evidence : "(no EPUBCheck row)";
+              };
+              const pass = line(true, "5.4.0"), fail = line(false, "5.4.0"), bare = line(false, null);
+              const ok = /EPUBCheck 5\.4\.0\b/.test(pass) && /EPUBCheck 5\.4\.0\b/.test(fail) && !/ {2}/.test(bare);
+              return scVerdict(ok, "pass: “" + pass + "”; fail: “" + fail + "”; no version: “" + bare + "”");
+            });
           } }
       );
       /* Server states the Store-ready self-checks fold in: never run (null),
@@ -92386,6 +92443,11 @@
         "bv.pct": "{p}%",
         "bv.setting": "पेज जमाए जा रहे हैं…",
         "bv.part": "भाग · {title}",
+        "type.indentCustom": "अपने हिसाब से: {v}",
+        "indentRuler.label": "पहली लाइन के इंडेंट का रूलर",
+        "indentRuler.marker": "पहली लाइन का इंडेंट: {v}",
+        "indentRuler.hint": "खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।",
+        "indentRuler.blockNote": "यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।",
         "trim.customH": "आपका अपना साइज़",
         "trim.width": "चौड़ाई",
         "trim.height": "ऊँचाई",
@@ -93644,7 +93706,7 @@
         "store.c.cpdfx.fix": "अपलोड करने से पहले रैप की PDF को PDF/X-1a में बदलें (जैसे Acrobat Pro → Preflight) — Beuk का सर्वर सिर्फ़ अंदर के पेज बदलता है।",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} पास — कोई गंभीर गड़बड़ी नहीं, कोई गड़बड़ी नहीं ({w} चेतावनियाँ)।",
-        "store.c.epub.fail": "EPUBCheck को {f} गंभीर गड़बड़ियाँ और {e} गड़बड़ियाँ मिलीं।",
+        "store.c.epub.fail": "EPUBCheck {ver} को {f} गंभीर गड़बड़ियाँ और {e} गड़बड़ियाँ मिलीं।",
         "store.c.epub.fix": "इन्हें ढूँढकर ठीक करने के लिए एक्सपोर्ट डायलॉग में “ढाँचे की जाँच” चलाएँ, फिर दोबारा जाँचें।",
         "store.c.eimg.name": "ई-बुक में तस्वीर का साइज़",
         "store.c.eimg.ok": "हर तस्वीर ({n}) 3.2 मिलियन पिक्सेल या उससे कम है।",
@@ -95770,6 +95832,11 @@
         "bv.pct": "{p}%",
         "bv.setting": "पाने रचली जात आहेत…",
         "bv.part": "भाग · {title}",
+        "type.indentCustom": "स्वतःचे: {v}",
+        "indentRuler.label": "पहिल्या ओळीच्या समासाची पट्टी",
+        "indentRuler.marker": "पहिल्या ओळीचा समास: {v}",
+        "indentRuler.hint": "ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.",
+        "indentRuler.blockNote": "हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा.",
         "trim.customH": "तुमचा स्वतःचा आकार",
         "trim.width": "रुंदी",
         "trim.height": "उंची",
@@ -97028,7 +97095,7 @@
         "store.c.cpdfx.fix": "अपलोड करण्याआधी रॅपची PDF PDF/X-1a मध्ये रूपांतरित करा (उदाहरणार्थ Acrobat Pro → Preflight) — Beuk चा सर्व्हर फक्त आतील पानेच रूपांतरित करतो.",
         "store.c.epub.name": "EPUBCheck",
         "store.c.epub.ok": "EPUBCheck {ver} यशस्वी — गंभीर त्रुटी नाहीत, त्रुटी नाहीत ({w} इशारे).",
-        "store.c.epub.fail": "EPUBCheck ला {f} गंभीर त्रुटी आणि {e} त्रुटी आढळल्या.",
+        "store.c.epub.fail": "EPUBCheck {ver} ला {f} गंभीर त्रुटी आणि {e} त्रुटी आढळल्या.",
         "store.c.epub.fix": "त्या शोधून दुरुस्त करण्यासाठी एक्सपोर्ट विंडोमध्ये “रचनेची तपासणी” चालवा, मग पुन्हा तपासा.",
         "store.c.eimg.name": "ई-बुकमधील चित्रांची साइझ",
         "store.c.eimg.ok": "प्रत्येक चित्र ({n}) 3.2 दशलक्ष पिक्सेल किंवा त्याहून कमी आहे.",
