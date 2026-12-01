@@ -58,7 +58,7 @@ function spinePaths(fs: F[]): Set<string> {
 /** the nav document's toc entries: [target, label], in order (the landmarks nav is not read) */
 function navEntries(fs: F[]): [string, string][] {
   const toc = (text(fs, 'OEBPS/nav.xhtml').match(/<nav epub:type="toc"[\s\S]*?<\/nav>/) ?? [''])[0];
-  return [...toc.matchAll(/<a href="([^"]+)">([^<]*)<\/a>/g)].map((m) => [resolve('OEBPS/nav.xhtml', m[1]!), m[2]!]);
+  return [...toc.matchAll(/<a(?: class="toc-link")? href="([^"]+)">([^<]*)<\/a>/g)].map((m) => [resolve('OEBPS/nav.xhtml', m[1]!), m[2]!]);
 }
 /** the Contents page's list items, raw */
 const contentsItems = (page: string) => [...((page.match(/<ol class="toc-list">([\s\S]*?)<\/ol>/) ?? ['', ''])[1]!).matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);

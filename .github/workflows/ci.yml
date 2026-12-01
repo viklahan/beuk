@@ -152,17 +152,20 @@ jobs:
         # Every group studio/e2e/book.mjs runs (its `run('<group>')` list at the end of the file), one per job, so a
         # group that throws cannot hide the groups after it.
         #
-        # EXCLUDED, red on main today (CLAUDE.md's honesty rule: a known red is stated, not run into the gate until it
-        # is fixed):
-        #   wave6       2 failing on main 670ddaa3 (Legion queue run shelf-main-e2e-wave6-1): constraint 79 (the import report's
-        #               HTML vs 1.0's) and the run throwing on #btnIrDismiss not visible. Tracked in PR #85's open
-        #               items (a) and PR #97's gate notes.
-        # Put it back here when it is green on main.
+        # EXCLUDED: none today. CLAUDE.md's honesty rule: a group red on main is stated here and left out of the gate
+        # until it is fixed, then put back.
         #
         # Back in (2026-12-01): noEditGate and oneSafety (oneSafety runs oneSafety and onePackedPics). Both threw in
         # book.mjs's choose() waiting for the Title Page's .ms-editor to be visible: since task 4 (f54bad9a) a generated
         # page hides it as 1.0's syncEditor does and shows #genEditor. choose() now waits for the section's editor to be
         # mounted and for it or #genEditor to be shown; both groups green on the Legion queue.
+        #
+        # wave6 is back (2026-12-01): it passed whole on the Legion, 0 failing. One of its checks is a plain timing
+        # check that BEUK_E2E_P95 does not cover: "a report event on Dumas costs under ~50 ms" (V, 2026-11-04). With
+        # the word-count fix it measured 43.6-68.7 ms over five Legion runs, so it is marginal there, and a slower
+        # runner may fail it. A wave6 red on that line alone is not yet a regression: read its measured number and
+        # the Legion's first. Whether that bar only reports here, as the p95 lines do, is V's call. See
+        # docs/ENGINEERING.md (CI, e2e).
         group:
           - bundle
           - noEditGate
@@ -187,6 +190,7 @@ jobs:
           - wave5d
           - everyChapter
           - across
+          - wave6
           - wave7a
           - wave7b
           - lockcopy

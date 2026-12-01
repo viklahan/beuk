@@ -1034,6 +1034,21 @@ const dropOn = (page, file) =>
     document.querySelector('.desk').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   }, [readFileSync(file, 'utf8'), path.basename(file)]);
 const titleIs = (page, t) => page.waitForFunction((x) => document.getElementById('projectTitleDisplay')?.textContent === x, t, { timeout: 60_000 });
+/** In the page: the drop has been answered, by a "Backup opened" toast that came after the drop or (withConfirm) by the
+ *  replace confirm. Toasts up before the drop carry data-e2e-earlier (dropBackup) and do not count. */
+const dropAnswered = (withConfirm) =>
+  (withConfirm && !!document.getElementById('modalConfirm')) ||
+  [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((t) => /Backup opened/.test(t.textContent || ''));
+/** Drop a backup on a desk that holds a book and answer the replace confirm if it asks; resolves once the confirm is
+ *  pressed or the book opened without one. The toasts already up are not this drop's answer: a book opened before
+ *  says "Backup opened" for TOAST_MS (3.4 s), and the wait would pass at once on it, before the confirm is on the
+ *  page, leaving the confirm unpressed (insights' red on CI, #107). So they are marked before the drop. */
+async function dropBackup(page, file) {
+  await page.evaluate(() => document.querySelectorAll('#toasts .toast').forEach((t) => t.setAttribute('data-e2e-earlier', '')));
+  await dropOn(page, file);
+  await page.waitForFunction(dropAnswered, true, { timeout: 60_000 });
+  if (await page.$('#modalConfirm')) await page.click('#modalConfirm #btnConfirmYes');
+}
 
 async function historyChecks(origin) {
   const A = fixtures.find((f) => f.name === 'real/lunas-beach-standalone');
@@ -1103,12 +1118,8 @@ async function historyChecks(origin) {
       await page.waitForSelector('#btnOpenBackup, .desk', { timeout: 60_000 });
       if (await page.$('#btnOpenBackup')) await openBackup(page, file10);
       else {
-        await dropOn(page, file10);
-        await page.waitForFunction(() => !!document.getElementById('modalConfirm') || /Backup opened/.test(document.getElementById('toasts')?.textContent || ''), null, { timeout: 60_000 });
-        if (await page.$('#modalConfirm')) {
-          await page.click('#modalConfirm #btnConfirmYes');
-          await page.waitForFunction(() => /Backup opened/.test(document.getElementById('toasts')?.textContent || ''), null, { timeout: 60_000 });
-        }
+        await dropBackup(page, file10);
+        await page.waitForFunction(dropAnswered, false, { timeout: 60_000 }); // this drop's "Backup opened"
       }
       await page.click('#btnHistory');
       await page.waitForSelector('#historyList .hist-row', { timeout: 60_000 });
@@ -1932,9 +1943,7 @@ async function wave2cChecks(origin) {
 async function openInNext(page, file) {
   if (await page.$('#btnOpenBackup')) return openBackup(page, file);
   const title = JSON.parse(readFileSync(file, 'utf8')).book.meta.title;
-  await dropOn(page, file);
-  await page.waitForFunction(() => !!document.getElementById('modalConfirm') || /Backup opened/.test(document.getElementById('toasts')?.textContent || ''), null, { timeout: 60_000 });
-  if (await page.$('#modalConfirm')) await page.click('#modalConfirm #btnConfirmYes');
+  await dropBackup(page, file);
   await titleIs(page, title);
 }
 
@@ -3665,7 +3674,9 @@ async function wave4bRtl(origin) {
   const lines = [];
   for (let k = 1; k <= 28; k++) {
     lines.push(Array.from({ length: k % 5 + 1 }, (_, j) => `Paragraph ${k}.${j} runs on for a line or two of plain prose so the page fills at its own pace.`).join('\n\n'));
-    lines.push(pic && k % 3 === 0 ? `![a picture](${pic.id})\n\n***` : '***');
+    // `img:` is the book's picture marker; a bare id is set as literal text (it was, until 2026-12-01: this chapter
+    // then had no picture at all). The fixture's pictures are 1×1 px JPEGs, so each stands as a figure 1 px tall.
+    lines.push(pic && k % 3 === 0 ? `![a picture](img:${pic.id})\n\n***` : '***');
   }
   ornSec.content = lines.join('\n\n');
   for (const [name, bk] of [['an Arabic book (preview.rtl-book-pages-turn)', ar], ['scene breaks beside pictures (pagination.ornament.keep)', orn]]) {
@@ -3702,12 +3713,29 @@ async function wave4bRtl(origin) {
         const P = window.beukPreview;
         P.call('setDevice', 'kindle');
         await new Promise((r) => setTimeout(r, 700));
-        const flow = document.getElementById('pageFlow'), wr = document.getElementById('flowWrap').getBoundingClientRect();
+        const flow = document.getElementById('pageFlow'), wrap = document.getElementById('flowWrap'), wr = wrap.getBoundingClientRect();
         const n = P.state().pageCount, seen = [];
+        // A page shows the book when a run of its text, a picture or an ornament is drawn on the screen and is the
+        // topmost thing at that spot. Probed where the book's own marks are, not on a fixed grid: a 5×5 grid over the
+        // screen missed a last page holding two lines and its ornament in the top 14% of the column (CI, Linux, run
+        // 46650748417: page 11 of 11, text y0-104 of 736), and called it empty.
+        const ins = ((wrap.style.clipPath || '').match(/inset\(([\d.]+)px ([\d.]+)px\)/) || [0, '0', '0']).slice(1).map(Number);
+        const box = { l: wr.left + ins[1], r: wr.right - ins[1], t: wr.top + ins[0], b: wr.bottom - ins[0] }; // the screen less its letterbox
+        const marks = () => {
+          const out = [], tw = document.createTreeWalker(flow, NodeFilter.SHOW_TEXT);
+          for (let t; (t = tw.nextNode());) { if (!t.nodeValue.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); out.push(...rg.getClientRects()); }
+          for (const el of flow.querySelectorAll('img, .scene-break')) out.push(...el.getClientRects());
+          return out;
+        };
         for (let p = 1; p <= n; p++) {
           P.call('goToPage', p, true);
           let hit = 0;
-          for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) { const el = document.elementFromPoint(wr.left + wr.width * i / 6, wr.top + wr.height * j / 6); if (el && el !== flow && flow.contains(el)) hit++; }
+          for (const x of marks()) {
+            const l = Math.max(x.left, box.l), r = Math.min(x.right, box.r), t = Math.max(x.top, box.t), b = Math.min(x.bottom, box.b);
+            if (r - l < 0.5 || b - t < 0.5) continue;
+            const el = document.elementFromPoint((l + r) / 2, (t + b) / 2);
+            if (el && el !== flow && flow.contains(el)) hit++;
+          }
           seen.push(hit);
         }
         P.call('goToPage', 1, true);
@@ -6479,8 +6507,24 @@ async function w6Backup(page) {
   await page.waitForTimeout(150);
   return exportBackup(page);
 }
-/** The report's HTML, masked: its items' ids and the date in the subtitle. */
-const w6MaskReport = (h) => String(h).replace(/data-ir(id|undo)="[^"]*"/g, 'data-ir$1="#"');
+/** The report's HTML, masked: its items' ids blanked; a link to a section (the card's pages and rows and the account's
+ *  Change buttons, data-irsec since BEUK:importcard, 2026-11-20) named by that section's place in the report's own book,
+ *  not by its id. The ids are fresh in every import, 1.0's own too (two 1.0 imports of one file differ there and nowhere
+ *  else: W6DIAG run, 2026-12-01); the place keeps the link to the same section checked. An id that names no section of
+ *  the book is left as it is, and differs. */
+const w6MaskReport = (h, book) => {
+  const at = new Map(((book && book.sections) || []).map((s, i) => [s.id, i]));
+  return String(h)
+    .replace(/data-ir(id|undo)="[^"]*"/g, 'data-ir$1="#"')
+    .replace(/data-irsec="([^"]*)"/g, (m, id) => (at.has(id) ? `data-irsec="§${at.get(id)}"` : m));
+};
+/** The report's HTML as the page holds it once its tooltips have taken the titles in (BEUK:tips, in 1.0 and 2.0 alike,
+ *  moves a title into data-tip-text on a sweep every 1.5 s, not at once: the card's rows carry a title since
+ *  BEUK:importcard, so a read could land either side of a sweep). The sweep is run first, in either page. */
+const w6ReportHtml = (page) => page.evaluate(() => {
+  window.beukTips.flush();
+  return document.getElementById('irBody').innerHTML;
+});
 async function w6Desk2(ctx, origin, deskKind, deskBook) {
   const page = await openNext(ctx, origin);
   if (deskKind === 'empty') await page.waitForSelector('#btnOpenBackup', { timeout: 30_000 });
@@ -6638,13 +6682,17 @@ async function wave6Report(origin) {
       const r1 = await one.evaluate(W6_ONE, [lan, w6B64(f), 'lantern']);
       const two = await w6Desk2(c2, origin, 'lantern', lan);
       const r2 = await w6Two(two, f, 'yes');
-      const h2 = await two.evaluate(() => document.getElementById('irBody').innerHTML);
-      if (r2.done === 'report' && w6MaskReport(h2) === w6MaskReport(r1.report)) htmlEq++;
-      else bad.push(`${f.name}: the report's HTML differs`);
+      // both read once the tooltips' sweep has run (w6ReportHtml); each section link by its place in its own book
+      const h1 = await w6ReportHtml(one);
+      const h2 = await w6ReportHtml(two);
+      const book2 = (await w6Backup(two)).json.book;
+      const m1 = w6MaskReport(h1, r1.book), m2 = w6MaskReport(h2, book2);
+      if (r2.done === 'report' && m1 === m2) htmlEq++;
+      else bad.push(`${f.name}: the report's HTML differs${w6Diff(m1, m2)}`);
       // every reversible item, in order, in both
       const items = await one.evaluate(() => state.importReport.items.map((it) => ({ id: it.id, rev: it.reversible && it.state === 'applied', kind: it.kind }))); // eslint-disable-line no-undef
       // the report's items in the book's order (the dialog draws them by group): the same order as 1.0's state's
-      const ids2 = (await w6Backup(two)).json.book.importReport.items.map((it) => it.id);
+      const ids2 = book2.importReport.items.map((it) => it.id);
       await two.click('#btnIrReopen');
       for (const [i, it] of items.entries()) {
         if (!it.rev) continue;
@@ -6681,7 +6729,7 @@ async function wave6Report(origin) {
       await c2.close();
     }
   }
-  check(htmlEq === subset.length, `wave6 constraint 79: the report's HTML equals 1.0's (items' ids masked) for ${htmlEq} of ${subset.length} imports (3 DOCX, 1 EPUB, 1 PDF)${bad.length ? ' — ' + bad.slice(0, 3).join('; ') : ''}`);
+  check(htmlEq === subset.length, `wave6 constraint 79: the report's HTML equals 1.0's (items' ids masked, section links by place, after the tooltips' sweep) for ${htmlEq} of ${subset.length} imports (3 DOCX, 1 EPUB, 1 PDF)${bad.length ? ' — ' + bad.slice(0, 3).join('; ') : ''}`);
   check(undoEq === undos && undos > 0, `wave6 constraint 79: every reversible item's undo gives 1.0's book: ${undoEq} of ${undos}${bad.length ? ' — ' + bad.join(' | ') : ''}`);
   check(allEq === subset.length, `wave6 constraint 79: Undo the whole import gives 1.0's book for ${allEq} of ${subset.length}`);
   // edited since: the text an item names is changed, its undo is refused in 1.0's words; Dismiss and the reopen survive a reload
@@ -6702,6 +6750,14 @@ async function wave6Report(origin) {
     await two.click('#btnIrReopen');
     const opened = await two.evaluate(() => document.getElementById('modalImportReport').classList.contains('open') && document.querySelectorAll('#irBody .ir-item').length > 0);
     check(reopen && opened, 'wave6 constraint 79: after a reload the report rides in the book: its reopen button stands and opens it');
+    // the report opens on its card (BEUK:importcard, 2026-11-20); Dismiss report is the full account's, one step behind
+    // it ("See the full account"), as 1.0's own check import.card.opens-on-the-book has it: the writer's way there
+    const shown = (id) => two.evaluate((x) => { const e = document.getElementById(x); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }, id);
+    const onCard = await two.evaluate(() => document.querySelector('#modalImportReport .ir-modal').classList.contains('ir-card-view'));
+    const cardHides = onCard && !(await shown('btnIrDismiss')) && (await shown('btnIrEvery'));
+    await two.click('#btnIrEvery');
+    const accountShows = !(await two.evaluate(() => document.querySelector('#modalImportReport .ir-modal').classList.contains('ir-card-view'))) && (await shown('btnIrDismiss'));
+    check(cardHides && accountShows, `wave6 constraint 79: the reopened report is the card, Dismiss report one step behind it on the full account, as in 1.0 (card: ${cardHides}, full account: ${accountShows})`);
     await two.click('#btnIrDismiss');
     await two.click('button:text-is("Dismiss")');
     await two.waitForTimeout(500);
