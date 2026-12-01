@@ -12,6 +12,7 @@ import './styles/notebook.css';
 import './styles/pictures.css';
 import './styles/structure.css';
 import './styles/outline.css';
+import './styles/workshop.css';
 import './styles/goals.css';
 import './generated/environment.css';
 import './styles/environment.css';

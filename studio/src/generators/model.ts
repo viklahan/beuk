@@ -1,11 +1,9 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { BODY_ROOT, bodyDoc } from '../../../src/book/editor/bodies.js';
+import { bodyDoc, bodyFragment, isBodyKnown } from '../../../src/book/editor/bodies.js';
 import { toDoc } from '../../../src/book/editor/convert.js';
-import { exportBook, writeChanges } from '../../../src/book/editor/model.js';
-import { SECS, sectionKeys } from '../../../src/book/editor/sections.js';
-import { formatFrameAsContainer } from '../../../src/book/generators/resolve.js';
-import type { BookV1 } from '../../../src/book/schema.js';
+import { getMetaValue, setMetaValue } from '../../../src/book/editor/model.js';
+import { fragmentText, keyOfId, sectionByKey, sectionMapHasBody } from '../../../src/book/editor/sections.js';
 import {
   isGeneratedDataEmpty,
   type BookTitleItem,
@@ -20,418 +18,134 @@ import {
 } from '../../../src/generators/types.js';
 
 /**
- * Studio model mutations for Generators.
- *
- * Every accepted item, Covenant character binding, section epigraph, and
- * inserted document frame is written straight into the book's Y.Doc via
- * `writeChanges` / model v3 section maps & body docs (the exact same path
- * every other Studio edit takes), so it saves locally, syncs through cloud
- * saves, and merges cleanly when Agora lands.
- *
- * Changing a Covenant binding records an ordinary History snapshot on the book
- * so the writer can always undo or inspect it.
+ * The Workshop's writes into the open book. Each goes through the book's own doors, the ones every other studio edit
+ * uses, on the shared Y.Doc the BookProvider holds (no copy, no callback, no second path):
+ * - top-level values (`generated`, `notebook`, `meta`) through setMetaValue, the one write door (writeChanges);
+ * - a section's fields (`title`, `subtitle`, `epigraph`) on its section map, as EditorMeta writes them;
+ * - a section's text in its body doc, as the chapter operations (chapters/chop.ts) write it.
+ * The studio's watchers see each write as any other edit: it saves on the device, syncs to the shelf and merges.
  */
 
 type Rec = Record<string, unknown>;
 
-function readGenerated(book: BookV1): GeneratedBookData {
-  const g = book.generated as GeneratedBookData | undefined;
-  return g ? structuredClone(g) : {};
+/** The lists of `book.generated`, one per Workshop category. */
+export type GeneratedList = 'names' | 'titles' | 'chapters' | 'epigraphs' | 'frames' | 'prompts' | 'imagePrompts';
+export type GeneratedItemOf<L extends GeneratedList> = NonNullable<GeneratedBookData[L]>[number];
+type AnyGeneratedItem = NameItem | BookTitleItem | ChapterNameItem | EpigraphItem | FrameItem | PromptItem | ImagePromptItem;
+
+/** The book's `generated` value as stored (a fresh copy; `{}` when the book has none). */
+export function readGenerated(ydoc: Y.Doc): GeneratedBookData {
+  const g = getMetaValue(ydoc, 'generated');
+  return g && typeof g === 'object' ? (structuredClone(g) as GeneratedBookData) : {};
 }
 
-function cleanGenerated(g: GeneratedBookData): GeneratedBookData | undefined {
+function writeGenerated(ydoc: Y.Doc, g: GeneratedBookData): void {
   const out: GeneratedBookData = {};
-  if (g.names && g.names.length) out.names = g.names;
-  if (g.titles && g.titles.length) out.titles = g.titles;
-  if (g.chapters && g.chapters.length) out.chapters = g.chapters;
-  if (g.epigraphs && g.epigraphs.length) out.epigraphs = g.epigraphs;
-  if (g.frames && g.frames.length) out.frames = g.frames;
-  if (g.prompts && g.prompts.length) out.prompts = g.prompts;
-  if (g.imagePrompts && g.imagePrompts.length) out.imagePrompts = g.imagePrompts;
+  for (const k of ['names', 'titles', 'chapters', 'epigraphs', 'frames', 'prompts', 'imagePrompts'] as const) {
+    const list = g[k];
+    if (list && list.length) (out as Rec)[k] = list;
+  }
   if (g.bindings && Object.keys(g.bindings).length) out.bindings = g.bindings;
-  return isGeneratedDataEmpty(out) ? undefined : out;
+  // an empty `generated` is no `generated`: a book that keeps nothing from the Workshop serializes as before
+  setMetaValue(ydoc, 'generated', isGeneratedDataEmpty(out) ? undefined : out);
 }
 
-function applyTopLevelGenerated(
-  ydoc: Y.Doc,
-  mutator: (cur: GeneratedBookData, book: BookV1) => GeneratedBookData,
-): BookV1 {
-  const before = exportBook(ydoc) as BookV1;
-  const after = structuredClone(before);
-  const next = cleanGenerated(mutator(readGenerated(before), after));
-  if (next) {
-    (after as unknown as Rec).generated = next;
-  } else {
-    delete (after as unknown as Rec).generated;
+/** Accept a candidate into its list of `book.generated` (by id: accepting it again replaces it). */
+export function acceptGenerated<L extends GeneratedList>(ydoc: Y.Doc, list: L, item: GeneratedItemOf<L>): void {
+  const g = readGenerated(ydoc);
+  const cur = ((g[list] ?? []) as AnyGeneratedItem[]).slice();
+  const i = cur.findIndex((x) => x.id === item.id);
+  if (i >= 0) cur[i] = item as AnyGeneratedItem;
+  else cur.push(item as AnyGeneratedItem);
+  (g as Rec)[list] = cur;
+  writeGenerated(ydoc, g);
+}
+
+/** Remove an accepted item; a removed name also leaves every binding that named it. */
+export function removeGenerated(ydoc: Y.Doc, list: GeneratedList, id: string): void {
+  const g = readGenerated(ydoc);
+  (g as Rec)[list] = ((g[list] ?? []) as AnyGeneratedItem[]).filter((x) => x.id !== id);
+  if (list === 'names' && g.bindings) {
+    g.bindings = Object.fromEntries(Object.entries(g.bindings).filter(([, nameId]) => nameId !== id));
   }
-  writeChanges(ydoc, before as unknown as Rec, after as unknown as Rec);
-  return exportBook(ydoc) as BookV1;
+  writeGenerated(ydoc, g);
 }
 
-function findSectionKey(ydoc: Y.Doc, sectionId: string): { key: string; map: Y.Map<unknown> } {
-  const secs = ydoc.getMap<unknown>(SECS);
-  for (const key of sectionKeys(ydoc)) {
-    const entry = secs.get(key);
-    if (entry instanceof Y.Map && entry.get('id') === sectionId) {
-      return { key, map: entry };
-    }
+/** Bind a Covenant character (`bible.entries[].id`) to an accepted name, or unbind it (`null`). Exports then print the
+ *  name in the character's place (client/index.html resolveBoundText); the stored text never changes. The History
+ *  snapshot before the change is the caller's (the studio's own autoSnapshot). */
+export function bindCharacterName(ydoc: Y.Doc, characterId: string, nameId: string | null): void {
+  const g = readGenerated(ydoc);
+  const bindings: Record<string, string> = { ...(g.bindings ?? {}) };
+  if (nameId === null) delete bindings[characterId];
+  else {
+    if (!(g.names ?? []).some((n) => n.id === nameId)) throw new Error(`no accepted name "${nameId}" to bind`);
+    bindings[characterId] = nameId;
   }
-  throw new Error(`section "${sectionId}" not found`);
+  g.bindings = bindings;
+  writeGenerated(ydoc, g);
 }
 
-/** Accept a generated NameItem into `book.generated.names` (idempotent by id). */
-export function acceptName(ydoc: Y.Doc, item: NameItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.names ? [...g.names] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, names: list };
+function sectionMap(ydoc: Y.Doc, sectionId: string): { key: string; map: Y.Map<unknown> } {
+  const key = keyOfId(ydoc, sectionId);
+  const map = key === null ? undefined : sectionByKey(ydoc, key);
+  if (key === null || !(map instanceof Y.Map)) throw new Error(`section "${sectionId}" not found`);
+  return { key, map };
+}
+
+/** Attach an epigraph under a chapter's title (`section.epigraph`), or take it away (`null`). */
+export function setSectionEpigraph(ydoc: Y.Doc, sectionId: string, epigraph: SectionEpigraph | null): void {
+  const { map } = sectionMap(ydoc, sectionId);
+  ydoc.transact(() => {
+    if (epigraph && epigraph.text.trim()) map.set('epigraph', { text: epigraph.text.trim(), attributedTo: epigraph.attributedTo.trim() });
+    else map.delete('epigraph');
   });
 }
 
-/** Accept a generated EpigraphItem into `book.generated.epigraphs` (idempotent by id). */
-export function acceptEpigraph(ydoc: Y.Doc, item: EpigraphItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.epigraphs ? [...g.epigraphs] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, epigraphs: list };
-  });
-}
-
-/** Accept a generated FrameItem into `book.generated.frames` (idempotent by id). */
-export function acceptFrame(ydoc: Y.Doc, item: FrameItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.frames ? [...g.frames] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, frames: list };
-  });
-}
-
-/** Accept a generated PromptItem into `book.generated.prompts` (idempotent by id). */
-export function acceptPrompt(ydoc: Y.Doc, item: PromptItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.prompts ? [...g.prompts] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, prompts: list };
-  });
-}
-
-/** Accept a generated BookTitleItem into `book.generated.titles` (idempotent by id). */
-export function acceptBookTitle(ydoc: Y.Doc, item: BookTitleItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.titles ? [...g.titles] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, titles: list };
-  });
-}
-
-/** Apply an accepted BookTitleItem to the book's metadata (`book.meta.title` and optional `subtitle`). */
-export function applyBookTitle(
-  ydoc: Y.Doc,
-  item: Pick<BookTitleItem, 'title' | 'subtitle'>,
-): BookV1 {
-  const before = exportBook(ydoc) as BookV1;
-  const after = structuredClone(before);
-  after.meta.title = item.title.trim();
-  if (item.subtitle && item.subtitle.trim()) {
-    after.meta.subtitle = item.subtitle.trim();
-  }
-  writeChanges(ydoc, before as unknown as Rec, after as unknown as Rec);
-  return exportBook(ydoc) as BookV1;
-}
-
-/** Save an accepted BookTitleItem into the book's Notebook (`book.notebook.notes`). */
-export function saveBookTitleToNotebook(
-  ydoc: Y.Doc,
-  item: BookTitleItem,
-  opts: { now?: () => Date } = {},
-): BookV1 {
-  const before = exportBook(ydoc) as BookV1;
-  const after = structuredClone(before);
-  const nowIso = (opts.now ?? (() => new Date()))().toISOString();
-  const nb = (after.notebook && typeof after.notebook === 'object' ? after.notebook : {}) as {
-    notes?: Array<Record<string, unknown>>;
-    [k: string]: unknown;
-  };
-  const notes = Array.isArray(nb.notes) ? [...nb.notes] : [];
-  const noteId = `nb-${item.id}`;
-  const parts = [item.title];
-  if (item.subtitle) parts.push(item.subtitle);
-  parts.push(`Tagline: ${item.tagline}`);
-  const entry = {
-    id: noteId,
-    title: `Book title idea: ${item.title}`,
-    body: parts.join('\n\n'),
-    updated: nowIso,
-  };
-  const existingIdx = notes.findIndex((n) => n && n.id === noteId);
-  if (existingIdx >= 0) notes[existingIdx] = entry;
-  else notes.unshift(entry);
-  (after as unknown as Rec).notebook = { ...nb, notes };
-  writeChanges(ydoc, before as unknown as Rec, after as unknown as Rec);
-  return exportBook(ydoc) as BookV1;
-}
-
-/** Accept a generated ChapterNameItem into `book.generated.chapters` (idempotent by id). */
-export function acceptChapterName(ydoc: Y.Doc, item: ChapterNameItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.chapters ? [...g.chapters] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, chapters: list };
-  });
-}
-
-/** Accept a generated ImagePromptItem into `book.generated.imagePrompts` (idempotent by id). */
-export function acceptImagePrompt(ydoc: Y.Doc, item: ImagePromptItem): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const list = g.imagePrompts ? [...g.imagePrompts] : [];
-    const idx = list.findIndex((x) => x.id === item.id);
-    if (idx >= 0) list[idx] = item;
-    else list.push(item);
-    return { ...g, imagePrompts: list };
-  });
-}
-
-/** Apply an accepted ChapterNameItem to a chapter/section's title (and subtitle if present). */
-export function applyChapterTitle(
-  ydoc: Y.Doc,
-  sectionId: string,
-  item: Pick<ChapterNameItem, 'title' | 'subtitle'>,
-): BookV1 {
-  const { map } = findSectionKey(ydoc, sectionId);
+/** Make an accepted chapter name the chapter's title (and its subtitle, when the name has one). */
+export function applyChapterTitle(ydoc: Y.Doc, sectionId: string, item: Pick<ChapterNameItem, 'title' | 'subtitle'>): void {
+  const { map } = sectionMap(ydoc, sectionId);
   ydoc.transact(() => {
     map.set('title', item.title.trim());
-    if (item.subtitle && item.subtitle.trim()) {
-      map.set('subtitle', item.subtitle.trim());
-    }
+    if (item.subtitle && item.subtitle.trim()) map.set('subtitle', item.subtitle.trim());
   });
-  return exportBook(ydoc) as BookV1;
 }
 
-/** Save an accepted writing prompt into the book's Notebook (`book.notebook.notes`). */
-export function savePromptToNotebook(
-  ydoc: Y.Doc,
-  item: PromptItem,
-  opts: { now?: () => Date } = {},
-): BookV1 {
-  const before = exportBook(ydoc) as BookV1;
-  const after = structuredClone(before);
-  const nowIso = (opts.now ?? (() => new Date()))().toISOString();
-  const nb = (after.notebook && typeof after.notebook === 'object' ? after.notebook : {}) as {
-    notes?: Array<Record<string, unknown>>;
-    [k: string]: unknown;
-  };
-  const notes = Array.isArray(nb.notes) ? [...nb.notes] : [];
-  const noteId = `nb-${item.id}`;
-  const entry = {
-    id: noteId,
-    title: item.title,
-    body: `${item.prompt}\n\nCraft hook: ${item.hook}`,
-    updated: nowIso,
-  };
-  const existingIdx = notes.findIndex((n) => n && n.id === noteId);
-  if (existingIdx >= 0) notes[existingIdx] = entry;
+/** Make an accepted book title the book's title (and its subtitle, when it has one). */
+export function applyBookTitle(ydoc: Y.Doc, item: Pick<BookTitleItem, 'title' | 'subtitle'>): void {
+  const cur = getMetaValue(ydoc, 'meta');
+  const meta: Rec = cur && typeof cur === 'object' ? { ...(cur as Rec) } : {};
+  meta.title = item.title.trim();
+  if (item.subtitle && item.subtitle.trim()) meta.subtitle = item.subtitle.trim();
+  setMetaValue(ydoc, 'meta', meta);
+}
+
+/** A Notebook note in 1.0's stored shape (nbNormalize: id, title, body, at). */
+export type WorkshopNote = { id: string; title: string; body: string };
+
+/** Put a note at the top of the book's Notebook; a note with the same id is replaced where it stands. */
+export function saveToNotebook(ydoc: Y.Doc, note: WorkshopNote, now: () => Date = () => new Date()): void {
+  const cur = getMetaValue(ydoc, 'notebook');
+  const nb: Rec = cur && typeof cur === 'object' ? { ...(cur as Rec) } : {};
+  const notes = Array.isArray(nb.notes) ? (nb.notes as Rec[]).slice() : [];
+  const entry = { id: note.id, title: note.title, body: note.body, at: now().toISOString() };
+  const i = notes.findIndex((n) => n && n.id === note.id);
+  if (i >= 0) notes[i] = entry;
   else notes.unshift(entry);
-  (after as unknown as Rec).notebook = { ...nb, notes };
-  writeChanges(ydoc, before as unknown as Rec, after as unknown as Rec);
-  return exportBook(ydoc) as BookV1;
+  nb.notes = notes;
+  setMetaValue(ydoc, 'notebook', nb);
 }
 
-/** Save an accepted image prompt brief into the book's Notebook (`book.notebook.notes`). */
-export function saveImagePromptToNotebook(
-  ydoc: Y.Doc,
-  item: ImagePromptItem,
-  opts: { now?: () => Date } = {},
-): BookV1 {
-  const before = exportBook(ydoc) as BookV1;
-  const after = structuredClone(before);
-  const nowIso = (opts.now ?? (() => new Date()))().toISOString();
-  const nb = (after.notebook && typeof after.notebook === 'object' ? after.notebook : {}) as {
-    notes?: Array<Record<string, unknown>>;
-    [k: string]: unknown;
-  };
-  const notes = Array.isArray(nb.notes) ? [...nb.notes] : [];
-  const noteId = `nb-${item.id}`;
-  const entry = {
-    id: noteId,
-    title: item.title,
-    body: `Use: ${item.use} · Medium: ${item.medium} · Aspect: ${item.aspectRatio}\n\n${item.prompt}\n\nAlt text: ${item.altText}`,
-    updated: nowIso,
-  };
-  const existingIdx = notes.findIndex((n) => n && n.id === noteId);
-  if (existingIdx >= 0) notes[existingIdx] = entry;
-  else notes.unshift(entry);
-  (after as unknown as Rec).notebook = { ...nb, notes };
-  writeChanges(ydoc, before as unknown as Rec, after as unknown as Rec);
-  return exportBook(ydoc) as BookV1;
-}
-
-/** Insert an accepted image prompt brief into a section's body as a `::: note` block. */
-export function insertImagePromptIntoSection(
-  ydoc: Y.Doc,
-  sectionId: string,
-  item: ImagePromptItem,
-): BookV1 {
-  const { key } = findSectionKey(ydoc, sectionId);
-  const body = bodyDoc(ydoc, key);
-  if (!body) throw new Error(`section "${sectionId}" has no attached body doc`);
-
-  const before = exportBook(ydoc) as BookV1;
-  const sec = before.sections.find((s) => s.id === sectionId);
-  if (!sec) throw new Error(`section "${sectionId}" not found`);
-
-  const block = `::: note Illustration brief — ${item.title}\nUse: ${item.use} · Medium: ${item.medium} · Aspect: ${item.aspectRatio}\n${item.prompt}\nAlt text: ${item.altText}\n:::`;
-  const existing = String(sec.content || '').trimEnd();
-  const nextContent = existing ? `${existing}\n\n${block}` : block;
-
-  const frag = body.getXmlFragment(BODY_ROOT);
-  body.transact(() => {
-    if (frag.length > 0) frag.delete(0, frag.length);
-    prosemirrorToYXmlFragment(toDoc(nextContent), frag);
-  });
-
-  return exportBook(ydoc) as BookV1;
-}
-
-/** Remove an accepted item from `book.generated` (and any binding pointing at a removed name). */
-export function removeAcceptedItem(
-  ydoc: Y.Doc,
-  category: 'names' | 'titles' | 'chapters' | 'epigraphs' | 'frames' | 'prompts' | 'imagePrompts',
-  id: string,
-): BookV1 {
-  return applyTopLevelGenerated(ydoc, (g) => {
-    const next: GeneratedBookData = { ...g };
-    if (category === 'names') {
-      next.names = (g.names ?? []).filter((x) => x.id !== id);
-      if (g.bindings) {
-        const cleanedBindings: Record<string, string> = {};
-        for (const [charId, nameId] of Object.entries(g.bindings)) {
-          if (nameId !== id) cleanedBindings[charId] = nameId;
-        }
-        next.bindings = cleanedBindings;
-      }
-    } else if (category === 'titles') {
-      next.titles = (g.titles ?? []).filter((x) => x.id !== id);
-    } else if (category === 'chapters') {
-      next.chapters = (g.chapters ?? []).filter((x) => x.id !== id);
-    } else if (category === 'epigraphs') {
-      next.epigraphs = (g.epigraphs ?? []).filter((x) => x.id !== id);
-    } else if (category === 'prompts') {
-      next.prompts = (g.prompts ?? []).filter((x) => x.id !== id);
-    } else if (category === 'imagePrompts') {
-      next.imagePrompts = (g.imagePrompts ?? []).filter((x) => x.id !== id);
-    } else {
-      next.frames = (g.frames ?? []).filter((x) => x.id !== id);
-    }
-    return next;
-  });
-}
-
-/**
- * Bind (or unbind with `null`) a Covenant character (`bible.entries[].id`) to an
- * accepted `NameItem.id`. Records a History snapshot so changing a binding is
- * an ordinary undoable edit.
- */
-export function bindCharacterName(
-  ydoc: Y.Doc,
-  characterId: string,
-  nameItemId: string | null,
-  opts: { snapshotLabel?: string; now?: () => Date } = {},
-): BookV1 {
-  const before = exportBook(ydoc) as BookV1;
-  const after = structuredClone(before);
-  const g = readGenerated(before);
-  const bindings: Record<string, string> = { ...(g.bindings ?? {}) };
-
-  if (nameItemId === null) {
-    delete bindings[characterId];
-  } else {
-    const exists = (g.names ?? []).some((n) => n.id === nameItemId);
-    if (!exists) {
-      throw new Error(`Cannot bind character "${characterId}" to unaccepted name "${nameItemId}"`);
-    }
-    bindings[characterId] = nameItemId;
-  }
-
-  const nextGen = cleanGenerated({ ...g, bindings });
-  if (nextGen) (after as unknown as Rec).generated = nextGen;
-  else delete (after as unknown as Rec).generated;
-
-  const now = opts.now ?? (() => new Date());
-  const words = before.sections.reduce(
-    (sum, s) => sum + (String(s.content || '').trim() ? String(s.content).trim().split(/\s+/).length : 0),
-    0,
-  );
-  const snapId = `h-${now().getTime().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const history = Array.isArray(after.history) ? [...after.history] : [];
-  history.unshift({
-    id: snapId,
-    name: opts.snapshotLabel ?? (nameItemId ? 'Bound character name' : 'Cleared character name binding'),
-    at: now().toISOString(),
-    words,
-    auto: null,
-    doc: { sections: structuredClone(before.sections) },
-  });
-  after.history = history;
-
-  writeChanges(ydoc, before as unknown as Rec, after as unknown as Rec);
-  return exportBook(ydoc) as BookV1;
-}
-
-/** Attach or clear a chapter/section epigraph (`section.epigraph`) through the book Y.Doc. */
-export function setSectionEpigraph(
-  ydoc: Y.Doc,
-  sectionId: string,
-  epigraph: SectionEpigraph | null,
-): BookV1 {
-  const { map } = findSectionKey(ydoc, sectionId);
-  ydoc.transact(() => {
-    if (epigraph && epigraph.text.trim()) {
-      map.set('epigraph', {
-        text: epigraph.text.trim(),
-        attributedTo: epigraph.attributedTo.trim(),
-      });
-    } else {
-      map.delete('epigraph');
-    }
-  });
-  return exportBook(ydoc) as BookV1;
-}
-
-/** Insert an accepted document frame into a section's body using Beuk's `::: insert` container syntax. */
-export function insertFrameIntoSection(
-  ydoc: Y.Doc,
-  sectionId: string,
-  frame: FrameItem,
-): BookV1 {
-  const { key } = findSectionKey(ydoc, sectionId);
-  const body = bodyDoc(ydoc, key);
-  if (!body) throw new Error(`section "${sectionId}" has no attached body doc`);
-
-  const before = exportBook(ydoc) as BookV1;
-  const sec = before.sections.find((s) => s.id === sectionId);
-  if (!sec) throw new Error(`section "${sectionId}" not found`);
-
-  const block = formatFrameAsContainer(frame);
-  const existing = String(sec.content || '').trimEnd();
-  const nextContent = existing ? `${existing}\n\n${block}` : block;
-
-  const frag = body.getXmlFragment(BODY_ROOT);
-  body.transact(() => {
-    if (frag.length > 0) frag.delete(0, frag.length);
-    prosemirrorToYXmlFragment(toDoc(nextContent), frag);
-  });
-
-  return exportBook(ydoc) as BookV1;
+/** Add a block (a `::: insert` frame, a `::: note` brief) after the chapter's last paragraph. Refused while the
+ *  chapter's text has not arrived in this tab (a write into it would merge with the real text when it comes). */
+export function appendToSection(ydoc: Y.Doc, sectionId: string, block: string): void {
+  const { key, map } = sectionMap(ydoc, sectionId);
+  const frag = sectionMapHasBody(map) ? bodyFragment(ydoc, key) : null;
+  const doc = bodyDoc(ydoc, key);
+  if (!frag || !doc) throw new Error(`section "${sectionId}" has no text to add to`);
+  // book/store.ts textArrived's rule, read here so the root suite can import this file without the device store
+  if (!isBodyKnown(doc)) throw new Error(`the text of section "${sectionId}" has not arrived`);
+  const existing = fragmentText(frag).trimEnd();
+  const next = existing ? `${existing}\n\n${block}` : block;
+  doc.transact(() => prosemirrorToYXmlFragment(toDoc(next), frag));
 }

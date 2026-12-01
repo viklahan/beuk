@@ -20,14 +20,8 @@ import {
 import { validateGeneratedItems } from '../src/generators/validate.js';
 import { extractNameParts, generateDeterministic } from '../studio/src/generators/deterministic.js';
 import { ERA_RULESETS } from '../studio/src/generators/eras.js';
-import { acceptName } from '../studio/src/generators/model.js';
+import { acceptGenerated } from '../studio/src/generators/model.js';
 import { LANGUAGE_POOLS } from '../studio/src/generators/pools/index.js';
-import {
-  EN_WORKSHOP_STRINGS,
-  UNSIGNED_DRAFT_LANGUAGES,
-  WORKSHOP_STRINGS,
-  WORKSHOP_UI_LANGUAGES,
-} from '../studio/src/workshop/strings.js';
 
 function makeBaseBook(): BookV1 {
   const res = readBook({
@@ -459,33 +453,6 @@ test('books without generated data export byte-identically through importBook ->
   assert.equal(JSON.stringify(exported), JSON.stringify(base));
 });
 
-test('Workshop UI strings cover all 15 Beuk UI languages + 3 bonus languages (18 total) with complete guide & tooltip keys', () => {
-  assert.equal(WORKSHOP_UI_LANGUAGES.length, 18);
-  assert.equal(UNSIGNED_DRAFT_LANGUAGES.length, 17);
-  const enKeys = Object.keys(EN_WORKSHOP_STRINGS).sort();
-  assert.ok(enKeys.includes('ws.sub.titles'));
-  assert.ok(enKeys.includes('ws.sub.chapters'));
-  assert.ok(enKeys.includes('ws.sub.prompts'));
-  assert.ok(enKeys.includes('ws.sub.images'));
-  assert.ok(enKeys.includes('ws.applyBookTitle'));
-  assert.ok(enKeys.includes('ws.applyChapterTitle'));
-  assert.ok(enKeys.includes('ws.promptKind.next-book'));
-  assert.ok(enKeys.includes('ws.promptKind.next-story'));
-  assert.ok(enKeys.includes('ws.copyPrompt'));
-  assert.ok(enKeys.includes('ws.guide.title'));
-  assert.ok(enKeys.includes('ws.guide.step5.body'));
-  assert.ok(enKeys.includes('ws.guide.techFlow'));
-  assert.ok(enKeys.includes('ws.tip.seed'));
-  assert.ok(enKeys.includes('ws.tip.suggestions'));
-  for (const lang of WORKSHOP_UI_LANGUAGES) {
-    const bundle = WORKSHOP_STRINGS[lang];
-    assert.deepEqual(Object.keys(bundle).sort(), enKeys, `key mismatch for UI language ${lang}`);
-    for (const k of enKeys) {
-      assert.ok(bundle[k as keyof typeof EN_WORKSHOP_STRINGS].trim().length > 0, `empty string ${lang}.${k}`);
-    }
-  }
-});
-
 test('Victorian and multi-era naming rules produce 5 unique, period-authentic names with zero repeated given names or surnames', () => {
   const modernClichés = new Set(['Avery', 'Quinn', 'Morgan', 'Linden', 'Ellis']);
   for (const seed of ['vic-1', 'vic-2', 'vic-3', 'vic-4', 'vic-5']) {
@@ -669,7 +636,7 @@ test('Modern vs Victorian pools are 100% disjoint, exclusions guarantee zero rep
   );
 });
 
-test('next-book and next-story prompts reflect era rulesets and inline Gemini key UI is removed from Workshop', () => {
+test('next-book and next-story prompts reflect era rulesets, and the Workshop panel has no key entry, count or re-roll', () => {
   const nbVic = generateDeterministic({
     kind: 'prompts',
     count: 3,
@@ -708,13 +675,15 @@ test('next-book and next-story prompts reflect era rulesets and inline Gemini ke
   assert.equal(nsMod.items.length, 3);
   assert.ok((nsMod.items as PromptItem[]).every((p) => p.kind === 'next-story' && p.id.startsWith('next-story-')));
 
-  // Inline BYOK Gemini key entry UI, count inputs, and separate Reroll button must not exist in the 2.0 Workshop panel
-  // (the 1.0 Workshop, client/workshop/, is not shipped).
+  // The Workshop is offline only (V, 2026-12-01: "Offline only, drop Gemini"): the 2.0 panel has no provider, no key
+  // entry and no network call, and no count input or separate re-roll (Generate moves to the next seed itself).
   const studio2Tsx = fs.readFileSync(path.resolve('studio/src/workshop/WorkshopPanel.tsx'), 'utf8');
-  for (const forbidden of ['toggle-key', 'save-key', 'test-key', 'wsKeyInput', 'wsCount', 'data-ws-act="reroll"', 'handleReroll', "t('ws.reroll')", "t('ws.count')"]) {
-    assert.equal(studio2Tsx.includes(forbidden), false, `studio/src/workshop/WorkshopPanel.tsx must not contain "${forbidden}"`);
+  for (const forbidden of [/gemini/i, /api[_-]?key/i, /\/api\//, /fetch\(/, /wsKeyInput|wsCount|handleReroll/, /'ws\.(reroll|count|provider|key)/]) {
+    assert.equal(forbidden.test(studio2Tsx), false, `studio/src/workshop/WorkshopPanel.tsx must not match ${forbidden}`);
   }
-  assert.ok(studio2Tsx.includes('TOOL_GROUPS') && studio2Tsx.includes('lastTabByGroup') && studio2Tsx.includes("label: 'Prompts'"), 'Studio 2.0 should expose the visible 3-pillar navigation');
+  for (const group of ["'ws.group.naming'", "'ws.group.manuscript'", "'ws.group.prompts'"]) {
+    assert.ok(studio2Tsx.includes(group), `the panel's three groups: ${group}`);
+  }
   for (const worldKind of ["'ship'", "'tavern'", "'castle'", "'organization'"]) {
     assert.ok(studio2Tsx.includes(worldKind), `Studio 2.0 should include ${worldKind} in NAME_KINDS`);
   }
@@ -803,7 +772,7 @@ test('world-building name categories (ship, tavern, castle, organization) are er
       era: 'Fantasy',
       seed: `accept-${nameKind}`,
     });
-    acceptName(ydoc, (res.items as NameItem[])[0]);
+    acceptGenerated(ydoc, 'names', (res.items as NameItem[])[0]!);
   }
   const exported = exportBook(ydoc);
   const parsed = readBook(exported);

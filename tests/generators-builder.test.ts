@@ -4,16 +4,11 @@ import path from 'node:path';
 import test from 'node:test';
 import { loadEpubClosure, reachableDeclarations, EPUB_CLOSURE } from '../src/book/epub/closure.js';
 import { epubState } from '../src/book/epub/state.js';
-import {
-  formatFrameAsContainer,
-  renderBookMarkdown,
-  renderBookPlainText,
-  resolveBookForExport,
-} from '../src/book/generators/resolve.js';
 import { readBook } from '../src/book/read.js';
 import type { BookV1 } from '../src/book/schema.js';
 import { readZip, validateEpub } from '../src/housekeeping/packages.js';
 import { generateDeterministic } from '../studio/src/generators/deterministic.js';
+import { formatFrameAsContainer } from '../studio/src/generators/frames.js';
 import type { EpigraphItem, FrameItem, NameItem } from '../src/generators/types.js';
 
 const STUDIO_PATH = path.resolve(import.meta.dirname, '..', 'client', 'index.html');
@@ -44,7 +39,7 @@ function buildFixtureBook(): { book: BookV1; boundName: NameItem; epigraph: Epig
     seed: 'builder-frame-1',
   }).items as FrameItem[];
 
-  const frameBlock = formatFrameAsContainer(frame);
+  const frameBlock = formatFrameAsContainer(frame, 'Telegram');
 
   const res = readBook({
     version: 1,
@@ -122,31 +117,6 @@ test('EPUB builder resolves Covenant bindings, renders chapter epigraphs and ins
   // Inserted frame renders via existing `insert` container class.
   assert.ok(combinedXhtml.includes('class="insert'), 'document frame must render via insert container');
   assert.ok(combinedXhtml.includes(frame.fields[0]!.label), 'frame field label must appear in EPUB XHTML');
-});
-
-test('Markdown and Plain Text exports resolve bindings, include epigraphs, and render frames as labelled lines', () => {
-  const { book, boundName, epigraph, frame } = buildFixtureBook();
-  const resolved = resolveBookForExport(book);
-
-  assert.equal(resolved.sections[0]!.title, `${boundName.display} at the Quay`);
-  assert.equal(resolved.sections[0]!.content.includes('PlaceholderHero'), false);
-  assert.ok(resolved.sections[0]!.content.includes(boundName.display));
-
-  const md = renderBookMarkdown(book);
-  assert.equal(md.includes('PlaceholderHero'), false);
-  assert.ok(md.includes(boundName.display));
-  assert.ok(md.includes(`> ${epigraph.text}`));
-  assert.ok(md.includes(`— ${epigraph.attributedTo}`));
-  assert.ok(md.includes(`${frame.fields[0]!.label}: ${frame.fields[0]!.value}`));
-  assert.equal(md.includes(':::'), false, 'markdown fallback must not leak raw container fences');
-
-  const txt = renderBookPlainText(book);
-  assert.equal(txt.includes('PlaceholderHero'), false);
-  assert.ok(txt.includes(boundName.display));
-  assert.ok(txt.includes(`“${epigraph.text}”`));
-  assert.ok(txt.includes(`— ${epigraph.attributedTo}`));
-  assert.ok(txt.includes(`${frame.fields[0]!.label}: ${frame.fields[0]!.value}`));
-  assert.equal(txt.includes(':::'), false, 'plain text export must not leak raw container fences');
 });
 
 test('Book without generated items builds clean EPUB with zero epigraph markup', async () => {

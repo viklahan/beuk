@@ -41,7 +41,8 @@ export const KEYED_PATHS: readonly string[] = [
   'outline.filters', 'outline.threads', 'outline.fields',
   'bible.entries', 'bible.entries[].changes', 'bible.fields.<type>',
   'notebook.notes', 'research.files',
-  'generated.names', 'generated.epigraphs', 'generated.frames', 'generated.prompts',
+  'generated.names', 'generated.titles', 'generated.chapters', 'generated.epigraphs', 'generated.frames', 'generated.prompts',
+  'generated.imagePrompts',
 ];
 
 type Rec = Record<string, unknown>;

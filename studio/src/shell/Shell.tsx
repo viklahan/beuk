@@ -7,6 +7,7 @@ import { SideStatus } from '../book/SideStatus';
 import { useChapterOps } from '../chapters/ChapterOps';
 import { useStructure } from '../structure/StructureUi';
 import { OutlineBoard } from '../outline/OutlineBoard';
+import { WorkshopPanel } from '../workshop/WorkshopPanel';
 import { indexOfId } from '../structure/structure';
 import { SampleBar } from '../sample/SampleBar';
 import { HistoryDialog } from '../history/HistoryDialog';
@@ -114,11 +115,12 @@ export function Shell() {
   useEffect(() => { if (bookOpen) void (arisLoad ??= import('../aris/index.js').catch(() => undefined)).then((m) => { if (!m) return; void m.mountArisInTopbar(); onAuthChange(m.arisAuthChanged); }); }, [bookOpen]); // aris mount; a later sign-in or sign-out re-asks (the one ask would otherwise go stale)
   const ops = useChapterOps({ openHistory: () => setDialog('history') });
   const structure = useStructure();
-  // 1.0's centre tabs: the chapter content, the Typography Studio (wave 4a) and the outline board
-  const [center, setCenter] = useState<'content' | 'outline' | 'type'>('content');
+  // 1.0's centre tabs: the chapter content, the Typography Studio (wave 4a) and the outline board; then the Workshop
+  const [center, setCenter] = useState<'content' | 'outline' | 'type' | 'workshop'>('content');
   const showOutline = center === 'outline' && bookOpen;
   const showType = center === 'type' && bookOpen;
-  const showContent = !showOutline && !showType;
+  const showWorkshop = center === 'workshop' && bookOpen;
+  const showContent = !showOutline && !showType && !showWorkshop;
   /** 1.0's olOpen: the desk, that section, the caret in its page. */
   const openOnDesk = (id: string) => {
     const y = bk.book?.ydoc;
@@ -412,6 +414,18 @@ export function Shell() {
               <Icon name="LayoutGrid" />
               {t('ol.tab')}
             </button>
+            <button
+              type="button"
+              className={'ctab' + (showWorkshop ? ' active' : '')}
+              id="tabBtnWorkshop"
+              role="tab"
+              aria-selected={showWorkshop ? 'true' : 'false'}
+              aria-disabled={bookOpen ? undefined : 'true'}
+              onClick={bookOpen ? () => setCenter('workshop') : undefined}
+            >
+              <Icon name="Sparkles" />
+              {t('ws.tab')}
+            </button>
           </div>
           <div className="center-body" role="tabpanel">
             <div id="panelContent" className="center-inner" style={showContent ? undefined : { display: 'none' }}>
@@ -429,6 +443,11 @@ export function Shell() {
             <div id="panelOutline" className="center-inner ol-inner" style={showOutline ? undefined : { display: 'none' }}>
               <PanelBoundary id="outline">
                 <OutlineBoard shown={showOutline} onOpen={openOnDesk} />
+              </PanelBoundary>
+            </div>
+            <div id="panelWorkshop" className="center-inner ws-inner" style={showWorkshop ? undefined : { display: 'none' }}>
+              <PanelBoundary id="workshop">
+                <WorkshopPanel shown={showWorkshop} />
               </PanelBoundary>
             </div>
           </div>

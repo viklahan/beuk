@@ -1,0 +1,75 @@
+/* The Workshop (studio/src/workshop/WorkshopPanel.tsx), the fourth centre tab. The studio's own tokens and controls
+   (src/generated/tokens.css: Paper and Candlelight; .txt-input, .tb-btn, .ol-chip, .ol-link, .field-lab), laid out as
+   the Outline board is (.ol-head, .ol-group): no colour of its own, logical properties only. */
+.ws-inner { max-width: 1120px; }
+.ws-root { container-type: inline-size; }
+body.zen #tabBtnWorkshop { display: none; }
+
+.ws-groups { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 18px; border-block-end: 1px solid var(--line); }
+.ws-group {
+  border: none; background: none; padding: 0 0 9px; margin-block-end: -1px; border-block-end: 2px solid transparent;
+  font-family: "EB Garamond", Georgia, serif; font-size: 18px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.ws-group:hover { color: var(--ink); }
+.ws-group[aria-pressed="true"] { color: var(--ink); border-block-end-color: var(--accent); }
+.ws-group:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.ws-subrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 12px; }
+.ws-subs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-count { font-family: var(--mono-font); font-size: 11px; font-weight: 500; color: var(--muted); }
+.ws-toggles { display: flex; gap: 10px; }
+.ws-toggles .ol-link[aria-expanded="true"] { color: var(--ink); }
+
+.ws-drawer { margin-top: 12px; padding: 12px 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; }
+.ws-hint { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.ws-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+.ws-preset {
+  display: flex; flex-direction: column; gap: 2px; text-align: start; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: var(--ink); font: inherit; cursor: pointer;
+}
+.ws-preset:hover { background: var(--panel); border-color: var(--line-2); }
+.ws-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ws-preset b { font-size: 12.5px; font-weight: 600; }
+.ws-preset span { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.ws-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ws-options label { display: flex; flex-direction: column; min-width: 0; }
+
+.ws-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.ws-ctl { width: auto; max-width: 100%; padding: 7px 10px; font-size: 13px; }
+select.ws-ctl { padding-inline-end: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+[dir="rtl"] select.ws-ctl { background-position: 14px 52%, 9px 52%; }
+.ws-grow { flex: 1 1 180px; min-width: 0; }
+.ws-mono { font-family: var(--mono-font); }
+.ws-bar .tb-btn.primary { flex: 0 0 auto; }
+.ws-note { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.ws-error { margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--bad); border-radius: 8px; color: var(--bad); font-size: 12.5px; }
+.ws-empty { margin: 0; font-size: 13px; color: var(--muted); }
+
+.ws-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ws-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.ws-current { margin-bottom: 10px; background: var(--panel-2); }
+.ws-main { min-width: 0; flex: 1 1 auto; }
+.ws-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex: 0 1 auto; }
+.ws-btn { padding: 5px 12px; font-size: 12px; }
+.ws-btn:disabled { opacity: .45; cursor: default; }
+.ws-btn:disabled:active { transform: none; }
+.ws-title { font-family: "EB Garamond", Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.ws-translit { font-family: var(--ui-font); font-size: 12px; font-weight: 400; color: var(--muted); }
+.ws-sub { margin: 2px 0 0; font-size: 12.5px; font-style: italic; color: var(--ink-2); }
+.ws-meta { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.ws-it { font-style: italic; }
+.ws-text { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.ws-tech { margin-top: 2px; font-family: var(--mono-font); font-size: 11px; color: var(--muted); }
+.ws-quote { margin: 0; font-family: "EB Garamond", Georgia, serif; font-size: 15px; font-style: italic; line-height: 1.45; }
+.ws-fields { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 12.5px; }
+.ws-fields dt { font-weight: 600; color: var(--muted); }
+.ws-fields dd { margin: 0; overflow-wrap: anywhere; }
+.ws-binds { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.ws-bind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 13px; font-weight: 600; }
+
+/* a narrow panel (a phone, a narrow window): a card's buttons go under its text */
+@container (max-width: 560px) {
+  .ws-card { flex-direction: column; }
+  .ws-acts { justify-content: flex-start; }
+  .ws-bar > .ws-ctl, .ws-bar > .tb-btn.primary { flex: 1 1 100%; }
+}
