@@ -12,6 +12,7 @@ import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { importToDevice } from '../src/book/store';
 import { cloudFacts, loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
+import { loadPack } from '../src/i18n/strings';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { desk } from '../src/environment/page';
 import { styleReset } from '../src/style/session';
@@ -316,6 +317,7 @@ describe('Copy report and Download report give the same full text (BEUK:reportco
   });
 
   it('Arabic: the header in Arabic, the words in their logical order, no direction marks added', async () => {
+    await loadPack('ar'); // the provider starts in a language only once its pack is loaded
     setClosureT(tAr);
     setClosureLang('ar');
     const doc = LANTERN();

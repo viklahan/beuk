@@ -22,6 +22,7 @@ describe("Copy report and Download report's words", () => {
     for (const k of KEYS) expect(code.includes(`"${k}"`), k).toBe(true);
   });
   it('every interface language has every key, as text of its own', () => {
+    expect(KEYS.length, 'no keys, nothing to hold to').toBe(23);
     for (const code of meta.order) {
       const p = pack(code);
       for (const k of KEYS) expect(typeof p[k] === 'string' && p[k] !== '', `${code} ${k}`).toBe(true);
