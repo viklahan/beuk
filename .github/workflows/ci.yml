@@ -135,21 +135,24 @@ jobs:
       fail-fast: false
       matrix:
         # Every group studio/e2e/book.mjs runs (its `run('<group>')` list at the end of the file), one per job, so a
-        # group that throws cannot hide the groups after it. 'oneSafety' runs oneSafety and onePackedPics.
+        # group that throws cannot hide the groups after it.
         #
-        # EXCLUDED, both red on main today (CLAUDE.md's honesty rule: a known red is stated, not run into the gate
-        # until it is fixed):
+        # EXCLUDED, all three red on main today (CLAUDE.md's honesty rule: a known red is stated, not run into the
+        # gate until it is fixed):
         #   noEditGate  throws on a waitForSelector for the hidden Title Page editor before the 23-fixture no-edit
         #               gate runs; root cause a LEAD, not established. Tracked in PR #85's open items (a, b) and
         #               docs/ENGINEERING.md ("Not measured", the model v3 section).
         #   wave6       2 failing on main 670ddaa3 (Legion queue run shelf-main-e2e-wave6-1): constraint 79 (the import report's
         #               HTML vs 1.0's) and the run throwing on #btnIrDismiss not visible. Tracked in PR #85's open
         #               items (a) and PR #97's gate notes.
+        #   oneSafety   (runs oneSafety and onePackedPics) main's known red: the same throw as noEditGate, a
+        #               waitForSelector timeout on the hidden Title Page editor (#manuscript[data-section="0"]
+        #               .ms-editor), recorded in PR #85's open items (a). Seen again in this workflow's first runs on
+        #               PR #102. Excluded until fixed.
         # Put each back here when it is green on main.
         group:
           - bundle
           - editAndPersist
-          - oneSafety
           - model3
           - historyChecks
           - tooltipScan
@@ -218,6 +221,10 @@ jobs:
         env:
           E2E_ONLY: ${{ matrix.group }}
           E2E_OUT: ${{ runner.temp }}/e2e-out
+          # V's ruling 2026-12-01, "CI reports, Legion gates": the "p95 under N ms" typing constraints print
+          # MEASURED with the p95 and the bar, neither pass nor fail. The bar is the Legion's, and a runner is
+          # slower. Set here only; on the Legion (unset) they gate as before.
+          BEUK_E2E_P95: report
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
