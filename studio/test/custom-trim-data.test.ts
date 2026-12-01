@@ -74,7 +74,7 @@ describe('your own trim size, in the studio’s lifted code and the book format'
     const a = c.api as Api;
     const d = a.wrapDims({ wrap: { trim: '', pages: 200, paper: 'white', customFactor: 0.0025, blurb: '', quote: '', imprint: '' } });
     expect(d.trim.id).toBe('custom-5.3x7.9in');
-    expect(d.totalW).toBeCloseTo(5.3 * 2 + 200 * 0.0025 + d.bleed * 2, 9);
+    expect(d.totalW).toBeCloseTo(5.3 * 2 + 200 * 0.002252 + d.bleed * 2, 9);
     expect(d.totalH).toBeCloseTo(7.9 + d.bleed * 2, 9);
     expect(a.wrapDims({ wrap: { trim: '6x9', pages: 200, paper: 'white' } }).trim.id).toBe('6x9');
   });

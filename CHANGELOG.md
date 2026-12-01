@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-30 — The print wrap's spine now uses KDP's own numbers
+
+- **Covers made before this had a spine too wide for KDP. Re-export your wrap.** The Cover Maker's Print Wrap worked out the spine from 0.0025 in per page for KDP White and 0.0027 in for KDP Cream. KDP's cover page (https://kdp.amazon.com/en_US/help/topic/G201953020, read 2026-11-30) says 0.002252 in for white paper and 0.0025 in for cream. So a white book's spine came out about 11% too wide, and a cream book's about 8%: on a 300-page book, 0.75 in instead of 0.6756 in (white), and 0.81 in instead of 0.75 in (cream). Beuk's Store-ready check already used KDP's numbers, which is why it flagged the spine.
+- **Nothing to re-enter.** Your wrap keeps its paper choice, not the number, so it takes the new width the next time it is drawn. Open the Cover Maker, check the wrap, and download it again before you upload to KDP. A thickness you typed yourself under **Custom** is kept exactly as you typed it.
+- **A thinner spine may lose its words.** Beuk prints no text on a spine under 0.5 in. A white book now reaches that at 223 pages (it was 200), a cream book at 200 (it was 186). If your book is in between, its spine is now plain; check it before you export.
+- **Two colour papers.** The Paper stock menu now offers KDP Standard Colour (0.002252 in per page) and KDP Premium Colour (0.002347 in), the figures on the same KDP page. Their names are in English and drafted in the fourteen other languages, waiting to be signed off.
+- **Hardcovers.** A hardcover with no spine from the printer's template still shows an estimate, now built on KDP's paperback number for its paper. Neither KDP nor IngramSpark publishes a per-page figure for a case-bound spine, so the estimate stays marked "not checked". Use the spine from your printer's template.
+
 ## 2026-11-30 — An indent ruler above the page
 
 - **Set the book's first-line indent on a ruler.** A thin ruler now runs above the writing page, across the text column, marked in ems of the page's type. Its marker stands at the book's first-line indent. Drag it, or focus it and use the arrow keys, and every paragraph in the book follows: it sets the indent for the whole book, never for one paragraph.

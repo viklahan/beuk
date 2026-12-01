@@ -219,7 +219,7 @@ const CoverElement = obj({ font: str, size: num, color: str, pos: obj({ x: num, 
 
 const Wrap = obj({
   trim: str, // a TRIM_SIZES id, or "" to follow the book's print trim (CI:43012)
-  pages: num, paper: z.enum(['white', 'cream', 'custom']), customFactor: num,
+  pages: num, paper: z.enum(['white', 'cream', 'stdColor', 'premiumColor', 'custom']), customFactor: num, // the studio's WRAP_PAPERS ids + "custom"
   blurb: str, quote: str, imprint: str,
   binding: z.enum(['paperback', 'case', 'jacket']), hcSpine: num, hcSpineAllow: num,
   flapFront: str, flapBack: str, flapPhotoId: strOrNull,

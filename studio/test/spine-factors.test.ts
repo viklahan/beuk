@@ -71,6 +71,7 @@ describe("the wrap's spine is KDP's published formula", () => {
   it("one source: every wrap paper's factor IS Store-ready's KDP figure for that paper", () => {
     const P = c.api.WRAP_PAPERS;
     expect(Object.keys(P).sort()).toEqual(['cream', 'premiumColor', 'stdColor', 'white']);
+    for (const p of Object.keys(P)) expect((c.api.normalizeWrap(wrap({ paper: p })) as Rec).paper, p).toBe(p);
     expect([P.white, P.cream, P.stdColor, P.premiumColor]).toEqual([kdp('bw_white'), kdp('bw_cream'), kdp('std_color'), kdp('premium_color')]);
     expect([kdp('bw_white'), kdp('bw_cream'), kdp('std_color'), kdp('premium_color'), kdp('bw_groundwood')]).toEqual([0.002252, 0.0025, 0.002252, 0.002347, null]);
   });
@@ -85,5 +86,14 @@ describe("the wrap's spine is KDP's published formula", () => {
       expect(p['covermk.wrap.paperCream'], `${code} cream`).not.toMatch(/0[.,]0027/);
       if (code !== 'en') for (const [k] of keys) expect(p[k], `${code} ${k} is its own text`).not.toBe((en as Record<string, string>)[k]);
     }
+  });
+
+  it('docs/strings-pending-signoff.md lists the two new papers as drafts, and approves none', () => {
+    const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
+    const sec = doc.slice(doc.indexOf("## 19. The print wrap's paper menu"));
+    expect(sec.length).toBeGreaterThan(100);
+    expect(sec).toContain('not approved');
+    for (const k of ['covermk.wrap.paperStdColor', 'covermk.wrap.paperPremiumColor']) expect(sec, k).toContain('### `' + k + '`');
+    expect(sec.toLowerCase()).not.toMatch(/\bapproved by\b|\bsigned off by v\b/);
   });
 });

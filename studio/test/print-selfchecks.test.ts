@@ -71,7 +71,7 @@ describe("1.0's print self-checks, on print's module", () => {
       expect(g.contentW).toBe((tr.w - g.mg.inside - g.mg.outside) * a.PIV_PX);
       const d = c.api.wrapDims({ wrap: { trim: id, pages: 200, paper: 'white', customFactor: 0.0025, blurb: '', quote: '', imprint: '' } }) as unknown as { trim: { id: string }; totalW: number; totalH: number };
       expect(d.trim.id).toBe(id);
-      expect(Math.abs(d.totalW - (tr.w * 2 + 200 * 0.0025 + 0.125 * 2))).toBeLessThan(1e-9);
+      expect(Math.abs(d.totalW - (tr.w * 2 + 200 * 0.002252 + 0.125 * 2))).toBeLessThan(1e-9);
       expect(Math.abs(d.totalH - (tr.h + 0.125 * 2))).toBeLessThan(1e-9);
     }
   });

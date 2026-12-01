@@ -4,7 +4,7 @@
 speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 English text is the source; it is the only column that is final wording.
 
-Last updated 2026-11-30 (the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-11-30 (the print wrap's paper menu, KDP's spine factors: 2 new keys and 2 changed numbers, section 19). Before that: 2026-11-30 (the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -7236,3 +7236,60 @@ Points worth a look:
 - **mr** मराठी: `स्वतःचे: {v}`
 - **ja** 日本語: `カスタム: {v}`
 - **zh-Hans** 简体中文: `自定义：{v}`
+
+## 19. The print wrap's paper menu: KDP's spine factors (2 new keys, 2 changed numbers, 2026-11-30)
+
+The Cover Maker's Print Wrap **Paper stock** menu (`client/index.html` `#cmWrapPaper`, keys `covermk.wrap.paper*` in every
+`UI_STRINGS` pack, Hindi and Marathi in `BEUK:ui-hi-mr`). Branch fix/wrap-spine-factors: the menu's factors are now
+KDP's published ones (https://kdp.amazon.com/en_US/help/topic/G201953020, fetched 2026-11-30: "White paper: page count
+x 0.002252"", "Cream paper: page count x 0.0025"", "Premium Color paper: page count x 0.002347"", "Standard Color
+paper: page count x 0.002252""). **English is Claude's, for V to confirm in the PR. All 14 other languages below are
+drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API was called.
+
+Changed, numbers only (the words are as before, already in the packs): `covermk.wrap.paperWhite` 0.0025 → 0.002252
+and `covermk.wrap.paperCream` 0.0027 → 0.0025 in all 15 languages, each written with that pack's own decimal mark.
+
+New: two papers KDP publishes a factor for, which the menu did not offer.
+
+How the drafts were made:
+
+- Each is the pack's own `covermk.wrap.paperWhite` with the paper's name swapped for the colour name the pack already
+  uses in Store-ready (`store.ink.std_color`, `store.ink.premium_color`, the part before " · "), and the number
+  swapped. Decimal mark, word order and "per page" are the pack's own from `paperWhite`.
+- English says "Colour" (the interface's spelling, as `store.ink.*`), not KDP's "Color".
+
+### `covermk.wrap.paperStdColor`
+
+- **en** (source, Claude's): KDP Standard Colour · 0.002252 in per page
+- **es** Español: `KDP Color estándar · 0,002252 in por página`
+- **fr** Français: `KDP Couleur standard · 0,002252 in par page`
+- **de** Deutsch: `KDP Standardfarbe · 0,002252 in pro Seite`
+- **it** Italiano: `KDP Colore standard · 0,002252 in per pagina`
+- **pt** Português: `KDP Cor padrão · 0,002252 in por página`
+- **nl** Nederlands: `KDP Standaardkleur · 0,002252 in per pagina`
+- **pl** Polski: `KDP Kolor standardowy · 0,002252 in na stronę`
+- **ru** Русский: `KDP Стандартный цвет · 0,002252 in на страницу`
+- **tr** Türkçe: `KDP Standart renk · sayfa başına 0,002252 in`
+- **ar** العربية: `KDP ألوان قياسية · 0.002252 in للصفحة`
+- **hi** हिन्दी: `KDP स्टैंडर्ड रंगीन · हर पेज 0.002252 in`
+- **mr** मराठी: `KDP स्टँडर्ड रंगीत · प्रति पान 0.002252 in`
+- **ja** 日本語: `KDP スタンダードカラー · 1ページ 0.002252 in`
+- **zh-Hans** 简体中文: `KDP 标准彩色 · 每页 0.002252 in`
+
+### `covermk.wrap.paperPremiumColor`
+
+- **en** (source, Claude's): KDP Premium Colour · 0.002347 in per page
+- **es** Español: `KDP Color prémium · 0,002347 in por página`
+- **fr** Français: `KDP Couleur premium · 0,002347 in par page`
+- **de** Deutsch: `KDP Premiumfarbe · 0,002347 in pro Seite`
+- **it** Italiano: `KDP Colore premium · 0,002347 in per pagina`
+- **pt** Português: `KDP Cor premium · 0,002347 in por página`
+- **nl** Nederlands: `KDP Premiumkleur · 0,002347 in per pagina`
+- **pl** Polski: `KDP Kolor premium · 0,002347 in na stronę`
+- **ru** Русский: `KDP Цвет премиум · 0,002347 in на страницу`
+- **tr** Türkçe: `KDP Premium renk · sayfa başına 0,002347 in`
+- **ar** العربية: `KDP ألوان ممتازة · 0.002347 in للصفحة`
+- **hi** हिन्दी: `KDP प्रीमियम रंगीन · हर पेज 0.002347 in`
+- **mr** मराठी: `KDP प्रीमियम रंगीत · प्रति पान 0.002347 in`
+- **ja** 日本語: `KDP プレミアムカラー · 1ページ 0.002347 in`
+- **zh-Hans** 简体中文: `KDP 高级彩色 · 每页 0.002347 in`
