@@ -90,9 +90,7 @@ async function openEbook(page) {
       ebookClass: document.getElementById('modalStore')?.classList.contains('st-ebook'),
       report: (document.getElementById('storeReport')?.innerHTML || '').slice(0, 600),
     }));
-    console.log('FAIL the eBook card did not appear: ' + JSON.stringify(seen) + '
-errors: ' + errors.join('
-'));
+    console.log('FAIL the eBook card did not appear: ' + JSON.stringify(seen) + ' errors: ' + errors.join(' | '));
     await page.screenshot({ path: path.join(OUT, 'debug-ebook-card-missing.png') });
     throw e;
   }
