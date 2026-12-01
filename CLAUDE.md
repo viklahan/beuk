@@ -56,6 +56,8 @@ Adding a table or page trips self-checks until it is classified:
   `src/account/data.ts`.
 - New server-rendered page → the `tests/fixtures/l10n-english-only.json`
   ledger, with a reason.
+- New book or interface language, trim, font or theme → the landing page's
+  manifest cards (`tests/manifest-cards.test.ts` pins them to `client/index.html`).
 - New page, route or email kind → `tests/fixtures/page-looks.json` with the
   look it wears and a reason (`tests/page-looks.test.ts`).
 

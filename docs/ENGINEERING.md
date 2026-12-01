@@ -3787,8 +3787,9 @@ support-request form and no Housekeeping triage** (H3–H5 are out).
 - `errors.json` — the BEUK- error dictionary (24 entries): `code,
   category, title, severity, says[], cause, steps[], guide, maps
   {epubcheck, validator, http, store}, sources[]`. Every EPUBCheck code
-  and line is checked against the bundled EPUBCheck 5.2.1 message bundle
-  (`tests/fixtures/epubcheck/`); validator, studio and server lines
+  and line is checked against the bundled EPUBCheck 5.4.0 message bundle
+  (`tests/fixtures/epubcheck/MessageBundle-5.4.0.properties`; the report and console
+  captures beside it are real 5.2.1 runs, labelled as such); validator, studio and server lines
   against the repo's own strings. Store wording is shown only when it
   was found on the store's own page — none was this round, so the KDP
   and Apple entries cite their pages but quote nothing.
