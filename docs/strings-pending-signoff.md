@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 27 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 28 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 27 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 28 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -11901,7 +11901,104 @@ The section number may change when another branch's section merges first.
 - **ja** 日本語: `一括インポート`
 - **zh-Hans** 简体中文: `批量导入`
 
-## 28. Every heavy task on the boat: its heading, its stages, its Cancel (29 keys, 2026-12-01)
+## 28. Chapter backdrops on Kindle (3 new keys, 1 changed key, 1 English-only line, 2026-12-01)
+
+V's rulings of 2026-12-01 on chapter backdrops and Kindle (`client/index.html` `BEUK:kindlebackdrop`): "Warn + show the
+truth", then "note plus leave it out of the KDP file". In Kindle Previewer 4.0.5 (V, The House of Mirrors, KDP EPUB) the
+painting behind a chapter's opening was gone and the words were fine. The KDP preset's file now leaves backdrops out;
+the KDP eBook card's position line (kdp-e-87) says so as a note on a pass, and a file that still carries backdrops gets a
+warning that states the evidence and never decides the verdict; a Kindle preview shows the chapter without the painting
+and the note below. None of the words claims KDP ruled. The new keys are in `KINDLEBACKDROP_STRINGS` (English and the 12
+packs beside it, after the title flag's block), and for Hindi and Marathi in the `BEUK:ui-hi-mr` block after
+`store.ebk.n.title`. **English is Claude's, for V to confirm in the PR (`preview.backdropKindle` is V's own wording). All
+14 other languages below are UNSIGNED drafts written by Claude by hand: not approved, not read by a native speaker.** No
+translation service or API was called. "Backdrop" follows each language's existing `store.ebk.note.position` draft (for
+example *imagen de fondo*, *image de fond*, *Hintergrundbild*). The section number may change when another branch's
+section merges first. It is not covered by V's sign-off of sections 14 to 24.
+
+- `store.ebk.note.position` (CHANGED; it was section 23's, signed off as "Beuk isn't sure KDP's rule covers this use and
+  is confirming it"): now the note on the warning a file that still carries backdrops gets. All 15 languages are new drafts.
+- `store.ebk.f.backdrops` (new): that warning's finding. `{list}` is the chapter files that carry a backdrop.
+- `store.ebk.note.backdropsOut` (new): the note on the position line when the KDP file leaves the book's backdrops out.
+- `preview.backdropKindle` (new): the line under a Kindle preview (Paperwhite, Oasis, Kindle, Colorsoft) when the chapter
+  on screen has a backdrop.
+- English-only, no key: the export pane's check list said the stylesheet gives "float + initial-letter drop caps". The
+  drop cap fix of this branch takes the initial-letter rule out, so the line now says "float drop caps". It was English-only
+  before (no translation in any language) and stays English-only.
+
+### `store.ebk.note.position`
+
+- **en** (source, Claude's): Seen in Kindle Previewer 4.0.5; it is not a ruling from KDP. The file Beuk builds for KDP leaves backdrops out, and this file still has them. It's a warning and doesn't decide whether the book is ready.
+- **es** Español: `Visto en Kindle Previewer 4.0.5; no es una decisión de KDP. El archivo que Beuk crea para KDP deja fuera las imágenes de fondo, y este archivo todavía las tiene. Es un aviso y no decide si el libro está listo.`
+- **fr** Français: `Constaté dans Kindle Previewer 4.0.5 ; ce n’est pas une décision de KDP. Le fichier que Beuk crée pour KDP laisse de côté les images de fond, et ce fichier les contient encore. C’est un avertissement qui ne décide pas si le livre est prêt.`
+- **de** Deutsch: `Beobachtet im Kindle Previewer 4.0.5; das ist keine Entscheidung von KDP. Die Datei, die Beuk für KDP erstellt, lässt Hintergrundbilder weg, und diese Datei enthält sie noch. Es ist eine Warnung und entscheidet nicht, ob das Buch bereit ist.`
+- **it** Italiano: `Osservato in Kindle Previewer 4.0.5; non è una decisione di KDP. Il file che Beuk prepara per KDP lascia fuori le immagini di sfondo, e questo file le contiene ancora. È un avviso e non decide se il libro è pronto.`
+- **pt** Português: `Observado no Kindle Previewer 4.0.5; não é uma decisão da KDP. O ficheiro que o Beuk cria para a KDP deixa de fora as imagens de fundo, e este ficheiro ainda as tem. É um aviso e não decide se o livro está pronto.`
+- **nl** Nederlands: `Gezien in Kindle Previewer 4.0.5; het is geen uitspraak van KDP. Het bestand dat Beuk voor KDP maakt, laat achtergrondafbeeldingen weg, en dit bestand heeft ze nog. Het is een waarschuwing en beslist niet of het boek klaar is.`
+- **pl** Polski: `Zaobserwowano w Kindle Previewer 4.0.5; to nie jest decyzja KDP. Plik, który Beuk tworzy dla KDP, pomija obrazy tła, a ten plik nadal je zawiera. To ostrzeżenie, które nie rozstrzyga, czy książka jest gotowa.`
+- **ru** Русский: `Замечено в Kindle Previewer 4.0.5; это не решение KDP. Файл, который Beuk делает для KDP, не включает фоновые изображения, а в этом файле они ещё есть. Это предупреждение, и оно не решает, готова ли книга.`
+- **tr** Türkçe: `Kindle Previewer 4.0.5'te görüldü; bu KDP'nin bir kararı değil. Beuk'un KDP için hazırladığı dosya arka plan resimlerini dışarıda bırakır, bu dosyada ise hâlâ var. Bu bir uyarıdır ve kitabın hazır olup olmadığına karar vermez.`
+- **ar** العربية: `لوحظ ذلك في Kindle Previewer 4.0.5، وليس قرارًا من KDP. الملف الذي يبنيه Beuk لـ KDP يستبعد صور الخلفية، وهذا الملف ما زال يحتويها. هذا تحذير ولا يقرر ما إذا كان الكتاب جاهزًا.`
+- **hi** हिन्दी: `यह Kindle Previewer 4.0.5 में देखा गया है, KDP का फ़ैसला नहीं। Beuk KDP के लिए जो फ़ाइल बनाता है उसमें पृष्ठभूमि वाली तस्वीरें नहीं होतीं, और इस फ़ाइल में वे अब भी हैं। यह एक चेतावनी है और यह तय नहीं करती कि किताब तैयार है या नहीं।`
+- **mr** मराठी: `हे Kindle Previewer 4.0.5 मध्ये दिसले आहे, KDP चा निर्णय नाही. Beuk KDP साठी जी फाइल बनवते तिच्यात पार्श्वभूमी चित्रे नसतात, आणि या फाइलमध्ये ती अजून आहेत. ही एक सूचना आहे आणि पुस्तक तयार आहे की नाही हे ती ठरवत नाही.`
+- **ja** 日本語: `Kindle Previewer 4.0.5 で確認したことで、KDP の判断ではありません。Beuk が KDP 向けに作るファイルには背景画像を含めませんが、このファイルにはまだ含まれています。これは警告で、本の準備ができているかの判定には使いません。`
+- **zh-Hans** 简体中文: `这是在 Kindle Previewer 4.0.5 中观察到的，并非 KDP 的裁定。Beuk 为 KDP 生成的文件不含背景图片，而这个文件仍然包含。这只是警告，不决定书是否已准备好。`
+
+### `store.ebk.f.backdrops`
+
+- **en** (source, Claude's): Chapter backdrops don't show on Kindle. In Kindle Previewer 4.0.5 the painting behind a chapter's opening was gone and its words were fine, so Kindle readers see these chapters without their painting: {list}.
+- **es** Español: `Las imágenes de fondo de los capítulos no se ven en Kindle. En Kindle Previewer 4.0.5 la pintura detrás de la apertura de un capítulo había desaparecido y el texto estaba bien, así que los lectores de Kindle ven estos capítulos sin su pintura: {list}.`
+- **fr** Français: `Les images de fond des chapitres ne s’affichent pas sur Kindle. Dans Kindle Previewer 4.0.5, la peinture derrière l’ouverture d’un chapitre avait disparu et le texte était intact. Les lecteurs Kindle voient donc ces chapitres sans leur peinture : {list}.`
+- **de** Deutsch: `Kapitel-Hintergrundbilder werden auf Kindle nicht angezeigt. Im Kindle Previewer 4.0.5 fehlte das Bild hinter dem Anfang eines Kapitels, und der Text war in Ordnung. Kindle-Leser sehen diese Kapitel also ohne ihr Bild: {list}.`
+- **it** Italiano: `Le immagini di sfondo dei capitoli non si vedono su Kindle. In Kindle Previewer 4.0.5 il dipinto dietro l'apertura di un capitolo era sparito e il testo era a posto, quindi chi legge su Kindle vede questi capitoli senza il loro dipinto: {list}.`
+- **pt** Português: `As imagens de fundo dos capítulos não aparecem no Kindle. No Kindle Previewer 4.0.5 a pintura atrás da abertura de um capítulo tinha desaparecido e o texto estava bem, por isso os leitores do Kindle veem estes capítulos sem a sua pintura: {list}.`
+- **nl** Nederlands: `Achtergrondafbeeldingen van hoofdstukken worden op Kindle niet getoond. In Kindle Previewer 4.0.5 was het schilderij achter het begin van een hoofdstuk verdwenen en was de tekst in orde, dus Kindle-lezers zien deze hoofdstukken zonder hun schilderij: {list}.`
+- **pl** Polski: `Obrazy tła rozdziałów nie są widoczne na Kindle. W Kindle Previewer 4.0.5 obraz za początkiem rozdziału zniknął, a tekst był w porządku, więc czytelnicy na Kindle widzą te rozdziały bez ich obrazu: {list}.`
+- **ru** Русский: `Фоновые изображения глав не показываются на Kindle. В Kindle Previewer 4.0.5 картина за началом главы пропала, а текст был в порядке, поэтому читатели Kindle видят эти главы без картины: {list}.`
+- **tr** Türkçe: `Bölüm arka plan resimleri Kindle'da görünmez. Kindle Previewer 4.0.5'te bir bölümün açılışının arkasındaki resim kaybolmuştu ve metin sorunsuzdu; bu yüzden Kindle okurları bu bölümleri resimleri olmadan görür: {list}.`
+- **ar** العربية: `لا تظهر صور خلفيات الفصول على Kindle. في Kindle Previewer 4.0.5 اختفت اللوحة التي خلف افتتاحية الفصل وبقي النص سليمًا، لذلك يرى قرّاء Kindle هذه الفصول من دون لوحتها: {list}.`
+- **hi** हिन्दी: `अध्याय की पृष्ठभूमि वाली तस्वीरें Kindle पर नहीं दिखतीं। Kindle Previewer 4.0.5 में अध्याय की शुरुआत के पीछे की पेंटिंग गायब थी और शब्द ठीक थे, इसलिए Kindle के पाठक ये अध्याय बिना पेंटिंग के देखते हैं: {list}।`
+- **mr** मराठी: `प्रकरणांची पार्श्वभूमी चित्रे Kindle वर दिसत नाहीत. Kindle Previewer 4.0.5 मध्ये प्रकरणाच्या सुरुवातीमागचे चित्र गायब होते आणि मजकूर ठीक होता, म्हणून Kindle वाचकांना ही प्रकरणे चित्राशिवाय दिसतात: {list}.`
+- **ja** 日本語: `章の背景画像は Kindle では表示されません。Kindle Previewer 4.0.5 では、章の冒頭の後ろの絵が消え、本文は問題ありませんでした。そのため Kindle の読者には、次の章が絵なしで表示されます: {list}。`
+- **zh-Hans** 简体中文: `章节背景图片在 Kindle 上不显示。在 Kindle Previewer 4.0.5 中，章节开头后面的画消失了，文字正常，因此 Kindle 读者看到的这些章节没有画：{list}。`
+
+### `store.ebk.note.backdropsOut`
+
+- **en** (source, Claude's): Kindle doesn't show chapter backdrops (seen in Kindle Previewer 4.0.5), so Beuk leaves them out of the file for KDP: Kindle readers see those chapters without the painting. Your backdrops stay in the book and in the files for other stores.
+- **es** Español: `Kindle no muestra las imágenes de fondo de los capítulos (visto en Kindle Previewer 4.0.5), así que Beuk las deja fuera del archivo para KDP: los lectores de Kindle ven esos capítulos sin la pintura. Tus imágenes de fondo siguen en el libro y en los archivos para otras tiendas.`
+- **fr** Français: `Kindle n’affiche pas les images de fond des chapitres (constaté dans Kindle Previewer 4.0.5), donc Beuk les laisse de côté dans le fichier pour KDP : les lecteurs Kindle voient ces chapitres sans la peinture. Vos images de fond restent dans le livre et dans les fichiers pour les autres boutiques.`
+- **de** Deutsch: `Kindle zeigt Kapitel-Hintergrundbilder nicht an (beobachtet im Kindle Previewer 4.0.5), daher lässt Beuk sie in der Datei für KDP weg: Kindle-Leser sehen diese Kapitel ohne das Bild. Ihre Hintergrundbilder bleiben im Buch und in den Dateien für andere Shops.`
+- **it** Italiano: `Kindle non mostra le immagini di sfondo dei capitoli (osservato in Kindle Previewer 4.0.5), quindi Beuk le lascia fuori dal file per KDP: chi legge su Kindle vede quei capitoli senza il dipinto. Le tue immagini di sfondo restano nel libro e nei file per gli altri store.`
+- **pt** Português: `O Kindle não mostra as imagens de fundo dos capítulos (observado no Kindle Previewer 4.0.5), por isso o Beuk deixa-as de fora do ficheiro para a KDP: os leitores do Kindle veem esses capítulos sem a pintura. As suas imagens de fundo ficam no livro e nos ficheiros para as outras lojas.`
+- **nl** Nederlands: `Kindle toont geen achtergrondafbeeldingen van hoofdstukken (gezien in Kindle Previewer 4.0.5), dus laat Beuk ze weg uit het bestand voor KDP: Kindle-lezers zien die hoofdstukken zonder het schilderij. Uw achtergrondafbeeldingen blijven in het boek en in de bestanden voor andere winkels.`
+- **pl** Polski: `Kindle nie pokazuje obrazów tła rozdziałów (zaobserwowano w Kindle Previewer 4.0.5), więc Beuk pomija je w pliku dla KDP: czytelnicy na Kindle widzą te rozdziały bez obrazu. Twoje obrazy tła zostają w książce i w plikach dla innych sklepów.`
+- **ru** Русский: `Kindle не показывает фоновые изображения глав (замечено в Kindle Previewer 4.0.5), поэтому Beuk не включает их в файл для KDP: читатели Kindle видят эти главы без картины. Ваши фоновые изображения остаются в книге и в файлах для других магазинов.`
+- **tr** Türkçe: `Kindle bölüm arka plan resimlerini göstermez (Kindle Previewer 4.0.5'te görüldü), bu yüzden Beuk onları KDP dosyasının dışında bırakır: Kindle okurları bu bölümleri resim olmadan görür. Arka plan resimleriniz kitapta ve diğer mağazaların dosyalarında kalır.`
+- **ar** العربية: `لا يعرض Kindle صور خلفيات الفصول (لوحظ ذلك في Kindle Previewer 4.0.5)، لذا يستبعدها Beuk من ملف KDP: يرى قرّاء Kindle تلك الفصول من دون اللوحة. تبقى صور الخلفية في كتابك وفي ملفات المتاجر الأخرى.`
+- **hi** हिन्दी: `Kindle अध्याय की पृष्ठभूमि वाली तस्वीरें नहीं दिखाता (Kindle Previewer 4.0.5 में देखा गया), इसलिए Beuk उन्हें KDP वाली फ़ाइल से बाहर रखता है: Kindle के पाठक वे अध्याय बिना पेंटिंग के देखते हैं। आपकी पृष्ठभूमि वाली तस्वीरें किताब में और दूसरे स्टोर की फ़ाइलों में बनी रहती हैं।`
+- **mr** मराठी: `Kindle प्रकरणांची पार्श्वभूमी चित्रे दाखवत नाही (Kindle Previewer 4.0.5 मध्ये दिसले), म्हणून Beuk ती KDP साठीच्या फाइलमधून वगळते: Kindle वाचकांना ती प्रकरणे चित्राशिवाय दिसतात. तुमची पार्श्वभूमी चित्रे पुस्तकात आणि इतर स्टोअरच्या फाइलींमध्ये तशीच राहतात.`
+- **ja** 日本語: `Kindle は章の背景画像を表示しません（Kindle Previewer 4.0.5 で確認）。そのため Beuk は KDP 向けのファイルに背景画像を含めません。Kindle の読者には、それらの章が絵なしで表示されます。背景画像は本の中と、ほかのストア向けのファイルには残ります。`
+- **zh-Hans** 简体中文: `Kindle 不显示章节背景图片（在 Kindle Previewer 4.0.5 中观察到），因此 Beuk 在给 KDP 的文件中不放入它们：Kindle 读者看到的这些章节没有画。你的背景图片仍保留在书中，以及给其他书店的文件中。`
+
+### `preview.backdropKindle`
+
+- **en** (source, V's wording): Backdrop not shown on Kindle
+- **es** Español: `Imagen de fondo no mostrada en Kindle`
+- **fr** Français: `Image de fond non affichée sur Kindle`
+- **de** Deutsch: `Hintergrundbild auf Kindle nicht angezeigt`
+- **it** Italiano: `Immagine di sfondo non mostrata su Kindle`
+- **pt** Português: `Imagem de fundo não mostrada no Kindle`
+- **nl** Nederlands: `Achtergrondafbeelding niet getoond op Kindle`
+- **pl** Polski: `Obraz tła niewidoczny na Kindle`
+- **ru** Русский: `Фон не показывается на Kindle`
+- **tr** Türkçe: `Arka plan resmi Kindle'da gösterilmez`
+- **ar** العربية: `الخلفية لا تظهر على Kindle`
+- **hi** हिन्दी: `पृष्ठभूमि Kindle पर नहीं दिखती`
+- **mr** मराठी: `पार्श्वभूमी Kindle वर दिसत नाही`
+- **ja** 日本語: `背景画像は Kindle では表示されません`
+- **zh-Hans** 简体中文: `Kindle 上不显示背景图片`
+
+## 29. Every heavy task on the boat: its heading, its stages, its Cancel (29 keys, 2026-12-01)
 
 The overlay that greys the page while a heavy task runs (V, 2026-12-01: "yes, put them all on the boat"): the
 exports, a box set's Add a Book, and the jobs on Beuk's server (`studio/src/book/deskJob.ts` taskBusySeam,
@@ -11909,7 +12006,7 @@ exports, a box set's Add a Book, and the jobs on Beuk's server (`studio/src/book
 (`TASKBUSY_STRINGS`, English and the 12 packs beside it, right after the `BEUK:deskbusy strings` block) and, for Hindi
 and Marathi, the `BEUK:ui-hi-mr` block, after `deskbusy.draw`. **UNSIGNED. English is Claude's, for V to confirm in the
 PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
-translation service or API was called. Numbered 28: sections 1 to 27 are taken.
+translation service or API was called. Numbered 29: sections 1 to 28 are taken.
 
 - `taskbusy.stage.read` carries `{done}` and `{total}` (books read of the whole), not `{n}`: 1.0's rule picks a `Plural`
   twin for an `{n}` call. Hindi and Marathi put the total first, as `deskbusy.chapters` does.
