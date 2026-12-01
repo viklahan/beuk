@@ -3,18 +3,32 @@
 # The repo carries no playwright-core of its own: tools/page-selfchecks/run.mjs and studio/e2e/book.mjs import it from
 # PLAYWRIGHT_CORE (a package directory) and launch Chromium from CHROMIUM when that is set, else from Playwright's own
 # browser store. Here playwright-core is installed outside the checkout (it must never land in either package.json)
-# at the version the Legion's local runs use (1.61.1, checked 2026-12-01), and its own Chromium is
-# installed with the Linux libraries it needs (--with-deps: apt). CHROMIUM is left unset so the scripts launch
-# Playwright's matching build.
+# at the version the Legion's local runs use (1.61.1, checked 2026-12-01). CHROMIUM is left unset so the scripts
+# launch Playwright's matching build.
+#
+# No apt. The jobs that use this action run in Playwright's own image, mcr.microsoft.com/playwright:v1.61.1-resolute
+# (ci.yml), which already holds Chromium's system libraries and the browsers for 1.61.1 at PLAYWRIGHT_BROWSERS_PATH.
+# Before, `playwright install --with-deps` fetched ~22 MB of .deb files from Ubuntu's mirrors in every job, and the
+# mirrors timed out often enough to fail jobs before any test ran (runs 46659003336 and 46664457812), even with
+# Acquire::Retries=5 and three attempts. The image's version must equal `version` below: change both together.
 name: playwright-core + Chromium
-description: Installs playwright-core outside the repo, its Chromium and Chromium's Linux deps; exports PLAYWRIGHT_CORE.
+description: Installs playwright-core outside the repo and checks its Chromium in the Playwright image; exports PLAYWRIGHT_CORE.
 inputs:
   version:
-    description: playwright-core version
+    description: playwright-core version (the same as the mcr.microsoft.com/playwright image tag in ci.yml)
     default: '1.61.1'
 runs:
   using: composite
   steps:
+    - name: In Playwright's image?
+      shell: bash
+      run: |
+        if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
+          echo "::error::this action expects the job to run in mcr.microsoft.com/playwright:v${{ inputs.version }}-resolute (PLAYWRIGHT_BROWSERS_PATH is unset)"
+          exit 1
+        fi
+        echo "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH"; ls "$PLAYWRIGHT_BROWSERS_PATH"
+
     - name: Install playwright-core ${{ inputs.version }} outside the checkout
       shell: bash
       run: |
@@ -22,6 +36,22 @@ runs:
         mkdir -p "$dir"
         npm install --prefix "$dir" --no-save --no-package-lock --no-audit --no-fund "playwright-core@${{ inputs.version }}"
         echo "PLAYWRIGHT_CORE=$dir/node_modules/playwright-core" >> "$GITHUB_ENV"
-    - name: Install Chromium and its system libraries
+
+    # With the image's browsers matching, this downloads nothing; if they ever differ, it fetches the matching build from
+    # Playwright's CDN (not apt), in up to 3 attempts, 20 s then 40 s apart.
+    - name: Check Chromium (3 attempts)
       shell: bash
-      run: node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install --with-deps chromium
+      run: |
+        for attempt in 1 2 3; do
+          if node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install chromium; then
+            ls "$PLAYWRIGHT_BROWSERS_PATH"
+            exit 0
+          fi
+          if [ "$attempt" -lt 3 ]; then
+            wait=$((attempt * 20))
+            echo "::warning::browser check attempt $attempt of 3 failed; retrying in ${wait} s"
+            sleep "$wait"
+          fi
+        done
+        echo "::error::the browser could not be installed in 3 attempts; no test ran"
+        exit 1

@@ -83,14 +83,26 @@ jobs:
     name: page self-checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Playwright's own image: Chromium's system libraries and browsers for 1.61.1 are in it, so no apt (the Ubuntu
+    # mirrors failed jobs before any test ran). Tag checked in MCR's tag list (mcr.microsoft.com/v2/playwright/tags/list,
+    # 2026-12-01); it must equal the playwright-core version in .github/actions/browser. -resolute (Ubuntu 26.04) is the
+    # same release as ubuntu-latest's host. Its fonts are not the host's: it has no DejaVu, so the pages' sans
+    # (--ui: Karla, Inter, system-ui, ...) falls back to WenQuanYi Zen Hei here and to DejaVu Sans on the host, and a
+    # long chapter prints to 4 A4 pages here, 5 there (PR #108, the namedlinks investigation).
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
+      options: --ipc=host --init
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - uses: ./.github/actions/browser
-      # run.mjs serves client/ itself and needs nothing but playwright-core: no npm ci
-      - run: node tools/page-selfchecks/run.mjs --out "$RUNNER_TEMP/selfchecks.json"
+      # run.mjs serves client/ itself and needs nothing but playwright-core: no npm ci.
+      # --timing report: V's ruling 2026-12-01, "CI reports, Legion gates". The checks whose verdict holds a time
+      # budget tuned to the Legion (bible.editor.perf, insights.perf, perf.typing.longbook) print MEASURED with their
+      # times and budgets when everything else in them held, and count neither as a pass nor as a failure. Set here only.
+      - run: node tools/page-selfchecks/run.mjs --out "$RUNNER_TEMP/selfchecks.json" --timing report
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -131,6 +143,10 @@ jobs:
     needs: studio-build
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Playwright's image, as the self-checks job (no apt; see there)
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
+      options: --ipc=host --init
     strategy:
       fail-fast: false
       matrix:
@@ -209,16 +225,20 @@ jobs:
           name: client-next
           path: .
       - uses: ./.github/actions/browser
-      # lockcopy decrypts the locked DOCX through msoffcrypto-tool in studio/e2e/oracles/.venv (book.mjs LC_PY)
+      # lockcopy decrypts the locked DOCX through msoffcrypto-tool in studio/e2e/oracles/.venv (book.mjs LC_PY).
+      # In the Playwright container, setup-python's CPython had no working ssl module (pip: "the SSL module is not
+      # available", run 46673404842), so the venv comes from uv's standalone Python, which carries its own OpenSSL.
       - if: matrix.group == 'lockcopy'
-        uses: actions/setup-python@v7
+        uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: '3.12'
+          version: '0.13.7'
       - if: matrix.group == 'lockcopy'
         name: DOCX oracle venv
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
         run: |
-          python -m venv studio/e2e/oracles/.venv
-          studio/e2e/oracles/.venv/bin/python -m pip install --disable-pip-version-check --quiet msoffcrypto-tool==6.1.0
+          uv venv --python 3.12 studio/e2e/oracles/.venv
+          uv pip install --python studio/e2e/oracles/.venv/bin/python msoffcrypto-tool==6.1.0
           studio/e2e/oracles/.venv/bin/python studio/e2e/oracles/docx-decrypt.py --probe
       - name: book.mjs (E2E_ONLY=${{ matrix.group }})
         run: node studio/e2e/book.mjs
