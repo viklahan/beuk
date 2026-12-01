@@ -21,6 +21,7 @@ import { SceneBar } from '../pictures/SceneBar';
 import { SectionImages } from '../pictures/SectionImages';
 import { StarterBar } from './StarterBar';
 import { PoemStrip, usePoem } from './PoemMode';
+import { IndentRuler } from './IndentRuler';
 import { setEditorPoem } from './poem';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { noteWriting } from '../goals/goals';
@@ -147,6 +148,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       <WordBar sectionId={sectionMap ? sectionMap.get('id') : undefined} hidden={!showArea} />
       {ydoc && sectionMap && <StarterBar editor={editor} ydoc={ydoc} section={sectionMap} />}
       {ydoc && sectionMap && <GenEditor ydoc={ydoc} section={sectionMap} />}
+      {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
+      <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
       <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} ref={host} style={showArea ? undefined : { display: 'none' }} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>

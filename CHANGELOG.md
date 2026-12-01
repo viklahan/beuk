@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-11-30 — An indent ruler above the page
+
+- **Set the book's first-line indent on a ruler.** A thin ruler now runs above the writing page, across the text column, marked in ems of the page's type. Its marker stands at the book's first-line indent. Drag it, or focus it and use the arrow keys, and every paragraph in the book follows: it sets the indent for the whole book, never for one paragraph.
+- **Any depth, not only four.** The marker moves in quarter ems, from none to 4 em. Typography Studio's Indent Depth list shows a depth of your own as itself ("Custom: 1.75 em"), and the four choices there still work as before.
+- **The page shows the book's paragraphs.** In a book with indents, the writing page now indents its paragraphs and sets them close together, as the book does: none after a heading, a scene break or a quotation, and none on a chapter's first paragraph. In a book with spaced paragraphs, the page spaces them and the ruler's marker rests, with a note pointing to Typography Studio → Paragraph Rhythm.
+- **Keys and right-to-left.** Arrows move a quarter em, Page Up and Page Down a whole em, Home and End go to the ends. In a right-to-left book the ruler runs from the right and the left arrow deepens the indent. A screen reader hears the indent's value.
+- The ruler's new words are in English and drafted in the fourteen other languages, waiting to be signed off.
+
 ## 2026-11-30 — Your books move to the new way of keeping them, once
 
 - **Your books move to the new way of keeping them, once.** The first time you open a book after this update, Beuk copies it into the new form on this device and checks, word for word, that the copy is the same book. If it is not, nothing is changed and Beuk tells you. If the book is open in another tab running the older Beuk, Beuk asks you to reload that tab first.
