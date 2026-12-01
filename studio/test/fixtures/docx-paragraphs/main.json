@@ -21,10 +21,10 @@
     "runs": 28
   },
   "real/lantern-coast-book-one": {
-    "stripped": "fcc9e90d0b37ee42c27db7f51672843a632c916c3104d6f80bf27c0dfe265c1b",
+    "stripped": "1c00867ffd9fd6dbc2c7b2a110f8f41c6648a9c0a0fdd53ec5f2aad446182f9e",
     "whole": "dfdea7f1a91fb39c76cdeab9ba57e5a0c19cfde5597632617374935bd8c35820",
     "paragraphs": 143,
-    "texts": "f76e6b169a7ef7f665ec531251549f5bb78c951d9f81b95847de95ae36599e79",
+    "texts": "2f850b95538e1897c508f580cf849d13cb205d9a10bedc8d19222157dde6d972",
     "runs": 139
   },
   "real/lantern-coast-print": {
@@ -175,10 +175,10 @@
     "runs": 163
   },
   "containers": {
-    "stripped": "cf41210cd92d77ff04b9d92f10f4910ffae092a9e96704a8d51e8e89ad452d93",
+    "stripped": "5b688e630ec1353857eac4439fd81bd354a357c7dbc446bde95d0ac42b6f5f14",
     "whole": "f1d5b5f3cb801b6e084c373bb4b2993a62f17e2743096e52c66a613e1b64e8f5",
     "paragraphs": 157,
-    "texts": "164bfbf1b5b007f1f3780cae27d088d5c2b50b8f87802fbb5a26f1fd23729285",
+    "texts": "5c9d6ccef1c545ba5b3d580e074a90a8030888914d8788c0022a65f488312d7f",
     "runs": 157
   }
 }
