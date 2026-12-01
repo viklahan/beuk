@@ -1,5 +1,5 @@
 import type * as Y from 'yjs';
-import { exportBook } from '@book/editor/index.js';
+import { bodyEntries, exportBook } from '@book/editor/index.js';
 import { closureIfLoaded, closureT, exportEnv, importEnv, loadClosure, loadSample, pageEnv, structEnv, writeEnv, type Closure, type HistoryEntry, type State } from '../closure/index';
 import { desk } from '../environment/page';
 import { arriveForExport, loadSerialize, serializeIfLoaded } from '../export/state';
@@ -9,7 +9,7 @@ import { deskIsUntouchedSample, sampleArrival, sampleLoaded } from '../sample/sa
 import { carry, idsOk, writeBook } from '../structure/structure';
 import { styleSettle } from '../style/session';
 import { arrivingRefusal } from '../book/notArrived';
-import { allTextArrived } from '../book/store';
+import { allTextArrived, watchBook } from '../book/store';
 import markup from '../generated/import-markup.json';
 
 /* Step 5 wave 6 (inventory G1, G2): the import — 1.0's own code, on 1.0's state of the open book.
@@ -39,7 +39,65 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === 
 
 type Whole = { doc: Rec | null; sample?: boolean };
 /** `ydoc` null: no book on this device yet (the empty desk: 1.0's empty book, buildEmptyBook). */
-type Sess = { c: Closure; ydoc: Y.Doc | null; book: Rec; state: State & Rec; pre: Rec; whole: Whole | null; untouched: boolean };
+/** `pre`: the session's state as it began, each key's JSON (what clone(state) would hold, without the parse): read as
+ *  strings by the flush's check, parsed only when something changed (preState). */
+type Sess = { c: Closure; ydoc: Y.Doc | null; book: Rec; state: State & Rec; pre: PreJson; whole: Whole | null; untouched: boolean };
+
+/* PERF (2026-12-01, V: keep wave6's ~50 ms bar for a report event on Dumas; make the session around each click cheaper).
+   Measured on Dumas (80 sections, 1.3 MB): a session cost ~34 ms, all of it JSON work on the whole book — exportBook
+   ~14-18, arriveForExport ~5-6, the state's clone ~6, the flush's two stringifies of the sections ~7 — and every click
+   on the report (Close, Reopen) changed nothing. Two changes, each giving exactly what was there before:
+
+   1. exportBook's book is kept between sessions while nothing in the book changed: any transaction that changes the
+      spine or a chapter's body doc (watchBook: those attached now and later) lets it go, and so does any change in
+      which bodies are attached (checked on every use). exportBook reads nothing else (the pictures are the spine's
+      BLOBS). Each session gets its own structuredClone of it, as arriveForExport already clones the book it reads, so
+      nothing a session does to its book can reach the next one.
+   2. The state as the session began is kept as each key's JSON, not a parsed clone: the flush compares strings (one
+      stringify a key instead of two), and the clone (JSON.parse of the same text) is made only when something changed. */
+export type PreJson = { keys: string[]; json: Map<string, string> };
+type BookCache = { book: Rec | null; bodies: [string, Y.Doc][] };
+const bookCaches = new WeakMap<Y.Doc, BookCache>();
+const sameBodies = (a: [string, Y.Doc][], b: [string, Y.Doc][]): boolean => a.length === b.length && a.every(([k, d], i) => b[i]![0] === k && b[i]![1] === d);
+/** exportBook(ydoc), from the kept copy while the book has not changed (PERF 1). */
+export function exportBookKept(ydoc: Y.Doc): Rec {
+  let kept = bookCaches.get(ydoc);
+  if (!kept) {
+    const k: BookCache = { book: null, bodies: [] };
+    // the watch outlives no one: it is held by the spine's own listeners, as the WeakMap entry is by the spine
+    watchBook(ydoc, () => {
+      k.book = null;
+    });
+    bookCaches.set(ydoc, k);
+    kept = k;
+  }
+  const bodies = [...bodyEntries(ydoc)] as [string, Y.Doc][];
+  if (kept.book && sameBodies(kept.bodies, bodies)) return structuredClone(kept.book);
+  const book = exportBook(ydoc) as Rec;
+  kept.book = structuredClone(book);
+  kept.bodies = bodies;
+  return book;
+}
+/** The state's keys and each one's JSON (PERF 2): JSON.stringify(state) key by key, so the parsed whole is clone(state). */
+export function preOf(state: Rec): PreJson {
+  const keys: string[] = [];
+  const json = new Map<string, string>();
+  for (const k of Object.keys(state)) {
+    const j = JSON.stringify(state[k]);
+    if (j === undefined) continue; // as JSON.stringify(state) leaves out an undefined or function value
+    keys.push(k);
+    json.set(k, j);
+  }
+  return { keys, json };
+}
+/** What same(pre[k], v) answered against clone(state): the key's JSON (absent or null: "null") against v's. */
+export const preSame = (p: PreJson, k: string, v: unknown): boolean => (p.json.get(k) ?? 'null') === JSON.stringify(v ?? null);
+/** clone(state) as the session began: the same JSON, parsed (own data properties, as JSON.parse makes them). */
+export function preState(p: PreJson): Rec {
+  const out: Rec = {};
+  for (const k of p.keys) Object.defineProperty(out, k, { value: JSON.parse(p.json.get(k)!), writable: true, enumerable: true, configurable: true });
+  return out;
+}
 
 /** Where a whole book goes (ImportHost: the BookProvider's replaceWith), and where the page's toasts go. */
 export const importUi: {
@@ -69,7 +127,7 @@ export const importPending = (): Promise<void> | null => pending;
 
 /** 1.0's state of the open book for the import: applyBookDoc's lines (arriveForExport), History unpacked. */
 export function importStateOf(c: Closure, ydoc: Y.Doc): { book: Rec; state: State & Rec } {
-  const book = exportBook(ydoc) as Rec;
+  const book = exportBookKept(ydoc);
   const st = arriveForExport(c, book) as State & Rec;
   st.history = c.api.normalizeHistory(withStableIds(book.history), book.historyPool);
   return { book, state: st };
@@ -229,7 +287,7 @@ export function importBegin(): (() => void) | null {
   c.setState(state);
   const sampleWas = c.api.sampleState.loaded;
   c.api.sampleState.loaded = ydoc ? sampleLoaded(ydoc) : false;
-  sess = { c, ydoc, book, state, pre: clone(state) as Rec, whole: null, untouched };
+  sess = { c, ydoc, book, state, pre: preOf(state), whole: null, untouched };
   const rep = state.importReport as { undo?: { sample?: unknown } } | null;
   if (rep && rep.undo && rep.undo.sample && !c.sample) sampleAhead();
   depth = 1;
@@ -313,14 +371,15 @@ function importFlush(s: Sess, ser: (c: Closure) => Rec): void {
   }
   const st = s.state;
   const keys = ['sections', 'meta', 'images', 'importReport'];
-  if (keys.every((k) => same(s.pre[k], st[k]))) return;
+  if (keys.every((k) => preSame(s.pre, k, st[k]))) return;
   // only what 1.0's code changed, laid over the book as stored (structure.ts carry), in the keys an undo touches
-  const after = carry(c, s.book, s.pre, st as State, false);
+  const pre = preState(s.pre);
+  const after = carry(c, s.book, pre, st as State, false);
   const out: Rec = clone(s.book);
   for (const k of keys) {
-    if (same(s.pre[k], st[k])) continue;
+    if (same(pre[k], st[k])) continue;
     if (k === 'sections') out.sections = after.sections;
-    else if (k === 'meta') out.meta = patchInto(s.book.meta, s.pre.meta, st.meta);
+    else if (k === 'meta') out.meta = patchInto(s.book.meta, pre.meta, st.meta);
     else out[k] = clone(st[k] ?? null);
   }
   if (!s.ydoc || !idsOk(out.sections as unknown[])) return;
