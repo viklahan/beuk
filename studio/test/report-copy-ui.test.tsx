@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto';
 import { createRequire } from 'node:module';
+import { existsSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import en from '../src/generated/packs/en.json';
@@ -137,7 +139,14 @@ async function both(copyBtn: Element, saveBtn: Element): Promise<{ copied: strin
   await act(() => tick(5));
   sp.forEach((s) => s.mockRestore());
   expect(got.length, 'one file').toBe(1);
-  return { copied, saved: await got[0]!.blob.text(), name: got[0]!.name, type: got[0]!.blob.type };
+  const saved = await got[0]!.blob.text();
+  // RC_SAMPLES=<dir>: keep each report's text as a file there (the PR's samples); off, nothing is written
+  if (process.env.RC_SAMPLES) {
+    let to = path.join(process.env.RC_SAMPLES, got[0]!.name);
+    for (let n = 2; existsSync(to); n++) to = path.join(process.env.RC_SAMPLES, n + '-' + got[0]!.name);
+    writeFileSync(to, saved);
+  }
+  return { copied, saved, name: got[0]!.name, type: got[0]!.blob.type };
 }
 
 /** A control of the report, not a line of it: a button that is an action (the import card's chapters and pages, and a
@@ -303,6 +312,7 @@ describe('Copy report and Download report give the same full text (BEUK:reportco
     expect(toasts().some((x) => x.includes(t('rpt.copyRefused')))).toBe(true);
     expect(toasts()).not.toContain(t('rpt.copied'));
     expect(document.activeElement).toBe($('btnStoreText'));
+    delete (document as unknown as { execCommand?: unknown }).execCommand;
   });
 
   it('Arabic: the header in Arabic, the words in their logical order, no direction marks added', async () => {
