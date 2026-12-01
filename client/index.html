@@ -32723,7 +32723,9 @@
           /* A quote's attribution: its own line, ranged right, upright. */
           S + "blockquote p.attribution { margin: 0.35em 0 0 0; text-align: right; font-style: normal; font-size: 0.92em; hyphens: manual; -webkit-hyphens: manual; }",
           S + "blockquote.has-attribution { page-break-inside: avoid; break-inside: avoid; }",
-          S + "blockquote.chapter-epigraph { margin: 0.9em 2.2em 1.4em; font-style: italic; font-size: 0.94em; }",
+          /* BEUK:generators — a chapter epigraph the Workshop attached; only a book that has one carries the rule, so every
+             other book's stylesheet stays byte for byte what it was */
+          ...((state.sections || []).some((x) => x && x.epigraph && x.epigraph.text) ? [S + "blockquote.chapter-epigraph { margin: 0.9em 2.2em 1.4em; font-style: italic; font-size: 0.94em; }"] : []),
           /* Lists: hung markers, the items set flush, a breath above and below. */
           /* The marker hangs on the line's start side: logical padding, so a
              right-to-left book's markers stay inside the page (with physical

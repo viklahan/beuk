@@ -38,7 +38,7 @@ Reading a book that was already read changes nothing and fires no step except th
 
 ## Top-level keys
 
-38 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
+39 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
 
 | Key | Type | Optional | Default when missing | 1.0 |
 |---|---|---|---|---|
@@ -80,8 +80,9 @@ Reading a book that was already read changes nothing and fires no step except th
 | `audio` | object | no | normalized empty | CI:47267 |
 | `manuscript` | object | backfilled | normalized empty | CI:46710, CI:50319 |
 | `dictation` | `{lang, recent}` | no | `{lang: "", recent: []}` | CI:68706 |
+| `generated` | `{names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts?, bindings?}` | yes | absent | new in 2.0: the Workshop (see "Generators" below) |
 
-`serializeBook` writes 37 of these (all but `formatVersion`) until 1.0 starts writing the version.
+`serializeBook` writes 38 of these (all but `formatVersion`; `generated` only when the book has something in it) until 1.0 starts writing the version.
 
 Unknown top-level keys are kept as written, with warning `unknown-key`.
 
