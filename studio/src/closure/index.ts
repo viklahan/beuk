@@ -816,6 +816,19 @@ export type ClosureApi = {
   initStoreReady: () => void;
   storeRunServer: () => Promise<void>;
   storeRecheck: () => Promise<void>;
+  // store publishing checks, slice 1 (BEUK:ebookcheck): the eBook report (1.0's own)
+  EBOOK_RULES: Record<string, Record<string, unknown> & { id: string; name: string; preset: string; lines: (Record<string, unknown> & { id: string; test: string; sev: EbookSev })[] }>;
+  EBOOK_STORE_IDS: string[];
+  ebookAudit: (store: string) => EbookAudit;
+  ebookAuditFiles: (store: string, files: EpubFile[], ctx?: Record<string, unknown>) => EbookAudit;
+  ebookContext: (preset: string) => Record<string, unknown> & { plan: Record<string, unknown>[] };
+  ebookVerdict: (rows: Partial<EbookRow>[], kpOk: boolean) => { verdict: EbookAudit['verdict']; block: number; must: number };
+  ebookVerdictText: (a: EbookAudit) => string;
+  ebookSig: (files: EpubFile[]) => string;
+  ebookAttested: (a: EbookAudit) => EbookAudit;
+  ebookPngAlpha: (data: string) => { state: 'pending' | 'done' | 'failed'; any: boolean };
+  /** the page's pixel reader (an Image and a canvas): the seam a test without a canvas swaps */
+  EBOOK_PIXELS: { decode: (src: string, done: (px: { w: number; h: number; step: number; rows: (y: number, n: number) => ArrayLike<number> } | null) => void) => void };
   // locked review copy (task 4): 1.0's lock (BEUK:lockcopy), as 2.0 calls it — the stack's close empties the fields; the
   // e2e locks in the page with the two encryptors
   lockFieldsClear: (scope: 'docx' | 'ms' | 'pdf' | 'backup') => void;
@@ -911,6 +924,14 @@ export type ClosureApi = {
 export type StoreRules = Record<string, unknown> & { id: string; name: string; sources: string[]; inks: (Record<string, unknown> & { id: string })[]; bindings: Record<string, Record<string, unknown> & { trims: unknown[] }> };
 /** Wave 5d: one line of 1.0's store-ready report (storeAudit's row). */
 export type StoreRow = { id: string; required: boolean; status: 'pass' | 'fail' | 'warn' | 'nc'; name: string; evidence: string; fix: string; action: (Record<string, unknown> & { kind: string; label?: string }) | null };
+/** Store publishing checks (BEUK:ebookcheck): a severity word — will block / may get a warning / recommended / not stated. */
+export type EbookSev = 'block' | 'warn' | 'rec' | 'ns';
+/** One line of 1.0's eBook report: the rule ids it cites, each with the store's own sentence and page. */
+export type EbookRow = { id: string; test: string; sev: EbookSev; status: 'pass' | 'fail' | 'warn' | 'nc' | 'na'; decides?: boolean; confirm?: boolean; name: string; evidence: string; note: string; fix: string;
+  action: (Record<string, unknown> & { kind: string; label?: string }) | null; rules: { id: string; quote: string; url: string; label: string }[] };
+/** 1.0's ebookAuditFiles result. */
+export type EbookAudit = { store: string; rules: Record<string, unknown> & { id: string; name: string }; rows: EbookRow[]; kp: EbookRow | null; tell: { id: string; sev: EbookSev; text: string; rules: EbookRow['rules'] }[];
+  verdict: 'ready' | 'notReady' | 'checkBefore' | 'checkKp'; block: number; must: number; sig: string; file: string; at: Date };
 /** Wave 5d: 1.0's storeAudit result. */
 export type StoreAudit = { sc: { store: string; binding: string; ink: string; attestSpine: boolean }; rules: StoreRules; ink: string; facts: { trim: string; pages: number; measured: boolean; est: number };
   groups: { interior: StoreRow[]; cover: StoreRow[]; ebook: StoreRow[] }; verdict: 'ready' | 'notReady' | 'cantConfirm'; blocking: number; unrun: number; at: Date };

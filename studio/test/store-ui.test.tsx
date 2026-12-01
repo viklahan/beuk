@@ -277,4 +277,60 @@ describe('the store-ready check in the studio', { timeout: 120_000 }, () => {
     }
     expect((window as unknown as { __pw?: unknown }).__pw).toBeUndefined();
   });
+
+  it("store publishing checks, slice 1: the Print / eBook switch is 1.0's (initStoreReady); eBook draws the KDP card, its Kindle Previewer tick works from its own button, and Print comes back as it was; the book is unchanged", async () => {
+    const doc = LANTERN();
+    await studioWith(doc);
+    await openStore();
+    const printRows = rowsOf();
+    expect($('storeModePrint').getAttribute('aria-pressed')).toBe('true');
+    // an error inside a listener would only reach window's error event: hold it, to say what went wrong
+    const errs: string[] = [];
+    const onErr = (e: ErrorEvent) => errs.push(String((e.error as Error | undefined)?.stack || e.message));
+    window.addEventListener('error', onErr);
+    // the report itself, drawn in eBook mode in the export session, throws nothing
+    const direct = exportRun((cc) => {
+      try {
+        (cc.api.storeUi as Rec).mode = 'ebook';
+        cc.api.renderStoreReport();
+        if (document.querySelector('#storeReport [data-ebook-store="kdp"]')) return 'drawn';
+        const ui = cc.api.storeUi as Rec;
+        const box = $('storeReport'), html = box.innerHTML;
+        return 'not drawn: ' + JSON.stringify({ reports: document.querySelectorAll('[id="storeReport"]').length, len: html.length, card: html.indexOf('st-card'), store: html.indexOf('data-ebook-store'),
+          ids: (cc.api as unknown as Rec).EBOOK_STORE_IDS, last: Array.isArray(ui.lastEbook) ? (ui.lastEbook as Rec[]).map((x) => x.verdict) : String(ui.lastEbook),
+          sections: box.querySelectorAll('section').length, tail: html.slice(-300) });
+      } catch (e) {
+        return String((e as Error).stack);
+      } finally {
+        (cc.api.storeUi as Rec).mode = 'print';
+        cc.api.renderStoreReport();
+      }
+    });
+    expect(direct).toBe('drawn');
+    await click($('storeModeEbook'));
+    await waitFor(() => expect(document.querySelector('#storeReport [data-ebook-store="kdp"]'), 'errors: ' + errs.join(' | ') + '; mode: ' + String(exportRun((cc) => (cc.api.storeUi as Rec).mode))).not.toBeNull(), { timeout: 30_000 });
+    expect($('storeModeEbook').getAttribute('aria-pressed')).toBe('true');
+    expect($('modalStore').classList.contains('st-ebook')).toBe(true);
+    const verdict = () => $('storeVerdictEbook-kdp').getAttribute('data-verdict');
+    const a = exportRun((cc) => ((cc.api.storeUi as Rec).lastEbook as { verdict: string }[])[0]!)!;
+    expect(verdict()).toBe(a.verdict);
+    // before the Kindle Previewer tick the card never reads Ready, whatever the book's own lines say (not tied to what
+    // Beuk's Contents builder emits)
+    expect(['checkKp', 'checkBefore', 'notReady']).toContain(verdict());
+    expect(document.querySelector('#storeReport [data-st-id="previewer"]')!.getAttribute('data-st-status')).toBe('nc');
+    const tick = () => document.querySelector('#storeReport [data-st-id="previewer"] [data-st-act]') as HTMLElement;
+    expect(tick().textContent).toBe(t('store.ebk.kpAttest'));
+    await click(tick());
+    await waitFor(() => expect(document.querySelector('#storeReport [data-st-id="previewer"]')!.getAttribute('data-st-status')).toBe('pass'));
+    await click(tick());
+    await waitFor(() => expect(document.querySelector('#storeReport [data-st-id="previewer"]')!.getAttribute('data-st-status')).toBe('nc'));
+    // every icon the card names is drawn
+    expect(Array.from(document.querySelectorAll('#modalStore i[data-lucide]')).map((i) => i.getAttribute('data-lucide'))).toEqual([]);
+    await click($('storeModePrint'));
+    await waitFor(() => expect($('modalStore').classList.contains('st-ebook')).toBe(false));
+    expect(rowsOf()).toEqual(printRows);
+    window.removeEventListener('error', onErr);
+    expect(errs).toEqual([]);
+    expect(await backup()).toEqual(want(doc));
+  });
 });

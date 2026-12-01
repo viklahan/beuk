@@ -17,7 +17,7 @@
   {
    "path": "OEBPS/Styles/blitz.css",
    "binary": false,
-   "sha256": "76d82c97c3a5adbc33ec39a4ad3373adad8a8cb5cfcc7e91d4dab03392247c5d"
+   "sha256": "fdac3eed0a6206690ee68e15654e1ed9fa8489784e2c87c52710011a8a6397f9"
   },
   {
    "path": "OEBPS/Text/halftitle.xhtml",
@@ -37,7 +37,7 @@
   {
    "path": "OEBPS/Text/toc.xhtml",
    "binary": false,
-   "sha256": "f8784a87a43cb3263fbea5151d64038ae3e22666f5e69c9c98c446d4c25317a9"
+   "sha256": "36233a65808fa3fb42bdd0e8a51bd84160bd654c30e4b0622c032f841fda0116"
   },
   {
    "path": "OEBPS/Text/chapter_01.xhtml",
