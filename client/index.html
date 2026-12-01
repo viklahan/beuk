@@ -61890,7 +61890,7 @@
           return !hits.length ? ebookPass : { status: "fail", text: t("store.ebk.f.foundIn", { list: ebookWhere(hits) }) };
         },
         coverPage(P) {
-          const page = P.docs.find((d) => d.plan && d.plan.type === "cover");
+          const page = P.docs.find((d) => d.plan && d.plan.type === "cover" && !d.plan.plate);
           return !page ? ebookPass : { status: "fail", text: t("store.ebk.f.coverPage", { file: page.path.replace(/^OEBPS\//, "") }) };
         },
         layout(P) {
@@ -62337,7 +62337,7 @@
           if (squash(m.author) && dc("creator") !== squash(m.author)) off.push(t("store.ebk.f.matchOpf", { field: F("author"), file: dc("creator") || "—", book: squash(m.author) }));
           const isbn = String(m.isbn || "").replace(/[^0-9Xx]/g, "");
           if (isbn && dc("identifier").replace(/[^0-9Xx]/g, "").indexOf(isbn) === -1) off.push(t("store.ebk.f.matchOpf", { field: "ISBN", file: dc("identifier") || "—", book: String(m.isbn) }));
-          const tp = P.docs.find((d) => d.plan && d.plan.type === "titlepage" && d.doc);
+          const tp = P.docs.find((d) => d.plan && d.plan.type === "titlepage" && !d.plan.plate && d.doc); /* not the title page's plate, which ships as its own file ahead of it */
           if (tp) {
             const s = ebookTextOf(tp.doc.documentElement).toLowerCase();
             [["title", m.title], ["subtitle", m.subtitle], ["author", m.author]].forEach((x) => { if (squash(x[1]) && s.indexOf(squash(x[1]).toLowerCase()) === -1) off.push(t("store.ebk.f.matchTitlePage", { field: F(x[0]), book: squash(x[1]) })); });
