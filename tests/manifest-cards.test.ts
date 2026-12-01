@@ -56,9 +56,11 @@ const SCRIPT_FONTS = literal<Record<string, { family: string; langs: string[] }>
 type Trim = { w: number; h: number; avail?: Record<string, boolean> };
 type Range = { w: [number, number]; h: [number, number] };
 type Binding = { trims: Trim[]; custom?: Record<string, Range> };
-const { STORE_RULES, STORE_TRIM_TOL } = new Function(
-  `${slice('function storeIsTrim(d) {', '\n      }')}\n${slice('const STORE_TRIM_TOL', 'const STORE_IDS').replace(/const STORE_IDS$/, '')}\nreturn { STORE_RULES, STORE_TRIM_TOL };`,
-)() as { STORE_RULES: Record<'kdp' | 'ingramspark', { sources: string[]; inks: { id: string; spine?: number | null }[]; bindings: Record<'paperback' | 'hardcover', Binding> }>; STORE_TRIM_TOL: number };
+/* STORE_RULES.kdp.inks reads its spine factors from KDP_SPINE_IN (the print wrap's table, which the wrap's WRAP_PAPERS
+   reads too: fix/wrap-spine-factors). Both are lifted from the page here, never copied. */
+const { STORE_RULES, STORE_TRIM_TOL, WRAP_PAPERS } = new Function(
+  `${slice('const KDP_SPINE_IN = ', ';')}\n${slice('const WRAP_PAPERS = ', ';')}\n${slice('function storeIsTrim(d) {', '\n      }')}\n${slice('const STORE_TRIM_TOL', 'const STORE_IDS').replace(/const STORE_IDS$/, '')}\nreturn { STORE_RULES, STORE_TRIM_TOL, WRAP_PAPERS };`,
+)() as { WRAP_PAPERS: Record<string, number>; STORE_RULES: Record<'kdp' | 'ingramspark', { sources: string[]; inks: { id: string; spine?: number | null }[]; bindings: Record<'paperback' | 'hardcover', Binding> }>; STORE_TRIM_TOL: number };
 
 /** The codes detectLanguageInText (and its Arabic-script and Cyrillic helpers) can return. */
 const DETECTED = new Set(
@@ -219,6 +221,7 @@ test("manifest PRINT: your own size and KDP paperback's custom range are the cod
 test("the helm's spine lab uses KDP's own per-page factors, the ones Store-ready? cites", () => {
   const ink = (id: string) => STORE_RULES.kdp.inks.find((i) => i.id === id)!.spine!;
   const [white, cream] = [ink('bw_white'), ink('bw_cream')];
+  assert.deepEqual([WRAP_PAPERS.white, WRAP_PAPERS.cream], [white, cream], "the studio's wrap computes with the factors the lab shows");
   assert.ok(STORE_RULES.kdp.sources.includes('https://kdp.amazon.com/en_US/help/topic/G201953020'), 'the factors are cited');
   assert.ok(html.includes(`var FACTOR = {white:${white}, cream:${cream}};`), 'the lab computes with them');
   assert.ok(html.includes(`on KDP's own factors: White ${white}″, Cream ${cream}″ per page.`), 'the lab says them');
