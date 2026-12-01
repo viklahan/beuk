@@ -18,7 +18,7 @@ const read = (...p: string[]) => readFileSync(path.join(root, ...p), 'utf8');
 
 /** EPUBCheck's own message bundle (Java .properties, UTF-8), by id. */
 function epubcheckBundle(): Map<string, string> {
-  const text = read('tests', 'fixtures', 'epubcheck', 'MessageBundle-5.2.1.properties');
+  const text = read('tests', 'fixtures', 'epubcheck', 'MessageBundle-5.4.0.properties');
   const map = new Map<string, string>();
   let pending = '';
   for (const raw of text.split('\n')) {
@@ -65,15 +65,15 @@ test('help content: every error entry names a guide that exists, and the diction
   assert.equal(new Set(c.errors.map((e) => e.code)).size, c.errors.length);
 });
 
-test('error dictionary: every EPUBCheck code exists in the bundled EPUBCheck 5.2.1 bundle, and every EPUBCheck line is its message text', () => {
+test('error dictionary: every EPUBCheck code exists in the bundled EPUBCheck 5.4.0 bundle, and every EPUBCheck line is its message text', () => {
   const bundle = epubcheckBundle();
-  assert.equal(bundle.size, 264, 'the whole bundle parsed (264 messages in 5.2.1)');
+  assert.equal(bundle.size, 280, 'the whole bundle parsed (280 messages in 5.4.0; 264 in 5.2.1)');
   const c = loadHelpContent();
   let codes = 0;
   let lines = 0;
   for (const e of c.errors) {
     for (const id of e.maps.epubcheck) {
-      assert.ok(bundle.has(bundleKey(id)), `${e.code}: ${id} is not an EPUBCheck 5.2.1 message id`);
+      assert.ok(bundle.has(bundleKey(id)), `${e.code}: ${id} is not an EPUBCheck 5.4.0 message id`);
       codes++;
     }
     for (const s of e.says.filter((x) => x.from === 'epubcheck')) {
@@ -247,6 +247,13 @@ const CORRECTED_2026_11_24: [string, string, string][] = [
   ["epub-error-decoder", "save the EPUB to Your Archive in the Export dialog, and choose Run EPUBCheck beside it.", "save the EPUB to Your Archive (under Archive and sharing in the Export dialog), and choose Run EPUBCheck beside it."],
 ];
 
+// 2026-11-30 (BEUK:manifest-cards): the typeface count, read from the studio's lists (BODY_FONTS, HEAD_FONTS before
+// the display faces join it, SANS_FONTS): twenty text faces, sixteen serifs and four sans, not "seventeen book serifs
+// plus a clean sans". A correction, not an addition. Applied after the lists above.
+const CORRECTED_2026_11_30: [string, string, string][] = [
+  ["typeset-a-chapter", "The library holds seventeen book serifs (EB Garamond, Libre Baskerville, Cormorant Garamond, Spectral, and friends) plus a clean sans for nonfiction.", "The library holds twenty text faces: sixteen book serifs (EB Garamond, Libre Baskerville, Cormorant Garamond, Spectral, and friends) and four sans (Inter, Source Sans 3, Montserrat and Oswald). Seventeen are offered for body text and seventeen for headings: Literata, Gentium Book Plus and Source Serif 4 are body faces only; Cinzel, Montserrat and Oswald are heading faces only."],
+];
+
 test('migrated guides keep their copy verbatim (rendered text vs the pre-H1 pages), with the two edits the spec asks for and the 2026-10-26 additions', async () => {
   const db = await createTestDb();
   const server = await startTestServer(db);
@@ -281,7 +288,7 @@ test('migrated guides keep their copy verbatim (rendered text vs the pre-H1 page
       }
       // 2026-10-26: the features added since H1 (removing a picture, the preview keeping its place,
       // the title read from the manuscript, Split at cursor, the Cover Maker), each added in place.
-      for (const [s, from, to] of [...ADDED_2026_10_26, ...ADDED_2026_10_29, ...ADDED_2026_10_30, ...ADDED_2026_10_31, ...ADDED_2026_11_15, ...ADDED_2026_11_20, ...CORRECTED_2026_11_22, ...CORRECTED_2026_11_24, ...ADDED_2026_11_24_POEM]) if (s === slug) {
+      for (const [s, from, to] of [...ADDED_2026_10_26, ...ADDED_2026_10_29, ...ADDED_2026_10_30, ...ADDED_2026_10_31, ...ADDED_2026_11_15, ...ADDED_2026_11_20, ...CORRECTED_2026_11_22, ...CORRECTED_2026_11_24, ...ADDED_2026_11_24_POEM, ...CORRECTED_2026_11_30]) if (s === slug) {
         assert.ok(expected.includes(from), `${slug}: the addition's anchor is in the fixture`);
         expected = expected.replace(from, to);
       }
