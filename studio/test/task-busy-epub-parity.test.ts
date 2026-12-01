@@ -35,6 +35,9 @@ type Api = {
   boxSetFilesMade: (id: string | undefined, job: unknown) => Promise<EpubFile[]>;
   bookDocToVolume: (book: Rec, name: string) => Rec;
   buildDocxBlob: (job?: unknown) => Promise<Blob>;
+  acxBuildPlan: () => Rec;
+  acxZipEntries: (plan: Rec) => unknown[];
+  acxZipEntriesMade: (plan: Rec, job: unknown) => Promise<unknown[]>;
   PLATFORM_PRESETS: { id: string }[];
 };
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -150,6 +153,43 @@ describe('a task’s EPUB build, given back to the page between its pages, is ep
         exportRun((cc) => void (p = (cc.api as unknown as Api).buildDocxBlob({})));
         const made = await entries(await p!);
         expect(made, f.name).toEqual(direct);
+        compared++;
+        y.destroy();
+      }
+    } finally {
+      Date.now = realNow;
+    }
+    expect(compared).toBeGreaterThan(10);
+    expect(yields, 'the page was given back').toBeGreaterThan(50);
+  }, 600_000);
+
+  it('the audio script: its entries made a script at a time are the ones made at once, on every fixture', async () => {
+    let yields = 0;
+    (window as unknown as Rec).beukTaskBusy = { yield: () => new Promise<void>((r) => setTimeout(() => { yields++; r(); }, 0)) };
+    const realNow = Date.now;
+    let skew = 0;
+    Date.now = () => realNow() + (skew += 50);
+    let compared = 0;
+    try {
+      for (const f of fixtures('all')) {
+        if (!Array.isArray(f.book.sections)) continue;
+        const y = new Y.Doc();
+        importBook(structuredClone(f.book), y);
+        desk.ydoc = y;
+        exportReset();
+        let direct = '';
+        let p: Promise<unknown[]> | undefined;
+        exportRun((cc) => {
+          const api = cc.api as unknown as Api;
+          direct = JSON.stringify(api.acxZipEntries(api.acxBuildPlan()));
+        });
+        exportRun((cc) => {
+          const api = cc.api as unknown as Api;
+          p = api.acxZipEntriesMade(api.acxBuildPlan(), {});
+        });
+        const made = JSON.stringify(await p!);
+        expect(made.length, f.name).toBeGreaterThan(100);
+        expect(made === direct, f.name).toBe(true);
         compared++;
         y.destroy();
       }

@@ -60002,25 +60002,45 @@
           notes: w.n + " footnote(s) appear as narrator-decision notes." })[w.key] || w.key;
       }
       /* The zip's file list, synchronous: [{ path, text } | { path, docx }]. */
+      /* BEUK:taskbusy — the scripts in steps: one script file (its .docx and/or .txt), then the rest (the pronunciation
+         guide, the sample, the summary). acxZipEntries runs them at once, as it always made the entries; acxZipEntriesMade
+         runs the same steps a slice at a time, giving the page back between scripts (taskBusySlicer). Same steps, same bytes. */
       function acxZipEntries(plan) {
+        const run = acxZipEntriesRun(plan);
+        plan.files.forEach(run.file);
+        return run.end();
+      }
+      async function acxZipEntriesMade(plan, job) {
+        const run = acxZipEntriesRun(plan);
+        const slice = taskBusySlicer(job);
+        for (const f of plan.files) {
+          run.file(f);
+          await slice();
+        }
+        return run.end();
+      }
+      function acxZipEntriesRun(plan) {
         const fmt = state.audio.format;
         const out = [];
         /* the package skeleton once; only word/document.xml differs per script */
         const tpl = fmt !== "txt" ? buildDocxFiles(DOCX_PLAIN_LOOK).map((f) => (f.path === "word/document.xml" ? { path: f.path, content: "" } : f)) : null; /* BEUK:wordparas — a script keeps Word's plain look */
-        plan.files.forEach((f) => {
+        const file = (f) => {
           if (fmt !== "txt") out.push({ path: "DOCX/" + f.name + ".docx", docx: acxDocxFiles(f.lines, tpl) });
           if (fmt !== "docx") out.push({ path: "TXT/" + f.name + ".txt", text: acxFileTxt(f) });
-        });
-        const pron = acxPronLines(plan);
-        if (fmt !== "txt") out.push({ path: "Pronunciation Guide.docx", docx: acxDocxFiles(pron, tpl) });
-        if (fmt !== "docx") out.push({ path: "Pronunciation Guide.txt", text: pron.map(acxLineTxt).join("\n\n") + "\n" });
-        if (plan.sample) out.push({ path: "Retail Sample - suggestion.txt", text: "[RETAIL SAMPLE SUGGESTION — from the opening of " + plan.sample.file + ", " + plan.sample.words + " words" + (plan.sample.minutes == null ? "" : " ≈ " + acxRound(plan.sample.minutes, 1) + " min") + ". ACX: 5 minutes or less, the first five minutes of the audiobook, no explicit material (not checked).]\n\n" + plan.sample.text + "\n" });
-        out.push({ path: "Audio Script Summary.txt", text: acxSummaryTxt(plan) });
-        return out;
+        };
+        const end = () => {
+          const pron = acxPronLines(plan);
+          if (fmt !== "txt") out.push({ path: "Pronunciation Guide.docx", docx: acxDocxFiles(pron, tpl) });
+          if (fmt !== "docx") out.push({ path: "Pronunciation Guide.txt", text: pron.map(acxLineTxt).join("\n\n") + "\n" });
+          if (plan.sample) out.push({ path: "Retail Sample - suggestion.txt", text: "[RETAIL SAMPLE SUGGESTION — from the opening of " + plan.sample.file + ", " + plan.sample.words + " words" + (plan.sample.minutes == null ? "" : " ≈ " + acxRound(plan.sample.minutes, 1) + " min") + ". ACX: 5 minutes or less, the first five minutes of the audiobook, no explicit material (not checked).]\n\n" + plan.sample.text + "\n" });
+          out.push({ path: "Audio Script Summary.txt", text: acxSummaryTxt(plan) });
+          return out;
+        };
+        return { file: file, end: end };
       }
-      async function acxBuildZipBlob(plan) {
+      async function acxBuildZipBlob(plan, job) {
         const zip = new JSZip();
-        const entries = acxZipEntries(plan || acxBuildPlan());
+        const entries = job ? await acxZipEntriesMade(plan || acxBuildPlan(), job) : acxZipEntries(plan || acxBuildPlan()); /* BEUK:taskbusy */
         for (const e of entries) {
           if (e.text != null) { zip.file(e.path, e.text); continue; }
           const inner = new JSZip();
@@ -60031,15 +60051,18 @@
       }
       async function acxDownload() {
         if (!window.JSZip) { toast(t("toast.jszipLoading"), "loader"); return; }
-        const plan = acxBuildPlan();
-        if (!plan.narrated) { toast(t("acx.empty"), "alert-triangle"); return; }
         const btn = $("btnAcxDownload");
         const job = taskBusyBegin("acx", state.meta.title || t("misc.untitledBook")); /* BEUK:taskbusy */
         if (!job) return;
         if (btn) { btn.disabled = true; btn.textContent = t("acx.building"); }
         try {
           await taskBusyStage(job, "build");
-          const blob = await acxBuildZipBlob(plan);
+          /* BEUK:taskbusy — the plan (every section read for the narrator) is made once the boat is on screen: on a long
+             book it holds the page for a while (The Three Musketeers: the plan and the scripts were one 0.6 s task) */
+          const plan = acxBuildPlan();
+          if (!plan.narrated) { toast(t("acx.empty"), "alert-triangle"); return; }
+          await taskBusyYield(job);
+          const blob = await acxBuildZipBlob(plan, job);
           taskBusyStep(job, "save"); /* a cancelled build stops here: nothing is downloaded */
           downloadBlob(blob, slug(state.meta.title || "book") + "-audio-script.zip");
           toast(t("acx.done", { n: plan.files.length }), "headphones");

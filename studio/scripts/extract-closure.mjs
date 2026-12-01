@@ -203,7 +203,7 @@ export const EXTRA_ROOTS = [
   'bookWord', 'boxSetVolumesAll', 'boxSetPlan', 'renderBoxSetEntry', 'boxSetTitle', 'boxSetFilename', 'boxSetFiles', 'boxSetFilesMade', 'buildBoxSetEpub', 'renderBoxSetList',
   'bookDocToVolume', 'boxSetVolumeMeta', 'boxSetNameTitle', 'localParseBackup',
   'msPlan', 'msRoundWords', 'msDocumentXml', 'msHeaderXml', 'msStylesXml', 'msFiles', 'msBlob', 'msFilename', 'msDownload', 'msSummaryHtml', 'msRender', 'msOpen', 'msInit',
-  'acxBuildPlan', 'acxDetectCandidates', 'acxGuideRows', 'acxSetPron', 'acxZipEntries', 'acxBuildZipBlob', 'acxDownload', 'acxSummaryTxt', 'acxFileTxt', 'acxDocxFiles',
+  'acxBuildPlan', 'acxDetectCandidates', 'acxGuideRows', 'acxSetPron', 'acxZipEntries', 'acxZipEntriesMade', 'acxBuildZipBlob', 'acxDownload', 'acxSummaryTxt', 'acxFileTxt', 'acxDocxFiles',
   'acxRender', 'acxOpen', 'acxInit', 'acxListen',
   // wave 5d (F10): the store-ready check, 1.0's own — the per-store rules (STORE_RULES, cited data), the audit (storeAudit:
   // its facts, rows, verdict and actions, storeServerReason / storeServerFix, storeFootnoteFallbacks), the report surface
