@@ -10,6 +10,7 @@ import { desk } from '../src/environment/page';
 import { exportReset, exportRun } from '../src/export/state';
 import { styleRelease } from '../src/style/session';
 import { fixtures } from './fixtures';
+import pinnedQuotes from './fixtures/kdp-ebook-quotes.json';
 
 /* Store publishing checks, slice 1 (client/index.html BEUK:ebookcheck): the KDP eBook report, 1.0's own code run through
    the export closure. Every check gets a passing and a failing package or book detail and must give the right line and
@@ -120,6 +121,18 @@ describe('the KDP eBook rules are cited data on shared checks', () => {
     const NEW = [1, 6, 7, 8, 9, 10, 13, 17, 18, 19, 20, 21, 22, 30, 31, 33, 34, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 49, 51, 54, 57, 58, 61, 66, 67, 68, 71, 73, 75, 76,
       77, 78, 79, 80, 81, 84, 85, 86, 87, 89, 90, 92, 93, 94, 96, 97, 98, 99];
     expect(NEW.map((n) => 'kdp-e-' + String(n).padStart(2, '0')).filter((id) => !cited.has(id))).toEqual([]);
+  });
+
+  it("every quote a writer sees is pinned, word for word, to its rule id and place (each checked against the store's own page or PDF)", () => {
+    const R = c.api.EBOOK_RULES.kdp! as unknown as { lines: { id: string; rules: Rec[] }[]; tell: { id: string; rules: Rec[] }[]; previewer: { rules: Rec[] } };
+    const shown: { where: string; id: string; src: string; quote: string }[] = [];
+    const add = (where: string, q: Rec) => shown.push({ where, id: q.id as string, src: (q.src as string) + (q.at ? ' ' + (q.at as string) : ''), quote: q.quote as string });
+    R.lines.forEach((L) => L.rules.forEach((q) => add('line ' + L.id, q)));
+    R.tell.forEach((x) => x.rules.forEach((q) => add('tell ' + x.id, q)));
+    R.previewer.rules.forEach((q) => add('previewer', q));
+    expect(shown).toEqual(pinnedQuotes.quotes);
+    // no stitched sentences: a quote is one run of the store's words (a cut-short one ends " …", and only there)
+    for (const q of shown) expect(q.quote.slice(0, -2), q.where + ' ' + q.id).not.toContain('…');
   });
 });
 
