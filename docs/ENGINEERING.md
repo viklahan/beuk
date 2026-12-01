@@ -4284,6 +4284,43 @@ on the page is the nonce'd helper); the per-IP and per-share comment
 limits; and the owner's email absent from every public page and the
 public comment API.
 
+### CI on GitHub (Linux)
+
+`.github/workflows/ci.yml` runs the gates on GitHub-hosted `ubuntu-latest`
+runners (standard runners only; larger runners are billed even on a public
+repo) on every pull request, on every push to `main`, and by hand
+(workflow_dispatch). The jobs run in parallel:
+
+- **server tests**: `npm ci`, then plain `npm test` (node's default
+  concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
+  cap).
+- **studio suite**: `npm ci` at the root (studio tests import server code),
+  `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
+  (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
+  set, so a missing oracle is a red, not a condition-skip.
+- **page self-checks**: `node tools/page-selfchecks/run.mjs` with
+  playwright-core 1.61.1 installed outside the checkout
+  (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and
+  Playwright's own Chromium with its Linux libraries. It passes only when
+  the result is exactly `known-not-passing.json`; that ledger was written
+  from Windows runs, so a Linux difference shows up as a red to explain,
+  never as a ledger entry added for green.
+- **e2e**: `studio/e2e/book.mjs`, one job per group (`E2E_ONLY=<group>`),
+  all against one production build of the studio (the `studio-build` job,
+  passed on as an artifact). `noEditGate` and `wave6` are left out of the
+  matrix because they are red on `main` (the workflow says why and where
+  each is tracked); put each back when it is green. `lockcopy` gets the
+  DOCX oracle venv; its lock-off comparison still reports NOT RUN without
+  `LOCKCOPY_BASE`. `studio/e2e/shell.mjs` is not in CI.
+
+No secret is used: the suites run on controlled fakes and CI logs are
+public. A newer push to the same ref cancels the run it supersedes.
+
+The Legion's queue stays for local work (a branch before it is pushed, a
+re-run alone, a real-tool check). The Linux baseline in CLAUDE.md
+(2026-11-17) is stale; re-establish it from the first green CI run on
+`main` (its job summary lines), not from memory.
+
 ## Deploy to Hetzner (outline)
 
 **Step-by-step launch list:** `docs/launch-checklist.md` (server size,
