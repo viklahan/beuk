@@ -85,9 +85,11 @@ jobs:
     timeout-minutes: 20
     # Playwright's own image: Chromium's system libraries and browsers for 1.61.1 are in it, so no apt (the Ubuntu
     # mirrors failed jobs before any test ran). Tag checked in MCR's tag list (mcr.microsoft.com/v2/playwright/tags/list,
-    # 2026-12-01); it must equal the playwright-core version in .github/actions/browser.
+    # 2026-12-01); it must equal the playwright-core version in .github/actions/browser. -resolute (Ubuntu 26.04), the
+    # same release as ubuntu-latest's host, so the fonts and libraries are the ones these gates ran on before; in the
+    # -noble image (run 46673404842) e2e namedlinks' printed watermark check went red, which it was not on the host.
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
       options: --ipc=host --init
     steps:
       - uses: actions/checkout@v7
@@ -142,7 +144,7 @@ jobs:
     timeout-minutes: 40
     # Playwright's image, as the self-checks job (no apt; see there)
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
       options: --ipc=host --init
     strategy:
       fail-fast: false
@@ -218,16 +220,20 @@ jobs:
           name: client-next
           path: .
       - uses: ./.github/actions/browser
-      # lockcopy decrypts the locked DOCX through msoffcrypto-tool in studio/e2e/oracles/.venv (book.mjs LC_PY)
+      # lockcopy decrypts the locked DOCX through msoffcrypto-tool in studio/e2e/oracles/.venv (book.mjs LC_PY).
+      # In the Playwright container, setup-python's CPython had no working ssl module (pip: "the SSL module is not
+      # available", run 46673404842), so the venv comes from uv's standalone Python, which carries its own OpenSSL.
       - if: matrix.group == 'lockcopy'
-        uses: actions/setup-python@v7
+        uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: '3.12'
+          version: '0.13.7'
       - if: matrix.group == 'lockcopy'
         name: DOCX oracle venv
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
         run: |
-          python -m venv studio/e2e/oracles/.venv
-          studio/e2e/oracles/.venv/bin/python -m pip install --disable-pip-version-check --quiet msoffcrypto-tool==6.1.0
+          uv venv --python 3.12 studio/e2e/oracles/.venv
+          uv pip install --python studio/e2e/oracles/.venv/bin/python msoffcrypto-tool==6.1.0
           studio/e2e/oracles/.venv/bin/python studio/e2e/oracles/docx-decrypt.py --probe
       - name: book.mjs (E2E_ONLY=${{ matrix.group }})
         run: node studio/e2e/book.mjs

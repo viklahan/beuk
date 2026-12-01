@@ -4307,11 +4307,14 @@ repo) on every pull request, on every push to `main`, and by hand
   from Windows runs, so a Linux difference shows up as a red to explain,
   never as a ledger entry added for green.
   This job and the e2e jobs run in Playwright's own image,
-  `mcr.microsoft.com/playwright:v1.61.1-noble`, which holds Chromium's
+  `mcr.microsoft.com/playwright:v1.61.1-resolute`, which holds Chromium's
   system libraries and the 1.61.1 browsers. So no job runs apt: the
   Ubuntu mirrors had failed jobs before any test ran, even with apt
   retries. The image tag must equal the playwright-core version in
-  `.github/actions/browser`; change both together.
+  `.github/actions/browser`; change both together. The image is the
+  `-resolute` (Ubuntu 26.04) one, the same release as the runner host, so
+  the fonts the print and pixel checks see are the ones these gates were
+  first run with.
   The job passes `--timing report` (V, 2026-12-01: "CI reports, the
   Legion gates"). Three checks hold a time budget tuned to the Legion:
   `bible.editor.perf`, `insights.perf` and `perf.typing.longbook`. Each
@@ -4331,7 +4334,9 @@ repo) on every pull request, on every push to `main`, and by hand
   shows `#genEditor` (1.0's syncEditor, studio task 4). `choose()` now
   waits for the section's editor to be mounted and for it or
   `#genEditor` to be shown. `lockcopy` gets the DOCX oracle
-  venv; its lock-off comparison still reports NOT RUN without
+  venv. It is built with uv's standalone Python, because setup-python's
+  Python had no working ssl module inside the Playwright container. Its
+  lock-off comparison still reports NOT RUN without
   `LOCKCOPY_BASE`. `studio/e2e/shell.mjs` is not in CI.
 - **Typing latency: CI reports, the Legion gates** (V, 2026-12-01). The
   e2e matrix sets `BEUK_E2E_P95=report`, and only the matrix sets it.

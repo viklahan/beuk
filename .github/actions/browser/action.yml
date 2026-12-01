@@ -6,7 +6,7 @@
 # at the version the Legion's local runs use (1.61.1, checked 2026-12-01). CHROMIUM is left unset so the scripts
 # launch Playwright's matching build.
 #
-# No apt. The jobs that use this action run in Playwright's own image, mcr.microsoft.com/playwright:v1.61.1-noble
+# No apt. The jobs that use this action run in Playwright's own image, mcr.microsoft.com/playwright:v1.61.1-resolute
 # (ci.yml), which already holds Chromium's system libraries and the browsers for 1.61.1 at PLAYWRIGHT_BROWSERS_PATH.
 # Before, `playwright install --with-deps` fetched ~22 MB of .deb files from Ubuntu's mirrors in every job, and the
 # mirrors timed out often enough to fail jobs before any test ran (runs 46659003336 and 46664457812), even with
@@ -24,7 +24,7 @@ runs:
       shell: bash
       run: |
         if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
-          echo "::error::this action expects the job to run in mcr.microsoft.com/playwright:v${{ inputs.version }}-noble (PLAYWRIGHT_BROWSERS_PATH is unset)"
+          echo "::error::this action expects the job to run in mcr.microsoft.com/playwright:v${{ inputs.version }}-resolute (PLAYWRIGHT_BROWSERS_PATH is unset)"
           exit 1
         fi
         echo "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH"; ls "$PLAYWRIGHT_BROWSERS_PATH"
