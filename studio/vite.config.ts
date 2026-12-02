@@ -187,6 +187,9 @@ export default defineConfig({
   server: { fs: { allow: [here('.'), here('../src/book')] } },
   test: {
     globalSetup: ['test/global-setup.ts'],
+    /* a timer 1.0's closures leave pending must fire before the file's page is torn down (see the file) */
+    setupFiles: ['test/setup/timer-guard.ts'],
+    runner: 'test/setup/guard-runner.ts',
     /* Tests import src/book/studio/closure.ts (1.0's t() beside ours, the
        extraction's failures). Its `typescript` import resolves from the
        repo root, which the studio does not install: use the studio's. */
