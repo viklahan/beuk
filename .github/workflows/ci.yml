@@ -48,6 +48,23 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # docs/engine-extraction-plan.md, step 0: every real test book's EPUB, for every export platform, built by the server
+  # and held file by file to tools/golden/epub-golden.json. Moving engine code out of client/index.html must keep it
+  # identical; a deliberate export change re-records it in its own commit (`npx tsx tools/golden/epub-golden.mts --write`).
+  golden:
+    name: golden exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx tsx tools/golden/epub-golden.mts
+
   studio:
     name: studio suite
     runs-on: ubuntu-latest
@@ -126,6 +143,11 @@ jobs:
       # budget tuned to the Legion (bible.editor.perf, insights.perf, perf.typing.longbook) print MEASURED with their
       # times and budgets when everything else in them held, and count neither as a pass nor as a failure. Set here only.
       - run: node tools/page-selfchecks/run.mjs --out "$RUNNER_TEMP/selfchecks.json" --timing report
+      # docs/engine-extraction-plan.md, step 0, the page's half: every real test book's Word parts, print HTML,
+      # standalone HTML and Markdown, as the page's engine builds them, held to tools/golden/page-golden.json.
+      # It hashes text, not pixels, so this image's fonts don't enter it. Runs even when the self-checks are red.
+      - if: always()
+        run: node tools/golden/page-golden.mjs
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
