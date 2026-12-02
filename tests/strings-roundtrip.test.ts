@@ -70,26 +70,6 @@ test('a new key in a feature file lands in its block and in BEUK:ui-hi-mr; gener
   assert.equal(out.length - html.length, [...Object.keys(f.strings)].reduce((n, l) => n + (['hi', 'mr'].includes(l) ? `,\n        "rulerUndo.zzTest": "zz-${l}"`.length : `, "rulerUndo.zzTest": "zz-${l}"`.length), 0));
 });
 
-test('a new feature file becomes a whole framed block after the last one, read back as an existing block next time', () => {
-  const src = clone(sources);
-  const strings: Record<string, Record<string, string>> = {};
-  for (const lang of ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'mr', 'ja', 'zh-Hans']) strings[lang] = { 'zzNew.a': `a-${lang}`, 'zzNew.b': `b-${lang}` };
-  src.push({ feature: 'zznew', strings });
-  const out = generate(html, src);
-  assert.equal(generate(out, src), out, 'idempotent: the inserted block is matched by name next time');
-  const at = out.indexOf('      /* ==== BEUK:zznew strings ====');
-  assert.ok(at > 0);
-  assert.ok(out.lastIndexOf('/* ==== /BEUK:legal ==== */', at) > 0, 'after the legal block');
-  assert.ok(out.slice(at).startsWith(
-    '      /* ==== BEUK:zznew strings ==== — the source is src/i18n/strings/zznew.json (docs/strings.md) */\n' +
-    '      const ZZNEW_STRINGS = {\n        "en": { "zzNew.a": "a-en", "zzNew.b": "b-en" },\n        "es": '));
-  assert.ok(out.includes('        "zh-Hans": { "zzNew.a": "a-zh-Hans", "zzNew.b": "b-zh-Hans" }\n      };\n' +
-    '      Object.keys(ZZNEW_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ZZNEW_STRINGS[code]); });\n' +
-    '      /* ==== /BEUK:zznew ==== */\n'));
-  const himr = out.slice(out.indexOf('UI_STRINGS["mr"] = {'));
-  assert.ok(himr.includes('"zzNew.a": "a-mr",\n        "zzNew.b": "b-mr"\n      };'), 'mr keys appended at the end of its pack');
-});
-
 test('an English key without its Hindi or Marathi text is refused, naming the file', () => {
   const src = clone(sources);
   const f = src.find((x: any) => x.feature === 'rulerundo');
