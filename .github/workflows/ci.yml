@@ -143,6 +143,11 @@ jobs:
       # budget tuned to the Legion (bible.editor.perf, insights.perf, perf.typing.longbook) print MEASURED with their
       # times and budgets when everything else in them held, and count neither as a pass nor as a failure. Set here only.
       - run: node tools/page-selfchecks/run.mjs --out "$RUNNER_TEMP/selfchecks.json" --timing report
+      # docs/engine-extraction-plan.md, step 0, the page's half: every real test book's Word parts, print HTML,
+      # standalone HTML and Markdown, as the page's engine builds them, held to tools/golden/page-golden.json.
+      # It hashes text, not pixels, so this image's fonts don't enter it. Runs even when the self-checks are red.
+      - if: always()
+        run: node tools/golden/page-golden.mjs
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
