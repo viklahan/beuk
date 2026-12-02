@@ -7111,7 +7111,7 @@ later replaces the earlier.
 **Words.** 15 keys, `everych.rm*`, in `EVERYCHAPTER_STRINGS` and, for
 Hindi and Marathi, in `BEUK:ui-hi-mr`. English is Claude's, for V to
 confirm; the 14 others are unsigned drafts in
-`docs/strings-pending-signoff.md` section 30.
+`docs/strings-pending-signoff.md` section 31.
 
 **Tests.** `studio/test/every-chapter-remove.test.tsx`: Use on every
 chapter, then Remove from every chapter, for each of the three, leaves

@@ -9282,6 +9282,28 @@
       };
       Object.keys(KINDLEBACKDROP_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], KINDLEBACKDROP_STRINGS[code]); });
       /* ==== /BEUK:kindlebackdrop strings ==== */
+      /* ==== BEUK:frontisname strings ==== — the frontispiece's type has a name (V on prod, 2026-12-01: the Section type
+         box read "import.type.frontispiece"). The import makes frontispieces and the book format lists the type, but it
+         was the one type of the 20 with no import.type.* key. English and the 12 packs beside it here; Hindi and Marathi
+         in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
+         section 30. studio/test/section-type-labels.test.ts holds every type's name in every pack. */
+      const FRONTISNAME_STRINGS = {
+        "en": { "import.type.frontispiece": "Frontispiece" },
+        "es": { "import.type.frontispiece": "Frontispicio" },
+        "fr": { "import.type.frontispiece": "Frontispice" },
+        "de": { "import.type.frontispiece": "Frontispiz" },
+        "it": { "import.type.frontispiece": "Antiporta" },
+        "pt": { "import.type.frontispiece": "Frontispício" },
+        "nl": { "import.type.frontispiece": "Frontispice" },
+        "pl": { "import.type.frontispiece": "Frontyspis" },
+        "ru": { "import.type.frontispiece": "Фронтиспис" },
+        "tr": { "import.type.frontispiece": "Ön resim" },
+        "ar": { "import.type.frontispiece": "صورة الواجهة" },
+        "ja": { "import.type.frontispiece": "口絵" },
+        "zh-Hans": { "import.type.frontispiece": "卷首插图" }
+      };
+      Object.keys(FRONTISNAME_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FRONTISNAME_STRINGS[code]); });
+      /* ==== /BEUK:frontisname strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -73793,7 +73815,10 @@
                  notes beside a footnoted paragraph, the paragraph lower and
                  lower down the page — no note on a column ever reaches into
                  that column's foot notes, and where the stack would, the
-                 paragraph moves on with its notes (a break before them) */
+                 paragraph moves on with its notes (a break before them)
+                 The sweep runs 12 placements, not 5: where on a page the paragraph lands
+                 depends on the machine's fonts and line heights, and 5 reached the
+                 move on CI's runner but not on the Windows bench. */
               {
                 const LONG = "The harbour was quiet that morning and the boats lay idle at their moorings while the gulls wheeled over the empty quay and the tide crept in across the flats.";
                 const keepNotes = state.printNotes, base = sec.content;
@@ -73802,7 +73827,7 @@
                 state.printNotes = "page";
                 try {
                   pivEnsureStyle();
-                  for (let k = 1; k <= 5; k++) {
+                  for (let k = 1; k <= 12; k++) {
                     sec.content = Array.from({ length: k }, (_, i) => "Paragraph " + (i + 1) + ". " + LONG + " " + LONG).join("\n\n") +
                       "\n\nThe paragraph with many notes. " + LONG + "[^1]\n\n" +
                       ["M.", "J.", "K."].map((n) => "::: margin " + n + "\nA tall note. " + LONG + " " + LONG + "\n:::").join("\n\n") +
@@ -94436,6 +94461,7 @@
         "import.type.appendix": "परिशिष्ट",
         "import.type.cta": "पाठक से अपील",
         "import.type.part": "भाग",
+        "import.type.frontispiece": "मुख-चित्र", /* BEUK:frontisname (section 30 of docs/strings-pending-signoff.md, UNSIGNED draft) */
         "side.addPage": "पेज जोड़ें",
         "side.addPart": "भाग जोड़ें",
         "toast.pageAdded": "{name} जोड़ा गया",
@@ -97929,6 +97955,7 @@
         "import.type.appendix": "परिशिष्ट",
         "import.type.cta": "वाचकांना आवाहन",
         "import.type.part": "भाग",
+        "import.type.frontispiece": "मुखचित्र", /* BEUK:frontisname (section 30 of docs/strings-pending-signoff.md, UNSIGNED draft) */
         "side.addPage": "पान जोडा",
         "side.addPart": "भाग जोडा",
         "toast.pageAdded": "{name} जोडले",
