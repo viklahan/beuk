@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
@@ -15,7 +15,10 @@ const read = (f: string) => readFileSync(path.join(root, f), 'utf8');
  *  - scripts/extract-studio.mjs: client/index.html, client/assets/vendor/lucide.min.js, src/book/studio/closure.ts;
  *  - scripts/extract-closure.mjs: client/index.html, src/book/epub/closure.ts, src/book/studio/closure.ts;
  *  - vite.config.ts: the @book alias (src/book), beuk-zen-media (client/assets/zen/*.webp, client/assets/sound/*.mp3);
- *  - studio/src: imports outside studio/ only through @book (src/book). */
+ *  - studio/src: imports outside studio/ through @book (src/book), and the Workshop by relative paths into
+ *    src/generators (which itself reads src/book). The last test finds every such import, so a new one can't slip
+ *    by (2026-12-02: #131's deploy failed in the image's tsc, "Cannot find module '../../../src/generators/types.js'",
+ *    while CI and the Legion, which build from the whole repo, were green). */
 const STUDIO_BUILD_READS = [
   'studio',
   'client/index.html',
@@ -23,6 +26,7 @@ const STUDIO_BUILD_READS = [
   'client/assets/zen',
   'client/assets/sound',
   'src/book',
+  'src/generators',
 ];
 
 /** The studio stage's COPY sources (build-context paths), from its FROM line to the next FROM. */
@@ -76,6 +80,42 @@ test('the list is whole: every literal repo path the build scripts and vite.conf
   assert.ok(found.size > 5, [...found].join(', '));
   const notListed = [...found].filter((p) => !covered(STUDIO_BUILD_READS, p));
   assert.deepEqual(notListed, [], `read by the build but not on STUDIO_BUILD_READS: ${notListed.join(', ')}`);
+});
+
+test('every relative import that leaves studio/ (from studio/src, and on from what it reaches) is on the list', () => {
+  const walk = (dir: string): string[] =>
+    readdirSync(path.join(root, dir)).flatMap((n) => {
+      const rel = dir + '/' + n;
+      return statSync(path.join(root, rel)).isDirectory() ? walk(rel) : /\.(ts|tsx|mts|js|mjs)$/.test(n) ? [rel] : [];
+    });
+  const IMPORT = /(?:from\s+|import\s*\(\s*)'(\.{1,2}\/[^']+)'/g;
+  // the file an import names, as tsc resolves it ('./x.js' → x.ts / x.tsx / x.js; JSON as is)
+  const resolve = (p: string): string | undefined => {
+    const stem = p.replace(/\.(js|mjs)$/, '');
+    for (const c of [p, stem + '.ts', stem + '.tsx', stem + '.mts', stem + '/index.ts']) {
+      try { if (statSync(path.join(root, c)).isFile()) return c; } catch { /* next */ }
+    }
+    return undefined;
+  };
+  // the import graph, file by file from studio/src (as tsc follows it), recording each outside file's folder
+  const reached = new Set<string>();
+  const seen = new Set<string>();
+  const queue = walk('studio/src');
+  while (queue.length) {
+    const f = queue.shift()!;
+    if (seen.has(f)) continue;
+    seen.add(f);
+    if (!/\.(ts|tsx|mts|js|mjs)$/.test(f)) continue;
+    for (const m of read(f).matchAll(IMPORT)) {
+      const target = resolve(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
+      assert.ok(target, `${f} imports ${m[1]}, which resolves to no file`);
+      if (!target.startsWith('studio/')) reached.add(target.split('/').slice(0, 2).join('/'));
+      queue.push(target);
+    }
+  }
+  assert.ok(reached.has('src/generators'), [...reached].join(', '));
+  const notListed = [...reached].filter((p) => !covered(STUDIO_BUILD_READS, p));
+  assert.deepEqual(notListed, [], `imported by the studio build but not on STUDIO_BUILD_READS (nor COPYed): ${notListed.join(', ')}`);
 });
 
 test("the image's build typechecks the app only (tsconfig.build.json); npm run typecheck still covers the tests", () => {

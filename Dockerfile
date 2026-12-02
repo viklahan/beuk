@@ -28,6 +28,9 @@ COPY client/assets/vendor/lucide.min.js ./client/assets/vendor/lucide.min.js
 COPY client/assets/zen ./client/assets/zen
 COPY client/assets/sound ./client/assets/sound
 COPY src/book ./src/book
+# The Workshop (studio/src/workshop, studio/src/generators) imports the
+# offline generators' types, validation and word lists from src/generators.
+COPY src/generators ./src/generators
 RUN cd studio && npm run build
 
 # Off-site backups: restic, pinned release + the sha256 published in the
