@@ -82,6 +82,10 @@ export const KNOWN = {
   /** theme.paraMode and theme.headingFlourishPos are merged in on load without a check (CI:50236, CI:35173). */
   paraModes: ['indent', 'block'],
   flourishPositions: ['above', 'below'],
+  /** theme.titleScale and theme.titleTracking (BEUK:finetune): the Typography Studio's Fine-tune steps. Not checked on
+   *  load; 1.0's builders read anything else (and the field absent) as "standard" and write nothing for it. */
+  titleScales: ['smaller', 'standard', 'larger'],
+  titleTrackings: ['standard', 'open', 'wide'],
 } as const;
 
 /** 1.0's caps. The reader (not this schema) turns a value past one into a warning and keeps the value. */
@@ -153,6 +157,9 @@ const Theme = obj({
   justify: bool, hyphens: bool,
   headingFlourish: str.optional(), // an images[].id (CI:19187)
   headingFlourishPos: str.optional(), // "above" | "below" (KNOWN.flourishPositions); not checked on load, readers just compare to "below" (CI:35173)
+  // BEUK:finetune: the chapter title's size and letter-spacing steps (KNOWN.titleScales / titleTrackings); written only
+  // when not standard, not checked on load (1.0's titleScaleOf / titleTrackingOf read any other value as "standard")
+  titleScale: str.optional(), titleTracking: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
 });
 
