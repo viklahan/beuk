@@ -66163,7 +66163,9 @@
           manuscript: msNormalize(state.manuscript),
           /* BEUK:dictlang — the dictation language picked for this book, and its recent picks */
           dictation: dictNormalize(state.dictation),
-          ...(state.generated && ((Array.isArray(state.generated.names) && state.generated.names.length) || (Array.isArray(state.generated.epigraphs) && state.generated.epigraphs.length) || (Array.isArray(state.generated.frames) && state.generated.frames.length) || (state.generated.bindings && Object.keys(state.generated.bindings).length))
+          /* BEUK:generators — the Workshop's accepted items, when any of its seven lists holds one (isGeneratedDataEmpty's
+             rule in src/generators/types.ts): a book that accepted only a title keeps it on the shelf */
+          ...(state.generated && ["names", "titles", "chapters", "epigraphs", "frames", "prompts", "imagePrompts"].some((k) => Array.isArray(state.generated[k]) && state.generated[k].length)
             ? { generated: JSON.parse(JSON.stringify(state.generated)) } : {})
         };
       }
