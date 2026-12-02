@@ -86,3 +86,14 @@ select.ws-ctl { padding-inline-end: 26px; background-image: linear-gradient(45de
 .ws-occ-ctx { color: var(--ink-2); line-height: 1.5; overflow-wrap: anywhere; }
 .ws-occ-ctx mark { background: var(--accent-soft); color: var(--ink); border-radius: 3px; padding: 0 2px; }
 .ws-rename-entry { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; }
+
+/* The way back (TakeBackDialog.tsx, generators/placements.ts): a card's line when an insert cannot be taken back,
+   and the question's block, shown exactly as it will come out, and the title's now / back rows */
+.ws-placed { font-style: italic; }
+.ws-take-block { margin: 12px 0 0; padding: 10px 12px; max-height: 40vh; overflow: auto; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono-font); font-size: 12px; line-height: 1.5; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ws-take-rows { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; }
+.ws-take-rows > div { display: grid; grid-template-columns: minmax(80px, auto) minmax(0, 1fr); gap: 2px 12px; font-size: 13px; }
+.ws-take-rows dt { font-weight: 600; color: var(--muted); }
+.ws-take-rows dd { display: flex; flex-direction: column; gap: 2px; margin: 0; overflow-wrap: anywhere; }
+.ws-take-now { color: var(--muted); }
+.ws-take-back { color: var(--ink); font-weight: 600; }
