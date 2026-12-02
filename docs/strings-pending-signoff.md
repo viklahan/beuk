@@ -1,6 +1,6 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 30 are not approved.** Every translation in them is a draft written by Claude (in section 30, 110 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 30 are not approved.** Every translation in them is a draft written by Claude (in section 30, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
 Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 30 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 (the Workshop, 127 keys, section 30, numbered after main's section 29 (every heavy task on the boat) when it merged: 110 with Gemini's drafts, 17 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (the Workshop, 183 keys, section 30, numbered after main's section 29 (every heavy task on the boat) when it merged: 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -12537,26 +12537,27 @@ translation service or API was called. Numbered 29: sections 1 to 28 are taken.
 
 ## 30. The Workshop (183 keys, 2026-12-01)
 
-The Workshop, the studio's fourth centre tab (`studio/src/workshop/WorkshopPanel.tsx`; offline generator only, V's ruling
-of 2026-12-01). The keys are in `client/index.html`: `GENERATORS_STRINGS` (English and the 12 packs beside it, after the
-Kindle backdrop block), and for Hindi and Marathi at the end of their packs in `BEUK:ui-hi-mr`.
+The Workshop, the studio's fourth centre tab (`studio/src/workshop/WorkshopPanel.tsx`, `RenameDialog.tsx`; offline
+generator only, V's ruling of 2026-12-01). The keys are in `client/index.html`: `GENERATORS_STRINGS` (English and the 12
+packs beside it, after the Kindle backdrop block), and for Hindi and Marathi at the end of their packs in `BEUK:ui-hi-mr`.
 **Every translation below is an UNSIGNED draft: not approved, not read by a native speaker.** It is not covered by V's
 sign-off of sections 14 to 24. The section number may change when another branch's section merges first.
 
-- **110 keys came with Gemini's build** (`studio/src/workshop/strings.ts`, now deleted). Their English and all 14
+- **107 keys came with Gemini's build** (`studio/src/workshop/strings.ts`, now deleted). Their English and all 14
   drafts are Gemini's (Google's model), moved here by a one-off script, unchanged, for the keys the 2.0 panel uses. Gemini
   also drafted Korean, Swedish and Bengali, which Beuk has no interface pack for; those were dropped, as were its keys for
-  the Gemini provider, the key form, the 1.0 help drawer and the controls the panel does not have. Nobody at Beuk has
-  read Gemini's drafts.
-- **Portuguese: Gemini's 110 drafts are Brazilian Portuguese** (*Gênero*, *você*-forms and Brazilian spelling), and Beuk's
+  the Gemini provider, the key form, the 1.0 help drawer, name binding (ruling A) and the controls the panel does not
+  have. Nobody at Beuk has read Gemini's drafts.
+- **Portuguese: Gemini's 107 drafts are Brazilian Portuguese** (*Gênero*, *você*-forms and Brazilian spelling), and Beuk's
   Portuguese pack is European. Each of them is marked *(Brazilian: needs a European rewrite)* below. They are left as
-  Gemini wrote them: no machine translation was run over them. The 17 Portuguese drafts of Claude's are European.
-- **17 keys are new** (the panel's own words that Gemini's panel had in English only, the note and brief headings
-  the Workshop writes into the Notebook or a chapter, the write-refused toast, and History's label for the snapshot taken
-  before a character name is bound). English and all 14 drafts are Claude's, written by hand, using Gemini's words for the
-  fields they name (Genre, Era, Premise, Seed, Generate). No translation service or API was called.
-- `ws.writeFailed`'s `{reason}` is the studio's own English reason (for example, that a chapter's text has not arrived).
-- `ws.presetsHint` says the story presets are in English: they are generator input (genre, era, premise), not interface text.
+  Gemini wrote them: no machine translation was run over them. Claude's 76 Portuguese drafts are European.
+- **76 keys are Claude's**, English and all 14 drafts written by hand (no translation service or API was called), using
+  Gemini's words for the fields they name (Genre, Era, Premise, Seed, Generate) and each language's own name for the
+  Covenant and the Workshop: the panel's own words that Gemini's panel had in English only; the note and brief headings
+  the Workshop writes into the Notebook or a chapter; Rename in the manuscript (`ws.rename.*`); what a refused write or
+  a failed batch says (`ws.err.*`); History's labels for the snapshots before a rename and before a name is removed;
+  the story presets (`ws.preset.*`) and the era names (`ws.eraName.*`). The presets and eras are shown in the
+  interface language; when a field still holds one of them, the generator is given the English it was made for.
 
 ### `ws.accept`
 
