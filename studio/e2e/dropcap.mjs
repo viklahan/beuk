@@ -118,7 +118,7 @@ async function main() {
       for (const [name, browser] of [['chromium', chromium], ['webkit', webkit]]) {
         const ctx = await browser.newContext({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 1 });
         const page = await ctx.newPage();
-        await page.goto(srv.origin + '/assets/fonts/README.md');
+        await page.goto(srv.origin + '/dropcap-measure-blank'); // any same-origin document (a 404 is one): the fonts load from this origin
         await page.setContent('<!DOCTYPE html><html lang="' + (made.rtl ? 'ar' : 'en') + '"' + (made.rtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"/><link rel="stylesheet" href="/assets/fonts/fonts.css"/><link rel="stylesheet" href="/assets/fonts/fonts-display.css"/><style>' + made.css +
           '\nhtml { font-size: ' + made.size + 'px; } body { margin: 24px; width: 30em; background: #fff; color: #000; }</style></head><body>' + made.html + '</body></html>', { waitUntil: 'load' });
         await page.evaluate(async () => { await document.fonts.ready; for (const f of document.fonts) if (f.status === 'unloaded') await f.load().catch(() => undefined); await document.fonts.ready; });
