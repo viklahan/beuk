@@ -16,7 +16,7 @@
    line, in the order ui-hi-mr.json records; a key's hi/mr text lives in
    the file that defines its English (the last definition, as at runtime). */
 import { scanRegions, ANON } from './regions.mjs';
-import { captureObject, captureArray, orderKeys, renderMembers, writeValue } from './layout.mjs';
+import { captureObject, captureArray, orderKeys, orderKeysPlaced, renderMembers, writeValue } from './layout.mjs';
 
 export const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'ar', 'hi', 'mr', 'ja', 'zh-Hans'];
 const HIMR = new Set(['hi', 'mr']);
@@ -309,6 +309,17 @@ export function blankRegions(src) {
 /*  generate                                                           */
 /* ------------------------------------------------------------------ */
 
+/** A new block's spot among the run's framed blocks, from its name alone. */
+export function placeByName(run, name) {
+  let pred = null, least = null;
+  for (const p of run) {
+    const n = p.file.feature;
+    if (n <= name && (!pred || n > pred.file.feature)) pred = p;
+    if (!least || n < least.file.feature) least = p;
+  }
+  return pred ? { pair: pred, where: 'after' } : { pair: least, where: 'before' };
+}
+
 function fail(msg) { throw new Error(`strings: ${msg}`); }
 
 function renderFlat(layout, dict, where) {
@@ -371,11 +382,23 @@ export function generate(src, fileList) {
   const newBlocks = [...constFiles.entries()].filter(([name]) => !seenConst.has(name)).sort(([, a], [, b]) => (a.feature < b.feature ? -1 : 1));
   for (const [, f] of newBlocks) if (f.html && (f.html.object || f.html.frame)) fail(`${f.feature}.json has a layout for ${f.html.const || constNameFor(f.feature)}, but index.html has no such block`);
 
-  /* where a new feature block goes: after the last framed block before the older per-pack strings */
-  let anchor = null;
+  /* Where a new feature block goes, by its name alone, so two branches that
+     each add one pick their places independently: among the framed blocks
+     of the feature run (those before the older per-pack strings), right
+     after the one whose name is the greatest name not after the new one
+     (plain code-unit order); a name before them all goes in front of the
+     block with the smallest name. New blocks that share a spot go in name
+     order. Once written, a block is matched by name and stays where it is. */
   const firstAnon = regions.find((r) => ANON.has(r.kind));
-  for (const p of pairs) if (p.r.kind === 'const' && p.r.frame && (!firstAnon || p.r.spanStart < firstAnon.spanStart)) anchor = p;
-  if (newBlocks.length && !anchor) fail('no framed feature block to put a new one after');
+  const run = pairs.filter((p) => p.r.kind === 'const' && p.r.frame && (!firstAnon || p.r.spanStart < firstAnon.spanStart));
+  if (newBlocks.length && !run.length) fail('no framed feature block to place a new one by');
+  const placed = new Map(); // pair → { before: [file], after: [file] }
+  for (const [, nf] of newBlocks) {
+    const spot = placeByName(run, nf.feature);
+    const slot = placed.get(spot.pair) || { before: [], after: [] };
+    slot[spot.where].push(nf);
+    placed.set(spot.pair, slot);
+  }
 
   /* English owners, in page order (a new block counts where it is inserted) */
   const enDefs = [];
@@ -387,9 +410,12 @@ export function generate(src, fileList) {
     if (r.kind === 'table') return r.defines.map((k) => [f, k]);
     return [];
   };
+  const newDefs = (list) => { for (const f of list) enDefs.push([f, Object.keys((f.strings && f.strings.en) || {})]); };
   for (const p of pairs) {
+    const slot = placed.get(p);
+    if (slot) newDefs(slot.before);
     for (const [f, k] of enOf(p)) enDefs.push([f, [k]]);
-    if (p === anchor) for (const [, f] of newBlocks) enDefs.push([f, Object.keys((f.strings && f.strings.en) || {})]);
+    if (slot) newDefs(slot.after);
   }
   const owner = ownership(enDefs);
   const problems = [];
@@ -451,8 +477,10 @@ export function generate(src, fileList) {
   const renderHimr = (lang) => {
     const layout = himr.html.himr[lang];
     if (!layout) fail(`${HIMR_FILE}.json: no ${lang} layout`);
+    /* a key the layout does not list yet goes right after the nearest key
+       before it in English page order that the layout does list */
     const keys = [...owner.keys()];
-    return renderMembers(layout, orderKeys(layout, keys), (k) => writeValue(layout, k, owner.get(k).strings[lang][k]));
+    return renderMembers(layout, orderKeysPlaced(layout, keys), (k) => writeValue(layout, k, owner.get(k).strings[lang][k]));
   };
   const renderConstBody = (f) => {
     const h = f.html || {};
@@ -510,12 +538,11 @@ export function generate(src, fileList) {
     } else if (r.kind === 'assign') text = renderFlat(spec.object, (f.strings && f.strings[spec.lang]) || {}, `${f.feature}.${spec.lang}`);
     else if (r.kind === 'plural') text = renderPlural(f, spec);
     else text = renderTable(f, spec, r);
+    const slot = placed.get(p);
+    const whole = (nf) => { const fr = frameOf(nf, null); return fr.before.join('\n') + renderConstBody(nf) + fr.after.join('\n'); };
+    if (slot && slot.before.length) edits.push({ start: r.spanStart, end: r.spanStart, text: slot.before.map((nf) => whole(nf) + '\n').join('') });
     edits.push({ start: r.spanStart, end: r.spanEnd, text });
-    if (p === anchor && newBlocks.length) {
-      let add = '';
-      for (const [, nf] of newBlocks) { const fr = frameOf(nf, null); add += '\n' + fr.before.join('\n') + renderConstBody(nf) + fr.after.join('\n'); }
-      edits.push({ start: r.spanEnd, end: r.spanEnd, text: add });
-    }
+    if (slot && slot.after.length) edits.push({ start: r.spanEnd, end: r.spanEnd, text: slot.after.map((nf) => '\n' + whole(nf)).join('') });
   }
   edits.sort((a, b) => a.start - b.start || a.end - b.end);
   let out = '';
