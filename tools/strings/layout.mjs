@@ -136,6 +136,42 @@ export function orderKeys(layout, present) {
   return { keys: out, lineFirst };
 }
 
+/**
+ * Like orderKeys, but a key the layout does not list is placed by `order`
+ * (every present key, in the order they should read): right after the
+ * nearest key before it in `order` that the layout lists, each on its own
+ * line; keys with no such neighbour go first. The spot is re-derived the
+ * same way on every run, so nothing needs recording.
+ */
+export function orderKeysPlaced(layout, order) {
+  const present = new Set(order);
+  const listed = [];
+  const listedSet = new Set();
+  const lineFirst = new Set();
+  for (const line of layout.lines || []) {
+    let first = true;
+    for (const k of line) {
+      if (!present.has(k) || listedSet.has(k)) continue;
+      if (first) lineFirst.add(k);
+      first = false;
+      listed.push(k);
+      listedSet.add(k);
+    }
+  }
+  const head = [];
+  const after = new Map();
+  let pred = null;
+  for (const k of order) {
+    if (listedSet.has(k)) { pred = k; continue; }
+    if (pred === null) head.push(k);
+    else { if (!after.has(pred)) after.set(pred, []); after.get(pred).push(k); }
+    if (layout.indent != null) lineFirst.add(k);
+  }
+  const keys = [...head];
+  for (const k of listed) { keys.push(k); if (after.has(k)) keys.push(...after.get(k)); }
+  return { keys, lineFirst };
+}
+
 /** Write a value: the recorded raw form while it still decodes to the value, else JSON. */
 export function writeValue(layout, key, value) {
   if (typeof value !== 'string') throw new Error(`value of ${key} is not a string`);
