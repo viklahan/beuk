@@ -73814,7 +73814,10 @@
                  notes beside a footnoted paragraph, the paragraph lower and
                  lower down the page — no note on a column ever reaches into
                  that column's foot notes, and where the stack would, the
-                 paragraph moves on with its notes (a break before them) */
+                 paragraph moves on with its notes (a break before them)
+                 The sweep runs 12 placements, not 5: where on a page the paragraph lands
+                 depends on the machine's fonts and line heights, and 5 reached the
+                 move on CI's runner but not on the Windows bench. */
               {
                 const LONG = "The harbour was quiet that morning and the boats lay idle at their moorings while the gulls wheeled over the empty quay and the tide crept in across the flats.";
                 const keepNotes = state.printNotes, base = sec.content;
@@ -73823,7 +73826,7 @@
                 state.printNotes = "page";
                 try {
                   pivEnsureStyle();
-                  for (let k = 1; k <= 5; k++) {
+                  for (let k = 1; k <= 12; k++) {
                     sec.content = Array.from({ length: k }, (_, i) => "Paragraph " + (i + 1) + ". " + LONG + " " + LONG).join("\n\n") +
                       "\n\nThe paragraph with many notes. " + LONG + "[^1]\n\n" +
                       ["M.", "J.", "K."].map((n) => "::: margin " + n + "\nA tall note. " + LONG + " " + LONG + "\n:::").join("\n\n") +
