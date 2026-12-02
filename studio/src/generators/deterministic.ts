@@ -36,6 +36,7 @@ import {
 import { LANGUAGE_POOLS, type LanguagePool, type PoolNameEntry } from './pools/index.js';
 import { hashSeed, mulberry32, pick, randInt } from './prng.js';
 import { WORLD_NAME_POOLS, WORLD_NAME_VARIANTS, type WorldNameKind } from './world-names.js';
+import { offensiveHit } from '../../../src/generators/offensive.js';
 import { collectStrings, normalizeForMatch, validateGeneratedItems, type BlocklistConfig } from './validate.js';
 
 /**
@@ -2226,26 +2227,36 @@ export function generateDeterministic(
     imageMedium: req.imageMedium ?? null,
     premise: req.premise ?? null,
   };
-  const rng = mulberry32(hashSeed(`${seed}|${canonicalJson(paramBag)}`));
+  const draw = (drawSeed: string): GeneratedItem[] => {
+    const rng = mulberry32(hashSeed(`${drawSeed}|${canonicalJson(paramBag)}`));
+    if (req.kind === 'names') return generateNames(pool, req, drawSeed, rng, paramBag, blocklist, exclude);
+    if (req.kind === 'titles') return generateBookTitles(pool, req, drawSeed, rng, paramBag, blocklist, exclude);
+    if (req.kind === 'chapters') return generateChapterNames(pool, req, drawSeed, rng, paramBag);
+    if (req.kind === 'epigraphs') return generateEpigraphs(pool, req, drawSeed, rng, paramBag);
+    if (req.kind === 'prompts') return generatePrompts(pool, req, drawSeed, rng, paramBag);
+    if (req.kind === 'images') return generateImagePrompts(pool, req, drawSeed, rng, paramBag);
+    return generateFrames(pool, req, drawSeed, rng, paramBag);
+  };
 
-  let rawItems: GeneratedItem[];
-  if (req.kind === 'names') {
-    rawItems = generateNames(pool, req, seed, rng, paramBag, blocklist, exclude);
-  } else if (req.kind === 'titles') {
-    rawItems = generateBookTitles(pool, req, seed, rng, paramBag, blocklist, exclude);
-  } else if (req.kind === 'chapters') {
-    rawItems = generateChapterNames(pool, req, seed, rng, paramBag);
-  } else if (req.kind === 'epigraphs') {
-    rawItems = generateEpigraphs(pool, req, seed, rng, paramBag);
-  } else if (req.kind === 'prompts') {
-    rawItems = generatePrompts(pool, req, seed, rng, paramBag);
-  } else if (req.kind === 'images') {
-    rawItems = generateImagePrompts(pool, req, seed, rng, paramBag);
-  } else {
-    rawItems = generateFrames(pool, req, seed, rng, paramBag);
+  // Every item, every text field: an item holding a word from the offensive-word lists (src/generators/offensive.ts)
+  // or from the writer's own blocked list is not offered. A batch short of items is filled from further draws of the
+  // same seed (seed·1, seed·2 …, so it stays deterministic), never with a screened item; after six it may stay short.
+  const blocked = [...(blocklistData.blocked as readonly string[]), ...(blocklist?.blocked ?? [])].map(normalizeForMatch).filter(Boolean);
+  const kept: GeneratedItem[] = [];
+  const texts = new Set<string>();
+  for (let attempt = 0; attempt <= 6 && kept.length < req.count; attempt++) {
+    for (const it of draw(attempt === 0 ? seed : `${seed}·${attempt}`)) {
+      if (kept.length >= req.count) break;
+      if (offensiveHit(it) || blockedHit(it, blocked)) continue;
+      const text = JSON.stringify(collectStrings(it).filter((f) => f.field !== 'seedRef').map((f) => f.value));
+      if (texts.has(text)) continue;
+      texts.add(text);
+      kept.push(it);
+    }
   }
+  if (!kept.length) return { items: [], seed, provider: 'deterministic' };
 
-  const checked = validateGeneratedItems(req.kind, rawItems, blocklist);
+  const checked = validateGeneratedItems(req.kind, kept, blocklist);
   if (!checked.ok) {
     throw new Error(`Deterministic generator validation failed: ${checked.errors.join('; ')}`);
   }
@@ -2255,6 +2266,17 @@ export function generateDeterministic(
     seed,
     provider: 'deterministic',
   };
+}
+
+/** A term of the writer's blocked list standing as whole words in any text field of `item`. */
+function blockedHit(item: GeneratedItem, blocked: readonly string[]): boolean {
+  if (!blocked.length) return false;
+  for (const { field, value } of collectStrings(item)) {
+    if (field === 'seedRef') continue;
+    const padded = ` ${normalizeForMatch(value)} `;
+    if (blocked.some((term) => padded.includes(` ${term} `))) return true;
+  }
+  return false;
 }
 
 /** The item's id from its seed, its place in the batch, the settings AND its own text (review defect 3): two batches of
