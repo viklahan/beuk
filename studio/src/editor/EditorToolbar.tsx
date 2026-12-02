@@ -12,7 +12,7 @@ import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
-import { AF_KINDS, autoFormatCounts, type AfCounts } from './autoformatCount';
+import { AF_KINDS, anyCounted, autoFormatCounts, type AfCounts } from './autoformatCount';
 import { openFind } from '../findreplace/state';
 import { chapterText, writeChapterText } from '../findreplace/book';
 import { sectionByKey, sectionKeys } from '@book/editor/index.js';
@@ -164,7 +164,8 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
         ed.view.focus();
         const after = editorText(ed).text;
         const map = sectionMap;
-        toast(counts ? autoFormatSaid(counts, t, lang) : t('af.uncounted'), 'WandSparkles', {
+        // (a change none of the kinds names, such as a tab indent in a verse made spaces, is said without numbers)
+        toast(counts && anyCounted(counts) ? autoFormatSaid(counts, t, lang) : t('af.uncounted'), 'WandSparkles', {
           label: t('chop.undo'),
           ms: c.CHOP_TOAST_MS,
           onClick: () => {

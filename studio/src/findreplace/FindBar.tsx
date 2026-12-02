@@ -14,7 +14,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
-import { countBook, planDashes, planReplace, type Plan } from './book';
+import { chapterText, countBook, planDashes, planReplace, type Plan } from './book';
 import type { DashChoice } from './dash';
 import { clearMatches, showMatches } from './highlight';
 import { applyEdits, findIn, readDoc, type FindOpts, type Match, type Reading } from './match';
@@ -68,6 +68,16 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
   useEffect(() => {
     if (!c) void loadClosure().then(setC);
   }, [c]);
+  // e2e probes (e2e/findreplace-shots.mjs) read every section's text as stored here, to compare before and after
+  useEffect(() => {
+    if (!ydoc) return;
+    const w = window as unknown as { beukFind?: unknown };
+    const probe = { texts: () => sectionKeys(ydoc).map((k) => chapterText(ydoc, k)) };
+    w.beukFind = probe;
+    return () => {
+      if (w.beukFind === probe) delete w.beukFind;
+    };
+  }, [ydoc]);
 
   // the shortcuts, while this chapter's editor is mounted
   useEffect(() => {

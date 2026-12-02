@@ -21,7 +21,8 @@ import type { ClosureApi } from '../closure';
    - sceneBreaks: a line that is only three or more "*" or "#", three or more "-" or "_", or a lone "#", made the
                   book's "***" (a line already "***" is no change);
    - noteLabels:  a note definition's bare label "[1]:" made "[^1]:";
-   - spacing:     runs of spaces and tabs made one space, the spaces at a line's end taken off, a note definition put on
+   - spacing:     runs of spaces and tabs made one space, a tab in a kept indent (a verse's) made four spaces, the
+                  spaces at a line's end taken off, a note definition put on
                   a block of its own, three or more line breaks made two, the text's ends trimmed. Spacing is said as
                   done or not, never counted: one untidy place can take two of these steps, and a count of steps would
                   not be a count of places. */
@@ -87,7 +88,12 @@ export function autoFormatCounts(api: ClosureApi, text: string, expected: string
       return '[' + label + '](' + (linkUrls.length - 1) + ')';
     });
     s = s.replace(/\r\n?/g, '\n');
-    s = c.holdContainerIndents(s);
+    {
+      // a kept indent (a verse's, a poem's) is held as it is, except that 1.0 sets each tab in it as four spaces
+      const was = s.split('\n');
+      s = c.holdContainerIndents(s);
+      sp(s.split('\n').filter((l, i) => l.startsWith('') && /^[ \t]*\t/.test(was[i] ?? '')).length);
+    }
     s = counted(s, /[ \t]+/g, () => ' ', sp);
     s = counted(s, /^[ \t]*([*#]{3,}|-{3,}|_{3,}|#)[ \t]*$/gm, () => '***', to('sceneBreaks'));
     s = counted(s, /[ \t]*\.\.\.([ \t]+)?/g, (m, trail) => '…' + (trail ? ' ' : ''), to('ellipses'));

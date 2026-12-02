@@ -296,6 +296,10 @@ describe('Auto-Format says what it changed: counts per kind, from a replay check
     expect(run('a\n\n* * *\n\n***\n\n#\n\n---\n\nb').n).toMatchObject({ sceneBreaks: 2 }); // "* * *" is not one of 1.0's; "***" is no change
     expect(run('text\n\n[2]: two\n\n[^3]: three').n).toMatchObject({ noteLabels: 1 });
     expect(run('a  b').n).toEqual({ quotes: 0, dashes: 0, ellipses: 0, sceneBreaks: 0, noteLabels: 0, spacing: true });
+    // a verse's tab indent: 1.0 sets it as four spaces, and that is spacing too
+    const verse = run('::: verse\n\tindented line\nplain line\n:::');
+    expect(verse.want).toBe('::: verse\n    indented line\nplain line\n:::');
+    expect(verse.n).toEqual({ quotes: 0, dashes: 0, ellipses: 0, sceneBreaks: 0, noteLabels: 0, spacing: true });
   });
   it('a link’s address and a log are not counted, as 1.0 does not change them', () => {
     expect(run('[a](https://x.org/a--b...) and ::\n\n::: log\n"raw" -- kept...\n:::').n).toMatchObject({ quotes: 0, dashes: 0, ellipses: 0 });

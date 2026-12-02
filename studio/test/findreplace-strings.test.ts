@@ -6,7 +6,7 @@ import meta from '../src/generated/strings-meta.json';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { docSection } from './signoff-doc';
 
-/* Find and Replace and Auto-Format's report (client/index.html BEUK:findreplace, BEUK:autoformatreport, and
+/* Find and Replace and Auto-Format's report (client/index.html BEUK:findreplace, which holds both, and
    BEUK:ui-hi-mr): English and UNSIGNED drafts in the 14 other interface languages, listed for V in
    docs/strings-pending-signoff.md section 36. The Undo buttons and their messages are chop.undo, chop.undone and
    chop.undoChanged; the preview's bulk buttons and Cancel are the Rename window's: all already signed off. */

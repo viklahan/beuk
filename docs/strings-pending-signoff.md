@@ -16380,8 +16380,8 @@ V (2026-12-02): writers asked for Find and Replace, and for one button to remove
    its "Plural" twin, chosen by the count (`translate.ts` countForm); Polish, Russian and Arabic also have the forms
    their numbers take (listed at the end of this section, in `plurals-side.json`).
 
-The keys are in `client/index.html` `UI_STRINGS`: the new `BEUK:findreplace` and `BEUK:autoformatreport` blocks
-(English and the 12 packs beside it) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block. The buttons and messages
+The keys are in `client/index.html` `UI_STRINGS`: the new `BEUK:findreplace` block, which holds both
+(`src/i18n/strings/findreplace.json`; English and the 12 packs beside it) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block. The buttons and messages
 they stand beside reuse keys already signed off: `chop.undo`, `chop.undone`, `chop.undoChanged`, `ws.rename.all`,
 `ws.rename.noneSel`, `ws.rename.cancel`, `side.untitled` and `next.notArrivedWait`.
 **UNSIGNED. English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude
