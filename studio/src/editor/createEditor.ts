@@ -2,7 +2,7 @@ import { Editor } from '@tiptap/core';
 import { Collaboration } from '@tiptap/extension-collaboration';
 import type * as Y from 'yjs';
 import { BookBehaviour } from './behaviour';
-import { bookExtensions } from './schema';
+import { bookExtensions, type EditorPictures } from './schema';
 import { CovenantMarks } from '../covenant/marks';
 import { attachEditorExtras } from './extras';
 import { holdPositionMigrations, wrapUndoInTransaction } from './positionMigrations';
@@ -10,6 +10,7 @@ import { CaretKeeper, type KeeperResult } from './caretKeeper';
 import type { RescueReport } from './rescueEditor';
 
 export { positionMigrationStore } from './positionMigrations';
+export type { EditorPictures } from './schema';
 
 /* One TipTap editor on one chapter's Y fragment (one instance per open
    chapter, the spike's A1 shape). Collaboration binds it through
@@ -36,6 +37,8 @@ export type ChapterEditorOptions = {
   onCaretResult?: (r: KeeperResult) => void;
   /** The keystroke rescue's report after a remote change that killed or stranded this writer's letters (also in editor.storage.caretKeeper.rescue). */
   onRescueResult?: (r: RescueReport) => void;
+  /** The book's pictures, drawn in place of each picture marker (the text stays the marker). */
+  pictures?: EditorPictures;
 };
 
 export function createChapterEditor(o: ChapterEditorOptions): Editor {
@@ -43,7 +46,7 @@ export function createChapterEditor(o: ChapterEditorOptions): Editor {
   const held = holdPositionMigrations(o.fragment);
   const editor = new Editor({
     element: o.element,
-    extensions: [...bookExtensions(), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks],
+    extensions: [...bookExtensions(o.pictures), Collaboration.configure({ fragment: o.fragment }), CaretKeeper.configure({ fragment: o.fragment, onResult: o.onCaretResult, onRescue: o.onRescueResult }), BookBehaviour.configure({ onRefuse: o.onRefuse }), CovenantMarks],
     injectCSS: false,
     enableInputRules: false,
     enablePasteRules: false,

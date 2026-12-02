@@ -1,5 +1,6 @@
 import { Mark, Node, type AnyExtension, type Attributes } from '@tiptap/core';
 import type { MarkSpec, NodeSpec, DOMOutputSpec, Node as PMNode, Mark as PMMark } from '@tiptap/pm/model';
+import type { NodeView } from '@tiptap/pm/view';
 import { bookSchema, headingLevel, listMark } from '@book/editor/index.js';
 
 /* The TipTap editor's schema, GENERATED from Part B's bookSchema
@@ -52,12 +53,26 @@ export function safeHref(v: unknown): string {
   return SAFE_PROTOCOLS.has(url.protocol) ? raw : '#';
 }
 
+/** The book's pictures, as the editor draws a picture marker (display only: nothing here is written to the book). */
+export type EditorPictures = {
+  /** The picture's address for an <img>, or null when the book's library has no such picture. */
+  src: (id: string) => string | null;
+  /** What a marker says when its picture is not in the library, in the writer's language. */
+  missing: () => string;
+  /** Call `fn` whenever the library changes; returns the way to stop. */
+  subscribe?: (fn: () => void) => () => void;
+};
+
+/** The words under a picture marker: its caption, else its alt text, as the marker holds them (never the picture's id). */
+const markerWords = (n: PMNode): string => str(n.attrs.caption ?? n.attrs.alt);
+
 /** What each block looks like on the page. Leaf atoms show their source-ish text; nothing here is read back. */
 const NODE_DOM: Record<string, (node: PMNode) => DOMOutputSpec> = {
   doc: () => ['div', 0],
   paragraph: () => ['p', 0],
   footnoteDef: (n) => ['p', { class: 'ms-fndef', 'data-n': str(n.attrs.n), 'data-caret': n.attrs.caret ? '^' : '' }, 0],
-  image: (n) => ['figure', { class: 'ms-image', 'data-id': str(n.attrs.id), contenteditable: 'false' }, ['figcaption', {}, str(n.attrs.caption ?? n.attrs.alt) || str(n.attrs.id)]],
+  // the page itself draws a picture marker with imageView (the picture); this is the markup a copy of it carries
+  image: (n) => ['figure', { class: 'ms-image', 'data-id': str(n.attrs.id), contenteditable: 'false' }, ['figcaption', {}, markerWords(n)]],
   sceneBreak: (n) => ['div', { class: 'ms-scene', contenteditable: 'false' }, str(n.attrs.raw)],
   container: (n) => ['div', { class: 'ms-container', 'data-open': str(n.attrs.open) }, 0],
   // wave 2a (B6): 1.0's emitText draws "# " as h2.inhead and "## " as h3.inhead, a quote as a blockquote, a list as
@@ -104,7 +119,53 @@ const MARK_PARSE: Record<string, { tag: string }[]> = {
   strong: [{ tag: 'strong' }, { tag: 'b' }],
 };
 
-function nodeExtension(name: string, spec: NodeSpec): AnyExtension {
+/* A picture marker on the page (V on prod, 2026-12-01: the Frontispiece showed "s71fcgx3", its stored text being
+   "![](img:s71fcgx3)"): the picture itself, from the book's library, and under it the marker's caption or alt text.
+   A marker with neither drew its id, the library's internal key. Now the id is never drawn: a picture the library
+   does not have says so in the writer's words. Redrawn when the marker changes and when the library does. */
+function imageView(pictures: EditorPictures | undefined) {
+  return ({ node }: { node: PMNode }): NodeView => {
+    let cur = node;
+    const dom = document.createElement('figure');
+    dom.className = 'ms-image';
+    dom.contentEditable = 'false';
+    const draw = () => {
+      const id = str(cur.attrs.id);
+      dom.setAttribute('data-id', id);
+      const src = pictures && id ? pictures.src(id) : null;
+      const words = markerWords(cur);
+      const said = src || !pictures ? words : [words, pictures.missing()].filter(Boolean).join(' · ');
+      const kids: HTMLElement[] = [];
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = ''; // the marker's own words stand under it
+        kids.push(img);
+      }
+      if (said) {
+        const cap = document.createElement('figcaption');
+        cap.textContent = said;
+        kids.push(cap);
+      }
+      dom.replaceChildren(...kids);
+    };
+    draw();
+    const off = pictures?.subscribe?.(draw);
+    return {
+      dom,
+      update: (n) => {
+        if (n.type !== cur.type) return false;
+        cur = n;
+        draw();
+        return true;
+      },
+      destroy: () => off?.(),
+      ignoreMutation: () => true,
+    };
+  };
+}
+
+function nodeExtension(name: string, spec: NodeSpec, pictures?: EditorPictures): AnyExtension {
   const dom = NODE_DOM[name];
   return Node.create({
     name,
@@ -119,6 +180,7 @@ function nodeExtension(name: string, spec: NodeSpec): AnyExtension {
     addAttributes: () => attributesOf(spec),
     parseHTML: () => NODE_PARSE[name] ?? [],
     ...(dom && { renderHTML: ({ node }: { node: PMNode }) => dom(node) }),
+    ...(name === 'image' && { addNodeView: () => imageView(pictures) }),
   });
 }
 
@@ -135,12 +197,12 @@ function markExtension(name: string, spec: MarkSpec): AnyExtension {
   });
 }
 
-/** One TipTap extension per node and mark of bookSchema, in its order. */
-export function bookExtensions(): AnyExtension[] {
+/** One TipTap extension per node and mark of bookSchema, in its order (`pictures`: the book's, for picture markers). */
+export function bookExtensions(pictures?: EditorPictures): AnyExtension[] {
   const out: AnyExtension[] = [];
   bookSchema.spec.nodes.forEach((name, spec) => {
     if (name !== 'text' && !NODE_DOM[name]) throw new Error(`the editor has no DOM for the book node "${name}"`);
-    out.push(nodeExtension(name, spec));
+    out.push(nodeExtension(name, spec, pictures));
   });
   bookSchema.spec.marks.forEach((name, spec) => out.push(markExtension(name, spec)));
   return out;
