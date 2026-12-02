@@ -41,7 +41,7 @@ describe('Fine-tune: its words', () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 34 lists them, UNSIGNED, with each draft as the packs carry it; the header says 25 to 34', () => {
+  it('docs/strings-pending-signoff.md section 34 lists them, UNSIGNED, with each draft as the packs carry it; the header says 25 to 34 or later', () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, "## 34. Fine-tune: the chapter title's size and spacing");
     expect(sec).toContain('UNSIGNED');
@@ -52,7 +52,9 @@ describe('Fine-tune: its words', () => {
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
     const head = doc.slice(0, doc.indexOf('## Signed off'));
-    expect(head).toContain('**Sections 1 to 13 and 25 to 34 are not approved.**');
-    expect(head).toContain('Sections 25 to 34 are not: V\'s sign-off covers 14 to 24 only.');
+    // 34 or later: a later section moves the two lines on (sections 35 and 36 were claimed after this one)
+    const upTo = (re: RegExp) => Number((head.match(re) ?? [])[1] ?? 0);
+    expect(upTo(/\*\*Sections 1 to 13 and 25 to (\d+) are not approved\.\*\*/)).toBeGreaterThanOrEqual(34);
+    expect(upTo(/Sections 25 to (\d+) are not: V's sign-off covers 14 to 24 only\./)).toBeGreaterThanOrEqual(34);
   });
 });
