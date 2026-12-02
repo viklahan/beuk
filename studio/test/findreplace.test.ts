@@ -326,3 +326,13 @@ describe('Auto-Format says what it changed: counts per kind, from a replay check
     expect(autoFormatCounts(C.api, '"a"', 'something else')).toBeNull();
   });
 });
+
+describe('History knows the replace’s snapshot ("replace"): 1.0’s list, the book reader and the schema keep it', () => {
+  it('normalizeHistory, readBook and the schema keep auto "replace"', () => {
+    const entry = { id: 'h1', name: '', auto: 'replace', at: '2026-12-02T00:00:00.000Z', words: 3, doc: { sections: [] } };
+    expect(C.api.normalizeHistory([entry]).map((h) => h.auto)).toEqual(['replace']);
+    const res = readBook({ version: 1, meta: { title: 'x' }, sections: [{ id: 'a', kind: 'body', type: 'chapter', title: 'A', content: 'x' }], history: [entry] });
+    expect(res.status).toBe('ok');
+    expect((res as { book: BookV1 }).book.history?.map((h) => h.auto)).toEqual(['replace']);
+  });
+});

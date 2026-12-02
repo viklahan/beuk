@@ -35190,7 +35190,7 @@
           out.push({
             id: typeof e.id === "string" && e.id ? e.id : uid(),
             name: typeof e.name === "string" ? e.name : "",
-            auto: ["import", "sample", "restore", "conflict", "bookid", "backup", "sampleupdate", "chapterop", "imgremove"].indexOf(e.auto) !== -1 ? e.auto : null, /* BEUK:bookid — "bookid"; BEUK:sidebar — "backup" (was dropped on reload) and "sampleupdate"; BEUK:chapterops — "chapterop"; BEUK:imagelib — "imgremove" */
+            auto: ["import", "sample", "restore", "conflict", "bookid", "backup", "sampleupdate", "chapterop", "imgremove", "replace"].indexOf(e.auto) !== -1 ? e.auto : null, /* BEUK:bookid — "bookid"; BEUK:sidebar — "backup" (was dropped on reload) and "sampleupdate"; BEUK:chapterops — "chapterop"; BEUK:imagelib — "imgremove"; BEUK:findreplace — "replace" (the studio's replace over the book) */
             at: typeof e.at === "string" ? e.at : new Date(0).toISOString(),
             words: Math.max(0, Math.floor(Number(e.words) || 0)),
             doc: e.doc
