@@ -8,7 +8,7 @@ import { PROMPT_SUGGESTIONS } from '../../src/generators/types.js';
 
 /* The Workshop's words (client/index.html BEUK:generators strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in the
    14 other interface languages (Gemini's for the keys that came with its build, Claude's for the rest), listed for V in
-   docs/strings-pending-signoff.md section 30. One string source: no side table in the studio. */
+   docs/strings-pending-signoff.md section 32. One string source: no side table in the studio. */
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;
@@ -44,9 +44,9 @@ describe("the Workshop's words", () => {
   it('no studio side table of Workshop strings is left', () => {
     expect(() => readFileSync(path.join(SRC, 'workshop', 'strings.ts'))).toThrow();
   });
-  it('docs/strings-pending-signoff.md section 30 lists every key with each draft as the packs carry it, UNSIGNED', () => {
+  it('docs/strings-pending-signoff.md section 32 lists every key with each draft as the packs carry it, UNSIGNED', () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
-    const sec = docSection(doc, '## 30. The Workshop');
+    const sec = docSection(doc, '## 32. The Workshop');
     expect(sec).toContain('UNSIGNED');
     expect(sec).not.toContain('SIGNED OFF');
     // one part per key ("### `key`" up to the next), its lines indexed once (127 keys x 15 languages)

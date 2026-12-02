@@ -46,7 +46,7 @@ interface language; the generated names, quotes and fields are in the generator'
 | Writes into the book | `studio/src/generators/model.ts`; frame formatting `studio/src/generators/frames.ts` |
 | Rename | `studio/src/generators/rename.ts` (search, apply, undo), `studio/src/workshop/RenameDialog.tsx` |
 | Exports | `client/index.html` (the `chapter-epigraph` markup, Markdown and Word epigraph lines); the 2.0 export state carries `generated` (`studio/src/export/state.ts`) |
-| Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 30 |
+| Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 32 |
 
 - **Deterministic, with one exception.** The generator itself (`generateDeterministic`) is `mulberry32` seeded from
   the seed and the request's parameters (`canonicalJson`): the same request gives the same items, ids included, on any
