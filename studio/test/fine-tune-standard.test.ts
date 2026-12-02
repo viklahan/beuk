@@ -140,4 +140,16 @@ describe('Fine-tune: Standard is byte for byte what main made', () => {
     const main = JSON.parse(readFileSync(MAIN, 'utf8')) as { files: Record<string, string> };
     for (const fine of STANDARD_LIKE) expect(await files(fine), JSON.stringify(fine)).toEqual(main.files);
   }, 600_000);
+
+  it.skipIf(RECORD)('a step that is not Standard does reach them: the EPUB package\'s stylesheet and the CSS the print renderer receives', async () => {
+    const b = fixture('real/lantern-coast-book-one');
+    on(Object.assign({}, b, { theme: Object.assign({}, b.theme as Rec, { titleScale: 'larger', titleTracking: 'wide' }) }));
+    const RULE = '.chapter-title { font-size: 2.128em; letter-spacing: 0.07em; }';
+    for (const preset of ['generic', 'kdp']) expect(String(c.api.epubFiles(preset).find((f) => f.path === 'OEBPS/Styles/blitz.css')!.content).split('\n'), preset).toContain(RULE);
+    await (pc.api.preparePrintPress as () => Promise<unknown>)();
+    const html = String(pc.vars.buildPrintHtml());
+    const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+    expect(css.split('\n')).toContain(RULE);
+    expect(css.split('\n')).toContain('.ch-editorial_left .chapter-title { font-size: 2.358em; }');
+  }, 300_000);
 });
