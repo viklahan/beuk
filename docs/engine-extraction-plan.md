@@ -1,0 +1,96 @@
+# Moving Beuk's engine out of `client/index.html`
+
+Status: **plan, not started.** For after the invitee test window. Written 2026-12-02 at V's request ("why are we still working with 1.0?"). The numbers are measured on main `e699cb82`.
+
+## Why
+
+2.0 replaced 1.0's **interface**. It did not replace 1.0's **engine**. `client/index.html` still holds:
+
+- the code that makes the book: `buildBookCss` (every book's stylesheet), the Word export (`buildDocx*`), and the code the EPUB and print builds run;
+- every interface string in all 15 languages (`UI_STRINGS` and its feature blocks);
+- the Typography Studio's controls (markup and handlers, shown inside 2.0 through the Style session).
+
+The 2.0 studio loads that code as "the closure" (`studio/scripts/extract-closure.mjs`). The server's EPUB build extracts the same declarations (`src/book/epub/closure.ts`, `EPUB_ROOTS`). That sharing is why the studio, the server and every export agree byte for byte. Keeping it during the 2.0 migration was the right call: the exports are the product, and rewriting the engine together with the UI would have moved every export at once.
+
+The cost shows up every day. On 2026-12-02 every PR conflicted in this file or in the sign-off doc that tracks its strings:
+
+- the Workshop's strings collided with sections 30 and 31;
+- a z-index in one rule changed the top bar's text rendering;
+- the label, the ruler Undo and the Workshop each needed a CHANGELOG/strings merge.
+
+## What's there (measured on main e699cb82)
+
+| | |
+|---|---|
+| `client/index.html` | 100,423 lines |
+| String entries (one per line) | ~23,500, plus 484 one-line pack rows, in 39 `*_STRINGS` blocks |
+| `buildBookCss` | 451 lines (from line 32,722) |
+| Word export | 5 `buildDocx*` functions |
+| `BEUK:` feature markers | 2,596 |
+| Tests that already hold the engine to its output | `book-epub-parity`, `book-epub-closure`, `book-wrap-parity`, `book-wrap-closure`, `book-insights-closure`, `book-langs-epub`, `epub-rtl-table-bidi`, the DOCX size pins, ~522 page self-checks (`tools/page-selfchecks`), the studio suite, CI e2e |
+
+## The rules for every step
+
+1. **Strangler, not rewrite.** Move one piece into a TypeScript module that the studio, the server and print all import. The old code calls the new module until nothing calls the old code, and only then is the old code deleted.
+2. **Exports don't move.** Every step ends with every real test book's EPUB (kdp, generic, apple), print CSS and DOCX **byte-identical** to the golden set from step 0. A difference is either a bug or a deliberate change with its own PR and V's word.
+3. **One step, one PR, one deploy.** Each step is small enough to review and to roll back on its own.
+4. **No behaviour or look changes inside a move.** Improvements come after, as their own PRs.
+5. **The existing gates stay green:** CI, the page self-checks as the ledger says, and the Legion p95 typing gates.
+
+## Steps
+
+### 0. A golden snapshot (half a day)
+`tools/golden/`: for every book in `tests/fixtures/books/real/` plus the Testbooks set, build EPUB ×3 platforms, the print CSS, the DOCX and the standalone HTML, and record a sha256 per file (timestamps masked, as `epub-parity` does). One command compares a branch against the snapshot. This is the safety net for every later step. It extends `tools/book-corpus/epub-parity.mjs`; it doesn't replace it.
+
+### 1. Strings out of the HTML (2–3 days): the biggest win
+- Source of truth becomes `src/i18n/packs/<lang>.json`, one file per language, with keys grouped by feature.
+- The `UI_STRINGS` blocks in `client/index.html` become a **generated** block, rewritten by a script from the JSON and never edited by hand. A CI check fails if it's stale. The closure and the 1.0 page still find `UI_STRINGS` where they expect it, so no engine code changes.
+- `studio/scripts/extract-studio.mjs` reads the JSON instead of parsing HTML.
+- The sign-off doc stops numbering by integers: one file per change, `docs/signoff/2026-12-02-ruler-undo.md`, with status in its front matter. No more section-30 collisions; the tests read the folder.
+- **Done when:** the golden set is identical, all string tests are green, and two PRs that each add strings no longer conflict.
+
+**Step 1's design, researched 2026-12-02 on main 32f3db7f:**
+- **62 files read the strings straight out of `client/index.html`:** the 4 server closures (`src/book/{epub,insights,studio,wrap}/closure.ts`), `studio/scripts/extract-studio.mjs` and `extract-closure.mjs`, a few studio sources, and about 50 tests. So the move must not change where they read.
+- **Sources:** `src/i18n/strings/<feature>.json`, one file per feature block (e.g. `rulerundo.json`), each holding all 15 languages plus the block's own header comment. A new feature adds a new file, so two PRs no longer edit the same source.
+- **The 39 blocks in `index.html` become generated** (`npm run strings`) in exactly today's layout: one-line pack rows where they're one-line today, Hindi/Marathi inside `BEUK:ui-hi-mr` with their per-key comments. The 62 readers keep working, untouched.
+- **Acceptance:** a round trip. Parse today's 39 blocks into the JSON files, regenerate, and `client/index.html` must come out **byte-identical**. Then the golden snapshot (step 0) shows no export moved.
+- **Conflicts:** the JSON sources don't collide. A conflict inside the generated block is mechanical: keep either side, run `npm run strings`. A CI check fails if the block is stale.
+- **Later, separately:** point `extract-studio.mjs` at the JSON instead of the HTML, and the tests at the JSON one family at a time.
+
+### 2. `buildBookCss` to `src/book/css/` (2–3 days)
+- A pure TypeScript function `bookCss(theme, scope, opts)`, moved verbatim first and tidied only after the golden set holds.
+- The closure gets it as an import. The extraction learns to include a module (a small change to `extract-closure.mjs` / `closure.ts`), or the closure's `buildBookCss` becomes a one-line call into the module.
+- **Done when:** the golden set is identical; `book-epub-parity` and `book-wrap-parity` are green; the print renderer's CSS hash is unchanged.
+
+### 3. The Word export to `src/book/docx/` (2 days)
+Same pattern. **Done when** every book's DOCX bytes are unchanged (the sample stays 215,912 B).
+
+### 4. The Typography Studio panel as a 2.0 component (3–4 days)
+- `studio/src/style/TypographyStudio.tsx` writes the theme directly through the Style session. Fine-tune's controls, and any later ones, live there.
+- The 1.0 markup stays for `STUDIO_CLASSIC` until V decides (see below).
+- **Done when:** a studio test covers every control; screenshots at 1280 and 390 px, Paper and Candlelight, match the current panel; the self-checks hold.
+
+### 5. After that, piece by piece
+The EPUB file builder (`epubFiles`), print, the import. Each step has the same shape: module, import, golden set, delete.
+
+**Estimate for 0–4:** about 1.5–2 weeks of steady work. That's an estimate, not a promise. Step 1 alone removes most of today's merge pain.
+
+## Risks and their guards
+
+| Risk | Guard |
+|---|---|
+| An export changes by a byte nobody noticed | Golden snapshot on every PR (step 0) |
+| The closure breaks after a move (missing declaration) | `book-*-closure` tests; `closure.ts` throws naming the missing declaration |
+| The studio and the server drift apart | One module imported by both; parity tests |
+| A string lost in the JSON move | The generated block diffed against today's: same keys, same text, all 15 packs |
+| Interface looks shift | Page self-checks, e2e screenshots, the look guard |
+
+## Decisions for V (before step 1)
+
+1. **`STUDIO_CLASSIC`:** keep serving the old 1.0 page at all? If not, the 1.0 markup and its handlers can go once step 4 lands, which shrinks the file a lot.
+2. **Strings home:** `src/i18n/packs/<lang>.json` (proposed) or somewhere else.
+3. **The sign-off doc:** split it into one file per change (proposed), or keep one file and number sections at merge time.
+
+## Not in this plan
+- No change to how books look or export. That's the point.
+- No new framework. The stack (TypeScript, React/Vite studio, Node/Express, Postgres) stays; only where the engine code lives changes.
