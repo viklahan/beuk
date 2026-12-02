@@ -216,7 +216,7 @@ describe('Remove from every chapter: what it removes', () => {
   it('the plate fit is not a thing to remove: it is not offered', () => {
     const y = onDoc();
     expect(everych.removalPlan(y, everych.ctxOf(c, y))!.rows.map((r) => r.id)).toEqual(['backdrop', 'dropCap', 'smallCaps']);
-    expect(everych.removeFromEvery(c, y, 'plateFit' as Rm)).toBeNull();
+    expect(everych.removeFromEvery(c, y, 'plateFit' as everych.RowId)).toBeNull();
   });
 
   it('when no chapter has it nothing is written: no transaction, no snapshot', () => {
@@ -292,18 +292,24 @@ describe('the button', () => {
     const btn = $('btnEveryChRemove')!;
     expect(btn.textContent).toBe('Remove from every chapter…');
     expect(btn.closest('.everych-open')).toBe($('btnEveryChapter')!.closest('.everych-open'));
-    expect(btn.disabled).toBe(false);
+    expect(btn.getAttribute('aria-disabled')).toBeNull();
     cleanup();
     const bare = BOOK();
     for (const s of bare.sections as Rec[]) if (s.kind === 'body' && s.type !== 'part') Object.assign(s, { backdropId: null, dropCap: false, smallCaps: false });
     const y2 = onDoc(bare);
     await mount(y2, 'c2');
-    expect($('btnEveryChRemove')!.disabled).toBe(true);
-    expect($('btnEveryChRemove')!.title).toBe('No chapter has a backdrop, a drop cap or a small-caps lead-in to remove.');
+    // disabled, and still in the Tab order so its reason can be reached on focus (aria-disabled, as the chapter menu)
+    const off = $('btnEveryChRemove')!;
+    expect(off.getAttribute('aria-disabled')).toBe('true');
+    expect(off.title).toBe('No chapter has a backdrop, a drop cap or a small-caps lead-in to remove.');
+    expect(off.tabIndex).toBe(0);
+    await press(off);
+    expect($('modalEveryChRemove'), 'pressing it opens nothing').toBeNull();
     // and it comes back when a chapter gets one
     const c4 = sectionList(y2).find((m) => m instanceof Y.Map && m.get('id') === 'c4') as Y.Map<unknown>;
     act(() => void c4.set('dropCap', true));
-    expect($('btnEveryChRemove')!.disabled).toBe(false);
+    expect($('btnEveryChRemove')!.getAttribute('aria-disabled')).toBeNull();
+    expect($('btnEveryChRemove')!.title).toBe('');
   });
 });
 

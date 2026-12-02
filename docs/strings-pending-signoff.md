@@ -12534,3 +12534,309 @@ translation service or API was called. Numbered 29: sections 1 to 28 are taken.
 - **mr** मराठी: `दुसरे काहीतरी चालू आहे. ते पूर्ण झाल्यावर पुन्हा प्रयत्न करा.`
 - **ja** 日本語: `別の作業が進行中です。終わってからもう一度お試しください。`
 - **zh-Hans** 简体中文: `另一项任务正在进行。等它完成后再试一次。`
+
+## 30. "Remove from every chapter" (15 keys, 2026-12-01)
+
+V, 2026-12-01: "We also need the option to remove from all chapters -> what we apply 'use on all chapters.'" Beside
+"Use on every chapter…" at the end of a chapter's settings the studio now offers "Remove from every chapter…": the
+backdrop, the drop cap or the small-caps lead-in taken off every chapter at once (`studio/src/chapters/everych.ts`
+`removeFromEvery`, `EveryChapter.tsx`). Its 15 keys are in `client/index.html`, all `everych.rm*`: English and the
+12 packs beside it in `EVERYCHAPTER_STRINGS` (`BEUK:everychapter`), Hindi and Marathi in the `BEUK:ui-hi-mr` block
+after each pack's `everych.proseNone`. **English is Claude's, for V to confirm in the PR. All 14 other languages below
+are UNSIGNED drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API
+was called. The section number may change when another branch's section merges first (take the next free number at
+merge); it is not covered by any earlier sign-off.
+
+How the drafts were made:
+
+- Placeholders (`{n}`, `{total}`, `{setting}`, `{error}`) are kept byte for byte; `studio/test/every-chapter.test.tsx`
+  checks it in every language with the 26 keys of section 5, and that no string has an exclamation mark.
+- No plural forms, as section 5: every count stands after a colon ("Chapters with a backdrop now: {n} of {total}"). So the
+  question is "Remove the backdrop from every chapter?" followed by the count, rather than "… from all {n} chapters?",
+  which would need a plural form in Polish, Russian and Arabic.
+- The verb follows each language's ordinary word for taking something off (es *quitar*, fr *retirer*, de *entfernen*,
+  it *togliere*, pt *remover*, nl *verwijderen*, pl *usunąć*, ru *убрать*, tr *kaldırmak*, ar *إزالة*, ja 外す, zh 移除,
+  hi हटाना, mr काढणे). The things removed are the chapter settings' own words for them (`editor.backdrop`,
+  `editor.dropCap`, `editor.smallCaps` in each pack), and the scope sentence is section 5's `everych.scope` with
+  "this chapter included" added (the remove reaches the open chapter too; the copy does not).
+- `everych.rmDone` follows `everych.done`/`everych.doneItem`: **fr** keeps its space before the colon, **ja** and
+  **zh-Hans** use the full-width colon. **ja** and **zh-Hans** put the total before the count, as section 5 does.
+- `everych.rmFailed` follows each language's `everych.failed`.
+
+Points worth a look:
+
+- **tr** turns the questions into "… kaldırılsın mı?" (should it be removed?), the usual Turkish form for a confirm.
+- **ar** uses the Arabic question mark (؟).
+- **pt** (Portugal) uses *definição* (feminine), so the count reads "Capítulos que a têm agora".
+- Under the backdrop row the question says the pictures stay in the book: removing a backdrop never deletes the picture
+  from the book's library.
+
+### `everych.rmOpen`
+
+- **en** (source, Claude's): Remove from every chapter…
+- **es** Español: `Quitar de todos los capítulos…`
+- **fr** Français: `Retirer de tous les chapitres…`
+- **de** Deutsch: `Aus allen Kapiteln entfernen…`
+- **it** Italiano: `Togli da tutti i capitoli…`
+- **pt** Português: `Remover de todos os capítulos…`
+- **nl** Nederlands: `Uit elk hoofdstuk verwijderen…`
+- **pl** Polski: `Usuń ze wszystkich rozdziałów…`
+- **ru** Русский: `Убрать из всех глав…`
+- **tr** Türkçe: `Tüm bölümlerden kaldır…`
+- **ar** العربية: `إزالة من كل الفصول…`
+- **hi** हिन्दी: `हर अध्याय से हटाएँ…`
+- **mr** मराठी: `प्रत्येक प्रकरणातून काढा…`
+- **ja** 日本語: `すべての章から外す…`
+- **zh-Hans** 简体中文: `从所有章节移除…`
+
+### `everych.rmApply`
+
+- **en** (source, Claude's): Remove from every chapter
+- **es** Español: `Quitar de todos los capítulos`
+- **fr** Français: `Retirer de tous les chapitres`
+- **de** Deutsch: `Aus allen Kapiteln entfernen`
+- **it** Italiano: `Togli da tutti i capitoli`
+- **pt** Português: `Remover de todos os capítulos`
+- **nl** Nederlands: `Uit elk hoofdstuk verwijderen`
+- **pl** Polski: `Usuń ze wszystkich rozdziałów`
+- **ru** Русский: `Убрать из всех глав`
+- **tr** Türkçe: `Tüm bölümlerden kaldır`
+- **ar** العربية: `إزالة من كل الفصول`
+- **hi** हिन्दी: `हर अध्याय से हटाएँ`
+- **mr** मराठी: `प्रत्येक प्रकरणातून काढा`
+- **ja** 日本語: `すべての章から外す`
+- **zh-Hans** 简体中文: `从所有章节移除`
+
+### `everych.rmScope`
+
+- **en** (source, Claude's): Every chapter means every section in the body of the book except Part dividers, this chapter included. Chapters not included in the export are changed too. Front and back matter are not changed.
+- **es** Español: `Todos los capítulos son todas las secciones del cuerpo del libro, salvo los separadores de parte, incluido este capítulo. Los capítulos no incluidos en la exportación también cambian. Las páginas iniciales y finales no cambian.`
+- **fr** Français: `Tous les chapitres, c'est-à-dire toutes les sections du corps du livre, sauf les séparateurs de partie, ce chapitre compris. Les chapitres non inclus dans l'export sont modifiés eux aussi. Les pages liminaires et finales ne sont pas modifiées.`
+- **de** Deutsch: `Alle Kapitel heißt: jeder Abschnitt im Hauptteil des Buchs außer den Teil-Trennern, dieses Kapitel eingeschlossen. Kapitel, die nicht in den Export aufgenommen sind, werden ebenfalls geändert. Frontmatter und Anhang werden nicht geändert.`
+- **it** Italiano: `Tutti i capitoli significa tutte le sezioni del corpo del libro, tranne i divisori di parte, compreso questo capitolo. Cambiano anche i capitoli non inclusi nell'esportazione. Le pagine iniziali e finali non cambiano.`
+- **pt** Português: `Todos os capítulos são todas as secções do corpo do livro, exceto os divisores de parte, incluindo este capítulo. Os capítulos não incluídos na exportação também são alterados. As páginas iniciais e finais não são alteradas.`
+- **nl** Nederlands: `Elk hoofdstuk betekent: elke sectie in de hoofdtekst van het boek, behalve deelscheidingen, dit hoofdstuk inbegrepen. Hoofdstukken die niet in de export zijn opgenomen, worden ook gewijzigd. Het voormateriaal en de secties achterin worden niet gewijzigd.`
+- **pl** Polski: `Wszystkie rozdziały to każda sekcja w treści głównej książki oprócz separatorów części, łącznie z tym rozdziałem. Rozdziały nieuwzględnione w eksporcie też się zmieniają. Materiały wstępne i końcowe się nie zmieniają.`
+- **ru** Русский: `Все главы — это все разделы основного текста книги, кроме разделителей частей, включая эту главу. Главы, не включённые в экспорт, тоже изменяются. Начальные и заключительные страницы не изменяются.`
+- **tr** Türkçe: `Tüm bölümler, kısım ayırıcıları dışında, bu bölüm de dahil olmak üzere kitabın gövdesindeki her bölümdür. Dışa aktarıma dahil edilmeyen bölümler de değişir. Ön ve arka sayfalar değişmez.`
+- **ar** العربية: `كل الفصول تعني كل قسم في متن الكتاب ما عدا فواصل الأجزاء، ومنها هذا الفصل. الفصول غير المضمّنة في التصدير تتغيّر أيضًا. الصفحات الأولى والأخيرة لا تتغيّر.`
+- **hi** हिन्दी: `हर अध्याय का मतलब है किताब के मुख्य हिस्से का हर सेक्शन, भाग-विभाजकों को छोड़कर, और यह अध्याय भी। जो अध्याय एक्सपोर्ट में शामिल नहीं हैं, वे भी बदलेंगे। शुरुआती पन्ने और आखिरी पन्ने नहीं बदलेंगे।`
+- **mr** मराठी: `प्रत्येक प्रकरण म्हणजे पुस्तकाच्या मुख्य भागातील भाग-विभाजक सोडून प्रत्येक विभाग, हे प्रकरणही. एक्सपोर्टमध्ये समाविष्ट नसलेली प्रकरणेही बदलतात. सुरुवातीची पाने आणि शेवटची पाने बदलत नाहीत.`
+- **ja** 日本語: `「すべての章」とは、本文にあるセクションのうち、部の区切りを除くすべてで、この章も含みます。書き出しに含めていない章も変更されます。前付けと後付けは変更されません。`
+- **zh-Hans** 简体中文: `“所有章节”指正文中的每一节，部分隔页除外，也包括本章。未包含在导出中的章节也会更改。前置页和后置页不会更改。`
+
+### `everych.rmPick`
+
+- **en** (source, Claude's): Setting to remove from every chapter
+- **es** Español: `Ajuste que se quita de todos los capítulos`
+- **fr** Français: `Réglage à retirer de tous les chapitres`
+- **de** Deutsch: `Einstellung, die aus allen Kapiteln entfernt wird`
+- **it** Italiano: `Impostazione da togliere da tutti i capitoli`
+- **pt** Português: `Definição a remover de todos os capítulos`
+- **nl** Nederlands: `Instelling die uit elk hoofdstuk wordt verwijderd`
+- **pl** Polski: `Ustawienie usuwane ze wszystkich rozdziałów`
+- **ru** Русский: `Настройка, которая убирается из всех глав`
+- **tr** Türkçe: `Tüm bölümlerden kaldırılacak ayar`
+- **ar** العربية: `الإعداد الذي يُزال من كل الفصول`
+- **hi** हिन्दी: `हर अध्याय से हटाने वाली सेटिंग`
+- **mr** मराठी: `प्रत्येक प्रकरणातून काढायचे सेटिंग`
+- **ja** 日本語: `すべての章から外す設定`
+- **zh-Hans** 简体中文: `要从所有章节移除的设置`
+
+### `everych.rmCount`
+
+- **en** (source, Claude's): Chapters that have it now: {n} of {total}
+- **es** Español: `Capítulos que lo tienen ahora: {n} de {total}`
+- **fr** Français: `Chapitres qui l'ont maintenant : {n} sur {total}`
+- **de** Deutsch: `Kapitel, die das jetzt haben: {n} von {total}`
+- **it** Italiano: `Capitoli che ce l'hanno ora: {n} su {total}`
+- **pt** Português: `Capítulos que a têm agora: {n} de {total}`
+- **nl** Nederlands: `Hoofdstukken die het nu hebben: {n} van {total}`
+- **pl** Polski: `Rozdziały, które to teraz mają: {n} z {total}`
+- **ru** Русский: `Главы, где это есть сейчас: {n} из {total}`
+- **tr** Türkçe: `Şu anda buna sahip bölümler: {n} / {total}`
+- **ar** العربية: `الفصول التي فيها هذا الآن: {n} من {total}`
+- **hi** हिन्दी: `अभी जिन अध्यायों में यह है: {total} में से {n}`
+- **mr** मराठी: `सध्या हे असलेली प्रकरणे: {total} पैकी {n}`
+- **ja** 日本語: `いまこの設定がある章：{total} 章中 {n} 章`
+- **zh-Hans** 简体中文: `现在有此设置的章节：{total} 章中的 {n} 章`
+
+### `everych.rmNone`
+
+- **en** (source, Claude's): No chapter has it now.
+- **es** Español: `Ningún capítulo lo tiene ahora.`
+- **fr** Français: `Aucun chapitre ne l'a maintenant.`
+- **de** Deutsch: `Kein Kapitel hat das jetzt.`
+- **it** Italiano: `Nessun capitolo ce l'ha ora.`
+- **pt** Português: `Nenhum capítulo a tem agora.`
+- **nl** Nederlands: `Geen hoofdstuk heeft het nu.`
+- **pl** Polski: `Żaden rozdział tego teraz nie ma.`
+- **ru** Русский: `Сейчас этого нет ни в одной главе.`
+- **tr** Türkçe: `Şu anda hiçbir bölümde yok.`
+- **ar** العربية: `لا يوجد هذا في أي فصل الآن.`
+- **hi** हिन्दी: `अभी किसी अध्याय में यह नहीं है।`
+- **mr** मराठी: `सध्या कोणत्याही प्रकरणात हे नाही.`
+- **ja** 日本語: `いまこの設定がある章はありません。`
+- **zh-Hans** 简体中文: `现在没有章节有此设置。`
+
+### `everych.rmNoneAll`
+
+- **en** (source, Claude's): No chapter has a backdrop, a drop cap or a small-caps lead-in to remove.
+- **es** Español: `Ningún capítulo tiene un fondo, una letra capital ni versalitas iniciales que quitar.`
+- **fr** Français: `Aucun chapitre n'a d'arrière-plan, de lettrine ni de début en petites capitales à retirer.`
+- **de** Deutsch: `Kein Kapitel hat einen Hintergrund, eine Initiale oder einen Kapitälchen-Anlauf, der sich entfernen ließe.`
+- **it** Italiano: `Nessun capitolo ha uno sfondo, un capolettera o un inizio in maiuscoletto da togliere.`
+- **pt** Português: `Nenhum capítulo tem fundo, capitular ou abertura em versaletes para remover.`
+- **nl** Nederlands: `Geen hoofdstuk heeft een achtergrond, een initiaal of een aanhef in kleinkapitalen om te verwijderen.`
+- **pl** Polski: `Żaden rozdział nie ma tła, inicjału ani początku kapitalikami do usunięcia.`
+- **ru** Русский: `Ни в одной главе нет фона, буквицы или зачина капителью, которые можно убрать.`
+- **tr** Türkçe: `Hiçbir bölümde kaldırılacak bir arka plan, büyük ilk harf ya da küçük büyük harfli giriş yok.`
+- **ar** العربية: `لا يوجد في أي فصل خلفية أو حرف استهلالي كبير أو بداية بأحرف صغيرة كبيرة لإزالتها.`
+- **hi** हिन्दी: `किसी भी अध्याय में हटाने के लिए पृष्ठभूमि, ड्रॉप कैप या स्मॉल-कैप्स शुरुआत नहीं है।`
+- **mr** मराठी: `कोणत्याही प्रकरणात काढण्यासाठी पार्श्वभूमी, ड्रॉप कॅप किंवा स्मॉल-कॅप्स सुरुवात नाही.`
+- **ja** 日本語: `外せる背景、ドロップキャップ、スモールキャップスの書き出しがある章はありません。`
+- **zh-Hans** 简体中文: `没有章节有可移除的背景、首字放大或小型大写引子。`
+
+### `everych.rmAskBackdrop`
+
+- **en** (source, Claude's): Remove the backdrop from every chapter? Chapters with a backdrop now: {n} of {total}. Each loses its own backdrop, whatever picture it is; the pictures stay in the book.
+- **es** Español: `¿Quitar el fondo de todos los capítulos? Capítulos con fondo ahora: {n} de {total}. Cada uno pierde su propio fondo, sea cual sea la imagen; las imágenes siguen en el libro.`
+- **fr** Français: `Retirer l'arrière-plan de tous les chapitres ? Chapitres avec un arrière-plan maintenant : {n} sur {total}. Chacun perd son propre arrière-plan, quelle que soit l'image ; les images restent dans le livre.`
+- **de** Deutsch: `Den Hintergrund aus allen Kapiteln entfernen? Kapitel mit Hintergrund jetzt: {n} von {total}. Jedes verliert seinen eigenen Hintergrund, welches Bild es auch ist; die Bilder bleiben im Buch.`
+- **it** Italiano: `Togliere lo sfondo da tutti i capitoli? Capitoli con uno sfondo ora: {n} su {total}. Ognuno perde il proprio sfondo, qualunque sia l'immagine; le immagini restano nel libro.`
+- **pt** Português: `Remover o fundo de todos os capítulos? Capítulos com fundo agora: {n} de {total}. Cada um perde o seu próprio fundo, seja qual for a imagem; as imagens ficam no livro.`
+- **nl** Nederlands: `De achtergrond uit elk hoofdstuk verwijderen? Hoofdstukken met een achtergrond nu: {n} van {total}. Elk verliest zijn eigen achtergrond, welke afbeelding het ook is; de afbeeldingen blijven in het boek.`
+- **pl** Polski: `Usunąć tło ze wszystkich rozdziałów? Rozdziały z tłem teraz: {n} z {total}. Każdy traci własne tło, niezależnie od obrazu; obrazy zostają w książce.`
+- **ru** Русский: `Убрать фон из всех глав? Главы с фоном сейчас: {n} из {total}. Каждая теряет свой фон, какое бы это ни было изображение; изображения остаются в книге.`
+- **tr** Türkçe: `Arka plan tüm bölümlerden kaldırılsın mı? Şu anda arka planı olan bölümler: {n} / {total}. Resim hangisi olursa olsun her biri kendi arka planını kaybeder; resimler kitapta kalır.`
+- **ar** العربية: `إزالة الخلفية من كل الفصول؟ الفصول التي لها خلفية الآن: {n} من {total}. يفقد كل فصل خلفيته الخاصة أيًّا كانت الصورة؛ وتبقى الصور في الكتاب.`
+- **hi** हिन्दी: `हर अध्याय से पृष्ठभूमि हटाएँ? अभी पृष्ठभूमि वाले अध्याय: {total} में से {n}। हर अध्याय की अपनी पृष्ठभूमि हटेगी, चाहे तस्वीर कोई भी हो; तस्वीरें किताब में बनी रहेंगी।`
+- **mr** मराठी: `प्रत्येक प्रकरणातून पार्श्वभूमी काढायची? सध्या पार्श्वभूमी असलेली प्रकरणे: {total} पैकी {n}. चित्र कोणतेही असो, प्रत्येक प्रकरणाची स्वतःची पार्श्वभूमी जाईल; चित्रे पुस्तकात राहतील.`
+- **ja** 日本語: `すべての章から背景を外しますか？いま背景がある章：{total} 章中 {n} 章。どの画像であっても、各章は自分の背景を失います。画像は本の中に残ります。`
+- **zh-Hans** 简体中文: `从所有章节移除背景？现在有背景的章节：{total} 章中的 {n} 章。无论是哪张图片，每章都会失去自己的背景；图片仍保留在书中。`
+
+### `everych.rmAskDropCap`
+
+- **en** (source, Claude's): Remove the drop cap from every chapter? Chapters with a drop cap now: {n} of {total}. Each has its drop cap turned off.
+- **es** Español: `¿Quitar la letra capital de todos los capítulos? Capítulos con letra capital ahora: {n} de {total}. En cada uno se desactiva la letra capital.`
+- **fr** Français: `Retirer la lettrine de tous les chapitres ? Chapitres avec une lettrine maintenant : {n} sur {total}. La lettrine est désactivée dans chacun.`
+- **de** Deutsch: `Die Initiale aus allen Kapiteln entfernen? Kapitel mit Initiale jetzt: {n} von {total}. In jedem wird die Initiale ausgeschaltet.`
+- **it** Italiano: `Togliere il capolettera da tutti i capitoli? Capitoli con il capolettera ora: {n} su {total}. In ognuno il capolettera viene disattivato.`
+- **pt** Português: `Remover a capitular de todos os capítulos? Capítulos com capitular agora: {n} de {total}. Em cada um, a capitular é desativada.`
+- **nl** Nederlands: `De initiaal uit elk hoofdstuk verwijderen? Hoofdstukken met een initiaal nu: {n} van {total}. In elk ervan wordt de initiaal uitgezet.`
+- **pl** Polski: `Usunąć inicjał ze wszystkich rozdziałów? Rozdziały z inicjałem teraz: {n} z {total}. W każdym inicjał zostaje wyłączony.`
+- **ru** Русский: `Убрать буквицу из всех глав? Главы с буквицей сейчас: {n} из {total}. В каждой буквица выключается.`
+- **tr** Türkçe: `Büyük ilk harf tüm bölümlerden kaldırılsın mı? Şu anda büyük ilk harfi olan bölümler: {n} / {total}. Her birinde büyük ilk harf kapatılır.`
+- **ar** العربية: `إزالة الحرف الاستهلالي الكبير من كل الفصول؟ الفصول التي فيها حرف استهلالي كبير الآن: {n} من {total}. يُعطَّل الحرف الاستهلالي في كل منها.`
+- **hi** हिन्दी: `हर अध्याय से ड्रॉप कैप हटाएँ? अभी ड्रॉप कैप वाले अध्याय: {total} में से {n}। हर अध्याय में ड्रॉप कैप बंद हो जाएगा।`
+- **mr** मराठी: `प्रत्येक प्रकरणातून ड्रॉप कॅप काढायची? सध्या ड्रॉप कॅप असलेली प्रकरणे: {total} पैकी {n}. प्रत्येक प्रकरणात ड्रॉप कॅप बंद होईल.`
+- **ja** 日本語: `すべての章からドロップキャップを外しますか？いまドロップキャップがある章：{total} 章中 {n} 章。各章でドロップキャップがオフになります。`
+- **zh-Hans** 简体中文: `从所有章节移除首字放大？现在有首字放大的章节：{total} 章中的 {n} 章。每章的首字放大都会关闭。`
+
+### `everych.rmAskSmallCaps`
+
+- **en** (source, Claude's): Remove the small-caps lead-in from every chapter? Chapters with a small-caps lead-in now: {n} of {total}. Each has its lead-in turned off.
+- **es** Español: `¿Quitar las versalitas iniciales de todos los capítulos? Capítulos con versalitas iniciales ahora: {n} de {total}. En cada uno se desactivan las versalitas iniciales.`
+- **fr** Français: `Retirer le début en petites capitales de tous les chapitres ? Chapitres avec un début en petites capitales maintenant : {n} sur {total}. Il est désactivé dans chacun.`
+- **de** Deutsch: `Den Kapitälchen-Anlauf aus allen Kapiteln entfernen? Kapitel mit Kapitälchen-Anlauf jetzt: {n} von {total}. In jedem wird er ausgeschaltet.`
+- **it** Italiano: `Togliere l'inizio in maiuscoletto da tutti i capitoli? Capitoli con l'inizio in maiuscoletto ora: {n} su {total}. In ognuno viene disattivato.`
+- **pt** Português: `Remover a abertura em versaletes de todos os capítulos? Capítulos com abertura em versaletes agora: {n} de {total}. Em cada um, é desativada.`
+- **nl** Nederlands: `De aanhef in kleinkapitalen uit elk hoofdstuk verwijderen? Hoofdstukken met een aanhef in kleinkapitalen nu: {n} van {total}. In elk ervan wordt die uitgezet.`
+- **pl** Polski: `Usunąć początek kapitalikami ze wszystkich rozdziałów? Rozdziały z początkiem kapitalikami teraz: {n} z {total}. W każdym zostaje on wyłączony.`
+- **ru** Русский: `Убрать зачин капителью из всех глав? Главы с зачином капителью сейчас: {n} из {total}. В каждой он выключается.`
+- **tr** Türkçe: `Küçük büyük harfli giriş tüm bölümlerden kaldırılsın mı? Şu anda küçük büyük harfli girişi olan bölümler: {n} / {total}. Her birinde kapatılır.`
+- **ar** العربية: `إزالة البداية بأحرف صغيرة كبيرة من كل الفصول؟ الفصول التي فيها هذه البداية الآن: {n} من {total}. تُعطَّل في كل منها.`
+- **hi** हिन्दी: `हर अध्याय से स्मॉल-कैप्स शुरुआत हटाएँ? अभी स्मॉल-कैप्स शुरुआत वाले अध्याय: {total} में से {n}। हर अध्याय में यह बंद हो जाएगी।`
+- **mr** मराठी: `प्रत्येक प्रकरणातून स्मॉल-कॅप्स सुरुवात काढायची? सध्या स्मॉल-कॅप्स सुरुवात असलेली प्रकरणे: {total} पैकी {n}. प्रत्येक प्रकरणात ती बंद होईल.`
+- **ja** 日本語: `すべての章からスモールキャップスの書き出しを外しますか？いまスモールキャップスの書き出しがある章：{total} 章中 {n} 章。各章でオフになります。`
+- **zh-Hans** 简体中文: `从所有章节移除小型大写引子？现在有小型大写引子的章节：{total} 章中的 {n} 章。每章的小型大写引子都会关闭。`
+
+### `everych.rmPoems`
+
+- **en** (source, Claude's): Poems are left as they are.
+- **es** Español: `Los poemas se dejan como están.`
+- **fr** Français: `Les poèmes restent tels quels.`
+- **de** Deutsch: `Gedichte bleiben, wie sie sind.`
+- **it** Italiano: `Le poesie restano come sono.`
+- **pt** Português: `Os poemas ficam como estão.`
+- **nl** Nederlands: `Gedichten blijven zoals ze zijn.`
+- **pl** Polski: `Wiersze zostają bez zmian.`
+- **ru** Русский: `Стихотворения остаются как есть.`
+- **tr** Türkçe: `Şiirler olduğu gibi kalır.`
+- **ar** العربية: `القصائد تبقى كما هي.`
+- **hi** हिन्दी: `कविताओं को जैसा है वैसा छोड़ा जाता है।`
+- **mr** मराठी: `कविता आहेत तशाच ठेवल्या जातात.`
+- **ja** 日本語: `詩はそのままです。`
+- **zh-Hans** 简体中文: `诗歌保持不变。`
+
+### `everych.rmWarn`
+
+- **en** (source, Claude's): Only the chosen setting is removed; no text is changed.
+- **es** Español: `Solo se quita el ajuste elegido; no se cambia ningún texto.`
+- **fr** Français: `Seul le réglage choisi est retiré ; aucun texte n'est modifié.`
+- **de** Deutsch: `Nur die gewählte Einstellung wird entfernt; kein Text wird geändert.`
+- **it** Italiano: `Si toglie solo l'impostazione scelta; nessun testo viene modificato.`
+- **pt** Português: `Só é removida a definição escolhida; nenhum texto é alterado.`
+- **nl** Nederlands: `Alleen de gekozen instelling wordt verwijderd; er wordt geen tekst gewijzigd.`
+- **pl** Polski: `Usuwane jest tylko wybrane ustawienie; żaden tekst się nie zmienia.`
+- **ru** Русский: `Убирается только выбранная настройка; текст не изменяется.`
+- **tr** Türkçe: `Yalnızca seçilen ayar kaldırılır; hiçbir metin değişmez.`
+- **ar** العربية: `لا يُزال إلا الإعداد المختار؛ ولا يتغيّر أي نص.`
+- **hi** हिन्दी: `सिर्फ़ चुनी गई सेटिंग हटेगी; कोई टेक्स्ट नहीं बदलेगा।`
+- **mr** मराठी: `फक्त निवडलेले सेटिंग काढले जाते; कोणताही मजकूर बदलत नाही.`
+- **ja** 日本語: `外すのは選んだ設定だけで、本文は変更されません。`
+- **zh-Hans** 简体中文: `只移除所选的设置；不更改任何文字。`
+
+### `everych.rmDone`
+
+- **en** (source, Claude's): Removed from every chapter. {setting}: {n}
+- **es** Español: `Quitado de todos los capítulos. {setting}: {n}`
+- **fr** Français: `Retiré de tous les chapitres. {setting} : {n}`
+- **de** Deutsch: `Aus allen Kapiteln entfernt. {setting}: {n}`
+- **it** Italiano: `Tolto da tutti i capitoli. {setting}: {n}`
+- **pt** Português: `Removido de todos os capítulos. {setting}: {n}`
+- **nl** Nederlands: `Uit elk hoofdstuk verwijderd. {setting}: {n}`
+- **pl** Polski: `Usunięto ze wszystkich rozdziałów. {setting}: {n}`
+- **ru** Русский: `Убрано из всех глав. {setting}: {n}`
+- **tr** Türkçe: `Tüm bölümlerden kaldırıldı. {setting}: {n}`
+- **ar** العربية: `أُزيل من كل الفصول. {setting}: {n}`
+- **hi** हिन्दी: `हर अध्याय से हटा दिया गया। {setting}: {n}`
+- **mr** मराठी: `प्रत्येक प्रकरणातून काढले. {setting}: {n}`
+- **ja** 日本語: `すべての章から外しました。{setting}：{n}`
+- **zh-Hans** 简体中文: `已从所有章节移除。{setting}：{n}`
+
+### `everych.rmNothing`
+
+- **en** (source, Claude's): No chapter has it now. Nothing was changed.
+- **es** Español: `Ningún capítulo lo tiene ahora. No se cambió nada.`
+- **fr** Français: `Aucun chapitre ne l'a maintenant. Rien n'a été modifié.`
+- **de** Deutsch: `Kein Kapitel hat das jetzt. Nichts wurde geändert.`
+- **it** Italiano: `Nessun capitolo ce l'ha ora. Non è stato modificato nulla.`
+- **pt** Português: `Nenhum capítulo a tem agora. Nada foi alterado.`
+- **nl** Nederlands: `Geen hoofdstuk heeft het nu. Er is niets gewijzigd.`
+- **pl** Polski: `Żaden rozdział tego teraz nie ma. Nic nie zostało zmienione.`
+- **ru** Русский: `Сейчас этого нет ни в одной главе. Ничего не изменено.`
+- **tr** Türkçe: `Şu anda hiçbir bölümde yok. Hiçbir şey değiştirilmedi.`
+- **ar** العربية: `لا يوجد هذا في أي فصل الآن. لم يتغيّر شيء.`
+- **hi** हिन्दी: `अभी किसी अध्याय में यह नहीं है। कुछ भी नहीं बदला गया।`
+- **mr** मराठी: `सध्या कोणत्याही प्रकरणात हे नाही. काहीही बदलले नाही.`
+- **ja** 日本語: `いまこの設定がある章はありません。何も変更していません。`
+- **zh-Hans** 简体中文: `现在没有章节有此设置。没有任何更改。`
+
+### `everych.rmFailed`
+
+- **en** (source, Claude's): The setting could not be removed. Nothing was changed. The error was: {error}
+- **es** Español: `No se pudo quitar el ajuste. No se cambió nada. El error fue: {error}`
+- **fr** Français: `Le réglage n'a pas pu être retiré. Rien n'a été modifié. L'erreur était : {error}`
+- **de** Deutsch: `Die Einstellung konnte nicht entfernt werden. Nichts wurde geändert. Der Fehler war: {error}`
+- **it** Italiano: `Non è stato possibile togliere l'impostazione. Non è stato modificato nulla. L'errore era: {error}`
+- **pt** Português: `Não foi possível remover a definição. Nada foi alterado. O erro foi: {error}`
+- **nl** Nederlands: `De instelling kon niet worden verwijderd. Er is niets gewijzigd. De fout was: {error}`
+- **pl** Polski: `Nie udało się usunąć ustawienia. Nic nie zostało zmienione. Błąd: {error}`
+- **ru** Русский: `Не удалось убрать настройку. Ничего не изменено. Ошибка: {error}`
+- **tr** Türkçe: `Ayar kaldırılamadı. Hiçbir şey değiştirilmedi. Hata şuydu: {error}`
+- **ar** العربية: `تعذّرت إزالة الإعداد. لم يتغيّر شيء. الخطأ: {error}`
+- **hi** हिन्दी: `सेटिंग हटाई नहीं जा सकी। कुछ भी नहीं बदला गया। गड़बड़ी यह थी: {error}`
+- **mr** मराठी: `सेटिंग काढता आले नाही. काहीही बदलले नाही. त्रुटी अशी होती: {error}`
+- **ja** 日本語: `設定を外せませんでした。何も変更していません。エラー：{error}`
+- **zh-Hans** 简体中文: `无法移除该设置。没有任何更改。错误：{error}`
