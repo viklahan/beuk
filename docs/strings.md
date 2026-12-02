@@ -34,9 +34,11 @@ as before.
 - `html`: where and how the strings sit in the page: the block's header
   comment and merge line (`frame`), key order and line breaks (`lines`),
   and the few spots that differ from the house style. You rarely touch it.
-  A key not listed there goes on a new line at the end of its block (in
-  `ui-hi-mr`, at the end of the hi and mr packs); to put it elsewhere, add
-  it to `lines`. A key you delete from `strings` disappears from the page.
+  A key not listed there goes on a new line at the end of its block; its
+  Hindi and Marathi go right after the nearest key before it (in English
+  page order) that `ui-hi-mr` lists, so beside the feature's own hi/mr
+  keys. To put a key elsewhere, add it to `lines`. A key you delete from
+  `strings` disappears from the page.
 
 Files: the 39 feature blocks (`rulerundo.json`, …), the core packs split by
 their BEUK sections (`main-core`, `main-goalspace`, `main-layout`,
@@ -51,15 +53,33 @@ unnamed blocks), the plural extras (`plurals-*`), the tables, and
    new feature: `{"feature": "<feature>", "strings": {…all 15 languages…}}`).
 2. `npm run strings`: rewrites the blocks in `client/index.html`. A new file
    becomes a whole new block, `const <FEATURE>_STRINGS = {…}` with its merge
-   line and `BEUK:<feature>` markers, after the last feature block.
+   line and `BEUK:<feature>` markers. Where it goes depends on its name
+   alone: right after the framed feature block whose name is the greatest
+   not after it (plain code-unit order), or in front of the block with the
+   smallest name. Once written it stays where it is.
 3. Commit both the JSON and `index.html`.
 
 `npm run strings -- --check` only reports whether the page is stale.
 
 ## Merge conflicts
 
-- In a JSON source: resolve it like any file. Two PRs that add strings to
-  different features no longer touch the same source.
+New strings are placed so that two PRs touching different features change
+different lines of `index.html`. Measured with real two-branch merges
+(`tests/strings-placement.test.ts` runs the same merges with
+`git merge-file`):
+
+| Two branches that… | Result |
+|---|---|
+| add keys to two different feature blocks, even neighbours (`indentruler`, `rulerundo`) or far apart | no conflict |
+| add keys to two different older sets (`lockcopy`, `sync`) or core sections (`main-tips`, `main-core`) | no conflict |
+| add a key to one feature, and a new feature | no conflict |
+| add two new features whose names sort into different gaps (`alphafeat`, `zetafeat`; `alphafeat`, `betafeat`) | no conflict |
+| add two new features whose names sort into the same gap (`betafeat`, `betafoo`: both after `arccopystrings`) | conflict in `index.html` |
+| add keys to the same feature | conflict in its JSON and in `index.html` |
+
+Resolving what still conflicts:
+
+- In a JSON source: resolve it like any file (keep both sides' keys).
 - Inside a generated block of `index.html`: take either side for those
   hunks (resolve the rest of the file normally), then run `npm run strings`
   and commit. The generator rewrites every block from the merged sources,
