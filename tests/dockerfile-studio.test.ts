@@ -107,15 +107,36 @@ test('every relative import that leaves studio/ (from studio/src, and on from wh
     seen.add(f);
     if (!/\.(ts|tsx|mts|js|mjs)$/.test(f)) continue;
     for (const m of read(f).matchAll(IMPORT)) {
-      const target = resolve(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
-      assert.ok(target, `${f} imports ${m[1]}, which resolves to no file`);
-      if (!target.startsWith('studio/')) reached.add(target.split('/').slice(0, 2).join('/'));
+      const named = path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1]));
+      const target = resolve(named);
+      if (named.startsWith('studio/')) {
+        // inside studio/: followed when it exists; studio/src/generated/ is written by the build itself
+        // (extract-studio), so on a fresh checkout (CI's server job) it isn't there yet, and the stage has studio/ whole
+        if (target) queue.push(target);
+        continue;
+      }
+      assert.ok(target, `${f} imports ${m[1]} (outside studio/), which resolves to no file`);
+      reached.add(target.split('/').slice(0, 2).join('/'));
       queue.push(target);
     }
   }
   assert.ok(reached.has('src/generators'), [...reached].join(', '));
   const notListed = [...reached].filter((p) => !covered(STUDIO_BUILD_READS, p));
   assert.deepEqual(notListed, [], `imported by the studio build but not on STUDIO_BUILD_READS (nor COPYed): ${notListed.join(', ')}`);
+});
+
+test('the studio is built knowing its commit: install.sh -> compose build args -> the studio stage -> VITE_BEUK_BUILD', () => {
+  const install = read('deploy/install.sh');
+  assert.match(install, /set_env GIT_SHA "\$\{SHA\}"/);
+  assert.match(install, /set_env GIT_DATE "\$\(git -C "\$\{REPO_ROOT\}" log -1 --format=%cs\)"/);
+  // both set before the image is built
+  assert.ok(install.indexOf('set_env GIT_DATE') < install.indexOf('build app'), 'GIT_DATE is set before `compose build app`');
+  const compose = read('docker-compose.yml');
+  assert.match(compose, /  app:\n    build:\n      context: \.\n[^]*?      args:\n        GIT_SHA: \$\{GIT_SHA:-\}\n        GIT_DATE: \$\{GIT_DATE:-\}\n/);
+  const docker = read('Dockerfile');
+  const stage = docker.slice(docker.indexOf('AS studio'), docker.indexOf('FROM', docker.indexOf('AS studio')));
+  assert.match(stage, /\nARG GIT_SHA=\nARG GIT_DATE=\nRUN cd studio && VITE_BEUK_BUILD="\$GIT_SHA" VITE_BEUK_BUILD_DATE="\$GIT_DATE" npm run build\n/);
+  assert.match(read('studio/src/book/buildLabel.ts'), /import\.meta\.env\.VITE_BEUK_BUILD\b[^]*import\.meta\.env\.VITE_BEUK_BUILD_DATE\b/);
 });
 
 test("the image's build typechecks the app only (tsconfig.build.json); npm run typecheck still covers the tests", () => {
