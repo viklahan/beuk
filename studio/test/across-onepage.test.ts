@@ -77,10 +77,15 @@ function backdropViews(fit: string, bd: boolean) {
    drop cap's "@supports (initial-letter: D) { .dropcap { float: none; padding: 0; initial-letter: D; -webkit-initial-letter:
    D; } }" (BEUK:dropcapfloat). Proved to be that line only: a copy of this test that hashed each output after putting that
    line back (right after the ".dropcap { float: left; … }" line) matched every value recorded before, 10/10; the line went
-   back exactly once in each epubCss and standalone output (4 in all) and in none of epubPlate, zen and page. */
+   back exactly once in each epubCss and standalone output (4 in all) and in none of epubPlate, zen and page.
+   epubCss and standalone re-recorded again on fix/dropcap-height (BEUK:dropcapheight), which sizes the drop cap to its
+   setting's lines: the one ".dropcap { float: left; … }" line changes. Proved to be that line only: a copy of this test
+   that hashed each output after putting the old line back (font-size 2.76em, line-height 0.82, padding 0.06em 0.14em 0
+   0, the default theme's depth 3) matched every value recorded before, 10/10; the line was folded once in each epubCss
+   and standalone output (4 in all) and in none of epubPlate, zen and page. */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: '3eb2a2fce11db04b', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'c3b404df24ceee59' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '783dfbb89db54d45', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '9b8f9f58a8543a97' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'b934134570feb5c1', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: '29d611503bfe6c5b' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '1bed62a047dae580', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'd3b056dae59eb79c' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {
