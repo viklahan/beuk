@@ -40,7 +40,7 @@ export const EPUB_SUPPLIED: readonly string[] = ['state', 'toast', 'samplePicsRe
 
 export const EPUB_CLOSURE: readonly string[] = [
   '$', 'A11Y_CONFORMS_VALUE', 'APPLE_DISPLAY_OPTIONS', 'ARC_META_PROPERTY', 'ARC_OPF_PREFIX', 'ARC_PUBLIC_ID_RE', 'AUTO_TYPES', 'BACKDROP_STRENGTHS', 'BODY_FONTS',
-  'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_MIN_LARGE',
+  'BOOK_ACCENT_TARGETS', 'CC_LICENCES', 'CHAPTER_TITLE_EM', 'CM_ELEMENTS', 'COLOUR_DARK_SURFACES', 'COLOUR_MIN_LARGE',
   'COLOUR_MIN_TEXT', 'COLOUR_PAGE', 'COLOUR_TEXT', 'CONTAINER_BREAK_RE', 'CONTAINER_CLOSE_RE',
   'CONTAINER_KINDS', 'CONTAINER_NOTEDEF_RE', 'CONTAINER_OPEN_RE', 'COVER_BG_TYPES', 'COVER_FONTS',
   'COVER_LAYOUTS', 'COVER_TEXTURES', 'COVER_ZOOM_MAX', 'CP_FICTION', 'CP_NO_PART', 'DISPLAY_FONTS', 'EPUB_DETECTED_PROPS',
@@ -52,7 +52,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'PRINT_PICTURE_BOOK_PT', 'QUOTE_ATTR_RE', 'QUOTE_DASH_LINE_RE', 'REDACT_RE', 'SANS_FONTS', 'SANS_STACK',
   'SCRIPT_FONTS', 'SCRIPT_MIN_CHARS', 'SCRIPT_STACK', 'SERIF_STACK', 'SW_MIN_ZOOM', 'TABLE_BAR_RE', 'TABLE_NUM_RE',
   'TEXTS_LINE_RE',
-  'TEXT_HEAD_FONTS', 'TRANSCRIPT_DIR_RE', 'TRANSCRIPT_LINE_RE', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS',
+  'TEXT_HEAD_FONTS', 'TITLE_SCALES', 'TITLE_TRACKINGS', 'TRANSCRIPT_DIR_RE', 'TRANSCRIPT_LINE_RE', 'TRIM_CUSTOM_MAX_IN', 'TRIM_CUSTOM_MIN_IN', 'TRIM_CUSTOM_RE', 'TRIM_CUSTOM_UNITS', 'TRIM_SIZES', 'UI_PLURAL_FORMS', 'UI_STRINGS',
   'WRAP_BG_DIRS', 'WRAP_BG_MODES', 'WRAP_HEX', 'WRAP_PANEL_COLOR', 'WRAP_PANEL_COLOR2', 'WRAP_PATTERNS',
   'WRAP_SPINE_DIRS', 'WRAP_SPINE_SHOW', 'a11yFacts', 'a11yMetaBlock', 'a11yStampConformance',
   'a11ySummaryDefault', 'a11ySummaryText', 'acrossSetsBackdropAside', 'altSaid', 'applyLeadIn', 'auditAccessibility', 'backdropImage',
@@ -66,7 +66,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'docxRedactRun', 'docxRedactedPlainRuns', 'docxRun', 'emptyOut', 'ensureDisplayFonts', 'ensureScriptFonts',
   'epubApplyManifestProperties', 'epubAttr', 'epubCssHasRemote', 'epubDetectProps', 'epubFiles', 'epubFilesOf', 'epubFonts',
   'epubIsRemoteRef', 'epubManifestPropertyReport', 'epubNoBackdrops', 'epubOpfPathOf', 'epubPlan', 'epubPlanPage', 'epubTocHrefOf', 'epubTocTarget', 'esc',
-  'escRedacted', 'flourishOf', 'flourishSrc', 'fontFaceCss', 'fontFileName', 'fontStack', 'frontBackHtml',
+  'escRedacted', 'fineStep', 'flourishOf', 'flourishSrc', 'fontFaceCss', 'fontFileName', 'fontStack', 'frontBackHtml',
   'frontispieceCaption', 'frontispiecePlateHtml', 'halfTitleLine1', 'halfTitleLine2', 'hangingDocx',
   'hangingHtml', 'hangingParts', 'headerDesignRules', 'headingFlourishHtml', 'heartPath',
   'holdContainerIndents', 'holdRawContainers', 'imIsPlaceholderTitle', 'imMetaValue', 'imRealTitle',
@@ -91,7 +91,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'sectionWords', 'sectionWordsById', 'sectionWordsMemo', 'sectionWordsRecounts', 'sidewaysGroups', 'sidewaysPrintPages', 'slug', 'splitRedactions',
   'starPath', 'stripContainerMarks', 'structureText', 'swPageHtml', 'swPrintCache', 't', 'tCountForm', 'tableCellBare', 'tableCellHtml',
   'tableCellShort', 'tableHasHeader', 'tableNumericCols', 'tableParts', 'tableRowCells', 'textsItems',
-  'themeFlourishImages', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',
+  'themeFlourishImages', 'titleFineTuneRules', 'titleScaleOf', 'titleScaledEm', 'titleTrackingOf', 'tocHeadingOf', 'tocTree', 'transcriptItems', 'trimCustomOf', 'trimNum', 'trimSize', 'uiLangState',
   'uiPluralCategory', 'uiPluralRulesCache', 'uid', 'unredactForReading', 'uploadedFontByFamily',
   'uploadedFonts', 'usedDisplayFonts', 'usedUploadedFonts', 'verseParts', 'wordsOfClean', 'wrapDefaults', 'xhtmlDoc',
 ];
