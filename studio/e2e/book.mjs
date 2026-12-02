@@ -1944,6 +1944,18 @@ async function openInNext(page, file) {
   if (await page.$('#btnOpenBackup')) return openBackup(page, file);
   const title = JSON.parse(readFileSync(file, 'utf8')).book.meta.title;
   await dropBackup(page, file);
+  if (process.env.DIAG_CODE === 'fix') {
+  // The confirm pressed is not the book open: the studio reads the backup into the device after it and says "Backup
+  // opened — “<title>”" once the book is on the desk. The title alone cannot tell: two books with one title
+  // (real/lantern-coast-book-one, then real/lantern-coast-print) passed titleIs at once, and Insights opened on the
+  // book still on the desk (insights' red on CI: 7,138 words against 24,825). So wait for this drop's toast, a toast
+  // that came after the drop and names the book: every interface language's string carries the title.
+  await page.waitForFunction(
+    (t) => [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((x) => (x.textContent || '').includes(t)),
+    title,
+    { timeout: 60_000 },
+  );
+  }
   await titleIs(page, title);
 }
 
@@ -1978,12 +1990,49 @@ async function insightsChecks(origin) {
           window.beukInsights.open();
         }, b.book);
         const html1 = await insightsMarkup(one);
+        const words = (h) => (h.match(/ins-g-val">([^<]*)</) || [])[1];
+        note(`DIAG wc ${b.name}: 1.0's Words ${words(html1.html)}`);
         await one.evaluate(() => document.getElementById('btnCloseInsights').click());
+        const target = b.name === 'real/lantern-coast-print';
+        if (target && process.env.DIAG_DELAY === '1') {
+          // the import of the dropped book waits 1.5 s more for its move lock (store.ts importToDevice, withMigrateLock)
+          await page.evaluate(() => {
+            const L = navigator.locks;
+            const real = L.request.bind(L);
+            window.__diagLocks = [];
+            let armed = true;
+            L.request = function (name, ...rest) {
+              window.__diagLocks.push(String(name));
+              if (armed && String(name).startsWith('beuk-next-migrate-')) {
+                armed = false;
+                const fn = rest[rest.length - 1];
+                const slow = (l) => new Promise((r) => setTimeout(r, 1500)).then(() => fn(l));
+                return rest.length > 1 ? real(name, rest[0], slow) : real(name, slow);
+              }
+              return real(name, ...rest);
+            };
+          });
+          note('DIAG wc: delay armed on the next beuk-next-migrate-* lock');
+        }
         await openInNext(page, b.file);
         await page.click('#btnInsights');
         await page.waitForSelector('#insBody .ins-sec, #insBody .ins-empty', { timeout: 60_000 });
         const html2 = await insightsMarkup(page);
-        await page.click('#btnCloseInsights');
+        if (target) {
+          const st = await page.evaluate(() => ({ secs: document.querySelectorAll('#structureList .sec-item').length, locks: window.__diagLocks || null, busy: !!document.querySelector('.desk-busy, [data-desk-busy]') }));
+          note(`DIAG wc print: 2.0's room read with Words ${words(html2.html)} (1.0: ${words(html1.html)}); sidebar sections ${st.secs}; locks ${JSON.stringify(st.locks)}`);
+          if (process.env.DIAG_FOLLOW === '1') {
+            // the product question: the room left open, does it follow the book once it is on the desk?
+            const title = b.book.meta.title;
+            const toast = await page.waitForFunction((t) => [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((x) => (x.textContent || '').includes(t)), title, { timeout: 60_000 }).then(() => true, () => false);
+            await page.waitForTimeout(1500);
+            const open = !!(await page.$('#modalInsights'));
+            const html2b = open && (await page.$('#insBody')) ? await insightsMarkup(page) : null;
+            const secs = await page.evaluate(() => document.querySelectorAll('#structureList .sec-item').length);
+            note(`DIAG wc print follow: this drop's toast ${toast}; room still open ${open}; its Words now ${html2b ? words(html2b.html) : '(no room)'}; equals 1.0's room ${html2b ? html2b.html === html1.html : 'n/a'}; sidebar sections ${secs}`);
+          }
+        }
+        if (await page.$('#modalInsights')) await page.click('#btnCloseInsights');
         await page.waitForSelector('#modalInsights', { state: 'detached' });
         if (html1.html === html2.html) same.push(`${b.name} (${html2.html.length} chars at ${html2.w} px)`);
         else {
