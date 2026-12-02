@@ -365,7 +365,7 @@ const HistoryPool = obj({
   research: z.array(ResearchFile).optional(), // absent in older books (CI:32147)
 });
 
-/* ---- generated (Generators: writer-accepted names, epigraphs, frames & character bindings) ---- */
+/* ---- generated (the Workshop: writer-accepted names, titles, chapter names, epigraphs, frames and prompts) ---- */
 
 const GeneratedName = obj({
   id: str,
@@ -442,7 +442,6 @@ const Generated = obj({
   frames: z.array(GeneratedFrame).optional(),
   prompts: z.array(GeneratedPrompt).optional(),
   imagePrompts: z.array(GeneratedImagePrompt).optional(),
-  bindings: z.record(str, str).optional(),
 });
 
 /* ---- the book ---- */

@@ -13,7 +13,6 @@ import {
   appendToSection,
   applyBookTitle,
   applyChapterTitle,
-  bindCharacterName,
   readGenerated,
   removeGenerated,
   saveToNotebook,
@@ -65,7 +64,7 @@ test('accepted items from two replicas merge, by id', () => {
   assert.equal(readGenerated(a).names?.length, 2);
 });
 
-test('binding, epigraph, frame, notebook and titles are in the exported book and survive a reload', () => {
+test('epigraph, frame, notebook and titles are in the exported book and survive a reload', () => {
   const { ydoc } = importBook(baseBook());
   const name = one<NameItem>({ kind: 'names', count: 1, language: 'en', nameKind: 'person', seed: 'bind-a' });
   const ep = one<EpigraphItem>({ kind: 'epigraphs', count: 1, language: 'en', seed: 'ep-a' });
@@ -75,8 +74,6 @@ test('binding, epigraph, frame, notebook and titles are in the exported book and
   const bt = one<BookTitleItem>({ kind: 'titles', count: 1, language: 'en', titleStyle: 'literary', seed: 'bt-a' });
 
   acceptGenerated(ydoc, 'names', name);
-  assert.throws(() => bindCharacterName(ydoc, 'char-elena', 'not-accepted'), /no accepted name/);
-  bindCharacterName(ydoc, 'char-elena', name.id);
   setSectionEpigraph(ydoc, 'sec-ch1', { text: ep.text, attributedTo: ep.attributedTo });
   appendToSection(ydoc, 'sec-ch1', formatFrameAsContainer(fr, 'Telegram'));
   saveToNotebook(ydoc, { id: 'nb-' + pr.id, title: pr.title, body: pr.prompt }, () => new Date('2026-12-01T10:00:00Z'));
@@ -84,7 +81,7 @@ test('binding, epigraph, frame, notebook and titles are in the exported book and
   applyBookTitle(ydoc, bt);
 
   const out = exportBook(ydoc) as BookV1;
-  assert.equal(out.generated?.bindings?.['char-elena'], name.id);
+  assert.deepEqual(out.generated?.names?.map((n) => n.id), [name.id]);
   assert.deepEqual(out.sections[0]!.epigraph, { text: ep.text, attributedTo: ep.attributedTo });
   assert.ok(out.sections[0]!.content.startsWith('Elena crossed the quay before dawn.\n\n::: insert Telegram\n'));
   assert.ok(out.sections[0]!.content.trimEnd().endsWith(':::'));
@@ -101,7 +98,7 @@ test('binding, epigraph, frame, notebook and titles are in the exported book and
   assert.deepEqual(again.generated, out.generated);
   assert.deepEqual(again.sections[0], out.sections[0]);
 
-  // taking things away: the epigraph, and a bound name (its binding goes with it)
+  // taking things away: the epigraph, and the name
   setSectionEpigraph(ydoc, 'sec-ch1', null);
   removeGenerated(ydoc, 'names', name.id);
   const after = exportBook(ydoc) as BookV1;

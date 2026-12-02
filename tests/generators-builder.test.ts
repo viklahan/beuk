@@ -53,7 +53,6 @@ function buildFixtureBook(): { book: BookV1; boundName: NameItem; epigraph: Epig
       names: [boundName],
       epigraphs: [epigraph],
       frames: [frame],
-      bindings: { 'char-hero': boundName.id },
     },
     sections: [
       {
@@ -84,7 +83,7 @@ test('EPUB closure covers every declaration reachable from EPUB_ROOTS after Gene
   assert.deepEqual(missing, [], `EPUB_CLOSURE is missing: ${missing.join(', ')}`);
 });
 
-test('EPUB builder resolves Covenant bindings, renders chapter epigraphs and insert frames, and passes validateEpub', async () => {
+test('EPUB builder prints the manuscript as it is, renders chapter epigraphs and insert frames, and passes validateEpub', async () => {
   const { book, boundName, epigraph, frame } = buildFixtureBook();
   const sandbox = loadEpubClosure(STUDIO_HTML, CLIENT_DIR);
   const state = epubState(book, 'generic');
@@ -105,9 +104,9 @@ test('EPUB builder resolves Covenant bindings, renders chapter epigraphs and ins
   const xhtmls = [...byName.entries()].filter(([k]) => k.endsWith('.xhtml')).map(([, v]) => v);
   const combinedXhtml = xhtmls.join('\n');
 
-  // Bound Covenant character name replaces PlaceholderHero across chapter headings & prose.
-  assert.equal(combinedXhtml.includes('PlaceholderHero'), false, 'raw placeholder character name should be replaced');
-  assert.ok(combinedXhtml.includes(boundName.display), 'bound name must appear in EPUB XHTML');
+  // The EPUB prints the manuscript: an accepted name is never put in a character's place at export (V's ruling A).
+  assert.ok(combinedXhtml.includes('tide chart.') && combinedXhtml.includes('PlaceholderHero signed the log.') && combinedXhtml.includes('PlaceholderHero at the Quay'), "the manuscript's own words (a chapter's first letters may sit in a drop cap's markup)");
+  assert.equal(combinedXhtml.includes(boundName.display), false, "an accepted name is not printed in a character's place");
 
   // Epigraph renders beneath the chapter title with attribution.
   assert.ok(combinedXhtml.includes('class="chapter-epigraph'), 'chapter epigraph blockquote must render');

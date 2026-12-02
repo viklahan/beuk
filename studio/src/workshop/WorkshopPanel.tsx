@@ -3,7 +3,6 @@ import * as Y from 'yjs';
 import { getMetaValue, keyOfId, sectionByKey, sectionMapHasBody } from '@book/editor/index.js';
 import {
   BOOK_LANGUAGES,
-  BOOK_LANGUAGE_NAMES,
   PROMPT_SUGGESTIONS,
   type BookLanguage,
   type BookTitleItem,
@@ -30,20 +29,21 @@ import {
 } from '../../../src/generators/types.js';
 import { useBook } from '../book/BookProvider';
 import { watchBook } from '../book/store';
-import { closureIfLoaded, loadClosure } from '../closure/index';
+import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { extractNameParts, generateDeterministic, type NameExclusionSet } from '../generators/deterministic.js';
 import { ERA_PRESETS, detectEraProfile } from '../generators/eras.js';
 import { formatFrameAsContainer } from '../generators/frames';
+import { RenameDialog, type Character } from './RenameDialog';
 import {
   acceptGenerated,
   appendToSection,
   applyBookTitle,
   applyChapterTitle,
-  bindCharacterName,
   readGenerated,
   removeGenerated,
   saveToNotebook,
   setSectionEpigraph,
+  WorkshopWriteError,
   type GeneratedList,
 } from '../generators/model';
 import { autoSnapshot } from '../history/history';
@@ -79,6 +79,17 @@ const PROMPT_KINDS: readonly PromptKind[] = ['scene', 'conflict', 'opening', 'di
 const IMAGE_USES: readonly ImageUse[] = ['cover', 'chapter-plate', 'scene-illustration', 'map', 'portrait', 'vignette'];
 const IMAGE_MEDIA: readonly ImageMedium[] = ['woodcut', 'watercolor', 'oil-painting', 'ink-etching', 'photography', 'linocut'];
 const BATCH = 5;
+/* The story presets and the era list are generator input written in English (eras.ts reads era names such as
+   "Victorian"). The writer sees them in the interface language (UI_STRINGS); when a field still holds a preset's or an
+   era's words in that language, the generator is given the English it was made for, so a preset gives the same batch
+   in every interface language. Text the writer typed goes to the generator as typed. */
+const ERA_KEY: Readonly<Record<string, UiKey>> = {
+  Modern: 'ws.eraName.modern', Victorian: 'ws.eraName.victorian', Regency: 'ws.eraName.regency', Medieval: 'ws.eraName.medieval',
+  '1920s Noir': 'ws.eraName.1920sNoir', '1960s Cold War': 'ws.eraName.1960sColdWar', 'Near Future': 'ws.eraName.nearFuture',
+  'Fantasy Gothic': 'ws.eraName.fantasyGothic', '1920s': 'ws.eraName.1920s', '1960s': 'ws.eraName.1960s', '1890s': 'ws.eraName.1890s',
+};
+const presetKey = (id: string, f: 'label' | 'genre' | 'premise'): UiKey => `ws.preset.${id}.${f}` as UiKey;
+const WRITE_ERR: Readonly<Record<WorkshopWriteError['code'], UiKey>> = { noSection: 'ws.err.noSection', noText: 'ws.err.noText', notArrived: 'ws.err.notArrived' };
 
 /** An option's key: its list's prefix and its value (ws.nameKind + person = ws.nameKind.person), every one in the pack. */
 const keyOf = (prefix: string, value: string): UiKey => `${prefix}.${value}` as UiKey;
@@ -115,16 +126,16 @@ function writeSeen(v: Record<string, Seen>): void {
 type View = {
   generated: GeneratedBookData;
   title: string;
-  characters: { id: string; name: string }[];
+  characters: Character[];
   active: { id: string; title: string; epigraph: SectionEpigraph | null; hasText: boolean } | null;
 };
 function readView(ydoc: Y.Doc, activeId: string | null): View {
   const meta = getMetaValue(ydoc, 'meta') as { title?: unknown } | undefined;
   const bible = getMetaValue(ydoc, 'bible') as { entries?: unknown } | undefined;
-  const entries = Array.isArray(bible?.entries) ? (bible!.entries as { id?: unknown; type?: unknown; name?: unknown }[]) : [];
+  const entries = Array.isArray(bible?.entries) ? (bible!.entries as { id?: unknown; type?: unknown; name?: unknown; aliases?: unknown }[]) : [];
   const characters = entries
     .filter((e) => e && e.type === 'character' && typeof e.id === 'string' && typeof e.name === 'string' && e.name.trim())
-    .map((e) => ({ id: e.id as string, name: (e.name as string).trim() }));
+    .map((e) => ({ id: e.id as string, name: (e.name as string).trim(), aliases: Array.isArray(e.aliases) ? (e.aliases as unknown[]).filter((a): a is string => typeof a === 'string') : [] }));
   let active: View['active'] = null;
   const key = activeId ? keyOfId(ydoc, activeId) : null;
   const map = key === null ? null : sectionByKey(ydoc, key);
@@ -147,6 +158,11 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const toast = useToast();
   const ydoc = bk.book?.ydoc ?? null;
   const bookId = bk.book?.id ?? '';
+  // 1.0's language packs (book-language names, each language's quotation marks) are the closure's
+  const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
+  useEffect(() => {
+    if (!c && shown) void loadClosure().then(setC).catch(() => undefined);
+  }, [c, shown]);
 
   // the book as it stands: re-read on every change of the book's values and sections while the panel is shown
   const [rev, setRev] = useState(0);
@@ -181,15 +197,30 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const [candidates, setCandidates] = useState<GeneratedItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [renameTo, setRenameTo] = useState<string | null>(null);
 
-  if (!ydoc || !view) return null;
+  if (!ydoc || !view || !c) return null;
+  const packs = (c.api as unknown as { LANG_PACKS: Record<string, { native?: string; dq?: [string, string] }> }).LANG_PACKS;
+  const langName = (code: string) => packs[code]?.native ?? code;
+  const quote = (lang: string, text: string) => {
+    const dq = packs[lang]?.dq ?? packs[bk.bookLang]?.dq ?? ['“', '”'];
+    return dq[0] + text + dq[1];
+  };
+  // a field that still holds a preset's or an era's words in the interface language goes to the generator in English
+  const canonical = (value: string, field: 'genre' | 'era' | 'premise'): string => {
+    const v = value.trim();
+    if (!v) return v;
+    if (field === 'era') for (const [en, key] of Object.entries(ERA_KEY)) if (t(key) === v) return en;
+    if (field !== 'era') for (const p of PROMPT_SUGGESTIONS) if (t(presetKey(p.id, field)) === v) return p[field];
+    return v;
+  };
   const g = view.generated;
   const accepted = new Set<string>(
     (['names', 'titles', 'chapters', 'epigraphs', 'frames', 'prompts', 'imagePrompts'] as const).flatMap((l) => (g[l] ?? []).map((x) => x.id)),
   );
   const savedCount = (k: GenerateKind): number => (g[LIST_OF[k]] ?? []).length;
   const group = GROUPS.find((x) => x.items.includes(sub)) ?? GROUPS[0]!;
-  const eraProfile = detectEraProfile(era, genre);
+  const eraProfile = detectEraProfile(canonical(era, 'era'), canonical(genre, 'genre'));
   const noRepeat = sub === 'names' || sub === 'titles';
   const scopeKey = `${bookId}|${language}|${eraProfile}|` + (sub === 'titles' ? `title:${titleStyle}` : nameKind);
   const seenCount = seen[scopeKey]?.displays.length ?? 0;
@@ -206,13 +237,13 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
         window.setTimeout(() => setFlash((f) => (f === done ? null : f)), 1800);
       }
     } catch (e) {
-      toast(t('ws.writeFailed', { reason: e instanceof Error ? e.message : String(e) }), 'TriangleAlert');
+      toast(t(e instanceof WorkshopWriteError ? WRITE_ERR[e.code] : 'ws.err.unknown'), 'TriangleAlert');
     }
   };
 
   type Over = Partial<{ genre: string; era: string; premise: string; promptKind: PromptKind; titleStyle: TitleStyle; chapterStyle: ChapterStyle; imageUse: ImageUse; imageMedium: ImageMedium }>;
   const generate = (o: Over = {}) => {
-    const eGenre = (o.genre ?? genre).trim(), eEra = (o.era ?? era).trim(), ePremise = (o.premise ?? premise).trim();
+    const eGenre = canonical(o.genre ?? genre, 'genre'), eEra = canonical(o.era ?? era, 'era'), ePremise = canonical(o.premise ?? premise, 'premise');
     const ePromptKind = o.promptKind ?? promptKind, eTitleStyle = o.titleStyle ?? titleStyle, eChapterStyle = o.chapterStyle ?? chapterStyle;
     const eImageUse = o.imageUse ?? imageUse, eImageMedium = o.imageMedium ?? imageMedium;
     const profile = detectEraProfile(eEra, eGenre);
@@ -255,7 +286,9 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
       setUsedSeeds((prev) => new Set(prev).add(`${roll}|${s}`));
       if (mode) remember(roll, res.items, mode);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      // the generator's own reason is for the developer (the console); the writer is told what to do
+      console.error('Workshop generator:', e);
+      setError(t('ws.err.generate'));
     }
   };
   const exclusions = (key: string, mode: 'names' | 'titles'): NameExclusionSet => {
@@ -304,9 +337,10 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     setUsedSeeds(new Set());
   };
   const usePreset = (s: PromptSuggestion) => {
-    setGenre(s.genre);
-    setEra(s.era);
-    setPremise(s.premise);
+    // the fields show the preset in the interface language; generate() hands the generator its English (canonical)
+    setGenre(t(presetKey(s.id, 'genre')));
+    setEra(ERA_KEY[s.era] ? t(ERA_KEY[s.era]!) : s.era);
+    setPremise(t(presetKey(s.id, 'premise')));
     setPromptKind(s.promptKind);
     if (s.titleStyle) setTitleStyle(s.titleStyle);
     setChapterStyle(s.chapterStyle);
@@ -329,17 +363,18 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   };
 
   const accept = (item: GeneratedItem) => write(() => acceptGenerated(ydoc, LIST_OF[sub], item as never));
-  const remove = (list: GeneratedList, id: string) => write(() => removeGenerated(ydoc, list, id));
-  // a binding changes what every export prints: History keeps the book as it was first (1.0's autoSnapshot)
-  const bind = async (characterId: string, nameId: string) => {
-    try {
-      const c = closureIfLoaded() ?? (await loadClosure());
-      autoSnapshot(c, ydoc, 'wsbind', deskIsUntouchedSample(c, ydoc));
-    } catch (e) {
-      toast(t('ws.writeFailed', { reason: e instanceof Error ? e.message : String(e) }), 'TriangleAlert');
-      return;
+  const remove = async (list: GeneratedList, id: string) => {
+    // removing an accepted name: History keeps the book as it was first (1.0's autoSnapshot)
+    if (list === 'names') {
+      try {
+        const c = closureIfLoaded() ?? (await loadClosure());
+        autoSnapshot(c, ydoc, 'wsremove', deskIsUntouchedSample(c, ydoc));
+      } catch (e) {
+        toast(t('ws.err.unknown'), 'TriangleAlert');
+        return;
+      }
     }
-    write(() => bindCharacterName(ydoc, characterId, nameId || null));
+    write(() => removeGenerated(ydoc, list, id));
   };
   const active = view.active;
   const imageLine = (img: ImagePromptItem) =>
@@ -396,7 +431,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
         const e = item as EpigraphItem;
         return (
           <>
-            <blockquote className="ws-quote">“{e.text}”</blockquote>
+            <blockquote className="ws-quote">{quote(e.language, e.text)}</blockquote>
             <p className="ws-meta">— {e.attributedTo}</p>
           </>
         );
@@ -466,11 +501,24 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const needsChapter = active ? undefined : t('ws.noActiveSection');
   const savedActs = (item: GeneratedItem): ReactNode => {
     const rm = (
-      <button type="button" className="ol-link" onClick={() => remove(LIST_OF[sub], item.id)}>
+      <button type="button" className="ol-link" onClick={() => void remove(LIST_OF[sub], item.id)}>
         {t('ws.remove')}
       </button>
     );
     switch (sub) {
+      case 'names': {
+        const n = item as NameItem;
+        return (
+          <>
+            {view.characters.length > 0 && (
+              <button type="button" className="tb-btn ws-btn" onClick={() => setRenameTo(n.display)}>
+                {t('ws.rename.open')}
+              </button>
+            )}
+            {rm}
+          </>
+        );
+      }
       case 'titles': {
         const b = item as BookTitleItem;
         return (
@@ -634,7 +682,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
 
       <datalist id="ws-era-presets">
         {ERA_PRESETS.map((p) => (
-          <option key={p} value={p} />
+          <option key={p} value={ERA_KEY[p] ? t(ERA_KEY[p]!) : p} />
         ))}
       </datalist>
 
@@ -643,9 +691,9 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
           <p className="ws-hint">{t('ws.presetsHint')}</p>
           <div className="ws-presets">
             {PROMPT_SUGGESTIONS.map((s) => (
-              <button key={s.id} type="button" className="ws-preset" title={s.premise} onClick={() => usePreset(s)}>
-                <b>{s.label}</b>
-                <span>{s.premise}</span>
+              <button key={s.id} type="button" className="ws-preset" title={t(presetKey(s.id, 'premise'))} onClick={() => usePreset(s)}>
+                <b>{t(presetKey(s.id, 'label'))}</b>
+                <span>{t(presetKey(s.id, 'premise'))}</span>
               </button>
             ))}
           </div>
@@ -658,7 +706,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
             <select className="txt-input ws-ctl" value={language} onChange={(e) => setLanguage(e.target.value as BookLanguage)}>
               {BOOK_LANGUAGES.map((code) => (
                 <option key={code} value={code}>
-                  {BOOK_LANGUAGE_NAMES[code]} ({code})
+                  {langName(code)} ({code})
                 </option>
               ))}
             </select>
@@ -775,26 +823,6 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
 
       <section className="ol-group" aria-labelledby="wsSavedH">
         <h3 id="wsSavedH">{t('ws.savedHeading')}</h3>
-        {sub === 'names' && view.characters.length > 0 && names.length > 0 && (
-          <div className="ws-drawer ws-binds">
-            <span className="field-lab" title={t('ws.tip.bind')}>
-              {t('ws.bindCharacter')}
-            </span>
-            {view.characters.map((c) => (
-              <label key={c.id} className="ws-bind">
-                <span>{c.name}</span>
-                <select className="txt-input ws-ctl" value={g.bindings?.[c.id] ?? ''} onChange={(e) => void bind(c.id, e.target.value)}>
-                  <option value="">{t('ws.bindNone')}</option>
-                  {names.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.display}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
-        )}
         {sub === 'epigraphs' && active?.epigraph && (
           <div className="ws-card ws-current">
             <div className="ws-main">
@@ -802,7 +830,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
                 {t('ws.currentEpigraph')}
                 {active.title ? ` · ${active.title}` : ''}
               </div>
-              <blockquote className="ws-quote">“{active.epigraph.text}”</blockquote>
+              <blockquote className="ws-quote">{quote(bk.bookLang, active.epigraph.text)}</blockquote>
               {active.epigraph.attributedTo && <p className="ws-meta">— {active.epigraph.attributedTo}</p>}
             </div>
             <div className="ws-acts">
@@ -825,6 +853,9 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
           </ul>
         )}
       </section>
+      {renameTo !== null && (
+        <RenameDialog open onClose={() => setRenameTo(null)} ydoc={ydoc} to={renameTo} characters={view.characters} />
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
 import { docSection } from './signoff-doc';
+import { PROMPT_SUGGESTIONS } from '../../src/generators/types.js';
 
 /* The Workshop's words (client/index.html BEUK:generators strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in the
    14 other interface languages (Gemini's for the keys that came with its build, Claude's for the rest), listed for V in
@@ -12,20 +13,25 @@ const ROOT = path.join(import.meta.dirname, '..', '..');
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const pack = (code: string) => JSON.parse(readFileSync(path.join(SRC, 'generated', 'packs', code + '.json'), 'utf8')) as Record<string, string>;
 const en = pack('en');
-const KEYS = [...Object.keys(en).filter((k) => k.startsWith('ws.')), 'history.auto.wsbind'].sort();
-const N = 127;
+const HISTORY = ['history.auto.wsrename', 'history.auto.wsremove'];
+const KEYS = [...Object.keys(en).filter((k) => k.startsWith('ws.')), ...HISTORY].sort();
+const N = 183;
 
 describe("the Workshop's words", () => {
   it(`there are ${N}, and the panel or the tab uses every one`, () => {
     expect(KEYS.length).toBe(N);
-    const code = readFileSync(path.join(SRC, 'workshop', 'WorkshopPanel.tsx'), 'utf8') + readFileSync(path.join(SRC, 'shell', 'Shell.tsx'), 'utf8');
+    const code = ['workshop/WorkshopPanel.tsx', 'workshop/RenameDialog.tsx', 'shell/Shell.tsx'].map((f) => readFileSync(path.join(SRC, f), 'utf8')).join('\n');
     // the option lists are built from a prefix and their values (t(`ws.nameKind.${v}`)); every other key is written out
     const prefixed = /^ws\.(nameKind|gender|titleStyle|chapterStyle|frameKind|promptKind|imageUse|imageMedium)\.(.+)$/;
     for (const k of KEYS) {
-      if (k === 'history.auto.wsbind') expect(code.includes("'wsbind'"), k).toBe(true);
+      if (HISTORY.includes(k)) expect(code.includes(`'${k.slice('history.auto.'.length)}'`), k).toBe(true);
       else if (prefixed.test(k)) {
         const [, p, v] = k.match(prefixed)!;
         expect(code.includes(`'ws.${p}'`) && code.includes(`'${v}'`), k).toBe(true);
+      } else if (/^ws\.preset\./.test(k)) {
+        // the story presets' words: presetKey(id, label | genre | premise), one set per PROMPT_SUGGESTIONS entry
+        const m = k.match(/^ws\.preset\.(.+)\.(label|genre|premise)$/);
+        expect(m && PROMPT_SUGGESTIONS.some((p) => p.id === m[1]) && code.includes('presetKey('), k).toBe(true);
       } else expect(code.includes(`'${k}'`), k).toBe(true);
     }
   });

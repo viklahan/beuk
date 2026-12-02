@@ -427,7 +427,7 @@ export const PROMPT_SUGGESTIONS: readonly PromptSuggestion[] = [
 
 /**
  * The optional `generated` field persisted inside a Beuk book document.
- * Omitted completely when a book has no accepted items and no bindings.
+ * Omitted completely when a book has no accepted items.
  */
 export const GeneratedBookDataSchema = z.object({
   names: z.array(NameItemSchema).optional(),
@@ -438,7 +438,6 @@ export const GeneratedBookDataSchema = z.object({
   prompts: z.array(PromptItemSchema).optional(),
   imagePrompts: z.array(ImagePromptItemSchema).optional(),
   /** Maps a Covenant (`bible.entries`) character id to an accepted `NameItem.id`. */
-  bindings: z.record(z.string().min(1), z.string().min(1)).optional(),
 });
 export type GeneratedBookData = z.infer<typeof GeneratedBookDataSchema>;
 
@@ -503,7 +502,7 @@ export function makeGeneratedId(
   return `${kind}-${hex.slice(0, 10)}`;
 }
 
-/** True when a `GeneratedBookData` object holds no accepted items and no bindings. */
+/** True when a `GeneratedBookData` object holds no accepted items. */
 export function isGeneratedDataEmpty(data: GeneratedBookData | undefined | null): boolean {
   if (!data) return true;
   const hasNames = Array.isArray(data.names) && data.names.length > 0;
@@ -513,6 +512,5 @@ export function isGeneratedDataEmpty(data: GeneratedBookData | undefined | null)
   const hasFrames = Array.isArray(data.frames) && data.frames.length > 0;
   const hasPrompts = Array.isArray(data.prompts) && data.prompts.length > 0;
   const hasImages = Array.isArray(data.imagePrompts) && data.imagePrompts.length > 0;
-  const hasBindings = !!data.bindings && Object.keys(data.bindings).length > 0;
-  return !hasNames && !hasTitles && !hasChapters && !hasEpigraphs && !hasFrames && !hasPrompts && !hasImages && !hasBindings;
+  return !hasNames && !hasTitles && !hasChapters && !hasEpigraphs && !hasFrames && !hasPrompts && !hasImages;
 }

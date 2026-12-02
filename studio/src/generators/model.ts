@@ -28,6 +28,15 @@ import {
 
 type Rec = Record<string, unknown>;
 
+/** Why a write was refused, as the writer is told it (WorkshopPanel's WRITE_ERR keys): the chapter is no longer in
+ *  the book; the page has no text to add to; its text has not arrived in this tab yet. */
+export class WorkshopWriteError extends Error {
+  constructor(readonly code: 'noSection' | 'noText' | 'notArrived') {
+    super(code);
+    this.name = 'WorkshopWriteError';
+  }
+}
+
 /** The lists of `book.generated`, one per Workshop category. */
 export type GeneratedList = 'names' | 'titles' | 'chapters' | 'epigraphs' | 'frames' | 'prompts' | 'imagePrompts';
 export type GeneratedItemOf<L extends GeneratedList> = NonNullable<GeneratedBookData[L]>[number];
@@ -45,7 +54,6 @@ function writeGenerated(ydoc: Y.Doc, g: GeneratedBookData): void {
     const list = g[k];
     if (list && list.length) (out as Rec)[k] = list;
   }
-  if (g.bindings && Object.keys(g.bindings).length) out.bindings = g.bindings;
   // an empty `generated` is no `generated`: a book that keeps nothing from the Workshop serializes as before
   setMetaValue(ydoc, 'generated', isGeneratedDataEmpty(out) ? undefined : out);
 }
@@ -61,35 +69,17 @@ export function acceptGenerated<L extends GeneratedList>(ydoc: Y.Doc, list: L, i
   writeGenerated(ydoc, g);
 }
 
-/** Remove an accepted item; a removed name also leaves every binding that named it. */
+/** Remove an accepted item. */
 export function removeGenerated(ydoc: Y.Doc, list: GeneratedList, id: string): void {
   const g = readGenerated(ydoc);
   (g as Rec)[list] = ((g[list] ?? []) as AnyGeneratedItem[]).filter((x) => x.id !== id);
-  if (list === 'names' && g.bindings) {
-    g.bindings = Object.fromEntries(Object.entries(g.bindings).filter(([, nameId]) => nameId !== id));
-  }
-  writeGenerated(ydoc, g);
-}
-
-/** Bind a Covenant character (`bible.entries[].id`) to an accepted name, or unbind it (`null`). Exports then print the
- *  name in the character's place (client/index.html resolveBoundText); the stored text never changes. The History
- *  snapshot before the change is the caller's (the studio's own autoSnapshot). */
-export function bindCharacterName(ydoc: Y.Doc, characterId: string, nameId: string | null): void {
-  const g = readGenerated(ydoc);
-  const bindings: Record<string, string> = { ...(g.bindings ?? {}) };
-  if (nameId === null) delete bindings[characterId];
-  else {
-    if (!(g.names ?? []).some((n) => n.id === nameId)) throw new Error(`no accepted name "${nameId}" to bind`);
-    bindings[characterId] = nameId;
-  }
-  g.bindings = bindings;
   writeGenerated(ydoc, g);
 }
 
 function sectionMap(ydoc: Y.Doc, sectionId: string): { key: string; map: Y.Map<unknown> } {
   const key = keyOfId(ydoc, sectionId);
   const map = key === null ? undefined : sectionByKey(ydoc, key);
-  if (key === null || !(map instanceof Y.Map)) throw new Error(`section "${sectionId}" not found`);
+  if (key === null || !(map instanceof Y.Map)) throw new WorkshopWriteError('noSection');
   return { key, map };
 }
 
@@ -142,9 +132,9 @@ export function appendToSection(ydoc: Y.Doc, sectionId: string, block: string): 
   const { key, map } = sectionMap(ydoc, sectionId);
   const frag = sectionMapHasBody(map) ? bodyFragment(ydoc, key) : null;
   const doc = bodyDoc(ydoc, key);
-  if (!frag || !doc) throw new Error(`section "${sectionId}" has no text to add to`);
+  if (!frag || !doc) throw new WorkshopWriteError('noText');
   // book/store.ts textArrived's rule, read here so the root suite can import this file without the device store
-  if (!isBodyKnown(doc)) throw new Error(`the text of section "${sectionId}" has not arrived`);
+  if (!isBodyKnown(doc)) throw new WorkshopWriteError('notArrived');
   const existing = fragmentText(frag).trimEnd();
   const next = existing ? `${existing}\n\n${block}` : block;
   doc.transact(() => prosemirrorToYXmlFragment(toDoc(next), frag));

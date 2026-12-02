@@ -144,6 +144,70 @@ describe('the Workshop tab', () => {
     expect(cardTitles('wsSavedH')).toEqual([first]);
   }, 90_000);
 
+  it('Rename changes nothing until confirmed, changes only the ticked places, and one Undo gives the book back', async () => {
+    const f = fixtures('real').find((x) => x.name === 'real/lantern-coast-book-one')!;
+    await openStudio(f.book);
+    const before = JSON.stringify(await exported());
+    await openWorkshop();
+    await act(async () => {
+      fireEvent.click(button(E['ws.generate']!));
+    });
+    await act(async () => {
+      fireEvent.click(button(E['ws.accept']!));
+    });
+    const to = cardTitles('wsSavedH')[0]!;
+    const openRename = async () => {
+      await act(async () => {
+        fireEvent.click(button(E['ws.rename.open']!));
+      });
+      await waitFor(() => expect(document.querySelector('#modalWsRename')).not.toBeNull());
+    };
+    const boxes = () => Array.from(document.querySelectorAll<HTMLInputElement>('#modalWsRename .ws-occ input[type="checkbox"]'));
+    const accepted = JSON.stringify(await exported());
+    // the list, then Cancel: nothing changes
+    await openRename();
+    expect(boxes().length).toBeGreaterThan(1);
+    expect(boxes().every((b) => b.checked)).toBe(true);
+    await act(async () => {
+      fireEvent.click(Array.from(document.querySelectorAll<HTMLButtonElement>('#modalWsRename button')).find((b) => b.textContent === E['ws.rename.cancel'])!);
+    });
+    expect(document.querySelector('#modalWsRename')).toBeNull();
+    expect(JSON.stringify(await exported())).toBe(accepted);
+    // untick the first place, Rename the rest
+    await openRename();
+    // the first place in the list is the first in its field: no earlier renamed place stands in the words before it
+    const ctx = document.querySelector('#modalWsRename .ws-occ li .ws-occ-ctx')!;
+    const mark = ctx.querySelector('mark')!.textContent!;
+    const lead = (ctx.textContent!.slice(0, ctx.textContent!.indexOf(mark)).replace(/^…/, '')).slice(-20);
+    await act(async () => {
+      fireEvent.click(boxes()[0]!);
+    });
+    const n = boxes().filter((b) => b.checked).length;
+    await act(async () => {
+      fireEvent.click(Array.from(document.querySelectorAll<HTMLButtonElement>('#modalWsRename button')).find((b) => b.classList.contains('primary'))!);
+    });
+    await waitFor(() => expect(document.querySelector('#modalWsRename')).toBeNull());
+    const renamed = JSON.stringify(await exported());
+    expect(renamed).not.toBe(accepted);
+    expect(renamed.split(to).length - 1).toBeGreaterThanOrEqual(n);
+    // the unticked place still reads as it did: the words before it and the name as found
+    const texts = ((JSON.parse(renamed) as { sections: { title?: string; subtitle?: string; content?: string }[] }).sections)
+      .map((x) => [x.title ?? '', x.subtitle ?? '', x.content ?? ''].join('\n').replace(/\s+/g, ' '))
+      .join('\n');
+    expect(texts).toContain((lead + mark).replace(/\s+/g, ' '));
+    // one Undo
+    const undo = await waitFor(() => {
+      const b = Array.from(document.querySelectorAll<HTMLButtonElement>('.toast-action')).find((x) => x.textContent === E['chop.undo']);
+      expect(b).toBeTruthy();
+      return b!;
+    });
+    await act(async () => {
+      fireEvent.click(undo);
+    });
+    expect(JSON.stringify(await exported())).toBe(accepted);
+    expect(accepted).not.toBe(before); // the accepted name is in the book; the text is as it was
+  }, 120_000);
+
   it('offers no provider choice and no key field', async () => {
     await openStudio(plainBook());
     await openWorkshop();
