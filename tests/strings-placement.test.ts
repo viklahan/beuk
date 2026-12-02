@@ -80,15 +80,24 @@ test('keys added to two different features merge without a conflict, even neighb
   assert.equal(m.merged, generate(html, addKey(addKey(clone(), 'rulerundo', 'rulerUndo.zzA'), 'importreport', 'ir.zzB')), 'the merge is what both sources generate');
 });
 
-test('a new block goes by its name: alphafeat before the smallest name (arc), betafeat after arccopystrings, zetafeat after titleflag', () => {
-  for (const [name, check] of [
-    ['alphafeat', (o: string) => o.includes('/* ==== /BEUK:poemmode ==== */\n      /* ==== BEUK:alphafeat strings ====') && o.includes('/* ==== /BEUK:alphafeat ==== */\n      /* ==== BEUK:arc ====')],
-    ['betafeat', (o: string) => o.includes('/* ==== /BEUK:arccopystrings ==== */\n      /* ==== BEUK:betafeat strings ====')],
-    ['zetafeat', (o: string) => o.includes('/* ==== /BEUK:titleflag strings ==== */\n      /* ==== BEUK:zetafeat strings ====')],
-  ] as const) {
+/* The framed feature blocks in a page: a "/* ==== BEUK:<name> [strings] ==== … *\/" header followed by a
+   `const …_STRINGS = {`. Read from the page itself, so the rule below never goes stale when features are added
+   (#139's first version named today's neighbours, and the next feature sorting after "titleflag" broke it). */
+const framedNames = (page: string): string[] =>
+  [...page.matchAll(/\/\* ==== BEUK:([a-z0-9-]+)(?: strings)? ==== (?:(?!\*\/)[^])*\*\/\n\s*const [A-Z0-9_]+_STRINGS = \{/g)].map((m) => m[1]!);
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('a new block goes by its name: after the greatest framed name not after it, or before the smallest', () => {
+  const names = framedNames(html);
+  assert.ok(names.length > 20, `framed blocks found: ${names.length}`);
+  for (const name of ['alphafeat', 'betafeat', 'zetafeat']) {
+    const prev = names.filter((n) => n <= name).sort().pop();
     const src = addFeature(clone(), name);
     const out = generate(html, src);
-    assert.ok(check(out), `${name} in its place`);
+    const placed = prev
+      ? new RegExp(`/\\* ==== /BEUK:${esc(prev)}(?: strings)? ==== \\*/\\n      /\\* ==== BEUK:${esc(name)} strings ====`).test(out)
+      : new RegExp(`/\\* ==== /BEUK:${esc(name)}(?: strings)? ==== \\*/\\n      /\\* ==== BEUK:${esc(names.slice().sort()[0]!)}(?: strings)? ====`).test(out);
+    assert.ok(placed, `${name} in its place (${prev ? 'after ' + prev : 'before ' + names.slice().sort()[0]})`);
     assert.equal(generate(out, src), out, `${name}: stable once written`);
     for (const lang of ['hi', 'mr'] as const) {
       assert.ok(packOf(out, lang).includes(`"${name}.hello": "Hello ${name} ${lang}"`), `${lang} has it`);
