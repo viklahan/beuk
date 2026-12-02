@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-02 — What the Workshop puts in, the Workshop can take out
+
+- **A document or an illustration brief you inserted from the Workshop can be removed from the Workshop:** its saved card now says "Remove from “Prologue”" (one button for each chapter it went into). It asks first and shows exactly the block that will come out; nothing else in the chapter changes, and Undo puts it back.
+- **A chapter name or book title you applied can be undone the same way:** "Restore previous title" and "Restore previous book title" put back the title you had, and the subtitle too while you haven't changed it since.
+- Beuk never guesses with your words: if you edited the inserted block, moved it or deleted it, or it is in the chapter twice, the card says so and leaves it to you. History keeps a snapshot before each of these ("Before taking back a Workshop change").
+- Fixed: History's snapshots from a Workshop rename lost their name ("Before a rename from the Workshop") the next time History was read; they keep it now.
+- Inserts and titles applied before today were not recorded, so they have no Remove or Restore button. The new words are in English and drafted in the fourteen other interface languages, waiting to be signed off.
+
 ## 2026-12-02 — The indent ruler can take it back
 
 - **Moving the first-line indent ruler now says what it did, with an Undo:** "First-line indent 1.5 em → 2.25 em, for every paragraph in the book". The ruler sets the whole book's indent, so one drag moves every paragraph, and Ctrl+Z, which undoes your typing, never took a ruler move back. Press Undo and the book's indent is what it was.

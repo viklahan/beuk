@@ -36,6 +36,21 @@ key; it was taken out before this shipped.
 The headings these write into the book (a Notebook note's title, a brief's heading, a frame's heading) are in the
 interface language; the generated names, quotes and fields are in the generator's language.
 
+6. **Take it back from the Workshop** (V, 2026-12-02: "Whatever we insert in the chapter from Workshop should also be
+   deleted from the chapter from Workshop"). The saved card offers the way back while it still applies:
+   - an inserted frame or image brief: **Remove from “chapter”**, one button per chapter it went into, shown only while
+     that chapter's text holds the exact block it gained, once, as a block of its own. If the writer changed it,
+     moved it into other words or deleted it, the card says it changed since and offers nothing; if it is there more
+     than once, the card says Beuk can't tell which one it inserted and offers nothing; if the chapter's text has not
+     arrived in this tab, it says that;
+   - an applied chapter name or book title: **Restore previous title** / **Restore previous book title**, shown only
+     while the title still reads as applied. The subtitle goes back too, but only while it still reads as the apply
+     left it;
+   - each asks first and shows exactly what comes out (the block) or goes back (the title and subtitle, now and
+     after); then History keeps a snapshot ("Before taking back a Workshop change"), the change is made, and the
+     message has Undo, which puts it back exactly. Nothing else in the chapter is touched: never the writer's words.
+   An item saved before 2026-12-02 has no record of where it went, so nothing is offered for it (it says nothing).
+
 ## For the engineer
 
 | Piece | Where |
@@ -45,6 +60,7 @@ interface language; the generated names, quotes and fields are in the generator'
 | Item types and schemas | `src/generators/types.ts`; post-validator `src/generators/validate.ts` with `src/generators/blocklist.json`; offensive-word screen `src/generators/offensive.ts` with `src/generators/offensive-words.json` |
 | Writes into the book | `studio/src/generators/model.ts`; frame formatting `studio/src/generators/frames.ts` |
 | Rename | `studio/src/generators/rename.ts` (search, apply, undo), `studio/src/workshop/RenameDialog.tsx` |
+| Take back (remove an insert, restore a title) | `studio/src/generators/placements.ts` (the records, the statuses, remove/restore, undo), `studio/src/workshop/TakeBackDialog.tsx`; strings `src/i18n/strings/wsremove.json` (section 35 of `docs/strings-pending-signoff.md`) |
 | Exports | `client/index.html` (the `chapter-epigraph` markup, Markdown and Word epigraph lines); the 2.0 export state carries `generated` (`studio/src/export/state.ts`) |
 | Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 32 |
 
@@ -64,7 +80,19 @@ interface language; the generated names, quotes and fields are in the generator'
   book's own doors: `generated`, `notebook` and `meta` through `setMetaValue` (the editor's one write door); a
   chapter's title, subtitle and `epigraph` on its section map; a chapter's text in its body doc, diffed in as the
   chapter operations write it, and refused while that chapter's text has not arrived in the tab. The snapshots before
-  a rename and before removing a name are the studio's own `autoSnapshot` (kinds `wsrename`, `wsremove`).
+  a rename, before removing a name and before taking a write back are the studio's own `autoSnapshot` (kinds
+  `wsrename`, `wsremove`, `wstakeback`). Until 2026-12-02 1.0's `normalizeHistory`, the reader and the schema knew
+  none of these kinds and turned them into `null` on History's next read (shown without a name, never pruned); all
+  three now keep their kind.
+- **Placements: what a saved item wrote into the book.** Each insert and each applied title made from a saved item is
+  recorded on that item (`placements`, `src/generators/types.ts`): an insert's chapter id and the exact text the
+  chapter gained, read back from the chapter after the write; an applied title's title and subtitle before and
+  after. An apply that changed nothing records nothing. The record is in the book, so it travels with it (other
+  devices, the backup, the shelf); accepting the item again keeps it. The take-back reads the book again when the
+  writer confirms: an insert comes out only when the chapter holds the recorded block exactly once as a block of its
+  own (it starts the text or follows a blank line, and ends the text or is followed by one), and only that block and
+  one blank line go; a title goes back only while it reads as applied. The records it clears come back with Undo.
+  Undo itself writes only while the book still holds what the take-back wrote, and otherwise says so.
 - **Storage.** Accepted items are the optional top-level `book.generated`
   (`names`, `titles`, `chapters`, `epigraphs`, `frames`, `prompts`, `imagePrompts`); see
   `docs/book-format.md`. A book that never used the Workshop has no `generated` and serializes as before. Once the Workshop has written a list, the list stays when its last item is removed (an empty list), so an item another device accepts into it at the same moment is kept when the two merge; `serializeBook` leaves out a `generated` whose lists are all empty.
@@ -79,4 +107,8 @@ interface language; the generated names, quotes and fields are in the generator'
   `studio/test/workshop-rename.test.ts` (aliases, unticked places, one Undo, no chaining),
   `studio/test/workshop-ui.test.tsx` (Generate gives the generator's batch, Accept survives a reload, Rename only when
   confirmed, no provider or key field), `studio/test/workshop-exports.test.ts`, `studio/test/workshop-noteids.test.ts`,
-  `studio/test/workshop-serialize.test.ts`, `studio/test/workshop-strings.test.ts`.
+  `studio/test/workshop-serialize.test.ts`, `studio/test/workshop-strings.test.ts`;
+  `studio/test/workshop-placements.test.ts` (records written and read back through every round trip, the exact-block
+  search, remove/restore and Undo, the snapshot kinds), `studio/test/workshop-takeback-ui.test.tsx` (insert, remove,
+  Undo, byte for byte; apply, restore, Undo; a changed and a doubled block offer nothing),
+  `studio/test/workshop-takeback-strings.test.ts`.
