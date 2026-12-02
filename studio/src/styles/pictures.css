@@ -32,6 +32,21 @@
 .everych-desc .everych-here, .everych-desc .everych-pair { color: var(--muted); }
 .everych-alone { font-size: 13.5px; color: var(--ink-2); margin: 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .everych-warn { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; margin: 14px 0 0; }
+/* "Remove from every chapter…" (2026-12-01): beside the copy's button; its dialog's rows are radios, and the question
+   the chosen one asks stands under them, in the ink of the dialog's own words */
+.everych-open { flex-wrap: wrap; gap: 4px 8px; }
+.everych-row input[type="radio"] { width: 16px; height: 16px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer; }
+.everych-row input[type="radio"]:disabled { cursor: default; }
+.everych-row input[type="radio"]:disabled + .everych-txt label { color: var(--muted); cursor: default; }
+.everych-ask { font-size: 13.5px; color: var(--ink); line-height: 1.5; margin: 14px 0 0; overflow-wrap: anywhere; }
+.everych-ask:empty { margin: 0; }
+.everych-open .tb-btn:disabled, .everych-open .tb-btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.everych-open .tb-btn[aria-disabled="true"]:hover { filter: none; }
+#modalEveryChRemove .modal-actions { flex-wrap: wrap; }
+#modalEveryChRemove .tb-btn:disabled { opacity: .5; cursor: default; }
+#modalEveryChRemove .tb-btn:disabled:hover { filter: none; }
+#modalEveryChRemove .tb-btn:disabled:active { transform: none; }
+@media (forced-colors: active) { #modalEveryChRemove .tb-btn:disabled, .everych-open .tb-btn:disabled, .everych-open .tb-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; opacity: 1; } }
 #modalEveryChapter .modal-actions { flex-wrap: wrap; }
 #modalEveryChapter .tb-btn:disabled { opacity: .5; cursor: default; }
 #modalEveryChapter .tb-btn:disabled:hover { filter: none; }

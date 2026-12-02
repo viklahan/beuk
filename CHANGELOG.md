@@ -11,6 +11,14 @@ to make well.
 - **Right to left:** in an Arabic or Hebrew book, a paragraph that opens on a Latin letter now has its drop cap on the right.
 - **Only the drop cap moves.** Every EPUB, print file and web page of every test book differs from before in the drop cap's one style rule and nowhere else. Kindle hasn't been checked yet; a Kindle file is ready to open in Kindle Previewer.
 
+## 2026-12-01 — Remove a backdrop, drop cap or lead-in from every chapter at once
+
+- **"Remove from every chapter…" stands beside "Use on every chapter…"** at the end of a chapter's settings. Choose the chapter backdrop, the drop cap or the small-caps lead-in, and it is taken off every chapter of the body, this one included, in one step.
+- **It asks first,** with the count: "Remove the backdrop from every chapter? Chapters with a backdrop now: 3 of 5." Every chapter's own backdrop goes, whatever picture it is; the pictures stay in your book. Parts, front and back matter are left as they are, and so are poems' settings for the drop cap and lead-in.
+- **One Undo puts every chapter back,** from the message that follows, and a snapshot named "Before a chapter change" is in History. Your words are never touched.
+- When no chapter has any of the three, the button says so and stays off.
+- The new words are in English and drafted in the fourteen other languages, waiting to be signed off.
+
 ## 2026-12-01 — Drop caps drop in Chromium too, and chapter backdrops stay out of the Kindle file
 
 - **A drop cap drops in Chromium-based readers too.** Beuk's EPUB gave the drop cap a second way to draw itself for readers that offer it. Chromium took that way and set the letter raised on the first line instead of dropped (you could see it in Beuk's own preview); Kindle Previewer and WebKit drew it dropped. That second way is gone: every reader is now given the one rule Kindle draws.
