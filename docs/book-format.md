@@ -80,7 +80,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `audio` | object | no | normalized empty | CI:47267 |
 | `manuscript` | object | backfilled | normalized empty | CI:46710, CI:50319 |
 | `dictation` | `{lang, recent}` | no | `{lang: "", recent: []}` | CI:68706 |
-| `generated` | `{names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts?, bindings?}` | yes | absent | new in 2.0: the Workshop (see "Generators" below) |
+| `generated` | `{names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts?}` | yes | absent | new in 2.0: the Workshop (see "Generators" below) |
 
 `serializeBook` writes 38 of these (all but `formatVersion`; `generated` only when the book has something in it) until 1.0 starts writing the version.
 
@@ -131,7 +131,7 @@ Binary fields (`images[].data`, `cover.data`, `fonts[].data`, `research.files[].
 
 ### Generators (`generated` and `section.epigraph`)
 
-Optional top-level `generated`, written by the studio's Workshop tab (omitted when empty so books without accepted generator items serialize unchanged), holds `{ names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts?, bindings? }`. Each list merges per item by `id`:
+Optional top-level `generated`, written by the studio's Workshop tab (absent in a book that never used it; `serializeBook` leaves it out when all its lists are empty, so books without accepted items serialize unchanged), holds `{ names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts? }`. Each list merges per item by `id`:
 
 - `names[]`: accepted character and place names (`NameItem`: `id`, `kind`, `language`, `display`, `transliteration`, `gender`, `meaning`, `seedRef`).
 - `chapters[]`: accepted chapter name suggestions (`ChapterNameItem`: `id`, `style`, `language`, `title`, `subtitle`, `note`, `seedRef`); can be applied directly to the active chapter's `title` and `subtitle`.
@@ -140,7 +140,6 @@ Optional top-level `generated`, written by the studio's Workshop tab (omitted wh
 - `titles[]`: accepted book titles (`BookTitleItem`: `id`, `style`, `language`, `title`, `subtitle`, `tagline`, `seedRef`); can be applied to `meta.title` and `meta.subtitle` or saved into `notebook.notes`.
 - `prompts[]`: accepted writing prompts (`PromptItem`: `id`, `kind`, `language`, `title`, `prompt`, `hook`, `seedRef`); can be saved into `notebook.notes`.
 - `imagePrompts[]`: accepted art-direction image prompts (`ImagePromptItem`: `id`, `use`, `medium`, `aspectRatio`, `language`, `title`, `prompt`, `altText`, `seedRef`); can be copied, saved into `notebook.notes`, or inserted as a draft art brief note in a chapter.
-- `bindings`: map of Covenant character id (`bible.entries[].id`) to accepted `NameItem.id`; the exports print the bound name in place of the character's `name` (the stored text is not changed), without regenerating anything.
 
 Optional `section.epigraph` (`{ text, attributedTo }`) attaches an epigraph directly under a chapter's opening title in the preview and in the EPUB, Word, Markdown and standalone HTML exports (the print PDF is not checked separately).
 

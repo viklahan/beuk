@@ -6,9 +6,9 @@ const SRC = join(__dirname, '..', 'src');
 const ARIS_DIR = join(SRC, 'aris');
 // src/generated is git-ignored extraction output of 1.0 (its prose holds words like "Paris"): only an import/path is checked there
 const GENERATED = join(SRC, 'generated');
-// src/generators holds the Workshop's word lists ("parish", "aristocratic", the Greek given name Aris): as with src/generated,
-// only an import/path is checked there
-const WORDLISTS = join(SRC, 'generators');
+// The Workshop's three word-list files hold "parish", "aristocratic" and the Greek given name Aris: as with src/generated,
+// only an import/path is checked in them. Every other file under src/generators is read as code.
+const WORDLISTS = new Set(['deterministic.ts', 'eras.ts', 'world-names.ts'].map((f) => join(SRC, 'generators', f)));
 const MOUNT = 'shell/Shell.tsx';
 const TEXT = /\.(ts|tsx|js|jsx|css|html)$/;
 const GENERATED_IMPORT = /from\s+['"][^'"]*aris|import\(.*aris/i;
@@ -31,7 +31,7 @@ describe('aris isolation', () => {
       const rel = relative(SRC, f).split(sep).join('/');
       let text: string;
       try { text = readFileSync(f, 'utf8'); } catch { continue; }
-      const generated = f.startsWith(GENERATED + sep) || f.startsWith(WORDLISTS + sep);
+      const generated = f.startsWith(GENERATED + sep) || WORDLISTS.has(f);
       const lines = text.split(/\r?\n/).filter((l) => (generated ? GENERATED_IMPORT.test(l) : /aris/i.test(l)));
       if (!lines.length) continue;
       if (rel === MOUNT) {

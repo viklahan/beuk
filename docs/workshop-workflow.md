@@ -13,14 +13,18 @@ key; it was taken out before this shipped.
    frames) and *Prompts* (writing prompts, image prompts). Each has its own controls in one row (kind, gender, style,
    era, premise…) and one **Generate** button, which makes five candidates.
 3. **Story presets** (for titles, chapter names and prompts) fill Genre, Era and Premise from a sample setup and
-   generate at once; the setups are in English. **Options** holds the generator's language (any of Beuk's 45 book
+   generate at once; you see them in your interface language, and the generator is given the English it was made for.
+   **Options** holds the generator's language (any of Beuk's 45 book
    languages; it starts on the book's language), genre, era and the seed.
 4. **Accept or dismiss.** Candidates live in the panel only. **Accept** writes the item into the book; **Dismiss**
    drops it from the list. Names and titles shown once for a book, language, era and kind are not shown again on this
    device (the list is kept in the browser, never in the book); "Allow them again" clears it.
 5. **Use what you accepted** (the "Saved in this book" list under the candidates):
-   - a name can be **bound to a Covenant character**: the exports then print the name in the character's place. The
-     book's text keeps the character's own name. History keeps a snapshot of the book before each binding change;
+   - a name can **rename a Covenant character in the manuscript**: Beuk lists every place the character's name or a
+     name it is also called stands as a whole word (chapter titles, subtitles, text), with its context and the cases
+     found; untick any place to keep it; Rename changes only the ticked places, once each, and can change the
+     Covenant entry's name too. History keeps a snapshot first (as with every automatic snapshot, not on an empty desk or the untouched sample book), and the toast's Undo puts the places back; removing an accepted name takes a snapshot first too. The
+     exports print the manuscript as it is: nothing is substituted when you export;
    - a book title can be **applied** as the book's title (and subtitle) or saved to the Notebook;
    - a chapter name can be **applied** to the chapter open on the desk;
    - an epigraph can be **attached** under the open chapter's title (and taken off again);
@@ -38,29 +42,41 @@ interface language; the generated names, quotes and fields are in the generator'
 |---|---|
 | The tab and the panel | `studio/src/shell/Shell.tsx` (`#tabBtnWorkshop`, `#panelWorkshop`), `studio/src/workshop/WorkshopPanel.tsx`, `studio/src/styles/workshop.css` |
 | The offline generator | `studio/src/generators/deterministic.ts` (+ `eras.ts`, `world-names.ts`, `prng.ts`, `pools/*.json`) |
-| Item types and schemas | `src/generators/types.ts`; post-validator `src/generators/validate.ts` with `src/generators/blocklist.json` |
+| Item types and schemas | `src/generators/types.ts`; post-validator `src/generators/validate.ts` with `src/generators/blocklist.json`; offensive-word screen `src/generators/offensive.ts` with `src/generators/offensive-words.json` |
 | Writes into the book | `studio/src/generators/model.ts`; frame formatting `studio/src/generators/frames.ts` |
-| Exports | `client/index.html` (`resolveBoundText` / `resolveBoundSection`, the `chapter-epigraph` markup, Markdown and Word epigraph lines); the 2.0 export state carries `generated` (`studio/src/export/state.ts`) |
+| Rename | `studio/src/generators/rename.ts` (search, apply, undo), `studio/src/workshop/RenameDialog.tsx` |
+| Exports | `client/index.html` (the `chapter-epigraph` markup, Markdown and Word epigraph lines); the 2.0 export state carries `generated` (`studio/src/export/state.ts`) |
 | Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 30 |
 
-- **Deterministic.** A batch is `mulberry32` seeded from the seed and the request's parameters
-  (`canonicalJson`); the same seed and settings give the same list on any device. The panel moves to the next seed
-  (`chapter-1` → `chapter-2`) when a seed was already used for the same settings, so Generate never deals the same batch
-  twice. Item ids are made by code (`makeGeneratedId`). Every batch passes the post-validator (schema, no HTML or
-  script, the blocklist, no real public figure as an epigraph's attribution).
+- **Deterministic, with one exception.** The generator itself (`generateDeterministic`) is `mulberry32` seeded from
+  the seed and the request's parameters (`canonicalJson`): the same request gives the same items, ids included, on any
+  device. But for names and titles the panel also passes what it must leave out: the names and titles already shown
+  for this book on this device (kept in the browser), the names already accepted, and the Covenant's names. Those differ
+  from device to device and grow as you generate, so the same seed and settings in the panel do not always give the
+  same list. The panel moves to the next seed (`chapter-1` → `chapter-2`) when a seed was already used for the same
+  settings, so Generate never deals the same batch twice. Item ids are made by code from the seed, the item's place
+  in the batch, the settings and the item's own text (`makeGeneratedId`), so two different texts never share an id.
+- **Screened.** Every item, every text field, is checked against a published offensive-word list (LDNOOBW, CC BY 4.0,
+  pinned in `src/generators/offensive-words.json`, which cites it and says which languages it has no list for) and
+  the writer's own blocked list; an item that holds a listed word is not offered. Every batch then passes the
+  post-validator (schema, no HTML or script, no real public figure as an epigraph's attribution).
 - **One write path.** The panel holds no copy of the book. It reads the BookProvider's Y.Doc and writes through the
   book's own doors: `generated`, `notebook` and `meta` through `setMetaValue` (the editor's one write door); a
   chapter's title, subtitle and `epigraph` on its section map; a chapter's text in its body doc, diffed in as the
-  chapter operations write it, and refused while that chapter's text has not arrived in the tab. The binding snapshot
-  is the studio's own `autoSnapshot` (kind `wsbind`).
+  chapter operations write it, and refused while that chapter's text has not arrived in the tab. The snapshots before
+  a rename and before removing a name are the studio's own `autoSnapshot` (kinds `wsrename`, `wsremove`).
 - **Storage.** Accepted items are the optional top-level `book.generated`
-  (`names`, `titles`, `chapters`, `epigraphs`, `frames`, `prompts`, `imagePrompts`, `bindings`); see
-  `docs/book-format.md`. A book that keeps nothing from the Workshop has no `generated`, so it serializes as before.
+  (`names`, `titles`, `chapters`, `epigraphs`, `frames`, `prompts`, `imagePrompts`); see
+  `docs/book-format.md`. A book that never used the Workshop has no `generated` and serializes as before. Once the Workshop has written a list, the list stays when its last item is removed (an empty list), so an item another device accepts into it at the same moment is kept when the two merge; `serializeBook` leaves out a `generated` whose lists are all empty.
   All seven lists merge per item by id across devices (`KEYED_PATHS`).
-- **Exports never generate.** They read what the book stores. Tested: the epigraph and a bound name in the EPUB (the
-  server's and the studio's), Word, Markdown and the standalone HTML (`tests/generators-builder.test.ts`,
-  `studio/test/workshop-exports.test.ts`). Not checked separately: the print PDF.
-- **Tests.** `tests/generators-deterministic.test.ts` and `tests/generators-builder.test.ts` (engine, pools,
-  validator, EPUB); `studio/test/generators-model.test.ts` (every write, merging, reload),
-  `studio/test/workshop-ui.test.tsx` (Generate gives the generator's batch, Accept survives a reload, no provider or key
-  field), `studio/test/workshop-exports.test.ts`, `studio/test/workshop-strings.test.ts`.
+- **Exports never generate, and never substitute.** They read what the book stores and print the manuscript as
+  it is (V's ruling, 2026-12-01). Tested: the epigraph in the EPUB (the server's and the studio's), Word, Markdown and
+  the standalone HTML, and that an accepted name appears in none of them unless the writer renamed the text
+  (`tests/generators-builder.test.ts`, `studio/test/workshop-exports.test.ts`). Not checked separately: the print PDF.
+- **Tests.** `tests/generators-deterministic.test.ts`, `tests/generators-builder.test.ts`, `tests/generators-ids.test.ts`
+  and `tests/generators-offensive.test.ts` (engine, pools, validator, ids, the screen, EPUB);
+  `studio/test/generators-model.test.ts` (every write, merging, an emptied list beside a concurrent accept, reload),
+  `studio/test/workshop-rename.test.ts` (aliases, unticked places, one Undo, no chaining),
+  `studio/test/workshop-ui.test.tsx` (Generate gives the generator's batch, Accept survives a reload, Rename only when
+  confirmed, no provider or key field), `studio/test/workshop-exports.test.ts`, `studio/test/workshop-noteids.test.ts`,
+  `studio/test/workshop-serialize.test.ts`, `studio/test/workshop-strings.test.ts`.
