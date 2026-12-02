@@ -168,8 +168,24 @@ export function orderKeysPlaced(layout, order) {
     if (layout.indent != null) lineFirst.add(k);
   }
   const keys = [...head];
-  for (const k of listed) { keys.push(k); if (after.has(k)) keys.push(...after.get(k)); }
-  return { keys, lineFirst };
+  const gap = {};
+  listed.forEach((k, i) => {
+    keys.push(k);
+    const added = after.get(k);
+    if (!added) return;
+    keys.push(...added);
+    /* A comment that trails k's own line (the next listed key's gap opens
+       with it, before its newline) stays on k's line, so k's line is left
+       exactly as it was and the new keys go in below it. */
+    const next = listed[i + 1];
+    const g = next !== undefined && has(layout.gap, next) ? layout.gap[next] : null;
+    const nl = g ? g.indexOf('\n') : -1;
+    if (nl > 0 && layout.indent != null) {
+      gap[added[0]] = g.slice(0, nl) + layout.indent;
+      gap[next] = g.slice(nl);
+    }
+  });
+  return { keys, lineFirst, gap };
 }
 
 /** Write a value: the recorded raw form while it still decodes to the value, else JSON. */
@@ -200,7 +216,8 @@ export function renderMembers(layout, ordered, text, opts = {}) {
   let s = opts.array ? '[' : '{';
   keys.forEach((k, i) => {
     let gap;
-    if (has(layout.gap, k)) gap = layout.gap[k];
+    if (has(ordered.gap, k)) gap = ordered.gap[k];
+    else if (has(layout.gap, k)) gap = layout.gap[k];
     else if (i === 0) gap = layout.inline || layout.indent == null ? ' ' : layout.indent;
     else gap = lineFirst.has(k) && layout.indent != null ? layout.indent : ' ';
     const after = has(layout.after, k) ? layout.after[k] : i < keys.length - 1 ? ',' : '';

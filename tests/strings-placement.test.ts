@@ -60,14 +60,20 @@ test("a new key's Hindi and Marathi land beside its feature's own keys, not at t
   assert.equal(generate(out, addKey(clone(), 'rulerundo', 'rulerUndo.zzNew')), out, 'stable: regenerating changes nothing');
   for (const lang of ['hi', 'mr'] as const) {
     const pack = packOf(out, lang);
-    const changed = sources.find((f: Src) => f.feature === 'rulerundo').strings[lang]['rulerUndo.changed'];
-    assert.ok(pack.includes(`"rulerUndo.changed": ${JSON.stringify(changed)},\n        "rulerUndo.zzNew": "rulerUndo.zzNew ${lang}",`), `${lang}: right after rulerUndo.changed`);
+    // the rulerUndo.changed line (with the comment that trails it) is left as it was; the new key is the next line
+    const line = packOf(html, lang).split('\n').find((l) => l.includes('"rulerUndo.changed"'))!;
+    assert.ok(line.includes('/* BEUK:rulerundo'), `${lang}: the line carries its trailing comment today`);
+    assert.ok(pack.includes(line + '\n        "rulerUndo.zzNew": "rulerUndo.zzNew ' + lang + '",\n'), `${lang}: right after rulerUndo.changed, whose line is unchanged`);
     assert.equal(pack.slice(-200), packOf(html, lang).slice(-200), `${lang}: the end of the pack is untouched`);
   }
 });
 
-test('keys added to two different features merge without a conflict', () => {
-  const a = generate(html, addKey(clone(), 'rulerundo', 'rulerUndo.zzA'));
+test('keys added to two different features merge without a conflict, even neighbours (indentruler, rulerundo)', () => {
+  const n = merge3(generate(html, addKey(clone(), 'rulerundo', 'rulerUndo.zzA')), generate(html, addKey(clone(), 'indentruler', 'indentRuler.zzB')));
+  assert.equal(n.conflicts, 0, 'neighbouring features');
+  assert.equal(n.merged, generate(html, addKey(addKey(clone(), 'rulerundo', 'rulerUndo.zzA'), 'indentruler', 'indentRuler.zzB')));
+  // far apart in the page
+  const a =generate(html, addKey(clone(), 'rulerundo', 'rulerUndo.zzA'));
   const b = generate(html, addKey(clone(), 'importreport', 'ir.zzB'));
   const m = merge3(a, b);
   assert.equal(m.conflicts, 0);
