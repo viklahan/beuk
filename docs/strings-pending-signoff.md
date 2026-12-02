@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 (the Workshop, 127 keys, section 30, numbered after main's section 29 (every heavy task on the boat) when it merged: 110 with Gemini's drafts, 17 with Claude's). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (the Workshop, 127 keys, section 30, numbered after main's section 29 (every heavy task on the boat) when it merged: 110 with Gemini's drafts, 17 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -12547,7 +12547,10 @@ sign-off of sections 14 to 24. The section number may change when another branch
   drafts are Gemini's (Google's model), moved here by a one-off script, unchanged, for the keys the 2.0 panel uses. Gemini
   also drafted Korean, Swedish and Bengali, which Beuk has no interface pack for; those were dropped, as were its keys for
   the Gemini provider, the key form, the 1.0 help drawer and the controls the panel does not have. Nobody at Beuk has
-  read Gemini's drafts: its Portuguese, for one, says *Gênero* (Brazilian) where Beuk's Portuguese pack is European.
+  read Gemini's drafts.
+- **Portuguese: Gemini's 110 drafts are Brazilian Portuguese** (*Gênero*, *você*-forms and Brazilian spelling), and Beuk's
+  Portuguese pack is European. Each of them is marked *(Brazilian: needs a European rewrite)* below. They are left as
+  Gemini wrote them: no machine translation was run over them. The 17 Portuguese drafts of Claude's are European.
 - **17 keys are new** (the panel's own words that Gemini's panel had in English only, the note and brief headings
   the Workshop writes into the Notebook or a chapter, the write-refused toast, and History's label for the snapshot taken
   before a character name is bound). English and all 14 drafts are Claude's, written by hand, using Gemini's words for the
@@ -12562,7 +12565,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Accepter`
 - **de** Deutsch: `Übernehmen`
 - **it** Italiano: `Accetta`
-- **pt** Português: `Aceitar`
+- **pt** Português (Brazilian: needs a European rewrite): `Aceitar`
 - **nl** Nederlands: `Accepteren`
 - **pl** Polski: `Akceptuj`
 - **ru** Русский: `Принять`
@@ -12580,7 +12583,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Accepté`
 - **de** Deutsch: `Übernommen`
 - **it** Italiano: `Accettato`
-- **pt** Português: `Aceito`
+- **pt** Português (Brazilian: needs a European rewrite): `Aceito`
 - **nl** Nederlands: `Geaccepteerd`
 - **pl** Polski: `Zaakceptowano`
 - **ru** Русский: `Принято`
@@ -12598,7 +12601,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Texte alternatif`
 - **de** Deutsch: `Alt-Text`
 - **it** Italiano: `Testo alt`
-- **pt** Português: `Texto alt`
+- **pt** Português (Brazilian: needs a European rewrite): `Texto alt`
 - **nl** Nederlands: `Alt-tekst`
 - **pl** Polski: `Tekst alt`
 - **ru** Русский: `Альт-текст`
@@ -12616,7 +12619,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Titre du livre mis à jour`
 - **de** Deutsch: `Buchtitel aktualisiert`
 - **it** Italiano: `Titolo del libro aggiornato`
-- **pt** Português: `Título do livro atualizado`
+- **pt** Português (Brazilian: needs a European rewrite): `Título do livro atualizado`
 - **nl** Nederlands: `Boektitel bijgewerkt`
 - **pl** Polski: `Zaktualizowano tytuł książki`
 - **ru** Русский: `Название книги обновлено`
@@ -12634,7 +12637,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Appliqué au chapitre`
 - **de** Deutsch: `Auf Kapitel angewendet`
 - **it** Italiano: `Applicato al capitolo`
-- **pt** Português: `Aplicado ao capítulo`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplicado ao capítulo`
 - **nl** Nederlands: `Toegepast op hoofdstuk`
 - **pl** Polski: `Zastosowano w rozdziale`
 - **ru** Русский: `Применено к главе`
@@ -12652,7 +12655,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Appliquer comme titre du livre`
 - **de** Deutsch: `Als Buchtitel übernehmen`
 - **it** Italiano: `Applica come titolo del libro`
-- **pt** Português: `Aplicar como título do livro`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplicar como título do livro`
 - **nl** Nederlands: `Instellen als boektitel`
 - **pl** Polski: `Ustaw jako tytuł książki`
 - **ru** Русский: `Сделать названием книги`
@@ -12670,7 +12673,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Appliquer au chapitre actuel`
 - **de** Deutsch: `Auf aktuelles Kapitel anwenden`
 - **it** Italiano: `Applica al capitolo corrente`
-- **pt** Português: `Aplicar ao capítulo atual`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplicar ao capítulo atual`
 - **nl** Nederlands: `Toepassen op huidig hoofdstuk`
 - **pl** Polski: `Zastosuj do bieżącego rozdziału`
 - **ru** Русский: `Применить к текущей главе`
@@ -12688,7 +12691,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Format`
 - **de** Deutsch: `Format`
 - **it** Italiano: `Proporzione`
-- **pt** Português: `Proporção`
+- **pt** Português (Brazilian: needs a European rewrite): `Proporção`
 - **nl** Nederlands: `Verhouding`
 - **pl** Polski: `Proporcje`
 - **ru** Русский: `Пропорция`
@@ -12706,7 +12709,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Joindre au chapitre en cours`
 - **de** Deutsch: `An aktuelles Kapitel anhängen`
 - **it** Italiano: `Allega al capitolo corrente`
-- **pt** Português: `Anexar ao capítulo atual`
+- **pt** Português (Brazilian: needs a European rewrite): `Anexar ao capítulo atual`
 - **nl** Nederlands: `Aan huidig hoofdstuk koppelen`
 - **pl** Polski: `Dołącz do bieżącego rozdziału`
 - **ru** Русский: `Прикрепить к текущей главе`
@@ -12724,7 +12727,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Associer à un personnage du Pacte`
 - **de** Deutsch: `Mit Figur aus dem Bund verknüpfen`
 - **it** Italiano: `Collega a un personaggio del Patto`
-- **pt** Português: `Vincular a personagem do Pacto`
+- **pt** Português (Brazilian: needs a European rewrite): `Vincular a personagem do Pacto`
 - **nl** Nederlands: `Koppelen aan personage uit het Verbond`
 - **pl** Polski: `Powiąż z postacią z Przymierza`
 - **ru** Русский: `Связать с персонажем Завета`
@@ -12742,7 +12745,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Non associé`
 - **de** Deutsch: `Nicht verknüpft`
 - **it** Italiano: `Non collegato`
-- **pt** Português: `Sem vínculo`
+- **pt** Português (Brazilian: needs a European rewrite): `Sem vínculo`
 - **nl** Nederlands: `Niet gekoppeld`
 - **pl** Polski: `Niepowiązane`
 - **ru** Русский: `Не связано`
@@ -12760,7 +12763,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Propositions`
 - **de** Deutsch: `Vorschläge`
 - **it** Italiano: `Proposte`
-- **pt** Português: `Sugestões`
+- **pt** Português (Brazilian: needs a European rewrite): `Sugestões`
 - **nl** Nederlands: `Voorstellen`
 - **pl** Polski: `Propozycje`
 - **ru** Русский: `Варианты`
@@ -12778,7 +12781,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Appuyez sur Générer pour créer un lot.`
 - **de** Deutsch: `Klicke auf Erzeugen für eine neue Auswahl.`
 - **it** Italiano: `Premi Genera per creare un lotto.`
-- **pt** Português: `Clique em Gerar para criar um lote.`
+- **pt** Português (Brazilian: needs a European rewrite): `Clique em Gerar para criar um lote.`
 - **nl** Nederlands: `Klik op Genereren om een reeks te maken.`
 - **pl** Polski: `Naciśnij Generuj, aby utworzyć zestaw.`
 - **ru** Русский: `Нажмите «Сгенерировать», чтобы создать подборку.`
@@ -12796,7 +12799,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Style de titre`
 - **de** Deutsch: `Titelstil`
 - **it** Italiano: `Stile del titolo`
-- **pt** Português: `Estilo do título`
+- **pt** Português (Brazilian: needs a European rewrite): `Estilo do título`
 - **nl** Nederlands: `Titelstijl`
 - **pl** Polski: `Styl tytułu`
 - **ru** Русский: `Стиль заголовка`
@@ -12814,7 +12817,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Action`
 - **de** Deutsch: `Handlung`
 - **it** Italiano: `Azione`
-- **pt** Português: `Ação`
+- **pt** Português (Brazilian: needs a European rewrite): `Ação`
 - **nl** Nederlands: `Actie`
 - **pl** Polski: `Dynamiczny`
 - **ru** Русский: `Действие`
@@ -12832,7 +12835,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Classique`
 - **de** Deutsch: `Klassisch`
 - **it** Italiano: `Classico`
-- **pt** Português: `Clássico`
+- **pt** Português (Brazilian: needs a European rewrite): `Clássico`
 - **nl** Nederlands: `Klassiek`
 - **pl** Polski: `Klasyczny`
 - **ru** Русский: `Классический`
@@ -12850,7 +12853,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Évocateur`
 - **de** Deutsch: `Atmosphärisch`
 - **it** Italiano: `Evocativo`
-- **pt** Português: `Evocativo`
+- **pt** Português (Brazilian: needs a European rewrite): `Evocativo`
 - **nl** Nederlands: `Sfeervol`
 - **pl** Polski: `Nastrojowy`
 - **ru** Русский: `Атмосферный`
@@ -12868,7 +12871,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Minimal`
 - **de** Deutsch: `Minimalistisch`
 - **it** Italiano: `Minimale`
-- **pt** Português: `Minimalista`
+- **pt** Português (Brazilian: needs a European rewrite): `Minimalista`
 - **nl** Nederlands: `Minimalistisch`
 - **pl** Polski: `Minimalistyczny`
 - **ru** Русский: `Минимализм`
@@ -12886,7 +12889,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Numéroté`
 - **de** Deutsch: `Nummeriert`
 - **it** Italiano: `Numerato`
-- **pt** Português: `Numerado`
+- **pt** Português (Brazilian: needs a European rewrite): `Numerado`
 - **nl** Nederlands: `Genummerd`
 - **pl** Polski: `Numerowany`
 - **ru** Русский: `Нумерованный`
@@ -12904,7 +12907,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Par lieu`
 - **de** Deutsch: `Ortsbezogen`
 - **it** Italiano: `Basato sul luogo`
-- **pt** Português: `Por lugar`
+- **pt** Português (Brazilian: needs a European rewrite): `Por lugar`
 - **nl** Nederlands: `Plaatsgericht`
 - **pl** Polski: `Miejscowy`
 - **ru** Русский: `По месту`
@@ -12922,7 +12925,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Retirer l’épigraphe du chapitre`
 - **de** Deutsch: `Kapitelmotto entfernen`
 - **it** Italiano: `Rimuovi epigrafe del capitolo`
-- **pt** Português: `Remover epígrafe do capítulo`
+- **pt** Português (Brazilian: needs a European rewrite): `Remover epígrafe do capítulo`
 - **nl** Nederlands: `Hoofdstukmotto verwijderen`
 - **pl** Polski: `Usuń motto rozdziału`
 - **ru** Русский: `Удалить эпиграф главы`
@@ -12940,7 +12943,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Prompt copié`
 - **de** Deutsch: `Prompt kopiert`
 - **it** Italiano: `Prompt copiato`
-- **pt** Português: `Prompt copiado`
+- **pt** Português (Brazilian: needs a European rewrite): `Prompt copiado`
 - **nl** Nederlands: `Prompt gekopieerd`
 - **pl** Polski: `Skopiowano prompt`
 - **ru** Русский: `Промпт скопирован`
@@ -12958,7 +12961,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Copier le prompt`
 - **de** Deutsch: `Prompt kopieren`
 - **it** Italiano: `Copia prompt`
-- **pt** Português: `Copiar prompt`
+- **pt** Português (Brazilian: needs a European rewrite): `Copiar prompt`
 - **nl** Nederlands: `Prompt kopiëren`
 - **pl** Polski: `Kopiuj prompt`
 - **ru** Русский: `Копировать промпт`
@@ -12976,7 +12979,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Note de métier`
 - **de** Deutsch: `Handwerkshinweis`
 - **it** Italiano: `Nota di mestiere`
-- **pt** Português: `Nota de ofício`
+- **pt** Português (Brazilian: needs a European rewrite): `Nota de ofício`
 - **nl** Nederlands: `Schrijftip`
 - **pl** Polski: `Wskazówka warsztatowa`
 - **ru** Русский: `Заметка автора`
@@ -12994,7 +12997,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Épigraphe du chapitre en cours`
 - **de** Deutsch: `Aktuelles Kapitelmotto`
 - **it** Italiano: `Epigrafe del capitolo corrente`
-- **pt** Português: `Epígrafe do capítulo atual`
+- **pt** Português (Brazilian: needs a European rewrite): `Epígrafe do capítulo atual`
 - **nl** Nederlands: `Huidig hoofdstukmotto`
 - **pl** Polski: `Motto bieżącego rozdziału`
 - **ru** Русский: `Эпиграф текущей главы`
@@ -13012,7 +13015,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Époque`
 - **de** Deutsch: `Epoche`
 - **it** Italiano: `Epoca`
-- **pt** Português: `Época`
+- **pt** Português (Brazilian: needs a European rewrite): `Época`
 - **nl** Nederlands: `Tijdperk`
 - **pl** Polski: `Epoka`
 - **ru** Русский: `Эпоха`
@@ -13030,7 +13033,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `ex. années 1920, victorienne`
 - **de** Deutsch: `z. B. 1920er, viktorianisch`
 - **it** Italiano: `es. anni ’20, vittoriana`
-- **pt** Português: `ex. anos 1920, vitoriana`
+- **pt** Português (Brazilian: needs a European rewrite): `ex. anos 1920, vitoriana`
 - **nl** Nederlands: `bijv. jaren 1920, victoriaans`
 - **pl** Polski: `np. lata 20., epoka wiktoriańska`
 - **ru** Русский: `напр. 1920-е, викторианская`
@@ -13048,7 +13051,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Type de document`
 - **de** Deutsch: `Dokumenttyp`
 - **it** Italiano: `Tipo di documento`
-- **pt** Português: `Tipo de documento`
+- **pt** Português (Brazilian: needs a European rewrite): `Tipo de documento`
 - **nl** Nederlands: `Documenttype`
 - **pl** Polski: `Rodzaj dokumentu`
 - **ru** Русский: `Вид документа`
@@ -13066,7 +13069,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `En-tête`
 - **de** Deutsch: `Briefkopf`
 - **it** Italiano: `Carta intestata`
-- **pt** Português: `Papel timbrado`
+- **pt** Português (Brazilian: needs a European rewrite): `Papel timbrado`
 - **nl** Nederlands: `Briefhoofd`
 - **pl** Polski: `Nagłówek listowy`
 - **ru** Русский: `Бланк`
@@ -13084,7 +13087,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Tampon`
 - **de** Deutsch: `Stempel`
 - **it** Italiano: `Timbro`
-- **pt** Português: `Carimbo`
+- **pt** Português (Brazilian: needs a European rewrite): `Carimbo`
 - **nl** Nederlands: `Stempel`
 - **pl** Polski: `Pieczęć`
 - **ru** Русский: `Штамп`
@@ -13102,7 +13105,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Télégramme`
 - **de** Deutsch: `Telegramm`
 - **it** Italiano: `Telegramma`
-- **pt** Português: `Telegrama`
+- **pt** Português (Brazilian: needs a European rewrite): `Telegrama`
 - **nl** Nederlands: `Telegram`
 - **pl** Polski: `Telegram`
 - **ru** Русский: `Телеграмма`
@@ -13120,7 +13123,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Lettre de voiture`
 - **de** Deutsch: `Frachtbrief`
 - **it** Italiano: `Lettera di vettura`
-- **pt** Português: `Conhecimento de carga`
+- **pt** Português (Brazilian: needs a European rewrite): `Conhecimento de carga`
 - **nl** Nederlands: `Vrachtbrief`
 - **pl** Polski: `List przewozowy`
 - **ru** Русский: `Накладная`
@@ -13138,7 +13141,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Genre`
 - **de** Deutsch: `Geschlecht`
 - **it** Italiano: `Genere`
-- **pt** Português: `Gênero`
+- **pt** Português (Brazilian: needs a European rewrite): `Gênero`
 - **nl** Nederlands: `Geslacht`
 - **pl** Polski: `Płeć`
 - **ru** Русский: `Род`
@@ -13156,7 +13159,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Tous`
 - **de** Deutsch: `Beliebig`
 - **it** Italiano: `Qualsiasi`
-- **pt** Português: `Qualquer`
+- **pt** Português (Brazilian: needs a European rewrite): `Qualquer`
 - **nl** Nederlands: `Alle`
 - **pl** Polski: `Dowolna`
 - **ru** Русский: `Любой`
@@ -13174,7 +13177,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Féminin`
 - **de** Deutsch: `Weiblich`
 - **it** Italiano: `Femminile`
-- **pt** Português: `Feminino`
+- **pt** Português (Brazilian: needs a European rewrite): `Feminino`
 - **nl** Nederlands: `Vrouwelijk`
 - **pl** Polski: `Żeńska`
 - **ru** Русский: `Женский`
@@ -13192,7 +13195,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Masculin`
 - **de** Deutsch: `Männlich`
 - **it** Italiano: `Maschile`
-- **pt** Português: `Masculino`
+- **pt** Português (Brazilian: needs a European rewrite): `Masculino`
 - **nl** Nederlands: `Mannelijk`
 - **pl** Polski: `Męska`
 - **ru** Русский: `Мужской`
@@ -13210,7 +13213,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Neutre`
 - **de** Deutsch: `Neutral`
 - **it** Italiano: `Neutro`
-- **pt** Português: `Neutro`
+- **pt** Português (Brazilian: needs a European rewrite): `Neutro`
 - **nl** Nederlands: `Neutraal`
 - **pl** Polski: `Neutralna`
 - **ru** Русский: `Нейтральный`
@@ -13228,7 +13231,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Générer`
 - **de** Deutsch: `Erzeugen`
 - **it** Italiano: `Genera`
-- **pt** Português: `Gerar`
+- **pt** Português (Brazilian: needs a European rewrite): `Gerar`
 - **nl** Nederlands: `Genereren`
 - **pl** Polski: `Generuj`
 - **ru** Русский: `Сгенерировать`
@@ -13246,7 +13249,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Genre littéraire`
 - **de** Deutsch: `Genre`
 - **it** Italiano: `Genere`
-- **pt** Português: `Gênero`
+- **pt** Português (Brazilian: needs a European rewrite): `Gênero`
 - **nl** Nederlands: `Genre`
 - **pl** Polski: `Gatunek`
 - **ru** Русский: `Жанр`
@@ -13264,7 +13267,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `ex. mystère maritime, réalisme`
 - **de** Deutsch: `z. B. Seekrimi, Realismus`
 - **it** Italiano: `es. giallo marittimo, realismo`
-- **pt** Português: `ex. mistério marítimo, realismo`
+- **pt** Português (Brazilian: needs a European rewrite): `ex. mistério marítimo, realismo`
 - **nl** Nederlands: `bijv. maritiem mysterie, realisme`
 - **pl** Polski: `np. kryminał morski, realizm`
 - **ru** Русский: `напр. морской детектив, реализм`
@@ -13282,7 +13285,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Atelier`
 - **de** Deutsch: `Werkstatt`
 - **it** Italiano: `Bottega`
-- **pt** Português: `Oficina`
+- **pt** Português (Brazilian: needs a European rewrite): `Oficina`
 - **nl** Nederlands: `Werkplaats`
 - **pl** Polski: `Warsztat`
 - **ru** Русский: `Мастерская`
@@ -13300,7 +13303,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Médium visuel`
 - **de** Deutsch: `Bildstil`
 - **it** Italiano: `Tecnica visiva`
-- **pt** Português: `Técnica visual`
+- **pt** Português (Brazilian: needs a European rewrite): `Técnica visual`
 - **nl** Nederlands: `Beeldstijl`
 - **pl** Polski: `Technika wizualna`
 - **ru** Русский: `Художественная техника`
@@ -13318,7 +13321,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Eau-forte à l’encre`
 - **de** Deutsch: `Tuschradierung`
 - **it** Italiano: `Incisione a inchiostro`
-- **pt** Português: `Gravura a bico de pena`
+- **pt** Português (Brazilian: needs a European rewrite): `Gravura a bico de pena`
 - **nl** Nederlands: `Inktets`
 - **pl** Polski: `Akwaforta tuszem`
 - **ru** Русский: `Офорт тушью`
@@ -13336,7 +13339,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Linogravure`
 - **de** Deutsch: `Linolschnitt`
 - **it** Italiano: `Linoleografia`
-- **pt** Português: `Linoleogravura`
+- **pt** Português (Brazilian: needs a European rewrite): `Linoleogravura`
 - **nl** Nederlands: `Linosnede`
 - **pl** Polski: `Linoryt`
 - **ru** Русский: `Линогравюра`
@@ -13354,7 +13357,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Peinture à l’huile`
 - **de** Deutsch: `Ölgemälde`
 - **it** Italiano: `Pittura a olio`
-- **pt** Português: `Pintura a óleo`
+- **pt** Português (Brazilian: needs a European rewrite): `Pintura a óleo`
 - **nl** Nederlands: `Olieverf`
 - **pl** Polski: `Malarstwo olejne`
 - **ru** Русский: `Масляная живопись`
@@ -13372,7 +13375,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Photo d’archive`
 - **de** Deutsch: `Archivfoto`
 - **it** Italiano: `Foto d’archivio`
-- **pt** Português: `Foto de arquivo`
+- **pt** Português (Brazilian: needs a European rewrite): `Foto de arquivo`
 - **nl** Nederlands: `Archieffoto`
 - **pl** Polski: `Zdjęcie archiwalne`
 - **ru** Русский: `Архивное фото`
@@ -13390,7 +13393,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Aquarelle`
 - **de** Deutsch: `Aquarell`
 - **it** Italiano: `Acquerello`
-- **pt** Português: `Aquarela`
+- **pt** Português (Brazilian: needs a European rewrite): `Aquarela`
 - **nl** Nederlands: `Aquarel`
 - **pl** Polski: `Akwarela`
 - **ru** Русский: `Акварель`
@@ -13408,7 +13411,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Gravure sur bois`
 - **de** Deutsch: `Holzschnitt`
 - **it** Italiano: `Xilografia`
-- **pt** Português: `Xilogravura`
+- **pt** Português (Brazilian: needs a European rewrite): `Xilogravura`
 - **nl** Nederlands: `Houtsnede`
 - **pl** Polski: `Drzeworyt`
 - **ru** Русский: `Ксилография`
@@ -13426,7 +13429,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Usage d’illustration`
 - **de** Deutsch: `Bildzweck`
 - **it** Italiano: `Uso illustrazione`
-- **pt** Português: `Uso da ilustração`
+- **pt** Português (Brazilian: needs a European rewrite): `Uso da ilustração`
 - **nl** Nederlands: `Illustratiedoel`
 - **pl** Polski: `Przeznaczenie obrazu`
 - **ru** Русский: `Тип иллюстрации`
@@ -13444,7 +13447,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Planche de chapitre`
 - **de** Deutsch: `Kapiteltafel`
 - **it** Italiano: `Tavola di capitolo`
-- **pt** Português: `Prancha de capítulo`
+- **pt** Português (Brazilian: needs a European rewrite): `Prancha de capítulo`
 - **nl** Nederlands: `Hoofdstukplaat`
 - **pl** Polski: `Plansza rozdziału`
 - **ru** Русский: `Шмуцтитул главы`
@@ -13462,7 +13465,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Couverture`
 - **de** Deutsch: `Buchcover`
 - **it** Italiano: `Copertina`
-- **pt** Português: `Capa do livro`
+- **pt** Português (Brazilian: needs a European rewrite): `Capa do livro`
 - **nl** Nederlands: `Boekomslag`
 - **pl** Polski: `Okładka`
 - **ru** Русский: `Обложка`
@@ -13480,7 +13483,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Carte / plan`
 - **de** Deutsch: `Karte / Plan`
 - **it** Italiano: `Mappa / pianta`
-- **pt** Português: `Mapa / planta`
+- **pt** Português (Brazilian: needs a European rewrite): `Mapa / planta`
 - **nl** Nederlands: `Kaart / plattegrond`
 - **pl** Polski: `Mapa / plan`
 - **ru** Русский: `Карта / план`
@@ -13498,7 +13501,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Portrait de personnage`
 - **de** Deutsch: `Figurenporträt`
 - **it** Italiano: `Ritratto personaggio`
-- **pt** Português: `Retrato de personagem`
+- **pt** Português (Brazilian: needs a European rewrite): `Retrato de personagem`
 - **nl** Nederlands: `Personageportret`
 - **pl** Polski: `Portret postaci`
 - **ru** Русский: `Портрет персонажа`
@@ -13516,7 +13519,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Illustration de scène`
 - **de** Deutsch: `Szenenillustration`
 - **it** Italiano: `Illustrazione di scena`
-- **pt** Português: `Ilustração de cena`
+- **pt** Português (Brazilian: needs a European rewrite): `Ilustração de cena`
 - **nl** Nederlands: `Scène-illustratie`
 - **pl** Polski: `Ilustracja sceny`
 - **ru** Русский: `Иллюстрация сцены`
@@ -13534,7 +13537,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Vignette`
 - **de** Deutsch: `Vignette`
 - **it** Italiano: `Vignetta`
-- **pt** Português: `Vinheta`
+- **pt** Português (Brazilian: needs a European rewrite): `Vinheta`
 - **nl** Nederlands: `Vignet`
 - **pl** Polski: `Winieta`
 - **ru** Русский: `Виньетка`
@@ -13552,7 +13555,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Insérer dans le chapitre en cours`
 - **de** Deutsch: `In aktuelles Kapitel einfügen`
 - **it** Italiano: `Inserisci nel capitolo corrente`
-- **pt** Português: `Inserir no capítulo atual`
+- **pt** Português (Brazilian: needs a European rewrite): `Inserir no capítulo atual`
 - **nl** Nederlands: `Invoegen in huidig hoofdstuk`
 - **pl** Polski: `Wstaw do bieżącego rozdziału`
 - **ru** Русский: `Вставить в текущую главу`
@@ -13570,7 +13573,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Insérer le brief dans le chapitre`
 - **de** Deutsch: `Briefing ins Kapitel einfügen`
 - **it** Italiano: `Inserisci brief nel capitolo`
-- **pt** Português: `Inserir briefing no capítulo`
+- **pt** Português (Brazilian: needs a European rewrite): `Inserir briefing no capítulo`
 - **nl** Nederlands: `Briefing in hoofdstuk invoegen`
 - **pl** Polski: `Wstaw opis do rozdziału`
 - **ru** Русский: `Вставить бриф в главу`
@@ -13588,7 +13591,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Langue du livre`
 - **de** Deutsch: `Buchsprache`
 - **it** Italiano: `Lingua del libro`
-- **pt** Português: `Idioma do livro`
+- **pt** Português (Brazilian: needs a European rewrite): `Idioma do livro`
 - **nl** Nederlands: `Boektaal`
 - **pl** Polski: `Język książki`
 - **ru** Русский: `Язык книги`
@@ -13606,7 +13609,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Type`
 - **de** Deutsch: `Art`
 - **it** Italiano: `Tipo`
-- **pt** Português: `Tipo`
+- **pt** Português (Brazilian: needs a European rewrite): `Tipo`
 - **nl** Nederlands: `Soort`
 - **pl** Polski: `Rodzaj`
 - **ru** Русский: `Тип`
@@ -13624,7 +13627,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Château & domaine`
 - **de** Deutsch: `Burg & Anwesen`
 - **it** Italiano: `Castello e tenuta`
-- **pt** Português: `Castelo e solar`
+- **pt** Português (Brazilian: needs a European rewrite): `Castelo e solar`
 - **nl** Nederlands: `Kasteel & landgoed`
 - **pl** Polski: `Zamek i dwór`
 - **ru** Русский: `Замок и поместье`
@@ -13642,7 +13645,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Organisation`
 - **de** Deutsch: `Organisation`
 - **it** Italiano: `Organizzazione`
-- **pt** Português: `Organização`
+- **pt** Português (Brazilian: needs a European rewrite): `Organização`
 - **nl** Nederlands: `Organisatie`
 - **pl** Polski: `Organizacja`
 - **ru** Русский: `Организация`
@@ -13660,7 +13663,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Personne`
 - **de** Deutsch: `Person`
 - **it** Italiano: `Persona`
-- **pt** Português: `Pessoa`
+- **pt** Português (Brazilian: needs a European rewrite): `Pessoa`
 - **nl** Nederlands: `Persoon`
 - **pl** Polski: `Osoba`
 - **ru** Русский: `Персонаж`
@@ -13678,7 +13681,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Lieu`
 - **de** Deutsch: `Ort`
 - **it** Italiano: `Luogo`
-- **pt** Português: `Lugar`
+- **pt** Português (Brazilian: needs a European rewrite): `Lugar`
 - **nl** Nederlands: `Plaats`
 - **pl** Polski: `Miejsce`
 - **ru** Русский: `Место`
@@ -13696,7 +13699,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Navire`
 - **de** Deutsch: `Schiff`
 - **it** Italiano: `Nave`
-- **pt** Português: `Navio`
+- **pt** Português (Brazilian: needs a European rewrite): `Navio`
 - **nl** Nederlands: `Schip`
 - **pl** Polski: `Statek`
 - **ru** Русский: `Корабль`
@@ -13714,7 +13717,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Auberge & taverne`
 - **de** Deutsch: `Gasthaus & Taverne`
 - **it** Italiano: `Locanda e taverna`
-- **pt** Português: `Estalagem e taberna`
+- **pt** Português (Brazilian: needs a European rewrite): `Estalagem e taberna`
 - **nl** Nederlands: `Herberg & taverne`
 - **pl** Polski: `Karczma i gospoda`
 - **ru** Русский: `Трактир и таверна`
@@ -13732,7 +13735,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Ouvrez d’abord un chapitre pour joindre ou insérer.`
 - **de** Deutsch: `Öffne zuerst ein Kapitel zum Anhängen oder Einfügen.`
 - **it** Italiano: `Apri prima un capitolo per allegare o inserire.`
-- **pt** Português: `Abra um capítulo primeiro para anexar ou inserir.`
+- **pt** Português (Brazilian: needs a European rewrite): `Abra um capítulo primeiro para anexar ou inserir.`
 - **nl** Nederlands: `Open eerst een hoofdstuk om te koppelen of in te voegen.`
 - **pl** Polski: `Najpierw otwórz rozdział, aby dołączyć lub wstawić.`
 - **ru** Русский: `Сначала откройте главу, чтобы прикрепить или вставить.`
@@ -13750,7 +13753,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Prémisse / angle`
 - **de** Deutsch: `Prämisse / Fokus`
 - **it** Italiano: `Premessa / tema`
-- **pt** Português: `Premissa / foco`
+- **pt** Português (Brazilian: needs a European rewrite): `Premissa / foco`
 - **nl** Nederlands: `Premisse / focus`
 - **pl** Polski: `Założenie / wątek`
 - **ru** Русский: `Завязка / фокус`
@@ -13768,7 +13771,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `ex. un registre douanier amputé d’une page`
 - **de** Deutsch: `z. B. ein Zollbuch mit einer fehlenden Seite`
 - **it** Italiano: `es. un registro doganale con una pagina mancante`
-- **pt** Português: `ex. um livro de alfândega sem uma página`
+- **pt** Português (Brazilian: needs a European rewrite): `ex. um livro de alfândega sem uma página`
 - **nl** Nederlands: `bijv. een douaneregister met een ontbrekende pagina`
 - **pl** Polski: `np. rejestr celny bez jednej strony`
 - **ru** Русский: `напр. таможенный журнал без одной страницы`
@@ -13786,7 +13789,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Type de piste`
 - **de** Deutsch: `Impulsart`
 - **it** Italiano: `Tipo di spunto`
-- **pt** Português: `Tipo de proposta`
+- **pt** Português (Brazilian: needs a European rewrite): `Tipo de proposta`
 - **nl** Nederlands: `Prompttype`
 - **pl** Polski: `Typ inspiracji`
 - **ru** Русский: `Тип подсказки`
@@ -13804,7 +13807,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Conflit`
 - **de** Deutsch: `Konflikt`
 - **it** Italiano: `Conflitto`
-- **pt** Português: `Conflito`
+- **pt** Português (Brazilian: needs a European rewrite): `Conflito`
 - **nl** Nederlands: `Conflict`
 - **pl** Polski: `Konflikt`
 - **ru** Русский: `Конфликт`
@@ -13822,7 +13825,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Dialogue`
 - **de** Deutsch: `Dialog`
 - **it** Italiano: `Dialogo`
-- **pt** Português: `Diálogo`
+- **pt** Português (Brazilian: needs a European rewrite): `Diálogo`
 - **nl** Nederlands: `Dialoog`
 - **pl** Polski: `Dialog`
 - **ru** Русский: `Диалог`
@@ -13840,7 +13843,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Prochain livre / Suite`
 - **de** Deutsch: `Nächstes Buch / Fortsetzung`
 - **it** Italiano: `Prossimo libro / Seguito`
-- **pt** Português: `Próximo livro / Continuação`
+- **pt** Português (Brazilian: needs a European rewrite): `Próximo livro / Continuação`
 - **nl** Nederlands: `Volgende boek / Vervolg`
 - **pl** Polski: `Kolejna książka / Kontynuacja`
 - **ru** Русский: `Следующая книга / Сиквел`
@@ -13858,7 +13861,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Nouvelle histoire / Indépendant`
 - **de** Deutsch: `Nächste Geschichte / Einzelband`
 - **it** Italiano: `Nuova storia / Autoconclusivo`
-- **pt** Português: `Próxima história / Volume único`
+- **pt** Português (Brazilian: needs a European rewrite): `Próxima história / Volume único`
 - **nl** Nederlands: `Volgende verhaal / Losstaand`
 - **pl** Polski: `Nowa historia / Osobna powieść`
 - **ru** Русский: `Новая история / Отдельная книга`
@@ -13876,7 +13879,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Ouverture`
 - **de** Deutsch: `Einstieg`
 - **it** Italiano: `Incipit`
-- **pt** Português: `Abertura`
+- **pt** Português (Brazilian: needs a European rewrite): `Abertura`
 - **nl** Nederlands: `Opening`
 - **pl** Polski: `Otwarcie`
 - **ru** Русский: `Начало`
@@ -13894,7 +13897,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Scène`
 - **de** Deutsch: `Szene`
 - **it** Italiano: `Scena`
-- **pt** Português: `Cena`
+- **pt** Português (Brazilian: needs a European rewrite): `Cena`
 - **nl** Nederlands: `Scène`
 - **pl** Polski: `Scena`
 - **ru** Русский: `Сцена`
@@ -13912,7 +13915,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Rebondissement`
 - **de** Deutsch: `Wendung`
 - **it** Italiano: `Svolta`
-- **pt** Português: `Reviravolta`
+- **pt** Português (Brazilian: needs a European rewrite): `Reviravolta`
 - **nl** Nederlands: `Wending`
 - **pl** Polski: `Zwrot akcji`
 - **ru** Русский: `Поворот`
@@ -13930,7 +13933,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Univers`
 - **de** Deutsch: `Weltbau`
 - **it** Italiano: `Mondo`
-- **pt** Português: `Mundo`
+- **pt** Português (Brazilian: needs a European rewrite): `Mundo`
 - **nl** Nederlands: `Wereldbouw`
 - **pl** Polski: `Światotwórstwo`
 - **ru** Русский: `Мир`
@@ -13948,7 +13951,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Écarter`
 - **de** Deutsch: `Verwerfen`
 - **it** Italiano: `Scarta`
-- **pt** Português: `Descartar`
+- **pt** Português (Brazilian: needs a European rewrite): `Descartar`
 - **nl** Nederlands: `Negeren`
 - **pl** Polski: `Odrzuć`
 - **ru** Русский: `Отклонить`
@@ -13966,7 +13969,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Retirer`
 - **de** Deutsch: `Entfernen`
 - **it** Italiano: `Rimuovi`
-- **pt** Português: `Remover`
+- **pt** Português (Brazilian: needs a European rewrite): `Remover`
 - **nl** Nederlands: `Verwijderen`
 - **pl** Polski: `Usuń`
 - **ru** Русский: `Удалить`
@@ -13984,7 +13987,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Enregistrer dans le Carnet`
 - **de** Deutsch: `Im Notizbuch speichern`
 - **it** Italiano: `Salva nel Taccuino`
-- **pt** Português: `Salvar no Caderno`
+- **pt** Português (Brazilian: needs a European rewrite): `Salvar no Caderno`
 - **nl** Nederlands: `Opslaan in Notitieboek`
 - **pl** Polski: `Zapisz w Notatniku`
 - **ru** Русский: `В записную книжку`
@@ -14002,7 +14005,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Rien d’accepté ici pour l’instant.`
 - **de** Deutsch: `Hier wurde noch nichts übernommen.`
 - **it** Italiano: `Nessun elemento accettato qui.`
-- **pt** Português: `Nada aceito aqui ainda.`
+- **pt** Português (Brazilian: needs a European rewrite): `Nada aceito aqui ainda.`
 - **nl** Nederlands: `Nog niets geaccepteerd.`
 - **pl** Polski: `Jeszcze nic tu nie zaakceptowano.`
 - **ru** Русский: `Пока ничего не принято.`
@@ -14020,7 +14023,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Enregistré dans ce livre`
 - **de** Deutsch: `In diesem Buch gespeichert`
 - **it** Italiano: `Salvati in questo libro`
-- **pt** Português: `Salvos neste livro`
+- **pt** Português (Brazilian: needs a European rewrite): `Salvos neste livro`
 - **nl** Nederlands: `Opgeslagen in dit boek`
 - **pl** Polski: `Zapisane w tej książce`
 - **ru** Русский: `Сохранено в этой книге`
@@ -14038,7 +14041,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Enregistré dans le Carnet`
 - **de** Deutsch: `Im Notizbuch gespeichert`
 - **it** Italiano: `Salvato nel Taccuino`
-- **pt** Português: `Salvo no Caderno`
+- **pt** Português (Brazilian: needs a European rewrite): `Salvo no Caderno`
 - **nl** Nederlands: `Opgeslagen in Notitieboek`
 - **pl** Polski: `Zapisano w Notatniku`
 - **ru** Русский: `Сохранено в книжку`
@@ -14056,7 +14059,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Graine`
 - **de** Deutsch: `Seed`
 - **it** Italiano: `Seme`
-- **pt** Português: `Semente`
+- **pt** Português (Brazilian: needs a European rewrite): `Semente`
 - **nl** Nederlands: `Seed`
 - **pl** Polski: `Ziarno`
 - **ru** Русский: `Зерно`
@@ -14074,7 +14077,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Chapitres`
 - **de** Deutsch: `Kapiteltitel`
 - **it** Italiano: `Titoli capitolo`
-- **pt** Português: `Capítulos`
+- **pt** Português (Brazilian: needs a European rewrite): `Capítulos`
 - **nl** Nederlands: `Hoofdstuktitels`
 - **pl** Polski: `Rozdziały`
 - **ru** Русский: `Названия глав`
@@ -14092,7 +14095,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Épigraphes`
 - **de** Deutsch: `Mottos`
 - **it** Italiano: `Epigrafi`
-- **pt** Português: `Epígrafes`
+- **pt** Português (Brazilian: needs a European rewrite): `Epígrafes`
 - **nl** Nederlands: `Motto’s`
 - **pl** Polski: `Motta`
 - **ru** Русский: `Эпиграфы`
@@ -14110,7 +14113,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Documents`
 - **de** Deutsch: `Dokumente`
 - **it** Italiano: `Documenti`
-- **pt** Português: `Documentos`
+- **pt** Português (Brazilian: needs a European rewrite): `Documentos`
 - **nl** Nederlands: `Documenten`
 - **pl** Polski: `Dokumenty`
 - **ru** Русский: `Документы`
@@ -14128,7 +14131,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Prompts image`
 - **de** Deutsch: `Bild-Prompts`
 - **it** Italiano: `Prompt immagine`
-- **pt** Português: `Prompts imagem`
+- **pt** Português (Brazilian: needs a European rewrite): `Prompts imagem`
 - **nl** Nederlands: `Beeldprompts`
 - **pl** Polski: `Prompty graficzne`
 - **ru** Русский: `Промпты изображений`
@@ -14146,7 +14149,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Noms`
 - **de** Deutsch: `Namen`
 - **it** Italiano: `Nomi`
-- **pt** Português: `Nomes`
+- **pt** Português (Brazilian: needs a European rewrite): `Nomes`
 - **nl** Nederlands: `Namen`
 - **pl** Polski: `Nazwy`
 - **ru** Русский: `Имена`
@@ -14164,7 +14167,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Amorces`
 - **de** Deutsch: `Schreibimpulse`
 - **it** Italiano: `Spunti scrittura`
-- **pt** Português: `Prompts escrita`
+- **pt** Português (Brazilian: needs a European rewrite): `Prompts escrita`
 - **nl** Nederlands: `Schrijfprompts`
 - **pl** Polski: `Prompty pisarskie`
 - **ru** Русский: `Промпты текста`
@@ -14182,7 +14185,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Titres de livre`
 - **de** Deutsch: `Buchtitel`
 - **it** Italiano: `Titoli di libro`
-- **pt** Português: `Títulos de livro`
+- **pt** Português (Brazilian: needs a European rewrite): `Títulos de livro`
 - **nl** Nederlands: `Boektitels`
 - **pl** Polski: `Tytuły książek`
 - **ru** Русский: `Названия книг`
@@ -14200,7 +14203,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Générez des noms, titres de chapitre, épigraphes, documents fictifs, amorces d’écriture et prompts d’image. Ce que vous acceptez reste dans votre livre.`
 - **de** Deutsch: `Erzeuge Namen, Kapiteltitel, Epigraphen, fiktive Dokumente, Schreibimpulse und Bild-Prompts. Angenommenes bleibt in deinem Buch.`
 - **it** Italiano: `Genera nomi, titoli di capitolo, epigrafi, documenti fittizi, spunti di scrittura e prompt immagine. Ciò che accetti resta nel libro.`
-- **pt** Português: `Gere nomes, títulos de capítulo, epígrafes, documentos fictícios, prompts de escrita e prompts de imagem. O que aceitar fica no livro.`
+- **pt** Português (Brazilian: needs a European rewrite): `Gere nomes, títulos de capítulo, epígrafes, documentos fictícios, prompts de escrita e prompts de imagem. O que aceitar fica no livro.`
 - **nl** Nederlands: `Genereer namen, hoofdstuktitels, epigrafen, fictieve documenten, schrijfprompts en beeldprompts. Geaccepteerde items blijven in je boek.`
 - **pl** Polski: `Generuj imiona, tytuły rozdziałów, motta, fikcyjne dokumenty, podpowiedzi pisarskie i prompty graficzne. Zaakceptowane zostają w książce.`
 - **ru** Русский: `Генерируйте имена, названия глав, эпиграфы, вымышленные документы, писательские и графические промпты. Принятое сохраняется в книге.`
@@ -14218,7 +14221,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Atelier`
 - **de** Deutsch: `Werkstatt`
 - **it** Italiano: `Bottega`
-- **pt** Português: `Oficina`
+- **pt** Português (Brazilian: needs a European rewrite): `Oficina`
 - **nl** Nederlands: `Werkplaats`
 - **pl** Polski: `Warsztat`
 - **ru** Русский: `Мастерская`
@@ -14236,7 +14239,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Accroche`
 - **de** Deutsch: `Unterzeile`
 - **it** Italiano: `Frase di lancio`
-- **pt** Português: `Frase de capa`
+- **pt** Português (Brazilian: needs a European rewrite): `Frase de capa`
 - **nl** Nederlands: `Slagzin`
 - **pl** Polski: `Hasło`
 - **ru** Русский: `Слоган`
@@ -14254,7 +14257,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Définit ce titre (et sous-titre éventuel) comme titre du livre dans Métadonnées et Couverture.`
 - **de** Deutsch: `Setzt diesen Titel (und ggf. Untertitel) als Buchtitel in Metadaten und Cover.`
 - **it** Italiano: `Imposta questo titolo (e sottotitolo se presente) come titolo del libro in Metadati e Copertina.`
-- **pt** Português: `Define este título (e subtítulo, se houver) como título do seu livro em Metadados e Capa.`
+- **pt** Português (Brazilian: needs a European rewrite): `Define este título (e subtítulo, se houver) como título do seu livro em Metadados e Capa.`
 - **nl** Nederlands: `Stelt deze titel (en eventuele ondertitel) in als boektitel in Metagegevens en Omslag.`
 - **pl** Polski: `Ustawia ten tytuł (i podtytuł, jeśli jest) jako tytuł książki w Metadanych i Okładce.`
 - **ru** Русский: `Устанавливает это название (и подзаголовок, если есть) как название книги в метаданных и на обложке.`
@@ -14272,7 +14275,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Remplace directement le titre (et le sous-titre éventuel) du chapitre actif dans votre manuscrit.`
 - **de** Deutsch: `Ersetzt Titel (und ggf. Untertitel) des aktiven Kapitels direkt im Manuskript.`
 - **it** Italiano: `Sostituisce direttamente titolo (e sottotitolo se presente) del capitolo attivo nel manoscritto.`
-- **pt** Português: `Substitui o título (e subtítulo, se houver) do capítulo ativo diretamente no manuscrito.`
+- **pt** Português (Brazilian: needs a European rewrite): `Substitui o título (e subtítulo, se houver) do capítulo ativo diretamente no manuscrito.`
 - **nl** Nederlands: `Vervangt de titel (en eventuele ondertitel) van het actieve hoofdstuk direct in je manuscript.`
 - **pl** Polski: `Podmienia tytuł (oraz ewentualny podtytuł) aktywnego rozdziału bezpośrednio w rękopisie.`
 - **ru** Русский: `Заменяет заголовок (и подзаголовок, если есть) активной главы прямо в рукописи.`
@@ -14290,7 +14293,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Place cette épigraphe sous le titre du chapitre actif dans l’aperçu et tous les exports.`
 - **de** Deutsch: `Setzt dieses Motto direkt unter den Titel des aktiven Kapitels in Vorschau und Export.`
 - **it** Italiano: `Posiziona questa epigrafe sotto il titolo del capitolo attivo in anteprima e in ogni formato.`
-- **pt** Português: `Coloca esta epígrafe abaixo do título do capítulo ativo na prévia e em todos os formatos.`
+- **pt** Português (Brazilian: needs a European rewrite): `Coloca esta epígrafe abaixo do título do capítulo ativo na prévia e em todos os formatos.`
 - **nl** Nederlands: `Plaatst dit motto direct onder de titel van het actieve hoofdstuk in voorbeeld en export.`
 - **pl** Polski: `Umieszcza motto tuż pod tytułem bieżącego rozdziału w podglądzie i wszystkich eksportach.`
 - **ru** Русский: `Помещает эпиграф прямо под заголовком текущей главы в предпросмотре и экспортах.`
@@ -14308,7 +14311,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Applique ce nom dans tous les exports sans rien régénérer. Crée un instantané d’Historique.`
 - **de** Deutsch: `Wendet den Namen in allen Exporten konsistent an, ohne beim Export neu zu erzeugen. Erstellt einen Verlaufseintrag.`
 - **it** Italiano: `Applica il nome in tutte le esportazioni senza rigenerare nulla. Crea un’istantanea nella Cronologia.`
-- **pt** Português: `Aplica este nome em todas as exportações sem regenerar nada. Salva um ponto no Histórico.`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplica este nome em todas as exportações sem regenerar nada. Salva um ponto no Histórico.`
 - **nl** Nederlands: `Past deze naam consequent toe in alle exports zonder opnieuw te genereren. Slaat een Geschiedenis-punt op.`
 - **pl** Polski: `Konsekwentnie stosuje to imię w każdym eksporcie bez ponownego generowania. Zapisuje migawkę Historii.`
 - **ru** Русский: `Подставляет это имя во всех экспортах без перегенерации. Сохраняет снимок в Истории.`
@@ -14326,7 +14329,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Copie le prompt visuel dans le presse-papiers pour votre illustrateur ou outil d’image.`
 - **de** Deutsch: `Kopiert den Bild-Prompt in die Zwischenablage für Illustrator oder Bildwerkzeug.`
 - **it** Italiano: `Copia il prompt visivo negli appunti per il tuo illustratore o strumento di immagini.`
-- **pt** Português: `Copia o prompt visual para a área de transferência para seu ilustrador ou ferramenta de imagem.`
+- **pt** Português (Brazilian: needs a European rewrite): `Copia o prompt visual para a área de transferência para seu ilustrador ou ferramenta de imagem.`
 - **nl** Nederlands: `Kopieert de beeldprompt naar het klembord voor illustrator of beeldtool.`
 - **pl** Polski: `Kopiuje opis wizualny do schowka dla ilustratora lub narzędzia graficznego.`
 - **ru** Русский: `Копирует визуальный промпт в буфер обмена для иллюстратора или графического инструмента.`
@@ -14344,7 +14347,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Insère ce document fictif dans le chapitre actif comme bloc ::: insert.`
 - **de** Deutsch: `Fügt dieses fiktive Dokument als ::: insert-Block in das aktive Kapitel ein.`
 - **it** Italiano: `Inserisce questo documento fittizio nel capitolo attivo come blocco ::: insert.`
-- **pt** Português: `Insere este documento fictício no capítulo ativo como bloco ::: insert.`
+- **pt** Português (Brazilian: needs a European rewrite): `Insere este documento fictício no capítulo ativo como bloco ::: insert.`
 - **nl** Nederlands: `Voegt dit fictieve document in het actieve hoofdstuk in als ::: insert-blok.`
 - **pl** Polski: `Wstawia fikcyjny dokument do bieżącego rozdziału jako blok ::: insert.`
 - **ru** Русский: `Вставляет вымышленный документ в текущую главу блоком ::: insert.`
@@ -14362,7 +14365,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Insère ce brief d’illustration et son texte alternatif dans le chapitre actif en bloc ::: note.`
 - **de** Deutsch: `Fügt dieses Illustrations-Briefing samt Alt-Text als ::: note im aktiven Kapitel ein.`
 - **it** Italiano: `Inserisce questo brief visivo e il testo alt nel capitolo attivo come blocco ::: note.`
-- **pt** Português: `Insere este briefing de ilustração e texto alt no capítulo ativo como bloco ::: note.`
+- **pt** Português (Brazilian: needs a European rewrite): `Insere este briefing de ilustração e texto alt no capítulo ativo como bloco ::: note.`
 - **nl** Nederlands: `Voegt deze illustratiebriefing met alt-tekst in het actieve hoofdstuk in als ::: note.`
 - **pl** Polski: `Wstawia ten brief ilustracji i tekst alt do aktywnego rozdziału jako blok ::: note.`
 - **ru** Русский: `Вставляет бриф иллюстрации и альт-текст в активную главу как блок ::: note.`
@@ -14380,7 +14383,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Choisissez parmi les 45 langues de Beuk. Les écritures non latines incluent la translittération.`
 - **de** Deutsch: `Wähle aus allen 45 Buchsprachen. Nicht-lateinische Schriften enthalten automatische Transliteration.`
 - **it** Italiano: `Scegli tra le 45 lingue di Beuk. Le scritture non latine includono automaticamente la traslitterazione.`
-- **pt** Português: `Escolha entre os 45 idiomas do Beuk. Escritas não latinas incluem transliteração automática.`
+- **pt** Português (Brazilian: needs a European rewrite): `Escolha entre os 45 idiomas do Beuk. Escritas não latinas incluem transliteração automática.`
 - **nl** Nederlands: `Kies uit alle 45 boektalen van Beuk. Niet-Latijnse schriften krijgen automatisch transliteratie.`
 - **pl** Polski: `Wybierz jeden z 45 języków książek Beuk. Pisma niełacińskie zawierają automatyczną transliterację.`
 - **ru** Русский: `Выберите один из 45 языков Beuk. Нелатинские письменности автоматически получают транслитерацию.`
@@ -14398,7 +14401,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Copie cette piste d’écriture et sa note de métier dans le Carnet du livre.`
 - **de** Deutsch: `Kopiert diesen Impuls samt Handwerkshinweis in dein Buch-Notizbuch.`
 - **it** Italiano: `Copia questo spunto e la nota di mestiere nel Taccuino del libro.`
-- **pt** Português: `Copia esta proposta e sua nota de ofício para o Caderno do livro.`
+- **pt** Português (Brazilian: needs a European rewrite): `Copia esta proposta e sua nota de ofício para o Caderno do livro.`
 - **nl** Nederlands: `Kopieert deze prompt met schrijftip naar het Notitieboek van je boek.`
 - **pl** Polski: `Kopiuje tę inspirację i wskazówkę warsztatową do Notatnika książki.`
 - **ru** Русский: `Копирует подсказку и заметку автора в Записную книжку книги.`
@@ -14416,7 +14419,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Style de titre`
 - **de** Deutsch: `Buchtitel-Stil`
 - **it** Italiano: `Stile del titolo`
-- **pt** Português: `Estilo do título`
+- **pt** Português (Brazilian: needs a European rewrite): `Estilo do título`
 - **nl** Nederlands: `Titelstijl`
 - **pl** Polski: `Styl tytułu`
 - **ru** Русский: `Стиль названия`
@@ -14434,7 +14437,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Gothique`
 - **de** Deutsch: `Schauerroman`
 - **it** Italiano: `Gotico`
-- **pt** Português: `Gótico`
+- **pt** Português (Brazilian: needs a European rewrite): `Gótico`
 - **nl** Nederlands: `Gotisch`
 - **pl** Polski: `Gotycki`
 - **ru** Русский: `Готический`
@@ -14452,7 +14455,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Historique`
 - **de** Deutsch: `Historisch`
 - **it** Italiano: `Storico`
-- **pt** Português: `Histórico`
+- **pt** Português (Brazilian: needs a European rewrite): `Histórico`
 - **nl** Nederlands: `Historisch`
 - **pl** Polski: `Historyczny`
 - **ru** Русский: `Исторический`
@@ -14470,7 +14473,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Littéraire`
 - **de** Deutsch: `Literarisch`
 - **it** Italiano: `Letterario`
-- **pt** Português: `Literário`
+- **pt** Português (Brazilian: needs a European rewrite): `Literário`
 - **nl** Nederlands: `Literair`
 - **pl** Polski: `Literacki`
 - **ru** Русский: `Литературный`
@@ -14488,7 +14491,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Minimal`
 - **de** Deutsch: `Minimalistisch`
 - **it** Italiano: `Minimale`
-- **pt** Português: `Minimalista`
+- **pt** Português (Brazilian: needs a European rewrite): `Minimalista`
 - **nl** Nederlands: `Minimalistisch`
 - **pl** Polski: `Minimalistyczny`
 - **ru** Русский: `Минимализм`
@@ -14506,7 +14509,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Mystère / Thriller`
 - **de** Deutsch: `Krimi / Thriller`
 - **it** Italiano: `Giallo / Thriller`
-- **pt** Português: `Mistério / Suspense`
+- **pt** Português (Brazilian: needs a European rewrite): `Mistério / Suspense`
 - **nl** Nederlands: `Mysterie / Thriller`
 - **pl** Polski: `Kryminał / Thriller`
 - **ru** Русский: `Детектив / Триллер`
@@ -14524,7 +14527,7 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **fr** Français: `Série / Trilogie`
 - **de** Deutsch: `Reihe / Trilogie`
 - **it** Italiano: `Serie / Trilogia`
-- **pt** Português: `Série / Trilogia`
+- **pt** Português (Brazilian: needs a European rewrite): `Série / Trilogia`
 - **nl** Nederlands: `Serie / Trilogie`
 - **pl** Polski: `Seria / Trylogia`
 - **ru** Русский: `Серия / Трилогия`
