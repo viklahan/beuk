@@ -1,24 +1,23 @@
 ---
 volume: I
-week: 2026-07-27
-banner: The Anthropic Money Is Approved
-bannerDeck: A federal judge signs off on the $1.5 billion settlement, trims the lawyers’ cut, and leaves the payment date open
-lead: the-anthropic-money-is-approved
+week: 2026-06-01
+banner: The Contract Book Gets an AI Chapter
+bannerDeck: The new edition of Clark’s Publishing Agreements adds suggested AI wording to its model contracts, including limits on AI translation and narration
+lead: the-contract-book-gets-an-ai-chapter
 tagline: The indie publisher's broadsheet
 price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
-weatherPlace: Helsinki, Finland
-weatherReading: Mostly cloudy, 18 °C
-weatherNote: just after local noon · high 21 °C, evening showers
+weatherPlace: Marrakech, Morocco
+weatherReading: Clear and hot, 33 °C
+weatherNote: at local noon · afternoon high 39 °C
 weatherIcon: weather.svg
 ---
-## Sources — fetched in full, all published 21 – 24 July 2026
+## Sources — fetched in full, all published 26 – 29 May 2026
 
-- [Authors Guild — Court Grants Final Approval of $1.5 Billion Anthropic Copyright Settlement (July 21)](https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/)
-- [Publishing Perspectives — Court Grants Final Approval to Landmark $1.5 Billion Anthropic Settlement, by Andrew Richard Albanese (July 21)](https://publishingperspectives.com/2026/07/court-grants-final-approval-to-landmark-1-5-billion-anthropic-settlement/)
-- [Writer Beware — Anthropic Settlement Update: Final Settlement Approved, by Victoria Strauss (July 23)](https://writerbeware.blog/2026/07/23/anthropic-settlement-update-final-settlement-approved/)
-- [W3C — W3C Invites Implementations of EPUB 3.4, EPUB Reading Systems 3.4 and EPUB Accessibility 1.2 (July 21)](https://w3.org/news/2026/w3c-invites-implementations-of-epub-3-4-epub-reading-systems-3-4-and-epub-accessibility-1-2)
-- [W3C — EPUB Accessibility 1.2, Candidate Recommendation Snapshot (July 21)](https://www.w3.org/TR/2026/CR-epub-a11y-12-20260721/)
-- [W3C Publishing Maintenance Working Group — Telco minutes (July 23)](https://w3c.github.io/pm-wg/minutes/2026-07-23.html)
-- [ALLi — News Podcast: Perplexity Launches an Ebook Store; Library of Congress Acquires Indie Books; Spotify Passes 100 Million Audiobook Listeners, by Dan Holloway (July 24); also answered in The Leader](https://selfpublishingadvice.org/podcast-perplexity-launches-an-ebook-store/)
-- [Iowa Environmental Mesonet — METAR archive, Helsinki-Vantaa Airport (EFHK), July 27 (the weather ear: 09:20 UTC report, 12:20 local, broken cloud, 18 °C; high 21 °C at 14:20 UTC; showers from 18:20 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EFHK&data=metar&year1=2026&month1=7&day1=27&year2=2026&month2=7&day2=28&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3&report_type=4)
+- [W3C public-pm-wg — Reminder: Call for Exclusions: EPUB Annotations 1.0, by W3C Patent Policy (May 26)](https://lists.w3.org/Archives/Public/public-pm-wg/2026May/0030.html)
+- [Good e-Reader — Amazon changes their Kindle Security Policy, by Michael Kozlowski (May 27)](https://goodereader.com/blog/kindle/amazon-changes-their-kindle-security-policy)
+- [Good e-Reader — Kobo Plus expands into European countries, by Michael Kozlowski (May 28)](https://goodereader.com/blog/kobo-ereader-news/kobo-plus-expands-into-european-countries)
+- [Publishing Perspectives — Amid the Recent Destruction in Kyiv, International Book Arsenal Festival Begins, by Erin L. Cox (May 28)](https://publishingperspectives.com/2026/05/amid-the-recent-destruction-in-kyiv-international-book-arsenal-festival-begins/)
+- [W3C Publishing Community Group — PublishingCG Plenary: Incubation and Standardisation, minutes scribed by Wolfgang (May 28)](https://w3c-cg.github.io/publishingcg/Meetings/Minutes/2026-05-28-publishingcg.html)
+- [Publishing Perspectives — New Edition of Clark’s Publishing Agreements Tackles AI, by Erin L. Cox (May 29)](https://publishingperspectives.com/2026/05/new-edition-of-clarks-publishing-agreements-tackles-ai/)
+- [Iowa Environmental Mesonet — METAR archive, Marrakech Menara Airport (GMMX), June 1 (the weather ear: 11:00 UTC report at local noon, CAVOK, 33 °C; high 39 °C at 15:30 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=GMMX&data=metar&year1=2026&month1=6&day1=1&year2=2026&month2=6&day2=2&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report%5Ftype=3&report%5Ftype=4)

@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-Using a service to reach a wholesaler or distributor? Ask in writing who holds your stock and files, and how royalties reach you if the service closes.
+Entering a prize this year? Read its rules on AI use, and what it may ask you to show about how you wrote the work.
 
-Before you sign a contract or accept new platform terms, find the clauses on AI training and licensing. A bought print copy, a court has said, can be scanned.
+Asked to opt a title into AI licensing? Get in writing which uses (training, translation, summaries) your consent covers, title by title.
 
-Shipping fixed layout? Test it with assistive technology in more than one reading app. Reflowing pages is not the same as accessibility.
+Build and validate your ebook to EPUB 3.3; EPUB 3.4 is only now heading to Candidate Recommendation.

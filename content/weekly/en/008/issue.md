@@ -1,23 +1,25 @@
 ---
 volume: I
-week: 2026-08-24
-banner: Amazon’s Cutting Room
-bannerDeck: A hidden tracker followed a rare book to a Las Vegas warehouse where, workers say, bindings come off and pages go under the scanner
-lead: amazons-cutting-room
+week: 2026-06-29
+banner: Cleared by Their Drafts
+bannerDeck: The Commonwealth Short Story Prize stands by its winners after a month-long AI review that relied on working files, not detection software
+lead: cleared-by-their-drafts
 tagline: The indie publisher's broadsheet
 price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
-weatherPlace: Santiago, Chile
-weatherReading: Mist and overcast, 12 °C
-weatherNote: at local noon · high 13 °C
+weatherPlace: Oslo, Norway
+weatherReading: Mostly sunny, 21 °C
+weatherNote: at local noon · afternoon high 24 °C
 weatherIcon: weather.svg
 ---
-## Sources — fetched in full (404 Media: the free opening only), all published 17 – 20 August 2026
+## Sources — fetched in full, all published 22 June – 26 June 2026
 
-- [404 Media — We Tracked a Shipment of Rare Books. It Ended at an Amazon AI Training Facility, by Emanuel Maiberg (August 17; free opening only, rest paywalled)](https://404media.co/we-tracked-a-shipment-of-rare-books-it-ended-at-an-amazon-ai-training-facility)
-- [GeekWire — How an AirTag planted by a reporter led to a secret Amazon site where old books are cut apart and scanned, by Todd Bishop (August 17)](https://geekwire.com/2026/how-an-airtag-planted-by-a-reporter-led-to-a-secret-amazon-site-where-old-books-are-cut-apart-and-scanned)
-- [Publishing Perspectives — U.S. Textbook Authors Sue OpenAI for Copyright Infringement, by Andrew Albanese (August 20)](https://publishingperspectives.com/2026/08/u-s-textbook-authors-sue-openai-for-copyright-infringement/)
-- [ALLi — News Summary: Self-Publishing Partnership Collapse Leaves Authors Waiting for Royalties, by Dan Holloway (August 18)](https://selfpublishingadvice.org/self-publishing-partnership-collapse/)
-- [W3C Publishing Maintenance Working Group — Accessibility Task Force minutes (August 20)](https://w3c.github.io/pm-wg/minutes/2026-08-20-a11y.html)
-- [The Leader answers: The Creative Penn — Book Marketing, AI Book Discoverability, And Resilience, With Ricardo Fayet (August 19)](https://www.thecreativepenn.com/2026/08/19/book-marketing-ai-book-discoverability-and-resilience-with-ricardo-fayet/)
-- [Iowa Environmental Mesonet — METAR archive, Santiago Arturo Merino Benítez International Airport (SCEL), August 24 (the weather ear: 16:00 UTC report at local noon, mist, overcast at 1,000 ft, 12 °C; high 13 °C, 17:00–22:00 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=SCEL&data=metar&year1=2026&month1=8&day1=24&year2=2026&month2=8&day2=25&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3&report_type=4)
+- [Commonwealth Foundation — 2026 Commonwealth Short Story Prize Update, by Razmi Farook (June 22)](https://commonwealthfoundation.com/?p=40382)
+- [ElevenLabs — ElevenLabs releases The Odyssey audiobook narrated by Sir Michael Caine’s AI voice, by Dustin Blank and Jack McDermott (June 23)](https://elevenlabs.io/blog/the-odyssey-michael-caine)
+- [The A.V. Club — Odysseus to face AI-generated Michael Caine in new The Odyssey audiobook, by Drew Gillis (June 23)](https://www.avclub.com/the-odyssey-ai-audiobook)
+- [Association of American Publishers — AAP April 2026 StatShot Report: Overall Publishing Industry Up 4.4% for Month of April and Up 1.7% Year-to-Date (June 24)](https://publishers.org/news/aap-april-2026-statshot-report-overall-publishing-industry-up-4-4-for-month-of-april-and-up-1-7-year-to-date/)
+- [Book Riot — Commonwealth Foundation Clears Writers Accused of Using AI, by Rebecca Joines Schinsky (June 25)](https://bookriot.com/commonwealth-foundation-short-story-prize-ai-allegations-cleared/)
+- [W3C Publishing Maintenance Working Group — Telco minutes, 25 June 2026 (June 25)](https://w3c.github.io/pm-wg/minutes/2026-06-25.html)
+- [Brittle Paper — Commonwealth Short Story Prize Clears Regional Winners of AI Use Following Month-Long Review, by Blessing Uwisike (June 26)](https://brittlepaper.com/2026/06/commonwealth-short-story-prize-clears-regional-winners-of-ai-use-following-month-long-review/)
+- [International Publishers Association — Dutch Publishers Introduce New AI Licensing Platform (June 26)](https://internationalpublishers.org/dutch-publishers-introduce-new-ai-licensing-platform/)
+- [Iowa Environmental Mesonet — METAR archive, Oslo Airport, Gardermoen (ENGM), June 29 (the weather ear: 09:50 UTC report nearest local noon, few clouds, 21 °C; high 24 °C at 13:50 UTC)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ENGM&data=metar&year1=2026&month1=6&day1=29&year2=2026&month2=6&day2=30&tz=Etc%2FUTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report%5Ftype=3&report%5Ftype=4)
