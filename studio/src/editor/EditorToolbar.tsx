@@ -12,6 +12,10 @@ import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
+import { AF_KINDS, autoFormatCounts, type AfCounts } from './autoformatCount';
+import { openFind } from '../findreplace/state';
+import { chapterText, writeChapterText } from '../findreplace/book';
+import { sectionByKey, sectionKeys } from '@book/editor/index.js';
 import {
   autoFormatEdit, footnoteEdit, footnoteNumber, linkEdit, linkWordsOf, marginEdit, marginLastName, marginWordsOf, textAction, type ToolKind,
 } from './tools';
@@ -72,9 +76,31 @@ const BLOCKS: Btn[] = [
 /** The kinds 1.0 refuses (silently) on a generated section (its AUTO_TYPES): the three dialogs and Auto-Format. */
 const AUTO_GUARDED = new Set<string>(['endnote', 'link', 'margin', 'autoformat']);
 
-/** 1.0's Auto-Format toasts: plain English in 1.0 (no key), kept as 1.0 shows them (see the wave 2a report). */
-export const AUTO_FORMAT_CLEAN = 'Text is already clean — nothing to change';
-export const AUTO_FORMAT_DONE = 'Auto-Format applied: smart quotes, em-dashes, ellipses, scene breaks';
+/* BEUK:autoformatreport — Auto-Format's message says what it changed, in the interface's language: each kind with its
+   exact count (autoformatCount.ts: 1.0's steps replayed and checked against 1.0's own result), or, when nothing
+   changed, that nothing needed to. Its Undo gives the chapter back exactly. (1.0's own toasts were plain English with
+   no key, the same words whatever it did; 1.0 is not changed.) */
+const AF_KEYS: Readonly<Record<(typeof AF_KINDS)[number], UiKey>> = {
+  quotes: 'af.quotes',
+  dashes: 'af.dashes',
+  ellipses: 'af.ellipses',
+  sceneBreaks: 'af.sceneBreaks',
+  noteLabels: 'af.noteLabels',
+};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type T = (key: any, p?: Record<string, unknown>) => string;
+/** The message's list: each kind that changed, with its count (plural-correct: the count's own form), then spacing. */
+export function autoFormatSaid(n: AfCounts, t: T, lang: string): string {
+  const parts = AF_KINDS.filter((k) => n[k] > 0).map((k) => t(AF_KEYS[k], { n: new Intl.NumberFormat(lang).format(n[k]), count: n[k] }));
+  if (n.spacing) parts.push(t('af.spacing'));
+  let list: string;
+  try {
+    list = new Intl.ListFormat(lang, { style: 'short', type: 'unit' }).format(parts);
+  } catch {
+    list = parts.join(', ');
+  }
+  return t('af.done', { list });
+}
 
 type Props = {
   editor: Editor | null;
@@ -99,7 +125,7 @@ function withClosure(fn: (c: ClosureApi, whole: Closure) => void): void {
 }
 
 export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorToolbar({ editor, marks, onMark, sectionType, sectionTexts, ydoc, sectionMap = null, poem = NO_POEM }, ref) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const toast = useToast();
   const [fn, setFn] = useState<{ n: number } | null>(null);
   const [lnk, setLnk] = useState<{ words: string } | null>(null);
@@ -126,10 +152,38 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
         // open chapter, so a chapter of another tab still arriving here never stops it
         if (ydoc) bookState(whole, ydoc, { display: true });
         const next = autoFormatEdit(c, cur);
-        const clean = next.text === textArea(cur.text, 0, 0).value; // 1.0 compares its textarea (no CR) before and after
-        if (!clean) applyTextEdit(ed, next);
+        const was = textArea(cur.text, 0, 0).value;
+        const clean = next.text === was; // 1.0 compares its textarea (no CR) before and after
+        if (clean) {
+          ed.view.focus();
+          toast(t('af.clean'), 'WandSparkles');
+          return;
+        }
+        const counts = autoFormatCounts(c, was, next.text);
+        applyTextEdit(ed, next);
         ed.view.focus();
-        toast(clean ? AUTO_FORMAT_CLEAN : AUTO_FORMAT_DONE, 'WandSparkles');
+        const after = editorText(ed).text;
+        const map = sectionMap;
+        toast(counts ? autoFormatSaid(counts, t, lang) : t('af.uncounted'), 'WandSparkles', {
+          label: t('chop.undo'),
+          ms: c.CHOP_TOAST_MS,
+          onClick: () => {
+            // the chapter as it was, exactly: through the editor while it is open (one more step of its undo), else
+            // through the chapter's own text; neither when the chapter has changed since
+            if (!ed.isDestroyed && editorText(ed).text === after) {
+              applyTextEdit(ed, cur);
+              toast(t('chop.undone'), 'Undo2');
+              return;
+            }
+            const key = ydoc && map ? sectionKeys(ydoc).find((k) => sectionByKey(ydoc, k) === map) : undefined;
+            if (ed.isDestroyed && ydoc && key && chapterText(ydoc, key) === after) {
+              writeChapterText(ydoc, key, cur.text);
+              toast(t('chop.undone'), 'Undo2');
+              return;
+            }
+            toast(t('fr.undoChanged'), 'Info');
+          },
+        });
         return;
       }
       const next = textAction(c, kind, cur);
@@ -233,6 +287,11 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             <span className="tl" id="dictBtnLabel">
               {t('dict.label')}
             </span>
+          </button>
+          {/* BEUK:findreplace — Find (and Replace): the find bar above the page (src/findreplace/FindBar.tsx) */}
+          <button type="button" className="tool-btn" data-collapse={3} id="btnFind" title={t('fr.findTitle')} aria-haspopup="true" onMouseDown={(e) => e.preventDefault()} onClick={() => openFind(false)}>
+            <Icon name="Search" />
+            <span className="tl">{t('fr.find')}</span>
           </button>
           <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
             <Icon name="WandSparkles" />

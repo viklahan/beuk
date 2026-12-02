@@ -32,8 +32,11 @@ import { openingOrder } from '@book/editor/convert.js';
    character does not find the same letter stored as two.
 
    A CHANGE IS CHECKED. applyEdits writes the new text and reads it back with the book's converter: every run must come
-   back with the same marks and in the same block, holding exactly its old text with the replacements made, and every
-   character of markup between the runs must be as it was. Anything else (a replacement holding "*" that would open an
+   back with the same marks and in the same block, holding exactly its old text with the replacements made, every
+   character of markup between the runs must be as it was, and every other node of the document too. One leeway: a
+   space a change leaves at the very start or end of a block (deleting a paragraph's last word leaves the space before
+   it) is kept by the converter beside the block (its pre or post) rather than in it; the text is the same, the reader
+   sees the same, and that is accepted. Anything else (a replacement holding "*" that would open an
    italic, a run emptied so that its bold goes with it, two lines read as a list) is refused: null, nothing written. */
 
 /** One text node of a textblock. */
@@ -241,12 +244,14 @@ export function findIn(r: Reading, o: FindOpts): Match[] {
   return out;
 }
 
-/** The words around [start, end) of the text, read in its block (the markup left out), up to `n` characters each side. */
+/** The words around [start, end) of the text, read in its block (the markup left out), up to `n` characters each side,
+ *  with "…" where the block goes on beyond them. */
 export function contextOf(r: Reading, run: Run, start: number, end: number, n = 40): { before: string; after: string } {
   const words = r.blocks[run.block]!;
   const a = run.at + (start - run.start);
   const b = run.at + (end - run.start);
-  return { before: words.slice(Math.max(0, a - n), a), after: words.slice(b, b + n) };
+  // an ellipsis where the words go on beyond what is shown
+  return { before: (a > n ? '…' : '') + words.slice(Math.max(0, a - n), a), after: words.slice(b, b + n) + (b + n < words.length ? '…' : '') };
 }
 
 /* ---- changing ---- */

@@ -1,0 +1,66 @@
+/* ==== BEUK:findreplace ==== (src/findreplace/FindBar.tsx, ReplacePreview.tsx, highlight.ts)
+   The find bar sits under the toolbar, above the page, and stays in view while the page scrolls under it (sticky). It
+   wears the toolbar's own look (a panel with a line round it, the tool buttons, the dialogs' text fields). Logical
+   sides only: the bar reads right to left in Arabic as the rest of the studio does. */
+.fr-bar {
+  position: sticky; inset-block-start: 0; z-index: 5;
+  display: flex; flex-direction: column; gap: 6px;
+  margin: -6px 0 14px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow);
+}
+.fr-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.fr-input { flex: 1 1 180px; min-width: 0; height: 32px; padding-block: 4px; }
+.fr-count { flex: 0 0 auto; min-width: 5.5em; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
+.fr-toggle { padding: 0 6px; }
+.fr-bar .tool-btn[disabled] { opacity: .45; cursor: default; }
+.fr-opts { gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); }
+.fr-scope { height: 30px; padding-block: 2px; width: auto; max-width: 100%; }
+.fr-check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fr-more { position: relative; margin-inline-start: auto; }
+.fr-menu {
+  position: absolute; inset-block-start: calc(100% + 4px); inset-inline-end: 0; z-index: 6; min-width: 200px;
+  padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow);
+}
+.fr-menu button {
+  display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink); font-size: 13px; text-align: start; cursor: pointer;
+}
+.fr-menu button:hover, .fr-menu button:focus-visible { background: var(--panel-3); }
+.fr-replace .tool-btn { flex: 0 0 auto; }
+.fr-meta { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.fr-book ul { list-style: none; margin: 4px 0 0; padding: 0; max-height: 30vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.fr-book li + li { border-block-start: 1px solid var(--line); }
+.fr-book-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; background: transparent;
+  color: var(--ink); font-size: 13px; text-align: start; cursor: pointer;
+}
+.fr-book-row:hover:not([disabled]) { background: var(--panel-3); }
+.fr-book-row.is-here { font-weight: 600; }
+.fr-ch-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-ch-n { flex: 0 0 auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* the matches on the page: every one softly, the selected one strongly */
+.ms-editor .fr-hit { background: var(--accent-soft); border-radius: 2px; }
+.ms-editor .fr-hit.fr-cur { background: var(--gold); color: var(--gold-ink); }
+
+/* the preview */
+.fr-preview .fr-what { margin: 10px 0 0; font-size: 13.5px; color: var(--ink); overflow-wrap: anywhere; }
+.fr-preview .fr-warn { margin: 8px 0 0; font-size: 12.5px; color: var(--bad); }
+.fr-preview .fr-meta { margin-top: 6px; }
+.fr-chapters { margin-top: 8px; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.fr-chapter .fr-ch-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.fr-chapter .fr-occ { margin-top: 4px; max-height: none; overflow: visible; }
+.fr-occ li.is-off { opacity: .7; }
+.fr-ctx del { color: var(--bad); text-decoration: line-through; background: color-mix(in srgb, var(--bad) 12%, transparent); border-radius: 3px; padding: 0 2px; white-space: pre-wrap; }
+.fr-ctx ins { color: var(--good); text-decoration: none; background: color-mix(in srgb, var(--good) 14%, transparent); border-radius: 3px; padding: 0 2px; margin-inline-start: 2px; white-space: pre-wrap; }
+.fr-note { grid-column: 2; font-size: 11.5px; color: var(--muted); }
+.fr-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.fr-choice { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
+.fr-choice input { margin-top: 3px; }
+
+@media (max-width: 560px) {
+  .fr-bar { margin-block-start: 0; }
+  .fr-replace .tool-btn .tl { display: none; }
+  .fr-count { min-width: 0; }
+}
+/* ==== /BEUK:findreplace ==== */
