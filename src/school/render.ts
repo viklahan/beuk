@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 import type { Config } from '../config.js';
 import { getHelpContent } from '../help/content.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
@@ -50,6 +52,24 @@ function formatChips(m: LessonMedia | null): string {
     m?.audio ? '<span class="fmt a">Listen</span>' : '',
     '<span class="fmt r">Read</span>',
   ].join('');
+}
+
+/* A lesson row's thumbnail while the lesson has no recorded screenshot (V, 2026-12-02: "make sure the chapters
+   are not empty boxes"): V's numbered stone tablet for its number, made 16:10 by
+   tools/school-media/lesson-numerals.mjs into client/site/school/lessons/<numeral>.webp. Only a tablet that is
+   there is used — read from the folder once, so adding I later needs no code — and a lesson past XII, or whose
+   tablet isn't made yet, keeps the empty box it has today rather than a broken image. */
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'];
+const NUMERAL_FILES: ReadonlySet<string> = (() => {
+  try {
+    return new Set(readdirSync(path.resolve(import.meta.dirname, '..', '..', 'client', 'site', 'school', 'lessons')));
+  } catch {
+    return new Set();
+  }
+})();
+export function lessonNumeral(n: number): string | null {
+  const r = ROMAN[n - 1];
+  return r && NUMERAL_FILES.has(r + '.webp') ? `/site/school/lessons/${r}.webp` : null;
 }
 
 function firstShot(ctx: SchoolCtx, l: Lesson): string | null {
@@ -254,7 +274,7 @@ export function renderCourse(ctx: SchoolCtx, c: Course): string {
   const rows = c.lessons
     .map((l) => {
       const m = lessonMedia(ctx, l);
-      const shot = firstShot(ctx, l);
+      const shot = firstShot(ctx, l) ?? lessonNumeral(l.n); // the recorded screenshot first; else its numbered tablet
       const len = lessonLength(ctx, l);
       return `<a class="ls" href="/school/${esc(c.slug)}/${esc(l.slug)}" data-lesson="${esc(l.slug)}">
             <span class="n">${String(l.n).padStart(2, '0')}</span>
