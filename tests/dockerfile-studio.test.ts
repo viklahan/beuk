@@ -107,9 +107,16 @@ test('every relative import that leaves studio/ (from studio/src, and on from wh
     seen.add(f);
     if (!/\.(ts|tsx|mts|js|mjs)$/.test(f)) continue;
     for (const m of read(f).matchAll(IMPORT)) {
-      const target = resolve(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
-      assert.ok(target, `${f} imports ${m[1]}, which resolves to no file`);
-      if (!target.startsWith('studio/')) reached.add(target.split('/').slice(0, 2).join('/'));
+      const named = path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1]));
+      const target = resolve(named);
+      if (named.startsWith('studio/')) {
+        // inside studio/: followed when it exists; studio/src/generated/ is written by the build itself
+        // (extract-studio), so on a fresh checkout (CI's server job) it isn't there yet, and the stage has studio/ whole
+        if (target) queue.push(target);
+        continue;
+      }
+      assert.ok(target, `${f} imports ${m[1]} (outside studio/), which resolves to no file`);
+      reached.add(target.split('/').slice(0, 2).join('/'));
       queue.push(target);
     }
   }
