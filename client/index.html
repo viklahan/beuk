@@ -35208,7 +35208,7 @@
           out.push({
             id: typeof e.id === "string" && e.id ? e.id : uid(),
             name: typeof e.name === "string" ? e.name : "",
-            auto: ["import", "sample", "restore", "conflict", "bookid", "backup", "sampleupdate", "chapterop", "imgremove"].indexOf(e.auto) !== -1 ? e.auto : null, /* BEUK:bookid — "bookid"; BEUK:sidebar — "backup" (was dropped on reload) and "sampleupdate"; BEUK:chapterops — "chapterop"; BEUK:imagelib — "imgremove" */
+            auto: ["import", "sample", "restore", "conflict", "bookid", "backup", "sampleupdate", "chapterop", "imgremove", "wsrename", "wsremove", "wstakeback"].indexOf(e.auto) !== -1 ? e.auto : null, /* BEUK:bookid — "bookid"; BEUK:sidebar — "backup" (was dropped on reload) and "sampleupdate"; BEUK:chapterops — "chapterop"; BEUK:imagelib — "imgremove"; the 2.0 studio's Workshop — "wsrename", "wsremove" (were dropped to null on the next read, 2026-12-02) and "wstakeback" */
             at: typeof e.at === "string" ? e.at : new Date(0).toISOString(),
             words: Math.max(0, Math.floor(Number(e.words) || 0)),
             doc: e.doc

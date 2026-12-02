@@ -36,6 +36,7 @@ import {
   wholeBlockAt,
   withoutBlock,
 } from '../src/generators/placements';
+import { autoSnapshot, live } from '../src/history/history';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 
 /* The way back from the Workshop's writes (V, 2026-12-02: "Whatever we insert in the chapter from Workshop should also
@@ -140,6 +141,22 @@ describe('the record', () => {
     expect(BookV1.parse(read.book).generated).toEqual(g);
     expect(readGenerated(importBook(read.book).ydoc)).toEqual(g);
   });
+});
+
+describe("the History snapshot's kind", () => {
+  /* Found 2026-12-02: 1.0's normalizeHistory (and the reader, src/book/read.ts, and the schema) knew no Workshop kind, so
+     "wsrename" and "wsremove" became null on the next read of History: shown without their name, and kept as if the
+     writer had named them. The Workshop's three kinds now survive both reads. */
+  for (const kind of ['wsrename', 'wsremove', 'wstakeback']) {
+    it(`"${kind}" survives History's next read and the book's reader`, () => {
+      const ydoc = book();
+      expect(autoSnapshot(c, ydoc, kind, false)?.auto).toBe(kind);
+      expect(live(c, ydoc).state.history.map((h) => h.auto)).toEqual([kind]);
+      const read = readBook(JSON.parse(JSON.stringify(exportBook(ydoc))));
+      expect(read.status).toBe('ok');
+      if (read.status === 'ok') expect((read.book.history as { auto?: unknown }[]).map((h) => h.auto)).toEqual([kind]);
+    });
+  }
 });
 
 describe('finding the exact block', () => {
