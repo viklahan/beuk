@@ -77,6 +77,13 @@ export type RowDef = {
   countedWhenLeft?: boolean;
   /** One more line under the count, when the row's own changes call for it (a string with one {n}); else null. */
   note?: (changes: readonly Change[], x: Ctx) => { key: UiKey; n: number } | null;
+  /** "Remove from every chapter" (see REMOVING below): a row that has a "none" says what a chapter that has the
+   *  setting shows, the keys that take it away, and the dialog's question. A row without it is not offered there. */
+  removal?: {
+    has: (target: Rec, x: Ctx) => boolean;
+    clear: Rec;
+    ask: UiKey;
+  };
 };
 
 /** One key of a stored section, as stored. */
@@ -96,7 +103,7 @@ const isPoem = (s: Rec): boolean => s.mode === 'verse';
 /** An on/off switch of a chapter that reads as on unless the section says false. A poem shows no such switch and sets
  *  neither (see POEMS above): the row is not offered from a poem and does not reach one. `mode` is read, never
  *  written. */
-const switchRow = (id: RowId, key: string, label: UiKey): RowDef => ({
+const switchRow = (id: RowId, key: string, label: UiKey, ask: UiKey): RowDef => ({
   id,
   label,
   keys: [key, 'mode'],
@@ -106,6 +113,8 @@ const switchRow = (id: RowId, key: string, label: UiKey): RowDef => ({
   said: (src) => [{ key: src[key] !== false ? 'everych.on' : 'everych.off' }],
   counted: { count: 'everych.proseCount', same: 'everych.proseSame', none: 'everych.proseNone' },
   countedWhenLeft: true,
+  // removing it is the switch turned off, as the chapter's own switch does: a key not stored reads as on
+  removal: { has: (target) => target[key] !== false, clear: { [key]: false }, ask },
 });
 
 export const ROWS: readonly RowDef[] = [
@@ -136,11 +145,16 @@ export const ROWS: readonly RowDef[] = [
       const n = changes.filter((ch) => ch.key === 'backdropId' && ch.after !== null && pictureIn(raw(ch.map, 'plateId'), x) !== null).length;
       return n ? { key: 'everych.platePair', n } : null;
     },
+    /* Removed: the picture, whichever it is. The strength stays as stored, as "No backdrop" in the chapter's own
+       settings leaves it (it shows again with the next picture chosen there). An id that names no picture of the
+       library is no backdrop: it is not counted and not touched, as "Use" leaves it. */
+    removal: { has: (target, x) => pictureIn(target.backdropId, x) !== null, clear: { backdropId: null }, ask: 'everych.rmAskBackdrop' },
   },
-  switchRow('dropCap', 'dropCap', 'editor.dropCap'),
-  switchRow('smallCaps', 'smallCaps', 'editor.smallCaps'),
+  switchRow('dropCap', 'dropCap', 'editor.dropCap', 'everych.rmAskDropCap'),
+  switchRow('smallCaps', 'smallCaps', 'editor.smallCaps', 'everych.rmAskSmallCaps'),
   {
-    /* The fit of a plate, onto chapters that have a plate only: a chapter without one has nothing to fit. */
+    /* The fit of a plate, onto chapters that have a plate only: a chapter without one has nothing to fit. It has no
+       "none" (every plate has a fit; "fill" when none is stored), so it is not a thing to remove. */
     id: 'plateFit',
     label: 'everych.plateFit', // "Plate fit": the settings' own label is "Fit", which says enough only under the plate row
     keys: ['plateId', 'plateFit'],
@@ -268,6 +282,82 @@ export function applyToEvery(c: Closure, ydoc: Y.Doc, sourceId: string, picked: 
   ydoc.transact(() => {
     // History first: packing it is the one step here that can fail, and it fails before anything is written
     writeHistory(c, ydoc, L);
+    for (const ch of changes) ch.map.set(escKey(ch.key), structuredClone(ch.after));
+  });
+  return { ydoc, counts, changes, snapId: snap.id, done: false };
+}
+
+/* ---- removing ---- */
+
+/* "Remove from every chapter" (V, 2026-12-01: "We also need the option to remove from all chapters -> what we apply
+   'use on all chapters'"). The counterpart of the copy, for each row that has a "none": the backdrop (the picture
+   goes), the drop cap and the small-caps lead-in (switched off). The plate fit has no "none" and is not offered.
+
+   SCOPE is the copy's: every chapter as EVERY CHAPTER above says, with the open chapter itself included (there is no
+   chapter copied from). Parts, front and back matter keep what they store; a row that never reaches a poem (the drop
+   cap, the lead-in) leaves a poem's stored switches as they are.
+
+   A CHAPTER'S OWN SETTING goes whatever it is: removing the backdrop removes each chapter's backdrop, the same
+   picture as the others' or its own. That is what "remove from every chapter" says, and the dialog says it in so
+   many words before anything is done. Only what shows is counted and changed (a switch not stored reads as on, so it
+   is stored as off; an id that names no picture is no backdrop and is left alone).
+
+   THE WAY BACK is the copy's, the same record and the same snapshot: undoEvery puts back every key written. */
+
+export type RemovalRow = {
+  id: RowId;
+  /** How many chapters show the setting now (each of them would change). */
+  has: number;
+  /** How many chapters the row can reach at all (for the drop cap and lead-in, those that are not poems). */
+  reach: number;
+  /** How many chapters it leaves out (poems): the chapters less `reach`. */
+  spared: number;
+};
+export type RemovalPlan = {
+  /** How many chapters the book has, the open one included. */
+  chapters: number;
+  /** The rows that can be removed, in ROWS' order. */
+  rows: RemovalRow[];
+};
+const REMOVABLE = ROWS.filter((r) => r.removal);
+
+function removalsFor(ydoc: Y.Doc, x: Ctx, row: RowDef): Change[] {
+  const changes: Change[] = [];
+  for (const map of chaptersOf(ydoc)) {
+    const target = read(map);
+    if (!row.reaches(target, x) || !row.removal!.has(target, x)) continue;
+    for (const [key, after] of Object.entries(row.removal!.clear)) {
+      changes.push({ map, row: row.id, key, had: map.has(escKey(key)), before: structuredClone(raw(map, key)), after });
+    }
+  }
+  return changes;
+}
+
+/** What the removal dialog shows: exact, from the book as it stands. */
+export function removalPlan(ydoc: Y.Doc, x: Ctx): RemovalPlan {
+  const all = chaptersOf(ydoc).map(read);
+  return {
+    chapters: all.length,
+    rows: REMOVABLE.map((r): RemovalRow => {
+      const reached = all.filter((s) => r.reaches(s, x));
+      return { id: r.id, has: reached.filter((s) => r.removal!.has(s, x)).length, reach: reached.length, spared: all.length - reached.length };
+    }),
+  };
+}
+
+/** Remove one row's setting from every chapter: a History snapshot first, then the keys, in ONE Y transaction, as
+ *  applyToEvery writes. When no chapter has it nothing is written and no snapshot is taken. Null for a row that has
+ *  no "none". The record is applyToEvery's, so undoEvery puts it back. */
+export function removeFromEvery(c: Closure, ydoc: Y.Doc, rowId: RowId): Applied | null {
+  const row = REMOVABLE.find((r) => r.id === rowId);
+  if (!row) return null;
+  const changes = removalsFor(ydoc, ctxOf(c, ydoc), row);
+  const counts: Partial<Record<RowId, number>> = { [row.id]: chaptersIn(changes, row.id).size };
+  if (!changes.length) return { ydoc, counts, changes, snapId: null, done: true };
+  const L = live(c, ydoc);
+  const snap = takeSnapshot(c, L, '', 'chapterop');
+  ydoc.transact(() => {
+    writeHistory(c, ydoc, L); // first: if packing History fails, nothing has been written
     for (const ch of changes) ch.map.set(escKey(ch.key), structuredClone(ch.after));
   });
   return { ydoc, counts, changes, snapId: snap.id, done: false };
