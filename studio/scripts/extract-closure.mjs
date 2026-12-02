@@ -182,7 +182,7 @@ export const EXTRA_ROOTS = [
   // buildEpubBlob, the same text as the server's EPUB_ROOTS: test/export-closure.test.ts), the store-ready download
   // (buildEpub: POST /api/epub), Markdown and standalone HTML, the package inspector, the structural validator, and the
   // accessibility audit with its conformance stamp
-  'initExport', 'renderPlatformPresets', 'refreshExportTree', 'PLATFORM_PRESETS', 'platformPreset', 'platformFilename', 'epubPlan', 'epubFiles', 'buildEpubBlob',
+  'initExport', 'renderPlatformPresets', 'refreshExportTree', 'PLATFORM_PRESETS', 'platformPreset', 'platformFilename', 'epubPlan', 'epubFiles', 'epubFilesMade', 'buildEpubBlob',
   'buildEpub', 'epubTitleFlag', 'bookTitleFlag', 'buildMarkdown', 'buildStandaloneHtml', 'copyText', 'openInspector', 'selectInspFile', 'highlightCode', 'fileSize',
   'runValidation', 'validateEpubPackage', 'validationListHtml', 'BEUK_VALIDATOR_CODES', 'epubManifestPropertyReport', 'epubDetectProps', 'epubApplyManifestProperties',
   'epubLinksOutsideSpine', 'epubTocTarget', 'EPUB_DETECTED_PROPS', 'runA11yCheck', 'auditAccessibility', 'a11yFacts', 'a11yMetaBlock', 'a11yStampConformance',
@@ -198,12 +198,12 @@ export const EXTRA_ROOTS = [
   // localParseBackup + bookDocToVolume), the submission manuscript (its plan, package, download and dialog, wired by
   // msInit) and the ACX audio script (its plan and readiness checks, the zip, the pronunciation guide, the dialog, wired
   // by acxInit). Add a Book's import half stays supplied (BROWSER_SUPPLIED: boxSetExpandPick, manuscriptFileToVolume)
-  'buildDocxFiles', 'buildDocxBlob', 'downloadDocx', 'docxRun', 'docxInlineRuns', 'docxPara', 'docxContentParas', 'buildDocxDocumentXml', 'buildDocxStylesXml',
+  'buildDocxFiles', 'buildDocxBlob', 'downloadDocx', 'docxRun', 'docxInlineRuns', 'docxPara', 'docxContentParas', 'buildDocxDocumentXml', 'docxDocumentXmlMade', 'buildDocxStylesXml',
   'buildDocxNumberingXml', 'docxDocumentRelsXml',
-  'bookWord', 'boxSetVolumesAll', 'boxSetPlan', 'renderBoxSetEntry', 'boxSetTitle', 'boxSetFilename', 'boxSetFiles', 'buildBoxSetEpub', 'renderBoxSetList',
+  'bookWord', 'boxSetVolumesAll', 'boxSetPlan', 'renderBoxSetEntry', 'boxSetTitle', 'boxSetFilename', 'boxSetFiles', 'boxSetFilesMade', 'buildBoxSetEpub', 'renderBoxSetList',
   'bookDocToVolume', 'boxSetVolumeMeta', 'boxSetNameTitle', 'localParseBackup',
   'msPlan', 'msRoundWords', 'msDocumentXml', 'msHeaderXml', 'msStylesXml', 'msFiles', 'msBlob', 'msFilename', 'msDownload', 'msSummaryHtml', 'msRender', 'msOpen', 'msInit',
-  'acxBuildPlan', 'acxDetectCandidates', 'acxGuideRows', 'acxSetPron', 'acxZipEntries', 'acxBuildZipBlob', 'acxDownload', 'acxSummaryTxt', 'acxFileTxt', 'acxDocxFiles',
+  'acxBuildPlan', 'acxDetectCandidates', 'acxGuideRows', 'acxSetPron', 'acxZipEntries', 'acxZipEntriesMade', 'acxBuildZipBlob', 'acxDownload', 'acxSummaryTxt', 'acxFileTxt', 'acxDocxFiles',
   'acxRender', 'acxOpen', 'acxInit', 'acxListen',
   // wave 5d (F10): the store-ready check, 1.0's own — the per-store rules (STORE_RULES, cited data), the audit (storeAudit:
   // its facts, rows, verdict and actions, storeServerReason / storeServerFix, storeFootnoteFallbacks), the report surface

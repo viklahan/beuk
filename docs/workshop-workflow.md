@@ -41,7 +41,7 @@ interface language; the generated names, quotes and fields are in the generator'
 | Item types and schemas | `src/generators/types.ts`; post-validator `src/generators/validate.ts` with `src/generators/blocklist.json` |
 | Writes into the book | `studio/src/generators/model.ts`; frame formatting `studio/src/generators/frames.ts` |
 | Exports | `client/index.html` (`resolveBoundText` / `resolveBoundSection`, the `chapter-epigraph` markup, Markdown and Word epigraph lines); the 2.0 export state carries `generated` (`studio/src/export/state.ts`) |
-| Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 29 |
+| Strings | `client/index.html` `GENERATORS_STRINGS` and `BEUK:ui-hi-mr`; drafts listed in `docs/strings-pending-signoff.md` section 30 |
 
 - **Deterministic.** A batch is `mulberry32` seeded from the seed and the request's parameters
   (`canonicalJson`); the same seed and settings give the same list on any device. The panel moves to the next seed

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BeukProgress } from '../shell/BeukProgress';
 import { useBook } from '../book/BookProvider';
 import { exportRefusalText, exportRefused } from '../export/state';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -126,6 +127,9 @@ export function BookViewer({ open, mode, onClose }: { open: boolean; mode: ViewM
           <p role={shown.kind === 'failed' ? 'alert' : 'status'}>
             {shown.kind === 'preparing' ? t('proof.preparing') : shown.kind === 'empty' ? t('proof.empty') : shown.kind === 'waiting' ? shown.text : t('proof.failed', { error: shown.error })}
           </p>
+          {/* BEUK:taskbusy — the Beuk progress bar while the book is prepared (its faces, the print bake, the model): no count
+              to show, so the boat bobs and the words above carry the meaning */}
+          {shown.kind === 'preparing' && <BeukProgress id="bvPreparingBar" label={t('proof.preparing')} />}
           <button className="tb-btn" type="button" id="btnBookViewerCloseState" onClick={onClose}>
             {t('exp.close')}
           </button>

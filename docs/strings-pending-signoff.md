@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 29 are not approved.** Every translation in them is a draft written by Claude (in section 29, 110 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 30 are not approved.** Every translation in them is a draft written by Claude (in section 30, 110 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 29 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 30 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 (the Workshop, 127 keys, section 29: 110 with Gemini's drafts, 17 with Claude's). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (the Workshop, 127 keys, section 30, numbered after main's section 29 (every heavy task on the boat) when it merged: 110 with Gemini's drafts, 17 with Claude's). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -11998,7 +11998,544 @@ section merges first. It is not covered by V's sign-off of sections 14 to 24.
 - **ja** 日本語: `背景画像は Kindle では表示されません`
 - **zh-Hans** 简体中文: `Kindle 上不显示背景图片`
 
-## 29. The Workshop (127 keys, 2026-12-01)
+## 29. Every heavy task on the boat: its heading, its stages, its Cancel (29 keys, 2026-12-01)
+
+The overlay that greys the page while a heavy task runs (V, 2026-12-01: "yes, put them all on the boat"): the
+exports, a box set's Add a Book, and the jobs on Beuk's server (`studio/src/book/deskJob.ts` taskBusySeam,
+`DeskBusy.tsx`). Its 29 keys sit in `client/index.html` `UI_STRINGS`: the `BEUK:taskbusy strings` block
+(`TASKBUSY_STRINGS`, English and the 12 packs beside it, right after the `BEUK:deskbusy strings` block) and, for Hindi
+and Marathi, the `BEUK:ui-hi-mr` block, after `deskbusy.draw`. **UNSIGNED. English is Claude's, for V to confirm in the
+PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.** No
+translation service or API was called. Numbered 29: sections 1 to 28 are taken.
+
+- `taskbusy.stage.read` carries `{done}` and `{total}` (books read of the whole), not `{n}`: 1.0's rule picks a `Plural`
+  twin for an `{n}` call. Hindi and Marathi put the total first, as `deskbusy.chapters` does.
+- `taskbusy.background` is the button a server job's wait offers in place of Cancel ("Keep working"): the job goes on,
+  and `taskbusy.waitNote` says so.
+
+### `taskbusy.title.epub`
+
+- **en** (source, Claude's): Building your store-ready EPUB
+- **es** Español: `Creando tu EPUB listo para tiendas`
+- **fr** Français: `Création de votre EPUB prêt pour les librairies`
+- **de** Deutsch: `Ihr shopfertiges EPUB wird erstellt`
+- **it** Italiano: `Creazione del tuo EPUB pronto per i negozi`
+- **pt** Português: `A criar o seu EPUB pronto para as lojas`
+- **nl** Nederlands: `Uw winkelklare EPUB wordt gemaakt`
+- **pl** Polski: `Tworzenie EPUB-a gotowego dla księgarni`
+- **ru** Русский: `Создаём EPUB, готовый для магазинов`
+- **tr** Türkçe: `Mağazaya hazır EPUB'ınız oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء ملف EPUB الجاهز للمتاجر`
+- **hi** हिन्दी: `स्टोर के लिए तैयार आपकी EPUB बन रही है`
+- **mr** मराठी: `स्टोरसाठी तयार तुमची EPUB तयार होत आहे`
+- **ja** 日本語: `ストア向け EPUB を作成しています`
+- **zh-Hans** 简体中文: `正在生成可上架的 EPUB`
+
+### `taskbusy.title.docx`
+
+- **en** (source, Claude's): Building your Word document
+- **es** Español: `Creando tu documento de Word`
+- **fr** Français: `Création de votre document Word`
+- **de** Deutsch: `Ihr Word-Dokument wird erstellt`
+- **it** Italiano: `Creazione del tuo documento Word`
+- **pt** Português: `A criar o seu documento Word`
+- **nl** Nederlands: `Uw Word-document wordt gemaakt`
+- **pl** Polski: `Tworzenie dokumentu Word`
+- **ru** Русский: `Создаём документ Word`
+- **tr** Türkçe: `Word belgeniz oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء مستند Word`
+- **hi** हिन्दी: `आपका Word दस्तावेज़ बन रहा है`
+- **mr** मराठी: `तुमचा Word दस्तऐवज तयार होत आहे`
+- **ja** 日本語: `Word 文書を作成しています`
+- **zh-Hans** 简体中文: `正在生成 Word 文档`
+
+### `taskbusy.title.boxset`
+
+- **en** (source, Claude's): Building your box set
+- **es** Español: `Creando tu colección`
+- **fr** Français: `Création de votre coffret`
+- **de** Deutsch: `Ihre Sammelausgabe wird erstellt`
+- **it** Italiano: `Creazione del tuo cofanetto`
+- **pt** Português: `A criar a sua coletânea`
+- **nl** Nederlands: `Uw verzamelbundel wordt gemaakt`
+- **pl** Polski: `Tworzenie zestawu książek`
+- **ru** Русский: `Создаём сборник`
+- **tr** Türkçe: `Kutu setiniz oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء مجموعتك`
+- **hi** हिन्दी: `आपका बॉक्स सेट बन रहा है`
+- **mr** मराठी: `तुमचा बॉक्स सेट तयार होत आहे`
+- **ja** 日本語: `ボックスセットを作成しています`
+- **zh-Hans** 简体中文: `正在生成套装书`
+
+### `taskbusy.title.ms`
+
+- **en** (source, Claude's): Building your submission manuscript
+- **es** Español: `Creando tu manuscrito para envío`
+- **fr** Français: `Création de votre manuscrit de soumission`
+- **de** Deutsch: `Ihr Einsendemanuskript wird erstellt`
+- **it** Italiano: `Creazione del tuo manoscritto per l’invio`
+- **pt** Português: `A criar o seu manuscrito para submissão`
+- **nl** Nederlands: `Uw inzendingsmanuscript wordt gemaakt`
+- **pl** Polski: `Tworzenie maszynopisu do wysłania`
+- **ru** Русский: `Создаём рукопись для отправки`
+- **tr** Türkçe: `Gönderim taslağınız oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء مخطوطة التقديم`
+- **hi** हिन्दी: `भेजने के लिए आपकी पांडुलिपि बन रही है`
+- **mr** मराठी: `पाठवण्यासाठी तुमचे हस्तलिखित तयार होत आहे`
+- **ja** 日本語: `投稿用原稿を作成しています`
+- **zh-Hans** 简体中文: `正在生成投稿稿件`
+
+### `taskbusy.title.acx`
+
+- **en** (source, Claude's): Building your audio script
+- **es** Español: `Creando tu guion de audio`
+- **fr** Français: `Création de votre script audio`
+- **de** Deutsch: `Ihr Hörbuchskript wird erstellt`
+- **it** Italiano: `Creazione del tuo copione audio`
+- **pt** Português: `A criar o seu guião de áudio`
+- **nl** Nederlands: `Uw audioscript wordt gemaakt`
+- **pl** Polski: `Tworzenie scenariusza audio`
+- **ru** Русский: `Создаём сценарий аудиокниги`
+- **tr** Türkçe: `Sesli kitap metniniz oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء النص الصوتي`
+- **hi** हिन्दी: `आपकी ऑडियो स्क्रिप्ट बन रही है`
+- **mr** मराठी: `तुमची ऑडिओ स्क्रिप्ट तयार होत आहे`
+- **ja** 日本語: `オーディオ台本を作成しています`
+- **zh-Hans** 简体中文: `正在生成有声书脚本`
+
+### `taskbusy.title.wrap`
+
+- **en** (source, Claude's): Making your cover wrap
+- **es** Español: `Creando la cubierta completa`
+- **fr** Français: `Création de votre couverture complète`
+- **de** Deutsch: `Ihr Rundumumschlag wird erstellt`
+- **it** Italiano: `Creazione della tua copertina completa`
+- **pt** Português: `A criar a sua capa completa`
+- **nl** Nederlands: `Uw complete omslag wordt gemaakt`
+- **pl** Polski: `Tworzenie pełnej okładki`
+- **ru** Русский: `Создаём развёрнутую обложку`
+- **tr** Türkçe: `Kapak sargınız oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء الغلاف الكامل`
+- **hi** हिन्दी: `आपका पूरा कवर बन रहा है`
+- **mr** मराठी: `तुमचे पूर्ण कव्हर तयार होत आहे`
+- **ja** 日本語: `カバー全体を作成しています`
+- **zh-Hans** 简体中文: `正在生成完整封面`
+
+### `taskbusy.title.lockedPdf`
+
+- **en** (source, Claude's): Locking your print-ready PDF
+- **es** Español: `Bloqueando tu PDF listo para imprenta`
+- **fr** Français: `Verrouillage de votre PDF prêt à imprimer`
+- **de** Deutsch: `Ihr druckfertiges PDF wird verschlossen`
+- **it** Italiano: `Blocco del tuo PDF pronto per la stampa`
+- **pt** Português: `A bloquear o seu PDF pronto para impressão`
+- **nl** Nederlands: `Uw drukklare pdf wordt vergrendeld`
+- **pl** Polski: `Blokowanie PDF-u gotowego do druku`
+- **ru** Русский: `Защищаем паролем PDF для печати`
+- **tr** Türkçe: `Baskıya hazır PDF'iniz kilitleniyor`
+- **ar** العربية: `جارٍ قفل ملف PDF الجاهز للطباعة`
+- **hi** हिन्दी: `छपाई के लिए तैयार आपकी PDF लॉक हो रही है`
+- **mr** मराठी: `छपाईसाठी तयार तुमची PDF लॉक होत आहे`
+- **ja** 日本語: `印刷用 PDF をロックしています`
+- **zh-Hans** 简体中文: `正在锁定可印刷的 PDF`
+
+### `taskbusy.title.boxAdd`
+
+- **en** (source, Claude's): Adding books to your box set
+- **es** Español: `Añadiendo libros a tu colección`
+- **fr** Français: `Ajout de livres à votre coffret`
+- **de** Deutsch: `Bücher werden Ihrer Sammelausgabe hinzugefügt`
+- **it** Italiano: `Aggiunta di libri al tuo cofanetto`
+- **pt** Português: `A adicionar livros à sua coletânea`
+- **nl** Nederlands: `Er worden boeken aan uw verzamelbundel toegevoegd`
+- **pl** Polski: `Dodawanie książek do zestawu`
+- **ru** Русский: `Добавляем книги в сборник`
+- **tr** Türkçe: `Kutu setinize kitaplar ekleniyor`
+- **ar** العربية: `جارٍ إضافة كتب إلى مجموعتك`
+- **hi** हिन्दी: `आपके बॉक्स सेट में किताबें जोड़ी जा रही हैं`
+- **mr** मराठी: `तुमच्या बॉक्स सेटमध्ये पुस्तके जोडली जात आहेत`
+- **ja** 日本語: `ボックスセットに本を追加しています`
+- **zh-Hans** 简体中文: `正在向套装书添加书`
+
+### `taskbusy.title.pdfx`
+
+- **en** (source, Claude's): Making your print-ready PDF
+- **es** Español: `Creando tu PDF listo para imprenta`
+- **fr** Français: `Création de votre PDF prêt à imprimer`
+- **de** Deutsch: `Ihr druckfertiges PDF wird erstellt`
+- **it** Italiano: `Creazione del tuo PDF pronto per la stampa`
+- **pt** Português: `A criar o seu PDF pronto para impressão`
+- **nl** Nederlands: `Uw drukklare pdf wordt gemaakt`
+- **pl** Polski: `Tworzenie PDF-u gotowego do druku`
+- **ru** Русский: `Создаём PDF для печати`
+- **tr** Türkçe: `Baskıya hazır PDF'iniz oluşturuluyor`
+- **ar** العربية: `جارٍ إنشاء ملف PDF الجاهز للطباعة`
+- **hi** हिन्दी: `छपाई के लिए तैयार आपकी PDF बन रही है`
+- **mr** मराठी: `छपाईसाठी तयार तुमची PDF तयार होत आहे`
+- **ja** 日本語: `印刷用 PDF を作成しています`
+- **zh-Hans** 简体中文: `正在生成可印刷的 PDF`
+
+### `taskbusy.title.epubcheck`
+
+- **en** (source, Claude's): Checking your EPUB with EPUBCheck
+- **es** Español: `Comprobando tu EPUB con EPUBCheck`
+- **fr** Français: `Vérification de votre EPUB avec EPUBCheck`
+- **de** Deutsch: `Ihr EPUB wird mit EPUBCheck geprüft`
+- **it** Italiano: `Controllo del tuo EPUB con EPUBCheck`
+- **pt** Português: `A verificar o seu EPUB com o EPUBCheck`
+- **nl** Nederlands: `Uw EPUB wordt gecontroleerd met EPUBCheck`
+- **pl** Polski: `Sprawdzanie EPUB-a narzędziem EPUBCheck`
+- **ru** Русский: `Проверяем EPUB с помощью EPUBCheck`
+- **tr** Türkçe: `EPUB'ınız EPUBCheck ile denetleniyor`
+- **ar** العربية: `جارٍ فحص ملف EPUB بأداة EPUBCheck`
+- **hi** हिन्दी: `EPUBCheck से आपकी EPUB जाँची जा रही है`
+- **mr** मराठी: `EPUBCheck ने तुमची EPUB तपासली जात आहे`
+- **ja** 日本語: `EPUBCheck で EPUB を確認しています`
+- **zh-Hans** 简体中文: `正在用 EPUBCheck 检查 EPUB`
+
+### `taskbusy.title.storecheck`
+
+- **en** (source, Claude's): Running the store check
+- **es** Español: `Haciendo la comprobación de tiendas`
+- **fr** Français: `Vérification pour les librairies en cours`
+- **de** Deutsch: `Die Shop-Prüfung läuft`
+- **it** Italiano: `Controllo per i negozi in corso`
+- **pt** Português: `A fazer a verificação para as lojas`
+- **nl** Nederlands: `De winkelcontrole loopt`
+- **pl** Polski: `Trwa sprawdzanie dla księgarni`
+- **ru** Русский: `Идёт проверка для магазинов`
+- **tr** Türkçe: `Mağaza denetimi çalışıyor`
+- **ar** العربية: `جارٍ فحص الجاهزية للمتاجر`
+- **hi** हिन्दी: `स्टोर जाँच चल रही है`
+- **mr** मराठी: `स्टोर तपासणी चालू आहे`
+- **ja** 日本語: `ストア確認を実行しています`
+- **zh-Hans** 简体中文: `正在进行上架检查`
+
+### `taskbusy.title.archive`
+
+- **en** (source, Claude's): Saving a copy to your archive
+- **es** Español: `Guardando una copia en tu archivo`
+- **fr** Français: `Enregistrement d’une copie dans votre archive`
+- **de** Deutsch: `Eine Kopie wird in Ihrem Archiv gespeichert`
+- **it** Italiano: `Salvataggio di una copia nel tuo archivio`
+- **pt** Português: `A guardar uma cópia no seu arquivo`
+- **nl** Nederlands: `Een kopie wordt in uw archief bewaard`
+- **pl** Polski: `Zapisywanie kopii w Twoim archiwum`
+- **ru** Русский: `Сохраняем копию в ваш архив`
+- **tr** Türkçe: `Bir kopya arşivinize kaydediliyor`
+- **ar** العربية: `جارٍ حفظ نسخة في أرشيفك`
+- **hi** हिन्दी: `आपके संग्रह में एक प्रति सेव की जा रही है`
+- **mr** मराठी: `तुमच्या संग्रहात एक प्रत सेव्ह केली जात आहे`
+- **ja** 日本語: `保管庫にコピーを保存しています`
+- **zh-Hans** 简体中文: `正在把副本保存到你的存档`
+
+### `taskbusy.stage.server`
+
+- **en** (source, Claude's): Beuk's server is making the file…
+- **es** Español: `El servidor de Beuk está creando el archivo…`
+- **fr** Français: `Le serveur de Beuk crée le fichier…`
+- **de** Deutsch: `Der Beuk-Server erstellt die Datei…`
+- **it** Italiano: `Il server di Beuk sta creando il file…`
+- **pt** Português: `O servidor do Beuk está a criar o ficheiro…`
+- **nl** Nederlands: `De server van Beuk maakt het bestand…`
+- **pl** Polski: `Serwer Beuk tworzy plik…`
+- **ru** Русский: `Сервер Beuk создаёт файл…`
+- **tr** Türkçe: `Beuk sunucusu dosyayı oluşturuyor…`
+- **ar** العربية: `خادم Beuk يُنشئ الملف…`
+- **hi** हिन्दी: `Beuk का सर्वर फ़ाइल बना रहा है…`
+- **mr** मराठी: `Beuk चा सर्व्हर फाइल तयार करत आहे…`
+- **ja** 日本語: `Beuk のサーバーがファイルを作成しています…`
+- **zh-Hans** 简体中文: `Beuk 的服务器正在生成文件…`
+
+### `taskbusy.stage.build`
+
+- **en** (source, Claude's): Putting the file together…
+- **es** Español: `Montando el archivo…`
+- **fr** Français: `Assemblage du fichier…`
+- **de** Deutsch: `Die Datei wird zusammengestellt…`
+- **it** Italiano: `Composizione del file…`
+- **pt** Português: `A montar o ficheiro…`
+- **nl** Nederlands: `Het bestand wordt samengesteld…`
+- **pl** Polski: `Składanie pliku…`
+- **ru** Русский: `Собираем файл…`
+- **tr** Türkçe: `Dosya bir araya getiriliyor…`
+- **ar** العربية: `جارٍ تجميع الملف…`
+- **hi** हिन्दी: `फ़ाइल जोड़ी जा रही है…`
+- **mr** मराठी: `फाइल जुळवली जात आहे…`
+- **ja** 日本語: `ファイルを組み立てています…`
+- **zh-Hans** 简体中文: `正在组装文件…`
+
+### `taskbusy.stage.fonts`
+
+- **en** (source, Claude's): Fetching the typefaces it needs…
+- **es** Español: `Trayendo las tipografías que necesita…`
+- **fr** Français: `Récupération des polices nécessaires…`
+- **de** Deutsch: `Die nötigen Schriften werden geholt…`
+- **it** Italiano: `Recupero dei caratteri necessari…`
+- **pt** Português: `A buscar os tipos de letra de que precisa…`
+- **nl** Nederlands: `De benodigde lettertypen worden opgehaald…`
+- **pl** Polski: `Pobieranie potrzebnych krojów pisma…`
+- **ru** Русский: `Загружаем нужные шрифты…`
+- **tr** Türkçe: `Gereken yazı tipleri alınıyor…`
+- **ar** العربية: `جارٍ جلب الخطوط التي يحتاجها…`
+- **hi** हिन्दी: `ज़रूरी टाइपफ़ेस लाए जा रहे हैं…`
+- **mr** मराठी: `आवश्यक टाइपफेस आणत आहे…`
+- **ja** 日本語: `必要な書体を取得しています…`
+- **zh-Hans** 简体中文: `正在获取所需的字体…`
+
+### `taskbusy.stage.pack`
+
+- **en** (source, Claude's): Packing the file…
+- **es** Español: `Empaquetando el archivo…`
+- **fr** Français: `Compression du fichier…`
+- **de** Deutsch: `Die Datei wird gepackt…`
+- **it** Italiano: `Compressione del file…`
+- **pt** Português: `A comprimir o ficheiro…`
+- **nl** Nederlands: `Het bestand wordt ingepakt…`
+- **pl** Polski: `Pakowanie pliku…`
+- **ru** Русский: `Упаковываем файл…`
+- **tr** Türkçe: `Dosya paketleniyor…`
+- **ar** العربية: `جارٍ حزم الملف…`
+- **hi** हिन्दी: `फ़ाइल पैक हो रही है…`
+- **mr** मराठी: `फाइल पॅक होत आहे…`
+- **ja** 日本語: `ファイルをまとめています…`
+- **zh-Hans** 简体中文: `正在打包文件…`
+
+### `taskbusy.stage.lock`
+
+- **en** (source, Claude's): Locking it with your password…
+- **es** Español: `Bloqueándolo con tu contraseña…`
+- **fr** Français: `Verrouillage avec votre mot de passe…`
+- **de** Deutsch: `Sie wird mit Ihrem Passwort verschlossen…`
+- **it** Italiano: `Blocco con la tua password…`
+- **pt** Português: `A bloqueá-lo com a sua palavra-passe…`
+- **nl** Nederlands: `Het wordt vergrendeld met uw wachtwoord…`
+- **pl** Polski: `Blokowanie Twoim hasłem…`
+- **ru** Русский: `Защищаем вашим паролем…`
+- **tr** Türkçe: `Parolanızla kilitleniyor…`
+- **ar** العربية: `جارٍ قفله بكلمة المرور…`
+- **hi** हिन्दी: `आपके पासवर्ड से लॉक हो रही है…`
+- **mr** मराठी: `तुमच्या पासवर्डने लॉक होत आहे…`
+- **ja** 日本語: `パスワードでロックしています…`
+- **zh-Hans** 简体中文: `正在用你的密码锁定…`
+
+### `taskbusy.stage.read`
+
+- **en** (source, Claude's): Reading the books: {done} of {total}…
+- **es** Español: `Leyendo los libros: {done} de {total}…`
+- **fr** Français: `Lecture des livres : {done} sur {total}…`
+- **de** Deutsch: `Die Bücher werden gelesen: {done} von {total}…`
+- **it** Italiano: `Lettura dei libri: {done} di {total}…`
+- **pt** Português: `A ler os livros: {done} de {total}…`
+- **nl** Nederlands: `De boeken worden gelezen: {done} van {total}…`
+- **pl** Polski: `Czytanie książek: {done} z {total}…`
+- **ru** Русский: `Читаем книги: {done} из {total}…`
+- **tr** Türkçe: `Kitaplar okunuyor: {done} / {total}…`
+- **ar** العربية: `جارٍ قراءة الكتب: {done} من {total}…`
+- **hi** हिन्दी: `किताबें पढ़ी जा रही हैं: {total} में से {done}…`
+- **mr** मराठी: `पुस्तके वाचत आहे: {total} पैकी {done}…`
+- **ja** 日本語: `本を読み込んでいます：{done} / {total}…`
+- **zh-Hans** 简体中文: `正在读取书：{done} / {total}…`
+
+### `taskbusy.stage.readAll`
+
+- **en** (source, Claude's): Reading the books…
+- **es** Español: `Leyendo los libros…`
+- **fr** Français: `Lecture des livres…`
+- **de** Deutsch: `Die Bücher werden gelesen…`
+- **it** Italiano: `Lettura dei libri…`
+- **pt** Português: `A ler os livros…`
+- **nl** Nederlands: `De boeken worden gelezen…`
+- **pl** Polski: `Czytanie książek…`
+- **ru** Русский: `Читаем книги…`
+- **tr** Türkçe: `Kitaplar okunuyor…`
+- **ar** العربية: `جارٍ قراءة الكتب…`
+- **hi** हिन्दी: `किताबें पढ़ी जा रही हैं…`
+- **mr** मराठी: `पुस्तके वाचत आहे…`
+- **ja** 日本語: `本を読み込んでいます…`
+- **zh-Hans** 简体中文: `正在读取书…`
+
+### `taskbusy.stage.fetchFile`
+
+- **en** (source, Claude's): Fetching the file from your exports…
+- **es** Español: `Trayendo el archivo de tus exportaciones…`
+- **fr** Français: `Récupération du fichier dans vos exports…`
+- **de** Deutsch: `Die Datei wird aus Ihren Exporten geholt…`
+- **it** Italiano: `Recupero del file dalle tue esportazioni…`
+- **pt** Português: `A buscar o ficheiro às suas exportações…`
+- **nl** Nederlands: `Het bestand wordt uit uw exports gehaald…`
+- **pl** Polski: `Pobieranie pliku z Twoich eksportów…`
+- **ru** Русский: `Загружаем файл из ваших экспортов…`
+- **tr** Türkçe: `Dosya dışa aktarımlarınızdan alınıyor…`
+- **ar** العربية: `جارٍ جلب الملف من صادراتك…`
+- **hi** हिन्दी: `आपके एक्सपोर्ट से फ़ाइल लाई जा रही है…`
+- **mr** मराठी: `तुमच्या एक्सपोर्टमधून फाइल आणत आहे…`
+- **ja** 日本語: `エクスポートからファイルを取得しています…`
+- **zh-Hans** 简体中文: `正在从你的导出中获取文件…`
+
+### `taskbusy.stage.upload`
+
+- **en** (source, Claude's): Sending the book to Beuk's server…
+- **es** Español: `Enviando el libro al servidor de Beuk…`
+- **fr** Français: `Envoi du livre au serveur de Beuk…`
+- **de** Deutsch: `Das Buch wird an den Beuk-Server gesendet…`
+- **it** Italiano: `Invio del libro al server di Beuk…`
+- **pt** Português: `A enviar o livro para o servidor do Beuk…`
+- **nl** Nederlands: `Het boek wordt naar de server van Beuk gestuurd…`
+- **pl** Polski: `Wysyłanie książki na serwer Beuk…`
+- **ru** Русский: `Отправляем книгу на сервер Beuk…`
+- **tr** Türkçe: `Kitap Beuk sunucusuna gönderiliyor…`
+- **ar** العربية: `جارٍ إرسال الكتاب إلى خادم Beuk…`
+- **hi** हिन्दी: `किताब Beuk के सर्वर पर भेजी जा रही है…`
+- **mr** मराठी: `पुस्तक Beuk च्या सर्व्हरवर पाठवत आहे…`
+- **ja** 日本語: `本を Beuk のサーバーへ送っています…`
+- **zh-Hans** 简体中文: `正在把书发送到 Beuk 的服务器…`
+
+### `taskbusy.stage.wait`
+
+- **en** (source, Claude's): Beuk's server is working on it. A long book can take a few minutes…
+- **es** Español: `El servidor de Beuk está trabajando en ello. Un libro largo puede tardar unos minutos…`
+- **fr** Français: `Le serveur de Beuk y travaille. Un long livre peut prendre quelques minutes…`
+- **de** Deutsch: `Der Beuk-Server arbeitet daran. Ein langes Buch kann einige Minuten dauern…`
+- **it** Italiano: `Il server di Beuk ci sta lavorando. Un libro lungo può richiedere qualche minuto…`
+- **pt** Português: `O servidor do Beuk está a tratar disso. Um livro longo pode demorar alguns minutos…`
+- **nl** Nederlands: `De server van Beuk is ermee bezig. Een lang boek kan een paar minuten duren…`
+- **pl** Polski: `Serwer Beuk nad tym pracuje. Długa książka może zająć kilka minut…`
+- **ru** Русский: `Сервер Beuk работает над этим. Длинная книга может занять несколько минут…`
+- **tr** Türkçe: `Beuk sunucusu üzerinde çalışıyor. Uzun bir kitap birkaç dakika sürebilir…`
+- **ar** العربية: `خادم Beuk يعمل على ذلك. قد يستغرق كتاب طويل بضع دقائق…`
+- **hi** हिन्दी: `Beuk का सर्वर इस पर काम कर रहा है। लंबी किताब में कुछ मिनट लग सकते हैं…`
+- **mr** मराठी: `Beuk चा सर्व्हर यावर काम करत आहे. मोठ्या पुस्तकाला काही मिनिटे लागू शकतात…`
+- **ja** 日本語: `Beuk のサーバーが作業中です。長い本は数分かかることがあります…`
+- **zh-Hans** 简体中文: `Beuk 的服务器正在处理。长书可能需要几分钟…`
+
+### `taskbusy.stage.save`
+
+- **en** (source, Claude's): Saving the file…
+- **es** Español: `Guardando el archivo…`
+- **fr** Français: `Enregistrement du fichier…`
+- **de** Deutsch: `Die Datei wird gespeichert…`
+- **it** Italiano: `Salvataggio del file…`
+- **pt** Português: `A guardar o ficheiro…`
+- **nl** Nederlands: `Het bestand wordt opgeslagen…`
+- **pl** Polski: `Zapisywanie pliku…`
+- **ru** Русский: `Сохраняем файл…`
+- **tr** Türkçe: `Dosya kaydediliyor…`
+- **ar** العربية: `جارٍ حفظ الملف…`
+- **hi** हिन्दी: `फ़ाइल सेव हो रही है…`
+- **mr** मराठी: `फाइल सेव्ह होत आहे…`
+- **ja** 日本語: `ファイルを保存しています…`
+- **zh-Hans** 简体中文: `正在保存文件…`
+
+### `taskbusy.bar`
+
+- **en** (source, Claude's): Progress of this task
+- **es** Español: `Progreso de esta tarea`
+- **fr** Français: `Progression de cette tâche`
+- **de** Deutsch: `Fortschritt dieser Aufgabe`
+- **it** Italiano: `Avanzamento di questa attività`
+- **pt** Português: `Progresso desta tarefa`
+- **nl** Nederlands: `Voortgang van deze taak`
+- **pl** Polski: `Postęp tego zadania`
+- **ru** Русский: `Ход этой задачи`
+- **tr** Türkçe: `Bu görevin ilerlemesi`
+- **ar** العربية: `تقدّم هذه المهمة`
+- **hi** हिन्दी: `इस काम की प्रगति`
+- **mr** मराठी: `या कामाची प्रगती`
+- **ja** 日本語: `この作業の進行状況`
+- **zh-Hans** 简体中文: `这项任务的进度`
+
+### `taskbusy.noCancel`
+
+- **en** (source, Claude's): This step is saving, so it cannot be stopped part-way.
+- **es** Español: `Este paso está guardando, así que no se puede detener a medias.`
+- **fr** Français: `Cette étape enregistre : elle ne peut pas être interrompue en cours de route.`
+- **de** Deutsch: `Dieser Schritt speichert und kann daher nicht mittendrin angehalten werden.`
+- **it** Italiano: `Questo passaggio sta salvando, quindi non si può fermare a metà.`
+- **pt** Português: `Este passo está a guardar, por isso não pode ser interrompido a meio.`
+- **nl** Nederlands: `Deze stap slaat op en kan daarom niet halverwege worden gestopt.`
+- **pl** Polski: `Ten krok zapisuje, więc nie można go przerwać w połowie.`
+- **ru** Русский: `На этом шаге идёт сохранение, поэтому его нельзя прервать на полпути.`
+- **tr** Türkçe: `Bu adım kaydediyor; bu yüzden yarıda durdurulamaz.`
+- **ar** العربية: `هذه الخطوة تحفظ، لذا لا يمكن إيقافها في منتصفها.`
+- **hi** हिन्दी: `यह चरण सेव कर रहा है, इसलिए इसे बीच में रोका नहीं जा सकता।`
+- **mr** मराठी: `या टप्प्यात सेव्ह होत आहे, म्हणून तो मध्येच थांबवता येत नाही.`
+- **ja** 日本語: `この手順では保存しているため、途中で止めることはできません。`
+- **zh-Hans** 简体中文: `这一步正在保存，因此不能中途停止。`
+
+### `taskbusy.waitNote`
+
+- **en** (source, Claude's): The server is already working on this and it cannot be stopped from here. You can keep working: the answer will be in its panel when it is ready.
+- **es** Español: `El servidor ya está trabajando en esto y no se puede detener desde aquí. Puedes seguir trabajando: la respuesta estará en su panel cuando esté lista.`
+- **fr** Français: `Le serveur y travaille déjà et cela ne peut pas être arrêté d’ici. Vous pouvez continuer à travailler : la réponse sera dans son panneau quand elle sera prête.`
+- **de** Deutsch: `Der Server arbeitet bereits daran, das lässt sich von hier aus nicht anhalten. Sie können weiterarbeiten: Die Antwort steht in seinem Bereich, sobald sie da ist.`
+- **it** Italiano: `Il server ci sta già lavorando e non si può fermare da qui. Puoi continuare a lavorare: la risposta sarà nel suo pannello quando è pronta.`
+- **pt** Português: `O servidor já está a tratar disto e não pode ser interrompido daqui. Pode continuar a trabalhar: a resposta estará no painel quando estiver pronta.`
+- **nl** Nederlands: `De server is hier al mee bezig en dat kan hiervandaan niet worden gestopt. U kunt verder werken: het antwoord staat in het paneel zodra het klaar is.`
+- **pl** Polski: `Serwer już nad tym pracuje i nie da się tego zatrzymać stąd. Możesz pracować dalej: odpowiedź pojawi się w jego panelu, gdy będzie gotowa.`
+- **ru** Русский: `Сервер уже работает над этим, и отсюда это не остановить. Можно продолжать работу: ответ появится в его панели, когда будет готов.`
+- **tr** Türkçe: `Sunucu zaten bunun üzerinde çalışıyor ve buradan durdurulamaz. Çalışmaya devam edebilirsiniz: yanıt hazır olduğunda kendi panelinde olacak.`
+- **ar** العربية: `الخادم يعمل على هذا بالفعل ولا يمكن إيقافه من هنا. يمكنك متابعة العمل: ستجد النتيجة في لوحتها عندما تجهز.`
+- **hi** हिन्दी: `सर्वर पहले से इस पर काम कर रहा है और इसे यहाँ से रोका नहीं जा सकता। आप काम जारी रख सकते हैं: तैयार होने पर जवाब उसके पैनल में मिलेगा।`
+- **mr** मराठी: `सर्व्हर आधीच यावर काम करत आहे आणि ते इथून थांबवता येत नाही. तुम्ही काम सुरू ठेवू शकता: तयार झाल्यावर उत्तर त्याच्या पॅनेलमध्ये मिळेल.`
+- **ja** 日本語: `サーバーはすでにこの作業を進めており、ここからは止められません。作業を続けられます。準備ができたら結果はそのパネルに表示されます。`
+- **zh-Hans** 简体中文: `服务器已经在处理，无法从这里停止。你可以继续工作：准备好后，结果会显示在它的面板里。`
+
+### `taskbusy.background`
+
+- **en** (source, Claude's): Keep working
+- **es** Español: `Seguir trabajando`
+- **fr** Français: `Continuer à travailler`
+- **de** Deutsch: `Weiterarbeiten`
+- **it** Italiano: `Continua a lavorare`
+- **pt** Português: `Continuar a trabalhar`
+- **nl** Nederlands: `Verder werken`
+- **pl** Polski: `Pracuj dalej`
+- **ru** Русский: `Продолжить работу`
+- **tr** Türkçe: `Çalışmaya devam et`
+- **ar** العربية: `متابعة العمل`
+- **hi** हिन्दी: `काम जारी रखें`
+- **mr** मराठी: `काम सुरू ठेवा`
+- **ja** 日本語: `作業を続ける`
+- **zh-Hans** 简体中文: `继续工作`
+
+### `taskbusy.cancelled`
+
+- **en** (source, Claude's): Stopped. Nothing was saved.
+- **es** Español: `Detenido. No se ha guardado nada.`
+- **fr** Français: `Arrêté. Rien n’a été enregistré.`
+- **de** Deutsch: `Angehalten. Es wurde nichts gespeichert.`
+- **it** Italiano: `Interrotto. Non è stato salvato nulla.`
+- **pt** Português: `Parado. Nada foi guardado.`
+- **nl** Nederlands: `Gestopt. Er is niets opgeslagen.`
+- **pl** Polski: `Zatrzymano. Nic nie zostało zapisane.`
+- **ru** Русский: `Остановлено. Ничего не сохранено.`
+- **tr** Türkçe: `Durduruldu. Hiçbir şey kaydedilmedi.`
+- **ar** العربية: `توقّف. لم يُحفظ شيء.`
+- **hi** हिन्दी: `रोक दिया गया। कुछ भी सेव नहीं हुआ।`
+- **mr** मराठी: `थांबवले. काहीही सेव्ह झाले नाही.`
+- **ja** 日本語: `停止しました。何も保存されていません。`
+- **zh-Hans** 简体中文: `已停止。没有保存任何内容。`
+
+### `taskbusy.busy`
+
+- **en** (source, Claude's): Something else is under way. Try again when it has finished.
+- **es** Español: `Hay otra cosa en marcha. Vuelve a intentarlo cuando termine.`
+- **fr** Français: `Une autre tâche est en cours. Réessayez quand elle sera terminée.`
+- **de** Deutsch: `Gerade läuft schon etwas anderes. Versuchen Sie es noch einmal, wenn es fertig ist.`
+- **it** Italiano: `C’è già qualcos’altro in corso. Riprova quando ha finito.`
+- **pt** Português: `Já está outra coisa em curso. Tente de novo quando terminar.`
+- **nl** Nederlands: `Er loopt al iets anders. Probeer het opnieuw als dat klaar is.`
+- **pl** Polski: `Trwa już coś innego. Spróbuj ponownie, gdy się skończy.`
+- **ru** Русский: `Уже выполняется другая задача. Попробуйте снова, когда она закончится.`
+- **tr** Türkçe: `Şu anda başka bir iş sürüyor. Bittiğinde yeniden deneyin.`
+- **ar** العربية: `هناك شيء آخر قيد التنفيذ. حاول مرة أخرى عندما ينتهي.`
+- **hi** हिन्दी: `कुछ और चल रहा है। उसके पूरा होने पर फिर कोशिश करें।`
+- **mr** मराठी: `दुसरे काहीतरी चालू आहे. ते पूर्ण झाल्यावर पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `別の作業が進行中です。終わってからもう一度お試しください。`
+- **zh-Hans** 简体中文: `另一项任务正在进行。等它完成后再试一次。`
+
+## 30. The Workshop (127 keys, 2026-12-01)
 
 The Workshop, the studio's fourth centre tab (`studio/src/workshop/WorkshopPanel.tsx`; offline generator only, V's ruling
 of 2026-12-01). The keys are in `client/index.html`: `GENERATORS_STRINGS` (English and the 12 packs beside it, after the
