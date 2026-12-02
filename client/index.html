@@ -9304,6 +9304,27 @@
       };
       Object.keys(FRONTISNAME_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FRONTISNAME_STRINGS[code]); });
       /* ==== /BEUK:frontisname strings ==== */
+      /* ==== BEUK:frontishidden strings ==== — a frontispiece draws only its picture: the retype into one asks first when
+         the section has words it would not draw, and its editor says so while they stand (controller review of #127,
+         2026-12-01). English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are
+         UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md, section 31. */
+      const FRONTISHIDDEN_STRINGS = {
+        "en": { "frontis.retypeTitle": "Make this section a frontispiece?", "frontis.hidden": "A frontispiece shows only its picture. This section's {n} word stays in your book but won't appear in the EPUB or print until you change its type back.", "frontis.hiddenPlural": "A frontispiece shows only its picture. This section's {n} words stay in your book but won't appear in the EPUB or print until you change its type back.", "frontis.retypeYes": "Make it a frontispiece", "frontis.cancel": "Cancel" },
+        "es": { "frontis.retypeTitle": "¿Convertir esta sección en frontispicio?", "frontis.hidden": "Un frontispicio muestra solo su imagen. La {n} palabra de esta sección sigue en tu libro, pero no aparecerá en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.", "frontis.hiddenPlural": "Un frontispicio muestra solo su imagen. Las {n} palabras de esta sección siguen en tu libro, pero no aparecerán en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.", "frontis.retypeYes": "Convertir en frontispicio", "frontis.cancel": "Cancelar" },
+        "fr": { "frontis.retypeTitle": "Faire de cette section un frontispice ?", "frontis.hidden": "Un frontispice n’affiche que son image. Le {n} mot de cette section reste dans votre livre, mais n’apparaîtra ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.", "frontis.hiddenPlural": "Un frontispice n’affiche que son image. Les {n} mots de cette section restent dans votre livre, mais n’apparaîtront ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.", "frontis.retypeYes": "En faire un frontispice", "frontis.cancel": "Annuler" },
+        "de": { "frontis.retypeTitle": "Diesen Abschnitt zum Frontispiz machen?", "frontis.hidden": "Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wort; es bleibt in Ihrem Buch, erscheint aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.", "frontis.hiddenPlural": "Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wörter; sie bleiben in Ihrem Buch, erscheinen aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.", "frontis.retypeYes": "Zum Frontispiz machen", "frontis.cancel": "Abbrechen" },
+        "it": { "frontis.retypeTitle": "Trasformare questa sezione in antiporta?", "frontis.hidden": "Un'antiporta mostra solo la sua immagine. La {n} parola di questa sezione resta nel libro, ma non comparirà né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.", "frontis.hiddenPlural": "Un'antiporta mostra solo la sua immagine. Le {n} parole di questa sezione restano nel libro, ma non compariranno né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.", "frontis.retypeYes": "Trasforma in antiporta", "frontis.cancel": "Annulla" },
+        "pt": { "frontis.retypeTitle": "Transformar esta secção num frontispício?", "frontis.hidden": "Um frontispício mostra apenas a sua imagem. A {n} palavra desta secção continua no seu livro, mas não aparecerá no EPUB nem na impressão até voltar a mudar o tipo.", "frontis.hiddenPlural": "Um frontispício mostra apenas a sua imagem. As {n} palavras desta secção continuam no seu livro, mas não aparecerão no EPUB nem na impressão até voltar a mudar o tipo.", "frontis.retypeYes": "Transformar em frontispício", "frontis.cancel": "Cancelar" },
+        "nl": { "frontis.retypeTitle": "Dit deel een frontispice maken?", "frontis.hidden": "Een frontispice toont alleen de afbeelding. Het {n} woord van dit deel blijft in uw boek, maar verschijnt niet in de EPUB of de druk tot u het type terugzet.", "frontis.hiddenPlural": "Een frontispice toont alleen de afbeelding. De {n} woorden van dit deel blijven in uw boek, maar verschijnen niet in de EPUB of de druk tot u het type terugzet.", "frontis.retypeYes": "Maak er een frontispice van", "frontis.cancel": "Annuleren" },
+        "pl": { "frontis.retypeTitle": "Zmienić tę sekcję we frontyspis?", "frontis.hidden": "Frontyspis pokazuje tylko swój obraz. {n} słowo tej sekcji zostaje w książce, ale nie pojawi się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.", "frontis.hiddenPlural": "Frontyspis pokazuje tylko swój obraz. Słowa tej sekcji (liczba: {n}) zostają w książce, ale nie pojawią się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.", "frontis.retypeYes": "Zmień we frontyspis", "frontis.cancel": "Anuluj" },
+        "ru": { "frontis.retypeTitle": "Сделать этот раздел фронтисписом?", "frontis.hidden": "Фронтиспис показывает только своё изображение. {n} слово этого раздела остаётся в книге, но не появится ни в EPUB, ни в печати, пока вы не вернёте прежний тип.", "frontis.hiddenPlural": "Фронтиспис показывает только своё изображение. Слова этого раздела (всего: {n}) остаются в книге, но не появятся ни в EPUB, ни в печати, пока вы не вернёте прежний тип.", "frontis.retypeYes": "Сделать фронтисписом", "frontis.cancel": "Отмена" },
+        "tr": { "frontis.retypeTitle": "Bu bölüm ön resim yapılsın mı?", "frontis.hidden": "Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.", "frontis.hiddenPlural": "Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.", "frontis.retypeYes": "Ön resim yap", "frontis.cancel": "Vazgeç" },
+        "ar": { "frontis.retypeTitle": "هل تجعل هذا القسم صورة الواجهة؟", "frontis.hidden": "تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.", "frontis.hiddenPlural": "تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.", "frontis.retypeYes": "اجعله صورة الواجهة", "frontis.cancel": "إلغاء" },
+        "ja": { "frontis.retypeTitle": "このセクションを口絵にしますか？", "frontis.hidden": "口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。", "frontis.hiddenPlural": "口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。", "frontis.retypeYes": "口絵にする", "frontis.cancel": "キャンセル" },
+        "zh-Hans": { "frontis.retypeTitle": "把这一部分设为卷首插图？", "frontis.hidden": "卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。", "frontis.hiddenPlural": "卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。", "frontis.retypeYes": "设为卷首插图", "frontis.cancel": "取消" }
+      };
+      Object.keys(FRONTISHIDDEN_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FRONTISHIDDEN_STRINGS[code]); });
+      /* ==== /BEUK:frontishidden strings ==== */
       /* ==== BEUK:poemmode ==== — Studio 2.0's Poem Mode (studio/src/editor/PoemMode.tsx, poem.ts): the P button's name
          and the strip's label (poem.mode), the name of the Centred / Left choice (poem.alignAria; the two choices
          themselves are the cover maker's creator.alignCenter / creator.alignLeft, and creator.alignRight in a
@@ -94456,6 +94477,12 @@
         "import.type.cta": "पाठक से अपील",
         "import.type.part": "भाग",
         "import.type.frontispiece": "मुख-चित्र", /* BEUK:frontisname (section 30 of docs/strings-pending-signoff.md, UNSIGNED draft) */
+        /* BEUK:frontishidden (section 31 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "frontis.retypeTitle": "इस सेक्शन को मुख-चित्र बनाएँ?",
+        "frontis.hidden": "मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन का {n} शब्द आपकी किताब में रहेगा, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वह EPUB या प्रिंट में नहीं दिखेगा।",
+        "frontis.hiddenPlural": "मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन के {n} शब्द आपकी किताब में रहेंगे, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वे EPUB या प्रिंट में नहीं दिखेंगे।",
+        "frontis.retypeYes": "मुख-चित्र बनाएँ",
+        "frontis.cancel": "रद्द करें",
         "side.addPage": "पेज जोड़ें",
         "side.addPart": "भाग जोड़ें",
         "toast.pageAdded": "{name} जोड़ा गया",
@@ -97935,6 +97962,12 @@
         "import.type.cta": "वाचकांना आवाहन",
         "import.type.part": "भाग",
         "import.type.frontispiece": "मुखचित्र", /* BEUK:frontisname (section 30 of docs/strings-pending-signoff.md, UNSIGNED draft) */
+        /* BEUK:frontishidden (section 31 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
+        "frontis.retypeTitle": "हा विभाग मुखचित्र करायचा?",
+        "frontis.hidden": "मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत तो EPUB किंवा प्रिंटमध्ये दिसणार नाही.",
+        "frontis.hiddenPlural": "मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहतील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत ते EPUB किंवा प्रिंटमध्ये दिसणार नाहीत.",
+        "frontis.retypeYes": "मुखचित्र करा",
+        "frontis.cancel": "रद्द करा",
         "side.addPage": "पान जोडा",
         "side.addPart": "भाग जोडा",
         "toast.pageAdded": "{name} जोडले",
