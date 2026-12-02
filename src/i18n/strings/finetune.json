@@ -1,0 +1,314 @@
+{
+  "feature": "finetune",
+  "strings": {
+    "en": {
+      "type.fineTune": "Fine-tune",
+      "type.titleSize": "Title size",
+      "type.titleSizeSmaller": "Smaller",
+      "type.titleSizeStandard": "Standard",
+      "type.titleSizeLarger": "Larger",
+      "type.titleSpacing": "Title spacing",
+      "type.titleSpacingStandard": "Standard",
+      "type.titleSpacingOpen": "Open",
+      "type.titleSpacingWide": "Wide",
+      "type.titleSpacingHint": "Print always shows title spacing; some e-readers ignore it."
+    },
+    "es": {
+      "type.fineTune": "Ajuste fino",
+      "type.titleSize": "Tamaño del título",
+      "type.titleSizeSmaller": "Más pequeño",
+      "type.titleSizeStandard": "Estándar",
+      "type.titleSizeLarger": "Más grande",
+      "type.titleSpacing": "Espaciado del título",
+      "type.titleSpacingStandard": "Estándar",
+      "type.titleSpacingOpen": "Abierto",
+      "type.titleSpacingWide": "Amplio",
+      "type.titleSpacingHint": "La impresión siempre muestra el espaciado del título; algunos lectores electrónicos lo ignoran."
+    },
+    "fr": {
+      "type.fineTune": "Réglages fins",
+      "type.titleSize": "Taille du titre",
+      "type.titleSizeSmaller": "Plus petite",
+      "type.titleSizeStandard": "Standard",
+      "type.titleSizeLarger": "Plus grande",
+      "type.titleSpacing": "Interlettrage du titre",
+      "type.titleSpacingStandard": "Standard",
+      "type.titleSpacingOpen": "Aéré",
+      "type.titleSpacingWide": "Large",
+      "type.titleSpacingHint": "L’impression montre toujours l’interlettrage du titre ; certaines liseuses l’ignorent."
+    },
+    "de": {
+      "type.fineTune": "Feinabstimmung",
+      "type.titleSize": "Titelgröße",
+      "type.titleSizeSmaller": "Kleiner",
+      "type.titleSizeStandard": "Standard",
+      "type.titleSizeLarger": "Größer",
+      "type.titleSpacing": "Laufweite des Titels",
+      "type.titleSpacingStandard": "Standard",
+      "type.titleSpacingOpen": "Weit",
+      "type.titleSpacingWide": "Sehr weit",
+      "type.titleSpacingHint": "Im Druck ist die Laufweite des Titels immer zu sehen; manche E-Reader ignorieren sie."
+    },
+    "it": {
+      "type.fineTune": "Regolazione fine",
+      "type.titleSize": "Dimensione del titolo",
+      "type.titleSizeSmaller": "Più piccola",
+      "type.titleSizeStandard": "Standard",
+      "type.titleSizeLarger": "Più grande",
+      "type.titleSpacing": "Spaziatura del titolo",
+      "type.titleSpacingStandard": "Standard",
+      "type.titleSpacingOpen": "Ariosa",
+      "type.titleSpacingWide": "Ampia",
+      "type.titleSpacingHint": "La stampa mostra sempre la spaziatura del titolo; alcuni e-reader la ignorano."
+    },
+    "pt": {
+      "type.fineTune": "Ajuste fino",
+      "type.titleSize": "Tamanho do título",
+      "type.titleSizeSmaller": "Mais pequeno",
+      "type.titleSizeStandard": "Padrão",
+      "type.titleSizeLarger": "Maior",
+      "type.titleSpacing": "Espaçamento do título",
+      "type.titleSpacingStandard": "Padrão",
+      "type.titleSpacingOpen": "Aberto",
+      "type.titleSpacingWide": "Largo",
+      "type.titleSpacingHint": "A impressão mostra sempre o espaçamento do título; alguns leitores eletrónicos ignoram-no."
+    },
+    "nl": {
+      "type.fineTune": "Fijnafstelling",
+      "type.titleSize": "Titelgrootte",
+      "type.titleSizeSmaller": "Kleiner",
+      "type.titleSizeStandard": "Standaard",
+      "type.titleSizeLarger": "Groter",
+      "type.titleSpacing": "Titelspatiëring",
+      "type.titleSpacingStandard": "Standaard",
+      "type.titleSpacingOpen": "Ruim",
+      "type.titleSpacingWide": "Breed",
+      "type.titleSpacingHint": "In druk is de titelspatiëring altijd zichtbaar; sommige e-readers negeren die."
+    },
+    "pl": {
+      "type.fineTune": "Dostrajanie",
+      "type.titleSize": "Rozmiar tytułu",
+      "type.titleSizeSmaller": "Mniejszy",
+      "type.titleSizeStandard": "Standardowy",
+      "type.titleSizeLarger": "Większy",
+      "type.titleSpacing": "Rozstrzelenie tytułu",
+      "type.titleSpacingStandard": "Standardowe",
+      "type.titleSpacingOpen": "Lekkie",
+      "type.titleSpacingWide": "Szerokie",
+      "type.titleSpacingHint": "W druku rozstrzelenie tytułu jest zawsze widoczne; niektóre czytniki je ignorują."
+    },
+    "ru": {
+      "type.fineTune": "Тонкая настройка",
+      "type.titleSize": "Размер заголовка",
+      "type.titleSizeSmaller": "Меньше",
+      "type.titleSizeStandard": "Стандартный",
+      "type.titleSizeLarger": "Больше",
+      "type.titleSpacing": "Разрядка заголовка",
+      "type.titleSpacingStandard": "Стандартная",
+      "type.titleSpacingOpen": "Свободная",
+      "type.titleSpacingWide": "Широкая",
+      "type.titleSpacingHint": "В печати разрядка заголовка видна всегда; некоторые ридеры её игнорируют."
+    },
+    "tr": {
+      "type.fineTune": "İnce ayar",
+      "type.titleSize": "Başlık boyutu",
+      "type.titleSizeSmaller": "Daha küçük",
+      "type.titleSizeStandard": "Standart",
+      "type.titleSizeLarger": "Daha büyük",
+      "type.titleSpacing": "Başlık harf aralığı",
+      "type.titleSpacingStandard": "Standart",
+      "type.titleSpacingOpen": "Açık",
+      "type.titleSpacingWide": "Geniş",
+      "type.titleSpacingHint": "Baskıda başlık harf aralığı her zaman görünür; bazı e-okuyucular onu yok sayar."
+    },
+    "ar": {
+      "type.fineTune": "ضبط دقيق",
+      "type.titleSize": "حجم العنوان",
+      "type.titleSizeSmaller": "أصغر",
+      "type.titleSizeStandard": "قياسي",
+      "type.titleSizeLarger": "أكبر",
+      "type.titleSpacing": "تباعد أحرف العنوان",
+      "type.titleSpacingStandard": "قياسي",
+      "type.titleSpacingOpen": "مريح",
+      "type.titleSpacingWide": "واسع",
+      "type.titleSpacingHint": "يظهر تباعد أحرف العنوان دائمًا في الطباعة؛ وبعض أجهزة القراءة تتجاهله."
+    },
+    "hi": {
+      "type.fineTune": "बारीक़ी से सेट करें",
+      "type.titleSize": "शीर्षक का साइज़",
+      "type.titleSizeSmaller": "छोटा",
+      "type.titleSizeStandard": "सामान्य",
+      "type.titleSizeLarger": "बड़ा",
+      "type.titleSpacing": "शीर्षक के अक्षरों की दूरी",
+      "type.titleSpacingStandard": "सामान्य",
+      "type.titleSpacingOpen": "थोड़ी ज़्यादा",
+      "type.titleSpacingWide": "ज़्यादा",
+      "type.titleSpacingHint": "प्रिंट में शीर्षक के अक्षरों की दूरी हमेशा दिखती है; कुछ ई-रीडर इसे नहीं दिखाते।"
+    },
+    "mr": {
+      "type.fineTune": "सूक्ष्म जुळवणी",
+      "type.titleSize": "शीर्षकाचा आकार",
+      "type.titleSizeSmaller": "लहान",
+      "type.titleSizeStandard": "नेहमीचा",
+      "type.titleSizeLarger": "मोठा",
+      "type.titleSpacing": "शीर्षकातील अक्षरांमधील अंतर",
+      "type.titleSpacingStandard": "नेहमीचे",
+      "type.titleSpacingOpen": "थोडे जास्त",
+      "type.titleSpacingWide": "जास्त",
+      "type.titleSpacingHint": "प्रिंटमध्ये शीर्षकातील अक्षरांमधील अंतर नेहमी दिसते; काही ई-रीडर ते दाखवत नाहीत."
+    },
+    "ja": {
+      "type.fineTune": "微調整",
+      "type.titleSize": "タイトルのサイズ",
+      "type.titleSizeSmaller": "小さめ",
+      "type.titleSizeStandard": "標準",
+      "type.titleSizeLarger": "大きめ",
+      "type.titleSpacing": "タイトルの字間",
+      "type.titleSpacingStandard": "標準",
+      "type.titleSpacingOpen": "ゆったり",
+      "type.titleSpacingWide": "広め",
+      "type.titleSpacingHint": "印刷では常にタイトルの字間が反映されます。一部の電子書籍リーダーでは無視されます。"
+    },
+    "zh-Hans": {
+      "type.fineTune": "微调",
+      "type.titleSize": "标题大小",
+      "type.titleSizeSmaller": "较小",
+      "type.titleSizeStandard": "标准",
+      "type.titleSizeLarger": "较大",
+      "type.titleSpacing": "标题字距",
+      "type.titleSpacingStandard": "标准",
+      "type.titleSpacingOpen": "稍宽",
+      "type.titleSpacingWide": "宽",
+      "type.titleSpacingHint": "印刷时标题字距始终生效；有些电子阅读器会忽略它。"
+    }
+  },
+  "html": {
+    "const": "FINETUNE_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:finetune strings ==== — the Typography Studio's Fine-tune disclosure under Chapter Header Style: its",
+        "         name, the chapter title's size and spacing with three named steps each, and the one hint (V, 2026-12-02).",
+        "         English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED",
+        "         drafts for V's sign-off: docs/strings-pending-signoff.md, section 34. */",
+        "      const FINETUNE_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(FINETUNE_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FINETUNE_STRINGS[code]); });",
+        "      /* ==== /BEUK:finetune strings ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["type.fineTune", "type.titleSize", "type.titleSizeSmaller", "type.titleSizeStandard", "type.titleSizeLarger", "type.titleSpacing", "type.titleSpacingStandard", "type.titleSpacingOpen", "type.titleSpacingWide", "type.titleSpacingHint"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

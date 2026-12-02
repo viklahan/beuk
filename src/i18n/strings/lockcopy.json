@@ -1,0 +1,345 @@
+{
+  "feature": "lockcopy",
+  "strings": {
+    "en": {
+      "lock.toggle": "Lock with a password",
+      "lock.pw": "Password",
+      "lock.pw2": "Type it again",
+      "lock.note": "Your reader needs this password to open the file. Send it separately, by text or a call, not in the same email.",
+      "lock.mismatch": "The two passwords don't match.",
+      "lock.empty": "Type a password, or turn the lock off.",
+      "lock.pdf": "Download locked copy",
+      "lock.working": "Locking…",
+      "lock.failed": "The copy could not be locked: {error}",
+      "lock.done": "Locked copy downloaded."
+    },
+    "es": {
+      "lock.toggle": "Bloquear con una contraseña",
+      "lock.pw": "Contraseña",
+      "lock.pw2": "Escríbela otra vez",
+      "lock.note": "Tu lector necesita esta contraseña para abrir el archivo. Envíasela por separado, por mensaje o con una llamada, no en el mismo correo.",
+      "lock.mismatch": "Las dos contraseñas no coinciden.",
+      "lock.empty": "Escribe una contraseña o desactiva el bloqueo.",
+      "lock.pdf": "Descargar copia bloqueada",
+      "lock.working": "Bloqueando…",
+      "lock.failed": "No se pudo bloquear la copia: {error}",
+      "lock.done": "Copia bloqueada descargada."
+    },
+    "fr": {
+      "lock.toggle": "Verrouiller avec un mot de passe",
+      "lock.pw": "Mot de passe",
+      "lock.pw2": "Saisissez-le à nouveau",
+      "lock.note": "Votre lecteur aura besoin de ce mot de passe pour ouvrir le fichier. Envoyez-le à part, par SMS ou par téléphone, pas dans le même e-mail.",
+      "lock.mismatch": "Les deux mots de passe ne correspondent pas.",
+      "lock.empty": "Saisissez un mot de passe, ou désactivez le verrou.",
+      "lock.pdf": "Télécharger la copie verrouillée",
+      "lock.working": "Verrouillage…",
+      "lock.failed": "La copie n'a pas pu être verrouillée : {error}",
+      "lock.done": "Copie verrouillée téléchargée."
+    },
+    "de": {
+      "lock.toggle": "Mit einem Passwort sperren",
+      "lock.pw": "Passwort",
+      "lock.pw2": "Noch einmal eingeben",
+      "lock.note": "Wer die Datei liest, braucht dieses Passwort, um sie zu öffnen. Schicken Sie es getrennt, per SMS oder Anruf, nicht in derselben E-Mail.",
+      "lock.mismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "lock.empty": "Geben Sie ein Passwort ein, oder schalten Sie die Sperre aus.",
+      "lock.pdf": "Gesperrte Kopie herunterladen",
+      "lock.working": "Wird gesperrt…",
+      "lock.failed": "Die Kopie konnte nicht gesperrt werden: {error}",
+      "lock.done": "Gesperrte Kopie heruntergeladen."
+    },
+    "it": {
+      "lock.toggle": "Proteggi con una password",
+      "lock.pw": "Password",
+      "lock.pw2": "Scrivila di nuovo",
+      "lock.note": "Chi legge ha bisogno di questa password per aprire il file. Mandala a parte, con un messaggio o una telefonata, non nella stessa email.",
+      "lock.mismatch": "Le due password non coincidono.",
+      "lock.empty": "Scrivi una password oppure disattiva la protezione.",
+      "lock.pdf": "Scarica copia protetta",
+      "lock.working": "Protezione in corso…",
+      "lock.failed": "Non è stato possibile proteggere la copia: {error}",
+      "lock.done": "Copia protetta scaricata."
+    },
+    "pt": {
+      "lock.toggle": "Bloquear com uma palavra-passe",
+      "lock.pw": "Palavra-passe",
+      "lock.pw2": "Escreva-a novamente",
+      "lock.note": "O seu leitor precisa desta palavra-passe para abrir o ficheiro. Envie-a à parte, por SMS ou numa chamada, não no mesmo e-mail.",
+      "lock.mismatch": "As duas palavras-passe não coincidem.",
+      "lock.empty": "Escreva uma palavra-passe ou desligue o bloqueio.",
+      "lock.pdf": "Transferir cópia bloqueada",
+      "lock.working": "A bloquear…",
+      "lock.failed": "Não foi possível bloquear a cópia: {error}",
+      "lock.done": "Cópia bloqueada transferida."
+    },
+    "nl": {
+      "lock.toggle": "Vergrendelen met een wachtwoord",
+      "lock.pw": "Wachtwoord",
+      "lock.pw2": "Typ het nog een keer",
+      "lock.note": "Uw lezer heeft dit wachtwoord nodig om het bestand te openen. Stuur het apart, per sms of telefonisch, niet in dezelfde e-mail.",
+      "lock.mismatch": "De twee wachtwoorden komen niet overeen.",
+      "lock.empty": "Typ een wachtwoord of zet de vergrendeling uit.",
+      "lock.pdf": "Vergrendelde kopie downloaden",
+      "lock.working": "Bezig met vergrendelen…",
+      "lock.failed": "De kopie kon niet worden vergrendeld: {error}",
+      "lock.done": "Vergrendelde kopie gedownload."
+    },
+    "pl": {
+      "lock.toggle": "Zabezpiecz hasłem",
+      "lock.pw": "Hasło",
+      "lock.pw2": "Wpisz je ponownie",
+      "lock.note": "Czytelnik potrzebuje tego hasła, żeby otworzyć plik. Wyślij je osobno, SMS-em lub telefonicznie, nie w tym samym e-mailu.",
+      "lock.mismatch": "Hasła nie są takie same.",
+      "lock.empty": "Wpisz hasło albo wyłącz zabezpieczenie.",
+      "lock.pdf": "Pobierz zabezpieczoną kopię",
+      "lock.working": "Zabezpieczanie…",
+      "lock.failed": "Nie udało się zabezpieczyć kopii: {error}",
+      "lock.done": "Pobrano zabezpieczoną kopię."
+    },
+    "ru": {
+      "lock.toggle": "Защитить паролем",
+      "lock.pw": "Пароль",
+      "lock.pw2": "Введите ещё раз",
+      "lock.note": "Читателю понадобится этот пароль, чтобы открыть файл. Отправьте его отдельно — сообщением или по телефону, а не в том же письме.",
+      "lock.mismatch": "Пароли не совпадают.",
+      "lock.empty": "Введите пароль или отключите защиту.",
+      "lock.pdf": "Скачать защищённую копию",
+      "lock.working": "Защищаем…",
+      "lock.failed": "Не удалось защитить копию: {error}",
+      "lock.done": "Защищённая копия скачана."
+    },
+    "tr": {
+      "lock.toggle": "Parolayla kilitle",
+      "lock.pw": "Parola",
+      "lock.pw2": "Yeniden yazın",
+      "lock.note": "Okuyucunuz dosyayı açmak için bu parolaya ihtiyaç duyar. Parolayı aynı e-postada değil, ayrıca mesajla ya da telefonla iletin.",
+      "lock.mismatch": "İki parola eşleşmiyor.",
+      "lock.empty": "Bir parola yazın ya da kilidi kapatın.",
+      "lock.pdf": "Kilitli kopyayı indir",
+      "lock.working": "Kilitleniyor…",
+      "lock.failed": "Kopya kilitlenemedi: {error}",
+      "lock.done": "Kilitli kopya indirildi."
+    },
+    "ar": {
+      "lock.toggle": "القفل بكلمة مرور",
+      "lock.pw": "كلمة المرور",
+      "lock.pw2": "اكتبها مرة أخرى",
+      "lock.note": "يحتاج قارئك إلى كلمة المرور هذه لفتح الملف. أرسلها على حدة، برسالة نصية أو مكالمة، لا في البريد الإلكتروني نفسه.",
+      "lock.mismatch": "كلمتا المرور غير متطابقتين.",
+      "lock.empty": "اكتب كلمة مرور، أو أوقف القفل.",
+      "lock.pdf": "تنزيل نسخة مقفلة",
+      "lock.working": "جارٍ القفل…",
+      "lock.failed": "تعذّر قفل النسخة: {error}",
+      "lock.done": "تم تنزيل النسخة المقفلة."
+    },
+    "hi": {
+      "lock.toggle": "पासवर्ड से लॉक करें",
+      "lock.pw": "पासवर्ड",
+      "lock.pw2": "फिर से लिखें",
+      "lock.note": "फ़ाइल खोलने के लिए आपके पाठक को यह पासवर्ड चाहिए। इसे अलग से भेजें, मैसेज या फ़ोन कॉल से, उसी ईमेल में नहीं।",
+      "lock.mismatch": "दोनों पासवर्ड मेल नहीं खाते।",
+      "lock.empty": "पासवर्ड लिखें, या लॉक बंद करें।",
+      "lock.pdf": "लॉक की हुई कॉपी डाउनलोड करें",
+      "lock.working": "लॉक हो रहा है…",
+      "lock.failed": "कॉपी लॉक नहीं हो सकी: {error}",
+      "lock.done": "लॉक की हुई कॉपी डाउनलोड हो गई।"
+    },
+    "mr": {
+      "lock.toggle": "पासवर्डने लॉक करा",
+      "lock.pw": "पासवर्ड",
+      "lock.pw2": "पुन्हा टाइप करा",
+      "lock.note": "फाइल उघडण्यासाठी तुमच्या वाचकाला हा पासवर्ड लागेल. तो त्याच ईमेलमध्ये न पाठवता, वेगळा — मेसेजने किंवा फोन करून — कळवा.",
+      "lock.mismatch": "दोन्ही पासवर्ड जुळत नाहीत.",
+      "lock.empty": "पासवर्ड टाइप करा, किंवा लॉक बंद करा.",
+      "lock.pdf": "लॉक केलेली प्रत डाउनलोड करा",
+      "lock.working": "लॉक करत आहे…",
+      "lock.failed": "प्रत लॉक करता आली नाही: {error}",
+      "lock.done": "लॉक केलेली प्रत डाउनलोड झाली."
+    },
+    "ja": {
+      "lock.toggle": "パスワードで保護する",
+      "lock.pw": "パスワード",
+      "lock.pw2": "もう一度入力",
+      "lock.note": "読者がファイルを開くには、このパスワードが必要です。同じメールには書かず、メッセージや電話など別の方法で伝えてください。",
+      "lock.mismatch": "2つのパスワードが一致しません。",
+      "lock.empty": "パスワードを入力するか、保護をオフにしてください。",
+      "lock.pdf": "保護したコピーをダウンロード",
+      "lock.working": "保護しています…",
+      "lock.failed": "コピーを保護できませんでした：{error}",
+      "lock.done": "保護したコピーをダウンロードしました。"
+    },
+    "zh-Hans": {
+      "lock.toggle": "用密码锁定",
+      "lock.pw": "密码",
+      "lock.pw2": "再输入一次",
+      "lock.note": "读者需要这个密码才能打开文件。请另行告知，比如发短信或打电话，不要写在同一封邮件里。",
+      "lock.mismatch": "两次输入的密码不一致。",
+      "lock.empty": "请输入密码，或关闭锁定。",
+      "lock.pdf": "下载锁定的副本",
+      "lock.working": "正在锁定…",
+      "lock.failed": "无法锁定副本：{error}",
+      "lock.done": "已下载锁定的副本。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 627,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 628,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 629,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 630,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 631,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 632,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 633,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 634,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 635,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 636,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 637,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 638,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 639,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["lock.toggle", "lock.pw", "lock.pw2", "lock.note", "lock.mismatch", "lock.empty", "lock.pdf", "lock.working", "lock.failed", "lock.done"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}
