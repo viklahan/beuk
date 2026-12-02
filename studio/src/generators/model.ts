@@ -55,12 +55,14 @@ function writeGenerated(ydoc: Y.Doc, g: GeneratedBookData): void {
   setMetaValue(ydoc, 'generated', g);
 }
 
-/** Accept a candidate into its list of `book.generated` (by id: accepting it again replaces it). */
+/** Accept a candidate into its list of `book.generated` (by id: accepting it again replaces it, keeping the record of
+ *  what the saved one wrote into the book, its `placements`, generators/placements.ts). */
 export function acceptGenerated<L extends GeneratedList>(ydoc: Y.Doc, list: L, item: GeneratedItemOf<L>): void {
   const g = readGenerated(ydoc);
   const cur = ((g[list] ?? []) as AnyGeneratedItem[]).slice();
   const i = cur.findIndex((x) => x.id === item.id);
-  if (i >= 0) cur[i] = item as AnyGeneratedItem;
+  const had = i >= 0 ? (cur[i] as { placements?: unknown }).placements : undefined;
+  if (i >= 0) cur[i] = (had !== undefined && !('placements' in item) ? { ...item, placements: had } : item) as AnyGeneratedItem;
   else cur.push(item as AnyGeneratedItem);
   (g as Rec)[list] = cur;
   writeGenerated(ydoc, g);

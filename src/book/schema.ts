@@ -374,6 +374,13 @@ const HistoryPool = obj({
 
 /* ---- generated (the Workshop: writer-accepted names, titles, chapter names, epigraphs, frames and prompts) ---- */
 
+/* What the Workshop wrote into the book from a saved item, so it can be taken back (src/generators/types.ts,
+   "placements"). Optional: items saved before 2026-12-02 have none. */
+const InsertPlacement = obj({ kind: z.literal('insert'), sectionId: str, text: str });
+const titlePlacement = { titleBefore: strOrNull, titleAfter: str, subtitleBefore: strOrNull.optional(), subtitleAfter: str.optional() };
+const ChapterTitlePlacement = obj({ kind: z.literal('chapterTitle'), sectionId: str, ...titlePlacement });
+const BookTitlePlacement = obj({ kind: z.literal('bookTitle'), ...titlePlacement });
+
 const GeneratedName = obj({
   id: str,
   kind: z.enum(['person', 'place', 'ship', 'tavern', 'castle', 'organization']),
@@ -397,6 +404,7 @@ const GeneratedFrame = obj({
   kind: z.enum(['letterhead', 'telegram', 'waybill', 'stamp']),
   language: str,
   fields: z.array(obj({ label: str, value: str })),
+  placements: z.array(InsertPlacement).optional(),
 });
 
 const GeneratedBookTitle = obj({
@@ -407,6 +415,7 @@ const GeneratedBookTitle = obj({
   subtitle: strOrNull,
   tagline: str,
   seedRef: str,
+  placements: z.array(BookTitlePlacement).optional(),
 });
 
 const GeneratedChapterName = obj({
@@ -417,6 +426,7 @@ const GeneratedChapterName = obj({
   subtitle: strOrNull,
   note: str,
   seedRef: str,
+  placements: z.array(ChapterTitlePlacement).optional(),
 });
 
 const GeneratedPrompt = obj({
@@ -439,6 +449,7 @@ const GeneratedImagePrompt = obj({
   altText: str,
   aspectRatio: z.enum(['2:3', '3:4', '4:3', '16:9', '1:1']),
   seedRef: str,
+  placements: z.array(InsertPlacement).optional(),
 });
 
 const Generated = obj({
