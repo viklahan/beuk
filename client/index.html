@@ -32668,6 +32668,108 @@
         return ((opts && opts.skipPlate) ? "" : plateHtml(section, forExport, dataCover, false)) + frontBackHtml(section, forExport, dataCover, opts);
       }
 
+      /* ==== BEUK:dropcapheight ====
+         The Style tab's "2 / 3 / 4 lines tall" is what the drop cap draws (V, 2026-12-01: "yes fix the drop cap
+         height"). It was a fixed 0.92 x depth em at line-height 0.82, which drew about half the depth: 1.01 lines at
+         depth 2, 1.57 at 3, 2.16 at 4 (measured on the sample, every theme, e2e/themes.mjs). Now, for depth N:
+         - the cap's height (its font's cap height x its size) runs from the top of the capitals on the paragraph's
+           first line to the baseline of its Nth line: (N - 1) line pitches + the text face's cap height;
+         - the float's own line box is set so the cap's baseline sits on the Nth line's baseline (a line's baseline
+           stands half its leading plus its face's ascent below its top: L/2 + (ascent - descent)/2, in its em);
+         - a margin at its foot makes the float's box end just inside the Nth line (N line pitches less 0.05em),
+           so exactly N lines are set beside it, whatever the cap's glyph does below its baseline.
+         It stays the float (BEUK:dropcapfloat). The metrics are the font files' own: DROPCAP_METRICS, per family,
+         [ascent, descent, cap height] per em at 400 (b: the text) and at the cap's weight (d: 600, a display face's
+         400), read from the files client/assets/fonts serves by tools/fonts/dropcap-metrics.mjs (OS/2.sCapHeight; the
+         typo ascent and descent every one of these files flags with USE_TYPO_METRICS and repeats in hhea, or hhea and
+         usWin where they agree; tests/dropcap-metrics.test.ts reads them again). A face the writer uploaded is read
+         from its own bytes the same way (dropcapSfntMetrics). A face with no metrics to read keeps the rule as it was:
+         its size is not guessed. */
+      const DROPCAP_METRICS = {
+        "EB Garamond": { b: [1.007, 0.298, 0.65], d: [1.007, 0.298, 0.65] },
+        "Libre Baskerville": { b: [0.97, 0.27, 0.77], d: [0.97, 0.27, 0.77] },
+        "Cormorant Garamond": { b: [0.924, 0.287, 0.625], d: [0.924, 0.287, 0.625] },
+        "Newsreader": { b: [0.735, 0.265, 0.67], d: [0.735, 0.265, 0.67] },
+        "Spectral": { b: [1.059, 0.463, 0.66], d: [1.059, 0.463, 0.66] },
+        "Merriweather": { b: [0.984, 0.273, 0.743], d: [0.984, 0.273, 0.743] },
+        "Lora": { b: [1.006, 0.274, 0.7], d: [1.006, 0.274, 0.7] },
+        "Source Serif 4": { b: [1.036, 0.335, 0.67], d: [1.036, 0.335, 0.67] },
+        "Crimson Pro": { b: [0.8965, 0.2148, 0.5732], d: [0.8965, 0.2148, 0.5732] },
+        "Libre Caslon Text": { b: [0.97, 0.26, 0.77], d: [0.97, 0.26, 0.77] },
+        "PT Serif": { b: [1.039, 0.286, 0.7], d: [1.039, 0.286, 0.7] },
+        "Gentium Book Plus": { b: [1.0986, 0.3662, 0.6152], d: [1.0986, 0.3662, 0.6152] },
+        "Alegreya": { b: [1.016, 0.345, 0.637], d: [1.016, 0.345, 0.637] },
+        "Literata": { b: [1.177, 0.308, 0.7], d: [1.177, 0.308, 0.7] },
+        "Playfair Display": { b: [1.082, 0.251, 0.708], d: [1.082, 0.251, 0.708] },
+        "Inter": { b: [0.9688, 0.2412, 0.7275], d: [0.9688, 0.2412, 0.7275] },
+        "Source Sans 3": { b: [1.024, 0.4, 0.66], d: [1.024, 0.4, 0.66] },
+        "Cinzel": { b: [0.976, 0.372, 0.7], d: [0.976, 0.372, 0.7] },
+        "Montserrat": { b: [0.968, 0.251, 0.7], d: [0.968, 0.251, 0.7] },
+        "Oswald": { b: [1.193, 0.289, 0.81], d: [1.193, 0.289, 0.81] },
+        "Pinyon Script": { b: [0.8633, 0.3843, 0.6777], d: [0.8633, 0.3843, 0.6777] },
+        "Patrick Hand": { b: [1.042, 0.312, 0.661], d: [1.042, 0.312, 0.661] },
+        "Abril Fatface": { b: [1.058, 0.291, 0.7], d: [1.058, 0.291, 0.7] }
+      };
+      /* An uploaded TrueType / OpenType face's [ascent, descent, cap height] per em, from its head, hhea and OS/2
+         tables (typo when it flags USE_TYPO_METRICS, else hhea); null when they cannot be read or it states no cap
+         height (OS/2 before version 2). Kept per font id. */
+      const dropcapSfntCache = {};
+      function dropcapSfntMetrics(f) {
+        if (!f || typeof f.data !== "string") return null;
+        if (Object.prototype.hasOwnProperty.call(dropcapSfntCache, f.id)) return dropcapSfntCache[f.id];
+        let out = null;
+        try {
+          const bin = atob(f.data.replace(/\s/g, ""));
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          const v = new DataView(u8.buffer);
+          const tables = {};
+          const n = v.getUint16(4);
+          for (let i = 0; i < n; i++) {
+            const r = 12 + 16 * i;
+            tables[String.fromCharCode(u8[r], u8[r + 1], u8[r + 2], u8[r + 3])] = v.getUint32(r + 8);
+          }
+          const head = tables.head, hhea = tables.hhea, os2 = tables["OS/2"];
+          if (head != null && hhea != null && os2 != null && v.getUint16(os2) >= 2) {
+            const upm = v.getUint16(head + 18), typo = !!(v.getUint16(os2 + 62) & 0x80);
+            const asc = typo ? v.getInt16(os2 + 68) : v.getInt16(hhea + 4), desc = -(typo ? v.getInt16(os2 + 70) : v.getInt16(hhea + 6)), cap = v.getInt16(os2 + 88);
+            if (upm > 0 && cap > 0 && asc > 0) out = [asc / upm, desc / upm, cap / upm];
+          }
+        } catch (e) { out = null; }
+        dropcapSfntCache[f.id] = out;
+        return out;
+      }
+      /** [ascent, descent, cap height] per em of `family` at the text's weight (which "b") or the cap's ("d"). */
+      function dropcapFaceMetrics(family, which) {
+        const row = DROPCAP_METRICS[family];
+        if (row) return row[which];
+        return dropcapSfntMetrics(uploadedFontByFamily(family));
+      }
+      const dcNum = (x) => String(Math.round(x * 10000) / 10000);
+      /** The drop cap's size and place for theme `t` at line height `lh` (the text's leading, unitless), set from the
+         line's start (right in a right-to-left book): the declarations, or null when a face has no metrics. */
+      function dropcapSize(t, lh, rtl) {
+        const N = Number(t.dropDepth), L = Number(lh);
+        const body = dropcapFaceMetrics(bodyFaceOf(t.bodyFont), "b"), cap = dropcapFaceMetrics(t.headFont, "d");
+        if (!(N >= 1) || !(L > 0) || !body || !cap) return null;
+        const B1 = L / 2 + (body[0] - body[1]) / 2;           /* the first line's baseline, from the paragraph's top */
+        const F = ((N - 1) * L + body[2]) / cap[2];          /* the cap's size: its cap height spans line 1's capitals to line N's baseline */
+        const h = 2 * ((N - 1) * L + B1) - (cap[0] - cap[1]) * F; /* the float's line box: its baseline on line N's */
+        const foot = N * L - 0.05 - h;                        /* the float ends just inside line N */
+        const gap = 0.14 * 0.92 * N;                          /* the space after the cap, as it was */
+        return "font-size: " + dcNum(F) + "em; line-height: " + dcNum(h / F) + "; margin: 0 0 " + dcNum(foot / F) + "em 0; padding: " +
+          (rtl ? "0 0 0 " + dcNum(gap / F) + "em" : "0 " + dcNum(gap / F) + "em 0 0") + ";";
+      }
+      /** The drop cap's rule: the float, in the heading face, sized by dropcapSize; with no metrics, the rule as it was
+         (mirrored in a right-to-left book). */
+      function dropcapRule(S, t, headFf, lh, rtl) {
+        const side = rtl ? "right" : "left";
+        const size = dropcapSize(t, lh, rtl);
+        if (!size) return S + ".dropcap { float: " + side + "; font-family: " + headFf + "; font-weight: 600; font-size: " + (t.dropDepth * 0.92) + "em; line-height: 0.82; padding: " + (rtl ? "0.06em 0 0 0.14em" : "0.06em 0.14em 0 0") + "; }";
+        return S + ".dropcap { float: " + side + "; font-family: " + headFf + "; font-weight: 600; " + size + " }";
+      }
+      /* ==== /BEUK:dropcapheight ==== */
+
       /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
       function buildBookCss(scope) {
         const t = state.theme;
@@ -32952,8 +33054,10 @@
              path took the float off and left a large inline letter on the first line, RAISED, not dropped (the bug V
              saw in Beuk's preview, and what a Blink reader of the EPUB would draw). WebKit 26.5 does the same with a
              span, which it never met for the same @supports reason. Kindle Previewer 4.0.5 and WebKit draw the float.
-             One rule now, the float, in every engine. */
-          S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + (t.dropDepth * 0.92) + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
+             One rule now, the float, in every engine.
+             BEUK:dropcapheight — sized to span the depth's lines (dropcapRule), and set from the line's start: floated
+             right in a right-to-left book (a paragraph there opening on a Latin letter takes one). */
+          dropcapRule(S, t, headFf, bookLeading(t.lineHeight), isRtlLang(bookLang())),
           S + ".leadin { font-variant: small-caps; -webkit-font-variant: small-caps; letter-spacing: 0.045em; font-weight: 600; }",
           /* A link wears the text's own ink, underlined; in print it is
              a plain span (printUnlink) and reads as the words alone. */
@@ -56348,6 +56452,9 @@
         if (printPictureBookOn()) rules.push(S + ".chapter-opening.ch-untitled { display: none; }");
         if (printBigType()) {
           rules.push(root + " { font-size: " + printBaseFontPt() + "pt; line-height: " + bookLeading(printBigLead()) + "; text-align: " + (isRtlLang(bookLang()) ? "right" : "left") + "; hyphens: manual; -webkit-hyphens: manual; }");
+          /* BEUK:dropcapheight — the drop cap spans its lines at this leading too */
+          const dcBig = dropcapSize(state.theme, bookLeading(printBigLead()), isRtlLang(bookLang()));
+          if (dcBig) rules.push(S + ".dropcap { " + dcBig + " }");
           /* The title page is display type sized by the page, not by the
              body: at 18pt or 24pt its em-sized lines and the publisher's
              width-relative drop (34% of a landscape page's width) ran the
