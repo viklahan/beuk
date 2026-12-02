@@ -31,7 +31,12 @@ COPY src/book ./src/book
 # The Workshop (studio/src/workshop, studio/src/generators) imports the
 # offline generators' types, validation and word lists from src/generators.
 COPY src/generators ./src/generators
-RUN cd studio && npm run build
+# The commit this image is built from (docker-compose.yml build args, set by
+# deploy/install.sh), printed small in the studio's side strip. Empty when
+# unknown: the studio then prints no build at all.
+ARG GIT_SHA=
+ARG GIT_DATE=
+RUN cd studio && VITE_BEUK_BUILD="$GIT_SHA" VITE_BEUK_BUILD_DATE="$GIT_DATE" npm run build
 
 # Off-site backups: restic, pinned release + the sha256 published in the
 # release's SHA256SUMS (any other bytes fail the build). The app runs it
