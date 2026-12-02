@@ -565,7 +565,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
           if (m.error) { put(th, 'preview', 'plate-own-page', false, `${s.title} ${d}: ${m.error}`); continue; }
           putAll(th, 'preview', `${d} ${s.title}`, verdicts(m.sections[0], { plated: plated.has(s.id), isPart: s.type === 'part', wantNote: s.id === noteId }));
           if (d === 'android' && s === body.find((x) => x.type === 'chapter')) {
-            facts[th] = { dropDepth: pr.theme.dropDepth, dropcapLines: m.sections[0].dropcap ? m.sections[0].dropcap.hLines : null, previewPages: m.sections[0].pages };
+            { const dcm = m.sections[0].dropcap; facts[th] = { dropDepth: pr.theme.dropDepth, dropcapBox: dcm ? dcm.hLines : null, dropcapBaselineLine: dcm ? dcm.spans : null, dropcapBeside: dcm ? dcm.beside : null, previewPages: m.sections[0].pages }; }
             for (const pg of [1, 2]) {
               await page.evaluate((p) => window.beukPreview.call('goToPage', p, true), pg);
               await page.waitForTimeout(250);
@@ -699,7 +699,7 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
 
   // ---- the matrix ----
   writeFileSync(path.join(out, 'facts.json'), JSON.stringify(facts, null, 1) + '\n');
-  note('drop caps (setting: lines tall as drawn, preview Android, chapter one): ' + Object.entries(facts).map(([k, f]) => k + ' ' + f.dropDepth + ':' + f.dropcapLines).join(', '));
+  note('drop caps (preview Android, chapter one; setting: the line its baseline sits on / lines beside it / its box in lines): ' + Object.entries(facts).map(([k, f]) => k + ' ' + f.dropDepth + ': ' + f.dropcapBaselineLine + ' / ' + f.dropcapBeside + ' / ' + f.dropcapBox).join(', '));
   writeFileSync(path.join(out, 'matrix.json'), JSON.stringify(matrix, null, 1) + '\n');
   const md = ['| theme | ' + SURFACES.join(' | ') + ' |', '|---|' + SURFACES.map(() => '---').join('|') + '|'];
   for (const pr of list) {
