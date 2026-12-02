@@ -99,7 +99,7 @@ function matchesEntry(candidate: string, list: ReadonlySet<string>): string | nu
   return null;
 }
 
-function collectStrings(item: GeneratedItem): Array<{ field: string; value: string }> {
+export function collectStrings(item: GeneratedItem): Array<{ field: string; value: string }> {
   if ('display' in item) {
     const out = [
       { field: 'display', value: item.display },

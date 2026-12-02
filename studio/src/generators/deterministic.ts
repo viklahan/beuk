@@ -36,7 +36,7 @@ import {
 import { LANGUAGE_POOLS, type LanguagePool, type PoolNameEntry } from './pools/index.js';
 import { hashSeed, mulberry32, pick, randInt } from './prng.js';
 import { WORLD_NAME_POOLS, WORLD_NAME_VARIANTS, type WorldNameKind } from './world-names.js';
-import { normalizeForMatch, validateGeneratedItems, type BlocklistConfig } from './validate.js';
+import { collectStrings, normalizeForMatch, validateGeneratedItems, type BlocklistConfig } from './validate.js';
 
 /**
  * Offline deterministic generator for Beuk Studio.
@@ -2251,8 +2251,17 @@ export function generateDeterministic(
   }
 
   return {
-    items: checked.items,
+    items: checked.items.map((it, i) => withContentId(it, seed, i, paramBag)),
     seed,
     provider: 'deterministic',
   };
+}
+
+/** The item's id from its seed, its place in the batch, the settings AND its own text (review defect 3): two batches of
+ *  one seed that exclude different names deal different texts at the same place, and they must not share an id. The
+ *  kind prefix (everything before the last "-") stays. */
+function withContentId<T extends GeneratedItem>(item: T, seed: string, index: number, paramBag: Record<string, unknown>): T {
+  const prefix = item.id.slice(0, item.id.lastIndexOf('-'));
+  const text = collectStrings(item).filter((f) => f.field !== 'seedRef').map((f) => f.value);
+  return { ...item, id: makeGeneratedId(prefix, seed, index, { params: paramBag, text }) };
 }

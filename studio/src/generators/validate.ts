@@ -4,6 +4,7 @@
  * real-public-figure rules.
  */
 export {
+  collectStrings,
   containsHtmlOrScript,
   normalizeForMatch,
   validateBookTitleItems,
