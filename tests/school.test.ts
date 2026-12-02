@@ -87,6 +87,30 @@ test('school pages: home, course and lesson render in the site shell; Read works
   }
 });
 
+test('school course page: a lesson with no recorded screenshot shows its numbered tablet, never a broken image', async () => {
+  // V 2026-12-02: "make sure the chapters for school media is not empty boxes" (all 48 lesson thumbnails on prod were)
+  const dir = path.join(root, 'client', 'site', 'school', 'lessons');
+  const have = new Set(readdirSync(dir));
+  const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'];
+  const db = await createTestDb();
+  const s = await startTestServer(db);
+  try {
+    const course = await getPage(s.base, '/school/maiden-voyage');
+    const thumbs = [...course.html.matchAll(/<span class="tn">(?:<img src="([^"]+)"[^>]*\/>)?<\/span>/g)].map((m) => m[1] ?? null);
+    assert.equal(thumbs.length, 12);
+    thumbs.forEach((src, i) => {
+      const want = have.has(roman[i] + '.webp') ? `/site/school/lessons/${roman[i]}.webp` : null;
+      // with no media in the test box, every thumbnail is the lesson's tablet if it is made, else the empty box
+      assert.equal(src, want, `lesson ${i + 1}`);
+    });
+    // every tablet the page names is a file that is there (never a broken image)
+    for (const src of thumbs.filter((x): x is string => !!x)) assert.ok(existsSync(path.join(root, 'client', src)), src);
+    assert.ok(thumbs.filter(Boolean).length >= 11, 'II to XII are made');
+  } finally {
+    await s.close();
+  }
+});
+
 test('school home: Courses shows courses only; Beuk Weekly is its own tab and nothing of it stands among the courses', async () => {
   const db = await createTestDb();
   const s = await startTestServer(db);
