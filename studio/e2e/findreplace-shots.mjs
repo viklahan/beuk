@@ -55,7 +55,7 @@ async function studio({ width = 1280, height = 900, theme = 'paper' } = {}) {
   await page.waitForSelector('#btnOpenBackup', { state: 'attached', timeout: 30_000 });
   await page.setInputFiles('#btnOpenBackup + input', lanternFile);
   await page.waitForSelector('#btnOpenBackup', { state: 'detached', timeout: 60_000 });
-  await page.waitForSelector('#manuscript .ms-editor', { timeout: 60_000 });
+  await page.waitForSelector('#manuscript .ms-editor', { state: 'attached', timeout: 60_000 });
   if (width < 600) await page.click('#mobileTabs [data-mpane="center"]:not([data-mstyle])');
   await page.waitForFunction(() => !!window.beukFind, null, { timeout: 30_000 });
   return { ctx, page };

@@ -30,6 +30,17 @@ const NOTE: Readonly<Record<DashNote, UiKey>> = {
 };
 const TAG = 'findreplace';
 const show = (s: string) => s.replace(/\s+/g, ' ');
+/** What changes, its spaces drawn as a dot each (a struck-through space would read as a hyphen). */
+const marked = (s: string) =>
+  Array.from(s).map((ch, i) =>
+    /\s/u.test(ch) ? (
+      <span key={i} className="fr-sp">
+        {'·'}
+      </span>
+    ) : (
+      ch
+    ),
+  );
 
 export function ReplacePreview({ ydoc, plan, title, what, emptyTo, onClose }: { ydoc: Y.Doc; plan: Plan; title: UiKey; what: string | null; emptyTo: boolean; onClose: () => void }) {
   const { t } = useLocale();
@@ -139,8 +150,8 @@ export function ReplacePreview({ ydoc, plan, title, what, emptyTo, onClose }: { 
                           <input type="checkbox" checked={chosen.has(p.id) && can(p)} disabled={!can(p)} onChange={(e) => set([p.id], e.target.checked)} />
                           <span className="ws-occ-ctx fr-ctx" dir="auto">
                             {show(p.before)}
-                            <del>{show(p.found)}</del>
-                            <ins>{show(p.to)}</ins>
+                            <del>{marked(p.found)}</del>
+                            <ins>{marked(p.to)}</ins>
                             {show(p.after)}
                           </span>
                           {(p.unsafe || p.note) && <span className="fr-note">{t(p.unsafe ? 'fr.unsafe' : NOTE[p.note!])}</span>}

@@ -267,8 +267,8 @@ describe('Find and Replace in the studio', { timeout: 90_000 }, () => {
     expect(dlg.querySelector('h2')!.textContent).toBe(E['fr.dashTitle']);
     const occ = Array.from(dlg.querySelectorAll('.fr-occ li')).map((li) => [li.querySelector('del')!.textContent, li.querySelector('ins')!.textContent, (li.querySelector('input') as HTMLInputElement).checked, li.querySelector('.fr-note')?.textContent ?? null]);
     expect(occ).toEqual([
-      ['—', ', ', true, null],
-      [' — ', ', ', true, null],
+      ['—', ',·', true, null], // (a space is drawn as a dot)
+      ['·—·', ',·', true, null],
       ['—', ',', false, E['fr.noteQuote']],
     ]);
     await click($('btnDoReplace'));

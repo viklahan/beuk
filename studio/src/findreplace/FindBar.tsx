@@ -317,7 +317,7 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
 
   return (
     <div className="fr-bar" id="findBar" role="search" aria-label={t('fr.bar')}>
-      <div className="fr-row">
+      <div className="fr-row fr-main">
         <button type="button" className="tool-btn fr-toggle" aria-expanded={fs.replace} title={t('fr.replaceToggle')} aria-label={t('fr.replaceToggle')} onClick={() => setFind({ replace: !fs.replace })}>
           <Icon name={fs.replace ? 'ChevronDown' : 'ChevronRight'} />
         </button>
@@ -383,11 +383,11 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
       {fs.replace && (
         <div className="fr-row fr-replace">
           <input className="txt-input fr-input" id="frTo" type="text" placeholder={t('fr.replacePh')} aria-label={t('fr.replacePh')} value={fs.to} spellCheck={false} onChange={(e) => setFind({ to: e.target.value })} onKeyDown={onReplaceKey} />
-          <button type="button" className="tool-btn" id="frReplace" disabled={!matches.length} onClick={replaceOne}>
+          <button type="button" className="tool-btn" id="frReplace" title={t('fr.replace')} aria-label={t('fr.replace')} disabled={!matches.length} onClick={replaceOne}>
             <Icon name="Replace" />
             <span className="tl">{t('fr.replace')}</span>
           </button>
-          <button type="button" className="tool-btn" id="frReplaceAll" disabled={!matches.length} onClick={replaceAll}>
+          <button type="button" className="tool-btn" id="frReplaceAll" title={t('fr.replaceAll')} aria-label={t('fr.replaceAll')} disabled={!matches.length} onClick={replaceAll}>
             <Icon name="ReplaceAll" />
             <span className="tl">{t('fr.replaceAll')}</span>
           </button>
