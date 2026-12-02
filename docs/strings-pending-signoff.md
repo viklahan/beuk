@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 33 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 34 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 33 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 34 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -16164,3 +16164,205 @@ Arabic's arrow is ← so it points from the old depth to the new one in right-to
 - **mr** मराठी: `पहिल्या ओळीचा समास {from} → {to}, पुस्तकातील प्रत्येक परिच्छेदात`
 - **ja** 日本語: `初行インデント {from} → {to}（本のすべての段落）`
 - **zh-Hans** 简体中文: `首行缩进 {from} → {to}（书中每个段落）`
+
+## 34. Fine-tune: the chapter title's size and spacing (10 keys, 2026-12-02)
+
+V (2026-12-02): more typographic control for designers without making Beuk intimidating for a fresh writer. The
+Typography Studio has a closed-by-default disclosure, "Fine-tune", under Chapter Header Style, with two controls of
+three named steps each and no numbers on screen: the chapter title's size (Smaller, Standard, Larger) and its letter
+spacing (Standard, Open, Wide), and one hint under the spacing ("Print always shows title spacing; some e-readers ignore
+it.": Amazon's Kindle Publishing Guidelines 2026.3, section 18.1, list letter-spacing as supported; Kobo, Google Play
+Books and Nook do not document it). The ten keys are in `client/index.html` `UI_STRINGS`: the `BEUK:finetune strings`
+block (`FINETUNE_STRINGS`, English and the 12 packs beside it, after the `BEUK:rulerundo strings` block) and, for Hindi
+and Marathi, the `BEUK:ui-hi-mr` block, after `rulerUndo.changed`. **UNSIGNED. English is Claude's, for V to confirm in
+the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.**
+No translation service or API was called, and no language falls back to English.
+
+How the drafts were made: each reuses the words its pack already has where it has them: "Standard" as `img.standard`
+says it (so French, German and Italian keep "Standard", the same word as English, as their packs do), "Smaller" and
+"Larger" from the book viewer's `bv.smaller` / `bv.larger`, "Size" from the theme creator's `creator.size`, "Title"
+from `covermk.elTitle` / `creator.elTitle`, "Print" from `colour.tintNote` and "e-readers" from
+`editor.backdropNote`. Letter spacing takes each language's typographic word where it has one (French interlettrage,
+German Laufweite, Polish rozstrzelenie, Russian разрядка, Japanese 字間, Chinese 字距). The two "Standard" keys are
+separate so a language can agree each with its own noun (Polish Standardowy / Standardowe, Russian Стандартный /
+Стандартная, Marathi नेहमीचा / नेहमीचे). Numbered 34: sections 1 to 33 are taken.
+
+### `type.fineTune`
+
+- **en** (source, Claude's): Fine-tune
+- **es** Español: `Ajuste fino`
+- **fr** Français: `Réglages fins`
+- **de** Deutsch: `Feinabstimmung`
+- **it** Italiano: `Regolazione fine`
+- **pt** Português: `Ajuste fino`
+- **nl** Nederlands: `Fijnafstelling`
+- **pl** Polski: `Dostrajanie`
+- **ru** Русский: `Тонкая настройка`
+- **tr** Türkçe: `İnce ayar`
+- **ar** العربية: `ضبط دقيق`
+- **hi** हिन्दी: `बारीक़ी से सेट करें`
+- **mr** मराठी: `सूक्ष्म जुळवणी`
+- **ja** 日本語: `微調整`
+- **zh-Hans** 简体中文: `微调`
+
+### `type.titleSize`
+
+- **en** (source, Claude's): Title size
+- **es** Español: `Tamaño del título`
+- **fr** Français: `Taille du titre`
+- **de** Deutsch: `Titelgröße`
+- **it** Italiano: `Dimensione del titolo`
+- **pt** Português: `Tamanho do título`
+- **nl** Nederlands: `Titelgrootte`
+- **pl** Polski: `Rozmiar tytułu`
+- **ru** Русский: `Размер заголовка`
+- **tr** Türkçe: `Başlık boyutu`
+- **ar** العربية: `حجم العنوان`
+- **hi** हिन्दी: `शीर्षक का साइज़`
+- **mr** मराठी: `शीर्षकाचा आकार`
+- **ja** 日本語: `タイトルのサイズ`
+- **zh-Hans** 简体中文: `标题大小`
+
+### `type.titleSizeSmaller`
+
+- **en** (source, Claude's): Smaller
+- **es** Español: `Más pequeño`
+- **fr** Français: `Plus petite`
+- **de** Deutsch: `Kleiner`
+- **it** Italiano: `Più piccola`
+- **pt** Português: `Mais pequeno`
+- **nl** Nederlands: `Kleiner`
+- **pl** Polski: `Mniejszy`
+- **ru** Русский: `Меньше`
+- **tr** Türkçe: `Daha küçük`
+- **ar** العربية: `أصغر`
+- **hi** हिन्दी: `छोटा`
+- **mr** मराठी: `लहान`
+- **ja** 日本語: `小さめ`
+- **zh-Hans** 简体中文: `较小`
+
+### `type.titleSizeStandard`
+
+- **en** (source, Claude's): Standard
+- **es** Español: `Estándar`
+- **fr** Français: `Standard`
+- **de** Deutsch: `Standard`
+- **it** Italiano: `Standard`
+- **pt** Português: `Padrão`
+- **nl** Nederlands: `Standaard`
+- **pl** Polski: `Standardowy`
+- **ru** Русский: `Стандартный`
+- **tr** Türkçe: `Standart`
+- **ar** العربية: `قياسي`
+- **hi** हिन्दी: `सामान्य`
+- **mr** मराठी: `नेहमीचा`
+- **ja** 日本語: `標準`
+- **zh-Hans** 简体中文: `标准`
+
+### `type.titleSizeLarger`
+
+- **en** (source, Claude's): Larger
+- **es** Español: `Más grande`
+- **fr** Français: `Plus grande`
+- **de** Deutsch: `Größer`
+- **it** Italiano: `Più grande`
+- **pt** Português: `Maior`
+- **nl** Nederlands: `Groter`
+- **pl** Polski: `Większy`
+- **ru** Русский: `Больше`
+- **tr** Türkçe: `Daha büyük`
+- **ar** العربية: `أكبر`
+- **hi** हिन्दी: `बड़ा`
+- **mr** मराठी: `मोठा`
+- **ja** 日本語: `大きめ`
+- **zh-Hans** 简体中文: `较大`
+
+### `type.titleSpacing`
+
+- **en** (source, Claude's): Title spacing
+- **es** Español: `Espaciado del título`
+- **fr** Français: `Interlettrage du titre`
+- **de** Deutsch: `Laufweite des Titels`
+- **it** Italiano: `Spaziatura del titolo`
+- **pt** Português: `Espaçamento do título`
+- **nl** Nederlands: `Titelspatiëring`
+- **pl** Polski: `Rozstrzelenie tytułu`
+- **ru** Русский: `Разрядка заголовка`
+- **tr** Türkçe: `Başlık harf aralığı`
+- **ar** العربية: `تباعد أحرف العنوان`
+- **hi** हिन्दी: `शीर्षक के अक्षरों की दूरी`
+- **mr** मराठी: `शीर्षकातील अक्षरांमधील अंतर`
+- **ja** 日本語: `タイトルの字間`
+- **zh-Hans** 简体中文: `标题字距`
+
+### `type.titleSpacingStandard`
+
+- **en** (source, Claude's): Standard
+- **es** Español: `Estándar`
+- **fr** Français: `Standard`
+- **de** Deutsch: `Standard`
+- **it** Italiano: `Standard`
+- **pt** Português: `Padrão`
+- **nl** Nederlands: `Standaard`
+- **pl** Polski: `Standardowe`
+- **ru** Русский: `Стандартная`
+- **tr** Türkçe: `Standart`
+- **ar** العربية: `قياسي`
+- **hi** हिन्दी: `सामान्य`
+- **mr** मराठी: `नेहमीचे`
+- **ja** 日本語: `標準`
+- **zh-Hans** 简体中文: `标准`
+
+### `type.titleSpacingOpen`
+
+- **en** (source, Claude's): Open
+- **es** Español: `Abierto`
+- **fr** Français: `Aéré`
+- **de** Deutsch: `Weit`
+- **it** Italiano: `Ariosa`
+- **pt** Português: `Aberto`
+- **nl** Nederlands: `Ruim`
+- **pl** Polski: `Lekkie`
+- **ru** Русский: `Свободная`
+- **tr** Türkçe: `Açık`
+- **ar** العربية: `مريح`
+- **hi** हिन्दी: `थोड़ी ज़्यादा`
+- **mr** मराठी: `थोडे जास्त`
+- **ja** 日本語: `ゆったり`
+- **zh-Hans** 简体中文: `稍宽`
+
+### `type.titleSpacingWide`
+
+- **en** (source, Claude's): Wide
+- **es** Español: `Amplio`
+- **fr** Français: `Large`
+- **de** Deutsch: `Sehr weit`
+- **it** Italiano: `Ampia`
+- **pt** Português: `Largo`
+- **nl** Nederlands: `Breed`
+- **pl** Polski: `Szerokie`
+- **ru** Русский: `Широкая`
+- **tr** Türkçe: `Geniş`
+- **ar** العربية: `واسع`
+- **hi** हिन्दी: `ज़्यादा`
+- **mr** मराठी: `जास्त`
+- **ja** 日本語: `広め`
+- **zh-Hans** 简体中文: `宽`
+
+### `type.titleSpacingHint`
+
+- **en** (source, Claude's): Print always shows title spacing; some e-readers ignore it.
+- **es** Español: `La impresión siempre muestra el espaciado del título; algunos lectores electrónicos lo ignoran.`
+- **fr** Français: `L’impression montre toujours l’interlettrage du titre ; certaines liseuses l’ignorent.`
+- **de** Deutsch: `Im Druck ist die Laufweite des Titels immer zu sehen; manche E-Reader ignorieren sie.`
+- **it** Italiano: `La stampa mostra sempre la spaziatura del titolo; alcuni e-reader la ignorano.`
+- **pt** Português: `A impressão mostra sempre o espaçamento do título; alguns leitores eletrónicos ignoram-no.`
+- **nl** Nederlands: `In druk is de titelspatiëring altijd zichtbaar; sommige e-readers negeren die.`
+- **pl** Polski: `W druku rozstrzelenie tytułu jest zawsze widoczne; niektóre czytniki je ignorują.`
+- **ru** Русский: `В печати разрядка заголовка видна всегда; некоторые ридеры её игнорируют.`
+- **tr** Türkçe: `Baskıda başlık harf aralığı her zaman görünür; bazı e-okuyucular onu yok sayar.`
+- **ar** العربية: `يظهر تباعد أحرف العنوان دائمًا في الطباعة؛ وبعض أجهزة القراءة تتجاهله.`
+- **hi** हिन्दी: `प्रिंट में शीर्षक के अक्षरों की दूरी हमेशा दिखती है; कुछ ई-रीडर इसे नहीं दिखाते।`
+- **mr** मराठी: `प्रिंटमध्ये शीर्षकातील अक्षरांमधील अंतर नेहमी दिसते; काही ई-रीडर ते दाखवत नाहीत.`
+- **ja** 日本語: `印刷では常にタイトルの字間が反映されます。一部の電子書籍リーダーでは無視されます。`
+- **zh-Hans** 简体中文: `印刷时标题字距始终生效；有些电子阅读器会忽略它。`
