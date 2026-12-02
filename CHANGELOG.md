@@ -4,6 +4,11 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-02 — The studio says which Beuk it is
+
+- **A small line under the word count now names the build you are running:** "Beuk aa8fcc6 · Dec 2, 2026", the commit and its date, with the date in your interface language. Quote it when you report a problem, and we know exactly which Beuk you saw. It names the copy in your browser, even when your browser is still holding an older one than the server.
+- A build that does not know its commit (a developer's own) shows no line at all rather than a made-up one.
+
 ## 2026-12-02 — A Workshop tab for names, titles, epigraphs, documents and prompts
 
 - **A fourth tab beside Outline: the Workshop.** It makes names (people, places, ships, inns, castles, organizations), book titles, chapter names, chapter epigraphs, fictional documents (letterheads, telegrams, waybills and stamps), writing prompts (including next-book and next-story ideas) and image prompts for covers, plates, maps and portraits, with alt text. It works offline, with no account and no key, in any of Beuk's 45 book languages, and starts on your book's language.
