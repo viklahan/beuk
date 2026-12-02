@@ -44,15 +44,15 @@ export const DROPCAP_MEASURE = function measure() {
     for (let m; (m = re.exec(t.nodeValue));) {
       const rg = document.createRange();
       rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length);
-      const r = rg.getClientRects()[0];
-      if (r && r.width > 0) words.push({ node: t, off: m.index, top: r.top, left: r.left, right: r.right });
+      // every piece of the word: a word hyphenated over two lines starts the second with its tail
+      Array.from(rg.getClientRects()).filter((r) => r.width > 0).forEach((r, k) => words.push({ node: t, off: m.index, top: r.top, left: r.left, right: r.right, tail: k > 0 }));
     }
   }
   const lines = [];
   for (const w of words) {
     const last = lines[lines.length - 1];
-    if (!last || w.top > last.top + lh / 2) lines.push({ top: w.top, first: w, left: w.left, right: w.right });
-    else { last.left = Math.min(last.left, w.left); last.right = Math.max(last.right, w.right); }
+    if (!last || Math.abs(w.top - last.top) > lh / 2) lines.push({ top: w.top, first: w.tail ? null : w, left: w.left, right: w.right });
+    else { last.left = Math.min(last.left, w.left); last.right = Math.max(last.right, w.right); if (!last.first && !w.tail) last.first = w; }
   }
   const dr = dc.getBoundingClientRect();
   const mb = parseFloat(getComputedStyle(dc).marginBottom) || 0;
@@ -69,6 +69,7 @@ export const DROPCAP_MEASURE = function measure() {
   const base = new Array(want.length);
   for (let k = want.length - 1; k >= 0; k--) {
     const w = want[k].first;
+    if (!w) continue; // a line that starts with a hyphenated tail and holds no other word: no probe
     const rest = w.off > 0 ? w.node.splitText(w.off) : w.node;
     const pr = probe();
     rest.parentNode.insertBefore(pr, rest);
@@ -76,7 +77,7 @@ export const DROPCAP_MEASURE = function measure() {
     base[k] = pr;
   }
   const capBase = capProbe.getBoundingClientRect().top;
-  const bases = base.map((pr) => pr.getBoundingClientRect().top);
+  const bases = base.map((pr) => (pr ? pr.getBoundingClientRect().top : null));
   for (const pr of placed) pr.remove();
   p.normalize();
   const cs = getComputedStyle(dc);
@@ -84,7 +85,7 @@ export const DROPCAP_MEASURE = function measure() {
     lh, float: cs.float, fontSize: cs.fontSize, family: cs.fontFamily.split(',')[0], lines: lines.length, beside,
     box: Math.round(((dr.height + mb) / lh) * 100) / 100,
     spans: Math.round((1 + (capBase - bases[0]) / lh) * 100) / 100,
-    pitch: bases.length > 1 ? Math.round((bases[1] - bases[0]) * 100) / 100 : null,
+    pitch: bases[1] != null ? Math.round((bases[1] - bases[0]) * 100) / 100 : null,
   };
 };
 

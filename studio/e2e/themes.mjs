@@ -197,15 +197,15 @@ export const MEASURE = function measure(o) {
           for (let m; (m = re.exec(t.nodeValue));) {
             const rg = document.createRange();
             rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length);
-            const wr = rg.getClientRects()[0];
-            if (wr && wr.width > 0) words.push({ node: t, off: m.index, top: wr.top, left: wr.left, right: wr.right });
+            // every piece of the word: a word hyphenated over two lines starts the second with its tail
+            Array.from(rg.getClientRects()).filter((wr) => wr.width > 0).forEach((wr, k) => words.push({ node: t, off: m.index, top: wr.top, left: wr.left, right: wr.right, tail: k > 0 }));
           }
         }
         const lines = [];
         for (const w of words) {
           const last = lines[lines.length - 1];
-          if (!last || Math.abs(w.top - last.top) > (lh * scale) / 2) lines.push({ top: w.top, first: w, left: w.left, right: w.right });
-          else { last.left = Math.min(last.left, w.left); last.right = Math.max(last.right, w.right); }
+          if (!last || Math.abs(w.top - last.top) > (lh * scale) / 2) lines.push({ top: w.top, first: w.tail ? null : w, left: w.left, right: w.right });
+          else { last.left = Math.min(last.left, w.left); last.right = Math.max(last.right, w.right); if (!last.first && !w.tail) last.first = w; }
         }
         const dr = dc.getBoundingClientRect();
         const past = (l) => (rtlP ? l.right <= dr.left + 1 : l.left >= dr.right - 1);
@@ -215,7 +215,7 @@ export const MEASURE = function measure(o) {
         const cp = probe();
         dc.appendChild(cp);
         let lp = null;
-        if (lines.length) {
+        if (lines.length && lines[0].first) {
           const w = lines[0].first;
           const rest = w.off > 0 ? w.node.splitText(w.off) : w.node;
           lp = probe();
@@ -281,8 +281,13 @@ function verdicts(f, { plated, isPart, wantNote, rtl, epub }) {
   }
   if (f.dropcap) v['dropcap-float'] = { ok: f.dropcap.float === (rtl ? 'right' : 'left'), why: `float ${f.dropcap.float}, ${f.dropcap.hLines} lines tall` };
   /* BEUK:dropcapheight — the setting's N lines: N lines set beside the cap and its baseline on line N (within 0.15 of
-     a line); a paragraph shorter than N + 1 lines is not judged */
-  if (f.dropcap && f.dropcap.spans != null && DEPTH.n && f.dropcap.lines > DEPTH.n) v['dropcap-lines'] = { ok: f.dropcap.beside === DEPTH.n && Math.abs(f.dropcap.spans - DEPTH.n) <= 0.15, why: `depth ${DEPTH.n}: ${f.dropcap.beside} line(s) beside the cap, its baseline on line ${f.dropcap.spans}` };
+     a line); a paragraph shorter than N + 1 lines is not judged. In the EPUB the reader sets the text in its own faces:
+     Beuk's package carries no library face (epubFonts: uploaded, script and display faces only), so the size, worked
+     out for the theme's faces, cannot put the baseline exactly on line N there. The wrap (N lines beside the cap) is
+     what the CSS holds in any face, so that is what is judged; the baseline is measured and printed. */
+  if (f.dropcap && f.dropcap.spans != null && DEPTH.n && f.dropcap.lines > DEPTH.n) v['dropcap-lines'] = epub
+    ? { ok: f.dropcap.beside === DEPTH.n, why: `depth ${DEPTH.n}: ${f.dropcap.beside} line(s) beside the cap; its baseline on line ${f.dropcap.spans} in the reader's own faces (not judged: the EPUB carries no library face)` }
+    : { ok: f.dropcap.beside === DEPTH.n && Math.abs(f.dropcap.spans - DEPTH.n) <= 0.15, why: `depth ${DEPTH.n}: ${f.dropcap.beside} line(s) beside the cap, its baseline on line ${f.dropcap.spans}` };
   if (f.leadin) v['leadin-smallcaps'] = { ok: /small-caps/.test(f.leadin.caps), why: `font-variant-caps ${f.leadin.caps} ("${f.leadin.text}")` };
   if (f.breaks && f.breaks.n) v['scene-break'] = { ok: f.breaks.alone === 0, why: `${f.breaks.n} break(s), ${f.breaks.alone} alone on a page` };
   if (isPart) v['part-page'] = { ok: !!f.part && f.part.pages.length === 1 && f.pages === 1 && !f.part.titleCut, why: f.part ? `divider on page(s) ${f.part.pages.join('/')}, section ${f.pages} page(s), title cut ${f.part.titleCut}` : 'no divider drawn' };
