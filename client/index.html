@@ -35588,8 +35588,12 @@
       BACK.forEach((b) => { TYPE_TITLES[b.type] = b.label; });
       TYPE_TITLES.prologue = "Prologue"; TYPE_TITLES.epilogue = "Epilogue"; TYPE_TITLES.chapter = "Chapter";
       TYPE_TITLES.foreword = "Foreword"; TYPE_TITLES.preface = "Preface"; TYPE_TITLES.cta = "Call to Action"; TYPE_TITLES.appendix = "Appendix"; TYPE_TITLES.part = "Part";
+      /* BEUK:frontismatter — the frontispiece is a front-matter page a writer can add and choose (V, 2026-12-01). It is
+         not in FRONT (FRONT is also the pages a new book starts with); its name is the import's own ("Frontispiece"), and
+         it stands in the Section type menu where it stands in a book: after the half title, facing the title page. */
+      TYPE_TITLES.frontispiece = "Frontispiece";
       const RETYPE_GROUPS = [
-        { kind: "front", types: FRONT.map((f) => f.type).concat(["foreword", "preface"]) },
+        { kind: "front", types: FRONT.map((f) => f.type).flatMap((ty) => ty === "halftitle" ? [ty, "frontispiece"] : [ty]).concat(["foreword", "preface"]) },
         { kind: "body", types: ["prologue", "chapter", "epigraph", "epilogue", "part"] },
         { kind: "back", types: BACK.map((b) => b.type).concat(["appendix", "cta"]) }
       ];
@@ -35662,15 +35666,17 @@
          generated-page editor where its type is a generated page
          (AUTO_TYPES) and an ordinary text editor otherwise — never
          instruction prose. */
+      /* BEUK:frontismatter — the frontispiece's canonical place: after the half title, facing the title page (the
+         traditional order: half title, frontispiece, title page, copyright). */
       const MATTER_ORDER = {
-        front: { cover: 0, halftitle: 1, titlepage: 2, copyright: 3, dedication: 4, epigraph: 5, foreword: 6, preface: 7, toc: 8 },
+        front: { cover: 0, halftitle: 1, frontispiece: 2, titlepage: 3, copyright: 4, dedication: 5, epigraph: 6, foreword: 7, preface: 8, toc: 9 },
         back: { appendix: 0, acknowledgments: 1, aboutauthor: 2, alsoby: 3, cta: 4, colophon: 5 }
       };
       const MATTER_LIBRARY = [
-        { kind: "front", types: ["halftitle", "titlepage", "copyright", "dedication", "epigraph", "toc", "foreword", "preface"] },
+        { kind: "front", types: ["halftitle", "frontispiece", "titlepage", "copyright", "dedication", "epigraph", "toc", "foreword", "preface"] },
         { kind: "back", types: ["appendix", "acknowledgments", "aboutauthor", "alsoby", "cta", "colophon"] }
       ];
-      const SINGLETON_TYPES = ["halftitle", "titlepage", "copyright", "toc"];
+      const SINGLETON_TYPES = ["halftitle", "frontispiece", "titlepage", "copyright", "toc"]; /* a book has one frontispiece (the import makes at most one) */
       function insertMatter(type) {
         const grp = MATTER_LIBRARY.find((g) => g.types.includes(type));
         if (!grp) return null;
@@ -35698,6 +35704,10 @@
           pos = state.sections.findIndex((x) => x.kind === kind);
           if (pos < 0) pos = kind === "front" ? 0 : state.sections.length;
         } else pos += 1;
+        /* BEUK:frontismatter — "a contents page always closes its tier" held when a page stands after the contents (Beuk's
+           own sample sets its frontispiece there): a new page never lands after the contents, as retypeSection rules. */
+        const tocAt = state.sections.findIndex((x) => x.kind === kind && x.type === "toc");
+        if (type !== "toc" && tocAt >= 0 && pos > tocAt) pos = tocAt;
         state.sections.splice(pos, 0, sec);
         noteBookEdited();
         selectSection(sec.id);
@@ -82530,7 +82540,7 @@
           dropCap: false, smallCaps: false, plateId: "chopimg1", plateAlt: "A plate", backdropId: "chopimg1", backdropStrength: "strong",
           scenes: [{ at: 0, imageId: "chopimg1", name: "Lamp", caption: "The lamp", alt: "A lamp" }] });
         const c3 = mkSection("body", "chapter", "Tide", { number: "3", content: "Charlie text." });
-        const ab = mkSection("back", "about", "About the Author", { content: "Lives by the sea." });
+        const ab = mkSection("back", "aboutauthor", "About the Author", { content: "Lives by the sea." });
         state.sections = state.sections.filter((s) => s.kind === "front").concat([fw, c1, c2, c3], [ab]);
         state.activeId = c2.id;
         renderSidebar(); syncEditor(); updateStats();
