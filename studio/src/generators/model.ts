@@ -5,7 +5,6 @@ import { toDoc } from '../../../src/book/editor/convert.js';
 import { getMetaValue, setMetaValue } from '../../../src/book/editor/model.js';
 import { fragmentText, keyOfId, sectionByKey, sectionMapHasBody } from '../../../src/book/editor/sections.js';
 import {
-  isGeneratedDataEmpty,
   type BookTitleItem,
   type ChapterNameItem,
   type EpigraphItem,
@@ -48,14 +47,12 @@ export function readGenerated(ydoc: Y.Doc): GeneratedBookData {
   return g && typeof g === 'object' ? (structuredClone(g) as GeneratedBookData) : {};
 }
 
+/** Write `generated` back. A list that empties stays, empty, and so does `generated` (review defect 5): deleting the
+ *  container when its last item goes would drop an item another device accepted into it at the same moment (Yjs merges
+ *  writes into one container; a deleted one takes the other device's writes with it). A book that never used the
+ *  Workshop still has no `generated`; serializeBook leaves out a `generated` whose lists are all empty. */
 function writeGenerated(ydoc: Y.Doc, g: GeneratedBookData): void {
-  const out: GeneratedBookData = {};
-  for (const k of ['names', 'titles', 'chapters', 'epigraphs', 'frames', 'prompts', 'imagePrompts'] as const) {
-    const list = g[k];
-    if (list && list.length) (out as Rec)[k] = list;
-  }
-  // an empty `generated` is no `generated`: a book that keeps nothing from the Workshop serializes as before
-  setMetaValue(ydoc, 'generated', isGeneratedDataEmpty(out) ? undefined : out);
+  setMetaValue(ydoc, 'generated', g);
 }
 
 /** Accept a candidate into its list of `book.generated` (by id: accepting it again replaces it). */

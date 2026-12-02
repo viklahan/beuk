@@ -103,5 +103,38 @@ test('epigraph, frame, notebook and titles are in the exported book and survive 
   removeGenerated(ydoc, 'names', name.id);
   const after = exportBook(ydoc) as BookV1;
   assert.equal(after.sections[0]!.epigraph, undefined);
-  assert.equal(after.generated, undefined, 'a book that keeps nothing from the Workshop has no generated value');
+  // the emptied list stays, empty (review defect 5: a deleted container would drop another device's concurrent accept)
+  assert.deepEqual(after.generated?.names, []);
+});
+
+test('a list emptied on one device while another accepts into it: the accept survives the merge', () => {
+  const name = one<NameItem>({ kind: 'names', count: 1, language: 'en', nameKind: 'person', seed: 'race-a' });
+  const other = one<NameItem>({ kind: 'names', count: 1, language: 'en', nameKind: 'place', seed: 'race-b' });
+  const title = one<BookTitleItem>({ kind: 'titles', count: 1, language: 'en', titleStyle: 'literary', seed: 'race-t' });
+  // both devices start from the same book, holding one accepted name
+  const { ydoc: a } = importBook(baseBook());
+  acceptGenerated(a, 'names', name);
+  const b = new Y.Doc();
+  Y.applyUpdate(b, Y.encodeStateAsUpdate(a));
+  // offline at the same time: A removes the only name (the list empties); B accepts another name and a title
+  removeGenerated(a, 'names', name.id);
+  acceptGenerated(b, 'names', other);
+  acceptGenerated(b, 'titles', title);
+  Y.applyUpdate(a, Y.encodeStateAsUpdate(b));
+  Y.applyUpdate(b, Y.encodeStateAsUpdate(a));
+  for (const d of [a, b]) {
+    const g = readGenerated(d);
+    assert.deepEqual(g.names?.map((n) => n.id), [other.id]);
+    assert.deepEqual(g.titles?.map((t) => t.id), [title.id]);
+  }
+  // and the other way round: A empties names while B accepts into titles, a list A never touched
+  const { ydoc: c } = importBook(baseBook());
+  acceptGenerated(c, 'names', name);
+  const d = new Y.Doc();
+  Y.applyUpdate(d, Y.encodeStateAsUpdate(c));
+  removeGenerated(c, 'names', name.id);
+  acceptGenerated(d, 'titles', title);
+  Y.applyUpdate(c, Y.encodeStateAsUpdate(d));
+  Y.applyUpdate(d, Y.encodeStateAsUpdate(c));
+  for (const x of [c, d]) assert.deepEqual(readGenerated(x).titles?.map((t) => t.id), [title.id]);
 });
