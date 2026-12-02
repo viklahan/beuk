@@ -9082,6 +9082,28 @@
       };
       Object.keys(INDENTRULER_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], INDENTRULER_STRINGS[code]); });
       /* ==== /BEUK:indentruler ==== */
+      /* ==== BEUK:rulerundo strings ==== — the toast after the indent ruler moves the book's first-line indent
+         (studio/src/editor/IndentRuler.tsx; its Undo button is chop.undo). V 2026-12-02 on invitee feedback: a drag
+         moves every paragraph and Ctrl+Z does not take it back. English and the 12 packs beside it here; Hindi and
+         Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off:
+         docs/strings-pending-signoff.md, section 33. */
+      const RULERUNDO_STRINGS = {
+        "en": { "rulerUndo.changed": "First-line indent {from} → {to}, for every paragraph in the book" },
+        "es": { "rulerUndo.changed": "Sangría de primera línea {from} → {to}, en todos los párrafos del libro" },
+        "fr": { "rulerUndo.changed": "Renfoncement de première ligne {from} → {to}, pour tous les paragraphes du livre" },
+        "de": { "rulerUndo.changed": "Erstzeileneinzug {from} → {to}, für jeden Absatz im Buch" },
+        "it": { "rulerUndo.changed": "Rientro della prima riga {from} → {to}, per tutti i paragrafi del libro" },
+        "pt": { "rulerUndo.changed": "Avanço da primeira linha {from} → {to}, em todos os parágrafos do livro" },
+        "nl": { "rulerUndo.changed": "Inspringing eerste regel {from} → {to}, voor elke alinea in het boek" },
+        "pl": { "rulerUndo.changed": "Wcięcie pierwszego wiersza {from} → {to}, w każdym akapicie książki" },
+        "ru": { "rulerUndo.changed": "Красная строка {from} → {to} — во всех абзацах книги" },
+        "tr": { "rulerUndo.changed": "İlk satır girintisi {from} → {to}, kitaptaki her paragrafta" },
+        "ar": { "rulerUndo.changed": "المسافة البادئة للسطر الأول {from} ← {to}، في كل فقرات الكتاب" },
+        "ja": { "rulerUndo.changed": "初行インデント {from} → {to}（本のすべての段落）" },
+        "zh-Hans": { "rulerUndo.changed": "首行缩进 {from} → {to}（书中每个段落）" }
+      };
+      Object.keys(RULERUNDO_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], RULERUNDO_STRINGS[code]); });
+      /* ==== /BEUK:rulerundo ==== */
       /* ==== BEUK:customtrim strings ==== — the writer's own trim size (the entry under the trim grid) and the page
          rulers on the Print Interior View (2026-11-30). English and the 12 packs beside it here; Hindi and Marathi in
          BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,
@@ -93856,6 +93878,7 @@
         "indentRuler.marker": "पहली लाइन का इंडेंट: {v}",
         "indentRuler.hint": "खींचें, या तीर वाली कुंजियाँ इस्तेमाल करें: किताब का हर पैराग्राफ़ इसके साथ बदलता है।",
         "indentRuler.blockNote": "यह किताब अपने पैराग्राफ़ों को इंडेंट करने की बजाय उनके बीच जगह छोड़ती है। इंडेंट करने के लिए {tab} → {section} में “{indent}” चुनें।",
+        "rulerUndo.changed": "पहली लाइन का इंडेंट {from} → {to}, किताब के हर पैराग्राफ़ में", /* BEUK:rulerundo (section 33 of docs/strings-pending-signoff.md, UNSIGNED draft) */
         "trim.customH": "आपका अपना साइज़",
         "trim.width": "चौड़ाई",
         "trim.height": "ऊँचाई",
@@ -97534,6 +97557,7 @@
         "indentRuler.marker": "पहिल्या ओळीचा समास: {v}",
         "indentRuler.hint": "ओढा, किंवा बाणांच्या कळा वापरा: पुस्तकातील प्रत्येक परिच्छेद त्याप्रमाणे बदलतो.",
         "indentRuler.blockNote": "हे पुस्तक परिच्छेदांना समास देण्याऐवजी त्यांच्यामध्ये मोकळी जागा ठेवते. समास देण्यासाठी {tab} → {section} मध्ये “{indent}” निवडा.",
+        "rulerUndo.changed": "पहिल्या ओळीचा समास {from} → {to}, पुस्तकातील प्रत्येक परिच्छेदात", /* BEUK:rulerundo (section 33 of docs/strings-pending-signoff.md, UNSIGNED draft) */
         "trim.customH": "तुमचा स्वतःचा आकार",
         "trim.width": "रुंदी",
         "trim.height": "उंची",
