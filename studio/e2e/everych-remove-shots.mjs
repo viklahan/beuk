@@ -97,6 +97,9 @@ try {
       if (width !== 1280) {
         await page.setViewportSize({ width, height: 844 });
         await page.waitForTimeout(300);
+        // at a phone's width the panes are tabs (#mobileTabs): the chapter's settings are under Write
+        await page.click('#mobileTabs button[data-mpane="center"]:not([data-mstyle])');
+        await page.waitForTimeout(300);
       }
       const tag = `${theme}-${width}`;
       const use = theme === 'paper' && width === 1280; // the one run that also uses it
