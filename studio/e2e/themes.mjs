@@ -353,8 +353,8 @@ export async function themesAudit({ browser, origin, out, check = () => {}, note
           const s = book.sections.find((x) => x.id === id);
           if (!s) return;
           if (s.type === 'part') {
-            const a = pg('ta-part-ps-' + k), z = pg('ta-partend-ps-' + k), nextOpen = secIds.slice(k + 1).map((_, j) => pg('ta-open-ps-' + (k + 1 + j)) ?? pg('ta-plate-ps-' + (k + 1 + j))).find((x) => x != null);
-            put(th, 'print-pdf', 'part-page', a != null && a === z && (nextOpen == null || nextOpen > a), `part "${s.title}": divider from PDF page ${a == null ? '?' : a + 1} to ${z == null ? '?' : z + 1}; the next section from page ${nextOpen == null ? '?' : nextOpen + 1}`);
+            const a = pg('ta-part-ps-' + k), z = pg('ta-partend-ps-' + k), nextOpen = secIds.slice(k + 1).map((_, j) => pg('ta-plate-ps-' + (k + 1 + j)) ?? pg('ta-open-ps-' + (k + 1 + j))).find((x) => x != null);
+            put(th, 'print-pdf', 'part-page', a != null && a === z && (nextOpen == null || nextOpen > a), `part "${s.title}": divider from PDF page ${a == null ? '?' : a + 1} to ${z == null ? '?' : z + 1}; the next plated section from page ${nextOpen == null ? '?' : nextOpen + 1}`);
             return;
           }
           if (!plated.has(id)) return;
