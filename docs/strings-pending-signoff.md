@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 32 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 33 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 32 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 33 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -16130,3 +16130,37 @@ sign-off of sections 14 to 24. The section number may change when another branch
 - **mr** मराठी: `दुरावलेल्या दोन भावंडांना किनाऱ्यावरचे डबघाईला आलेले पुस्तकांचे दुकान वारशाने मिळते`
 - **ja** 日本語: `疎遠だったきょうだいが、傾きかけた海辺の書店を相続する`
 - **zh-Hans** 简体中文: `一对疏远的兄妹继承了一家经营困难的海边书店`
+
+## 33. The indent ruler's Undo (1 key, 2026-12-02)
+
+V on invitee feedback (2026-12-02): "there should be a way to go back in case the paragraphs are accidentally moved".
+A move of the indent ruler sets the book's first-line indent, so every paragraph in the book moves, and V confirmed in
+the browser that Ctrl+Z does not take it back (the editor's undo holds the chapter's text, not the book's style). Each
+move the ruler writes now shows a toast that says what changed, book-wide, with an Undo button (`chop.undo`, already
+signed off); after an Undo the toast is `chop.undone`, also already signed off. A run of moves is one toast from where
+the run began. The one new key is in `client/index.html` `UI_STRINGS`: the `BEUK:rulerundo strings` block
+(`RULERUNDO_STRINGS`, English and the 12 packs beside it, after the `BEUK:indentruler` strings block) and, for Hindi and
+Marathi, the `BEUK:ui-hi-mr` block, after `indentRuler.blockNote`. **UNSIGNED. English is Claude's, for V to confirm in
+the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker.**
+No translation service or API was called. Each draft reuses the words its pack already has for "first-line indent"
+(`indentRuler.marker`) and for "every paragraph in the book" (`indentRuler.hint`), both signed off (section 18).
+Arabic's arrow is ← so it points from the old depth to the new one in right-to-left text. Numbered 33: sections 1 to
+32 are taken.
+
+### `rulerUndo.changed`
+
+- **en** (source, Claude's): First-line indent {from} → {to}, for every paragraph in the book
+- **es** Español: `Sangría de primera línea {from} → {to}, en todos los párrafos del libro`
+- **fr** Français: `Renfoncement de première ligne {from} → {to}, pour tous les paragraphes du livre`
+- **de** Deutsch: `Erstzeileneinzug {from} → {to}, für jeden Absatz im Buch`
+- **it** Italiano: `Rientro della prima riga {from} → {to}, per tutti i paragrafi del libro`
+- **pt** Português: `Avanço da primeira linha {from} → {to}, em todos os parágrafos do livro`
+- **nl** Nederlands: `Inspringing eerste regel {from} → {to}, voor elke alinea in het boek`
+- **pl** Polski: `Wcięcie pierwszego wiersza {from} → {to}, w każdym akapicie książki`
+- **ru** Русский: `Красная строка {from} → {to} — во всех абзацах книги`
+- **tr** Türkçe: `İlk satır girintisi {from} → {to}, kitaptaki her paragrafta`
+- **ar** العربية: `المسافة البادئة للسطر الأول {from} ← {to}، في كل فقرات الكتاب`
+- **hi** हिन्दी: `पहली लाइन का इंडेंट {from} → {to}, किताब के हर पैराग्राफ़ में`
+- **mr** मराठी: `पहिल्या ओळीचा समास {from} → {to}, पुस्तकातील प्रत्येक परिच्छेदात`
+- **ja** 日本語: `初行インデント {from} → {to}（本のすべての段落）`
+- **zh-Hans** 简体中文: `首行缩进 {from} → {to}（书中每个段落）`
