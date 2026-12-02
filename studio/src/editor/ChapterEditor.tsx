@@ -201,7 +201,7 @@ function useBookPictures(ydoc: Y.Doc | null, t: ReturnType<typeof useLocale>['t'
 
 /** BEUK:frontishidden — above a frontispiece's editor, while its text holds words the frontispiece does not draw (it
  *  draws only its picture): how many, and that they stay in the book. Re-read 200 ms after the text changes, and when
- *  the section's type does; nothing is written. */
+ *  the section's own keys do (its type); nothing is written. */
 function FrontisNote({ ydoc, fragment, sectionMap }: { ydoc: Y.Doc; fragment: Y.XmlFragment; sectionMap: Y.Map<unknown> }) {
   const { t, lang } = useLocale();
   const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
@@ -226,15 +226,13 @@ function FrontisNote({ ydoc, fragment, sectionMap }: { ydoc: Y.Doc; fragment: Y.
       if (timer) clearTimeout(timer);
       timer = setTimeout(read, 200);
     };
-    const onType = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has(escKey('type'))) read();
-    };
+    // any change to the section's own keys (its type among them) re-reads: cheap, and no keysChanged walk (model-door G4)
     fragment.observeDeep(later);
-    sectionMap.observe(onType);
+    sectionMap.observe(read);
     return () => {
       if (timer) clearTimeout(timer);
       fragment.unobserveDeep(later);
-      sectionMap.unobserve(onType);
+      sectionMap.unobserve(read);
     };
   }, [c, ydoc, fragment, sectionMap]);
   if (!n) return null;
