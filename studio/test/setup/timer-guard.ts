@@ -11,7 +11,7 @@ import { afterAll } from 'vitest';
    is noted until it fires, is cleared, or settles. When the file's last test has run (test/setup/guard-runner.ts calls
    drain() right after the test body, before the file's afterEach has taken the page down, so what fires still finds
    its page) we wait for the notes to empty: a condition, not a sleep, so a file that left nothing pending pays
-   nothing. Whatever is still pending at the cap fails that test, naming where it was scheduled. The leak is
+   nothing. Whatever short call (see SHORT_MS) is still pending at the cap fails that test, naming where it was scheduled. The leak is
    surfaced, never swallowed. afterAll drains again, for what the afterEach hooks themselves schedule (an editor
    blurring as it unmounts). Test side only: the product is not touched.
 
@@ -33,6 +33,7 @@ const pending = new Map<unknown, Note>();
 type Fn = (...a: unknown[]) => unknown;
 const g = globalThis as unknown as Record<string, unknown>;
 const realSet = globalThis.setTimeout as unknown as Fn;
+const realClear = globalThis.clearTimeout as unknown as Fn;
 
 function wrapSchedule(name: string, kind: string, delayed: boolean): Fn | null {
   const real = g[name] as Fn | undefined;
@@ -115,19 +116,54 @@ const origin = (n: Note) =>
     .join(' <- ');
 const label = (n: Note) => `${n.delay ? n.delay + ' ms ' : ''}${n.kind}`;
 
-/** Wait for the noted calls to land; fail, naming their origin, if any is left at the cap. */
-async function drain(): Promise<void> {
-  if (!pending.size) return;
-  const t0 = Date.now();
-  const seen = [...pending.values()].map((n) => `${label(n)} ${origin(n).split(' <- ')[0]}`);
-  while (pending.size && Date.now() - t0 < CAP_MS) await new Promise<void>((r) => realSet(r, 5));
-  if (pending.size) {
-    const left = [...pending.values()].map((n) => `  ${label(n)}, made ${Date.now() - n.at} ms ago: ${origin(n)}`);
-    pending.clear();
-    throw new Error(`timer-guard: ${left.length} call(s) from the page's code still pending ${CAP_MS} ms after the last test; they would land on a torn-down page.\n${left.join('\n')}`);
+/* What is waited for: whatever lands soon (a focus, a blur check, an announcement, a re-layout, an animation frame, a
+   fetch in flight). Timers longer than this are the page's debounces and expiries (an autosave 3 s out, a toast 10 s
+   out, a revoked download URL 4 s out): waiting for them would cost seconds per file, and the page is going away, so
+   they are cleared instead, one `[timer-guard] cleared ...` line each. */
+const SHORT_MS = 1_000;
+const isShort = (n: Note) => n.delay <= SHORT_MS;
+const shortPending = () => [...pending.values()].filter(isShort);
+/** "3 x 4000 ms timer at downloadText (...)": the same origin counted once. */
+const tally = (ns: Note[]) => {
+  const m = new Map<string, number>();
+  for (const n of ns) {
+    const k = `${label(n)} ${origin(n).split(' <- ')[0]}`;
+    m.set(k, (m.get(k) ?? 0) + 1);
   }
-  process.stderr.write(`[timer-guard] waited ${Date.now() - t0} ms for ${seen.length} pending call(s) the last test left: ${seen.join('; ')}
-`);
+  return [...m].map(([k, c]) => (c > 1 ? `${c} x ${k}` : k));
+};
+/** The page is going away: what is still scheduled for later never fires. */
+function clearLong(): void {
+  const long: Note[] = [];
+  for (const [id, n] of [...pending]) {
+    if (isShort(n)) continue;
+    realClear.call(globalThis, id);
+    pending.delete(id);
+    long.push(n);
+  }
+  const seen = new Map<string, number>();
+  for (const n of long) {
+    const k = `${n.delay} ms ${n.kind} from ${origin(n).split(' <- ')[0]}`;
+    seen.set(k, (seen.get(k) ?? 0) + 1);
+  }
+  for (const [k, c] of seen) process.stderr.write(`[timer-guard] cleared ${c > 1 ? c + ' x ' : ''}${k}\n`);
+}
+
+/** Wait for the short calls to land; fail, naming their origin, if any is left at the cap; then clear the long timers.
+ *  The cap counts the waits themselves (5 ms of real time each), not Date.now(): a test that left fake timers
+ *  installed freezes the clock. */
+async function drain(): Promise<void> {
+  const first = shortPending();
+  const t0 = Date.now();
+  for (let i = 0; i < CAP_MS / 5 && shortPending().length; i++) await new Promise<void>((r) => realSet(r, 5));
+  const left = shortPending();
+  if (left.length) {
+    const lines = left.map((n) => `  ${label(n)}, made ${Date.now() - n.at} ms ago: ${origin(n)}`);
+    pending.clear();
+    throw new Error(`timer-guard: ${left.length} call(s) from the page's code still pending ${CAP_MS} ms after the last test; they would land on a torn-down page.\n${lines.join('\n')}`);
+  }
+  if (first.length) process.stderr.write(`[timer-guard] waited ${Date.now() - t0} ms for ${first.length} pending call(s) the last test left: ${tally(first).join('; ')}\n`);
+  clearLong();
 }
 (globalThis as Record<symbol, unknown>)[Symbol.for('beuk.timerGuard')] = { drain };
 afterAll(drain);
