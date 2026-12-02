@@ -1949,6 +1949,16 @@ async function openInNext(page, file) {
   if (await page.$('#btnOpenBackup')) return openBackup(page, file);
   const title = JSON.parse(readFileSync(file, 'utf8')).book.meta.title;
   await dropBackup(page, file);
+  // The confirm pressed is not the book open: the studio reads the backup into the device after it and says "Backup
+  // opened — “<title>”" once the book is on the desk. The title alone cannot tell: two books with one title
+  // (real/lantern-coast-book-one, then real/lantern-coast-print) passed titleIs at once, and Insights opened on the
+  // book still on the desk (insights' red on CI: 7,138 words against 24,825). So wait for this drop's toast, a toast
+  // that came after the drop and names the book: every interface language's string carries the title.
+  await page.waitForFunction(
+    (t) => [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((x) => (x.textContent || '').includes(t)),
+    title,
+    { timeout: 60_000 },
+  );
   await titleIs(page, title);
 }
 
