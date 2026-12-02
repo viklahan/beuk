@@ -40,6 +40,10 @@
       with an older-build tab answering on the book's channel shows the busy notice, and Try again opens the book once
       that tab is gone; two tabs change the title and the print trim at once, and each adds a note, and both tabs
       export all four; the opening time (open-time.mjs) printed.
+   themes (E2E_ONLY=themes, e2e/themes.mjs): every theme in the Style tab's gallery applied by its card, the sample
+      measured on every surface (the preview, the book viewer's e-reader and print pages, the print PDF, the generic and
+      KDP EPUBs, an Arabic copy, 390 px) against the layout invariants: the plate on its own page, the opening, the drop
+      cap float, the lead-in, scene breaks, the Part page, nothing clipped, no sideways scroll, right to left, margin notes.
    CSP: zero securitypolicyviolation events and no page errors throughout.
    Across both pages (E2E_ONLY=across, acrossChecks): the Fit choice in the chapter settings, the print preview's two
    halves meeting at the gutter (measured by pixel, bleed off and on, left to right and right to left), the EPUB's
@@ -58,6 +62,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { ONE, startServer } from './serve.mjs';
 import { covenantDumas } from './covenant-fixture.mjs';
 import { dumasOf, openTime, openTimeLine } from './open-time.mjs';
+import { themesAudit } from './themes.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(STUDIO, '..');
@@ -11999,6 +12004,8 @@ try {
   if (run('coverpan')) await coverpanChecks(srv.origin);
   if (run('latency')) lat = await latency(srv.origin);
   if (run('screenshots')) await screenshots(srv.origin);
+  // every Typography Studio theme over the layout invariants (e2e/themes.mjs; the matrix and screenshots in OUT/themes)
+  if (run('themes')) await themesAudit({ browser, origin: srv.origin, out: path.join(OUT, 'themes'), check, note, quick: true });
 } catch (e) {
   check(false, `the run threw: ${e && e.stack ? e.stack : e}`);
 } finally {
