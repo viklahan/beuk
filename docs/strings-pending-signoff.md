@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 30 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 31 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 30 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 31 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-01 (a frontispiece shows only its picture: the retype asks and the editor says so, 5 keys, section 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -12568,3 +12568,114 @@ a capital first letter as the pack's other type names have. Numbered 30: section
 - **mr** मराठी: `मुखचित्र`
 - **ja** 日本語: `口絵`
 - **zh-Hans** 简体中文: `卷首插图`
+
+## 31. A frontispiece shows only its picture: the retype asks, the editor says so (5 keys, 2026-12-01)
+
+Controller review of #127 (2026-12-01). A frontispiece draws only its picture (1.0's `frontBackHtml`: the first picture
+marker in its text, with that marker's caption). Retyping a section that has words into a frontispiece made those words
+silently vanish from the EPUB and print, though they stay in the book. Now the retype asks first, with Cancel as the
+default (`studio/src/structure/StructureUi.tsx` `SecTypeControl`), and a frontispiece whose text holds words it does not
+draw says so in a quiet line above its editor (`studio/src/editor/ChapterEditor.tsx` `FrontisNote`). Both use the same
+words, `frontis.hidden` and its `Plural` twin. The keys are in `client/index.html` `UI_STRINGS`: the
+`BEUK:frontishidden strings` block (`FRONTISHIDDEN_STRINGS`, English and the 12 packs beside it, after the
+`BEUK:frontisname strings` block) and, for Hindi and Marathi, the `BEUK:ui-hi-mr` block, after `import.type.frontispiece`.
+**UNSIGNED. The English of `frontis.hidden` is the controller's wording; the rest of the English is Claude's, for V to
+confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native
+speaker.** No translation service or API was called. Numbered 31: sections 1 to 30 are taken.
+
+- `frontis.hidden` / `frontis.hiddenPlural` take `{n}` (the number, formatted) and are chosen by the count, as
+  `editor.countSection` is. Polish, Russian and Arabic have more plural forms than one twin can hold, so their twin puts
+  the number in brackets after a colon, which fits every count. Turkish, Japanese and Chinese do not inflect after a
+  number, so their two strings match.
+- `frontis.cancel` is each pack's existing word for Cancel (the same as `imglib.cancel`).
+- Each language's word for the frontispiece is its `import.type.frontispiece` draft (section 30).
+
+### `frontis.retypeTitle`
+
+- **en** (source): Make this section a frontispiece?
+- **es** Español: `¿Convertir esta sección en frontispicio?`
+- **fr** Français: `Faire de cette section un frontispice ?`
+- **de** Deutsch: `Diesen Abschnitt zum Frontispiz machen?`
+- **it** Italiano: `Trasformare questa sezione in antiporta?`
+- **pt** Português: `Transformar esta secção num frontispício?`
+- **nl** Nederlands: `Dit deel een frontispice maken?`
+- **pl** Polski: `Zmienić tę sekcję we frontyspis?`
+- **ru** Русский: `Сделать этот раздел фронтисписом?`
+- **tr** Türkçe: `Bu bölüm ön resim yapılsın mı?`
+- **ar** العربية: `هل تجعل هذا القسم صورة الواجهة؟`
+- **hi** हिन्दी: `इस सेक्शन को मुख-चित्र बनाएँ?`
+- **mr** मराठी: `हा विभाग मुखचित्र करायचा?`
+- **ja** 日本語: `このセクションを口絵にしますか？`
+- **zh-Hans** 简体中文: `把这一部分设为卷首插图？`
+
+### `frontis.hidden`
+
+- **en** (source): A frontispiece shows only its picture. This section's {n} word stays in your book but won't appear in the EPUB or print until you change its type back.
+- **es** Español: `Un frontispicio muestra solo su imagen. La {n} palabra de esta sección sigue en tu libro, pero no aparecerá en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.`
+- **fr** Français: `Un frontispice n’affiche que son image. Le {n} mot de cette section reste dans votre livre, mais n’apparaîtra ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.`
+- **de** Deutsch: `Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wort; es bleibt in Ihrem Buch, erscheint aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.`
+- **it** Italiano: `Un'antiporta mostra solo la sua immagine. La {n} parola di questa sezione resta nel libro, ma non comparirà né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.`
+- **pt** Português: `Um frontispício mostra apenas a sua imagem. A {n} palavra desta secção continua no seu livro, mas não aparecerá no EPUB nem na impressão até voltar a mudar o tipo.`
+- **nl** Nederlands: `Een frontispice toont alleen de afbeelding. Het {n} woord van dit deel blijft in uw boek, maar verschijnt niet in de EPUB of de druk tot u het type terugzet.`
+- **pl** Polski: `Frontyspis pokazuje tylko swój obraz. {n} słowo tej sekcji zostaje w książce, ale nie pojawi się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.`
+- **ru** Русский: `Фронтиспис показывает только своё изображение. {n} слово этого раздела остаётся в книге, но не появится ни в EPUB, ни в печати, пока вы не вернёте прежний тип.`
+- **tr** Türkçe: `Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.`
+- **ar** العربية: `تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.`
+- **hi** हिन्दी: `मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन का {n} शब्द आपकी किताब में रहेगा, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वह EPUB या प्रिंट में नहीं दिखेगा।`
+- **mr** मराठी: `मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत तो EPUB किंवा प्रिंटमध्ये दिसणार नाही.`
+- **ja** 日本語: `口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。`
+- **zh-Hans** 简体中文: `卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。`
+
+### `frontis.hiddenPlural`
+
+- **en** (source): A frontispiece shows only its picture. This section's {n} words stay in your book but won't appear in the EPUB or print until you change its type back.
+- **es** Español: `Un frontispicio muestra solo su imagen. Las {n} palabras de esta sección siguen en tu libro, pero no aparecerán en el EPUB ni en la impresión hasta que vuelvas a cambiar su tipo.`
+- **fr** Français: `Un frontispice n’affiche que son image. Les {n} mots de cette section restent dans votre livre, mais n’apparaîtront ni dans l’EPUB ni à l’impression tant que vous n’aurez pas rétabli son type.`
+- **de** Deutsch: `Ein Frontispiz zeigt nur sein Bild. Dieser Abschnitt hat {n} Wörter; sie bleiben in Ihrem Buch, erscheinen aber weder im EPUB noch im Druck, bis Sie den Typ zurückändern.`
+- **it** Italiano: `Un'antiporta mostra solo la sua immagine. Le {n} parole di questa sezione restano nel libro, ma non compariranno né nell'EPUB né nella stampa finché non ne cambi di nuovo il tipo.`
+- **pt** Português: `Um frontispício mostra apenas a sua imagem. As {n} palavras desta secção continuam no seu livro, mas não aparecerão no EPUB nem na impressão até voltar a mudar o tipo.`
+- **nl** Nederlands: `Een frontispice toont alleen de afbeelding. De {n} woorden van dit deel blijven in uw boek, maar verschijnen niet in de EPUB of de druk tot u het type terugzet.`
+- **pl** Polski: `Frontyspis pokazuje tylko swój obraz. Słowa tej sekcji (liczba: {n}) zostają w książce, ale nie pojawią się w EPUB ani w druku, dopóki nie zmienisz z powrotem jej typu.`
+- **ru** Русский: `Фронтиспис показывает только своё изображение. Слова этого раздела (всего: {n}) остаются в книге, но не появятся ни в EPUB, ни в печати, пока вы не вернёте прежний тип.`
+- **tr** Türkçe: `Ön resim yalnızca resmini gösterir. Bu bölümün {n} kelimesi kitabınızda kalır, ancak türünü geri değiştirene kadar EPUB'da ve baskıda görünmez.`
+- **ar** العربية: `تعرض صورة الواجهة صورتها فقط. تبقى كلمات هذا القسم (عددها: {n}) في كتابك، لكنها لن تظهر في EPUB ولا في الطباعة حتى تعيد نوعه كما كان.`
+- **hi** हिन्दी: `मुख-चित्र में सिर्फ़ उसकी तस्वीर दिखती है। इस सेक्शन के {n} शब्द आपकी किताब में रहेंगे, लेकिन जब तक आप इसका प्रकार वापस नहीं बदलते, वे EPUB या प्रिंट में नहीं दिखेंगे।`
+- **mr** मराठी: `मुखचित्रात फक्त त्याचे चित्र दिसते. या विभागातील {n} शब्द तुमच्या पुस्तकात राहतील, पण तुम्ही त्याचा प्रकार परत बदलेपर्यंत ते EPUB किंवा प्रिंटमध्ये दिसणार नाहीत.`
+- **ja** 日本語: `口絵には絵だけが表示されます。このセクションの {n} 語は本の中に残りますが、種類を元に戻すまで EPUB にも印刷にも表示されません。`
+- **zh-Hans** 简体中文: `卷首插图只显示它的图片。本节的 {n} 个词仍保留在你的书中，但在你把类型改回去之前，不会出现在 EPUB 或印刷版中。`
+
+### `frontis.retypeYes`
+
+- **en** (source): Make it a frontispiece
+- **es** Español: `Convertir en frontispicio`
+- **fr** Français: `En faire un frontispice`
+- **de** Deutsch: `Zum Frontispiz machen`
+- **it** Italiano: `Trasforma in antiporta`
+- **pt** Português: `Transformar em frontispício`
+- **nl** Nederlands: `Maak er een frontispice van`
+- **pl** Polski: `Zmień we frontyspis`
+- **ru** Русский: `Сделать фронтисписом`
+- **tr** Türkçe: `Ön resim yap`
+- **ar** العربية: `اجعله صورة الواجهة`
+- **hi** हिन्दी: `मुख-चित्र बनाएँ`
+- **mr** मराठी: `मुखचित्र करा`
+- **ja** 日本語: `口絵にする`
+- **zh-Hans** 简体中文: `设为卷首插图`
+
+### `frontis.cancel`
+
+- **en** (source): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `Vazgeç`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`

@@ -49,7 +49,7 @@ function fixture() {
     scenes: [{ at: 0, imageId: 'chopimg1', name: 'Lamp', caption: 'The lamp', alt: 'A lamp' }],
   });
   const c3 = mk('body', 'chapter', 'Tide', { number: '3', content: 'Charlie text.' });
-  const ab = mk('back', 'about', 'About the Author', { content: 'Lives by the sea.' });
+  const ab = mk('back', 'aboutauthor', 'About the Author', { content: 'Lives by the sea.' });
   book.sections = book.sections.filter((s) => s.kind === 'front').concat([fw, c1, c2, c3], [ab]);
   book.activeId = c2.id;
   const ydoc = new Y.Doc();

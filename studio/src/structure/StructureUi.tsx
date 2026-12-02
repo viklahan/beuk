@@ -7,6 +7,9 @@ import { closureIfLoaded, loadClosure, type Closure } from '../closure/index';
 import { settleActiveEditor } from '../editor/active';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
+import { useConfirm } from '../shell/Dialog';
+import { fmtNum } from '../history/HistoryDialog';
+import { bookLang, frontisHiddenWords, sectionTextOf } from './frontisNotice';
 import { useToast } from '../shell/Toasts';
 import {
   addChapter, addPart, iconOf, idAt, indexOfId, insertMatter, moveStep, moveTo, retype, toggleIncluded,
@@ -207,8 +210,9 @@ export function useStructure(): StructureUi {
 
 /** 1.0's #secSettings: the open section's type (renderSecTypeControl; the change runs retypeSection). */
 export function SecTypeControl({ section }: { section: Y.Map<unknown> }) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const bk = useBook();
+  const confirm = useConfirm();
   const c = useClosureReady();
   const [, bump] = useState(0);
   // the select shows the section's type as it stands (a remote retype re-draws it)
@@ -235,12 +239,24 @@ export function SecTypeControl({ section }: { section: Y.Map<unknown> }) {
           id="secTypeSel"
           aria-label={t('editor.sectionType')}
           value={want}
-          onChange={(e) => {
+          onChange={async (e) => {
             const value = e.target.value;
             const ydoc = bk.book?.ydoc;
             const id = section.get('id');
             if (!ydoc || typeof id !== 'string') return;
             settleActiveEditor();
+            // BEUK:frontishidden — a frontispiece draws only its picture: words it would not draw are asked about first
+            if (value.endsWith(':frontispiece') && type !== 'frontispiece') {
+              const text = sectionTextOf(ydoc, section);
+              const n = text === null ? 0 : frontisHiddenWords(c, text, bookLang(ydoc));
+              if (n > 0) {
+                const ok = await confirm({ title: t('frontis.retypeTitle'), body: t('frontis.hidden', { n: fmtNum(n, lang), count: n }), yes: t('frontis.retypeYes'), no: t('frontis.cancel'), defaultNo: true });
+                if (ok !== true) {
+                  bump((k) => k + 1); // the select shows the type the section keeps
+                  return;
+                }
+              }
+            }
             const r = retype(c, ydoc, id, value); // the section's id read now: wherever it stands at the change
             if (r.wrote) bk.select(indexOfId(ydoc, id));
           }}
