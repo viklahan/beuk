@@ -34,11 +34,10 @@ import { extractNameParts, generateDeterministic, type NameExclusionSet } from '
 import { ERA_PRESETS, detectEraProfile } from '../generators/eras.js';
 import { formatFrameAsContainer } from '../generators/frames';
 import { RenameDialog, type Character } from './RenameDialog';
+import { TakeBackDialog, type TakeBackAsk } from './TakeBackDialog';
+import { applyBookTitleRecorded, applyChapterTitleRecorded, insertRecorded, insertStatuses, titleStatuses } from '../generators/placements';
 import {
   acceptGenerated,
-  appendToSection,
-  applyBookTitle,
-  applyChapterTitle,
   readGenerated,
   removeGenerated,
   saveToNotebook,
@@ -164,14 +163,13 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     if (!c && shown) void loadClosure().then(setC).catch(() => undefined);
   }, [c, shown]);
 
-  // the book as it stands: re-read on every change of the book's values and sections while the panel is shown
+  // the book as it stands: re-read on every change of the book's values, its sections and their text while the panel
+  // is shown (a saved card offers "Remove from…" only while the chapter's text still holds what was inserted; the
+  // chapter's own editor is not on screen beside the panel, so its typing does not reach here)
   const [rev, setRev] = useState(0);
   useEffect(() => {
     if (!ydoc || !shown) return;
-    // the spine only ('' : the book's values and its sections' fields); a chapter's typing is its own body doc
-    return watchBook(ydoc, (docKey) => {
-      if (docKey === '') setRev((n) => n + 1);
-    });
+    return watchBook(ydoc, () => setRev((n) => n + 1));
   }, [ydoc, shown]);
   const activeId = ydoc ? idAt(ydoc, bk.active) : null;
   const view = useMemo(() => (ydoc && shown ? readView(ydoc, activeId) : null), [ydoc, shown, activeId, rev]);
@@ -198,6 +196,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [renameTo, setRenameTo] = useState<string | null>(null);
+  const [takeBack, setTakeBack] = useState<TakeBackAsk | null>(null);
 
   if (!ydoc || !view || !c) return null;
   const packs = (c.api as unknown as { LANG_PACKS: Record<string, { native?: string; dq?: [string, string] }> }).LANG_PACKS;
@@ -499,6 +498,57 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     }
   };
   const needsChapter = active ? undefined : t('ws.noActiveSection');
+  /* The way back (generators/placements.ts): what this saved item wrote into the book, as the book holds it now.
+     An insert still there exactly once: a "Remove from…" button per chapter; changed, there more than once, or its
+     text not arrived in this tab: one line that says so, and nothing destructive; its chapter gone: nothing. An
+     applied title the book still reads: a "Restore previous…" button. An item saved before this has no record and
+     shows nothing. */
+  const chapterName = (title: string) => (title.trim() ? title.trim() : t('side.untitled'));
+  const placed = (item: GeneratedItem): { lines: ReactNode; buttons: ReactNode } => {
+    const list = LIST_OF[sub];
+    if (list === 'frames' || list === 'imagePrompts') {
+      const st = insertStatuses(ydoc, item as { id: string; placements?: never });
+      const lines = st.map((s, i) =>
+        s.state === 'changed' || s.state === 'many' || s.state === 'notArrived' ? (
+          <p key={'l' + i} className="ws-meta ws-placed" data-state={s.state}>
+            {t(s.state === 'changed' ? 'wsremove.changed' : s.state === 'many' ? 'wsremove.many' : 'wsremove.notArrived', { chapter: chapterName(s.title) })}
+          </p>
+        ) : null,
+      );
+      const buttons = st.map((s, i) =>
+        s.state === 'present' ? (
+          <button
+            key={'b' + i}
+            type="button"
+            className="tb-btn ws-btn ws-takeback"
+            aria-haspopup="dialog"
+            onClick={() => setTakeBack({ kind: 'insert', list, itemId: item.id, sectionId: s.sectionId, text: s.text, chapter: chapterName(s.title) })}
+          >
+            {t('wsremove.removeFrom', { chapter: chapterName(s.title) })}
+          </button>
+        ) : null,
+      );
+      return { lines, buttons };
+    }
+    if (list === 'chapters' || list === 'titles') {
+      const buttons = titleStatuses(ydoc, item as { id: string; placements?: never }).map((s, i) =>
+        s.state === 'applies' ? (
+          <button
+            key={'r' + i}
+            type="button"
+            className="tb-btn ws-btn ws-takeback"
+            aria-haspopup="dialog"
+            title={t('wsremove.goesBack', { value: s.placement.titleBefore ?? t('wsremove.none') })}
+            onClick={() => setTakeBack({ kind: 'title', list, itemId: item.id, placement: s.placement })}
+          >
+            {t(s.placement.kind === 'bookTitle' ? 'wsremove.restoreBookTitle' : 'wsremove.restoreTitle')}
+          </button>
+        ) : null,
+      );
+      return { lines: null, buttons };
+    }
+    return { lines: null, buttons: null };
+  };
   const savedActs = (item: GeneratedItem): ReactNode => {
     const rm = (
       <button type="button" className="ol-link" onClick={() => void remove(LIST_OF[sub], item.id)}>
@@ -523,7 +573,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
         const b = item as BookTitleItem;
         return (
           <>
-            <button type="button" className="tb-btn ws-btn" title={t('ws.tip.applyBookTitle')} onClick={() => write(() => applyBookTitle(ydoc, b), 'title:' + b.id)}>
+            <button type="button" className="tb-btn ws-btn" title={t('ws.tip.applyBookTitle')} onClick={() => write(() => applyBookTitleRecorded(ydoc, b), 'title:' + b.id)}>
               {flash === 'title:' + b.id ? t('ws.appliedBookTitle') : t('ws.applyBookTitle')}
             </button>
             <button
@@ -546,7 +596,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
         const c = item as ChapterNameItem;
         return (
           <>
-            <button type="button" className="tb-btn ws-btn" disabled={!active} title={needsChapter ?? t('ws.tip.applyChapter')} onClick={() => active && write(() => applyChapterTitle(ydoc, active.id, c), 'ch:' + c.id)}>
+            <button type="button" className="tb-btn ws-btn" disabled={!active} title={needsChapter ?? t('ws.tip.applyChapter')} onClick={() => active && write(() => applyChapterTitleRecorded(ydoc, active.id, c), 'ch:' + c.id)}>
               {flash === 'ch:' + c.id ? t('ws.appliedChapterTitle') : t('ws.applyChapterTitle')}
             </button>
             {rm}
@@ -573,7 +623,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
               className="tb-btn ws-btn"
               disabled={!active || !active.hasText}
               title={needsChapter ?? t('ws.tip.insertFrame')}
-              onClick={() => active && write(() => appendToSection(ydoc, active.id, formatFrameAsContainer(f, t(keyOf('ws.frameKind', f.kind)))), 'fr:' + f.id)}
+              onClick={() => active && write(() => insertRecorded(ydoc, 'frames', f.id, active.id, formatFrameAsContainer(f, t(keyOf('ws.frameKind', f.kind)))), 'fr:' + f.id)}
             >
               {flash === 'fr:' + f.id ? t('ws.inserted') : t('ws.insertFrame')}
             </button>
@@ -613,7 +663,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
               className="tb-btn ws-btn"
               disabled={!active || !active.hasText}
               title={needsChapter ?? t('ws.tip.insertImageBrief')}
-              onClick={() => active && write(() => appendToSection(ydoc, active.id, `::: note ${t('ws.note.brief', { title: img.title })}\n${brief}\n:::`), 'br:' + img.id)}
+              onClick={() => active && write(() => insertRecorded(ydoc, 'imagePrompts', img.id, active.id, `::: note ${t('ws.note.brief', { title: img.title })}\n${brief}\n:::`), 'br:' + img.id)}
             >
               {flash === 'br:' + img.id ? t('ws.inserted') : t('ws.insertImageBrief')}
             </button>
@@ -844,18 +894,28 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
           <p className="ws-empty">{t('ws.savedEmpty')}</p>
         ) : (
           <ul className="ws-list">
-            {saved.map((item) => (
-              <li key={item.id} className="ws-card">
-                <div className="ws-main">{body(item, sub)}</div>
-                <div className="ws-acts">{savedActs(item)}</div>
-              </li>
-            ))}
+            {saved.map((item) => {
+              const p = placed(item);
+              return (
+                <li key={item.id} className="ws-card">
+                  <div className="ws-main">
+                    {body(item, sub)}
+                    {p.lines}
+                  </div>
+                  <div className="ws-acts">
+                    {savedActs(item)}
+                    {p.buttons}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
       {renameTo !== null && (
         <RenameDialog open onClose={() => setRenameTo(null)} ydoc={ydoc} to={renameTo} characters={view.characters} />
       )}
+      <TakeBackDialog ask={takeBack} onClose={() => setTakeBack(null)} ydoc={ydoc} />
     </div>
   );
 }

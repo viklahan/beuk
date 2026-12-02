@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 34 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 35 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 34 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 35 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -16366,3 +16366,387 @@ separate so a language can agree each with its own noun (Polish Standardowy / St
 - **mr** मराठी: `प्रिंटमध्ये शीर्षकातील अक्षरांमधील अंतर नेहमी दिसते; काही ई-रीडर ते दाखवत नाहीत.`
 - **ja** 日本語: `印刷では常にタイトルの字間が反映されます。一部の電子書籍リーダーでは無視されます。`
 - **zh-Hans** 简体中文: `印刷时标题字距始终生效；有些电子阅读器会忽略它。`
+
+## 35. The Workshop's way back: Remove from a chapter, Restore a previous title (20 keys, 2026-12-02)
+
+V (2026-12-02): "Whatever we insert in the chapter from Workshop should also be deleted from the chapter from
+Workshop." A saved document or image brief that was inserted into a chapter now offers "Remove from “<chapter>”"
+while that chapter still holds the exact block it gained (once); when it changed since, is there more than once, or
+its text has not arrived in the tab, the card says so in one line and offers nothing. A chapter name or book title
+that was applied offers "Restore previous title" / "Restore previous book title" while the title still reads as
+applied. Each asks first (`wsremove.removeAsk` / `wsremove.restoreAsk` / `wsremove.restoreBookAsk`, showing the block,
+or the title and subtitle now and after), then History keeps a snapshot named `history.auto.wstakeback`, and the
+message that follows has Undo. Reused, already in every pack: `ws.remove` (the Remove button), `ws.rename.cancel`,
+`chop.undo`, `chop.undone`, `everych.back` (the line under the question), `covermk.elTitle` / `covermk.elSubtitle`
+(the rows), `side.untitled` (a chapter with no title), `ws.err.notArrived` and `ws.err.noSection`. The keys are in
+`src/i18n/strings/wsremove.json`; `npm run strings` writes them into `client/index.html` `UI_STRINGS` (the
+`BEUK:wsremove strings` block, `WSREMOVE_STRINGS`, English and the 12 packs beside it) and, for Hindi and Marathi,
+the `BEUK:ui-hi-mr` block. **UNSIGNED. English is Claude's, for V to confirm in the PR. All 14 other languages below
+are drafts written by Claude by hand: not approved, not read by a native speaker.** No translation service or API was
+called, and no language falls back to English.
+
+How the drafts were made: each reuses its pack's own Workshop words (`ws.heading` for the Workshop, `ws.remove` for
+Remove, `ws.applyBookTitle` / `ws.applyChapterTitle` for book title and chapter, `ws.inserted` for inserted) and
+History's words as `everych.undonePart` says them (snapshot, History), and each language's own quotation marks
+around a chapter's name (« » with spaces in French, „ “ in German, „ ” in Polish, ‘ ’ in Dutch, 「」 in Japanese).
+Numbered 35: sections 1 to 34 are taken.
+
+### `wsremove.removeFrom`
+
+- **en** (source, Claude's): Remove from “{chapter}”
+- **es** Español: `Quitar de «{chapter}»`
+- **fr** Français: `Retirer de « {chapter} »`
+- **de** Deutsch: `Aus „{chapter}“ entfernen`
+- **it** Italiano: `Rimuovi da «{chapter}»`
+- **pt** Português: `Remover de «{chapter}»`
+- **nl** Nederlands: `Verwijderen uit ‘{chapter}’`
+- **pl** Polski: `Usuń z „{chapter}”`
+- **ru** Русский: `Удалить из главы «{chapter}»`
+- **tr** Türkçe: `“{chapter}” bölümünden kaldır`
+- **ar** العربية: `إزالة من «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” से निकालें`
+- **mr** मराठी: `“{chapter}” मधून काढा`
+- **ja** 日本語: `「{chapter}」から削除`
+- **zh-Hans** 简体中文: `从“{chapter}”移除`
+
+### `wsremove.changed`
+
+- **en** (source, Claude's): In “{chapter}” it has changed since it was inserted: remove it by hand if you want it gone.
+- **es** Español: `En «{chapter}» ha cambiado desde que se insertó: quítalo a mano si quieres que desaparezca.`
+- **fr** Français: `Dans « {chapter} », il a changé depuis son insertion : retirez-le à la main si vous voulez qu’il disparaisse.`
+- **de** Deutsch: `In „{chapter}“ hat es sich seit dem Einfügen geändert: Entfernen Sie es von Hand, wenn es weg soll.`
+- **it** Italiano: `In «{chapter}» è cambiato da quando è stato inserito: rimuovilo a mano se vuoi che sparisca.`
+- **pt** Português: `Em «{chapter}» mudou desde que foi inserido: remova-o à mão se quiser que desapareça.`
+- **nl** Nederlands: `In ‘{chapter}’ is het veranderd sinds het werd ingevoegd: verwijder het zelf als het weg moet.`
+- **pl** Polski: `W „{chapter}” zmieniło się od wstawienia: usuń to ręcznie, jeśli ma zniknąć.`
+- **ru** Русский: `В главе «{chapter}» это изменилось после вставки: удалите вручную, если хотите убрать.`
+- **tr** Türkçe: `“{chapter}” bölümünde eklendikten sonra değişti: kaldırmak istiyorsanız elle kaldırın.`
+- **ar** العربية: `تغيّر في «{chapter}» منذ إدراجه: أزله يدويًا إن أردت حذفه.`
+- **hi** हिन्दी: `“{chapter}” में यह जोड़े जाने के बाद बदल गया है: हटाना हो तो ख़ुद हाथ से हटाएँ।`
+- **mr** मराठी: `“{chapter}” मध्ये हे घातल्यानंतर बदलले आहे: काढायचे असल्यास स्वतः हाताने काढा.`
+- **ja** 日本語: `「{chapter}」では挿入後に変更されています。消したい場合は手で削除してください。`
+- **zh-Hans** 简体中文: `“{chapter}”中的内容在插入后已被改动：如需去掉，请手动删除。`
+
+### `wsremove.many`
+
+- **en** (source, Claude's): In “{chapter}” it is there more than once, and Beuk can't tell which one it inserted: remove it by hand if you want it gone.
+- **es** Español: `En «{chapter}» aparece más de una vez y Beuk no puede saber cuál insertó: quítalo a mano si quieres que desaparezca.`
+- **fr** Français: `Dans « {chapter} », il figure plus d’une fois et Beuk ne peut pas savoir lequel il a inséré : retirez-le à la main si vous voulez qu’il disparaisse.`
+- **de** Deutsch: `In „{chapter}“ steht es mehr als einmal, und Beuk kann nicht erkennen, welches es eingefügt hat: Entfernen Sie es von Hand, wenn es weg soll.`
+- **it** Italiano: `In «{chapter}» compare più di una volta e Beuk non può sapere quale ha inserito: rimuovilo a mano se vuoi che sparisca.`
+- **pt** Português: `Em «{chapter}» aparece mais de uma vez e o Beuk não consegue saber qual inseriu: remova-o à mão se quiser que desapareça.`
+- **nl** Nederlands: `In ‘{chapter}’ staat het meer dan eens en Beuk kan niet zien welk het heeft ingevoegd: verwijder het zelf als het weg moet.`
+- **pl** Polski: `W „{chapter}” występuje więcej niż raz i Beuk nie wie, który fragment wstawił: usuń go ręcznie, jeśli ma zniknąć.`
+- **ru** Русский: `В главе «{chapter}» это встречается больше одного раза, и Beuk не может определить, что именно вставил он: удалите вручную, если хотите убрать.`
+- **tr** Türkçe: `“{chapter}” bölümünde birden fazla kez geçiyor ve Beuk hangisini kendisinin eklediğini bilemiyor: kaldırmak istiyorsanız elle kaldırın.`
+- **ar** العربية: `يتكرر في «{chapter}» أكثر من مرة، ولا يستطيع Beuk معرفة أيّها أدرجه: أزله يدويًا إن أردت حذفه.`
+- **hi** हिन्दी: `“{chapter}” में यह एक से ज़्यादा बार है, और Beuk नहीं बता सकता कि उसने कौन-सा जोड़ा था: हटाना हो तो ख़ुद हाथ से हटाएँ।`
+- **mr** मराठी: `“{chapter}” मध्ये हे एकापेक्षा जास्त वेळा आहे, आणि Beuk ने त्यातले कोणते घातले ते सांगता येत नाही: काढायचे असल्यास स्वतः हाताने काढा.`
+- **ja** 日本語: `「{chapter}」には同じものが複数あり、Beuk がどれを挿入したか判別できません。消したい場合は手で削除してください。`
+- **zh-Hans** 简体中文: `“{chapter}”中出现了不止一次，Beuk 无法分辨哪一处是它插入的：如需去掉，请手动删除。`
+
+### `wsremove.notArrived`
+
+- **en** (source, Claude's): “{chapter}”: its text hasn't arrived in this tab yet.
+- **es** Español: `«{chapter}»: su texto aún no ha llegado a esta pestaña.`
+- **fr** Français: `« {chapter} » : son texte n’est pas encore arrivé dans cet onglet.`
+- **de** Deutsch: `„{chapter}“: Der Text ist in diesem Tab noch nicht angekommen.`
+- **it** Italiano: `«{chapter}»: il testo non è ancora arrivato in questa scheda.`
+- **pt** Português: `«{chapter}»: o texto ainda não chegou a este separador.`
+- **nl** Nederlands: `‘{chapter}’: de tekst is nog niet in dit tabblad aangekomen.`
+- **pl** Polski: `„{chapter}”: tekst nie dotarł jeszcze do tej karty.`
+- **ru** Русский: `«{chapter}»: текст этой главы ещё не пришёл в эту вкладку.`
+- **tr** Türkçe: `“{chapter}”: metni bu sekmeye henüz gelmedi.`
+- **ar** العربية: `«{chapter}»: لم يصل نصه إلى هذا التبويب بعد.`
+- **hi** हिन्दी: `“{chapter}”: इसका पाठ अभी इस टैब में नहीं पहुँचा है।`
+- **mr** मराठी: `“{chapter}”: याचा मजकूर अजून या टॅबमध्ये आलेला नाही.`
+- **ja** 日本語: `「{chapter}」：本文がまだこのタブに届いていません。`
+- **zh-Hans** 简体中文: `“{chapter}”：正文还没有到达这个标签页。`
+
+### `wsremove.restoreTitle`
+
+- **en** (source, Claude's): Restore previous title
+- **es** Español: `Restaurar el título anterior`
+- **fr** Français: `Rétablir le titre précédent`
+- **de** Deutsch: `Vorherigen Titel wiederherstellen`
+- **it** Italiano: `Ripristina il titolo precedente`
+- **pt** Português: `Repor o título anterior`
+- **nl** Nederlands: `Vorige titel terugzetten`
+- **pl** Polski: `Przywróć poprzedni tytuł`
+- **ru** Русский: `Вернуть прежнее название`
+- **tr** Türkçe: `Önceki başlığı geri getir`
+- **ar** العربية: `استعادة العنوان السابق`
+- **hi** हिन्दी: `पिछला शीर्षक वापस लाएँ`
+- **mr** मराठी: `आधीचे शीर्षक परत आणा`
+- **ja** 日本語: `前のタイトルに戻す`
+- **zh-Hans** 简体中文: `恢复之前的标题`
+
+### `wsremove.restoreBookTitle`
+
+- **en** (source, Claude's): Restore previous book title
+- **es** Español: `Restaurar el título anterior del libro`
+- **fr** Français: `Rétablir le titre précédent du livre`
+- **de** Deutsch: `Vorherigen Buchtitel wiederherstellen`
+- **it** Italiano: `Ripristina il titolo precedente del libro`
+- **pt** Português: `Repor o título anterior do livro`
+- **nl** Nederlands: `Vorige boektitel terugzetten`
+- **pl** Polski: `Przywróć poprzedni tytuł książki`
+- **ru** Русский: `Вернуть прежнее название книги`
+- **tr** Türkçe: `Önceki kitap adını geri getir`
+- **ar** العربية: `استعادة عنوان الكتاب السابق`
+- **hi** हिन्दी: `पिछला पुस्तक शीर्षक वापस लाएँ`
+- **mr** मराठी: `पुस्तकाचे आधीचे शीर्षक परत आणा`
+- **ja** 日本語: `前の本のタイトルに戻す`
+- **zh-Hans** 简体中文: `恢复之前的本书标题`
+
+### `wsremove.removeAsk`
+
+- **en** (source, Claude's): Remove from “{chapter}”?
+- **es** Español: `¿Quitar de «{chapter}»?`
+- **fr** Français: `Retirer de « {chapter} » ?`
+- **de** Deutsch: `Aus „{chapter}“ entfernen?`
+- **it** Italiano: `Rimuovere da «{chapter}»?`
+- **pt** Português: `Remover de «{chapter}»?`
+- **nl** Nederlands: `Verwijderen uit ‘{chapter}’?`
+- **pl** Polski: `Usunąć z „{chapter}”?`
+- **ru** Русский: `Удалить из главы «{chapter}»?`
+- **tr** Türkçe: `“{chapter}” bölümünden kaldırılsın mı?`
+- **ar** العربية: `إزالة من «{chapter}»؟`
+- **hi** हिन्दी: `“{chapter}” से निकालें?`
+- **mr** मराठी: `“{chapter}” मधून काढायचे?`
+- **ja** 日本語: `「{chapter}」から削除しますか？`
+- **zh-Hans** 简体中文: `从“{chapter}”移除？`
+
+### `wsremove.removeScope`
+
+- **en** (source, Claude's): Only this block comes out, exactly as it was inserted. Nothing else in the chapter changes.
+- **es** Español: `Solo sale este bloque, tal como se insertó. Nada más cambia en el capítulo.`
+- **fr** Français: `Seul ce bloc est retiré, exactement tel qu’il a été inséré. Rien d’autre ne change dans le chapitre.`
+- **de** Deutsch: `Nur dieser Block wird entfernt, genau so, wie er eingefügt wurde. Sonst ändert sich nichts im Kapitel.`
+- **it** Italiano: `Esce solo questo blocco, esattamente come è stato inserito. Nient’altro cambia nel capitolo.`
+- **pt** Português: `Sai apenas este bloco, exatamente como foi inserido. Nada mais muda no capítulo.`
+- **nl** Nederlands: `Alleen dit blok gaat eruit, precies zoals het werd ingevoegd. Verder verandert er niets in het hoofdstuk.`
+- **pl** Polski: `Usunięty zostanie tylko ten blok, dokładnie w takiej postaci, w jakiej go wstawiono. Nic więcej w rozdziale się nie zmieni.`
+- **ru** Русский: `Удаляется только этот блок, точно в том виде, в каком он был вставлен. Больше в главе ничего не меняется.`
+- **tr** Türkçe: `Yalnızca bu blok, eklendiği haliyle çıkarılır. Bölümde başka hiçbir şey değişmez.`
+- **ar** العربية: `تُزال هذه الكتلة وحدها، كما أُدرجت تمامًا. لا يتغيّر شيء آخر في الفصل.`
+- **hi** हिन्दी: `सिर्फ़ यही हिस्सा निकलेगा, ठीक वैसा ही जैसा जोड़ा गया था। अध्याय में और कुछ नहीं बदलेगा।`
+- **mr** मराठी: `फक्त हाच भाग निघेल, अगदी जसा घातला होता तसाच. प्रकरणात बाकी काहीही बदलणार नाही.`
+- **ja** 日本語: `挿入されたとおりのこのブロックだけを取り除きます。章のほかの部分は変わりません。`
+- **zh-Hans** 简体中文: `只移除这一段，与插入时完全相同。章节中的其他内容不会改变。`
+
+### `wsremove.restoreAsk`
+
+- **en** (source, Claude's): Restore the chapter's previous title?
+- **es** Español: `¿Restaurar el título anterior del capítulo?`
+- **fr** Français: `Rétablir le titre précédent du chapitre ?`
+- **de** Deutsch: `Vorherigen Kapiteltitel wiederherstellen?`
+- **it** Italiano: `Ripristinare il titolo precedente del capitolo?`
+- **pt** Português: `Repor o título anterior do capítulo?`
+- **nl** Nederlands: `De vorige titel van het hoofdstuk terugzetten?`
+- **pl** Polski: `Przywrócić poprzedni tytuł rozdziału?`
+- **ru** Русский: `Вернуть прежнее название главы?`
+- **tr** Türkçe: `Bölümün önceki başlığı geri getirilsin mi?`
+- **ar** العربية: `استعادة العنوان السابق للفصل؟`
+- **hi** हिन्दी: `अध्याय का पिछला शीर्षक वापस लाएँ?`
+- **mr** मराठी: `प्रकरणाचे आधीचे शीर्षक परत आणायचे?`
+- **ja** 日本語: `章の前のタイトルに戻しますか？`
+- **zh-Hans** 简体中文: `恢复该章节之前的标题？`
+
+### `wsremove.restoreBookAsk`
+
+- **en** (source, Claude's): Restore the book's previous title?
+- **es** Español: `¿Restaurar el título anterior del libro?`
+- **fr** Français: `Rétablir le titre précédent du livre ?`
+- **de** Deutsch: `Vorherigen Buchtitel wiederherstellen?`
+- **it** Italiano: `Ripristinare il titolo precedente del libro?`
+- **pt** Português: `Repor o título anterior do livro?`
+- **nl** Nederlands: `De vorige boektitel terugzetten?`
+- **pl** Polski: `Przywrócić poprzedni tytuł książki?`
+- **ru** Русский: `Вернуть прежнее название книги?`
+- **tr** Türkçe: `Kitabın önceki adı geri getirilsin mi?`
+- **ar** العربية: `استعادة العنوان السابق للكتاب؟`
+- **hi** हिन्दी: `किताब का पिछला शीर्षक वापस लाएँ?`
+- **mr** मराठी: `पुस्तकाचे आधीचे शीर्षक परत आणायचे?`
+- **ja** 日本語: `本の前のタイトルに戻しますか？`
+- **zh-Hans** 简体中文: `恢复本书之前的标题？`
+
+### `wsremove.isNow`
+
+- **en** (source, Claude's): Now: {value}
+- **es** Español: `Ahora: {value}`
+- **fr** Français: `Actuellement : {value}`
+- **de** Deutsch: `Jetzt: {value}`
+- **it** Italiano: `Ora: {value}`
+- **pt** Português: `Agora: {value}`
+- **nl** Nederlands: `Nu: {value}`
+- **pl** Polski: `Teraz: {value}`
+- **ru** Русский: `Сейчас: {value}`
+- **tr** Türkçe: `Şu an: {value}`
+- **ar** العربية: `الآن: {value}`
+- **hi** हिन्दी: `अभी: {value}`
+- **mr** मराठी: `सध्या: {value}`
+- **ja** 日本語: `現在：{value}`
+- **zh-Hans** 简体中文: `现在：{value}`
+
+### `wsremove.goesBack`
+
+- **en** (source, Claude's): Back to: {value}
+- **es** Español: `Vuelve a: {value}`
+- **fr** Français: `Redevient : {value}`
+- **de** Deutsch: `Zurück zu: {value}`
+- **it** Italiano: `Torna a: {value}`
+- **pt** Português: `Volta a: {value}`
+- **nl** Nederlands: `Terug naar: {value}`
+- **pl** Polski: `Wraca do: {value}`
+- **ru** Русский: `Станет: {value}`
+- **tr** Türkçe: `Geri döner: {value}`
+- **ar** العربية: `يعود إلى: {value}`
+- **hi** हिन्दी: `वापस: {value}`
+- **mr** मराठी: `परत: {value}`
+- **ja** 日本語: `戻した後：{value}`
+- **zh-Hans** 简体中文: `恢复为：{value}`
+
+### `wsremove.none`
+
+- **en** (source, Claude's): (none)
+- **es** Español: `(ninguno)`
+- **fr** Français: `(aucun)`
+- **de** Deutsch: `(keiner)`
+- **it** Italiano: `(nessuno)`
+- **pt** Português: `(nenhum)`
+- **nl** Nederlands: `(geen)`
+- **pl** Polski: `(brak)`
+- **ru** Русский: `(нет)`
+- **tr** Türkçe: `(yok)`
+- **ar** العربية: `(لا شيء)`
+- **hi** हिन्दी: `(कोई नहीं)`
+- **mr** मराठी: `(काहीही नाही)`
+- **ja** 日本語: `（なし）`
+- **zh-Hans** 简体中文: `（无）`
+
+### `wsremove.restore`
+
+- **en** (source, Claude's): Restore
+- **es** Español: `Restaurar`
+- **fr** Français: `Rétablir`
+- **de** Deutsch: `Wiederherstellen`
+- **it** Italiano: `Ripristina`
+- **pt** Português: `Repor`
+- **nl** Nederlands: `Terugzetten`
+- **pl** Polski: `Przywróć`
+- **ru** Русский: `Вернуть`
+- **tr** Türkçe: `Geri getir`
+- **ar** العربية: `استعادة`
+- **hi** हिन्दी: `वापस लाएँ`
+- **mr** मराठी: `परत आणा`
+- **ja** 日本語: `戻す`
+- **zh-Hans** 简体中文: `恢复`
+
+### `wsremove.removed`
+
+- **en** (source, Claude's): Removed from “{chapter}”
+- **es** Español: `Quitado de «{chapter}»`
+- **fr** Français: `Retiré de « {chapter} »`
+- **de** Deutsch: `Aus „{chapter}“ entfernt`
+- **it** Italiano: `Rimosso da «{chapter}»`
+- **pt** Português: `Removido de «{chapter}»`
+- **nl** Nederlands: `Verwijderd uit ‘{chapter}’`
+- **pl** Polski: `Usunięto z „{chapter}”`
+- **ru** Русский: `Удалено из главы «{chapter}»`
+- **tr** Türkçe: `“{chapter}” bölümünden kaldırıldı`
+- **ar** العربية: `أُزيل من «{chapter}»`
+- **hi** हिन्दी: `“{chapter}” से निकाल दिया गया`
+- **mr** मराठी: `“{chapter}” मधून काढले`
+- **ja** 日本語: `「{chapter}」から削除しました`
+- **zh-Hans** 简体中文: `已从“{chapter}”移除`
+
+### `wsremove.restored`
+
+- **en** (source, Claude's): Previous title restored
+- **es** Español: `Título anterior restaurado`
+- **fr** Français: `Titre précédent rétabli`
+- **de** Deutsch: `Vorheriger Titel wiederhergestellt`
+- **it** Italiano: `Titolo precedente ripristinato`
+- **pt** Português: `Título anterior reposto`
+- **nl** Nederlands: `Vorige titel teruggezet`
+- **pl** Polski: `Przywrócono poprzedni tytuł`
+- **ru** Русский: `Прежнее название возвращено`
+- **tr** Türkçe: `Önceki başlık geri getirildi`
+- **ar** العربية: `استُعيد العنوان السابق`
+- **hi** हिन्दी: `पिछला शीर्षक वापस आ गया`
+- **mr** मराठी: `आधीचे शीर्षक परत आले`
+- **ja** 日本語: `前のタイトルに戻しました`
+- **zh-Hans** 简体中文: `已恢复之前的标题`
+
+### `wsremove.restoredBook`
+
+- **en** (source, Claude's): Previous book title restored
+- **es** Español: `Título anterior del libro restaurado`
+- **fr** Français: `Titre précédent du livre rétabli`
+- **de** Deutsch: `Vorheriger Buchtitel wiederhergestellt`
+- **it** Italiano: `Titolo precedente del libro ripristinato`
+- **pt** Português: `Título anterior do livro reposto`
+- **nl** Nederlands: `Vorige boektitel teruggezet`
+- **pl** Polski: `Przywrócono poprzedni tytuł książki`
+- **ru** Русский: `Прежнее название книги возвращено`
+- **tr** Türkçe: `Önceki kitap adı geri getirildi`
+- **ar** العربية: `استُعيد عنوان الكتاب السابق`
+- **hi** हिन्दी: `पिछला पुस्तक शीर्षक वापस आ गया`
+- **mr** मराठी: `पुस्तकाचे आधीचे शीर्षक परत आले`
+- **ja** 日本語: `前の本のタイトルに戻しました`
+- **zh-Hans** 简体中文: `已恢复之前的本书标题`
+
+### `wsremove.undoChanged`
+
+- **en** (source, Claude's): The book changed after that, so nothing was put back. The snapshot “{snap}” in History still holds the book as it was before.
+- **es** Español: `El libro cambió después, así que no se ha devuelto nada. La instantánea «{snap}» del Historial conserva el libro tal como estaba antes.`
+- **fr** Français: `Le livre a changé depuis ; rien n’a donc été remis. L’instantané « {snap} » de l’Historique garde le livre tel qu’il était avant.`
+- **de** Deutsch: `Das Buch hat sich danach geändert, daher wurde nichts zurückgesetzt. Der Schnappschuss „{snap}“ im Verlauf enthält das Buch, wie es vorher war.`
+- **it** Italiano: `Il libro è cambiato dopo, quindi non è stato rimesso nulla. L’istantanea «{snap}» nella Cronologia conserva il libro com’era prima.`
+- **pt** Português: `O livro mudou depois disso, por isso nada foi reposto. O instantâneo «{snap}» no Histórico guarda o livro como estava antes.`
+- **nl** Nederlands: `Het boek is daarna gewijzigd, dus er is niets teruggezet. De momentopname ‘{snap}’ in Geschiedenis bewaart het boek zoals het eerder was.`
+- **pl** Polski: `Książka zmieniła się potem, więc nic nie przywrócono. Migawka „{snap}” w Historii przechowuje książkę w poprzednim stanie.`
+- **ru** Русский: `После этого книга изменилась, поэтому ничего не возвращено. Снимок «{snap}» в Истории хранит книгу в прежнем виде.`
+- **tr** Türkçe: `Kitap bundan sonra değişti, bu yüzden hiçbir şey geri konmadı. Geçmiş’teki “{snap}” anlık görüntüsü kitabın önceki halini saklıyor.`
+- **ar** العربية: `تغيّر الكتاب بعد ذلك، لذا لم يُعَد شيء. ما زالت اللقطة «{snap}» في السجلّ تحفظ الكتاب كما كان من قبل.`
+- **hi** हिन्दी: `उसके बाद किताब बदल गई, इसलिए कुछ भी वापस नहीं रखा गया। इतिहास में स्नैपशॉट “{snap}” में किताब पहले जैसी है।`
+- **mr** मराठी: `त्यानंतर पुस्तक बदलले, म्हणून काहीही परत ठेवले नाही. इतिहासातील “{snap}” या स्नॅपशॉटमध्ये पुस्तक आधी होते तसे आहे.`
+- **ja** 日本語: `その後に本が変わったため、何も元に戻していません。履歴のスナップショット「{snap}」に以前の本が残っています。`
+- **zh-Hans** 简体中文: `此后书有了改动，所以没有放回任何内容。历史记录中的快照“{snap}”仍保存着之前的书。`
+
+### `wsremove.stale`
+
+- **en** (source, Claude's): The book changed in the meantime, so nothing was changed.
+- **es** Español: `El libro cambió mientras tanto, así que no se ha cambiado nada.`
+- **fr** Français: `Le livre a changé entre-temps ; rien n’a donc été modifié.`
+- **de** Deutsch: `Das Buch hat sich inzwischen geändert, daher wurde nichts geändert.`
+- **it** Italiano: `Nel frattempo il libro è cambiato, quindi non è stato modificato nulla.`
+- **pt** Português: `Entretanto o livro mudou, por isso nada foi alterado.`
+- **nl** Nederlands: `Het boek is intussen gewijzigd, dus er is niets veranderd.`
+- **pl** Polski: `Książka w międzyczasie się zmieniła, więc nic nie zostało zmienione.`
+- **ru** Русский: `Книга за это время изменилась, поэтому ничего не изменено.`
+- **tr** Türkçe: `Bu arada kitap değişti, bu yüzden hiçbir şey değiştirilmedi.`
+- **ar** العربية: `تغيّر الكتاب في الأثناء، لذا لم يُغيَّر شيء.`
+- **hi** हिन्दी: `इस बीच किताब बदल गई, इसलिए कुछ नहीं बदला गया।`
+- **mr** मराठी: `दरम्यान पुस्तक बदलले, म्हणून काहीही बदलले नाही.`
+- **ja** 日本語: `その間に本が変わったため、何も変更していません。`
+- **zh-Hans** 简体中文: `这期间书有了改动，所以没有做任何更改。`
+
+### `history.auto.wstakeback`
+
+- **en** (source, Claude's): Before taking back a Workshop change
+- **es** Español: `Antes de deshacer un cambio del Taller`
+- **fr** Français: `Avant d’annuler un changement de l’Atelier`
+- **de** Deutsch: `Vor dem Zurücknehmen einer Änderung aus der Werkstatt`
+- **it** Italiano: `Prima di annullare una modifica della Bottega`
+- **pt** Português: `Antes de desfazer uma alteração da Oficina`
+- **nl** Nederlands: `Vóór het terugdraaien van een wijziging uit de Werkplaats`
+- **pl** Polski: `Przed cofnięciem zmiany z Warsztatu`
+- **ru** Русский: `Перед отменой изменения из Мастерской`
+- **tr** Türkçe: `Atölyeden gelen bir değişiklik geri alınmadan önce`
+- **ar** العربية: `قبل التراجع عن تغيير من الورشة`
+- **hi** हिन्दी: `कार्यशाला का कोई बदलाव वापस लेने से पहले`
+- **mr** मराठी: `कार्यशाळेतून झालेला बदल मागे घेण्यापूर्वी`
+- **ja** 日本語: `工房での変更を取り消す前`
+- **zh-Hans** 简体中文: `撤回工坊所做更改之前`

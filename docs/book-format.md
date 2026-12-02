@@ -141,6 +141,8 @@ Optional top-level `generated`, written by the studio's Workshop tab (absent in 
 - `prompts[]`: accepted writing prompts (`PromptItem`: `id`, `kind`, `language`, `title`, `prompt`, `hook`, `seedRef`); can be saved into `notebook.notes`.
 - `imagePrompts[]`: accepted art-direction image prompts (`ImagePromptItem`: `id`, `use`, `medium`, `aspectRatio`, `language`, `title`, `prompt`, `altText`, `seedRef`); can be copied, saved into `notebook.notes`, or inserted as a draft art brief note in a chapter.
 
+Optional `placements[]` on a frame, an image prompt, a chapter name or a book title (2026-12-02) records what the Workshop wrote into the book from it, so it can be taken back: `{ kind: "insert", sectionId, text }` (the chapter and the exact block it gained), `{ kind: "chapterTitle", sectionId, titleBefore, titleAfter, subtitleBefore?, subtitleAfter? }` and `{ kind: "bookTitle", titleBefore, titleAfter, subtitleBefore?, subtitleAfter? }` (`null` before: there was none; the subtitle fields only when the apply set one). Absent on items saved before; a book without it reads as before. `history[].auto` also takes the Workshop's `wsrename`, `wsremove` and `wstakeback`.
+
 Optional `section.epigraph` (`{ text, attributedTo }`) attaches an epigraph directly under a chapter's opening title in the preview and in the EPUB, Word, Markdown and standalone HTML exports (the print PDF is not checked separately).
 
 Ids: a section id is `s` plus 7 base36 characters; a `bookId` is `urn:uuid:<uuid>`. Legacy ids are upgraded (`bookId`) or warned about, never dropped.
