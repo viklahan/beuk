@@ -1,0 +1,132 @@
+{
+  "feature": "sf",
+  "strings": {
+    "en": {
+      "sf.fetchFail": "The {list} book face could not be loaded, so this EPUB does not embed it — reading apps will use their own font for that script."
+    },
+    "es": {
+      "sf.fetchFail": "No se pudo cargar la fuente {list}, así que este EPUB no la incrusta: las aplicaciones de lectura usarán su propia fuente para esa escritura."
+    },
+    "fr": {
+      "sf.fetchFail": "La police {list} n’a pas pu être chargée : cet EPUB ne l’intègre donc pas, et les applications de lecture utiliseront leur propre police pour cette écriture."
+    },
+    "de": {
+      "sf.fetchFail": "Die Schriftart {list} konnte nicht geladen werden und ist daher nicht in dieses EPUB eingebettet – Lese-Apps setzen dieses Schriftsystem in ihrer eigenen Schriftart."
+    },
+    "it": {
+      "sf.fetchFail": "Non è stato possibile caricare il carattere {list}, quindi questo EPUB non lo incorpora: le app di lettura useranno il proprio carattere per quella scrittura."
+    },
+    "pt": {
+      "sf.fetchFail": "Não foi possível carregar a fonte {list}, por isso este EPUB não a incorpora — as aplicações de leitura usarão a sua própria fonte para essa escrita."
+    },
+    "nl": {
+      "sf.fetchFail": "Het lettertype {list} kon niet worden geladen, dus dit EPUB sluit het niet in — leesapps gebruiken voor dat schrift hun eigen lettertype."
+    },
+    "pl": {
+      "sf.fetchFail": "Nie udało się wczytać kroju {list}, więc ten EPUB go nie osadza — aplikacje do czytania użyją dla tego pisma własnej czcionki."
+    },
+    "ru": {
+      "sf.fetchFail": "Не удалось загрузить шрифт {list}, поэтому он не встроен в этот EPUB — приложения для чтения покажут эту письменность своим шрифтом."
+    },
+    "tr": {
+      "sf.fetchFail": "{list} yazı tipi yüklenemedi, bu yüzden bu EPUB onu gömmüyor — okuma uygulamaları bu yazı sistemi için kendi yazı tiplerini kullanacak."
+    },
+    "ar": {
+      "sf.fetchFail": "تعذّر تحميل الخط {list}، لذا لا يتضمّنه ملف EPUB هذا — ستعرض تطبيقات القراءة هذه الكتابة بخطها الخاص."
+    },
+    "hi": {
+      "sf.fetchFail": "किताब का फ़ॉन्ट {list} लोड नहीं हो पाया, इसलिए यह EPUB उसे साथ नहीं रखता — पढ़ने वाले ऐप उस लिपि के लिए अपना फ़ॉन्ट इस्तेमाल करेंगे।"
+    },
+    "mr": {
+      "sf.fetchFail": "{list} हा पुस्तकाचा फॉन्ट लोड होऊ शकला नाही, त्यामुळे हे EPUB तो सोबत जोडत नाही — वाचन ॲप्स त्या लिपीसाठी त्यांचा स्वतःचा फॉन्ट वापरतील."
+    },
+    "ja": {
+      "sf.fetchFail": "書体 {list} を読み込めなかったため、この EPUB には埋め込まれていません。読書アプリはその文字を独自のフォントで表示します。"
+    },
+    "zh-Hans": {
+      "sf.fetchFail": "未能加载字体 {list}，因此此 EPUB 未嵌入该字体——阅读应用将使用自己的字体显示这种文字。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 517,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 518,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 519,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 520,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 521,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 522,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 523,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 524,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 525,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 526,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 527,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 528,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      },
+      {
+        "seq": 529,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["sf.fetchFail"]], "tail": " "}
+      }
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "feature": "fullscreen",
+  "strings": {
+    "en": {
+      "fs.enter": "Full screen",
+      "fs.exit": "Exit full screen",
+      "fs.fill": "Fill the window",
+      "fs.fillExit": "Exit full window"
+    },
+    "es": {
+      "fs.enter": "Pantalla completa",
+      "fs.exit": "Salir de pantalla completa",
+      "fs.fill": "Llenar la ventana",
+      "fs.fillExit": "Salir de la ventana completa"
+    },
+    "fr": {
+      "fs.enter": "Plein écran",
+      "fs.exit": "Quitter le plein écran",
+      "fs.fill": "Remplir la fenêtre",
+      "fs.fillExit": "Quitter la fenêtre entière"
+    },
+    "de": {
+      "fs.enter": "Vollbild",
+      "fs.exit": "Vollbild beenden",
+      "fs.fill": "Fenster füllen",
+      "fs.fillExit": "Fensterfüllend beenden"
+    },
+    "it": {
+      "fs.enter": "Schermo intero",
+      "fs.exit": "Esci da schermo intero",
+      "fs.fill": "Riempi la finestra",
+      "fs.fillExit": "Esci dalla finestra intera"
+    },
+    "pt": {
+      "fs.enter": "Ecrã inteiro",
+      "fs.exit": "Sair do ecrã inteiro",
+      "fs.fill": "Preencher a janela",
+      "fs.fillExit": "Sair da janela inteira"
+    },
+    "nl": {
+      "fs.enter": "Volledig scherm",
+      "fs.exit": "Volledig scherm sluiten",
+      "fs.fill": "Venster vullen",
+      "fs.fillExit": "Volledig venster sluiten"
+    },
+    "pl": {
+      "fs.enter": "Pełny ekran",
+      "fs.exit": "Zamknij pełny ekran",
+      "fs.fill": "Wypełnij okno",
+      "fs.fillExit": "Zamknij widok na całe okno"
+    },
+    "ru": {
+      "fs.enter": "Во весь экран",
+      "fs.exit": "Выйти из полноэкранного режима",
+      "fs.fill": "Заполнить окно",
+      "fs.fillExit": "Выйти из режима на всё окно"
+    },
+    "tr": {
+      "fs.enter": "Tam ekran",
+      "fs.exit": "Tam ekrandan çık",
+      "fs.fill": "Pencereyi doldur",
+      "fs.fillExit": "Tam pencereden çık"
+    },
+    "ar": {
+      "fs.enter": "ملء الشاشة",
+      "fs.exit": "الخروج من ملء الشاشة",
+      "fs.fill": "ملء النافذة",
+      "fs.fillExit": "الخروج من ملء النافذة"
+    },
+    "hi": {
+      "fs.enter": "पूरी स्क्रीन",
+      "fs.exit": "पूरी स्क्रीन से बाहर निकलें",
+      "fs.fill": "पूरी विंडो में दिखाएँ",
+      "fs.fillExit": "पूरी विंडो से बाहर निकलें"
+    },
+    "mr": {
+      "fs.enter": "पूर्ण स्क्रीन",
+      "fs.exit": "पूर्ण स्क्रीनमधून बाहेर पडा",
+      "fs.fill": "संपूर्ण विंडो भरा",
+      "fs.fillExit": "संपूर्ण विंडोमधून बाहेर पडा"
+    },
+    "ja": {
+      "fs.enter": "全画面表示",
+      "fs.exit": "全画面表示を終了",
+      "fs.fill": "ウィンドウいっぱいに表示",
+      "fs.fillExit": "ウィンドウいっぱいの表示を終了"
+    },
+    "zh-Hans": {
+      "fs.enter": "全屏",
+      "fs.exit": "退出全屏",
+      "fs.fill": "填满窗口",
+      "fs.fillExit": "退出填满窗口"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 91,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 92,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 93,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 94,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 95,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 96,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 97,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 98,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 99,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 100,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 101,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 102,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      },
+      {
+        "seq": 103,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["fs.enter", "fs.exit", "fs.fill", "fs.fillExit"]], "tail": " "}
+      }
+    ]
+  }
+}

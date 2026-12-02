@@ -1,0 +1,184 @@
+{
+  "feature": "kindlebackdrop",
+  "strings": {
+    "en": {
+      "store.ebk.f.backdrops": "Chapter backdrops don't show on Kindle. In Kindle Previewer 4.0.5 the painting behind a chapter's opening was gone and its words were fine, so Kindle readers see these chapters without their painting: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle doesn't show chapter backdrops (seen in Kindle Previewer 4.0.5), so Beuk leaves them out of the file for KDP: Kindle readers see those chapters without the painting. Your backdrops stay in the book and in the files for other stores.",
+      "preview.backdropKindle": "Backdrop not shown on Kindle"
+    },
+    "es": {
+      "store.ebk.f.backdrops": "Las imágenes de fondo de los capítulos no se ven en Kindle. En Kindle Previewer 4.0.5 la pintura detrás de la apertura de un capítulo había desaparecido y el texto estaba bien, así que los lectores de Kindle ven estos capítulos sin su pintura: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle no muestra las imágenes de fondo de los capítulos (visto en Kindle Previewer 4.0.5), así que Beuk las deja fuera del archivo para KDP: los lectores de Kindle ven esos capítulos sin la pintura. Tus imágenes de fondo siguen en el libro y en los archivos para otras tiendas.",
+      "preview.backdropKindle": "Imagen de fondo no mostrada en Kindle"
+    },
+    "fr": {
+      "store.ebk.f.backdrops": "Les images de fond des chapitres ne s’affichent pas sur Kindle. Dans Kindle Previewer 4.0.5, la peinture derrière l’ouverture d’un chapitre avait disparu et le texte était intact. Les lecteurs Kindle voient donc ces chapitres sans leur peinture : {list}.",
+      "store.ebk.note.backdropsOut": "Kindle n’affiche pas les images de fond des chapitres (constaté dans Kindle Previewer 4.0.5), donc Beuk les laisse de côté dans le fichier pour KDP : les lecteurs Kindle voient ces chapitres sans la peinture. Vos images de fond restent dans le livre et dans les fichiers pour les autres boutiques.",
+      "preview.backdropKindle": "Image de fond non affichée sur Kindle"
+    },
+    "de": {
+      "store.ebk.f.backdrops": "Kapitel-Hintergrundbilder werden auf Kindle nicht angezeigt. Im Kindle Previewer 4.0.5 fehlte das Bild hinter dem Anfang eines Kapitels, und der Text war in Ordnung. Kindle-Leser sehen diese Kapitel also ohne ihr Bild: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle zeigt Kapitel-Hintergrundbilder nicht an (beobachtet im Kindle Previewer 4.0.5), daher lässt Beuk sie in der Datei für KDP weg: Kindle-Leser sehen diese Kapitel ohne das Bild. Ihre Hintergrundbilder bleiben im Buch und in den Dateien für andere Shops.",
+      "preview.backdropKindle": "Hintergrundbild auf Kindle nicht angezeigt"
+    },
+    "it": {
+      "store.ebk.f.backdrops": "Le immagini di sfondo dei capitoli non si vedono su Kindle. In Kindle Previewer 4.0.5 il dipinto dietro l'apertura di un capitolo era sparito e il testo era a posto, quindi chi legge su Kindle vede questi capitoli senza il loro dipinto: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle non mostra le immagini di sfondo dei capitoli (osservato in Kindle Previewer 4.0.5), quindi Beuk le lascia fuori dal file per KDP: chi legge su Kindle vede quei capitoli senza il dipinto. Le tue immagini di sfondo restano nel libro e nei file per gli altri store.",
+      "preview.backdropKindle": "Immagine di sfondo non mostrata su Kindle"
+    },
+    "pt": {
+      "store.ebk.f.backdrops": "As imagens de fundo dos capítulos não aparecem no Kindle. No Kindle Previewer 4.0.5 a pintura atrás da abertura de um capítulo tinha desaparecido e o texto estava bem, por isso os leitores do Kindle veem estes capítulos sem a sua pintura: {list}.",
+      "store.ebk.note.backdropsOut": "O Kindle não mostra as imagens de fundo dos capítulos (observado no Kindle Previewer 4.0.5), por isso o Beuk deixa-as de fora do ficheiro para a KDP: os leitores do Kindle veem esses capítulos sem a pintura. As suas imagens de fundo ficam no livro e nos ficheiros para as outras lojas.",
+      "preview.backdropKindle": "Imagem de fundo não mostrada no Kindle"
+    },
+    "nl": {
+      "store.ebk.f.backdrops": "Achtergrondafbeeldingen van hoofdstukken worden op Kindle niet getoond. In Kindle Previewer 4.0.5 was het schilderij achter het begin van een hoofdstuk verdwenen en was de tekst in orde, dus Kindle-lezers zien deze hoofdstukken zonder hun schilderij: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle toont geen achtergrondafbeeldingen van hoofdstukken (gezien in Kindle Previewer 4.0.5), dus laat Beuk ze weg uit het bestand voor KDP: Kindle-lezers zien die hoofdstukken zonder het schilderij. Uw achtergrondafbeeldingen blijven in het boek en in de bestanden voor andere winkels.",
+      "preview.backdropKindle": "Achtergrondafbeelding niet getoond op Kindle"
+    },
+    "pl": {
+      "store.ebk.f.backdrops": "Obrazy tła rozdziałów nie są widoczne na Kindle. W Kindle Previewer 4.0.5 obraz za początkiem rozdziału zniknął, a tekst był w porządku, więc czytelnicy na Kindle widzą te rozdziały bez ich obrazu: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle nie pokazuje obrazów tła rozdziałów (zaobserwowano w Kindle Previewer 4.0.5), więc Beuk pomija je w pliku dla KDP: czytelnicy na Kindle widzą te rozdziały bez obrazu. Twoje obrazy tła zostają w książce i w plikach dla innych sklepów.",
+      "preview.backdropKindle": "Obraz tła niewidoczny na Kindle"
+    },
+    "ru": {
+      "store.ebk.f.backdrops": "Фоновые изображения глав не показываются на Kindle. В Kindle Previewer 4.0.5 картина за началом главы пропала, а текст был в порядке, поэтому читатели Kindle видят эти главы без картины: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle не показывает фоновые изображения глав (замечено в Kindle Previewer 4.0.5), поэтому Beuk не включает их в файл для KDP: читатели Kindle видят эти главы без картины. Ваши фоновые изображения остаются в книге и в файлах для других магазинов.",
+      "preview.backdropKindle": "Фон не показывается на Kindle"
+    },
+    "tr": {
+      "store.ebk.f.backdrops": "Bölüm arka plan resimleri Kindle'da görünmez. Kindle Previewer 4.0.5'te bir bölümün açılışının arkasındaki resim kaybolmuştu ve metin sorunsuzdu; bu yüzden Kindle okurları bu bölümleri resimleri olmadan görür: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle bölüm arka plan resimlerini göstermez (Kindle Previewer 4.0.5'te görüldü), bu yüzden Beuk onları KDP dosyasının dışında bırakır: Kindle okurları bu bölümleri resim olmadan görür. Arka plan resimleriniz kitapta ve diğer mağazaların dosyalarında kalır.",
+      "preview.backdropKindle": "Arka plan resmi Kindle'da gösterilmez"
+    },
+    "ar": {
+      "store.ebk.f.backdrops": "لا تظهر صور خلفيات الفصول على Kindle. في Kindle Previewer 4.0.5 اختفت اللوحة التي خلف افتتاحية الفصل وبقي النص سليمًا، لذلك يرى قرّاء Kindle هذه الفصول من دون لوحتها: {list}.",
+      "store.ebk.note.backdropsOut": "لا يعرض Kindle صور خلفيات الفصول (لوحظ ذلك في Kindle Previewer 4.0.5)، لذا يستبعدها Beuk من ملف KDP: يرى قرّاء Kindle تلك الفصول من دون اللوحة. تبقى صور الخلفية في كتابك وفي ملفات المتاجر الأخرى.",
+      "preview.backdropKindle": "الخلفية لا تظهر على Kindle"
+    },
+    "hi": {
+      "store.ebk.f.backdrops": "अध्याय की पृष्ठभूमि वाली तस्वीरें Kindle पर नहीं दिखतीं। Kindle Previewer 4.0.5 में अध्याय की शुरुआत के पीछे की पेंटिंग गायब थी और शब्द ठीक थे, इसलिए Kindle के पाठक ये अध्याय बिना पेंटिंग के देखते हैं: {list}।",
+      "store.ebk.note.backdropsOut": "Kindle अध्याय की पृष्ठभूमि वाली तस्वीरें नहीं दिखाता (Kindle Previewer 4.0.5 में देखा गया), इसलिए Beuk उन्हें KDP वाली फ़ाइल से बाहर रखता है: Kindle के पाठक वे अध्याय बिना पेंटिंग के देखते हैं। आपकी पृष्ठभूमि वाली तस्वीरें किताब में और दूसरे स्टोर की फ़ाइलों में बनी रहती हैं।",
+      "preview.backdropKindle": "पृष्ठभूमि Kindle पर नहीं दिखती"
+    },
+    "mr": {
+      "store.ebk.f.backdrops": "प्रकरणांची पार्श्वभूमी चित्रे Kindle वर दिसत नाहीत. Kindle Previewer 4.0.5 मध्ये प्रकरणाच्या सुरुवातीमागचे चित्र गायब होते आणि मजकूर ठीक होता, म्हणून Kindle वाचकांना ही प्रकरणे चित्राशिवाय दिसतात: {list}.",
+      "store.ebk.note.backdropsOut": "Kindle प्रकरणांची पार्श्वभूमी चित्रे दाखवत नाही (Kindle Previewer 4.0.5 मध्ये दिसले), म्हणून Beuk ती KDP साठीच्या फाइलमधून वगळते: Kindle वाचकांना ती प्रकरणे चित्राशिवाय दिसतात. तुमची पार्श्वभूमी चित्रे पुस्तकात आणि इतर स्टोअरच्या फाइलींमध्ये तशीच राहतात.",
+      "preview.backdropKindle": "पार्श्वभूमी Kindle वर दिसत नाही"
+    },
+    "ja": {
+      "store.ebk.f.backdrops": "章の背景画像は Kindle では表示されません。Kindle Previewer 4.0.5 では、章の冒頭の後ろの絵が消え、本文は問題ありませんでした。そのため Kindle の読者には、次の章が絵なしで表示されます: {list}。",
+      "store.ebk.note.backdropsOut": "Kindle は章の背景画像を表示しません（Kindle Previewer 4.0.5 で確認）。そのため Beuk は KDP 向けのファイルに背景画像を含めません。Kindle の読者には、それらの章が絵なしで表示されます。背景画像は本の中と、ほかのストア向けのファイルには残ります。",
+      "preview.backdropKindle": "背景画像は Kindle では表示されません"
+    },
+    "zh-Hans": {
+      "store.ebk.f.backdrops": "章节背景图片在 Kindle 上不显示。在 Kindle Previewer 4.0.5 中，章节开头后面的画消失了，文字正常，因此 Kindle 读者看到的这些章节没有画：{list}。",
+      "store.ebk.note.backdropsOut": "Kindle 不显示章节背景图片（在 Kindle Previewer 4.0.5 中观察到），因此 Beuk 在给 KDP 的文件中不放入它们：Kindle 读者看到的这些章节没有画。你的背景图片仍保留在书中，以及给其他书店的文件中。",
+      "preview.backdropKindle": "Kindle 上不显示背景图片"
+    }
+  },
+  "html": {
+    "const": "KINDLEBACKDROP_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:kindlebackdrop strings ==== — chapter backdrops on Kindle (V, 2026-12-01: \"note plus leave it out of the",
+        "         KDP file\"): the KDP eBook card's position line (a note when the KDP file leaves backdrops out; a warning when a",
+        "         file still carries them) and the note under a Kindle preview. English and the 12 packs beside it here; Hindi and",
+        "         Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,",
+        "         section 28 (with the changed store.ebk.note.position). */",
+        "      const KINDLEBACKDROP_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(KINDLEBACKDROP_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], KINDLEBACKDROP_STRINGS[code]); });",
+        "      /* ==== /BEUK:kindlebackdrop strings ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [["store.ebk.f.backdrops", "store.ebk.note.backdropsOut", "preview.backdropKindle"]],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "feature": "plurals-side",
+  "plurals": {
+    "fr": {
+      "side.wordUnit": {
+        "one": "mot"
+      }
+    },
+    "pl": {
+      "side.statsWords": {
+        "many": "{n} słów"
+      },
+      "side.statsPages": {
+        "many": "~{n} stron"
+      },
+      "editor.countSection": {
+        "many": "{n} słów w tej sekcji"
+      },
+      "editor.countBook": {
+        "many": "{n} słów w książce"
+      },
+      "preview.desk.pages": {
+        "many": "≈ {n} stron"
+      }
+    },
+    "ru": {
+      "side.statsWords": {
+        "few": "{n} слова"
+      },
+      "side.statsPages": {
+        "few": "~{n} страницы"
+      },
+      "editor.countSection": {
+        "few": "{n} слова в этом разделе"
+      },
+      "editor.countBook": {
+        "few": "{n} слова в книге"
+      },
+      "preview.desk.pages": {
+        "few": "≈ {n} страницы"
+      }
+    },
+    "ar": {
+      "side.statsWords": {
+        "few": "{n} كلمات"
+      },
+      "side.statsPages": {
+        "few": "~{n} صفحات"
+      },
+      "editor.countSection": {
+        "few": "{n} كلمات في هذا القسم"
+      },
+      "editor.countBook": {
+        "few": "{n} كلمات في الكتاب"
+      },
+      "preview.desk.pages": {
+        "few": "≈ {n} صفحات",
+        "many": "≈ {n} صفحة",
+        "other": "≈ {n} صفحة",
+        "zero": "≈ {n} صفحة",
+        "two": "≈ {n} صفحة"
+      },
+      "side.wordUnit": {
+        "few": "كلمات"
+      },
+      "preview.desk.total": {
+        "few": "{title} · نحو {n} صفحات على {device}",
+        "many": "{title} · نحو {n} صفحة على {device}",
+        "other": "{title} · نحو {n} صفحة على {device}",
+        "zero": "{title} · نحو {n} صفحة على {device}",
+        "two": "{title} · نحو {n} صفحة على {device}"
+      }
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 367,
+        "kind": "plural",
+        "object": {
+          "indent": "\n        ",
+          "lines": [["pl"], ["ru"], ["ar"], ["fr"]],
+          "keyRaw": {"pl": "pl", "ru": "ru", "ar": "ar", "fr": "fr"},
+          "child": {
+            "pl": {
+              "indent": "\n          ",
+              "lines": [
+                ["side.statsWords", "side.statsPages"],
+                ["editor.countSection", "editor.countBook"],
+                ["preview.desk.pages"]
+              ],
+              "child": {
+                "side.statsWords": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+                "side.statsPages": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+                "editor.countSection": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+                "editor.countBook": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+                "preview.desk.pages": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "}
+              },
+              "tail": "\n        "
+            },
+            "ru": {
+              "indent": "\n          ",
+              "lines": [
+                ["side.statsWords", "side.statsPages"],
+                ["editor.countSection", "editor.countBook"],
+                ["preview.desk.pages"]
+              ],
+              "child": {
+                "side.statsWords": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "side.statsPages": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "editor.countSection": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "editor.countBook": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "preview.desk.pages": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "}
+              },
+              "tail": "\n        "
+            },
+            "ar": {
+              "indent": "\n          ",
+              "lines": [
+                ["side.statsWords", "side.statsPages"],
+                ["editor.countSection", "editor.countBook"],
+                ["preview.desk.pages"],
+                ["side.wordUnit"],
+                ["preview.desk.total"]
+              ],
+              "child": {
+                "side.statsWords": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "side.statsPages": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "editor.countSection": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "editor.countBook": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "preview.desk.pages": {
+                  "inline": true,
+                  "lines": [["few", "many", "other", "zero", "two"]],
+                  "keyRaw": {"few": "few", "many": "many", "other": "other", "zero": "zero", "two": "two"},
+                  "tail": " "
+                },
+                "side.wordUnit": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+                "preview.desk.total": {
+                  "inline": true,
+                  "lines": [["few", "many", "other", "zero", "two"]],
+                  "keyRaw": {"few": "few", "many": "many", "other": "other", "zero": "zero", "two": "two"},
+                  "tail": " "
+                }
+              },
+              "tail": "\n        "
+            },
+            "fr": {
+              "inline": true,
+              "lines": [["side.wordUnit"]],
+              "child": {"side.wordUnit": {"inline": true, "lines": [["one"]], "keyRaw": {"one": "one"}, "tail": " "}},
+              "tail": " "
+            }
+          },
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

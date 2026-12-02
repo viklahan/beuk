@@ -1,0 +1,345 @@
+{
+  "feature": "billing",
+  "strings": {
+    "en": {
+      "plan.trial": "Free trial until {date}.",
+      "plan.price": "One plan, {price}, opens everything.",
+      "plan.subscribed": "Your plan is active.",
+      "plan.grace": "The last payment didn’t go through. Everything stays open until {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Choose a plan",
+      "plan.manage": "Manage billing",
+      "plan.test": "test payments only",
+      "plan.unreachable": "Stripe can’t be reached just now. Nothing has changed; try again in a moment.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "es": {
+      "plan.trial": "Prueba gratuita hasta el {date}.",
+      "plan.price": "Un solo plan, {price}, lo abre todo.",
+      "plan.subscribed": "Tu plan está activo.",
+      "plan.grace": "El último pago no se pudo cobrar. Todo sigue abierto hasta el {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Elegir un plan",
+      "plan.manage": "Gestionar la facturación",
+      "plan.test": "solo pagos de prueba",
+      "plan.unreachable": "Ahora mismo no se puede contactar con Stripe. No ha cambiado nada; inténtalo de nuevo en un momento.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "fr": {
+      "plan.trial": "Essai gratuit jusqu’au {date}.",
+      "plan.price": "Une seule formule, {price}, ouvre tout.",
+      "plan.subscribed": "Votre formule est active.",
+      "plan.grace": "Le dernier paiement n’a pas abouti. Tout reste ouvert jusqu’au {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Choisir une formule",
+      "plan.manage": "Gérer la facturation",
+      "plan.test": "paiements de test uniquement",
+      "plan.unreachable": "Stripe est injoignable pour l’instant. Rien n’a changé ; réessayez dans un moment.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "de": {
+      "plan.trial": "Kostenlose Testphase bis {date}.",
+      "plan.price": "Ein Tarif, {price}, öffnet alles.",
+      "plan.subscribed": "Ihr Tarif ist aktiv.",
+      "plan.grace": "Die letzte Zahlung ist nicht durchgegangen. Alles bleibt bis {date} offen.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Tarif wählen",
+      "plan.manage": "Abrechnung verwalten",
+      "plan.test": "nur Testzahlungen",
+      "plan.unreachable": "Stripe ist gerade nicht erreichbar. Nichts hat sich geändert; versuchen Sie es gleich noch einmal.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "it": {
+      "plan.trial": "Prova gratuita fino al {date}.",
+      "plan.price": "Un solo piano, {price}, apre tutto.",
+      "plan.subscribed": "Il tuo piano è attivo.",
+      "plan.grace": "L’ultimo pagamento non è andato a buon fine. Tutto resta aperto fino al {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Scegli un piano",
+      "plan.manage": "Gestisci la fatturazione",
+      "plan.test": "solo pagamenti di prova",
+      "plan.unreachable": "Stripe non è raggiungibile in questo momento. Non è cambiato nulla; riprova tra poco.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "pt": {
+      "plan.trial": "Avaliação gratuita até {date}.",
+      "plan.price": "Um só plano, {price}, abre tudo.",
+      "plan.subscribed": "O seu plano está ativo.",
+      "plan.grace": "O último pagamento não foi aceite. Tudo continua aberto até {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Escolher um plano",
+      "plan.manage": "Gerir a faturação",
+      "plan.test": "apenas pagamentos de teste",
+      "plan.unreachable": "Não é possível contactar o Stripe agora. Nada mudou; tente novamente daqui a pouco.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "nl": {
+      "plan.trial": "Gratis proefperiode tot {date}.",
+      "plan.price": "Eén abonnement, {price}, opent alles.",
+      "plan.subscribed": "Uw abonnement is actief.",
+      "plan.grace": "De laatste betaling is niet gelukt. Alles blijft open tot {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Kies een abonnement",
+      "plan.manage": "Facturering beheren",
+      "plan.test": "alleen testbetalingen",
+      "plan.unreachable": "Stripe is nu niet bereikbaar. Er is niets veranderd; probeer het zo opnieuw.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "pl": {
+      "plan.trial": "Bezpłatny okres próbny do {date}.",
+      "plan.price": "Jeden plan, {price}, otwiera wszystko.",
+      "plan.subscribed": "Twój plan jest aktywny.",
+      "plan.grace": "Ostatnia płatność nie przeszła. Wszystko pozostaje otwarte do {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Wybierz plan",
+      "plan.manage": "Zarządzaj płatnościami",
+      "plan.test": "tylko płatności testowe",
+      "plan.unreachable": "Nie można teraz połączyć się ze Stripe. Nic się nie zmieniło; spróbuj ponownie za chwilę.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "ru": {
+      "plan.trial": "Бесплатный пробный период до {date}.",
+      "plan.price": "Один тариф, {price}, открывает всё.",
+      "plan.subscribed": "Ваш тариф активен.",
+      "plan.grace": "Последний платёж не прошёл. Всё остаётся открытым до {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Выбрать тариф",
+      "plan.manage": "Управление оплатой",
+      "plan.test": "только тестовые платежи",
+      "plan.unreachable": "Сейчас не удаётся связаться со Stripe. Ничего не изменилось; попробуйте чуть позже.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "tr": {
+      "plan.trial": "Ücretsiz deneme {date} tarihine kadar.",
+      "plan.price": "Tek plan, {price}, her şeyi açar.",
+      "plan.subscribed": "Planınız etkin.",
+      "plan.grace": "Son ödeme gerçekleşmedi. Her şey {date} tarihine kadar açık kalıyor.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "Bir plan seçin",
+      "plan.manage": "Faturalandırmayı yönetin",
+      "plan.test": "yalnızca test ödemeleri",
+      "plan.unreachable": "Stripe’a şu anda ulaşılamıyor. Hiçbir şey değişmedi; birazdan yeniden deneyin.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "ar": {
+      "plan.trial": "الفترة التجريبية المجانية حتى {date}.",
+      "plan.price": "خطة واحدة، {price}، تفتح كل شيء.",
+      "plan.subscribed": "خطتك مفعّلة.",
+      "plan.grace": "لم تنجح الدفعة الأخيرة. يبقى كل شيء متاحًا حتى {date}.",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "اختر خطة",
+      "plan.manage": "إدارة الفوترة",
+      "plan.test": "مدفوعات تجريبية فقط",
+      "plan.unreachable": "تعذّر الوصول إلى Stripe الآن. لم يتغير شيء؛ حاول مرة أخرى بعد قليل.",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "hi": {
+      "plan.trial": "{date} तक मुफ़्त ट्रायल।",
+      "plan.price": "एक ही प्लान, {price}, और सब कुछ खुल जाता है।",
+      "plan.subscribed": "आपका प्लान चालू है।",
+      "plan.grace": "पिछला भुगतान नहीं हो पाया। {date} तक सब कुछ खुला रहेगा।",
+      "plan.paused": "आपका मुफ़्त ट्रायल खत्म हो गया है। स्टोर के लिए तैयार EPUB, प्रिंट PDF, कवर रैप, शेल्फ़ में नई किताबें जोड़ना, पाठकों के लिए नए लिंक, सर्वर पर जाँच और संग्रह में सेव करना फ़िलहाल रुका हुआ है। आप अब भी लिख सकते हैं, टाइपसेट और प्रीव्यू कर सकते हैं, और अपने शब्द डाउनलोड कर सकते हैं: बैकअप फ़ाइल, Word और Markdown, और “Download all my data”।",
+      "plan.upgrade": "प्लान चुनें",
+      "plan.manage": "बिलिंग मैनेज करें",
+      "plan.test": "सिर्फ़ टेस्ट भुगतान",
+      "plan.unreachable": "अभी Stripe से संपर्क नहीं हो पा रहा। कुछ नहीं बदला है; थोड़ी देर में फिर से कोशिश करें।",
+      "plan.pausedToast": "आपका मुफ़्त ट्रायल खत्म हो गया है, इसलिए जब तक आप प्लान नहीं चुनते, यह रुका रहेगा। आप अब भी लिख सकते हैं, टाइपसेट और प्रीव्यू कर सकते हैं, और अपने शब्द डाउनलोड कर सकते हैं: बैकअप फ़ाइल, Word और Markdown, और “Download all my data”।"
+    },
+    "mr": {
+      "plan.trial": "{date} पर्यंत मोफत ट्रायल.",
+      "plan.price": "एकच प्लॅन, {price}, सर्व काही खुले.",
+      "plan.subscribed": "तुमचा प्लॅन सुरू आहे.",
+      "plan.grace": "शेवटचे पेमेंट झाले नाही. {date} पर्यंत सर्व काही खुले राहील.",
+      "plan.paused": "तुमची मोफत ट्रायल संपली आहे. स्टोअरसाठी तयार EPUB, प्रिंट PDF, मुखपृष्ठ रॅप, शेल्फवर नवी पुस्तके जोडणे, नव्या वाचनाच्या लिंक, सर्व्हरवरील तपासण्या आणि संग्रहात सेव्ह करणे थांबवले आहे. तुम्ही अजूनही लिहू शकता, मांडणी करू शकता, प्रीव्ह्यू पाहू शकता आणि तुमचे स्वतःचे शब्द डाउनलोड करू शकता: बॅकअप फाइल, Word आणि Markdown, आणि “Download all my data”.",
+      "plan.upgrade": "प्लॅन निवडा",
+      "plan.manage": "बिलिंग व्यवस्थापित करा",
+      "plan.test": "फक्त चाचणी पेमेंट",
+      "plan.unreachable": "आत्ता Stripe शी संपर्क होत नाही. काहीही बदललेले नाही; थोड्या वेळाने पुन्हा प्रयत्न करा.",
+      "plan.pausedToast": "तुमची मोफत ट्रायल संपली आहे, त्यामुळे तुम्ही प्लॅन निवडेपर्यंत हे थांबवले आहे. तुम्ही अजूनही लिहू शकता, मांडणी करू शकता, प्रीव्ह्यू पाहू शकता आणि तुमचे स्वतःचे शब्द डाउनलोड करू शकता: बॅकअप फाइल, Word आणि Markdown, आणि “Download all my data”."
+    },
+    "ja": {
+      "plan.trial": "無料トライアルは{date}までです。",
+      "plan.price": "ひとつのプラン（{price}）ですべてが使えます。",
+      "plan.subscribed": "プランは有効です。",
+      "plan.grace": "前回のお支払いが完了しませんでした。{date}まではすべてそのまま使えます。",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "プランを選ぶ",
+      "plan.manage": "お支払いの管理",
+      "plan.test": "テスト決済のみ",
+      "plan.unreachable": "今は Stripe に接続できません。何も変更されていません。少ししてからもう一度お試しください。",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    },
+    "zh-Hans": {
+      "plan.trial": "免费试用至 {date}。",
+      "plan.price": "一个方案（{price}）即可使用全部功能。",
+      "plan.subscribed": "你的方案已生效。",
+      "plan.grace": "上一次付款未成功。在 {date} 之前，一切照常可用。",
+      "plan.paused": "Your free trial has ended. The store-ready EPUB, the print PDF, the cover wrap, adding new books to your shelf, new reader links, server checks and saving to your archive are paused. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data.",
+      "plan.upgrade": "选择方案",
+      "plan.manage": "管理账单",
+      "plan.test": "仅限测试付款",
+      "plan.unreachable": "暂时无法连接 Stripe。没有任何改动，请稍后再试。",
+      "plan.pausedToast": "Your free trial has ended, so this is paused until you choose a plan. You can still write, typeset and preview, and download your own words: the backup file, Word and Markdown, and Download all my data."
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 692,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 693,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 694,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 695,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 696,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 697,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 698,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 699,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 700,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 701,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 702,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 703,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 704,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["plan.trial", "plan.price", "plan.subscribed", "plan.grace", "plan.paused", "plan.upgrade", "plan.manage", "plan.test", "plan.unreachable", "plan.pausedToast"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

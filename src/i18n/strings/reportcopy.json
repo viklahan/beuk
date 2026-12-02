@@ -1,0 +1,510 @@
+{
+  "feature": "reportcopy",
+  "strings": {
+    "en": {
+      "rpt.copy": "Copy report",
+      "rpt.download": "Download report",
+      "rpt.downloadPage": "Download as a web page",
+      "rpt.copied": "Report copied",
+      "rpt.copyRefused": "Your browser did not let Beuk copy to the clipboard. Download report saves the same text as a file.",
+      "rpt.h.book": "Book",
+      "rpt.h.file": "File checked",
+      "rpt.h.fileImported": "File imported",
+      "rpt.h.store": "Store and preset",
+      "rpt.h.when": "Date and time",
+      "rpt.h.build": "Beuk build",
+      "rpt.noTitle": "no title yet",
+      "rpt.noFile": "none: this check reads the book as it is laid out for print",
+      "rpt.buildUnknown": "not known: this page does not name its build",
+      "rpt.shelf": "your shelf (several books)",
+      "rpt.n.import": "Import report",
+      "rpt.n.storePrint": "Store-ready? Print",
+      "rpt.n.storeEbook": "Store-ready? eBook",
+      "rpt.n.epubcheck": "EPUBCheck report",
+      "rpt.n.preflight": "Print preflight",
+      "rpt.n.validate": "Structural validation",
+      "rpt.n.a11y": "Accessibility check",
+      "rpt.n.bulk": "Bulk import"
+    },
+    "es": {
+      "rpt.copy": "Copiar el informe",
+      "rpt.download": "Descargar el informe",
+      "rpt.downloadPage": "Descargar como página web",
+      "rpt.copied": "Informe copiado",
+      "rpt.copyRefused": "Tu navegador no permitió que Beuk copiara al portapapeles. Descargar el informe guarda el mismo texto en un archivo.",
+      "rpt.h.book": "Libro",
+      "rpt.h.file": "Archivo revisado",
+      "rpt.h.fileImported": "Archivo importado",
+      "rpt.h.store": "Tienda y ajuste predefinido",
+      "rpt.h.when": "Fecha y hora",
+      "rpt.h.build": "Versión de Beuk",
+      "rpt.noTitle": "aún sin título",
+      "rpt.noFile": "ninguno: esta comprobación lee el libro tal como se maqueta para imprenta",
+      "rpt.buildUnknown": "desconocida: esta página no indica su versión",
+      "rpt.shelf": "tu estantería (varios libros)",
+      "rpt.n.import": "Informe de importación",
+      "rpt.n.storePrint": "¿Listo para la tienda? Impresión",
+      "rpt.n.storeEbook": "¿Listo para la tienda? Libro electrónico",
+      "rpt.n.epubcheck": "Informe de EPUBCheck",
+      "rpt.n.preflight": "Comprobación previa de imprenta",
+      "rpt.n.validate": "Validación estructural",
+      "rpt.n.a11y": "Comprobación de accesibilidad",
+      "rpt.n.bulk": "Importación masiva"
+    },
+    "fr": {
+      "rpt.copy": "Copier le rapport",
+      "rpt.download": "Télécharger le rapport",
+      "rpt.downloadPage": "Télécharger en page web",
+      "rpt.copied": "Rapport copié",
+      "rpt.copyRefused": "Votre navigateur n’a pas permis à Beuk de copier dans le presse-papiers. Télécharger le rapport enregistre le même texte dans un fichier.",
+      "rpt.h.book": "Livre",
+      "rpt.h.file": "Fichier vérifié",
+      "rpt.h.fileImported": "Fichier importé",
+      "rpt.h.store": "Boutique et préréglage",
+      "rpt.h.when": "Date et heure",
+      "rpt.h.build": "Version de Beuk",
+      "rpt.noTitle": "pas encore de titre",
+      "rpt.noFile": "aucun : ce contrôle lit le livre tel qu’il est mis en page pour l’impression",
+      "rpt.buildUnknown": "inconnue : cette page n’indique pas sa version",
+      "rpt.shelf": "votre étagère (plusieurs livres)",
+      "rpt.n.import": "Rapport d’import",
+      "rpt.n.storePrint": "Prêt pour la boutique ? Impression",
+      "rpt.n.storeEbook": "Prêt pour la boutique ? Livre numérique",
+      "rpt.n.epubcheck": "Rapport EPUBCheck",
+      "rpt.n.preflight": "Contrôle prépresse",
+      "rpt.n.validate": "Validation structurelle",
+      "rpt.n.a11y": "Contrôle d’accessibilité",
+      "rpt.n.bulk": "Import groupé"
+    },
+    "de": {
+      "rpt.copy": "Bericht kopieren",
+      "rpt.download": "Bericht herunterladen",
+      "rpt.downloadPage": "Als Webseite herunterladen",
+      "rpt.copied": "Bericht kopiert",
+      "rpt.copyRefused": "Dein Browser hat Beuk das Kopieren in die Zwischenablage nicht erlaubt. „Bericht herunterladen“ speichert denselben Text als Datei.",
+      "rpt.h.book": "Buch",
+      "rpt.h.file": "Geprüfte Datei",
+      "rpt.h.fileImported": "Importierte Datei",
+      "rpt.h.store": "Shop und Vorgabe",
+      "rpt.h.when": "Datum und Uhrzeit",
+      "rpt.h.build": "Beuk-Version",
+      "rpt.noTitle": "noch kein Titel",
+      "rpt.noFile": "keine: diese Prüfung liest das Buch so, wie es für den Druck gesetzt ist",
+      "rpt.buildUnknown": "unbekannt: diese Seite nennt ihre Version nicht",
+      "rpt.shelf": "dein Regal (mehrere Bücher)",
+      "rpt.n.import": "Importbericht",
+      "rpt.n.storePrint": "Bereit für den Shop? Druck",
+      "rpt.n.storeEbook": "Bereit für den Shop? E-Book",
+      "rpt.n.epubcheck": "EPUBCheck-Bericht",
+      "rpt.n.preflight": "Druckvorstufen-Prüfung",
+      "rpt.n.validate": "Strukturelle Prüfung",
+      "rpt.n.a11y": "Prüfung der Barrierefreiheit",
+      "rpt.n.bulk": "Massenimport"
+    },
+    "it": {
+      "rpt.copy": "Copia il rapporto",
+      "rpt.download": "Scarica il rapporto",
+      "rpt.downloadPage": "Scarica come pagina web",
+      "rpt.copied": "Rapporto copiato",
+      "rpt.copyRefused": "Il tuo browser non ha permesso a Beuk di copiare negli appunti. Scarica il rapporto salva lo stesso testo in un file.",
+      "rpt.h.book": "Libro",
+      "rpt.h.file": "File controllato",
+      "rpt.h.fileImported": "File importato",
+      "rpt.h.store": "Store e preimpostazione",
+      "rpt.h.when": "Data e ora",
+      "rpt.h.build": "Versione di Beuk",
+      "rpt.noTitle": "ancora senza titolo",
+      "rpt.noFile": "nessuno: questo controllo legge il libro come è impaginato per la stampa",
+      "rpt.buildUnknown": "sconosciuta: questa pagina non indica la sua versione",
+      "rpt.shelf": "il tuo scaffale (più libri)",
+      "rpt.n.import": "Rapporto di importazione",
+      "rpt.n.storePrint": "Pronto per lo store? Stampa",
+      "rpt.n.storeEbook": "Pronto per lo store? eBook",
+      "rpt.n.epubcheck": "Rapporto EPUBCheck",
+      "rpt.n.preflight": "Controllo prestampa",
+      "rpt.n.validate": "Validazione strutturale",
+      "rpt.n.a11y": "Controllo di accessibilità",
+      "rpt.n.bulk": "Importazione multipla"
+    },
+    "pt": {
+      "rpt.copy": "Copiar o relatório",
+      "rpt.download": "Transferir o relatório",
+      "rpt.downloadPage": "Transferir como página web",
+      "rpt.copied": "Relatório copiado",
+      "rpt.copyRefused": "O seu navegador não deixou o Beuk copiar para a área de transferência. Transferir o relatório guarda o mesmo texto num ficheiro.",
+      "rpt.h.book": "Livro",
+      "rpt.h.file": "Ficheiro verificado",
+      "rpt.h.fileImported": "Ficheiro importado",
+      "rpt.h.store": "Loja e predefinição",
+      "rpt.h.when": "Data e hora",
+      "rpt.h.build": "Versão do Beuk",
+      "rpt.noTitle": "ainda sem título",
+      "rpt.noFile": "nenhum: esta verificação lê o livro tal como está paginado para impressão",
+      "rpt.buildUnknown": "desconhecida: esta página não indica a sua versão",
+      "rpt.shelf": "a sua estante (vários livros)",
+      "rpt.n.import": "Relatório de importação",
+      "rpt.n.storePrint": "Pronto para a loja? Impressão",
+      "rpt.n.storeEbook": "Pronto para a loja? Livro eletrónico",
+      "rpt.n.epubcheck": "Relatório do EPUBCheck",
+      "rpt.n.preflight": "Verificação pré-impressão",
+      "rpt.n.validate": "Validação estrutural",
+      "rpt.n.a11y": "Verificação de acessibilidade",
+      "rpt.n.bulk": "Importação em lote"
+    },
+    "nl": {
+      "rpt.copy": "Rapport kopiëren",
+      "rpt.download": "Rapport downloaden",
+      "rpt.downloadPage": "Downloaden als webpagina",
+      "rpt.copied": "Rapport gekopieerd",
+      "rpt.copyRefused": "Je browser liet Beuk niet naar het klembord kopiëren. Met Rapport downloaden bewaar je dezelfde tekst als bestand.",
+      "rpt.h.book": "Boek",
+      "rpt.h.file": "Gecontroleerd bestand",
+      "rpt.h.fileImported": "Geïmporteerd bestand",
+      "rpt.h.store": "Winkel en voorinstelling",
+      "rpt.h.when": "Datum en tijd",
+      "rpt.h.build": "Beuk-versie",
+      "rpt.noTitle": "nog geen titel",
+      "rpt.noFile": "geen: deze controle leest het boek zoals het voor druk is opgemaakt",
+      "rpt.buildUnknown": "onbekend: deze pagina noemt haar versie niet",
+      "rpt.shelf": "je boekenplank (meerdere boeken)",
+      "rpt.n.import": "Importrapport",
+      "rpt.n.storePrint": "Klaar voor de winkel? Druk",
+      "rpt.n.storeEbook": "Klaar voor de winkel? E-book",
+      "rpt.n.epubcheck": "EPUBCheck-rapport",
+      "rpt.n.preflight": "Drukvoorcontrole",
+      "rpt.n.validate": "Structurele validatie",
+      "rpt.n.a11y": "Toegankelijkheidscontrole",
+      "rpt.n.bulk": "Bulkimport"
+    },
+    "pl": {
+      "rpt.copy": "Kopiuj raport",
+      "rpt.download": "Pobierz raport",
+      "rpt.downloadPage": "Pobierz jako stronę internetową",
+      "rpt.copied": "Skopiowano raport",
+      "rpt.copyRefused": "Twoja przeglądarka nie pozwoliła Beuk skopiować do schowka. „Pobierz raport” zapisze ten sam tekst w pliku.",
+      "rpt.h.book": "Książka",
+      "rpt.h.file": "Sprawdzony plik",
+      "rpt.h.fileImported": "Zaimportowany plik",
+      "rpt.h.store": "Sklep i ustawienie",
+      "rpt.h.when": "Data i godzina",
+      "rpt.h.build": "Wersja Beuk",
+      "rpt.noTitle": "jeszcze bez tytułu",
+      "rpt.noFile": "brak: ta kontrola czyta książkę tak, jak jest złożona do druku",
+      "rpt.buildUnknown": "nieznana: ta strona nie podaje swojej wersji",
+      "rpt.shelf": "twoja półka (kilka książek)",
+      "rpt.n.import": "Raport z importu",
+      "rpt.n.storePrint": "Gotowe dla sklepu? Druk",
+      "rpt.n.storeEbook": "Gotowe dla sklepu? E-book",
+      "rpt.n.epubcheck": "Raport EPUBCheck",
+      "rpt.n.preflight": "Kontrola przeddrukowa",
+      "rpt.n.validate": "Walidacja strukturalna",
+      "rpt.n.a11y": "Kontrola dostępności",
+      "rpt.n.bulk": "Import zbiorczy"
+    },
+    "ru": {
+      "rpt.copy": "Копировать отчёт",
+      "rpt.download": "Скачать отчёт",
+      "rpt.downloadPage": "Скачать как веб-страницу",
+      "rpt.copied": "Отчёт скопирован",
+      "rpt.copyRefused": "Браузер не разрешил Beuk скопировать текст в буфер обмена. Кнопка «Скачать отчёт» сохранит тот же текст в файл.",
+      "rpt.h.book": "Книга",
+      "rpt.h.file": "Проверенный файл",
+      "rpt.h.fileImported": "Импортированный файл",
+      "rpt.h.store": "Магазин и набор настроек",
+      "rpt.h.when": "Дата и время",
+      "rpt.h.build": "Версия Beuk",
+      "rpt.noTitle": "пока без названия",
+      "rpt.noFile": "нет: эта проверка читает книгу в том виде, в каком она свёрстана для печати",
+      "rpt.buildUnknown": "неизвестна: эта страница не называет свою версию",
+      "rpt.shelf": "ваша полка (несколько книг)",
+      "rpt.n.import": "Отчёт об импорте",
+      "rpt.n.storePrint": "Готово для магазина? Печать",
+      "rpt.n.storeEbook": "Готово для магазина? Электронная книга",
+      "rpt.n.epubcheck": "Отчёт EPUBCheck",
+      "rpt.n.preflight": "Предпечатная проверка",
+      "rpt.n.validate": "Структурная проверка",
+      "rpt.n.a11y": "Проверка доступности",
+      "rpt.n.bulk": "Массовый импорт"
+    },
+    "tr": {
+      "rpt.copy": "Raporu kopyala",
+      "rpt.download": "Raporu indir",
+      "rpt.downloadPage": "Web sayfası olarak indir",
+      "rpt.copied": "Rapor kopyalandı",
+      "rpt.copyRefused": "Tarayıcınız Beuk'un panoya kopyalamasına izin vermedi. Raporu indir aynı metni bir dosyaya kaydeder.",
+      "rpt.h.book": "Kitap",
+      "rpt.h.file": "Denetlenen dosya",
+      "rpt.h.fileImported": "İçe aktarılan dosya",
+      "rpt.h.store": "Mağaza ve ön ayar",
+      "rpt.h.when": "Tarih ve saat",
+      "rpt.h.build": "Beuk sürümü",
+      "rpt.noTitle": "henüz başlık yok",
+      "rpt.noFile": "yok: bu kontrol kitabı baskı için dizildiği hâliyle okur",
+      "rpt.buildUnknown": "bilinmiyor: bu sayfa sürümünü belirtmiyor",
+      "rpt.shelf": "rafınız (birkaç kitap)",
+      "rpt.n.import": "İçe aktarma raporu",
+      "rpt.n.storePrint": "Mağazaya hazır mı? Baskı",
+      "rpt.n.storeEbook": "Mağazaya hazır mı? E-kitap",
+      "rpt.n.epubcheck": "EPUBCheck raporu",
+      "rpt.n.preflight": "Baskı öncesi kontrol",
+      "rpt.n.validate": "Yapısal doğrulama",
+      "rpt.n.a11y": "Erişilebilirlik kontrolü",
+      "rpt.n.bulk": "Toplu içe aktarma"
+    },
+    "ar": {
+      "rpt.copy": "نسخ التقرير",
+      "rpt.download": "تنزيل التقرير",
+      "rpt.downloadPage": "التنزيل كصفحة ويب",
+      "rpt.copied": "نُسخ التقرير",
+      "rpt.copyRefused": "لم يسمح متصفحك لـ Beuk بالنسخ إلى الحافظة. يحفظ «تنزيل التقرير» النص نفسه في ملف.",
+      "rpt.h.book": "الكتاب",
+      "rpt.h.file": "الملف الذي فُحص",
+      "rpt.h.fileImported": "الملف المستورد",
+      "rpt.h.store": "المتجر والإعداد المسبق",
+      "rpt.h.when": "التاريخ والوقت",
+      "rpt.h.build": "إصدار Beuk",
+      "rpt.noTitle": "بلا عنوان بعد",
+      "rpt.noFile": "لا يوجد: يقرأ هذا الفحص الكتاب كما هو منسّق للطباعة",
+      "rpt.buildUnknown": "غير معروف: لا تذكر هذه الصفحة إصدارها",
+      "rpt.shelf": "رفّك (عدة كتب)",
+      "rpt.n.import": "تقرير الاستيراد",
+      "rpt.n.storePrint": "جاهز للمتجر؟ الطباعة",
+      "rpt.n.storeEbook": "جاهز للمتجر؟ الكتاب الإلكتروني",
+      "rpt.n.epubcheck": "تقرير EPUBCheck",
+      "rpt.n.preflight": "الفحص قبل الطباعة",
+      "rpt.n.validate": "التحقق البنيوي",
+      "rpt.n.a11y": "فحص إمكانية الوصول",
+      "rpt.n.bulk": "الاستيراد الجماعي"
+    },
+    "hi": {
+      "rpt.copy": "रिपोर्ट कॉपी करें",
+      "rpt.download": "रिपोर्ट डाउनलोड करें",
+      "rpt.downloadPage": "वेब पेज के रूप में डाउनलोड करें",
+      "rpt.copied": "रिपोर्ट कॉपी हो गई",
+      "rpt.copyRefused": "आपके ब्राउज़र ने Beuk को क्लिपबोर्ड पर कॉपी नहीं करने दिया। “रिपोर्ट डाउनलोड करें” वही टेक्स्ट एक फ़ाइल में सेव करता है।",
+      "rpt.h.book": "किताब",
+      "rpt.h.file": "जाँची गई फ़ाइल",
+      "rpt.h.fileImported": "इम्पोर्ट की गई फ़ाइल",
+      "rpt.h.store": "स्टोर और प्रीसेट",
+      "rpt.h.when": "तारीख़ और समय",
+      "rpt.h.build": "Beuk का बिल्ड",
+      "rpt.noTitle": "अभी कोई शीर्षक नहीं",
+      "rpt.noFile": "कोई नहीं: यह जाँच किताब को वैसे पढ़ती है जैसे वह प्रिंट के लिए सजाई गई है",
+      "rpt.buildUnknown": "पता नहीं: यह पेज अपना बिल्ड नहीं बताता",
+      "rpt.shelf": "आपका शेल्फ़ (कई किताबें)",
+      "rpt.n.import": "इम्पोर्ट रिपोर्ट",
+      "rpt.n.storePrint": "स्टोर के लिए तैयार? प्रिंट",
+      "rpt.n.storeEbook": "स्टोर के लिए तैयार? ई-बुक",
+      "rpt.n.epubcheck": "EPUBCheck रिपोर्ट",
+      "rpt.n.preflight": "प्रिंट से पहले की जाँच",
+      "rpt.n.validate": "ढाँचे की जाँच",
+      "rpt.n.a11y": "सुलभता की जाँच",
+      "rpt.n.bulk": "एक साथ कई इम्पोर्ट"
+    },
+    "mr": {
+      "rpt.copy": "अहवाल कॉपी करा",
+      "rpt.download": "अहवाल डाउनलोड करा",
+      "rpt.downloadPage": "वेब पेज म्हणून डाउनलोड करा",
+      "rpt.copied": "अहवाल कॉपी झाला",
+      "rpt.copyRefused": "तुमच्या ब्राउझरने Beuk ला क्लिपबोर्डवर कॉपी करू दिले नाही. “अहवाल डाउनलोड करा” तोच मजकूर फाइलमध्ये सेव्ह करते.",
+      "rpt.h.book": "पुस्तक",
+      "rpt.h.file": "तपासलेली फाइल",
+      "rpt.h.fileImported": "इम्पोर्ट केलेली फाइल",
+      "rpt.h.store": "स्टोअर आणि प्रीसेट",
+      "rpt.h.when": "तारीख आणि वेळ",
+      "rpt.h.build": "Beuk चा बिल्ड",
+      "rpt.noTitle": "अजून शीर्षक नाही",
+      "rpt.noFile": "काहीही नाही: ही तपासणी पुस्तक प्रिंटसाठी जसे मांडले आहे तसे वाचते",
+      "rpt.buildUnknown": "माहीत नाही: हे पेज आपला बिल्ड सांगत नाही",
+      "rpt.shelf": "तुमचे शेल्फ (अनेक पुस्तके)",
+      "rpt.n.import": "इम्पोर्ट अहवाल",
+      "rpt.n.storePrint": "स्टोअरसाठी तयार? प्रिंट",
+      "rpt.n.storeEbook": "स्टोअरसाठी तयार? ई-बुक",
+      "rpt.n.epubcheck": "EPUBCheck अहवाल",
+      "rpt.n.preflight": "प्रिंट प्रीफ्लाइट",
+      "rpt.n.validate": "रचनेची तपासणी",
+      "rpt.n.a11y": "सुलभतेची तपासणी",
+      "rpt.n.bulk": "एकत्र इम्पोर्ट"
+    },
+    "ja": {
+      "rpt.copy": "レポートをコピー",
+      "rpt.download": "レポートをダウンロード",
+      "rpt.downloadPage": "Webページとしてダウンロード",
+      "rpt.copied": "レポートをコピーしました",
+      "rpt.copyRefused": "ブラウザーが Beuk によるクリップボードへのコピーを許可しませんでした。「レポートをダウンロード」で同じテキストをファイルに保存できます。",
+      "rpt.h.book": "本",
+      "rpt.h.file": "確認したファイル",
+      "rpt.h.fileImported": "取り込んだファイル",
+      "rpt.h.store": "ストアとプリセット",
+      "rpt.h.when": "日時",
+      "rpt.h.build": "Beuk のビルド",
+      "rpt.noTitle": "書名はまだありません",
+      "rpt.noFile": "なし：この確認は印刷用に組まれた本を読みます",
+      "rpt.buildUnknown": "不明：このページはビルド名を示していません",
+      "rpt.shelf": "本棚（複数の本）",
+      "rpt.n.import": "インポートレポート",
+      "rpt.n.storePrint": "ストア入稿OK？ 印刷",
+      "rpt.n.storeEbook": "ストア入稿OK？ 電子書籍",
+      "rpt.n.epubcheck": "EPUBCheck レポート",
+      "rpt.n.preflight": "印刷プリフライト",
+      "rpt.n.validate": "構造検証",
+      "rpt.n.a11y": "アクセシビリティチェック",
+      "rpt.n.bulk": "一括インポート"
+    },
+    "zh-Hans": {
+      "rpt.copy": "复制报告",
+      "rpt.download": "下载报告",
+      "rpt.downloadPage": "下载为网页",
+      "rpt.copied": "报告已复制",
+      "rpt.copyRefused": "你的浏览器不允许 Beuk 复制到剪贴板。“下载报告”会把同样的文字保存为文件。",
+      "rpt.h.book": "书",
+      "rpt.h.file": "检查的文件",
+      "rpt.h.fileImported": "导入的文件",
+      "rpt.h.store": "商店与预设",
+      "rpt.h.when": "日期和时间",
+      "rpt.h.build": "Beuk 版本",
+      "rpt.noTitle": "还没有书名",
+      "rpt.noFile": "无：此项检查读取按印刷排版的书",
+      "rpt.buildUnknown": "未知：此页面没有标明它的版本",
+      "rpt.shelf": "你的书架（多本书）",
+      "rpt.n.import": "导入报告",
+      "rpt.n.storePrint": "可以上架了吗？印刷",
+      "rpt.n.storeEbook": "可以上架了吗？电子书",
+      "rpt.n.epubcheck": "EPUBCheck 报告",
+      "rpt.n.preflight": "印前检查",
+      "rpt.n.validate": "结构验证",
+      "rpt.n.a11y": "无障碍检查",
+      "rpt.n.bulk": "批量导入"
+    }
+  },
+  "html": {
+    "const": "REPORTCOPY_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:reportcopy strings ==== — every import and export report can be copied whole as plain text or downloaded as",
+        "         the same text (V, 2026-12-01: \"allow user to copy or download the full export/import reports\"): the two buttons, the",
+        "         print report's web page (its own button, renamed beside them), the toasts, the text's header and each report's name.",
+        "         English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED",
+        "         drafts for V's sign-off: docs/strings-pending-signoff.md, section 27. */",
+        "      const REPORTCOPY_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(REPORTCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], REPORTCOPY_STRINGS[code]); });",
+        "      /* ==== /BEUK:reportcopy strings ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["rpt.copy", "rpt.download", "rpt.downloadPage", "rpt.copied", "rpt.copyRefused", "rpt.h.book", "rpt.h.file", "rpt.h.fileImported", "rpt.h.store", "rpt.h.when", "rpt.h.build", "rpt.noTitle", "rpt.noFile", "rpt.buildUnknown", "rpt.shelf", "rpt.n.import", "rpt.n.storePrint", "rpt.n.storeEbook", "rpt.n.epubcheck", "rpt.n.preflight", "rpt.n.validate", "rpt.n.a11y", "rpt.n.bulk"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}
