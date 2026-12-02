@@ -312,6 +312,9 @@ body.zen .pane-fold { display: none; }
 .ms-editor .ms-scene { text-align: center; color: var(--muted); margin: 0 0 .9em; letter-spacing: .3em; }
 .ms-editor .ms-image { margin: 0 0 .9em; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 8px; color: var(--muted); font-size: .8em; }
 .ms-editor .ms-image figcaption { font-style: italic; }
+/* the picture itself in its marker's box (the id it once drew in its place is the library's key, never the writer's) */
+.ms-editor .ms-image img { display: block; max-width: 100%; max-height: 16em; margin: 0 auto; border-radius: 4px; }
+.ms-editor .ms-image img + figcaption { margin-top: 6px; text-align: center; }
 .ms-editor .ms-container { margin: 0 0 .9em; padding-inline-start: 12px; border-inline-start: 2px solid var(--line); }
 .ms-editor .ms-container[data-open*="center"] { text-align: center; }
 .ms-editor .ms-container[data-open*="right"] { text-align: end; }

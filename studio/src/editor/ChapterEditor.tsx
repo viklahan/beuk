@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
-import { escKey, fragmentText, textOffsetToPos } from '@book/editor/index.js';
+import { escKey, fragmentText, observeMetaKeys, textOffsetToPos } from '@book/editor/index.js';
 import { toBook } from './bridge';
 import { editorText } from './insert';
 import { useLocale } from '../i18n/LocaleProvider';
 import { useToast } from '../shell/Toasts';
 import { clearActiveEditor, setActiveEditor } from './active';
 import { flushNormalize, markActive, toggleBookMark } from './behaviour';
-import { createChapterEditor } from './createEditor';
+import { createChapterEditor, type EditorPictures } from './createEditor';
+import { imageById, pictureSrc } from '../pictures/pictures';
 import type { RescueReport } from './rescueEditor';
 import { rescueNotice } from './rescueNotice';
 import { EditorToolbar } from './EditorToolbar';
@@ -67,6 +68,9 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     const m = rescueNotice(r, t);
     if (m) toast(m, 'Info');
   };
+  // the book's spine (BookProvider's), never the fragment's doc: that is the chapter's body doc (model v3)
+  const ydoc = useSpine();
+  const pictures = useBookPictures(ydoc, t);
   const showArea = useShowArea(fragment, sectionMap);
   const showAreaRef = useRef(showArea);
   showAreaRef.current = showArea;
@@ -81,7 +85,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
 
   useEffect(() => {
     if (!host.current) return;
-    const ed = createChapterEditor({ element: host.current, fragment, dir, lang, label, onRefuse: () => refuse.current(), onRescueResult: (r) => lost.current(r) });
+    const ed = createChapterEditor({ element: host.current, fragment, dir, lang, label, onRefuse: () => refuse.current(), onRescueResult: (r) => lost.current(r), pictures });
     // the pressed state changes rarely: re-render only when it does, never on every keystroke
     const sync = () => {
       const next = { strong: markActive(ed.state, 'strong'), em: markActive(ed.state, 'em') };
@@ -135,8 +139,6 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     editor.commands.focus();
   };
 
-  // the book's spine (BookProvider's), never the fragment's doc: that is the chapter's body doc (model v3)
-  const ydoc = useSpine();
   // 1.0's centre column: #editorMeta (the chapter heading block and its art rows), #insertToolbar, #sceneBar, #starterBar, the page, #sectionImages
   return (
     <>
@@ -154,6 +156,42 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );
+}
+
+/** The book's pictures for the editor's picture markers (V on prod, 2026-12-01: a frontispiece's marker with no alt
+ *  text drew the picture's id). One object for the editor's life: it reads the spine as it stands when asked, and
+ *  tells the markers to redraw when the book's images change, when the spine arrives, and when the language does
+ *  (the words for a picture the library does not have). */
+function useBookPictures(ydoc: Y.Doc | null, t: ReturnType<typeof useLocale>['t']): EditorPictures {
+  const spine = useRef(ydoc);
+  spine.current = ydoc;
+  const said = useRef(t);
+  said.current = t;
+  const subs = useRef(new Set<() => void>());
+  const fire = () => subs.current.forEach((fn) => fn());
+  useEffect(() => {
+    if (!ydoc) return;
+    fire();
+    return observeMetaKeys(ydoc, (keys) => {
+      if (keys.has('images')) fire();
+    });
+  }, [ydoc]);
+  useEffect(fire, [t]);
+  const pictures = useRef<EditorPictures>({
+    src: (id) => {
+      const y = spine.current;
+      const im = y ? imageById(y, id) : null;
+      return im ? pictureSrc(im) : null;
+    },
+    missing: () => said.current('scene.missing'),
+    subscribe: (fn) => {
+      subs.current.add(fn);
+      return () => {
+        subs.current.delete(fn);
+      };
+    },
+  });
+  return pictures.current;
 }
 
 /** 1.0's syncEditor `showArea`: `!isAuto || (s.type === "copyright" && String(s.content || "").trim().length > 0)`,
