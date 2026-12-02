@@ -48,6 +48,23 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # docs/engine-extraction-plan.md, step 0: every real test book's EPUB, for every export platform, built by the server
+  # and held file by file to tools/golden/epub-golden.json. Moving engine code out of client/index.html must keep it
+  # identical; a deliberate export change re-records it in its own commit (`npx tsx tools/golden/epub-golden.mts --write`).
+  golden:
+    name: golden exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx tsx tools/golden/epub-golden.mts
+
   studio:
     name: studio suite
     runs-on: ubuntu-latest
