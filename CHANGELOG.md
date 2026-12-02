@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-02 — A Workshop tab for names, titles, epigraphs, documents and prompts
+
+- **A fourth tab beside Outline: the Workshop.** It makes names (people, places, ships, inns, castles, organizations), book titles, chapter names, chapter epigraphs, fictional documents (letterheads, telegrams, waybills and stamps), writing prompts (including next-book and next-story ideas) and image prompts for covers, plates, maps and portraits, with alt text. It works offline, with no account and no key, in any of Beuk's 45 book languages, and starts on your book's language.
+- **The same seed gives the same list.** Generate makes five at a time; reuse a seed and the same settings to get the same list on any device, or press Generate again for the next one. Names and titles already shown for a book aren't shown again on that device. Story presets fill genre, era and premise in one click (the presets are in English).
+- **Only what you accept goes into the book.** Accepted items are saved in the book, so they travel with device and shelf saves; nothing is made again when you export. From there you can make a title the book's title or a chapter name the open chapter's, attach an epigraph under the open chapter's title, add a document or an illustration brief to the end of the open chapter, or save a title, prompt or brief to the Notebook.
+- **Rename a character in your manuscript.** Pick a Covenant character for an accepted name and Beuk lists every place its name, or a name it's also called, stands as a whole word, with the words around it and the capitalisation it found. Untick any place you want to keep; only the ticked ones change, once each, and the Covenant entry too if you ask. History keeps a snapshot first, and Undo puts it back. A chapter's epigraph appears under its title in the EPUB, Word, Markdown and standalone HTML exports; nothing else is changed when you export.
+- The Workshop's words are in English and drafted in the fourteen other interface languages, waiting to be signed off. Most drafts were written by Gemini (Google's model) when it built the first version; none of them has been read by a native speaker.
+
 ## 2026-12-01 — Remove a backdrop, drop cap or lead-in from every chapter at once
 
 - **"Remove from every chapter…" stands beside "Use on every chapter…"** at the end of a chapter's settings. Choose the chapter backdrop, the drop cap or the small-caps lead-in, and it is taken off every chapter of the body, this one included, in one step.

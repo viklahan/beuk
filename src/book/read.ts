@@ -108,6 +108,7 @@ const TOP: Record<string, Spec> = {
   historyPool: { t: 'object', def: { images: [], fonts: [], covers: [] } },
   importReport: { t: 'objectOrNull', def: null },
   bible: { t: 'object' }, notebook: { t: 'object' }, research: { t: 'object' },
+  generated: { t: 'object' },
   audio: { t: 'object', def: { ...AUDIO_DEFAULT, include: {}, pron: [], dismissed: [] } },
   manuscript: { t: 'object', def: MANUSCRIPT_DEFAULT },
   dictation: { t: 'object', def: { ...DICTATION_DEFAULT, recent: [] } },

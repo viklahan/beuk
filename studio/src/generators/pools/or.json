@@ -1,0 +1,378 @@
+{
+  "language": "or",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "ସୁମିତ୍ରା",
+        "transliteration": "Sumitra",
+        "meaning": "good friend"
+      },
+      {
+        "display": "କବିତା",
+        "transliteration": "Kabita",
+        "meaning": "poetry"
+      },
+      {
+        "display": "ମଧୁସ୍ମିତା",
+        "transliteration": "Madhusmita",
+        "meaning": "sweet smile"
+      },
+      {
+        "display": "ଅନନ୍ୟା",
+        "transliteration": "Ananya",
+        "meaning": "peerless"
+      },
+      {
+        "display": "ଲୋପାମୁଦ୍ରା",
+        "transliteration": "Lopamudra",
+        "meaning": "learned"
+      },
+      {
+        "display": "ରଶ୍ମି",
+        "transliteration": "Rashmi",
+        "meaning": "sunbeam"
+      }
+    ],
+    "m": [
+      {
+        "display": "ଆଲୋକ",
+        "transliteration": "Aloka",
+        "meaning": "bright light"
+      },
+      {
+        "display": "ସୌମ୍ୟ",
+        "transliteration": "Soumya",
+        "meaning": "calm"
+      },
+      {
+        "display": "ସୁବ୍ରତ",
+        "transliteration": "Subrata",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "ରୋହନ",
+        "transliteration": "Rohan",
+        "meaning": "ascending"
+      },
+      {
+        "display": "ପ୍ରଶାନ୍ତ",
+        "transliteration": "Prashanta",
+        "meaning": "peaceful"
+      },
+      {
+        "display": "ବିକାଶ",
+        "transliteration": "Bikash",
+        "meaning": "growth"
+      }
+    ],
+    "n": [
+      {
+        "display": "କିରଣ",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "କମଳ",
+        "transliteration": "Kamala",
+        "meaning": "lotus"
+      },
+      {
+        "display": "ଶିଶିର",
+        "transliteration": "Shishira",
+        "meaning": "dew"
+      },
+      {
+        "display": "ପବନ",
+        "transliteration": "Pabana",
+        "meaning": "wind"
+      },
+      {
+        "display": "ନୀଳ",
+        "transliteration": "Neela",
+        "meaning": "blue"
+      },
+      {
+        "display": "ଆଶା",
+        "transliteration": "Asha",
+        "meaning": "hope"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "ମହାନ୍ତି",
+      "transliteration": "Mohanty",
+      "meaning": "scribe"
+    },
+    {
+      "display": "ପଟ୍ଟନାୟକ",
+      "transliteration": "Patnaik",
+      "meaning": "city steward"
+    },
+    {
+      "display": "ଦାସ",
+      "transliteration": "Das",
+      "meaning": "devoted"
+    },
+    {
+      "display": "ମିଶ୍ର",
+      "transliteration": "Mishra",
+      "meaning": "scholar"
+    },
+    {
+      "display": "ସାହୁ",
+      "transliteration": "Sahu",
+      "meaning": "merchant"
+    },
+    {
+      "display": "ବେହେରା",
+      "transliteration": "Behera",
+      "meaning": "leader"
+    }
+  ],
+  "places": [
+    {
+      "display": "ଧବଳଘାଟ",
+      "transliteration": "Dhabalaghat",
+      "meaning": "white river landing"
+    },
+    {
+      "display": "କୁହୁଡ଼ିଗ୍ରାମ",
+      "transliteration": "Kuhudigram",
+      "meaning": "misty village"
+    },
+    {
+      "display": "ପଥରସେତୁ",
+      "transliteration": "Patharasetu",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "ନୀଳହ୍ରଦ",
+      "transliteration": "Neelahrada",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "ପୁରାତନ ବନ୍ଦର",
+      "transliteration": "Puratana Bandara",
+      "meaning": "old port"
+    },
+    {
+      "display": "ବାଲୁକାକୂଳ",
+      "transliteration": "Balukakula",
+      "meaning": "sandy shore"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "ଝଡ଼ରେ ଆଶ୍ରୟ ନେଇଥିବା ଡଙ୍ଗାକୁ କୌଣସି ଘାଟ ଭୁଲେ ନାହିଁ।",
+      "attributedTo": "ଗୋପାଳ ମହାନ୍ତି, ଘାଟ ଖାତା"
+    },
+    {
+      "text": "କୁହୁଡ଼ିରେ ବତୀଘର ଓ ହାତର ଲଣ୍ଠନ ସମାନ ଦିଶେ।",
+      "attributedTo": "ସୁଲୋଚନା ପଟ୍ଟନାୟକ, ଚିଠିପତ୍ର"
+    },
+    {
+      "text": "ଶୁଳ୍କ ବହିରେ ବାକ୍ସର ଓଜନ ଲେଖାଥାଏ, ଭିତରର କଥା ନୁହେଁ।",
+      "attributedTo": "ନାରାୟଣ ସାହୁ, ପୁରୁଣା ନଥି"
+    },
+    {
+      "text": "ଦରାଜରେ ଥିବା ଚିଠି ପଠାଯାଇଥିବା ଚିଠିଠାରୁ ଭାରୀ।",
+      "attributedTo": "ବସନ୍ତୀ ମିଶ୍ର, ଦିନଲିପି"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "କାର୍ଯ୍ୟାଳୟ",
+            "value": "ବନ୍ଦର ଓ ଶୁଳ୍କ କାର୍ଯ୍ୟାଳୟ, {place}"
+          },
+          {
+            "label": "ପତ୍ର ସଂଖ୍ୟା",
+            "value": "{ref}"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          },
+          {
+            "label": "ପ୍ରେରକ",
+            "value": "{person}"
+          },
+          {
+            "label": "ବିଷୟ",
+            "value": "ଲଙ୍ଗର ଅନୁମତି ଓ ମାଲ ତାଲିକା"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "କାର୍ଯ୍ୟାଳୟ",
+            "value": "ଡାକ ଓ ତାର ବିଭାଗ, {place}"
+          },
+          {
+            "label": "ପତ୍ର ସଂଖ୍ୟା",
+            "value": "{ref}"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          },
+          {
+            "label": "ପ୍ରେରକ",
+            "value": "{person}"
+          },
+          {
+            "label": "ବିଷୟ",
+            "value": "ତ୍ରୈମାସିକ ପରିବହନ ବିବରଣୀ"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "ତାରଘର",
+            "value": "{place}"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          },
+          {
+            "label": "ପ୍ରାପକ",
+            "value": "{person}"
+          },
+          {
+            "label": "ବାର୍ତ୍ତା",
+            "value": "କୁହୁଡ଼ି ଯୋଗୁଁ ଜାହାଜ ବିଳମ୍ବିତ ଷ୍ଟପ ଘାଟରେ ଅପେକ୍ଷା କରନ୍ତୁ ଷ୍ଟପ"
+          },
+          {
+            "label": "ପତ୍ର ସଂଖ୍ୟା",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ତାରଘର",
+            "value": "{place}"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          },
+          {
+            "label": "ପ୍ରାପକ",
+            "value": "{person}"
+          },
+          {
+            "label": "ବାର୍ତ୍ତା",
+            "value": "କାଗଜପତ୍ର ସୁରକ୍ଷିତ ପହଞ୍ଚିଲା ଷ୍ଟପ ଖବର ଦିଅନ୍ତୁ ଷ୍ଟପ"
+          },
+          {
+            "label": "ପତ୍ର ସଂଖ୍ୟା",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "ଚାଲାଣ ନଂ",
+            "value": "{ref}"
+          },
+          {
+            "label": "ପ୍ରସ୍ଥାନ ସ୍ଥାନ",
+            "value": "{place}"
+          },
+          {
+            "label": "ଗ୍ରହୀତା",
+            "value": "{person}"
+          },
+          {
+            "label": "ସାମଗ୍ରୀ",
+            "value": "ଦଶ ବାକ୍ସ ମାପଯନ୍ତ୍ର ଓ ମାନଚିତ୍ର"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ଚାଲାଣ ନଂ",
+            "value": "{ref}"
+          },
+          {
+            "label": "ପ୍ରସ୍ଥାନ ସ୍ଥାନ",
+            "value": "{place}"
+          },
+          {
+            "label": "ଗ୍ରହୀତା",
+            "value": "{person}"
+          },
+          {
+            "label": "ସାମଗ୍ରୀ",
+            "value": "ଛଅ ବଣ୍ଡଲ ପାଲ କପଡ଼ା"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "କର୍ତ୍ତୃପକ୍ଷ",
+            "value": "ଶୁଳ୍କ ମୋହର — {place}"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          },
+          {
+            "label": "କିରାଣୀ",
+            "value": "{person}"
+          },
+          {
+            "label": "ପତ୍ର ସଂଖ୍ୟା",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "କର୍ତ୍ତୃପକ୍ଷ",
+            "value": "ନଗର ଅଭିଲେଖାଗାର — {place}"
+          },
+          {
+            "label": "ତାରିଖ",
+            "value": "{date}"
+          },
+          {
+            "label": "କିରାଣୀ",
+            "value": "{person}"
+          },
+          {
+            "label": "ପତ୍ର ସଂଖ୍ୟା",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

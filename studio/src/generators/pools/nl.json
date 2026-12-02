@@ -1,0 +1,378 @@
+{
+  "language": "nl",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Sanne",
+        "transliteration": null,
+        "meaning": "lelie"
+      },
+      {
+        "display": "Lotte",
+        "transliteration": null,
+        "meaning": "vrij en sterk"
+      },
+      {
+        "display": "Maren",
+        "transliteration": null,
+        "meaning": "van de zee"
+      },
+      {
+        "display": "Noor",
+        "transliteration": null,
+        "meaning": "licht"
+      },
+      {
+        "display": "Fleur",
+        "transliteration": null,
+        "meaning": "bloem"
+      },
+      {
+        "display": "Anouk",
+        "transliteration": null,
+        "meaning": "genade"
+      }
+    ],
+    "m": [
+      {
+        "display": "Bram",
+        "transliteration": null,
+        "meaning": "vader van velen"
+      },
+      {
+        "display": "Hendrik",
+        "transliteration": null,
+        "meaning": "heer van het huis"
+      },
+      {
+        "display": "Pieter",
+        "transliteration": null,
+        "meaning": "rots"
+      },
+      {
+        "display": "Willem",
+        "transliteration": null,
+        "meaning": "vaste beschermer"
+      },
+      {
+        "display": "Thijs",
+        "transliteration": null,
+        "meaning": "geschenk"
+      },
+      {
+        "display": "Joost",
+        "transliteration": null,
+        "meaning": "rechtvaardig"
+      }
+    ],
+    "n": [
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "stralende faam"
+      },
+      {
+        "display": "Sam",
+        "transliteration": null,
+        "meaning": "die luistert"
+      },
+      {
+        "display": "Jip",
+        "transliteration": null,
+        "meaning": "helder en vrij"
+      },
+      {
+        "display": "Noa",
+        "transliteration": null,
+        "meaning": "rust"
+      },
+      {
+        "display": "Bo",
+        "transliteration": null,
+        "meaning": "bewoner"
+      },
+      {
+        "display": "Sascha",
+        "transliteration": null,
+        "meaning": "beschermer"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Vermeer",
+      "transliteration": null,
+      "meaning": "van het meer"
+    },
+    {
+      "display": "Bakker",
+      "transliteration": null,
+      "meaning": "broodbakker"
+    },
+    {
+      "display": "De Vries",
+      "transliteration": null,
+      "meaning": "uit Friesland"
+    },
+    {
+      "display": "Koster",
+      "transliteration": null,
+      "meaning": "bewaarder"
+    },
+    {
+      "display": "Van Dijk",
+      "transliteration": null,
+      "meaning": "aan de dijk"
+    },
+    {
+      "display": "Visser",
+      "transliteration": null,
+      "meaning": "visser"
+    }
+  ],
+  "places": [
+    {
+      "display": "Zandvoort-Oost",
+      "transliteration": null,
+      "meaning": "zandige doorgang"
+    },
+    {
+      "display": "Klaarwater",
+      "transliteration": null,
+      "meaning": "helder water"
+    },
+    {
+      "display": "Molenbeek",
+      "transliteration": null,
+      "meaning": "beek bij de molen"
+    },
+    {
+      "display": "Noordhaven",
+      "transliteration": null,
+      "meaning": "noordelijke haven"
+    },
+    {
+      "display": "Rietveld",
+      "transliteration": null,
+      "meaning": "veld vol riet"
+    },
+    {
+      "display": "IJsselbrug",
+      "transliteration": null,
+      "meaning": "brug over de stroom"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Een dijk vergeet de storm nooit die haar voeten heeft getest.",
+      "attributedTo": "Cornelis Van Dijk, Polderboeken"
+    },
+    {
+      "text": "In een net geschreven kasboek schuilt soms het grootste geheim.",
+      "attributedTo": "Geertruida Koster, Havenbrieven"
+    },
+    {
+      "text": "De mist boven het kanaal maakt elke lantaarn tot een kompas.",
+      "attributedTo": "Arend Visser, Scheepsjournaal"
+    },
+    {
+      "text": "Wie de sleutel bewaart, kent ook de stilte achter de deur.",
+      "attributedTo": "Machteld Bakker, Stadsarchief"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Kantoor",
+            "value": "Havenmeesterskantoor, {place}"
+          },
+          {
+            "label": "Kenmerk",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Afzender",
+            "value": "{person}"
+          },
+          {
+            "label": "Betreft",
+            "value": "Ligplaatsvergunning en ladingslijst"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Kantoor",
+            "value": "Waterschap en Sluisbeheer, {place}"
+          },
+          {
+            "label": "Kenmerk",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Afzender",
+            "value": "{person}"
+          },
+          {
+            "label": "Betreft",
+            "value": "Kwartaaloverzicht sluisdoorgang"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telegraafkantoor",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Ontvanger",
+            "value": "{person}"
+          },
+          {
+            "label": "Bericht",
+            "value": "SCHIP VERTRAAGD DOOR MIST STOP WACHT AAN NOORDKADE STOP"
+          },
+          {
+            "label": "Kenmerk",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telegraafkantoor",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Ontvanger",
+            "value": "{person}"
+          },
+          {
+            "label": "Bericht",
+            "value": "STUKKEN ONGESCHONDEN ONTVANGEN STOP BEVESTIG VERTREK STOP"
+          },
+          {
+            "label": "Kenmerk",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Vrachtbrief nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Herkomst",
+            "value": "{place}"
+          },
+          {
+            "label": "Geadresseerde",
+            "value": "{person}"
+          },
+          {
+            "label": "Lading",
+            "value": "Twaalf kisten koperen instrumenten en zeekaarten"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Vrachtbrief nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Herkomst",
+            "value": "{place}"
+          },
+          {
+            "label": "Geadresseerde",
+            "value": "{person}"
+          },
+          {
+            "label": "Lading",
+            "value": "Acht balen zeildoek"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Instantie",
+            "value": "Douanekantoor — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Ambtenaar",
+            "value": "{person}"
+          },
+          {
+            "label": "Kenmerk",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Instantie",
+            "value": "Gemeentearchief — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Ambtenaar",
+            "value": "{person}"
+          },
+          {
+            "label": "Kenmerk",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

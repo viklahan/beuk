@@ -1,0 +1,378 @@
+{
+  "language": "de",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Clara",
+        "transliteration": null,
+        "meaning": "hell und klar"
+      },
+      {
+        "display": "Frieda",
+        "transliteration": null,
+        "meaning": "Frieden bringend"
+      },
+      {
+        "display": "Greta",
+        "transliteration": null,
+        "meaning": "Perle"
+      },
+      {
+        "display": "Johanna",
+        "transliteration": null,
+        "meaning": "gnädig"
+      },
+      {
+        "display": "Lina",
+        "transliteration": null,
+        "meaning": "sanft und beständig"
+      },
+      {
+        "display": "Marta",
+        "transliteration": null,
+        "meaning": "Herrin des Hauses"
+      }
+    ],
+    "m": [
+      {
+        "display": "Kaspar",
+        "transliteration": null,
+        "meaning": "Schatzmeister"
+      },
+      {
+        "display": "Jakob",
+        "transliteration": null,
+        "meaning": "Fersenhalter"
+      },
+      {
+        "display": "Konrad",
+        "transliteration": null,
+        "meaning": "kühner Ratgeber"
+      },
+      {
+        "display": "Lukas",
+        "transliteration": null,
+        "meaning": "Lichtbringer"
+      },
+      {
+        "display": "Oskar",
+        "transliteration": null,
+        "meaning": "Speer der Ruhe"
+      },
+      {
+        "display": "Wilhelm",
+        "transliteration": null,
+        "meaning": "entschlossener Schutz"
+      }
+    ],
+    "n": [
+      {
+        "display": "Sascha",
+        "transliteration": null,
+        "meaning": "Beschützer"
+      },
+      {
+        "display": "Kim",
+        "transliteration": null,
+        "meaning": "kühner Geist"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "glänzender Ruhm"
+      },
+      {
+        "display": "Luca",
+        "transliteration": null,
+        "meaning": "Licht"
+      },
+      {
+        "display": "Toni",
+        "transliteration": null,
+        "meaning": "unschätzbar"
+      },
+      {
+        "display": "Eike",
+        "transliteration": null,
+        "meaning": "Eichenklinge"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Brenner",
+      "transliteration": null,
+      "meaning": "Köhler am Pass"
+    },
+    {
+      "display": "Falkner",
+      "transliteration": null,
+      "meaning": "Falkenmeister"
+    },
+    {
+      "display": "Lindner",
+      "transliteration": null,
+      "meaning": "bei der Linde"
+    },
+    {
+      "display": "Steiner",
+      "transliteration": null,
+      "meaning": "am steinigen Hang"
+    },
+    {
+      "display": "Vogler",
+      "transliteration": null,
+      "meaning": "Vogelfänger"
+    },
+    {
+      "display": "Winterfeld",
+      "transliteration": null,
+      "meaning": "Winteracker"
+    }
+  ],
+  "places": [
+    {
+      "display": "Tannenberg",
+      "transliteration": null,
+      "meaning": "Berg der Tannen"
+    },
+    {
+      "display": "Kaltenbach",
+      "transliteration": null,
+      "meaning": "kalter Bach"
+    },
+    {
+      "display": "Nebelhausen",
+      "transliteration": null,
+      "meaning": "Häuser im Nebel"
+    },
+    {
+      "display": "Steinfurt",
+      "transliteration": null,
+      "meaning": "steinige Furt"
+    },
+    {
+      "display": "Silbersee",
+      "transliteration": null,
+      "meaning": "silberner See"
+    },
+    {
+      "display": "Eichenbrück",
+      "transliteration": null,
+      "meaning": "Eichenbrücke"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Kein Fluss fragt die Brücke, wie lange ihre Steine noch halten.",
+      "attributedTo": "Gottlieb Falkner, Wasserbau-Hefte"
+    },
+    {
+      "text": "Ein sauber geführtes Buch verbirgt am besten, was nie gezählt wurde.",
+      "attributedTo": "Hedwig Lindner, Briefe aus Steinfurt"
+    },
+    {
+      "text": "Der Fahrplan kennt keine Geduld, wohl aber der Winter.",
+      "attributedTo": "Anselm Brenner, Eisenbahnchronik"
+    },
+    {
+      "text": "Wer den Schlüssel hütet, kennt auch das Gewicht der Tür.",
+      "attributedTo": "Irmgard Winterfeld, Hausarchiv"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Amt",
+            "value": "Hafen- und Zollamt, {place}"
+          },
+          {
+            "label": "Aktenzeichen",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Absender",
+            "value": "{person}"
+          },
+          {
+            "label": "Betreff",
+            "value": "Frachtfreigabe und Liegeplatz"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Amt",
+            "value": "Norddeutsche Eisenbahnverwaltung, {place}"
+          },
+          {
+            "label": "Aktenzeichen",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Absender",
+            "value": "{person}"
+          },
+          {
+            "label": "Betreff",
+            "value": "Vierteljährliche Bestandsaufnahme"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telegrafenamt",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Empfänger",
+            "value": "{person}"
+          },
+          {
+            "label": "Depesche",
+            "value": "ZUG WEGEN SCHNEEFALL VERSPÄTET STOP WARTE AM BAHNHOF STOP"
+          },
+          {
+            "label": "Aktenzeichen",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telegrafenamt",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Empfänger",
+            "value": "{person}"
+          },
+          {
+            "label": "Depesche",
+            "value": "AKTEN UNVERSEHRT EINGETROFFEN STOP BITTE BESTÄTIGEN STOP"
+          },
+          {
+            "label": "Aktenzeichen",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Frachtbrief Nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Abgangsort",
+            "value": "{place}"
+          },
+          {
+            "label": "Empfänger",
+            "value": "{person}"
+          },
+          {
+            "label": "Sendung",
+            "value": "Acht Kisten Messinginstrumente und Landkarten"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Frachtbrief Nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Abgangsort",
+            "value": "{place}"
+          },
+          {
+            "label": "Empfänger",
+            "value": "{person}"
+          },
+          {
+            "label": "Sendung",
+            "value": "Zehn Ballen Druckpapier"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Behörde",
+            "value": "Zollprüfstelle — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Beamter",
+            "value": "{person}"
+          },
+          {
+            "label": "Aktenzeichen",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Behörde",
+            "value": "Stadtarchiv — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Beamter",
+            "value": "{person}"
+          },
+          {
+            "label": "Aktenzeichen",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

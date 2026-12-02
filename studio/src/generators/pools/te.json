@@ -1,0 +1,378 @@
+{
+  "language": "te",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "కావ్య",
+        "transliteration": "Kavya",
+        "meaning": "poetic"
+      },
+      {
+        "display": "వెన్నెల",
+        "transliteration": "Vennela",
+        "meaning": "moonlight"
+      },
+      {
+        "display": "సిరి",
+        "transliteration": "Siri",
+        "meaning": "prosperity"
+      },
+      {
+        "display": "లహరి",
+        "transliteration": "Lahari",
+        "meaning": "gentle wave"
+      },
+      {
+        "display": "చందన",
+        "transliteration": "Chandana",
+        "meaning": "sandalwood"
+      },
+      {
+        "display": "భావన",
+        "transliteration": "Bhavana",
+        "meaning": "thoughtful"
+      }
+    ],
+    "m": [
+      {
+        "display": "అర్జున్",
+        "transliteration": "Arjun",
+        "meaning": "bright"
+      },
+      {
+        "display": "కార్తీక్",
+        "transliteration": "Karthik",
+        "meaning": "courageous"
+      },
+      {
+        "display": "వరుణ్",
+        "transliteration": "Varun",
+        "meaning": "keeper of waters"
+      },
+      {
+        "display": "సందీప్",
+        "transliteration": "Sandeep",
+        "meaning": "lit lamp"
+      },
+      {
+        "display": "రవి",
+        "transliteration": "Ravi",
+        "meaning": "sun"
+      },
+      {
+        "display": "కిరణ్",
+        "transliteration": "Kiran",
+        "meaning": "sunbeam"
+      }
+    ],
+    "n": [
+      {
+        "display": "కిరణ్",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "తేజ",
+        "transliteration": "Teja",
+        "meaning": "radiance"
+      },
+      {
+        "display": "మధు",
+        "transliteration": "Madhu",
+        "meaning": "sweet"
+      },
+      {
+        "display": "పవన్",
+        "transliteration": "Pavan",
+        "meaning": "breeze"
+      },
+      {
+        "display": "శశి",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      },
+      {
+        "display": "చైత్ర",
+        "transliteration": "Chaitra",
+        "meaning": "spring"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "రావు",
+      "transliteration": "Rao",
+      "meaning": "steward"
+    },
+    {
+      "display": "రెడ్డి",
+      "transliteration": "Reddy",
+      "meaning": "headman"
+    },
+    {
+      "display": "నాయుడు",
+      "transliteration": "Naidu",
+      "meaning": "leader"
+    },
+    {
+      "display": "శర్మ",
+      "transliteration": "Sarma",
+      "meaning": "shelter"
+    },
+    {
+      "display": "వర్మ",
+      "transliteration": "Varma",
+      "meaning": "protector"
+    },
+    {
+      "display": "చౌదరి",
+      "transliteration": "Chowdary",
+      "meaning": "keeper"
+    }
+  ],
+  "places": [
+    {
+      "display": "తెల్లరేవు",
+      "transliteration": "Tellarevu",
+      "meaning": "white landing"
+    },
+    {
+      "display": "మంచుకొండ",
+      "transliteration": "Manchukonda",
+      "meaning": "misty hill"
+    },
+    {
+      "display": "రాతివంతెన",
+      "transliteration": "Rativantena",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "నీలిసరస్సు",
+      "transliteration": "Neelisarassu",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "పాతరేవు",
+      "transliteration": "Patarevu",
+      "meaning": "old harbor"
+    },
+    {
+      "display": "ఇసుకతీరం",
+      "transliteration": "Isukateeram",
+      "meaning": "sandy coast"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "తుఫానులో ఆశ్రయం పొందిన పడవను ఏ రేవూ మరచిపోదు.",
+      "attributedTo": "సుబ్బారావు నాయుడు, రేవు పుస్తకం"
+    },
+    {
+      "text": "మంచులో దీపస్తంభం చేతి లాంతరులాగే కనిపిస్తుంది.",
+      "attributedTo": "సుశీల శర్మ, తీరపు ఉత్తరాలు"
+    },
+    {
+      "text": "సుంకం పుస్తకం పెట్టె బరువు రాస్తుంది, లోపలి కథ కాదు.",
+      "attributedTo": "వెంకటేశ్వర వర్మ, పాత కాగితాలు"
+    },
+    {
+      "text": "పంపని ఉత్తరం పంపిన ఉత్తరం కంటే బరువుగా ఉంటుంది.",
+      "attributedTo": "కమల చౌదరి, దినచర్య"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "కార్యాలయం",
+            "value": "రేవు మరియు సుంకం కార్యాలయం, {place}"
+          },
+          {
+            "label": "సూచన సంఖ్య",
+            "value": "{ref}"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          },
+          {
+            "label": "పంపినవారు",
+            "value": "{person}"
+          },
+          {
+            "label": "విషయం",
+            "value": "లంగరు అనుమతి మరియు సరుకు జాబితా"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "కార్యాలయం",
+            "value": "తపాలా మరియు తంతి శాఖ, {place}"
+          },
+          {
+            "label": "సూచన సంఖ్య",
+            "value": "{ref}"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          },
+          {
+            "label": "పంపినవారు",
+            "value": "{person}"
+          },
+          {
+            "label": "విషయం",
+            "value": "త్రైమాసిక రవాణా నివేదిక"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "తంతి కార్యాలయం",
+            "value": "{place}"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          },
+          {
+            "label": "స్వీకర్త",
+            "value": "{person}"
+          },
+          {
+            "label": "సందేశం",
+            "value": "మంచు వల్ల ఓడ ఆలస్యం ఆగు రేవు వద్ద వేచి ఉండండి ఆగు"
+          },
+          {
+            "label": "సూచన సంఖ్య",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "తంతి కార్యాలయం",
+            "value": "{place}"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          },
+          {
+            "label": "స్వీకర్త",
+            "value": "{person}"
+          },
+          {
+            "label": "సందేశం",
+            "value": "పత్రాలు సురక్షితంగా అందాయి ఆగు నిర్ధారించండి ఆగు"
+          },
+          {
+            "label": "సూచన సంఖ్య",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "సరుకు రసీదు",
+            "value": "{ref}"
+          },
+          {
+            "label": "బయలుదేరు స్థలం",
+            "value": "{place}"
+          },
+          {
+            "label": "గ్రహీత",
+            "value": "{person}"
+          },
+          {
+            "label": "సరుకు",
+            "value": "పది పెట్టెల కొలత పరికరాలు మరియు పటాలు"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "సరుకు రసీదు",
+            "value": "{ref}"
+          },
+          {
+            "label": "బయలుదేరు స్థలం",
+            "value": "{place}"
+          },
+          {
+            "label": "గ్రహీత",
+            "value": "{person}"
+          },
+          {
+            "label": "సరుకు",
+            "value": "ఆరు కట్టల తెరచాప వస్త్రం"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "అధికారం",
+            "value": "సుంకం ముద్ర — {place}"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          },
+          {
+            "label": "గుమస్తా",
+            "value": "{person}"
+          },
+          {
+            "label": "సూచన సంఖ్య",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "అధికారం",
+            "value": "పురపాలక నమోదు — {place}"
+          },
+          {
+            "label": "తేదీ",
+            "value": "{date}"
+          },
+          {
+            "label": "గుమస్తా",
+            "value": "{person}"
+          },
+          {
+            "label": "సూచన సంఖ్య",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

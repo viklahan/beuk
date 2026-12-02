@@ -1,0 +1,423 @@
+{
+  "language": "hi",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "अनन्या",
+        "transliteration": "Ananya",
+        "meaning": "peerless"
+      },
+      {
+        "display": "मीरा",
+        "transliteration": "Meera",
+        "meaning": "oceanic devotion"
+      },
+      {
+        "display": "काव्या",
+        "transliteration": "Kavya",
+        "meaning": "poetic grace"
+      },
+      {
+        "display": "तारा",
+        "transliteration": "Tara",
+        "meaning": "star"
+      },
+      {
+        "display": "सुमन",
+        "transliteration": "Suman",
+        "meaning": "gentle flower"
+      },
+      {
+        "display": "वसुधा",
+        "transliteration": "Vasudha",
+        "meaning": "bountiful earth"
+      },
+      {
+        "display": "आशा",
+        "transliteration": "Asha",
+        "meaning": "hope"
+      },
+      {
+        "display": "ज़ोरा",
+        "transliteration": "Zora",
+        "meaning": "dawn and strength"
+      },
+      {
+        "display": "स्नेहा",
+        "transliteration": "Sneha",
+        "meaning": "warmth and tenderness"
+      }
+    ],
+    "m": [
+      {
+        "display": "आरव",
+        "transliteration": "Aarav",
+        "meaning": "peaceful sound"
+      },
+      {
+        "display": "कबीर",
+        "transliteration": "Kabir",
+        "meaning": "great spirit"
+      },
+      {
+        "display": "रोहन",
+        "transliteration": "Rohan",
+        "meaning": "ascending"
+      },
+      {
+        "display": "विवेक",
+        "transliteration": "Vivek",
+        "meaning": "discernment"
+      },
+      {
+        "display": "अर्जुन",
+        "transliteration": "Arjun",
+        "meaning": "bright and clear"
+      },
+      {
+        "display": "समीर",
+        "transliteration": "Sameer",
+        "meaning": "gentle breeze"
+      },
+      {
+        "display": "कपिल",
+        "transliteration": "Kapil",
+        "meaning": "tawny sage"
+      }
+    ],
+    "n": [
+      {
+        "display": "किरण",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "कमल",
+        "transliteration": "Kamal",
+        "meaning": "lotus"
+      },
+      {
+        "display": "शशि",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      },
+      {
+        "display": "पवन",
+        "transliteration": "Pavan",
+        "meaning": "wind"
+      },
+      {
+        "display": "नेहा",
+        "transliteration": "Neha",
+        "meaning": "affection"
+      },
+      {
+        "display": "अमन",
+        "transliteration": "Aman",
+        "meaning": "peace"
+      },
+      {
+        "display": "प्रीत",
+        "transliteration": "Preet",
+        "meaning": "affection and devotion"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "वर्मा",
+      "transliteration": "Verma",
+      "meaning": "shield bearer"
+    },
+    {
+      "display": "जोशी",
+      "transliteration": "Joshi",
+      "meaning": "astronomer"
+    },
+    {
+      "display": "मिश्रा",
+      "transliteration": "Mishra",
+      "meaning": "learned"
+    },
+    {
+      "display": "गुप्ता",
+      "transliteration": "Gupta",
+      "meaning": "guardian"
+    },
+    {
+      "display": "कुलकर्णी",
+      "transliteration": "Kulkarni",
+      "meaning": "record keeper"
+    },
+    {
+      "display": "देसाई",
+      "transliteration": "Desai",
+      "meaning": "land steward"
+    },
+    {
+      "display": "देशमुख",
+      "transliteration": "Deshmukh",
+      "meaning": "chief of the territory"
+    },
+    {
+      "display": "शर्मा",
+      "transliteration": "Sharma",
+      "meaning": "shelter and joy"
+    },
+    {
+      "display": "शाह",
+      "transliteration": "Shah",
+      "meaning": "sovereign"
+    },
+    {
+      "display": "बाजी",
+      "transliteration": "Bajee",
+      "meaning": "esteemed elder"
+    }
+  ],
+  "places": [
+    {
+      "display": "धवलघाट",
+      "transliteration": "Dhavalghat",
+      "meaning": "white river steps"
+    },
+    {
+      "display": "मेघपुर",
+      "transliteration": "Meghpur",
+      "meaning": "cloud town"
+    },
+    {
+      "display": "नीलसरोवर",
+      "transliteration": "Neelsarovar",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "शिलासेतु",
+      "transliteration": "Shilasetu",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "कांचनवन",
+      "transliteration": "Kanchanvan",
+      "meaning": "golden forest"
+    },
+    {
+      "display": "प्रभात नगर",
+      "transliteration": "Prabhat Nagar",
+      "meaning": "dawn city"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "कोई भी घाट उस नाव को नहीं भूलता जिसने आँधी में वहाँ लंगर डाला हो।",
+      "attributedTo": "हरिप्रसाद जोशी, घाट की बही"
+    },
+    {
+      "text": "कोहरे में प्रकाशस्तंभ और हाथ की लालटेन एक जैसे लगते हैं।",
+      "attributedTo": "सुमित्रा वर्मा, धवलघाट के पत्र"
+    },
+    {
+      "text": "लेखा-बही संदूक का वज़न लिखती है, उसके भीतर की कहानी नहीं।",
+      "attributedTo": "रघुवीर मिश्रा, चुंगी विवरण"
+    },
+    {
+      "text": "दराज में रखी चिट्ठी भेजी गई चिट्ठी से अधिक भारी होती है।",
+      "attributedTo": "कमला देसाई, पुराने पन्ने"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "कार्यालय",
+            "value": "नदी परिवहन एवं चुंगी कार्यालय, {place}"
+          },
+          {
+            "label": "संदर्भ संख्या",
+            "value": "{ref}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषक",
+            "value": "{person}"
+          },
+          {
+            "label": "विषय",
+            "value": "घाट अनुमति एवं माल सूची"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "कार्यालय",
+            "value": "उत्तर रेल डाक विभाग, {place}"
+          },
+          {
+            "label": "संदर्भ संख्या",
+            "value": "{ref}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषक",
+            "value": "{person}"
+          },
+          {
+            "label": "विषय",
+            "value": "त्रैमासिक परिवहन विवरण"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "तारघर",
+            "value": "{place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषिती",
+            "value": "{person}"
+          },
+          {
+            "label": "संदेश",
+            "value": "कोहरे के कारण नाव विलंबित है स्टॉप घाट पर प्रतीक्षा करें स्टॉप"
+          },
+          {
+            "label": "संदर्भ संख्या",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "तारघर",
+            "value": "{place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषिती",
+            "value": "{person}"
+          },
+          {
+            "label": "संदेश",
+            "value": "दस्तावेज़ सुरक्षित प्राप्त हुए स्टॉप रवानगी सूचित करें स्टॉप"
+          },
+          {
+            "label": "संदर्भ संख्या",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "बिल्टी संख्या",
+            "value": "{ref}"
+          },
+          {
+            "label": "प्रस्थान स्थान",
+            "value": "{place}"
+          },
+          {
+            "label": "प्राप्तकर्ता",
+            "value": "{person}"
+          },
+          {
+            "label": "माल विवरण",
+            "value": "दस संदूक मापन यंत्र और मानचित्र"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "बिल्टी संख्या",
+            "value": "{ref}"
+          },
+          {
+            "label": "प्रस्थान स्थान",
+            "value": "{place}"
+          },
+          {
+            "label": "प्राप्तकर्ता",
+            "value": "{person}"
+          },
+          {
+            "label": "माल विवरण",
+            "value": "छह गांठें सूती पाल कपड़ा"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "प्राधिकरण",
+            "value": "चुंगी मुहर — {place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "लिपिक",
+            "value": "{person}"
+          },
+          {
+            "label": "संदर्भ संख्या",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "प्राधिकरण",
+            "value": "नगर अभिलेखागार — {place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "लिपिक",
+            "value": "{person}"
+          },
+          {
+            "label": "संदर्भ संख्या",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

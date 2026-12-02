@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 31 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13 and 25 to 32 are not approved.** Every translation in them is a draft written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which): it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 31 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 are signed off: see "Signed off" below. Sections 25 to 32 are not: V's sign-off covers 14 to 24 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -18,7 +18,7 @@ stay below as written. The sign-off covers the keys listed in those sections; it
 **Still open (not covered by the sign-off):** section 20 lists 7 changed `TRIM_SIZES` notes that are English-only (no key, no translation in any
 language). Whether to translate them is V's decision, still pending. They stay English-only.
 
-Last updated 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -12874,3 +12874,3259 @@ Points worth a look:
 - **mr** मराठी: `सेटिंग काढता आले नाही. काहीही बदलले नाही. त्रुटी अशी होती: {error}`
 - **ja** 日本語: `設定を外せませんでした。何も変更していません。エラー：{error}`
 - **zh-Hans** 简体中文: `无法移除该设置。没有任何更改。错误：{error}`
+## 32. The Workshop (183 keys, 2026-12-01)
+
+The Workshop, the studio's fourth centre tab (`studio/src/workshop/WorkshopPanel.tsx`, `RenameDialog.tsx`; offline
+generator only, V's ruling of 2026-12-01). The keys are in `client/index.html`: `GENERATORS_STRINGS` (English and the 12
+packs beside it, after the Kindle backdrop block), and for Hindi and Marathi at the end of their packs in `BEUK:ui-hi-mr`.
+**Every translation below is an UNSIGNED draft: not approved, not read by a native speaker.** It is not covered by V's
+sign-off of sections 14 to 24. The section number may change when another branch's section merges first.
+
+- **107 keys came with Gemini's build** (`studio/src/workshop/strings.ts`, now deleted). Their English and all 14
+  drafts are Gemini's (Google's model), moved here by a one-off script, unchanged, for the keys the 2.0 panel uses. Gemini
+  also drafted Korean, Swedish and Bengali, which Beuk has no interface pack for; those were dropped, as were its keys for
+  the Gemini provider, the key form, the 1.0 help drawer, name binding (ruling A) and the controls the panel does not
+  have. Nobody at Beuk has read Gemini's drafts.
+- **Portuguese: Gemini's 107 drafts are Brazilian Portuguese** (*Gênero*, *você*-forms and Brazilian spelling), and Beuk's
+  Portuguese pack is European. Each of them is marked *(Brazilian: needs a European rewrite)* below. They are left as
+  Gemini wrote them: no machine translation was run over them. Claude's 76 Portuguese drafts are European.
+- **76 keys are Claude's**, English and all 14 drafts written by hand (no translation service or API was called), using
+  Gemini's words for the fields they name (Genre, Era, Premise, Seed, Generate) and each language's own name for the
+  Covenant and the Workshop: the panel's own words that Gemini's panel had in English only; the note and brief headings
+  the Workshop writes into the Notebook or a chapter; Rename in the manuscript (`ws.rename.*`); what a refused write or
+  a failed batch says (`ws.err.*`); History's labels for the snapshots before a rename and before a name is removed;
+  the story presets (`ws.preset.*`) and the era names (`ws.eraName.*`). The presets and eras are shown in the
+  interface language; when a field still holds one of them, the generator is given the English it was made for.
+
+### `ws.accept`
+
+- **en** (source, Gemini's): Accept
+- **es** Español: `Aceptar`
+- **fr** Français: `Accepter`
+- **de** Deutsch: `Übernehmen`
+- **it** Italiano: `Accetta`
+- **pt** Português (Brazilian: needs a European rewrite): `Aceitar`
+- **nl** Nederlands: `Accepteren`
+- **pl** Polski: `Akceptuj`
+- **ru** Русский: `Принять`
+- **tr** Türkçe: `Kabul et`
+- **ar** العربية: `قبول`
+- **hi** हिन्दी: `स्वीकार करें`
+- **mr** मराठी: `स्वीकारा`
+- **ja** 日本語: `採用`
+- **zh-Hans** 简体中文: `采纳`
+
+### `ws.accepted`
+
+- **en** (source, Gemini's): Accepted
+- **es** Español: `Aceptado`
+- **fr** Français: `Accepté`
+- **de** Deutsch: `Übernommen`
+- **it** Italiano: `Accettato`
+- **pt** Português (Brazilian: needs a European rewrite): `Aceito`
+- **nl** Nederlands: `Geaccepteerd`
+- **pl** Polski: `Zaakceptowano`
+- **ru** Русский: `Принято`
+- **tr** Türkçe: `Kabul edildi`
+- **ar** العربية: `مقبول`
+- **hi** हिन्दी: `स्वीकृत`
+- **mr** मराठी: `स्वीकारले`
+- **ja** 日本語: `採用済み`
+- **zh-Hans** 简体中文: `已采纳`
+
+### `ws.altTextLabel`
+
+- **en** (source, Gemini's): Alt text
+- **es** Español: `Texto alternativo`
+- **fr** Français: `Texte alternatif`
+- **de** Deutsch: `Alt-Text`
+- **it** Italiano: `Testo alt`
+- **pt** Português (Brazilian: needs a European rewrite): `Texto alt`
+- **nl** Nederlands: `Alt-tekst`
+- **pl** Polski: `Tekst alt`
+- **ru** Русский: `Альт-текст`
+- **tr** Türkçe: `Alt metin`
+- **ar** العربية: `النص البديل`
+- **hi** हिन्दी: `वैकल्पिक पाठ`
+- **mr** मराठी: `पर्यायी मजकूर`
+- **ja** 日本語: `代替テキスト`
+- **zh-Hans** 简体中文: `替代文本`
+
+### `ws.appliedBookTitle`
+
+- **en** (source, Gemini's): Book title updated
+- **es** Español: `Título del libro actualizado`
+- **fr** Français: `Titre du livre mis à jour`
+- **de** Deutsch: `Buchtitel aktualisiert`
+- **it** Italiano: `Titolo del libro aggiornato`
+- **pt** Português (Brazilian: needs a European rewrite): `Título do livro atualizado`
+- **nl** Nederlands: `Boektitel bijgewerkt`
+- **pl** Polski: `Zaktualizowano tytuł książki`
+- **ru** Русский: `Название книги обновлено`
+- **tr** Türkçe: `Kitap adı güncellendi`
+- **ar** العربية: `تم تحديث عنوان الكتاب`
+- **hi** हिन्दी: `पुस्तक शीर्षक अपडेट हुआ`
+- **mr** मराठी: `पुस्तकाचे शीर्षक अद्ययावत केले`
+- **ja** 日本語: `本のタイトルを更新しました`
+- **zh-Hans** 简体中文: `书名已更新`
+
+### `ws.appliedChapterTitle`
+
+- **en** (source, Gemini's): Applied to chapter
+- **es** Español: `Aplicado al capítulo`
+- **fr** Français: `Appliqué au chapitre`
+- **de** Deutsch: `Auf Kapitel angewendet`
+- **it** Italiano: `Applicato al capitolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplicado ao capítulo`
+- **nl** Nederlands: `Toegepast op hoofdstuk`
+- **pl** Polski: `Zastosowano w rozdziale`
+- **ru** Русский: `Применено к главе`
+- **tr** Türkçe: `Bölüme uygulandı`
+- **ar** العربية: `تم التطبيق على الفصل`
+- **hi** हिन्दी: `अध्याय पर लागू`
+- **mr** मराठी: `प्रकरणाला लागू केले`
+- **ja** 日本語: `章に適用済み`
+- **zh-Hans** 简体中文: `已应用到章节`
+
+### `ws.applyBookTitle`
+
+- **en** (source, Gemini's): Apply as book title
+- **es** Español: `Aplicar como título del libro`
+- **fr** Français: `Appliquer comme titre du livre`
+- **de** Deutsch: `Als Buchtitel übernehmen`
+- **it** Italiano: `Applica come titolo del libro`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplicar como título do livro`
+- **nl** Nederlands: `Instellen als boektitel`
+- **pl** Polski: `Ustaw jako tytuł książki`
+- **ru** Русский: `Сделать названием книги`
+- **tr** Türkçe: `Kitap adı olarak uygula`
+- **ar** العربية: `تعيين كعنوان للكتاب`
+- **hi** हिन्दी: `पुस्तक शीर्षक के रूप में लागू करें`
+- **mr** मराठी: `पुस्तकाचे शीर्षक म्हणून लागू करा`
+- **ja** 日本語: `本のタイトルに設定`
+- **zh-Hans** 简体中文: `设为本书标题`
+
+### `ws.applyChapterTitle`
+
+- **en** (source, Gemini's): Apply to current chapter
+- **es** Español: `Aplicar al capítulo actual`
+- **fr** Français: `Appliquer au chapitre actuel`
+- **de** Deutsch: `Auf aktuelles Kapitel anwenden`
+- **it** Italiano: `Applica al capitolo corrente`
+- **pt** Português (Brazilian: needs a European rewrite): `Aplicar ao capítulo atual`
+- **nl** Nederlands: `Toepassen op huidig hoofdstuk`
+- **pl** Polski: `Zastosuj do bieżącego rozdziału`
+- **ru** Русский: `Применить к текущей главе`
+- **tr** Türkçe: `Geçerli bölüme uygula`
+- **ar** العربية: `تطبيق على الفصل الحالي`
+- **hi** हिन्दी: `वर्तमान अध्याय पर लागू करें`
+- **mr** मराठी: `सध्याच्या प्रकरणाला लावा`
+- **ja** 日本語: `現在の章に適用`
+- **zh-Hans** 简体中文: `应用到当前章节`
+
+### `ws.aspectLabel`
+
+- **en** (source, Gemini's): Aspect
+- **es** Español: `Proporción`
+- **fr** Français: `Format`
+- **de** Deutsch: `Format`
+- **it** Italiano: `Proporzione`
+- **pt** Português (Brazilian: needs a European rewrite): `Proporção`
+- **nl** Nederlands: `Verhouding`
+- **pl** Polski: `Proporcje`
+- **ru** Русский: `Пропорция`
+- **tr** Türkçe: `Oran`
+- **ar** العربية: `النسبة`
+- **hi** हिन्दी: `अनुपात`
+- **mr** मराठी: `प्रमाण`
+- **ja** 日本語: `比率`
+- **zh-Hans** 简体中文: `比例`
+
+### `ws.attachEpigraph`
+
+- **en** (source, Gemini's): Attach to current chapter
+- **es** Español: `Adjuntar al capítulo actual`
+- **fr** Français: `Joindre au chapitre en cours`
+- **de** Deutsch: `An aktuelles Kapitel anhängen`
+- **it** Italiano: `Allega al capitolo corrente`
+- **pt** Português (Brazilian: needs a European rewrite): `Anexar ao capítulo atual`
+- **nl** Nederlands: `Aan huidig hoofdstuk koppelen`
+- **pl** Polski: `Dołącz do bieżącego rozdziału`
+- **ru** Русский: `Прикрепить к текущей главе`
+- **tr** Türkçe: `Geçerli bölüme ekle`
+- **ar** العربية: `إرفاق بالفصل الحالي`
+- **hi** हिन्दी: `वर्तमान अध्याय में जोड़ें`
+- **mr** मराठी: `सध्याच्या प्रकरणाला जोडा`
+- **ja** 日本語: `現在の章に付ける`
+- **zh-Hans** 简体中文: `附加到当前章节`
+
+### `ws.candidates`
+
+- **en** (source, Gemini's): Candidates
+- **es** Español: `Propuestas`
+- **fr** Français: `Propositions`
+- **de** Deutsch: `Vorschläge`
+- **it** Italiano: `Proposte`
+- **pt** Português (Brazilian: needs a European rewrite): `Sugestões`
+- **nl** Nederlands: `Voorstellen`
+- **pl** Polski: `Propozycje`
+- **ru** Русский: `Варианты`
+- **tr** Türkçe: `Öneriler`
+- **ar** العربية: `المقترحات`
+- **hi** हिन्दी: `विकल्प`
+- **mr** मराठी: `पर्याय`
+- **ja** 日本語: `候補`
+- **zh-Hans** 简体中文: `候选`
+
+### `ws.candidatesEmpty`
+
+- **en** (source, Gemini's): Press Generate to create a batch.
+- **es** Español: `Pulsa Generar para crear un lote.`
+- **fr** Français: `Appuyez sur Générer pour créer un lot.`
+- **de** Deutsch: `Klicke auf Erzeugen für eine neue Auswahl.`
+- **it** Italiano: `Premi Genera per creare un lotto.`
+- **pt** Português (Brazilian: needs a European rewrite): `Clique em Gerar para criar um lote.`
+- **nl** Nederlands: `Klik op Genereren om een reeks te maken.`
+- **pl** Polski: `Naciśnij Generuj, aby utworzyć zestaw.`
+- **ru** Русский: `Нажмите «Сгенерировать», чтобы создать подборку.`
+- **tr** Türkçe: `Bir grup oluşturmak için Üret’e basın.`
+- **ar** العربية: `اضغط «توليد» لإنشاء مجموعة.`
+- **hi** हिन्दी: `सूची बनाने के लिए «बनाएँ» दबाएँ।`
+- **mr** मराठी: `संच तयार करण्यासाठी «तयार करा» दाबा.`
+- **ja** 日本語: `「生成」を押して候補を作成します。`
+- **zh-Hans** 简体中文: `点击“生成”以创建一批候选。`
+
+### `ws.chapterStyle`
+
+- **en** (source, Gemini's): Title style
+- **es** Español: `Estilo de título`
+- **fr** Français: `Style de titre`
+- **de** Deutsch: `Titelstil`
+- **it** Italiano: `Stile del titolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Estilo do título`
+- **nl** Nederlands: `Titelstijl`
+- **pl** Polski: `Styl tytułu`
+- **ru** Русский: `Стиль заголовка`
+- **tr** Türkçe: `Başlık stili`
+- **ar** العربية: `أسلوب العنوان`
+- **hi** हिन्दी: `शीर्षक शैली`
+- **mr** मराठी: `शीर्षक शैली`
+- **ja** 日本語: `タイトルのスタイル`
+- **zh-Hans** 简体中文: `标题风格`
+
+### `ws.chapterStyle.action`
+
+- **en** (source, Gemini's): Action
+- **es** Español: `Acción`
+- **fr** Français: `Action`
+- **de** Deutsch: `Handlung`
+- **it** Italiano: `Azione`
+- **pt** Português (Brazilian: needs a European rewrite): `Ação`
+- **nl** Nederlands: `Actie`
+- **pl** Polski: `Dynamiczny`
+- **ru** Русский: `Действие`
+- **tr** Türkçe: `Eylem odaklı`
+- **ar** العربية: `حركي`
+- **hi** हिन्दी: `क्रिया-प्रधान`
+- **mr** मराठी: `कृतीप्रधान`
+- **ja** 日本語: `行動・動き`
+- **zh-Hans** 简体中文: `动作型`
+
+### `ws.chapterStyle.classic`
+
+- **en** (source, Gemini's): Classic
+- **es** Español: `Clásico`
+- **fr** Français: `Classique`
+- **de** Deutsch: `Klassisch`
+- **it** Italiano: `Classico`
+- **pt** Português (Brazilian: needs a European rewrite): `Clássico`
+- **nl** Nederlands: `Klassiek`
+- **pl** Polski: `Klasyczny`
+- **ru** Русский: `Классический`
+- **tr** Türkçe: `Klasik`
+- **ar** العربية: `كلاسيكي`
+- **hi** हिन्दी: `शास्त्रीय`
+- **mr** मराठी: `अभिजात`
+- **ja** 日本語: `古典風`
+- **zh-Hans** 简体中文: `古典章回`
+
+### `ws.chapterStyle.evocative`
+
+- **en** (source, Gemini's): Evocative
+- **es** Español: `Evocador`
+- **fr** Français: `Évocateur`
+- **de** Deutsch: `Atmosphärisch`
+- **it** Italiano: `Evocativo`
+- **pt** Português (Brazilian: needs a European rewrite): `Evocativo`
+- **nl** Nederlands: `Sfeervol`
+- **pl** Polski: `Nastrojowy`
+- **ru** Русский: `Атмосферный`
+- **tr** Türkçe: `Çağrışımlı`
+- **ar** العربية: `إيحائي`
+- **hi** हिन्दी: `भावपूर्ण`
+- **mr** मराठी: `भावपूर्ण`
+- **ja** 日本語: `叙情的`
+- **zh-Hans** 简体中文: `意境型`
+
+### `ws.chapterStyle.minimal`
+
+- **en** (source, Gemini's): Minimal
+- **es** Español: `Minimalista`
+- **fr** Français: `Minimal`
+- **de** Deutsch: `Minimalistisch`
+- **it** Italiano: `Minimale`
+- **pt** Português (Brazilian: needs a European rewrite): `Minimalista`
+- **nl** Nederlands: `Minimalistisch`
+- **pl** Polski: `Minimalistyczny`
+- **ru** Русский: `Минимализм`
+- **tr** Türkçe: `Minimal`
+- **ar** العربية: `مقتضب`
+- **hi** हिन्दी: `संक्षिप्त`
+- **mr** मराठी: `अल्पाक्षरी`
+- **ja** 日本語: `ミニマル`
+- **zh-Hans** 简体中文: `极简型`
+
+### `ws.chapterStyle.numbered`
+
+- **en** (source, Gemini's): Numbered
+- **es** Español: `Numerado`
+- **fr** Français: `Numéroté`
+- **de** Deutsch: `Nummeriert`
+- **it** Italiano: `Numerato`
+- **pt** Português (Brazilian: needs a European rewrite): `Numerado`
+- **nl** Nederlands: `Genummerd`
+- **pl** Polski: `Numerowany`
+- **ru** Русский: `Нумерованный`
+- **tr** Türkçe: `Numaralı`
+- **ar** العربية: `مرقّم`
+- **hi** हिन्दी: `क्रमांकित`
+- **mr** मराठी: `क्रमांकित`
+- **ja** 日本語: `番号付き`
+- **zh-Hans** 简体中文: `编号型`
+
+### `ws.chapterStyle.place`
+
+- **en** (source, Gemini's): Place-led
+- **es** Español: `De lugar`
+- **fr** Français: `Par lieu`
+- **de** Deutsch: `Ortsbezogen`
+- **it** Italiano: `Basato sul luogo`
+- **pt** Português (Brazilian: needs a European rewrite): `Por lugar`
+- **nl** Nederlands: `Plaatsgericht`
+- **pl** Polski: `Miejscowy`
+- **ru** Русский: `По месту`
+- **tr** Türkçe: `Mekân odaklı`
+- **ar** العربية: `مكاني`
+- **hi** हिन्दी: `स्थान-प्रधान`
+- **mr** मराठी: `स्थानप्रधान`
+- **ja** 日本語: `場所中心`
+- **zh-Hans** 简体中文: `地点型`
+
+### `ws.clearEpigraph`
+
+- **en** (source, Gemini's): Remove chapter epigraph
+- **es** Español: `Quitar epígrafe del capítulo`
+- **fr** Français: `Retirer l’épigraphe du chapitre`
+- **de** Deutsch: `Kapitelmotto entfernen`
+- **it** Italiano: `Rimuovi epigrafe del capitolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Remover epígrafe do capítulo`
+- **nl** Nederlands: `Hoofdstukmotto verwijderen`
+- **pl** Polski: `Usuń motto rozdziału`
+- **ru** Русский: `Удалить эпиграф главы`
+- **tr** Türkçe: `Bölüm epigrafını kaldır`
+- **ar** العربية: `إزالة استهلال الفصل`
+- **hi** हिन्दी: `अध्याय पुरोवाक्य हटाएँ`
+- **mr** मराठी: `प्रकरणाचे पुरोवाक्य काढा`
+- **ja** 日本語: `章のエピグラフを外す`
+- **zh-Hans** 简体中文: `移除章节题辞`
+
+### `ws.copiedPrompt`
+
+- **en** (source, Gemini's): Prompt copied
+- **es** Español: `Descripción copiada`
+- **fr** Français: `Prompt copié`
+- **de** Deutsch: `Prompt kopiert`
+- **it** Italiano: `Prompt copiato`
+- **pt** Português (Brazilian: needs a European rewrite): `Prompt copiado`
+- **nl** Nederlands: `Prompt gekopieerd`
+- **pl** Polski: `Skopiowano prompt`
+- **ru** Русский: `Промпт скопирован`
+- **tr** Türkçe: `İstem kopyalandı`
+- **ar** العربية: `تم نسخ الوصف`
+- **hi** हिन्दी: `प्रॉम्प्ट कॉपी हुआ`
+- **mr** मराठी: `प्रॉम्प्ट कॉपी झाला`
+- **ja** 日本語: `コピーしました`
+- **zh-Hans** 简体中文: `已复制提示词`
+
+### `ws.copyPrompt`
+
+- **en** (source, Gemini's): Copy prompt
+- **es** Español: `Copiar descripción`
+- **fr** Français: `Copier le prompt`
+- **de** Deutsch: `Prompt kopieren`
+- **it** Italiano: `Copia prompt`
+- **pt** Português (Brazilian: needs a European rewrite): `Copiar prompt`
+- **nl** Nederlands: `Prompt kopiëren`
+- **pl** Polski: `Kopiuj prompt`
+- **ru** Русский: `Копировать промпт`
+- **tr** Türkçe: `İstemi kopyala`
+- **ar** العربية: `نسخ الوصف`
+- **hi** हिन्दी: `प्रॉम्प्ट कॉपी करें`
+- **mr** मराठी: `प्रॉम्प्ट कॉपी करा`
+- **ja** 日本語: `プロンプトをコピー`
+- **zh-Hans** 简体中文: `复制提示词`
+
+### `ws.craftHook`
+
+- **en** (source, Gemini's): Craft note
+- **es** Español: `Nota de oficio`
+- **fr** Français: `Note de métier`
+- **de** Deutsch: `Handwerkshinweis`
+- **it** Italiano: `Nota di mestiere`
+- **pt** Português (Brazilian: needs a European rewrite): `Nota de ofício`
+- **nl** Nederlands: `Schrijftip`
+- **pl** Polski: `Wskazówka warsztatowa`
+- **ru** Русский: `Заметка автора`
+- **tr** Türkçe: `Kurgu notu`
+- **ar** العربية: `ملاحظة سردية`
+- **hi** हिन्दी: `शिल्प संकेत`
+- **mr** मराठी: `लेखन टीप`
+- **ja** 日本語: `執筆メモ`
+- **zh-Hans** 简体中文: `写作要点`
+
+### `ws.currentEpigraph`
+
+- **en** (source, Gemini's): Current chapter epigraph
+- **es** Español: `Epígrafe del capítulo actual`
+- **fr** Français: `Épigraphe du chapitre en cours`
+- **de** Deutsch: `Aktuelles Kapitelmotto`
+- **it** Italiano: `Epigrafe del capitolo corrente`
+- **pt** Português (Brazilian: needs a European rewrite): `Epígrafe do capítulo atual`
+- **nl** Nederlands: `Huidig hoofdstukmotto`
+- **pl** Polski: `Motto bieżącego rozdziału`
+- **ru** Русский: `Эпиграф текущей главы`
+- **tr** Türkçe: `Geçerli bölüm epigrafı`
+- **ar** العربية: `استهلال الفصل الحالي`
+- **hi** हिन्दी: `वर्तमान अध्याय का पुरोवाक्य`
+- **mr** मराठी: `सध्याच्या प्रकरणाचे पुरोवाक्य`
+- **ja** 日本語: `現在の章のエピグラフ`
+- **zh-Hans** 简体中文: `当前章节题辞`
+
+### `ws.era`
+
+- **en** (source, Gemini's): Era
+- **es** Español: `Época`
+- **fr** Français: `Époque`
+- **de** Deutsch: `Epoche`
+- **it** Italiano: `Epoca`
+- **pt** Português (Brazilian: needs a European rewrite): `Época`
+- **nl** Nederlands: `Tijdperk`
+- **pl** Polski: `Epoka`
+- **ru** Русский: `Эпоха`
+- **tr** Türkçe: `Dönem`
+- **ar** العربية: `الحقبة`
+- **hi** हिन्दी: `काल`
+- **mr** मराठी: `काळ`
+- **ja** 日本語: `時代`
+- **zh-Hans** 简体中文: `时代`
+
+### `ws.eraPlaceholder`
+
+- **en** (source, Gemini's): e.g. 1920s, Victorian, near future
+- **es** Español: `p. ej. años 20, victoriana`
+- **fr** Français: `ex. années 1920, victorienne`
+- **de** Deutsch: `z. B. 1920er, viktorianisch`
+- **it** Italiano: `es. anni ’20, vittoriana`
+- **pt** Português (Brazilian: needs a European rewrite): `ex. anos 1920, vitoriana`
+- **nl** Nederlands: `bijv. jaren 1920, victoriaans`
+- **pl** Polski: `np. lata 20., epoka wiktoriańska`
+- **ru** Русский: `напр. 1920-е, викторианская`
+- **tr** Türkçe: `örn. 1920’ler, Viktorya dönemi`
+- **ar** العربية: `مثلاً: العشرينيات، العصر الفيكتوري`
+- **hi** हिन्दी: `जैसे 1920 का दशक, विक्टोरियाई`
+- **mr** मराठी: `उदा. १९२० चे दशक, व्हिक्टोरियन`
+- **ja** 日本語: `例：1920年代、ヴィクトリア朝`
+- **zh-Hans** 简体中文: `例如：1920年代、维多利亚时期`
+
+### `ws.frameKind`
+
+- **en** (source, Gemini's): Document kind
+- **es** Español: `Tipo de documento`
+- **fr** Français: `Type de document`
+- **de** Deutsch: `Dokumenttyp`
+- **it** Italiano: `Tipo di documento`
+- **pt** Português (Brazilian: needs a European rewrite): `Tipo de documento`
+- **nl** Nederlands: `Documenttype`
+- **pl** Polski: `Rodzaj dokumentu`
+- **ru** Русский: `Вид документа`
+- **tr** Türkçe: `Belge türü`
+- **ar** العربية: `نوع الوثيقة`
+- **hi** हिन्दी: `दस्तावेज़ प्रकार`
+- **mr** मराठी: `दस्तऐवज प्रकार`
+- **ja** 日本語: `文書の種類`
+- **zh-Hans** 简体中文: `文书类型`
+
+### `ws.frameKind.letterhead`
+
+- **en** (source, Gemini's): Letterhead
+- **es** Español: `Membrete`
+- **fr** Français: `En-tête`
+- **de** Deutsch: `Briefkopf`
+- **it** Italiano: `Carta intestata`
+- **pt** Português (Brazilian: needs a European rewrite): `Papel timbrado`
+- **nl** Nederlands: `Briefhoofd`
+- **pl** Polski: `Nagłówek listowy`
+- **ru** Русский: `Бланк`
+- **tr** Türkçe: `Antetli kâğıt`
+- **ar** العربية: `ترويسة رسالة`
+- **hi** हिन्दी: `लेटरहेड`
+- **mr** मराठी: `लेटरहेड`
+- **ja** 日本語: `便箋ヘッダー`
+- **zh-Hans** 简体中文: `信笺抬头`
+
+### `ws.frameKind.stamp`
+
+- **en** (source, Gemini's): Stamp
+- **es** Español: `Sello`
+- **fr** Français: `Tampon`
+- **de** Deutsch: `Stempel`
+- **it** Italiano: `Timbro`
+- **pt** Português (Brazilian: needs a European rewrite): `Carimbo`
+- **nl** Nederlands: `Stempel`
+- **pl** Polski: `Pieczęć`
+- **ru** Русский: `Штамп`
+- **tr** Türkçe: `Mühür`
+- **ar** العربية: `ختم`
+- **hi** हिन्दी: `मुहर`
+- **mr** मराठी: `शिक्का`
+- **ja** 日本語: `印章`
+- **zh-Hans** 简体中文: `印章`
+
+### `ws.frameKind.telegram`
+
+- **en** (source, Gemini's): Telegram
+- **es** Español: `Telegrama`
+- **fr** Français: `Télégramme`
+- **de** Deutsch: `Telegramm`
+- **it** Italiano: `Telegramma`
+- **pt** Português (Brazilian: needs a European rewrite): `Telegrama`
+- **nl** Nederlands: `Telegram`
+- **pl** Polski: `Telegram`
+- **ru** Русский: `Телеграмма`
+- **tr** Türkçe: `Telgraf`
+- **ar** العربية: `برقية`
+- **hi** हिन्दी: `तार (टेलीग्राम)`
+- **mr** मराठी: `तार`
+- **ja** 日本語: `電報`
+- **zh-Hans** 简体中文: `电报`
+
+### `ws.frameKind.waybill`
+
+- **en** (source, Gemini's): Waybill
+- **es** Español: `Carta de porte`
+- **fr** Français: `Lettre de voiture`
+- **de** Deutsch: `Frachtbrief`
+- **it** Italiano: `Lettera di vettura`
+- **pt** Português (Brazilian: needs a European rewrite): `Conhecimento de carga`
+- **nl** Nederlands: `Vrachtbrief`
+- **pl** Polski: `List przewozowy`
+- **ru** Русский: `Накладная`
+- **tr** Türkçe: `İrsaliye`
+- **ar** العربية: `بوليصة شحن`
+- **hi** हिन्दी: `माल-चालान`
+- **mr** मराठी: `माल-पावती`
+- **ja** 日本語: `送り状`
+- **zh-Hans** 简体中文: `运单`
+
+### `ws.gender`
+
+- **en** (source, Gemini's): Gender
+- **es** Español: `Género`
+- **fr** Français: `Genre`
+- **de** Deutsch: `Geschlecht`
+- **it** Italiano: `Genere`
+- **pt** Português (Brazilian: needs a European rewrite): `Gênero`
+- **nl** Nederlands: `Geslacht`
+- **pl** Polski: `Płeć`
+- **ru** Русский: `Род`
+- **tr** Türkçe: `Cinsiyet`
+- **ar** العربية: `الجنس`
+- **hi** हिन्दी: `लिंग`
+- **mr** मराठी: `लिंग`
+- **ja** 日本語: `性別`
+- **zh-Hans** 简体中文: `性别`
+
+### `ws.gender.any`
+
+- **en** (source, Gemini's): Any
+- **es** Español: `Cualquiera`
+- **fr** Français: `Tous`
+- **de** Deutsch: `Beliebig`
+- **it** Italiano: `Qualsiasi`
+- **pt** Português (Brazilian: needs a European rewrite): `Qualquer`
+- **nl** Nederlands: `Alle`
+- **pl** Polski: `Dowolna`
+- **ru** Русский: `Любой`
+- **tr** Türkçe: `Fark etmez`
+- **ar** العربية: `الكل`
+- **hi** हिन्दी: `कोई भी`
+- **mr** मराठी: `कोणतेही`
+- **ja** 日本語: `指定なし`
+- **zh-Hans** 简体中文: `不限`
+
+### `ws.gender.f`
+
+- **en** (source, Gemini's): Feminine
+- **es** Español: `Femenino`
+- **fr** Français: `Féminin`
+- **de** Deutsch: `Weiblich`
+- **it** Italiano: `Femminile`
+- **pt** Português (Brazilian: needs a European rewrite): `Feminino`
+- **nl** Nederlands: `Vrouwelijk`
+- **pl** Polski: `Żeńska`
+- **ru** Русский: `Женский`
+- **tr** Türkçe: `Kadın`
+- **ar** العربية: `مؤنث`
+- **hi** हिन्दी: `स्त्रीलिंग`
+- **mr** मराठी: `स्त्रीलिंग`
+- **ja** 日本語: `女性`
+- **zh-Hans** 简体中文: `女性`
+
+### `ws.gender.m`
+
+- **en** (source, Gemini's): Masculine
+- **es** Español: `Masculino`
+- **fr** Français: `Masculin`
+- **de** Deutsch: `Männlich`
+- **it** Italiano: `Maschile`
+- **pt** Português (Brazilian: needs a European rewrite): `Masculino`
+- **nl** Nederlands: `Mannelijk`
+- **pl** Polski: `Męska`
+- **ru** Русский: `Мужской`
+- **tr** Türkçe: `Erkek`
+- **ar** العربية: `مذكر`
+- **hi** हिन्दी: `पुल्लिंग`
+- **mr** मराठी: `पुल्लिंग`
+- **ja** 日本語: `男性`
+- **zh-Hans** 简体中文: `男性`
+
+### `ws.gender.n`
+
+- **en** (source, Gemini's): Neutral
+- **es** Español: `Neutro`
+- **fr** Français: `Neutre`
+- **de** Deutsch: `Neutral`
+- **it** Italiano: `Neutro`
+- **pt** Português (Brazilian: needs a European rewrite): `Neutro`
+- **nl** Nederlands: `Neutraal`
+- **pl** Polski: `Neutralna`
+- **ru** Русский: `Нейтральный`
+- **tr** Türkçe: `Nötr`
+- **ar** العربية: `محايد`
+- **hi** हिन्दी: `तटस्थ`
+- **mr** मराठी: `तटस्थ`
+- **ja** 日本語: `中立`
+- **zh-Hans** 简体中文: `中性`
+
+### `ws.generate`
+
+- **en** (source, Gemini's): Generate
+- **es** Español: `Generar`
+- **fr** Français: `Générer`
+- **de** Deutsch: `Erzeugen`
+- **it** Italiano: `Genera`
+- **pt** Português (Brazilian: needs a European rewrite): `Gerar`
+- **nl** Nederlands: `Genereren`
+- **pl** Polski: `Generuj`
+- **ru** Русский: `Сгенерировать`
+- **tr** Türkçe: `Üret`
+- **ar** العربية: `توليد`
+- **hi** हिन्दी: `बनाएँ`
+- **mr** मराठी: `तयार करा`
+- **ja** 日本語: `生成`
+- **zh-Hans** 简体中文: `生成`
+
+### `ws.genre`
+
+- **en** (source, Gemini's): Genre
+- **es** Español: `Género literario`
+- **fr** Français: `Genre littéraire`
+- **de** Deutsch: `Genre`
+- **it** Italiano: `Genere`
+- **pt** Português (Brazilian: needs a European rewrite): `Gênero`
+- **nl** Nederlands: `Genre`
+- **pl** Polski: `Gatunek`
+- **ru** Русский: `Жанр`
+- **tr** Türkçe: `Tür`
+- **ar** العربية: `النوع الأدبي`
+- **hi** हिन्दी: `विधा`
+- **mr** मराठी: `साहित्यप्रकार`
+- **ja** 日本語: `ジャンル`
+- **zh-Hans** 简体中文: `题材`
+
+### `ws.genrePlaceholder`
+
+- **en** (source, Gemini's): e.g. maritime mystery, quiet realism
+- **es** Español: `p. ej. misterio marítimo, realismo`
+- **fr** Français: `ex. mystère maritime, réalisme`
+- **de** Deutsch: `z. B. Seekrimi, Realismus`
+- **it** Italiano: `es. giallo marittimo, realismo`
+- **pt** Português (Brazilian: needs a European rewrite): `ex. mistério marítimo, realismo`
+- **nl** Nederlands: `bijv. maritiem mysterie, realisme`
+- **pl** Polski: `np. kryminał morski, realizm`
+- **ru** Русский: `напр. морской детектив, реализм`
+- **tr** Türkçe: `örn. deniz polisiyesi, gerçekçilik`
+- **ar** العربية: `مثلاً: غموض بحري، واقعية`
+- **hi** हिन्दी: `जैसे समुद्री रहस्य, यथार्थवाद`
+- **mr** मराठी: `उदा. सागरी रहस्य, वास्तववाद`
+- **ja** 日本語: `例：海洋ミステリー、写実小説`
+- **zh-Hans** 简体中文: `例如：航海悬疑、写实`
+
+### `ws.heading`
+
+- **en** (source, Gemini's): Workshop
+- **es** Español: `Taller`
+- **fr** Français: `Atelier`
+- **de** Deutsch: `Werkstatt`
+- **it** Italiano: `Bottega`
+- **pt** Português (Brazilian: needs a European rewrite): `Oficina`
+- **nl** Nederlands: `Werkplaats`
+- **pl** Polski: `Warsztat`
+- **ru** Русский: `Мастерская`
+- **tr** Türkçe: `Atölye`
+- **ar** العربية: `الورشة`
+- **hi** हिन्दी: `कार्यशाला`
+- **mr** मराठी: `कार्यशाळा`
+- **ja** 日本語: `工房`
+- **zh-Hans** 简体中文: `工坊`
+
+### `ws.imageMedium`
+
+- **en** (source, Gemini's): Visual medium
+- **es** Español: `Técnica visual`
+- **fr** Français: `Médium visuel`
+- **de** Deutsch: `Bildstil`
+- **it** Italiano: `Tecnica visiva`
+- **pt** Português (Brazilian: needs a European rewrite): `Técnica visual`
+- **nl** Nederlands: `Beeldstijl`
+- **pl** Polski: `Technika wizualna`
+- **ru** Русский: `Художественная техника`
+- **tr** Türkçe: `Görsel teknik`
+- **ar** العربية: `الأسلوب البصري`
+- **hi** हिन्दी: `दृश्य माध्यम`
+- **mr** मराठी: `दृश्य माध्यम`
+- **ja** 日本語: `表現技法`
+- **zh-Hans** 简体中文: `画面媒介`
+
+### `ws.imageMedium.ink-etching`
+
+- **en** (source, Gemini's): Ink etching
+- **es** Español: `Grabado en tinta`
+- **fr** Français: `Eau-forte à l’encre`
+- **de** Deutsch: `Tuschradierung`
+- **it** Italiano: `Incisione a inchiostro`
+- **pt** Português (Brazilian: needs a European rewrite): `Gravura a bico de pena`
+- **nl** Nederlands: `Inktets`
+- **pl** Polski: `Akwaforta tuszem`
+- **ru** Русский: `Офорт тушью`
+- **tr** Türkçe: `Mürekkep gravür`
+- **ar** العربية: `حفر بالحبر`
+- **hi** हिन्दी: `स्याही नक्काशी`
+- **mr** मराठी: `शाई कोरीवकाम`
+- **ja** 日本語: `インク銅版画`
+- **zh-Hans** 简体中文: `钢笔蚀刻`
+
+### `ws.imageMedium.linocut`
+
+- **en** (source, Gemini's): Linocut print
+- **es** Español: `Linograbado`
+- **fr** Français: `Linogravure`
+- **de** Deutsch: `Linolschnitt`
+- **it** Italiano: `Linoleografia`
+- **pt** Português (Brazilian: needs a European rewrite): `Linoleogravura`
+- **nl** Nederlands: `Linosnede`
+- **pl** Polski: `Linoryt`
+- **ru** Русский: `Линогравюра`
+- **tr** Türkçe: `Linol baskı`
+- **ar** العربية: `طباعة لينو`
+- **hi** हिन्दी: `लिनोकट प्रिंट`
+- **mr** मराठी: `लिनोकट छपाई`
+- **ja** 日本語: `リノカット版画`
+- **zh-Hans** 简体中文: `亚麻油毡版画`
+
+### `ws.imageMedium.oil-painting`
+
+- **en** (source, Gemini's): Oil painting
+- **es** Español: `Óleo`
+- **fr** Français: `Peinture à l’huile`
+- **de** Deutsch: `Ölgemälde`
+- **it** Italiano: `Pittura a olio`
+- **pt** Português (Brazilian: needs a European rewrite): `Pintura a óleo`
+- **nl** Nederlands: `Olieverf`
+- **pl** Polski: `Malarstwo olejne`
+- **ru** Русский: `Масляная живопись`
+- **tr** Türkçe: `Yağlı boya`
+- **ar** العربية: `لوحة زيتية`
+- **hi** हिन्दी: `तैल चित्र`
+- **mr** मराठी: `तैलचित्र`
+- **ja** 日本語: `油彩`
+- **zh-Hans** 简体中文: `油画`
+
+### `ws.imageMedium.photography`
+
+- **en** (source, Gemini's): Archival photo
+- **es** Español: `Foto de archivo`
+- **fr** Français: `Photo d’archive`
+- **de** Deutsch: `Archivfoto`
+- **it** Italiano: `Foto d’archivio`
+- **pt** Português (Brazilian: needs a European rewrite): `Foto de arquivo`
+- **nl** Nederlands: `Archieffoto`
+- **pl** Polski: `Zdjęcie archiwalne`
+- **ru** Русский: `Архивное фото`
+- **tr** Türkçe: `Arşiv fotoğrafı`
+- **ar** العربية: `صورة أرشيفية`
+- **hi** हिन्दी: `अभिलेखीय छायाचित्र`
+- **mr** मराठी: `अभिलेखीय छायाचित्र`
+- **ja** 日本語: `アーカイブ写真`
+- **zh-Hans** 简体中文: `档案摄影`
+
+### `ws.imageMedium.watercolor`
+
+- **en** (source, Gemini's): Watercolor wash
+- **es** Español: `Acuarela`
+- **fr** Français: `Aquarelle`
+- **de** Deutsch: `Aquarell`
+- **it** Italiano: `Acquerello`
+- **pt** Português (Brazilian: needs a European rewrite): `Aquarela`
+- **nl** Nederlands: `Aquarel`
+- **pl** Polski: `Akwarela`
+- **ru** Русский: `Акварель`
+- **tr** Türkçe: `Sulu boya`
+- **ar** العربية: `ألوان مائية`
+- **hi** हिन्दी: `जल रंग`
+- **mr** मराठी: `जलरंग`
+- **ja** 日本語: `水彩`
+- **zh-Hans** 简体中文: `水彩淡彩`
+
+### `ws.imageMedium.woodcut`
+
+- **en** (source, Gemini's): Woodcut engraving
+- **es** Español: `Xilografía`
+- **fr** Français: `Gravure sur bois`
+- **de** Deutsch: `Holzschnitt`
+- **it** Italiano: `Xilografia`
+- **pt** Português (Brazilian: needs a European rewrite): `Xilogravura`
+- **nl** Nederlands: `Houtsnede`
+- **pl** Polski: `Drzeworyt`
+- **ru** Русский: `Ксилография`
+- **tr** Türkçe: `Ahşap baskı`
+- **ar** العربية: `حفر على الخشب`
+- **hi** हिन्दी: `काष्ठ उत्कीर्णन`
+- **mr** मराठी: `काष्ठकोरीव`
+- **ja** 日本語: `木版画`
+- **zh-Hans** 简体中文: `木刻版画`
+
+### `ws.imageUse`
+
+- **en** (source, Gemini's): Illustration use
+- **es** Español: `Uso de ilustración`
+- **fr** Français: `Usage d’illustration`
+- **de** Deutsch: `Bildzweck`
+- **it** Italiano: `Uso illustrazione`
+- **pt** Português (Brazilian: needs a European rewrite): `Uso da ilustração`
+- **nl** Nederlands: `Illustratiedoel`
+- **pl** Polski: `Przeznaczenie obrazu`
+- **ru** Русский: `Тип иллюстрации`
+- **tr** Türkçe: `İllüstrasyon türü`
+- **ar** العربية: `غرض الرسم`
+- **hi** हिन्दी: `चित्र उपयोग`
+- **mr** मराठी: `चित्र वापर`
+- **ja** 日本語: `挿絵の用途`
+- **zh-Hans** 简体中文: `插画用途`
+
+### `ws.imageUse.chapter-plate`
+
+- **en** (source, Gemini's): Chapter plate
+- **es** Español: `Lámina de capítulo`
+- **fr** Français: `Planche de chapitre`
+- **de** Deutsch: `Kapiteltafel`
+- **it** Italiano: `Tavola di capitolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Prancha de capítulo`
+- **nl** Nederlands: `Hoofdstukplaat`
+- **pl** Polski: `Plansza rozdziału`
+- **ru** Русский: `Шмуцтитул главы`
+- **tr** Türkçe: `Bölüm levhası`
+- **ar** العربية: `لوحة فصل`
+- **hi** हिन्दी: `अध्याय चित्रपट्ट`
+- **mr** मराठी: `प्रकरण चित्रफलक`
+- **ja** 日本語: `章扉プレート`
+- **zh-Hans** 简体中文: `章首插图`
+
+### `ws.imageUse.cover`
+
+- **en** (source, Gemini's): Book cover
+- **es** Español: `Portada`
+- **fr** Français: `Couverture`
+- **de** Deutsch: `Buchcover`
+- **it** Italiano: `Copertina`
+- **pt** Português (Brazilian: needs a European rewrite): `Capa do livro`
+- **nl** Nederlands: `Boekomslag`
+- **pl** Polski: `Okładka`
+- **ru** Русский: `Обложка`
+- **tr** Türkçe: `Kitap kapağı`
+- **ar** العربية: `غلاف كتاب`
+- **hi** हिन्दी: `पुस्तक आवरण`
+- **mr** मराठी: `मुखपृष्ठ`
+- **ja** 日本語: `表紙`
+- **zh-Hans** 简体中文: `图书封面`
+
+### `ws.imageUse.map`
+
+- **en** (source, Gemini's): Map / plan
+- **es** Español: `Mapa / plano`
+- **fr** Français: `Carte / plan`
+- **de** Deutsch: `Karte / Plan`
+- **it** Italiano: `Mappa / pianta`
+- **pt** Português (Brazilian: needs a European rewrite): `Mapa / planta`
+- **nl** Nederlands: `Kaart / plattegrond`
+- **pl** Polski: `Mapa / plan`
+- **ru** Русский: `Карта / план`
+- **tr** Türkçe: `Harita / plan`
+- **ar** العربية: `خريطة / مخطط`
+- **hi** हिन्दी: `मानचित्र / नक्शा`
+- **mr** मराठी: `नकाशा / आराखडा`
+- **ja** 日本語: `地図・見取り図`
+- **zh-Hans** 简体中文: `地图 / 平面图`
+
+### `ws.imageUse.portrait`
+
+- **en** (source, Gemini's): Character portrait
+- **es** Español: `Retrato de personaje`
+- **fr** Français: `Portrait de personnage`
+- **de** Deutsch: `Figurenporträt`
+- **it** Italiano: `Ritratto personaggio`
+- **pt** Português (Brazilian: needs a European rewrite): `Retrato de personagem`
+- **nl** Nederlands: `Personageportret`
+- **pl** Polski: `Portret postaci`
+- **ru** Русский: `Портрет персонажа`
+- **tr** Türkçe: `Karakter portresi`
+- **ar** العربية: `بورتريه شخصية`
+- **hi** हिन्दी: `पात्र चित्र`
+- **mr** मराठी: `व्यक्तिचित्र`
+- **ja** 日本語: `人物肖像`
+- **zh-Hans** 简体中文: `人物肖像`
+
+### `ws.imageUse.scene-illustration`
+
+- **en** (source, Gemini's): Scene illustration
+- **es** Español: `Ilustración de escena`
+- **fr** Français: `Illustration de scène`
+- **de** Deutsch: `Szenenillustration`
+- **it** Italiano: `Illustrazione di scena`
+- **pt** Português (Brazilian: needs a European rewrite): `Ilustração de cena`
+- **nl** Nederlands: `Scène-illustratie`
+- **pl** Polski: `Ilustracja sceny`
+- **ru** Русский: `Иллюстрация сцены`
+- **tr** Türkçe: `Sahne illüstrasyonu`
+- **ar** العربية: `رسم مشهد`
+- **hi** हिन्दी: `दृश्य चित्रण`
+- **mr** मराठी: `प्रसंग चित्रण`
+- **ja** 日本語: `場面イラスト`
+- **zh-Hans** 简体中文: `场景插画`
+
+### `ws.imageUse.vignette`
+
+- **en** (source, Gemini's): Spot vignette
+- **es** Español: `Viñeta`
+- **fr** Français: `Vignette`
+- **de** Deutsch: `Vignette`
+- **it** Italiano: `Vignetta`
+- **pt** Português (Brazilian: needs a European rewrite): `Vinheta`
+- **nl** Nederlands: `Vignet`
+- **pl** Polski: `Winieta`
+- **ru** Русский: `Виньетка`
+- **tr** Türkçe: `Vinyet`
+- **ar** العربية: `زخرفة صغيرة`
+- **hi** हिन्दी: `लघु विग्नेट`
+- **mr** मराठी: `लघु विग्नेट`
+- **ja** 日本語: `小さなカット`
+- **zh-Hans** 简体中文: `装饰小图`
+
+### `ws.insertFrame`
+
+- **en** (source, Gemini's): Insert into current chapter
+- **es** Español: `Insertar en el capítulo actual`
+- **fr** Français: `Insérer dans le chapitre en cours`
+- **de** Deutsch: `In aktuelles Kapitel einfügen`
+- **it** Italiano: `Inserisci nel capitolo corrente`
+- **pt** Português (Brazilian: needs a European rewrite): `Inserir no capítulo atual`
+- **nl** Nederlands: `Invoegen in huidig hoofdstuk`
+- **pl** Polski: `Wstaw do bieżącego rozdziału`
+- **ru** Русский: `Вставить в текущую главу`
+- **tr** Türkçe: `Geçerli bölüme yerleştir`
+- **ar** العربية: `إدراج في الفصل الحالي`
+- **hi** हिन्दी: `वर्तमान अध्याय में डालें`
+- **mr** मराठी: `सध्याच्या प्रकरणात घाला`
+- **ja** 日本語: `現在の章に挿入`
+- **zh-Hans** 简体中文: `插入当前章节`
+
+### `ws.insertImageBrief`
+
+- **en** (source, Gemini's): Insert brief in chapter
+- **es** Español: `Insertar ficha en el capítulo`
+- **fr** Français: `Insérer le brief dans le chapitre`
+- **de** Deutsch: `Briefing ins Kapitel einfügen`
+- **it** Italiano: `Inserisci brief nel capitolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Inserir briefing no capítulo`
+- **nl** Nederlands: `Briefing in hoofdstuk invoegen`
+- **pl** Polski: `Wstaw opis do rozdziału`
+- **ru** Русский: `Вставить бриф в главу`
+- **tr** Türkçe: `Özeti bölüme ekle`
+- **ar** العربية: `إدراج الملخص في الفصل`
+- **hi** हिन्दी: `अध्याय में ब्रीफ़ जोड़ें`
+- **mr** मराठी: `प्रकरणात ब्रीफ टाका`
+- **ja** 日本語: `章にブリーフを挿入`
+- **zh-Hans** 简体中文: `将图注插入章节`
+
+### `ws.language`
+
+- **en** (source, Gemini's): Book language
+- **es** Español: `Idioma del libro`
+- **fr** Français: `Langue du livre`
+- **de** Deutsch: `Buchsprache`
+- **it** Italiano: `Lingua del libro`
+- **pt** Português (Brazilian: needs a European rewrite): `Idioma do livro`
+- **nl** Nederlands: `Boektaal`
+- **pl** Polski: `Język książki`
+- **ru** Русский: `Язык книги`
+- **tr** Türkçe: `Kitap dili`
+- **ar** العربية: `لغة الكتاب`
+- **hi** हिन्दी: `पुस्तक की भाषा`
+- **mr** मराठी: `पुस्तकाची भाषा`
+- **ja** 日本語: `本の言語`
+- **zh-Hans** 简体中文: `图书语言`
+
+### `ws.nameKind`
+
+- **en** (source, Gemini's): Kind
+- **es** Español: `Tipo`
+- **fr** Français: `Type`
+- **de** Deutsch: `Art`
+- **it** Italiano: `Tipo`
+- **pt** Português (Brazilian: needs a European rewrite): `Tipo`
+- **nl** Nederlands: `Soort`
+- **pl** Polski: `Rodzaj`
+- **ru** Русский: `Тип`
+- **tr** Türkçe: `Tür`
+- **ar** العربية: `النوع`
+- **hi** हिन्दी: `प्रकार`
+- **mr** मराठी: `प्रकार`
+- **ja** 日本語: `種類`
+- **zh-Hans** 简体中文: `类型`
+
+### `ws.nameKind.castle`
+
+- **en** (source, Gemini's): Castle & estate
+- **es** Español: `Castillo y finca`
+- **fr** Français: `Château & domaine`
+- **de** Deutsch: `Burg & Anwesen`
+- **it** Italiano: `Castello e tenuta`
+- **pt** Português (Brazilian: needs a European rewrite): `Castelo e solar`
+- **nl** Nederlands: `Kasteel & landgoed`
+- **pl** Polski: `Zamek i dwór`
+- **ru** Русский: `Замок и поместье`
+- **tr** Türkçe: `Kale ve malikâne`
+- **ar** العربية: `قلعة وقصر`
+- **hi** हिन्दी: `किला और हवेली`
+- **mr** मराठी: `किल्ला आणि वाडा`
+- **ja** 日本語: `城・屋敷`
+- **zh-Hans** 简体中文: `城堡与庄园`
+
+### `ws.nameKind.organization`
+
+- **en** (source, Gemini's): Organization
+- **es** Español: `Organización`
+- **fr** Français: `Organisation`
+- **de** Deutsch: `Organisation`
+- **it** Italiano: `Organizzazione`
+- **pt** Português (Brazilian: needs a European rewrite): `Organização`
+- **nl** Nederlands: `Organisatie`
+- **pl** Polski: `Organizacja`
+- **ru** Русский: `Организация`
+- **tr** Türkçe: `Örgüt`
+- **ar** العربية: `منظمة`
+- **hi** हिन्दी: `संगठन`
+- **mr** मराठी: `संघटना`
+- **ja** 日本語: `組織・ギルド`
+- **zh-Hans** 简体中文: `组织与公会`
+
+### `ws.nameKind.person`
+
+- **en** (source, Gemini's): Person
+- **es** Español: `Persona`
+- **fr** Français: `Personne`
+- **de** Deutsch: `Person`
+- **it** Italiano: `Persona`
+- **pt** Português (Brazilian: needs a European rewrite): `Pessoa`
+- **nl** Nederlands: `Persoon`
+- **pl** Polski: `Osoba`
+- **ru** Русский: `Персонаж`
+- **tr** Türkçe: `Kişi`
+- **ar** العربية: `شخص`
+- **hi** हिन्दी: `व्यक्ति`
+- **mr** मराठी: `व्यक्ती`
+- **ja** 日本語: `人名`
+- **zh-Hans** 简体中文: `人名`
+
+### `ws.nameKind.place`
+
+- **en** (source, Gemini's): Place
+- **es** Español: `Lugar`
+- **fr** Français: `Lieu`
+- **de** Deutsch: `Ort`
+- **it** Italiano: `Luogo`
+- **pt** Português (Brazilian: needs a European rewrite): `Lugar`
+- **nl** Nederlands: `Plaats`
+- **pl** Polski: `Miejsce`
+- **ru** Русский: `Место`
+- **tr** Türkçe: `Yer`
+- **ar** العربية: `مكان`
+- **hi** हिन्दी: `स्थान`
+- **mr** मराठी: `ठिकाण`
+- **ja** 日本語: `地名`
+- **zh-Hans** 简体中文: `地名`
+
+### `ws.nameKind.ship`
+
+- **en** (source, Gemini's): Ship
+- **es** Español: `Barco`
+- **fr** Français: `Navire`
+- **de** Deutsch: `Schiff`
+- **it** Italiano: `Nave`
+- **pt** Português (Brazilian: needs a European rewrite): `Navio`
+- **nl** Nederlands: `Schip`
+- **pl** Polski: `Statek`
+- **ru** Русский: `Корабль`
+- **tr** Türkçe: `Gemi`
+- **ar** العربية: `سفينة`
+- **hi** हिन्दी: `जहाज़`
+- **mr** मराठी: `जहाज`
+- **ja** 日本語: `船名`
+- **zh-Hans** 简体中文: `船只`
+
+### `ws.nameKind.tavern`
+
+- **en** (source, Gemini's): Inn & tavern
+- **es** Español: `Posada y taberna`
+- **fr** Français: `Auberge & taverne`
+- **de** Deutsch: `Gasthaus & Taverne`
+- **it** Italiano: `Locanda e taverna`
+- **pt** Português (Brazilian: needs a European rewrite): `Estalagem e taberna`
+- **nl** Nederlands: `Herberg & taverne`
+- **pl** Polski: `Karczma i gospoda`
+- **ru** Русский: `Трактир и таверна`
+- **tr** Türkçe: `Han ve meyhane`
+- **ar** العربية: `نُزُل وحانة`
+- **hi** हिन्दी: `सराय और मदिरालय`
+- **mr** मराठी: `खाणावळ आणि सराय`
+- **ja** 日本語: `宿屋・酒場`
+- **zh-Hans** 简体中文: `旅馆与酒馆`
+
+### `ws.noActiveSection`
+
+- **en** (source, Gemini's): Open a chapter first to attach or insert.
+- **es** Español: `Abre un capítulo primero para adjuntar o insertar.`
+- **fr** Français: `Ouvrez d’abord un chapitre pour joindre ou insérer.`
+- **de** Deutsch: `Öffne zuerst ein Kapitel zum Anhängen oder Einfügen.`
+- **it** Italiano: `Apri prima un capitolo per allegare o inserire.`
+- **pt** Português (Brazilian: needs a European rewrite): `Abra um capítulo primeiro para anexar ou inserir.`
+- **nl** Nederlands: `Open eerst een hoofdstuk om te koppelen of in te voegen.`
+- **pl** Polski: `Najpierw otwórz rozdział, aby dołączyć lub wstawić.`
+- **ru** Русский: `Сначала откройте главу, чтобы прикрепить или вставить.`
+- **tr** Türkçe: `Eklemek veya yerleştirmek için önce bir bölüm açın.`
+- **ar** العربية: `افتح فصلاً أولاً للإرفاق أو الإدراج.`
+- **hi** हिन्दी: `जोड़ने या डालने के लिए पहले कोई अध्याय खोलें।`
+- **mr** मराठी: `जोडण्यासाठी किंवा घालण्यासाठी आधी एक प्रकरण उघडा.`
+- **ja** 日本語: `挿入・添付するには先に章を開いてください。`
+- **zh-Hans** 简体中文: `请先打开一个章节再附加或插入。`
+
+### `ws.premise`
+
+- **en** (source, Gemini's): Premise / focus
+- **es** Español: `Premisa / enfoque`
+- **fr** Français: `Prémisse / angle`
+- **de** Deutsch: `Prämisse / Fokus`
+- **it** Italiano: `Premessa / tema`
+- **pt** Português (Brazilian: needs a European rewrite): `Premissa / foco`
+- **nl** Nederlands: `Premisse / focus`
+- **pl** Polski: `Założenie / wątek`
+- **ru** Русский: `Завязка / фокус`
+- **tr** Türkçe: `Önerme / odak`
+- **ar** العربية: `الفكرة / المحور`
+- **hi** हिन्दी: `आधार / केंद्र`
+- **mr** मराठी: `मूळ कल्पना / केंद्र`
+- **ja** 日本語: `前提・焦点`
+- **zh-Hans** 简体中文: `前提 / 焦点`
+
+### `ws.premisePlaceholder`
+
+- **en** (source, Gemini's): e.g. a customs ledger with one missing page
+- **es** Español: `p. ej. un registro de aduanas sin una página`
+- **fr** Français: `ex. un registre douanier amputé d’une page`
+- **de** Deutsch: `z. B. ein Zollbuch mit einer fehlenden Seite`
+- **it** Italiano: `es. un registro doganale con una pagina mancante`
+- **pt** Português (Brazilian: needs a European rewrite): `ex. um livro de alfândega sem uma página`
+- **nl** Nederlands: `bijv. een douaneregister met een ontbrekende pagina`
+- **pl** Polski: `np. rejestr celny bez jednej strony`
+- **ru** Русский: `напр. таможенный журнал без одной страницы`
+- **tr** Türkçe: `örn. bir sayfası eksik gümrük defteri`
+- **ar** العربية: `مثلاً: سجل جمركي تنقصه صفحة واحدة`
+- **hi** हिन्दी: `जैसे एक पन्ना गायब वाला सीमा-शुल्क बहीखाता`
+- **mr** मराठी: `उदा. एक पान गहाळ असलेली जकात नोंदवही`
+- **ja** 日本語: `例：1ページだけ破られた税関台帳`
+- **zh-Hans** 简体中文: `例如：缺了一页的海关账簿`
+
+### `ws.promptKind`
+
+- **en** (source, Gemini's): Prompt type
+- **es** Español: `Tipo de consigna`
+- **fr** Français: `Type de piste`
+- **de** Deutsch: `Impulsart`
+- **it** Italiano: `Tipo di spunto`
+- **pt** Português (Brazilian: needs a European rewrite): `Tipo de proposta`
+- **nl** Nederlands: `Prompttype`
+- **pl** Polski: `Typ inspiracji`
+- **ru** Русский: `Тип подсказки`
+- **tr** Türkçe: `İstem türü`
+- **ar** العربية: `نوع المقترح`
+- **hi** हिन्दी: `संकेत प्रकार`
+- **mr** मराठी: `कल्पना प्रकार`
+- **ja** 日本語: `プロンプトの種類`
+- **zh-Hans** 简体中文: `提示类型`
+
+### `ws.promptKind.conflict`
+
+- **en** (source, Gemini's): Conflict
+- **es** Español: `Conflicto`
+- **fr** Français: `Conflit`
+- **de** Deutsch: `Konflikt`
+- **it** Italiano: `Conflitto`
+- **pt** Português (Brazilian: needs a European rewrite): `Conflito`
+- **nl** Nederlands: `Conflict`
+- **pl** Polski: `Konflikt`
+- **ru** Русский: `Конфликт`
+- **tr** Türkçe: `Çatışma`
+- **ar** العربية: `صراع`
+- **hi** हिन्दी: `द्वंद्व`
+- **mr** मराठी: `संघर्ष`
+- **ja** 日本語: `対立`
+- **zh-Hans** 简体中文: `冲突`
+
+### `ws.promptKind.dialogue`
+
+- **en** (source, Gemini's): Dialogue
+- **es** Español: `Diálogo`
+- **fr** Français: `Dialogue`
+- **de** Deutsch: `Dialog`
+- **it** Italiano: `Dialogo`
+- **pt** Português (Brazilian: needs a European rewrite): `Diálogo`
+- **nl** Nederlands: `Dialoog`
+- **pl** Polski: `Dialog`
+- **ru** Русский: `Диалог`
+- **tr** Türkçe: `Diyalog`
+- **ar** العربية: `حوار`
+- **hi** हिन्दी: `संवाद`
+- **mr** मराठी: `संवाद`
+- **ja** 日本語: `対話`
+- **zh-Hans** 简体中文: `对话`
+
+### `ws.promptKind.next-book`
+
+- **en** (source, Gemini's): Next book / Sequel
+- **es** Español: `Próximo libro / Secuela`
+- **fr** Français: `Prochain livre / Suite`
+- **de** Deutsch: `Nächstes Buch / Fortsetzung`
+- **it** Italiano: `Prossimo libro / Seguito`
+- **pt** Português (Brazilian: needs a European rewrite): `Próximo livro / Continuação`
+- **nl** Nederlands: `Volgende boek / Vervolg`
+- **pl** Polski: `Kolejna książka / Kontynuacja`
+- **ru** Русский: `Следующая книга / Сиквел`
+- **tr** Türkçe: `Sonraki kitap / Devam`
+- **ar** العربية: `الكتاب التالي / جزء ثانٍ`
+- **hi** हिन्दी: `अगली पुस्तक / सीक्वल`
+- **mr** मराठी: `पुढील पुस्तक / उत्तरार्ध`
+- **ja** 日本語: `次巻／続編`
+- **zh-Hans** 简体中文: `下一本书 / 续集`
+
+### `ws.promptKind.next-story`
+
+- **en** (source, Gemini's): Next story / Standalone
+- **es** Español: `Nueva historia / Independiente`
+- **fr** Français: `Nouvelle histoire / Indépendant`
+- **de** Deutsch: `Nächste Geschichte / Einzelband`
+- **it** Italiano: `Nuova storia / Autoconclusivo`
+- **pt** Português (Brazilian: needs a European rewrite): `Próxima história / Volume único`
+- **nl** Nederlands: `Volgende verhaal / Losstaand`
+- **pl** Polski: `Nowa historia / Osobna powieść`
+- **ru** Русский: `Новая история / Отдельная книга`
+- **tr** Türkçe: `Yeni hikâye / Bağımsız`
+- **ar** العربية: `قصة جديدة / عمل مستقل`
+- **hi** हिन्दी: `नई कहानी / स्वतंत्र`
+- **mr** मराठी: `नवी कथा / स्वतंत्र`
+- **ja** 日本語: `次の物語／単巻新作`
+- **zh-Hans** 简体中文: `新故事 / 独立新作`
+
+### `ws.promptKind.opening`
+
+- **en** (source, Gemini's): Opening
+- **es** Español: `Inicio`
+- **fr** Français: `Ouverture`
+- **de** Deutsch: `Einstieg`
+- **it** Italiano: `Incipit`
+- **pt** Português (Brazilian: needs a European rewrite): `Abertura`
+- **nl** Nederlands: `Opening`
+- **pl** Polski: `Otwarcie`
+- **ru** Русский: `Начало`
+- **tr** Türkçe: `Açılış`
+- **ar** العربية: `مطلع`
+- **hi** हिन्दी: `प्रारंभ`
+- **mr** मराठी: `सुरुवात`
+- **ja** 日本語: `書き出し`
+- **zh-Hans** 简体中文: `开头`
+
+### `ws.promptKind.scene`
+
+- **en** (source, Gemini's): Scene
+- **es** Español: `Escena`
+- **fr** Français: `Scène`
+- **de** Deutsch: `Szene`
+- **it** Italiano: `Scena`
+- **pt** Português (Brazilian: needs a European rewrite): `Cena`
+- **nl** Nederlands: `Scène`
+- **pl** Polski: `Scena`
+- **ru** Русский: `Сцена`
+- **tr** Türkçe: `Sahne`
+- **ar** العربية: `مشهد`
+- **hi** हिन्दी: `दृश्य`
+- **mr** मराठी: `प्रसंग`
+- **ja** 日本語: `場面`
+- **zh-Hans** 简体中文: `场景`
+
+### `ws.promptKind.twist`
+
+- **en** (source, Gemini's): Twist
+- **es** Español: `Giro`
+- **fr** Français: `Rebondissement`
+- **de** Deutsch: `Wendung`
+- **it** Italiano: `Svolta`
+- **pt** Português (Brazilian: needs a European rewrite): `Reviravolta`
+- **nl** Nederlands: `Wending`
+- **pl** Polski: `Zwrot akcji`
+- **ru** Русский: `Поворот`
+- **tr** Türkçe: `Ters köşe`
+- **ar** العربية: `مفاجأة`
+- **hi** हिन्दी: `मोड़`
+- **mr** मराठी: `वळण`
+- **ja** 日本語: `転換`
+- **zh-Hans** 简体中文: `反转`
+
+### `ws.promptKind.world`
+
+- **en** (source, Gemini's): World-building
+- **es** Español: `Mundo`
+- **fr** Français: `Univers`
+- **de** Deutsch: `Weltbau`
+- **it** Italiano: `Mondo`
+- **pt** Português (Brazilian: needs a European rewrite): `Mundo`
+- **nl** Nederlands: `Wereldbouw`
+- **pl** Polski: `Światotwórstwo`
+- **ru** Русский: `Мир`
+- **tr** Türkçe: `Dünya kurma`
+- **ar** العربية: `بناء عالم`
+- **hi** हिन्दी: `विश्व-निर्माण`
+- **mr** मराठी: `विश्वनिर्मिती`
+- **ja** 日本語: `世界設定`
+- **zh-Hans** 简体中文: `世界观`
+
+### `ws.reject`
+
+- **en** (source, Gemini's): Dismiss
+- **es** Español: `Descartar`
+- **fr** Français: `Écarter`
+- **de** Deutsch: `Verwerfen`
+- **it** Italiano: `Scarta`
+- **pt** Português (Brazilian: needs a European rewrite): `Descartar`
+- **nl** Nederlands: `Negeren`
+- **pl** Polski: `Odrzuć`
+- **ru** Русский: `Отклонить`
+- **tr** Türkçe: `Vazgeç`
+- **ar** العربية: `استبعاد`
+- **hi** हिन्दी: `हटाएँ`
+- **mr** मराठी: `वगळा`
+- **ja** 日本語: `却下`
+- **zh-Hans** 简体中文: `忽略`
+
+### `ws.remove`
+
+- **en** (source, Gemini's): Remove
+- **es** Español: `Quitar`
+- **fr** Français: `Retirer`
+- **de** Deutsch: `Entfernen`
+- **it** Italiano: `Rimuovi`
+- **pt** Português (Brazilian: needs a European rewrite): `Remover`
+- **nl** Nederlands: `Verwijderen`
+- **pl** Polski: `Usuń`
+- **ru** Русский: `Удалить`
+- **tr** Türkçe: `Kaldır`
+- **ar** العربية: `إزالة`
+- **hi** हिन्दी: `निकालें`
+- **mr** मराठी: `काढा`
+- **ja** 日本語: `削除`
+- **zh-Hans** 简体中文: `移除`
+
+### `ws.saveToNotebook`
+
+- **en** (source, Gemini's): Save to Notebook
+- **es** Español: `Guardar en el Cuaderno`
+- **fr** Français: `Enregistrer dans le Carnet`
+- **de** Deutsch: `Im Notizbuch speichern`
+- **it** Italiano: `Salva nel Taccuino`
+- **pt** Português (Brazilian: needs a European rewrite): `Salvar no Caderno`
+- **nl** Nederlands: `Opslaan in Notitieboek`
+- **pl** Polski: `Zapisz w Notatniku`
+- **ru** Русский: `В записную книжку`
+- **tr** Türkçe: `Deftere kaydet`
+- **ar** العربية: `حفظ في الدفتر`
+- **hi** हिन्दी: `नोटबुक में सहेजें`
+- **mr** मराठी: `वहीत जतन करा`
+- **ja** 日本語: `ノートに保存`
+- **zh-Hans** 简体中文: `存入笔记本`
+
+### `ws.savedEmpty`
+
+- **en** (source, Gemini's): Nothing accepted here yet.
+- **es** Español: `Todavía no hay elementos aceptados aquí.`
+- **fr** Français: `Rien d’accepté ici pour l’instant.`
+- **de** Deutsch: `Hier wurde noch nichts übernommen.`
+- **it** Italiano: `Nessun elemento accettato qui.`
+- **pt** Português (Brazilian: needs a European rewrite): `Nada aceito aqui ainda.`
+- **nl** Nederlands: `Nog niets geaccepteerd.`
+- **pl** Polski: `Jeszcze nic tu nie zaakceptowano.`
+- **ru** Русский: `Пока ничего не принято.`
+- **tr** Türkçe: `Burada henüz kabul edilen yok.`
+- **ar** العربية: `لم يُقبل أي عنصر هنا بعد.`
+- **hi** हिन्दी: `यहाँ अभी कुछ स्वीकृत नहीं है।`
+- **mr** मराठी: `इथे अजून काही स्वीकारलेले नाही.`
+- **ja** 日本語: `まだ採用された項目はありません。`
+- **zh-Hans** 简体中文: `此处尚无已采纳条目。`
+
+### `ws.savedHeading`
+
+- **en** (source, Gemini's): Saved in this book
+- **es** Español: `Guardado en este libro`
+- **fr** Français: `Enregistré dans ce livre`
+- **de** Deutsch: `In diesem Buch gespeichert`
+- **it** Italiano: `Salvati in questo libro`
+- **pt** Português (Brazilian: needs a European rewrite): `Salvos neste livro`
+- **nl** Nederlands: `Opgeslagen in dit boek`
+- **pl** Polski: `Zapisane w tej książce`
+- **ru** Русский: `Сохранено в этой книге`
+- **tr** Türkçe: `Bu kitapta kayıtlı`
+- **ar** العربية: `المحفوظ في هذا الكتاب`
+- **hi** हिन्दी: `इस पुस्तक में सहेजा गया`
+- **mr** मराठी: `या पुस्तकात जतन केलेले`
+- **ja** 日本語: `この本に保存済み`
+- **zh-Hans** 简体中文: `本书已保存`
+
+### `ws.savedToNotebook`
+
+- **en** (source, Gemini's): Saved to Notebook
+- **es** Español: `Guardado en el Cuaderno`
+- **fr** Français: `Enregistré dans le Carnet`
+- **de** Deutsch: `Im Notizbuch gespeichert`
+- **it** Italiano: `Salvato nel Taccuino`
+- **pt** Português (Brazilian: needs a European rewrite): `Salvo no Caderno`
+- **nl** Nederlands: `Opgeslagen in Notitieboek`
+- **pl** Polski: `Zapisano w Notatniku`
+- **ru** Русский: `Сохранено в книжку`
+- **tr** Türkçe: `Deftere kaydedildi`
+- **ar** العربية: `حُفظ في الدفتر`
+- **hi** हिन्दी: `नोटबुक में सहेजा गया`
+- **mr** मराठी: `वहीत जतन झाले`
+- **ja** 日本語: `ノートに保存しました`
+- **zh-Hans** 简体中文: `已存入笔记本`
+
+### `ws.seed`
+
+- **en** (source, Gemini's): Seed
+- **es** Español: `Semilla`
+- **fr** Français: `Graine`
+- **de** Deutsch: `Seed`
+- **it** Italiano: `Seme`
+- **pt** Português (Brazilian: needs a European rewrite): `Semente`
+- **nl** Nederlands: `Seed`
+- **pl** Polski: `Ziarno`
+- **ru** Русский: `Зерно`
+- **tr** Türkçe: `Tohum`
+- **ar** العربية: `البذرة`
+- **hi** हिन्दी: `बीज`
+- **mr** मराठी: `बीज`
+- **ja** 日本語: `シード`
+- **zh-Hans** 简体中文: `种子`
+
+### `ws.sub.chapters`
+
+- **en** (source, Gemini's): Chapter names
+- **es** Español: `Capítulos`
+- **fr** Français: `Chapitres`
+- **de** Deutsch: `Kapiteltitel`
+- **it** Italiano: `Titoli capitolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Capítulos`
+- **nl** Nederlands: `Hoofdstuktitels`
+- **pl** Polski: `Rozdziały`
+- **ru** Русский: `Названия глав`
+- **tr** Türkçe: `Bölüm adları`
+- **ar** العربية: `عناوين الفصول`
+- **hi** हिन्दी: `अध्याय नाम`
+- **mr** मराठी: `प्रकरण नावे`
+- **ja** 日本語: `章タイトル`
+- **zh-Hans** 简体中文: `章节名`
+
+### `ws.sub.epigraphs`
+
+- **en** (source, Gemini's): Epigraphs
+- **es** Español: `Epígrafes`
+- **fr** Français: `Épigraphes`
+- **de** Deutsch: `Mottos`
+- **it** Italiano: `Epigrafi`
+- **pt** Português (Brazilian: needs a European rewrite): `Epígrafes`
+- **nl** Nederlands: `Motto’s`
+- **pl** Polski: `Motta`
+- **ru** Русский: `Эпиграфы`
+- **tr** Türkçe: `Epigraflar`
+- **ar** العربية: `الاستهلالات`
+- **hi** हिन्दी: `पुरोवाक्य`
+- **mr** मराठी: `पुरोवाक्ये`
+- **ja** 日本語: `エピグラフ`
+- **zh-Hans** 简体中文: `题辞`
+
+### `ws.sub.frames`
+
+- **en** (source, Gemini's): Frames
+- **es** Español: `Documentos`
+- **fr** Français: `Documents`
+- **de** Deutsch: `Dokumente`
+- **it** Italiano: `Documenti`
+- **pt** Português (Brazilian: needs a European rewrite): `Documentos`
+- **nl** Nederlands: `Documenten`
+- **pl** Polski: `Dokumenty`
+- **ru** Русский: `Документы`
+- **tr** Türkçe: `Belgeler`
+- **ar** العربية: `الوثائق`
+- **hi** हिन्दी: `दस्तावेज़`
+- **mr** मराठी: `कागदपत्रे`
+- **ja** 日本語: `文書枠`
+- **zh-Hans** 简体中文: `文书`
+
+### `ws.sub.images`
+
+- **en** (source, Gemini's): Image prompts
+- **es** Español: `Imágenes`
+- **fr** Français: `Prompts image`
+- **de** Deutsch: `Bild-Prompts`
+- **it** Italiano: `Prompt immagine`
+- **pt** Português (Brazilian: needs a European rewrite): `Prompts imagem`
+- **nl** Nederlands: `Beeldprompts`
+- **pl** Polski: `Prompty graficzne`
+- **ru** Русский: `Промпты изображений`
+- **tr** Türkçe: `Görsel istemleri`
+- **ar** العربية: `أوصاف الصور`
+- **hi** हिन्दी: `चित्र प्रॉम्प्ट`
+- **mr** मराठी: `चित्र प्रॉम्प्ट`
+- **ja** 日本語: `画像プロンプト`
+- **zh-Hans** 简体中文: `图像提示`
+
+### `ws.sub.names`
+
+- **en** (source, Gemini's): Names
+- **es** Español: `Nombres`
+- **fr** Français: `Noms`
+- **de** Deutsch: `Namen`
+- **it** Italiano: `Nomi`
+- **pt** Português (Brazilian: needs a European rewrite): `Nomes`
+- **nl** Nederlands: `Namen`
+- **pl** Polski: `Nazwy`
+- **ru** Русский: `Имена`
+- **tr** Türkçe: `Adlar`
+- **ar** العربية: `الأسماء`
+- **hi** हिन्दी: `नाम`
+- **mr** मराठी: `नावे`
+- **ja** 日本語: `名前`
+- **zh-Hans** 简体中文: `名称`
+
+### `ws.sub.prompts`
+
+- **en** (source, Gemini's): Writing prompts
+- **es** Español: `Consignas`
+- **fr** Français: `Amorces`
+- **de** Deutsch: `Schreibimpulse`
+- **it** Italiano: `Spunti scrittura`
+- **pt** Português (Brazilian: needs a European rewrite): `Prompts escrita`
+- **nl** Nederlands: `Schrijfprompts`
+- **pl** Polski: `Prompty pisarskie`
+- **ru** Русский: `Промпты текста`
+- **tr** Türkçe: `Yazma istemleri`
+- **ar** العربية: `محفزات الكتابة`
+- **hi** हिन्दी: `लेखन प्रॉम्प्ट`
+- **mr** मराठी: `लेखन प्रॉम्प्ट`
+- **ja** 日本語: `執筆プロンプト`
+- **zh-Hans** 简体中文: `写作提示`
+
+### `ws.sub.titles`
+
+- **en** (source, Gemini's): Book titles
+- **es** Español: `Títulos de libro`
+- **fr** Français: `Titres de livre`
+- **de** Deutsch: `Buchtitel`
+- **it** Italiano: `Titoli di libro`
+- **pt** Português (Brazilian: needs a European rewrite): `Títulos de livro`
+- **nl** Nederlands: `Boektitels`
+- **pl** Polski: `Tytuły książek`
+- **ru** Русский: `Названия книг`
+- **tr** Türkçe: `Kitap adları`
+- **ar** العربية: `عناوين الكتب`
+- **hi** हिन्दी: `पुस्तक शीर्षक`
+- **mr** मराठी: `पुस्तक शीर्षके`
+- **ja** 日本語: `書名タイトル`
+- **zh-Hans** 简体中文: `书名灵感`
+
+### `ws.subtitle`
+
+- **en** (source, Gemini's): Generate names, book titles, chapter names, epigraphs, fictional documents, writing prompts (including sequel & next-story ideas), and image prompts. Accepted items stay in your book.
+- **es** Español: `Genera nombres, títulos de capítulo, epígrafes, documentos ficticios, consignas de escritura e ideas de imagen. Lo aceptado se guarda en tu libro.`
+- **fr** Français: `Générez des noms, titres de chapitre, épigraphes, documents fictifs, amorces d’écriture et prompts d’image. Ce que vous acceptez reste dans votre livre.`
+- **de** Deutsch: `Erzeuge Namen, Kapiteltitel, Epigraphen, fiktive Dokumente, Schreibimpulse und Bild-Prompts. Angenommenes bleibt in deinem Buch.`
+- **it** Italiano: `Genera nomi, titoli di capitolo, epigrafi, documenti fittizi, spunti di scrittura e prompt immagine. Ciò che accetti resta nel libro.`
+- **pt** Português (Brazilian: needs a European rewrite): `Gere nomes, títulos de capítulo, epígrafes, documentos fictícios, prompts de escrita e prompts de imagem. O que aceitar fica no livro.`
+- **nl** Nederlands: `Genereer namen, hoofdstuktitels, epigrafen, fictieve documenten, schrijfprompts en beeldprompts. Geaccepteerde items blijven in je boek.`
+- **pl** Polski: `Generuj imiona, tytuły rozdziałów, motta, fikcyjne dokumenty, podpowiedzi pisarskie i prompty graficzne. Zaakceptowane zostają w książce.`
+- **ru** Русский: `Генерируйте имена, названия глав, эпиграфы, вымышленные документы, писательские и графические промпты. Принятое сохраняется в книге.`
+- **tr** Türkçe: `İsimler, bölüm başlıkları, epigraflar, kurgusal belgeler, yazma istemleri ve görsel istemleri üretin. Kabul edilenler kitabınızda kalır.`
+- **ar** العربية: `أنشئ أسماء وعناوين فصول ومقدمات ووثائق خيالية ومحفزات كتابة وأوصاف صور. ما تقبله يُحفظ داخل كتابك.`
+- **hi** हिन्दी: `नाम, अध्याय शीर्षक, पुरोवाक्य, काल्पनिक दस्तावेज़, लेखन प्रॉम्प्ट और चित्र प्रॉम्प्ट बनाएँ। स्वीकृत आइटम आपकी पुस्तक में सहेजे जाते हैं।`
+- **mr** मराठी: `नावे, प्रकरण शीर्षके, पुरोवचने, काल्पनिक दस्तऐवज, लेखन प्रॉम्प्ट आणि चित्र प्रॉम्प्ट तयार करा. स्वीकारलेल्या नोंदी तुमच्या पुस्तकात राहतात.`
+- **ja** 日本語: `人名・地名、章タイトル、エピグラフ、架空文書、執筆プロンプト、画像プロンプトを生成します。採用した項目は本に保存されます。`
+- **zh-Hans** 简体中文: `生成人名地名、章节名、题词、虚构文书、写作提示和图像提示。已采纳的内容会保存在本书中。`
+
+### `ws.tab`
+
+- **en** (source, Gemini's): Workshop
+- **es** Español: `Taller`
+- **fr** Français: `Atelier`
+- **de** Deutsch: `Werkstatt`
+- **it** Italiano: `Bottega`
+- **pt** Português (Brazilian: needs a European rewrite): `Oficina`
+- **nl** Nederlands: `Werkplaats`
+- **pl** Polski: `Warsztat`
+- **ru** Русский: `Мастерская`
+- **tr** Türkçe: `Atölye`
+- **ar** العربية: `الورشة`
+- **hi** हिन्दी: `कार्यशाला`
+- **mr** मराठी: `कार्यशाळा`
+- **ja** 日本語: `工房`
+- **zh-Hans** 简体中文: `工坊`
+
+### `ws.taglineLabel`
+
+- **en** (source, Gemini's): Tagline
+- **es** Español: `Lema`
+- **fr** Français: `Accroche`
+- **de** Deutsch: `Unterzeile`
+- **it** Italiano: `Frase di lancio`
+- **pt** Português (Brazilian: needs a European rewrite): `Frase de capa`
+- **nl** Nederlands: `Slagzin`
+- **pl** Polski: `Hasło`
+- **ru** Русский: `Слоган`
+- **tr** Türkçe: `Tanıtım cümlesi`
+- **ar** العربية: `عبارة الغلاف`
+- **hi** हिन्दी: `टैगलाइन`
+- **mr** मराठी: `टॅगलाइन`
+- **ja** 日本語: `キャッチコピー`
+- **zh-Hans** 简体中文: `腰封语`
+
+### `ws.tip.applyBookTitle`
+
+- **en** (source, Gemini's): Sets this title (and subtitle, if included) as your book’s title in Metadata and Cover.
+- **es** Español: `Establece este título (y subtítulo, si tiene) como título de tu libro en Metadatos y Portada.`
+- **fr** Français: `Définit ce titre (et sous-titre éventuel) comme titre du livre dans Métadonnées et Couverture.`
+- **de** Deutsch: `Setzt diesen Titel (und ggf. Untertitel) als Buchtitel in Metadaten und Cover.`
+- **it** Italiano: `Imposta questo titolo (e sottotitolo se presente) come titolo del libro in Metadati e Copertina.`
+- **pt** Português (Brazilian: needs a European rewrite): `Define este título (e subtítulo, se houver) como título do seu livro em Metadados e Capa.`
+- **nl** Nederlands: `Stelt deze titel (en eventuele ondertitel) in als boektitel in Metagegevens en Omslag.`
+- **pl** Polski: `Ustawia ten tytuł (i podtytuł, jeśli jest) jako tytuł książki w Metadanych i Okładce.`
+- **ru** Русский: `Устанавливает это название (и подзаголовок, если есть) как название книги в метаданных и на обложке.`
+- **tr** Türkçe: `Bu başlığı (ve varsa alt başlığı) Meta Veriler ve Kapak için kitap adı yapar.`
+- **ar** العربية: `يعيّن هذا العنوان (والعنوان الفرعي إن وُجد) كعنوان لكتابك في البيانات والغلاف.`
+- **hi** हिन्दी: `इस शीर्षक (और उपशीर्षक, यदि हो) को मेटाडेटा और कवर में आपकी पुस्तक का शीर्षक बनाता है।`
+- **mr** मराठी: `हे शीर्षक (आणि उपशीर्षक असल्यास) मेटाडेटा आणि मुखपृष्ठात पुस्तकाचे शीर्षक म्हणून सेट करते.`
+- **ja** 日本語: `このタイトル（および副題）を書誌情報と表紙のタイトルに設定します。`
+- **zh-Hans** 简体中文: `将此标题（及副标题）设为元数据与封面中的书名。`
+
+### `ws.tip.applyChapter`
+
+- **en** (source, Gemini's): Replaces the active chapter title (and subtitle, if included) directly in your manuscript.
+- **es** Español: `Sustituye el título (y subtítulo si lo tiene) del capítulo activo directamente en tu manuscrito.`
+- **fr** Français: `Remplace directement le titre (et le sous-titre éventuel) du chapitre actif dans votre manuscrit.`
+- **de** Deutsch: `Ersetzt Titel (und ggf. Untertitel) des aktiven Kapitels direkt im Manuskript.`
+- **it** Italiano: `Sostituisce direttamente titolo (e sottotitolo se presente) del capitolo attivo nel manoscritto.`
+- **pt** Português (Brazilian: needs a European rewrite): `Substitui o título (e subtítulo, se houver) do capítulo ativo diretamente no manuscrito.`
+- **nl** Nederlands: `Vervangt de titel (en eventuele ondertitel) van het actieve hoofdstuk direct in je manuscript.`
+- **pl** Polski: `Podmienia tytuł (oraz ewentualny podtytuł) aktywnego rozdziału bezpośrednio w rękopisie.`
+- **ru** Русский: `Заменяет заголовок (и подзаголовок, если есть) активной главы прямо в рукописи.`
+- **tr** Türkçe: `Etkin bölümün başlığını (ve varsa alt başlığını) doğrudan taslağınızda günceller.`
+- **ar** العربية: `يستبدل عنوان الفصل النشط (وعنوانه الفرعي إن وجد) مباشرة في مخطوطتك.`
+- **hi** हिन्दी: `सक्रिय अध्याय के शीर्षक (और उपशीर्षक, यदि हो) को सीधे पांडुलिपि में बदल देता है।`
+- **mr** मराठी: `सक्रिय प्रकरणाचे शीर्षक (आणि असल्यास उपशीर्षक) थेट हस्तलिखितात बदलते.`
+- **ja** 日本語: `原稿内の現在の章タイトル（副題があれば副題も）を直接置き換えます。`
+- **zh-Hans** 简体中文: `直接替换文稿中当前章节的标题（如有副标题也会一并更新）。`
+
+### `ws.tip.attachEpigraph`
+
+- **en** (source, Gemini's): Places this epigraph directly beneath the active chapter title in preview and every export format.
+- **es** Español: `Coloca este epígrafe debajo del título del capítulo activo en vista previa y exportaciones.`
+- **fr** Français: `Place cette épigraphe sous le titre du chapitre actif dans l’aperçu et tous les exports.`
+- **de** Deutsch: `Setzt dieses Motto direkt unter den Titel des aktiven Kapitels in Vorschau und Export.`
+- **it** Italiano: `Posiziona questa epigrafe sotto il titolo del capitolo attivo in anteprima e in ogni formato.`
+- **pt** Português (Brazilian: needs a European rewrite): `Coloca esta epígrafe abaixo do título do capítulo ativo na prévia e em todos os formatos.`
+- **nl** Nederlands: `Plaatst dit motto direct onder de titel van het actieve hoofdstuk in voorbeeld en export.`
+- **pl** Polski: `Umieszcza motto tuż pod tytułem bieżącego rozdziału w podglądzie i wszystkich eksportach.`
+- **ru** Русский: `Помещает эпиграф прямо под заголовком текущей главы в предпросмотре и экспортах.`
+- **tr** Türkçe: `Epigrafı önizleme ve tüm dışa aktarımlarda etkin bölüm başlığının hemen altına ekler.`
+- **ar** العربية: `يضع الاستهلال تحت عنوان الفصل النشط في المعاينة وجميع الصيغ.`
+- **hi** हिन्दी: `पूर्वावलोकन और सभी निर्यातों में सक्रिय अध्याय के शीर्षक के ठीक नीचे पुरोवाक्य जोड़ता है।`
+- **mr** मराठी: `पूर्वावलोकन आणि सर्व निर्यातांत चालू प्रकरणाच्या शीर्षकाखाली पुरोवाक्य जोडते.`
+- **ja** 日本語: `プレビューと全エクスポート形式で現在の章タイトル直下に配置します。`
+- **zh-Hans** 简体中文: `将此题辞放在当前章节标题下方，同步呈现在预览与全部导出中。`
+
+### `ws.tip.copyImagePrompt`
+
+- **en** (source, Gemini's): Copies the visual prompt to your clipboard for your illustrator or image tool.
+- **es** Español: `Copia la indicación visual al portapapeles para tu ilustrador o herramienta de imagen.`
+- **fr** Français: `Copie le prompt visuel dans le presse-papiers pour votre illustrateur ou outil d’image.`
+- **de** Deutsch: `Kopiert den Bild-Prompt in die Zwischenablage für Illustrator oder Bildwerkzeug.`
+- **it** Italiano: `Copia il prompt visivo negli appunti per il tuo illustratore o strumento di immagini.`
+- **pt** Português (Brazilian: needs a European rewrite): `Copia o prompt visual para a área de transferência para seu ilustrador ou ferramenta de imagem.`
+- **nl** Nederlands: `Kopieert de beeldprompt naar het klembord voor illustrator of beeldtool.`
+- **pl** Polski: `Kopiuje opis wizualny do schowka dla ilustratora lub narzędzia graficznego.`
+- **ru** Русский: `Копирует визуальный промпт в буфер обмена для иллюстратора или графического инструмента.`
+- **tr** Türkçe: `Görsel istemi çizeriniz veya görsel aracınız için panoya kopyalar.`
+- **ar** العربية: `ينسخ الوصف البصري إلى الحافظة للرسام أو أداة توليد الصور.`
+- **hi** हिन्दी: `चित्रकार या इमेज टूल के लिए दृश्य प्रॉम्प्ट क्लिपबोर्ड पर कॉपी करता है।`
+- **mr** मराठी: `चित्रकारासाठी किंवा इमेज टूलसाठी दृश्य प्रॉम्प्ट क्लिपबोर्डवर कॉपी करते.`
+- **ja** 日本語: `イラストレーターや画像ツール向けに視覚プロンプトをクリップボードへコピーします。`
+- **zh-Hans** 简体中文: `将视觉提示词复制到剪贴板，便于交给插画师或绘图工具。`
+
+### `ws.tip.insertFrame`
+
+- **en** (source, Gemini's): Inserts this fictional document into the active chapter as a formatted ::: insert block.
+- **es** Español: `Inserta este documento ficticio en el capítulo activo como bloque ::: insert.`
+- **fr** Français: `Insère ce document fictif dans le chapitre actif comme bloc ::: insert.`
+- **de** Deutsch: `Fügt dieses fiktive Dokument als ::: insert-Block in das aktive Kapitel ein.`
+- **it** Italiano: `Inserisce questo documento fittizio nel capitolo attivo come blocco ::: insert.`
+- **pt** Português (Brazilian: needs a European rewrite): `Insere este documento fictício no capítulo ativo como bloco ::: insert.`
+- **nl** Nederlands: `Voegt dit fictieve document in het actieve hoofdstuk in als ::: insert-blok.`
+- **pl** Polski: `Wstawia fikcyjny dokument do bieżącego rozdziału jako blok ::: insert.`
+- **ru** Русский: `Вставляет вымышленный документ в текущую главу блоком ::: insert.`
+- **tr** Türkçe: `Kurgusal belgeyi etkin bölüme ::: insert kutusu olarak ekler.`
+- **ar** العربية: `يدرج الوثيقة المتخيلة في الفصل النشط كصندوق ::: insert.`
+- **hi** हिन्दी: `सक्रिय अध्याय में इस काल्पनिक दस्तावेज़ को ::: insert बॉक्स के रूप में डालता है।`
+- **mr** मराठी: `चालू प्रकरणात हे काल्पनिक कागदपत्र ::: insert चौकटीत घालते.`
+- **ja** 日本語: `架空の文書を現在の章に ::: insert ブロックとして挿入します。`
+- **zh-Hans** 简体中文: `将此虚构文书作为 ::: insert 区块插入当前章节。`
+
+### `ws.tip.insertImageBrief`
+
+- **en** (source, Gemini's): Inserts this illustration brief and alt text into the active chapter as a ::: note cue.
+- **es** Español: `Inserta esta ficha de ilustración y texto alternativo en el capítulo activo como bloque ::: note.`
+- **fr** Français: `Insère ce brief d’illustration et son texte alternatif dans le chapitre actif en bloc ::: note.`
+- **de** Deutsch: `Fügt dieses Illustrations-Briefing samt Alt-Text als ::: note im aktiven Kapitel ein.`
+- **it** Italiano: `Inserisce questo brief visivo e il testo alt nel capitolo attivo come blocco ::: note.`
+- **pt** Português (Brazilian: needs a European rewrite): `Insere este briefing de ilustração e texto alt no capítulo ativo como bloco ::: note.`
+- **nl** Nederlands: `Voegt deze illustratiebriefing met alt-tekst in het actieve hoofdstuk in als ::: note.`
+- **pl** Polski: `Wstawia ten brief ilustracji i tekst alt do aktywnego rozdziału jako blok ::: note.`
+- **ru** Русский: `Вставляет бриф иллюстрации и альт-текст в активную главу как блок ::: note.`
+- **tr** Türkçe: `Bu illüstrasyon özetini ve alt metni etkin bölüme ::: note bloğu olarak ekler.`
+- **ar** العربية: `يدرج ملخص الرسم والنص البديل في الفصل النشط كملاحظة ::: note.`
+- **hi** हिन्दी: `इस चित्रण ब्रीफ़ और वैकल्पिक पाठ को सक्रिय अध्याय में ::: note ब्लॉक के रूप में जोड़ता है।`
+- **mr** मराठी: `हा चित्रण ब्रीफ आणि पर्यायी मजकूर सक्रिय प्रकरणात ::: note म्हणून समाविष्ट करते.`
+- **ja** 日本語: `この挿絵ブリーフと代替テキストを現在の章に ::: note として挿入します。`
+- **zh-Hans** 简体中文: `将此插画简报和替代文本以 ::: note 块插入当前章节。`
+
+### `ws.tip.language`
+
+- **en** (source, Gemini's): Choose from all 45 Beuk book languages. Non-Latin scripts automatically include transliteration for names.
+- **es** Español: `Elige entre los 45 idiomas de Beuk. Las escrituras no latinas incluyen transliteración automática en los nombres.`
+- **fr** Français: `Choisissez parmi les 45 langues de Beuk. Les écritures non latines incluent la translittération.`
+- **de** Deutsch: `Wähle aus allen 45 Buchsprachen. Nicht-lateinische Schriften enthalten automatische Transliteration.`
+- **it** Italiano: `Scegli tra le 45 lingue di Beuk. Le scritture non latine includono automaticamente la traslitterazione.`
+- **pt** Português (Brazilian: needs a European rewrite): `Escolha entre os 45 idiomas do Beuk. Escritas não latinas incluem transliteração automática.`
+- **nl** Nederlands: `Kies uit alle 45 boektalen van Beuk. Niet-Latijnse schriften krijgen automatisch transliteratie.`
+- **pl** Polski: `Wybierz jeden z 45 języków książek Beuk. Pisma niełacińskie zawierają automatyczną transliterację.`
+- **ru** Русский: `Выберите один из 45 языков Beuk. Нелатинские письменности автоматически получают транслитерацию.`
+- **tr** Türkçe: `45 Beuk kitap dilinden seçin. Latin dışı alfabelerde adlar otomatik okunuşla gelir.`
+- **ar** العربية: `اختر من 45 لغة كتاب في Beuk. تتضمن الأبجديات غير اللاتينية نقحرة تلقائية للأسماء.`
+- **hi** हिन्दी: `Beuk की 45 पुस्तक भाषाओं में से चुनें। गैर-लैटिन लिपियों के नामों में लिप्यंतरण स्वतः शामिल होता है।`
+- **mr** मराठी: `Beuk च्या ४५ पुस्तक भाषांमधून निवडा. लॅटिनबाह्य लिपींतील नावांना आपोआप लिप्यंतरण मिळते.`
+- **ja** 日本語: `Beuk対応の45言語から選択。非ラテン文字では人名・地名に音訳が自動で付きます。`
+- **zh-Hans** 简体中文: `从 Beuk 全部 45 种图书语言中选择。非拉丁文字名称自动包含音译。`
+
+### `ws.tip.saveNotebook`
+
+- **en** (source, Gemini's): Copies this writing prompt and its craft note into your book Notebook.
+- **es** Español: `Copia esta consigna y su nota de oficio al Cuaderno del libro.`
+- **fr** Français: `Copie cette piste d’écriture et sa note de métier dans le Carnet du livre.`
+- **de** Deutsch: `Kopiert diesen Impuls samt Handwerkshinweis in dein Buch-Notizbuch.`
+- **it** Italiano: `Copia questo spunto e la nota di mestiere nel Taccuino del libro.`
+- **pt** Português (Brazilian: needs a European rewrite): `Copia esta proposta e sua nota de ofício para o Caderno do livro.`
+- **nl** Nederlands: `Kopieert deze prompt met schrijftip naar het Notitieboek van je boek.`
+- **pl** Polski: `Kopiuje tę inspirację i wskazówkę warsztatową do Notatnika książki.`
+- **ru** Русский: `Копирует подсказку и заметку автора в Записную книжку книги.`
+- **tr** Türkçe: `Bu istemi ve kurgu notunu kitabın Defterine kopyalar.`
+- **ar** العربية: `ينسخ المقترح والملاحظة السردية إلى دفتر الكتاب.`
+- **hi** हिन्दी: `इस संकेत और शिल्प टिप्पणी को पुस्तक की नोटबुक में सहेजता है।`
+- **mr** मराठी: `ही कल्पना आणि लेखन टीप पुस्तकाच्या वहीत जतन करते.`
+- **ja** 日本語: `このプロンプトと執筆メモを本のノートへ保存します。`
+- **zh-Hans** 简体中文: `将此写作提示及要点复制到本书笔记本中。`
+
+### `ws.titleStyle`
+
+- **en** (source, Gemini's): Book title style
+- **es** Español: `Estilo del título`
+- **fr** Français: `Style de titre`
+- **de** Deutsch: `Buchtitel-Stil`
+- **it** Italiano: `Stile del titolo`
+- **pt** Português (Brazilian: needs a European rewrite): `Estilo do título`
+- **nl** Nederlands: `Titelstijl`
+- **pl** Polski: `Styl tytułu`
+- **ru** Русский: `Стиль названия`
+- **tr** Türkçe: `Kitap adı stili`
+- **ar** العربية: `أسلوب العنوان`
+- **hi** हिन्दी: `शीर्षक शैली`
+- **mr** मराठी: `शीर्षक शैली`
+- **ja** 日本語: `タイトルのスタイル`
+- **zh-Hans** 简体中文: `书名风格`
+
+### `ws.titleStyle.gothic`
+
+- **en** (source, Gemini's): Gothic
+- **es** Español: `Gótico`
+- **fr** Français: `Gothique`
+- **de** Deutsch: `Schauerroman`
+- **it** Italiano: `Gotico`
+- **pt** Português (Brazilian: needs a European rewrite): `Gótico`
+- **nl** Nederlands: `Gotisch`
+- **pl** Polski: `Gotycki`
+- **ru** Русский: `Готический`
+- **tr** Türkçe: `Gotik`
+- **ar** العربية: `قوطي`
+- **hi** हिन्दी: `गॉथिक`
+- **mr** मराठी: `गॉथिक`
+- **ja** 日本語: `ゴシック`
+- **zh-Hans** 简体中文: `哥特`
+
+### `ws.titleStyle.historical`
+
+- **en** (source, Gemini's): Historical
+- **es** Español: `Histórico`
+- **fr** Français: `Historique`
+- **de** Deutsch: `Historisch`
+- **it** Italiano: `Storico`
+- **pt** Português (Brazilian: needs a European rewrite): `Histórico`
+- **nl** Nederlands: `Historisch`
+- **pl** Polski: `Historyczny`
+- **ru** Русский: `Исторический`
+- **tr** Türkçe: `Tarihî`
+- **ar** العربية: `تاريخي`
+- **hi** हिन्दी: `ऐतिहासिक`
+- **mr** मराठी: `ऐतिहासिक`
+- **ja** 日本語: `歴史`
+- **zh-Hans** 简体中文: `历史`
+
+### `ws.titleStyle.literary`
+
+- **en** (source, Gemini's): Literary
+- **es** Español: `Literario`
+- **fr** Français: `Littéraire`
+- **de** Deutsch: `Literarisch`
+- **it** Italiano: `Letterario`
+- **pt** Português (Brazilian: needs a European rewrite): `Literário`
+- **nl** Nederlands: `Literair`
+- **pl** Polski: `Literacki`
+- **ru** Русский: `Литературный`
+- **tr** Türkçe: `Edebî`
+- **ar** العربية: `أدبي`
+- **hi** हिन्दी: `साहित्यिक`
+- **mr** मराठी: `साहित्यिक`
+- **ja** 日本語: `文芸`
+- **zh-Hans** 简体中文: `文学`
+
+### `ws.titleStyle.minimal`
+
+- **en** (source, Gemini's): Minimal
+- **es** Español: `Minimalista`
+- **fr** Français: `Minimal`
+- **de** Deutsch: `Minimalistisch`
+- **it** Italiano: `Minimale`
+- **pt** Português (Brazilian: needs a European rewrite): `Minimalista`
+- **nl** Nederlands: `Minimalistisch`
+- **pl** Polski: `Minimalistyczny`
+- **ru** Русский: `Минимализм`
+- **tr** Türkçe: `Minimalist`
+- **ar** العربية: `بسيط`
+- **hi** हिन्दी: `न्यूनतम`
+- **mr** मराठी: `किमान`
+- **ja** 日本語: `ミニマル`
+- **zh-Hans** 简体中文: `极简`
+
+### `ws.titleStyle.mystery`
+
+- **en** (source, Gemini's): Mystery / Thriller
+- **es** Español: `Misterio / Suspense`
+- **fr** Français: `Mystère / Thriller`
+- **de** Deutsch: `Krimi / Thriller`
+- **it** Italiano: `Giallo / Thriller`
+- **pt** Português (Brazilian: needs a European rewrite): `Mistério / Suspense`
+- **nl** Nederlands: `Mysterie / Thriller`
+- **pl** Polski: `Kryminał / Thriller`
+- **ru** Русский: `Детектив / Триллер`
+- **tr** Türkçe: `Gizem / Gerilim`
+- **ar** العربية: `غموض وإثارة`
+- **hi** हिन्दी: `रहस्य / थ्रिलर`
+- **mr** मराठी: `गूढ / थ्रिलर`
+- **ja** 日本語: `ミステリー／サスペンス`
+- **zh-Hans** 简体中文: `悬疑 / 惊悚`
+
+### `ws.titleStyle.series`
+
+- **en** (source, Gemini's): Series / Trilogy
+- **es** Español: `Serie / Trilogía`
+- **fr** Français: `Série / Trilogie`
+- **de** Deutsch: `Reihe / Trilogie`
+- **it** Italiano: `Serie / Trilogia`
+- **pt** Português (Brazilian: needs a European rewrite): `Série / Trilogia`
+- **nl** Nederlands: `Serie / Trilogie`
+- **pl** Polski: `Seria / Trylogia`
+- **ru** Русский: `Серия / Трилогия`
+- **tr** Türkçe: `Seri / Üçleme`
+- **ar** العربية: `سلسلة / ثلاثية`
+- **hi** हिन्दी: `श्रृंखला / त्रयी`
+- **mr** मराठी: `मालिका / त्रयी`
+- **ja** 日本語: `シリーズ／三部作`
+- **zh-Hans** 简体中文: `系列 / 三部曲`
+
+### `ws.copyRefused`
+
+- **en** (source, Claude's): Your browser didn't let Beuk copy to the clipboard.
+- **es** Español: `Tu navegador no dejó que Beuk copiara al portapapeles.`
+- **fr** Français: `Votre navigateur n’a pas laissé Beuk copier dans le presse-papiers.`
+- **de** Deutsch: `Ihr Browser hat Beuk nicht in die Zwischenablage kopieren lassen.`
+- **it** Italiano: `Il browser non ha permesso a Beuk di copiare negli appunti.`
+- **pt** Português: `O seu navegador não deixou o Beuk copiar para a área de transferência.`
+- **nl** Nederlands: `Uw browser liet Beuk niet naar het klembord kopiëren.`
+- **pl** Polski: `Przeglądarka nie pozwoliła Beuk skopiować do schowka.`
+- **ru** Русский: `Браузер не разрешил Beuk скопировать в буфер обмена.`
+- **tr** Türkçe: `Tarayıcınız Beuk'un panoya kopyalamasına izin vermedi.`
+- **ar** العربية: `لم يسمح متصفحك لـ Beuk بالنسخ إلى الحافظة.`
+- **hi** हिन्दी: `आपके ब्राउज़र ने Beuk को क्लिपबोर्ड पर कॉपी नहीं करने दिया।`
+- **mr** मराठी: `तुमच्या ब्राउझरने Beuk ला क्लिपबोर्डवर कॉपी करू दिले नाही.`
+- **ja** 日本語: `ブラウザが Beuk にクリップボードへのコピーを許可しませんでした。`
+- **zh-Hans** 简体中文: `你的浏览器不允许 Beuk 复制到剪贴板。`
+
+### `ws.forgetShown`
+
+- **en** (source, Claude's): Allow them again
+- **es** Español: `Permitirlos de nuevo`
+- **fr** Français: `Les autoriser de nouveau`
+- **de** Deutsch: `Wieder zulassen`
+- **it** Italiano: `Consentili di nuovo`
+- **pt** Português: `Permitir de novo`
+- **nl** Nederlands: `Weer toestaan`
+- **pl** Polski: `Dopuść je ponownie`
+- **ru** Русский: `Разрешить снова`
+- **tr** Türkçe: `Yeniden izin ver`
+- **ar** العربية: `السماح بها مجددًا`
+- **hi** हिन्दी: `इन्हें फिर से आने दें`
+- **mr** मराठी: `ती पुन्हा येऊ द्या`
+- **ja** 日本語: `もう一度許可する`
+- **zh-Hans** 简体中文: `允许再次出现`
+
+### `ws.group.manuscript`
+
+- **en** (source, Claude's): Manuscript
+- **es** Español: `Manuscrito`
+- **fr** Français: `Manuscrit`
+- **de** Deutsch: `Manuskript`
+- **it** Italiano: `Manoscritto`
+- **pt** Português: `Manuscrito`
+- **nl** Nederlands: `Manuscript`
+- **pl** Polski: `Rękopis`
+- **ru** Русский: `Рукопись`
+- **tr** Türkçe: `Müsvedde`
+- **ar** العربية: `المخطوطة`
+- **hi** हिन्दी: `पांडुलिपि`
+- **mr** मराठी: `हस्तलिखित`
+- **ja** 日本語: `原稿`
+- **zh-Hans** 简体中文: `书稿`
+
+### `ws.group.naming`
+
+- **en** (source, Claude's): Names & Titles
+- **es** Español: `Nombres y títulos`
+- **fr** Français: `Noms et titres`
+- **de** Deutsch: `Namen und Titel`
+- **it** Italiano: `Nomi e titoli`
+- **pt** Português: `Nomes e títulos`
+- **nl** Nederlands: `Namen en titels`
+- **pl** Polski: `Imiona i tytuły`
+- **ru** Русский: `Имена и названия`
+- **tr** Türkçe: `Adlar ve başlıklar`
+- **ar** العربية: `الأسماء والعناوين`
+- **hi** हिन्दी: `नाम और शीर्षक`
+- **mr** मराठी: `नावे आणि शीर्षके`
+- **ja** 日本語: `名前とタイトル`
+- **zh-Hans** 简体中文: `名字与标题`
+
+### `ws.group.prompts`
+
+- **en** (source, Claude's): Prompts
+- **es** Español: `Propuestas`
+- **fr** Français: `Pistes`
+- **de** Deutsch: `Impulse`
+- **it** Italiano: `Spunti`
+- **pt** Português: `Sugestões`
+- **nl** Nederlands: `Aanzetten`
+- **pl** Polski: `Podpowiedzi`
+- **ru** Русский: `Подсказки`
+- **tr** Türkçe: `Esin kaynakları`
+- **ar** العربية: `أفكار للكتابة`
+- **hi** हिन्दी: `लेखन संकेत`
+- **mr** मराठी: `लेखन सूचना`
+- **ja** 日本語: `書くきっかけ`
+- **zh-Hans** 简体中文: `写作提示`
+
+### `ws.inserted`
+
+- **en** (source, Claude's): Inserted
+- **es** Español: `Insertado`
+- **fr** Français: `Inséré`
+- **de** Deutsch: `Eingefügt`
+- **it** Italiano: `Inserito`
+- **pt** Português: `Inserido`
+- **nl** Nederlands: `Ingevoegd`
+- **pl** Polski: `Wstawiono`
+- **ru** Русский: `Вставлено`
+- **tr** Türkçe: `Eklendi`
+- **ar** العربية: `أُدرج`
+- **hi** हिन्दी: `जोड़ दिया गया`
+- **mr** मराठी: `घातले`
+- **ja** 日本語: `挿入しました`
+- **zh-Hans** 简体中文: `已插入`
+
+### `ws.noRepeats`
+
+- **en** (source, Claude's): No repeats: names and titles already shown for this book are left out.
+- **es** Español: `Sin repeticiones: los nombres y títulos ya mostrados para este libro se dejan fuera.`
+- **fr** Français: `Sans répétition : les noms et titres déjà proposés pour ce livre sont écartés.`
+- **de** Deutsch: `Keine Wiederholungen: Namen und Titel, die für dieses Buch schon gezeigt wurden, bleiben weg.`
+- **it** Italiano: `Niente ripetizioni: i nomi e i titoli già mostrati per questo libro restano fuori.`
+- **pt** Português: `Sem repetições: os nomes e títulos já mostrados para este livro ficam de fora.`
+- **nl** Nederlands: `Geen herhalingen: namen en titels die voor dit boek al getoond zijn, blijven weg.`
+- **pl** Polski: `Bez powtórzeń: imiona i tytuły już pokazane dla tej książki są pomijane.`
+- **ru** Русский: `Без повторов: имена и названия, уже показанные для этой книги, не предлагаются.`
+- **tr** Türkçe: `Tekrar yok: bu kitap için daha önce gösterilen adlar ve başlıklar dışarıda bırakılır.`
+- **ar** العربية: `بلا تكرار: الأسماء والعناوين التي عُرضت لهذا الكتاب تُستبعد.`
+- **hi** हिन्दी: `कोई दोहराव नहीं: इस किताब के लिए पहले दिखाए गए नाम और शीर्षक छोड़ दिए जाते हैं।`
+- **mr** मराठी: `पुनरावृत्ती नाही: या पुस्तकासाठी आधी दाखवलेली नावे आणि शीर्षके वगळली जातात.`
+- **ja** 日本語: `重複なし：この本ですでに表示した名前とタイトルは除きます。`
+- **zh-Hans** 简体中文: `不重复：已为这本书显示过的名字和标题不会再出现。`
+
+### `ws.note.brief`
+
+- **en** (source, Claude's): Illustration brief: {title}
+- **es** Español: `Encargo de ilustración: {title}`
+- **fr** Français: `Commande d’illustration : {title}`
+- **de** Deutsch: `Illustrationsauftrag: {title}`
+- **it** Italiano: `Brief per l’illustrazione: {title}`
+- **pt** Português: `Pedido de ilustração: {title}`
+- **nl** Nederlands: `Illustratieopdracht: {title}`
+- **pl** Polski: `Zlecenie ilustracji: {title}`
+- **ru** Русский: `Задание на иллюстрацию: {title}`
+- **tr** Türkçe: `Resim siparişi: {title}`
+- **ar** العربية: `طلب رسم توضيحي: {title}`
+- **hi** हिन्दी: `चित्र का ब्योरा: {title}`
+- **mr** मराठी: `चित्राचा तपशील: {title}`
+- **ja** 日本語: `挿絵の依頼メモ: {title}`
+- **zh-Hans** 简体中文: `插图需求：{title}`
+
+### `ws.note.titleIdea`
+
+- **en** (source, Claude's): Book title idea: {title}
+- **es** Español: `Idea de título: {title}`
+- **fr** Français: `Idée de titre : {title}`
+- **de** Deutsch: `Titelidee: {title}`
+- **it** Italiano: `Idea per il titolo: {title}`
+- **pt** Português: `Ideia de título: {title}`
+- **nl** Nederlands: `Titelidee: {title}`
+- **pl** Polski: `Pomysł na tytuł: {title}`
+- **ru** Русский: `Идея названия: {title}`
+- **tr** Türkçe: `Kitap adı fikri: {title}`
+- **ar** العربية: `فكرة عنوان: {title}`
+- **hi** हिन्दी: `शीर्षक का विचार: {title}`
+- **mr** मराठी: `शीर्षकाची कल्पना: {title}`
+- **ja** 日本語: `タイトル案: {title}`
+- **zh-Hans** 简体中文: `书名构想：{title}`
+
+### `ws.options`
+
+- **en** (source, Claude's): Options
+- **es** Español: `Opciones`
+- **fr** Français: `Options`
+- **de** Deutsch: `Optionen`
+- **it** Italiano: `Opzioni`
+- **pt** Português: `Opções`
+- **nl** Nederlands: `Opties`
+- **pl** Polski: `Opcje`
+- **ru** Русский: `Параметры`
+- **tr** Türkçe: `Seçenekler`
+- **ar** العربية: `خيارات`
+- **hi** हिन्दी: `विकल्प`
+- **mr** मराठी: `पर्याय`
+- **ja** 日本語: `オプション`
+- **zh-Hans** 简体中文: `选项`
+
+### `ws.presets`
+
+- **en** (source, Claude's): Story presets
+- **es** Español: `Historias de ejemplo`
+- **fr** Français: `Histoires types`
+- **de** Deutsch: `Beispielgeschichten`
+- **it** Italiano: `Storie di esempio`
+- **pt** Português: `Histórias de exemplo`
+- **nl** Nederlands: `Voorbeeldverhalen`
+- **pl** Polski: `Przykładowe historie`
+- **ru** Русский: `Примеры историй`
+- **tr** Türkçe: `Örnek hikâyeler`
+- **ar** العربية: `قصص نموذجية`
+- **hi** हिन्दी: `नमूना कहानियाँ`
+- **mr** मराठी: `नमुना कथा`
+- **ja** 日本語: `物語のサンプル`
+- **zh-Hans** 简体中文: `故事示例`
+
+### `ws.presetsTip`
+
+- **en** (source, Claude's): Sample story setups that fill Genre, Era and Premise
+- **es** Español: `Planteamientos de ejemplo que rellenan Género literario, Época y Premisa`
+- **fr** Français: `Des exemples d’histoire qui remplissent Genre littéraire, Époque et Prémisse`
+- **de** Deutsch: `Beispiel-Ausgangslagen, die Genre, Epoche und Prämisse ausfüllen`
+- **it** Italiano: `Spunti di storia che compilano Genere, Epoca e Premessa`
+- **pt** Português: `Exemplos de história que preenchem Gênero, Época e Premissa`
+- **nl** Nederlands: `Voorbeelden van verhalen die Genre, Tijdperk en Premisse invullen`
+- **pl** Polski: `Przykładowe zarysy historii, które wypełniają Gatunek, Epokę i Założenie`
+- **ru** Русский: `Примеры историй, которые заполняют Жанр, Эпоху и Завязку`
+- **tr** Türkçe: `Tür, Dönem ve Önerme alanlarını dolduran örnek hikâye kurguları`
+- **ar** العربية: `منطلقات قصصية نموذجية تملأ النوع الأدبي والحقبة والفكرة`
+- **hi** हिन्दी: `नमूना कहानी-ढाँचे जो विधा, काल और आधार भर देते हैं`
+- **mr** मराठी: `नमुना कथा-मांडणी जी साहित्यप्रकार, काळ आणि मूळ कल्पना भरते`
+- **ja** 日本語: `ジャンル・時代・前提を埋める物語の設定例`
+- **zh-Hans** 简体中文: `填好题材、时代和前提的故事设定示例`
+
+### `ws.shownNoRepeats`
+
+- **en** (source, Claude's): {n} shown so far; none of them comes again.
+- **es** Español: `{n} mostrados hasta ahora; ninguno volverá a salir.`
+- **fr** Français: `{n} proposés jusqu’ici ; aucun ne reviendra.`
+- **de** Deutsch: `Bisher {n} gezeigt; keiner davon kommt wieder.`
+- **it** Italiano: `{n} mostrati finora; nessuno tornerà.`
+- **pt** Português: `{n} mostrados até agora; nenhum volta a aparecer.`
+- **nl** Nederlands: `Tot nu toe {n} getoond; geen ervan komt terug.`
+- **pl** Polski: `Pokazane dotąd: {n}; żadne się nie powtórzy.`
+- **ru** Русский: `Показано: {n}; ни одно не повторится.`
+- **tr** Türkçe: `Şimdiye kadar {n} gösterildi; hiçbiri yeniden gelmez.`
+- **ar** العربية: `عُرض حتى الآن: {n}؛ لن يعود أيٌّ منها.`
+- **hi** हिन्दी: `अब तक {n} दिखाए गए; इनमें से कोई दोबारा नहीं आएगा।`
+- **mr** मराठी: `आतापर्यंत {n} दाखवली; यातले कोणतेही पुन्हा येणार नाही.`
+- **ja** 日本語: `これまでに {n} 件表示。どれも二度と出ません。`
+- **zh-Hans** 简体中文: `已显示 {n} 个；都不会再出现。`
+
+### `ws.tip.seedSame`
+
+- **en** (source, Claude's): The same seed and settings give the same list on any device. After each batch, Generate moves on to the next seed.
+- **es** Español: `La misma semilla y los mismos ajustes dan la misma lista en cualquier dispositivo. Tras cada tanda, Generar pasa a la semilla siguiente.`
+- **fr** Français: `La même graine et les mêmes réglages donnent la même liste sur tout appareil. Après chaque série, Générer passe à la graine suivante.`
+- **de** Deutsch: `Derselbe Seed und dieselben Einstellungen ergeben auf jedem Gerät dieselbe Liste. Nach jeder Runde geht Erzeugen zum nächsten Seed.`
+- **it** Italiano: `Lo stesso seme e le stesse impostazioni danno lo stesso elenco su qualsiasi dispositivo. Dopo ogni serie, Genera passa al seme successivo.`
+- **pt** Português: `A mesma semente e as mesmas definições dão a mesma lista em qualquer dispositivo. Depois de cada série, Gerar passa à semente seguinte.`
+- **nl** Nederlands: `Dezelfde seed en instellingen geven op elk apparaat dezelfde lijst. Na elke reeks gaat Genereren naar de volgende seed.`
+- **pl** Polski: `To samo ziarno i te same ustawienia dają tę samą listę na każdym urządzeniu. Po każdej serii Generuj przechodzi do następnego ziarna.`
+- **ru** Русский: `Одно и то же зерно и те же настройки дают один и тот же список на любом устройстве. После каждой серии «Сгенерировать» переходит к следующему зерну.`
+- **tr** Türkçe: `Aynı tohum ve aynı ayarlar her cihazda aynı listeyi verir. Her seriden sonra Üret bir sonraki tohuma geçer.`
+- **ar** العربية: `البذرة نفسها والإعدادات نفسها تعطي القائمة نفسها على أي جهاز. بعد كل دفعة ينتقل زر التوليد إلى البذرة التالية.`
+- **hi** हिन्दी: `एक ही बीज और एक ही सेटिंग से हर डिवाइस पर एक ही सूची बनती है। हर खेप के बाद बनाएँ अगले बीज पर चला जाता है।`
+- **mr** मराठी: `तेच बीज आणि त्याच सेटिंग्जमुळे कोणत्याही डिव्हाइसवर तीच यादी मिळते. प्रत्येक संचानंतर तयार करा पुढच्या बीजावर जाते.`
+- **ja** 日本語: `同じシードと設定なら、どの端末でも同じ一覧になります。生成するたびに、次のシードへ進みます。`
+- **zh-Hans** 简体中文: `相同的种子和设置在任何设备上都会给出相同的列表。每生成一批后，“生成”会换到下一个种子。`
+
+### `ws.rename.open`
+
+- **en** (source, Claude's): Rename a character to this…
+- **es** Español: `Dar este nombre a un personaje…`
+- **fr** Français: `Donner ce nom à un personnage…`
+- **de** Deutsch: `Einer Figur diesen Namen geben …`
+- **it** Italiano: `Dai questo nome a un personaggio…`
+- **pt** Português: `Dar este nome a uma personagem…`
+- **nl** Nederlands: `Een personage deze naam geven…`
+- **pl** Polski: `Nadaj to imię postaci…`
+- **ru** Русский: `Дать персонажу это имя…`
+- **tr** Türkçe: `Bir karaktere bu adı ver…`
+- **ar** العربية: `إعطاء هذا الاسم لشخصية…`
+- **hi** हिन्दी: `किसी पात्र को यह नाम दें…`
+- **mr** मराठी: `एखाद्या पात्राला हे नाव द्या…`
+- **ja** 日本語: `この名前を登場人物に付ける…`
+- **zh-Hans** 简体中文: `把这个名字给一个角色…`
+### `ws.rename.title`
+
+- **en** (source, Claude's): Rename in the manuscript
+- **es** Español: `Renombrar en el manuscrito`
+- **fr** Français: `Renommer dans le manuscrit`
+- **de** Deutsch: `Im Manuskript umbenennen`
+- **it** Italiano: `Rinomina nel manoscritto`
+- **pt** Português: `Mudar o nome no manuscrito`
+- **nl** Nederlands: `Hernoemen in het manuscript`
+- **pl** Polski: `Zmień imię w rękopisie`
+- **ru** Русский: `Переименовать в рукописи`
+- **tr** Türkçe: `Müsveddede yeniden adlandır`
+- **ar** العربية: `إعادة التسمية في المخطوطة`
+- **hi** हिन्दी: `पांडुलिपि में नाम बदलें`
+- **mr** मराठी: `हस्तलिखितात नाव बदला`
+- **ja** 日本語: `原稿の中で名前を変える`
+- **zh-Hans** 简体中文: `在书稿中改名`
+### `ws.rename.intro`
+
+- **en** (source, Claude's): Beuk lists every place where the character's name, or a name it is also called in the Covenant, stands as a whole word: in chapter titles, subtitles and text. Untick any place you want to keep. Nothing changes until you press Rename, and Undo puts it back.
+- **es** Español: `Beuk muestra cada lugar donde el nombre del personaje, o un nombre con el que también se le llama en el Pacto, aparece como palabra completa: en títulos y subtítulos de capítulo y en el texto. Desmarca los lugares que quieras conservar. Nada cambia hasta que pulses Renombrar, y Deshacer lo devuelve.`
+- **fr** Français: `Beuk liste chaque endroit où le nom du personnage, ou un nom sous lequel il est aussi appelé dans le Pacte, figure en mot entier : dans les titres et sous-titres de chapitre et dans le texte. Décochez les endroits à garder. Rien ne change avant que vous appuyiez sur Renommer, et Annuler rétablit tout.`
+- **de** Deutsch: `Beuk listet jede Stelle, an der der Name der Figur oder ein Name, unter dem sie im Pakt auch genannt wird, als ganzes Wort steht: in Kapiteltiteln, Untertiteln und im Text. Entfernen Sie das Häkchen bei Stellen, die bleiben sollen. Nichts ändert sich, bevor Sie auf Umbenennen drücken, und Rückgängig stellt alles wieder her.`
+- **it** Italiano: `Beuk elenca ogni punto in cui il nome del personaggio, o un nome con cui è chiamato anche nel Patto, compare come parola intera: nei titoli e sottotitoli dei capitoli e nel testo. Togli la spunta ai punti che vuoi tenere. Non cambia nulla finché non premi Rinomina, e Annulla rimette tutto com’era.`
+- **pt** Português: `O Beuk lista cada sítio onde o nome da personagem, ou um nome pelo qual também é chamada no Pacto, aparece como palavra inteira: nos títulos e subtítulos dos capítulos e no texto. Desmarque os sítios que quer manter. Nada muda até carregar em Mudar o nome, e Anular repõe tudo.`
+- **nl** Nederlands: `Beuk toont elke plek waar de naam van het personage, of een naam waaronder het in het Verbond ook bekendstaat, als heel woord voorkomt: in hoofdstuktitels, ondertitels en de tekst. Vink plekken uit die u wilt houden. Er verandert niets tot u op Hernoemen drukt, en Ongedaan maken zet het terug.`
+- **pl** Polski: `Beuk pokazuje każde miejsce, w którym imię postaci albo imię, pod którym występuje ona także w Przymierzu, stoi jako całe słowo: w tytułach i podtytułach rozdziałów oraz w tekście. Odznacz miejsca, które chcesz zostawić. Nic się nie zmieni, dopóki nie naciśniesz Zmień imię, a Cofnij przywraca wszystko.`
+- **ru** Русский: `Beuk показывает каждое место, где имя персонажа или имя, под которым он также известен в Завете, стоит отдельным словом: в названиях и подзаголовках глав и в тексте. Снимите отметку с мест, которые нужно оставить. Ничего не изменится, пока вы не нажмёте «Переименовать», а «Отменить» всё вернёт.`
+- **tr** Türkçe: `Beuk, karakterin adının ya da Ahit'te bilinen diğer bir adının tam sözcük olarak geçtiği her yeri listeler: bölüm başlıklarında, alt başlıklarda ve metinde. Korumak istediğiniz yerlerin işaretini kaldırın. Yeniden adlandır'a basana kadar hiçbir şey değişmez ve Geri al her şeyi eski haline getirir.`
+- **ar** العربية: `يعرض Beuk كل موضع يرد فيه اسم الشخصية، أو اسم آخر تُعرف به في الميثاق، كلمةً كاملة: في عناوين الفصول وعناوينها الفرعية وفي النص. ألغِ تحديد المواضع التي تريد إبقاءها. لا يتغير شيء حتى تضغط إعادة التسمية، والتراجع يعيد كل شيء.`
+- **hi** हिन्दी: `Beuk हर वह जगह दिखाता है जहाँ पात्र का नाम, या अनुबंध में उसका कोई और नाम, पूरे शब्द के रूप में आता है: अध्यायों के शीर्षक, उपशीर्षक और पाठ में। जो जगहें आप वैसी ही रखना चाहें, उनका निशान हटा दें। नाम बदलें दबाने तक कुछ नहीं बदलता, और पहले जैसा करें सब वापस ले आता है।`
+- **mr** मराठी: `पात्राचे नाव, किंवा करारात त्याला ज्या दुसऱ्या नावाने ओळखले जाते ते नाव, पूर्ण शब्द म्हणून जिथे जिथे येते ती प्रत्येक जागा Beuk दाखवते: प्रकरणांची शीर्षके, उपशीर्षके आणि मजकूर यांत. जी जागा तशीच ठेवायची आहे तिची खूण काढा. नाव बदला दाबेपर्यंत काहीही बदलत नाही, आणि पूर्ववत करा सर्व परत आणते.`
+- **ja** 日本語: `登場人物の名前、または盟約で別名として登録された名前が、ひとつの語として現れる場所を、章のタイトル・サブタイトル・本文からすべて一覧にします。そのままにしたい場所はチェックを外してください。「名前を変える」を押すまで何も変わらず、「元に戻す」で元どおりになります。`
+- **zh-Hans** 简体中文: `Beuk 列出角色的名字，或它在盟约中的其他称呼，作为完整词语出现的每一处：章节标题、副标题和正文。取消勾选你想保留的地方。在你按下“改名”之前什么都不会改变，“撤销”可以全部恢复。`
+### `ws.rename.character`
+
+- **en** (source, Claude's): Character
+- **es** Español: `Personaje`
+- **fr** Français: `Personnage`
+- **de** Deutsch: `Figur`
+- **it** Italiano: `Personaggio`
+- **pt** Português: `Personagem`
+- **nl** Nederlands: `Personage`
+- **pl** Polski: `Postać`
+- **ru** Русский: `Персонаж`
+- **tr** Türkçe: `Karakter`
+- **ar** العربية: `الشخصية`
+- **hi** हिन्दी: `पात्र`
+- **mr** मराठी: `पात्र`
+- **ja** 日本語: `登場人物`
+- **zh-Hans** 简体中文: `角色`
+### `ws.rename.to`
+
+- **en** (source, Claude's): New name: {name}
+- **es** Español: `Nombre nuevo: {name}`
+- **fr** Français: `Nouveau nom : {name}`
+- **de** Deutsch: `Neuer Name: {name}`
+- **it** Italiano: `Nuovo nome: {name}`
+- **pt** Português: `Nome novo: {name}`
+- **nl** Nederlands: `Nieuwe naam: {name}`
+- **pl** Polski: `Nowe imię: {name}`
+- **ru** Русский: `Новое имя: {name}`
+- **tr** Türkçe: `Yeni ad: {name}`
+- **ar** العربية: `الاسم الجديد: {name}`
+- **hi** हिन्दी: `नया नाम: {name}`
+- **mr** मराठी: `नवे नाव: {name}`
+- **ja** 日本語: `新しい名前: {name}`
+- **zh-Hans** 简体中文: `新名字：{name}`
+### `ws.rename.terms`
+
+- **en** (source, Claude's): Looking for: {list}
+- **es** Español: `Se busca: {list}`
+- **fr** Français: `Recherché : {list}`
+- **de** Deutsch: `Gesucht wird: {list}`
+- **it** Italiano: `Si cerca: {list}`
+- **pt** Português: `A procurar: {list}`
+- **nl** Nederlands: `Gezocht wordt: {list}`
+- **pl** Polski: `Szukane: {list}`
+- **ru** Русский: `Ищем: {list}`
+- **tr** Türkçe: `Aranan: {list}`
+- **ar** العربية: `يُبحث عن: {list}`
+- **hi** हिन्दी: `खोजे जा रहे नाम: {list}`
+- **mr** मराठी: `शोधत आहोत: {list}`
+- **ja** 日本語: `探す名前: {list}`
+- **zh-Hans** 简体中文: `查找：{list}`
+### `ws.rename.cases`
+
+- **en** (source, Claude's): Found as: {list}
+- **es** Español: `Encontrado como: {list}`
+- **fr** Français: `Trouvé sous la forme : {list}`
+- **de** Deutsch: `Gefunden als: {list}`
+- **it** Italiano: `Trovato come: {list}`
+- **pt** Português: `Encontrado como: {list}`
+- **nl** Nederlands: `Gevonden als: {list}`
+- **pl** Polski: `Znalezione jako: {list}`
+- **ru** Русский: `Найдено в виде: {list}`
+- **tr** Türkçe: `Bulunan biçimler: {list}`
+- **ar** العربية: `وُجد بهذه الصيغ: {list}`
+- **hi** हिन्दी: `इन रूपों में मिला: {list}`
+- **mr** मराठी: `या रूपांत सापडले: {list}`
+- **ja** 日本語: `見つかった形: {list}`
+- **zh-Hans** 简体中文: `找到的形式：{list}`
+### `ws.rename.none`
+
+- **en** (source, Claude's): None of these names stands as a whole word anywhere in the book.
+- **es** Español: `Ninguno de estos nombres aparece como palabra completa en el libro.`
+- **fr** Français: `Aucun de ces noms ne figure en mot entier dans le livre.`
+- **de** Deutsch: `Keiner dieser Namen steht irgendwo im Buch als ganzes Wort.`
+- **it** Italiano: `Nessuno di questi nomi compare come parola intera nel libro.`
+- **pt** Português: `Nenhum destes nomes aparece como palavra inteira em parte alguma do livro.`
+- **nl** Nederlands: `Geen van deze namen staat ergens in het boek als heel woord.`
+- **pl** Polski: `Żadne z tych imion nie występuje w książce jako całe słowo.`
+- **ru** Русский: `Ни одно из этих имён не встречается в книге отдельным словом.`
+- **tr** Türkçe: `Bu adların hiçbiri kitapta tam sözcük olarak geçmiyor.`
+- **ar** العربية: `لا يرد أيٌّ من هذه الأسماء كلمةً كاملة في أي موضع من الكتاب.`
+- **hi** हिन्दी: `इनमें से कोई भी नाम किताब में कहीं भी पूरे शब्द के रूप में नहीं है।`
+- **mr** मराठी: `यांपैकी कोणतेही नाव पुस्तकात कुठेही पूर्ण शब्द म्हणून नाही.`
+- **ja** 日本語: `これらの名前は、本のどこにもひとつの語としては現れません。`
+- **zh-Hans** 简体中文: `这些名字都没有作为完整词语出现在书中任何地方。`
+### `ws.rename.notArrived`
+
+- **en** (source, Claude's): Part of the book hasn't arrived in this tab yet, so it can't all be searched. Nothing was renamed. Try again in a moment.
+- **es** Español: `Parte del libro aún no ha llegado a esta pestaña, así que no se puede buscar en todo. No se ha renombrado nada. Inténtalo de nuevo en un momento.`
+- **fr** Français: `Une partie du livre n’est pas encore arrivée dans cet onglet ; on ne peut donc pas tout chercher. Rien n’a été renommé. Réessayez dans un instant.`
+- **de** Deutsch: `Ein Teil des Buchs ist in diesem Tab noch nicht angekommen, daher kann nicht alles durchsucht werden. Es wurde nichts umbenannt. Versuchen Sie es gleich noch einmal.`
+- **it** Italiano: `Una parte del libro non è ancora arrivata in questa scheda, quindi non si può cercare in tutto. Non è stato rinominato nulla. Riprova tra un momento.`
+- **pt** Português: `Parte do livro ainda não chegou a este separador, por isso não se pode procurar em tudo. Nada foi alterado. Tente de novo daqui a pouco.`
+- **nl** Nederlands: `Een deel van het boek is nog niet in dit tabblad aangekomen, dus niet alles kan doorzocht worden. Er is niets hernoemd. Probeer het zo meteen opnieuw.`
+- **pl** Polski: `Część książki nie dotarła jeszcze do tej karty, więc nie da się przeszukać całości. Nic nie zostało zmienione. Spróbuj ponownie za chwilę.`
+- **ru** Русский: `Часть книги ещё не пришла в эту вкладку, поэтому искать во всей книге нельзя. Ничего не переименовано. Попробуйте ещё раз через минуту.`
+- **tr** Türkçe: `Kitabın bir kısmı bu sekmeye henüz gelmedi, bu yüzden tamamı aranamıyor. Hiçbir şey yeniden adlandırılmadı. Birazdan yeniden deneyin.`
+- **ar** العربية: `جزء من الكتاب لم يصل إلى هذا التبويب بعد، لذا لا يمكن البحث فيه كله. لم تُغيَّر أي تسمية. حاول مجددًا بعد قليل.`
+- **hi** हिन्दी: `किताब का कुछ हिस्सा अभी इस टैब में नहीं पहुँचा है, इसलिए पूरी खोज नहीं हो सकती। कोई नाम नहीं बदला गया। थोड़ी देर में फिर कोशिश करें।`
+- **mr** मराठी: `पुस्तकाचा काही भाग अजून या टॅबमध्ये आलेला नाही, म्हणून सगळीकडे शोधता येत नाही. कोणतेही नाव बदलले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `本の一部がまだこのタブに届いていないため、すべては探せません。名前は変えていません。少し待ってからもう一度お試しください。`
+- **zh-Hans** 简体中文: `书的一部分还没有到达这个标签页，所以无法全部查找。没有改动任何名字。请稍后再试。`
+### `ws.rename.inTitle`
+
+- **en** (source, Claude's): {section} · title
+- **es** Español: `{section} · título`
+- **fr** Français: `{section} · titre`
+- **de** Deutsch: `{section} · Titel`
+- **it** Italiano: `{section} · titolo`
+- **pt** Português: `{section} · título`
+- **nl** Nederlands: `{section} · titel`
+- **pl** Polski: `{section} · tytuł`
+- **ru** Русский: `{section} · название`
+- **tr** Türkçe: `{section} · başlık`
+- **ar** العربية: `{section} · العنوان`
+- **hi** हिन्दी: `{section} · शीर्षक`
+- **mr** मराठी: `{section} · शीर्षक`
+- **ja** 日本語: `{section} · タイトル`
+- **zh-Hans** 简体中文: `{section} · 标题`
+### `ws.rename.inSubtitle`
+
+- **en** (source, Claude's): {section} · subtitle
+- **es** Español: `{section} · subtítulo`
+- **fr** Français: `{section} · sous-titre`
+- **de** Deutsch: `{section} · Untertitel`
+- **it** Italiano: `{section} · sottotitolo`
+- **pt** Português: `{section} · subtítulo`
+- **nl** Nederlands: `{section} · ondertitel`
+- **pl** Polski: `{section} · podtytuł`
+- **ru** Русский: `{section} · подзаголовок`
+- **tr** Türkçe: `{section} · alt başlık`
+- **ar** العربية: `{section} · العنوان الفرعي`
+- **hi** हिन्दी: `{section} · उपशीर्षक`
+- **mr** मराठी: `{section} · उपशीर्षक`
+- **ja** 日本語: `{section} · サブタイトル`
+- **zh-Hans** 简体中文: `{section} · 副标题`
+### `ws.rename.all`
+
+- **en** (source, Claude's): Tick all
+- **es** Español: `Marcar todo`
+- **fr** Français: `Tout cocher`
+- **de** Deutsch: `Alle anhaken`
+- **it** Italiano: `Spunta tutto`
+- **pt** Português: `Marcar tudo`
+- **nl** Nederlands: `Alles aanvinken`
+- **pl** Polski: `Zaznacz wszystko`
+- **ru** Русский: `Отметить все`
+- **tr** Türkçe: `Tümünü işaretle`
+- **ar** العربية: `تحديد الكل`
+- **hi** हिन्दी: `सभी पर निशान लगाएँ`
+- **mr** मराठी: `सर्वांवर खूण करा`
+- **ja** 日本語: `すべてチェック`
+- **zh-Hans** 简体中文: `全部勾选`
+### `ws.rename.noneSel`
+
+- **en** (source, Claude's): Untick all
+- **es** Español: `Desmarcar todo`
+- **fr** Français: `Tout décocher`
+- **de** Deutsch: `Alle Häkchen entfernen`
+- **it** Italiano: `Togli tutte le spunte`
+- **pt** Português: `Desmarcar tudo`
+- **nl** Nederlands: `Alles uitvinken`
+- **pl** Polski: `Odznacz wszystko`
+- **ru** Русский: `Снять все отметки`
+- **tr** Türkçe: `Tüm işaretleri kaldır`
+- **ar** العربية: `إلغاء تحديد الكل`
+- **hi** हिन्दी: `सभी निशान हटाएँ`
+- **mr** मराठी: `सर्व खुणा काढा`
+- **ja** 日本語: `すべてのチェックを外す`
+- **zh-Hans** 简体中文: `全部取消勾选`
+### `ws.rename.entry`
+
+- **en** (source, Claude's): Also change the character's name in the Covenant to {name}
+- **es** Español: `Cambiar también el nombre del personaje en el Pacto a {name}`
+- **fr** Français: `Changer aussi le nom du personnage dans le Pacte en {name}`
+- **de** Deutsch: `Den Namen der Figur im Pakt ebenfalls in {name} ändern`
+- **it** Italiano: `Cambia anche il nome del personaggio nel Patto in {name}`
+- **pt** Português: `Mudar também o nome da personagem no Pacto para {name}`
+- **nl** Nederlands: `Ook de naam van het personage in het Verbond wijzigen in {name}`
+- **pl** Polski: `Zmień też imię postaci w Przymierzu na {name}`
+- **ru** Русский: `Также изменить имя персонажа в Завете на {name}`
+- **tr** Türkçe: `Karakterin Ahit'teki adını da {name} olarak değiştir`
+- **ar** العربية: `تغيير اسم الشخصية في الميثاق أيضًا إلى {name}`
+- **hi** हिन्दी: `अनुबंध में भी पात्र का नाम बदलकर {name} करें`
+- **mr** मराठी: `करारातही पात्राचे नाव बदलून {name} करा`
+- **ja** 日本語: `盟約の登場人物名も {name} に変える`
+- **zh-Hans** 简体中文: `同时把盟约中的角色名改为 {name}`
+### `ws.rename.go`
+
+- **en** (source, Claude's): Rename ({n})
+- **es** Español: `Renombrar ({n})`
+- **fr** Français: `Renommer ({n})`
+- **de** Deutsch: `Umbenennen ({n})`
+- **it** Italiano: `Rinomina ({n})`
+- **pt** Português: `Mudar o nome ({n})`
+- **nl** Nederlands: `Hernoemen ({n})`
+- **pl** Polski: `Zmień imię ({n})`
+- **ru** Русский: `Переименовать ({n})`
+- **tr** Türkçe: `Yeniden adlandır ({n})`
+- **ar** العربية: `إعادة التسمية ({n})`
+- **hi** हिन्दी: `नाम बदलें ({n})`
+- **mr** मराठी: `नाव बदला ({n})`
+- **ja** 日本語: `名前を変える（{n}）`
+- **zh-Hans** 简体中文: `改名（{n}）`
+### `ws.rename.cancel`
+
+- **en** (source, Claude's): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+### `ws.rename.done`
+
+- **en** (source, Claude's): Renamed in the manuscript: {n}
+- **es** Español: `Renombrado en el manuscrito: {n}`
+- **fr** Français: `Renommé dans le manuscrit : {n}`
+- **de** Deutsch: `Im Manuskript umbenannt: {n}`
+- **it** Italiano: `Rinominato nel manoscritto: {n}`
+- **pt** Português: `Nome mudado no manuscrito: {n}`
+- **nl** Nederlands: `Hernoemd in het manuscript: {n}`
+- **pl** Polski: `Zmieniono w rękopisie: {n}`
+- **ru** Русский: `Переименовано в рукописи: {n}`
+- **tr** Türkçe: `Müsveddede yeniden adlandırıldı: {n}`
+- **ar** العربية: `أُعيدت التسمية في المخطوطة: {n}`
+- **hi** हिन्दी: `पांडुलिपि में नाम बदले गए: {n}`
+- **mr** मराठी: `हस्तलिखितात नाव बदलले: {n}`
+- **ja** 日本語: `原稿の中で名前を変えました: {n}`
+- **zh-Hans** 简体中文: `已在书稿中改名：{n}`
+### `ws.rename.undoChanged`
+
+- **en** (source, Claude's): Undo put the rest back. {n} changed after the rename, so they were left as they are; the History snapshot from before the rename still has them.
+- **es** Español: `Deshacer devolvió el resto. {n} cambiaron después del cambio de nombre y se dejaron como están; la instantánea del Historial de antes del cambio todavía los conserva.`
+- **fr** Français: `Annuler a rétabli le reste. {n} ont changé après le changement de nom et ont été laissés tels quels ; l’instantané de l’Historique d’avant le changement les contient encore.`
+- **de** Deutsch: `Rückgängig hat den Rest wiederhergestellt. {n} wurden nach dem Umbenennen geändert und bleiben, wie sie sind; der Verlaufs-Schnappschuss von vor dem Umbenennen enthält sie noch.`
+- **it** Italiano: `Annulla ha rimesso a posto il resto. {n} sono cambiati dopo la rinomina e sono stati lasciati come sono; l’istantanea della Cronologia di prima della rinomina li conserva ancora.`
+- **pt** Português: `Anular repôs o resto. {n} mudaram depois da alteração do nome e ficaram como estão; o instantâneo do Histórico de antes da alteração ainda os guarda.`
+- **nl** Nederlands: `Ongedaan maken zette de rest terug. {n} zijn na het hernoemen gewijzigd en zijn gebleven zoals ze zijn; de momentopname in Geschiedenis van vóór het hernoemen bevat ze nog.`
+- **pl** Polski: `Cofnij przywróciło resztę. Zmienione po zmianie imienia: {n}; zostały bez zmian, a migawka w Historii sprzed zmiany imienia nadal je przechowuje.`
+- **ru** Русский: `«Отменить» вернуло остальное. Изменено после переименования: {n}; эти места оставлены как есть, а снимок в Истории до переименования всё ещё их хранит.`
+- **tr** Türkçe: `Geri al geri kalanını eski haline getirdi. Yeniden adlandırmadan sonra değişen: {n}; bunlar olduğu gibi bırakıldı, yeniden adlandırmadan önceki Geçmiş anlık görüntüsü onları hâlâ saklıyor.`
+- **ar** العربية: `أعاد التراجع الباقي. تغيّر بعد إعادة التسمية: {n}؛ تُركت كما هي، ولقطة السجل من قبل إعادة التسمية ما زالت تحفظها.`
+- **hi** हिन्दी: `पहले जैसा करें ने बाकी सब वापस कर दिया। नाम बदलने के बाद बदली गई जगहें: {n}; वे वैसी ही छोड़ दी गईं, और नाम बदलने से पहले का इतिहास स्नैपशॉट उन्हें अब भी रखता है।`
+- **mr** मराठी: `पूर्ववत करा ने बाकीचे परत आणले. नाव बदलल्यानंतर बदललेल्या जागा: {n}; त्या तशाच ठेवल्या, आणि नाव बदलण्यापूर्वीचा इतिहास स्नॅपशॉट त्या अजून जपून ठेवतो.`
+- **ja** 日本語: `残りは「元に戻す」で戻しました。名前を変えた後に変更された {n} か所はそのままにしています。名前を変える前の履歴スナップショットにはまだ残っています。`
+- **zh-Hans** 简体中文: `“撤销”已恢复其余部分。改名后又被修改的 {n} 处保持原样；改名前的历史快照仍然保留着它们。`
+### `ws.rename.stale`
+
+- **en** (source, Claude's): The book changed after the list was made, so nothing was renamed. Open Rename again for a fresh list.
+- **es** Español: `El libro cambió después de hacer la lista, así que no se ha renombrado nada. Abre Renombrar de nuevo para una lista nueva.`
+- **fr** Français: `Le livre a changé après la création de la liste ; rien n’a donc été renommé. Rouvrez Renommer pour une nouvelle liste.`
+- **de** Deutsch: `Das Buch hat sich geändert, nachdem die Liste erstellt wurde, daher wurde nichts umbenannt. Öffnen Sie Umbenennen erneut für eine neue Liste.`
+- **it** Italiano: `Il libro è cambiato dopo che l’elenco è stato fatto, quindi non è stato rinominato nulla. Riapri Rinomina per un elenco nuovo.`
+- **pt** Português: `O livro mudou depois de a lista ser feita, por isso nada foi alterado. Abra de novo Mudar o nome para uma lista nova.`
+- **nl** Nederlands: `Het boek is gewijzigd nadat de lijst gemaakt werd, dus er is niets hernoemd. Open Hernoemen opnieuw voor een nieuwe lijst.`
+- **pl** Polski: `Książka zmieniła się po utworzeniu listy, więc nic nie zostało zmienione. Otwórz Zmień imię ponownie, aby dostać nową listę.`
+- **ru** Русский: `Книга изменилась после того, как был составлен список, поэтому ничего не переименовано. Откройте «Переименовать» снова, чтобы получить новый список.`
+- **tr** Türkçe: `Liste hazırlandıktan sonra kitap değişti, bu yüzden hiçbir şey yeniden adlandırılmadı. Yeni bir liste için Yeniden adlandır'ı tekrar açın.`
+- **ar** العربية: `تغيّر الكتاب بعد إعداد القائمة، لذا لم تُغيَّر أي تسمية. افتح إعادة التسمية مجددًا للحصول على قائمة جديدة.`
+- **hi** हिन्दी: `सूची बनने के बाद किताब बदल गई, इसलिए कोई नाम नहीं बदला गया। नई सूची के लिए नाम बदलें फिर से खोलें।`
+- **mr** मराठी: `यादी तयार झाल्यानंतर पुस्तक बदलले, म्हणून कोणतेही नाव बदलले नाही. नवी यादी मिळवण्यासाठी नाव बदला पुन्हा उघडा.`
+- **ja** 日本語: `一覧を作った後に本が変わったため、名前は変えていません。新しい一覧を作るには「名前を変える」をもう一度開いてください。`
+- **zh-Hans** 简体中文: `列表生成后书有了改动，所以没有改动任何名字。请重新打开“改名”获取新的列表。`
+### `ws.err.unknown`
+
+- **en** (source, Claude's): That didn't change the book. Try again.
+- **es** Español: `El libro no ha cambiado. Inténtalo de nuevo.`
+- **fr** Français: `Le livre n’a pas été modifié. Réessayez.`
+- **de** Deutsch: `Das Buch wurde nicht geändert. Versuchen Sie es noch einmal.`
+- **it** Italiano: `Il libro non è cambiato. Riprova.`
+- **pt** Português: `O livro não foi alterado. Tente de novo.`
+- **nl** Nederlands: `Het boek is niet gewijzigd. Probeer het opnieuw.`
+- **pl** Polski: `Książka nie została zmieniona. Spróbuj ponownie.`
+- **ru** Русский: `Книга не изменилась. Попробуйте ещё раз.`
+- **tr** Türkçe: `Kitap değişmedi. Yeniden deneyin.`
+- **ar** العربية: `لم يتغيّر الكتاب. حاول مجددًا.`
+- **hi** हिन्दी: `किताब नहीं बदली। फिर कोशिश करें।`
+- **mr** मराठी: `पुस्तक बदलले नाही. पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `本は変更されませんでした。もう一度お試しください。`
+- **zh-Hans** 简体中文: `书没有改动。请再试一次。`
+### `history.auto.wsrename`
+
+- **en** (source, Claude's): Before a rename from the Workshop
+- **es** Español: `Antes de renombrar desde el Taller`
+- **fr** Français: `Avant un changement de nom depuis l’Atelier`
+- **de** Deutsch: `Vor einer Umbenennung aus der Werkstatt`
+- **it** Italiano: `Prima di una rinomina dalla Bottega`
+- **pt** Português: `Antes de uma mudança de nome a partir da Oficina`
+- **nl** Nederlands: `Vóór het hernoemen vanuit de Werkplaats`
+- **pl** Polski: `Przed zmianą imienia z Warsztatu`
+- **ru** Русский: `Перед переименованием из Мастерской`
+- **tr** Türkçe: `Atölyeden bir yeniden adlandırmadan önce`
+- **ar** العربية: `قبل إعادة تسمية من الورشة`
+- **hi** हिन्दी: `कार्यशाला से नाम बदलने से पहले`
+- **mr** मराठी: `कार्यशाळेतून नाव बदलण्यापूर्वी`
+- **ja** 日本語: `工房から名前を変える前`
+- **zh-Hans** 简体中文: `从工坊改名之前`
+### `history.auto.wsremove`
+
+- **en** (source, Claude's): Before removing a name from the Workshop
+- **es** Español: `Antes de quitar un nombre del Taller`
+- **fr** Français: `Avant de retirer un nom de l’Atelier`
+- **de** Deutsch: `Vor dem Entfernen eines Namens aus der Werkstatt`
+- **it** Italiano: `Prima di togliere un nome dalla Bottega`
+- **pt** Português: `Antes de retirar um nome da Oficina`
+- **nl** Nederlands: `Vóór het verwijderen van een naam uit de Werkplaats`
+- **pl** Polski: `Przed usunięciem imienia z Warsztatu`
+- **ru** Русский: `Перед удалением имени из Мастерской`
+- **tr** Türkçe: `Atölyeden bir ad kaldırılmadan önce`
+- **ar** العربية: `قبل حذف اسم من الورشة`
+- **hi** हिन्दी: `कार्यशाला से कोई नाम हटाने से पहले`
+- **mr** मराठी: `कार्यशाळेतून एखादे नाव काढण्यापूर्वी`
+- **ja** 日本語: `工房から名前を外す前`
+- **zh-Hans** 简体中文: `从工坊移除名字之前`
+### `ws.presetsHint`
+
+- **en** (source, Claude's): Pick a sample story setup: it fills Genre, Era and Premise and generates at once.
+- **es** Español: `Elige un planteamiento de ejemplo: rellena Género literario, Época y Premisa y genera al momento.`
+- **fr** Français: `Choisissez un exemple d’histoire : il remplit Genre littéraire, Époque et Prémisse et lance la génération.`
+- **de** Deutsch: `Wählen Sie eine Beispiel-Ausgangslage: Sie füllt Genre, Epoche und Prämisse aus und erzeugt sofort.`
+- **it** Italiano: `Scegli uno spunto di storia: compila Genere, Epoca e Premessa e genera subito.`
+- **pt** Português: `Escolha um exemplo de história: preenche Gênero, Época e Premissa e gera de imediato.`
+- **nl** Nederlands: `Kies een voorbeeldverhaal: het vult Genre, Tijdperk en Premisse in en genereert meteen.`
+- **pl** Polski: `Wybierz przykładowy zarys historii: wypełni Gatunek, Epokę i Założenie i od razu wygeneruje.`
+- **ru** Русский: `Выберите пример истории: он заполнит Жанр, Эпоху и Завязку и сразу создаст варианты.`
+- **tr** Türkçe: `Bir örnek hikâye kurgusu seçin: Tür, Dönem ve Önerme alanlarını doldurur ve hemen üretir.`
+- **ar** العربية: `اختر منطلقًا قصصيًا نموذجيًا: يملأ النوع الأدبي والحقبة والفكرة ويولّد على الفور.`
+- **hi** हिन्दी: `कोई नमूना कहानी-ढाँचा चुनें: यह विधा, काल और आधार भरकर तुरंत बनाता है।`
+- **mr** मराठी: `एखादी नमुना कथा-मांडणी निवडा: ती साहित्यप्रकार, काळ आणि मूळ कल्पना भरून लगेच तयार करते.`
+- **ja** 日本語: `物語の設定例を選ぶと、ジャンル・時代・前提が入り、すぐに生成します。`
+- **zh-Hans** 简体中文: `选一个故事设定示例：它会填好题材、时代和前提并立即生成。`
+### `ws.err.noSection`
+
+- **en** (source, Claude's): That chapter is no longer in the book.
+- **es** Español: `Ese capítulo ya no está en el libro.`
+- **fr** Français: `Ce chapitre n’est plus dans le livre.`
+- **de** Deutsch: `Dieses Kapitel ist nicht mehr im Buch.`
+- **it** Italiano: `Quel capitolo non è più nel libro.`
+- **pt** Português: `Esse capítulo já não está no livro.`
+- **nl** Nederlands: `Dat hoofdstuk staat niet meer in het boek.`
+- **pl** Polski: `Tego rozdziału nie ma już w książce.`
+- **ru** Русский: `Этой главы больше нет в книге.`
+- **tr** Türkçe: `O bölüm artık kitapta değil.`
+- **ar** العربية: `هذا الفصل لم يعد في الكتاب.`
+- **hi** हिन्दी: `वह अध्याय अब किताब में नहीं है।`
+- **mr** मराठी: `ते प्रकरण आता पुस्तकात नाही.`
+- **ja** 日本語: `その章はもう本の中にありません。`
+- **zh-Hans** 简体中文: `那一章已经不在书中了。`
+### `ws.err.noText`
+
+- **en** (source, Claude's): This page has no text to add to.
+- **es** Español: `Esta página no tiene texto al que añadir.`
+- **fr** Français: `Cette page n’a pas de texte auquel ajouter.`
+- **de** Deutsch: `Diese Seite hat keinen Text, an den etwas angefügt werden könnte.`
+- **it** Italiano: `Questa pagina non ha testo a cui aggiungere.`
+- **pt** Português: `Esta página não tem texto ao qual acrescentar.`
+- **nl** Nederlands: `Deze pagina heeft geen tekst om iets aan toe te voegen.`
+- **pl** Polski: `Ta strona nie ma tekstu, do którego można coś dodać.`
+- **ru** Русский: `На этой странице нет текста, к которому можно что-то добавить.`
+- **tr** Türkçe: `Bu sayfada ekleme yapılacak bir metin yok.`
+- **ar** العربية: `ليس في هذه الصفحة نص يمكن الإضافة إليه.`
+- **hi** हिन्दी: `इस पेज पर जोड़ने के लिए कोई पाठ नहीं है।`
+- **mr** मराठी: `या पानावर भर घालण्यासाठी मजकूर नाही.`
+- **ja** 日本語: `このページには付け加える本文がありません。`
+- **zh-Hans** 简体中文: `这一页没有可以添加内容的正文。`
+### `ws.err.notArrived`
+
+- **en** (source, Claude's): This chapter's text hasn't arrived in this tab yet. Try again in a moment.
+- **es** Español: `El texto de este capítulo aún no ha llegado a esta pestaña. Inténtalo de nuevo en un momento.`
+- **fr** Français: `Le texte de ce chapitre n’est pas encore arrivé dans cet onglet. Réessayez dans un instant.`
+- **de** Deutsch: `Der Text dieses Kapitels ist in diesem Tab noch nicht angekommen. Versuchen Sie es gleich noch einmal.`
+- **it** Italiano: `Il testo di questo capitolo non è ancora arrivato in questa scheda. Riprova tra un momento.`
+- **pt** Português: `O texto deste capítulo ainda não chegou a este separador. Tente de novo daqui a pouco.`
+- **nl** Nederlands: `De tekst van dit hoofdstuk is nog niet in dit tabblad aangekomen. Probeer het zo meteen opnieuw.`
+- **pl** Polski: `Tekst tego rozdziału nie dotarł jeszcze do tej karty. Spróbuj ponownie za chwilę.`
+- **ru** Русский: `Текст этой главы ещё не пришёл в эту вкладку. Попробуйте ещё раз через минуту.`
+- **tr** Türkçe: `Bu bölümün metni bu sekmeye henüz gelmedi. Birazdan yeniden deneyin.`
+- **ar** العربية: `نص هذا الفصل لم يصل إلى هذا التبويب بعد. حاول مجددًا بعد قليل.`
+- **hi** हिन्दी: `इस अध्याय का पाठ अभी इस टैब में नहीं पहुँचा है। थोड़ी देर में फिर कोशिश करें।`
+- **mr** मराठी: `या प्रकरणाचा मजकूर अजून या टॅबमध्ये आलेला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `この章の本文がまだこのタブに届いていません。少し待ってからもう一度お試しください。`
+- **zh-Hans** 简体中文: `这一章的正文还没有到达这个标签页。请稍后再试。`
+### `ws.err.generate`
+
+- **en** (source, Claude's): The generator couldn't make a batch with these settings. Change a setting or the seed and try again.
+- **es** Español: `El generador no pudo crear una tanda con estos ajustes. Cambia un ajuste o la semilla y vuelve a intentarlo.`
+- **fr** Français: `Le générateur n’a pas pu créer de série avec ces réglages. Changez un réglage ou la graine et réessayez.`
+- **de** Deutsch: `Mit diesen Einstellungen konnte der Generator keine Runde erzeugen. Ändern Sie eine Einstellung oder den Seed und versuchen Sie es erneut.`
+- **it** Italiano: `Il generatore non è riuscito a creare una serie con queste impostazioni. Cambia un’impostazione o il seme e riprova.`
+- **pt** Português: `O gerador não conseguiu fazer uma série com estas definições. Mude uma definição ou a semente e tente de novo.`
+- **nl** Nederlands: `De generator kon met deze instellingen geen reeks maken. Wijzig een instelling of de seed en probeer het opnieuw.`
+- **pl** Polski: `Generator nie zdołał utworzyć serii z tymi ustawieniami. Zmień ustawienie albo ziarno i spróbuj ponownie.`
+- **ru** Русский: `С этими настройками генератор не смог создать серию. Измените настройку или зерно и попробуйте снова.`
+- **tr** Türkçe: `Üretici bu ayarlarla bir seri oluşturamadı. Bir ayarı ya da tohumu değiştirip yeniden deneyin.`
+- **ar** العربية: `لم يتمكن المولّد من إعداد دفعة بهذه الإعدادات. غيّر إعدادًا أو البذرة وحاول مجددًا.`
+- **hi** हिन्दी: `इन सेटिंग से जनरेटर कोई खेप नहीं बना सका। कोई सेटिंग या बीज बदलें और फिर कोशिश करें।`
+- **mr** मराठी: `या सेटिंग्जसह जनरेटरला संच तयार करता आला नाही. एखादी सेटिंग किंवा बीज बदला आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `この設定では生成できませんでした。設定かシードを変えて、もう一度お試しください。`
+- **zh-Hans** 简体中文: `生成器无法用这些设置生成一批。请更改某个设置或种子后再试。`
+### `ws.eraName.modern`
+
+- **en** (source, Claude's): Modern
+- **es** Español: `Actual`
+- **fr** Français: `Contemporain`
+- **de** Deutsch: `Gegenwart`
+- **it** Italiano: `Contemporaneo`
+- **pt** Português: `Atual`
+- **nl** Nederlands: `Hedendaags`
+- **pl** Polski: `Współczesność`
+- **ru** Русский: `Современность`
+- **tr** Türkçe: `Günümüz`
+- **ar** العربية: `العصر الحديث`
+- **hi** हिन्दी: `आधुनिक`
+- **mr** मराठी: `आधुनिक`
+- **ja** 日本語: `現代`
+- **zh-Hans** 简体中文: `现代`
+### `ws.eraName.victorian`
+
+- **en** (source, Claude's): Victorian
+- **es** Español: `Victoriana`
+- **fr** Français: `Victorien`
+- **de** Deutsch: `Viktorianisch`
+- **it** Italiano: `Vittoriano`
+- **pt** Português: `Vitoriana`
+- **nl** Nederlands: `Victoriaans`
+- **pl** Polski: `Epoka wiktoriańska`
+- **ru** Русский: `Викторианская эпоха`
+- **tr** Türkçe: `Viktorya dönemi`
+- **ar** العربية: `العصر الفيكتوري`
+- **hi** हिन्दी: `विक्टोरियाई`
+- **mr** मराठी: `व्हिक्टोरियन`
+- **ja** 日本語: `ヴィクトリア朝`
+- **zh-Hans** 简体中文: `维多利亚时代`
+### `ws.eraName.regency`
+
+- **en** (source, Claude's): Regency
+- **es** Español: `Regencia`
+- **fr** Français: `Régence`
+- **de** Deutsch: `Regency`
+- **it** Italiano: `Reggenza`
+- **pt** Português: `Regência`
+- **nl** Nederlands: `Regency`
+- **pl** Polski: `Epoka regencji`
+- **ru** Русский: `Эпоха Регентства`
+- **tr** Türkçe: `Regency dönemi`
+- **ar** العربية: `عصر الوصاية`
+- **hi** हिन्दी: `रीजेंसी`
+- **mr** मराठी: `रीजन्सी`
+- **ja** 日本語: `摂政時代`
+- **zh-Hans** 简体中文: `摄政时期`
+### `ws.eraName.medieval`
+
+- **en** (source, Claude's): Medieval
+- **es** Español: `Medieval`
+- **fr** Français: `Médiéval`
+- **de** Deutsch: `Mittelalter`
+- **it** Italiano: `Medievale`
+- **pt** Português: `Medieval`
+- **nl** Nederlands: `Middeleeuws`
+- **pl** Polski: `Średniowiecze`
+- **ru** Русский: `Средневековье`
+- **tr** Türkçe: `Orta Çağ`
+- **ar** العربية: `العصور الوسطى`
+- **hi** हिन्दी: `मध्यकालीन`
+- **mr** मराठी: `मध्ययुगीन`
+- **ja** 日本語: `中世`
+- **zh-Hans** 简体中文: `中世纪`
+### `ws.eraName.1920sNoir`
+
+- **en** (source, Claude's): 1920s Noir
+- **es** Español: `Novela negra de los años veinte`
+- **fr** Français: `Polar des années 1920`
+- **de** Deutsch: `Noir der 1920er`
+- **it** Italiano: `Noir anni Venti`
+- **pt** Português: `Policial negro dos anos 20`
+- **nl** Nederlands: `Noir uit de jaren 20`
+- **pl** Polski: `Kryminał noir lat 20.`
+- **ru** Русский: `Нуар 1920-х`
+- **tr** Türkçe: `1920'lerin kara romanı`
+- **ar** العربية: `قصص الجريمة السوداء في العشرينيات`
+- **hi** हिन्दी: `1920 के दशक का नोयर`
+- **mr** मराठी: `1920 च्या दशकातील नोयर`
+- **ja** 日本語: `1920年代ノワール`
+- **zh-Hans** 简体中文: `1920年代黑色小说`
+### `ws.eraName.1960sColdWar`
+
+- **en** (source, Claude's): 1960s Cold War
+- **es** Español: `Guerra Fría, años sesenta`
+- **fr** Français: `Guerre froide, années 1960`
+- **de** Deutsch: `Kalter Krieg, 1960er`
+- **it** Italiano: `Guerra fredda, anni Sessanta`
+- **pt** Português: `Guerra Fria, anos 60`
+- **nl** Nederlands: `Koude Oorlog, jaren 60`
+- **pl** Polski: `Zimna wojna, lata 60.`
+- **ru** Русский: `Холодная война, 1960-е`
+- **tr** Türkçe: `Soğuk Savaş, 1960'lar`
+- **ar** العربية: `الحرب الباردة، الستينيات`
+- **hi** हिन्दी: `शीत युद्ध, 1960 का दशक`
+- **mr** मराठी: `शीतयुद्ध, 1960 चे दशक`
+- **ja** 日本語: `冷戦期・1960年代`
+- **zh-Hans** 简体中文: `冷战，1960年代`
+### `ws.eraName.nearFuture`
+
+- **en** (source, Claude's): Near Future
+- **es** Español: `Futuro cercano`
+- **fr** Français: `Futur proche`
+- **de** Deutsch: `Nahe Zukunft`
+- **it** Italiano: `Futuro prossimo`
+- **pt** Português: `Futuro próximo`
+- **nl** Nederlands: `Nabije toekomst`
+- **pl** Polski: `Bliska przyszłość`
+- **ru** Русский: `Ближайшее будущее`
+- **tr** Türkçe: `Yakın gelecek`
+- **ar** العربية: `المستقبل القريب`
+- **hi** हिन्दी: `निकट भविष्य`
+- **mr** मराठी: `नजीकचे भविष्य`
+- **ja** 日本語: `近未来`
+- **zh-Hans** 简体中文: `近未来`
+### `ws.eraName.fantasyGothic`
+
+- **en** (source, Claude's): Fantasy Gothic
+- **es** Español: `Fantasía gótica`
+- **fr** Français: `Fantasy gothique`
+- **de** Deutsch: `Gothic Fantasy`
+- **it** Italiano: `Fantasy gotico`
+- **pt** Português: `Fantasia gótica`
+- **nl** Nederlands: `Gotische fantasy`
+- **pl** Polski: `Fantasy gotycka`
+- **ru** Русский: `Готическое фэнтези`
+- **tr** Türkçe: `Gotik fantastik`
+- **ar** العربية: `الفانتازيا القوطية`
+- **hi** हिन्दी: `गॉथिक फ़ैंटेसी`
+- **mr** मराठी: `गॉथिक फँटसी`
+- **ja** 日本語: `ゴシック・ファンタジー`
+- **zh-Hans** 简体中文: `哥特奇幻`
+### `ws.eraName.1920s`
+
+- **en** (source, Claude's): 1920s
+- **es** Español: `Años veinte`
+- **fr** Français: `Années 1920`
+- **de** Deutsch: `1920er`
+- **it** Italiano: `Anni Venti`
+- **pt** Português: `Anos 20`
+- **nl** Nederlands: `Jaren 20`
+- **pl** Polski: `Lata 20.`
+- **ru** Русский: `1920-е`
+- **tr** Türkçe: `1920'ler`
+- **ar** العربية: `العشرينيات`
+- **hi** हिन्दी: `1920 का दशक`
+- **mr** मराठी: `1920 चे दशक`
+- **ja** 日本語: `1920年代`
+- **zh-Hans** 简体中文: `1920年代`
+### `ws.eraName.1960s`
+
+- **en** (source, Claude's): 1960s
+- **es** Español: `Años sesenta`
+- **fr** Français: `Années 1960`
+- **de** Deutsch: `1960er`
+- **it** Italiano: `Anni Sessanta`
+- **pt** Português: `Anos 60`
+- **nl** Nederlands: `Jaren 60`
+- **pl** Polski: `Lata 60.`
+- **ru** Русский: `1960-е`
+- **tr** Türkçe: `1960'lar`
+- **ar** العربية: `الستينيات`
+- **hi** हिन्दी: `1960 का दशक`
+- **mr** मराठी: `1960 चे दशक`
+- **ja** 日本語: `1960年代`
+- **zh-Hans** 简体中文: `1960年代`
+### `ws.eraName.1890s`
+
+- **en** (source, Claude's): 1890s
+- **es** Español: `Década de 1890`
+- **fr** Français: `Années 1890`
+- **de** Deutsch: `1890er`
+- **it** Italiano: `Anni 1890`
+- **pt** Português: `Década de 1890`
+- **nl** Nederlands: `Jaren 1890`
+- **pl** Polski: `Lata 90. XIX wieku`
+- **ru** Русский: `1890-е`
+- **tr** Türkçe: `1890'lar`
+- **ar** العربية: `تسعينيات القرن التاسع عشر`
+- **hi** हिन्दी: `1890 का दशक`
+- **mr** मराठी: `1890 चे दशक`
+- **ja** 日本語: `1890年代`
+- **zh-Hans** 简体中文: `1890年代`
+### `ws.preset.harbour-ledger.label`
+
+- **en** (source, Claude's): Maritime mystery · 1920s
+- **es** Español: `Misterio marítimo · años veinte`
+- **fr** Français: `Mystère maritime · années 1920`
+- **de** Deutsch: `Maritimer Krimi · 1920er`
+- **it** Italiano: `Mistero marittimo · anni Venti`
+- **pt** Português: `Mistério marítimo · anos 20`
+- **nl** Nederlands: `Maritiem mysterie · jaren 20`
+- **pl** Polski: `Morska zagadka · lata 20.`
+- **ru** Русский: `Морской детектив · 1920-е`
+- **tr** Türkçe: `Denizcilik gizemi · 1920'ler`
+- **ar** العربية: `لغز بحري · العشرينيات`
+- **hi** हिन्दी: `समुद्री रहस्य · 1920 का दशक`
+- **mr** मराठी: `सागरी रहस्य · 1920 चे दशक`
+- **ja** 日本語: `海のミステリー · 1920年代`
+- **zh-Hans** 简体中文: `海上悬疑 · 1920年代`
+### `ws.preset.harbour-ledger.genre`
+
+- **en** (source, Claude's): maritime mystery
+- **es** Español: `misterio marítimo`
+- **fr** Français: `mystère maritime`
+- **de** Deutsch: `maritimer Krimi`
+- **it** Italiano: `mistero marittimo`
+- **pt** Português: `mistério marítimo`
+- **nl** Nederlands: `maritiem mysterie`
+- **pl** Polski: `morska zagadka`
+- **ru** Русский: `морской детектив`
+- **tr** Türkçe: `denizcilik gizemi`
+- **ar** العربية: `لغز بحري`
+- **hi** हिन्दी: `समुद्री रहस्य`
+- **mr** मराठी: `सागरी रहस्य`
+- **ja** 日本語: `海のミステリー`
+- **zh-Hans** 简体中文: `海上悬疑`
+### `ws.preset.harbour-ledger.premise`
+
+- **en** (source, Claude's): a customs ledger with one missing page
+- **es** Español: `un libro de aduanas al que le falta una página`
+- **fr** Français: `un registre des douanes auquel il manque une page`
+- **de** Deutsch: `ein Zollbuch, in dem eine Seite fehlt`
+- **it** Italiano: `un registro doganale a cui manca una pagina`
+- **pt** Português: `um livro da alfândega a que falta uma página`
+- **nl** Nederlands: `een douaneregister waaruit één pagina ontbreekt`
+- **pl** Polski: `księga celna, w której brakuje jednej strony`
+- **ru** Русский: `таможенная книга, в которой не хватает одной страницы`
+- **tr** Türkçe: `bir sayfası eksik bir gümrük defteri`
+- **ar** العربية: `دفتر جمارك تنقصه صفحة واحدة`
+- **hi** हिन्दी: `एक सीमा-शुल्क बही जिसका एक पन्ना गायब है`
+- **mr** मराठी: `एक पान गहाळ असलेली जकात नोंदवही`
+- **ja** 日本語: `1ページだけ抜けた税関の台帳`
+- **zh-Hans** 简体中文: `一本少了一页的海关账簿`
+### `ws.preset.border-crossing.label`
+
+- **en** (source, Claude's): Cold War espionage · 1960s
+- **es** Español: `Espionaje de la Guerra Fría · años sesenta`
+- **fr** Français: `Espionnage de la guerre froide · années 1960`
+- **de** Deutsch: `Spionage im Kalten Krieg · 1960er`
+- **it** Italiano: `Spionaggio della guerra fredda · anni Sessanta`
+- **pt** Português: `Espionagem da Guerra Fria · anos 60`
+- **nl** Nederlands: `Spionage in de Koude Oorlog · jaren 60`
+- **pl** Polski: `Szpiegostwo zimnej wojny · lata 60.`
+- **ru** Русский: `Шпионаж времён холодной войны · 1960-е`
+- **tr** Türkçe: `Soğuk Savaş casusluğu · 1960'lar`
+- **ar** العربية: `تجسس الحرب الباردة · الستينيات`
+- **hi** हिन्दी: `शीत युद्ध की जासूसी · 1960 का दशक`
+- **mr** मराठी: `शीतयुद्धातील हेरगिरी · 1960 चे दशक`
+- **ja** 日本語: `冷戦期の諜報 · 1960年代`
+- **zh-Hans** 简体中文: `冷战谍战 · 1960年代`
+### `ws.preset.border-crossing.genre`
+
+- **en** (source, Claude's): espionage thriller
+- **es** Español: `thriller de espionaje`
+- **fr** Français: `thriller d’espionnage`
+- **de** Deutsch: `Spionagethriller`
+- **it** Italiano: `thriller di spionaggio`
+- **pt** Português: `thriller de espionagem`
+- **nl** Nederlands: `spionagethriller`
+- **pl** Polski: `thriller szpiegowski`
+- **ru** Русский: `шпионский триллер`
+- **tr** Türkçe: `casusluk gerilimi`
+- **ar** العربية: `رواية تجسس مثيرة`
+- **hi** हिन्दी: `जासूसी थ्रिलर`
+- **mr** मराठी: `हेरगिरी थरारकथा`
+- **ja** 日本語: `スパイ・スリラー`
+- **zh-Hans** 简体中文: `谍战惊悚`
+### `ws.preset.border-crossing.premise`
+
+- **en** (source, Claude's): an unsigned telegraph warning before a night train
+- **es** Español: `un telegrama sin firma que avisa antes de un tren nocturno`
+- **fr** Français: `un télégramme non signé qui avertit avant un train de nuit`
+- **de** Deutsch: `ein unsigniertes Telegramm mit einer Warnung vor einem Nachtzug`
+- **it** Italiano: `un telegramma senza firma che avverte prima di un treno notturno`
+- **pt** Português: `um telegrama sem assinatura com um aviso antes de um comboio noturno`
+- **nl** Nederlands: `een ongetekend telegram met een waarschuwing vóór een nachttrein`
+- **pl** Polski: `niepodpisany telegram z ostrzeżeniem przed nocnym pociągiem`
+- **ru** Русский: `неподписанная телеграмма с предупреждением перед ночным поездом`
+- **tr** Türkçe: `bir gece treninden önce uyaran imzasız bir telgraf`
+- **ar** العربية: `برقية بلا توقيع تحمل تحذيرًا قبل قطار ليلي`
+- **hi** हिन्दी: `रात की ट्रेन से पहले चेतावनी देता एक बिना हस्ताक्षर का तार`
+- **mr** मराठी: `रात्रीच्या गाडीआधी इशारा देणारी सही नसलेली तार`
+- **ja** 日本語: `夜行列車の前に届いた署名のない警告の電報`
+- **zh-Hans** 简体中文: `夜班火车出发前一封没有署名的警告电报`
+### `ws.preset.family-house.label`
+
+- **en** (source, Claude's): Quiet literary realism · Modern
+- **es** Español: `Realismo literario sereno · actual`
+- **fr** Français: `Réalisme littéraire tranquille · contemporain`
+- **de** Deutsch: `Stiller literarischer Realismus · Gegenwart`
+- **it** Italiano: `Realismo letterario quieto · contemporaneo`
+- **pt** Português: `Realismo literário tranquilo · atual`
+- **nl** Nederlands: `Stil literair realisme · hedendaags`
+- **pl** Polski: `Cichy realizm literacki · współczesność`
+- **ru** Русский: `Тихий литературный реализм · современность`
+- **tr** Türkçe: `Sakin edebi gerçekçilik · günümüz`
+- **ar** العربية: `واقعية أدبية هادئة · العصر الحديث`
+- **hi** हिन्दी: `शांत साहित्यिक यथार्थवाद · आधुनिक`
+- **mr** मराठी: `शांत साहित्यिक वास्तववाद · आधुनिक`
+- **ja** 日本語: `静かな文学的リアリズム · 現代`
+- **zh-Hans** 简体中文: `安静的文学现实主义 · 现代`
+### `ws.preset.family-house.genre`
+
+- **en** (source, Claude's): literary realism
+- **es** Español: `realismo literario`
+- **fr** Français: `réalisme littéraire`
+- **de** Deutsch: `literarischer Realismus`
+- **it** Italiano: `realismo letterario`
+- **pt** Português: `realismo literário`
+- **nl** Nederlands: `literair realisme`
+- **pl** Polski: `realizm literacki`
+- **ru** Русский: `литературный реализм`
+- **tr** Türkçe: `edebi gerçekçilik`
+- **ar** العربية: `واقعية أدبية`
+- **hi** हिन्दी: `साहित्यिक यथार्थवाद`
+- **mr** मराठी: `साहित्यिक वास्तववाद`
+- **ja** 日本語: `文学的リアリズム`
+- **zh-Hans** 简体中文: `文学现实主义`
+### `ws.preset.family-house.premise`
+
+- **en** (source, Claude's): emptying a house after forty winters
+- **es** Español: `vaciar una casa después de cuarenta inviernos`
+- **fr** Français: `vider une maison après quarante hivers`
+- **de** Deutsch: `ein Haus nach vierzig Wintern ausräumen`
+- **it** Italiano: `svuotare una casa dopo quaranta inverni`
+- **pt** Português: `esvaziar uma casa depois de quarenta invernos`
+- **nl** Nederlands: `een huis leeghalen na veertig winters`
+- **pl** Polski: `opróżnianie domu po czterdziestu zimach`
+- **ru** Русский: `разбирать дом после сорока зим`
+- **tr** Türkçe: `kırk kıştan sonra bir evi boşaltmak`
+- **ar** العربية: `إفراغ بيت بعد أربعين شتاءً`
+- **hi** हिन्दी: `चालीस सर्दियों के बाद एक घर खाली करना`
+- **mr** मराठी: `चाळीस हिवाळ्यांनंतर एक घर रिकामे करणे`
+- **ja** 日本語: `四十の冬を過ごした家を片づける`
+- **zh-Hans** 简体中文: `在四十个冬天之后清空一座房子`
+### `ws.preset.sealed-archive.label`
+
+- **en** (source, Claude's): Historical archive · Victorian
+- **es** Español: `Archivo histórico · época victoriana`
+- **fr** Français: `Archives historiques · époque victorienne`
+- **de** Deutsch: `Historisches Archiv · viktorianisch`
+- **it** Italiano: `Archivio storico · età vittoriana`
+- **pt** Português: `Arquivo histórico · época vitoriana`
+- **nl** Nederlands: `Historisch archief · Victoriaans`
+- **pl** Polski: `Archiwum historyczne · epoka wiktoriańska`
+- **ru** Русский: `Исторический архив · викторианская эпоха`
+- **tr** Türkçe: `Tarihî arşiv · Viktorya dönemi`
+- **ar** العربية: `أرشيف تاريخي · العصر الفيكتوري`
+- **hi** हिन्दी: `ऐतिहासिक अभिलेखागार · विक्टोरियाई`
+- **mr** मराठी: `ऐतिहासिक दप्तर · व्हिक्टोरियन`
+- **ja** 日本語: `歴史のアーカイブ · ヴィクトリア朝`
+- **zh-Hans** 简体中文: `历史档案 · 维多利亚时代`
+### `ws.preset.sealed-archive.genre`
+
+- **en** (source, Claude's): historical fiction
+- **es** Español: `novela histórica`
+- **fr** Français: `roman historique`
+- **de** Deutsch: `historischer Roman`
+- **it** Italiano: `romanzo storico`
+- **pt** Português: `romance histórico`
+- **nl** Nederlands: `historische roman`
+- **pl** Polski: `powieść historyczna`
+- **ru** Русский: `исторический роман`
+- **tr** Türkçe: `tarihî roman`
+- **ar** العربية: `رواية تاريخية`
+- **hi** हिन्दी: `ऐतिहासिक उपन्यास`
+- **mr** मराठी: `ऐतिहासिक कादंबरी`
+- **ja** 日本語: `歴史小説`
+- **zh-Hans** 简体中文: `历史小说`
+### `ws.preset.sealed-archive.premise`
+
+- **en** (source, Claude's): two conflicting letters pinned to the same map
+- **es** Español: `dos cartas contradictorias clavadas en el mismo mapa`
+- **fr** Français: `deux lettres contradictoires épinglées sur la même carte`
+- **de** Deutsch: `zwei widersprüchliche Briefe, an dieselbe Karte geheftet`
+- **it** Italiano: `due lettere in contraddizione appuntate sulla stessa mappa`
+- **pt** Português: `duas cartas contraditórias presas ao mesmo mapa`
+- **nl** Nederlands: `twee tegenstrijdige brieven op dezelfde kaart geprikt`
+- **pl** Polski: `dwa sprzeczne listy przypięte do tej samej mapy`
+- **ru** Русский: `два противоречащих друг другу письма, приколотых к одной карте`
+- **tr** Türkçe: `aynı haritaya iğnelenmiş birbiriyle çelişen iki mektup`
+- **ar** العربية: `رسالتان متناقضتان مثبتتان على الخريطة نفسها`
+- **hi** हिन्दी: `एक ही नक्शे पर टँकी दो परस्पर विरोधी चिट्ठियाँ`
+- **mr** मराठी: `एकाच नकाशावर टाचणीने लावलेली दोन परस्परविरोधी पत्रे`
+- **ja** 日本語: `同じ地図にピンで留められた食い違う二通の手紙`
+- **zh-Hans** 简体中文: `钉在同一张地图上的两封相互矛盾的信`
+### `ws.preset.glass-ferry.label`
+
+- **en** (source, Claude's): Near-future transit · 2140s
+- **es** Español: `Transporte del futuro cercano · década de 2140`
+- **fr** Français: `Transports du futur proche · années 2140`
+- **de** Deutsch: `Verkehr der nahen Zukunft · 2140er`
+- **it** Italiano: `Trasporti del futuro prossimo · anni 2140`
+- **pt** Português: `Transportes do futuro próximo · década de 2140`
+- **nl** Nederlands: `Vervoer in de nabije toekomst · jaren 2140`
+- **pl** Polski: `Transport bliskiej przyszłości · lata 2140.`
+- **ru** Русский: `Транспорт ближайшего будущего · 2140-е`
+- **tr** Türkçe: `Yakın gelecekte ulaşım · 2140'lar`
+- **ar** العربية: `مواصلات المستقبل القريب · أربعينيات القرن الثاني والعشرين`
+- **hi** हिन्दी: `निकट भविष्य का सफ़र · 2140 का दशक`
+- **mr** मराठी: `नजीकच्या भविष्यातील प्रवास · 2140 चे दशक`
+- **ja** 日本語: `近未来の交通 · 2140年代`
+- **zh-Hans** 简体中文: `近未来交通 · 2140年代`
+### `ws.preset.glass-ferry.genre`
+
+- **en** (source, Claude's): speculative fiction
+- **es** Español: `ficción especulativa`
+- **fr** Français: `fiction spéculative`
+- **de** Deutsch: `spekulative Fiktion`
+- **it** Italiano: `narrativa speculativa`
+- **pt** Português: `ficção especulativa`
+- **nl** Nederlands: `speculatieve fictie`
+- **pl** Polski: `fikcja spekulatywna`
+- **ru** Русский: `спекулятивная проза`
+- **tr** Türkçe: `spekülatif kurgu`
+- **ar** العربية: `خيال تأملي`
+- **hi** हिन्दी: `काल्पनिक-अनुमानित कथा`
+- **mr** मराठी: `कल्पित विज्ञानकथा`
+- **ja** 日本語: `スペキュレイティブ・フィクション`
+- **zh-Hans** 简体中文: `推想小说`
+### `ws.preset.glass-ferry.premise`
+
+- **en** (source, Claude's): a coastal shuttle delayed past curfew
+- **es** Español: `un transbordador costero retrasado hasta después del toque de queda`
+- **fr** Français: `une navette côtière retardée au-delà du couvre-feu`
+- **de** Deutsch: `ein Küstenshuttle, das bis nach der Sperrstunde aufgehalten wird`
+- **it** Italiano: `una navetta costiera in ritardo oltre il coprifuoco`
+- **pt** Português: `um vaivém costeiro atrasado para lá do recolher obrigatório`
+- **nl** Nederlands: `een kustshuttle die tot na de avondklok vertraging heeft`
+- **pl** Polski: `przybrzeżny wahadłowiec opóźniony do czasu po godzinie policyjnej`
+- **ru** Русский: `береговой шаттл, задержанный до комендантского часа и после`
+- **tr** Türkçe: `sokağa çıkma yasağı saatini geçecek kadar gecikmiş bir kıyı mekiği`
+- **ar** العربية: `مكّوك ساحلي تأخر إلى ما بعد حظر التجول`
+- **hi** हिन्दी: `कर्फ़्यू के बाद तक देर से चलती एक तटीय शटल`
+- **mr** मराठी: `संचारबंदीनंतरपर्यंत रखडलेली एक किनारी शटल`
+- **ja** 日本語: `夜間外出禁止の時刻を過ぎても遅れている沿岸シャトル`
+- **zh-Hans** 简体中文: `一班延误到宵禁之后的沿海穿梭船`
+### `ws.preset.mountain-parish.label`
+
+- **en** (source, Claude's): Folk gothic · 1890s
+- **es** Español: `Gótico rural · década de 1890`
+- **fr** Français: `Gothique rural · années 1890`
+- **de** Deutsch: `Ländliche Schauerromantik · 1890er`
+- **it** Italiano: `Gotico rurale · anni 1890`
+- **pt** Português: `Gótico rural · década de 1890`
+- **nl** Nederlands: `Landelijke gotiek · jaren 1890`
+- **pl** Polski: `Wiejski gotyk · lata 90. XIX wieku`
+- **ru** Русский: `Деревенская готика · 1890-е`
+- **tr** Türkçe: `Kırsal gotik · 1890'lar`
+- **ar** العربية: `قوطية ريفية · تسعينيات القرن التاسع عشر`
+- **hi** हिन्दी: `ग्रामीण गॉथिक · 1890 का दशक`
+- **mr** मराठी: `ग्रामीण गॉथिक · 1890 चे दशक`
+- **ja** 日本語: `田園ゴシック · 1890年代`
+- **zh-Hans** 简体中文: `乡村哥特 · 1890年代`
+### `ws.preset.mountain-parish.genre`
+
+- **en** (source, Claude's): folk gothic
+- **es** Español: `gótico rural`
+- **fr** Français: `gothique rural`
+- **de** Deutsch: `ländliche Schauerromantik`
+- **it** Italiano: `gotico rurale`
+- **pt** Português: `gótico rural`
+- **nl** Nederlands: `landelijke gotiek`
+- **pl** Polski: `wiejski gotyk`
+- **ru** Русский: `деревенская готика`
+- **tr** Türkçe: `kırsal gotik`
+- **ar** العربية: `قوطية ريفية`
+- **hi** हिन्दी: `ग्रामीण गॉथिक`
+- **mr** मराठी: `ग्रामीण गॉथिक`
+- **ja** 日本語: `田園ゴシック`
+- **zh-Hans** 简体中文: `乡村哥特`
+### `ws.preset.mountain-parish.premise`
+
+- **en** (source, Claude's): a bell tower that rings before storms arrive
+- **es** Español: `un campanario que suena antes de que lleguen las tormentas`
+- **fr** Français: `un clocher qui sonne avant l’arrivée des tempêtes`
+- **de** Deutsch: `ein Glockenturm, der läutet, bevor die Stürme kommen`
+- **it** Italiano: `un campanile che suona prima che arrivino le tempeste`
+- **pt** Português: `um campanário que toca antes de chegarem as tempestades`
+- **nl** Nederlands: `een klokkentoren die luidt voordat de stormen komen`
+- **pl** Polski: `dzwonnica, która bije, zanim nadejdą burze`
+- **ru** Русский: `колокольня, которая звонит перед приходом бурь`
+- **tr** Türkçe: `fırtınalar gelmeden önce çalan bir çan kulesi`
+- **ar** العربية: `برج أجراس يدق قبل أن تصل العواصف`
+- **hi** हिन्दी: `तूफ़ान आने से पहले बजने वाली एक घंटाघर की घंटी`
+- **mr** मराठी: `वादळे येण्यापूर्वी वाजणारा एक घंटामनोरा`
+- **ja** 日本語: `嵐が来る前に鳴る鐘楼`
+- **zh-Hans** 简体中文: `一座在风暴来临前敲响的钟楼`
+### `ws.preset.next-book-sequel.label`
+
+- **en** (source, Claude's): Next book · Unresolved sequel
+- **es** Español: `Siguiente libro · continuación pendiente`
+- **fr** Français: `Livre suivant · suite à résoudre`
+- **de** Deutsch: `Nächstes Buch · offene Fortsetzung`
+- **it** Italiano: `Prossimo libro · seguito in sospeso`
+- **pt** Português: `Próximo livro · continuação em aberto`
+- **nl** Nederlands: `Volgend boek · onafgemaakt vervolg`
+- **pl** Polski: `Następna książka · nierozwiązana kontynuacja`
+- **ru** Русский: `Следующая книга · незавершённое продолжение`
+- **tr** Türkçe: `Sonraki kitap · çözülmemiş devam`
+- **ar** العربية: `الكتاب التالي · جزء ثانٍ لم يُحسم`
+- **hi** हिन्दी: `अगली किताब · अधूरी अगली कड़ी`
+- **mr** मराठी: `पुढचे पुस्तक · अपूर्ण पुढचा भाग`
+- **ja** 日本語: `次の本 · 未解決の続編`
+- **zh-Hans** 简体中文: `下一本书 · 悬而未决的续集`
+### `ws.preset.next-book-sequel.genre`
+
+- **en** (source, Claude's): historical mystery
+- **es** Español: `misterio histórico`
+- **fr** Français: `mystère historique`
+- **de** Deutsch: `historischer Krimi`
+- **it** Italiano: `giallo storico`
+- **pt** Português: `mistério histórico`
+- **nl** Nederlands: `historisch mysterie`
+- **pl** Polski: `kryminał historyczny`
+- **ru** Русский: `исторический детектив`
+- **tr** Türkçe: `tarihî polisiye`
+- **ar** العربية: `لغز تاريخي`
+- **hi** हिन्दी: `ऐतिहासिक रहस्य`
+- **mr** मराठी: `ऐतिहासिक रहस्य`
+- **ja** 日本語: `歴史ミステリー`
+- **zh-Hans** 简体中文: `历史悬疑`
+### `ws.preset.next-book-sequel.premise`
+
+- **en** (source, Claude's): the surviving witness from Book One receives an unsigned estate deed
+- **es** Español: `el testigo superviviente del primer libro recibe una escritura de propiedad sin firmar`
+- **fr** Français: `le témoin survivant du premier tome reçoit un acte de propriété non signé`
+- **de** Deutsch: `die überlebende Zeugin aus Band eins erhält eine unsignierte Besitzurkunde`
+- **it** Italiano: `il testimone sopravvissuto del primo libro riceve un atto di proprietà senza firma`
+- **pt** Português: `a testemunha sobrevivente do primeiro livro recebe uma escritura de propriedade sem assinatura`
+- **nl** Nederlands: `de overlevende getuige uit deel één krijgt een ongetekende eigendomsakte`
+- **pl** Polski: `ocalały świadek z pierwszego tomu dostaje niepodpisany akt własności`
+- **ru** Русский: `уцелевший свидетель из первой книги получает неподписанную дарственную на поместье`
+- **tr** Türkçe: `birinci kitaptan sağ kalan tanık imzasız bir mülk senedi alır`
+- **ar** العربية: `الشاهد الناجي من الكتاب الأول يتلقى صك ملكية بلا توقيع`
+- **hi** हिन्दी: `पहली किताब का बचा हुआ गवाह जागीर का एक बिना हस्ताक्षर का दस्तावेज़ पाता है`
+- **mr** मराठी: `पहिल्या पुस्तकातील वाचलेल्या साक्षीदाराला इस्टेटीचे सही नसलेले खत मिळते`
+- **ja** 日本語: `第一巻で生き残った証人が、署名のない地所の権利証書を受け取る`
+- **zh-Hans** 简体中文: `第一部中幸存的证人收到一份没有签名的地产契据`
+### `ws.preset.next-story-standalone.label`
+
+- **en** (source, Claude's): Next story · Fresh standalone
+- **es** Español: `Siguiente historia · independiente y nueva`
+- **fr** Français: `Histoire suivante · nouveau roman indépendant`
+- **de** Deutsch: `Nächste Geschichte · neu und eigenständig`
+- **it** Italiano: `Prossima storia · nuova e autonoma`
+- **pt** Português: `Próxima história · nova e independente`
+- **nl** Nederlands: `Volgend verhaal · nieuw en op zichzelf`
+- **pl** Polski: `Następna historia · nowa, osobna`
+- **ru** Русский: `Следующая история · новая и самостоятельная`
+- **tr** Türkçe: `Sonraki hikâye · yeni ve bağımsız`
+- **ar** العربية: `القصة التالية · جديدة ومستقلة`
+- **hi** हिन्दी: `अगली कहानी · नई और स्वतंत्र`
+- **mr** मराठी: `पुढची कथा · नवी आणि स्वतंत्र`
+- **ja** 日本語: `次の物語 · 新しい単独作品`
+- **zh-Hans** 简体中文: `下一个故事 · 全新的独立作品`
+### `ws.preset.next-story-standalone.genre`
+
+- **en** (source, Claude's): contemporary drama
+- **es** Español: `drama contemporáneo`
+- **fr** Français: `drame contemporain`
+- **de** Deutsch: `Gegenwartsdrama`
+- **it** Italiano: `dramma contemporaneo`
+- **pt** Português: `drama contemporâneo`
+- **nl** Nederlands: `hedendaags drama`
+- **pl** Polski: `dramat współczesny`
+- **ru** Русский: `современная драма`
+- **tr** Türkçe: `çağdaş dram`
+- **ar** العربية: `دراما معاصرة`
+- **hi** हिन्दी: `समकालीन नाटक`
+- **mr** मराठी: `समकालीन नाट्य`
+- **ja** 日本語: `現代ドラマ`
+- **zh-Hans** 简体中文: `当代剧情`
+### `ws.preset.next-story-standalone.premise`
+
+- **en** (source, Claude's): two estranged siblings inherit a failing coastal bookshop
+- **es** Español: `dos hermanos distanciados heredan una librería costera en apuros`
+- **fr** Français: `un frère et une sœur brouillés héritent d’une librairie côtière en difficulté`
+- **de** Deutsch: `zwei entfremdete Geschwister erben eine kriselnde Buchhandlung an der Küste`
+- **it** Italiano: `due fratelli che non si parlano ereditano una libreria costiera in difficoltà`
+- **pt** Português: `dois irmãos desavindos herdam uma livraria costeira em dificuldades`
+- **nl** Nederlands: `een vervreemde broer en zus erven een noodlijdende boekwinkel aan de kust`
+- **pl** Polski: `skłócone rodzeństwo dziedziczy podupadającą księgarnię nad morzem`
+- **ru** Русский: `двое поссорившихся брата и сестры наследуют прогорающий книжный магазин на побережье`
+- **tr** Türkçe: `küs iki kardeş batmakta olan bir sahil kitabevini miras alır`
+- **ar** العربية: `شقيقان متخاصمان يرثان مكتبة ساحلية متعثرة`
+- **hi** हिन्दी: `दो बिछड़े भाई-बहन तट पर एक डूबती किताबों की दुकान विरासत में पाते हैं`
+- **mr** मराठी: `दुरावलेल्या दोन भावंडांना किनाऱ्यावरचे डबघाईला आलेले पुस्तकांचे दुकान वारशाने मिळते`
+- **ja** 日本語: `疎遠だったきょうだいが、傾きかけた海辺の書店を相続する`
+- **zh-Hans** 简体中文: `一对疏远的兄妹继承了一家经营困难的海边书店`
