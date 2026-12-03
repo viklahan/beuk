@@ -556,7 +556,9 @@ test('HTTP bodies gain { code }: 409 manuscript conflict, 410 closed reading cop
     assert.match(gone.html, /<a href="\/help\/errors\/BEUK-H410">BEUK-H410<\/a>/);
     const h410 = c.errorByCode.get('BEUK-H410')!;
     for (const s of h410.says.filter((x) => x.code === 'GET /read/:token')) assert.ok(gone.html.includes(s.text) || s.text === 'The reading period for this copy has ended.', s.text);
-    assert.ok(read('src', 'shares', 'reader.ts').includes("'The reading period for this copy has ended.'"));
+    // The expired page's line, which the dictionary quotes: since 2026-12-03 its English lives in the reading copy's strings.
+    assert.equal((JSON.parse(read('src', 'i18n', 'site', 'reader.json')) as { strings: { en: Record<string, string> } }).strings.en['reader.gone.expired'], 'The reading period for this copy has ended.');
+    assert.ok(read('src', 'shares', 'reader.ts').includes("'reader.gone.expired'"));
   } finally {
     await server.close();
   }

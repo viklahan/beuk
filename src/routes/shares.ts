@@ -12,7 +12,9 @@ import {
   renderGonePage,
   renderNotFoundPage,
   renderReaderPage,
+  READER_FEATURES,
 } from '../shares/reader.js';
+import { pickLang } from '../i18n/server.js';
 
 /**
  * Beta-reader share links.
@@ -810,13 +812,15 @@ export function shareReaderRoutes(
 
   router.get('/:token', async (req, res, next) => {
     try {
+      // The pages' words follow the reader's language (src/i18n/site/reader.json); the copy keeps the book's.
+      const { lang } = pickLang(req, res, READER_FEATURES, { secure: !!opts.cookieSecure });
       const t = await resolveToken(req.params.token);
-      if (!t) return sendPage(res, 404, (n) => renderNotFoundPage(n));
+      if (!t) return sendPage(res, 404, (n) => renderNotFoundPage(n, lang));
       const { share, recipient } = t;
       const at = now();
       const st = statusOf(t, at);
       // The same calm page as the open link: it never names the reader.
-      if (st !== 'active') return sendPage(res, 410, (n) => renderGonePage(n, st));
+      if (st !== 'active') return sendPage(res, 410, (n) => renderGonePage(n, st, lang));
       const c = Number.parseInt(String(req.query.c ?? '0'), 10);
       if (recipient) {
         // A named open is not an anonymous reader: no cookie, no
@@ -840,6 +844,7 @@ export function shareReaderRoutes(
             allowComments: share.allow_comments,
             readerNameRequired: share.reader_name_required,
             recipient: { name: recipient.name, createdAt },
+            lang,
           }),
         );
       }
@@ -867,6 +872,7 @@ export function shareReaderRoutes(
           chapter: Number.isFinite(c) ? c : 0,
           allowComments: share.allow_comments,
           readerNameRequired: share.reader_name_required,
+          lang,
         }),
       );
     } catch (err) {
