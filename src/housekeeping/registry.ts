@@ -1903,7 +1903,7 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
   },
   {
     id: 'sample.roundtrip.word',
-    title: 'The sample exported to Word and imported back comes back whole: every Part, chapter and footnote, nothing extra',
+    title: 'The sample exported to Word and imported back comes back whole: every Part, chapter and footnote, nothing extra, and its title, subtitle and author',
     kind: 'client-only',
     reason: 'The Word export and import both run in the studio page. The print round trip runs in tools/roundtrip.',
   },

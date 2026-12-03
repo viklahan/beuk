@@ -41926,7 +41926,10 @@
         const taken = run.slice(0, end + 1), gone = new Set(taken.map((r) => r.at));
         let subtitle = "", author = "", publisher = "";
         if (!subL) {
-          const ti = taken.findIndex((r) => r.kind === "title");
+          let ti = taken.findIndex((r) => r.kind === "title");
+          /* BEUK:wordtitle — a half title ahead of the title page says the title twice running (Beuk's own Word export
+             does, in the book's order): the subtitle is the line after the last of them */
+          for (let k = ti + 1; ti >= 0 && k < taken.length; k++) { if (taken[k].orn) continue; if (taken[k].kind !== "title") break; ti = k; }
           const next = taken.slice(ti >= 0 ? ti + 1 : (flags.under ? 0 : taken.length)).filter((r) => !r.orn)[0];
           if (next && !next.kind && imTitleShape(next.t, 16) && imTitleCased(next.t)) subtitle = next.t;
         }
@@ -59200,8 +59203,7 @@
           "</w:numbering>";
       }
       function composeDocxDocumentStart(input) {
-        const docxPara = input.docxPara, inBook = input.inBook;
-        const m = input.meta;
+        const inBook = input.inBook;
         const parts = [];
         /* (the columns flag, docxHadColumns, is the page's: its docxDocumentStart clears it before it calls this) */
         /* BEUK:wordparas — the book's paragraph look (docxParaLook). In an indented book every Normal line that is not
@@ -59213,16 +59215,26 @@
         /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
         const sp = docxBookSpacing();
         const wordOf = (s) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
+        const d = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
+        /* BEUK:wordtitle — the title page is written where the book has it (composeDocxDocumentSection); a book without
+           one in its pages still opens with it, as every Word export always has */
+        if (!d.sections.some((s) => s.type === "titlepage")) composeDocxTitlePage(d, input);
+        return d;
+      }
+      function composeDocxTitlePage(d, input) {
+        const docxPara = input.docxPara, m = input.meta, parts = d.parts, ap = d.ap;
+        if (!d.firstSection) parts.push(input.docxPageBreak());
+        d.firstSection = false;
         parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
         if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
         if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
         if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
-        return { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
       }
       function composeDocxDocumentSection(d, s, input) {
         const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
         const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
-        if (s.type === "cover" || s.type === "titlepage") return;
+        if (s.type === "cover") return;
+        if (s.type === "titlepage") { composeDocxTitlePage(d, input); return; } /* BEUK:wordtitle — in the book's order, a page of its own */
         const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
         collectDocxNotesFrom(shown).forEach((nt) => notes.push({ label: sectionLabel(s), n: nt.n, text: nt.text }));
         if (!d.firstSection) parts.push(docxPageBreak());
@@ -85290,16 +85302,18 @@
       }
       if (typeof window !== "undefined") window.beukSampleRoundTrip = { shape: sampleRtShape, diff: sampleRtDiff };
       SELF_CHECKS_ASYNC.push(
-        { id: "sample.roundtrip.word", feature: "sample", name: "The sample, out to Word and back: Beuk's own Word export of The Lantern Coast, read by Beuk's Word import, comes back with every Part, chapter, prologue and epilogue in order, each with its type, title and footnotes and within 2% of its words, and with no contents line, frontispiece or sub-heading turned into a section of its own",
+        { id: "sample.roundtrip.word", feature: "sample", name: "The sample, out to Word and back: Beuk's own Word export of The Lantern Coast, read by Beuk's Word import, comes back with every Part, chapter, prologue and epilogue in order, each with its type, title and footnotes and within 2% of its words, and with no contents line, frontispiece or sub-heading turned into a section of its own; the title, subtitle and author come back too (BEUK:wordtitle: the half title, then the title page, each on a page of its own)",
           async run() {
             if (!window.JSZip || !window.mammoth) return scVerdict(false, "JSZip or Mammoth.js is not loaded");
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
             const keepLoaded = sampleState.loaded, keepJson = sampleState.loadedJson;
             const keepDirty = cloudDirty, keepEdited = cloud.sessionEdited, keepBefore = cloud.editedBeforeSignIn;
-            let want = [], conv = null;
+            let want = [], conv = null, wantMeta = "";
+            const metaOf = () => JSON.stringify({ title: state.meta.title || "", subtitle: state.meta.subtitle || "", author: state.meta.author || "" });
             try {
               applyBookDoc(buildSampleBook());
               want = sampleRtShape(state.sections);
+              wantMeta = metaOf();
               const buf = await (await buildDocxBlob()).arrayBuffer();
               const scan = await irScanDocxXml(buf), identity = await readDocxCoreIdentity(buf);
               const res = await mammoth.convertToHtml({ arrayBuffer: buf }, IR_MAMMOTH_OPTS);
@@ -85313,7 +85327,8 @@
               importDocxConverted("the-lantern-coast.docx", conv.html, conv.messages, conv.scan, conv.identity, null);
               const got = sampleRtShape(state.sections);
               const bad = sampleRtDiff(want, got);
-              return scVerdict(bad.length === 0, (bad.length ? bad.length + " difference(s): " + bad.join("; ") : "all " + want.length + " body sections came back whole") + " — sent " + want.length + ", got " + got.length);
+              if (metaOf() !== wantMeta) bad.push("the title page came back as " + metaOf() + ", sent " + wantMeta); /* BEUK:wordtitle */
+              return scVerdict(bad.length === 0, (bad.length ? bad.length + " difference(s): " + bad.join("; ") : "all " + want.length + " body sections came back whole, and the title, subtitle and author") + " — sent " + want.length + ", got " + got.length);
             });
           } }
       );

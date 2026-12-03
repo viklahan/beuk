@@ -140,8 +140,7 @@ export function composeDocxNumberingXml(input: DocxNumberingInput): string {
 /** The Word document's first step (BEUK:taskbusy: start, one section at a time, end): the title lines, and the
  *  state the other two steps carry on. Was docxDocumentStart's body. */
 export function composeDocxDocumentStart(input: DocxDocumentInput): DocxDocument {
-  const docxPara = input.docxPara, inBook = input.inBook;
-  const m = input.meta;
+  const inBook = input.inBook;
   const parts: string[] = [];
   /* (the columns flag, docxHadColumns, is the page's: its docxDocumentStart clears it before it calls this) */
   /* BEUK:wordparas — the book's paragraph look (docxParaLook). In an indented book every Normal line that is not
@@ -153,18 +152,32 @@ export function composeDocxDocumentStart(input: DocxDocumentInput): DocxDocument
   /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
   const sp = docxBookSpacing();
   const wordOf = (s: DocxSection) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
+  const d: DocxDocument = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
+  /* BEUK:wordtitle — the title page is written where the book has it (composeDocxDocumentSection); a book without
+     one in its pages still opens with it, as every Word export always has */
+  if (!d.sections.some((s) => s.type === "titlepage")) composeDocxTitlePage(d, input);
+  return d;
+}
+/** The Word document's title page (BEUK:wordtitle, V 2026-12-03: "yes, fix the title page bug"): the book's title,
+ *  subtitle, author and publisher, on a page of their own. It was written first, ahead of every section, and the
+ *  section after it took no page break, so the title page shared page 1 with the half title (after it, the reverse
+ *  of the book's order) or with whatever came first: a dedication, a preface, the first chapter. */
+export function composeDocxTitlePage(d: DocxDocument, input: DocxDocumentInput): void {
+  const docxPara = input.docxPara, m = input.meta, parts = d.parts, ap = d.ap;
+  if (!d.firstSection) parts.push(input.docxPageBreak());
+  d.firstSection = false;
   parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
   if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
   if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
   if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
-  return { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
 }
 /** One section of the Word document: its heading, its matter or its text, its notes collected for the end. Was
  *  docxDocumentSection's body. */
 export function composeDocxDocumentSection(d: DocxDocument, s: DocxSection, input: DocxDocumentInput): void {
   const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
   const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
-  if (s.type === "cover" || s.type === "titlepage") return;
+  if (s.type === "cover") return;
+  if (s.type === "titlepage") { composeDocxTitlePage(d, input); return; } /* BEUK:wordtitle — in the book's order, a page of its own */
   const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
   collectDocxNotesFrom(shown).forEach((nt) => notes.push({ label: sectionLabel(s), n: nt.n, text: nt.text }));
   if (!d.firstSection) parts.push(docxPageBreak());
