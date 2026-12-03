@@ -21,7 +21,8 @@ wrote and stops on any difference. Only markup changes:
     site's shell, faces and stamp take their place);
   - the markup variants the posts have been written in become one set (BLOCK_CLASSES, SOURCE_SPANS);
     in the "sheet" posts (<article class="sheet">, the article in its div.essay) the ornaments become
-    section breaks, the pull quote the blog's own, and the stamp with its caption stays behind;
+    section breaks, the pull quote the blog's own; the stamp's picture stays behind (the blog shows its
+    own) and its caption goes to the front matter as stampCaption, shown under the blog's stamp;
   - a link to another post's claude.ai artifact becomes that post's /blog address, mapped from the
     artifact address each post's fact-check.md records (its first lines); an artifact link without a
     record stops the run, as does any claude.ai link;
@@ -319,11 +320,17 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
     stand = find(root, lambda n: n.classes() & {"standfirst", "stand"})
     meta = find(root, lambda n: "meta" in n.classes() and n.tag in ("p", "div"))
     article = find(root, lambda n: n.tag == "article")
-    # "How this was made": its own <p class="made">, or, in posts without one, the stamp's only line
-    # (where a post has both, the stamp's line is its caption, "Bound and checked at Beuk Studio Press.",
-    # chrome like the masthead's name)
-    made = find(root, lambda n: n.tag == "p" and "made" in n.classes()) or \
-        find(root, lambda n: n.tag == "p" and n.parent is not None and "seal" in n.parent.classes())
+    # "How this was made": its own <p class="made">, or, in posts without one, the stamp's only line.
+    # Where a post has both, the stamp's line is its caption ("Bound and checked at Beuk Studio Press.");
+    # the sheet posts caption their stamp in a figcaption. The caption is served under the blog's stamp
+    # (V, 2026-12-03).
+    own_made = find(root, lambda n: n.tag == "p" and "made" in n.classes())
+    seal_line = find(root, lambda n: n.tag == "p" and n.parent is not None and "seal" in n.parent.classes())
+    made = own_made or seal_line
+    caption = (seal_line if own_made is not None else None) or \
+        find(root, lambda n: n.tag == "figcaption" and n.parent is not None and "stamp" in n.parent.classes())
+    if caption is not None and any(isinstance(c, Node) for c in caption.children):
+        raise ValueError(f"{folder.name}: the stamp's caption holds markup; the blog keeps it as plain text")
     sources = find(root, lambda n: "sources" in n.classes())
     for what, n in (("h1", h1), ("standfirst", stand), ("meta line", meta), ("article", article),
                     ("'How this was made' line", made), ("sources", sources)):
@@ -334,6 +341,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
             raise ValueError(f"{folder.name}: <{n.tag}> holds markup; the blog keeps the title and standfirst as plain text")
 
     title, standfirst, made_text = one_line(text(h1)), one_line(text(stand)), one_line(text(made))
+    caption_text = one_line(text(caption)) if caption is not None else ""
     parts = [one_line(p) for p in text(meta).replace("·", "\n·\n").split("\n·\n")]
     if len(parts) != 4 or parts[0] != "The Beuk Blog":
         raise ValueError(f"{folder.name}: the meta line reads {text(meta)!r}, not 'The Beuk Blog · category · date · N min read'")
@@ -356,7 +364,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
 
     # the article: everything in <article> but the seal and the sources (one post keeps them inside);
     # in the sheet posts <article> is the whole page and the article is its div.essay. The stamp is
-    # chrome wherever it stands (the blog shows its own), its caption with it.
+    # chrome wherever it stands (the blog shows its own); its caption is the front matter's stampCaption.
     essay = find(article, lambda n: n.tag == "div" and "essay" in n.classes())
     body_nodes = [c for c in (essay or article).children
                   if not (isinstance(c, Node) and (c.classes() & {"seal", "sources", "stamp"}))]
@@ -364,7 +372,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
         if isinstance(c, Node) and "stamp" in c.classes():
             if c.tag != "figure" or [k.tag for k in c.children if isinstance(k, Node)] != ["img", "figcaption"]:
                 raise ValueError(f"{folder.name}: a stamp that is more than a picture and its caption")
-            imp.note(f"figure.stamp ({one_line(text(c))!r})")
+            imp.note("figure.stamp (its caption is served as stampCaption)")
     body = []
     for c in body_nodes:
         body.extend(imp.convert(c))
@@ -396,8 +404,8 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
         refs(n)
 
     # word for word: what was read against what is written
-    read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(sources, True)]))
-    wrote = words(" ".join([title, standfirst, meta_line(category, date, minutes), "".join(out_text(c) for c in body), made_text, out_text(srcs)]))
+    read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(sources, True)]))
+    wrote = words(" ".join([title, standfirst, meta_line(category, date, minutes), "".join(out_text(c) for c in body), made_text, caption_text, out_text(srcs)]))
     if read != wrote:
         i = next((k for k, (a, b) in enumerate(zip(read, wrote)) if a != b), min(len(read), len(wrote)))
         raise ValueError(f"{folder.name}: the words differ at word {i}: read {read[max(0, i - 6):i + 6]}, wrote {wrote[max(0, i - 6):i + 6]}")
@@ -421,6 +429,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
         f"standfirst: {standfirst}",
         f"readMinutes: {minutes}",
         f"made: {made_text}",
+        *([f"stampCaption: {caption_text}"] if caption_text else []),
         "thumbnail: thumb.jpg",
         f"thumbnailWidth: {w}",
         f"thumbnailHeight: {h}",

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, loadBlogContent, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { longDate } from '../src/blog/render.js';
+import { longDate, quotesPrices } from '../src/blog/render.js';
 import { createTestDb, startTestServer } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -56,6 +56,26 @@ test('blog content: the eleven articles, newest first, whole', () => {
     assert.ok(!p.body.includes('Beukbinders Guild'), `${slug}: the stamp's caption stayed behind`);
     assert.ok(!/data-label|class="(?:orn|tbl|plain|lead|first)"/.test(p.body), `${slug}: the sheet's own classes stayed behind`);
   }
+  // The stamp's caption, where the article wrote one, is kept (V, 2026-12-03: shown under the stamp).
+  const captions = Object.fromEntries(blog.posts.map((p) => [p.slug, p.stampCaption]));
+  assert.deepEqual(captions, {
+    'best-llm-skills-writing': 'Bound and checked at Beuk Studio Press.', 'epub-happy-hour': null, 'arc-team': null,
+    'word-copy-paste': 'Bound and checked at Beuk Studio Press.', 'epub-pdf-mobi': 'Bound and checked at Beuk Studio Press.',
+    'too-late-after-45': 'Beukbinders Guild, first class.', 'free-vs-paid-tools': 'Bound and checked at Beuk Studio Press.',
+    'what-beta-readers-look-for': 'Beukbinders Guild, first class.', 'cost-to-self-publish': 'Beukbinders Guild, first class.',
+    'pre-launch-checklist': 'Bound and checked at Beuk Studio Press.', 'traditional-vs-indie': 'Beukbinders Guild, first class.',
+  });
+});
+
+test('blog: an article that quotes a price says prices are as of the time of writing', () => {
+  for (const yes of ['<p>one for $125 or ten for $295</p>', '<p>£93 for one</p>', '<p>€ 5 a month</p>', '<p>2.0–2.7¢ a word</p>', '<p>a one-off $20.</p>'])
+    assert.ok(quotesPrices(yes), yes);
+  // A sum in millions is not a price: a scheme's losses, a law's turnover threshold.
+  for (const no of ['<p>almost $44 million in losses</p>', '<p>no more than €2 million.</p>', '<p>a $1.5 million settlement</p>', '<p>5,000 copies</p>', '<p>Price it in USD</p>'])
+    assert.ok(!quotesPrices(no), no);
+  const blog = loadBlogContent('en');
+  const noted = blog.posts.filter((p) => quotesPrices(p.body.slice(0, p.body.indexOf('<section class="sources">')))).map((p) => p.slug);
+  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'too-late-after-45', 'free-vs-paid-tools', 'cost-to-self-publish', 'pre-launch-checklist', 'traditional-vs-indie']);
 });
 
 test('blog content: the check names what an article must not hold', () => {
@@ -114,6 +134,16 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.match(page.html, /<a class="newer" href="\/blog\/epub-happy-hour"><span>Newer<\/span>/);
     assert.ok(!/<script|\sstyle="/.test(page.html), 'no script and no inline style');
     assert.match((await getPage(s.base, '/blog/free-vs-paid-tools')).html, /<figure class="post-pic tall">/);
+    // arc-team quotes prices and has no stamp caption; cost-to-self-publish has both; beta-readers has a caption, no prices.
+    const NOTE = '<p class="post-note">Prices are approximate as of the time of writing and are subject to change.</p>';
+    assert.match(page.html, /min read<\/p>\s*<p class="post-note">Prices are approximate as of the time of writing and are subject to change\.<\/p>\s*<\/header>/);
+    assert.ok(!page.html.includes('<figure class="post-stamp">'), 'no caption, no figure: the stamp alone');
+    const cost = (await getPage(s.base, '/blog/cost-to-self-publish')).html;
+    assert.ok(cost.includes(NOTE));
+    assert.match(cost, /<figure class="post-stamp"><img src="\/site\/blog-stamp\.webp" width="150" height="180" alt="Beukbinders postage stamp seal" \/><figcaption>Beukbinders Guild, first class\.<\/figcaption><\/figure>/);
+    const beta = (await getPage(s.base, '/blog/what-beta-readers-look-for')).html;
+    assert.ok(!beta.includes('post-note'), 'no prices, no note');
+    assert.match(beta, /<figcaption>Beukbinders Guild, first class\.<\/figcaption>/);
 
     const pic = await fetch(`${s.base}/blog/arc-team/thumb.jpg`);
     assert.equal(pic.status, 200);

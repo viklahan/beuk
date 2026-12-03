@@ -15,7 +15,8 @@ import { repoRoot } from '../warmth/pages.js';
  * tools/blog/import_post.py, which keeps every word and changes only markup
  * (it says how, and proves the words match). post.html is front matter —
  * title, category, date, standfirst, readMinutes, made (the "How this was
- * made" line), thumbnail + thumbnailWidth + thumbnailHeight, importedFrom —
+ * made" line), thumbnail + thumbnailWidth + thumbnailHeight, importedFrom,
+ * and stampCaption where the article captions its stamp (V, 2026-12-03: shown) —
  * then the article as an HTML fragment, its Sources last. The fragment holds
  * only what BODY_TAGS and BODY_CLASSES allow; checkBlogContent says
  * otherwise, and tests/blog.test.ts holds every post to it.
@@ -32,6 +33,8 @@ export interface BlogPost {
   standfirst: string;
   readMinutes: number;
   made: string;
+  /** The stamp's caption as the article wrote it ("Beukbinders Guild, first class."), or null: none. */
+  stampCaption: string | null;
   thumbnail: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
@@ -84,6 +87,7 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     standfirst: need(meta, 'standfirst', file),
     readMinutes: num(meta, 'readMinutes', file),
     made: need(meta, 'made', file),
+    stampCaption: typeof meta.stampCaption === 'string' && meta.stampCaption.trim() ? meta.stampCaption.trim() : null,
     thumbnail,
     thumbnailWidth: num(meta, 'thumbnailWidth', file),
     thumbnailHeight: num(meta, 'thumbnailHeight', file),

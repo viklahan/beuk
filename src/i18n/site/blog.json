@@ -15,11 +15,13 @@
       "blog.newer": "Newer",
       "blog.moreAria": "More articles",
       "blog.stampAlt": "Beukbinders postage stamp seal",
+      "blog.pricesNote": "Prices are approximate as of the time of writing and are subject to change.",
       "blog.footline": "The Beuk Blog is free to read. Every article lists the sources its facts were checked against."
     }
   },
   "notes": {
     "blog.minRead": "Reading time on an article's meta line and on its tile, as in \"7 min read\".",
-    "blog.stampAlt": "The articles' own description of the stamp picture beside \"How this was made\"."
+    "blog.stampAlt": "The articles' own description of the stamp picture beside \"How this was made\".",
+    "blog.pricesNote": "Under the date line of an article that quotes prices or fees (V, 2026-12-03)."
   }
 }
