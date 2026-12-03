@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-02 — The characters you can't type, and room between the lines
+
+- **The Em dash tool has a small ▾ beside it now:** it opens a palette of the characters a keyboard won't give you. Dashes and spaces (en dash, em dash, ellipsis, and the no-break, narrow no-break, thin and hair spaces, each shown as a labelled box since a space can't be seen), marks (§ ¶ † ‡ • ⁂ ° × ± © ® ™ № ′ ″), quotes (“ ” ‘ ’ « » ‹ › „ ‚) and 24 accented letters, with a Capitals switch. Hover any of them for its name. The Em dash button itself works exactly as before.
+- A character goes in where your cursor is, or over what you selected, just as if you had typed it: inside italic it is italic, and one Undo takes it back out. The palette remembers the last eight you used on this device and shows them first. It works from the keyboard too: the down arrow opens it, the arrows move, Enter inserts, Escape closes.
+- Beuk inserts exactly the character you pick. Auto-Format leaves your quotes as you chose them, with one exception it already had: in German, Czech, Bulgarian, Serbian, Russian, Ukrainian and Japanese books it turns a ’ between two letters into that language's own closing quote. It also trims a space from the very start or end of a paragraph.
+- **A new Spacing button after Find spaces out the lines on your desk:** Standard, 1.5 lines or Double (or press Ctrl+Shift+2, Cmd+Shift+2 on a Mac). It changes only how the desk shows your text on this device. Your book, its preview, its page count and every export stay exactly as they were.
+- The new words are in English and drafted in the fourteen other interface languages, waiting to be signed off.
+
 ## 2026-12-02 — What the Workshop puts in, the Workshop can take out
 
 - **A document or an illustration brief you inserted from the Workshop can be removed from the Workshop:** its saved card now says "Remove from “Prologue”" (one button for each chapter it went into). It asks first and shows exactly the block that will come out; nothing else in the chapter changes, and Undo puts it back.
