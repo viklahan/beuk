@@ -1,0 +1,25 @@
+{
+  "feature": "blog",
+  "strings": {
+    "en": {
+      "blog.name": "The Beuk Blog",
+      "blog.indexTitle": "The Beuk Blog — articles for writers who publish their own books",
+      "blog.indexDeck": "Articles for writers who publish their own books: formats, files, launches and tools, each with the sources it was checked against.",
+      "blog.indexAria": "Every article, newest first",
+      "blog.newest": "Newest",
+      "blog.minRead": "{n} min read",
+      "blog.skip": "Skip to the article",
+      "blog.skipIndex": "Skip to the articles",
+      "blog.all": "All articles",
+      "blog.older": "Older",
+      "blog.newer": "Newer",
+      "blog.moreAria": "More articles",
+      "blog.stampAlt": "Beukbinders postage stamp seal",
+      "blog.footline": "The Beuk Blog is free to read. Every article lists the sources its facts were checked against."
+    }
+  },
+  "notes": {
+    "blog.minRead": "Reading time on an article's meta line and on its tile, as in \"7 min read\".",
+    "blog.stampAlt": "The articles' own description of the stamp picture beside \"How this was made\"."
+  }
+}
