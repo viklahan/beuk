@@ -2,7 +2,7 @@
  "bookbinders-letter": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "74324b8e0d044d490dfc5b6096881b72b10d5204128f76e4b57ae0156e778efe",
+  "docx/word/document.xml": "0aa6feea066492f03850f35050f9166705e7733832e660c08a8b9217df940fd3",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "c4482aae546dc7940a8f54d8d71f1d7e6ca92f22fef1380694b58ac21f7cfad2",
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
@@ -15,7 +15,7 @@
  "dartagnan-01-three-musketeers": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "cde93eabdb74c1a541b7c9adfa34241160782be7aefb1dadf64c4a7c8b52811b",
+  "docx/word/document.xml": "4af56371676d491ad29fcf5804b19b2a40dda5da88d3af40504b1b9fb246f88e",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "0dd80af7c3396e48b3ac00e6e6f3eb9908fc010d9ac73db2dcc80aa077830416",
   "docx/word/_rels/document.xml.rels": "aeab40f228dd99aca78dee974ce5936f32c944fa82ef746c29ff4726de407b75",
@@ -28,7 +28,7 @@
  "four-kitchens-book-one": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "aecab754e350492280358ef2665296b6e5cdd8669f5e0947675940b945386d21",
+  "docx/word/document.xml": "3312ae947c9d663df58245402045650858a2d4e3d4d1b7a34a81c3b62cbef02c",
   "docx/word/numbering.xml": "895677620854cc46f36e4f198486bd386776cbb2d293690a8a61061033856f63",
   "docx/word/styles.xml": "99afeec114b331864724f03bf2b9fc38598c09efd2787487dfc1ab08d1d4a067",
   "docx/word/_rels/document.xml.rels": "ff46d4403e3fc889ebeac840b2c7871c1a1a597d16f196e45d502b58b8a444a9",
@@ -41,7 +41,7 @@
  "lantern-coast-book-one": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "f03b0e1cad7a379c967509e7cead6b9635c675ec42f99af46b3fe0d9b5ac50f6",
+  "docx/word/document.xml": "743af9b278effcdff068f5bb36e8714aa0961908bca982e1fbacf9dc5810da3e",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "0dd80af7c3396e48b3ac00e6e6f3eb9908fc010d9ac73db2dcc80aa077830416",
   "docx/word/_rels/document.xml.rels": "00b59fc30d3900d66f26c2305e79237c82bcadf4f37672eece14ffae51bbda3e",
@@ -54,7 +54,7 @@
  "lantern-coast-print": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "d5e2692d58bb7bd20bc9ddbdcab7fdedaf7c8e39bc411bb9cfbe776c3235baca",
+  "docx/word/document.xml": "4f8b15919654ff5d9d34cb0650b0339b45647e9768c96f239fc0fe3d151e1f6d",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "0dd80af7c3396e48b3ac00e6e6f3eb9908fc010d9ac73db2dcc80aa077830416",
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
@@ -67,7 +67,7 @@
  "lunas-beach-standalone": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "990ed21e791910ec1e93e38d693d65867ea847c614136f579faeba0ffe12d6fc",
+  "docx/word/document.xml": "2bc4cf8254e537baf2d85b0354c77a3b57bafddb965d805aaa0d873b151a9b88",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "2afbcf6e7eb4ebfdc6660be10bfd3ee3884c8e5775e5f676eda37effc6f2b69b",
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
@@ -80,7 +80,7 @@
  "oz-14-glinda": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "2ba5656f769cdc51ba9995538b415ae5b5cf86c7d0fbf7f54a7fd96f537eca95",
+  "docx/word/document.xml": "a7ebe216cc7d214d12cccc736c0d9be96ef2dd2d49dfdc4f9e9768eb418ed1c0",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "0dd80af7c3396e48b3ac00e6e6f3eb9908fc010d9ac73db2dcc80aa077830416",
   "docx/word/_rels/document.xml.rels": "feeb4e2d934ee634a57e22ce7b85fada0ac358d3caf71126b3543810e8559cca",
@@ -93,7 +93,7 @@
  "reads-you": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "d272a4b5d6c6fdcc0995c52cc2bcbf3b7a09d789e825f47fffe1f96ab88081ab",
+  "docx/word/document.xml": "47f32e504fad82905555cce7de5d7939203a2d2ef0c6126e1045ba9b79b12860",
   "docx/word/numbering.xml": "e546e68930fccf311fc4e844961fd0ffdf91c4fc95556c596eea6b43b9f72115",
   "docx/word/styles.xml": "9cefa9010cf4adea9f847c132d78e2dd3ff613fecfc91e73a8ffb8b696d6e382",
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
@@ -106,7 +106,7 @@
  "salt-road-book-one": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "bc3cdeb8ea833bb2e35ff355c44d775314fb1feb4834b8d921cb7c866336e807",
+  "docx/word/document.xml": "1856ba5e4fb6d0162c3314cc5abea1eeb4f12d040e6cbaa2b79a912974e4649c",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "2bd181ace34ceb0e280f6cba981abcb4433afa612ac1f461af4d5fdfac9728ed",
   "docx/word/_rels/document.xml.rels": "ba9810677cb9db1dd594990cb6b41747a001cb07f64e33ff8ab8c307d0041b59",
@@ -119,7 +119,7 @@
  "salt-road-standalone": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "6cc5a6ca80be9877e7ac3eb0d573981840110bb147d0ad621f53e1b60367da23",
+  "docx/word/document.xml": "c6054b7bb685f58d57826c71a50b749881596ef81735acaaace43aa001a38af2",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "2bd181ace34ceb0e280f6cba981abcb4433afa612ac1f461af4d5fdfac9728ed",
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
@@ -132,7 +132,7 @@
  "valois-02-chicot": {
   "docx/[Content_Types].xml": "722e533282519e151ca2717cd9f138cdb2f05ec627cf1d72b165ce6b57c6c934",
   "docx/_rels/.rels": "d6f21829c0081670bdb417d3e3f644b81134a121e074fb153c7686faaa8b167b",
-  "docx/word/document.xml": "419d361ee948b375f952f6f111d6691990d788031d7567069ad03f60205938c5",
+  "docx/word/document.xml": "1760c01e96b26aaad4648fae052d1bdee89793000728050ab84f898f2bbba0fe",
   "docx/word/numbering.xml": "8593c8b8958c370ef4e7bdc6f10e6d80e9dd5d6421a6f49214ed8ed23bc3b0f2",
   "docx/word/styles.xml": "0dd80af7c3396e48b3ac00e6e6f3eb9908fc010d9ac73db2dcc80aa077830416",
   "docx/word/_rels/document.xml.rels": "2c1127972872f682dea6a2842a8c02bd1f40b5a95b965b310e876427fae02f02",
