@@ -77,9 +77,8 @@ input, select, textarea { font-family: inherit; color: var(--ink); }
 
 /* ---------- Brand lockup ---------- */
 .brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
-.brand .brand-mark { width: 26px; height: 31px; display: block; color: var(--ink); flex: 0 0 auto; }
+.brand .brand-mark { width: 24px; height: 31px; display: block; color: var(--ink); flex: 0 0 auto; }
 .brand-mark .bm-band { fill: var(--gold); }
-.brand-mark .bm-eye { fill: var(--panel); }
 .brand-txt { line-height: 1.05; }
 .brand-name { font-family: "EB Garamond", Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
 .brand-sub { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-block-start: 1px; }
