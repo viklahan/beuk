@@ -14,11 +14,14 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
   return { status: res.status, html: await res.text(), headers: res.headers };
 }
 
+// Two articles on one day go in the order of their addresses.
 const SLUGS_NEWEST_FIRST = [
-  'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste', 'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist',
+  'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
+  'epub-pdf-mobi', 'too-late-after-45', 'free-vs-paid-tools', 'what-beta-readers-look-for',
+  'cost-to-self-publish', 'pre-launch-checklist', 'traditional-vs-indie',
 ];
 
-test('blog content: the seven articles, newest first, whole', () => {
+test('blog content: the eleven articles, newest first, whole', () => {
   const blog = loadBlogContent('en');
   assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
   assert.deepEqual(checkBlogContent(blog), []);
@@ -41,6 +44,18 @@ test('blog content: the seven articles, newest first, whole', () => {
   const tall = blog.posts.filter((p) => p.thumbnailHeight > p.thumbnailWidth).map((p) => p.slug);
   assert.deepEqual(tall, ['free-vs-paid-tools']);
   assert.equal(longDate('2026-11-24'), '24 November 2026');
+  // The four written as a "sheet" (V, 2026-12-03): served on their pages' dates, not their folders';
+  // the pull quote is the blog's own, the ornaments are section breaks, the stamp and its caption stayed behind.
+  const sheet = blog.bySlug.get('cost-to-self-publish')!;
+  assert.equal(sheet.date, '2026-11-24');
+  assert.equal(blog.bySlug.get('traditional-vs-indie')!.date, '2026-11-23');
+  assert.match(sheet.body, /<aside class="pull">\n<p>Editing and the cover are paid once/);
+  assert.match(sheet.body, /^<p class="lede">Ask how much it costs/);
+  for (const slug of ['traditional-vs-indie', 'cost-to-self-publish', 'what-beta-readers-look-for', 'too-late-after-45']) {
+    const p = blog.bySlug.get(slug)!;
+    assert.ok(!p.body.includes('Beukbinders Guild'), `${slug}: the stamp's caption stayed behind`);
+    assert.ok(!/data-label|class="(?:orn|tbl|plain|lead|first)"/.test(p.body), `${slug}: the sheet's own classes stayed behind`);
+  }
 });
 
 test('blog content: the check names what an article must not hold', () => {
@@ -79,7 +94,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
     assert.deepEqual(order, SLUGS_NEWEST_FIRST);
     assert.match(index.html, /<li class="tile newest">\s*<a href="\/blog\/best-llm-skills-writing">/);
-    assert.equal((index.html.match(/class="t-pic"/g) ?? []).length, 7);
+    assert.equal((index.html.match(/class="t-pic"/g) ?? []).length, SLUGS_NEWEST_FIRST.length);
 
     const p = blog.bySlug.get('arc-team')!;
     const page = await getPage(s.base, '/blog/arc-team');
