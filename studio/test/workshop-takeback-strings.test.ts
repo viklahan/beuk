@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
-import { docSection } from './signoff-doc';
+import { docSection, expectBlanketSignoff, expectHeaderSignedOff } from './signoff-doc';
 
 /* The Workshop's way back (src/i18n/strings/wsremove.json -> client/index.html BEUK:wsremove, and BEUK:ui-hi-mr): the
    saved card's "Remove from…" and "Restore previous…", their question, their message, and the History snapshot's
@@ -35,20 +35,16 @@ describe('the Workshop’s way back: its words', () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 35 lists them, UNSIGNED, with each draft as the packs carry it', () => {
+  it("docs/strings-pending-signoff.md section 35 lists them with each draft as the packs carry it, and records V's blanket sign-off (2026-12-02)", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, "## 35. The Workshop's way back");
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).not.toContain('SIGNED OFF');
+    expectBlanketSignoff(sec, '2026-12-02');
     for (const k of KEYS) {
       expect(sec, k).toContain('### `' + k + '`');
       expect(sec).toContain(`- **en** (source, Claude's): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    // the two header lines count this section among the unsigned ones (35, or later as sections are added after it)
-    const head = doc.slice(0, doc.indexOf('## Signed off'));
-    const upTo = (m: RegExpMatchArray | null) => Number(m?.[1] ?? 0);
-    expect(upTo(head.match(/\*\*Sections 1 to 13 and 25 to (\d+) are not approved\.\*\*/))).toBeGreaterThanOrEqual(35);
-    expect(upTo(head.match(/Sections 25 to (\d+) are not: V's sign-off covers 14 to 24 only\./))).toBeGreaterThanOrEqual(35);
+    // the two header lines and the "Signed off" table count this section as signed off, not among those not approved
+    expectHeaderSignedOff(doc, 35, '2026-12-02');
   });
 });

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
-import { docSection } from './signoff-doc';
+import { docSection, expectBlanketSignoff, expectHeaderSignedOff } from './signoff-doc';
 import { PROMPT_SUGGESTIONS } from '../../src/generators/types.js';
 
 /* The Workshop's words (client/index.html BEUK:generators strings, and BEUK:ui-hi-mr): English, and UNSIGNED drafts in the
@@ -44,11 +44,11 @@ describe("the Workshop's words", () => {
   it('no studio side table of Workshop strings is left', () => {
     expect(() => readFileSync(path.join(SRC, 'workshop', 'strings.ts'))).toThrow();
   });
-  it('docs/strings-pending-signoff.md section 32 lists every key with each draft as the packs carry it, UNSIGNED', () => {
+  it("docs/strings-pending-signoff.md section 32 lists every key with each draft as the packs carry it, and records V's blanket sign-off (2026-12-02)", () => {
     const doc = readFileSync(path.join(ROOT, 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, '## 32. The Workshop');
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).not.toContain('SIGNED OFF');
+    expectBlanketSignoff(sec, '2026-12-02');
+    expectHeaderSignedOff(doc, 32, '2026-12-02');
     // one part per key ("### `key`" up to the next), its lines indexed once (127 keys x 15 languages)
     const parts = new Map<string, Set<string>>();
     for (const part of sec.split('\n### ').slice(1)) {
@@ -67,5 +67,13 @@ describe("the Workshop's words", () => {
         expect([...lines!].some((l) => l.startsWith(`- **${code}** `) && l.endsWith(': ' + want)), `${code} ${k}`).toBe(true);
       }
     }
+    // the sign-off covers the keys as they stand: Gemini's Portuguese drafts are still Brazilian, each still marked for a
+    // European rewrite, and the Status line says the sign-off does not change that
+    const gemini = [...parts.values()].filter((l) => [...l].some((x) => x.startsWith("- **en** (source, Gemini's): ")));
+    expect(gemini.length).toBe(107);
+    for (const l of gemini) expect([...l].some((x) => x.startsWith('- **pt** Português (Brazilian: needs a European rewrite): '))).toBe(true);
+    const status = sec.split('\n').find((l) => l.startsWith('> **Status:'))!;
+    expect(status).toContain("Gemini's 107 Portuguese drafts are still Brazilian and still need a European rewrite");
+    expect(doc).toContain('**Still to do in section 32:**');
   }, 30_000);
 });

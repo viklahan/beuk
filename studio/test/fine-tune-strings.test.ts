@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
-import { docSection } from './signoff-doc';
+import { docSection, expectBlanketSignoff, expectHeaderSignedOff } from './signoff-doc';
 
 /* The Typography Studio's Fine-tune (client/index.html BEUK:finetune strings, and BEUK:ui-hi-mr): ten keys, English and
    UNSIGNED drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 34. */
@@ -41,20 +41,16 @@ describe('Fine-tune: its words', () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 34 lists them, UNSIGNED, with each draft as the packs carry it; the header says 25 to 34 or later', () => {
+  it("docs/strings-pending-signoff.md section 34 lists them with each draft as the packs carry it, and records V's blanket sign-off (2026-12-02); the header counts it as signed off", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, "## 34. Fine-tune: the chapter title's size and spacing");
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).not.toContain('SIGNED OFF');
+    expectBlanketSignoff(sec, '2026-12-02');
     for (const k of KEYS) {
       expect(sec, k).toContain('### `' + k + '`');
       expect(sec).toContain(`- **en** (source, Claude's): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    const head = doc.slice(0, doc.indexOf('## Signed off'));
-    // 34 or a later section number: the header moves on as later unsigned sections are added after this one
-    const upTo = (m: RegExpMatchArray | null) => Number(m?.[1] ?? 0);
-    expect(upTo(head.match(/\*\*Sections 1 to 13 and 25 to (\d+) are not approved\.\*\*/))).toBeGreaterThanOrEqual(34);
-    expect(upTo(head.match(/Sections 25 to (\d+) are not: V's sign-off covers 14 to 24 only\./))).toBeGreaterThanOrEqual(34);
+    // the two header lines and the "Signed off" table count this section as signed off, not among those not approved
+    expectHeaderSignedOff(doc, 34, '2026-12-02');
   });
 });

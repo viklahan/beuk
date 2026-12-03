@@ -214,7 +214,8 @@ export function Shell() {
         </button>
         {support && (
           <button type="button" className="tb-btn" id="btnSupport" data-tip="tips.support" data-tip-place="bottom" aria-label={t('top.supportAria')} onClick={() => openTab('/help/#support')}>
-            <Icon name="Coffee" />
+            {/* a mail icon: this button writes to a human (/help/#support); the coffee cup is kept for the Ko-fi tip jar, /support (V 2026-12-03) */}
+            <Icon name="Mail" />
             <span className="tb-label lbl-collapse">{t('top.support')}</span>
           </button>
         )}
