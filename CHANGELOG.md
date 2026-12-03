@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-03 — Word gives the title page a page of its own
+
+- **In a Word export the title page now has its own page:** the title, subtitle, author and publisher used to share page 1 with whatever came next — the half title, the dedication, a preface or the first chapter.
+- It sits where your book puts it. A book with a half title opens with the half title, then the title page, then the copyright page, each on its own page, in the same order as your EPUB and your print book. A book with no title page in its pages still opens with one in Word, as it always has.
+- A Word file from Beuk, imported back, keeps its subtitle: the import now reads a title said twice (the half title, then the title page) as one title.
+
 ## 2026-12-02 — The characters you can't type, and room between the lines
 
 - **The Em dash tool has a small ▾ beside it now:** it opens a palette of the characters a keyboard won't give you. Dashes and spaces (en dash, em dash, ellipsis, and the no-break, narrow no-break, thin and hair spaces, each shown as a labelled box since a space can't be seen), marks (§ ¶ † ‡ • ⁂ ° × ± © ® ™ № ′ ″), quotes (“ ” ‘ ’ « » ‹ › „ ‚) and 24 accented letters, with a Capitals switch. Hover any of them for its name. The Em dash button itself works exactly as before.
