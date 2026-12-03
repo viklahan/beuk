@@ -291,7 +291,8 @@ function readCookieValue(req: Request, name: string): string | null {
  * The language a server page is shown in, among the languages its features carry in full (English always):
  *   1. ?lang=<code>: shown in it when supported, and made sticky (the cookie below) when ANY server page
  *      carries that language, or it is English;
- *   2. the cookie beuk.uiLang.v1 (the studio writes it when the writer picks the interface language);
+ *   2. the cookie beuk.uiLang.v1 (read when present; nothing writes it until the first translation ships, with its line on
+ *      the privacy page: then the studio writes it when the writer picks the interface language);
  *   3. the request's Accept-Language, best supported match first;
  *   4. English.
  * When the page can be shown in more than one language its answer varies by those headers, and says so.
@@ -305,7 +306,10 @@ export function pickLang(req: Request, res: Response | null, features: readonly 
   const asked = typeof req.query?.lang === 'string' ? req.query.lang : null;
   if (asked !== null) {
     const sticky = matchLang(asked, strings.allLangs());
-    if (sticky && res) {
+    // No cookie while English is the only language (2026-12-03): the privacy page names every cookie Beuk sets, and a
+    // language cookie with nothing to choose between would be one more for no use. It starts with the first translation,
+    // together with its line on the privacy page (docs/privacy-inventory.md §2).
+    if (sticky && res && strings.allLangs().length > 1) {
       res.cookie(UI_LANG_COOKIE, sticky, { path: '/', sameSite: 'lax', secure: !!opts.secure, maxAge: COOKIE_MAX_AGE_MS, httpOnly: false });
     }
     const here = matchLang(asked, supported);

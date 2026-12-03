@@ -284,9 +284,11 @@ test('pickLang: English for everyone while English is the only language (today)'
     assert.deepEqual(seen.varies, [], 'no Vary while a page has one language');
     assert.deepEqual(seen.cookies, [], '?lang=fr names no language any page has: nothing is made sticky');
   }
+  // No language cookie at all while English is the only language: the privacy page names every cookie Beuk sets
+  // (beuk_session, beuk_reader), and this one would have nothing to choose between. It starts with the first translation.
   const { req, res, seen } = fakeReqRes({ query: { lang: 'en' } });
   assert.equal(pickLang(req, res, ['site']).lang, 'en');
-  assert.deepEqual(seen.cookies.map((c) => c.slice(0, 2)), [[UI_LANG_COOKIE, 'en']], '?lang=en is sticky: English on purpose');
+  assert.deepEqual(seen.cookies, [], '?lang=en sets no cookie while English is the only language');
 });
 
 test('pickLang with a fake second language: ?lang= (sticky), then the cookie, then Accept-Language, then English', () => {
