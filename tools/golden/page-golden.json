@@ -21,8 +21,8 @@
   "docx/word/_rels/document.xml.rels": "aeab40f228dd99aca78dee974ce5936f32c944fa82ef746c29ff4726de407b75",
   "docx/docProps/core.xml": "5cb60bfb5b39813f00f64d2911ee3f0ba9e6b4c4cb99deb325790e8e07c62f72",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "e0fb9ff5f926b9cfff6c78a5c5bfb132a9c0b3c326504e2e0f1419c6e259d6be",
-  "standalone.html": "f620330da57128b817b4dd5cb6b7263f5a14c32a14ce61447515c925d1891200",
+  "print.html": "dd239f083ed3262e2844d39718f30cfa47aae573007ffc3e3fac5c69f158096e",
+  "standalone.html": "fb6f88b5f1d8c45e1595c38e9fdf556f2240b3df8b57dcc96e32799f7c0a8901",
   "book.md": "07c9634b7bb09f1ea6e364d797ff17ee5012c689a1612c2dbcb722daf6306cfd"
  },
  "four-kitchens-book-one": {
@@ -47,8 +47,8 @@
   "docx/word/_rels/document.xml.rels": "00b59fc30d3900d66f26c2305e79237c82bcadf4f37672eece14ffae51bbda3e",
   "docx/docProps/core.xml": "40e32cb2f05a5b28c3e0f886d52b566bac7f47f7a74bb5595f9651467bd20e0e",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "741310431532a1f8a43dfc9ccd8417003b5ffded129aa6e187f30e60976b4f18",
-  "standalone.html": "9244810f8fee7f68e2041fbfb8f5e7f623256e72094afd7a3f1c4884cffab31f",
+  "print.html": "1a49b5e67ef1f3d91528c1587df6064d72364e0de57413356808cbe7efea2dca",
+  "standalone.html": "a3f864b9245b028b0841e5d379f5f331f61c4a484a10cb34a659293a0799569c",
   "book.md": "4aeccc81eea05f4f8cdc69bd888df430f9e1c9a6abf561ec611a0fc10ad922c5"
  },
  "lantern-coast-print": {
@@ -60,8 +60,8 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "40e32cb2f05a5b28c3e0f886d52b566bac7f47f7a74bb5595f9651467bd20e0e",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "b49abf4a1117fb8096e929a3c5991bec535e5863cbcb7e225ee4c1886bf48975",
-  "standalone.html": "9d40b29d1a40bd3de016488e8692026903d7680947d12f3eb1a6081ce3387dd5",
+  "print.html": "92392078fe4d2722d7f0b2c7908365debb9a96038a54075e3770369c560d5055",
+  "standalone.html": "5cd9614910f6a2c49366a794388d9b2b340b7be2f38cf4350d601280dea230c5",
   "book.md": "d63f9dd5004b95bbcb2f3e809c973bbf92d08ecb9dbf7de5b68d9281aa916e85"
  },
  "lunas-beach-standalone": {
@@ -86,8 +86,8 @@
   "docx/word/_rels/document.xml.rels": "feeb4e2d934ee634a57e22ce7b85fada0ac358d3caf71126b3543810e8559cca",
   "docx/docProps/core.xml": "85e23216877749fc3a93cc071719ad55131c9dbd78e3c0be95f26faf24b5ee8a",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "e4e9278e2f280ae6b897d2427e4ffdf26c63b9b39d6798aadeb35d67f0b11fe3",
-  "standalone.html": "939d7fea1f6e8a16780fbeda1d290077872fddd566d27f6c638f69a52d036b53",
+  "print.html": "38a38548301b10eac5aba888ab7e0f751f6f87502f72491669eb51103d84dc86",
+  "standalone.html": "89bbca7cfc53685d7ecd27038cad1ace4307615bfdec581a31aeae02acae32a6",
   "book.md": "a240aa3543d3a6bde1a0ec2652a92164e1fa2527f8afede5cb6b369d64b375fc"
  },
  "reads-you": {
@@ -99,8 +99,8 @@
   "docx/word/_rels/document.xml.rels": "b8ef2ab43ae0e80a09a79b4b3443ab8af2c8a4993cdc6d07504ed3d4eac53388",
   "docx/docProps/core.xml": "4b29e8fe2c43749ed3785db77abced2a1d7223a94f127a65813fb35ba67dd8d4",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "51a94778e3c7fc8450146c586661a35e7ec26ca12ed29cbc976c371257739922",
-  "standalone.html": "8e2281057f61e39e13589783adbbab1ec62d04017646c3b3edf6b8a38112b74c",
+  "print.html": "a8a6ebec569b5e748511bd293b005b0c3659ba4a35015a47aab1471d1a35c6fd",
+  "standalone.html": "c636a4df942b27e1b76fe4d7ea57d564e7acf3d41d380db3f995f02de264ddbd",
   "book.md": "f26b0c95b963dad7ba4a707ba42fe21a6cfd00e679359206b046294943b71660"
  },
  "salt-road-book-one": {
@@ -138,8 +138,8 @@
   "docx/word/_rels/document.xml.rels": "2c1127972872f682dea6a2842a8c02bd1f40b5a95b965b310e876427fae02f02",
   "docx/docProps/core.xml": "30dfde836023a4480551709d2855653a4adba7d94fe1e6f0d966b2dcba8e8b35",
   "docx/docProps/app.xml": "21f1961081df434de6df72c21387229f3598003344fb65ed861a411f19cee1e6",
-  "print.html": "d7929524979b129ca3f684661ac64ad5f47f63db8e3c1b66cabbc6946445c47b",
-  "standalone.html": "2a0478ac8272d401c77ef919e33cabe5e456142138e1b983a11966c197cd0025",
+  "print.html": "472c6d503ec1ac25e639bdedfb7cbf29f0f58c36e956e4d18fba4e6180d77b38",
+  "standalone.html": "45f3ccb09b24cf599355fd2c19afe10caf298c57a939755ba4c13bb5067a76e4",
   "book.md": "6d13d9626ed4717ecfd6f19e4e953c927b38503c9022e7b493e52f7ffd532341"
  }
 }
