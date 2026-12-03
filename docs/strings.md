@@ -85,6 +85,42 @@ Resolving what still conflicts:
   and commit. The generator rewrites every block from the merged sources,
   so the side you took does not matter.
 
+## The server pages' strings (`src/i18n/site/`)
+
+The pages and emails the server renders (the account portal, Help, the
+School, the legal pages' frame, the OAuth pages, the reading copy, the
+invite page and email, the account emails' footer, the 404 page) take their
+words from **`src/i18n/site/<feature>.json`**, in the same shape:
+`{"feature", "strings": {"en": {…}, …}, "plurals"?, "notes"?}`. `notes` is
+for translators (what a placeholder holds, what to keep); it is never
+rendered. These files are never written into `client/index.html`: the
+server imports them (`src/i18n/server.ts`, which lists every file).
+
+- Keys are namespaced per page (`account.*`, `help.*`, `school.*`,
+  `email.invite.*`, the shared chrome `site.*`), dotted camelCase, and never
+  equal to a studio key. A key ending in `Html` holds markup and is written
+  as it is (its `{values}` escaped by the page); every other key is plain
+  text, escaped where it is written.
+- `t(lang, key, params)` is the studio's `t()`, ported line for line
+  (`{named}` placeholders, the `…Plural` twin, `count` for the CLDR forms
+  with `plurals` extras, English fallback, a missing key comes back as the
+  key). `english(key)` is for constants that stay English on purpose.
+- The language: `pickLang(req, res, features)` — `?lang=` (made sticky in
+  the `beuk.uiLang.v1` cookie), then that cookie (the studio writes it when
+  the writer picks a language), then `Accept-Language`, then English. A
+  page counts a language only when every feature it reads has all of that
+  language's keys; until then it stays English, with no `Vary` added.
+- Emails: users have no stored interface language yet, so every email is
+  English.
+- Guards: `tests/site-strings.test.ts` (the files are whole, every key the
+  code names exists and every key is used, a translation keeps the keys,
+  placeholders and tags; the mechanism with a fake second language) and
+  `tests/site-pages-identity.test.ts` (114 pages and emails held byte for
+  byte to their English before the extraction). Content (`content/help`,
+  `content/school`, `content/legal`, `content/weekly`) is not strings.
+- The static pages under `client/` are not part of this yet:
+  `docs/l10n-static-pages.md` is the proposal.
+
 ## The tools
 
 `tools/strings/`: `lex.mjs` (the literal lexer and parser), `layout.mjs`
