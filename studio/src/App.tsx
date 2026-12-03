@@ -13,6 +13,7 @@ import './styles/pictures.css';
 import './styles/structure.css';
 import './styles/outline.css';
 import './styles/workshop.css';
+import './styles/findreplace.css';
 import './styles/goals.css';
 import './generated/environment.css';
 import './styles/environment.css';

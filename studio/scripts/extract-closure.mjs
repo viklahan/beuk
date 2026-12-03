@@ -80,6 +80,9 @@ export const EXTRA_ROOTS = [
   // footnote number and link address rules (A2, A3), the margin note's opener (A4) and Auto-Format (A13)
   'insertAtCursor', 'wrapSelection', 'redactSelection', 'applyList', 'applyContainer', 'applyBlockquote', 'applyAttribution',
   'nextFootnoteNumber', 'normalizeLinkUrl', 'MARGIN_OPEN_RE', 'isContainerMarkLine', 'beautifyText',
+  // BEUK:autoformatreport — beautifyText's own helpers, so Auto-Format's counts replay its steps with 1.0's tables
+  // (src/editor/autoformatCount.ts; already lifted for beautifyText, named here to reach them)
+  'holdRawContainers', 'holdContainerIndents', 'mdLinkRe',
   // wave 2b: pictures (A6-A8) — the marker text and its rules, the pickers' list, the scene break test, the stock search's
   // addresses and its result mapping, and the image library itself: the usage map, the unused list, removal and its
   // Undo, run on a state holding the book as book format (src/pictures/imagelib.ts)

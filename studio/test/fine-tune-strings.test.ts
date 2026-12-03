@@ -41,7 +41,7 @@ describe('Fine-tune: its words', () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 34 lists them, UNSIGNED, with each draft as the packs carry it; the header says 25 to 34', () => {
+  it('docs/strings-pending-signoff.md section 34 lists them, UNSIGNED, with each draft as the packs carry it; the header says 25 to 34 or later', () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, "## 34. Fine-tune: the chapter title's size and spacing");
     expect(sec).toContain('UNSIGNED');

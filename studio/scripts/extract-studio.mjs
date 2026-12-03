@@ -81,7 +81,9 @@ export const ICONS = ['Globe', 'ChevronDown', 'ChevronLeft', 'ChevronRight', 'Fl
   // wave 7b: the reader comments (its button, Jump to paragraph), revoked links, bulk import's file picker
   'MessageSquareQuote', 'CornerDownRight', 'Link2Off', 'Files',
   // locked backups and the authorship record (design 2026-11-09): the record's button and dialog, the backup's password dialog
-  'Stamp', 'Lock'];
+  'Stamp', 'Lock',
+  // BEUK:findreplace: the find bar's Replace and Replace all buttons
+  'Replace', 'ReplaceAll'];
 
 const fail = (msg) => {
   throw new Error(`extract-studio: ${msg}`);
