@@ -14,6 +14,7 @@ import { imageById, pictureSrc } from '../pictures/pictures';
 import type { RescueReport } from './rescueEditor';
 import { rescueNotice } from './rescueNotice';
 import { EditorToolbar } from './EditorToolbar';
+import { FindBar } from '../findreplace/FindBar';
 import { tbLayoutInit } from './toolbarLayout';
 import { EditorMeta } from './EditorMeta';
 import { GenEditor } from './GenEditor';
@@ -144,6 +145,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     <>
       {ydoc && sectionMap && <EditorMeta ydoc={ydoc} section={sectionMap} />}
       <EditorToolbar ref={bar} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
+      {/* BEUK:findreplace — the find bar, above the page (src/findreplace/FindBar.tsx) */}
+      <FindBar editor={editor} ydoc={ydoc} sectionMap={sectionMap} sectionType={sectionType} />
       {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} dir={dir} />}
       {ydoc && sectionMap && <SceneBar editor={editor} ydoc={ydoc} sectionId={sectionMap.get('id')} sectionType={sectionType} />}
       <LangBar />

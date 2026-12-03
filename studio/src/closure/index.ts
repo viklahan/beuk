@@ -207,6 +207,11 @@ export type ClosureApi = {
   MARGIN_OPEN_RE: RegExp;
   isContainerMarkLine: (line: string) => boolean;
   beautifyText: (text: string) => string;
+  // BEUK:autoformatreport: beautifyText's helpers and the language packs' quote marks (editor/autoformatCount.ts)
+  holdRawContainers: (s: string, held: string[]) => string;
+  holdContainerIndents: (s: string, poem?: boolean) => string;
+  mdLinkRe: () => RegExp;
+  langPack: (code: string) => { dq: [string, string]; sq: [string, string] };
   // wave 2b: pictures (A6-A8) — the marker, the pickers' list, the stock search, the image library
   imageTokensIn: (content: unknown) => ImageToken[];
   parseImageLine: (line: unknown) => ImageToken | null;

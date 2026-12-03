@@ -307,7 +307,7 @@ describe('R35: a display reads the book with a chapter arriving; a writer action
       fireEvent.click(auto);
     });
     await settle(50);
-    expect(toasts().some((x) => x.includes('Auto-Format applied'))).toBe(true);
+    expect(toasts().some((x) => x.startsWith('Auto-Format: '))).toBe(true);
     expect(editor()!.getText()).toContain('“'); // the open chapter's quotes are curly now
     expect(others()).toEqual(before); // no other chapter changed (the arriving one still pending)
   }, 60_000);

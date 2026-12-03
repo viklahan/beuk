@@ -21,6 +21,26 @@
       },
       "preview.desk.pages": {
         "many": "≈ {n} stron"
+      },
+      "af.quotes": {
+        "few": "{n} znaki cudzysłowu",
+        "many": "{n} znaków cudzysłowu"
+      },
+      "af.dashes": {
+        "few": "{n} myślniki",
+        "many": "{n} myślników"
+      },
+      "af.ellipses": {
+        "few": "{n} wielokropki",
+        "many": "{n} wielokropków"
+      },
+      "af.sceneBreaks": {
+        "few": "{n} przerwy sceny",
+        "many": "{n} przerw sceny"
+      },
+      "af.noteLabels": {
+        "few": "{n} etykiety przypisu",
+        "many": "{n} etykiet przypisu"
       }
     },
     "ru": {
@@ -38,6 +58,22 @@
       },
       "preview.desk.pages": {
         "few": "≈ {n} страницы"
+      },
+      "af.quotes": {
+        "few": "{n} кавычки",
+        "many": "{n} кавычек"
+      },
+      "af.ellipses": {
+        "few": "{n} многоточия",
+        "many": "{n} многоточий"
+      },
+      "af.sceneBreaks": {
+        "few": "{n} смены сцены",
+        "many": "{n} смен сцены"
+      },
+      "af.noteLabels": {
+        "few": "{n} метки сноски",
+        "many": "{n} меток сноски"
       }
     },
     "ar": {
@@ -69,6 +105,26 @@
         "other": "{title} · نحو {n} صفحة على {device}",
         "zero": "{title} · نحو {n} صفحة على {device}",
         "two": "{title} · نحو {n} صفحة على {device}"
+      },
+      "af.quotes": {
+        "two": "{n} علامتا اقتباس",
+        "few": "{n} علامات اقتباس"
+      },
+      "af.dashes": {
+        "two": "{n} شرطتان",
+        "few": "{n} شرطات"
+      },
+      "af.ellipses": {
+        "two": "{n} علامتا حذف",
+        "few": "{n} علامات حذف"
+      },
+      "af.sceneBreaks": {
+        "two": "{n} فاصلا مشهد",
+        "few": "{n} فواصل مشهد"
+      },
+      "af.noteLabels": {
+        "two": "{n} تسميتا حاشية",
+        "few": "{n} تسميات حاشية"
       }
     }
   },
