@@ -19,7 +19,9 @@
 .fr-opts { gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); }
 .fr-scope { height: 30px; padding-block: 2px; width: auto; max-width: 100%; }
 .fr-check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.fr-more { position: relative; margin-inline-start: auto; }
+/* the More menu sits in the find row, before Close: at 390 px the options row then holds only the scope and the two
+   boxes, and no control is left alone on a row of its own */
+.fr-more { position: relative; flex: 0 0 auto; display: flex; }
 .fr-menu {
   position: absolute; inset-block-start: calc(100% + 4px); inset-inline-end: 0; z-index: 6; min-width: 200px;
   padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow);

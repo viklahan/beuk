@@ -109,6 +109,22 @@ for (const theme of ['paper', 'candlelight']) {
     await shotOf(page, '#findBar', `findbar-${tag}.png`);
     let o = await noOverflow(page);
     check(o.page && !o.wide.length, `${tag}: the find bar fits the window ${JSON.stringify(o)}`);
+    // no control alone on a line: every line of the bar holds two or more of its controls; every control has a name
+    const lines = await page.evaluate(() => {
+      const ctl = [...document.querySelectorAll('#findBar button, #findBar input, #findBar select')].filter((el) => el.getBoundingClientRect().width > 0);
+      const rows = {};
+      for (const el of ctl) {
+        const r = el.getBoundingClientRect();
+        const key = Math.round(r.top + r.height / 2);
+        const near = Object.keys(rows).find((k) => Math.abs(+k - key) < 8) ?? key;
+        (rows[near] ||= []).push(el.id || el.closest('label')?.textContent || el.tagName);
+      }
+      const unnamed = ctl.filter((el) => !(el.getAttribute('aria-label') || el.closest('label')?.textContent?.trim() || el.textContent?.trim())).map((el) => el.id || el.tagName);
+      // a button that draws nothing (its icon missing, its label hidden at this width) cannot be found by eye
+      const blank = ctl.filter((el) => el.tagName === 'BUTTON' && ![...el.children].some((ch) => ch.getBoundingClientRect().width > 0)).map((el) => el.id || el.tagName);
+      return { rows: Object.values(rows), unnamed, blank };
+    });
+    check(lines.rows.every((r) => r.length > 1) && !lines.unnamed.length && !lines.blank.length, `${tag}: the find bar's lines ${JSON.stringify(lines.rows)}; unnamed ${JSON.stringify(lines.unnamed)}; drawing nothing ${JSON.stringify(lines.blank)}`);
 
     // Replace in all chapters → the preview
     await page.click('#frReplaceBook');

@@ -342,23 +342,6 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
         <button type="button" className="tool-btn" id="frNext" title={t('fr.next')} aria-label={t('fr.next')} disabled={!matches.length} onClick={() => step(1)}>
           <Icon name="ChevronDown" />
         </button>
-        <button type="button" className="tool-btn" id="frClose" title={t('fr.close')} aria-label={t('fr.close')} onClick={close}>
-          <Icon name="X" />
-        </button>
-      </div>
-      <div className="fr-row fr-opts">
-        <select className="txt-input fr-scope" id="frScope" aria-label={t('fr.scope')} value={fs.scope} onChange={(e) => setFind({ scope: e.target.value === 'book' ? 'book' : 'chapter' })}>
-          <option value="chapter">{t('fr.scopeChapter')}</option>
-          <option value="book">{t('fr.scopeBook')}</option>
-        </select>
-        <label className="fr-check">
-          <input type="checkbox" id="frCase" checked={fs.matchCase} onChange={(e) => setFind({ matchCase: e.target.checked })} />
-          {t('fr.matchCase')}
-        </label>
-        <label className="fr-check">
-          <input type="checkbox" id="frWord" checked={fs.wholeWord} onChange={(e) => setFind({ wholeWord: e.target.checked })} />
-          {t('fr.wholeWord')}
-        </label>
         <div className="fr-more">
           <button type="button" className="tool-btn" id="frMore" aria-haspopup="menu" aria-expanded={menu} title={t('fr.more')} aria-label={t('fr.more')} onClick={() => setMenu((m) => !m)}>
             <Icon name="Ellipsis" />
@@ -379,6 +362,23 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
             </div>
           )}
         </div>
+        <button type="button" className="tool-btn" id="frClose" title={t('fr.close')} aria-label={t('fr.close')} onClick={close}>
+          <Icon name="X" />
+        </button>
+      </div>
+      <div className="fr-row fr-opts">
+        <select className="txt-input fr-scope" id="frScope" aria-label={t('fr.scope')} value={fs.scope} onChange={(e) => setFind({ scope: e.target.value === 'book' ? 'book' : 'chapter' })}>
+          <option value="chapter">{t('fr.scopeChapter')}</option>
+          <option value="book">{t('fr.scopeBook')}</option>
+        </select>
+        <label className="fr-check">
+          <input type="checkbox" id="frCase" checked={fs.matchCase} onChange={(e) => setFind({ matchCase: e.target.checked })} />
+          {t('fr.matchCase')}
+        </label>
+        <label className="fr-check">
+          <input type="checkbox" id="frWord" checked={fs.wholeWord} onChange={(e) => setFind({ wholeWord: e.target.checked })} />
+          {t('fr.wholeWord')}
+        </label>
       </div>
       {fs.replace && (
         <div className="fr-row fr-replace">
@@ -391,7 +391,8 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
             <Icon name="ReplaceAll" />
             <span className="tl">{t('fr.replaceAll')}</span>
           </button>
-          <button type="button" className="tool-btn" id="frReplaceBook" disabled={!fs.query} onClick={replaceBook}>
+          <button type="button" className="tool-btn" id="frReplaceBook" title={t('fr.replaceBook')} aria-label={t('fr.replaceBook')} disabled={!fs.query} onClick={replaceBook}>
+            <Icon name="BookCopy" />
             <span className="tl">{t('fr.replaceBook')}</span>
           </button>
         </div>
