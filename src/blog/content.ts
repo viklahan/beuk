@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { frontMatter } from '../weekly/content.js';
@@ -38,6 +39,11 @@ export interface BlogPost {
   thumbnail: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
+  /** A short hash of the two pictures' bytes, carried on their addresses as `?v=`. They are
+   *  served with a day's public cache, so a picture replaced under an unchanged address stayed
+   *  the old one at Cloudflare and in browsers for up to a day (V, 2026-12-03: the beta-readers
+   *  picture). '' while either picture is missing; checkBlogContent says so. */
+  pictureVersion: string;
   /** The article as written (an HTML fragment), its Sources last. */
   body: string;
 }
@@ -69,6 +75,15 @@ const num = (meta: Record<string, unknown>, key: string, file: string): number =
   return v;
 };
 
+/** The post's picture and its 640 px copy, as one short hash ('' while either is missing). */
+export function pictureVersion(dir: string, thumbnail: string): string {
+  const files = [thumbnail, thumbnail.replace(/\.jpe?g$/i, '-640.jpg')].map((f) => path.join(dir, f));
+  if (!files.every((f) => existsSync(f))) return '';
+  const hash = createHash('sha256');
+  for (const f of files) hash.update(readFileSync(f));
+  return hash.digest('hex').slice(0, 10);
+}
+
 export function parsePost(source: string, file: string, folder: string, dir: string): BlogPost {
   const m = FOLDER.exec(folder);
   if (!m) throw new Error(`${file}: a post's folder is named YYYY-MM-DD-slug, in lower case`);
@@ -91,6 +106,7 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     thumbnail,
     thumbnailWidth: num(meta, 'thumbnailWidth', file),
     thumbnailHeight: num(meta, 'thumbnailHeight', file),
+    pictureVersion: pictureVersion(dir, thumbnail),
     body: body.trim(),
   };
 }
@@ -105,8 +121,10 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
       if (folder.startsWith('.') || folder.startsWith('_') || !statSync(dir).isDirectory()) continue;
       const file = path.join(dir, 'post.html');
       if (!existsSync(file)) continue;
-      posts.push(parsePost(readFileSync(file, 'utf8'), path.relative(repoRoot(), file).replace(/\\/g, '/'), folder, dir));
-      stamps.push(`${folder}:${statSync(file).mtimeMs}`);
+      const post = parsePost(readFileSync(file, 'utf8'), path.relative(repoRoot(), file).replace(/\\/g, '/'), folder, dir);
+      posts.push(post);
+      // The pictures' hash too, so a picture replaced on its own is seen without touching post.html.
+      stamps.push(`${folder}:${statSync(file).mtimeMs}:${post.pictureVersion}`);
     }
   }
   posts.sort((a, b) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? 1 : -1));

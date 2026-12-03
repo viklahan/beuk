@@ -26,7 +26,9 @@ export function longDate(iso: string): string {
 }
 
 export const postUrl = (p: Pick<BlogPost, 'slug'>): string => `/blog/${p.slug}`;
-const picUrl = (p: BlogPost, small = false): string => `/blog/${p.slug}/${small ? p.thumbnail.replace(/\.jpe?g$/i, '-640.jpg') : p.thumbnail}`;
+/** A post's picture. `?v=` is its bytes' hash, so a replaced picture gets a new address and no cache serves the old one (BlogPost.pictureVersion). */
+const picUrl = (p: BlogPost, small = false): string =>
+  `/blog/${p.slug}/${small ? p.thumbnail.replace(/\.jpe?g$/i, '-640.jpg') : p.thumbnail}${p.pictureVersion ? `?v=${p.pictureVersion}` : ''}`;
 
 function navClass(href: string): string {
   if (href === '/studio') return 'btn-sm';
