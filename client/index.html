@@ -32826,23 +32826,21 @@
       }
       /* ==== /BEUK:finetune ==== */
 
-      /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
-      function buildBookCss(scope) {
-        const t = state.theme;
+      /* ==== BEUK:generated:bookcss — from src/book/css/bookCss.ts by `npm run engine`; never edit here ==== */
+      function composeBookCss(input) {
+        const scope = input.scope;
+        const t = input.theme;
         const S = scope ? scope + " " : "";
         const root = scope || "body";
-        const bodyFf = fontStack(bodyFaceOf(t.bodyFont)), headFf = fontStack(t.headFont);
-        /* A custom theme's header design rides the same generator:
-           normalized here so every surface — preview, zen, print,
-           EPUB — typesets from the one reading of it. Absent (every
-           built-in theme), nothing is emitted and the CSS is exactly
-           what it has always been. */
-        const hd = t.header ? normalizeHeaderDesign(t.header, t) : null;
+        const { bodyFf, headFf, leading, rtl, wholePlate, noBackdrops, marginColumn, headerRules, fineTuneRules, displayRules, colourRules } = input;
+        const sections = input.sections;
+        const boxSetVolumes = input.boxSetVolumes;
+        const INSERT_CARD_LOOK = input.insertCardLook, MARGIN_INKS = input.marginInks, CHAPTER_TITLE_EM = input.chapterTitleEm;
         const para = t.paraMode === "indent"
           ? S + "p { margin: 0; text-indent: " + (t.indentDepth || "1.5em") + "; }\n" + S + "p.first, " + S + "blockquote + p, " + S + ".scene-break + p, " + S + "h2 + p, " + S + "h3 + p { text-indent: 0; }"
           : S + "p { margin: 0 0 0.85em 0; text-indent: 0; }";
         const css = [
-          root + " { font-family: " + bodyFf + "; font-size: " + (scope ? t.fontSize + "px" : "100%") + "; line-height: " + bookLeading(t.lineHeight) + "; " +
+          root + " { font-family: " + bodyFf + "; font-size: " + (scope ? t.fontSize + "px" : "100%") + "; line-height: " + leading + "; " +
             "text-align: " + (t.justify ? "justify" : "left") + "; hyphens: " + (t.hyphens ? "auto" : "manual") + "; -webkit-hyphens: " + (t.hyphens ? "auto" : "manual") + "; }",
           S + "p { orphans: 2; widows: 2; }",
           para,
@@ -32853,7 +32851,7 @@
           S + "blockquote.has-attribution { page-break-inside: avoid; break-inside: avoid; }",
           /* BEUK:generators — a chapter epigraph the Workshop attached; only a book that has one carries the rule, so every
              other book's stylesheet stays byte for byte what it was */
-          ...((state.sections || []).some((x) => x && x.epigraph && x.epigraph.text) ? [S + "blockquote.chapter-epigraph { margin: 0.9em 2.2em 1.4em; font-style: italic; font-size: 0.94em; }"] : []),
+          ...((sections || []).some((x) => x && x.epigraph && x.epigraph.text) ? [S + "blockquote.chapter-epigraph { margin: 0.9em 2.2em 1.4em; font-style: italic; font-size: 0.94em; }"] : []),
           /* Lists: hung markers, the items set flush, a breath above and below. */
           /* The marker hangs on the line's start side: logical padding, so a
              right-to-left book's markers stay inside the page (with physical
@@ -32991,7 +32989,7 @@
           /* A wide preview opens the margin column and turns a sideways
              block on a page of its own (--pv-w / --pv-h: the page's
              column, set by measurePages). */
-          ...(scope ? marginColumnRules(root + ".lay-wide ", isRtlLang(bookLang())).concat([
+          ...(scope ? marginColumn.concat([
             root + ".lay-wide .sideways { break-before: column; break-after: column; break-inside: avoid; position: relative; width: var(--pv-w, 100%); height: var(--pv-h, 30em); margin: 0; padding: 0; border: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }",
             root + ".lay-wide .sideways .sw-in { position: absolute; top: 0; left: var(--pv-w, 100%); width: var(--pv-h, 30em); height: var(--pv-w, 100%); box-sizing: border-box; padding: 0 1em; transform-origin: 0 0; transform: rotate(90deg); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }"
           ]) : []),
@@ -33080,9 +33078,9 @@
              rules and are scoped through the opening, so the
              writer's number, title and subtitle stand exactly as
              designed — font, size, alignment, casing, spacing. */
-          ...(hd ? headerDesignRules(S, hd) : []),
+          ...headerRules,
           /* BEUK:finetune — the title's size and spacing steps, after the rules they refine (nothing for standard) */
-          ...titleFineTuneRules(S, t, hd),
+          ...fineTuneRules,
           S + ".dedication { text-align: center; padding-top: 20%; font-style: italic; }",
           S + ".dedication p { text-indent: 0; margin: 0 0 0.6em 0; text-align: center; }",
           S + "svg.ornament { display: block; width: 100%; height: auto; }",
@@ -33146,20 +33144,20 @@
              holds such a heading, so every other book's stylesheet is byte for byte what it was; on the studio's own
              page (a scope: the preview, the print view) they are always there, since its stylesheet is not written
              again each time the text changes. */
-          ...(scope || (Array.isArray(state.sections) ? state.sections : []).concat(...(Array.isArray(state.boxSetVolumes) ? state.boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && /^[ \t]*#{3,5} /m.test(String(s.content || "")))
+          ...(scope || (Array.isArray(sections) ? sections : []).concat(...(Array.isArray(boxSetVolumes) ? boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && /^[ \t]*#{3,5} /m.test(String(s.content || "")))
             ? [S + "h4.inhead, " + S + "h5.inhead, " + S + "h6.inhead { font-size: 1em; }", S + "h5.inhead, " + S + "h6.inhead { font-style: italic; }", S + "h6.inhead { font-weight: 400; }"] : []),
           S + ".empty-note { text-indent: 0; font-style: italic; opacity: 0.6; text-align: center; margin-top: 3em; }",
           S + ".plate-page { margin: 0; height: 100%; text-indent: 0; page-break-after: always; break-after: page; -webkit-column-break-after: always; break-inside: avoid; }",
           S + ".plate-page img { display: block; width: 100%; height: 100%; object-fit: cover; }",
           /* BEUK:platefit — shown whole: the same box (the page area, inside the margins), the picture fitted in it and centred.
              Written only for a book that has a whole plate, so every other book's stylesheet is byte for byte what it was. */
-          ...(bookHasWholePlate() ? [S + ".plate-page.plate-whole img { object-fit: contain; object-position: center center; }"] : []),
+          ...(wholePlate ? [S + ".plate-page.plate-whole img { object-fit: contain; object-position: center center; }"] : []),
           /* Chapter backdrops: the art layer sits behind the opening,
              sized to the first page or so and dissolving at its foot so
              it never ends in a hard edge; the words ride above it. The
              strengths are whispers by design — the type always wins.
              BEUK:kindlebackdrop — none of them in the KDP file (epubNoBackdrops): the package carries no backdrop. */
-          ...(scope || !epubNoBackdrops ? [
+          ...(scope || !noBackdrops ? [
           S + ".ch-wrap { position: relative; }",
           S + ".ch-wrap > :not(.bd-layer) { position: relative; }",
           S + ".chapter-opening.has-bd { position: relative; }",
@@ -33178,7 +33176,7 @@
           /* BEUK:platefit — shown whole in the ebook: its own proportions
              (width and height both auto), held inside the screen both
              ways so a tall picture neither overflows nor splits. */
-          ...(bookHasWholePlate() ? [S + ".plate-full.plate-whole img { width: auto; height: auto; max-width: 100%; max-height: 94vh; }"] : []),
+          ...(wholePlate ? [S + ".plate-full.plate-whole img { width: auto; height: auto; max-width: 100%; max-height: 94vh; }"] : []),
           /* A captioned frontispiece: the picture held short enough for
              its caption to stay on the plate, the caption set as a
              figure's is (print holds the picture to the page area). */
@@ -33223,7 +33221,7 @@
            is set flush right, the editorial bar and the contents
            indent move to the right edge. Left-to-right books get
            exactly the CSS they always had. */
-        if (isRtlLang(bookLang())) {
+        if (rtl) {
           if (!t.justify) css.push(root + " { text-align: right; }");
           css.push(
             S + ".ch-modern_stacked, " + S + ".ch-modern_stacked .chapter-title, " + S + ".ch-modern_stacked .chapter-subtitle, " +
@@ -33278,8 +33276,38 @@
         }
         /* BEUK:displayfaces + BEUK:bookcolour — nothing at all unless the
            book wears a display face or a colour. */
-        css.push(...displayFaceRules(S, t, hd, bodyFf), ...bookColourRules(S, root, scope));
+        css.push(...displayRules, ...colourRules);
         return css.join("\n");
+      }
+      /* ==== /BEUK:generated:bookcss ==== */
+
+      /* ---- Blitz CSS normalizer: one generator for preview + EPUB ---- */
+      /* BEUK:bookcss — the stylesheet itself is composeBookCss, generated into the block above from src/book/css/bookCss.ts
+         (engine extraction step 2: a pure function of what it is handed). This stays the one entry point every caller
+         uses: it reads the page's state and helpers, as buildBookCss always has, and hands composeBookCss the results.
+         A custom theme's header design rides the same generator:
+         normalized here so every surface — preview, zen, print,
+         EPUB — typesets from the one reading of it. Absent (every
+         built-in theme), nothing is emitted and the CSS is exactly
+         what it has always been. */
+      function buildBookCss(scope) {
+        const t = state.theme;
+        const S = scope ? scope + " " : "";
+        const root = scope || "body";
+        const bodyFf = fontStack(bodyFaceOf(t.bodyFont)), headFf = fontStack(t.headFont);
+        const hd = t.header ? normalizeHeaderDesign(t.header, t) : null;
+        const rtl = isRtlLang(bookLang());
+        return composeBookCss({
+          scope: scope, theme: t, sections: state.sections, boxSetVolumes: state.boxSetVolumes,
+          bodyFf: bodyFf, headFf: headFf, leading: bookLeading(t.lineHeight), rtl: rtl,
+          wholePlate: bookHasWholePlate(), noBackdrops: epubNoBackdrops,
+          insertCardLook: INSERT_CARD_LOOK, marginInks: MARGIN_INKS, chapterTitleEm: CHAPTER_TITLE_EM,
+          marginColumn: scope ? marginColumnRules(root + ".lay-wide ", rtl) : [],
+          headerRules: hd ? headerDesignRules(S, hd) : [],
+          fineTuneRules: titleFineTuneRules(S, t, hd),
+          displayRules: displayFaceRules(S, t, hd, bodyFf),
+          colourRules: bookColourRules(S, root, scope)
+        });
       }
 
       /* ================= UI: toast ================= */
