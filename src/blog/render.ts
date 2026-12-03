@@ -1,0 +1,212 @@
+import type { Config } from '../config.js';
+import { escAttr, escText, htmlLangAttrs, t } from '../i18n/server.js';
+import { MARK } from '../school/render.js';
+import { escapeHtml as esc } from '../warmth/markdown.js';
+import { SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
+import type { BlogContent, BlogPost } from './content.js';
+
+/**
+ * The Beuk Blog's pages (src/blog/content.ts holds the files): /blog, every
+ * article as a tile, newest first; /blog/<slug>, one article. Both wear the
+ * public site's own shell, as the legal pages do (src/legal/render.ts): the
+ * site's top bar and footer, /site/site.css and the self-hosted
+ * /assets/fonts/fonts-site.css, with /site/blog.css for the blog itself. No
+ * script, no inline style. The articles are English, as written; the page's
+ * own words are src/i18n/site/blog.json.
+ *
+ * Nothing links here yet (V, 2026-12-03: the landing page and the site's nav
+ * get their link once the blog is ready).
+ */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "24 November 2026", as the articles write their dates. */
+export function longDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+export const postUrl = (p: Pick<BlogPost, 'slug'>): string => `/blog/${p.slug}`;
+const picUrl = (p: BlogPost, small = false): string => `/blog/${p.slug}/${small ? p.thumbnail.replace(/\.jpe?g$/i, '-640.jpg') : p.thumbnail}`;
+
+function navClass(href: string): string {
+  if (href === '/studio') return 'btn-sm';
+  return href === '/help' || href === '/studio?signin' ? 'nl opt' : 'nl';
+}
+
+interface BlogPageOpts {
+  title: string;
+  description: string;
+  path: string;
+  body: string;
+  skip: string;
+  bodyClass: string;
+  /** An article's picture and date, for link previews. */
+  article?: BlogPost;
+}
+
+function blogPage(config: Config, o: BlogPageOpts, lang = 'en'): string {
+  const canonical = `${config.appBaseUrl}${o.path}`;
+  const home = escAttr(t(lang, 'site.shell.homeAria'));
+  const nav = SITE_NAV.map(([href, key]) => `<a class="${navClass(href)}" href="${href}">${esc(t(lang, key))}</a>`).join('\n          ');
+  const foot = SITE_FOOT.map(([href, key]) => `<a href="${href}">${esc(t(lang, key))}</a>`).join('\n            ');
+  const a = o.article;
+  const image = a
+    ? `<meta property="og:image" content="${esc(config.appBaseUrl + picUrl(a))}" />
+    <meta property="og:image:width" content="${a.thumbnailWidth}" />
+    <meta property="og:image:height" content="${a.thumbnailHeight}" />
+    <meta property="article:published_time" content="${esc(a.date)}" />
+    <meta property="article:section" content="${esc(a.category)}" />`
+    : `<meta property="og:image" content="${esc(config.appBaseUrl)}/site/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />`;
+  return `<!doctype html>
+<html ${htmlLangAttrs(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>${esc(o.title)}</title>
+    <meta name="description" content="${esc(o.description)}" />
+    <link rel="canonical" href="${esc(canonical)}" />
+    ${SITE_ICON_HTML}
+    <meta property="og:type" content="${a ? 'article' : 'website'}" />
+    <meta property="og:site_name" content="Beuk" />
+    <meta property="og:url" content="${esc(canonical)}" />
+    <meta property="og:title" content="${esc(a ? a.title : o.title)}" />
+    <meta property="og:description" content="${esc(o.description)}" />
+    ${image}
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Self-hosted (assets/fonts): opening Beuk tells no font host the visitor's address. -->
+    <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />
+    <link rel="stylesheet" href="/site/site.css" />
+    <link rel="stylesheet" href="/site/blog.css" />
+  </head>
+  <body class="${o.bodyClass}">
+    <a class="skip" href="#top">${escText(o.skip)}</a>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="lockup" href="${SITE_HOME_HREF}" aria-label="${home}">
+          ${MARK}
+          <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
+          <span class="tagline">${escText(t(lang, 'site.shell.tagline'))}</span>
+        </a>
+        <nav aria-label="${escAttr(t(lang, 'site.navAria'))}">
+          ${nav}
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <div class="wrap">
+${o.body}
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-in">
+          <div class="fl">
+            <a class="lockup" href="${SITE_HOME_HREF}" aria-label="${home}">
+              ${MARK.replace('width="24" height="31"', 'width="21" height="28"')}
+              <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
+            </a>
+            <p>${escText(t(lang, 'site.shell.footBlurb'))}</p>
+          </div>
+          <nav aria-label="${escAttr(t(lang, 'site.footAria'))}">
+            ${foot}
+          </nav>
+        </div>
+        <p class="footline">${escText(t(lang, 'blog.footline'))}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
+function when(p: BlogPost, lang: string): string {
+  return `<time datetime="${esc(p.date)}">${esc(longDate(p.date))}</time> · ${escText(t(lang, 'blog.minRead', { n: p.readMinutes }))}`;
+}
+
+function tile(p: BlogPost, newest: boolean, lang: string): string {
+  // The newest tile is wide, so it takes the large picture as well; a small tile asks only for the small one.
+  const pic = newest
+    ? `<img class="t-pic" src="${picUrl(p, true)}" srcset="${picUrl(p, true)} 640w, ${picUrl(p)} ${p.thumbnailWidth}w" sizes="(max-width: 760px) 100vw, 640px" width="${p.thumbnailWidth}" height="${p.thumbnailHeight}" alt="" />`
+    : `<img class="t-pic" src="${picUrl(p, true)}" width="${p.thumbnailWidth}" height="${p.thumbnailHeight}" alt="" loading="lazy" />`;
+  return `<li class="tile${newest ? ' newest' : ''}">
+            <a href="${postUrl(p)}">
+              ${pic}
+              <span class="t-text">
+                <span class="t-kick">${esc(p.category)}${newest ? ` <span class="t-new">${escText(t(lang, 'blog.newest'))}</span>` : ''}</span>
+                <h2 class="t-title">${esc(p.title)}</h2>
+                <span class="t-stand">${esc(p.standfirst)}</span>
+                <span class="t-meta">${when(p, lang)}</span>
+              </span>
+            </a>
+          </li>`;
+}
+
+export function renderBlogIndex(config: Config, blog: BlogContent, lang = 'en'): string {
+  const [newest, ...rest] = blog.posts;
+  const body = `        <header class="blog-head">
+          <h1>${escText(t(lang, 'blog.name'))}</h1>
+          <p class="blog-deck">${escText(t(lang, 'blog.indexDeck'))}</p>
+        </header>
+        <ol class="blog-list" aria-label="${escAttr(t(lang, 'blog.indexAria'))}">
+          ${newest ? [tile(newest, true, lang), ...rest.map((p) => tile(p, false, lang))].join('\n          ') : ''}
+        </ol>`;
+  return blogPage(config, {
+    title: t(lang, 'blog.indexTitle'),
+    description: t(lang, 'blog.indexDeck'),
+    path: '/blog',
+    body,
+    skip: t(lang, 'blog.skipIndex'),
+    bodyClass: 'blog-page blog-index',
+  }, lang);
+}
+
+/** A section break: the articles' own ornament, the Beuk mark between two rules. */
+const BREAK = `<div class="brk" aria-hidden="true"><span></span>${MARK.replace('width="24" height="31"', 'width="14" height="18"')}<span></span></div>`;
+
+export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
+  const at = p.body.indexOf('<section class="sources">');
+  const article = (at < 0 ? p.body : p.body.slice(0, at)).trim().replace(/<hr \/>/g, BREAK);
+  const sources = at < 0 ? '' : p.body.slice(at).trim();
+  const i = blog.posts.indexOf(p);
+  const newer = i > 0 ? blog.posts[i - 1] : undefined;
+  const older = i >= 0 ? blog.posts[i + 1] : undefined;
+  const tall = p.thumbnailHeight > p.thumbnailWidth;
+  const more = (q: BlogPost | undefined, cls: string, label: string) =>
+    q ? `<a class="${cls}" href="${postUrl(q)}"><span>${escText(label)}</span>${esc(q.title)}</a>` : '<span></span>';
+  const body = `        <nav class="crumbs" aria-label="${escAttr(t(lang, 'blog.name'))}"><a href="/blog">${escText(t(lang, 'blog.all'))}</a></nav>
+        <article class="post">
+          <header class="post-head">
+            <p class="post-kick">${esc(p.category)}</p>
+            <h1>${esc(p.title)}</h1>
+            <p class="post-stand">${esc(p.standfirst)}</p>
+            <p class="post-meta">${escText(t(lang, 'blog.name'))} · ${esc(p.category)} · ${when(p, lang)}</p>
+          </header>
+          <figure class="post-pic${tall ? ' tall' : ''}"><img src="${picUrl(p)}" width="${p.thumbnailWidth}" height="${p.thumbnailHeight}" alt="" /></figure>
+          <div class="post-body">
+${article}
+          </div>
+          <div class="post-made">
+            <img src="/site/blog-stamp.webp" width="150" height="180" alt="${escAttr(t(lang, 'blog.stampAlt'))}" />
+            <p>${esc(p.made)}</p>
+          </div>
+${sources}
+        </article>
+        <nav class="post-more" aria-label="${escAttr(t(lang, 'blog.moreAria'))}">
+          ${more(older, 'older', t(lang, 'blog.older'))}
+          ${more(newer, 'newer', t(lang, 'blog.newer'))}
+        </nav>`;
+  return blogPage(config, {
+    title: `${p.title} — ${t(lang, 'blog.name')}`,
+    description: p.standfirst,
+    path: postUrl(p),
+    body,
+    skip: t(lang, 'blog.skip'),
+    bodyClass: 'blog-page blog-post',
+    article: p,
+  }, lang);
+}

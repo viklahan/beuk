@@ -47,6 +47,7 @@ import { arisPageRoutes } from './routes/aris-page.js';
 import { siteRoutes } from './routes/site.js';
 import { schoolRoutes } from './routes/school.js';
 import { weeklyRoutes } from './routes/weekly.js';
+import { blogRoutes } from './routes/blog.js';
 import { bowmarketRoutes } from './routes/bowmarket.js';
 import { oauthApiRoutes, oauthAuthorizeRoutes, oauthMetadataRoutes } from './routes/oauth.js';
 import { clientErrorRoutes, type ClientErrorOptions } from './ops/client-errors.js';
@@ -315,6 +316,8 @@ export function buildApp({
   app.use(help.pages);
   // Beuk Weekly before the School's pages: /school/weekly is never a course slug.
   app.use(weeklyRoutes(config));
+  // The Beuk Blog: /blog, /blog/<slug> and each article's picture (src/blog/*).
+  app.use(blogRoutes(config));
   // Bowmarket too: /school/bowmarket is never a course slug.
   app.use(bowmarketRoutes(config));
   app.use(school.pages);

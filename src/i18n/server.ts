@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import account from './site/account.json' with { type: 'json' };
+import blog from './site/blog.json' with { type: 'json' };
 import email from './site/email.json' with { type: 'json' };
 import emailInvite from './site/email-invite.json' with { type: 'json' };
 import help from './site/help.json' with { type: 'json' };
@@ -98,7 +99,7 @@ export interface SiteFile {
 }
 
 /** Every file, in one list: a new page family adds its import above and its file here. */
-export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader] as SiteFile[];
+export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog] as SiteFile[];
 
 /** The loaded strings: one pack per language (every feature's keys merged),
  *  the plural extras, and which languages each feature carries in full. */

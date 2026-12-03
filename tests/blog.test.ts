@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { test } from 'node:test';
+import { checkBlogContent, loadBlogContent, type BlogContent, type BlogPost } from '../src/blog/content.js';
+import { longDate } from '../src/blog/render.js';
+import { createTestDb, startTestServer } from './helpers.js';
+
+/* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
+   posts"): content/blog/en, brought in word for word by
+   tools/blog/import_post.py, served at /blog in the site's own look. */
+
+async function getPage(base: string, p: string, redirect: RequestRedirect = 'follow') {
+  const res = await fetch(`${base}${p}`, { redirect });
+  return { status: res.status, html: await res.text(), headers: res.headers };
+}
+
+const SLUGS_NEWEST_FIRST = [
+  'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste', 'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist',
+];
+
+test('blog content: the seven articles, newest first, whole', () => {
+  const blog = loadBlogContent('en');
+  assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
+  assert.deepEqual(checkBlogContent(blog), []);
+  const first = blog.bySlug.get('pre-launch-checklist')!;
+  assert.equal(first.title, 'Before you press Publish: the pre-launch book checklist');
+  assert.equal(first.category, 'Publishing');
+  assert.equal(first.date, '2026-11-24');
+  assert.equal(first.readMinutes, 7);
+  assert.match(first.made, /^How this was made: /);
+  // The two links to other articles' claude.ai pages lead to the articles here (from each article's fact-check record).
+  assert.match(first.body, /<a href="\/blog\/epub-happy-hour">EPUB piece<\/a>/);
+  assert.match(first.body, /<a href="\/blog\/arc-team">building an ARC team<\/a>/);
+  for (const p of blog.posts) {
+    assert.ok(!p.body.includes('claude.ai'), `${p.slug}: no claude.ai link`);
+    assert.ok(!/fonts\.googleapis|<img|<style|<script/.test(p.body), `${p.slug}: the article's own fonts, pictures and styles stayed behind`);
+    const sources = (p.body.match(/<li id="s\d+">/g) ?? []).length;
+    assert.ok(sources >= 10, `${p.slug}: ${sources} sources`);
+  }
+  // The one portrait picture keeps its shape (the page shows it whole, not cropped to a band).
+  const tall = blog.posts.filter((p) => p.thumbnailHeight > p.thumbnailWidth).map((p) => p.slug);
+  assert.deepEqual(tall, ['free-vs-paid-tools']);
+  assert.equal(longDate('2026-11-24'), '24 November 2026');
+});
+
+test('blog content: the check names what an article must not hold', () => {
+  const real = loadBlogContent('en');
+  const p = real.posts[0];
+  const bad = (body: string): string[] => {
+    const post: BlogPost = { ...p, body };
+    const c: BlogContent = { posts: [post], bySlug: new Map([[post.slug, post]]), stamp: '' };
+    return checkBlogContent(c);
+  };
+  const ok = '<p>Words.<sup><a href="#s1">1</a></sup></p>\n<section class="sources">\n<h2>Sources</h2>\n<ol>\n<li id="s1">A source.</li>\n</ol>\n</section>';
+  assert.deepEqual(bad(ok), []);
+  assert.match(bad(ok.replace('<p>', '<script>x</script><p>')).join(' | '), /<script> is not something the blog serves/);
+  assert.match(bad(ok.replace('<p>', '<p class="shout">')).join(' | '), /<p class="shout"> is not something/);
+  assert.match(bad(ok.replace('<p>', '<p style="color:red">')).join(' | '), /<p style=…> is not something/);
+  assert.match(bad(ok.replace('#s1', '#s2')).join(' | '), /a note points at #s2, which is not a source/);
+  assert.match(bad(ok.replace('Words.', '<a href="https://claude.ai/artifact/X">x</a>')).join(' | '), /links to claude\.ai/);
+  assert.match(bad(ok.replace('Words.', '<a href="/blog/no-such-post">x</a>')).join(' | '), /links to \/blog\/no-such-post, which is no post/);
+  assert.match(bad(ok.replace('</p>', '')).join(' | '), /left open/);
+  assert.match(bad('<p>Words.</p>').join(' | '), /has no Sources/);
+});
+
+test('blog pages: the index, an article, its picture; the site shell; unknown addresses are "page not found"', async () => {
+  const blog = loadBlogContent('en');
+  const db = await createTestDb();
+  const s = await startTestServer(db);
+  try {
+    const index = await getPage(s.base, '/blog');
+    assert.equal(index.status, 200);
+    assert.match(index.html, /<h1>The Beuk Blog<\/h1>/);
+    assert.match(index.html, /<header class="topbar">/);
+    assert.match(index.html, /href="\/site\/site\.css"/);
+    assert.match(index.html, /href="\/site\/blog\.css"/);
+    assert.match(index.html, /href="\/assets\/fonts\/fonts-site\.css"/);
+    assert.ok(!/<script|\sstyle="/.test(index.html), 'no script and no inline style (the Caddyfile policy)');
+    const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(order, SLUGS_NEWEST_FIRST);
+    assert.match(index.html, /<li class="tile newest">\s*<a href="\/blog\/best-llm-skills-writing">/);
+    assert.equal((index.html.match(/class="t-pic"/g) ?? []).length, 7);
+
+    const p = blog.bySlug.get('arc-team')!;
+    const page = await getPage(s.base, '/blog/arc-team');
+    assert.equal(page.status, 200);
+    assert.match(page.html, /<h1>Your first ARC team: finding readers, delivering files<\/h1>/);
+    // The meta line, as the article wrote it.
+    assert.match(page.html, /<p class="post-meta">The Beuk Blog · Launch &amp; marketing · <time datetime="2026-11-28">28 November 2026<\/time> · 7 min read<\/p>/);
+    assert.match(page.html, /<meta property="og:type" content="article" \/>/);
+    assert.match(page.html, /<meta property="og:image" content="[^"]*\/blog\/arc-team\/thumb\.jpg" \/>/);
+    assert.ok(page.html.includes(`<p>${p.made}</p>`), 'the "How this was made" line');
+    assert.match(page.html, /<img src="\/site\/blog-stamp\.webp" width="150" height="180" alt="Beukbinders postage stamp seal" \/>/);
+    assert.match(page.html, /<section class="sources">\s*<h2>Sources<\/h2>/);
+    assert.ok(page.html.indexOf('class="post-made"') < page.html.indexOf('<section class="sources">'), 'the stamp and its line come before the sources, as in the article');
+    assert.match(page.html, /<div class="brk" aria-hidden="true"><span><\/span><svg class="mark" width="14" height="18"/);
+    assert.ok(!page.html.includes('<hr />'), 'every section break is the ornament');
+    assert.match(page.html, /<a class="older" href="\/blog\/word-copy-paste"><span>Older<\/span>/);
+    assert.match(page.html, /<a class="newer" href="\/blog\/epub-happy-hour"><span>Newer<\/span>/);
+    assert.ok(!/<script|\sstyle="/.test(page.html), 'no script and no inline style');
+    assert.match((await getPage(s.base, '/blog/free-vs-paid-tools')).html, /<figure class="post-pic tall">/);
+
+    const pic = await fetch(`${s.base}/blog/arc-team/thumb.jpg`);
+    assert.equal(pic.status, 200);
+    assert.equal(pic.headers.get('content-type'), 'image/jpeg');
+    assert.equal((await fetch(`${s.base}/blog/arc-team/thumb-640.jpg`)).status, 200);
+    for (const bad of ['/blog/arc-team/post.html', '/blog/arc-team/..%2F..%2Fpackage.json', '/blog/arc-team/other.jpg', '/blog/no-such-post/thumb.jpg']) {
+      assert.equal((await fetch(`${s.base}${bad}`)).status, 404, bad);
+    }
+    const missing = await getPage(s.base, '/blog/no-such-post');
+    assert.equal(missing.status, 404);
+    assert.match(missing.html, /That page isn(’|')t on the shelf/);
+    const slash = await fetch(`${s.base}/blog/`, { redirect: 'manual' });
+    assert.equal(slash.status, 301);
+    assert.equal(slash.headers.get('location'), '/blog');
+
+    const xml = await (await fetch(`${s.base}/sitemap.xml`)).text();
+    assert.match(xml, /<loc>[^<]*\/blog<\/loc>/);
+    for (const slug of SLUGS_NEWEST_FIRST) assert.match(xml, new RegExp(`<loc>[^<]*/blog/${slug}</loc>`));
+  } finally {
+    await s.close();
+  }
+});
+
+test('blog: Caddy sends /blog and its articles to the app, and nothing else that starts with "blog"', async () => {
+  const { readFileSync } = await import('node:fs');
+  const caddy = readFileSync(path.resolve(import.meta.dirname, '..', 'Caddyfile'), 'utf8');
+  assert.match(caddy, /@blog path \/blog \/blog\/\*\n\thandle @blog \{\n\t\treverse_proxy app:3000\n\t\}/);
+  assert.ok(!/handle \/blog\*/.test(caddy), 'not a prefix match: /blogroll is not the blog');
+});
