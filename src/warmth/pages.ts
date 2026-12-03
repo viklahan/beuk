@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Config } from '../config.js';
+import { escText, htmlLangAttrs, t } from '../i18n/server.js';
 import { escapeHtml, renderMarkdown } from './markdown.js';
 
 /**
@@ -40,7 +41,7 @@ import { escapeHtml, renderMarkdown } from './markdown.js';
  *  matches the address writers type. The static pages under client/
  *  carry the same two strings; tests/branding.test.ts keeps them equal. */
 export const BRAND_SUBLINE = 'beuk.studio';
-export const BRAND_FOOTNOTE = 'Beuk — a typesetting studio for writers, at beuk.studio.';
+export const BRAND_FOOTNOTE = t('en', 'site.brandFootnote');
 /** Which Beuk this is, said once, quietly, in the footer (V, 2026-11-20).
  *  Plain text in the footer's own muted style: no link, no badge. The
  *  server-rendered pages (Help, the warmth pages, the account page) and
@@ -67,19 +68,14 @@ export function clientDir(): string {
 /** The tip jar block. Framed as "support the maker" — support
  *  language only, never charity language — and rendered only when a
  *  Ko-fi URL is configured. */
-export function kofiJarHtml(config: Config): string {
+export function kofiJarHtml(config: Config, lang = 'en'): string {
   if (!config.kofiUrl) return '';
   const url = escapeHtml(config.kofiUrl);
   return `<aside class="kofi-jar" data-kofi>
-  <h2>Support the maker</h2>
-  <p>Beuk is made and kept by an independent maker, not a company with a
-  sales team. If Beuk helped your book onto the shelf and you'd like to
-  help keep it there, you can buy the maker a caife — it goes toward the servers,
-  the tools, and the next round of features writers ask for.</p>
-  <p><a class="kofi-button" href="${url}" target="_blank" rel="noopener noreferrer">Buy a Caife</a></p>
-  <p class="kofi-note">Caife is Irish for coffee. Entirely optional, always.
-  The studio is the point; the tip jar is just a thank-you tin by the door.
-  Payment is on Ko-fi, which opens in a new tab.</p>
+  <h2>${escText(t(lang, 'site.kofi.heading'))}</h2>
+  <p>${escText(t(lang, 'site.kofi.body'))}</p>
+  <p><a class="kofi-button" href="${url}" target="_blank" rel="noopener noreferrer">${escText(t(lang, 'site.kofi.button'))}</a></p>
+  <p class="kofi-note">${escText(t(lang, 'site.kofi.note'))}</p>
 </aside>`;
 }
 
@@ -89,8 +85,8 @@ const CAIFE_CUP = '<svg class="caife-cup" viewBox="0 0 24 24" width="16" height=
 
 /** The header link to the support page, "Caife" with a cup — only when
  *  Ko-fi is configured, so the nav never points at a page that 404s. */
-export function supportNavHtml(config: Config): string {
-  return config.kofiUrl ? `<a class="caife-link" href="/support" data-kofi>${CAIFE_CUP}Caife</a>` : '';
+export function supportNavHtml(config: Config, lang = 'en'): string {
+  return config.kofiUrl ? `<a class="caife-link" href="/support" data-kofi>${CAIFE_CUP}${escText(t(lang, 'site.caife'))}</a>` : '';
 }
 
 /** The billing gate (see the slot list above) — only on a server with a
@@ -108,7 +104,8 @@ export function supportBlocks(html: string, config: Config): string {
   );
 }
 
-/** Fill the dynamic slots of a static warmth page from config. */
+/** Fill the dynamic slots of a static warmth page from config. The static
+ *  pages are English (tests/fixtures/l10n-english-only.json), so their slots are too. */
 export function fillSlots(html: string, config: Config): string {
   return supportBlocks(html, config)
     .split('{{KOFI_URL}}')
@@ -150,8 +147,7 @@ export async function readClientPage(
  *  the same stylesheet the static guides use). */
 /** The footer's links to the legal pages — on every warmth page, the
  *  help shelf, the reading-copy reader and the studio. */
-export const LEGAL_LINKS_HTML =
-  '<a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>';
+export const LEGAL_LINKS_HTML = `<a href="/privacy">${t('en', 'site.link.privacy')}</a> · <a href="/terms">${t('en', 'site.link.terms')}</a>`;
 
 /** The site-wide link set. Every page outside the marketing templates
  *  (legal, changelog, roadmap, account, support, thanks, reset) carries
@@ -159,41 +155,46 @@ export const LEGAL_LINKS_HTML =
  *  always get home and to every section from anywhere. Keep in step with
  *  client/site/*.html and src/school/render.ts. */
 export const SITE_HOME_HREF = '/?home';
-export const SITE_NAV_LINKS: ReadonlyArray<readonly [string, string]> = [
-  ['/features', 'Features'],
-  ['/ramp', 'Ramp'],
-  ['/compare', 'Compare'],
-  ['/school', 'School'],
-  ['/help', 'Help'],
-  ['/studio?signin', 'Sign in'],
-  ['/studio', 'Start writing'],
+/** The links as [href, string key]: a page in another language reads the label in its language. */
+export const SITE_NAV: ReadonlyArray<readonly [string, string]> = [
+  ['/features', 'site.link.features'],
+  ['/ramp', 'site.link.ramp'],
+  ['/compare', 'site.link.compare'],
+  ['/school', 'site.link.school'],
+  ['/help', 'site.link.help'],
+  ['/studio?signin', 'site.link.signIn'],
+  ['/studio', 'site.link.startWriting'],
 ];
-export const SITE_FOOT_LINKS: ReadonlyArray<readonly [string, string]> = [
-  ['/?home', 'Home'],
-  ['/features', 'Features'],
-  ['/ramp', 'Ramp'],
-  ['/compare', 'Compare'],
-  ['/school', 'School'],
-  ['/studio', 'The studio'],
-  ['/help', 'Help'],
-  ['/changelog', 'Changelog'],
-  ['/roadmap', 'Roadmap'],
-  ['/privacy', 'Privacy'],
-  ['/terms', 'Terms'],
+export const SITE_FOOT: ReadonlyArray<readonly [string, string]> = [
+  ['/?home', 'site.link.home'],
+  ['/features', 'site.link.features'],
+  ['/ramp', 'site.link.ramp'],
+  ['/compare', 'site.link.compare'],
+  ['/school', 'site.link.school'],
+  ['/studio', 'site.link.theStudio'],
+  ['/help', 'site.link.help'],
+  ['/changelog', 'site.link.changelog'],
+  ['/roadmap', 'site.link.roadmap'],
+  ['/privacy', 'site.link.privacy'],
+  ['/terms', 'site.link.terms'],
 ];
+/** The same links with their English labels, as [href, label]. */
+export const SITE_NAV_LINKS: ReadonlyArray<readonly [string, string]> = SITE_NAV.map(([h, k]) => [h, t('en', k)] as const);
+export const SITE_FOOT_LINKS: ReadonlyArray<readonly [string, string]> = SITE_FOOT.map(([h, k]) => [h, t('en', k)] as const);
 /**
  * The site nav. A page that knows its reader is signed in (the account
  * portal) passes signedIn: "Sign in" becomes "Your account" in the same
  * place, so a signed-in reader is never offered a sign-in.
  */
-export function siteNavHtml(opts: { signedIn?: boolean; current?: string } = {}): string {
-  return SITE_NAV_LINKS.map(([h, t]) => {
-    const [href, text] = opts.signedIn && h === '/studio?signin' ? ['/account', 'Your account'] : [h, t];
-    return `<a href="${href}"${opts.current === href ? ' aria-current="page"' : ''}>${text}</a>`;
+export function siteNavHtml(opts: { signedIn?: boolean; current?: string; lang?: string } = {}): string {
+  const lang = opts.lang ?? 'en';
+  return SITE_NAV.map(([h, k]) => {
+    const [href, key] = opts.signedIn && h === '/studio?signin' ? ['/account', 'site.link.yourAccount'] : [h, k];
+    return `<a href="${href}"${opts.current === href ? ' aria-current="page"' : ''}>${escText(t(lang, key))}</a>`;
   }).join('\n        ');
 }
-export function siteFootLinksHtml(): string {
-  return SITE_FOOT_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join(' · ');
+export function siteFootLinksHtml(lang = 'en'): string {
+  return SITE_FOOT.map(([h, k]) => `<a href="${h}">${escText(t(lang, k))}</a>`).join(' · ');
 }
 /** " · Beuk 2.0", closing a warmth footer's row of links. The spaces do
  *  not break, so a narrow row wraps before the words, never inside them
@@ -206,14 +207,15 @@ export function pageChrome(
   config: Config,
   title: string,
   bodyHtml: string,
-  opts: { titleSuffix?: string; description?: string } = {},
+  opts: { titleSuffix?: string; description?: string; lang?: string } = {},
 ): string {
+  const lang = opts.lang ?? 'en';
   return `<!doctype html>
-<html lang="en">
+<html ${htmlLangAttrs(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(title)} — ${escapeHtml(opts.titleSuffix ?? 'Beuk Help')}</title>
+    <title>${escapeHtml(title)} — ${escapeHtml(opts.titleSuffix ?? t(lang, 'site.helpTitleSuffix'))}</title>
     ${opts.description ? `<meta name="description" content="${escapeHtml(opts.description)}" />\n    ` : ''}${SITE_ICON_HTML}
     <!-- BEUK:fonts — self-hosted (no request to Google); Literata, Latin, preloaded -->
     <link rel="preload" href="/assets/fonts/literata/literata-latin-normal-400_500_600_700.woff2" as="font" type="font/woff2" crossorigin />
@@ -227,17 +229,17 @@ export function pageChrome(
       <a class="wordmark" href="${SITE_HOME_HREF}">beuk</a>
       <span class="subbrand">${escapeHtml(BRAND_SUBLINE)}</span>
       <nav class="site-nav" aria-label="Site">
-        ${siteNavHtml()}
-        ${supportNavHtml(config)}
+        ${siteNavHtml({ lang })}
+        ${supportNavHtml(config, lang)}
       </nav>
     </header>
     <main class="page">
 ${bodyHtml}
     </main>
     <footer class="site-foot">
-${kofiJarHtml(config)}
-      <p class="foot-note">${escapeHtml(BRAND_FOOTNOTE)}</p>
-      <p class="foot-links">${siteFootLinksHtml()}${footVersionHtml()}</p>
+${kofiJarHtml(config, lang)}
+      <p class="foot-note">${escapeHtml(t(lang, 'site.brandFootnote'))}</p>
+      <p class="foot-links">${siteFootLinksHtml(lang)}${footVersionHtml()}</p>
     </footer>
   </body>
 </html>
@@ -251,24 +253,28 @@ ${kofiJarHtml(config)}
  * server (/support without KOFI_URL, /aris without ARIS_ENABLED) gets
  * exactly what an address that never existed gets.
  */
-export function renderNotFoundPage(config: Config): string {
+export function renderNotFoundPage(config: Config, lang = 'en'): string {
   return pageChrome(
     config,
-    'Page not found',
-    `      <h1>That page isn't on the shelf</h1>
-      <p class="lede">There is nothing at this address. It may have moved, or the link may have been mistyped.</p>
-      <p><a href="${SITE_HOME_HREF}">Back to the front page</a> · <a href="/studio">Open the studio</a></p>`,
-    { titleSuffix: 'Beuk' },
+    t(lang, 'site.notFound.title'),
+    `      <h1>${escText(t(lang, 'site.notFound.heading'))}</h1>
+      <p class="lede">${escText(t(lang, 'site.notFound.lede'))}</p>
+      <p><a href="${SITE_HOME_HREF}">${escText(t(lang, 'site.notFound.home'))}</a> · <a href="/studio">${escText(t(lang, 'site.openStudio'))}</a></p>`,
+    { titleSuffix: 'Beuk', lang },
   );
 }
+
+/** The features (src/i18n/site/) the warmth chrome's pages read. */
+export const WARMTH_FEATURES = ['site'] as const;
 
 /** Render a Markdown document (Changelog / Roadmap) as a full page. */
 export async function renderDocPage(
   config: Config,
   file: string,
   fallbackTitle: string,
+  lang = 'en',
 ): Promise<string> {
   const source = await readFile(file, 'utf8');
   const title = /^#\s+(.+)$/m.exec(source)?.[1] ?? fallbackTitle;
-  return pageChrome(config, title, renderMarkdown(source));
+  return pageChrome(config, title, renderMarkdown(source), { lang });
 }
