@@ -132,6 +132,37 @@ export const SectionEpigraphSchema = z.object({
 });
 export type SectionEpigraph = z.infer<typeof SectionEpigraphSchema>;
 
+/* ---- placements: what the Workshop wrote into the book from an accepted item, so it can be taken back ----
+   V (2026-12-02): "Whatever we insert in the chapter from Workshop should also be deleted from the chapter from
+   Workshop." Each write the Workshop makes from a saved item is recorded on that item, in the book (so the record
+   travels with the book: devices, backups, the shelf):
+   - an insert (a document frame, an image brief): the chapter's id and the exact text the chapter gained, as the
+     chapter reads it back after the write (the whole block, its container lines included, without the blank line put
+     before it);
+   - an applied chapter title or book title: the target, the title (and subtitle, when the apply set one) before, and
+     what was applied. `null` before: the chapter or book had none.
+   An item accepted before this existed has no `placements`: nothing is offered for it. */
+
+export const InsertPlacementSchema = z.object({
+  kind: z.literal('insert'),
+  sectionId: z.string().min(1).max(200),
+  text: z.string().min(1).max(20000),
+});
+export type InsertPlacement = z.infer<typeof InsertPlacementSchema>;
+
+const titleFields = {
+  titleBefore: z.string().max(2000).nullable(),
+  titleAfter: z.string().max(2000),
+  /** Present only when the apply set the subtitle. */
+  subtitleBefore: z.string().max(2000).nullable().optional(),
+  subtitleAfter: z.string().max(2000).optional(),
+};
+export const ChapterTitlePlacementSchema = z.object({ kind: z.literal('chapterTitle'), sectionId: z.string().min(1).max(200), ...titleFields });
+export type ChapterTitlePlacement = z.infer<typeof ChapterTitlePlacementSchema>;
+export const BookTitlePlacementSchema = z.object({ kind: z.literal('bookTitle'), ...titleFields });
+export type BookTitlePlacement = z.infer<typeof BookTitlePlacementSchema>;
+export type Placement = InsertPlacement | ChapterTitlePlacement | BookTitlePlacement;
+
 export const FrameKindSchema = z.enum(['letterhead', 'telegram', 'waybill', 'stamp']);
 export type FrameKind = z.infer<typeof FrameKindSchema>;
 
@@ -146,6 +177,7 @@ export const FrameItemSchema = z.object({
   kind: FrameKindSchema,
   language: BookLanguageSchema,
   fields: z.array(FrameFieldSchema).min(1).max(8),
+  placements: z.array(InsertPlacementSchema).optional(),
 });
 export type FrameItem = z.infer<typeof FrameItemSchema>;
 
@@ -221,6 +253,7 @@ export const BookTitleItemSchema = z.object({
     .max(260)
     .refine((v) => countWords(v) <= 28, { message: 'book tagline must be at most 28 words' }),
   seedRef: z.string().min(1).max(200),
+  placements: z.array(BookTitlePlacementSchema).optional(),
 });
 export type BookTitleItem = z.infer<typeof BookTitleItemSchema>;
 
@@ -258,6 +291,7 @@ export const ChapterNameItemSchema = z.object({
     .max(240)
     .refine((v) => countWords(v) <= 30, { message: 'chapter note must be at most 30 words' }),
   seedRef: z.string().min(1).max(200),
+  placements: z.array(ChapterTitlePlacementSchema).optional(),
 });
 export type ChapterNameItem = z.infer<typeof ChapterNameItemSchema>;
 
@@ -309,6 +343,7 @@ export const ImagePromptItemSchema = z.object({
     .refine((v) => countWords(v) <= 35, { message: 'alt text must be at most 35 words' }),
   aspectRatio: ImageAspectSchema,
   seedRef: z.string().min(1).max(200),
+  placements: z.array(InsertPlacementSchema).optional(),
 });
 export type ImagePromptItem = z.infer<typeof ImagePromptItemSchema>;
 

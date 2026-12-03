@@ -52,9 +52,9 @@ describe('Fine-tune: its words', () => {
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
     const head = doc.slice(0, doc.indexOf('## Signed off'));
-    // 34 or later: a later section moves the two lines on (sections 35 and 36 were claimed after this one)
-    const upTo = (re: RegExp) => Number((head.match(re) ?? [])[1] ?? 0);
-    expect(upTo(/\*\*Sections 1 to 13 and 25 to (\d+) are not approved\.\*\*/)).toBeGreaterThanOrEqual(34);
-    expect(upTo(/Sections 25 to (\d+) are not: V's sign-off covers 14 to 24 only\./)).toBeGreaterThanOrEqual(34);
+    // 34 or a later section number: the header moves on as later unsigned sections are added after this one
+    const upTo = (m: RegExpMatchArray | null) => Number(m?.[1] ?? 0);
+    expect(upTo(head.match(/\*\*Sections 1 to 13 and 25 to (\d+) are not approved\.\*\*/))).toBeGreaterThanOrEqual(34);
+    expect(upTo(head.match(/Sections 25 to (\d+) are not: V's sign-off covers 14 to 24 only\./))).toBeGreaterThanOrEqual(34);
   });
 });
