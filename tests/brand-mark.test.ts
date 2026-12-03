@@ -94,6 +94,6 @@ test('mark: every resized MARK in src/ names the size MARK really has (a .replac
 test('mark: Help\'s header draws the inline mark (it follows Help\'s theme), not the raster logo.webp', () => {
   const help = read('src', 'help', 'render.ts');
   assert.ok(!help.includes('logo.webp'), 'no <img src="/assets/logo.webp">');
-  assert.match(help, /<a class="brand" href="\/help\/" aria-label="Beuk Help — home">\s*\$\{MARK\.replace\('width="24" height="31"', 'width="28" height="36"'\)\}/);
+  assert.match(help, /<a class="brand" href="\/help\/" aria-label="[^"]*">\s*\$\{MARK\.replace\('width="24" height="31"', 'width="28" height="36"'\)\}/);
   assert.ok(!read('client', 'help', 'help.css').includes('.brand img'), 'no rule left for the old picture');
 });

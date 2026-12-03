@@ -1,4 +1,5 @@
 import type { Config } from '../config.js';
+import { htmlLangAttrs, t } from '../i18n/server.js';
 import type { MailAttachment } from '../mailer.js';
 
 /**
@@ -16,6 +17,10 @@ import type { MailAttachment } from '../mailer.js';
  * no images, no remote fonts, no tracking pixel, no link rewriting.
  * Every message also carries the plain-text part, which is what a
  * text-only mail client shows.
+ *
+ * The layout's own words are src/i18n/site/email.json. Users have no stored
+ * interface language yet, so every caller sends English (lang defaults to
+ * 'en'); the bodies each email supplies are still English in their files.
  */
 
 export interface EmailBody {
@@ -94,8 +99,10 @@ export function link(href: string, label: string | SafeHtml): SafeHtml {
 }
 
 /** The sender as the footer names it: MAIL_FROM when set. */
-function senderLine(config: Config): string {
-  return config.mailFrom ? `Sent by Beuk (${config.appBaseUrl}) from ${config.mailFrom}.` : `Sent by Beuk (${config.appBaseUrl}).`;
+function senderLine(config: Config, lang = 'en'): string {
+  return config.mailFrom
+    ? t(lang, 'email.layout.sentByFrom', { site: config.appBaseUrl, from: config.mailFrom })
+    : t(lang, 'email.layout.sentBy', { site: config.appBaseUrl });
 }
 
 export function accountUrl(config: Config): string {
@@ -107,20 +114,20 @@ export function accountUrl(config: Config): string {
  *  renderEmail and the one account email drawn in the house style (the
  *  author's "a reader is waiting", src/arc/emails.ts), so their plain
  *  text ends the same way. */
-export function accountFooter(config: Config, reason: string): { why: string; sender: string; text: string[] } {
-  const why = `You got this email because ${reason}.`;
-  const sender = senderLine(config);
-  return { why, sender, text: ['', '--', why, sender, `Your account: ${accountUrl(config)}`] };
+export function accountFooter(config: Config, reason: string, lang = 'en'): { why: string; sender: string; text: string[] } {
+  const why = t(lang, 'email.layout.why', { reason });
+  const sender = senderLine(config, lang);
+  return { why, sender, text: ['', '--', why, sender, t(lang, 'email.layout.yourAccountLine', { url: accountUrl(config) })] };
 }
 
 /** Wrap one email's body in the shared footer and HTML skeleton. */
-export function renderEmail(config: Config, body: EmailBody): RenderedEmail {
-  const foot = accountFooter(config, body.reason);
+export function renderEmail(config: Config, body: EmailBody, lang = 'en'): RenderedEmail {
+  const foot = accountFooter(config, body.reason, lang);
   const why = foot.why;
   const text = [...body.text, ...foot.text].join('\n');
 
   const doc = html`<!doctype html>
-<html lang="en">
+<html ${raw(htmlLangAttrs(lang))}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,8 +140,8 @@ export function renderEmail(config: Config, body: EmailBody): RenderedEmail {
 ${body.html}
 <hr style="border:0;border-top:1px solid #e2d8c6;margin:22px 0 14px;">
 <p style="margin:0 0 6px;font-size:13px;color:#6b625a;">${why}</p>
-<p style="margin:0 0 6px;font-size:13px;color:#6b625a;">${senderLine(config)}</p>
-<p style="margin:0;font-size:13px;color:#6b625a;">${link(accountUrl(config), 'Your account')}</p>
+<p style="margin:0 0 6px;font-size:13px;color:#6b625a;">${foot.sender}</p>
+<p style="margin:0;font-size:13px;color:#6b625a;">${link(accountUrl(config), t(lang, 'email.layout.yourAccount'))}</p>
 </div>
 </body>
 </html>

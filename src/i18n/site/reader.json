@@ -1,0 +1,49 @@
+{
+  "feature": "reader",
+  "strings": {
+    "en": {
+      "reader.footNote": "A reading copy shared from Beuk — a typesetting studio for writers.",
+      "reader.noChapters": "This reading copy has no chapters with text yet.",
+      "reader.form.hint": "Select a passage to comment on it, or write about the chapter as a whole.",
+      "reader.form.name": "Your name",
+      "reader.form.nameOptional": "Your name (optional)",
+      "reader.form.comment": "Your comment",
+      "reader.form.honeypot": "Leave this empty",
+      "reader.form.send": "Send to the writer",
+      "reader.commentsOff": "The writer has turned comments off for this copy.",
+      "reader.kicker": "A reading copy, shared with you",
+      "reader.full.enter": "Full screen",
+      "reader.full.exit": "Exit full screen",
+      "reader.full.fill": "Just the text",
+      "reader.full.fillExit": "Show the whole page",
+      "reader.by": "by {author}",
+      "reader.chapters": "Chapters ({n})",
+      "reader.js.cta": "Comment on this",
+      "reader.js.empty": "No comments on this chapter yet.",
+      "reader.js.anon": "A reader",
+      "reader.js.sending": "Sending…",
+      "reader.js.thanks": "Thank you — the writer will see your comment.",
+      "reader.js.failed": "That didn’t send — please try again in a moment.",
+      "reader.commentsAria": "Comments",
+      "reader.commentsHeading": "Comments on this chapter",
+      "reader.noScript": "Comments appear here when scripts are allowed.",
+      "reader.title": "{title} — a reading copy",
+      "reader.gone.title": "This reading copy is closed",
+      "reader.gone.expired": "The reading period for this copy has ended.",
+      "reader.gone.revoked": "The writer has closed this reading copy.",
+      "reader.gone.body": "Nothing is wrong on your side. If you were reading it as a beta reader, thank you — and if you’d like\n      to keep going, ask the writer for a fresh link.",
+      "reader.gone.referenceHtml": "Reference: <a href=\"/help/errors/BEUK-H410\">BEUK-H410</a>",
+      "reader.notFound.title": "Reading copy not found",
+      "reader.notFound.heading": "We couldn’t find this reading copy",
+      "reader.notFound.lede": "The link may be incomplete — check that it was copied in full, or ask the writer to send it again."
+    }
+  },
+  "notes": {
+    "reader.kicker": "The page a beta reader opens from a writer's reading link. A named link shows 'Shared with <name> · <date>' here instead, which stays English: it is the same line as the page's watermark (src/shares/reader.ts stampText).",
+    "reader.full.enter": "reader.full.*: the full-screen button's four labels; the page's script swaps them. 'Just the text' is offered where the browser has no full screen (iPhone Safari).",
+    "reader.chapters": "{n} is the number of chapters.",
+    "reader.js.cta": "reader.js.*: lines the page's comment script shows (it reads them from the page).",
+    "reader.gone.body": "The line break and indent are the page's source layout; a translation may be one line.",
+    "reader.gone.referenceHtml": "BEUK-H410 is an error code: keep it and the link."
+  }
+}
