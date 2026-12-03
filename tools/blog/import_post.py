@@ -8,7 +8,11 @@ stamp and Google Fonts, a tb* picture and a fact-check.md). This writes
   content/blog/en/<YYYY-MM-DD>-<slug>/thumb.jpg      the tb* picture, at most 1600 px on its long side
   content/blog/en/<YYYY-MM-DD>-<slug>/thumb-640.jpg  the same, 640 px wide, for the blog's index
 
-  python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en]
+  python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en] [--date-from-page]
+
+The folder's date and the page's dateline must agree, or the run stops. --date-from-page serves a post
+whose folder says otherwise on the page's date, and says so for each one (V, 2026-12-03: four posts whose
+folders were renamed after the pages were dated; the pages' dates were chosen).
 
 WORD FOR WORD. The title, standfirst, meta line, article, "How this was made" line and sources come
 across unchanged and in order: the run compares the words of what it read with the words of what it
@@ -16,6 +20,8 @@ wrote and stops on any difference. Only markup changes:
   - the post's own masthead, footer, watermark, logo and stamp pictures and fonts are dropped (the
     site's shell, faces and stamp take their place);
   - the markup variants the posts have been written in become one set (BLOCK_CLASSES, SOURCE_SPANS);
+    in the "sheet" posts (<article class="sheet">, the article in its div.essay) the ornaments become
+    section breaks, the pull quote the blog's own, and the stamp with its caption stays behind;
   - a link to another post's claude.ai artifact becomes that post's /blog address, mapped from the
     artifact address each post's fact-check.md records (its first lines); an artifact link without a
     record stops the run, as does any claude.ai link;
@@ -128,10 +134,14 @@ BLOCK_CLASSES = {
     ("div", "example"): "example", ("div", "tablewrap"): "tablewrap",
     ("blockquote", "excerpt"): "excerpt", ("aside", "pull"): "pull",
     ("sup", "ref"): None,
+    # the "sheet" posts (article.sheet > div.essay): lead + first is the opening paragraph with its drop
+    # capital; plain is a bulleted list (the page draws its bullets as diamonds); tbl wraps a table
+    ("p", "lead"): "lede", ("p", "first"): "lede", ("ul", "plain"): None, ("div", "tbl"): "tablewrap",
 }
 SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note"}
 KEEP_ATTRS = {"a": {"href"}, "th": {"scope", "colspan", "rowspan"}, "td": {"colspan", "rowspan"}}
-QUIET_ATTRS = {"target", "rel", "id", "aria-labelledby", "aria-label", "aria-hidden", "title"}
+# data-label: a table cell's column name, repeated for the page's own narrow-screen layout (the words are the header's)
+QUIET_ATTRS = {"target", "rel", "id", "aria-labelledby", "aria-label", "aria-hidden", "title", "data-label"}
 
 
 class Out:
@@ -177,10 +187,18 @@ class Importer:
             if cls - {"checklist"}:
                 raise ValueError(f"<section class=\"{' '.join(sorted(cls))}\"> in the article")
             return self.kids(node, in_sources, checklist="checklist" in cls)
-        if tag == "div" and "brk" in cls:
+        if tag == "div" and cls & {"brk", "orn"}:  # a section break; orn: the sheet posts' ornament
             if text(node).strip():
                 raise ValueError("a section break with words in it")
+            self.note(f"div.{'brk' if 'brk' in cls else 'orn'} -> <hr>")
             return [Out("hr")]
+        if tag == "div" and "tbl" in cls and node.parent is not None and node.parent.tag == "div" and "tbl" in node.parent.classes():
+            self.note("div.tbl inside div.tbl")  # one table wrapped twice: one wrapper is served
+            return self.kids(node, in_sources)
+        if tag == "p" and "pull" in cls:  # the sheet posts' pull quote: the blog's own <aside class="pull">
+            if cls - {"pull"} or set(node.attrs) - {"class"}:
+                raise ValueError(f"<p class=\"{' '.join(sorted(cls))}\"> with more than a pull quote's class")
+            return [Out("aside", {"class": "pull"}, [Out("p", {}, self.kids(node, in_sources))])]
         if tag == "span" and in_sources:
             if not cls:
                 return self.kids(node, in_sources)
@@ -286,7 +304,7 @@ def artifact_map(root):
     return out
 
 
-def import_post(folder, out_root, artifact_slugs):
+def import_post(folder, out_root, artifact_slugs, date_from_page=False):
     m = re.match(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$", folder.name)
     if not m:
         raise ValueError(f"{folder.name}: a post folder is named YYYY-MM-DD-slug, in lower case")
@@ -325,16 +343,28 @@ def import_post(folder, out_root, artifact_slugs):
     if not dm or dm.group(2) not in MONTHS or not rm:
         raise ValueError(f"{folder.name}: cannot read the date or the reading time in {text(meta)!r}")
     date = datetime.date(int(dm.group(3)), MONTHS[dm.group(2)], int(dm.group(1)))
+    redated = None
     if date != folder_date:
-        raise ValueError(f"{folder.name}: the page is dated {date}, the folder {folder_date}")
+        if not date_from_page:
+            raise ValueError(f"{folder.name}: the page is dated {date}, the folder {folder_date}"
+                             " (--date-from-page serves it on the page's date)")
+        redated = (folder_date, date)  # the writer's dateline decides; the folder's name is only where it was found
     kicker = find(root, lambda n: n.classes() & {"issue", "kicker"})
     if kicker is not None and one_line(text(kicker)) != category:
         raise ValueError(f"{folder.name}: the kicker says {text(kicker)!r}, the meta line {category!r}")
     minutes = int(rm.group(1))
 
-    # the article: everything in <article> but the seal and the sources (one post keeps them inside)
-    body_nodes = [c for c in article.children
-                  if not (isinstance(c, Node) and (c.classes() & {"seal", "sources"}))]
+    # the article: everything in <article> but the seal and the sources (one post keeps them inside);
+    # in the sheet posts <article> is the whole page and the article is its div.essay. The stamp is
+    # chrome wherever it stands (the blog shows its own), its caption with it.
+    essay = find(article, lambda n: n.tag == "div" and "essay" in n.classes())
+    body_nodes = [c for c in (essay or article).children
+                  if not (isinstance(c, Node) and (c.classes() & {"seal", "sources", "stamp"}))]
+    for c in (essay or article).children:
+        if isinstance(c, Node) and "stamp" in c.classes():
+            if c.tag != "figure" or [k.tag for k in c.children if isinstance(k, Node)] != ["img", "figcaption"]:
+                raise ValueError(f"{folder.name}: a stamp that is more than a picture and its caption")
+            imp.note(f"figure.stamp ({one_line(text(c))!r})")
     body = []
     for c in body_nodes:
         body.extend(imp.convert(c))
@@ -349,7 +379,8 @@ def import_post(folder, out_root, artifact_slugs):
         raise ValueError(f"{folder.name}: the sources are not one heading and one numbered list")
     items = []
     for i, li in enumerate((c for c in lists[0].children if isinstance(c, Node)), 1):
-        if li.tag != "li" or not re.fullmatch(rf"(?:s|src-){i}", li.attrs.get("id", "")):
+        # an id, where a post gives one, must be the entry's number (the sheet posts give none: no note points at them)
+        if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-){i}", li.attrs["id"])):
             raise ValueError(f"{folder.name}: source {i} is <{li.tag} id={li.attrs.get('id')!r}>")
         items.append(Out("li", {"id": f"s{i}"}, imp.kids(li, in_sources=True)))
     srcs = Out("section", {"class": "sources"}, [Out("h2", {}, [one_line(text(heads[0]))]), Out("ol", {}, items)])
@@ -374,7 +405,7 @@ def import_post(folder, out_root, artifact_slugs):
     thumbs = [p for p in folder.iterdir() if p.is_file() and p.name.lower().startswith("tb")]
     if len(thumbs) != 1:
         raise ValueError(f"{folder.name}: expected one tb* picture, found {[p.name for p in thumbs]}")
-    dest = out_root / folder.name
+    dest = out_root / f"{date.isoformat()}-{slug}"
     dest.mkdir(parents=True, exist_ok=True)
     w, h = write_thumbs(thumbs[0], dest)
 
@@ -397,7 +428,7 @@ def import_post(folder, out_root, artifact_slugs):
         "---",
     ])
     (dest / "post.html").write_text(front + "\n" + "\n".join(blocks) + "\n" + serialize(srcs) + "\n", encoding="utf-8", newline="\n")
-    return {"slug": slug, "words": len(read), "sources": len(items), "links": imp.links_mapped,
+    return {"slug": slug, "dest": dest.name, "redated": redated, "words": len(read), "sources": len(items), "links": imp.links_mapped,
             "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": thumbs[0].name}
 
 
@@ -417,12 +448,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("folders", nargs="+", type=Path)
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "content" / "blog" / "en")
+    ap.add_argument("--date-from-page", action="store_true",
+                    help="where a folder's date and the page's dateline differ, serve the post on the page's date (said per post)")
     a = ap.parse_args()
     failed = 0
     for folder in a.folders:
         try:
-            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent))
-            print(f"{folder.name}: {r['words']} words, {r['sources']} sources, picture {r['from']} -> {r['thumb']}")
+            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page)
+            print(f"{r['dest']}: {r['words']} words, {r['sources']} sources, picture {r['from']} -> {r['thumb']}")
+            if r["redated"]:
+                print(f"    from {folder.name}: the folder says {r['redated'][0]}, the page {r['redated'][1]}; served on the page's date")
             for old, new in r["links"]:
                 print(f"    link {old} -> {new}")
             if r["dropped"]:
