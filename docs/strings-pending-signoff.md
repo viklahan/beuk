@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13 and 25 to 31 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31 and 37 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 and 32 to 36 are signed off: see "Signed off" below. Sections 25 to 31 are not: V's sign-off covers 14 to 24 and 32 to 36 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24 and 32 to 36 are signed off: see "Signed off" below. Sections 25 to 31 and 37 are not: V's sign-off covers 14 to 24 and 32 to 36 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -24,7 +24,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -18032,3 +18032,1149 @@ Numbered 36: sections 1 to 34 are taken, and 35 is claimed by an open PR (#140).
 - **ar** العربية `af.ellipses`: two `{n} علامتا حذف`, few `{n} علامات حذف`
 - **ar** العربية `af.sceneBreaks`: two `{n} فاصلا مشهد`, few `{n} فواصل مشهد`
 - **ar** العربية `af.noteLabels`: two `{n} تسميتا حاشية`, few `{n} تسميات حاشية`
+
+## 37. Special characters and the desk's line spacing (61 keys, 2026-12-02)
+
+V, 2026-12-02: the toolbar's Em dash tool becomes a split button. Its main part is unchanged; its small ▾ opens a
+palette of the characters a writer cannot type (dashes and spaces, marks, quotes, 24 accented letters with a Capitals
+switch, and a row of the characters this device used last). A Spacing button after Find sets the desk's line spacing
+(Standard, 1.5 lines, Double, also Ctrl/Cmd+Shift+2) on this device only: it never changes the book. The 61 keys are
+in `src/i18n/strings/charpalette.json` (`cp.*` the palette, `ds.*` the spacing); `npm run strings` writes them into
+`client/index.html` (the `BEUK:charpalette` block, Hindi and Marathi in `BEUK:ui-hi-mr`). The Em dash's own name
+in the palette is the existing `tool.emDashTitle`, not repeated here. **English is Claude's, for V to confirm in the
+PR. All 14 other languages below are UNSIGNED drafts written by Claude by hand: not approved, not read by a native
+speaker.** No translation service or API was called. The section number may change when another branch's section
+merges first (take the next free number at merge); it is not covered by any earlier sign-off.
+
+How the drafts were made:
+
+- Placeholders (`{letter}`, `{setting}`) are kept byte for byte; `studio/test/charpalette-strings.test.ts` checks it
+  in every language. `{letter}` is the base letter as the palette shows it (a, A, ae, OE…), so each name reads
+  "{letter} with acute accent" in the language's own order (fr *{letter} accent aigu*, tr *Keskin vurgulu {letter}*,
+  ja *アキュートアクセント付きの{letter}*).
+- The characters' names are the names each language's typography uses where it has one (fr *espace insécable*,
+  de *geschütztes Leerzeichen*, nl *harde spatie*, ru *неразрывный пробел*; the en dash es *semirraya*,
+  fr *tiret demi-cadratin*, de *Halbgeviertstrich*, nl *kastlijntje*), else the Unicode name put into the language.
+- The four spaces' labels (`cp.lab.*`: NBSP, NNBSP, THINSP, HAIRSP) are the same in every language on purpose: they
+  are short codes drawn in a dashed box where the invisible character would be, like a code point; each space's name
+  in the language is its tooltip and accessible name (`cp.c.nbsp` and its neighbours).
+- "The desk" is each pack's own word for it (`goals.minutesLine`, `insights.empty`): es *escritorio*, fr *bureau*,
+  de *Schreibtisch*, it *scrivania*, pt *mesa*, nl *bureau*, pl *biurko*, ru *стол*, tr *masa*, ar *المكتب*, hi/mr
+  *डेस्क*, ja *机*, zh-Hans *书桌*. The shortcut in `ds.title` is written as each pack writes `tool.boldTitle` and
+  `fr.findTitle` (ja and zh-Hans in full-width brackets, as their `fr.findTitle`).
+- The spacing settings follow a word processor's line-spacing menu in each language, with the decimal comma where the
+  language writes one (de *1,5 Zeilen*, fr *1,5 ligne*, ru *Полуторный*, ja *1.5行* / *2行*, zh-Hans *1.5 倍行距* /
+  *双倍行距*).
+
+Points worth a look:
+
+- **fr**, **de** and **it** `ds.standard` is *Standard*, and **fr** `ds.double` is *Double*: each language's own word,
+  spelled as the English one. The strings test lets these (and the four labels) equal English; nothing else may.
+- **de** and **pl** name the quotation marks by their shape and height (de *oben, 66* / *oben, 9* / *unten*, pl *górny,
+  66* / *górny, 9* / *dolny*), because "left" and "right" mislead there: German and Polish open with „ and close with “.
+- **ru** names « » as *ёлочки* (*Кавычка-ёлочка*) and „ as *лапка*.
+- **ar** `cp.c.ldq`… follow the Unicode names' "left"/"right" (*يسرى*/*يمنى*), which name the glyph's shape, not the
+  side it stands on in Arabic text.
+- **nl** calls the Letters group *Bijzondere letters* and **ja** *欧文文字* (Latin letters): a plain "letters" read as
+  every letter there.
+- **hi** and **mr** use the English loanwords the packs already use (*डैश*/*डॅश*, *स्पेस*, *एक्सेंट*/*ॲक्सेंट*).
+- `cp.noPlace` is said when the selection is not in the text (a picture or a scene break selected); `cp.refused` is the
+  ▾'s tooltip on a generated page, as the toolbar's other refusals.
+
+### `cp.title`
+
+- **en** (source, Claude's): Special characters
+- **es** Español: `Caracteres especiales`
+- **fr** Français: `Caractères spéciaux`
+- **de** Deutsch: `Sonderzeichen`
+- **it** Italiano: `Caratteri speciali`
+- **pt** Português: `Caracteres especiais`
+- **nl** Nederlands: `Speciale tekens`
+- **pl** Polski: `Znaki specjalne`
+- **ru** Русский: `Специальные символы`
+- **tr** Türkçe: `Özel karakterler`
+- **ar** العربية: `رموز خاصة`
+- **hi** हिन्दी: `विशेष चिह्न`
+- **mr** मराठी: `विशेष चिन्हे`
+- **ja** 日本語: `特殊文字`
+- **zh-Hans** 简体中文: `特殊字符`
+
+### `cp.openTitle`
+
+- **en** (source, Claude's): More characters: dashes, spaces, marks, quotes and accented letters
+- **es** Español: `Más caracteres: rayas, espacios, signos, comillas y letras acentuadas`
+- **fr** Français: `Plus de caractères : tirets, espaces, signes, guillemets et lettres accentuées`
+- **de** Deutsch: `Weitere Zeichen: Striche, Leerzeichen, Symbole, Anführungszeichen und Buchstaben mit Akzent`
+- **it** Italiano: `Altri caratteri: trattini, spazi, simboli, virgolette e lettere accentate`
+- **pt** Português: `Mais caracteres: travessões, espaços, sinais, aspas e letras acentuadas`
+- **nl** Nederlands: `Meer tekens: streepjes, spaties, symbolen, aanhalingstekens en letters met accenten`
+- **pl** Polski: `Więcej znaków: kreski, spacje, symbole, cudzysłowy i litery ze znakami diakrytycznymi`
+- **ru** Русский: `Другие символы: тире, пробелы, знаки, кавычки и буквы с диакритикой`
+- **tr** Türkçe: `Daha fazla karakter: tireler, boşluklar, işaretler, tırnaklar ve aksanlı harfler`
+- **ar** العربية: `مزيد من الرموز: الشرطات والمسافات والعلامات وعلامات الاقتباس والحروف ذات العلامات`
+- **hi** हिन्दी: `और चिह्न: डैश, स्पेस, निशान, उद्धरण चिह्न और एक्सेंट वाले अक्षर`
+- **mr** मराठी: `आणखी चिन्हे: डॅश, स्पेस, खुणा, अवतरण चिन्हे आणि ॲक्सेंट असलेली अक्षरे`
+- **ja** 日本語: `その他の文字：ダッシュ、スペース、記号、引用符、アクセント付きの文字`
+- **zh-Hans** 简体中文: `更多字符：破折号、空格、符号、引号和带重音的字母`
+
+### `cp.refused`
+
+- **en** (source, Claude's): Special characters — not on a generated page
+- **es** Español: `Caracteres especiales — no en una página generada`
+- **fr** Français: `Caractères spéciaux — pas sur une page générée`
+- **de** Deutsch: `Sonderzeichen — nicht auf einer erzeugten Seite`
+- **it** Italiano: `Caratteri speciali — non in una pagina generata`
+- **pt** Português: `Caracteres especiais — não numa página gerada`
+- **nl** Nederlands: `Speciale tekens — niet op een gegenereerde pagina`
+- **pl** Polski: `Znaki specjalne — nie na stronie generowanej`
+- **ru** Русский: `Специальные символы — не на создаваемой странице`
+- **tr** Türkçe: `Özel karakterler — oluşturulan bir sayfada olmaz`
+- **ar** العربية: `الرموز الخاصة — ليست في صفحة مُولَّدة`
+- **hi** हिन्दी: `विशेष चिह्न — बनाए गए पन्ने पर नहीं`
+- **mr** मराठी: `विशेष चिन्हे — तयार केलेल्या पानावर नाही`
+- **ja** 日本語: `特殊文字 — 自動生成ページでは使えません`
+- **zh-Hans** 简体中文: `特殊字符 — 不能用于生成的页面`
+
+### `cp.noPlace`
+
+- **en** (source, Claude's): Characters go into the text: put the cursor in a line first
+- **es** Español: `Los caracteres van en el texto: primero pon el cursor en una línea`
+- **fr** Français: `Les caractères vont dans le texte : placez d'abord le curseur dans une ligne`
+- **de** Deutsch: `Zeichen kommen in den Text: Setzen Sie den Cursor zuerst in eine Zeile`
+- **it** Italiano: `I caratteri vanno nel testo: prima metti il cursore in una riga`
+- **pt** Português: `Os caracteres vão para o texto: ponha primeiro o cursor numa linha`
+- **nl** Nederlands: `Tekens gaan in de tekst: zet de cursor eerst in een regel`
+- **pl** Polski: `Znaki trafiają do tekstu: najpierw ustaw kursor w wierszu`
+- **ru** Русский: `Символы вставляются в текст: сначала поставьте курсор в строку`
+- **tr** Türkçe: `Karakterler metne girer: önce imleci bir satıra koyun`
+- **ar** العربية: `تدخل الرموز في النص: ضع المؤشر في سطر أولًا`
+- **hi** हिन्दी: `चिह्न टेक्स्ट में जाते हैं: पहले कर्सर किसी लाइन में रखें`
+- **mr** मराठी: `चिन्हे मजकुरात जातात: आधी कर्सर एखाद्या ओळीत ठेवा`
+- **ja** 日本語: `文字は本文に入ります。まずカーソルを行の中に置いてください`
+- **zh-Hans** 简体中文: `字符会插入正文：请先把光标放在某一行中`
+
+### `cp.g.recent`
+
+- **en** (source, Claude's): Recently used
+- **es** Español: `Usados recientemente`
+- **fr** Français: `Utilisés récemment`
+- **de** Deutsch: `Zuletzt verwendet`
+- **it** Italiano: `Usati di recente`
+- **pt** Português: `Usados recentemente`
+- **nl** Nederlands: `Recent gebruikt`
+- **pl** Polski: `Ostatnio używane`
+- **ru** Русский: `Недавние`
+- **tr** Türkçe: `Son kullanılanlar`
+- **ar** العربية: `المستخدمة مؤخرًا`
+- **hi** हिन्दी: `हाल में इस्तेमाल किए गए`
+- **mr** मराठी: `अलीकडे वापरलेली`
+- **ja** 日本語: `最近使った文字`
+- **zh-Hans** 简体中文: `最近使用`
+
+### `cp.g.dashes`
+
+- **en** (source, Claude's): Dashes and spaces
+- **es** Español: `Rayas y espacios`
+- **fr** Français: `Tirets et espaces`
+- **de** Deutsch: `Striche und Leerzeichen`
+- **it** Italiano: `Trattini e spazi`
+- **pt** Português: `Travessões e espaços`
+- **nl** Nederlands: `Streepjes en spaties`
+- **pl** Polski: `Kreski i spacje`
+- **ru** Русский: `Тире и пробелы`
+- **tr** Türkçe: `Tireler ve boşluklar`
+- **ar** العربية: `الشرطات والمسافات`
+- **hi** हिन्दी: `डैश और स्पेस`
+- **mr** मराठी: `डॅश आणि स्पेस`
+- **ja** 日本語: `ダッシュとスペース`
+- **zh-Hans** 简体中文: `破折号和空格`
+
+### `cp.g.marks`
+
+- **en** (source, Claude's): Marks
+- **es** Español: `Signos`
+- **fr** Français: `Signes`
+- **de** Deutsch: `Symbole`
+- **it** Italiano: `Simboli`
+- **pt** Português: `Sinais`
+- **nl** Nederlands: `Symbolen`
+- **pl** Polski: `Symbole`
+- **ru** Русский: `Знаки`
+- **tr** Türkçe: `İşaretler`
+- **ar** العربية: `العلامات`
+- **hi** हिन्दी: `निशान`
+- **mr** मराठी: `खुणा`
+- **ja** 日本語: `記号`
+- **zh-Hans** 简体中文: `符号`
+
+### `cp.g.quotes`
+
+- **en** (source, Claude's): Quotes
+- **es** Español: `Comillas`
+- **fr** Français: `Guillemets`
+- **de** Deutsch: `Anführungszeichen`
+- **it** Italiano: `Virgolette`
+- **pt** Português: `Aspas`
+- **nl** Nederlands: `Aanhalingstekens`
+- **pl** Polski: `Cudzysłowy`
+- **ru** Русский: `Кавычки`
+- **tr** Türkçe: `Tırnak işaretleri`
+- **ar** العربية: `علامات الاقتباس`
+- **hi** हिन्दी: `उद्धरण चिह्न`
+- **mr** मराठी: `अवतरण चिन्हे`
+- **ja** 日本語: `引用符`
+- **zh-Hans** 简体中文: `引号`
+
+### `cp.g.letters`
+
+- **en** (source, Claude's): Letters
+- **es** Español: `Letras`
+- **fr** Français: `Lettres`
+- **de** Deutsch: `Buchstaben`
+- **it** Italiano: `Lettere`
+- **pt** Português: `Letras`
+- **nl** Nederlands: `Bijzondere letters`
+- **pl** Polski: `Litery`
+- **ru** Русский: `Буквы`
+- **tr** Türkçe: `Harfler`
+- **ar** العربية: `الحروف`
+- **hi** हिन्दी: `अक्षर`
+- **mr** मराठी: `अक्षरे`
+- **ja** 日本語: `欧文文字`
+- **zh-Hans** 简体中文: `字母`
+
+### `cp.caps`
+
+- **en** (source, Claude's): Capitals
+- **es** Español: `Mayúsculas`
+- **fr** Français: `Majuscules`
+- **de** Deutsch: `Großbuchstaben`
+- **it** Italiano: `Maiuscole`
+- **pt** Português: `Maiúsculas`
+- **nl** Nederlands: `Hoofdletters`
+- **pl** Polski: `Wielkie litery`
+- **ru** Русский: `Заглавные`
+- **tr** Türkçe: `Büyük harfler`
+- **ar** العربية: `الأحرف الكبيرة`
+- **hi** हिन्दी: `बड़े अक्षर`
+- **mr** मराठी: `मोठी अक्षरे`
+- **ja** 日本語: `大文字`
+- **zh-Hans** 简体中文: `大写`
+
+### `cp.c.enDash`
+
+- **en** (source, Claude's): En dash
+- **es** Español: `Semirraya`
+- **fr** Français: `Tiret demi-cadratin`
+- **de** Deutsch: `Halbgeviertstrich`
+- **it** Italiano: `Trattino medio`
+- **pt** Português: `Meia-risca`
+- **nl** Nederlands: `Kastlijntje`
+- **pl** Polski: `Półpauza`
+- **ru** Русский: `Короткое тире`
+- **tr** Türkçe: `Kısa tire`
+- **ar** العربية: `شرطة قصيرة`
+- **hi** हिन्दी: `छोटा डैश`
+- **mr** मराठी: `एन डॅश`
+- **ja** 日本語: `二分ダッシュ`
+- **zh-Hans** 简体中文: `短破折号`
+
+### `cp.c.ellipsis`
+
+- **en** (source, Claude's): Ellipsis
+- **es** Español: `Puntos suspensivos`
+- **fr** Français: `Points de suspension`
+- **de** Deutsch: `Auslassungspunkte`
+- **it** Italiano: `Puntini di sospensione`
+- **pt** Português: `Reticências`
+- **nl** Nederlands: `Beletselteken`
+- **pl** Polski: `Wielokropek`
+- **ru** Русский: `Многоточие`
+- **tr** Türkçe: `Üç nokta`
+- **ar** العربية: `علامة حذف`
+- **hi** हिन्दी: `लोप चिह्न`
+- **mr** मराठी: `लोपचिन्ह`
+- **ja** 日本語: `三点リーダー`
+- **zh-Hans** 简体中文: `省略号`
+
+### `cp.c.nbsp`
+
+- **en** (source, Claude's): No-break space
+- **es** Español: `Espacio de no separación`
+- **fr** Français: `Espace insécable`
+- **de** Deutsch: `Geschütztes Leerzeichen`
+- **it** Italiano: `Spazio non separabile`
+- **pt** Português: `Espaço inseparável`
+- **nl** Nederlands: `Harde spatie`
+- **pl** Polski: `Spacja nierozdzielająca`
+- **ru** Русский: `Неразрывный пробел`
+- **tr** Türkçe: `Bölünemez boşluk`
+- **ar** العربية: `مسافة غير منقسمة`
+- **hi** हिन्दी: `न टूटने वाली स्पेस`
+- **mr** मराठी: `न तुटणारी स्पेस`
+- **ja** 日本語: `ノーブレークスペース`
+- **zh-Hans** 简体中文: `不换行空格`
+
+### `cp.c.nnbsp`
+
+- **en** (source, Claude's): Narrow no-break space
+- **es** Español: `Espacio estrecho de no separación`
+- **fr** Français: `Espace fine insécable`
+- **de** Deutsch: `Schmales geschütztes Leerzeichen`
+- **it** Italiano: `Spazio stretto non separabile`
+- **pt** Português: `Espaço estreito inseparável`
+- **nl** Nederlands: `Smalle harde spatie`
+- **pl** Polski: `Wąska spacja nierozdzielająca`
+- **ru** Русский: `Узкий неразрывный пробел`
+- **tr** Türkçe: `Dar bölünemez boşluk`
+- **ar** العربية: `مسافة ضيقة غير منقسمة`
+- **hi** हिन्दी: `संकरी न टूटने वाली स्पेस`
+- **mr** मराठी: `अरुंद न तुटणारी स्पेस`
+- **ja** 日本語: `狭いノーブレークスペース`
+- **zh-Hans** 简体中文: `窄不换行空格`
+
+### `cp.c.thin`
+
+- **en** (source, Claude's): Thin space
+- **es** Español: `Espacio fino`
+- **fr** Français: `Espace fine`
+- **de** Deutsch: `Schmales Leerzeichen`
+- **it** Italiano: `Spazio sottile`
+- **pt** Português: `Espaço fino`
+- **nl** Nederlands: `Dunne spatie`
+- **pl** Polski: `Cienka spacja`
+- **ru** Русский: `Тонкая шпация`
+- **tr** Türkçe: `İnce boşluk`
+- **ar** العربية: `مسافة رفيعة`
+- **hi** हिन्दी: `पतली स्पेस`
+- **mr** मराठी: `बारीक स्पेस`
+- **ja** 日本語: `シンスペース`
+- **zh-Hans** 简体中文: `细空格`
+
+### `cp.c.hair`
+
+- **en** (source, Claude's): Hair space
+- **es** Español: `Espacio ultrafino`
+- **fr** Français: `Espace ultrafine`
+- **de** Deutsch: `Haarfeines Leerzeichen`
+- **it** Italiano: `Spazio finissimo`
+- **pt** Português: `Espaço finíssimo`
+- **nl** Nederlands: `Haarspatie`
+- **pl** Polski: `Włosowa spacja`
+- **ru** Русский: `Волосяная шпация`
+- **tr** Türkçe: `Kıl boşluk`
+- **ar** العربية: `مسافة شعرية`
+- **hi** हिन्दी: `बहुत पतली स्पेस`
+- **mr** मराठी: `अतिशय बारीक स्पेस`
+- **ja** 日本語: `ヘアスペース`
+- **zh-Hans** 简体中文: `极细空格`
+
+### `cp.lab.nbsp`
+
+- **en** (source, Claude's): NBSP
+- **es** Español: `NBSP`
+- **fr** Français: `NBSP`
+- **de** Deutsch: `NBSP`
+- **it** Italiano: `NBSP`
+- **pt** Português: `NBSP`
+- **nl** Nederlands: `NBSP`
+- **pl** Polski: `NBSP`
+- **ru** Русский: `NBSP`
+- **tr** Türkçe: `NBSP`
+- **ar** العربية: `NBSP`
+- **hi** हिन्दी: `NBSP`
+- **mr** मराठी: `NBSP`
+- **ja** 日本語: `NBSP`
+- **zh-Hans** 简体中文: `NBSP`
+
+### `cp.lab.nnbsp`
+
+- **en** (source, Claude's): NNBSP
+- **es** Español: `NNBSP`
+- **fr** Français: `NNBSP`
+- **de** Deutsch: `NNBSP`
+- **it** Italiano: `NNBSP`
+- **pt** Português: `NNBSP`
+- **nl** Nederlands: `NNBSP`
+- **pl** Polski: `NNBSP`
+- **ru** Русский: `NNBSP`
+- **tr** Türkçe: `NNBSP`
+- **ar** العربية: `NNBSP`
+- **hi** हिन्दी: `NNBSP`
+- **mr** मराठी: `NNBSP`
+- **ja** 日本語: `NNBSP`
+- **zh-Hans** 简体中文: `NNBSP`
+
+### `cp.lab.thin`
+
+- **en** (source, Claude's): THINSP
+- **es** Español: `THINSP`
+- **fr** Français: `THINSP`
+- **de** Deutsch: `THINSP`
+- **it** Italiano: `THINSP`
+- **pt** Português: `THINSP`
+- **nl** Nederlands: `THINSP`
+- **pl** Polski: `THINSP`
+- **ru** Русский: `THINSP`
+- **tr** Türkçe: `THINSP`
+- **ar** العربية: `THINSP`
+- **hi** हिन्दी: `THINSP`
+- **mr** मराठी: `THINSP`
+- **ja** 日本語: `THINSP`
+- **zh-Hans** 简体中文: `THINSP`
+
+### `cp.lab.hair`
+
+- **en** (source, Claude's): HAIRSP
+- **es** Español: `HAIRSP`
+- **fr** Français: `HAIRSP`
+- **de** Deutsch: `HAIRSP`
+- **it** Italiano: `HAIRSP`
+- **pt** Português: `HAIRSP`
+- **nl** Nederlands: `HAIRSP`
+- **pl** Polski: `HAIRSP`
+- **ru** Русский: `HAIRSP`
+- **tr** Türkçe: `HAIRSP`
+- **ar** العربية: `HAIRSP`
+- **hi** हिन्दी: `HAIRSP`
+- **mr** मराठी: `HAIRSP`
+- **ja** 日本語: `HAIRSP`
+- **zh-Hans** 简体中文: `HAIRSP`
+
+### `cp.c.section`
+
+- **en** (source, Claude's): Section sign
+- **es** Español: `Signo de sección`
+- **fr** Français: `Signe de paragraphe`
+- **de** Deutsch: `Paragrafenzeichen`
+- **it** Italiano: `Segno di paragrafo`
+- **pt** Português: `Sinal de secção`
+- **nl** Nederlands: `Paragraafteken`
+- **pl** Polski: `Paragraf`
+- **ru** Русский: `Знак параграфа`
+- **tr** Türkçe: `Bölüm işareti`
+- **ar** العربية: `علامة القسم`
+- **hi** हिन्दी: `सेक्शन चिह्न`
+- **mr** मराठी: `सेक्शन चिन्ह`
+- **ja** 日本語: `節記号`
+- **zh-Hans** 简体中文: `章节符号`
+
+### `cp.c.pilcrow`
+
+- **en** (source, Claude's): Pilcrow (paragraph sign)
+- **es** Español: `Calderón (signo de párrafo)`
+- **fr** Français: `Pied-de-mouche`
+- **de** Deutsch: `Absatzzeichen (Alinea)`
+- **it** Italiano: `Piede di mosca (segno di capoverso)`
+- **pt** Português: `Caldeirão (sinal de parágrafo)`
+- **nl** Nederlands: `Alineateken`
+- **pl** Polski: `Znak akapitu`
+- **ru** Русский: `Знак абзаца`
+- **tr** Türkçe: `Paragraf işareti`
+- **ar** العربية: `علامة الفقرة`
+- **hi** हिन्दी: `पैराग्राफ़ चिह्न`
+- **mr** मराठी: `परिच्छेद चिन्ह`
+- **ja** 日本語: `段落記号`
+- **zh-Hans** 简体中文: `段落符号`
+
+### `cp.c.dagger`
+
+- **en** (source, Claude's): Dagger
+- **es** Español: `Obelisco (cruz)`
+- **fr** Français: `Croix (obèle)`
+- **de** Deutsch: `Kreuz (Dolch)`
+- **it** Italiano: `Croce (obelo)`
+- **pt** Português: `Cruz (obelisco)`
+- **nl** Nederlands: `Kruisje (dolk)`
+- **pl** Polski: `Krzyżyk (obelisk)`
+- **ru** Русский: `Крестик`
+- **tr** Türkçe: `Hançer işareti`
+- **ar** العربية: `علامة الخنجر`
+- **hi** हिन्दी: `डैगर चिह्न`
+- **mr** मराठी: `डॅगर चिन्ह`
+- **ja** 日本語: `ダガー（短剣符）`
+- **zh-Hans** 简体中文: `剑号`
+
+### `cp.c.ddagger`
+
+- **en** (source, Claude's): Double dagger
+- **es** Español: `Obelisco doble`
+- **fr** Français: `Double croix`
+- **de** Deutsch: `Doppelkreuz`
+- **it** Italiano: `Croce doppia`
+- **pt** Português: `Cruz dupla`
+- **nl** Nederlands: `Dubbel kruisje`
+- **pl** Polski: `Podwójny krzyżyk`
+- **ru** Русский: `Двойной крестик`
+- **tr** Türkçe: `Çift hançer işareti`
+- **ar** العربية: `علامة الخنجر المزدوج`
+- **hi** हिन्दी: `डबल डैगर चिह्न`
+- **mr** मराठी: `दुहेरी डॅगर चिन्ह`
+- **ja** 日本語: `ダブルダガー（二重短剣符）`
+- **zh-Hans** 简体中文: `双剑号`
+
+### `cp.c.bullet`
+
+- **en** (source, Claude's): Bullet
+- **es** Español: `Viñeta`
+- **fr** Français: `Puce`
+- **de** Deutsch: `Aufzählungspunkt`
+- **it** Italiano: `Punto elenco`
+- **pt** Português: `Marca de lista`
+- **nl** Nederlands: `Opsommingsteken`
+- **pl** Polski: `Punktor`
+- **ru** Русский: `Маркер списка`
+- **tr** Türkçe: `Madde imi`
+- **ar** العربية: `نقطة تعداد`
+- **hi** हिन्दी: `बुलेट`
+- **mr** मराठी: `बुलेट`
+- **ja** 日本語: `ビュレット`
+- **zh-Hans** 简体中文: `项目符号`
+
+### `cp.c.asterism`
+
+- **en** (source, Claude's): Asterism
+- **es** Español: `Asterismo`
+- **fr** Français: `Astérisme`
+- **de** Deutsch: `Asterismus`
+- **it** Italiano: `Asterismo`
+- **pt** Português: `Asterismo`
+- **nl** Nederlands: `Asterisme`
+- **pl** Polski: `Asteryzm`
+- **ru** Русский: `Астеризм`
+- **tr** Türkçe: `Asterizm (üç yıldız)`
+- **ar** العربية: `علامة النجوم الثلاث`
+- **hi** हिन्दी: `तीन तारों का चिह्न (एस्टरिज़्म)`
+- **mr** मराठी: `तीन ताऱ्यांचे चिन्ह (ॲस्टेरिझम)`
+- **ja** 日本語: `アステリズム`
+- **zh-Hans** 简体中文: `三星号`
+
+### `cp.c.degree`
+
+- **en** (source, Claude's): Degree sign
+- **es** Español: `Signo de grado`
+- **fr** Français: `Signe degré`
+- **de** Deutsch: `Gradzeichen`
+- **it** Italiano: `Simbolo del grado`
+- **pt** Português: `Sinal de grau`
+- **nl** Nederlands: `Gradenteken`
+- **pl** Polski: `Znak stopnia`
+- **ru** Русский: `Знак градуса`
+- **tr** Türkçe: `Derece işareti`
+- **ar** العربية: `علامة الدرجة`
+- **hi** हिन्दी: `डिग्री चिह्न`
+- **mr** मराठी: `अंश चिन्ह`
+- **ja** 日本語: `度記号`
+- **zh-Hans** 简体中文: `度数符号`
+
+### `cp.c.times`
+
+- **en** (source, Claude's): Multiplication sign
+- **es** Español: `Signo de multiplicación`
+- **fr** Français: `Signe de multiplication`
+- **de** Deutsch: `Malzeichen`
+- **it** Italiano: `Segno di moltiplicazione`
+- **pt** Português: `Sinal de multiplicação`
+- **nl** Nederlands: `Maalteken`
+- **pl** Polski: `Znak mnożenia`
+- **ru** Русский: `Знак умножения`
+- **tr** Türkçe: `Çarpı işareti`
+- **ar** العربية: `علامة الضرب`
+- **hi** हिन्दी: `गुणा का चिह्न`
+- **mr** मराठी: `गुणाकार चिन्ह`
+- **ja** 日本語: `乗算記号`
+- **zh-Hans** 简体中文: `乘号`
+
+### `cp.c.plusMinus`
+
+- **en** (source, Claude's): Plus-minus sign
+- **es** Español: `Signo más-menos`
+- **fr** Français: `Signe plus ou moins`
+- **de** Deutsch: `Plusminuszeichen`
+- **it** Italiano: `Segno più o meno`
+- **pt** Português: `Sinal de mais ou menos`
+- **nl** Nederlands: `Plus-minteken`
+- **pl** Polski: `Znak plus-minus`
+- **ru** Русский: `Знак плюс-минус`
+- **tr** Türkçe: `Artı-eksi işareti`
+- **ar** العربية: `علامة زائد أو ناقص`
+- **hi** हिन्दी: `धन-ऋण चिह्न`
+- **mr** मराठी: `अधिक-उणे चिन्ह`
+- **ja** 日本語: `プラスマイナス記号`
+- **zh-Hans** 简体中文: `正负号`
+
+### `cp.c.copyright`
+
+- **en** (source, Claude's): Copyright sign
+- **es** Español: `Signo de copyright`
+- **fr** Français: `Symbole copyright`
+- **de** Deutsch: `Copyright-Zeichen`
+- **it** Italiano: `Simbolo di copyright`
+- **pt** Português: `Símbolo de direitos de autor`
+- **nl** Nederlands: `Copyrightteken`
+- **pl** Polski: `Znak praw autorskich`
+- **ru** Русский: `Знак авторского права`
+- **tr** Türkçe: `Telif hakkı işareti`
+- **ar** العربية: `علامة حقوق النشر`
+- **hi** हिन्दी: `कॉपीराइट चिह्न`
+- **mr** मराठी: `कॉपीराइट चिन्ह`
+- **ja** 日本語: `著作権記号`
+- **zh-Hans** 简体中文: `版权符号`
+
+### `cp.c.registered`
+
+- **en** (source, Claude's): Registered sign
+- **es** Español: `Signo de marca registrada`
+- **fr** Français: `Symbole marque déposée`
+- **de** Deutsch: `Zeichen für eingetragene Marke`
+- **it** Italiano: `Simbolo di marchio registrato`
+- **pt** Português: `Símbolo de marca registada`
+- **nl** Nederlands: `Teken voor gedeponeerd merk`
+- **pl** Polski: `Znak zastrzeżonego znaku towarowego`
+- **ru** Русский: `Знак зарегистрированного товарного знака`
+- **tr** Türkçe: `Tescilli marka işareti`
+- **ar** العربية: `علامة العلامة التجارية المسجّلة`
+- **hi** हिन्दी: `रजिस्टर्ड ट्रेडमार्क चिह्न`
+- **mr** मराठी: `नोंदणीकृत ट्रेडमार्क चिन्ह`
+- **ja** 日本語: `登録商標記号`
+- **zh-Hans** 简体中文: `注册商标符号`
+
+### `cp.c.trademark`
+
+- **en** (source, Claude's): Trade mark sign
+- **es** Español: `Signo de marca comercial`
+- **fr** Français: `Symbole marque commerciale`
+- **de** Deutsch: `Markenzeichen (Trademark)`
+- **it** Italiano: `Simbolo di marchio commerciale`
+- **pt** Português: `Símbolo de marca comercial`
+- **nl** Nederlands: `Handelsmerkteken`
+- **pl** Polski: `Znak towarowy`
+- **ru** Русский: `Знак товарного знака`
+- **tr** Türkçe: `Ticari marka işareti`
+- **ar** العربية: `علامة العلامة التجارية`
+- **hi** हिन्दी: `ट्रेडमार्क चिह्न`
+- **mr** मराठी: `ट्रेडमार्क चिन्ह`
+- **ja** 日本語: `商標記号`
+- **zh-Hans** 简体中文: `商标符号`
+
+### `cp.c.numero`
+
+- **en** (source, Claude's): Numero sign
+- **es** Español: `Signo de número`
+- **fr** Français: `Signe numéro`
+- **de** Deutsch: `Nummernzeichen`
+- **it** Italiano: `Simbolo di numero`
+- **pt** Português: `Sinal de número`
+- **nl** Nederlands: `Nummerteken`
+- **pl** Polski: `Znak numeru`
+- **ru** Русский: `Знак номера`
+- **tr** Türkçe: `Numara işareti`
+- **ar** العربية: `علامة الرقم`
+- **hi** हिन्दी: `नंबर चिह्न`
+- **mr** मराठी: `क्रमांक चिन्ह`
+- **ja** 日本語: `ナンバー記号`
+- **zh-Hans** 简体中文: `编号符号`
+
+### `cp.c.prime`
+
+- **en** (source, Claude's): Prime (feet, minutes)
+- **es** Español: `Prima (pies, minutos)`
+- **fr** Français: `Prime (pieds, minutes)`
+- **de** Deutsch: `Prime (Fuß, Minuten)`
+- **it** Italiano: `Primo (piedi, minuti)`
+- **pt** Português: `Plica (pés, minutos)`
+- **nl** Nederlands: `Prime (voet, minuten)`
+- **pl** Polski: `Prim (stopy, minuty)`
+- **ru** Русский: `Штрих (футы, минуты)`
+- **tr** Türkçe: `Prim işareti (fit, dakika)`
+- **ar** العربية: `علامة البرايم (أقدام، دقائق)`
+- **hi** हिन्दी: `प्राइम (फ़ुट, मिनट)`
+- **mr** मराठी: `प्राइम (फूट, मिनिटे)`
+- **ja** 日本語: `プライム（フィート、分）`
+- **zh-Hans** 简体中文: `角分符号（英尺、分）`
+
+### `cp.c.dprime`
+
+- **en** (source, Claude's): Double prime (inches, seconds)
+- **es** Español: `Doble prima (pulgadas, segundos)`
+- **fr** Français: `Double prime (pouces, secondes)`
+- **de** Deutsch: `Doppelprime (Zoll, Sekunden)`
+- **it** Italiano: `Secondo (pollici, secondi)`
+- **pt** Português: `Plica dupla (polegadas, segundos)`
+- **nl** Nederlands: `Dubbele prime (inch, seconden)`
+- **pl** Polski: `Bis (cale, sekundy)`
+- **ru** Русский: `Двойной штрих (дюймы, секунды)`
+- **tr** Türkçe: `Çift prim işareti (inç, saniye)`
+- **ar** العربية: `علامة البرايم المزدوجة (بوصات، ثوانٍ)`
+- **hi** हिन्दी: `डबल प्राइम (इंच, सेकंड)`
+- **mr** मराठी: `दुहेरी प्राइम (इंच, सेकंद)`
+- **ja** 日本語: `ダブルプライム（インチ、秒）`
+- **zh-Hans** 简体中文: `角秒符号（英寸、秒）`
+
+### `cp.c.ldq`
+
+- **en** (source, Claude's): Left double quotation mark
+- **es** Español: `Comilla doble de apertura`
+- **fr** Français: `Guillemet anglais double ouvrant`
+- **de** Deutsch: `Doppeltes Anführungszeichen oben, 66`
+- **it** Italiano: `Virgolette alte doppie di apertura`
+- **pt** Português: `Aspas duplas de abertura`
+- **nl** Nederlands: `Dubbel aanhalingsteken, openend`
+- **pl** Polski: `Cudzysłów górny podwójny, 66`
+- **ru** Русский: `Двойная верхняя кавычка, левая`
+- **tr** Türkçe: `Açılış çift tırnağı`
+- **ar** العربية: `علامة اقتباس مزدوجة يسرى`
+- **hi** हिन्दी: `खुलने वाला दोहरा उद्धरण चिह्न`
+- **mr** मराठी: `उघडणारे दुहेरी अवतरण चिन्ह`
+- **ja** 日本語: `左ダブル引用符`
+- **zh-Hans** 简体中文: `左双引号`
+
+### `cp.c.rdq`
+
+- **en** (source, Claude's): Right double quotation mark
+- **es** Español: `Comilla doble de cierre`
+- **fr** Français: `Guillemet anglais double fermant`
+- **de** Deutsch: `Doppeltes Anführungszeichen oben, 99`
+- **it** Italiano: `Virgolette alte doppie di chiusura`
+- **pt** Português: `Aspas duplas de fecho`
+- **nl** Nederlands: `Dubbel aanhalingsteken, sluitend`
+- **pl** Polski: `Cudzysłów górny podwójny, 99`
+- **ru** Русский: `Двойная верхняя кавычка, правая`
+- **tr** Türkçe: `Kapanış çift tırnağı`
+- **ar** العربية: `علامة اقتباس مزدوجة يمنى`
+- **hi** हिन्दी: `बंद होने वाला दोहरा उद्धरण चिह्न`
+- **mr** मराठी: `बंद करणारे दुहेरी अवतरण चिन्ह`
+- **ja** 日本語: `右ダブル引用符`
+- **zh-Hans** 简体中文: `右双引号`
+
+### `cp.c.lsq`
+
+- **en** (source, Claude's): Left single quotation mark
+- **es** Español: `Comilla simple de apertura`
+- **fr** Français: `Guillemet anglais simple ouvrant`
+- **de** Deutsch: `Einfaches Anführungszeichen oben, 6`
+- **it** Italiano: `Virgoletta alta singola di apertura`
+- **pt** Português: `Aspa simples de abertura`
+- **nl** Nederlands: `Enkel aanhalingsteken, openend`
+- **pl** Polski: `Cudzysłów górny pojedynczy, 6`
+- **ru** Русский: `Одинарная верхняя кавычка, левая`
+- **tr** Türkçe: `Açılış tek tırnağı`
+- **ar** العربية: `علامة اقتباس مفردة يسرى`
+- **hi** हिन्दी: `खुलने वाला एकल उद्धरण चिह्न`
+- **mr** मराठी: `उघडणारे एकेरी अवतरण चिन्ह`
+- **ja** 日本語: `左シングル引用符`
+- **zh-Hans** 简体中文: `左单引号`
+
+### `cp.c.rsq`
+
+- **en** (source, Claude's): Right single quotation mark (apostrophe)
+- **es** Español: `Comilla simple de cierre (apóstrofo)`
+- **fr** Français: `Guillemet anglais simple fermant (apostrophe)`
+- **de** Deutsch: `Einfaches Anführungszeichen oben, 9 (Apostroph)`
+- **it** Italiano: `Virgoletta alta singola di chiusura (apostrofo)`
+- **pt** Português: `Aspa simples de fecho (apóstrofo)`
+- **nl** Nederlands: `Enkel aanhalingsteken, sluitend (apostrof)`
+- **pl** Polski: `Cudzysłów górny pojedynczy, 9 (apostrof)`
+- **ru** Русский: `Одинарная верхняя кавычка, правая (апостроф)`
+- **tr** Türkçe: `Kapanış tek tırnağı (kesme işareti)`
+- **ar** العربية: `علامة اقتباس مفردة يمنى (فاصلة عليا)`
+- **hi** हिन्दी: `बंद होने वाला एकल उद्धरण चिह्न (अपॉस्ट्रॉफ़ी)`
+- **mr** मराठी: `बंद करणारे एकेरी अवतरण चिन्ह (अपॉस्ट्रॉफी)`
+- **ja** 日本語: `右シングル引用符（アポストロフィ）`
+- **zh-Hans** 简体中文: `右单引号（撇号）`
+
+### `cp.c.laquo`
+
+- **en** (source, Claude's): Left-pointing double guillemet
+- **es** Español: `Comilla angular doble hacia la izquierda`
+- **fr** Français: `Guillemet double pointant à gauche`
+- **de** Deutsch: `Doppeltes Guillemet, nach links weisend`
+- **it** Italiano: `Virgolette angolari doppie verso sinistra`
+- **pt** Português: `Aspas angulares duplas para a esquerda`
+- **nl** Nederlands: `Dubbele guillemet, naar links wijzend`
+- **pl** Polski: `Podwójny cudzysłów francuski, w lewo`
+- **ru** Русский: `Кавычка-ёлочка, открывающая`
+- **tr** Türkçe: `Sola bakan köşeli çift tırnak`
+- **ar** العربية: `علامة تنصيص مزدوجة متجهة إلى اليسار`
+- **hi** हिन्दी: `बाईं ओर इशारा करता दोहरा कोणीय उद्धरण चिह्न`
+- **mr** मराठी: `डावीकडे टोक असलेले दुहेरी कोनीय अवतरण चिन्ह`
+- **ja** 日本語: `左向きダブルギユメ`
+- **zh-Hans** 简体中文: `左双尖引号`
+
+### `cp.c.raquo`
+
+- **en** (source, Claude's): Right-pointing double guillemet
+- **es** Español: `Comilla angular doble hacia la derecha`
+- **fr** Français: `Guillemet double pointant à droite`
+- **de** Deutsch: `Doppeltes Guillemet, nach rechts weisend`
+- **it** Italiano: `Virgolette angolari doppie verso destra`
+- **pt** Português: `Aspas angulares duplas para a direita`
+- **nl** Nederlands: `Dubbele guillemet, naar rechts wijzend`
+- **pl** Polski: `Podwójny cudzysłów francuski, w prawo`
+- **ru** Русский: `Кавычка-ёлочка, закрывающая`
+- **tr** Türkçe: `Sağa bakan köşeli çift tırnak`
+- **ar** العربية: `علامة تنصيص مزدوجة متجهة إلى اليمين`
+- **hi** हिन्दी: `दाईं ओर इशारा करता दोहरा कोणीय उद्धरण चिह्न`
+- **mr** मराठी: `उजवीकडे टोक असलेले दुहेरी कोनीय अवतरण चिन्ह`
+- **ja** 日本語: `右向きダブルギユメ`
+- **zh-Hans** 简体中文: `右双尖引号`
+
+### `cp.c.lsaquo`
+
+- **en** (source, Claude's): Left-pointing single guillemet
+- **es** Español: `Comilla angular simple hacia la izquierda`
+- **fr** Français: `Guillemet simple pointant à gauche`
+- **de** Deutsch: `Einfaches Guillemet, nach links weisend`
+- **it** Italiano: `Virgoletta angolare singola verso sinistra`
+- **pt** Português: `Aspa angular simples para a esquerda`
+- **nl** Nederlands: `Enkele guillemet, naar links wijzend`
+- **pl** Polski: `Pojedynczy cudzysłów francuski, w lewo`
+- **ru** Русский: `Одинарная ёлочка, открывающая`
+- **tr** Türkçe: `Sola bakan köşeli tek tırnak`
+- **ar** العربية: `علامة تنصيص مفردة متجهة إلى اليسار`
+- **hi** हिन्दी: `बाईं ओर इशारा करता एकल कोणीय उद्धरण चिह्न`
+- **mr** मराठी: `डावीकडे टोक असलेले एकेरी कोनीय अवतरण चिन्ह`
+- **ja** 日本語: `左向きシングルギユメ`
+- **zh-Hans** 简体中文: `左单尖引号`
+
+### `cp.c.rsaquo`
+
+- **en** (source, Claude's): Right-pointing single guillemet
+- **es** Español: `Comilla angular simple hacia la derecha`
+- **fr** Français: `Guillemet simple pointant à droite`
+- **de** Deutsch: `Einfaches Guillemet, nach rechts weisend`
+- **it** Italiano: `Virgoletta angolare singola verso destra`
+- **pt** Português: `Aspa angular simples para a direita`
+- **nl** Nederlands: `Enkele guillemet, naar rechts wijzend`
+- **pl** Polski: `Pojedynczy cudzysłów francuski, w prawo`
+- **ru** Русский: `Одинарная ёлочка, закрывающая`
+- **tr** Türkçe: `Sağa bakan köşeli tek tırnak`
+- **ar** العربية: `علامة تنصيص مفردة متجهة إلى اليمين`
+- **hi** हिन्दी: `दाईं ओर इशारा करता एकल कोणीय उद्धरण चिह्न`
+- **mr** मराठी: `उजवीकडे टोक असलेले एकेरी कोनीय अवतरण चिन्ह`
+- **ja** 日本語: `右向きシングルギユメ`
+- **zh-Hans** 简体中文: `右单尖引号`
+
+### `cp.c.bdquo`
+
+- **en** (source, Claude's): Low double quotation mark
+- **es** Español: `Comilla doble baja`
+- **fr** Français: `Guillemet double bas`
+- **de** Deutsch: `Doppeltes Anführungszeichen unten`
+- **it** Italiano: `Virgolette doppie basse`
+- **pt** Português: `Aspas duplas baixas`
+- **nl** Nederlands: `Dubbel aanhalingsteken laag`
+- **pl** Polski: `Cudzysłów dolny podwójny`
+- **ru** Русский: `Двойная нижняя кавычка (лапка)`
+- **tr** Türkçe: `Alt çift tırnak`
+- **ar** العربية: `علامة اقتباس مزدوجة سفلية`
+- **hi** हिन्दी: `नीचे का दोहरा उद्धरण चिह्न`
+- **mr** मराठी: `खालचे दुहेरी अवतरण चिन्ह`
+- **ja** 日本語: `下付きダブル引用符`
+- **zh-Hans** 简体中文: `下双引号`
+
+### `cp.c.sbquo`
+
+- **en** (source, Claude's): Low single quotation mark
+- **es** Español: `Comilla simple baja`
+- **fr** Français: `Guillemet simple bas`
+- **de** Deutsch: `Einfaches Anführungszeichen unten`
+- **it** Italiano: `Virgoletta singola bassa`
+- **pt** Português: `Aspa simples baixa`
+- **nl** Nederlands: `Enkel aanhalingsteken laag`
+- **pl** Polski: `Cudzysłów dolny pojedynczy`
+- **ru** Русский: `Одинарная нижняя кавычка`
+- **tr** Türkçe: `Alt tek tırnak`
+- **ar** العربية: `علامة اقتباس مفردة سفلية`
+- **hi** हिन्दी: `नीचे का एकल उद्धरण चिह्न`
+- **mr** मराठी: `खालचे एकेरी अवतरण चिन्ह`
+- **ja** 日本語: `下付きシングル引用符`
+- **zh-Hans** 简体中文: `下单引号`
+
+### `cp.l.grave`
+
+- **en** (source, Claude's): {letter} with grave accent
+- **es** Español: `{letter} con acento grave`
+- **fr** Français: `{letter} accent grave`
+- **de** Deutsch: `{letter} mit Gravis`
+- **it** Italiano: `{letter} con accento grave`
+- **pt** Português: `{letter} com acento grave`
+- **nl** Nederlands: `{letter} met accent grave`
+- **pl** Polski: `{letter} z akcentem grave`
+- **ru** Русский: `{letter} с грависом`
+- **tr** Türkçe: `Ağır vurgulu {letter}`
+- **ar** العربية: `{letter} مع نبرة هابطة`
+- **hi** हिन्दी: `ग्रेव एक्सेंट वाला {letter}`
+- **mr** मराठी: `ग्रेव्ह ॲक्सेंट असलेले {letter}`
+- **ja** 日本語: `グレーブアクセント付きの{letter}`
+- **zh-Hans** 简体中文: `带抑音符的 {letter}`
+
+### `cp.l.acute`
+
+- **en** (source, Claude's): {letter} with acute accent
+- **es** Español: `{letter} con acento agudo`
+- **fr** Français: `{letter} accent aigu`
+- **de** Deutsch: `{letter} mit Akut`
+- **it** Italiano: `{letter} con accento acuto`
+- **pt** Português: `{letter} com acento agudo`
+- **nl** Nederlands: `{letter} met accent aigu`
+- **pl** Polski: `{letter} z akcentem ostrym`
+- **ru** Русский: `{letter} с акутом`
+- **tr** Türkçe: `Keskin vurgulu {letter}`
+- **ar** العربية: `{letter} مع نبرة حادة`
+- **hi** हिन्दी: `एक्यूट एक्सेंट वाला {letter}`
+- **mr** मराठी: `ॲक्यूट ॲक्सेंट असलेले {letter}`
+- **ja** 日本語: `アキュートアクセント付きの{letter}`
+- **zh-Hans** 简体中文: `带锐音符的 {letter}`
+
+### `cp.l.circumflex`
+
+- **en** (source, Claude's): {letter} with circumflex
+- **es** Español: `{letter} con acento circunflejo`
+- **fr** Français: `{letter} accent circonflexe`
+- **de** Deutsch: `{letter} mit Zirkumflex`
+- **it** Italiano: `{letter} con accento circonflesso`
+- **pt** Português: `{letter} com acento circunflexo`
+- **nl** Nederlands: `{letter} met accent circonflexe`
+- **pl** Polski: `{letter} z daszkiem`
+- **ru** Русский: `{letter} с циркумфлексом`
+- **tr** Türkçe: `Şapkalı {letter}`
+- **ar** العربية: `{letter} مع علامة القبعة`
+- **hi** हिन्दी: `सर्कमफ़्लेक्स वाला {letter}`
+- **mr** मराठी: `सर्कमफ्लेक्स असलेले {letter}`
+- **ja** 日本語: `サーカムフレックス付きの{letter}`
+- **zh-Hans** 简体中文: `带扬抑符的 {letter}`
+
+### `cp.l.diaeresis`
+
+- **en** (source, Claude's): {letter} with diaeresis (umlaut)
+- **es** Español: `{letter} con diéresis`
+- **fr** Français: `{letter} tréma`
+- **de** Deutsch: `{letter} mit Trema (Umlaut)`
+- **it** Italiano: `{letter} con dieresi`
+- **pt** Português: `{letter} com trema`
+- **nl** Nederlands: `{letter} met trema`
+- **pl** Polski: `{letter} z dierezą (umlautem)`
+- **ru** Русский: `{letter} с диерезисом (умлаутом)`
+- **tr** Türkçe: `İki noktalı {letter}`
+- **ar** العربية: `{letter} مع نقطتين`
+- **hi** हिन्दी: `दो बिंदुओं (डायरेसिस) वाला {letter}`
+- **mr** मराठी: `दोन टिंबे (डायरेसिस) असलेले {letter}`
+- **ja** 日本語: `ダイエレシス（ウムラウト）付きの{letter}`
+- **zh-Hans** 简体中文: `带分音符的 {letter}`
+
+### `cp.l.ring`
+
+- **en** (source, Claude's): {letter} with ring above
+- **es** Español: `{letter} con anillo`
+- **fr** Français: `{letter} rond en chef`
+- **de** Deutsch: `{letter} mit Ring`
+- **it** Italiano: `{letter} con anello`
+- **pt** Português: `{letter} com anel`
+- **nl** Nederlands: `{letter} met ring`
+- **pl** Polski: `{letter} z kółkiem`
+- **ru** Русский: `{letter} с кружком`
+- **tr** Türkçe: `Halkalı {letter}`
+- **ar** العربية: `{letter} مع حلقة`
+- **hi** हिन्दी: `ऊपर छल्ले वाला {letter}`
+- **mr** मराठी: `वर वर्तुळ असलेले {letter}`
+- **ja** 日本語: `リング付きの{letter}`
+- **zh-Hans** 简体中文: `带上圆圈的 {letter}`
+
+### `cp.l.cedilla`
+
+- **en** (source, Claude's): {letter} with cedilla
+- **es** Español: `{letter} con cedilla`
+- **fr** Français: `{letter} cédille`
+- **de** Deutsch: `{letter} mit Cedille`
+- **it** Italiano: `{letter} con cediglia`
+- **pt** Português: `{letter} com cedilha`
+- **nl** Nederlands: `{letter} met cedille`
+- **pl** Polski: `{letter} z cedyllą`
+- **ru** Русский: `{letter} с седилью`
+- **tr** Türkçe: `Çengelli {letter}`
+- **ar** العربية: `{letter} مع سيديلا`
+- **hi** हिन्दी: `सेडिला वाला {letter}`
+- **mr** मराठी: `सेडिला असलेले {letter}`
+- **ja** 日本語: `セディーユ付きの{letter}`
+- **zh-Hans** 简体中文: `带软音符的 {letter}`
+
+### `cp.l.tilde`
+
+- **en** (source, Claude's): {letter} with tilde
+- **es** Español: `{letter} con tilde`
+- **fr** Français: `{letter} tilde`
+- **de** Deutsch: `{letter} mit Tilde`
+- **it** Italiano: `{letter} con tilde`
+- **pt** Português: `{letter} com til`
+- **nl** Nederlands: `{letter} met tilde`
+- **pl** Polski: `{letter} z tyldą`
+- **ru** Русский: `{letter} с тильдой`
+- **tr** Türkçe: `Tildeli {letter}`
+- **ar** العربية: `{letter} مع تيلدا`
+- **hi** हिन्दी: `टिल्डा वाला {letter}`
+- **mr** मराठी: `टिल्डा असलेले {letter}`
+- **ja** 日本語: `チルダ付きの{letter}`
+- **zh-Hans** 简体中文: `带波浪符的 {letter}`
+
+### `cp.l.stroke`
+
+- **en** (source, Claude's): {letter} with stroke
+- **es** Español: `{letter} con barra`
+- **fr** Français: `{letter} barré`
+- **de** Deutsch: `{letter} mit Schrägstrich`
+- **it** Italiano: `{letter} con barra`
+- **pt** Português: `{letter} com barra`
+- **nl** Nederlands: `{letter} met streep`
+- **pl** Polski: `{letter} przekreślone`
+- **ru** Русский: `{letter} с косой чертой`
+- **tr** Türkçe: `Eğik çizgili {letter}`
+- **ar** العربية: `{letter} مع خط مائل`
+- **hi** हिन्दी: `तिरछी रेखा वाला {letter}`
+- **mr** मराठी: `तिरकी रेघ असलेले {letter}`
+- **ja** 日本語: `斜線付きの{letter}`
+- **zh-Hans** 简体中文: `带斜线的 {letter}`
+
+### `cp.l.lig`
+
+- **en** (source, Claude's): {letter} ligature
+- **es** Español: `Ligadura {letter}`
+- **fr** Français: `Ligature {letter}`
+- **de** Deutsch: `Ligatur {letter}`
+- **it** Italiano: `Legatura {letter}`
+- **pt** Português: `Ligadura {letter}`
+- **nl** Nederlands: `Ligatuur {letter}`
+- **pl** Polski: `Ligatura {letter}`
+- **ru** Русский: `Лигатура {letter}`
+- **tr** Türkçe: `{letter} bitişik harfi`
+- **ar** العربية: `الحرف المركّب {letter}`
+- **hi** हिन्दी: `{letter} संयुक्ताक्षर`
+- **mr** मराठी: `{letter} जोडाक्षर`
+- **ja** 日本語: `合字 {letter}`
+- **zh-Hans** 简体中文: `{letter} 连字`
+
+### `cp.l.sharpS`
+
+- **en** (source, Claude's): Sharp s (eszett)
+- **es** Español: `Eszett (ese aguda alemana)`
+- **fr** Français: `Eszett (s dur allemand)`
+- **de** Deutsch: `Eszett (scharfes s)`
+- **it** Italiano: `Eszett (s tedesca)`
+- **pt** Português: `Eszett (s forte alemão)`
+- **nl** Nederlands: `Ringel-s (eszett)`
+- **pl** Polski: `Eszett (ostre s)`
+- **ru** Русский: `Эсцет (немецкая острая s)`
+- **tr** Türkçe: `Eszett (Almanca keskin s)`
+- **ar** العربية: `حرف إستسيت الألماني`
+- **hi** हिन्दी: `जर्मन एस्त्सेट (तीखा s)`
+- **mr** मराठी: `जर्मन एस्त्सेट (तीक्ष्ण s)`
+- **ja** 日本語: `エスツェット（ドイツ語の鋭いs）`
+- **zh-Hans** 简体中文: `德语 Eszett（尖音 s）`
+
+### `cp.l.sharpSCap`
+
+- **en** (source, Claude's): Capital sharp s
+- **es** Español: `Eszett mayúscula`
+- **fr** Français: `Eszett majuscule`
+- **de** Deutsch: `Großes Eszett`
+- **it** Italiano: `Eszett maiuscola`
+- **pt** Português: `Eszett maiúsculo`
+- **nl** Nederlands: `Hoofdletter-eszett`
+- **pl** Polski: `Wielkie eszett`
+- **ru** Русский: `Заглавная эсцет`
+- **tr** Türkçe: `Büyük eszett`
+- **ar** العربية: `حرف إستسيت الألماني الكبير`
+- **hi** हिन्दी: `बड़ा जर्मन एस्त्सेट`
+- **mr** मराठी: `मोठे जर्मन एस्त्सेट`
+- **ja** 日本語: `大文字のエスツェット`
+- **zh-Hans** 简体中文: `大写德语 Eszett`
+
+### `ds.label`
+
+- **en** (source, Claude's): Spacing
+- **es** Español: `Espaciado`
+- **fr** Français: `Espacement`
+- **de** Deutsch: `Zeilenabstand`
+- **it** Italiano: `Spaziatura`
+- **pt** Português: `Espaçamento`
+- **nl** Nederlands: `Regelafstand`
+- **pl** Polski: `Odstępy`
+- **ru** Русский: `Интервал`
+- **tr** Türkçe: `Aralık`
+- **ar** العربية: `التباعد`
+- **hi** हिन्दी: `स्पेसिंग`
+- **mr** मराठी: `अंतर`
+- **ja** 日本語: `行間`
+- **zh-Hans** 简体中文: `行距`
+
+### `ds.title`
+
+- **en** (source, Claude's): Line spacing on the desk: {setting} (Ctrl/Cmd+Shift+2). It changes only how the desk shows your text, never the book.
+- **es** Español: `Interlineado del escritorio: {setting} (Ctrl/Cmd+Shift+2). Solo cambia cómo muestra el escritorio tu texto, nunca el libro.`
+- **fr** Français: `Interligne du bureau : {setting} (Ctrl/Cmd+Shift+2). Seul l'affichage de votre texte sur le bureau change, jamais le livre.`
+- **de** Deutsch: `Zeilenabstand am Schreibtisch: {setting} (Ctrl/Cmd+Shift+2). Ändert nur, wie der Schreibtisch Ihren Text zeigt, nie das Buch.`
+- **it** Italiano: `Interlinea della scrivania: {setting} (Ctrl/Cmd+Shift+2). Cambia solo come la scrivania mostra il tuo testo, mai il libro.`
+- **pt** Português: `Espaçamento entre linhas na mesa: {setting} (Ctrl/Cmd+Shift+2). Só muda a forma como a mesa mostra o seu texto, nunca o livro.`
+- **nl** Nederlands: `Regelafstand op het bureau: {setting} (Ctrl/Cmd+Shift+2). Alleen hoe het bureau uw tekst toont verandert, nooit het boek.`
+- **pl** Polski: `Interlinia na biurku: {setting} (Ctrl/Cmd+Shift+2). Zmienia tylko to, jak biurko pokazuje twój tekst, nigdy książkę.`
+- **ru** Русский: `Межстрочный интервал на столе: {setting} (Ctrl/Cmd+Shift+2). Меняется только вид вашего текста на столе, книга — никогда.`
+- **tr** Türkçe: `Masadaki satır aralığı: {setting} (Ctrl/Cmd+Shift+2). Yalnızca masanın metninizi gösterişi değişir, kitap asla değişmez.`
+- **ar** العربية: `تباعد الأسطر على المكتب: {setting} (Ctrl/Cmd+Shift+2). يغيّر فقط طريقة عرض المكتب لنصك، ولا يغيّر الكتاب أبدًا.`
+- **hi** हिन्दी: `डेस्क पर लाइनों के बीच की जगह: {setting} (Ctrl/Cmd+Shift+2)। इससे सिर्फ़ यह बदलता है कि डेस्क आपका टेक्स्ट कैसे दिखाती है, किताब कभी नहीं।`
+- **mr** मराठी: `डेस्कवरील ओळींमधील अंतर: {setting} (Ctrl/Cmd+Shift+2). यामुळे फक्त डेस्क तुमचा मजकूर कसा दाखवतो ते बदलते, पुस्तक कधीच नाही.`
+- **ja** 日本語: `机の行間：{setting}（Ctrl/Cmd+Shift+2）。机での本文の見え方だけが変わり、本は変わりません。`
+- **zh-Hans** 简体中文: `书桌上的行距：{setting}（Ctrl/Cmd+Shift+2）。只改变书桌显示你文字的方式，从不改变书。`
+
+### `ds.standard`
+
+- **en** (source, Claude's): Standard
+- **es** Español: `Estándar`
+- **fr** Français: `Standard`
+- **de** Deutsch: `Standard`
+- **it** Italiano: `Standard`
+- **pt** Português: `Padrão`
+- **nl** Nederlands: `Standaard`
+- **pl** Polski: `Standardowa`
+- **ru** Русский: `Стандартный`
+- **tr** Türkçe: `Standart`
+- **ar** العربية: `قياسي`
+- **hi** हिन्दी: `सामान्य`
+- **mr** मराठी: `नेहमीचे`
+- **ja** 日本語: `標準`
+- **zh-Hans** 简体中文: `标准`
+
+### `ds.oneHalf`
+
+- **en** (source, Claude's): 1.5 lines
+- **es** Español: `1,5 líneas`
+- **fr** Français: `1,5 ligne`
+- **de** Deutsch: `1,5 Zeilen`
+- **it** Italiano: `1,5 righe`
+- **pt** Português: `1,5 linhas`
+- **nl** Nederlands: `1,5 regel`
+- **pl** Polski: `1,5 wiersza`
+- **ru** Русский: `Полуторный`
+- **tr** Türkçe: `1,5 satır`
+- **ar** العربية: `سطر ونصف`
+- **hi** हिन्दी: `डेढ़ लाइन`
+- **mr** मराठी: `दीड ओळ`
+- **ja** 日本語: `1.5行`
+- **zh-Hans** 简体中文: `1.5 倍行距`
+
+### `ds.double`
+
+- **en** (source, Claude's): Double
+- **es** Español: `Doble`
+- **fr** Français: `Double`
+- **de** Deutsch: `Doppelt`
+- **it** Italiano: `Doppia`
+- **pt** Português: `Duplo`
+- **nl** Nederlands: `Dubbel`
+- **pl** Polski: `Podwójna`
+- **ru** Русский: `Двойной`
+- **tr** Türkçe: `Çift`
+- **ar** العربية: `مزدوج`
+- **hi** हिन्दी: `दोगुनी`
+- **mr** मराठी: `दुप्पट`
+- **ja** 日本語: `2行`
+- **zh-Hans** 简体中文: `双倍行距`
