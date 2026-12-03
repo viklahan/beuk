@@ -59,7 +59,7 @@ export function dashPlaces(r: Reading, choice: DashChoice, custom = ''): { place
   const places: DashPlace[] = [];
   let leftOut = 0;
   for (const run of r.runs) {
-    if (!run.prose) continue;
+    if (!run.prose || run.verbatim) continue; // (a log's line is as typed: left alone, as Auto-Format leaves it)
     const s = r.text.slice(run.start, run.end);
     if (s.indexOf('—') === -1) continue;
     const words = r.blocks[run.block]!;
