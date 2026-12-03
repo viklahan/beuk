@@ -21880,7 +21880,10 @@
          baselines — the method re-lettering the OLD title reproduced the
          shipped band to a mean difference of 6/255); outside the title
          band only the JPEG re-encode (quality 0.92) touched the pixels. */
-      const SAMPLE_COVER_FILE = {"name":"the-lantern-coast-cover.jpg","mediaType":"image/jpeg","ext":"jpg","file":"sample-cover.jpg","bytes":267669,"sha256":"d488b56ce3ff184b29d06ccf1cd3674cb34f23bb6064c935548524ccc304e1fc"};
+      const SAMPLE_COVER_FILE = {"name":"the-lantern-coast-cover.jpg","mediaType":"image/jpeg","ext":"jpg","file":"sample-cover.jpg","bytes":669399,"sha256":"d98106ee8b09fb8484ac7dc442c4b4c865c5d0737db78370ac61ec12eca366e1"};
+      /* The packaged cover's front (layout and painting), and the fronts it had before: sampleCoverFrontUpdate. */
+      const SAMPLE_COVER_FRONT = { layout: "framed", bgImageId: "sample-img-ferry-left" };
+      const SAMPLE_COVER_FRONT_OLD = [{ layout: "classic", bgImageId: "sample-img-cover-art" }];
       /* ==== BEUK:slim ==== The sample's pictures live as files beside the
          page — assets/sample/<id>.jpg and assets/sample/sample-cover.jpg,
          the exact JPEG bytes that used to ride here as ~10 MB of base64
@@ -22057,7 +22060,7 @@
           const m = im && SAMPLE_PIC_BY_ID[im.id];
           if (m && typeof im.data === "string" && (im.data === "" || im.data.length === samplePicB64Len(m))) im.data = "~sample";
         });
-        if (samplePicIsCover(d.cover) && typeof d.cover.data === "string" && (d.cover.data === "" || d.cover.data.length === samplePicB64Len(SAMPLE_COVER_FILE))) d.cover.data = "~sample";
+        if (samplePicIsCover(d.cover) && typeof d.cover.data === "string" && (d.cover.data === "" || d.cover.data.length === samplePicB64Len(SAMPLE_COVER_FILE) || sampleCoverIsStale(d.cover))) d.cover.data = "~sample";
         return d;
       }
       /* ==== /BEUK:slim ==== */
@@ -22254,14 +22257,16 @@
         ] };
         sampleResearch.files.forEach((f) => { f.bytes = Math.floor(f.data.length / 4 * 3) - (/==$/.test(f.data) ? 2 : /=$/.test(f.data) ? 1 : 0); });
         const firstChapter = secs.find((s) => s.type === "chapter");
-        /* The finished cover: serene harbour artwork painted for the
-           book, with the title and author typeset over it through the
-           classic cover recipe — the recipe is kept on the book, so
-           the maker re-opens on exactly this composition, and the
-           rendered cover ships as the packaged cover image. */
+        /* The finished cover: one of the book's own paintings, the
+           harbour at dusk (the Chapter One ferry plate), with the
+           title and author set over it by the cover maker's Ornate
+           Framed layout (SAMPLE_COVER_FRONT). The recipe is kept on
+           the book, so the maker re-opens on exactly this composition,
+           and the packaged cover image is that recipe as the 2.0
+           Cover Maker's "Use as My Cover" wrote it (2026-12-03). */
         const recipe = normalizeCoverRecipe({
-          layout: "classic", bgType: "image", bgColor: "#232a33", bgColor2: "#c9a959",
-          texture: "linen", bgImageId: "sample-img-cover-art",
+          layout: SAMPLE_COVER_FRONT.layout, bgType: "image", bgColor: "#232a33", bgColor2: "#c9a959",
+          texture: "linen", bgImageId: SAMPLE_COVER_FRONT.bgImageId,
           title: "The Lantern Coast", subtitle: "A novella of Gullwick", author: SAMPLE_AUTHOR,
           tagline: "", series: "",
           wrap: wrapDefaults(),
@@ -22493,8 +22498,24 @@
          picture can match. */
       const SAMPLE_COVER_STALE = [
         { len: 242124, sha1: "e7f0c71c60c6e296532b51efeef4addf450de47b" },
-        { len: 345760, sha1: "acc8dc18a13fe38f5b9e9ebf6820fde5bd94082c" }
+        { len: 345760, sha1: "acc8dc18a13fe38f5b9e9ebf6820fde5bd94082c" },
+        { len: 356892, sha1: "d442d1d8d0e0307f69bfd5066265d655c8ce65d6" } /* the painted lighthouse cover, packaged until 2026-12-03 */
       ];
+      /* The cover's front as the sample packages it, and the fronts it
+         packaged before. A desk whose cover is still a stale packaged
+         one never adopted a cover of its own (the maker writes both the
+         image and the recipe), so where its recipe still has an old
+         packaged front, the sweep gives it the current front with the
+         current image: the maker, the print wrap and the 3D book then
+         match the cover. Nothing else in the recipe moves (the wrap's
+         blurb, spine and back are the writer's). */
+      function sampleCoverFrontUpdate(recipe) {
+        if (!recipe || typeof recipe !== "object") return false;
+        if (!SAMPLE_COVER_FRONT_OLD.some((o) => recipe.layout === o.layout && recipe.bgImageId === o.bgImageId)) return false;
+        recipe.layout = SAMPLE_COVER_FRONT.layout;
+        recipe.bgImageId = SAMPLE_COVER_FRONT.bgImageId;
+        return true;
+      }
       function sampleCoverIsStale(cover) {
         if (!cover || typeof cover.data !== "string") return false;
         const same = SAMPLE_COVER_STALE.filter((c) => c.len === cover.data.length);
@@ -22528,7 +22549,7 @@
         if (!bookIdsOf(state.meta).some((x) => isSampleBookId(x) || x === LEGACY_SAMPLE_BOOK_ID)) return false;
         const untouched = deskIsUntouchedSample();
         const snap = untouched ? null : takeSnapshot("", "sampleupdate");
-        if (staleCover) state.cover = sampleCoverDoc(); /* BEUK:slim */
+        if (staleCover) { state.cover = sampleCoverDoc(); /* BEUK:slim */ sampleCoverFrontUpdate(state.coverRecipe); }
         if (oldAuthor) { sampleRenameAuthor(); updateStats(); }
         if (untouched) sampleState.loadedJson = sampleComparableJson();
         renderCoverSettings(); renderPreview(); refreshExportTree();
@@ -77829,6 +77850,12 @@
               /* the packaged cover: the shipped one is not the stale one; a same-length look-alike is not either */
               if (sampleCoverIsStale(sampleCoverDoc())) bad.push("the packaged cover is still the stale one");
               if (SAMPLE_COVER_STALE.some((c) => sampleCoverIsStale({ data: "A".repeat(c.len) }))) bad.push("a same-length picture matched a stale cover");
+              /* the cover's front (2026-12-03): the sample is built on it; an old packaged front moves to it; a writer's own never does */
+              const pkgRecipe = buildSampleBook().coverRecipe;
+              if (pkgRecipe.layout !== SAMPLE_COVER_FRONT.layout || pkgRecipe.bgImageId !== SAMPLE_COVER_FRONT.bgImageId) bad.push("the sample is not built on the packaged front");
+              const oldFront = Object.assign({ blurbKept: 1 }, SAMPLE_COVER_FRONT_OLD[0]);
+              if (!sampleCoverFrontUpdate(oldFront) || oldFront.layout !== SAMPLE_COVER_FRONT.layout || oldFront.bgImageId !== SAMPLE_COVER_FRONT.bgImageId || oldFront.blurbKept !== 1) bad.push("an old packaged front did not move to the current one alone");
+              if (sampleCoverFrontUpdate({ layout: "banded", bgImageId: "sample-img-beacon-east-left" }) || sampleCoverFrontUpdate(null)) bad.push("a front of the writer's own was moved");
               /* 4. the sample saved under its old author (edited): renamed everywhere, snapshot first */
               const authorDoc = buildSampleBook();
               authorDoc.meta.author = SAMPLE_OLD_AUTHOR;
