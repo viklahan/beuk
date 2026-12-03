@@ -38,6 +38,11 @@ export const HTML_PATH = path.join(REPO, 'client', 'index.html');
 /** The modules, each with the function declarations it hands the page. */
 export const MODULES = [
   { id: 'bookcss', source: 'src/book/css/bookCss.ts', exports: ['composeBookCss'] },
+  {
+    id: 'docx', source: 'src/book/docx/docx.ts',
+    exports: ['composeDocxNumberingXml', 'composeDocxDocumentStart', 'composeDocxDocumentSection', 'composeDocxDocumentEnd', 'docxParaLookOf', 'docxBookSpacing',
+      'composeDocxStylesXml', 'composeDocxDocumentRelsXml', 'composeDocxFiles'],
+  },
 ];
 
 const INDENT = '      ';
