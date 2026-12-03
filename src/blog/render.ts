@@ -168,6 +168,13 @@ export function renderBlogIndex(config: Config, blog: BlogContent, lang = 'en'):
 /** A section break: the articles' own ornament, the Beuk mark between two rules. */
 const BREAK = `<div class="brk" aria-hidden="true"><span></span>${MARK.replace('width="24" height="31"', 'width="14" height="18"')}<span></span></div>`;
 
+/** Whether an article quotes a price (a sum in dollars, pounds, euros or cents): such an article
+ *  carries the note that prices are as of the time of writing (V, 2026-12-03). A sum in millions or
+ *  billions is not a price (a scheme's losses, a law's turnover threshold) and does not count. */
+export function quotesPrices(articleHtml: string): boolean {
+  return /[$£€]\s?\d[\d,.]*(?![\d,.]|\s?(?:million|billion)\b)|\d\s?¢/.test(articleHtml);
+}
+
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
   const article = (at < 0 ? p.body : p.body.slice(0, at)).trim().replace(/<hr \/>/g, BREAK);
@@ -176,6 +183,7 @@ export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, l
   const newer = i > 0 ? blog.posts[i - 1] : undefined;
   const older = i >= 0 ? blog.posts[i + 1] : undefined;
   const tall = p.thumbnailHeight > p.thumbnailWidth;
+  const stamp = `<img src="/site/blog-stamp.webp" width="150" height="180" alt="${escAttr(t(lang, 'blog.stampAlt'))}" />`;
   const more = (q: BlogPost | undefined, cls: string, label: string) =>
     q ? `<a class="${cls}" href="${postUrl(q)}"><span>${escText(label)}</span>${esc(q.title)}</a>` : '<span></span>';
   const body = `        <nav class="crumbs" aria-label="${escAttr(t(lang, 'blog.name'))}"><a href="/blog">${escText(t(lang, 'blog.all'))}</a></nav>
@@ -184,14 +192,15 @@ export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, l
             <p class="post-kick">${esc(p.category)}</p>
             <h1>${esc(p.title)}</h1>
             <p class="post-stand">${esc(p.standfirst)}</p>
-            <p class="post-meta">${escText(t(lang, 'blog.name'))} · ${esc(p.category)} · ${when(p, lang)}</p>
+            <p class="post-meta">${escText(t(lang, 'blog.name'))} · ${esc(p.category)} · ${when(p, lang)}</p>${quotesPrices(article) ? `
+            <p class="post-note">${escText(t(lang, 'blog.pricesNote'))}</p>` : ''}
           </header>
           <figure class="post-pic${tall ? ' tall' : ''}"><img src="${picUrl(p)}" width="${p.thumbnailWidth}" height="${p.thumbnailHeight}" alt="" /></figure>
           <div class="post-body">
 ${article}
           </div>
           <div class="post-made">
-            <img src="/site/blog-stamp.webp" width="150" height="180" alt="${escAttr(t(lang, 'blog.stampAlt'))}" />
+            ${p.stampCaption ? `<figure class="post-stamp">${stamp}<figcaption>${esc(p.stampCaption)}</figcaption></figure>` : stamp}
             <p>${esc(p.made)}</p>
           </div>
 ${sources}
