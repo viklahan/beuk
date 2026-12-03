@@ -32,7 +32,8 @@ const SOURCES = [
   'client/index.html',
   ...walk('client/site', (f) => f.endsWith('.html')),
   ...walk('src', (f) => f.endsWith('.ts')),
-  ...walk('studio/src', (f) => /\.(tsx?|css)$/.test(f)),
+  // studio/src/generated/ is the studio build's output (absent on a fresh checkout): only the sources count
+  ...walk('studio/src', (f) => /\.(tsx?|css)$/.test(f) && !f.startsWith('studio/src/generated/')),
 ];
 
 test('mark: the brand files are there, and the small mark is the full mark\'s body with its own gold', () => {
