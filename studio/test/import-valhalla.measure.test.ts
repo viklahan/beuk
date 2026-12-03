@@ -75,7 +75,7 @@ function keyOf(m: Manifest): string {
 
 type Row = { lang: string; fmt: string; ms: number; error?: string; keyLetters: number; bookLetters: number; missingLetters: number; extraLetters: number;
   keyWords: number; bookWords: number; missingWords: number; extraWords: number; nfdKept: boolean | null;
-  tally: { file: number; book: number; unaccounted: number } | null;
+  tally: { file: number; book: number; unaccounted: number; aside?: Record<string, number>; fileOnly?: string[]; bookOnly?: string[] } | null;
   topMissingLetters: string[]; topExtraLetters: string[]; topMissingWords: string[]; topExtraWords: string[] };
 const rows: Row[] = [];
 
@@ -110,14 +110,16 @@ describe.skipIf(!LANGS.length)('MEASUREMENT (not a gate): Beuk\'s import against
           api.applyBookDoc(api.buildEmptyBook());
           const bytes = readFileSync(file);
           const buf = () => { const ab = new ArrayBuffer(bytes.length); new Uint8Array(ab).set(bytes); return ab; };
-          const rep = ((await api.readImportFile({ name, arrayBuffer: async () => buf(), text: async () => new TextDecoder('utf-8').decode(bytes) })) as () => { tally?: { file: number; book: number; unaccounted: number } })();
-          const book = String((api.irTallyLast() as { book: { text: string } }).book.text);
+          const rep = ((await api.readImportFile({ name, arrayBuffer: async () => buf(), text: async () => new TextDecoder('utf-8').decode(bytes) })) as () => { tally?: { file: number; book: number; unaccounted: number; aside: Record<string, number> } })();
+          const last = api.irTallyLast() as { book: { text: string }; diff: { fileOnly: [string, number][]; bookOnly: [string, number][] } | null };
+          const book = String(last.book.text);
+          const side = (l: [string, number][] | undefined) => (l || []).slice(0, 12).map(([c, n]) => `${JSON.stringify(c)} ${cp(c)} ×${n}`);
           bookText = book;
           const bL = bag(lettersOf(book)), bW = bag(wordsOf(book, m.bcp47));
           const mL = minus(kL, bL), xL = minus(bL, kL), mW = minus(kW, bW), xW = minus(bW, kW);
           Object.assign(row, { bookLetters: total([...bL]), missingLetters: total(mL), extraLetters: total(xL), bookWords: total([...bW]), missingWords: total(mW), extraWords: total(xW),
             nfdKept: nfd.length ? nfd.every((s) => book.includes(s.nfdText)) : null,
-            tally: rep && rep.tally ? { file: rep.tally.file, book: rep.tally.book, unaccounted: rep.tally.unaccounted } : null,
+            tally: rep && rep.tally ? { file: rep.tally.file, book: rep.tally.book, unaccounted: rep.tally.unaccounted, aside: rep.tally.aside, fileOnly: side(last.diff?.fileOnly), bookOnly: side(last.diff?.bookOnly) } : null,
             topMissingLetters: mL.slice(0, 12).map(([c, n]) => `${c} ${cp(c)} ×${n}`), topExtraLetters: xL.slice(0, 12).map(([c, n]) => `${c} ${cp(c)} ×${n}`),
             topMissingWords: mW.slice(0, 15).map(([w, n]) => `${w} ×${n}`), topExtraWords: xW.slice(0, 15).map(([w, n]) => `${w} ×${n}`) });
         } catch (e) {
