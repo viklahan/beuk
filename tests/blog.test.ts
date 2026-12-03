@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkBlogContent, loadBlogContent, type BlogContent, type BlogPost } from '../src/blog/content.js';
+import { checkBlogContent, loadBlogContent, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
 import { longDate, quotesPrices } from '../src/blog/render.js';
 import { createTestDb, startTestServer } from './helpers.js';
 
@@ -78,6 +80,32 @@ test('blog: an article that quotes a price says prices are as of the time of wri
   assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'too-late-after-45', 'free-vs-paid-tools', 'cost-to-self-publish', 'pre-launch-checklist', 'traditional-vs-indie']);
 });
 
+test('blog: a picture replaced under its old name gets a new address (?v= is its bytes\' hash)', () => {
+  // V, 2026-12-03: the beta-readers picture was replaced, but prod sends pictures with a day's
+  // public cache and Cloudflare had the old bytes under /blog/<slug>/thumb.jpg.
+  const dir = mkdtempSync(path.join(tmpdir(), 'blog-pic-'));
+  try {
+    assert.equal(pictureVersion(dir, 'thumb.jpg'), '', 'no pictures, no version');
+    writeFileSync(path.join(dir, 'thumb.jpg'), 'first picture');
+    assert.equal(pictureVersion(dir, 'thumb.jpg'), '', 'the 640 px copy missing, no version');
+    writeFileSync(path.join(dir, 'thumb-640.jpg'), 'first picture, small');
+    const first = pictureVersion(dir, 'thumb.jpg');
+    assert.match(first, /^[0-9a-f]{10}$/);
+    assert.equal(pictureVersion(dir, 'thumb.jpg'), first, 'the same bytes, the same address');
+    writeFileSync(path.join(dir, 'thumb.jpg'), 'second picture');
+    const second = pictureVersion(dir, 'thumb.jpg');
+    assert.notEqual(second, first, 'the big picture replaced');
+    writeFileSync(path.join(dir, 'thumb-640.jpg'), 'second picture, small');
+    assert.notEqual(pictureVersion(dir, 'thumb.jpg'), second, 'the 640 px copy replaced on its own');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // Every post has both pictures, so every one carries a version; no two posts share one.
+  const versions = loadBlogContent('en').posts.map((p) => p.pictureVersion);
+  assert.ok(versions.every((v) => /^[0-9a-f]{10}$/.test(v)), versions.join(' '));
+  assert.equal(new Set(versions).size, versions.length);
+});
+
 test('blog content: the check names what an article must not hold', () => {
   const real = loadBlogContent('en');
   const p = real.posts[0];
@@ -123,7 +151,12 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     // The meta line, as the article wrote it.
     assert.match(page.html, /<p class="post-meta">The Beuk Blog · Launch &amp; marketing · <time datetime="2026-11-28">28 November 2026<\/time> · 7 min read<\/p>/);
     assert.match(page.html, /<meta property="og:type" content="article" \/>/);
-    assert.match(page.html, /<meta property="og:image" content="[^"]*\/blog\/arc-team\/thumb\.jpg" \/>/);
+    const arcV = blog.bySlug.get('arc-team')!.pictureVersion;
+    assert.match(arcV, /^[0-9a-f]{10}$/);
+    assert.match(page.html, new RegExp(`<meta property="og:image" content="[^"]*/blog/arc-team/thumb\\.jpg\\?v=${arcV}" />`));
+    assert.ok(page.html.includes(`<figure class="post-pic"><img src="/blog/arc-team/thumb.jpg?v=${arcV}" `), 'the article picture carries its version');
+    assert.ok(index.html.includes(`src="/blog/arc-team/thumb-640.jpg?v=${arcV}"`), 'and so does its tile');
+    assert.equal((await fetch(`${s.base}/blog/arc-team/thumb.jpg?v=${arcV}`)).status, 200, 'the route reads past the query');
     assert.ok(page.html.includes(`<p>${p.made}</p>`), 'the "How this was made" line');
     assert.match(page.html, /<img src="\/site\/blog-stamp\.webp" width="150" height="180" alt="Beukbinders postage stamp seal" \/>/);
     assert.match(page.html, /<section class="sources">\s*<h2>Sources<\/h2>/);
