@@ -59176,7 +59176,14 @@
       }
       /* The Word lists of the document being built (buildDocxFiles resets it). */
       let docxNums = [];
-      function buildDocxNumberingXml() {
+      /* BEUK:docx — the Word package's builders (the document's three steps, its numbering, its styles, its
+         relationships, the package's file set, the paragraph look and spacing) are src/book/docx/docx.ts, generated
+         into the block below (engine extraction step 3: functions of what they are handed). The entry points every
+         caller uses stay here under their own names and signatures and hand them the page's state and helpers; the
+         runs and paragraphs above, the three collectors, the zip and the download stay the page's. */
+      /* ==== BEUK:generated:docx — from src/book/docx/docx.ts by `npm run engine`; never edit here ==== */
+      function composeDocxNumberingXml(input) {
+        const docxNums = input.nums, esc = input.esc;
         const lvl = (fmt, text) => '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="' + fmt + '"/><w:lvlText w:val="' + text + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl>';
         const more = [];
         const absOf = (n) => { if (n.abs != null) return n.abs; let i = more.findIndex((d) => d.fmt === n.fmt && d.text === n.text); if (i < 0) i = more.push({ fmt: n.fmt, text: n.text }) - 1; return 3 + i; };
@@ -59191,6 +59198,173 @@
           docxNums.map((n, i) => '<w:num w:numId="' + (i + 1) + '"><w:abstractNumId w:val="' + absOf(n) + '"/>' +
             (n.abs !== 0 && n.fmt !== "bullet" ? '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="' + n.start + '"/></w:lvlOverride>' : "") + "</w:num>").join("") +
           "</w:numbering>";
+      }
+      function composeDocxDocumentStart(input) {
+        const docxPara = input.docxPara, inBook = input.inBook;
+        const m = input.meta;
+        const parts = [];
+        /* (the columns flag, docxHadColumns, is the page's: its docxDocumentStart clears it before it calls this) */
+        /* BEUK:wordparas — the book's paragraph look (docxParaLook). In an indented book every Normal line that is not
+           running prose is set apart (flush, the space after it had: ap), and each section's text is read with its
+           look (lookOf: docxContentParas' `book`); a "block" book's document is written exactly as it was. */
+        const indented = docxParaLookOf(input.theme).indent;
+        const ap = indented ? { setApart: true } : {};
+        const lookOf = (s) => (indented ? { first: s.kind === "body" && s.type !== "part", flat: s.type === "copyright" || s.type === "dedication" } : null);
+        /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
+        const sp = docxBookSpacing();
+        const wordOf = (s) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
+        parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
+        if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
+        if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
+        if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
+        return { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
+      }
+      function composeDocxDocumentSection(d, s, input) {
+        const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
+        const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
+        if (s.type === "cover" || s.type === "titlepage") return;
+        const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
+        collectDocxNotesFrom(shown).forEach((nt) => notes.push({ label: sectionLabel(s), n: nt.n, text: nt.text }));
+        if (!d.firstSection) parts.push(docxPageBreak());
+        d.firstSection = false;
+        if (s.type === "halftitle") { parts.push(docxPara(halfTitleLine1(s) || "", "Title", { align: "center" })); if (halfTitleLine2(s)) parts.push(docxPara(halfTitleLine2(s), "Subtitle", { align: "center" })); return; }
+        if (s.type === "copyright") {
+          parts.push(docxPara("Copyright", "Heading1"));
+          /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
+             sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
+          if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p));
+          else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", Object.assign({ after: sp.copyright }, ap)))); /* BEUK:rights; BEUK:wordspacing */
+          return;
+        }
+        if (s.type === "toc") {
+          parts.push(docxPara(tocHeadingOf(s), "Heading1"));
+          input.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
+            .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
+          return;
+        }
+        /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
+        const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
+          : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
+        parts.push(docxPara(heading, "Heading1"));
+        if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
+        if (s.epigraph && s.epigraph.text) { /* BEUK:generators — a chapter epigraph the Workshop attached */
+          parts.push(docxPara(s.epigraph.text, "Quote"));
+          if (s.epigraph.attributedTo) parts.push(docxPara("— " + s.epigraph.attributedTo, "QuoteAttribution"));
+        }
+        docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
+      }
+      function composeDocxDocumentEnd(d, input) {
+        const { docxPara, docxRun, docxInlineRuns, docxPageBreak, noteMarkShown } = input;
+        const docxHadColumns = input.hadColumns, DOCX_PAGE_PROPS = input.pageProps;
+        const parts = d.parts, notes = d.notes, ap = d.ap, sp = d.sp;
+        if (notes.length) {
+          parts.push(docxPageBreak());
+          parts.push(docxPara("Endnotes", "Heading1"));
+          notes.forEach((nt) => parts.push(docxPara("", "Normal", Object.assign({ rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text), after: sp.endnote }, ap)))); /* BEUK:wordspacing */
+        }
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\n' +
+          parts.join("\n") +
+          "\n<w:sectPr>" + (docxHadColumns ? '<w:type w:val="continuous"/>' : "") + DOCX_PAGE_PROPS + "</w:sectPr></w:body></w:document>";
+      }
+      function docxParaLookOf(theme) {
+        const t = theme || {};
+        if (t.paraMode !== "indent") return { indent: false, firstLine: 0, after: Math.round(0.85 * 240) };
+        const m = /^\s*(\d*\.?\d+)\s*(em|rem|pt|px|%)?\s*$/i.exec(String(t.indentDepth || "1.5em"));
+        const per = { em: 240, rem: 240, pt: 20, px: 15, "%": 93.6 };
+        return { indent: true, firstLine: m && m[2] ? Math.round(parseFloat(m[1]) * per[m[2].toLowerCase()]) : 0, after: 0 };
+      }
+      function docxBookSpacing() {
+        const EM = 240, scene = Math.round(1.5 * EM);
+        return { scene: { before: scene, after: scene }, copyright: Math.round(0.9 * 0.82 * EM), toc: Math.round(0.7 * EM), endnote: Math.round(0.4 * 0.85 * EM) };
+      }
+      function composeDocxStylesXml(input) {
+        const bodyF = input.bodyFont || "Georgia", headF = input.headFont || "Georgia";
+        const look = input.look, esc = input.esc;
+        /* BEUK:wordparas — an indented book's Normal carries the indent, and every style based on it would take it: each
+           paragraph style that says no first-line indent of its own says 0 (its look as it was); one that hangs its
+           lines keeps its hang */
+        const ownIndent = (pPr) => (!look.indent || /w:(?:firstLine|hanging)=/.test(pPr) ? pPr
+          : /<w:ind /.test(pPr) ? pPr.replace(/<w:ind ([^>]*?)\/>/, '<w:ind $1 w:firstLine="0"/>') : pPr.replace(/<w:jc |<w:outlineLvl |<\/w:pPr>/, '<w:ind w:firstLine="0"/>$&'));
+        const style = (id, name, based, rPr, pPr) =>
+          '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + ownIndent(pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
+        const fonts = (f) => '<w:rFonts w:ascii="' + esc(f) + '" w:hAnsi="' + esc(f) + '" w:cs="' + esc(f) + '"/>';
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+          '<w:docDefaults><w:rPrDefault><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>' +
+          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="' + look.after + '" w:line="360" w:lineRule="auto"/>' + (look.indent ? '<w:ind w:firstLine="' + look.firstLine + '"/>' : "") + '</w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
+          /* BEUK:wordparas — a paragraph the book sets flush in an indented book (docxContentParas): Normal with no first-line indent */
+          (look.indent ? style("FirstParagraph", "First Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:ind w:firstLine="0"/></w:pPr>') : "") +
+          style("Title", "Title", "Normal", fonts(headF) + '<w:b/><w:sz w:val="52"/>', '<w:pPr><w:spacing w:before="480" w:after="240"/></w:pPr>') +
+          style("Subtitle", "Subtitle", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="28"/>', '<w:pPr><w:spacing w:after="240"/></w:pPr>') +
+          style("Heading1", "heading 1", "Normal", fonts(headF) + "<w:b/>" + input.titleRunProps,'<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="200"/><w:outlineLvl w:val="0"/></w:pPr>') +
+          style("Heading2", "heading 2", "Normal", fonts(headF) + '<w:b/><w:sz w:val="28"/>', '<w:pPr><w:keepNext/><w:spacing w:before="280" w:after="160"/><w:outlineLvl w:val="1"/></w:pPr>') +
+          style("Heading3", "heading 3", "Normal", fonts(headF) + '<w:b/><w:i/><w:sz w:val="26"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="140"/><w:outlineLvl w:val="2"/></w:pPr>') +
+          /* BEUK:headdepths — Word's own Heading 4 to Heading 6, for a section's headings at the third to the fifth depth: the text's size, told apart by their cut (bold, bold italic, italic), as on the page */
+          style("Heading4", "heading 4", "Normal", fonts(headF) + '<w:b/><w:sz w:val="24"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="3"/></w:pPr>') +
+          style("Heading5", "heading 5", "Normal", fonts(headF) + '<w:b/><w:i/><w:sz w:val="24"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="4"/></w:pPr>') +
+          style("Heading6", "heading 6", "Normal", fonts(headF) + '<w:i/><w:sz w:val="24"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="5"/></w:pPr>') +
+          style("Quote", "Quote", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="24"/>', '<w:pPr><w:ind w:left="720" w:right="720"/><w:spacing w:after="160"/></w:pPr>') +
+          /* A verse stanza: one paragraph, its lines real line breaks, set ragged and kept whole. */
+          style("Verse", "Verse", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:keepLines/><w:spacing w:after="240"/><w:ind w:left="720"/><w:jc w:val="left"/></w:pPr>') +
+          /* A letter's paragraph: italic, indented both sides, its lines real line breaks. */
+          style("Letter", "Letter", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="160"/><w:ind w:left="720" w:right="720"/><w:jc w:val="left"/></w:pPr>') +
+          /* Text messages: sent set right and shaded, received set left with a bar; a time line centred and small. */
+          style("TextSent", "Text Sent", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:keepLines/><w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/><w:spacing w:after="80"/><w:ind w:left="2880"/><w:jc w:val="right"/></w:pPr>') +
+          style("TextReceived", "Text Received", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:keepLines/><w:pBdr><w:left w:val="single" w:sz="6" w:space="6" w:color="auto"/></w:pBdr><w:spacing w:after="80"/><w:ind w:right="2880"/><w:jc w:val="left"/></w:pPr>') +
+          style("TextNote", "Text Note", "Normal", fonts(bodyF) + '<w:sz w:val="18"/>', '<w:pPr><w:spacing w:before="120" w:after="80"/><w:jc w:val="center"/></w:pPr>') +
+          /* BEUK:documents — a transcript's turn (the speaker's run in
+             bold small capitals, the words hung under it) and its stage
+             directions in italic; a log line in a monospace face, kept
+             whole and hung, the dark one light on a near-black shading;
+             an insert's paragraphs in a shaded box, its title small. */
+          style("Transcript", "Transcript", "Normal", fonts(bodyF) + '<w:sz w:val="23"/>', '<w:pPr><w:spacing w:after="60"/><w:ind w:left="720" w:hanging="720"/><w:jc w:val="left"/></w:pPr>') +
+          style("TranscriptDirection", "Transcript Direction", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="23"/>', '<w:pPr><w:spacing w:after="60"/><w:ind w:left="720"/><w:jc w:val="left"/></w:pPr>') +
+          style("Log", "Log", "Normal", fonts("Courier New") + '<w:noProof/><w:sz w:val="18"/>', '<w:pPr><w:pBdr><w:left w:val="single" w:sz="8" w:space="6" w:color="auto"/></w:pBdr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/><w:jc w:val="left"/></w:pPr>') +
+          style("LogDark", "Log Dark", "Normal", fonts("Courier New") + '<w:noProof/><w:color w:val="F2F2F2"/><w:sz w:val="18"/>', '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="161616"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/><w:jc w:val="left"/></w:pPr>') +
+          style("Insert", "Insert", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:keepLines/><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="6" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="6" w:color="auto"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="FCFAF3"/><w:spacing w:after="0"/><w:ind w:left="720" w:right="720"/><w:jc w:val="left"/></w:pPr>') +
+          style("InsertTitle", "Insert Title", "Insert", fonts(bodyF) + '<w:b/><w:caps/><w:spacing w:val="20"/><w:sz w:val="16"/>', '<w:pPr><w:keepNext/><w:spacing w:after="0"/></w:pPr>') +
+          style("Caption", "Caption", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="160"/></w:pPr>') +
+          /* BEUK:layout — a margin note: small italic, set in from the left with a rule (its writer's name in their ink, bold);
+             a sideways block in a ruled box; an upside-down block named so (Word turns neither). */
+          style("MarginNote", "Margin Note", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="19"/>', '<w:pPr><w:keepLines/><w:pBdr><w:left w:val="single" w:sz="8" w:space="6" w:color="auto"/></w:pBdr><w:spacing w:before="40" w:after="120" w:line="264" w:lineRule="auto"/><w:ind w:left="4320"/><w:jc w:val="left"/></w:pPr>') +
+          style("Sideways", "Sideways", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="4" w:color="auto"/></w:pBdr><w:spacing w:after="120"/><w:ind w:left="240" w:right="240"/></w:pPr>') +
+          style("UpsideDown", "Upside Down", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="160"/></w:pPr>') +
+          /* Back matter: a hanging entry (bibliography, chronology) — its
+             turn-over lines hung half an inch; a paragraph of the two-
+             column run; an index entry hung inside the columns. */
+          style("Hanging", "Hanging", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:spacing w:after="40"/><w:ind w:left="720" w:hanging="720"/><w:jc w:val="left"/></w:pPr>') +
+          style("Columns", "Columns", "Normal", fonts(bodyF) + '<w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="100" w:line="276" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>') +
+          style("ColumnsHanging", "Columns Hanging", "Hanging", fonts(bodyF) + '<w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="20" w:line="276" w:lineRule="auto"/><w:ind w:left="360" w:hanging="360"/></w:pPr>') +
+          /* A quote's attribution line: ranged right under the Quote, upright. */
+          style("QuoteAttribution", "Quote Attribution", "Quote", fonts(bodyF) + '<w:i w:val="0"/><w:sz w:val="22"/>', '<w:pPr><w:ind w:left="720" w:right="720"/><w:spacing w:before="0" w:after="200"/><w:jc w:val="right"/></w:pPr>') +
+          /* BEUK:wordparas — in an indented book the list's own hang (its numbering's: left 720, hanging 360) is said here too, so the item never takes Normal's first-line indent */
+          style("ListParagraph", "List Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="80"/><w:ind w:left="720"' + (look.indent ? ' w:hanging="360"' : "") + "/></w:pPr>") +
+          /* Word's own character style for a link: blue, underlined. */
+          '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:unhideWhenUsed/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>' +
+          "</w:styles>";
+      }
+      function composeDocxDocumentRelsXml(input) {
+        const links = input.links, esc = input.esc;
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
+          links.map((u, i) => '<Relationship Id="rIdLink' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + esc(u) + '" TargetMode="External"/>').join("") +
+          "</Relationships>";
+      }
+      function composeDocxFiles(input) {
+        const m = input.meta, esc = input.esc;
+        return [
+          { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
+          { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
+          { path: "word/document.xml", content: input.document },
+          { path: "word/numbering.xml", content: input.numbering },
+          { path: "word/styles.xml", content: input.styles },
+          { path: "word/_rels/document.xml.rels", content: input.rels },
+          { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
+          { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
+        ];
+      }
+      /* ==== /BEUK:generated:docx ==== */
+      function buildDocxNumberingXml() {
+        return composeDocxNumberingXml({ nums: docxNums, esc: esc });
       }
       /* BEUK:poemmode — `section`: the section the text is of, when the caller has one. A poem chapter's running
          text is written as Verse paragraphs (a stanza each, a real line break after each line), as a verse block
@@ -59350,106 +59524,42 @@
         }
         return docxDocumentEnd(d);
       }
+      /* BEUK:docx — what the Word document's steps read of the page (composeDocxDocument*): the book, the columns flag
+         as it stands and the page size, and the page's own runs and paragraphs, which stay here (the container kinds,
+         the manuscript, the ACX scripts and the server's EPUB closure share them). Gathered afresh at each step. */
+      function docxDocumentInput() {
+        return {
+          meta: state.meta, sections: state.sections, theme: state.theme, hadColumns: docxHadColumns, pageProps: DOCX_PAGE_PROPS,
+          docxPara: docxPara, docxRun: docxRun, docxInlineRuns: docxInlineRuns, docxPageBreak: docxPageBreak, docxContentParas: docxContentParas,
+          collectDocxNotesFrom: collectDocxNotesFrom, notesAsShown: notesAsShown, sectionLabel: sectionLabel, halfTitleLine1: halfTitleLine1,
+          halfTitleLine2: halfTitleLine2, copyrightPageParas: copyrightPageParas, tocHeadingOf: tocHeadingOf, inBook: inBook, noteMarkShown: noteMarkShown
+        };
+      }
       function docxDocumentStart() {
-        const m = state.meta;
-        const parts = [];
         docxHadColumns = false;
-        /* BEUK:wordparas — the book's paragraph look (docxParaLook). In an indented book every Normal line that is not
-           running prose is set apart (flush, the space after it had: ap), and each section's text is read with its
-           look (lookOf: docxContentParas' `book`); a "block" book's document is written exactly as it was. */
-        const indented = docxParaLook().indent;
-        const ap = indented ? { setApart: true } : {};
-        const lookOf = (s) => (indented ? { first: s.kind === "body" && s.type !== "part", flat: s.type === "copyright" || s.type === "dedication" } : null);
-        /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
-        const sp = docxBookSpacing();
-        const wordOf = (s) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
-        parts.push(docxPara(m.title || "Untitled Book", "Title", { align: "center" }));
-        if (m.subtitle) parts.push(docxPara(m.subtitle, "Subtitle", { align: "center" }));
-        if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
-        if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
-        return { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: state.sections.filter(inBook) };
+        return composeDocxDocumentStart(docxDocumentInput());
       }
       function docxDocumentSection(d, s) {
-        const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
-        if (s.type === "cover" || s.type === "titlepage") return;
-        const shown = notesAsShown(s); /* BEUK:notelabels — each note under the number it shows in the book */
-        collectDocxNotesFrom(shown).forEach((nt) => notes.push({ label: sectionLabel(s), n: nt.n, text: nt.text }));
-        if (!d.firstSection) parts.push(docxPageBreak());
-        d.firstSection = false;
-        if (s.type === "halftitle") { parts.push(docxPara(halfTitleLine1(s) || "", "Title", { align: "center" })); if (halfTitleLine2(s)) parts.push(docxPara(halfTitleLine2(s), "Subtitle", { align: "center" })); return; }
-        if (s.type === "copyright") {
-          parts.push(docxPara("Copyright", "Heading1"));
-          /* A copyright page that brought its own words is those words, as every other export sets it (sectionHtml,
-             sectionToMarkdown); the generated page stands otherwise. Word printed the generated page in their place. */
-          if (String(s.content || "").trim()) docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p));
-          else copyrightPageParas().forEach((p) => parts.push(docxPara(p, "Normal", Object.assign({ after: sp.copyright }, ap)))); /* BEUK:rights; BEUK:wordspacing */
-          return;
-        }
-        if (s.type === "toc") {
-          parts.push(docxPara(tocHeadingOf(s), "Heading1"));
-          state.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-            .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
-          return;
-        }
-        /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
-        const heading = s.type === "chapter" ? ((s.number ? "Chapter " + s.number + ": " : "") + (s.title || "Untitled Chapter"))
-          : s.type === "part" && s.number ? "Part " + s.number + (s.title ? ": " + s.title : "") : (s.title || "");
-        parts.push(docxPara(heading, "Heading1"));
-        if (s.subtitle) parts.push(docxPara(s.subtitle, "Normal", Object.assign({ align: "center", rawRuns: docxRun(s.subtitle, { i: true }) }, ap)));
-        if (s.epigraph && s.epigraph.text) { /* BEUK:generators — a chapter epigraph the Workshop attached */
-          parts.push(docxPara(s.epigraph.text, "Quote"));
-          if (s.epigraph.attributedTo) parts.push(docxPara("— " + s.epigraph.attributedTo, "QuoteAttribution"));
-        }
-        docxContentParas(shown, s, lookOf(s), wordOf(s)).forEach((p) => parts.push(p)); /* BEUK:poemmode — the section says whether its text is a poem */
+        composeDocxDocumentSection(d, s, docxDocumentInput());
       }
+      /* the columns flag is read as the last step begins: nothing the endnotes write sets it (only a fenced block's
+         columns break does, docxColumnBreak, inside a section's text) */
       function docxDocumentEnd(d) {
-        const parts = d.parts, notes = d.notes, ap = d.ap, sp = d.sp;
-        if (notes.length) {
-          parts.push(docxPageBreak());
-          parts.push(docxPara("Endnotes", "Heading1"));
-          notes.forEach((nt) => parts.push(docxPara("", "Normal", Object.assign({ rawRuns: docxRun("[" + noteMarkShown(nt.n) + "] ", { b: true }) /* BEUK:notemarks */ + docxRun("(" + nt.label + ") ", { i: true }) + docxInlineRuns(nt.text), after: sp.endnote }, ap)))); /* BEUK:wordspacing */
-        }
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>\n' +
-          parts.join("\n") +
-          "\n<w:sectPr>" + (docxHadColumns ? '<w:type w:val="continuous"/>' : "") + DOCX_PAGE_PROPS + "</w:sectPr></w:body></w:document>";
+        return composeDocxDocumentEnd(d, docxDocumentInput());
       }
       /* ==== BEUK:wordparas ==== The Word export follows the book's paragraph style (V, 2026-11-30): the look
-         buildBookCss gives the EPUB and print, from the theme's paraMode and indentDepth. "indent": no space between
-         paragraphs and a first-line indent of indentDepth; any other mode is "block", as buildBookCss reads it: no
-         indent and 0.85em after each paragraph. Word's body is 12 pt (Normal's w:sz 24, in half-points), so an em is
-         240 twips, and a rem too (the document's root is that same body); a pt is 20 twips, a CSS px three quarters of
-         a point (15); a % is of the measure, as text-indent's is (the 12240-twip page less its two 1440 margins: 9360).
-         A depth CSS would drop (a number with no unit, or no length at all) indents nothing, as the stylesheet then
-         does; no depth at all is buildBookCss's 1.5em. */
+         buildBookCss gives the EPUB and print, from the theme's paraMode and indentDepth. The look itself, and what
+         each unit is worth in Word, is docxParaLookOf (src/book/docx/docx.ts, the generated block BEUK:generated:docx). */
       function docxParaLook() {
-        const t = state.theme || {};
-        if (t.paraMode !== "indent") return { indent: false, firstLine: 0, after: Math.round(0.85 * 240) };
-        const m = /^\s*(\d*\.?\d+)\s*(em|rem|pt|px|%)?\s*$/i.exec(String(t.indentDepth || "1.5em"));
-        const per = { em: 240, rem: 240, pt: 20, px: 15, "%": 93.6 };
-        return { indent: true, firstLine: m && m[2] ? Math.round(parseFloat(m[1]) * per[m[2].toLowerCase()]) : 0, after: 0 };
+        return docxParaLookOf(state.theme);
       }
       /* The look Word's export had for every book before BEUK:wordparas (Normal: 8 pt after, no indent). The ACX
          narrator scripts keep it: their package is the Word export's with its document swapped (acxDocxFiles), and a
          script is no typeset book (a centred "[PAUSE — scene break]" line stays on its centre). */
       const DOCX_PLAIN_LOOK = { indent: false, firstLine: 0, after: 160 };
-      /* BEUK:wordspacing (V, 2026-12-01: "YES") — the lines the book sets apart take the book's own spacing in Word, in
-         both paragraph modes, from buildBookCss's numbers (an em is 240 twips, as above; a line inside a smaller-set block
-         is reckoned at that block's size, so the space is the book's own on the page):
-           scene break  ".scene-break { margin: 1.5em auto }"                       360 above and 360 below;
-           copyright    ".copyright { font-size: 0.82em }", ".copyright p { margin: 0 0 0.9em 0 }"   0.9 × 0.82 em = 177 after;
-           contents     ".toc-list li { margin: 0 0 0.7em 0 }"                       168 after;
-           endnote      ".endnotes { font-size: 0.85em }", ".endnote { margin: 0 0 0.4em 0 }"        0.4 × 0.85 em = 82 after;
-           dedication   ".dedication p { text-align: center }"                       centred (docxContentParas' word.center).
-         The scene break's 1.5em is written as it stands, above and below, in both modes. In a block book the paragraph
-         before it has 0.85em after: CSS collapses the two margins into the larger, 1.5em. Word's default is reported to
-         use the larger of a paragraph's space after and the next one's space before as well, unless "Don't use HTML
-         paragraph auto spacing" is set — reported by Microsoft's forum and typographyforlawyers.com, not tried in Word
-         here. The ACX scripts' document is their own (acxDocxFiles), never this. */
-      function docxBookSpacing() {
-        const EM = 240, scene = Math.round(1.5 * EM);
-        return { scene: { before: scene, after: scene }, copyright: Math.round(0.9 * 0.82 * EM), toc: Math.round(0.7 * EM), endnote: Math.round(0.4 * 0.85 * EM) };
-      }
+      /* BEUK:wordspacing (V, 2026-12-01: "YES") — the lines the book sets apart take the book's own spacing in Word:
+         docxBookSpacing, moved whole into the generated block BEUK:generated:docx (src/book/docx/docx.ts, with its
+         reckoning from buildBookCss's numbers). */
       /* ==== /BEUK:wordparas ==== */
       /* BEUK:finetune — Word's chapter title (Heading 1: 16 pt, w:sz 32 in half-points) takes the book's Fine-tune: its
          size times the step, to a whole half-point (27 / 32 / 37), and its letter-spacing as w:spacing in twentieths of
@@ -59464,70 +59574,8 @@
       }
       /* look: the paragraph look to write (docxParaLook's shape); the book's own when none is given */
       function buildDocxStylesXml(look) {
-        const bodyF = state.theme.bodyFont || "Georgia", headF = state.theme.headFont || "Georgia";
         const own = !look; /* BEUK:finetune — the book's own look: its title steps too */
-        /* BEUK:wordparas — an indented book's Normal carries the indent, and every style based on it would take it: each
-           paragraph style that says no first-line indent of its own says 0 (its look as it was); one that hangs its
-           lines keeps its hang */
-        look = look || docxParaLook();
-        const ownIndent = (pPr) => (!look.indent || /w:(?:firstLine|hanging)=/.test(pPr) ? pPr
-          : /<w:ind /.test(pPr) ? pPr.replace(/<w:ind ([^>]*?)\/>/, '<w:ind $1 w:firstLine="0"/>') : pPr.replace(/<w:jc |<w:outlineLvl |<\/w:pPr>/, '<w:ind w:firstLine="0"/>$&'));
-        const style = (id, name, based, rPr, pPr) =>
-          '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + name + '"/><w:basedOn w:val="' + based + '"/><w:next w:val="Normal"/>' + ownIndent(pPr || "") + "<w:rPr>" + rPr + "</w:rPr></w:style>";
-        const fonts = (f) => '<w:rFonts w:ascii="' + esc(f) + '" w:hAnsi="' + esc(f) + '" w:cs="' + esc(f) + '"/>';
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-          '<w:docDefaults><w:rPrDefault><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>' +
-          '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="' + look.after + '" w:line="360" w:lineRule="auto"/>' + (look.indent ? '<w:ind w:firstLine="' + look.firstLine + '"/>' : "") + '</w:pPr><w:rPr>' + fonts(bodyF) + '<w:sz w:val="24"/></w:rPr></w:style>' +
-          /* BEUK:wordparas — a paragraph the book sets flush in an indented book (docxContentParas): Normal with no first-line indent */
-          (look.indent ? style("FirstParagraph", "First Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:ind w:firstLine="0"/></w:pPr>') : "") +
-          style("Title", "Title", "Normal", fonts(headF) + '<w:b/><w:sz w:val="52"/>', '<w:pPr><w:spacing w:before="480" w:after="240"/></w:pPr>') +
-          style("Subtitle", "Subtitle", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="28"/>', '<w:pPr><w:spacing w:after="240"/></w:pPr>') +
-          style("Heading1", "heading 1", "Normal", fonts(headF) + "<w:b/>" + docxTitleRunProps(own ? state.theme : null),'<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="200"/><w:outlineLvl w:val="0"/></w:pPr>') +
-          style("Heading2", "heading 2", "Normal", fonts(headF) + '<w:b/><w:sz w:val="28"/>', '<w:pPr><w:keepNext/><w:spacing w:before="280" w:after="160"/><w:outlineLvl w:val="1"/></w:pPr>') +
-          style("Heading3", "heading 3", "Normal", fonts(headF) + '<w:b/><w:i/><w:sz w:val="26"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="140"/><w:outlineLvl w:val="2"/></w:pPr>') +
-          /* BEUK:headdepths — Word's own Heading 4 to Heading 6, for a section's headings at the third to the fifth depth: the text's size, told apart by their cut (bold, bold italic, italic), as on the page */
-          style("Heading4", "heading 4", "Normal", fonts(headF) + '<w:b/><w:sz w:val="24"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="3"/></w:pPr>') +
-          style("Heading5", "heading 5", "Normal", fonts(headF) + '<w:b/><w:i/><w:sz w:val="24"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="4"/></w:pPr>') +
-          style("Heading6", "heading 6", "Normal", fonts(headF) + '<w:i/><w:sz w:val="24"/>', '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="5"/></w:pPr>') +
-          style("Quote", "Quote", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="24"/>', '<w:pPr><w:ind w:left="720" w:right="720"/><w:spacing w:after="160"/></w:pPr>') +
-          /* A verse stanza: one paragraph, its lines real line breaks, set ragged and kept whole. */
-          style("Verse", "Verse", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:keepLines/><w:spacing w:after="240"/><w:ind w:left="720"/><w:jc w:val="left"/></w:pPr>') +
-          /* A letter's paragraph: italic, indented both sides, its lines real line breaks. */
-          style("Letter", "Letter", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="160"/><w:ind w:left="720" w:right="720"/><w:jc w:val="left"/></w:pPr>') +
-          /* Text messages: sent set right and shaded, received set left with a bar; a time line centred and small. */
-          style("TextSent", "Text Sent", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:keepLines/><w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/><w:spacing w:after="80"/><w:ind w:left="2880"/><w:jc w:val="right"/></w:pPr>') +
-          style("TextReceived", "Text Received", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:keepLines/><w:pBdr><w:left w:val="single" w:sz="6" w:space="6" w:color="auto"/></w:pBdr><w:spacing w:after="80"/><w:ind w:right="2880"/><w:jc w:val="left"/></w:pPr>') +
-          style("TextNote", "Text Note", "Normal", fonts(bodyF) + '<w:sz w:val="18"/>', '<w:pPr><w:spacing w:before="120" w:after="80"/><w:jc w:val="center"/></w:pPr>') +
-          /* BEUK:documents — a transcript's turn (the speaker's run in
-             bold small capitals, the words hung under it) and its stage
-             directions in italic; a log line in a monospace face, kept
-             whole and hung, the dark one light on a near-black shading;
-             an insert's paragraphs in a shaded box, its title small. */
-          style("Transcript", "Transcript", "Normal", fonts(bodyF) + '<w:sz w:val="23"/>', '<w:pPr><w:spacing w:after="60"/><w:ind w:left="720" w:hanging="720"/><w:jc w:val="left"/></w:pPr>') +
-          style("TranscriptDirection", "Transcript Direction", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="23"/>', '<w:pPr><w:spacing w:after="60"/><w:ind w:left="720"/><w:jc w:val="left"/></w:pPr>') +
-          style("Log", "Log", "Normal", fonts("Courier New") + '<w:noProof/><w:sz w:val="18"/>', '<w:pPr><w:pBdr><w:left w:val="single" w:sz="8" w:space="6" w:color="auto"/></w:pBdr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/><w:jc w:val="left"/></w:pPr>') +
-          style("LogDark", "Log Dark", "Normal", fonts("Courier New") + '<w:noProof/><w:color w:val="F2F2F2"/><w:sz w:val="18"/>', '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="161616"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/><w:jc w:val="left"/></w:pPr>') +
-          style("Insert", "Insert", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:keepLines/><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="6" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="6" w:color="auto"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="FCFAF3"/><w:spacing w:after="0"/><w:ind w:left="720" w:right="720"/><w:jc w:val="left"/></w:pPr>') +
-          style("InsertTitle", "Insert Title", "Insert", fonts(bodyF) + '<w:b/><w:caps/><w:spacing w:val="20"/><w:sz w:val="16"/>', '<w:pPr><w:keepNext/><w:spacing w:after="0"/></w:pPr>') +
-          style("Caption", "Caption", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="160"/></w:pPr>') +
-          /* BEUK:layout — a margin note: small italic, set in from the left with a rule (its writer's name in their ink, bold);
-             a sideways block in a ruled box; an upside-down block named so (Word turns neither). */
-          style("MarginNote", "Margin Note", "Normal", fonts(bodyF) + '<w:i/><w:sz w:val="19"/>', '<w:pPr><w:keepLines/><w:pBdr><w:left w:val="single" w:sz="8" w:space="6" w:color="auto"/></w:pBdr><w:spacing w:before="40" w:after="120" w:line="264" w:lineRule="auto"/><w:ind w:left="4320"/><w:jc w:val="left"/></w:pPr>') +
-          style("Sideways", "Sideways", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="4" w:color="auto"/></w:pBdr><w:spacing w:after="120"/><w:ind w:left="240" w:right="240"/></w:pPr>') +
-          style("UpsideDown", "Upside Down", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="160"/></w:pPr>') +
-          /* Back matter: a hanging entry (bibliography, chronology) — its
-             turn-over lines hung half an inch; a paragraph of the two-
-             column run; an index entry hung inside the columns. */
-          style("Hanging", "Hanging", "Normal", fonts(bodyF) + '<w:sz w:val="22"/>', '<w:pPr><w:spacing w:after="40"/><w:ind w:left="720" w:hanging="720"/><w:jc w:val="left"/></w:pPr>') +
-          style("Columns", "Columns", "Normal", fonts(bodyF) + '<w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="100" w:line="276" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>') +
-          style("ColumnsHanging", "Columns Hanging", "Hanging", fonts(bodyF) + '<w:sz w:val="20"/>', '<w:pPr><w:spacing w:after="20" w:line="276" w:lineRule="auto"/><w:ind w:left="360" w:hanging="360"/></w:pPr>') +
-          /* A quote's attribution line: ranged right under the Quote, upright. */
-          style("QuoteAttribution", "Quote Attribution", "Quote", fonts(bodyF) + '<w:i w:val="0"/><w:sz w:val="22"/>', '<w:pPr><w:ind w:left="720" w:right="720"/><w:spacing w:before="0" w:after="200"/><w:jc w:val="right"/></w:pPr>') +
-          /* BEUK:wordparas — in an indented book the list's own hang (its numbering's: left 720, hanging 360) is said here too, so the item never takes Normal's first-line indent */
-          style("ListParagraph", "List Paragraph", "Normal", fonts(bodyF) + '<w:sz w:val="24"/>', '<w:pPr><w:spacing w:after="80"/><w:ind w:left="720"' + (look.indent ? ' w:hanging="360"' : "") + "/></w:pPr>") +
-          /* Word's own character style for a link: blue, underlined. */
-          '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:unhideWhenUsed/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>' +
-          "</w:styles>";
+        return composeDocxStylesXml({ bodyFont: state.theme.bodyFont, headFont: state.theme.headFont, look: look || docxParaLook(), titleRunProps: docxTitleRunProps(own ? state.theme : null), esc: esc });
       }
       /* The document's relationships: styles, numbering, and one
          External hyperlink relationship per link the text carried
@@ -59535,23 +59583,22 @@
       function docxDocumentRelsXml() {
         const links = docxLinks || [];
         docxLinks = null;
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
-          links.map((u, i) => '<Relationship Id="rIdLink' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + esc(u) + '" TargetMode="External"/>').join("") +
-          "</Relationships>";
+        return composeDocxDocumentRelsXml({ links: links, esc: esc });
       }
       /* look: buildDocxStylesXml's (BEUK:wordparas: the ACX scripts pass DOCX_PLAIN_LOOK); the book's own when none is given */
       function buildDocxFiles(look, made) {
         const m = state.meta;
-        return [
-          { path: "[Content_Types].xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' },
-          { path: "_rels/.rels", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' },
-          { path: "word/document.xml", content: made != null ? made : (docxNums = [], docxLinks = [], buildDocxDocumentXml()) }, /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
-          { path: "word/numbering.xml", content: buildDocxNumberingXml() },
-          { path: "word/styles.xml", content: buildDocxStylesXml(look) },
-          { path: "word/_rels/document.xml.rels", content: docxDocumentRelsXml() },
-          { path: "docProps/core.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + esc(m.title || "") + "</dc:title>" + (m.author ? "<dc:creator>" + esc(m.author) + "</dc:creator>" : "") + "<cp:lastModifiedBy>Beuk</cp:lastModifiedBy></cp:coreProperties>" },
-          { path: "docProps/app.xml", content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Beuk</Application></Properties>' }
-        ];
+        /* the parts written in the order they always were (an object literal's values are evaluated in order): the
+           document first (it fills the numbering and the links), then the numbering, the styles and the relationships
+           (which close the links) */
+        return composeDocxFiles({
+          meta: m,
+          document: made != null ? made : (docxNums = [], docxLinks = [], buildDocxDocumentXml()), /* BEUK:taskbusy — `made`: written ahead by docxDocumentXmlMade */
+          numbering: buildDocxNumberingXml(),
+          styles: buildDocxStylesXml(look),
+          rels: docxDocumentRelsXml(),
+          esc: esc
+        });
       }
       /* The DOCX blob builder, shared by the download and the archive. */
       async function buildDocxBlob(job) {
