@@ -19,7 +19,9 @@ import { codePoint, groups, insertChar, noteRecent, PALETTE, recentChars, type C
    KEYS: the ▾ opens with Enter, Space or the down arrow; the first character takes the focus. The arrow keys move
    (left and right through every item in order, mirrored right to left; up and down to the nearest item in the row
    above or below), Home and End go to the first and last, Enter or Space inserts, Escape closes and gives the focus
-   back where it was, Tab closes onto the ▾. A pointer press outside closes it.
+   back where it was, Tab closes onto the ▾. A pointer press outside closes it. (A focused character shows its name
+   in the studio's tooltip; while that tooltip shows, the first Escape puts it away and the next closes the palette,
+   as with every dialog of the studio: shell/tooltip.ts, WCAG 1.4.13.)
 
    AFTER INSERTING the palette closes and the cursor is back in the page, just after the character. On a generated page
    (1.0's AUTO_TYPES) the ▾ is off and its tooltip says why; where the selection is not in the text (a picture

@@ -113,12 +113,12 @@ export const LETTERS: LetterItem[] = [
 ];
 
 /** The groups in the palette's order. Columns: the dashes and spaces are four to a row (a space's label needs the
- *  room), the quotes five (their pairs stay together), the rest eight. */
+ *  room), the quotes four (each opening and closing pair on one row: “ ” ‘ ’ / « » ‹ › / „ ‚), the rest eight. */
 export function groups(caps: boolean): Group[] {
   return [
     { id: 'dashes', title: 'cp.g.dashes', cols: 4, items: DASHES },
     { id: 'marks', title: 'cp.g.marks', cols: 8, items: MARKS },
-    { id: 'quotes', title: 'cp.g.quotes', cols: 5, items: QUOTES },
+    { id: 'quotes', title: 'cp.g.quotes', cols: 4, items: QUOTES },
     { id: 'letters', title: 'cp.g.letters', cols: 8, items: LETTERS.map((l) => (caps ? l.upper : l.lower)) },
   ];
 }
