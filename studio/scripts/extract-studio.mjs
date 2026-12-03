@@ -38,7 +38,7 @@ export const REQUIRED_TOKENS = ['--bg', '--panel', '--panel-2', '--panel-3', '--
 export const REQUIRED_PAPER_ONLY = ['--ui-font'];
 
 /** Lucide icons the shell draws (PascalCase, lucide.icons keys). */
-export const ICONS = ['Globe', 'ChevronDown', 'ChevronLeft', 'ChevronRight', 'Flame', 'Sun', 'Anchor', 'LifeBuoy', 'Coffee', 'FileUp', 'SlidersHorizontal', 'ListTree', 'PenLine', 'Type', 'TabletSmartphone', 'Check', 'Download',
+export const ICONS = ['Globe', 'ChevronDown', 'ChevronLeft', 'ChevronRight', 'Flame', 'Sun', 'Anchor', 'LifeBuoy', 'Coffee', 'Mail', 'FileUp', 'SlidersHorizontal', 'ListTree', 'PenLine', 'Type', 'TabletSmartphone', 'Check', 'Download',
   // step 5 wave 4c: the cover maker, the print wrap, the spine and back, the wrap download's button and toasts
   'LocateFixed', 'BookCopy', 'Ruler', 'PanelLeft', 'FileDown', 'ImageDown', 'CloudOff', 'Loader2',
   // part C: the outline rows, the backup and device toasts, the format buttons, the text note
