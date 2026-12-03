@@ -44,18 +44,30 @@ const INDENT = '      ';
 export const openMarker = (m) => `${INDENT}/* ==== BEUK:generated:${m.id} — from ${m.source} by \`npm run engine\`; never edit here ==== */`;
 export const closeMarker = (m) => `${INDENT}/* ==== /BEUK:generated:${m.id} ==== */`;
 
-const emit = (code) => ts.transpileModule(code, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, removeComments: true, newLine: ts.NewLineKind.LineFeed },
-}).outputText;
+/** The JavaScript TypeScript emits for `code`, printed without comments and without the parentheses the source wrote
+ *  (TypeScript drops a pair that only held an `as`; the printer puts back every pair the meaning needs), so the cut
+ *  text and the source compare equal exactly when only types were cut. */
+export const emit = (code) => {
+  const js = ts.transpileModule(code, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, removeComments: true, newLine: ts.NewLineKind.LineFeed },
+  }).outputText;
+  const unparen = (ctx) => (root) => {
+    const visit = (n) => (ts.isParenthesizedExpression(n) ? visit(n.expression) : ts.visitEachChild(n, visit, ctx));
+    return ts.visitNode(root, visit);
+  };
+  const sf = ts.createSourceFile('emit.js', js, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
+  return ts.createPrinter({ removeComments: true }).printFile(ts.transform(sf, [unparen]).transformed[0]);
+};
 
 /** `fn`'s text with its type syntax cut out: [start, end) ranges of the source, nothing else changed. */
 function stripTypes(fn, sf, where) {
   const cuts = [];
   const visit = (n) => {
-    if ((ts.isParameter(n) || ts.isVariableDeclaration(n)) && n.type) cuts.push([(n.questionToken || n.exclamationToken || n.name).end, n.type.end]);
+    // `name: T`, `name?: T`, `name!: T`: from the end of the name (an optional's `?` goes with its type)
+    if ((ts.isParameter(n) || ts.isVariableDeclaration(n)) && n.type) cuts.push([n.name.end, n.type.end]);
     else if (ts.isAsExpression(n) || ts.isSatisfiesExpression(n)) cuts.push([n.expression.end, n.end]);
     else if (ts.isTypeAssertionExpression(n) || ts.isNonNullExpression(n) || ts.isTypeParameterDeclaration(n) || ts.isExpressionWithTypeArguments(n)
-      || ((ts.isCallExpression(n) || ts.isNewExpression(n)) && n.typeArguments) || (ts.isParameter(n) && n.questionToken)) {
+      || ((ts.isCallExpression(n) || ts.isNewExpression(n)) && n.typeArguments)) {
       throw new Error(`engine: ${where}: ${ts.SyntaxKind[n.kind]} at "${n.getText(sf).slice(0, 60)}" is TypeScript the generator does not cut; write it without`);
     }
     if (ts.isFunctionLike(n) && n.type) {
