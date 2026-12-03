@@ -398,6 +398,24 @@ or still credited to E. Marlowe gets the current cover and author on the
 cover recipe, the About the Author page and the portrait's name; an
 edited sample keeps every word and is snapshotted into History first.
 
+On 3 December 2026 the packaged cover became the 2.0 Cover Maker's own
+render of the sample's recipe: the Ornate Framed layout over the Chapter
+One ferry plate (`SAMPLE_COVER_FRONT`: `framed`, `sample-img-ferry-left`),
+exactly the JPEG "Use as My Cover" wrote (1600 × 2560, quality 0.92).
+Before, the packaged JPEG was a hand-lettered lighthouse painting while the
+recipe drew the Classic layout over the flat cover art, so the maker, the
+print wrap and the 3D book showed a different front from the e-book cover.
+The lighthouse cover is the third `SAMPLE_COVER_STALE` entry. When the sweep
+swaps a stale cover, `sampleCoverFrontUpdate` also moves a recipe still on a
+front the sample packaged before (`SAMPLE_COVER_FRONT_OLD`) to the current
+one, layout and painting only; the wrap's blurb, spine and back stay the
+writer's, and a front of the writer's own is never touched. The
+untouched-sample fingerprint (`samplePicsStrip`, 1.0 and 2.0) strips a stale
+packaged cover like the current one, so an untouched sample stays untouched
+across cover versions and is swept with no snapshot. The landing page's 3D
+book (`client/site/lantern-coast.webp`) wears the same painting, unlettered,
+because the page sets the visitor's title over it.
+
 **A book that exists only on this device is never replaced silently.**
 `deskHoldsUnshelvedWork()` is true when the desk's book exists nowhere
 else: not an empty desk, not the untouched sample, and either not linked

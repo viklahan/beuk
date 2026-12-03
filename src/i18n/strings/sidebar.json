@@ -13,7 +13,7 @@
       "side.groupCountPlural": "{n} sections",
       "sample.legacyUpdated": "The sample story has been updated. Your previous copy, “{old}”, is kept in History.",
       "history.auto.sampleupdate": "Before sample update",
-      "sample.coverUpdated": "The sample’s cover now carries its current title. The earlier version is kept in History.",
+      "sample.coverUpdated": "The sample has its current cover now. The earlier version is kept in History.",
       "sample.picsOffline": "The sample’s pictures could not be downloaded. Its text is all here; the pictures will appear once this device is online.",
       "sample.picsMissing": "Exports wait for the sample’s pictures, and they could not be downloaded. Connect to the internet and try again.",
       "sample.authorUpdated": "The sample now carries its new author name, on the cover and inside. The earlier version is kept in History."
@@ -30,7 +30,7 @@
       "side.groupCountPlural": "{n} secciones",
       "sample.legacyUpdated": "El relato de muestra se ha actualizado. Tu copia anterior, «{old}», se guarda en el Historial.",
       "history.auto.sampleupdate": "Antes de actualizar la muestra",
-      "sample.coverUpdated": "La cubierta de la muestra ya lleva su título actual. La versión anterior se guarda en el Historial.",
+      "sample.coverUpdated": "La muestra ya tiene su cubierta actual. La versión anterior se guarda en el Historial.",
       "sample.picsOffline": "No se pudieron descargar las imágenes de la muestra. Su texto está completo; las imágenes aparecerán cuando este dispositivo tenga conexión.",
       "sample.picsMissing": "Las exportaciones esperan a las imágenes de la muestra y no se pudieron descargar. Conéctate a internet y vuelve a intentarlo.",
       "sample.authorUpdated": "La muestra ya lleva su nueva firma, en la cubierta y en el interior. La versión anterior se guarda en el Historial."
@@ -47,7 +47,7 @@
       "side.groupCountPlural": "{n} sections",
       "sample.legacyUpdated": "Le récit d'exemple a été mis à jour. Votre copie précédente, « {old} », est conservée dans l'Historique.",
       "history.auto.sampleupdate": "Avant la mise à jour de l'exemple",
-      "sample.coverUpdated": "La couverture de l'exemple porte désormais son titre actuel. La version précédente est conservée dans l'Historique.",
+      "sample.coverUpdated": "L'exemple a maintenant sa couverture actuelle. La version précédente est conservée dans l'Historique.",
       "sample.picsOffline": "Les images de l'exemple n'ont pas pu être téléchargées. Son texte est complet ; les images apparaîtront dès que cet appareil sera en ligne.",
       "sample.picsMissing": "Les exports attendent les images de l'exemple, qui n'ont pas pu être téléchargées. Connectez-vous à internet et réessayez.",
       "sample.authorUpdated": "L'exemple porte désormais sa nouvelle signature, sur la couverture et à l'intérieur. La version précédente est conservée dans l'Historique."
@@ -64,7 +64,7 @@
       "side.groupCountPlural": "{n} Abschnitte",
       "sample.legacyUpdated": "Die Beispielgeschichte wurde aktualisiert. Ihre bisherige Kopie, „{old}“, liegt im Verlauf.",
       "history.auto.sampleupdate": "Vor der Aktualisierung des Beispiels",
-      "sample.coverUpdated": "Der Umschlag des Beispiels trägt jetzt seinen aktuellen Titel. Die frühere Fassung liegt im Verlauf.",
+      "sample.coverUpdated": "Das Beispiel hat jetzt seinen aktuellen Umschlag. Die frühere Fassung liegt im Verlauf.",
       "sample.picsOffline": "Die Bilder des Beispiels konnten nicht geladen werden. Der Text ist vollständig da; die Bilder erscheinen, sobald dieses Gerät online ist.",
       "sample.picsMissing": "Exporte warten auf die Bilder des Beispiels, und sie konnten nicht geladen werden. Verbinde dich mit dem Internet und versuche es erneut.",
       "sample.authorUpdated": "Das Beispiel trägt jetzt den neuen Autorennamen, auf dem Umschlag und im Buch. Die frühere Fassung liegt im Verlauf."
@@ -81,7 +81,7 @@
       "side.groupCountPlural": "{n} sezioni",
       "sample.legacyUpdated": "Il racconto di esempio è stato aggiornato. La tua copia precedente, «{old}», è conservata nella Cronologia.",
       "history.auto.sampleupdate": "Prima dell'aggiornamento dell'esempio",
-      "sample.coverUpdated": "La copertina dell'esempio ora riporta il titolo attuale. La versione precedente è conservata nella Cronologia.",
+      "sample.coverUpdated": "L'esempio ha ora la copertina attuale. La versione precedente è conservata nella Cronologia.",
       "sample.picsOffline": "Non è stato possibile scaricare le immagini dell'esempio. Il testo è completo; le immagini compariranno quando questo dispositivo sarà online.",
       "sample.picsMissing": "Le esportazioni attendono le immagini dell'esempio, che non è stato possibile scaricare. Connettiti a internet e riprova.",
       "sample.authorUpdated": "L'esempio ora riporta la nuova firma, in copertina e all'interno. La versione precedente è conservata nella Cronologia."
@@ -98,7 +98,7 @@
       "side.groupCountPlural": "{n} secções",
       "sample.legacyUpdated": "A história de exemplo foi atualizada. A sua cópia anterior, «{old}», está guardada no Histórico.",
       "history.auto.sampleupdate": "Antes da atualização do exemplo",
-      "sample.coverUpdated": "A capa do exemplo já mostra o título atual. A versão anterior está guardada no Histórico.",
+      "sample.coverUpdated": "O exemplo já tem a capa atual. A versão anterior está guardada no Histórico.",
       "sample.picsOffline": "Não foi possível transferir as imagens do exemplo. O texto está completo; as imagens aparecem quando este dispositivo estiver online.",
       "sample.picsMissing": "As exportações aguardam as imagens do exemplo, que não puderam ser transferidas. Ligue-se à internet e tente novamente.",
       "sample.authorUpdated": "O exemplo já mostra a nova assinatura, na capa e no interior. A versão anterior está guardada no Histórico."
@@ -115,7 +115,7 @@
       "side.groupCountPlural": "{n} onderdelen",
       "sample.legacyUpdated": "Het voorbeeldverhaal is bijgewerkt. Je vorige kopie, ‘{old}’, staat in de Geschiedenis.",
       "history.auto.sampleupdate": "Vóór de update van het voorbeeld",
-      "sample.coverUpdated": "De omslag van het voorbeeld draagt nu de huidige titel. De eerdere versie staat in de Geschiedenis.",
+      "sample.coverUpdated": "Het voorbeeld heeft nu de huidige omslag. De eerdere versie staat in de Geschiedenis.",
       "sample.picsOffline": "De afbeeldingen van het voorbeeld konden niet worden gedownload. De tekst is compleet; de afbeeldingen verschijnen zodra dit apparaat online is.",
       "sample.picsMissing": "Exports wachten op de afbeeldingen van het voorbeeld, en die konden niet worden gedownload. Maak verbinding met internet en probeer het opnieuw.",
       "sample.authorUpdated": "Het voorbeeld draagt nu de nieuwe naam van de auteur, op de omslag en binnenin. De eerdere versie staat in de Geschiedenis."
@@ -132,7 +132,7 @@
       "side.groupCountPlural": "Sekcje: {n}",
       "sample.legacyUpdated": "Opowieść przykładowa została zaktualizowana. Twoja poprzednia kopia, „{old}”, jest zachowana w Historii.",
       "history.auto.sampleupdate": "Przed aktualizacją przykładu",
-      "sample.coverUpdated": "Okładka przykładu nosi teraz aktualny tytuł. Wcześniejsza wersja jest zachowana w Historii.",
+      "sample.coverUpdated": "Przykład ma teraz aktualną okładkę. Wcześniejsza wersja jest zachowana w Historii.",
       "sample.picsOffline": "Nie udało się pobrać ilustracji przykładu. Tekst jest kompletny; ilustracje pojawią się, gdy to urządzenie będzie online.",
       "sample.picsMissing": "Eksport czeka na ilustracje przykładu, a nie udało się ich pobrać. Połącz się z internetem i spróbuj ponownie.",
       "sample.authorUpdated": "Przykład nosi teraz nowy podpis, na okładce i w środku. Wcześniejsza wersja jest zachowana w Historii."
@@ -149,7 +149,7 @@
       "side.groupCountPlural": "Разделов: {n}",
       "sample.legacyUpdated": "Примерная повесть обновлена. Ваша прежняя копия, «{old}», сохранена в Истории.",
       "history.auto.sampleupdate": "Перед обновлением примера",
-      "sample.coverUpdated": "На обложке примера теперь текущее название. Прежняя версия сохранена в Истории.",
+      "sample.coverUpdated": "У примера теперь текущая обложка. Прежняя версия сохранена в Истории.",
       "sample.picsOffline": "Не удалось загрузить иллюстрации примера. Текст на месте целиком; иллюстрации появятся, когда устройство будет в сети.",
       "sample.picsMissing": "Экспорт ждёт иллюстрации примера, а их не удалось загрузить. Подключитесь к интернету и попробуйте снова.",
       "sample.authorUpdated": "В примере теперь новое имя автора — на обложке и внутри. Прежняя версия сохранена в Истории."
@@ -166,7 +166,7 @@
       "side.groupCountPlural": "{n} bölüm",
       "sample.legacyUpdated": "Örnek öykü güncellendi. Önceki kopyanız, “{old}”, Geçmiş’te saklanıyor.",
       "history.auto.sampleupdate": "Örnek güncellemesinden önce",
-      "sample.coverUpdated": "Örneğin kapağı artık güncel başlığını taşıyor. Önceki sürüm Geçmiş’te saklanıyor.",
+      "sample.coverUpdated": "Örnek artık güncel kapağına sahip. Önceki sürüm Geçmiş’te saklanıyor.",
       "sample.picsOffline": "Örneğin resimleri indirilemedi. Metni eksiksiz; resimler bu cihaz çevrimiçi olduğunda görünecek.",
       "sample.picsMissing": "Dışa aktarma örneğin resimlerini bekler ve resimler indirilemedi. İnternete bağlanıp yeniden deneyin.",
       "sample.authorUpdated": "Örnek artık yazarının yeni adını taşıyor, kapakta ve içeride. Önceki sürüm Geçmiş’te saklanıyor."
@@ -183,7 +183,7 @@
       "side.groupCountPlural": "الأقسام: {n}",
       "sample.legacyUpdated": "حُدِّثت القصة النموذجية. نسختك السابقة، «{old}»، محفوظة في السجلّ.",
       "history.auto.sampleupdate": "قبل تحديث النموذج",
-      "sample.coverUpdated": "أصبح غلاف النموذج يحمل عنوانه الحالي. النسخة السابقة محفوظة في السجلّ.",
+      "sample.coverUpdated": "أصبح للنموذج غلافه الحالي. النسخة السابقة محفوظة في السجلّ.",
       "sample.picsOffline": "تعذّر تنزيل صور النموذج. نصّه كامل هنا؛ وستظهر الصور حين يتصل هذا الجهاز بالإنترنت.",
       "sample.picsMissing": "تنتظر عمليات التصدير صور النموذج، وقد تعذّر تنزيلها. اتصل بالإنترنت وحاول مرة أخرى.",
       "sample.authorUpdated": "أصبح النموذج يحمل اسم المؤلف الجديد، على الغلاف وفي الداخل. النسخة السابقة محفوظة في السجلّ."
@@ -200,7 +200,7 @@
       "side.groupCountPlural": "{n} सेक्शन",
       "sample.legacyUpdated": "नमूना कहानी अपडेट हो गई है। आपकी पिछली कॉपी, “{old}”, इतिहास में रखी है।",
       "history.auto.sampleupdate": "नमूना अपडेट से पहले",
-      "sample.coverUpdated": "नमूने के कवर पर अब उसका मौजूदा शीर्षक है। पहले वाला संस्करण इतिहास में रखा है।",
+      "sample.coverUpdated": "नमूने पर अब उसका मौजूदा कवर है। पहले वाला संस्करण इतिहास में रखा है।",
       "sample.picsOffline": "नमूने की तस्वीरें डाउनलोड नहीं हो सकीं। उसका पूरा टेक्स्ट यहीं है; यह डिवाइस ऑनलाइन होते ही तस्वीरें दिख जाएँगी।",
       "sample.picsMissing": "एक्सपोर्ट के लिए नमूने की तस्वीरें चाहिए, और वे डाउनलोड नहीं हो सकीं। इंटरनेट से जुड़ें और फिर से कोशिश करें।",
       "sample.authorUpdated": "नमूने पर अब लेखक का नया नाम है, कवर पर भी और अंदर भी। पहले वाला संस्करण इतिहास में रखा है।"
@@ -217,7 +217,7 @@
       "side.groupCountPlural": "{n} विभाग",
       "sample.legacyUpdated": "नमुना कथा अद्ययावत झाली आहे. तुमची आधीची प्रत, “{old}”, इतिहासात जपली आहे.",
       "history.auto.sampleupdate": "नमुना अद्ययावत करण्यापूर्वी",
-      "sample.coverUpdated": "नमुन्याच्या मुखपृष्ठावर आता त्याचे सध्याचे शीर्षक आहे. आधीची आवृत्ती इतिहासात जपली आहे.",
+      "sample.coverUpdated": "नमुन्याला आता त्याचे सध्याचे मुखपृष्ठ आहे. आधीची आवृत्ती इतिहासात जपली आहे.",
       "sample.picsOffline": "नमुन्याची चित्रे डाउनलोड होऊ शकली नाहीत. त्याचा सगळा मजकूर इथे आहे; हे डिव्हाइस ऑनलाइन येताच चित्रे दिसतील.",
       "sample.picsMissing": "एक्सपोर्टला नमुन्याच्या चित्रांची गरज आहे, आणि ती डाउनलोड होऊ शकली नाहीत. इंटरनेटला कनेक्ट करा आणि पुन्हा प्रयत्न करा.",
       "sample.authorUpdated": "नमुन्यावर आता त्याचे नवे लेखक-नाव आहे, मुखपृष्ठावर आणि आतही. आधीची आवृत्ती इतिहासात जपली आहे."
@@ -234,7 +234,7 @@
       "side.groupCountPlural": "{n}セクション",
       "sample.legacyUpdated": "サンプルストーリーを更新しました。以前のコピー『{old}』は履歴に保存されています。",
       "history.auto.sampleupdate": "サンプル更新の前",
-      "sample.coverUpdated": "サンプルの表紙が現在のタイトルになりました。以前の版は履歴に保存されています。",
+      "sample.coverUpdated": "サンプルの表紙が現在のものになりました。以前の版は履歴に保存されています。",
       "sample.picsOffline": "サンプルの画像をダウンロードできませんでした。本文はすべてそろっています。画像はこの端末がオンラインになると表示されます。",
       "sample.picsMissing": "書き出しはサンプルの画像を待ちますが、画像をダウンロードできませんでした。インターネットに接続してもう一度お試しください。",
       "sample.authorUpdated": "サンプルの著者名が、表紙と本文の両方で新しい名前になりました。以前の版は履歴に保存されています。"
@@ -251,7 +251,7 @@
       "side.groupCountPlural": "{n} 个部分",
       "sample.legacyUpdated": "示例故事已更新。你之前的副本《{old}》保存在历史记录中。",
       "history.auto.sampleupdate": "示例更新之前",
-      "sample.coverUpdated": "示例的封面现已显示当前书名。之前的版本保存在历史记录中。",
+      "sample.coverUpdated": "示例现已使用当前封面。之前的版本保存在历史记录中。",
       "sample.picsOffline": "无法下载示例的图片。正文已完整载入；此设备联网后图片就会出现。",
       "sample.picsMissing": "导出需要等待示例的图片，但图片无法下载。请连接互联网后重试。",
       "sample.authorUpdated": "示例的作者署名已在封面和正文中更新为新名字。之前的版本保存在历史记录中。"
