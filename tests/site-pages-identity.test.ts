@@ -162,6 +162,7 @@ function lesson(course: string, n: number, over: Partial<Lesson> = {}): Lesson {
     lede: [{ html: 'Lesson <b>lede</b>.', text: 'Lesson lede.' }],
     steps: [{ html: 'Click <b>Import</b>.', text: 'Click Import.', say: 'Click Import.', shots: [] }, { html: 'Type a title.', text: 'Type a "title".', say: 'Type.', shots: [] }],
     takeaway: { html: 'In <i>short</i>.', text: 'In short.' },
+    sources: null,
     script: [{ id: 'intro', text: 'Hello & welcome.' }, { id: 'step-1', text: 'Click Import.' }, { id: 'step-2', text: 'Type.' }, { id: 'takeaway', text: 'In short.' }],
     readMinutes: 3, file: `${slug}.md`, ...over,
   };
