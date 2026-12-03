@@ -1,5 +1,6 @@
 ---
 title: Live on Kindle
+cover: /site/school/live-on-kindle.webp
 blurb: Amazon's Kindle Direct Publishing, step by step — the file you upload, the listing, the price, and the day the book goes live.
 order: 8
 stages: [ship]
