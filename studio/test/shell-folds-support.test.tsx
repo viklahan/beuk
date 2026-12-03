@@ -156,7 +156,7 @@ describe('Support button (1.0 beukSupportLoad)', () => {
     expect(document.getElementById('btnSupport')).toBeNull();
   });
 
-  it('is present with an address, carries 1.0 tip, label and icon, and opens /help/#support in a new tab', async () => {
+  it('is present with an address, carries 1.0 tip and label, a mail icon, and opens /help/#support in a new tab', async () => {
     config = { support: { email: 'help@beuk.studio' } };
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     mount();
@@ -166,7 +166,9 @@ describe('Support button (1.0 beukSupportLoad)', () => {
     expect(b.getAttribute('data-tip-place')).toBe('bottom');
     expect(b.getAttribute('aria-label')).toBe(E['top.supportAria']);
     expect(b.querySelector('.tb-label')!.textContent).toBe(E['top.support']);
-    expect(b.querySelector('svg.lucide-coffee')).not.toBeNull();
+    // a mail icon (V 2026-12-03): it writes to a human; 1.0's coffee cup read as a tip jar, which is /support (Ko-fi)
+    expect(b.querySelector('svg.lucide-mail')).not.toBeNull();
+    expect(b.querySelector('svg.lucide-coffee')).toBeNull();
     fireEvent.click(b);
     expect(open).toHaveBeenCalledWith('/help/#support', '_blank', 'noopener');
     // after Homeport and Help, before Export, as in 1.0's top bar
