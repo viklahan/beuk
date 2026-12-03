@@ -1,4 +1,5 @@
 import type { Config } from '../config.js';
+import { MARK } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 import { BRAND_FOOTNOTE, BRAND_SUBLINE, BRAND_VERSION, billingGateHtml, kofiJarHtml, supportBlocks, supportNavHtml, SITE_FOOT_LINKS, SITE_ICON_HTML } from '../warmth/pages.js';
 import { helpAssetUrl } from './assets.js';
@@ -230,7 +231,7 @@ export function chrome(
     <header class="hh">
       <div class="hh-in">
         <a class="brand" href="/help/" aria-label="Beuk Help — home">
-          <img src="/assets/logo.webp" alt="" width="30" height="36" />
+          ${MARK.replace('width="24" height="31"', 'width="28" height="36"')}
           <span class="brand-txt"><span class="brand-name">beuk</span><span class="brand-sub"><span class="subbrand">${esc(BRAND_SUBLINE)}</span> · Help</span></span>
         </a>
         <span class="brand-div" aria-hidden="true"></span>

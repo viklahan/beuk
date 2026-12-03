@@ -296,7 +296,7 @@ ${article}
         <div class="foot-in">
           <div class="fl">
             <a class="lockup" href="${SITE_HOME_HREF}" aria-label="Beuk — home">
-              ${MARK.replace('width="26" height="31"', 'width="24" height="28"')}
+              ${MARK.replace('width="24" height="31"', 'width="21" height="28"')}
               <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
             </a>
             <p>Beuk is a writing and typesetting studio: bring a manuscript in, and send a finished book out as an ebook and in print.</p>
