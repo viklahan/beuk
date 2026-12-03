@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
-import { docSection } from './signoff-doc';
+import { docSection, expectBlanketSignoff, expectHeaderSignedOff } from './signoff-doc';
 
 /* Find and Replace and Auto-Format's report (client/index.html BEUK:findreplace, which holds both, and
    BEUK:ui-hi-mr): English and UNSIGNED drafts in the 14 other interface languages, listed for V in
@@ -50,19 +50,16 @@ describe('Find and Replace and Auto-Format’s report: their words', () => {
     expect([1, 2, 3, 11].map((n) => tr('ar', 'af.dashes', n))).toEqual(['1 شرطة', '2 شرطتان', '3 شرطات', '11 شرطة']);
     expect([1, 2].map((n) => tr('en', 'af.sceneBreaks', n))).toEqual(['1 scene break', '2 scene breaks']);
   });
-  it('docs/strings-pending-signoff.md section 36 lists them, UNSIGNED, with each draft as the packs carry it; the header says 25 to 36 or later', () => {
+  it("docs/strings-pending-signoff.md section 36 lists them with each draft as the packs carry it, and records V's blanket sign-off (2026-12-02); the header counts it as signed off", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, '## 36. Find and Replace, and Auto-Format says what it did');
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).not.toContain('SIGNED OFF');
+    expectBlanketSignoff(sec, '2026-12-02');
     for (const k of KEYS) {
       expect(sec, k).toContain('### `' + k + '`');
       expect(sec).toContain(`- **en** (source, Claude's): ${en[k]}`);
       for (const code of meta.order) if (code !== 'en') expect(sec, `${code} ${k}`).toContain(': `' + pack(code)[k] + '`');
     }
-    const head = doc.slice(0, doc.indexOf('## Signed off'));
-    const upTo = (re: RegExp) => Number((head.match(re) ?? [])[1] ?? 0);
-    expect(upTo(/\*\*Sections 1 to 13 and 25 to (\d+) are not approved\.\*\*/)).toBeGreaterThanOrEqual(36);
-    expect(upTo(/Sections 25 to (\d+) are not: V's sign-off covers 14 to 24 only\./)).toBeGreaterThanOrEqual(36);
+    // the two header lines and the "Signed off" table count this section as signed off, not among those not approved
+    expectHeaderSignedOff(doc, 36, '2026-12-02');
   });
 });

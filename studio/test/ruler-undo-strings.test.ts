@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import meta from '../src/generated/strings-meta.json';
-import { docSection } from './signoff-doc';
+import { docSection, expectBlanketSignoff, expectHeaderSignedOff } from './signoff-doc';
 
 /* The indent ruler's Undo toast (client/index.html BEUK:rulerundo, and BEUK:ui-hi-mr): one key, English and UNSIGNED
    drafts in the 14 other interface languages, listed for V in docs/strings-pending-signoff.md section 33. Its button and
@@ -31,11 +31,11 @@ describe('the indent ruler’s Undo toast: its words', () => {
       }
     }
   });
-  it('docs/strings-pending-signoff.md section 33 lists it, UNSIGNED, with each draft as the packs carry it', () => {
+  it("docs/strings-pending-signoff.md section 33 lists it with each draft as the packs carry it, and records V's blanket sign-off (2026-12-02)", () => {
     const doc = readFileSync(path.join(import.meta.dirname, '..', '..', 'docs', 'strings-pending-signoff.md'), 'utf8');
     const sec = docSection(doc, "## 33. The indent ruler's Undo");
-    expect(sec).toContain('UNSIGNED');
-    expect(sec).not.toContain('SIGNED OFF');
+    expectBlanketSignoff(sec, '2026-12-02');
+    expectHeaderSignedOff(doc, 33, '2026-12-02');
     for (const k of KEYS) {
       expect(sec, k).toContain('### `' + k + '`');
       expect(sec).toContain(`- **en** (source, Claude's): ${en[k]}`);
