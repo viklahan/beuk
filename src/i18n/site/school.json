@@ -68,6 +68,7 @@
       "school.lesson.markDone": "Mark lesson done",
       "school.lesson.signinHtml": "<a href=\"/studio?signin\">Sign in</a> and Beuk remembers the lessons you finish. Without an account nothing is kept.",
       "school.lesson.fromHelp": "From the Help reading room",
+      "school.lesson.sources": "Sources",
       "school.lesson.pagerAria": "Lessons",
       "school.lesson.back": "Back to the course →",
       "school.lesson.title": "{lesson} — {course} — Beuk School",
@@ -86,6 +87,7 @@
     "school.voice.recordedOn": "{date} is a date as 2026-11-30.",
     "school.lesson.title": "{lesson} and {course} are titles from the course content.",
     "school.course.minutes": "Under a number: '45 / minutes, about'.",
-    "school.tab.bowmarket": "Bowmarket is a name: keep it."
+    "school.tab.bowmarket": "Bowmarket is a name: keep it.",
+    "school.lesson.sources": "The heading over a lesson's list of the pages its facts come from (a store's own help pages)."
   }
 }

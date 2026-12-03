@@ -405,7 +405,12 @@ export function renderLesson(ctx: SchoolCtx, c: Course, l: Lesson): string {
           ${watch}
           ${listen}
           ${read}
-          ${l.takeaway ? `<p class="pull">${l.takeaway.html}</p>` : ''}
+          ${l.takeaway ? `<p class="pull">${l.takeaway.html}</p>` : ''}${l.sources ? `
+          <div class="l-sources">
+            <h2 class="kicker">${box('school.lesson.sources')}</h2>
+            <ul>${l.sources.items.map((s) => `<li>${s.html}</li>`).join('')}</ul>
+            ${l.sources.note.map((p) => `<p class="small muted">${p.html}</p>`).join('')}
+          </div>` : ''}
           ${voiceNote}
           </div>
           <aside class="l-side">
