@@ -2,7 +2,7 @@ import { PAUSABLE_FEATURES } from '../access.js';
 import type { Config } from '../config.js';
 import type { TwoStepStatus } from '../twostep/store.js';
 import { humanDate, humanDateTimeUtc } from '../help/render-util.js';
-import { escText, htmlLangAttrs, t, tText } from '../i18n/server.js';
+import { escAttr, escText, htmlLangAttrs, t, tText } from '../i18n/server.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 import { BRAND_SUBLINE, SITE_HOME_HREF, SITE_ICON_HTML, footVersionHtml, siteNavHtml, siteFootLinksHtml } from '../warmth/pages.js';
 import type { AccountOverview } from './data.js';
@@ -66,7 +66,7 @@ export function portalChrome(config: Config, title: string, body: string, opts: 
     <header class="site-head">
       <a class="wordmark" href="${SITE_HOME_HREF}">beuk</a>
       <span class="subbrand">${esc(BRAND_SUBLINE)}</span>
-      <nav class="site-nav" aria-label="Site">
+      <nav class="site-nav" aria-label="${escAttr(t(lang, 'site.navAria'))}">
         ${siteNavHtml({ signedIn: opts.signedIn, current: '/account', lang })}
       </nav>
     </header>

@@ -41,7 +41,8 @@ import { stockRoutes } from './routes/stock.js';
 import { arisRoutes } from './aris/routes.js';
 import { streakRoutes } from './routes/streak.js';
 import { warmthRoutes } from './routes/warmth.js';
-import { renderNotFoundPage } from './warmth/pages.js';
+import { renderNotFoundPage, WARMTH_FEATURES } from './warmth/pages.js';
+import { pickLang } from './i18n/server.js';
 import { arisPageRoutes } from './routes/aris-page.js';
 import { siteRoutes } from './routes/site.js';
 import { schoolRoutes } from './routes/school.js';
@@ -344,7 +345,8 @@ export function buildApp({
   app.use((req: Request, res: Response, next: NextFunction) => {
     const wantsPage = (req.method === 'GET' || req.method === 'HEAD') && (req.headers.accept ?? '').includes('text/html');
     if (!wantsPage || /\.[^/]+$/.test(req.path)) return next();
-    return res.status(404).type('html').set('Cache-Control', 'no-store').send(renderNotFoundPage(config));
+    const { lang } = pickLang(req, res, WARMTH_FEATURES, { secure: config.cookieSecure });
+    return res.status(404).type('html').set('Cache-Control', 'no-store').send(renderNotFoundPage(config, lang));
   });
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {

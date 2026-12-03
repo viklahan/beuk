@@ -1,6 +1,49 @@
 {
   "feature": "oauth",
   "strings": {
-    "en": {}
+    "en": {
+      "oauth.scope.read": "Read your books, exports and account basics",
+      "oauth.scope.write": "Create and change your books",
+      "oauth.scope.export": "Build and download exports of your books",
+      "oauth.signIn.title": "Sign in to Beuk",
+      "oauth.signIn.askingHtml": "<strong>{client}</strong> is asking to connect to your Beuk account. Sign in to continue.",
+      "oauth.signIn.email": "Email",
+      "oauth.signIn.password": "Password",
+      "oauth.signIn.twoStep": "Two-step sign-in is on. Type the 6-digit code from your authenticator app, or a recovery code.",
+      "oauth.signIn.code": "Code",
+      "oauth.signIn.submit": "Sign in",
+      "oauth.signIn.failed": "sign-in failed — please try again",
+      "oauth.consent.title": "Connect to Beuk",
+      "oauth.consent.heading": "Connect {client} to Beuk?",
+      "oauth.consent.signedInHtml": "Signed in as <strong>{email}</strong>.",
+      "oauth.consent.returnHtml": "Approving sends you back to <strong>{host}</strong>. The name above is the one the app gave itself — connect only if you started this from an app you trust at that address.",
+      "oauth.consent.ableHtml": "<strong>{client}</strong> will be able to:",
+      "oauth.consent.approve": "Approve",
+      "oauth.consent.deny": "Deny",
+      "oauth.consent.cutOff": "You can cut this connection off any time with “Sign out everywhere” on your account page.",
+      "oauth.return.title": "Returning…",
+      "oauth.return.heading": "All set",
+      "oauth.return.bodyHtml": "Returning you to the app that asked… <a href=\"{url}\">continue</a> if nothing happens.",
+      "oauth.error.title": "Connection request refused",
+      "oauth.error.heading": "This connection request can’t continue",
+      "oauth.error.retry": "Close this page and try connecting again from the app that sent you here.",
+      "oauth.error.malformed": "the request carried a malformed parameter",
+      "oauth.error.unknownClient": "this client is not registered with Beuk",
+      "oauth.error.redirectMismatch": "the return address does not match what this client registered",
+      "oauth.error.responseType": "only response_type=code is supported",
+      "oauth.error.pkce": "PKCE with code_challenge_method=S256 is required (plain is refused)",
+      "oauth.error.challenge": "code_challenge must be the base64url SHA-256 of the verifier",
+      "oauth.error.scopes": "supported scopes: {scopes}",
+      "oauth.error.resource": "resource must be an absolute URL",
+      "oauth.error.incomplete": "this consent form is incomplete — go back and try again",
+      "oauth.error.expiredSignIn": "your sign-in expired — reconnect from the app that sent you here",
+      "oauth.error.consentUsed": "this consent form expired or was already used — reconnect from the app"
+    }
+  },
+  "notes": {
+    "oauth.scope.read": "What an app connected to Beuk (such as Claude through the MCP connector) may do; shown on the consent screen and in the 'app connected' email.",
+    "oauth.signIn.failed": "Shown by the page's script when sign-in fails and the server gave no reason. Lower case on purpose.",
+    "oauth.error.malformed": "oauth.error.*: why a connection request was refused, shown under oauth.error.heading. Lower case on purpose; keep code words (response_type=code, PKCE, code_challenge_method=S256, code_challenge, base64url, SHA-256, resource) as written.",
+    "oauth.error.scopes": "{scopes} is the list of scope names, e.g. beuk:read beuk:write beuk:export."
   }
 }

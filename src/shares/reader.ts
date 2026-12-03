@@ -1,3 +1,4 @@
+import { escAttr, escText, langDir, t, tText } from '../i18n/server.js';
 import { sanitizeHtml } from './sanitize.js';
 import type { Snapshot } from './render.js';
 
@@ -10,7 +11,15 @@ import type { Snapshot } from './render.js';
  * comment helper below, allowed by a per-response CSP nonce; there are
  * no inline event handlers anywhere. The owner's account (email, id)
  * is never part of anything rendered here.
+ *
+ * The pages' words are src/i18n/site/reader.json, in the reader's language
+ * (pickLang). The reading copy itself keeps the book's language: the page's
+ * <html lang> is the book's, as it always was. The named link's line and
+ * watermark (stampText) stay English, like the ARC stamp.
  */
+
+/** The features (src/i18n/site/) the reading-copy pages read. */
+export const READER_FEATURES = ['site', 'reader'] as const;
 
 function esc(text: string): string {
   return String(text ?? '')
@@ -295,14 +304,19 @@ const READER_JS = `
 function shell(opts: {
   nonce: string;
   title: string;
+  /** <html lang>: the book's language on the reading page, the interface's on the others. */
   lang: string;
+  /** The interface language, for the page's own words. */
+  ui: string;
+  /** dir="rtl" on <html> for a right-to-left interface language (the pages that are all interface). */
+  dir?: 'ltr' | 'rtl';
   body: string;
   script?: boolean;
   /** Extra CSS after READER_CSS (named pages only). */
   extraCss?: string;
 }): string {
   return `<!doctype html>
-<html lang="${esc(opts.lang)}">
+<html lang="${esc(opts.lang)}"${opts.dir === 'rtl' ? ' dir="rtl"' : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -314,7 +328,7 @@ function shell(opts: {
   </head>
   <body>
 ${opts.body}
-    <footer class="site-foot"><p class="foot-note">A reading copy shared from Beuk — a typesetting studio for writers.</p><p class="foot-links"><a href="/privacy" rel="noreferrer">Privacy</a> · <a href="/terms" rel="noreferrer">Terms</a></p></footer>
+    <footer class="site-foot"><p class="foot-note">${escText(t(opts.ui, 'reader.footNote'))}</p><p class="foot-links"><a href="/privacy" rel="noreferrer">${escText(t(opts.ui, 'site.link.privacy'))}</a> · <a href="/terms" rel="noreferrer">${escText(t(opts.ui, 'site.link.terms'))}</a></p></footer>
 ${opts.script ? `    <script nonce="${opts.nonce}">${READER_JS}</script>\n` : ''}  </body>
 </html>
 `;
@@ -330,10 +344,13 @@ export interface ReaderPageInput {
   /** Set on a named reading link: the reader's name and the link's
    *  created_at (ISO). Absent on the open link. */
   recipient?: { name: string; createdAt: string };
+  /** The interface language (pickLang); English when absent. */
+  lang?: string;
 }
 
 export function renderReaderPage(input: ReaderPageInput): string {
   const { snapshot, token, nonce } = input;
+  const ui = input.lang ?? 'en';
   const base = `/read/${token}`;
   const sections = snapshot.sections;
   const n = Math.min(Math.max(0, input.chapter), Math.max(0, sections.length - 1));
@@ -348,7 +365,7 @@ export function renderReaderPage(input: ReaderPageInput): string {
     ? sanitizeHtml(cur.html, {
         resolveImage: (id) => `${base}/img/${encodeURIComponent(id)}`,
       })
-    : '<p>This reading copy has no chapters with text yet.</p>';
+    : `<p>${escText(t(ui, 'reader.noChapters'))}</p>`;
   const prev = n > 0 ? `<a href="${base}?c=${n - 1}" rel="prev">← ${esc(sections[n - 1].label)}</a>` : '<span></span>';
   const next =
     n < sections.length - 1 ? `<a href="${base}?c=${n + 1}" rel="next">${esc(sections[n + 1].label)} →</a>` : '<span></span>';
@@ -359,45 +376,46 @@ export function renderReaderPage(input: ReaderPageInput): string {
   const nameFixed = who ? ` readonly value="${esc(who.name)}"` : '';
   const form = input.allowComments
     ? `<form class="rd-form" id="rdForm" autocomplete="on">
-        <p class="rd-hint">Select a passage to comment on it, or write about the chapter as a whole.</p>
+        <p class="rd-hint">${escText(t(ui, 'reader.form.hint'))}</p>
         <p class="quote" id="rdQuote" hidden></p>
-        <label for="rdName">Your name${input.readerNameRequired || who ? '' : ' (optional)'}</label>
+        <label for="rdName">${escText(t(ui, input.readerNameRequired || who ? 'reader.form.name' : 'reader.form.nameOptional'))}</label>
         <input id="rdName" name="readerName" maxlength="60"${nameReq}${nameFixed} />
-        <label for="rdBody">Your comment</label>
+        <label for="rdBody">${escText(t(ui, 'reader.form.comment'))}</label>
         <textarea id="rdBody" name="body" rows="4" maxlength="2000" required></textarea>
-        <div class="rd-hp" aria-hidden="true"><label for="rdWebsite">Leave this empty</label><input id="rdWebsite" name="website" tabindex="-1" autocomplete="off" /></div>
-        <button type="submit">Send to the writer</button>
+        <div class="rd-hp" aria-hidden="true"><label for="rdWebsite">${escText(t(ui, 'reader.form.honeypot'))}</label><input id="rdWebsite" name="website" tabindex="-1" autocomplete="off" /></div>
+        <button type="submit">${escText(t(ui, 'reader.form.send'))}</button>
         <p class="rd-msg" id="rdMsg" role="status"></p>
       </form>`
-    : '<p class="rd-hint">The writer has turned comments off for this copy.</p>';
+    : `<p class="rd-hint">${escText(t(ui, 'reader.commentsOff'))}</p>`;
   const kicker = who
     ? `<p class="rd-kicker rd-named">${stampText(`<bdi>${esc(who.name)}</bdi>`, who.createdAt)}</p>`
-    : '<p class="rd-kicker">A reading copy, shared with you</p>';
+    : `<p class="rd-kicker">${escText(t(ui, 'reader.kicker'))}</p>`;
   const stamp = who ? '\n    <div class="rd-stamp" aria-hidden="true"></div>' : '';
   const body = `${stamp}
     <header class="rd-head">
-      <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="Full screen" data-exit="Exit full screen" data-fill="Just the text" data-fill-exit="Show the whole page">Full screen</button>
+      <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="${escAttr(t(ui, 'reader.full.enter'))}" data-exit="${escAttr(t(ui, 'reader.full.exit'))}" data-fill="${escAttr(t(ui, 'reader.full.fill'))}" data-fill-exit="${escAttr(t(ui, 'reader.full.fillExit'))}">${escText(t(ui, 'reader.full.enter'))}</button>
       ${kicker}
       <h1 class="rd-book">${esc(snapshot.title)}</h1>
       ${snapshot.subtitle ? `<p class="rd-by"><em>${esc(snapshot.subtitle)}</em></p>` : ''}
-      ${snapshot.author ? `<p class="rd-by">by ${esc(snapshot.author)}</p>` : ''}
-      <details class="rd-nav"><summary>Chapters (${sections.length})</summary><ol>${nav}</ol></details>
+      ${snapshot.author ? `<p class="rd-by">${tText(ui, 'reader.by', { author: snapshot.author }, esc)}</p>` : ''}
+      <details class="rd-nav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>
     </header>
     <main class="rd-page" id="rdRoot" data-base="${esc(base)}" data-section="${esc(cur?.id ?? '')}" data-allow="${input.allowComments ? '1' : '0'}"
-      data-cta="Comment on this" data-empty="No comments on this chapter yet." data-anon="A reader"
-      data-sending="Sending…" data-thanks="Thank you — the writer will see your comment." data-failed="That didn’t send — please try again in a moment.">
+      data-cta="${escAttr(t(ui, 'reader.js.cta'))}" data-empty="${escAttr(t(ui, 'reader.js.empty'))}" data-anon="${escAttr(t(ui, 'reader.js.anon'))}"
+      data-sending="${escAttr(t(ui, 'reader.js.sending'))}" data-thanks="${escAttr(t(ui, 'reader.js.thanks'))}" data-failed="${escAttr(t(ui, 'reader.js.failed'))}">
 ${html}
     </main>
     <nav class="rd-pager">${prev}${next}</nav>
-    <section class="rd-box" aria-label="Comments">
-      <h2>Comments on this chapter</h2>
-      <div id="rdList"><p class="rd-hint">Comments appear here when scripts are allowed.</p></div>
+    <section class="rd-box" aria-label="${escAttr(t(ui, 'reader.commentsAria'))}">
+      <h2>${escText(t(ui, 'reader.commentsHeading'))}</h2>
+      <div id="rdList"><p class="rd-hint">${escText(t(ui, 'reader.noScript'))}</p></div>
       ${form}
     </section>`;
   return shell({
     nonce,
-    title: `${snapshot.title} — a reading copy`,
+    title: t(ui, 'reader.title', { title: snapshot.title }),
     lang: snapshot.language,
+    ui,
     body,
     script: true,
     extraCss: who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : undefined,
@@ -405,35 +423,35 @@ ${html}
 }
 
 /** The calm page for a link that has been revoked or has expired. */
-export function renderGonePage(nonce: string, reason: 'revoked' | 'expired'): string {
-  const line =
-    reason === 'expired'
-      ? 'The reading period for this copy has ended.'
-      : 'The writer has closed this reading copy.';
+export function renderGonePage(nonce: string, reason: 'revoked' | 'expired', lang = 'en'): string {
+  const line = escText(t(lang, reason === 'expired' ? 'reader.gone.expired' : 'reader.gone.revoked'));
   return shell({
     nonce,
-    title: 'This reading copy is closed',
-    lang: 'en',
+    title: t(lang, 'reader.gone.title'),
+    lang,
+    ui: lang,
+    dir: langDir(lang),
     body: `
     <main class="page">
-      <h1>This reading copy is closed</h1>
+      <h1>${escText(t(lang, 'reader.gone.title'))}</h1>
       <p class="lede">${line}</p>
-      <p>Nothing is wrong on your side. If you were reading it as a beta reader, thank you — and if you’d like
-      to keep going, ask the writer for a fresh link.</p>
-      <p class="rd-hint">Reference: <a href="/help/errors/BEUK-H410">BEUK-H410</a></p>
+      <p>${escText(t(lang, 'reader.gone.body'))}</p>
+      <p class="rd-hint">${t(lang, 'reader.gone.referenceHtml')}</p>
     </main>`,
   });
 }
 
-export function renderNotFoundPage(nonce: string): string {
+export function renderNotFoundPage(nonce: string, lang = 'en'): string {
   return shell({
     nonce,
-    title: 'Reading copy not found',
-    lang: 'en',
+    title: t(lang, 'reader.notFound.title'),
+    lang,
+    ui: lang,
+    dir: langDir(lang),
     body: `
     <main class="page">
-      <h1>We couldn’t find this reading copy</h1>
-      <p class="lede">The link may be incomplete — check that it was copied in full, or ask the writer to send it again.</p>
+      <h1>${escText(t(lang, 'reader.notFound.heading'))}</h1>
+      <p class="lede">${escText(t(lang, 'reader.notFound.lede'))}</p>
     </main>`,
   });
 }

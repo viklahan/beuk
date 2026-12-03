@@ -166,11 +166,22 @@ export function t(lang: string, key: string, params?: Params): string {
   return current.t(lang, key, params);
 }
 
+/** The English line, for the constants that stay English on purpose: what the static pages and the
+ *  account emails share with the server pages (BRAND_FOOTNOTE, SITE_NAV_LINKS, SCOPE_COPY, …). */
+export function english(key: string, params?: Params): string {
+  return current.t('en', key, params);
+}
+
 /* ------------------------------------------------ writing strings into a page */
 
 /** Text for an element's content: &, < and > escaped, quotes left as they are (as the pages' literal text had them). */
 export function escText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** Text for a double-quoted attribute: escText plus ", apostrophes left as they are (as the pages' literal attributes had them). */
+export function escAttr(s: string): string {
+  return escText(s).replace(/"/g, '&quot;');
 }
 
 /** Stands in for a {value} while the plain text around it is escaped (a private-use character no string carries). */

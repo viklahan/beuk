@@ -1,6 +1,17 @@
 {
   "feature": "email",
   "strings": {
-    "en": {}
+    "en": {
+      "email.layout.why": "You got this email because {reason}.",
+      "email.layout.sentBy": "Sent by Beuk ({site}).",
+      "email.layout.sentByFrom": "Sent by Beuk ({site}) from {from}.",
+      "email.layout.yourAccount": "Your account",
+      "email.layout.yourAccountLine": "Your account: {url}"
+    }
+  },
+  "notes": {
+    "email.layout.why": "The footer of every account email. {reason} is the email's own reason, a clause such as 'someone asked to reset the password for the Beuk account at this address' (in English until the email bodies are extracted).",
+    "email.layout.sentByFrom": "{site} is the server's address, {from} the sending address.",
+    "email.layout.yourAccountLine": "The plain-text version's last line; {url} is the account page."
   }
 }

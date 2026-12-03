@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Config } from '../config.js';
-import { escText, htmlLangAttrs, t } from '../i18n/server.js';
+import { english, escAttr, escText, htmlLangAttrs, t } from '../i18n/server.js';
 import { escapeHtml, renderMarkdown } from './markdown.js';
 
 /**
@@ -41,7 +41,7 @@ import { escapeHtml, renderMarkdown } from './markdown.js';
  *  matches the address writers type. The static pages under client/
  *  carry the same two strings; tests/branding.test.ts keeps them equal. */
 export const BRAND_SUBLINE = 'beuk.studio';
-export const BRAND_FOOTNOTE = t('en', 'site.brandFootnote');
+export const BRAND_FOOTNOTE = english('site.brandFootnote');
 /** Which Beuk this is, said once, quietly, in the footer (V, 2026-11-20).
  *  Plain text in the footer's own muted style: no link, no badge. The
  *  server-rendered pages (Help, the warmth pages, the account page) and
@@ -147,7 +147,7 @@ export async function readClientPage(
  *  the same stylesheet the static guides use). */
 /** The footer's links to the legal pages — on every warmth page, the
  *  help shelf, the reading-copy reader and the studio. */
-export const LEGAL_LINKS_HTML = `<a href="/privacy">${t('en', 'site.link.privacy')}</a> · <a href="/terms">${t('en', 'site.link.terms')}</a>`;
+export const LEGAL_LINKS_HTML = `<a href="/privacy">${english('site.link.privacy')}</a> · <a href="/terms">${english('site.link.terms')}</a>`;
 
 /** The site-wide link set. Every page outside the marketing templates
  *  (legal, changelog, roadmap, account, support, thanks, reset) carries
@@ -179,8 +179,8 @@ export const SITE_FOOT: ReadonlyArray<readonly [string, string]> = [
   ['/terms', 'site.link.terms'],
 ];
 /** The same links with their English labels, as [href, label]. */
-export const SITE_NAV_LINKS: ReadonlyArray<readonly [string, string]> = SITE_NAV.map(([h, k]) => [h, t('en', k)] as const);
-export const SITE_FOOT_LINKS: ReadonlyArray<readonly [string, string]> = SITE_FOOT.map(([h, k]) => [h, t('en', k)] as const);
+export const SITE_NAV_LINKS: ReadonlyArray<readonly [string, string]> = SITE_NAV.map(([h, k]) => [h, english(k)] as const);
+export const SITE_FOOT_LINKS: ReadonlyArray<readonly [string, string]> = SITE_FOOT.map(([h, k]) => [h, english(k)] as const);
 /**
  * The site nav. A page that knows its reader is signed in (the account
  * portal) passes signedIn: "Sign in" becomes "Your account" in the same
@@ -228,7 +228,7 @@ export function pageChrome(
     <header class="site-head">
       <a class="wordmark" href="${SITE_HOME_HREF}">beuk</a>
       <span class="subbrand">${escapeHtml(BRAND_SUBLINE)}</span>
-      <nav class="site-nav" aria-label="Site">
+      <nav class="site-nav" aria-label="${escAttr(t(lang, 'site.navAria'))}">
         ${siteNavHtml({ lang })}
         ${supportNavHtml(config, lang)}
       </nav>
