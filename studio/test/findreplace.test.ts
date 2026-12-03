@@ -84,12 +84,13 @@ describe('finding: the writer’s words only', () => {
   });
   it('never inside the markup: a link’s address, a note’s mark, a heading’s #, a picture, a raw block', () => {
     const t = '# Head\n\nSee [the map](https://example.com/map) and a note[^1] here.\n\n![a map](img:abc-1)\n\n::: margin Ada\nmap note\n:::\n\n[^1]: The map note.';
-    expect(found(t, O('map'))).toEqual(['map', 'map']); // the link's words and the note's own text
+    expect(found(t, O('map'))).toEqual(['map', 'map', 'map']); // the link's words, the margin note's words (findreplace-blocks.test.ts) and the note's own text
     expect(found(t, O('https'))).toEqual([]);
     expect(found(t, O('1'))).toEqual([]);
     expect(found(t, O('#'))).toEqual([]);
     expect(found(t, O('abc'))).toEqual([]);
-    expect(found(t, O('margin'))).toEqual([]);
+    expect(found(t, O('margin'))).toEqual([]); // the block's kind, on its fence
+    expect(found(t, O('Ada'))).toEqual([]); // the margin note's name, on its fence
     expect(found(t, O('Head'))).toEqual(['Head']);
   });
   it('a word half in italic is not found (as the Rename engine); whole word reads past the markup', () => {

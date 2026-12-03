@@ -11,7 +11,7 @@
    em-dash preset (comma) writes the ticked places only and its Undo gives every chapter back; Auto-Format's toast
    names counts and its Undo gives the chapter back. At every size: nothing wider than the window. Exit 1 when a fact
    fails (each printed). */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -39,7 +39,7 @@ writeFileSync(lanternFile, JSON.stringify(lantern));
 const srv = await startServer({ repo: REPO });
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
 
-async function studio({ width = 1280, height = 900, theme = 'paper' } = {}) {
+async function studio({ width = 1280, height = 900, theme = 'paper', file = lanternFile } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   await ctx.addInitScript((t) => {
     try {
@@ -53,7 +53,7 @@ async function studio({ width = 1280, height = 900, theme = 'paper' } = {}) {
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(srv.origin + '/studio/');
   await page.waitForSelector('#btnOpenBackup', { state: 'attached', timeout: 30_000 });
-  await page.setInputFiles('#btnOpenBackup + input', lanternFile);
+  await page.setInputFiles('#btnOpenBackup + input', file);
   await page.waitForSelector('#btnOpenBackup', { state: 'detached', timeout: 60_000 });
   await page.waitForSelector('#manuscript .ms-editor', { state: 'attached', timeout: 60_000 });
   if (width < 600) await page.click('#mobileTabs [data-mpane="center"]:not([data-mstyle])');
@@ -77,7 +77,68 @@ const shotOf = async (page, sel, name) => {
 const toastText = (page) => page.evaluate(() => [...document.querySelectorAll('#toasts .toast')].map((x) => x.textContent || '').pop() || '');
 const clickToastAction = (page) => page.locator('#toasts .toast .toast-action').last().click();
 
-const WORD = /(?<![\p{L}\p{M}\p{N}_‌‍])tide(?![\p{L}\p{M}\p{N}_‌‍])/giu;
+const WORD = /(?<![\p{L}\p{M}\p{N}_\u200C\u200D])tide(?![\p{L}\p{M}\p{N}_\u200C\u200D])/giu;
+
+/* ---- the sample (BEUK:findreplace, 2026-12-03) ----
+   The studio's sample, The Lantern Coast, as 1.0's buildSampleBook makes it (its page, served here as production
+   never serves it: e2e/serve.mjs ONE), its pictures from client/assets/sample. Its chapter "Nell" holds a verse block:
+   a replace over the book must reach the words inside it. Whole book, "tide" (any case, not whole word) → "sea": what
+   is left of "tide" afterwards must stand only where Find never reaches by design (a fence line: a block's kind, a
+   margin note's name, an insert's title; a texts or transcript speaker; a table's bar; a redaction), each listed. */
+{
+  const SAMPLE = path.join(REPO, 'client', 'assets', 'sample');
+  const ctx0 = await browser.newContext({ serviceWorkers: 'block' });
+  const one = await ctx0.newPage();
+  await one.goto(srv.origin + '/index.html');
+  await one.waitForFunction(() => typeof buildSampleBook === 'function', null, { timeout: 60_000 });
+  const book = await one.evaluate(() => JSON.parse(JSON.stringify(buildSampleBook())));
+  await ctx0.close();
+  const chart = readFileSync(path.join(SAMPLE, 'sample-img-chart.jpg')).toString('base64');
+  for (const im of book.images || []) {
+    const f = path.join(SAMPLE, im.id + '.jpg');
+    Object.assign(im, { data: existsSync(f) ? readFileSync(f).toString('base64') : chart, mediaType: 'image/jpeg', ext: 'jpg' });
+  }
+  const sampleFile = path.join(files, 'sample.beuk-backup.json');
+  writeFileSync(sampleFile, JSON.stringify({ format: 'beuk-backup', version: 1, exportedAt: '2026-12-03T00:00:00.000Z', book }));
+  const nell = (book.sections || []).find((s) => s.title === 'Nell');
+  check(!!nell && /^:::[ \t]+verse/m.test(nell.content) && /tide/i.test(nell.content.split(/^:::[ \t]+verse/m)[1] || ''), 'the sample\'s "Nell" holds a verse block with "tide" in it');
+  const { ctx, page } = await studio({ file: sampleFile });
+  const before = await texts(page);
+  const allBefore = before.reduce((a, t) => a + (t ? (t.match(/tide/gi) || []).length : 0), 0);
+  await page.keyboard.press('Control+h');
+  await page.waitForSelector('#frTo');
+  await page.fill('#frFind', 'tide');
+  await page.fill('#frTo', 'sea');
+  await page.click('#frReplaceBook');
+  await page.waitForSelector('#modalReplace .fr-chapter');
+  const pv = await page.evaluate(() => ({
+    places: document.querySelectorAll('#modalReplace .fr-occ li').length,
+    ticked: document.querySelectorAll('#modalReplace .fr-occ input:checked').length,
+    unsafe: document.querySelectorAll('#modalReplace .fr-occ li.is-off').length,
+  }));
+  console.log('     sample: "tide" in the stored texts', allBefore, '; preview places', pv.places, 'ticked', pv.ticked, 'refused (formatting)', pv.unsafe);
+  await page.click('#btnDoReplace');
+  await page.waitForSelector('#modalReplace', { state: 'detached' });
+  const after = await texts(page);
+  const left = [];
+  after.forEach((t, i) => {
+    if (!t) return;
+    for (const m of t.matchAll(/tide/gi)) {
+      const ls = t.lastIndexOf('\n', m.index) + 1;
+      const le = t.indexOf('\n', m.index);
+      const line = t.slice(ls, le < 0 ? undefined : le);
+      left.push({ section: i, line, fence: /^[ \t]*:::/.test(line) });
+    }
+  });
+  for (const l of left) console.log('     left: section', l.section, l.fence ? '(a fence line)' : '(NOT A FENCE)', JSON.stringify(l.line.slice(0, 100)));
+  check(left.every((l) => l.fence), 'the sample: no "tide" left anywhere Find reads (' + left.length + ' left, each on a fence line)');
+  check(!after.some((t) => t && /and the tide comes back/i.test(t)), 'the verse line in "Nell" was replaced');
+  await clickToastAction(page);
+  await page.waitForTimeout(400);
+  const back = await texts(page);
+  check(back.every((t, i) => t === before[i]), 'the sample: Undo gave every section back byte for byte');
+  await ctx.close();
+}
 
 for (const theme of ['paper', 'candlelight']) {
   for (const width of [1280, 390]) {
