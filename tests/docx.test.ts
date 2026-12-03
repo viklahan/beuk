@@ -124,9 +124,9 @@ test('the document: title lines, the matter, the headings, the text through docx
   ];
   const ind = document({ paraMode: 'indent' }, sections);
   assert.deepEqual(ind.parts, [
-    '[Title|T|{"align":"center"}]', '[Subtitle|S|{"align":"center"}]', '[Normal|A|{"align":"center","setApart":true}]', '[Normal|P|{"align":"center","setApart":true}]',
-    // the cover and the title page write nothing, and no break before the first page that is written
+    // BEUK:wordtitle — the cover writes nothing; the half title, then the title page where the book has it, each a page of its own
     '[Title|H1|{"align":"center"}]', '[Subtitle|H2|{"align":"center"}]',
+    '[break]', '[Title|T|{"align":"center"}]', '[Subtitle|S|{"align":"center"}]', '[Normal|A|{"align":"center","setApart":true}]', '[Normal|P|{"align":"center","setApart":true}]',
     '[break]', '[Heading1|Copyright|{}]', '[Normal|C1|{"after":177,"setApart":true}]', '[Normal|C2|{"after":177,"setApart":true}]',
     '[break]', '[Heading1|Contents|{}]', /* the title page and the copyright page are listed, as 1.0 lists them */ ...['L:undefined', 'L:undefined', 'L:Ebb', 'L:Flow', 'L:Start', 'L:undefined'].map((l) => '[Normal|' + l + '|{"after":168,"setApart":true}]'),
     '[break]', '[Heading1|Part One: Ebb|{}]', '[content part]',
@@ -147,7 +147,7 @@ test('the document: title lines, the matter, the headings, the text through docx
   assert.ok(ind.xml.endsWith('<w:body>\n' + ind.parts.join('\n') + '\n<w:sectPr><PP/></w:sectPr></w:body></w:document>'));
   // a block book: nothing set apart, no look handed to the text, the same spacing
   const blk = document({ paraMode: 'block' }, sections);
-  assert.equal(blk.parts[2], '[Normal|A|{"align":"center"}]');
+  assert.equal(blk.parts[5], '[Normal|A|{"align":"center"}]');
   assert.deepEqual(blk.content.map((a) => a[2]), [null, null, null, null]);
   // after a run of columns the last section runs on
   assert.ok(document({}, sections, { hadColumns: true }).xml.endsWith('<w:sectPr><w:type w:val="continuous"/><PP/></w:sectPr></w:body></w:document>'));
@@ -155,10 +155,26 @@ test('the document: title lines, the matter, the headings, the text through docx
 
 test('the document: a copyright page with its own words, a dedication, an untitled book, no notes', () => {
   const own = document({ paraMode: 'indent' }, [{ type: 'copyright', kind: 'front', content: 'Own words.' }, { type: 'dedication', kind: 'front', content: 'For you.' }], { meta: {} });
-  assert.deepEqual(own.parts, ['[Title|Untitled Book|{"align":"center"}]', '[Heading1|Copyright|{}]', '[content copyright]', '[break]', '[Heading1||{}]', '[content dedication]']);
+  // a book with no title page in its pages still opens with one, on a page of its own (BEUK:wordtitle)
+  assert.deepEqual(own.parts, ['[Title|Untitled Book|{"align":"center"}]', '[break]', '[Heading1|Copyright|{}]', '[content copyright]', '[break]', '[Heading1||{}]', '[content dedication]']);
   assert.deepEqual(own.content.map((a) => [a[0], a[2], a[3]]), [
     ['Own words.', { first: false, flat: true }, { scene: { before: 360, after: 360 }, after: 177, center: false }],
     ['For you.', { first: false, flat: true }, { scene: { before: 360, after: 360 }, after: null, center: true }],
   ]);
   assert.ok(!own.xml.includes('Endnotes'));
+});
+
+test('the title page (BEUK:wordtitle): where the book puts it, on a page of its own; once, and at the top when the book has none', () => {
+  const T = ['[Title|T|{"align":"center"}]', '[Subtitle|S|{"align":"center"}]', '[Normal|A|{"align":"center","setApart":true}]', '[Normal|P|{"align":"center","setApart":true}]'];
+  const H = ['[Title|H1|{"align":"center"}]', '[Subtitle|H2|{"align":"center"}]'];
+  const ded = { type: 'dedication', kind: 'front', content: 'For you.' } as DocxSection;
+  // the writer's order, whatever it is: a title page ahead of the half title stays ahead of it
+  assert.deepEqual(document({ paraMode: 'indent' }, [{ type: 'titlepage', kind: 'front' }, { type: 'halftitle', kind: 'front' }, ded]).parts,
+    [...T, '[break]', ...H, '[break]', '[Heading1||{}]', '[content dedication]']);
+  // a title page left out of the book (inBook says no): the title lines open the document, the half title gets a page of its own
+  const out = document({ paraMode: 'indent' }, [{ type: 'halftitle', kind: 'front' }, { type: 'titlepage', kind: 'front' }, ded], { inBook: (s: DocxSection) => s.type !== 'titlepage' });
+  assert.deepEqual(out.parts, [...T, '[break]', ...H, '[break]', '[Heading1||{}]', '[content dedication]']);
+  // a book that is only its text: the title page, then the first chapter on the next page, not under it
+  assert.deepEqual(document({ paraMode: 'indent' }, [{ type: 'chapter', kind: 'body', number: '1', title: 'Start', content: 'Text.' }]).parts,
+    [...T, '[break]', '[Heading1|Chapter 1: Start|{}]', '[content chapter]']);
 });

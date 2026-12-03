@@ -236,8 +236,10 @@ describe('the Word export is byte for byte what main made before the move to src
     // 1.0's sample, zipped here, built at once and a section at a time: 215,894 bytes, as main ac9ad4b1 made it (measured by
     // the recording, and reproduced by a second run of the unchanged code). The plan's step 3 line names 215,912 B; that
     // is not what this build of the sample measures (docs/engine-extraction-plan.md, "Step 3 as built").
-    expect(now.sizes['sample | stored | blob']).toBe(215894);
-    expect(now.sizes['sample | stored | blob by sections']).toBe(215894);
+    // BEUK:wordtitle (2026-12-03): the title page is a page of its own, so the document has one more page break,
+    // <w:p><w:r><w:br w:type="page"/></w:r></w:p> (43 B) and its newline: 215,894 + 44 = 215,938 (the parts are stored, not deflated).
+    expect(now.sizes['sample | stored | blob']).toBe(215938);
+    expect(now.sizes['sample | stored | blob by sections']).toBe(215938);
     // every variant reaches the Word package somewhere (else it proves nothing)
     const names = Object.keys(VARIANTS()).filter((n) => n !== 'stored');
     for (const vname of names) {
