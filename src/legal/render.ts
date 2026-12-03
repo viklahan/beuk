@@ -240,7 +240,7 @@ function navClass(href: string): string {
  * renderLegalBody's, word for word. No script, no inline style: the page
  * passes the Caddyfile's policy with room to spare.
  */
-function legalSitePage(config: Config, page: LegalPage, title: string, article: string): string {
+export function legalSitePage(config: Config, page: LegalPage, title: string, article: string): string {
   const canonical = `${config.appBaseUrl}/${page}`;
   const description = LEGAL_DESCRIPTIONS[page];
   const pageTitle = `${title} — Beuk`;
