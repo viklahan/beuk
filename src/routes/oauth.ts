@@ -20,7 +20,8 @@ import {
   resolveScopes,
   revokeClientGrant,
 } from '../oauth/model.js';
-import { consentPage, errorPage, returnPage, signInPage } from '../oauth/pages.js';
+import { consentPage, errorPage, OAUTH_FEATURES, returnPage, signInPage } from '../oauth/pages.js';
+import { pickLang, t } from '../i18n/server.js';
 import type { SecurityEmails } from '../email/security.js';
 
 /** OAuth endpoints are called cross-origin by browser-based clients
@@ -121,9 +122,11 @@ export function oauthAuthorizeRoutes(db: Db, config: Config, security?: Security
   router.get('/authorize', async (req, res, next) => {
     try {
       pageHeaders(res);
+      // The pages' words: src/i18n/site/oauth.json, in the language pickLang chooses.
+      const { lang } = pickLang(req, res, OAUTH_FEATURES, { secure: config.cookieSecure });
       const parsed = authorizeQuery.safeParse(req.query);
       if (!parsed.success) {
-        return res.status(400).type('html').send(errorPage('the request carried a malformed parameter'));
+        return res.status(400).type('html').send(errorPage(t(lang, 'oauth.error.malformed'), lang));
       }
       const q = parsed.data;
 
@@ -131,17 +134,17 @@ export function oauthAuthorizeRoutes(db: Db, config: Config, security?: Security
       // (RFC 6749 §4.1.2.1): the browser is not sent to an address the
       // client did not register.
       if (!q.client_id || !z.uuid().safeParse(q.client_id).success) {
-        return res.status(400).type('html').send(errorPage('this client is not registered with Beuk'));
+        return res.status(400).type('html').send(errorPage(t(lang, 'oauth.error.unknownClient'), lang));
       }
       const client = await findClient(db, q.client_id);
       if (!client) {
-        return res.status(400).type('html').send(errorPage('this client is not registered with Beuk'));
+        return res.status(400).type('html').send(errorPage(t(lang, 'oauth.error.unknownClient'), lang));
       }
       if (!q.redirect_uri || !client.redirect_uris.includes(q.redirect_uri)) {
         return res
           .status(400)
           .type('html')
-          .send(errorPage('the return address does not match what this client registered'));
+          .send(errorPage(t(lang, 'oauth.error.redirectMismatch'), lang));
       }
 
       // RFC 6749 §4.1.2.1 would send these errors back to the client's
@@ -153,33 +156,33 @@ export function oauthAuthorizeRoutes(db: Db, config: Config, security?: Security
       // Inspector) never send these malformed requests. The one redirect
       // left is after the writer's own click on the consent screen.
       const refuse = (_error: string, description: string) =>
-        res.status(400).type('html').send(errorPage(description));
+        res.status(400).type('html').send(errorPage(description, lang));
 
       if (q.response_type !== 'code') {
-        return refuse('unsupported_response_type', 'only response_type=code is supported');
+        return refuse('unsupported_response_type', t(lang, 'oauth.error.responseType'));
       }
       // OAuth 2.1: PKCE is mandatory and only S256 is accepted — 'plain'
       // is explicitly refused (the work order's hard requirement).
       if (q.code_challenge_method !== 'S256') {
-        return refuse('invalid_request', 'PKCE with code_challenge_method=S256 is required (plain is refused)');
+        return refuse('invalid_request', t(lang, 'oauth.error.pkce'));
       }
       if (!q.code_challenge || !BASE64URL_43_128.test(q.code_challenge)) {
-        return refuse('invalid_request', 'code_challenge must be the base64url SHA-256 of the verifier');
+        return refuse('invalid_request', t(lang, 'oauth.error.challenge'));
       }
       const scopes = resolveScopes(q.scope);
       if (scopes === null) {
-        return refuse('invalid_scope', `supported scopes: ${OAUTH_SCOPES.join(' ')}`);
+        return refuse('invalid_scope', t(lang, 'oauth.error.scopes', { scopes: OAUTH_SCOPES.join(' ') }));
       }
       // RFC 8707 resource indicator: accepted when it parses as a URL.
       // The AS and the resource are the same single origin here, so the
       // token is not audience-split further in Phase 1.
       if (q.resource !== undefined && !z.url().safeParse(q.resource).success) {
-        return refuse('invalid_target', 'resource must be an absolute URL');
+        return refuse('invalid_target', t(lang, 'oauth.error.resource'));
       }
 
       const user = await sessionUser(db, req);
       if (!user) {
-        return res.status(200).type('html').send(signInPage(client.client_name));
+        return res.status(200).type('html').send(signInPage(client.client_name, lang));
       }
 
       // The consent token is both the CSRF proof for the decision POST
@@ -205,6 +208,7 @@ export function oauthAuthorizeRoutes(db: Db, config: Config, security?: Security
           email: user.email,
           scopes: scopes.split(' '),
           consentToken,
+          lang,
         }),
       );
     } catch (err) {
@@ -215,26 +219,27 @@ export function oauthAuthorizeRoutes(db: Db, config: Config, security?: Security
   router.post('/authorize/decision', form, async (req, res, next) => {
     try {
       pageHeaders(res);
+      const { lang } = pickLang(req, res, OAUTH_FEATURES, { secure: config.cookieSecure });
       const parsed = decisionBody.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).type('html').send(errorPage('this consent form is incomplete — go back and try again'));
+        return res.status(400).type('html').send(errorPage(t(lang, 'oauth.error.incomplete'), lang));
       }
       const user = await sessionUser(db, req);
       if (!user) {
-        return res.status(403).type('html').send(errorPage('your sign-in expired — reconnect from the app that sent you here'));
+        return res.status(403).type('html').send(errorPage(t(lang, 'oauth.error.expiredSignIn'), lang));
       }
       // Single-use consume, scoped to THIS session's user: a token minted
       // for someone else neither works nor burns the owner's copy.
       const consent = await consumeOAuthToken(db, 'consent', parsed.data.consent, user.id);
       if (!consent) {
-        return res.status(400).type('html').send(errorPage('this consent form expired or was already used — reconnect from the app'));
+        return res.status(400).type('html').send(errorPage(t(lang, 'oauth.error.consentUsed'), lang));
       }
       const url = new URL(consent.redirect_uri!);
       if (consent.state) url.searchParams.set('state', consent.state);
       if (parsed.data.decision === 'deny') {
         url.searchParams.set('error', 'access_denied');
         url.searchParams.set('error_description', 'the user denied the request');
-        return res.status(200).type('html').send(returnPage(url.toString()));
+        return res.status(200).type('html').send(returnPage(url.toString(), lang));
       }
       const code = await issueOAuthToken(db, {
         kind: 'code',
@@ -254,7 +259,7 @@ export function oauthAuthorizeRoutes(db: Db, config: Config, security?: Security
           scopes: consent.scopes.split(' '),
         });
       }
-      return res.status(200).type('html').send(returnPage(url.toString()));
+      return res.status(200).type('html').send(returnPage(url.toString(), lang));
     } catch (err) {
       return next(err);
     }

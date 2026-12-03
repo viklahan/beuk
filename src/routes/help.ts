@@ -3,6 +3,7 @@ import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { helpAssetFor } from '../help/assets.js';
 import { getHelpContent } from '../help/content.js';
+import { pickLang, t } from '../i18n/server.js';
 import {
   renderErrorPage,
   renderErrorsIndex,
@@ -10,6 +11,7 @@ import {
   renderHome,
   renderNotFound,
   renderSearchPage,
+  HELP_FEATURES,
   type PageCtx,
 } from '../help/render.js';
 import { logSearchClick, searchHelp, type SearchResult } from '../help/search.js';
@@ -35,6 +37,8 @@ import { TokenBucketLimiter } from '../ratelimit.js';
  *   POST /api/help/search/click { logId, ref } — which result a search led to
  * Both search entry points share one per-IP token bucket; over it the
  * answer is 429 with Retry-After (the page says so in words).
+ * Every page picks its language (src/i18n/server.ts, pickLang): its own
+ * words are src/i18n/site/help.json; the guides are content and stay as written.
  */
 
 export interface HelpSearchLimits {
@@ -59,10 +63,11 @@ export function helpRoutes(
   const pages = Router();
   const api = Router();
 
-  const ctx = async (): Promise<PageCtx> => ({
+  const ctx = async (req: Request, res: Response): Promise<PageCtx> => ({
     config,
     content: getHelpContent(),
     status: await readShelfStatus(db, config),
+    lang: pickLang(req, res, HELP_FEATURES, { secure: config.cookieSecure }).lang,
   });
   const send = (res: Response, html: string, status = 200) => {
     res.status(status).type('html').set('Cache-Control', 'no-cache').send(html);
@@ -82,18 +87,18 @@ export function helpRoutes(
     return res.send(asset.body);
   });
 
-  pages.get(['/help', '/help/'], wrap(async (_req, res) => send(res, renderHome(await ctx()))));
+  pages.get(['/help', '/help/'], wrap(async (req, res) => send(res, renderHome(await ctx(req, res)))));
   pages.get('/help/index.html', (_req, res) => res.redirect(301, '/help/'));
 
-  pages.get(['/help/errors', '/help/errors/'], wrap(async (_req, res) => send(res, renderErrorsIndex(await ctx()))));
+  pages.get(['/help/errors', '/help/errors/'], wrap(async (req, res) => send(res, renderErrorsIndex(await ctx(req, res)))));
   pages.get(
     '/help/errors/:code',
     wrap(async (req, res) => {
       const raw = req.params.code;
       const code = raw.toUpperCase();
-      const c = await ctx();
+      const c = await ctx(req, res);
       const entry = c.content.errorByCode.get(code);
-      if (!entry) return send(res, renderNotFound(c, `There is no error code ${raw} in the dictionary.`), 404);
+      if (!entry) return send(res, renderNotFound(c, t(c.lang!, 'help.notFound.noCode', { code: raw })), 404);
       if (raw !== code) return res.redirect(301, `/help/errors/${code}`);
       return send(res, renderErrorPage(c, entry));
     }),
@@ -113,7 +118,7 @@ export function helpRoutes(
 
   const searchPage = wrap(async (req, res) => {
     const { result, limited } = await runSearch(req, res);
-    return send(res, renderSearchPage(await ctx(), result, limited), limited ? 429 : 200);
+    return send(res, renderSearchPage(await ctx(req, res), result, limited), limited ? 429 : 200);
   });
   pages.get('/help/search', searchPage);
   // The search form posts (a pasted report can be longer than a URL may be).
@@ -127,12 +132,14 @@ export function helpRoutes(
       const content = getHelpContent();
       if (html) {
         if (content.guideBySlug.has(html[1])) return res.redirect(301, `/help/${html[1]}`);
-        return send(res, renderNotFound(await ctx(), 'That guide is not on the shelf.'), 404);
+        const c = await ctx(req, res);
+        return send(res, renderNotFound(c, t(c.lang!, 'help.notFound.noGuide')), 404);
       }
       if (!/^[a-z0-9-]+$/.test(page)) return next();
       const guide = content.guideBySlug.get(page);
-      if (!guide) return send(res, renderNotFound(await ctx(), 'That guide is not on the shelf.'), 404);
-      return send(res, renderGuide(await ctx(), guide));
+      const c = await ctx(req, res);
+      if (!guide) return send(res, renderNotFound(c, t(c.lang!, 'help.notFound.noGuide')), 404);
+      return send(res, renderGuide(c, guide));
     }),
   );
 
