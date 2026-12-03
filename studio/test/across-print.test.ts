@@ -140,7 +140,10 @@ describe('Across both pages in print (Task 3)', () => {
        "@supports (initial-letter: D) { .dropcap { float: none; padding: 0; initial-letter: D; -webkit-initial-letter: D; } }"
        (BEUK:dropcapfloat). Proved to be that line only: a copy of this test that hashed each print HTML after putting that
        line back (right after each ".dropcap { float: left; … }" line, D read off that line's font-size) matched every value
-       recorded before, 32/32. The new values are the ones CI printed for this branch. */
+       recorded before, 32/32. The new values are the ones CI printed for this branch.
+       All 32 re-recorded again on fix/dropcap-round (V 2026-12-02), where a 3-line drop cap's size is rounded:
+       "font-size: 2.76em", not "2.7600000000000002em". Proved to be that value only: a copy of this test that put
+       2.7600000000000002em back in each print HTML before hashing matched every value recorded before, 32/32. */
     const SNAP: Record<string, string> = {
       'real/bookbinders-letter fill en': '9f35512a3a63594ec8b39875274b3870a9c364a0cdebb9e15269932565293eb4',
       'real/bookbinders-letter fill ar': 'f1cd9f41800f7c0cd81b90373e23f5e6ed229c919bc795e5e189a164fbd9b070',
@@ -150,14 +153,14 @@ describe('Across both pages in print (Task 3)', () => {
       'real/bookbinders-letter whole ar': 'ad5d78bfcb104a738f79c376f38d5b01677cc560b743a2afd22ae11c3e975e66',
       'real/bookbinders-letter whole bleed en': '500ac6648ff6abbdd93a28dc3e912399306734b6ce4e32a2a6ede7ccabf9f8ff',
       'real/bookbinders-letter whole bleed ar': '11362b3d5fabd47468a4fbddf09394b448983b4cf4f2eb8539c6f96a93b34fbc',
-      'real/lantern-coast-print fill en': '4d4191e0b0962489b66ae5bbe52d5fa84012a879a8a3bc7f654a103672fdaa24',
-      'real/lantern-coast-print fill ar': '4cc488493cfa34c31f688de83b2ac14cfc92064ac1eeb3eab0b130220c2fd910',
-      'real/lantern-coast-print fill bleed en': '06d47160bb3168cea174f458e38e9df6d693ef1a34a695e63065dd89bb817a6d',
-      'real/lantern-coast-print fill bleed ar': '5f1852e5b7a62bdd995d5fe8e354ba4e114bdf04c8d80342b82bc622b5d7b52f',
-      'real/lantern-coast-print whole en': 'ff33748f03428d34d0b56b0fbf6cc645f56dab7cf087923f83b72e10cdf7afb1',
-      'real/lantern-coast-print whole ar': 'ea19079650adbc91e5f7912fa92669daffe686e3138f8369f9c9c015d2a68479',
-      'real/lantern-coast-print whole bleed en': 'd937acef959bd357ff5c029c199465b3eaed2aa701e3b11c95e67823773155e7',
-      'real/lantern-coast-print whole bleed ar': '4f03ae1ef918b0ed299e86b37e967453405fb6256672b214a30e6cb04c26eac2',
+      'real/lantern-coast-print fill en': '49b9ae2bd4769a536cffe1c0b743d53b218a3f246693a5d993f09dc2a5a7b151',
+      'real/lantern-coast-print fill ar': 'd777b21140ad75358375d8307be07003a458121f8fec0d6f8735b0bb58e869b4',
+      'real/lantern-coast-print fill bleed en': '0c3d553c39770b5e1a5b21a816904dc1db3a2613535bea4be8b02bfb9d3c7ec2',
+      'real/lantern-coast-print fill bleed ar': 'ff5acd56062021f4353c5d891a67f3da1324ba192ccb733330138b48198bcf30',
+      'real/lantern-coast-print whole en': '64b1e64c090bd7a47c7ff2bd9379d82a8f958a60cd9a7329ca72e5250cbe0af1',
+      'real/lantern-coast-print whole ar': '25b41a3b005f3e8e2de73105a2331e6afe89261edfd3f6b7f9e00b8bfc28f3b3',
+      'real/lantern-coast-print whole bleed en': '33e26308345b6dc7156d4e37a065d8f5c3f77e45d094b01e34222d4de24eefd4',
+      'real/lantern-coast-print whole bleed ar': '5cdaf01ca06b374d714450bacc70196ca01e44080f3e58f9b89defbd7a11e23a',
       'real/lunas-beach-standalone fill en': '8c911c4c99ff46e3144bdebd6774b3900c57d0406f2f4bd5c13d881c55abc616',
       'real/lunas-beach-standalone fill ar': '196db9a50d3375d6267bf8450618812c8bc7f305cb8a0edd1979c2a0bbc466bd',
       'real/lunas-beach-standalone fill bleed en': '58cba791cfa443a4847b3be00b4ed0d21de1e02bae57f2180df9136cdb898ed2',

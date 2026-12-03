@@ -45,12 +45,12 @@ test('a file of the book (no scope): the representative input, rule by rule wher
   assert.ok(l.includes(".chapter-title { font-family: 'Libre Baskerville', Georgia, serif; font-weight: 600; font-size: 1.85em; line-height: 1.2; margin: 0; text-align: center; }"));
   assert.ok(l.includes('.ch-editorial_left .chapter-title { text-align: left; font-size: 2.05em; }'));
   // the drop cap's size is dropDepth × 0.92 as JavaScript multiplies it (main's own arithmetic, kept)
-  assert.ok(l.includes(".dropcap { float: left; font-family: 'Libre Baskerville', Georgia, serif; font-weight: 600; font-size: 2.7600000000000002em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }"));
+  assert.ok(l.includes(".dropcap { float: left; font-family: 'Libre Baskerville', Georgia, serif; font-weight: 600; font-size: 2.76em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }"));
   assert.ok(l.includes('.mnote.mn-ink-2 { color: #8c1f3a; border-left-style: double; border-left-width: 3px; } .mn-ink-2 .mn-who { text-decoration-style: double; }'));
   assert.equal(l[l.length - 1], '.vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }');
   // a file never carries the studio's own rules
   for (const s of ['.lay-wide', '.pv-dark', 'rotate(-1.5deg)', "'Patrick Hand'", 'poem-left', 'columns: 2 13em', 'h4.inhead', 'chapter-epigraph', 'plate-whole']) assert.ok(!l.some((x) => x.includes(s)), s);
-  assert.equal(sha(l.join('\n')), 'b981ee1d6b877c9901d34def6858f87f8f05cc67a73e54a65db646a1bd56f378', "main dca9b7a4's buildBookCss gave this for these inputs");
+  assert.equal(sha(l.join('\n')), '0420819f14f996edd0a28c8c6297f26d6e54b8f62dfcf27b6e2c04caf7ea8e7e', "main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was 2.7600000000000002em, b981ee1d…, the only difference)");
 });
 
 test('a scope prefixes every selector, and brings the studio surface\'s own rules', () => {
@@ -72,7 +72,7 @@ test('a scope prefixes every selector, and brings the studio surface\'s own rule
   // the headings below h3 are always on a studio page; the backdrops even while a KDP package is being built
   assert.ok(l.includes('.fc-page h4.inhead, .fc-page h5.inhead, .fc-page h6.inhead { font-size: 1em; }'));
   assert.ok(lines({ scope: sc, noBackdrops: true }).includes('.fc-page .bd-whisper { opacity: 0.13; }'));
-  assert.equal(sha(l.join('\n')), 'a870c2981a5a2e4e59bd5e4f8e28a83dbb4642427428d3a76b8b1d7f8ac11fec', "main dca9b7a4's buildBookCss gave this for these inputs");
+  assert.equal(sha(l.join('\n')), '9f203179def04c33d2ba7b00085be15e96a5468dfdaa6074bd417194d4be1a84', "main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
 });
 
 test('the book\'s contents switch their rules on, in a file', () => {

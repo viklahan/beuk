@@ -33146,7 +33146,7 @@
              saw in Beuk's preview, and what a Blink reader of the EPUB would draw). WebKit 26.5 does the same with a
              span, which it never met for the same @supports reason. Kindle Previewer 4.0.5 and WebKit draw the float.
              One rule now, the float, in every engine. */
-          S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + (t.dropDepth * 0.92) + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
+          S + ".dropcap { float: left; font-family: " + headFf + "; font-weight: 600; font-size: " + Math.round(t.dropDepth * 920) / 1000 + "em; line-height: 0.82; padding: 0.06em 0.14em 0 0; }",
           S + ".leadin { font-variant: small-caps; -webkit-font-variant: small-caps; letter-spacing: 0.045em; font-weight: 600; }",
           /* A link wears the text's own ink, underlined; in print it is
              a plain span (printUnlink) and reads as the words alone. */
