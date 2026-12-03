@@ -290,7 +290,7 @@ function readCookieValue(req: Request, name: string): string | null {
 /**
  * The language a server page is shown in, among the languages its features carry in full (English always):
  *   1. ?lang=<code>: shown in it when supported, and made sticky (the cookie below) when ANY server page
- *      carries that language, or it is English;
+ *      carries that language, or it is English (and only once a second language exists at all);
  *   2. the cookie beuk.uiLang.v1 (read when present; nothing writes it until the first translation ships, with its line on
  *      the privacy page: then the studio writes it when the writer picks the interface language);
  *   3. the request's Accept-Language, best supported match first;
