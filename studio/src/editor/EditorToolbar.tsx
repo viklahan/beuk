@@ -1,4 +1,4 @@
-import { forwardRef, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { bookState, closureIfLoaded, loadClosure, type Closure, type ClosureApi } from '../closure';
@@ -8,10 +8,13 @@ import { Dialog } from '../shell/Dialog';
 import { envRun } from '../environment/page';
 import { Icon, type IconName } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
+import { isMac } from '../findreplace/state';
 import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
+import { CharPaletteButton } from './CharPalette';
+import { cycleDeskSpacing, DESK_SPACING_NAME, isDeskSpacingKey, useDeskSpacing } from './deskSpacing';
 import { AF_KINDS, anyCounted, autoFormatCounts, type AfCounts } from './autoformatCount';
 import { openFind } from '../findreplace/state';
 import { chapterText, writeChapterText } from '../findreplace/book';
@@ -41,7 +44,16 @@ import {
    group of its own, on a chapter that can be a poem. It is 2.0's own: 1.0
    has no such button. While the chapter is a poem the Verse tool is off
    (aria-disabled, with the reason as its tooltip): every line of the
-   chapter is kept already, so a verse block inside it would add nothing. */
+   chapter is kept already, so a verse block inside it would add nothing.
+
+   BEUK:charpalette — the Em dash tool is a split button: its main part is
+   unchanged (the same data-insert, the same 1.0 edit), its small ▾ opens the
+   special-characters palette (CharPalette.tsx).
+
+   BEUK:deskspacing — Spacing, after Find: the desk's line spacing on this
+   device (deskSpacing.ts), Standard → 1.5 lines → Double; also
+   Ctrl+Shift+2 (Cmd+Shift+2 on a Mac) while a chapter is open. It changes
+   only how the desk shows the text, never the book. */
 
 type Btn = { kind: ToolKind | 'bold' | 'italic'; icon: IconName; label: UiKey; title: UiKey };
 
@@ -131,6 +143,19 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
   const [lnk, setLnk] = useState<{ words: string } | null>(null);
   const [mn, setMn] = useState<{ name: string; words: string } | null>(null);
   const [img, setImg] = useState(false);
+  const spacing = useDeskSpacing();
+
+  // BEUK:deskspacing — the shortcut, while a chapter's toolbar is up (not over a dialog)
+  useEffect(() => {
+    const mac = isMac();
+    const on = (e: KeyboardEvent) => {
+      if (!isDeskSpacingKey(e, mac) || document.querySelector('.modal-back.open')) return;
+      e.preventDefault();
+      cycleDeskSpacing();
+    };
+    window.addEventListener('keydown', on, true);
+    return () => window.removeEventListener('keydown', on, true);
+  }, []);
 
   const live = (): Editor | null => (editor && !editor.isDestroyed ? editor : null);
   const back = () => {
@@ -237,7 +262,17 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
         <span className="tool-break" aria-hidden="true" />
         <div className="tool-group" data-tg="structure">
           <span className="tool-sep" aria-hidden="true" />
-          {STRUCTURE.map((b) => button(b, 2))}
+          {STRUCTURE.map((b) =>
+            b.kind === 'emdash' ? (
+              // BEUK:charpalette — the split button: the Em dash tool as it was, and its ▾
+              <div className="cp-wrap" key={b.kind}>
+                {button(b, 2)}
+                <CharPaletteButton editor={live} sectionType={sectionType} />
+              </div>
+            ) : (
+              button(b, 2)
+            ),
+          )}
         </div>
         <span className="tool-break" aria-hidden="true" />
         <div className="tool-group" data-tg="blocks">
@@ -293,6 +328,21 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           <button type="button" className="tool-btn" data-collapse={3} id="btnFind" title={t('fr.findTitle')} aria-haspopup="true" onMouseDown={(e) => e.preventDefault()} onClick={() => openFind(false)}>
             <Icon name="Search" />
             <span className="tl">{t('fr.find')}</span>
+          </button>
+          {/* BEUK:deskspacing — the desk's line spacing (this device only; never the book) */}
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnDeskSpacing"
+            data-spacing={spacing}
+            aria-pressed={spacing !== 'standard'}
+            title={t('ds.title', { setting: t(DESK_SPACING_NAME[spacing]) })}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => cycleDeskSpacing()}
+          >
+            <Icon name="UnfoldVertical" />
+            <span className="tl">{t('ds.label')}</span>
           </button>
           <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
             <Icon name="WandSparkles" />

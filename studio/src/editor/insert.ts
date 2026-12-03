@@ -107,7 +107,8 @@ function changedRange(old: PMNode, next: PMNode): { pre: number; oldEnd: number;
   return { pre, oldEnd: a - suf, newEnd: b - suf };
 }
 
-const undoManager = (editor: Editor) => yUndoPluginKey.getState(editor.state)?.undoManager as { stopCapturing: () => void; lastChange: number } | undefined;
+/** The editor's own undo (y-tiptap's Yjs undo manager), when it has one. */
+export const undoManager = (editor: Editor) => yUndoPluginKey.getState(editor.state)?.undoManager as { stopCapturing: () => void; lastChange: number } | undefined;
 
 /** Write `next` (a whole new text and its selection) into the editor: one transaction, one undo step. Returns false when
  *  the editor is gone. */
