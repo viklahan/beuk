@@ -83,7 +83,9 @@ export const ICONS = ['Globe', 'ChevronDown', 'ChevronLeft', 'ChevronRight', 'Fl
   // locked backups and the authorship record (design 2026-11-09): the record's button and dialog, the backup's password dialog
   'Stamp', 'Lock',
   // BEUK:findreplace: the find bar's Replace and Replace all buttons
-  'Replace', 'ReplaceAll'];
+  'Replace', 'ReplaceAll',
+  // BEUK:deskspacing: the toolbar's Spacing button (the desk's line spacing)
+  'UnfoldVertical'];
 
 const fail = (msg) => {
   throw new Error(`extract-studio: ${msg}`);
