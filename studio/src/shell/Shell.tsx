@@ -117,7 +117,8 @@ export function Shell() {
   }, []);
   const [dialog, setDialog] = useState<'history' | 'settings' | 'insights' | 'notebook' | 'goals' | null>(null);
   const bookOpen = bk.phase === 'open';
-  useEffect(() => { if (bookOpen) void (arisLoad ??= import('../aris/index.js').catch(() => undefined)).then((m) => { if (!m) return; void m.mountArisInTopbar(); onAuthChange(m.arisAuthChanged); }); }, [bookOpen]); // aris mount; a later sign-in or sign-out re-asks (the one ask would otherwise go stale)
+  // (alive: an import that resolves after the studio has gone mounts nothing — a test file's page may be gone by then)
+  useEffect(() => { if (!bookOpen) return; let alive = true; void (arisLoad ??= import('../aris/index.js').catch(() => undefined)).then((m) => { if (!m || !alive) return; void m.mountArisInTopbar(); onAuthChange(m.arisAuthChanged); }); return () => { alive = false; }; }, [bookOpen]); // aris mount; a later sign-in or sign-out re-asks (the one ask would otherwise go stale)
   const ops = useChapterOps({ openHistory: () => setDialog('history') });
   const structure = useStructure();
   // 1.0's centre tabs: the chapter content, the Typography Studio (wave 4a) and the outline board; then the Workshop
