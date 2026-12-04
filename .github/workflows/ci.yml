@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '24' # the Dockerfile's node:24-slim; studio/ needs >=22.22.2, e2e/book.mjs Node 22.18+ / 24
+  NODE_VERSION: '26' # TRIAL (not for merge): the whole CI on Node 26, without --no-wasm-code-gc. Was '24': the Dockerfile's node:24-slim; studio/ needs >=22.22.2, e2e/book.mjs Node 22.18+ / 24
 
 jobs:
   server:
