@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { createHash } from 'node:crypto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import * as Y from 'yjs';
@@ -12,7 +13,7 @@ import { loadClosure, loadSample, setClosureT, type Closure } from '../src/closu
 import { live, restoreDoc } from '../src/history/history';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
-import { buildSample, preRenameArrival, resetSamplePictures, sampleLoaded, staleSweep, sweepFor } from '../src/sample/sample';
+import { buildSample, deskIsUntouchedSample, preRenameArrival, resetSamplePictures, sampleLoaded, sampleRecord, sampleSigOf, setSampleRecord, staleSweep, sweepFor } from '../src/sample/sample';
 import { fixtures } from './fixtures';
 import { backupClicked } from './backup-wait';
 
@@ -147,6 +148,72 @@ describe('sample.legacy-salt-meridian', () => {
     notSample.meta.legacyBookIds = [];
     notSample.meta.author = OLD;
     expect(sweepFor(c, open(notSample), UNTITLED)).toBeNull();
+  });
+
+  it('5. the sample under a cover packaged before (2026-12-03), untouched then edited: the current cover and front, the writer\'s wrap kept; the fingerprint never depends on which packaged cover the desk carries', () => {
+    // A stand-in for an earlier packaged cover: its exact fingerprint (length, SHA-1 of the base64 text, as
+    // sampleCoverIsStale reads it) joins the stale list for this test only. The real entry is pinned by
+    // tests/sidebar.test.ts.
+    const earlier = 'B'.repeat(4096);
+    const entry = { len: earlier.length, sha1: createHash('sha1').update(earlier, 'utf8').digest('hex') };
+    const stale = c.api.SAMPLE_COVER_STALE;
+    stale.push(entry);
+    try {
+      const packaged = buildSample(c, null).coverRecipe as Rec;
+      const front = { layout: packaged.layout, bgImageId: packaged.bgImageId };
+      expect(front).toEqual({ layout: 'framed', bgImageId: 'sample-img-ferry-left' });
+      const earlierSample = (): Rec => {
+        const d = buildSample(c, null);
+        Object.assign(d.coverRecipe as Rec, { layout: 'classic', bgImageId: 'sample-img-cover-art' });
+        (d.coverRecipe as Rec).wrap = { ...((d.coverRecipe as Rec).wrap as Rec), blurb: "The writer's own blurb." };
+        return d;
+      };
+      // the fingerprint the desk was given when the sample loaded (its cover not yet arrived) is the one it has once
+      // the earlier cover is in: an untouched sample stays untouched
+      const d0 = earlierSample();
+      d0.cover = { ...(d0.cover as Rec), data: '' };
+      const y = open(d0);
+      setSampleRecord(y, sampleSigOf(c, y));
+      const withEarlier = earlierSample();
+      withEarlier.cover = { ...(withEarlier.cover as Rec), data: earlier };
+      const y1 = open(withEarlier);
+      setSampleRecord(y1, sampleRecord(y)!.sig);
+      expect(deskIsUntouchedSample(c, y1)).toBe(true);
+      // untouched: swept with no snapshot; the cover and the front are the current ones, the wrap is the writer's
+      const sw = sweepFor(c, y1, UNTITLED);
+      expect(sw).toEqual({ kind: 'stale', staleCover: true, oldAuthor: false });
+      const histBefore = live(c, y1).state.history.length;
+      expect(staleSweep(c, y1, sw as { staleCover: boolean; oldAuthor: boolean }, true)).toBe(false);
+      const b1 = exportBook(y1) as Rec;
+      expect(live(c, y1).state.history.length).toBe(histBefore);
+      expect((b1.cover as Rec).name).toBe(c.api.SAMPLE_COVER_FILE.name);
+      expect((b1.cover as Rec).data).not.toBe(earlier);
+      expect({ layout: (b1.coverRecipe as Rec).layout, bgImageId: (b1.coverRecipe as Rec).bgImageId }).toEqual(front);
+      expect(((b1.coverRecipe as Rec).wrap as Rec).blurb).toBe("The writer's own blurb.");
+      expect(sweepFor(c, y1, UNTITLED)).toBeNull();
+      // edited: "Before sample update" first, holding the earlier cover and front; the writer's words kept
+      const ed = earlierSample();
+      ed.cover = { ...(ed.cover as Rec), data: earlier };
+      for (const x of ed.sections as Rec[]) if (x.type === 'chapter' && x.number === 'One') x.content += '\n\nA line the writer added.';
+      const y2 = open(ed);
+      const sw2 = sweepFor(c, y2, UNTITLED);
+      expect(sw2).toEqual({ kind: 'stale', staleCover: true, oldAuthor: false });
+      const h2 = live(c, y2).state.history.length;
+      expect(staleSweep(c, y2, sw2 as { staleCover: boolean; oldAuthor: boolean }, false)).toBe(true);
+      const b2 = exportBook(y2) as Rec & { sections: Rec[] };
+      expect({ layout: (b2.coverRecipe as Rec).layout, bgImageId: (b2.coverRecipe as Rec).bgImageId }).toEqual(front);
+      expect(String(b2.sections.find((x) => x.type === 'chapter' && x.number === 'One')!.content)).toContain('A line the writer added.');
+      const hist = live(c, y2).state.history;
+      expect(hist.length).toBe(h2 + 1);
+      expect(hist[0]!.auto).toBe('sampleupdate');
+      expect(((hist[0]!.doc.coverRecipe as Rec).layout)).toBe('classic');
+      // a recipe on a front of the writer's own choosing is never moved, even under a stale cover
+      const own = { layout: 'banded', bgImageId: 'sample-img-beacon-east-left' };
+      expect(c.api.sampleCoverFrontUpdate({ ...own })).toBe(false);
+      expect(c.api.sampleCoverFrontUpdate(null)).toBe(false);
+    } finally {
+      stale.splice(stale.indexOf(entry), 1);
+    }
   });
 
   it('in the studio: a backup of a pre-rename copy opens as the current sample, says so with 1.0\'s toast, and keeps the copy in History', async () => {
