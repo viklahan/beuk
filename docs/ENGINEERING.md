@@ -414,7 +414,9 @@ untouched-sample fingerprint (`samplePicsStrip`, 1.0 and 2.0) strips a stale
 packaged cover like the current one, so an untouched sample stays untouched
 across cover versions and is swept with no snapshot. The landing page's 3D
 book (`client/site/lantern-coast.webp`) wears the same painting, unlettered,
-because the page sets the visitor's title over it.
+because the page sets the visitor's title over it; the painting darkens softly
+toward the top and the bottom there, so the page's light title and author keep
+their contrast (measured 2026-12-03: author median about 6.7:1 with its shadow).
 
 **A book that exists only on this device is never replaced silently.**
 `deskHoldsUnshelvedWork()` is true when the desk's book exists nowhere
