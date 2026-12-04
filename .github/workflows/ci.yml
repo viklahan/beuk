@@ -286,7 +286,8 @@ jobs:
           uv pip install --python studio/e2e/oracles/.venv/bin/python msoffcrypto-tool==6.1.0
           studio/e2e/oracles/.venv/bin/python studio/e2e/oracles/docx-decrypt.py --probe
       - name: book.mjs (E2E_ONLY=${{ matrix.group }})
-        run: node studio/e2e/book.mjs
+        # The e2e server runs the real app on PGlite in this process: Node 24's wasm crash (ENGINEERING.md).
+        run: node --no-wasm-code-gc studio/e2e/book.mjs
         env:
           E2E_ONLY: ${{ matrix.group }}
           E2E_OUT: ${{ runner.temp }}/e2e-out

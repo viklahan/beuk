@@ -4356,6 +4356,13 @@ Both test scripts start node with `--no-wasm-code-gc`, and the test runner
 passes it on to every file's process. Running one file by hand, pass it
 too: `node --no-wasm-code-gc --import tsx --test tests/x.test.ts`.
 
+The studio suite and the e2e run carry it as well, since both run the real
+app on PGlite under Node 24: `studio/vite.config.ts` gives it to the vitest
+workers (`test.execArgv`; Node refuses the flag in `NODE_OPTIONS`), and CI
+starts `node --no-wasm-code-gc studio/e2e/book.mjs`. Run by hand, the e2e
+takes the flag the same way. Neither had shown the crash in its CI logs by
+2026-12-04; the flag is there because the same V8 runs the same wasm.
+
 **What it stops.** Without it, about one server-test run in 33 on CI lost
 a whole file to a V8 abort: 6 of 202 completed server-test jobs, 2026-12-01 to 12-04, node
 24.22.3, in account-portal, aris-draft, aris-editorial-route, aris-insert
