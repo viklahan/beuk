@@ -11,59 +11,44 @@ permissions:
   contents: read
 
 jobs:
-  micro:
-    name: micro ${{ matrix.arm }} shard ${{ matrix.shard }}
+  suite:
+    name: suite ${{ matrix.arm }} shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        arm: [m24-idle, m24-churn, m24-idle-nocodegc, m24-churn-nocodegc, m26-idle, m26-churn, m2423-churn]
-        shard: [1]
+        arm: [fixed]
+        shard: [1, 2, 3, 4, 5, 6]
         include:
-          - arm: m24-idle
-            node: 24.22.3
-            mode: idle
-            flags: ''
-          - arm: m24-churn
-            node: 24.22.3
-            mode: churn
-            flags: ''
-          - arm: m24-idle-nocodegc
-            node: 24.22.3
-            mode: idle
-            flags: --node-flag=--no-wasm-code-gc
-          - arm: m24-churn-nocodegc
-            node: 24.22.3
-            mode: churn
-            flags: --node-flag=--no-wasm-code-gc
-          - arm: m26-idle
-            node: 26.14.0
-            mode: idle
-            flags: ''
-          - arm: m26-churn
-            node: 26.14.0
-            mode: churn
-            flags: ''
-          - arm: m2423-churn
-            node: 24.23.0
-            mode: churn
-            flags: ''
+          - arm: baseline
+            shard: 1
+          - arm: baseline
+            shard: 2
+          - arm: baseline
+            shard: 3
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node }}
-      - run: node --version && nproc
-      - name: stress
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: server suite (${{ matrix.arm }})
         run: |
-          echo "| arm | node | flags | procs | ok | v8 CHECK | signal | error | hang |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|---|---|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          node tools/wasm-crash/stress.mjs --procs 400 --concurrency 4 --micro 5000 ${{ matrix.mode }} \
-            --node-flag=--stress-wasm-code-gc --node-flag=--wasm-wrapper-tiering-budget=1 --gc ${{ matrix.flags }} \
-            --label "${{ matrix.arm }}-${{ matrix.shard }}" --out summary.json
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: summary-${{ matrix.arm }}-${{ matrix.shard }}
-          path: summary.json
+          node --version
+          start=$(date +%s)
+          set +e
+          if [ "${{ matrix.arm }}" = fixed ]; then
+            npm test > suite.log 2>&1   # the package.json script, with --no-wasm-code-gc
+          else
+            node --import tsx --test "tests/*.test.ts" > suite.log 2>&1   # main's command
+          fi
+          status=$?
+          set -e
+          tail -n 40 suite.log
+          checks=$(grep -c "Check failed" suite.log || true)
+          echo "SUITE-RESULT arm=${{ matrix.arm }} shard=${{ matrix.shard }} node=$(node --version) exit=$status v8checks=$checks seconds=$(( $(date +%s) - start )) $(grep -E '^ℹ (tests|pass|fail|skipped) ' suite.log | tr '\n' ' ')"
+          grep -B2 -A16 "Check failed" suite.log || true
+          exit $status
