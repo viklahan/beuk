@@ -23357,16 +23357,35 @@
         const cx = (i) => (rtl ? x1 - slot * (i + 0.5) : x0 + slot * (i + 0.5));
         return { rtl, x0, x1, slot, cx, tickX: rtl ? W - 2 : 2, tickAnchor: rtl ? "end" : "start" };
       }
-      function insAxisLabels(items, fr, y) {
+      /* The labels under a chart: every step-th (about 58px a label), and the last, so the
+         book's end is always named. A label whose box would touch the one drawn before it is
+         left out; the last one stays and the one before it gives way instead. A box is
+         estimated (the SVG is a string, never measured): half an em a character, a whole em
+         for a wide one (CJK, Hangul, fullwidth), at the axis's 11.5px. Measured Latin labels
+         run 0.40-0.48em a character (2026-12-03, "Ch. Fifteen" 50.9px), so the estimate errs
+         wide. Before, a last label one slot from the one before it was drawn anyway: the
+         sample's "Ch. Fifteen" and "Epilogue" overlapped (1.7px at 920px, 13.8px at 678px). */
+      function insAxisLabelKeep(items, fr) {
         const room = Math.max(1, Math.floor((fr.x1 - fr.x0) / 58));
         const step = Math.max(1, Math.ceil(items.length / room));
-        let out = "";
+        const est = (s) => Array.from(String(s)).reduce((w, ch) => w + (/[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 11.5 : 5.75), 0);
+        const clash = (a, b) => Math.abs(fr.cx(a) - fr.cx(b)) < (est(items[a]) + est(items[b])) / 2 + 4;
+        const last = items.length - 1;
+        const keep = [];
         items.forEach((it, i) => {
-          if (i % step !== 0 && i !== items.length - 1) return;
-          if (i === items.length - 1 && i % step !== 0 && items.length - 1 - (i - (i % step)) < step / 2) return;
-          out += '<text class="ins-ax" x="' + fr.cx(i).toFixed(1) + '" y="' + y + '" text-anchor="middle" aria-hidden="true">' + esc(it) + "</text>";
+          if (i % step !== 0 && i !== last) return;
+          if (i === last) {
+            while (keep.length && clash(keep[keep.length - 1], i)) keep.pop();
+            keep.push(i);
+            return;
+          }
+          if (keep.length && clash(keep[keep.length - 1], i)) return;
+          keep.push(i);
         });
-        return out;
+        return keep;
+      }
+      function insAxisLabels(items, fr, y) {
+        return insAxisLabelKeep(items, fr).map((i) => '<text class="ins-ax" x="' + fr.cx(i).toFixed(1) + '" y="' + y + '" text-anchor="middle" aria-hidden="true">' + esc(items[i]) + "</text>").join("");
       }
       function insGrid(ticks, yOf, fr, W, fmt) {
         let out = "";
@@ -39630,6 +39649,10 @@
         })();
       }
       function deskSectionLabel(s) {
+        /* A Part is named as a Part, in the sidebar's own words (import.type.part); only a
+           numbered chapter takes "Chapter {n} — " (2026-12-03: the sample's Parts read
+           "Chapter One — Ebb"). */
+        if (s.type === "part") return (s.number ? t("import.type.part") + " " + s.number + " — " : "") + (s.title || t("side.untitled"));
         return s.kind === "body"
           ? (s.number ? t("preview.chapterPrefix", { n: s.number }) : "") + (s.title || t("side.untitled"))
           : s.title;
@@ -71831,8 +71854,12 @@
               const markedOk = !!document.querySelector("#deskRail .desk-item.current") &&
                 document.querySelector("#deskRail .desk-item.current").getAttribute("data-desk-id") === target.id;
               const namedOk = $("previewSectionName").textContent.indexOf(target.title) !== -1;
-              return scVerdict(listOk && factsOk && totalOk && movedOk && markedOk && namedOk,
-                "the rail lists all " + items.length + " sections with their engine counts (" + listOk + "); no device facts line on the desk (" + factsOk + "); the total line names the book and its whole-book count (" + totalOk + "); clicking " + (target.title || target.id) + " moves the preview to it (" + movedOk + "), marks it current on the rail (" + markedOk + ") and names it above the desk (" + namedOk + ")");
+              /* a Part is named as a Part, never as a chapter (the sample has three) */
+              const parts = state.sections.filter((s) => s.type === "part");
+              const partNames = parts.map((s) => { const el = items.find((x) => x.getAttribute("data-desk-id") === s.id); return el ? el.querySelector(".d-name").textContent : ""; });
+              const partsOk = parts.length > 0 && partNames.every((n, i) => n.indexOf(t("import.type.part") + " ") === 0 && n.indexOf(t("preview.chapterPrefix", { n: parts[i].number }).trim()) === -1 && n.indexOf(parts[i].title) !== -1);
+              return scVerdict(listOk && factsOk && totalOk && movedOk && markedOk && namedOk && partsOk,
+                "the rail lists all " + items.length + " sections with their engine counts (" + listOk + "); no device facts line on the desk (" + factsOk + "); the total line names the book and its whole-book count (" + totalOk + "); clicking " + (target.title || target.id) + " moves the preview to it (" + movedOk + "), marks it current on the rail (" + markedOk + ") and names it above the desk (" + namedOk + "); the Parts are named as Parts: " + JSON.stringify(partNames) + " (" + partsOk + ")");
             } finally { setDevice(keepDevice || "kindle"); applyBookDoc(keepDoc); }
           } },
         { id: "preview.desk.space", feature: "preview", name: "Reading desk space: the device frame grows with the column's available height — measurably larger at a tall pane than a short one — while the screen keeps the profile's true aspect ratio",
@@ -77449,6 +77476,25 @@
             return scVerdict(
               rhy.length === body.length && cad.points.length === body.length && countsMatch && cadOk,
               "rhythm columns " + rhy.length + "/" + body.length + " with counts " + rhy.map((r) => r.words).join("/") + " matching sectionWords (" + countsMatch + "); cadence points " + cad.points.length + "/" + body.length + ", chapter 1 averaging " + cad.points[0].avg + " words a sentence, the empty chapter holding a null point (" + (cad.points[2].avg === null) + ")");
+          } },
+        { id: "insights.axis.labels-apart", feature: "insights", name: "Insights chart labels never overlap: the sample's labels under Chapter rhythm, drawn at 300, 460, 678 and 920px and measured in the page (getBBox), never touch, and the last section is always named",
+          run() {
+            const rows = insRhythm(insBodySections(buildSampleBook().sections));
+            const host = document.createElement("div");
+            host.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden";
+            document.body.appendChild(host);
+            const bad = [], seen = [];
+            try {
+              [300, 460, 678, 920].forEach((W) => {
+                host.innerHTML = insRhythmSvg(rows, W);
+                const labs = Array.from(host.querySelectorAll("text.ins-ax")).map((el) => { const b = el.getBBox(); return { s: el.textContent, x0: b.x, x1: b.x + b.width }; }).sort((a, b) => a.x0 - b.x0);
+                if (!labs.length || !(labs[0].x1 > labs[0].x0)) { bad.push(W + "px: no measurable labels"); return; }
+                for (let i = 1; i < labs.length; i++) if (labs[i].x0 < labs[i - 1].x1 + 1) bad.push(W + "px: " + labs[i - 1].s + " | " + labs[i].s + " overlap by " + (labs[i - 1].x1 + 1 - labs[i].x0).toFixed(1) + "px");
+                if (!labs.some((l) => l.s === rows[rows.length - 1].short)) bad.push(W + "px: the last section (" + rows[rows.length - 1].short + ") is not named");
+                seen.push(W + "px " + labs.length);
+              });
+            } finally { host.remove(); }
+            return scVerdict(!bad.length, bad.length ? bad.join("; ") : "labels drawn and none touching (" + seen.join(", ") + " labels for " + rows.length + " sections), the last always named");
           } },
         { id: "insights.echoes-dialogue", feature: "insights", name: "Insights echoes & dialogue: a planted three-word phrase repeated three times is found with count 3, no echo is stitched across a sentence boundary, a refrain spanning an abbreviation stop (Mr.) is found whole inside its sentence, and a dialogue-heavy fixture scores a higher dialogue share than a narration fixture",
           run() {

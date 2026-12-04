@@ -4,6 +4,11 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-03 — A Part is called a Part on the reading desk, and chart labels no longer overlap
+
+- **The preview's list of chapters and page counts names a Part as a Part.** A book with Parts used to see "Chapter One — Ebb" for its Part One; it now reads "Part One — Ebb", in the same words as the list of sections on the left.
+- **The names under the Story Insights charts never run into each other.** When the last chapter's name sat right next to the one before it ("Ch. Fifteen" and "Epilogue" in the sample), the two were drawn on top of each other. Now the one before gives way, and the last section is always named.
+
 ## 2026-12-03 — Word gives the title page a page of its own
 
 - **In a Word export the title page now has its own page:** the title, subtitle, author and publisher used to share page 1 with whatever came next — the half title, the dedication, a preface or the first chapter.
