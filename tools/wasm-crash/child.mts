@@ -22,8 +22,11 @@ const gc = (globalThis as { gc?: () => void }).gc;
 const migrations = path.resolve(import.meta.dirname, '..', '..', 'migrations');
 
 let peakRss = 0;
+let collected = 0;
+const finalized = new FinalizationRegistry(() => collected++);
 for (let i = 0; i < rounds; i++) {
   const pg = new PGlite();
+  finalized.register(pg, i);
   const db = wrapPglite(pg);
   await runMigrations(db, migrations);
   const server = await startTestServer(db);
@@ -38,4 +41,8 @@ for (let i = 0; i < rounds; i++) {
   if (gcEach && gc) gc();
   peakRss = Math.max(peakRss, process.memoryUsage().rss);
 }
-process.stdout.write(`REPRO-OK ${rounds} peakRssMB=${Math.round(peakRss / 1048576)}\n`);
+if (gc) {
+  gc();
+  await new Promise((r) => setTimeout(r, 50));
+}
+process.stdout.write(`REPRO-OK ${rounds} peakRssMB=${Math.round(peakRss / 1048576)} collected=${collected}\n`);

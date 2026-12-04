@@ -28,12 +28,16 @@ const timeoutMs = Number(opt('timeout-ms', 10 * 60 * 1000));
 if (has('gc') && !nodeFlags.includes('--expose-gc')) nodeFlags.push('--expose-gc');
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const child = path.join(root, 'tools', 'wasm-crash', 'child.mts');
+// --micro <iterations> <idle|churn|none>: run micro.mjs (the bare V8 path) instead of the PGlite child
+const micro = has('micro') ? args.slice(args.indexOf('--micro') + 1, args.indexOf('--micro') + 3) : null;
+const childArgs = micro
+  ? [path.join(root, 'tools', 'wasm-crash', 'micro.mjs'), ...micro]
+  : ['--import', 'tsx', path.join(root, 'tools', 'wasm-crash', 'child.mts')];
 
 function runOne(index) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const p = spawn(process.execPath, [...nodeFlags, '--import', 'tsx', child], {
+    const p = spawn(process.execPath, [...nodeFlags, ...childArgs], {
       cwd: root,
       env: {
         ...process.env,
@@ -94,6 +98,7 @@ const summary = {
   node: process.version,
   platform: `${process.platform}-${process.arch}`,
   nodeFlags,
+  child: micro ? `micro ${micro.join(' ')}` : 'pglite',
   close: has('close'),
   gc: has('gc'),
   procs,
