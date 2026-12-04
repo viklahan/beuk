@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         arm: [stress-baseline, stress-fixed]
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -45,6 +45,12 @@ jobs:
           set -e
           tail -n 40 suite.log
           checks=$(grep -c "Check failed" suite.log || true)
-          echo "SUITE-RESULT arm=${{ matrix.arm }} shard=${{ matrix.shard }} node=$(node --version) exit=$status v8checks=$checks seconds=$(( $(date +%s) - start )) $(grep -E '^ℹ (tests|pass|fail|skipped) ' suite.log | tr '\n' ' ')"
+          deaths=$(grep -c "^  'test failed'$" suite.log || true)
+          echo "SUITE-RESULT arm=${{ matrix.arm }} shard=${{ matrix.shard }} node=$(node --version) exit=$status v8checks=$checks filedeaths=$deaths seconds=$(( $(date +%s) - start )) $(grep -E '^ℹ (tests|pass|fail|skipped) ' suite.log | tr '\n' ' ')"
           grep -B2 -A16 "Check failed" suite.log || true
           exit $status
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: suite-log-${{ matrix.arm }}-${{ matrix.shard }}
+          path: suite.log
