@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="client/site/og.png" alt="Beuk — your EPUB &amp; print studio" width="720">
+</p>
+
 <h1 align="center">Beuk</h1>
 
 <p align="center"><strong>Your EPUB &amp; print studio, in the browser.</strong></p>
