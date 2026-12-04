@@ -40,6 +40,11 @@ function runOne(index) {
         REPRO_ROUNDS: String(rounds),
         REPRO_CLOSE: has('close') ? '1' : '0',
         REPRO_GC: has('gc') ? '1' : '0',
+        // A CI runner starts with an empty tsx cache, so tsx calls esbuild's
+        // transformSync, and esbuild starts a worker thread: a second isolate
+        // that takes part in every wasm code GC and can finish one off the
+        // main thread. --warm keeps the local cache (one isolate) instead.
+        ...(has('warm') ? {} : { TSX_DISABLE_CACHE: '1' }),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });

@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [n24-stress, n24-stress-nocodegc, n26-stress, n2423-stress, n24-natural, n24-natural-close]
+        arm: [n24-stress, n24-stress-nocodegc, n26-stress, n2423-stress, n24-natural, n24-stress-warm, n24-stress-close]
         shard: [1]
         include:
           - arm: n24-stress
@@ -52,9 +52,12 @@ jobs:
           - arm: n24-natural
             node: 24.22.3
             args: ''
-          - arm: n24-natural-close
+          - arm: n24-stress-warm
             node: 24.22.3
-            args: --close
+            args: --node-flag=--stress-wasm-code-gc --gc --warm
+          - arm: n24-stress-close
+            node: 24.22.3
+            args: --node-flag=--stress-wasm-code-gc --gc --close
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
