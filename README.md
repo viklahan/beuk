@@ -8,16 +8,47 @@ Write, typeset, and ship store-ready books — EPUB for the stores, PDF/X-1a for
 
 ---
 
-Beuk — Help File
-Your EPUB & print studio, in the browser. Write, typeset, and ship store-ready books — EPUB for the stores, PDF/X-1a for the printers — from one quiet studio. This is the complete, updated help file: how every part works, with real screenshots from the live studio and a full architecture map for engineers.
+Beuk
+Your EPUB & print studio, in the browser.
 
-Open → beuk.studio
-Studio → beuk.studio/studio
-Live help → beuk.studio/help
-School → free courses & Bowmarket
-Source → github.com/viklahan/beuk
+Write, typeset, and ship store-ready books — EPUB for the stores, PDF/X-1a for the printers — from one quiet studio. This is the complete, updated help file: how every part works, with real screenshots from the live studio and a full architecture map for engineers.
+
+Help file — updated 3 December 2026 · Checked against beuk.studio live & the GitHub README
+
+Open →
+beuk.studio
+Studio →
+beuk.studio/studio
+Live help →
+beuk.studio/help
+School →
+free courses & Bowmarket
+Source →
+github.com/viklahan/beuk
+Typography Studio with themes, book typefaces, drop caps and ornamentsPrint Interior View: the paginated book at its real trim size with spreads and running headsCover maker with layered front-cover design
 Accuracy note — read first. This file was rebuilt on 3 Dec 2026 from the live site and the current GitHub README, not copied from the old help copy. Two things differ from older descriptions: (1) Pricing — the site now publishes 21 days free, then $20/month (see Account & pricing for what pauses after the trial, and a live billing-status caveat). (2) Imports — the live studio accepts more than the old “Word, Markdown, text and PDF” line: Word, OpenDocument, web page, Markdown, plain text, RTF, PDF and EPUB. Where a README claim could not be verified live, it is flagged with a Verify badge instead of being stated as fact.
 Filter this help file — try “EPUBCheck”, “spine”, “beta”, “trim”…
+Contents
+Start here
+What Beuk is
+Quick start — the six ports
+The studio, in pictures
+Using Beuk
+Write & typeset
+Import a manuscript
+Covers, wrap & 3D
+Check it — validation & EPUBCheck
+Export — 11 stores & print
+Beta readers
+Insights, Covenant, Goals & History
+Languages
+Account, trial & pricing
+Errors & where to get help
+Reference
+Architecture map
+Beuk from Claude
+Books printed by Beuk
+Sources & verification
 What Beuk is
 Beuk is a browser-based book studio. You write on a plain page; Beuk typesets the real book beside you — live, on real e-reader profiles and real print trim sizes — and exports files the stores actually accept:
 
@@ -201,33 +232,33 @@ Guides on the live Help page: Import a manuscript · Typeset a chapter · Add a 
 Architecture map
 How Beuk is actually built, from the repository's own engineering reference (docs/ENGINEERING.md on GitHub) and the live deployment. The guiding split: everything that can happen on your device, does — the server exists for accounts, sync, and the heavy certified jobs.
 
-📖 The Studio — in your browser
+The Studio — in your browser
 Local-first. Books save in the browser ~1s after you pause. Writing, typesetting, device previews, structural validation (thirteen plain-language checks), accessibility check, package inspector, Story Insights, Covenant, Goals, History, ACX scripts, submission manuscripts, Markdown / HTML / DOCX export — all client-side, offline-complete, installable as an app. Book model v3: one spine + one document per chapter, merge-safe for two writers (Yjs / ProseMirror carets).
-📚 The Reader — beta links
+The Reader — beta links
 Frozen, read-only copies served by link. Readers comment on a selected passage with no account; comments return to the studio anchored to the quoted passage.
 ↓
 HTTPS · http-only session cookie (beuk_session, token stored server-side as SHA-256 hash) · JSON API
-⛵ Caddy
+Caddy
 Reverse proxy + automatic HTTPS (Let's Encrypt in production, internal CA in dev). Serves the static web client, sets the security headers, handles the www redirect.
 ↓
-⚙️ App server
+App server
 Node 24 + TypeScript · Express · pg · argon2id password hashing · Zod. Milestones M1–M5: accounts + cloud manuscripts + server-verified streak (M1) · export archive + billing hooks (M2) · Housekeeping admin (M3) · Warmth surfaces (M4) · EPUBCheck + PDF/X jobs (M5). Plain-SQL migrations in migrations/, applied on boot.
-🗄️ PostgreSQL 16
+PostgreSQL 16
 Accounts, sessions, cloud shelf (manuscripts), export archive metadata, streak ledger, beta-reader links & comments, billing state. Scheduled + off-site backups run from Housekeeping.
 ↓
 Queued server jobs — max 2 waiting/running per user · EPUBCheck & renderer 2 min default · PDF/X 30 min total
-✅ EPUBCheck job
+EPUBCheck job
 W3C EPUBCheck runs server-side against the exact exported file; findings map to BEUK- codes and plain-language fixes.
-🖨️ Print pipeline
+Print pipeline
 Sandboxed print-HTML → PDF renderer (facing pages, painted spreads, running heads, footnotes at page foot, bleed), then Ghostscript converts to PDF/X-1a:2001 — 40 pages at a time on long books, transparency flattened.
-🎁 Wrap painter
+Wrap painter
 Server paints the full print wrap (front / spine / back, store-formula spine) as PDF or JPG.
 ↓
-💳 Stripe
+Stripe
 One plan: 21-day trial → $20/month. Access states: open · trial · subscribed · grace (7 days) · paused.
 Currently: checkout not yet configured live
 (see pricing note).
-🐳 Deployment
+Deployment
 Docker Compose stack (app + db + caddy) shaped for self-hosting on Hetzner Cloud. start-local.ps1 brings the whole stack up locally on port 8090 — never start part of it, or the studio opens while the API answers 502.
 Key API surface (all JSON)
 Endpoint	What it does
