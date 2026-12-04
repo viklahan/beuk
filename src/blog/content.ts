@@ -11,6 +11,8 @@ import { repoRoot } from '../warmth/pages.js';
  *   content/blog/en/<YYYY-MM-DD>-<slug>/post.html      one article
  *   content/blog/en/<YYYY-MM-DD>-<slug>/thumb.jpg      its picture, at most 1600 px on its long side
  *   content/blog/en/<YYYY-MM-DD>-<slug>/thumb-640.jpg  the same, 640 px wide, for the index
+ *   content/blog/en/<YYYY-MM-DD>-<slug>/pic-<n>.jpg    an inline picture, and its pic-<n>-640.jpg, where the
+ *                                                      article has them (<figure class="pic"> in its body)
  *
  * A post is written elsewhere as a page of its own and brought in by
  * tools/blog/import_post.py, which keeps every word and changes only markup
@@ -44,9 +46,23 @@ export interface BlogPost {
    *  the old one at Cloudflare and in browsers for up to a day (V, 2026-12-03: the beta-readers
    *  picture). '' while either picture is missing; checkBlogContent says so. */
   pictureVersion: string;
+  /** The pictures inside the article (V, 2026-12-03), in reading order: each stands in the body as
+   *  <figure class="pic"><img src="pic-<n>.jpg" width height alt="" /></figure>, with its own ?v=. */
+  pictures: BlogPicture[];
   /** The article as written (an HTML fragment), its Sources last. */
   body: string;
 }
+
+export interface BlogPicture {
+  file: string;
+  width: number;
+  height: number;
+  /** As pictureVersion: the hash of the picture and its 640 px copy, '' while either is missing. */
+  version: string;
+}
+
+/** An inline picture, as tools/blog/import_post.py writes it into an article. */
+export const INLINE_PICTURE = /<figure class="pic"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="" \/><\/figure>/g;
 
 export interface BlogContent {
   /** Newest first. */
@@ -75,7 +91,7 @@ const num = (meta: Record<string, unknown>, key: string, file: string): number =
   return v;
 };
 
-/** The post's picture and its 640 px copy, as one short hash ('' while either is missing). */
+/** A picture and its 640 px copy (the post's own, or one inside the article), as one short hash ('' while either is missing). */
 export function pictureVersion(dir: string, thumbnail: string): string {
   const files = [thumbnail, thumbnail.replace(/\.jpe?g$/i, '-640.jpg')].map((f) => path.join(dir, f));
   if (!files.every((f) => existsSync(f))) return '';
@@ -107,6 +123,7 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     thumbnailWidth: num(meta, 'thumbnailWidth', file),
     thumbnailHeight: num(meta, 'thumbnailHeight', file),
     pictureVersion: pictureVersion(dir, thumbnail),
+    pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: Number(m[2]), height: Number(m[3]), version: pictureVersion(dir, m[1]) })),
     body: body.trim(),
   };
 }
@@ -124,7 +141,7 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
       const post = parsePost(readFileSync(file, 'utf8'), path.relative(repoRoot(), file).replace(/\\/g, '/'), folder, dir);
       posts.push(post);
       // The pictures' hash too, so a picture replaced on its own is seen without touching post.html.
-      stamps.push(`${folder}:${statSync(file).mtimeMs}:${post.pictureVersion}`);
+      stamps.push(`${folder}:${statSync(file).mtimeMs}:${post.pictureVersion}:${post.pictures.map((x) => x.version).join(',')}`);
     }
   }
   posts.sort((a, b) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? 1 : -1));
@@ -139,13 +156,15 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
 /** What an article may hold, as tools/blog/import_post.py writes it. */
 export const BODY_TAGS = new Set([
   'p', 'h2', 'h3', 'hr', 'ul', 'ol', 'li', 'blockquote', 'cite', 'aside', 'div', 'table', 'caption', 'thead', 'tbody',
-  'tr', 'th', 'td', 'a', 'b', 'strong', 'i', 'em', 'code', 'small', 'sup', 'sub', 'br', 'span', 'section',
+  'tr', 'th', 'td', 'a', 'b', 'strong', 'i', 'em', 'code', 'small', 'sup', 'sub', 'br', 'span', 'section', 'figure', 'img',
 ]);
 export const BODY_CLASSES: Record<string, string[]> = {
   p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt'], aside: ['pull'],
-  div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'],
+  div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'], figure: ['pic'],
 };
-const BODY_ATTRS: Record<string, string[]> = { a: ['href'], th: ['scope', 'colspan', 'rowspan'], td: ['colspan', 'rowspan'], li: ['id'] };
+const BODY_ATTRS: Record<string, string[]> = {
+  a: ['href'], th: ['scope', 'colspan', 'rowspan'], td: ['colspan', 'rowspan'], li: ['id'], img: ['src', 'width', 'height', 'alt'],
+};
 
 /** Every problem in the blog's files, as sentences; none means the blog is whole. */
 export function checkBlogContent(c: BlogContent): string[] {
@@ -153,6 +172,18 @@ export function checkBlogContent(c: BlogContent): string[] {
   for (const p of c.posts) {
     for (const f of [p.thumbnail, p.thumbnail.replace(/\.jpe?g$/i, '-640.jpg')]) {
       if (!existsSync(path.join(p.dir, f))) out.push(`${p.file}: its picture ${f} is missing`);
+    }
+    // A picture inside the article is only ever one of its own, in the one form the importer writes.
+    const figures = (p.body.match(/<figure\b/g) ?? []).length;
+    const imgs = (p.body.match(/<img\b/g) ?? []).length;
+    if (figures !== p.pictures.length || imgs !== p.pictures.length) {
+      out.push(`${p.file}: a picture in the article that is not <figure class="pic"><img src="pic-<n>.jpg" width height alt="" /></figure>`);
+    }
+    if (new Set(p.pictures.map((x) => x.file)).size !== p.pictures.length) out.push(`${p.file}: one picture placed twice`);
+    for (const x of p.pictures) {
+      for (const f of [x.file, x.file.replace(/\.jpg$/, '-640.jpg')]) {
+        if (!existsSync(path.join(p.dir, f))) out.push(`${p.file}: its picture ${f} is missing`);
+      }
     }
     const ids = new Set<string>();
     for (const m of p.body.matchAll(/<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-z-]+="[^"]*")*)\s*\/?>/g)) {
@@ -170,7 +201,7 @@ export function checkBlogContent(c: BlogContent): string[] {
       }
     }
     if (/<[a-zA-Z][^>]*\son[a-z]+=/i.test(p.body) || /<!--/.test(p.body)) out.push(`${p.file}: holds an event handler or a comment`);
-    const unclosed = (p.body.match(/<(?!\/|hr\b|br\b)[a-zA-Z]/g) ?? []).length - (p.body.match(/<\//g) ?? []).length;
+    const unclosed = (p.body.match(/<(?!\/|hr\b|br\b|img\b)[a-zA-Z]/g) ?? []).length - (p.body.match(/<\//g) ?? []).length;
     if (unclosed !== 0) out.push(`${p.file}: ${unclosed > 0 ? unclosed + ' element(s) left open' : -unclosed + ' stray end tag(s)'}`);
     for (const h of p.body.matchAll(/href="([^"]*)"/g)) {
       const href = h[1];

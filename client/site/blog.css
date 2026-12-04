@@ -62,6 +62,9 @@
 .post-pic{margin:0 0 30px}
 .post-pic img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .post-pic.tall img{width:auto;max-width:100%;max-height:560px;margin:0 auto}
+/* a picture inside the article (import_post.py, pictures.txt): the lead picture's frame, between paragraphs */
+.post-body figure.pic{margin:24px 0 26px}
+.post-body figure.pic img{width:100%;border-radius:10px;border:1px solid var(--line)}
 
 .post-body h2{font-size:clamp(23px,2.8vw,28px);margin:6px 0 14px;scroll-margin-top:84px}
 .post-body h3{font-size:20px;margin:26px 0 10px}

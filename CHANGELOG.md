@@ -4,6 +4,11 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-03 — Blog articles can have pictures inside them
+
+- **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
+- A phone loads the smaller copy of each picture, and a picture loads only when you scroll near it.
+
 ## 2026-12-03 — The sample has a new cover, and the Features page shows today's studio
 
 - **The sample novella, *The Lantern Coast*, has a new cover:** the harbour at dusk from Chapter One, with the title and author set in the Cover Maker's Ornate Framed layout. It was made in the studio's own Cover Maker, so the cover in the maker, on the print wrap, on the turning 3D book and in the e-book is now one and the same. Before, the e-book cover was a separately lettered painting.
