@@ -11,46 +11,26 @@ permissions:
   contents: read
 
 jobs:
-  suite:
-    name: suite ${{ matrix.arm }} shard ${{ matrix.shard }}
+  micro:
+    name: micro ${{ matrix.arm }} shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        arm: [stress-baseline, stress-fixed]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        include:
+          - { arm: m24-idle, shard: 2, node: 24.22.3, flags: '' }
+          - { arm: m24-idle, shard: 3, node: 24.22.3, flags: '' }
+          - { arm: m24-idle-nocodegc, shard: 2, node: 24.22.3, flags: --node-flag=--no-wasm-code-gc }
+          - { arm: m24-idle-nocodegc, shard: 3, node: 24.22.3, flags: --node-flag=--no-wasm-code-gc }
+          - { arm: m2423-idle, shard: 1, node: 24.23.0, flags: '' }
+          - { arm: m26-idle, shard: 2, node: 26.14.0, flags: '' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - name: server suite (${{ matrix.arm }})
+          node-version: ${{ matrix.node }}
+      - name: stress
         run: |
-          node --version
-          start=$(date +%s)
-          set +e
-          # the real suite with V8's own amplifiers for this race: wasm code GC on every dead code object,
-          # and every wasm-to-JS import call site tiered up on its first call
-          amp="--stress-wasm-code-gc --wasm-wrapper-tiering-budget=1"
-          if [ "${{ matrix.arm }}" = stress-fixed ]; then
-            node $amp --no-wasm-code-gc --import tsx --test "tests/*.test.ts" > suite.log 2>&1
-          else
-            node $amp --import tsx --test "tests/*.test.ts" > suite.log 2>&1
-          fi
-          status=$?
-          set -e
-          tail -n 40 suite.log
-          checks=$(grep -c "Check failed" suite.log || true)
-          deaths=$(grep -c "^  'test failed'$" suite.log || true)
-          echo "SUITE-RESULT arm=${{ matrix.arm }} shard=${{ matrix.shard }} node=$(node --version) exit=$status v8checks=$checks filedeaths=$deaths seconds=$(( $(date +%s) - start )) $(grep -E '^ℹ (tests|pass|fail|skipped) ' suite.log | tr '\n' ' ')"
-          grep -B2 -A16 "Check failed" suite.log || true
-          exit $status
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: suite-log-${{ matrix.arm }}-${{ matrix.shard }}
-          path: suite.log
+          node tools/wasm-crash/stress.mjs --procs 400 --concurrency 4 --iterations 5000 --mode idle ${{ matrix.flags }} \
+            --label "${{ matrix.arm }}-${{ matrix.shard }}"
