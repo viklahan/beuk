@@ -14,19 +14,12 @@ jobs:
   suite:
     name: suite ${{ matrix.arm }} shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        arm: [fixed]
+        arm: [stress-baseline, stress-fixed]
         shard: [1, 2, 3, 4, 5, 6]
-        include:
-          - arm: baseline
-            shard: 1
-          - arm: baseline
-            shard: 2
-          - arm: baseline
-            shard: 3
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,10 +33,13 @@ jobs:
           node --version
           start=$(date +%s)
           set +e
-          if [ "${{ matrix.arm }}" = fixed ]; then
-            npm test > suite.log 2>&1   # the package.json script, with --no-wasm-code-gc
+          # the real suite with V8's own amplifiers for this race: wasm code GC on every dead code object,
+          # and every wasm-to-JS import call site tiered up on its first call
+          amp="--stress-wasm-code-gc --wasm-wrapper-tiering-budget=1"
+          if [ "${{ matrix.arm }}" = stress-fixed ]; then
+            node $amp --no-wasm-code-gc --import tsx --test "tests/*.test.ts" > suite.log 2>&1
           else
-            node --import tsx --test "tests/*.test.ts" > suite.log 2>&1   # main's command
+            node $amp --import tsx --test "tests/*.test.ts" > suite.log 2>&1
           fi
           status=$?
           set -e
