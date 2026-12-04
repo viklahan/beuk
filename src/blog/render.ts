@@ -3,7 +3,7 @@ import { escAttr, escText, htmlLangAttrs, t } from '../i18n/server.js';
 import { MARK } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
 import { SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
-import type { BlogContent, BlogPost } from './content.js';
+import { INLINE_PICTURE, type BlogContent, type BlogPost } from './content.js';
 
 /**
  * The Beuk Blog's pages (src/blog/content.ts holds the files): /blog, every
@@ -29,6 +29,18 @@ export const postUrl = (p: Pick<BlogPost, 'slug'>): string => `/blog/${p.slug}`;
 /** A post's picture. `?v=` is its bytes' hash, so a replaced picture gets a new address and no cache serves the old one (BlogPost.pictureVersion). */
 const picUrl = (p: BlogPost, small = false): string =>
   `/blog/${p.slug}/${small ? p.thumbnail.replace(/\.jpe?g$/i, '-640.jpg') : p.thumbnail}${p.pictureVersion ? `?v=${p.pictureVersion}` : ''}`;
+
+/** A picture inside the article, as served: its 640 px copy unless the column is wider, with its own
+ *  ?v=, and lazy, since it stands below the fold. The column is the article card's (.post, 780 px less
+ *  its padding: 660 px). Below 780 px it is the screen less at least 78 px (measured at 390 px: the page's
+ *  and the card's padding and border), so a 390 px phone at 2x takes the 640 px copy, not the 1600. */
+function inlinePicture(p: BlogPost, file: string, width: string, height: string): string {
+  const pic = p.pictures.find((x) => x.file === file);
+  const q = pic?.version ? `?v=${pic.version}` : '';
+  const big = `/blog/${p.slug}/${file}${q}`;
+  const small = `/blog/${p.slug}/${file.replace(/\.jpg$/, '-640.jpg')}${q}`;
+  return `<figure class="pic"><img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="(max-width: 780px) calc(100vw - 78px), 660px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" /></figure>`;
+}
 
 function navClass(href: string): string {
   if (href === '/studio') return 'btn-sm';
@@ -179,7 +191,10 @@ export function quotesPrices(articleHtml: string): boolean {
 
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
-  const article = (at < 0 ? p.body : p.body.slice(0, at)).trim().replace(/<hr \/>/g, BREAK);
+  const article = (at < 0 ? p.body : p.body.slice(0, at))
+    .trim()
+    .replace(/<hr \/>/g, BREAK)
+    .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string) => inlinePicture(p, file, w, h));
   const sources = at < 0 ? '' : p.body.slice(at).trim();
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;

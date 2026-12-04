@@ -10,7 +10,8 @@ import { renderNotFoundPage } from '../warmth/pages.js';
  * The Beuk Blog (src/blog/*):
  *   GET /blog                 every article, newest first
  *   GET /blog/<slug>          one article
- *   GET /blog/<slug>/<file>   its picture (thumb.jpg, thumb-640.jpg), from the article's own folder
+ *   GET /blog/<slug>/<file>   its picture (thumb.jpg, thumb-640.jpg) or one the article places
+ *                             (pic-<n>.jpg, pic-<n>-640.jpg), from the article's own folder; nothing else
  * An address that is not an article gets the site's "page not found", as any other.
  */
 export function blogRoutes(config: Config): Router {
@@ -34,7 +35,9 @@ export function blogRoutes(config: Config): Router {
   router.get('/blog/:slug/:file', (req, res) => {
     const post = getBlogContent().bySlug.get(req.params.slug);
     const file = req.params.file;
-    const pictures = post ? [post.thumbnail, post.thumbnail.replace(/\.jpe?g$/i, '-640.jpg')] : [];
+    const pictures = post
+      ? [post.thumbnail, post.thumbnail.replace(/\.jpe?g$/i, '-640.jpg'), ...post.pictures.flatMap((x) => [x.file, x.file.replace(/\.jpg$/, '-640.jpg')])]
+      : [];
     if (!post || !pictures.includes(file)) return res.status(404).type('text').send('not found');
     const full = path.join(post.dir, file);
     if (!existsSync(full)) return res.status(404).type('text').send('not found');

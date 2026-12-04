@@ -4,6 +4,11 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-03 — Blog articles can have pictures inside them
+
+- **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
+- A phone loads the smaller copy of each picture, and a picture loads only when you scroll near it.
+
 ## 2026-12-03 — Word gives the title page a page of its own
 
 - **In a Word export the title page now has its own page:** the title, subtitle, author and publisher used to share page 1 with whatever came next — the half title, the dedication, a preface or the first chapter.
