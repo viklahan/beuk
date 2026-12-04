@@ -4370,6 +4370,81 @@ on the page is the nonce'd helper); the per-IP and per-share comment
 limits; and the owner's email absent from every public page and the
 public comment API.
 
+### Node 24's wasm crash and `--no-wasm-code-gc`
+
+Both test scripts start node with `--no-wasm-code-gc`, and the test runner
+passes it on to every file's process. Running one file by hand, pass it
+too: `node --no-wasm-code-gc --import tsx --test tests/x.test.ts`.
+
+The studio suite and the e2e run carry it as well, since both run the real
+app on PGlite under Node 24: `studio/vite.config.ts` gives it to the vitest
+workers (`test.execArgv`; Node refuses the flag in `NODE_OPTIONS`), and CI
+starts `node --no-wasm-code-gc studio/e2e/book.mjs`. Run by hand, the e2e
+takes the flag the same way. Neither had shown the crash in its CI logs by
+2026-12-04; the flag is there because the same V8 runs the same wasm.
+
+**What it stops.** Without it, about one server-test run in 33 on CI lost
+a whole file to a V8 abort: 6 of 202 completed server-test jobs, 2026-12-01 to 12-04, node
+24.22.3, in account-portal, aris-draft, aris-editorial-route, aris-insert
+(twice) and book-observe. The file's tests pass, or never start, and the
+runner says only `'test failed'`. The log says `# Check failed:
+jit_page.has_value().` or `# Check failed: jit_page_->allocations_.erase(addr)
+== 1.`. Symbolized against the official node 24.22.3 binary, all six have
+one stack: `Runtime_TierUpWasmToJSWrapper → ~WasmCodeRefScope →
+WasmCode::DecrementRefCount → WasmEngine::FreeDeadCode →
+FreeDeadCodeLocked → WasmImportWrapperCache::Free →
+WasmCodeAllocator::FreeCode → ThreadIsolation::UnregisterWasmAllocation`.
+That is V8 freeing a wasm-to-JS import wrapper that was already freed.
+
+**The bug is V8's** (crbug 409379692). A wrapper that wasm code GC has
+marked dying can still be found in the wrapper cache, and the lookup takes
+a reference before it checks `is_dying()`. When a GC finishing on another
+thread frees the wrapper, that reference frees it a second time. V8 fixed
+it in [9b8ca54d5a](https://github.com/v8/v8/commit/9b8ca54d5a) (April
+2025). Node 24 ships V8 13.6 without the fix, 24.23.0 included (its
+`WasmImportWrapperCache::MaybeGet` is unchanged). The backport,
+nodejs/node#66376, is still open (nodejs/node#66366, #67556 report the
+same crash). Node 26's V8 has the fix (`AddRefIfNotDying`). The other
+thread in our processes is esbuild's worker: with a cold tsx cache (a CI
+runner starts with none), tsx calls esbuild's `transformSync`, which
+starts a worker thread. All six crashed files are among the first 23 of
+the 71 PGlite files to start, while the cache is still filling. That is a second V8 isolate, and it takes part in every
+wasm code GC (`--trace-wasm-code-gc` shows two isolates reporting, and
+the worker finishing some GCs). The app's own workers can do the same.
+PGlite is only the wasm that runs; the bug isn't PGlite's, and upgrading
+PGlite doesn't avoid it (#67556 is PGlite 0.5.16).
+
+**Why the flag works.** With wasm code GC off, a dying wrapper is never
+freed, so it cannot be freed twice. Turning the GC off is a mitigation:
+the V8 bug is still in Node 24. The cost is that dead wasm code stays
+until its module dies or the process ends. In a test process that showed
+no cost: 20 PGlite rounds (one run each, on the Legion) peaked at
+1,111 MB without the flag and 1,098 MB with it, and the suite's run time
+on CI stayed within the runners' own spread.
+
+**The repro.** `tools/wasm-crash/micro.mjs` runs the bare V8 path without
+PGlite. It churns wasm instances whose JS imports are tiered up at once
+(`--wasm-wrapper-tiering-budget=1`), under `--stress-wasm-code-gc`, with
+an idle worker isolate. `tools/wasm-crash/stress.mjs` runs it in many
+fresh processes and counts the endings:
+
+    node tools/wasm-crash/stress.mjs --procs 400 --concurrency 4 --mode idle
+    node tools/wasm-crash/stress.mjs --procs 400 --concurrency 4 --mode idle --node-flag=--no-wasm-code-gc
+
+On Linux node 24.22.3 its crash stack has the same frame addresses as
+the CI crashes. Counts on GitHub runners (2026-12-04, 400 processes a
+job): node 24.22.3, 45 of 1,200 processes ended badly (33 `Check failed`,
+9 signal deaths, those inspected on the same frames, and 3 hangs), and 0 of 1,200 with
+`--no-wasm-code-gc`; node 24.23.0, 12 of 400; node 26.14.0, 0 of 800. On the Legion (node 24.15.0), 24 of 200 against 0 of 200. A worker
+that churns wasm too (`--mode churn`) did not reproduce it (0 of 400).
+The real suite under the same two V8 flags lost a file in 3 of 16 runs
+without `--no-wasm-code-gc` (one printed the check; two died with nothing
+in the log) and in 0 of 16 with it. That alone is weak (p ≈ 0.11); the
+micro counts carry the weight.
+**The flag can go** when the suite runs on a Node whose V8 has the fix
+(a Node 24 with the backport, or Node 26): run the first command there,
+and expect no `Check failed` in 400 processes.
+
 ### CI on GitHub (Linux)
 
 `.github/workflows/ci.yml` runs the gates on GitHub-hosted `ubuntu-latest`
@@ -4379,7 +4454,8 @@ repo) on every pull request, on every push to `main`, and by hand
 
 - **server tests**: `npm ci`, then plain `npm test` (node's default
   concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
-  cap).
+  cap). Both scripts carry `--no-wasm-code-gc`: see "Node 24's wasm crash
+  and `--no-wasm-code-gc`" above.
 - **studio suite**: `npm ci` at the root (studio tests import server code),
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is

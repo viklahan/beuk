@@ -195,5 +195,9 @@ export default defineConfig({
     include: ['test/**/*.test.{ts,tsx}'],
     pool: 'forks',
     maxWorkers: 1,
+    /* The cloud tests run the real app on PGlite (wasm) in the worker: Node 24's V8 can free a
+       wasm wrapper twice and abort the process (docs/ENGINEERING.md, "Node 24's wasm crash and
+       `--no-wasm-code-gc`"). The flag can't go in NODE_OPTIONS, so the workers get it here. */
+    execArgv: ['--no-wasm-code-gc'],
   },
 });
