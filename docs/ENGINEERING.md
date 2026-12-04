@@ -398,6 +398,26 @@ or still credited to E. Marlowe gets the current cover and author on the
 cover recipe, the About the Author page and the portrait's name; an
 edited sample keeps every word and is snapshotted into History first.
 
+On 3 December 2026 the packaged cover became the 2.0 Cover Maker's own
+render of the sample's recipe: the Ornate Framed layout over the Chapter
+One ferry plate (`SAMPLE_COVER_FRONT`: `framed`, `sample-img-ferry-left`),
+exactly the JPEG "Use as My Cover" wrote (1600 × 2560, quality 0.92).
+Before, the packaged JPEG was a hand-lettered lighthouse painting while the
+recipe drew the Classic layout over the flat cover art, so the maker, the
+print wrap and the 3D book showed a different front from the e-book cover.
+The lighthouse cover is the third `SAMPLE_COVER_STALE` entry. When the sweep
+swaps a stale cover, `sampleCoverFrontUpdate` also moves a recipe still on a
+front the sample packaged before (`SAMPLE_COVER_FRONT_OLD`) to the current
+one, layout and painting only; the wrap's blurb, spine and back stay the
+writer's, and a front of the writer's own is never touched. The
+untouched-sample fingerprint (`samplePicsStrip`, 1.0 and 2.0) strips a stale
+packaged cover like the current one, so an untouched sample stays untouched
+across cover versions and is swept with no snapshot. The landing page's 3D
+book (`client/site/lantern-coast.webp`) wears the same painting, unlettered,
+because the page sets the visitor's title over it; the painting darkens softly
+toward the top and the bottom there, so the page's light title and author keep
+their contrast (measured 2026-12-03: author median about 6.7:1 with its shadow).
+
 **A book that exists only on this device is never replaced silently.**
 `deskHoldsUnshelvedWork()` is true when the desk's book exists nowhere
 else: not an empty desk, not the untouched sample, and either not linked
@@ -5690,7 +5710,7 @@ Payment Links.
 
 ## Features and comparison pages: `/features`, `/compare`, `/compare/<name>`
 
-- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were taken in the studio with the bundled sample, *The Lantern Coast*, on 26 October 2026: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker and print wrap, the export dialog with its store presets, Story Insights, the Goals habit calendar and a History snapshot. Every line describes the studio as it is today. The beta-reader section has two real screenshots taken on 29 October 2026 on a throwaway local test account with the sample on its shelf: the reader page at the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
+- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were retaken on 3 December 2026 in the 2.0 studio's production build (served locally by `studio/e2e/serve.mjs`, light theme), each from a fresh browser with the bundled sample, *The Lantern Coast*, under its new packaged cover: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker on the sample's own cover and the print wrap, the export dialog as it opens, Story Insights, Goals and a History snapshot. Each is the screen cropped, never resized or painted over. Every line describes the studio as it is today (checked against the 2.0 code the same day). The beta-reader section has two real screenshots, taken the same day against the real server on embedded Postgres (`serve.mjs` with `api: true`) on a throwaway local test account with the sample on its shelf: the reader page below the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. The comment bodies are stand-ins written for the picture. (The October 2026 set showed the retired 1.0 studio.) Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
 - **`/compare`** (`client/site/compare/index.html`) and **`/compare/atticus`, `/compare/vellum`, `/compare/reedsy-studio`, `/compare/dabble`, `/compare/scrivener`, `/compare/novelcrafter`**: one page per tool. Each page states the date its sources were checked (26 October 2026 for the first four, 27 October 2026 for Scrivener and Novelcrafter); the test reads that date from the page and requires every source to carry it.
   - Each has a side-by-side table, "Where <tool> is stronger", "Where Beuk is different" and "What Beuk doesn't do".
   - Every fact about the other tool carries a `[n]` mark that links into a visible **Sources** list. Each source is a page on that tool's own website, with the date it was checked (26 October 2026). Anything we could not confirm from a source is left out.

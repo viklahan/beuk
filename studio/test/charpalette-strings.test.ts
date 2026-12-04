@@ -70,7 +70,8 @@ describe('the special characters palette and the desk line spacing: their words'
     expect(names(notCovered), `the header says the sign-off does not cover section ${n}`).toBe(true);
     expect(names(signed), `the header does not count section ${n} as signed off`).toBe(false);
     expect(names(covers), `the header does not say V's sign-off covers section ${n}`).toBe(false);
-    // and the Last updated line (below the "Signed off" table, above section 1) says it was added
-    expect(doc.slice(0, doc.indexOf('\n## 1. '))).toMatch(new RegExp(`Last updated 2026-12-02 \\(section ${n} added: special characters`));
+    // and the Last updated line (below the "Signed off" table, above section 1) says it was added: as the latest
+    // update, or, once a later section is added, in that line's "Before that:" history (2026-12-03: section 38)
+    expect(doc.slice(0, doc.indexOf('\n## 1. '))).toMatch(new RegExp(`(?:Last updated|Before that:) 2026-12-02 \\(section ${n} added: special characters`));
   });
 });

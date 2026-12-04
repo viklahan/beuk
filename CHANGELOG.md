@@ -9,6 +9,15 @@ to make well.
 - **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
 - A phone loads the smaller copy of each picture, and a picture loads only when you scroll near it.
 
+## 2026-12-03 — The sample has a new cover, and the Features page shows today's studio
+
+- **The sample novella, *The Lantern Coast*, has a new cover:** the harbour at dusk from Chapter One, with the title and author set in the Cover Maker's Ornate Framed layout. It was made in the studio's own Cover Maker, so the cover in the maker, on the print wrap, on the turning 3D book and in the e-book is now one and the same. Before, the e-book cover was a separately lettered painting.
+- If the sample is already on your desk, it gets the new cover the next time the studio opens it. If you never changed the sample, that is all that happens. If you did, History keeps a snapshot first ("Before sample update"), and your words, your blurb and the rest of your print wrap stay as you left them. A cover you made yourself is never replaced.
+- **The Features page has new pictures**, all taken in today's studio with the sample, and it now covers OpenDocument and web-page import, a trim size of your own, Store-ready? for KDP e-books, Find and Replace, Poem Mode, the Covenant and the Workshop. It also says exactly what stays open after the trial: books already on your shelf keep saving, and reading links you already sent keep working.
+- **The comparison pages were checked again**, line by line, against each tool's own website on 3 December 2026.
+- On the landing page, the gold rule between the sample cover's title and its sky is thicker and has the title's dark edge, so it shows against the new picture; on one of the three covers it had disappeared. On the Features page, a card left alone on the last row now spans the row.
+- The message an edited sample shows when its cover is updated now says only that the sample has its current cover. It used to say the cover "now carries its current title", which was true only of the October change. It is drafted in the fourteen other interface languages, waiting to be signed off.
+
 ## 2026-12-03 — Word gives the title page a page of its own
 
 - **In a Word export the title page now has its own page:** the title, subtitle, author and publisher used to share page 1 with whatever came next — the half title, the dedication, a preface or the first chapter.
