@@ -1,0 +1,77 @@
+# TEMPORARY (fix/v8-wasm-jit-crash): measures the V8 wasm-code CHECK crash
+# (jit_page.has_value() / jit_page_->allocations_.erase(addr) == 1) that kills
+# a PGlite test file now and then. Removed before the PR is ready.
+name: wasm-crash-stress
+
+on:
+  push:
+    branches: [fix/v8-wasm-jit-crash]
+
+permissions:
+  contents: read
+
+jobs:
+  symbolize:
+    name: symbolize the CI frames (node 24.22.3)
+    runs-on: ubuntu-latest
+    steps:
+      - name: map the crash stacks' addresses to symbols
+        run: |
+          curl -sSfL https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz | tar -xJ
+          B=node-v24.22.3-linux-x64/bin/node
+          file "$B"
+          readelf -S -W "$B" | grep -E "\.symtab|\.debug" || echo "no .symtab/.debug sections"
+          for a in 0x9f17a1 0x27ef903 0xd97214 0xd973dc 0xd97449 0x19062e3 0x1940d3f 0x1925c1e 0x1925dd1 0x18fdc2f 0x1900a2c 0x1795b5f; do
+            # a return address points just past the call; step back one byte to stay inside the caller
+            p=$(printf '0x%x' $(( a - 1 )))
+            echo "$a  $(addr2line -f -C -e "$B" "$p" | head -1)"
+          done
+
+  repro:
+    name: repro ${{ matrix.arm }} shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [n24-stress, n24-stress-nocodegc, n26-stress, n2423-stress, n24-natural, n24-natural-close]
+        shard: [1]
+        include:
+          - arm: n24-stress
+            node: 24.22.3
+            args: --node-flag=--stress-wasm-code-gc --gc
+          - arm: n24-stress-nocodegc
+            node: 24.22.3
+            args: --node-flag=--stress-wasm-code-gc --node-flag=--no-wasm-code-gc --gc
+          - arm: n26-stress
+            node: 26.14.0
+            args: --node-flag=--stress-wasm-code-gc --gc
+          - arm: n2423-stress
+            node: 24.23.0
+            args: --node-flag=--stress-wasm-code-gc --gc
+          - arm: n24-natural
+            node: 24.22.3
+            args: ''
+          - arm: n24-natural-close
+            node: 24.22.3
+            args: --close
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: node --version && node --v8-options | grep -E -A1 "^  --(stress-)?wasm-code-gc " && nproc && free -m
+      - name: stress
+        run: |
+          echo "| arm | node | flags | procs | ok | v8 CHECK | signal | error | hang |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          node tools/wasm-crash/stress.mjs --procs 48 --concurrency 4 --rounds 12 \
+            --label "${{ matrix.arm }}-${{ matrix.shard }}" --out "summary.json" ${{ matrix.args }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: summary-${{ matrix.arm }}-${{ matrix.shard }}
+          path: summary.json
