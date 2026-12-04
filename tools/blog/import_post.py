@@ -7,6 +7,20 @@ stamp and Google Fonts, a tb* picture and a fact-check.md). This writes
   content/blog/en/<YYYY-MM-DD>-<slug>/post.html      front matter + the article as a clean fragment
   content/blog/en/<YYYY-MM-DD>-<slug>/thumb.jpg      the tb* picture, at most 1600 px on its long side
   content/blog/en/<YYYY-MM-DD>-<slug>/thumb-640.jpg  the same, 640 px wide, for the blog's index
+  content/blog/en/<YYYY-MM-DD>-<slug>/pic-<n>.jpg    an inline picture, where the post has them (below),
+  content/blog/en/<YYYY-MM-DD>-<slug>/pic-<n>-640.jpg  at most 1600 px, and 640 px wide
+
+INLINE PICTURES (V, 2026-12-03). A folder may hold pictures for inside the article: inline*.jpeg (or .jpg,
+.png, .webp), and a pictures.txt saying where each goes, one line each:
+
+  inline1bestllm.jpeg | Why “best” keeps moving
+
+the picture's file, a bar, then the heading of the section it belongs to (straight or curly quotes alike).
+The picture goes after that section's first paragraph, as <figure class="pic">, numbered pic-1, pic-2, ...
+in reading order. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
+An inline* picture without a line, a line naming no file or no heading, two pictures in one section, or
+a section with no paragraph stops the run. A pic-* file an earlier run wrote and this one does not is
+removed.
 
   python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en] [--date-from-page]
 
@@ -403,6 +417,10 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
     for n in body:
         refs(n)
 
+    # the inline pictures: placed now, so the word check below reads the article as it is written out;
+    # their sizes are filled in once the files are made
+    pictures = place_pictures(folder, body, inline_pictures(folder))
+
     # word for word: what was read against what is written
     read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(sources, True)]))
     wrote = words(" ".join([title, standfirst, meta_line(category, date, minutes), "".join(out_text(c) for c in body), made_text, caption_text, out_text(srcs)]))
@@ -415,7 +433,15 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
         raise ValueError(f"{folder.name}: expected one tb* picture, found {[p.name for p in thumbs]}")
     dest = out_root / f"{date.isoformat()}-{slug}"
     dest.mkdir(parents=True, exist_ok=True)
-    w, h = write_thumbs(thumbs[0], dest)
+    w, h = write_pictures(thumbs[0], dest, "thumb")
+    written = set()
+    for stem, src, heading, img in pictures:
+        pw, ph = write_pictures(src, dest, stem)
+        img.attrs["width"], img.attrs["height"] = str(pw), str(ph)
+        written |= {f"{stem}.jpg", f"{stem}-640.jpg"}
+    for old in dest.glob("pic-*.jpg"):
+        if old.name not in written:
+            old.unlink()  # a picture an earlier run placed and this one does not
 
     blocks = [serialize(n) for n in body if not (isinstance(n, str) and not n.strip())]
     for n in body:
@@ -438,18 +464,86 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
     ])
     (dest / "post.html").write_text(front + "\n" + "\n".join(blocks) + "\n" + serialize(srcs) + "\n", encoding="utf-8", newline="\n")
     return {"slug": slug, "dest": dest.name, "redated": redated, "words": len(read), "sources": len(items), "links": imp.links_mapped,
-            "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": thumbs[0].name}
+            "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": thumbs[0].name,
+            "pictures": [(stem, src.name, heading, f"{img.attrs['width']}x{img.attrs['height']}") for stem, src, heading, img in pictures]}
 
 
-def write_thumbs(src, dest):
+PICTURE_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def heading_key(s):
+    """A heading as pictures.txt may write it: one line, curly or straight quotes alike."""
+    return one_line(s).translate(str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"}))
+
+
+def inline_pictures(folder):
+    """The folder's inline pictures and the heading each goes under, as its pictures.txt lists them."""
+    found = sorted(p.name for p in folder.iterdir()
+                   if p.is_file() and p.name.lower().startswith("inline") and p.suffix.lower() in PICTURE_TYPES)
+    listing = folder / "pictures.txt"
+    if not listing.exists():
+        if found:
+            raise ValueError(f"{folder.name}: inline pictures {found} but no pictures.txt saying where each goes")
+        return []
+    places = []
+    for n, line in enumerate(listing.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.count("|") != 1:
+            raise ValueError(f"{folder.name}: pictures.txt line {n} is not 'picture file | section heading'")
+        name, heading = (s.strip() for s in line.split("|"))
+        src = folder / name
+        if not src.is_file() or src.suffix.lower() not in PICTURE_TYPES:
+            raise ValueError(f"{folder.name}: pictures.txt line {n} names {name!r}, which is no picture in the folder")
+        if any(src == p for p, _ in places):
+            raise ValueError(f"{folder.name}: pictures.txt lists {name} twice")
+        places.append((src, heading))
+    unplaced = [f for f in found if f not in {p.name for p, _ in places}]
+    if unplaced:
+        raise ValueError(f"{folder.name}: inline pictures {unplaced} have no line in pictures.txt")
+    return places
+
+
+def place_pictures(folder, body, places):
+    """Each picture after the first paragraph of its section, in the article (body, top level), as
+    <figure class="pic">; numbered in reading order. Returns [(stem, source file, heading, its <img>)]."""
+    heads = {}
+    for i, n in enumerate(body):
+        if isinstance(n, Out) and n.tag == "h2":
+            heads.setdefault(heading_key(out_text(n)), []).append(i)
+    at = []
+    for src, heading in places:
+        found = heads.get(heading_key(heading), [])
+        if len(found) != 1:
+            raise ValueError(f"{folder.name}: pictures.txt puts {src.name} under {heading!r}, "
+                             f"{'which is no heading' if not found else 'a heading the article has twice'}")
+        i = found[0] + 1
+        while i < len(body) and not (isinstance(body[i], Out) and body[i].tag in ("p", "h2")):
+            i += 1
+        if i == len(body) or body[i].tag != "p":
+            raise ValueError(f"{folder.name}: the section {heading!r} has no paragraph for {src.name} to follow")
+        if any(i == j for j, _, _ in at):
+            raise ValueError(f"{folder.name}: two pictures in the section {heading!r}")
+        at.append((i, src, heading))
+    at.sort(key=lambda x: x[0])
+    out = [(f"pic-{k}", src, heading, Out("img", {"src": f"pic-{k}.jpg", "width": "", "height": "", "alt": ""}))
+           for k, (_, src, heading) in enumerate(at, 1)]
+    for (i, _, _), (_, _, _, img) in reversed(list(zip(at, out))):  # from the end, so earlier places stay put
+        body.insert(i + 1, Out("figure", {"class": "pic"}, [img]))
+    return out
+
+
+def write_pictures(src, dest, stem):
+    """<stem>.jpg at most 1600 px on its long side, and <stem>-640.jpg 640 px wide."""
     from PIL import Image  # Pillow: only this step needs it
     with Image.open(src) as im:
         im = im.convert("RGB")
         big = im.copy()
         big.thumbnail((1600, 1600), Image.LANCZOS)
-        big.save(dest / "thumb.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+        big.save(dest / f"{stem}.jpg", "JPEG", quality=82, optimize=True, progressive=True)
         small = im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS)
-        small.save(dest / "thumb-640.jpg", "JPEG", quality=80, optimize=True, progressive=True)
+        small.save(dest / f"{stem}-640.jpg", "JPEG", quality=80, optimize=True, progressive=True)
         return big.width, big.height
 
 
@@ -469,6 +563,8 @@ def main():
                 print(f"    from {folder.name}: the folder says {r['redated'][0]}, the page {r['redated'][1]}; served on the page's date")
             for old, new in r["links"]:
                 print(f"    link {old} -> {new}")
+            for stem, src, heading, size in r["pictures"]:
+                print(f"    {stem}.jpg <- {src} ({size}), after the first paragraph of {heading!r}")
             if r["dropped"]:
                 print("    dropped: " + ", ".join(f"{k} x{v}" for k, v in sorted(r["dropped"].items())))
         except ValueError as e:

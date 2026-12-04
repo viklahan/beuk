@@ -100,6 +100,8 @@ export type ClosureApi = {
   // wave 1c: the arrival sweep of old sample copies
   sampleIsPreRenameCopy: (meta: unknown) => boolean;
   sampleCoverIsStale: (cover: unknown) => boolean;
+  /** 2026-12-03: a recipe still on an old packaged front (layout and painting) takes the current one; true when it did. */
+  sampleCoverFrontUpdate: (recipe: unknown) => boolean;
   sampleHasOldAuthor: () => boolean;
   sampleRenameAuthor: () => void;
   SAMPLE_COVER_STALE: { len: number; sha1: string }[];

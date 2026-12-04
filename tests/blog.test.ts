@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkBlogContent, loadBlogContent, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
+import { checkBlogContent, INLINE_PICTURE, loadBlogContent, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
 import { longDate, quotesPrices } from '../src/blog/render.js';
 import { createTestDb, startTestServer } from './helpers.js';
 
@@ -38,7 +38,9 @@ test('blog content: the eleven articles, newest first, whole', () => {
   assert.match(first.body, /<a href="\/blog\/arc-team">building an ARC team<\/a>/);
   for (const p of blog.posts) {
     assert.ok(!p.body.includes('claude.ai'), `${p.slug}: no claude.ai link`);
-    assert.ok(!/fonts\.googleapis|<img|<style|<script/.test(p.body), `${p.slug}: the article's own fonts, pictures and styles stayed behind`);
+    // The written page's own fonts, logos, stamps and styles stay behind; a picture placed through
+    // pictures.txt is the only <img> an article may hold, in the one form the importer writes.
+    assert.ok(!/fonts\.googleapis|<img|<style|<script/.test(p.body.replace(INLINE_PICTURE, '')), `${p.slug}: the article's own fonts, pictures and styles stayed behind`);
     const sources = (p.body.match(/<li id="s\d+">/g) ?? []).length;
     assert.ok(sources >= 10, `${p.slug}: ${sources} sources`);
   }
@@ -106,11 +108,34 @@ test('blog: a picture replaced under its old name gets a new address (?v= is its
   assert.equal(new Set(versions).size, versions.length);
 });
 
+test('blog: pictures inside an article stand after the first paragraph of the sections pictures.txt names (V, 2026-12-03)', () => {
+  const blog = loadBlogContent('en');
+  const p = blog.bySlug.get('best-llm-skills-writing')!;
+  assert.deepEqual(p.pictures.map((x) => [x.file, x.width, x.height]), [['pic-1.jpg', 1600, 873], ['pic-2.jpg', 1600, 873], ['pic-3.jpg', 1600, 873]]);
+  assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), 'each has its own version');
+  assert.equal(new Set(p.pictures.map((x) => x.version)).size, 3, 'three different pictures');
+  // Each figure follows the first paragraph after its heading, and the heading is the one pictures.txt names.
+  const blocks = p.body.split('\n');
+  const where = p.pictures.map((x) => {
+    const i = blocks.findIndex((b) => b.includes(`src="${x.file}"`));
+    const h = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
+    return { heading: h[0], firstParagraphBefore: i === h[1] + 2 && blocks[i - 1].startsWith('<p>') };
+  });
+  assert.deepEqual(where, [
+    { heading: '<h2>Why “best” keeps moving</h2>', firstParagraphBefore: true },
+    { heading: '<h2>Skills: write your house rules down once</h2>', firstParagraphBefore: true },
+    { heading: '<h2>What the stores and the law say</h2>', firstParagraphBefore: true },
+  ]);
+  // Every other article has none.
+  assert.deepEqual(blog.posts.filter((q) => q.pictures.length).map((q) => q.slug), ['best-llm-skills-writing']);
+});
+
 test('blog content: the check names what an article must not hold', () => {
   const real = loadBlogContent('en');
   const p = real.posts[0];
   const bad = (body: string): string[] => {
-    const post: BlogPost = { ...p, body };
+    // the pictures as parsePost reads them from this body (the real post's own are in its body, not this one)
+    const post: BlogPost = { ...p, body, pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: 1600, height: 873, version: '' })) };
     const c: BlogContent = { posts: [post], bySlug: new Map([[post.slug, post]]), stamp: '' };
     return checkBlogContent(c);
   };
@@ -124,6 +149,15 @@ test('blog content: the check names what an article must not hold', () => {
   assert.match(bad(ok.replace('Words.', '<a href="/blog/no-such-post">x</a>')).join(' | '), /links to \/blog\/no-such-post, which is no post/);
   assert.match(bad(ok.replace('</p>', '')).join(' | '), /left open/);
   assert.match(bad('<p>Words.</p>').join(' | '), /has no Sources/);
+  // A picture in the article: only one of its own, only in the importer's form.
+  const own = bad;
+  const fig = (src: string) => `<figure class="pic"><img src="${src}" width="1600" height="873" alt="" /></figure>\n`;
+  assert.deepEqual(own(ok.replace('<section', fig('pic-1.jpg') + '<section')), [], 'the post\'s own pic-1.jpg (it exists)');
+  assert.match(own(ok.replace('<section', fig('pic-9.jpg') + '<section')).join(' | '), /its picture pic-9\.jpg is missing/);
+  assert.match(own(ok.replace('<section', fig('https://example.com/x.jpg') + '<section')).join(' | '), /a picture in the article that is not/);
+  assert.match(own(ok.replace('<section', '<img src="pic-1.jpg" width="1600" height="873" alt="" />\n<section')).join(' | '), /a picture in the article that is not/);
+  assert.match(own(ok.replace('<section', fig('pic-1.jpg').replace('alt=""', 'alt="x" onerror="y"') + '<section')).join(' | '), /a picture in the article that is not|onerror/);
+  assert.match(own(ok.replace('<section', fig('pic-1.jpg') + fig('pic-1.jpg') + '<section')).join(' | '), /one picture placed twice/);
 });
 
 test('blog pages: the index, an article, its picture; the site shell; unknown addresses are "page not found"', async () => {
@@ -182,6 +216,26 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.equal(pic.status, 200);
     assert.equal(pic.headers.get('content-type'), 'image/jpeg');
     assert.equal((await fetch(`${s.base}/blog/arc-team/thumb-640.jpg`)).status, 200);
+    // Pictures inside an article: served small first, the large one for a wide column, each with its own
+    // version, lazy; the route serves an article's own placed pictures and nothing else.
+    const llm = blog.bySlug.get('best-llm-skills-writing')!;
+    const llmHtml = (await getPage(s.base, '/blog/best-llm-skills-writing')).html;
+    for (const x of llm.pictures) {
+      const small = `/blog/best-llm-skills-writing/${x.file.replace('.jpg', '-640.jpg')}?v=${x.version}`;
+      const big = `/blog/best-llm-skills-writing/${x.file}?v=${x.version}`;
+      assert.ok(llmHtml.includes(`<figure class="pic"><img src="${small}" srcset="${small} 640w, ${big} 1600w" sizes="(max-width: 780px) calc(100vw - 78px), 660px" width="1600" height="873" alt="" loading="lazy" decoding="async" /></figure>`), x.file);
+      for (const u of [small, big]) {
+        const r = await fetch(`${s.base}${u}`);
+        assert.equal(r.status, 200, u);
+        assert.equal(r.headers.get('content-type'), 'image/jpeg', u);
+      }
+    }
+    assert.ok(!/<img src="pic-/.test(llmHtml), 'no picture is left with its bare file name');
+    assert.ok(llmHtml.indexOf('class="pic"') > llmHtml.indexOf('<div class="post-body">'), 'inside the article');
+    assert.ok(llmHtml.lastIndexOf('class="pic"') < llmHtml.indexOf('<section class="sources">'), 'before its sources');
+    for (const bad of ['/blog/best-llm-skills-writing/pic-4.jpg', '/blog/arc-team/pic-1.jpg', '/blog/best-llm-skills-writing/pictures.txt']) {
+      assert.equal((await fetch(`${s.base}${bad}`)).status, 404, bad);
+    }
     for (const bad of ['/blog/arc-team/post.html', '/blog/arc-team/..%2F..%2Fpackage.json', '/blog/arc-team/other.jpg', '/blog/no-such-post/thumb.jpg']) {
       assert.equal((await fetch(`${s.base}${bad}`)).status, 404, bad);
     }
