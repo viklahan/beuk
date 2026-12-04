@@ -1,184 +1,184 @@
 {
   "real/bookbinders-letter": {
-    "stripped": "5dee293de2381c1ab649ec9791ee5be90fc76c26f8b551103df55bba241bf07c",
+    "stripped": "6cf3b49d949cbc4d2c9b390d96995f0dcbcd03d00177d4b0d74f2705eba49151",
     "whole": "8af8725009fc4ef76c5f6d0a93b12339231ee220a44eec4b446d49fbb75d1b42",
-    "paragraphs": 50,
+    "paragraphs": 51,
     "texts": "3403ac7487d63a27fdccc0e0cf717dcd66ca1aefc7776089f25590804b72c942",
     "runs": 45
   },
   "real/dartagnan-01-three-musketeers": {
-    "stripped": "227deb3c8c8c59223a2c27f0f42ae357244b27fd89bed06bbc95043bcd6d6578",
+    "stripped": "43cac1a1e36e7df687422d95d34c7d3c141e7ca29d491aad98b6e39dae4b5e97",
     "whole": "b501dd00b7122fde085c68953f2599a93ab98217da26506c27434cb95b77076f",
-    "paragraphs": 8337,
-    "texts": "9ed92761ade6ccc2fc5f731cc23b6d52927f03b02ad66a20f7e735a7f991c658",
+    "paragraphs": 8338,
+    "texts": "82f3408db729c2cb68ef3af28bb1bf56236175a59b673948aa254487c932ad01",
     "runs": 8916
   },
   "real/four-kitchens-book-one": {
-    "stripped": "e545799b38fd09de4bdaeb2fa51a36ae238a7c09ff4a2d8b0e6c574c7fde72ce",
+    "stripped": "1585ef49522c2508a062617d60e24d59beb4c31802386fe41df8970bb001e69e",
     "whole": "aecab754e350492280358ef2665296b6e5cdd8669f5e0947675940b945386d21",
-    "paragraphs": 25,
+    "paragraphs": 26,
     "texts": "5b5387a60de3e512e6daff623f105880f6a95adeef52ffcaa5c0e3edbbbfe191",
     "runs": 28
   },
   "real/lantern-coast-book-one": {
-    "stripped": "1c00867ffd9fd6dbc2c7b2a110f8f41c6648a9c0a0fdd53ec5f2aad446182f9e",
+    "stripped": "ed0c60d83a76a018002e7b24704380f79759283c782b57fc666bb85e3b7e98ce",
     "whole": "dfdea7f1a91fb39c76cdeab9ba57e5a0c19cfde5597632617374935bd8c35820",
-    "paragraphs": 143,
-    "texts": "2f850b95538e1897c508f580cf849d13cb205d9a10bedc8d19222157dde6d972",
+    "paragraphs": 144,
+    "texts": "37a9d0fd2845c9fca3683358a5779d136aa8fc75de1adc2412253bc9665667f3",
     "runs": 139
   },
   "real/lantern-coast-print": {
-    "stripped": "b9cfe8cf2f5289b15200c819d837491fadff023a615912568450928d4fdb2ef8",
+    "stripped": "27ca403eea5bafbbfd44a2dcb93168b2d04e9fea9abb41a1ac7bfea388cd7fe5",
     "whole": "6d8a1e9bc80a67cffe5fb7899bdad567fe25c68724736f1cc9e6ee5e1d68f2ab",
-    "paragraphs": 360,
-    "texts": "f6c6457188aa4e4edc6133d4968bf8374c2c4d8375f368566f606c6ee692e2d0",
+    "paragraphs": 361,
+    "texts": "b407d5db270cebe471afbf0be23f02c2ac1dac945a330c19edb05de801c2f52f",
     "runs": 349
   },
   "real/lunas-beach-standalone": {
-    "stripped": "e24e1969d843e1bb527786bbdea7c4d4c47a10d3f0f214814aff8e64c6e233c5",
+    "stripped": "76cae0cd71efe3acc6ed8acbdcb9f6eee2e9219f54d93eb250690c5e7fd687d0",
     "whole": "990ed21e791910ec1e93e38d693d65867ea847c614136f579faeba0ffe12d6fc",
-    "paragraphs": 56,
+    "paragraphs": 57,
     "texts": "2857a85ceda5d3335fc8e55c71f990282443bb2842fb1a2e83ad162b75445204",
     "runs": 48
   },
   "real/oz-14-glinda": {
-    "stripped": "9cc43103b1831ab3c65fc66606561f4cf23227476afac2743ad1f6407d880307",
+    "stripped": "83d12575502b7398beda1b821f9ff95f55dee1cc2611f13a0f999e65fa6c520a",
     "whole": "d324289d98d7df5d0ae1fa62ac3f30a7bb39dc720ce781f6097d78533ca90994",
-    "paragraphs": 1206,
-    "texts": "9706c8b87628adcf56015e203c2518e839ea168bebfb10da3f38d4b9d514f6bd",
+    "paragraphs": 1207,
+    "texts": "7230f313da2cd2a507b34667eacf4d455a837a5bec9bd3550cf158ec3b67a78b",
     "runs": 1266
   },
   "real/reads-you": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "real/salt-road-book-one": {
-    "stripped": "71c024e1f0f34a04c8a0aed559aba4482d94c6cbf7c1401bb1c4ed7c760a654c",
+    "stripped": "7704c88d76c2a008792fe72c5f9e38e33841cc98cfdf8e3d406f64d3a9f8ae50",
     "whole": "5a58920d631bc2e00c51c6e3385a8119de91e80288b65d12a369ae1084e44c01",
-    "paragraphs": 38,
+    "paragraphs": 39,
     "texts": "0628e493168b2f7d865725901192df3e1e9b4c645366ce00ccc02c822f350d44",
     "runs": 57
   },
   "real/salt-road-standalone": {
-    "stripped": "4365cc2c3804a579b7f0e620b928f6b890db8fe0a1d8337dc864cddadcd8e868",
+    "stripped": "3234e6d07570910f051f944123248205794fc7277f08cd9be4f433bcad30a7d1",
     "whole": "636c2f9c9a98c755548f0c86982edfa0bd8f135cdb4fec985cf5c466f1e8b300",
-    "paragraphs": 90,
+    "paragraphs": 91,
     "texts": "7d360c9b27a3d6398c025059daf5f42ae4632bad16453c75b3502f1da4a5a662",
     "runs": 119
   },
   "real/valois-02-chicot": {
-    "stripped": "f976e8524b764bc0d4936c6ef49192383488b8a22c0314de291b22ddf58e7da8",
+    "stripped": "f9f7a242153d9b86520efe6fc17fd11206dde675ed66c893fc0ddad505b19c4a",
     "whole": "fbdab882097e246fc61ff02c5d93d1de07d187abb40be0f4d70e78a13a2caa56",
-    "paragraphs": 7709,
-    "texts": "b9f2987a848763a80726e70aad750635519160c841a4e0a94a6db8fad80b9097",
+    "paragraphs": 7710,
+    "texts": "d44a1cc460446cb17943d3b8997456d7c6fb7be8273d08b5c21a567876314421",
     "runs": 7619
   },
   "legacy/activeid-fallback": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/bookid-legacy": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/bookid-missing": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/bookid-sample": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/lang-source": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/lang-unknown": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/notes-end": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/optional-empties": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/print-defaults": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/rights-mode": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/sections-missing": {
-    "stripped": "ef1c68cb4a14a000a6499749d842d4e851e3c002da08c7610f15bf87bec10384",
+    "stripped": "3dd4bb330aa23579c0ff22e966caf1d9b036bbfb3cb8f723ad933e36e98a589c",
     "whole": "221eebf18df7132b7a92dcbe04f51d84db521eb1d66e3c7db3581b76e4ecbefc",
-    "paragraphs": 17,
-    "texts": "7a5d1f738a1020d092ea793dd46b60947341c283f3b5b30c582ae8fc03a75504",
+    "paragraphs": 18,
+    "texts": "d78e2fbe953c85957e1c958d55427b899e86194c58f232e39b9cfc47ec95f1ef",
     "runs": 14
   },
   "legacy/sections-split": {
-    "stripped": "ef1c68cb4a14a000a6499749d842d4e851e3c002da08c7610f15bf87bec10384",
+    "stripped": "3dd4bb330aa23579c0ff22e966caf1d9b036bbfb3cb8f723ad933e36e98a589c",
     "whole": "221eebf18df7132b7a92dcbe04f51d84db521eb1d66e3c7db3581b76e4ecbefc",
-    "paragraphs": 17,
-    "texts": "7a5d1f738a1020d092ea793dd46b60947341c283f3b5b30c582ae8fc03a75504",
+    "paragraphs": 18,
+    "texts": "d78e2fbe953c85957e1c958d55427b899e86194c58f232e39b9cfc47ec95f1ef",
     "runs": 14
   },
   "legacy/theme-display-body": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "legacy/theme-missing": {
-    "stripped": "0f01db23b91ed76c960a7955de2f735494c0418d428e6059621d1f39ea845858",
+    "stripped": "24875ea0437a54a72231c41ceb71c4b05bf9bbc251bf491f6ba8825a24f3529f",
     "whole": "bb43831bf988c75b2266e769861a5340094bb94c551f2cf45c4932cf24265948",
-    "paragraphs": 112,
+    "paragraphs": 113,
     "texts": "4bf017a1fd8d2691699bd0b312aeaa752dc67382846bb3f8145b0efb726fce38",
     "runs": 163
   },
   "containers": {
-    "stripped": "5b688e630ec1353857eac4439fd81bd354a357c7dbc446bde95d0ac42b6f5f14",
+    "stripped": "eb1cc3be5884dd909850929453e375e3d8b1b0765c9c9422fc272c08790fe441",
     "whole": "f1d5b5f3cb801b6e084c373bb4b2993a62f17e2743096e52c66a613e1b64e8f5",
-    "paragraphs": 157,
-    "texts": "5c9d6ccef1c545ba5b3d580e074a90a8030888914d8788c0022a65f488312d7f",
+    "paragraphs": 158,
+    "texts": "c7e62f3a0e160b8123fdf0e644f3b38d3995c6480d630abb00a0863c36aea324",
     "runs": 157
   }
 }

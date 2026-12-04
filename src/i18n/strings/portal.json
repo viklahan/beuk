@@ -1,0 +1,300 @@
+{
+  "feature": "portal",
+  "strings": {
+    "en": {
+      "portal.page": "Your account page",
+      "portal.unconfirmed": "Your email address isn’t confirmed yet.",
+      "portal.resend": "Send the link again",
+      "portal.sent": "A new confirmation link is on its way.",
+      "portal.noMail": "Email isn’t set up on this server yet, so no link can be sent.",
+      "portal.pending": "Waiting for you to confirm {email}.",
+      "portal.failed": "The link couldn’t be sent just now. Try again later."
+    },
+    "es": {
+      "portal.page": "Tu página de cuenta",
+      "portal.unconfirmed": "Tu dirección de correo aún no está confirmada.",
+      "portal.resend": "Enviar el enlace de nuevo",
+      "portal.sent": "Un nuevo enlace de confirmación va de camino.",
+      "portal.noMail": "El correo aún no está configurado en este servidor, así que no se puede enviar ningún enlace.",
+      "portal.pending": "Esperando a que confirmes {email}.",
+      "portal.failed": "No se pudo enviar el enlace ahora. Inténtalo más tarde."
+    },
+    "fr": {
+      "portal.page": "Votre page de compte",
+      "portal.unconfirmed": "Votre adresse e-mail n’est pas encore confirmée.",
+      "portal.resend": "Renvoyer le lien",
+      "portal.sent": "Un nouveau lien de confirmation est en route.",
+      "portal.noMail": "L’e-mail n’est pas encore configuré sur ce serveur : aucun lien ne peut être envoyé.",
+      "portal.pending": "En attente de votre confirmation pour {email}.",
+      "portal.failed": "Le lien n’a pas pu être envoyé pour l’instant. Réessayez plus tard."
+    },
+    "de": {
+      "portal.page": "Ihre Kontoseite",
+      "portal.unconfirmed": "Ihre E-Mail-Adresse ist noch nicht bestätigt.",
+      "portal.resend": "Link erneut senden",
+      "portal.sent": "Ein neuer Bestätigungslink ist unterwegs.",
+      "portal.noMail": "E-Mail ist auf diesem Server noch nicht eingerichtet, daher kann kein Link gesendet werden.",
+      "portal.pending": "Wartet auf Ihre Bestätigung von {email}.",
+      "portal.failed": "Der Link konnte gerade nicht gesendet werden. Versuchen Sie es später erneut."
+    },
+    "it": {
+      "portal.page": "La pagina del tuo account",
+      "portal.unconfirmed": "Il tuo indirizzo email non è ancora confermato.",
+      "portal.resend": "Invia di nuovo il link",
+      "portal.sent": "Un nuovo link di conferma è in arrivo.",
+      "portal.noMail": "L’email non è ancora configurata su questo server, quindi non si può inviare alcun link.",
+      "portal.pending": "In attesa che tu confermi {email}.",
+      "portal.failed": "Non è stato possibile inviare il link ora. Riprova più tardi."
+    },
+    "pt": {
+      "portal.page": "A página da sua conta",
+      "portal.unconfirmed": "O seu endereço de email ainda não está confirmado.",
+      "portal.resend": "Enviar o link novamente",
+      "portal.sent": "Um novo link de confirmação está a caminho.",
+      "portal.noMail": "O email ainda não está configurado neste servidor, por isso não é possível enviar nenhum link.",
+      "portal.pending": "À espera de que confirme {email}.",
+      "portal.failed": "Não foi possível enviar o link agora. Tente mais tarde."
+    },
+    "nl": {
+      "portal.page": "Uw accountpagina",
+      "portal.unconfirmed": "Uw e-mailadres is nog niet bevestigd.",
+      "portal.resend": "Stuur de link opnieuw",
+      "portal.sent": "Er is een nieuwe bevestigingslink onderweg.",
+      "portal.noMail": "E-mail is op deze server nog niet ingesteld, dus er kan geen link worden verstuurd.",
+      "portal.pending": "Wacht op uw bevestiging van {email}.",
+      "portal.failed": "De link kon nu niet worden verstuurd. Probeer het later opnieuw."
+    },
+    "pl": {
+      "portal.page": "Strona twojego konta",
+      "portal.unconfirmed": "Twój adres e-mail nie jest jeszcze potwierdzony.",
+      "portal.resend": "Wyślij link ponownie",
+      "portal.sent": "Nowy link potwierdzający jest w drodze.",
+      "portal.noMail": "Poczta e-mail nie jest jeszcze skonfigurowana na tym serwerze, więc nie można wysłać linku.",
+      "portal.pending": "Czekamy, aż potwierdzisz {email}.",
+      "portal.failed": "Nie udało się teraz wysłać linku. Spróbuj później."
+    },
+    "ru": {
+      "portal.page": "Страница вашего аккаунта",
+      "portal.unconfirmed": "Ваш адрес электронной почты ещё не подтверждён.",
+      "portal.resend": "Отправить ссылку ещё раз",
+      "portal.sent": "Новая ссылка для подтверждения уже в пути.",
+      "portal.noMail": "Почта на этом сервере ещё не настроена, поэтому ссылку отправить нельзя.",
+      "portal.pending": "Ждём, когда вы подтвердите {email}.",
+      "portal.failed": "Сейчас не удалось отправить ссылку. Попробуйте позже."
+    },
+    "tr": {
+      "portal.page": "Hesap sayfanız",
+      "portal.unconfirmed": "E-posta adresiniz henüz onaylanmadı.",
+      "portal.resend": "Bağlantıyı yeniden gönder",
+      "portal.sent": "Yeni bir onay bağlantısı yolda.",
+      "portal.noMail": "Bu sunucuda e-posta henüz kurulmadı, bu yüzden bağlantı gönderilemiyor.",
+      "portal.pending": "{email} adresini onaylamanız bekleniyor.",
+      "portal.failed": "Bağlantı şu anda gönderilemedi. Daha sonra yeniden deneyin."
+    },
+    "ar": {
+      "portal.page": "صفحة حسابك",
+      "portal.unconfirmed": "لم يتم تأكيد بريدك الإلكتروني بعد.",
+      "portal.resend": "أرسل الرابط مرة أخرى",
+      "portal.sent": "رابط تأكيد جديد في طريقه إليك.",
+      "portal.noMail": "البريد الإلكتروني غير مُعدّ على هذا الخادم بعد، لذا لا يمكن إرسال أي رابط.",
+      "portal.pending": "بانتظار تأكيدك لـ {email}.",
+      "portal.failed": "تعذّر إرسال الرابط الآن. حاول لاحقًا."
+    },
+    "hi": {
+      "portal.page": "आपका अकाउंट पेज",
+      "portal.unconfirmed": "आपके ईमेल पते की अभी पुष्टि नहीं हुई है।",
+      "portal.resend": "लिंक फिर से भेजें",
+      "portal.sent": "पुष्टि का नया लिंक भेजा जा रहा है।",
+      "portal.noMail": "इस सर्वर पर अभी ईमेल सेट नहीं है, इसलिए कोई लिंक नहीं भेजा जा सकता।",
+      "portal.pending": "{email} की पुष्टि का इंतज़ार है।",
+      "portal.failed": "अभी लिंक नहीं भेजा जा सका। बाद में फिर से कोशिश करें।"
+    },
+    "mr": {
+      "portal.page": "तुमच्या अकाउंटचे पान",
+      "portal.unconfirmed": "तुमचा ईमेल पत्ता अजून निश्चित झालेला नाही.",
+      "portal.resend": "लिंक पुन्हा पाठवा",
+      "portal.sent": "निश्चितीची नवी लिंक पाठवली आहे.",
+      "portal.noMail": "या सर्व्हरवर अजून ईमेलची सोय केलेली नाही, त्यामुळे लिंक पाठवता येत नाही.",
+      "portal.pending": "तुम्ही {email} निश्चित करण्याची वाट पाहत आहोत.",
+      "portal.failed": "आत्ता लिंक पाठवता आली नाही. थोड्या वेळाने पुन्हा प्रयत्न करा."
+    },
+    "ja": {
+      "portal.page": "アカウントページ",
+      "portal.unconfirmed": "メールアドレスはまだ確認されていません。",
+      "portal.resend": "リンクをもう一度送る",
+      "portal.sent": "新しい確認リンクをお送りしています。",
+      "portal.noMail": "このサーバーではまだメールが設定されていないため、リンクを送れません。",
+      "portal.pending": "{email} の確認をお待ちしています。",
+      "portal.failed": "今はリンクを送れませんでした。後でもう一度お試しください。"
+    },
+    "zh-Hans": {
+      "portal.page": "你的账户页面",
+      "portal.unconfirmed": "你的邮箱地址尚未确认。",
+      "portal.resend": "重新发送链接",
+      "portal.sent": "新的确认链接正在发送给你。",
+      "portal.noMail": "此服务器尚未设置邮件，因此无法发送链接。",
+      "portal.pending": "正在等待你确认 {email}。",
+      "portal.failed": "暂时无法发送链接，请稍后再试。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 679,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 680,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 681,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 682,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 683,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 684,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 685,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 686,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 687,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 688,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 689,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 690,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 691,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["portal.page", "portal.unconfirmed", "portal.resend", "portal.sent", "portal.noMail", "portal.pending", "portal.failed"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

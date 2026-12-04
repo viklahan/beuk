@@ -73,7 +73,7 @@ const PLATE_FITS = ['fill', 'whole', 'across'] as const; // PLATE_FITS (BEUK:pla
 const SECTION_MODES = ['verse'] as const; // BEUK:poemmode; normalizeSection keeps mode only when it is "verse" (absent reads as prose)
 const VERSE_ALIGNS = ['left'] as const; // BEUK:poemmode; normalizeSection keeps verseAlign only when it is "left" (absent reads as centred)
 const OL_STATUSES = ['todo', 'draft', 'revised', 'final'] as const; // OL_STATUSES, CI:32919; olSectionFields keeps status only from this list
-const HISTORY_AUTO = ['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove'] as const; // normalizeHistory, CI:32192
+const HISTORY_AUTO = ['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'replace'] as const; // normalizeHistory, CI:32192 (the Workshop's three kinds added 2026-12-02)
 const STORE_IDS = ['kdp', 'ingramspark'] as const; // STORE_IDS, CI:49074
 /** Every ink id of STORE_RULES.kdp.inks and .ingramspark.inks, or "" (CI:48970-48973, CI:49008-49010; normalizeStoreCheck blanks the rest). */
 const STORE_INKS = ['', 'bw_white', 'bw_cream', 'bw_groundwood', 'std_color', 'premium_color', 'bw_white70', 'std_color70'] as const;
@@ -108,6 +108,7 @@ const TOP: Record<string, Spec> = {
   historyPool: { t: 'object', def: { images: [], fonts: [], covers: [] } },
   importReport: { t: 'objectOrNull', def: null },
   bible: { t: 'object' }, notebook: { t: 'object' }, research: { t: 'object' },
+  generated: { t: 'object' },
   audio: { t: 'object', def: { ...AUDIO_DEFAULT, include: {}, pron: [], dismissed: [] } },
   manuscript: { t: 'object', def: MANUSCRIPT_DEFAULT },
   dictation: { t: 'object', def: { ...DICTATION_DEFAULT, recent: [] } },

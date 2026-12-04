@@ -1,0 +1,102 @@
+{
+  "feature": "frontisname",
+  "strings": {
+    "en": {
+      "import.type.frontispiece": "Frontispiece"
+    },
+    "es": {
+      "import.type.frontispiece": "Frontispicio"
+    },
+    "fr": {
+      "import.type.frontispiece": "Frontispice"
+    },
+    "de": {
+      "import.type.frontispiece": "Frontispiz"
+    },
+    "it": {
+      "import.type.frontispiece": "Antiporta"
+    },
+    "pt": {
+      "import.type.frontispiece": "Frontispício"
+    },
+    "nl": {
+      "import.type.frontispiece": "Frontispice"
+    },
+    "pl": {
+      "import.type.frontispiece": "Frontyspis"
+    },
+    "ru": {
+      "import.type.frontispiece": "Фронтиспис"
+    },
+    "tr": {
+      "import.type.frontispiece": "Ön resim"
+    },
+    "ar": {
+      "import.type.frontispiece": "صورة الواجهة"
+    },
+    "hi": {
+      "import.type.frontispiece": "मुख-चित्र"
+    },
+    "mr": {
+      "import.type.frontispiece": "मुखचित्र"
+    },
+    "ja": {
+      "import.type.frontispiece": "口絵"
+    },
+    "zh-Hans": {
+      "import.type.frontispiece": "卷首插图"
+    }
+  },
+  "html": {
+    "const": "FRONTISNAME_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:frontisname strings ==== — the frontispiece's type has a name (V on prod, 2026-12-01: the Section type",
+        "         box read \"import.type.frontispiece\"). The import makes frontispieces and the book format lists the type, but it",
+        "         was the one type of the 20 with no import.type.* key. English and the 12 packs beside it here; Hindi and Marathi",
+        "         in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md,",
+        "         section 30. studio/test/section-type-labels.test.ts holds every type's name in every pack. */",
+        "      const FRONTISNAME_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(FRONTISNAME_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], FRONTISNAME_STRINGS[code]); });",
+        "      /* ==== /BEUK:frontisname strings ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "es": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "fr": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "de": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "it": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "pt": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "nl": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "pl": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "ru": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "tr": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "ar": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "ja": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "},
+        "zh-Hans": {"inline": true, "lines": [["import.type.frontispiece"]], "tail": " "}
+      },
+      "tail": "\n      "
+    }
+  }
+}

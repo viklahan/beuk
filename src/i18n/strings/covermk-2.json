@@ -1,0 +1,540 @@
+{
+  "feature": "covermk-2",
+  "strings": {
+    "en": {
+      "top.zen": "Zen",
+      "zen.exit": "Exit Zen",
+      "editor.countSection": "{n} word in this section",
+      "editor.countSectionPlural": "{n} words in this section",
+      "editor.countBook": "{n} word in the book",
+      "editor.countBookPlural": "{n} words in the book",
+      "covermk.layout.free": "Free",
+      "covermk.bgPhoto": "Photos",
+      "covermk.photoFind": "Find Photos",
+      "covermk.photoPh": "Search photos — try words from your title",
+      "covermk.photoNeedAccount": "Stock photos come with an account — sign in and search photos for your cover.",
+      "covermk.photoNotConfigured": "Stock photos aren't set up on this shelf yet.",
+      "covermk.photoRetry": "Stock photos couldn't be reached just now — please try again.",
+      "covermk.photoNone": "No photos matched — try fewer or different words.",
+      "covermk.photoFail": "That photo couldn't be loaded — try another one.",
+      "covermk.photoBy": "Photo by {name} on Pexels",
+      "covermk.photoByOpenverse": "Photo by {name} via Openverse",
+      "covermk.duoScene": "Duotone is showing the built-in harbour scene — upload art or pick a picture from your library to duotone your own.",
+      "covermk.photoUse": "Photo set as the cover background",
+      "covermk.posH": "Position — across",
+      "covermk.posV": "Position — down",
+      "covermk.dragHint": "Drag any text block on the cover to place it exactly where you want it.",
+      "covermk.resetPos": "Reset positions"
+    },
+    "es": {
+      "top.zen": "Zen",
+      "zen.exit": "Salir de Zen",
+      "editor.countSection": "{n} palabra en esta sección",
+      "editor.countSectionPlural": "{n} palabras en esta sección",
+      "editor.countBook": "{n} palabra en el libro",
+      "editor.countBookPlural": "{n} palabras en el libro",
+      "covermk.layout.free": "Libre",
+      "covermk.bgPhoto": "Fotos",
+      "covermk.photoFind": "Buscar fotos",
+      "covermk.photoPh": "Busca fotos: prueba palabras de tu título",
+      "covermk.photoNeedAccount": "Las fotos de archivo vienen con una cuenta — inicia sesión y busca fotos para tu portada.",
+      "covermk.photoNotConfigured": "Las fotos de archivo aún no están configuradas en esta estantería.",
+      "covermk.photoRetry": "No se pudo contactar con las fotos de archivo — inténtalo de nuevo.",
+      "covermk.photoNone": "Sin resultados: prueba con menos palabras.",
+      "covermk.photoFail": "Esa foto no se pudo cargar — prueba con otra.",
+      "covermk.photoBy": "Foto de {name} en Pexels",
+      "covermk.photoByOpenverse": "Foto de {name} en Openverse",
+      "covermk.duoScene": "El duotono muestra la escena del puerto incluida — sube tu arte o elige una imagen de tu biblioteca para aplicar el duotono a la tuya.",
+      "covermk.photoUse": "Foto aplicada como fondo de portada",
+      "covermk.posH": "Posición — horizontal",
+      "covermk.posV": "Posición — vertical",
+      "covermk.dragHint": "Arrastra cualquier bloque de texto sobre la portada para colocarlo donde quieras.",
+      "covermk.resetPos": "Restablecer posiciones"
+    },
+    "fr": {
+      "top.zen": "Zen",
+      "zen.exit": "Quitter Zen",
+      "editor.countSection": "{n} mot dans cette section",
+      "editor.countSectionPlural": "{n} mots dans cette section",
+      "editor.countBook": "{n} mot dans le livre",
+      "editor.countBookPlural": "{n} mots dans le livre",
+      "covermk.layout.free": "Libre",
+      "covermk.bgPhoto": "Photos",
+      "covermk.photoFind": "Chercher des photos",
+      "covermk.photoPh": "Rechercher des photos — des mots de votre titre",
+      "covermk.photoNeedAccount": "Les photos libres viennent avec un compte — connectez-vous pour chercher des photos pour votre couverture.",
+      "covermk.photoNotConfigured": "Les photos libres ne sont pas encore configurées sur cette étagère.",
+      "covermk.photoRetry": "Les photos libres sont injoignables pour le moment — réessayez.",
+      "covermk.photoNone": "Aucune photo — essayez d'autres mots.",
+      "covermk.photoFail": "Cette photo n'a pas pu être chargée — essayez-en une autre.",
+      "covermk.photoBy": "Photo de {name} sur Pexels",
+      "covermk.photoByOpenverse": "Photo de {name} via Openverse",
+      "covermk.duoScene": "La bichromie affiche la scène de port intégrée — importez votre image ou choisissez-en une dans votre bibliothèque pour appliquer la bichromie à la vôtre.",
+      "covermk.photoUse": "Photo définie comme arrière-plan de couverture",
+      "covermk.posH": "Position — horizontale",
+      "covermk.posV": "Position — verticale",
+      "covermk.dragHint": "Faites glisser un bloc de texte sur la couverture pour le placer où vous voulez.",
+      "covermk.resetPos": "Réinitialiser les positions"
+    },
+    "de": {
+      "top.zen": "Zen",
+      "zen.exit": "Zen beenden",
+      "editor.countSection": "{n} Wort in diesem Abschnitt",
+      "editor.countSectionPlural": "{n} Wörter in diesem Abschnitt",
+      "editor.countBook": "{n} Wort im Buch",
+      "editor.countBookPlural": "{n} Wörter im Buch",
+      "covermk.layout.free": "Frei",
+      "covermk.bgPhoto": "Fotos",
+      "covermk.photoFind": "Fotos suchen",
+      "covermk.photoPh": "Fotos suchen — Wörter aus Ihrem Titel",
+      "covermk.photoNeedAccount": "Stockfotos gibt es mit einem Konto — melden Sie sich an und suchen Sie Fotos für Ihr Cover.",
+      "covermk.photoNotConfigured": "Stockfotos sind auf diesem Regal noch nicht eingerichtet.",
+      "covermk.photoRetry": "Stockfotos waren gerade nicht erreichbar — bitte versuchen Sie es erneut.",
+      "covermk.photoNone": "Keine Treffer — versuchen Sie andere Wörter.",
+      "covermk.photoFail": "Dieses Foto konnte nicht geladen werden — versuchen Sie ein anderes.",
+      "covermk.photoBy": "Foto von {name} auf Pexels",
+      "covermk.photoByOpenverse": "Foto von {name} über Openverse",
+      "covermk.duoScene": "Der Duoton zeigt die eingebaute Hafenszene — laden Sie Ihr eigenes Bild hoch oder wählen Sie eines aus Ihrer Bibliothek, um es in Duoton zu setzen.",
+      "covermk.photoUse": "Foto als Cover-Hintergrund gesetzt",
+      "covermk.posH": "Position — waagerecht",
+      "covermk.posV": "Position — senkrecht",
+      "covermk.dragHint": "Ziehen Sie einen Textblock auf dem Cover an die gewünschte Stelle.",
+      "covermk.resetPos": "Positionen zurücksetzen"
+    },
+    "it": {
+      "top.zen": "Zen",
+      "zen.exit": "Esci da Zen",
+      "editor.countSection": "{n} parola in questa sezione",
+      "editor.countSectionPlural": "{n} parole in questa sezione",
+      "editor.countBook": "{n} parola nel libro",
+      "editor.countBookPlural": "{n} parole nel libro",
+      "covermk.layout.free": "Libero",
+      "covermk.bgPhoto": "Foto",
+      "covermk.photoFind": "Cerca foto",
+      "covermk.photoPh": "Cerca foto: parole dal tuo titolo",
+      "covermk.photoNeedAccount": "Le foto stock arrivano con un account — accedi e cerca foto per la tua copertina.",
+      "covermk.photoNotConfigured": "Le foto stock non sono ancora configurate su questo scaffale.",
+      "covermk.photoRetry": "Le foto stock non sono raggiungibili al momento — riprova.",
+      "covermk.photoNone": "Nessuna foto: prova altre parole.",
+      "covermk.photoFail": "Impossibile caricare quella foto — provane un'altra.",
+      "covermk.photoBy": "Foto di {name} su Pexels",
+      "covermk.photoByOpenverse": "Foto di {name} via Openverse",
+      "covermk.duoScene": "La bicromia mostra la scena del porto incorporata — carica la tua immagine o scegline una dalla tua libreria per applicare la bicromia alla tua.",
+      "covermk.photoUse": "Foto impostata come sfondo della copertina",
+      "covermk.posH": "Posizione — orizzontale",
+      "covermk.posV": "Posizione — verticale",
+      "covermk.dragHint": "Trascina un blocco di testo sulla copertina per posizionarlo dove vuoi.",
+      "covermk.resetPos": "Reimposta posizioni"
+    },
+    "pt": {
+      "top.zen": "Zen",
+      "zen.exit": "Sair do Zen",
+      "editor.countSection": "{n} palavra nesta seção",
+      "editor.countSectionPlural": "{n} palavras nesta seção",
+      "editor.countBook": "{n} palavra no livro",
+      "editor.countBookPlural": "{n} palavras no livro",
+      "covermk.layout.free": "Livre",
+      "covermk.bgPhoto": "Fotos",
+      "covermk.photoFind": "Procurar fotos",
+      "covermk.photoPh": "Procurar fotos — palavras do seu título",
+      "covermk.photoNeedAccount": "As fotos de stock vêm com uma conta — inicie sessão e procure fotos para a sua capa.",
+      "covermk.photoNotConfigured": "As fotos de stock ainda não estão configuradas nesta estante.",
+      "covermk.photoRetry": "Não foi possível alcançar as fotos de stock agora — tente novamente.",
+      "covermk.photoNone": "Nenhuma foto — tente outras palavras.",
+      "covermk.photoFail": "Não foi possível carregar essa foto — tente outra.",
+      "covermk.photoBy": "Foto de {name} no Pexels",
+      "covermk.photoByOpenverse": "Foto de {name} via Openverse",
+      "covermk.duoScene": "O duotono mostra a cena do porto incorporada — carregue a sua arte ou escolha uma imagem da sua biblioteca para aplicar o duotono à sua.",
+      "covermk.photoUse": "Foto definida como fundo da capa",
+      "covermk.posH": "Posição — horizontal",
+      "covermk.posV": "Posição — vertical",
+      "covermk.dragHint": "Arraste qualquer bloco de texto na capa para o posicionar onde quiser.",
+      "covermk.resetPos": "Repor posições"
+    },
+    "nl": {
+      "top.zen": "Zen",
+      "zen.exit": "Zen stoppen",
+      "editor.countSection": "{n} woord in dit deel",
+      "editor.countSectionPlural": "{n} woorden in dit deel",
+      "editor.countBook": "{n} woord in het boek",
+      "editor.countBookPlural": "{n} woorden in het boek",
+      "covermk.layout.free": "Vrij",
+      "covermk.bgPhoto": "Foto's",
+      "covermk.photoFind": "Foto's zoeken",
+      "covermk.photoPh": "Zoek foto's — woorden uit je titel",
+      "covermk.photoNeedAccount": "Stockfoto's horen bij een account — log in en zoek foto's voor je omslag.",
+      "covermk.photoNotConfigured": "Stockfoto's zijn op deze plank nog niet ingesteld.",
+      "covermk.photoRetry": "Stockfoto's zijn nu niet bereikbaar — probeer het opnieuw.",
+      "covermk.photoNone": "Geen foto's gevonden — probeer andere woorden.",
+      "covermk.photoFail": "Die foto kon niet worden geladen — probeer een andere.",
+      "covermk.photoBy": "Foto door {name} op Pexels",
+      "covermk.photoByOpenverse": "Foto door {name} via Openverse",
+      "covermk.duoScene": "Duotoon toont de ingebouwde havenscène — upload je eigen beeld of kies er een uit je bibliotheek om je eigen afbeelding in duotoon te zetten.",
+      "covermk.photoUse": "Foto ingesteld als omslagachtergrond",
+      "covermk.posH": "Positie — horizontaal",
+      "covermk.posV": "Positie — verticaal",
+      "covermk.dragHint": "Sleep een tekstblok op het omslag naar de gewenste plek.",
+      "covermk.resetPos": "Posities resetten"
+    },
+    "pl": {
+      "top.zen": "Zen",
+      "zen.exit": "Wyjdź z Zen",
+      "editor.countSection": "{n} słowo w tej sekcji",
+      "editor.countSectionPlural": "{n} słowa w tej sekcji",
+      "editor.countBook": "{n} słowo w książce",
+      "editor.countBookPlural": "{n} słowa w książce",
+      "covermk.layout.free": "Swobodny",
+      "covermk.bgPhoto": "Zdjęcia",
+      "covermk.photoFind": "Szukaj zdjęć",
+      "covermk.photoPh": "Szukaj zdjęć — słowa z tytułu",
+      "covermk.photoNeedAccount": "Zdjęcia stockowe są dostępne z kontem — zaloguj się i szukaj zdjęć na okładkę.",
+      "covermk.photoNotConfigured": "Zdjęcia stockowe nie są jeszcze skonfigurowane na tej półce.",
+      "covermk.photoRetry": "Nie udało się teraz połączyć ze zdjęciami stockowymi — spróbuj ponownie.",
+      "covermk.photoNone": "Brak wyników — spróbuj innych słów.",
+      "covermk.photoFail": "Nie udało się wczytać tego zdjęcia — spróbuj innego.",
+      "covermk.photoBy": "Zdjęcie: {name} (Pexels)",
+      "covermk.photoByOpenverse": "Zdjęcie: {name} (Openverse)",
+      "covermk.duoScene": "Duoton pokazuje wbudowaną scenę portu — wgraj własną grafikę lub wybierz obraz z biblioteki, aby zastosować duoton do własnego.",
+      "covermk.photoUse": "Zdjęcie ustawione jako tło okładki",
+      "covermk.posH": "Pozycja — w poziomie",
+      "covermk.posV": "Pozycja — w pionie",
+      "covermk.dragHint": "Przeciągnij blok tekstu na okładce dokładnie tam, gdzie chcesz.",
+      "covermk.resetPos": "Resetuj pozycje"
+    },
+    "ru": {
+      "top.zen": "Zen",
+      "zen.exit": "Выйти из Zen",
+      "editor.countSection": "{n} слово в этом разделе",
+      "editor.countSectionPlural": "{n} слов в этом разделе",
+      "editor.countBook": "{n} слово в книге",
+      "editor.countBookPlural": "{n} слов в книге",
+      "covermk.layout.free": "Свободно",
+      "covermk.bgPhoto": "Фото",
+      "covermk.photoFind": "Найти фото",
+      "covermk.photoPh": "Поиск фото — слова из названия",
+      "covermk.photoNeedAccount": "Стоковые фото доступны с аккаунтом — войдите и ищите фото для обложки.",
+      "covermk.photoNotConfigured": "Стоковые фото на этой полке ещё не настроены.",
+      "covermk.photoRetry": "Стоковые фото сейчас недоступны — попробуйте ещё раз.",
+      "covermk.photoNone": "Ничего не нашлось — попробуйте другие слова.",
+      "covermk.photoFail": "Это фото не удалось загрузить — попробуйте другое.",
+      "covermk.photoBy": "Фото: {name} на Pexels",
+      "covermk.photoByOpenverse": "Фото: {name} на Openverse",
+      "covermk.duoScene": "Дуотон показывает встроенную сцену гавани — загрузите своё изображение или выберите картинку из библиотеки, чтобы сделать дуотон из неё.",
+      "covermk.photoUse": "Фото установлено фоном обложки",
+      "covermk.posH": "Позиция — по горизонтали",
+      "covermk.posV": "Позиция — по вертикали",
+      "covermk.dragHint": "Перетащите любой текстовый блок на обложке в нужное место.",
+      "covermk.resetPos": "Сбросить позиции"
+    },
+    "tr": {
+      "top.zen": "Zen",
+      "zen.exit": "Zen'den çık",
+      "editor.countSection": "Bu bölümde {n} kelime",
+      "editor.countSectionPlural": "Bu bölümde {n} kelime",
+      "editor.countBook": "Kitapta {n} kelime",
+      "editor.countBookPlural": "Kitapta {n} kelime",
+      "covermk.layout.free": "Serbest",
+      "covermk.bgPhoto": "Fotoğraflar",
+      "covermk.photoFind": "Fotoğraf ara",
+      "covermk.photoPh": "Fotoğraf ara — başlığınızdan kelimeler",
+      "covermk.photoNeedAccount": "Stok fotoğraflar bir hesapla gelir — giriş yapın ve kapağınız için fotoğraf arayın.",
+      "covermk.photoNotConfigured": "Stok fotoğraflar bu rafta henüz kurulmadı.",
+      "covermk.photoRetry": "Stok fotoğraflara şu an ulaşılamadı — lütfen tekrar deneyin.",
+      "covermk.photoNone": "Fotoğraf bulunamadı — başka kelimeler deneyin.",
+      "covermk.photoFail": "O fotoğraf yüklenemedi — başka birini deneyin.",
+      "covermk.photoBy": "{name} tarafından Pexels'te",
+      "covermk.photoByOpenverse": "{name} tarafından Openverse'te",
+      "covermk.duoScene": "Düoton, yerleşik liman sahnesini gösteriyor — kendi görselinizi yükleyin veya kitaplığınızdan bir resim seçerek düotonu ona uygulayın.",
+      "covermk.photoUse": "Fotoğraf kapak arka planı yapıldı",
+      "covermk.posH": "Konum — yatay",
+      "covermk.posV": "Konum — dikey",
+      "covermk.dragHint": "Kapaktaki herhangi bir metin bloğunu istediğiniz yere sürükleyin.",
+      "covermk.resetPos": "Konumları sıfırla"
+    },
+    "ar": {
+      "top.zen": "Zen",
+      "zen.exit": "إنهاء Zen",
+      "editor.countSection": "{n} كلمة في هذا القسم",
+      "editor.countSectionPlural": "{n} كلمة في هذا القسم",
+      "editor.countBook": "{n} كلمة في الكتاب",
+      "editor.countBookPlural": "{n} كلمة في الكتاب",
+      "covermk.layout.free": "حر",
+      "covermk.bgPhoto": "صور",
+      "covermk.photoFind": "بحث عن صور",
+      "covermk.photoPh": "ابحث عن صور — كلمات من عنوانك",
+      "covermk.photoNeedAccount": "الصور الجاهزة تأتي مع حساب — سجّل الدخول وابحث عن صور لغلافك.",
+      "covermk.photoNotConfigured": "الصور الجاهزة غير مُعدّة على هذا الرف بعد.",
+      "covermk.photoRetry": "تعذّر الوصول إلى الصور الجاهزة الآن — حاول مجدداً.",
+      "covermk.photoNone": "لا توجد صور مطابقة — جرّب كلمات أخرى.",
+      "covermk.photoFail": "تعذّر تحميل تلك الصورة — جرّب أخرى.",
+      "covermk.photoBy": "صورة {name} على Pexels",
+      "covermk.photoByOpenverse": "صورة {name} عبر Openverse",
+      "covermk.duoScene": "يعرض اللونان مشهد الميناء المدمج — حمّل صورتك أو اختر صورة من مكتبتك لتطبيق اللونين عليها.",
+      "covermk.photoUse": "تم تعيين الصورة كخلفية للغلاف",
+      "covermk.posH": "الموضع — أفقي",
+      "covermk.posV": "الموضع — عمودي",
+      "covermk.dragHint": "اسحب أي كتلة نصية على الغلاف لوضعها في المكان الذي تريده.",
+      "covermk.resetPos": "إعادة تعيين المواضع"
+    },
+    "hi": {
+      "top.zen": "ज़ेन",
+      "zen.exit": "ज़ेन से बाहर आएँ",
+      "editor.countSection": "इस सेक्शन में {n} शब्द",
+      "editor.countSectionPlural": "इस सेक्शन में {n} शब्द",
+      "editor.countBook": "किताब में {n} शब्द",
+      "editor.countBookPlural": "किताब में {n} शब्द",
+      "covermk.layout.free": "मनचाहा",
+      "covermk.bgPhoto": "फ़ोटो",
+      "covermk.photoFind": "फ़ोटो खोजें",
+      "covermk.photoPh": "फ़ोटो खोजें — अपने शीर्षक के शब्द आज़माएँ",
+      "covermk.photoNeedAccount": "स्टॉक फ़ोटो अकाउंट के साथ मिलते हैं — साइन इन करें और अपने कवर के लिए फ़ोटो खोजें।",
+      "covermk.photoNotConfigured": "इस शेल्फ़ पर स्टॉक फ़ोटो अभी सेट नहीं किए गए हैं।",
+      "covermk.photoRetry": "स्टॉक फ़ोटो से अभी संपर्क नहीं हो सका — कृपया फिर से कोशिश करें।",
+      "covermk.photoNone": "कोई फ़ोटो नहीं मिला — कम या दूसरे शब्द आज़माएँ।",
+      "covermk.photoFail": "वह फ़ोटो लोड नहीं हो सका — कोई दूसरा आज़माएँ।",
+      "covermk.photoBy": "{name} का फ़ोटो, Pexels पर",
+      "covermk.photoByOpenverse": "{name} का फ़ोटो, Openverse के ज़रिए",
+      "covermk.duoScene": "डुओटोन में अभी पहले से मौजूद बंदरगाह का दृश्य दिख रहा है — अपनी तस्वीर को डुओटोन करने के लिए तस्वीर अपलोड करें या अपनी लाइब्रेरी से कोई तस्वीर चुनें।",
+      "covermk.photoUse": "फ़ोटो कवर की पृष्ठभूमि बना दिया गया",
+      "covermk.posH": "जगह — दाएँ-बाएँ",
+      "covermk.posV": "जगह — ऊपर-नीचे",
+      "covermk.dragHint": "कवर पर किसी भी टेक्स्ट को खींचकर ठीक वहीं रखें जहाँ आप चाहते हैं।",
+      "covermk.resetPos": "जगहें पहले जैसी करें"
+    },
+    "mr": {
+      "top.zen": "झेन",
+      "zen.exit": "झेनमधून बाहेर पडा",
+      "editor.countSection": "या विभागात {n} शब्द",
+      "editor.countSectionPlural": "या विभागात {n} शब्द",
+      "editor.countBook": "पुस्तकात {n} शब्द",
+      "editor.countBookPlural": "पुस्तकात {n} शब्द",
+      "covermk.layout.free": "मोकळी",
+      "covermk.bgPhoto": "फोटो",
+      "covermk.photoFind": "फोटो शोधा",
+      "covermk.photoPh": "फोटो शोधा — तुमच्या शीर्षकातील शब्द वापरून पाहा",
+      "covermk.photoNeedAccount": "स्टॉक फोटो अकाउंटसोबत मिळतात — साइन इन करा आणि तुमच्या मुखपृष्ठासाठी फोटो शोधा.",
+      "covermk.photoNotConfigured": "या शेल्फवर स्टॉक फोटो अजून सेट केलेले नाहीत.",
+      "covermk.photoRetry": "स्टॉक फोटोंपर्यंत आत्ता पोहोचता आले नाही — कृपया पुन्हा प्रयत्न करा.",
+      "covermk.photoNone": "एकही फोटो जुळला नाही — कमी किंवा वेगळे शब्द वापरून पाहा.",
+      "covermk.photoFail": "तो फोटो लोड झाला नाही — दुसरा वापरून पाहा.",
+      "covermk.photoBy": "Pexels वरील {name} यांचा फोटो",
+      "covermk.photoByOpenverse": "Openverse द्वारे {name} यांचा फोटो",
+      "covermk.duoScene": "दुरंगी पर्याय सध्या अंगभूत बंदराचे दृश्य दाखवत आहे — स्वतःचे चित्र दुरंगी करण्यासाठी चित्र अपलोड करा किंवा तुमच्या संग्रहातून एखादे चित्र निवडा.",
+      "covermk.photoUse": "फोटो मुखपृष्ठाची पार्श्वभूमी म्हणून लावला",
+      "covermk.posH": "जागा — आडवी",
+      "covermk.posV": "जागा — उभी",
+      "covermk.dragHint": "मुखपृष्ठावरील कोणताही मजकूर-खंड ओढून तुम्हाला हवा तिथे नेमका ठेवा.",
+      "covermk.resetPos": "जागा पूर्वीसारख्या करा"
+    },
+    "ja": {
+      "top.zen": "Zen",
+      "zen.exit": "Zenを終了",
+      "editor.countSection": "このセクションは {n} 語",
+      "editor.countSectionPlural": "このセクションは {n} 語",
+      "editor.countBook": "本全体で {n} 語",
+      "editor.countBookPlural": "本全体で {n} 語",
+      "covermk.layout.free": "フリー",
+      "covermk.bgPhoto": "写真",
+      "covermk.photoFind": "写真を検索",
+      "covermk.photoPh": "写真を検索 — タイトルの言葉で",
+      "covermk.photoNeedAccount": "ストック写真はアカウントで利用できます — サインインして表紙の写真を検索してください。",
+      "covermk.photoNotConfigured": "この棚ではストック写真がまだ設定されていません。",
+      "covermk.photoRetry": "ストック写真に接続できませんでした — もう一度お試しください。",
+      "covermk.photoNone": "写真が見つかりません — 別の言葉で試してください。",
+      "covermk.photoFail": "その写真を読み込めませんでした — 別の写真をお試しください。",
+      "covermk.photoBy": "{name} さんの写真（Pexels）",
+      "covermk.photoByOpenverse": "{name} さんの写真（Openverse）",
+      "covermk.duoScene": "デュオトーンは内蔵の港のシーンを表示しています — 自分の画像をアップロードするか、ライブラリから選んでデュオトーンを適用できます。",
+      "covermk.photoUse": "写真をカバーの背景に設定しました",
+      "covermk.posH": "位置 — 横",
+      "covermk.posV": "位置 — 縦",
+      "covermk.dragHint": "カバー上のテキストブロックをドラッグして、好きな場所に配置できます。",
+      "covermk.resetPos": "位置をリセット"
+    },
+    "zh-Hans": {
+      "top.zen": "Zen",
+      "zen.exit": "退出 Zen",
+      "editor.countSection": "本节 {n} 词",
+      "editor.countSectionPlural": "本节 {n} 词",
+      "editor.countBook": "全书 {n} 词",
+      "editor.countBookPlural": "全书 {n} 词",
+      "covermk.layout.free": "自由",
+      "covermk.bgPhoto": "照片",
+      "covermk.photoFind": "搜索照片",
+      "covermk.photoPh": "搜索照片 — 试试标题里的词",
+      "covermk.photoNeedAccount": "图库照片随账户提供 — 登录后为你的封面搜索照片。",
+      "covermk.photoNotConfigured": "这个书架还没有设置图库照片。",
+      "covermk.photoRetry": "暂时无法连接图库照片 — 请重试。",
+      "covermk.photoNone": "没有匹配的照片 — 换几个词试试。",
+      "covermk.photoFail": "无法加载那张照片 — 请换一张。",
+      "covermk.photoBy": "照片由 {name} 拍摄（Pexels）",
+      "covermk.photoByOpenverse": "照片由 {name} 拍摄（Openverse）",
+      "covermk.duoScene": "双色调正在显示内置的海港场景 — 上传你的图片或从图库中选择一张，即可对自己的图片应用双色调。",
+      "covermk.photoUse": "照片已设为封面背景",
+      "covermk.posH": "位置 — 水平",
+      "covermk.posV": "位置 — 垂直",
+      "covermk.dragHint": "拖动封面上的任意文字块，把它放到你想要的位置。",
+      "covermk.resetPos": "重置位置"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 39,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 40,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 41,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 42,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 43,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 44,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 45,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 46,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 47,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 48,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 49,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 50,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 51,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["top.zen", "zen.exit", "editor.countSection", "editor.countSectionPlural", "editor.countBook", "editor.countBookPlural", "covermk.layout.free", "covermk.bgPhoto", "covermk.photoFind", "covermk.photoPh", "covermk.photoNeedAccount", "covermk.photoNotConfigured", "covermk.photoRetry", "covermk.photoNone", "covermk.photoFail", "covermk.photoBy", "covermk.photoByOpenverse", "covermk.duoScene", "covermk.photoUse", "covermk.posH", "covermk.posV", "covermk.dragHint", "covermk.resetPos"]
+          ],
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

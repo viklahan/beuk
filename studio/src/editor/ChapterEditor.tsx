@@ -14,6 +14,7 @@ import { imageById, pictureSrc } from '../pictures/pictures';
 import type { RescueReport } from './rescueEditor';
 import { rescueNotice } from './rescueNotice';
 import { EditorToolbar } from './EditorToolbar';
+import { FindBar } from '../findreplace/FindBar';
 import { tbLayoutInit } from './toolbarLayout';
 import { EditorMeta } from './EditorMeta';
 import { GenEditor } from './GenEditor';
@@ -23,6 +24,7 @@ import { SectionImages } from '../pictures/SectionImages';
 import { StarterBar } from './StarterBar';
 import { PoemStrip, usePoem } from './PoemMode';
 import { IndentRuler } from './IndentRuler';
+import { useDeskSpacing } from './deskSpacing';
 import { setEditorPoem } from './poem';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { noteWriting } from '../goals/goals';
@@ -78,6 +80,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
      stylesheet does the rest: the paragraph's new lines are already lines here), and the editor is told, so that
      Shift-Enter writes a plain new line and an empty poem shows its starter lines (poem.ts). */
   const poem = usePoem(sectionMap);
+  const spacing = useDeskSpacing();
   const ghost = poem.on ? [t('poem.ghost1'), t('poem.ghost2'), t('poem.ghost3')].join('\n') : '';
   useEffect(() => {
     if (editor) setEditorPoem(editor, { on: poem.on, ghost });
@@ -144,6 +147,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     <>
       {ydoc && sectionMap && <EditorMeta ydoc={ydoc} section={sectionMap} />}
       <EditorToolbar ref={bar} editor={editor} marks={marks} onMark={press} sectionType={sectionType} sectionTexts={sectionTexts} ydoc={ydoc} sectionMap={sectionMap} poem={poem} />
+      {/* BEUK:findreplace — the find bar, above the page (src/findreplace/FindBar.tsx) */}
+      <FindBar editor={editor} ydoc={ydoc} sectionMap={sectionMap} sectionType={sectionType} />
       {ydoc && sectionMap && showArea && <PoemStrip ydoc={ydoc} section={sectionMap} poem={poem} dir={dir} />}
       {ydoc && sectionMap && <SceneBar editor={editor} ydoc={ydoc} sectionId={sectionMap.get('id')} sectionType={sectionType} />}
       <LangBar />
@@ -152,7 +157,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       {ydoc && sectionMap && <GenEditor ydoc={ydoc} section={sectionMap} />}
       {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
-      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      {/* BEUK:deskspacing — the desk's line spacing (this device's view setting, styles/charpalette.css); Standard sets nothing */}
+      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} ref={host} style={showArea ? undefined : { display: 'none' }} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );

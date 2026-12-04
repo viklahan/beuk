@@ -1,0 +1,378 @@
+{
+  "language": "ur",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "مہرین",
+        "transliteration": "Mehreen",
+        "meaning": "bright like sun"
+      },
+      {
+        "display": "زارا",
+        "transliteration": "Zara",
+        "meaning": "radiant bloom"
+      },
+      {
+        "display": "عائشہ",
+        "transliteration": "Aisha",
+        "meaning": "lively"
+      },
+      {
+        "display": "ثنا",
+        "transliteration": "Sana",
+        "meaning": "brilliance"
+      },
+      {
+        "display": "نادیہ",
+        "transliteration": "Nadia",
+        "meaning": "caller"
+      },
+      {
+        "display": "حنا",
+        "transliteration": "Hina",
+        "meaning": "henna blossom"
+      }
+    ],
+    "m": [
+      {
+        "display": "طارق",
+        "transliteration": "Tariq",
+        "meaning": "morning star"
+      },
+      {
+        "display": "کاشف",
+        "transliteration": "Kashif",
+        "meaning": "discoverer"
+      },
+      {
+        "display": "سلمان",
+        "transliteration": "Salman",
+        "meaning": "peaceful"
+      },
+      {
+        "display": "عمران",
+        "transliteration": "Imran",
+        "meaning": "prosperity"
+      },
+      {
+        "display": "فرحان",
+        "transliteration": "Farhan",
+        "meaning": "glad"
+      },
+      {
+        "display": "بلال",
+        "transliteration": "Bilal",
+        "meaning": "refreshing moisture"
+      }
+    ],
+    "n": [
+      {
+        "display": "نور",
+        "transliteration": "Noor",
+        "meaning": "light"
+      },
+      {
+        "display": "کرن",
+        "transliteration": "Kiran",
+        "meaning": "sunbeam"
+      },
+      {
+        "display": "صبا",
+        "transliteration": "Saba",
+        "meaning": "morning breeze"
+      },
+      {
+        "display": "راحت",
+        "transliteration": "Rahat",
+        "meaning": "comfort"
+      },
+      {
+        "display": "وفا",
+        "transliteration": "Wafa",
+        "meaning": "fidelity"
+      },
+      {
+        "display": "امید",
+        "transliteration": "Umeed",
+        "meaning": "hope"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "صدیقی",
+      "transliteration": "Siddiqui",
+      "meaning": "truthful"
+    },
+    {
+      "display": "قریشی",
+      "transliteration": "Qureshi",
+      "meaning": "merchant clan"
+    },
+    {
+      "display": "مرزا",
+      "transliteration": "Mirza",
+      "meaning": "scribe"
+    },
+    {
+      "display": "چوہدری",
+      "transliteration": "Chaudhry",
+      "meaning": "steward"
+    },
+    {
+      "display": "ہاشمی",
+      "transliteration": "Hashmi",
+      "meaning": "generous"
+    },
+    {
+      "display": "انصاری",
+      "transliteration": "Ansari",
+      "meaning": "helper"
+    }
+  ],
+  "places": [
+    {
+      "display": "بندرگاہ فجر",
+      "transliteration": "Bandargah-e Fajr",
+      "meaning": "dawn port"
+    },
+    {
+      "display": "پتھر پل",
+      "transliteration": "Patthar Pul",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "چشمہ صفا",
+      "transliteration": "Chashma-e Safa",
+      "meaning": "clear spring"
+    },
+    {
+      "display": "دھند گھاٹی",
+      "transliteration": "Dhund Ghati",
+      "meaning": "misty valley"
+    },
+    {
+      "display": "سبز نگر",
+      "transliteration": "Sabz Nagar",
+      "meaning": "green town"
+    },
+    {
+      "display": "پرانا گھاٹ",
+      "transliteration": "Purana Ghat",
+      "meaning": "old landing"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "کوئی بندرگاہ اس کشتی کو نہیں بھولتی جس نے وہاں طوفان گزارا ہو۔",
+      "attributedTo": "رشید مرزا، بندرگاہ کی ڈائری"
+    },
+    {
+      "text": "دھند میں روشنی کا مینار اور دستی لالٹین ایک برابر لگتے ہیں۔",
+      "attributedTo": "شاہدہ صدیقی، ساحلی خطوط"
+    },
+    {
+      "text": "محصول کا رجسٹر صندوق کا وزن لکھتا ہے، راز نہیں۔",
+      "attributedTo": "سلیم انصاری، دفتر کی یادداشتیں"
+    },
+    {
+      "text": "دراز میں رکھا خط بھیجے گئے خط سے زیادہ بھاری ہوتا ہے۔",
+      "attributedTo": "فرزانہ ہاشمی، پرانے کاغذات"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "دفتر",
+            "value": "بندرگاہ اور محصول دفتر, {place}"
+          },
+          {
+            "label": "حوالہ نمبر",
+            "value": "{ref}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "مرسل",
+            "value": "{person}"
+          },
+          {
+            "label": "موضوع",
+            "value": "لنگر اندازی کی اجازت اور فہرست"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "دفتر",
+            "value": "محکمہ ڈاک و تار, {place}"
+          },
+          {
+            "label": "حوالہ نمبر",
+            "value": "{ref}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "مرسل",
+            "value": "{person}"
+          },
+          {
+            "label": "موضوع",
+            "value": "سہ ماہی آمدورفت رپورٹ"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "تار گھر",
+            "value": "{place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "مکتوب الیہ",
+            "value": "{person}"
+          },
+          {
+            "label": "تار",
+            "value": "دھند کے باعث جہاز تاخیر سے پہنچے گا اسٹاپ گھاٹ پر انتظار کریں اسٹاپ"
+          },
+          {
+            "label": "حوالہ نمبر",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "تار گھر",
+            "value": "{place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "مکتوب الیہ",
+            "value": "{person}"
+          },
+          {
+            "label": "تار",
+            "value": "کاغذات بحفاظت موصول ہوئے اسٹاپ تصدیق بھیجیں اسٹاپ"
+          },
+          {
+            "label": "حوالہ نمبر",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "بلٹی نمبر",
+            "value": "{ref}"
+          },
+          {
+            "label": "مقام روانگی",
+            "value": "{place}"
+          },
+          {
+            "label": "وصول کنندہ",
+            "value": "{person}"
+          },
+          {
+            "label": "سامان",
+            "value": "دس صندوق پیمائشی آلات اور نقشے"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "بلٹی نمبر",
+            "value": "{ref}"
+          },
+          {
+            "label": "مقام روانگی",
+            "value": "{place}"
+          },
+          {
+            "label": "وصول کنندہ",
+            "value": "{person}"
+          },
+          {
+            "label": "سامان",
+            "value": "چھ گٹھڑیاں بادبانی کپڑا"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "مجاز اتھارٹی",
+            "value": "محصول مہر — {place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "اہلکار",
+            "value": "{person}"
+          },
+          {
+            "label": "حوالہ نمبر",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "مجاز اتھارٹی",
+            "value": "بلدیاتی رجسٹری — {place}"
+          },
+          {
+            "label": "تاریخ",
+            "value": "{date}"
+          },
+          {
+            "label": "اہلکار",
+            "value": "{person}"
+          },
+          {
+            "label": "حوالہ نمبر",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

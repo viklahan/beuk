@@ -1,0 +1,378 @@
+{
+  "language": "ta",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "காவ்யா",
+        "transliteration": "Kavya",
+        "meaning": "poetic grace"
+      },
+      {
+        "display": "நிலா",
+        "transliteration": "Nila",
+        "meaning": "moonlight"
+      },
+      {
+        "display": "மலர்",
+        "transliteration": "Malar",
+        "meaning": "blossom"
+      },
+      {
+        "display": "தமிழ்செல்வி",
+        "transliteration": "Tamilselvi",
+        "meaning": "cherished"
+      },
+      {
+        "display": "அருவி",
+        "transliteration": "Aruvi",
+        "meaning": "waterfall"
+      },
+      {
+        "display": "இனியா",
+        "transliteration": "Iniya",
+        "meaning": "sweet and kind"
+      }
+    ],
+    "m": [
+      {
+        "display": "கதிர்",
+        "transliteration": "Kathir",
+        "meaning": "ray of sun"
+      },
+      {
+        "display": "அருண்",
+        "transliteration": "Arun",
+        "meaning": "dawn"
+      },
+      {
+        "display": "செழியன்",
+        "transliteration": "Chezhiyan",
+        "meaning": "prosperous"
+      },
+      {
+        "display": "மதி",
+        "transliteration": "Mathi",
+        "meaning": "wise moon"
+      },
+      {
+        "display": "இளங்கோ",
+        "transliteration": "Ilango",
+        "meaning": "young noble"
+      },
+      {
+        "display": "வேலன்",
+        "transliteration": "Velan",
+        "meaning": "resolute"
+      }
+    ],
+    "n": [
+      {
+        "display": "முகில்",
+        "transliteration": "Mugil",
+        "meaning": "cloud"
+      },
+      {
+        "display": "தென்றல்",
+        "transliteration": "Thendral",
+        "meaning": "southern breeze"
+      },
+      {
+        "display": "கதிர்",
+        "transliteration": "Kathir",
+        "meaning": "light beam"
+      },
+      {
+        "display": "மதி",
+        "transliteration": "Mathi",
+        "meaning": "intellect"
+      },
+      {
+        "display": "அன்பு",
+        "transliteration": "Anbu",
+        "meaning": "affection"
+      },
+      {
+        "display": "ஒளி",
+        "transliteration": "Oli",
+        "meaning": "radiance"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "சுந்தரம்",
+      "transliteration": "Sundaram",
+      "meaning": "grace"
+    },
+    {
+      "display": "நடராஜன்",
+      "transliteration": "Natarajan",
+      "meaning": "keeper of rhythm"
+    },
+    {
+      "display": "செல்வம்",
+      "transliteration": "Selvam",
+      "meaning": "prosperity"
+    },
+    {
+      "display": "ராமநாதன்",
+      "transliteration": "Ramanathan",
+      "meaning": "steward"
+    },
+    {
+      "display": "கார்த்திகேயன்",
+      "transliteration": "Karthikeyan",
+      "meaning": "radiant"
+    },
+    {
+      "display": "வேலுசாமி",
+      "transliteration": "Velusamy",
+      "meaning": "guardian"
+    }
+  ],
+  "places": [
+    {
+      "display": "வெள்ளைத்துறை",
+      "transliteration": "Vellaithurai",
+      "meaning": "white harbor"
+    },
+    {
+      "display": "பனிமலை",
+      "transliteration": "Panimalai",
+      "meaning": "misty hill"
+    },
+    {
+      "display": "கல்பாலம்",
+      "transliteration": "Kalpalam",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "நீலஏரி",
+      "transliteration": "Neelaeri",
+      "meaning": "blue lake"
+    },
+    {
+      "display": "பழைய துறைமுகம்",
+      "transliteration": "Pazhaiya Thuraimugam",
+      "meaning": "old port"
+    },
+    {
+      "display": "மணல்கரை",
+      "transliteration": "Manalkarai",
+      "meaning": "sandy shore"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "புயலில் ஒதுங்கிய படகை எந்தத் துறைமுகமும் மறப்பதில்லை.",
+      "attributedTo": "சொக்கலிங்கம் செல்வம், துறைமுகக் குறிப்பு"
+    },
+    {
+      "text": "பனியில் கலங்கரை விளக்கமும் கைவிளக்கும் சமமாகத் தோன்றும்.",
+      "attributedTo": "மீனாட்சி சுந்தரம், கடிதங்கள்"
+    },
+    {
+      "text": "சுங்கப் பதிவேடு பெட்டியின் எடையை எழுதும், அதன் கதையை அல்ல.",
+      "attributedTo": "வடிவேல் நடராஜன், ஆவணங்கள்"
+    },
+    {
+      "text": "அனுப்பாத கடிதம் அனுப்பிய கடிதத்தை விடக் கனமானது.",
+      "attributedTo": "கற்பகம் ராமநாதன், நாட்குறிப்பு"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "அலுவலகம்",
+            "value": "துறைமுக மற்றும் சுங்க அலுவலகம், {place}"
+          },
+          {
+            "label": "குறிப்பு எண்",
+            "value": "{ref}"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          },
+          {
+            "label": "அனுப்புநர்",
+            "value": "{person}"
+          },
+          {
+            "label": "பொருள்",
+            "value": "கப்பல் நிறுத்த அனுமதி மற்றும் சரக்குப் பட்டியல்"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "அலுவலகம்",
+            "value": "அஞ்சல் மற்றும் தந்தி துறை, {place}"
+          },
+          {
+            "label": "குறிப்பு எண்",
+            "value": "{ref}"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          },
+          {
+            "label": "அனுப்புநர்",
+            "value": "{person}"
+          },
+          {
+            "label": "பொருள்",
+            "value": "காலாண்டு போக்குவரத்து அறிக்கை"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "தந்தி நிலையம்",
+            "value": "{place}"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          },
+          {
+            "label": "பெறுநர்",
+            "value": "{person}"
+          },
+          {
+            "label": "செய்தி",
+            "value": "பனியால் கப்பல் தாமதம் நிறுத்து துறையில் காத்திருக்கவும் நிறுத்து"
+          },
+          {
+            "label": "குறிப்பு எண்",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "தந்தி நிலையம்",
+            "value": "{place}"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          },
+          {
+            "label": "பெறுநர்",
+            "value": "{person}"
+          },
+          {
+            "label": "செய்தி",
+            "value": "ஆவணங்கள் பாதுகாப்பாகக் கிடைத்தன நிறுத்து உறுதிப்படுத்தவும் நிறுத்து"
+          },
+          {
+            "label": "குறிப்பு எண்",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "சரக்கு ரசீது",
+            "value": "{ref}"
+          },
+          {
+            "label": "புறப்படும் இடம்",
+            "value": "{place}"
+          },
+          {
+            "label": "பெறுநர்",
+            "value": "{person}"
+          },
+          {
+            "label": "சரக்கு",
+            "value": "பத்து பெட்டிகள் அளவீட்டுக் கருவிகள் மற்றும் வரைபடங்கள்"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "சரக்கு ரசீது",
+            "value": "{ref}"
+          },
+          {
+            "label": "புறப்படும் இடம்",
+            "value": "{place}"
+          },
+          {
+            "label": "பெறுநர்",
+            "value": "{person}"
+          },
+          {
+            "label": "சரக்கு",
+            "value": "ஆறு கட்டுகள் பாய்மரத் துணி"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "அதிகாரம்",
+            "value": "சுங்க முத்திரை — {place}"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          },
+          {
+            "label": "எழுத்தர்",
+            "value": "{person}"
+          },
+          {
+            "label": "குறிப்பு எண்",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "அதிகாரம்",
+            "value": "நகராட்சி ஆவணக் காப்பகம் — {place}"
+          },
+          {
+            "label": "தேதி",
+            "value": "{date}"
+          },
+          {
+            "label": "எழுத்தர்",
+            "value": "{person}"
+          },
+          {
+            "label": "குறிப்பு எண்",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

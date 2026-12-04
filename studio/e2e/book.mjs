@@ -40,6 +40,10 @@
       with an older-build tab answering on the book's channel shows the busy notice, and Try again opens the book once
       that tab is gone; two tabs change the title and the print trim at once, and each adds a note, and both tabs
       export all four; the opening time (open-time.mjs) printed.
+   themes (E2E_ONLY=themes, e2e/themes.mjs): every theme in the Style tab's gallery applied by its card, the sample
+      measured on every surface (the preview, the book viewer's e-reader and print pages, the print PDF, the generic and
+      KDP EPUBs, an Arabic copy, 390 px) against the layout invariants: the plate on its own page, the opening, the drop
+      cap float, the lead-in, scene breaks, the Part page, nothing clipped, no sideways scroll, right to left, margin notes.
    CSP: zero securitypolicyviolation events and no page errors throughout.
    Across both pages (E2E_ONLY=across, acrossChecks): the Fit choice in the chapter settings, the print preview's two
    halves meeting at the gutter (measured by pixel, bleed off and on, left to right and right to left), the EPUB's
@@ -58,6 +62,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { ONE, startServer } from './serve.mjs';
 import { covenantDumas } from './covenant-fixture.mjs';
 import { dumasOf, openTime, openTimeLine } from './open-time.mjs';
+import { themesAudit } from './themes.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(STUDIO, '..');
@@ -1010,6 +1015,9 @@ async function screenshots(origin) {
           const d = await pixelDiff(diffPage, await la.screenshot(), await lb.screenshot());
           const msg = `screenshots ${tag}: ${sel} differs in ${(d.ratio * 100).toFixed(2)}% of pixels [${d.size}]`;
           if (sel2) note(msg.replace(sel, `${sel} (1.0) vs ${sel2} (2.0)`) + ' (the editor surface: reported, not gated)');
+          // 2.0's tab row has a fourth tab, the Workshop, that 1.0 never had (V 2026-11-20: 2.0 is the base, no visual
+          // back-compat); the row cannot match 1.0's, so it is reported, not gated
+          else if (sel === '.center-tabs') note(msg + ' (2.0 has the Workshop tab, 1.0 has not: reported, not gated)');
           else check(d.ratio <= PIXEL_TOLERANCE, msg + ` (max ${PIXEL_TOLERANCE * 100}%)`);
         }
         await harvestCsp(one);
@@ -1944,6 +1952,16 @@ async function openInNext(page, file) {
   if (await page.$('#btnOpenBackup')) return openBackup(page, file);
   const title = JSON.parse(readFileSync(file, 'utf8')).book.meta.title;
   await dropBackup(page, file);
+  // The confirm pressed is not the book open: the studio reads the backup into the device after it and says "Backup
+  // opened — “<title>”" once the book is on the desk. The title alone cannot tell: two books with one title
+  // (real/lantern-coast-book-one, then real/lantern-coast-print) passed titleIs at once, and Insights opened on the
+  // book still on the desk (insights' red on CI: 7,138 words against 24,825). So wait for this drop's toast, a toast
+  // that came after the drop and names the book: every interface language's string carries the title.
+  await page.waitForFunction(
+    (t) => [...document.querySelectorAll('#toasts .toast:not([data-e2e-earlier])')].some((x) => (x.textContent || '').includes(t)),
+    title,
+    { timeout: 60_000 },
+  );
   await titleIs(page, title);
 }
 
@@ -11999,6 +12017,8 @@ try {
   if (run('coverpan')) await coverpanChecks(srv.origin);
   if (run('latency')) lat = await latency(srv.origin);
   if (run('screenshots')) await screenshots(srv.origin);
+  // every Typography Studio theme over the layout invariants (e2e/themes.mjs; the matrix and screenshots in OUT/themes)
+  if (run('themes')) await themesAudit({ browser, origin: srv.origin, out: path.join(OUT, 'themes'), check, note, quick: true });
 } catch (e) {
   check(false, `the run threw: ${e && e.stack ? e.stack : e}`);
 } finally {

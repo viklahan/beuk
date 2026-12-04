@@ -1,0 +1,378 @@
+{
+  "language": "fi",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Aino",
+        "transliteration": null,
+        "meaning": "ainoa laatuaan"
+      },
+      {
+        "display": "Ilona",
+        "transliteration": null,
+        "meaning": "ilon tuoja"
+      },
+      {
+        "display": "Kerttu",
+        "transliteration": null,
+        "meaning": "keihään vahvuus"
+      },
+      {
+        "display": "Linnea",
+        "transliteration": null,
+        "meaning": "vanamokukka"
+      },
+      {
+        "display": "Saima",
+        "transliteration": null,
+        "meaning": "järven tyyni"
+      },
+      {
+        "display": "Tuuli",
+        "transliteration": null,
+        "meaning": "kevyt tuuli"
+      }
+    ],
+    "m": [
+      {
+        "display": "Väinö",
+        "transliteration": null,
+        "meaning": "leveä virta"
+      },
+      {
+        "display": "Eero",
+        "transliteration": null,
+        "meaning": "ikuisesti luja"
+      },
+      {
+        "display": "Mikko",
+        "transliteration": null,
+        "meaning": "uskollinen"
+      },
+      {
+        "display": "Tapio",
+        "transliteration": null,
+        "meaning": "metsän suojelija"
+      },
+      {
+        "display": "Ilmari",
+        "transliteration": null,
+        "meaning": "ilman seppä"
+      },
+      {
+        "display": "Onni",
+        "transliteration": null,
+        "meaning": "onni ja rauha"
+      }
+    ],
+    "n": [
+      {
+        "display": "Kaino",
+        "transliteration": null,
+        "meaning": "hiljainen ja lempeä"
+      },
+      {
+        "display": "Viena",
+        "transliteration": null,
+        "meaning": "tyyni vesi"
+      },
+      {
+        "display": "Lumi",
+        "transliteration": null,
+        "meaning": "puhdas lumi"
+      },
+      {
+        "display": "Säde",
+        "transliteration": null,
+        "meaning": "valonsäde"
+      },
+      {
+        "display": "Aamu",
+        "transliteration": null,
+        "meaning": "aamunkoitto"
+      },
+      {
+        "display": "Kivi",
+        "transliteration": null,
+        "meaning": "luja kivi"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Korhonen",
+      "transliteration": null,
+      "meaning": "vanha suku"
+    },
+    {
+      "display": "Laine",
+      "transliteration": null,
+      "meaning": "meren aalto"
+    },
+    {
+      "display": "Mäkinen",
+      "transliteration": null,
+      "meaning": "mäen asukas"
+    },
+    {
+      "display": "Nieminen",
+      "transliteration": null,
+      "meaning": "niemen kärki"
+    },
+    {
+      "display": "Rantanen",
+      "transliteration": null,
+      "meaning": "rannan kulkija"
+    },
+    {
+      "display": "Salonen",
+      "transliteration": null,
+      "meaning": "syvän metsän"
+    }
+  ],
+  "places": [
+    {
+      "display": "Kalliosalmi",
+      "transliteration": null,
+      "meaning": "kallioinen salmi"
+    },
+    {
+      "display": "Koivulahti",
+      "transliteration": null,
+      "meaning": "koivujen lahti"
+    },
+    {
+      "display": "Kylmäjärvi",
+      "transliteration": null,
+      "meaning": "kirkas kylmä järvi"
+    },
+    {
+      "display": "Mäntyniemi",
+      "transliteration": null,
+      "meaning": "mäntyinen niemi"
+    },
+    {
+      "display": "Siltakoski",
+      "transliteration": null,
+      "meaning": "koski sillan alla"
+    },
+    {
+      "display": "Valokangas",
+      "transliteration": null,
+      "meaning": "valoisa kangas"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Jää muistaa rannan muodon vielä kauan kevään jälkeen.",
+      "attributedTo": "Oskari Laine, Satamapäiväkirja"
+    },
+    {
+      "text": "Hiljainen arkisto kuulee jokaisen kiireisen askeleen.",
+      "attributedTo": "Lempi Mäkinen, Kirjeitä Koivulahdesta"
+    },
+    {
+      "text": "Sumu järvellä muuttaa tutun saaren vieraaksi.",
+      "attributedTo": "Toivo Rantanen, Luotsin muistiinpanot"
+    },
+    {
+      "text": "Paperille kirjoitettu lupaus painaa enemmän kuin sanottu.",
+      "attributedTo": "Hilja Nieminen, Kunnankirjat"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Virasto",
+            "value": "Satamakonttori, {place}"
+          },
+          {
+            "label": "Diaarinumero",
+            "value": "{ref}"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          },
+          {
+            "label": "Lähettäjä",
+            "value": "{person}"
+          },
+          {
+            "label": "Asia",
+            "value": "Laituripaikka ja lastiluettelo"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Virasto",
+            "value": "Rautatiehallitus, {place}"
+          },
+          {
+            "label": "Diaarinumero",
+            "value": "{ref}"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          },
+          {
+            "label": "Lähettäjä",
+            "value": "{person}"
+          },
+          {
+            "label": "Asia",
+            "value": "Neljännesvuosikatsaus"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Lennätinasema",
+            "value": "{place}"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          },
+          {
+            "label": "Vastaanottaja",
+            "value": "{person}"
+          },
+          {
+            "label": "Sähke",
+            "value": "LAIVA MYÖHÄSSÄ SUMUN TAKIA STOP ODOTA LAITURILLA STOP"
+          },
+          {
+            "label": "Diaarinumero",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Lennätinasema",
+            "value": "{place}"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          },
+          {
+            "label": "Vastaanottaja",
+            "value": "{person}"
+          },
+          {
+            "label": "Sähke",
+            "value": "ASIAKIRJAT SAAPUIVAT EHJINÄ STOP VAHVISTA LÄHTÖ STOP"
+          },
+          {
+            "label": "Diaarinumero",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Rahtikirja nro",
+            "value": "{ref}"
+          },
+          {
+            "label": "Lähtöpaikka",
+            "value": "{place}"
+          },
+          {
+            "label": "Vastaanottaja",
+            "value": "{person}"
+          },
+          {
+            "label": "Rahti",
+            "value": "Kymmenen laatikkoa mittauskojeita ja karttoja"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Rahtikirja nro",
+            "value": "{ref}"
+          },
+          {
+            "label": "Lähtöpaikka",
+            "value": "{place}"
+          },
+          {
+            "label": "Vastaanottaja",
+            "value": "{person}"
+          },
+          {
+            "label": "Rahti",
+            "value": "Kuusi tynnyriä lamppuöljyä"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Viranomainen",
+            "value": "Tullikamari — {place}"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          },
+          {
+            "label": "Virkailija",
+            "value": "{person}"
+          },
+          {
+            "label": "Diaarinumero",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Viranomainen",
+            "value": "Kaupunginkanslia — {place}"
+          },
+          {
+            "label": "Päiväys",
+            "value": "{date}"
+          },
+          {
+            "label": "Virkailija",
+            "value": "{person}"
+          },
+          {
+            "label": "Diaarinumero",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

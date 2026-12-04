@@ -1,0 +1,77 @@
+{
+  "feature": "plurals-insights",
+  "plurals": {
+    "pl": {
+      "insights.gChaptersMore": {
+        "many": "i {n} sekcji więcej"
+      },
+      "insights.nSentences": {
+        "many": "{n} zdań"
+      }
+    },
+    "ru": {
+      "insights.gChaptersMore": {
+        "few": "и ещё {n} раздела"
+      },
+      "insights.nSentences": {
+        "few": "{n} фразы"
+      }
+    },
+    "ar": {
+      "insights.gChaptersMore": {
+        "few": "و{n} أقسام أخرى",
+        "two": "وقسمان آخران"
+      },
+      "insights.nSentences": {
+        "few": "{n} جمل",
+        "two": "جملتان"
+      }
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 397,
+        "kind": "plural",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [["insights.gChaptersMore"], ["insights.nSentences"]],
+          "child": {
+            "insights.gChaptersMore": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "},
+            "insights.nSentences": {"inline": true, "lines": [["many"]], "keyRaw": {"many": "many"}, "tail": " "}
+          },
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 398,
+        "kind": "plural",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [["insights.gChaptersMore"], ["insights.nSentences"]],
+          "child": {
+            "insights.gChaptersMore": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "},
+            "insights.nSentences": {"inline": true, "lines": [["few"]], "keyRaw": {"few": "few"}, "tail": " "}
+          },
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 399,
+        "kind": "plural",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [["insights.gChaptersMore"], ["insights.nSentences"]],
+          "child": {
+            "insights.gChaptersMore": {"inline": true, "lines": [["few", "two"]], "keyRaw": {"few": "few", "two": "two"}, "tail": " "},
+            "insights.nSentences": {"inline": true, "lines": [["few", "two"]], "keyRaw": {"few": "few", "two": "two"}, "tail": " "}
+          },
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

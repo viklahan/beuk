@@ -71,9 +71,10 @@ test('schema: history accepts both a full doc entry and a chopDoc entry with {re
   assert.ok(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 3)));
 });
 
-test('schema: TOP_LEVEL_KEYS has 38 entries and includes formatVersion', () => {
-  assert.equal(TOP_LEVEL_KEYS.length, 38);
-  assert.equal(new Set(TOP_LEVEL_KEYS).size, 38);
+test('schema: TOP_LEVEL_KEYS has 39 entries and includes formatVersion', () => {
+  // 38 + generated (the Workshop's accepted items, new in 2.0)
+  assert.equal(TOP_LEVEL_KEYS.length, 39);
+  assert.equal(new Set(TOP_LEVEL_KEYS).size, 39);
   assert.ok(TOP_LEVEL_KEYS.includes('formatVersion'));
   assert.equal(LIMITS.seriesMax, 120);
   assert.equal(LIMITS.researchFileMax, 25 * 1024 * 1024);

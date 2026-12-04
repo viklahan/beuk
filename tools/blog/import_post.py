@@ -1,0 +1,577 @@
+#!/usr/bin/env python3
+"""Beuk Blog: bring a post, as it was written, into content/blog/en/ as Beuk serves it.
+
+A post arrives as a self-contained page (a folder with one .html, its own masthead, footer, logo,
+stamp and Google Fonts, a tb* picture and a fact-check.md). This writes
+
+  content/blog/en/<YYYY-MM-DD>-<slug>/post.html      front matter + the article as a clean fragment
+  content/blog/en/<YYYY-MM-DD>-<slug>/thumb.jpg      the tb* picture, at most 1600 px on its long side
+  content/blog/en/<YYYY-MM-DD>-<slug>/thumb-640.jpg  the same, 640 px wide, for the blog's index
+  content/blog/en/<YYYY-MM-DD>-<slug>/pic-<n>.jpg    an inline picture, where the post has them (below),
+  content/blog/en/<YYYY-MM-DD>-<slug>/pic-<n>-640.jpg  at most 1600 px, and 640 px wide
+
+INLINE PICTURES (V, 2026-12-03). A folder may hold pictures for inside the article: inline*.jpeg (or .jpg,
+.png, .webp), and a pictures.txt saying where each goes, one line each:
+
+  inline1bestllm.jpeg | Why “best” keeps moving
+
+the picture's file, a bar, then the heading of the section it belongs to (straight or curly quotes alike).
+The picture goes after that section's first paragraph, as <figure class="pic">, numbered pic-1, pic-2, ...
+in reading order. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
+An inline* picture without a line, a line naming no file or no heading, two pictures in one section, or
+a section with no paragraph stops the run. A pic-* file an earlier run wrote and this one does not is
+removed.
+
+  python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en] [--date-from-page]
+
+The folder's date and the page's dateline must agree, or the run stops. --date-from-page serves a post
+whose folder says otherwise on the page's date, and says so for each one (V, 2026-12-03: four posts whose
+folders were renamed after the pages were dated; the pages' dates were chosen).
+
+WORD FOR WORD. The title, standfirst, meta line, article, "How this was made" line and sources come
+across unchanged and in order: the run compares the words of what it read with the words of what it
+wrote and stops on any difference. Only markup changes:
+  - the post's own masthead, footer, watermark, logo and stamp pictures and fonts are dropped (the
+    site's shell, faces and stamp take their place);
+  - the markup variants the posts have been written in become one set (BLOCK_CLASSES, SOURCE_SPANS);
+    in the "sheet" posts (<article class="sheet">, the article in its div.essay) the ornaments become
+    section breaks, the pull quote the blog's own; the stamp's picture stays behind (the blog shows its
+    own) and its caption goes to the front matter as stampCaption, shown under the blog's stamp;
+  - a link to another post's claude.ai artifact becomes that post's /blog address, mapped from the
+    artifact address each post's fact-check.md records (its first lines); an artifact link without a
+    record stops the run, as does any claude.ai link;
+  - source anchors become s1, s2, ... and links lose target and rel.
+An element, class or link the lists below do not know stops the run, by name: a new kind of thing in a
+post is a decision, never something to drop quietly. fact-check.md is never copied: it is the
+writer's private record, and this repository is public.
+"""
+import argparse
+import datetime
+import html
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+OPTIONAL_END = {"p", "li"}  # elements whose end tag HTML lets a writer leave out
+
+# ---------------------------------------------------------------- a small, strict tree
+
+class Node:
+    def __init__(self, tag, attrs, parent):
+        self.tag, self.attrs, self.parent, self.children = tag, dict(attrs), parent, []
+
+    def classes(self):
+        return set((self.attrs.get("class") or "").split())
+
+
+class Builder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root", [], None)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        if tag in OPTIONAL_END and self.cur.tag == tag:  # <p>a<p>b: the first p ends
+            self.cur = self.cur.parent
+        n = Node(tag, attrs, self.cur)
+        self.cur.children.append(n)
+        if tag not in VOID:
+            self.cur = n
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.children.append(Node(tag, attrs, self.cur))
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        n = self.cur
+        while n is not self.root and n.tag != tag:
+            if n.tag not in OPTIONAL_END:
+                raise ValueError(f"</{tag}> closes <{n.tag}>: the page's markup is broken here")
+            n = n.parent
+        if n is self.root:
+            raise ValueError(f"stray </{tag}>")
+        self.cur = n.parent
+
+    def handle_data(self, data):
+        self.cur.children.append(data)
+
+
+def parse(source):
+    b = Builder()
+    b.feed(source)
+    b.close()
+    return b.root
+
+
+def walk(node):
+    for c in node.children:
+        if isinstance(c, Node):
+            yield c
+            yield from walk(c)
+
+
+def find(root, pred):
+    return next((n for n in walk(root) if pred(n)), None)
+
+
+def text(node, blocks=False):
+    """The words in a node. blocks=True counts a block's edges as spaces, as a reader sees them."""
+    if isinstance(node, str):
+        return node
+    if node.tag in ("style", "script"):
+        return ""
+    inner = "".join(text(c, blocks) for c in node.children)
+    return f" {inner} " if blocks and node.tag in BLOCK else inner
+
+
+def words(s):
+    return s.replace("·", " · ").split()
+
+
+# ---------------------------------------------------------------- what a post may hold
+
+# block and inline elements the blog serves, and the classes each may carry after mapping
+ALLOWED = {
+    "p": {"lede", "label"}, "h2": set(), "h3": set(), "hr": set(), "ul": {"check"}, "ol": {"check"}, "li": set(),
+    "blockquote": {"excerpt"}, "cite": set(), "aside": {"pull"}, "div": {"example", "tablewrap"},
+    "table": set(), "caption": set(), "thead": set(), "tbody": set(), "tr": set(), "th": set(), "td": set(),
+    "a": set(), "b": set(), "strong": set(), "i": set(), "em": set(), "code": set(), "small": set(),
+    "sup": set(), "sub": set(), "br": set(), "span": {"src-title", "src-pub", "src-note"},
+    "section": {"sources"},
+}
+# a class as written -> the class served (None: the class is dropped, the element kept)
+BLOCK_CLASSES = {
+    ("p", "dropcap"): "lede", ("p", "lede"): "lede", ("p", "label"): "label",
+    ("ul", "check"): "check", ("ol", "check"): "check",
+    ("div", "example"): "example", ("div", "tablewrap"): "tablewrap",
+    ("blockquote", "excerpt"): "excerpt", ("aside", "pull"): "pull",
+    ("sup", "ref"): None,
+    # the "sheet" posts (article.sheet > div.essay): lead + first is the opening paragraph with its drop
+    # capital; plain is a bulleted list (the page draws its bullets as diamonds); tbl wraps a table
+    ("p", "lead"): "lede", ("p", "first"): "lede", ("ul", "plain"): None, ("div", "tbl"): "tablewrap",
+}
+SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note"}
+KEEP_ATTRS = {"a": {"href"}, "th": {"scope", "colspan", "rowspan"}, "td": {"colspan", "rowspan"}}
+# data-label: a table cell's column name, repeated for the page's own narrow-screen layout (the words are the header's)
+QUIET_ATTRS = {"target", "rel", "id", "aria-labelledby", "aria-label", "aria-hidden", "title", "data-label"}
+
+
+class Out:
+    def __init__(self, tag, attrs=None, children=None):
+        self.tag, self.attrs, self.children = tag, attrs or {}, children or []
+
+
+class Importer:
+    def __init__(self, slug, artifact_slugs):
+        self.slug, self.artifact_slugs = slug, artifact_slugs
+        self.dropped = {}
+        self.links_mapped = []
+
+    def note(self, what):
+        self.dropped[what] = self.dropped.get(what, 0) + 1
+
+    def href(self, h):
+        m = re.fullmatch(r"#(?:s|src-)(\d+)", h)
+        if m:
+            return f"#s{m.group(1)}"
+        m = re.fullmatch(r"https://claude\.ai/artifact/([A-Za-z0-9]+)/?", h)
+        if m:
+            slug = self.artifact_slugs.get(m.group(1))
+            if not slug:
+                raise ValueError(f"a link to claude.ai artifact {m.group(1)} that no post's fact-check.md names")
+            self.links_mapped.append((h, f"/blog/{slug}"))
+            return f"/blog/{slug}"
+        if "claude.ai" in h:
+            raise ValueError(f"a claude.ai link the blog cannot serve: {h}")
+        if h.startswith("#"):
+            raise ValueError(f"an in-page link to {h}, which is not a source")
+        return h
+
+    def convert(self, node, in_sources=False, checklist=False):
+        """The served form of one written node: a list of Out/str."""
+        if isinstance(node, str):
+            return [node]
+        tag, cls = node.tag, node.classes()
+        if tag in ("style", "script", "img"):
+            self.note(f"<{tag}>")
+            return []
+        if tag == "section" and not in_sources:
+            if cls - {"checklist"}:
+                raise ValueError(f"<section class=\"{' '.join(sorted(cls))}\"> in the article")
+            return self.kids(node, in_sources, checklist="checklist" in cls)
+        if tag == "div" and cls & {"brk", "orn"}:  # a section break; orn: the sheet posts' ornament
+            if text(node).strip():
+                raise ValueError("a section break with words in it")
+            self.note(f"div.{'brk' if 'brk' in cls else 'orn'} -> <hr>")
+            return [Out("hr")]
+        if tag == "div" and "tbl" in cls and node.parent is not None and node.parent.tag == "div" and "tbl" in node.parent.classes():
+            self.note("div.tbl inside div.tbl")  # one table wrapped twice: one wrapper is served
+            return self.kids(node, in_sources)
+        if tag == "p" and "pull" in cls:  # the sheet posts' pull quote: the blog's own <aside class="pull">
+            if cls - {"pull"} or set(node.attrs) - {"class"}:
+                raise ValueError(f"<p class=\"{' '.join(sorted(cls))}\"> with more than a pull quote's class")
+            return [Out("aside", {"class": "pull"}, [Out("p", {}, self.kids(node, in_sources))])]
+        if tag == "span" and in_sources:
+            if not cls:
+                return self.kids(node, in_sources)
+            if len(cls) != 1 or next(iter(cls)) not in SOURCE_SPANS:
+                raise ValueError(f"<span class=\"{' '.join(sorted(cls))}\"> in the sources")
+            return [Out("span", {"class": SOURCE_SPANS[next(iter(cls))]}, self.kids(node, in_sources))]
+        if tag == "span" and node.parent is not None and node.parent.tag == "aside" and "pull" in node.parent.classes():
+            return [Out("cite", {}, self.kids(node, in_sources))]  # the pull quote's attribution
+        if tag == "span" and not cls:
+            return self.kids(node, in_sources)
+        if tag not in ALLOWED:
+            raise ValueError(f"<{tag}{' class=' + repr(' '.join(sorted(cls))) if cls else ''}> is not something the blog serves yet")
+        served = set()
+        for c in cls:
+            if (tag, c) not in BLOCK_CLASSES:
+                raise ValueError(f"<{tag} class=\"{c}\"> is not something the blog serves yet")
+            if BLOCK_CLASSES[(tag, c)]:
+                served.add(BLOCK_CLASSES[(tag, c)])
+        if checklist and tag in ("ul", "ol"):
+            served.add("check")
+        attrs = {}
+        for k, v in node.attrs.items():
+            if k == "class":
+                continue
+            if k in KEEP_ATTRS.get(tag, set()):
+                attrs[k] = self.href(v) if k == "href" else v
+            elif k in QUIET_ATTRS:
+                self.note(f"{tag}[{k}]")
+            else:
+                raise ValueError(f"<{tag} {k}=…> is not something the blog serves yet")
+        if served:
+            attrs = {"class": " ".join(sorted(served)), **attrs}
+        return [Out(tag, attrs, self.kids(node, in_sources))]
+
+    def kids(self, node, in_sources=False, checklist=False):
+        out = []
+        for c in node.children:
+            out.extend(self.convert(c, in_sources, checklist))
+        return out
+
+
+# ---------------------------------------------------------------- writing it out
+
+BLOCK = {"p", "h2", "h3", "hr", "ul", "ol", "li", "blockquote", "aside", "div", "table", "caption",
+         "thead", "tbody", "tr", "section"}
+ROWS = {"ul", "ol", "table", "thead", "tbody", "section", "div", "aside", "blockquote"}
+
+
+def esc_text(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace(" ", "&nbsp;")
+
+
+def serialize(n):
+    if isinstance(n, str):
+        return esc_text(n)
+    attrs = "".join(f' {k}="{html.escape(v, quote=True)}"' for k, v in n.attrs.items())
+    if n.tag in VOID:
+        return f"<{n.tag}{attrs} />"
+    inner = [serialize(c) for c in n.children]
+    if n.tag in ROWS and any(isinstance(c, Out) and c.tag in BLOCK for c in n.children):
+        body = "\n".join(s for s, c in zip(inner, n.children) if not (isinstance(c, str) and not c.strip()))
+        return f"<{n.tag}{attrs}>\n{body}\n</{n.tag}>"
+    return f"<{n.tag}{attrs}>{''.join(inner)}</{n.tag}>"
+
+
+def out_text(n):
+    if isinstance(n, str):
+        return n
+    inner = "".join(out_text(c) for c in n.children)
+    return f" {inner} " if n.tag in BLOCK else inner
+
+
+def one_line(s):
+    return " ".join(s.split())
+
+
+MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
+                                      "September", "October", "November", "December"], 1)}
+
+
+def long_date(d):
+    return f"{d.day} {[k for k, v in MONTHS.items() if v == d.month][0]} {d.year}"
+
+
+def meta_line(category, d, minutes):
+    return f"The Beuk Blog · {category} · {long_date(d)} · {minutes} min read"
+
+
+# ---------------------------------------------------------------- one post
+
+def artifact_map(root):
+    """claude.ai artifact id -> blog slug, from each post folder's fact-check.md: a record that names
+    exactly one artifact names the post's own (several would be ambiguous, and are not mapped)."""
+    out = {}
+    for d in sorted(p for p in root.iterdir() if p.is_dir()):
+        fc = d / "fact-check.md"
+        m = re.match(r"\d{4}-\d{2}-\d{2}-(.+)$", d.name)
+        if not fc.exists() or not m:
+            continue
+        found = re.findall(r"claude\.ai/artifact/([A-Za-z0-9]+)", fc.read_text(encoding="utf-8"))
+        if len(set(found)) == 1:
+            out[found[0]] = m.group(1)
+    return out
+
+
+def import_post(folder, out_root, artifact_slugs, date_from_page=False):
+    m = re.match(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$", folder.name)
+    if not m:
+        raise ValueError(f"{folder.name}: a post folder is named YYYY-MM-DD-slug, in lower case")
+    folder_date, slug = datetime.date.fromisoformat(m.group(1)), m.group(2)
+    pages = sorted(folder.glob("*.html"))
+    if len(pages) != 1:
+        raise ValueError(f"{folder.name}: expected one .html, found {len(pages)}")
+    root = parse(pages[0].read_text(encoding="utf-8"))
+    imp = Importer(slug, artifact_slugs)
+
+    h1 = find(root, lambda n: n.tag == "h1")
+    stand = find(root, lambda n: n.classes() & {"standfirst", "stand"})
+    meta = find(root, lambda n: "meta" in n.classes() and n.tag in ("p", "div"))
+    article = find(root, lambda n: n.tag == "article")
+    # "How this was made": its own <p class="made">, or, in posts without one, the stamp's only line.
+    # Where a post has both, the stamp's line is its caption ("Bound and checked at Beuk Studio Press.");
+    # the sheet posts caption their stamp in a figcaption. The caption is served under the blog's stamp
+    # (V, 2026-12-03).
+    own_made = find(root, lambda n: n.tag == "p" and "made" in n.classes())
+    seal_line = find(root, lambda n: n.tag == "p" and n.parent is not None and "seal" in n.parent.classes())
+    made = own_made or seal_line
+    caption = (seal_line if own_made is not None else None) or \
+        find(root, lambda n: n.tag == "figcaption" and n.parent is not None and "stamp" in n.parent.classes())
+    if caption is not None and any(isinstance(c, Node) for c in caption.children):
+        raise ValueError(f"{folder.name}: the stamp's caption holds markup; the blog keeps it as plain text")
+    sources = find(root, lambda n: "sources" in n.classes())
+    for what, n in (("h1", h1), ("standfirst", stand), ("meta line", meta), ("article", article),
+                    ("'How this was made' line", made), ("sources", sources)):
+        if n is None:
+            raise ValueError(f"{folder.name}: no {what}")
+    for n in (h1, stand):
+        if any(isinstance(c, Node) for c in n.children):
+            raise ValueError(f"{folder.name}: <{n.tag}> holds markup; the blog keeps the title and standfirst as plain text")
+
+    title, standfirst, made_text = one_line(text(h1)), one_line(text(stand)), one_line(text(made))
+    caption_text = one_line(text(caption)) if caption is not None else ""
+    parts = [one_line(p) for p in text(meta).replace("·", "\n·\n").split("\n·\n")]
+    if len(parts) != 4 or parts[0] != "The Beuk Blog":
+        raise ValueError(f"{folder.name}: the meta line reads {text(meta)!r}, not 'The Beuk Blog · category · date · N min read'")
+    category = parts[1]
+    dm = re.fullmatch(r"(\d{1,2}) ([A-Z][a-z]+) (\d{4})", parts[2])
+    rm = re.fullmatch(r"(\d+) min read", parts[3])
+    if not dm or dm.group(2) not in MONTHS or not rm:
+        raise ValueError(f"{folder.name}: cannot read the date or the reading time in {text(meta)!r}")
+    date = datetime.date(int(dm.group(3)), MONTHS[dm.group(2)], int(dm.group(1)))
+    redated = None
+    if date != folder_date:
+        if not date_from_page:
+            raise ValueError(f"{folder.name}: the page is dated {date}, the folder {folder_date}"
+                             " (--date-from-page serves it on the page's date)")
+        redated = (folder_date, date)  # the writer's dateline decides; the folder's name is only where it was found
+    kicker = find(root, lambda n: n.classes() & {"issue", "kicker"})
+    if kicker is not None and one_line(text(kicker)) != category:
+        raise ValueError(f"{folder.name}: the kicker says {text(kicker)!r}, the meta line {category!r}")
+    minutes = int(rm.group(1))
+
+    # the article: everything in <article> but the seal and the sources (one post keeps them inside);
+    # in the sheet posts <article> is the whole page and the article is its div.essay. The stamp is
+    # chrome wherever it stands (the blog shows its own); its caption is the front matter's stampCaption.
+    essay = find(article, lambda n: n.tag == "div" and "essay" in n.classes())
+    body_nodes = [c for c in (essay or article).children
+                  if not (isinstance(c, Node) and (c.classes() & {"seal", "sources", "stamp"}))]
+    for c in (essay or article).children:
+        if isinstance(c, Node) and "stamp" in c.classes():
+            if c.tag != "figure" or [k.tag for k in c.children if isinstance(k, Node)] != ["img", "figcaption"]:
+                raise ValueError(f"{folder.name}: a stamp that is more than a picture and its caption")
+            imp.note("figure.stamp (its caption is served as stampCaption)")
+    body = []
+    for c in body_nodes:
+        body.extend(imp.convert(c))
+    while body and isinstance(body[0], str) and not body[0].strip():
+        body.pop(0)
+
+    # the sources: one heading, one numbered list, each entry s1, s2, ...
+    heads = [n for n in sources.children if isinstance(n, Node) and n.tag in ("h2", "h3")]
+    lists = [n for n in sources.children if isinstance(n, Node) and n.tag == "ol"]
+    stray = [n for n in sources.children if (isinstance(n, Node) and n not in heads + lists) or (isinstance(n, str) and n.strip())]
+    if len(heads) != 1 or len(lists) != 1 or stray:
+        raise ValueError(f"{folder.name}: the sources are not one heading and one numbered list")
+    items = []
+    for i, li in enumerate((c for c in lists[0].children if isinstance(c, Node)), 1):
+        # an id, where a post gives one, must be the entry's number (the sheet posts give none: no note points at them)
+        if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-){i}", li.attrs["id"])):
+            raise ValueError(f"{folder.name}: source {i} is <{li.tag} id={li.attrs.get('id')!r}>")
+        items.append(Out("li", {"id": f"s{i}"}, imp.kids(li, in_sources=True)))
+    srcs = Out("section", {"class": "sources"}, [Out("h2", {}, [one_line(text(heads[0]))]), Out("ol", {}, items)])
+    known = {f"#s{i}" for i in range(1, len(items) + 1)}
+
+    def refs(n):
+        if isinstance(n, Out):
+            if n.tag == "a" and n.attrs.get("href", "").startswith("#") and n.attrs["href"] not in known:
+                raise ValueError(f"{folder.name}: a note points at {n.attrs['href']}, which is not a source")
+            for c in n.children:
+                refs(c)
+    for n in body:
+        refs(n)
+
+    # the inline pictures: placed now, so the word check below reads the article as it is written out;
+    # their sizes are filled in once the files are made
+    pictures = place_pictures(folder, body, inline_pictures(folder))
+
+    # word for word: what was read against what is written
+    read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(sources, True)]))
+    wrote = words(" ".join([title, standfirst, meta_line(category, date, minutes), "".join(out_text(c) for c in body), made_text, caption_text, out_text(srcs)]))
+    if read != wrote:
+        i = next((k for k, (a, b) in enumerate(zip(read, wrote)) if a != b), min(len(read), len(wrote)))
+        raise ValueError(f"{folder.name}: the words differ at word {i}: read {read[max(0, i - 6):i + 6]}, wrote {wrote[max(0, i - 6):i + 6]}")
+
+    thumbs = [p for p in folder.iterdir() if p.is_file() and p.name.lower().startswith("tb")]
+    if len(thumbs) != 1:
+        raise ValueError(f"{folder.name}: expected one tb* picture, found {[p.name for p in thumbs]}")
+    dest = out_root / f"{date.isoformat()}-{slug}"
+    dest.mkdir(parents=True, exist_ok=True)
+    w, h = write_pictures(thumbs[0], dest, "thumb")
+    written = set()
+    for stem, src, heading, img in pictures:
+        pw, ph = write_pictures(src, dest, stem)
+        img.attrs["width"], img.attrs["height"] = str(pw), str(ph)
+        written |= {f"{stem}.jpg", f"{stem}-640.jpg"}
+    for old in dest.glob("pic-*.jpg"):
+        if old.name not in written:
+            old.unlink()  # a picture an earlier run placed and this one does not
+
+    blocks = [serialize(n) for n in body if not (isinstance(n, str) and not n.strip())]
+    for n in body:
+        if isinstance(n, str) and n.strip():
+            raise ValueError(f"{folder.name}: loose words outside any paragraph: {n.strip()[:60]!r}")
+    front = "\n".join([
+        "---",
+        f"title: {title}",
+        f"category: {category}",
+        f"date: {date.isoformat()}",
+        f"standfirst: {standfirst}",
+        f"readMinutes: {minutes}",
+        f"made: {made_text}",
+        *([f"stampCaption: {caption_text}"] if caption_text else []),
+        "thumbnail: thumb.jpg",
+        f"thumbnailWidth: {w}",
+        f"thumbnailHeight: {h}",
+        f"importedFrom: {folder.name}/{pages[0].name}",
+        "---",
+    ])
+    (dest / "post.html").write_text(front + "\n" + "\n".join(blocks) + "\n" + serialize(srcs) + "\n", encoding="utf-8", newline="\n")
+    return {"slug": slug, "dest": dest.name, "redated": redated, "words": len(read), "sources": len(items), "links": imp.links_mapped,
+            "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": thumbs[0].name,
+            "pictures": [(stem, src.name, heading, f"{img.attrs['width']}x{img.attrs['height']}") for stem, src, heading, img in pictures]}
+
+
+PICTURE_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def heading_key(s):
+    """A heading as pictures.txt may write it: one line, curly or straight quotes alike."""
+    return one_line(s).translate(str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"}))
+
+
+def inline_pictures(folder):
+    """The folder's inline pictures and the heading each goes under, as its pictures.txt lists them."""
+    found = sorted(p.name for p in folder.iterdir()
+                   if p.is_file() and p.name.lower().startswith("inline") and p.suffix.lower() in PICTURE_TYPES)
+    listing = folder / "pictures.txt"
+    if not listing.exists():
+        if found:
+            raise ValueError(f"{folder.name}: inline pictures {found} but no pictures.txt saying where each goes")
+        return []
+    places = []
+    for n, line in enumerate(listing.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.count("|") != 1:
+            raise ValueError(f"{folder.name}: pictures.txt line {n} is not 'picture file | section heading'")
+        name, heading = (s.strip() for s in line.split("|"))
+        src = folder / name
+        if not src.is_file() or src.suffix.lower() not in PICTURE_TYPES:
+            raise ValueError(f"{folder.name}: pictures.txt line {n} names {name!r}, which is no picture in the folder")
+        if any(src == p for p, _ in places):
+            raise ValueError(f"{folder.name}: pictures.txt lists {name} twice")
+        places.append((src, heading))
+    unplaced = [f for f in found if f not in {p.name for p, _ in places}]
+    if unplaced:
+        raise ValueError(f"{folder.name}: inline pictures {unplaced} have no line in pictures.txt")
+    return places
+
+
+def place_pictures(folder, body, places):
+    """Each picture after the first paragraph of its section, in the article (body, top level), as
+    <figure class="pic">; numbered in reading order. Returns [(stem, source file, heading, its <img>)]."""
+    heads = {}
+    for i, n in enumerate(body):
+        if isinstance(n, Out) and n.tag == "h2":
+            heads.setdefault(heading_key(out_text(n)), []).append(i)
+    at = []
+    for src, heading in places:
+        found = heads.get(heading_key(heading), [])
+        if len(found) != 1:
+            raise ValueError(f"{folder.name}: pictures.txt puts {src.name} under {heading!r}, "
+                             f"{'which is no heading' if not found else 'a heading the article has twice'}")
+        i = found[0] + 1
+        while i < len(body) and not (isinstance(body[i], Out) and body[i].tag in ("p", "h2")):
+            i += 1
+        if i == len(body) or body[i].tag != "p":
+            raise ValueError(f"{folder.name}: the section {heading!r} has no paragraph for {src.name} to follow")
+        if any(i == j for j, _, _ in at):
+            raise ValueError(f"{folder.name}: two pictures in the section {heading!r}")
+        at.append((i, src, heading))
+    at.sort(key=lambda x: x[0])
+    out = [(f"pic-{k}", src, heading, Out("img", {"src": f"pic-{k}.jpg", "width": "", "height": "", "alt": ""}))
+           for k, (_, src, heading) in enumerate(at, 1)]
+    for (i, _, _), (_, _, _, img) in reversed(list(zip(at, out))):  # from the end, so earlier places stay put
+        body.insert(i + 1, Out("figure", {"class": "pic"}, [img]))
+    return out
+
+
+def write_pictures(src, dest, stem):
+    """<stem>.jpg at most 1600 px on its long side, and <stem>-640.jpg 640 px wide."""
+    from PIL import Image  # Pillow: only this step needs it
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        big = im.copy()
+        big.thumbnail((1600, 1600), Image.LANCZOS)
+        big.save(dest / f"{stem}.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+        small = im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS)
+        small.save(dest / f"{stem}-640.jpg", "JPEG", quality=80, optimize=True, progressive=True)
+        return big.width, big.height
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("folders", nargs="+", type=Path)
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "content" / "blog" / "en")
+    ap.add_argument("--date-from-page", action="store_true",
+                    help="where a folder's date and the page's dateline differ, serve the post on the page's date (said per post)")
+    a = ap.parse_args()
+    failed = 0
+    for folder in a.folders:
+        try:
+            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page)
+            print(f"{r['dest']}: {r['words']} words, {r['sources']} sources, picture {r['from']} -> {r['thumb']}")
+            if r["redated"]:
+                print(f"    from {folder.name}: the folder says {r['redated'][0]}, the page {r['redated'][1]}; served on the page's date")
+            for old, new in r["links"]:
+                print(f"    link {old} -> {new}")
+            for stem, src, heading, size in r["pictures"]:
+                print(f"    {stem}.jpg <- {src} ({size}), after the first paragraph of {heading!r}")
+            if r["dropped"]:
+                print("    dropped: " + ", ".join(f"{k} x{v}" for k, v in sorted(r["dropped"].items())))
+        except ValueError as e:
+            failed += 1
+            print(f"FAILED {e}", file=sys.stderr)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

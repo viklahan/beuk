@@ -1,0 +1,378 @@
+{
+  "language": "mr",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "सायली",
+        "transliteration": "Sayali",
+        "meaning": "fragrant flower"
+      },
+      {
+        "display": "अदिती",
+        "transliteration": "Aditi",
+        "meaning": "boundless"
+      },
+      {
+        "display": "गौरी",
+        "transliteration": "Gauri",
+        "meaning": "radiant"
+      },
+      {
+        "display": "प्रिया",
+        "transliteration": "Priya",
+        "meaning": "beloved"
+      },
+      {
+        "display": "मृणाल",
+        "transliteration": "Mrunal",
+        "meaning": "lotus stem"
+      },
+      {
+        "display": "जान्हवी",
+        "transliteration": "Janhavi",
+        "meaning": "flowing river"
+      }
+    ],
+    "m": [
+      {
+        "display": "ओंकार",
+        "transliteration": "Onkar",
+        "meaning": "sacred resonance"
+      },
+      {
+        "display": "रोहित",
+        "transliteration": "Rohit",
+        "meaning": "first rays of sun"
+      },
+      {
+        "display": "संदेश",
+        "transliteration": "Sandesh",
+        "meaning": "message"
+      },
+      {
+        "display": "प्रणव",
+        "transliteration": "Pranav",
+        "meaning": "sacred syllable"
+      },
+      {
+        "display": "अमोल",
+        "transliteration": "Amol",
+        "meaning": "priceless"
+      },
+      {
+        "display": "विनायक",
+        "transliteration": "Vinayak",
+        "meaning": "guide"
+      }
+    ],
+    "n": [
+      {
+        "display": "किरण",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "मृणाल",
+        "transliteration": "Mrunal",
+        "meaning": "lotus stalk"
+      },
+      {
+        "display": "सोनल",
+        "transliteration": "Sonal",
+        "meaning": "golden"
+      },
+      {
+        "display": "कमल",
+        "transliteration": "Kamal",
+        "meaning": "lotus"
+      },
+      {
+        "display": "पल्लव",
+        "transliteration": "Pallav",
+        "meaning": "new leaf"
+      },
+      {
+        "display": "शशी",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "देशमुख",
+      "transliteration": "Deshmukh",
+      "meaning": "district head"
+    },
+    {
+      "display": "पाटील",
+      "transliteration": "Patil",
+      "meaning": "village steward"
+    },
+    {
+      "display": "जोशी",
+      "transliteration": "Joshi",
+      "meaning": "scholar"
+    },
+    {
+      "display": "सावंत",
+      "transliteration": "Sawant",
+      "meaning": "leader"
+    },
+    {
+      "display": "गोखले",
+      "transliteration": "Gokhale",
+      "meaning": "keeper"
+    },
+    {
+      "display": "काळे",
+      "transliteration": "Kale",
+      "meaning": "steadfast"
+    }
+  ],
+  "places": [
+    {
+      "display": "सिंधुदुर्गपेठ",
+      "transliteration": "Sindhudurgpeth",
+      "meaning": "sea-fort market"
+    },
+    {
+      "display": "दगडीपूल",
+      "transliteration": "Dagadipul",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "धुक्याची वाडी",
+      "transliteration": "Dhukyachi Wadi",
+      "meaning": "misty hamlet"
+    },
+    {
+      "display": "निळे तळे",
+      "transliteration": "Nile Tale",
+      "meaning": "blue pond"
+    },
+    {
+      "display": "पांढरपूर घाट",
+      "transliteration": "Pandharpur Ghat",
+      "meaning": "river landing"
+    },
+    {
+      "display": "चांदणे गाव",
+      "transliteration": "Chandane Gaon",
+      "meaning": "moonlit village"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "वादळात आश्रय घेतलेली होडी कोणतेही बंदर विसरत नाही.",
+      "attributedTo": "वामनराव सावंत, बंदर नोंदवही"
+    },
+    {
+      "text": "धुक्यात दीपगृह आणि हातातील कंदील सारखेच दिसतात.",
+      "attributedTo": "मालती देशमुख, किनारपट्टीची पत्रे"
+    },
+    {
+      "text": "जकात वही पेट्यांचे वजन नोंदवते, आतली गोष्ट नाही.",
+      "attributedTo": "दत्तात्रय गोखले, जुनी कागदपत्रे"
+    },
+    {
+      "text": "कुलपापेक्षा खिशातील किल्लीचे वजन कधीकधी जास्त असते.",
+      "attributedTo": "शांता काळे, नगर दप्तर"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "कार्यालय",
+            "value": "बंदर व जकात कार्यालय, {place}"
+          },
+          {
+            "label": "संदर्भ क्र.",
+            "value": "{ref}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषक",
+            "value": "{person}"
+          },
+          {
+            "label": "विषय",
+            "value": "धक्का परवानगी व माल यादी"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "कार्यालय",
+            "value": "डाक व तार विभाग, {place}"
+          },
+          {
+            "label": "संदर्भ क्र.",
+            "value": "{ref}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रेषक",
+            "value": "{person}"
+          },
+          {
+            "label": "विषय",
+            "value": "तिमाही वाहतूक अहवाल"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "तार कार्यालय",
+            "value": "{place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रति",
+            "value": "{person}"
+          },
+          {
+            "label": "संदेश",
+            "value": "धुक्यामुळे बोट उशिरा आहे स्टॉप धक्क्यावर थांबा स्टॉप"
+          },
+          {
+            "label": "संदर्भ क्र.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "तार कार्यालय",
+            "value": "{place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "प्रति",
+            "value": "{person}"
+          },
+          {
+            "label": "संदेश",
+            "value": "कागदपत्रे सुखरूप मिळाली स्टॉप निघण्याची वेळ कळवा स्टॉप"
+          },
+          {
+            "label": "संदर्भ क्र.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "पावती क्र.",
+            "value": "{ref}"
+          },
+          {
+            "label": "निर्गमन स्थळ",
+            "value": "{place}"
+          },
+          {
+            "label": "प्राप्तकर्ता",
+            "value": "{person}"
+          },
+          {
+            "label": "माल तपशील",
+            "value": "दहा पेट्या मोजमाप यंत्रे व नकाशे"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "पावती क्र.",
+            "value": "{ref}"
+          },
+          {
+            "label": "निर्गमन स्थळ",
+            "value": "{place}"
+          },
+          {
+            "label": "प्राप्तकर्ता",
+            "value": "{person}"
+          },
+          {
+            "label": "माल तपशील",
+            "value": "सहा गाठी शिडाचे कापड"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "प्राधिकरण",
+            "value": "जकात शिक्का — {place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "कारकून",
+            "value": "{person}"
+          },
+          {
+            "label": "संदर्भ क्र.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "प्राधिकरण",
+            "value": "नगर दप्तर — {place}"
+          },
+          {
+            "label": "दिनांक",
+            "value": "{date}"
+          },
+          {
+            "label": "कारकून",
+            "value": "{person}"
+          },
+          {
+            "label": "संदर्भ क्र.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,360 @@
+{
+  "feature": "importbusy",
+  "strings": {
+    "en": {
+      "impbusy.title": "Importing your manuscript",
+      "impbusy.bar": "Import progress",
+      "impbusy.cancel": "Cancel",
+      "impbusy.noCancel": "This step writes your book, so it cannot be stopped part-way.",
+      "impbusy.cancelled": "Import cancelled. Your book is just as it was.",
+      "impbusy.wait": "Finishing with the file you cancelled…",
+      "impbusy.open": "Opening the zip…",
+      "impbusy.load": "Loading the reader for this kind of file…",
+      "impbusy.read": "Reading the file…",
+      "impbusy.convert": "Converting the document…",
+      "impbusy.pages": "Reading the pages: {done} of {total}…",
+      "impbusy.build": "Building the chapters…",
+      "impbusy.save": "Saving the book…"
+    },
+    "es": {
+      "impbusy.title": "Importando tu manuscrito",
+      "impbusy.bar": "Progreso de la importación",
+      "impbusy.cancel": "Cancelar",
+      "impbusy.noCancel": "Este paso escribe tu libro, así que no se puede detener a medias.",
+      "impbusy.cancelled": "Importación cancelada. Tu libro está tal como estaba.",
+      "impbusy.wait": "Terminando con el archivo que cancelaste…",
+      "impbusy.open": "Abriendo el zip…",
+      "impbusy.load": "Cargando el lector para este tipo de archivo…",
+      "impbusy.read": "Leyendo el archivo…",
+      "impbusy.convert": "Convirtiendo el documento…",
+      "impbusy.pages": "Leyendo las páginas: {done} de {total}…",
+      "impbusy.build": "Creando los capítulos…",
+      "impbusy.save": "Guardando el libro…"
+    },
+    "fr": {
+      "impbusy.title": "Importation de votre manuscrit",
+      "impbusy.bar": "Progression de l’importation",
+      "impbusy.cancel": "Annuler",
+      "impbusy.noCancel": "Cette étape écrit votre livre : elle ne peut pas être interrompue en cours de route.",
+      "impbusy.cancelled": "Importation annulée. Votre livre est tel qu’il était.",
+      "impbusy.wait": "Libération du fichier que vous avez annulé…",
+      "impbusy.open": "Ouverture du zip…",
+      "impbusy.load": "Chargement du lecteur pour ce type de fichier…",
+      "impbusy.read": "Lecture du fichier…",
+      "impbusy.convert": "Conversion du document…",
+      "impbusy.pages": "Lecture des pages : {done} sur {total}…",
+      "impbusy.build": "Création des chapitres…",
+      "impbusy.save": "Enregistrement du livre…"
+    },
+    "de": {
+      "impbusy.title": "Ihr Manuskript wird importiert",
+      "impbusy.bar": "Fortschritt des Imports",
+      "impbusy.cancel": "Abbrechen",
+      "impbusy.noCancel": "Dieser Schritt schreibt Ihr Buch und kann daher nicht mittendrin angehalten werden.",
+      "impbusy.cancelled": "Import abgebrochen. Ihr Buch ist so, wie es war.",
+      "impbusy.wait": "Die abgebrochene Datei wird noch freigegeben…",
+      "impbusy.open": "Die ZIP-Datei wird geöffnet…",
+      "impbusy.load": "Das Leseprogramm für diese Dateiart wird geladen…",
+      "impbusy.read": "Die Datei wird gelesen…",
+      "impbusy.convert": "Das Dokument wird umgewandelt…",
+      "impbusy.pages": "Die Seiten werden gelesen: {done} von {total}…",
+      "impbusy.build": "Die Kapitel werden angelegt…",
+      "impbusy.save": "Das Buch wird gespeichert…"
+    },
+    "it": {
+      "impbusy.title": "Importazione del tuo manoscritto",
+      "impbusy.bar": "Avanzamento dell’importazione",
+      "impbusy.cancel": "Annulla",
+      "impbusy.noCancel": "Questo passaggio scrive il tuo libro, quindi non si può fermare a metà.",
+      "impbusy.cancelled": "Importazione annullata. Il tuo libro è com’era.",
+      "impbusy.wait": "Rilascio del file che hai annullato…",
+      "impbusy.open": "Apertura dello zip…",
+      "impbusy.load": "Caricamento del lettore per questo tipo di file…",
+      "impbusy.read": "Lettura del file…",
+      "impbusy.convert": "Conversione del documento…",
+      "impbusy.pages": "Lettura delle pagine: {done} di {total}…",
+      "impbusy.build": "Creazione dei capitoli…",
+      "impbusy.save": "Salvataggio del libro…"
+    },
+    "pt": {
+      "impbusy.title": "A importar o seu manuscrito",
+      "impbusy.bar": "Progresso da importação",
+      "impbusy.cancel": "Cancelar",
+      "impbusy.noCancel": "Este passo escreve o seu livro, por isso não pode ser interrompido a meio.",
+      "impbusy.cancelled": "Importação cancelada. O seu livro está tal como estava.",
+      "impbusy.wait": "A libertar o ficheiro que cancelou…",
+      "impbusy.open": "A abrir o zip…",
+      "impbusy.load": "A carregar o leitor para este tipo de ficheiro…",
+      "impbusy.read": "A ler o ficheiro…",
+      "impbusy.convert": "A converter o documento…",
+      "impbusy.pages": "A ler as páginas: {done} de {total}…",
+      "impbusy.build": "A criar os capítulos…",
+      "impbusy.save": "A guardar o livro…"
+    },
+    "nl": {
+      "impbusy.title": "Uw manuscript wordt geïmporteerd",
+      "impbusy.bar": "Voortgang van het importeren",
+      "impbusy.cancel": "Annuleren",
+      "impbusy.noCancel": "Deze stap schrijft uw boek en kan daarom niet halverwege worden gestopt.",
+      "impbusy.cancelled": "Importeren geannuleerd. Uw boek is zoals het was.",
+      "impbusy.wait": "Het geannuleerde bestand wordt nog vrijgegeven…",
+      "impbusy.open": "Het zip-bestand wordt geopend…",
+      "impbusy.load": "De lezer voor dit soort bestand wordt geladen…",
+      "impbusy.read": "Het bestand wordt gelezen…",
+      "impbusy.convert": "Het document wordt omgezet…",
+      "impbusy.pages": "De pagina’s worden gelezen: {done} van {total}…",
+      "impbusy.build": "De hoofdstukken worden gemaakt…",
+      "impbusy.save": "Het boek wordt opgeslagen…"
+    },
+    "pl": {
+      "impbusy.title": "Importowanie rękopisu",
+      "impbusy.bar": "Postęp importu",
+      "impbusy.cancel": "Anuluj",
+      "impbusy.noCancel": "Ten krok zapisuje książkę, więc nie można go przerwać w połowie.",
+      "impbusy.cancelled": "Import anulowany. Książka jest taka jak przedtem.",
+      "impbusy.wait": "Zwalnianie anulowanego pliku…",
+      "impbusy.open": "Otwieranie pliku zip…",
+      "impbusy.load": "Wczytywanie czytnika dla tego rodzaju pliku…",
+      "impbusy.read": "Czytanie pliku…",
+      "impbusy.convert": "Przekształcanie dokumentu…",
+      "impbusy.pages": "Czytanie stron: {done} z {total}…",
+      "impbusy.build": "Tworzenie rozdziałów…",
+      "impbusy.save": "Zapisywanie książki…"
+    },
+    "ru": {
+      "impbusy.title": "Импорт рукописи",
+      "impbusy.bar": "Ход импорта",
+      "impbusy.cancel": "Отмена",
+      "impbusy.noCancel": "На этом шаге записывается ваша книга, поэтому его нельзя прервать на полпути.",
+      "impbusy.cancelled": "Импорт отменён. Книга осталась такой, какой была.",
+      "impbusy.wait": "Освобождаем отменённый файл…",
+      "impbusy.open": "Открываем zip-архив…",
+      "impbusy.load": "Загружаем средство чтения для файлов этого типа…",
+      "impbusy.read": "Читаем файл…",
+      "impbusy.convert": "Преобразуем документ…",
+      "impbusy.pages": "Читаем страницы: {done} из {total}…",
+      "impbusy.build": "Создаём главы…",
+      "impbusy.save": "Сохраняем книгу…"
+    },
+    "tr": {
+      "impbusy.title": "El yazmanız içe aktarılıyor",
+      "impbusy.bar": "İçe aktarma ilerlemesi",
+      "impbusy.cancel": "Vazgeç",
+      "impbusy.noCancel": "Bu adım kitabınızı yazıyor; bu yüzden yarıda durdurulamaz.",
+      "impbusy.cancelled": "İçe aktarma iptal edildi. Kitabınız olduğu gibi duruyor.",
+      "impbusy.wait": "İptal ettiğiniz dosya bırakılıyor…",
+      "impbusy.open": "Zip dosyası açılıyor…",
+      "impbusy.load": "Bu dosya türünün okuyucusu yükleniyor…",
+      "impbusy.read": "Dosya okunuyor…",
+      "impbusy.convert": "Belge dönüştürülüyor…",
+      "impbusy.pages": "Sayfalar okunuyor: {done} / {total}…",
+      "impbusy.build": "Bölümler oluşturuluyor…",
+      "impbusy.save": "Kitap kaydediliyor…"
+    },
+    "ar": {
+      "impbusy.title": "جارٍ استيراد مخطوطتك",
+      "impbusy.bar": "تقدّم الاستيراد",
+      "impbusy.cancel": "إلغاء",
+      "impbusy.noCancel": "هذه الخطوة تكتب كتابك، لذا لا يمكن إيقافها في منتصفها.",
+      "impbusy.cancelled": "أُلغي الاستيراد. كتابك كما كان تمامًا.",
+      "impbusy.wait": "جارٍ إفلات الملف الذي ألغيته…",
+      "impbusy.open": "جارٍ فتح ملف zip…",
+      "impbusy.load": "جارٍ تحميل القارئ لهذا النوع من الملفات…",
+      "impbusy.read": "جارٍ قراءة الملف…",
+      "impbusy.convert": "جارٍ تحويل المستند…",
+      "impbusy.pages": "جارٍ قراءة الصفحات: {done} من {total}…",
+      "impbusy.build": "جارٍ إنشاء الفصول…",
+      "impbusy.save": "جارٍ حفظ الكتاب…"
+    },
+    "hi": {
+      "impbusy.title": "आपकी पांडुलिपि इम्पोर्ट हो रही है",
+      "impbusy.bar": "इम्पोर्ट की प्रगति",
+      "impbusy.cancel": "रद्द करें",
+      "impbusy.noCancel": "यह चरण आपकी किताब लिख रहा है, इसलिए इसे बीच में रोका नहीं जा सकता।",
+      "impbusy.cancelled": "इम्पोर्ट रद्द हुआ। आपकी किताब वैसी ही है जैसी थी।",
+      "impbusy.wait": "रद्द की गई फ़ाइल को छोड़ा जा रहा है…",
+      "impbusy.open": "zip खोली जा रही है…",
+      "impbusy.load": "इस तरह की फ़ाइल का रीडर लोड हो रहा है…",
+      "impbusy.read": "फ़ाइल पढ़ी जा रही है…",
+      "impbusy.convert": "डॉक्यूमेंट बदला जा रहा है…",
+      "impbusy.pages": "पेज पढ़े जा रहे हैं: {total} में से {done}…",
+      "impbusy.build": "अध्याय बनाए जा रहे हैं…",
+      "impbusy.save": "किताब सेव हो रही है…"
+    },
+    "mr": {
+      "impbusy.title": "तुमचे हस्तलिखित इम्पोर्ट होत आहे",
+      "impbusy.bar": "इम्पोर्टची प्रगती",
+      "impbusy.cancel": "रद्द करा",
+      "impbusy.noCancel": "या टप्प्यात तुमचे पुस्तक लिहिले जात आहे, त्यामुळे ते मध्येच थांबवता येत नाही.",
+      "impbusy.cancelled": "इम्पोर्ट रद्द केले. तुमचे पुस्तक जसे होते तसेच आहे.",
+      "impbusy.wait": "रद्द केलेली फाइल सोडली जात आहे…",
+      "impbusy.open": "zip उघडत आहे…",
+      "impbusy.load": "या प्रकारच्या फाइलचा रीडर लोड होत आहे…",
+      "impbusy.read": "फाइल वाचत आहे…",
+      "impbusy.convert": "डॉक्युमेंट रूपांतरित होत आहे…",
+      "impbusy.pages": "पाने वाचत आहे: {total} पैकी {done}…",
+      "impbusy.build": "प्रकरणे तयार होत आहेत…",
+      "impbusy.save": "पुस्तक सेव्ह होत आहे…"
+    },
+    "ja": {
+      "impbusy.title": "原稿を読み込んでいます",
+      "impbusy.bar": "読み込みの進行状況",
+      "impbusy.cancel": "キャンセル",
+      "impbusy.noCancel": "この手順では本を書き込んでいるため、途中で止めることはできません。",
+      "impbusy.cancelled": "読み込みをキャンセルしました。本は元のままです。",
+      "impbusy.wait": "キャンセルしたファイルの処理を終えています…",
+      "impbusy.open": "zip を開いています…",
+      "impbusy.load": "この種類のファイルの読み取り機能を読み込んでいます…",
+      "impbusy.read": "ファイルを読んでいます…",
+      "impbusy.convert": "文書を変換しています…",
+      "impbusy.pages": "ページを読んでいます：{done} / {total}…",
+      "impbusy.build": "章を作成しています…",
+      "impbusy.save": "本を保存しています…"
+    },
+    "zh-Hans": {
+      "impbusy.title": "正在导入你的书稿",
+      "impbusy.bar": "导入进度",
+      "impbusy.cancel": "取消",
+      "impbusy.noCancel": "这一步正在写入你的书，因此不能中途停止。",
+      "impbusy.cancelled": "已取消导入。你的书保持原样。",
+      "impbusy.wait": "正在释放你取消的文件…",
+      "impbusy.open": "正在打开 zip…",
+      "impbusy.load": "正在加载这类文件的读取器…",
+      "impbusy.read": "正在读取文件…",
+      "impbusy.convert": "正在转换文档…",
+      "impbusy.pages": "正在读取页面：{done} / {total}…",
+      "impbusy.build": "正在创建章节…",
+      "impbusy.save": "正在保存书…"
+    }
+  },
+  "html": {
+    "const": "IMPORTBUSY_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:importbusy strings ==== — the overlay over the page while the Import button's import runs (handleImportFile,",
+        "         BEUK:importbusy): its title, the bar's name for a screen reader, Cancel and why Cancel is off while the book is",
+        "         written, the toast after a Cancel, and each stage's name (impbusy.pages counts a PDF's pages read of the whole).",
+        "         English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED",
+        "         drafts for V's sign-off: docs/strings-pending-signoff.md, section \"The import's overlay\". */",
+        "      const IMPORTBUSY_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(IMPORTBUSY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], IMPORTBUSY_STRINGS[code]); });",
+        "      /* ==== /BEUK:importbusy strings ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["impbusy.title", "impbusy.bar", "impbusy.cancel", "impbusy.noCancel", "impbusy.cancelled", "impbusy.wait", "impbusy.open", "impbusy.load", "impbusy.read", "impbusy.convert", "impbusy.pages", "impbusy.build", "impbusy.save"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

@@ -38,7 +38,7 @@ Reading a book that was already read changes nothing and fires no step except th
 
 ## Top-level keys
 
-38 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
+39 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
 
 | Key | Type | Optional | Default when missing | 1.0 |
 |---|---|---|---|---|
@@ -80,8 +80,9 @@ Reading a book that was already read changes nothing and fires no step except th
 | `audio` | object | no | normalized empty | CI:47267 |
 | `manuscript` | object | backfilled | normalized empty | CI:46710, CI:50319 |
 | `dictation` | `{lang, recent}` | no | `{lang: "", recent: []}` | CI:68706 |
+| `generated` | `{names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts?}` | yes | absent | new in 2.0: the Workshop (see "Generators" below) |
 
-`serializeBook` writes 37 of these (all but `formatVersion`) until 1.0 starts writing the version.
+`serializeBook` writes 38 of these (all but `formatVersion`; `generated` only when the book has something in it) until 1.0 starts writing the version.
 
 Unknown top-level keys are kept as written, with warning `unknown-key`.
 
@@ -92,7 +93,7 @@ Every object is open: a key the schema does not know survives a read. Strings in
 | Structure | Fields | 1.0 |
 |---|---|---|
 | `meta` | `title`, `subtitle`, `author`, `publisher`, `isbn`, `language`, `langSource`, `langGuess`, `year`, `rights`, `description`, `a11ySummary`, `bookId`. Optional: `series`, `seriesNumber`, `legacyBookIds`, `titleSource`, `subtitleSource`, `authorSource`, `castHidden`, `rightsMode`, `ccLicence`, `firstPublished`, `editionHolder`, `arcRecipient` (see below). | CI:20519, CI:20976 |
-| `theme` | `bodyFont`, `headFont`, `fontSize`, `lineHeight`, `paraMode`, `indentDepth`, `headerStyle`, `dropDepth`, `smallCapsWords`, `ornament`, `justify`, `hyphens`. Optional: `headingFlourish`, `headingFlourishPos`, `header` (`number`, `title`, `subtitle`, each `{font, size, align, casing, above, below}`). | CI:19226, CI:19620 |
+| `theme` | `bodyFont`, `headFont`, `fontSize`, `lineHeight`, `paraMode`, `indentDepth`, `headerStyle`, `dropDepth`, `smallCapsWords`, `ornament`, `justify`, `hyphens`. Optional: `headingFlourish`, `headingFlourishPos`, `titleScale` and `titleTracking` (the Typography Studio's Fine-tune: `smaller`/`standard`/`larger` and `standard`/`open`/`wide`, written only when not `standard`; any other value reads as `standard`), `header` (`number`, `title`, `subtitle`, each `{font, size, align, casing, above, below}`). | CI:19226, CI:19620 |
 | `colour` | `accent`, `tint`, optional `dropCap` (the drop cap's own colour, written only when chosen), optional `printBlack` | CI:19425 |
 | section | `id`, `kind`, `type`, `title`, `subtitle`, `number`, `content`, `dropCap`, `smallCaps`, `included`, `plateId`, `plateAlt`, `backdropId`, `backdropStrength`, `htLine1`, `htLine2`, `tocHeading`, `scenes`. Optional, present only when set: `plateFit` (`fill`, `whole` or `across`: the opening plate covers its page, cropped to its shape, is shown whole inside the margins, or is one picture across the plate's page and the opening's page; an older reader drops `across` and the plate fills its page; absent reads as `fill`, so a book saved before the field looks as it did); `mode` (`verse`: the chapter is a poem, Poem Mode; absent reads as prose) and `verseAlign` (`left`: the poem's lines are set left; absent reads as centred). `mode` and `verseAlign` say how the chapter's `content` is read, a new line as a line and a blank line as a stanza break, and never change it; switching Poem Mode off removes `mode` and leaves `verseAlign`, so the choice is remembered. Outline fields, each present only when set: `synopsis`, `status`, `tags`, `pov`, `threads`, `custom`. | CI:50099, CI:32939 |
 | scene | `at`, `imageId`, `name`, `caption`, `alt` | CI:50122 |
@@ -128,6 +129,22 @@ The studio replaces any value outside these lists with the follow-the-front defa
 
 Binary fields (`images[].data`, `cover.data`, `fonts[].data`, `research.files[].data`, and the same inside history and `historyPool`) hold canonical base64 or a stored-picture ref, `beuk-pic:` plus a SHA-256 in hex. Base64 that is not canonical stays inline in 1.0 and is accepted. A dehydrated book from the server is therefore valid.
 
+### Generators (`generated` and `section.epigraph`)
+
+Optional top-level `generated`, written by the studio's Workshop tab (absent in a book that never used it; `serializeBook` leaves it out when all its lists are empty, so books without accepted items serialize unchanged), holds `{ names?, titles?, chapters?, epigraphs?, frames?, prompts?, imagePrompts? }`. Each list merges per item by `id`:
+
+- `names[]`: accepted character and place names (`NameItem`: `id`, `kind`, `language`, `display`, `transliteration`, `gender`, `meaning`, `seedRef`).
+- `chapters[]`: accepted chapter name suggestions (`ChapterNameItem`: `id`, `style`, `language`, `title`, `subtitle`, `note`, `seedRef`); can be applied directly to the active chapter's `title` and `subtitle`.
+- `epigraphs[]`: accepted fictional epigraphs (`EpigraphItem`: `id`, `language`, `text`, `attributedTo`).
+- `frames[]`: accepted fictional document frames (`FrameItem`: `id`, `kind`, `language`, `fields: { label, value }[]`).
+- `titles[]`: accepted book titles (`BookTitleItem`: `id`, `style`, `language`, `title`, `subtitle`, `tagline`, `seedRef`); can be applied to `meta.title` and `meta.subtitle` or saved into `notebook.notes`.
+- `prompts[]`: accepted writing prompts (`PromptItem`: `id`, `kind`, `language`, `title`, `prompt`, `hook`, `seedRef`); can be saved into `notebook.notes`.
+- `imagePrompts[]`: accepted art-direction image prompts (`ImagePromptItem`: `id`, `use`, `medium`, `aspectRatio`, `language`, `title`, `prompt`, `altText`, `seedRef`); can be copied, saved into `notebook.notes`, or inserted as a draft art brief note in a chapter.
+
+Optional `placements[]` on a frame, an image prompt, a chapter name or a book title (2026-12-02) records what the Workshop wrote into the book from it, so it can be taken back: `{ kind: "insert", sectionId, text }` (the chapter and the exact block it gained), `{ kind: "chapterTitle", sectionId, titleBefore, titleAfter, subtitleBefore?, subtitleAfter? }` and `{ kind: "bookTitle", titleBefore, titleAfter, subtitleBefore?, subtitleAfter? }` (`null` before: there was none; the subtitle fields only when the apply set one). Absent on items saved before; a book without it reads as before. `history[].auto` also takes the Workshop's `wsrename`, `wsremove` and `wstakeback`.
+
+Optional `section.epigraph` (`{ text, attributedTo }`) attaches an epigraph directly under a chapter's opening title in the preview and in the EPUB, Word, Markdown and standalone HTML exports (the print PDF is not checked separately).
+
 Ids: a section id is `s` plus 7 base36 characters; a `bookId` is `urn:uuid:<uuid>`. Legacy ids are upgraded (`bookId`) or warned about, never dropped.
 
 ### Enums
@@ -135,7 +152,7 @@ Ids: a section id is `s` plus 7 base36 characters; a `bookId` is `urn:uuid:<uuid
 Where 1.0 enforces a value on load, the schema is strict and the reader replaces a bad value (see [The lossless rule](#the-lossless-rule)). Where 1.0 accepts any string, the schema takes a string and the reader only warns when it is not in the known list.
 
 - Enforced: `section.backdropStrength`, `section.plateFit`, `section.mode`, `section.verseAlign`, `section.status`, `printMarginMode`, `printHeadContent`, `printHeadPlace`, `printFolio`, `printNotes`, `storeCheck.*`, `manuscript.paper`, `manuscript.font`, `manuscript.italics`, `history[].auto`, `bible` entry `type`, `coverRecipe` layout, background and texture, `wrap.paper`, `wrap.binding`.
-- Warn only: `exportPlatform`, `printTrim`, `section.kind`, `section.type`, `theme.headerStyle`, `theme.paraMode`, `theme.headingFlourishPos`, `meta.rightsMode`, `meta.ccLicence`, `meta.langSource`.
+- Warn only: `exportPlatform`, `printTrim`, `section.kind`, `section.type`, `theme.headerStyle`, `theme.paraMode`, `theme.headingFlourishPos`, `theme.titleScale`, `theme.titleTracking`, `meta.rightsMode`, `meta.ccLicence`, `meta.langSource`.
 
 The known lists are `KNOWN` in `src/book/schema.ts`.
 

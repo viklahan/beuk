@@ -100,6 +100,8 @@ export type ClosureApi = {
   // wave 1c: the arrival sweep of old sample copies
   sampleIsPreRenameCopy: (meta: unknown) => boolean;
   sampleCoverIsStale: (cover: unknown) => boolean;
+  /** 2026-12-03: a recipe still on an old packaged front (layout and painting) takes the current one; true when it did. */
+  sampleCoverFrontUpdate: (recipe: unknown) => boolean;
   sampleHasOldAuthor: () => boolean;
   sampleRenameAuthor: () => void;
   SAMPLE_COVER_STALE: { len: number; sha1: string }[];
@@ -207,6 +209,11 @@ export type ClosureApi = {
   MARGIN_OPEN_RE: RegExp;
   isContainerMarkLine: (line: string) => boolean;
   beautifyText: (text: string) => string;
+  // BEUK:autoformatreport: beautifyText's helpers and the language packs' quote marks (editor/autoformatCount.ts)
+  holdRawContainers: (s: string, held: string[]) => string;
+  holdContainerIndents: (s: string, poem?: boolean) => string;
+  mdLinkRe: () => RegExp;
+  langPack: (code: string) => { dq: [string, string]; sq: [string, string] };
   // wave 2b: pictures (A6-A8) — the marker, the pickers' list, the stock search, the image library
   imageTokensIn: (content: unknown) => ImageToken[];
   parseImageLine: (line: unknown) => ImageToken | null;

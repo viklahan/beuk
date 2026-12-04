@@ -1,0 +1,35 @@
+{
+  "feature": "legal",
+  "strings": {
+    "en": {
+      "legal.pendingSentence": "{what} will be published here before Beuk opens to the public.",
+      "legal.pendingInline": "{what} will be published here before Beuk opens to the public",
+      "legal.slot.operator": "The operator's name",
+      "legal.slot.contact": "The contact address for privacy and legal questions",
+      "legal.slot.address": "A postal address",
+      "legal.slot.jurisdiction": "The governing law",
+      "legal.slot.hosting": "Where the server is located",
+      "legal.whoRunsHtml": "Beuk is run by <strong>{name}</strong>, who decides how the data described here is used (the \"operator\", or data controller).",
+      "legal.postalAddress": "Postal address: {address}",
+      "legal.jurisdiction": "These terms are governed by the law of {place}, without taking away any protection the law where you live gives you as a consumer.",
+      "legal.hosting": "The server is located in {place}.",
+      "legal.inEffect": "In effect from {date}.",
+      "legal.lastChanged": "Last changed {date}.",
+      "legal.seeTermsHtml": "See also: <a href=\"/terms\">the terms</a>.",
+      "legal.seePrivacyHtml": "See also: <a href=\"/privacy\">how Beuk handles your data</a>.",
+      "legal.description.privacy": "What Beuk keeps, where it keeps it, who else sees any of it, and what you can do about it.",
+      "legal.description.terms": "The ground rules for using Beuk at beuk.studio.",
+      "legal.skip": "Skip to the text",
+      "legal.footline": "beuk.studio — your EPUB & print studio."
+    }
+  },
+  "notes": {
+    "legal.whoRunsHtml": "Legal text: these lines are filled into the privacy and terms pages (content/legal/, V's own English). A translation of them is part of translating the legal pages, which is V's decision.",
+    "legal.jurisdiction": "Legal text, as legal.whoRunsHtml. {place} is the operator's governing law, e.g. Ireland.",
+    "legal.hosting": "Legal text, as legal.whoRunsHtml. {place} is a country.",
+    "legal.pendingSentence": "Stands where an operator detail is not set yet; {what} is one of the legal.slot.* labels.",
+    "legal.inEffect": "{date} is a date such as 1 December 2026.",
+    "legal.description.privacy": "The page's description for search results and link previews, in the page's own opening words.",
+    "legal.footline": "beuk.studio is the site's address: keep it."
+  }
+}

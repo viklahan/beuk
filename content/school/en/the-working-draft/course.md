@@ -1,5 +1,6 @@
 ---
 title: The working draft
+cover: /site/school/the-working-draft.webp
 blurb: The tools for the long middle of a book: a notebook kept with it, plot threads on a grid, chapters you can reshape, and a way back to any earlier version.
 order: 7
 stages: [idea, draft]

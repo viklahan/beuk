@@ -1,0 +1,202 @@
+{
+  "feature": "footnotes",
+  "strings": {
+    "hi": {
+      "print.notes": "प्रिंट में नोट",
+      "print.notesFoot": "पेज के नीचे",
+      "print.notesEnd": "अध्याय के आखिर में"
+    },
+    "mr": {
+      "print.notes": "छपाईतील टिपा",
+      "print.notesFoot": "पानाच्या तळाशी",
+      "print.notesEnd": "प्रकरणाच्या शेवटी"
+    }
+  },
+  "rows": {
+    "en": {
+      "notes": "Notes in print",
+      "foot": "At the foot of the page",
+      "end": "At the end of the chapter",
+      "hint": "Beuk's print PDF sets each note at the foot of the page its reference falls on. Printed from the browser, the notes stay at the end of each chapter. The e-book keeps its notes at the end of each chapter, linked both ways."
+    },
+    "es": {
+      "notes": "Notas en la edición impresa",
+      "foot": "Al pie de la página",
+      "end": "Al final del capítulo",
+      "hint": "El PDF de impresión de Beuk coloca cada nota al pie de la página donde cae su llamada. Si imprimes desde el navegador, las notas quedan al final de cada capítulo. El libro electrónico conserva las notas al final de cada capítulo, enlazadas en ambos sentidos."
+    },
+    "fr": {
+      "notes": "Notes à l'impression",
+      "foot": "En bas de page",
+      "end": "En fin de chapitre",
+      "hint": "Le PDF d'impression de Beuk place chaque note en bas de la page où tombe son appel. Imprimées depuis le navigateur, les notes restent en fin de chapitre. Le livre numérique garde ses notes en fin de chapitre, liées dans les deux sens."
+    },
+    "de": {
+      "notes": "Anmerkungen im Druck",
+      "foot": "Am Fuß der Seite",
+      "end": "Am Ende des Kapitels",
+      "hint": "Das Druck-PDF von Beuk setzt jede Anmerkung an den Fuß der Seite, auf der ihr Verweis steht. Aus dem Browser gedruckt, bleiben die Anmerkungen am Kapitelende. Das E-Book behält seine Anmerkungen am Kapitelende, in beide Richtungen verlinkt."
+    },
+    "it": {
+      "notes": "Note nella stampa",
+      "foot": "A piè di pagina",
+      "end": "Alla fine del capitolo",
+      "hint": "Il PDF di stampa di Beuk mette ogni nota a piè della pagina in cui cade il suo richiamo. Stampando dal browser, le note restano alla fine di ogni capitolo. L'e-book conserva le note alla fine di ogni capitolo, collegate nei due sensi."
+    },
+    "pt": {
+      "notes": "Notas na impressão",
+      "foot": "No rodapé da página",
+      "end": "No fim do capítulo",
+      "hint": "O PDF de impressão do Beuk coloca cada nota no rodapé da página onde cai a sua chamada. Ao imprimir pelo navegador, as notas ficam no fim de cada capítulo. O e-book mantém as notas no fim de cada capítulo, ligadas nos dois sentidos."
+    },
+    "nl": {
+      "notes": "Noten in druk",
+      "foot": "Onderaan de pagina",
+      "end": "Aan het einde van het hoofdstuk",
+      "hint": "De druk-pdf van Beuk zet elke noot onderaan de pagina waar de verwijzing staat. Afgedrukt vanuit de browser blijven de noten aan het einde van elk hoofdstuk. Het e-book houdt zijn noten aan het einde van elk hoofdstuk, in beide richtingen gelinkt."
+    },
+    "pl": {
+      "notes": "Przypisy w druku",
+      "foot": "Na dole strony",
+      "end": "Na końcu rozdziału",
+      "hint": "Drukowy PDF Beuk umieszcza każdy przypis na dole strony, na której pada jego odsyłacz. Przy drukowaniu z przeglądarki przypisy zostają na końcu każdego rozdziału. E-book zachowuje przypisy na końcu rozdziału, połączone w obie strony."
+    },
+    "ru": {
+      "notes": "Примечания в печати",
+      "foot": "Внизу страницы",
+      "end": "В конце главы",
+      "hint": "Печатный PDF Beuk ставит каждое примечание внизу страницы, на которую приходится его сноска. При печати из браузера примечания остаются в конце каждой главы. Электронная книга сохраняет примечания в конце главы, со ссылками в обе стороны."
+    },
+    "tr": {
+      "notes": "Baskıda notlar",
+      "foot": "Sayfanın altında",
+      "end": "Bölümün sonunda",
+      "hint": "Beuk'un baskı PDF'i her notu, gönderminin düştüğü sayfanın altına yerleştirir. Tarayıcıdan yazdırıldığında notlar her bölümün sonunda kalır. E-kitap notlarını her bölümün sonunda, iki yönlü bağlantılı olarak tutar."
+    },
+    "ar": {
+      "notes": "الحواشي في الطباعة",
+      "foot": "أسفل الصفحة",
+      "end": "في نهاية الفصل",
+      "hint": "يضع ملف PDF الطباعي من Beuk كل حاشية أسفل الصفحة التي تقع فيها إحالتها. عند الطباعة من المتصفح تبقى الحواشي في نهاية كل فصل. ويحتفظ الكتاب الإلكتروني بحواشيه في نهاية كل فصل، مرتبطة في الاتجاهين."
+    },
+    "ja": {
+      "notes": "印刷での注",
+      "foot": "ページの下部（脚注）",
+      "end": "章の末尾（後注）",
+      "hint": "Beuk の印刷用 PDF は、各注を参照記号のあるページの下部に組みます。ブラウザーから印刷した場合、注は各章の末尾に置かれます。電子書籍では、注は各章の末尾に置かれ、双方向にリンクされます。"
+    },
+    "zh-Hans": {
+      "notes": "印刷中的注释",
+      "foot": "页面底部（脚注）",
+      "end": "章节末尾（尾注）",
+      "hint": "Beuk 的印刷 PDF 会把每条注释排在其引用所在页的底部。从浏览器打印时，注释保留在每章末尾。电子书中的注释保留在每章末尾，并双向链接。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 299,
+        "kind": "table",
+        "array": {
+          "indent": "\n        ",
+          "lines": [
+            ["en"],
+            ["es"],
+            ["fr"],
+            ["de"],
+            ["it"],
+            ["pt"],
+            ["nl"],
+            ["pl"],
+            ["ru"],
+            ["tr"],
+            ["ar"],
+            ["ja"],
+            ["zh-Hans"]
+          ],
+          "child": {
+            "en": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "es": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "fr": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "de": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "it": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "pt": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "nl": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "pl": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ru": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "tr": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ar": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "ja": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            },
+            "zh-Hans": {
+              "inline": true,
+              "lines": [["lang", "notes", "foot", "end", "hint"]],
+              "gap": {"lang": ""},
+              "tail": ""
+            }
+          },
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

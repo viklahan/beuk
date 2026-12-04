@@ -398,6 +398,26 @@ or still credited to E. Marlowe gets the current cover and author on the
 cover recipe, the About the Author page and the portrait's name; an
 edited sample keeps every word and is snapshotted into History first.
 
+On 3 December 2026 the packaged cover became the 2.0 Cover Maker's own
+render of the sample's recipe: the Ornate Framed layout over the Chapter
+One ferry plate (`SAMPLE_COVER_FRONT`: `framed`, `sample-img-ferry-left`),
+exactly the JPEG "Use as My Cover" wrote (1600 × 2560, quality 0.92).
+Before, the packaged JPEG was a hand-lettered lighthouse painting while the
+recipe drew the Classic layout over the flat cover art, so the maker, the
+print wrap and the 3D book showed a different front from the e-book cover.
+The lighthouse cover is the third `SAMPLE_COVER_STALE` entry. When the sweep
+swaps a stale cover, `sampleCoverFrontUpdate` also moves a recipe still on a
+front the sample packaged before (`SAMPLE_COVER_FRONT_OLD`) to the current
+one, layout and painting only; the wrap's blurb, spine and back stay the
+writer's, and a front of the writer's own is never touched. The
+untouched-sample fingerprint (`samplePicsStrip`, 1.0 and 2.0) strips a stale
+packaged cover like the current one, so an untouched sample stays untouched
+across cover versions and is swept with no snapshot. The landing page's 3D
+book (`client/site/lantern-coast.webp`) wears the same painting, unlettered,
+because the page sets the visitor's title over it; the painting darkens softly
+toward the top and the bottom there, so the page's light title and author keep
+their contrast (measured 2026-12-03: author median about 6.7:1 with its shadow).
+
 **A book that exists only on this device is never replaced silently.**
 `deskHoldsUnshelvedWork()` is true when the desk's book exists nowhere
 else: not an empty desk, not the untouched sample, and either not linked
@@ -5690,7 +5710,7 @@ Payment Links.
 
 ## Features and comparison pages: `/features`, `/compare`, `/compare/<name>`
 
-- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were taken in the studio with the bundled sample, *The Lantern Coast*, on 26 October 2026: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker and print wrap, the export dialog with its store presets, Story Insights, the Goals habit calendar and a History snapshot. Every line describes the studio as it is today. The beta-reader section has two real screenshots taken on 29 October 2026 on a throwaway local test account with the sample on its shelf: the reader page at the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
+- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were retaken on 3 December 2026 in the 2.0 studio's production build (served locally by `studio/e2e/serve.mjs`, light theme), each from a fresh browser with the bundled sample, *The Lantern Coast*, under its new packaged cover: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker on the sample's own cover and the print wrap, the export dialog as it opens, Story Insights, Goals and a History snapshot. Each is the screen cropped, never resized or painted over. Every line describes the studio as it is today (checked against the 2.0 code the same day). The beta-reader section has two real screenshots, taken the same day against the real server on embedded Postgres (`serve.mjs` with `api: true`) on a throwaway local test account with the sample on its shelf: the reader page below the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. The comment bodies are stand-ins written for the picture. (The October 2026 set showed the retired 1.0 studio.) Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
 - **`/compare`** (`client/site/compare/index.html`) and **`/compare/atticus`, `/compare/vellum`, `/compare/reedsy-studio`, `/compare/dabble`, `/compare/scrivener`, `/compare/novelcrafter`**: one page per tool. Each page states the date its sources were checked (26 October 2026 for the first four, 27 October 2026 for Scrivener and Novelcrafter); the test reads that date from the page and requires every source to carry it.
   - Each has a side-by-side table, "Where <tool> is stronger", "Where Beuk is different" and "What Beuk doesn't do".
   - Every fact about the other tool carries a `[n]` mark that links into a visible **Sources** list. Each source is a page on that tool's own website, with the date it was checked (26 October 2026). Anything we could not confirm from a source is left out.
@@ -7043,6 +7063,99 @@ makes). The 12 translations are drafts no native speaker has read.
 **Help.** No guide in `content/help/guides` describes setting a chapter's
 plate or backdrop (the three that name them speak of removing a picture,
 of empty pages and of bleed), so none was changed.
+
+### Remove from every chapter (2026-12-01)
+
+V, 2026-12-01: "We also need the option to remove from all chapters ->
+what we apply 'use on all chapters.'" Beside "Use on every chapter…" a
+second quiet button, "Remove from every chapter…", opens its own dialog
+(`removalPlan` and `removeFromEvery` in `everych.ts`; the button and
+dialog in `EveryChapter.tsx`).
+
+**What it removes.** Each row of `ROWS` that has a "none" carries a
+`removal` (what a chapter that has the setting shows, the keys that take
+it away, and the dialog's question):
+
+| Row | A chapter has it when | Removing it writes |
+|---|---|---|
+| Chapter backdrop | its `backdropId` is a picture of the library | `backdropId: null` |
+| Drop cap | `dropCap` is not `false` (not stored reads as on) | `dropCap: false` |
+| Small-caps lead-in | `smallCaps` is not `false` | `smallCaps: false` |
+
+The plate fit is not offered: it has no "none" (every plate has a fit,
+"fill" when none is stored). The plate picture itself is not something
+"Use" copies, so it is not here either.
+
+**A chapter's own setting goes, whatever it is.** Removing the backdrop
+removes each chapter's backdrop, the same picture as the others' or its
+own: that is what "remove from every chapter" says, and the question says
+it before anything is done ("Each loses its own backdrop, whatever picture
+it is; the pictures stay in the book"). The strength each chapter stored
+stays, as "No backdrop" in the chapter's own settings leaves it (and as
+the copy leaves it when the first chapter has no backdrop); it shows only
+with a picture. A picture id that names nothing is no backdrop: not
+counted, not touched. Pictures never leave the library.
+
+**Scope** is the copy's, with one difference: the open chapter is
+included (there is no chapter copied from). Every body section that is
+not a Part, chapters left out of the export too; Parts, front and back
+matter keep what they store. The drop cap and lead-in never reach a poem
+(Poem Mode leaves what they store as it is), and the dialog says "Poems
+are left as they are." when a poem is left out.
+
+**The dialog.** One radio row per setting, none chosen when it opens,
+each described by "Chapters that have it now: n of total"; a setting no
+chapter has cannot be chosen and says "No chapter has it now." Choosing
+one shows its question ("Remove the backdrop from every chapter? Chapters
+with a backdrop now: 3 of 5. …"); the action is disabled until a setting
+is chosen. Cancel, Escape and a click outside change nothing. The question
+keeps the count after a colon rather than "from all 5 chapters?", which
+would need a plural form in Polish, Russian and Arabic.
+
+**The button** is `aria-disabled` (not `disabled`), with the reason as
+its tooltip, while no chapter has any of the three ("No chapter has a
+backdrop, a drop cap or a small-caps lead-in to remove.") or a chapter's
+text has not arrived: it stays in the Tab order so the reason can be
+reached on keyboard focus, as the chapter menu's refused items. Its state
+follows the book: the component listens to the sections' own keys while
+the settings are shown (typing in a chapter's text does not reach it).
+
+**One transaction, one Undo.** `removeFromEvery` is `applyToEvery`'s
+write: the "Before a chapter change" snapshot and the keys in one Y
+transaction, History first; nothing written when no chapter has it. It
+returns the same record, so the message's Undo is `undoEvery` (every key
+back exactly, a key a chapter did not store removed again, the spent
+snapshot removed). A use and a removal share the one Undo message: the
+later replaces the earlier.
+
+**Words.** 15 keys, `everych.rm*`, in `EVERYCHAPTER_STRINGS` and, for
+Hindi and Marathi, in `BEUK:ui-hi-mr`. English is Claude's, for V to
+confirm; the 14 others are unsigned drafts in
+`docs/strings-pending-signoff.md` section 31.
+
+**Tests.** `studio/test/every-chapter-remove.test.tsx`: Use on every
+chapter, then Remove from every chapter, for each of the three, leaves
+every chapter with none and one Undo puts each back as Use left it, the
+words unchanged throughout (a sha256 of every section's id, title,
+subtitle and text before and after each step); each chapter's own
+different backdrop removed and its strength kept; an id that names
+nothing left; the drop cap and lead-in stored as off where they were not
+stored, and Undo removing the key again; poems left and not counted; the
+plate fit not offered; nothing written when no chapter has it; the
+snapshot; a failed History write changing nothing; the button (beside
+the copy's, disabled with its reason, still focusable, opening nothing,
+enabled again when a chapter gets one); the dialog (nothing chosen,
+Cancel, a setting no chapter has, the question, the message and its
+Undo, a failure). `studio/test/every-chapter.test.tsx` holds the 41
+`everych.*` keys in every pack and the sign-off list.
+`studio/e2e/everych-remove-shots.mjs` takes the screenshots on the built
+studio (1280 and 390 px, Paper and Candlelight) and, on The Lantern
+Coast, uses the removal, reads the exported book back (no chapter with a
+backdrop, every section's words unchanged, the Part, front and back
+matter untouched) and undoes it.
+
+**Not verified.** Firefox and Safari. What a screen reader speaks. The
+14 translations are drafts no native speaker has read.
 
 ## What is deliberately NOT here yet
 

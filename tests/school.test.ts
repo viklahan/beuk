@@ -87,6 +87,30 @@ test('school pages: home, course and lesson render in the site shell; Read works
   }
 });
 
+test('school course page: a lesson with no recorded screenshot shows its numbered tablet, never a broken image', async () => {
+  // V 2026-12-02: "make sure the chapters for school media is not empty boxes" (all 48 lesson thumbnails on prod were)
+  const dir = path.join(root, 'client', 'site', 'school', 'lessons');
+  const have = new Set(readdirSync(dir));
+  const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'];
+  const db = await createTestDb();
+  const s = await startTestServer(db);
+  try {
+    const course = await getPage(s.base, '/school/maiden-voyage');
+    const thumbs = [...course.html.matchAll(/<span class="tn">(?:<img src="([^"]+)"[^>]*\/>)?<\/span>/g)].map((m) => m[1] ?? null);
+    assert.equal(thumbs.length, 12);
+    thumbs.forEach((src, i) => {
+      const want = have.has(roman[i] + '.webp') ? `/site/school/lessons/${roman[i]}.webp` : null;
+      // with no media in the test box, every thumbnail is the lesson's tablet if it is made, else the empty box
+      assert.equal(src, want, `lesson ${i + 1}`);
+    });
+    // every tablet the page names is a file that is there (never a broken image)
+    for (const src of thumbs.filter((x): x is string => !!x)) assert.ok(existsSync(path.join(root, 'client', src)), src);
+    assert.ok(thumbs.filter(Boolean).length >= 11, 'II to XII are made');
+  } finally {
+    await s.close();
+  }
+});
+
 test('school home: Courses shows courses only; Beuk Weekly is its own tab and nothing of it stands among the courses', async () => {
   const db = await createTestDb();
   const s = await startTestServer(db);
@@ -227,7 +251,7 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   const config = testConfig();
   const ctx = buildCheckContext(db, config);
   const run = (id: string) => SELF_CHECK_CASES.find((c) => c.id === id)!.run!(ctx);
-  assert.match(await run('school.content.parses-clean'), /7 course\(s\), 48 lesson\(s\)/);
+  assert.match(await run('school.content.parses-clean'), /8 course\(s\), 56 lesson\(s\)/);
   assert.match(await run('school.schema.progress-table'), /0 lesson\(s\) marked done/);
   // No media on this server: reported as not configured, never as a pass.
   await assert.rejects(run('school.media.manifests-whole'), (e: unknown) => e instanceof NotConfigured);
@@ -236,7 +260,7 @@ test('Housekeeping self-checks: School content parses clean, the progress table 
   writeFileSync(path.join(dir, 'video.mp4'), 'x');
   writeFileSync(path.join(dir, 'step-1.jpg'), 'x');
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg'] }));
-  assert.match(await run('school.media.manifests-whole'), /1 of 48 lessons have video, 0 have audio/);
+  assert.match(await run('school.media.manifests-whole'), /1 of 56 lessons have video, 0 have audio/);
   // A manifest naming a screenshot that is not there fails the check.
   writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ video: { file: 'video.mp4', seconds: 60 }, shots: ['step-1.jpg', 'step-2.jpg'] }));
   await new Promise((r) => setTimeout(r, 20));
@@ -310,5 +334,64 @@ test('The working draft: eight lessons in the While you write band, each step na
       assert.ok(st.say.length > 10, `${l.slug} step ${i + 1} is narrated`);
       assert.ok(st.shots.some((cmd) => cmd.verb === 'show' || cmd.verb === 'click' || cmd.verb === 'tab'), `${l.slug} step ${i + 1} points at something`);
     }
+  }
+});
+
+test('school content: ## Sources lists a lesson\'s pages and a closing line; shown, never spoken', () => {
+  const base = '---\ntitle: T\nblurb: B\n---\nLede.\n\n## Steps\n1. Do it.\n   say: Do it now, please.\n\n## Takeaway\nIn short.\n';
+  const l = parseLesson(`${base}\n## Sources\n- KDP: [Pricing](https://kdp.amazon.com/en_US/help/topic/G1)\n- [Two](https://example.com/2)\n\nChecked on 3 December 2026.\n`, '/x/01-t.md', 'c');
+  assert.ok(l.sources);
+  assert.deepEqual(l.sources.items.map((s) => s.text), ['KDP: Pricing', 'Two']);
+  assert.equal(l.sources.items[0].html, 'KDP: <a href="https://kdp.amazon.com/en_US/help/topic/G1">Pricing</a>');
+  assert.deepEqual(l.sources.note.map((p) => p.text), ['Checked on 3 December 2026.']);
+  assert.equal(l.takeaway?.text, 'In short.', 'the takeaway ends where ## Sources begins');
+  assert.ok(!l.script.some((s) => /kdp\.amazon|Pricing|Checked on/.test(s.text)), 'sources are not narrated');
+  assert.equal(parseLesson(base, '/x/01-t.md', 'c').sources, null, 'a lesson without ## Sources has none');
+  assert.throws(() => parseLesson(`${base}\n## Sources\nChecked on 3 December.\n`, '/x/01-t.md', 'c'), /at least one/);
+  assert.throws(() => parseLesson(`${base}\n## Sources\n- [A](https://a.example)\nChecked.\n- [B](https://b.example)\n`, '/x/01-t.md', 'c'), /sources first/);
+  assert.throws(() => parseLesson(`${base}\n## Further reading\n- [A](https://a.example)\n`, '/x/01-t.md', 'c'), /unknown section/);
+});
+
+test('Live on Kindle: eight lessons in Make it print; every lesson names the KDP pages it rests on; only the file lesson is in the studio', async () => {
+  const c = loadSchoolContent('en');
+  assert.deepEqual(checkSchoolContent(c), []);
+  const k = c.courseBySlug.get('live-on-kindle');
+  assert.ok(k, 'the course is there');
+  assert.equal(k.section, 'Make it print');
+  assert.equal(k.level, 'beginner');
+  assert.deepEqual(k.stages, ['ship']);
+  assert.deepEqual(k.lessons.map((l) => l.slug), [
+    'make-the-kindle-file', 'title-series-and-author', 'the-description', 'keywords-and-categories',
+    'cover-and-drm', 'price-and-royalty', 'kdp-select-or-not', 'pre-order-and-publish',
+  ]);
+  const inStudio = (l: (typeof k.lessons)[number]) => l.steps.filter((s) => s.shots.some((cmd) => cmd.verb === 'show' || cmd.verb === 'click' || cmd.verb === 'tab')).length;
+  for (const l of k.lessons) {
+    assert.ok(l.title && l.blurb && l.lede.length && l.takeaway, `${l.slug} has a title, blurb, lede and takeaway`);
+    for (const [i, st] of l.steps.entries()) assert.ok(st.say.length > 10, `${l.slug} step ${i + 1} is narrated`);
+    assert.ok(l.sources && l.sources.items.length >= 2, `${l.slug} names its sources`);
+    for (const s of l.sources.items) assert.match(s.html, /<a href="https:\/\/kdp\.amazon\.com\/[^"]+">/, `${l.slug}: every source is a KDP help page`);
+    assert.match(l.sources.note.map((p) => p.text).join(' '), /^Checked against KDP's help pages on \d{1,2} [A-Z][a-z]+ 20\d\d\./, `${l.slug} says when it was checked`);
+  }
+  // Lesson 1 is Beuk's own export screen; the rest happen on KDP's site, so they point at nothing in the studio and
+  // the recorder leaves them Read only rather than narrate them over an idle studio.
+  assert.equal(k.lessons[0].guide, 'platform-presets');
+  assert.equal(inStudio(k.lessons[0]), 3);
+  for (const l of k.lessons.slice(1)) assert.equal(inStudio(l), 0, `${l.slug} has no studio command`);
+
+  const db = await createTestDb();
+  const s = await startTestServer(db);
+  try {
+    const page = await getPage(s.base, '/school/live-on-kindle/price-and-royalty');
+    assert.equal(page.status, 200);
+    assert.match(page.html, /<div class="l-sources">\s*<h2 class="kicker">Sources<\/h2>/);
+    assert.match(page.html, /<li>KDP: <a href="https:\/\/kdp\.amazon\.com\/en_US\/help\/topic\/G200644210">eBook Royalties<\/a><\/li>/);
+    assert.match(page.html, /Checked against KDP's help pages on/);
+    assert.ok(page.html.indexOf('class="pull"') < page.html.indexOf('class="l-sources"'), 'the sources sit under the takeaway');
+    const plain = await getPage(s.base, '/school/maiden-voyage/pass-inspection');
+    assert.ok(!plain.html.includes('l-sources'), 'a lesson without ## Sources shows no empty box');
+    const course = await getPage(s.base, '/school/live-on-kindle');
+    assert.equal((course.html.match(/class="ls"/g) ?? []).length, 8);
+  } finally {
+    await s.close();
   }
 });

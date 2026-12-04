@@ -1,0 +1,360 @@
+{
+  "feature": "import",
+  "strings": {
+    "en": {
+      "import.type.foreword": "Foreword",
+      "import.type.preface": "Preface",
+      "import.type.appendix": "Appendix",
+      "import.type.cta": "Call to Action",
+      "import.type.part": "Part",
+      "side.addPage": "Add a page",
+      "side.addPart": "Add Part",
+      "toast.pageAdded": "{name} added",
+      "toast.pageExists": "{name} is already in your book — here it is",
+      "toast.moveTier": "Pages stay within their own part of the book — change its type to move it there.",
+      "toast.partAdded": "Part added"
+    },
+    "es": {
+      "import.type.foreword": "Prólogo (de otro autor)",
+      "import.type.preface": "Prefacio",
+      "import.type.appendix": "Apéndice",
+      "import.type.cta": "Llamada a la acción",
+      "import.type.part": "Parte",
+      "side.addPage": "Añadir una página",
+      "side.addPart": "Añadir parte",
+      "toast.pageAdded": "{name} añadido",
+      "toast.pageExists": "{name} ya está en tu libro — aquí está",
+      "toast.moveTier": "Las páginas permanecen en su propia parte del libro: cambia su tipo para moverla allí.",
+      "toast.partAdded": "Parte añadida"
+    },
+    "fr": {
+      "import.type.foreword": "Avant-propos",
+      "import.type.preface": "Préface",
+      "import.type.appendix": "Annexe",
+      "import.type.cta": "Appel à l'action",
+      "import.type.part": "Partie",
+      "side.addPage": "Ajouter une page",
+      "side.addPart": "Ajouter une partie",
+      "toast.pageAdded": "{name} ajouté",
+      "toast.pageExists": "{name} est déjà dans votre livre — le voici",
+      "toast.moveTier": "Les pages restent dans leur propre partie du livre — changez son type pour l'y déplacer.",
+      "toast.partAdded": "Partie ajoutée"
+    },
+    "de": {
+      "import.type.foreword": "Vorwort",
+      "import.type.preface": "Vorbemerkung",
+      "import.type.appendix": "Anhang",
+      "import.type.cta": "Handlungsaufruf",
+      "import.type.part": "Teil",
+      "side.addPage": "Seite hinzufügen",
+      "side.addPart": "Teil hinzufügen",
+      "toast.pageAdded": "{name} hinzugefügt",
+      "toast.pageExists": "{name} ist bereits in Ihrem Buch — hier ist es",
+      "toast.moveTier": "Seiten bleiben in ihrem eigenen Teil des Buches — ändern Sie ihren Typ, um sie dorthin zu verschieben.",
+      "toast.partAdded": "Teil hinzugefügt"
+    },
+    "it": {
+      "import.type.foreword": "Prefazione (di altro autore)",
+      "import.type.preface": "Premessa",
+      "import.type.appendix": "Appendice",
+      "import.type.cta": "Invito all'azione",
+      "import.type.part": "Parte",
+      "side.addPage": "Aggiungi una pagina",
+      "side.addPart": "Aggiungi parte",
+      "toast.pageAdded": "{name} aggiunto",
+      "toast.pageExists": "{name} è già nel tuo libro — eccolo",
+      "toast.moveTier": "Le pagine restano nella loro parte del libro: cambia il tipo per spostarla lì.",
+      "toast.partAdded": "Parte aggiunta"
+    },
+    "pt": {
+      "import.type.foreword": "Prefácio (de outro autor)",
+      "import.type.preface": "Introdução do autor",
+      "import.type.appendix": "Apêndice",
+      "import.type.cta": "Chamada para ação",
+      "import.type.part": "Parte",
+      "side.addPage": "Adicionar uma página",
+      "side.addPart": "Adicionar parte",
+      "toast.pageAdded": "{name} adicionado",
+      "toast.pageExists": "{name} já está no seu livro — aqui está",
+      "toast.moveTier": "As páginas ficam na sua própria parte do livro — mude o tipo para a mover para lá.",
+      "toast.partAdded": "Parte adicionada"
+    },
+    "nl": {
+      "import.type.foreword": "Voorwoord",
+      "import.type.preface": "Ten geleide",
+      "import.type.appendix": "Bijlage",
+      "import.type.cta": "Oproep tot actie",
+      "import.type.part": "Deel",
+      "side.addPage": "Pagina toevoegen",
+      "side.addPart": "Deel toevoegen",
+      "toast.pageAdded": "{name} toegevoegd",
+      "toast.pageExists": "{name} staat al in je boek — hier is het",
+      "toast.moveTier": "Pagina's blijven in hun eigen deel van het boek — wijzig het type om ze daarheen te verplaatsen.",
+      "toast.partAdded": "Deel toegevoegd"
+    },
+    "pl": {
+      "import.type.foreword": "Przedmowa",
+      "import.type.preface": "Wstęp autora",
+      "import.type.appendix": "Aneks",
+      "import.type.cta": "Wezwanie do działania",
+      "import.type.part": "Część",
+      "side.addPage": "Dodaj stronę",
+      "side.addPart": "Dodaj część",
+      "toast.pageAdded": "Dodano: {name}",
+      "toast.pageExists": "{name} jest już w Twojej książce — oto ona",
+      "toast.moveTier": "Strony pozostają we własnej części książki — zmień jej typ, aby ją tam przenieść.",
+      "toast.partAdded": "Dodano część"
+    },
+    "ru": {
+      "import.type.foreword": "Предисловие",
+      "import.type.preface": "От автора",
+      "import.type.appendix": "Приложение",
+      "import.type.cta": "Призыв к действию",
+      "import.type.part": "Часть",
+      "side.addPage": "Добавить страницу",
+      "side.addPart": "Добавить часть",
+      "toast.pageAdded": "Добавлено: {name}",
+      "toast.pageExists": "{name} уже есть в вашей книге — вот она",
+      "toast.moveTier": "Страницы остаются в своей части книги — смените её тип, чтобы переместить её туда.",
+      "toast.partAdded": "Часть добавлена"
+    },
+    "tr": {
+      "import.type.foreword": "Önsöz (başkasından)",
+      "import.type.preface": "Önsöz",
+      "import.type.appendix": "Ek",
+      "import.type.cta": "Eylem çağrısı",
+      "import.type.part": "Bölüm (kısım)",
+      "side.addPage": "Sayfa ekle",
+      "side.addPart": "Kısım ekle",
+      "toast.pageAdded": "{name} eklendi",
+      "toast.pageExists": "{name} zaten kitabınızda — işte burada",
+      "toast.moveTier": "Sayfalar kitabın kendi bölümünde kalır — oraya taşımak için türünü değiştirin.",
+      "toast.partAdded": "Kısım eklendi"
+    },
+    "ar": {
+      "import.type.foreword": "تقديم",
+      "import.type.preface": "تمهيد",
+      "import.type.appendix": "ملحق",
+      "import.type.cta": "دعوة إلى اتخاذ إجراء",
+      "import.type.part": "جزء",
+      "side.addPage": "إضافة صفحة",
+      "side.addPart": "إضافة جزء",
+      "toast.pageAdded": "أُضيف {name}",
+      "toast.pageExists": "{name} موجود في كتابك — ها هو",
+      "toast.moveTier": "تبقى الصفحات في جزئها من الكتاب — غيّر نوعها لنقلها إلى هناك.",
+      "toast.partAdded": "أُضيف الجزء"
+    },
+    "hi": {
+      "import.type.foreword": "प्राक्कथन",
+      "import.type.preface": "भूमिका",
+      "import.type.appendix": "परिशिष्ट",
+      "import.type.cta": "पाठक से अपील",
+      "import.type.part": "भाग",
+      "side.addPage": "पेज जोड़ें",
+      "side.addPart": "भाग जोड़ें",
+      "toast.pageAdded": "{name} जोड़ा गया",
+      "toast.pageExists": "{name} पहले से आपकी किताब में है — यह रहा",
+      "toast.moveTier": "पेज किताब के अपने ही हिस्से में रहते हैं — उसे वहाँ ले जाने के लिए उसका प्रकार बदलें।",
+      "toast.partAdded": "भाग जोड़ा गया"
+    },
+    "mr": {
+      "import.type.foreword": "पुरोवचन",
+      "import.type.preface": "प्रस्तावना",
+      "import.type.appendix": "परिशिष्ट",
+      "import.type.cta": "वाचकांना आवाहन",
+      "import.type.part": "भाग",
+      "side.addPage": "पान जोडा",
+      "side.addPart": "भाग जोडा",
+      "toast.pageAdded": "{name} जोडले",
+      "toast.pageExists": "{name} आधीच तुमच्या पुस्तकात आहे — हे पाहा",
+      "toast.moveTier": "पाने पुस्तकाच्या आपल्याच भागात राहतात — तिथे हलवण्यासाठी त्याचा प्रकार बदला.",
+      "toast.partAdded": "भाग जोडला"
+    },
+    "ja": {
+      "import.type.foreword": "序文",
+      "import.type.preface": "はじめに",
+      "import.type.appendix": "付録",
+      "import.type.cta": "行動への呼びかけ",
+      "import.type.part": "部",
+      "side.addPage": "ページを追加",
+      "side.addPart": "部を追加",
+      "toast.pageAdded": "{name}を追加しました",
+      "toast.pageExists": "{name}はすでに本にあります — こちらです",
+      "toast.moveTier": "ページは本の自分の区分の中にとどまります — 移動するにはタイプを変更してください。",
+      "toast.partAdded": "部を追加しました"
+    },
+    "zh-Hans": {
+      "import.type.foreword": "序言",
+      "import.type.preface": "自序",
+      "import.type.appendix": "附录",
+      "import.type.cta": "行动号召",
+      "import.type.part": "篇",
+      "side.addPage": "添加页面",
+      "side.addPart": "添加篇",
+      "toast.pageAdded": "已添加{name}",
+      "toast.pageExists": "{name}已在你的书中 — 就是它",
+      "toast.moveTier": "页面留在书的各自部分内 — 更改其类型即可移到那里。",
+      "toast.partAdded": "已添加篇"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 104,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 105,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 106,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 107,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 108,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 109,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 110,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 111,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 112,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 113,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 114,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 115,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 116,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["import.type.foreword", "import.type.preface", "import.type.appendix", "import.type.cta", "import.type.part", "side.addPage", "side.addPart", "toast.pageAdded", "toast.pageExists", "toast.moveTier", "toast.partAdded"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}
