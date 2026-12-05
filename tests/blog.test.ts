@@ -144,24 +144,45 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-2.jpg', 1600, 873, 'Which way the pages turn'],
       ['pic-3.jpg', 1600, 873, 'Spreads, and the single page that breaks them'],
       ['pic-4.jpg', 679, 1600, 'Panel by panel: how stores zoom a page'],
+      ['pic-5.jpg', 1600, 873, 'Sizing the art: the arithmetic'],
+      ['pic-6.jpg', 1600, 873, 'Dropping the page: the vertical scroll'],
     ],
     'free-fonts-ebooks': [
-      ['pic-1.jpg', 1600, 873, 'What “free” has to mean for a book you sell'],
+      ['pic-1.jpg', 1024, 1024, 'What “free” has to mean for a book you sell'],
       ['pic-2.jpg', 1600, 873, 'How the 25 were chosen and checked'],
-      ['pic-3.jpg', 1600, 873, 'Where some of them came from'],
+      ['pic-3.jpg', 1408, 768, 'Where some of them came from'],
+      ['pic-4.jpg', 1600, 873, 'The EPUB wrinkle most guides skip'],
+      ['pic-5.jpg', 1600, 873, 'The mistakes people make'],
+      ['pic-6.jpg', 1600, 873, 'Before you embed a font'],
+    ],
+    'designed-digital-books': [['pic-1.jpg', 1600, 873, 'Reflowable books that get the small things right']],
+    'open-source-publishing-tools': [
+      ['pic-1.jpg', 1600, 873, 'What the licence actually promises you'],
+      ['pic-2.jpg', 1600, 1600, 'Writing and converting: Pandoc, LibreOffice, Quarto'],
+      ['pic-3.jpg', 1600, 873, 'Print interiors and covers'],
+      ['pic-4.jpg', 1565, 1600, 'Your open-source toolkit, step by step'],
     ],
   };
+  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04).
+  const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right', 'Your open-source toolkit, step by step']);
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
     assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), `${slug}: each has its own version`);
     assert.equal(new Set(p.pictures.map((x) => x.version)).size, want.length, `${slug}: different pictures`);
-    // Each figure follows the first paragraph after its heading, and the heading is the one pictures.txt names.
+    // Each figure follows the first paragraph after its heading (in a list section, the list), and the
+    // heading is the one pictures.txt names.
     const blocks = p.body.split('\n');
     const got = p.pictures.map((x) => {
       const i = blocks.findIndex((b) => b.includes(`src="${x.file}"`));
       const h = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
-      assert.ok(i === h[1] + 2 && blocks[i - 1].startsWith('<p>'), `${slug} ${x.file}: right after the section's first paragraph`);
-      return [x.file, x.width, x.height, h[0].replace(/^<h2>|<\/h2>$/g, '')];
+      const heading = h[0].replace(/^<h2>|<\/h2>$/g, '');
+      if (AFTER_LIST.has(heading)) {
+        assert.match(blocks[h[1] + 1], /^<[uo]l[ >]/, `${slug} ${x.file}: the section opens with its list`);
+        assert.ok(/^<\/[uo]l>$/.test(blocks[i - 1]) && !blocks.slice(h[1] + 1, i).some((b) => b.startsWith('<p>')), `${slug} ${x.file}: right after the list`);
+      } else {
+        assert.ok(i === h[1] + 2 && blocks[i - 1].startsWith('<p>'), `${slug} ${x.file}: right after the section's first paragraph`);
+      }
+      return [x.file, x.width, x.height, heading];
     });
     assert.deepEqual(got, want, slug);
   }

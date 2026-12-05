@@ -4,6 +4,11 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-04 — More pictures in four blog articles
+
+- **New pictures inside four articles:** six in "25 free fonts for professional eBooks" (one replaces an earlier one), two more in the manga article, the first in "20 beautifully designed digital books to study", and four in "Open-source publishing tools worth trusting with your book".
+- A picture can now stand in a section that is a list, after the list.
+
 ## 2026-12-04 — Four more blog articles, one article a day, and more pictures
 
 - **The Beuk Blog has four more articles:** "25 free fonts for professional eBooks", "How manga, comics and graphic novels are laid out on screen", "20 beautifully designed digital books to study" and "Open-source publishing tools worth trusting with your book".
