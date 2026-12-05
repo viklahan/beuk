@@ -320,12 +320,13 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-4.jpg', 1565, 1600, 'The fine print on "open source"'],
     ],
     // The pages of 5 December's evening place their own pictures (V: "keep captions + alt"); V replaced two
-    // of the margins article's (pic-1, the wolves; pic-4, the waterhole), both landscape.
+    // of the margins article's (pic-1, the wolves; pic-4, the waterhole), both landscape. The waterhole is cut
+    // above its painter's signature (V, 2026-12-05: "crop the signature out"): 2816 × 1440, so 1600 × 818.
     'reader-friendly-margins-line-lengths': [
       ['pic-1.jpg', 1600, 1067, 'How long should a line be'],
       ['pic-2.jpg', 1600, 1600, 'Why the eye loses the line'],
       ['pic-3.jpg', 1600, 1600, 'Print margins: what the printers require'],
-      ['pic-4.jpg', 1600, 873, 'Ebooks: you do not set the margins'],
+      ['pic-4.jpg', 1600, 818, 'Ebooks: you do not set the margins'],
       ['pic-5.jpg', 1600, 1600, 'Putting it together on a real page'],
     ],
     'microtypography-small-details-transform-reading': [
