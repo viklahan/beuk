@@ -11,6 +11,11 @@ to make well.
 - **More pictures inside articles:** three in the fonts article, four in the manga article (the tall comic strip is shown at a height that fits the screen), and one in "Free or paid formatting tools".
 - In the new articles, each source shows its title as a link, with the publisher on the line below.
 
+## 2026-12-03 — A Part is called a Part on the reading desk, and chart labels no longer overlap
+
+- **The preview's list of chapters and page counts names a Part as a Part.** A book with Parts used to see "Chapter One — Ebb" for its Part One; it now reads "Part One — Ebb", in the same words as the list of sections on the left.
+- **The names under the Story Insights charts never run into each other.** When the last chapter's name sat right next to the one before it ("Ch. Fifteen" and "Epilogue" in the sample), the two were drawn on top of each other. Now the one before gives way, and the last section is always named.
+
 ## 2026-12-03 — Blog articles can have pictures inside them
 
 - **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
