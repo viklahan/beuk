@@ -1,0 +1,101 @@
+---
+title: Why copying and pasting from Word ruins e-books
+category: Formatting
+date: 2026-11-29
+standfirst: Word keeps a hidden record of every font, size and stray tab you ever applied, and an e-reader treats that record as orders, so here is what comes across and how to start from a clean file.
+readMinutes: 7
+made: How this was made: this article was drafted by Beuk correspondent with the help of Claude, an AI model made by Anthropic, and every fact in it was checked against the sources below.
+stampCaption: Bound and checked at Beuk Studio Press.
+thumbnail: thumb.jpg
+thumbnailWidth: 1600
+thumbnailHeight: 873
+importedFrom: 2026-11-29-word-copy-paste/index.html
+---
+<p class="lede">You open your new e-book on a Kindle, tap the table of contents and find one entry where there should be thirty. Switch the reader to a black background and whole paragraphs vanish, while the indents sit at slightly different depths from chapter to chapter.</p>
+<p>The manuscript looked perfect in Word. That is the trouble. Word shows you the result of its formatting and hides the instructions behind it, and an e-book is made of instructions.</p>
+<hr />
+<h2>What Word remembers that you can't see</h2>
+<p>Text in a Word document carries two kinds of formatting. Styles are named and shared: Normal, Heading 1, Quote. Direct formatting is anything you applied by hand to a word or paragraph, such as a font, a size or a colour. On screen the two can look identical. Underneath, a paragraph built with a style says “this is a chapter heading”, while one built by hand says only “Garamond, 20 point, bold, black”.</p>
+<p>When you paste, Word asks what to do with the formatting that came along. Microsoft's help page names the main choices Keep Source Formatting, Merge Formatting and Keep Text Only.<sup><a href="#s5">5</a></sup> Choose the first and the old fonts and sizes arrive with the words, which is how a chapter rescued from an old draft or an email ends up quietly different from its neighbours.</p>
+<p>This habit of carrying everything is by design. Back in 2000, Microsoft's resource kit for Office 2000 explained that Office used XML “and other methods to ensure that formatting, special characters, document properties, and similar information are preserved” when a file was saved as HTML.<sup><a href="#s10">10</a></sup> Word's web output was built to come back into Word intact, not to be lean. An Indiana University help page, now archived and last updated in 2018, warned that Word's extra XML and CSS tags “can almost double the length of your document”.<sup><a href="#s11">11</a></sup> That is a university help desk rather than Microsoft, so take the figure as a rough historical guide.</p>
+<hr />
+<h2>A test: one messy novel, one clean one</h2>
+<p>To see what survives conversion, I built two versions of the same short book and ran both through two free converters. This is my own test, not a store's. I made the Word files with the python-docx library rather than with Word itself, and converted them with LibreOffice 24.2 and pandoc 3.1.3 in December 2026. Other converters, including the ones the stores run, may behave differently in the details.<sup><a href="#s14">14</a></sup></p>
+<p>Both books have 20 chapters of 60 paragraphs, 1,200 paragraphs in all, built from three sentences of sample text I wrote for the test. The clean version uses the Heading 1 style for chapter titles and Normal for everything else. The messy version does what plenty of manuscripts do: chapter titles in big bold type, a tab at the start of each paragraph, an empty paragraph after each one for breathing room, and Garamond, 12 point and black set by hand on every run of text.</p>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>What I measured</th><th>Messy</th><th>Clean</th></tr>
+</thead>
+<tbody>
+<tr><td>Web page body (LibreOffice)</td><td>358,227 bytes</td><td>157,987 bytes</td></tr>
+<tr><td>Font tags in that page</td><td>3,660</td><td>0</td></tr>
+<tr><td>Empty paragraphs</td><td>1,240</td><td>0</td></tr>
+<tr><td>Chapters in the EPUB contents (LibreOffice)</td><td>0 (one entry, “Section 1”)</td><td>20</td></tr>
+<tr><td>Chapters in the EPUB contents (pandoc)</td><td>0</td><td>20</td></tr>
+</tbody>
+</table>
+</div>
+<p>The messy page is about 2.3 times the size of the clean one (358,227 ÷ 157,987 ≈ 2.27). The 1,240 empty paragraphs are the 1,200 spacers plus the two blank lines under each of the 20 chapter titles (1,200 + 20 × 2). In the LibreOffice EPUB, each spacer became a paragraph holding a single non-breaking space, and each tab became a run of 16 ordinary and non-breaking spaces.</p>
+<p>Then came a surprise. Zipped, the messy EPUB was the smaller file, 4,194 bytes against 15,021, because repetitive markup compresses well and the clean book was split into 20 chapter files. File size turns out to be the wrong worry. The damage is in what the markup tells the reading device.</p>
+<p>The worst loss had nothing to do with size. Big bold text is not a heading, and neither converter could tell that “Chapter 7” was a chapter. LibreOffice put the whole book in one file with one contents entry. Pandoc turned all 20 chapter titles into bold paragraphs inside a single section. A reader tapping Contents would find nothing to tap.</p>
+<hr />
+<h2>What the stores actually ask for</h2>
+<p>Amazon publishes the plainest rules, and they read like a charge sheet against my messy file. As of December 2026, KDP's text guidelines for reflowable e-books say body text should not have an imposed font colour, must use the default font size, must not use non-breaking spaces in place of normal spaces between words, and should avoid double spacing between paragraphs.<sup><a href="#s2">2</a></sup> Its HTML guidelines explain why the colour rule matters:<sup><a href="#s3">3</a></sup></p>
+<blockquote>“If the body text color or background color is forced to black &amp; white, the text may not be visible in night mode.”<cite>Amazon KDP, Basic HTML Formatting Guidelines</cite></blockquote>
+<p>My messy file forced black on every paragraph. On a phone in dark mode, that is black type on a black screen. KDP's eBook Manuscript Formatting Guide adds, in a bracket that deserves more attention than it gets, that “Tab spacing doesn't convert to Kindle”, and asks you to press Enter only to start a new paragraph or to make deliberate extra space.<sup><a href="#s1">1</a></sup></p>
+<p>Underneath every store sits the EPUB standard. The W3C's EPUB 3.3, a Recommendation dated 13 January 2026, says EPUB content documents come in two flavours, XHTML and SVG, and that EPUB 3 supports CSS.<sup><a href="#s12">12</a></sup> In plain terms, each chapter of your e-book is a small web page, and every leftover font tag is an order the reading app must either follow or override.</p>
+<p>I could not quote Apple's or Kobo's rules here. Apple's Books Asset Guide and Kobo Writing Life's help centre would not load for me in December 2026, so check them directly before you lean on this section for those stores.</p>
+<hr />
+<h2>The mistakes that cause it</h2>
+<p>None of this is new. The Smashwords Style Guide, first released in 2008, was still advertising more than 500,000 downloads on its store page when I checked.<sup><a href="#s13">13</a></sup> The same handful of habits turn up every time.</p>
+<ul>
+<li><b>Indenting with Tab or the spacebar.</b> KDP's guide sets the indent once in the Normal style instead, and suggests 0.2 inches (5 mm).<sup><a href="#s1">1</a></sup></li>
+<li><b>Pressing Enter twice for space.</b> Each press is an empty paragraph. In my test LibreOffice kept all 1,240 and pandoc dropped them, so the same file spaced out differently depending on the converter.</li>
+<li><b>Making titles look like headings instead of styling them as headings.</b> The table above shows the cost.</li>
+<li><b>Pasting chapters in with their old formatting.</b> Chapter twelve, written in a different file a year ago, keeps its own font and size.</li>
+<li><b>Leaving Track Changes on.</b> KDP asks you to make sure it is off before you upload.<sup><a href="#s1">1</a></sup></li>
+<li><b>Trusting the Document Inspector to catch everything.</b> Microsoft says it finds text formatted as hidden but “cannot detect text that was hidden by other methods (for example, white text on a white background)”.<sup><a href="#s7">7</a></sup> White text you can't see in Word may show up plainly on a reader with a black background.</li>
+<li><b>Stripping everything through Notepad.</b> Pasting the book into a plain-text editor is a fix you will see suggested online, and it does remove the clutter. Plain text cannot hold italics, though, so it removes every one of yours too.</li>
+</ul>
+<hr />
+<h2>How to start with a clean file</h2>
+<p>The Microsoft paths and shortcuts below come from its own help pages, as of December 2026. The order is my advice.<sup><a href="#s6">6</a></sup></p>
+<ol>
+<li><b>Work on a copy.</b> Microsoft recommends running the Document Inspector on a copy of the original, and the same caution suits any clean-up.<sup><a href="#s7">7</a></sup></li>
+<li><b>Deal with italics first.</b> The Replace box (Home, Editing, Replace) has a Format button that searches by font formatting.<sup><a href="#s9">9</a></sup> Use it to find every italic and give them a character style of your own. Microsoft's page describes the button but not the full steps, so expect a little trial and error.</li>
+<li><b>See what's really there.</b> Ctrl+Shift+8 shows tabs and paragraph marks. Shift+F1 opens the Reveal Formatting pane.</li>
+<li><b>Clear the hand formatting.</b> Select all, then press Ctrl+Spacebar to remove manual character formatting and Ctrl+Q to remove paragraph formatting. KDP's paperback help gives the same two shortcuts.<sup><a href="#s4">4</a></sup> Italics held in a character style aren't manual formatting, so they should survive, but check. Clear All Formatting in the Home tab's Font group removes italics along with everything else.<sup><a href="#s8">8</a></sup></li>
+<li><b>Rebuild with styles.</b> Set the Normal style once, as KDP suggests (spacing before and after 0 pt, single line spacing, a 0.2-inch first-line indent), then apply Heading 1 to every chapter title.<sup><a href="#s1">1</a></sup></li>
+<li><b>Paste new material as text.</b> Ctrl+Shift+V pastes text only. To make that the default, go to File, Options, Advanced, then Cut, copy, and paste, and change Pasting from other programs.<sup><a href="#s6">6</a>,<a href="#s5">5</a></sup></li>
+</ol>
+<hr />
+<h2>Before you upload</h2>
+<ul class="check">
+<li>Every chapter title uses a heading style, and your converter's contents list shows each one.</li>
+<li>No tabs or spacebar indents remain (Ctrl+Shift+8 will show them).</li>
+<li>No empty paragraphs are doing the job of spacing.</li>
+<li>Body text has no font, size or colour set by hand.</li>
+<li>Track Changes is off, and the Document Inspector has been run on a copy.</li>
+<li>Your italics are still there after the clean-up.</li>
+<li>You have opened the finished EPUB in a reading app's dark mode and read a chapter.</li>
+</ul>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li id="s1">“eBook Manuscript Formatting Guide”. <span class="src-pub">Amazon Kindle Direct Publishing.</span> <a href="https://kdp.amazon.com/en_US/help/topic/G200645680">kdp.amazon.com/en_US/help/topic/G200645680</a>. Supports the Normal-style settings (0 pt spacing, single line spacing, 0.2-inch indent), “Tab spacing doesn't convert to Kindle”, the rule on hard returns, and turning Track Changes off.</li>
+<li id="s2">“Text Guidelines - Reflowable”. <span class="src-pub">Amazon Kindle Direct Publishing.</span> <a href="https://kdp.amazon.com/en_US/help/topic/GH4DRT75GWWAGBTU">kdp.amazon.com/en_US/help/topic/GH4DRT75GWWAGBTU</a>. Supports the rules on imposed font colour, default font size, non-breaking spaces and double spacing.</li>
+<li id="s3">“Basic HTML Formatting Guidelines”. <span class="src-pub">Amazon Kindle Direct Publishing.</span> <a href="https://kdp.amazon.com/en_US/help/topic/G200673220">kdp.amazon.com/en_US/help/topic/G200673220</a>. Supports the quoted night-mode warning.</li>
+<li id="s4">“Convert a Paperback Word File to PDF”. <span class="src-pub">Amazon Kindle Direct Publishing.</span> <a href="https://kdp.amazon.com/help/topic/G202188020">kdp.amazon.com/help/topic/G202188020</a>. Supports Ctrl+Q and Ctrl+Space as KDP's own clean-up shortcuts (a paperback guide).</li>
+<li id="s5">“Control the formatting when you paste text in Word”. <span class="src-pub">Microsoft Support.</span> <a href="https://support.microsoft.com/en-us/office/control-the-formatting-when-you-paste-text-20156a41-520e-48a6-8680-fb9ce15bf3d6">support.microsoft.com/…/control-the-formatting-when-you-paste-text…</a>. Supports the paste option names and the File, Options, Advanced path to the paste defaults.</li>
+<li id="s6">“Keyboard shortcuts in Word”. <span class="src-pub">Microsoft Support.</span> <a href="https://support.microsoft.com/en-us/office/keyboard-shortcuts-in-word-95ef89dd-7142-4b50-afb2-f762f663ceb2">support.microsoft.com/…/keyboard-shortcuts-in-word…</a>. Supports Ctrl+Shift+V, Ctrl+Spacebar, Ctrl+Q, Shift+F1 and Ctrl+Shift+8.</li>
+<li id="s7">“Remove hidden data and personal information by inspecting documents, presentations, or workbooks”. <span class="src-pub">Microsoft Support.</span> <a href="https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f">support.microsoft.com/…/remove-hidden-data…</a>. Supports the quoted limit on hidden text and the advice to inspect a copy.</li>
+<li id="s8">“Clear all text formatting”. <span class="src-pub">Microsoft Support.</span> <a href="https://support.microsoft.com/en-us/office/clear-all-text-formatting-c094c4da-7f09-4cea-9a8d-c166949c9c80">support.microsoft.com/…/clear-all-text-formatting…</a>. Supports where Clear All Formatting sits and that it removes italics.</li>
+<li id="s9">“Replace Text” and “Find and replace text in Word”. <span class="src-pub">Microsoft Support.</span> <a href="https://support.microsoft.com/en-us/office/replace-text-5b459a33-5bdf-4052-9508-f50127b90a75">support.microsoft.com/…/replace-text…</a>. Supports the Home, Editing, Replace path and the Format button.</li>
+<li id="s10">“Transferring Files Between HTML and Office Document Formats”, Microsoft Office 2000 Resource Kit. <span class="src-pub">Microsoft Learn (archived).</span> <a href="https://learn.microsoft.com/en-us/previous-versions/office/office-10/aa832982(v=office.10)">learn.microsoft.com/…/aa832982(v=office.10)</a>. Supports the quoted explanation of how Office preserves formatting in HTML.</li>
+<li id="s11">“When I use Microsoft Word to make web pages, why is the resulting code so long?” (archived). <span class="src-pub">Indiana University Knowledge Base.</span> <a href="https://kb.iu.edu/d/aiai">kb.iu.edu/d/aiai</a>. A secondary source, used for history only. Supports the “almost double” quote and the 2018 last-modified date.</li>
+<li id="s12">“EPUB 3.3”, W3C Recommendation, 13 January 2026. <span class="src-pub">W3C.</span> <a href="https://www.w3.org/TR/epub-33/">w3.org/TR/epub-33</a>. Supports XHTML and SVG content documents and CSS support.</li>
+<li id="s13">“Smashwords Style Guide”, Mark Coker. <span class="src-pub">Smashwords.</span> <a href="https://www.smashwords.com/books/view/52">smashwords.com/books/view/52</a>. Supports the 2008 release and the download figure the store page advertises.</li>
+<li id="s14">Beuk Studio Press's own conversion test. <span class="src-pub">Two Word files made with python-docx 1.2.0, converted with LibreOffice 24.2.7.2 and pandoc 3.1.3.</span> Supports every figure in the test table and the paragraphs around it.</li>
+</ol>
+</section>

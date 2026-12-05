@@ -22,11 +22,15 @@ An inline* picture without a line, a line naming no file or no heading, two pict
 a section with no paragraph stops the run. A pic-* file an earlier run wrote and this one does not is
 removed.
 
-  python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en] [--date-from-page]
+  python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en]
+                                  [--date-from-page | --date-from-folder]
 
 The folder's date and the page's dateline must agree, or the run stops. --date-from-page serves a post
 whose folder says otherwise on the page's date, and says so for each one (V, 2026-12-03: four posts whose
-folders were renamed after the pages were dated; the pages' dates were chosen).
+folders were renamed after the pages were dated; the pages' dates were chosen). --date-from-folder serves
+it on the folder's date instead, and says so for each one (V, 2026-12-04: "I've changed the folder dates
+of the articles … just follow the folder names", one post a day). The served dateline is the front
+matter's date either way; the word check still reads the page's own dateline as written.
 
 WORD FOR WORD. The title, standfirst, meta line, article, "How this was made" line and sources come
 across unchanged and in order: the run compares the words of what it read with the words of what it
@@ -40,7 +44,12 @@ wrote and stops on any difference. Only markup changes:
   - a link to another post's claude.ai artifact becomes that post's /blog address, mapped from the
     artifact address each post's fact-check.md records (its first lines); an artifact link without a
     record stops the run, as does any claude.ai link;
-  - source anchors become s1, s2, ... and links lose target and rel.
+  - source anchors become s1, s2, ... and links lose target and rel;
+  - in the sources written as a linked title, a publisher line and a note (a.src-t, span.src-p, the
+    posts of 17-21 November), the title is the blog's src-title holding its link and the publisher
+    line its src-pub, each on a line of its own as the page set them; the page's "↩" back-links
+    (a.src-back, to the note's own anchor, which the blog does not keep) are dropped, each checked
+    to be exactly that.
 An element, class or link the lists below do not know stops the run, by name: a new kind of thing in a
 post is a decision, never something to drop quietly. fact-check.md is never copied: it is the
 writer's private record, and this repository is public.
@@ -137,7 +146,7 @@ def words(s):
 ALLOWED = {
     "p": {"lede", "label"}, "h2": set(), "h3": set(), "hr": set(), "ul": {"check"}, "ol": {"check"}, "li": set(),
     "blockquote": {"excerpt"}, "cite": set(), "aside": {"pull"}, "div": {"example", "tablewrap"},
-    "table": set(), "caption": set(), "thead": set(), "tbody": set(), "tr": set(), "th": set(), "td": set(),
+    "table": set(), "caption": set(), "thead": set(), "tbody": set(), "tr": {"grp"}, "th": set(), "td": set(),
     "a": set(), "b": set(), "strong": set(), "i": set(), "em": set(), "code": set(), "small": set(),
     "sup": set(), "sub": set(), "br": set(), "span": {"src-title", "src-pub", "src-note"},
     "section": {"sources"},
@@ -152,9 +161,12 @@ BLOCK_CLASSES = {
     # the "sheet" posts (article.sheet > div.essay): lead + first is the opening paragraph with its drop
     # capital; plain is a bulleted list (the page draws its bullets as diamonds); tbl wraps a table
     ("p", "lead"): "lede", ("p", "first"): "lede", ("ul", "plain"): None, ("div", "tbl"): "tablewrap",
+    # a table row that names the group of rows under it ("Sans serifs"), one cell across the table
+    ("tr", "grp"): "grp",
 }
 SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note"}
-KEEP_ATTRS = {"a": {"href"}, "th": {"scope", "colspan", "rowspan"}, "td": {"colspan", "rowspan"}}
+# ol start: a numbered list that carries on another's count across a heading (5., 9., 16.)
+KEEP_ATTRS = {"a": {"href"}, "th": {"scope", "colspan", "rowspan"}, "td": {"colspan", "rowspan"}, "ol": {"start"}}
 # data-label: a table cell's column name, repeated for the page's own narrow-screen layout (the words are the header's)
 QUIET_ATTRS = {"target", "rel", "id", "aria-labelledby", "aria-label", "aria-hidden", "title", "data-label"}
 
@@ -214,6 +226,13 @@ class Importer:
             if cls - {"pull"} or set(node.attrs) - {"class"}:
                 raise ValueError(f"<p class=\"{' '.join(sorted(cls))}\"> with more than a pull quote's class")
             return [Out("aside", {"class": "pull"}, [Out("p", {}, self.kids(node, in_sources))])]
+        if tag == "a" and in_sources and cls == {"src-t"}:  # a source's title, as a link to it
+            if set(node.attrs) != {"class", "href"}:
+                raise ValueError(f"<a class=\"src-t\"> with {sorted(set(node.attrs) - {'class'})}, not only a link")
+            return [Out("span", {"class": "src-title"},
+                        [Out("a", {"href": self.href(node.attrs["href"])}, self.kids(node, in_sources))])]
+        if tag == "span" and in_sources and cls == {"src-p"}:  # its publisher · domain: a line of its own on the page
+            return [Out("br"), Out("span", {"class": "src-pub"}, self.kids(node, in_sources)), Out("br")]
         if tag == "span" and in_sources:
             if not cls:
                 return self.kids(node, in_sources)
@@ -239,6 +258,8 @@ class Importer:
             if k == "class":
                 continue
             if k in KEEP_ATTRS.get(tag, set()):
+                if k == "start" and not re.fullmatch(r"[1-9]\d{0,3}", v):
+                    raise ValueError(f"<ol start=\"{v}\">: a list starts at a number")
                 attrs[k] = self.href(v) if k == "href" else v
             elif k in QUIET_ATTRS:
                 self.note(f"{tag}[{k}]")
@@ -319,7 +340,21 @@ def artifact_map(root):
     return out
 
 
-def import_post(folder, out_root, artifact_slugs, date_from_page=False):
+def drop_back_links(folder, sources, imp):
+    """The page's "↩" after each source, back to the note that cites it: the blog keeps no anchor on the
+    note, so the link is chrome. Each must be exactly that (↩, to #cite-<its source's id>) to go."""
+    for li in [n for n in walk(sources) if n.tag == "li"]:
+        for a in [c for c in li.children if isinstance(c, Node) and "src-back" in c.classes()]:
+            if a.tag != "a" or a.classes() != {"src-back"} or text(a).strip() != "↩" \
+                    or a.attrs.get("href") != f"#cite-{li.attrs.get('id')}":
+                raise ValueError(f"{folder.name}: a src-back in source {li.attrs.get('id')!r} that is not its ↩ back to the text")
+            li.children.remove(a)
+            imp.note("a.src-back (the ↩ back to the note)")
+    if any("src-back" in n.classes() for n in walk(sources)):
+        raise ValueError(f"{folder.name}: a src-back that is not directly in a source")
+
+
+def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_from_folder=False):
     m = re.match(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$", folder.name)
     if not m:
         raise ValueError(f"{folder.name}: a post folder is named YYYY-MM-DD-slug, in lower case")
@@ -353,6 +388,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
     for n in (h1, stand):
         if any(isinstance(c, Node) for c in n.children):
             raise ValueError(f"{folder.name}: <{n.tag}> holds markup; the blog keeps the title and standfirst as plain text")
+    drop_back_links(folder, sources, imp)
 
     title, standfirst, made_text = one_line(text(h1)), one_line(text(stand)), one_line(text(made))
     caption_text = one_line(text(caption)) if caption is not None else ""
@@ -364,13 +400,16 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
     rm = re.fullmatch(r"(\d+) min read", parts[3])
     if not dm or dm.group(2) not in MONTHS or not rm:
         raise ValueError(f"{folder.name}: cannot read the date or the reading time in {text(meta)!r}")
-    date = datetime.date(int(dm.group(3)), MONTHS[dm.group(2)], int(dm.group(1)))
-    redated = None
-    if date != folder_date:
-        if not date_from_page:
-            raise ValueError(f"{folder.name}: the page is dated {date}, the folder {folder_date}"
-                             " (--date-from-page serves it on the page's date)")
-        redated = (folder_date, date)  # the writer's dateline decides; the folder's name is only where it was found
+    page_date = datetime.date(int(dm.group(3)), MONTHS[dm.group(2)], int(dm.group(1)))
+    date, redated = page_date, None  # date: the one served
+    if page_date != folder_date:
+        if date_from_folder:
+            date, redated = folder_date, (folder_date, page_date, "folder")  # V, 2026-12-04: the folder's name decides
+        elif date_from_page:
+            redated = (folder_date, page_date, "page")  # V, 2026-12-03: the writer's dateline decides
+        else:
+            raise ValueError(f"{folder.name}: the page is dated {page_date}, the folder {folder_date}"
+                             " (--date-from-page serves it on the page's date, --date-from-folder on the folder's)")
     kicker = find(root, lambda n: n.classes() & {"issue", "kicker"})
     if kicker is not None and one_line(text(kicker)) != category:
         raise ValueError(f"{folder.name}: the kicker says {text(kicker)!r}, the meta line {category!r}")
@@ -404,7 +443,10 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
         # an id, where a post gives one, must be the entry's number (the sheet posts give none: no note points at them)
         if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-){i}", li.attrs["id"])):
             raise ValueError(f"{folder.name}: source {i} is <{li.tag} id={li.attrs.get('id')!r}>")
-        items.append(Out("li", {"id": f"s{i}"}, imp.kids(li, in_sources=True)))
+        kids = imp.kids(li, in_sources=True)
+        while kids and ((isinstance(kids[-1], str) and not kids[-1].strip()) or (isinstance(kids[-1], Out) and kids[-1].tag == "br")):
+            kids.pop()  # the publisher line's break, where no note follows it
+        items.append(Out("li", {"id": f"s{i}"}, kids))
     srcs = Out("section", {"class": "sources"}, [Out("h2", {}, [one_line(text(heads[0]))]), Out("ol", {}, items)])
     known = {f"#s{i}" for i in range(1, len(items) + 1)}
 
@@ -423,7 +465,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False):
 
     # word for word: what was read against what is written
     read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(sources, True)]))
-    wrote = words(" ".join([title, standfirst, meta_line(category, date, minutes), "".join(out_text(c) for c in body), made_text, caption_text, out_text(srcs)]))
+    wrote = words(" ".join([title, standfirst, meta_line(category, page_date, minutes),"".join(out_text(c) for c in body), made_text, caption_text, out_text(srcs)]))
     if read != wrote:
         i = next((k for k, (a, b) in enumerate(zip(read, wrote)) if a != b), min(len(read), len(wrote)))
         raise ValueError(f"{folder.name}: the words differ at word {i}: read {read[max(0, i - 6):i + 6]}, wrote {wrote[max(0, i - 6):i + 6]}")
@@ -551,16 +593,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("folders", nargs="+", type=Path)
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "content" / "blog" / "en")
-    ap.add_argument("--date-from-page", action="store_true",
-                    help="where a folder's date and the page's dateline differ, serve the post on the page's date (said per post)")
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--date-from-page", action="store_true",
+                       help="where a folder's date and the page's dateline differ, serve the post on the page's date (said per post)")
+    which.add_argument("--date-from-folder", action="store_true",
+                       help="where a folder's date and the page's dateline differ, serve the post on the folder's date (said per post)")
     a = ap.parse_args()
     failed = 0
     for folder in a.folders:
         try:
-            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page)
+            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page, a.date_from_folder)
             print(f"{r['dest']}: {r['words']} words, {r['sources']} sources, picture {r['from']} -> {r['thumb']}")
             if r["redated"]:
-                print(f"    from {folder.name}: the folder says {r['redated'][0]}, the page {r['redated'][1]}; served on the page's date")
+                print(f"    from {folder.name}: the folder says {r['redated'][0]}, the page {r['redated'][1]}; served on the {r['redated'][2]}'s date")
             for old, new in r["links"]:
                 print(f"    link {old} -> {new}")
             for stem, src, heading, size in r["pictures"]:

@@ -161,9 +161,11 @@ export const BODY_TAGS = new Set([
 export const BODY_CLASSES: Record<string, string[]> = {
   p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt'], aside: ['pull'],
   div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'], figure: ['pic'],
+  tr: ['grp'],
 };
 const BODY_ATTRS: Record<string, string[]> = {
   a: ['href'], th: ['scope', 'colspan', 'rowspan'], td: ['colspan', 'rowspan'], li: ['id'], img: ['src', 'width', 'height', 'alt'],
+  ol: ['start'],
 };
 
 /** Every problem in the blog's files, as sentences; none means the blog is whole. */

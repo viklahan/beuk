@@ -78,6 +78,19 @@ const printWindow: Window = new Proxy(window, {
 });
 /** The listeners print's code holds on the window (the tests read it). */
 export const printListeners = (): number => tracked.length;
+/** 1.0's timers for print's code (the interior view's page-turn announcement, pivSay, 300 ms out; a ruler's rebuild;
+ *  the resize redraw) belong to the dialogs' host, as its listeners do: once printUnwire has run (the host going, i.e.
+ *  the app: PrintModals' unmount), a timer still pending does nothing when it fires. Without this, a pivSay armed by a
+ *  page turn could fire after a test file's page had gone and throw `document is not defined`: every test passed, the
+ *  run failed (the studio suite on CI, 2026-12-04). A generation, not a list of ids: 1.0 clears its own timers with the
+ *  global clearTimeout, so a list would keep every one it cleared. */
+let printGeneration = 0;
+const printSetTimeout = (fn: (...a: unknown[]) => void, ms?: number, ...args: unknown[]) => {
+  const at = printGeneration;
+  return setTimeout(() => {
+    if (at === printGeneration) fn(...args);
+  }, ms);
+};
 
 /* ---- the module ---- */
 let loading: Promise<PrintClosure> | null = null;
@@ -111,7 +124,7 @@ export function loadPrint(): Promise<PrintClosure> {
         $: print$,
         document,
         window: printWindow,
-        setTimeout: (fn: (...a: unknown[]) => void, ms?: number, ...args: unknown[]) => setTimeout(fn, ms, ...args),
+        setTimeout: printSetTimeout,
         requestAnimationFrame: (fn: FrameRequestCallback) => requestAnimationFrame(fn),
         ResizeObserver: typeof ResizeObserver === 'undefined' ? undefined : ResizeObserver,
         Image: globalThis.Image,
@@ -166,6 +179,7 @@ let wiredHost: HTMLElement | null = null;
  *  resize, which reads #modalPrintView) go with them, and the next host is wired afresh (second review, Minor 2). */
 export function printUnwire(host: HTMLElement): void {
   for (const x of tracked.splice(0)) window.removeEventListener(x.type, x.fn, x.opts);
+  printGeneration++; // its pending timers do nothing now (see printSetTimeout)
   if (wiredHost === host) wiredHost = null;
 }
 /** 1.0's initPrint and initPrintView, on a newly built export modal (ExportModal, once per book), inside the export

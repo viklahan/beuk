@@ -33,13 +33,20 @@ const picUrl = (p: BlogPost, small = false): string =>
 /** A picture inside the article, as served: its 640 px copy unless the column is wider, with its own
  *  ?v=, and lazy, since it stands below the fold. The column is the article card's (.post, 780 px less
  *  its padding: 660 px). Below 780 px it is the screen less at least 78 px (measured at 390 px: the page's
- *  and the card's padding and border), so a 390 px phone at 2x takes the 640 px copy, not the 1600. */
+ *  and the card's padding and border), so a 390 px phone at 2x takes the 640 px copy, not the 1600.
+ *  A picture taller than it is wide (the manga article's vertical strip, 2026-12-04) stands at most
+ *  560 px tall, centred, as a tall lead picture does; its width is then that height's share. */
+export const TALL_PICTURE_MAX_PX = 560;
 function inlinePicture(p: BlogPost, file: string, width: string, height: string): string {
   const pic = p.pictures.find((x) => x.file === file);
   const q = pic?.version ? `?v=${pic.version}` : '';
   const big = `/blog/${p.slug}/${file}${q}`;
   const small = `/blog/${p.slug}/${file.replace(/\.jpg$/, '-640.jpg')}${q}`;
-  return `<figure class="pic"><img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="(max-width: 780px) calc(100vw - 78px), 660px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" /></figure>`;
+  const tall = Number(height) > Number(width);
+  const sizes = tall
+    ? `${Math.min(660, Math.ceil((TALL_PICTURE_MAX_PX * Number(width)) / Number(height)))}px`
+    : '(max-width: 780px) calc(100vw - 78px), 660px';
+  return `<figure class="pic${tall ? ' tall' : ''}"><img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" /></figure>`;
 }
 
 function navClass(href: string): string {
