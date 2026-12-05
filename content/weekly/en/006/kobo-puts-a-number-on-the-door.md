@@ -10,6 +10,6 @@ The clear cases are easy, Tamblyn argues. The hard part is the sizable middle, w
 
 The detection software Kobo has evaluated regularly mistakes human writing for AI and the reverse, and none of it estimates well how much of a text a machine produced. He judges the risk of falsely labeling a book, and damaging an author’s career, too high. Asking authors to certify their books AI-free was considered, but the people flooding the catalog, he expects, would not be honest about it.
 
-The essay announces no final rule. Tamblyn says Kobo’s teams set out to establish a policy and ended up leaning toward what he calls Book Community First, putting authors, publishers and editors ahead of a rival Readers First approach. The essay describes no appeal route for rejected authors.
+The essay announces no final rule. Tamblyn says Kobo’s teams set out to establish a policy and ended up leaning toward what he calls Book Community First, which supports not only readers but authors, publishers and editors, over a rival Readers First approach. The essay describes no appeal route for rejected authors.
 
-:: A retailer that distrusts detectors still rejects books, so human judgment is doing the sorting. Keep dated drafts and notes, and if Kobo turns a book away, ask what review it received and how to respond.
+:: A retailer that distrusts detectors still rejects books, and the essay does not say how each one is judged. Keep dated drafts and notes, and if Kobo turns a book away, ask what review it received and how to respond.

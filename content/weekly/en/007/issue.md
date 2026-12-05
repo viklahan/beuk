@@ -8,7 +8,7 @@ tagline: The indie publisher's broadsheet
 price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
 weatherPlace: Vancouver, Canada
-weatherReading: Sunny, 23 °C
+weatherReading: Mostly sunny, 23 °C
 weatherNote: at local noon · high 26 °C by 4 p.m.
 weatherIcon: weather.svg
 ---

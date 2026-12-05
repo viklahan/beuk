@@ -4,7 +4,7 @@ section: The Platform Desk
 byline: The Beuk Desk
 deck: A rival email service reports the free tier now stops at 250 active subscribers and 2,500 emails a month, and that paid plans cost more at every size
 ---
-MailerLite has cut its free plan for the second time since September 2025, [EmailOctopus reported](https://emailoctopus.com/blog/mailerlite-pricing-update) on June 18. According to the post, the free tier’s subscriber limit “has dropped from 500 to 250 active subscribers,” and its monthly sending limit has fallen from 12,000 emails to 2,500. The original free plan, which allowed 1,000 subscribers, ended in September 2025.
+MailerLite has cut its free plan for a second time, after a first cut in September 2025, [EmailOctopus reported](https://emailoctopus.com/blog/mailerlite-pricing-update) on June 18. According to the post, the free tier’s subscriber limit “has dropped from 500 to 250 active subscribers,” and its monthly sending limit has fallen from 12,000 emails to 2,500. The original free plan, which allowed 1,000 subscribers, ended in September 2025.
 
 The post says the new limits will soon apply to existing customers as well as new ones. It gives no date for the switch.
 

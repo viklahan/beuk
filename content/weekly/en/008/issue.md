@@ -17,7 +17,7 @@ weatherIcon: weather.svg
 - [Commonwealth Foundation — 2026 Commonwealth Short Story Prize Update, by Razmi Farook (June 22)](https://commonwealthfoundation.com/?p=40382)
 - [ElevenLabs — ElevenLabs releases The Odyssey audiobook narrated by Sir Michael Caine’s AI voice, by Dustin Blank and Jack McDermott (June 23)](https://elevenlabs.io/blog/the-odyssey-michael-caine)
 - [The A.V. Club — Odysseus to face AI-generated Michael Caine in new The Odyssey audiobook, by Drew Gillis (June 23)](https://www.avclub.com/the-odyssey-ai-audiobook)
-- [Association of American Publishers — AAP April 2026 StatShot Report: Overall Publishing Industry Up 4.4% for Month of April and Up 1.7% Year-to-Date (June 24)](https://publishers.org/news/aap-april-2026-statshot-report-overall-publishing-industry-up-4-4-for-month-of-april-and-up-1-7-year-to-date/)
+- [Association of American Publishers — AAP April 2026 StatShot Report: Overall Publishing Industry Up 4.4% for Month of April, and Up 1.7% Year-To-Date (June 24)](https://publishers.org/news/aap-april-2026-statshot-report-overall-publishing-industry-up-4-4-for-month-of-april-and-up-1-7-year-to-date/)
 - [Book Riot — Commonwealth Foundation Clears Writers Accused of Using AI, by Rebecca Joines Schinsky (June 25)](https://bookriot.com/commonwealth-foundation-short-story-prize-ai-allegations-cleared/)
 - [W3C Publishing Maintenance Working Group — Telco minutes, 25 June 2026 (June 25)](https://w3c.github.io/pm-wg/minutes/2026-06-25.html)
 - [Brittle Paper — Commonwealth Short Story Prize Clears Regional Winners of AI Use Following Month-Long Review, by Blessing Uwisike (June 26)](https://brittlepaper.com/2026/06/commonwealth-short-story-prize-clears-regional-winners-of-ai-use-following-month-long-review/)

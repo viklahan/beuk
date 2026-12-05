@@ -8,4 +8,4 @@ At the [W3C Publishing Maintenance Working Group](https://w3c.github.io/pm-wg/mi
 
 On merging imported annotations, Herman noted that inconsistent book metadata leaves reading systems matching by heuristics and suggested recasting the section as use cases.
 
-:: Nothing to change yet. But if readers’ highlights are ever to follow your book between apps, they will be matched on your title, author and identifier metadata. Keep it consistent.
+:: Nothing to change yet. But if readers’ highlights are ever to follow your book between apps, they are likely to be matched on your title, author and identifier metadata. Keep it consistent.

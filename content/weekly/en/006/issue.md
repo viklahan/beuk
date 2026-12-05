@@ -9,7 +9,7 @@ price: Price: one honest sentence
 note: Set at the Beuk Desk; every claim below traces to a fetched source.
 weatherPlace: Fairbanks, Alaska
 weatherReading: Partly cloudy, 19 °C
-weatherNote: at local noon · afternoon high 21 °C
+weatherNote: at local noon · high 21 °C
 weatherIcon: weather.svg
 ---
 ## Sources — fetched in full, all published 9 – 12 June 2026

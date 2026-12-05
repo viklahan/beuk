@@ -4,6 +4,21 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-05 — Beuk Weekly: the May–June back issues, checked against their sources
+
+- **Eight new back issues:** the weeks of 11 May to 29 June 2026 are now Editions 1–8. Every existing issue moves up eight, so the stand holds 26 issues (PR #132).
+  - Old story addresses still redirect to the new numbers.
+  - Old issue addresses (`/school/weekly/1` to `/18`) now open different issues.
+- **Checked against the sources:** before the merge, every factual claim in the 40 stories, the takeaways, the leaders and the weather ears was checked against the sources each issue cites. That came to 75 sources and 8 METAR archives.
+- **41 corrections:** none of them is an invented figure, name or quotation. They are:
+  - paraphrases that drifted from their source;
+  - quotations or arguments credited to the wrong speaker;
+  - a missing co-author;
+  - two sentences no source supports, cut;
+  - source titles corrected to the real headlines;
+  - a minutes link that moved;
+  - three weather details.
+
 ## 2026-12-05 — Blog: every source shown the same way, and the sixteenth article
 
 - **Sources, one way in every article:** the title links to the work, the next line gives the publisher and the site the link goes to, and the writer's note follows. Addresses are no longer printed out (some articles showed full `https://` addresses).
