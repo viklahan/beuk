@@ -16,21 +16,29 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
   return { status: res.status, html: await res.text(), headers: res.headers };
 }
 
-// Two articles on one day go in the order of their addresses.
+// Two articles on one day go in the order of their addresses. Since V's 2026-12-04 dating ("just follow
+// the folder names") there is one a day, 17 November to 2 December; 18 November's (selling direct vs
+// Amazon) waits for its picture.
 const SLUGS_NEWEST_FIRST = [
   'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
-  'epub-pdf-mobi', 'too-late-after-45', 'free-vs-paid-tools', 'what-beta-readers-look-for',
-  'cost-to-self-publish', 'pre-launch-checklist', 'traditional-vs-indie',
+  'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist', 'what-beta-readers-look-for',
+  'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'open-source-publishing-tools',
+  'designed-digital-books', 'manga-comics-digital-layout', 'free-fonts-ebooks',
 ];
 
-test('blog content: the eleven articles, newest first, whole', () => {
+test('blog content: the fifteen articles, newest first, whole', () => {
   const blog = loadBlogContent('en');
   assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
   assert.deepEqual(checkBlogContent(blog), []);
+  // Served on their folders' dates (V, 2026-12-04), one a day, newest 2 December.
+  assert.deepEqual(blog.posts.map((p) => p.date), [
+    '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
+    '2026-11-24', '2026-11-23', '2026-11-22', '2026-11-21', '2026-11-20', '2026-11-19', '2026-11-17',
+  ]);
   const first = blog.bySlug.get('pre-launch-checklist')!;
   assert.equal(first.title, 'Before you press Publish: the pre-launch book checklist');
   assert.equal(first.category, 'Publishing');
-  assert.equal(first.date, '2026-11-24');
+  assert.equal(first.date, '2026-11-26');
   assert.equal(first.readMinutes, 7);
   assert.match(first.made, /^How this was made: /);
   // The two links to other articles' claude.ai pages lead to the articles here (from each article's fact-check record).
@@ -48,10 +56,11 @@ test('blog content: the eleven articles, newest first, whole', () => {
   const tall = blog.posts.filter((p) => p.thumbnailHeight > p.thumbnailWidth).map((p) => p.slug);
   assert.deepEqual(tall, ['free-vs-paid-tools']);
   assert.equal(longDate('2026-11-24'), '24 November 2026');
-  // The four written as a "sheet" (V, 2026-12-03): served on their pages' dates, not their folders';
-  // the pull quote is the blog's own, the ornaments are section breaks, the stamp and its caption stayed behind.
+  // The four written as a "sheet" (V, 2026-12-03): the pull quote is the blog's own, the ornaments are
+  // section breaks, the stamp and its caption stayed behind. (Served on their pages' dates until
+  // 2026-12-04, when V dated every post by its folder.)
   const sheet = blog.bySlug.get('cost-to-self-publish')!;
-  assert.equal(sheet.date, '2026-11-24');
+  assert.equal(sheet.date, '2026-11-22');
   assert.equal(blog.bySlug.get('traditional-vs-indie')!.date, '2026-11-23');
   assert.match(sheet.body, /<aside class="pull">\n<p>Editing and the cover are paid once/);
   assert.match(sheet.body, /^<p class="lede">Ask how much it costs/);
@@ -68,7 +77,19 @@ test('blog content: the eleven articles, newest first, whole', () => {
     'too-late-after-45': 'Beukbinders Guild, first class.', 'free-vs-paid-tools': 'Bound and checked at Beuk Studio Press.',
     'what-beta-readers-look-for': 'Beukbinders Guild, first class.', 'cost-to-self-publish': 'Beukbinders Guild, first class.',
     'pre-launch-checklist': 'Bound and checked at Beuk Studio Press.', 'traditional-vs-indie': 'Beukbinders Guild, first class.',
+    'open-source-publishing-tools': 'Bound and checked at Beuk Studio Press.', 'designed-digital-books': 'Bound and checked at Beuk Studio Press.',
+    'manga-comics-digital-layout': 'Bound and checked at Beuk Studio Press.', 'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.',
   });
+  // The posts of 17-21 November (2026-12-04): a table's group rows, numbered lists that carry their
+  // count across headings, and sources written as a linked title, a publisher line and a note.
+  const fonts = blog.bySlug.get('free-fonts-ebooks')!;
+  assert.ok(fonts.body.includes('<tr class="grp"><td colspan="4">Sans serifs</td></tr>'), 'a group row');
+  assert.deepEqual([...blog.bySlug.get('designed-digital-books')!.body.matchAll(/<ol start="(\d+)">/g)].map((m) => m[1]), ['5', '9', '16']);
+  assert.ok(fonts.body.includes('<li id="s2"><span class="src-title"><a href="https://openfontlicense.org/ofl-faq/">“OFL-FAQ”, version 1.1-update8 (November 2026)</a></span><br /><span class="src-pub">SIL International, openfontlicense.org'),
+    'the linked title, then the publisher on a line of its own');
+  for (const p of blog.posts) {
+    assert.ok(!p.body.includes('↩') && !p.body.includes('cite-s'), `${p.slug}: the page's back-links to its notes stayed behind`);
+  }
 });
 
 test('blog: an article that quotes a price says prices are as of the time of writing', () => {
@@ -79,7 +100,7 @@ test('blog: an article that quotes a price says prices are as of the time of wri
     assert.ok(!quotesPrices(no), no);
   const blog = loadBlogContent('en');
   const noted = blog.posts.filter((p) => quotesPrices(p.body.slice(0, p.body.indexOf('<section class="sources">')))).map((p) => p.slug);
-  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'too-late-after-45', 'free-vs-paid-tools', 'cost-to-self-publish', 'pre-launch-checklist', 'traditional-vs-indie']);
+  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'designed-digital-books']);
 });
 
 test('blog: a picture replaced under its old name gets a new address (?v= is its bytes\' hash)', () => {
@@ -110,24 +131,42 @@ test('blog: a picture replaced under its old name gets a new address (?v= is its
 
 test('blog: pictures inside an article stand after the first paragraph of the sections pictures.txt names (V, 2026-12-03)', () => {
   const blog = loadBlogContent('en');
-  const p = blog.bySlug.get('best-llm-skills-writing')!;
-  assert.deepEqual(p.pictures.map((x) => [x.file, x.width, x.height]), [['pic-1.jpg', 1600, 873], ['pic-2.jpg', 1600, 873], ['pic-3.jpg', 1600, 873]]);
-  assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), 'each has its own version');
-  assert.equal(new Set(p.pictures.map((x) => x.version)).size, 3, 'three different pictures');
-  // Each figure follows the first paragraph after its heading, and the heading is the one pictures.txt names.
-  const blocks = p.body.split('\n');
-  const where = p.pictures.map((x) => {
-    const i = blocks.findIndex((b) => b.includes(`src="${x.file}"`));
-    const h = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
-    return { heading: h[0], firstParagraphBefore: i === h[1] + 2 && blocks[i - 1].startsWith('<p>') };
-  });
-  assert.deepEqual(where, [
-    { heading: '<h2>Why “best” keeps moving</h2>', firstParagraphBefore: true },
-    { heading: '<h2>Skills: write your house rules down once</h2>', firstParagraphBefore: true },
-    { heading: '<h2>What the stores and the law say</h2>', firstParagraphBefore: true },
-  ]);
+  // The section each picture follows, as each article's pictures.txt names it (2026-12-04: three more articles).
+  const PLACED: Record<string, Array<[string, number, number, string]>> = {
+    'best-llm-skills-writing': [
+      ['pic-1.jpg', 1600, 873, 'Why “best” keeps moving'],
+      ['pic-2.jpg', 1600, 873, 'Skills: write your house rules down once'],
+      ['pic-3.jpg', 1600, 873, 'What the stores and the law say'],
+    ],
+    'free-vs-paid-tools': [['pic-1.jpg', 1600, 1600, 'What free tools genuinely do well']],
+    'manga-comics-digital-layout': [
+      ['pic-1.jpg', 1600, 873, 'The page that refuses to reflow'],
+      ['pic-2.jpg', 1600, 873, 'Which way the pages turn'],
+      ['pic-3.jpg', 1600, 873, 'Spreads, and the single page that breaks them'],
+      ['pic-4.jpg', 679, 1600, 'Panel by panel: how stores zoom a page'],
+    ],
+    'free-fonts-ebooks': [
+      ['pic-1.jpg', 1600, 873, 'What “free” has to mean for a book you sell'],
+      ['pic-2.jpg', 1600, 873, 'How the 25 were chosen and checked'],
+      ['pic-3.jpg', 1600, 873, 'Where some of them came from'],
+    ],
+  };
+  for (const [slug, want] of Object.entries(PLACED)) {
+    const p = blog.bySlug.get(slug)!;
+    assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), `${slug}: each has its own version`);
+    assert.equal(new Set(p.pictures.map((x) => x.version)).size, want.length, `${slug}: different pictures`);
+    // Each figure follows the first paragraph after its heading, and the heading is the one pictures.txt names.
+    const blocks = p.body.split('\n');
+    const got = p.pictures.map((x) => {
+      const i = blocks.findIndex((b) => b.includes(`src="${x.file}"`));
+      const h = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
+      assert.ok(i === h[1] + 2 && blocks[i - 1].startsWith('<p>'), `${slug} ${x.file}: right after the section's first paragraph`);
+      return [x.file, x.width, x.height, h[0].replace(/^<h2>|<\/h2>$/g, '')];
+    });
+    assert.deepEqual(got, want, slug);
+  }
   // Every other article has none.
-  assert.deepEqual(blog.posts.filter((q) => q.pictures.length).map((q) => q.slug), ['best-llm-skills-writing']);
+  assert.deepEqual(blog.posts.filter((q) => q.pictures.length).map((q) => q.slug).sort(), Object.keys(PLACED).sort());
 });
 
 test('blog content: the check names what an article must not hold', () => {
@@ -183,7 +222,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.equal(page.status, 200);
     assert.match(page.html, /<h1>Your first ARC team: finding readers, delivering files<\/h1>/);
     // The meta line, as the article wrote it.
-    assert.match(page.html, /<p class="post-meta">The Beuk Blog · Launch &amp; marketing · <time datetime="2026-11-28">28 November 2026<\/time> · 7 min read<\/p>/);
+    assert.match(page.html, /<p class="post-meta">The Beuk Blog · Launch &amp; marketing · <time datetime="2026-11-30">30 November 2026<\/time> · 7 min read<\/p>/);
     assert.match(page.html, /<meta property="og:type" content="article" \/>/);
     const arcV = blog.bySlug.get('arc-team')!.pictureVersion;
     assert.match(arcV, /^[0-9a-f]{10}$/);
@@ -231,6 +270,13 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
       }
     }
     assert.ok(!/<img src="pic-/.test(llmHtml), 'no picture is left with its bare file name');
+    // A picture taller than wide (the manga article's strip, 679 x 1600) stands at most 560 px tall: its
+    // width there is 560 x 679 / 1600 = 238 px, which is what the browser is told to fetch for.
+    const strip = blog.bySlug.get('manga-comics-digital-layout')!.pictures.find((x) => x.file === 'pic-4.jpg')!;
+    const mangaHtml = (await getPage(s.base, '/blog/manga-comics-digital-layout')).html;
+    const stripSmall = `/blog/manga-comics-digital-layout/pic-4-640.jpg?v=${strip.version}`;
+    assert.ok(mangaHtml.includes(`<figure class="pic tall"><img src="${stripSmall}" srcset="${stripSmall} 640w, /blog/manga-comics-digital-layout/pic-4.jpg?v=${strip.version} 679w" sizes="238px" width="679" height="1600" alt=""`), 'the tall strip');
+    assert.equal((mangaHtml.match(/<figure class="pic tall">/g) ?? []).length, 1, 'only the strip is tall');
     assert.ok(llmHtml.indexOf('class="pic"') > llmHtml.indexOf('<div class="post-body">'), 'inside the article');
     assert.ok(llmHtml.lastIndexOf('class="pic"') < llmHtml.indexOf('<section class="sources">'), 'before its sources');
     for (const bad of ['/blog/best-llm-skills-writing/pic-4.jpg', '/blog/arc-team/pic-1.jpg', '/blog/best-llm-skills-writing/pictures.txt']) {
