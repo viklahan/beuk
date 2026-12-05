@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-04 — Four more blog articles, one article a day, and more pictures
+
+- **The Beuk Blog has four more articles:** "25 free fonts for professional eBooks", "How manga, comics and graphic novels are laid out on screen", "20 beautifully designed digital books to study" and "Open-source publishing tools worth trusting with your book".
+- **Every article now has its own day**, 17 November to 2 December, so the dates on some earlier articles have moved by a day or two. Their addresses are the same.
+- **More pictures inside articles:** three in the fonts article, four in the manga article (the tall comic strip is shown at a height that fits the screen), and one in "Free or paid formatting tools".
+- In the new articles, each source shows its title as a link, with the publisher on the line below.
+
 ## 2026-12-03 — Blog articles can have pictures inside them
 
 - **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
