@@ -21,8 +21,11 @@ in reading order; in a section with no paragraph (a list), after its first block
 paragraph: a picture never stands between a label and the list it names. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
 A line may add a third field, "| after: <words>" (V, 2026-12-05): the picture then goes after the one block
 of that section holding those words (for a list item, after its list), not after the first paragraph.
-An inline* picture without a line, a line naming no file or no heading, two pictures in one section, or
-a section with nothing in it stops the run. A pic-* file an earlier run wrote and this one does not is
+No picture goes in the article's last section, the closing list (V, 2026-12-05: "we do not need to put any
+images after we provide the end list to the reader"). Bottom up, the page reads sources, stamp, the closing
+list, the Beuk-mark break, then the last picture, which ends the section before the closing one.
+An inline* picture without a line, a line naming no file or no heading, two pictures in one section, a
+picture in the last section, or a section with nothing in it stops the run. A pic-* file an earlier run wrote and this one does not is
 removed.
 
   python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en]
@@ -877,6 +880,12 @@ def place_pictures(folder, body, places):
             raise ValueError(f"{folder.name}: two pictures in the section {heading!r}")
         # where it stands, as the run reports it
         at.append((i, src, f"{'the first paragraph' if body[i].tag == 'p' else 'the first block, a <' + body[i].tag + '>,'} of {heading!r}"))
+    # nothing pictured in the last section, the closing list (V, 2026-12-05)
+    closing = max((i for i, n in enumerate(body) if isinstance(n, Out) and n.tag == "h2"), default=None)
+    late = [src.name for i, src, _ in at if closing is not None and i > closing]
+    if late:
+        raise ValueError(f"{folder.name}: pictures.txt puts {', '.join(late)} in the last section, "
+                         f"{out_text(body[closing]).strip()!r}: no picture goes in the closing list (V, 2026-12-05)")
     at.sort(key=lambda x: x[0])
     out = [(f"pic-{k}", src, heading, Out("img", {"src": f"pic-{k}.jpg", "width": "", "height": "", "alt": ""}))
            for k, (_, src, heading) in enumerate(at, 1)]

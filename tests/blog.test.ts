@@ -246,7 +246,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-2.jpg', 1600, 900, "ISBNs: one per format, and some you can't take with you"],
       ['pic-3.jpg', 1600, 900, 'Links, contents and the file itself'],
       ['pic-4.jpg', 1600, 900, 'Hold the printed proof'],
-      ['pic-5.jpg', 1600, 900, 'The checklist'],
+      ['pic-5.jpg', 1600, 900, 'Pre-orders and the 72-hour cliff'],
     ],
     'epub-pdf-mobi': [
       ['pic-1.jpg', 1600, 900, 'What happened to MOBI'],
@@ -275,7 +275,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-2.jpg', 1600, 1067, 'What a direct sale costs'],
       ['pic-3.jpg', 1600, 1067, 'Exclusivity: the KDP Select question'],
       ['pic-4.jpg', 1600, 900, 'What you own when you sell direct'],
-      ['pic-5.jpg', 1600, 1067, 'Choosing your split'],
+      ['pic-5.jpg', 1600, 1067, 'The mistakes that cost money'],
     ],
     'arc-team': [
       ['pic-1.jpg', 1600, 1600, 'Why the first handful of reviews matters'],
@@ -294,10 +294,10 @@ test('blog: pictures inside an article stand after the first paragraph of the se
     'free-fonts-ebooks': [
       ['pic-1.jpg', 1024, 1024, 'What “free” has to mean for a book you sell'],
       ['pic-2.jpg', 1600, 873, 'How the 25 were chosen and checked'],
-      ['pic-3.jpg', 1408, 768, 'Where some of them came from'],
-      ['pic-4.jpg', 1600, 873, 'The EPUB wrinkle most guides skip'],
-      ['pic-5.jpg', 1600, 873, 'The mistakes people make'],
-      ['pic-6.jpg', 1600, 873, 'Before you embed a font'],
+      ['pic-3.jpg', 1600, 873, 'The list'],
+      ['pic-4.jpg', 1408, 768, 'Where some of them came from'],
+      ['pic-5.jpg', 1600, 873, 'The EPUB wrinkle most guides skip'],
+      ['pic-6.jpg', 1600, 873, 'The mistakes people make'],
     ],
     'designed-digital-books': [['pic-1.jpg', 1600, 873, 'Reflowable books that get the small things right']],
     'ebook-mistakes': [
@@ -306,24 +306,28 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-3.jpg', 1600, 1600, 'Pictures and the readers who cannot see them'],
       ['pic-4.jpg', 1600, 1600, 'The file and its navigation'],
       ['pic-5.jpg', 1600, 1600, 'Front matter, back matter and the rules'],
-      ['pic-6.jpg', 1600, 1600, 'Before you upload'],
+      ['pic-6.jpg', 1600, 1600, 'Front matter, back matter and the rules'],
     ],
     'open-source-publishing-tools': [
       ['pic-1.jpg', 1600, 873, 'What the licence actually promises you'],
       ['pic-2.jpg', 1600, 1600, 'Building and repairing the ebook: Sigil and calibre'],
       ['pic-3.jpg', 1600, 873, 'Print interiors and covers'],
-      ['pic-4.jpg', 1565, 1600, 'Your open-source toolkit, step by step'],
+      ['pic-4.jpg', 1565, 1600, 'The fine print on "open source"'],
     ],
   };
-  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). The checklist's
-  // list has a label over it (p.label), which is not a paragraph: the picture follows the list, never
-  // standing between a label and its list.
-  const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right',
-    'Your open-source toolkit, step by step', 'The checklist', 'Before you choose a tool', 'Before you upload']);
+  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). (A label over
+  // a list, p.label, is not a paragraph: a picture never stands between a label and its list. No pictured
+  // section has one since the checklist's picture left the closing list, 2026-12-05.)
+  const AFTER_LIST = new Set(['The mistakes people make', 'Reflowable books that get the small things right',
+    'The mistakes that cost money']);
   // A picture pictures.txt puts after a named line ("| after: words"): right after the block that holds it,
-  // a list as a whole (V, 2026-12-05: "put the last image after this line").
+  // a list as a whole, or a paragraph (V, 2026-12-05: "put the last image after this line"). The last three
+  // close the section before the closing list, the pictures that left it (V, 2026-12-05).
   const AFTER_LINE: Record<string, string> = {
     'free-vs-paid-tools pic-5.jpg': 'Paying a monthly subscription for a book a year, or buying a Mac-only app for a Windows household.',
+    'open-source-publishing-tools pic-4.jpg': 'study how clean markup is made',
+    'pre-launch-checklist pic-5.jpg': 'our guide to building an ARC team covers delivery',
+    'ebook-mistakes pic-6.jpg': 'inform us of the use of such tools or processes',
   };
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
@@ -338,7 +342,10 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       const heading = h[0].replace(/^<h2>|<\/h2>$/g, '');
       const label = (b: string) => b.startsWith('<p class="label">');
       const line = AFTER_LINE[`${slug} ${x.file}`];
-      if (line) {
+      if (line && /^<p[ >]/.test(blocks[i - 1])) {
+        assert.ok(i - 1 > h[1], `${slug} ${x.file}: right after a paragraph of its section`);
+        assert.ok(blocks[i - 1].replace(/<[^>]+>/g, '').includes(line), `${slug} ${x.file}: the paragraph holds the line`);
+      } else if (line) {
         const open = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => /^<[uo]l[ >]/.test(b)).pop()!;
         assert.ok(open[1] > h[1] && /^<\/[uo]l>$/.test(blocks[i - 1]), `${slug} ${x.file}: right after a list of its section`);
         assert.ok(blocks.slice(open[1], i).includes(`<li>${line}</li>`), `${slug} ${x.file}: the list holds the line`);
@@ -358,6 +365,27 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   }
   // Every other article has none.
   assert.deepEqual(blog.posts.filter((q) => q.pictures.length).map((q) => q.slug).sort(), Object.keys(PLACED).sort());
+});
+
+test('blog: no picture in an article\'s last section, the closing list (V, 2026-12-05)', () => {
+  // "We do not need to put any images after we provide the end list to the reader": bottom up, the page reads
+  // sources, stamp, the closing list, the Beuk-mark break, then the last picture. tools/blog/import_post.py
+  // refuses such a picture too; this holds the committed posts to it.
+  const blog = loadBlogContent('en');
+  for (const p of blog.posts) {
+    const blocks = p.body.split('\n');
+    const end = blocks.findIndex((b) => b.startsWith('<section class="sources">'));
+    const article = blocks.slice(0, end);
+    const closing = article.map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
+    const late = article.slice(closing[1]).filter((b) => b.includes('<figure class="pic">'));
+    assert.deepEqual(late, [], `${p.slug}: a picture in its closing section, ${closing[0]}`);
+  }
+  // the five that broke it on 2026-12-05 now end the section before the closing list with their last picture
+  for (const slug of ['free-fonts-ebooks', 'selling-direct-vs-amazon', 'open-source-publishing-tools', 'pre-launch-checklist', 'ebook-mistakes']) {
+    const blocks = blog.bySlug.get(slug)!.body.split('\n');
+    const last = blocks.map((b, k) => [b, k] as const).filter(([b]) => b.includes('<figure class="pic">')).pop()!;
+    assert.equal(blocks[last[1] + 1], '<hr />', `${slug}: the last picture stands right above the Beuk-mark break`);
+  }
 });
 
 test('blog content: the check names what an article must not hold', () => {
