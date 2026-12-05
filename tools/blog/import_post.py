@@ -17,7 +17,8 @@ INLINE PICTURES (V, 2026-12-03). A folder may hold pictures for inside the artic
 
 the picture's file, a bar, then the heading of the section it belongs to (straight or curly quotes alike).
 The picture goes after that section's first paragraph, as <figure class="pic">, numbered pic-1, pic-2, ...
-in reading order; in a section with no paragraph (a list), after its first block. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
+in reading order; in a section with no paragraph (a list), after its first block. A label (p.label) is not a
+paragraph: a picture never stands between a label and the list it names. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
 An inline* picture without a line, a line naming no file or no heading, two pictures in one section, or
 a section with nothing in it stops the run. A pic-* file an earlier run wrote and this one does not is
 removed.
@@ -560,13 +561,18 @@ def place_pictures(folder, body, places):
         if len(found) != 1:
             raise ValueError(f"{folder.name}: pictures.txt puts {src.name} under {heading!r}, "
                              f"{'which is no heading' if not found else 'a heading the article has twice'}")
+        # A label (p.label) names the list under it; it is not a paragraph, and a picture never
+        # stands between a label and its list (2026-12-04, the pre-launch article's checklist).
+        def is_label(n):
+            return n.tag == "p" and n.attrs.get("class") == "label"
         i = found[0] + 1
-        while i < len(body) and not (isinstance(body[i], Out) and body[i].tag in ("p", "h2")):
+        while i < len(body) and not (isinstance(body[i], Out) and body[i].tag in ("p", "h2") and not is_label(body[i])):
             i += 1
         if i == len(body) or body[i].tag != "p":
-            # a section with no paragraph (it is a list, 2026-12-04): the picture follows its first block
+            # a section with no paragraph (it is a list, 2026-12-04): the picture follows its first block,
+            # and a label and the block it names count as one
             i = found[0] + 1
-            while i < len(body) and not isinstance(body[i], Out):
+            while i < len(body) and not (isinstance(body[i], Out) and not is_label(body[i])):
                 i += 1
             if i == len(body) or body[i].tag in ("h2", "hr"):
                 raise ValueError(f"{folder.name}: the section {heading!r} has nothing for {src.name} to follow")

@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, INLINE_PICTURE, loadBlogContent, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { longDate, quotesPrices } from '../src/blog/render.js';
-import { createTestDb, startTestServer } from './helpers.js';
+import { longDate, quotesPrices, renderBlogPost } from '../src/blog/render.js';
+import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
    posts"): content/blog/en, brought in word for word by
@@ -52,9 +52,10 @@ test('blog content: the fifteen articles, newest first, whole', () => {
     const sources = (p.body.match(/<li id="s\d+">/g) ?? []).length;
     assert.ok(sources >= 10, `${p.slug}: ${sources} sources`);
   }
-  // The one portrait picture keeps its shape (the page shows it whole, not cropped to a band).
+  // No lead picture is portrait since 2026-12-04, when V gave free-vs-paid-tools a landscape one (the page
+  // still shows a portrait one whole, not cropped to a band: the pages test renders one).
   const tall = blog.posts.filter((p) => p.thumbnailHeight > p.thumbnailWidth).map((p) => p.slug);
-  assert.deepEqual(tall, ['free-vs-paid-tools']);
+  assert.deepEqual(tall, []);
   assert.equal(longDate('2026-11-24'), '24 November 2026');
   // The four written as a "sheet" (V, 2026-12-03): the pull quote is the blog's own, the ornaments are
   // section breaks, the stamp and its caption stayed behind. (Served on their pages' dates until
@@ -131,14 +132,79 @@ test('blog: a picture replaced under its old name gets a new address (?v= is its
 
 test('blog: pictures inside an article stand after the first paragraph of the sections pictures.txt names (V, 2026-12-03)', () => {
   const blog = loadBlogContent('en');
-  // The section each picture follows, as each article's pictures.txt names it (2026-12-04: three more articles).
+  // The section each picture follows, as each article's pictures.txt names it (2026-12-04: every article
+  // but the held selling-direct one and epub-happy-hour, which has no inline pictures).
   const PLACED: Record<string, Array<[string, number, number, string]>> = {
     'best-llm-skills-writing': [
       ['pic-1.jpg', 1600, 873, 'Why “best” keeps moving'],
       ['pic-2.jpg', 1600, 873, 'Skills: write your house rules down once'],
       ['pic-3.jpg', 1600, 873, 'What the stores and the law say'],
     ],
-    'free-vs-paid-tools': [['pic-1.jpg', 1600, 1600, 'What free tools genuinely do well']],
+    'free-vs-paid-tools': [
+      ['pic-1.jpg', 1600, 900, 'What the files have to pass'],
+      ['pic-2.jpg', 1600, 1600, 'What free tools genuinely do well'],
+      ['pic-3.jpg', 1600, 900, 'Where the free route runs out'],
+      ['pic-4.jpg', 1600, 900, 'What the paid apps charge for'],
+      ['pic-5.jpg', 1600, 900, 'Before you choose a tool'],
+    ],
+    'cost-to-self-publish': [
+      ['pic-1.jpg', 1600, 900, 'Where the big numbers come from'],
+      ['pic-2.jpg', 1600, 1067, 'Editing: the biggest line, and why'],
+      ['pic-3.jpg', 1600, 1067, 'The cover: what you are actually buying'],
+      ['pic-4.jpg', 1600, 1067, 'Formatting: often free, sometimes worth paying for'],
+      ['pic-5.jpg', 1600, 1067, 'Marketing: a tap, not a lump sum'],
+      ['pic-6.jpg', 1600, 900, 'Three hypothetical budgets'],
+    ],
+    'traditional-vs-indie': [
+      ['pic-1.jpg', 1600, 900, 'Who pays whom'],
+      ['pic-2.jpg', 1600, 900, 'Royalties: the share per copy'],
+      ['pic-3.jpg', 1600, 900, 'Advances, statements and what authors actually earn'],
+      ['pic-4.jpg', 1600, 900, 'Creative control, and getting your rights back'],
+      ['pic-5.jpg', 1600, 900, 'Timelines'],
+      ['pic-6.jpg', 1600, 900, 'Choosing, and the mistakes to avoid'],
+    ],
+    'too-late-after-45': [
+      ['pic-1.jpg', 1600, 900, 'The late starters, with their real dates'],
+      ['pic-2.jpg', 1600, 900, 'What researchers say about age and creative work'],
+      ['pic-3.jpg', 1600, 900, 'The danger that is aimed at you'],
+      ['pic-4.jpg', 1600, 900, 'What the first year can look like'],
+      ['pic-5.jpg', 1600, 1067, 'Starting this week'],
+    ],
+    'what-beta-readers-look-for': [
+      ['pic-1.jpg', 1600, 900, 'Why “I liked it” is the default'],
+      ['pic-2.jpg', 1600, 900, 'Ask about the reading, not the book'],
+      ['pic-3.jpg', 1600, 900, 'Borrow a method from the theatre'],
+      ['pic-4.jpg', 1600, 900, 'Who to ask, how many, and how long'],
+      ['pic-5.jpg', 1600, 900, 'Reading the replies'],
+      ['pic-6.jpg', 1600, 900, 'Beta readers are not your review team'],
+    ],
+    'pre-launch-checklist': [
+      ['pic-1.jpg', 1600, 900, 'The copyright page, and what it really does'],
+      ['pic-2.jpg', 1600, 900, "ISBNs: one per format, and some you can't take with you"],
+      ['pic-3.jpg', 1600, 900, 'Links, contents and the file itself'],
+      ['pic-4.jpg', 1600, 900, 'Hold the printed proof'],
+      ['pic-5.jpg', 1600, 900, 'The checklist'],
+    ],
+    'epub-pdf-mobi': [
+      ['pic-1.jpg', 1600, 900, 'What happened to MOBI'],
+      ['pic-2.jpg', 1600, 1067, 'What each store takes'],
+      ['pic-3.jpg', 1600, 900, 'Where PDF earns its place'],
+      ['pic-4.jpg', 1600, 900, 'Fixed layout, and who it leaves out'],
+      ['pic-5.jpg', 1600, 1067, 'Selling direct: which file to send readers'],
+    ],
+    'word-copy-paste': [
+      ['pic-1.jpg', 1600, 1067, "What Word remembers that you can't see"],
+      ['pic-2.jpg', 1600, 900, 'A test: one messy novel, one clean one'],
+      ['pic-3.jpg', 1600, 900, 'The mistakes that cause it'],
+      ['pic-4.jpg', 1600, 900, 'How to start with a clean file'],
+      ['pic-5.jpg', 1600, 900, 'Before you upload'],
+    ],
+    'arc-team': [
+      ['pic-1.jpg', 1600, 1600, 'Why the first handful of reviews matters'],
+      ['pic-2.jpg', 1600, 1600, 'Where the readers come from'],
+      ['pic-3.jpg', 1600, 873, 'Getting the file onto the device'],
+      ['pic-4.jpg', 1600, 893, 'Running the team through launch'],
+    ],
     'manga-comics-digital-layout': [
       ['pic-1.jpg', 1600, 873, 'The page that refuses to reflow'],
       ['pic-2.jpg', 1600, 873, 'Which way the pages turn'],
@@ -163,8 +229,11 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-4.jpg', 1565, 1600, 'Your open-source toolkit, step by step'],
     ],
   };
-  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04).
-  const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right', 'Your open-source toolkit, step by step']);
+  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). The checklist's
+  // list has a label over it (p.label), which is not a paragraph: the picture follows the list, never
+  // standing between a label and its list.
+  const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right',
+    'Your open-source toolkit, step by step', 'Starting this week', 'The checklist', 'Before you choose a tool', 'Before you upload']);
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
     assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), `${slug}: each has its own version`);
@@ -176,11 +245,16 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       const i = blocks.findIndex((b) => b.includes(`src="${x.file}"`));
       const h = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
       const heading = h[0].replace(/^<h2>|<\/h2>$/g, '');
+      const label = (b: string) => b.startsWith('<p class="label">');
       if (AFTER_LIST.has(heading)) {
-        assert.match(blocks[h[1] + 1], /^<[uo]l[ >]/, `${slug} ${x.file}: the section opens with its list`);
-        assert.ok(/^<\/[uo]l>$/.test(blocks[i - 1]) && !blocks.slice(h[1] + 1, i).some((b) => b.startsWith('<p>')), `${slug} ${x.file}: right after the list`);
+        const first = blocks.slice(h[1] + 1).findIndex((b) => !label(b)) + h[1] + 1;
+        assert.match(blocks[first], /^<[uo]l[ >]/, `${slug} ${x.file}: the section opens with its list (under its label, if any)`);
+        assert.ok(/^<\/[uo]l>$/.test(blocks[i - 1]) && blocks.slice(first, i).filter((b) => /^<[uo]l[ >]/.test(b)).length === 1, `${slug} ${x.file}: right after that first list`);
+        assert.ok(!blocks.slice(h[1] + 1, i).some((b) => /^<p[ >]/.test(b) && !label(b)), `${slug} ${x.file}: the section has no paragraph before it`);
       } else {
-        assert.ok(i === h[1] + 2 && blocks[i - 1].startsWith('<p>'), `${slug} ${x.file}: right after the section's first paragraph`);
+        // The first paragraph may follow a table (traditional-vs-indie's "Timelines"); a label is not one.
+        const firstP = blocks.slice(h[1] + 1).findIndex((b) => /^<p[ >]/.test(b) && !label(b)) + h[1] + 1;
+        assert.ok(i === firstP + 1, `${slug} ${x.file}: right after the section's first paragraph`);
       }
       return [x.file, x.width, x.height, heading];
     });
@@ -260,7 +334,10 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.match(page.html, /<a class="older" href="\/blog\/word-copy-paste"><span>Older<\/span>/);
     assert.match(page.html, /<a class="newer" href="\/blog\/epub-happy-hour"><span>Newer<\/span>/);
     assert.ok(!/<script|\sstyle="/.test(page.html), 'no script and no inline style');
-    assert.match((await getPage(s.base, '/blog/free-vs-paid-tools')).html, /<figure class="post-pic tall">/);
+    assert.match((await getPage(s.base, '/blog/free-vs-paid-tools')).html, /<figure class="post-pic"><img src="[^"]+" width="1600" height="900"/);
+    // A portrait lead picture keeps its shape: the same article with its picture's sides swapped.
+    const fvp = blog.bySlug.get('free-vs-paid-tools')!;
+    assert.match(renderBlogPost(testConfig(), blog, { ...fvp, thumbnailWidth: 900, thumbnailHeight: 1600 }), /<figure class="post-pic tall"><img src="[^"]+" width="900" height="1600"/);
     // arc-team quotes prices and has no stamp caption; cost-to-self-publish has both; beta-readers has a caption, no prices.
     const NOTE = '<p class="post-note">Prices are approximate as of the time of writing and are subject to change.</p>';
     assert.match(page.html, /min read<\/p>\s*<p class="post-note">Prices are approximate as of the time of writing and are subject to change\.<\/p>\s*<\/header>/);
@@ -300,7 +377,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.equal((mangaHtml.match(/<figure class="pic tall">/g) ?? []).length, 1, 'only the strip is tall');
     assert.ok(llmHtml.indexOf('class="pic"') > llmHtml.indexOf('<div class="post-body">'), 'inside the article');
     assert.ok(llmHtml.lastIndexOf('class="pic"') < llmHtml.indexOf('<section class="sources">'), 'before its sources');
-    for (const bad of ['/blog/best-llm-skills-writing/pic-4.jpg', '/blog/arc-team/pic-1.jpg', '/blog/best-llm-skills-writing/pictures.txt']) {
+    for (const bad of ['/blog/best-llm-skills-writing/pic-4.jpg', '/blog/epub-happy-hour/pic-1.jpg', '/blog/best-llm-skills-writing/pictures.txt']) {
       assert.equal((await fetch(`${s.base}${bad}`)).status, 404, bad);
     }
     for (const bad of ['/blog/arc-team/post.html', '/blog/arc-team/..%2F..%2Fpackage.json', '/blog/arc-team/other.jpg', '/blog/no-such-post/thumb.jpg']) {
