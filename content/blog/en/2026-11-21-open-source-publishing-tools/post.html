@@ -16,6 +16,7 @@ importedFrom: 2026-11-21-open-source-publishing-tools/index.html
 <hr />
 <h2>What the licence actually promises you</h2>
 <p>"Open source" is a defined term. The Open Source Initiative's definition says a licence "shall not restrict any party from selling or giving away the software" and must not stop anyone using the program "in a specific field of endeavor".<sup><a href="#s1">1</a></sup> Commercial publishing is a field of endeavour like any other.</p>
+<figure class="pic"><img src="pic-1.jpg" width="1600" height="873" alt="" /></figure>
 <p>The worry I hear most is that a book made with GPL software becomes GPL itself. It does not. The Free Software Foundation's own FAQ puts it plainly:<sup><a href="#s2">2</a></sup></p>
 <blockquote>“The output of a program is not, in general, covered by the copyright on the code of the program.”<cite>GNU licenses FAQ, Free Software Foundation</cite></blockquote>
 <p>The exception is output that copies part of the program itself, which a manuscript does not. The same people encourage those who redistribute free software "to charge as much as they wish or can", because "free" refers to freedom, not price.<sup><a href="#s3">3</a></sup></p>
@@ -23,6 +24,7 @@ importedFrom: 2026-11-21-open-source-publishing-tools/index.html
 <hr />
 <h2>Writing and converting: Pandoc, LibreOffice, Quarto</h2>
 <p><b>Pandoc</b> is the quiet engine under a surprising number of book tools. Created and maintained by John MacFarlane, it is licensed under the GPL, version 2 or later, and its release list showed version 3.14, dated 10 November 2026.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup> It reads Word and Markdown and writes EPUB 2 or 3, and it handles citations in every output format, which matters to anyone writing non-fiction.<sup><a href="#s5">5</a></sup></p>
+<figure class="pic"><img src="pic-2.jpg" width="1600" height="1600" alt="" /></figure>
 <p>It has no windows or buttons; you type one line. I ran this on a 20-chapter test manuscript in Word, using an older copy of Pandoc (3.1.3), as a worked example:</p>
 <div class="example">
 <p><code>pandoc manuscript.docx -o book.epub --toc --epub-cover-image=cover.jpg</code></p>
@@ -44,6 +46,7 @@ importedFrom: 2026-11-21-open-source-publishing-tools/index.html
 <hr />
 <h2>Print interiors and covers</h2>
 <p><b>Scribus</b> is the open-source answer to page-layout software, and the project says it was the first desktop publishing program to support PDF/X-3.<sup><a href="#s29">29</a></sup> The stable release is 1.6.7, with files dated 27 October 2026 on the project's download site; the news on scribus.net itself is years out of date, so don't trust it for version numbers.<sup><a href="#s30">30</a></sup> Its export settings include PDF/X-1a and PDF/X-3, the two flavours IngramSpark's August 2026 file guide asks for.<sup><a href="#s31">31</a>,<a href="#s32">32</a></sup> Two limits come straight from its manual: you cannot export PDF/X-3 without colour management switched on, and transparency is not exported.<sup><a href="#s33">33</a></sup></p>
+<figure class="pic"><img src="pic-3.jpg" width="1600" height="873" alt="" /></figure>
 <p><b>Typst</b> is the newer typesetter, and its compiler is open source under Apache 2.0. The typst.app website where many people meet it is not: the project describes the web app as "proprietary, commercial software".<sup><a href="#s34">34</a></sup> It exports PDF/A and PDF/UA, but its documentation does not mention PDF/X, so it suits a printer that accepts plain PDF better than one that insists on PDF/X.<sup><a href="#s35">35</a></sup></p>
 <p>For covers, <b>GIMP</b> 3.0 brought CMYK soft-proofing and CMYK export in JPEG, TIFF and PSD, and 3.2 shows total ink coverage in the colour selector, handy when a printer sets an ink limit.<sup><a href="#s36">36</a>,<a href="#s37">37</a></sup> <b>Krita</b> is GPLv3, says plainly that what you create is your property, and recommends painting in RGB and converting to the printer's CMYK profile at the end.<sup><a href="#s38">38</a>,<a href="#s39">39</a></sup> <b>Inkscape</b> 1.4 has only limited CMYK support, and its planned colour-managed PDF export is still in development, so check its proofs on paper.<sup><a href="#s40">40</a>,<a href="#s41">41</a></sup></p>
 <hr />
@@ -68,6 +71,7 @@ importedFrom: 2026-11-21-open-source-publishing-tools/index.html
 <li>Include the licence file for any open font you embed in the EPUB.</li>
 <li>Write down the version of each tool you used, so you can rebuild the book next year.</li>
 </ul>
+<figure class="pic"><img src="pic-4.jpg" width="1565" height="1600" alt="" /></figure>
 <section class="sources">
 <h2>Sources</h2>
 <ol>

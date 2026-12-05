@@ -17,9 +17,9 @@ INLINE PICTURES (V, 2026-12-03). A folder may hold pictures for inside the artic
 
 the picture's file, a bar, then the heading of the section it belongs to (straight or curly quotes alike).
 The picture goes after that section's first paragraph, as <figure class="pic">, numbered pic-1, pic-2, ...
-in reading order. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
+in reading order; in a section with no paragraph (a list), after its first block. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
 An inline* picture without a line, a line naming no file or no heading, two pictures in one section, or
-a section with no paragraph stops the run. A pic-* file an earlier run wrote and this one does not is
+a section with nothing in it stops the run. A pic-* file an earlier run wrote and this one does not is
 removed.
 
   python tools/blog/import_post.py <post folder> [<post folder> ...] [--out content/blog/en]
@@ -548,8 +548,8 @@ def inline_pictures(folder):
 
 
 def place_pictures(folder, body, places):
-    """Each picture after the first paragraph of its section, in the article (body, top level), as
-    <figure class="pic">; numbered in reading order. Returns [(stem, source file, heading, its <img>)]."""
+    """Each picture after the first paragraph of its section (or its first block, if it has no paragraph), as
+    <figure class="pic">; numbered in reading order. Returns [(stem, source file, where it stands, its <img>)]."""
     heads = {}
     for i, n in enumerate(body):
         if isinstance(n, Out) and n.tag == "h2":
@@ -564,10 +564,16 @@ def place_pictures(folder, body, places):
         while i < len(body) and not (isinstance(body[i], Out) and body[i].tag in ("p", "h2")):
             i += 1
         if i == len(body) or body[i].tag != "p":
-            raise ValueError(f"{folder.name}: the section {heading!r} has no paragraph for {src.name} to follow")
+            # a section with no paragraph (it is a list, 2026-12-04): the picture follows its first block
+            i = found[0] + 1
+            while i < len(body) and not isinstance(body[i], Out):
+                i += 1
+            if i == len(body) or body[i].tag in ("h2", "hr"):
+                raise ValueError(f"{folder.name}: the section {heading!r} has nothing for {src.name} to follow")
         if any(i == j for j, _, _ in at):
             raise ValueError(f"{folder.name}: two pictures in the section {heading!r}")
-        at.append((i, src, heading))
+        # where it stands, as the run reports it
+        at.append((i, src, f"{'the first paragraph' if body[i].tag == 'p' else 'the first block, a <' + body[i].tag + '>,'} of {heading!r}"))
     at.sort(key=lambda x: x[0])
     out = [(f"pic-{k}", src, heading, Out("img", {"src": f"pic-{k}.jpg", "width": "", "height": "", "alt": ""}))
            for k, (_, src, heading) in enumerate(at, 1)]
@@ -609,7 +615,7 @@ def main():
             for old, new in r["links"]:
                 print(f"    link {old} -> {new}")
             for stem, src, heading, size in r["pictures"]:
-                print(f"    {stem}.jpg <- {src} ({size}), after the first paragraph of {heading!r}")
+                print(f"    {stem}.jpg <- {src} ({size}), after {heading}")
             if r["dropped"]:
                 print("    dropped: " + ", ".join(f"{k} x{v}" for k, v in sorted(r["dropped"].items())))
         except ValueError as e:
