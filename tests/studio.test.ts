@@ -218,7 +218,8 @@ test('the app mounts it, Caddy proxies /studio and /studio/* to the app and no l
   const docker = read('Dockerfile');
   assert.match(docker, /FROM node:24-slim AS studio/);
   assert.match(docker, /RUN cd studio && npm ci/);
-  assert.match(docker, /RUN cd studio && npm run build/);
+  // (the build runs with the commit it names in the side strip: tests/dockerfile-studio.test.ts pins those args)
+  assert.match(docker, /RUN cd studio && (?:VITE_BEUK_BUILD="\$GIT_SHA" VITE_BEUK_BUILD_DATE="\$GIT_DATE" )?npm run build/);
   assert.match(docker, /COPY --from=studio \/app\/client\/next \.\/client\/next/);
   // STUDIO_CLASSIC serves 1.0 from the image: client/ (index.html included) is in it.
   assert.match(docker, /^COPY client \.\/client$/m);

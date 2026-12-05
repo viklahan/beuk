@@ -1,0 +1,378 @@
+{
+  "language": "ml",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "മീര",
+        "transliteration": "Meera",
+        "meaning": "serene"
+      },
+      {
+        "display": "കാവ്യ",
+        "transliteration": "Kavya",
+        "meaning": "poem"
+      },
+      {
+        "display": "അഞ്ജലി",
+        "transliteration": "Anjali",
+        "meaning": "offering"
+      },
+      {
+        "display": "നിലാവ്",
+        "transliteration": "Nilavu",
+        "meaning": "moonlight"
+      },
+      {
+        "display": "രേവതി",
+        "transliteration": "Revathi",
+        "meaning": "prosperous star"
+      },
+      {
+        "display": "ദേവിക",
+        "transliteration": "Devika",
+        "meaning": "gentle river"
+      }
+    ],
+    "m": [
+      {
+        "display": "അർജുൻ",
+        "transliteration": "Arjun",
+        "meaning": "bright"
+      },
+      {
+        "display": "രോഹൻ",
+        "transliteration": "Rohan",
+        "meaning": "ascending"
+      },
+      {
+        "display": "വിവേക്",
+        "transliteration": "Vivek",
+        "meaning": "discernment"
+      },
+      {
+        "display": "നവീൻ",
+        "transliteration": "Naveen",
+        "meaning": "new"
+      },
+      {
+        "display": "സൂരജ്",
+        "transliteration": "Sooraj",
+        "meaning": "sun"
+      },
+      {
+        "display": "ഹരി",
+        "transliteration": "Hari",
+        "meaning": "golden"
+      }
+    ],
+    "n": [
+      {
+        "display": "കിരൺ",
+        "transliteration": "Kiran",
+        "meaning": "ray of light"
+      },
+      {
+        "display": "തേജസ്",
+        "transliteration": "Tejas",
+        "meaning": "radiance"
+      },
+      {
+        "display": "മധു",
+        "transliteration": "Madhu",
+        "meaning": "sweet"
+      },
+      {
+        "display": "ശശി",
+        "transliteration": "Shashi",
+        "meaning": "moon"
+      },
+      {
+        "display": "മഴ",
+        "transliteration": "Mazha",
+        "meaning": "rain"
+      },
+      {
+        "display": "കാറ്റ്",
+        "transliteration": "Kaattu",
+        "meaning": "breeze"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "നായർ",
+      "transliteration": "Nair",
+      "meaning": "leader"
+    },
+    {
+      "display": "മേനോൻ",
+      "transliteration": "Menon",
+      "meaning": "scribe"
+    },
+    {
+      "display": "വർമ്മ",
+      "transliteration": "Varma",
+      "meaning": "protector"
+    },
+    {
+      "display": "പിള്ള",
+      "transliteration": "Pillai",
+      "meaning": "noble"
+    },
+    {
+      "display": "കുറുപ്പ്",
+      "transliteration": "Kurup",
+      "meaning": "teacher"
+    },
+    {
+      "display": "പണിക്കർ",
+      "transliteration": "Panicker",
+      "meaning": "keeper"
+    }
+  ],
+  "places": [
+    {
+      "display": "വെള്ളത്തുറ",
+      "transliteration": "Vellathura",
+      "meaning": "white port"
+    },
+    {
+      "display": "മഞ്ഞുമല",
+      "transliteration": "Manjumala",
+      "meaning": "misty hill"
+    },
+    {
+      "display": "കൽപ്പാലം",
+      "transliteration": "Kalppalam",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "നീലക്കായൽ",
+      "transliteration": "Neelakkayal",
+      "meaning": "blue backwater"
+    },
+    {
+      "display": "പഴയ കടവ്",
+      "transliteration": "Pazhaya Kadavu",
+      "meaning": "old landing"
+    },
+    {
+      "display": "മണൽത്തീരം",
+      "transliteration": "Manaltheeram",
+      "meaning": "sandy beach"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "കൊടുങ്കാറ്റിൽ അഭയം തേടിയ വള്ളത്തെ ഒരു തുറമുഖവും മറക്കില്ല.",
+      "attributedTo": "മാധവൻ മേനോൻ, തുറമുഖ ഡയറി"
+    },
+    {
+      "text": "മഞ്ഞിൽ വിളക്കുമാടവും കൈവിളക്കും ഒരുപോലെ തോന്നും.",
+      "attributedTo": "ലക്ഷ്മി പണിക്കർ, തീരക്കത്തുകൾ"
+    },
+    {
+      "text": "ചുങ്കപ്പുസ്തകം പെട്ടിയുടെ ഭാരം എഴുതും, ഉള്ളിലെ കഥയല്ല.",
+      "attributedTo": "ഗോവിന്ദൻ കുറുപ്പ്, പഴയ രേഖകൾ"
+    },
+    {
+      "text": "അയക്കാത്ത കത്ത് അയച്ച കത്തിനേക്കാൾ ഭാരമുള്ളതാണ്.",
+      "attributedTo": "സരസ്വതി പിള്ള, കുറിപ്പുകൾ"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "ഓഫീസ്",
+            "value": "തുറമുഖവും ചുങ്കവും ഓഫീസ്, {place}"
+          },
+          {
+            "label": "റഫറൻസ് നമ്പർ",
+            "value": "{ref}"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          },
+          {
+            "label": "അയക്കുന്നയാൾ",
+            "value": "{person}"
+          },
+          {
+            "label": "വിഷയം",
+            "value": "നങ്കൂര അനുമതിയും ചരക്ക് പട്ടികയും"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ഓഫീസ്",
+            "value": "തപാൽ ടെലഗ്രാഫ് വകുപ്പ്, {place}"
+          },
+          {
+            "label": "റഫറൻസ് നമ്പർ",
+            "value": "{ref}"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          },
+          {
+            "label": "അയക്കുന്നയാൾ",
+            "value": "{person}"
+          },
+          {
+            "label": "വിഷയം",
+            "value": "ത്രൈമാസ ഗതാഗത റിപ്പോർട്ട്"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "ടെലഗ്രാഫ് ഓഫീസ്",
+            "value": "{place}"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          },
+          {
+            "label": "സ്വീകർത്താവ്",
+            "value": "{person}"
+          },
+          {
+            "label": "സന്ദേശം",
+            "value": "മഞ്ഞുമൂലം കപ്പൽ വൈകുന്നു നിർത്തുക കടവിൽ കാത്തിരിക്കുക നിർത്തുക"
+          },
+          {
+            "label": "റഫറൻസ് നമ്പർ",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ടെലഗ്രാഫ് ഓഫീസ്",
+            "value": "{place}"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          },
+          {
+            "label": "സ്വീകർത്താവ്",
+            "value": "{person}"
+          },
+          {
+            "label": "സന്ദേശം",
+            "value": "രേഖകൾ സുരക്ഷിതമായി ലഭിച്ചു നിർത്തുക സ്ഥിരീകരിക്കുക നിർത്തുക"
+          },
+          {
+            "label": "റഫറൻസ് നമ്പർ",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "ചരക്ക് രസീത്",
+            "value": "{ref}"
+          },
+          {
+            "label": "പുറപ്പെടുന്ന സ്ഥലം",
+            "value": "{place}"
+          },
+          {
+            "label": "സ്വീകർത്താവ്",
+            "value": "{person}"
+          },
+          {
+            "label": "ചരക്ക്",
+            "value": "പത്ത് പെട്ടി അളവ് ഉപകരണങ്ങളും ഭൂപടങ്ങളും"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "ചരക്ക് രസീത്",
+            "value": "{ref}"
+          },
+          {
+            "label": "പുറപ്പെടുന്ന സ്ഥലം",
+            "value": "{place}"
+          },
+          {
+            "label": "സ്വീകർത്താവ്",
+            "value": "{person}"
+          },
+          {
+            "label": "ചരക്ക്",
+            "value": "ആറ് കെട്ട് പായ്ത്തുണി"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "അധികാരി",
+            "value": "ചുങ്ക മുദ്ര — {place}"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          },
+          {
+            "label": "ക്ലർക്ക്",
+            "value": "{person}"
+          },
+          {
+            "label": "റഫറൻസ് നമ്പർ",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "അധികാരി",
+            "value": "നഗര രജിസ്ട്രി — {place}"
+          },
+          {
+            "label": "തീയതി",
+            "value": "{date}"
+          },
+          {
+            "label": "ക്ലർക്ക്",
+            "value": "{person}"
+          },
+          {
+            "label": "റഫറൻസ് നമ്പർ",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

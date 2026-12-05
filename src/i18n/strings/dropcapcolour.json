@@ -1,0 +1,343 @@
+{
+  "feature": "dropcapcolour",
+  "strings": {
+    "en": {
+      "colour.dropCap": "Drop cap colour",
+      "colour.dropCapSame": "Same as the accent",
+      "colour.customDropCap": "Your own drop cap colour",
+      "colour.dropCapNote": "The drop cap can wear a colour of its own while the titles keep the accent, or stay black. It needs the same 3:1 contrast on the page as the accent: a bright gold is too light to read, a deep gold such as Amber or Brass reads well.",
+      "colour.refusedDropCap": "{hex} is too light to read as a drop cap on this page: {ratio}:1 contrast, and a drop cap needs at least 3:1. The drop cap colour was not changed; pick a darker colour.",
+      "colour.refusedTintDropCap": "On {hex} the drop cap colour would have only {ratio}:1 contrast, and a drop cap needs at least 3:1. The tint was not changed; pick a lighter tint or a darker drop cap colour.",
+      "colour.okDropCap": "Drop cap {hex}: {ratio}:1 contrast on the page.",
+      "colour.dropCapCleared": "The drop cap follows the accent again, or stays black when the book has no accent.",
+      "colour.clearedKeepDropCap": "No accent: the book's type stays black, and the drop cap keeps its own colour."
+    },
+    "es": {
+      "colour.dropCap": "Color de la capitular",
+      "colour.dropCapSame": "Igual que el acento",
+      "colour.customDropCap": "Tu propio color de capitular",
+      "colour.dropCapNote": "La capitular puede llevar un color propio mientras los títulos conservan el acento o siguen en negro. Necesita el mismo contraste de 3:1 sobre la página que el acento: un dorado brillante es demasiado claro para leerse; un dorado oscuro como Ámbar o Latón se lee bien.",
+      "colour.refusedDropCap": "{hex} es demasiado claro para leerse como capitular en esta página: contraste {ratio}:1, y una capitular necesita al menos 3:1. El color de la capitular no ha cambiado; elige un color más oscuro.",
+      "colour.refusedTintDropCap": "Sobre {hex}, el color de la capitular tendría solo un contraste {ratio}:1, y una capitular necesita al menos 3:1. El tono no ha cambiado; elige un tono más claro o un color de capitular más oscuro.",
+      "colour.okDropCap": "Capitular {hex}: contraste {ratio}:1 sobre la página.",
+      "colour.dropCapCleared": "La capitular vuelve a seguir el acento, o queda en negro si el libro no tiene acento.",
+      "colour.clearedKeepDropCap": "Sin acento: el texto del libro sigue en negro y la capitular conserva su propio color."
+    },
+    "fr": {
+      "colour.dropCap": "Couleur de la lettrine",
+      "colour.dropCapSame": "Comme l’accent",
+      "colour.customDropCap": "Votre propre couleur de lettrine",
+      "colour.dropCapNote": "La lettrine peut avoir sa propre couleur tandis que les titres gardent l’accent ou restent noirs. Elle demande le même contraste de 3:1 sur la page que l’accent : un or vif est trop clair pour être lu, un or profond comme Ambre ou Laiton se lit bien.",
+      "colour.refusedDropCap": "{hex} est trop clair pour être lu en lettrine sur cette page : contraste de {ratio}:1, alors qu’une lettrine demande au moins 3:1. La couleur de la lettrine n’a pas changé ; choisissez une couleur plus foncée.",
+      "colour.refusedTintDropCap": "Sur {hex}, la couleur de la lettrine n’aurait qu’un contraste de {ratio}:1, alors qu’une lettrine demande au moins 3:1. La teinte n’a pas changé ; choisissez une teinte plus claire ou une lettrine plus foncée.",
+      "colour.okDropCap": "Lettrine {hex} : contraste de {ratio}:1 sur la page.",
+      "colour.dropCapCleared": "La lettrine suit de nouveau l’accent, ou reste noire si le livre n’a pas d’accent.",
+      "colour.clearedKeepDropCap": "Pas d’accent : le texte du livre reste noir, et la lettrine garde sa propre couleur."
+    },
+    "de": {
+      "colour.dropCap": "Farbe der Initiale",
+      "colour.dropCapSame": "Wie der Akzent",
+      "colour.customDropCap": "Eigene Farbe für die Initiale",
+      "colour.dropCapNote": "Die Initiale kann eine eigene Farbe tragen, während die Titel den Akzent behalten oder schwarz bleiben. Sie braucht auf der Seite denselben Kontrast von 3:1 wie der Akzent: Ein helles Gold ist zu hell zum Lesen, ein tiefes Gold wie Bernstein oder Messing liest sich gut.",
+      "colour.refusedDropCap": "{hex} ist als Initiale auf dieser Seite zu hell zum Lesen: Kontrast {ratio}:1, eine Initiale braucht mindestens 3:1. Die Farbe der Initiale wurde nicht geändert; wählen Sie eine dunklere Farbe.",
+      "colour.refusedTintDropCap": "Auf {hex} hätte die Farbe der Initiale nur einen Kontrast von {ratio}:1, eine Initiale braucht mindestens 3:1. Die Tönung wurde nicht geändert; wählen Sie eine hellere Tönung oder eine dunklere Initialfarbe.",
+      "colour.okDropCap": "Initiale {hex}: Kontrast {ratio}:1 auf der Seite.",
+      "colour.dropCapCleared": "Die Initiale folgt wieder dem Akzent, oder sie bleibt schwarz, wenn das Buch keinen Akzent hat.",
+      "colour.clearedKeepDropCap": "Kein Akzent: Die Schrift des Buchs bleibt schwarz, und die Initiale behält ihre eigene Farbe."
+    },
+    "it": {
+      "colour.dropCap": "Colore del capolettera",
+      "colour.dropCapSame": "Come l’accento",
+      "colour.customDropCap": "Il tuo colore del capolettera",
+      "colour.dropCapNote": "Il capolettera può avere un colore suo mentre i titoli mantengono l’accento o restano neri. Richiede lo stesso contrasto di 3:1 sulla pagina dell’accento: un oro brillante è troppo chiaro da leggere, un oro scuro come Ambra o Ottone si legge bene.",
+      "colour.refusedDropCap": "{hex} è troppo chiaro per leggersi come capolettera su questa pagina: contrasto {ratio}:1, e un capolettera richiede almeno 3:1. Il colore del capolettera non è cambiato; scegli un colore più scuro.",
+      "colour.refusedTintDropCap": "Su {hex} il colore del capolettera avrebbe solo un contrasto di {ratio}:1, e un capolettera richiede almeno 3:1. La tinta non è cambiata; scegli una tinta più chiara o un capolettera più scuro.",
+      "colour.okDropCap": "Capolettera {hex}: contrasto {ratio}:1 sulla pagina.",
+      "colour.dropCapCleared": "Il capolettera torna a seguire l’accento, o resta nero se il libro non ha un accento.",
+      "colour.clearedKeepDropCap": "Nessun accento: il testo del libro resta nero e il capolettera mantiene il suo colore."
+    },
+    "pt": {
+      "colour.dropCap": "Cor da capitular",
+      "colour.dropCapSame": "Igual ao destaque",
+      "colour.customDropCap": "A sua cor da capitular",
+      "colour.dropCapNote": "A capitular pode ter uma cor própria enquanto os títulos mantêm o destaque ou continuam pretos. Precisa do mesmo contraste de 3:1 na página que o destaque: um dourado vivo é demasiado claro para ler, um dourado escuro como Âmbar ou Latão lê-se bem.",
+      "colour.refusedDropCap": "{hex} é demasiado claro para ler como capitular nesta página: contraste de {ratio}:1, e uma capitular precisa de pelo menos 3:1. A cor da capitular não foi alterada; escolha uma cor mais escura.",
+      "colour.refusedTintDropCap": "Sobre {hex}, a cor da capitular teria só {ratio}:1 de contraste, e uma capitular precisa de pelo menos 3:1. O tom não foi alterado; escolha um tom mais claro ou uma capitular mais escura.",
+      "colour.okDropCap": "Capitular {hex}: contraste de {ratio}:1 na página.",
+      "colour.dropCapCleared": "A capitular volta a seguir o destaque, ou fica preta se o livro não tiver destaque.",
+      "colour.clearedKeepDropCap": "Sem destaque: o texto do livro continua preto e a capitular mantém a sua própria cor."
+    },
+    "nl": {
+      "colour.dropCap": "Kleur van de initiaal",
+      "colour.dropCapSame": "Zelfde als het accent",
+      "colour.customDropCap": "Eigen kleur voor de initiaal",
+      "colour.dropCapNote": "De initiaal kan een eigen kleur krijgen terwijl de titels het accent houden of zwart blijven. Hij heeft op de pagina hetzelfde contrast van 3:1 nodig als het accent: helder goud is te licht om te lezen, diep goud zoals Amber of Messing leest goed.",
+      "colour.refusedDropCap": "{hex} is te licht om als initiaal op deze pagina te lezen: contrast {ratio}:1, en een initiaal heeft minstens 3:1 nodig. De kleur van de initiaal is niet gewijzigd; kies een donkerdere kleur.",
+      "colour.refusedTintDropCap": "Op {hex} zou de kleur van de initiaal maar {ratio}:1 contrast hebben, en een initiaal heeft minstens 3:1 nodig. De tint is niet gewijzigd; kies een lichtere tint of een donkerdere initiaal.",
+      "colour.okDropCap": "Initiaal {hex}: contrast {ratio}:1 op de pagina.",
+      "colour.dropCapCleared": "De initiaal volgt weer het accent, of blijft zwart als het boek geen accent heeft.",
+      "colour.clearedKeepDropCap": "Geen accent: de letter van het boek blijft zwart, en de initiaal houdt zijn eigen kleur."
+    },
+    "pl": {
+      "colour.dropCap": "Kolor inicjału",
+      "colour.dropCapSame": "Jak akcent",
+      "colour.customDropCap": "Własny kolor inicjału",
+      "colour.dropCapNote": "Inicjał może mieć własny kolor, a tytuły zachowują akcent albo pozostają czarne. Potrzebuje na stronie tego samego kontrastu 3:1 co akcent: jasne złoto jest za jasne, by dało się je czytać, ciemne złoto, takie jak Bursztyn lub Mosiądz, czyta się dobrze.",
+      "colour.refusedDropCap": "{hex} jest za jasny, by dało się go czytać jako inicjał na tej stronie: kontrast {ratio}:1, a inicjał potrzebuje co najmniej 3:1. Kolor inicjału nie został zmieniony; wybierz ciemniejszy kolor.",
+      "colour.refusedTintDropCap": "Na {hex} kolor inicjału miałby tylko kontrast {ratio}:1, a inicjał potrzebuje co najmniej 3:1. Odcień nie został zmieniony; wybierz jaśniejszy odcień albo ciemniejszy kolor inicjału.",
+      "colour.okDropCap": "Inicjał {hex}: kontrast {ratio}:1 na stronie.",
+      "colour.dropCapCleared": "Inicjał znów ma kolor akcentu albo pozostaje czarny, gdy książka nie ma akcentu.",
+      "colour.clearedKeepDropCap": "Bez akcentu: tekst książki pozostaje czarny, a inicjał zachowuje własny kolor."
+    },
+    "ru": {
+      "colour.dropCap": "Цвет буквицы",
+      "colour.dropCapSame": "Как акцент",
+      "colour.customDropCap": "Свой цвет буквицы",
+      "colour.dropCapNote": "Буквица может получить собственный цвет, а заголовки сохранят акцент или останутся чёрными. Ей нужен тот же контраст 3:1 на странице, что и акценту: яркое золото слишком светлое для чтения, глубокое золото, например Янтарь или Латунь, читается хорошо.",
+      "colour.refusedDropCap": "{hex} слишком светлый для буквицы на этой странице: контраст {ratio}:1, а буквице нужно не меньше 3:1. Цвет буквицы не изменён; выберите цвет темнее.",
+      "colour.refusedTintDropCap": "На {hex} у цвета буквицы был бы контраст всего {ratio}:1, а буквице нужно не меньше 3:1. Тон не изменён; выберите тон светлее или цвет буквицы темнее.",
+      "colour.okDropCap": "Буквица {hex}: контраст {ratio}:1 на странице.",
+      "colour.dropCapCleared": "Буквица снова следует акценту или остаётся чёрной, если у книги нет акцента.",
+      "colour.clearedKeepDropCap": "Без акцента: текст книги остаётся чёрным, а буквица сохраняет свой цвет."
+    },
+    "tr": {
+      "colour.dropCap": "Büyük baş harf rengi",
+      "colour.dropCapSame": "Vurguyla aynı",
+      "colour.customDropCap": "Kendi büyük baş harf renginiz",
+      "colour.dropCapNote": "Büyük baş harf kendi rengini taşıyabilir; başlıklar ise vurguyu korur ya da siyah kalır. Sayfada vurguyla aynı 3:1 kontrastı ister: parlak bir altın okunamayacak kadar açıktır, Kehribar ya da Pirinç gibi koyu bir altın iyi okunur.",
+      "colour.refusedDropCap": "{hex} bu sayfada büyük baş harf olarak okunamayacak kadar açık: kontrast {ratio}:1, büyük baş harf ise en az 3:1 ister. Büyük baş harf rengi değiştirilmedi; daha koyu bir renk seçin.",
+      "colour.refusedTintDropCap": "{hex} üzerinde büyük baş harf renginin kontrastı yalnızca {ratio}:1 olurdu, büyük baş harf ise en az 3:1 ister. Ton değiştirilmedi; daha açık bir ton ya da daha koyu bir büyük baş harf rengi seçin.",
+      "colour.okDropCap": "Büyük baş harf {hex}: sayfada {ratio}:1 kontrast.",
+      "colour.dropCapCleared": "Büyük baş harf yeniden vurguyu izler; kitabın vurgusu yoksa siyah kalır.",
+      "colour.clearedKeepDropCap": "Vurgu yok: kitabın yazısı siyah kalır, büyük baş harf ise kendi rengini korur."
+    },
+    "ar": {
+      "colour.dropCap": "لون الحرف الاستهلالي",
+      "colour.dropCapSame": "مثل لون الإبراز",
+      "colour.customDropCap": "لون حرف استهلالي من اختيارك",
+      "colour.dropCapNote": "يمكن أن يأخذ الحرف الاستهلالي لونًا خاصًا به بينما تحتفظ العناوين بلون الإبراز أو تبقى سوداء. ويحتاج على الصفحة إلى التباين نفسه الذي يحتاجه لون الإبراز، 3:1: الذهبي الساطع فاتح جدًا لتسهل قراءته، أما الذهبي الداكن مثل الكهرماني أو النحاس الأصفر فيُقرأ جيدًا.",
+      "colour.refusedDropCap": "اللون {hex} فاتح جدًا ليُقرأ حرفًا استهلاليًا على هذه الصفحة: التباين {ratio}:1، والحرف الاستهلالي يحتاج إلى 3:1 على الأقل. لم يتغيّر لون الحرف الاستهلالي؛ اختر لونًا أغمق.",
+      "colour.refusedTintDropCap": "على {hex} سيكون تباين لون الحرف الاستهلالي {ratio}:1 فقط، والحرف الاستهلالي يحتاج إلى 3:1 على الأقل. لم تتغيّر الصبغة؛ اختر صبغة أفتح أو لونًا أغمق للحرف الاستهلالي.",
+      "colour.okDropCap": "الحرف الاستهلالي {hex}: تباين {ratio}:1 على الصفحة.",
+      "colour.dropCapCleared": "يعود الحرف الاستهلالي إلى لون الإبراز، أو يبقى أسود إذا لم يكن للكتاب لون إبراز.",
+      "colour.clearedKeepDropCap": "بلا لون إبراز: يبقى نص الكتاب أسود، ويحتفظ الحرف الاستهلالي بلونه الخاص."
+    },
+    "hi": {
+      "colour.dropCap": "ड्रॉप कैप का रंग",
+      "colour.dropCapSame": "एक्सेंट जैसा ही",
+      "colour.customDropCap": "ड्रॉप कैप का आपका अपना रंग",
+      "colour.dropCapNote": "शीर्षक एक्सेंट रंग में रहें, तब भी ड्रॉप कैप का अपना अलग रंग हो सकता है, या वह काला रह सकता है। पेज पर उसे भी एक्सेंट की तरह 3:1 कंट्रास्ट चाहिए: चमकीला सुनहरा पढ़ने के लिए बहुत हल्का है, जबकि अंबर या पीतल जैसा गहरा सुनहरा अच्छी तरह पढ़ा जाता है।",
+      "colour.refusedDropCap": "{hex} इस पेज पर ड्रॉप कैप के रूप में पढ़ने के लिए बहुत हल्का है: {ratio}:1 कंट्रास्ट, जबकि ड्रॉप कैप को कम से कम 3:1 चाहिए। ड्रॉप कैप का रंग नहीं बदला गया; कोई गहरा रंग चुनें।",
+      "colour.refusedTintDropCap": "{hex} पर ड्रॉप कैप के रंग का कंट्रास्ट सिर्फ़ {ratio}:1 रहेगा, जबकि ड्रॉप कैप को कम से कम 3:1 चाहिए। हल्का रंग नहीं बदला गया; कोई और हल्का रंग या ड्रॉप कैप का गहरा रंग चुनें।",
+      "colour.okDropCap": "ड्रॉप कैप {hex}: पेज पर {ratio}:1 कंट्रास्ट।",
+      "colour.dropCapCleared": "ड्रॉप कैप फिर से एक्सेंट रंग के साथ चलेगा, या किताब में एक्सेंट न हो तो काला रहेगा।",
+      "colour.clearedKeepDropCap": "कोई एक्सेंट नहीं: किताब के अक्षर काले रहेंगे, और ड्रॉप कैप का अपना रंग बना रहेगा।"
+    },
+    "mr": {
+      "colour.dropCap": "ड्रॉप कॅपचा रंग",
+      "colour.dropCapSame": "खास रंगासारखाच",
+      "colour.customDropCap": "ड्रॉप कॅपचा तुमचा स्वतःचा रंग",
+      "colour.dropCapNote": "शीर्षके खास रंगात राहिली तरी ड्रॉप कॅपला स्वतःचा रंग देता येतो, किंवा ती काळीच राहू शकते. तिलाही खास रंगाइतकाच, पानावर 3:1 कॉन्ट्रास्ट लागतो: चमकदार सोनेरी वाचण्यासाठी खूप फिका पडतो, अंबर किंवा पितळ यांसारखा गडद सोनेरी नीट वाचता येतो.",
+      "colour.refusedDropCap": "{hex} या पानावर ड्रॉप कॅप म्हणून वाचण्यासाठी खूप फिका आहे: {ratio}:1 कॉन्ट्रास्ट, आणि ड्रॉप कॅपला किमान 3:1 लागतो. ड्रॉप कॅपचा रंग बदलला नाही; जरा गडद रंग निवडा.",
+      "colour.refusedTintDropCap": "{hex} वर ड्रॉप कॅपच्या रंगाचा कॉन्ट्रास्ट फक्त {ratio}:1 राहील, आणि ड्रॉप कॅपला किमान 3:1 लागतो. छटा बदलली नाही; जरा फिकी छटा किंवा ड्रॉप कॅपसाठी जरा गडद रंग निवडा.",
+      "colour.okDropCap": "ड्रॉप कॅप {hex}: पानावर {ratio}:1 कॉन्ट्रास्ट.",
+      "colour.dropCapCleared": "ड्रॉप कॅप पुन्हा खास रंगाप्रमाणे राहते, किंवा पुस्तकाला खास रंग नसल्यास काळी राहते.",
+      "colour.clearedKeepDropCap": "खास रंग नाही: पुस्तकातील अक्षरे काळीच राहतात, आणि ड्रॉप कॅप स्वतःचा रंग ठेवते."
+    },
+    "ja": {
+      "colour.dropCap": "ドロップキャップの色",
+      "colour.dropCapSame": "アクセントと同じ",
+      "colour.customDropCap": "自分で選んだドロップキャップの色",
+      "colour.dropCapNote": "ドロップキャップだけに独自の色を付けられます。見出しはアクセントのまま、または黒のままです。ページ上ではアクセントと同じ 3:1 のコントラストが必要です。明るい金色は明るすぎて読めませんが、琥珀や真鍮のような深い金色ならよく読めます。",
+      "colour.refusedDropCap": "{hex} はこのページのドロップキャップとして読むには明るすぎます。コントラストは {ratio}:1 で、ドロップキャップには 3:1 以上が必要です。ドロップキャップの色は変更していません。もっと濃い色を選んでください。",
+      "colour.refusedTintDropCap": "{hex} の上ではドロップキャップの色のコントラストが {ratio}:1 しかなく、ドロップキャップには 3:1 以上が必要です。色合いは変更していません。もっと明るい色合いか、もっと濃いドロップキャップの色を選んでください。",
+      "colour.okDropCap": "ドロップキャップ {hex}：ページ上のコントラストは {ratio}:1 です。",
+      "colour.dropCapCleared": "ドロップキャップは再びアクセントの色になります。本にアクセントがなければ黒のままです。",
+      "colour.clearedKeepDropCap": "アクセントなし：本の文字は黒のままで、ドロップキャップは独自の色を保ちます。"
+    },
+    "zh-Hans": {
+      "colour.dropCap": "首字下沉颜色",
+      "colour.dropCapSame": "与强调色相同",
+      "colour.customDropCap": "自选首字下沉颜色",
+      "colour.dropCapNote": "首字下沉可以单独使用一种颜色，标题则保留强调色或保持黑色。它在页面上需要与强调色相同的 3:1 对比度：亮金色太浅，难以阅读；像琥珀色或黄铜这样的深金色读起来很清楚。",
+      "colour.refusedDropCap": "{hex} 太浅，作为首字下沉在这页上难以阅读：对比度为 {ratio}:1，而首字下沉至少需要 3:1。首字下沉颜色未更改；请选择更深的颜色。",
+      "colour.refusedTintDropCap": "在 {hex} 上，首字下沉颜色的对比度只有 {ratio}:1，而首字下沉至少需要 3:1。底色未更改；请选择更浅的底色或更深的首字下沉颜色。",
+      "colour.okDropCap": "首字下沉 {hex}：在页面上的对比度为 {ratio}:1。",
+      "colour.dropCapCleared": "首字下沉重新跟随强调色；书没有强调色时保持黑色。",
+      "colour.clearedKeepDropCap": "无强调色：书中文字仍为黑色，首字下沉保留自己的颜色。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 504,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 505,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 506,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 507,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 508,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 509,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 510,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 511,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 512,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 513,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 514,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 515,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 516,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["colour.dropCap", "colour.dropCapSame", "colour.customDropCap", "colour.dropCapNote", "colour.refusedDropCap", "colour.refusedTintDropCap", "colour.okDropCap", "colour.dropCapCleared", "colour.clearedKeepDropCap"]
+          ],
+          "gap": {"colour.dropCap": ""},
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

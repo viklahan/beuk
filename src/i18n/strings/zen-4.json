@@ -1,0 +1,244 @@
+{
+  "feature": "zen-4",
+  "strings": {
+    "en": {
+      "zen.nav.prev": "Previous section",
+      "zen.nav.next": "Next section",
+      "zen.nav.browse": "Browse all sections",
+      "zen.nav.sections": "Sections",
+      "zen.continueTo": "Continue to {name}"
+    },
+    "es": {
+      "zen.nav.prev": "Sección anterior",
+      "zen.nav.next": "Sección siguiente",
+      "zen.nav.browse": "Ver todas las secciones",
+      "zen.nav.sections": "Secciones",
+      "zen.continueTo": "Continuar con {name}"
+    },
+    "fr": {
+      "zen.nav.prev": "Section précédente",
+      "zen.nav.next": "Section suivante",
+      "zen.nav.browse": "Toutes les sections",
+      "zen.nav.sections": "Sections",
+      "zen.continueTo": "Continuer vers {name}"
+    },
+    "de": {
+      "zen.nav.prev": "Vorheriger Abschnitt",
+      "zen.nav.next": "Nächster Abschnitt",
+      "zen.nav.browse": "Alle Abschnitte ansehen",
+      "zen.nav.sections": "Abschnitte",
+      "zen.continueTo": "Weiter zu {name}"
+    },
+    "it": {
+      "zen.nav.prev": "Sezione precedente",
+      "zen.nav.next": "Sezione successiva",
+      "zen.nav.browse": "Tutte le sezioni",
+      "zen.nav.sections": "Sezioni",
+      "zen.continueTo": "Continua con {name}"
+    },
+    "pt": {
+      "zen.nav.prev": "Seção anterior",
+      "zen.nav.next": "Seção seguinte",
+      "zen.nav.browse": "Todas as seções",
+      "zen.nav.sections": "Seções",
+      "zen.continueTo": "Continuar para {name}"
+    },
+    "nl": {
+      "zen.nav.prev": "Vorig deel",
+      "zen.nav.next": "Volgend deel",
+      "zen.nav.browse": "Alle delen bekijken",
+      "zen.nav.sections": "Delen",
+      "zen.continueTo": "Verder naar {name}"
+    },
+    "pl": {
+      "zen.nav.prev": "Poprzednia sekcja",
+      "zen.nav.next": "Następna sekcja",
+      "zen.nav.browse": "Wszystkie sekcje",
+      "zen.nav.sections": "Sekcje",
+      "zen.continueTo": "Dalej: {name}"
+    },
+    "ru": {
+      "zen.nav.prev": "Предыдущий раздел",
+      "zen.nav.next": "Следующий раздел",
+      "zen.nav.browse": "Все разделы",
+      "zen.nav.sections": "Разделы",
+      "zen.continueTo": "Далее: {name}"
+    },
+    "tr": {
+      "zen.nav.prev": "Önceki bölüm",
+      "zen.nav.next": "Sonraki bölüm",
+      "zen.nav.browse": "Tüm bölümler",
+      "zen.nav.sections": "Bölümler",
+      "zen.continueTo": "Devam: {name}"
+    },
+    "ar": {
+      "zen.nav.prev": "القسم السابق",
+      "zen.nav.next": "القسم التالي",
+      "zen.nav.browse": "كل الأقسام",
+      "zen.nav.sections": "الأقسام",
+      "zen.continueTo": "متابعة إلى {name}"
+    },
+    "hi": {
+      "zen.nav.prev": "पिछला सेक्शन",
+      "zen.nav.next": "अगला सेक्शन",
+      "zen.nav.browse": "सारे सेक्शन देखें",
+      "zen.nav.sections": "सेक्शन",
+      "zen.continueTo": "{name} पर आगे बढ़ें"
+    },
+    "mr": {
+      "zen.nav.prev": "मागचा विभाग",
+      "zen.nav.next": "पुढचा विभाग",
+      "zen.nav.browse": "सर्व विभाग पाहा",
+      "zen.nav.sections": "विभाग",
+      "zen.continueTo": "{name} कडे पुढे चला"
+    },
+    "ja": {
+      "zen.nav.prev": "前のセクション",
+      "zen.nav.next": "次のセクション",
+      "zen.nav.browse": "すべてのセクション",
+      "zen.nav.sections": "セクション",
+      "zen.continueTo": "{name} へ続く"
+    },
+    "zh-Hans": {
+      "zen.nav.prev": "上一节",
+      "zen.nav.next": "下一节",
+      "zen.nav.browse": "浏览所有章节",
+      "zen.nav.sections": "章节",
+      "zen.continueTo": "继续到{name}"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 208,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 209,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 210,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 211,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 212,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 213,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 214,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 215,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 216,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 217,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 218,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 219,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 220,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["zen.nav.prev", "zen.nav.next", "zen.nav.browse", "zen.nav.sections", "zen.continueTo"]],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

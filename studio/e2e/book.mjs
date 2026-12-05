@@ -1015,6 +1015,9 @@ async function screenshots(origin) {
           const d = await pixelDiff(diffPage, await la.screenshot(), await lb.screenshot());
           const msg = `screenshots ${tag}: ${sel} differs in ${(d.ratio * 100).toFixed(2)}% of pixels [${d.size}]`;
           if (sel2) note(msg.replace(sel, `${sel} (1.0) vs ${sel2} (2.0)`) + ' (the editor surface: reported, not gated)');
+          // 2.0's tab row has a fourth tab, the Workshop, that 1.0 never had (V 2026-11-20: 2.0 is the base, no visual
+          // back-compat); the row cannot match 1.0's, so it is reported, not gated
+          else if (sel === '.center-tabs') note(msg + ' (2.0 has the Workshop tab, 1.0 has not: reported, not gated)');
           else check(d.ratio <= PIXEL_TOLERANCE, msg + ` (max ${PIXEL_TOLERANCE * 100}%)`);
         }
         await harvestCsp(one);

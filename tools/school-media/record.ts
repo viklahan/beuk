@@ -307,11 +307,19 @@ const content = loadSchoolContent('en');
 const exe = chromePath();
 const failures: string[] = [];
 let made = 0;
+let skipped = 0;
 for (const course of content.courses) {
   if (COURSE && course.slug !== COURSE) continue;
   for (const lesson of course.lessons) {
     if (ONLY && lesson.slug !== ONLY) continue;
     const label = `${course.slug}/${String(lesson.n).padStart(2, '0')}-${lesson.slug}`;
+    // A lesson whose steps all happen outside the studio (a store's own site) has nothing to film:
+    // recording it would narrate those steps over an idle studio. It stays Read only.
+    if (!lesson.steps.some((s) => s.shots.some((cmd) => cmd.verb !== 'wait' && cmd.verb !== 'key'))) {
+      skipped += 1;
+      console.log(`skip  ${label}: no step happens in the studio (no do: command); Read only`);
+      continue;
+    }
     const began = Date.now();
     try {
       await recordLesson(course, lesson, exe);
@@ -323,5 +331,5 @@ for (const course of content.courses) {
     }
   }
 }
-console.log(`\n${made} lesson(s) ${DRY ? 'walked (dry run)' : 'recorded'}, ${failures.length} failed.`);
+console.log(`\n${made} lesson(s) ${DRY ? 'walked (dry run)' : 'recorded'}, ${skipped} skipped (Read only), ${failures.length} failed.`);
 if (failures.length) process.exit(1);

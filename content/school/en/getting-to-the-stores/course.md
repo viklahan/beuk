@@ -1,5 +1,6 @@
 ---
 title: Getting to the stores
+cover: /site/school/getting-to-the-stores.webp
 blurb: One manuscript, every store, and no midnight rejections — what each preset changes, the checks that read your file the way a store will, and what a rejection actually means.
 order: 5
 stages: [ship]

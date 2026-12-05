@@ -1,0 +1,378 @@
+{
+  "language": "sv",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Astrid",
+        "transliteration": null,
+        "meaning": "gudomlig styrka"
+      },
+      {
+        "display": "Freja",
+        "transliteration": null,
+        "meaning": "ädel kvinna"
+      },
+      {
+        "display": "Linnea",
+        "transliteration": null,
+        "meaning": "nordisk blomma"
+      },
+      {
+        "display": "Signe",
+        "transliteration": null,
+        "meaning": "segerrik och ny"
+      },
+      {
+        "display": "Märta",
+        "transliteration": null,
+        "meaning": "husets värdinna"
+      },
+      {
+        "display": "Ebba",
+        "transliteration": null,
+        "meaning": "stark vilja"
+      }
+    ],
+    "m": [
+      {
+        "display": "Henrik",
+        "transliteration": null,
+        "meaning": "hemmets herre"
+      },
+      {
+        "display": "Oskar",
+        "transliteration": null,
+        "meaning": "spjutvän"
+      },
+      {
+        "display": "Nils",
+        "transliteration": null,
+        "meaning": "folkets seger"
+      },
+      {
+        "display": "Sven",
+        "transliteration": null,
+        "meaning": "ung kämpe"
+      },
+      {
+        "display": "Axel",
+        "transliteration": null,
+        "meaning": "fredens fader"
+      },
+      {
+        "display": "Viktor",
+        "transliteration": null,
+        "meaning": "segrare"
+      }
+    ],
+    "n": [
+      {
+        "display": "Kim",
+        "transliteration": null,
+        "meaning": "djärv ande"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "ljus ära"
+      },
+      {
+        "display": "Alex",
+        "transliteration": null,
+        "meaning": "försvarare"
+      },
+      {
+        "display": "Love",
+        "transliteration": null,
+        "meaning": "ryktbar kraft"
+      },
+      {
+        "display": "Tintin",
+        "transliteration": null,
+        "meaning": "klang"
+      },
+      {
+        "display": "Charlie",
+        "transliteration": null,
+        "meaning": "fri"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Lindholm",
+      "transliteration": null,
+      "meaning": "lindö"
+    },
+    {
+      "display": "Bergström",
+      "transliteration": null,
+      "meaning": "berg och ström"
+    },
+    {
+      "display": "Sjöberg",
+      "transliteration": null,
+      "meaning": "sjö och berg"
+    },
+    {
+      "display": "Ekman",
+      "transliteration": null,
+      "meaning": "ekens man"
+    },
+    {
+      "display": "Nyström",
+      "transliteration": null,
+      "meaning": "ny ström"
+    },
+    {
+      "display": "Holmberg",
+      "transliteration": null,
+      "meaning": "holme och berg"
+    }
+  ],
+  "places": [
+    {
+      "display": "Kallvik",
+      "transliteration": null,
+      "meaning": "kall havsvik"
+    },
+    {
+      "display": "Talludden",
+      "transliteration": null,
+      "meaning": "tallklädd udde"
+    },
+    {
+      "display": "Stenbro",
+      "transliteration": null,
+      "meaning": "stenbro"
+    },
+    {
+      "display": "Ljusdalen",
+      "transliteration": null,
+      "meaning": "ljus dalgång"
+    },
+    {
+      "display": "Gransjö",
+      "transliteration": null,
+      "meaning": "sjö vid granskog"
+    },
+    {
+      "display": "Vinterhamn",
+      "transliteration": null,
+      "meaning": "hamn för vintervila"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Ingen fyr glömmer det skepp som sökte lä bakom dess skär.",
+      "attributedTo": "Hjalmar Lindholm, Hamnjournal 1897"
+    },
+    {
+      "text": "Ett välfört register tiger alltid om det viktigaste mötet.",
+      "attributedTo": "Vendela Bergström, Brev från Kallvik"
+    },
+    {
+      "text": "Dimman över fjärden gör varje roddtag till en gissning.",
+      "attributedTo": "Torsten Ekman, Lotsens anteckningar"
+    },
+    {
+      "text": "Nyckeln i fickan väger mer än låset på dörren.",
+      "attributedTo": "Dagmar Sjöberg, Stadsarkivets blad"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Kontor",
+            "value": "Hamn- och Lotskontoret, {place}"
+          },
+          {
+            "label": "Diarienummer",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Avsändare",
+            "value": "{person}"
+          },
+          {
+            "label": "Ärende",
+            "value": "Kajplats och lastförteckning"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Kontor",
+            "value": "Norra Järnvägsstyrelsen, {place}"
+          },
+          {
+            "label": "Diarienummer",
+            "value": "{ref}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Avsändare",
+            "value": "{person}"
+          },
+          {
+            "label": "Ärende",
+            "value": "Kvartalsrapport för sjöfarten"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telegrafstation",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Mottagare",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "FARTYG FÖRSENAT AV DIMMA STOP HÅLL KAJPLATS TILL GRYNING STOP"
+          },
+          {
+            "label": "Diarienummer",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telegrafstation",
+            "value": "{place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Mottagare",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "HANDLINGAR ANLÄNDE OSKADADE STOP BEKRÄFTA AVRESA STOP"
+          },
+          {
+            "label": "Diarienummer",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Fraktsedel nr",
+            "value": "{ref}"
+          },
+          {
+            "label": "Avsändningsort",
+            "value": "{place}"
+          },
+          {
+            "label": "Mottagare",
+            "value": "{person}"
+          },
+          {
+            "label": "Gods",
+            "value": "Tolv lådor mässingsinstrument och sjökort"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Fraktsedel nr",
+            "value": "{ref}"
+          },
+          {
+            "label": "Avsändningsort",
+            "value": "{place}"
+          },
+          {
+            "label": "Mottagare",
+            "value": "{person}"
+          },
+          {
+            "label": "Gods",
+            "value": "Sex fat lampolja och tågvirke"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Myndighet",
+            "value": "Tullkammaren — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Tjänsteman",
+            "value": "{person}"
+          },
+          {
+            "label": "Diarienummer",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Myndighet",
+            "value": "Stadsregistret — {place}"
+          },
+          {
+            "label": "Datum",
+            "value": "{date}"
+          },
+          {
+            "label": "Tjänsteman",
+            "value": "{person}"
+          },
+          {
+            "label": "Diarienummer",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

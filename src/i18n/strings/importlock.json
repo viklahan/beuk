@@ -1,0 +1,285 @@
+{
+  "feature": "importlock",
+  "strings": {
+    "en": {
+      "importLock.title": "Open a locked file",
+      "importLock.lead": "{name} is locked. Type its password to import it.",
+      "importLock.wrong": "That password doesn't open this file",
+      "importLock.old": "This Word file uses an older kind of lock Beuk can't open. Remove the password in Word, then import it again.",
+      "importLock.damaged": "This locked file could not be read — it may be damaged.",
+      "bulk.locked": "Left out — it's locked and no password was given"
+    },
+    "es": {
+      "importLock.title": "Abrir un archivo bloqueado",
+      "importLock.lead": "{name} está bloqueado. Escribe su contraseña para importarlo.",
+      "importLock.wrong": "Esa contraseña no abre este archivo",
+      "importLock.old": "Este archivo de Word usa un tipo de bloqueo antiguo que Beuk no puede abrir. Quita la contraseña en Word y vuelve a importarlo.",
+      "importLock.damaged": "No se pudo leer este archivo bloqueado — puede que esté dañado.",
+      "bulk.locked": "Omitido — está bloqueado y no se dio ninguna contraseña"
+    },
+    "fr": {
+      "importLock.title": "Ouvrir un fichier verrouillé",
+      "importLock.lead": "{name} est verrouillé. Saisissez son mot de passe pour l'importer.",
+      "importLock.wrong": "Ce mot de passe n'ouvre pas ce fichier",
+      "importLock.old": "Ce fichier Word utilise un ancien type de verrou que Beuk ne sait pas ouvrir. Retirez le mot de passe dans Word, puis importez-le à nouveau.",
+      "importLock.damaged": "Ce fichier verrouillé n'a pas pu être lu — il est peut-être endommagé.",
+      "bulk.locked": "Laissé de côté — il est verrouillé et aucun mot de passe n'a été donné"
+    },
+    "de": {
+      "importLock.title": "Gesperrte Datei öffnen",
+      "importLock.lead": "{name} ist gesperrt. Geben Sie das Passwort ein, um die Datei zu importieren.",
+      "importLock.wrong": "Dieses Passwort öffnet diese Datei nicht",
+      "importLock.old": "Diese Word-Datei verwendet eine ältere Art der Sperre, die Beuk nicht öffnen kann. Entfernen Sie das Passwort in Word und importieren Sie die Datei erneut.",
+      "importLock.damaged": "Diese gesperrte Datei konnte nicht gelesen werden — sie ist möglicherweise beschädigt.",
+      "bulk.locked": "Ausgelassen — die Datei ist gesperrt, und es wurde kein Passwort eingegeben"
+    },
+    "it": {
+      "importLock.title": "Apri un file protetto",
+      "importLock.lead": "{name} è protetto. Scrivi la sua password per importarlo.",
+      "importLock.wrong": "Questa password non apre questo file",
+      "importLock.old": "Questo file Word usa un tipo di protezione più vecchio che Beuk non può aprire. Rimuovi la password in Word, poi importalo di nuovo.",
+      "importLock.damaged": "Non è stato possibile leggere questo file protetto — potrebbe essere danneggiato.",
+      "bulk.locked": "Escluso — è protetto e non è stata data nessuna password"
+    },
+    "pt": {
+      "importLock.title": "Abrir um ficheiro bloqueado",
+      "importLock.lead": "{name} está bloqueado. Escreva a palavra-passe para o importar.",
+      "importLock.wrong": "Essa palavra-passe não abre este ficheiro",
+      "importLock.old": "Este ficheiro Word usa um tipo de bloqueio mais antigo que o Beuk não consegue abrir. Retire a palavra-passe no Word e importe-o de novo.",
+      "importLock.damaged": "Não foi possível ler este ficheiro bloqueado — pode estar danificado.",
+      "bulk.locked": "Deixado de fora — está bloqueado e não foi indicada nenhuma palavra-passe"
+    },
+    "nl": {
+      "importLock.title": "Een vergrendeld bestand openen",
+      "importLock.lead": "{name} is vergrendeld. Typ het wachtwoord om het te importeren.",
+      "importLock.wrong": "Dat wachtwoord opent dit bestand niet",
+      "importLock.old": "Dit Word-bestand gebruikt een ouder soort vergrendeling die Beuk niet kan openen. Verwijder het wachtwoord in Word en importeer het daarna opnieuw.",
+      "importLock.damaged": "Dit vergrendelde bestand kon niet worden gelezen — het is mogelijk beschadigd.",
+      "bulk.locked": "Weggelaten — het is vergrendeld en er is geen wachtwoord opgegeven"
+    },
+    "pl": {
+      "importLock.title": "Otwórz zabezpieczony plik",
+      "importLock.lead": "Plik {name} jest zabezpieczony. Wpisz jego hasło, aby go zaimportować.",
+      "importLock.wrong": "To hasło nie otwiera tego pliku",
+      "importLock.old": "Ten plik Word używa starszego rodzaju zabezpieczenia, którego Beuk nie potrafi otworzyć. Usuń hasło w programie Word, a potem zaimportuj plik ponownie.",
+      "importLock.damaged": "Nie udało się odczytać tego zabezpieczonego pliku — może być uszkodzony.",
+      "bulk.locked": "Pominięto — plik jest zabezpieczony, a nie podano hasła"
+    },
+    "ru": {
+      "importLock.title": "Открыть защищённый файл",
+      "importLock.lead": "Файл {name} защищён паролем. Введите пароль, чтобы импортировать его.",
+      "importLock.wrong": "Этот пароль не открывает этот файл",
+      "importLock.old": "В этом файле Word используется устаревший тип защиты, который Beuk не может открыть. Снимите пароль в Word и импортируйте файл снова.",
+      "importLock.damaged": "Не удалось прочитать этот защищённый файл — возможно, он повреждён.",
+      "bulk.locked": "Пропущен — файл защищён, а пароль не был введён"
+    },
+    "tr": {
+      "importLock.title": "Kilitli bir dosyayı aç",
+      "importLock.lead": "{name} kilitli. İçe aktarmak için parolasını yazın.",
+      "importLock.wrong": "Bu parola bu dosyayı açmıyor",
+      "importLock.old": "Bu Word dosyası, Beuk'un açamadığı eski bir kilit türü kullanıyor. Parolayı Word'de kaldırın, sonra dosyayı yeniden içe aktarın.",
+      "importLock.damaged": "Bu kilitli dosya okunamadı — hasarlı olabilir.",
+      "bulk.locked": "Dışarıda bırakıldı — kilitli ve parola girilmedi"
+    },
+    "ar": {
+      "importLock.title": "فتح ملف مقفل",
+      "importLock.lead": "الملف {name} مقفل. اكتب كلمة المرور الخاصة به لاستيراده.",
+      "importLock.wrong": "كلمة المرور هذه لا تفتح هذا الملف",
+      "importLock.old": "يستخدم ملف Word هذا نوعًا أقدم من القفل لا يستطيع Beuk فتحه. أزل كلمة المرور في Word، ثم استورده مجددًا.",
+      "importLock.damaged": "تعذّرت قراءة هذا الملف المقفل — ربما يكون تالفًا.",
+      "bulk.locked": "تم استبعاده — إنه مقفل ولم تُعطَ كلمة مرور"
+    },
+    "hi": {
+      "importLock.title": "लॉक की हुई फ़ाइल खोलें",
+      "importLock.lead": "{name} लॉक है। इसे इम्पोर्ट करने के लिए इसका पासवर्ड लिखें।",
+      "importLock.wrong": "इस पासवर्ड से यह फ़ाइल नहीं खुलती",
+      "importLock.old": "यह Word फ़ाइल पुराने तरह का लॉक इस्तेमाल करती है, जिसे Beuk नहीं खोल सकता। Word में पासवर्ड हटाएँ, फिर इसे दोबारा इम्पोर्ट करें।",
+      "importLock.damaged": "यह लॉक की हुई फ़ाइल पढ़ी नहीं जा सकी — शायद यह खराब हो गई है।",
+      "bulk.locked": "छोड़ दी गई — यह लॉक है और कोई पासवर्ड नहीं दिया गया"
+    },
+    "mr": {
+      "importLock.title": "लॉक केलेली फाइल उघडा",
+      "importLock.lead": "{name} लॉक केलेली आहे. ती इम्पोर्ट करण्यासाठी तिचा पासवर्ड टाइप करा.",
+      "importLock.wrong": "त्या पासवर्डने ही फाइल उघडत नाही",
+      "importLock.old": "ही Word फाइल जुन्या प्रकारचे लॉक वापरते, जे Beuk उघडू शकत नाही. Word मध्ये पासवर्ड काढा आणि मग पुन्हा इम्पोर्ट करा.",
+      "importLock.damaged": "ही लॉक केलेली फाइल वाचता आली नाही — ती खराब झालेली असू शकते.",
+      "bulk.locked": "वगळले — ती लॉक केलेली आहे आणि पासवर्ड दिलेला नाही"
+    },
+    "ja": {
+      "importLock.title": "保護されたファイルを開く",
+      "importLock.lead": "{name} は保護されています。読み込むには、パスワードを入力してください。",
+      "importLock.wrong": "このパスワードではこのファイルを開けません",
+      "importLock.old": "この Word ファイルは、Beuk では開けない古い形式の保護を使っています。Word でパスワードを外してから、もう一度読み込んでください。",
+      "importLock.damaged": "この保護されたファイルを読み取れませんでした。破損している可能性があります。",
+      "bulk.locked": "除外しました — 保護されていて、パスワードが入力されませんでした"
+    },
+    "zh-Hans": {
+      "importLock.title": "打开锁定的文件",
+      "importLock.lead": "{name} 已锁定。请输入它的密码来导入。",
+      "importLock.wrong": "这个密码打不开这个文件",
+      "importLock.old": "这个 Word 文件使用了 Beuk 无法打开的旧式锁定。请在 Word 中去掉密码，然后重新导入。",
+      "importLock.damaged": "无法读取这个锁定的文件——它可能已损坏。",
+      "bulk.locked": "已略过——文件已锁定，且没有提供密码"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 653,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 654,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 655,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 656,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 657,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 658,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 659,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 660,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 661,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 662,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 663,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 664,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 665,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["importLock.title", "importLock.lead", "importLock.wrong", "importLock.old", "importLock.damaged", "bulk.locked"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

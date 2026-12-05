@@ -1,0 +1,229 @@
+{
+  "feature": "import-2",
+  "strings": {
+    "en": {
+      "import.replaceTitle": "Replace the book on the desk?",
+      "import.replaceBody": "Importing {name} clears everything on the desk now — every chapter, every front and back page, the title, the cover and the pictures — and puts the imported book in its place. {history} keeps a copy of what is here, so you can bring it back.",
+      "import.replaceYes": "Clear the desk and import",
+      "import.replaceNo": "Keep my book"
+    },
+    "es": {
+      "import.replaceTitle": "¿Reemplazar el libro del escritorio?",
+      "import.replaceBody": "Importar {name} borra todo lo que hay ahora en el escritorio — cada capítulo, cada página preliminar y final, el título, la portada y las imágenes — y pone el libro importado en su lugar. {history} guarda una copia de lo que hay aquí, para que puedas recuperarlo.",
+      "import.replaceYes": "Vaciar el escritorio e importar",
+      "import.replaceNo": "Conservar mi libro"
+    },
+    "fr": {
+      "import.replaceTitle": "Remplacer le livre sur le bureau ?",
+      "import.replaceBody": "Importer {name} efface tout ce qui se trouve sur le bureau — chaque chapitre, chaque page liminaire et finale, le titre, la couverture et les images — et met le livre importé à sa place. {history} garde une copie de ce qui est ici, pour que vous puissiez le récupérer.",
+      "import.replaceYes": "Vider le bureau et importer",
+      "import.replaceNo": "Garder mon livre"
+    },
+    "de": {
+      "import.replaceTitle": "Das Buch auf dem Schreibtisch ersetzen?",
+      "import.replaceBody": "Der Import von {name} löscht alles, was jetzt auf dem Schreibtisch liegt — jedes Kapitel, alle Seiten vorn und hinten, Titel, Cover und Bilder — und legt das importierte Buch an seine Stelle. {history} behält eine Kopie davon, damit Sie es zurückholen können.",
+      "import.replaceYes": "Schreibtisch leeren und importieren",
+      "import.replaceNo": "Mein Buch behalten"
+    },
+    "it": {
+      "import.replaceTitle": "Sostituire il libro sulla scrivania?",
+      "import.replaceBody": "Importare {name} cancella tutto ciò che è ora sulla scrivania — ogni capitolo, ogni pagina iniziale e finale, il titolo, la copertina e le immagini — e mette al suo posto il libro importato. {history} conserva una copia di ciò che c’è qui, così puoi recuperarlo.",
+      "import.replaceYes": "Svuota la scrivania e importa",
+      "import.replaceNo": "Tieni il mio libro"
+    },
+    "pt": {
+      "import.replaceTitle": "Substituir o livro na secretária?",
+      "import.replaceBody": "Importar {name} apaga tudo o que está agora na secretária — cada capítulo, cada página inicial e final, o título, a capa e as imagens — e coloca o livro importado no seu lugar. {history} guarda uma cópia do que está aqui, para que o possa recuperar.",
+      "import.replaceYes": "Limpar a secretária e importar",
+      "import.replaceNo": "Manter o meu livro"
+    },
+    "nl": {
+      "import.replaceTitle": "Het boek op het bureau vervangen?",
+      "import.replaceBody": "Het importeren van {name} wist alles wat nu op het bureau ligt — elk hoofdstuk, elke pagina voor- en achterin, de titel, het omslag en de afbeeldingen — en legt het geïmporteerde boek ervoor in de plaats. {history} bewaart een kopie van wat hier staat, zodat je het kunt terughalen.",
+      "import.replaceYes": "Bureau leegmaken en importeren",
+      "import.replaceNo": "Mijn boek houden"
+    },
+    "pl": {
+      "import.replaceTitle": "Zastąpić książkę na biurku?",
+      "import.replaceBody": "Import pliku {name} usuwa wszystko, co jest teraz na biurku — każdy rozdział, każdą stronę początkową i końcową, tytuł, okładkę i obrazy — i kładzie na ich miejsce zaimportowaną książkę. {history} zachowuje kopię tego, co tu jest, więc możesz to przywrócić.",
+      "import.replaceYes": "Wyczyść biurko i importuj",
+      "import.replaceNo": "Zachowaj moją książkę"
+    },
+    "ru": {
+      "import.replaceTitle": "Заменить книгу на столе?",
+      "import.replaceBody": "Импорт {name} удалит всё, что сейчас на столе, — каждую главу, все начальные и заключительные страницы, название, обложку и изображения — и положит на их место импортированную книгу. {history} сохраняет копию того, что здесь есть, так что её можно вернуть.",
+      "import.replaceYes": "Очистить стол и импортировать",
+      "import.replaceNo": "Оставить мою книгу"
+    },
+    "tr": {
+      "import.replaceTitle": "Masadaki kitap değiştirilsin mi?",
+      "import.replaceBody": "{name} dosyasını içe aktarmak masadaki her şeyi siler — her bölümü, baştaki ve sondaki tüm sayfaları, başlığı, kapağı ve resimleri — ve yerine içe aktarılan kitabı koyar. {history} burada olanın bir kopyasını saklar; böylece geri getirebilirsiniz.",
+      "import.replaceYes": "Masayı temizle ve içe aktar",
+      "import.replaceNo": "Kitabımı koru"
+    },
+    "ar": {
+      "import.replaceTitle": "استبدال الكتاب الموجود على المكتب؟",
+      "import.replaceBody": "يؤدي استيراد {name} إلى مسح كل ما على المكتب الآن — كل فصل، وكل صفحات البداية والنهاية، والعنوان، والغلاف، والصور — ووضع الكتاب المستورد مكانه. يحتفظ {history} بنسخة مما هنا، لتتمكن من استعادته.",
+      "import.replaceYes": "امسح المكتب واستورد",
+      "import.replaceNo": "احتفظ بكتابي"
+    },
+    "hi": {
+      "import.replaceTitle": "डेस्क पर रखी किताब बदल दें?",
+      "import.replaceBody": "{name} इम्पोर्ट करने से डेस्क पर अभी जो कुछ है, सब हट जाएगा — हर अध्याय, शुरुआती और आखिरी हर पेज, शीर्षक, कवर और तस्वीरें — और उसकी जगह इम्पोर्ट की गई किताब आ जाएगी। {history} में अभी की चीज़ों की एक कॉपी रहती है, ताकि आप उसे वापस ला सकें।",
+      "import.replaceYes": "डेस्क खाली करें और इम्पोर्ट करें",
+      "import.replaceNo": "मेरी किताब रहने दें"
+    },
+    "mr": {
+      "import.replaceTitle": "डेस्कवरचे पुस्तक बदलायचे?",
+      "import.replaceBody": "{name} इम्पोर्ट केल्यास डेस्कवर आत्ता असलेले सर्व काही पुसले जाईल — प्रत्येक प्रकरण, सुरुवातीचे आणि शेवटचे प्रत्येक पान, शीर्षक, मुखपृष्ठ आणि चित्रे — आणि त्याच्या जागी इम्पोर्ट केलेले पुस्तक येईल. इथे जे आहे त्याची प्रत {history} मध्ये राहते, त्यामुळे तुम्ही ते परत आणू शकता.",
+      "import.replaceYes": "डेस्क रिकामा करून इम्पोर्ट करा",
+      "import.replaceNo": "माझे पुस्तक ठेवा"
+    },
+    "ja": {
+      "import.replaceTitle": "机の上の本を置き換えますか？",
+      "import.replaceBody": "{name} を読み込むと、いま机の上にあるものがすべて消えます — 各章、前付けと後付けのページ、タイトル、表紙、画像 — そして読み込んだ本がその場所に置かれます。{history} にはここにある内容のコピーが残るので、元に戻せます。",
+      "import.replaceYes": "机を空にして読み込む",
+      "import.replaceNo": "自分の本を残す"
+    },
+    "zh-Hans": {
+      "import.replaceTitle": "替换书桌上的书？",
+      "import.replaceBody": "导入 {name} 会清除书桌上现有的一切——每一章、所有前置和后置页面、书名、封面和图片——并用导入的书取而代之。{history} 会保留这里内容的副本，你可以把它找回来。",
+      "import.replaceYes": "清空书桌并导入",
+      "import.replaceNo": "保留我的书"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 117,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 118,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 119,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 120,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 121,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 122,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 123,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 124,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 125,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 126,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 127,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 128,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 129,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [["import.replaceTitle", "import.replaceBody", "import.replaceYes", "import.replaceNo"]],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

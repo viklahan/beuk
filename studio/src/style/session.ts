@@ -645,6 +645,11 @@ export function sourceSafe(c: Closure, st: Rec, book: Rec): Hidden {
   return hidden;
 }
 
+/** BEUK:finetune: the theme's Fine-tune fields and their steps (client/index.html TITLE_SCALES, TITLE_TRACKINGS). */
+export const FINE_TUNE: readonly (readonly [string, readonly string[]])[] = [
+  ['titleScale', ['smaller', 'standard', 'larger']],
+  ['titleTracking', ['standard', 'open', 'wide']],
+];
 /** A theme's values 1.0's code interpolates unchecked, corrected in place (sourceSafe's rules, for the book's theme, its
  *  custom themes and — per-user themes, constraint 48 — a My theme before it is listed or applied): a font name that is
  *  neither a library face nor one of `shown` (the uploaded families the theme may wear) becomes 1.0's default, a header
@@ -670,6 +675,10 @@ export function themeSafe(c: Closure, th: unknown, shown: Set<string>): void {
     const n = typeof th[k] === 'number' ? (th[k] as number) : typeof th[k] === 'string' && PLAIN_NUM.test(th[k] as string) ? Number(th[k]) : NaN;
     th[k] = Number.isFinite(n) ? n : def[k];
   }
+  // BEUK:finetune: the chapter title's two Fine-tune steps (1.0's titleScaleOf / titleTrackingOf). A step is kept; any
+  // other value present becomes "standard", which is how 1.0's builders already read it (they write nothing for it);
+  // an absent one stays absent
+  for (const [k, steps] of FINE_TUNE) if (Object.hasOwn(th, k) && !(typeof th[k] === 'string' && steps.includes(th[k] as string))) th[k] = 'standard';
 }
 
 /** Wave 4c (constraint 43): the cover recipe as 1.0's painters and the maker's controls take it. ARRIVE's

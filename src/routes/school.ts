@@ -4,7 +4,8 @@ import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { getSchoolContent } from '../school/content.js';
 import { listProgress, setLessonDone } from '../school/progress.js';
-import { renderCourse, renderLesson, renderSchoolHome, renderSchoolNotFound, type SchoolCtx } from '../school/render.js';
+import { renderCourse, renderLesson, renderSchoolHome, renderSchoolNotFound, SCHOOL_FEATURES, type SchoolCtx } from '../school/render.js';
+import { pickLang, t } from '../i18n/server.js';
 
 /**
  * Beuk School (V, 2026-10-28: free, at beuk.studio/school, English first).
@@ -17,30 +18,35 @@ import { renderCourse, renderLesson, renderSchoolHome, renderSchoolNotFound, typ
  * API (signed in only — an anonymous visitor's progress is never kept):
  *   GET  /api/school/progress       { done: [{ course, lesson, completedAt }] }
  *   POST /api/school/progress       { course, lesson, done } → { done: [...] }
+ * The pages pick their language (pickLang): their words are src/i18n/site/school.json.
  */
 export function schoolRoutes(db: Db, config: Config): { pages: Router; api: Router } {
   const pages = Router();
   const api = Router();
-  const ctx = (): SchoolCtx => ({ config, content: getSchoolContent() });
+  const ctx = (req: Request, res: Response): SchoolCtx => ({
+    config,
+    content: getSchoolContent(),
+    lang: pickLang(req, res, SCHOOL_FEATURES, { secure: config.cookieSecure }).lang,
+  });
   const send = (res: Response, html: string, status = 200) => {
     res.status(status).type('html').set('Cache-Control', 'no-cache').send(html);
   };
 
   // Express routing is not strict, so /school/ lands here too: send it to the one address.
-  pages.get('/school', (req, res) => (req.path.endsWith('/') ? res.redirect(301, '/school') : send(res, renderSchoolHome(ctx()))));
+  pages.get('/school', (req, res) => (req.path.endsWith('/') ? res.redirect(301, '/school') : send(res, renderSchoolHome(ctx(req, res)))));
   pages.get('/school/:course', (req, res, next) => {
     if (!/^[a-z0-9-]+$/.test(req.params.course)) return next();
-    const c = ctx();
+    const c = ctx(req, res);
     const course = c.content.courseBySlug.get(req.params.course);
-    if (!course) return send(res, renderSchoolNotFound(c, 'There is no course at that address.'), 404);
+    if (!course) return send(res, renderSchoolNotFound(c, t(c.lang!, 'school.notFound.noCourse')), 404);
     return send(res, renderCourse(c, course));
   });
   pages.get('/school/:course/:lesson', (req, res, next) => {
     if (!/^[a-z0-9-]+$/.test(req.params.course) || !/^[a-z0-9-]+$/.test(req.params.lesson)) return next();
-    const c = ctx();
+    const c = ctx(req, res);
     const course = c.content.courseBySlug.get(req.params.course);
     const lesson = course?.lessonBySlug.get(req.params.lesson);
-    if (!course || !lesson) return send(res, renderSchoolNotFound(c, 'There is no lesson at that address.'), 404);
+    if (!course || !lesson) return send(res, renderSchoolNotFound(c, t(c.lang!, 'school.notFound.noLesson')), 404);
     return send(res, renderLesson(c, course, lesson));
   });
 

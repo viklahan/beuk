@@ -1,0 +1,378 @@
+{
+  "language": "da",
+  "script": "latin",
+  "given": {
+    "f": [
+      {
+        "display": "Freja",
+        "transliteration": null,
+        "meaning": "ædel kvinde"
+      },
+      {
+        "display": "Sofie",
+        "transliteration": null,
+        "meaning": "visdom"
+      },
+      {
+        "display": "Alma",
+        "transliteration": null,
+        "meaning": "nærende sjæl"
+      },
+      {
+        "display": "Karen",
+        "transliteration": null,
+        "meaning": "ren og klar"
+      },
+      {
+        "display": "Bodil",
+        "transliteration": null,
+        "meaning": "trøst i strid"
+      },
+      {
+        "display": "Signe",
+        "transliteration": null,
+        "meaning": "ny sejr"
+      }
+    ],
+    "m": [
+      {
+        "display": "Mikkel",
+        "transliteration": null,
+        "meaning": "trofast"
+      },
+      {
+        "display": "Søren",
+        "transliteration": null,
+        "meaning": "alvorlig"
+      },
+      {
+        "display": "Henrik",
+        "transliteration": null,
+        "meaning": "husets herre"
+      },
+      {
+        "display": "Kasper",
+        "transliteration": null,
+        "meaning": "skatmester"
+      },
+      {
+        "display": "Anders",
+        "transliteration": null,
+        "meaning": "modig"
+      },
+      {
+        "display": "Rasmus",
+        "transliteration": null,
+        "meaning": "elsket"
+      }
+    ],
+    "n": [
+      {
+        "display": "Kim",
+        "transliteration": null,
+        "meaning": "stærk"
+      },
+      {
+        "display": "Robin",
+        "transliteration": null,
+        "meaning": "klar hæder"
+      },
+      {
+        "display": "Iben",
+        "transliteration": null,
+        "meaning": "taks"
+      },
+      {
+        "display": "Bo",
+        "transliteration": null,
+        "meaning": "bofast"
+      },
+      {
+        "display": "Sasha",
+        "transliteration": null,
+        "meaning": "værner"
+      },
+      {
+        "display": "Noa",
+        "transliteration": null,
+        "meaning": "ro"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Møller",
+      "transliteration": null,
+      "meaning": "møller"
+    },
+    {
+      "display": "Krogh",
+      "transliteration": null,
+      "meaning": "ved krogen"
+    },
+    {
+      "display": "Lind",
+      "transliteration": null,
+      "meaning": "ved lindetræet"
+    },
+    {
+      "display": "Holm",
+      "transliteration": null,
+      "meaning": "lille ø"
+    },
+    {
+      "display": "Vestergaard",
+      "transliteration": null,
+      "meaning": "vestlig gård"
+    },
+    {
+      "display": "Nørgaard",
+      "transliteration": null,
+      "meaning": "nordlig gård"
+    }
+  ],
+  "places": [
+    {
+      "display": "Skovhavn",
+      "transliteration": null,
+      "meaning": "havn ved skoven"
+    },
+    {
+      "display": "Klinteby",
+      "transliteration": null,
+      "meaning": "by på klinten"
+    },
+    {
+      "display": "Sønderbro",
+      "transliteration": null,
+      "meaning": "sydlig bro"
+    },
+    {
+      "display": "Vindvig",
+      "transliteration": null,
+      "meaning": "blæsende vig"
+    },
+    {
+      "display": "Bøgedal",
+      "transliteration": null,
+      "meaning": "dal med bøgetræer"
+    },
+    {
+      "display": "Sandnæs",
+      "transliteration": null,
+      "meaning": "sandet næs"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Tågen over sundet gør hvert søkort til et løfte uden garanti.",
+      "attributedTo": "Ejnar Krogh, Lodsbog"
+    },
+    {
+      "text": "En bogholder husker tallene længe efter at navnene blegner.",
+      "attributedTo": "Kirstine Møller, Breve fra Klinteby"
+    },
+    {
+      "text": "Ingen havn er så stille som lige før morgenfærgen.",
+      "attributedTo": "Vagn Lind, Kystdagbog"
+    },
+    {
+      "text": "Den bedste hemmelighed gemmes i et helt almindeligt bilag.",
+      "attributedTo": "Elsebeth Holm, Rådhusarkiv"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Kontor",
+            "value": "Havnekontoret, {place}"
+          },
+          {
+            "label": "Journalnr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Afsender",
+            "value": "{person}"
+          },
+          {
+            "label": "Vedrørende",
+            "value": "Kajplads og ladningsfortegnelse"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Kontor",
+            "value": "Post- og Telegrafvæsenet, {place}"
+          },
+          {
+            "label": "Journalnr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Afsender",
+            "value": "{person}"
+          },
+          {
+            "label": "Vedrørende",
+            "value": "Kvartalsopgørelse for told"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Telegrafstation",
+            "value": "{place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Modtager",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "FÆRGE FORSINKET AF TÅGE STOP VENT VED NORDKAJ STOP"
+          },
+          {
+            "label": "Journalnr.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Telegrafstation",
+            "value": "{place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Modtager",
+            "value": "{person}"
+          },
+          {
+            "label": "Telegram",
+            "value": "PAPIRER MODTAGET USKADT STOP BEKRÆFT AFGANG STOP"
+          },
+          {
+            "label": "Journalnr.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Fragtbrev nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Afgangssted",
+            "value": "{place}"
+          },
+          {
+            "label": "Modtager",
+            "value": "{person}"
+          },
+          {
+            "label": "Gods",
+            "value": "Otte kasser søure og landkort"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Fragtbrev nr.",
+            "value": "{ref}"
+          },
+          {
+            "label": "Afgangssted",
+            "value": "{place}"
+          },
+          {
+            "label": "Modtager",
+            "value": "{person}"
+          },
+          {
+            "label": "Gods",
+            "value": "Ti baller sejldug"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Myndighed",
+            "value": "Toldboden — {place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Fuldmægtig",
+            "value": "{person}"
+          },
+          {
+            "label": "Journalnr.",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Myndighed",
+            "value": "Byskriverens kontor — {place}"
+          },
+          {
+            "label": "Dato",
+            "value": "{date}"
+          },
+          {
+            "label": "Fuldmægtig",
+            "value": "{person}"
+          },
+          {
+            "label": "Journalnr.",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

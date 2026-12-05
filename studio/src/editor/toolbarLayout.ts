@@ -74,7 +74,7 @@ export function tbLayout(tb: HTMLElement): string {
   const groups = groupsOf(tb);
   if (!groups.length) return '';
   groups.forEach((g) => {
-    if (!g.style.getPropertyValue('--tg-grow')) g.style.setProperty('--tg-grow', String(g.querySelectorAll(':scope > .tool-btn, :scope > .ra-wrap').length || 1));
+    if (!g.style.getPropertyValue('--tg-grow')) g.style.setProperty('--tg-grow', String(g.querySelectorAll(':scope > .tool-btn, :scope > .ra-wrap, :scope > .cp-wrap').length || 1));
   });
   const gap = parseFloat(getComputedStyle(tb).columnGap) || 0;
   tb.classList.add('tb-measure');

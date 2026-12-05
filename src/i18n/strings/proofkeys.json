@@ -1,0 +1,117 @@
+{
+  "feature": "proofkeys",
+  "strings": {
+    "en": {
+      "piv.livePages": "Pages {a}–{b} of {n}",
+      "piv.livePage": "Page {a} of {n}"
+    },
+    "es": {
+      "piv.livePages": "Páginas {a}–{b} de {n}",
+      "piv.livePage": "Página {a} de {n}"
+    },
+    "fr": {
+      "piv.livePages": "Pages {a}–{b} sur {n}",
+      "piv.livePage": "Page {a} sur {n}"
+    },
+    "de": {
+      "piv.livePages": "Seiten {a}–{b} von {n}",
+      "piv.livePage": "Seite {a} von {n}"
+    },
+    "it": {
+      "piv.livePages": "Pagine {a}–{b} di {n}",
+      "piv.livePage": "Pagina {a} di {n}"
+    },
+    "pt": {
+      "piv.livePages": "Páginas {a}–{b} de {n}",
+      "piv.livePage": "Página {a} de {n}"
+    },
+    "nl": {
+      "piv.livePages": "Pagina's {a}–{b} van {n}",
+      "piv.livePage": "Pagina {a} van {n}"
+    },
+    "pl": {
+      "piv.livePages": "Strony {a}–{b} z {n}",
+      "piv.livePage": "Strona {a} z {n}"
+    },
+    "ru": {
+      "piv.livePages": "Страницы {a}–{b} из {n}",
+      "piv.livePage": "Страница {a} из {n}"
+    },
+    "tr": {
+      "piv.livePages": "Sayfa {a}–{b} / {n}",
+      "piv.livePage": "Sayfa {a} / {n}"
+    },
+    "ar": {
+      "piv.livePages": "الصفحات {a}–{b} من {n}",
+      "piv.livePage": "الصفحة {a} من {n}"
+    },
+    "hi": {
+      "piv.livePages": "{n} में से पेज {a}–{b}",
+      "piv.livePage": "{n} में से पेज {a}"
+    },
+    "mr": {
+      "piv.livePages": "{n} पैकी पाने {a}–{b}",
+      "piv.livePage": "{n} पैकी पान {a}"
+    },
+    "ja": {
+      "piv.livePages": "{a}–{b} ページ / 全 {n} ページ",
+      "piv.livePage": "{a} ページ / 全 {n} ページ"
+    },
+    "zh-Hans": {
+      "piv.livePages": "第 {a}–{b} 页，共 {n} 页",
+      "piv.livePage": "第 {a} 页，共 {n} 页"
+    }
+  },
+  "html": {
+    "const": "PROOFKEYS_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:proofkeys ==== — the keys in the two views of \"See the whole book first\" (2026-11-28): what the Print",
+        "         Interior View says to a screen reader when a spread is turned (piv.livePages, piv.livePage: pivTurnTo). (The",
+        "         progress bar's name, proof.progress, went with the scrolling frame on 2026-11-29: the book viewer replaced",
+        "         it.) English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED drafts",
+        "         for V's sign-off: docs/strings-pending-signoff.md section 12. */",
+        "      const PROOFKEYS_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(PROOFKEYS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], PROOFKEYS_STRINGS[code]); });",
+        "      /* ==== /BEUK:proofkeys ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "es": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "fr": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "de": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "it": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "pt": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "nl": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "pl": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "ru": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "tr": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "ar": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "ja": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "},
+        "zh-Hans": {"inline": true, "lines": [["piv.livePages", "piv.livePage"]], "tail": " "}
+      },
+      "tail": "\n      "
+    }
+  }
+}

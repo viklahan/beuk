@@ -78,9 +78,12 @@ function backdropViews(fit: string, bd: boolean) {
    D; } }" (BEUK:dropcapfloat). Proved to be that line only: a copy of this test that hashed each output after putting that
    line back (right after the ".dropcap { float: left; … }" line) matched every value recorded before, 10/10; the line went
    back exactly once in each epubCss and standalone output (4 in all) and in none of epubPlate, zen and page. */
+/* Re-recorded on fix/dropcap-round (V 2026-12-02: a 3-line drop cap is 2.76em, not 2.7600000000000002em): epubCss and
+   standalone moved (they carry the book stylesheet); epubPlate, zen and page did not. Proved to be that value only: a
+   copy of this test that put 2.7600000000000002em back before hashing matched the previous fingerprints exactly. */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: '3eb2a2fce11db04b', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'c3b404df24ceee59' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '783dfbb89db54d45', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '9b8f9f58a8543a97' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: '4114d54e2441b443', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'fa2407d48ce4480c' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '0c4b65329b04b107', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'a51f9639478daf52' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {

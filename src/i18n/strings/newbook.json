@@ -1,0 +1,358 @@
+{
+  "feature": "newbook",
+  "strings": {
+    "en": {
+      "newbook.btn": "Start a new book",
+      "newbook.title": "Clear the desk for a new book. This one is kept in History, and stays on your shelf if it is there.",
+      "newbook.confirmTitle": "Start a new book?",
+      "newbook.confirmBody": "The desk will be empty. This book is kept in History first, so you can bring it back from there.",
+      "newbook.confirmBodyShelf": "The desk will be empty. This book stays on your shelf as it is, and a copy is kept in History.",
+      "newbook.yes": "Start a new book",
+      "newbook.no": "Keep this book",
+      "newbook.done": "New book started — the last one is in History",
+      "newbook.already": "The desk is already empty — start writing",
+      "newbook.snap": "Before starting a new book"
+    },
+    "es": {
+      "newbook.btn": "Empezar un libro nuevo",
+      "newbook.title": "Vacía el escritorio para un libro nuevo. Este se guarda en el Historial y sigue en tu estantería si está allí.",
+      "newbook.confirmTitle": "¿Empezar un libro nuevo?",
+      "newbook.confirmBody": "El escritorio quedará vacío. Este libro se guarda antes en el Historial, para que puedas recuperarlo desde allí.",
+      "newbook.confirmBodyShelf": "El escritorio quedará vacío. Este libro sigue en tu estantería tal como está, y se guarda una copia en el Historial.",
+      "newbook.yes": "Empezar un libro nuevo",
+      "newbook.no": "Conservar este libro",
+      "newbook.done": "Libro nuevo empezado — el anterior está en el Historial",
+      "newbook.already": "El escritorio ya está vacío — empieza a escribir",
+      "newbook.snap": "Antes de empezar un libro nuevo"
+    },
+    "fr": {
+      "newbook.btn": "Commencer un nouveau livre",
+      "newbook.title": "Vide le bureau pour un nouveau livre. Celui-ci est gardé dans l’Historique, et reste sur votre étagère s’il y est.",
+      "newbook.confirmTitle": "Commencer un nouveau livre ?",
+      "newbook.confirmBody": "Le bureau sera vide. Ce livre est d’abord gardé dans l’Historique, pour que vous puissiez le retrouver.",
+      "newbook.confirmBodyShelf": "Le bureau sera vide. Ce livre reste sur votre étagère tel quel, et une copie est gardée dans l’Historique.",
+      "newbook.yes": "Commencer un nouveau livre",
+      "newbook.no": "Garder ce livre",
+      "newbook.done": "Nouveau livre commencé — le précédent est dans l’Historique",
+      "newbook.already": "Le bureau est déjà vide — commencez à écrire",
+      "newbook.snap": "Avant de commencer un nouveau livre"
+    },
+    "de": {
+      "newbook.btn": "Neues Buch beginnen",
+      "newbook.title": "Leert den Schreibtisch für ein neues Buch. Dieses bleibt im Verlauf und in Ihrem Regal, falls es dort liegt.",
+      "newbook.confirmTitle": "Neues Buch beginnen?",
+      "newbook.confirmBody": "Der Schreibtisch wird leer. Dieses Buch wird zuerst im Verlauf gesichert, damit Sie es von dort zurückholen können.",
+      "newbook.confirmBodyShelf": "Der Schreibtisch wird leer. Dieses Buch bleibt unverändert in Ihrem Regal, und eine Kopie bleibt im Verlauf.",
+      "newbook.yes": "Neues Buch beginnen",
+      "newbook.no": "Dieses Buch behalten",
+      "newbook.done": "Neues Buch begonnen — das letzte ist im Verlauf",
+      "newbook.already": "Der Schreibtisch ist schon leer — fangen Sie an zu schreiben",
+      "newbook.snap": "Vor dem Beginn eines neuen Buchs"
+    },
+    "it": {
+      "newbook.btn": "Inizia un nuovo libro",
+      "newbook.title": "Svuota la scrivania per un nuovo libro. Questo resta nella Cronologia e nella tua libreria, se è lì.",
+      "newbook.confirmTitle": "Iniziare un nuovo libro?",
+      "newbook.confirmBody": "La scrivania sarà vuota. Questo libro viene prima salvato nella Cronologia, così puoi riprenderlo da lì.",
+      "newbook.confirmBodyShelf": "La scrivania sarà vuota. Questo libro resta nella tua libreria così com’è, e una copia resta nella Cronologia.",
+      "newbook.yes": "Inizia un nuovo libro",
+      "newbook.no": "Tieni questo libro",
+      "newbook.done": "Nuovo libro iniziato — il precedente è nella Cronologia",
+      "newbook.already": "La scrivania è già vuota — inizia a scrivere",
+      "newbook.snap": "Prima di iniziare un nuovo libro"
+    },
+    "pt": {
+      "newbook.btn": "Começar um livro novo",
+      "newbook.title": "Esvazia a mesa para um livro novo. Este fica no Histórico, e na sua estante se lá estiver.",
+      "newbook.confirmTitle": "Começar um livro novo?",
+      "newbook.confirmBody": "A mesa ficará vazia. Este livro é guardado primeiro no Histórico, para o poder recuperar a partir daí.",
+      "newbook.confirmBodyShelf": "A mesa ficará vazia. Este livro fica na sua estante tal como está, e uma cópia fica no Histórico.",
+      "newbook.yes": "Começar um livro novo",
+      "newbook.no": "Manter este livro",
+      "newbook.done": "Livro novo começado — o anterior está no Histórico",
+      "newbook.already": "A mesa já está vazia — comece a escrever",
+      "newbook.snap": "Antes de começar um livro novo"
+    },
+    "nl": {
+      "newbook.btn": "Een nieuw boek beginnen",
+      "newbook.title": "Maakt het bureau leeg voor een nieuw boek. Dit boek blijft in de Geschiedenis, en op uw boekenplank als het daar staat.",
+      "newbook.confirmTitle": "Een nieuw boek beginnen?",
+      "newbook.confirmBody": "Het bureau wordt leeg. Dit boek wordt eerst in de Geschiedenis bewaard, zodat u het daar kunt terughalen.",
+      "newbook.confirmBodyShelf": "Het bureau wordt leeg. Dit boek blijft ongewijzigd op uw boekenplank, en een kopie blijft in de Geschiedenis.",
+      "newbook.yes": "Een nieuw boek beginnen",
+      "newbook.no": "Dit boek houden",
+      "newbook.done": "Nieuw boek begonnen — het vorige staat in de Geschiedenis",
+      "newbook.already": "Het bureau is al leeg — begin met schrijven",
+      "newbook.snap": "Voor het beginnen van een nieuw boek"
+    },
+    "pl": {
+      "newbook.btn": "Zacznij nową książkę",
+      "newbook.title": "Opróżnia biurko dla nowej książki. Ta zostaje w Historii i na Twojej półce, jeśli tam jest.",
+      "newbook.confirmTitle": "Zacząć nową książkę?",
+      "newbook.confirmBody": "Biurko będzie puste. Ta książka zostanie najpierw zapisana w Historii, aby można ją było stamtąd przywrócić.",
+      "newbook.confirmBodyShelf": "Biurko będzie puste. Ta książka zostaje na Twojej półce bez zmian, a jej kopia trafia do Historii.",
+      "newbook.yes": "Zacznij nową książkę",
+      "newbook.no": "Zachowaj tę książkę",
+      "newbook.done": "Rozpoczęto nową książkę — poprzednia jest w Historii",
+      "newbook.already": "Biurko jest już puste — zacznij pisać",
+      "newbook.snap": "Przed rozpoczęciem nowej książki"
+    },
+    "ru": {
+      "newbook.btn": "Начать новую книгу",
+      "newbook.title": "Очищает стол для новой книги. Эта остаётся в Истории и на вашей полке, если она там есть.",
+      "newbook.confirmTitle": "Начать новую книгу?",
+      "newbook.confirmBody": "Стол станет пустым. Эта книга сначала сохранится в Истории, чтобы её можно было оттуда вернуть.",
+      "newbook.confirmBodyShelf": "Стол станет пустым. Эта книга останется на вашей полке как есть, а её копия — в Истории.",
+      "newbook.yes": "Начать новую книгу",
+      "newbook.no": "Оставить эту книгу",
+      "newbook.done": "Начата новая книга — прежняя в Истории",
+      "newbook.already": "Стол уже пуст — начните писать",
+      "newbook.snap": "Перед началом новой книги"
+    },
+    "tr": {
+      "newbook.btn": "Yeni bir kitap başlat",
+      "newbook.title": "Yeni bir kitap için masayı boşaltır. Bu kitap Geçmiş’te ve oradaysa rafınızda kalır.",
+      "newbook.confirmTitle": "Yeni bir kitap başlatılsın mı?",
+      "newbook.confirmBody": "Masa boşalacak. Bu kitap önce Geçmiş’e kaydedilir, böylece oradan geri getirebilirsiniz.",
+      "newbook.confirmBodyShelf": "Masa boşalacak. Bu kitap rafınızda olduğu gibi kalır ve bir kopyası Geçmiş’te tutulur.",
+      "newbook.yes": "Yeni bir kitap başlat",
+      "newbook.no": "Bu kitabı tut",
+      "newbook.done": "Yeni kitap başlatıldı — öncekisi Geçmiş’te",
+      "newbook.already": "Masa zaten boş — yazmaya başlayın",
+      "newbook.snap": "Yeni bir kitap başlatmadan önce"
+    },
+    "ar": {
+      "newbook.btn": "ابدأ كتابًا جديدًا",
+      "newbook.title": "يفرغ المكتب لكتاب جديد. يبقى هذا الكتاب في السجلّ، وعلى رفّك إن كان هناك.",
+      "newbook.confirmTitle": "أتبدأ كتابًا جديدًا؟",
+      "newbook.confirmBody": "سيصبح المكتب فارغًا. يُحفظ هذا الكتاب أولًا في السجلّ لتستعيده من هناك.",
+      "newbook.confirmBodyShelf": "سيصبح المكتب فارغًا. يبقى هذا الكتاب على رفّك كما هو، وتُحفظ نسخة منه في السجلّ.",
+      "newbook.yes": "ابدأ كتابًا جديدًا",
+      "newbook.no": "احتفظ بهذا الكتاب",
+      "newbook.done": "بدأ كتاب جديد — السابق في السجلّ",
+      "newbook.already": "المكتب فارغ بالفعل — ابدأ الكتابة",
+      "newbook.snap": "قبل بدء كتاب جديد"
+    },
+    "hi": {
+      "newbook.btn": "नई किताब शुरू करें",
+      "newbook.title": "नई किताब के लिए डेस्क खाली करें। यह किताब “इतिहास” में रखी रहेगी, और अगर शेल्फ़ पर है तो वहीं रहेगी।",
+      "newbook.confirmTitle": "नई किताब शुरू करें?",
+      "newbook.confirmBody": "डेस्क खाली हो जाएगी। यह किताब पहले “इतिहास” में रखी जाएगी, ताकि आप उसे वहाँ से वापस ला सकें।",
+      "newbook.confirmBodyShelf": "डेस्क खाली हो जाएगी। यह किताब आपके शेल्फ़ पर जैसी है वैसी ही रहेगी, और इसकी एक कॉपी “इतिहास” में रखी जाएगी।",
+      "newbook.yes": "नई किताब शुरू करें",
+      "newbook.no": "यही किताब रखें",
+      "newbook.done": "नई किताब शुरू हो गई — पिछली किताब “इतिहास” में है",
+      "newbook.already": "डेस्क पहले से खाली है — लिखना शुरू करें",
+      "newbook.snap": "नई किताब शुरू करने से पहले"
+    },
+    "mr": {
+      "newbook.btn": "नवे पुस्तक सुरू करा",
+      "newbook.title": "नव्या पुस्तकासाठी डेस्क रिकामा करा. हे पुस्तक “इतिहास”मध्ये ठेवले जाते, आणि शेल्फवर असल्यास तिथेही राहते.",
+      "newbook.confirmTitle": "नवे पुस्तक सुरू करायचे?",
+      "newbook.confirmBody": "डेस्क रिकामा होईल. हे पुस्तक आधी “इतिहास”मध्ये ठेवले जाते, त्यामुळे तुम्ही ते तिथून परत आणू शकता.",
+      "newbook.confirmBodyShelf": "डेस्क रिकामा होईल. हे पुस्तक तुमच्या शेल्फवर जसे आहे तसे राहील, आणि त्याची एक प्रत “इतिहास”मध्ये ठेवली जाईल.",
+      "newbook.yes": "नवे पुस्तक सुरू करा",
+      "newbook.no": "हेच पुस्तक ठेवा",
+      "newbook.done": "नवे पुस्तक सुरू झाले — आधीचे “इतिहास”मध्ये आहे",
+      "newbook.already": "डेस्क आधीच रिकामा आहे — लिहायला सुरुवात करा",
+      "newbook.snap": "नवे पुस्तक सुरू करण्यापूर्वी"
+    },
+    "ja": {
+      "newbook.btn": "新しい本を始める",
+      "newbook.title": "新しい本のために机を空にします。この本は履歴に残り、本棚にあればそのまま残ります。",
+      "newbook.confirmTitle": "新しい本を始めますか？",
+      "newbook.confirmBody": "机が空になります。この本はまず履歴に保存されるので、そこから戻せます。",
+      "newbook.confirmBodyShelf": "机が空になります。この本は本棚にそのまま残り、コピーが履歴に保存されます。",
+      "newbook.yes": "新しい本を始める",
+      "newbook.no": "この本を残す",
+      "newbook.done": "新しい本を始めました — 前の本は履歴にあります",
+      "newbook.already": "机はもう空です — 書き始めましょう",
+      "newbook.snap": "新しい本を始める前"
+    },
+    "zh-Hans": {
+      "newbook.btn": "开始一本新书",
+      "newbook.title": "为新书清空书桌。这本书会保存在历史记录中，如果在书架上也会原样保留。",
+      "newbook.confirmTitle": "开始一本新书？",
+      "newbook.confirmBody": "书桌将被清空。这本书会先保存到历史记录，你可以从那里恢复。",
+      "newbook.confirmBodyShelf": "书桌将被清空。这本书在你的书架上保持原样，并在历史记录中保留一份副本。",
+      "newbook.yes": "开始一本新书",
+      "newbook.no": "保留这本书",
+      "newbook.done": "已开始新书 — 上一本在历史记录中",
+      "newbook.already": "书桌已经是空的 — 开始写作吧",
+      "newbook.snap": "开始新书之前"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 769,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 770,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 771,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 772,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 773,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 774,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 775,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 776,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 777,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 778,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 779,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 780,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      },
+      {
+        "seq": 781,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["newbook.btn", "newbook.title", "newbook.confirmTitle", "newbook.confirmBody", "newbook.confirmBodyShelf", "newbook.yes", "newbook.no", "newbook.done", "newbook.already", "newbook.snap"]
+          ],
+          "gap": {"newbook.btn": ""},
+          "tail": ""
+        }
+      }
+    ]
+  }
+}

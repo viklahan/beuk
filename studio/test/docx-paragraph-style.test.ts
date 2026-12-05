@@ -270,10 +270,12 @@ const PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 const pPrOf = (p: string) => /<w:pPr>[\s\S]*?<\/w:pPr>/.exec(p)?.[0] ?? '';
 const isNormal = (p: string) => pStyle(p) === '' || pStyle(p) === 'Normal';
 /** Each paragraph of the Word document: which of the five kinds of line it is, or null. Sections are read from the open
- *  book (1.0's own inBook): one per page break, cover and title page left out as the export leaves them, then the
- *  Endnotes when there are notes. A section's lines are its Normal paragraphs after its Heading 1. */
+ *  book (1.0's own inBook): one per page break, the cover left out as the export leaves it, the title page where the
+ *  book has it or first when it has none (BEUK:wordtitle: the title page is a page of its own), then the Endnotes
+ *  when there are notes. A section's lines are its Normal paragraphs after its Heading 1. */
 function kindsOf(doc: string): (Kind | null)[] {
-  const secs = ((c.getState() as unknown as Rec).sections as Rec[]).filter((s) => api().inBook!(s) && s.type !== 'cover' && s.type !== 'titlepage');
+  const inb = ((c.getState() as unknown as Rec).sections as Rec[]).filter((s) => api().inBook!(s) && s.type !== 'cover');
+  const secs = inb.some((s) => s.type === 'titlepage') ? inb : [{ type: 'titlepage' } as Rec, ...inb];
   const ps = paras(doc);
   const segs = ps.filter((p) => p === PAGE_BREAK).length + 1;
   const notes = ps.some((p) => pStyle(p) === 'Heading1' && texts(p).join('') === 'Endnotes');

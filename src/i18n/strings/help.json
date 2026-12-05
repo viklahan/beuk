@@ -1,0 +1,132 @@
+{
+  "feature": "help",
+  "strings": {
+    "en": {
+      "help.codeLink": "{code} in the error dictionary"
+    },
+    "es": {
+      "help.codeLink": "{code} en el diccionario de errores"
+    },
+    "fr": {
+      "help.codeLink": "{code} dans le dictionnaire des erreurs"
+    },
+    "de": {
+      "help.codeLink": "{code} im Fehlerverzeichnis"
+    },
+    "it": {
+      "help.codeLink": "{code} nel dizionario degli errori"
+    },
+    "pt": {
+      "help.codeLink": "{code} no dicionário de erros"
+    },
+    "nl": {
+      "help.codeLink": "{code} in het foutenwoordenboek"
+    },
+    "pl": {
+      "help.codeLink": "{code} w słowniku błędów"
+    },
+    "ru": {
+      "help.codeLink": "{code} в справочнике ошибок"
+    },
+    "tr": {
+      "help.codeLink": "Hata sözlüğünde {code}"
+    },
+    "ar": {
+      "help.codeLink": "{code} في قاموس الأخطاء"
+    },
+    "hi": {
+      "help.codeLink": "गड़बड़ियों की सूची में {code}"
+    },
+    "mr": {
+      "help.codeLink": "त्रुटी-कोशातील {code}"
+    },
+    "ja": {
+      "help.codeLink": "エラー辞典の {code}"
+    },
+    "zh-Hans": {
+      "help.codeLink": "错误词典中的 {code}"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 614,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 615,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 616,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 617,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 618,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 619,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 620,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 621,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 622,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 623,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 624,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 625,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      },
+      {
+        "seq": 626,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["help.codeLink"]], "tail": " "}
+      }
+    ]
+  }
+}

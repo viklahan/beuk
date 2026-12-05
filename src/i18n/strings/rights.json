@@ -1,0 +1,405 @@
+{
+  "feature": "rights",
+  "strings": {
+    "en": {
+      "rights.label": "Rights",
+      "rights.reserved": "All rights reserved",
+      "rights.pd": "Public domain",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Custom",
+      "rights.customText": "Rights line",
+      "rights.customPh": "Your own rights statement",
+      "rights.licence": "Licence",
+      "rights.firstPublished": "First published (year, optional)",
+      "rights.editionHolder": "This edition © (optional)",
+      "rights.editionPh": "Publisher or editor",
+      "rights.editionNote": "Only for what this edition adds of its own, such as an introduction, notes or new pictures.",
+      "rights.preview": "The copyright page and the EPUB say: {line}",
+      "rights.inDetails": "Rights: {choice}. Change it in {where}."
+    },
+    "es": {
+      "rights.label": "Derechos",
+      "rights.reserved": "Todos los derechos reservados",
+      "rights.pd": "Dominio público",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Personalizado",
+      "rights.customText": "Línea de derechos",
+      "rights.customPh": "Tu propia declaración de derechos",
+      "rights.licence": "Licencia",
+      "rights.firstPublished": "Primera publicación (año, opcional)",
+      "rights.editionHolder": "Esta edición © (opcional)",
+      "rights.editionPh": "Editorial o editor",
+      "rights.editionNote": "Solo para lo que esta edición añade por su cuenta, como una introducción, notas o nuevas ilustraciones.",
+      "rights.preview": "La página de créditos y el EPUB dicen: {line}",
+      "rights.inDetails": "Derechos: {choice}. Cámbialo en {where}."
+    },
+    "fr": {
+      "rights.label": "Droits",
+      "rights.reserved": "Tous droits réservés",
+      "rights.pd": "Domaine public",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Personnalisé",
+      "rights.customText": "Mention des droits",
+      "rights.customPh": "Votre propre mention des droits",
+      "rights.licence": "Licence",
+      "rights.firstPublished": "Première publication (année, facultatif)",
+      "rights.editionHolder": "Cette édition © (facultatif)",
+      "rights.editionPh": "Éditeur ou responsable d’édition",
+      "rights.editionNote": "Uniquement pour ce que cette édition ajoute en propre : une introduction, des notes ou de nouvelles illustrations.",
+      "rights.preview": "La page de copyright et l’EPUB indiquent : {line}",
+      "rights.inDetails": "Droits : {choice}. Modifiez-les dans {where}."
+    },
+    "de": {
+      "rights.label": "Rechte",
+      "rights.reserved": "Alle Rechte vorbehalten",
+      "rights.pd": "Gemeinfrei",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Eigener Text",
+      "rights.customText": "Rechtevermerk",
+      "rights.customPh": "Ihr eigener Rechtevermerk",
+      "rights.licence": "Lizenz",
+      "rights.firstPublished": "Erstveröffentlichung (Jahr, optional)",
+      "rights.editionHolder": "Diese Ausgabe © (optional)",
+      "rights.editionPh": "Verlag oder Herausgeber",
+      "rights.editionNote": "Nur für das, was diese Ausgabe selbst hinzufügt, etwa eine Einleitung, Anmerkungen oder neue Bilder.",
+      "rights.preview": "Impressum und EPUB lauten: {line}",
+      "rights.inDetails": "Rechte: {choice}. Ändern Sie das in {where}."
+    },
+    "it": {
+      "rights.label": "Diritti",
+      "rights.reserved": "Tutti i diritti riservati",
+      "rights.pd": "Pubblico dominio",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Personalizzato",
+      "rights.customText": "Dicitura dei diritti",
+      "rights.customPh": "La tua dicitura dei diritti",
+      "rights.licence": "Licenza",
+      "rights.firstPublished": "Prima pubblicazione (anno, facoltativo)",
+      "rights.editionHolder": "Questa edizione © (facoltativo)",
+      "rights.editionPh": "Editore o curatore",
+      "rights.editionNote": "Solo per ciò che questa edizione aggiunge di suo, come un’introduzione, note o nuove illustrazioni.",
+      "rights.preview": "La pagina del copyright e l’EPUB dicono: {line}",
+      "rights.inDetails": "Diritti: {choice}. Puoi cambiarlo in {where}."
+    },
+    "pt": {
+      "rights.label": "Direitos",
+      "rights.reserved": "Todos os direitos reservados",
+      "rights.pd": "Domínio público",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Personalizado",
+      "rights.customText": "Linha de direitos",
+      "rights.customPh": "A sua própria declaração de direitos",
+      "rights.licence": "Licença",
+      "rights.firstPublished": "Primeira publicação (ano, opcional)",
+      "rights.editionHolder": "Esta edição © (opcional)",
+      "rights.editionPh": "Editora ou editor",
+      "rights.editionNote": "Apenas para o que esta edição acrescenta por si, como uma introdução, notas ou novas ilustrações.",
+      "rights.preview": "A página de direitos e o EPUB dizem: {line}",
+      "rights.inDetails": "Direitos: {choice}. Altere em {where}."
+    },
+    "nl": {
+      "rights.label": "Rechten",
+      "rights.reserved": "Alle rechten voorbehouden",
+      "rights.pd": "Publiek domein",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Eigen tekst",
+      "rights.customText": "Rechtenregel",
+      "rights.customPh": "Uw eigen rechtenvermelding",
+      "rights.licence": "Licentie",
+      "rights.firstPublished": "Eerst verschenen (jaar, optioneel)",
+      "rights.editionHolder": "Deze editie © (optioneel)",
+      "rights.editionPh": "Uitgever of redacteur",
+      "rights.editionNote": "Alleen voor wat deze editie zelf toevoegt, zoals een inleiding, noten of nieuwe illustraties.",
+      "rights.preview": "De copyrightpagina en de EPUB zeggen: {line}",
+      "rights.inDetails": "Rechten: {choice}. Wijzig dit in {where}."
+    },
+    "pl": {
+      "rights.label": "Prawa",
+      "rights.reserved": "Wszelkie prawa zastrzeżone",
+      "rights.pd": "Domena publiczna",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Własny tekst",
+      "rights.customText": "Nota o prawach",
+      "rights.customPh": "Twoja własna nota o prawach",
+      "rights.licence": "Licencja",
+      "rights.firstPublished": "Pierwsze wydanie (rok, opcjonalnie)",
+      "rights.editionHolder": "To wydanie © (opcjonalnie)",
+      "rights.editionPh": "Wydawca lub redaktor",
+      "rights.editionNote": "Tylko dla tego, co to wydanie dodaje od siebie, np. wstępu, przypisów lub nowych ilustracji.",
+      "rights.preview": "Strona redakcyjna i EPUB podają: {line}",
+      "rights.inDetails": "Prawa: {choice}. Zmień to w: {where}."
+    },
+    "ru": {
+      "rights.label": "Права",
+      "rights.reserved": "Все права защищены",
+      "rights.pd": "Общественное достояние",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Свой текст",
+      "rights.customText": "Строка о правах",
+      "rights.customPh": "Ваше собственное заявление о правах",
+      "rights.licence": "Лицензия",
+      "rights.firstPublished": "Первая публикация (год, необязательно)",
+      "rights.editionHolder": "Это издание © (необязательно)",
+      "rights.editionPh": "Издатель или редактор",
+      "rights.editionNote": "Только для того, что это издание добавляет от себя: предисловия, примечаний или новых иллюстраций.",
+      "rights.preview": "На странице авторских прав и в EPUB: {line}",
+      "rights.inDetails": "Права: {choice}. Изменить можно в разделе «{where}»."
+    },
+    "tr": {
+      "rights.label": "Haklar",
+      "rights.reserved": "Tüm hakları saklıdır",
+      "rights.pd": "Kamu malı",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "Özel",
+      "rights.customText": "Haklar satırı",
+      "rights.customPh": "Kendi haklar beyanınız",
+      "rights.licence": "Lisans",
+      "rights.firstPublished": "İlk yayım (yıl, isteğe bağlı)",
+      "rights.editionHolder": "Bu baskı © (isteğe bağlı)",
+      "rights.editionPh": "Yayıncı ya da editör",
+      "rights.editionNote": "Yalnızca bu baskının kendi eklediği şeyler için; örneğin bir giriş, notlar ya da yeni resimler.",
+      "rights.preview": "Telif sayfası ve EPUB şunu söyler: {line}",
+      "rights.inDetails": "Haklar: {choice}. {where} içinden değiştirin."
+    },
+    "ar": {
+      "rights.label": "الحقوق",
+      "rights.reserved": "جميع الحقوق محفوظة",
+      "rights.pd": "ملكية عامة",
+      "rights.cc": "المشاع الإبداعي (Creative Commons)",
+      "rights.custom": "نص مخصص",
+      "rights.customText": "سطر الحقوق",
+      "rights.customPh": "بيان الحقوق الخاص بك",
+      "rights.licence": "الترخيص",
+      "rights.firstPublished": "أول نشر (السنة، اختياري)",
+      "rights.editionHolder": "هذه الطبعة © (اختياري)",
+      "rights.editionPh": "الناشر أو المحرر",
+      "rights.editionNote": "فقط لما تضيفه هذه الطبعة من عندها، مثل مقدمة أو حواشٍ أو صور جديدة.",
+      "rights.preview": "تقول صفحة حقوق النشر وملف EPUB: {line}",
+      "rights.inDetails": "الحقوق: {choice}. يمكنك تغييرها في {where}."
+    },
+    "hi": {
+      "rights.label": "अधिकार",
+      "rights.reserved": "सर्वाधिकार सुरक्षित",
+      "rights.pd": "पब्लिक डोमेन",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "अपना लिखें",
+      "rights.customText": "अधिकार वाली पंक्ति",
+      "rights.customPh": "अधिकारों के बारे में आपका अपना वाक्य",
+      "rights.licence": "लाइसेंस",
+      "rights.firstPublished": "पहली बार प्रकाशित (साल, चाहें तो)",
+      "rights.editionHolder": "इस संस्करण का © (चाहें तो)",
+      "rights.editionPh": "प्रकाशक या संपादक",
+      "rights.editionNote": "सिर्फ़ उसके लिए जो यह संस्करण अपनी तरफ़ से जोड़ता है, जैसे भूमिका, नोट या नई तस्वीरें।",
+      "rights.preview": "कॉपीराइट पेज और EPUB में लिखा होगा: {line}",
+      "rights.inDetails": "अधिकार: {choice}। इसे {where} में बदलें।"
+    },
+    "mr": {
+      "rights.label": "हक्क",
+      "rights.reserved": "सर्व हक्क राखीव",
+      "rights.pd": "सार्वजनिक (पब्लिक डोमेन)",
+      "rights.cc": "Creative Commons",
+      "rights.custom": "स्वतःचे",
+      "rights.customText": "हक्कांची ओळ",
+      "rights.customPh": "हक्कांबद्दल तुमचे स्वतःचे निवेदन",
+      "rights.licence": "परवाना",
+      "rights.firstPublished": "प्रथम प्रकाशन (वर्ष, ऐच्छिक)",
+      "rights.editionHolder": "या आवृत्तीचे © (ऐच्छिक)",
+      "rights.editionPh": "प्रकाशक किंवा संपादक",
+      "rights.editionNote": "फक्त या आवृत्तीने स्वतःहून जोडलेल्या भागासाठी, जसे की प्रस्तावना, टिपा किंवा नवीन चित्रे.",
+      "rights.preview": "कॉपीराइट पान आणि EPUB मध्ये असे लिहिले जाईल: {line}",
+      "rights.inDetails": "हक्क: {choice}. {where} मध्ये बदला."
+    },
+    "ja": {
+      "rights.label": "権利",
+      "rights.reserved": "著作権所有（All rights reserved）",
+      "rights.pd": "パブリックドメイン",
+      "rights.cc": "クリエイティブ・コモンズ",
+      "rights.custom": "カスタム",
+      "rights.customText": "権利表記",
+      "rights.customPh": "独自の権利表記",
+      "rights.licence": "ライセンス",
+      "rights.firstPublished": "初版（年、任意）",
+      "rights.editionHolder": "この版 ©（任意）",
+      "rights.editionPh": "出版社または編者",
+      "rights.editionNote": "序文、注釈、新しい挿絵など、この版が独自に加えたものについてだけ記入します。",
+      "rights.preview": "著作権ページと EPUB の表記：{line}",
+      "rights.inDetails": "権利：{choice}。{where} で変更できます。"
+    },
+    "zh-Hans": {
+      "rights.label": "权利",
+      "rights.reserved": "保留所有权利",
+      "rights.pd": "公有领域",
+      "rights.cc": "知识共享（Creative Commons）",
+      "rights.custom": "自定义",
+      "rights.customText": "权利声明",
+      "rights.customPh": "你自己的权利声明",
+      "rights.licence": "许可协议",
+      "rights.firstPublished": "首次出版（年份，可选）",
+      "rights.editionHolder": "本版 ©（可选）",
+      "rights.editionPh": "出版者或编者",
+      "rights.editionNote": "仅用于本版自己增加的内容，例如导言、注释或新插图。",
+      "rights.preview": "版权页和 EPUB 中写的是：{line}",
+      "rights.inDetails": "权利：{choice}。可在“{where}”中更改。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 530,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 531,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 532,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 533,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 534,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 535,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 536,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 537,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 538,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 539,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 540,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 541,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      },
+      {
+        "seq": 542,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "inline": true,
+          "lines": [
+            ["rights.label", "rights.reserved", "rights.pd", "rights.cc", "rights.custom", "rights.customText", "rights.customPh", "rights.licence", "rights.firstPublished", "rights.editionHolder", "rights.editionPh", "rights.editionNote", "rights.preview", "rights.inDetails"]
+          ],
+          "tail": " "
+        }
+      }
+    ]
+  }
+}

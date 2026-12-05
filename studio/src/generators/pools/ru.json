@@ -1,0 +1,378 @@
+{
+  "language": "ru",
+  "script": "non-latin",
+  "given": {
+    "f": [
+      {
+        "display": "Вера",
+        "transliteration": "Vera",
+        "meaning": "faith and truth"
+      },
+      {
+        "display": "Дарья",
+        "transliteration": "Darya",
+        "meaning": "possessing good"
+      },
+      {
+        "display": "Елена",
+        "transliteration": "Yelena",
+        "meaning": "bright light"
+      },
+      {
+        "display": "Надежда",
+        "transliteration": "Nadezhda",
+        "meaning": "hope"
+      },
+      {
+        "display": "София",
+        "transliteration": "Sofiya",
+        "meaning": "wisdom"
+      },
+      {
+        "display": "Тамара",
+        "transliteration": "Tamara",
+        "meaning": "date palm"
+      }
+    ],
+    "m": [
+      {
+        "display": "Алексей",
+        "transliteration": "Aleksey",
+        "meaning": "defender"
+      },
+      {
+        "display": "Дмитрий",
+        "transliteration": "Dmitriy",
+        "meaning": "earth keeper"
+      },
+      {
+        "display": "Илья",
+        "transliteration": "Ilya",
+        "meaning": "steadfast"
+      },
+      {
+        "display": "Кирилл",
+        "transliteration": "Kirill",
+        "meaning": "lordly scholar"
+      },
+      {
+        "display": "Николай",
+        "transliteration": "Nikolay",
+        "meaning": "people's victory"
+      },
+      {
+        "display": "Павел",
+        "transliteration": "Pavel",
+        "meaning": "humble"
+      }
+    ],
+    "n": [
+      {
+        "display": "Саша",
+        "transliteration": "Sasha",
+        "meaning": "protector"
+      },
+      {
+        "display": "Женя",
+        "transliteration": "Zhenya",
+        "meaning": "well-born"
+      },
+      {
+        "display": "Валя",
+        "transliteration": "Valya",
+        "meaning": "strong and healthy"
+      },
+      {
+        "display": "Слава",
+        "transliteration": "Slava",
+        "meaning": "renown"
+      },
+      {
+        "display": "Никита",
+        "transliteration": "Nikita",
+        "meaning": "unconquered"
+      },
+      {
+        "display": "Кира",
+        "transliteration": "Kira",
+        "meaning": "bright ray"
+      }
+    ]
+  },
+  "surnames": [
+    {
+      "display": "Волков",
+      "transliteration": "Volkov",
+      "meaning": "of the wolf"
+    },
+    {
+      "display": "Морозов",
+      "transliteration": "Morozov",
+      "meaning": "of winter frost"
+    },
+    {
+      "display": "Соколов",
+      "transliteration": "Sokolov",
+      "meaning": "of the falcon"
+    },
+    {
+      "display": "Лебедев",
+      "transliteration": "Lebedev",
+      "meaning": "of the swan"
+    },
+    {
+      "display": "Новиков",
+      "transliteration": "Novikov",
+      "meaning": "newcomer"
+    },
+    {
+      "display": "Орлов",
+      "transliteration": "Orlov",
+      "meaning": "of the eagle"
+    }
+  ],
+  "places": [
+    {
+      "display": "Белоречье",
+      "transliteration": "Belorechye",
+      "meaning": "white river valley"
+    },
+    {
+      "display": "Северная Пристань",
+      "transliteration": "Severnaya Pristan",
+      "meaning": "northern quay"
+    },
+    {
+      "display": "Каменный Мост",
+      "transliteration": "Kamennyy Most",
+      "meaning": "stone bridge"
+    },
+    {
+      "display": "Тихоозёрск",
+      "transliteration": "Tikhoozyorsk",
+      "meaning": "quiet lake town"
+    },
+    {
+      "display": "Сосновый Бор",
+      "transliteration": "Sosnovyy Bor",
+      "meaning": "pine forest"
+    },
+    {
+      "display": "Светлояр",
+      "transliteration": "Svetloyar",
+      "meaning": "bright steep bank"
+    }
+  ],
+  "epigraphs": [
+    {
+      "text": "Ни одна портовая книга не хранит ветер, изменивший курс судна.",
+      "attributedTo": "Афанасий Морозов, Речные записки"
+    },
+    {
+      "text": "Письмо, оставшееся в ящике стола, весит больше отправленного.",
+      "attributedTo": "Аграфена Соколова, Зимние письма"
+    },
+    {
+      "text": "Туман над пристанью уравнивает маяк и карманный фонарь.",
+      "attributedTo": "Тимофей Орлов, Хроника путей"
+    },
+    {
+      "text": "Канцелярская печать знает дату, но не помнит спешки.",
+      "attributedTo": "Прасковья Волкова, Архивные тетради"
+    }
+  ],
+  "frames": {
+    "letterhead": [
+      {
+        "fields": [
+          {
+            "label": "Ведомство",
+            "value": "Речная пристань и таможня, {place}"
+          },
+          {
+            "label": "Исх. №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "От кого",
+            "value": "{person}"
+          },
+          {
+            "label": "Предмет",
+            "value": "Разрешение на стоянку и опись груза"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Ведомство",
+            "value": "Управление северных дорог, {place}"
+          },
+          {
+            "label": "Исх. №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "От кого",
+            "value": "{person}"
+          },
+          {
+            "label": "Предмет",
+            "value": "Квартальная ведомость"
+          }
+        ]
+      }
+    ],
+    "telegram": [
+      {
+        "fields": [
+          {
+            "label": "Телеграфная станция",
+            "value": "{place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Кому",
+            "value": "{person}"
+          },
+          {
+            "label": "Депеша",
+            "value": "ПАРОХОД ЗАДЕРЖАН ТУМАНОМ ТЧК ЖДИТЕ НА ПРИСТАНИ ТЧК"
+          },
+          {
+            "label": "Исх. №",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Телеграфная станция",
+            "value": "{place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Кому",
+            "value": "{person}"
+          },
+          {
+            "label": "Депеша",
+            "value": "БУМАГИ ПОЛУЧЕНЫ В ЦЕЛОСТИ ТЧК ПОДТВЕРДИТЕ ОТПРАВКУ ТЧК"
+          },
+          {
+            "label": "Исх. №",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ],
+    "waybill": [
+      {
+        "fields": [
+          {
+            "label": "Накладная №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Пункт отправления",
+            "value": "{place}"
+          },
+          {
+            "label": "Получатель",
+            "value": "{person}"
+          },
+          {
+            "label": "Груз",
+            "value": "Десять ящиков измерительных приборов и карт"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Накладная №",
+            "value": "{ref}"
+          },
+          {
+            "label": "Пункт отправления",
+            "value": "{place}"
+          },
+          {
+            "label": "Получатель",
+            "value": "{person}"
+          },
+          {
+            "label": "Груз",
+            "value": "Шесть кип типографской бумаги"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          }
+        ]
+      }
+    ],
+    "stamp": [
+      {
+        "fields": [
+          {
+            "label": "Орган",
+            "value": "Таможенный пост — {place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Чиновник",
+            "value": "{person}"
+          },
+          {
+            "label": "Исх. №",
+            "value": "{ref}"
+          }
+        ]
+      },
+      {
+        "fields": [
+          {
+            "label": "Орган",
+            "value": "Городская канцелярия — {place}"
+          },
+          {
+            "label": "Дата",
+            "value": "{date}"
+          },
+          {
+            "label": "Чиновник",
+            "value": "{person}"
+          },
+          {
+            "label": "Исх. №",
+            "value": "{ref}"
+          }
+        ]
+      }
+    ]
+  }
+}

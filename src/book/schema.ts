@@ -82,6 +82,10 @@ export const KNOWN = {
   /** theme.paraMode and theme.headingFlourishPos are merged in on load without a check (CI:50236, CI:35173). */
   paraModes: ['indent', 'block'],
   flourishPositions: ['above', 'below'],
+  /** theme.titleScale and theme.titleTracking (BEUK:finetune): the Typography Studio's Fine-tune steps. Not checked on
+   *  load; 1.0's builders read anything else (and the field absent) as "standard" and write nothing for it. */
+  titleScales: ['smaller', 'standard', 'larger'],
+  titleTrackings: ['standard', 'open', 'wide'],
 } as const;
 
 /** 1.0's caps. The reader (not this schema) turns a value past one into a warning and keeps the value. */
@@ -153,6 +157,9 @@ const Theme = obj({
   justify: bool, hyphens: bool,
   headingFlourish: str.optional(), // an images[].id (CI:19187)
   headingFlourishPos: str.optional(), // "above" | "below" (KNOWN.flourishPositions); not checked on load, readers just compare to "below" (CI:35173)
+  // BEUK:finetune: the chapter title's size and letter-spacing steps (KNOWN.titleScales / titleTrackings); written only
+  // when not standard, not checked on load (1.0's titleScaleOf / titleTrackingOf read any other value as "standard")
+  titleScale: str.optional(), titleTracking: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
 });
 
@@ -192,6 +199,8 @@ const Section = obj({
   pov: str.optional(),
   threads: z.record(str, str).optional(),
   custom: z.record(str, z.union([str, z.literal(true)])).optional(),
+  // Generators: optional chapter/section epigraph rendered under the chapter title.
+  epigraph: obj({ text: str, attributedTo: str }).optional(),
 });
 
 /* ---- pictures, fonts, research ---- */
@@ -352,7 +361,7 @@ const HistoryDoc = obj({
 const HistoryEntry = obj({
   id: str, name: str, at: str, words: num,
   // enforced on load: applyBookDoc -> normalizeHistory (CI:50310, CI:32192) maps any value outside this list to null
-  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove']).nullable().optional(),
+  auto: z.enum(['import', 'sample', 'restore', 'conflict', 'bookid', 'backup', 'sampleupdate', 'chapterop', 'imgremove', 'wsrename', 'wsremove', 'wstakeback', 'replace']).nullable().optional(),
   chop: obj({ op: z.enum(['delete', 'duplicate', 'split', 'merge']), a: str, b: str }).optional(),
   doc: HistoryDoc.optional(), // older form
   chopDoc: HistoryDoc.optional(), // packed form
@@ -363,20 +372,110 @@ const HistoryPool = obj({
   research: z.array(ResearchFile).optional(), // absent in older books (CI:32147)
 });
 
+/* ---- generated (the Workshop: writer-accepted names, titles, chapter names, epigraphs, frames and prompts) ---- */
+
+/* What the Workshop wrote into the book from a saved item, so it can be taken back (src/generators/types.ts,
+   "placements"). Optional: items saved before 2026-12-02 have none. */
+const InsertPlacement = obj({ kind: z.literal('insert'), sectionId: str, text: str });
+const titlePlacement = { titleBefore: strOrNull, titleAfter: str, subtitleBefore: strOrNull.optional(), subtitleAfter: str.optional() };
+const ChapterTitlePlacement = obj({ kind: z.literal('chapterTitle'), sectionId: str, ...titlePlacement });
+const BookTitlePlacement = obj({ kind: z.literal('bookTitle'), ...titlePlacement });
+
+const GeneratedName = obj({
+  id: str,
+  kind: z.enum(['person', 'place', 'ship', 'tavern', 'castle', 'organization']),
+  language: str,
+  display: str,
+  transliteration: strOrNull,
+  gender: z.enum(['f', 'm', 'n']).nullable(),
+  meaning: str,
+  seedRef: str,
+});
+
+const GeneratedEpigraph = obj({
+  id: str,
+  language: str,
+  text: str,
+  attributedTo: str,
+});
+
+const GeneratedFrame = obj({
+  id: str,
+  kind: z.enum(['letterhead', 'telegram', 'waybill', 'stamp']),
+  language: str,
+  fields: z.array(obj({ label: str, value: str })),
+  placements: z.array(InsertPlacement).optional(),
+});
+
+const GeneratedBookTitle = obj({
+  id: str,
+  style: z.enum(['literary', 'mystery', 'historical', 'series', 'minimal', 'gothic']),
+  language: str,
+  title: str,
+  subtitle: strOrNull,
+  tagline: str,
+  seedRef: str,
+  placements: z.array(BookTitlePlacement).optional(),
+});
+
+const GeneratedChapterName = obj({
+  id: str,
+  style: z.enum(['evocative', 'numbered', 'action', 'place', 'minimal', 'classic']),
+  language: str,
+  title: str,
+  subtitle: strOrNull,
+  note: str,
+  seedRef: str,
+  placements: z.array(ChapterTitlePlacement).optional(),
+});
+
+const GeneratedPrompt = obj({
+  id: str,
+  kind: z.enum(['scene', 'conflict', 'opening', 'dialogue', 'twist', 'world', 'next-book', 'next-story']),
+  language: str,
+  title: str,
+  prompt: str,
+  hook: str,
+  seedRef: str,
+});
+
+const GeneratedImagePrompt = obj({
+  id: str,
+  use: z.enum(['cover', 'chapter-plate', 'scene-illustration', 'map', 'portrait', 'vignette']),
+  medium: z.enum(['woodcut', 'watercolor', 'oil-painting', 'ink-etching', 'photography', 'linocut']),
+  language: str,
+  title: str,
+  prompt: str,
+  altText: str,
+  aspectRatio: z.enum(['2:3', '3:4', '4:3', '16:9', '1:1']),
+  seedRef: str,
+  placements: z.array(InsertPlacement).optional(),
+});
+
+const Generated = obj({
+  names: z.array(GeneratedName).optional(),
+  titles: z.array(GeneratedBookTitle).optional(),
+  chapters: z.array(GeneratedChapterName).optional(),
+  epigraphs: z.array(GeneratedEpigraph).optional(),
+  frames: z.array(GeneratedFrame).optional(),
+  prompts: z.array(GeneratedPrompt).optional(),
+  imagePrompts: z.array(GeneratedImagePrompt).optional(),
+});
+
 /* ---- the book ---- */
 
-/** Every key serializeBook can write (37, CI:50139-50189) plus `formatVersion`, which Beuk 2.0 adds. */
+/** Every key serializeBook can write (37, CI:50139-50189) plus `formatVersion` and `generated`, which Beuk 2.0 adds. */
 export const TOP_LEVEL_KEYS = [
   'formatVersion',
   'meta', 'theme', 'activePreset', 'colour', 'outline', 'sections', 'activeId', 'cover', 'coverRecipe', 'images', 'fonts',
   'customThemes', 'exportPlatform', 'printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed',
   'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace', 'printOmitChapterHead', 'printOmitBlankHead',
   'printFolio', 'printNotes', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
-  'audio', 'manuscript', 'dictation',
+  'audio', 'manuscript', 'dictation', 'generated',
 ] as const;
 
-/** Keys serializeBook omits when empty (CI:50152-50182), plus the new `formatVersion`. */
-export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion'] as const;
+/** Keys serializeBook omits when empty (CI:50152-50182), plus `formatVersion` and `generated`. */
+export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion', 'generated'] as const;
 
 /** Keys serializeBook always writes today but that real, older books lack; applyBookDoc backfills them (CI:50269-50295,
  *  inventory section 3). Found in tests/fixtures/books/real: printPictureBook, printBleed, printNotes and manuscript are
@@ -419,6 +518,7 @@ export const BookV1 = obj({
   audio: Audio,
   manuscript: Manuscript.optional(),
   dictation: Dictation,
+  generated: Generated.optional(),
 });
 
 export type BookV1 = z.infer<typeof BookV1>;

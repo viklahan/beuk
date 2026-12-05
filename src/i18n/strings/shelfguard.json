@@ -1,0 +1,236 @@
+{
+  "feature": "shelfguard",
+  "strings": {
+    "en": {
+      "shelf.guardDeviceBody": "“{title}” is only on this device — it isn't on your shelf as it stands here. Opening another book replaces it here. Put it on your shelf first and you can open it again any time.",
+      "shelf.guardKeep": "Keep my book",
+      "shelf.guardReplace": "Open and replace it",
+      "shelf.guardSaveFirst": "Put it on my shelf, then open",
+      "shelf.guardSaveFailed": "“{title}” could not be put on your shelf, so nothing was replaced — it is still open here."
+    },
+    "es": {
+      "shelf.guardDeviceBody": "«{title}» solo está en este dispositivo: tu estantería no tiene una copia tal como está aquí. Abrir otro libro lo reemplaza aquí. Ponlo antes en tu estantería y podrás volver a abrirlo cuando quieras.",
+      "shelf.guardKeep": "Conservar mi libro",
+      "shelf.guardReplace": "Abrir y reemplazarlo",
+      "shelf.guardSaveFirst": "Ponerlo en mi estantería y abrir",
+      "shelf.guardSaveFailed": "No se pudo poner «{title}» en tu estantería, así que no se reemplazó nada: sigue abierto aquí."
+    },
+    "fr": {
+      "shelf.guardDeviceBody": "« {title} » n'existe que sur cet appareil — votre étagère n'en a aucune copie dans son état actuel. Ouvrir un autre livre le remplace ici. Mettez-le d'abord sur votre étagère et vous pourrez le rouvrir à tout moment.",
+      "shelf.guardKeep": "Garder mon livre",
+      "shelf.guardReplace": "Ouvrir et le remplacer",
+      "shelf.guardSaveFirst": "Le mettre sur mon étagère, puis ouvrir",
+      "shelf.guardSaveFailed": "« {title} » n'a pas pu être mis sur votre étagère, donc rien n'a été remplacé — il reste ouvert ici."
+    },
+    "de": {
+      "shelf.guardDeviceBody": "„{title}“ gibt es nur auf diesem Gerät — Ihr Regal hat keine Kopie davon in diesem Stand. Ein anderes Buch zu öffnen ersetzt es hier. Stellen Sie es zuerst in Ihr Regal, dann können Sie es jederzeit wieder öffnen.",
+      "shelf.guardKeep": "Mein Buch behalten",
+      "shelf.guardReplace": "Öffnen und ersetzen",
+      "shelf.guardSaveFirst": "Erst ins Regal stellen, dann öffnen",
+      "shelf.guardSaveFailed": "„{title}“ konnte nicht in Ihr Regal gestellt werden, daher wurde nichts ersetzt — es ist hier weiter geöffnet."
+    },
+    "it": {
+      "shelf.guardDeviceBody": "«{title}» è solo su questo dispositivo: la tua libreria non ne ha una copia così com'è qui. Aprire un altro libro lo sostituisce qui. Mettilo prima nella tua libreria e potrai riaprirlo quando vuoi.",
+      "shelf.guardKeep": "Tieni il mio libro",
+      "shelf.guardReplace": "Apri e sostituiscilo",
+      "shelf.guardSaveFirst": "Mettilo nella libreria, poi apri",
+      "shelf.guardSaveFailed": "Non è stato possibile mettere «{title}» nella tua libreria, quindi non è stato sostituito nulla: è ancora aperto qui."
+    },
+    "pt": {
+      "shelf.guardDeviceBody": "«{title}» só existe neste dispositivo — a sua estante não tem nenhuma cópia dele tal como está aqui. Abrir outro livro substitui-o aqui. Ponha-o primeiro na sua estante e poderá voltar a abri-lo quando quiser.",
+      "shelf.guardKeep": "Manter o meu livro",
+      "shelf.guardReplace": "Abrir e substituí-lo",
+      "shelf.guardSaveFirst": "Pô-lo na estante e depois abrir",
+      "shelf.guardSaveFailed": "Não foi possível pôr «{title}» na sua estante, por isso nada foi substituído — continua aberto aqui."
+    },
+    "nl": {
+      "shelf.guardDeviceBody": "“{title}” staat alleen op dit apparaat — uw boekenplank heeft er geen kopie van zoals het hier is. Een ander boek openen vervangt het hier. Zet het eerst op uw boekenplank, dan kunt u het altijd weer openen.",
+      "shelf.guardKeep": "Mijn boek houden",
+      "shelf.guardReplace": "Openen en vervangen",
+      "shelf.guardSaveFirst": "Eerst op mijn boekenplank, dan openen",
+      "shelf.guardSaveFailed": "“{title}” kon niet op uw boekenplank worden gezet, dus er is niets vervangen — het staat hier nog open."
+    },
+    "pl": {
+      "shelf.guardDeviceBody": "„{title}” jest tylko na tym urządzeniu — na twojej półce nie ma jej kopii w obecnym stanie. Otwarcie innej książki zastąpi ją tutaj. Najpierw odłóż ją na półkę, a otworzysz ją ponownie w każdej chwili.",
+      "shelf.guardKeep": "Zostaw moją książkę",
+      "shelf.guardReplace": "Otwórz i zastąp",
+      "shelf.guardSaveFirst": "Odłóż na półkę, potem otwórz",
+      "shelf.guardSaveFailed": "Nie udało się odłożyć „{title}” na półkę, więc nic nie zostało zastąpione — książka jest tu nadal otwarta."
+    },
+    "ru": {
+      "shelf.guardDeviceBody": "«{title}» есть только на этом устройстве — на вашей полке нет её копии в нынешнем виде. Открытие другой книги заменит её здесь. Сначала поставьте её на полку — тогда сможете открыть её снова в любой момент.",
+      "shelf.guardKeep": "Оставить мою книгу",
+      "shelf.guardReplace": "Открыть и заменить",
+      "shelf.guardSaveFirst": "Поставить на полку, затем открыть",
+      "shelf.guardSaveFailed": "Не удалось поставить «{title}» на вашу полку, поэтому ничего не заменено — книга по-прежнему открыта здесь."
+    },
+    "tr": {
+      "shelf.guardDeviceBody": "“{title}” yalnızca bu cihazda — rafınızda buradaki hâlinin bir kopyası yok. Başka bir kitap açmak onu burada değiştirir. Önce rafınıza koyun; sonra istediğiniz zaman yeniden açabilirsiniz.",
+      "shelf.guardKeep": "Kitabımı koru",
+      "shelf.guardReplace": "Aç ve değiştir",
+      "shelf.guardSaveFirst": "Önce rafıma koy, sonra aç",
+      "shelf.guardSaveFailed": "“{title}” rafınıza konamadı, bu yüzden hiçbir şey değiştirilmedi — hâlâ burada açık."
+    },
+    "ar": {
+      "shelf.guardDeviceBody": "«{title}» موجود على هذا الجهاز فقط — لا توجد على رفّك نسخة منه كما هو هنا. فتح كتاب آخر يستبدله هنا. ضعه على رفّك أولًا لتتمكّن من فتحه مجددًا في أي وقت.",
+      "shelf.guardKeep": "أبقِ كتابي",
+      "shelf.guardReplace": "افتح واستبدله",
+      "shelf.guardSaveFirst": "ضعه على رفّي ثم افتح",
+      "shelf.guardSaveFailed": "تعذّر وضع «{title}» على رفّك، لذا لم يُستبدل شيء — ما زال مفتوحًا هنا."
+    },
+    "hi": {
+      "shelf.guardDeviceBody": "“{title}” सिर्फ़ इसी डिवाइस पर है — यहाँ जैसी है, वैसी आपके शेल्फ़ पर नहीं है। दूसरी किताब खोलने पर यहाँ उसकी जगह वह आ जाएगी। पहले इसे अपने शेल्फ़ पर रख दें, फिर आप इसे कभी भी दोबारा खोल सकते हैं।",
+      "shelf.guardKeep": "मेरी किताब रहने दें",
+      "shelf.guardReplace": "खोलें और इसकी जगह रखें",
+      "shelf.guardSaveFirst": "पहले शेल्फ़ पर रखें, फिर खोलें",
+      "shelf.guardSaveFailed": "“{title}” आपके शेल्फ़ पर नहीं रखी जा सकी, इसलिए कुछ भी नहीं बदला गया — वह अभी भी यहाँ खुली है।"
+    },
+    "mr": {
+      "shelf.guardDeviceBody": "“{title}” फक्त या डिव्हाइसवर आहे — इथे जसे आहे तसे ते तुमच्या शेल्फवर नाही. दुसरे पुस्तक उघडल्यास इथे ते त्याची जागा घेईल. आधी ते शेल्फवर ठेवा, म्हणजे तुम्ही ते कधीही पुन्हा उघडू शकाल.",
+      "shelf.guardKeep": "माझे पुस्तक राहू द्या",
+      "shelf.guardReplace": "उघडा आणि त्याची जागा घ्या",
+      "shelf.guardSaveFirst": "आधी शेल्फवर ठेवा, मग उघडा",
+      "shelf.guardSaveFailed": "“{title}” तुमच्या शेल्फवर ठेवता आले नाही, म्हणून काहीही बदलले नाही — ते अजून इथे उघडे आहे."
+    },
+    "ja": {
+      "shelf.guardDeviceBody": "「{title}」はこの端末にしかありません — 本棚には、ここにある状態の写しがありません。別の本を開くと、ここで置き換わります。先に本棚に置けば、いつでもまた開けます。",
+      "shelf.guardKeep": "自分の本を残す",
+      "shelf.guardReplace": "開いて置き換える",
+      "shelf.guardSaveFirst": "本棚に置いてから開く",
+      "shelf.guardSaveFailed": "「{title}」を本棚に置けなかったため、何も置き換えていません — ここで開いたままです。"
+    },
+    "zh-Hans": {
+      "shelf.guardDeviceBody": "《{title}》只在这台设备上——你的书架上没有它现在这个样子的副本。打开另一本书会在此替换它。先把它放到书架上，之后随时都能再打开。",
+      "shelf.guardKeep": "保留我的书",
+      "shelf.guardReplace": "打开并替换它",
+      "shelf.guardSaveFirst": "先放到我的书架，再打开",
+      "shelf.guardSaveFailed": "未能把《{title}》放到你的书架上，因此没有替换任何内容——它仍在此打开。"
+    }
+  },
+  "html": {
+    "const": "SHELFGUARD_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:shelfguard ==== — the shelf-open guard's words, all 13 packs */",
+        "      const SHELFGUARD_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(SHELFGUARD_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], SHELFGUARD_STRINGS[code]); });",
+        "      /* ==== /BEUK:shelfguard ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["shelf.guardDeviceBody", "shelf.guardKeep", "shelf.guardReplace", "shelf.guardSaveFirst", "shelf.guardSaveFailed"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

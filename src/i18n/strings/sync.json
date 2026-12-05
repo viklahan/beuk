@@ -1,0 +1,591 @@
+{
+  "feature": "sync",
+  "strings": {
+    "en": {
+      "sync.saving": "Saving to your shelf…",
+      "sync.onDevice": "Saved on this device",
+      "sync.shelfFailed": "Saved on this device · shelf save failed (retries as you write)",
+      "sync.shelfTooLarge": "Saved on this device · too large for your shelf ({mb} MB)",
+      "lang.hintGuess": "This book looks like it might be written in {lang} — choose it above if that is right, and Beuk will typeset, count and export it as that language.",
+      "lang.hintLocked": "You set this language yourself, so it is locked: detection will never override it, however the text reads.",
+      "lang.hintDefault": "Beuk reads the language from your text when you import a manuscript — or detect it now. Choosing a language yourself locks it: detection will never override your choice.",
+      "set.coverNoteSet": "{name} · {size} — ships as OEBPS/Images/cover.{ext} with a cover page and a nav landmark.",
+      "shelf.openConfirmTitle": "Open a different book?",
+      "shelf.openConfirmBody": "The book open in the studio — “{title}” — has writing that isn’t on your shelf yet. Opening another book will replace it here.",
+      "shelf.bringTitle": "Bring your book to your shelf?",
+      "shelf.bringBody": "“{title}” currently lives only on this device. Bring it to your shelf and it will follow you to any device you sign in on — saving quietly in the background as you write.",
+      "toast.bookOpenFail": "That book couldn’t be opened just now — the book in the studio is untouched",
+      "toast.bookOpened": "“{title}” is open — straight from your shelf",
+      "toast.welcomeShelf": "Welcome back — “{title}” is on your shelf",
+      "toast.onShelfBook": "On your shelf ✓ — “{title}” will keep itself saved"
+    },
+    "es": {
+      "sync.saving": "Guardando en tu estantería…",
+      "sync.onDevice": "Guardado en este dispositivo",
+      "sync.shelfFailed": "Guardado en este dispositivo · falló el guardado en la estantería (se reintenta al escribir)",
+      "sync.shelfTooLarge": "Guardado en este dispositivo · demasiado grande para tu estantería ({mb} MB)",
+      "lang.hintGuess": "Este libro parece estar escrito en {lang} — elígelo arriba si es correcto, y Beuk lo compondrá, contará y exportará como ese idioma.",
+      "lang.hintLocked": "Fijaste este idioma tú mismo, así que está bloqueado: la detección nunca lo anulará, diga lo que diga el texto.",
+      "lang.hintDefault": "Beuk lee el idioma de tu texto cuando importas un manuscrito — o puede detectarlo ahora. Elegir un idioma tú mismo lo bloquea: la detección nunca anulará tu elección.",
+      "set.coverNoteSet": "{name} · {size} — viaja como OEBPS/Images/cover.{ext} con una página de portada y una marca de portada en la navegación.",
+      "shelf.openConfirmTitle": "¿Abrir un libro diferente?",
+      "shelf.openConfirmBody": "El libro abierto en el estudio — «{title}» — tiene texto que aún no está en tu estantería. Abrir otro libro lo reemplazará aquí.",
+      "shelf.bringTitle": "¿Llevar tu libro a tu estantería?",
+      "shelf.bringBody": "«{title}» vive por ahora solo en este dispositivo. Llévalo a tu estantería y te seguirá a cualquier dispositivo donde inicies sesión — guardándose en silencio en segundo plano mientras escribes.",
+      "toast.bookOpenFail": "Ese libro no pudo abrirse ahora mismo — el libro del estudio está intacto",
+      "toast.bookOpened": "«{title}» está abierto — directo de tu estantería",
+      "toast.welcomeShelf": "Bienvenido de nuevo — «{title}» está en tu estantería",
+      "toast.onShelfBook": "En tu estantería ✓ — «{title}» se seguirá guardando solo"
+    },
+    "fr": {
+      "sync.saving": "Enregistrement sur votre étagère…",
+      "sync.onDevice": "Enregistré sur cet appareil",
+      "sync.shelfFailed": "Enregistré sur cet appareil · échec de l’enregistrement sur l’étagère (nouvel essai pendant que vous écrivez)",
+      "sync.shelfTooLarge": "Enregistré sur cet appareil · trop volumineux pour votre étagère ({mb} Mo)",
+      "lang.hintGuess": "Ce livre semble être écrit en {lang} — choisissez-le ci-dessus si c'est juste, et Beuk le composera, le comptera et l'exportera comme cette langue.",
+      "lang.hintLocked": "Vous avez réglé cette langue vous-même, elle est donc verrouillée : la détection ne la remplacera jamais, quoi que dise le texte.",
+      "lang.hintDefault": "Beuk lit la langue de votre texte quand vous importez un manuscrit — ou peut la détecter maintenant. Choisir une langue soi-même la verrouille : la détection ne remplacera jamais votre choix.",
+      "set.coverNoteSet": "{name} · {size} — voyage comme OEBPS/Images/cover.{ext} avec une page de couverture et un repère de couverture dans la navigation.",
+      "shelf.openConfirmTitle": "Ouvrir un autre livre ?",
+      "shelf.openConfirmBody": "Le livre ouvert dans le studio — « {title} » — contient de l'écriture qui n'est pas encore sur votre étagère. Ouvrir un autre livre le remplacera ici.",
+      "shelf.bringTitle": "Apporter votre livre à votre étagère ?",
+      "shelf.bringBody": "« {title} » ne vit pour l'instant que sur cet appareil. Apportez-le à votre étagère et il vous suivra sur tout appareil où vous vous connectez — en s'enregistrant en silence en arrière-plan pendant que vous écrivez.",
+      "toast.bookOpenFail": "Ce livre n'a pas pu s'ouvrir à l'instant — le livre du studio est intact",
+      "toast.bookOpened": "« {title} » est ouvert — directement depuis votre étagère",
+      "toast.welcomeShelf": "Bon retour — « {title} » est sur votre étagère",
+      "toast.onShelfBook": "Sur votre étagère ✓ — « {title} » continuera à se garder tout seul"
+    },
+    "de": {
+      "sync.saving": "Wird in Ihr Regal gespeichert…",
+      "sync.onDevice": "Auf diesem Gerät gespeichert",
+      "sync.shelfFailed": "Auf diesem Gerät gespeichert · Speichern im Regal fehlgeschlagen (neuer Versuch beim Schreiben)",
+      "sync.shelfTooLarge": "Auf diesem Gerät gespeichert · zu groß für Ihr Regal ({mb} MB)",
+      "lang.hintGuess": "Dieses Buch scheint auf {lang} geschrieben zu sein — wählen Sie es oben, wenn das stimmt, und Beuk wird es als diese Sprache setzen, zählen und exportieren.",
+      "lang.hintLocked": "Sie haben diese Sprache selbst eingestellt, sie ist also gesperrt: Die Erkennung wird sie nie überschreiben, wie der Text auch liest.",
+      "lang.hintDefault": "Beuk liest die Sprache aus Ihrem Text, wenn Sie ein Manuskript importieren — oder erkennen Sie sie jetzt. Eine Sprache selbst zu wählen sperrt sie: Die Erkennung wird Ihre Wahl nie überschreiben.",
+      "set.coverNoteSet": "{name} · {size} — reist als OEBPS/Images/cover.{ext} mit einer Coverseite und einem Cover-Lesezeichen in der Navigation.",
+      "shelf.openConfirmTitle": "Ein anderes Buch öffnen?",
+      "shelf.openConfirmBody": "Das im Studio geöffnete Buch — „{title}“ — enthält Text, der noch nicht in Ihrem Regal ist. Ein anderes Buch zu öffnen ersetzt es hier.",
+      "shelf.bringTitle": "Ihr Buch in Ihr Regal bringen?",
+      "shelf.bringBody": "„{title}“ lebt derzeit nur auf diesem Gerät. Bringen Sie es in Ihr Regal, und es folgt Ihnen auf jedes Gerät, auf dem Sie sich anmelden — und speichert leise im Hintergrund, während Sie schreiben.",
+      "toast.bookOpenFail": "Dieses Buch konnte gerade nicht geöffnet werden — das Buch im Studio ist unberührt",
+      "toast.bookOpened": "„{title}“ ist geöffnet — direkt aus Ihrem Regal",
+      "toast.welcomeShelf": "Willkommen zurück — „{title}“ ist in Ihrem Regal",
+      "toast.onShelfBook": "In Ihrem Regal ✓ — „{title}“ wird sich weiter selbst speichern"
+    },
+    "it": {
+      "sync.saving": "Salvataggio nella tua libreria…",
+      "sync.onDevice": "Salvato su questo dispositivo",
+      "sync.shelfFailed": "Salvato su questo dispositivo · salvataggio nella libreria non riuscito (riprova mentre scrivi)",
+      "sync.shelfTooLarge": "Salvato su questo dispositivo · troppo grande per la tua libreria ({mb} MB)",
+      "lang.hintGuess": "Questo libro sembra essere scritto in {lang} — sceglilo sopra se è giusto, e Beuk lo comporrà, conterà ed esporterà come quella lingua.",
+      "lang.hintLocked": "Hai impostato tu questa lingua, quindi è bloccata: il rilevamento non la sovrascriverà mai, comunque si legga il testo.",
+      "lang.hintDefault": "Beuk legge la lingua dal tuo testo quando importi un manoscritto — oppure può rilevarla ora. Scegliere una lingua tu stesso la blocca: il rilevamento non sovrascriverà mai la tua scelta.",
+      "set.coverNoteSet": "{name} · {size} — viaggia come OEBPS/Images/cover.{ext} con una pagina di copertina e un segnalibro di copertina nella navigazione.",
+      "shelf.openConfirmTitle": "Aprire un libro diverso?",
+      "shelf.openConfirmBody": "Il libro aperto nello studio — «{title}» — contiene scrittura che non è ancora nella tua libreria. Aprire un altro libro lo sostituirà qui.",
+      "shelf.bringTitle": "Portare il tuo libro nella tua libreria?",
+      "shelf.bringBody": "«{title}» vive per ora solo su questo dispositivo. Portalo nella tua libreria e ti seguirà su qualsiasi dispositivo da cui accedi — salvandosi in silenzio in sottofondo mentre scrivi.",
+      "toast.bookOpenFail": "Quel libro non si è potuto aprire proprio ora — il libro nello studio è intatto",
+      "toast.bookOpened": "«{title}» è aperto — diretto dalla tua libreria",
+      "toast.welcomeShelf": "Bentornato — «{title}» è nella tua libreria",
+      "toast.onShelfBook": "Nella tua libreria ✓ — «{title}» continuerà a salvarsi da solo"
+    },
+    "pt": {
+      "sync.saving": "A guardar na sua estante…",
+      "sync.onDevice": "Guardado neste dispositivo",
+      "sync.shelfFailed": "Guardado neste dispositivo · falha ao guardar na estante (tenta de novo enquanto escreve)",
+      "sync.shelfTooLarge": "Guardado neste dispositivo · demasiado grande para a sua estante ({mb} MB)",
+      "lang.hintGuess": "Este livro parece estar escrito em {lang} — escolha-o acima se estiver certo, e o Beuk irá compô-lo, contá-lo e exportá-lo como esse idioma.",
+      "lang.hintLocked": "Definiu este idioma você mesmo, por isso está bloqueado: a deteção nunca o substituirá, seja o que for que o texto diga.",
+      "lang.hintDefault": "O Beuk lê o idioma do seu texto quando importa um manuscrito — ou pode detetá-lo agora. Escolher um idioma você mesmo bloqueia-o: a deteção nunca substituirá a sua escolha.",
+      "set.coverNoteSet": "{name} · {size} — viaja como OEBPS/Images/cover.{ext} com uma página de capa e um marco de capa na navegação.",
+      "shelf.openConfirmTitle": "Abrir um livro diferente?",
+      "shelf.openConfirmBody": "O livro aberto no estúdio — «{title}» — tem escrita que ainda não está na sua estante. Abrir outro livro vai substituí-lo aqui.",
+      "shelf.bringTitle": "Levar o seu livro para a sua estante?",
+      "shelf.bringBody": "«{title}» vive por agora apenas neste dispositivo. Leve-o para a sua estante e ele segui-lo-á para qualquer dispositivo onde entrar — guardando-se silenciosamente em segundo plano enquanto escreve.",
+      "toast.bookOpenFail": "Esse livro não pôde ser aberto agora mesmo — o livro no estúdio está intacto",
+      "toast.bookOpened": "«{title}» está aberto — diretamente da sua estante",
+      "toast.welcomeShelf": "Bem-vindo de volta — «{title}» está na sua estante",
+      "toast.onShelfBook": "Na sua estante ✓ — «{title}» continuará a guardar-se sozinho"
+    },
+    "nl": {
+      "sync.saving": "Opslaan op uw boekenplank…",
+      "sync.onDevice": "Opgeslagen op dit apparaat",
+      "sync.shelfFailed": "Opgeslagen op dit apparaat · opslaan op de boekenplank mislukt (opnieuw terwijl u schrijft)",
+      "sync.shelfTooLarge": "Opgeslagen op dit apparaat · te groot voor uw boekenplank ({mb} MB)",
+      "lang.hintGuess": "Dit boek lijkt in het {lang} geschreven te zijn — kies het hierboven als dat klopt, en Beuk zal het als die taal zetten, tellen en exporteren.",
+      "lang.hintLocked": "U heeft deze taal zelf ingesteld, dus hij is vergrendeld: detectie zal hem nooit overschrijven, hoe de tekst ook leest.",
+      "lang.hintDefault": "Beuk leest de taal uit uw tekst wanneer u een manuscript importeert — of detecteer hem nu. Zelf een taal kiezen vergrendelt hem: detectie zal uw keuze nooit overschrijven.",
+      "set.coverNoteSet": "{name} · {size} — reist als OEBPS/Images/cover.{ext} met een omslagpagina en een omslagmarkering in de navigatie.",
+      "shelf.openConfirmTitle": "Een ander boek openen?",
+      "shelf.openConfirmBody": "Het in de studio geopende boek — “{title}” — bevat tekst die nog niet op uw boekenplank staat. Een ander boek openen vervangt het hier.",
+      "shelf.bringTitle": "Uw boek naar uw boekenplank brengen?",
+      "shelf.bringBody": "“{title}” leeft momenteel alleen op dit apparaat. Breng het naar uw boekenplank en het volgt u naar elk apparaat waarop u inlogt — en slaat stil op de achtergrond op terwijl u schrijft.",
+      "toast.bookOpenFail": "Dat boek kon zojuist niet worden geopend — het boek in de studio is onaangeroerd",
+      "toast.bookOpened": "“{title}” is open — rechtstreeks van uw boekenplank",
+      "toast.welcomeShelf": "Welkom terug — “{title}” staat op uw boekenplank",
+      "toast.onShelfBook": "Op uw boekenplank ✓ — “{title}” blijft zichzelf opslaan"
+    },
+    "pl": {
+      "sync.saving": "Zapisywanie na twojej półce…",
+      "sync.onDevice": "Zapisano na tym urządzeniu",
+      "sync.shelfFailed": "Zapisano na tym urządzeniu · zapis na półce nie powiódł się (ponowna próba podczas pisania)",
+      "sync.shelfTooLarge": "Zapisano na tym urządzeniu · zbyt duża dla twojej półki ({mb} MB)",
+      "lang.hintGuess": "Ta książka wygląda na napisaną w języku: {lang} — wybierz go powyżej, jeśli to prawda, a Beuk złoży ją, policzy i wyeksportuje jako ten język.",
+      "lang.hintLocked": "Sam ustawiłeś ten język, więc jest zablokowany: wykrywanie nigdy go nie nadpisze, jakkolwiek czyta się tekst.",
+      "lang.hintDefault": "Beuk odczytuje język z twojego tekstu, gdy importujesz rękopis — albo może wykryć go teraz. Samodzielny wybór języka blokuje go: wykrywanie nigdy nie nadpisze twojego wyboru.",
+      "set.coverNoteSet": "{name} · {size} — jedzie jako OEBPS/Images/cover.{ext} ze stroną okładki i znacznikiem okładki w nawigacji.",
+      "shelf.openConfirmTitle": "Otworzyć inną książkę?",
+      "shelf.openConfirmBody": "Książka otwarta w studiu — „{title}” — zawiera tekst, którego nie ma jeszcze na twojej półce. Otwarcie innej książki zastąpi ją tutaj.",
+      "shelf.bringTitle": "Przynieść swoją książkę na swoją półkę?",
+      "shelf.bringBody": "„{title}” żyje obecnie tylko na tym urządzeniu. Przynieś ją na swoją półkę, a będzie za tobą podążać na każde urządzenie, na którym się zalogujesz — zapisując się po cichu w tle, gdy piszesz.",
+      "toast.bookOpenFail": "Tej książki nie udało się właśnie otworzyć — książka w studiu jest nietknięta",
+      "toast.bookOpened": "„{title}” jest otwarta — prosto z twojej półki",
+      "toast.welcomeShelf": "Witaj ponownie — „{title}” jest na twojej półce",
+      "toast.onShelfBook": "Na twojej półce ✓ — „{title}” będzie się dalej sama zapisywać"
+    },
+    "ru": {
+      "sync.saving": "Сохраняется на вашу полку…",
+      "sync.onDevice": "Сохранено на этом устройстве",
+      "sync.shelfFailed": "Сохранено на этом устройстве · не удалось сохранить на полку (повтор при наборе текста)",
+      "sync.shelfTooLarge": "Сохранено на этом устройстве · слишком большая для вашей полки ({mb} МБ)",
+      "lang.hintGuess": "Эта книга, похоже, написана на языке {lang} — выберите его выше, если это так, и Beuk будет набирать, считать и экспортировать её как этот язык.",
+      "lang.hintLocked": "Вы установили этот язык сами, поэтому он закреплён: определение никогда его не переопределит, как бы ни читался текст.",
+      "lang.hintDefault": "Beuk читает язык из вашего текста, когда вы импортируете рукопись, — или может определить его сейчас. Самостоятельный выбор языка закрепляет его: определение никогда не переопределит ваш выбор.",
+      "set.coverNoteSet": "{name} · {size} — едет как OEBPS/Images/cover.{ext} со страницей обложки и меткой обложки в навигации.",
+      "shelf.openConfirmTitle": "Открыть другую книгу?",
+      "shelf.openConfirmBody": "Книга, открытая в студии, — «{title}» — содержит текст, которого ещё нет на вашей полке. Открытие другой книги заменит её здесь.",
+      "shelf.bringTitle": "Принести вашу книгу на вашу полку?",
+      "shelf.bringBody": "«{title}» сейчас живёт только на этом устройстве. Принесите её на свою полку, и она будет следовать за вами на каждое устройство, где вы входите, — тихо сохраняясь в фоне, пока вы пишете.",
+      "toast.bookOpenFail": "Эту книгу только что не удалось открыть — книга в студии не тронута",
+      "toast.bookOpened": "«{title}» открыта — прямо с вашей полки",
+      "toast.welcomeShelf": "С возвращением — «{title}» на вашей полке",
+      "toast.onShelfBook": "На вашей полке ✓ — «{title}» будет продолжать сохраняться сама"
+    },
+    "tr": {
+      "sync.saving": "Rafınıza kaydediliyor…",
+      "sync.onDevice": "Bu cihazda kayıtlı",
+      "sync.shelfFailed": "Bu cihazda kayıtlı · rafa kaydetme başarısız (yazdıkça yeniden denenir)",
+      "sync.shelfTooLarge": "Bu cihazda kayıtlı · rafınız için çok büyük ({mb} MB)",
+      "lang.hintGuess": "Bu kitap {lang} dilinde yazılmış gibi görünüyor — doğruysa yukarıdan seçin; Beuk onu o dil olarak dizecek, sayacak ve dışa aktaracak.",
+      "lang.hintLocked": "Bu dili kendiniz ayarladınız, bu yüzden kilitli: metin nasıl okunursa okunsun, algılama onu asla geçersiz kılmaz.",
+      "lang.hintDefault": "Beuk, bir el yazması içe aktardığınızda dili metninizden okur — ya da şimdi algılayabilir. Bir dili kendiniz seçmek onu kilitler: algılama seçiminizi asla geçersiz kılmaz.",
+      "set.coverNoteSet": "{name} · {size} — bir kapak sayfası ve gezinmede bir kapak işaretiyle OEBPS/Images/cover.{ext} olarak yolculuk eder.",
+      "shelf.openConfirmTitle": "Farklı bir kitap açılsın mı?",
+      "shelf.openConfirmBody": "Stüdyoda açık olan kitap — “{title}” — henüz rafınızda olmayan yazılar içeriyor. Başka bir kitap açmak onu burada değiştirecek.",
+      "shelf.bringTitle": "Kitabınız rafınıza getirilsin mi?",
+      "shelf.bringBody": "“{title}” şu anda yalnızca bu cihazda yaşıyor. Onu rafınıza getirin, giriş yaptığınız her cihazda sizi izlesin — siz yazarken arka planda sessizce kaydedilsin.",
+      "toast.bookOpenFail": "O kitap az önce açılamadı — stüdyodaki kitap el değmemiş durumda",
+      "toast.bookOpened": "“{title}” açık — doğrudan rafınızdan",
+      "toast.welcomeShelf": "Tekrar hoş geldiniz — “{title}” rafınızda",
+      "toast.onShelfBook": "Rafınızda ✓ — “{title}” kendini kaydetmeye devam edecek"
+    },
+    "ar": {
+      "sync.saving": "يُحفظ على رفّك…",
+      "sync.onDevice": "محفوظ على هذا الجهاز",
+      "sync.shelfFailed": "محفوظ على هذا الجهاز · تعذّر الحفظ على رفّك (تُعاد المحاولة أثناء الكتابة)",
+      "sync.shelfTooLarge": "محفوظ على هذا الجهاز · الكتاب أكبر من أن يتّسع له رفّك ({mb} MB)",
+      "lang.hintGuess": "يبدو هذا الكتاب مكتوبًا بلغة {lang} — اخترها أعلاه إذا صحّ ذلك، وستنضّدها Beuk وتحسبها وتصدّرها كتلك اللغة.",
+      "lang.hintLocked": "ضبطت هذه اللغة بنفسك، فهي مقفلة: لن يتجاوزها الكشف أبدًا، مهما قُرئ النص.",
+      "lang.hintDefault": "تقرأ Beuk اللغة من نصّك عند استيراد مخطوط — أو يمكنها كشفها الآن. اختيار لغة بنفسك يقفلها: لن يتجاوز الكشف اختيارك أبدًا.",
+      "set.coverNoteSet": "{name} · {size} — يسافر كـ OEBPS/Images/cover.{ext} مع صفحة غلاف وعلامة غلاف في التنقل.",
+      "shelf.openConfirmTitle": "فتح كتاب مختلف؟",
+      "shelf.openConfirmBody": "الكتاب المفتوح في الاستوديو — «{title}» — يحتوي كتابة ليست على رفّك بعد. فتح كتاب آخر سيستبدله هنا.",
+      "shelf.bringTitle": "جلب كتابك إلى رفّك؟",
+      "shelf.bringBody": "«{title}» يعيش حاليًا على هذا الجهاز فقط. اجلبه إلى رفّك وسيتبعك إلى أي جهاز تسجّل الدخول عليه — ويُحفظ بهدوء في الخلفية أثناء كتابتك.",
+      "toast.bookOpenFail": "تعذّر فتح ذلك الكتاب الآن — الكتاب في الاستوديو لم يُمس",
+      "toast.bookOpened": "«{title}» مفتوح — مباشرة من رفّك",
+      "toast.welcomeShelf": "مرحبًا بعودتك — «{title}» على رفّك",
+      "toast.onShelfBook": "على رفّك ✓ — سيواصل «{title}» حفظ نفسه"
+    },
+    "hi": {
+      "sync.saving": "आपके शेल्फ़ पर सेव हो रहा है…",
+      "sync.onDevice": "इस डिवाइस पर सेव हो गया",
+      "sync.shelfFailed": "इस डिवाइस पर सेव हो गया · शेल्फ़ पर सेव नहीं हुआ (लिखते समय फिर कोशिश होती रहेगी)",
+      "sync.shelfTooLarge": "इस डिवाइस पर सेव हो गया · आपके शेल्फ़ के लिए बहुत बड़ा ({mb} MB)",
+      "lang.hintGuess": "लगता है यह किताब {lang} में लिखी है — अगर यह सही है तो ऊपर इसे चुनें, और Beuk इसे उसी भाषा के हिसाब से टाइपसेट, गिनती और एक्सपोर्ट करेगा।",
+      "lang.hintLocked": "यह भाषा आपने खुद चुनी है, इसलिए यह लॉक है: टेक्स्ट कैसा भी हो, अपने-आप पहचान इसे कभी नहीं बदलेगी।",
+      "lang.hintDefault": "जब आप पांडुलिपि इम्पोर्ट करते हैं तो Beuk आपके टेक्स्ट से भाषा पहचान लेता है — या अभी पहचानें। खुद भाषा चुनने पर वह लॉक हो जाती है: अपने-आप पहचान आपकी पसंद को कभी नहीं बदलेगी।",
+      "set.coverNoteSet": "{name} · {size} — OEBPS/Images/cover.{ext} के रूप में, कवर पेज और nav landmark के साथ जाता है।",
+      "shelf.openConfirmTitle": "दूसरी किताब खोलें?",
+      "shelf.openConfirmBody": "स्टूडियो में खुली किताब — “{title}” — में ऐसा लेखन है जो अभी आपके शेल्फ़ पर नहीं है। दूसरी किताब खोलने पर यहाँ उसकी जगह वह आ जाएगी।",
+      "shelf.bringTitle": "अपनी किताब शेल्फ़ पर लाएँ?",
+      "shelf.bringBody": "“{title}” अभी सिर्फ़ इसी डिवाइस पर है। इसे अपने शेल्फ़ पर लाएँ, फिर आप जिस भी डिवाइस पर साइन इन करेंगे, यह वहाँ मिलेगी — और लिखते समय चुपचाप पीछे से सेव होती रहेगी।",
+      "toast.bookOpenFail": "वह किताब अभी नहीं खुल सकी — स्टूडियो वाली किताब जैसी थी वैसी है",
+      "toast.bookOpened": "“{title}” खुल गई है — सीधे आपके शेल्फ़ से",
+      "toast.welcomeShelf": "फिर से स्वागत है — “{title}” आपके शेल्फ़ पर है",
+      "toast.onShelfBook": "आपके शेल्फ़ पर ✓ — “{title}” अपने-आप सेव होती रहेगी"
+    },
+    "mr": {
+      "sync.saving": "तुमच्या शेल्फवर सेव्ह होत आहे…",
+      "sync.onDevice": "या डिव्हाइसवर सेव्ह झाले",
+      "sync.shelfFailed": "या डिव्हाइसवर सेव्ह झाले · शेल्फवर सेव्ह झाले नाही (तुम्ही लिहीत असताना पुन्हा प्रयत्न होतो)",
+      "sync.shelfTooLarge": "या डिव्हाइसवर सेव्ह झाले · तुमच्या शेल्फसाठी खूप मोठे ({mb} MB)",
+      "lang.hintGuess": "हे पुस्तक {lang} मध्ये लिहिलेले दिसते — ते बरोबर असल्यास वर ती भाषा निवडा, म्हणजे Beuk त्या भाषेनुसार मांडणी, मोजणी आणि एक्सपोर्ट करेल.",
+      "lang.hintLocked": "ही भाषा तुम्ही स्वतः निवडली आहे, म्हणून ती लॉक आहे: मजकूर कसाही वाटला तरी ओळख-तपासणी ती कधीही बदलणार नाही.",
+      "lang.hintDefault": "हस्तलिखित इम्पोर्ट करताना Beuk तुमच्या मजकुरावरून भाषा ओळखते — किंवा आत्ता ओळखा. भाषा स्वतः निवडल्यास ती लॉक होते: ओळख-तपासणी तुमची निवड कधीही बदलणार नाही.",
+      "set.coverNoteSet": "{name} · {size} — मुखपृष्ठ पान आणि nav landmark सह OEBPS/Images/cover.{ext} म्हणून जाईल.",
+      "shelf.openConfirmTitle": "दुसरे पुस्तक उघडायचे?",
+      "shelf.openConfirmBody": "स्टुडिओमध्ये उघडे असलेल्या “{title}” पुस्तकात असे लेखन आहे जे अजून तुमच्या शेल्फवर नाही. दुसरे पुस्तक उघडल्यास इथे ते त्याची जागा घेईल.",
+      "shelf.bringTitle": "तुमचे पुस्तक शेल्फवर आणायचे?",
+      "shelf.bringBody": "“{title}” सध्या फक्त या डिव्हाइसवर आहे. ते शेल्फवर आणा, म्हणजे तुम्ही ज्या डिव्हाइसवर साइन इन कराल तिथे ते तुमच्यासोबत असेल — तुम्ही लिहीत असताना पार्श्वभूमीत शांतपणे सेव्ह होत राहील.",
+      "toast.bookOpenFail": "ते पुस्तक आत्ता उघडता आले नाही — स्टुडिओमधील पुस्तकाला धक्का लागलेला नाही",
+      "toast.bookOpened": "“{title}” उघडले — थेट तुमच्या शेल्फवरून",
+      "toast.welcomeShelf": "पुन्हा स्वागत — “{title}” तुमच्या शेल्फवर आहे",
+      "toast.onShelfBook": "तुमच्या शेल्फवर ✓ — “{title}” आपोआप सेव्ह होत राहील"
+    },
+    "ja": {
+      "sync.saving": "本棚に保存中…",
+      "sync.onDevice": "このデバイスに保存済み",
+      "sync.shelfFailed": "このデバイスに保存済み · 本棚への保存に失敗しました（書き進めると再試行します）",
+      "sync.shelfTooLarge": "このデバイスに保存済み · 本棚には大きすぎます（{mb} MB）",
+      "lang.hintGuess": "この本は{lang}で書かれているようです — 正しければ上で選んでください。Beukはその言語として組版し、数え、書き出します。",
+      "lang.hintLocked": "この言語はご自身で設定したため固定されています：テキストがどう読めても、検出が上書きすることは決してありません。",
+      "lang.hintDefault": "Beukは原稿を読み込むときにテキストから言語を読み取ります — 今すぐ検出もできます。言語をご自身で選ぶと固定されます：検出があなたの選択を上書きすることは決してありません。",
+      "set.coverNoteSet": "{name} · {size} — OEBPS/Images/cover.{ext}として、表紙ページとナビゲーションの表紙ランドマーク付きで収録されます。",
+      "shelf.openConfirmTitle": "別の本を開きますか？",
+      "shelf.openConfirmBody": "スタジオで開いている本 — 「{title}」 — には、まだ本棚にない文章が含まれています。別の本を開くと、ここで置き換わります。",
+      "shelf.bringTitle": "あなたの本を本棚に持ってきますか？",
+      "shelf.bringBody": "「{title}」は今のところこのデバイスの中だけにあります。本棚に持ってくれば、サインインするどのデバイスにも付いてきます — 書いている間、静かに背景で保存され続けます。",
+      "toast.bookOpenFail": "その本は今は開けませんでした — スタジオの本は無事です",
+      "toast.bookOpened": "「{title}」を開きました — あなたの本棚から直接",
+      "toast.welcomeShelf": "おかえりなさい — 「{title}」はあなたの本棚にあります",
+      "toast.onShelfBook": "あなたの本棚にあります ✓ — 「{title}」は自動で保存され続けます"
+    },
+    "zh-Hans": {
+      "sync.saving": "正在保存到你的书架…",
+      "sync.onDevice": "已保存在此设备上",
+      "sync.shelfFailed": "已保存在此设备上 · 保存到书架失败（继续写作时会重试）",
+      "sync.shelfTooLarge": "已保存在此设备上 · 太大，无法存入书架（{mb} MB）",
+      "lang.hintGuess": "这本书看起来像是{lang}写的 — 如果正确，请在上方选择它，Beuk 就会按该语言排版、计数和导出。",
+      "lang.hintLocked": "此语言是你自己设定的，因此已锁定：无论文本读起来如何，检测都不会覆盖它。",
+      "lang.hintDefault": "导入手稿时，Beuk 会从你的文本中读取语言 — 也可以现在检测。自己选择语言会将其锁定：检测永远不会覆盖你的选择。",
+      "set.coverNoteSet": "{name} · {size} — 作为 OEBPS/Images/cover.{ext} 随行，带有封面页和导航中的封面地标。",
+      "shelf.openConfirmTitle": "打开另一本书？",
+      "shelf.openConfirmBody": "在工作室中打开的书 — 《{title}》 — 含有尚未在你的书架上的写作。打开另一本书会在此替换它。",
+      "shelf.bringTitle": "把你的书带到你的书架？",
+      "shelf.bringBody": "《{title}》目前只存在于这台设备上。把它带到你的书架，它就会跟随你到你登录的任何设备 — 在你写作时在后台安静地保存。",
+      "toast.bookOpenFail": "那本书刚才无法打开 — 工作室里的书未受影响",
+      "toast.bookOpened": "《{title}》已打开 — 直接来自你的书架",
+      "toast.welcomeShelf": "欢迎回来 — 《{title}》在你的书架上",
+      "toast.onShelfBook": "在你的书架上 ✓ — 《{title}》会持续自行保存"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 0,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 1,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 3,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 5,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 7,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 8,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 9,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 10,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 11,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 12,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["sync.saving", "sync.onDevice", "sync.shelfFailed", "sync.shelfTooLarge"],
+            ["lang.hintGuess"],
+            ["lang.hintLocked"],
+            ["lang.hintDefault"],
+            ["set.coverNoteSet"],
+            ["shelf.openConfirmTitle"],
+            ["shelf.openConfirmBody"],
+            ["shelf.bringTitle"],
+            ["shelf.bringBody"],
+            ["toast.bookOpenFail"],
+            ["toast.bookOpened"],
+            ["toast.welcomeShelf"],
+            ["toast.onShelfBook"]
+          ],
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

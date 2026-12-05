@@ -1,0 +1,316 @@
+{
+  "feature": "hist-cmp",
+  "strings": {
+    "en": {
+      "history.cmp": "Compare",
+      "history.cmpHide": "Hide comparison",
+      "history.cmpSum": "Words added: {a} · removed: {r}",
+      "history.cmpView": "How much to show",
+      "history.cmpOnly": "Changes only",
+      "history.cmpAll": "Whole section",
+      "history.cmpLegend": "Struck through: in the snapshot, not in the book now. Underlined: new since the snapshot.",
+      "history.cmpTitle": "Title:",
+      "history.cmpSame": "Unchanged paragraphs: {n}",
+      "history.cmpDelSr": "Removed:",
+      "history.cmpInsSr": "Added:"
+    },
+    "es": {
+      "history.cmp": "Comparar",
+      "history.cmpHide": "Ocultar la comparación",
+      "history.cmpSum": "Palabras añadidas: {a} · quitadas: {r}",
+      "history.cmpView": "Cuánto mostrar",
+      "history.cmpOnly": "Solo los cambios",
+      "history.cmpAll": "Toda la sección",
+      "history.cmpLegend": "Tachado: en la instantánea, no en el libro actual. Subrayado: nuevo desde la instantánea.",
+      "history.cmpTitle": "Título:",
+      "history.cmpSame": "Párrafos sin cambios: {n}",
+      "history.cmpDelSr": "Quitado:",
+      "history.cmpInsSr": "Añadido:"
+    },
+    "fr": {
+      "history.cmp": "Comparer",
+      "history.cmpHide": "Masquer la comparaison",
+      "history.cmpSum": "Mots ajoutés : {a} · retirés : {r}",
+      "history.cmpView": "Que montrer",
+      "history.cmpOnly": "Les changements seuls",
+      "history.cmpAll": "Toute la section",
+      "history.cmpLegend": "Barré : dans l'instantané, plus dans le livre aujourd'hui. Souligné : nouveau depuis l'instantané.",
+      "history.cmpTitle": "Titre :",
+      "history.cmpSame": "Paragraphes inchangés : {n}",
+      "history.cmpDelSr": "Retiré :",
+      "history.cmpInsSr": "Ajouté :"
+    },
+    "de": {
+      "history.cmp": "Vergleichen",
+      "history.cmpHide": "Vergleich ausblenden",
+      "history.cmpSum": "Wörter hinzugefügt: {a} · entfernt: {r}",
+      "history.cmpView": "Wie viel zeigen",
+      "history.cmpOnly": "Nur Änderungen",
+      "history.cmpAll": "Ganzer Abschnitt",
+      "history.cmpLegend": "Durchgestrichen: im Schnappschuss, nicht mehr im Buch. Unterstrichen: neu seit dem Schnappschuss.",
+      "history.cmpTitle": "Titel:",
+      "history.cmpSame": "Unveränderte Absätze: {n}",
+      "history.cmpDelSr": "Entfernt:",
+      "history.cmpInsSr": "Hinzugefügt:"
+    },
+    "it": {
+      "history.cmp": "Confronta",
+      "history.cmpHide": "Nascondi il confronto",
+      "history.cmpSum": "Parole aggiunte: {a} · tolte: {r}",
+      "history.cmpView": "Quanto mostrare",
+      "history.cmpOnly": "Solo le modifiche",
+      "history.cmpAll": "Tutta la sezione",
+      "history.cmpLegend": "Barrato: nell'istantanea, non nel libro di adesso. Sottolineato: nuovo dall'istantanea.",
+      "history.cmpTitle": "Titolo:",
+      "history.cmpSame": "Paragrafi invariati: {n}",
+      "history.cmpDelSr": "Tolto:",
+      "history.cmpInsSr": "Aggiunto:"
+    },
+    "pt": {
+      "history.cmp": "Comparar",
+      "history.cmpHide": "Ocultar a comparação",
+      "history.cmpSum": "Palavras acrescentadas: {a} · retiradas: {r}",
+      "history.cmpView": "Quanto mostrar",
+      "history.cmpOnly": "Só as alterações",
+      "history.cmpAll": "A secção inteira",
+      "history.cmpLegend": "Riscado: no instantâneo, não no livro de agora. Sublinhado: novo desde o instantâneo.",
+      "history.cmpTitle": "Título:",
+      "history.cmpSame": "Parágrafos sem alterações: {n}",
+      "history.cmpDelSr": "Retirado:",
+      "history.cmpInsSr": "Acrescentado:"
+    },
+    "nl": {
+      "history.cmp": "Vergelijken",
+      "history.cmpHide": "Vergelijking verbergen",
+      "history.cmpSum": "Woorden toegevoegd: {a} · weggehaald: {r}",
+      "history.cmpView": "Hoeveel tonen",
+      "history.cmpOnly": "Alleen wijzigingen",
+      "history.cmpAll": "Het hele deel",
+      "history.cmpLegend": "Doorgestreept: in de momentopname, niet meer in het boek. Onderstreept: nieuw sinds de momentopname.",
+      "history.cmpTitle": "Titel:",
+      "history.cmpSame": "Ongewijzigde alinea's: {n}",
+      "history.cmpDelSr": "Weggehaald:",
+      "history.cmpInsSr": "Toegevoegd:"
+    },
+    "pl": {
+      "history.cmp": "Porównaj",
+      "history.cmpHide": "Ukryj porównanie",
+      "history.cmpSum": "Słowa dodane: {a} · usunięte: {r}",
+      "history.cmpView": "Ile pokazać",
+      "history.cmpOnly": "Tylko zmiany",
+      "history.cmpAll": "Cała sekcja",
+      "history.cmpLegend": "Przekreślone: w migawce, już nie w książce. Podkreślone: nowe od migawki.",
+      "history.cmpTitle": "Tytuł:",
+      "history.cmpSame": "Akapity bez zmian: {n}",
+      "history.cmpDelSr": "Usunięto:",
+      "history.cmpInsSr": "Dodano:"
+    },
+    "ru": {
+      "history.cmp": "Сравнить",
+      "history.cmpHide": "Скрыть сравнение",
+      "history.cmpSum": "Слов добавлено: {a} · убрано: {r}",
+      "history.cmpView": "Сколько показывать",
+      "history.cmpOnly": "Только изменения",
+      "history.cmpAll": "Весь раздел",
+      "history.cmpLegend": "Зачёркнуто: есть в снимке, нет в книге сейчас. Подчёркнуто: новое после снимка.",
+      "history.cmpTitle": "Заголовок:",
+      "history.cmpSame": "Абзацев без изменений: {n}",
+      "history.cmpDelSr": "Убрано:",
+      "history.cmpInsSr": "Добавлено:"
+    },
+    "tr": {
+      "history.cmp": "Karşılaştır",
+      "history.cmpHide": "Karşılaştırmayı gizle",
+      "history.cmpSum": "Eklenen sözcük: {a} · çıkarılan: {r}",
+      "history.cmpView": "Ne kadar gösterilsin",
+      "history.cmpOnly": "Yalnızca değişiklikler",
+      "history.cmpAll": "Bölümün tamamı",
+      "history.cmpLegend": "Üstü çizili: anlık görüntüde var, kitabın şimdiki hâlinde yok. Altı çizili: anlık görüntüden sonra eklendi.",
+      "history.cmpTitle": "Başlık:",
+      "history.cmpSame": "Değişmeyen paragraf: {n}",
+      "history.cmpDelSr": "Çıkarıldı:",
+      "history.cmpInsSr": "Eklendi:"
+    },
+    "ar": {
+      "history.cmp": "قارِن",
+      "history.cmpHide": "أخفِ المقارنة",
+      "history.cmpSum": "كلمات أُضيفت: {a} · حُذفت: {r}",
+      "history.cmpView": "كم يُعرض",
+      "history.cmpOnly": "التغييرات فقط",
+      "history.cmpAll": "القسم كله",
+      "history.cmpLegend": "المشطوب: في اللقطة، وليس في الكتاب الآن. المسطَّر: جديد منذ اللقطة.",
+      "history.cmpTitle": "العنوان:",
+      "history.cmpSame": "فقرات بلا تغيير: {n}",
+      "history.cmpDelSr": "حُذف:",
+      "history.cmpInsSr": "أُضيف:"
+    },
+    "hi": {
+      "history.cmp": "तुलना करें",
+      "history.cmpHide": "तुलना छिपाएँ",
+      "history.cmpSum": "शब्द जोड़े गए: {a} · हटाए गए: {r}",
+      "history.cmpView": "कितना दिखाना है",
+      "history.cmpOnly": "सिर्फ़ बदलाव",
+      "history.cmpAll": "पूरा सेक्शन",
+      "history.cmpLegend": "कटी हुई लाइन: स्नैपशॉट में है, अभी किताब में नहीं। रेखांकित: स्नैपशॉट के बाद नया।",
+      "history.cmpTitle": "शीर्षक:",
+      "history.cmpSame": "बिना बदले पैराग्राफ़: {n}",
+      "history.cmpDelSr": "हटाया गया:",
+      "history.cmpInsSr": "जोड़ा गया:"
+    },
+    "mr": {
+      "history.cmp": "तुलना करा",
+      "history.cmpHide": "तुलना लपवा",
+      "history.cmpSum": "जोडलेले शब्द: {a} · काढलेले: {r}",
+      "history.cmpView": "किती दाखवायचे",
+      "history.cmpOnly": "फक्त बदल",
+      "history.cmpAll": "संपूर्ण विभाग",
+      "history.cmpLegend": "खोडलेले: स्नॅपशॉटमध्ये आहे, आता पुस्तकात नाही. अधोरेखित: स्नॅपशॉटनंतर नवीन.",
+      "history.cmpTitle": "शीर्षक:",
+      "history.cmpSame": "न बदललेले परिच्छेद: {n}",
+      "history.cmpDelSr": "काढलेले:",
+      "history.cmpInsSr": "जोडलेले:"
+    },
+    "ja": {
+      "history.cmp": "比較",
+      "history.cmpHide": "比較を閉じる",
+      "history.cmpSum": "追加した語: {a} · 削除した語: {r}",
+      "history.cmpView": "表示する範囲",
+      "history.cmpOnly": "変更のみ",
+      "history.cmpAll": "セクション全体",
+      "history.cmpLegend": "取り消し線：スナップショットにあり、いまの本にはない部分。下線：スナップショット以降に加えた部分。",
+      "history.cmpTitle": "タイトル：",
+      "history.cmpSame": "変更のない段落: {n}",
+      "history.cmpDelSr": "削除:",
+      "history.cmpInsSr": "追加:"
+    },
+    "zh-Hans": {
+      "history.cmp": "比较",
+      "history.cmpHide": "收起比较",
+      "history.cmpSum": "新增词：{a} · 删除词：{r}",
+      "history.cmpView": "显示范围",
+      "history.cmpOnly": "仅显示更改",
+      "history.cmpAll": "整个部分",
+      "history.cmpLegend": "删除线：快照里有、现在的书里没有。下划线：快照之后新加的。",
+      "history.cmpTitle": "标题：",
+      "history.cmpSame": "未更改的段落：{n}",
+      "history.cmpDelSr": "已删除：",
+      "history.cmpInsSr": "已添加："
+    }
+  },
+  "html": {
+    "const": "HIST_CMP_STRINGS",
+    "frame": null,
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [
+            ["history.cmp", "history.cmpHide", "history.cmpSum", "history.cmpView", "history.cmpOnly", "history.cmpAll", "history.cmpLegend", "history.cmpTitle", "history.cmpSame", "history.cmpDelSr", "history.cmpInsSr"]
+          ],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

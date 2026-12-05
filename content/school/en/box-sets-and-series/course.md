@@ -1,5 +1,6 @@
 ---
 title: Box sets and series
+cover: /site/school/box-sets-and-series.webp
 blurb: Several books, one volume — the omnibus EPUB with its dividers and single contents, and the Covenant that keeps a series straight across its books.
 order: 6
 stages: [draft, ship]

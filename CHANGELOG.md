@@ -4,6 +4,91 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-05 — Blog: every source shown the same way, and the sixteenth article
+
+- **Sources, one way in every article:** the title links to the work, the next line gives the publisher and the site the link goes to, and the writer's note follows. Addresses are no longer printed out (some articles showed full `https://` addresses).
+- **New article:** "Selling direct or through Amazon" (18 November), with its pictures.
+- **Pictures:** six in "EPUB: don't miss the happy hour"; two more in the AI article, where V chose the sections; and the AI article's three-glasses lead picture is back. A few pictures moved so that each article's pictures are spread evenly through it.
+- The two corrections ($3.45, EPUBCheck 5.4.0) are now made by the importer itself, so re-importing an article can no longer undo them.
+
+## 2026-12-04 — Pictures in nine more blog articles
+
+- **New pictures inside nine articles:** cost to self-publish, traditional vs indie, too late after 45, beta readers, the pre-launch checklist, free vs paid tools, EPUB/PDF/MOBI, Word copy-paste and the ARC team. That is 46 pictures, four to six in each.
+- **New lead pictures** for the pre-launch checklist, free vs paid tools, Word copy-paste and the AI article (four glasses).
+- A picture no longer lands between a checklist's label and its list.
+
+## 2026-12-04 — More pictures in four blog articles
+
+- **New pictures inside four articles:** six in "25 free fonts for professional eBooks" (one replaces an earlier one), two more in the manga article, the first in "20 beautifully designed digital books to study", and four in "Open-source publishing tools worth trusting with your book".
+- A picture can now stand in a section that is a list, after the list.
+
+## 2026-12-04 — Four more blog articles, one article a day, and more pictures
+
+- **The Beuk Blog has four more articles:** "25 free fonts for professional eBooks", "How manga, comics and graphic novels are laid out on screen", "20 beautifully designed digital books to study" and "Open-source publishing tools worth trusting with your book".
+- **Every article now has its own day**, 17 November to 2 December, so the dates on some earlier articles have moved by a day or two. Their addresses are the same.
+- **More pictures inside articles:** three in the fonts article, four in the manga article (the tall comic strip is shown at a height that fits the screen), and one in "Free or paid formatting tools".
+- In the new articles, each source shows its title as a link, with the publisher on the line below.
+
+## 2026-12-03 — A Part is called a Part on the reading desk, and chart labels no longer overlap
+
+- **The preview's list of chapters and page counts names a Part as a Part.** A book with Parts used to see "Chapter One — Ebb" for its Part One; it now reads "Part One — Ebb", in the same words as the list of sections on the left.
+- **The names under the Story Insights charts never run into each other.** When the last chapter's name sat right next to the one before it ("Ch. Fifteen" and "Epilogue" in the sample), the two were drawn on top of each other. Now the one before gives way, and the last section is always named.
+
+## 2026-12-03 — Blog articles can have pictures inside them
+
+- **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
+- A phone loads the smaller copy of each picture, and a picture loads only when you scroll near it.
+
+## 2026-12-03 — The sample has a new cover, and the Features page shows today's studio
+
+- **The sample novella, *The Lantern Coast*, has a new cover:** the harbour at dusk from Chapter One, with the title and author set in the Cover Maker's Ornate Framed layout. It was made in the studio's own Cover Maker, so the cover in the maker, on the print wrap, on the turning 3D book and in the e-book is now one and the same. Before, the e-book cover was a separately lettered painting.
+- If the sample is already on your desk, it gets the new cover the next time the studio opens it. If you never changed the sample, that is all that happens. If you did, History keeps a snapshot first ("Before sample update"), and your words, your blurb and the rest of your print wrap stay as you left them. A cover you made yourself is never replaced.
+- **The Features page has new pictures**, all taken in today's studio with the sample, and it now covers OpenDocument and web-page import, a trim size of your own, Store-ready? for KDP e-books, Find and Replace, Poem Mode, the Covenant and the Workshop. It also says exactly what stays open after the trial: books already on your shelf keep saving, and reading links you already sent keep working.
+- **The comparison pages were checked again**, line by line, against each tool's own website on 3 December 2026.
+- On the landing page, the gold rule between the sample cover's title and its sky is thicker and has the title's dark edge, so it shows against the new picture; on one of the three covers it had disappeared. On the Features page, a card left alone on the last row now spans the row.
+- The message an edited sample shows when its cover is updated now says only that the sample has its current cover. It used to say the cover "now carries its current title", which was true only of the October change. It is drafted in the fourteen other interface languages, waiting to be signed off.
+
+## 2026-12-03 — Word gives the title page a page of its own
+
+- **In a Word export the title page now has its own page:** the title, subtitle, author and publisher used to share page 1 with whatever came next — the half title, the dedication, a preface or the first chapter.
+- It sits where your book puts it. A book with a half title opens with the half title, then the title page, then the copyright page, each on its own page, in the same order as your EPUB and your print book. A book with no title page in its pages still opens with one in Word, as it always has.
+- A Word file from Beuk, imported back, keeps its subtitle: the import now reads a title said twice (the half title, then the title page) as one title.
+
+## 2026-12-02 — The characters you can't type, and room between the lines
+
+- **The Em dash tool has a small ▾ beside it now:** it opens a palette of the characters a keyboard won't give you. Dashes and spaces (en dash, em dash, ellipsis, and the no-break, narrow no-break, thin and hair spaces, each shown as a labelled box since a space can't be seen), marks (§ ¶ † ‡ • ⁂ ° × ± © ® ™ № ′ ″), quotes (“ ” ‘ ’ « » ‹ › „ ‚) and 24 accented letters, with a Capitals switch. Hover any of them for its name. The Em dash button itself works exactly as before.
+- A character goes in where your cursor is, or over what you selected, just as if you had typed it: inside italic it is italic, and one Undo takes it back out. The palette remembers the last eight you used on this device and shows them first. It works from the keyboard too: the down arrow opens it, the arrows move, Enter inserts, Escape closes.
+- Beuk inserts exactly the character you pick. Auto-Format leaves your quotes as you chose them, with one exception it already had: in German, Czech, Bulgarian, Serbian, Russian, Ukrainian and Japanese books it turns a ’ between two letters into that language's own closing quote. It also trims a space from the very start or end of a paragraph.
+- **A new Spacing button after Find spaces out the lines on your desk:** Standard, 1.5 lines or Double (or press Ctrl+Shift+2, Cmd+Shift+2 on a Mac). It changes only how the desk shows your text on this device. Your book, its preview, its page count and every export stay exactly as they were.
+- The new words are in English and drafted in the fourteen other interface languages, waiting to be signed off.
+
+## 2026-12-02 — What the Workshop puts in, the Workshop can take out
+
+- **A document or an illustration brief you inserted from the Workshop can be removed from the Workshop:** its saved card now says "Remove from “Prologue”" (one button for each chapter it went into). It asks first and shows exactly the block that will come out; nothing else in the chapter changes, and Undo puts it back.
+- **A chapter name or book title you applied can be undone the same way:** "Restore previous title" and "Restore previous book title" put back the title you had, and the subtitle too while you haven't changed it since.
+- Beuk never guesses with your words: if you edited the inserted block, moved it or deleted it, or it is in the chapter twice, the card says so and leaves it to you. History keeps a snapshot before each of these ("Before taking back a Workshop change").
+- Fixed: History's snapshots from a Workshop rename lost their name ("Before a rename from the Workshop") the next time History was read; they keep it now.
+- Inserts and titles applied before today were not recorded, so they have no Remove or Restore button. The new words are in English and drafted in the fourteen other interface languages, waiting to be signed off.
+
+## 2026-12-02 — The indent ruler can take it back
+
+- **Moving the first-line indent ruler now says what it did, with an Undo:** "First-line indent 1.5 em → 2.25 em, for every paragraph in the book". The ruler sets the whole book's indent, so one drag moves every paragraph, and Ctrl+Z, which undoes your typing, never took a ruler move back. Press Undo and the book's indent is what it was.
+- A run of moves (a few arrow presses, a drag and another) is one change: one Undo takes the whole run back to where it began. A move that ends where it began shows nothing.
+- The new words are in English and drafted in the fourteen other interface languages, waiting to be signed off.
+
+## 2026-12-02 — The studio says which Beuk it is
+
+- **A small line under the word count now names the build you are running:** "Beuk aa8fcc6 · Dec 2, 2026", the commit and its date, with the date in your interface language. Quote it when you report a problem, and we know exactly which Beuk you saw. It names the copy in your browser, even when your browser is still holding an older one than the server.
+- A build that does not know its commit (a developer's own) shows no line at all rather than a made-up one.
+
+## 2026-12-02 — A Workshop tab for names, titles, epigraphs, documents and prompts
+
+- **A fourth tab beside Outline: the Workshop.** It makes names (people, places, ships, inns, castles, organizations), book titles, chapter names, chapter epigraphs, fictional documents (letterheads, telegrams, waybills and stamps), writing prompts (including next-book and next-story ideas) and image prompts for covers, plates, maps and portraits, with alt text. It works offline, with no account and no key, in any of Beuk's 45 book languages, and starts on your book's language.
+- **The same seed gives the same list.** Generate makes five at a time; reuse a seed and the same settings to get the same list on any device, or press Generate again for the next one. Names and titles already shown for a book aren't shown again on that device. Story presets fill genre, era and premise in one click (the presets are in English).
+- **Only what you accept goes into the book.** Accepted items are saved in the book, so they travel with device and shelf saves; nothing is made again when you export. From there you can make a title the book's title or a chapter name the open chapter's, attach an epigraph under the open chapter's title, add a document or an illustration brief to the end of the open chapter, or save a title, prompt or brief to the Notebook.
+- **Rename a character in your manuscript.** Pick a Covenant character for an accepted name and Beuk lists every place its name, or a name it's also called, stands as a whole word, with the words around it and the capitalisation it found. Untick any place you want to keep; only the ticked ones change, once each, and the Covenant entry too if you ask. History keeps a snapshot first, and Undo puts it back. A chapter's epigraph appears under its title in the EPUB, Word, Markdown and standalone HTML exports; nothing else is changed when you export.
+- The Workshop's words are in English and drafted in the fourteen other interface languages, waiting to be signed off. Most drafts were written by Gemini (Google's model) when it built the first version; none of them has been read by a native speaker.
+
 ## 2026-12-01 — Remove a backdrop, drop cap or lead-in from every chapter at once
 
 - **"Remove from every chapter…" stands beside "Use on every chapter…"** at the end of a chapter's settings. Choose the chapter backdrop, the drop cap or the small-caps lead-in, and it is taken off every chapter of the body, this one included, in one step.

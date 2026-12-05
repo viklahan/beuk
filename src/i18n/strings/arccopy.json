@@ -1,0 +1,184 @@
+{
+  "feature": "arccopy",
+  "strings": {
+    "en": {
+      "ir.k.arcCopy": "This is an advance review copy, prepared for {name}. Its copyright page keeps that line.",
+      "ir.k.arcCopyNameless": "This is an advance review copy, but no line in it says who it was prepared for.",
+      "arcp.arcCopyRefused": "This book is itself an advance review copy, so it can't be sent out as one."
+    },
+    "es": {
+      "ir.k.arcCopy": "Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.",
+      "ir.k.arcCopyNameless": "Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.",
+      "arcp.arcCopyRefused": "Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno."
+    },
+    "fr": {
+      "ir.k.arcCopy": "Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.",
+      "ir.k.arcCopyNameless": "Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.",
+      "arcp.arcCopyRefused": "Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel."
+    },
+    "de": {
+      "ir.k.arcCopy": "Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.",
+      "ir.k.arcCopyNameless": "Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.",
+      "arcp.arcCopyRefused": "Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden."
+    },
+    "it": {
+      "ir.k.arcCopy": "Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.",
+      "ir.k.arcCopyNameless": "Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.",
+      "arcp.arcCopyRefused": "Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale."
+    },
+    "pt": {
+      "ir.k.arcCopy": "Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.",
+      "ir.k.arcCopyNameless": "Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.",
+      "arcp.arcCopyRefused": "Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal."
+    },
+    "nl": {
+      "ir.k.arcCopy": "Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.",
+      "ir.k.arcCopyNameless": "Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.",
+      "arcp.arcCopyRefused": "Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd."
+    },
+    "pl": {
+      "ir.k.arcCopy": "To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.",
+      "ir.k.arcCopyNameless": "To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.",
+      "arcp.arcCopyRefused": "Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego."
+    },
+    "ru": {
+      "ir.k.arcCopy": "Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.",
+      "ir.k.arcCopyNameless": "Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.",
+      "arcp.arcCopyRefused": "Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя."
+    },
+    "tr": {
+      "ir.k.arcCopy": "Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.",
+      "ir.k.arcCopyNameless": "Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.",
+      "arcp.arcCopyRefused": "Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez."
+    },
+    "ar": {
+      "ir.k.arcCopy": "هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.",
+      "ir.k.arcCopyNameless": "هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.",
+      "arcp.arcCopyRefused": "هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة."
+    },
+    "hi": {
+      "ir.k.arcCopy": "यह {name} के लिए तैयार की गई रिलीज़ से पहले की प्रति है। इसके कॉपीराइट पेज पर वह पंक्ति बनी रहती है।",
+      "ir.k.arcCopyNameless": "यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।",
+      "arcp.arcCopyRefused": "यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।"
+    },
+    "mr": {
+      "ir.k.arcCopy": "ही {name} यांच्यासाठी तयार केलेली प्रकाशनापूर्वीची प्रत आहे. तिच्या कॉपीराइट पानावर ती ओळ तशीच राहते.",
+      "ir.k.arcCopyNameless": "ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.",
+      "arcp.arcCopyRefused": "हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही."
+    },
+    "ja": {
+      "ir.k.arcCopy": "これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。",
+      "ir.k.arcCopyNameless": "これは発売前の献本ですが、誰のために用意されたかを示す行がありません。",
+      "arcp.arcCopyRefused": "この本はそれ自体が発売前の献本なので、献本として送ることはできません。"
+    },
+    "zh-Hans": {
+      "ir.k.arcCopy": "这是为 {name} 准备的预发本。它的版权页保留了这一行。",
+      "ir.k.arcCopyNameless": "这是一本预发本，但其中没有哪一行写明它是为谁准备的。",
+      "arcp.arcCopyRefused": "这本书本身就是预发本，所以不能作为预发本发出。"
+    }
+  },
+  "html": {
+    "const": "ARCCOPY_STRINGS",
+    "frame": {
+      "before": [
+        "      /* ==== BEUK:arccopystrings ==== — an imported advance review copy (BEUK:arccopy): the import report's line for it, with",
+        "         the reader's name and without one (ir.k.arcCopy, ir.k.arcCopyNameless), and the ARC panel's refusal to start an ARC",
+        "         for a book that is itself one (arcp.arcCopyRefused; studio/src/arc/ArcPanel.tsx). English is Claude's, for V to",
+        "         confirm. All 13 packs here (the 12 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md",
+        "         section 11); hi and mr: drafts in BEUK:ui-hi-mr. */",
+        "      const ARCCOPY_STRINGS = "
+      ],
+      "after": [
+        ";",
+        "      Object.keys(ARCCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARCCOPY_STRINGS[code]); });",
+        "      /* ==== /BEUK:arccopystrings ==== */"
+      ]
+    },
+    "object": {
+      "indent": "\n        ",
+      "lines": [
+        ["en"],
+        ["es"],
+        ["fr"],
+        ["de"],
+        ["it"],
+        ["pt"],
+        ["nl"],
+        ["pl"],
+        ["ru"],
+        ["tr"],
+        ["ar"],
+        ["ja"],
+        ["zh-Hans"]
+      ],
+      "child": {
+        "en": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "es": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "fr": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "de": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "it": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "pt": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "nl": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "pl": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "ru": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "tr": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "ar": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "ja": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        },
+        "zh-Hans": {
+          "inline": true,
+          "lines": [["ir.k.arcCopy", "ir.k.arcCopyNameless", "arcp.arcCopyRefused"]],
+          "tail": " "
+        }
+      },
+      "tail": "\n      "
+    }
+  }
+}

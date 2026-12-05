@@ -1,0 +1,132 @@
+{
+  "feature": "branding",
+  "strings": {
+    "en": {
+      "brand.tagline": "your EPUB & print studio"
+    },
+    "es": {
+      "brand.tagline": "tu estudio de EPUB e impresión"
+    },
+    "fr": {
+      "brand.tagline": "votre atelier EPUB et impression"
+    },
+    "de": {
+      "brand.tagline": "Ihr Studio für EPUB und Druck"
+    },
+    "it": {
+      "brand.tagline": "il tuo studio per EPUB e stampa"
+    },
+    "pt": {
+      "brand.tagline": "o seu estúdio de EPUB e impressão"
+    },
+    "nl": {
+      "brand.tagline": "je studio voor EPUB en druk"
+    },
+    "pl": {
+      "brand.tagline": "Twoje studio EPUB i druku"
+    },
+    "ru": {
+      "brand.tagline": "ваша студия EPUB и печати"
+    },
+    "tr": {
+      "brand.tagline": "EPUB ve baskı stüdyonuz"
+    },
+    "ar": {
+      "brand.tagline": "استوديو EPUB والطباعة الخاص بك"
+    },
+    "hi": {
+      "brand.tagline": "आपका EPUB और प्रिंट स्टूडियो"
+    },
+    "mr": {
+      "brand.tagline": "तुमचा EPUB आणि प्रिंट स्टुडिओ"
+    },
+    "ja": {
+      "brand.tagline": "EPUBと印刷のためのスタジオ"
+    },
+    "zh-Hans": {
+      "brand.tagline": "你的 EPUB 与印刷工作室"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 52,
+        "kind": "assign",
+        "lang": "en",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 53,
+        "kind": "assign",
+        "lang": "es",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 54,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 55,
+        "kind": "assign",
+        "lang": "de",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 56,
+        "kind": "assign",
+        "lang": "it",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 57,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 58,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 59,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 60,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 61,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 62,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 63,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      },
+      {
+        "seq": 64,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {"inline": true, "lines": [["brand.tagline"]], "tail": " "}
+      }
+    ]
+  }
+}

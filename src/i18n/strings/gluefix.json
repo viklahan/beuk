@@ -1,0 +1,406 @@
+{
+  "feature": "gluefix",
+  "strings": {
+    "en": {
+      "ir.k.pdfSpaced": "{n} line set in spaced capitals was read back as words, parted where the book's own words part",
+      "ir.k.pdfSpacedPlural": "{n} lines set in spaced capitals were read back as words, parted where the book's own words part",
+      "ir.k.pdfSpacedUnsure": "{n} word set in spaced capitals could not be parted with certainty and was kept as one — check it",
+      "ir.k.pdfSpacedUnsurePlural": "{n} words set in spaced capitals could not be parted with certainty and were kept as one — check them",
+      "ir.k.glued.title": "The title “{kept}” has words run together. The book's own words read it as “{offered}”.",
+      "ir.k.glued.subtitle": "The subtitle “{kept}” has words run together. The book's own words read it as “{offered}”.",
+      "ir.k.glued.author": "The author “{kept}” has words run together. The book's own words read it as “{offered}”.",
+      "ir.k.gluedChapter": "The chapter title “{kept}” has words run together. The book's own words read it as “{offered}”."
+    },
+    "es": {
+      "ir.k.pdfSpaced": "{n} línea en mayúsculas espaciadas se leyó como palabras, separadas donde las separan las palabras del propio libro",
+      "ir.k.pdfSpacedPlural": "{n} líneas en mayúsculas espaciadas se leyeron como palabras, separadas donde las separan las palabras del propio libro",
+      "ir.k.pdfSpacedUnsure": "{n} palabra en mayúsculas espaciadas no pudo separarse con certeza y se dejó entera — revísala",
+      "ir.k.pdfSpacedUnsurePlural": "{n} palabras en mayúsculas espaciadas no pudieron separarse con certeza y se dejaron enteras — revísalas",
+      "ir.k.glued.title": "El título «{kept}» tiene palabras pegadas. Las palabras del propio libro lo leen como «{offered}».",
+      "ir.k.glued.subtitle": "El subtítulo «{kept}» tiene palabras pegadas. Las palabras del propio libro lo leen como «{offered}».",
+      "ir.k.glued.author": "El autor «{kept}» tiene palabras pegadas. Las palabras del propio libro lo leen como «{offered}».",
+      "ir.k.gluedChapter": "El título del capítulo «{kept}» tiene palabras pegadas. Las palabras del propio libro lo leen como «{offered}»."
+    },
+    "fr": {
+      "ir.k.pdfSpaced": "{n} ligne en capitales espacées a été relue en mots, séparés là où les mots du livre lui-même se séparent",
+      "ir.k.pdfSpacedPlural": "{n} lignes en capitales espacées ont été relues en mots, séparés là où les mots du livre lui-même se séparent",
+      "ir.k.pdfSpacedUnsure": "{n} mot en capitales espacées n’a pas pu être séparé avec certitude et a été gardé d’un seul tenant — vérifiez-le",
+      "ir.k.pdfSpacedUnsurePlural": "{n} mots en capitales espacées n’ont pas pu être séparés avec certitude et ont été gardés d’un seul tenant — vérifiez-les",
+      "ir.k.glued.title": "Le titre « {kept} » a des mots collés. Les mots du livre le lisent « {offered} ».",
+      "ir.k.glued.subtitle": "Le sous-titre « {kept} » a des mots collés. Les mots du livre le lisent « {offered} ».",
+      "ir.k.glued.author": "L’auteur « {kept} » a des mots collés. Les mots du livre le lisent « {offered} ».",
+      "ir.k.gluedChapter": "Le titre de chapitre « {kept} » a des mots collés. Les mots du livre le lisent « {offered} »."
+    },
+    "de": {
+      "ir.k.pdfSpaced": "{n} Zeile in gesperrten Großbuchstaben wurde als Wörter gelesen, getrennt, wo die Wörter des Buchs selbst sich trennen",
+      "ir.k.pdfSpacedPlural": "{n} Zeilen in gesperrten Großbuchstaben wurden als Wörter gelesen, getrennt, wo die Wörter des Buchs selbst sich trennen",
+      "ir.k.pdfSpacedUnsure": "{n} Wort in gesperrten Großbuchstaben ließ sich nicht sicher trennen und blieb ein Wort — bitte prüfen",
+      "ir.k.pdfSpacedUnsurePlural": "{n} Wörter in gesperrten Großbuchstaben ließen sich nicht sicher trennen und blieben je ein Wort — bitte prüfen",
+      "ir.k.glued.title": "Im Titel „{kept}“ sind Wörter zusammengeschrieben. Die Wörter des Buchs lesen ihn als „{offered}“.",
+      "ir.k.glued.subtitle": "Im Untertitel „{kept}“ sind Wörter zusammengeschrieben. Die Wörter des Buchs lesen ihn als „{offered}“.",
+      "ir.k.glued.author": "Im Autorennamen „{kept}“ sind Wörter zusammengeschrieben. Die Wörter des Buchs lesen ihn als „{offered}“.",
+      "ir.k.gluedChapter": "Im Kapiteltitel „{kept}“ sind Wörter zusammengeschrieben. Die Wörter des Buchs lesen ihn als „{offered}“."
+    },
+    "it": {
+      "ir.k.pdfSpaced": "{n} riga in maiuscole spaziate è stata riletta come parole, separate dove si separano le parole del libro stesso",
+      "ir.k.pdfSpacedPlural": "{n} righe in maiuscole spaziate sono state rilette come parole, separate dove si separano le parole del libro stesso",
+      "ir.k.pdfSpacedUnsure": "{n} parola in maiuscole spaziate non è stata separata con certezza ed è rimasta intera — controllala",
+      "ir.k.pdfSpacedUnsurePlural": "{n} parole in maiuscole spaziate non sono state separate con certezza e sono rimaste intere — controllale",
+      "ir.k.glued.title": "Il titolo «{kept}» ha parole attaccate. Le parole del libro lo leggono come «{offered}».",
+      "ir.k.glued.subtitle": "Il sottotitolo «{kept}» ha parole attaccate. Le parole del libro lo leggono come «{offered}».",
+      "ir.k.glued.author": "L’autore «{kept}» ha parole attaccate. Le parole del libro lo leggono come «{offered}».",
+      "ir.k.gluedChapter": "Il titolo del capitolo «{kept}» ha parole attaccate. Le parole del libro lo leggono come «{offered}»."
+    },
+    "pt": {
+      "ir.k.pdfSpaced": "{n} linha em maiúsculas espaçadas foi relida como palavras, separadas onde as palavras do próprio livro se separam",
+      "ir.k.pdfSpacedPlural": "{n} linhas em maiúsculas espaçadas foram relidas como palavras, separadas onde as palavras do próprio livro se separam",
+      "ir.k.pdfSpacedUnsure": "{n} palavra em maiúsculas espaçadas não pôde ser separada com certeza e ficou inteira — verifique-a",
+      "ir.k.pdfSpacedUnsurePlural": "{n} palavras em maiúsculas espaçadas não puderam ser separadas com certeza e ficaram inteiras — verifique-as",
+      "ir.k.glued.title": "O título «{kept}» tem palavras coladas. As palavras do próprio livro leem-no como «{offered}».",
+      "ir.k.glued.subtitle": "O subtítulo «{kept}» tem palavras coladas. As palavras do próprio livro leem-no como «{offered}».",
+      "ir.k.glued.author": "O autor «{kept}» tem palavras coladas. As palavras do próprio livro leem-no como «{offered}».",
+      "ir.k.gluedChapter": "O título do capítulo «{kept}» tem palavras coladas. As palavras do próprio livro leem-no como «{offered}»."
+    },
+    "nl": {
+      "ir.k.pdfSpaced": "{n} regel in gespatieerde hoofdletters is als woorden teruggelezen, gescheiden waar de woorden van het boek zelf scheiden",
+      "ir.k.pdfSpacedPlural": "{n} regels in gespatieerde hoofdletters zijn als woorden teruggelezen, gescheiden waar de woorden van het boek zelf scheiden",
+      "ir.k.pdfSpacedUnsure": "{n} woord in gespatieerde hoofdletters kon niet met zekerheid worden gescheiden en bleef één woord — controleer het",
+      "ir.k.pdfSpacedUnsurePlural": "{n} woorden in gespatieerde hoofdletters konden niet met zekerheid worden gescheiden en bleven één woord — controleer ze",
+      "ir.k.glued.title": "In de titel ‘{kept}’ staan woorden aan elkaar. De woorden van het boek lezen hem als ‘{offered}’.",
+      "ir.k.glued.subtitle": "In de ondertitel ‘{kept}’ staan woorden aan elkaar. De woorden van het boek lezen hem als ‘{offered}’.",
+      "ir.k.glued.author": "In de auteursnaam ‘{kept}’ staan woorden aan elkaar. De woorden van het boek lezen hem als ‘{offered}’.",
+      "ir.k.gluedChapter": "In de hoofdstuktitel ‘{kept}’ staan woorden aan elkaar. De woorden van het boek lezen hem als ‘{offered}’."
+    },
+    "pl": {
+      "ir.k.pdfSpaced": "Wiersze złożone rozstrzelonymi wersalikami odczytane jako słowa, rozdzielone tam, gdzie rozdzielają się słowa samej książki: {n}",
+      "ir.k.pdfSpacedPlural": "Wiersze złożone rozstrzelonymi wersalikami odczytane jako słowa, rozdzielone tam, gdzie rozdzielają się słowa samej książki: {n}",
+      "ir.k.pdfSpacedUnsure": "Słowa w rozstrzelonych wersalikach, których nie dało się pewnie rozdzielić i zostały w całości — sprawdź je: {n}",
+      "ir.k.pdfSpacedUnsurePlural": "Słowa w rozstrzelonych wersalikach, których nie dało się pewnie rozdzielić i zostały w całości — sprawdź je: {n}",
+      "ir.k.glued.title": "W tytule „{kept}” słowa są zlepione. Słowa samej książki czytają go jako „{offered}”.",
+      "ir.k.glued.subtitle": "W podtytule „{kept}” słowa są zlepione. Słowa samej książki czytają go jako „{offered}”.",
+      "ir.k.glued.author": "W nazwisku autora „{kept}” słowa są zlepione. Słowa samej książki czytają je jako „{offered}”.",
+      "ir.k.gluedChapter": "W tytule rozdziału „{kept}” słowa są zlepione. Słowa samej książki czytają go jako „{offered}”."
+    },
+    "ru": {
+      "ir.k.pdfSpaced": "Строки, набранные заглавными в разрядку, прочитаны как слова — разделены там, где их разделяют слова самой книги: {n}",
+      "ir.k.pdfSpacedPlural": "Строки, набранные заглавными в разрядку, прочитаны как слова — разделены там, где их разделяют слова самой книги: {n}",
+      "ir.k.pdfSpacedUnsure": "Слова заглавными в разрядку, которые не удалось уверенно разделить, оставлены целыми — проверьте их: {n}",
+      "ir.k.pdfSpacedUnsurePlural": "Слова заглавными в разрядку, которые не удалось уверенно разделить, оставлены целыми — проверьте их: {n}",
+      "ir.k.glued.title": "В названии «{kept}» слова слиплись. Слова самой книги читают его как «{offered}».",
+      "ir.k.glued.subtitle": "В подзаголовке «{kept}» слова слиплись. Слова самой книги читают его как «{offered}».",
+      "ir.k.glued.author": "В имени автора «{kept}» слова слиплись. Слова самой книги читают его как «{offered}».",
+      "ir.k.gluedChapter": "В названии главы «{kept}» слова слиплись. Слова самой книги читают его как «{offered}»."
+    },
+    "tr": {
+      "ir.k.pdfSpaced": "Aralıklı büyük harflerle dizilmiş {n} satır, kitabın kendi sözcüklerinin ayrıldığı yerlerden ayrılarak sözcük olarak okundu",
+      "ir.k.pdfSpacedPlural": "Aralıklı büyük harflerle dizilmiş {n} satır, kitabın kendi sözcüklerinin ayrıldığı yerlerden ayrılarak sözcük olarak okundu",
+      "ir.k.pdfSpacedUnsure": "Aralıklı büyük harflerle dizilmiş {n} sözcük kesin olarak ayrılamadı ve tek parça bırakıldı — kontrol edin",
+      "ir.k.pdfSpacedUnsurePlural": "Aralıklı büyük harflerle dizilmiş {n} sözcük kesin olarak ayrılamadı ve tek parça bırakıldı — kontrol edin",
+      "ir.k.glued.title": "“{kept}” başlığında sözcükler bitişik. Kitabın kendi sözcükleri onu “{offered}” olarak okuyor.",
+      "ir.k.glued.subtitle": "“{kept}” alt başlığında sözcükler bitişik. Kitabın kendi sözcükleri onu “{offered}” olarak okuyor.",
+      "ir.k.glued.author": "“{kept}” yazar adında sözcükler bitişik. Kitabın kendi sözcükleri onu “{offered}” olarak okuyor.",
+      "ir.k.gluedChapter": "“{kept}” bölüm başlığında sözcükler bitişik. Kitabın kendi sözcükleri onu “{offered}” olarak okuyor."
+    },
+    "ar": {
+      "ir.k.pdfSpaced": "قُرئ {n} سطر مجموع بحروف كبيرة متباعدة كلماتٍ، فُصلت حيث تنفصل كلمات الكتاب نفسه",
+      "ir.k.pdfSpacedPlural": "قُرئت {n} أسطر مجموعة بحروف كبيرة متباعدة كلماتٍ، فُصلت حيث تنفصل كلمات الكتاب نفسه",
+      "ir.k.pdfSpacedUnsure": "تعذّر فصل {n} كلمة بحروف كبيرة متباعدة بيقين فأُبقيت كلمة واحدة — راجعها",
+      "ir.k.pdfSpacedUnsurePlural": "تعذّر فصل {n} كلمات بحروف كبيرة متباعدة بيقين فأُبقيت كل منها كلمة واحدة — راجعها",
+      "ir.k.glued.title": "في العنوان «{kept}» كلمات ملتصقة. كلمات الكتاب نفسه تقرؤه «{offered}».",
+      "ir.k.glued.subtitle": "في العنوان الفرعي «{kept}» كلمات ملتصقة. كلمات الكتاب نفسه تقرؤه «{offered}».",
+      "ir.k.glued.author": "في اسم المؤلف «{kept}» كلمات ملتصقة. كلمات الكتاب نفسه تقرؤه «{offered}».",
+      "ir.k.gluedChapter": "في عنوان الفصل «{kept}» كلمات ملتصقة. كلمات الكتاب نفسه تقرؤه «{offered}»."
+    },
+    "hi": {
+      "ir.k.pdfSpaced": "दूर-दूर लिखे कैपिटल अक्षरों वाली {n} पंक्ति को शब्दों के रूप में पढ़ा गया, वहीं से अलग करके जहाँ किताब के अपने शब्द अलग होते हैं",
+      "ir.k.pdfSpacedPlural": "दूर-दूर लिखे कैपिटल अक्षरों वाली {n} पंक्तियों को शब्दों के रूप में पढ़ा गया, वहीं से अलग करके जहाँ किताब के अपने शब्द अलग होते हैं",
+      "ir.k.pdfSpacedUnsure": "दूर-दूर लिखे कैपिटल अक्षरों वाले {n} शब्द को पक्के तौर पर अलग नहीं किया जा सका और उसे एक ही रखा गया — इसे जाँच लें",
+      "ir.k.pdfSpacedUnsurePlural": "दूर-दूर लिखे कैपिटल अक्षरों वाले {n} शब्दों को पक्के तौर पर अलग नहीं किया जा सका और उन्हें एक-एक ही रखा गया — इन्हें जाँच लें",
+      "ir.k.glued.title": "शीर्षक “{kept}” में शब्द आपस में जुड़ गए हैं। किताब के अपने शब्दों के हिसाब से यह “{offered}” है।",
+      "ir.k.glued.subtitle": "उपशीर्षक “{kept}” में शब्द आपस में जुड़ गए हैं। किताब के अपने शब्दों के हिसाब से यह “{offered}” है।",
+      "ir.k.glued.author": "लेखक के नाम “{kept}” में शब्द आपस में जुड़ गए हैं। किताब के अपने शब्दों के हिसाब से यह “{offered}” है।",
+      "ir.k.gluedChapter": "अध्याय के शीर्षक “{kept}” में शब्द आपस में जुड़ गए हैं। किताब के अपने शब्दों के हिसाब से यह “{offered}” है।"
+    },
+    "mr": {
+      "ir.k.pdfSpaced": "अंतर ठेवून छापलेल्या कॅपिटल अक्षरांची {n} ओळ शब्द म्हणून वाचली गेली, पुस्तकातील शब्द जिथे वेगळे होतात तिथेच वेगळी करून",
+      "ir.k.pdfSpacedPlural": "अंतर ठेवून छापलेल्या कॅपिटल अक्षरांच्या {n} ओळी शब्द म्हणून वाचल्या गेल्या, पुस्तकातील शब्द जिथे वेगळे होतात तिथेच वेगळ्या करून",
+      "ir.k.pdfSpacedUnsure": "अंतर ठेवून छापलेल्या कॅपिटल अक्षरांचा {n} शब्द खात्रीने वेगळा करता आला नाही आणि एकच ठेवला — तो तपासा",
+      "ir.k.pdfSpacedUnsurePlural": "अंतर ठेवून छापलेल्या कॅपिटल अक्षरांचे {n} शब्द खात्रीने वेगळे करता आले नाहीत आणि एकच ठेवले — ते तपासा",
+      "ir.k.glued.title": "“{kept}” या शीर्षकात शब्द एकमेकांना चिकटले आहेत. पुस्तकातील मजकुरात ते “{offered}” असे आहे.",
+      "ir.k.glued.subtitle": "“{kept}” या उपशीर्षकात शब्द एकमेकांना चिकटले आहेत. पुस्तकातील मजकुरात ते “{offered}” असे आहे.",
+      "ir.k.glued.author": "“{kept}” या लेखकाच्या नावात शब्द एकमेकांना चिकटले आहेत. पुस्तकातील मजकुरात ते “{offered}” असे आहे.",
+      "ir.k.gluedChapter": "“{kept}” या प्रकरणाच्या शीर्षकात शब्द एकमेकांना चिकटले आहेत. पुस्तकातील मजकुरात ते “{offered}” असे आहे."
+    },
+    "ja": {
+      "ir.k.pdfSpaced": "字間を空けた大文字の行 {n} 行を、本文の語の区切りに合わせて単語として読み直しました",
+      "ir.k.pdfSpacedPlural": "字間を空けた大文字の行 {n} 行を、本文の語の区切りに合わせて単語として読み直しました",
+      "ir.k.pdfSpacedUnsure": "字間を空けた大文字の語 {n} 語は確実に区切れず、ひと続きのまま残しました — 確認してください",
+      "ir.k.pdfSpacedUnsurePlural": "字間を空けた大文字の語 {n} 語は確実に区切れず、ひと続きのまま残しました — 確認してください",
+      "ir.k.glued.title": "タイトル「{kept}」は単語がつながっています。本文の語では「{offered}」と読めます。",
+      "ir.k.glued.subtitle": "サブタイトル「{kept}」は単語がつながっています。本文の語では「{offered}」と読めます。",
+      "ir.k.glued.author": "著者名「{kept}」は単語がつながっています。本文の語では「{offered}」と読めます。",
+      "ir.k.gluedChapter": "章タイトル「{kept}」は単語がつながっています。本文の語では「{offered}」と読めます。"
+    },
+    "zh-Hans": {
+      "ir.k.pdfSpaced": "{n} 行字距拉开的大写字母已按书中本身的词语分隔读回为单词",
+      "ir.k.pdfSpacedPlural": "{n} 行字距拉开的大写字母已按书中本身的词语分隔读回为单词",
+      "ir.k.pdfSpacedUnsure": "{n} 个字距拉开的大写单词无法确定如何分隔，已保持为一个词——请检查",
+      "ir.k.pdfSpacedUnsurePlural": "{n} 个字距拉开的大写单词无法确定如何分隔，已保持为一个词——请检查",
+      "ir.k.glued.title": "书名“{kept}”中的单词连在了一起。按书中本身的词语应读作“{offered}”。",
+      "ir.k.glued.subtitle": "副标题“{kept}”中的单词连在了一起。按书中本身的词语应读作“{offered}”。",
+      "ir.k.glued.author": "作者名“{kept}”中的单词连在了一起。按书中本身的词语应读作“{offered}”。",
+      "ir.k.gluedChapter": "章节标题“{kept}”中的单词连在了一起。按书中本身的词语应读作“{offered}”。"
+    }
+  },
+  "html": {
+    "regions": [
+      {
+        "seq": 575,
+        "kind": "assign",
+        "lang": "en",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 576,
+        "kind": "assign",
+        "lang": "es",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 577,
+        "kind": "assign",
+        "lang": "fr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 578,
+        "kind": "assign",
+        "lang": "de",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 579,
+        "kind": "assign",
+        "lang": "it",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 580,
+        "kind": "assign",
+        "lang": "pt",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 581,
+        "kind": "assign",
+        "lang": "nl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 582,
+        "kind": "assign",
+        "lang": "pl",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 583,
+        "kind": "assign",
+        "lang": "ru",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 584,
+        "kind": "assign",
+        "lang": "tr",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 585,
+        "kind": "assign",
+        "lang": "ar",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 586,
+        "kind": "assign",
+        "lang": "ja",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      },
+      {
+        "seq": 587,
+        "kind": "assign",
+        "lang": "zh-Hans",
+        "object": {
+          "indent": "\n        ",
+          "lines": [
+            ["ir.k.pdfSpaced"],
+            ["ir.k.pdfSpacedPlural"],
+            ["ir.k.pdfSpacedUnsure"],
+            ["ir.k.pdfSpacedUnsurePlural"],
+            ["ir.k.glued.title"],
+            ["ir.k.glued.subtitle"],
+            ["ir.k.glued.author"],
+            ["ir.k.gluedChapter"]
+          ],
+          "tail": "\n      "
+        }
+      }
+    ]
+  }
+}

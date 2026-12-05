@@ -1903,7 +1903,7 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
   },
   {
     id: 'sample.roundtrip.word',
-    title: 'The sample exported to Word and imported back comes back whole: every Part, chapter and footnote, nothing extra',
+    title: 'The sample exported to Word and imported back comes back whole: every Part, chapter and footnote, nothing extra, and its title, subtitle and author',
     kind: 'client-only',
     reason: 'The Word export and import both run in the studio page. The print round trip runs in tools/roundtrip.',
   },
@@ -2719,6 +2719,12 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
     title: 'Story Insights stay quick: the sample book computes and draws from cold in under 600 ms; an unchanged book reopens from the per-revision cache',
     kind: 'client-only',
     reason: 'Timed in the writer’s own browser; the server has no part in it.',
+  },
+  {
+    id: 'insights.axis.labels-apart',
+    title: 'Story Insights chart labels never overlap: the sample’s labels under Chapter rhythm, drawn at four widths and measured in the page, never touch, and the last section is always named',
+    kind: 'client-only',
+    reason: 'Measured with the browser’s own text layout (getBBox) on the chart the studio page draws; the server draws no charts.',
   },
 
   /* ---- Dictation language + Read Aloud section language (BEUK:dictlang) ---- */

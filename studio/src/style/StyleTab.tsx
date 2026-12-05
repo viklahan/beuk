@@ -274,6 +274,46 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
             <option value="ornate_framed">Ornate Framed — title set inside a double-rule frame</option>
           </select>
         </div>
+        {/* BEUK:finetune — closed until opened: the chapter title's size and spacing, three named steps each (1.0's
+            initStudio wires the buttons, syncStudioControls shows the book's step pressed) */}
+        <details className="full fine-tune" id="fineTune">
+          <summary>{t('type.fineTune')}</summary>
+          <div className="ctl-grid">
+            <div className="full">
+              <span className="field-lab" id="titleScaleLab">
+                {t('type.titleSize')}
+              </span>
+              <div className="seg" id="segTitleScale" role="group" aria-labelledby="titleScaleLab">
+                <button type="button" data-scale="smaller" aria-pressed="false">
+                  {t('type.titleSizeSmaller')}
+                </button>
+                <button type="button" data-scale="standard" className="active" aria-pressed="true">
+                  {t('type.titleSizeStandard')}
+                </button>
+                <button type="button" data-scale="larger" aria-pressed="false">
+                  {t('type.titleSizeLarger')}
+                </button>
+              </div>
+            </div>
+            <div className="full">
+              <span className="field-lab" id="titleTrackingLab">
+                {t('type.titleSpacing')}
+              </span>
+              <div className="seg" id="segTitleTracking" role="group" aria-labelledby="titleTrackingLab">
+                <button type="button" data-tracking="standard" className="active" aria-pressed="true">
+                  {t('type.titleSpacingStandard')}
+                </button>
+                <button type="button" data-tracking="open" aria-pressed="false">
+                  {t('type.titleSpacingOpen')}
+                </button>
+                <button type="button" data-tracking="wide" aria-pressed="false">
+                  {t('type.titleSpacingWide')}
+                </button>
+              </div>
+              <p className="studio-sub">{t('type.titleSpacingHint')}</p>
+            </div>
+          </div>
+        </details>
       </div>
 
       {/* BEUK:bookcolour */}

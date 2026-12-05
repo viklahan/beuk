@@ -3,9 +3,10 @@ import path from 'node:path';
 import { StripeBillingProvider } from '../billing.js';
 import { legalContactEmail, type Config } from '../config.js';
 import { offsiteSettings } from '../housekeeping/offsite.js';
+import { escAttr, escText, htmlLangAttrs, t, tText } from '../i18n/server.js';
 import { MARK } from '../school/render.js';
 import { escapeHtml as esc, renderMarkdown } from '../warmth/markdown.js';
-import { repoRoot, SITE_FOOT_LINKS, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV_LINKS } from '../warmth/pages.js';
+import { repoRoot, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
 
 /**
  * The legal pages: GET /privacy and GET /terms (Caddy proxies both to
@@ -28,9 +29,16 @@ import { repoRoot, SITE_FOOT_LINKS, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV_LIN
  * Operator slots (LEGAL_* in .env): a slot that is not set renders a
  * visible "will be published before launch" notice in its place, and the
  * page opens with a short pre-launch note naming every unset slot. Nothing is ever invented.
+ *
+ * The page's own words, and the sentences the slots fill in, are
+ * src/i18n/site/legal.json (the shell's, site.json). The legal text in
+ * content/legal/ is V's, in English, and is not a string.
  */
 
 export type LegalPage = 'privacy' | 'terms';
+
+/** The features (src/i18n/site/) the legal pages read. */
+export const LEGAL_FEATURES = ['site', 'legal'] as const;
 
 export interface LegalDoc {
   title: string;
@@ -106,8 +114,9 @@ export function applyConditionals(markdown: string, flags: LegalFlags): string {
 /** The visible stand-in for an operator detail that is not set yet. A
  *  notice that stands inside a sentence takes `end = ''`, because the
  *  sentence brings its own full stop. */
-export function pendingNotice(what: string, end = '.'): string {
-  return `<span class="legal-pending" data-legal-pending>${esc(what)} will be published here before Beuk opens to the public${end}</span>`;
+export function pendingNotice(what: string, end = '.', lang = 'en'): string {
+  const line = end === '.' ? tText(lang, 'legal.pendingSentence', { what }, esc) : tText(lang, 'legal.pendingInline', { what }, esc) + end;
+  return `<span class="legal-pending" data-legal-pending>${line}</span>`;
 }
 
 interface Slot {
@@ -115,36 +124,34 @@ interface Slot {
   value: string | null;
 }
 
-export function operatorSlots(config: Config): Record<'operator' | 'contact' | 'address' | 'jurisdiction' | 'hosting', Slot> {
+export function operatorSlots(config: Config, lang = 'en'): Record<'operator' | 'contact' | 'address' | 'jurisdiction' | 'hosting', Slot> {
   return {
-    operator: { label: "The operator's name", value: config.legal.operatorName },
-    contact: { label: 'The contact address for privacy and legal questions', value: legalContactEmail(config) },
-    address: { label: 'A postal address', value: config.legal.postalAddress },
-    jurisdiction: { label: 'The governing law', value: config.legal.jurisdiction },
-    hosting: { label: 'Where the server is located', value: config.legal.hostingLocation },
+    operator: { label: t(lang, 'legal.slot.operator'), value: config.legal.operatorName },
+    contact: { label: t(lang, 'legal.slot.contact'), value: legalContactEmail(config) },
+    address: { label: t(lang, 'legal.slot.address'), value: config.legal.postalAddress },
+    jurisdiction: { label: t(lang, 'legal.slot.jurisdiction'), value: config.legal.jurisdiction },
+    hosting: { label: t(lang, 'legal.slot.hosting'), value: config.legal.hostingLocation },
   };
 }
 
 
-function whoRuns(config: Config): string {
-  const s = operatorSlots(config);
+function whoRuns(config: Config, lang: string): string {
+  const s = operatorSlots(config, lang);
   // Unset details are left out, not announced as pending.
-  const name = s.operator.value
-    ? `<p>Beuk is run by <strong>${esc(s.operator.value)}</strong>, who decides how the data described here is used (the "operator", or data controller).</p>`
-    : '';
-  const address = s.address.value ? `<p class="legal-address">Postal address: ${esc(s.address.value)}</p>` : '';
+  const name = s.operator.value ? `<p>${t(lang, 'legal.whoRunsHtml', { name: esc(s.operator.value) })}</p>` : '';
+  const address = s.address.value ? `<p class="legal-address">${tText(lang, 'legal.postalAddress', { address: s.address.value }, esc)}</p>` : '';
   return name || address ? `<div class="legal-who">${name}${address}</div>` : '';
 }
 
-function contactHtml(config: Config): string {
+function contactHtml(config: Config, lang: string): string {
   const email = legalContactEmail(config);
-  if (!email) return pendingNotice(operatorSlots(config).contact.label, '');
+  if (!email) return pendingNotice(operatorSlots(config, lang).contact.label, '', lang);
   return `<a href="mailto:${esc(email)}">${esc(email)}</a>`;
 }
 
-function jurisdictionHtml(config: Config): string {
+function jurisdictionHtml(config: Config, lang: string): string {
   const j = config.legal.jurisdiction;
-  return j ? `These terms are governed by the law of ${esc(j)}, without taking away any protection the law where you live gives you as a consumer.` : '';
+  return j ? tText(lang, 'legal.jurisdiction', { place: j }, esc) : '';
 }
 
 function slugify(text: string): string {
@@ -163,19 +170,19 @@ function humanDate(iso: string): string {
 }
 
 /** The page body (inside the site's shell, legalSitePage below). */
-export function renderLegalBody(page: LegalPage, doc: LegalDoc, config: Config): string {
+export function renderLegalBody(page: LegalPage, doc: LegalDoc, config: Config, lang = 'en'): string {
   const flags = legalFlags(config);
   let html = renderMarkdown(applyConditionals(doc.body, flags));
   // Anchors for every section heading (/privacy#your-rights-…).
   html = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner: string) => `<h2 id="${slugify(inner)}">${inner}</h2>`);
   // Block slots sit alone in their paragraph.
   html = html
-    .replace(/<p>\{\{whoruns\}\}<\/p>/g, () => whoRuns(config))
-    .replace(/<p>\{\{jurisdiction\}\}<\/p>/g, () => (config.legal.jurisdiction ? `<p>${jurisdictionHtml(config)}</p>` : ''));
+    .replace(/<p>\{\{whoruns\}\}<\/p>/g, () => whoRuns(config, lang))
+    .replace(/<p>\{\{jurisdiction\}\}<\/p>/g, () => (config.legal.jurisdiction ? `<p>${jurisdictionHtml(config, lang)}</p>` : ''));
   const o = config.offsite;
   const inline: Record<string, string> = {
-    contact: contactHtml(config),
-    hosting: config.legal.hostingLocation ? ` The server is located in ${esc(config.legal.hostingLocation)}.` : '',
+    contact: contactHtml(config, lang),
+    hosting: config.legal.hostingLocation ? ` ${tText(lang, 'legal.hosting', { place: config.legal.hostingLocation }, esc)}` : '',
     sessiondays: esc(String(config.sessionTtlDays)),
     backuphours: esc(String(config.backupIntervalHours)),
     keepdaily: esc(String(o.keepDaily)),
@@ -187,14 +194,11 @@ export function renderLegalBody(page: LegalPage, doc: LegalDoc, config: Config):
   // No "in progress" box: an unset operator detail is simply not shown.
   const notice = '';
   const date = config.legal.effectiveDate
-    ? `<p class="legal-date">In effect from ${esc(humanDate(config.legal.effectiveDate))}.</p>`
+    ? `<p class="legal-date">${tText(lang, 'legal.inEffect', { date: humanDate(config.legal.effectiveDate) }, esc)}</p>`
     : doc.updated
-      ? `<p class="legal-date">Last changed ${esc(humanDate(doc.updated))}.</p>`
+      ? `<p class="legal-date">${tText(lang, 'legal.lastChanged', { date: humanDate(doc.updated) }, esc)}</p>`
       : '';
-  const other =
-    page === 'privacy'
-      ? '<p class="legal-other">See also: <a href="/terms">the terms</a>.</p>'
-      : '<p class="legal-other">See also: <a href="/privacy">how Beuk handles your data</a>.</p>';
+  const other = `<p class="legal-other">${t(lang, page === 'privacy' ? 'legal.seeTermsHtml' : 'legal.seePrivacyHtml')}</p>`;
   // The h1 comes first; the date and the notice sit right under it.
   const h1End = html.indexOf('</h1>');
   const head = h1End === -1 ? '' : html.slice(0, h1End + 5);
@@ -214,11 +218,7 @@ export async function readLegalDoc(page: LegalPage): Promise<LegalDoc> {
   return parseLegalSource(source);
 }
 
-/** One sentence each for search results and link previews, in the pages' own opening words (content/legal/). */
-const LEGAL_DESCRIPTIONS: Record<LegalPage, string> = {
-  privacy: 'What Beuk keeps, where it keeps it, who else sees any of it, and what you can do about it.',
-  terms: 'The ground rules for using Beuk at beuk.studio.',
-};
+/** One sentence each for search results and link previews, in the pages' own opening words (content/legal/): legal.description.*. */
 
 /** The site's top-bar classes for SITE_NAV_LINKS, as client/site/*.html
  *  and src/school/render.ts write them: Help and Sign in drop out on a
@@ -240,14 +240,15 @@ function navClass(href: string): string {
  * renderLegalBody's, word for word. No script, no inline style: the page
  * passes the Caddyfile's policy with room to spare.
  */
-function legalSitePage(config: Config, page: LegalPage, title: string, article: string): string {
+export function legalSitePage(config: Config, page: LegalPage, title: string, article: string, lang = 'en'): string {
   const canonical = `${config.appBaseUrl}/${page}`;
-  const description = LEGAL_DESCRIPTIONS[page];
+  const description = t(lang, `legal.description.${page}`);
   const pageTitle = `${title} — Beuk`;
-  const nav = SITE_NAV_LINKS.map(([href, text]) => `<a class="${navClass(href)}" href="${href}">${esc(text)}</a>`).join('\n          ');
-  const foot = SITE_FOOT_LINKS.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join('\n            ');
+  const nav = SITE_NAV.map(([href, key]) => `<a class="${navClass(href)}" href="${href}">${esc(t(lang, key))}</a>`).join('\n          ');
+  const foot = SITE_FOOT.map(([href, key]) => `<a href="${href}">${esc(t(lang, key))}</a>`).join('\n            ');
+  const home = escAttr(t(lang, 'site.shell.homeAria'));
   return `<!doctype html>
-<html lang="en">
+<html ${htmlLangAttrs(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -271,15 +272,15 @@ function legalSitePage(config: Config, page: LegalPage, title: string, article: 
     <link rel="stylesheet" href="/site/legal.css" />
   </head>
   <body class="legal-page">
-    <a class="skip" href="#top">Skip to the text</a>
+    <a class="skip" href="#top">${escText(t(lang, 'legal.skip'))}</a>
     <header class="topbar">
       <div class="topbar-in">
-        <a class="lockup" href="${SITE_HOME_HREF}" aria-label="Beuk — home">
+        <a class="lockup" href="${SITE_HOME_HREF}" aria-label="${home}">
           ${MARK}
           <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
-          <span class="tagline">your EPUB &amp; print studio</span>
+          <span class="tagline">${escText(t(lang, 'site.shell.tagline'))}</span>
         </a>
-        <nav aria-label="Site">
+        <nav aria-label="${escAttr(t(lang, 'site.navAria'))}">
           ${nav}
         </nav>
       </div>
@@ -295,17 +296,17 @@ ${article}
       <div class="wrap">
         <div class="foot-in">
           <div class="fl">
-            <a class="lockup" href="${SITE_HOME_HREF}" aria-label="Beuk — home">
-              ${MARK.replace('width="26" height="31"', 'width="24" height="28"')}
+            <a class="lockup" href="${SITE_HOME_HREF}" aria-label="${home}">
+              ${MARK.replace('width="24" height="31"', 'width="21" height="28"')}
               <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>
             </a>
-            <p>Beuk is a writing and typesetting studio: bring a manuscript in, and send a finished book out as an ebook and in print.</p>
+            <p>${escText(t(lang, 'site.shell.footBlurb'))}</p>
           </div>
-          <nav aria-label="Footer">
+          <nav aria-label="${escAttr(t(lang, 'site.footAria'))}">
             ${foot}
           </nav>
         </div>
-        <p class="footline">beuk.studio — your EPUB &amp; print studio.</p>
+        <p class="footline">${escText(t(lang, 'legal.footline'))}</p>
       </div>
     </footer>
   </body>
@@ -313,7 +314,7 @@ ${article}
 `;
 }
 
-export async function renderLegalPage(page: LegalPage, config: Config): Promise<string> {
+export async function renderLegalPage(page: LegalPage, config: Config, lang = 'en'): Promise<string> {
   const doc = await readLegalDoc(page);
-  return legalSitePage(config, page, doc.title, renderLegalBody(page, doc, config));
+  return legalSitePage(config, page, doc.title, renderLegalBody(page, doc, config, lang), lang);
 }

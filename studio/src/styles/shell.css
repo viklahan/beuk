@@ -77,9 +77,8 @@ input, select, textarea { font-family: inherit; color: var(--ink); }
 
 /* ---------- Brand lockup ---------- */
 .brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
-.brand .brand-mark { width: 26px; height: 31px; display: block; color: var(--ink); flex: 0 0 auto; }
+.brand .brand-mark { width: 24px; height: 31px; display: block; color: var(--ink); flex: 0 0 auto; }
 .brand-mark .bm-band { fill: var(--gold); }
-.brand-mark .bm-eye { fill: var(--panel); }
 .brand-txt { line-height: 1.05; }
 .brand-name { font-family: "EB Garamond", Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: .01em; }
 .brand-sub { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-block-start: 1px; }
@@ -189,6 +188,12 @@ body.zen .pane-fold { display: none; }
 
 /* ---------- Centre: the tab row and the writing page ---------- */
 .center-tabs { display: flex; gap: 4px; padding: 12px 18px 0; flex: 0 0 auto; }
+/* Four tabs (the Workshop's is the fourth) are wider than a phone's, or a narrow window's, centre pane: the row scrolls
+   on its own, so every tab can be reached, and the pane never scrolls sideways under it. The row reaches 1px over the
+   page's top border (padding + negative margin) so the open tab still runs into the page. No position/z-index here: a
+   z-index layer switched Chromium's text antialiasing across the top bar (every glyph differed from main's, e2e
+   screenshots #topbar 1.3-2.4%, wave5a #localPill 7.7%), and the open tab joins the page pixel-identically without it. */
+.center-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-block-end: 1px; margin-block-end: -1px; }
 .ctab {
   border: 1px solid transparent; border-block-end: none; background: transparent; color: var(--muted);
   padding: 9px 16px; font-size: 13px; font-weight: 600; border-start-start-radius: 9px; border-start-end-radius: 9px;
