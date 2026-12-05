@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-05 — Blog: every source shown the same way, and the sixteenth article
+
+- **Sources, one way in every article:** the title links to the work, the next line gives the publisher and the site the link goes to, and the writer's note follows. Addresses are no longer printed out (some articles showed full `https://` addresses).
+- **New article:** "Selling direct or through Amazon" (18 November), with its pictures.
+- **Pictures:** six in "EPUB: don't miss the happy hour"; two more in the AI article, where V chose the sections; and the AI article's three-glasses lead picture is back. A few pictures moved so that each article's pictures are spread evenly through it.
+- The two corrections ($3.45, EPUBCheck 5.4.0) are now made by the importer itself, so re-importing an article can no longer undo them.
+
 ## 2026-12-04 — Pictures in nine more blog articles
 
 - **New pictures inside nine articles:** cost to self-publish, traditional vs indie, too late after 45, beta readers, the pre-launch checklist, free vs paid tools, EPUB/PDF/MOBI, Word copy-paste and the ARC team. That is 46 pictures, four to six in each.

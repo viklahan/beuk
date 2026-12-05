@@ -129,6 +129,9 @@
 .post .sources li:target{background:var(--bg2);outline:1px solid var(--line);border-radius:6px}
 .post .sources a{color:var(--accent2);overflow-wrap:anywhere}
 .post .src-title{font-weight:700;color:var(--ink)}
+/* every source the same way (2026-12-05): the title is the link, underlined in the link colour; no address is printed */
+.post .src-title a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent2);text-underline-offset:3px}
+.post .src-title a:hover{color:var(--accent2)}
 .post .src-pub{font-style:italic}
 
 .post-more{max-width:780px;margin:22px auto 0;display:flex;justify-content:space-between;gap:16px}

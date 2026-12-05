@@ -17,23 +17,23 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
 }
 
 // Two articles on one day go in the order of their addresses. Since V's 2026-12-04 dating ("just follow
-// the folder names") there is one a day, 17 November to 2 December; 18 November's (selling direct vs
-// Amazon) waits for its picture.
+// the folder names") there is one a day, 17 November to 2 December (18 November's, selling direct vs
+// Amazon, came with its picture on 2026-12-05).
 const SLUGS_NEWEST_FIRST = [
   'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
   'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist', 'what-beta-readers-look-for',
   'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'open-source-publishing-tools',
-  'designed-digital-books', 'manga-comics-digital-layout', 'free-fonts-ebooks',
+  'designed-digital-books', 'manga-comics-digital-layout', 'selling-direct-vs-amazon', 'free-fonts-ebooks',
 ];
 
-test('blog content: the fifteen articles, newest first, whole', () => {
+test('blog content: the sixteen articles, newest first, whole', () => {
   const blog = loadBlogContent('en');
   assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
   assert.deepEqual(checkBlogContent(blog), []);
   // Served on their folders' dates (V, 2026-12-04), one a day, newest 2 December.
   assert.deepEqual(blog.posts.map((p) => p.date), [
     '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
-    '2026-11-24', '2026-11-23', '2026-11-22', '2026-11-21', '2026-11-20', '2026-11-19', '2026-11-17',
+    '2026-11-24', '2026-11-23', '2026-11-22', '2026-11-21', '2026-11-20', '2026-11-19', '2026-11-18', '2026-11-17',
   ]);
   const first = blog.bySlug.get('pre-launch-checklist')!;
   assert.equal(first.title, 'Before you press Publish: the pre-launch book checklist');
@@ -79,7 +79,8 @@ test('blog content: the fifteen articles, newest first, whole', () => {
     'what-beta-readers-look-for': 'Beukbinders Guild, first class.', 'cost-to-self-publish': 'Beukbinders Guild, first class.',
     'pre-launch-checklist': 'Bound and checked at Beuk Studio Press.', 'traditional-vs-indie': 'Beukbinders Guild, first class.',
     'open-source-publishing-tools': 'Bound and checked at Beuk Studio Press.', 'designed-digital-books': 'Bound and checked at Beuk Studio Press.',
-    'manga-comics-digital-layout': 'Bound and checked at Beuk Studio Press.', 'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.',
+    'manga-comics-digital-layout': 'Bound and checked at Beuk Studio Press.', 'selling-direct-vs-amazon': 'Bound and checked at Beuk Studio Press.',
+    'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.',
   });
   // The posts of 17-21 November (2026-12-04): a table's group rows, numbered lists that carry their
   // count across headings, and sources written as a linked title, a publisher line and a note.
@@ -101,7 +102,44 @@ test('blog: an article that quotes a price says prices are as of the time of wri
     assert.ok(!quotesPrices(no), no);
   const blog = loadBlogContent('en');
   const noted = blog.posts.filter((p) => quotesPrices(p.body.slice(0, p.body.indexOf('<section class="sources">')))).map((p) => p.slug);
-  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'designed-digital-books']);
+  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'designed-digital-books', 'selling-direct-vs-amazon']);
+});
+
+test('blog: every source in every article is set out one way, and no address is printed (V, 2026-12-05)', () => {
+  const blog = loadBlogContent('en');
+  const HOST = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+  const host = (href: string) => new URL(href).hostname.replace(/^www\./, '');
+  const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+  let n = 0;
+  for (const p of blog.posts) {
+    const sources = p.body.slice(p.body.indexOf('<section class="sources">'));
+    for (const [, id, li] of sources.matchAll(/<li id="(s\d+)">(.*?)<\/li>/gs)) {
+      n++;
+      const where = `${p.slug} ${id}`;
+      // its title; a line with its publisher and the site; a line with the writer's note
+      const m = li.match(/^<span class="src-title">(.*?)<\/span>(?:<br \/><span class="src-pub">(.*?)<\/span>)?(?:<br \/><span class="src-note">(.*)<\/span>)?$/s);
+      assert.ok(m, `${where}: title, publisher, note: ${li.slice(0, 120)}`);
+      // no address printed as a link's words: a link that names its own site names the site, nothing more
+      for (const [, href, words] of li.matchAll(/<a href="(https?:\/\/[^"]+)">(.*?)<\/a>/gs)) {
+        const w = plain(words);
+        assert.ok(!/^https?:\/\//.test(w), `${where}: an address printed: ${w}`);
+        if (w.toLowerCase().replace(/^www\./, '').startsWith(host(href))) assert.equal(w.replace(/^www\./, ''), host(href), `${where}: an address printed: ${w}`);
+      }
+      // a linked title says where the link goes: the publisher line ends in a site's name
+      const titleLink = m![1].match(/<a href="(https?:\/\/[^"]+)">/);
+      if (titleLink) {
+        assert.ok(m![2], `${where}: a linked title with no publisher line`);
+        assert.match(plain(m![2]).split(' · ').pop()!, HOST, `${where}: the publisher line does not end in the site's name`);
+      }
+    }
+  }
+  assert.ok(n > 300, `${n} sources`);
+  // The importer's corrections (tools/blog/corrections.json) hold through every re-import.
+  const hh = blog.bySlug.get('epub-happy-hour')!.body;
+  assert.ok(hh.includes('version 5.4.0 dated 15 September 2026') && hh.includes('EPUBCheck (5.4.0 as of December 2026)') && !hh.includes('5.3.0'));
+  assert.match(hh, /<a href="https:\/\/github\.com\/w3c\/epubcheck\/releases\/tag\/v5\.4\.0">EPUBCheck v5\.4\.0<\/a>/);
+  const cost = blog.bySlug.get('cost-to-self-publish')!.body;
+  assert.ok(cost.includes('a $4.99 ebook earns about $3.45.') && !cost.includes('$3.40'));
 });
 
 test('blog: a picture replaced under its old name gets a new address (?v= is its bytes\' hash)', () => {
@@ -132,13 +170,15 @@ test('blog: a picture replaced under its old name gets a new address (?v= is its
 
 test('blog: pictures inside an article stand after the first paragraph of the sections pictures.txt names (V, 2026-12-03)', () => {
   const blog = loadBlogContent('en');
-  // The section each picture follows, as each article's pictures.txt names it (2026-12-04: every article
-  // but the held selling-direct one and epub-happy-hour, which has no inline pictures).
+  // The section each picture follows, as each article's pictures.txt names it (2026-12-05: every article;
+  // V placed the AI article's, the rest are spread through each article at about even intervals).
   const PLACED: Record<string, Array<[string, number, number, string]>> = {
     'best-llm-skills-writing': [
       ['pic-1.jpg', 1600, 873, 'Why “best” keeps moving'],
-      ['pic-2.jpg', 1600, 873, 'Skills: write your house rules down once'],
-      ['pic-3.jpg', 1600, 873, 'What the stores and the law say'],
+      ['pic-2.jpg', 1600, 1067, 'Skills: write your house rules down once'],
+      ['pic-3.jpg', 1600, 1067, 'Check what happens to your manuscript'],
+      ['pic-4.jpg', 1600, 873, 'What the stores and the law say'],
+      ['pic-5.jpg', 1600, 873, 'The mistakes people actually make'],
     ],
     'free-vs-paid-tools': [
       ['pic-1.jpg', 1600, 900, 'What the files have to pass'],
@@ -166,9 +206,9 @@ test('blog: pictures inside an article stand after the first paragraph of the se
     'too-late-after-45': [
       ['pic-1.jpg', 1600, 900, 'The late starters, with their real dates'],
       ['pic-2.jpg', 1600, 900, 'What researchers say about age and creative work'],
-      ['pic-3.jpg', 1600, 900, 'The danger that is aimed at you'],
-      ['pic-4.jpg', 1600, 900, 'What the first year can look like'],
-      ['pic-5.jpg', 1600, 1067, 'Starting this week'],
+      ['pic-3.jpg', 1600, 1067, 'What is actually different when you start later'],
+      ['pic-4.jpg', 1600, 900, 'The danger that is aimed at you'],
+      ['pic-5.jpg', 1600, 900, 'What the first year can look like'],
     ],
     'what-beta-readers-look-for': [
       ['pic-1.jpg', 1600, 900, 'Why “I liked it” is the default'],
@@ -195,9 +235,24 @@ test('blog: pictures inside an article stand after the first paragraph of the se
     'word-copy-paste': [
       ['pic-1.jpg', 1600, 1067, "What Word remembers that you can't see"],
       ['pic-2.jpg', 1600, 900, 'A test: one messy novel, one clean one'],
-      ['pic-3.jpg', 1600, 900, 'The mistakes that cause it'],
-      ['pic-4.jpg', 1600, 900, 'How to start with a clean file'],
-      ['pic-5.jpg', 1600, 900, 'Before you upload'],
+      ['pic-3.jpg', 1600, 900, 'What the stores actually ask for'],
+      ['pic-4.jpg', 1600, 900, 'The mistakes that cause it'],
+      ['pic-5.jpg', 1600, 900, 'How to start with a clean file'],
+    ],
+    'epub-happy-hour': [
+      ['pic-1.jpg', 1600, 1067, 'The cheapest hour in publishing'],
+      ['pic-2.jpg', 1600, 1067, 'What the stores check before they say yes'],
+      ['pic-3.jpg', 1600, 1067, 'Pre-orders have a printed closing time'],
+      ['pic-4.jpg', 1600, 1067, 'What a fix costs after launch'],
+      ['pic-5.jpg', 1600, 1067, 'Tolstoy and the find-and-replace'],
+      ['pic-6.jpg', 1600, 1067, 'A reason that has nothing to do with shops'],
+    ],
+    'selling-direct-vs-amazon': [
+      ['pic-1.jpg', 1600, 1067, 'What Amazon pays on an e-book'],
+      ['pic-2.jpg', 1600, 1067, 'What a direct sale costs'],
+      ['pic-3.jpg', 1600, 1067, 'Exclusivity: the KDP Select question'],
+      ['pic-4.jpg', 1600, 900, 'What you own when you sell direct'],
+      ['pic-5.jpg', 1600, 1067, 'Choosing your split'],
     ],
     'arc-team': [
       ['pic-1.jpg', 1600, 1600, 'Why the first handful of reviews matters'],
@@ -224,7 +279,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
     'designed-digital-books': [['pic-1.jpg', 1600, 873, 'Reflowable books that get the small things right']],
     'open-source-publishing-tools': [
       ['pic-1.jpg', 1600, 873, 'What the licence actually promises you'],
-      ['pic-2.jpg', 1600, 1600, 'Writing and converting: Pandoc, LibreOffice, Quarto'],
+      ['pic-2.jpg', 1600, 1600, 'Building and repairing the ebook: Sigil and calibre'],
       ['pic-3.jpg', 1600, 873, 'Print interiors and covers'],
       ['pic-4.jpg', 1565, 1600, 'Your open-source toolkit, step by step'],
     ],
@@ -233,7 +288,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   // list has a label over it (p.label), which is not a paragraph: the picture follows the list, never
   // standing between a label and its list.
   const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right',
-    'Your open-source toolkit, step by step', 'Starting this week', 'The checklist', 'Before you choose a tool', 'Before you upload']);
+    'Your open-source toolkit, step by step', 'The checklist', 'Before you choose a tool']);
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
     assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), `${slug}: each has its own version`);
@@ -360,7 +415,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     for (const x of llm.pictures) {
       const small = `/blog/best-llm-skills-writing/${x.file.replace('.jpg', '-640.jpg')}?v=${x.version}`;
       const big = `/blog/best-llm-skills-writing/${x.file}?v=${x.version}`;
-      assert.ok(llmHtml.includes(`<figure class="pic"><img src="${small}" srcset="${small} 640w, ${big} 1600w" sizes="(max-width: 780px) calc(100vw - 78px), 660px" width="1600" height="873" alt="" loading="lazy" decoding="async" /></figure>`), x.file);
+      assert.ok(llmHtml.includes(`<figure class="pic"><img src="${small}" srcset="${small} 640w, ${big} 1600w" sizes="(max-width: 780px) calc(100vw - 78px), 660px" width="1600" height="${x.height}" alt="" loading="lazy" decoding="async" /></figure>`), x.file);
       for (const u of [small, big]) {
         const r = await fetch(`${s.base}${u}`);
         assert.equal(r.status, 200, u);
@@ -377,7 +432,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.equal((mangaHtml.match(/<figure class="pic tall">/g) ?? []).length, 1, 'only the strip is tall');
     assert.ok(llmHtml.indexOf('class="pic"') > llmHtml.indexOf('<div class="post-body">'), 'inside the article');
     assert.ok(llmHtml.lastIndexOf('class="pic"') < llmHtml.indexOf('<section class="sources">'), 'before its sources');
-    for (const bad of ['/blog/best-llm-skills-writing/pic-4.jpg', '/blog/epub-happy-hour/pic-1.jpg', '/blog/best-llm-skills-writing/pictures.txt']) {
+    for (const bad of ['/blog/best-llm-skills-writing/pic-6.jpg', '/blog/best-llm-skills-writing/pic-1.webp', '/blog/best-llm-skills-writing/pictures.txt']) {
       assert.equal((await fetch(`${s.base}${bad}`)).status, 404, bad);
     }
     for (const bad of ['/blog/arc-team/post.html', '/blog/arc-team/..%2F..%2Fpackage.json', '/blog/arc-team/other.jpg', '/blog/no-such-post/thumb.jpg']) {
