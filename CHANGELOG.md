@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-04 — Pictures in nine more blog articles
+
+- **New pictures inside nine articles:** cost to self-publish, traditional vs indie, too late after 45, beta readers, the pre-launch checklist, free vs paid tools, EPUB/PDF/MOBI, Word copy-paste and the ARC team. That is 46 pictures, four to six in each.
+- **New lead pictures** for the pre-launch checklist, free vs paid tools, Word copy-paste and the AI article (four glasses).
+- A picture no longer lands between a checklist's label and its list.
+
 ## 2026-12-04 — More pictures in four blog articles
 
 - **New pictures inside four articles:** six in "25 free fonts for professional eBooks" (one replaces an earlier one), two more in the manga article, the first in "20 beautifully designed digital books to study", and four in "Open-source publishing tools worth trusting with your book".
