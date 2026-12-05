@@ -60,5 +60,171 @@
       "to": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>\n            <li id=\"source-18\"><a class=\"src-title\" href=\"https://kdp.amazon.com/en_US/help/topic/G200634390\">What file formats are supported for eBook manuscripts?</a> <span class=\"pub\">Amazon KDP Help, kdp.amazon.com</span><br />The suggested formats, and Adobe PDF among the additional accepted formats. <a class=\"back\" href=\"#cite-18-1\" aria-label=\"Back to citation 18\">↩</a></li>",
       "why": "Source 18, for mistake 11's new first sentence."
     }
+  ],
+  "reader-friendly-margins-line-lengths": [
+    {
+      "from": ", not a laboratory result, and the range has since been quoted as though an experiment settled it.",
+      "to": ", not a laboratory result.",
+      "why": "Claim 4, NOT IN SOURCE. Source 7 (read directly 5 Dec 2026) supports 'widely regarded as'; no source read says the range has been quoted as experimental."
+    },
+    {
+      "from": "The further the eye has to travel, the more likely it is to land on the wrong line. Short lines fail in the opposite way: the eye makes the return jump so often that the rhythm breaks.",
+      "to": "The further the eye has to travel, the harder it is to track your progress down the page.<sup><a href=\"#source-8\" id=\"cite-8-3\">8</a></sup>",
+      "why": "Claims 8 and 9, NOT IN SOURCE (uncited). Butterick, Line length (source 8, read directly 5 Dec 2026): 'As line length increases, your eye has to travel farther from the end of one line to the beginning of the next, making it harder to track your progress vertically.' No source read says short lines break the rhythm, so that sentence comes out."
+    },
+    {
+      "from": "<a class=\"back\" href=\"#cite-8-2\">↩</a></li>",
+      "to": "<a class=\"back\" href=\"#cite-8-2\">↩</a> <a class=\"back\" href=\"#cite-8-3\">↩</a></li>",
+      "why": "Back-link for the new cite-8-3."
+    },
+    {
+      "from": "<p>The research bears this out. Dyson and Haselgrove",
+      "to": "<p>Dyson and Haselgrove",
+      "why": "Claim 10, NOT IN SOURCE. Both studies measured comprehension, reading rate and scrolling on screen, not where the eye lands; Dyson and Kipping found 100-character lines read faster than 25-character ones (abstract, journals.uc.edu, read 5 Dec 2026)."
+    },
+    {
+      "from": "<a class=\"title\" href=\"https://psycnet.apa.org/record/2001-06486-004\">The influence of reading speed and line length on the effectiveness of reading from screen</a> <span class=\"pub\">— Dyson and Haselgrove, International Journal of Human-Computer Studies 54(4), 2001</span>",
+      "to": "<a class=\"title\" href=\"https://www.sciencedirect.com/science/article/abs/pii/S1071581901904586\">The influence of reading speed and line length on the effectiveness of reading from screen</a> <span class=\"pub\">— Dyson and Haselgrove, International Journal of Human-Computer Studies 54(4), 585–612, 2001</span>",
+      "why": "Claim 11: the cited PsycNet record, opened in a browser 5 Dec 2026, shows the citation only, no abstract (curl got an Incapsula block; Wayback's only capture, 13 Aug 2024, is the empty loading shell). The publisher's page on ScienceDirect, opened in a browser 5 Dec 2026, carries the abstract: 'A medium line length (55 characters per line) appears to support effective reading at normal and fast speeds. This produced the highest level of comprehension and was also read faster than short lines.'"
+    },
+    {
+      "from": "the fastest layout is not the clearest one.",
+      "to": "the fastest layout is not the one readers rate easiest.",
+      "why": "Claim 13, DRIFT. Dyson and Kipping's abstract: comprehension 'remained constant' across line lengths, and 'People's judgments of the ease of reading different line lengths did not correlate with their performance.' 'Clearest' says more than that."
+    },
+    {
+      "from": "Bringhurst&rsquo;s rule is plain.",
+      "to": "The rule is plain.",
+      "why": "Claim 14, NOT IN SOURCE (attribution). Wikipedia, Line length (source 13, read directly 5 Dec 2026), states 'Generally, if the measure is wide, the leading of a text should be increased—if the measure is short, it can safely be decreased.' without naming Bringhurst; the footnotes after it are Rutter and Boulton, not Bringhurst. The fact-check's 'citing Bringhurst (1992), pp. 25–36' is not what the page shows."
+    },
+    {
+      "from": "Quotes Bringhurst's rule that if the measure is wide",
+      "to": "States that if the measure is wide",
+      "why": "Source 13's note, as above."
+    },
+    {
+      "from": "KDP&rsquo;s most common paperback trim size in the United States is 6 by 9 inches.",
+      "to": "KDP says the most common paperback trim size in the United States is 6 by 9 inches.",
+      "why": "Claim 22, DRIFT. Source 1 (read directly 5 Dec 2026): 'The most common trim size for paperbacks in the U.S. is 6 x 9 inches', a statement about paperbacks in the US, not about KDP's own titles."
+    },
+    {
+      "from": "IngramSpark also advises an extra 0.125 inches along the gutter for perfect-bound and hardcover books of 400 pages or more.",
+      "to": "A July 2024 guest post on IngramSpark&rsquo;s blog advises an extra 0.125 inches along the gutter for perfect-bound and hardcover books, especially those of 400 pages or more.",
+      "why": "Claim 29, DRIFT (attribution and scope). Source 12 (read directly 5 Dec 2026) is by Michele DeFilippo (@1106design), dated 16 July 2024, not IngramSpark staff, and says: 'For perfect bound and hardcover books, especially those that are 400 pages or longer, an additional 0.125\" of space is advised along the gutter/bind side within the trim area.'"
+    },
+    {
+      "from": "<span class=\"pub\">— IngramSpark</span> — An extra 0.125 inches of space advised along the gutter for perfect-bound and hardcover books of 400 pages or more.",
+      "to": "<span class=\"pub\">— IngramSpark blog, Michele DeFilippo</span> — An extra 0.125 inches of space advised along the gutter for perfect-bound and hardcover books, especially those of 400 pages or more.",
+      "why": "Source 12's publisher line and note, as above."
+    },
+    {
+      "from": "The EPUB 3.4 specification says publications",
+      "to": "The EPUB 3.3 specification says publications",
+      "why": "Claim 31, DRIFT. EPUB 3.4 (Wayback capture 28 Nov 2026; w3.org refuses automated readers) is a Candidate Recommendation Draft of 25 November 2026 that says 'It is inappropriate to cite this document as other than a work in progress.' EPUB 3.3, the W3C Recommendation of 13 January 2026 (Wayback capture 26 Nov 2026), carries both sentences the article uses, word for word."
+    },
+    {
+      "from": "<a class=\"title\" href=\"https://www.w3.org/TR/epub-34/\">EPUB 3.4</a>",
+      "to": "<a class=\"title\" href=\"https://www.w3.org/TR/epub-33/\">EPUB 3.3</a>",
+      "why": "Source 5, as above."
+    },
+    {
+      "from": "<a class=\"title\" href=\"http://www.w3.org/WAI/GL/2016/WD-UNDERSTANDING-WCAG20-20160628/visual-audio-contrast-visual-presentation.html\">Understanding Success Criterion 1.4.8: Visual Presentation</a> <span class=\"pub\">— W3C, Understanding WCAG 2.0</span>",
+      "to": "<a class=\"title\" href=\"https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html\">Understanding Success Criterion 1.4.8: Visual Presentation</a> <span class=\"pub\">— W3C Web Accessibility Initiative</span>",
+      "why": "Source 6 links a 2016 Working Draft over http. The current Understanding page (Wayback capture 27 Nov 2026) carries the same criterion text and '(Level AAA)', and is the page the microtypography article cites."
+    },
+    {
+      "from": "IngramSpark counts running heads and page numbers inside the margin.",
+      "to": "IngramSpark counts page numbers and other non-bleeding text inside the margin.",
+      "why": "Claim 40, DRIFT. Source 2 (read directly 5 Dec 2026): 'This includes page numbers and non-bleeding text and art.' Running heads are not named."
+    }
+  ],
+  "microtypography-small-details-transform-reading": [
+    {
+      "from": "The guidelines describe the point past which reading starts to suffer.",
+      "to": "The guidelines describe the point past which some readers lose their place.",
+      "why": "Claim 3, DRIFT. Understanding 1.4.8 (Wayback capture 27 Nov 2026): 'People with some cognitive, language and learning disabilities and some low vision users cannot perceive the text and/or lose their reading place if the text is presented in a manner that is difficult for them to read.'"
+    },
+    {
+      "from": "and says margins elsewhere should be given in percentages rather than ems or points.",
+      "to": "and says left and right margins elsewhere should be given in percentages rather than ems or points.",
+      "why": "Claim 6, CONTRADICTED for top and bottom margins. KDP Text Guidelines (read directly 5 Dec 2026): 'When using left or right margin and padding CSS properties, specify the values in percentage (%) instead of em units.' and 'Top/bottom margins should be specified in ems'."
+    },
+    {
+      "from": "pale vertical channels that printers call rivers to run down the page.",
+      "to": "&ldquo;rivers of white&rdquo; to run down the page.",
+      "why": "Claim 15, DRIFT. Source 2: 'The uneven spacing between words in fully justified text can cause \"rivers of white\" space to run down the page'. It does not say what printers call them."
+    },
+    {
+      "from": "Apple&rsquo;s guidelines make the same demand: as of December 2026,",
+      "to": "Apple&rsquo;s guidelines ask for the language too: as of December 2026,",
+      "why": "Claim 21, DRIFT. Apple 1.3 (read directly 5 Dec 2026) asks for the language in the metadata; CSS Text asks authors to tag the content. Not the same demand."
+    },
+    {
+      "from": "Kerning adjusts the space between particular pairs of letters, so a capital A and a capital V sit closer together than a pair of straight stems.",
+      "to": "Kerning adjusts the space between particular pairs of letters. <a class=\"cite\" id=\"cite-13-5\" href=\"#source-13\"><sup>[13]</sup></a>",
+      "why": "Claim 22, NOT IN SOURCE for the A and V example (the sentence was uncited). MDN (source 13, read directly 5 Dec 2026): 'kerning (adjustments to the spacing between specific letterform pairings)'."
+    },
+    {
+      "from": "most often f and i, or f and l.",
+      "to": "commonly f and i, or f and l.",
+      "why": "Claim 23, DRIFT. MDN: 'Some of the most common are letters like 'fi', 'fl', or 'ffl''."
+    },
+    {
+      "from": "never fake small capitals by shrinking full capitals, which thins the strokes.",
+      "to": "never fake small capitals by shrinking full capitals.",
+      "why": "Claim 28, NOT IN SOURCE: the advice stands, the reason given for it is in no source read."
+    },
+    {
+      "from": "Two is the default, so a file that sets nothing is already protected.",
+      "to": "Two is the default, so in a reading system that follows the specification, a file that sets nothing is already protected.",
+      "why": "Claim 34, DRIFT. CSS Fragmentation gives 'Initial: 2'; no source read says which reading systems honour widows and orphans."
+    },
+    {
+      "from": "<a href=\"https://www.microsoft.com/typography/OTSPEC/featurelist.htm\" target=\"_blank\" rel=\"noopener\">Registered features (OpenType 1.9.1)</a> <span class=\"source-meta\">&middot; Microsoft Typography, microsoft.com</span>",
+      "to": "<a href=\"https://learn.microsoft.com/en-us/typography/opentype/spec/featurelist\" target=\"_blank\" rel=\"noopener\">Registered features (OpenType 1.9.1)</a> <span class=\"source-meta\">&middot; Microsoft Learn, learn.microsoft.com</span>",
+      "why": "Source 9: the link redirects to learn.microsoft.com, and the page names itself 'Registered features (OpenType 1.9.1) - Typography | Microsoft Learn' (read 5 Dec 2026)."
+    },
+    {
+      "from": "https://www.w3.org/TR/2017/CR-css-break-3-20170209/",
+      "to": "https://www.w3.org/TR/css-break-3/",
+      "why": "Source 11 links the dated 2017 Candidate Recommendation, which says it is 'inappropriate to cite this document as other than work in progress'. The latest published version (CR 4 December 2018, Wayback capture 3 Dec 2026) has the same 'Initial: 2' and definitions."
+    },
+    {
+      "from": "<span class=\"source-meta\">&middot; css.dev, css.dev</span>",
+      "to": "<span class=\"source-meta\">&middot; css.dev</span>",
+      "why": "Source 12's publisher and host are the same name; the importer forbids 'site · site'."
+    }
+  ],
+  "passive-income-digital-publishing": [
+    {
+      "from": "a standardised count from the start of chapter one to the end of the book, with images counting towards it.",
+      "to": "a standardised count from where the book opens, which Amazon typically sets at chapter one, to the end of the book, with images counting towards it.",
+      "why": "Claim 18, DRIFT. KDP KENP page (read directly 5 Dec 2026): 'This starts at the Start Reading Location (SRL) and goes to the end of your book. Amazon typically sets the SRL at chapter 1.'"
+    },
+    {
+      "from": "KDP pays royalties about 60 days after the end of the month a sale was reported in.",
+      "to": "KDP pays royalties about 60 days after the end of the month, once you meet the monthly minimum sales threshold.",
+      "why": "Claim 34, DRIFT. KDP Timelines (read directly 5 Dec 2026): 'Approximately 60 days after the end of the month once you meet the monthly minimum sales threshold.'"
+    },
+    {
+      "from": "Going wide means selling the ebook everywhere except Amazon,",
+      "to": "Going wide means selling the ebook beyond Amazon,",
+      "why": "Claim 38, NOT IN SOURCE, and at odds with the article's own advice in the same section ('publish to Amazon direct through KDP'). No source read defines the term."
+    },
+    {
+      "from": "ISBNs are the one cost that surprises new publishers, because each format needs its own number.",
+      "to": "ISBNs are a separate cost, because each format needs its own number.",
+      "why": "Claim 44, NOT IN SOURCE: no source read says what surprises new publishers."
+    },
+    {
+      "from": "against 61% of traditionally published authors.",
+      "to": "against 61% of traditionally published authors at commercial presses.",
+      "why": "Claim 53, DRIFT (scope). Authors Guild report (read directly 5 Dec 2026): '84 percent of self-published authors reported publishing new books compared to 61 percent of traditionally published authors at commercial presses and 37 percent of traditionally published authors at academic and educational presses.'"
+    },
+    {
+      "from": ">2023 Author Income Survey Report</a>",
+      "to": ">U.S. Published Book Author 5-Year Income Study (2023)</a>",
+      "why": "Source 18's title as the PDF gives it on its first page."
+    }
   ]
 }

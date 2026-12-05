@@ -69,6 +69,22 @@ wrote and stops on any difference. Only markup changes:
     the headings' words, the ↩ (a.back, to #cite-<n>-<k>) dropped as src-back is. Their pages carry
     their own pictures as data (figure.art): page art, left behind like the stamp; the blog's pictures
     are the folder's tb* and inline* files;
+  - the three posts of 5 December's evening (V: "apply the fixes and import them") put the whole page in
+    the <article> (article.card, article.page, or article inside div.sheet): its header, h1, meta line,
+    standfirst, cover, stamp or seal, made line (p.closing, p.closing-note), the sources' heading and
+    list (h2.sources-title + ol.sources), watermark, hr.rule and footer are each taken as what they are,
+    and the rest is the article. Their breaks are div.break and div.section-break (the Beuk mark between
+    rules: an <hr>), a note's mark may be a.cite, and a source is a.title or a link, then span.pub or
+    span.source-meta, then the note, bare or as span.supports. A separator that opens a source's part
+    ("— KDP Help", "· The Elements…") goes, as the full stops between parts do. Their back-links may
+    point at #c<n><letter> (li#s<n>);
+PAGE PICTURES. Those three pages place their own pictures as files (figure.inline, or a bare figure):
+an <img> with alt text and, in two of them, a <figcaption> of the writer's words. V, 2026-12-05 ("keep
+captions + alt"): such a page's pictures ARE the blog's. Each stays where the page puts it, as
+<figure class="pic"> with the page's alt and its caption (word for word, in the check), numbered pic-1,
+pic-2, ... in reading order; the page's figure.cover is the lead picture, its alt and caption going to the
+front matter (thumbnailAlt, thumbnailCaption). A folder whose page places pictures takes no inline* files
+or pictures.txt, and a page cover with a tb* beside it stops the run: which is the lead is a decision.
 CORRECTIONS. corrections.json lists corrections to a writer's page (a figure, a release), each with what
 it rests on. They are made to the page before it is read, so the word check and every later re-import
 keep them; each must match the page exactly once, or the run stops, and the run says each one it made.
@@ -188,8 +204,15 @@ BLOCK_CLASSES = {
     ("tr", "grp"): "grp",
     # the 5 December posts: p.opening is the opening paragraph, ul.checklist the check list, sup.cite a note's mark
     ("p", "opening"): "lede", ("ul", "checklist"): "check", ("sup", "cite"): None,
+    # 5 December's evening: a.cite is a note's mark, as sup.cite is
+    ("a", "cite"): None,
 }
-SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note"}
+SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note",
+                "source-meta": "src-pub", "supports": "src-note"}
+# a section break: brk; orn, divider (an ornament); break, section-break (the Beuk mark between rules)
+BREAKS = {"brk", "orn", "divider", "break", "section-break"}
+# what opens a source's part and goes with it, as the full stops between parts do ("— KDP Help, Amazon")
+PART_LEAD = r"[\s.·—–]*"
 # ol start: a numbered list that carries on another's count across a heading (5., 9., 16.)
 KEEP_ATTRS = {"a": {"href"}, "th": {"scope", "colspan", "rowspan"}, "td": {"colspan", "rowspan"}, "ol": {"start"}}
 # data-label: a table cell's column name, repeated for the page's own narrow-screen layout (the words are the header's)
@@ -206,6 +229,7 @@ class Importer:
         self.slug, self.artifact_slugs = slug, artifact_slugs
         self.dropped = {}
         self.links_mapped = []
+        self.page_pictures = []  # (the picture's file as the page names it, its <img>), in reading order
 
     def note(self, what):
         self.dropped[what] = self.dropped.get(what, 0) + 1
@@ -239,10 +263,10 @@ class Importer:
             if cls - {"checklist"}:
                 raise ValueError(f"<section class=\"{' '.join(sorted(cls))}\"> in the article")
             return self.kids(node, in_sources, checklist="checklist" in cls)
-        if tag == "div" and cls & {"brk", "orn", "divider"}:  # a section break; orn, divider: an ornament
+        if tag == "div" and cls & BREAKS:  # a section break; orn, divider: an ornament; break: the Beuk mark
             if text(node).strip():
                 raise ValueError("a section break with words in it")
-            self.note(f"div.{sorted(cls & {'brk', 'orn', 'divider'})[0]} -> <hr>")
+            self.note(f"div.{sorted(cls & BREAKS)[0]} -> <hr>")
             return [Out("hr")]
         if tag == "figure" and "art" in cls and not in_sources:
             # the 5 December posts: the page's own pictures, set in it as data. They are page art, as the
@@ -254,6 +278,22 @@ class Importer:
             return []
         if tag == "figure" and cls == {"table-wrap"} and not in_sources:  # a table's wrapper: the blog's own
             return [Out("div", {"class": "tablewrap"}, self.kids(node, in_sources))]
+        if tag == "figure" and cls <= {"inline"} and not in_sources:
+            # a picture the page places itself, as a file (5 December's evening; V: "keep captions + alt"):
+            # the blog's own, where the page puts it, with the page's alt and its caption's words
+            kids = [k for k in node.children if isinstance(k, Node)]
+            if [k.tag for k in kids] not in (["img"], ["img", "figcaption"]) \
+                    or any(isinstance(k, str) and k.strip() for k in node.children):
+                raise ValueError(f"<figure{' class=' + repr(' '.join(sorted(cls))) if cls else ''}> that is not one picture and its caption")
+            img = kids[0]
+            if set(img.attrs) - {"src", "alt"} or not img.attrs.get("src"):
+                raise ValueError(f"a page picture <img> with {sorted(img.attrs)}, not a file and its alt text")
+            out = Out("img", {"src": "", "width": "", "height": "", "alt": one_line(img.attrs.get("alt") or "")})
+            self.page_pictures.append((img.attrs["src"], out))
+            figure = Out("figure", {"class": "pic"}, [out])
+            if len(kids) == 2:
+                figure.children.append(Out("figcaption", {}, self.kids(kids[1], in_sources)))
+            return [figure]
         if tag == "blockquote" and cls == {"pull"} and not in_sources:  # a pull quote: the blog's own aside.pull
             if set(node.attrs) - {"class"}:
                 raise ValueError("<blockquote class=\"pull\"> with more than its class")
@@ -268,7 +308,7 @@ class Importer:
             if cls - {"pull"} or set(node.attrs) - {"class"}:
                 raise ValueError(f"<p class=\"{' '.join(sorted(cls))}\"> with more than a pull quote's class")
             return [Out("aside", {"class": "pull"}, [Out("p", {}, self.kids(node, in_sources))])]
-        if tag == "a" and in_sources and cls in ({"src-t"}, {"src-title"}):  # a source's title, as a link to it
+        if tag == "a" and in_sources and cls in ({"src-t"}, {"src-title"}, {"title"}):  # a source's title, as a link to it
             if set(node.attrs) != {"class", "href"}:
                 raise ValueError(f"<a class=\"{next(iter(cls))}\"> with {sorted(set(node.attrs) - {'class'})}, not only a link")
             return [Out("span", {"class": "src-title"},
@@ -321,7 +361,7 @@ class Importer:
 # ---------------------------------------------------------------- writing it out
 
 BLOCK = {"p", "h2", "h3", "hr", "ul", "ol", "li", "blockquote", "aside", "div", "table", "caption",
-         "thead", "tbody", "tr", "section"}
+         "thead", "tbody", "tr", "section", "figure", "figcaption"}
 ROWS = {"ul", "ol", "table", "thead", "tbody", "section", "div", "aside", "blockquote"}
 
 
@@ -512,7 +552,7 @@ def one_source(kids, where):
                 out.append(p)
         return out
     note = in_note(note)
-    title, pub, note = trim(title, tail=r"[\s.]*"), trim(pub, tail=r"[\s.]*"), trim(note)
+    title, pub, note = trim(title, tail=r"[\s.]*"), trim(pub, lead=PART_LEAD, tail=r"[\s.]*"), trim(note, lead=PART_LEAD)
     if hrefs:
         if links_in(title):
             raise ValueError(f"{where}: a linked title with an address written out as well")
@@ -545,9 +585,9 @@ def one_source(kids, where):
 def check_source(where, before, after, dropped):
     """Every word of the source as written is in the source as served, in order, but for the address and
     the separators taken out and the site's name put in; full stops and commas at a word's end aside
-    (they stood between the parts)."""
+    (they stood between the parts), and the separators that opened a part (·, —, –: PART_LEAD)."""
     def norm(ws):
-        return [w for w in (re.sub(r"[.,;]+$", "", w) for w in ws) if w]
+        return [w for w in (re.sub(r"[.,;]+$", "", w) for w in ws) if w and w not in ("·", "—", "–")]
     def spaced(n, skip):  # a space at every element's edges, on both sides alike: the parts are regrouped
         if skip(n):
             return " "
@@ -581,12 +621,15 @@ def drop_back_links(folder, sources, imp):
     note, so the link is chrome. Each must be exactly that (↩, to #cite-<its source's id>) to go."""
     for li in [n for n in walk(sources) if n.tag == "li"]:
         for a in [c for c in li.children if isinstance(c, Node) and c.classes() & {"src-back", "back"}]:
-            # src-back goes to #cite-<the source's id>; the 5 December posts' a.back to #cite-<n>-<k>, the
-            # first mark that cites source-<n>
+            # src-back goes to #cite-<the source's id>; the 5 December posts' a.back to #cite-<n>-<k>, a mark
+            # that cites source-<n>; or, from li#s<n> (5 December's evening), to #c<n><letter>
             n = re.fullmatch(r"source-(\d+)", li.attrs.get("id", ""))
+            s = re.fullmatch(r"s(\d+)", li.attrs.get("id", ""))
             to = a.attrs.get("href", "")
             if "src-back" in a.classes():
                 ok = to == f"#cite-{li.attrs.get('id')}"
+            elif s:
+                ok = re.fullmatch(rf"#c{s.group(1)}[a-z]+", to) is not None
             else:
                 ok = bool(n) and re.fullmatch(rf"#cite-{n.group(1)}-\d+", to) is not None
             if a.tag != "a" or len(a.classes()) != 1 or text(a).strip() != "↩" or not ok:
@@ -641,8 +684,8 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     # "How this was made": its own <p class="made">, or, in posts without one, the stamp's only line.
     # Where a post has both, the stamp's line is its caption ("Bound and checked at Beuk Studio Press.");
     # the sheet posts caption their stamp in a figcaption. The caption is served under the blog's stamp
-    # (V, 2026-12-03).
-    own_made = find(root, lambda n: n.tag == "p" and n.classes() & {"made", "how-made"})
+    # (V, 2026-12-03). 5 December's evening writes it as p.closing or p.closing-note.
+    own_made = find(root, lambda n: n.tag == "p" and n.classes() & {"made", "how-made", "closing", "closing-note"})
     seal_line = find(root, lambda n: n.tag == "p" and n.parent is not None and "seal" in n.parent.classes())
     made = own_made or seal_line
     caption = (seal_line if own_made is not None else None) or \
@@ -650,6 +693,16 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     if caption is not None and any(isinstance(c, Node) for c in caption.children):
         raise ValueError(f"{folder.name}: the stamp's caption holds markup; the blog keeps it as plain text")
     sources = find(root, lambda n: "sources" in n.classes())
+    if sources is not None and sources.tag == "ol":
+        # 5 December's evening: the list is ol.sources, its heading the h2.sources-title just before it;
+        # the two are read as one section, as every other post writes them
+        sibs = [c for c in sources.parent.children if isinstance(c, Node)]
+        head = sibs[sibs.index(sources) - 1] if sibs.index(sources) > 0 else None
+        if head is None or head.tag not in ("h2", "h3") or "sources-title" not in head.classes():
+            raise ValueError(f"{folder.name}: a list of sources with no 'Sources' heading just before it")
+        wrapper = Node("section", [("class", "sources")], sources.parent)
+        wrapper.children = [head, sources]
+        sources = wrapper
     for what, n in (("h1", h1), ("standfirst", stand), ("meta line", meta), ("article", article),
                     ("'How this was made' line", made), ("sources", sources)):
         if n is None:
@@ -688,13 +741,35 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     # in the sheet posts <article> is the whole page and the article is its div.essay. The stamp is
     # chrome wherever it stands (the blog shows its own); its caption is the front matter's stampCaption.
     essay = find(article, lambda n: n.tag == "div" and "essay" in n.classes())
-    body_nodes = [c for c in (essay or article).children
-                  if not (isinstance(c, Node) and (c.classes() & {"seal", "sources", "stamp"}))]
+    # 5 December's evening keeps the whole page in <article>: its title block, cover, made line and sources'
+    # heading are what they are, and its header, footer, watermark and the rule over the made line are
+    # chrome. The page's own cover (a file, not data) is the lead picture, with its alt and caption.
+    cover = find(article, lambda n: n.tag == "figure" and n.classes() == {"cover"})
+    lead_src, lead_alt, lead_caption = None, "", None
+    if cover is not None:
+        kids = [k for k in cover.children if isinstance(k, Node)]
+        if [k.tag for k in kids] not in (["img"], ["img", "figcaption"]) or set(kids[0].attrs) - {"src", "alt"} \
+                or not kids[0].attrs.get("src"):
+            raise ValueError(f"{folder.name}: a cover that is not one picture and its caption")
+        lead_src, lead_alt = kids[0].attrs["src"], one_line(kids[0].attrs.get("alt") or "")
+        if len(kids) == 2:
+            if any(isinstance(c, Node) for c in kids[1].children):
+                raise ValueError(f"{folder.name}: the cover's caption holds markup; the blog keeps it as plain text")
+            lead_caption = kids[1]
+    taken = {id(n) for n in (h1, stand, meta, made, caption, cover) if n is not None}
+    taken |= {id(n) for n in sources.children if isinstance(n, Node)}  # h2.sources-title + ol.sources
+
+    def chrome(c):
+        cl = c.classes()
+        return id(c) in taken or c.tag in ("header", "footer") or bool(cl & {"seal", "sources", "stamp", "watermark"}) \
+            or (c.tag == "hr" and cl == {"rule"})
+    body_nodes = [c for c in (essay or article).children if not (isinstance(c, Node) and chrome(c))]
     for c in (essay or article).children:
         if isinstance(c, Node) and "stamp" in c.classes():
-            if c.tag != "figure" or [k.tag for k in c.children if isinstance(k, Node)] != ["img", "figcaption"]:
+            kinds = [k.tag for k in c.children if isinstance(k, Node)]
+            if not ((c.tag == "figure" and kinds == ["img", "figcaption"]) or (c.tag == "div" and kinds == ["img"])):
                 raise ValueError(f"{folder.name}: a stamp that is more than a picture and its caption")
-            imp.note("figure.stamp (its caption is served as stampCaption)")
+            imp.note("figure.stamp (its caption is served as stampCaption)" if c.tag == "figure" else "div.stamp (the page's stamp)")
     body = []
     for c in body_nodes:
         body.extend(imp.convert(c))
@@ -729,13 +804,25 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
         refs(n)
 
     # the inline pictures: placed now, so the word check below reads the article as it is written out;
-    # their sizes are filled in once the files are made
+    # their sizes are filled in once the files are made. A page that places its own pictures (PAGE
+    # PICTURES) has them where it put them already; the folder then holds no inline* or pictures.txt.
     places, renamed = inline_pictures(folder)
-    pictures = place_pictures(folder, body, places)
+    if imp.page_pictures:
+        if places:
+            raise ValueError(f"{folder.name}: the page places its own pictures and pictures.txt places more:"
+                             " which are the article's is a decision")
+        pictures = []
+        for k, (src, img) in enumerate(imp.page_pictures, 1):
+            img.attrs["src"] = f"pic-{k}.jpg"
+            pictures.append((f"pic-{k}", page_file(folder, src), page_place(body, img), img))
+    else:
+        pictures = place_pictures(folder, body, places)
+    no_closing_pictures(folder, body, pictures)
+    lead_caption_text = one_line(text(lead_caption)) if lead_caption is not None else ""
 
     # word for word: what was read against what is written
-    read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(sources, True)]))
-    wrote = words(" ".join([title, standfirst, meta_line(category, page_date, minutes),"".join(out_text(c) for c in body), made_text, caption_text, out_text(srcs)]))
+    read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(lead_caption) if lead_caption is not None else "", text(sources, True)]))
+    wrote = words(" ".join([title, standfirst, meta_line(category, page_date, minutes),"".join(out_text(c) for c in body), made_text, caption_text, lead_caption_text, out_text(srcs)]))
     if read != wrote:
         i = next((k for k, (a, b) in enumerate(zip(read, wrote)) if a != b), min(len(read), len(wrote)))
         raise ValueError(f"{folder.name}: the words differ at word {i}: read {read[max(0, i - 6):i + 6]}, wrote {wrote[max(0, i - 6):i + 6]}")
@@ -746,11 +833,18 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
         li.children = kids
 
     thumbs = [p for p in folder.iterdir() if p.is_file() and p.name.lower().startswith("tb")]
-    if len(thumbs) != 1:
+    if lead_src is not None:  # the page's own cover is the lead
+        if thumbs:
+            raise ValueError(f"{folder.name}: the page has its own cover and the folder {[p.name for p in thumbs]}:"
+                             " which is the lead picture is a decision")
+        lead = page_file(folder, lead_src)
+    elif len(thumbs) != 1:
         raise ValueError(f"{folder.name}: expected one tb* picture, found {[p.name for p in thumbs]}")
+    else:
+        lead = thumbs[0]
     dest = out_root / f"{date.isoformat()}-{slug}"
     dest.mkdir(parents=True, exist_ok=True)
-    w, h = write_pictures(thumbs[0], dest, "thumb")
+    w, h = write_pictures(lead, dest, "thumb")
     written = set()
     for stem, src, heading, img in pictures:
         pw, ph = write_pictures(src, dest, stem)
@@ -776,13 +870,15 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
         "thumbnail: thumb.jpg",
         f"thumbnailWidth: {w}",
         f"thumbnailHeight: {h}",
+        *([f"thumbnailAlt: {lead_alt}"] if lead_alt else []),
+        *([f"thumbnailCaption: {lead_caption_text}"] if lead_caption_text else []),
         f"importedFrom: {folder.name}/{pages[0].name}",
         "---",
     ])
     (dest / "post.html").write_text(front + "\n" + "\n".join(blocks) + "\n" + serialize(srcs) + "\n", encoding="utf-8", newline="\n")
     return {"slug": slug, "dest": dest.name, "redated": redated, "words": len(read), "sources": len(items), "links": imp.links_mapped,
             "corrected": corrected, "renamed": renamed,
-            "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": thumbs[0].name,
+            "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": lead.name,
             "pictures": [(stem, src.name, heading, f"{img.attrs['width']}x{img.attrs['height']}") for stem, src, heading, img in pictures]}
 
 
@@ -880,18 +976,45 @@ def place_pictures(folder, body, places):
             raise ValueError(f"{folder.name}: two pictures in the section {heading!r}")
         # where it stands, as the run reports it
         at.append((i, src, f"{'the first paragraph' if body[i].tag == 'p' else 'the first block, a <' + body[i].tag + '>,'} of {heading!r}"))
-    # nothing pictured in the last section, the closing list (V, 2026-12-05)
-    closing = max((i for i, n in enumerate(body) if isinstance(n, Out) and n.tag == "h2"), default=None)
-    late = [src.name for i, src, _ in at if closing is not None and i > closing]
-    if late:
-        raise ValueError(f"{folder.name}: pictures.txt puts {', '.join(late)} in the last section, "
-                         f"{out_text(body[closing]).strip()!r}: no picture goes in the closing list (V, 2026-12-05)")
     at.sort(key=lambda x: x[0])
     out = [(f"pic-{k}", src, heading, Out("img", {"src": f"pic-{k}.jpg", "width": "", "height": "", "alt": ""}))
            for k, (_, src, heading) in enumerate(at, 1)]
     for (i, _, _), (_, _, _, img) in reversed(list(zip(at, out))):  # from the end, so earlier places stay put
         body.insert(i + 1, Out("figure", {"class": "pic"}, [img]))
     return out
+
+
+def no_closing_pictures(folder, body, pictures):
+    """Nothing pictured in the last section, the closing list (V, 2026-12-05: "we do not need to put any
+    images after we provide the end list to the reader"), however the pictures were placed."""
+    heads = [i for i, n in enumerate(body) if isinstance(n, Out) and n.tag == "h2"]
+    if not heads:
+        return
+    names = {id(img): src.name for _, src, _, img in pictures}
+    late = [names.get(id(n.children[0]), "a picture") for n in body[heads[-1] + 1:]
+            if isinstance(n, Out) and n.tag == "figure" and n.children]
+    if late:
+        raise ValueError(f"{folder.name}: {', '.join(late)} would stand in the last section, "
+                         f"{out_text(body[heads[-1]]).strip()!r}: no picture goes in the closing list (V, 2026-12-05)")
+
+
+def page_file(folder, src):
+    """A picture the page names by a path inside its own folder (images/x.webp), as the file it is."""
+    p = (folder / src).resolve()
+    if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", src) or src.startswith(("/", "\\")) or folder.resolve() not in p.parents \
+            or not p.is_file() or p.suffix.lower() not in PICTURE_TYPES:
+        raise ValueError(f"{folder.name}: the page's picture {src!r} is not a picture file in its folder")
+    return p
+
+
+def page_place(body, img):
+    """Where a page's own picture stands, as the run reports it."""
+    i = next(k for k, n in enumerate(body) if isinstance(n, Out) and n.tag == "figure" and n.children and n.children[0] is img)
+    head = [n for n in body[:i] if isinstance(n, Out) and n.tag == "h2"]
+    after = next((n for n in body[i + 1:] if isinstance(n, Out)), None)
+    where = f"{out_text(head[-1]).strip()!r}" if head else "the opening"
+    closes = after is None or after.tag == "hr"
+    return f"{'the last block' if closes else 'a block'} of {where}, where the page puts it"
 
 
 def write_pictures(src, dest, stem):

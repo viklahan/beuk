@@ -18,21 +18,23 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
 
 // Two articles on one day go in the order of their addresses. Since V's 2026-12-04 dating ("just follow
 // the folder names") there is one a day, 17 November to 2 December (18 November's, selling direct vs
-// Amazon, came with its picture on 2026-12-05). The 5 December article, ebook mistakes, came on its day.
+// Amazon, came with its picture on 2026-12-05). The 5 December article, ebook mistakes, came on its day, and
+// three more that evening, served on the date their pages carry (V: "apply the fixes and import them").
 const SLUGS_NEWEST_FIRST = [
-  'ebook-mistakes', 'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
+  'ebook-mistakes', 'microtypography-small-details-transform-reading', 'passive-income-digital-publishing',
+  'reader-friendly-margins-line-lengths', 'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
   'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist', 'what-beta-readers-look-for',
   'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'open-source-publishing-tools',
   'designed-digital-books', 'manga-comics-digital-layout', 'selling-direct-vs-amazon', 'free-fonts-ebooks',
 ];
 
-test('blog content: the seventeen articles, newest first, whole', () => {
+test('blog content: the twenty articles, newest first, whole', () => {
   const blog = loadBlogContent('en');
   assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
   assert.deepEqual(checkBlogContent(blog), []);
-  // Served on their folders' dates (V, 2026-12-04), one a day 17 November to 2 December, then 5 December.
+  // Served on their folders' dates (V, 2026-12-04), one a day 17 November to 2 December, then four on 5 December.
   assert.deepEqual(blog.posts.map((p) => p.date), [
-    '2026-12-05', '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
+    '2026-12-05', '2026-12-05', '2026-12-05', '2026-12-05', '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
     '2026-11-24', '2026-11-23', '2026-11-22', '2026-11-21', '2026-11-20', '2026-11-19', '2026-11-18', '2026-11-17',
   ]);
   const first = blog.bySlug.get('pre-launch-checklist')!;
@@ -81,6 +83,9 @@ test('blog content: the seventeen articles, newest first, whole', () => {
     'open-source-publishing-tools': 'Bound and checked at Beuk Studio Press.', 'designed-digital-books': 'Bound and checked at Beuk Studio Press.',
     'manga-comics-digital-layout': 'Bound and checked at Beuk Studio Press.', 'selling-direct-vs-amazon': 'Bound and checked at Beuk Studio Press.',
     'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.', 'ebook-mistakes': null,
+    // 5 December's evening: the passive-income page's seal reads "Set in Beuk"; the other two seal without words
+    'reader-friendly-margins-line-lengths': null, 'microtypography-small-details-transform-reading': null,
+    'passive-income-digital-publishing': 'Set in Beuk',
   });
   // The posts of 17-21 November (2026-12-04): a table's group rows, numbered lists that carry their
   // count across headings, and sources written as a linked title, a publisher line and a note.
@@ -113,7 +118,7 @@ test('blog: an article that quotes a price says prices are as of the time of wri
     assert.ok(!quotesPrices(no), no);
   const blog = loadBlogContent('en');
   const noted = blog.posts.filter((p) => quotesPrices(p.body.slice(0, p.body.indexOf('<section class="sources">')))).map((p) => p.slug);
-  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'designed-digital-books', 'selling-direct-vs-amazon']);
+  assert.deepEqual(noted, ['passive-income-digital-publishing', 'best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'designed-digital-books', 'selling-direct-vs-amazon']);
 });
 
 test('blog: every source in every article is set out one way, and no address is printed (V, 2026-12-05)', () => {
@@ -314,7 +319,33 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-3.jpg', 1600, 873, 'Print interiors and covers'],
       ['pic-4.jpg', 1565, 1600, 'The fine print on "open source"'],
     ],
+    // The pages of 5 December's evening place their own pictures (V: "keep captions + alt"); V replaced two
+    // of the margins article's (pic-1, the wolves; pic-4, the waterhole), both landscape.
+    'reader-friendly-margins-line-lengths': [
+      ['pic-1.jpg', 1600, 1067, 'How long should a line be'],
+      ['pic-2.jpg', 1600, 1600, 'Why the eye loses the line'],
+      ['pic-3.jpg', 1600, 1600, 'Print margins: what the printers require'],
+      ['pic-4.jpg', 1600, 873, 'Ebooks: you do not set the margins'],
+      ['pic-5.jpg', 1600, 1600, 'Putting it together on a real page'],
+    ],
+    'microtypography-small-details-transform-reading': [
+      ['pic-1.jpg', 1600, 1067, '1. The measure: how long a line should be'],
+      ['pic-2.jpg', 1600, 1067, '2. Leading: the air between lines'],
+      ['pic-3.jpg', 1600, 1600, '3. Hyphens and justification: keeping the edge even'],
+      ['pic-4.jpg', 1600, 1067, '4. Inside the letters: kerning, ligatures and figures'],
+      ['pic-5.jpg', 1200, 1600, '5. Breaks and edges: widows, orphans and drop caps'],
+    ],
+    'passive-income-digital-publishing': [
+      ['pic-1.jpg', 1600, 1600, 'The royalty map'],
+      ['pic-2.jpg', 1600, 1600, 'Pages, not sales'],
+      ['pic-3.jpg', 1600, 1600, 'Print still pays, just less per copy'],
+      ['pic-4.jpg', 1600, 1600, 'Going wide without giving it away'],
+      ['pic-5.jpg', 1600, 1600, 'What the medians say'],
+    ],
   };
+  // A page that places its own pictures puts each at the end of its section, right above the break.
+  const PAGE_PLACED = new Set(['reader-friendly-margins-line-lengths', 'microtypography-small-details-transform-reading',
+    'passive-income-digital-publishing']);
   // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). (A label over
   // a list, p.label, is not a paragraph: a picture never stands between a label and its list. No pictured
   // section has one since the checklist's picture left the closing list, 2026-12-05.)
@@ -342,7 +373,9 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       const heading = h[0].replace(/^<h2>|<\/h2>$/g, '');
       const label = (b: string) => b.startsWith('<p class="label">');
       const line = AFTER_LINE[`${slug} ${x.file}`];
-      if (line && /^<p[ >]/.test(blocks[i - 1])) {
+      if (PAGE_PLACED.has(slug)) {
+        assert.equal(blocks[i + 1], '<hr />', `${slug} ${x.file}: where the page puts it, closing its section`);
+      } else if (line && /^<p[ >]/.test(blocks[i - 1])) {
         assert.ok(i - 1 > h[1], `${slug} ${x.file}: right after a paragraph of its section`);
         assert.ok(blocks[i - 1].replace(/<[^>]+>/g, '').includes(line), `${slug} ${x.file}: the paragraph holds the line`);
       } else if (line) {
@@ -365,6 +398,49 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   }
   // Every other article has none.
   assert.deepEqual(blog.posts.filter((q) => q.pictures.length).map((q) => q.slug).sort(), Object.keys(PLACED).sort());
+});
+
+test('blog: a page\'s own pictures keep their alt text and captions; every other picture is an illustration (V, 2026-12-05)', () => {
+  // V, 2026-12-05: "keep captions + alt". The three pages of that evening place their own pictures, with alt
+  // text on each and, in two of them, a caption of the writer's words under it, the cover's included.
+  const blog = loadBlogContent('en');
+  const CAPTIONED: Record<string, { lead: string | null; captions: string[] }> = {
+    'reader-friendly-margins-line-lengths': { lead: null, captions: [] },
+    'microtypography-small-details-transform-reading': {
+      lead: 'A bookbinder’s workbench, seen from above.',
+      captions: ['Even spacing, like place settings along a table.', 'Lines of washing, hung at even intervals.',
+        'Even courses, one brick askew.', 'Two swallows, wings nearly touching.', 'One window lit at the very top.'],
+    },
+    'passive-income-digital-publishing': {
+      lead: 'A book already written can keep selling.',
+      captions: ['Work the royalty map out before setting a price.', 'Subscription reading pays by the page or by the minute.',
+        'The printing bill comes out of every copy.', 'More shops, more cuts.', 'The backlist is where income steadies.'],
+    },
+  };
+  for (const p of blog.posts) {
+    const own = CAPTIONED[p.slug];
+    if (!own) {
+      assert.ok(p.pictures.every((x) => x.alt === '' && x.caption === null), `${p.slug}: its pictures are illustrations, alt="" and uncaptioned`);
+      assert.equal(p.thumbnailAlt, '', `${p.slug}: its lead picture is an illustration`);
+      assert.equal(p.thumbnailCaption, null, `${p.slug}: its lead picture has no caption`);
+      continue;
+    }
+    assert.ok(p.thumbnailAlt.length > 20 && p.pictures.every((x) => x.alt.length > 20), `${p.slug}: every picture keeps its page's alt text`);
+    assert.equal(p.thumbnailCaption, own.lead, `${p.slug}: the cover's caption`);
+    assert.deepEqual(p.pictures.filter((x) => x.caption !== null).map((x) => x.caption), own.captions, `${p.slug}: the captions, word for word`);
+  }
+  // V approved the alt text of the picture he put in (2026-12-05: "alt text is fine").
+  assert.equal(blog.bySlug.get('reader-friendly-margins-line-lengths')!.pictures[0].alt,
+    'Aerial photograph of five grey wolves walking in single file along a straight track through snow, between scattered spruce trees.');
+  // As served: the caption under its picture, the alt on it; the lead's in the post's own picture frame.
+  const micro = blog.bySlug.get('microtypography-small-details-transform-reading')!;
+  const html = renderBlogPost(testConfig(), blog, micro);
+  assert.match(html, /<figure class="pic"><img [^>]*alt="Mosaic of two swallows[^"]*" loading="lazy" decoding="async" \/><figcaption>Two swallows, wings nearly touching\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="post-pic"><img [^>]*alt="A bookbinder's workbench seen from above: [^"]*" \/><figcaption>A bookbinder’s workbench, seen from above\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="pic tall"><img [^>]*alt="Paper collage[^"]*"[^>]*\/><figcaption>One window lit at the very top\.<\/figcaption><\/figure>/);
+  // A caption standing anywhere but under its picture is not something the blog serves.
+  const stray: BlogContent = { ...blog, posts: [{ ...micro, body: micro.body.replace('<section class="sources">', '<figcaption>loose</figcaption>\n<section class="sources">') }] };
+  assert.match(checkBlogContent(stray).join(' | '), /a picture in the article that is not/);
 });
 
 test('blog: no picture in an article\'s last section, the closing list (V, 2026-12-05)', () => {
@@ -393,7 +469,7 @@ test('blog content: the check names what an article must not hold', () => {
   const p = real.posts[0];
   const bad = (body: string): string[] => {
     // the pictures as parsePost reads them from this body (the real post's own are in its body, not this one)
-    const post: BlogPost = { ...p, body, pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: 1600, height: 873, version: '' })) };
+    const post: BlogPost = { ...p, body, pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: 1600, height: 873, version: '', alt: m[4], caption: m[5] ?? null })) };
     const c: BlogContent = { posts: [post], bySlug: new Map([[post.slug, post]]), stamp: '' };
     return checkBlogContent(c);
   };

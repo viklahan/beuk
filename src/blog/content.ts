@@ -19,7 +19,9 @@ import { repoRoot } from '../warmth/pages.js';
  * (it says how, and proves the words match). post.html is front matter —
  * title, category, date, standfirst, readMinutes, made (the "How this was
  * made" line), thumbnail + thumbnailWidth + thumbnailHeight, importedFrom,
- * and stampCaption where the article captions its stamp (V, 2026-12-03: shown) —
+ * stampCaption where the article captions its stamp (V, 2026-12-03: shown), and
+ * thumbnailAlt + thumbnailCaption where the lead picture is the page's own cover with
+ * its alt text and caption (V, 2026-12-05: "keep captions + alt") —
  * then the article as an HTML fragment, its Sources last. The fragment holds
  * only what BODY_TAGS and BODY_CLASSES allow; checkBlogContent says
  * otherwise, and tests/blog.test.ts holds every post to it.
@@ -41,13 +43,19 @@ export interface BlogPost {
   thumbnail: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
+  /** The lead picture's alt text, where the page wrote one for its own cover; '' (decorative) otherwise. */
+  thumbnailAlt: string;
+  /** The lead picture's caption, as the page wrote it under its cover, or null: none. */
+  thumbnailCaption: string | null;
   /** A short hash of the two pictures' bytes, carried on their addresses as `?v=`. They are
    *  served with a day's public cache, so a picture replaced under an unchanged address stayed
    *  the old one at Cloudflare and in browsers for up to a day (V, 2026-12-03: the beta-readers
    *  picture). '' while either picture is missing; checkBlogContent says so. */
   pictureVersion: string;
   /** The pictures inside the article (V, 2026-12-03), in reading order: each stands in the body as
-   *  <figure class="pic"><img src="pic-<n>.jpg" width height alt="" /></figure>, with its own ?v=. */
+   *  <figure class="pic"><img src="pic-<n>.jpg" width height alt="…" /></figure>, with its own ?v=; the
+   *  alt is "" but where the page placed the picture itself with its alt text, and a <figcaption>
+   *  follows the <img> where it captioned it (V, 2026-12-05: "keep captions + alt"). */
   pictures: BlogPicture[];
   /** The article as written (an HTML fragment), its Sources last. */
   body: string;
@@ -59,10 +67,16 @@ export interface BlogPicture {
   height: number;
   /** As pictureVersion: the hash of the picture and its 640 px copy, '' while either is missing. */
   version: string;
+  /** Its alt text as written into the article (HTML-escaped); '' for an illustration. */
+  alt: string;
+  /** Its caption as written into the article (an HTML fragment), or null: none. */
+  caption: string | null;
 }
 
-/** An inline picture, as tools/blog/import_post.py writes it into an article. */
-export const INLINE_PICTURE = /<figure class="pic"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="" \/><\/figure>/g;
+/** An inline picture, as tools/blog/import_post.py writes it into an article: [1] its file, [2] width,
+ *  [3] height, [4] alt (escaped; '' for an illustration), [5] its caption's inner HTML, if it has one. */
+export const INLINE_PICTURE =
+  /<figure class="pic"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/>(?:<figcaption>((?:(?!<\/?figcaption|<\/?figure|<img)[^\n])*)<\/figcaption>)?<\/figure>/g;
 
 export interface BlogContent {
   /** Newest first. */
@@ -122,8 +136,12 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     thumbnail,
     thumbnailWidth: num(meta, 'thumbnailWidth', file),
     thumbnailHeight: num(meta, 'thumbnailHeight', file),
+    thumbnailAlt: typeof meta.thumbnailAlt === 'string' ? meta.thumbnailAlt.trim() : '',
+    thumbnailCaption: typeof meta.thumbnailCaption === 'string' && meta.thumbnailCaption.trim() ? meta.thumbnailCaption.trim() : null,
     pictureVersion: pictureVersion(dir, thumbnail),
-    pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: Number(m[2]), height: Number(m[3]), version: pictureVersion(dir, m[1]) })),
+    pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({
+      file: m[1], width: Number(m[2]), height: Number(m[3]), version: pictureVersion(dir, m[1]), alt: m[4], caption: m[5] ?? null,
+    })),
     body: body.trim(),
   };
 }
@@ -157,6 +175,7 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
 export const BODY_TAGS = new Set([
   'p', 'h2', 'h3', 'hr', 'ul', 'ol', 'li', 'blockquote', 'cite', 'aside', 'div', 'table', 'caption', 'thead', 'tbody',
   'tr', 'th', 'td', 'a', 'b', 'strong', 'i', 'em', 'code', 'small', 'sup', 'sub', 'br', 'span', 'section', 'figure', 'img',
+  'figcaption',
 ]);
 export const BODY_CLASSES: Record<string, string[]> = {
   p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt'], aside: ['pull'],
@@ -178,8 +197,9 @@ export function checkBlogContent(c: BlogContent): string[] {
     // A picture inside the article is only ever one of its own, in the one form the importer writes.
     const figures = (p.body.match(/<figure\b/g) ?? []).length;
     const imgs = (p.body.match(/<img\b/g) ?? []).length;
-    if (figures !== p.pictures.length || imgs !== p.pictures.length) {
-      out.push(`${p.file}: a picture in the article that is not <figure class="pic"><img src="pic-<n>.jpg" width height alt="" /></figure>`);
+    const captions = (p.body.match(/<figcaption\b/g) ?? []).length;
+    if (figures !== p.pictures.length || imgs !== p.pictures.length || captions !== p.pictures.filter((x) => x.caption !== null).length) {
+      out.push(`${p.file}: a picture in the article that is not <figure class="pic"><img src="pic-<n>.jpg" width height alt="…" /> and, if it has one, its <figcaption></figure>`);
     }
     if (new Set(p.pictures.map((x) => x.file)).size !== p.pictures.length) out.push(`${p.file}: one picture placed twice`);
     for (const x of p.pictures) {
