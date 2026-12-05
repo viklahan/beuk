@@ -30,46 +30,60 @@ const between = (html: string, start: string, end: string) => {
    issues first published as No. 1–6 were Editions 5–10. The eight summer back
    issues (6 July – 24 August, added 2026-11-30) are Editions 1–8, so the
    September issues are Editions 9–12, the School issue Edition 15, and the
-   issues first published as No. 1–6 are Editions 13–18. Edition 9 (7 Sept) was
-   the first to carry a leader; the summer issues carry one too, except
-   Edition 3. tips: the takeaway's instructions, five unless said. */
+   issues first published as No. 1–6 are Editions 13–18. The eight May–June back
+   issues (11 May – 29 June, added 2026-12-02) are Editions 1–8, so everything above
+   moves eight on: the summer issues are Editions 9–16, the September issues 17–20,
+   the School issue Edition 23, and the issues first published as No. 1–6 are
+   Editions 21–26. Edition 17 (7 Sept) was the first to carry a leader; the summer
+   issues carry one too, except Edition 11, and so do Editions 1, 2 and 7.
+   tips: the takeaway's instructions, five unless said. */
 const SHELF: Record<number, { week: string; lead: string; shorts: string[]; leader?: string; tips?: number }> = {
-  1: { week: '2026-07-06', lead: 'the-flood-measured', shorts: ['kindle-translate-adds-five-languages', 'read-the-address-first', 'europes-3-euro-parcel-charge', 'image-descriptions-revised'], leader: 'whoever-carries-the-burden', tips: 3 },
-  2: { week: '2026-07-13', lead: 'the-999-ceiling-moves', shorts: ['bought-scanned-discarded', 'pocket-books-comes-for-indies', 'read-aloud-back-on-the-bench'], leader: 'price-for-the-reader-who-says-yes', tips: 3 },
-  3: { week: '2026-07-20', lead: 'fakes-in-the-slush-pile', shorts: ['kdps-new-ceiling-wont-apply-itself', 'the-opt-out-pitch-read-closely', 'bookshop-org-turns-up-the-audio', 'e-book-buyers-edge-toward-a-class'], tips: 3 },
-  4: { week: '2026-07-27', lead: 'the-anthropic-money-is-approved', shorts: ['perplexity-opens-a-bookshop', 'epub-34-reaches-candidate-stage'], leader: 'two-jobs-not-one', tips: 3 },
-  5: { week: '2026-08-03', lead: 'agents-open-the-side-door', shorts: ['a-debut-deal-pulled-over-ai-doubts', 'booktok-priced-by-tiktok'], leader: 'ask-the-agent-what-they-sold', tips: 3 },
-  6: { week: '2026-08-10', lead: 'more-books-thinner-slices', shorts: ['libro-fm-adds-ebooks', 'the-fight-over-the-copyright-chief', 'prizes-start-asking-about-ai'], leader: 'a-verdict-in-six-hours', tips: 3 },
-  7: { week: '2026-08-17', lead: 'the-watermark-arrives', shorts: ['the-agent-who-wasnt', 'amazon-closes-two-doors', 'audio-keeps-climbing'], leader: 'say-what-the-machine-did', tips: 3 },
-  8: { week: '2026-08-24', lead: 'amazons-cutting-room', shorts: ['textbook-authors-sue-openai', 'a-service-folds-royalties-stall', 'reflow-isnt-access'], leader: 'the-footprint-is-rented', tips: 3 },
-  9: { week: '2026-09-07', lead: 'who-is-claiming-your-3000', shorts: ['library-ebooks-and-print-sales', 'swedens-audio-shelf-shrinks', 'epub-34-waits-on-the-apps'], leader: 'a-fair-use-needs-a-fair-copy', tips: 4 },
-  10: { week: '2026-09-14', lead: 'spotify-reads-your-ebook-aloud', shorts: ['ai-saves-less-than-promised', 'disclosing-ai-use', 'epub-accessibility-12'], leader: 'stop-hunting-dashes-start-keeping-notes', tips: 4 },
-  11: { week: '2026-09-21', lead: 'the-bookshops-abroad-are-running-short', shorts: ['openais-book-data-on-the-record', 'open-audiobook-format-review', 'a-publishing-scam-loses-in-court'], leader: 'exclusive-is-a-decision-not-a-default', tips: 4 },
-  12: { week: '2026-09-28', lead: 'what-an-indie-audio-catalogue-fetches', shorts: ['two-a-week-per-format', 'warsaw-writes-a-floor-under-authors', 'the-flattery-is-machine-made', 'germanys-keyword-assistant'], tips: 4 },
-  13: { week: '2026-10-19', lead: 'kindle-plus', shorts: ['acx-deadline', 'etsy-sweetens-the-season', 'epubcheck-540', 'youtube-clears-its-throat'] },
-  14: { week: '2026-10-26', lead: 'wide-side-widening', shorts: ['amazon-dust', 'audiobook-house-in-the-andes', 'eighty-bookstores', 'tools-get-cheaper'] },
-  16: { week: '2026-11-09', lead: 'what-harpercollins-told-indies', shorts: ['year-of-the-niche', 'norways-price-fence', 'audiobooks-at-35000-feet'] },
-  17: { week: '2026-11-16', lead: 'royalty-math', shorts: ['sixty-four-million', 'three-more-flags', 'two-paris-houses', 'epub-34-at-the-door'] },
-  18: { week: '2026-11-23', lead: 'vellum-blinks-twice', shorts: ['settlement-checks-in-the-mail', 'ten-percent-of-the-random-house', 'a-receipt-not-a-license'], leader: 'the-scandals-will-end' },
+  1: { week: '2026-05-11', lead: 'the-publishers-sue-meta-and-name-zuckerberg', shorts: ['comics-sell-creators-struggle', 'spanish-ebooks-flatten-audio-climbs', 'epub-sets-a-course-for-iso'], leader: 'a-badge-is-not-a-contract', tips: 3 },
+  2: { week: '2026-05-18', lead: 'the-anthropic-deal-gets-its-hearing', shorts: ['koreas-publishers-want-ai-to-pay', 'a-new-keeper-for-the-subject-codes', 'should-an-epub-say-whether-ai-helped'], leader: 'ignore-the-mood-not-the-paperwork', tips: 3 },
+  3: { week: '2026-05-25', lead: 'nobody-can-prove-who-wrote-it', shorts: ['spotify-offers-to-narrate-your-book', 'barnes-nobles-two-answers', 'kobo-readers-cost-more', 'annotations-still-unsettled'], tips: 3 },
+  4: { week: '2026-06-01', lead: 'the-contract-book-gets-an-ai-chapter', shorts: ['kobo-plus-adds-six-countries', 'kindles-update-promise-shrinks', 'kyivs-book-festival-opens-under-fire', 'standards-makers-ask-where-the-publishers-are'], tips: 3 },
+  5: { week: '2026-06-08', lead: 'paying-listeners-to-stay', shorts: ['kindles-new-windows-app-arrives', 'a-ceo-doubts-the-detectors', 'audio-up-9-ai-barely-registers', 'epubs-draft-charter-meets-read-aloud'], tips: 3 },
+  6: { week: '2026-06-15', lead: 'kobo-puts-a-number-on-the-door', shorts: ['kindle-now-recaps-your-book-mid-read', 'a-court-calls-the-summary-googles-own-words', 'children-like-reading-a-little-more', 'going-wide-on-audio-chapter-by-chapter'], tips: 3 },
+  7: { week: '2026-06-22', lead: 'mailerlite-shrinks-its-free-plan-again', shorts: ['grow-dont-just-shrink', 'a-free-carbon-calculator-for-books', 'a-watermark-sentence-and-a-vote-put-off'], leader: 'the-cheapest-justice-comes-before-the-wire', tips: 3 },
+  8: { week: '2026-06-29', lead: 'cleared-by-their-drafts', shorts: ['licensing-title-by-title', 'homer-in-caines-cloned-voice', 'audio-out-earns-ebooks-in-april', 'epub-34-heads-for-candidate-recommendation'], tips: 3 },
+  9: { week: '2026-07-06', lead: 'the-flood-measured', shorts: ['kindle-translate-adds-five-languages', 'read-the-address-first', 'europes-3-euro-parcel-charge', 'image-descriptions-revised'], leader: 'whoever-carries-the-burden', tips: 3 },
+  10: { week: '2026-07-13', lead: 'the-999-ceiling-moves', shorts: ['bought-scanned-discarded', 'pocket-books-comes-for-indies', 'read-aloud-back-on-the-bench'], leader: 'price-for-the-reader-who-says-yes', tips: 3 },
+  11: { week: '2026-07-20', lead: 'fakes-in-the-slush-pile', shorts: ['kdps-new-ceiling-wont-apply-itself', 'the-opt-out-pitch-read-closely', 'bookshop-org-turns-up-the-audio', 'e-book-buyers-edge-toward-a-class'], tips: 3 },
+  12: { week: '2026-07-27', lead: 'the-anthropic-money-is-approved', shorts: ['perplexity-opens-a-bookshop', 'epub-34-reaches-candidate-stage'], leader: 'two-jobs-not-one', tips: 3 },
+  13: { week: '2026-08-03', lead: 'agents-open-the-side-door', shorts: ['a-debut-deal-pulled-over-ai-doubts', 'booktok-priced-by-tiktok'], leader: 'ask-the-agent-what-they-sold', tips: 3 },
+  14: { week: '2026-08-10', lead: 'more-books-thinner-slices', shorts: ['libro-fm-adds-ebooks', 'the-fight-over-the-copyright-chief', 'prizes-start-asking-about-ai'], leader: 'a-verdict-in-six-hours', tips: 3 },
+  15: { week: '2026-08-17', lead: 'the-watermark-arrives', shorts: ['the-agent-who-wasnt', 'amazon-closes-two-doors', 'audio-keeps-climbing'], leader: 'say-what-the-machine-did', tips: 3 },
+  16: { week: '2026-08-24', lead: 'amazons-cutting-room', shorts: ['textbook-authors-sue-openai', 'a-service-folds-royalties-stall', 'reflow-isnt-access'], leader: 'the-footprint-is-rented', tips: 3 },
+  17: { week: '2026-09-07', lead: 'who-is-claiming-your-3000', shorts: ['library-ebooks-and-print-sales', 'swedens-audio-shelf-shrinks', 'epub-34-waits-on-the-apps'], leader: 'a-fair-use-needs-a-fair-copy', tips: 4 },
+  18: { week: '2026-09-14', lead: 'spotify-reads-your-ebook-aloud', shorts: ['ai-saves-less-than-promised', 'disclosing-ai-use', 'epub-accessibility-12'], leader: 'stop-hunting-dashes-start-keeping-notes', tips: 4 },
+  19: { week: '2026-09-21', lead: 'the-bookshops-abroad-are-running-short', shorts: ['openais-book-data-on-the-record', 'open-audiobook-format-review', 'a-publishing-scam-loses-in-court'], leader: 'exclusive-is-a-decision-not-a-default', tips: 4 },
+  20: { week: '2026-09-28', lead: 'what-an-indie-audio-catalogue-fetches', shorts: ['two-a-week-per-format', 'warsaw-writes-a-floor-under-authors', 'the-flattery-is-machine-made', 'germanys-keyword-assistant'], tips: 4 },
+  21: { week: '2026-10-19', lead: 'kindle-plus', shorts: ['acx-deadline', 'etsy-sweetens-the-season', 'epubcheck-540', 'youtube-clears-its-throat'] },
+  22: { week: '2026-10-26', lead: 'wide-side-widening', shorts: ['amazon-dust', 'audiobook-house-in-the-andes', 'eighty-bookstores', 'tools-get-cheaper'] },
+  24: { week: '2026-11-09', lead: 'what-harpercollins-told-indies', shorts: ['year-of-the-niche', 'norways-price-fence', 'audiobooks-at-35000-feet'] },
+  25: { week: '2026-11-16', lead: 'royalty-math', shorts: ['sixty-four-million', 'three-more-flags', 'two-paris-houses', 'epub-34-at-the-door'] },
+  26: { week: '2026-11-23', lead: 'vellum-blinks-twice', shorts: ['settlement-checks-in-the-mail', 'ten-percent-of-the-random-house', 'a-receipt-not-a-license'], leader: 'the-scandals-will-end' },
 };
 const TIP_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
-test('weekly content: the School issue is Edition 15, parses clean, its lead is named, every front and fold story has a summary, every picture is on disk', () => {
+test('weekly content: the School issue is Edition 23, parses clean, its lead is named, every front and fold story has a summary, every picture is on disk', () => {
   const w = loadWeeklyContent('en');
   assert.deepEqual(checkWeeklyContent(w), []);
-  assert.equal(w.issues.length, 18);
-  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  assert.equal(w.issues.length, 26);
+  assert.deepEqual(w.issues.map((i) => i.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]);
   assert.deepEqual(w.issues.map((i) => i.week), [...w.issues.map((i) => i.week)].sort(), 'the numbers follow the dates');
-  assert.equal(w.latest!.number, 18);
-  const one = w.issueByNumber.get(15)!;
-  assert.deepEqual(one.formerly, [7, 1, 3], 'it says which numbers it was published under before');
-  assert.deepEqual(w.issueByNumber.get(13)!.formerly, [5, 1], 'a renumbered news issue names its old numbers, newest first');
-  assert.deepEqual(w.issueByNumber.get(9)!.formerly, [1], 'a September issue was Edition 1 before the summer back issues came in');
-  assert.deepEqual(w.issueByNumber.get(1)!.formerly, [], 'a summer issue was never published under another number');
-  assert.equal(editionLabel(one), 'November 2026 · Week 1 · Edition 15');
-  assert.equal(editionLabel(w.issueByNumber.get(1)!), 'July 2026 · Week 1 · Edition 1');
-  assert.equal(editionLabel(w.issueByNumber.get(9)!), 'September 2026 · Week 1 · Edition 9');
-  assert.equal(editionLabel(w.issueByNumber.get(18)!), 'November 2026 · Week 4 · Edition 18');
+  assert.equal(w.latest!.number, 26);
+  const one = w.issueByNumber.get(23)!;
+  assert.deepEqual(one.formerly, [15, 7, 1, 3], 'it says which numbers it was published under before');
+  assert.deepEqual(w.issueByNumber.get(21)!.formerly, [13, 5, 1], 'a renumbered news issue names its old numbers, newest first');
+  assert.deepEqual(w.issueByNumber.get(17)!.formerly, [9, 1], 'a September issue was Edition 1, then Edition 9, before the May–June back issues came in');
+  assert.deepEqual(w.issueByNumber.get(9)!.formerly, [1], 'a summer issue was Edition 1 before the May–June back issues came in');
+  assert.deepEqual(w.issueByNumber.get(1)!.formerly, [], 'a May–June issue was never published under another number');
+  assert.equal(editionLabel(one), 'November 2026 · Week 1 · Edition 23');
+  assert.equal(editionLabel(w.issueByNumber.get(1)!), 'May 2026 · Week 2 · Edition 1');
+  assert.equal(editionLabel(w.issueByNumber.get(9)!), 'July 2026 · Week 1 · Edition 9');
+  assert.equal(editionLabel(w.issueByNumber.get(17)!), 'September 2026 · Week 1 · Edition 17');
+  assert.equal(editionLabel(w.issueByNumber.get(26)!), 'November 2026 · Week 4 · Edition 26');
   assert.equal(one.weather, null, 'no weather reading was taken for it, so none is shown');
   assert.equal(one.lead.slug, 'school-opens');
   assert.equal(one.front.length, 3);
@@ -119,16 +133,16 @@ test('weekly content: each news issue has its lead, its short stories in order, 
       }
     }
   }
-  // Edition 17's Kobo story points back at Edition 16's Book Report story, the "deep dive" it names.
-  const flags = w.issueByNumber.get(17)!.storyBySlug.get('three-more-flags')!;
-  assert.ok(flags.blocks.some((b) => b.kind === 'p' && b.html.includes('<a href="/school/weekly/16/year-of-the-niche">last week\'s deep dive</a>')));
+  // Edition 25's Kobo story points back at Edition 24's Book Report story, the "deep dive" it names.
+  const flags = w.issueByNumber.get(25)!.storyBySlug.get('three-more-flags')!;
+  assert.ok(flags.blocks.some((b) => b.kind === 'p' && b.html.includes('<a href="/school/weekly/24/year-of-the-niche">last week\'s deep dive</a>')));
 });
 
-/* The leader (first printed in what is now Edition 18, 2026-11-23): the paper's own opinion, kept apart from the news. It says it is
+/* The leader (first printed in what is now Edition 26, 2026-11-23): the paper's own opinion, kept apart from the news. It says it is
    opinion in its kicker, links what it answers, stands once in an issue, and is not news: no "Why it matters". */
 test('weekly content: a leader is opinion, labelled so, linked to what it answers, one to an issue', () => {
   const w = loadWeeklyContent('en');
-  const six = w.issueByNumber.get(18)!;
+  const six = w.issueByNumber.get(26)!;
   const leader = six.leaders[0];
   assert.equal(leader.place, 'leader');
   assert.match(leader.section, /opinion/i, 'the kicker says it is opinion');
@@ -139,7 +153,7 @@ test('weekly content: a leader is opinion, labelled so, linked to what it answer
 
   const src = (front: string, body: string) => `---\ntitle: T\n${front}\nplace: leader\n---\n${body}\n`;
   const withLeaders = (...stories: ReturnType<typeof parseStory>[]): WeeklyContent => ({ ...w, issues: w.issues.map((i) => (i === six ? { ...six, leaders: stories } : i)) });
-  const good = parseStory(src('section: The Leader · Opinion', 'We answer [a piece](https://example.org/a).'), '/x/good.md', 18);
+  const good = parseStory(src('section: The Leader · Opinion', 'We answer [a piece](https://example.org/a).'), '/x/good.md', 26);
   assert.deepEqual(checkWeeklyContent(withLeaders(good)), []);
   const unlabelled = parseStory(src('section: The Leader', 'We answer [a piece](https://example.org/a).'), '/x/unlabelled.md', 10);
   assert.deepEqual(checkWeeklyContent(withLeaders(unlabelled)), ['/x/unlabelled.md: a leader is opinion and its section must say so']);
@@ -147,14 +161,14 @@ test('weekly content: a leader is opinion, labelled so, linked to what it answer
   assert.deepEqual(checkWeeklyContent(withLeaders(unlinked)), ['/x/unlinked.md: a leader links what it answers']);
   const dressed = parseStory(src('section: The Leader · Opinion', 'We answer [a piece](https://example.org/a).\n\n:: It matters.'), '/x/dressed.md', 10);
   assert.deepEqual(checkWeeklyContent(withLeaders(dressed)), ['/x/dressed.md: a leader is not news and carries no "Why it matters"']);
-  assert.deepEqual(checkWeeklyContent(withLeaders(good, good)), ['issue 18: one leader to an issue']);
+  assert.deepEqual(checkWeeklyContent(withLeaders(good, good)), ['issue 26: one leader to an issue']);
 });
 
 test('weekly content: a weather reading without a source is a problem; an icon is plain shapes or it is refused', () => {
   const w = loadWeeklyContent('en');
-  const five = w.issueByNumber.get(17)!;
+  const five = w.issueByNumber.get(25)!;
   const bare = { ...w, issues: w.issues.map((i) => (i === five ? { ...five, sources: [] } : i)) };
-  assert.deepEqual(checkWeeklyContent(bare), ["issue 17: a weather reading needs its source in the issue's sources"]);
+  assert.deepEqual(checkWeeklyContent(bare), ["issue 25: a weather reading needs its source in the issue's sources"]);
   assert.equal(inkSvg('<svg viewBox="0 0 4 4">\n  <g fill="none"><circle cx="2" cy="2" r="1"/></g>\n</svg>\n', 'i.svg'), '<svg viewBox="0 0 4 4"><g fill="none"><circle cx="2" cy="2" r="1"/></g></svg>');
   assert.throws(() => inkSvg('<svg><script>alert(1)</script></svg>', 'i.svg'), /cannot hold|no text/);
   assert.throws(() => inkSvg('<svg onload="x()"></svg>', 'i.svg'), /cannot carry/);
@@ -183,28 +197,28 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
   const db = await createTestDb();
   const s = await startTestServer(db);
   try {
-    // /school/weekly is the stand (V, 2026-11-21); the latest issue, Edition 18 today, is at its own number.
-    const front = await getPage(s.base, '/school/weekly/18');
+    // /school/weekly is the stand (V, 2026-11-21); the latest issue, Edition 26 today, is at its own number.
+    const front = await getPage(s.base, '/school/weekly/26');
     assert.equal(front.status, 200);
     assert.match(front.html, /<h1>Beuk Weekly<\/h1>/);
-    assert.match(front.html, /class="banner" href="\/school\/weekly\/18\/vellum-blinks-twice">Vellum Blinks Twice<\/a>/);
-    assert.match(front.html, /<span>November 2026 · Week 4 · Edition 18<\/span>/);
+    assert.match(front.html, /class="banner" href="\/school\/weekly\/26\/vellum-blinks-twice">Vellum Blinks Twice<\/a>/);
+    assert.match(front.html, /<span>November 2026 · Week 4 · Edition 26<\/span>/);
     assert.ok(!/Vol\. I · No\./.test(front.html), 'the dateline names the edition, not the volume and number');
     assert.match(front.html, /Week of 23 November 2026/);
     assert.match(front.html, /<section class="issues" id="issues" aria-labelledby="issues-h">\s*<h2 id="issues-h">All issues<\/h2>/);
-    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) assert.ok(front.html.includes(`<li><a href="/school/weekly/${n}"><span class="is-no">Edition ${n}</span>`), `the latest issue lists Edition ${n}`);
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]) assert.ok(front.html.includes(`<li><a href="/school/weekly/${n}"><span class="is-no">Edition ${n}</span>`), `the latest issue lists Edition ${n}`);
     // The leader stands whole after the news, in the same grid, marked as the leader; its own page opens.
     const shortsHtml = between(front.html, '<section class="shorts"', '</section>');
     assert.deepEqual([...shortsHtml.matchAll(/<article class="story short( leader)?">/g)].map((m) => Boolean(m[1])), [false, false, false, true], 'three news stories, then the leader');
-    assert.match(shortsHtml, /<article class="story short leader">\s*<p class="kick">The Leader · Opinion<\/p>\s*<h3><a href="\/school\/weekly\/18\/the-scandals-will-end">The Scandals Will End\. The Scoring Won't\.<\/a><\/h3>/);
-    const leaderPage = await getPage(s.base, '/school/weekly/18/the-scandals-will-end');
+    assert.match(shortsHtml, /<article class="story short leader">\s*<p class="kick">The Leader · Opinion<\/p>\s*<h3><a href="\/school\/weekly\/26\/the-scandals-will-end">The Scandals Will End\. The Scoring Won't\.<\/a><\/h3>/);
+    const leaderPage = await getPage(s.base, '/school/weekly/26/the-scandals-will-end');
     assert.equal(leaderPage.status, 200);
     assert.match(leaderPage.html, /<p class="kick">The Leader · Opinion<\/p>/);
     assert.ok(!leaderPage.html.includes('Why it matters'), 'opinion is not dressed as news on its own page either');
-    const three = await getPage(s.base, '/school/weekly/15');
+    const three = await getPage(s.base, '/school/weekly/23');
     assert.equal(three.status, 200);
-    assert.match(three.html, /class="banner" href="\/school\/weekly\/15\/school-opens">Beuk School Opens Its Doors<\/a>/);
-    assert.match(three.html, /<span>November 2026 · Week 1 · Edition 15<\/span>/);
+    assert.match(three.html, /class="banner" href="\/school\/weekly\/23\/school-opens">Beuk School Opens Its Doors<\/a>/);
+    assert.match(three.html, /<span>November 2026 · Week 1 · Edition 23<\/span>/);
     assert.match(three.html, /Week of 2 November 2026/);
     assert.match(three.html, /<b>Shipping forecast<\/b>Fair\. Eleven shores open/, 'its own ears, as printed');
     assert.match(three.html, /<p class="mast-tag">And Complete Self-Publishing News<\/p>/);
@@ -217,38 +231,40 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
     assert.equal((await getPage(s.base, '/school/weekly/1')).status, 200);
     assert.equal((await getPage(s.base, '/school/weekly/', 'manual')).status, 301);
 
-    const story = await getPage(s.base, '/school/weekly/15/twenty-four-trims');
+    const story = await getPage(s.base, '/school/weekly/23/twenty-four-trims');
     assert.equal(story.status, 200);
     assert.match(story.html, /<h2>Twenty-Four Trims, Measured to the Hundredth<\/h2>/);
-    assert.match(story.html, /src="\/school\/weekly\/15\/img\/trims\.jpg"/);
+    assert.match(story.html, /src="\/school\/weekly\/23\/img\/trims\.jpg"/);
     assert.match(story.html, /class="pull"/);
-    assert.match(story.html, /<span>November 2026 · Week 1 · Edition 15<\/span>/);
+    assert.match(story.html, /<span>November 2026 · Week 1 · Edition 23<\/span>/);
 
-    const img = await fetch(`${s.base}/school/weekly/15/img/trims.jpg`);
+    const img = await fetch(`${s.base}/school/weekly/23/img/trims.jpg`);
     assert.equal(img.status, 200);
     assert.equal(img.headers.get('content-type'), 'image/jpeg');
-    assert.equal((await fetch(`${s.base}/school/weekly/15/img/..%2Fissue.md`)).status, 404);
-    assert.equal((await fetch(`${s.base}/school/weekly/15/img/issue.md`)).status, 404);
-    assert.equal((await fetch(`${s.base}/school/weekly/17/img/weather.svg`)).status, 404, 'the icon is set into the page, not served as a file');
+    assert.equal((await fetch(`${s.base}/school/weekly/23/img/..%2Fissue.md`)).status, 404);
+    assert.equal((await fetch(`${s.base}/school/weekly/23/img/issue.md`)).status, 404);
+    assert.equal((await fetch(`${s.base}/school/weekly/25/img/weather.svg`)).status, 404, 'the icon is set into the page, not served as a file');
 
-    assert.equal((await getPage(s.base, '/school/weekly/15/brief-your-words')).status, 404, 'a brief has no page of its own');
-    assert.equal((await getPage(s.base, '/school/weekly/17/takeaway')).status, 404, 'a takeaway has no page of its own');
-    assert.equal((await getPage(s.base, '/school/weekly/19')).status, 404);
+    assert.equal((await getPage(s.base, '/school/weekly/23/brief-your-words')).status, 404, 'a brief has no page of its own');
+    assert.equal((await getPage(s.base, '/school/weekly/25/takeaway')).status, 404, 'a takeaway has no page of its own');
+    assert.equal((await getPage(s.base, '/school/weekly/27')).status, 404);
     assert.equal((await getPage(s.base, '/school/weekly/1/nope')).status, 404);
 
-    // The School issue was No. 1, then No. 3, then Edition 7: its stories' old addresses lead to the new ones.
-    for (const was of [1, 3, 7]) {
+    // The School issue was No. 1, then No. 3, then Edition 7, then Edition 15: its stories' old addresses lead to the new ones.
+    for (const was of [1, 3, 7, 15]) {
       const old = await getPage(s.base, `/school/weekly/${was}/twenty-four-trims`, 'manual');
       assert.equal(old.status, 301);
-      assert.equal(old.headers.get('location'), '/school/weekly/15/twenty-four-trims');
+      assert.equal(old.headers.get('location'), '/school/weekly/23/twenty-four-trims');
     }
-    // So do the news issues' stories, now twelve editions on (four for the September issues, eight for the summer).
-    for (const [was, story] of [[1, 'kindle-plus'], [4, 'year-of-the-niche'], [6, 'vellum-blinks-twice']] as const) {
+    // So do the news issues' stories, now twenty editions on from their first numbers (four for the September issues,
+    // eight for the summer, eight for May and June), and from every number in between.
+    for (const [was, story, now] of [[1, 'kindle-plus', 21], [13, 'kindle-plus', 21], [4, 'year-of-the-niche', 24], [16, 'year-of-the-niche', 24], [6, 'vellum-blinks-twice', 26], [18, 'vellum-blinks-twice', 26], [1, 'who-is-claiming-your-3000', 17], [9, 'who-is-claiming-your-3000', 17], [1, 'the-flood-measured', 9]] as const) {
       const old = await getPage(s.base, `/school/weekly/${was}/${story}`, 'manual');
       assert.equal(old.status, 301, `/school/weekly/${was}/${story}`);
-      assert.equal(old.headers.get('location'), `/school/weekly/${was + 12}/${story}`);
+      assert.equal(old.headers.get('location'), `/school/weekly/${now}/${story}`);
     }
-    assert.equal((await getPage(s.base, '/school/weekly/9/who-is-claiming-your-3000', 'manual')).status, 200, 'the edition now at a number keeps its own stories there');
+    assert.equal((await getPage(s.base, '/school/weekly/17/who-is-claiming-your-3000', 'manual')).status, 200, 'the edition now at a number keeps its own stories there');
+    assert.equal((await getPage(s.base, '/school/weekly/1/the-publishers-sue-meta-and-name-zuckerberg', 'manual')).status, 200, 'and so does a May–June issue at a number another issue left');
     assert.equal((await getPage(s.base, '/school/weekly/1/brief-your-words', 'manual')).status, 404, 'nothing leads to a page that never was');
     assert.equal((await getPage(s.base, '/school/weekly/2/twenty-four-trims', 'manual')).status, 404);
 
@@ -304,11 +320,12 @@ test('weekly pages: front page, a story, a picture; briefs have no page; unknown
 
     const xml = await (await fetch(`${s.base}/sitemap.xml`)).text();
     assert.match(xml, /\/school\/weekly<\/loc>/);
-    assert.match(xml, /\/school\/weekly\/15\/inside-the-ramp<\/loc>/);
-    assert.match(xml, /\/school\/weekly\/17\/epub-34-at-the-door<\/loc>/);
-    assert.match(xml, /\/school\/weekly\/9\/who-is-claiming-your-3000<\/loc>/);
-    assert.match(xml, /\/school\/weekly\/1\/the-flood-measured<\/loc>/);
-    assert.match(xml, /\/school\/weekly\/18\/the-scandals-will-end<\/loc>/, 'a leader has a page, so it is in the sitemap');
+    assert.match(xml, /\/school\/weekly\/23\/inside-the-ramp<\/loc>/);
+    assert.match(xml, /\/school\/weekly\/25\/epub-34-at-the-door<\/loc>/);
+    assert.match(xml, /\/school\/weekly\/17\/who-is-claiming-your-3000<\/loc>/);
+    assert.match(xml, /\/school\/weekly\/9\/the-flood-measured<\/loc>/);
+    assert.match(xml, /\/school\/weekly\/1\/the-publishers-sue-meta-and-name-zuckerberg<\/loc>/);
+    assert.match(xml, /\/school\/weekly\/26\/the-scandals-will-end<\/loc>/, 'a leader has a page, so it is in the sitemap');
     assert.ok(!xml.includes('/takeaway<'), 'a takeaway has no page, so no sitemap entry');
     assert.ok(!xml.includes('brief-'), 'briefs have no page, so no sitemap entry');
   } finally {
@@ -370,7 +387,7 @@ test('weekly navigation degrades: one issue has no bar and no shelf and stands a
 
   const solo = shelfOf([w.issueByNumber.get(1)!]);
   const page = renderIssue(config, solo, solo.latest!);
-  assert.match(page, /<span>July 2026 · Week 1 · Edition 1<\/span>/, 'the dateline still gives the edition');
+  assert.match(page, /<span>May 2026 · Week 2 · Edition 1<\/span>/, 'the dateline still gives the edition');
   assert.ok(!page.includes('issue-bar'), 'a single issue has nowhere to go: no bar');
   assert.ok(!page.includes('id="issues"'), 'and no shelf of one');
   const soloStand = renderStand(config, solo);
@@ -406,7 +423,7 @@ test('the stand: /school/weekly shows every issue as a tile, the newest first an
     assert.equal(page.html.split('<h1>').length - 1, 1);
     assert.match(page.html, /<h1>Beuk Weekly<\/h1>/);
     assert.match(page.html, /<a href="\/school\/weekly" aria-current="page">Beuk Weekly<\/a>/, 'the Beuk Weekly tab is current');
-    assert.match(page.html, /<span>Eighteen issues on the stand<\/span>/);
+    assert.match(page.html, /<span>Twenty-six issues on the stand<\/span>/);
     assert.ok(!page.html.includes('class="banner"') && !page.html.includes('issue-bar'), 'it is the stand, not an issue');
 
     const stand = between(page.html, '<ol class="stand"', '</ol>');
@@ -453,5 +470,5 @@ test('Housekeeping self-check: Beuk Weekly content parses clean', async () => {
   const { testConfig } = await import('./helpers.js');
   const ctx = buildCheckContext(await createTestDb(), testConfig());
   const detail = await SELF_CHECK_CASES.find((c) => c.id === 'weekly.content.parses-clean')!.run!(ctx);
-  assert.match(detail, /18 issue\(s\); latest Edition 18, 2026-11-23: Vellum Blinks Twice/);
+  assert.match(detail, /26 issue\(s\); latest Edition 26, 2026-11-23: Vellum Blinks Twice/);
 });

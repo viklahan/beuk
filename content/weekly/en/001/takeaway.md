@@ -4,8 +4,8 @@ section: Takeaway
 place: takeaway
 deck: Three instructions from the composing room
 ---
-Keep dated drafts, notes and versions of your manuscript, so you can show your process if a retailer’s AI filter rejects the book.
+Commissioning a cover or interior art? Agree in writing whether AI may be used, and who holds the rights to the finished files.
 
-Before opting into Kindle Translate, find the royalty and rights terms for translated editions, and preview rather than auto-publish.
+Keep a dated file of each book’s publication details and any copyright registration, so you can show what you own if a notice in an AI case reaches you.
 
-A flattering pitch from a “publisher” or “book club”? Read the sender’s domain letter by letter and load it in a browser before you reply.
+Making illustrated or fixed-layout ebooks? EPUB 3.4 and Accessibility 1.2 are still drafts. Build to today’s specs and write image descriptions now rather than waiting.
