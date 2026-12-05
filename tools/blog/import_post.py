@@ -58,6 +58,12 @@ wrote and stops on any difference. Only markup changes:
     site's name. In a note, such an address shows the site's name, still linked. The full stops and
     the "and" that stood between the parts go with it. Each source is checked word for word against
     itself as written, but for exactly those pieces (one_source, check_source).
+  - the 5 December posts (header.masthead, p.opening, h3 > span.num, sup.cite marks to #source-<n>,
+    div.divider ornaments, figure.table-wrap, blockquote.pull, ul.checklist, p.how-made; sources as
+    a.src-title + span.pub + a.back): the same set, the ornaments as section breaks, the numbers kept in
+    the headings' words, the ↩ (a.back, to #cite-<n>-<k>) dropped as src-back is. Their pages carry
+    their own pictures as data (figure.art): page art, left behind like the stamp; the blog's pictures
+    are the folder's tb* and inline* files;
 CORRECTIONS. corrections.json lists corrections to a writer's page (a figure, a release), each with what
 it rests on. They are made to the page before it is read, so the word check and every later re-import
 keep them; each must match the page exactly once, or the run stops, and the run says each one it made.
@@ -175,6 +181,8 @@ BLOCK_CLASSES = {
     ("p", "lead"): "lede", ("p", "first"): "lede", ("ul", "plain"): None, ("div", "tbl"): "tablewrap",
     # a table row that names the group of rows under it ("Sans serifs"), one cell across the table
     ("tr", "grp"): "grp",
+    # the 5 December posts: p.opening is the opening paragraph, ul.checklist the check list, sup.cite a note's mark
+    ("p", "opening"): "lede", ("ul", "checklist"): "check", ("sup", "cite"): None,
 }
 SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note"}
 # ol start: a numbered list that carries on another's count across a heading (5., 9., 16.)
@@ -198,7 +206,7 @@ class Importer:
         self.dropped[what] = self.dropped.get(what, 0) + 1
 
     def href(self, h):
-        m = re.fullmatch(r"#(?:s|src-)(\d+)", h)
+        m = re.fullmatch(r"#(?:s|src-|source-)(\d+)", h)
         if m:
             return f"#s{m.group(1)}"
         m = re.fullmatch(r"https://claude\.ai/artifact/([A-Za-z0-9]+)/?", h)
@@ -226,11 +234,28 @@ class Importer:
             if cls - {"checklist"}:
                 raise ValueError(f"<section class=\"{' '.join(sorted(cls))}\"> in the article")
             return self.kids(node, in_sources, checklist="checklist" in cls)
-        if tag == "div" and cls & {"brk", "orn"}:  # a section break; orn: the sheet posts' ornament
+        if tag == "div" and cls & {"brk", "orn", "divider"}:  # a section break; orn, divider: an ornament
             if text(node).strip():
                 raise ValueError("a section break with words in it")
-            self.note(f"div.{'brk' if 'brk' in cls else 'orn'} -> <hr>")
+            self.note(f"div.{sorted(cls & {'brk', 'orn', 'divider'})[0]} -> <hr>")
             return [Out("hr")]
+        if tag == "figure" and "art" in cls and not in_sources:
+            # the 5 December posts: the page's own pictures, set in it as data. They are page art, as the
+            # stamp is; the blog's pictures are the folder's tb* and inline* files (V's, as for every post)
+            if cls - {"art", "inline", "cover"} or text(node).strip() \
+                    or [k.tag for k in node.children if isinstance(k, Node)] != ["img"]:
+                raise ValueError(f"<figure class=\"{' '.join(sorted(cls))}\"> that is more than one picture")
+            self.note("figure.art (the page's own picture)")
+            return []
+        if tag == "figure" and cls == {"table-wrap"} and not in_sources:  # a table's wrapper: the blog's own
+            return [Out("div", {"class": "tablewrap"}, self.kids(node, in_sources))]
+        if tag == "blockquote" and cls == {"pull"} and not in_sources:  # a pull quote: the blog's own aside.pull
+            if set(node.attrs) - {"class"}:
+                raise ValueError("<blockquote class=\"pull\"> with more than its class")
+            return [Out("aside", {"class": "pull"}, self.kids(node, in_sources))]
+        if tag == "span" and cls == {"num"} and not in_sources:  # a heading's number: its words stay in the heading
+            self.note("span.num")
+            return self.kids(node, in_sources)
         if tag == "div" and "tbl" in cls and node.parent is not None and node.parent.tag == "div" and "tbl" in node.parent.classes():
             self.note("div.tbl inside div.tbl")  # one table wrapped twice: one wrapper is served
             return self.kids(node, in_sources)
@@ -238,9 +263,9 @@ class Importer:
             if cls - {"pull"} or set(node.attrs) - {"class"}:
                 raise ValueError(f"<p class=\"{' '.join(sorted(cls))}\"> with more than a pull quote's class")
             return [Out("aside", {"class": "pull"}, [Out("p", {}, self.kids(node, in_sources))])]
-        if tag == "a" and in_sources and cls == {"src-t"}:  # a source's title, as a link to it
+        if tag == "a" and in_sources and cls in ({"src-t"}, {"src-title"}):  # a source's title, as a link to it
             if set(node.attrs) != {"class", "href"}:
-                raise ValueError(f"<a class=\"src-t\"> with {sorted(set(node.attrs) - {'class'})}, not only a link")
+                raise ValueError(f"<a class=\"{next(iter(cls))}\"> with {sorted(set(node.attrs) - {'class'})}, not only a link")
             return [Out("span", {"class": "src-title"},
                         [Out("a", {"href": self.href(node.attrs["href"])}, self.kids(node, in_sources))])]
         if tag == "span" and in_sources and cls == {"src-p"}:  # its publisher · domain: a line of its own on the page
@@ -491,9 +516,18 @@ def one_source(kids, where):
     if first and re.match(r"https?://", first[0].attrs["href"]):
         host = host_of(first[0].attrs["href"])
         said = one_line("".join(out_text(p) for p in pub))
+        # "Amazon KDP Help, kdp.amazon.com" (the 5 December posts): the writer named the site after a comma;
+        # it is set as every post's is, after a "·" (the comma goes, as the full stops between parts do).
+        # Until 2026-12-05 the site was added a second time ("SIL International, openfontlicense.org ·
+        # openfontlicense.org").
+        site = r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"
+        m = re.fullmatch(rf"(.*\S), ({site})", said)
+        if m and all(isinstance(p, str) for p in pub):
+            pub, said = [m.group(1), Gen(" · "), m.group(2)], f"{m.group(1)} · {m.group(2)}"
         # a publisher line that already ends in a site's name keeps the writer's naming (the 17-21 November
-        # posts give it: "webtypography.net" for webtypography.net.clagnut.com; "GOV.UK")
-        if host and not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", said.split(" · ")[-1]):
+        # posts give it: "webtypography.net" for webtypography.net.clagnut.com; "GOV.UK"; "SIL /
+        # openfontlicense.org", whose slash is a word of the writer's and stays)
+        if host and not re.fullmatch(site, said.split(" · ")[-1]) and not re.fullmatch(rf".*\S / {site}", said):
             pub = pub + [Gen(" · " + host if said else host)]
     out = [Out("span", {"class": "src-title"}, title)]
     if pub:
@@ -541,14 +575,21 @@ def drop_back_links(folder, sources, imp):
     """The page's "↩" after each source, back to the note that cites it: the blog keeps no anchor on the
     note, so the link is chrome. Each must be exactly that (↩, to #cite-<its source's id>) to go."""
     for li in [n for n in walk(sources) if n.tag == "li"]:
-        for a in [c for c in li.children if isinstance(c, Node) and "src-back" in c.classes()]:
-            if a.tag != "a" or a.classes() != {"src-back"} or text(a).strip() != "↩" \
-                    or a.attrs.get("href") != f"#cite-{li.attrs.get('id')}":
-                raise ValueError(f"{folder.name}: a src-back in source {li.attrs.get('id')!r} that is not its ↩ back to the text")
+        for a in [c for c in li.children if isinstance(c, Node) and c.classes() & {"src-back", "back"}]:
+            # src-back goes to #cite-<the source's id>; the 5 December posts' a.back to #cite-<n>-<k>, the
+            # first mark that cites source-<n>
+            n = re.fullmatch(r"source-(\d+)", li.attrs.get("id", ""))
+            to = a.attrs.get("href", "")
+            if "src-back" in a.classes():
+                ok = to == f"#cite-{li.attrs.get('id')}"
+            else:
+                ok = bool(n) and re.fullmatch(rf"#cite-{n.group(1)}-\d+", to) is not None
+            if a.tag != "a" or len(a.classes()) != 1 or text(a).strip() != "↩" or not ok:
+                raise ValueError(f"{folder.name}: a back-link in source {li.attrs.get('id')!r} that is not its ↩ back to the text")
             li.children.remove(a)
-            imp.note("a.src-back (the ↩ back to the note)")
-    if any("src-back" in n.classes() for n in walk(sources)):
-        raise ValueError(f"{folder.name}: a src-back that is not directly in a source")
+            imp.note(f"a.{next(iter(a.classes()))} (the ↩ back to the note)")
+    if any(n.classes() & {"src-back", "back"} for n in walk(sources)):
+        raise ValueError(f"{folder.name}: a back-link that is not directly in a source")
 
 
 CORRECTIONS = Path(__file__).resolve().with_name("corrections.json")
@@ -596,7 +637,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     # Where a post has both, the stamp's line is its caption ("Bound and checked at Beuk Studio Press.");
     # the sheet posts caption their stamp in a figcaption. The caption is served under the blog's stamp
     # (V, 2026-12-03).
-    own_made = find(root, lambda n: n.tag == "p" and "made" in n.classes())
+    own_made = find(root, lambda n: n.tag == "p" and n.classes() & {"made", "how-made"})
     seal_line = find(root, lambda n: n.tag == "p" and n.parent is not None and "seal" in n.parent.classes())
     made = own_made or seal_line
     caption = (seal_line if own_made is not None else None) or \
@@ -664,7 +705,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     items = []
     for i, li in enumerate((c for c in lists[0].children if isinstance(c, Node)), 1):
         # an id, where a post gives one, must be the entry's number (the sheet posts give none: no note points at them)
-        if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-){i}", li.attrs["id"])):
+        if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-|source-){i}", li.attrs["id"])):
             raise ValueError(f"{folder.name}: source {i} is <{li.tag} id={li.attrs.get('id')!r}>")
         kids = imp.kids(li, in_sources=True)
         while kids and ((isinstance(kids[-1], str) and not kids[-1].strip()) or (isinstance(kids[-1], Out) and kids[-1].tag == "br")):

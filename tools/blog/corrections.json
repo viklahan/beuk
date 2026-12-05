@@ -23,5 +23,42 @@
       "to": "<span class=\"st\">EPUBCheck v5.4.0</span>. W3C (EPUBCheck project, on GitHub). <a href=\"https://github.com/w3c/epubcheck/releases/tag/v5.4.0\" target=\"_blank\" rel=\"noopener\">https://github.com/w3c/epubcheck/releases/tag/v5.4.0</a>. <span class=\"sup\">Supports: The latest production-ready release is 5.4.0, published 15 September 2026, made",
       "why": "Source 2 cites the release itself: the v5.4.0 release on GitHub, its note to match."
     }
+  ],
+  "ebook-mistakes": [
+    {
+      "from": "A print PDF freezes every page as designed, and on Kindle the reader loses everything that makes an ebook reflowable. ",
+      "to": "KDP lists PDF among its additional accepted formats, not among the formats it suggests.<sup class=\"cite\" id=\"cite-18-1\"><a href=\"#source-18\" aria-label=\"Source 18\">[18]</a></sup> ",
+      "why": "No cited source says a PDF freezes pages on Kindle. KDP's file-formats page (G200634390, read 2026-12-05) lists Adobe PDF under 'Additional accepted formats', outside its table of 'suggested and most commonly used formats'; it is added as source 18. V: 'Fix it and deploy', 2026-12-05."
+    },
+    {
+      "from": " None of that happens with a frozen page: the text cannot reflow or resize, and the reader loses the dictionary, text-to-speech and font settings Amazon lists.",
+      "to": "",
+      "why": "Unsourced: no cited page says what a PDF loses on Kindle, and KDP's reflowable page says 'eBooks are reflowable by default'. V: 'Don't mention the sources if unable to validate', 2026-12-05."
+    },
+    {
+      "from": "EPUBCheck is the official conformance checker for EPUB publications, maintained by the DAISY Consortium for W3C, and its own site says",
+      "to": "EPUBCheck is the official conformance checker for EPUB publications, and its own site says",
+      "why": "Source 7 now cites EPUBCheck's About page (W3C, archived November 2026, read 2026-12-05), which says 'EPUBCheck is the official conformance checker for EPUB publications' and 'Most retailers will not accept an EPUB file unless it successfully passes EPUBCheck scrutiny'. The DAISY Consortium line moves to the next sentence, where source 8 says it."
+    },
+    {
+      "from": "The current release, version 5.4.0, was published on 15 September 2026, and its release notes describe it as the recommended version to check all EPUB 3 publications.",
+      "to": "The current release, version 5.4.0, was made by the DAISY Consortium for W3C and published on 15 September 2026, and its release notes call it the latest production-ready release.",
+      "why": "Source 8, a W3C mailing-list post, could not be read (lists.w3.org refuses automated readers and no archive holds the post), so it now cites the v5.4.0 release on GitHub, published 2026-09-15, whose notes say 'This is the latest production-ready release of EPUBCheck' and 'This release was made by the DAISY Consortium for W3C'. They do not call it the recommended version to check all EPUB 3 publications."
+    },
+    {
+      "from": "<a class=\"src-title\" href=\"https://www.w3.org/publishing/epubcheck/\">EPUBCheck</a>",
+      "to": "<a class=\"src-title\" href=\"https://www.w3.org/publishing/epubcheck/about/\">About EPUBCheck</a>",
+      "why": "EPUBCheck's home page does not carry source 7's two claims; its About page does."
+    },
+    {
+      "from": "<a class=\"src-title\" href=\"https://lists.w3.org/Archives/Public/public-epubcheck/2026Sep/0000.html\">EPUBCheck v5.4.0</a> <span class=\"pub\">W3C public-epubcheck mailing list, 15 September 2026, lists.w3.org</span><br />Version 5.4.0 as the recommended version to check all EPUB 3 publications.",
+      "to": "<a class=\"src-title\" href=\"https://github.com/w3c/epubcheck/releases/tag/v5.4.0\">EPUBCheck v5.4.0</a> <span class=\"pub\">W3C EPUBCheck project on GitHub, 15 September 2026, github.com</span><br />The latest production-ready release, made by the DAISY Consortium for W3C.",
+      "why": "As above: source 8 is the release itself, its note to match."
+    },
+    {
+      "from": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>",
+      "to": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>\n            <li id=\"source-18\"><a class=\"src-title\" href=\"https://kdp.amazon.com/en_US/help/topic/G200634390\">What file formats are supported for eBook manuscripts?</a> <span class=\"pub\">Amazon KDP Help, kdp.amazon.com</span><br />The suggested formats, and Adobe PDF among the additional accepted formats. <a class=\"back\" href=\"#cite-18-1\" aria-label=\"Back to citation 18\">↩</a></li>",
+      "why": "Source 18, for mistake 11's new first sentence."
+    }
   ]
 }

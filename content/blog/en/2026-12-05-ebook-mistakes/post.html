@@ -1,0 +1,118 @@
+---
+title: 15 Mistakes That Make Your eBook Look Amateur
+category: Formatting
+date: 2026-12-05
+standfirst: Readers judge a book by its file before they judge it by its story, and most of the signs are small, fixable, and visible in the first minute.
+readMinutes: 9
+made: How this was made: this article was drafted by Beuk correspondent with the help of Claude, an AI model made by Anthropic, and every fact in it was checked against the sources below.
+thumbnail: thumb.jpg
+thumbnailWidth: 1600
+thumbnailHeight: 900
+importedFrom: 2026-12-05-ebook-mistakes/15 Mistakes That Make Your Ebook Look Amateur.html
+---
+<p class="lede">You open the finished book on a phone, and something feels off before you have read a page. The cover is soft at the edges, the first chapter starts halfway down a blank screen, and the contents list points nowhere. None of this is about talent. It is about a file that was never checked the way a reader will meet it. This article names fifteen such mistakes, with the store rules behind each one as of December 2026. Where a point is my own advice rather than a documented rule, I say so.</p>
+<hr />
+<h2>The cover and the listing</h2>
+<h3>1. A cover built too small, then stretched to fit</h3>
+<p>Amazon gives an ideal cover size of 1,600 pixels wide by 2,560 pixels high, with a minimum of 625 by 1,000.<sup><a href="#s1">[1]</a></sup> Both sizes share the same 1.6 to 1 shape. A cover built at the minimum is 39 per cent of the width of one built at the ideal, and stretching it does not put back detail that was never drawn. My advice: build once, at the largest size, and let the stores shrink it.</p>
+<figure class="pic"><img src="pic-1.jpg" width="1600" height="900" alt="" /></figure>
+<div class="tablewrap">
+<table>
+<caption>Cover sizes, as of December 2026</caption>
+<thead>
+<tr><th scope="col">Store</th><th scope="col">Smallest</th><th scope="col">Build at</th></tr>
+</thead>
+<tbody>
+<tr>
+                  <td>Amazon KDP</td>
+                  <td>625 by 1,000 pixels</td>
+                  <td>1,600 by 2,560 pixels, in RGB<sup><a href="#s1">[1]</a></sup></td>
+                </tr>
+<tr>
+                  <td>Apple Books</td>
+                  <td>1,400 pixels on the shortest side</td>
+                  <td>At least 1,400 pixels on the shortest side<sup><a href="#s2">[2]</a></sup></td>
+                </tr>
+</tbody>
+</table>
+</div>
+<h3>2. A cover, a file and a listing that disagree</h3>
+<p>Apple states the rule in one line: the book file, the cover art and the metadata must match.<sup><a href="#s2">[2]</a></sup> Amazon says the title field should contain only the actual title as it appears on the cover, and Apple says the title and subtitle must be spelled correctly and must match the cover art and the book file.<sup><a href="#s3">[3]</a></sup></p>
+<h3>3. A title stuffed with keywords</h3>
+<p>The prohibited items include repeating generic keywords such as notebook, journal, gifts or books, unauthorised references to other titles or authors, references to sales rank such as bestselling, and references to promotions such as free.<sup><a href="#s3">[3]</a></sup> Title and subtitle together must be fewer than 200 characters, and the subtitle must follow the same rules as the title.<sup><a href="#s3">[3]</a></sup> Apple adds its own bar: no pricing or retailer references in the title or subtitle, and no wording about pricing in the metadata, the cover art or the book itself.<sup><a href="#s2">[2]</a></sup></p>
+<hr />
+<h2>The words on the page</h2>
+<h3>4. Body text forced into a font, a size or a colour</h3>
+<p>Amazon says body text must use the default font size, given as 1em, and the default line height, and that it should not have an imposed font colour throughout the book.<sup><a href="#s4">[4]</a></sup> Many authors do not know what happens next: Amazon says forced font colours in body text are removed on upload, and the font size used in most of the content is normalised to 1em.<sup><a href="#s4">[4]</a></sup></p>
+<figure class="pic"><img src="pic-2.jpg" width="1600" height="1600" alt="" /></figure>
+<h3>5. Indents and spacing done by hand</h3>
+<p>A tab at the start of a paragraph is a character, not a layout instruction, and an empty paragraph is a paragraph, not a gap. Apple says paragraph indents or line breaks after paragraphs are required, and that book content cannot overlap or lack proper spacing.<sup><a href="#s2">[2]</a></sup> Set the indent once, in the style that governs body text, and let every paragraph inherit it.</p>
+<h3>6. Headings that are only large bold text</h3>
+<p>A chapter title set in big bold type looks like a heading on the page, and it is not one. Apple requires a complete listing of all chapters or book sections, built from a navigation document in EPUB 3 or an NCX file in EPUB 2.<sup><a href="#s2">[2]</a></sup> Amazon requires a complete NCX navigation file with contents entries that work as links, and says those entries must not carry page numbers.<sup><a href="#s10">[10]</a></sup> Apply a heading style to every chapter title, in the order the chapters appear, and check the generated contents list before you upload.</p>
+<hr />
+<h2>Pictures and the readers who cannot see them</h2>
+<h3>7. Blurry pictures, and words trapped inside pictures</h3>
+<p>A picture taken from a website is often too small to survive the trip. Apple says not to submit images, maps and charts that are blurry, pixelated, mismatched, misaligned, rotated or incorrect, and it says text that is part of the main body of the book should not be submitted as scanned images.<sup><a href="#s2">[2]</a></sup> Amazon's cover page gives the same advice in numbers for covers: for the best results, images should have a minimum resolution of 300 PPI.<sup><a href="#s1">[1]</a></sup></p>
+<figure class="pic"><img src="pic-3.jpg" width="1600" height="1600" alt="" /></figure>
+<h3>8. Pictures with no description for readers who cannot see them</h3>
+<p>An image without a description is silent to a reader using a screen reader, and that silence is the whole of the picture. Amazon says all images that provide information or context must have a text alternative, and asks authors to keep that alternative to a maximum of 140 characters.<sup><a href="#s5">[5]</a></sup> Decorative images get a different treatment: their alternative text is set to null, so assistive technology skips them instead of announcing a flourish at every chapter.<sup><a href="#s5">[5]</a></sup> EPUB Accessibility 1.1, published by W3C as a Recommendation on 17 October 2024, requires an accessible EPUB to meet the Web Content Accessibility Guidelines at Level A at minimum, and it strongly recommends Level AA.<sup><a href="#s6">[6]</a></sup></p>
+<hr />
+<h2>The file and its navigation</h2>
+<h3>9. A file that was never run through a validator</h3>
+<p>An EPUB that opens on your laptop has passed one test only. EPUBCheck is the official conformance checker for EPUB publications, and its own site says most retailers will not accept an EPUB unless it passes.<sup><a href="#s7">[7]</a></sup> The current release, version 5.4.0, was made by the DAISY Consortium for W3C and published on 15 September 2026, and its release notes call it the latest production-ready release.<sup><a href="#s8">[8]</a></sup></p>
+<figure class="pic"><img src="pic-4.jpg" width="1600" height="1600" alt="" /></figure>
+<aside class="pull">
+<p>Typos are among the most common quality issues customers report.</p>
+<cite>Amazon KDP, Guide to Kindle Content Quality<sup><a href="#s9">[9]</a></sup></cite>
+</aside>
+<h3>10. A contents list that is missing, broken, or full of page numbers</h3>
+<p>A reflowable ebook has no fixed pages, so a contents entry that says page 47 is a promise the file cannot keep. Apple says a table of contents is required for all books, and Amazon requires contents entries that work as links, without page numbers.<sup><a href="#s2">[2]</a></sup><sup><a href="#s10">[10]</a></sup> Check every entry by tapping it, on a real reading app, at the default font size, and check it again after any change to the chapter order.</p>
+<h3>11. A print PDF sent in place of a proper ebook</h3>
+<p>KDP lists PDF among its additional accepted formats, not among the formats it suggests.<sup><a href="#s18">[18]</a></sup> Amazon calls text-heavy fiction and nonfiction eBooks “reflowable” because the content reflows when a reader changes text settings, and the format supports dictionary lookup, text-to-speech, Word Wise and changing text and formatting settings.<sup><a href="#s16">[16]</a></sup> Apple’s publishing help agrees: reflowable suits mostly-text documents, fixed layout image-heavy or multi-column ones.<sup><a href="#s11">[11]</a></sup></p>
+<hr />
+<h2>Front matter, back matter and the rules</h2>
+<h3>12. The wrong identifier on every format</h3>
+<p>An ISBN is a product identifier, nothing more, and the International ISBN Agency says it does not convey any form of legal or copyright protection.<sup><a href="#s12">[12]</a></sup> Since 1 January 2007 every ISBN has 13 digits, and each different product form, paperback, EPUB or PDF, should be identified separately.<sup><a href="#s12">[12]</a></sup> As of December 2026, Amazon offers free ISBNs for paperbacks and hardcovers only, and says they can only be used on KDP, with the imprint shown as Independently published.<sup><a href="#s13">[13]</a></sup></p>
+<figure class="pic"><img src="pic-5.jpg" width="1600" height="1600" alt="" /></figure>
+<h3>13. Placeholder text and missing chapters left in</h3>
+<p>A book that still contains a note to self, a line of Latin filler, or a chapter marked as coming soon is not finished, and the stores treat it as unfinished. Apple says not to submit any test versions of a book with placeholder or non-final images or text, and that all books need to be complete, with no missing chapters, referenced indices, footnotes or other content.<sup><a href="#s2">[2]</a></sup> My advice is to search the finished file for the words you use as markers, such as TK, TODO and Lorem, and read every hit in context.</p>
+<h3>14. Back matter that breaks the store rules</h3>
+<p>The pages after the last chapter are where the store rules are easiest to break. Amazon says external links within Kindle books should be present only if they directly enhance the reader experience, and it lists links to commercial ebook store sites other than Amazon as prohibited.<sup><a href="#s14">[14]</a></sup> Amazon says bonus content, such as other stories or previews of other books, should be placed at the end of the book, listed in the table of contents, and should make up no more than around 10 per cent of the book: around 6,000 words in a 60,000-word book.<sup><a href="#s15">[15]</a></sup></p>
+<h3>15. Material made by software, with no disclosure</h3>
+<p>Even experienced self-publishers miss this one: it sits in both stores’ guidelines rather than in the file. Apple's guidelines say book content that is AI-generated, meaning a material portion of the content is generated by an AI-based tool as opposed to a human author or illustrator, must be labelled as such using the AI Generated by artist role and by declaring the AI-generated creation method in the description.<sup><a href="#s2">[2]</a></sup> AI-assisted content, where AI has been used as a tool in idea generation, research, editing, or producing cover images for a book composed by a human author or illustrator, does not require disclosure.<sup><a href="#s2">[2]</a></sup> Amazon’s content guidelines set the same expectation: inform KDP of AI-generated content — text, images or translations — on publishing or republishing; content an AI-based tool created counts as AI-generated “even if you applied substantial edits afterwards”.<sup><a href="#s17">[17]</a></sup> Content you created yourself, using AI tools to edit, refine, error-check, improve or brainstorm, is AI-assisted, not AI-generated: “It is not necessary to inform us of the use of such tools or processes.”<sup><a href="#s17">[17]</a></sup></p>
+<hr />
+<h2>Before you upload</h2>
+<ul class="check">
+<li>My advice: check the title is readable at thumbnail size; cover built at 1,600 by 2,560 pixels, white covers given a grey border.</li>
+<li>Title, subtitle and author name identical on the cover, in the file and in the listing, with no keywords, bestselling or free in the title.</li>
+<li>Body text left at the default size with no imposed colour, indents set once in the style, no tabs or empty paragraphs doing the spacing.</li>
+<li>Every chapter title styled as a heading, contents list generated from those headings, every entry tapped and working, no page numbers.</li>
+<li>Every picture sharp at reading size, words set as text rather than trapped in pictures, every meaningful picture given a short description.</li>
+<li>My advice: run the newest EPUBCheck after the last edit and clear the warnings as well as the errors.</li>
+<li>Each format carrying its own ISBN, no placeholder text or missing chapters, no rival-store links or sign-up forms in the Kindle file, bonus material at the end and around 10 per cent at most.</li>
+<li>AI-generated material disclosed in the way Apple asks for, where it applies.</li>
+</ul>
+<figure class="pic"><img src="pic-6.jpg" width="1600" height="1600" alt="" /></figure>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li id="s1"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/G200645690">What criteria does my eBook's cover image need to meet?</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Cover sizes, ratio, 300 PPI advice and the grey border for light covers.</span></li>
+<li id="s2"><span class="src-title"><a href="https://help.apple.com/itc/applebooksstoreformatting/en.lproj/static.html">Apple Books Formatting and Content Guidelines</a></span><br /><span class="src-pub">Apple · help.apple.com</span><br /><span class="src-note">Cover, metadata and file must match; cover size; title rules; paragraph spacing; contents; image quality; placeholder content; AI-generated disclosure.</span></li>
+<li id="s3"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/G201097560">Metadata Guidelines for Books</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Title field, prohibited title items, and the fewer-than-200-characters rule for title and subtitle.</span></li>
+<li id="s4"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/GH4DRT75GWWAGBTU">Text Guidelines — Reflowable</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Body text defaults, imposed colour, background colour, non-breaking spaces, and what KDP normalises on upload.</span></li>
+<li id="s5"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/GBPE3QVZ2J3HLQ4B">Accessibility for eBooks</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Text alternatives for meaningful images, the 140-character maximum, and null alt text for decorative images.</span></li>
+<li id="s6"><span class="src-title"><a href="https://www.w3.org/TR/epub-a11y-11/">EPUB Accessibility 1.1</a></span><br /><span class="src-pub">W3C Recommendation, 17 October 2024 · w3.org</span><br /><span class="src-note">WCAG Level A minimum, Level AA strongly recommended.</span></li>
+<li id="s7"><span class="src-title"><a href="https://www.w3.org/publishing/epubcheck/about/">About EPUBCheck</a></span><br /><span class="src-pub">W3C Publishing · w3.org</span><br /><span class="src-note">The official conformance checker for EPUB publications, and that most retailers will not accept an EPUB unless it passes.</span></li>
+<li id="s8"><span class="src-title"><a href="https://github.com/w3c/epubcheck/releases/tag/v5.4.0">EPUBCheck v5.4.0</a></span><br /><span class="src-pub">W3C EPUBCheck project on GitHub, 15 September 2026 · github.com</span><br /><span class="src-note">The latest production-ready release, made by the DAISY Consortium for W3C.</span></li>
+<li id="s9"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/G200952510">Guide to Kindle Content Quality</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Typos among the most common quality issues customers report.</span></li>
+<li id="s10"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/GY3AD8C6C6GAG42N">Navigation Guidelines</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">A complete NCX file is required, contents entries must be links, and no page numbers in the table of contents.</span></li>
+<li id="s11"><span class="src-title"><a href="https://support.apple.com/en-us/108365">Publish your book with Pages</a></span><br /><span class="src-pub">Apple Support · support.apple.com</span><br /><span class="src-note">Reflowable layout for documents that are mostly text, fixed layout for image-heavy or multi-column documents.</span></li>
+<li id="s12"><span class="src-title"><a href="https://www.isbn-international.org/node/10">What is an ISBN?</a></span><br /><span class="src-pub">International ISBN Agency · isbn-international.org</span><br /><span class="src-note">13 digits since 1 January 2007, a separate ISBN for each product form, and no legal or copyright protection conveyed.</span></li>
+<li id="s13"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/GTJ8LBXL6Z4WV5QX">Get an ISBN</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Free ISBNs for paperbacks and hardcovers only, KDP-only use, and the Independently published imprint.</span></li>
+<li id="s14"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/GQ6JQ7FM6C72HE4X">Hyperlink Guidelines</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">External links only where they enhance the reader experience, and the prohibited links to other ebook stores and to forms requesting customer information.</span></li>
+<li id="s15"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/G202018960">Bonus Content</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">Bonus content at the end of the book, listed in the table of contents, and no more than around 10 per cent of the book.</span></li>
+<li id="s16"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/GPNJPYK298J8TRRV">Creating Reflowable Books</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">What makes a book reflowable, and the dictionary, text-to-speech, Word Wise and text-setting features the format supports.</span></li>
+<li id="s17"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/G200672390">Content Guidelines</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">AI-generated content must be disclosed to KDP, even after substantial edits; AI-assisted content need not be.</span></li>
+<li id="s18"><span class="src-title"><a href="https://kdp.amazon.com/en_US/help/topic/G200634390">What file formats are supported for eBook manuscripts?</a></span><br /><span class="src-pub">Amazon KDP Help · kdp.amazon.com</span><br /><span class="src-note">The suggested formats, and Adobe PDF among the additional accepted formats.</span></li>
+</ol>
+</section>
