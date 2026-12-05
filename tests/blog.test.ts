@@ -208,7 +208,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-2.jpg', 1600, 1600, 'What free tools genuinely do well'],
       ['pic-3.jpg', 1600, 900, 'Where the free route runs out'],
       ['pic-4.jpg', 1600, 900, 'What the paid apps charge for'],
-      ['pic-5.jpg', 1600, 900, 'Before you choose a tool'],
+      ['pic-5.jpg', 1600, 900, 'The mistakes people actually make'],
     ],
     'cost-to-self-publish': [
       ['pic-1.jpg', 1600, 900, 'Where the big numbers come from'],
@@ -320,6 +320,11 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   // standing between a label and its list.
   const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right',
     'Your open-source toolkit, step by step', 'The checklist', 'Before you choose a tool', 'Before you upload']);
+  // A picture pictures.txt puts after a named line ("| after: words"): right after the block that holds it,
+  // a list as a whole (V, 2026-12-05: "put the last image after this line").
+  const AFTER_LINE: Record<string, string> = {
+    'free-vs-paid-tools pic-5.jpg': 'Paying a monthly subscription for a book a year, or buying a Mac-only app for a Windows household.',
+  };
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
     assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), `${slug}: each has its own version`);
@@ -332,7 +337,12 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       const h = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
       const heading = h[0].replace(/^<h2>|<\/h2>$/g, '');
       const label = (b: string) => b.startsWith('<p class="label">');
-      if (AFTER_LIST.has(heading)) {
+      const line = AFTER_LINE[`${slug} ${x.file}`];
+      if (line) {
+        const open = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => /^<[uo]l[ >]/.test(b)).pop()!;
+        assert.ok(open[1] > h[1] && /^<\/[uo]l>$/.test(blocks[i - 1]), `${slug} ${x.file}: right after a list of its section`);
+        assert.ok(blocks.slice(open[1], i).includes(`<li>${line}</li>`), `${slug} ${x.file}: the list holds the line`);
+      } else if (AFTER_LIST.has(heading)) {
         const first = blocks.slice(h[1] + 1).findIndex((b) => !label(b)) + h[1] + 1;
         assert.match(blocks[first], /^<[uo]l[ >]/, `${slug} ${x.file}: the section opens with its list (under its label, if any)`);
         assert.ok(/^<\/[uo]l>$/.test(blocks[i - 1]) && blocks.slice(first, i).filter((b) => /^<[uo]l[ >]/.test(b)).length === 1, `${slug} ${x.file}: right after that first list`);

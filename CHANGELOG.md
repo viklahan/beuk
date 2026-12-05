@@ -13,6 +13,7 @@ to make well.
   - The EPUBCheck source now links the project's About page, which carries the two claims the article makes; the home page does not.
 - **Fixed in three older articles:** a source's publisher line named its site twice ("SIL International, openfontlicense.org · openfontlicense.org", and Bowker's, and SIL's in the open-source article).
 - The importer reads the new page layout these articles arrive in.
+- **"Free or paid" article:** its last picture now sits after the list of mistakes, just below "Paying a monthly subscription for a book a year…", where V asked for it. A picture can now be placed after a named line, not only after a section's first paragraph.
 
 ## 2026-12-05 — Beuk Weekly: the May–June back issues, checked against their sources
 

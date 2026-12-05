@@ -19,6 +19,8 @@ the picture's file, a bar, then the heading of the section it belongs to (straig
 The picture goes after that section's first paragraph, as <figure class="pic">, numbered pic-1, pic-2, ...
 in reading order; in a section with no paragraph (a list), after its first block. A label (p.label) is not a
 paragraph: a picture never stands between a label and the list it names. It has no words of its own: alt="" (an illustration, as the article's lead picture is).
+A line may add a third field, "| after: <words>" (V, 2026-12-05): the picture then goes after the one block
+of that section holding those words (for a list item, after its list), not after the first paragraph.
 An inline* picture without a line, a line naming no file or no heading, two pictures in one section, or
 a section with nothing in it stops the run. A pic-* file an earlier run wrote and this one does not is
 removed.
@@ -804,9 +806,14 @@ def inline_pictures(folder):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        if line.count("|") != 1:
-            raise ValueError(f"{folder.name}: pictures.txt line {n} is not 'picture file | section heading'")
-        name, heading = (s.strip() for s in line.split("|"))
+        parts = [s.strip() for s in line.split("|")]
+        # a third field, "after: <words>" (V, 2026-12-05: "put the last image after this line"), puts the
+        # picture after the one block of that section whose words hold those words, instead of after its
+        # first paragraph
+        if len(parts) not in (2, 3) or (len(parts) == 3 and not re.match(r"after:\s*\S", parts[2])):
+            raise ValueError(f"{folder.name}: pictures.txt line {n} is not 'picture file | section heading [| after: words]'")
+        name, heading = parts[0], parts[1]
+        after = re.sub(r"^after:\s*", "", parts[2]) if len(parts) == 3 else None
         src = folder / name
         if not src.is_file():
             # "inline5bestllm.jpeg" for inline5bestllm.webp (V, 2026-12-05): the one inline picture of that stem
@@ -816,10 +823,10 @@ def inline_pictures(folder):
                 renamed.append((name, same[0]))
         if not src.is_file() or src.suffix.lower() not in PICTURE_TYPES:
             raise ValueError(f"{folder.name}: pictures.txt line {n} names {name!r}, which is no picture in the folder")
-        if any(src == p for p, _ in places):
+        if any(src == p for p, _, _ in places):
             raise ValueError(f"{folder.name}: pictures.txt lists {name} twice")
-        places.append((src, heading))
-    unplaced = [f for f in found if f not in {p.name for p, _ in places}]
+        places.append((src, heading, after))
+    unplaced = [f for f in found if f not in {p.name for p, _, _ in places}]
     if unplaced:
         raise ValueError(f"{folder.name}: inline pictures {unplaced} have no line in pictures.txt")
     return places, renamed
@@ -833,11 +840,24 @@ def place_pictures(folder, body, places):
         if isinstance(n, Out) and n.tag == "h2":
             heads.setdefault(heading_key(out_text(n)), []).append(i)
     at = []
-    for src, heading in places:
+    for src, heading, after in places:
         found = heads.get(heading_key(heading), [])
         if len(found) != 1:
             raise ValueError(f"{folder.name}: pictures.txt puts {src.name} under {heading!r}, "
                              f"{'which is no heading' if not found else 'a heading the article has twice'}")
+        if after:
+            # after the one block of the section that holds those words (a list: after the whole list)
+            end = next((k for k in range(found[0] + 1, len(body)) if isinstance(body[k], Out) and body[k].tag == "h2"), len(body))
+            hits = [k for k in range(found[0] + 1, end)
+                    if isinstance(body[k], Out) and heading_key(after) in heading_key(out_text(body[k]))]
+            if len(hits) != 1:
+                raise ValueError(f"{folder.name}: pictures.txt puts {src.name} after {after!r} in {heading!r}, "
+                                 f"which {'no block there holds' if not hits else 'more than one block there holds'}")
+            i = hits[0]
+            if any(i == j for j, _, _ in at):
+                raise ValueError(f"{folder.name}: two pictures after one block in the section {heading!r}")
+            at.append((i, src, f"the <{body[i].tag}> holding {after[:40]!r}… in {heading!r}"))
+            continue
         # A label (p.label) names the list under it; it is not a paragraph, and a picture never
         # stands between a label and its list (2026-12-04, the pre-launch article's checklist).
         def is_label(n):
