@@ -18,21 +18,21 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
 
 // Two articles on one day go in the order of their addresses. Since V's 2026-12-04 dating ("just follow
 // the folder names") there is one a day, 17 November to 2 December (18 November's, selling direct vs
-// Amazon, came with its picture on 2026-12-05).
+// Amazon, came with its picture on 2026-12-05). The 5 December article, ebook mistakes, came on its day.
 const SLUGS_NEWEST_FIRST = [
-  'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
+  'ebook-mistakes', 'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
   'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist', 'what-beta-readers-look-for',
   'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'open-source-publishing-tools',
   'designed-digital-books', 'manga-comics-digital-layout', 'selling-direct-vs-amazon', 'free-fonts-ebooks',
 ];
 
-test('blog content: the sixteen articles, newest first, whole', () => {
+test('blog content: the seventeen articles, newest first, whole', () => {
   const blog = loadBlogContent('en');
   assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
   assert.deepEqual(checkBlogContent(blog), []);
-  // Served on their folders' dates (V, 2026-12-04), one a day, newest 2 December.
+  // Served on their folders' dates (V, 2026-12-04), one a day 17 November to 2 December, then 5 December.
   assert.deepEqual(blog.posts.map((p) => p.date), [
-    '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
+    '2026-12-05', '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
     '2026-11-24', '2026-11-23', '2026-11-22', '2026-11-21', '2026-11-20', '2026-11-19', '2026-11-18', '2026-11-17',
   ]);
   const first = blog.bySlug.get('pre-launch-checklist')!;
@@ -80,18 +80,29 @@ test('blog content: the sixteen articles, newest first, whole', () => {
     'pre-launch-checklist': 'Bound and checked at Beuk Studio Press.', 'traditional-vs-indie': 'Beukbinders Guild, first class.',
     'open-source-publishing-tools': 'Bound and checked at Beuk Studio Press.', 'designed-digital-books': 'Bound and checked at Beuk Studio Press.',
     'manga-comics-digital-layout': 'Bound and checked at Beuk Studio Press.', 'selling-direct-vs-amazon': 'Bound and checked at Beuk Studio Press.',
-    'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.',
+    'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.', 'ebook-mistakes': null,
   });
   // The posts of 17-21 November (2026-12-04): a table's group rows, numbered lists that carry their
   // count across headings, and sources written as a linked title, a publisher line and a note.
   const fonts = blog.bySlug.get('free-fonts-ebooks')!;
   assert.ok(fonts.body.includes('<tr class="grp"><td colspan="4">Sans serifs</td></tr>'), 'a group row');
   assert.deepEqual([...blog.bySlug.get('designed-digital-books')!.body.matchAll(/<ol start="(\d+)">/g)].map((m) => m[1]), ['5', '9', '16']);
-  assert.ok(fonts.body.includes('<li id="s2"><span class="src-title"><a href="https://openfontlicense.org/ofl-faq/">“OFL-FAQ”, version 1.1-update8 (November 2026)</a></span><br /><span class="src-pub">SIL International, openfontlicense.org'),
+  assert.ok(fonts.body.includes('<li id="s2"><span class="src-title"><a href="https://openfontlicense.org/ofl-faq/">“OFL-FAQ”, version 1.1-update8 (November 2026)</a></span><br /><span class="src-pub">SIL International · openfontlicense.org</span>'),
     'the linked title, then the publisher on a line of its own');
   for (const p of blog.posts) {
-    assert.ok(!p.body.includes('↩') && !p.body.includes('cite-s'), `${p.slug}: the page's back-links to its notes stayed behind`);
+    assert.ok(!p.body.includes('↩') && !/cite-s|#cite-|#source-/.test(p.body), `${p.slug}: the page's back-links to its notes stayed behind`);
   }
+  // The 5 December markup (2026-12-05): the opening paragraph, ornaments as breaks, numbered headings with
+  // their numbers in the words, the table's wrapper, pull quote and check list the blog's own; the page's
+  // own pictures (figure.art) stayed behind, and its notes point at s1, s2, ...
+  const mistakes = blog.bySlug.get('ebook-mistakes')!;
+  assert.match(mistakes.body, /^<p class="lede">You open the finished book on a phone/);
+  assert.ok(mistakes.body.includes('<h3>11. A print PDF sent in place of a proper ebook</h3>'), 'the number stays in the heading');
+  assert.equal((mistakes.body.match(/^<hr \/>$/gm) ?? []).length, 6, 'six ornaments, six breaks');
+  assert.match(mistakes.body, /<div class="tablewrap">\n<table>\n<caption>Cover sizes, as of December 2026<\/caption>/);
+  assert.match(mistakes.body, /<aside class="pull">\n<p>Typos are among the most common quality issues customers report\.<\/p>\n<cite>Amazon KDP, Guide to Kindle Content Quality<sup><a href="#s9">\[9\]<\/a><\/sup><\/cite>\n<\/aside>/);
+  assert.match(mistakes.body, /<ul class="check">\n<li>My advice: check the title is readable/);
+  assert.ok(!/class="(?:num|opening|divider|cite|back|table-wrap|checklist|art[ "])/.test(mistakes.body), "the page's own classes stayed behind");
 });
 
 test('blog: an article that quotes a price says prices are as of the time of writing', () => {
@@ -129,7 +140,11 @@ test('blog: every source in every article is set out one way, and no address is 
       const titleLink = m![1].match(/<a href="(https?:\/\/[^"]+)">/);
       if (titleLink) {
         assert.ok(m![2], `${where}: a linked title with no publisher line`);
-        assert.match(plain(m![2]).split(' · ').pop()!, HOST, `${where}: the publisher line does not end in the site's name`);
+        const pub = plain(m![2]);
+        const site = pub.split(/ · | \/ /).pop()!; // after the blog's "·", or the writer's own "SIL / openfontlicense.org"
+        assert.match(site, HOST, `${where}: the publisher line does not end in the site's name`);
+        // once: "SIL International, openfontlicense.org · openfontlicense.org" was served until 2026-12-05
+        assert.ok(!pub.endsWith(`${site} · ${site}`), `${where}: the publisher line names its site twice: ${pub}`);
       }
     }
   }
@@ -140,6 +155,14 @@ test('blog: every source in every article is set out one way, and no address is 
   assert.match(hh, /<a href="https:\/\/github\.com\/w3c\/epubcheck\/releases\/tag\/v5\.4\.0">EPUBCheck v5\.4\.0<\/a>/);
   const cost = blog.bySlug.get('cost-to-self-publish')!.body;
   assert.ok(cost.includes('a $4.99 ebook earns about $3.45.') && !cost.includes('$3.40'));
+  // ebook-mistakes (2026-12-05): no unsourced claim about what a PDF does on Kindle, and no source that
+  // could not be read (V: "Don't mention the sources if unable to validate"); source 18 is KDP's formats page.
+  const mk = blog.bySlug.get('ebook-mistakes')!.body;
+  assert.ok(mk.includes('KDP lists PDF among its additional accepted formats, not among the formats it suggests.<sup><a href="#s18">[18]</a></sup>'));
+  assert.ok(!/freezes every page|frozen page|lists\.w3\.org|recommended version to check all EPUB 3/.test(mk));
+  assert.ok(mk.includes('was made by the DAISY Consortium for W3C and published on 15 September 2026, and its release notes call it the latest production-ready release.'));
+  assert.match(mk, /<li id="s7"><span class="src-title"><a href="https:\/\/www\.w3\.org\/publishing\/epubcheck\/about\/">About EPUBCheck<\/a>/);
+  assert.match(mk, /<li id="s18"><span class="src-title"><a href="https:\/\/kdp\.amazon\.com\/en_US\/help\/topic\/G200634390">/);
 });
 
 test('blog: a picture replaced under its old name gets a new address (?v= is its bytes\' hash)', () => {
@@ -277,6 +300,14 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-6.jpg', 1600, 873, 'Before you embed a font'],
     ],
     'designed-digital-books': [['pic-1.jpg', 1600, 873, 'Reflowable books that get the small things right']],
+    'ebook-mistakes': [
+      ['pic-1.jpg', 1600, 900, 'The cover and the listing'],
+      ['pic-2.jpg', 1600, 1600, 'The words on the page'],
+      ['pic-3.jpg', 1600, 1600, 'Pictures and the readers who cannot see them'],
+      ['pic-4.jpg', 1600, 1600, 'The file and its navigation'],
+      ['pic-5.jpg', 1600, 1600, 'Front matter, back matter and the rules'],
+      ['pic-6.jpg', 1600, 1600, 'Before you upload'],
+    ],
     'open-source-publishing-tools': [
       ['pic-1.jpg', 1600, 873, 'What the licence actually promises you'],
       ['pic-2.jpg', 1600, 1600, 'Building and repairing the ebook: Sigil and calibre'],
@@ -288,7 +319,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   // list has a label over it (p.label), which is not a paragraph: the picture follows the list, never
   // standing between a label and its list.
   const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right',
-    'Your open-source toolkit, step by step', 'The checklist', 'Before you choose a tool']);
+    'Your open-source toolkit, step by step', 'The checklist', 'Before you choose a tool', 'Before you upload']);
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
     assert.ok(p.pictures.every((x) => /^[0-9a-f]{10}$/.test(x.version)), `${slug}: each has its own version`);
@@ -364,7 +395,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.ok(!/<script|\sstyle="/.test(index.html), 'no script and no inline style (the Caddyfile policy)');
     const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
     assert.deepEqual(order, SLUGS_NEWEST_FIRST);
-    assert.match(index.html, /<li class="tile newest">\s*<a href="\/blog\/best-llm-skills-writing">/);
+    assert.match(index.html, /<li class="tile newest">\s*<a href="\/blog\/ebook-mistakes">/);
     assert.equal((index.html.match(/class="t-pic"/g) ?? []).length, SLUGS_NEWEST_FIRST.length);
 
     const p = blog.bySlug.get('arc-team')!;

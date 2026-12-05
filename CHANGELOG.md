@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-05 — Blog: "15 Mistakes That Make Your eBook Look Amateur"
+
+- **New article** (5 December), with six pictures, one per section. Every source was read before it went in.
+- **Corrections, each with its reason in `tools/blog/corrections.json`:**
+  - Mistake 11 no longer says a print PDF "freezes every page" on Kindle, because no source says so. It now cites KDP's own file-formats page, which lists PDF among its additional accepted formats rather than its suggested ones.
+  - A W3C mailing-list post that could not be read is no longer cited. The EPUBCheck 5.4.0 sentence now cites the release itself on GitHub, and says what its notes say: "the latest production-ready release", made by the DAISY Consortium for W3C.
+  - The EPUBCheck source now links the project's About page, which carries the two claims the article makes; the home page does not.
+- **Fixed in three older articles:** a source's publisher line named its site twice ("SIL International, openfontlicense.org · openfontlicense.org", and Bowker's, and SIL's in the open-source article).
+- The importer reads the new page layout these articles arrive in.
+
 ## 2026-12-05 — Beuk Weekly: the May–June back issues, checked against their sources
 
 - **Eight new back issues:** the weeks of 11 May to 29 June 2026 are now Editions 1–8. Every existing issue moves up eight, so the stand holds 26 issues (PR #132).
