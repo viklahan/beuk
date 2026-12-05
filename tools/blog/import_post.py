@@ -50,7 +50,18 @@ wrote and stops on any difference. Only markup changes:
     posts of 17-21 November), the title is the blog's src-title holding its link and the publisher
     line its src-pub, each on a line of its own as the page set them; the page's "↩" back-links
     (a.src-back, to the note's own anchor, which the blog does not keep) are dropped, each checked
-    to be exactly that.
+    to be exactly that;
+  - every source is then set out one way (V, 2026-12-05): its title, linked to the work; a line with its
+    publisher and the site the link goes to; a line with the writer's note. An address written out as
+    a link's words (https://..., kdp.amazon.com/en_US/...) is not printed: the title links there, and
+    the site's name (www. dropped) follows the publisher, unless the publisher line already ends in a
+    site's name. In a note, such an address shows the site's name, still linked. The full stops and
+    the "and" that stood between the parts go with it. Each source is checked word for word against
+    itself as written, but for exactly those pieces (one_source, check_source).
+CORRECTIONS. corrections.json lists corrections to a writer's page (a figure, a release), each with what
+it rests on. They are made to the page before it is read, so the word check and every later re-import
+keep them; each must match the page exactly once, or the run stops, and the run says each one it made.
+The writer's own copy keeps its old words.
 An element, class or link the lists below do not know stops the run, by name: a new kind of thing in a
 post is a decision, never something to drop quietly. fact-check.md is never copied: it is the
 writer's private record, and this repository is public.
@@ -324,6 +335,191 @@ def meta_line(category, d, minutes):
     return f"The Beuk Blog · {category} · {long_date(d)} · {minutes} min read"
 
 
+# ---------------------------------------------------------------- the sources, in one form
+
+def norm_address(s):
+    """An address as compared: no scheme, no www., no trailing slash."""
+    s = re.sub(r"^https?://", "", s.strip())
+    return re.sub(r"^www\.", "", s).rstrip("/")
+
+
+class Gen(str):
+    """Words the importer puts in a source (the site's name): served as written, left out of the check."""
+
+
+def is_address_link(n):
+    """A link whose words are its own address written out: they begin with the site the link goes to
+    (https://spiegel..., kdp.amazon.com/en_US/..., kobowritinglife.zendesk.com/…/3600..., "eur-lex.europa.eu,
+    LEGISSUM:4403933"). A name the
+    writer gave it (the introduction, daisy/ace, answer/107073) is not one."""
+    if not (isinstance(n, Out) and n.tag == "a" and re.match(r"https?://", n.attrs.get("href", ""))):
+        return False
+    t = one_line(out_text(n))
+    m = re.match(r"(?:https?://)?(?:www\.)?([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)(?=$|[^A-Za-z0-9.-])", t)
+    return bool(m) and m.group(1).lower() == host_of(n.attrs["href"])
+
+
+def host_of(href):
+    from urllib.parse import urlsplit
+    return re.sub(r"^www\.", "", urlsplit(href).hostname or "")
+
+
+def is_span(n, cls):
+    return isinstance(n, Out) and n.tag == "span" and n.attrs.get("class") == cls
+
+
+def trim(pieces, lead=r"[\s.]*", tail=r"[\s]*"):
+    """A field's pieces without the separators at its ends (spaces and the full stops between fields)."""
+    pieces = [p for p in pieces]
+    while pieces and isinstance(pieces[0], str) and not re.sub(rf"^{lead}", "", pieces[0]):
+        pieces.pop(0)
+    while pieces and isinstance(pieces[-1], str) and not re.sub(rf"{tail}$", "", pieces[-1]):
+        pieces.pop()
+    if pieces and isinstance(pieces[0], str):
+        pieces[0] = re.sub(rf"^{lead}", "", pieces[0])
+    if pieces and isinstance(pieces[-1], str):
+        pieces[-1] = re.sub(rf"{tail}$", "", pieces[-1])
+    return pieces
+
+
+def links_in(pieces):
+    out = []
+    for p in pieces:
+        if isinstance(p, Out):
+            if p.tag == "a":
+                out.append(p)
+            out.extend(links_in(p.children))
+    return out
+
+
+def link_quoted_titles(title, hrefs, where):
+    """Two or more addresses after a title that names as many works in quotes (“A” and “B”): each name
+    links to its own address, in order."""
+    if not all(isinstance(p, str) for p in title):
+        raise ValueError(f"{where}: {len(hrefs)} addresses after a title that is more than words")
+    text_ = "".join(title)
+    quoted = list(re.finditer(r"“[^”]+”", text_))
+    if len(quoted) != len(hrefs):
+        raise ValueError(f"{where}: {len(hrefs)} addresses but {len(quoted)} titles in quotes to link them to")
+    out, at = [], 0
+    for m, h in zip(quoted, hrefs):
+        out += [text_[at:m.start()], Out("a", {"href": h}, [m.group(0)])]
+        at = m.end()
+    return [p for p in out + [text_[at:]] if p != ""]
+
+
+def one_source(kids, where):
+    """A source as the blog shows every one (V, 2026-12-05: "maintain consistency ... instead of pasting
+    full line urls"): its title, linked to the work; a line with its publisher and the site the link goes
+    to; a line with the writer's note. The four ways the posts were written all carry title, publisher,
+    (address), note in that order; this takes them apart and sets them out one way. The words are the
+    writer's: only an address written out as a link's words goes (the title links there instead), with
+    the full stops and the "and" that stood between the parts, and the site's name is added after the
+    publisher. Returns (kids, the pieces taken out) for the check; the words put in are Gen."""
+    ks = [k for k in kids if not (isinstance(k, str) and not k.strip())]
+    seq = list(kids)
+    while seq and isinstance(seq[0], str) and not seq[0].strip():
+        seq.pop(0)
+    dropped = set()  # the pieces taken out, by identity
+    if not ks:
+        raise ValueError(f"{where}: an empty source")
+    # the title
+    if is_span(seq[0], "src-title"):
+        title, rest = list(seq[0].children), seq[1:]
+    elif isinstance(seq[0], Out) and seq[0].tag in ("a", "cite") and not is_address_link(seq[0]):
+        title, rest = [seq[0]], seq[1:]
+    else:
+        at = next((i for i, k in enumerate(seq) if is_span(k, "src-pub")), None)
+        if at is None:
+            raise ValueError(f"{where}: a source whose title cannot be told from the rest (no publisher line)")
+        title, rest = seq[:at], seq[at:]
+    # the publisher
+    rest = [k for k in rest if not (isinstance(k, Out) and k.tag == "br")]
+    while rest and isinstance(rest[0], str) and not rest[0].strip(". "):
+        dropped.add(id(rest.pop(0)))
+    if rest and is_span(rest[0], "src-pub"):
+        pub, rest = list(rest[0].children), rest[1:]
+    else:
+        at = next((i for i, k in enumerate(rest) if is_address_link(k) or is_span(k, "src-note")), len(rest))
+        pub, rest = rest[:at], rest[at:]
+    # the addresses written out, straight after the publisher, and what stood between them
+    hrefs = []
+    while True:
+        while rest and isinstance(rest[0], str) and re.fullmatch(r"[\s.,]*(?:and)?[\s.,]*", rest[0]):
+            dropped.add(id(rest.pop(0)))
+        if rest and is_address_link(rest[0]):
+            a = rest.pop(0)
+            hrefs.append(a.attrs["href"])
+            dropped.add(id(a))
+            continue
+        break
+    # the note: its own span, or the words left
+    if len(rest) == 1 and is_span(rest[0], "src-note"):
+        note = list(rest[0].children)
+    else:
+        note = rest
+    if any(is_span(k, c) for k in title + pub for c in ("src-title", "src-pub", "src-note"))             or any(is_span(k, "src-title") for k in note):
+        raise ValueError(f"{where}: a source part inside another")
+
+    def in_note(pieces):
+        """A note's own "Also:" source (designed-digital-books) keeps its words: its publisher's span is
+        undone, and an address written out as a link's words becomes the site's name, still linked."""
+        out = []
+        for p in pieces:
+            if is_span(p, "src-pub") or is_span(p, "src-note"):
+                out += in_note(p.children)
+            elif is_address_link(p):
+                host = host_of(p.attrs["href"])
+                said = one_line(out_text(p))
+                if said == host:
+                    out.append(p)
+                else:
+                    out.append(Out("a", {"href": p.attrs["href"]}, [Gen(host)]))
+                    dropped.add(id(p))
+            elif isinstance(p, Out):
+                out.append(Out(p.tag, p.attrs, in_note(p.children)))
+            else:
+                out.append(p)
+        return out
+    note = in_note(note)
+    title, pub, note = trim(title, tail=r"[\s.]*"), trim(pub, tail=r"[\s.]*"), trim(note)
+    if hrefs:
+        if links_in(title):
+            raise ValueError(f"{where}: a linked title with an address written out as well")
+        title = [Out("a", {"href": hrefs[0]}, title)] if len(hrefs) == 1 else link_quoted_titles(title, hrefs, where)
+    first = links_in(title)
+    if first and re.match(r"https?://", first[0].attrs["href"]):
+        host = host_of(first[0].attrs["href"])
+        said = one_line("".join(out_text(p) for p in pub))
+        # a publisher line that already ends in a site's name keeps the writer's naming (the 17-21 November
+        # posts give it: "webtypography.net" for webtypography.net.clagnut.com; "GOV.UK")
+        if host and not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", said.split(" · ")[-1]):
+            pub = pub + [Gen(" · " + host if said else host)]
+    out = [Out("span", {"class": "src-title"}, title)]
+    if pub:
+        out += [Out("br"), Out("span", {"class": "src-pub"}, pub)]
+    if note:
+        out += [Out("br"), Out("span", {"class": "src-note"}, note)]
+    return out, dropped
+
+
+def check_source(where, before, after, dropped):
+    """Every word of the source as written is in the source as served, in order, but for the address and
+    the separators taken out and the site's name put in; full stops and commas at a word's end aside
+    (they stood between the parts)."""
+    def norm(ws):
+        return [w for w in (re.sub(r"[.,;]+$", "", w) for w in ws) if w]
+    def spaced(n, skip):  # a space at every element's edges, on both sides alike: the parts are regrouped
+        if skip(n):
+            return " "
+        return n if isinstance(n, str) else " " + "".join(spaced(c, skip) for c in n.children) + " "
+    read = norm(words("".join(spaced(k, lambda n: id(n) in dropped) for k in before)))
+    wrote = norm(words("".join(spaced(k, lambda n: isinstance(n, Gen)) for k in after)))
+    if read != wrote:
+        i = next((k for k, (x, y) in enumerate(zip(read, wrote)) if x != y), min(len(read), len(wrote)))
+        raise ValueError(f"{where}: the words differ at word {i}: read {read[max(0, i - 5):i + 5]}, wrote {wrote[max(0, i - 5):i + 5]}")
+
+
 # ---------------------------------------------------------------- one post
 
 def artifact_map(root):
@@ -355,7 +551,32 @@ def drop_back_links(folder, sources, imp):
         raise ValueError(f"{folder.name}: a src-back that is not directly in a source")
 
 
-def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_from_folder=False):
+CORRECTIONS = Path(__file__).resolve().with_name("corrections.json")
+
+
+def load_corrections(path=CORRECTIONS):
+    """slug -> [{from, to, why}]: corrections.json, if it is there."""
+    import json
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def apply_corrections(slug, page, corrections):
+    """The page with its listed corrections made: each 'from' must stand in it exactly once."""
+    done = []
+    for c in (corrections or {}).get(slug, []):
+        n = page.count(c["from"])
+        if n != 1:
+            raise ValueError(f"{slug}: the correction {c['from'][:60]!r} is in the page {n} times, not once"
+                             " (the page changed: check corrections.json)")
+        page = page.replace(c["from"], c["to"])
+        done.append(c["why"])
+    return page, done
+
+
+def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_from_folder=False, corrections=None):
     m = re.match(r"(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$", folder.name)
     if not m:
         raise ValueError(f"{folder.name}: a post folder is named YYYY-MM-DD-slug, in lower case")
@@ -363,7 +584,8 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     pages = sorted(folder.glob("*.html"))
     if len(pages) != 1:
         raise ValueError(f"{folder.name}: expected one .html, found {len(pages)}")
-    root = parse(pages[0].read_text(encoding="utf-8"))
+    page, corrected = apply_corrections(slug, pages[0].read_text(encoding="utf-8"), corrections)
+    root = parse(page)
     imp = Importer(slug, artifact_slugs)
 
     h1 = find(root, lambda n: n.tag == "h1")
@@ -462,7 +684,8 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
 
     # the inline pictures: placed now, so the word check below reads the article as it is written out;
     # their sizes are filled in once the files are made
-    pictures = place_pictures(folder, body, inline_pictures(folder))
+    places, renamed = inline_pictures(folder)
+    pictures = place_pictures(folder, body, places)
 
     # word for word: what was read against what is written
     read = words(" ".join([text(h1), text(stand), text(meta), "".join(text(c, True) for c in body_nodes), text(made), text(caption) if caption is not None else "", text(sources, True)]))
@@ -470,6 +693,11 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     if read != wrote:
         i = next((k for k, (a, b) in enumerate(zip(read, wrote)) if a != b), min(len(read), len(wrote)))
         raise ValueError(f"{folder.name}: the words differ at word {i}: read {read[max(0, i - 6):i + 6]}, wrote {wrote[max(0, i - 6):i + 6]}")
+    # then every source set out one way, each checked word for word against itself as written
+    for li in items:
+        kids, dropped = one_source(li.children, f"{folder.name} source {li.attrs['id']}")
+        check_source(f"{folder.name} source {li.attrs['id']}", li.children, kids, dropped)
+        li.children = kids
 
     thumbs = [p for p in folder.iterdir() if p.is_file() and p.name.lower().startswith("tb")]
     if len(thumbs) != 1:
@@ -507,6 +735,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     ])
     (dest / "post.html").write_text(front + "\n" + "\n".join(blocks) + "\n" + serialize(srcs) + "\n", encoding="utf-8", newline="\n")
     return {"slug": slug, "dest": dest.name, "redated": redated, "words": len(read), "sources": len(items), "links": imp.links_mapped,
+            "corrected": corrected, "renamed": renamed,
             "dropped": imp.dropped, "thumb": f"{w}x{h}", "from": thumbs[0].name,
             "pictures": [(stem, src.name, heading, f"{img.attrs['width']}x{img.attrs['height']}") for stem, src, heading, img in pictures]}
 
@@ -520,15 +749,16 @@ def heading_key(s):
 
 
 def inline_pictures(folder):
-    """The folder's inline pictures and the heading each goes under, as its pictures.txt lists them."""
+    """The folder's inline pictures and the heading each goes under, as its pictures.txt lists them; and the
+    lines that name a picture by another extension than its file's ([(as written, the file)])."""
     found = sorted(p.name for p in folder.iterdir()
                    if p.is_file() and p.name.lower().startswith("inline") and p.suffix.lower() in PICTURE_TYPES)
     listing = folder / "pictures.txt"
     if not listing.exists():
         if found:
             raise ValueError(f"{folder.name}: inline pictures {found} but no pictures.txt saying where each goes")
-        return []
-    places = []
+        return [], []
+    places, renamed = [], []
     for n, line in enumerate(listing.read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("#"):
@@ -537,6 +767,12 @@ def inline_pictures(folder):
             raise ValueError(f"{folder.name}: pictures.txt line {n} is not 'picture file | section heading'")
         name, heading = (s.strip() for s in line.split("|"))
         src = folder / name
+        if not src.is_file():
+            # "inline5bestllm.jpeg" for inline5bestllm.webp (V, 2026-12-05): the one inline picture of that stem
+            same = [f for f in found if Path(f).stem.lower() == Path(name).stem.lower()]
+            if len(same) == 1:
+                src = folder / same[0]
+                renamed.append((name, same[0]))
         if not src.is_file() or src.suffix.lower() not in PICTURE_TYPES:
             raise ValueError(f"{folder.name}: pictures.txt line {n} names {name!r}, which is no picture in the folder")
         if any(src == p for p, _ in places):
@@ -545,7 +781,7 @@ def inline_pictures(folder):
     unplaced = [f for f in found if f not in {p.name for p, _ in places}]
     if unplaced:
         raise ValueError(f"{folder.name}: inline pictures {unplaced} have no line in pictures.txt")
-    return places
+    return places, renamed
 
 
 def place_pictures(folder, body, places):
@@ -612,14 +848,19 @@ def main():
                        help="where a folder's date and the page's dateline differ, serve the post on the folder's date (said per post)")
     a = ap.parse_args()
     failed = 0
+    corrections = load_corrections()
     for folder in a.folders:
         try:
-            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page, a.date_from_folder)
+            r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page, a.date_from_folder, corrections)
             print(f"{r['dest']}: {r['words']} words, {r['sources']} sources, picture {r['from']} -> {r['thumb']}")
             if r["redated"]:
                 print(f"    from {folder.name}: the folder says {r['redated'][0]}, the page {r['redated'][1]}; served on the {r['redated'][2]}'s date")
             for old, new in r["links"]:
                 print(f"    link {old} -> {new}")
+            for written, file in r["renamed"]:
+                print(f"    pictures.txt says {written}: the folder's picture of that name is {file}")
+            for why in r["corrected"]:
+                print(f"    corrected (corrections.json): {why}")
             for stem, src, heading, size in r["pictures"]:
                 print(f"    {stem}.jpg <- {src} ({size}), after {heading}")
             if r["dropped"]:
