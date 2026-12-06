@@ -10,6 +10,7 @@ to make well.
 - **The list of sources at the end is about a third as long:** one line per source, with "What it supports" opening the same card. For the fonts article (24 sources) that is 889 px instead of 2,705 on a desktop, and 1,582 instead of 4,308 on a phone.
 - **No script.** The cards use the browser's own popover feature. A browser without it gets the old behaviour: the note jumps to the full list.
 - The articles themselves are unchanged; this is only how the blog shows them.
+- **The blog's stylesheet address now carries its own version,** so a page and its styles always change together. A reader who visited in the hours before an update no longer sees the new page with the old styles.
 
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
 

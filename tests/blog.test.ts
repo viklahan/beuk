@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { longDate, quotesPrices, renderBlogPost } from '../src/blog/render.js';
+import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -609,7 +609,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.match(index.html, /<h1>The Beuk Blog<\/h1>/);
     assert.match(index.html, /<header class="topbar">/);
     assert.match(index.html, /href="\/site\/site\.css"/);
-    assert.match(index.html, /href="\/site\/blog\.css"/);
+    assert.match(index.html, /href="\/site\/blog\.css\?v=[0-9a-f]{10}"/);
     assert.match(index.html, /href="\/assets\/fonts\/fonts-site\.css"/);
     assert.ok(!/<script|\sstyle="/.test(index.html), 'no script and no inline style (the Caddyfile policy)');
     const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
@@ -804,5 +804,20 @@ test('blog: a note opens its source where it is cited, and the list at the end o
   for (const slug of ['cost-to-self-publish', 'traditional-vs-indie', 'too-late-after-45', 'what-beta-readers-look-for']) {
     const html = renderBlogPost(testConfig(), blog, blog.bySlug.get(slug)!);
     assert.ok(!html.includes('class="cite-open"') && (html.match(/class="src-open"/g) ?? []).length > 10, slug);
+  }
+});
+
+test('blog: the pages link their stylesheet by the hash of its bytes, so a new page never meets an old sheet (2026-12-06)', async () => {
+  // The edge keeps /site/blog.css in the browser for 4 hours. A page that needs new rules (the note buttons)
+  // set with the old sheet shows each note twice. ?v= is the sheet's own hash, so the address changes with it.
+  const { createHash } = await import('node:crypto');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'));
+  const href = `/site/blog.css?v=${createHash('sha256').update(css).digest('hex').slice(0, 10)}`;
+  assert.equal(blogCssHref(), href);
+  const blog = loadBlogContent('en');
+  for (const html of [renderBlogIndex(testConfig(), blog), renderBlogPost(testConfig(), blog, blog.posts[0])]) {
+    assert.ok(html.includes(`<link rel="stylesheet" href="${href}" />`), 'the page links the sheet by its hash');
+    assert.ok(!html.includes('href="/site/blog.css"'), 'no page links the sheet without its hash');
   }
 });
