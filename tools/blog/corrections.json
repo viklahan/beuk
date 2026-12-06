@@ -1,5 +1,122 @@
 {
   "_about": "Corrections to a writer's page, made by the importer before it reads the page, so that re-importing cannot bring the old words back. Keyed by the post's slug. Each 'from' must occur in the page exactly once, or the run stops. The writer's own copy keeps its old words; each 'why' says what the correction rests on.",
+  "_rewritten": {
+    "passive-income-digital-publishing": "V, 2026-12-06: rewritten as a blog, the data then what it means then what to do; checked with Hemingway Editor, write-good and LanguageTool; no new facts, every new number is arithmetic on the article's own"
+  },
+  "_absorbed": {
+    "passive-income-digital-publishing": [
+      {
+        "from": "a standardised count from the start of chapter one to the end of the book, with images counting towards it.",
+        "to": "a standardised count from where the book opens, which Amazon typically sets at chapter one, to the end of the book, with images counting towards it.",
+        "why": "Claim 18, DRIFT. KDP KENP page (read directly 5 Dec 2026): 'This starts at the Start Reading Location (SRL) and goes to the end of your book. Amazon typically sets the SRL at chapter 1.'"
+      },
+      {
+        "from": "KDP pays royalties about 60 days after the end of the month a sale was reported in.",
+        "to": "KDP pays royalties about 60 days after the end of the month, once you meet the monthly minimum sales threshold.",
+        "why": "Claim 34, DRIFT. KDP Timelines (read directly 5 Dec 2026): 'Approximately 60 days after the end of the month once you meet the monthly minimum sales threshold.'"
+      },
+      {
+        "from": "Going wide means selling the ebook everywhere except Amazon,",
+        "to": "Going wide means selling the ebook beyond Amazon,",
+        "why": "Claim 38, NOT IN SOURCE, and at odds with the article's own advice in the same section ('publish to Amazon direct through KDP'). No source read defines the term."
+      },
+      {
+        "from": "ISBNs are the one cost that surprises new publishers, because each format needs its own number.",
+        "to": "ISBNs are a separate cost, because each format needs its own number.",
+        "why": "Claim 44, NOT IN SOURCE: no source read says what surprises new publishers."
+      },
+      {
+        "from": "against 61% of traditionally published authors.",
+        "to": "against 61% of traditionally published authors at commercial presses.",
+        "why": "Claim 53, DRIFT (scope). Authors Guild report (read directly 5 Dec 2026): '84 percent of self-published authors reported publishing new books compared to 61 percent of traditionally published authors at commercial presses and 37 percent of traditionally published authors at academic and educational presses.'"
+      },
+      {
+        "from": ">2023 Author Income Survey Report</a>",
+        "to": ">U.S. Published Book Author 5-Year Income Study (2023)</a>",
+        "why": "Source 18's title as the PDF gives it on its first page."
+      },
+      {
+        "from": "Where this article gives my judgement rather than a store rule, it says so, starting with the words \"My advice\". Everything else is a rule or figure from the source named beside it, as of December 2026.",
+        "to": "Rules and figures are as of December 2026.",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: price inside the 70% band",
+        "to": "Price inside the 70% band",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: keep the ebook at least 20% below the paperback list price, s",
+        "to": "I would advise you to keep the ebook at least 20% below the paperback list price, s",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: put the renewal date in y",
+        "to": "Put the renewal date in y",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: use KDP for copies sold o",
+        "to": "Use KDP for copies sold o",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: publish to Amazon direct ",
+        "to": "I would suggest you publish to Amazon direct ",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: buy the block of ten if y",
+        "to": "Buy the block of ten if y",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: one book rarely pays a wa",
+        "to": "First, the data suggests to me that one book rarely pays a wa",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: the income is lumpy by ge",
+        "to": "Second, the income looks lumpy by ge",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: judge the income across a",
+        "to": "Judge the income across a",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: price the ebook inside th",
+        "to": "Price the ebook inside th",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: keep the ebook at least 2",
+        "to": "Keep the ebook at least 2",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: put the Select renewal da",
+        "to": "Put the Select renewal da",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: route Amazon direct throu",
+        "to": "Route Amazon direct throu",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: buy ISBNs in a block of t",
+        "to": "Buy ISBNs in a block of t",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      },
+      {
+        "from": "My advice: read your payment reports",
+        "to": "Read your payment reports",
+        "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+      }
+    ]
+  },
   "cost-to-self-publish": [
     {
       "from": "a $4.99 ebook earns about $3.40.",
@@ -417,118 +534,6 @@
     {
       "from": "My advice: if you use a drop cap, ch",
       "to": "If you use a drop cap, ch",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    }
-  ],
-  "passive-income-digital-publishing": [
-    {
-      "from": "a standardised count from the start of chapter one to the end of the book, with images counting towards it.",
-      "to": "a standardised count from where the book opens, which Amazon typically sets at chapter one, to the end of the book, with images counting towards it.",
-      "why": "Claim 18, DRIFT. KDP KENP page (read directly 5 Dec 2026): 'This starts at the Start Reading Location (SRL) and goes to the end of your book. Amazon typically sets the SRL at chapter 1.'"
-    },
-    {
-      "from": "KDP pays royalties about 60 days after the end of the month a sale was reported in.",
-      "to": "KDP pays royalties about 60 days after the end of the month, once you meet the monthly minimum sales threshold.",
-      "why": "Claim 34, DRIFT. KDP Timelines (read directly 5 Dec 2026): 'Approximately 60 days after the end of the month once you meet the monthly minimum sales threshold.'"
-    },
-    {
-      "from": "Going wide means selling the ebook everywhere except Amazon,",
-      "to": "Going wide means selling the ebook beyond Amazon,",
-      "why": "Claim 38, NOT IN SOURCE, and at odds with the article's own advice in the same section ('publish to Amazon direct through KDP'). No source read defines the term."
-    },
-    {
-      "from": "ISBNs are the one cost that surprises new publishers, because each format needs its own number.",
-      "to": "ISBNs are a separate cost, because each format needs its own number.",
-      "why": "Claim 44, NOT IN SOURCE: no source read says what surprises new publishers."
-    },
-    {
-      "from": "against 61% of traditionally published authors.",
-      "to": "against 61% of traditionally published authors at commercial presses.",
-      "why": "Claim 53, DRIFT (scope). Authors Guild report (read directly 5 Dec 2026): '84 percent of self-published authors reported publishing new books compared to 61 percent of traditionally published authors at commercial presses and 37 percent of traditionally published authors at academic and educational presses.'"
-    },
-    {
-      "from": ">2023 Author Income Survey Report</a>",
-      "to": ">U.S. Published Book Author 5-Year Income Study (2023)</a>",
-      "why": "Source 18's title as the PDF gives it on its first page."
-    },
-    {
-      "from": "Where this article gives my judgement rather than a store rule, it says so, starting with the words \"My advice\". Everything else is a rule or figure from the source named beside it, as of December 2026.",
-      "to": "Rules and figures are as of December 2026.",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: price inside the 70% band",
-      "to": "Price inside the 70% band",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: keep the ebook at least 20% below the paperback list price, s",
-      "to": "I would advise you to keep the ebook at least 20% below the paperback list price, s",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: put the renewal date in y",
-      "to": "Put the renewal date in y",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: use KDP for copies sold o",
-      "to": "Use KDP for copies sold o",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: publish to Amazon direct ",
-      "to": "I would suggest you publish to Amazon direct ",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: buy the block of ten if y",
-      "to": "Buy the block of ten if y",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: one book rarely pays a wa",
-      "to": "First, the data suggests to me that one book rarely pays a wa",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: the income is lumpy by ge",
-      "to": "Second, the income looks lumpy by ge",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: judge the income across a",
-      "to": "Judge the income across a",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: price the ebook inside th",
-      "to": "Price the ebook inside th",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: keep the ebook at least 2",
-      "to": "Keep the ebook at least 2",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: put the Select renewal da",
-      "to": "Put the Select renewal da",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: route Amazon direct throu",
-      "to": "Route Amazon direct throu",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: buy ISBNs in a block of t",
-      "to": "Buy ISBNs in a block of t",
-      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
-    },
-    {
-      "from": "My advice: read your payment reports",
-      "to": "Read your payment reports",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
