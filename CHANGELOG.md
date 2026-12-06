@@ -4,6 +4,21 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
+
+- **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.
+- **146 corrections across the six, each with its reason in `tools/blog/corrections.json`.** Among them:
+  - The AI article no longer says Amazon lets you publish three books a day. KDP's own help page now limits you to two new titles per book format each week.
+  - The game-design article now says "many" readers will not finish a book, not "most", as its source on completion rates supports.
+  - A source that could not be read is no longer cited:
+    - in the fonts article, the IRS's Publication 1167 replaces a Tax Notes page;
+    - in the game-design article, Marc Brysbaert's own preprint of his reading-rate study replaces a PsycNet page.
+- **One article a day:** the blog now runs from 11 November to 6 December, on the dates in V's folder names. "15 Mistakes That Make Your eBook Look Amateur" moves from 5 to 12 November.
+- **Two new addresses:**
+  - `/blog/ebook-mistakes` is now `/blog/ebook-mistakes-writers-make`;
+  - `/blog/designed-digital-books` is now `/blog/20-beautifully-designed-digital-books`.
+  The old addresses, and their pictures' addresses, redirect to the new ones, so links already shared keep working.
+
 ## 2026-12-05 — Blog: "15 Mistakes That Make Your eBook Look Amateur"
 
 - **New article** (5 December), with six pictures, one per section. Every source was read before it went in.

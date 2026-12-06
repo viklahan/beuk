@@ -1,0 +1,110 @@
+---
+title: 10 Typography Rules Worth Breaking
+category: Typography
+date: 2026-12-05
+standfirst: Ten rules typesetting guides repeat, the source each one comes from, and the cases where breaking it makes the book easier to read.
+readMinutes: 9
+made: How this was made: this article was drafted by Beuk correspondent with the help of Claude, an AI model made by Anthropic, and every fact in it was checked against the sources below.
+thumbnail: thumb.jpg
+thumbnailWidth: 1600
+thumbnailHeight: 900
+thumbnailAlt: Oil still life: a brass ruler, a stack of cream paper and a small inkwell on a walnut table draped with deep green linen
+importedFrom: 2026-12-05-10-typography-rules-worth-breaking/10-typography-rules-worth-breaking.html
+---
+<p>You set the body text, step back, and the page still looks wrong. The lines are the right length, the font is a respectable serif, and yet the spread feels cramped, or grey, or oddly hard to follow.</p>
+<p>Most of them are not laws. Some are agreed judgements, some are one person's working range, some are accessibility requirements. This article names ten of them, gives the source for each, and says when the source allows a break. Where a line below is my own advice rather than a documented rule, it is marked My advice. Where a rule is convention rather than a documented rule, the text says so. All sources were checked in December 2026.</p>
+<h2>The line: how long, how loose</h2>
+<h3>Rule 1. A line must hold 66 characters.</h3>
+<p>Bringhurst, in The Elements of Typographic Style, calls 45 to 75 characters satisfactory for a single-column page, and 66 widely regarded as ideal.<sup><a href="#s4">4</a></sup><sup><a href="#s3">3</a></sup> He is reporting a consensus among typographers, not announcing the result of an experiment.<sup><a href="#s3">3</a></sup></p>
+<aside class="pull">
+<p>Speed and preference split.</p>
+</aside>
+<p>Butterick, in Practical Typography, puts the average line at 45 to 90 characters, spaces included,<sup><a href="#s1">1</a></sup> and the United States Web Design System gives the same range, with 66 as a good target for long texts.<sup><a href="#s2">2</a></sup> WCAG success criterion 1.4.8, a level AAA provision, asks for a way to keep lines to no more than 80 characters.<sup><a href="#s5">5</a></sup></p>
+<p>Dyson and Kipping, in a 1998 study of reading from a screen, tested lines from 25 to 100 characters and found the longest lines were read faster than the shortest, with comprehension unchanged, while readers rated 55 characters a line as easiest to read.<sup><a href="#s6">6</a></sup></p>
+<p>My advice: count the characters on one full line and keep it inside 45 to 90, nearer 66 for a novel.</p>
+<p>One trap sits inside this rule. In CSS, 66ch does not give you 66 characters: the ch unit is the width of the digit zero, which in most text faces is wider than the average character in running prose, so a column set to 66ch usually holds around 70 to 75 characters.<sup><a href="#s7">7</a></sup> If you want about 66, start near 60ch and count the real lines.</p>
+<h3>Rule 2. Line spacing must sit between 120 and 145 percent.</h3>
+<p>Butterick gives 120 to 145 percent of the point size for line spacing.<sup><a href="#s1">1</a></sup> At 11 point, 130 percent means leading of 14.3 points. The range is one practitioner's recommendation, and Butterick does not claim otherwise.</p>
+<p>Two documented figures sit outside it. The Web Design System says longer texts should have a line height of at least 1.5, above Butterick's ceiling.<sup><a href="#s2">2</a></sup> WCAG success criterion 1.4.12, at level AA, requires that no content or function is lost when a reader raises line height to 1.5 times the font size, paragraph spacing to twice the font size, letter spacing to 0.12 times, and word spacing to 0.16 times.<sup><a href="#s8">8</a></sup> The criterion does not require your default to be 1.5. It requires your layout to survive when a reader applies 1.5.</p>
+<p>My advice: start at 130 percent, then test the page with line height forced to 1.5. If anything clips, the fault is the fixed height, not the leading.</p>
+<figure class="pic"><img src="pic-1.jpg" width="1600" height="1600" alt="Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper" /><figcaption>Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper</figcaption></figure>
+<hr />
+<h2>The edges: justify and centre</h2>
+<h3>Rule 3. Body text must be justified.</h3>
+<p>This is convention, not a documented rule. Butterick writes that justification is a matter of personal preference and is not a signifier of professional typography.<sup><a href="#s9">9</a></sup> </p>
+<p>Justified text makes both edges straight by stretching or squeezing the spaces between words. Without hyphenation, the only way to fill a line is to widen its spaces, and when wide spaces on several lines happen to line up, they form pale streaks running down the paragraph, called rivers. Butterick's rule is blunt: always use hyphenation with justified text.<sup><a href="#s9">9</a></sup> The Web Design System adds that justified text does not yet display well enough in a web browser to be considered a best practice<sup><a href="#s2">2</a></sup>, and WCAG 1.4.8 asks for a way to present text that is not justified at all.<sup><a href="#s5">5</a></sup></p>
+<p>My advice: in a reflowable ebook, set body text flush left. In print, justify only with hyphenation on.</p>
+<h3>Rule 4. Never centre text.</h3>
+<p>Butterick's version is milder: use centred text sparingly.<sup><a href="#s1">1</a></sup> Flush-left type gives the eye a constant starting point for each line;<sup><a href="#s2">2</a></sup> a centred paragraph does not.</p>
+<p>My advice: short centred blocks break the rule safely. A title page, a dedication, an epigraph, and a chapter heading are all centred in well-made books.</p>
+<p>My advice: centre nothing longer than a few lines.</p>
+<figure class="pic"><img src="pic-2.jpg" width="1600" height="1600" alt="Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it" /><figcaption>Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it</figcaption></figure>
+<hr />
+<h2>The faces: serif, sans, and how many</h2>
+<h3>Rule 5. Serif for print, sans for screen.</h3>
+<p>This is convention, and even its sources hedge. The Web Design System says serif faces can be a good choice for long texts and sans faces for interfaces, then adds that the norm is not a hard-and-fast rule.<sup><a href="#s2">2</a></sup></p>
+<p>Bernard and colleagues at Wichita State University compared Times New Roman and Arial on screen at 10 and 12 point and found no significant difference in reading time or in perceived legibility between the two faces.<sup><a href="#s10">10</a></sup> A 2025 systematic review of 42 peer-reviewed studies reached a similar place: serifs are not a significant legibility factor, and no single type size or typeface optimises readability for everyone in every situation.<sup><a href="#s11">11</a></sup> Dyson argued that the Bernard reports had not been peer reviewed, though some also appeared in journals or conference proceedings.<sup><a href="#s10">10</a></sup></p>
+<p>My advice: choose the face by its quality at your size, not by its category.</p>
+<h3>Rule 6. Never use more than two typefaces.</h3>
+<p>This is convention too, sometimes stated as two or three. MIT course notes put it at two or three typefaces, one for body text and one for display.<sup><a href="#s12">12</a></sup> Bringhurst advises starting with a single family, and not using a font you do not need.<sup><a href="#s4">4</a></sup> The number is a discipline, not a measurement.</p>
+<p>My advice: three faces can work when each has a distinct job. Body text, headings, and captions are three jobs. The failure is not the count. It is two similar faces competing for the same job.</p>
+<p>My advice: write down one job per face before you add a face. If two faces would do the same job, keep one and use size and weight for the contrast instead.</p>
+<figure class="pic"><img src="pic-3.jpg" width="1600" height="1600" alt="Three handmade ceramic vessels of different shapes on a pale wooden shelf" /><figcaption>Three handmade ceramic vessels of different shapes on a pale wooden shelf</figcaption></figure>
+<hr />
+<h2>Shouting, quietly</h2>
+<h3>Rule 7. All capitals only for a line.</h3>
+<p>Butterick allows all capitals for less than one line of text, and the Web Design System warns against long sections of uppercase text, calling its effect on readability serious.<sup><a href="#s1">1</a></sup><sup><a href="#s2">2</a></sup> Tinker and Paterson, in a 1928 study of 640 readers, found lower-case text was read 13.4 percent faster than text set in all capitals.<sup><a href="#s13">13</a></sup> If that gap held, a 50-minute chapter in mixed case would take about 57 minutes in capitals (50 multiplied by 1.134 is 56.7). Capitals flatten the shapes of words: mixed-case words have ascenders and descenders, and capitals give every word the same top and bottom.<sup><a href="#s12">12</a></sup></p>
+<p>My advice: short runs work when they are given room. Butterick recommends 5 to 12 percent extra letterspacing with all capitals and small capitals, and the Web Design System agrees that uppercase text needs looser letterspacing.<sup><a href="#s1">1</a></sup><sup><a href="#s2">2</a></sup></p>
+<p>My advice: keep capitals to headings and labels, add the letterspacing, and never set a paragraph in capitals.</p>
+<h3>Rule 8. Never underline anything.</h3>
+<p>Butterick's rule is short: never underline, except perhaps for web links.<sup><a href="#s1">1</a></sup> In my experience, an underline in print is a typewriter habit. It adds nothing that italics cannot do better.</p>
+<p>On screen, the exception becomes the rule. WCAG success criterion 1.4.1, at level A, says colour must not be the only visual means of conveying information<sup><a href="#s18">18</a></sup>, and the W3C failure technique F73 states the consequence for links within text: removing the underline and leaving only a colour difference is a failure<sup><a href="#s14">14</a></sup>, because a reader who cannot perceive the colour difference has no other way to tell that the words are a link.</p>
+<p>My advice: keep underlines out of print body text, and keep them on links inside body text in an ebook. If the underline offends you, give the link a second cue that is not colour, such as bold.</p>
+<figure class="pic"><img src="pic-4.jpg" width="1600" height="1600" alt="Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard" /><figcaption>Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard</figcaption></figure>
+<hr />
+<h2>Black ink and lonely lines</h2>
+<h3>Rule 9. Body text must be black.</h3>
+<p>No source in this article requires pure black. The requirement is a ratio, not a colour. WCAG success criterion 1.4.3, at level AA, asks for a contrast ratio of at least 4.5 to 1 for normal text against its background, and 3 to 1 for large text.<sup><a href="#s15">15</a></sup> The maximum possible is 21 to 1, for pure black on pure white.<sup><a href="#s18">18</a></sup></p>
+<p>By my calculation, a dark grey of 595959 on white measures 7.0 to 1, which passes the stricter AAA level of 7 to 1 for normal text. A mid grey of 767676 on white measures 4.54 to 1, which passes AA by a hair. A lighter grey of 999999 on white measures 2.85 to 1, which fails AA.<sup><a href="#s15">15</a></sup></p>
+<p>My advice: a dark grey body can soften the glare of black on white. The mistake is to choose a grey by eye and never check the ratio.</p>
+<p>My advice: pick the grey you like, then check the ratio. Anything at 4.5 to 1 or above passes for body text.</p>
+<h3>Rule 10. Never leave a widow or an orphan.</h3>
+<p>A widow is the last line of a paragraph stranded alone at the top of a page, and an orphan is the first line stranded alone at the bottom. The names are argued about, and some sources reverse them; this article uses the Chicago Manual of Style usage, widow at the top and orphan at the bottom.<sup><a href="#s16">16</a></sup> In print, widow and orphan control keeps at least two lines together.</p>
+<p>In a reflowable ebook, the rule cannot be guaranteed: there are no fixed pages. An EPUB publication is by default intended to reflow to fit the available screen space<sup><a href="#s17">17</a></sup>, so the pages are recomputed on the device to fit each screen. My advice: do not chase widows with manual line breaks. Those breaks land in the middle of a paragraph on a narrow screen.</p>
+<p>My advice: fix widows and orphans in the print PDF, and set the widows and orphans properties in the ebook stylesheet as a request.</p>
+<figure class="pic"><img src="pic-5.jpg" width="1600" height="1600" alt="Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge" /><figcaption>Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge</figcaption></figure>
+<h2>Checklist</h2>
+<ul class="check">
+<li>Count characters on one full line. Keep it inside 45 to 90, nearer 66 for a novel.</li>
+<li>Force line height to 1.5 and check nothing clips.</li>
+<li>If you justify, turn hyphenation on. If you cannot, set the text flush left.</li>
+<li>Centre nothing longer than a few lines.</li>
+<li>Give each typeface one job, written down.</li>
+<li>Keep capitals to headings and labels, with extra letterspacing.</li>
+<li>Underline links in the ebook, not in print.</li>
+<li>Check body text contrast. It must be 4.5 to 1 or above.</li>
+<li>Fix widows and orphans in print. In the ebook, leave it to the device.</li>
+</ul>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li id="s1"><span class="src-title"><a href="https://practicaltypography.com/summary-of-key-rules.html">Summary of key rules</a></span><br /><span class="src-pub">Butterick’s Practical Typography · practicaltypography.com</span><br /><span class="src-note">Butterick’s numbered rules: line spacing 120–145%, line length 45–90, capitals for less than a line, never underline, centred text sparingly, 5–12% letterspacing for caps.</span></li>
+<li id="s2"><span class="src-title"><a href="https://designsystem.digital.gov/components/typography/">Typography</a></span><br /><span class="src-pub">U.S. Web Design System · designsystem.digital.gov</span><br /><span class="src-note">Measure 45–90 characters with 66 as the long-text target; longer texts need line height of at least 1.5; justified text not yet a best practice in a browser; serif for long texts is a norm, not a hard rule; long uppercase text harms readability; flush-left type gives the eye a constant starting point.</span></li>
+<li id="s3"><span class="src-title"><a href="https://www.mocmallen.com/blog/the-measure">The Measure: Line Length, Leading, and What Is Actually Measured</a></span><br /><span class="src-pub">Keon Hwui Kim, Moc Mallen · mocmallen.com</span><br /><span class="src-note">Quotes Bringhurst’s 45–75 and 66-character wording and shows it is a report of typographic consensus, not an experiment.</span></li>
+<li id="s4"><span class="src-title"><a href="https://mitchellkember.com/books/bringhurst">The Elements of Typographic Style</a></span><br /><span class="src-pub">Robert Bringhurst, notes by Mitchell Kember · mitchellkember.com</span><br /><span class="src-note">Bringhurst’s measure (45–75, 66 ideal) and starting with a single family.</span></li>
+<li id="s5"><span class="src-title"><a href="https://w3c.github.io/wcag/understanding/visual-presentation.html">Understanding Success Criterion 1.4.8: Visual Presentation</a></span><br /><span class="src-pub">W3C · w3c.github.io</span><br /><span class="src-note">Level AAA: a way to keep lines to no more than 80 characters and to present text that is not justified.</span></li>
+<li id="s6"><span class="src-title"><a href="https://journals.uc.edu/index.php/vl/article/view/5671">The Effects of Line Length and Method of Movement on Patterns of Reading from Screen</a></span><br /><span class="src-pub">Mary C. Dyson and Gary J. Kipping, Visible Language · journals.uc.edu</span><br /><span class="src-note">Lines of 100 characters read faster than lines of 25, with comprehension unchanged; 55 characters rated easiest to read.</span></li>
+<li id="s7"><span class="src-title"><a href="https://www.eloyatelier.com/measure">Measure — the reading band, 45 to 75 characters</a></span><br /><span class="src-pub">Atelier · eloyatelier.com</span><br /><span class="src-note">The ch unit is the width of the zero, so 66ch usually sets around 70 to 75 characters; about 60ch for 66.</span></li>
+<li id="s8"><span class="src-title"><a href="https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html">Understanding Success Criterion 1.4.12: Text Spacing</a></span><br /><span class="src-pub">W3C · w3.org</span><br /><span class="src-note">Level AA: no loss of content or function when line height is raised to 1.5 times the font size, paragraph spacing to twice, letter spacing to 0.12 times, word spacing to 0.16 times.</span></li>
+<li id="s9"><span class="src-title"><a href="https://www.publishing101.com/lessons/4.11">Justified or left-aligned? Hyphenation and justification explained</a></span><br /><span class="src-pub">Publishing 101 · publishing101.com</span><br /><span class="src-note">Butterick on justification as personal preference rather than a signifier of professional typography, and on hyphenation as mandatory with justified text.</span></li>
+<li id="s10"><span class="src-title"><a href="https://link.springer.com/chapter/10.1007/978-3-030-90984-0_14">Reading Text in Internet Browsers</a></span><br /><span class="src-pub">Springer · link.springer.com</span><br /><span class="src-note">The Bernard programme at Wichita State University: no significant difference in reading time or perceived legibility between Times New Roman and Arial on screen; Dyson’s argument that the Usability News reports had not been peer reviewed, and that some also appeared in journals or conference proceedings.</span></li>
+<li id="s11"><span class="src-title"><a href="https://journals.uc.edu/index.php/vl/article/download/8855/7099">Beyond (Type)Face Value: A Systematic Literature Review Examining Design Factors Influencing the Legibility and Readability of Typography</a></span><br /><span class="src-pub">Visible Language · journals.uc.edu</span><br /><span class="src-note">Review of 42 peer-reviewed studies: serifs are not a significant legibility factor, and no single type size or typeface optimises readability for everyone in every situation.</span></li>
+<li id="s12"><span class="src-title"><a href="https://web.mit.edu/6.813/www/sp16/classes/17-typography/">Reading 17: Typography</a></span><br /><span class="src-pub">6.813/831 User Interface Design &amp; Implementation, MIT EECS · web.mit.edu</span><br /><span class="src-note">Do not use more than two or three typefaces, one for body text and one for display; all capitals give little variation in word shape.</span></li>
+<li id="s13"><span class="src-title"><a href="https://doi.org/10.1037/h0073699">Influence of type form on speed of reading</a></span><br /><span class="src-pub">M. A. Tinker and D. G. Paterson, Journal of Applied Psychology · doi.org</span><br /><span class="src-note">Lower-case text read 13.4% faster than text set in all capitals, in a study of 640 readers.</span></li>
+<li id="s14"><span class="src-title"><a href="https://www.w3.org/TR/2008/NOTE-WCAG20-TECHS-20081211/F73.html">F73: Failure of Success Criterion 1.4.1 due to creating links that are not visually evident without color vision</a></span><br /><span class="src-pub">W3C · w3.org</span><br /><span class="src-note">Removing the underline and leaving only a colour difference is a failure under WCAG 1.4.1.</span></li>
+<li id="s15"><span class="src-title"><a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast">Color contrast</a></span><br /><span class="src-pub">MDN Web Docs · developer.mozilla.org</span><br /><span class="src-note">WCAG thresholds: 4.5 to 1 for normal text, 3 to 1 for large text, 7 to 1 at AAA. The three grey ratios in the article are the article’s own calculation from the WCAG formula.</span></li>
+<li id="s16"><span class="src-title"><a href="https://www.publishing101.com/lessons/4.7">Widows, orphans, rivers and the other things designers fix</a></span><br /><span class="src-pub">Publishing 101 · publishing101.com</span><br /><span class="src-note">Widow as the last line at the top of a page and orphan as the first line at the bottom, following the Chicago Manual of Style usage.</span></li>
+<li id="s17"><span class="src-title"><a href="https://www.w3.org/TR/epub-34/">EPUB 3.4</a></span><br /><span class="src-pub">W3C · w3.org</span><br /><span class="src-note">EPUB publications by default are intended to reflow to fit the available screen space, and carry rendering metadata for reflowable or fixed layout.</span></li>
+<li id="s18"><span class="src-title"><a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a></span><br /><span class="src-pub">W3C · w3.org</span><br /><span class="src-note">Success criterion 1.4.1 (Level A): colour is not the only visual means of conveying information; the contrast ratio formula, with ratios from 1 to 21.</span></li>
+</ol>
+</section>

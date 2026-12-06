@@ -88,6 +88,15 @@ export interface BlogContent {
 
 export const BLOG_LANGS = ['en'] as const;
 
+/** Posts whose address changed after they went live: old slug -> new slug. The old address, and each of its
+ *  pictures, answers with a 301 to the new one, so a link already shared keeps working (V, 2026-12-06, when
+ *  the folders were dated one a day and two renamed). checkMovedPosts holds the list to the posts: an old
+ *  address is never a post again, and each leads to a post that is there. A Map, so no object key answers. */
+export const MOVED_POSTS: ReadonlyMap<string, string> = new Map([
+  ['ebook-mistakes', 'ebook-mistakes-writers-make'],
+  ['designed-digital-books', '20-beautifully-designed-digital-books'],
+]);
+
 export function blogDir(lang: (typeof BLOG_LANGS)[number] = 'en'): string {
   return path.join(repoRoot(), 'content', 'blog', lang);
 }
@@ -232,6 +241,16 @@ export function checkBlogContent(c: BlogContent): string[] {
       if (href.includes('claude.ai')) out.push(`${p.file}: links to claude.ai (${href}); a post links to the blog's own address`);
     }
     if (!/<section class="sources">/.test(p.body)) out.push(`${p.file}: has no Sources`);
+  }
+  return out;
+}
+
+/** MOVED_POSTS against the whole blog: an old address is never a post again, and each leads to a post that is there. */
+export function checkMovedPosts(c: BlogContent): string[] {
+  const out: string[] = [];
+  for (const [from, to] of MOVED_POSTS) {
+    if (c.bySlug.has(from)) out.push(`/blog/${from} is a post again and is listed as moved (MOVED_POSTS)`);
+    if (!c.bySlug.has(to)) out.push(`/blog/${from} moves to /blog/${to}, which is no post (MOVED_POSTS)`);
   }
   return out;
 }
