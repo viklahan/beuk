@@ -7,7 +7,8 @@ to make well.
 ## 2026-12-06 — Blog: the passive-income article rewritten as a blog
 
 - **The data first, then what it means, then what to do,** in paragraphs that lead into each other. The article had stacked figures sentence after sentence; now each section says what the figures add up to (a full read in Kindle+ is worth about half a sale; one returned paperback undoes more than two and a half sales; two single ISBNs already cost more than a block of ten).
-- **Checked with three editors before it went in.** Hemingway Editor (the free web editor): readability grade 8 → 4, very hard sentences 13 of 89 → 0 of 156, hard 19 → 6. write-good: passive voice 8 → 0. LanguageTool (British English): 3 grammar and style flags → 0.
+- **Judgement, not orders.** The live article told the reader what to do 18 times, up to 3 times in one paragraph; the rewrite does it 0 times (V: "two pieces of advice are fatal in the real world"). "Buy the ten" became "the block of ten is the cheaper buy"; the closing checklist of six instructions became "The short version", seven things the article found.
+- **Checked with three editors before it went in.** Hemingway Editor (the free web editor): readability grade 8 → 4, very hard sentences 13 of 89 → 0 of 149, hard 19 → 8. write-good: passive voice 8 → 0. LanguageTool (British English): 3 grammar and style flags → 0.
 - **No new facts.** The 20 sources are the same. Every number the old article did not hold is arithmetic on its own figures, and each was recomputed.
 - **One fact put right:** the old text said a paperback "repriced upwards" could cost the ebook its 70% rate. It is the other way round: the ebook must stay 20% below the paperback, so cutting the paperback's price is what costs the rate.
 - The importer now leaves an article rewritten in the repo alone (`_rewritten` in `tools/blog/corrections.json`), so a re-import cannot bring the old text back; its old corrections stay on record under `_absorbed`.
