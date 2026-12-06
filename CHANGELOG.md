@@ -10,6 +10,14 @@ to make well.
 - **The browser hyphenates long words** at the line's end, so the spaces between words stay even, most of all on a phone's narrow column. A word breaks only if it has six letters or more, with at least three on each side.
 - The pull quotes stay centred; headings, captions, tables and the sources keep their own alignment.
 
+## 2026-12-06 — Blog: a note shows its source where it is cited
+
+- **Tap a note and its source opens right there,** as a small card: its title (the link to it), the publisher, and what the article uses it for. You no longer jump to the bottom of the article. Close, Esc or a tap outside closes it. On a phone the card comes up from the bottom of the screen.
+- **The list of sources at the end is about a third as long:** one line per source, with "What it supports" opening the same card. For the fonts article (24 sources) that is 889 px instead of 2,705 on a desktop, and 1,582 instead of 4,308 on a phone.
+- **No script.** The cards use the browser's own popover feature. A browser without it gets the old behaviour: the note jumps to the full list.
+- The articles themselves are unchanged; this is only how the blog shows them.
+- **The blog's stylesheet address now carries its own version,** so a page and its styles always change together. A reader who visited in the hours before an update no longer sees the new page with the old styles.
+
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
 
 - **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.

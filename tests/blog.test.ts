@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { longDate, quotesPrices, renderBlogPost } from '../src/blog/render.js';
+import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -609,7 +609,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.match(index.html, /<h1>The Beuk Blog<\/h1>/);
     assert.match(index.html, /<header class="topbar">/);
     assert.match(index.html, /href="\/site\/site\.css"/);
-    assert.match(index.html, /href="\/site\/blog\.css"/);
+    assert.match(index.html, /href="\/site\/blog\.css\?v=[0-9a-f]{10}"/);
     assert.match(index.html, /href="\/assets\/fonts\/fonts-site\.css"/);
     assert.ok(!/<script|\sstyle="/.test(index.html), 'no script and no inline style (the Caddyfile policy)');
     const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
@@ -773,4 +773,64 @@ test('blog: an article\'s text is justified and hyphenated, as a book sets it (V
   assert.match(css, /\n\.post-body p\.label\{-webkit-hyphens:manual;hyphens:manual\}\n/);
   const blog = loadBlogContent('en');
   assert.match(renderBlogPost(testConfig(), blog, blog.posts[0]), /^<!doctype html>\n<html lang="en">/);
+});
+
+
+test('blog: a note opens its source where it is cited, and the list at the end opens the same card (V, 2026-12-06)', () => {
+  // src/blog/render.ts sourcePreviews: one popover card per source; every note keeps its jump to the list
+  // and gains a button that opens the card; every line of the list gains one too. blog.css shows the
+  // buttons only where the browser has popovers. The stored articles are untouched.
+  const blog = loadBlogContent('en');
+  const text = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  let notes = 0;
+  for (const p of blog.posts) {
+    const html = renderBlogPost(testConfig(), blog, p);
+    const at = p.body.indexOf('<section class="sources">');
+    const stored = [...p.body.slice(0, at).matchAll(/<a href="#(s\d+)">([\s\S]*?)<\/a>/g)];
+    const items = [...p.body.slice(at).matchAll(/<li id="(s(\d+))">([\s\S]*?)<\/li>/g)];
+    // one card per source, holding the source as written, its number, and a Close for that card
+    const cards = [...html.matchAll(/<div class="src-card" id="card-(s\d+)" popover aria-label="Source (\d+)">([\s\S]*?)<\/div>/g)];
+    assert.deepEqual(cards.map((c) => c[1]), items.map((m) => m[1]), `${p.slug}: a card for each source, in order`);
+    for (const [k, c] of cards.entries()) {
+      const [, id, n, inner] = items[k];
+      assert.equal(c[2], n, `${p.slug} ${id}: the card's number`);
+      assert.ok(c[3].includes(inner), `${p.slug} ${id}: the card holds the source exactly as written`);
+      assert.match(c[3], new RegExp(`<p class="src-card-n">Source ${n}</p>`));
+      assert.match(c[3], new RegExp(`<button type="button" class="src-card-close" popovertarget="card-${id}" popovertargetaction="hide">Close</button>`));
+    }
+    // every note: the link it had, then the button that opens its card, showing the same text
+    const served = [...html.matchAll(/<a class="cite-jump" href="#(s\d+)">([\s\S]*?)<\/a><button type="button" class="cite-open" popovertarget="card-(s\d+)" aria-label="Source (\d+)">([\s\S]*?)<\/button>/g)];
+    assert.deepEqual(served.map((m) => [m[1], m[2]]), stored.map((m) => [m[1], m[2]]), `${p.slug}: every note, as written`);
+    for (const m of served) assert.ok(m[3] === m[1] && m[4] === m[1].slice(1) && m[5] === m[2], `${p.slug}: ${m[1]}'s button opens its own card`);
+    assert.equal((html.match(/href="#s\d+"/g) ?? []).length, stored.length, `${p.slug}: no note lost or added`);
+    notes += served.length;
+    // every line of the list: its source as written, then the button for its card
+    const lines = [...html.matchAll(/<li id="(s\d+)">([\s\S]*?) <button type="button" class="src-open" popovertarget="card-(s\d+)">What it supports<\/button><\/li>/g)];
+    assert.deepEqual(lines.map((m) => [m[1], m[2], m[3]]), items.map((m) => [m[1], m[3], m[1]]), `${p.slug}: each line of the list opens its card`);
+    // the words the reader sees are the article's: the served text, less the buttons' copies, is the stored text
+    const article = html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<div class="post-made">'));
+    assert.equal(text(article.replace(/<button type="button" class="cite-open"[^>]*>[\s\S]*?<\/button>/g, '')), text(p.body.slice(0, at)), `${p.slug}: the words, as written`);
+    assert.ok(!/<script/i.test(html), `${p.slug}: no script`);
+  }
+  assert.equal(notes, 754, 'the notes across the twenty-six articles (2026-12-06)');
+  // the four articles that cite no note in their text still open every card from the list
+  for (const slug of ['cost-to-self-publish', 'traditional-vs-indie', 'too-late-after-45', 'what-beta-readers-look-for']) {
+    const html = renderBlogPost(testConfig(), blog, blog.bySlug.get(slug)!);
+    assert.ok(!html.includes('class="cite-open"') && (html.match(/class="src-open"/g) ?? []).length > 10, slug);
+  }
+});
+
+test('blog: the pages link their stylesheet by the hash of its bytes, so a new page never meets an old sheet (2026-12-06)', async () => {
+  // The edge keeps /site/blog.css in the browser for 4 hours. A page that needs new rules (the note buttons)
+  // set with the old sheet shows each note twice. ?v= is the sheet's own hash, so the address changes with it.
+  const { createHash } = await import('node:crypto');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'));
+  const href = `/site/blog.css?v=${createHash('sha256').update(css).digest('hex').slice(0, 10)}`;
+  assert.equal(blogCssHref(), href);
+  const blog = loadBlogContent('en');
+  for (const html of [renderBlogIndex(testConfig(), blog), renderBlogPost(testConfig(), blog, blog.posts[0])]) {
+    assert.ok(html.includes(`<link rel="stylesheet" href="${href}" />`), 'the page links the sheet by its hash');
+    assert.ok(!html.includes('href="/site/blog.css"'), 'no page links the sheet without its hash');
+  }
 });
