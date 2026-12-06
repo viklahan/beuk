@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: the text set as a book sets it
+
+- **Every article's text is now justified,** so each full line ends at the right edge of the column, as on a printed page, instead of a ragged edge.
+- **The browser hyphenates long words** at the line's end, so the spaces between words stay even, most of all on a phone's narrow column. A word breaks only if it has six letters or more, with at least three on each side.
+- The pull quotes stay centred; headings, captions, tables and the sources keep their own alignment.
+
 ## 2026-12-06 — Blog: no note numbers in the text; the sources behind one line
 
 - **The articles read as articles again.** The little source numbers are gone from the text: 754 of them across the 26 articles, 45 in "The Most Overused Book Fonts" alone. Before deciding, we measured how 11 well-known writing, publishing and design blogs (Kindlepreneur, Reedsy, Jane Friedman, Smashing Magazine, ALLi, IngramSpark, Lulu and others) handle sources: none puts numbers in the text, ten of the eleven end an article with no list at all, and the one that does, Smashing Magazine, lists six further resources.

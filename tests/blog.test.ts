@@ -763,6 +763,19 @@ test('blog: Caddy sends /blog and its articles to the app, and nothing else that
   assert.ok(!/handle \/blog\*/.test(caddy), 'not a prefix match: /blogroll is not the blog');
 });
 
+test('blog: an article\'s text is justified and hyphenated, as a book sets it (V, 2026-12-06)', async () => {
+  // V: "the right side of all the articles need to be spaced correctly". The browser hyphenates by the page's
+  // language, so the article must say it is English; the pull quote stays centred, the labels unbroken.
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'), 'utf8');
+  assert.match(css, /\n\.post-body p,\.post-body li,\.post-body blockquote\{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3\}\n/);
+  assert.match(css, /\n\.post-body aside\.pull p\{text-align:center;-webkit-hyphens:manual;hyphens:manual\}\n/);
+  assert.match(css, /\n\.post-body p\.label\{-webkit-hyphens:manual;hyphens:manual\}\n/);
+  const blog = loadBlogContent('en');
+  assert.match(renderBlogPost(testConfig(), blog, blog.posts[0]), /^<!doctype html>\n<html lang="en">/);
+});
+
+
 test('blog: no note marks in the text; the sources behind one line at the end (V, 2026-12-06)', () => {
   // V, 2026-12-06: "almost every line in article had references - that's not a blog, that's a credits page".
   // After measuring 11 well-known blog articles (no numbered notes in any; 10 end with no list, one with six
