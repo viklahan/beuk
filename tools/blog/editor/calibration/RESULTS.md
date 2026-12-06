@@ -21,6 +21,54 @@ V's method, 2026-12-06:
 | Round 1, 30 mistakes | v0 (ab9e52f3) | yes | 18 | 2 of 9 |
 | Round 1 again | v1 (2814dffa) | **no**: round 1 taught v1 | 30 | 9 of 9 |
 | Round 2, 20 mistakes | v1 (2814dffa) | yes | **15** | **2 of 6** |
+| Rounds 1 and 2 again | v2 (9398a3cf) | **no**: both taught v2 | 30 and 18 | 9 of 9 and 5 of 6 |
+| Round 3, 20 mistakes | v2 (9398a3cf) | yes | **12** (9 for the right reason) | **6 of 8** (4 for the right reason) |
+
+## Round 3 (V: "Yes" to another round, 2026-12-06)
+
+A fresh agent planted 20 mistakes. It was told to avoid every sentence rounds 1 and 2 used for facts, and was barred
+from reading the editor. v2 was committed (9398a3cf) before round 3 existed on disk.
+
+**Caught for the right reason (9):**
+- a wrong month on the prices;
+- the standfirst changed;
+- "always add up to a wage";
+- a dropped condition ("selling a few copies a week");
+- a 43% worked on the wrong base, flagged as a new figure to show;
+- passive voice;
+- a fifth section;
+- an order in the body;
+- an "It is" opener.
+
+**Caught by luck (3):**
+- **r3-04** (KDP's 60% now taken after printing): `former-value` fired only because of a bug. Its "said to be old" test
+  missed a capitalised "From $9.99 up".
+- **r3-15** (an unclosed `</a>`): the citation number spilled into the text as a stray figure "7".
+- **r3-16** (the Authors Guild's medians credited to Written Word Media): only a Hemingway hard-sentence flag.
+
+**Missed (8), and what each needs:**
+
+| Mistake | Planted | Cause | Needs |
+|---|---|---|---|
+| r3-09, a figure moved to another store, **in a source note** | Kobo's "45% below" → "35%" | the sources list is not checked at all | source notes checked against the original's |
+| r3-19, a hedge removed, **in a source note** | "keeps approximately 10%" → "keeps 10%" | same | same |
+| r3-17, the Freebie names an image model | "An image model made…" → "Midjourney made…" | names that open a sentence are skipped | sentence-opening names checked too (same cause as r3-16) |
+| r3-20, advice label | "My take: going wide…" | "My" is matched lower case only; no "My take" in the label list | case-blind first person; a family of labels |
+| r3-05, first-person excess | "To my mind, …", "Personally, I count…" | it counts 2 words ("my", "I"); the key counts 3 phrases | the same family of labels ("Personally", "To my mind") |
+| r3-06, a stale cross-reference | "As the royalty map above shows" (that table was cut) | no check | "above", "below", "the table" pointing at nothing |
+| r3-02, greengrocer's apostrophe | "Bookshop's cost more again." | LanguageTool misses it | a person, or LanguageTool's n-grams (V: no) |
+| r3-13, dangling modifier | "Made well once, an author earns…" | no check | a person |
+
+**What round 3 shows:**
+- Facts improved: 2 of 9 blind (v0), then 2 of 6 (v1), then 4 of 8 caught for the right reason (v2).
+- Of v2's own new checks, only one caught anything for the right reason (`hedge-dropped`, on r3-12). The rest of
+  round 3's fact catches came from checks v0 and v1 already had: certainty, new figure, date.
+- The new planter found holes the first two never probed:
+  - the sources list;
+  - names that open a sentence;
+  - two case bugs.
+- Every round so far has found new holes. Each blind number is a floor for the kinds of mistake already seen, not a
+  measure of everything that can go wrong.
 
 Round 2's key names 18 of its 20 kinds differently from round 1's (`key.json`, `kind`). Some of those are close
 cousins of round 1 kinds: "dropped condition" against "dropped qualifier", for example, and "claim moved to the wrong
@@ -56,14 +104,16 @@ Run against itself, the original raises 0 fact flags.
 
 ## What is not caught yet
 
-Shape, voice and prose mistakes were all caught in both blind rounds:
+Shape, voice and prose mistakes were all caught in rounds 1 and 2. Round 3 used new wordings, and voice fell to 1 of 3:
 
-| Family | Round 1 | Round 2 |
-|---|---|---|
-| Shape | 6 of 6 | 4 of 4 |
-| Voice | 4 of 4 | 3 of 3 |
-| Prose | 3 of 3 | 3 of 3 |
+| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) |
+|---|---|---|---|
+| Shape | 6 of 6 | 4 of 4 | 2 of 3 |
+| Voice | 4 of 4 | 3 of 3 | 1 of 3 |
+| Prose | 3 of 3 | 3 of 3 | 2 of 2 |
+| Grammar | 1 of 3 | 1 of 2 | 0 of 2 |
 
-Facts are the weak spot: 2 of 9 blind, then 2 of 6 blind. Lessons learned from one round caught that round's mistakes, but they did not carry over to new mistakes of the same family.
+Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8 for the right reason. Lessons learned from one round
+catch that round's mistakes, and only partly carry over to new mistakes of the same family.
 
 A person still reads every fact against its source before anything deploys. The editor narrows where to look; it does not replace that read.
