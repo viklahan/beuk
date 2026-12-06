@@ -309,6 +309,254 @@ def check_facts(body, original_body):
                 out.append(find("facts.certainty", s, f"{m.group(0)!r} is new certainty the original does not claim"))
     return out
 
+# ---------------------------------------------------------------- v1: what round 1 taught (2026-12-06)
+# v0 caught 18 of 30 planted mistakes blind; facts 2 of 9. A claim moved within a paragraph (KDP's 60 days
+# became Kobo's 45; KDP's $3.39 became Apple's $3.49; Written Word Media's estimate became Amazon's), and a
+# dropped limit ("original ebooks", "from books") passed every paragraph-level check. v1 aligns each sentence
+# with the original sentences it comes from and checks the claim there.
+
+STOP = set("""the a an and or of to in on for at by with from as is are was were be been it its this that these those
+which who whom what when where while than then so but not no if into onto over under each every any all some most
+more less your you their they them his her our we one two its it's has have had can will would could should may
+might do does did about also only just""".split())
+
+def stem(w):
+    w = re.sub(r"'s$", "", w)
+    return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+
+def content(s):
+    return {stem(w) for w in re.findall(r"[a-z][a-z0-9+&'-]{2,}", s.lower()) if w not in STOP}
+
+NAME = re.compile(r"\b[A-Z][\w+&]*(?:\.com)?(?:(?: &)? [A-Z][\w+&]*)*")
+
+def names_in(s):
+    """Every capitalised name, sentence-initial ones too, without a possessive 's or a leading "The", "In"…"""
+    out = set()
+    for n in NAME.findall(s):
+        n = re.sub(r"'s$", "", n)
+        while True:
+            m = re.match(r"(?:The|In|On|At|By|For|From|A|An|And|But|So|Its|This|That|If|When|While|Once|Above|Every|Each|One|Two) (.+)$", n)
+            if not m:
+                break
+            n = m.group(1)
+        if n not in {"The", "In", "On", "At", "By", "For", "From", "A", "An", "And", "But", "So", "It", "Its", "This", "That"}:
+            out.add(n)
+    return out
+
+def nums(s):
+    return set(figures(s)) | set(re.findall(r"\b(?:19|20)\d\d\b", s))
+
+def cite_text(h):
+    """Text with each citation kept as a marker on its sentence: price.<sup>10</sup> -> price⟦s10⟧."""
+    h = re.sub(r'<sup><a href="#(s\d+)">\[?\d+\]?</a></sup>', r"⟦\1⟧", h)
+    t = text(h)
+    return re.sub(r"([.!?,;:])((?:⟦s\d+⟧)+)", r"\2\1", t)
+
+def claims(body_with_sups):
+    """[(sentence, {cited source ids})], table rows as claims of their own."""
+    out = []
+    for b in blocks(body_with_sups):
+        if b.startswith("<table"):
+            out += [(text(r), set()) for r in re.findall(r"<tr>(.*?)</tr>", b, re.S)]
+            continue
+        if b.startswith('<blockquote class="excerpt">') or b.startswith("<figure") or b.startswith("<h2"):
+            continue
+        for s in sentences(cite_text(b)):
+            out.append((re.sub(r"⟦s\d+⟧", "", s), set(re.findall(r"⟦(s\d+)⟧", s))))
+    return out
+
+CONTINUES = re.compile(r"^(?:But |And |So |Then )?(?:first |also |then )?(?:It|Its|it|its|They|Their|they|their|This|That|These|Those|this|that)\b")
+
+def statements(body):
+    """The original's statements: a sentence, joined to the one before when it carries on its subject ("Draft2Digital
+    is one. It keeps approximately 10%"). A table row is a statement of its own."""
+    out = []
+    body = re.sub(r"<sup\b.*?</sup>", "", body, flags=re.S)   # "in 2022.<sup>18</sup> Across" is two sentences
+    for b in blocks(body):
+        if b.startswith("<table"):
+            out += [text(r) for r in re.findall(r"<tr>(.*?)</tr>", b, re.S)]
+            continue
+        if b.startswith("<figure") or b.startswith("<h2"):
+            continue
+        first = True
+        for s in sentences(text(b)):
+            if out and not first and CONTINUES.match(s):
+                out[-1] += " " + s
+            else:
+                out.append(s)
+            first = False
+    return out
+
+def source_urls(raw):
+    sec = raw.split('<section class="sources">', 1)[-1]
+    return {i: u for i, u in re.findall(r'<li id="(s\d+)">.*?href="([^"]+)"', sec, re.S)}
+
+def align(tokens, orig, k):
+    """The k original sentences most like this one, by shared words weighted by rarity: "retail" or a figure says
+    more about which claim a sentence holds than "Apple", which stands in half the article."""
+    toks = [content(o) | nums(o) for o, _ in orig]
+    df = {}
+    for ts in toks:
+        for t in ts:
+            df[t] = df.get(t, 0) + 1
+    idf = lambda t: 1.0 / df.get(t, 1)
+    scored = sorted(((sum(idf(t) for t in tokens & ts), -i) for i, ts in enumerate(toks)), reverse=True)
+    out, kept = [], []
+    for sc, i in scored:
+        if sc <= 0 or len(out) == k:
+            break
+        if any(toks[-i] <= t for t in kept):   # a repeat (a closing list restating a line) counts once
+            continue
+        out.append(orig[-i]); kept.append(toks[-i])
+    return out
+
+ATTRIBUTION = re.compile(r"\b(?:[Bb]y|[Aa]ccording to|[Ii]n|[Ff]rom) (?:the )?([A-Z][\w+&]*(?: [A-Z&][\w+&]*)*)'s (?:own )?(?:count|tracker|estimate|example|survey|report|figures|data|terms|table)\b|"
+                         r"\baccording to ([A-Z][\w+&]*(?: [A-Z&][\w+&]*)*)\b|"
+                         r"\b([A-Z][\w+&]*(?: [A-Z&][\w+&]*)*) (?:reports?|reported|estimates?|estimated|puts|says|said|found|recommends)\b")
+
+def orgs_in(o):
+    return set(CAP.findall(o))
+
+QUALIFIERS = [("about", r"\b(?:about|approximately|around|roughly|nearly|almost|close to|a little over|just over)\s+(?=[$£€]?\d|half|a (?:third|quarter))"),
+              ("original", r"\boriginal\b"), ("from books", r"\bfrom books\b"), ("in total", r"\b(?:in )?total\b"),
+              ("median", r"\bmedian\b"), ("average", r"\baverage\b"), ("estimate", r"\bestimate[sd]?\b|\btracker\b|\bcount\b"),
+              ("minimum", r"\bminimum\b"), ("maximum", r"\bmaximum\b"), ("net", r"\bnet\b"), ("gross", r"\bgross\b"),
+              ("wholesale", r"\bwholesale\b"), ("full-time", r"\bfull-time\b"), ("self-published", r"\bself-published\b"),
+              # a range said another way is still a range: "up to $12.99" and "$2.99 or more" = "between $2.99 and $12.99"
+              ("a range", r"\bat least\b|\bup to\b|\bor more\b|\band above\b|\bor below\b|\bor less\b|\bfrom\b.*\bup\b|\bbetween\b")]
+RANGE_SAID = r"\bat least\b|\bup to\b|\bor more\b|\band above\b|\bor below\b|\bor less\b|\bbetween\b|\bfrom\b|\bup\b|\bbelow\b|\babove\b|\bunder\b|\boutside\b"
+QUANT = re.compile(r"\b(?:a|one|two|three|four) (?:third|quarter|fifth|tenth)s?\b|\b(?:half|twice|double|triple)\b|"
+                   r"\bthe (?:majority|minority)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten) (?:in|out of) "
+                   r"(?:\w+)\b|\b(?:a|one) (?:hundred|thousand|million|billion)\b", re.I)
+
+def check_claims(raw_draft, raw_orig):
+    out = []
+    dbody = raw_draft.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    obody = raw_orig.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    dclaims, oclaims = claims(dbody), claims(obody)
+    dsrc, osrc = source_urls(raw_draft), source_urls(raw_orig)
+    dsrc_text = source_texts(raw_draft)
+    otext = " ".join(o for o, _ in oclaims)
+    onums = set().union(*(nums(o) for o, _ in oclaims)) if oclaims else set()
+    ocaps = set(CAP.findall(otext))
+    # the stores, bodies and products the original names (a name that also stands mid-sentence somewhere)
+    onames = {n for n in names_in(otext) if n in ocaps}
+    osrc_text = source_texts(raw_orig)
+    bearers_o = {n for n in onames if len(key(n)) > 2 and any(key(n) in key(t) for t in osrc_text.values())}
+    ochains = statements(obody)
+    intro, secs = sections(blocks(dbody))
+    closer_text = text("\n".join(secs[-1][1])) if secs and closer_kind(secs[-1][0]) else ""
+    for s, cites in dclaims:
+        if closer_text and s in closer_text:
+            continue
+        base_tokens = content(s) | nums(s)
+        # each figure and name in the sentence stands in the original sentences it comes from
+        # a store's figure is that store's: KDP's 60 days is not Kobo's 45, KDP's $3.39 is not Apple's $3.49
+        orgs = names_in(s) & bearers_o
+        for n in sorted(nums(s) & onums):
+            if re.fullmatch(r"\d", n):
+                continue
+            for org in sorted(orgs):
+                if not any(has(c, n) and has(c, org) for c in ochains):
+                    out.append(find("facts.org-figure", s, f"{n} never stands with {org} in one statement of the original: whose figure is it?"))
+        for t in sorted(nums(s) & onums):
+            near = align(base_tokens - {t}, oclaims, 5)
+            if near and not any(t in nums(o) for o, _ in near):
+                out.append(find("facts.claim", s, f"{t} is not in the original sentences this one comes from: check it belongs to this claim"))
+        # who says it: an attributed claim ("By X's count", "X's own example", "X reports") is X's in the original:
+        # X stands in the original sentence that holds the claim, or, where that sentence names no one, in the
+        # nearest sentence before it that does ("Its own example" after "IngramSpark charges").
+        for m in ATTRIBUTION.finditer(s):
+            x = next(g for g in m.groups() if g)
+            if x not in ocaps and not any(x in c for c in ocaps):
+                continue
+            near = align(base_tokens - content(x), oclaims, 1)
+            if not near:
+                continue
+            i = next(j for j, (o, _) in enumerate(oclaims) if o == near[0][0])
+            named = None
+            for j in range(i, -1, -1):
+                if names_in(oclaims[j][0]) & onames:
+                    named = oclaims[j][0]; break
+            if named and not has(named, x) and x not in named:
+                out.append(find("facts.attribution", s, f"the original gives this claim to someone else, not {x}: “{named[:90]}”"))
+        # the limits the original puts on a figure survive: for each figure, the original sentence that holds it
+        # and is most like this one, and the clause in it that carries the figure ("a median of $12,800 from books")
+        for n in sorted(nums(s) & onums):
+            holders = [(o, c) for o, c in oclaims if n in nums(o)]
+            best = align(base_tokens, holders, 1)
+            if not best:
+                continue
+            for clause in re.split(r"[,;:](?=\s)| and | but ", best[0][0]):   # not the comma in $12,800
+                if n not in nums(clause):
+                    continue
+                for name, rx in QUALIFIERS:
+                    said = RANGE_SAID if name == "a range" else rx
+                    if re.search(rx, clause, re.I) and not re.search(said, s, re.I):
+                        out.append(find("facts.qualifier-dropped", s, f"the original says {name!r} of {n} here: the limit went missing"))
+        # a year keeps its role: "income in 2022" and "the 2023 survey" are different years for a reason
+        for m in re.finditer(r"([A-Za-z’']+)\s+((?:19|20)\d\d)\b", s):
+            w, y = stem(m.group(1).lower().replace("’", "'")), m.group(2)
+            if y in onums and not any(stem(p.lower().replace("’", "'")) == w for p in re.findall(r"([A-Za-z’']+)\s+" + y + r"\b", otext)):
+                out.append(find("facts.date", s, f"“{m.group(0)}”: the original never puts {y} after “{m.group(1)}”; check which year this is"))
+        # figures in words are figures too
+        for m in QUANT.finditer(s):
+            if m.group(0).lower() not in otext.lower():
+                out.append(find("facts.new-number", s, f"{m.group(0)!r} is a figure the original does not hold"))
+        # a sentence that names a store or a body with its own source cites that source (an Apple claim cites
+        # Apple, not Kobo's help pages)
+        if cites and dsrc:
+            bearers = {c for c in names_in(s) if c in onames and len(key(c)) > 2 and any(key(c) in key(src) for src in dsrc_text.values())}
+            if len(bearers) == 1 and not any(key(b) in key(dsrc_text.get(c, "")) for b in bearers for c in cites):
+                out.append(find("facts.citation", s, f"names {', '.join(sorted(bearers))} but cites {', '.join(dsrc.get(c, c) for c in sorted(cites))}"))
+    return out
+
+def key(t):
+    return re.sub(r"[^a-z0-9]", "", t.lower().replace(".com", ""))
+
+def source_texts(raw):
+    """Who each source is: its publisher line and its web address (not its note, which names months and taxes)."""
+    sec = raw.split('<section class="sources">', 1)[-1]
+    out = {}
+    for i, li in re.findall(r'<li id="(s\d+)">(.*?)</li>', sec, re.S):
+        pub = " ".join(re.findall(r'<span class="src-pub">(.*?)</span>', li, re.S))
+        out[i] = html.unescape(re.sub(r"<[^>]+>", " ", pub)) + " " + " ".join(re.findall(r'href="https?://([^/"]+)', li))
+    return out
+
+def check_fixed(fm, raw_draft, raw_orig):
+    """What the rewrite keeps: title, standfirst, the cover's alt text and caption, each picture's alt text."""
+    out = []
+    ofm = dict(re.findall(r"^(\w+): (.*)$", raw_orig[4:].split("\n---\n", 1)[0], re.M))
+    for k in ("title", "standfirst", "thumbnailAlt", "thumbnailCaption", "category", "date"):
+        if k in ofm and fm.get(k) != ofm[k]:
+            out.append(find("shape.fixed", fm.get(k, ""), f"{k} changed; it stays as the original has it"))
+    oalt = dict(re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]*)"', raw_orig))
+    for src, alt in re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]*)"', raw_draft):
+        if src in oalt and alt != oalt[src]:
+            out.append(find("shape.fixed", html.unescape(alt), f"the alt text of {src} changed; it stays as the original has it"))
+    words = len(text(load_body(raw_draft)).split())
+    if fm.get("readMinutes", "").isdigit() and abs(int(fm["readMinutes"]) - -(-words // 190)) > 1:
+        out.append(find("shape.read-minutes", "", f"readMinutes {fm['readMinutes']} for {words} words; about {-(-words // 190)} at 190 a minute"))
+    return out
+
+def load_body(raw):
+    return re.sub(r"<sup\b.*?</sup>", "", raw.split("\n---\n", 1)[-1].split('<section class="sources">')[0], flags=re.S)
+
+AGREE = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|both|several|many|few|these|those)\s+(?:\w+ )?(\w+s)\s+(\w+?)(?:es|s)\b", re.I)
+
+def check_grammar(rt):
+    """Two slips LanguageTool 6.6 misses without its n-gram data (round 1): a plural subject with a singular verb
+    ("two choices fixes"), and "there" for "their" before a plural noun ("there authors share")."""
+    out = []
+    for s in (s for b in rt.split("\n\n") for s in sentences(b)):
+        for m in AGREE.finditer(s):
+            if m.group(2).lower() in VERBS or (m.group(2) + "e").lower() in VERBS:
+                out.append(find("prose.grammar", s, f"{m.group(0)!r}: a plural subject with a singular verb"))
+        for m in re.finditer(r"\bthere (\w+s) (\w+)\b", s, re.I):
+            if m.group(1).lower() not in {"is", "was", "has", "goes", "comes", "lies", "stands", "seems", "appears", "exists", "remains"} and m.group(2).lower() in VERBS:
+                out.append(find("prose.grammar", s, f"{m.group(0)!r}: 'their' (belonging to them) or 'there' (a place)?"))
+    return out
+
 KNOWN = {"ebook", "ebooks", "kobo", "kenp", "ingramspark", "smashwords", "overdrive", "hoopla", "backlist", "backlists",
          "kindle", "kdp", "draft2digital", "tolino", "gardners", "vivlio", "everand", "epub", "epubcheck", "beuk"}
 
@@ -387,12 +635,15 @@ def check_hemingway(r):
 
 # ---------------------------------------------------------------- running it
 
-def check(path, original_body, prompts_text, previous_closer, hem=None):
+def check(path, original_body, prompts_text, previous_closer, hem=None, original_raw=None):
     fm, body = load(path)
     rt = reading_text(body)
     out = check_shape(fm, body, prompts_text, previous_closer) + check_voice(body)
     out += check_facts(body, original_body) if original_body is not None else [find("skipped.facts", "", "no --original given")]
-    out += check_openers(rt) + check_languagetool(rt) + check_write_good(rt)
+    if original_raw is not None:
+        raw = Path(path).read_text(encoding="utf-8")
+        out += check_claims(raw, original_raw) + check_fixed(fm, raw, original_raw)
+    out += check_openers(rt) + check_grammar(rt) + check_languagetool(rt) + check_write_good(rt)
     if hem is not False:
         out += check_hemingway(hem)
     return out
@@ -404,13 +655,14 @@ def main():
     a.add_argument("--hemingway", action="store_true"); a.add_argument("--json")
     o = a.parse_args()
     original_body = load(o.original)[1] if o.original else None
+    original_raw = Path(o.original).read_text(encoding="utf-8") if o.original else None
     prompts_text = Path(o.prompts).read_text(encoding="utf-8") if o.prompts else None
     names = {d: Path(d).name.replace(".post.html", "").replace(".html", "") for d in o.drafts}
     hems = run_hemingway({names[d]: reading_text(load(d)[1]) for d in o.drafts}) if o.hemingway else None
     results = {}
     for d in o.drafts:
         hem = (hems or {}).get(names[d]) if o.hemingway else False
-        results[names[d]] = check(d, original_body, prompts_text, o.previous_closer, hem)
+        results[names[d]] = check(d, original_body, prompts_text, o.previous_closer, hem, original_raw)
         fs = [f for f in results[names[d]] if not f["check"].startswith("skipped.")]
         skipped = [f["check"][8:] for f in results[names[d]] if f["check"].startswith("skipped.")]
         print(f"{names[d]}: {len(fs)} findings" + (f" (skipped: {', '.join(skipped)})" if skipped else ""))

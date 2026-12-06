@@ -38,12 +38,23 @@ def main():
     rows = []
     for k in K:
         name = k["file"].replace(".post.html", "")
-        got = collections.Counter(key_of(f) for f in F.get(name, []) if not f["check"].startswith("skipped."))
+        # A finding the clean article also has, whose text changed only because the planted edit sits inside it
+        # (a whole paragraph quoted as "where"), is the same finding: undo the edit before comparing.
+        # (Found in round 1, 2026-12-06: three "catches" were the base's own figures flag on an edited paragraph.)
+        def undo(f):
+            w = f["where"]
+            if not k.get("removed") and k["planted"] and k["planted"] in w:
+                w = w.replace(k["planted"], k["base"])
+            return (f["check"], w, f["message"])
+        got = collections.Counter(undo(f) for f in F.get(name, []) if not f["check"].startswith("skipped."))
         new = [dict(check=c, where=w, message=m) for (c, w, m), n in (got - base).items() for _ in range(n)]
         at = [f for f in new if points_at(f["where"], k["planted"]) or points_at(f["where"], k.get("base", ""))]
+        # A whole-article finding (no sentence to point at) answers a removal, a shape mistake, or a mistake in the
+        # front matter (readMinutes), which has no sentence either. (Round 1: a readMinutes catch filed "elsewhere".)
+        in_front = bool(k["planted"]) and not k.get("removed") and re.match(r"^\w+: ", k["planted"]) is not None
         if k.get("removed") or not at:
             at += [f for f in new if f not in at and (f["check"].startswith("shape.") or not f["where"])
-                   and (k.get("removed") or k.get("family") == "shape")]
+                   and (k.get("removed") or k.get("family") == "shape" or in_front)]
         verdict = "caught" if at else ("flagged elsewhere" if new else "missed")
         rows.append({**k, "verdict": verdict, "by": sorted({f["check"] for f in at}), "new_findings": len(new),
                      "elsewhere": [f"{f['check']}: {f['where'][:80]}" for f in new if f not in at][:4]})
