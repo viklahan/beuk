@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: captions say what the article says
+
+- **35 picture captions in six articles now carry a line from their own section** instead of describing the picture. "Two swallows, wings nearly touching" became "Embed a face only where the face is the point, and leave the body to the device." The articles: microtypography, the poetry EPUB, game design, AI for independent authors, ten typography rules, the overused fonts.
+- **Every new caption is the article's own words,** a sentence or part of one, so no caption says anything the article does not.
+- The pictures' alt text still describes them, for readers who use a screen reader; it is not shown on the page.
+- The passive-income article's captions already did this, so they stay as they were.
+
 ## 2026-12-06 — Blog: the text set as a book sets it
 
 - **Every article's text is now justified,** so each full line ends at the right edge of the column, as on a printed page, instead of a ragged edge.

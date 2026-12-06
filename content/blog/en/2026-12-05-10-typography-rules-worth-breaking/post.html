@@ -27,7 +27,7 @@ importedFrom: 2026-12-05-10-typography-rules-worth-breaking/10-typography-rules-
 <p>Butterick gives 120 to 145 percent of the point size for line spacing.<sup><a href="#s1">1</a></sup> At 11 point, 130 percent means leading of 14.3 points. The range is one practitioner's recommendation, and Butterick does not claim otherwise.</p>
 <p>Two documented figures sit outside it. The Web Design System says longer texts should have a line height of at least 1.5, above Butterick's ceiling.<sup><a href="#s2">2</a></sup> WCAG success criterion 1.4.12, at level AA, requires that no content or function is lost when a reader raises line height to 1.5 times the font size, paragraph spacing to twice the font size, letter spacing to 0.12 times, and word spacing to 0.16 times.<sup><a href="#s8">8</a></sup> The criterion does not require your default to be 1.5. It requires your layout to survive when a reader applies 1.5.</p>
 <p>My advice: start at 130 percent, then test the page with line height forced to 1.5. If anything clips, the fault is the fixed height, not the leading.</p>
-<figure class="pic"><img src="pic-1.jpg" width="1600" height="1600" alt="Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper" /><figcaption>Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper</figcaption></figure>
+<figure class="pic"><img src="pic-1.jpg" width="1600" height="1600" alt="Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper" /><figcaption>In CSS, 66ch does not give you 66 characters.</figcaption></figure>
 <hr />
 <h2>The edges: justify and centre</h2>
 <h3>Rule 3. Body text must be justified.</h3>
@@ -38,7 +38,7 @@ importedFrom: 2026-12-05-10-typography-rules-worth-breaking/10-typography-rules-
 <p>Butterick's version is milder: use centred text sparingly.<sup><a href="#s1">1</a></sup> Flush-left type gives the eye a constant starting point for each line;<sup><a href="#s2">2</a></sup> a centred paragraph does not.</p>
 <p>My advice: short centred blocks break the rule safely. A title page, a dedication, an epigraph, and a chapter heading are all centred in well-made books.</p>
 <p>My advice: centre nothing longer than a few lines.</p>
-<figure class="pic"><img src="pic-2.jpg" width="1600" height="1600" alt="Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it" /><figcaption>Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it</figcaption></figure>
+<figure class="pic"><img src="pic-2.jpg" width="1600" height="1600" alt="Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it" /><figcaption>Without hyphenation, the only way to fill a line is to widen its spaces.</figcaption></figure>
 <hr />
 <h2>The faces: serif, sans, and how many</h2>
 <h3>Rule 5. Serif for print, sans for screen.</h3>
@@ -49,7 +49,7 @@ importedFrom: 2026-12-05-10-typography-rules-worth-breaking/10-typography-rules-
 <p>This is convention too, sometimes stated as two or three. MIT course notes put it at two or three typefaces, one for body text and one for display.<sup><a href="#s12">12</a></sup> Bringhurst advises starting with a single family, and not using a font you do not need.<sup><a href="#s4">4</a></sup> The number is a discipline, not a measurement.</p>
 <p>My advice: three faces can work when each has a distinct job. Body text, headings, and captions are three jobs. The failure is not the count. It is two similar faces competing for the same job.</p>
 <p>My advice: write down one job per face before you add a face. If two faces would do the same job, keep one and use size and weight for the contrast instead.</p>
-<figure class="pic"><img src="pic-3.jpg" width="1600" height="1600" alt="Three handmade ceramic vessels of different shapes on a pale wooden shelf" /><figcaption>Three handmade ceramic vessels of different shapes on a pale wooden shelf</figcaption></figure>
+<figure class="pic"><img src="pic-3.jpg" width="1600" height="1600" alt="Three handmade ceramic vessels of different shapes on a pale wooden shelf" /><figcaption>Choose the face by its quality at your size, not by its category.</figcaption></figure>
 <hr />
 <h2>Shouting, quietly</h2>
 <h3>Rule 7. All capitals only for a line.</h3>
@@ -60,7 +60,7 @@ importedFrom: 2026-12-05-10-typography-rules-worth-breaking/10-typography-rules-
 <p>Butterick's rule is short: never underline, except perhaps for web links.<sup><a href="#s1">1</a></sup> In my experience, an underline in print is a typewriter habit. It adds nothing that italics cannot do better.</p>
 <p>On screen, the exception becomes the rule. WCAG success criterion 1.4.1, at level A, says colour must not be the only visual means of conveying information<sup><a href="#s18">18</a></sup>, and the W3C failure technique F73 states the consequence for links within text: removing the underline and leaving only a colour difference is a failure<sup><a href="#s14">14</a></sup>, because a reader who cannot perceive the colour difference has no other way to tell that the words are a link.</p>
 <p>My advice: keep underlines out of print body text, and keep them on links inside body text in an ebook. If the underline offends you, give the link a second cue that is not colour, such as bold.</p>
-<figure class="pic"><img src="pic-4.jpg" width="1600" height="1600" alt="Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard" /><figcaption>Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard</figcaption></figure>
+<figure class="pic"><img src="pic-4.jpg" width="1600" height="1600" alt="Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard" /><figcaption>Capitals flatten the shapes of words.</figcaption></figure>
 <hr />
 <h2>Black ink and lonely lines</h2>
 <h3>Rule 9. Body text must be black.</h3>
@@ -72,7 +72,7 @@ importedFrom: 2026-12-05-10-typography-rules-worth-breaking/10-typography-rules-
 <p>A widow is the last line of a paragraph stranded alone at the top of a page, and an orphan is the first line stranded alone at the bottom. The names are argued about, and some sources reverse them; this article uses the Chicago Manual of Style usage, widow at the top and orphan at the bottom.<sup><a href="#s16">16</a></sup> In print, widow and orphan control keeps at least two lines together.</p>
 <p>In a reflowable ebook, the rule cannot be guaranteed: there are no fixed pages. An EPUB publication is by default intended to reflow to fit the available screen space<sup><a href="#s17">17</a></sup>, so the pages are recomputed on the device to fit each screen. My advice: do not chase widows with manual line breaks. Those breaks land in the middle of a paragraph on a narrow screen.</p>
 <p>My advice: fix widows and orphans in the print PDF, and set the widows and orphans properties in the ebook stylesheet as a request.</p>
-<figure class="pic"><img src="pic-5.jpg" width="1600" height="1600" alt="Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge" /><figcaption>Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge</figcaption></figure>
+<figure class="pic"><img src="pic-5.jpg" width="1600" height="1600" alt="Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge" /><figcaption>The requirement is a ratio, not a colour.</figcaption></figure>
 <h2>Checklist</h2>
 <ul class="check">
 <li>Count characters on one full line. Keep it inside 45 to 90, nearer 66 for a novel.</li>
