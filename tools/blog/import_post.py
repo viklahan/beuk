@@ -78,7 +78,14 @@ wrote and stops on any difference. Only markup changes:
     span.source-meta, then the note, bare or as span.supports. A separator that opens a source's part
     ("— KDP Help", "· The Elements…") goes, as the full stops between parts do. Their back-links may
     point at #c<n><letter> (li#s<n>);
-PAGE PICTURES. Those three pages place their own pictures as files (figure.inline, or a bare figure):
+  - 5 December's second batch (six posts, V: "teach the importer the three new markups too") adds: the
+    article in article > main, between a header (h1, meta line, cover) and a footer that holds a plain
+    <h2>Sources</h2> and ol.sources (the heading is known by its words; beside <main>, <article> may hold
+    only chrome); sources as li#src<n> with marks to #src<n>; div.section-mark breaks; and the page's
+    pictures as figure.art holding a file, which are its placed pictures (PAGE PICTURES), not page art.
+    A ↩ (a.back) goes only when it points at the one mark in the text that links to its own source,
+    however the page names its marks (#cite-4-1, #cite-5, #cite9-1, #c3a);
+PAGE PICTURES. Those pages place their own pictures as files (figure.inline, figure.art, or a bare figure):
 an <img> with alt text and, in two of them, a <figcaption> of the writer's words. V, 2026-12-05 ("keep
 captions + alt"): such a page's pictures ARE the blog's. Each stays where the page puts it, as
 <figure class="pic"> with the page's alt and its caption (word for word, in the check), numbered pic-1,
@@ -209,14 +216,21 @@ BLOCK_CLASSES = {
 }
 SOURCE_SPANS = {"st": "src-title", "pub": "src-pub", "sp": "src-pub", "ss": "src-note", "sup": "src-note",
                 "source-meta": "src-pub", "supports": "src-note"}
-# a section break: brk; orn, divider (an ornament); break, section-break (the Beuk mark between rules)
-BREAKS = {"brk", "orn", "divider", "break", "section-break"}
+# a section break: brk; orn, divider (an ornament); break, section-break, section-mark (the Beuk mark between rules)
+BREAKS = {"brk", "orn", "divider", "break", "section-break", "section-mark"}
 # what opens a source's part and goes with it, as the full stops between parts do ("— KDP Help, Amazon")
 PART_LEAD = r"[\s.·—–]*"
 # ol start: a numbered list that carries on another's count across a heading (5., 9., 16.)
 KEEP_ATTRS = {"a": {"href"}, "th": {"scope", "colspan", "rowspan"}, "td": {"colspan", "rowspan"}, "ol": {"start"}}
 # data-label: a table cell's column name, repeated for the page's own narrow-screen layout (the words are the header's)
 QUIET_ATTRS = {"target", "rel", "id", "aria-labelledby", "aria-label", "aria-hidden", "title", "data-label"}
+
+
+def page_art_file(fig):
+    """A figure.art whose one picture is a file (images/...), not data: 5 December's second batch. It is
+    then the page's own placed picture, as figure.inline is (PAGE PICTURES); figure.art as data stays page art."""
+    imgs = [k for k in fig.children if isinstance(k, Node) and k.tag == "img"]
+    return len(imgs) == 1 and not imgs[0].attrs.get("src", "").strip().lower().startswith("data:")
 
 
 class Out:
@@ -235,7 +249,7 @@ class Importer:
         self.dropped[what] = self.dropped.get(what, 0) + 1
 
     def href(self, h):
-        m = re.fullmatch(r"#(?:s|src-|source-)(\d+)", h)
+        m = re.fullmatch(r"#(?:s|src-?|source-)(\d+)", h)  # src9: 5 December's second batch
         if m:
             return f"#s{m.group(1)}"
         m = re.fullmatch(r"https://claude\.ai/artifact/([A-Za-z0-9]+)/?", h)
@@ -268,7 +282,7 @@ class Importer:
                 raise ValueError("a section break with words in it")
             self.note(f"div.{sorted(cls & BREAKS)[0]} -> <hr>")
             return [Out("hr")]
-        if tag == "figure" and "art" in cls and not in_sources:
+        if tag == "figure" and "art" in cls and not in_sources and not page_art_file(node):
             # the 5 December posts: the page's own pictures, set in it as data. They are page art, as the
             # stamp is; the blog's pictures are the folder's tb* and inline* files (V's, as for every post)
             if cls - {"art", "inline", "cover"} or text(node).strip() \
@@ -278,7 +292,7 @@ class Importer:
             return []
         if tag == "figure" and cls == {"table-wrap"} and not in_sources:  # a table's wrapper: the blog's own
             return [Out("div", {"class": "tablewrap"}, self.kids(node, in_sources))]
-        if tag == "figure" and cls <= {"inline"} and not in_sources:
+        if tag == "figure" and (cls <= {"inline"} or (cls == {"art", "inline"} and page_art_file(node))) and not in_sources:
             # a picture the page places itself, as a file (5 December's evening; V: "keep captions + alt"):
             # the blog's own, where the page puts it, with the page's alt and its caption's words
             kids = [k for k in node.children if isinstance(k, Node)]
@@ -616,22 +630,26 @@ def artifact_map(root):
     return out
 
 
-def drop_back_links(folder, sources, imp):
+def drop_back_links(folder, root, sources, imp):
     """The page's "↩" after each source, back to the note that cites it: the blog keeps no anchor on the
-    note, so the link is chrome. Each must be exactly that (↩, to #cite-<its source's id>) to go."""
+    note, so the link is chrome. Each must be exactly that to go: a.src-back to #cite-<its source's id>
+    (the note's own anchor); a.back to the one mark on the page that cites this source, that is, the
+    element of that id is, or holds, a link to the source. That is read from the page, not from how it
+    names its marks: #cite-4-1, #cite-5 (one mark a source), #cite9-1 (li#src9), #c3a (li#s3)."""
+    by_id = {}
+    for n in walk(root):
+        if "id" in n.attrs:
+            by_id.setdefault(n.attrs["id"], []).append(n)
+    in_sources = {id(n) for n in walk(sources)}  # a mark is in the text, never in the list itself
     for li in [n for n in walk(sources) if n.tag == "li"]:
         for a in [c for c in li.children if isinstance(c, Node) and c.classes() & {"src-back", "back"}]:
-            # src-back goes to #cite-<the source's id>; the 5 December posts' a.back to #cite-<n>-<k>, a mark
-            # that cites source-<n>; or, from li#s<n> (5 December's evening), to #c<n><letter>
-            n = re.fullmatch(r"source-(\d+)", li.attrs.get("id", ""))
-            s = re.fullmatch(r"s(\d+)", li.attrs.get("id", ""))
-            to = a.attrs.get("href", "")
+            own, to = li.attrs.get("id", ""), a.attrs.get("href", "")
             if "src-back" in a.classes():
-                ok = to == f"#cite-{li.attrs.get('id')}"
-            elif s:
-                ok = re.fullmatch(rf"#c{s.group(1)}[a-z]+", to) is not None
+                ok = to == f"#cite-{own}"
             else:
-                ok = bool(n) and re.fullmatch(rf"#cite-{n.group(1)}-\d+", to) is not None
+                marks = by_id.get(to[1:], []) if to.startswith("#") else []
+                ok = bool(own) and len(marks) == 1 and id(marks[0]) not in in_sources and any(
+                    m.tag == "a" and m.attrs.get("href") == f"#{own}" for m in [marks[0], *walk(marks[0])])
             if a.tag != "a" or len(a.classes()) != 1 or text(a).strip() != "↩" or not ok:
                 raise ValueError(f"{folder.name}: a back-link in source {li.attrs.get('id')!r} that is not its ↩ back to the text")
             li.children.remove(a)
@@ -698,7 +716,9 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
         # the two are read as one section, as every other post writes them
         sibs = [c for c in sources.parent.children if isinstance(c, Node)]
         head = sibs[sibs.index(sources) - 1] if sibs.index(sources) > 0 else None
-        if head is None or head.tag not in ("h2", "h3") or "sources-title" not in head.classes():
+        # (5 December's second batch: a plain <h2>Sources</h2>, the heading by its words)
+        if head is None or head.tag not in ("h2", "h3") or not (
+                "sources-title" in head.classes() or (not head.classes() and one_line(text(head)) == "Sources")):
             raise ValueError(f"{folder.name}: a list of sources with no 'Sources' heading just before it")
         wrapper = Node("section", [("class", "sources")], sources.parent)
         wrapper.children = [head, sources]
@@ -710,7 +730,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     for n in (h1, stand):
         if any(isinstance(c, Node) for c in n.children):
             raise ValueError(f"{folder.name}: <{n.tag}> holds markup; the blog keeps the title and standfirst as plain text")
-    drop_back_links(folder, sources, imp)
+    drop_back_links(folder, root, sources, imp)
 
     title, standfirst, made_text = one_line(text(h1)), one_line(text(stand)), one_line(text(made))
     caption_text = one_line(text(caption)) if caption is not None else ""
@@ -741,10 +761,16 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     # in the sheet posts <article> is the whole page and the article is its div.essay. The stamp is
     # chrome wherever it stands (the blog shows its own); its caption is the front matter's stampCaption.
     essay = find(article, lambda n: n.tag == "div" and "essay" in n.classes())
+    # 5 December's second batch: article > header (title block), main (the article), footer (the sources)
+    mains = [c for c in article.children if isinstance(c, Node) and c.tag == "main"]
+    if len(mains) > 1 or (mains and essay is not None):
+        raise ValueError(f"{folder.name}: more than one place in <article> holds the article")
+    essay = essay or (mains[0] if mains else None)
     # 5 December's evening keeps the whole page in <article>: its title block, cover, made line and sources'
     # heading are what they are, and its header, footer, watermark and the rule over the made line are
     # chrome. The page's own cover (a file, not data) is the lead picture, with its alt and caption.
-    cover = find(article, lambda n: n.tag == "figure" and n.classes() == {"cover"})
+    cover = find(article, lambda n: n.tag == "figure" and (
+        n.classes() == {"cover"} or (n.classes() == {"art", "cover"} and page_art_file(n))))
     lead_src, lead_alt, lead_caption = None, "", None
     if cover is not None:
         kids = [k for k in cover.children if isinstance(k, Node)]
@@ -763,6 +789,10 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
         cl = c.classes()
         return id(c) in taken or c.tag in ("header", "footer") or bool(cl & {"seal", "sources", "stamp", "watermark"}) \
             or (c.tag == "hr" and cl == {"rule"})
+    if mains:  # beside <main>, <article> holds only chrome: nothing in it is left unread
+        beside = [c for c in article.children if c is not mains[0] and ((isinstance(c, Node) and not chrome(c)) or (isinstance(c, str) and c.strip()))]
+        if beside:
+            raise ValueError(f"{folder.name}: <article> holds {beside[0].tag if isinstance(beside[0], Node) else repr(beside[0].strip()[:40])} beside its <main>")
     body_nodes = [c for c in (essay or article).children if not (isinstance(c, Node) and chrome(c))]
     for c in (essay or article).children:
         if isinstance(c, Node) and "stamp" in c.classes():
@@ -785,7 +815,7 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
     items = []
     for i, li in enumerate((c for c in lists[0].children if isinstance(c, Node)), 1):
         # an id, where a post gives one, must be the entry's number (the sheet posts give none: no note points at them)
-        if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-|source-){i}", li.attrs["id"])):
+        if li.tag != "li" or ("id" in li.attrs and not re.fullmatch(rf"(?:s|src-?|source-){i}", li.attrs["id"])):
             raise ValueError(f"{folder.name}: source {i} is <{li.tag} id={li.attrs.get('id')!r}>")
         kids = imp.kids(li, in_sources=True)
         while kids and ((isinstance(kids[-1], str) and not kids[-1].strip()) or (isinstance(kids[-1], Out) and kids[-1].tag == "br")):
