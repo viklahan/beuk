@@ -138,8 +138,12 @@ def is_order(s):
     return not re.match(r"^(is|are|was|were|has|have|can|will|matters|means|pays|costs)\b", s[m.end():].lstrip())
 
 LABEL = re.compile(r"\bmy advice\b|\bin my (?:experience|view|opinion)\b|\baccording to me\b|"
-                   r"\bI would (?:also )?(?:advise|suggest|recommend)\b|\bhere is what I would\b|\bmy (?:tip|suggestion|recommendation)\b", re.I)
-FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|I'd|my|me|mine|myself)\b")
+                   r"\bI would (?:also )?(?:advise|suggest|recommend)\b|\bhere is what I would\b|\bmy (?:tip|suggestion|recommendation)\b|"
+                   # v3 (round 3: "My take:", "To my mind", "Personally, I count"): the family, not the one phrase
+                   r"\bmy (?:take|view|verdict|two cents|bet|feeling|sense|guess)\b|\bpersonally\b|\bto my mind\b|\bif you ask me\b|"
+                   r"\bfor my money\b|\bin my book\b|\bas I see it\b|\bI (?:think|believe|feel|reckon|find|count)\b", re.I)
+# v3: "My" opening a sentence is first person too (round 3's "My take:" passed a lower-case-only match)
+FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|I'd|[Mm]y|[Mm]e|[Mm]ine|[Mm]yself)\b")
 
 HEDGE = re.compile(r"\b(?:about|approximately|around|roughly|nearly|almost|up to|at least|at most|more than|less than|"
                    r"fewer than|over|under|median|average|estimate[sd]?|typically|usually|often|original|a little over|"
@@ -443,6 +447,9 @@ def check_claims(raw_draft, raw_orig):
     onames = {n for n in names_in(otext) if n in ocaps}
     osrc_text = source_texts(raw_orig)
     bearers_o = {n for n in onames if len(key(n)) > 2 and any(key(n) in key(t) for t in osrc_text.values())}
+    # v3: names the original only ever puts first in a sentence ("Written Word Media's tracker puts…") are names too:
+    # a run of several capitalised words, or one that is a source's publisher
+    known = ocaps | {n for n in names_in(otext) if " " in n or (len(key(n)) > 2 and any(key(n) in key(t) for t in osrc_text.values()))}
     ochains = statements(obody)
     intro, secs = sections(blocks(dbody))
     closer_text = text("\n".join(secs[-1][1])) if secs and closer_kind(secs[-1][0]) else ""
@@ -468,18 +475,35 @@ def check_claims(raw_draft, raw_orig):
         # nearest sentence before it that does ("Its own example" after "IngramSpark charges").
         for m in ATTRIBUTION.finditer(s):
             x = next(g for g in m.groups() if g)
-            if x not in ocaps and not any(x in c for c in ocaps):
+            if x not in known and not any(x in c for c in known):
                 continue
-            near = align(base_tokens - content(x), oclaims, 1)
+            # v3: the two original sentences closest to this one (one alone mislaid "By Written Word Media's count"
+            # on its neighbour); for each, whose claim it is: the source the original cites for it (round 3 credited
+            # the Authors Guild's medians to Written Word Media), or else the nearest sentence before it that names
+            # someone. The claim is x's if either says so.
+            near = align(base_tokens - content(x), oclaims, 2)
             if not near:
                 continue
-            i = next(j for j, (o, _) in enumerate(oclaims) if o == near[0][0])
-            named = None
-            for j in range(i, -1, -1):
-                if names_in(oclaims[j][0]) & onames:
-                    named = oclaims[j][0]; break
-            if named and not has(named, x) and x not in named:
-                out.append(find("facts.attribution", s, f"the original gives this claim to someone else, not {x}: “{named[:90]}”"))
+            # …or the original has a statement of x's own that shares three of this claim's words ("Written Word
+            # Media's tracker puts October 2026 at $0.005566 a page" for "By Written Word Media's count, a page
+            # earned … in October 2026")
+            # (one sentence, not a joined statement: "…one return undoes more than two and a half sales. That is why
+            # the split makes sense: KDP…" does not make IngramSpark's example KDP's)
+            if any(has(c, x) and len((content(c) | nums(c)) & (base_tokens - content(x))) >= 3 for c, _ in oclaims):
+                continue
+            owners = []
+            for o, _ in near:
+                i = next(j for j, (oo, _) in enumerate(oclaims) if oo == o)
+                cited = oclaims[i][1]
+                if cited:
+                    pubs = " ".join(osrc_text.get(c, "") for c in sorted(cited))
+                    owners.append((key(x) in key(pubs) or has(o, x), f"the original cites it to {pubs.split(' · ')[0].strip()[:80]}"))
+                    continue
+                named = next((oclaims[j][0] for j in range(i, -1, -1) if names_in(oclaims[j][0]) & onames), None)
+                if named:
+                    owners.append((has(named, x) or x in named, f"the original's nearest named sentence: “{named[:90]}”"))
+            if owners and not any(ok for ok, _ in owners):
+                out.append(find("facts.attribution", s, f"this claim is not {x}'s in the original: {owners[0][1]}"))
         # the limits the original puts on a figure survive: for each figure, the original sentence that holds it
         # and is most like this one, and the clause in it that carries the figure ("a median of $12,800 from books")
         for n in sorted(nums(s) & onums):
@@ -635,14 +659,246 @@ def check_hemingway(r):
 
 # ---------------------------------------------------------------- running it
 
+# ---------------------------------------------------------------- v2: what round 2 taught (2026-12-06)
+# v1 caught 15 of 20 planted mistakes blind in round 2; facts 2 of 6. It missed new wording for old families:
+# "keeps paying" became "never stops paying"; KDP's band top $12.99 became $9.99, the band's OLD top ("Amazon
+# raised the top of the band from $9.99"); "For a book that Amazon counts at 300 pages, a full read…" lost its
+# condition, which the original states in the same paragraph ("That makes a full read worth about half a sale.
+# A reader who finished a 300-KENP book…"); a pull quote was credited to the Authors Guild, who never said it. Each check below is
+# written for the family, not for that sentence. (Not checkable against the original: a hedge the rewrite added
+# itself, "Part of that is true" → "That is true". The original never makes that promise.)
+
+ABSOLUTE_MORE = re.compile(r"\bnever (?:stops?|stopped|ends?|ended|runs? out|dries? up|fails?|failed|slows?|drops?|falls?)\b|"
+                           r"\bforever\b|\bfor ever\b|\bfor good\b|\bfor life\b|\bpermanent(?:ly)?\b|\bwill (?:always|never)\b|"
+                           r"\bevery single \w+\b|\bevery time\b|\bevery reader\b|\bno matter\b|\bcan(?:not|'t) fail\b|"
+                           r"\bnothing but\b|\bonly ever\b|\bat all times\b|\bwithout exception\b|\bin every case\b", re.I)
+JUDGEMENT_HEDGE = re.compile(r"\b(?:part of|partly|in part|some|sometimes|often|usually|generally|typically|mostly|largely|"
+                             r"may|might|can|could|tends? to|most|many|few|rarely|seldom|probably|likely|perhaps|not always|"
+                             r"not every|a little|slightly|somewhat)\b", re.I)
+FORMER = re.compile(r"\b(?:raised|lowered|cut|increased|reduced|dropped|changed|moved|rose|fell|went up|went down|lifted)\b"
+                    r"[^.]*?\bfrom\s+([$£€]?\d[\d,]*(?:\.\d+)?%?)", re.I)
+DEPENDS = re.compile(r"^(?:That|This|These|Those|Which|Such)\b")
+WORKED_OUT = re.compile(r"\bworth\b|\bmakes?\b|\bcomes? to\b|\bworks? out\b|\bequals?\b|\bamounts? to\b", re.I)
+SKIP_BLOCK = ("<table", "<figure", "<h2", '<blockquote class="excerpt">')
+
+def overlap(s, o):
+    a, b = content(s), content(o)
+    return len(a & b), (len(a & b) / len(a) if a else 0.0)
+
+def ordered_sentences(body):
+    """[(sentence, paragraph number)] in order, citation marks out, tables, figures, headings and the freebie out."""
+    body = re.sub(r"<sup\b.*?</sup>", "", body, flags=re.S)
+    return [(s, i) for i, b in enumerate(blocks(body)) if not b.startswith(SKIP_BLOCK) for s in sentences(text(b))]
+
+def check_claims_v2(raw_draft, raw_orig):
+    out = []
+    dbody = raw_draft.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    obody = raw_orig.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    oseq, dseq = ordered_sentences(obody), ordered_sentences(dbody)
+    otext = " ".join(s for s, _ in oseq)
+    with_sources = otext + " " + text(raw_orig.split('<section class="sources">', 1)[-1])
+    intro, secs = sections(blocks(dbody))
+    closer_text = text("\n".join(secs[-1][1])) if secs and closer_kind(secs[-1][0]) else ""
+    former = {}
+    for o, _ in oseq:
+        for m in FORMER.finditer(o):
+            former.setdefault(m.group(1), o)
+    for s, pi in dseq:
+        # certainty, in words the first list did not have
+        for m in ABSOLUTE_MORE.finditer(s):
+            if not re.search(rf"\b{re.escape(m.group(0))}\b", otext, re.I):
+                out.append(find("facts.certainty", s, f"{m.group(0)!r} is new certainty the original does not claim"))
+        # a value the original marks as old ("raised … from $9.99") used as the current one, unless the sentence says
+        # it is old, or the original sentence this one comes from holds that value as current
+        for x, src in former.items():
+            # (case-blind since v3: round 3's "From $9.99 up" passed as a current value only by this bug)
+            if not has(s, x) or re.search(r"\b(?:from|was|were|until|before|previously|formerly|used to be|had been|old)\s+"
+                                          r"(?:the |a )?(?:[a-z]+ ){0,2}" + re.escape(x), s, re.I):
+                continue
+            top = align((content(s) | nums(s)) - {x}, [(o, set()) for o, _ in oseq], 1)
+            if top and has(top[0][0], x):
+                continue
+            out.append(find("facts.former-value", s, f"{x} is a former value in the original (“{src[:100]}”), not the current one"))
+        if closer_text and s in closer_text:
+            continue
+        # the original sentence this one comes from: most shared words, then the earlier one (the body, not a
+        # closing list that restates it)
+        scored = [(overlap(s, o), -k) for k, (o, _) in enumerate(oseq)]
+        if not scored:
+            continue
+        (n, r), k = max(scored)
+        k = -k
+        if n < 3 or r < 0.5:
+            continue
+        o, opi = oseq[k]
+        # a hedge the original puts on this statement survives: in the clause of the original that shares the claim
+        cl = max(re.split(r"[,;:](?=\s)| but | and ", o), key=lambda c: overlap(s, c))
+        cn, cr = overlap(s, cl)
+        hs = sorted({m.group(0).lower() for m in JUDGEMENT_HEDGE.finditer(cl)})
+        if hs and cn >= 3 and cr >= 0.5 and not JUDGEMENT_HEDGE.search(s) and not HEDGE.search(s):
+            out.append(find("facts.hedge-dropped", s, f"the original hedges this ({', '.join(hs)}): “{cl.strip()[:100]}”; the draft states it flat"))
+        # a worked-out figure ("That makes a full read worth about half a sale") keeps at least one of its inputs:
+        # a figure from its paragraph in the original (or, for a "That…" opening one, the sentence before it)
+        # (or says what it is true for in so many words: "In IngramSpark's own example, …", "For a 300-page book, …")
+        scoped = re.match(r"^(?:For|If|When|In|On|At|With|Under|Given|Assuming)\b[^,]{3,120},", s)
+        if (DEPENDS.match(o) or QUANT.search(o) or WORKED_OUT.search(o)) and not scoped:
+            inputs = [t for t, p in oseq if p == opi]
+            if DEPENDS.match(o) and k > 0 and oseq[k - 1][1] != opi:
+                inputs.append(oseq[k - 1][0])
+            need = {x for t in inputs for x in nums(t) if not re.fullmatch(r"(?:19|20)\d\d", x)}
+            para = " ".join(t for t, p in dseq if p == pi)
+            if need and not any(has(para, x) for x in need):
+                out.append(find("facts.condition-dropped", s, f"the original works this out from figures ({', '.join(sorted(need))}) "
+                                                              f"none of which stands with it here: what is it true for?"))
+    # a quotation credited to someone: the original (or its sources) holds those words
+    norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+    for b in blocks(dbody):
+        if "<cite" not in b or not (b.startswith('<aside class="pull">') or (b.startswith("<blockquote") and 'class="excerpt"' not in b[:40])):
+            continue
+        who = text(re.search(r"<cite\b[^>]*>(.*?)</cite>", b, re.S).group(1))
+        words = text(re.sub(r"<cite\b.*?</cite>", "", b, flags=re.S)).strip(" “”\"'")
+        if norm(words) and norm(words) not in norm(with_sources):
+            out.append(find("facts.quote", words, f"credited to {who}, but neither the original nor its sources hold these words"))
+    return out
+
+# ---------------------------------------------------------------- v3: what round 3 taught (2026-12-06)
+# v2 caught 12 of 20 blind in round 3, 9 for the right reason; facts 4 of 8. Round 3 went where v2 never looked:
+# - the SOURCE NOTES: Kobo's "45% below" became "35%"; Draft2Digital's "approximately 10%" lost its "approximately";
+# - a name opening a sentence: "Midjourney made the picture…" (the name pattern skips sentence starts so that "The"
+#   and "So" are not names; and "Written Word Media", which opens every sentence it stands in, so no check knew it);
+# - "As the royalty map above shows": the rewrite had cut that map;
+# - an unclosed </a> (caught only by luck).
+# The fixes in place above: a family of first-person labels, "My" counted, a case-blind "from", attribution by the
+# cited source. The checks below are written for those families. (Left to a person: a greengrocer's apostrophe
+# and a dangling modifier.)
+
+NOTE_HEDGE = re.compile(r"\b(?:approximately|about|around|roughly|nearly|almost|up to|at least|at most|typically|usually|"
+                        r"estimated?|median|average|some|most)\b", re.I)
+POINTER = re.compile(r"\b(?:the|this|that|our) ((?:[a-z][a-z'-]* ){0,3}(?:map|table|chart|graph|list|figure|picture|"
+                     r"diagram|breakdown)) (?:above|below|earlier)\b", re.I)
+POINTER_NEEDS = {"table": "<table", "chart": "<table", "graph": "<table", "breakdown": "<table", "list": "<ul",
+                 "figure": "<figure", "picture": "<figure", "diagram": "<figure"}
+
+_lt_known = {}
+def lt_unknown(words):
+    """The words LanguageTool's British spell checker does not know, or None when LanguageTool is not there."""
+    ask = [w for w in words if w not in _lt_known]
+    if ask:
+        url = os.environ.get("LANGUAGETOOL_URL", "http://localhost:8081").rstrip("/") + "/v2/check"
+        data = urllib.parse.urlencode({"language": "en-GB", "text": "\n".join(ask)}).encode()
+        try:
+            ms = json.load(urllib.request.urlopen(url, data=data, timeout=60))["matches"]
+        except Exception:
+            return None
+        bad = {m["context"]["text"][m["context"]["offset"]:m["context"]["offset"] + m["context"]["length"]]
+               for m in ms if m["rule"]["id"].startswith("MORFOLOGIK")}
+        for w in ask:
+            _lt_known[w] = w not in bad
+    return {w for w in words if not _lt_known[w]}
+VOID = {"br", "img", "hr", "meta", "link", "input", "source", "wbr", "col"}
+
+def source_notes(raw):
+    """{web address: (source id, note)} from the sources list."""
+    sec = raw.split('<section class="sources">', 1)[-1] if '<section class="sources">' in raw else ""
+    out = {}
+    for i, li in re.findall(r'<li id="(s\d+)">(.*?)</li>', sec, re.S):
+        u = re.search(r'href="([^"]+)"', li)
+        n = re.search(r'<span class="src-note">(.*?)</span>', li, re.S)
+        if u:
+            out[u.group(1)] = (i, html.unescape(re.sub(r"<[^>]+>", "", n.group(1))).strip() if n else "")
+    return out
+
+def check_claims_v3(raw_draft, raw_orig):
+    out = []
+    # the source notes are facts too: each note says what the original's note for the same source says
+    dn, on = source_notes(raw_draft), source_notes(raw_orig)
+    for u, (i, note) in dn.items():
+        if u not in on:
+            out.append(find("facts.source-note", note or u, f"source {i[1:]} ({u}) is not in the original's list: a new source is a new fact"))
+            continue
+        onote = on[u][1]
+        for n in sorted(nums(note) - nums(onote)):
+            out.append(find("facts.source-note", note, f"source {i[1:]}'s note says {n}; the original's note for this source does not"))
+        for h in sorted({m.group(0).lower() for m in NOTE_HEDGE.finditer(onote)} - {m.group(0).lower() for m in NOTE_HEDGE.finditer(note)}):
+            out.append(find("facts.source-note", note, f"the original's note for source {i[1:]} says {h!r}; this one dropped it"))
+    dbody = raw_draft.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    obody = raw_orig.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    otext = text(obody)
+    dtext = text(dbody)
+    lower_words = set(re.findall(r"\b[a-z][a-z'-]+\b", otext + " " + dtext))
+    dseq = ordered_sentences(dbody)
+    # a name opening a sentence is checked like any other: not in the original, never in lower case in either
+    # text, and a word the British dictionary does not know in lower case ("part" is a word, so "Part of that is
+    # true" opens with a word; "midjourney" is not, so "Midjourney made the picture" opens with a name. The
+    # dictionary knows "Midjourney" capitalised, which is why the test is on the lower case.)
+    firsts = {}
+    for s, _ in dseq:
+        m = re.match(r"([A-Z][\w+&.-]*(?: [A-Z][\w+&.-]*)*)", s)
+        if m:
+            first = re.sub(r"'s$", "", m.group(1)).rstrip(".")
+            w = first.split()[0]
+            if w.lower() not in lower_words and first not in otext and w not in otext:
+                firsts.setdefault(w, []).append((first, s))
+    unknown = lt_unknown(sorted({w.lower() for w in firsts})) if firsts else set()
+    if unknown is None:
+        out.append(find("skipped.new-name-first", "", "LanguageTool not reachable: names opening a sentence not checked"))
+        unknown = set()
+    for w in sorted(w for w in firsts if w.lower() in unknown):
+        for first, s in firsts[w]:
+            out.append(find("facts.new-name", s, f"{first!r} is not in the original"))
+    # a pointer at something the article no longer has ("as the royalty map above shows")
+    heads = " ".join(re.findall(r"<(?:h2|figcaption|th|caption)[^>]*>(.*?)</", dbody, re.S)) + " " + \
+            " ".join(re.findall(r'alt="([^"]*)"', dbody))
+    for s, _ in dseq:
+        for p in POINTER.finditer(s):
+            noun = p.group(1).split()[-1].lower()
+            if noun in POINTER_NEEDS:
+                if POINTER_NEEDS[noun] not in dbody:
+                    out.append(find("shape.pointer", s, f"points at “{p.group(0)}”, but the article has no {noun}"))
+            elif not (content(p.group(1)) - {stem(noun)}) & content(heads):
+                out.append(find("shape.pointer", s, f"points at “{p.group(0)}”, which no heading, caption or picture here names"))
+    return out
+
+def check_markup(body):
+    """Every element closes, in order: an unclosed <a> turns the rest of a paragraph into a link."""
+    from html.parser import HTMLParser
+    class P(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack, self.bad = [], []
+        def handle_starttag(self, tag, attrs):
+            if tag not in VOID:
+                self.stack.append((tag, self.getpos()[0]))
+        def handle_endtag(self, tag):
+            if tag in VOID:
+                return
+            if self.stack and self.stack[-1][0] == tag:
+                self.stack.pop()
+                return
+            self.bad.append((tag, self.getpos()[0], self.stack[-1][0] if self.stack else None))
+            for j in range(len(self.stack) - 1, -1, -1):
+                if self.stack[j][0] == tag:
+                    del self.stack[j:]
+                    break
+    p = P()
+    p.feed(body)
+    p.close()
+    lines = body.split("\n")
+    line = lambda n: text(lines[n - 1])[:300] if 0 < n <= len(lines) else ""
+    out = [find("shape.markup", line(n), f"</{t}> closes while <{o}> is still open" if o else f"a stray </{t}>") for t, n, o in p.bad]
+    out += [find("shape.markup", line(n), f"<{t}> is never closed") for t, n in p.stack]
+    return out
+
 def check(path, original_body, prompts_text, previous_closer, hem=None, original_raw=None):
     fm, body = load(path)
     rt = reading_text(body)
     out = check_shape(fm, body, prompts_text, previous_closer) + check_voice(body)
+    # the markup check reads the file as written: load() has already taken the citation marks out
+    out += check_markup(Path(path).read_text(encoding="utf-8").split("\n---\n", 1)[-1])
     out += check_facts(body, original_body) if original_body is not None else [find("skipped.facts", "", "no --original given")]
     if original_raw is not None:
         raw = Path(path).read_text(encoding="utf-8")
-        out += check_claims(raw, original_raw) + check_fixed(fm, raw, original_raw)
+        out += check_claims(raw, original_raw) + check_claims_v2(raw, original_raw) + check_claims_v3(raw, original_raw) + check_fixed(fm, raw, original_raw)
     out += check_openers(rt) + check_grammar(rt) + check_languagetool(rt) + check_write_good(rt)
     if hem is not False:
         out += check_hemingway(hem)

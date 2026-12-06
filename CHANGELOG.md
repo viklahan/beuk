@@ -19,6 +19,10 @@ to make well.
 - **No new facts.** Facts that did not serve the point left the article, among them ISBN prices, Draft2Digital's fees and the printing formula. Their four sources left the list, which now holds 16. Where sentences shrank, their limits stayed: Kobo's rate is for original ebooks; the per-page rate is Written Word Media's estimate; the $12,800 median is income from books.
 - **The one caption that gave an order now carries a line of its section.** "Work the royalty map out before setting a price" became "You choose the price and the route once, and they count on every copy".
 - Checked as before: Hemingway grade 5, no weakeners, write-good passive voice 0, LanguageTool 0, no instructions to the reader. The only very hard sentence is the freebie prompt, which stays word for word.
+- **Later the same day, three fixes the Beuk editor found:**
+  - "What you set once" held 10 figures. It now holds 7: KDP's band carries the point, and Apple's and Kobo's own rates became the original's "Apple and Kobo set no such ceiling".
+  - "One dashboard is worth 50 cents a copy" gets back its "about".
+  - "It is free to copy…" became "The prompt is free to copy…".
 
 ## 2026-12-06 — Blog: the passive-income article rewritten as a blog
 
