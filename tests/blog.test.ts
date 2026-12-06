@@ -240,11 +240,12 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-6.jpg', 1600, 900, 'Choosing, and the mistakes to avoid'],
     ],
     'too-late-after-45': [
-      ['pic-1.jpg', 1600, 900, 'The late starters, with their real dates'],
-      ['pic-2.jpg', 1600, 900, 'What researchers say about age and creative work'],
-      ['pic-3.jpg', 1600, 1067, 'What is actually different when you start later'],
-      ['pic-4.jpg', 1600, 900, 'The danger that is aimed at you'],
-      ['pic-5.jpg', 1600, 900, 'What the first year can look like'],
+      // V, 2026-12-06: rewritten as a blog, each section three paragraphs of thought, then one of references.
+      ['pic-1.jpg', 1600, 900, 'The years were the research'],
+      ['pic-2.jpg', 1600, 900, 'Late starter, not late bloomer'],
+      ['pic-3.jpg', 1600, 1067, 'A door with no gatekeeper'],
+      ['pic-4.jpg', 1600, 900, 'The danger aimed at you'],
+      ['pic-5.jpg', 1600, 900, 'So, is it too late?'],
     ],
     'what-beta-readers-look-for': [
       ['pic-1.jpg', 1600, 900, 'Why “I liked it” is the default'],
@@ -409,7 +410,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   const PAGE_PLACED = new Set(['reader-friendly-margins-line-lengths', 'microtypography-small-details-transform-reading',
     'passive-income-digital-publishing', '10-typography-rules-worth-breaking', 'inside-a-beautiful-poetry-epub',
     'publishing-short-form-digital-books', 'the-most-overused-book-fonts', 'what-ai-means-for-independent-authors',
-    'what-books-can-learn-from-game-design']);
+    'what-books-can-learn-from-game-design', 'too-late-after-45']);
   const PAGE_BEFORE: Record<string, string> = {
     'publishing-short-form-digital-books pic-1.jpg': '<p>Judge the length',
     'publishing-short-form-digital-books pic-2.jpg': '<p>Treat completion',
@@ -740,7 +741,7 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
   // An article rewritten in the repo (V, 2026-12-06) is one the importer leaves alone: it is a post here, it has
   // no live corrections, and its old ones stay on record under "_absorbed".
   const rewritten = Object.keys(corrections._rewritten ?? {});
-  assert.deepEqual(rewritten, ['passive-income-digital-publishing']);
+  assert.deepEqual(rewritten, ['passive-income-digital-publishing', 'too-late-after-45']);
   for (const s of rewritten) {
     assert.ok(blog.bySlug.has(s), `${s}: rewritten, and a post here`);
     assert.ok(!(s in corrections), `${s}: rewritten, so no corrections apply to it`);
