@@ -123,10 +123,23 @@
 /* site.css gives every <section> 64px of padding and .sources (the compare pages') a top rule: the stamp's rule is this one's */
 .post .sources{margin-top:24px;padding:0;border-top:0;font-family:var(--ui);font-size:13.5px;line-height:1.55;color:var(--muted)}
 .post .sources h2{font-family:var(--book);font-size:20px;color:var(--ink);margin:0 0 10px}
-.post .sources ol{margin:0;padding-inline-start:26px}
-.post .sources li{margin:0 0 9px;scroll-margin-top:84px}
-.post .sources li::marker{color:var(--amber2);font-weight:700}
-.post .sources li:target{background:var(--bg2);outline:1px solid var(--line);border-radius:6px}
+/* the sources as cards (V, 2026-12-05: "sources in a table form or card form ... just visual change"):
+   two across, one on a phone; each card its number, the title, the publisher, then what the article
+   uses it for under a hairline. The markup is unchanged: the <br>s between the three parts hide. */
+.post .sources ol{margin:0;padding:0;list-style:none;counter-reset:src;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.post .sources li{counter-increment:src;position:relative;margin:0;padding:13px 15px 13px 48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;scroll-margin-top:84px}
+.post .sources li::before{content:counter(src);position:absolute;inset-inline-start:13px;top:12px;width:24px;height:24px;border:1.5px solid var(--amber);border-radius:50%;box-sizing:border-box;background:var(--card);color:var(--ink);font:700 12px/21px var(--ui);text-align:center}
+.post .sources li br{display:none}
+.post .sources li>span{display:block}
+.post .sources li:target{background:var(--bg2);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.post .sources .src-pub{margin-top:3px;font-size:12.5px;line-height:1.45}
+.post .sources .src-note{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5}
+@media(max-width:640px){
+  .post .sources ol{grid-template-columns:1fr;gap:9px}
+  .post .sources li{padding:10px 12px 10px 40px}
+  .post .sources li::before{inset-inline-start:9px;top:10px}
+  .post .sources .src-note{margin-top:7px;padding-top:7px}
+}
 .post .sources a{color:var(--accent2);overflow-wrap:anywhere}
 .post .src-title{font-weight:700;color:var(--ink)}
 /* every source the same way (2026-12-05): the title is the link, underlined in the link colour; no address is printed */
