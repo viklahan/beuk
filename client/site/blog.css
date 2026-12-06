@@ -82,11 +82,14 @@
 .post-body li{margin:6px 0}
 .post-body li::marker{color:var(--amber2)}
 /* The text set as a book sets it (V, 2026-12-06: "the right side of all the articles need to be spaced
-   correctly"): justified, so each full line ends at the column's edge, and hyphenated by the browser (the
-   page is lang="en"), so the spaces between words stay even on a phone's narrow column. A word breaks only
-   with six letters or more, three or more on each side. The pull quote stays centred and the labels whole;
-   headings, captions, tables and the sources keep their own alignment. */
-.post-body p,.post-body li,.post-body blockquote{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3}
+   correctly"), on screens wide enough for it. Hyphenated by the browser everywhere (the page is lang="en"):
+   a word breaks only with six letters or more, three or more on each side. Justified only above 700 px
+   (V, 2026-12-06, after measuring the live blog in Chromium: on a phone's ~38-character line, 51% of
+   justified lines had word gaps at least double a normal space, 17% on desktop; Chromium never hyphenates a
+   capitalised word, so names leave gaps). Phones read left-aligned, with even word spacing. The pull quote
+   stays centred and the labels whole; headings, captions, tables and the sources keep their own alignment. */
+.post-body p,.post-body li,.post-body blockquote{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3}
+@media(min-width:701px){.post-body p,.post-body li,.post-body blockquote{text-align:justify}}
 .post-body aside.pull p{text-align:center;-webkit-hyphens:manual;hyphens:manual}
 .post-body p.label{-webkit-hyphens:manual;hyphens:manual}
 .post sup{font-family:var(--ui);font-size:.62em;font-weight:700;line-height:0;margin-inline-start:1px}
