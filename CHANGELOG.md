@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: no note numbers in the text; the sources behind one line
+
+- **The articles read as articles again.** The little source numbers are gone from the text: 754 of them across the 26 articles, 45 in "The Most Overused Book Fonts" alone. Before deciding, we measured how 11 well-known writing, publishing and design blogs (Kindlepreneur, Reedsy, Jane Friedman, Smashing Magazine, ALLi, IngramSpark, Lulu and others) handle sources: none puts numbers in the text, ten of the eleven end an article with no list at all, and the one that does, Smashing Magazine, lists six further resources.
+- **The sources are still there, one tap away.** An article now ends with a single line, "Sources (24)". Tap it and the full list opens in place: each source's title (the link to it), its publisher, and what the article uses it for.
+- **No script;** the line is the browser's own open-and-close element.
+- The articles themselves are unchanged; the stored articles keep their notes, and this is only how the blog shows them.
+- **The blog's stylesheet address now carries its own version,** so a page and its styles always change together. A reader who visited in the hours before an update no longer sees the new page with the old styles.
+
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
 
 - **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.
