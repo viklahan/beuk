@@ -478,48 +478,64 @@ test('blog: a page\'s own pictures keep their alt text and captions; every other
   // V, 2026-12-05: "keep captions + alt". The three pages of that evening place their own pictures, with alt
   // text on each and, in two of them, a caption of the writer's words under it, the cover's included.
   const blog = loadBlogContent('en');
+  // V, 2026-12-06: a caption carries a line of its section, never a description of the picture (the alt
+  // text describes it). The new captions are the articles' own words, set by tools/blog/corrections.json;
+  // passive income's already were.
   const CAPTIONED: Record<string, { lead: string | null; captions: string[] }> = {
     'reader-friendly-margins-line-lengths': { lead: null, captions: [] },
     'microtypography-small-details-transform-reading': {
-      lead: 'A bookbinder’s workbench, seen from above.',
-      captions: ['Even spacing, like place settings along a table.', 'Lines of washing, hung at even intervals.',
-        'Even courses, one brick askew.', 'Two swallows, wings nearly touching.', 'One window lit at the very top.'],
+      lead: 'When the pages feel hard to read, the cause is usually not the writing. It is a handful of small type decisions.',
+      captions: ['In a reflowable ebook you do not set the line length at all.',
+        'Too little, and descenders tangle with the ascenders below them. Too much, and the lines stop belonging to each other.',
+        'Justification needs words that can break.',
+        'Embed a face only where the face is the point, and leave the body to the device.',
+        'A drop cap that fits at one size can collide with the second line at another.'],
     },
     'passive-income-digital-publishing': {
       lead: 'A book already written can keep selling.',
       captions: ['Work the royalty map out before setting a price.', 'Subscription reading pays by the page or by the minute.',
         'The printing bill comes out of every copy.', 'More shops, more cuts.', 'The backlist is where income steadies.'],
     },
-    // The six of 6 December. Typography's captions repeat each picture's alt text, as its page writes them.
     '10-typography-rules-worth-breaking': {
       lead: null,
-      captions: ['Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper',
-        'Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it',
-        'Three handmade ceramic vessels of different shapes on a pale wooden shelf',
-        'Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard',
-        'Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge'],
+      captions: ['In CSS, 66ch does not give you 66 characters.',
+        'Without hyphenation, the only way to fill a line is to widen its spaces.',
+        'Choose the face by its quality at your size, not by its category.',
+        'Capitals flatten the shapes of words.',
+        'The requirement is a ratio, not a colour.'],
     },
     'inside-a-beautiful-poetry-epub': {
-      lead: 'Cover: a bench by still water, early morning. The poem, like the bench, is a place to sit with something unfinished.',
-      captions: ['A pier, one straight line.', 'Hills in cut paper.', 'Boots by the hearth.', 'A tortoise, unhurried.', 'A fox in clay.'],
+      lead: 'A reader who meets the wrong ending meets a different poem.',
+      captions: ['The file has to know which breaks the poet chose and which breaks the screen forced.',
+        'A stanza is not a paragraph with gaps.',
+        'A shaped poem may need fixed layout. A sonnet does not.',
+        'The question is never whether they wrap. It is whether the reader can tell a wrap from a line ending.',
+        'The reader owns the type size. Your job is the spacing between stanzas, not the size of the letters.'],
     },
     'publishing-short-form-digital-books': { lead: null, captions: [] },
     'the-most-overused-book-fonts': {
-      lead: 'A compositor’s type case, holding far more faces than any one book needs.',
-      captions: ['Seven identical notebooks, one leaning out of line.', 'A stack of newspapers, tied with string.',
-        'Two signs, alike in every way that matters.', 'An empty stage, one chair, and a programme waiting to be read.',
-        'Five towers, all built from the same pattern.'],
+      lead: 'Overused is not the same as bad. Every font in this article does its original job well.',
+      captions: ['A typeface rarely becomes overused because readers love it. It becomes overused because it was there.',
+        'Times New Roman was commissioned for a newspaper, and it still behaves like one.',
+        'Helvetica is one of the most widely used sans-serifs in the world, and Arial is its shadow.',
+        'Calibri is the clearest case of a default becoming a habit.',
+        'Some fonts are not defaults. They are costumes, and the costume is the whole point.'],
     },
     'what-ai-means-for-independent-authors': {
-      lead: 'One boat painted differently from the rest of the fleet.',
-      captions: ['Two vessels, alike at a glance, made in different ways.', 'Every counter has its own form to fill in.',
-        'What is yours on the desk, and what is not.', 'Handwork, labelled as handwork.', 'Check the work before it goes out.'],
+      lead: 'Everything the stores ask starts with two words: AI-generated and AI-assisted.',
+      captions: ['The amount of editing does not move a passage between the two boxes; who created it first does.',
+        'As of December 2026, the four big routes to market handle AI differently.',
+        'Copyright in the United States protects human authorship, and only human authorship.',
+        'Readers do not need a lecture on your workflow, only one honest sentence.',
+        'Every factual claim a tool hands you needs checking against a source you opened yourself.'],
     },
     'what-books-can-learn-from-game-design': {
-      lead: 'A wooden maze, three small figures and a stack of plain books on a workbench.',
-      captions: ['Pruning a small pine, one branch at a time.', 'A coat in progress on a dress form, pins at hand.',
-        'Flour on a rising loaf, before the oven.', 'Seedlings in trays outside a potting shed.',
-        'A valley in stained glass: river, pines and one small cabin.'],
+      lead: 'Many readers who buy your book will not finish it.',
+      captions: ['Your first chapter is World 1-1. It has one job: to teach the reader how your book works, without saying so.',
+        'A reader who is struggling does not need a lecture on perseverance. They need a way through.',
+        'Chapters are the checkpoints of a book, and their length is a design decision.',
+        'A reader who can retell the plot has understood it. A reader who cannot has found where your book fails.',
+        'The world feels bigger when it arrives in pieces, through an object or a remark in passing.'],
     },
   };
   for (const p of blog.posts) {
@@ -533,6 +549,9 @@ test('blog: a page\'s own pictures keep their alt text and captions; every other
     assert.ok(p.thumbnailAlt.length > 20 && p.pictures.every((x) => x.alt.length > 20), `${p.slug}: every picture keeps its page's alt text`);
     assert.equal(p.thumbnailCaption, own.lead, `${p.slug}: the cover's caption`);
     assert.deepEqual(p.pictures.filter((x) => x.caption !== null).map((x) => x.caption), own.captions, `${p.slug}: the captions, word for word`);
+    // A caption never repeats its picture's alt text: it says what the section says (V, 2026-12-06).
+    for (const x of p.pictures) assert.notEqual(x.caption, x.alt, `${p.slug}: ${x.file}'s caption repeats its alt text`);
+    assert.notEqual(p.thumbnailCaption, p.thumbnailAlt, `${p.slug}: the cover's caption repeats its alt text`);
   }
   // V approved the alt text of the picture he put in (2026-12-05: "alt text is fine").
   assert.equal(blog.bySlug.get('reader-friendly-margins-line-lengths')!.pictures[0].alt,
@@ -540,9 +559,9 @@ test('blog: a page\'s own pictures keep their alt text and captions; every other
   // As served: the caption under its picture, the alt on it; the lead's in the post's own picture frame.
   const micro = blog.bySlug.get('microtypography-small-details-transform-reading')!;
   const html = renderBlogPost(testConfig(), blog, micro);
-  assert.match(html, /<figure class="pic"><img [^>]*alt="Mosaic of two swallows[^"]*" loading="lazy" decoding="async" \/><figcaption>Two swallows, wings nearly touching\.<\/figcaption><\/figure>/);
-  assert.match(html, /<figure class="post-pic"><img [^>]*alt="A bookbinder's workbench seen from above: [^"]*" \/><figcaption>A bookbinder’s workbench, seen from above\.<\/figcaption><\/figure>/);
-  assert.match(html, /<figure class="pic tall"><img [^>]*alt="Paper collage[^"]*"[^>]*\/><figcaption>One window lit at the very top\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="pic"><img [^>]*alt="Mosaic of two swallows[^"]*" loading="lazy" decoding="async" \/><figcaption>Embed a face only where the face is the point, and leave the body to the device\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="post-pic"><img [^>]*alt="A bookbinder's workbench seen from above: [^"]*" \/><figcaption>When the pages feel hard to read, the cause is usually not the writing\. It is a handful of small type decisions\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="pic tall"><img [^>]*alt="Paper collage[^"]*"[^>]*\/><figcaption>A drop cap that fits at one size can collide with the second line at another\.<\/figcaption><\/figure>/);
   // A caption standing anywhere but under its picture is not something the blog serves.
   const stray: BlogContent = { ...blog, posts: [{ ...micro, body: micro.body.replace('<section class="sources">', '<figcaption>loose</figcaption>\n<section class="sources">') }] };
   assert.match(checkBlogContent(stray).join(' | '), /a picture in the article that is not/);

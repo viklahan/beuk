@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: captions say what the article says
+
+- **35 picture captions in six articles now carry a line from their own section** instead of describing the picture. "Two swallows, wings nearly touching" became "Embed a face only where the face is the point, and leave the body to the device." The articles: microtypography, the poetry EPUB, game design, AI for independent authors, ten typography rules, the overused fonts.
+- **Every new caption is the article's own words,** a sentence or part of one, so no caption says anything the article does not.
+- The pictures' alt text still describes them, for readers who use a screen reader; it is not shown on the page.
+- The passive-income article's captions already did this, so they stay as they were.
+
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
 
 - **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.

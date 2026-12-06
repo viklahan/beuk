@@ -193,6 +193,36 @@
       "from": "<span class=\"source-meta\">&middot; css.dev, css.dev</span>",
       "to": "<span class=\"source-meta\">&middot; css.dev</span>",
       "why": "Source 12's publisher and host are the same name; the importer forbids 'site · site'."
+    },
+    {
+      "from": "<figcaption>A bookbinder&rsquo;s workbench, seen from above.</figcaption>",
+      "to": "<figcaption>When the pages feel hard to read, the cause is usually not the writing. It is a handful of small type decisions.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “the pages feel hard to read” … “The cause is usually not the writing. It is a handful of small type decisions”"
+    },
+    {
+      "from": "<figcaption>Even spacing, like place settings along a table.</figcaption>",
+      "to": "<figcaption>In a reflowable ebook you do not set the line length at all.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “In a reflowable ebook you do not set the line length at all.”"
+    },
+    {
+      "from": "<figcaption>Lines of washing, hung at even intervals.</figcaption>",
+      "to": "<figcaption>Too little, and descenders tangle with the ascenders below them. Too much, and the lines stop belonging to each other.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Too little, and descenders tangle with the ascenders below them. Too much, and the lines stop belonging to each other”"
+    },
+    {
+      "from": "<figcaption>Even courses, one brick askew.</figcaption>",
+      "to": "<figcaption>Justification needs words that can break.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Justification needs words that can break.”"
+    },
+    {
+      "from": "<figcaption>Two swallows, wings nearly touching.</figcaption>",
+      "to": "<figcaption>Embed a face only where the face is the point, and leave the body to the device.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “embed a face only where the face is the point” … “and leave the body to the device.”"
+    },
+    {
+      "from": "<figcaption>One window lit at the very top.</figcaption>",
+      "to": "<figcaption>A drop cap that fits at one size can collide with the second line at another.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “if you use a drop cap” … “a cap that fits at one size can collide with the second line at another.”"
     }
   ],
   "passive-income-digital-publishing": [
@@ -367,6 +397,31 @@
       "from": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>",
       "to": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>\n<li id=\"source-18\"><a href=\"https://www.w3.org/TR/WCAG22/\">Web Content Accessibility Guidelines (WCAG) 2.2</a> <span class=\"pub\">W3C</span> Success criterion 1.4.1 (Level A): colour is not the only visual means of conveying information; the contrast ratio formula, with ratios from 1 to 21. <a class=\"back\" href=\"#cite-18-1\" aria-label=\"Back to citation 18\">↩</a></li>",
       "why": "New source for claims 47 and 51 (fixes 12 and 14). https://www.w3.org/TR/WCAG22/ read 5 Dec 2026 by WebFetch (direct; curl refused 403) and Wayback snapshot 3 Dec 2026: title 'Web Content Accessibility Guidelines (WCAG) 2.2', 'W3C Recommendation 12 December 2024', SC 1.4.1 '(Level A) Color is not used as the only visual means of conveying information ...', glossary 'Contrast ratios can range from 1 to 21 (commonly written 1:1 to 21:1).'"
+    },
+    {
+      "from": "<figcaption>Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper</figcaption>",
+      "to": "<figcaption>In CSS, 66ch does not give you 66 characters.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “In CSS, 66ch does not give you 66 characters”"
+    },
+    {
+      "from": "<figcaption>Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it</figcaption>",
+      "to": "<figcaption>Without hyphenation, the only way to fill a line is to widen its spaces.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Without hyphenation, the only way to fill a line is to widen its spaces”"
+    },
+    {
+      "from": "<figcaption>Three handmade ceramic vessels of different shapes on a pale wooden shelf</figcaption>",
+      "to": "<figcaption>Choose the face by its quality at your size, not by its category.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “choose the face by its quality at your size, not by its category.”"
+    },
+    {
+      "from": "<figcaption>Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard</figcaption>",
+      "to": "<figcaption>Capitals flatten the shapes of words.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Capitals flatten the shapes of words”"
+    },
+    {
+      "from": "<figcaption>Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge</figcaption>",
+      "to": "<figcaption>The requirement is a ratio, not a colour.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The requirement is a ratio, not a colour.”"
     }
   ],
   "inside-a-beautiful-poetry-epub": [
@@ -494,6 +549,36 @@
       "from": "</ol></section>",
       "to": "<li id=\"source-12\"><a href=\"https://github.com/standardebooks/walt-whitman_leaves-of-grass/blob/master/src/epub/text/song-of-myself.xhtml\">Leaves of Grass, song-of-myself.xhtml</a> <span class=\"pub\">Standard Ebooks, via GitHub</span><br>The chapter file for Song of Myself, as counted for this article: 1,346 line spans in 355 stanzas, a line break after every line but the last of each stanza, and the longest line at 161 characters. <a class=\"back\" href=\"#cite-12\" aria-label=\"Back to citation\">&#8617;</a></li>\n<li id=\"source-13\"><a href=\"https://github.com/standardebooks/walt-whitman_leaves-of-grass/blob/master/src/epub/css/local.css\">Leaves of Grass, local.css</a> <span class=\"pub\">Standard Ebooks, via GitHub</span><br>The book&#x27;s own stylesheet: each line a block with a 1em hanging indent, line breaks hidden, a 1em stanza gap, and indent classes i1 to i4 at 3em to 6em. <a class=\"back\" href=\"#cite-13\" aria-label=\"Back to citation\">&#8617;</a></li>\n</ol></section>",
       "why": "Step 4: new sources 12 and 13, added at the end of the list in the page's own markup, for the file-level facts the article measured (fixes 2, 5, 6, 8). Both read 5 Dec 2026 by WebFetch at these exact blob addresses (GitHub page titles “walt-whitman_leaves-of-grass/src/epub/text/song-of-myself.xhtml at master” and “walt-whitman_leaves-of-grass/src/epub/css/local.css at master”); the bytes counted came from raw.githubusercontent.com, same paths on master. Labels follow source 3's form."
+    },
+    {
+      "from": "<figcaption class=\"caption\">Cover: a bench by still water, early morning. The poem, like the bench, is a place to sit with something unfinished.</figcaption>",
+      "to": "<figcaption class=\"caption\">A reader who meets the wrong ending meets a different poem.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “a reader who meets the wrong ending meets a different poem.”"
+    },
+    {
+      "from": "<figcaption class=\"caption\">A pier, one straight line.</figcaption>",
+      "to": "<figcaption class=\"caption\">The file has to know which breaks the poet chose and which breaks the screen forced.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The file has to know which breaks the poet chose and which breaks the screen forced.”"
+    },
+    {
+      "from": "<figcaption class=\"caption\">Hills in cut paper.</figcaption>",
+      "to": "<figcaption class=\"caption\">A stanza is not a paragraph with gaps.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “a stanza is not a paragraph with gaps.”"
+    },
+    {
+      "from": "<figcaption class=\"caption\">Boots by the hearth.</figcaption>",
+      "to": "<figcaption class=\"caption\">A shaped poem may need fixed layout. A sonnet does not.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “A shaped poem may need fixed layout” … “A sonnet does not.”"
+    },
+    {
+      "from": "<figcaption class=\"caption\">A tortoise, unhurried.</figcaption>",
+      "to": "<figcaption class=\"caption\">The question is never whether they wrap. It is whether the reader can tell a wrap from a line ending.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The question is never whether they wrap. It is whether the reader can tell a wrap from a line ending.”"
+    },
+    {
+      "from": "<figcaption class=\"caption\">A fox in clay.</figcaption>",
+      "to": "<figcaption class=\"caption\">The reader owns the type size. Your job is the spacing between stanzas, not the size of the letters.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The reader owns the type size. Your job is the spacing between stanzas, not the size of the letters.”"
     }
   ],
   "publishing-short-form-digital-books": [
@@ -718,6 +803,36 @@
       "from": "<li id=\"source-24\"><a href=\"https://www.taxnotes.com/research/federal/irs-guidance/revenue-procedures/irs-provides-general-requirements-revised-substitute-forms/7t6sn\" target=\"_blank\" rel=\"noopener\">IRS Provides General Requirements for Revised Substitute Forms</a> <span class=\"source-meta\">&middot; Tax Notes, taxnotes.com</span><span class=\"supports\">Supports: Revenue Procedure 2025-27, &ldquo;Many federal tax forms are printed using Helvetica as the basic type font.&rdquo;</span><a class=\"back\" href=\"#cite-24-1\">&#8617;</a></li>",
       "to": "<li id=\"source-24\"><a href=\"https://www.irs.gov/pub/irs-pdf/p1167.pdf\" target=\"_blank\" rel=\"noopener\">Publication 1167 (Rev. 10-2026): General Rules and Specifications for Substitute Forms and Schedules</a> <span class=\"source-meta\">&middot; Internal Revenue Service, irs.gov</span><span class=\"supports\">Supports: Revenue Procedure 2026-31, which supersedes Revenue Procedure 2025-27: &ldquo;Many federal tax forms are printed using Helvetica as the basic type font.&rdquo;</span><a class=\"back\" href=\"#cite-24-1\">&#8617;</a></li>",
       "why": "Source 24 UNREADABLE: the Tax Notes address returned HTTP 403 (a DataDome \"Please enable JS\" captcha) to curl with a browser user agent and to WebFetch on 5 December 2026; the Wayback Machine has no snapshot of that address (its CDX lists only a different article id, 7ms4r, all 504). The unreadable source comes out, and the new source takes its place at the end of the list. Because source 24 was the last, the new one gets the next number, 24, and keeps cite-24-1. The IRS PDF, read 5 December 2026 by curl, is titled \"Publication 1167 General Rules and Specifications for Substitute Forms and Schedules\", \"Publication 1167 (Rev. 10-2026)\", \"Rev. Proc. 2026-31\". It says \"Many federal tax forms are printed using Helvetica as the basic type font. It is preferred that you use this type font when composing substitute forms.\" and \"This revenue procedure supersedes Revenue Procedure 2025-27, 2025-44 I.R.B. 646.\""
+    },
+    {
+      "from": "<figcaption>A compositor&rsquo;s type case, holding far more faces than any one book needs.</figcaption>",
+      "to": "<figcaption>Overused is not the same as bad. Every font in this article does its original job well.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Overused is not the same as bad. Every font in this article does its original job well.”"
+    },
+    {
+      "from": "<figcaption>Seven identical notebooks, one leaning out of line.</figcaption>",
+      "to": "<figcaption>A typeface rarely becomes overused because readers love it. It becomes overused because it was there.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “A typeface rarely becomes overused because readers love it. It becomes overused because it was there”"
+    },
+    {
+      "from": "<figcaption>A stack of newspapers, tied with string.</figcaption>",
+      "to": "<figcaption>Times New Roman was commissioned for a newspaper, and it still behaves like one.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Times New Roman was commissioned for a newspaper, and it still behaves like one.”"
+    },
+    {
+      "from": "<figcaption>Two signs, alike in every way that matters.</figcaption>",
+      "to": "<figcaption>Helvetica is one of the most widely used sans-serifs in the world, and Arial is its shadow.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Helvetica is one of the most widely used sans-serifs in the world, and Arial is its shadow.”"
+    },
+    {
+      "from": "<figcaption>An empty stage, one chair, and a programme waiting to be read.</figcaption>",
+      "to": "<figcaption>Calibri is the clearest case of a default becoming a habit.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Calibri is the clearest case of a default becoming a habit.”"
+    },
+    {
+      "from": "<figcaption>Five towers, all built from the same pattern.</figcaption>",
+      "to": "<figcaption>Some fonts are not defaults. They are costumes, and the costume is the whole point.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Some fonts are not defaults. They are costumes, and the costume is the whole point.”"
     }
   ],
   "what-ai-means-for-independent-authors": [
@@ -820,6 +935,36 @@
       "from": "alt=\"Watercolour of two handmade ceramic jugs on a windowsill: one plain unglazed stoneware, the other painted with a blue pattern and holding a sprig of green leaves.\"",
       "to": "alt=\"Watercolour of two handmade ceramic vases on a wooden ledge: one plain, unglazed and reddish-brown, the other white with a painted blue pattern and holding a sprig of green leaves.\"",
       "why": "Step 5, alt text. images/two-jugs.webp (sha256 ef542215...) looked at 5 December 2026: the two vessels have no handles (vases, not jugs), they stand on a wooden ledge against a plaster wall with no window in the picture, and nothing in the picture shows the plain one is stoneware; it is painted reddish-brown. The alt text repeats the image prompt's words ('jugs', 'windowsill', 'stoneware') rather than what was made."
+    },
+    {
+      "from": "<figcaption>One boat painted differently from the rest of the fleet.</figcaption>",
+      "to": "<figcaption>Everything the stores ask starts with two words: AI-generated and AI-assisted.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Everything the stores ask starts with two words” … “AI-generated and AI-assisted.”"
+    },
+    {
+      "from": "<figcaption>Two vessels, alike at a glance, made in different ways.</figcaption>",
+      "to": "<figcaption>The amount of editing does not move a passage between the two boxes; who created it first does.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The amount of editing does not move a passage between the two boxes; who created it first does.”"
+    },
+    {
+      "from": "<figcaption>Every counter has its own form to fill in.</figcaption>",
+      "to": "<figcaption>As of December 2026, the four big routes to market handle AI differently.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The four big routes to market handle AI differently, as of December 2026.”"
+    },
+    {
+      "from": "<figcaption>What is yours on the desk, and what is not.</figcaption>",
+      "to": "<figcaption>Copyright in the United States protects human authorship, and only human authorship.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Copyright in the United States protects human authorship, and only human authorship.”"
+    },
+    {
+      "from": "<figcaption>Handwork, labelled as handwork.</figcaption>",
+      "to": "<figcaption>Readers do not need a lecture on your workflow, only one honest sentence.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “readers do not need a lecture on your workflow, only one honest sentence”"
+    },
+    {
+      "from": "<figcaption>Check the work before it goes out.</figcaption>",
+      "to": "<figcaption>Every factual claim a tool hands you needs checking against a source you opened yourself.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Every factual claim a tool hands you needs checking against a source you opened yourself.”"
     }
   ],
   "what-books-can-learn-from-game-design": [
@@ -967,6 +1112,36 @@
       "from": "by Hidemaro Fujibayashi, Takuhiro Dohta and Satoru Takizawa.</span><a class=\"back\" href=\"#cite-21-1\">&#8617;</a></li>",
       "to": "by Hidemaro Fujibayashi, Takuhiro Dohta and Satoru Takizawa; the story can be completed in a nonlinear fashion.</span><a class=\"back\" href=\"#cite-21-1\">&#8617;</a></li>\n    <li id=\"source-22\"><a href=\"https://www.theguardian.com/technology/2015/mar/31/bloodborne-dark-souls-creator-hidetaka-miyazaki-interview\" target=\"_blank\" rel=\"noopener\">Bloodborne creator Hidetaka Miyazaki: &lsquo;I didn&rsquo;t have a dream. I wasn&rsquo;t ambitious&rsquo;</a> <span class=\"source-meta\">&middot; Simon Parkin, The Guardian, theguardian.com, 31 March 2015</span><span class=\"supports\">Supports: Miyazaki borrowing library books beyond his reading capabilities as a child; reaching passages he could not understand and letting his imagination fill in the blanks, using the accompanying illustrations; the habit being very much there in his games; &ldquo;I found so much joy in those stories&rdquo;.</span><a class=\"back\" href=\"#cite-22-1\">&#8617;</a></li>",
       "why": "Step 4, after fixes 13 and 19. Source 21 says: \"the story can be completed in a nonlinear fashion\". New source 22 is the Guardian page by Simon Parkin, dated \"Tue 31 Mar 2015\" and titled “Bloodborne creator Hidetaka Miyazaki: ‘I didn’t have a dream. I wasn’t ambitious'” (the page closes the quotation with a straight apostrophe; the entry uses the house's curly one). It was read 5 December 2026, direct (curl). Its words are quoted in fix 13."
+    },
+    {
+      "from": "<figcaption>A wooden maze, three small figures and a stack of plain books on a workbench.</figcaption>",
+      "to": "<figcaption>Many readers who buy your book will not finish it.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Many readers who buy your book will not finish it.”"
+    },
+    {
+      "from": "<figcaption>Pruning a small pine, one branch at a time.</figcaption>",
+      "to": "<figcaption>Your first chapter is World 1-1. It has one job: to teach the reader how your book works, without saying so.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “your first chapter is World 1-1. It has one job: to teach the reader how your book works, without saying so.”"
+    },
+    {
+      "from": "<figcaption>A coat in progress on a dress form, pins at hand.</figcaption>",
+      "to": "<figcaption>A reader who is struggling does not need a lecture on perseverance. They need a way through.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “A reader who is struggling does not need a lecture on perseverance. They need a way through.”"
+    },
+    {
+      "from": "<figcaption>Flour on a rising loaf, before the oven.</figcaption>",
+      "to": "<figcaption>Chapters are the checkpoints of a book, and their length is a design decision.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Chapters are the checkpoints of a book, and their length is a design decision.”"
+    },
+    {
+      "from": "<figcaption>Seedlings in trays outside a potting shed.</figcaption>",
+      "to": "<figcaption>A reader who can retell the plot has understood it. A reader who cannot has found where your book fails.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “A reader who can retell the plot has understood it. A reader who cannot has found where your book fails.”"
+    },
+    {
+      "from": "<figcaption>A valley in stained glass: river, pines and one small cabin.</figcaption>",
+      "to": "<figcaption>The world feels bigger when it arrives in pieces, through an object or a remark in passing.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The world feels bigger when it arrives in pieces, through an object or a remark in passing.”"
     }
   ]
 }
