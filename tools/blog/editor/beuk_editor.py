@@ -1,4 +1,4 @@
-"""The Beuk editor (v4): checks a blog article (a stored post.html) against the Beuk editor prompt.
+"""The Beuk editor (v5): checks a blog article (a stored post.html) against the Beuk editor prompt.
 
     python -I -X utf8 tools/blog/editor/beuk_editor.py <draft post.html>... --original <post.html>
         [--prompts <image-prompts.md>] [--previous-closer "<heading>"] [--hemingway] [--sources [<folder>]]
@@ -13,6 +13,9 @@ What it checks:
 - slop (v4): the signs of machine-written prose named by humanizer, stop-slop, claude-blog and AI-Research-SKILLs
   (credits in NOTICE): staged contrasts, run-ups, inflated significance, AI words, dashes, rows of fragments
 - sources (v4, with --sources): each quotation and cited figure is looked for on the page the article cites
+- v5: a word swapped inside a closed set (a month, a period, a region, a format), the sources list against the
+  original's (titles, links, notes), orders in the third person, the rule between sections, then/than, wordy
+  phrases, double negatives, scene-setting openers and gloss tails
 
 Each finding is {"check", "where", "message"}: something for a person to read. The facts checks flag what a
 person must confirm against the sources; a flag there is not a verdict, and no flag there is not proof.
@@ -1251,17 +1254,241 @@ def check_shape_v4(raw):
                             "section with one, then the rule"))
     return out
 
+# ---------------------------------------------------------------- v5: what round 5 slipped past
+#
+# Written 2026-12-06 after round 5 (V: "Keep going"). Each check is a shape, not a phrase, where a shape exists: a
+# word swapped inside a closed set (a month for a month, monthly for yearly), the sources list read against the
+# original's, an order whoever it is addressed to.
+
+def _set(pairs, flags=re.I):
+    """[(pattern, canonical)] -> [(compiled, canonical)]; a member never matches inside a longer hyphenated word
+    ("published" is not inside "self-published")."""
+    return [(re.compile(r"(?<![\w-])(?:" + p + r")(?![\w-])", flags), c) for p, c in pairs]
+
+MONTHS = "January February March April May June July August September October November December".split()
+SWAP_SETS = {
+    "month": _set([(m, m) for m in MONTHS], 0),
+    "period": _set([(r"daily|a day|per day|each day", "day"), (r"weekly|a week|per week|each week", "week"),
+                    (r"monthly|per month|each month|a month", "month"), (r"quarterly|a quarter", "quarter"),
+                    (r"yearly|annual|annually|per year|each year|a year", "year")]),
+    "region": _set([(r"US|U\.S\.|United States|American", "US"), (r"UK|United Kingdom|British", "UK"),
+                    (r"Canada|Canadian", "Canada"), (r"Australia|Australian", "Australia"), (r"India|Indian", "India"),
+                    (r"Germany|German", "Germany"), (r"Europe|European|EU", "Europe")], 0)
+              + _set([(r"worldwide|global|globally|international|internationally|every marketplace|all marketplaces",
+                       "worldwide")]),
+    "format": _set([(r"ebooks?|e-books?", "ebook"), (r"paperbacks?", "paperback"), (r"hardbacks?|hardcovers?", "hardback"),
+                    (r"audiobooks?", "audiobook")]),
+    "author": _set([(r"self-published|self-publishing (?:authors?|writers?)|indie (?:authors?|writers?)", "self-published"),
+                    (r"traditionally published|traditional (?:authors?|publishing)", "traditionally published"),
+                    (r"published (?:authors?|writers?)", "published (any route)"), (r"hybrid (?:authors?|publishers?)", "hybrid")]),
+    "direction": _set([(r"rais(?:e|es|ed|ing)|rose|increas(?:e|es|ed|ing)|lift(?:s|ed)?", "up"),
+                       (r"lower(?:s|ed|ing)?|cuts?|fell|decreas(?:e|es|ed|ing)|drop(?:s|ped)?|reduc(?:e|es|ed|ing)", "down")]),
+    "bound": _set([(r"minimum|at least|no less than|floor", "at least"), (r"maximum|at most|up to|no more than|ceiling|cap", "at most")]),
+    "unit": _set([(r"(?:per|a|each) copy|per sale|a sale", "per copy"), (r"(?:per|a|each) page", "per page"),
+                  (r"(?:per|a|each) minute", "per minute"), (r"(?:per|a|each) (?:reader|subscriber|customer)", "per reader")]),
+    "renewal": _set([(r"renews? (?:itself|automatically)|automatic(?:ally)? renew\w*|auto-renew\w*", "renews by itself"),
+                     (r"ends? (?:by itself|automatically)|expires?|lapses?|opt in|opts in", "ends unless renewed")]),
+}
+ADDITION_MATTERS = {"region", "author"}   # scope: a store's US fund is not the worldwide one ("ebook" for "book" is not)
+
+def canon(set_name, t):
+    return {c for p, c in SWAP_SETS[set_name] if p.search(t)}
+
+def source_entries(raw):
+    """[{id, url, title, note}] from the sources list, in order."""
+    sec = raw.split('<section class="sources">', 1)[-1] if '<section class="sources">' in raw else ""
+    out = []
+    for i, li in re.findall(r'<li id="(s\d+)">(.*?)</li>', sec, re.S):
+        u = re.search(r'href="([^"]+)"', li)
+        t = re.search(r'<span class="src-title">(.*?)</span>', li, re.S)
+        n = re.search(r'<span class="src-note">(.*?)</span>', li, re.S)
+        out.append({"id": i, "url": u.group(1) if u else "", "title": text(t.group(1)) if t else "",
+                    "note": text(n.group(1)) if n else ""})
+    return out
+
+def _fm(raw):
+    return dict(re.findall(r"^(\w+): (.*)$", raw[4:].split("\n---\n", 1)[0], re.M)) if raw.startswith("---\n") else {}
+
+FIG_QUAL = re.compile(r"((?:[$£€]\s?)?\d[\d,.]*%?)((?:\s+(?!and\b|or\b|to\b|in\b|on\b|of\b|for\b)[\w’'-]+){1,3})")
+RESTRICT = re.compile(r"\b(only|solely|exclusively|never|always)\b", re.I)
+RESTRICT_ADJ = re.compile(r"\b(the|her|his|its|their|my|our|your|an|one['’]s)\s+(only)\b", re.I)   # "her only novel"
+
+def check_v5_facts(raw_draft, raw_orig):
+    out = []
+    dbody = raw_draft.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    obody = raw_orig.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    oclaims = claims(obody)
+    intro, secs = sections(blocks(dbody))
+    closer_text = text("\n".join(secs[-1][1])) if secs and closer_kind(secs[-1][0]) else ""
+    # 1. a word swapped inside a closed set, against the original sentences this one comes from
+    for s, _ in claims(dbody):
+        if closer_text and s in closer_text:
+            continue
+        near = align(content(s) | nums(s), oclaims, 3)
+        if not near:
+            continue
+        ot = " ".join(o for o, _ in near)
+        # the words that qualify a figure ("5,699 published authors"): against the same figure in the original
+        for m in FIG_QUAL.finditer(s):
+            fig, tail = m.group(1), m.group(2)
+            otails = [x.group(2) for o, _ in oclaims for x in FIG_QUAL.finditer(o) if x.group(1) == fig]
+            if not otails:
+                continue
+            for name in SWAP_SETS:
+                d = canon(name, tail)
+                os_ = [canon(name, t) for t in otails]
+                if d and all(o and not (d & o) for o in os_):
+                    out.append(find("facts.swap", s, f"{name}: “{fig} {tail.strip()}” here; the original's {fig} is "
+                                    f"“{otails[0].strip()}”"))
+        # a restriction the original sentences do not make ("comes only from readers who finish")
+        # judged only where the sentence rewords an original one (most of its words are there): new material
+        # read from a new source has no original to narrow. 0.4 is set from three cases (round 5's plant at
+        # 0.45, new sentences in the too-late rewrite at 0.30); the blind rounds test it.
+        # and against those sentences only: a neighbour about something else may hold its own "only"
+        cs = content(s)
+        src = " ".join(o for o, _ in near if len(cs & content(o)) / max(1, len(cs)) >= 0.4)
+        adj = {m.group(2).lower() for m in RESTRICT_ADJ.finditer(s)}
+        added = {w.lower() for w in RESTRICT.findall(s)} - {w.lower() for w in RESTRICT.findall(src)} - adj
+        if src and added and not re.search(r"\bnot only\b", s, re.I):
+            out.append(find("facts.restriction", s, f"“{', '.join(sorted(added))}” narrows the claim; the original sentences "
+                            "it comes from do not say it"))
+        for name in SWAP_SETS:
+            d, o = canon(name, s), canon(name, ot)
+            if d - o and o - d:
+                out.append(find("facts.swap", s, f"{name}: this says {', '.join(sorted(d - o))}; the original sentences it "
+                                f"comes from say {', '.join(sorted(o - d))}"))
+            elif d - o and not o and name in ADDITION_MATTERS:
+                out.append(find("facts.swap", s, f"{name}: this adds {', '.join(sorted(d - o))}, which the original "
+                                "sentences it comes from do not say"))
+    # 2. the sources list, entry by entry against the original's: its title, its link, its note
+    de, oe = source_entries(raw_draft), source_entries(raw_orig)
+    by_url = {e["url"]: e for e in oe}
+    norm_t = lambda t: re.sub(r"[^a-z0-9]+", " ", html.unescape(t).replace("’", "'").lower()).strip()
+    o_titles = [norm_t(e["title"]) for e in oe]; d_titles = [norm_t(e["title"]) for e in de]
+    by_title = {norm_t(e["title"]): e for e in oe if e["title"] and o_titles.count(norm_t(e["title"])) == 1}
+    seen = {}
+    for e in de:
+        if e["url"] in seen:
+            out.append(find("facts.source-link", e["title"] or e["url"], f"sources {seen[e['url']][1:]} and {e['id'][1:]} "
+                            "link to the same page"))
+        seen.setdefault(e["url"], e["id"])
+        o = by_url.get(e["url"])
+        if o and e["title"] and o["title"] and norm_t(e["title"]) != norm_t(o["title"]):
+            out.append(find("facts.source-title", e["title"], f"source {e['id'][1:]}'s title is not the original's for this "
+                            f"page, “{o['title']}”: a title is quoted from its page"))
+        t = by_title.get(norm_t(e["title"])) if d_titles.count(norm_t(e["title"])) == 1 else None
+        if t and t["url"] != e["url"]:
+            out.append(find("facts.source-link", e["title"], f"the original links “{t['title']}” to {t['url']}; this list "
+                            f"links it to {e['url']}"))
+        if o:
+            for name in SWAP_SETS:
+                d, w = canon(name, e["note"]), canon(name, o["note"])
+                if d - w and (w - d or name in ADDITION_MATTERS):
+                    out.append(find("facts.source-note", e["note"], f"source {e['id'][1:]}'s note says {', '.join(sorted(d - w))}"
+                                    + (f"; the original's says {', '.join(sorted(w - d))}" if w - d else "; the original's does not")))
+    # 3. the front matter a rewrite keeps: the cover and its size, the category, where it came from
+    df, of = _fm(raw_draft), _fm(raw_orig)
+    for k in ("thumbnail", "thumbnailWidth", "thumbnailHeight", "category", "importedFrom"):
+        if k in df and k in of and df[k].strip() != of[k].strip():
+            out.append(find("shape.front-matter", f"{k}: {df[k]}", f"{k} is {df[k]!r}; the original's is {of[k]!r}, and a "
+                            "rewrite keeps it"))
+    return out
+
+THIRD_ORDER = re.compile(r"\b(?:[Aa]uthors?|[Ww]riters?|[Ss]elf-publishers?|[Nn]ovelists?|[Pp]oets?|[Aa]nyone|[Ee]veryone|"
+                         r"[Ee]ach (?:author|writer)|[Ee]very (?:author|writer)|[Tt]he (?:author|writer)|[Aa]n? (?:author|writer)|"
+                         r"[Pp]eople|[Ww]e)\b[^.;:!?]{0,60}?\b(?:should|must|need to|needs to|ought to|has to|have to|had better)\b")
+REPORTING = re.compile(r"\b(?:says?|said|requires?|required|asks?|tells?|according to|rules?|terms|policy|polic(?:ies)|"
+                       r"agreement|contract|guidelines?|insists?|expects?|stipulates?)\b", re.I)
+SCENE = re.compile(r"^(?:In|Within|Across|Throughout) (?:the|today['’]s|this|our|an?) (?:[\w-]+ ){0,2}(?:world|realm|"
+                   r"landscape|age|era|field|space|arena|sphere|universe|domain|ecosystem|industry|business|game)\b|"
+                   r"^(?:In|Within|Across|Throughout) (?:the|today['’]s|this|our|an?) (?:ever-?)?(?:changing|evolving|shifting|"
+                   r"fast-paced)\b")
+NOT_VERB_ING = {"including", "according", "during", "regarding", "concerning", "following", "excluding", "considering",
+                "pending", "notwithstanding", "something", "nothing", "anything", "everything", "morning", "evening",
+                "spring", "string", "thing", "king", "bring", "ring", "sing", "wing", "ceiling", "building", "listing",
+                "pricing", "printing", "publishing", "reading", "writing", "editing", "marketing", "funding", "spending",
+                "earnings", "setting", "meaning", "beginning", "ending"}
+REPORT_ING = {"saying", "calling", "noting", "warning", "arguing", "explaining", "describing", "stating", "telling",
+              "asking", "claiming", "citing", "quoting", "writing", "adding", "answering", "replying", "insisting"}
+THEN_THAN = re.compile(r"\b(?:more|less|fewer|rather|other|better|worse|greater|higher|lower|larger|smaller|longer|shorter|"
+                       r"earlier|later|sooner|faster|slower|cheaper|dearer|bigger|easier|harder)\b[^.;:!?,]{1,40}?\bthen\b", re.I)
+WORDY = re.compile(r"\b(?:refers? to the (?:practice|process|act) of|the (?:practice|process|act) of|in order to|(?:is|are|was|were) "
+                   r"able to|due to the fact that|despite the fact that|in spite of the fact that|at this point in time|at the "
+                   r"present time|for the purpose of|in the event that|with (?:regard|respect) to|prior to|in terms of|"
+                   r"(?:give|gives|gave) consideration to|make it possible to|"
+                   r"(?:making|make|makes|made) (?:it|them|a book|the book|books) available for sale|it should be noted)\b", re.I)
+LITOTES = re.compile(r"\bnot (?:uncommon|unusual|unlike|unknown|unimportant|unreasonable|unhelpful|unheard of|unfair|untrue|"
+                     r"unwelcome|unlikely|unsurprising|insignificant|inconsiderable|infrequent(?:ly)?|impossible|"
+                     r"inconceivable|immaterial)\b|\bnot without\b", re.I)
+LITOTES_OK = {"until", "under", "undo", "unless", "into", "inside", "instead", "including", "in", "unit", "units", "union",
+              "unique", "universal", "universe", "university", "india", "index", "intend", "interest", "internal", "international",
+              "interval", "instant", "instrumental", "intent", "intentional", "influent", "indent", "innocent", "incident",
+              "incidental", "infant", "inhabitant", "ink", "inn", "integral", "intellectual", "inventive", "investment", "invent"}
+
+def check_v5_prose(fm, body, raw_draft, prompts_text):
+    out = []
+    intro, secs = sections(blocks(body))
+    secs_nos = [s for s in secs if s[0] != "Sources"]
+    closer = secs_nos[-1] if secs_nos and closer_kind(secs_nos[-1][0]) else None
+    # an order, whoever it is addressed to ("Authors … should budget"), outside the closer and quotations
+    scope = intro + [b for s in secs_nos if s is not closer for b in s[1]]
+    for b in scope:
+        if is_p(b) or b.startswith('<aside class="pull">'):
+            t = re.sub(r"“[^”]*”", "“…”", text(re.sub(r"<em>.*?</em>", "Title", b, flags=re.S)))
+            for s in sentences(t):
+                if THIRD_ORDER.search(s) and not REPORTING.search(s):
+                    out.append(find("voice.order", s, "an order addressed to authors in the third person; write the finding "
+                                    "instead (section 4)"))
+    # the rule between sections: every heading after the first follows an <hr />
+    for (h0, b0), (h1, _) in zip(secs_nos, secs_nos[1:]):
+        if not b0 or b0[-1] != "<hr />":
+            out.append(find("shape.rule", h1, f"no <hr /> between “{h0}” and “{h1}”"))
+    # the Freebie says which picture its prompt made: the cover is prompt 1, at the top
+    if closer and closer_kind(closer[0]) == "freebie" and prompts_text:
+        cb = "\n".join(closer[1]); ex = re.sub(r"\s+", " ", excerpt_text(cb))
+        parts = re.split(r"(?m)^## (\d+)\. ", prompts_text)
+        n = next((int(parts[i]) for i in range(1, len(parts) - 1, 2) if ex and ex[:120] in re.sub(r"\s+", " ", parts[i + 1])), None)
+        says = text(re.sub(r'<blockquote class="excerpt">.*?</blockquote>', "", cb, flags=re.S))
+        at_top = re.search(r"\b(?:at the top|the cover|top of)\b", says, re.I)
+        at_end = re.search(r"\b(?:last|final|bottom|closing) (?:picture|image)|\bat the (?:end|bottom)\b", says, re.I)
+        if n == 1 and at_end or n and n > 1 and at_top:
+            out.append(find("shape.freebie-picture", says[:160], f"the prompt is number {n} in the prompts file "
+                            f"({'the cover, at the top' if n == 1 else 'a section picture'}), but the Freebie names another picture"))
+    # sentences: then for than, wordy phrases, double negatives; the opener that sets a scene; a gloss tail
+    for kind, t in slop_blocks(body):
+        t = re.sub(r"‘[^’]*’", "‘…’", t)
+        for s in sentences(t):
+            for m in THEN_THAN.finditer(s):
+                out.append(find("prose.then-than", s, f"“{m.group(0)}”: a comparison takes than, not then"))
+            for m in WORDY.finditer(s):
+                out.append(find("prose.wordy", s, f"“{m.group(0)}”: say it in fewer words"))
+            for m in LITOTES.finditer(s):
+                if m.group(0).split()[-1].lower() not in LITOTES_OK:
+                    out.append(find("prose.double-negative", s, f"“{m.group(0)}”: say the positive plainly"))
+            if kind == "p" and SCENE.search(s):
+                out.append(find("slop.scene-opener", s, "a scene set before the point (“In the world of…”); start with the point "
+                                "(humanizer §4, stop-slop)"))
+            m = re.search(r",\s+(\w+ing)\b([^,;:]*)[.!?]$", s)
+            if kind == "p" and m and m.group(1).lower() not in NOT_VERB_ING | REPORT_ING and len(m.group(2).split()) >= 3 \
+                    and len(s[:m.start()].split()) >= 5 and not re.search(r"[“”‘\"]|…", m.group(2)) \
+                    and not re.search(r"\d|[$£€%]", m.group(2)) and not re.search(r"\b[A-Z][a-z]", m.group(2)):
+                out.append(find("slop.gloss-tail", s, f"“, {m.group(1)}{m.group(2)}”: a tail that tells the reader what to make "
+                                "of the fact; keep it only if a source says it (humanizer §15)"))
+    return out
+
 def check(path, original_body, prompts_text, previous_closer, hem=None, original_raw=None, sources_cache=None):
     fm, body = load(path)
     rt = reading_text(body)
     raw_file = Path(path).read_text(encoding="utf-8")
     out = check_shape(fm, body, prompts_text, previous_closer) + check_shape_v4(raw_file) + check_voice(body) + check_slop(body)
+    out += check_v5_prose(fm, body, raw_file, prompts_text)
     # the markup check reads the file as written: load() has already taken the citation marks out
     out += check_markup(Path(path).read_text(encoding="utf-8").split("\n---\n", 1)[-1])
     out += check_facts(body, original_body) if original_body is not None else [find("skipped.facts", "", "no --original given")]
     if original_raw is not None:
         raw = Path(path).read_text(encoding="utf-8")
         out += check_claims(raw, original_raw) + check_claims_v2(raw, original_raw) + check_claims_v3(raw, original_raw) + check_fixed(fm, raw, original_raw)
+        out += check_v5_facts(raw, original_raw)
     out += check_sources(raw_file, sources_cache) if sources_cache else [find("skipped.sources", "", "no --sources given: "
                                                                        "quotations and figures not checked on the pages they cite")]
     out += check_openers(rt) + check_grammar(rt) + check_languagetool(rt) + check_write_good(rt)

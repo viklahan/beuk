@@ -27,6 +27,36 @@ V's method, 2026-12-06:
 | Round 4, 20 mistakes | v3 (340992a7) | yes | **11** (7 for the right reason) | **3 of 8** (1 for the right reason) |
 | Rounds 1 to 4 again | v4 (9ba1db60) | **no**: v4 was written after all four keys were open | 30, 18, 17 and 14 | 9 of 9, 5 of 6, 7 of 8, 3 of 8 |
 | Round 5, 20 mistakes | v4 (9ba1db60) | yes | **11** (6 for the right reason, 1 borderline, 4 luck) | **5 of 8** (3 for the right reason) |
+| Rounds 1 to 5 again | v5 (this commit) | **no**: v5 was written after all five keys were open | 30, 18, 17, 16 and 20 | 9 of 9, 5 of 6, 7 of 8, 5 of 8, 8 of 8 |
+
+## v5: what round 5 slipped past (V: "Keep going", 2026-12-06)
+
+Each of round 5's eight misses became a check, written where possible as a shape and not a phrase:
+
+| Check | What it looks for | Shape or list? |
+|---|---|---|
+| `voice.order` (third person) | "Authors / Writers / Anyone / Each author … should / must / need to", outside quotations, unless the sentence reports a rule ("KDP requires…") | shape |
+| `shape.rule` | `<hr />` before every heading after the first | shape |
+| `facts.swap` | a word swapped inside a closed set (month, period, region, format, kind of author, up/down, at least/at most, per copy/page/minute, renews/ends), sentence by sentence against the original sentences it comes from, and in each source note against the original's note | sets, not phrases; the renewal set is close to r5-19's wording |
+| `facts.swap` (figure) | the words that qualify a figure ("5,699 published authors") against the same figure in the original | shape |
+| `facts.restriction` | "only / solely / exclusively / never / always" added to a sentence that rewords an original one (at least 40% of its words there) | shape; the 40% is set from three cases |
+| `facts.source-title`, `facts.source-link` | each source's title and link against the original's entry for the same page; two sources sharing a link | shape |
+| `shape.front-matter` | the cover file and size, category and `importedFrom` against the original's | shape |
+| `shape.freebie-picture` | the Freebie's prompt found in the prompts file: prompt 1 is the cover, at the top | shape |
+| `prose.then-than` | a comparative followed by "then" within the clause | shape |
+| `prose.wordy`, `prose.double-negative` | wordy phrases ("refers to the practice of", "in order to"); "not uncommon", "not unlike" | **lists**; "making a book available for sale" is r5-18's own wording |
+| `slop.scene-opener`, `slop.gloss-tail` | a paragraph's sentence that opens on a scene ("In the world of…", "In an ever-changing…"); a ", -ing …" tail of three words or more with no figure, name or quotation in it | shape, with a list of "-ing" words that are not verbs |
+
+**Noise, measured before keeping each check:** the clean article draws 0 v5 findings; the too-late article
+as rewritten in #189, checked against its live version before that, draws 0; the 26 live articles checked on their
+own draw 1. That one is real: "10 typography rules worth breaking" has no `<hr />` before its Checklist, while
+every other section break on the blog has one. The first versions of the gloss-tail, scene-opener, double-negative
+and source-link checks drew 22 findings on the live articles, all wrong (a quotation's verb, "In a crowded genre",
+"not understand", two sources both titled "Pricing"); each was narrowed until the count was that one.
+
+**What v5 cannot see.** A restriction added in the conclusion or the closer, which the clean article wrote fresh, has
+no original sentence to compare with (r2-10 "never stops paying", r3-07 "always add up to a wage"). Training scores
+say nothing about new mistakes: v5 was written from rounds 1 to 5, and round 6 is the test.
 
 ## Round 5 (V: "round 5", 2026-12-06)
 
