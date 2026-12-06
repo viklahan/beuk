@@ -632,7 +632,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.equal((await fetch(`${s.base}/blog/arc-team/thumb.jpg?v=${arcV}`)).status, 200, 'the route reads past the query');
     assert.ok(page.html.includes(`<p>${p.made}</p>`), 'the "How this was made" line');
     assert.match(page.html, /<img src="\/site\/blog-stamp\.webp" width="150" height="180" alt="Beukbinders postage stamp seal" \/>/);
-    assert.match(page.html, /<section class="sources">\s*<h2>Sources<\/h2>/);
+    assert.match(page.html, /<section class="sources">\s*<details class="src-all">\n<summary><h2>Sources \(\d+\)<\/h2><\/summary>/);
     assert.ok(page.html.indexOf('class="post-made"') < page.html.indexOf('<section class="sources">'), 'the stamp and its line come before the sources, as in the article');
     assert.match(page.html, /<div class="brk" aria-hidden="true"><span><\/span><svg class="mark" width="14" height="18"/);
     assert.ok(!page.html.includes('<hr />'), 'every section break is the ornament');
@@ -776,48 +776,44 @@ test('blog: an article\'s text is justified and hyphenated, as a book sets it (V
 });
 
 
-test('blog: a note opens its source where it is cited, and the list at the end opens the same card (V, 2026-12-06)', () => {
-  // src/blog/render.ts sourcePreviews: one popover card per source; every note keeps its jump to the list
-  // and gains a button that opens the card; every line of the list gains one too. blog.css shows the
-  // buttons only where the browser has popovers. The stored articles are untouched.
+test('blog: no note marks in the text; the sources behind one line at the end (V, 2026-12-06)', () => {
+  // V, 2026-12-06: "almost every line in article had references - that's not a blog, that's a credits page".
+  // After measuring 11 well-known blog articles (no numbered notes in any; 10 end with no list, one with six
+  // "Further Resources"), he
+  // chose: no marks in the text, and the article ends with one line, "Sources (24)", that opens the list.
+  // src/blog/render.ts: withoutNoteMarks, collapsedSources. The stored articles keep their notes.
   const blog = loadBlogContent('en');
   const text = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  // words are letters only: a mark set against a word ("practice<a href="#s2">2</a>") must not glue its
+  // number onto it in the comparison, and a tag is a space, so two table cells never read as one word
+  const words = (s: string) => s.replace(/<[^>]+>/g, ' ').match(/\p{L}[\p{L}'’-]*/gu) ?? [];
+  const numbers = (s: string) => (s.replace(/<[^>]+>/g, ' ').match(/\d+/g) ?? []).length;
   let notes = 0;
   for (const p of blog.posts) {
     const html = renderBlogPost(testConfig(), blog, p);
     const at = p.body.indexOf('<section class="sources">');
     const stored = [...p.body.slice(0, at).matchAll(/<a href="#(s\d+)">([\s\S]*?)<\/a>/g)];
-    const items = [...p.body.slice(at).matchAll(/<li id="(s(\d+))">([\s\S]*?)<\/li>/g)];
-    // one card per source, holding the source as written, its number, and a Close for that card
-    const cards = [...html.matchAll(/<div class="src-card" id="card-(s\d+)" popover aria-label="Source (\d+)">([\s\S]*?)<\/div>/g)];
-    assert.deepEqual(cards.map((c) => c[1]), items.map((m) => m[1]), `${p.slug}: a card for each source, in order`);
-    for (const [k, c] of cards.entries()) {
-      const [, id, n, inner] = items[k];
-      assert.equal(c[2], n, `${p.slug} ${id}: the card's number`);
-      assert.ok(c[3].includes(inner), `${p.slug} ${id}: the card holds the source exactly as written`);
-      assert.match(c[3], new RegExp(`<p class="src-card-n">Source ${n}</p>`));
-      assert.match(c[3], new RegExp(`<button type="button" class="src-card-close" popovertarget="card-${id}" popovertargetaction="hide">Close</button>`));
-    }
-    // every note: the link it had, then the button that opens its card, showing the same text
-    const served = [...html.matchAll(/<a class="cite-jump" href="#(s\d+)">([\s\S]*?)<\/a><button type="button" class="cite-open" popovertarget="card-(s\d+)" aria-label="Source (\d+)">([\s\S]*?)<\/button>/g)];
-    assert.deepEqual(served.map((m) => [m[1], m[2]]), stored.map((m) => [m[1], m[2]]), `${p.slug}: every note, as written`);
-    for (const m of served) assert.ok(m[3] === m[1] && m[4] === m[1].slice(1) && m[5] === m[2], `${p.slug}: ${m[1]}'s button opens its own card`);
-    assert.equal((html.match(/href="#s\d+"/g) ?? []).length, stored.length, `${p.slug}: no note lost or added`);
-    notes += served.length;
-    // every line of the list: its source as written, then the button for its card
-    const lines = [...html.matchAll(/<li id="(s\d+)">([\s\S]*?) <button type="button" class="src-open" popovertarget="card-(s\d+)">What it supports<\/button><\/li>/g)];
-    assert.deepEqual(lines.map((m) => [m[1], m[2], m[3]]), items.map((m) => [m[1], m[3], m[1]]), `${p.slug}: each line of the list opens its card`);
-    // the words the reader sees are the article's: the served text, less the buttons' copies, is the stored text
+    // the article: no mark left, and nothing else gone. A mark holds only its number, so the words run as
+    // written, and the numbers the reader sees are the stored ones less one per mark.
     const article = html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<div class="post-made">'));
-    assert.equal(text(article.replace(/<button type="button" class="cite-open"[^>]*>[\s\S]*?<\/button>/g, '')), text(p.body.slice(0, at)), `${p.slug}: the words, as written`);
+    const written = p.body.slice(0, at);
+    for (const m of stored) assert.match(m[2], /^(?:<sup>)?\[?\d+\]?(?:<\/sup>)?$/, `${p.slug}: ${m[1]}'s mark holds only its number`);
+    assert.ok(!/href="#s\d+"/.test(article), `${p.slug}: no mark in the text`);
+    assert.ok(!/<sup>[\s,;[\]–-]*<\/sup>/.test(article), `${p.slug}: no empty superscript left behind`);
+    assert.deepEqual(words(article), words(written), `${p.slug}: the words, as written`);
+    assert.equal(numbers(article), numbers(written) - stored.length, `${p.slug}: every number but the marks`);
+    assert.ok((text(article).match(/ [.,;:]/g) ?? []).length <= (text(written).match(/ [.,;:]/g) ?? []).length, `${p.slug}: no space left before a stop`);
+    notes += stored.length;
+    // the end: one closed line, "Sources (N)", and inside it the list exactly as stored
+    const list = p.body.slice(at).match(/<h2>Sources<\/h2>\n<ol>([\s\S]*)<\/ol>/)!;
+    const n = (list[1].match(/<li id="s\d+">/g) ?? []).length;
+    assert.ok(n > 0, `${p.slug}: it lists its sources`);
+    assert.ok(html.includes(`<details class="src-all">\n<summary><h2>Sources (${n})</h2></summary>\n<ol>${list[1]}</ol>\n</details>`), `${p.slug}: "Sources (${n})", closed, with the list as written`);
+    assert.ok(!/<details class="src-all" open/.test(html), `${p.slug}: the list starts closed`);
+    assert.ok(!/popover|src-card|src-open|cite-open|cite-jump/.test(html), `${p.slug}: no cards, no note buttons`);
     assert.ok(!/<script/i.test(html), `${p.slug}: no script`);
   }
-  assert.equal(notes, 754, 'the notes across the twenty-six articles (2026-12-06)');
-  // the four articles that cite no note in their text still open every card from the list
-  for (const slug of ['cost-to-self-publish', 'traditional-vs-indie', 'too-late-after-45', 'what-beta-readers-look-for']) {
-    const html = renderBlogPost(testConfig(), blog, blog.bySlug.get(slug)!);
-    assert.ok(!html.includes('class="cite-open"') && (html.match(/class="src-open"/g) ?? []).length > 10, slug);
-  }
+  assert.equal(notes, 754, 'the marks the stored articles keep and the page leaves out (2026-12-06)');
 });
 
 test('blog: the pages link their stylesheet by the hash of its bytes, so a new page never meets an old sheet (2026-12-06)', async () => {

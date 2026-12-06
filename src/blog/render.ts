@@ -222,54 +222,41 @@ export function quotesPrices(articleHtml: string): boolean {
 }
 
 /**
- * A note opens its source where the reader is (V, 2026-12-06: "show the source where the claim is").
- *   - Each source gets a card: its number, title, publisher and what the article uses it for, plus a Close
- *     button. The card is an HTML popover, so it needs no script. It opens on top of the page, and a tap
- *     outside or Esc closes it as well.
- *   - Each note (<a href="#sN">, whatever <sup> stands around it) gets a button that opens its card, set
- *     beside the link it always had.
- *   - Each line of the list at the end gets a button that opens the same card, so the list can stay short.
- *   - blog.css shows the buttons only where the browser has popovers (@supports selector(:popover-open)).
- *     Anywhere else the notes jump to the list as before, and the list shows everything.
- * The stored article is unchanged; this is only how it is served.
+ * No note marks in the article (V, 2026-12-06: "almost every line in article had references - that's not
+ * a blog, that's a credits page"; he chose "no marks; list at the end"). The stored articles keep their
+ * notes as written; the page leaves every mark out. A mark is a link to a source (<a href="#sN">) holding
+ * only its number, 1 or [1], bare or in a <sup>: all 754 in the 26 articles are, so no word goes. The space
+ * before a mark goes with it, and a <sup> left holding only separators (", ") goes too.
  */
-function sourcePreviews(article: string, sources: string, lang: string): { article: string; sources: string; cards: string } {
-  const items = [...sources.matchAll(/<li id="(s(\d+))">([\s\S]*?)<\/li>/g)];
-  if (!items.length) return { article, sources, cards: '' };
-  const ids = new Set(items.map((m) => m[1]));
-  const name = (n: string) => escAttr(t(lang, 'blog.sourceCard', { n }));
-  const open = (id: string, cls: string, inner: string, label?: string) =>
-    `<button type="button" class="${cls}" popovertarget="card-${id}"${label ? ` aria-label="${label}"` : ''}>${inner}</button>`;
-  const cards = items
-    .map(([, id, n, inner]) => `<div class="src-card" id="card-${id}" popover aria-label="${name(n)}">
-            <p class="src-card-n">${escText(t(lang, 'blog.sourceCard', { n }))}</p>
-            ${inner}
-            <button type="button" class="src-card-close" popovertarget="card-${id}" popovertargetaction="hide">${escText(t(lang, 'blog.sourceClose'))}</button>
-          </div>`)
-    .join('\n          ');
-  return {
-    article: article.replace(/<a href="#(s(\d+))">([\s\S]*?)<\/a>/g, (m, id: string, n: string, text: string) =>
-      ids.has(id) ? `<a class="cite-jump" href="#${id}">${text}</a>${open(id, 'cite-open', text, name(n))}` : m),
-    sources: sources.replace(/<li id="(s\d+)">([\s\S]*?)<\/li>/g, (_m, id: string, inner: string) =>
-      `<li id="${id}">${inner} ${open(id, 'src-open', escText(t(lang, 'blog.sourceMore')))}</li>`),
-    cards: `<div class="src-cards">
-          ${cards}
-          </div>`,
-  };
+export function withoutNoteMarks(article: string): string {
+  return article
+    .replace(/\s*<a href="#s\d+">(?:<sup>)?\[?\d+\]?(?:<\/sup>)?<\/a>/g, '')
+    .replace(/\s*<sup>[\s,;[\]–-]*<\/sup>/g, '');
+}
+
+/**
+ * The sources end the article as one line, "Sources (24)", that opens the list in place (V, 2026-12-06,
+ * after measuring 11 well-known blog articles: none puts a numbered note in the text, 10 end with no list
+ * at all, and the one that has a list, Smashing Magazine's, holds six "Further Resources").
+ * A <details>: no script, and every browser has it. Opened, each source shows as written: its title (the
+ * link), its publisher, and what the article uses it for.
+ */
+function collapsedSources(sources: string, lang: string): string {
+  const n = (sources.match(/<li id="s\d+">/g) ?? []).length;
+  if (!n) return sources;
+  return sources.replace(/<h2>Sources<\/h2>\n<ol>([\s\S]*)<\/ol>/, (_m, items: string) =>
+    `<details class="src-all">\n<summary><h2>${escText(t(lang, 'blog.sourcesSummary', { n: String(n) }))}</h2></summary>\n<ol>${items}</ol>\n</details>`);
 }
 
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
-  const served = sourcePreviews(
+  const article = withoutNoteMarks(
     (at < 0 ? p.body : p.body.slice(0, at))
       .trim()
       .replace(/<hr \/>/g, BREAK)
       .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption)),
-    at < 0 ? '' : p.body.slice(at).trim(),
-    lang,
   );
-  const article = served.article;
-  const sources = served.cards ? `${served.sources}\n          ${served.cards}` : served.sources;
+  const sources = collapsedSources(at < 0 ? '' : p.body.slice(at).trim(), lang);
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;
   const older = i >= 0 ? blog.posts[i + 1] : undefined;
