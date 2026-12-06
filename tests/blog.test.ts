@@ -782,12 +782,16 @@ test('blog: Caddy sends /blog and its articles to the app, and nothing else that
   assert.ok(!/handle \/blog\*/.test(caddy), 'not a prefix match: /blogroll is not the blog');
 });
 
-test('blog: an article\'s text is justified and hyphenated, as a book sets it (V, 2026-12-06)', async () => {
+test('blog: an article\'s text is hyphenated everywhere and justified above 700 px, as a book sets it (V, 2026-12-06)', async () => {
   // V: "the right side of all the articles need to be spaced correctly". The browser hyphenates by the page's
   // language, so the article must say it is English; the pull quote stays centred, the labels unbroken.
+  // Justified only above 700 px (V, 2026-12-06): on a phone, 51% of justified lines gaped.
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'), 'utf8');
-  assert.match(css, /\n\.post-body p,\.post-body li,\.post-body blockquote\{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3\}\n/);
+  assert.match(css, /\n\.post-body p,\.post-body li,\.post-body blockquote\{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3\}\n/);
+  assert.match(css, /\n@media\(min-width:701px\)\{\.post-body p,\.post-body li,\.post-body blockquote\{text-align:justify\}\}\n/);
+  assert.equal((css.match(/text-align:justify/g) ?? []).length, 1, 'justified in that one wide-screen rule only');
+  assert.match(css, /@media\(max-width:700px\)\{\.post\{/, 'the phone breakpoint it pairs with');
   assert.match(css, /\n\.post-body aside\.pull p\{text-align:center;-webkit-hyphens:manual;hyphens:manual\}\n/);
   assert.match(css, /\n\.post-body p\.label\{-webkit-hyphens:manual;hyphens:manual\}\n/);
   const blog = loadBlogContent('en');
