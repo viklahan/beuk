@@ -1,7 +1,8 @@
-"""The Beuk editor, version 0: checks a blog article (a stored post.html) against the Beuk editor prompt.
+"""The Beuk editor (v4): checks a blog article (a stored post.html) against the Beuk editor prompt.
 
     python -I -X utf8 tools/blog/editor/beuk_editor.py <draft post.html>... --original <post.html>
-        [--prompts <image-prompts.md>] [--previous-closer "<heading>"] [--hemingway] [--json <out.json>]
+        [--prompts <image-prompts.md>] [--previous-closer "<heading>"] [--hemingway] [--sources [<folder>]]
+        [--json <out.json>]
 
 What it checks:
 - shape: lede introduction, pull quote, 3-4 body sections, conclusion, rotating closer, length, figures
@@ -9,12 +10,17 @@ What it checks:
 - facts, against the original: new numbers and names, dropped qualifiers, figures and names that never stand
   together in the original, survey results read as cause, new certainty
 - prose: weak openers, "So" openers, LanguageTool (en-GB), write-good, Hemingway Editor
+- slop (v4): the signs of machine-written prose named by humanizer, stop-slop, claude-blog and AI-Research-SKILLs
+  (credits in NOTICE): staged contrasts, run-ups, inflated significance, AI words, dashes, rows of fragments
+- sources (v4, with --sources): each quotation and cited figure is looked for on the page the article cites
 
 Each finding is {"check", "where", "message"}: something for a person to read. The facts checks flag what a
 person must confirm against the sources; a flag there is not a verdict, and no flag there is not proof.
 
 The tools are env seams: LANGUAGETOOL_URL (default http://localhost:8081), WRITE_GOOD (the write-good bin),
-PLAYWRIGHT_CORE (for --hemingway). A tool that is not there is reported as skipped, never as a pass.
+PLAYWRIGHT_CORE (for --hemingway, and for --sources to read a page a plain fetch cannot), BEUK_SOURCES_CACHE (the
+folder --sources keeps pages in when none is given; default ~/.cache/beuk-editor-sources). A tool that is not there
+is reported as skipped, and a page that cannot be read as unread, never as a pass.
 
 Written 2026-12-06 from the passive-income rewrite (V: "plant inaccuracies and mistakes and make it learn from
 them"); calibrated blind against planted mistakes, see tools/blog/editor/calibration/."""
@@ -33,8 +39,11 @@ def load(path):
     body = re.sub(r"<sup\b.*?</sup>", "", body, flags=re.S)
     return fm, body
 
+INLINE = re.compile(r"</?(?:a|em|strong|i|b|span|abbr|code|small|mark|q|sub)\b[^>]*>", re.I)
+
 def text(h):
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+    """Visible text. Inline tags go without a space, so <em>Ashes</em>. reads Ashes. and not Ashes . as v3 had it."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", INLINE.sub("", h)))).strip()
 
 MULTI = ("<aside", "<blockquote", "<ul", "<ol", "<table", "<div")
 
@@ -889,16 +898,372 @@ def check_markup(body):
     out += [find("shape.markup", line(n), f"<{t}> is never closed") for t, n in p.stack]
     return out
 
-def check(path, original_body, prompts_text, previous_closer, hem=None, original_raw=None):
+# ---------------------------------------------------------------- v4: AI-writing patterns, and the sources themselves
+#
+# Added 2026-12-06 (V: "find about these skills and use them in our editor"). The patterns are adapted from:
+#   humanizer           github.com/blader/humanizer (MIT, (c) 2025 Siqi Chen), after Wikipedia's "Signs of AI writing"
+#   stop-slop           github.com/hardikpandya/stop-slop (MIT, (c) 2025 Hardik Pandya)
+#   claude-blog         github.com/AgriciDaniel/claude-blog (MIT, (c) 2025-2026 AgriciDaniel): the phrase list and
+#                       hedge stacking of skills/blog/references/ai-slop-detection.md, and blog-factcheck's rule that a
+#                       claim is checked on the page it cites
+#   AI-Research-SKILLs  github.com/Orchestra-Research/AI-Research-SKILLs (MIT): ml-paper-writing's filler words
+# Their notices are in NOTICE beside this file. oh-story-claudecode (also MIT) was read too: its lists are for Chinese
+# web fiction, so nothing of it applies to these articles.
+#
+# Not adopted, because a Beuk rule says otherwise: stop-slop's "cut quotables" (the shape wants one pull quote);
+# humanizer's "as of [date]" (a price carries its date); curly quotes and a rule between sections (Beuk's typesetting
+# and shape); "kill all adverbs" (Hemingway counts them already, at most 3); "lazy extremes" (facts.certainty
+# compares them with the original); forced triads (humanizer §6, stop-slop): tried on the 26 live articles on
+# 2026-12-06, 31 hits, nearly all concrete lists such as "EPUB, PDF and MOBI", so a pattern cannot tell them apart. Every pattern is a lead for a person: humanizer itself keeps a contrast that
+# corrects a belief the reader holds, and leaves a watched phrase alone inside a quotation, a title or a name, so
+# quoted words and titles (<em>) are not read here.
+
+def _p(*alts):
+    return re.compile(r"(?<![\w’'-])(?:" + "|".join(alts) + r")(?![\w’'-])", re.I)
+
+AP = r"['’]"
+SLOP = [  # (check, where the rule comes from, pattern, what to do)
+    ("slop.contrast", "humanizer §1, stop-slop", re.compile(
+        r"\bnot (?:just|only|merely|simply)\b[^.;:]{1,90}?\bbut\b"
+        r"|\b(?:it|this|that)(?:" + AP + r"s| is| was) not\b[^.;]{1,60}?[,;] (?:it|this|that)(?:" + AP + r"s| is| was)\b"
+        r"|\b(?:is|are|was|were)(?:n" + AP + r"t| not)\b[^.;:,]{1,60}?\bbut\b"
+        r"|\b(?:does|do|did)(?:n" + AP + r"t| not) mean\b[^.]{0,80}\.\s+(?:It|This|That) means\b"
+        r"|\b(?:is|are|was|were)(?:n" + AP + r"t| not) (?:a|an|the)\b[^.;]{0,60}\.\s+(?:It|They|He|She|This|That)(?:"
+        + AP + r"s|" + AP + r"re| is| are| was| were)\b"
+        r"|\bthe (?:[\w-]+ )?(?:question|answer|problem|point|issue|test|mistake|lesson|story) (?:is|was)(?:n" + AP + r"t| not)\b"
+        r"|\bstops? being\b[^.]{1,40}\band starts? being\b"
+        r"|\bnot\b[^.;:]{1,50}, (?:only|just|merely)\b"
+        r"|,\s+not\s+(?:a |an |the )?[\w’'-]+(?:\s[\w’'-]+){0,2}\s*(?:[.:;]|$)", re.I | re.M),
+     "a not-X-but-Y contrast; keep it only if the negative half corrects a belief the reader holds, or both halves "
+     "carry facts; otherwise state the point"),
+    ("slop.saying", "humanizer §3, stop-slop", _p(
+        r"the real (?:question|issue|problem|answer|story|point|lesson|test|risk|win|reason)", r"at (?:its|the) core",
+        r"in reality", r"what really matters", r"the heart of the matter", r"the deeper (?:issue|question|problem|truth)",
+        r"the (?:language|currency|architecture) of", r"the (?:uncomfortable )?truth is", r"the reality is"),
+     "a saying that sounds deep; state the specific claim"),
+    ("slop.run-up", "humanizer §4, stop-slop", _p(
+        r"let" + AP + r"s (?:dive|explore|break (?:this|it) down|be honest|look at)", r"here" + AP + r"s (?:the thing|what|why|how)",
+        r"here is (?:the thing|what you need)", r"the thing is", r"real talk", r"without further ado", r"it turns out",
+        r"let me be clear", r"now let" + AP + r"s", r"can we talk about", r"I" + AP + r"m going to be honest",
+        r"the (?:hard|new|tricky|easy|good|bad|fun|scary|interesting|surprising) part (?:is|was)",
+        r"the part (?:that matters|worth \w+)"),
+     "a run-up before the point; make the point"),
+    ("slop.no-one", "humanizer §5", _p(
+        r"I" + AP + r"m not saying", r"to be clear", r"don" + AP + r"t get me wrong", r"this is not to say",
+        r"this (?:isn" + AP + r"t|is not) (?:mainly |really )?about", r"some (?:might|may|would) (?:say|argue)",
+        r"a tempting approach", r"one might be tempted", r"you might think", r"it would be easy to"),
+     "an answer to an objection nobody raised; state the claim, or cut it"),
+    ("slop.crutch", "stop-slop, humanizer §2", _p(
+        r"let that sink in", r"read that again", r"this matters because", r"make no mistake",
+        r"here" + AP + r"s why (?:that|this|it) matters", r"that (?:distinction|difference) matters", r"that is the real win",
+        r"plot twist", r"you already know this", r"let me walk you through", r"in this (?:section|article|post),? (?:we|I)",
+        r"as we" + AP + r"ll see", r"the rest of this (?:article|essay|post)", r"I want to explore",
+        r"the reasons are structural", r"the implications are (?:significant|profound|huge)", r"the stakes are (?:high|real)",
+        r"the consequences are real", r"a feature,? not a bug", r"it" + AP + r"s worth (?:noting|mentioning)",
+        r"it is worth (?:noting|mentioning)", r"it" + AP + r"s important to note", r"it is important to note",
+        r"at the end of the day", r"when it comes to", r"in a world where", r"in today" + AP + r"s", r"ever-evolving"),
+     "filler that announces instead of saying; cut it and say the thing"),
+    ("slop.chatbot", "humanizer §22", _p(
+        r"I hope this helps", r"great question", r"you" + AP + r"re absolutely right", r"let me know (?:if|whether)",
+        r"would you like (?:me|to)", r"want me to", r"should I continue", r"Certainly!", r"Of course!"),
+     "chat residue; remove the wrapper"),
+    ("slop.knowledge-limit", "humanizer §23", _p(
+        r"(?:as of|up to) my last (?:training|knowledge|update)", r"while specific details", r"based on (?:the )?available information",
+        r"not publicly available", r"not widely (?:documented|disclosed|known)", r"in the (?:provided|available) sources",
+        r"it is believed that", r"maintains a low profile", r"keeps (?:personal )?details private"),
+     "a gap filled with a guess; say what the source does not show, or cut it"),
+    ("slop.inflated", "humanizer §13", _p(
+        r"stands? as a testament", r"a testament to", r"a (?:pivotal|crucial|defining) moment",
+        r"plays? a (?:key|crucial|pivotal|vital|central) role", r"underscores? (?:its|the) importance", r"reflects? a broader",
+        r"(?:enduring|lasting) legacy", r"(?:sets?|setting) the stage for", r"evolving landscape", r"indelible mark",
+        r"continues? to thrive", r"the future looks bright", r"exciting times (?:lie )?ahead", r"a step in the right direction",
+        r"marking a (?:pivotal|turning|new)"),
+     "significance claimed, not shown; keep the fact, drop the dressing"),
+    ("slop.sales", "humanizer §16", _p(
+        r"rich (?:cultural|heritage|history|tapestry)", r"profound", r"exemplif(?:y|ies)", r"commitment to", r"natural beauty",
+        r"nestled", r"in the heart of", r"groundbreaking", r"renowned", r"diverse array", r"breathtaking",
+        r"must-(?:visit|read|have)", r"stunning"),
+     "sales language; say what the thing is"),
+    ("slop.copula", "humanizer §18", _p(
+        r"serves? as", r"serving as", r"stands? as", r"functions? as", r"operates? as", r"boasts?", r"a powerful way"),
+     "a long phrase where is, are or has would do"),
+    ("slop.shallow-ing", "humanizer §15", re.compile(
+        r",\s+(?:highlighting|underscoring|emphasi[sz]ing|ensuring|reflecting|symboli[sz]ing|contributing to|cultivating|"
+        r"fostering|encompassing|showcasing)\b", re.I),
+     "an -ing phrase bolted on to sound deeper; keep the fact, cut the phrase unless the source says it"),
+    ("slop.ai-word", "humanizer §12, claude-blog, stop-slop", _p(
+        r"additionally", r"align(?:s|ed)? with", r"bolster(?:ed|s)?", r"crucial(?:ly)?", r"deep dive", r"delv(?:e|es|ed|ing)",
+        r"enduring", r"enhanc(?:e|es|ed|ing)", r"garner(?:s|ed)?", r"interplay", r"intricate", r"intricacies",
+        r"key (?:role|factor|takeaway|insight|driver|component)", r"(?:digital|publishing|evolving|current|competitive|media|literary) landscape",
+        r"meticulous(?:ly)?", r"pivotal", r"quietly", r"robust", r"showcas(?:e|es|ed|ing)", r"tapestry", r"testament",
+        r"underscor(?:e|es|ed|ing)", r"vibrant", r"valuable", r"game-?changer", r"revolutioni[sz](?:e|es|ed|ing)",
+        r"transformative", r"cutting-edge", r"state-of-the-art", r"harness(?:es|ing)? the power", r"unlock(?:s|ed|ing)?",
+        r"leverag(?:e|es|ed|ing)", r"seamless(?:ly)?", r"multifaceted", r"comprehensive guide", r"furthermore", r"moreover",
+        r"navigat(?:e|es|ing) (?:the )?(?:challenges|complexit\w+|landscape)", r"unpack(?:s|ed|ing)?", r"lean(?:s|ed)? into",
+        r"double down", r"take a step back", r"moving forward", r"circle back", r"on the same page"),
+     "a word language models overuse; use the plain word, unless this is the right word here"),
+    ("slop.filler", "stop-slop, AI-Research-SKILLs", _p(
+        r"literally", r"genuinely", r"honestly", r"actually", r"deeply", r"truly", r"fundamentally", r"inherently",
+        r"inevitably", r"interestingly", r"importantly", r"basically", r"essentially"),
+     "an empty intensifier; cut it"),
+    ("slop.false-agency", "stop-slop", _p(
+        r"the data (?:tells|shows|says) (?:us)?", r"the market rewards", r"the decision emerges", r"the conversation (?:moves|shifts)",
+        r"the culture shifts", r"a complaint becomes"),
+     "a thing doing a person's work; name who does it"),
+]
+HEDGES = re.compile(r"\b(?:may|might|could|often|typically|generally|usually|perhaps|somewhat|likely|potentially|arguably|"
+                    r"possibly|probably|tends? to)\b", re.I)
+
+def slop_blocks(body):
+    """[(kind, text)] of what a reader reads, with quoted words and titles taken out: the freebie prompt, tables,
+    citations, “quotations” and <em> titles are someone else's words."""
+    s = re.sub(r'<blockquote class="excerpt">.*?</blockquote>', "", body, flags=re.S)
+    s = re.sub(r"<(table|cite)\b.*?</\1>", "", s, flags=re.S)
+    s = re.sub(r"<em>.*?</em>", "Title", s, flags=re.S)
+    out = []
+    for kind, x in re.findall(r"<(h2|p|li|figcaption)\b[^>]*>(.*?)</\1>", s, flags=re.S):
+        t = re.sub(r"“[^”]*”", "“…”", text(x))
+        if t:
+            out.append((kind, t))
+    return out
+
+def check_slop(body):
+    out = []
+    bl = slop_blocks(body)
+    for kind, t in bl:
+        for check, src, pat, what in SLOP:
+            for m in pat.finditer(t):
+                out.append(find(check, sentence_at(t, m.start()), f"{m.group(0).strip()!r}: {what} ({src})"))
+        if kind != "p":
+            continue
+        for s in sentences(t):
+            if len(HEDGES.findall(s)) >= 3:
+                out.append(find("slop.hedge-stack", s, f"{len(HEDGES.findall(s))} hedges in one sentence; keep only those "
+                                "the source supports (humanizer §9, claude-blog)"))
+            if re.fullmatch(r"(?:Full stop|Period)\.", s):
+                out.append(find("slop.crutch", s, "an emphasis crutch; cut it (stop-slop)"))
+            if re.fullmatch(r"(?:It|They|He|She|That|This) (?:did|does|do|is|was|were|are|has|have|had|could|would|will|can)"
+                            r"(?:n" + AP + r"t| not)\.", s):
+                out.append(find("slop.fragment", s, "a denial standing alone for drama; fold it into the sentence that "
+                                "carries the fact (humanizer §2, stop-slop)"))
+    n = sum(f["check"] == "slop.contrast" for f in out)
+    for f in out:
+        if f["check"] == "slop.contrast":
+            f["message"] += f"; {n} in this article" + (", which reads as a formula" if n > 3 else "")
+    # dashes: one is weak alone; several are the tell (humanizer §8)
+    dashes = [(t, m.start()) for _, t in bl for m in re.finditer(r"—|(?<=\s)–(?=\s)|(?<=\s)--(?=\s)", t)]
+    if len(dashes) >= 2:
+        out += [find("slop.dash", sentence_at(t, i), f"{len(dashes)} dashes in the article; use a comma, colon, full stop "
+                     "or brackets (humanizer §8, stop-slop)") for t, i in dashes]
+    # rhythm by rule: the same opening three times running, and rows of fragments (humanizer §2, §7)
+    ss = [s for kind, t in bl if kind == "p" for s in sentences(t)]
+    for i in range(len(ss) - 2):
+        a, b, c = (x.split()[0].lower().strip("“”\"'") if x.split() else "" for x in ss[i:i + 3])
+        if a and a == b == c and a not in ("the", "a", "an") and (i == 0 or ss[i - 1].split()[:1] != ss[i].split()[:1]):
+            out.append(find("slop.openings", " ".join(ss[i:i + 3])[:200], f"three sentences in a row open with {a!r}; "
+                            "merge them or change the subject (humanizer §7)"))
+        if all(len(x.split()) <= 4 for x in ss[i:i + 3]):
+            out.append(find("slop.fragments", " ".join(ss[i:i + 3]), "a row of short fragments; merge them into one "
+                            "sentence with the claim (humanizer §2, stop-slop)"))
+    # the same short closer after section after section (humanizer §2; stop-slop: "every paragraph ends punchily")
+    intro, secs = sections(blocks(body))
+    body_secs = [s for s in secs if s[0] != "Sources" and not closer_kind(s[0])]
+    ends = []
+    for h, bs in body_secs:
+        ps = [b for b in bs if is_p(b)]
+        if ps:
+            last = sentences(text(ps[-1]))
+            if last and len(last[-1].split()) <= 6:
+                ends.append((h, last[-1]))
+    if len(ends) >= 3:
+        out += [find("slop.closer", e, f"{len(ends)} of {len(body_secs)} sections end on a short line like this one; vary "
+                     "the endings, and cut a closer that only repeats its paragraph (humanizer §2, stop-slop)") for _, e in ends]
+    return out
+
+# ---- the sources themselves (claude-blog's blog-factcheck: a claim is checked on the page it cites)
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+def _norm(s):
+    s = html.unescape(s).replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace(" ", " ")
+    s = s.replace("—", "-").replace("–", "-")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+def page_text(raw):
+    raw = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw)
+    raw = re.sub(r"(?i)<(br|p|div|li|h[1-6]|blockquote|tr|td|th)[^>]*>", "\n", raw)
+    return re.sub(r"[ \t]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", INLINE.sub("", raw))))
+
+def _public(url):
+    """claude-blog's guard: http or https, and a host that is not this machine or a private network."""
+    import ipaddress, socket
+    u = urllib.parse.urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return False
+    try:
+        addrs = {a[4][0] for a in socket.getaddrinfo(u.hostname, None)}
+    except OSError:
+        return False
+    return all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs)
+
+def _cache_path(url, cache):
+    import hashlib
+    return Path(cache) / (hashlib.sha256(url.encode()).hexdigest()[:24] + ".json")
+
+def _store(url, raw, cache, how):
+    """Keep the page as it was read, with the day and the way, so a rerun reads the same words."""
+    import datetime
+    Path(cache).mkdir(parents=True, exist_ok=True)
+    _cache_path(url, cache).write_text(json.dumps({"url": url, "read": datetime.date.today().isoformat(), "how": how,
+                                                   "html": raw}, ensure_ascii=False), encoding="utf-8")
+
+def fetch_source(url, cache):
+    """(the page's visible text, None) or (None, why it could not be read). A page read once is kept in the cache
+    folder; a page that failed is tried again next run."""
+    p = _cache_path(url, cache)
+    if p.exists():
+        return page_text(json.loads(p.read_text(encoding="utf-8"))["html"]), None
+    if url.lower().split("?")[0].endswith(".pdf"):
+        return None, "a PDF, which this check does not read; check it by hand"
+    if not _public(url):
+        return None, "not a public http(s) address"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
+        with urllib.request.urlopen(req, timeout=40) as r:
+            if not _public(r.geturl()):
+                return None, f"redirected to {r.geturl()}, not a public address"
+            if "pdf" in r.headers.get("content-type", ""):
+                return None, "a PDF, which this check does not read; check it by hand"
+            raw = r.read(6_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+        t = page_text(raw)
+    except Exception as e:
+        return None, f"could not fetch: {e}"
+    n = len(t.split())
+    if n < 150:
+        return None, f"only {n} words came back (a page built by script, or a block); check it by hand"
+    _store(url, raw, cache, "fetch")
+    return t, None
+
+def fetch_by_browser(urls, cache):
+    """{url: (text, None) or (None, why)} through a real browser (fetchpages.mjs), for the pages a plain fetch could
+    not read; {} when PLAYWRIGHT_CORE is not set."""
+    if not urls or not os.environ.get("PLAYWRIGHT_CORE"):
+        return {}
+    with tempfile.TemporaryDirectory() as d:
+        o = Path(d) / "pages.json"
+        r = subprocess.run(["node", str(HERE / "fetchpages.mjs"), str(o), *urls], capture_output=True, text=True,
+                           encoding="utf-8", timeout=120 + 70 * len(urls))
+        if not o.exists():
+            return {u: (None, f"the browser did not run: {r.stderr.strip()[:200]}") for u in urls}
+        res = json.loads(o.read_text(encoding="utf-8"))
+    out = {}
+    for u in urls:
+        v = res.get(u, {"error": "no result"})
+        if "error" in v:
+            out[u] = (None, f"the browser could not load it: {v['error'][:160]}")
+            continue
+        t = page_text(v["html"]); n = len(t.split())
+        if not _public(v["final"]):
+            out[u] = (None, f"the browser ended at {v['final']}, not a public address")
+        elif v["status"] >= 400 or n < 150:
+            out[u] = (None, f"refused even a browser (HTTP {v['status']}, {n} words); check it by hand")
+        else:
+            _store(u, v["html"], cache, "browser")
+            out[u] = (t, None)
+    return out
+
+def _forms(f):
+    """The ways a page may write a figure: 70% as "70 percent", $20 as "US$20" or "20 USD"."""
+    out = {f}
+    if f.endswith("%"):
+        out |= {f[:-1] + " percent", f[:-1] + " per cent", f[:-1] + " %"}
+    if f[:1] in "$£€":
+        out |= {f[1:] + " usd", "us" + f}
+    return out
+
+def check_sources(raw, cache):
+    urls = source_urls(raw)
+    texts, why = {}, {}
+    for i, u in urls.items():
+        t, w = fetch_source(u, cache)
+        if t is None:
+            why[i] = w
+        else:
+            texts[i] = _norm(t)
+    retry = [urls[i] for i, w in why.items() if not w.startswith(("a PDF", "not a public"))]
+    for i, (t, w) in [(i, r) for u, r in fetch_by_browser(retry, cache).items() for i in urls if urls[i] == u]:
+        if t is None:
+            why[i] += f"; {w}"
+        else:
+            texts[i] = _norm(t); del why[i]
+    out = [find("skipped.source", urls[i], f"source {i[1:]}: {w}") for i, w in sorted(why.items(), key=lambda x: int(x[0][1:]))]
+    if not texts:
+        return out + [find("skipped.sources", "", "no source page could be read")]
+    unread = f"; {len(why)} of {len(urls)} could not be read" if why else ""
+    body = raw.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    marked = re.search(r'href="#s\d+"', body) is not None
+    seen = set()
+    for s, ids in claims(body):
+        # a quotation of four words or more is on a source page, word for word (claude-blog: exact match or not found)
+        for q in re.findall(r"“([^”]+)”", s):
+            if len(q.split()) < 4:
+                continue
+            nq = _norm(q).strip(" .,;:!?")
+            where = [texts[i] for i in ids if i in texts] or list(texts.values())
+            if not any(nq in t for t in where):
+                scope = f"the page this sentence cites ({', '.join(sorted(ids))})" if ids and any(i in texts for i in ids) \
+                    else f"any of the {len(texts)} source pages read{unread}"
+                out.append(find("facts.source-quote", s, f"“{q}” is not on {scope}, word for word"))
+        # a figure in a sentence that cites a source is on that source's page; in an article without citation
+        # marks (the blog hides them, #179), a figure is on one of the pages read
+        cited = [texts[i] for i in ids if i in texts]
+        pages = cited or (list(texts.values()) if not marked else [])
+        for f in figures(s) if pages else []:
+            if (f, tuple(sorted(ids))) in seen:
+                continue
+            seen.add((f, tuple(sorted(ids))))
+            if not any(has(t, _norm(x)) for t in pages for x in _forms(f)):
+                where = (f"the page this sentence cites ({', '.join(sorted(i for i in ids if i in texts))})" if cited
+                         else f"any of the {len(texts)} source pages read{unread}")
+                out.append(find("facts.source-figure", s, f"{f} is not on {where}: the article's own arithmetic "
+                                "(then show the working), or a figure to check against the source"))
+    return out
+
+
+# ---- v4 shape: what round 4 slipped past (r4-13, r4-19)
+
+def check_shape_v4(raw):
+    """Read from the file as written, citation marks and all."""
+    out = []
+    body = raw.split("\n---\n", 1)[-1]
+    head, _, sec = body.partition('<section class="sources">')
+    ids = re.findall(r'<li id="(s\d+)">', sec)
+    for m in re.finditer(r'href="#(s\d+)"', head):
+        if m.group(1) not in ids:
+            out.append(find("shape.citation", sentence_at(text(head), len(text(head[:m.start()]))),
+                            f"a citation to {m.group(1)}, which the sources list does not have ({len(ids)} sources)"))
+    intro, secs = sections(blocks(re.sub(r"<sup\b.*?</sup>", "", head, flags=re.S)))
+    secs = [s for s in secs if s[0] != "Sources"]
+    for h, bl in (secs[:-1] if secs and closer_kind(secs[-1][0]) else secs):
+        last = [b for b in bl if b != "<hr />"]
+        if last and not last[-1].startswith("<figure"):
+            out.append(find("shape.picture-closes", h, "the section does not end on its picture: the shape closes each "
+                            "section with one, then the rule"))
+    return out
+
+def check(path, original_body, prompts_text, previous_closer, hem=None, original_raw=None, sources_cache=None):
     fm, body = load(path)
     rt = reading_text(body)
-    out = check_shape(fm, body, prompts_text, previous_closer) + check_voice(body)
+    raw_file = Path(path).read_text(encoding="utf-8")
+    out = check_shape(fm, body, prompts_text, previous_closer) + check_shape_v4(raw_file) + check_voice(body) + check_slop(body)
     # the markup check reads the file as written: load() has already taken the citation marks out
     out += check_markup(Path(path).read_text(encoding="utf-8").split("\n---\n", 1)[-1])
     out += check_facts(body, original_body) if original_body is not None else [find("skipped.facts", "", "no --original given")]
     if original_raw is not None:
         raw = Path(path).read_text(encoding="utf-8")
         out += check_claims(raw, original_raw) + check_claims_v2(raw, original_raw) + check_claims_v3(raw, original_raw) + check_fixed(fm, raw, original_raw)
+    out += check_sources(raw_file, sources_cache) if sources_cache else [find("skipped.sources", "", "no --sources given: "
+                                                                       "quotations and figures not checked on the pages they cite")]
     out += check_openers(rt) + check_grammar(rt) + check_languagetool(rt) + check_write_good(rt)
     if hem is not False:
         out += check_hemingway(hem)
@@ -909,6 +1274,8 @@ def main():
     a.add_argument("drafts", nargs="+")
     a.add_argument("--original"); a.add_argument("--prompts"); a.add_argument("--previous-closer")
     a.add_argument("--hemingway", action="store_true"); a.add_argument("--json")
+    a.add_argument("--sources", nargs="?", const=os.environ.get("BEUK_SOURCES_CACHE") or str(Path.home() / ".cache" / "beuk-editor-sources"),
+                   help="read each cited page and check quotations and figures on it; pages are kept in this folder")
     o = a.parse_args()
     original_body = load(o.original)[1] if o.original else None
     original_raw = Path(o.original).read_text(encoding="utf-8") if o.original else None
@@ -918,7 +1285,7 @@ def main():
     results = {}
     for d in o.drafts:
         hem = (hems or {}).get(names[d]) if o.hemingway else False
-        results[names[d]] = check(d, original_body, prompts_text, o.previous_closer, hem, original_raw)
+        results[names[d]] = check(d, original_body, prompts_text, o.previous_closer, hem, original_raw, o.sources)
         fs = [f for f in results[names[d]] if not f["check"].startswith("skipped.")]
         skipped = [f["check"][8:] for f in results[names[d]] if f["check"].startswith("skipped.")]
         print(f"{names[d]}: {len(fs)} findings" + (f" (skipped: {', '.join(skipped)})" if skipped else ""))

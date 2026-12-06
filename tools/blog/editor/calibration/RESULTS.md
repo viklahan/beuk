@@ -25,6 +25,53 @@ V's method, 2026-12-06:
 | Round 3, 20 mistakes | v2 (9398a3cf) | yes | **12** (9 for the right reason) | **6 of 8** (4 for the right reason) |
 | Rounds 1 to 3 again | v3 (340992a7) | **no**: all three taught v3 | 30, 18 and 17 | 9 of 9, 5 of 6, 7 of 8 |
 | Round 4, 20 mistakes | v3 (340992a7) | yes | **11** (7 for the right reason) | **3 of 8** (1 for the right reason) |
+| Rounds 1 to 4 again | v4 | **no**: v4 was written after all four keys were open | 30, 18, 17 and 14 | 9 of 9, 5 of 6, 7 of 8, 3 of 8 |
+
+## v4: five published writing skills (V, 2026-12-06)
+
+V: "find about these skills and use them in our editor. humanizer stop-slop AI-Research-SKILLs oh-story-claudecode
+claude-blog". Each was cloned and read; no code of theirs was run or copied. What each gave:
+
+| Skill | What v4 takes from it |
+|---|---|
+| humanizer (blader, MIT) | 26 signs of AI writing, after Wikipedia's "Signs of AI writing": staged contrasts, run-ups, sayings that sound deep, answers to nobody, inflated significance, sales words, "serves as", -ing tails, AI words, dashes, knowledge-limit gaps, chat residue |
+| stop-slop (hardikpandya, MIT) | throat-clearing and emphasis crutches, business jargon, empty intensifiers, false agency, binary contrasts, dramatic fragments |
+| claude-blog (AgriciDaniel, MIT) | its trigger phrases and hedge stacking; and from blog-factcheck, the rule that a claim is checked on the page it cites, never from memory or a snippet, with an unread page reported as unread |
+| AI-Research-SKILLs (Orchestra-Research, MIT) | ml-paper-writing's filler words; the rest is ML engineering |
+| oh-story-claudecode (MIT) | nothing: its de-AI skill is for Chinese web fiction, and its lists are Chinese |
+
+Credits and the licence text are in `../NOTICE`. v4 adds:
+
+- **`slop.*`**, read from what a reader reads, with quotations and titles left alone (humanizer's own rule). Each
+  finding is a lead: a contrast that corrects a belief the reader holds stays.
+- **`--sources`**: each cited page is read (a plain fetch, then a real browser through `fetchpages.mjs` for pages
+  built by script) and kept in a cache folder with the day it was read. Each quotation of four words or more and
+  each cited figure is looked for on it. A PDF, or a page that refuses even a browser, is reported as unread.
+- **`shape.citation`**: a citation mark that points at no source (r4-13).
+- **`shape.picture-closes`**: a section that does not end on its picture (r4-19).
+- Inline tags no longer leave a space: `<em>Ashes</em>.` reads "Ashes.", so LanguageTool stops flagging "Ashes ."
+
+**Training.** No catch was lost. Round 4 went from 11 to 14, each new catch for the right reason: r4-08 (the
+puffery, by `slop.copula` and `slop.ai-word`), r4-13 and r4-19. Facts did not move: still 3 of 8 in round 4. The
+source check also flags the swapped numbers of r1-22 and r1-29, which v3 already caught. It cannot see r4-09: KDP's
+own page carries both the $4.00 and the $1.00, and the plant only moved one to the wrong route.
+
+**Noise.** On the clean article the new checks add 6 findings: one contrast ("The honest test is a year, not a
+launch week.") and 5 figures not on their cited pages, all of them the article's own arithmetic (the $4.99 worked
+example, its $3.39, the 300-page case, the 50 cents). The source check read 15 of the article's 16 pages; the
+16th is the Authors Guild PDF. Across the 26 live articles the `slop.*` checks raise 117 findings, 72 of them
+contrasts (9 in "10 typography rules worth breaking"); `shape.picture-closes` raises 112, because none of the 26
+is in the new shape yet.
+
+**Tried and not adopted.** Forced triads: 31 hits across the 26 articles, nearly all concrete lists ("EPUB, PDF
+and MOBI"). Three sentences opening with "The": ordinary English. Also not adopted, because a Beuk rule says
+otherwise: stop-slop's "cut every quotable line" (the shape keeps a pull quote), humanizer's "as of [date]" (a
+price carries its date), "kill all adverbs" (Hemingway counts them) and lazy extremes (`facts.certainty` compares
+them with the original).
+
+Still missed in training: r2-02, r2-15, r3-02, r3-04, r3-13, and from round 4 r4-01 (monthly made yearly), r4-04
+(US made worldwide in a source note), r4-09, r4-12 ("returnable" dropped), r4-14 (the Freebie credited to the wrong
+picture) and r4-03 (no longer a mistake under the 3+1 rule).
 
 ## Round 4 (V: "Yes Round 4", 2026-12-06)
 
