@@ -11,6 +11,8 @@ V's method, 2026-12-06:
 - **Original** (`original.post.html`): the live article it was rewritten from. The editor checks facts against this.
 - **Each mutant** differs from the base in one place. `key.json` gives what was planted, the base text it replaced, and why it is wrong.
 - **Scoring** (`../score.py`): a mutant's findings minus the clean article's findings. A new finding that points at the planted text is a catch.
+- **The article's image prompts are not in this repo** (V, 2026-12-06). To rerun with the freebie check, pass
+  `--prompts` the copy in V's blogs folder.
 
 ## Results
 
