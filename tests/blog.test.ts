@@ -762,3 +762,47 @@ test('blog: Caddy sends /blog and its articles to the app, and nothing else that
   assert.match(caddy, /@blog path \/blog \/blog\/\*\n\thandle @blog \{\n\t\treverse_proxy app:3000\n\t\}/);
   assert.ok(!/handle \/blog\*/.test(caddy), 'not a prefix match: /blogroll is not the blog');
 });
+
+test('blog: a note opens its source where it is cited, and the list at the end opens the same card (V, 2026-12-06)', () => {
+  // src/blog/render.ts sourcePreviews: one popover card per source; every note keeps its jump to the list
+  // and gains a button that opens the card; every line of the list gains one too. blog.css shows the
+  // buttons only where the browser has popovers. The stored articles are untouched.
+  const blog = loadBlogContent('en');
+  const text = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  let notes = 0;
+  for (const p of blog.posts) {
+    const html = renderBlogPost(testConfig(), blog, p);
+    const at = p.body.indexOf('<section class="sources">');
+    const stored = [...p.body.slice(0, at).matchAll(/<a href="#(s\d+)">([\s\S]*?)<\/a>/g)];
+    const items = [...p.body.slice(at).matchAll(/<li id="(s(\d+))">([\s\S]*?)<\/li>/g)];
+    // one card per source, holding the source as written, its number, and a Close for that card
+    const cards = [...html.matchAll(/<div class="src-card" id="card-(s\d+)" popover aria-label="Source (\d+)">([\s\S]*?)<\/div>/g)];
+    assert.deepEqual(cards.map((c) => c[1]), items.map((m) => m[1]), `${p.slug}: a card for each source, in order`);
+    for (const [k, c] of cards.entries()) {
+      const [, id, n, inner] = items[k];
+      assert.equal(c[2], n, `${p.slug} ${id}: the card's number`);
+      assert.ok(c[3].includes(inner), `${p.slug} ${id}: the card holds the source exactly as written`);
+      assert.match(c[3], new RegExp(`<p class="src-card-n">Source ${n}</p>`));
+      assert.match(c[3], new RegExp(`<button type="button" class="src-card-close" popovertarget="card-${id}" popovertargetaction="hide">Close</button>`));
+    }
+    // every note: the link it had, then the button that opens its card, showing the same text
+    const served = [...html.matchAll(/<a class="cite-jump" href="#(s\d+)">([\s\S]*?)<\/a><button type="button" class="cite-open" popovertarget="card-(s\d+)" aria-label="Source (\d+)">([\s\S]*?)<\/button>/g)];
+    assert.deepEqual(served.map((m) => [m[1], m[2]]), stored.map((m) => [m[1], m[2]]), `${p.slug}: every note, as written`);
+    for (const m of served) assert.ok(m[3] === m[1] && m[4] === m[1].slice(1) && m[5] === m[2], `${p.slug}: ${m[1]}'s button opens its own card`);
+    assert.equal((html.match(/href="#s\d+"/g) ?? []).length, stored.length, `${p.slug}: no note lost or added`);
+    notes += served.length;
+    // every line of the list: its source as written, then the button for its card
+    const lines = [...html.matchAll(/<li id="(s\d+)">([\s\S]*?) <button type="button" class="src-open" popovertarget="card-(s\d+)">What it supports<\/button><\/li>/g)];
+    assert.deepEqual(lines.map((m) => [m[1], m[2], m[3]]), items.map((m) => [m[1], m[3], m[1]]), `${p.slug}: each line of the list opens its card`);
+    // the words the reader sees are the article's: the served text, less the buttons' copies, is the stored text
+    const article = html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<div class="post-made">'));
+    assert.equal(text(article.replace(/<button type="button" class="cite-open"[^>]*>[\s\S]*?<\/button>/g, '')), text(p.body.slice(0, at)), `${p.slug}: the words, as written`);
+    assert.ok(!/<script/i.test(html), `${p.slug}: no script`);
+  }
+  assert.equal(notes, 754, 'the notes across the twenty-six articles (2026-12-06)');
+  // the four articles that cite no note in their text still open every card from the list
+  for (const slug of ['cost-to-self-publish', 'traditional-vs-indie', 'too-late-after-45', 'what-beta-readers-look-for']) {
+    const html = renderBlogPost(testConfig(), blog, blog.bySlug.get(slug)!);
+    assert.ok(!html.includes('class="cite-open"') && (html.match(/class="src-open"/g) ?? []).length > 10, slug);
+  }
+});

@@ -198,13 +198,55 @@ export function quotesPrices(articleHtml: string): boolean {
   return /[$£€]\s?\d[\d,.]*(?![\d,.]|\s?(?:million|billion)\b)|\d\s?¢/.test(articleHtml);
 }
 
+/**
+ * A note opens its source where the reader is (V, 2026-12-06: "show the source where the claim is").
+ *   - Each source gets a card: its number, title, publisher and what the article uses it for, plus a Close
+ *     button. The card is an HTML popover, so it needs no script. It opens on top of the page, and a tap
+ *     outside or Esc closes it as well.
+ *   - Each note (<a href="#sN">, whatever <sup> stands around it) gets a button that opens its card, set
+ *     beside the link it always had.
+ *   - Each line of the list at the end gets a button that opens the same card, so the list can stay short.
+ *   - blog.css shows the buttons only where the browser has popovers (@supports selector(:popover-open)).
+ *     Anywhere else the notes jump to the list as before, and the list shows everything.
+ * The stored article is unchanged; this is only how it is served.
+ */
+function sourcePreviews(article: string, sources: string, lang: string): { article: string; sources: string; cards: string } {
+  const items = [...sources.matchAll(/<li id="(s(\d+))">([\s\S]*?)<\/li>/g)];
+  if (!items.length) return { article, sources, cards: '' };
+  const ids = new Set(items.map((m) => m[1]));
+  const name = (n: string) => escAttr(t(lang, 'blog.sourceCard', { n }));
+  const open = (id: string, cls: string, inner: string, label?: string) =>
+    `<button type="button" class="${cls}" popovertarget="card-${id}"${label ? ` aria-label="${label}"` : ''}>${inner}</button>`;
+  const cards = items
+    .map(([, id, n, inner]) => `<div class="src-card" id="card-${id}" popover aria-label="${name(n)}">
+            <p class="src-card-n">${escText(t(lang, 'blog.sourceCard', { n }))}</p>
+            ${inner}
+            <button type="button" class="src-card-close" popovertarget="card-${id}" popovertargetaction="hide">${escText(t(lang, 'blog.sourceClose'))}</button>
+          </div>`)
+    .join('\n          ');
+  return {
+    article: article.replace(/<a href="#(s(\d+))">([\s\S]*?)<\/a>/g, (m, id: string, n: string, text: string) =>
+      ids.has(id) ? `<a class="cite-jump" href="#${id}">${text}</a>${open(id, 'cite-open', text, name(n))}` : m),
+    sources: sources.replace(/<li id="(s\d+)">([\s\S]*?)<\/li>/g, (_m, id: string, inner: string) =>
+      `<li id="${id}">${inner} ${open(id, 'src-open', escText(t(lang, 'blog.sourceMore')))}</li>`),
+    cards: `<div class="src-cards">
+          ${cards}
+          </div>`,
+  };
+}
+
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
-  const article = (at < 0 ? p.body : p.body.slice(0, at))
-    .trim()
-    .replace(/<hr \/>/g, BREAK)
-    .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption));
-  const sources = at < 0 ? '' : p.body.slice(at).trim();
+  const served = sourcePreviews(
+    (at < 0 ? p.body : p.body.slice(0, at))
+      .trim()
+      .replace(/<hr \/>/g, BREAK)
+      .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption)),
+    at < 0 ? '' : p.body.slice(at).trim(),
+    lang,
+  );
+  const article = served.article;
+  const sources = served.cards ? `${served.sources}\n          ${served.cards}` : served.sources;
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;
   const older = i >= 0 ? blog.posts[i + 1] : undefined;

@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: a note shows its source where it is cited
+
+- **Tap a note and its source opens right there,** as a small card: its title (the link to it), the publisher, and what the article uses it for. You no longer jump to the bottom of the article. Close, Esc or a tap outside closes it. On a phone the card comes up from the bottom of the screen.
+- **The list of sources at the end is about a third as long:** one line per source, with "What it supports" opening the same card. For the fonts article (24 sources) that is 889 px instead of 2,705 on a desktop, and 1,582 instead of 4,308 on a phone.
+- **No script.** The cards use the browser's own popover feature. A browser without it gets the old behaviour: the note jumps to the full list.
+- The articles themselves are unchanged; this is only how the blog shows them.
+
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
 
 - **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.

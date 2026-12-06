@@ -16,12 +16,18 @@
       "blog.moreAria": "More articles",
       "blog.stampAlt": "Beukbinders postage stamp seal",
       "blog.pricesNote": "Prices are approximate as of the time of writing and are subject to change.",
-      "blog.footline": "The Beuk Blog is free to read. Every article lists the sources its facts were checked against."
+      "blog.footline": "The Beuk Blog is free to read. Every article lists the sources its facts were checked against.",
+      "blog.sourceCard": "Source {n}",
+      "blog.sourceMore": "What it supports",
+      "blog.sourceClose": "Close"
     }
   },
   "notes": {
     "blog.minRead": "Reading time on an article's meta line and on its tile, as in \"7 min read\".",
     "blog.stampAlt": "The articles' own description of the stamp picture beside \"How this was made\".",
-    "blog.pricesNote": "Under the date line of an article that quotes prices or fees (V, 2026-12-03)."
+    "blog.pricesNote": "Under the date line of an article that quotes prices or fees (V, 2026-12-03).",
+    "blog.sourceCard": "The small heading on the card a note opens (\"Source 5\"), and the note's name for a screen reader (V, 2026-12-06).",
+    "blog.sourceMore": "In the list of sources at the end of an article: opens that source's card, which says what the article uses it for.",
+    "blog.sourceClose": "The button that closes a source's card."
   }
 }
