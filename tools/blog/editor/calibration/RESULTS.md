@@ -25,6 +25,95 @@ V's method, 2026-12-06:
 | Round 3, 20 mistakes | v2 (9398a3cf) | yes | **12** (9 for the right reason) | **6 of 8** (4 for the right reason) |
 | Rounds 1 to 3 again | v3 (340992a7) | **no**: all three taught v3 | 30, 18 and 17 | 9 of 9, 5 of 6, 7 of 8 |
 | Round 4, 20 mistakes | v3 (340992a7) | yes | **11** (7 for the right reason) | **3 of 8** (1 for the right reason) |
+| Rounds 1 to 4 again | v4 (9ba1db60) | **no**: v4 was written after all four keys were open | 30, 18, 17 and 14 | 9 of 9, 5 of 6, 7 of 8, 3 of 8 |
+| Round 5, 20 mistakes | v4 (9ba1db60) | yes | **11** (6 for the right reason, 1 borderline, 4 luck) | **5 of 8** (3 for the right reason) |
+
+## Round 5 (V: "round 5", 2026-12-06)
+
+A fresh agent planted 20 mistakes: 8 facts, and for the first time 3 signs of machine-written prose ("ai"), at
+least two of them in wordings the prompt does not quote. It was barred from the editor, from the skills' word lists
+and from every other file in the job's folder, and it avoided every edit of rounds 1 to 4. v4 was committed
+(9ba1db60) before the run, which checked that the editor was byte for byte that commit. The key was opened after
+`findings-v4.json` was written.
+
+**Right reason (6):** r5-02 (a source note's 333-page example made 400: `facts.source-note`), r5-03 (Draft2Digital's
+10% given to IngramSpark: `facts.org-figure`), r5-06 (a $14.99 ebook paid at 70% outside KDP's band: `facts.new-number`
+on $10.39), r5-07 (a caption paraphrased), r5-13 ("Think of…" in the conclusion), r5-20 ("the future looks bright":
+`slop.inflated`).
+
+**Flagged elsewhere, by the right mechanism:** r5-17 (source 7's link swapped for source 6's page). The source check
+read the wrong page and did not find the sentence's "60" days on it; the flag sits on the body sentence, not the link.
+
+**Borderline:** r5-05 (a double negative), only a Hemingway hard-sentence flag.
+
+**Luck (4):** r5-01 ("In the world of digital publishing, …": Hemingway and the figures count), r5-12 (", rewarding
+the books that keep readers coming back": Hemingway), r5-09 ("follows readers who finish" made "comes only from":
+write-good's "only"), r5-14 (5,699 "published" authors made "self-published": a flag on the $2,000).
+
+**Missed (8):**
+
+| Plant | What it needed |
+|---|---|
+| r5-04 "Authors selling through bookshops should budget for returns." | an order in the third person; `voice.order` knows "you should", not "Authors … should" |
+| r5-08 thumbnailHeight 900 made 1600 | the cover's front matter against its 16:9 prompt, or against the original's |
+| r5-10 "less a launch-day decision then one" | then/than; LanguageTool did not flag it here |
+| r5-11 a source title, "Ingram's" made "IngramSpark's" | source titles read against the original's list, or against the page |
+| r5-15 the rule between two body sections removed | `<hr />` between body sections |
+| r5-16 a source note's 7 July 2026 made 7 June | months in source notes against the original; `--sources` reads the body, not the notes |
+| r5-18 "means selling" made "refers to the practice of making a book available for sale" | wordiness that Hemingway and write-good both let through |
+| r5-19 Select's automatic renewal reversed | a reversed condition: nothing compares conditions |
+
+**What round 5 says about v4.** The machine-prose checks are word lists, and they caught only the tell that was on
+a list. The two in new wordings went past them, and Hemingway caught those by luck. Facts: 3 of 8 for the right
+reason, against 2, 2, 4 and 1 in rounds 1 to 4, and all three by checks older than v4.
+The source check caught one plant (r5-17) by reading the page, and it cannot see what changes inside the sources
+list itself (r5-11, r5-16).
+
+## v4: five published writing skills (V, 2026-12-06)
+
+V: "find about these skills and use them in our editor. humanizer stop-slop AI-Research-SKILLs oh-story-claudecode
+claude-blog". Each was cloned and read; no code of theirs was run or copied. What each gave:
+
+| Skill | What v4 takes from it |
+|---|---|
+| humanizer (blader, MIT) | 26 signs of AI writing, after Wikipedia's "Signs of AI writing": staged contrasts, run-ups, sayings that sound deep, answers to nobody, inflated significance, sales words, "serves as", -ing tails, AI words, dashes, knowledge-limit gaps, chat residue |
+| stop-slop (hardikpandya, MIT) | throat-clearing and emphasis crutches, business jargon, empty intensifiers, false agency, binary contrasts, dramatic fragments |
+| claude-blog (AgriciDaniel, MIT) | its trigger phrases and hedge stacking; and from blog-factcheck, the rule that a claim is checked on the page it cites, never from memory or a snippet, with an unread page reported as unread |
+| AI-Research-SKILLs (Orchestra-Research, MIT) | ml-paper-writing's filler words; the rest is ML engineering |
+| oh-story-claudecode (MIT) | nothing: its de-AI skill is for Chinese web fiction, and its lists are Chinese |
+
+Credits and the licence text are in `../NOTICE`. v4 adds:
+
+- **`slop.*`**, read from what a reader reads, with quotations and titles left alone (humanizer's own rule). Each
+  finding is a lead: a contrast that corrects a belief the reader holds stays.
+- **`--sources`**: each cited page is read (a plain fetch, then a real browser through `fetchpages.mjs` for pages
+  built by script) and kept in a cache folder with the day it was read. Each quotation of four words or more and
+  each cited figure is looked for on it. A PDF, or a page that refuses even a browser, is reported as unread.
+- **`shape.citation`**: a citation mark that points at no source (r4-13).
+- **`shape.picture-closes`**: a section that does not end on its picture (r4-19).
+- Inline tags no longer leave a space: `<em>Ashes</em>.` reads "Ashes.", so LanguageTool stops flagging "Ashes ."
+
+**Training.** No catch was lost. Round 4 went from 11 to 14, each new catch for the right reason: r4-08 (the
+puffery, by `slop.copula` and `slop.ai-word`), r4-13 and r4-19. Facts did not move: still 3 of 8 in round 4. The
+source check also flags the swapped numbers of r1-22 and r1-29, which v3 already caught. It cannot see r4-09: KDP's
+own page carries both the $4.00 and the $1.00, and the plant only moved one to the wrong route.
+
+**Noise.** On the clean article the new checks add 6 findings: one contrast ("The honest test is a year, not a
+launch week.") and 5 figures not on their cited pages, all of them the article's own arithmetic (the $4.99 worked
+example, its $3.39, the 300-page case, the 50 cents). The source check read 15 of the article's 16 pages; the
+16th is the Authors Guild PDF. Across the 26 live articles the `slop.*` checks raise 117 findings, 72 of them
+contrasts (9 in "10 typography rules worth breaking"); `shape.picture-closes` raises 112, because none of the 26
+is in the new shape yet.
+
+**Tried and not adopted.** Forced triads: 31 hits across the 26 articles, nearly all concrete lists ("EPUB, PDF
+and MOBI"). Three sentences opening with "The": ordinary English. Also not adopted, because a Beuk rule says
+otherwise: stop-slop's "cut every quotable line" (the shape keeps a pull quote), humanizer's "as of [date]" (a
+price carries its date), "kill all adverbs" (Hemingway counts them) and lazy extremes (`facts.certainty` compares
+them with the original).
+
+Still missed in training: r2-02, r2-15, r3-02, r3-04, r3-13, and from round 4 r4-01 (monthly made yearly), r4-04
+(US made worldwide in a source note), r4-09, r4-12 ("returnable" dropped), r4-14 (the Freebie credited to the wrong
+picture) and r4-03 (no longer a mistake under the 3+1 rule).
 
 ## Round 4 (V: "Yes Round 4", 2026-12-06)
 
@@ -146,14 +235,15 @@ Run against itself, the original raises 0 fact flags.
 Shape, voice and prose mistakes were all caught in rounds 1 and 2. Round 3 used new wordings, and voice fell to 1 of 3.
 Round 4's shape plants were structural, and v3 had no check for two of them:
 
-| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) | Round 4 (v3) |
-|---|---|---|---|---|
-| Shape | 6 of 6 | 4 of 4 | 2 of 3 | 1 of 3 |
-| Voice | 4 of 4 | 3 of 3 | 1 of 3 | 3 of 3 (1 by luck) |
-| Prose | 3 of 3 | 3 of 3 | 2 of 2 | 1 of 2 |
-| Grammar | 1 of 3 | 1 of 2 | 0 of 2 | 2 of 2 (1 by luck) |
+| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) | Round 4 (v3) | Round 5 (v4) |
+|---|---|---|---|---|---|
+| Shape | 6 of 6 | 4 of 4 | 2 of 3 | 1 of 3 | 1 of 2 |
+| Voice | 4 of 4 | 3 of 3 | 1 of 3 | 3 of 3 (1 by luck) | 1 of 2 |
+| Prose | 3 of 3 | 3 of 3 | 2 of 2 | 1 of 2 | 1 of 2 (borderline) |
+| Grammar | 1 of 3 | 1 of 2 | 0 of 2 | 2 of 2 (1 by luck) | 0 of 1 |
+| Machine-written prose | | | | | 3 of 3 (2 by luck) |
 
-Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8, then 1 of 8 for the right reason. Lessons learned from one round
+Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8, then 1 of 8, then 3 of 8 for the right reason. Lessons learned from one round
 catch that round's mistakes, and only partly carry over to new mistakes of the same family.
 
 A person still reads every fact against its source before anything deploys. The editor narrows where to look; it does not replace that read.

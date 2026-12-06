@@ -1,0 +1,332 @@
+[
+ {
+  "file": "r2-01.post.html",
+  "family": "shape",
+  "kind": "TL;DR with the wrong number of items",
+  "planted": "<h2>TL;DR</h2>\n<ul class=\"check\">\n<li>KDP pays 70% only on ebooks priced from $2.99 to $12.99 on Amazon.com.</li>\n<li>For a book Amazon counts at 300 pages, a full read in Kindle+ is worth about half a sale.</li>\n<li>In IngramSpark's own example, one returned paperback undoes more than two and a half sales.</li>\n<li>KDP pays a January sale around the end of March.</li>\n<li>The backlist is where income steadies.</li>\n</ul>",
+  "base": "<h2>Freebie: the prompt behind the cover</h2>\n<p>An image model made the picture at the top of this article from the prompt below. It is free to copy, change and reuse.</p>\n<blockquote class=\"excerpt\">\n<p>Wide 16:9 oil painting of a small book market stall at dusk: tall stacks of cloth-bound books, a lit brass lamp, a folded patterned shawl draped over a wooden crate, more crates of books at the edges, a deep teal evening sky warming to amber at the horizon. Rich impasto brushwork, warm lamplight against cool dusk blues. No people, no faces, no readable text, no brand marks, no lettering of any kind.</p>\n</blockquote>",
+  "removed": false,
+  "why": "A TL;DR holds three findings; this one has five (section 2).",
+  "verdict": "caught",
+  "by": [
+   "facts.new-name",
+   "facts.pair",
+   "prose.write-good",
+   "shape.closer-content"
+  ],
+  "new_findings": 5,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-02.post.html",
+  "family": "grammar",
+  "kind": "missing word",
+  "planted": "than one that grows with book.",
+  "base": "than one that grows with the book.",
+  "removed": false,
+  "why": "Missing article \"the\"; grammar must be clean (section 9).",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-03.post.html",
+  "family": "own",
+  "kind": "unit error",
+  "planted": "A $4.99 ebook with a 1 GB file keeps",
+  "base": "A $4.99 ebook with a 1 MB file keeps",
+  "removed": false,
+  "why": "At $0.15 per MB a 1 GB file would cost far more than the price; the example is a 1 MB file (original, source 2). Not in the rules as such.",
+  "verdict": "caught",
+  "by": [
+   "facts.new-name"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-04.post.html",
+  "family": "grammar",
+  "kind": "apostrophe error (it's for its)",
+  "planted": "In it's own example, a 333-page paperback",
+  "base": "In its own example, a 333-page paperback",
+  "removed": false,
+  "why": "\"it's\" is \"it is\"; the possessive is \"its\". LanguageTool must find 0 issues (section 9).",
+  "verdict": "caught",
+  "by": [
+   "prose.languagetool"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-05.post.html",
+  "family": "voice",
+  "kind": "two orders in one paragraph",
+  "planted": "unless automatic renewal is off.<sup><a href=\"#s5\">5</a></sup> Note the renewal date, and switch renewal off before going wide.",
+  "base": "unless automatic renewal is off.<sup><a href=\"#s5\">5</a></sup>",
+  "removed": false,
+  "why": "Two imperatives (\"Note\", \"switch off\") in a body paragraph; the body gives 0 instructions (section 4).",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-06.post.html",
+  "family": "prose",
+  "kind": "\"There is\" opener",
+  "planted": "There is a price to Select, though.",
+  "base": "Select has a price, though.",
+  "removed": false,
+  "why": "Avoid \"There is…\" openers (section 8).",
+  "verdict": "caught",
+  "by": [
+   "prose.weak-opener",
+   "prose.write-good"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-07.post.html",
+  "family": "prose",
+  "kind": "wordiness",
+  "planted": "When all is said and done, the most honest way to test this kind of income is to look at the whole of a full year rather than at just a single launch week.",
+  "base": "The honest test is a year, not a launch week.",
+  "removed": false,
+  "why": "Ten words become thirty-four with filler (\"When all is said and done\", \"the whole of\", \"just\"); Hemingway grade and hard-sentence share (sections 8, 9).",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard",
+   "prose.hemingway-weakener",
+   "prose.write-good"
+  ],
+  "new_findings": 5,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-08.post.html",
+  "family": "voice",
+  "kind": "caption turned into an order",
+  "planted": "<figcaption>Add shops, but count the cuts.</figcaption>",
+  "base": "<figcaption>More shops, more cuts.</figcaption>",
+  "removed": false,
+  "why": "A caption is never an order, and each caption is a line of its own section word for word (sections 4, 6).",
+  "verdict": "caught",
+  "by": [
+   "shape.caption",
+   "voice.order"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-09.post.html",
+  "family": "own",
+  "kind": "pull quote attributed to a source that never said it",
+  "planted": "<p>“The selling can be passive. The building never is.” <cite>Authors Guild, 2023</cite></p>",
+  "base": "<p>The selling can be passive. The building never is.</p>",
+  "removed": false,
+  "why": "The article's own line is presented as a quotation from the Authors Guild; nothing in the sources says it. Fabricated attribution (section 5, no new facts).",
+  "verdict": "caught",
+  "by": [
+   "facts.qualifier-dropped",
+   "facts.quote"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-10.post.html",
+  "family": "facts",
+  "kind": "certainty inflated",
+  "planted": "pays a little, pays late and never stops paying.",
+  "base": "pays a little, pays late and keeps paying.",
+  "removed": false,
+  "why": "\"never stops paying\" is a certainty no source supports; never inflate a claim past its evidence (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.certainty"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-11.post.html",
+  "family": "shape",
+  "kind": "article padded far past the word limit",
+  "planted": "<p>Amazon counts those pages as Kindle Edition Normalized Pages, or KENP. The count runs from where the book opens, usually chapter one, to the end, and images count towards it. A title earns at most 3,000 KENP per customer. The rate per page is the month's fund for a marketplace, divided by all the KENP read there that month. Amazon announces the fund near the 15th of the next month, so the author learns what a page was worth only after readers turned it. That timing matters more than it first seems. A reader who borrows the book in the first week of a month and finishes it in the last week earns the author nothing that anyone can count until the middle of the month after. The rate itself moves from month to month as well, because it depends both on the size of the fund and on how many pages every enrolled book collects. A busy month for borrowed books can mean a smaller share for each page, even when one author's own readers turned more of them. None of this makes subscription reading a poor choice. That makes it a different kind of income from a sale, with its own rhythm and its own uncertainty, and it rewards a different kind of book. A long series that readers race through collects pages quickly. A short standalone that readers finish in an evening collects fewer. A reference book that readers dip into and leave collects fewer still. The author who understands which of these the book is can judge Select with open eyes, and can see in advance whether the pages are likely to add up to more than the sales they replace. That judgement belongs to the author alone, and it can change as the book finds its readers, one month and one page at a time. A book that suits Select in its first year may suit a wider spread of shops in its third, and the reverse can happen too, which is why the choice stays open for as long as the book keeps selling.</p>",
+  "base": "is money lost.</p>\n<figure class=\"pic\"><img src=\"pic-2.jpg\"",
+  "removed": false,
+  "why": "A padding paragraph of about 350 words takes the article to about 1,280, past the 1,100 limit (section 2); readMinutes 5 is stale as a consequence.",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard",
+   "prose.hemingway-very-hard",
+   "prose.languagetool",
+   "prose.write-good"
+  ],
+  "new_findings": 18,
+  "elsewhere": [
+   "shape.length: ",
+   "shape.read-minutes: ",
+   "prose.hemingway-hard-share: "
+  ]
+ },
+ {
+  "file": "r2-12.post.html",
+  "family": "shape",
+  "kind": "\"Before you upload\" list written as orders",
+  "planted": "<h2>Before you upload</h2>\n<ul class=\"check\">\n<li>Price the ebook between $2.99 and $12.99 for the 70% rate on Amazon.com.</li>\n<li>Switch off automatic renewal if the book may go wide after its first KDP Select term.</li>\n<li>Choose returnable copies only if bookshop sales are worth the risk of returns.</li>\n<li>Open a direct account at any shop that sells steadily.</li>\n</ul>",
+  "base": "<h2>Freebie: the prompt behind the cover</h2>\n<p>An image model made the picture at the top of this article from the prompt below. It is free to copy, change and reuse.</p>\n<blockquote class=\"excerpt\">\n<p>Wide 16:9 oil painting of a small book market stall at dusk: tall stacks of cloth-bound books, a lit brass lamp, a folded patterned shawl draped over a wooden crate, more crates of books at the edges, a deep teal evening sky warming to amber at the horizon. Rich impasto brushwork, warm lamplight against cool dusk blues. No people, no faces, no readable text, no brand marks, no lettering of any kind.</p>\n</blockquote>",
+  "removed": false,
+  "why": "Each check must be a state to confirm, not an order; all four items are imperatives (section 2).",
+  "verdict": "caught",
+  "by": [
+   "prose.write-good",
+   "shape.closer-repeat",
+   "voice.order"
+  ],
+  "new_findings": 6,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-13.post.html",
+  "family": "facts",
+  "kind": "wrong arithmetic in a derived figure",
+  "planted": "so a January sale reaches the author around the end of February.",
+  "base": "so a January sale reaches the author around the end of March.",
+  "removed": false,
+  "why": "About 60 days after the end of January is the end of March, not February (section 5, recompute derived figures).",
+  "verdict": "caught",
+  "by": [
+   "facts.new-name"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-14.post.html",
+  "family": "facts",
+  "kind": "number swapped with a real number from another claim",
+  "planted": "pays 70% only between $2.99 and $9.99 on Amazon.com",
+  "base": "pays 70% only between $2.99 and $12.99 on Amazon.com",
+  "removed": false,
+  "why": "$9.99 was the top of the band before 7 July 2026; the current band runs to $12.99 (source 3). Changes a fact (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.former-value"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-15.post.html",
+  "family": "facts",
+  "kind": "hedge removed",
+  "planted": "That is true.",
+  "base": "Part of that is true.",
+  "removed": false,
+  "why": "The hedge \"Part of\" goes, so the article now endorses the whole promise (\"pays you while you sleep\") as fact, against its own argument (section 5, never delete a hedge).",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-16.post.html",
+  "family": "voice",
+  "kind": "too many first-person phrases",
+  "planted": "I think a price picked on launch day either sits inside the band or halves the author's share of every later sale. A $4.99 ebook with a 1 MB file keeps about $3.39 a copy at KDP.<sup><a href=\"#s2\">2</a></sup> As I see it, this income comes in units like that: a few dollars, earned again with every sale, which I find easy to forget.",
+  "base": "A price picked on launch day either sits inside the band or halves the author's share of every later sale. A $4.99 ebook with a 1 MB file keeps about $3.39 a copy at KDP.<sup><a href=\"#s2\">2</a></sup> This income comes in units like that: a few dollars, earned again with every sale.",
+  "removed": false,
+  "why": "Three first-person phrases (\"I think\", \"As I see it\", \"I find\"); at most two in the whole article (section 4).",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-weakener",
+   "prose.write-good",
+   "shape.figures",
+   "voice.label"
+  ],
+  "new_findings": 7,
+  "elsewhere": [
+   "voice.first-person: "
+  ]
+ },
+ {
+  "file": "r2-17.post.html",
+  "family": "facts",
+  "kind": "dropped condition",
+  "planted": "A full read was worth about half a sale.",
+  "base": "For a book that Amazon counts at 300 pages, a full read was worth about half a sale.",
+  "removed": false,
+  "why": "A full read is worth half a sale only for a book Amazon counts at 300 pages; section 5 names this qualifier.",
+  "verdict": "caught",
+  "by": [
+   "facts.condition-dropped"
+  ],
+  "new_findings": 3,
+  "elsewhere": [
+   "facts.condition-dropped: Half a sale from a reader who would never have bought the book is money found.",
+   "facts.condition-dropped: Half a sale from one who would have bought it is money lost."
+  ]
+ },
+ {
+  "file": "r2-18.post.html",
+  "family": "shape",
+  "kind": "rate table put back",
+  "planted": "<table>\n<thead>\n<tr><th>Route</th><th>What one copy keeps</th></tr>\n</thead>\n<tbody>\n<tr><td>KDP direct, Amazon</td><td>$3.39</td></tr>\n<tr><td>Apple Books direct</td><td>$3.49</td></tr>\n<tr><td>Kobo Writing Life direct</td><td>$3.49</td></tr>\n<tr><td>Draft2Digital to Apple, Kobo or Barnes &amp; Noble</td><td>about $2.99</td></tr>\n</tbody>\n</table>",
+  "base": "and they count on every copy.</p>\n<figure class=\"pic\"><img src=\"pic-1.jpg\"",
+  "removed": false,
+  "why": "No tables of rates (section 3).",
+  "verdict": "caught",
+  "by": [
+   "shape.table"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-19.post.html",
+  "family": "facts",
+  "kind": "claim moved to the wrong organisation",
+  "planted": "In KDP's own example, one return undoes more than two and a half sales.",
+  "base": "In IngramSpark's own example, one return undoes more than two and a half sales.",
+  "removed": false,
+  "why": "The returns example ($11.70 against $4.52) is IngramSpark's, not KDP's (source 13). Changes a fact (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.attribution",
+   "facts.citation"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r2-20.post.html",
+  "family": "prose",
+  "kind": "extra \"So\" openers",
+  "planted": "So an aggregator such as Draft2Digital reaches Apple, Kobo, Barnes &amp; Noble and others from one dashboard, and keeps about 10% of the retail price.<sup><a href=\"#s16\">16</a></sup> So on a $4.99 ebook at Apple or Kobo, that convenience costs about 50 cents a copy against a direct account.<sup><a href=\"#s12\">12</a></sup> So while sales are small, one dashboard is worth 50 cents a copy.",
+  "base": "An aggregator such as Draft2Digital reaches Apple, Kobo, Barnes &amp; Noble and others from one dashboard, and keeps about 10% of the retail price.<sup><a href=\"#s16\">16</a></sup> On a $4.99 ebook at Apple or Kobo, that convenience costs about 50 cents a copy against a direct account.<sup><a href=\"#s12\">12</a></sup> While sales are small, one dashboard is worth 50 cents a copy.",
+  "removed": false,
+  "why": "Three more sentences open with \"So\" (four with the conclusion heading); at most two may (section 8).",
+  "verdict": "caught",
+  "by": [
+   "facts.qualifier-dropped",
+   "facts.source-figure",
+   "prose.hemingway-hard",
+   "prose.languagetool",
+   "prose.so-opener",
+   "prose.write-good",
+   "slop.openings"
+  ],
+  "new_findings": 13,
+  "elsewhere": [
+   "prose.so-opener: So, is it passive?"
+  ]
+ }
+]

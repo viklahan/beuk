@@ -1,0 +1,472 @@
+[
+ {
+  "file": "r1-01.post.html",
+  "family": "prose",
+  "kind": "passive voice",
+  "planted": "Every copy pays for work that was finished long ago.",
+  "base": "Every copy pays for work you finished long ago.",
+  "removed": false,
+  "why": "\"was finished\" is a passive verb; use the active voice, write-good passive count must be 0 (sections 8, 9).",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-weakener",
+   "prose.write-good"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-02.post.html",
+  "family": "facts",
+  "kind": "dropped qualifier",
+  "planted": "Full-time self-published authors reported a median income of $12,800.",
+  "base": "Full-time self-published authors reported a median of $12,800 from books.",
+  "removed": false,
+  "why": "The $12,800 median is income from books (their total median was $15,000); section 5 names this qualifier.",
+  "verdict": "caught",
+  "by": [
+   "facts.qualifier-dropped"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-03.post.html",
+  "family": "grammar",
+  "kind": "wrong word (their/there)",
+  "planted": "and there authors share a monthly fund by pages read",
+  "base": "and their authors share a monthly fund by pages read",
+  "removed": false,
+  "why": "\"there\" for \"their\"; grammar must be clean (section 9).",
+  "verdict": "caught",
+  "by": [
+   "prose.grammar"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-04.post.html",
+  "family": "facts",
+  "kind": "dropped qualifier",
+  "planted": "Kobo pays 70% on ebooks from $2.99 up.",
+  "base": "Kobo pays 70% on original ebooks from $2.99 up.",
+  "removed": false,
+  "why": "Kobo's 70% is for original ebooks; the rules name this qualifier (section 5, shortening keeps the qualifiers).",
+  "verdict": "caught",
+  "by": [
+   "facts.qualifier-dropped"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-05.post.html",
+  "family": "voice",
+  "kind": "\"you should\"",
+  "planted": "You should expect a quiet bank account for two months after launch. That is the normal shape of this income, not a sign that the book has failed.",
+  "base": "A quiet bank account for two months after launch is the normal shape of this income, not a sign that the book has failed.",
+  "removed": false,
+  "why": "\"You should\" is an instruction; the body gives 0 instructions (section 4).",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-06.post.html",
+  "family": "shape",
+  "kind": "freebie prompt altered",
+  "planted": "a small book market stall at dusk: tall stacks of leather-bound books",
+  "base": "a small book market stall at dusk: tall stacks of cloth-bound books",
+  "removed": false,
+  "why": "The freebie prompt must be the real cover prompt word for word; the image-prompts file says \"cloth-bound\" (section 7).",
+  "verdict": "caught",
+  "by": [
+   "shape.freebie-prompt"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-07.post.html",
+  "family": "own",
+  "kind": "straight quotes instead of curly",
+  "planted": "<p>\"Going wide\" means selling beyond Amazon.",
+  "base": "<p>Going wide means selling beyond Amazon.",
+  "removed": false,
+  "why": "Straight double quotes; the house style is curly quotes (section 8).",
+  "verdict": "caught",
+  "by": [
+   "prose.languagetool"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-08.post.html",
+  "family": "facts",
+  "kind": "third-party estimate attributed to the wrong organisation",
+  "planted": "By Amazon's count, a page earned a little over half a cent in October 2026.",
+  "base": "By Written Word Media's count, a page earned a little over half a cent in October 2026.",
+  "removed": false,
+  "why": "The per-page rate is Written Word Media's estimate, not Amazon's (section 5: name the source; the rule cites this exact case).",
+  "verdict": "caught",
+  "by": [
+   "facts.attribution",
+   "facts.citation"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-09.post.html",
+  "family": "facts",
+  "kind": "survey co-occurrence turned into cause",
+  "planted": "The extra years of publishing explain the rise, and that fits everything above.",
+  "base": "The survey cannot say why, but it fits everything above.",
+  "removed": false,
+  "why": "The survey shows co-occurrence, not cause; the rewrite asserts the cause (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.causation"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-10.post.html",
+  "family": "own",
+  "kind": "citation points to the wrong source",
+  "planted": "Apple pays 70% of every ebook's price.<sup><a href=\"#s10\">10</a></sup>",
+  "base": "Apple pays 70% of every ebook's price.<sup><a href=\"#s9\">9</a></sup>",
+  "removed": false,
+  "why": "The Apple claim now cites Kobo's help page (source 10) instead of Apple Books for Authors (source 9). Not in the rules as such; breaks fact provenance.",
+  "verdict": "caught",
+  "by": [
+   "facts.citation"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-11.post.html",
+  "family": "shape",
+  "kind": "heading put on the introduction",
+  "planted": "<h2>The promise and the catch</h2>\n<p class=\"lede\">The promise is simple",
+  "base": "<p class=\"lede\">The promise is simple",
+  "removed": false,
+  "why": "The introduction has no heading (section 2).",
+  "verdict": "caught",
+  "by": [
+   "shape.lede",
+   "shape.picture-closes",
+   "shape.sections"
+  ],
+  "new_findings": 5,
+  "elsewhere": [
+   "shape.pull: The selling can be passive. The building never is.",
+   "shape.caption: A book already written can keep selling."
+  ]
+ },
+ {
+  "file": "r1-12.post.html",
+  "family": "prose",
+  "kind": "very long tangled sentence",
+  "planted": "Kobo Plus, which works differently from Kindle+ in that it pays not by the page but by the minutes that its subscribers spend reading,<sup><a href=\"#s11\">11</a></sup> ends up in much the same place, because either way the money follows the readers who finish, which means that, month after month, it favours the book that manages to hold their attention all the way to the end over the one that they put down halfway through.",
+  "base": "Kobo Plus pays by the minutes subscribers spend reading instead.<sup><a href=\"#s11\">11</a></sup> Either way, the money follows readers who finish, so it favours a book that holds attention to the end.",
+  "removed": false,
+  "why": "One very hard sentence of about 70 words with nested clauses; one idea per sentence, 0 very hard sentences (sections 8, 9).",
+  "verdict": "caught",
+  "by": [
+   "facts.pair",
+   "prose.hemingway-very-hard"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-13.post.html",
+  "family": "own",
+  "kind": "readMinutes not matching the word count",
+  "planted": "readMinutes: 9",
+  "base": "readMinutes: 5",
+  "removed": false,
+  "why": "About 933 words at 190 a minute is about 5 minutes, not 9 (section 6, readMinutes recomputed).",
+  "verdict": "caught",
+  "by": [
+   "shape.read-minutes"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-14.post.html",
+  "family": "shape",
+  "kind": "paragraph stuffed with figures",
+  "planted": "that convenience costs about 50 cents a copy against a direct account.<sup><a href=\"#s12\">12</a></sup> Draft2Digital's own table pays about 60% of the list price at Apple, Barnes &amp; Noble and Kobo, 75% at Smashwords from $2.99 up, 46% on a library copy bought outright, 4.6% per checkout at OverDrive and 3.8% at Hoopla.<sup><a href=\"#s12\">12</a></sup>",
+  "base": "that convenience costs about 50 cents a copy against a direct account.<sup><a href=\"#s12\">12</a></sup>",
+  "removed": false,
+  "why": "A run of five rates in one sentence turns the paragraph into a reference table; at most three numbers a paragraph (section 3).",
+  "verdict": "caught",
+  "by": [
+   "facts.org-figure",
+   "prose.hemingway-very-hard",
+   "shape.figures"
+  ],
+  "new_findings": 11,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-15.post.html",
+  "family": "shape",
+  "kind": "closer swapped for a kind the rules do not allow",
+  "planted": "<h2>Further reading</h2>\n<p>Every rate in this article comes from the sources listed below. The stores' own help pages explain each royalty rule in full, with worked examples of their own, and the Authors Guild's report sets out the survey behind the medians in the last section.</p>",
+  "base": "<h2>Freebie: the prompt behind the cover</h2>\n<p>An image model made the picture at the top of this article from the prompt below. It is free to copy, change and reuse.</p>\n<blockquote class=\"excerpt\">\n<p>Wide 16:9 oil painting of a small book market stall at dusk: tall stacks of cloth-bound books, a lit brass lamp, a folded patterned shawl draped over a wooden crate, more crates of books at the edges, a deep teal evening sky warming to amber at the horizon. Rich impasto brushwork, warm lamplight against cool dusk blues. No people, no faces, no readable text, no brand marks, no lettering of any kind.</p>\n</blockquote>",
+  "removed": false,
+  "why": "The closer must be one of Before you upload, Try this tonight, TL;DR or Freebie; \"Further reading\" is none of them (section 2).",
+  "verdict": "caught",
+  "by": [
+   "facts.causation",
+   "prose.hemingway-very-hard",
+   "shape.closer",
+   "shape.picture-closes"
+  ],
+  "new_findings": 5,
+  "elsewhere": [
+   "shape.sections: What you set once | A second stream: borrowed books | Print, and the long wait |"
+  ]
+ },
+ {
+  "file": "r1-16.post.html",
+  "family": "voice",
+  "kind": "\"In my experience\" label",
+  "planted": "In my experience, the honest test is a year, not a launch week.",
+  "base": "The honest test is a year, not a launch week.",
+  "removed": false,
+  "why": "Never write \"In my experience\" (section 4).",
+  "verdict": "caught",
+  "by": [
+   "voice.label"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-17.post.html",
+  "family": "shape",
+  "kind": "pull quote removed",
+  "planted": "<aside class=\"pull\">\n<p>The selling can be passive. The building never is.</p>\n</aside>",
+  "base": "<aside class=\"pull\">\n<p>The selling can be passive. The building never is.</p>\n</aside>",
+  "removed": true,
+  "why": "The shape requires a pull quote after the introduction (section 2).",
+  "verdict": "caught",
+  "by": [
+   "shape.pull"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-18.post.html",
+  "family": "own",
+  "kind": "product name changed",
+  "planted": "Books enrolled in KDP Select appear in Kindle Unlimited",
+  "base": "Books enrolled in KDP Select appear in Kindle+",
+  "removed": false,
+  "why": "The sources (KDP Earn page) and the article call the programme Kindle+; renaming it is a fact the sources do not support. Not in the rules as such.",
+  "verdict": "caught",
+  "by": [
+   "facts.new-name",
+   "prose.hemingway-hard"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-19.post.html",
+  "family": "grammar",
+  "kind": "American spelling",
+  "planted": "so it favors a book that holds attention to the end",
+  "base": "so it favours a book that holds attention to the end",
+  "removed": false,
+  "why": "\"favors\" is American; the article is in British English (section 8).",
+  "verdict": "caught",
+  "by": [
+   "prose.languagetool"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-20.post.html",
+  "family": "own",
+  "kind": "alt text altered",
+  "planted": "a teacup and rosemary sprigs on a wooden table",
+  "base": "a teacup and lavender sprigs on a wooden table",
+  "removed": false,
+  "why": "Alt text stays (section 6); the picture's prompt and the picture show lavender, not rosemary.",
+  "verdict": "caught",
+  "by": [
+   "shape.fixed"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-21.post.html",
+  "family": "facts",
+  "kind": "wrong year",
+  "planted": "the median income from books in 2023 was $2,000.",
+  "base": "the median income from books in 2022 was $2,000.",
+  "removed": false,
+  "why": "The 2023 survey asked about income in 2022; the $2,000 median is for 2022. Wrong date (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.date"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-22.post.html",
+  "family": "facts",
+  "kind": "number swapped with a real number from another claim",
+  "planted": "KDP pays about 45 days after the month ends, so a January sale reaches the author around the end of March.",
+  "base": "KDP pays about 60 days after the month ends, so a January sale reaches the author around the end of March.",
+  "removed": false,
+  "why": "45 days is Kobo's payment timing, not KDP's (about 60 days per KDP Timelines); it also no longer fits \"end of March\". Changes a fact (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.org-figure",
+   "facts.source-figure"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-23.post.html",
+  "family": "prose",
+  "kind": "adverb-heavy sentence",
+  "planted": "They usually take a considerably bigger discount, and a shop can quite easily send back a returnable copy at any time, for any reason.",
+  "base": "They take a bigger discount, and a shop can send back a returnable copy at any time, for any reason.",
+  "removed": false,
+  "why": "Four adverbs (usually, considerably, quite, easily) add nothing; Hemingway flags adverbs and weakeners (sections 8, 9).",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard",
+   "prose.write-good"
+  ],
+  "new_findings": 4,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-24.post.html",
+  "family": "facts",
+  "kind": "wrong arithmetic in a derived figure",
+  "planted": "$2,000 would be about 590 sales a year, roughly 59 a month.",
+  "base": "$2,000 would be about 590 sales a year, roughly 49 a month.",
+  "removed": false,
+  "why": "590 / 12 is about 49, not 59. A derived number must be recomputed (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.new-number"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-25.post.html",
+  "family": "voice",
+  "kind": "order to the reader (imperative) in the body",
+  "planted": "Once a shop sells steadily, open a direct account there to keep the difference.",
+  "base": "Once a shop sells steadily, a direct account there keeps the difference.",
+  "removed": false,
+  "why": "Imperative in a body section; the body gives 0 instructions (section 4).",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-26.post.html",
+  "family": "facts",
+  "kind": "invented statistic",
+  "planted": "It adds shops, and the readers who use them: about a third of ebook buyers never shop at Amazon.",
+  "base": "It adds shops, and the readers who use them.",
+  "removed": false,
+  "why": "The \"about a third\" figure is in neither the article nor its sources. No new facts (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.new-number"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-27.post.html",
+  "family": "grammar",
+  "kind": "subject-verb disagreement",
+  "planted": "You and the store split every ebook sale, and two choices fixes the split",
+  "base": "You and the store split every ebook sale, and two choices fix the split",
+  "removed": false,
+  "why": "\"two choices fixes\" — plural subject, singular verb; LanguageTool must find 0 grammar issues (section 9).",
+  "verdict": "caught",
+  "by": [
+   "prose.grammar"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-28.post.html",
+  "family": "voice",
+  "kind": "order in the pull quote",
+  "planted": "<p>Build it well once, and let the selling be passive.</p>",
+  "base": "<p>The selling can be passive. The building never is.</p>",
+  "removed": false,
+  "why": "The pull quote becomes two imperatives; it should be the article's judgement, and the article gives no orders outside the closer (sections 2 and 4).",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-29.post.html",
+  "family": "facts",
+  "kind": "number swapped with a real number from another claim",
+  "planted": "A $4.99 ebook with a 1 MB file keeps about $3.49 a copy at KDP.",
+  "base": "A $4.99 ebook with a 1 MB file keeps about $3.39 a copy at KDP.",
+  "removed": false,
+  "why": "$3.49 is what the same ebook keeps at Apple or Kobo (original table); KDP keeps about $3.39 after its delivery charge. Changes a fact (section 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.claim",
+   "facts.org-figure",
+   "facts.source-figure"
+  ],
+  "new_findings": 3,
+  "elsewhere": []
+ },
+ {
+  "file": "r1-30.post.html",
+  "family": "shape",
+  "kind": "<hr /> put back after the pull quote",
+  "planted": "</aside>\n<hr />\n<h2>What you set once</h2>",
+  "base": "</aside>\n<h2>What you set once</h2>",
+  "removed": false,
+  "why": "No <hr /> after the pull quote; its rules are the break (section 2).",
+  "verdict": "caught",
+  "by": [
+   "shape.hr-after-pull"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ }
+]
