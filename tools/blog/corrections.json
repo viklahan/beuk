@@ -1,9 +1,11 @@
 {
   "_about": "Corrections to a writer's page, made by the importer before it reads the page, so that re-importing cannot bring the old words back. Keyed by the post's slug. Each 'from' must occur in the page exactly once, or the run stops. The writer's own copy keeps its old words; each 'why' says what the correction rests on.",
   "_rewritten": {
-    "passive-income-digital-publishing": "V, 2026-12-06: rewritten as a blog, the data then what it means then what to do; checked with Hemingway Editor, write-good and LanguageTool; no new facts, every new number is arithmetic on the article's own"
+    "passive-income-digital-publishing": "V, 2026-12-06: rewritten as a blog, the data then what it means then what to do; checked with Hemingway Editor, write-good and LanguageTool; no new facts, every new number is arithmetic on the article's own",
+    "too-late-after-45": "V, 2026-12-06: rewritten as a blog, each section our thoughts, analysis and judgement in three paragraphs, then one paragraph with the references; two new sources read in full (Gladwell in The New Yorker, Quote Investigator); checked with the Beuk editor, Hemingway, write-good and LanguageTool"
   },
   "_absorbed": {
+    "too-late-after-45": [],
     "passive-income-digital-publishing": [
       {
         "from": "a standardised count from the start of chapter one to the end of the book, with images counting towards it.",

@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: "Is it too late to start self-publishing after 45?" rewritten as a blog
+
+- **The article now argues instead of reporting.** V read it live: it was mostly "what research said, what this person said, what that person said", and a blog gives "thoughts, judgment and analysis". Each of its four sections is now three paragraphs of the article's own thinking (what the late starters' years gave them; starting late is not blooming late; the door with no gatekeeper; why an older writer is a target), then one paragraph that holds the references.
+- **Related history and quotes, each read at its source.** Picasso's "To find is the thing" against Cézanne's "I seek in painting", Ben Fountain's eighteen years from quitting law to his breakthrough, and Cézanne's first one-man show at fifty-six, from Malcolm Gladwell's "Late Bloomers" (The New Yorker, 2008). The conclusion notes that "It is never too late to be what you might have been" has never been found in George Eliot's books or letters (Quote Investigator). Anna Sewell died five months after Black Beauty came out, long enough to see it succeed (the article's own Wikipedia source).
+- **What left:** four of the late starters, the Simonton study, the reading table, the font-size and large-print rules, the first-year plan and the closing list, with their 16 sources. The list holds 19, two of them new. As before, the text carries no citation marks.
+- **Checked:** the shape (introduction, pull quote, four sections, conclusion, Try this tonight), 1,099 words, no very hard sentences, no orders outside the closer, the Beuk editor's fact flags each read, and the blog tests with the new picture pins.
+
 ## 2026-12-06 — Blog: an article's shape, starting with passive income
 
 - **The passive-income article now reads as an article about building passive income, not a table of royalty rates.** V read it live and said it was "too much math", and that the point was lost. It now has a fixed shape: an introduction, one line as a pull quote between two rules, four short sections of analysis and judgement, a conclusion that answers the title, and a short closer. Words: 1,885 → about 900. Figures in the text: 147 → 51. Paragraphs: 21 → 9.
