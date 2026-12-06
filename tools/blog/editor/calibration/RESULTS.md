@@ -23,6 +23,45 @@ V's method, 2026-12-06:
 | Round 2, 20 mistakes | v1 (2814dffa) | yes | **15** | **2 of 6** |
 | Rounds 1 and 2 again | v2 (9398a3cf) | **no**: both taught v2 | 30 and 18 | 9 of 9 and 5 of 6 |
 | Round 3, 20 mistakes | v2 (9398a3cf) | yes | **12** (9 for the right reason) | **6 of 8** (4 for the right reason) |
+| Rounds 1 to 3 again | v3 (340992a7) | **no**: all three taught v3 | 30, 18 and 17 | 9 of 9, 5 of 6, 7 of 8 |
+| Round 4, 20 mistakes | v3 (340992a7) | yes | **11** (7 for the right reason) | **3 of 8** (1 for the right reason) |
+
+## Round 4 (V: "Yes Round 4", 2026-12-06)
+
+A fresh agent planted 20 mistakes, avoiding every base-and-planted pair of rounds 1 to 3, and was barred from
+reading the editor. v3 was committed (340992a7) before round 4's files were opened; the run checked that the
+editor file was unchanged since that commit.
+
+**Caught for the right reason (7):** an order ("you need to"), a negative order in the introduction ("Don't let…"),
+"A aggregator", the publication date moved to the rewrite date, "halves" made "by a third" (a figure the original
+does not hold), a third introduction paragraph, and an "All of" opener.
+
+**Borderline (1):** r4-20, Select's ebook exclusivity widened to "the ebook and its paperback… only on Amazon".
+The flag pairs Amazon with the 90-day term, which is the planted change, but does not say the scope grew.
+
+**Caught by luck (3):**
+- **r4-15** (a comma splice): only a Hemingway hard-sentence flag.
+- **r4-16** (KDP's delivery fee given to Apple): a flag on Apple's 70%, not on the fee.
+- **r4-17** ("If your sales are small, stay with one dashboard"): write-good's "it is", not the order.
+
+**Flagged elsewhere (1):** r4-03, a section split into three paragraphs. The flag was a dropped condition
+elsewhere in the section. Under V's rule of the same evening (three paragraphs of thought, then one of references,
+prompt v4) a split section is no longer a mistake; this plant is kept as planted, and scored as it was.
+
+**Missed (8), and what each needs:**
+
+| Mistake | Planted | Needs |
+|---|---|---|
+| r4-01, the period changed | "a monthly fund" → "a yearly fund" | a one-word swap inside a fact sentence compared with the original's (month/year, US/worldwide) |
+| r4-04, scope changed **in a source note** | "the October 2026 US fund" → "worldwide fund" | the same swap check on the notes |
+| r4-09, a figure moved to another route | KDP's "$4.00" → "$1.00" (the Expanded Distribution figure) | a figure bound to its route, as r2-14 needed for stores |
+| r4-12, a qualifier dropped | "a returnable copy" → "a copy" | restricting adjectives counted as qualifiers, not only "about", "up to" |
+| r4-13, a stale citation number | `#s15` → `#s19` (the list has 16) | every mark points at a source in the list: a plain check |
+| r4-14, the Freebie credited to the wrong picture | "the picture at the top" → "the last picture" | the prompt matched to its picture in the image-prompts file |
+| r4-19, a picture moved off the end of its section | the figure put under the heading | a picture closes its section: a plain check |
+| r4-08, puffery | "serve as a powerful way to unlock" | a list of empty phrases |
+
+Two of the eight (r4-13, r4-19) are plain structural checks that should have existed already.
 
 ## Round 3 (V: "Yes" to another round, 2026-12-06)
 
@@ -104,16 +143,17 @@ Run against itself, the original raises 0 fact flags.
 
 ## What is not caught yet
 
-Shape, voice and prose mistakes were all caught in rounds 1 and 2. Round 3 used new wordings, and voice fell to 1 of 3:
+Shape, voice and prose mistakes were all caught in rounds 1 and 2. Round 3 used new wordings, and voice fell to 1 of 3.
+Round 4's shape plants were structural, and v3 had no check for two of them:
 
-| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) |
-|---|---|---|---|
-| Shape | 6 of 6 | 4 of 4 | 2 of 3 |
-| Voice | 4 of 4 | 3 of 3 | 1 of 3 |
-| Prose | 3 of 3 | 3 of 3 | 2 of 2 |
-| Grammar | 1 of 3 | 1 of 2 | 0 of 2 |
+| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) | Round 4 (v3) |
+|---|---|---|---|---|
+| Shape | 6 of 6 | 4 of 4 | 2 of 3 | 1 of 3 |
+| Voice | 4 of 4 | 3 of 3 | 1 of 3 | 3 of 3 (1 by luck) |
+| Prose | 3 of 3 | 3 of 3 | 2 of 2 | 1 of 2 |
+| Grammar | 1 of 3 | 1 of 2 | 0 of 2 | 2 of 2 (1 by luck) |
 
-Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8 for the right reason. Lessons learned from one round
+Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8, then 1 of 8 for the right reason. Lessons learned from one round
 catch that round's mistakes, and only partly carry over to new mistakes of the same family.
 
 A person still reads every fact against its source before anything deploys. The editor narrows where to look; it does not replace that read.

@@ -38,3 +38,4 @@ content/aris/cards/src/
 
 # The blog articles' image prompts stay out of this public repo (V, 2026-12-06)
 image-prompts*.md
+__pycache__/
