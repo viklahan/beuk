@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: "10 typography rules worth breaking" gets its missing rule
+
+- **Its Checklist now sits under a rule, like every other section on the blog.** The page broke before every
+  heading but its last; the Beuk editor's new check for the rule between sections found it, the only one across
+  the 26 articles. The break is the page's own, added by a correction so a re-import keeps it. No words changed.
+
 ## 2026-12-06 — Blog: "Is it too late to start self-publishing after 45?" rewritten as a blog
 
 - **The article now argues instead of reporting.** V read it live: it was mostly "what research said, what this person said, what that person said", and a blog gives "thoughts, judgment and analysis". Each of its four sections is now three paragraphs of the article's own thinking (what the late starters' years gave them; starting late is not blooming late; the door with no gatekeeper; why an older writer is a target), then one paragraph that holds the references.

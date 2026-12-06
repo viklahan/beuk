@@ -784,6 +784,11 @@
       "from": "My advice: fix widows and orphans in",
       "to": "Fix widows and orphans in",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "<h2>Checklist</h2>",
+      "to": "<div class=\"section-break\"><span class=\"rule-line\"></span><img src=\"beuk-mark.png\" alt=\"\" class=\"break-mark\"><span class=\"rule-line\"></span></div>\n<h2>Checklist</h2>",
+      "why": "Layout, not words: the page has no section break before its Checklist, while it breaks before every other heading, and across the blog’s 26 articles every other heading after the first follows a rule (found by the Beuk editor v5's shape.rule check, 2026-12-06). The break is the page's own, copied from its other four."
     }
   ],
   "inside-a-beautiful-poetry-epub": [
