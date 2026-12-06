@@ -5,6 +5,16 @@
       "from": "a $4.99 ebook earns about $3.40.",
       "to": "a $4.99 ebook earns about $3.45.",
       "why": "KDP's formula, 70% x (list price - delivery costs) = 0.70 x ($4.99 - $0.06), gives $3.45. V asked for the fix, 2026-12-03 (commit ca883d2f)."
+    },
+    {
+      "from": "overlap, and in my view a strong reviser can sometimes skip",
+      "to": "overlap, and a strong reviser can sometimes skip",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "to pay for itself, and in my view the first book of a planned series",
+      "to": "to pay for itself, and the first book of a planned series",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
     }
   ],
   "epub-happy-hour": [
@@ -22,6 +32,16 @@
       "from": "<span class=\"st\">EPUBCheck releases</span>. W3C (EPUBCheck project). <a href=\"https://www.w3.org/publishing/epubcheck/releases/\" target=\"_blank\" rel=\"noopener\">https://www.w3.org/publishing/epubcheck/releases/</a>. <span class=\"sup\">Supports: Latest production release is 5.3.0, dated 1 September 2025, made",
       "to": "<span class=\"st\">EPUBCheck v5.4.0</span>. W3C (EPUBCheck project, on GitHub). <a href=\"https://github.com/w3c/epubcheck/releases/tag/v5.4.0\" target=\"_blank\" rel=\"noopener\">https://github.com/w3c/epubcheck/releases/tag/v5.4.0</a>. <span class=\"sup\">Supports: The latest production-ready release is 5.4.0, published 15 September 2026, made",
       "why": "Source 2 cites the release itself: the v5.4.0 release on GitHub, its note to match."
+    },
+    {
+      "from": "so my advice is to treat Friday 26 February",
+      "to": "so I would advise you to treat Friday 26 February",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is simpler than the law.",
+      "to": "What I would suggest is simpler than the law.",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "ebook-mistakes-writers-make": [
@@ -59,6 +79,26 @@
       "from": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>",
       "to": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>\n            <li id=\"source-18\"><a class=\"src-title\" href=\"https://kdp.amazon.com/en_US/help/topic/G200634390\">What file formats are supported for eBook manuscripts?</a> <span class=\"pub\">Amazon KDP Help, kdp.amazon.com</span><br />The suggested formats, and Adobe PDF among the additional accepted formats. <a class=\"back\" href=\"#cite-18-1\" aria-label=\"Back to citation 18\">↩</a></li>",
       "why": "Source 18, for mistake 11's new first sentence."
+    },
+    {
+      "from": "My advice: build once, at the larges",
+      "to": "I would advise you to build once, at the larges",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to search the finished file ",
+      "to": "I would suggest you search the finished file ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: check the title is readab",
+      "to": "Check the title is readab",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: run the newest EPUBCheck ",
+      "to": "Run the newest EPUBCheck ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "reader-friendly-margins-line-lengths": [
@@ -136,6 +176,106 @@
       "from": "IngramSpark counts running heads and page numbers inside the margin.",
       "to": "IngramSpark counts page numbers and other non-bleeding text inside the margin.",
       "why": "Claim 40, DRIFT. Source 2 (read directly 5 Dec 2026): 'This includes page numbers and non-bleeding text and art.' Running heads are not named."
+    },
+    {
+      "from": " Where a tip in this article is my advice rather than a store rule or a research finding, I say so in those words.",
+      "to": "",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is that the wider the measure",
+      "to": "The wider the measure",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "<li>My advice, in short: run through these checks before you upload.</li>",
+      "to": "<li>I would suggest running through these checks before you upload.</li>",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to aim for 45 to 75 characte",
+      "to": "Aim for 45 to 75 characte",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to give a long line more air",
+      "to": "Give a long line more air",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to treat the printer&rsquo;s",
+      "to": "Treat the printer&rsquo;s",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is also to widen the inside margin ",
+      "to": "It also pays to widen the inside margin ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to keep a novel reflowable a",
+      "to": "Keep a novel reflowable a",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is also to check the book at the la",
+      "to": "It also pays to check the book at the la",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to print one spread, then co",
+      "to": "Print one spread, then co",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to treat a count above 80 as",
+      "to": "Treat a count above 80 as",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to check the leading and the",
+      "to": "Check the leading and the",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is also to open the book flat and r",
+      "to": "It also pays to open the book flat and r",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to set the document page size to the trim size b",
+      "to": "Set the document page size to the trim size b",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is also to print one spread at actu",
+      "to": "It also pays to print one spread at actu",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to count the characters on t",
+      "to": "Count the characters on t",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to set leading at 120 to 145",
+      "to": "Set leading at 120 to 145",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to set the inside margin fro",
+      "to": "Set the inside margin fro",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to keep a novel reflowable, ",
+      "to": "Keep a novel reflowable, ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice is to set the document page siz",
+      "to": "Set the document page siz",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "microtypography-small-details-transform-reading": [
@@ -223,6 +363,61 @@
       "from": "<figcaption>One window lit at the very top.</figcaption>",
       "to": "<figcaption>The line left at the bottom is an orphan. The line carried to the top is a widow.</figcaption>",
       "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The line left at the bottom is an orphan. The line carried to the top is a widow.”"
+    },
+    {
+      "from": ", and where a tip is my advice rather than a store rule, I say so plainly.",
+      "to": ".",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "The last two are my advice.",
+      "to": "The last two are what I would suggest.",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: aim for the first number,",
+      "to": "Aim for the first number,",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: set the body margins to z",
+      "to": "Set the body margins to z",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: leave the leading of body",
+      "to": "I would advise you to leave the leading of body",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: declare the language in t",
+      "to": "Declare the language in t",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: test the result on the de",
+      "to": "Test the result on the de",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: embed a face only where t",
+      "to": "Embed a face only where t",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: raise both to 3 for a pri",
+      "to": "I would suggest you raise both to 3 for a pri",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: use it on headings and on",
+      "to": "Use it on headings and on",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: if you use a drop cap, ch",
+      "to": "If you use a drop cap, ch",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "passive-income-digital-publishing": [
@@ -255,6 +450,86 @@
       "from": ">2023 Author Income Survey Report</a>",
       "to": ">U.S. Published Book Author 5-Year Income Study (2023)</a>",
       "why": "Source 18's title as the PDF gives it on its first page."
+    },
+    {
+      "from": "Where this article gives my judgement rather than a store rule, it says so, starting with the words \"My advice\". Everything else is a rule or figure from the source named beside it, as of December 2026.",
+      "to": "Rules and figures are as of December 2026.",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: price inside the 70% band",
+      "to": "Price inside the 70% band",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep the ebook at least 20% below the paperback list price, s",
+      "to": "I would advise you to keep the ebook at least 20% below the paperback list price, s",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: put the renewal date in y",
+      "to": "Put the renewal date in y",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: use KDP for copies sold o",
+      "to": "Use KDP for copies sold o",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: publish to Amazon direct ",
+      "to": "I would suggest you publish to Amazon direct ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: buy the block of ten if y",
+      "to": "Buy the block of ten if y",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: one book rarely pays a wa",
+      "to": "First, the data suggests to me that one book rarely pays a wa",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: the income is lumpy by ge",
+      "to": "Second, the income looks lumpy by ge",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: judge the income across a",
+      "to": "Judge the income across a",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: price the ebook inside th",
+      "to": "Price the ebook inside th",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep the ebook at least 2",
+      "to": "Keep the ebook at least 2",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: put the Select renewal da",
+      "to": "Put the Select renewal da",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: route Amazon direct throu",
+      "to": "Route Amazon direct throu",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: buy ISBNs in a block of t",
+      "to": "Buy ISBNs in a block of t",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: read your payment reports",
+      "to": "Read your payment reports",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "10-typography-rules-worth-breaking": [
@@ -422,6 +697,86 @@
       "from": "<figcaption>Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge</figcaption>",
       "to": "<figcaption>The requirement is a ratio, not a colour.</figcaption>",
       "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The requirement is a ratio, not a colour.”"
+    },
+    {
+      "from": "Where a line below is my own advice rather than a documented rule, it is marked My advice. ",
+      "to": "",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: count the characters on o",
+      "to": "Count the characters on o",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: start at 130 percent, the",
+      "to": "Start at 130 percent, the",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: in a reflowable ebook, se",
+      "to": "In a reflowable ebook, se",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: short centred blocks brea",
+      "to": "Short centred blocks can brea",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: centre nothing longer tha",
+      "to": "I would advise you to centre nothing longer tha",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: choose the face by its qu",
+      "to": "Choose the face by its qu",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: three faces can work when",
+      "to": "Three faces can work when",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: write down one job per fa",
+      "to": "Write down one job per fa",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: short runs work when they",
+      "to": "Short runs can work when they",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep capitals to headings",
+      "to": "Keep capitals to headings",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep underlines out of pr",
+      "to": "Keep underlines out of pr",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: a dark grey body can soft",
+      "to": "A dark grey body can soft",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: pick the grey you like, t",
+      "to": "Pick the grey you like, t",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: do not chase widows with ",
+      "to": "Do not chase widows with ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: fix widows and orphans in",
+      "to": "Fix widows and orphans in",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "inside-a-beautiful-poetry-epub": [
@@ -579,6 +934,91 @@
       "from": "<figcaption class=\"caption\">A fox in clay.</figcaption>",
       "to": "<figcaption class=\"caption\">The reader owns the type size. Your job is the spacing between stanzas, not the size of the letters.</figcaption>",
       "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The reader owns the type size. Your job is the spacing between stanzas, not the size of the letters.”"
+    },
+    {
+      "from": " Advice in this piece is marked with the words My advice.",
+      "to": "",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: choose reflowable for a n",
+      "to": "Choose reflowable for a n",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: copy it rather than inven",
+      "to": "Copy it rather than inven",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: do not build layout out o",
+      "to": "Do not build layout out o",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: if you can see the shape ",
+      "to": "If you can see the shape ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: leave the line height at ",
+      "to": "Leave the line height at ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: a larger gap looks like a",
+      "to": "A larger gap looks like a",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: set the stanza gap once, ",
+      "to": "Set the stanza gap once, ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: for poems, choose left al",
+      "to": "For poems, choose left al",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: do not justify poetry. A ",
+      "to": "Do not justify poetry. A ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: turn hyphenation off for ",
+      "to": "Turn hyphenation off for ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: choose a reflowable file ",
+      "to": "Choose a reflowable file ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: run EPUBCheck on the fini",
+      "to": "Run EPUBCheck on the fini",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: before you upload</h2>\n<u",
+      "to": "Before you upload</h2>\n<u",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: list every poem in the na",
+      "to": "List every poem in the na",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "The second thing is stranger, and in my view it is the detail",
+      "to": "The second thing is stranger, and it is probably the detail",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "In my view, the mistakes people make here are all versions of the same error,",
+      "to": "Most of the mistakes people make here are versions of the same error,",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
     }
   ],
   "publishing-short-form-digital-books": [
@@ -671,6 +1111,71 @@
       "from": "<span class=\"pub\">The Hugo Awards</span>",
       "to": "<span class=\"pub\">The Hugo Award</span>",
       "why": "Source list, publisher not as the page gives it. Source 16's site title and og:site_name: \"The Hugo Award\"; <title>: \"Hugo Award Categories | The Hugo Award\". Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": " Where a point is my own advice rather than a documented rule, I say so, with the words My advice or In my experience.",
+      "to": "",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: judge the length by the p",
+      "to": "Judge the length by the p",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: treat completion as the p",
+      "to": "Treat completion as the p",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: enrol in Select for one 9",
+      "to": "Enrol in Select for one 9",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: give a short book the sam",
+      "to": "Give a short book the sam",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: skip the ISBN for a Kindl",
+      "to": "Skip the ISBN for a Kindl",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep to the standard it s",
+      "to": "Keep to the standard it s",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep the file lean. Every",
+      "to": "Keep the file lean. Every",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: put the word count in the",
+      "to": "Put the word count in the",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: run through this list bef",
+      "to": "Run through this list bef",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "In my experience, most authors never meet this case,",
+      "to": "Many authors never meet this case,",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "<p>In my experience, the first mistake is padding.",
+      "to": "<p>The first mistake is padding.",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "In my experience, readers will pay for a second part",
+      "to": "Readers tend to pay for a second part",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
     }
   ],
   "the-most-overused-book-fonts": [
@@ -833,6 +1338,111 @@
       "from": "<figcaption>Five towers, all built from the same pattern.</figcaption>",
       "to": "<figcaption>Some fonts are not defaults. They are costumes, and the costume is the whole point.</figcaption>",
       "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Some fonts are not defaults. They are costumes, and the costume is the whole point.”"
+    },
+    {
+      "from": " Where a tip is my advice rather than a documented rule, I say so, with the words &ldquo;My advice&rdquo; or &ldquo;In my experience&rdquo;.",
+      "to": "",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: if you love it, use it in",
+      "to": "If you love it, use it in",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep Helvetica and Arial ",
+      "to": "Keep Helvetica and Arial ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: measure before you commit",
+      "to": "Measure before you commit",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: if you want the typewrite",
+      "to": "If you want the typewrite",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: if your book needs a hand",
+      "to": "If your book needs a hand",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: one family can do a whole",
+      "to": "One family can do a whole",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: choose the body face for ",
+      "to": "Choose the body face for ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: check the licence. A desk",
+      "to": "Check the licence. A desk",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: in a reflowable ebook, em",
+      "to": "In a reflowable ebook, em",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "That is how, in my experience, most books get their typeface",
+      "to": "That is how a lot of books get their typeface",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "This article names the faces that, in my experience, turn up most often, shows",
+      "to": "This article names the usual suspects, shows",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "with every computer, and, in my experience, most writers never change the default.",
+      "to": "with every computer, and many writers never change the default.",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "Books work the same way, only slower, in my experience: a font",
+      "to": "Books tend to work the same way, only slower: a font",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "By that route, in my experience, a face drawn for a London broadsheet became the look of",
+      "to": "By that route, a face drawn for a London broadsheet became, for many readers, the look of",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "That history can work against a novel: in my experience, readers have met",
+      "to": "That history can work against a novel: many readers have met",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "<p>In my experience, most readers cannot tell them apart,",
+      "to": "<p>Most readers probably cannot tell them apart,",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "and generous in width, so in my experience a book set in Georgia runs long.",
+      "to": "and generous in width, so a book set in Georgia runs long.",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "where the costume fits: In my experience, Comic Sans suits",
+      "to": "where the costume fits: Comic Sans suits",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "<p>In my experience, EB Garamond is the free serif",
+      "to": "<p>According to me, EB Garamond is the free serif",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "In my experience it is the face most likely to make",
+      "to": "It may be the face most likely to make",
+      "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
     }
   ],
   "what-ai-means-for-independent-authors": [
@@ -965,6 +1575,21 @@
       "from": "<figcaption>Check the work before it goes out.</figcaption>",
       "to": "<figcaption>Every factual claim a tool hands you needs checking against a source you opened yourself.</figcaption>",
       "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “Every factual claim a tool hands you needs checking against a source you opened yourself.”"
+    },
+    {
+      "from": "My advice: keep the drafts that show",
+      "to": "Keep the drafts that show",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: readers do not need a lec",
+      "to": "It looks like readers do not need a lec",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: run through this list bef",
+      "to": "I would advise you to run through this list bef",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ],
   "what-books-can-learn-from-game-design": [
@@ -1142,6 +1767,132 @@
       "from": "<figcaption>A valley in stained glass: river, pines and one small cabin.</figcaption>",
       "to": "<figcaption>The world feels bigger when it arrives in pieces, through an object or a remark in passing.</figcaption>",
       "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The world feels bigger when it arrives in pieces, through an object or a remark in passing.”"
+    },
+    {
+      "from": "The first five items are my advice, applying what the games above do to your book. The last is my advice too.",
+      "to": "Each item applies what the games above do to your book.",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: your first chapter is Wor",
+      "to": "Think of your first chapter as Wor",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: write the opening so a re",
+      "to": "Write the opening so a re",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: put the help where the re",
+      "to": "Put the help where the re",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: size chapters so a reader",
+      "to": "I would advise you to size chapters so a reader",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: rebuild the lesson.</p>\n ",
+      "to": "Rebuild the lesson.</p>\n ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: beta readers are your pla",
+      "to": "Beta readers are your pla",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: when a beta reader stalls",
+      "to": "When a beta reader stalls",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: cut the opening lore dump",
+      "to": "Cut the opening lore dump",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: know what the ending prom",
+      "to": "Know what the ending prom",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: write the ending&rsquo;s ",
+      "to": "I would suggest you write the ending&rsquo;s ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "free-fonts-ebooks": [
+    {
+      "from": "column is my advice, drawn from",
+      "to": "column is what I would suggest, drawn from",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "So what follows is my advice, not a ruling:",
+      "to": "So what follows is what I would advise, not a ruling:",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "selling-direct-vs-amazon": [
+    {
+      "from": "My advice: if most readers find you ",
+      "to": "I would suggest this: if most readers find you ",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "manga-comics-digital-layout": [
+    {
+      "from": "My advice, not a store rule: count pages before every export",
+      "to": "No store rule covers this, but I would suggest you count pages before every export",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: keep one master at the la",
+      "to": "I would advise you to keep one master at the la",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "open-source-publishing-tools": [
+    {
+      "from": "EDRLab does not sell it as a testing tool; that is my advice.",
+      "to": "EDRLab does not sell it as a testing tool; I would suggest it as one.",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "epub-pdf-mobi": [
+    {
+      "from": "The sensible split, and this is my advice rather than any store's rule, is EPUB",
+      "to": "The sensible split is EPUB",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "word-copy-paste": [
+    {
+      "from": "The order is my advice.",
+      "to": "The order is what I would suggest.",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "arc-team": [
+    {
+      "from": "That's my advice, not a rule, and it keeps",
+      "to": "That's what I would advise, not a rule, and it keeps",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "My advice: ask, never require, and a",
+      "to": "I would advise you to ask, never require, and a",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    }
+  ],
+  "best-llm-skills-writing": [
+    {
+      "from": "The practical point, and this is my advice rather than anyone's documentation, is that whole-book jobs",
+      "to": "Well, the data suggests to me that whole-book jobs",
+      "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
     }
   ]
 }

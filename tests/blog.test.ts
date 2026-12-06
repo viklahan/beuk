@@ -112,7 +112,7 @@ test('blog content: the twenty-six articles, newest first, whole', () => {
   assert.equal((mistakes.body.match(/^<hr \/>$/gm) ?? []).length, 6, 'six ornaments, six breaks');
   assert.match(mistakes.body, /<div class="tablewrap">\n<table>\n<caption>Cover sizes, as of December 2026<\/caption>/);
   assert.match(mistakes.body, /<aside class="pull">\n<p>Typos are among the most common quality issues customers report\.<\/p>\n<cite>Amazon KDP, Guide to Kindle Content Quality<sup><a href="#s9">\[9\]<\/a><\/sup><\/cite>\n<\/aside>/);
-  assert.match(mistakes.body, /<ul class="check">\n<li>My advice: check the title is readable/);
+  assert.match(mistakes.body, /<ul class="check">\n<li>Check the title is readable/);
   assert.ok(!/class="(?:num|opening|divider|cite|back|table-wrap|checklist|art[ "])/.test(mistakes.body), "the page's own classes stayed behind");
 });
 
@@ -410,11 +410,11 @@ test('blog: pictures inside an article stand after the first paragraph of the se
     'publishing-short-form-digital-books', 'the-most-overused-book-fonts', 'what-ai-means-for-independent-authors',
     'what-books-can-learn-from-game-design']);
   const PAGE_BEFORE: Record<string, string> = {
-    'publishing-short-form-digital-books pic-1.jpg': '<p>My advice: judge the length',
-    'publishing-short-form-digital-books pic-2.jpg': '<p>My advice: treat completion',
+    'publishing-short-form-digital-books pic-1.jpg': '<p>Judge the length',
+    'publishing-short-form-digital-books pic-2.jpg': '<p>Treat completion',
     'publishing-short-form-digital-books pic-3.jpg': '<p>The other stores do',
-    'publishing-short-form-digital-books pic-4.jpg': '<p>My advice: enrol in',
-    'publishing-short-form-digital-books pic-5.jpg': '<p>My advice: keep the',
+    'publishing-short-form-digital-books pic-4.jpg': '<p>Enrol in',
+    'publishing-short-form-digital-books pic-5.jpg': '<p>Keep the',
   };
   // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). (A label over
   // a list, p.label, is not a paragraph: a picture never stands between a label and its list. No pictured
@@ -731,7 +731,8 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
   const slugs = Object.keys(corrections).filter((k) => !k.startsWith('_'));
   const blog = loadBlogContent('en');
   assert.deepEqual(slugs.filter((s) => !blog.bySlug.has(s)), []);
-  assert.equal(slugs.length, 12);
+  // 12 until 2026-12-06; 20 since the "My advice" labels came out of every article that had them.
+  assert.equal(slugs.length, 20);
 });
 
 test('blog: an article that changed its address sends its old one, and its pictures\', to the new (V, 2026-12-06)', async () => {

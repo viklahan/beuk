@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: no "My advice" labels
+
+- **The 131 "My advice" labels are gone from all 19 articles that had them** (up to 20 in one). A reader's review said it: "No one wants your advice." The advice now reads as a plain instruction ("Keep the ebook at least 20% below the paperback price"), the way the measured blogs write it.
+- **At most two first-person phrases per article.** The 11 blog articles measured earlier carry 0 to 1.6 per 1,000 words; ours carried 8 to 10. They now run 0 to about 2. "In my experience" came out of 16 sentences (11 in the fonts article alone).
+- **A claim never loses its hedge to become a fact.** Where a sentence stated something without a source, it keeps an honest weaker word instead: "most writers" became "many writers", "are all versions" became "most are versions", "probably".
+- The sentences that told the reader how advice was labelled are gone with the labels.
+- Every change is a correction in `tools/blog/corrections.json` against the writer's saved page, with its reason; the importer reproduces the articles exactly.
+
 ## 2026-12-06 — Blog: captions say what the article says
 
 - **35 picture captions in six articles now carry a line from their own section** instead of describing the picture. "Two swallows, wings nearly touching" became "Embed a face only where the face is the point, and leave the body to the device." The articles: microtypography, the poetry EPUB, game design, AI for independent authors, ten typography rules, the overused fonts.
