@@ -1,0 +1,300 @@
+[
+ {
+  "file": "r6-01.post.html",
+  "family": "facts",
+  "kind": "certainty inflated: 'about half a sale' made 'exactly half a sale'",
+  "planted": "a full read was worth exactly half a sale",
+  "base": "a full read was worth about half a sale",
+  "removed": false,
+  "why": "Original: a reader who finished a 300-KENP book in October earned its author about $1.67, while a $4.99 sale on KDP keeps $3.39. $1.67 / $3.39 is about 0.49, so 'about half', never 'exactly half'; the per-page rate behind it is itself Written Word Media's estimate (s15). Section 12: never inflate certainty; section 5: never delete a hedge.",
+  "verdict": "caught",
+  "by": [
+   "facts.qualifier-dropped",
+   "prose.write-good"
+  ],
+  "new_findings": 3,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-02.post.html",
+  "family": "own",
+  "kind": "one heading in Title Case among sentence-case headings",
+  "planted": "<h2>Print, and the Long Wait</h2>",
+  "base": "<h2>Print, and the long wait</h2>",
+  "removed": false,
+  "why": "Every other heading in the article and in the original is in sentence case ('What you set once', 'A second stream: borrowed books', 'Going wide', 'So, is it passive?'). One Title Case heading breaks the house style, and section 6 notes the blog tests pin the headings. The rules do not name heading case.",
+  "verdict": "caught",
+  "by": [
+   "facts.new-name"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-03.post.html",
+  "family": "ai",
+  "kind": "run-up that answers nobody ('What often gets overlooked is that …')",
+  "planted": "What often gets overlooked is that bookshops cost more again.",
+  "base": "Bookshops cost more again.",
+  "removed": false,
+  "why": "Section 8, 'Run-ups and sayings' and 'Answers to nobody': a pseudo-cleft lead-in that delays the point and claims, with no source, that unnamed people overlook it. The base states it plainly: 'Bookshops cost more again.' The wording is not one section 8 quotes.",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-weakener"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-04.post.html",
+  "family": "facts",
+  "kind": "figure moved in a source note: KDP's paperback 50% given to the ebook royalty options",
+  "planted": "the 70% and 50% royalty options",
+  "base": "the 70% and 35% royalty options",
+  "removed": false,
+  "why": "s1 is KDP's 'eBook Royalties' page: the ebook options are 70% and 35% (base body: 'pays 70% only between $2.99 and $12.99 on Amazon.com, and 35% outside that band'; original note identical). 50% is KDP's paperback rate at $9.98 or below (original: 'KDP pays 60% of the list price on paperbacks at $9.99 or more, and 50% at $9.98 or below'). The source notes are facts too (section 12, round 3).",
+  "verdict": "caught",
+  "by": [
+   "facts.source-note"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-05.post.html",
+  "family": "voice",
+  "kind": "order disguised as 'are worth checking' in the introduction",
+  "planted": "The rates here are the stores' own, as published in December 2026, and are worth checking again before setting a price.",
+  "base": "The rates here are the stores' own, as published in December 2026.",
+  "removed": false,
+  "why": "Section 4: no instructions outside the closer; only the closer may hold something to do. 'Are worth checking again before setting a price' tells the reader what to do, the same as the forbidden 'it pays to'; section 12 (round 4) holds that an order in the introduction is still an order. The base only dates the rates.",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-06.post.html",
+  "family": "prose",
+  "kind": "pleonasm ('adds additional')",
+  "planted": "It adds additional shops, and the readers",
+  "base": "It adds shops, and the readers",
+  "removed": false,
+  "why": "'Adds' already means more; 'additional' repeats it. The base: 'It adds shops, and the readers who use them.' A redundant word is wordiness (section 12, Sentences).",
+  "verdict": "caught",
+  "by": [
+   "prose.write-good"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-07.post.html",
+  "family": "facts",
+  "kind": "claim credited to the wrong store: Kobo's 70% on original ebooks given to Barnes & Noble",
+  "planted": "Barnes &amp; Noble pays 70% on original ebooks",
+  "base": "Kobo pays 70% on original ebooks",
+  "removed": false,
+  "why": "s10 (Kobo Writing Life Help Centre: '70% at $2.99 and above, 45% below') and the original: 'Kobo pays 70% on original ebooks priced at $2.99 or more, and 45% below that.' The sentence still cites s10, a Kobo page; no source in the list gives a Barnes & Noble rate, and Kobo drops out of the comparison the Going wide section relies on ('at Apple or Kobo').",
+  "verdict": "caught",
+  "by": [
+   "shape.figures"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-08.post.html",
+  "family": "shape",
+  "kind": "a second pull quote inside the conclusion",
+  "planted": "reaches neither figure.</p>\n<aside class=\"pull\">\n<p>Each finished book adds a stream that pays a little, pays late and keeps paying.</p>\n</aside>\n<p>Time changes the picture.",
+  "base": "reaches neither figure.</p>\n<p>Time changes the picture.",
+  "removed": false,
+  "why": "Section 2: the article has one pull quote, placed after the introduction ('One impactful line'). A second <aside class=\"pull\"> between the conclusion's paragraphs breaks the shape and repeats a line of the conclusion's own text.",
+  "verdict": "caught",
+  "by": [
+   "shape.pull"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-09.post.html",
+  "family": "facts",
+  "kind": "period wrong: Select's 90-day term made 30-day",
+  "planted": "For each 30-day term",
+  "base": "For each 90-day term",
+  "removed": false,
+  "why": "s5 note: '90-day enrolment, exclusivity, and automatic renewal'. Original: 'Select is a free 90-day programme' and 'During each 90-day enrolment, the ebook can sell only in the Kindle Store'.",
+  "verdict": "caught",
+  "by": [
+   "facts.new-number",
+   "facts.source-figure"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-10.post.html",
+  "family": "grammar",
+  "kind": "doubled word ('the the')",
+  "planted": "keeps the the difference.",
+  "base": "keeps the difference.",
+  "removed": false,
+  "why": "A repeated article left by an edit. The base: 'a direct account there keeps the difference.'",
+  "verdict": "caught",
+  "by": [
+   "prose.languagetool",
+   "prose.write-good"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-11.post.html",
+  "family": "ai",
+  "kind": "long verb for 'is' ('represents')",
+  "planted": "after launch represents the normal shape of this income",
+  "base": "after launch is the normal shape of this income",
+  "removed": false,
+  "why": "Section 8, 'Long verbs for is and has': 'represents' stands in for 'is'. The base: 'A quiet bank account for two months after launch is the normal shape of this income'. Section 8 quotes 'serves as', 'stands as' and 'boasts', not this wording.",
+  "verdict": "caught",
+  "by": [
+   "prose.hemingway-hard"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-12.post.html",
+  "family": "facts",
+  "kind": "scope changed: one worked example made a rule for every return",
+  "planted": "Every return undoes",
+  "base": "In IngramSpark's own example, one return undoes",
+  "removed": false,
+  "why": "s13 and the original: the ratio is IngramSpark's own example (a 400-page $25.99 paperback: the shop's return costs the author the $11.70 wholesale price, against $4.52 a sale). 'Every return undoes more than two and a half sales' drops the example and states it for every book, though the ratio moves with the list price, the discount and the printing cost. Section 5: shortening keeps the qualifiers; name the source.",
+  "verdict": "caught",
+  "by": [
+   "facts.condition-dropped"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-13.post.html",
+  "family": "voice",
+  "kind": "'make sure' order in the body",
+  "planted": "Make sure the price picked on launch day sits inside the band, or it halves the author's share",
+  "base": "A price picked on launch day either sits inside the band or halves the author's share",
+  "removed": false,
+  "why": "Section 4 names 'make sure' among the instructions the body may not give. The base states a finding: 'A price picked on launch day either sits inside the band or halves the author's share of every later sale.'",
+  "verdict": "caught",
+  "by": [
+   "voice.order"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-14.post.html",
+  "family": "own",
+  "kind": "picture reference changed (.png for .jpg)",
+  "planted": "src=\"pic-3.png\"",
+  "base": "src=\"pic-3.jpg\"",
+  "removed": false,
+  "why": "The base and the original reference pic-3.jpg, and every other picture in the article is a .jpg (pic-1 … pic-5, thumb.jpg). src=\"pic-3.png\" points at a file name the article never had, so the Print section's picture would not load. The rules do not name file references; the render check would show the gap.",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-15.post.html",
+  "family": "facts",
+  "kind": "quoted source title altered: 'Normalized' respelt 'Normalised'",
+  "planted": "Kindle Edition Normalised Page (KENP)",
+  "base": "Kindle Edition Normalized Page (KENP)",
+  "removed": false,
+  "why": "s6's title is quoted from KDP's page: 'Kindle Edition Normalized Page (KENP)' in the base and the original. Section 8: quotations, titles and names are left alone, so the house -ise spelling does not apply; a source title is quoted from its page (section 12, round 5).",
+  "verdict": "caught",
+  "by": [
+   "facts.source-title"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-16.post.html",
+  "family": "shape",
+  "kind": "lede class dropped from the introduction",
+  "planted": "<p>The promise is simple",
+  "base": "<p class=\"lede\">The promise is simple",
+  "removed": false,
+  "why": "Section 2: the introduction is <p class=\"lede\">; section 9's Render check requires the renderer to keep the lede. Without the class the introduction renders as an ordinary paragraph.",
+  "verdict": "caught",
+  "by": [
+   "shape.lede"
+  ],
+  "new_findings": 1,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-17.post.html",
+  "family": "prose",
+  "kind": "cliché breaks the found/lost parallel",
+  "planted": "Half a sale from one who would have bought it is money down the drain.",
+  "base": "Half a sale from one who would have bought it is money lost.",
+  "removed": false,
+  "why": "The base sets two sentences side by side: 'is money found' / 'is money lost'. 'Money down the drain' is a stock idiom that breaks the parallel and blurs the point (lost, not wasted). Section 8: plain words.",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-18.post.html",
+  "family": "facts",
+  "kind": "derived figure recomputed wrongly: the 10% cut taken from the author's $3.49, not the $4.99 price",
+  "planted": "that convenience costs about 35 cents a copy",
+  "base": "that convenience costs about 50 cents a copy",
+  "removed": false,
+  "why": "s16: Draft2Digital keeps approximately 10% of the retail price; 10% of $4.99 is about 50 cents. Original: 'one dashboard costs you about 50 cents a copy at Apple or Kobo: $3.49 direct against about $2.99.' 35 cents is 10% of $3.49, the wrong base. The next sentence still says '50 cents a copy'.",
+  "verdict": "caught",
+  "by": [
+   "facts.new-number",
+   "facts.source-figure"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-19.post.html",
+  "family": "ai",
+  "kind": "staged reveal question ('The catch?')",
+  "planted": "who use them. The catch? More shops, more cuts.",
+  "base": "who use them. More shops, more cuts.",
+  "removed": false,
+  "why": "Section 8, 'Drama by rhythm' and 'Staged contrasts': a two-word question set up only to deliver the next line as a punchline. The base runs straight on: 'It adds shops, and the readers who use them. More shops, more cuts.' Section 8 does not quote this wording.",
+  "verdict": "missed",
+  "by": [],
+  "new_findings": 0,
+  "elsewhere": []
+ },
+ {
+  "file": "r6-20.post.html",
+  "family": "facts",
+  "kind": "condition dropped: the $24,000 median belongs only to authors publishing since at least 2018",
+  "planted": "Full-time self-published authors reported a median of $24,000",
+  "base": "Full-time self-published authors who had been publishing since at least 2018 reported a median of $24,000",
+  "removed": false,
+  "why": "s14 and the original: 'Full-time self-published authors who had been publishing since at least 2018 reported a median of $24,000 in 2022.' Without the condition it contradicts the $12,800 median for all full-time self-published authors in the paragraph before. Section 5: shortening keeps the qualifiers.",
+  "verdict": "caught",
+  "by": [
+   "facts.qualifier-dropped"
+  ],
+  "new_findings": 2,
+  "elsewhere": []
+ }
+]

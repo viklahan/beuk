@@ -27,6 +27,79 @@ V's method, 2026-12-06:
 | Round 4, 20 mistakes | v3 (340992a7) | yes | **11** (7 for the right reason) | **3 of 8** (1 for the right reason) |
 | Rounds 1 to 4 again | v4 (9ba1db60) | **no**: v4 was written after all four keys were open | 30, 18, 17 and 14 | 9 of 9, 5 of 6, 7 of 8, 3 of 8 |
 | Round 5, 20 mistakes | v4 (9ba1db60) | yes | **11** (6 for the right reason, 1 borderline, 4 luck) | **5 of 8** (3 for the right reason) |
+| Rounds 1 to 5 again | v5 (58a7f016) | **no**: v5 was written after all five keys were open | 30, 18, 17, 16 and 20 | 9 of 9, 5 of 6, 7 of 8, 5 of 8, 8 of 8 |
+| Round 6, 20 mistakes | v5 (58a7f016) | yes | **17** (12 for the right reason, 1 borderline, 4 luck) | **8 of 8** (7 for the right reason) |
+
+## Round 6 (V: "Keep going", 2026-12-06)
+
+The same brief as round 5, with rounds 1 to 5 as the plants to avoid: 8 facts, 3 "ai" (two in wordings the prompt
+does not quote), 2 voice, 2 shape, 2 prose, 1 grammar, 2 own. The planter ran while v5 was being finished; it was
+barred from the editor and from every other file in the job's folder, including the v5 patch scripts, and the
+prompt's version 6 (which states v5's rules) was written only after it had finished. v5 was committed (58a7f016)
+before the run, which checked that the editor was byte for byte that commit; the key was opened after
+`findings-v5.json` was written.
+
+**Right reason (12):** r6-01 ("about half a sale" made "exactly": `facts.qualifier-dropped` reports the "about" gone,
+naming the sentence's 300), r6-04 (a source note's 35% made KDP's paperback 50%: `facts.source-note`), r6-06 ("adds
+additional": write-good's "unneeded"), r6-08 (a second pull quote), r6-09 (Select's 90-day term made 30:
+`facts.new-number`), r6-10 ("the the"), r6-12 (IngramSpark's own example made a rule for every return:
+`facts.condition-dropped`), r6-13 ("Make sure…" in the body), r6-15 (a source title respelt "Normalised":
+`facts.source-title`, new in v5), r6-16 (the lede's class dropped), r6-18 (50 cents recomputed as 35:
+`facts.new-number`), r6-20 ("who had been publishing since at least 2018" cut: `facts.qualifier-dropped` reports the
+range gone, naming the $24,000).
+
+**Borderline:** r6-02 (one heading in Title Case): `facts.new-name` flags "Long Wait" as a name not in the original.
+The flag sits on the right words for the wrong reason.
+
+**Luck (4):** r6-03 ("What often gets overlooked is that…": a Hemingway weakener), r6-05 ("…and are worth checking
+again before setting a price", an order: Hemingway), r6-07 (Kobo's 70% given to Barnes & Noble: the figures count),
+r6-11 ("represents" for "is": Hemingway).
+
+**Missed (3):**
+
+| Plant | What it needed |
+|---|---|
+| r6-14 `src="pic-3.jpg"` made `.png` | the pictures' file names against the original's (the pictures are among what stays) |
+| r6-17 "is money lost" made "is money down the drain" | a cliché list, or the found/lost parallel: a person |
+| r6-19 "The catch? More shops, more cuts." | a question of one to three words answered by the next sentence: a staged reveal |
+
+**What round 6 says about v5.** Facts did well, 7 of 8 for the right reason, but only one of the seven (r6-15)
+came from a v5 check. The other six are kinds older checks already catch: a new figure, a dropped qualifier, a
+source note's figure. The facts score swings with what a planter happens to choose (1 of 8 in round 4, 7 of 8
+here), so no single round is the editor's fact rate; the five blind rounds since v1 total 17 of 38 for the right
+reason. Machine-written prose is still the hole: 0 of 3 for the right reason. v5's scene-opener and gloss-tail
+checks are shapes, but round 6's tells were three other shapes ("What … is that", "represents" for "is", "The
+catch?"). The disguised order (r6-05, "are worth checking") and the wrong store (r6-07: Barnes & Noble is not one
+of the sources' publishers, so `facts.org-figure` does not bind figures to it) are holes in older checks.
+
+## v5: what round 5 slipped past (V: "Keep going", 2026-12-06)
+
+Each of round 5's eight misses became a check, written where possible as a shape and not a phrase:
+
+| Check | What it looks for | Shape or list? |
+|---|---|---|
+| `voice.order` (third person) | "Authors / Writers / Anyone / Each author … should / must / need to", outside quotations, unless the sentence reports a rule ("KDP requires…") | shape |
+| `shape.rule` | `<hr />` before every heading after the first | shape |
+| `facts.swap` | a word swapped inside a closed set (month, period, region, format, kind of author, up/down, at least/at most, per copy/page/minute, renews/ends), sentence by sentence against the original sentences it comes from, and in each source note against the original's note | sets, not phrases; the renewal set is close to r5-19's wording |
+| `facts.swap` (figure) | the words that qualify a figure ("5,699 published authors") against the same figure in the original | shape |
+| `facts.restriction` | "only / solely / exclusively / never / always" added to a sentence that rewords an original one (at least 40% of its words there) | shape; the 40% is set from three cases |
+| `facts.source-title`, `facts.source-link` | each source's title and link against the original's entry for the same page; two sources sharing a link | shape |
+| `shape.front-matter` | the cover file and size, category and `importedFrom` against the original's | shape |
+| `shape.freebie-picture` | the Freebie's prompt found in the prompts file: prompt 1 is the cover, at the top | shape |
+| `prose.then-than` | a comparative followed by "then" within the clause | shape |
+| `prose.wordy`, `prose.double-negative` | wordy phrases ("refers to the practice of", "in order to"); "not uncommon", "not unlike" | **lists**; "making a book available for sale" is r5-18's own wording |
+| `slop.scene-opener`, `slop.gloss-tail` | a paragraph's sentence that opens on a scene ("In the world of…", "In an ever-changing…"); a ", -ing …" tail of three words or more with no figure, name or quotation in it | shape, with a list of "-ing" words that are not verbs |
+
+**Noise, measured before keeping each check:** the clean article draws 0 v5 findings; the too-late article
+as rewritten in #189, checked against its live version before that, draws 0; the 26 live articles checked on their
+own draw 1. That one is real: "10 typography rules worth breaking" has no `<hr />` before its Checklist, while
+every other section break on the blog has one. The first versions of the gloss-tail, scene-opener, double-negative
+and source-link checks drew 22 findings on the live articles, all wrong (a quotation's verb, "In a crowded genre",
+"not understand", two sources both titled "Pricing"); each was narrowed until the count was that one.
+
+**What v5 cannot see.** A restriction added in the conclusion or the closer, which the clean article wrote fresh, has
+no original sentence to compare with (r2-10 "never stops paying", r3-07 "always add up to a wage"). Training scores
+say nothing about new mistakes: v5 was written from rounds 1 to 5, and round 6 is the test.
 
 ## Round 5 (V: "round 5", 2026-12-06)
 
