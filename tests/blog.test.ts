@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { longDate, quotesPrices, renderBlogPost } from '../src/blog/render.js';
+import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -628,7 +628,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.match(index.html, /<h1>The Beuk Blog<\/h1>/);
     assert.match(index.html, /<header class="topbar">/);
     assert.match(index.html, /href="\/site\/site\.css"/);
-    assert.match(index.html, /href="\/site\/blog\.css"/);
+    assert.match(index.html, /href="\/site\/blog\.css\?v=[0-9a-f]{10}"/);
     assert.match(index.html, /href="\/assets\/fonts\/fonts-site\.css"/);
     assert.ok(!/<script|\sstyle="/.test(index.html), 'no script and no inline style (the Caddyfile policy)');
     const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
@@ -651,7 +651,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.equal((await fetch(`${s.base}/blog/arc-team/thumb.jpg?v=${arcV}`)).status, 200, 'the route reads past the query');
     assert.ok(page.html.includes(`<p>${p.made}</p>`), 'the "How this was made" line');
     assert.match(page.html, /<img src="\/site\/blog-stamp\.webp" width="150" height="180" alt="Beukbinders postage stamp seal" \/>/);
-    assert.match(page.html, /<section class="sources">\s*<h2>Sources<\/h2>/);
+    assert.match(page.html, /<section class="sources">\s*<details class="src-all">\n<summary><h2>Sources \(\d+\)<\/h2><\/summary>/);
     assert.ok(page.html.indexOf('class="post-made"') < page.html.indexOf('<section class="sources">'), 'the stamp and its line come before the sources, as in the article');
     assert.match(page.html, /<div class="brk" aria-hidden="true"><span><\/span><svg class="mark" width="14" height="18"/);
     assert.ok(!page.html.includes('<hr />'), 'every section break is the ornament');
@@ -780,4 +780,72 @@ test('blog: Caddy sends /blog and its articles to the app, and nothing else that
   const caddy = readFileSync(path.resolve(import.meta.dirname, '..', 'Caddyfile'), 'utf8');
   assert.match(caddy, /@blog path \/blog \/blog\/\*\n\thandle @blog \{\n\t\treverse_proxy app:3000\n\t\}/);
   assert.ok(!/handle \/blog\*/.test(caddy), 'not a prefix match: /blogroll is not the blog');
+});
+
+test('blog: an article\'s text is justified and hyphenated, as a book sets it (V, 2026-12-06)', async () => {
+  // V: "the right side of all the articles need to be spaced correctly". The browser hyphenates by the page's
+  // language, so the article must say it is English; the pull quote stays centred, the labels unbroken.
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'), 'utf8');
+  assert.match(css, /\n\.post-body p,\.post-body li,\.post-body blockquote\{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3\}\n/);
+  assert.match(css, /\n\.post-body aside\.pull p\{text-align:center;-webkit-hyphens:manual;hyphens:manual\}\n/);
+  assert.match(css, /\n\.post-body p\.label\{-webkit-hyphens:manual;hyphens:manual\}\n/);
+  const blog = loadBlogContent('en');
+  assert.match(renderBlogPost(testConfig(), blog, blog.posts[0]), /^<!doctype html>\n<html lang="en">/);
+});
+
+
+test('blog: no note marks in the text; the sources behind one line at the end (V, 2026-12-06)', () => {
+  // V, 2026-12-06: "almost every line in article had references - that's not a blog, that's a credits page".
+  // After measuring 11 well-known blog articles (no numbered notes in any; 10 end with no list, one with six
+  // "Further Resources"), he
+  // chose: no marks in the text, and the article ends with one line, "Sources (24)", that opens the list.
+  // src/blog/render.ts: withoutNoteMarks, collapsedSources. The stored articles keep their notes.
+  const blog = loadBlogContent('en');
+  const text = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  // words are letters only: a mark set against a word ("practice<a href="#s2">2</a>") must not glue its
+  // number onto it in the comparison, and a tag is a space, so two table cells never read as one word
+  const words = (s: string) => s.replace(/<[^>]+>/g, ' ').match(/\p{L}[\p{L}'’-]*/gu) ?? [];
+  const numbers = (s: string) => (s.replace(/<[^>]+>/g, ' ').match(/\d+/g) ?? []).length;
+  let notes = 0;
+  for (const p of blog.posts) {
+    const html = renderBlogPost(testConfig(), blog, p);
+    const at = p.body.indexOf('<section class="sources">');
+    const stored = [...p.body.slice(0, at).matchAll(/<a href="#(s\d+)">([\s\S]*?)<\/a>/g)];
+    // the article: no mark left, and nothing else gone. A mark holds only its number, so the words run as
+    // written, and the numbers the reader sees are the stored ones less one per mark.
+    const article = html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<div class="post-made">'));
+    const written = p.body.slice(0, at);
+    for (const m of stored) assert.match(m[2], /^(?:<sup>)?\[?\d+\]?(?:<\/sup>)?$/, `${p.slug}: ${m[1]}'s mark holds only its number`);
+    assert.ok(!/href="#s\d+"/.test(article), `${p.slug}: no mark in the text`);
+    assert.ok(!/<sup>[\s,;[\]–-]*<\/sup>/.test(article), `${p.slug}: no empty superscript left behind`);
+    assert.deepEqual(words(article), words(written), `${p.slug}: the words, as written`);
+    assert.equal(numbers(article), numbers(written) - stored.length, `${p.slug}: every number but the marks`);
+    assert.ok((text(article).match(/ [.,;:]/g) ?? []).length <= (text(written).match(/ [.,;:]/g) ?? []).length, `${p.slug}: no space left before a stop`);
+    notes += stored.length;
+    // the end: one closed line, "Sources (N)", and inside it the list exactly as stored
+    const list = p.body.slice(at).match(/<h2>Sources<\/h2>\n<ol>([\s\S]*)<\/ol>/)!;
+    const n = (list[1].match(/<li id="s\d+">/g) ?? []).length;
+    assert.ok(n > 0, `${p.slug}: it lists its sources`);
+    assert.ok(html.includes(`<details class="src-all">\n<summary><h2>Sources (${n})</h2></summary>\n<ol>${list[1]}</ol>\n</details>`), `${p.slug}: "Sources (${n})", closed, with the list as written`);
+    assert.ok(!/<details class="src-all" open/.test(html), `${p.slug}: the list starts closed`);
+    assert.ok(!/popover|src-card|src-open|cite-open|cite-jump/.test(html), `${p.slug}: no cards, no note buttons`);
+    assert.ok(!/<script/i.test(html), `${p.slug}: no script`);
+  }
+  assert.equal(notes, 754, 'the marks the stored articles keep and the page leaves out (2026-12-06)');
+});
+
+test('blog: the pages link their stylesheet by the hash of its bytes, so a new page never meets an old sheet (2026-12-06)', async () => {
+  // The edge keeps /site/blog.css in the browser for 4 hours. A page that needs new rules (the note buttons)
+  // set with the old sheet shows each note twice. ?v= is the sheet's own hash, so the address changes with it.
+  const { createHash } = await import('node:crypto');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'));
+  const href = `/site/blog.css?v=${createHash('sha256').update(css).digest('hex').slice(0, 10)}`;
+  assert.equal(blogCssHref(), href);
+  const blog = loadBlogContent('en');
+  for (const html of [renderBlogIndex(testConfig(), blog), renderBlogPost(testConfig(), blog, blog.posts[0])]) {
+    assert.ok(html.includes(`<link rel="stylesheet" href="${href}" />`), 'the page links the sheet by its hash');
+    assert.ok(!html.includes('href="/site/blog.css"'), 'no page links the sheet without its hash');
+  }
 });

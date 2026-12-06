@@ -1,9 +1,32 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import type { Config } from '../config.js';
 import { escAttr, escText, htmlLangAttrs, t } from '../i18n/server.js';
 import { MARK } from '../school/render.js';
 import { escapeHtml as esc } from '../warmth/markdown.js';
-import { SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
+import { clientDir, SITE_FOOT, SITE_HOME_HREF, SITE_ICON_HTML, SITE_NAV } from '../warmth/pages.js';
 import { INLINE_PICTURE, type BlogContent, type BlogPost } from './content.js';
+
+/**
+ * /site/blog.css with its bytes' hash as ?v=, as the pictures carry theirs: the page and its stylesheet
+ * change together, so a browser holding the old sheet (the edge's browser cache keeps it 4 hours) never
+ * sets a new page with it. Without this, the note buttons of 2026-12-06 showed beside their links, as
+ * plain buttons, until the old sheet expired. The studio's service worker never answers /site/, so ?v=
+ * is enough here (the Help pages need hashed paths: src/help/assets.ts). Read once in production;
+ * elsewhere again whenever the file changes.
+ */
+let blogCss: { mtime: number; href: string } | null = null;
+export function blogCssHref(): string {
+  const file = path.join(clientDir(), 'site', 'blog.css');
+  const prod = (process.env.NODE_ENV ?? '').toLowerCase() === 'production';
+  if (blogCss && prod) return blogCss.href;
+  const mtime = statSync(file).mtimeMs;
+  if (!blogCss || blogCss.mtime !== mtime) {
+    blogCss = { mtime, href: `/site/blog.css?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}` };
+  }
+  return blogCss.href;
+}
 
 /**
  * The Beuk Blog's pages (src/blog/content.ts holds the files): /blog, every
@@ -102,7 +125,7 @@ function blogPage(config: Config, o: BlogPageOpts, lang = 'en'): string {
     <!-- Self-hosted (assets/fonts): opening Beuk tells no font host the visitor's address. -->
     <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />
     <link rel="stylesheet" href="/site/site.css" />
-    <link rel="stylesheet" href="/site/blog.css" />
+    <link rel="stylesheet" href="${blogCssHref()}" />
   </head>
   <body class="${o.bodyClass}">
     <a class="skip" href="#top">${escText(o.skip)}</a>
@@ -198,13 +221,42 @@ export function quotesPrices(articleHtml: string): boolean {
   return /[$£€]\s?\d[\d,.]*(?![\d,.]|\s?(?:million|billion)\b)|\d\s?¢/.test(articleHtml);
 }
 
+/**
+ * No note marks in the article (V, 2026-12-06: "almost every line in article had references - that's not
+ * a blog, that's a credits page"; he chose "no marks; list at the end"). The stored articles keep their
+ * notes as written; the page leaves every mark out. A mark is a link to a source (<a href="#sN">) holding
+ * only its number, 1 or [1], bare or in a <sup>: all 754 in the 26 articles are, so no word goes. The space
+ * before a mark goes with it, and a <sup> left holding only separators (", ") goes too.
+ */
+export function withoutNoteMarks(article: string): string {
+  return article
+    .replace(/\s*<a href="#s\d+">(?:<sup>)?\[?\d+\]?(?:<\/sup>)?<\/a>/g, '')
+    .replace(/\s*<sup>[\s,;[\]–-]*<\/sup>/g, '');
+}
+
+/**
+ * The sources end the article as one line, "Sources (24)", that opens the list in place (V, 2026-12-06,
+ * after measuring 11 well-known blog articles: none puts a numbered note in the text, 10 end with no list
+ * at all, and the one that has a list, Smashing Magazine's, holds six "Further Resources").
+ * A <details>: no script, and every browser has it. Opened, each source shows as written: its title (the
+ * link), its publisher, and what the article uses it for.
+ */
+function collapsedSources(sources: string, lang: string): string {
+  const n = (sources.match(/<li id="s\d+">/g) ?? []).length;
+  if (!n) return sources;
+  return sources.replace(/<h2>Sources<\/h2>\n<ol>([\s\S]*)<\/ol>/, (_m, items: string) =>
+    `<details class="src-all">\n<summary><h2>${escText(t(lang, 'blog.sourcesSummary', { n: String(n) }))}</h2></summary>\n<ol>${items}</ol>\n</details>`);
+}
+
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
-  const article = (at < 0 ? p.body : p.body.slice(0, at))
-    .trim()
-    .replace(/<hr \/>/g, BREAK)
-    .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption));
-  const sources = at < 0 ? '' : p.body.slice(at).trim();
+  const article = withoutNoteMarks(
+    (at < 0 ? p.body : p.body.slice(0, at))
+      .trim()
+      .replace(/<hr \/>/g, BREAK)
+      .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption)),
+  );
+  const sources = collapsedSources(at < 0 ? '' : p.body.slice(at).trim(), lang);
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;
   const older = i >= 0 ? blog.posts[i + 1] : undefined;
