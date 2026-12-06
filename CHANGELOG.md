@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: the text set as a book sets it
+
+- **Every article's text is now justified,** so each full line ends at the right edge of the column, as on a printed page, instead of a ragged edge.
+- **The browser hyphenates long words** at the line's end, so the spaces between words stay even, most of all on a phone's narrow column. A word breaks only if it has six letters or more, with at least three on each side.
+- The pull quotes stay centred; headings, captions, tables and the sources keep their own alignment.
+
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
 
 - **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.
