@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: the pull quote sits between two gold rules
+
+- **The line under a pull quote is gold now, like the one above it.** It was a thin grey line, so the quote looked
+  closed at the top and open at the bottom. Two matching rules frame it as its own block, for a quotation, a
+  statement or a line of analysis (V).
+
 ## 2026-12-06 — Blog: "10 typography rules worth breaking" gets its missing rule
 
 - **Its Checklist now sits under a rule, like every other section on the blog.** The page broke before every

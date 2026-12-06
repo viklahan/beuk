@@ -111,7 +111,7 @@
 .post-body blockquote p{margin:0 0 8px}
 .post-body cite{display:block;font-family:var(--ui);font-style:normal;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin-top:6px}
 .post-body blockquote.excerpt{font-style:normal;font-size:.95em;background:var(--bg2);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:10px;padding:14px 20px}
-.post-body aside.pull{margin:28px 0;padding:18px 0;border-top:2px solid var(--amber);border-bottom:1px solid var(--line);text-align:center}
+.post-body aside.pull{margin:28px 0;padding:18px 0;border-top:2px solid var(--amber);border-bottom:2px solid var(--amber);text-align:center}
 .post-body aside.pull p{font-size:clamp(20px,2.6vw,24px);font-style:italic;line-height:1.4;margin:0 0 8px;color:var(--accent2)}
 
 .post-body .tablewrap{overflow-x:auto;margin:0 0 20px;border:1px solid var(--line);border-radius:10px}
