@@ -312,7 +312,14 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-5.jpg', 1600, 873, 'The EPUB wrinkle most guides skip'],
       ['pic-6.jpg', 1600, 873, 'The mistakes people make'],
     ],
-    '20-beautifully-designed-digital-books': [['pic-1.jpg', 1600, 873, 'Reflowable books that get the small things right']],
+    // V, 2026-12-06: four more, each in the section its picture fits (his choice, "by what each shows")
+    '20-beautifully-designed-digital-books': [
+      ['pic-1.jpg', 1600, 873, 'How to read a book you mean to learn from'],
+      ['pic-2.jpg', 1600, 873, 'Reflowable books that get the small things right'],
+      ['pic-3.jpg', 1600, 1067, 'Books built for the browser'],
+      ['pic-4.jpg', 1067, 1600, 'Picture and reference books that use the screen'],
+      ['pic-5.jpg', 1600, 1067, 'What the missing books teach'],
+    ],
     'ebook-mistakes-writers-make': [
       ['pic-1.jpg', 1600, 900, 'The cover and the listing'],
       ['pic-2.jpg', 1600, 1600, 'The words on the page'],
@@ -413,7 +420,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   // a list, p.label, is not a paragraph: a picture never stands between a label and its list. No pictured
   // section has one since the checklist's picture left the closing list, 2026-12-05.)
   const AFTER_LIST = new Set(['The mistakes people make', 'Reflowable books that get the small things right',
-    'The mistakes that cost money']);
+    'The mistakes that cost money', 'Books built for the browser', 'Picture and reference books that use the screen']);
   // A picture pictures.txt puts after a named line ("| after: words"): right after the block that holds it,
   // a list as a whole, or a paragraph (V, 2026-12-05: "put the last image after this line"). The last three
   // close the section before the closing list, the pictures that left it (V, 2026-12-05).

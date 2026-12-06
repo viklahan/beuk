@@ -18,6 +18,11 @@ to make well.
   - `/blog/ebook-mistakes` is now `/blog/ebook-mistakes-writers-make`;
   - `/blog/designed-digital-books` is now `/blog/20-beautifully-designed-digital-books`.
   The old addresses, and their pictures' addresses, redirect to the new ones, so links already shared keep working.
+- **Four more pictures in "20 beautifully designed digital books to study",** each in the section it fits (V's choice):
+  - a dewdrop on a leaf in "How to read a book you mean to learn from";
+  - three houses of straw, wood and brick in "Books built for the browser";
+  - a watercolour bloom in "Picture and reference books that use the screen";
+  - a bridle left on a fence post in "What the missing books teach".
 
 ## 2026-12-05 — Blog: "15 Mistakes That Make Your eBook Look Amateur"
 
