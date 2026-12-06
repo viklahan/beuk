@@ -635,6 +635,107 @@ def check_hemingway(r):
 
 # ---------------------------------------------------------------- running it
 
+# ---------------------------------------------------------------- v2: what round 2 taught (2026-12-06)
+# v1 caught 15 of 20 planted mistakes blind in round 2; facts 2 of 6. It missed new wording for old families:
+# "keeps paying" became "never stops paying"; KDP's band top $12.99 became $9.99, the band's OLD top ("Amazon
+# raised the top of the band from $9.99"); "For a book that Amazon counts at 300 pages, a full read…" lost its
+# condition, which the original states in the same paragraph ("That makes a full read worth about half a sale.
+# A reader who finished a 300-KENP book…"); a pull quote was credited to the Authors Guild, who never said it. Each check below is
+# written for the family, not for that sentence. (Not checkable against the original: a hedge the rewrite added
+# itself, "Part of that is true" → "That is true". The original never makes that promise.)
+
+ABSOLUTE_MORE = re.compile(r"\bnever (?:stops?|stopped|ends?|ended|runs? out|dries? up|fails?|failed|slows?|drops?|falls?)\b|"
+                           r"\bforever\b|\bfor ever\b|\bfor good\b|\bfor life\b|\bpermanent(?:ly)?\b|\bwill (?:always|never)\b|"
+                           r"\bevery single \w+\b|\bevery time\b|\bevery reader\b|\bno matter\b|\bcan(?:not|'t) fail\b|"
+                           r"\bnothing but\b|\bonly ever\b|\bat all times\b|\bwithout exception\b|\bin every case\b", re.I)
+JUDGEMENT_HEDGE = re.compile(r"\b(?:part of|partly|in part|some|sometimes|often|usually|generally|typically|mostly|largely|"
+                             r"may|might|can|could|tends? to|most|many|few|rarely|seldom|probably|likely|perhaps|not always|"
+                             r"not every|a little|slightly|somewhat)\b", re.I)
+FORMER = re.compile(r"\b(?:raised|lowered|cut|increased|reduced|dropped|changed|moved|rose|fell|went up|went down|lifted)\b"
+                    r"[^.]*?\bfrom\s+([$£€]?\d[\d,]*(?:\.\d+)?%?)", re.I)
+DEPENDS = re.compile(r"^(?:That|This|These|Those|Which|Such)\b")
+WORKED_OUT = re.compile(r"\bworth\b|\bmakes?\b|\bcomes? to\b|\bworks? out\b|\bequals?\b|\bamounts? to\b", re.I)
+SKIP_BLOCK = ("<table", "<figure", "<h2", '<blockquote class="excerpt">')
+
+def overlap(s, o):
+    a, b = content(s), content(o)
+    return len(a & b), (len(a & b) / len(a) if a else 0.0)
+
+def ordered_sentences(body):
+    """[(sentence, paragraph number)] in order, citation marks out, tables, figures, headings and the freebie out."""
+    body = re.sub(r"<sup\b.*?</sup>", "", body, flags=re.S)
+    return [(s, i) for i, b in enumerate(blocks(body)) if not b.startswith(SKIP_BLOCK) for s in sentences(text(b))]
+
+def check_claims_v2(raw_draft, raw_orig):
+    out = []
+    dbody = raw_draft.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    obody = raw_orig.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
+    oseq, dseq = ordered_sentences(obody), ordered_sentences(dbody)
+    otext = " ".join(s for s, _ in oseq)
+    with_sources = otext + " " + text(raw_orig.split('<section class="sources">', 1)[-1])
+    intro, secs = sections(blocks(dbody))
+    closer_text = text("\n".join(secs[-1][1])) if secs and closer_kind(secs[-1][0]) else ""
+    former = {}
+    for o, _ in oseq:
+        for m in FORMER.finditer(o):
+            former.setdefault(m.group(1), o)
+    for s, pi in dseq:
+        # certainty, in words the first list did not have
+        for m in ABSOLUTE_MORE.finditer(s):
+            if not re.search(rf"\b{re.escape(m.group(0))}\b", otext, re.I):
+                out.append(find("facts.certainty", s, f"{m.group(0)!r} is new certainty the original does not claim"))
+        # a value the original marks as old ("raised … from $9.99") used as the current one, unless the sentence says
+        # it is old, or the original sentence this one comes from holds that value as current
+        for x, src in former.items():
+            if not has(s, x) or re.search(r"\b(?:from|was|were|until|before|previously|formerly|used to be|had been|old)\s+"
+                                          r"(?:the |a )?(?:[a-z]+ ){0,2}" + re.escape(x), s):
+                continue
+            top = align((content(s) | nums(s)) - {x}, [(o, set()) for o, _ in oseq], 1)
+            if top and has(top[0][0], x):
+                continue
+            out.append(find("facts.former-value", s, f"{x} is a former value in the original (“{src[:100]}”), not the current one"))
+        if closer_text and s in closer_text:
+            continue
+        # the original sentence this one comes from: most shared words, then the earlier one (the body, not a
+        # closing list that restates it)
+        scored = [(overlap(s, o), -k) for k, (o, _) in enumerate(oseq)]
+        if not scored:
+            continue
+        (n, r), k = max(scored)
+        k = -k
+        if n < 3 or r < 0.5:
+            continue
+        o, opi = oseq[k]
+        # a hedge the original puts on this statement survives: in the clause of the original that shares the claim
+        cl = max(re.split(r"[,;:](?=\s)| but | and ", o), key=lambda c: overlap(s, c))
+        cn, cr = overlap(s, cl)
+        hs = sorted({m.group(0).lower() for m in JUDGEMENT_HEDGE.finditer(cl)})
+        if hs and cn >= 3 and cr >= 0.5 and not JUDGEMENT_HEDGE.search(s) and not HEDGE.search(s):
+            out.append(find("facts.hedge-dropped", s, f"the original hedges this ({', '.join(hs)}): “{cl.strip()[:100]}”; the draft states it flat"))
+        # a worked-out figure ("That makes a full read worth about half a sale") keeps at least one of its inputs:
+        # a figure from its paragraph in the original (or, for a "That…" opening one, the sentence before it)
+        # (or says what it is true for in so many words: "In IngramSpark's own example, …", "For a 300-page book, …")
+        scoped = re.match(r"^(?:For|If|When|In|On|At|With|Under|Given|Assuming)\b[^,]{3,120},", s)
+        if (DEPENDS.match(o) or QUANT.search(o) or WORKED_OUT.search(o)) and not scoped:
+            inputs = [t for t, p in oseq if p == opi]
+            if DEPENDS.match(o) and k > 0 and oseq[k - 1][1] != opi:
+                inputs.append(oseq[k - 1][0])
+            need = {x for t in inputs for x in nums(t) if not re.fullmatch(r"(?:19|20)\d\d", x)}
+            para = " ".join(t for t, p in dseq if p == pi)
+            if need and not any(has(para, x) for x in need):
+                out.append(find("facts.condition-dropped", s, f"the original works this out from figures ({', '.join(sorted(need))}) "
+                                                              f"none of which stands with it here: what is it true for?"))
+    # a quotation credited to someone: the original (or its sources) holds those words
+    norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+    for b in blocks(dbody):
+        if "<cite" not in b or not (b.startswith('<aside class="pull">') or (b.startswith("<blockquote") and 'class="excerpt"' not in b[:40])):
+            continue
+        who = text(re.search(r"<cite\b[^>]*>(.*?)</cite>", b, re.S).group(1))
+        words = text(re.sub(r"<cite\b.*?</cite>", "", b, flags=re.S)).strip(" “”\"'")
+        if norm(words) and norm(words) not in norm(with_sources):
+            out.append(find("facts.quote", words, f"credited to {who}, but neither the original nor its sources hold these words"))
+    return out
+
 def check(path, original_body, prompts_text, previous_closer, hem=None, original_raw=None):
     fm, body = load(path)
     rt = reading_text(body)
@@ -642,7 +743,7 @@ def check(path, original_body, prompts_text, previous_closer, hem=None, original
     out += check_facts(body, original_body) if original_body is not None else [find("skipped.facts", "", "no --original given")]
     if original_raw is not None:
         raw = Path(path).read_text(encoding="utf-8")
-        out += check_claims(raw, original_raw) + check_fixed(fm, raw, original_raw)
+        out += check_claims(raw, original_raw) + check_claims_v2(raw, original_raw) + check_fixed(fm, raw, original_raw)
     out += check_openers(rt) + check_grammar(rt) + check_languagetool(rt) + check_write_good(rt)
     if hem is not False:
         out += check_hemingway(hem)
