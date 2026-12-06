@@ -670,6 +670,17 @@ def load_corrections(path=CORRECTIONS):
     return {k: v for k, v in data.items() if not k.startswith("_")}
 
 
+def load_rewritten(path=CORRECTIONS):
+    """slug -> why: the articles rewritten in the repo (corrections.json's "_rewritten"). Their text lives in
+    content/blog/en now, not in the writer's saved page, so the importer leaves them alone rather than bring the
+    old text back (V, 2026-12-06: the articles rewritten as blogs). Their old corrections stay on record under
+    "_absorbed"."""
+    import json
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("_rewritten", {})
+
+
 def apply_corrections(slug, page, corrections):
     """The page with its listed corrections made: each 'from' must stand in it exactly once."""
     done = []
@@ -1072,7 +1083,12 @@ def main():
     a = ap.parse_args()
     failed = 0
     corrections = load_corrections()
+    rewritten = load_rewritten()
     for folder in a.folders:
+        slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", folder.name)
+        if slug in rewritten:
+            print(f"{folder.name}: not imported, rewritten in the repo ({rewritten[slug]})")
+            continue
         try:
             r = import_post(folder.resolve(), a.out, artifact_map(folder.resolve().parent), a.date_from_page, a.date_from_folder, corrections)
             print(f"{r['dest']}: {r['words']} words, {r['sources']} sources, picture {r['from']} -> {r['thumb']}")

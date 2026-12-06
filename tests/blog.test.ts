@@ -731,8 +731,18 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
   const slugs = Object.keys(corrections).filter((k) => !k.startsWith('_'));
   const blog = loadBlogContent('en');
   assert.deepEqual(slugs.filter((s) => !blog.bySlug.has(s)), []);
-  // 12 until 2026-12-06; 20 since the "My advice" labels came out of every article that had them.
-  assert.equal(slugs.length, 20);
+  // 12 until 2026-12-06; 20 since the "My advice" labels came out of every article that had them; 19 since
+  // passive-income was rewritten in the repo.
+  assert.equal(slugs.length, 19);
+  // An article rewritten in the repo (V, 2026-12-06) is one the importer leaves alone: it is a post here, it has
+  // no live corrections, and its old ones stay on record under "_absorbed".
+  const rewritten = Object.keys(corrections._rewritten ?? {});
+  assert.deepEqual(rewritten, ['passive-income-digital-publishing']);
+  for (const s of rewritten) {
+    assert.ok(blog.bySlug.has(s), `${s}: rewritten, and a post here`);
+    assert.ok(!(s in corrections), `${s}: rewritten, so no corrections apply to it`);
+    assert.ok(Array.isArray(corrections._absorbed?.[s]), `${s}: its old corrections kept under _absorbed`);
+  }
 });
 
 test('blog: an article that changed its address sends its old one, and its pictures\', to the new (V, 2026-12-06)', async () => {
@@ -837,7 +847,8 @@ test('blog: no note marks in the text; the sources behind one line at the end (V
     assert.ok(!/popover|src-card|src-open|cite-open|cite-jump/.test(html), `${p.slug}: no cards, no note buttons`);
     assert.ok(!/<script/i.test(html), `${p.slug}: no script`);
   }
-  assert.equal(notes, 754, 'the marks the stored articles keep and the page leaves out (2026-12-06)');
+  // 754 until the passive-income article was rewritten as a blog (2026-12-06): 757.
+  assert.equal(notes, 757, 'the marks the stored articles keep and the page leaves out (2026-12-06)');
 });
 
 test('blog: the pages link their stylesheet by the hash of its bytes, so a new page never meets an old sheet (2026-12-06)', async () => {
