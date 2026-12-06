@@ -4,12 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-06 — Blog: a note shows its source where it is cited
+## 2026-12-06 — Blog: no note numbers in the text; the sources behind one line
 
-- **Tap a note and its source opens right there,** as a small card: its title (the link to it), the publisher, and what the article uses it for. You no longer jump to the bottom of the article. Close, Esc or a tap outside closes it. On a phone the card comes up from the bottom of the screen.
-- **The list of sources at the end is about a third as long:** one line per source, with "What it supports" opening the same card. For the fonts article (24 sources) that is 889 px instead of 2,705 on a desktop, and 1,582 instead of 4,308 on a phone.
-- **No script.** The cards use the browser's own popover feature. A browser without it gets the old behaviour: the note jumps to the full list.
-- The articles themselves are unchanged; this is only how the blog shows them.
+- **The articles read as articles again.** The little source numbers are gone from the text: 754 of them across the 26 articles, 45 in "The Most Overused Book Fonts" alone. Before deciding, we measured how 11 well-known writing, publishing and design blogs (Kindlepreneur, Reedsy, Jane Friedman, Smashing Magazine, ALLi, IngramSpark, Lulu and others) handle sources: none puts numbers in the text, ten of the eleven end an article with no list at all, and the one that does, Smashing Magazine, lists six further resources.
+- **The sources are still there, one tap away.** An article now ends with a single line, "Sources (24)". Tap it and the full list opens in place: each source's title (the link to it), its publisher, and what the article uses it for.
+- **No script;** the line is the browser's own open-and-close element.
+- The articles themselves are unchanged; the stored articles keep their notes, and this is only how the blog shows them.
 - **The blog's stylesheet address now carries its own version,** so a page and its styles always change together. A reader who visited in the hours before an update no longer sees the new page with the old styles.
 
 ## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses

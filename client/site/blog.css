@@ -135,38 +135,16 @@
 .post .src-title a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent2);text-underline-offset:3px}
 .post .src-title a:hover{color:var(--accent2)}
 .post .src-pub{font-style:italic}
-/* A note opens its source where it is cited (V, 2026-12-06): a card on top of the page (src/blog/render.ts,
-   sourcePreviews: the popover attribute, no script). The list at the end then gives each source one line,
-   title and publisher, and a button that opens the same card. A browser without popovers keeps the jump
-   to the list and the full list. */
-.cite-open,.src-open{display:none}
-@supports not selector(:popover-open){.src-card{display:none}}
-@supports selector(:popover-open){
-  .cite-jump{display:none}
-  .cite-open{display:inline;font:inherit;line-height:inherit;color:var(--accent);background:none;border:0;padding:0;margin:0;cursor:pointer}
-  .cite-open:hover,.cite-open:focus-visible{text-decoration:underline}
-  .post .sources li{margin:0 0 6px}
-  .post .sources li br,.post .sources li .src-note{display:none}
-  .post .sources li .src-pub{margin-inline-start:.4em}
-  .post .sources li:target .src-note{display:block}
-  .src-open{display:inline;margin-inline-start:.5em;font:600 12.5px var(--ui);color:var(--accent2);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
-  .src-open:hover,.src-open:focus-visible{text-decoration:underline}
-}
-.src-card{max-width:min(440px,calc(100vw - 32px));margin:auto;padding:16px 18px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 48px -20px rgba(13,74,95,.45);font-family:var(--ui);font-size:14px;line-height:1.5;overflow-wrap:break-word}
-.src-card::backdrop{background:rgba(13,74,95,.14)}
-.src-card br{display:none}
-.src-card>span{display:block}
-.src-card-n{margin:0 0 6px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--amber2)}
-.src-card .src-title{font-weight:700}
-.src-card .src-title a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent2);text-underline-offset:3px}
-.src-card .src-title a:hover{color:var(--accent2)}
-.src-card .src-pub{margin-top:3px;font-size:13px;font-style:italic;color:var(--muted)}
-.src-card .src-note{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-.src-card .src-note a{color:var(--accent2);overflow-wrap:anywhere}
-.src-card-close{display:block;margin:12px 0 0 auto;font:600 13px var(--ui);color:var(--accent2);background:none;border:1px solid var(--line);border-radius:8px;padding:5px 14px;cursor:pointer}
-.src-card-close:hover,.src-card-close:focus-visible{border-color:var(--accent2)}
-/* on a phone the card comes up from the bottom of the screen, where a thumb reaches its Close */
-@media(max-width:640px){.src-card{inset:auto 0 0 0;margin:0;width:auto;max-width:none;border-radius:14px 14px 0 0;border-bottom:0;padding:16px 18px calc(14px + env(safe-area-inset-bottom))}}
+/* The sources end the article as one line, "Sources (24)", that opens the list in place (V, 2026-12-06:
+   no notes in the text; 10 of 11 blog articles measured end with no list). A <details>, no script.
+   The marker is drawn here so it looks the same in every browser. */
+.post .src-all summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.post .src-all summary::-webkit-details-marker{display:none}
+.post .src-all summary::before{content:"\25B8";font-family:var(--ui);font-size:17px;line-height:1;color:var(--amber2)}
+.post .src-all[open] summary::before{content:"\25BE"}
+.post .src-all summary h2{margin:0}
+.post .src-all summary:hover h2,.post .src-all summary:focus-visible h2{color:var(--accent2)}
+.post .src-all[open] summary{margin-bottom:12px}
 
 .post-more{max-width:780px;margin:22px auto 0;display:flex;justify-content:space-between;gap:16px}
 .post-more a{flex:1;max-width:48%;display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--ink);text-decoration:none;font-family:var(--book);font-weight:600;line-height:1.3}
