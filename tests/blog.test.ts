@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkBlogContent, INLINE_PICTURE, loadBlogContent, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
+import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
 import { longDate, quotesPrices, renderBlogPost } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
@@ -16,25 +16,29 @@ async function getPage(base: string, p: string, redirect: RequestRedirect = 'fol
   return { status: res.status, html: await res.text(), headers: res.headers };
 }
 
-// Two articles on one day go in the order of their addresses. Since V's 2026-12-04 dating ("just follow
-// the folder names") there is one a day, 17 November to 2 December (18 November's, selling direct vs
-// Amazon, came with its picture on 2026-12-05). The 5 December article, ebook mistakes, came on its day.
+// Served on the dates in their folders' names (V, 2026-12-04: "just follow the folder names"). On 2026-12-06 V
+// dated the folders one a day, 11 November to 6 December, and renamed two, whose old addresses now redirect
+// (MOVED_POSTS): ebook-mistakes is ebook-mistakes-writers-make, designed-digital-books is
+// 20-beautifully-designed-digital-books. Two articles on one day would go in the order of their addresses.
 const SLUGS_NEWEST_FIRST = [
-  'ebook-mistakes', 'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
+  'the-most-overused-book-fonts', '10-typography-rules-worth-breaking', 'what-ai-means-for-independent-authors',
+  'what-books-can-learn-from-game-design', 'best-llm-skills-writing', 'epub-happy-hour', 'arc-team', 'word-copy-paste',
   'epub-pdf-mobi', 'free-vs-paid-tools', 'pre-launch-checklist', 'what-beta-readers-look-for',
   'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'open-source-publishing-tools',
-  'designed-digital-books', 'manga-comics-digital-layout', 'selling-direct-vs-amazon', 'free-fonts-ebooks',
+  '20-beautifully-designed-digital-books', 'manga-comics-digital-layout', 'selling-direct-vs-amazon', 'free-fonts-ebooks',
+  'reader-friendly-margins-line-lengths', 'publishing-short-form-digital-books', 'passive-income-digital-publishing',
+  'microtypography-small-details-transform-reading', 'ebook-mistakes-writers-make', 'inside-a-beautiful-poetry-epub',
 ];
 
-test('blog content: the seventeen articles, newest first, whole', () => {
+test('blog content: the twenty-six articles, newest first, whole', () => {
   const blog = loadBlogContent('en');
   assert.deepEqual(blog.posts.map((p) => p.slug), SLUGS_NEWEST_FIRST);
   assert.deepEqual(checkBlogContent(blog), []);
-  // Served on their folders' dates (V, 2026-12-04), one a day 17 November to 2 December, then 5 December.
-  assert.deepEqual(blog.posts.map((p) => p.date), [
-    '2026-12-05', '2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29', '2026-11-28', '2026-11-27', '2026-11-26', '2026-11-25',
-    '2026-11-24', '2026-11-23', '2026-11-22', '2026-11-21', '2026-11-20', '2026-11-19', '2026-11-18', '2026-11-17',
-  ]);
+  assert.deepEqual(checkMovedPosts(blog), []);
+  // One a day, 6 December back to 11 November, on their folders' dates (V, 2026-12-06).
+  const day = (k: number) => new Date(Date.UTC(2026, 11, 6 - k)).toISOString().slice(0, 10);
+  assert.deepEqual(blog.posts.map((p) => p.date), SLUGS_NEWEST_FIRST.map((_, k) => day(k)));
+  assert.equal(day(25), '2026-11-11');
   const first = blog.bySlug.get('pre-launch-checklist')!;
   assert.equal(first.title, 'Before you press Publish: the pre-launch book checklist');
   assert.equal(first.category, 'Publishing');
@@ -78,15 +82,22 @@ test('blog content: the seventeen articles, newest first, whole', () => {
     'too-late-after-45': 'Beukbinders Guild, first class.', 'free-vs-paid-tools': 'Bound and checked at Beuk Studio Press.',
     'what-beta-readers-look-for': 'Beukbinders Guild, first class.', 'cost-to-self-publish': 'Beukbinders Guild, first class.',
     'pre-launch-checklist': 'Bound and checked at Beuk Studio Press.', 'traditional-vs-indie': 'Beukbinders Guild, first class.',
-    'open-source-publishing-tools': 'Bound and checked at Beuk Studio Press.', 'designed-digital-books': 'Bound and checked at Beuk Studio Press.',
+    'open-source-publishing-tools': 'Bound and checked at Beuk Studio Press.', '20-beautifully-designed-digital-books': 'Bound and checked at Beuk Studio Press.',
     'manga-comics-digital-layout': 'Bound and checked at Beuk Studio Press.', 'selling-direct-vs-amazon': 'Bound and checked at Beuk Studio Press.',
-    'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.', 'ebook-mistakes': null,
+    'free-fonts-ebooks': 'Bound and checked at Beuk Studio Press.', 'ebook-mistakes-writers-make': null,
+    // 5 December's evening: the passive-income page's seal reads "Set in Beuk"; the other two seal without words
+    'reader-friendly-margins-line-lengths': null, 'microtypography-small-details-transform-reading': null,
+    'passive-income-digital-publishing': 'Set in Beuk',
+    // the six of 6 December: each seals (or stamps) without words
+    '10-typography-rules-worth-breaking': null, 'inside-a-beautiful-poetry-epub': null,
+    'publishing-short-form-digital-books': null, 'the-most-overused-book-fonts': null,
+    'what-ai-means-for-independent-authors': null, 'what-books-can-learn-from-game-design': null,
   });
   // The posts of 17-21 November (2026-12-04): a table's group rows, numbered lists that carry their
   // count across headings, and sources written as a linked title, a publisher line and a note.
   const fonts = blog.bySlug.get('free-fonts-ebooks')!;
   assert.ok(fonts.body.includes('<tr class="grp"><td colspan="4">Sans serifs</td></tr>'), 'a group row');
-  assert.deepEqual([...blog.bySlug.get('designed-digital-books')!.body.matchAll(/<ol start="(\d+)">/g)].map((m) => m[1]), ['5', '9', '16']);
+  assert.deepEqual([...blog.bySlug.get('20-beautifully-designed-digital-books')!.body.matchAll(/<ol start="(\d+)">/g)].map((m) => m[1]), ['5', '9', '16']);
   assert.ok(fonts.body.includes('<li id="s2"><span class="src-title"><a href="https://openfontlicense.org/ofl-faq/">“OFL-FAQ”, version 1.1-update8 (November 2026)</a></span><br /><span class="src-pub">SIL International · openfontlicense.org</span>'),
     'the linked title, then the publisher on a line of its own');
   for (const p of blog.posts) {
@@ -95,7 +106,7 @@ test('blog content: the seventeen articles, newest first, whole', () => {
   // The 5 December markup (2026-12-05): the opening paragraph, ornaments as breaks, numbered headings with
   // their numbers in the words, the table's wrapper, pull quote and check list the blog's own; the page's
   // own pictures (figure.art) stayed behind, and its notes point at s1, s2, ...
-  const mistakes = blog.bySlug.get('ebook-mistakes')!;
+  const mistakes = blog.bySlug.get('ebook-mistakes-writers-make')!;
   assert.match(mistakes.body, /^<p class="lede">You open the finished book on a phone/);
   assert.ok(mistakes.body.includes('<h3>11. A print PDF sent in place of a proper ebook</h3>'), 'the number stays in the heading');
   assert.equal((mistakes.body.match(/^<hr \/>$/gm) ?? []).length, 6, 'six ornaments, six breaks');
@@ -113,7 +124,9 @@ test('blog: an article that quotes a price says prices are as of the time of wri
     assert.ok(!quotesPrices(no), no);
   const blog = loadBlogContent('en');
   const noted = blog.posts.filter((p) => quotesPrices(p.body.slice(0, p.body.indexOf('<section class="sources">')))).map((p) => p.slug);
-  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45', 'traditional-vs-indie', 'cost-to-self-publish', 'designed-digital-books', 'selling-direct-vs-amazon']);
+  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45',
+    'traditional-vs-indie', 'cost-to-self-publish', '20-beautifully-designed-digital-books', 'selling-direct-vs-amazon',
+    'publishing-short-form-digital-books', 'passive-income-digital-publishing']);
 });
 
 test('blog: every source in every article is set out one way, and no address is printed (V, 2026-12-05)', () => {
@@ -157,7 +170,7 @@ test('blog: every source in every article is set out one way, and no address is 
   assert.ok(cost.includes('a $4.99 ebook earns about $3.45.') && !cost.includes('$3.40'));
   // ebook-mistakes (2026-12-05): no unsourced claim about what a PDF does on Kindle, and no source that
   // could not be read (V: "Don't mention the sources if unable to validate"); source 18 is KDP's formats page.
-  const mk = blog.bySlug.get('ebook-mistakes')!.body;
+  const mk = blog.bySlug.get('ebook-mistakes-writers-make')!.body;
   assert.ok(mk.includes('KDP lists PDF among its additional accepted formats, not among the formats it suggests.<sup><a href="#s18">[18]</a></sup>'));
   assert.ok(!/freezes every page|frozen page|lists\.w3\.org|recommended version to check all EPUB 3/.test(mk));
   assert.ok(mk.includes('was made by the DAISY Consortium for W3C and published on 15 September 2026, and its release notes call it the latest production-ready release.'));
@@ -246,7 +259,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-2.jpg', 1600, 900, "ISBNs: one per format, and some you can't take with you"],
       ['pic-3.jpg', 1600, 900, 'Links, contents and the file itself'],
       ['pic-4.jpg', 1600, 900, 'Hold the printed proof'],
-      ['pic-5.jpg', 1600, 900, 'The checklist'],
+      ['pic-5.jpg', 1600, 900, 'Pre-orders and the 72-hour cliff'],
     ],
     'epub-pdf-mobi': [
       ['pic-1.jpg', 1600, 900, 'What happened to MOBI'],
@@ -275,7 +288,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-2.jpg', 1600, 1067, 'What a direct sale costs'],
       ['pic-3.jpg', 1600, 1067, 'Exclusivity: the KDP Select question'],
       ['pic-4.jpg', 1600, 900, 'What you own when you sell direct'],
-      ['pic-5.jpg', 1600, 1067, 'Choosing your split'],
+      ['pic-5.jpg', 1600, 1067, 'The mistakes that cost money'],
     ],
     'arc-team': [
       ['pic-1.jpg', 1600, 1600, 'Why the first handful of reviews matters'],
@@ -294,36 +307,128 @@ test('blog: pictures inside an article stand after the first paragraph of the se
     'free-fonts-ebooks': [
       ['pic-1.jpg', 1024, 1024, 'What “free” has to mean for a book you sell'],
       ['pic-2.jpg', 1600, 873, 'How the 25 were chosen and checked'],
-      ['pic-3.jpg', 1408, 768, 'Where some of them came from'],
-      ['pic-4.jpg', 1600, 873, 'The EPUB wrinkle most guides skip'],
-      ['pic-5.jpg', 1600, 873, 'The mistakes people make'],
-      ['pic-6.jpg', 1600, 873, 'Before you embed a font'],
+      ['pic-3.jpg', 1600, 873, 'The list'],
+      ['pic-4.jpg', 1408, 768, 'Where some of them came from'],
+      ['pic-5.jpg', 1600, 873, 'The EPUB wrinkle most guides skip'],
+      ['pic-6.jpg', 1600, 873, 'The mistakes people make'],
     ],
-    'designed-digital-books': [['pic-1.jpg', 1600, 873, 'Reflowable books that get the small things right']],
-    'ebook-mistakes': [
+    // V, 2026-12-06: four more, each in the section its picture fits (his choice, "by what each shows")
+    '20-beautifully-designed-digital-books': [
+      ['pic-1.jpg', 1600, 873, 'How to read a book you mean to learn from'],
+      ['pic-2.jpg', 1600, 873, 'Reflowable books that get the small things right'],
+      ['pic-3.jpg', 1600, 1067, 'Books built for the browser'],
+      ['pic-4.jpg', 1067, 1600, 'Picture and reference books that use the screen'],
+      ['pic-5.jpg', 1600, 1067, 'What the missing books teach'],
+    ],
+    'ebook-mistakes-writers-make': [
       ['pic-1.jpg', 1600, 900, 'The cover and the listing'],
       ['pic-2.jpg', 1600, 1600, 'The words on the page'],
       ['pic-3.jpg', 1600, 1600, 'Pictures and the readers who cannot see them'],
       ['pic-4.jpg', 1600, 1600, 'The file and its navigation'],
       ['pic-5.jpg', 1600, 1600, 'Front matter, back matter and the rules'],
-      ['pic-6.jpg', 1600, 1600, 'Before you upload'],
+      ['pic-6.jpg', 1600, 1600, 'Front matter, back matter and the rules'],
     ],
     'open-source-publishing-tools': [
       ['pic-1.jpg', 1600, 873, 'What the licence actually promises you'],
       ['pic-2.jpg', 1600, 1600, 'Building and repairing the ebook: Sigil and calibre'],
       ['pic-3.jpg', 1600, 873, 'Print interiors and covers'],
-      ['pic-4.jpg', 1565, 1600, 'Your open-source toolkit, step by step'],
+      ['pic-4.jpg', 1565, 1600, 'The fine print on "open source"'],
+    ],
+    // The pages of 5 December's evening place their own pictures (V: "keep captions + alt"); V replaced two
+    // of the margins article's (pic-1, the wolves; pic-4, the waterhole), both landscape. The waterhole is cut
+    // above its painter's signature (V, 2026-12-05: "crop the signature out"): 2816 × 1440, so 1600 × 818.
+    'reader-friendly-margins-line-lengths': [
+      ['pic-1.jpg', 1600, 1067, 'How long should a line be'],
+      ['pic-2.jpg', 1600, 1600, 'Why the eye loses the line'],
+      ['pic-3.jpg', 1600, 1600, 'Print margins: what the printers require'],
+      ['pic-4.jpg', 1600, 818, 'Ebooks: you do not set the margins'],
+      ['pic-5.jpg', 1600, 1600, 'Putting it together on a real page'],
+    ],
+    'microtypography-small-details-transform-reading': [
+      ['pic-1.jpg', 1600, 1067, '1. The measure: how long a line should be'],
+      ['pic-2.jpg', 1600, 1067, '2. Leading: the air between lines'],
+      ['pic-3.jpg', 1600, 1600, '3. Hyphens and justification: keeping the edge even'],
+      ['pic-4.jpg', 1600, 1067, '4. Inside the letters: kerning, ligatures and figures'],
+      ['pic-5.jpg', 1200, 1600, '5. Breaks and edges: widows, orphans and drop caps'],
+    ],
+    'passive-income-digital-publishing': [
+      ['pic-1.jpg', 1600, 1600, 'The royalty map'],
+      ['pic-2.jpg', 1600, 1600, 'Pages, not sales'],
+      ['pic-3.jpg', 1600, 1600, 'Print still pays, just less per copy'],
+      ['pic-4.jpg', 1600, 1600, 'Going wide without giving it away'],
+      ['pic-5.jpg', 1600, 1600, 'What the medians say'],
+    ],
+    // The six of 6 December place their own pictures too.
+    '10-typography-rules-worth-breaking': [
+      ['pic-1.jpg', 1600, 1600, 'The line: how long, how loose'],
+      ['pic-2.jpg', 1600, 1600, 'The edges: justify and centre'],
+      ['pic-3.jpg', 1600, 1600, 'The faces: serif, sans, and how many'],
+      ['pic-4.jpg', 1600, 1600, 'Shouting, quietly'],
+      ['pic-5.jpg', 1600, 1600, 'Black ink and lonely lines'],
+    ],
+    'inside-a-beautiful-poetry-epub': [
+      ['pic-1.jpg', 1280, 1280, 'The line is the unit'],
+      ['pic-2.jpg', 1600, 1600, 'What one real poetry EPUB does'],
+      ['pic-3.jpg', 1600, 1600, 'Reflowable first, fixed layout only with cause'],
+      ['pic-4.jpg', 1600, 1600, 'When a line will not fit'],
+      ['pic-5.jpg', 1600, 1600, 'Type, space and quiet pages'],
+    ],
+    'publishing-short-form-digital-books': [
+      ['pic-1.jpg', 1600, 1600, 'What counts as short'],
+      ['pic-2.jpg', 1600, 1600, 'Why short books behave differently'],
+      ['pic-3.jpg', 1600, 1600, 'The price trap'],
+      ['pic-4.jpg', 1600, 1600, 'Exclusive or wide'],
+      ['pic-5.jpg', 1600, 1600, 'What a short book still needs'],
+    ],
+    'the-most-overused-book-fonts': [
+      ['pic-1.jpg', 1600, 1600, '1. How a font becomes overused'],
+      ['pic-2.jpg', 1600, 1600, '2. Times New Roman: the newspaper serif'],
+      ['pic-3.jpg', 1600, 1600, '3. Helvetica and Arial: the lookalike twins'],
+      ['pic-4.jpg', 1600, 1600, '4. Calibri and Georgia: the screen defaults'],
+      ['pic-5.jpg', 1600, 1600, '5. Comic Sans and Papyrus: the costume faces'],
+    ],
+    'what-ai-means-for-independent-authors': [
+      ['pic-1.jpg', 1600, 1600, 'Two words that decide everything'],
+      ['pic-2.jpg', 1600, 1600, 'What each store asks of you'],
+      ['pic-3.jpg', 1600, 1600, 'Who owns an AI-assisted book'],
+      ['pic-4.jpg', 1600, 1600, 'What readers think, and what to tell them'],
+      ['pic-5.jpg', 1600, 1600, 'Where AI genuinely helps, and where it quietly hurts'],
+    ],
+    'what-books-can-learn-from-game-design': [
+      ['pic-1.jpg', 1600, 1600, '1. Teach the reader to read your book'],
+      ['pic-2.jpg', 1600, 1600, '2. Let the reader set the difficulty'],
+      ['pic-3.jpg', 1600, 1600, '3. Show the reader their progress'],
+      ['pic-4.jpg', 1600, 1600, '4. Let the reader fail cheaply'],
+      ['pic-5.jpg', 1600, 1600, '5. Hide the world in the margins'],
     ],
   };
-  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). The checklist's
-  // list has a label over it (p.label), which is not a paragraph: the picture follows the list, never
-  // standing between a label and its list.
-  const AFTER_LIST = new Set(['The mistakes people make', 'Before you embed a font', 'Reflowable books that get the small things right',
-    'Your open-source toolkit, step by step', 'The checklist', 'Before you choose a tool', 'Before you upload']);
+  // A page that places its own pictures puts each at the end of its section: right above the break, or above
+  // the next heading where no break stands there (typography's last, above the checklist) - unless the page puts
+  // it inside its section, where PAGE_BEFORE names the paragraph it stands above (short-form's five).
+  const PAGE_PLACED = new Set(['reader-friendly-margins-line-lengths', 'microtypography-small-details-transform-reading',
+    'passive-income-digital-publishing', '10-typography-rules-worth-breaking', 'inside-a-beautiful-poetry-epub',
+    'publishing-short-form-digital-books', 'the-most-overused-book-fonts', 'what-ai-means-for-independent-authors',
+    'what-books-can-learn-from-game-design']);
+  const PAGE_BEFORE: Record<string, string> = {
+    'publishing-short-form-digital-books pic-1.jpg': '<p>My advice: judge the length',
+    'publishing-short-form-digital-books pic-2.jpg': '<p>My advice: treat completion',
+    'publishing-short-form-digital-books pic-3.jpg': '<p>The other stores do',
+    'publishing-short-form-digital-books pic-4.jpg': '<p>My advice: enrol in',
+    'publishing-short-form-digital-books pic-5.jpg': '<p>My advice: keep the',
+  };
+  // The sections that are a list, with no paragraph: the picture follows the list (2026-12-04). (A label over
+  // a list, p.label, is not a paragraph: a picture never stands between a label and its list. No pictured
+  // section has one since the checklist's picture left the closing list, 2026-12-05.)
+  const AFTER_LIST = new Set(['The mistakes people make', 'Reflowable books that get the small things right',
+    'The mistakes that cost money', 'Books built for the browser', 'Picture and reference books that use the screen']);
   // A picture pictures.txt puts after a named line ("| after: words"): right after the block that holds it,
-  // a list as a whole (V, 2026-12-05: "put the last image after this line").
+  // a list as a whole, or a paragraph (V, 2026-12-05: "put the last image after this line"). The last three
+  // close the section before the closing list, the pictures that left it (V, 2026-12-05).
   const AFTER_LINE: Record<string, string> = {
     'free-vs-paid-tools pic-5.jpg': 'Paying a monthly subscription for a book a year, or buying a Mac-only app for a Windows household.',
+    'open-source-publishing-tools pic-4.jpg': 'study how clean markup is made',
+    'pre-launch-checklist pic-5.jpg': 'our guide to building an ARC team covers delivery',
+    'ebook-mistakes-writers-make pic-6.jpg': 'inform us of the use of such tools or processes',
   };
   for (const [slug, want] of Object.entries(PLACED)) {
     const p = blog.bySlug.get(slug)!;
@@ -338,7 +443,16 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       const heading = h[0].replace(/^<h2>|<\/h2>$/g, '');
       const label = (b: string) => b.startsWith('<p class="label">');
       const line = AFTER_LINE[`${slug} ${x.file}`];
-      if (line) {
+      const before = PAGE_BEFORE[`${slug} ${x.file}`];
+      if (PAGE_PLACED.has(slug) && before) {
+        assert.ok(blocks[i + 1].startsWith(before), `${slug} ${x.file}: where the page puts it, above ${before}`);
+      } else if (PAGE_PLACED.has(slug)) {
+        const next = `${slug} ${x.file}` === '10-typography-rules-worth-breaking pic-5.jpg' ? '<h2>Checklist</h2>' : '<hr />';
+        assert.equal(blocks[i + 1], next, `${slug} ${x.file}: where the page puts it, closing its section`);
+      } else if (line && /^<p[ >]/.test(blocks[i - 1])) {
+        assert.ok(i - 1 > h[1], `${slug} ${x.file}: right after a paragraph of its section`);
+        assert.ok(blocks[i - 1].replace(/<[^>]+>/g, '').includes(line), `${slug} ${x.file}: the paragraph holds the line`);
+      } else if (line) {
         const open = blocks.slice(0, i).map((b, k) => [b, k] as const).filter(([b]) => /^<[uo]l[ >]/.test(b)).pop()!;
         assert.ok(open[1] > h[1] && /^<\/[uo]l>$/.test(blocks[i - 1]), `${slug} ${x.file}: right after a list of its section`);
         assert.ok(blocks.slice(open[1], i).includes(`<li>${line}</li>`), `${slug} ${x.file}: the list holds the line`);
@@ -360,12 +474,107 @@ test('blog: pictures inside an article stand after the first paragraph of the se
   assert.deepEqual(blog.posts.filter((q) => q.pictures.length).map((q) => q.slug).sort(), Object.keys(PLACED).sort());
 });
 
+test('blog: a page\'s own pictures keep their alt text and captions; every other picture is an illustration (V, 2026-12-05)', () => {
+  // V, 2026-12-05: "keep captions + alt". The three pages of that evening place their own pictures, with alt
+  // text on each and, in two of them, a caption of the writer's words under it, the cover's included.
+  const blog = loadBlogContent('en');
+  const CAPTIONED: Record<string, { lead: string | null; captions: string[] }> = {
+    'reader-friendly-margins-line-lengths': { lead: null, captions: [] },
+    'microtypography-small-details-transform-reading': {
+      lead: 'A bookbinder’s workbench, seen from above.',
+      captions: ['Even spacing, like place settings along a table.', 'Lines of washing, hung at even intervals.',
+        'Even courses, one brick askew.', 'Two swallows, wings nearly touching.', 'One window lit at the very top.'],
+    },
+    'passive-income-digital-publishing': {
+      lead: 'A book already written can keep selling.',
+      captions: ['Work the royalty map out before setting a price.', 'Subscription reading pays by the page or by the minute.',
+        'The printing bill comes out of every copy.', 'More shops, more cuts.', 'The backlist is where income steadies.'],
+    },
+    // The six of 6 December. Typography's captions repeat each picture's alt text, as its page writes them.
+    '10-typography-rules-worth-breaking': {
+      lead: null,
+      captions: ['Watercolour brush strokes of different lengths in indigo, ochre and rust on cream paper',
+        'Linocut print of a hedgerow, one half clipped straight and the other half wild, with birds perched in it',
+        'Three handmade ceramic vessels of different shapes on a pale wooden shelf',
+        'Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard',
+        'Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge'],
+    },
+    'inside-a-beautiful-poetry-epub': {
+      lead: 'Cover: a bench by still water, early morning. The poem, like the bench, is a place to sit with something unfinished.',
+      captions: ['A pier, one straight line.', 'Hills in cut paper.', 'Boots by the hearth.', 'A tortoise, unhurried.', 'A fox in clay.'],
+    },
+    'publishing-short-form-digital-books': { lead: null, captions: [] },
+    'the-most-overused-book-fonts': {
+      lead: 'A compositor’s type case, holding far more faces than any one book needs.',
+      captions: ['Seven identical notebooks, one leaning out of line.', 'A stack of newspapers, tied with string.',
+        'Two signs, alike in every way that matters.', 'An empty stage, one chair, and a programme waiting to be read.',
+        'Five towers, all built from the same pattern.'],
+    },
+    'what-ai-means-for-independent-authors': {
+      lead: 'One boat painted differently from the rest of the fleet.',
+      captions: ['Two vessels, alike at a glance, made in different ways.', 'Every counter has its own form to fill in.',
+        'What is yours on the desk, and what is not.', 'Handwork, labelled as handwork.', 'Check the work before it goes out.'],
+    },
+    'what-books-can-learn-from-game-design': {
+      lead: 'A wooden maze, three small figures and a stack of plain books on a workbench.',
+      captions: ['Pruning a small pine, one branch at a time.', 'A coat in progress on a dress form, pins at hand.',
+        'Flour on a rising loaf, before the oven.', 'Seedlings in trays outside a potting shed.',
+        'A valley in stained glass: river, pines and one small cabin.'],
+    },
+  };
+  for (const p of blog.posts) {
+    const own = CAPTIONED[p.slug];
+    if (!own) {
+      assert.ok(p.pictures.every((x) => x.alt === '' && x.caption === null), `${p.slug}: its pictures are illustrations, alt="" and uncaptioned`);
+      assert.equal(p.thumbnailAlt, '', `${p.slug}: its lead picture is an illustration`);
+      assert.equal(p.thumbnailCaption, null, `${p.slug}: its lead picture has no caption`);
+      continue;
+    }
+    assert.ok(p.thumbnailAlt.length > 20 && p.pictures.every((x) => x.alt.length > 20), `${p.slug}: every picture keeps its page's alt text`);
+    assert.equal(p.thumbnailCaption, own.lead, `${p.slug}: the cover's caption`);
+    assert.deepEqual(p.pictures.filter((x) => x.caption !== null).map((x) => x.caption), own.captions, `${p.slug}: the captions, word for word`);
+  }
+  // V approved the alt text of the picture he put in (2026-12-05: "alt text is fine").
+  assert.equal(blog.bySlug.get('reader-friendly-margins-line-lengths')!.pictures[0].alt,
+    'Aerial photograph of five grey wolves walking in single file along a straight track through snow, between scattered spruce trees.');
+  // As served: the caption under its picture, the alt on it; the lead's in the post's own picture frame.
+  const micro = blog.bySlug.get('microtypography-small-details-transform-reading')!;
+  const html = renderBlogPost(testConfig(), blog, micro);
+  assert.match(html, /<figure class="pic"><img [^>]*alt="Mosaic of two swallows[^"]*" loading="lazy" decoding="async" \/><figcaption>Two swallows, wings nearly touching\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="post-pic"><img [^>]*alt="A bookbinder's workbench seen from above: [^"]*" \/><figcaption>A bookbinder’s workbench, seen from above\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="pic tall"><img [^>]*alt="Paper collage[^"]*"[^>]*\/><figcaption>One window lit at the very top\.<\/figcaption><\/figure>/);
+  // A caption standing anywhere but under its picture is not something the blog serves.
+  const stray: BlogContent = { ...blog, posts: [{ ...micro, body: micro.body.replace('<section class="sources">', '<figcaption>loose</figcaption>\n<section class="sources">') }] };
+  assert.match(checkBlogContent(stray).join(' | '), /a picture in the article that is not/);
+});
+
+test('blog: no picture in an article\'s last section, the closing list (V, 2026-12-05)', () => {
+  // "We do not need to put any images after we provide the end list to the reader": bottom up, the page reads
+  // sources, stamp, the closing list, the Beuk-mark break, then the last picture. tools/blog/import_post.py
+  // refuses such a picture too; this holds the committed posts to it.
+  const blog = loadBlogContent('en');
+  for (const p of blog.posts) {
+    const blocks = p.body.split('\n');
+    const end = blocks.findIndex((b) => b.startsWith('<section class="sources">'));
+    const article = blocks.slice(0, end);
+    const closing = article.map((b, k) => [b, k] as const).filter(([b]) => b.startsWith('<h2>')).pop()!;
+    const late = article.slice(closing[1]).filter((b) => b.includes('<figure class="pic">'));
+    assert.deepEqual(late, [], `${p.slug}: a picture in its closing section, ${closing[0]}`);
+  }
+  // the five that broke it on 2026-12-05 now end the section before the closing list with their last picture
+  for (const slug of ['free-fonts-ebooks', 'selling-direct-vs-amazon', 'open-source-publishing-tools', 'pre-launch-checklist', 'ebook-mistakes-writers-make']) {
+    const blocks = blog.bySlug.get(slug)!.body.split('\n');
+    const last = blocks.map((b, k) => [b, k] as const).filter(([b]) => b.includes('<figure class="pic">')).pop()!;
+    assert.equal(blocks[last[1] + 1], '<hr />', `${slug}: the last picture stands right above the Beuk-mark break`);
+  }
+});
+
 test('blog content: the check names what an article must not hold', () => {
   const real = loadBlogContent('en');
   const p = real.posts[0];
   const bad = (body: string): string[] => {
     // the pictures as parsePost reads them from this body (the real post's own are in its body, not this one)
-    const post: BlogPost = { ...p, body, pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: 1600, height: 873, version: '' })) };
+    const post: BlogPost = { ...p, body, pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({ file: m[1], width: 1600, height: 873, version: '', alt: m[4], caption: m[5] ?? null })) };
     const c: BlogContent = { posts: [post], bySlug: new Map([[post.slug, post]]), stamp: '' };
     return checkBlogContent(c);
   };
@@ -405,7 +614,7 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     assert.ok(!/<script|\sstyle="/.test(index.html), 'no script and no inline style (the Caddyfile policy)');
     const order = [...index.html.matchAll(/<li class="tile(?: newest)?">\s*<a href="\/blog\/([a-z0-9-]+)">/g)].map((m) => m[1]);
     assert.deepEqual(order, SLUGS_NEWEST_FIRST);
-    assert.match(index.html, /<li class="tile newest">\s*<a href="\/blog\/ebook-mistakes">/);
+    assert.match(index.html, /<li class="tile newest">\s*<a href="\/blog\/the-most-overused-book-fonts">/);
     assert.equal((index.html.match(/class="t-pic"/g) ?? []).length, SLUGS_NEWEST_FIRST.length);
 
     const p = blog.bySlug.get('arc-team')!;
@@ -489,9 +698,62 @@ test('blog pages: the index, an article, its picture; the site shell; unknown ad
     const xml = await (await fetch(`${s.base}/sitemap.xml`)).text();
     assert.match(xml, /<loc>[^<]*\/blog<\/loc>/);
     for (const slug of SLUGS_NEWEST_FIRST) assert.match(xml, new RegExp(`<loc>[^<]*/blog/${slug}</loc>`));
+    for (const old of MOVED_POSTS.keys()) assert.ok(!xml.includes(`/blog/${old}<`), `the sitemap lists /blog/${old} no more`);
   } finally {
     await s.close();
   }
+});
+
+test('blog: every correction in tools/blog/corrections.json is for a post that is here', async () => {
+  // The importer finds a post's corrections by its slug. A post renamed without re-keying them would be
+  // imported without them, and nothing would say so (2026-12-06: ebook-mistakes became ebook-mistakes-writers-make).
+  const { readFileSync } = await import('node:fs');
+  const corrections = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '..', 'tools', 'blog', 'corrections.json'), 'utf8'));
+  const slugs = Object.keys(corrections).filter((k) => !k.startsWith('_'));
+  const blog = loadBlogContent('en');
+  assert.deepEqual(slugs.filter((s) => !blog.bySlug.has(s)), []);
+  assert.equal(slugs.length, 12);
+});
+
+test('blog: an article that changed its address sends its old one, and its pictures\', to the new (V, 2026-12-06)', async () => {
+  // V, 2026-12-06: the folders dated one a day, two renamed; both were live, so their old links redirect.
+  assert.deepEqual([...MOVED_POSTS], [
+    ['ebook-mistakes', 'ebook-mistakes-writers-make'],
+    ['designed-digital-books', '20-beautifully-designed-digital-books'],
+  ]);
+  const db = await createTestDb();
+  const s = await startTestServer(db);
+  try {
+    const get = async (p: string) => {
+      const r = await fetch(`${s.base}${p}`, { redirect: 'manual' });
+      return [r.status, r.headers.get('location')] as const;
+    };
+    assert.deepEqual(await get('/blog/ebook-mistakes'), [301, '/blog/ebook-mistakes-writers-make']);
+    assert.deepEqual(await get('/blog/ebook-mistakes/'), [301, '/blog/ebook-mistakes-writers-make']);
+    assert.deepEqual(await get('/blog/designed-digital-books'), [301, '/blog/20-beautifully-designed-digital-books']);
+    assert.deepEqual(await get('/blog/ebook-mistakes/thumb.jpg'), [301, '/blog/ebook-mistakes-writers-make/thumb.jpg']);
+    assert.deepEqual(await get('/blog/designed-digital-books/pic-1-640.jpg'), [301, '/blog/20-beautifully-designed-digital-books/pic-1-640.jpg']);
+    // only what the article has: no other file, and no other address, is sent anywhere
+    assert.deepEqual(await get('/blog/ebook-mistakes/post.html'), [404, null]);
+    assert.deepEqual(await get('/blog/ebook-mistakes/pic-9.jpg'), [404, null]);
+    for (const p of ['/blog/constructor', '/blog/__proto__', '/blog/toString/thumb.jpg', '/blog/ebook-mistakes-x'])
+      assert.equal((await get(p))[0], 404, p);
+    // the new address is the article
+    const page = await getPage(s.base, '/blog/ebook-mistakes');
+    assert.equal(page.status, 200);
+    assert.match(page.html, /<link rel="canonical" href="[^"]*\/blog\/ebook-mistakes-writers-make"/);
+  } finally {
+    await s.close();
+  }
+  // The list holds to the posts: an old address that is a post again, or a new one that is gone, is reported.
+  const blog = loadBlogContent('en');
+  const back = new Map(blog.bySlug);
+  back.set('ebook-mistakes', blog.bySlug.get('ebook-mistakes-writers-make')!);
+  back.delete('20-beautifully-designed-digital-books');
+  assert.deepEqual(checkMovedPosts({ ...blog, bySlug: back }), [
+    '/blog/ebook-mistakes is a post again and is listed as moved (MOVED_POSTS)',
+    '/blog/designed-digital-books moves to /blog/20-beautifully-designed-digital-books, which is no post (MOVED_POSTS)',
+  ]);
 });
 
 test('blog: Caddy sends /blog and its articles to the app, and nothing else that starts with "blog"', async () => {
