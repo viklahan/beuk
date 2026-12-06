@@ -25,7 +25,49 @@ V's method, 2026-12-06:
 | Round 3, 20 mistakes | v2 (9398a3cf) | yes | **12** (9 for the right reason) | **6 of 8** (4 for the right reason) |
 | Rounds 1 to 3 again | v3 (340992a7) | **no**: all three taught v3 | 30, 18 and 17 | 9 of 9, 5 of 6, 7 of 8 |
 | Round 4, 20 mistakes | v3 (340992a7) | yes | **11** (7 for the right reason) | **3 of 8** (1 for the right reason) |
-| Rounds 1 to 4 again | v4 | **no**: v4 was written after all four keys were open | 30, 18, 17 and 14 | 9 of 9, 5 of 6, 7 of 8, 3 of 8 |
+| Rounds 1 to 4 again | v4 (9ba1db60) | **no**: v4 was written after all four keys were open | 30, 18, 17 and 14 | 9 of 9, 5 of 6, 7 of 8, 3 of 8 |
+| Round 5, 20 mistakes | v4 (9ba1db60) | yes | **11** (6 for the right reason, 1 borderline, 4 luck) | **5 of 8** (3 for the right reason) |
+
+## Round 5 (V: "round 5", 2026-12-06)
+
+A fresh agent planted 20 mistakes: 8 facts, and for the first time 3 signs of machine-written prose ("ai"), at
+least two of them in wordings the prompt does not quote. It was barred from the editor, from the skills' word lists
+and from every other file in the job's folder, and it avoided every edit of rounds 1 to 4. v4 was committed
+(9ba1db60) before the run, which checked that the editor was byte for byte that commit. The key was opened after
+`findings-v4.json` was written.
+
+**Right reason (6):** r5-02 (a source note's 333-page example made 400: `facts.source-note`), r5-03 (Draft2Digital's
+10% given to IngramSpark: `facts.org-figure`), r5-06 (a $14.99 ebook paid at 70% outside KDP's band: `facts.new-number`
+on $10.39), r5-07 (a caption paraphrased), r5-13 ("Think of…" in the conclusion), r5-20 ("the future looks bright":
+`slop.inflated`).
+
+**Flagged elsewhere, by the right mechanism:** r5-17 (source 7's link swapped for source 6's page). The source check
+read the wrong page and did not find the sentence's "60" days on it; the flag sits on the body sentence, not the link.
+
+**Borderline:** r5-05 (a double negative), only a Hemingway hard-sentence flag.
+
+**Luck (4):** r5-01 ("In the world of digital publishing, …": Hemingway and the figures count), r5-12 (", rewarding
+the books that keep readers coming back": Hemingway), r5-09 ("follows readers who finish" made "comes only from":
+write-good's "only"), r5-14 (5,699 "published" authors made "self-published": a flag on the $2,000).
+
+**Missed (8):**
+
+| Plant | What it needed |
+|---|---|
+| r5-04 "Authors selling through bookshops should budget for returns." | an order in the third person; `voice.order` knows "you should", not "Authors … should" |
+| r5-08 thumbnailHeight 900 made 1600 | the cover's front matter against its 16:9 prompt, or against the original's |
+| r5-10 "less a launch-day decision then one" | then/than; LanguageTool did not flag it here |
+| r5-11 a source title, "Ingram's" made "IngramSpark's" | source titles read against the original's list, or against the page |
+| r5-15 the rule between two body sections removed | `<hr />` between body sections |
+| r5-16 a source note's 7 July 2026 made 7 June | months in source notes against the original; `--sources` reads the body, not the notes |
+| r5-18 "means selling" made "refers to the practice of making a book available for sale" | wordiness that Hemingway and write-good both let through |
+| r5-19 Select's automatic renewal reversed | a reversed condition: nothing compares conditions |
+
+**What round 5 says about v4.** The machine-prose checks are word lists, and they caught only the tell that was on
+a list. The two in new wordings went past them, and Hemingway caught those by luck. Facts: 3 of 8 for the right
+reason, against 2, 2, 4 and 1 in rounds 1 to 4, and all three by checks older than v4.
+The source check caught one plant (r5-17) by reading the page, and it cannot see what changes inside the sources
+list itself (r5-11, r5-16).
 
 ## v4: five published writing skills (V, 2026-12-06)
 
@@ -193,14 +235,15 @@ Run against itself, the original raises 0 fact flags.
 Shape, voice and prose mistakes were all caught in rounds 1 and 2. Round 3 used new wordings, and voice fell to 1 of 3.
 Round 4's shape plants were structural, and v3 had no check for two of them:
 
-| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) | Round 4 (v3) |
-|---|---|---|---|---|
-| Shape | 6 of 6 | 4 of 4 | 2 of 3 | 1 of 3 |
-| Voice | 4 of 4 | 3 of 3 | 1 of 3 | 3 of 3 (1 by luck) |
-| Prose | 3 of 3 | 3 of 3 | 2 of 2 | 1 of 2 |
-| Grammar | 1 of 3 | 1 of 2 | 0 of 2 | 2 of 2 (1 by luck) |
+| Family | Round 1 (v0) | Round 2 (v1) | Round 3 (v2) | Round 4 (v3) | Round 5 (v4) |
+|---|---|---|---|---|---|
+| Shape | 6 of 6 | 4 of 4 | 2 of 3 | 1 of 3 | 1 of 2 |
+| Voice | 4 of 4 | 3 of 3 | 1 of 3 | 3 of 3 (1 by luck) | 1 of 2 |
+| Prose | 3 of 3 | 3 of 3 | 2 of 2 | 1 of 2 | 1 of 2 (borderline) |
+| Grammar | 1 of 3 | 1 of 2 | 0 of 2 | 2 of 2 (1 by luck) | 0 of 1 |
+| Machine-written prose | | | | | 3 of 3 (2 by luck) |
 
-Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8, then 1 of 8 for the right reason. Lessons learned from one round
+Facts are the weak spot: blind, 2 of 9, then 2 of 6, then 4 of 8, then 1 of 8, then 3 of 8 for the right reason. Lessons learned from one round
 catch that round's mistakes, and only partly carry over to new mistakes of the same family.
 
 A person still reads every fact against its source before anything deploys. The editor narrows where to look; it does not replace that read.
