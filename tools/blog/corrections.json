@@ -216,13 +216,13 @@
     },
     {
       "from": "<figcaption>Two swallows, wings nearly touching.</figcaption>",
-      "to": "<figcaption>Embed a face only where the face is the point, and leave the body to the device.</figcaption>",
-      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “embed a face only where the face is the point” … “and leave the body to the device.”"
+      "to": "<figcaption>Never fake small capitals by shrinking full capitals.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “never fake small capitals by shrinking full capitals.”"
     },
     {
       "from": "<figcaption>One window lit at the very top.</figcaption>",
-      "to": "<figcaption>A drop cap that fits at one size can collide with the second line at another.</figcaption>",
-      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “if you use a drop cap” … “a cap that fits at one size can collide with the second line at another.”"
+      "to": "<figcaption>The line left at the bottom is an orphan. The line carried to the top is a widow.</figcaption>",
+      "why": "Caption (V, 2026-12-06: a caption carries a line of its section, never a description of the picture; the alt text still describes it). From the article's own words: “The line left at the bottom is an orphan. The line carried to the top is a widow.”"
     }
   ],
   "passive-income-digital-publishing": [

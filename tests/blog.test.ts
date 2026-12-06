@@ -488,8 +488,8 @@ test('blog: a page\'s own pictures keep their alt text and captions; every other
       captions: ['In a reflowable ebook you do not set the line length at all.',
         'Too little, and descenders tangle with the ascenders below them. Too much, and the lines stop belonging to each other.',
         'Justification needs words that can break.',
-        'Embed a face only where the face is the point, and leave the body to the device.',
-        'A drop cap that fits at one size can collide with the second line at another.'],
+        'Never fake small capitals by shrinking full capitals.',
+        'The line left at the bottom is an orphan. The line carried to the top is a widow.'],
     },
     'passive-income-digital-publishing': {
       lead: 'A book already written can keep selling.',
@@ -559,9 +559,9 @@ test('blog: a page\'s own pictures keep their alt text and captions; every other
   // As served: the caption under its picture, the alt on it; the lead's in the post's own picture frame.
   const micro = blog.bySlug.get('microtypography-small-details-transform-reading')!;
   const html = renderBlogPost(testConfig(), blog, micro);
-  assert.match(html, /<figure class="pic"><img [^>]*alt="Mosaic of two swallows[^"]*" loading="lazy" decoding="async" \/><figcaption>Embed a face only where the face is the point, and leave the body to the device\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="pic"><img [^>]*alt="Mosaic of two swallows[^"]*" loading="lazy" decoding="async" \/><figcaption>Never fake small capitals by shrinking full capitals\.<\/figcaption><\/figure>/);
   assert.match(html, /<figure class="post-pic"><img [^>]*alt="A bookbinder's workbench seen from above: [^"]*" \/><figcaption>When the pages feel hard to read, the cause is usually not the writing\. It is a handful of small type decisions\.<\/figcaption><\/figure>/);
-  assert.match(html, /<figure class="pic tall"><img [^>]*alt="Paper collage[^"]*"[^>]*\/><figcaption>A drop cap that fits at one size can collide with the second line at another\.<\/figcaption><\/figure>/);
+  assert.match(html, /<figure class="pic tall"><img [^>]*alt="Paper collage[^"]*"[^>]*\/><figcaption>The line left at the bottom is an orphan\. The line carried to the top is a widow\.<\/figcaption><\/figure>/);
   // A caption standing anywhere but under its picture is not something the blog serves.
   const stray: BlogContent = { ...blog, posts: [{ ...micro, body: micro.body.replace('<section class="sources">', '<figcaption>loose</figcaption>\n<section class="sources">') }] };
   assert.match(checkBlogContent(stray).join(' | '), /a picture in the article that is not/);
