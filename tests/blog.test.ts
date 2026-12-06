@@ -404,9 +404,10 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-5.jpg', 1600, 1600, '5. Hide the world in the margins'],
     ],
   };
-  // A page that places its own pictures puts each at the end of its section: right above the break, or above
-  // the next heading where no break stands there (typography's last, above the checklist) - unless the page puts
-  // it inside its section, where PAGE_BEFORE names the paragraph it stands above (short-form's five).
+  // A page that places its own pictures puts each at the end of its section, right above the break - unless the
+  // page puts it inside its section, where PAGE_BEFORE names the paragraph it stands above (short-form's five).
+  // (Typography's last stood above its checklist with no break until 2026-12-06, when the page's missing break
+  // was restored by a correction: every heading after the first follows a rule.)
   const PAGE_PLACED = new Set(['reader-friendly-margins-line-lengths', 'microtypography-small-details-transform-reading',
     'passive-income-digital-publishing', '10-typography-rules-worth-breaking', 'inside-a-beautiful-poetry-epub',
     'publishing-short-form-digital-books', 'the-most-overused-book-fonts', 'what-ai-means-for-independent-authors',
@@ -449,8 +450,7 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       if (PAGE_PLACED.has(slug) && before) {
         assert.ok(blocks[i + 1].startsWith(before), `${slug} ${x.file}: where the page puts it, above ${before}`);
       } else if (PAGE_PLACED.has(slug)) {
-        const next = `${slug} ${x.file}` === '10-typography-rules-worth-breaking pic-5.jpg' ? '<h2>Checklist</h2>' : '<hr />';
-        assert.equal(blocks[i + 1], next, `${slug} ${x.file}: where the page puts it, closing its section`);
+        assert.equal(blocks[i + 1], '<hr />', `${slug} ${x.file}: where the page puts it, closing its section`);
       } else if (line && /^<p[ >]/.test(blocks[i - 1])) {
         assert.ok(i - 1 > h[1], `${slug} ${x.file}: right after a paragraph of its section`);
         assert.ok(blocks[i - 1].replace(/<[^>]+>/g, '').includes(line), `${slug} ${x.file}: the paragraph holds the line`);
