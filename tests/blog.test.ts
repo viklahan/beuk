@@ -352,11 +352,12 @@ test('blog: pictures inside an article stand after the first paragraph of the se
       ['pic-5.jpg', 1200, 1600, '5. Breaks and edges: widows, orphans and drop caps'],
     ],
     'passive-income-digital-publishing': [
-      ['pic-1.jpg', 1600, 1600, 'The royalty map'],
-      ['pic-2.jpg', 1600, 1600, 'Pages, not sales'],
-      ['pic-3.jpg', 1600, 1600, 'Print still pays, just less per copy'],
-      ['pic-4.jpg', 1600, 1600, 'Going wide without giving it away'],
-      ['pic-5.jpg', 1600, 1600, 'What the medians say'],
+      // V, 2026-12-06: restructured as introduction, pull quote, four body sections, conclusion and a closer.
+      ['pic-1.jpg', 1600, 1600, 'What you set once'],
+      ['pic-2.jpg', 1600, 1600, 'A second stream: borrowed books'],
+      ['pic-3.jpg', 1600, 1600, 'Print, and the long wait'],
+      ['pic-4.jpg', 1600, 1600, 'Going wide'],
+      ['pic-5.jpg', 1600, 1600, 'So, is it passive?'],
     ],
     // The six of 6 December place their own pictures too.
     '10-typography-rules-worth-breaking': [
@@ -493,7 +494,9 @@ test('blog: a page\'s own pictures keep their alt text and captions; every other
     },
     'passive-income-digital-publishing': {
       lead: 'A book already written can keep selling.',
-      captions: ['Work the royalty map out before setting a price.', 'Subscription reading pays by the page or by the minute.',
+      // The first caption was an order until 2026-12-06 ("Work the royalty map out before setting a price.");
+      // it is now a line of its section, as every caption is.
+      captions: ['You choose the price and the route once, and they count on every copy.', 'Subscription reading pays by the page or by the minute.',
         'The printing bill comes out of every copy.', 'More shops, more cuts.', 'The backlist is where income steadies.'],
     },
     '10-typography-rules-worth-breaking': {
@@ -847,8 +850,9 @@ test('blog: no note marks in the text; the sources behind one line at the end (V
     assert.ok(!/popover|src-card|src-open|cite-open|cite-jump/.test(html), `${p.slug}: no cards, no note buttons`);
     assert.ok(!/<script/i.test(html), `${p.slug}: no script`);
   }
-  // 754 until the passive-income article was rewritten as a blog (2026-12-06): 757.
-  assert.equal(notes, 757, 'the marks the stored articles keep and the page leaves out (2026-12-06)');
+  // 754 until the passive-income article was rewritten as a blog (2026-12-06): 757. 728 since it was restructured
+  // the same day (46 marks out, 17 in: the article now cites 16 of its 20 sources).
+  assert.equal(notes, 728, 'the marks the stored articles keep and the page leaves out (2026-12-06)');
 });
 
 test('blog: the pages link their stylesheet by the hash of its bytes, so a new page never meets an old sheet (2026-12-06)', async () => {

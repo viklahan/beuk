@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: an article's shape, starting with passive income
+
+- **The passive-income article now reads as an article about building passive income, not a table of royalty rates.** V read it live and said it was "too much math", and that the point was lost. It now has a fixed shape: an introduction, one line as a pull quote between two rules, four short sections of analysis and judgement, a conclusion that answers the title, and a short closer. Words: 1,885 → about 900. Figures in the text: 147 → 51. Paragraphs: 21 → 9.
+- **The closer rotates between Before you upload, Try this tonight, TL;DR and Freebie.** This article's is a Freebie: the real prompt that made its cover, copied word for word and checked against the picture.
+- **No new facts.** Facts that did not serve the point left the article, among them ISBN prices, Draft2Digital's fees and the printing formula. Their four sources left the list, which now holds 16. Where sentences shrank, their limits stayed: Kobo's rate is for original ebooks; the per-page rate is Written Word Media's estimate; the $12,800 median is income from books.
+- **The one caption that gave an order now carries a line of its section.** "Work the royalty map out before setting a price" became "You choose the price and the route once, and they count on every copy".
+- Checked as before: Hemingway grade 5, no weakeners, write-good passive voice 0, LanguageTool 0, no instructions to the reader. The only very hard sentence is the freebie prompt, which stays word for word.
+
 ## 2026-12-06 — Blog: the passive-income article rewritten as a blog
 
 - **The data first, then what it means, then what to do,** in paragraphs that lead into each other. The article had stacked figures sentence after sentence; now each section says what the figures add up to (a full read in Kindle+ is worth about half a sale; one returned paperback undoes more than two and a half sales; two single ISBNs already cost more than a block of ten).
