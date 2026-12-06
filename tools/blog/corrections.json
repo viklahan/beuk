@@ -24,7 +24,7 @@
       "why": "Source 2 cites the release itself: the v5.4.0 release on GitHub, its note to match."
     }
   ],
-  "ebook-mistakes": [
+  "ebook-mistakes-writers-make": [
     {
       "from": "A print PDF freezes every page as designed, and on Kindle the reader loses everything that makes an ebook reflowable. ",
       "to": "KDP lists PDF among its additional accepted formats, not among the formats it suggests.<sup class=\"cite\" id=\"cite-18-1\"><a href=\"#source-18\" aria-label=\"Source 18\">[18]</a></sup> ",
@@ -225,6 +225,748 @@
       "from": ">2023 Author Income Survey Report</a>",
       "to": ">U.S. Published Book Author 5-Year Income Study (2023)</a>",
       "why": "Source 18's title as the PDF gives it on its first page."
+    }
+  ],
+  "10-typography-rules-worth-breaking": [
+    {
+      "from": "Ten rules every typesetting guide repeats,",
+      "to": "Ten rules typesetting guides repeat,",
+      "why": "Claim 1, NOT IN SOURCE (uncited). 'every typesetting guide repeats' is a universal claim no cited source makes; several of the ten 'rules' are one source's range (e.g. Butterick's 120-145%, source 1). Dropping 'every' keeps the writer's sentence."
+    },
+    {
+      "from": "66 widely regarded as ideal.<sup class=\"cite\"><a href=\"#source-4\" id=\"cite-4-1\">4</a></sup> He is reporting a consensus among typographers, not announcing the result of an experiment.<sup class=\"cite\"><a href=\"#source-3\" id=\"cite-3-1\">3</a></sup>",
+      "to": "66 widely regarded as ideal.<sup class=\"cite\"><a href=\"#source-4\" id=\"cite-4-1\">4</a></sup><sup class=\"cite\"><a href=\"#source-3\" id=\"cite-3-1\">3</a></sup> He is reporting a consensus among typographers, not announcing the result of an experiment.<sup class=\"cite\"><a href=\"#source-3\" id=\"cite-3-2\">3</a></sup>",
+      "why": "Claim 2, DRIFT at source 4. Source 4 (Mitchell Kember's notes) says only: '45–75 characters is good, 66 is ideal.' The words 'satisfactory', 'single-column page' and 'widely regarded' are Bringhurst's as quoted in source 3: 'Anything from 45 to 75 characters is widely regarded as a satisfactory length of line for a single-column page ... The 66-character line (counting both letters and spaces) is widely regarded as ideal.' Both pages curl direct, read 5 Dec 2026. Adds a cite mark to source 3 (as cite-3-1, so source 3's back link still reaches its first citation; the later mark becomes cite-3-2)."
+    },
+    {
+      "from": "found the longest lines were read fastest, with comprehension unchanged",
+      "to": "found the longest lines were read faster than the shortest, with comprehension unchanged",
+      "why": "Claim 8, DRIFT. Source 6 abstract: 'Long lines (100 characters) were found to be read faster than very short lines (25 characters), while comprehension remained constant.' The full paper (the PDF linked from the same page) adds: '100 cpl is read significantly faster than 25 cpl ... No other pairwise comparisons ... were significantly different.' So 'fastest' of all six lengths is not shown. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "Butterick&#x27;s version is milder than the way it is usually quoted: use centred text sparingly.",
+      "to": "Butterick&#x27;s version is milder: use centred text sparingly.",
+      "why": "Claim 24, NOT IN SOURCE (uncited). How the rule is 'usually quoted' is not stated by any cited source. Source 1's words, which stay: 'Use centered text sparingly.' (the page's soft hyphens removed). curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "A centred paragraph gives the eye a different starting point on every line.",
+      "to": "Flush-left type gives the eye a constant starting point for each line;<sup class=\"cite\"><a href=\"#source-2\" id=\"cite-2-7\">2</a></sup> a centred paragraph does not.",
+      "why": "Claim 26, NOT IN SOURCE (uncited). No cited source says this of centred text. Source 2 says the converse: 'Type set flush left provides the eye a constant starting point for each line, making text easier to read.' curl direct, read 5 Dec 2026. The fix cites that and keeps the writer's point as its plain consequence."
+    },
+    {
+      "from": "Dyson noted that the Bernard reports had not been peer reviewed.",
+      "to": "Dyson argued that the Bernard reports had not been peer reviewed, though some also appeared in journals or conference proceedings.<sup class=\"cite\"><a href=\"#source-10\" id=\"cite-10-2\">10</a></sup>",
+      "why": "Claim 32, DRIFT (and uncited). Source 10: 'This research was initially published in Usability News ... Dyson (2005) argued that these reports could not be relied upon because they had not been peer reviewed. In fact, some of the reports were also published as articles in academic journals or conference proceedings'. 'noted' states Dyson's argument as fact and drops the source's rebuttal. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "no single type size or typeface optimises readability for everyone.<sup",
+      "to": "no single type size or typeface optimises readability for everyone in every situation.<sup",
+      "why": "Claim 31, DRIFT (scope). Source 11 abstract: '(2) no single type size or typeface optimizes readability for everyone in every situation'. curl direct (PDF), read 5 Dec 2026."
+    },
+    {
+      "from": "This is convention too, usually stated as two or three.",
+      "to": "This is convention too, sometimes stated as two or three.",
+      "why": "Claim 33, NOT IN SOURCE (uncited). How the rule is 'usually' stated is not in any cited source; source 12 is one instance: 'Don't use more than 2 or 3 typefaces (if that many).' curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "Capitals erase the shapes of words: mixed-case words have ascenders and descenders, and capitals flatten every word into a rectangle.",
+      "to": "Capitals flatten the shapes of words: mixed-case words have ascenders and descenders, and capitals give every word the same top and bottom.",
+      "why": "Claim 42, DRIFT. Source 12: 'All-caps has very little variation in word shape, because all the letters have the same top (the full ascent of the font) and the same bottom (the baseline, with almost no descenders).' 'erase' and 'into a rectangle' go beyond 'very little variation'. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "A 50-minute chapter in mixed case takes about 57 minutes in capitals (50 multiplied by 1.134 is 56.7).",
+      "to": "If that gap held, a 50-minute chapter in mixed case would take about 57 minutes in capitals (50 multiplied by 1.134 is 56.7).",
+      "why": "Claim 41, NOT IN SOURCE (the writer's extrapolation, stated as fact). Source 13's abstract reports a timed test (Chapman-Cook Speed of Reading Test): 'A difference of 13.4% was shown in favor of lower case vs. capitals'. Nothing about chapters. Arithmetic re-done: 50 x 1.134 = 56.7 (if the 13.4% is taken on the lower-case base instead, 50 / 0.866 = 57.7). Read via Wayback snapshot 12 Oct 2026 of the address the DOI resolves to (psycnet blocks automated readers), read 5 Dec 2026. The fix marks it as a conditional."
+    },
+    {
+      "from": "It cuts through descenders and adds nothing that italics cannot do better.",
+      "to": "It adds nothing that italics cannot do better.",
+      "why": "Claim 46, NOT IN SOURCE (uncited). No cited source says an underline cuts through descenders; source 1 says only 'Never underline, except perhaps for web links.' (soft hyphens removed) The remaining sentence is opinion inside the writer's 'In my experience' passage. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "colour must not be the only visual means of conveying information<sup class=\"cite\"><a href=\"#source-14\" id=\"cite-14-1\">14</a></sup>",
+      "to": "colour must not be the only visual means of conveying information<sup class=\"cite\"><a href=\"#source-18\" id=\"cite-18-1\">18</a></sup>",
+      "why": "Claim 47, NOT IN SOURCE at source 14. The F73 page names 'Success Criterion 1.4.1 (Use of Color)' but states neither its level nor its words. New source 18, WCAG 2.2 (W3C Recommendation 12 December 2024): 'Success Criterion 1.4.1 Use of Color (Level A) Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element.' Source 14 via WebFetch direct and Wayback 30 Nov 2026; source 18 via WebFetch direct and Wayback 3 Dec 2026, read 5 Dec 2026. Fix 27 re-points source 14's back link; fix 28 adds source 18."
+    },
+    {
+      "from": "states the consequence for links: removing the underline",
+      "to": "states the consequence for links within text: removing the underline",
+      "why": "Claim 48, DRIFT (scope). Source 14: 'links within text are often visually understood only from their own display attributes. Removing the underline and leaving only the color difference for such links would be a failure because there would be no other visual indication (besides color) that it is a link.' WebFetch direct and Wayback 30 Nov 2026, read 5 Dec 2026."
+    },
+    {
+      "from": "The maximum possible is 21 to 1, for pure black on pure white.</p>",
+      "to": "The maximum possible is 21 to 1, for pure black on pure white.<sup class=\"cite\"><a href=\"#source-18\" id=\"cite-18-2\">18</a></sup></p>",
+      "why": "Claim 51, NOT IN SOURCE (uncited; source 15, MDN, gives no maximum). Source 18, WCAG 2.2 glossary, contrast ratio: '(L1 + 0.05) / (L2 + 0.05)' ... 'Contrast ratios can range from 1 to 21 (commonly written 1:1 to 21:1).' Relative luminance is 'normalized to 0 for darkest black and 1 for lightest white', so black on white = 1.05 / 0.05 = 21. WebFetch direct and Wayback 3 Dec 2026, read 5 Dec 2026."
+    },
+    {
+      "from": "<p>A dark grey of 595959 on white measures 7.0 to 1,",
+      "to": "<p>By my calculation, a dark grey of 595959 on white measures 7.0 to 1,",
+      "why": "Claims 52, 54, 56, NOT IN SOURCE at source 15: MDN gives only thresholds ('Body text 4.5 : 1 7 : 1', 'Large-scale text ... 3 : 1'), no ratios for these greys. The source list's note already says they are 'the article’s own calculation'; the body did not. Re-computed with the WCAG 2.2 relative-luminance formula (source 18): 595959 = 7.0047, 767676 = 4.5422, 999999 = 2.8490 to 1. All three figures in the article are right. curl direct (MDN), read 5 Dec 2026."
+    },
+    {
+      "from": "the rule cannot be obeyed: there are no fixed pages.",
+      "to": "the rule cannot be guaranteed: there are no fixed pages.",
+      "why": "Claim 62, NOT IN SOURCE (uncited inference). Source 17 says only 'EPUB publications by default are intended to reflow to fit the available screen space.' 'cannot be obeyed' also contradicts the article's own advice two sentences later to 'set the widows and orphans properties in the ebook stylesheet as a request'. WebFetch direct and Wayback 28 Nov 2026, read 5 Dec 2026."
+    },
+    {
+      "from": "broken by one bold zigzag row in rose and mustard\"><figcaption>Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag row in rose and mustard</figcaption>",
+      "to": "broken by one bold zigzag band in rose and mustard\"><figcaption>Embroidered linen in a hoop: neat rows of small stitches broken by one bold zigzag band in rose and mustard</figcaption>",
+      "why": "Picture finding (step 5): inline-4-embroidery.webp shows a band of three stacked zigzag lines (rose, mustard, rose), not one row. Alt text and caption changed together. Viewed 5 Dec 2026."
+    },
+    {
+      "from": "Cyanotype print of reeds bending over still water, with pale stones along the bottom edge\"><figcaption>Cyanotype print of reeds bending over still water,",
+      "to": "Cyanotype print of reeds bending over rippling water, with pale stones along the bottom edge\"><figcaption>Cyanotype print of reeds bending over rippling water,",
+      "why": "Picture finding (step 5): inline-5-cyanotype-reeds.webp shows ripples across the whole water surface and broken reflections; 'still water' does not describe it. Alt text and caption changed together. Viewed 5 Dec 2026."
+    },
+    {
+      "from": "<span class=\"pub\">Practical Typography, Matthew Butterick</span>",
+      "to": "<span class=\"pub\">Butterick’s Practical Typography</span>",
+      "why": "Source list (step 4): the page gives its publication as 'Butterick’s Practical Typography' (title 'Summary of key rules | Butterick’s Practical Typography'); 'Matthew' appears nowhere on it. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "long uppercase text harms readability. <a class=\"back\" href=\"#cite-2-1\"",
+      "to": "long uppercase text harms readability; flush-left type gives the eye a constant starting point. <a class=\"back\" href=\"#cite-2-1\"",
+      "why": "Source list (step 4): fix 5 cites source 2 for the flush-left starting point; the note now says so. Source 2: 'Type set flush left provides the eye a constant starting point for each line'."
+    },
+    {
+      "from": "<span class=\"pub\">M. O. C. Mallen</span>",
+      "to": "<span class=\"pub\">Keon Hwui Kim, Moc Mallen</span>",
+      "why": "Source list (step 4), wrong publisher. The page gives the site as 'Moc Mallen' ('Moc Mallen Blog | The Measure: ...'; '© 2026 Moc Mallen Studio') and 'Writer Keon Hwui Kim'. 'M. O. C. Mallen' appears nowhere. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "<span class=\"pub\">Eloy Atelier</span>",
+      "to": "<span class=\"pub\">Atelier</span>",
+      "why": "Source list (step 4): the page names itself 'Atelier' (title 'Measure — the reading band, 45 to 75 characters — Atelier'; og:site_name 'Atelier'). 'Eloy' appears only in the address. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "between Times New Roman and Arial on screen. <a class=\"back\" href=\"#cite-10-1\"",
+      "to": "between Times New Roman and Arial on screen; Dyson’s argument that the Usability News reports had not been peer reviewed, and that some also appeared in journals or conference proceedings. <a class=\"back\" href=\"#cite-10-1\"",
+      "why": "Source list (step 4): fix 6 cites source 10 for the Dyson point; the note now says so (source 10's words are quoted in fix 6)."
+    },
+    {
+      "from": "optimises readability for everyone. <a class=\"back\" href=\"#cite-11-1\"",
+      "to": "optimises readability for everyone in every situation. <a class=\"back\" href=\"#cite-11-1\"",
+      "why": "Source list (step 4): the note carried the same scope drift as claim 31. Source 11: 'no single type size or typeface optimizes readability for everyone in every situation'."
+    },
+    {
+      "from": "<span class=\"pub\">Massachusetts Institute of Technology</span> Do not use more than two or three typefaces, one for body text and one for display.",
+      "to": "<span class=\"pub\">6.813/831 User Interface Design &amp; Implementation, MIT EECS</span> Do not use more than two or three typefaces, one for body text and one for display; all capitals give little variation in word shape.",
+      "why": "Source list (step 4): the page names itself '6.813/831 User Interface Design & Implementation' and 'Copyright course staff. MIT EECS.'; 'Massachusetts Institute of Technology' appears nowhere on it. The note now also covers cite-12-2 (word shape), which the article uses it for. curl direct, read 5 Dec 2026."
+    },
+    {
+      "from": "<span class=\"pub\">Miles A. Tinker and Donald G. Paterson, Journal of Applied Psychology</span>",
+      "to": "<span class=\"pub\">M. A. Tinker and D. G. Paterson, Journal of Applied Psychology</span>",
+      "why": "Source list (step 4): the page gives the authors as 'Tinker, M. A.' and 'Paterson, D. G.' (citation_author; Crossref the same); the first names Miles and Donald are not on it. Wayback snapshot 12 Oct 2026 of the DOI's target and Crossref API, read 5 Dec 2026."
+    },
+    {
+      "from": "<a class=\"back\" href=\"#cite-14-1\" aria-label=\"Back to citation 14\">",
+      "to": "<a class=\"back\" href=\"#cite-14-2\" aria-label=\"Back to citation 14\">",
+      "why": "Follows fix 12: cite-14-1 moves to source 18, so source 14's back link points to its remaining cite mark, cite-14-2."
+    },
+    {
+      "from": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>",
+      "to": "<a class=\"back\" href=\"#cite-17-1\" aria-label=\"Back to citation 17\">↩</a></li>\n<li id=\"source-18\"><a href=\"https://www.w3.org/TR/WCAG22/\">Web Content Accessibility Guidelines (WCAG) 2.2</a> <span class=\"pub\">W3C</span> Success criterion 1.4.1 (Level A): colour is not the only visual means of conveying information; the contrast ratio formula, with ratios from 1 to 21. <a class=\"back\" href=\"#cite-18-1\" aria-label=\"Back to citation 18\">↩</a></li>",
+      "why": "New source for claims 47 and 51 (fixes 12 and 14). https://www.w3.org/TR/WCAG22/ read 5 Dec 2026 by WebFetch (direct; curl refused 403) and Wayback snapshot 3 Dec 2026: title 'Web Content Accessibility Guidelines (WCAG) 2.2', 'W3C Recommendation 12 December 2024', SC 1.4.1 '(Level A) Color is not used as the only visual means of conveying information ...', glossary 'Contrast ratios can range from 1 to 21 (commonly written 1:1 to 21:1).'"
+    }
+  ],
+  "inside-a-beautiful-poetry-epub": [
+    {
+      "from": "Apple puts reflowable first for books without many images.",
+      "to": "Apple says to use reflowable for books without many images.",
+      "why": "Claim 3, DRIFT. Source 8 (Apple Books for Authors, Design great layouts and interiors) ranks nothing first; it assigns a format by kind of book: “Use a reflowable EPUB format for novels and books that don’t include a lot of images, illustrations, or other kinds of visuals like charts or diagrams.” read 5 Dec 2026, direct by curl with a browser user agent."
+    },
+    {
+      "from": "Its longest poem, Song of Myself, runs to 1,346 lines in 355 stanzas.",
+      "to": "Its longest poem, Song of Myself, runs to 1,346 lines in 355 stanzas.<sup class=\"cite\"><a href=\"#source-12\" id=\"cite-12\">12</a></sup>",
+      "why": "Claims 10–11, NOT IN SOURCE (uncited). Verified true against the book's own file, added as new source 12 (song-of-myself.xhtml on GitHub, read 5 Dec 2026 by WebFetch at the blob address; bytes read from raw.githubusercontent.com, same path on master): 355 <p> stanzas, 1,346 <span> lines, counted with an XML parser. Longest: of all 44 text files, the next-longest poem element (By Blue Ontario’s Shore) has 335 line spans."
+    },
+    {
+      "from": "tuck its continuation under that edge.",
+      "to": "tuck its continuation one em in from that edge.",
+      "why": "Claim 14, DRIFT. Source 2's CSS for a line is “display: block; padding-left: 1em; text-indent: -1em;”: the first line starts at the edge and every wrapped part starts 1em in, as the article itself says later (“every wrapped part one em in”). “Under that edge” describes the unindented runover the article warns against. read 5 Dec 2026, direct by curl."
+    },
+    {
+      "from": "and it is the detail an experienced self-publisher is least likely to know.",
+      "to": "and in my view it is the detail an experienced self-publisher is least likely to know.",
+      "why": "Claim 16, NOT IN SOURCE (uncited). No source says what self-publishers know; the sentence is the writer's judgement and is marked as such, in the words the article already uses (“in my view”)."
+    },
+    {
+      "from": "and the stylesheet then hides those breaks entirely.",
+      "to": "and the stylesheet then hides those breaks entirely.<sup class=\"cite\"><a href=\"#source-12\">12</a></sup><sup class=\"cite\"><a href=\"#source-13\" id=\"cite-13\">13</a></sup>",
+      "why": "Claim 17, NOT IN SOURCE (uncited). Verified true: in source 12 every line span is followed by <br/> except the last span of each stanza (991 = 1,346 − 355, no exceptions); new source 13 (local.css on GitHub, read 5 Dec 2026 by WebFetch; bytes from raw.githubusercontent.com) has “[epub|type~=\"z3998:poem\"] p > span + br, [epub|type~=\"z3998:verse\"] p > span + br{ display: none; }”."
+    },
+    {
+      "from": "with further classes stepping out to 4em, 5em and 6em.",
+      "to": "with further classes stepping out to 4em, 5em and 6em.<sup class=\"cite\"><a href=\"#source-13\">13</a></sup>",
+      "why": "Claim 19, NOT IN SOURCE (uncited; source 2 gives i1 at 2em, not 3em). Verified true in new source 13 (local.css): “p span.i1{ padding-left: 3em;”, i2 4em, i3 5em, i4 6em. read 5 Dec 2026."
+    },
+    {
+      "from": "in its current form as EPUB 3.3,",
+      "to": "in its current W3C Recommendation, EPUB 3.3,",
+      "why": "Claim 22, DRIFT (checked as of 5 Dec 2026). Source 4 is “W3C Recommendation 13 January 2026” (WebFetch direct; Wayback snapshot 20261126202132). EPUB 3.4 exists as “W3C Candidate Recommendation Draft 03 December 2026” (w3.org/TR/epub-34/, WebFetch), and W3C's EPUB 3 Overview note (09 March 2026, WebFetch) says “The current version of EPUB 3 is defined in the EPUB 3.4 specification” while calling 3.4 “in development”. 3.3 is the current Recommendation; “current form” alone is ambiguous."
+    },
+    {
+      "from": "and 245 run past 80.<sup class=\"cite\"><a href=\"#source-3\">3</a></sup>",
+      "to": "and 245 run past 80.<sup class=\"cite\"><a href=\"#source-12\">12</a></sup>",
+      "why": "Claims 29–32, NOT IN SOURCE for source 3: content.opf is the package document and holds no poem text. All four facts verified true in source 12 (song-of-myself.xhtml): longest line 161 characters, quoted in the article character for character (U+2019 in “fill’d”); 671 of 1,346 lines over 60 characters (49.85%, so “just under half” holds); 245 over 80. Counted with an XML parser, whitespace collapsed, read 5 Dec 2026."
+    },
+    {
+      "from": "On a phone, most of those lines will wrap.",
+      "to": "On a phone, many of those lines may wrap.",
+      "why": "Claim 33, NOT IN SOURCE (uncited). How many lines wrap depends on the device and the reader's type size; no source gives a count, and the article's own next paragraph treats the characters-per-line figure as an assumption."
+    },
+    {
+      "from": "so the line needs four screen lines, with three of them being continuations. Without a hanging indent, those three continuations start at the left margin, and the reader sees four short lines where Whitman wrote one long one.",
+      "to": "so the line needs at least five screen lines, with all but the first being continuations. Without a hanging indent, those continuations start at the left margin, and the reader sees five or more short lines where Whitman wrote one long one.",
+      "why": "Claim 35, CONTRADICTED by arithmetic. 161 ÷ 40 = 4.025; four screen lines of 40 characters hold at most 160, so a 161-character line needs at least five (more if words wrap whole or a 1em hanging indent narrows the continuations). Recomputed 5 Dec 2026."
+    },
+    {
+      "from": "That is why the padding and negative indent pairing matters, and why it is worth copying rather than inventing your own.",
+      "to": "That is why the padding and negative indent pairing matters. My advice: copy it rather than inventing your own, and check it against each store's rules: Amazon's reflowable guidance says to specify left and right padding in percentages instead of em units.<sup class=\"cite\"><a href=\"#source-7\">7</a></sup>",
+      "why": "Step 3: an unmarked instruction (“worth copying”), now marked as advice. Scope: the pairing uses padding-left: 1em, and source 7 (KDP, Text Guidelines - Reflowable), which the article cites, says “When using left or right margin and padding CSS properties, specify the values in percentage (%) instead of em units.” and “Body text must not have an imposed left/right margin or padding throughout the book.” read 5 Dec 2026, direct by curl with a browser user agent. If V prefers, keep only the first two sentences of `to` (the advice marking)."
+    },
+    {
+      "from": "The mistakes people actually make here are all versions",
+      "to": "In my view, the mistakes people make here are all versions",
+      "why": "Claim 38, NOT IN SOURCE (uncited). No source reports which mistakes people “actually make”; marked as the writer's view (not “in my experience”, which would assert an experience no source records)."
+    },
+    {
+      "from": "That rule is written for prose, but the principle still holds.",
+      "to": "That rule is written for the body text of a reflowable Kindle book, fiction and nonfiction, and the principle still holds for poems.",
+      "why": "Claim 40, DRIFT (scope narrowed). Source 7 says “The body text in a reflowable Kindle book (fiction and nonfiction) must be all defaults.” It does not say prose. read 5 Dec 2026, direct by curl with a browser user agent."
+    },
+    {
+      "from": "Your job is the spacing between lines and stanzas, not the size of the letters.",
+      "to": "Your job is the spacing between stanzas, not the size of the letters.",
+      "why": "Claim 41, CONTRADICTED. Source 7, the rule quoted one sentence earlier: “Body text must use the default font size (1em) and line height. Body text should not use the <font size=\"…\"> tag or the font-size and line-height attributes in CSS.” Spacing between lines is not the author's job on Kindle. read 5 Dec 2026, direct by curl."
+    },
+    {
+      "from": "My advice: keep the line height close to the default and let the stanza gap do the work.",
+      "to": "My advice: leave the line height at the default and let the stanza gap do the work.",
+      "why": "Step 3/scope: marked advice that departs from a store “must” the article cites. Source 7: “Body text must use the default font size (1em) and line height.” “Close to the default” invites a line-height setting Amazon says body text should not use. read 5 Dec 2026."
+    },
+    {
+      "from": "looks like the poet put it there, so most poetry files are better with hyphenation off.",
+      "to": "looks like the poet put it there.",
+      "why": "Claim 46, NOT IN SOURCE (uncited, unmarked generalisation). No source says most poetry files are better with hyphenation off; the advice itself stays, marked, in the next sentence (“My advice: turn hyphenation off for the poems themselves”)."
+    },
+    {
+      "from": "Directive (EU) 2019/882, the European Accessibility Act, has applied to e-books sold to consumers in the European Union since 28 June 2025.",
+      "to": "Directive (EU) 2019/882 applies to e-books provided to consumers in the European Union after 28 June 2025.",
+      "why": "Claim 50, NOT IN SOURCE: the cited page never names the Directive “European Accessibility Act”. Claim 51, DRIFT: source 10 (legislation.gov.uk, Chapter I as adopted) says “Without prejudice to Article 32, this Directive applies to the following services provided to consumers after 28 June 2025:” … “(e)e-books and dedicated software;” (provided, not sold; after, not since). read 5 Dec 2026, direct by curl. To keep the name, cite a page that uses it; none was read for this check."
+    },
+    {
+      "from": "What it will catch is the broken link, the missing file and the invalid markup.",
+      "to": "What it will catch is the broken internal link and the invalid markup.<sup class=\"cite\"><a href=\"#source-11\">11</a></sup>",
+      "why": "Claim 56, DRIFT. Source 11 lists “the structure of the container”, “the package description file and associated metadata”, “the content markup” and “the consistency of internal references”; it says nothing of links in general or of missing files. read 5 Dec 2026 by WebFetch direct; text confirmed in Wayback snapshot 20261126235906."
+    },
+    {
+      "from": "The checker proves the file is sound.",
+      "to": "The checker tells you whether the file meets the EPUB specifications.<sup class=\"cite\"><a href=\"#source-11\">11</a></sup>",
+      "why": "Claim 57, DRIFT (overclaim). Source 11: “conformance checker: EPUBCheck evaluates if your EPUB publications conform to the requirements defined in the EPUB specifications.” and “But EPUBCheck cannot play an editorial role.” It does not say a pass proves a file sound. read 5 Dec 2026 by WebFetch; Wayback 20261126235906."
+    },
+    {
+      "from": "https://standardebooks.org/manual/1.8.1/7-high-level-structural-patterns",
+      "to": "https://standardebooks.org/manual/1.9.1/7-high-level-structural-patterns",
+      "why": "Step 4, dated link. The cited 1.8.1 page says “This is an outdated version of the manual that is no longer current.” and links “Read the latest version instead.” to /manual/latest, which redirects to 1.9.1 (read 5 Dec 2026, curl). Sections 7.5.1–7.5.4 of 1.9.1 match 1.8.1 word for word, including i1 at 2em and “Do not use nbsp for indentation.”, so no claim changes."
+    },
+    {
+      "from": "word count 131,094, language en-US, and the EPUB Accessibility 1.1, WCAG 2.2 Level AA conformance statement. The same repository supplied the stylesheet and chapter files counted in this article.",
+      "to": "word count 131,094, the 44 text files in its manifest, and the EPUB Accessibility 1.1, WCAG 2.2 Level AA conformance statement with its accessibility features.",
+      "why": "Step 4, note matches use. The article does not use the language; it does use the 44 text files (the manifest lists 44 items under text/) and the accessibility features. The stylesheet and chapter file are now sources 12 and 13 in their own right."
+    },
+    {
+      "from": "The current EPUB specification: a ZIP-based package of XHTML and CSS, reflowable by default, with fixed-layout metadata and EPUB Accessibility as its companion specification.",
+      "to": "The current W3C Recommendation for EPUB: publications reflow by default, fixed layouts are possible, and EPUB Accessibility defines accessibility conformance.",
+      "why": "Step 4, note matches use and source. The article uses none of ZIP/XHTML/CSS; source 4 says content “comes in two flavors: XHTML and SVG”. It does say “EPUB publications by default are intended to reflow to fit the available screen space. It is also possible to create publications that have pixel-precise fixed layouts” and that EPUB Accessibility “defines accessibility conformance and discovery requirements for EPUB publications.” Wayback 20261126202132 and WebFetch, read 5 Dec 2026."
+    },
+    {
+      "from": "body text at the default size of 1em and default line height, justified by default.",
+      "to": "body text at the default size of 1em and default line height, justified by default, and left and right padding in percentages rather than ems.",
+      "why": "Step 4, note follows fix 11, which cites source 7 for its padding rule (“specify the values in percentage (%) instead of em units”). Drop this fix if fix 11's last sentence is dropped."
+    },
+    {
+      "from": "The text of the European Accessibility Act: e-books and e-readers in scope, with measures applying from 28 June 2025.",
+      "to": "Chapter I of the Directive, as adopted: e-readers placed on the market and e-books provided to consumers after 28 June 2025 are in scope.",
+      "why": "Step 4, note matches source. The page is Chapter I only and never says “European Accessibility Act”; “measures applying from 28 June 2025” is Article 31, not on this page. It says “This Directive applies to the following products placed on the market after 28 June 2025:” … “(e)e-readers.” and “…services provided to consumers after 28 June 2025:” … “(e)e-books and dedicated software”. read 5 Dec 2026, direct by curl."
+    },
+    {
+      "from": "</ol></section>",
+      "to": "<li id=\"source-12\"><a href=\"https://github.com/standardebooks/walt-whitman_leaves-of-grass/blob/master/src/epub/text/song-of-myself.xhtml\">Leaves of Grass, song-of-myself.xhtml</a> <span class=\"pub\">Standard Ebooks, via GitHub</span><br>The chapter file for Song of Myself, as counted for this article: 1,346 line spans in 355 stanzas, a line break after every line but the last of each stanza, and the longest line at 161 characters. <a class=\"back\" href=\"#cite-12\" aria-label=\"Back to citation\">&#8617;</a></li>\n<li id=\"source-13\"><a href=\"https://github.com/standardebooks/walt-whitman_leaves-of-grass/blob/master/src/epub/css/local.css\">Leaves of Grass, local.css</a> <span class=\"pub\">Standard Ebooks, via GitHub</span><br>The book&#x27;s own stylesheet: each line a block with a 1em hanging indent, line breaks hidden, a 1em stanza gap, and indent classes i1 to i4 at 3em to 6em. <a class=\"back\" href=\"#cite-13\" aria-label=\"Back to citation\">&#8617;</a></li>\n</ol></section>",
+      "why": "Step 4: new sources 12 and 13, added at the end of the list in the page's own markup, for the file-level facts the article measured (fixes 2, 5, 6, 8). Both read 5 Dec 2026 by WebFetch at these exact blob addresses (GitHub page titles “walt-whitman_leaves-of-grass/src/epub/text/song-of-myself.xhtml at master” and “walt-whitman_leaves-of-grass/src/epub/css/local.css at master”); the bytes counted came from raw.githubusercontent.com, same paths on master. Labels follow source 3's form."
+    }
+  ],
+  "publishing-short-form-digital-books": [
+    {
+      "from": "and the stores treat it as a different product with rules of its own.",
+      "to": "and the stores&rsquo; rules on price and pay work out differently for it.",
+      "why": "Claim 1, NOT IN SOURCE (uncited). No cited source says the stores have rules of their own for short books; the only length-based treatment in the sources is Kindle Short Reads, described in a 2016 forum thread (source 11). What the sources do show is how price and pay rules land on a short book: source 1 (eBook List Price Requirements), 70% Royalty Option minimum \"$ 2.99\"; source 4 (KENP), \"We use KENP to measure the number of pages customers read or listen to of your book.\" Read 5 December 2026, curl with browser user agent, confirmed by WebFetch."
+    },
+    {
+      "from": "because the stores already have a shelf for short work, with their own price bands and their own way of paying you.",
+      "to": "because Amazon has had a shelf for short work for years, and each store has its own price rules and its own way of paying you.",
+      "why": "Claim 2, NOT IN SOURCE (uncited). Only one store's short-work shelf is in the sources: source 8, Amazon's 26 January 2011 announcement, \"Today, Amazon is introducing the first set of Kindle Singles to the Kindle Store\"; source 11, a February 2016 KDP Community thread, \"I see there is a search category labeled 'Kindle Short Reads'\". Not every store has price bands: source 7 (Apple), \"70% royalties on every ebook, regardless of price\". Read 5 December 2026: sources 7 and 8 by curl and WebFetch; source 11 by headless Chromium (see report)."
+    },
+    {
+      "from": "<td>7,500 to under 17,500</td>",
+      "to": "<td>7,500 to 17,500</td>",
+      "why": "Claim 5, DRIFT. Neither source puts 17,500 itself outside the novelette band. Source 16 (Hugo Award Categories): \"Best Novelette: Awarded for a science fiction or fantasy story of between seven thousand five hundred (7,500) and seventeen thousand five hundred (17,500) words.\" Source 17 (Wikipedia, Nebula Award): \"Stories of between 7,500 and 17,500 words\". Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "<td>5,000 to 30,000</td>",
+      "to": "<td>Typically 5,000 to 30,000</td>",
+      "why": "Claim 7, DRIFT. The table presents a typical length as a band. Source 8 (Amazon, 26 January 2011): \"Typically between 5,000 and 30,000 words, each Kindle Single is intended to allow a single killer idea -- well researched, well argued and well illustrated -- to be expressed at its natural length.\" Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "Amazon&rsquo;s own short-form shelf is Kindle Short Reads, which groups books by reading time, in increments running to two hours or more. You cannot choose that shelf. Amazon places a book there itself, based on its length, and a book that is too long simply never appears in it.",
+      "to": "Amazon has had a short-form shelf of its own, Kindle Short Reads. Members of KDP&rsquo;s community forum described it in 2016 as grouping books by reading time, in increments running to two hours or more, and said you could not choose that shelf: Amazon placed a book there itself, based on its length, and a book that was too long never appeared in it.",
+      "why": "Claims 11 and 12, DRIFT. Source 11 is a KDP Community thread opened 14 February 2016 by a member; every reply is from a member or a Top Contributor, none from Amazon, and the thread is closed. It is stated in the article as a current Amazon rule. The thread's words: \"I see there is a search category labeled 'Kindle Short Reads', subdivided by increments of time\"; \"Ideally, I'd like my book to be in the 'Two Hours or More' subdivision\"; \"Amazon itself decides what is in the 'Short Reads' category by the length of the book\"; \"you don't put yourself into Short Reads. Amazon does it, if your book is an appropriate length.\" Read 5 December 2026 by rendering the exact address in headless Chromium (Playwright); WebFetch, curl and both Wayback snapshots (2 June 2023, 11 June 2026) returned only the script shell."
+    },
+    {
+      "from": "with a KENPC of 100 pages",
+      "to": "with a KENP count of 100 pages",
+      "why": "Claim 19, NOT IN SOURCE (term). \"KENPC\" appears in no cited source and is not defined in the article; source 4 uses \"Kindle Edition Normalized Page (KENP)\", the term the article defines one paragraph earlier. Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "and the read is worth having only if readers actually finish.</p>",
+      "to": "and the read pays only for the pages readers actually read.<sup class=\"cite\"><a href=\"#src4\" id=\"cite4-4\">4</a></sup></p>",
+      "why": "Claim 23, NOT IN SOURCE. KDP pays for pages read, so a read that stops early still earns for the pages read; finishing is not a condition in the source. Source 4 (KENP): \"We use KENP to measure the number of pages customers read or listen to of your book.\" and \"The KENP Rate is the total fund amount for a given marketplace divided by the total KENP read in that marketplace for that month.\" New cite mark cite4-4 to the existing source 4. Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "What one sale pays on Amazon.com, with a 1 MB file",
+      "to": "What one sale to a US buyer pays on Amazon.com, with a 1 MB file",
+      "why": "Claim 30, DRIFT (scope). On Amazon.com the 70% rows hold only for buyers in the 70% territories. Source 3 (eBook Royalties): \"you may see both 70% and 35% royalty rates displayed for the same book on Amazon.com\" and \"35% royalty applies when the buyer is located outside those territories.\" Source 2 lists \"United States\" among the 70% Available Sales Territories. Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "from the start of an enrolment period to cancel it",
+      "to": "from the start of your enrolment period to cancel it",
+      "why": "Claim 50, DRIFT (minor scope). Placed after automatic renewal, \"an enrolment period\" extends the three-day window to renewed periods; the source ties it to the period that starts when the book is enrolled and says nothing about renewals. Source 5 (KDP Select Enrollment): \"After your Kindle eBook or audiobook is enrolled in KDP Select, you have three days from the start of your enrollment period to cancel your enrollment.\" Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "programme showed what a short book had to be:",
+      "to": "programme showed what a short book could be:",
+      "why": "Claim 60, DRIFT. \"Had to be\" turns a typical length into a requirement. Source 8: \"Typically between 5,000 and 30,000 words\". Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "The programme stopped taking unsolicited manuscripts in 2017, but the standard it set still holds: a short book is a whole book, not a chapter with a cover on it.<sup class=\"cite\"><a href=\"#src12\" id=\"cite12-1\">12</a></sup>",
+      "to": "The programme stopped taking unsolicited manuscripts in 2017.<sup class=\"cite\"><a href=\"#src12\" id=\"cite12-1\">12</a></sup> My advice: keep to the standard it set. A short book is a whole book, not a chapter with a cover on it.",
+      "why": "Claim 63, NOT IN SOURCE. Source 12 (Good e-Reader, published 2 March 2018) says nothing of a standard that still holds or of whole books against chapters; the writer's view is marked as advice, as the article's opening promises. The 2017 date stays (claim 62): \"stopped accepting unsolicited manuscripts last year\" in an interview published 2 March 2018. Read 5 December 2026, curl and WebFetch (the JSON-LD datePublished is 2018-03-02)."
+    },
+    {
+      "from": "Every megabyte costs $0.15 a sale on the 70% option",
+      "to": "Every megabyte costs $0.15 a sale on the 70% option on Amazon.com",
+      "why": "Claim 64, DRIFT (scope). $0.15 per MB is the Amazon.com rate, not the rate everywhere. Source 2 (Digital Book Pricing Page): \"Amazon.com: US $0.15/MB\", \"Amazon.co.uk: UK £0.10/MB\", \"Amazon.in: INR ₹7/MB\", \"For sales in JPY, we will not deduct any Delivery Cost for books 10 MB or greater.\" Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "Kindle Singles: Compelling Ideas Expressed at Their Natural Length — Now Available in the Kindle Store</a>",
+      "to": "Kindle Singles--Compelling Ideas Expressed at Their Natural Length--Now Available in the Kindle Store</a>",
+      "why": "Source list, title not as the page gives it (a colon and a spaced em dash where the page has double hyphens). Source 8's headline: \"Kindle Singles--Compelling Ideas Expressed at Their Natural Length--Now Available in the Kindle Store\". Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "<span class=\"pub\">Amazon Press Center</span>",
+      "to": "<span class=\"pub\">US Press Center</span>",
+      "why": "Source list, publisher not as the page gives it. Source 8's page names itself \"US Press Center\" (og:site_name and the <title> suffix \"- US Press Center\"), on press.aboutamazon.com. Read 5 December 2026, curl."
+    },
+    {
+      "from": "How Long is a Short Story or Novella?</a>",
+      "to": "How Long is a Short Story or Novella? (Updated for 2026)</a>",
+      "why": "Source list, title not as the page gives it. Source 9's headline: \"How Long is a Short Story or Novella? (Updated for 2026)\" (last updated 19 November 2026, Martin Cavannagh). Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "the Nebula and Hugo word bands for short story, novelette and novella.",
+      "to": "the Nebula and Hugo word bands for novelette and novella.",
+      "why": "Source list, the note says more than the source. Reedsy ties only the novella and novelette bands to the awards: \"This range is commonly cited by literary organizations such as the Hugo and Nebula awards\" (novella) and \"This range is also cited by the Hugo and Nebula awards criteria.\" (novelette). For short stories it says \"A short story is a work of fiction with fewer than 10,000 words\" and that \"many major writing prizes and magazines\" ask for \"no more than 7,500 words\", naming neither award. Read 5 December 2026, curl and WebFetch."
+    },
+    {
+      "from": "<span class=\"pub\">KDP Community</span>, Amazon assigns Short Reads placement by length and authors cannot select the category.",
+      "to": "<span class=\"pub\">KDP Community</span>, a February 2016 thread in which members say Amazon assigns Short Reads placement by length and authors cannot select the category.",
+      "why": "Source list, to match fix 5: the note should say what the source is. Source 11 is a member thread opened 14 February 2016 (\"Marcia L. Maxwell (Member) asked a question. February 14, 2016 at 11:00 PM\"); the replies are from members, none from Amazon. Read 5 December 2026, headless Chromium (Playwright)."
+    },
+    {
+      "from": "<span class=\"pub\">The Hugo Awards</span>",
+      "to": "<span class=\"pub\">The Hugo Award</span>",
+      "why": "Source list, publisher not as the page gives it. Source 16's site title and og:site_name: \"The Hugo Award\"; <title>: \"Hugo Award Categories | The Hugo Award\". Read 5 December 2026, curl and WebFetch."
+    }
+  ],
+  "the-most-overused-book-fonts": [
+    {
+      "from": "That is how most books get their typeface",
+      "to": "That is how, in my experience, most books get their typeface",
+      "why": "Claim 1, NOT IN SOURCE (uncited). No source in the article measures how books get their typeface; the sentence is the writer's observation, so it is marked as such, in the writer's own formula."
+    },
+    {
+      "from": "This article names the faces that turn up most often",
+      "to": "This article names the faces that, in my experience, turn up most often",
+      "why": "Claim 2, NOT IN SOURCE (uncited). No cited source measures which faces turn up most often in books; the article's evidence is web usage (source 1), defaults and bundling (sources 3, 6, 7, 13, 15) and a dislike list (source 2). Marked as the writer's observation."
+    },
+    {
+      "from": "software ships a handful of fonts with every computer",
+      "to": "software ships a standard set of fonts with every computer",
+      "why": "Claim 3, CONTRADICTED. Source 14 (Dezeen), quoting Vincent Connare: \"There are 200-300 fonts installed on every computer\"; and \"In 1995 it was included in the company's standard font package for Windows\". Read 5 December 2026, curl with browser user agent."
+    },
+    {
+      "from": "Stanley Morison, artistic adviser to Monotype,",
+      "to": "Stanley Morison, artistic adviser to the British branch of Monotype,",
+      "why": "Claim 10, DRIFT (wider scope). Source 3 (Wikipedia, Times New Roman): \"conceived by Stanley Morison, the artistic adviser to the British branch of the printing equipment company Monotype, in collaboration with Victor Lardent\". Read 5 December 2026, curl."
+    },
+    {
+      "from": "and Word made it the default for a generation.",
+      "to": "and Word made it the default until Office 2007.",
+      "why": "Claim 16, DRIFT. Source 7 (Wikipedia, Calibri): \"In Microsoft Office 2007, it replaced Times New Roman as the default font in Word\"; neither source 3 nor source 7 says how long Times New Roman was Word's default, and source 3 does not mention Word. Read 5 December 2026, curl."
+    },
+    {
+      "from": "By that route a face drawn for a London broadsheet became the look of school essays and government forms.",
+      "to": "By that route, in my experience, a face drawn for a London broadsheet became the look of school essays and government forms.",
+      "why": "Claim 17, NOT IN SOURCE (uncited). No cited source mentions school essays or government forms set in Times New Roman (source 3 mentions only an Australian Government wordmark; sources 9 and 13 cover State Department correspondence). Marked as the writer's observation."
+    },
+    {
+      "from": "it has been in continuous use for 94 years",
+      "to": "it has been in use for 94 years",
+      "why": "Claim 18, DRIFT. 2026 - 1932 = 94 is correct. Source 3 gives the 3 October 1932 debut and says it \"is installed on most personal computers\", but never says its use was continuous."
+    },
+    {
+      "from": "That history can work against a novel: readers have met Times New Roman in homework and official letters, so, in my experience, a novel set in it",
+      "to": "That history can work against a novel: in my experience, readers have met Times New Roman in homework and official letters, so a novel set in it",
+      "why": "Claim 19, NOT IN SOURCE (uncited). The homework-and-official-letters clause stands before the \"in my experience\" marker and no cited source supports it; moving the marker forward covers the whole observation."
+    },
+    {
+      "from": "Helvetica is one of the most famous sans-serifs in the world",
+      "to": "Helvetica is one of the most widely used sans-serifs in the world",
+      "why": "Claim 20, DRIFT. Source 4 (Wikipedia, Helvetica): \"Helvetica is among the most widely used sans-serif typefaces.\" It does not rank its fame. Read 5 December 2026, curl."
+    },
+    {
+      "from": "right down to federal income tax forms.",
+      "to": "right down to federal tax forms.",
+      "why": "Claim 25, UNREADABLE SOURCE 24 (Tax Notes returned HTTP 403 to curl and WebFetch on 5 December 2026, a DataDome captcha page; the Wayback Machine holds no snapshot of the 7t6sn address). The replacement source, IRS Publication 1167 (Rev. 10-2026, Rev. Proc. 2026-31), says \"Many federal tax forms are printed using Helvetica as the basic type font.\" It names tax forms, not income tax forms. Read 5 December 2026, curl of the IRS PDF."
+    },
+    {
+      "from": "Microsoft shipped it with Windows 3.1, and offices that could not or would not pay for Helvetica got the same layout.",
+      "to": "Microsoft shipped it with Windows 3.1, and offices without Helvetica got the same layout.",
+      "why": "Claim 29, NOT IN SOURCE (uncited). No source says offices chose Arial to avoid paying for Helvetica; source 6 (Wikipedia, Arial) disputes \"the widespread notion that Microsoft did not want to pay licensing fees\". What source 6 does say: Microsoft announced Arial as an \"alternative to Helvetica\" in Windows 3.1, and it is \"metrically compatible with Helvetica, enabling documents to use either typeface without affecting the visual layout\". Read 5 December 2026, curl."
+    },
+    {
+      "from": "Three official faces in twenty years, each chosen by policy, not taste.",
+      "to": "Three official faces in twenty years, each chosen by policy.",
+      "why": "Claim 43, NOT IN SOURCE (uncited). The cited sources give reasons of style as well as policy: source 13 says the 2004 change was made partly for \"the desire for a more 'modern' and 'legible' font\"; source 10 says Rubio called Calibri \"informal\" and said it \"clashes\" with State letterhead. Read 5 December 2026 (source 13 by curl; source 10 by Wayback snapshot of 10 January 2026)."
+    },
+    {
+      "from": "&ldquo;Alien heads found in Georgia.&rdquo;",
+      "to": "&ldquo;Alien heads found in Georgia&rdquo;.",
+      "why": "Claim 47, quotation check. Source 11 (Wikipedia, Georgia): \"The typeface's name referred to a tabloid headline, Alien heads found in Georgia.\" The full stop ends the source's sentence, not the headline, so it goes outside the quotation marks, as elsewhere in this en-GB page."
+    },
+    {
+      "from": "Georgia is wider than Times New Roman at the same point size, so a book set in Georgia runs long.",
+      "to": "Georgia is bigger than Times New Roman at the same point size, and generous in width, so in my experience a book set in Georgia runs long.",
+      "why": "Claim 48, DRIFT. Source 22 (Envato Tuts+): \"being bigger than Times at the same point size\" and \"The Georgia font style is generous in width\". It does not compare widths directly and says nothing about page count. Read 5 December 2026, curl."
+    },
+    {
+      "from": "since a face that adds a tenth to your page count adds a tenth to your print bill.",
+      "to": "since a face that adds a tenth to your page count adds to your print bill.",
+      "why": "Claim 49, NOT IN SOURCE (uncited), and wrong for print on demand. The KDP page \"Paperback Printing Cost\" (kdp.amazon.com/en_US/help/topic/G201834340; not cited in the article) gives \"Fixed cost + (page count * per page cost) = printing cost\", for example 1.00 USD per book + 0.012 USD per page (Amazon.com, black ink, 110-828 pages). A 300-page book then costs 4.60 USD and a 330-page book 4.96 USD: 7.8 percent more, not 10. Black-ink books of 24-110 pages pay only the fixed cost. Read 5 December 2026, curl."
+    },
+    {
+      "from": "so it prints thin and pale.",
+      "to": "so it prints thin.",
+      "why": "Claim 54, DRIFT. Source 13 (Wikipedia, Courier): \"Its thin appearance when printed on paper owes to its being 'digitized directly from the golf ball of the IBM Selectric'\". The source does not say \"pale\". Read 5 December 2026, curl."
+    },
+    {
+      "from": "<a class=\"cite\" id=\"cite-15-2\" href=\"#source-15\"><sup>[15]</sup></a>",
+      "to": "<a class=\"cite\" id=\"cite-15-2\" href=\"#source-15\"><sup>[15]</sup></a> <a class=\"cite\" id=\"cite-16-3\" href=\"#source-16\"><sup>[16]</sup></a>",
+      "why": "Claim 66, NOT IN SOURCE 15. Source 15 (Wikipedia, Papyrus) supports the bundling but not the menus, billboards and advertisements. Source 16 (The Ringer) does: \"It showed up on all kinds of cheap advertisements, billboards, outlet signs, and restaurant menus\" and \"By 2000, Letraset had sold the font to Microsoft and Apple, making it a default font on computers.\" Adds a [16] mark (id cite-16-3; its back link is added in fix 24). Read 5 December 2026, curl."
+    },
+    {
+      "from": "<a class=\"cite\" id=\"cite-16-2\" href=\"#source-16\"><sup>[16]</sup></a>",
+      "to": "<a class=\"cite\" id=\"cite-16-2\" href=\"#source-16\"><sup>[16]</sup></a> <a class=\"cite\" id=\"cite-15-3\" href=\"#source-15\"><sup>[15]</sup></a>",
+      "why": "Claim 70, NOT IN SOURCE 16. Source 16 says only \"we went out and created our own font that we're now using ... We call it Toruk\"; it does not say the sequel's subtitles still use Papyrus. Source 15 does: \"Avatar: The Way of Water saw the film series change to a proprietary font called Toruk; Papyrus is still used for subtitles.\" Adds a [15] mark (id cite-15-3; its back link is added in fix 23). Read 5 December 2026, curl."
+    },
+    {
+      "from": "and still leads the Web Almanac&rsquo;s desktop ranking",
+      "to": "and led the Web Almanac&rsquo;s 2024 desktop ranking",
+      "why": "Claim 73, DRIFT (out of date). Source 1, the 2024 chapter, says \"Roboto still leads the pack\", and its desktop table has Roboto at 15.2% ahead of Open Sans 5.6%, Poppins 4.7% and Montserrat 3.3%. But the 2025 Fonts chapter (almanac.httparchive.org/en/2025/fonts, \"Date published: 2026/01/15\") says \"The single most common font family seen in CSS is still Font Awesome\" and \"Roboto is declared on about 10-10.7% of pages, making it the second most popular family overall\". So the present-tense \"still leads\" no longer holds. Read 5 December 2026, curl."
+    },
+    {
+      "from": "In a reflowable ebook your body font is a suggestion, not an order.",
+      "to": "In a reflowable Kindle book your body font is a suggestion, not an order.",
+      "why": "Claim 80, DRIFT (scope). The only source for the paragraph is Amazon's (source 21: \"The body text in a reflowable Kindle book (fiction and nonfiction) must be all defaults\"). One store's rule is not stated for every ebook. Read 5 December 2026, curl with browser user agent and compressed transfer."
+    },
+    {
+      "from": "and warns that where font rules conflict with the reader&rsquo;s settings the font files inside the book will be intentionally removed.",
+      "to": "and warns that where font coding causes an override conflict the font files inside the book will be intentionally removed.",
+      "why": "Claim 84, DRIFT. Source 21: \"When coding fonts, make sure that HTML tags are closed correctly to avoid an override conflict. When there is an override conflict, the font files within the book will be intentionally removed to provide Kindle customers with the best possible reading experience when they select the font settings.\" The trigger is an override conflict in the book's coding, not a conflict with the reader's settings. Read 5 December 2026, curl."
+    },
+    {
+      "from": "Supports: the planned switch to Calibri, the accessibility grounds given for it, and the 14-point guideline.",
+      "to": "Supports: the planned switch to Calibri and the accessibility grounds given for it.",
+      "why": "Source list, note for source 9. The article does not use source 9's 14-point guideline (\"New guidelines recommend 14-point type for all paper submitted to the State Department's Executive Secretariat\"). Its \"14-point Times New Roman\" for 2004 rests on source 13. Leaving the note invites a reader to read the 2023 guideline as the 2004 standard. Read 5 December 2026, Wayback snapshot of 14 December 2025 (fastcompany.com returns HTTP 403)."
+    },
+    {
+      "from": "rights sold for $750, and bundling by Microsoft and Apple.</span><a class=\"back\" href=\"#cite-15-1\">&#8617;</a><a class=\"back\" href=\"#cite-15-2\">&#8617;</a>",
+      "to": "rights sold for $750, bundling by Microsoft and Apple, and the sequel&rsquo;s switch to Toruk with Papyrus kept for the subtitles.</span><a class=\"back\" href=\"#cite-15-1\">&#8617;</a><a class=\"back\" href=\"#cite-15-2\">&#8617;</a><a class=\"back\" href=\"#cite-15-3\">&#8617;</a>",
+      "why": "Source list, source 15: the back link and note for the cite mark added in fix 18."
+    },
+    {
+      "from": "Supports: Papyrus as the Avatar logo and subtitle face, the 2017 Saturday Night Live sketch with Ryan Gosling, more than 18 million YouTube views, and the sequel&rsquo;s replacement face Toruk.</span><a class=\"back\" href=\"#cite-16-1\">&#8617;</a><a class=\"back\" href=\"#cite-16-2\">&#8617;</a>",
+      "to": "Supports: Papyrus on cheap advertisements, billboards and restaurant menus once Microsoft and Apple had it, Papyrus as the Avatar logo and subtitle face, the 2017 Saturday Night Live sketch with Ryan Gosling, more than 18 million YouTube views, and the sequel&rsquo;s replacement face Toruk.</span><a class=\"back\" href=\"#cite-16-1\">&#8617;</a><a class=\"back\" href=\"#cite-16-2\">&#8617;</a><a class=\"back\" href=\"#cite-16-3\">&#8617;</a>",
+      "why": "Source list, source 16: the back link and note for the cite mark added in fix 17."
+    },
+    {
+      "from": "and font files intentionally removed where font rules conflict with the reader&rsquo;s settings.</span>",
+      "to": "font files intentionally removed where font coding causes an override conflict, and the reader&rsquo;s option to turn publisher fonts on or off.</span>",
+      "why": "Source list, note for source 21, brought into line with fix 21. It also records the uncited sentence \"Readers can also turn publisher fonts off\", which source 21 supports: \"On KF8-enabled devices and applications, customers have the option to turn publisher-provided fonts on or off.\" Read 5 December 2026, curl."
+    },
+    {
+      "from": "<li id=\"source-24\"><a href=\"https://www.taxnotes.com/research/federal/irs-guidance/revenue-procedures/irs-provides-general-requirements-revised-substitute-forms/7t6sn\" target=\"_blank\" rel=\"noopener\">IRS Provides General Requirements for Revised Substitute Forms</a> <span class=\"source-meta\">&middot; Tax Notes, taxnotes.com</span><span class=\"supports\">Supports: Revenue Procedure 2025-27, &ldquo;Many federal tax forms are printed using Helvetica as the basic type font.&rdquo;</span><a class=\"back\" href=\"#cite-24-1\">&#8617;</a></li>",
+      "to": "<li id=\"source-24\"><a href=\"https://www.irs.gov/pub/irs-pdf/p1167.pdf\" target=\"_blank\" rel=\"noopener\">Publication 1167 (Rev. 10-2026): General Rules and Specifications for Substitute Forms and Schedules</a> <span class=\"source-meta\">&middot; Internal Revenue Service, irs.gov</span><span class=\"supports\">Supports: Revenue Procedure 2026-31, which supersedes Revenue Procedure 2025-27: &ldquo;Many federal tax forms are printed using Helvetica as the basic type font.&rdquo;</span><a class=\"back\" href=\"#cite-24-1\">&#8617;</a></li>",
+      "why": "Source 24 UNREADABLE: the Tax Notes address returned HTTP 403 (a DataDome \"Please enable JS\" captcha) to curl with a browser user agent and to WebFetch on 5 December 2026; the Wayback Machine has no snapshot of that address (its CDX lists only a different article id, 7ms4r, all 504). The unreadable source comes out, and the new source takes its place at the end of the list. Because source 24 was the last, the new one gets the next number, 24, and keeps cite-24-1. The IRS PDF, read 5 December 2026 by curl, is titled \"Publication 1167 General Rules and Specifications for Substitute Forms and Schedules\", \"Publication 1167 (Rev. 10-2026)\", \"Rev. Proc. 2026-31\". It says \"Many federal tax forms are printed using Helvetica as the basic type font. It is preferred that you use this type font when composing substitute forms.\" and \"This revenue procedure supersedes Revenue Procedure 2025-27, 2025-44 I.R.B. 646.\""
+    }
+  ],
+  "what-ai-means-for-independent-authors": [
+    {
+      "from": "Apple Books draws the line in a different place, and this is the detail experienced self-publishers most often miss.",
+      "to": "Apple Books draws the line in a different place.",
+      "why": "Claim 9, NOT IN SOURCE (uncited). No cited source says which detail experienced self-publishers most often miss; source 2 (Apple Books Formatting and Content Guidelines, read 5 December 2026, direct by curl) only sets out Apple's rule. The unsupported clause comes out; the rest of the sentence stands."
+    },
+    {
+      "from": "while Amazon counts the same cover as AI-generated, so it must be declared. <a class=\"cite\" id=\"cite-2-1\" href=\"#source-2\"><sup>[2]</sup></a></p>",
+      "to": "while Amazon counts the same cover as AI-generated, so it must be declared. <a class=\"cite\" id=\"cite-1-3\" href=\"#source-1\"><sup>[1]</sup></a> <a class=\"cite\" id=\"cite-2-1\" href=\"#source-2\"><sup>[2]</sup></a></p>",
+      "why": "Claim 13 (SUPPORTED by source 1, but cited only to source 2), attribution. The Amazon half of the sentence rests on source 1, not source 2. Source 1 (KDP Content Guidelines, read 5 December 2026, direct by curl): \"AI-generated images include cover and interior images and artwork.\" Adds a cite mark to source 1 (cite-1-3); its back link is added in fix 14."
+    },
+    {
+      "from": "<td>No disclosure question.</td>",
+      "to": "<td>No AI disclosure rule is stated; Kobo prefers refusal to a disclosure form.</td>",
+      "why": "Claim 25, NOT IN SOURCE. No cited page says Kobo's publishing form has no AI disclosure question (the writer's own notes record removing 'Kobo has no disclosure box' from the prose for the same reason; the table kept it). Source 5 (Kobo Writing Life Help Centre, read 5 December 2026, direct by curl) states no disclosure rule, and source 7 (The Next Web, read 5 December 2026, direct by curl) says: \"Kobo prefers the refusal to the disclosure form.\" The new cell says only that."
+    },
+    {
+      "from": "<p>Its chief executive, Michael Tamblyn, said in 2026",
+      "to": "<p>Kobo&rsquo;s chief executive, Michael Tamblyn, said in 2026",
+      "why": "Claim 29, DRIFT (attribution). The paragraph follows the table, whose last row and last-named company is IngramSpark, so 'Its' points at the wrong company. Source 7 (The Next Web, read 5 December 2026, direct by curl): \"Rakuten Kobo rejected 45% of the titles submitted to Kobo Writing Life ... and chief executive Michael Tamblyn attributes more than 80% of those rejections ...\""
+    },
+    {
+      "from": "Authors who need more can ask for an exception; three books a day is still 21 a week, so the cap slows a flood rather than stopping it. <a class=\"cite\" id=\"cite-11-1\" href=\"#source-11\"><sup>[11]</sup></a></p>",
+      "to": "Amazon said some authors could ask for an exception. <a class=\"cite\" id=\"cite-11-1\" href=\"#source-11\"><sup>[11]</sup></a> The limit has changed since: as of December 2026, KDP&rsquo;s own help page limits you to two new titles per book format each week, both for creating titles and for submitting them for publication. <a class=\"cite\" id=\"cite-14-1\" href=\"#source-14\"><sup>[14]</sup></a></p>",
+      "why": "Claims 37 and 38. Claim 37 DRIFT: source 11 (The Register, 22 September 2023, read 5 December 2026, direct by curl) says Amazon \"adds some authors can ask for an exception from the policy\", not every author who needs more, and it is a 2023 statement. Claim 38 CONTRADICTED as of today: the present-tense cap of three a day (21 a week) is no longer the rule. KDP's 'Create a Book' help page (https://kdp.amazon.com/en_US/help/topic/G202172740, read 5 December 2026, direct by curl): \"Creation limit: Up to 2 titles per book format each week.\" \"Submission limit: Up to 2 new titles per book format each week, counted the first time you submit a title for publication.\" The page mentions no exception. Added as new source 14 (fix 19). The 3 x 7 = 21 arithmetic was right but describes a retired limit, so it comes out."
+    },
+    {
+      "from": "If your book contains AI-generated material that is more than trivial, you must disclose it when you register, and describe what you contributed yourself. You use the Standard Application, name only human authors, describe your part in the &ldquo;Author Created&rdquo; field, and exclude the AI-generated material from your claim. You must not list an AI tool, or the company behind it, as an author.",
+      "to": "If your book contains AI-generated material, you must disclose it when you register, and describe what you contributed yourself. You use the Standard Application, name only human authors, describe your part in the &ldquo;Author Created&rdquo; field, and exclude AI-generated material that is more than trivial from your claim. You should not list an AI tool, or the company behind it, as an author.",
+      "why": "Claims 41 and 44, DRIFT (claim 43 takes the threshold). Source 3 (Copyright Office registration guidance, read 5 December 2026, direct PDF by curl): the duty to disclose has no threshold, \"applicants have a duty to disclose the inclusion of AI-generated content in a work submitted for registration and to provide a brief explanation of the human author's contributions\"; the threshold belongs to exclusion, \"AI-generated content that is more than de minimis should be explicitly excluded from the application\"; and the listing rule is 'should', not 'must': \"Applicants should not list an AI technology or the company that provided it as an author or co-author simply because they used it when creating their work.\""
+    },
+    {
+      "from": "The novel as a whole could be registered, because the text was human-authored, but the images themselves could not be protected.",
+      "to": "The novel as a whole was a copyrightable work, but the images themselves could not be protected.",
+      "why": "Claim 49, DRIFT. Source 3 (read 5 December 2026, direct PDF by curl) gives the outcome but no reason: \"In February 2023, the Office concluded that a graphic novel comprised of human-authored text combined with images generated by the AI service Midjourney constituted a copyrightable work, but that the individual images themselves could not be protected by copyright.\" The 'because' clause is the writer's inference; the new sentence uses the source's terms."
+    },
+    {
+      "from": "run by the Authors Guild in May 2023",
+      "to": "run by the Authors Guild and published in May 2023",
+      "why": "Claim 54, DRIFT. Source 13 (Authors Guild, read 5 December 2026, direct by curl) is dated \"May 15, 2023\" and says the Guild \"recently conducted a survey\"; it does not say when the survey ran. Source 8 (Publishers Weekly, 2 June 2023) gives no survey dates either."
+    },
+    {
+      "from": "The rest used it for grammar (47 per cent)",
+      "to": "The same group also reported using it for grammar (47 per cent)",
+      "why": "Claim 57, DRIFT. Sources 8 and 13 (read 5 December 2026, direct by curl): \"Of writers who reported using generative AI in their writing process, 47 percent said they use it as a grammar tool, 29 percent for brainstorming plot ideas and characters, 14 percent to structure or organize drafts, and 26 percent in their marketing.\" The base is all AI-using writers, not 'the rest' after the 7 per cent, and the uses overlap (47 + 29 + 26 + 14 = 116, more than the 93 left)."
+    },
+    {
+      "from": "69 per cent saw generative AI as a threat to their profession",
+      "to": "69 per cent saw generative AI as a threat to their careers",
+      "why": "Claim 59, DRIFT. Source 13 (read 5 December 2026, direct by curl): \"Furthermore, 69 percent of authors think their careers are threatened by generative AI.\" Source 8 has the same words. Neither says 'profession'."
+    },
+    {
+      "from": "In Europe, transparency rules already apply.",
+      "to": "In the European Union, transparency rules already apply.",
+      "why": "Claim 61, DRIFT (scope). Source 10 (European Commission, Quick Facts PDF, read 5 December 2026, direct by curl) is about Article 50 of the EU AI Act: \"to help EU citizens recognise when they are interacting with an AI system\". It is EU law, not a rule for all of Europe."
+    },
+    {
+      "from": "aimed at independent authors who could not afford a studio recording. The service turns an ebook file into an audiobook read by a synthetic voice, starting with romance and fiction, and takes one to two months to process.",
+      "to": "aimed at independent authors held back by the cost and complexity of production. The service turns an ebook file into an audiobook read by a synthetic voice, starting with romance and fiction, and at launch took one to two months to process.",
+      "why": "Claims 66 and 69, DRIFT. Claim 66: source 9 (TechCrunch, 5 January 2023, read 5 December 2026, direct by curl) says the feature \"will help independent authors who might not be able to convert their titles to audiobooks because of 'the cost and complexity of production.'\"; 'could not afford a studio recording' narrows that and adds a studio the quote does not name. Claim 69: the source's \"one to two months to process the book and conduct quality checks\" is a January 2023 statement; Apple's current page (authors.apple.com/support/4519-digital-narration-audiobooks, read 5 December 2026) gives no processing time, so the present tense is not verifiable today and becomes 'at launch took'."
+    },
+    {
+      "from": "Editing, brainstorming and marketing copy are the other safe ground.",
+      "to": "Editing and brainstorming are the other safe ground: Amazon counts both as AI-assisted. <a class=\"cite\" id=\"cite-1-4\" href=\"#source-1\"><sup>[1]</sup></a>",
+      "why": "Claim 70, NOT IN SOURCE (uncited, unmarked, reads as a rule). No cited source calls AI-written marketing copy safe. Source 1 (KDP Content Guidelines, read 5 December 2026, direct by curl) says its guidelines \"apply to book content, including title, cover art, and product description\", so presenting AI marketing copy as safe ground could mislead; the page does not say either way whether an AI-written description must be declared. Editing and brainstorming are supported: \"used AI-based tools to edit, refine, error-check, or otherwise improve that content ... considered 'AI-assisted'\" and \"used an AI-based tool to brainstorm and generate ideas, but ultimately created the text or images yourself, this is also considered 'AI-assisted'\". Adds cite-1-4; back link in fix 14."
+    },
+    {
+      "from": "<a class=\"back\" href=\"#cite-1-1\">&#8617;</a><a class=\"back\" href=\"#cite-1-2\">&#8617;</a></li>",
+      "to": "<a class=\"back\" href=\"#cite-1-1\">&#8617;</a><a class=\"back\" href=\"#cite-1-2\">&#8617;</a><a class=\"back\" href=\"#cite-1-3\">&#8617;</a><a class=\"back\" href=\"#cite-1-4\">&#8617;</a></li>",
+      "why": "Step 4: every cite mark has a back link. Back links for cite-1-3 (fix 2) and cite-1-4 (fix 13)."
+    },
+    {
+      "from": "sections 2.9 and 4.8 on correction where the role is missing",
+      "to": "sections 2.9 and 4.8 on correction where the role or the description statement is missing",
+      "why": "Step 4, note accuracy. Source 2 (read 5 December 2026, direct by curl): \"2.9 Missing AI-Generated Role. Content that is AI-generated must be labeled as such using the 'AI Generated by' artist role.\" and \"4.8 AI Generated. Content that is AI-generated must explicitly state this in the description to avoid customer confusion.\" 4.8 is the description statement, not the role."
+    },
+    {
+      "from": "69 per cent seeing a threat to their profession",
+      "to": "69 per cent seeing a threat to their careers",
+      "why": "Step 4, note follows fix 10. Source 8 (Publishers Weekly, read 5 December 2026, direct by curl): \"69% of authors think their careers are threatened by generative AI.\""
+    },
+    {
+      "from": "starting with romance and fiction, with four voices, and one to two months to process and check a book.",
+      "to": "starting with romance and fiction, and one to two months to process and check a book at launch.",
+      "why": "Step 4, note describes what the article uses. The article does not mention the four voices; the processing time is a launch figure (fix 12). Source 9 (read 5 December 2026, direct by curl): \"Currently, Apple offers four voices\" and \"it takes 'one to two months to process the book and conduct quality checks.'\""
+    },
+    {
+      "from": "and said authors could seek an exception.",
+      "to": "and said some authors could ask for an exception.",
+      "why": "Step 4, note follows fix 5. Source 11 (The Register, read 5 December 2026, direct by curl): \"the web giant said in a statement, that adds some authors can ask for an exception from the policy.\""
+    },
+    {
+      "from": "<a class=\"back\" href=\"#cite-13-1\">&#8617;</a></li>",
+      "to": "<a class=\"back\" href=\"#cite-13-1\">&#8617;</a></li>\n    <li id=\"source-14\"><a href=\"https://kdp.amazon.com/en_US/help/topic/G202172740\" target=\"_blank\" rel=\"noopener\">Create a Book</a> <span class=\"source-meta\">&middot; Amazon Kindle Direct Publishing, kdp.amazon.com</span><span class=\"supports\">Supports: the current new title creation and submission limits, up to 2 titles per book format each week for each, applied separately to eBook, paperback and hardcover and reset every Sunday at 12:00 AM UTC. Read 5 December 2026.</span><a class=\"back\" href=\"#cite-14-1\">&#8617;</a></li>",
+      "why": "Fix 5 needs a source for the current KDP limit. Added at the end of the list with the next number, in the page's own markup. Page title as the page gives it: \"Create a Book\" (HTML title and heading). read 5 December 2026, direct by curl: \"Creation limit: Up to 2 titles per book format each week.\" \"Submission limit: Up to 2 new titles per book format each week ...\" \"These limits are separate from each other, apply separately to each book format (eBook, paperback, and hardcover), and reset every Sunday at 12:00 AM Coordinated Universal Time (UTC).\""
+    },
+    {
+      "from": "alt=\"Watercolour of two handmade ceramic jugs on a windowsill: one plain unglazed stoneware, the other painted with a blue pattern and holding a sprig of green leaves.\"",
+      "to": "alt=\"Watercolour of two handmade ceramic vases on a wooden ledge: one plain, unglazed and reddish-brown, the other white with a painted blue pattern and holding a sprig of green leaves.\"",
+      "why": "Step 5, alt text. images/two-jugs.webp (sha256 ef542215...) looked at 5 December 2026: the two vessels have no handles (vases, not jugs), they stand on a wooden ledge against a plaster wall with no window in the picture, and nothing in the picture shows the plain one is stoneware; it is painted reddish-brown. The alt text repeats the image prompt's words ('jugs', 'windowsill', 'stoneware') rather than what was made."
+    }
+  ],
+  "what-books-can-learn-from-game-design": [
+    {
+      "from": "The most finished book in Britain that year was a self-published novel, <i>Rotten to the Core</i> by Casey Kelleher, which 83 per cent of its readers finished. <a class=\"cite\" id=\"cite-16-1\" href=\"#source-16\">",
+      "to": "The most finished book among Kobo&rsquo;s British readers that year was a self-published novel, <i>Rotten to the Core</i> by Casey Kelleher, which 83 per cent of its readers finished. <a class=\"cite\" id=\"cite-16-2\" href=\"#source-16\">",
+      "why": "Claim 6, DRIFT (scope). Source 16 says: \"Casey Kelleher’s Rotten to the Core was the most-completed read among Kobo’s UK customers in 2014\". It is the most finished book among Kobo's UK customers, not in Britain. The mark's id becomes cite-16-2 because fix 2 puts a new [16] mark earlier in the paragraph. Source 16 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "<p>Most readers who buy your book will not finish it.",
+      "to": "<p>Many readers who buy your book will not finish it. <a class=\"cite\" id=\"cite-16-1\" href=\"#source-16\"><sup>[16]</sup></a>",
+      "why": "Claim 1, CONTRADICTED (uncited). Source 16 says: \"Kobo’s UK research also reveals overall genre completion rates for novels are low: Romance: 62% Crime and thrillers: 61% Fantasy: 60%\". In each of those genres most readers finished. Source 15 gives the same for Canada and Britain: \"Canadians find romance to be the most engaging genre, with 62 per cent completion ... Great Britain (62 per cent)\", and says \"plenty do not get finished\". So 'Many' holds and 'Most' does not. Sources 15 and 16 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "and its first level is still the clearest lesson in teaching without telling.",
+      "to": "and its first level is still a favourite example of teaching without telling.",
+      "why": "Claim 9, DRIFT. Source 1 says: \"One particularly popular example used to illustrate this point is the classic Super Mario Bros. World 1-1.\" It says nothing about 'the clearest'. Source 1 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "almost impossible to miss. <a class=\"cite\" id=\"cite-1-1\" href=\"#source-1\"><sup>[1]</sup></a></p>",
+      "to": "almost impossible to miss. <a class=\"cite\" id=\"cite-1-1\" href=\"#source-1\"><sup>[1]</sup></a> <a class=\"cite\" id=\"cite-17-2\" href=\"#source-17\"><sup>[17]</sup></a></p>",
+      "why": "Claims 12 and 14, DRIFT against source 1. Source 1 says: \"To evade the Goomba, the player needs to jump\" and \"they get to witness their first transformation into Super Mario\". It does not say that jumping on a Goomba defeats it or that the mushroom makes Mario bigger. Source 17 says both: \"Mario's primary attack is jumping onto enemies ... a Goomba will flatten and be defeated\" and \"If the player gains a Super Mushroom, Mario grows to double his size\". Its only mark sits on the 1985 date, so it gets a second one here. Sources 1 and 17 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "Then combine it with something the player already knows, so they work it out for themselves.",
+      "to": "Then bring it together with the other skills the player has learned, to give them an a-ha moment.",
+      "why": "Claim 21, DRIFT. Source 3 says: \"Swift says you should “reinforce newly-taught skills at least twice,” but then “give players an a-ha moment.” That is to say, after you've given people a few skills, bring them together\". 'So they work it out for themselves' is not in the source. Source 3 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "If players could not, the team cut the story rather than explaining it more.",
+      "to": "If enough players missed something, the team usually cut it rather than explaining it more.",
+      "why": "Claim 26, DRIFT. Source 18 (Erik Wolpaw) says: \"If enough people weren't picking up on things ... we should probably either cut it or in some cases where we didn't really want to let it go...\" and \"Well, it served us better usually to cut it. We generally found that if we added more of it, people just tuned out more. ... Although sometimes we would try and move it into the environment itself.\" The source says 'usually', and the test was whether enough people missed something, not whether a player could not retell it. Source 18 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "His book <i>Flow</i>, published in 1990, sets out the conditions:",
+      "to": "His book <i>Flow</i> was published in 1990, and flow theory sets out three conditions:",
+      "why": "Claim 29, DRIFT (attribution). Source 13 lists the book (\"Csikszentmihályi M (1990). FLOW: The Psychology of Optimal Experience (PDF). Harper and Row.\"). It gives the conditions as \"Flow theory postulates that three conditions must be met to achieve flow\" and cites them to its reference 39, Csikszentmihályi, Abuhamdeh and Nakamura (2005), \"Flow\", Handbook of Competence and Motivation, not to the 1990 book. Source 13 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "renamed it because the word felt like a judgment on the player. The options stayed the same. Only the message changed.",
+      "to": "renamed it because the word felt like a judgment on the player, and the mode was the opposite of one.",
+      "why": "Claim 35, NOT IN SOURCE. Source 6 says: \"It was nearly shipped under the name Cheat Mode;\" and \"Thorson renamed it because the word cheat was a judgment, and the mode was the opposite of one.\" Asked directly, the reader found no sentence saying the options stayed the same or that only the message changed. Source 19 does not mention Cheat Mode. Source 6 read 5 December 2026 through WebFetch (curl got Cloudflare 403; the Wayback Machine has no copy); source 19 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "Fujibayashi and his team set this out in their 2017 talk to the Game Developers Conference.",
+      "to": "Fujibayashi and his team described how they broke from the highly linear experiences of past Zelda games in their 2017 talk to the Game Developers Conference.",
+      "why": "Claim 40, DRIFT. Source 4 says: \"The Game Developers Conference has posted a talk from Nintendo's Hidemaro Fujibayashi, Satoru Takizawa and Takuhiro Dota that describes how the Breath of the Wild team broke from the highly linear experiences of past Zelda games.\" It does not mention the Great Plateau, the four shrines or the end of gating, which 'set this out' points back to. Those are in source 5, which does not mention the talk. Source 4 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "<p>That speed is slower than most writers assume. A 2019 review of 190 studies, covering 18,573 adults reading in English, put the average silent reading rate at 260 words a minute",
+      "to": "<p>That speed is slower than the figures often cited. A 2019 review of 190 studies, covering 18,573 adult readers, put the average silent reading rate for adults in English at 260 words a minute",
+      "why": "Claim 44, DRIFT. Claim 46 is UNREADABLE SOURCE at the cited address (see fix 24) and DRIFT against the same paper read at the replacement address. The paper (source 9 as replaced in fix 24) says: \"The estimates are lower than the numbers often cited in scientific and popular writings.\" It says nothing about what writers assume. It also says: \"All in all, we found 190 studies in 169 articles, involving a total of 18,573 participants.\" Its criteria are \"healthy adults between 17 and 60 years\" and \"a language written in Latin alphabet\", and Table 1 is \"Studies investigating silent reading in languages with Latin alphabet\". So the 18,573 are adults, but not all reading in English. The 238/260 estimate is \"the average silent reading rate for adults in English\". Each quotation above was read word for word on 5 December 2026 in the author's own preprint on PsyArXiv (osf.io/preprints/psyarxiv/xynwg_v1, downloaded from osf.io, pdftotext), the address source 9 now gives (fix 24)."
+    },
+    {
+      "from": "a jump they have missed forty times.",
+      "to": "a jump they have missed dozens of times.",
+      "why": "Claim 51, NOT IN SOURCE. Neither source 6 nor source 19 gives forty. Asked directly, the reader found no \"forty\" or \"40\" in source 6. Source 19 says: \"You can attempt the same screen dozens of times per minute.\" Source 19 read 5 December 2026, direct (curl); source 6 read 5 December 2026 through WebFetch."
+    },
+    {
+      "from": "learned the same lesson by watching people get stuck.",
+      "to": "learned the same lesson by watching people get stuck. <a class=\"cite\" id=\"cite-2-4\" href=\"#source-2\"><sup>[2]</sup></a>",
+      "why": "Claim 52, NOT IN SOURCE 3 (Kim Swift's GDC China lessons say nothing about Portal's team watching players get stuck). Source 2 says: \"the first room initially featured a “shimmery force field” and players didn’t understand what it was -- so they changed it to glass\" and \"Sit down and watch people play your game.\" The new mark's id is cite-2-4 because cite-2-3 already exists later in the section. That is cosmetic. Source 2 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "Its director, Hidetaka Miyazaki, has said the habit began in childhood, when he read books he could only half understand and used the pictures to fill in the story. &ldquo;As a child, I couldn&rsquo;t always understand everything I was reading&hellip; I would use the pictures to fill in the story.&rdquo; <a class=\"cite\" id=\"cite-10-2\" href=\"#source-10\"><sup>[10]</sup></a>",
+      "to": "Its creator, Hidetaka Miyazaki, <a class=\"cite\" id=\"cite-10-2\" href=\"#source-10\"><sup>[10]</sup></a> read library books beyond his reading capabilities as a child. When he reached passages he could not understand, he let his imagination fill in the blanks, using the accompanying illustrations, and the Guardian, interviewing him in 2015, finds that habit in his games. &ldquo;I found so much joy in those stories,&rdquo; he said. <a class=\"cite\" id=\"cite-22-1\" href=\"#source-22\"><sup>[22]</sup></a>",
+      "why": "Claim 59, CONTRADICTED (attribution); claims 57 and 58, DRIFT. Source 10 prints \"As a child, I couldn’t always understand everything I was reading… I would use the pictures to fill in the story\" as Miyazaki's words, cites them to its reference [13], the Guardian interview at theguardian.com/technology/2015/mar/31/bloodborne-dark-souls-creator-hidetaka-miyazaki-interview, and calls him \"the creator of Dark Souls\", not its director. That Guardian page, by Simon Parkin (read read 5 December 2026, direct, curl), contains no such quotation. It says, in the journalist's voice: \"When Hidetaka Miyazaki was a child, he was a keen reader, though not a talented one. Often he’d reach passages of text he couldn’t understand, and so would allow his imagination to fill in the blanks, using the accompanying illustrations.\" It also says \"he had to borrow whatever he could find in the library. That’s why he ended up with works beyond his reading capabilities\", \"The thrill of this process never left him – and it is very much there in his arcane and fascinating video games\", and quotes him: “I found so much joy in those stories,”. 'Could only half understand' is in neither page. The Guardian page becomes source 22 (fix 29). Source 10 read 5 December 2026, direct (curl + pdftotext)."
+    },
+    {
+      "from": "<i>Hades</i>, Supergiant&rsquo;s game about escaping the underworld, contains",
+      "to": "<i>Hades</i>, a roguelike by Supergiant, contains",
+      "why": "Claim 60, NOT IN SOURCE. Source 7 never says the game is about escaping the underworld. It calls it \"Supergiant’s Hades\" and \"a punishing roguelike\", set in \"their particular vision of Hell\". Source 7 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "The studio&rsquo;s creative director, Greg Kasavin, said",
+      "to": "The game&rsquo;s writer, Greg Kasavin, said",
+      "why": "Claim 64, NOT IN SOURCE. Source 7 never calls Kasavin creative director. It names him \"Supergiant’s Greg Kasavin\", and Kasavin says: \"I did the writing, while Darren Korb our composer and audio director ... directed the voice sessions\". Source 7 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "and the studio wrote 300,000 words to put it off.",
+      "to": "and his answer was to give the characters lots of stuff to say.",
+      "why": "Claim 67, DRIFT. In source 7, 300,000 is the whole word count (“By word count, Hades contains more than 300,000 words.”), and of that “more than 2/3 of the word count is dialogue text”. Kasavin did the writing (\"I did the writing\"). His answer to repetition was: \"So, the only real solution was to give our characters lots of stuff to say!\" Source 7 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "has spent years saying the same sentence: a game is a series of interesting choices.",
+      "to": "has made the same statement before: games are a series of interesting decisions.",
+      "why": "Claim 69, DRIFT. Source 11 says: \"“Games are a series of interesting decisions,” says Firaxis’ Sid Meier. It’s a statement he’s made in the past\". The article said 'the same sentence' and then changed his word 'decisions' to 'choices'. Nor does the source say he has spent years saying it. Source 11 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "it has to be situational, and it has to carry real costs.",
+      "to": "good decisions are situational, and interesting decisions commonly involve some kind of tradeoff.",
+      "why": "Claim 71, DRIFT. Source 11 says: \"One common characteristic of interesting decisions is that they involve some kind of tradeoff\" and quotes Meier: “Good decisions are situational.\" It does not say either is required. 'Real costs' is not in it. The nearest words are that building a defensive unit \"has complex resource costs in exchange for protection\". Source 11 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "<p><i>Breath of the Wild</i> ends the same way it begins, with a choice. The player who has crossed the Plateau can go anywhere, and the game never takes that freedom back. The ending is not a prize for endurance, but the last choice in a long run. <a class=\"cite\" id=\"cite-5-2\" href=\"#source-5\"><sup>[5]</sup></a></p>",
+      "to": "<p>The player who has crossed the Plateau in <i>Breath of the Wild</i> can go anywhere, and the game never takes that freedom back: after the Plateau there is no further gating. <a class=\"cite\" id=\"cite-5-2\" href=\"#source-5\"><sup>[5]</sup></a> Its story can be completed in a nonlinear fashion. <a class=\"cite\" id=\"cite-21-2\" href=\"#source-21\"><sup>[21]</sup></a> My reading: the game ends the same way it begins, with a choice, and the ending is not a prize for endurance, but the last choice in a long run.</p>",
+      "why": "Claims 72 and 74, NOT IN SOURCE; claim 73, SUPPORTED. Source 5 says nothing about the game's ending. It says: \"Once Link has these tools, he has everything he needs to complete the whole adventure ... there is no further gating in Breath of the Wild.\" Source 21 says: \"the story can be completed in a nonlinear fashion\". 'Ends with a choice' and 'the last choice in a long run' are the writer's reading, so they keep the writer's words and are marked as such. Sources 5 and 21 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "a cushion of pins on a small table, and a measuring tape draped over the back of a wooden chair.",
+      "to": "a cushion of pins on the seat of a wooden chair, and a measuring tape draped over the chair&rsquo;s back.",
+      "why": "Picture finding (step 5). In the picture (media-generation-inline2-gouache-dress-form-...webp, viewed 5 December 2026) the pin cushion sits on the seat of the wooden chair. There is no small table."
+    },
+    {
+      "from": "<span class=\"supports\">Supports: the 2017 Game Developers Conference talk by Fujibayashi, Takizawa and Dohta. The talk&rsquo;s title is in source 21.</span>",
+      "to": "<span class=\"supports\">Supports: the 2017 Game Developers Conference talk by Fujibayashi, Takizawa and Dohta (spelt Dota on the page), describing how the team broke from the highly linear experiences of past Zelda games. The talk&rsquo;s title is in source 21.</span>",
+      "why": "Step 4, the note matches what the article uses source 4 for after fix 9. Source 4 says: \"a talk from Nintendo's Hidemaro Fujibayashi, Satoru Takizawa and Takuhiro Dota that describes how the Breath of the Wild team broke from the highly linear experiences of past Zelda games\". Source 21 spells the name Dohta. Both read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "Greg Kasavin&rsquo;s explanation that the volume was written so players would not quickly hit repeated dialogue.</span>",
+      "to": "Greg Kasavin&rsquo;s explanation that the volume was written so players would not quickly hit repeated dialogue, and that he did the writing; Hades as a punishing roguelike.</span>",
+      "why": "Step 4, the note matches what the article uses source 7 for after fixes 14 to 16. Source 7 says: \"I did the writing\" and \"a punishing roguelike\". read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "reprint of Alison Flood, The Guardian, 10 December 2014</span><span class=\"supports\">Supports: The Goldfinch finished by 44.4% of British Kobo readers and Twelve Years a Slave by 28.2%, both bestsellers. The January to November 2014 date range and the figure of more than 21 million readers are in source 15; Rotten to the Core at 83% as the most completed book in the UK is in source 16.</span>",
+      "to": "excerpt of Alison Flood, The Guardian, 10 December 2014</span><span class=\"supports\">Supports: The Goldfinch finished by 44.4% of British Kobo readers and Twelve Years a Slave by 28.2%, both bestsellers. The January to November 2014 date range and the figure of more than 21 million readers are in source 15; Rotten to the Core at 83% as the most completed book among Kobo&rsquo;s UK customers is in source 16.</span>",
+      "why": "Step 4. Source 8 carries the opening paragraphs only. It says: \"This article by Alison Flood originally appeared on The Guardian on 12/10/14.\" and ends: \"Read the full post on The Guardian.\" The note's 'in the UK' is narrowed to match source 16 (see fix 1): \"the most-completed read among Kobo’s UK customers in 2014\". Sources 8 and 16 read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "<li id=\"source-9\"><a href=\"https://psycnet.apa.org/record/2019-59523-001\" target=\"_blank\" rel=\"noopener\">How many words do we read per minute? A review and meta-analysis of reading rate</a> <span class=\"source-meta\">&middot; Marc Brysbaert, Journal of Memory and Language, 2019; PsycNet, psycnet.apa.org</span><span class=\"supports\">Supports: 190 studies with 18,573 participants; average silent reading rate for adults in English of 238 words per minute for non-fiction and 260 for fiction.</span>",
+      "to": "<li id=\"source-9\"><a href=\"https://osf.io/preprints/psyarxiv/xynwg_v1/\" target=\"_blank\" rel=\"noopener\">How many words do we read per minute? A review and meta-analysis of reading rate</a> <span class=\"source-meta\">&middot; Marc Brysbaert, PsyArXiv preprint, 12 April 2019; published in the Journal of Memory and Language 109 (2019)</span><span class=\"supports\">Supports: 190 studies with 18,573 participants, healthy adults aged 17 to 60 reading languages written in the Latin alphabet; average silent reading rate for adults in English of 238 words per minute for non-fiction and 260 for fiction; estimates lower than the numbers often cited in scientific and popular writings.</span>",
+      "why": "Claims 45 to 47, UNREADABLE SOURCE at the cited address. On 5 December 2026 psycnet.apa.org/record/2019-59523-001 returned an Incapsula block page to curl (\"Request unsuccessful. Incapsula incident ID ...\"), \"Loading...\" to WebFetch, and only the JavaScript shell from the Wayback Machine's copies; the publisher's page (sciencedirect.com) returned 403. V, 6 December 2026: cite the author's own preprint, not a third party's copy. Read 5 December 2026: the PsyArXiv record (OSF API: posted 12 April 2019) and its file, downloaded from osf.io (pdftotext). Its abstract: \"Based on the analysis of 190 studies (18,573 participants), we estimate that the average silent reading rate for adults in English is 238 words per minute (wpm) for non-fiction and 260 wpm for fiction.\" and \"The estimates are lower than the numbers often cited in scientific and popular writings.\" Its criteria: \"healthy adults between 17 and 60 years\", \"a language written in Latin alphabet\". The published article carries the same title and abstract figures: \"Journal of Memory and Language 109 (2019) 104047\", read 5 December 2026 in a copy of it. The entry is replaced in place, keeping number 9: the list's numbers come from a counter, so taking it out would show sources 10 to 21 one number below their marks."
+    },
+    {
+      "from": "Miyazaki&rsquo;s childhood reading, quoted from his Guardian interview.</span>",
+      "to": "Hidetaka Miyazaki as the creator of Dark Souls, released by FromSoftware in 2011. Miyazaki&rsquo;s childhood reading is in source 22.</span>",
+      "why": "Step 4, after fix 13. Source 10's quotation is not in the Guardian page it cites (see fix 13). Source 10 says: \"Hidetaka Miyazaki is the creator of Dark Souls\" and \"Dark Souls was released by FromSoftware in 2011\". read 5 December 2026, direct (curl + pdftotext)."
+    },
+    {
+      "from": "good decisions are situational and carry real costs.</span>",
+      "to": "good decisions are situational; a common characteristic of interesting decisions is some kind of tradeoff.</span>",
+      "why": "Step 4, after fix 18. Source 11 says: “Good decisions are situational.\" and \"One common characteristic of interesting decisions is that they involve some kind of tradeoff\". read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "read from start to finish by 83% of buyers, by a self-published author.</span>",
+      "to": "read from start to finish by 83% of buyers, by a self-published author; Kobo&rsquo;s UK genre completion rates for novels, which it calls low: romance 62%, crime and thrillers 61%, fantasy 60%.</span>",
+      "why": "Step 4, after fix 2. Source 16 says: \"Kobo’s UK research also reveals overall genre completion rates for novels are low: Romance: 62% Crime and thrillers: 61% Fantasy: 60%\". read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "death as a 0.2-second soft particle burst.</span>",
+      "to": "death as a 0.2-second soft particle burst; the same screen attempted dozens of times per minute.</span>",
+      "why": "Step 4, after fix 11. Source 19 says: \"You can attempt the same screen dozens of times per minute.\" read 5 December 2026, direct (curl)."
+    },
+    {
+      "from": "by Hidemaro Fujibayashi, Takuhiro Dohta and Satoru Takizawa.</span><a class=\"back\" href=\"#cite-21-1\">&#8617;</a></li>",
+      "to": "by Hidemaro Fujibayashi, Takuhiro Dohta and Satoru Takizawa; the story can be completed in a nonlinear fashion.</span><a class=\"back\" href=\"#cite-21-1\">&#8617;</a></li>\n    <li id=\"source-22\"><a href=\"https://www.theguardian.com/technology/2015/mar/31/bloodborne-dark-souls-creator-hidetaka-miyazaki-interview\" target=\"_blank\" rel=\"noopener\">Bloodborne creator Hidetaka Miyazaki: &lsquo;I didn&rsquo;t have a dream. I wasn&rsquo;t ambitious&rsquo;</a> <span class=\"source-meta\">&middot; Simon Parkin, The Guardian, theguardian.com, 31 March 2015</span><span class=\"supports\">Supports: Miyazaki borrowing library books beyond his reading capabilities as a child; reaching passages he could not understand and letting his imagination fill in the blanks, using the accompanying illustrations; the habit being very much there in his games; &ldquo;I found so much joy in those stories&rdquo;.</span><a class=\"back\" href=\"#cite-22-1\">&#8617;</a></li>",
+      "why": "Step 4, after fixes 13 and 19. Source 21 says: \"the story can be completed in a nonlinear fashion\". New source 22 is the Guardian page by Simon Parkin, dated \"Tue 31 Mar 2015\" and titled “Bloodborne creator Hidetaka Miyazaki: ‘I didn’t have a dream. I wasn’t ambitious'” (the page closes the quotation with a straight apostrophe; the entry uses the house's curly one). It was read 5 December 2026, direct (curl). Its words are quoted in fix 13."
     }
   ]
 }
