@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: phones read left-aligned; wider screens stay justified
+
+- **On a phone, an article's text is now left-aligned,** with even spaces between words. Justified, a phone's line holds only about 38 characters, and on the live blog half of those lines (51%) had word gaps at least double a normal space. Names never break at a line's end in Chrome, so name-heavy articles gaped most.
+- **On tablets and computers (over 700 px) the text stays justified,** with its straight right edge; there, about one line in six stretches that far.
+- **Long words still hyphenate on every screen,** which keeps a phone's right edge tidy.
+
 ## 2026-12-06 — Blog: captions say what the article says
 
 - **35 picture captions in six articles now carry a line from their own section** instead of describing the picture. "Two swallows, wings nearly touching" became "Embed a face only where the face is the point, and leave the body to the device." The articles: microtypography, the poetry EPUB, game design, AI for independent authors, ten typography rules, the overused fonts.
