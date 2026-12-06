@@ -35,9 +35,11 @@ const picUrl = (p: BlogPost, small = false): string =>
  *  its padding: 660 px). Below 780 px it is the screen less at least 78 px (measured at 390 px: the page's
  *  and the card's padding and border), so a 390 px phone at 2x takes the 640 px copy, not the 1600.
  *  A picture taller than it is wide (the manga article's vertical strip, 2026-12-04) stands at most
- *  560 px tall, centred, as a tall lead picture does; its width is then that height's share. */
+ *  560 px tall, centred, as a tall lead picture does; its width is then that height's share.
+ *  Its alt text and caption are the article's as written (escaped by the importer; V, 2026-12-05: "keep
+ *  captions + alt"): an illustration keeps alt="" and has no caption. */
 export const TALL_PICTURE_MAX_PX = 560;
-function inlinePicture(p: BlogPost, file: string, width: string, height: string): string {
+function inlinePicture(p: BlogPost, file: string, width: string, height: string, alt = '', caption?: string): string {
   const pic = p.pictures.find((x) => x.file === file);
   const q = pic?.version ? `?v=${pic.version}` : '';
   const big = `/blog/${p.slug}/${file}${q}`;
@@ -46,7 +48,7 @@ function inlinePicture(p: BlogPost, file: string, width: string, height: string)
   const sizes = tall
     ? `${Math.min(660, Math.ceil((TALL_PICTURE_MAX_PX * Number(width)) / Number(height)))}px`
     : '(max-width: 780px) calc(100vw - 78px), 660px';
-  return `<figure class="pic${tall ? ' tall' : ''}"><img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" /></figure>`;
+  return `<figure class="pic${tall ? ' tall' : ''}"><img src="${small}" srcset="${small} 640w, ${big} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
 }
 
 function navClass(href: string): string {
@@ -201,7 +203,7 @@ export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, l
   const article = (at < 0 ? p.body : p.body.slice(0, at))
     .trim()
     .replace(/<hr \/>/g, BREAK)
-    .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string) => inlinePicture(p, file, w, h));
+    .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption));
   const sources = at < 0 ? '' : p.body.slice(at).trim();
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;
@@ -219,7 +221,7 @@ export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, l
             <p class="post-meta">${escText(t(lang, 'blog.name'))} · ${esc(p.category)} · ${when(p, lang)}</p>${quotesPrices(article) ? `
             <p class="post-note">${escText(t(lang, 'blog.pricesNote'))}</p>` : ''}
           </header>
-          <figure class="post-pic${tall ? ' tall' : ''}"><img src="${picUrl(p)}" width="${p.thumbnailWidth}" height="${p.thumbnailHeight}" alt="" /></figure>
+          <figure class="post-pic${tall ? ' tall' : ''}"><img src="${picUrl(p)}" width="${p.thumbnailWidth}" height="${p.thumbnailHeight}" alt="${escAttr(p.thumbnailAlt)}" />${p.thumbnailCaption ? `<figcaption>${esc(p.thumbnailCaption)}</figcaption>` : ''}</figure>
           <div class="post-body">
 ${article}
           </div>
