@@ -4,6 +4,15 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: "too late after 45" speaks to 45 to 65
+
+- **The example ages now span the reader the title names.** V noticed the title says 45 while the article kept
+  talking to 55 and over. Its own example ages, the ones no source stands behind, were 52, 61, 68, 55 five times
+  and 70; none was under 50 and two were past 65. They are now 47, 56 and 64 in the opening, 50 in the pull
+  quote, "at 25 or at 45", "at 45 or at 60", and a body of work from 50 to 65 (fourteen books, first at 51 and a
+  half then one a year, so "more than a dozen" still holds). Every sourced age (Chandler, Wilder, McCourt,
+  Sewell, Fountain, Cézanne, Adams, Menuhin, the surveys) is unchanged.
+
 ## 2026-12-06 — Blog: the pull quote sits between two gold rules
 
 - **The line under a pull quote is gold now, like the one above it.** It was a thin grey line, so the quote looked
