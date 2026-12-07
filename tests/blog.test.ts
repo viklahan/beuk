@@ -166,6 +166,11 @@ test('blog: every source in every article is set out one way, and no address is 
   const hh = blog.bySlug.get('epub-happy-hour')!.body;
   assert.ok(hh.includes('version 5.4.0 dated 15 September 2026') && hh.includes('EPUBCheck (5.4.0 as of December 2026)') && !hh.includes('5.3.0'));
   assert.match(hh, /<a href="https:\/\/github\.com\/w3c\/epubcheck\/releases\/tag\/v5\.4\.0">EPUBCheck v5\.4\.0<\/a>/);
+  // beta-readers (V, 2026-12-07: "fix the Catmull quote"): source 9's transcript prints "authority.. They", so the
+  // quotation is two, each word for word on the page, and no longer joins the sentences with one stop.
+  const br = blog.bySlug.get('what-beta-readers-look-for')!.body;
+  assert.ok(br.includes('at Stanford: “the brain trust had no authority”, and “they could not tell the director what to do.”'));
+  assert.ok(!br.includes('authority. They could not'));
   const cost = blog.bySlug.get('cost-to-self-publish')!.body;
   assert.ok(cost.includes('a $4.99 ebook earns about $3.45.') && !cost.includes('$3.40'));
   // ebook-mistakes (2026-12-05): no unsourced claim about what a PDF does on Kindle, and no source that

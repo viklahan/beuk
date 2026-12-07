@@ -2056,6 +2056,11 @@
       "from": "nal connection, including friends and relatives.</span></li>\n    </ol>",
       "to": "nal connection, including friends and relatives.</span></li>\n<li><a href=\"https://www.theguardian.com/books/2010/feb/20/ten-rules-for-writing-fiction-part-one\"><cite>Ten rules for writing fiction</cite></a>. The Guardian, February 2010. <span class=\"sup\">Supports: the quotation from Margaret Atwood, the eighth of her ten rules.</span></li>\n    </ol>",
       "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.theguardian.com/books/2010/feb/20/ten-rules-for-writing-fiction-part-one)"
+    },
+    {
+      "from": "at Stanford: “the brain trust had no authority. They could not tell the director what to do.”",
+      "to": "at Stanford: “the brain trust had no authority”, and “they could not tell the director what to do.”",
+      "why": "V, 2026-12-07: “fix the Catmull quote in beta-readers”. Source 9, the Stanford transcript (PDF, read 2026-12-07 through the Internet Archive copy of 25 May 2025), prints a doubled full stop after every sentence: “the brain trust had no authority.. They could not tell the director what to do..”. The quotation joined the two sentences with one stop, so it was not word for word on the page (the Beuk editor's source check). Now two quotations, each word for word on the page; Catmull's words and their order unchanged."
     }
   ],
   "pre-launch-checklist": [

@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-07 — Blog: Catmull's words in the beta-readers article, exactly as his transcript has them
+
+- **One quotation is now two.** The Stanford transcript of Ed Catmull's 2014 talk prints a doubled full stop after
+  every sentence ("the brain trust had no authority.. They could not tell the director what to do.."), and the
+  article joined his two sentences with one stop, so its quotation was not word for word on the page. It now reads
+  “the brain trust had no authority”, and “they could not tell the director what to do.”: his words, in his order,
+  each part exactly as the page prints it (V).
+
 ## 2026-12-07 — Blog: eighteen articles gain a pull quote from a real source
 
 - **A pull quote after the introduction, from a named person or page.** Margaret Atwood on reading your own book,
