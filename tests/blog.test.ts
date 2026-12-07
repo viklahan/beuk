@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost } from '../src/blog/render.js';
+import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost, withCloser } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -589,6 +589,42 @@ test('blog: no picture in an article\'s last section, the closing list (V, 2026-
     const blocks = blog.bySlug.get(slug)!.body.split('\n');
     const last = blocks.map((b, k) => [b, k] as const).filter(([b]) => b.includes('<figure class="pic">')).pop()!;
     assert.equal(blocks[last[1] + 1], '<hr />', `${slug}: the last picture stands right above the Beuk-mark break`);
+  }
+});
+test('blog: every article ends on its closer, in one card (V, 2026-12-06)', () => {
+  // "The last section ... needs to be a list or something catchy which the user would remember": the renderer
+  // sets each article's last section apart as a card, so the last thing a reader sees is the thing to take away.
+  const blog = loadBlogContent('en');
+  for (const p of blog.posts) {
+    const html = renderBlogPost(testConfig(), blog, p);
+    const body = html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<div class="post-made">'));
+    assert.equal(body.split('<section class="closer">').length - 1, 1, `${p.slug}: one closer card`);
+    assert.match(body, /<\/section>\s*<\/div>\s*$/, `${p.slug}: the card ends the article`);
+    const lastHeading = p.body.split('<section class="sources">')[0].match(/<h2>.*?<\/h2>/g)!.pop()!;
+    assert.ok(body.includes(`<section class="closer">\n${lastHeading}`), `${p.slug}: the card opens on the last heading`);
+  }
+  // an article with no heading has no closer to set apart
+  assert.equal(withCloser('<p>a</p>'), '<p>a</p>');
+});
+
+test('blog: every closer is a list (V, 2026-12-06)', () => {
+  const blog = loadBlogContent('en');
+  const closer = (p: BlogPost) => { const a = p.body.split('<section class="sources">')[0]; return a.slice(a.lastIndexOf('<h2>')); };
+  for (const p of blog.posts) assert.match(closer(p), /<(ul|ol)\b/, `${p.slug}: its closer holds a list`);
+  const plain = (h: string) => h.replace(/<h2>.*?<\/h2>/, '').replace(/<\/(li|p)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  // Try this tonight in three steps. Splitting the first sentence leaves out one "and" and makes one comma a full
+  // stop, which V chose over keeping every character (2026-12-06: "talk one page"): the hooks are his words.
+  assert.equal(plain(closer(blog.bySlug.get('too-late-after-45')!)),
+    'Open the manuscript, or a blank page. Talk one page into it instead of typing. On a Mac, dictation lets you speak “anywhere you can type”. In under an hour, “too late” becomes a page that exists.');
+  // the Freebie keeps its two sentences and its prompt, word for word, then three steps
+  const free = closer(blog.bySlug.get('passive-income-digital-publishing')!);
+  assert.match(plain(free), /^An image model made the picture at the top of this article from the prompt below\. The prompt is free to copy, change and reuse\. Wide 16:9 oil painting of a small book market stall at dusk: .* no lettering of any kind\. /);
+  // the prompt itself, word for word as it was published (a prompt changed is not the prompt that made the picture)
+  assert.equal(free.match(/<blockquote class="excerpt">\n<p>([\s\S]*?)<\/p>\n<\/blockquote>/)?.[1],
+    'Wide 16:9 oil painting of a small book market stall at dusk: tall stacks of cloth-bound books, a lit brass lamp, a folded patterned shawl draped over a wooden crate, more crates of books at the edges, a deep teal evening sky warming to amber at the horizon. Rich impasto brushwork, warm lamplight against cool dusk blues. No people, no faces, no readable text, no brand marks, no lettering of any kind.');
+  assert.equal((free.match(/<li>/g) ?? []).length, 3);
+  for (const c of [closer(blog.bySlug.get('too-late-after-45')!), free]) {
+    for (const li of c.match(/<li>.*?<\/li>/g) ?? []) assert.match(li, /^<li><strong>[^<]+<\/strong>/, `each step opens on its bold hook: ${li}`);
   }
 });
 

@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-06 — Blog: every article ends on a list you can take away
+
+- **The last section is a card now.** Every article's closer (Before you upload, the checklists, Try this
+  tonight, the Freebie) sits in a dark card at the end of the article, its heading a small gold label, so the
+  last thing a reader sees is the thing to keep (V: "something catchy which the user would remember").
+- **The two closers that were paragraphs are lists.** "Try this tonight" in the after-45 article is three
+  numbered steps, each opening on its words in bold: Open the manuscript, Talk one page into it, In under an
+  hour. Splitting the first sentence leaves out one "and" and makes a comma a full stop (V's choice). The Freebie in the passive-income article keeps its
+  prompt word for word and adds three steps: Copy it, Change the scene, Keep the last line.
+
 ## 2026-12-06 — Blog: "too late after 45" speaks to 45 to 65
 
 - **The example ages now span the reader the title names.** V noticed the title says 45 while the article kept
