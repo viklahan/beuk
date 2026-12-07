@@ -66,6 +66,29 @@ test in `../test_beuk_editor.py`, written red first. Run it with
   - The other changes are the same findings worded anew: the figure-density counts went down, and the quote
     messages carry the own-words line.
 
+### Two more, found putting in the pull quotes (2026-12-07)
+
+The 18 approved pull quotes were each to be found by the source check, word for word. A probe of which
+quotations the check reads showed 13 checked and 5 never looked at. Two faults, each with tests in
+`../test_beuk_editor.py`, written red first:
+
+7. A quotation that runs over more than one sentence was never checked. The check took one sentence at a time,
+   and no single sentence held both of the quotation's marks: Connare's "…about design. They don't understand…",
+   Penn's three short sentences. It now follows an open quotation into the next sentence, cited by any of them.
+8. Quoted inside a quotation, the page's “free” becomes ‘free’. Only the marks change, not the words, so single
+   and double quotation marks are now alike when a quotation is compared with its page.
+
+**Measured with the same flags as above, against the six fixes:**
+- Rounds 1 to 6: every score is identical. One mutant gains a finding for the right reason: r2-09's
+  pull quote credited to the Authors Guild ("The selling can be passive. The building never is.") is on no source
+  page. `facts.quote` already caught it.
+- The 26 live articles: quote misses go from 22 to 23. The new one is in what-beta-readers: Catmull's "the brain
+  trust had no authority. They could not tell the director what to do." is on source 9, the Stanford transcript,
+  whose page prints "authority.. they", with a doubled full stop. The words are the same; the article made the
+  transcript's doubled stop one. The check stays strict about stops, since loosening it could hide an ellipsis.
+- The 18 pull quotes: all 18 checked whole and found. A word changed in Penn's (three sentences) or Butterick's
+  (a quotation inside a quotation) is flagged.
+
 ## Round 6 (V: "Keep going", 2026-12-06)
 
 The same brief as round 5, with rounds 1 to 5 as the plants to avoid: 8 facts, 3 "ai" (two in wordings the prompt

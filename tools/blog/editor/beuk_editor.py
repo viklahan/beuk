@@ -14,7 +14,8 @@ What it checks:
   (credits in NOTICE): staged contrasts, run-ups, inflated significance, AI words, dashes, rows of fragments
 - sources (v4, with --sources): each quotation and cited figure is looked for on the page the article cites
   (2026-12-07: through soft hyphens and ligatures, dotted numbers whole, two-source citations, £93.00 and 145%,
-  a 150-word floor for kept copies too; tests in test_beuk_editor.py)
+  a 150-word floor for kept copies too, a quotation over several sentences, ‘free’ for the page's “free”; tests in
+  test_beuk_editor.py)
 - v5: a word swapped inside a closed set (a month, a period, a region, a format), the sources list against the
   original's (titles, links, notes), orders in the third person, the rule between sections, then/than, wordy
   phrases, double negatives, scene-setting openers and gloss tails
@@ -392,6 +393,29 @@ def claims(body_with_sups):
             continue
         for s in sentences(cite_text(b)):
             out.append((re.sub(r"⟦s\d+⟧", "", s), set(re.findall(r"⟦(s\d+)⟧", s))))
+    return out
+
+def quotations(body_with_sups):
+    """[(the sentence or sentences that hold it, the quotation, {cited source ids})]. A quotation that runs over
+    several sentences ("…about design. They don't understand…") is one quotation, cited by any of its sentences
+    (2026-12-07: read one sentence at a time, no sentence held both its marks, so it was never checked)."""
+    out = []
+    for b in blocks(body_with_sups):
+        if b.startswith("<table"):
+            units = [text(r) for r in re.findall(r"<tr>(.*?)</tr>", b, re.S)]
+        elif b.startswith('<blockquote class="excerpt">') or b.startswith("<figure") or b.startswith("<h2"):
+            continue
+        else:
+            units = sentences(cite_text(b))
+        i = 0
+        while i < len(units):
+            j = i
+            while j + 1 < len(units) and " ".join(units[i:j + 1]).count("“") > " ".join(units[i:j + 1]).count("”"):
+                j += 1   # a quotation still open: it goes on into the next sentence
+            s = " ".join(units[i:j + 1])
+            ids, s = set(re.findall(r"⟦(s\d+)⟧", s)), re.sub(r"⟦s\d+⟧", "", s)
+            out += [(s, q, ids) for q in re.findall(r"“([^”]+)”", s)]
+            i = j + 1
     return out
 
 CONTINUES = re.compile(r"^(?:But |And |So |Then )?(?:first |also |then )?(?:It|Its|it|its|They|Their|they|their|This|That|These|Those|this|that)\b")
@@ -1249,20 +1273,23 @@ def check_sources(raw, cache):
     unread = f"; {len(why)} of {len(urls)} could not be read" if why else ""
     body = raw.split("\n---\n", 1)[-1].split('<section class="sources">')[0]
     marked = re.search(r'href="#s\d+"', body) is not None
+    # a quotation of four words or more is on a source page, word for word (claude-blog: exact match or not found);
+    # quoted inside a quotation, the page's “free” becomes ‘free’: the marks change, not the words
+    marks = lambda t: t.replace('"', "'")
+    quoted = {i: marks(t) for i, t in texts.items()}
+    for s, q, ids in quotations(body):
+        if len(q.split()) < 4:
+            continue
+        nq = marks(_norm(q).strip(" .,;:!?"))
+        where = [quoted[i] for i in ids if i in quoted] or list(quoted.values())
+        if not any(nq in t for t in where):
+            scope = f"the page this sentence cites ({', '.join(sorted(ids))})" if ids and any(i in texts for i in ids) \
+                else f"any of the {len(texts)} source pages read{unread}"
+            own = "" if any(nq in t for t in quoted.values()) else \
+                ": a quotation to find, or the article's own words in quotation marks (then nothing to fix)"
+            out.append(find("facts.source-quote", s, f"“{q}” is not on {scope}, word for word{own}"))
     seen = set()
     for s, ids in claims(body):
-        # a quotation of four words or more is on a source page, word for word (claude-blog: exact match or not found)
-        for q in re.findall(r"“([^”]+)”", s):
-            if len(q.split()) < 4:
-                continue
-            nq = _norm(q).strip(" .,;:!?")
-            where = [texts[i] for i in ids if i in texts] or list(texts.values())
-            if not any(nq in t for t in where):
-                scope = f"the page this sentence cites ({', '.join(sorted(ids))})" if ids and any(i in texts for i in ids) \
-                    else f"any of the {len(texts)} source pages read{unread}"
-                own = "" if any(nq in t for t in texts.values()) else \
-                    ": a quotation to find, or the article's own words in quotation marks (then nothing to fix)"
-                out.append(find("facts.source-quote", s, f"“{q}” is not on {scope}, word for word{own}"))
         # a figure in a sentence that cites a source is on that source's page; in an article without citation
         # marks (the blog hides them, #179), a figure is on one of the pages read
         cited = [texts[i] for i in ids if i in texts]
