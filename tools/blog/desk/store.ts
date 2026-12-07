@@ -36,6 +36,27 @@ export function loadPublished(root: string): BlogContent {
   return c;
 }
 
+/** The pull request a draft went into (slice 3, spec 5.6): kept beside its post.html, which no copy of a post takes. */
+export const PR_MARK = '.desk-pr.json';
+export interface PrMark {
+  number: number;
+  url: string;
+  branch: string;
+  folder: string;
+  base: string | null;
+  /** The draft's files' hash when the pull request was opened: a later change is only in the draft. */
+  stamp: string;
+  at: string;
+}
+export function readPrMark(dir: string): PrMark | null {
+  try {
+    const m = JSON.parse(readFileSync(path.join(dir, PR_MARK), 'utf8')) as PrMark;
+    return typeof m.number === 'number' && typeof m.url === 'string' && typeof m.folder === 'string' ? m : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface DraftCard {
   slug: string;
   dir: string;
@@ -44,6 +65,8 @@ export interface DraftCard {
   post: BlogPost | null;
   /** Why the draft cannot be read, in words, when it cannot. */
   problem: string | null;
+  /** The pull request it went into, if it went into one. */
+  pr: PrMark | null;
 }
 
 /** A draft read as the blog would read it once published: parsePost with the dated folder it would get. */
@@ -67,9 +90,9 @@ export function listDrafts(root: string): DraftCard[] {
     if (!SLUG.test(slug) || !statSync(dir).isDirectory() || !existsSync(path.join(dir, 'post.html'))) continue;
     const saved = statSync(path.join(dir, 'post.html')).mtimeMs;
     try {
-      out.push({ slug, dir, saved, post: loadDraft(root, slug), problem: null });
+      out.push({ slug, dir, saved, post: loadDraft(root, slug), problem: null, pr: readPrMark(dir) });
     } catch (e) {
-      out.push({ slug, dir, saved, post: null, problem: (e as Error).message.replace(/^.*?post\.html: /, '') });
+      out.push({ slug, dir, saved, post: null, problem: (e as Error).message.replace(/^.*?post\.html: /, ''), pr: readPrMark(dir) });
     }
   }
   return out.sort((a, b) => b.saved - a.saved);
@@ -234,7 +257,7 @@ export function moveDraft(root: string, slug: string, to: string): { moved: stri
 // ---------------------------------------------------------------- slice 2: pictures (spec 1.1, write_pictures)
 
 /** The Python the desk makes pictures with: one with Pillow, for tools/blog/import_post.py's write_pictures. */
-const python = () => process.env.DESK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+export const python = () => process.env.DESK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const PICTURES = `import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])

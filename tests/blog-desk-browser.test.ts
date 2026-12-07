@@ -417,3 +417,27 @@ test('blog desk in a browser: paragraphs pasted into a table cell go in as one l
     await b.done();
   }
 });
+
+test('blog desk in a browser: a finding opened from the publish screen selects the words it quotes, and changes nothing', { skip }, async () => {
+  const b = await bench();
+  try {
+    const draft = path.join(b.root, '_draft-the-most-overused-book-fonts', 'post.html');
+    await b.page.goto(`${b.desk.base}/`);
+    await b.page.locator('li.post[data-slug="the-most-overused-book-fonts"] button').click();
+    const before = readFileSync(draft, 'utf8');
+    // words from the opening paragraph, as the Beuk editor quotes them
+    const words = 'and pick the name you know. That is';
+    await b.page.goto(`${b.desk.base}/edit/the-most-overused-book-fonts?find=${encodeURIComponent(words)}`);
+    await b.page.locator('.ProseMirror').waitFor();
+    await b.page.waitForFunction((w: string) => window.getSelection()?.toString() === w, words, { timeout: 5000 });
+    // words no one block holds: the editor says so, and opens as it always does
+    await b.page.goto(`${b.desk.base}/edit/the-most-overused-book-fonts?find=${encodeURIComponent('1. How a font becomes overused | 2. Times New Roman')}`);
+    await b.page.locator('.ProseMirror').waitFor();
+    await b.page.waitForFunction(() => /not in one block of the draft/.test(document.querySelector('.ed-status')?.textContent ?? ''), null, { timeout: 5000 });
+    await new Promise((r) => setTimeout(r, 1200)); // past the autosave's 800 ms: a selection is no change
+    assert.equal(readFileSync(draft, 'utf8'), before, 'opening at a finding writes nothing');
+    assert.deepEqual(b.errors, []);
+  } finally {
+    await b.done();
+  }
+});

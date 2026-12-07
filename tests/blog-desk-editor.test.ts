@@ -13,7 +13,7 @@ import { AllSelection, EditorState, NodeSelection, TextSelection, type Transacti
 import { history, undo } from 'prosemirror-history';
 import {
   addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, oneLinePaste,
-  PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
+  findWords, PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
 } from '../tools/blog/desk/editor/blocks.js';
 import { articleToDoc, blockToNode, docToText, flatten, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
 import { FRONT_ORDER, getFront, setFront } from '../tools/blog/desk/editor/front.js';
@@ -659,4 +659,34 @@ test('blog desk editor: words pasted into a table\'s cell or caption stay in it,
   assert.equal(placed(ed.state.doc).find((b) => b.pos === table.pos)!.node.firstChild!.textContent, 'One bold Two.');
   ed.at((n) => n.type.name === 'paragraph' && !n.attrs.cls);
   assert.equal(oneLinePaste(pasted, ed.state.selection.$from), pasted);
+});
+
+test('a finding opens in the editor at the words it quotes (slice 3: "Open in editor")', () => {
+  const doc = articleToDoc(parseArticle(readFileSync(path.join(ROOT, '2026-12-06-the-most-overused-book-fonts', 'post.html'), 'utf8'))).doc;
+  // the opening paragraph (not marked as the lede: the very thing the editor's shape.lede finding is about)
+  const lede = 'You open your manuscript, look at the font menu, and pick the name you know.';
+  const at = findWords(doc, lede)!;
+  assert.equal(doc.textBetween(at.from, at.to), lede);
+  assert.equal(doc.resolve(at.from).parent.type.name, 'paragraph');
+  // the words as the editor quotes them may wrap or space differently
+  assert.deepEqual(findWords(doc, '  You   open your\nmanuscript, '), { from: at.from, to: findWords(doc, 'You open your manuscript,')!.to });
+  const h = findWords(doc, 'Before you publish: a short checklist')!;
+  assert.equal(doc.resolve(h.from).parent.type.name, 'heading');
+  // across a mark: words that run from plain text into marked text
+  let needle = '';
+  doc.descendants((n) => {
+    if (needle || !n.isTextblock) return !needle;
+    n.forEach((c, _o, i) => {
+      const prev = i > 0 ? n.child(i - 1) : null;
+      if (!needle && c.isText && c.marks.length && prev?.isText && !prev.marks.length && prev.text!.length > 12 && c.text!.length > 4) needle = prev.text!.slice(-12) + c.text!.slice(0, 5);
+    });
+    return false;
+  });
+  assert.ok(needle, 'the article has a marked run after plain words');
+  const across = findWords(doc, needle)!;
+  assert.equal(doc.textBetween(across.from, across.to), needle);
+  // nothing to find: the editor opens as it always does
+  assert.equal(findWords(doc, 'words that are nowhere in this article'), null);
+  assert.equal(findWords(doc, '1. How a font becomes overused | 2. Times New Roman: the newspaper serif'), null);
+  assert.equal(findWords(doc, '   '), null);
 });

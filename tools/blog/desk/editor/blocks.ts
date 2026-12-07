@@ -407,3 +407,32 @@ export function oneLinePaste(slice: Slice, $at: ResolvedPos): Slice {
   const plain = slice.content.textBetween(0, slice.content.size, ' ');
   return plain ? new Slice(Fragment.from(schema.text(plain)), 0, 0) : Slice.empty;
 }
+
+/** Where the words a finding quotes stand (slice 3, "Open in editor"): in the first block that holds them, spaces and
+ *  line breaks aside, across marks. Null when no one block does: a finding about the whole article, or words since
+ *  changed. */
+export function findWords(doc: PMNode, words: string): { from: number; to: number } | null {
+  const want = words.replace(/\s+/g, ' ').trim();
+  if (!want) return null;
+  let found: { from: number; to: number } | null = null;
+  doc.descendants((node, pos) => {
+    if (found) return false;
+    if (!node.isTextblock) return true;
+    // the block's text, its spaces run together, with where each of its characters stands in the document
+    let text = '';
+    const at: number[] = [];
+    node.forEach((child, offset) => {
+      const s = child.isText ? child.text! : ' ';
+      for (let i = 0; i < s.length; i++) {
+        const c = /\s/.test(s[i]) ? ' ' : s[i];
+        if (c === ' ' && (text === '' || text.endsWith(' '))) continue;
+        text += c;
+        at.push(pos + 1 + offset + (child.isText ? i : 0));
+      }
+    });
+    const i = text.indexOf(want);
+    if (i >= 0) found = { from: at[i], to: at[i + want.length - 1] + 1 };
+    return false;
+  });
+  return found;
+}

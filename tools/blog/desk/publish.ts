@@ -9,9 +9,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkBlogContent, checkMovedPosts, parsePost, type BlogPost } from '../../../src/blog/content.js';
+import { checkBlogContent, checkMovedPosts, parsePost, type BlogContent, type BlogPost } from '../../../src/blog/content.js';
 import { closingHeading, parseArticle } from './article.js';
-import { draftFolder, loadPublished, POST_FILE, SLUG } from './store.js';
+import { draftFolder, loadPublished, POST_FILE, PR_MARK, readPrMark, SLUG, type PrMark } from './store.js';
 import { newestFirst, nextDay, writeTestEntries } from './testfile.js';
 
 export interface Ran {
@@ -105,6 +105,15 @@ const tail = (r: Ran) => (r.err || r.out).trim().split('\n').slice(-3).join(' ')
 /** Text from a heading's HTML. */
 const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&');
 
+/** The date publishing gives the article: an edit keeps its own; a new one is the day after the newest (D1). */
+export function plannedDate(blog: BlogContent, slug: string, today: string): string {
+  const was = blog.bySlug.get(slug);
+  if (was) return was.date;
+  const newest = newestFirst(blog.posts)[0];
+  return newest ? nextDay(newest.date) : today;
+}
+const draftDirOf = (s: Setup, slug: string) => path.join(s.repo, 'content', 'blog', 'en', draftFolder(slug));
+
 /** The draft's files, as one hash: a picture replaced alone changes it too. */
 export function draftStamp(dir: string): string {
   const h = createHash('sha256');
@@ -151,8 +160,7 @@ export function writeArticle(wt: string, draftDir: string, slug: string, today: 
   const en = path.join(wt, 'content', 'blog', 'en');
   const blog = loadPublished(en); // main, before anything is written
   const was = blog.bySlug.get(slug) ?? null;
-  const newest = newestFirst(blog.posts)[0];
-  const date = was ? was.date : newest ? nextDay(newest.date) : today;
+  const date = plannedDate(blog, slug, today);
   const folder = was ? path.basename(was.dir) : `${date}-${slug}`;
   const source = readFileSync(path.join(draftDir, 'post.html'), 'utf8');
   const fm = /^---\n[\s\S]*?\n---\n/.exec(source);
@@ -308,7 +316,7 @@ async function git(s: Setup, cwd: string, ...args: string[]): Promise<string> {
 
 /** Fetch main and run every check on a fresh copy of it, in order, to the first failure. */
 async function runChecks(s: Setup, p: Publication): Promise<void> {
-  const draftDir = path.join(s.repo, 'content', 'blog', 'en', draftFolder(p.slug));
+  const draftDir = draftDirOf(s, p.slug);
   p.state = 'checking';
   p.steps = freshSteps();
   p.findings = [];
@@ -368,7 +376,7 @@ const stateOf = (p: Publication): Publication['state'] => p.state;
 export async function open(s: Setup, p: Publication): Promise<void> {
   if (p.state !== 'checked') return;
   p.state = 'opening';
-  const draftDir = path.join(s.repo, 'content', 'blog', 'en', draftFolder(p.slug));
+  const draftDir = draftDirOf(s, p.slug);
   let made = false;
   try {
     await git(s, s.repo, 'fetch', 'origin', 'main');
@@ -409,7 +417,8 @@ export async function open(s: Setup, p: Publication): Promise<void> {
       p.pr = { number: Number(url[1]), url: url[0] };
       st.said = `#${p.pr.number}`;
     });
-    writeFileSync(path.join(draftDir, '.desk-pr.json'), `${JSON.stringify({ number: p.pr!.number, url: p.pr!.url, branch: p.branch, folder: p.folder, base: p.base, at: s.today() }, null, 2)}\n`);
+    const mark: PrMark = { number: p.pr!.number, url: p.pr!.url, branch: p.branch, folder: p.folder, base: p.base, stamp: p.stamp, at: s.today() };
+    writeFileSync(path.join(draftDir, PR_MARK), `${JSON.stringify(mark, null, 2)}\n`);
     p.state = 'opened';
   } catch {
     p.state = 'failed';
@@ -420,4 +429,50 @@ export async function open(s: Setup, p: Publication): Promise<void> {
       await s.run('git', ['branch', '-D', p.branch], { cwd: s.repo, env: s.env });
     }
   }
+}
+
+// ---------------------------------------------------------------- afterwards (spec 5.6)
+
+export type Merged = { mark: PrMark; state: string; onMain: boolean } | { said: string };
+
+/** Whether the draft's pull request is merged, and the article on main: asked of GitHub, never assumed. */
+export async function mergedState(s: Setup, slug: string): Promise<Merged> {
+  const mark = readPrMark(draftDirOf(s, slug));
+  if (!mark) return { said: 'This draft has not gone into a pull request.' };
+  const r = await s.run('gh', ['pr', 'view', String(mark.number), '--json', 'state'], { cwd: s.repo, env: s.env, timeoutMs: 60_000 });
+  let state = '';
+  try {
+    state = r.code === 0 ? String((JSON.parse(r.out) as { state?: unknown }).state ?? '') : '';
+  } catch {
+    // said below
+  }
+  if (!state) return { said: `GitHub could not be asked about pull request #${mark.number}: ${tail(r)}` };
+  if (state !== 'MERGED') return { mark, state, onMain: false };
+  const f = await s.run('git', ['fetch', 'origin', 'main'], { cwd: s.repo, env: s.env });
+  if (f.code !== 0) return { said: `main could not be fetched from GitHub: ${tail(f)}` };
+  const there = await s.run('git', ['cat-file', '-e', `refs/remotes/origin/main:content/blog/en/${mark.folder}/post.html`], { cwd: s.repo, env: s.env });
+  return { mark, state, onMain: there.code === 0 };
+}
+
+/** The draft removed, once a person asks and only if its pull request is merged, the article is on main, and the
+ *  draft has not changed since the pull request was opened. */
+export async function removeDraft(s: Setup, slug: string): Promise<{ removed: true } | { said: string }> {
+  const m = await mergedState(s, slug);
+  if ('said' in m) return m;
+  if (m.state !== 'MERGED') return { said: `Pull request #${m.mark.number} is not merged yet (GitHub says ${m.state.toLowerCase()}): the draft stays.` };
+  if (!m.onMain) return { said: `Pull request #${m.mark.number} is merged, but main does not have content/blog/en/${m.mark.folder} yet: the draft stays.` };
+  const dir = draftDirOf(s, slug);
+  if (draftStamp(dir) !== m.mark.stamp) return { said: `The draft changed after pull request #${m.mark.number} was opened, and those changes are only in the draft: publish them, or copy what you need, first.` };
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  return { removed: true };
+}
+
+/** Worktrees a desk made and could not remove (it was stopped mid-check): its own, by name, in its own temp folder. */
+export async function sweepWorktrees(s: Setup): Promise<string[]> {
+  const r = await s.run('git', ['worktree', 'list', '--porcelain'], { cwd: s.repo, env: s.env });
+  if (r.code !== 0) return [];
+  const mine = r.out.split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice('worktree '.length))
+    .filter((w) => path.basename(w).startsWith('blog-desk-') && path.resolve(path.dirname(w)) === path.resolve(s.tmp));
+  for (const w of mine) await removeWorktree(s, w);
+  return mine;
 }

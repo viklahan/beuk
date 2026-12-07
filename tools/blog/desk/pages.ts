@@ -3,7 +3,8 @@
    page the site serves. */
 import type { BlogPost } from '../../../src/blog/content.js';
 import { longDate } from '../../../src/blog/render.js';
-import type { DraftCard } from './store.js';
+import type { Merged, Publication, Step } from './publish.js';
+import type { DraftCard, PrMark } from './store.js';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -46,8 +47,8 @@ export function articlesScreen(posts: BlogPost[], drafts: DraftCard[], token: st
     ? `<ul class="cards">\n${drafts.map((d) => `<li class="draft" data-slug="${esc(d.slug)}"><a class="card-link" href="/edit/${esc(d.slug)}">
 <span class="title">${esc(d.post?.title || d.slug)}</span>
 ${draftMeta(d)}
-<span class="saved">Saved ${esc(saved(d.saved))}</span></a>
-<a class="btn small" href="/preview/draft/${esc(d.slug)}">Preview</a></li>`).join('\n')}\n</ul>`
+<span class="saved">Saved ${esc(saved(d.saved))}</span>${d.pr ? `\n<span class="copy">In pull request #${d.pr.number}</span>` : ''}</a>
+<span class="card-actions"><a class="btn small" href="/preview/draft/${esc(d.slug)}">Preview</a><a class="btn small" href="/publish/${esc(d.slug)}">Publish…</a></span></li>`).join('\n')}\n</ul>`
     : '<p class="empty">No drafts yet.</p>';
   const rows = posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}"><a class="title" href="/preview/post/${esc(p.slug)}">${esc(p.title)}</a>
 <span class="meta">${meta(p)}</span>${copyForm(token, p.slug, 'Copy to a draft')}</li>`).join('\n');
@@ -159,4 +160,121 @@ export function editorScreen(o: { slug: string; title: string; token: string; im
 <meta name="desk-token" content="${esc(o.token)}" />
 <script type="importmap">${o.importMap}</script>
 <script type="module" src="/desk/js/editor/app.js"></script>`);
+}
+
+// ---------------------------------------------------------------- slice 3: publishing (spec 5)
+
+export interface PublishView {
+  slug: string;
+  title: string;
+  token: string;
+  edit: boolean;
+  /** The date and folder publishing will give it, as the desk's checkout sees the blog (the checks use main's). */
+  date: string;
+  folder: string;
+  pub: Publication | null;
+  mark: PrMark | null;
+  /** The answer to "See whether it is merged", when it was asked. */
+  merged: Merged | null;
+}
+
+const CHECKING = new Set(['checking', 'opening']);
+const STATE_WORDS: Record<Step['state'], string> = { waiting: 'not run', running: 'running', passed: 'passed', failed: 'failed', skipped: 'skipped' };
+/** The words a finding's "Open in editor" looks for: the start of what the editor quoted, cut at a word. */
+const findWords = (where: string) => {
+  const w = where.replace(/\s+/g, ' ').trim();
+  return w.length <= 60 ? w : w.slice(0, 60).replace(/\s+\S*$/, '');
+};
+
+/** The publish review screen (brief, slice 3): what goes into the repo, the checks with their results, the Beuk
+ *  editor's findings by check, the pull request's branch, title and description, then "Open pull request"; the
+ *  article's tile on the blog index beside it. It has no script: while a step runs it refreshes itself. */
+export function publishScreen(v: PublishView): string {
+  const { pub, mark } = v;
+  const running = !!pub && CHECKING.has(pub.state);
+  const form = (act: string, words: string, cls = 'btn') =>
+    `<form method="post" action="/publish/${esc(v.slug)}/${act}">${tokenField(v.token)}<button class="${cls}" type="submit">${words}</button></form>`;
+  const failedStep = pub?.steps.find((s) => s.state === 'failed');
+  const prLink = (n: number, url: string) => `<a href="${esc(url)}">#${n}</a>`;
+
+  let status: string;
+  if (!pub && mark) status = `<p class="pub-status">In pull request ${prLink(mark.number, mark.url)}, opened ${esc(longDate(mark.at))}. Once it is merged, the desk offers to remove the draft.</p>`;
+  else if (!pub) status = '<p class="pub-status">The checks run on a fresh copy of main, in a temporary folder: your checkout is not touched. Nothing goes to GitHub until you open the pull request.</p>';
+  else if (pub.state === 'checking') status = '<p class="pub-status running">Checking. This page follows along.</p>';
+  else if (pub.state === 'opening') status = '<p class="pub-status running">Opening the pull request. This page follows along.</p>';
+  else if (pub.state === 'checked') status = '<p class="pub-status ok">The checks passed. Read the Beuk editor’s findings, then open the pull request.</p>';
+  else if (pub.state === 'opened') status = `<p class="pub-status ok">Pull request ${prLink(pub.pr!.number, pub.pr!.url)} is open. The draft stays, marked “in pull request #${pub.pr!.number}”. Once it is merged, the desk offers to remove the draft.</p>`;
+  else status = `<p class="pub-status bad">${failedStep ? `“${esc(failedStep.name)}” failed. ` : ''}Change what it names in the editor, then run the checks again.</p>`;
+
+  let merged = '';
+  if (v.merged && 'said' in v.merged) merged = `<p class="pub-status bad">${esc(v.merged.said)}</p>`;
+  else if (v.merged && v.merged.state !== 'MERGED') merged = `<p class="pub-status">Pull request #${v.merged.mark.number} is not merged yet (GitHub says ${esc(v.merged.state.toLowerCase())}). The draft stays.</p>`;
+  else if (v.merged && !v.merged.onMain) merged = `<p class="pub-status">Pull request #${v.merged.mark.number} is merged, but main does not have the article yet. The draft stays.</p>`;
+  else if (v.merged) merged = `<p class="pub-status ok">Pull request #${v.merged.mark.number} is merged, and the article is on main. The draft is no longer needed.</p>${form('remove', 'Remove the draft')}`;
+
+  const where = v.edit
+    ? `The draft replaces the files of <code>content/blog/en/${esc(v.folder)}/</code>. Its date, ${esc(longDate(v.date))}, and its address stay.`
+    : `The draft becomes <code>content/blog/en/${esc(v.folder)}/</code>, dated ${esc(longDate(v.date))}: the day after the newest article (one a day).`;
+  const changes = pub && pub.files.length
+    ? `<ul class="changes">\n${pub.files.map((f) => `<li class="change ${f.change}"><code>${esc(f.path)}</code> ${f.change}</li>`).join('\n')}\n</ul>`
+    : `<p class="hint">With it go its entries in <code>tests/blog.test.ts</code>${v.edit ? ' and, as an edit, <code>tools/blog/corrections.json</code>' : ''}. The full list shows once the checks have written them.</p>`;
+
+  const shown = pub ? pub.steps.filter((s, i) => i < 6 || s.state !== 'waiting' || pub.state === 'opening') : [];
+  const steps = pub
+    ? `<ol class="steps">\n${shown.map((s) => `<li class="step ${s.state}"><span class="name">${esc(s.name)}</span><span class="state">${STATE_WORDS[s.state]}</span>${s.said ? `<span class="said">${esc(s.said)}</span>` : ''}</li>`).join('\n')}\n</ol>`
+    : '<p class="hint">In order, stopping at the first that fails: the blog’s content checks, the blog’s tests (<code>tests/blog.test.ts</code>), then the Beuk editor.</p>';
+
+  let findings = '';
+  if (pub && (pub.findings.length || pub.editorSkipped.length)) {
+    const groups = new Map<string, Publication['findings']>();
+    for (const f of pub.findings) groups.set(f.check, [...(groups.get(f.check) ?? []), f]);
+    findings = `<section><h2>The Beuk editor’s findings</h2>
+<p class="hint">For a person to read. They do not stop the publish.</p>
+${[...groups].map(([check, fs]) => `<h3>${esc(check)} <span class="count">${fs.length}</span></h3>
+<ul class="findings">
+${fs.map((f) => `<li><span class="message">${esc(f.message)}</span>${f.where ? ` <q>${esc(f.where.slice(0, 160))}</q>` : ''} <a href="/edit/${esc(v.slug)}?find=${encodeURIComponent(findWords(f.where))}" target="_blank">Open in editor</a></li>`).join('\n')}
+</ul>`).join('\n')}
+${pub.editorSkipped.length ? `<ul class="skipped">\n${pub.editorSkipped.map((s) => `<li>Skipped: ${esc(s)}</li>`).join('\n')}\n</ul>` : ''}
+</section>`;
+  }
+
+  const title = pub?.prTitle || `Blog: ${v.title}`;
+  const pr = `<section><h2>The pull request</h2>
+<dl class="pr"><dt>Branch</dt><dd><code>blog/${esc(v.slug)}</code>, on GitHub (origin)</dd><dt>Title</dt><dd>${esc(title)}</dd></dl>
+${pub?.body ? `<details open><summary>Description</summary><pre class="pr-body">${esc(pub.body)}</pre></details>` : '<p class="hint">Its description lists the files, each check’s result and the Beuk editor’s findings. It is written once the checks have run.</p>'}
+</section>`;
+
+  let actions = '';
+  if (!running && pub?.state !== 'opened' && !(!pub && mark)) {
+    actions = pub?.state === 'checked'
+      ? `${form('open', 'Open pull request')}${form('check', 'Run the checks again', 'btn quiet')}`
+      : form('check', pub ? 'Run the checks again' : 'Run the checks');
+  }
+  if ((pub?.state === 'opened' || (!pub && mark)) && !(v.merged && !('said' in v.merged) && v.merged.onMain)) actions = form('merged', 'See whether it is merged', 'btn quiet');
+
+  return page(`Publish ${v.title} · Blog desk`, `<header class="desk-top wide">
+<div><p class="back"><a href="/">All articles</a> · <a href="/edit/${esc(v.slug)}">Back to the editor</a></p><h1>Publish “${esc(v.title)}”</h1>
+<p class="lead">${v.edit ? `An edit of the published article. Its address stays /blog/${esc(v.slug)}.` : `A new article, at /blog/${esc(v.slug)}.`} Publishing ends at an open pull request: it is merged on GitHub, by a person.</p></div>
+</header>
+<main class="desk-main pub">
+<div class="pub-cols">
+<div class="pub-main">
+${status}
+${merged}
+<section><h2>What goes into the repo</h2>
+<p>${where}</p>
+${changes}
+</section>
+<section><h2>Checks</h2>
+${steps}
+</section>
+${findings}
+${pr}
+<div class="pub-actions">${actions}</div>
+</div>
+<aside class="pub-tile"><h2>On the blog index</h2>
+<iframe src="/tile/${esc(v.slug)}" title="The article’s tile on the blog index" width="420" height="600"></iframe>
+</aside>
+</div>
+</main>`, 'desk', running ? '\n<meta http-equiv="refresh" content="2" />' : '');
 }

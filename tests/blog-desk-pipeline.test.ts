@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { addWorktree, beukEditor, blogTests, check, contentChecks, open, removeWorktree, runCommand, writeArticle, type Run, type Setup } from '../tools/blog/desk/publish.js';
+import { startDesk } from '../tools/blog/desk/desk.js';
 import { draftFolder, importToDraft, loadPublished, POST_FILE } from '../tools/blog/desk/store.js';
 
 const REPO = path.resolve(import.meta.dirname, '..');
@@ -36,6 +37,8 @@ interface Bench {
   /** what the blog test's run answers: null passes */
   testFails: string | null;
   body: string;
+  /** what `gh pr view` says of the pull request */
+  prState: string;
 }
 
 /** The blog as a repo of its own: every post's post.html, a stand-in for each picture (its own bytes), the blog
@@ -62,8 +65,12 @@ function bench(): Bench {
   git(work, 'commit', '-q', '-m', 'the blog');
   git(work, 'remote', 'add', 'origin', origin);
   git(work, 'push', '-q', 'origin', 'main');
-  const b: Bench = { root, origin, work, calls: [], testFails: null, body: '', setup: null as unknown as Setup };
+  const b: Bench = { root, origin, work, calls: [], testFails: null, body: '', prState: 'OPEN', setup: null as unknown as Setup };
   const run: Run = async (cmd, args, o) => {
+    if (cmd === 'gh' && args[1] === 'view') {
+      b.calls.push({ cmd: 'gh view', args });
+      return { code: 0, out: `${JSON.stringify({ state: b.prState })}\n`, err: '' };
+    }
     if (cmd === 'gh') {
       b.calls.push({ cmd, args });
       b.body = readFileSync(args[args.indexOf('--body-file') + 1], 'utf8');
@@ -269,4 +276,127 @@ test('blog desk publish: the real blog test and the real Beuk editor, in a workt
   }
   assert.ok(!existsSync(wt));
   assert.ok(existsSync(path.join(REPO, 'node_modules', 'tsx')), 'the checkout\'s packages are where they were');
+});
+
+/** The desk on the bench: its drafts are the bench's, and its publishing uses the bench's stand-ins. */
+async function deskOn(b: Bench) {
+  const desk = await startDesk({ root: path.join(b.work, 'content', 'blog', 'en'), port: 0, publish: { run: b.setup.run, python: b.setup.python, today: b.setup.today, tmp: b.root } });
+  const page = async (p: string) => {
+    const r = await fetch(`${desk.base}${p}`);
+    return { status: r.status, html: await r.text() };
+  };
+  const token = async () => /name="token" value="([0-9a-f]+)"/.exec((await page('/')).html)![1];
+  const post = async (p: string, fields: Record<string, string>) => {
+    const r = await fetch(`${desk.base}${p}`, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: desk.base }, body: new URLSearchParams(fields).toString() });
+    return { status: r.status, location: r.headers.get('location'), html: await r.text() };
+  };
+  /** the publish screen, once no step is running (it refreshes itself while one is) */
+  const settled = async (slug: string) => {
+    for (let i = 0; i < 240; i++) {
+      const s = await page(`/publish/${slug}`);
+      if (!s.html.includes('http-equiv="refresh"')) return s.html;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    throw new Error('the publish screen kept running');
+  };
+  return { desk, page, post, token, settled };
+}
+
+test('blog desk publish screen: what goes in, the checks with their results, the findings, the pull request, the tile; then Open pull request', async () => {
+  const b = bench();
+  const d = await deskOn(b);
+  try {
+    // the new-article form suggests the day publishing will give it (D1): the day after the newest article
+    assert.match((await d.page('/new')).html, /<input name="date" type="date" required value="2026-12-07" \/>/);
+    newDraft(b);
+    const home = (await d.page('/')).html;
+    assert.match(home, /<a class="btn small" href="\/publish\/the-desk-test-article">Publish…<\/a>/);
+    // before the checks: the plan, and one thing to do
+    const plan = (await d.page(`/publish/${SLUG}`)).html;
+    assert.match(plan, /<h1>Publish “The desk test article”<\/h1>/);
+    assert.match(plan, /becomes <code>content\/blog\/en\/2026-12-07-the-desk-test-article\/<\/code>/);
+    assert.match(plan, /dated 7 December 2026: the day after the newest article/);
+    assert.match(plan, /<code>blog\/the-desk-test-article<\/code>/);
+    assert.match(plan, /Blog: The desk test article/);
+    assert.match(plan, /<button class="btn" type="submit">Run the checks<\/button>/);
+    assert.ok(!plan.includes('Open pull request'), 'nothing to open before the checks');
+    assert.match(plan, /<iframe [^>]*src="\/tile\/the-desk-test-article"/);
+    // the article's tile, as the blog index will show it: the newest, from the draft's own pictures
+    const tile = (await d.page(`/tile/${SLUG}`)).html;
+    assert.equal([...tile.matchAll(/<li class="tile/g)].length, 1);
+    assert.ok(!tile.includes('<header') && !tile.includes('<footer'), "the tile alone: not the site's bar, the index's heading or the site's foot");
+    assert.match(tile, /<li class="tile newest">\s*<a href="\/blog\/the-desk-test-article">/);
+    const pic = /<img class="t-pic" src="([^"]+)"/.exec(tile)![1];
+    assert.match(pic, /^\/draft\/the-desk-test-article\/thumb-640\.jpg/);
+    assert.equal((await fetch(`${d.desk.base}${pic}`)).status, 200);
+    assert.match(tile, /7 December 2026/);
+    // a form that is not the desk's is refused
+    assert.equal((await d.post(`/publish/${SLUG}/check`, { token: 'nope' })).status, 403);
+    // the checks
+    const started = await d.post(`/publish/${SLUG}/check`, { token: await d.token() });
+    assert.equal(started.status, 303);
+    assert.equal(started.location, `/publish/${SLUG}`);
+    const checked = await d.settled(SLUG);
+    for (const name of ['Fetch main from GitHub', 'Make a clean copy of main', 'The blog’s content checks', 'The blog’s tests', 'The Beuk editor']) {
+      assert.match(checked, new RegExp(`<li class="step passed"><span class="name">${name}</span>`), name);
+    }
+    assert.match(checked, /18 of 18 passed/);
+    assert.match(checked, /<li class="change added"><code>content\/blog\/en\/2026-12-07-the-desk-test-article\/post\.html<\/code>/);
+    assert.match(checked, /<li class="change changed"><code>tests\/blog\.test\.ts<\/code>/);
+    assert.match(checked, /<h3>voice\.hedge <span class="count">2<\/span><\/h3>/);
+    assert.match(checked, /<a href="\/edit\/the-desk-test-article\?find=arguably%20the%20best" target="_blank">Open in editor<\/a>/);
+    assert.match(checked, /Skipped: facts: no --original given/);
+    assert.match(checked, /<pre class="pr-body">[^<]*Written in the blog desk: a new article/);
+    assert.match(checked, /<button class="btn" type="submit">Open pull request<\/button>/);
+    // open it
+    assert.equal((await d.post(`/publish/${SLUG}/open`, { token: await d.token() })).status, 303);
+    const opened = await d.settled(SLUG);
+    assert.match(opened, /Pull request <a href="https:\/\/github\.com\/viklahan\/beuk\/pull\/999">#999<\/a> is open/);
+    assert.ok(!opened.includes('Open pull request</button>'));
+    assert.equal(git(b.origin, 'branch', '--list', 'blog/*').trim(), 'blog/the-desk-test-article');
+    // the draft stays, marked
+    assert.match((await d.page('/')).html, /In pull request #999/);
+  } finally {
+    await d.desk.close();
+    done(b);
+  }
+});
+
+test('blog desk publish screen: once the pull request is merged and on main, the desk offers to remove the draft, and only then removes it', async () => {
+  const b = bench();
+  const d = await deskOn(b);
+  try {
+    newDraft(b);
+    const { pub, done: finished } = check(b.setup, SLUG);
+    await finished;
+    await open(b.setup, pub);
+    assert.equal(pub.state, 'opened');
+    const draft = path.join(b.work, 'content', 'blog', 'en', draftFolder(SLUG));
+    // a desk started afresh reads the mark: in pull request #999, and not merged yet
+    const marked = (await d.page(`/publish/${SLUG}`)).html;
+    assert.match(marked, /In pull request <a href="https:\/\/github\.com\/viklahan\/beuk\/pull\/999">#999<\/a>/);
+    assert.match(marked, /<button class="btn quiet" type="submit">See whether it is merged<\/button>/);
+    const notYet = await d.post(`/publish/${SLUG}/merged`, { token: await d.token() });
+    assert.match(notYet.html, /not merged yet/);
+    assert.ok(!notYet.html.includes('Remove the draft'));
+    assert.equal((await d.post(`/publish/${SLUG}/remove`, { token: await d.token() })).status, 409);
+    assert.ok(existsSync(draft), 'the draft stays while its pull request is open');
+    // merged on GitHub, but main does not have it yet: still not removed
+    b.prState = 'MERGED';
+    assert.equal((await d.post(`/publish/${SLUG}/remove`, { token: await d.token() })).status, 409);
+    assert.ok(existsSync(draft));
+    // merged, and on main
+    git(b.origin, 'update-ref', 'refs/heads/main', 'refs/heads/blog/the-desk-test-article');
+    const merged = await d.post(`/publish/${SLUG}/merged`, { token: await d.token() });
+    assert.match(merged.html, /merged, and the article is on main/);
+    assert.match(merged.html, /<button class="btn" type="submit">Remove the draft<\/button>/);
+    const removed = await d.post(`/publish/${SLUG}/remove`, { token: await d.token() });
+    assert.equal(removed.status, 303);
+    assert.equal(removed.location, '/#drafts');
+    assert.ok(!existsSync(draft), 'removed once a person clicked');
+    assert.match((await d.page('/')).html, /No drafts yet\./);
+  } finally {
+    await d.desk.close();
+    done(b);
+  }
 });
