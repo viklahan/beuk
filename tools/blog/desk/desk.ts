@@ -1,6 +1,7 @@
 /* The blog desk (tools/blogeditor.spec): a founders-only local tool for the articles of beuk.studio/blog.
 
-     npm run desk          serves it on http://127.0.0.1:8095 (or the first free port above)
+     npm run desk          stops any other desk on this machine, then serves it on http://127.0.0.1:8095 (or the
+                           first free port above): one desk at a time (others.ts)
 
    Slice 1, the read-only desk: the articles, a published article copied into a draft, and the preview through the
    blog's own renderer and blog.css. It answers on this machine only, refuses a request made under another site's
@@ -23,6 +24,7 @@ import {
   articlesScreen, cannotShowScreen, copiedScreen, editorScreen, folderImportedScreen, folderRefusedScreen, folderReplaceScreen, importScreen, messageScreen, newScreen,
   previewScreen, publishScreen, replaceScreen, type View,
 } from './pages.js';
+import { stopOtherDesks } from './others.js';
 import { pdfOptions, printPdf } from './pdf.js';
 import { check, forgetPr, mergedState, open, publishDate, removeDraft, removeWorktree, runCommand, suggestedDate, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
@@ -493,8 +495,12 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
   };
 }
 
-/** The first free port from 8095 up (as start-local.ps1 does from 8090). */
+/** One desk at a time: the others on this machine are stopped first (V, 2026-12-07). Then the first free port from
+ *  8095 up (as start-local.ps1 does from 8090), which is 8095 again unless something else holds it. */
 async function main(): Promise<void> {
+  const others = await stopOtherDesks();
+  for (const pid of others.stopped) console.log(`Blog desk: stopped the desk that was running as process ${pid}.`);
+  if (others.said) console.log(`Blog desk: ${others.said}.`);
   for (let port = 8095; port < 8195; port++) {
     try {
       const desk = await startDesk({ port });
