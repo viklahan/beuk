@@ -1,0 +1,162 @@
+"""Tests for the Beuk editor's source check: the faults the 2026-12-07 run on all 26 live articles found.
+
+    python -I -X utf8 tools/blog/editor/test_beuk_editor.py
+
+Each page is put in a throwaway cache folder first, so nothing here touches the network."""
+import os, sys, tempfile, unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import beuk_editor as be  # noqa: E402
+
+os.environ.pop("PLAYWRIGHT_CORE", None)   # no browser: a page not in the cache stays unread
+
+FILLER = " ".join(f"word{i}" for i in range(200))   # a page needs 150 words to count as read
+
+
+def article(paragraph, url="https://example.org/page"):
+    return ("---\ntitle: t\n---\n" + paragraph + "\n"
+            f'<section class="sources">\n<ol>\n<li id="s1">A page, <a href="{url}">link</a></li>\n</ol>\n</section>\n')
+
+
+def run(paragraph, page_html, url="https://example.org/page"):
+    with tempfile.TemporaryDirectory() as cache:
+        be._store(url, page_html, cache, "fetch")
+        return be.check_sources(article(paragraph, url), cache)
+
+
+def checks(findings, name):
+    return [f for f in findings if f["check"] == name]
+
+
+class SoftHyphensAndLigatures(unittest.TestCase):
+    """Butterick's pages put a soft hyphen in every long word; a PDF's text has fi and fl ligatures."""
+
+    def test_a_quote_is_found_through_soft_hyphens(self):
+        page = "<p>Typo&shy;graphy mat\u00adters be\u00adcause it helps con\u00adserve reader at\u00adten\u00adtion. " + FILLER + "</p>"
+        p = '<p>Butterick says “Typography matters because it helps conserve reader attention.”<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(checks(run(p, page), "facts.source-quote"), [])
+
+    def test_a_quote_is_found_through_ligatures(self):
+        page = "<p>The \ufb01rst law of proof\u00adreading is \ufb02at. " + FILLER + "</p>"
+        p = '<p>McPhee wrote “The first law of proofreading is flat.”<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(checks(run(p, page), "facts.source-quote"), [])
+
+    def test_a_quote_that_is_not_there_is_still_flagged(self):
+        page = "<p>Typo\u00adgraphy mat\u00adters a little. " + FILLER + "</p>"
+        p = '<p>Butterick says “Typography matters because it helps conserve reader attention.”<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(len(checks(run(p, page), "facts.source-quote")), 1)
+
+
+class DottedNumbers(unittest.TestCase):
+    """A section or version number is one figure, never two halves: WCAG 1.4.8 is not "1.4" and "8"."""
+
+    def test_a_dotted_number_is_one_figure(self):
+        self.assertEqual(be.figures("WCAG 1.4.8 and 1.4.12, EPUBCheck 5.4.0 and EPUB 3.4."), ["1.4.8", "1.4.12", "5.4.0", "3.4"])
+
+    def test_no_figure_is_cut_out_of_a_longer_token(self):
+        self.assertEqual(be.figures("20p a card, the 20th century, a 1.5x zoom, Draft2Digital"), [])
+
+    def test_plain_figures_are_unchanged(self):
+        self.assertEqual(be.figures("$2.99, 1,000 copies, 45%, 4.5 to 1, £174.00 in 2026."), ["$2.99", "1,000", "45%", "4.5", "1", "£174.00"])
+
+    def test_a_version_is_found_written_with_a_v(self):
+        page = "<p>EPUBCheck v5.4.0 is the latest production-ready release. " + FILLER + "</p>"
+        p = '<p>Its latest release, 5.4.0, checks every book.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(checks(run(p, page), "facts.source-figure"), [])
+
+    def test_a_wrong_version_is_still_flagged(self):
+        page = "<p>EPUBCheck v5.4.0 is the latest production-ready release. " + FILLER + "</p>"
+        p = '<p>Its latest release, 5.4.1, checks every book.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual([f["message"].split(" ")[0] for f in checks(run(p, page), "facts.source-figure")], ["5.4.1"])
+
+    def test_a_version_on_its_page_is_found(self):
+        page = "<p>Success Criterion 1.4.8 Visual Presentation. " + FILLER + "</p>"
+        p = '<p>WCAG success criterion 1.4.8 asks for short lines.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(checks(run(p, page), "facts.source-figure"), [])
+
+
+class CitationsOfTwoSources(unittest.TestCase):
+    """<sup><a href="#s21">21</a>,<a href="#s22">22</a></sup>: both sources cite the sentence, and the sentence ends."""
+
+    def test_a_sentence_keeps_both_its_sources_and_ends(self):
+        b = ('<p>W3C called it a candidate in October 2026.<sup><a href="#s21">21</a>,<a href="#s22">22</a></sup> '
+             'As of December, Apple says so.<sup><a href="#s23">23</a></sup></p>')
+        self.assertEqual(be.claims(b), [("W3C called it a candidate in October 2026.", {"s21", "s22"}),
+                                        ("As of December, Apple says so.", {"s23"})])
+
+    def test_the_citation_numbers_are_not_read_as_a_figure(self):
+        b = ('<p>It was a candidate in October.<sup><a href="#s1">1</a>,<a href="#s2">2</a></sup> '
+             'Then it moved.<sup><a href="#s1">1</a></sup></p>')
+        self.assertTrue(all("1,2" not in s and "2 Then" not in s for s, _ in be.claims(b)))
+
+
+class FigureForms(unittest.TestCase):
+    """The page may write a figure another way: £93 as £93.00, 145 percent as 145%."""
+
+    def test_whole_pounds_are_found_written_with_pence(self):
+        page = "<p>1 single ISBN £93.00 per ISBN. Block of 10 ISBNs £174.00. " + FILLER + "</p>"
+        p = '<p>Nielsen charges £93 for one or £174 for ten.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(checks(run(p, page), "facts.source-figure"), [])
+
+    def test_a_wrong_price_is_still_flagged(self):
+        page = "<p>1 single ISBN £93.00 per ISBN. " + FILLER + "</p>"
+        p = '<p>Nielsen charges £94 for one.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual([f["message"].split(" ")[0] for f in checks(run(p, page), "facts.source-figure")], ["£94"])
+
+    def test_percent_in_words_is_found_as_a_percent_sign(self):
+        page = "<p>Line spacing should be 120–145% of the point size. " + FILLER + "</p>"
+        p = '<p>Butterick gives 120 to 145 percent of the point size.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual(checks(run(p, page), "facts.source-figure"), [])
+
+    def test_a_wrong_percent_in_words_is_still_flagged(self):
+        page = "<p>Line spacing should be 120–145% of the point size. " + FILLER + "</p>"
+        p = '<p>Butterick gives 120 to 146 per cent of the point size.<sup><a href="#s1">1</a></sup></p>'
+        self.assertEqual([f["message"].split(" ")[0] for f in checks(run(p, page), "facts.source-figure")], ["146%"])
+
+
+class ShortCachedPages(unittest.TestCase):
+    """A kept copy is held to the same 150-word floor as a fresh fetch: a script shell is not a page read."""
+
+    def test_a_short_kept_copy_is_not_read(self):
+        url = "https://example.invalid/shell"   # .invalid never resolves, so the fresh fetch fails offline
+        with tempfile.TemporaryDirectory() as cache:
+            be._store(url, "<html><body><div id=app>Loading the knowledge base, please wait while it starts</div></body></html>", cache, "fetch")
+            t, why = be.fetch_source(url, cache)
+        self.assertIsNone(t)
+        self.assertIn("only 9 words", why)
+
+    def test_the_short_copy_is_reported_unread_by_the_check(self):
+        url = "https://example.invalid/shell"
+        p = '<p>The page says “can almost double the length of your document”.<sup><a href="#s1">1</a></sup></p>'
+        f = run(p, "<html><body>Loading, please wait</body></html>", url)
+        self.assertEqual([x["check"] for x in f], ["skipped.source", "skipped.sources"])
+        self.assertIn("only 3 words", f[0]["message"])
+
+    def test_a_japanese_page_is_counted_by_its_characters(self):
+        """Japanese runs whole sentences together without spaces: 300 characters are a page, not one word."""
+        with tempfile.TemporaryDirectory() as cache:
+            be._store("https://example.invalid/ja", "<p>" + "電子書籍の市場は前年から伸びた。" * 20 + "</p>", cache, "fetch")
+            t, why = be.fetch_source("https://example.invalid/ja", cache)
+        self.assertIsNone(why)
+
+    def test_a_full_kept_copy_is_read(self):
+        with tempfile.TemporaryDirectory() as cache:
+            be._store("https://example.invalid/full", "<p>" + FILLER + "</p>", cache, "fetch")
+            t, why = be.fetch_source("https://example.invalid/full", cache)
+        self.assertIsNone(why)
+        self.assertEqual(len(t.split()), 200)
+
+
+class OwnWords(unittest.TestCase):
+    """The writer's own example in quotation marks is not on any page: the message says it may be the writer's."""
+
+    def test_a_quote_on_no_page_says_it_may_be_the_writers_own_words(self):
+        page = "<p>Beta readers report where they stopped reading. " + FILLER + "</p>"
+        p = '<p>A useful question is “Why did Sam go back to the house?”, asked of one chapter.<sup><a href="#s1">1</a></sup></p>'
+        [f] = checks(run(p, page), "facts.source-quote")
+        self.assertIn("the article's own words", f["message"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

@@ -13,6 +13,8 @@ What it checks:
 - slop (v4): the signs of machine-written prose named by humanizer, stop-slop, claude-blog and AI-Research-SKILLs
   (credits in NOTICE): staged contrasts, run-ups, inflated significance, AI words, dashes, rows of fragments
 - sources (v4, with --sources): each quotation and cited figure is looked for on the page the article cites
+  (2026-12-07: through soft hyphens and ligatures, dotted numbers whole, two-source citations, £93.00 and 145%,
+  a 150-word floor for kept copies too; tests in test_beuk_editor.py)
 - v5: a word swapped inside a closed set (a month, a period, a region, a format), the sources list against the
   original's (titles, links, notes), orders in the third person, the rule between sections, then/than, wordy
   phrases, double negatives, scene-setting openers and gloss tails
@@ -119,7 +121,8 @@ WORDS_MIN, WORDS_MAX = 800, 1100
 # Measured 2026-12-06: the live passive-income article V called "too much math" ran 6.9 figures per 100 words;
 # the restructured one he approved runs 4.1. Its densest paragraph holds 10 (flagged on purpose).
 FIGURES_PER_100_WORDS, FIGURES_PER_PARAGRAPH = 5.0, 7
-NUM = re.compile(r"(?<![A-Za-z])[$£€]?\d[\d,]*(?:\.\d+)?%?(?![A-Za-z])")  # not the 2 in Draft2Digital
+# Not the 2 in Draft2Digital, nor the 2 of 20p or 20th; WCAG 1.4.8 and version 5.4.0 are one figure each.
+NUM = re.compile(r"(?<![A-Za-z\d.,])[$£€]?\d[\d,]*(?:\.\d+)*%?(?![A-Za-z\d]|[.,]\d)")
 
 def figures(t):
     t = re.sub(r"\b\d+:\d+\b", "", t)
@@ -368,9 +371,13 @@ def names_in(s):
 def nums(s):
     return set(figures(s)) | set(re.findall(r"\b(?:19|20)\d\d\b", s))
 
+# one source (<sup><a href="#s10">10</a></sup>) or several (<sup><a href="#s21">21</a>,<a href="#s22">22</a></sup>)
+SUP = re.compile(r'<sup>((?:\s*,?\s*<a href="#s\d+">\[?\d+\]?</a>)+)\s*</sup>')
+
 def cite_text(h):
-    """Text with each citation kept as a marker on its sentence: price.<sup>10</sup> -> price⟦s10⟧."""
-    h = re.sub(r'<sup><a href="#(s\d+)">\[?\d+\]?</a></sup>', r"⟦\1⟧", h)
+    """Text with each citation kept as a marker on its sentence: price.<sup>10</sup> -> price⟦s10⟧, and a sentence
+    cited to two sources carries both markers."""
+    h = SUP.sub(lambda m: "".join(f"⟦{i}⟧" for i in re.findall(r'href="#(s\d+)"', m.group(1))), h)
     t = text(h)
     return re.sub(r"([.!?,;:])((?:⟦s\d+⟧)+)", r"\2\1", t)
 
@@ -1093,8 +1100,16 @@ def check_slop(body):
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
+# Invisible in a browser but inside the words of a page's text: a soft hyphen in every long word (Butterick's
+# pages), zero-width spaces and joiners. A PDF's text has ligatures (U+FB01 for fi).
+INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+LIGATURES = {"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st"}
+
 def _norm(s):
-    s = html.unescape(s).replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace(" ", " ")
+    s = html.unescape(s).translate(INVISIBLE)
+    for k, v in LIGATURES.items():
+        s = s.replace(k, v)
+    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace(" ", " ")
     s = s.replace("—", "-").replace("–", "-")
     return re.sub(r"\s+", " ", s).strip().lower()
 
@@ -1126,12 +1141,29 @@ def _store(url, raw, cache, how):
     _cache_path(url, cache).write_text(json.dumps({"url": url, "read": datetime.date.today().isoformat(), "how": how,
                                                    "html": raw}, ensure_ascii=False), encoding="utf-8")
 
+MIN_WORDS = 150   # fewer than this is a page built by script, or a block: not a page read
+CJK = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+
+def page_words(t):
+    """A page's length in words. Japanese, Chinese and Korean run a sentence together without spaces, so each of
+    their characters counts as one: a page in Japanese is not "83 words"."""
+    return len(t.split()) + len(CJK.findall(t))
+
 def fetch_source(url, cache):
     """(the page's visible text, None) or (None, why it could not be read). A page read once is kept in the cache
-    folder; a page that failed is tried again next run."""
+    folder; a page that failed is tried again next run. A kept copy is held to the same floor as a fresh fetch (a
+    copy put in by hand can be a script shell), and a short one is fetched again."""
     p = _cache_path(url, cache)
     if p.exists():
-        return page_text(json.loads(p.read_text(encoding="utf-8"))["html"]), None
+        t = page_text(json.loads(p.read_text(encoding="utf-8"))["html"])
+        n = page_words(t)
+        if n >= MIN_WORDS:
+            return t, None
+        t, why = _fetch_fresh(url, cache)
+        return (t, None) if t is not None else (None, f"{why} (the kept copy has only {n} words)")
+    return _fetch_fresh(url, cache)
+
+def _fetch_fresh(url, cache):
     if url.lower().split("?")[0].endswith(".pdf"):
         return None, "a PDF, which this check does not read; check it by hand"
     if not _public(url):
@@ -1147,8 +1179,8 @@ def fetch_source(url, cache):
         t = page_text(raw)
     except Exception as e:
         return None, f"could not fetch: {e}"
-    n = len(t.split())
-    if n < 150:
+    n = page_words(t)
+    if n < MIN_WORDS:
         return None, f"only {n} words came back (a page built by script, or a block); check it by hand"
     _store(url, raw, cache, "fetch")
     return t, None
@@ -1171,10 +1203,10 @@ def fetch_by_browser(urls, cache):
         if "error" in v:
             out[u] = (None, f"the browser could not load it: {v['error'][:160]}")
             continue
-        t = page_text(v["html"]); n = len(t.split())
+        t = page_text(v["html"]); n = page_words(t)
         if not _public(v["final"]):
             out[u] = (None, f"the browser ended at {v['final']}, not a public address")
-        elif v["status"] >= 400 or n < 150:
+        elif v["status"] >= 400 or n < MIN_WORDS:
             out[u] = (None, f"refused even a browser (HTTP {v['status']}, {n} words); check it by hand")
         else:
             _store(u, v["html"], cache, "browser")
@@ -1188,7 +1220,13 @@ def _forms(f):
         out |= {f[:-1] + " percent", f[:-1] + " per cent", f[:-1] + " %"}
     if f[:1] in "$£€":
         out |= {f[1:] + " usd", "us" + f}
+        if re.fullmatch(r".\d[\d,]*", f):
+            out.add(f + ".00")                                  # £93 on a page that prices it £93.00
+    if re.fullmatch(r"\d+(?:\.\d+){2,}", f):
+        out.add("v" + f)                                        # version 5.4.0 on a release page's v5.4.0
     return out
+
+PERCENT_WORDS = re.compile(r"(\d)\s?(?:percent|per cent)\b", re.I)   # "145 percent" is the figure 145%
 
 def check_sources(raw, cache):
     urls = source_urls(raw)
@@ -1222,12 +1260,14 @@ def check_sources(raw, cache):
             if not any(nq in t for t in where):
                 scope = f"the page this sentence cites ({', '.join(sorted(ids))})" if ids and any(i in texts for i in ids) \
                     else f"any of the {len(texts)} source pages read{unread}"
-                out.append(find("facts.source-quote", s, f"“{q}” is not on {scope}, word for word"))
+                own = "" if any(nq in t for t in texts.values()) else \
+                    ": a quotation to find, or the article's own words in quotation marks (then nothing to fix)"
+                out.append(find("facts.source-quote", s, f"“{q}” is not on {scope}, word for word{own}"))
         # a figure in a sentence that cites a source is on that source's page; in an article without citation
         # marks (the blog hides them, #179), a figure is on one of the pages read
         cited = [texts[i] for i in ids if i in texts]
         pages = cited or (list(texts.values()) if not marked else [])
-        for f in figures(s) if pages else []:
+        for f in figures(PERCENT_WORDS.sub(r"\1%", s)) if pages else []:
             if (f, tuple(sorted(ids))) in seen:
                 continue
             seen.add((f, tuple(sorted(ids))))

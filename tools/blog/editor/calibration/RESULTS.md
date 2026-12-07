@@ -30,6 +30,42 @@ V's method, 2026-12-06:
 | Rounds 1 to 5 again | v5 (58a7f016) | **no**: v5 was written after all five keys were open | 30, 18, 17, 16 and 20 | 9 of 9, 5 of 6, 7 of 8, 5 of 8, 8 of 8 |
 | Round 6, 20 mistakes | v5 (58a7f016) | yes | **17** (12 for the right reason, 1 borderline, 4 luck) | **8 of 8** (7 for the right reason) |
 
+## Source-check fixes (V: "fix the editor faults too", 2026-12-07)
+
+Not a round. A run of v5 on all 26 live articles, with 458 of their 459 cited pages read, left 145 quote and figure
+misses, and reading each by hand found six faults in the check rather than in the articles. Each one now has a
+test in `../test_beuk_editor.py`, written red first. Run it with
+`python -I -X utf8 tools/blog/editor/test_beuk_editor.py`.
+
+1. Soft hyphens, zero-width characters and ligatures (ﬁ) stayed inside a page's words, so a real quote failed.
+   Butterick's pages put a soft hyphen in every long word.
+2. A dotted number was read as two figures, WCAG 1.4.8 as "1.4" and "8". A number written into a longer token
+   gave a phantom figure: "2" from 20p and 20th, "195" from 1950s, "6" from 66ch. A dotted number is now one
+   figure, found on a page that writes it with a "v" (v5.4.0). A number glued to letters is not read as a figure.
+3. A sentence cited to two sources (`<sup><a href="#s21">21</a>,<a href="#s22">22</a></sup>`) lost its sources
+   and ran into the next sentence, with "21,22" read as a figure. There were 34 such citations in 7 articles.
+4. £93 was not found on a page that prints £93.00, nor "145 percent" on a page that prints 145%.
+5. A copy in the page cache counted as read whatever its length, so a 14-word script shell passed. A kept copy
+   now meets the same 150-word floor as a fresh fetch. Japanese, Chinese and Korean characters count one word
+   each, because those languages put no spaces between words.
+6. A quotation found on no page at all now says it may be the article's own words in quotation marks.
+
+**Measured with the same flags before and after** (source check on; Hemingway, LanguageTool and write-good off):
+- Rounds 1 to 6: every mutant's findings are identical, and so is every score.
+- The 26 live articles:
+  - Figure misses fell from 122 to 83. Each of the 47 that left was a parsing artefact, a citation number, or a
+    figure the page writes another way.
+  - Quote misses fell from 23 to 22: "partly an experiment in taking the web seriously…" is found through its soft
+    hyphens.
+  - 5 new findings, all real:
+    - Three are the best-llm article's own sum, 1,000,000 ÷ 120,000 ≈ 8.3. Its sentence cites two sources, so it
+      went unchecked before.
+    - "Butterick's 120 to 145 percent range" cites the Wikipedia page, where the only 145 is a page range in a
+      reference.
+    - tenderclaws.com/pry is 122 words, below the floor, so it now reads as unread.
+  - The other changes are the same findings worded anew: the figure-density counts went down, and the quote
+    messages carry the own-words line.
+
 ## Round 6 (V: "Keep going", 2026-12-06)
 
 The same brief as round 5, with rounds 1 to 5 as the plants to avoid: 8 facts, 3 "ai" (two in wordings the prompt
