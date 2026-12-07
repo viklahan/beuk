@@ -11,7 +11,7 @@ import { parseArticle } from './article.js';
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The files a post folder holds (spec 1.1); a copy takes these and nothing else. */
-const POST_FILE = /^(?:post\.html|thumb(?:-640)?\.jpg|pic-\d+(?:-640)?\.jpg)$/;
+export const POST_FILE = /^(?:post\.html|thumb(?:-640)?\.jpg|pic-\d+(?:-640)?\.jpg)$/;
 export const draftFolder = (slug: string) => `_draft-${slug}`;
 
 const newestFirst = (a: BlogPost, b: BlogPost) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? 1 : -1);

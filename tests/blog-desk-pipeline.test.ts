@@ -1,0 +1,272 @@
+/* The blog desk's publish (tools/blogeditor.spec 5, slice 3), end to end. Git runs for real, on a small repo of
+   the blog made for the test with a bare "origin" beside it: nothing here can reach GitHub or the prod box. The
+   pull request (gh), the blog test's run and the Beuk editor are stand-ins whose calls are recorded; the real
+   blog test and the real editor run in the last test, in a worktree of this checkout, with no branch made and
+   nothing pushed. */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { addWorktree, beukEditor, blogTests, check, contentChecks, open, removeWorktree, runCommand, writeArticle, type Run, type Setup } from '../tools/blog/desk/publish.js';
+import { draftFolder, importToDraft, loadPublished, POST_FILE } from '../tools/blog/desk/store.js';
+
+const REPO = path.resolve(import.meta.dirname, '..');
+const BLOG = path.join(REPO, 'content', 'blog', 'en');
+const SLUG = 'the-desk-test-article';
+const WHO = { GIT_AUTHOR_NAME: 'Desk Test', GIT_AUTHOR_EMAIL: 'desk@test.invalid', GIT_COMMITTER_NAME: 'Desk Test', GIT_COMMITTER_EMAIL: 'desk@test.invalid' };
+const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...WHO } }).trim();
+
+const FINDINGS = {
+  post: [
+    { check: 'shape.lede', where: 'You open your manuscript', message: 'the article must open with a lede paragraph' },
+    { check: 'voice.hedge', where: 'it may perhaps help', message: 'a hedge' },
+    { check: 'voice.hedge', where: 'arguably the best', message: 'a hedge' },
+    { check: 'skipped.facts', where: '', message: 'no --original given' },
+  ],
+};
+
+interface Bench {
+  root: string;
+  origin: string;
+  work: string;
+  setup: Setup;
+  calls: Array<{ cmd: string; args: string[] }>;
+  /** what the blog test's run answers: null passes */
+  testFails: string | null;
+  body: string;
+}
+
+/** The blog as a repo of its own: every post's post.html, a stand-in for each picture (its own bytes), the blog
+ *  test and corrections.json, committed on main and pushed to a bare origin. */
+function bench(): Bench {
+  const root = mkdtempSync(path.join(tmpdir(), 'desk-publish-'));
+  const origin = path.join(root, 'origin.git');
+  const work = path.join(root, 'work');
+  git(root, 'init', '-q', '--bare', '-b', 'main', origin);
+  git(root, 'init', '-q', '-b', 'main', work);
+  const en = path.join(work, 'content', 'blog', 'en');
+  for (const folder of readdirSync(BLOG).filter((f) => /^\d{4}-\d{2}-\d{2}-/.test(f))) {
+    mkdirSync(path.join(en, folder), { recursive: true });
+    for (const f of readdirSync(path.join(BLOG, folder)).filter((x) => POST_FILE.test(x))) {
+      writeFileSync(path.join(en, folder, f), f === 'post.html' ? readFileSync(path.join(BLOG, folder, f)) : `${folder}/${f}`);
+    }
+  }
+  for (const f of ['tests/blog.test.ts', 'tools/blog/corrections.json', '.gitattributes']) {
+    mkdirSync(path.dirname(path.join(work, f)), { recursive: true });
+    cpSync(path.join(REPO, f), path.join(work, f));
+  }
+  writeFileSync(path.join(work, '.gitignore'), 'content/blog/en/_draft-*/\n');
+  git(work, 'add', '-A');
+  git(work, 'commit', '-q', '-m', 'the blog');
+  git(work, 'remote', 'add', 'origin', origin);
+  git(work, 'push', '-q', 'origin', 'main');
+  const b: Bench = { root, origin, work, calls: [], testFails: null, body: '', setup: null as unknown as Setup };
+  const run: Run = async (cmd, args, o) => {
+    if (cmd === 'gh') {
+      b.calls.push({ cmd, args });
+      b.body = readFileSync(args[args.indexOf('--body-file') + 1], 'utf8');
+      return { code: 0, out: 'https://github.com/viklahan/beuk/pull/999\n', err: '' };
+    }
+    if (cmd === process.execPath && args.includes('tests/blog.test.ts')) {
+      b.calls.push({ cmd: 'blog test', args });
+      return b.testFails === null ? { code: 0, out: 'ℹ tests 18\nℹ pass 18\nℹ fail 0\n', err: '' }
+        : { code: 1, out: `✖ ${b.testFails} (5ms)\nℹ tests 18\nℹ pass 17\nℹ fail 1\n`, err: '' };
+    }
+    if (cmd === 'python-stand-in') {
+      b.calls.push({ cmd: 'editor', args });
+      writeFileSync(args[args.indexOf('--json') + 1], JSON.stringify(FINDINGS));
+      return { code: 0, out: '', err: '' };
+    }
+    return runCommand(cmd, args, { ...o, env: { ...(o.env ?? process.env), ...WHO } });
+  };
+  b.setup = { repo: work, run, python: 'python-stand-in', packages: REPO, tmp: root, today: () => '2026-12-08', env: process.env };
+  return b;
+}
+const done = (b: Bench) => rmSync(b.root, { recursive: true, force: true, maxRetries: 5 });
+
+/** A new article's draft: best-llm's text under a new title, dated as the writer left it, with its own pictures. */
+function newDraft(b: Bench, date = '2026-12-20'): string {
+  const from = loadPublished(path.join(b.work, 'content', 'blog', 'en')).bySlug.get('best-llm-skills-writing')!;
+  const dir = path.join(b.work, 'content', 'blog', 'en', draftFolder(SLUG));
+  mkdirSync(dir);
+  for (const f of readdirSync(from.dir)) {
+    writeFileSync(path.join(dir, f), f === 'post.html'
+      ? readFileSync(from.file, 'utf8').replace(/^date: .*$/m, `date: ${date}`).replace(/^title: .*$/m, 'title: The desk test article')
+      : `${SLUG}/${f}`);
+  }
+  return dir;
+}
+const onOrigin = (b: Bench, branch: string) => git(b.origin, 'diff', '--name-status', 'main', branch).split('\n').sort();
+
+test('blog desk publish: a new article goes to its own branch on origin and a pull request, and nowhere else', async () => {
+  const b = bench();
+  try {
+    newDraft(b);
+    const started = check(b.setup, SLUG);
+    await started.done;
+    const pub = started.pub;
+    assert.equal(pub.state, 'checked', JSON.stringify(pub.steps));
+    assert.deepEqual(pub.steps.map((s) => [s.id, s.state]), [['fetch', 'passed'], ['worktree', 'passed'], ['write', 'passed'],
+      ['content', 'passed'], ['tests', 'passed'], ['editor', 'passed'], ['branch', 'waiting'], ['commit', 'waiting'], ['push', 'waiting'], ['pr', 'waiting']]);
+    assert.equal(pub.date, '2026-12-07', 'dated the day after the newest article, whatever the draft said');
+    assert.equal(pub.folder, '2026-12-07-the-desk-test-article');
+    assert.equal(pub.edit, false);
+    assert.deepEqual(pub.findings.map((f) => f.check), ['shape.lede', 'voice.hedge', 'voice.hedge']);
+    assert.deepEqual(pub.editorSkipped, ['facts: no --original given']);
+    const editor = b.calls.find((c) => c.cmd === 'editor')!.args;
+    assert.ok(editor.includes('--sources') && !editor.includes('--hemingway') && !editor.includes('--original'));
+    assert.equal(editor[editor.indexOf('--previous-closer') + 1], 'Before you publish: a short checklist', 'the newest post\'s closing heading');
+    assert.ok(existsSync(pub.worktree!), 'the checked worktree waits for "Open pull request"');
+
+    await open(b.setup, pub);
+    assert.equal(pub.state, 'opened', JSON.stringify(pub.steps));
+    assert.deepEqual(pub.pr, { number: 999, url: 'https://github.com/viklahan/beuk/pull/999' });
+    // on origin: the article's folder and the blog test, nothing else
+    const folder = 'content/blog/en/2026-12-07-the-desk-test-article';
+    assert.deepEqual(onOrigin(b, 'blog/the-desk-test-article'), ['M\ttests/blog.test.ts',
+      ...readdirSync(path.join(b.work, 'content', 'blog', 'en', draftFolder(SLUG))).filter((f) => POST_FILE.test(f)).map((f) => `A\t${folder}/${f}`)].sort());
+    const published = git(b.origin, 'show', `blog/the-desk-test-article:${folder}/post.html`);
+    assert.match(published, /^date: 2026-12-07$/m);
+    assert.equal(git(b.origin, 'log', '-1', '--format=%s', 'blog/the-desk-test-article'), 'Blog: The desk test article');
+    // the pull request
+    const gh = b.calls.find((c) => c.cmd === 'gh')!.args;
+    assert.deepEqual(gh.slice(0, 9), ['pr', 'create', '--base', 'main', '--head', 'blog/the-desk-test-article', '--title', 'Blog: The desk test article', '--body-file']);
+    assert.match(b.body, /tests\/blog\.test\.ts/);
+    assert.match(b.body, /content\/blog\/en\/2026-12-07-the-desk-test-article\//);
+    assert.match(b.body, /voice\.hedge \(2\)/);
+    assert.match(b.body, /skipped: facts: no --original given/i);
+    assert.doesNotMatch(b.body, /[A-Z]:\\|\/tmp\/|Users|desk-publish-/, 'no local path in a public pull request');
+    // the checkout is where it was, the worktree is gone, the draft says where it went
+    assert.equal(git(b.work, 'rev-parse', '--abbrev-ref', 'HEAD'), 'main');
+    assert.equal(git(b.work, 'status', '--porcelain'), '');
+    assert.ok(!existsSync(pub.worktree!), 'the worktree is removed');
+    assert.equal(git(b.work, 'worktree', 'list').split('\n').length, 1);
+    const mark = JSON.parse(readFileSync(path.join(b.work, 'content', 'blog', 'en', draftFolder(SLUG), '.desk-pr.json'), 'utf8'));
+    assert.equal(mark.number, 999);
+    // publishing it again while its branch is there is refused, in words, before anything is made
+    const again = check(b.setup, SLUG);
+    await again.done;
+    assert.equal(again.pub.state, 'checked');
+    await open(b.setup, again.pub);
+    assert.equal(again.pub.state, 'failed');
+    assert.match(again.pub.steps.find((s) => s.id === 'branch')!.said, /blog\/the-desk-test-article is there already/);
+    assert.equal(b.calls.filter((c) => c.cmd === 'gh').length, 1);
+    assert.ok(!existsSync(again.pub.worktree!));
+  } finally {
+    done(b);
+  }
+});
+
+test('blog desk publish: a failing check stops the publish there; nothing is branched, pushed or opened', async () => {
+  const b = bench();
+  try {
+    newDraft(b);
+    b.testFails = 'blog content: the twenty-seven articles, newest first, whole';
+    const { pub, done: finished } = check(b.setup, SLUG);
+    await finished;
+    assert.equal(pub.state, 'failed');
+    assert.deepEqual(pub.steps.map((s) => s.state).slice(3, 7), ['passed', 'failed', 'waiting', 'waiting'], 'the editor never ran');
+    assert.match(pub.steps[4].said, /1 of 18 failed: blog content: the twenty-seven articles, newest first, whole/);
+    assert.ok(!b.calls.some((c) => c.cmd === 'editor'));
+    assert.ok(!existsSync(pub.worktree!), 'the worktree is removed');
+    await open(b.setup, pub);
+    assert.equal(pub.state, 'failed');
+    assert.equal(git(b.origin, 'branch', '--list', 'blog/*'), '');
+    assert.ok(!b.calls.some((c) => c.cmd === 'gh'));
+  } finally {
+    done(b);
+  }
+});
+
+test('blog desk publish: an edit replaces the folder\'s files, a picture taken out leaves the repo, and corrections.json follows', async () => {
+  const b = bench();
+  try {
+    const en = path.join(b.work, 'content', 'blog', 'en');
+    assert.equal(importToDraft(en, 'epub-happy-hour'), 'made');
+    const dir = path.join(en, draftFolder('epub-happy-hour'));
+    const text = readFileSync(path.join(dir, 'post.html'), 'utf8');
+    const pic6 = /^<figure class="pic"><img src="pic-6\.jpg"[^\n]*\n/m.exec(text)![0];
+    writeFileSync(path.join(dir, 'post.html'), text.replace(pic6, ''));
+    rmSync(path.join(dir, 'pic-6.jpg'));
+    rmSync(path.join(dir, 'pic-6-640.jpg'));
+    const { pub, done: finished } = check(b.setup, 'epub-happy-hour');
+    await finished;
+    assert.equal(pub.state, 'checked', JSON.stringify(pub.steps));
+    assert.equal(pub.edit, true);
+    assert.equal(pub.folder, '2026-12-01-epub-happy-hour');
+    const editor = b.calls.find((c) => c.cmd === 'editor')!.args;
+    assert.ok(editor.includes('--original'), 'the live post is the original');
+    assert.equal(readFileSync(editor[editor.indexOf('--original') + 1], 'utf8'), readFileSync(path.join(en, '2026-12-01-epub-happy-hour', 'post.html'), 'utf8'));
+    await open(b.setup, pub);
+    assert.equal(pub.state, 'opened', JSON.stringify(pub.steps));
+    const folder = 'content/blog/en/2026-12-01-epub-happy-hour';
+    assert.deepEqual(onOrigin(b, 'blog/epub-happy-hour'), [`D\t${folder}/pic-6-640.jpg`, `D\t${folder}/pic-6.jpg`, `M\t${folder}/post.html`,
+      'M\ttests/blog.test.ts', 'M\ttools/blog/corrections.json']);
+    assert.deepEqual(pub.files.map((f) => `${f.change} ${f.path}`).sort(), [`changed ${folder}/post.html`, `removed ${folder}/pic-6-640.jpg`,
+      `removed ${folder}/pic-6.jpg`, 'changed tests/blog.test.ts', 'changed tools/blog/corrections.json'].sort());
+  } finally {
+    done(b);
+  }
+});
+
+test('blog desk publish: if main moves after the checks, "Open pull request" checks again on the new main first', async () => {
+  const b = bench();
+  try {
+    newDraft(b);
+    const { pub, done: finished } = check(b.setup, SLUG);
+    await finished;
+    const first = pub.base;
+    // someone else's change lands on main
+    const other = path.join(b.root, 'other');
+    git(b.root, 'clone', '-q', b.origin, other);
+    writeFileSync(path.join(other, 'NOTES.md'), 'a change on main\n');
+    git(other, 'add', '-A');
+    git(other, 'commit', '-q', '-m', 'meanwhile');
+    git(other, 'push', '-q', 'origin', 'main');
+    const moved = git(other, 'rev-parse', 'HEAD');
+    await open(b.setup, pub);
+    assert.equal(pub.state, 'opened', JSON.stringify(pub.steps));
+    assert.notEqual(pub.base, first);
+    assert.equal(pub.base, moved);
+    assert.equal(git(b.origin, 'rev-parse', 'blog/the-desk-test-article^'), moved, 'the article sits on the main it was checked on');
+    assert.equal(b.calls.filter((c) => c.cmd === 'blog test').length, 2, 'the blog test ran again');
+  } finally {
+    done(b);
+  }
+});
+
+test('blog desk publish: the real blog test and the real Beuk editor, in a worktree of this checkout (no branch, nothing pushed)', async () => {
+  const tmp = mkdtempSync(path.join(tmpdir(), 'desk-real-'));
+  // the editor reads every cited page with --sources; a test reads none
+  const offline: Run = (cmd, args, o) => runCommand(cmd, args.filter((a) => a !== '--sources'), o);
+  const setup: Setup = { repo: REPO, run: offline, python: process.env.DESK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
+    packages: REPO, tmp, today: () => '2026-12-08', env: process.env };
+  const wt = await addWorktree(setup, 'HEAD');
+  try {
+    // a new article: best-llm's words under a new title, with its own pictures
+    const blog = loadPublished(BLOG);
+    const from = blog.bySlug.get('best-llm-skills-writing')!;
+    const draft = path.join(tmp, draftFolder(SLUG));
+    mkdirSync(draft);
+    for (const f of readdirSync(from.dir).filter((x) => POST_FILE.test(x))) cpSync(path.join(from.dir, f), path.join(draft, f));
+    writeFileSync(path.join(draft, 'post.html'), readFileSync(from.file, 'utf8').replace(/^title: .*$/m, 'title: The desk test article'));
+    for (const f of ['thumb.jpg', 'thumb-640.jpg']) writeFileSync(path.join(draft, f), Buffer.concat([readFileSync(path.join(draft, f)), Buffer.from([0])]));
+    const w = writeArticle(wt, draft, SLUG, '2026-12-08');
+    assert.ok(!('refused' in w), JSON.stringify(w));
+    assert.deepEqual(contentChecks(wt), []);
+    const t = await blogTests(setup, wt);
+    assert.ok(t.passed, t.said);
+    assert.match(t.said, /^18 of 18 passed$/);
+    const e = await beukEditor(setup, wt, w);
+    assert.ok(e.ran, e.said);
+    assert.ok(e.findings.length > 0 && e.findings.every((f) => f.check && !f.check.startsWith('skipped.') && typeof f.message === 'string'));
+    assert.ok(e.skipped.some((s) => s.startsWith('sources:')), e.skipped.join(' | '));
+  } finally {
+    await removeWorktree(setup, wt);
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+  }
+  assert.ok(!existsSync(wt));
+  assert.ok(existsSync(path.join(REPO, 'node_modules', 'tsx')), 'the checkout\'s packages are where they were');
+});
