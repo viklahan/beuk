@@ -266,6 +266,19 @@ w, h = write_pictures(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
 print(w, h)`;
 const NO_PILLOW = 'Pictures are made by the importer’s write_pictures, which needs Python with Pillow. Start the desk with DESK_PYTHON set to such a Python.';
 
+/** The desk's Python, run with the importer's flags (-I -X utf8); missing when there is no such Python. */
+function runPython(args: string[]): Promise<{ code: number | null; out: string; err: string; missing: boolean }> {
+  return new Promise((resolve) => {
+    const p = spawn(python(), ['-I', '-X', 'utf8', ...args], { windowsHide: true });
+    let out = '';
+    let err = '';
+    p.stdout.on('data', (c: Buffer) => (out += c));
+    p.stderr.on('data', (c: Buffer) => (err += c));
+    p.on('error', () => resolve({ code: null, out, err, missing: true }));
+    p.on('close', (code) => resolve({ code, out, err, missing: false }));
+  });
+}
+
 /** A picture for the draft, made from the bytes given: pic-<n>.jpg at the next free number, or (lead) thumb.jpg, each
  *  with its 640 copy. Both files come into place only once both are written. */
 export async function makePicture(root: string, slug: string, bytes: Buffer, lead: boolean):
@@ -277,15 +290,7 @@ export async function makePicture(root: string, slug: string, bytes: Buffer, lea
   const made = [`${stem}.jpg`, `${stem}-640.jpg`].map((f) => path.join(dir, f));
   writeFileSync(upload, bytes);
   try {
-    const run = await new Promise<{ code: number | null; out: string; err: string; missing: boolean }>((resolve) => {
-      const p = spawn(python(), ['-I', '-X', 'utf8', '-c', PICTURES, path.join(import.meta.dirname, '..'), upload, dir, stem], { windowsHide: true });
-      let out = '';
-      let err = '';
-      p.stdout.on('data', (c: Buffer) => (out += c));
-      p.stderr.on('data', (c: Buffer) => (err += c));
-      p.on('error', () => resolve({ code: null, out, err, missing: true }));
-      p.on('close', (code) => resolve({ code, out, err, missing: false }));
-    });
+    const run = await runPython(['-c', PICTURES, path.join(import.meta.dirname, '..'), upload, dir, stem]);
     if (run.missing || /No module named 'PIL'/.test(run.err)) return { refused: NO_PILLOW };
     if (run.code !== 0) {
       return { refused: /UnidentifiedImageError|cannot identify image/.test(run.err) ? 'That file is not a picture Pillow can read.' : `The picture could not be made: ${run.err.trim().split('\n').pop()}` };
@@ -302,5 +307,68 @@ export async function makePicture(root: string, slug: string, bytes: Buffer, lea
     return { file: `${name}.jpg`, width, height };
   } finally {
     for (const f of [upload, ...made]) rmSync(f, { force: true });
+  }
+}
+
+// ---------------------------------------------------------------- slice 3: a writer's post folder (spec 4)
+
+/** How import_post.py names a post folder: it refuses any other. */
+const POST_FOLDER = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const IMPORTER = path.join(import.meta.dirname, '..', 'import_post.py');
+
+export type FolderImport =
+  | { done: 'made' | 'replaced'; slug: string; said: string[] }
+  | { done: 'exists'; slug: string }
+  | { refused: string; said: string[] };
+
+/** A writer's post folder brought into a draft through tools/blog/import_post.py, as it is: it writes into a working
+ *  folder of the desk's (--out), on the folder's date (--date-from-folder, as the blog's posts are served since
+ *  2026-12-04), and what it wrote becomes _draft-<slug>. The writer's folder is only read; its fact-check.md never
+ *  leaves it, as the importer copies none. A draft already there is replaced only when asked. */
+export async function importFolder(root: string, folder: string, replace = false): Promise<FolderImport> {
+  const dir = path.resolve(folder.trim() || '.');
+  let isDir = false;
+  try {
+    isDir = !!folder.trim() && statSync(dir).isDirectory();
+  } catch {
+    // said below
+  }
+  if (!isDir) return { refused: `There is no folder at ${folder.trim() || '(nothing given)'}.`, said: [] };
+  const m = POST_FOLDER.exec(path.basename(dir));
+  if (!m || !SLUG.test(m[2])) return { refused: `A post folder is named YYYY-MM-DD-slug, in lower case, as the importer reads them: “${path.basename(dir)}” is not.`, said: [] };
+  const slug = m[2];
+  const draft = path.join(root, draftFolder(slug));
+  const had = existsSync(draft);
+  if (had && !replace) return { done: 'exists', slug };
+  // the desk's working folders: git ignores them (_draft-*), the blog skips them (_), the drafts list too ("~")
+  const tag = randomBytes(6).toString('hex');
+  const out = path.join(root, `_draft-~import-${tag}`);
+  const old = path.join(root, `_draft-~old-${tag}`);
+  mkdirSync(out);
+  try {
+    const run = await runPython([IMPORTER, dir, '--out', out, '--date-from-folder']);
+    const said = `${run.out}\n${run.err}`.split(/\r?\n/).filter((l) => l.trim());
+    if (run.missing) return { refused: 'The importer needs Python. Start the desk with DESK_PYTHON set to a Python that has Pillow.', said };
+    if (/No module named 'PIL'/.test(run.err)) return { refused: 'The importer makes the pictures with Pillow, which this Python does not have. Start the desk with DESK_PYTHON set to a Python that has it.', said };
+    if (run.code !== 0) return { refused: 'The importer did not take this folder. What it said:', said };
+    const made = path.join(out, path.basename(dir));
+    if (!existsSync(path.join(made, 'post.html'))) return { refused: 'The importer wrote no article from this folder. What it said:', said };
+    if (had) patiently(() => renameSync(draft, old));
+    try {
+      patiently(() => renameSync(made, draft));
+    } catch (e) {
+      if (had) {
+        try {
+          patiently(() => renameSync(old, draft));
+        } catch {
+          throw new Error(`the draft could not be replaced (${(e as Error).message}); the old draft is kept in ${old}`);
+        }
+      }
+      throw e;
+    }
+    if (had) removeQuietly(old);
+    return { done: had ? 'replaced' : 'made', slug, said };
+  } finally {
+    removeQuietly(out);
   }
 }

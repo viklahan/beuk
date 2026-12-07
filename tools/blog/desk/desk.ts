@@ -19,11 +19,14 @@ import { MARK } from '../../../src/school/render.js';
 import type { Config } from '../../../src/config.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { newArticleText } from './editor/convert.js';
-import { articlesScreen, cannotShowScreen, editorScreen, importScreen, messageScreen, newScreen, previewScreen, publishScreen, replaceScreen, type View } from './pages.js';
+import {
+  articlesScreen, cannotShowScreen, copiedScreen, editorScreen, folderImportedScreen, folderRefusedScreen, folderReplaceScreen, importScreen, messageScreen, newScreen,
+  previewScreen, publishScreen, replaceScreen, type View,
+} from './pages.js';
 import { check, mergedState, open, plannedDate, removeDraft, removeWorktree, runCommand, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
 import {
-  draftDir, draftFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, python, readPrMark, saveDraft, SLUG,
+  draftDir, draftFolder, importFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, python, readPrMark, saveDraft, SLUG,
   versionOf, withDraft,
 } from './store.js';
 
@@ -160,8 +163,23 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       if (f.get('token') !== token || (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)) {
         return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
       }
-      const slug = f.get('slug') ?? '';
       const published = loadPublished(root);
+      const slugs = [...new Set(f.getAll('slug'))];
+      if (!slugs.length) return send(res, 400, messageScreen('No article chosen', 'Choose at least one published article to copy into a draft.'));
+      // several at once (slice 3): each copied, unless it has a draft already, which is kept and named
+      if (slugs.length > 1) {
+        const made = [];
+        const kept = [];
+        const missing = [];
+        for (const s of slugs) {
+          const post = published.bySlug.get(s);
+          if (!post) missing.push(s);
+          else if (importToDraft(root, s) === 'exists') kept.push(post);
+          else made.push(post);
+        }
+        return send(res, 200, copiedScreen({ made, kept, missing, token }));
+      }
+      const slug = slugs[0];
       const post = published.bySlug.get(slug);
       if (!post) return send(res, 404, messageScreen('No such article', `There is no published article at /blog/${slug}.`));
       const done = importToDraft(root, slug, f.get('replace') === 'yes');
@@ -174,6 +192,27 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
 
     // a new article (spec 4): a form from the desk's own page, as Import is
     const sameOrigin = !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
+    // a writer's post folder, through import_post.py as it is (slice 3)
+    if (req.method === 'POST' && p === '/import/folder') {
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) {
+        return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+      }
+      const folder = f.get('folder') ?? '';
+      const done = await importFolder(root, folder, f.get('replace') === 'yes');
+      if ('refused' in done) return send(res, 400, folderRefusedScreen(done));
+      if (done.done === 'exists') {
+        const file = path.join(root, draftFolder(done.slug), 'post.html');
+        return send(res, 200, folderReplaceScreen({ slug: done.slug, folder, savedAt: existsSync(file) ? statSync(file).mtimeMs : null, token }));
+      }
+      let title = done.slug;
+      try {
+        title = loadDraft(root, done.slug).title;
+      } catch {
+        // the editor says what is wrong with it
+      }
+      return send(res, 200, folderImportedScreen({ slug: done.slug, title, said: done.said, replaced: done.done === 'replaced' }));
+    }
     if (req.method === 'POST' && p === '/new') {
       const f = await form(req);
       if (f.get('token') !== token || !sameOrigin) {

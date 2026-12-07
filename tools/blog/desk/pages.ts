@@ -71,13 +71,74 @@ ${rows}
 export function importScreen(posts: BlogPost[], token: string): string {
   return page('Import existing · Blog desk', `<header class="desk-top">
 <div><p class="back"><a href="/">All articles</a></p><h1>Import existing</h1>
-<p class="lead">Copy a published article into a draft. The published article is not changed: the draft is a copy beside it.</p></div>
+<p class="lead">Bring articles into drafts, to change them or to publish them. Nothing published is changed: a draft is a copy beside it.</p></div>
 </header>
 <main class="desk-main">
-<ol class="posts">
-${posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}"><span class="title">${esc(p.title)}</span>
-<span class="meta">${meta(p)}</span>${copyForm(token, p.slug, 'Copy into a draft')}</li>`).join('\n')}
+<section id="from-blog"><h2>From the blog</h2>
+<p class="hint">Choose the published articles to copy. One that has a draft already keeps it: the desk asks before replacing it.</p>
+<form method="post" action="/import">${tokenField(token)}
+<ol class="posts picks">
+${posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}"><label><input type="checkbox" name="slug" value="${esc(p.slug)}" /> <span class="title">${esc(p.title)}</span></label>
+<span class="meta">${meta(p)}</span></li>`).join('\n')}
 </ol>
+<div class="desk-actions"><button class="btn" type="submit">Copy into drafts</button></div>
+</form>
+</section>
+<section id="from-folder"><h2>From a post folder</h2>
+<p class="hint">A post as it was written: a folder named YYYY-MM-DD-slug, with its page, its tb picture and, if it has inline pictures, its pictures.txt. It goes through the blog’s importer, tools/blog/import_post.py, word for word, as every published post did, on the folder’s date. The folder is only read: its fact-check.md stays in it.</p>
+<form class="desk-form" method="post" action="/import/folder">${tokenField(token)}
+<label>The folder, as a path on this machine<input name="folder" required spellcheck="false" autocomplete="off" /></label>
+<div class="desk-actions"><button class="btn" type="submit">Import into a draft</button></div>
+</form>
+</section>
+</main>`);
+}
+
+/** What a copy of several published articles did: the drafts made, and those that had one already, kept. */
+export function copiedScreen(o: { made: BlogPost[]; kept: BlogPost[]; missing: string[]; token: string }): string {
+  const link = (p: BlogPost) => `<a href="/edit/${esc(p.slug)}">${esc(p.title)}</a>`;
+  return page('Copied into drafts · Blog desk', `<main class="desk-main narrow">
+<h1>Copied into drafts</h1>
+${o.made.length ? `<p>${o.made.length === 1 ? 'This article is a draft now:' : `These ${o.made.length} articles are drafts now:`}</p>
+<ul class="done">
+${o.made.map((p) => `<li>${link(p)}</li>`).join('\n')}
+</ul>` : '<p>No draft was made.</p>'}
+${o.kept.length ? `<p>${o.kept.length === 1 ? 'This one already has a draft, kept as it is.' : 'These already have drafts, kept as they are.'} Replacing a draft puts the published article in its place, and the changes made in the draft are lost.</p>
+<ul class="kept">
+${o.kept.map((p) => `<li>${link(p)} ${copyForm(o.token, p.slug, 'Replace the draft', true)}</li>`).join('\n')}
+</ul>` : ''}
+${o.missing.length ? `<p>Not published, so not copied: ${o.missing.map((s) => `/blog/${esc(s)}`).join(', ')}.</p>` : ''}
+<p><a href="/#drafts">All drafts</a></p>
+</main>`);
+}
+
+/** A writer's folder, imported: what the importer said, and where the draft is. */
+export function folderImportedScreen(o: { slug: string; title: string; said: string[]; replaced: boolean }): string {
+  return page('Imported into a draft · Blog desk', `<main class="desk-main narrow">
+<h1>Imported into a draft</h1>
+<p>“${esc(o.title)}” is a draft now${o.replaced ? ', in place of the draft it had' : ''}. What the importer said:</p>
+<pre class="said">${esc(o.said.join('\n'))}</pre>
+<div class="desk-actions"><a class="btn" href="/edit/${esc(o.slug)}">Open in the editor</a><a class="btn quiet" href="/preview/draft/${esc(o.slug)}">Preview</a></div>
+</main>`);
+}
+
+/** A writer's folder whose article has a draft already: replaced only when asked. */
+export function folderReplaceScreen(o: { slug: string; folder: string; savedAt: number | null; token: string }): string {
+  const draft = o.savedAt === null ? 'a draft folder, without its post.html' : `a draft, last saved ${esc(saved(o.savedAt))}`;
+  return page('Replace the draft? · Blog desk', `<main class="desk-main narrow">
+<h1>Replace the draft?</h1>
+<p>/blog/${esc(o.slug)} already has ${draft}. Importing the folder again puts what the importer makes in its place, and the changes made in the draft are lost.</p>
+<div class="desk-actions"><form method="post" action="/import/folder">${tokenField(o.token)}<input type="hidden" name="folder" value="${esc(o.folder)}" /><input type="hidden" name="replace" value="yes" /><button class="btn quiet" type="submit">Replace the draft</button></form><a class="btn" href="/">Keep the draft</a></div>
+</main>`);
+}
+
+/** A writer's folder that made no draft, and why: the desk's words, then the importer's own. */
+export function folderRefusedScreen(o: { refused: string; said: string[] }): string {
+  return page('Not imported · Blog desk', `<main class="desk-main narrow">
+<h1>Not imported</h1>
+<p>${esc(o.refused)}</p>
+${o.said.length ? `<pre class="said">${esc(o.said.join('\n'))}</pre>` : ''}
+<p><a href="/import#from-folder">Import existing</a> · <a href="/">All articles</a></p>
 </main>`);
 }
 
