@@ -314,3 +314,32 @@ test('blog desk editor: the sheet draws a section break with the blog page\'s ow
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('blog desk editor: a published article the blog cannot read stops the checks, not the draft', async () => {
+  // review, 2026-12-07: the checks read every published post after the save was written, and one unreadable post
+  // turned the reply into a 500; the page took that as "not answering", retried, and was told nothing was saved
+  const root = sampleRoot();
+  const desk = await startDesk({ root, port: 0 });
+  try {
+    await importDraft(desk, 'the-most-overused-book-fonts');
+    const other = path.join(root, '2026-12-05-10-typography-rules-worth-breaking', 'post.html');
+    writeFileSync(other, readFileSync(other, 'utf8').replace(/^date: 2026-12-05$/m, 'date: 2026-12-04'));
+    const page = await call(desk, { path: '/edit/the-most-overused-book-fonts' });
+    const token = tokenOf(page.body);
+    const got = await call(desk, { path: '/api/draft/the-most-overused-book-fonts', headers: json(token) });
+    assert.equal(got.status, 200, got.body);
+    const read = JSON.parse(got.body);
+    assert.equal(read.published, true, 'the article is still known as published, from its folder');
+    assert.match(read.checks.at(-1).says, /^The checks could not run: /);
+    const text = read.text.replace('</p>\n', ' Now.</p>\n');
+    assert.notEqual(text, read.text);
+    const put = await call(desk, { path: '/api/draft/the-most-overused-book-fonts', method: 'POST', headers: json(token), body: JSON.stringify({ text, version: read.version }) });
+    assert.equal(put.status, 200, put.body);
+    assert.equal(readFileSync(path.join(root, '_draft-the-most-overused-book-fonts', 'post.html'), 'utf8'), text);
+    const answer = JSON.parse(put.body);
+    assert.ok(answer.version && answer.checks.some((c: { status: string; says: string }) => c.status === 'fail' && /could not run/.test(c.says)));
+  } finally {
+    await desk.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});

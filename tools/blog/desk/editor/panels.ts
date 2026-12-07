@@ -322,6 +322,10 @@ export class Panels {
   private drawChecks(): Kid[] {
     const checks = this.ctx.checks();
     const failed = checks.filter((c) => c.status === 'fail');
+    // the desk's "could not run" carries no rule letter: no count of rules kept is true then
+    if (checks.some((c) => c.rule === '')) {
+      return [h('p', { class: 'ed-sum fail' }, 'The checks could not run.'), ...checks.map((c) => h('p', { class: 'ed-hint' }, c.says))];
+    }
     return [
       h('p', { class: failed.length ? 'ed-sum fail' : 'ed-sum ok' }, failed.length
         ? `${checks.length - failed.length} of ${checks.length} rules kept. ${failed.length === 1 ? 'One needs' : `${failed.length} need`} work before publishing.`

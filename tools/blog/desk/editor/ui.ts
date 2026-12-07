@@ -21,7 +21,15 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<s
 
 /** A button that keeps the editor's selection where it is (it takes no focus on mousedown). */
 export function tool(words: string, attrs: Record<string, unknown>, act: () => void): HTMLButtonElement {
-  return h('button', { type: 'button', class: 'ed-btn', onmousedown: (e: Event) => e.preventDefault(), onclick: act, ...attrs }, words);
+  // A tool keeps the focus where it is (the article's cursor stays put). A field of the panels that has it is left
+  // first, so its change is saved under what it belongs to before the tool moves things: a source's title, typed and
+  // then "Move down", was saved under the source that took its number.
+  const first = () => {
+    const a = document.activeElement;
+    if (a instanceof HTMLElement && a.matches('input, textarea, select') && a.closest('#ed-inspector, #ed-sections')) a.blur();
+    act();
+  };
+  return h('button', { type: 'button', class: 'ed-btn', onmousedown: (e: Event) => e.preventDefault(), onclick: first, ...attrs }, words);
 }
 
 export interface Check {
@@ -34,6 +42,8 @@ export interface Check {
 export interface Ctx {
   slug: string;
   published: boolean;
+  /** The page placed its own pictures (the blog test's PAGE_PLACED): each closes its section, right above its break. */
+  pagePlaced: boolean;
   categories: string[];
   view: EditorView;
   front(): FrontLine[];

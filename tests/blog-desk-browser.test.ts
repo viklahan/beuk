@@ -7,6 +7,7 @@
 /// <reference lib="dom" />
 // (the callbacks given to page.evaluate run in the browser)
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -32,10 +33,10 @@ const pw = await playwright();
 const skip = pw ? false : 'needs playwright-core: set PLAYWRIGHT_CORE to its package folder (as for tools/page-selfchecks/run.mjs)';
 
 /** A desk on a copy of one published article, and a browser page that reports any script error. */
-async function bench(): Promise<{ desk: Desk; root: string; page: Pw; errors: string[]; done(): Promise<void> }> {
+async function bench(): Promise<{ desk: Desk; root: string; page: Pw; errors: string[]; restart(): Promise<void>; done(): Promise<void> }> {
   const root = mkdtempSync(path.join(tmpdir(), 'blog-desk-browser-'));
   cpSync(path.join(BLOG, FONTS), path.join(root, FONTS), { recursive: true });
-  const desk = await startDesk({ root, port: 0 });
+  let desk = await startDesk({ root, port: 0 });
   const browser = await pw.chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors: string[] = [];
@@ -44,7 +45,16 @@ async function bench(): Promise<{ desk: Desk; root: string; page: Pw; errors: st
     if (m.type() === 'error' && !/favicon/.test(m.location()?.url ?? '')) errors.push(m.text());
   });
   return {
-    desk, root, page, errors,
+    get desk() {
+      return desk;
+    },
+    root, page, errors,
+    /** The desk stopped and started again on the same folder and port, as `npm run desk` run again: a new token. */
+    async restart() {
+      const port = Number(new URL(desk.base).port);
+      await desk.close();
+      desk = await startDesk({ root, port });
+    },
     async done() {
       await browser.close();
       await desk.close();
@@ -96,6 +106,9 @@ test('blog desk in a browser: a copy of a published article, made bold in one wo
     await b.page.mouse.dblclick(at.x, at.y);
     const word = await b.page.evaluate(() => getSelection()?.toString().trim());
     assert.equal(word, 'measurements');
+    // Bold acts on the editor's own selection, which it takes from the browser a moment later: the word is in
+    // section 1, and the sections list shows it once the editor has it
+    await b.page.locator('.ed-secs li:nth-child(2).now').waitFor();
     await b.page.locator('.ed-toolbar button[aria-label=Bold]').click();
     const bold = await saved(draft, (t) => t !== published);
     const changed = bold.split('\n').filter((l, i) => l !== published.split('\n')[i]);
@@ -188,6 +201,218 @@ test('blog desk in a browser: a draft changed in another window is not written o
     assert.equal(await b.page.locator('.post-head h1').textContent(), 'The Most Overused Book Faces');
     assert.equal(await b.page.locator('.ProseMirror').getAttribute('contenteditable'), 'true');
     assert.deepEqual(b.errors.filter((e) => !/409/.test(e)), [], 'no script error (Chrome logs the refused save itself)');
+  } finally {
+    await b.done();
+  }
+});
+
+/** A published copy of the fonts article open in the editor; the draft's file, and the published text. */
+async function fontsOpen(b: Awaited<ReturnType<typeof bench>>): Promise<{ draft: string; published: string }> {
+  const published = readFileSync(path.join(b.root, FONTS, 'post.html'), 'utf8');
+  await b.page.goto(`${b.desk.base}/`);
+  await b.page.locator('li.post[data-slug="the-most-overused-book-fonts"] button').click();
+  await b.page.goto(`${b.desk.base}/edit/the-most-overused-book-fonts`);
+  await b.page.locator('.ProseMirror').waitFor();
+  return { draft: path.join(b.root, '_draft-the-most-overused-book-fonts', 'post.html'), published };
+}
+const titles = (text: string) => [...text.matchAll(/<li id="s\d+"><span class="src-title">(.*?)<\/span>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+
+test('blog desk in a browser: a source edited and then moved keeps its own words, and no other source is lost', { skip }, async () => {
+  // review, 2026-12-07: the title's edit was saved, on leaving the field, under the number the source had before the move
+  const b = await bench();
+  try {
+    const { draft, published } = await fontsOpen(b);
+    const was = titles(published);
+    const title = b.page.locator('#ed-sources > ol > li').nth(2).locator('input[type=text]').first();
+    await title.click();
+    await b.page.keyboard.press('End');
+    await b.page.keyboard.type(' EDITED');
+    await b.page.locator('button[aria-label="Move source 3 down"]').click();
+    await b.page.locator('.ProseMirror > p').nth(2).click();
+    const text = await saved(draft, (t) => t.includes(' EDITED'));
+    const now = titles(text);
+    assert.equal(now.length, was.length);
+    assert.equal(now[2], was[3]);
+    assert.equal(now[3], `${was[2]} EDITED`);
+    assert.deepEqual([...now.slice(0, 2), ...now.slice(4)], [...was.slice(0, 2), ...was.slice(4)]);
+    assert.deepEqual(b.errors, []);
+  } finally {
+    await b.done();
+  }
+});
+
+test('blog desk in a browser: the Sources section cannot be typed over from the keyboard', { skip }, async () => {
+  // review, 2026-12-07: ArrowDown from the closing list selects the section whole, and one letter replaced every source
+  const b = await bench();
+  try {
+    const { draft, published } = await fontsOpen(b);
+    await b.page.locator('.ProseMirror section.closer li').last().click();
+    // (the editor takes a click in a moment later, from selectionchange: wait for the page to show it, as hands do)
+    await b.page.locator('.ed-secs li.now', { hasText: /closing card/i }).waitFor();
+    await b.page.keyboard.press('End');
+    await b.page.keyboard.press('ArrowDown');
+    await b.page.locator('.ProseMirror .sources.ProseMirror-selectednode').waitFor();
+    await b.page.keyboard.type('x');
+    await b.page.locator('#ed-status', { hasText: 'Sources panel' }).waitFor();
+    await new Promise((r) => setTimeout(r, 1500)); // past the autosave's 800 ms: nothing is written
+    assert.equal(readFileSync(draft, 'utf8'), published);
+    assert.equal(await b.page.locator('.ProseMirror .src-all summary').textContent(), `Sources (${titles(published).length})`);
+    assert.deepEqual(b.errors, []);
+  } finally {
+    await b.done();
+  }
+});
+
+test('blog desk in a browser: words typed while a save is on its way are not shown as saved, and leaving still asks', { skip }, async () => {
+  // review, 2026-12-07: the save's answer said "Saved at …" and turned the leave-page question off, though words
+  // typed while it was on its way were not in it (they would have gone with the page)
+  const b = await bench();
+  try {
+    const { draft } = await fontsOpen(b);
+    let fetched!: () => void;
+    const atServer = new Promise<void>((r) => { fetched = r; });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    let posts = 0;
+    await b.page.route('**/api/draft/the-most-overused-book-fonts', async (route: Pw) => {
+      if (route.request().method() !== 'POST' || posts++ > 0) return route.continue();
+      // the first save reaches the desk and is written; its answer is held back until the test lets it go
+      const answer = await route.fetch();
+      fetched();
+      await gate;
+      await route.fulfill({ response: answer });
+    });
+    await b.page.locator('.ProseMirror > p').nth(2).click();
+    await b.page.keyboard.press('End');
+    await b.page.keyboard.type(' First.');
+    await atServer;
+    await b.page.keyboard.type(' Second.');
+    release();
+    await b.page.waitForResponse((r: Pw) => r.request().method() === 'POST' && r.url().endsWith('/api/draft/the-most-overused-book-fonts'));
+    await new Promise((r) => setTimeout(r, 150)); // the page reads the answer; its next save is 800 ms after " Second."
+    assert.doesNotMatch(String(await b.page.locator('#ed-status').textContent()), /^Saved/);
+    const asks = await b.page.evaluate(() => {
+      const e = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(e);
+      return e.defaultPrevented;
+    });
+    assert.ok(asks, 'leaving the page still asks');
+    await saved(draft, (t) => t.includes(' First. Second.'));
+    await b.page.locator('#ed-status', { hasText: /^Saved at/ }).waitFor();
+    assert.deepEqual(b.errors, []);
+  } finally {
+    await b.done();
+  }
+});
+
+test('blog desk in a browser: after the desk is started again, an open page saves to it', { skip }, async () => {
+  // review, 2026-12-07: each run of the desk has its own token; a page opened before a restart was refused (403) on
+  // every save, while it said its changes would be saved when the desk answered
+  const b = await bench();
+  try {
+    const { draft } = await fontsOpen(b);
+    await b.restart();
+    await b.page.locator('.ProseMirror > p').nth(2).click();
+    await b.page.keyboard.press('End');
+    await b.page.keyboard.type(' After the restart.');
+    await saved(draft, (t) => t.includes(' After the restart.'));
+    await b.page.locator('#ed-status', { hasText: /^Saved at/ }).waitFor();
+    assert.deepEqual(b.errors.filter((e) => !/403/.test(e)), [], 'no script error (Chrome logs the refused request itself)');
+  } finally {
+    await b.done();
+  }
+});
+
+/** A Python with Pillow, as the desk makes pictures with it (DESK_PYTHON names the one it uses). */
+function pillow(): string | null {
+  for (const exe of [process.env.DESK_PYTHON, 'python3', 'python'].filter(Boolean) as string[]) {
+    if (spawnSync(exe, ['-I', '-c', 'import PIL'], { encoding: 'utf8' }).status === 0) return exe;
+    if (process.env.DESK_PYTHON) return null;
+  }
+  return null;
+}
+const python = pillow();
+
+test('blog desk in a browser: a picture asked for in the opening goes into a section, where its page places pictures', {
+  skip: skip || (python ? false : 'needs a Python with Pillow, as the desk makes pictures with it: set DESK_PYTHON'),
+}, async () => {
+  // review, 2026-12-07: the dialog offered "Opening" (and chose it, from the opening), a place the blog's test fails;
+  // and on a page that placed its own pictures, "after the first paragraph" is a place its test fails too
+  const was = process.env.DESK_PYTHON;
+  process.env.DESK_PYTHON = python!;
+  const b = await bench();
+  try {
+    const { draft, published } = await fontsOpen(b);
+    await b.page.locator('.ProseMirror > p').first().click();
+    await b.page.locator('.ed-secs li:nth-child(1).now').waitFor();
+    await b.page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 800;
+      c.height = 400;
+      c.getContext('2d')!.fillRect(0, 0, 800, 400);
+      const blob = await new Promise<Blob>((r) => c.toBlob((x) => r(x!), 'image/png'));
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], 'drawn.png', { type: 'image/png' }));
+      document.querySelector('.ProseMirror')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    });
+    const dialog = b.page.locator('dialog.ed-dialog');
+    await dialog.waitFor();
+    assert.ok(await dialog.locator('input[value=here]').isDisabled(), 'not here, in the opening');
+    assert.match(String(await dialog.locator('label', { has: b.page.locator('input[value=here]') }).textContent()), /opening/);
+    assert.ok(await dialog.locator('input[value=section]').isChecked());
+    // This page placed its own pictures: one closes each section, right above its break, and a second there would
+    // leave the first not closing it. The sections offered are those with no closing picture yet (here, one).
+    const body = published.slice(0, published.indexOf('<section class="sources">')).split('\n');
+    const starts = body.flatMap((l, k) => (l.startsWith('<h2>') ? [k] : []));
+    const open = starts.slice(0, -1).filter((_s, k) => {
+      const end = starts[k + 1];
+      return !body[body[end - 1] === '<hr />' ? end - 2 : end - 1].startsWith('<figure class="pic">');
+    }).map((s) => body[s].replace(/<[^>]+>/g, ''));
+    assert.deepEqual(open, ['6. The new defaults: Roboto, Montserrat and EB Garamond'], 'the sample as it is');
+    const options = await dialog.locator('select option').allTextContents();
+    assert.ok(!options.includes('Opening'), options.join(' | '));
+    assert.deepEqual(options, open);
+    assert.match(String(await dialog.locator('label', { has: b.page.locator('input[value=section]') }).textContent()), /^At the end of/);
+    await dialog.locator('input[type=checkbox]').check();
+    await dialog.getByRole('button', { name: 'Put the picture in' }).click();
+    const text = await saved(draft, (t) => t.split('<figure class="pic">').length > published.split('<figure class="pic">').length);
+    const lines = text.split('\n');
+    const i = lines.findIndex((l) => l.startsWith('<figure class="pic">') && !published.includes(l));
+    assert.ok(i > 0, 'the new picture is in the draft');
+    assert.equal(lines.slice(0, i).filter((l) => l.startsWith('<h2>')).at(-1), `<h2>${open[0]}</h2>`, 'in the section chosen');
+    assert.equal(lines[i + 1], '<hr />', 'at its end, right above its break, where this page places its pictures');
+    await b.page.locator('#ed-status', { hasText: /^Saved at/ }).waitFor();
+    const l = b.page.locator('#ed-checks .ed-checks li').filter({ has: b.page.locator('.ed-rule', { hasText: /^l$/ }) });
+    assert.equal(`${await l.getAttribute('class')}: ${await l.locator('span').last().textContent()}`, 'pass: Each picture stands where its page placed it.');
+    assert.deepEqual(b.errors, []);
+  } finally {
+    await b.done();
+    if (was === undefined) delete process.env.DESK_PYTHON;
+    else process.env.DESK_PYTHON = was;
+  }
+});
+
+test('blog desk in a browser: paragraphs pasted into a table cell go in as one line, and the table stays whole', { skip }, async () => {
+  // review, 2026-12-07: two paragraphs pasted into a cell split the table in two
+  const b = await bench();
+  try {
+    const { draft } = await fontsOpen(b);
+    await b.page.locator('.ProseMirror > p').nth(2).click();
+    await b.page.locator('.ed-secs li:nth-child(2).now').waitFor();
+    await b.page.getByRole('button', { name: 'Add a block after this one' }).click();
+    await b.page.locator('.ed-pop button.ed-pal', { hasText: /^Table$/ }).click();
+    // a new table takes the cursor into its first cell, a heading cell; the inspector then shows the table's tools
+    await b.page.getByRole('button', { name: 'Remove the column' }).waitFor();
+    await b.page.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.setData('text/html', '<p>One <b style="font-weight:700">bold</b></p><p>Two.</p>');
+      dt.setData('text/plain', 'One bold\n\nTwo.');
+      document.querySelector('.ProseMirror')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    });
+    const text = await saved(draft, (t) => t.includes('Two.'));
+    assert.equal(text.split('<table').length - 1, 1, 'one table');
+    assert.match(text, /<tr><th>One <strong>bold<\/strong> Two\.<\/th><th><\/th><\/tr>/);
+    assert.deepEqual(b.errors, []);
   } finally {
     await b.done();
   }

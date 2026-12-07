@@ -7,19 +7,19 @@
    name, and takes a form only with the token of this run, so no other page open in the browser can make it write.
    It writes only _draft-<slug> folders inside the content root. */
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { blogDir } from '../../../src/blog/content.js';
+import { blogDir, type BlogContent } from '../../../src/blog/content.js';
 import { blogCssHref, renderBlogIndex, renderBlogPost } from '../../../src/blog/render.js';
 import { MARK } from '../../../src/school/render.js';
 import type { Config } from '../../../src/config.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { newArticleText } from './editor/convert.js';
 import { articlesScreen, cannotShowScreen, editorScreen, importScreen, messageScreen, newScreen, previewScreen, replaceScreen, type View } from './pages.js';
-import { checkArticle } from './rules.js';
+import { checkArticle, pagePlaced } from './rules.js';
 import {
   draftDir, draftFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, saveDraft, SLUG, versionOf, withDraft,
 } from './store.js';
@@ -190,14 +190,28 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
       if (!SLUG.test(slug) || !existsSync(path.join(draftDir(root, slug), 'post.html'))) return send(res, 404, JSON.stringify({ says: 'There is no such draft.' }), JSON_TYPE);
       const dir = draftDir(root, slug);
       const reply = (status: number, o: object) => send(res, status, JSON.stringify(o), JSON_TYPE);
-      const checks = (text: string) => checkArticle({ text, slug, dir, published: loadPublished(root) });
+      // The published articles, as the blog reads them. One the blog cannot read stops the checks (they say so, with
+      // the reason), never the draft: a save is written before the checks run, and the page must hear that it was.
+      const blog = (): BlogContent | { broken: string } => {
+        try {
+          return loadPublished(root);
+        } catch (e) {
+          return { broken: (e as Error).message };
+        }
+      };
+      const checks = (text: string, b = blog()) => ('broken' in b
+        ? [{ rule: '', status: 'fail' as const, says: `The checks could not run: ${b.broken}` }]
+        : checkArticle({ text, slug, dir, published: b }));
       try {
         if (req.method === 'GET' && !what) {
           const text = readFileSync(path.join(dir, 'post.html'), 'utf8');
-          const published = loadPublished(root);
+          const b = blog();
+          const published = 'broken' in b
+            ? readdirSync(root).some((f) => /^\d{4}-\d{2}-\d{2}-/.test(f) && f.slice(11) === slug && existsSync(path.join(root, f, 'post.html')))
+            : b.bySlug.has(slug);
           // the categories the blog has, for the inspector to offer (newest article's first)
-          const categories = [...new Set(published.posts.map((x) => x.category))];
-          return reply(200, { slug, text, version: versionOf(text), published: published.bySlug.has(slug), checks: checks(text), categories });
+          const categories = 'broken' in b ? [] : [...new Set(b.posts.map((x) => x.category))];
+          return reply(200, { slug, text, version: versionOf(text), published, pagePlaced: pagePlaced(slug), checks: checks(text, b), categories });
         }
         if (req.method !== 'POST') return reply(405, { says: 'The desk does not take that.' });
         const type = String(req.headers['content-type'] ?? '');

@@ -8,17 +8,20 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { blogDir, loadBlogContent } from '../src/blog/content.js';
 import { parseArticle } from '../tools/blog/desk/article.js';
-import type { Node as PMNode } from 'prosemirror-model';
-import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
+import { Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
+import { AllSelection, EditorState, NodeSelection, TextSelection, type Transaction } from 'prosemirror-state';
+import { history, undo } from 'prosemirror-history';
 import {
-  addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, PALETTE,
-  placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
+  addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, oneLinePaste,
+  PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
 } from '../tools/blog/desk/editor/blocks.js';
 import { articleToDoc, blockToNode, docToText, flatten, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
 import { FRONT_ORDER, getFront, setFront } from '../tools/blog/desk/editor/front.js';
 import { active, BOLD, ITALIC, linkRange, setLink, toggleOf } from '../tools/blog/desk/editor/marks.js';
 import { schema } from '../tools/blog/desk/editor/schema.js';
-import { addSource, addSourcesSection, citations, citeSource, moveSource, readSources, removeSource, setSource } from '../tools/blog/desk/editor/sources.js';
+import {
+  addSource, addSourcesSection, citations, citeSource, keepSources, moveSource, readSources, removeSource, setSource, sourcesAt,
+} from '../tools/blog/desk/editor/sources.js';
 import { serialize } from '../tools/blog/desk/article.js';
 import { checkArticle } from '../tools/blog/desk/rules.js';
 
@@ -172,10 +175,23 @@ test('the article rules: each one names what is wrong, in words', () => {
     cpSync(path.join(p.dir, 'pic-1-640.jpg'), path.join(dir, 'pic-1-640.jpg'));
     one('j', text.replace(/^thumbnailHeight: \d+$/m, 'thumbnailHeight: 9999'), /taller than/);
     one('k', text.replace(/(<figure class="pic"><img src="pic-1\.jpg" width="\d+" height="\d+" alt=")[^"]*(")/, '$1$2'), /alt text/);
-    // a page that placed its own pictures (the test's PAGE_PLACED) may stand one above a paragraph; a new article's may not
+    // l, as tests/blog.test.ts checks it (review, 2026-12-07: the desk passed what the test fails). A page that placed
+    // its own pictures (the test's PAGE_PLACED) has each right above its section's break, unless PAGE_BEFORE names
+    // the paragraph it stands above; a new article's picture follows a paragraph or a list; none stands in the opening.
     const atHeading = text.replace(`${pic}\n`, '').replace(/(<h2>[^\n]*<\/h2>\n)/, `$1${pic}\n`);
-    assert.ok(!fails(atHeading).some((f) => f.startsWith('l: ')), 'page-placed: a picture above a paragraph');
+    one('l', atHeading, /pic-1\.jpg does not close its section: its page put each picture right above its section's break/);
     one('l', atHeading, /heading/, 'a-new-article');
+    const inOpening = text.replace(`${pic}\n`, '').replace(/(\n---\n<p>[^\n]*\n)/, `$1${pic}\n`);
+    assert.ok(inOpening.indexOf(pic) < inOpening.indexOf('<h2>'), 'the picture is above the first heading');
+    one('l', inOpening, /pic-1\.jpg stands in the opening, above the first heading: a picture goes in a section/, 'a-new-article');
+    one('l', inOpening, /opening/);
+    // PAGE_BEFORE read from the test as it is: short-form's pic-1 stands above "Judge the length…"
+    const short = 'publishing-short-form-digital-books';
+    one('l', text, /pic-1\.jpg stands above its section's break: its page put it above the paragraph that begins “Judge the length”/, short);
+    const aboveJudge = text.replace(`${pic}\n<hr />`, `${pic}\n<p>Judge the length of it.</p>\n<hr />`);
+    assert.notEqual(aboveJudge, text);
+    const l = fails(aboveJudge, short).find((f) => f.startsWith('l: '))!;
+    assert.ok(!l.includes('pic-1.jpg') && l.includes('pic-2.jpg'), l);
     one('m', text.replace('</p>\n', '<a href="/blog/no-such-post">x</a></p>\n'), /no-such-post/);
     one('n', text.replace(/^title: .*\n/m, ''), /title/);
     one('o', text.replace(/^date: .*$/m, `date: ${blog.posts.find((q) => q.slug !== p.slug)!.date}`), /already has/);
@@ -229,6 +245,10 @@ test('the palette: the 18 blocks in their six groups, each one a block the blog 
   assert.match(why('Pull quote', 3)!, /one pull quote/);
   assert.match(why('Picture', closing + 1)!, /closing section/);
   assert.equal(why('Picture', closing), null, 'right before the closing heading is the section before it');
+  // review, 2026-12-07: the blog's test fails a picture above the first heading
+  const first = flatten(ed.state.doc).findIndex((n) => n.type.name === 'heading');
+  assert.match(why('Picture', first)!, /^No picture in the opening, above the first heading: it goes in a section\.$/);
+  assert.equal(why('Picture', first + 1), null);
   assert.match(why('Closing card', 3)!, /Make this the closing section/);
   assert.match(why('Sources', 3)!, /Sources panel/);
 });
@@ -551,6 +571,11 @@ test('blog desk editor: the paste rules read what a document copied from Google 
   assert.equal(takes(b, styled('font-weight:normal;')), false);
   assert.equal(takes(b, styled('font-weight: 400')), false);
   assert.equal(takes(b, styled('')), true);
+  // a <b> that says its weight is read by the weight alone: <b style="font-weight:700"> came in as both b and strong
+  // (seen in the browser, 2026-12-07, written <strong><b>…</b></strong>)
+  assert.equal(takes(b, styled('font-weight:700')), false);
+  assert.equal(takes(b, styled('color: red; font-weight: bold')), false);
+  assert.equal(takes(b, styled('color: red')), true);
   // Docs marks bold and italic with a style: they come in as the toolbar writes them, strong and em
   const weight = rules(schema.marks.strong.spec).find((r) => r.style === 'font-weight');
   for (const [value, bold] of [['700', true], ['bold', true], ['600', true], ['400', false], ['normal', false]] as const) {
@@ -559,4 +584,79 @@ test('blog desk editor: the paste rules read what a document copied from Google 
   assert.ok(rules(schema.marks.em.spec).some((r) => r.style === 'font-style=italic'));
   // Docs puts each list line in a <p>: inside a list item the <p> is passed over and its words kept
   assert.ok(rules(schema.nodes.list_item.spec).some((r) => r.tag === 'p' && r.context === 'list_item/' && r.skip === true));
+});
+
+test('blog desk editor: no key, cut or paste takes the Sources section away; Undo may take back an added one', () => {
+  // review, 2026-12-07: ArrowDown onto the section node-selects it, and one typed letter replaced all 24 sources
+  const refused: string[] = [];
+  const plugins = [history(), closerPlugin(), keepSources(() => refused.push('refused'))];
+  let state = EditorState.create({ doc: articleToDoc(parseArticle(fonts())).doc, plugins });
+  const at = sourcesAt(state.doc)!;
+  state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, at.pos)));
+  const before = state.doc;
+  const x = () => schema.nodes.paragraph.create(null, schema.text('x'));
+  // a letter typed, Backspace, and everything selected then typed over
+  assert.ok(state.apply(state.tr.replaceSelectionWith(x())).doc.eq(before), 'a letter typed over the section');
+  assert.ok(state.apply(state.tr.deleteSelection()).doc.eq(before), 'Backspace');
+  assert.ok(state.apply(state.tr.setSelection(new AllSelection(state.doc)).replaceSelectionWith(x())).doc.eq(before), 'all typed over');
+  assert.equal(refused.length, 3, 'each one is refused in words, not silently');
+  // what changes the section and keeps it still goes through: the sources editor's own work
+  const edited = state.apply(addSource(state) as Transaction);
+  assert.equal(readSources(edited.doc).length, readSources(before).length + 1);
+
+  // an article with no Sources section yet: "Add the Sources section", then Undo, takes it away again
+  const bare = fonts().replace(/<section class="sources">[\s\S]*?<\/section>\n/, '');
+  let fresh = EditorState.create({ doc: articleToDoc(parseArticle(bare)).doc, plugins });
+  assert.equal(sourcesAt(fresh.doc), null);
+  fresh = fresh.apply(addSourcesSection(fresh));
+  assert.ok(sourcesAt(fresh.doc));
+  assert.ok(undo(fresh, (tr) => { fresh = fresh.apply(tr); }));
+  assert.equal(sourcesAt(fresh.doc), null);
+});
+
+test('blog desk editor: words pasted into a table\'s cell or caption stay in it, as one line', () => {
+  // review, 2026-12-07: two paragraphs pasted into a cell split the table in two (a cell holds one line of words)
+  const ed = editing(fonts());
+  ed.run(insertBlock(ed.state, 3, PALETTE.find((e) => e.name === 'Table')!.make!()));
+  const strong = schema.marks.strong.create();
+  const pasted = new Slice(Fragment.from([
+    schema.nodes.paragraph.create(null, [schema.text('One '), schema.text('bold', [strong])]),
+    schema.nodes.paragraph.create(),
+    schema.nodes.paragraph.create(null, schema.text('Two.')),
+  ]), 1, 1);
+  const tables = (doc: PMNode) => {
+    let n = 0;
+    doc.descendants((x) => {
+      if (x.type.name === 'table') n += 1;
+    });
+    return n;
+  };
+  const into = (name: string, k = 0) => {
+    const at: number[] = [];
+    ed.state.doc.descendants((x, pos) => {
+      if (x.type.name === name) at.push(pos);
+    });
+    ed.run(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, at[k] + 1)));
+  };
+  const before = tables(ed.state.doc);
+  // as ProseMirror would paste it, the table is split: what the review saw
+  into('table_cell', 2);
+  assert.ok(tables(ed.state.tr.replaceSelection(pasted).doc) > before, 'ProseMirror alone splits the table');
+  ed.run(ed.state.tr.replaceSelection(oneLinePaste(pasted, ed.state.selection.$from)));
+  assert.equal(tables(ed.state.doc), before);
+  let cell!: PMNode;
+  ed.state.doc.descendants((x) => {
+    if (x.type.name === 'table_cell' && x.textContent) cell = x;
+  });
+  assert.equal(cell.textContent, 'One bold Two.', 'the words, in order, a space between blocks');
+  assert.ok(cell.child(1).marks.some((m) => m.type === strong.type) && cell.child(1).text === 'bold', 'and their marks');
+  // a caption the same; anywhere else the paste is ProseMirror's own
+  const table = placed(ed.state.doc).find((b) => b.node.type.name === 'table')!;
+  ed.run(tableAct(ed.state, 'caption') as Transaction);
+  into('table_caption');
+  ed.run(ed.state.tr.replaceSelection(oneLinePaste(pasted, ed.state.selection.$from)));
+  assert.equal(tables(ed.state.doc), before);
+  assert.equal(placed(ed.state.doc).find((b) => b.pos === table.pos)!.node.firstChild!.textContent, 'One bold Two.');
+  ed.at((n) => n.type.name === 'paragraph' && !n.attrs.cls);
+  assert.equal(oneLinePaste(pasted, ed.state.selection.$from), pasted);
 });

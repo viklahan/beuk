@@ -276,7 +276,11 @@ export class Sheet {
     const hereWhy = whyNot(entry, s, index);
     const flat = flatten(s.doc);
     const closing = closingIndex(flat);
-    const secs = sections(s.doc).filter((x) => !x.closing && (closing < 0 || Math.max(0, x.start) < closing));
+    // a headed section before the closing one: the opening has no heading, and the blog's test needs one above a picture
+    // On a page that placed its own pictures, one closes each section, right above its break: a section that has its
+    // closing picture already takes no second (the first would no longer close it).
+    const closed = (x: { end: number }) => flat[flat[x.end - 1]?.type === N.hr ? x.end - 2 : x.end - 1]?.type === N.picture;
+    const secs = sections(s.doc).filter((x) => x.start >= 0 && !x.closing && (closing < 0 || x.start < closing) && !(this.ctx.pagePlaced && closed(x)));
     const alt = h('textarea', { rows: '3', required: true });
     const caption = h('input', { type: 'text' });
     const illustration = h('input', { type: 'checkbox', onchange: () => {
@@ -284,8 +288,8 @@ export class Sheet {
       caption.disabled = illustration.checked;
     } });
     const here = h('input', { type: 'radio', name: 'ed-where', value: 'here', checked: !hereWhy, disabled: !!hereWhy });
-    const inSection = h('input', { type: 'radio', name: 'ed-where', value: 'section', checked: !!hereWhy });
-    const which = h('select', { onfocus: () => (inSection.checked = true) }, ...secs.map((x, k) => h('option', { value: String(k) }, x.title || (x.start < 0 ? 'Opening' : 'A section with no heading yet'))));
+    const inSection = h('input', { type: 'radio', name: 'ed-where', value: 'section', checked: !!hereWhy && secs.length > 0, disabled: !secs.length });
+    const which = h('select', { disabled: !secs.length, onfocus: () => (inSection.checked = true) }, ...secs.map((x, k) => h('option', { value: String(k) }, x.title || 'A section with no heading yet')));
     const problem = h('p', { class: 'ed-problem', role: 'alert' });
     const dialog = h('dialog', { class: 'ed-dialog', 'aria-label': 'The picture' });
     const done = () => {
@@ -298,13 +302,24 @@ export class Sheet {
         problem.textContent = 'Write the alt text, or tick “An illustration”.';
         return;
       }
+      if (!here.checked && !inSection.checked) {
+        problem.textContent = this.ctx.pagePlaced
+          ? 'Each section of this page already ends with its picture: a second one there would stand between it and the break. Cancel, or choose another place in the article and add the picture there (its files stay in the draft’s folder).'
+          : 'There is no section to put it in yet. Add a section with a heading, then add the picture again (its files stay in the draft’s folder).';
+        return;
+      }
       let at = index;
       if (inSection.checked) {
         const sec = secs[Number(which.value)];
         const now = flatten(this.ctx.view.state.doc);
-        // after the section's first paragraph: the place rule l asks for (after words, never after a label)
-        const first = now.findIndex((n, i) => i > sec.start && i < sec.end && n.type === N.paragraph && n.attrs.cls !== 'label');
-        at = first >= 0 ? first + 1 : Math.max(0, sec.start) + 1;
+        if (this.ctx.pagePlaced) {
+          // the place rule l asks of a page that placed its own pictures: closing the section, right above its break
+          at = now[sec.end - 1]?.type === N.hr ? sec.end - 1 : sec.end;
+        } else {
+          // after the section's first paragraph: the place rule l asks for (after words, never after a label)
+          const first = now.findIndex((n, i) => i > sec.start && i < sec.end && n.type === N.paragraph && n.attrs.cls !== 'label');
+          at = first >= 0 ? first + 1 : sec.start + 1;
+        }
       }
       const cap = oneLine(caption.value);
       const node = N.picture.create({
@@ -326,7 +341,7 @@ export class Sheet {
       h('label', { class: 'ed-field' }, h('span', { class: 'ed-label' }, 'Caption'), caption),
       h('fieldset', { class: 'ed-where' }, h('legend', {}, 'Where it goes'),
         h('label', { class: 'ed-check' }, here, hereWhy ? `Here: ${hereWhy}` : 'Here, where you chose'),
-        h('label', { class: 'ed-check' }, inSection, 'After the first paragraph of', which)),
+        h('label', { class: 'ed-check' }, inSection, this.ctx.pagePlaced ? 'At the end of' : 'After the first paragraph of', which)),
       problem,
       h('div', { class: 'ed-row' }, h('button', { type: 'button', class: 'btn', onclick: put }, 'Put the picture in'),
         h('button', { type: 'button', class: 'btn quiet', onclick: () => {

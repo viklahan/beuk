@@ -2,7 +2,7 @@
    inserting, moving and deleting a block, its kind, the sections (one per h2: moved, added, made the closing one),
    lists, quotes' cites, tables and example boxes. Each is a transaction over the editor's state, so the tests run
    them without a browser. A block keeps its node when it only moves, so the save still knows it as untouched. */
-import type { Node as PMNode, NodeType } from 'prosemirror-model';
+import { Fragment, Slice, type Node as PMNode, type NodeType, type ResolvedPos } from 'prosemirror-model';
 import { NodeSelection, Plugin, Selection, TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state';
 import { flatten, keepCloser } from './convert.js';
 import { schema } from './schema.js';
@@ -224,6 +224,10 @@ export function whyNot(e: Entry, state: EditorState, index: number): string | nu
   if (e.name === 'Lede' && index !== 0) return 'A lede opens the article: it goes first.';
   if (e.name === 'Pull quote' && flat.some((n) => n.type === N.pull)) return 'An article has one pull quote, and this one has it.';
   if (e.special === 'picture' && closing >= 0 && index > closing) return 'No picture in the closing section: it stands before it.';
+  // the blog's test finds each picture's section by the heading above it: the opening has none
+  if (e.special === 'picture' && !flat.slice(0, index).some(isHeading)) {
+    return 'No picture in the opening, above the first heading: it goes in a section.';
+  }
   if (e.special === 'closing') return 'The last section is the closing card. To make another the closing card, use “Make this the closing section” in the sections list.';
   if (e.special === 'sources') return flat.some(isSources) ? 'The article has its Sources: edit them in the Sources panel.' : null;
   return null;
@@ -375,3 +379,31 @@ export function addToBox(state: EditorState, what: 'paragraph' | 'label' | 'list
 export const closerPlugin = () => new Plugin({
   appendTransaction: (trs, _old, state) => (trs.some((t) => t.docChanged) ? keepCloser(state) : null),
 });
+
+/** What a paste becomes inside a table's cell or caption: one line, as a cell holds. Blocks pasted there would split
+ *  the table (ProseMirror closes the cell, and the table, to fit them in); their words go in instead, in order, a
+ *  space between one block and the next, with the marks the cell takes. Anywhere else the paste is left as it is. */
+export function oneLinePaste(slice: Slice, $at: ResolvedPos): Slice {
+  const holder = $at.parent.type;
+  if (holder !== N.table_cell && holder !== N.table_caption) return slice;
+  const words: PMNode[] = [];
+  const take = (n: PMNode) => {
+    if (!holder.contentMatch.matchType(n.type)) return;
+    words.push(n.mark(n.marks.filter((m) => holder.allowsMarkType(m.type))));
+  };
+  slice.content.descendants((n) => {
+    if (n.isInline) {
+      take(n);
+      return false;
+    }
+    if (!n.isTextblock) return true;
+    if (!n.content.size) return false;
+    if (words.length) words.push(schema.text(' '));
+    n.content.forEach(take);
+    return false;
+  });
+  const line = Fragment.from(words);
+  if (holder.validContent(line)) return new Slice(line, 0, 0);
+  const plain = slice.content.textBetween(0, slice.content.size, ' ');
+  return plain ? new Slice(Fragment.from(schema.text(plain)), 0, 0) : Slice.empty;
+}

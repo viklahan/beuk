@@ -192,16 +192,34 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
   add('k', k, illustrations.length === all.length ? 'Every picture is an illustration: alt left empty, no caption.'
     : 'Every picture has its alt text; publishing adds the article to the test\'s captions table.');
 
-  // l. Each picture right after a paragraph or a list of its section. A page that placed its own pictures (the
-  //    test's PAGE_PLACED) may also stand one above a paragraph or a break: the test names those one by one.
+  // l. As tests/blog.test.ts places pictures. Each stands in a section, below a heading (the test finds its section
+  //    by the heading above it). A page that placed its own pictures (the test's PAGE_PLACED) has each right above its
+  //    section's break, or, where PAGE_BEFORE names one, right above that paragraph. Any other article's picture
+  //    follows a paragraph or a list of its section (which one, the publish step writes into the test).
   const l: string[] = [];
-  const pagePlaced = pagePlacedSlugs().has(o.slug);
+  const placedBy = pagePlacement();
+  const pagePlaced = placedBy.slugs.has(o.slug);
+  let headed = false;
   lines.forEach((line, k) => {
+    if (line.startsWith('<h2>')) headed = true;
     if (!line.startsWith('<figure class="pic">')) return;
     const prev = lines[k - 1] ?? '';
     const next = lines[k + 1] ?? '';
     const file = /src="([^"]+)"/.exec(line)?.[1] ?? 'a picture';
-    if (pagePlaced && (next === '<hr />' || /^<p[ >]/.test(next))) return;
+    if (!headed) {
+      l.push(`${file} stands in the opening, above the first heading: a picture goes in a section`);
+      return;
+    }
+    if (pagePlaced) {
+      const before = placedBy.before.get(`${o.slug} ${file}`);
+      if (before && !next.startsWith(before)) {
+        const here = next === '<hr />' ? 'its section\'s break' : !next ? 'the end of the article' : plain(next).trim() ? `“${plain(next).trim().slice(0, 40)}”` : 'a block with no words';
+        l.push(`${file} stands above ${here}: its page put it above the paragraph that begins “${plain(before)}”`);
+      } else if (!before && next !== '<hr />') {
+        l.push(`${file} does not close its section: its page put each picture right above its section's break`);
+      }
+      return;
+    }
     if (!((/^<p[ >]/.test(prev) && !prev.startsWith('<p class="label">')) || /^<\/(ul|ol)>$/.test(prev))) {
       const what = prev.startsWith('<h2>') || prev.startsWith('<h3>') ? 'a heading' : prev.startsWith('<figure') ? 'another picture'
         : prev.startsWith('<p class="label">') ? 'a label' : prev === '<hr />' ? 'a section break' : 'a table, a quote or a box';
@@ -209,7 +227,7 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
     }
   });
   add('l', l, !post.pictures.length ? 'No picture in the article to place.'
-    : pagePlaced ? 'Each picture stands where its page placed it, or after a paragraph or a list of its section.' : 'Each picture follows a paragraph or a list of its section.');
+    : pagePlaced ? 'Each picture stands where its page placed it.' : 'Each picture follows a paragraph or a list of its section.');
 
   // m. Every /blog/ link is a post.
   add('m', content.m, 'Every link to the blog leads to a post.');
@@ -236,9 +254,20 @@ export function checkArticle(o: { text: string; slug: string; dir: string; publi
   return checks;
 }
 
-/** The test's PAGE_PLACED: the articles whose pages placed their own pictures (tests/blog.test.ts, read as it is). */
-function pagePlacedSlugs(): Set<string> {
+/** Whether the article's page placed its own pictures (the test's PAGE_PLACED): each then closes its section. */
+export const pagePlaced = (slug: string): boolean => pagePlacement().slugs.has(slug);
+
+/** The test's PAGE_PLACED (the articles whose pages placed their own pictures) and PAGE_BEFORE (`slug pic-N.jpg` →
+ *  the start of the paragraph that picture stands above): tests/blog.test.ts, read as it is. */
+function pagePlacement(): { slugs: Set<string>; before: Map<string, string> } {
   const file = path.join(import.meta.dirname, '..', '..', '..', 'tests', 'blog.test.ts');
-  const m = existsSync(file) ? /const PAGE_PLACED = new Set\(\[([\s\S]*?)\]\)/.exec(readFileSync(file, 'utf8')) : null;
-  return new Set(m ? [...m[1].matchAll(/'([a-z0-9-]+)'/g)].map((x) => x[1]) : []);
+  const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const slugs = /const PAGE_PLACED = new Set\(\[([\s\S]*?)\]\)/.exec(text);
+  const before = /const PAGE_BEFORE: Record<string, string> = \{([\s\S]*?)\};/.exec(text);
+  const quoted = String.raw`'((?:[^'\\]|\\.)*)'`;
+  const unquote = (s: string) => s.replace(/\\(.)/g, '$1');
+  return {
+    slugs: new Set(slugs ? [...slugs[1].matchAll(/'([a-z0-9-]+)'/g)].map((x) => x[1]) : []),
+    before: new Map(before ? [...before[1].matchAll(new RegExp(`${quoted}\\s*:\\s*${quoted}`, 'g'))].map((x) => [unquote(x[1]), unquote(x[2])] as [string, string]) : []),
+  };
 }

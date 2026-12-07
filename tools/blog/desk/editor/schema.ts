@@ -118,7 +118,9 @@ export const schema = new Schema({
       parseDOM: [{ tag: 'strong' }, { style: 'font-weight', getAttrs: (v: string) => (/^(?:bold(?:er)?|[5-9]\d\d)$/.test(v.trim()) ? null : false) }],
     },
     // Google Docs wraps all it copies in <b style="font-weight:normal">: that b is no bold
-    b: { toDOM: () => ['b', 0], parseDOM: [{ tag: 'b', getAttrs: (d: Pasted) => (/font-weight\s*:\s*(?:normal|[1-4]00)\b/.test(d.getAttribute('style') ?? '') ? false : null) }] },
+    // A <b> that states its weight is read by the weight alone (strong's style rule): Docs wraps a copy in
+    // <b style="font-weight:normal">, and a <b style="font-weight:700"> would come in as both b and strong
+    b: { toDOM: () => ['b', 0], parseDOM: [{ tag: 'b', getAttrs: (d: Pasted) => (/font-weight\s*:/.test(d.getAttribute('style') ?? '') ? false : null) }] },
     em: { toDOM: () => ['em', 0], parseDOM: [{ tag: 'em' }, { style: 'font-style=italic' }] },
     i: { toDOM: () => ['i', 0], parseDOM: [{ tag: 'i' }] },
     code: { toDOM: () => ['code', 0], parseDOM: [{ tag: 'code' }] },

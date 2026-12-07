@@ -3,7 +3,8 @@
    publisher, the note. The other 27 hold markup (a work's title in <cite> or <i>, a second link) and are kept as
    written: shown in words, moved with their number, never rewritten. Every note mark follows its source. */
 import type { Node as PMNode } from 'prosemirror-model';
-import type { EditorState, Transaction } from 'prosemirror-state';
+import { isHistoryTransaction } from 'prosemirror-history';
+import { Plugin, type EditorState, type Transaction } from 'prosemirror-state';
 import type { El, Node } from '../article.js';
 import { attr, els, make, noteFor, renumberSources } from './convert.js';
 import { schema } from './schema.js';
@@ -155,4 +156,17 @@ export function citeSource(state: EditorState, n: number): Transaction | string 
 export function addSourcesSection(state: EditorState): Transaction {
   const el = make('section', [['class', 'sources']], [make('h2', [], ['Sources']), make('ol')]);
   return state.tr.insert(state.doc.content.size, schema.nodes.sources.create({ el })).scrollIntoView();
+}
+
+/** The Sources section is changed only through the sources editor: no key, cut or paste takes it away (ArrowDown onto
+ *  it selects it whole, and one letter would replace every source). Undo may: it takes back an "Add the Sources
+ *  section". A refused change is said in words by `refused`. */
+export function keepSources(refused: () => void): Plugin {
+  return new Plugin({
+    filterTransaction(tr, state) {
+      if (!tr.docChanged || isHistoryTransaction(tr) || !sourcesAt(state.doc) || sourcesAt(tr.doc)) return true;
+      refused();
+      return false;
+    },
+  });
 }

@@ -8,17 +8,18 @@ import { keymap } from 'prosemirror-keymap';
 import { EditorState, type Command, type Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { parseArticle, type FrontLine } from '../article.js';
-import { closerPlugin, leaveList, placed } from './blocks.js';
+import { closerPlugin, leaveList, oneLinePaste, placed } from './blocks.js';
 import { articleToDoc, docToText } from './convert.js';
 import { setFront } from './front.js';
 import { BOLD, CODE, ITALIC, toggleOf } from './marks.js';
 import { Panels } from './panels.js';
 import { schema } from './schema.js';
 import { Sheet } from './sheet.js';
+import { keepSources } from './sources.js';
 import { h, type Check, type Ctx } from './ui.js';
 import { BreakView, LockedView, PictureView, placeholders, SourcesView } from './views.js';
 
-const token = document.querySelector('meta[name="desk-token"]')?.getAttribute('content') ?? '';
+let token = document.querySelector('meta[name="desk-token"]')?.getAttribute('content') ?? '';
 const root = document.getElementById('ed')!;
 const slug = root.dataset.slug!;
 const statusEl = document.getElementById('ed-status')!;
@@ -27,6 +28,36 @@ const undoBtn = document.getElementById('ed-undo') as HTMLButtonElement;
 const redoBtn = document.getElementById('ed-redo') as HTMLButtonElement;
 const api = (rest = '') => `/api/draft/${slug}${rest}`;
 const headers = (type?: string): Record<string, string> => ({ 'x-desk-token': token, ...(type ? { 'content-type': type } : {}) });
+
+/** Each run of the desk has its own token. After `npm run desk` is run again, the page takes the new one from its own
+ *  address (only a page of the desk's origin can read it, as at first load). True when it changed. */
+async function freshToken(): Promise<boolean> {
+  try {
+    const html = await (await fetch(location.pathname)).text();
+    const next = /<meta name="desk-token" content="([0-9a-f]+)"/.exec(html)?.[1];
+    if (!next || next === token) return false;
+    token = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** One of the editor's own requests; refused for its token (the desk was started again), sent once more with the new one. */
+async function ask(rest: string, method: string, type?: string, body?: string | Blob): Promise<Response> {
+  const go = () => fetch(api(rest), { method, headers: headers(type), body });
+  const r = await go();
+  return r.status === 403 && (await freshToken()) ? go() : r;
+}
+
+/** A reply's JSON, or null when the desk answered with something else (an error page). */
+async function replyOf(r: Response): Promise<Record<string, any> | null> {
+  try {
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
 
 function say(words: string, kind: 'ok' | 'problem' | 'busy' = 'ok', ...more: globalThis.Node[]): void {
   statusEl.className = `ed-status ${kind}`;
@@ -41,7 +72,7 @@ const hardBreak: Command = (state, dispatch) => {
 };
 
 async function open(): Promise<void> {
-  let got: { text: string; version: string; published: boolean; checks: Check[]; categories?: string[]; says?: string };
+  let got: { text: string; version: string; published: boolean; pagePlaced?: boolean; checks: Check[]; categories?: string[]; says?: string };
   try {
     const r = await fetch(api(), { headers: headers() });
     got = await r.json();
@@ -69,8 +100,11 @@ async function open(): Promise<void> {
   let stopped = false;
   let leaving = false;
   let savedAt = '';
+  // every change counts: a save's answer marks the page saved only when no change came while it was on its way
+  let edits = 0;
   const changed = () => {
     if (stopped) return;
+    edits += 1;
     dirty = true;
     say('Not saved yet…', 'busy');
     clearTimeout(timer);
@@ -94,37 +128,50 @@ async function open(): Promise<void> {
       return true;
     }
     const text = out.text;
+    const at = edits;
     say('Saving…', 'busy');
     saving = (async () => {
+      let r: Response;
       try {
-        const r = await fetch(api(), { method: 'POST', headers: headers('application/json'), body: JSON.stringify({ text, version }) });
-        const j = await r.json();
-        if (r.ok) {
-          version = j.version;
-          checks = j.checks;
-          lastText = text;
-          savedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-          if (!again) {
-            dirty = false;
-            say(`Saved at ${savedAt}`, 'ok');
-          }
-          panels.refresh();
-          return true;
-        }
-        if (r.status === 409) {
-          stopped = true;
-          view.setProps({ editable: () => false });
-          // the page has said nothing was saved here: its own Reload asks nothing more (the browser's own still asks)
-          say(j.says, 'problem', h('button', { type: 'button', class: 'ed-btn', onclick: () => { leaving = true; location.reload(); } }, 'Reload'));
-          return false;
-        }
-        say(j.says ?? `Not saved (${r.status}).`, 'problem');
-        return false;
+        r = await ask('', 'POST', 'application/json', JSON.stringify({ text, version }));
       } catch {
         say('Not saved: the desk is not answering. Your changes are still on this page, and are saved when it answers.', 'problem');
         timer = setTimeout(() => void save(), 5000);
         return false;
       }
+      const j = await replyOf(r);
+      if (!j) {
+        // an error page, not the desk's word on the save: not retried over a version that may be stale by now
+        say(`Not saved: the desk answered with an error (${r.status}). Your changes are still on this page; the desk's window may say why.`, 'problem');
+        return false;
+      }
+      if (r.ok) {
+        version = j.version;
+        checks = j.checks;
+        lastText = text;
+        savedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        if (!again && edits === at) {
+          dirty = false;
+          say(`Saved at ${savedAt}`, 'ok');
+        }
+        panels.refresh();
+        return true;
+      }
+      if (r.status === 409) {
+        stopped = true;
+        view.setProps({ editable: () => false });
+        // the page has said nothing was saved here: its own Reload asks nothing more (the browser's own still asks)
+        say(j.says, 'problem', h('button', { type: 'button', class: 'ed-btn', onclick: () => { leaving = true; location.reload(); } }, 'Reload'));
+        return false;
+      }
+      if (r.status === 403) {
+        // refused again with a fresh token: not this desk's page any more (or the desk is another one)
+        stopped = true;
+        say('Not saved: the desk running now does not take this page\'s changes. Copy any words you need, then open the article from the desk again.', 'problem');
+        return false;
+      }
+      say(j.says ?? `Not saved (${r.status}).`, 'problem');
+      return false;
     })();
     const ok = await saving;
     saving = null;
@@ -146,6 +193,7 @@ async function open(): Promise<void> {
   const ctx = {
     slug,
     published: got.published,
+    pagePlaced: got.pagePlaced === true,
     categories: got.categories ?? [],
     front: () => front,
     setFront(key: string, value: string) {
@@ -170,19 +218,26 @@ async function open(): Promise<void> {
     say,
     url: (file: string) => `/draft/${slug}/${file}`,
     async upload(file: Blob, lead: boolean) {
+      let r: Response;
       try {
-        const r = await fetch(api(`/picture${lead ? '?lead=1' : ''}`), { method: 'POST', headers: headers(file.type || 'application/octet-stream'), body: file });
-        const j = await r.json();
-        return r.ok ? j : (j.says ?? `The picture was not made (${r.status}).`);
+        r = await ask(`/picture${lead ? '?lead=1' : ''}`, 'POST', file.type || 'application/octet-stream', file);
       } catch {
         return 'The desk is not answering: the picture was not made.';
       }
+      const j = await replyOf(r);
+      return r.ok && j ? (j as { file: string; width: number; height: number }) : (j?.says ?? `The picture was not made (${r.status}).`);
     },
     async move(to: string) {
       if (dirty && !(await save())) return 'The draft is not saved, so its address was not changed.';
-      const r = await fetch(api('/address'), { method: 'POST', headers: headers('application/json'), body: JSON.stringify({ to }) });
-      const j = await r.json();
-      if (!r.ok) return j.says ?? `The address was not changed (${r.status}).`;
+      let r: Response;
+      try {
+        r = await ask('/address', 'POST', 'application/json', JSON.stringify({ to }));
+      } catch {
+        return 'The desk is not answering: the address was not changed.';
+      }
+      const j = await replyOf(r);
+      if (!r.ok || !j) return j?.says ?? `The address was not changed (${r.status}).`;
+      leaving = true; // saved above: the move itself asks nothing more
       location.href = `/edit/${j.slug}`;
       return null;
     },
@@ -201,6 +256,7 @@ async function open(): Promise<void> {
       keymap({ 'Mod-z': undo, 'Mod-y': redo, 'Shift-Mod-z': redo, 'Mod-b': toggleOf(BOLD), 'Mod-i': toggleOf(ITALIC), 'Mod-`': toggleOf(CODE), 'Shift-Enter': hardBreak, Enter: leaveList }),
       keymap(baseKeymap),
       closerPlugin(),
+      keepSources(() => say('The Sources section is changed in the Sources panel, on the right: it cannot be typed over or deleted here.', 'problem')),
       placeholders(),
     ],
   });
@@ -228,15 +284,23 @@ async function open(): Promise<void> {
       ctx.picture(indexAt(v.posAtCoords({ left: event.clientX, top: event.clientY })?.pos), files[0]);
       return true;
     },
-    handlePaste(v, event) {
+    handlePaste(v, event, slice) {
       const files = pictures(event.clipboardData);
-      if (!files.length) return false;
-      ctx.picture(indexAt(v.state.selection.from), files[0]);
+      if (files.length) {
+        ctx.picture(indexAt(v.state.selection.from), files[0]);
+        return true;
+      }
+      // in a table's cell or caption, what is pasted goes in as one line: blocks there would split the table
+      const line = oneLinePaste(slice, v.state.selection.$from);
+      if (line === slice) return false;
+      v.dispatch(v.state.tr.replaceSelection(line).scrollIntoView().setMeta('paste', true));
       return true;
     },
     dispatchTransaction(tr) {
+      const before = view.state.doc;
       view.updateState(view.state.apply(tr));
-      if (tr.docChanged) changed();
+      // a change a plugin refused leaves the document as it was: nothing to save, and its refusal stays on show
+      if (view.state.doc !== before) changed();
       undoBtn.disabled = !undoDepth(view.state);
       redoBtn.disabled = !redoDepth(view.state);
       sheet.update();
