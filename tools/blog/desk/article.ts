@@ -298,8 +298,9 @@ export function serializeArticle(a: Article): string {
 }
 
 /** The heading of the closing section, as stored: the last <h2> before the sources, the section the renderer
- *  sets apart as the closer card (withCloser). null when the article has no heading, and so no card. */
+ *  sets apart as the closer card (withCloser). The renderer reads the stored markup, so a heading kept locked
+ *  counts too. null when the article has no heading, and so no card. */
 export function closingHeading(a: Article): string | null {
-  const headings = a.blocks.filter((b) => b.kind === 'heading');
-  return headings.length ? serialize(headings[headings.length - 1].el!) : null;
+  const headings = a.blocks.filter((b) => b.kind === 'heading' || (b.kind === 'locked' && /^<h2[\s>][^\n]*<\/h2>$/.test(b.raw)));
+  return headings.length ? headings[headings.length - 1].raw : null;
 }

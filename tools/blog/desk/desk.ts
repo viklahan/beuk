@@ -31,8 +31,12 @@ const PICTURE_FILE = /^(?:thumb|pic-\d+)(?:-640)?\.jpg$/;
 
 export interface Desk {
   base: string;
+  /** The address the server is bound to, as the operating system reports it. */
+  address: string;
   close(): Promise<void>;
 }
+/** An article's page, as the site serves it, runs no script; the desk's own pages run none either. */
+const PAGE_POLICY = "frame-ancestors 'self'; script-src 'none'";
 
 /** A file inside dir, named by the address's remaining segments; null for anything that leaves it. */
 function fileIn(dir: string, rest: string): string | null {
@@ -57,7 +61,7 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
   const send = (res: http.ServerResponse, status: number, body: string | Buffer, type = 'text/html; charset=utf-8', more: Record<string, string> = {}) => {
     res.writeHead(status, {
       'content-type': type, 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN',
-      'content-security-policy': "frame-ancestors 'self'", ...more,
+      'content-security-policy': type.startsWith('text/html') ? PAGE_POLICY : "frame-ancestors 'self'", ...more,
     });
     res.end(body);
   };
@@ -93,13 +97,15 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
       if (!post) return send(res, 404, messageScreen('No such article', `There is no published article at /blog/${slug}.`));
       const done = importToDraft(root, slug, f.get('replace') === 'yes');
       if (done === 'exists') {
-        const saved = statSync(path.join(root, draftFolder(slug), 'post.html')).mtimeMs;
-        return send(res, 200, replaceScreen(post, saved, token));
+        const file = path.join(root, draftFolder(slug), 'post.html');
+        return send(res, 200, replaceScreen(post, existsSync(file) ? statSync(file).mtimeMs : null, token));
       }
       return send(res, 303, '', 'text/plain', { location: '/#drafts' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
 
+    // the site's home link (/?home) is not the desk: inside the preview it must not open the desk's own screen
+    if (p === '/' && url.search) return notHere(res);
     if (p === '/') return send(res, 200, articlesScreen(loadPublished(root).posts, listDrafts(root), token));
     if (p === '/import') return send(res, 200, importScreen(loadPublished(root).posts, token));
     if (p === '/desk/desk.css') return send(res, 200, readFileSync(path.join(HERE, 'desk.css')), TYPES['.css']);
@@ -166,10 +172,12 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
     server.once('error', reject);
     server.listen(o.port, '127.0.0.1', () => resolve());
   });
-  port = (server.address() as AddressInfo).port;
+  const bound = server.address() as AddressInfo;
+  port = bound.port;
   base = `http://127.0.0.1:${port}`;
   return {
     base,
+    address: bound.address,
     close: () => new Promise<void>((resolve) => {
       server.close(() => resolve());
       server.closeAllConnections(); // a kept-alive connection would hold close() open

@@ -79,10 +79,12 @@ ${posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}"><span class="tit
 </main>`);
 }
 
-export function replaceScreen(p: BlogPost, savedAt: number, token: string): string {
+/** savedAt is null when the draft's folder has lost its post.html: what is left in it is still replaced only when asked. */
+export function replaceScreen(p: BlogPost, savedAt: number | null, token: string): string {
+  const draft = savedAt === null ? 'a draft folder, without its post.html' : `a draft, last saved ${esc(saved(savedAt))}`;
   return page('Replace the draft? · Blog desk', `<main class="desk-main narrow">
 <h1>Replace the draft?</h1>
-<p>“${esc(p.title)}” already has a draft, last saved ${esc(saved(savedAt))}. Copying it again puts the published article in its place, and the changes made in the draft are lost.</p>
+<p>“${esc(p.title)}” already has ${draft}. Copying it again puts the published article in its place, and the changes made in the draft are lost.</p>
 <div class="desk-actions">${copyForm(token, p.slug, 'Replace the draft', true)}<a class="btn" href="/">Keep the draft</a></div>
 </main>`);
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -20,8 +20,10 @@ const BLOG = path.join(ROOT, 'content', 'blog', 'en');
 const published = () => readdirSync(BLOG).filter((f) => /^\d{4}-\d{2}-\d{2}-/.test(f)).sort();
 
 test('blog desk: every published post comes back byte for byte through the desk\'s blocks (spec 7)', () => {
+  // every post the blog serves, however many there are by now (a published article must not turn this red)
   const folders = published();
-  assert.equal(folders.length, 26);
+  assert.equal(folders.length, loadBlogContent('en').posts.length);
+  assert.ok(folders.length >= 26, 'the 26 of 2026-12-07, and any since');
   for (const folder of folders) {
     const text = readFileSync(path.join(BLOG, folder, 'post.html'), 'utf8');
     const article = parseArticle(text);
@@ -74,11 +76,27 @@ test('blog desk: the closing section is the one the renderer sets apart as the c
     const card = html.match(/<section class="closer">\n(<h2>.*?<\/h2>)/)![1];
     assert.equal(closingHeading(parseArticle(readFileSync(path.resolve(ROOT, p.file), 'utf8'))), card, p.slug);
   }
+  // the renderer takes the last <h2> as stored, so a locked one counts too
+  const lockedLast = parseArticle(['---', 'title: T', '---', '<h2>First</h2>', '<p>Words.</p>', '<h2>It&#39;s the last</h2>', '<p>More.</p>', ''].join('\n'));
+  assert.equal(lockedLast.blocks[2].kind, 'locked', '&#39; is written back as &#x27;, so the heading is kept locked');
+  assert.equal(closingHeading(lockedLast), '<h2>It&#39;s the last</h2>');
 });
 
 test('blog desk: its picture form is the content check\'s, and its loader orders the posts as the blog does', () => {
   assert.equal(PICTURE_FORM.source, INLINE_PICTURE.source);
   assert.deepEqual(loadPublished(BLOG).posts.map((p) => p.slug), loadBlogContent('en').posts.map((p) => p.slug));
+  // and refuses what the blog refuses: a post folder without its date stops the blog, so it stops the desk
+  const root = mkdtempSync(path.join(tmpdir(), 'blog-desk-'));
+  try {
+    cpSync(path.join(BLOG, '2026-12-06-the-most-overused-book-fonts'), path.join(root, '2026-12-06-the-most-overused-book-fonts'), { recursive: true });
+    mkdirSync(path.join(root, '2026-12-01-left-empty')); // no post.html: skipped, as the blog skips it
+    assert.deepEqual(loadPublished(root).posts.map((p) => p.slug), ['the-most-overused-book-fonts']);
+    mkdirSync(path.join(root, 'undated'));
+    cpSync(path.join(BLOG, '2026-12-06-the-most-overused-book-fonts', 'post.html'), path.join(root, 'undated', 'post.html'));
+    assert.throws(() => loadPublished(root), /a post's folder is named YYYY-MM-DD-slug/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('blog desk: drafts never reach git by accident (spec 4, D4)', () => {
@@ -96,20 +114,19 @@ const snapshot = (dir: string) => Object.fromEntries(readdirSync(dir).sort().map
 const form = (o: Record<string, string>) => ({ method: 'POST', redirect: 'manual' as const, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
 const tokenOf = (html: string) => html.match(/name="token" value="([0-9a-f]+)"/)![1];
 
-function getWithHost(base: string, p: string, host: string): Promise<number> {
-  const u = new URL(p, base);
+/** A request exactly as written: fetch() would tidy the path ("/site/../x" becomes "/x") and set its own Host. */
+function raw(base: string, o: { path: string; method?: string; host?: string; origin?: string; form?: Record<string, string> }):
+  Promise<{ status: number; headers: http.IncomingHttpHeaders }> {
+  const u = new URL(base);
+  const data = o.form ? new URLSearchParams(o.form).toString() : '';
+  const headers: Record<string, string | number> = { host: o.host ?? u.host };
+  if (o.origin) headers.origin = o.origin;
+  if (o.form) Object.assign(headers, { 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(data) });
   return new Promise((resolve, reject) => {
-    http.get({ hostname: u.hostname, port: u.port, path: u.pathname, headers: { host } }, (r) => { r.resume(); resolve(r.statusCode!); }).on('error', reject);
-  });
-}
-/** A form sent as a browser on http://<host> sends it: with that Host and that Origin. */
-function postAs(base: string, p: string, host: string, body: Record<string, string>): Promise<number> {
-  const u = new URL(p, base);
-  const data = new URLSearchParams(body).toString();
-  return new Promise((resolve, reject) => {
-    const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'POST', headers: {
-      host, origin: `http://${host}`, 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(data),
-    } }, (r) => { r.resume(); resolve(r.statusCode!); });
+    const req = http.request({ hostname: u.hostname, port: u.port, path: o.path, method: o.method ?? 'GET', headers }, (r) => {
+      r.resume();
+      resolve({ status: r.statusCode!, headers: r.headers });
+    });
     req.on('error', reject);
     req.end(data);
   });
@@ -119,7 +136,8 @@ test('blog desk: the articles screen, the preview, and a post copied into a draf
   const root = sampleRoot();
   const desk = await startDesk({ root, port: 0 });
   try {
-    assert.match(desk.base, /^http:\/\/127\.0\.0\.1:\d+$/, 'it answers on this machine only');
+    assert.equal(desk.address, '127.0.0.1', 'bound to this machine only');
+    assert.equal(desk.base, `http://127.0.0.1:${new URL(desk.base).port}`);
     const config = { appBaseUrl: desk.base } as Config;
 
     // the articles screen: published posts newest first, with title, category, date and read time
@@ -152,9 +170,21 @@ test('blog desk: the articles screen, the preview, and a post copied into a draf
     assert.match(await (await fetch(`${desk.base}/preview/post/the-most-overused-book-fonts?view=phone`)).text(), /<iframe [^>]*width="390"/);
 
     // what the desk does not serve
-    for (const bad of ['/site/../package.json', '/site/%2e%2e/%2e%2e/package.json', '/blog/the-most-overused-book-fonts/post.html', '/blog/no-such-post', '/draft/the-most-overused-book-fonts'])
+    for (const bad of ['/blog/the-most-overused-book-fonts/post.html', '/blog/no-such-post', '/draft/the-most-overused-book-fonts',
+      '/?home', '/assets/caife/boat.js'])
       assert.equal((await fetch(`${desk.base}${bad}`)).status, 404, bad);
-    assert.equal(await getWithHost(desk.base, '/', 'evil.example'), 403, 'another site\'s name for this address');
+    // sent as written, so the desk's own guard is what refuses them. ".." and "%2e%2e" never reach it: the address parser
+    // resolves them first (/site/../x is /x), so these are the tricks that survive it. Each aims at a file that exists, of
+    // a type the desk serves, so only the guard stands between the request and the file
+    for (const bad of ['/site/..%2fassets%2ficon-192.png', '/site/..%2f..%2fcontent%2faris%2fcards%2fcard-1.webp',
+      '/assets/..%2fsite%2fsite.css', '/site/..%5c..%5ccontent%5caris%5ccards%5ccard-1.webp', '/site/site.css%00.css', '/site/site.css%3a%3a%24DATA'])
+      assert.equal((await raw(desk.base, { path: bad })).status, 404, bad);
+    assert.equal((await raw(desk.base, { path: '/site/site.css' })).status, 200, 'the same guard lets the sheet through');
+    assert.equal((await raw(desk.base, { path: '/', host: 'evil.example' })).status, 403, 'another site\'s name for this address');
+    // the article's page runs no script: slice 2 puts pasted words in a draft, and a draft is never a page's script
+    for (const u of ['/blog/the-most-overused-book-fonts', '/preview/post/the-most-overused-book-fonts'])
+      assert.match((await fetch(`${desk.base}${u}`)).headers.get('content-security-policy') ?? '', /frame-ancestors 'self'/, u);
+    assert.match((await fetch(`${desk.base}/blog/the-most-overused-book-fonts`)).headers.get('content-security-policy')!, /script-src 'none'/);
 
     // copy a post into a draft: only with the desk's own token
     const live = path.join(root, '2026-12-06-the-most-overused-book-fonts');
@@ -202,8 +232,12 @@ test('blog desk: the articles screen, the preview, and a post copied into a draf
     // the desk opened as localhost takes its own forms too; a page on another origin cannot send them
     const port = new URL(desk.base).port;
     const token = tokenOf(importPage);
-    assert.equal(await postAs(desk.base, '/import', `localhost:${port}`, { slug: 'what-ai-means-for-independent-authors', token }), 303);
-    assert.equal(await postAs(desk.base, '/import', `evil.example:${port}`, { slug: 'what-ai-means-for-independent-authors', token }), 403);
+    const slug = 'what-ai-means-for-independent-authors';
+    // a page elsewhere in the browser posts to the desk's real address, with the right token even: its Origin gives it away
+    assert.equal((await raw(desk.base, { path: '/import', method: 'POST', origin: 'http://evil.example', form: { slug, token } })).status, 403);
+    assert.equal((await raw(desk.base, { path: '/import', method: 'POST', origin: 'null', form: { slug, token } })).status, 403, 'a sandboxed page');
+    assert.ok(!existsSync(path.join(root, `_draft-${slug}`)), 'and nothing was copied');
+    assert.equal((await raw(desk.base, { path: '/import', method: 'POST', host: `localhost:${port}`, origin: `http://localhost:${port}`, form: { slug, token } })).status, 303);
 
     // nothing is left behind but the drafts
     assert.deepEqual(readdirSync(root).sort(), ['2026-12-04-what-ai-means-for-independent-authors', '2026-12-05-10-typography-rules-worth-breaking',
@@ -229,6 +263,20 @@ test('blog desk: a draft that cannot be read says why, on its card and in its pr
     const page = await fetch(`${desk.base}/draft/broken-one`);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /This draft cannot be shown yet[\s\S]*front matter needs &quot;standfirst&quot;/);
+
+    // leftovers do not stop a copy: a draft folder that lost its post.html asks before it is replaced, and an empty
+    // folder dated before the post is not where the copy comes from
+    const token = tokenOf(await (await fetch(`${desk.base}/import`)).text());
+    const slug = 'what-ai-means-for-independent-authors';
+    mkdirSync(path.join(root, `_draft-${slug}`));
+    writeFileSync(path.join(root, `_draft-${slug}`, 'thumb.jpg'), 'a picture the writer may want back');
+    mkdirSync(path.join(root, `2026-11-01-${slug}`));
+    const asked = await fetch(`${desk.base}/import`, form({ slug, token }));
+    assert.equal(asked.status, 200);
+    assert.match(await asked.text(), /already has a draft/);
+    assert.equal(readFileSync(path.join(root, `_draft-${slug}`, 'thumb.jpg'), 'utf8'), 'a picture the writer may want back');
+    assert.equal((await fetch(`${desk.base}/import`, form({ slug, token, replace: 'yes' }))).status, 303);
+    assert.deepEqual(snapshot(path.join(root, `_draft-${slug}`)), snapshot(path.join(root, `2026-12-04-${slug}`)));
   } finally {
     await desk.close();
     rmSync(root, { recursive: true, force: true });

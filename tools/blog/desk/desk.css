@@ -41,6 +41,6 @@ body.desk{min-height:100vh}
 .desk-views a[aria-current]{background:var(--accent);color:var(--cta-ink)}
 .desk-unpublished{margin:0;padding:9px 20px;background:var(--amber);color:#2b2108;font-weight:600;font-size:14px;text-align:center}
 body.desk-preview{height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.desk-frame{flex:1;min-height:0;display:flex;justify-content:center;padding:20px;overflow-x:auto}
-.desk-frame iframe{flex:none;height:100%;border:1px solid var(--line);background:#fff;box-shadow:0 8px 30px rgba(34,51,58,.12)}
+.desk-frame{flex:1;min-height:0;display:flex;justify-content:safe center;padding:20px;overflow-x:auto} /* safe: a frame wider than the window scrolls, never loses its left edge */
+.desk-frame iframe{flex:none;box-sizing:content-box;height:100%;border:1px solid var(--line);background:#fff;box-shadow:0 8px 30px rgba(34,51,58,.12)}
 .desk-frame.phone iframe{max-height:844px;border-radius:22px}

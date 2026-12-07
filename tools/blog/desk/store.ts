@@ -7,7 +7,6 @@ import path from 'node:path';
 import { parsePost, type BlogContent, type BlogPost } from '../../../src/blog/content.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 
-const DATED = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The files a post folder holds (spec 1.1); a copy takes these and nothing else. */
 const POST_FILE = /^(?:post\.html|thumb(?:-640)?\.jpg|pic-\d+(?:-640)?\.jpg)$/;
@@ -19,13 +18,15 @@ function content(posts: BlogPost[]): BlogContent {
   return { posts, bySlug: new Map(posts.map((p) => [p.slug, p])), stamp: '' };
 }
 
-/** The published posts, as src/blog/content.ts loadBlogContent reads them, from any root. */
+/** The published posts, as src/blog/content.ts loadBlogContent reads them, from any root: the same folders
+ *  skipped, and the same refusals (parsePost throws on a post folder without its date, as the blog does). */
 export function loadPublished(root: string): BlogContent {
   const posts: BlogPost[] = [];
   for (const folder of readdirSync(root).sort()) {
     const dir = path.join(root, folder);
-    if (!DATED.test(folder) || !statSync(dir).isDirectory() || !existsSync(path.join(dir, 'post.html'))) continue;
+    if (folder.startsWith('.') || folder.startsWith('_') || !statSync(dir).isDirectory()) continue;
     const file = path.join(dir, 'post.html');
+    if (!existsSync(file)) continue;
     posts.push(parsePost(readFileSync(file, 'utf8'), file, folder, dir));
   }
   const c = content(posts);
@@ -77,12 +78,35 @@ export function withDraft(published: BlogContent, draft: BlogPost): BlogContent 
   return content([...published.posts.filter((p) => p.slug !== draft.slug), draft]);
 }
 
-/** Copy a published post into _draft-<slug>. The live folder is only read. An existing draft is replaced only
- *  when asked to ('exists' otherwise); the copy is made beside it first, so a failed copy leaves it as it was. */
+/** Windows refuses a rename for a moment while another program (a virus scan, the search indexer) holds a file
+ *  that was just written: try again, for about two seconds in all, before giving up. */
+const BUSY = new Set(['EPERM', 'EBUSY', 'EACCES']);
+function patiently(act: () => void): void {
+  for (let i = 0; ; i++) {
+    try {
+      return act();
+    } catch (e) {
+      if (i >= 8 || !BUSY.has((e as NodeJS.ErrnoException).code ?? '')) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (i + 1));
+    }
+  }
+}
+const removeQuietly = (dir: string) => {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  } catch {
+    // left as _draft-~…: ignored by git, skipped by the blog and the drafts list
+  }
+};
+
+/** Copy a published post into _draft-<slug>. The live folder is only read. A draft folder that is already there,
+ *  even one that lost its post.html, is replaced only when asked to ('exists' otherwise). The copy is made beside
+ *  it first and the old draft only steps aside, so whatever fails, a draft is never lost: at worst it is left in
+ *  the _draft-~old-… folder the error names. */
 export function importToDraft(root: string, slug: string, replace = false): 'made' | 'replaced' | 'exists' {
   if (!SLUG.test(slug)) throw new Error(`"${slug}" is not an address`);
-  const live = readdirSync(root).find((f) => DATED.exec(f)?.[2] === slug);
-  if (!live) throw new Error(`there is no published post at /blog/${slug}`);
+  const post = loadPublished(root).bySlug.get(slug); // the folder the blog serves, not another folder with its name
+  if (!post) throw new Error(`there is no published post at /blog/${slug}`);
   const draft = path.join(root, draftFolder(slug));
   const had = existsSync(draft);
   if (had && !replace) return 'exists';
@@ -93,24 +117,30 @@ export function importToDraft(root: string, slug: string, replace = false): 'mad
   const old = path.join(root, `_draft-~old-${tag}`);
   mkdirSync(tmp);
   try {
-    for (const f of readdirSync(path.join(root, live))) {
-      if (POST_FILE.test(f)) cpSync(path.join(root, live, f), path.join(tmp, f));
+    for (const f of readdirSync(post.dir)) {
+      if (POST_FILE.test(f)) cpSync(path.join(post.dir, f), path.join(tmp, f));
     }
     // a copy keeps the file's time on Windows; the draft was saved now, and its card says so
     const now = new Date();
     utimesSync(path.join(tmp, 'post.html'), now, now);
     // the old draft steps aside, and comes back if the new one cannot take its place
-    if (had) renameSync(draft, old);
+    if (had) patiently(() => renameSync(draft, old));
     try {
-      renameSync(tmp, draft);
+      patiently(() => renameSync(tmp, draft));
     } catch (e) {
-      if (had) renameSync(old, draft);
+      if (had) {
+        try {
+          patiently(() => renameSync(old, draft));
+        } catch {
+          throw new Error(`the draft could not be replaced (${(e as Error).message}); the old draft is kept in ${old}`);
+        }
+      }
       throw e;
     }
   } catch (e) {
-    rmSync(tmp, { recursive: true, force: true });
+    removeQuietly(tmp);
     throw e;
   }
-  if (had) rmSync(old, { recursive: true, force: true });
+  if (had) removeQuietly(old); // the copy is in place; a folder that will not go yet is only clutter
   return had ? 'replaced' : 'made';
 }
