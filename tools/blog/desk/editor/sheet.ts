@@ -33,6 +33,7 @@ export class Sheet {
   private bar = h('div', { class: 'ed-toolbar', role: 'toolbar', 'aria-label': 'The block' });
   private inserts = h('div', { class: 'ed-inserts' });
   private barKey = '';
+  private focused = false;
   private ctx!: Ctx;
   private leadStamp = String(Date.now());
 
@@ -49,10 +50,26 @@ export class Sheet {
     root.addEventListener('load', () => this.layout(), true);
     window.addEventListener('resize', () => this.layout());
     root.addEventListener('scroll', () => this.place());
+    // the toolbar is there while the writer is in the article (or in the toolbar itself), so it covers nothing otherwise
+    const inside = (el: EventTarget | null) => el instanceof globalThis.Node && (this.body.contains(el) || this.bar.contains(el));
+    root.addEventListener('focusin', () => this.showBar());
+    root.addEventListener('focusout', (e) => {
+      if (!inside(e.relatedTarget) && !document.querySelector('.ed-pop')) {
+        this.focused = false;
+        this.bar.hidden = true;
+      }
+    });
   }
 
   attach(ctx: Ctx): void {
     this.ctx = ctx;
+  }
+
+  private showBar(): void {
+    if (!this.body.contains(document.activeElement) && !this.bar.contains(document.activeElement)) return;
+    this.focused = true;
+    this.barKey = '';
+    this.drawBar();
   }
 
   /** The head and the lead picture, from the front matter (not under the writer's cursor). */
@@ -96,7 +113,7 @@ export class Sheet {
       [BOLD, ITALIC, CODE, SUP].map((m) => active(s, m)), !!linkRange(s), s.selection.empty]);
     if (key === this.barKey) return this.place();
     this.barKey = key;
-    if (!b) {
+    if (!b || !this.focused) {
       this.bar.hidden = true;
       return;
     }

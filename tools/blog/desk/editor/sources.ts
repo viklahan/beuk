@@ -137,7 +137,9 @@ export function removeSource(state: EditorState, n: number): Transaction | strin
   return renumberSources(state, parts.items.map((_, i) => i + 1).filter((k) => k !== n));
 }
 
-/** "Cite a source": a note mark at the cursor, in the form the importer writes, <sup><a href="#sN">N</a></sup>. */
+/** "Cite a source": a note mark at the cursor, <sup><a href="#sN">N</a></sup>, the first of the three stored forms
+ *  (tools/blogeditor.spec, INLINE). The importer keeps each page's own form, so an article may already hold another;
+ *  the blog strips all three (withoutNoteMarks), so readers see the same either way. */
 export function citeSource(state: EditorState, n: number): Transaction | string {
   const count = readSources(state.doc).length;
   if (n < 1 || n > count) return count ? `There is no source ${n}: the article has ${count}.` : NO_SECTION;

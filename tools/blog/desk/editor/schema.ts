@@ -57,7 +57,11 @@ export const schema = new Schema({
         { tag: 'ol', getAttrs: (d: Pasted) => ({ ordered: true, check: d.classList.contains('check') }) },
       ],
     },
-    list_item: { ...inlineText, defining: true, toDOM: () => ['li', 0] as DOMOutputSpec, parseDOM: [{ tag: 'li' }] },
+    list_item: {
+      ...inlineText, defining: true, toDOM: () => ['li', 0] as DOMOutputSpec,
+      // Google Docs puts each pasted list line in a <p>: passed over, its words kept in the line
+      parseDOM: [{ tag: 'li' }, { tag: 'p', context: 'list_item/', skip: true, priority: 70 }],
+    },
 
     // BOXES AND DATA
     example: { group: 'block', content: '(paragraph | list)+', defining: true, toDOM: () => ['div', { class: 'example' }, 0] as DOMOutputSpec },
@@ -107,9 +111,15 @@ export const schema = new Schema({
       // pasted links: the kinds the posts hold (https://, http://, the site's own /paths); any other keeps its words only
       parseDOM: [{ tag: 'a[href]', getAttrs: (d: Pasted) => (/^(?:https?:\/\/|\/(?!\/))/.test(d.getAttribute('href') ?? '') ? { href: d.getAttribute('href') } : false) }],
     },
-    strong: { toDOM: () => ['strong', 0], parseDOM: [{ tag: 'strong' }] },
-    b: { toDOM: () => ['b', 0], parseDOM: [{ tag: 'b' }] },
-    em: { toDOM: () => ['em', 0], parseDOM: [{ tag: 'em' }] },
+    // A pasted document's bold and italic set by a style (Google Docs) come in as the toolbar writes them. Only an
+    // element's own style attribute is read (never the computed look), and the stored posts carry none.
+    strong: {
+      toDOM: () => ['strong', 0],
+      parseDOM: [{ tag: 'strong' }, { style: 'font-weight', getAttrs: (v: string) => (/^(?:bold(?:er)?|[5-9]\d\d)$/.test(v.trim()) ? null : false) }],
+    },
+    // Google Docs wraps all it copies in <b style="font-weight:normal">: that b is no bold
+    b: { toDOM: () => ['b', 0], parseDOM: [{ tag: 'b', getAttrs: (d: Pasted) => (/font-weight\s*:\s*(?:normal|[1-4]00)\b/.test(d.getAttribute('style') ?? '') ? false : null) }] },
+    em: { toDOM: () => ['em', 0], parseDOM: [{ tag: 'em' }, { style: 'font-style=italic' }] },
     i: { toDOM: () => ['i', 0], parseDOM: [{ tag: 'i' }] },
     code: { toDOM: () => ['code', 0], parseDOM: [{ tag: 'code' }] },
     small: { toDOM: () => ['small', 0], parseDOM: [{ tag: 'small' }] },

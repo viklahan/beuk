@@ -46,14 +46,17 @@ function sourceProblems(sources: string): string[] {
         out.push(`${id} prints an address as a link's words (${w}): a link that names its site names the site, nothing more`);
       }
     }
-    if (/<a href="(https?:\/\/[^"]+)">/.test(m[1])) {
+    const linked = m[1].match(/<a href="(https?:\/\/[^"]+)">/);
+    if (linked) {
+      // tests/blog.test.ts asks for a site's name at the end; the example given is the link's own
+      const as = `“· ${host(linked[1]) || 'example.com'}”`;
       if (!m[2]) {
-        out.push(`${id} has a linked title and no publisher line: the publisher line ends in the link's site, as “· example.com”`);
+        out.push(`${id} has a linked title and no publisher line: the publisher line ends in a site's name, as ${as}`);
         continue;
       }
       const pub = plain(m[2]);
       const site = pub.split(/ · | \/ /).pop()!;
-      if (!HOST.test(site)) out.push(`${id}'s publisher line does not end in the link's site (“· example.com”)`);
+      if (!HOST.test(site)) out.push(`${id}'s publisher line does not end in a site's name, as ${as}`);
       else if (pub.endsWith(`${site} · ${site}`)) out.push(`${id}'s publisher line names its site twice`);
     }
   }

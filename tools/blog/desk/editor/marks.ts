@@ -54,6 +54,16 @@ export function linkRange(state: EditorState): { from: number; to: number; href:
   return { from: kids[a].start, to: kids[b].start + kids[b].node.nodeSize, href: mark.attrs.href as string };
 }
 
+/** The selection without the spaces at its ends (a double-click in Chrome on Windows takes the space after the
+ *  word; no published link starts or ends with one), or null when it holds nothing else. */
+function wordsOnly(state: EditorState, from: number, to: number): { from: number; to: number } | null {
+  // one document position at a time: a block's edge reads as '' and stops the walk, so positions never drift
+  const space = (at: number) => /^\s$/.test(state.doc.textBetween(at, at + 1));
+  while (from < to && space(from)) from += 1;
+  while (to > from && space(to - 1)) to -= 1;
+  return from < to ? { from, to } : null;
+}
+
 /** The link set on the selected words, or on the whole link the cursor is at; '' takes it away. */
 export function setLink(state: EditorState, href: string): Transaction | string {
   const want = href.trim();
@@ -61,7 +71,7 @@ export function setLink(state: EditorState, href: string): Transaction | string 
     return 'A link starts with https:// (or http://), or is a page of beuk.studio starting with /.';
   }
   const sel = state.selection;
-  const range = sel.empty ? linkRange(state) : { from: sel.from, to: sel.to };
+  const range = sel.empty ? linkRange(state) : wordsOnly(state, sel.from, sel.to);
   if (!range) return want ? 'Select the words to link first.' : 'There is no link here.';
   const tr = state.tr.removeMark(range.from, range.to, M.link);
   if (want) tr.addMark(range.from, range.to, M.link.create({ href: want }));

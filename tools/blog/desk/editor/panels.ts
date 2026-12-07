@@ -123,7 +123,7 @@ export class Panels {
         s.start >= 0 ? h('span', { class: 'ed-sec-tools' },
           tool('↑', { title: 'Move the section up', 'aria-label': `Move “${s.title}” up`, disabled: s === headed[0] }, () => run(moveSection(this.state, s.start, -1))),
           tool('↓', { title: 'Move the section down', 'aria-label': `Move “${s.title}” down`, disabled: s === headed[headed.length - 1] }, () => run(moveSection(this.state, s.start, 1))),
-          s.closing ? null : tool('Make it the closing section', { class: 'ed-btn link' }, () => run(moveSection(this.state, s.start, 'closing')))) : null))),
+          s.closing ? null : tool('Make this the closing section', { class: 'ed-btn link' }, () => run(moveSection(this.state, s.start, 'closing')))) : null))),
       tool('Add a section', { class: 'ed-btn wide' }, () => run(addSection(this.state))),
       h('p', { class: 'ed-hint' }, 'The last section is the closing card. A new section goes in before it.'),
     ];
@@ -274,7 +274,7 @@ export class Panels {
       const problem = await this.ctx.move(input.value.trim());
       if (problem) this.ctx.say(problem, 'problem');
     });
-    return h('div', {}, field('Address', input, 'beuk.studio/blog/…, in lower-case words joined by hyphens.'), move);
+    return h('div', { class: 'ed-address' }, field('Address', input, 'beuk.studio/blog/…, in lower-case words joined by hyphens.'), move);
   }
 
   // ---------------------------------------------------------------- the sources

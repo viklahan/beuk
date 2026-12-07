@@ -163,6 +163,9 @@ test('the article rules: each one names what is wrong, in words', () => {
     one('e', text.replace(/<ul class="check">\n<li>/, '<ul class="check"><li>'), /lines/);
     one('f', text.replace('</p>\n', '<sup><a href="#s99">99</a></sup></p>\n'), /#s99/);
     one('g', text.replace(/<br \/><span class="src-pub">[^\n]*?<\/span>(?=<br \/><span class="src-note">|<\/li>)/, ''), /publisher line/);
+    // a publisher line with no site's name at its end: the example given is the link's own site, not a made-up one
+    one('g', text.replace('The Web Almanac by HTTP Archive · almanac.httparchive.org', 'The Web Almanac by HTTP Archive'),
+      /^g: s1's publisher line does not end in a site's name, as “· almanac\.httparchive\.org”\.$/);
     one('h', text.replace('<p>', '<p style="color:red">'), /style/);
     rmSync(path.join(dir, 'pic-1-640.jpg'));
     one('i', text, /pic-1-640\.jpg/);
@@ -525,4 +528,35 @@ test('bold and italic: on writes strong and em, off takes away either stored for
   assert.equal(body(ln), '<p>see the guide here</p>\n');
   assert.match(setLink(ln.state, 'javascript:alert(1)') as string, /https:\/\//);
   assert.match(setLink(ln.state, 'https://example.org') as string, /Select the words/);
+
+  // a double-click in Chrome on Windows selects the word and the space after it; no published link (0 of 576,
+  // 2026-12-07) starts or ends with a space, so the link takes the words only
+  const sp = doc('see the guide here');
+  select(sp, 8, 15);
+  sp.run(setLink(sp.state, 'https://example.org/guide'));
+  assert.equal(body(sp), '<p>see the <a href="https://example.org/guide">guide</a> here</p>\n');
+  select(sp, 4, 5);
+  assert.match(setLink(sp.state, 'https://example.org') as string, /Select the words/, 'a selection of spaces only links nothing');
+});
+
+test('blog desk editor: the paste rules read what a document copied from Google Docs holds', () => {
+  // the browser's own paste is in blog-desk-browser (it needs playwright-core); these are the rules it runs on
+  type Rule = { tag?: string; style?: string; context?: string; skip?: boolean; getAttrs?: (x: unknown) => unknown };
+  const rules = (spec: { parseDOM?: readonly unknown[] }) => (spec.parseDOM ?? []) as Rule[];
+  const styled = (style: string) => ({ getAttribute: (n: string) => (n === 'style' ? style : null), classList: { contains: () => false } });
+  const takes = (r: Rule | undefined, x: unknown) => !!r && (!r.getAttrs || r.getAttrs(x) !== false);
+
+  // Docs wraps all it copies in <b style="font-weight:normal">: that b is no bold; an article's own <b> is
+  const b = rules(schema.marks.b.spec).find((r) => r.tag === 'b');
+  assert.equal(takes(b, styled('font-weight:normal;')), false);
+  assert.equal(takes(b, styled('font-weight: 400')), false);
+  assert.equal(takes(b, styled('')), true);
+  // Docs marks bold and italic with a style: they come in as the toolbar writes them, strong and em
+  const weight = rules(schema.marks.strong.spec).find((r) => r.style === 'font-weight');
+  for (const [value, bold] of [['700', true], ['bold', true], ['600', true], ['400', false], ['normal', false]] as const) {
+    assert.equal(takes(weight, value), bold, `font-weight:${value}`);
+  }
+  assert.ok(rules(schema.marks.em.spec).some((r) => r.style === 'font-style=italic'));
+  // Docs puts each list line in a <p>: inside a list item the <p> is passed over and its words kept
+  assert.ok(rules(schema.nodes.list_item.spec).some((r) => r.tag === 'p' && r.context === 'list_item/' && r.skip === true));
 });

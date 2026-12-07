@@ -67,6 +67,7 @@ async function open(): Promise<void> {
   let again = false;
   let dirty = false;
   let stopped = false;
+  let leaving = false;
   let savedAt = '';
   const changed = () => {
     if (stopped) return;
@@ -113,7 +114,8 @@ async function open(): Promise<void> {
         if (r.status === 409) {
           stopped = true;
           view.setProps({ editable: () => false });
-          say(j.says, 'problem', h('button', { type: 'button', class: 'ed-btn', onclick: () => location.reload() }, 'Reload'));
+          // the page has said nothing was saved here: its own Reload asks nothing more (the browser's own still asks)
+          say(j.says, 'problem', h('button', { type: 'button', class: 'ed-btn', onclick: () => { leaving = true; location.reload(); } }, 'Reload'));
           return false;
         }
         say(j.says ?? `Not saved (${r.status}).`, 'problem');
@@ -133,7 +135,7 @@ async function open(): Promise<void> {
     return ok;
   }
   window.addEventListener('beforeunload', (e) => {
-    if (dirty || saving) e.preventDefault();
+    if (!leaving && (dirty || saving)) e.preventDefault();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && dirty) void save();
@@ -263,7 +265,6 @@ async function open(): Promise<void> {
   sheet.update();
   panels.refresh();
   say(got.published ? 'A copy of the published article. Changes save to the draft only.' : 'Changes save as you write.', 'ok');
-  view.focus();
 }
 
 void open();
