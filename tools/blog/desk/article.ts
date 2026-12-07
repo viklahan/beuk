@@ -177,11 +177,11 @@ function quote(el: El): boolean {
   if (el.tag !== 'blockquote' || el.attrs.length) return false;
   const kids = elements(el);
   if (kids.some((k) => k.tag === 'p')) return onlyElements(el) && kids.every((k) => k.tag === 'p' && k.attrs.length === 0 && inline(k.children));
-  // words and inline marks, then at most one cite, last
+  // words and inline marks, then at most one cite, last; empty while it is being written, as every block may be
   const last = el.children[el.children.length - 1];
   const cite = typeof last !== 'string' && last?.tag === 'cite' ? last : null;
   const body = cite ? el.children.slice(0, -1) : el.children;
-  return body.length > 0 && inline(body) && (!cite || (cite.attrs.length === 0 && inline(cite.children)));
+  return inline(body) && (!cite || (cite.attrs.length === 0 && inline(cite.children)));
 }
 function example(el: El): boolean {
   return el.tag === 'div' && cls(el) === 'example' && onlyElements(el) && elements(el).length > 0

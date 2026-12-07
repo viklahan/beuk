@@ -13,9 +13,9 @@ import { EditorState, NodeSelection, Selection, TextSelection, type Transaction 
 import { type Article, type Block, type El, type FrontLine, type Node, parseArticle, serialize } from '../article.js';
 import { schema } from './schema.js';
 
-const els = (el: El) => el.children.filter((c): c is El => typeof c !== 'string');
-const attr = (el: El, k: string) => el.attrs.find(([n]) => n === k)?.[1];
-const make = (tag: string, attrs: [string, string][] = [], children: Node[] = []): El => ({ tag, attrs, children });
+export const els = (el: El) => el.children.filter((c): c is El => typeof c !== 'string');
+export const attr = (el: El, k: string) => el.attrs.find(([n]) => n === k)?.[1];
+export const make = (tag: string, attrs: [string, string][] = [], children: Node[] = []): El => ({ tag, attrs, children });
 
 // ---------------------------------------------------------------- note marks
 

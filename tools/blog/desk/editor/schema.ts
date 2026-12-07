@@ -4,6 +4,8 @@
 import { Schema, type DOMOutputSpec, type Node as PMNode } from 'prosemirror-model';
 
 const inlineText = { content: 'inline*' };
+/** The little of a DOM element the paste rules read: the schema also runs under Node, which has no DOM. */
+type Pasted = { getAttribute(name: string): string | null; classList: { contains(name: string): boolean } };
 
 export const schema = new Schema({
   nodes: {
@@ -38,7 +40,8 @@ export const schema = new Schema({
     excerpt: { group: 'block', content: 'plain_p+', defining: true, toDOM: () => ['blockquote', { class: 'excerpt' }, 0] as DOMOutputSpec },
     quote_words: { ...inlineText, toDOM: () => ['span', { class: 'desk-quote-words' }, 0] as DOMOutputSpec },
     quote_cite: { ...inlineText, toDOM: () => ['cite', 0] as DOMOutputSpec },
-    plain_p: { ...inlineText, toDOM: () => ['p', 0] as DOMOutputSpec, parseDOM: [{ tag: 'p' }] },
+    // a pasted <p> inside a quote is the quote's paragraph; anywhere else it is an article paragraph (above)
+    plain_p: { ...inlineText, toDOM: () => ['p', 0] as DOMOutputSpec, parseDOM: [{ tag: 'p', priority: 60, context: 'pull/|quote_paras/|excerpt/' }] },
 
     // LISTS: bullets, numbers, checks, numbered checks (one li a line, no nesting)
     list: {
@@ -50,8 +53,8 @@ export const schema = new Schema({
         return [n.attrs.ordered ? 'ol' : 'ul', a, 0] as DOMOutputSpec;
       },
       parseDOM: [
-        { tag: 'ul', getAttrs: (d: HTMLElement) => ({ ordered: false, check: d.classList.contains('check') }) },
-        { tag: 'ol', getAttrs: (d: HTMLElement) => ({ ordered: true, check: d.classList.contains('check') }) },
+        { tag: 'ul', getAttrs: (d: Pasted) => ({ ordered: false, check: d.classList.contains('check') }) },
+        { tag: 'ol', getAttrs: (d: Pasted) => ({ ordered: true, check: d.classList.contains('check') }) },
       ],
     },
     list_item: { ...inlineText, defining: true, toDOM: () => ['li', 0] as DOMOutputSpec, parseDOM: [{ tag: 'li' }] },
@@ -101,7 +104,8 @@ export const schema = new Schema({
     link: {
       attrs: { href: {} }, inclusive: false,
       toDOM: (m) => ['a', { href: m.attrs.href }, 0],
-      parseDOM: [{ tag: 'a[href]', getAttrs: (d: HTMLElement) => ({ href: d.getAttribute('href') }) }],
+      // pasted links: the kinds the posts hold (https://, http://, the site's own /paths); any other keeps its words only
+      parseDOM: [{ tag: 'a[href]', getAttrs: (d: Pasted) => (/^(?:https?:\/\/|\/(?!\/))/.test(d.getAttribute('href') ?? '') ? { href: d.getAttribute('href') } : false) }],
     },
     strong: { toDOM: () => ['strong', 0], parseDOM: [{ tag: 'strong' }] },
     b: { toDOM: () => ['b', 0], parseDOM: [{ tag: 'b' }] },

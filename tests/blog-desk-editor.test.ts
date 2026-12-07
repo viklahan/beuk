@@ -8,7 +8,17 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { blogDir, loadBlogContent } from '../src/blog/content.js';
 import { parseArticle } from '../tools/blog/desk/article.js';
-import { articleToDoc, blockToNode, docToText, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
+import type { Node as PMNode } from 'prosemirror-model';
+import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
+import {
+  addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, PALETTE,
+  placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
+} from '../tools/blog/desk/editor/blocks.js';
+import { articleToDoc, blockToNode, docToText, flatten, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
+import { FRONT_ORDER, getFront, setFront } from '../tools/blog/desk/editor/front.js';
+import { active, BOLD, ITALIC, linkRange, setLink, toggleOf } from '../tools/blog/desk/editor/marks.js';
+import { schema } from '../tools/blog/desk/editor/schema.js';
+import { addSource, addSourcesSection, citations, citeSource, moveSource, readSources, removeSource, setSource } from '../tools/blog/desk/editor/sources.js';
 import { serialize } from '../tools/blog/desk/article.js';
 import { checkArticle } from '../tools/blog/desk/rules.js';
 
@@ -68,7 +78,7 @@ test('an edit changes the one block it touches, and the save re-checks the rest'
   const saved = docToText(tr.doc, a.front, loaded);
   assert.deepEqual(saved.problems, [], folder);
   const before = text.split('\n');
-  const after = saved.text.split('\n');
+  const after = saved.text!.split('\n');
   assert.equal(after.length, before.length);
   const changed = after.map((l, i) => (l === before[i] ? -1 : i)).filter((i) => i >= 0);
   assert.equal(changed.length, 1, `${folder}: one line changes`);
@@ -169,4 +179,350 @@ test('the article rules: each one names what is wrong, in words', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---------------------------------------------------------------- what the editor does to blocks
+
+/** An article's state as the editor holds it, the closing section kept apart after every change. */
+function editing(text: string) {
+  const a = parseArticle(text);
+  const loaded = articleToDoc(a);
+  let state = EditorState.create({ doc: loaded.doc, plugins: [closerPlugin()] });
+  const run = (tr: Transaction | null | string) => {
+    assert.ok(tr && typeof tr !== 'string', `refused: ${tr}`);
+    state = state.applyTransaction(tr as Transaction).state;
+    return state;
+  };
+  const at = (pred: (n: PMNode) => boolean) => {
+    const b = placed(state.doc).find((x) => pred(x.node))!;
+    state = state.apply(state.tr.setSelection(selectionAt(state.doc, b.pos)));
+    return b;
+  };
+  const save = () => docToText(state.doc, a.front, loaded);
+  return { get state() { return state; }, run, at, save, loaded };
+}
+const fonts = () => readFileSync(path.join(ROOT, '2026-12-06-the-most-overused-book-fonts', 'post.html'), 'utf8');
+
+test('the palette: the 18 blocks in their six groups, each one a block the blog reads', () => {
+  assert.deepEqual([...new Set(PALETTE.map((e) => e.group))], ['Text', 'Quotes', 'Lists', 'Boxes and data', 'Pictures and breaks', 'Ending']);
+  assert.deepEqual(PALETTE.map((e) => e.name), ['Paragraph', 'Lede', 'Heading', 'Sub-heading', 'Label', 'Pull quote', 'Quote', 'Excerpt',
+    'Bullet list', 'Numbered list', 'Check list', 'Numbered checks', 'Example box', 'Table', 'Picture', 'Section break', 'Closing card', 'Sources']);
+  const kinds: Record<string, string> = {
+    Paragraph: 'paragraph', Lede: 'lede', Heading: 'heading', 'Sub-heading': 'subheading', Label: 'label', 'Pull quote': 'pull', Quote: 'quote',
+    Excerpt: 'excerpt', 'Bullet list': 'bullets', 'Numbered list': 'numbered', 'Check list': 'checks', 'Numbered checks': 'numbered-checks',
+    'Example box': 'example', Table: 'table', 'Section break': 'break',
+  };
+  for (const e of PALETTE.filter((x) => x.make)) {
+    const written = serialize(nodeToEl(e.make!())!);
+    const [b] = parseArticle(`---\ntitle: T\n---\n${written}\n`).blocks;
+    assert.equal(b.kind, kinds[e.name], `${e.name}: ${written}`);
+    assert.equal(b.raw, written);
+  }
+  const ed = editing(fonts());
+  const closing = closingIndex(flatten(ed.state.doc));
+  const why = (name: string, i: number) => whyNot(PALETTE.find((e) => e.name === name)!, ed.state, i);
+  assert.equal(why('Lede', 0), null);
+  assert.match(why('Lede', 3)!, /opens the article/);
+  assert.match(why('Pull quote', 3)!, /one pull quote/);
+  assert.match(why('Picture', closing + 1)!, /closing section/);
+  assert.equal(why('Picture', closing), null, 'right before the closing heading is the section before it');
+  assert.match(why('Closing card', 3)!, /Make this the closing section/);
+  assert.match(why('Sources', 3)!, /Sources panel/);
+});
+
+test('inserting, moving and deleting a block: the closing section follows, and every other block keeps its bytes', () => {
+  const ed = editing(fonts());
+  const before = fonts().split('\n');
+  // move the first paragraph down past its neighbour, and back: the file is as it was
+  ed.at((n) => n.type.name === 'paragraph' && !n.attrs.cls);
+  const i = current(ed.state)!.index;
+  const was = flatten(ed.state.doc);
+  ed.run(moveBlock(ed.state, 1));
+  assert.equal(current(ed.state)!.index, i + 1);
+  const now = flatten(ed.state.doc);
+  assert.equal(now[i + 1], was[i], 'the block went down one place');
+  assert.equal(now[i], was[i + 1], 'and its neighbour came up');
+  const moved = ed.save();
+  assert.deepEqual(moved.problems, [], 'a moved block is still known as untouched, with its bytes');
+  assert.notEqual(moved.text, fonts());
+  assert.equal(moved.text!.split('\n').length, before.length);
+  ed.run(moveBlock(ed.state, -1));
+  assert.equal(ed.save().text, fonts());
+
+  // a heading put after the closing heading makes a new closing section; deleting it gives the old one back
+  const closing = closingIndex(flatten(ed.state.doc));
+  ed.run(insertBlock(ed.state, closing + 2, PALETTE.find((e) => e.name === 'Heading')!.make!()));
+  ed.run(ed.state.tr.insertText('A new end'));
+  const wrapped: string[] = [];
+  ed.state.doc.forEach((n) => wrapped.push(n.type.name));
+  assert.equal(wrapped.filter((t) => t === 'closer').length, 1);
+  let card: PMNode | null = null;
+  ed.state.doc.forEach((n) => { if (n.type.name === 'closer') card = n; });
+  assert.equal(card!.firstChild!.textContent, 'A new end', 'the new heading opens the closing card');
+  assert.equal(current(ed.state)!.node.textContent, 'A new end', 'the cursor stays in the heading it typed into');
+  ed.run(deleteBlock(ed.state));
+  assert.equal(ed.save().text, fonts());
+  // the sources are never moved or deleted as a block
+  ed.at((n) => n.type.name === 'sources');
+  assert.equal(deleteBlock(ed.state), null);
+  assert.equal(moveBlock(ed.state, -1), null);
+});
+
+test('sections: moved, added, and made the closing one', () => {
+  const ed = editing(fonts());
+  const s0 = sections(ed.state.doc);
+  assert.equal(s0[0].title, 'Opening');
+  assert.equal(s0.filter((s) => s.closing).length, 1);
+  const titles = (x: Section[]) => x.filter((s) => s.start >= 0).map((s) => s.title);
+  const [first, second] = titles(s0);
+  ed.run(moveSection(ed.state, s0[1].start, 1));
+  assert.deepEqual(titles(sections(ed.state.doc)).slice(0, 2), [second, first]);
+  ed.run(moveSection(ed.state, sections(ed.state.doc)[2].start, -1));
+  assert.equal(ed.save().text, fonts(), 'moved back, the file is as it was');
+  // made the closing section: it goes to the end, before the sources, and becomes the card
+  ed.run(moveSection(ed.state, sections(ed.state.doc)[1].start, 'closing'));
+  const s1 = sections(ed.state.doc);
+  assert.equal(s1[s1.length - 1].title, first);
+  assert.ok(s1[s1.length - 1].closing);
+  let card = '';
+  ed.state.doc.forEach((n) => { if (n.type.name === 'closer') card = n.firstChild!.textContent; });
+  assert.equal(card, first);
+  assert.equal(ed.state.doc.lastChild!.type.name, 'sources');
+  // a new section goes in before the closing one
+  ed.run(addSection(ed.state));
+  const s2 = sections(ed.state.doc);
+  assert.equal(s2[s2.length - 2].title, '');
+  assert.equal(s2[s2.length - 1].title, first);
+});
+
+test('a block\'s kind, lists, cites, tables and example boxes, each written as a block the blog reads', () => {
+  const ed = editing(fonts());
+  const readable = () => {
+    const out = ed.save();
+    assert.deepEqual(out.problems, []);
+    const locked = parseArticle(out.text!).blocks.filter((b) => b.kind === 'locked');
+    assert.deepEqual(locked.map((b) => b.raw), []);
+    return out.text!;
+  };
+  // a lede opens the article: this one opens with a plain paragraph, which may become one; nothing further down may
+  ed.at((n) => n.type.name === 'paragraph');
+  assert.equal(current(ed.state)!.index, 0);
+  assert.ok(kindsHere(ed.state).includes('lede'));
+  const later = placed(ed.state.doc).find((b) => b.index > 2 && b.node.type.name === 'paragraph' && !b.node.attrs.cls)!;
+  ed.run(ed.state.tr.setSelection(selectionAt(ed.state.doc, later.pos)));
+  assert.ok(!kindsHere(ed.state).includes('lede'));
+  assert.equal(setTextKind(ed.state, 'lede'), null);
+  ed.run(setTextKind(ed.state, 'subheading'));
+  assert.match(readable(), /\n<h3>/);
+  ed.run(setTextKind(ed.state, 'paragraph'));
+  assert.equal(readable(), fonts());
+
+  // a list: its kind and its start
+  ed.at((n) => n.type.name === 'list');
+  ed.run(setList(ed.state, 'numbered', 5));
+  assert.match(readable(), /\n<ol start="5">\n<li>/);
+  ed.run(setList(ed.state, 'numbered-checks', null));
+  assert.match(readable(), /\n<ol class="check">\n<li>/);
+  // Enter in an empty last item leaves the list
+  const list = around(ed.state, schema.nodes.list)!;
+  const items = list.node.childCount;
+  assert.equal(leaveList(ed.state), false, 'a list item with words in it is not left');
+  const end = list.pos + list.node.nodeSize - 1;
+  const add = ed.state.tr.insert(end, schema.nodes.list_item.create());
+  ed.run(add.setSelection(TextSelection.create(add.doc, end + 1)));
+  let left: Transaction | null = null;
+  assert.ok(leaveList(ed.state, (tr) => { left = tr; }));
+  ed.run(left);
+  assert.equal(ed.state.selection.$head.parent.type.name, 'paragraph');
+  assert.equal(around(ed.state, schema.nodes.list), null, 'the cursor is out of the list');
+  assert.equal(ed.state.doc.nodeAt(list.pos)!.childCount, items, 'the empty item went, the others stayed');
+  assert.match(readable(), /<\/li>\n<\/ol>\n<p><\/p>\n/);
+
+  // the pull quote's cite, off and on
+  ed.at((n) => n.type.name === 'pull');
+  const pullCited = (t: string) => /<aside class="pull">\n<p>[^\n]*<\/p>\n<cite>/.test(t);
+  const had = pullCited(readable());
+  ed.run(toggleCite(ed.state));
+  assert.equal(pullCited(readable()), !had);
+
+  // a table: a row, a column, a group row, a caption, then each taken away
+  assert.equal(tableAct(ed.state, 'row'), null, 'outside a table there is nothing to change');
+  ed.run(insertBlock(ed.state, 3, PALETTE.find((e) => e.name === 'Table')!.make!()));
+  /** The cursor into the first cell of the table's head or body. */
+  const inCell = (part: 'head' | 'body') => {
+    const t = placed(ed.state.doc).find((b) => b.node.type === schema.nodes.table)!;
+    const type = part === 'head' ? schema.nodes.table_head : schema.nodes.table_body;
+    let at = -1;
+    t.node.descendants((n, p, parent) => {
+      if (at < 0 && n.type === schema.nodes.table_cell && parent) {
+        const $p = ed.state.doc.resolve(t.pos + 1 + p);
+        if ($p.node($p.depth - 1).type === type) at = t.pos + 1 + p;
+      }
+      return at < 0;
+    });
+    ed.run(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, at + 1)));
+  };
+  inCell('head');
+  assert.match(tableAct(ed.state, 'group') as string, /body of the table/);
+  for (const [act, part] of [['row', 'body'], ['column', 'head'], ['caption', 'body']] as const) {
+    inCell(part);
+    ed.run(tableAct(ed.state, act));
+  }
+  inCell('body');
+  ed.run(tableAct(ed.state, 'group'));
+  const t1 = readable();
+  assert.match(t1, /<div class="tablewrap">\n<table>\n<caption><\/caption>\n<thead>\n<tr><th><\/th><th><\/th><th><\/th><\/tr>\n<\/thead>\n<tbody>\n<tr class="grp"><td colspan="3"><\/td><\/tr>\n<tr><td><\/td><td><\/td><td><\/td><\/tr>\n<tr><td><\/td><td><\/td><td><\/td><\/tr>\n<\/tbody>\n<\/table>\n<\/div>/);
+  inCell('body');
+  ed.run(tableAct(ed.state, 'remove-column'));
+  assert.match(readable(), /<tr class="grp"><td colspan="2"><\/td><\/tr>/);
+  // an example box takes a list
+  ed.run(insertBlock(ed.state, 3, PALETTE.find((e) => e.name === 'Example box')!.make!()));
+  ed.at((n) => n.type.name === 'example');
+  ed.run(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, current(ed.state)!.pos + 2)));
+  assert.deepEqual(kindsHere(ed.state), ['paragraph', 'label'], 'inside a box, only paragraphs and labels');
+  ed.run(addToBox(ed.state, 'list'));
+  assert.match(readable(), /<div class="example">\n<p class="label"><\/p>\n<p><\/p>\n<ul>\n<li><\/li>\n<\/ul>\n<\/div>/);
+});
+
+// ---------------------------------------------------------------- the sources editor
+
+test('the sources editor: each line read as its four parts, and one changed line written in the stored form', () => {
+  const ed = editing(fonts());
+  const lines = readSources(ed.state.doc);
+  assert.equal(lines.length, (fonts().match(/<li id="s\d+">/g) ?? []).length);
+  assert.deepEqual({ ...lines[0], note: '' }, { n: 1, title: 'Fonts', href: 'https://almanac.httparchive.org/en/2024/fonts', pub: 'The Web Almanac by HTTP Archive · almanac.httparchive.org', note: '', kept: false });
+  assert.match(lines[0].note, /^Supports: web fonts on around 87% of sites/);
+
+  ed.run(setSource(ed.state, 2, { title: 'A & B <x>', href: 'https://example.org/a?b=1&c=2', pub: 'Pub', note: 'Supports: it.' }));
+  const saved = ed.save();
+  assert.deepEqual(saved.problems, []);
+  const was = fonts().split('\n');
+  const now = saved.text!.split('\n');
+  assert.equal(now.length, was.length);
+  const changed = now.flatMap((l, i) => (l === was[i] ? [] : [l]));
+  assert.deepEqual(changed, ['<li id="s2"><span class="src-title"><a href="https://example.org/a?b=1&amp;c=2">A &amp; B &lt;x&gt;</a></span><br /><span class="src-pub">Pub</span><br /><span class="src-note">Supports: it.</span></li>']);
+  assert.deepEqual(readSources(ed.state.doc)[1], { n: 2, title: 'A & B <x>', href: 'https://example.org/a?b=1&c=2', pub: 'Pub', note: 'Supports: it.', kept: false });
+  // a title with no link is the title alone
+  ed.run(setSource(ed.state, 2, { title: 'Unlinked', href: '', pub: 'P', note: 'N' }));
+  assert.match(ed.save().text!, /\n<li id="s2"><span class="src-title">Unlinked<\/span><br \/>/);
+  // what the stored form cannot hold is refused, in words
+  assert.match(setSource(ed.state, 2, { title: 'two\nlines', href: '', pub: '', note: '' }) as string, /one line/);
+  assert.match(setSource(ed.state, 2, { title: 't', href: 'javascript:alert(1)', pub: '', note: '' }) as string, /https:\/\//);
+  assert.match(setSource(ed.state, 999, { title: 't', href: '', pub: '', note: '' }) as string, /no source 999/);
+
+  // a line with markup inside is kept as written: shown in words, never rewritten
+  const cost = editing(readFileSync(path.join(ROOT, '2026-11-22-cost-to-self-publish', 'post.html'), 'utf8'));
+  const kept = readSources(cost.state.doc).find((l) => l.kept)!;
+  assert.ok(kept.title.length > 0, 'its title still reads, in words');
+  assert.match(setSource(cost.state, kept.n, { title: 't', href: '', pub: '', note: '' }) as string, /kept as written/);
+});
+
+test('the sources editor: added, moved and removed, every note mark following its source', () => {
+  const ed = editing(fonts());
+  const count = readSources(ed.state.doc).length;
+  const before = citations(ed.state.doc);
+  assert.ok((before.get(1) ?? 0) > 0 && (before.get(2) ?? 0) > 0, 'the fonts article cites sources 1 and 2');
+  const [t1, t2] = readSources(ed.state.doc).map((l) => l.title);
+
+  // moved: source 1 becomes 2, and every mark goes with it
+  ed.run(moveSource(ed.state, 1, 1));
+  const after = citations(ed.state.doc);
+  assert.equal(after.get(2), before.get(1));
+  assert.equal(after.get(1), before.get(2));
+  assert.deepEqual(readSources(ed.state.doc).slice(0, 2).map((l) => [l.n, l.title]), [[1, t2], [2, t1]]);
+  assert.equal(moveSource(ed.state, 1, -1), null, 'the first cannot go up');
+  assert.equal(moveSource(ed.state, count, 1), null, 'the last cannot go down');
+  ed.run(moveSource(ed.state, 2, -1));
+  assert.equal(ed.save().text, fonts(), 'moved back, the file is as it was');
+
+  // added: an empty line, numbered next, that the rules will ask to fill
+  ed.run(addSource(ed.state));
+  assert.equal(readSources(ed.state.doc).length, count + 1);
+  assert.match(ed.save().text!, new RegExp(`\n<li id="s${count + 1}"><span class="src-title"></span><br /><span class="src-pub"></span><br /><span class="src-note"></span></li>\n</ol>\n`));
+  // removed: a cited source stays, saying why; one cited by nothing goes, and the ones after it move up
+  assert.match(removeSource(ed.state, 1) as string, /cited/);
+  ed.run(removeSource(ed.state, count + 1));
+  assert.equal(ed.save().text, fonts());
+
+  // cite a source: a note mark at the cursor, in the form the importer writes
+  ed.at((n) => n.type.name === 'paragraph' && n.textContent.length > 0);
+  assert.match(citeSource(ed.state, count + 5) as string, /no source/);
+  ed.run(citeSource(ed.state, 3));
+  assert.equal(citations(ed.state.doc).get(3), (before.get(3) ?? 0) + 1);
+  assert.match(ed.save().text!, /<sup><a href="#s3">3<\/a><\/sup>/);
+  ed.at((n) => n.type.name === 'hr');
+  assert.match(citeSource(ed.state, 3) as string, /words/);
+
+  // an article without Sources gets the section from the palette, empty, at the end
+  const bare = editing(fonts().replace(/\n<section class="sources">[\s\S]*<\/section>\n/, '\n'));
+  assert.equal(readSources(bare.state.doc).length, 0);
+  assert.match(addSource(bare.state) as string, /Sources section/);
+  bare.run(addSourcesSection(bare.state));
+  assert.ok(bare.save().text!.endsWith('\n<section class="sources">\n<h2>Sources</h2>\n<ol></ol>\n</section>\n'));
+  bare.run(addSource(bare.state));
+  assert.equal(readSources(bare.state.doc).length, 1);
+});
+
+test('the front matter: a value changed where it stands, a new key put in the importer\'s order, a line the desk does not read kept', () => {
+  const front = parseArticle(fonts()).front;
+  const keys = (f: typeof front) => f.map((l) => l.key);
+  const title = setFront(front, 'title', 'A New Title');
+  assert.equal(getFront(title, 'title'), 'A New Title');
+  assert.deepEqual(keys(title), keys(front));
+  assert.equal(front.find((l) => l.key === 'title')!.value, 'The Most Overused Book Fonts', 'the old list is left as it was');
+  // a key the article does not have yet goes where the importer writes it
+  const without = front.filter((l) => l.key !== 'thumbnailCaption');
+  const back = setFront(without, 'thumbnailCaption', 'A caption');
+  assert.deepEqual(keys(back), keys(front));
+  assert.equal(setFront(without, 'thumbnailCaption', ''), without, 'an empty value adds no line');
+  const stamp = setFront(front, 'stampCaption', 'Set in Fraunces');
+  assert.equal(keys(stamp).indexOf('stampCaption'), keys(stamp).indexOf('made') + 1);
+  // a line the desk cannot read is kept, and stays where it was
+  const odd = [...front.slice(0, 2), { key: '', value: '', raw: 'not a key line' }, ...front.slice(2)];
+  assert.deepEqual(setFront(odd, 'category', 'Type')[2], { key: '', value: '', raw: 'not a key line' });
+  // the article as written: the order the rules check
+  assert.deepEqual(FRONT_ORDER.slice(0, 3), ['title', 'category', 'date']);
+});
+
+test('bold and italic: on writes strong and em, off takes away either stored form; a link is set, changed and taken away', () => {
+  const doc = (inner: string) => editing(`---\ntitle: T\n---\n<p>${inner}</p>\n`);
+  const select = (ed: ReturnType<typeof editing>, from: number, to: number) => ed.run(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, from, to)));
+  const body = (ed: ReturnType<typeof editing>) => ed.save().text!.split('---\n')[2];
+
+  const ed = doc('one two three');
+  select(ed, 5, 8);
+  assert.equal(active(ed.state, BOLD), false);
+  assert.ok(toggleOf(BOLD)(ed.state, (tr) => ed.run(tr)));
+  assert.equal(body(ed), '<p>one <strong>two</strong> three</p>\n');
+  assert.ok(toggleOf(ITALIC)(ed.state, (tr) => ed.run(tr)));
+  assert.equal(body(ed), '<p>one <strong><em>two</em></strong> three</p>\n');
+  assert.ok(toggleOf(BOLD)(ed.state, (tr) => ed.run(tr)));
+  assert.ok(toggleOf(ITALIC)(ed.state, (tr) => ed.run(tr)));
+  assert.equal(body(ed), '<p>one two three</p>\n');
+
+  // the article's own <b> and <i> show as on, and come off
+  const old = doc('one <b>two</b> <i>three</i>');
+  select(old, 5, 8);
+  assert.ok(active(old.state, BOLD));
+  toggleOf(BOLD)(old.state, (tr) => old.run(tr));
+  select(old, 9, 14);
+  assert.ok(active(old.state, ITALIC));
+  toggleOf(ITALIC)(old.state, (tr) => old.run(tr));
+  assert.equal(body(old), '<p>one two three</p>\n');
+
+  // a link: set on the words selected, changed with the cursor inside it, taken away
+  const ln = doc('see the guide here');
+  select(ln, 9, 14);
+  ln.run(setLink(ln.state, 'https://example.org/guide'));
+  assert.equal(body(ln), '<p>see the <a href="https://example.org/guide">guide</a> here</p>\n');
+  select(ln, 11, 11);
+  assert.equal(linkRange(ln.state)?.href, 'https://example.org/guide');
+  ln.run(setLink(ln.state, '/blog/free-fonts-ebooks'));
+  assert.equal(body(ln), '<p>see the <a href="/blog/free-fonts-ebooks">guide</a> here</p>\n');
+  select(ln, 14, 14);
+  assert.equal(linkRange(ln.state)?.href, '/blog/free-fonts-ebooks', 'the cursor right after a link is still at it');
+  ln.run(setLink(ln.state, ''));
+  assert.equal(body(ln), '<p>see the guide here</p>\n');
+  assert.match(setLink(ln.state, 'javascript:alert(1)') as string, /https:\/\//);
+  assert.match(setLink(ln.state, 'https://example.org') as string, /Select the words/);
 });

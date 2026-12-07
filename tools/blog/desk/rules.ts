@@ -8,6 +8,7 @@ import { checkBlogContent, INLINE_PICTURE, parsePost, type BlogContent, type Blo
 import { longDate } from '../../../src/blog/render.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { parseArticle } from './article.js';
+import { FRONT_ORDER } from './editor/front.js';
 
 export type Status = 'pass' | 'fail';
 export interface Check {
@@ -17,8 +18,7 @@ export interface Check {
 }
 
 /** The importer's front matter order (spec 1.2): a post uses some of these keys, always in this order. */
-export const FRONT_ORDER = ['title', 'category', 'date', 'standfirst', 'readMinutes', 'made', 'stampCaption', 'thumbnail',
-  'thumbnailWidth', 'thumbnailHeight', 'thumbnailAlt', 'thumbnailCaption', 'importedFrom'];
+export { FRONT_ORDER };
 
 const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
 const s = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
