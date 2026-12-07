@@ -612,12 +612,15 @@ test('blog: every closer is a list (V, 2026-12-06)', () => {
   const closer = (p: BlogPost) => { const a = p.body.split('<section class="sources">')[0]; return a.slice(a.lastIndexOf('<h2>')); };
   for (const p of blog.posts) assert.match(closer(p), /<(ul|ol)\b/, `${p.slug}: its closer holds a list`);
   const plain = (h: string) => h.replace(/<h2>.*?<\/h2>/, '').replace(/<\/(li|p)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  // Try this tonight in three steps: the paragraph's words, but one "and" and one comma, which the split leaves out
+  // Try this tonight in three steps, every character of the paragraph kept: the content is the writer's
   assert.equal(plain(closer(blog.bySlug.get('too-late-after-45')!)),
-    'Open the manuscript, or a blank page. Talk one page into it instead of typing. On a Mac, dictation lets you speak “anywhere you can type”. In under an hour, “too late” becomes a page that exists.');
+    'Open the manuscript, or a blank page, and talk one page into it instead of typing. On a Mac, dictation lets you speak “anywhere you can type”. In under an hour, “too late” becomes a page that exists.');
   // the Freebie keeps its two sentences and its prompt, word for word, then three steps
   const free = closer(blog.bySlug.get('passive-income-digital-publishing')!);
   assert.match(plain(free), /^An image model made the picture at the top of this article from the prompt below\. The prompt is free to copy, change and reuse\. Wide 16:9 oil painting of a small book market stall at dusk: .* no lettering of any kind\. /);
+  // the prompt itself, word for word as it was published (a prompt changed is not the prompt that made the picture)
+  assert.equal(free.match(/<blockquote class="excerpt">\n<p>([\s\S]*?)<\/p>\n<\/blockquote>/)?.[1],
+    'Wide 16:9 oil painting of a small book market stall at dusk: tall stacks of cloth-bound books, a lit brass lamp, a folded patterned shawl draped over a wooden crate, more crates of books at the edges, a deep teal evening sky warming to amber at the horizon. Rich impasto brushwork, warm lamplight against cool dusk blues. No people, no faces, no readable text, no brand marks, no lettering of any kind.');
   assert.equal((free.match(/<li>/g) ?? []).length, 3);
   for (const c of [closer(blog.bySlug.get('too-late-after-45')!), free]) {
     for (const li of c.match(/<li>.*?<\/li>/g) ?? []) assert.match(li, /^<li><strong>[^<]+<\/strong>/, `each step opens on its bold hook: ${li}`);
