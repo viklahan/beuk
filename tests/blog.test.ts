@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { checkBlogContent, checkMovedPosts, INLINE_PICTURE, loadBlogContent, MOVED_POSTS, pictureVersion, type BlogContent, type BlogPost } from '../src/blog/content.js';
-import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost } from '../src/blog/render.js';
+import { blogCssHref, longDate, quotesPrices, renderBlogIndex, renderBlogPost, withCloser } from '../src/blog/render.js';
 import { createTestDb, startTestServer, testConfig } from './helpers.js';
 
 /* The Beuk Blog (V, 2026-12-03: "start a new /blog link and add some blog
@@ -590,6 +590,21 @@ test('blog: no picture in an article\'s last section, the closing list (V, 2026-
     const last = blocks.map((b, k) => [b, k] as const).filter(([b]) => b.includes('<figure class="pic">')).pop()!;
     assert.equal(blocks[last[1] + 1], '<hr />', `${slug}: the last picture stands right above the Beuk-mark break`);
   }
+});
+test('blog: every article ends on its closer, in one card (V, 2026-12-06)', () => {
+  // "The last section ... needs to be a list or something catchy which the user would remember": the renderer
+  // sets each article's last section apart as a card, so the last thing a reader sees is the thing to take away.
+  const blog = loadBlogContent('en');
+  for (const p of blog.posts) {
+    const html = renderBlogPost(testConfig(), blog, p);
+    const body = html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<div class="post-made">'));
+    assert.equal(body.split('<section class="closer">').length - 1, 1, `${p.slug}: one closer card`);
+    assert.match(body, /<\/section>\s*<\/div>\s*$/, `${p.slug}: the card ends the article`);
+    const lastHeading = p.body.split('<section class="sources">')[0].match(/<h2>.*?<\/h2>/g)!.pop()!;
+    assert.ok(body.includes(`<section class="closer">\n${lastHeading}`), `${p.slug}: the card opens on the last heading`);
+  }
+  // an article with no heading has no closer to set apart
+  assert.equal(withCloser('<p>a</p>'), '<p>a</p>');
 });
 
 test('blog content: the check names what an article must not hold', () => {

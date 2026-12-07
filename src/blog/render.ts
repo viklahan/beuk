@@ -248,14 +248,26 @@ function collapsedSources(sources: string, lang: string): string {
     `<details class="src-all">\n<summary><h2>${escText(t(lang, 'blog.sourcesSummary', { n: String(n) }))}</h2></summary>\n<ol>${items}</ol>\n</details>`);
 }
 
+/**
+ * The article's last section, its closer, set apart as a card (V, 2026-12-06: the last section "needs to be a list
+ * or something catchy which the user would remember"). An article with no heading is left as it is.
+ */
+export function withCloser(article: string): string {
+  const at = article.lastIndexOf('<h2>');
+  if (at < 0) return article;
+  return `${article.slice(0, at)}<section class="closer">
+${article.slice(at).trimEnd()}
+</section>`;
+}
+
 export function renderBlogPost(config: Config, blog: BlogContent, p: BlogPost, lang = 'en'): string {
   const at = p.body.indexOf('<section class="sources">');
-  const article = withoutNoteMarks(
+  const article = withCloser(withoutNoteMarks(
     (at < 0 ? p.body : p.body.slice(0, at))
       .trim()
       .replace(/<hr \/>/g, BREAK)
       .replace(INLINE_PICTURE, (_m, file: string, w: string, h: string, alt: string, caption?: string) => inlinePicture(p, file, w, h, alt, caption)),
-  );
+  ));
   const sources = collapsedSources(at < 0 ? '' : p.body.slice(at).trim(), lang);
   const i = blog.posts.indexOf(p);
   const newer = i > 0 ? blog.posts[i - 1] : undefined;
