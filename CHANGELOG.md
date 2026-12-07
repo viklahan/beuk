@@ -13,6 +13,12 @@ to make well.
   half then one a year, so "more than a dozen" still holds). Every sourced age (Chandler, Wilder, McCourt,
   Sewell, Fountain, Cézanne, Adams, Menuhin, the surveys) is unchanged.
 
+## 2026-12-06 — Blog: the pull quote sits between two gold rules
+
+- **The line under a pull quote is gold now, like the one above it.** It was a thin grey line, so the quote looked
+  closed at the top and open at the bottom. Two matching rules frame it as its own block, for a quotation, a
+  statement or a line of analysis (V).
+
 ## 2026-12-06 — Blog: "10 typography rules worth breaking" gets its missing rule
 
 - **Its Checklist now sits under a rule, like every other section on the blog.** The page broke before every
