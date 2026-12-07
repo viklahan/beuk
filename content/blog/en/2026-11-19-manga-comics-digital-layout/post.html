@@ -14,7 +14,10 @@ importedFrom: 2026-11-19-manga-comics-digital-layout/index.html
 <p class="lede">You finish a graphic novel, export it and open the e-book on your phone. The page shrinks to the size of a playing card, the speech balloons turn into grey smudges and, if it is a manga drawn to be read right to left, the first thing a reader sees may be the wrong end of the book.</p>
 <p>None of that is a fault in your art. Prose can reflow to fit any screen; comics can't, because where a panel sits and what waits behind a page turn are part of the storytelling. Digital comics protect that by locking the page, guiding the reader through its panels, or giving up the page and scrolling.</p>
 <p>This is not a niche. In Japan, the Research Institute for Publications put digital comic sales for 2025 at ¥527.3 billion, up 2.9%, while print comics fell 14.0% to ¥165.2 billion.<sup><a href="#s18">18</a></sup> By my arithmetic that makes digital about 76% of the ¥692.5 billion total (527.3 ÷ 692.5 ≈ 0.76).</p>
-<hr />
+<aside class="pull">
+<p>“Each page-turn or page-swipe is a chance to surprise the reader.”</p>
+<cite>Mark Waid, 2012</cite>
+</aside>
 <h2>The page that refuses to reflow</h2>
 <p>Ordinary e-books are reflowable: the reading app decides where pages break. Comics use EPUB's other mode. In EPUB 3.3, the W3C's current edition of which is dated 13 January 2026, setting the <code>rendition:layout</code> property to <code>pre-paginated</code> tells the app to produce “exactly one page per spine itemref”, which means one screen page for each page file you list.<sup><a href="#s4">4</a></sup><sup><a href="#s5">5</a></sup> Each of those files must declare its own size in a viewport meta tag. The spec's own example is <code>width=1200, height=600</code>.<sup><a href="#s4">4</a></sup></p>
 <figure class="pic"><img src="pic-1.jpg" width="1600" height="873" alt="" /></figure>
@@ -98,5 +101,6 @@ importedFrom: 2026-11-19-manga-comics-digital-layout/index.html
 <li id="s16"><span class="src-title"><a href="https://ir.webtoon.com/static-files/276344f8-3d89-40c3-bced-2bd3b2542897">WEBTOON Entertainment Inc., Form 10-K for the year ended 31 December 2025</a></span><br /><span class="src-pub">WEBTOON Entertainment investor relations · ir.webtoon.com</span><br /><span class="src-note">Supports the 157 million monthly active users figure.</span></li>
 <li id="s17"><span class="src-title"><a href="https://www.scottmccloud.com/4-inventions/canvas">“The ‘Infinite Canvas’”, Scott McCloud, February 2009</a></span><br /><span class="src-pub">scottmccloud.com</span><br /><span class="src-note">Supports both quotes and the 2000 date of Reinventing Comics.</span></li>
 <li id="s18"><span class="src-title"><a href="https://shuppankagaku.com/wp/wp-content/uploads/2026/02/%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B92602.pdf">“2025年コミック市場は1.7％減の6,925億円” (flash report on the 2025 comic market)</a></span><br /><span class="src-pub">Research Institute for Publications (出版科学研究所) · shuppankagaku.com</span><br /><span class="src-note">Supports the digital, print and total comic sales figures for 2025.</span></li>
+<li id="s19"><span class="src-title"><a href="https://www.publishersweekly.com/pw/by-topic/booknews/comics/article/52508-mark-waid-is-thrillbent-on-going-digital.html">“Mark Waid Is Thrillbent on Going Digital”, Todd Allen and Heidi MacDonald, 12 June 2012</a></span><br /><span class="src-pub">Publishers Weekly · publishersweekly.com</span><br /><span class="src-note">Supports the quotation from Mark Waid, one of his answers in the interview.</span></li>
 </ol>
 </section>

@@ -158,5 +158,47 @@ class OwnWords(unittest.TestCase):
         self.assertIn("the article's own words", f["message"])
 
 
+class QuotationsOfSeveralSentences(unittest.TestCase):
+    """A quotation that runs over two sentences was never checked: the check read one sentence at a time, and no
+    single sentence held both of its marks (found 2026-12-07 putting in the pull quotes, five of eighteen)."""
+
+    PAGE = ("<p>Vincent Connare: I think people who don't like Comic Sans don't know anything about design. They don't "
+            "understand that in design you have a brief. " + FILLER + "</p>")
+
+    def test_a_quotation_of_two_sentences_on_its_page_is_found(self):
+        p = ("<p>Connare put it plainly: “I think people who don’t like Comic Sans don’t know anything about design. "
+             "They don’t understand that in design you have a brief.”<sup><a href=\"#s1\">1</a></sup></p>")
+        self.assertEqual(checks(run(p, self.PAGE), "facts.source-quote"), [])
+
+    def test_a_quotation_of_two_sentences_not_on_its_page_is_flagged(self):
+        p = ("<p>Connare put it plainly: “I think people who don’t like Comic Sans don’t know anything about design. "
+             "They don’t understand that in design you have a deadline.”<sup><a href=\"#s1\">1</a></sup></p>")
+        [f] = checks(run(p, self.PAGE), "facts.source-quote")
+        self.assertIn("you have a deadline", f["message"])
+
+    def test_a_pull_quote_of_two_sentences_is_checked(self):
+        p = ("<aside class=\"pull\">\n<p>“I think people who don’t like Comic Sans don’t know anything about type. "
+             "They don’t understand that in design you have a brief.”</p>\n<cite>Vincent Connare, 2014</cite>\n</aside>")
+        self.assertEqual(len(checks(run(p, self.PAGE), "facts.source-quote")), 1)
+
+
+class QuotationInsideAQuotation(unittest.TestCase):
+    """Quoted inside a quotation, the page's “free” becomes ‘free’: the marks change, the words do not."""
+
+    PAGE = ("<p>System fonts are only “free” in the sense that you don’t have to pay extra for them. But they’re not "
+            "“free” in the deeper sense of having minimal licensing restrictions. " + FILLER + "</p>")
+
+    def test_the_inner_quotation_may_take_the_other_marks(self):
+        p = ("<aside class=\"pull\">\n<p>“System fonts are only ‘free’ in the sense that you don’t have to pay extra for "
+             "them. But they’re not ‘free’ in the deeper sense of having minimal licensing restrictions.”</p>\n"
+             "<cite>Butterick’s Practical Typography</cite>\n</aside>")
+        self.assertEqual(checks(run(p, self.PAGE), "facts.source-quote"), [])
+
+    def test_a_changed_word_inside_is_still_flagged(self):
+        p = ("<aside class=\"pull\">\n<p>“System fonts are only ‘free’ in the sense that you don’t have to pay anything "
+             "for them.”</p>\n<cite>Butterick’s Practical Typography</cite>\n</aside>")
+        self.assertEqual(len(checks(run(p, self.PAGE), "facts.source-quote")), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
