@@ -12,15 +12,15 @@ of a25c1bfe. "In the posts" counts the 26 published posts on that commit.
   default; the desk does not, because it writes files.)
 - It lives in tools/blog/desk/. It adds nothing to studio/ or to the production routes (src/routes). It has
   no database, no login, and no write endpoint on the server.
-- It writes only inside content/blog/en/ and, at publish, tests/blog.test.ts. D2 would add
-  tools/blog/corrections.json to that list.
+- It writes only inside content/blog/en/ and, at publish, tests/blog.test.ts and
+  tools/blog/corrections.json (D2).
 - It never deploys, never merges and never pushes to rocket. Publish ends at an open pull request on
   GitHub (origin).
 - Names:
   - "The desk" is this tool.
   - "The Beuk editor" stays the article checker, tools/blog/editor/beuk_editor.py.
   - "The importer" is tools/blog/import_post.py.
-  The job calls the desk "the Beuk Blog Editor"; that is one word from the checker's name (D8).
+  On screen the desk is "Blog desk" (D8).
 - Dependencies: none new without V's yes. What it uses is already here:
   - tsx (a devDependency), to load src/blog/*.ts;
   - prosemirror-model, prosemirror-state and prosemirror-view (root dependencies; prosemirror-transform and
@@ -327,7 +327,7 @@ The Beuk editor's findings are a separate list: shown for a person to read, neve
   _draft-<slug>. The live folder is untouched. There is one draft per slug; importing again asks before it
   replaces the draft.
 - Autosave writes post.html in the draft (slice 2).
-- Drafts are untracked by git (D4).
+- Drafts are never committed: .gitignore ignores content/blog/en/_draft-*/ (D4).
 
 
 5. PUBLISH
@@ -346,6 +346,10 @@ stops at the first failure.
 - An edited published article: its folder's files are replaced by the draft's, with the same date and
   slug. Changing the address is not offered: a moved address needs MOVED_POSTS in src/blog/content.ts,
   which is outside the write set.
+- tools/blog/corrections.json, for an edited article only (D2): the slug joins "_rewritten", with the
+  reason "edited in the blog desk, <date>", so the importer leaves it alone from then on. Its live
+  corrections, if it has any, move under "_absorbed". The test's list of rewritten posts (line 786)
+  and its count of corrected posts (line 782) change with it.
 - tests/blog.test.ts: I read it end to end. These are all the places a post has to be entered:
   1. SLUGS_NEWEST_FIRST (line 23): the slug in its place, newest first; two posts on one day go by slug.
   2. The one-a-day dates (lines 38-41): day(k) counts back from 6 December 2026, and day(25) is
@@ -407,7 +411,9 @@ PAGE_BEFORE belong to the pages that placed their own pictures; the desk does no
 
 Preview
 - The page is what renderBlogPost(config, blog, post) returns, styled by blog.css as the site serves it.
-  Both are used unchanged.
+  Both are used unchanged, with one exception. On a draft's page, the addresses of the draft's own
+  pictures (/blog/<slug>/…) point at the draft's folder (/draft/<slug>/…), so a draft and its published
+  post can be shown side by side.
 - The desk serves the files that page asks for, read-only from the repo:
   - /site/* from client/site/;
   - /assets/fonts/* from client/assets/fonts/;
@@ -452,10 +458,19 @@ PDF (slice 3)
 - Changing a published post's address, or deleting a published post.
 - Other languages: BLOG_LANGS is ['en'].
 
+LATER: THE RELAUNCH (V, 2026-12-07)
+"At some point we will start off - from 0 when we launch and use the same articles but with updated
+information/data before." Not built in v1, and nothing in v1 may block it:
+- updating an article's data is import, then edit, then publish (D2 keeps the importer from undoing it);
+- starting from 0 touches everything that holds today's history at once: the one-a-day dates, the
+  note-mark count, the per-post tables and MOVED_POSTS.
+What "from 0" means for dates, addresses and the old redirects is for V to say when it comes.
 
-9. OPEN: V DECIDES
 
-Each of these changes what gets built.
+9. DECISIONS
+
+V, 2026-12-07: "go with your recommendations on all nine". Each is settled as recommended below, except
+D6: I had made no recommendation there, so it is still open and comes back to V before slice 2.
 
 D1. One a day.
     The test asserts, by formula, that the posts stand one a day back from 6 December 2026. A new post
@@ -465,6 +480,7 @@ D1. One a day.
     (b) Publish replaces the formula with the list of dates: any date, and two posts on one day go by
         address.
     I recommend (a) while the blog posts daily.
+    DECIDED: (a).
 
 D2. Edits to published posts, and re-imports.
     24 of the 26 posts are not on the importer's skip list. Re-importing one from the writer's folder
@@ -475,34 +491,42 @@ D2. Edits to published posts, and re-imports.
         list and correction count change with it.
     (b) The desk does not publish edits to imported posts in v1. Import stays, for preview and PDF.
     I recommend (a).
+    DECIDED: (a).
 
 D3. Where publish runs.
     (a) In a separate worktree in a temp folder, as in 5.1. Your checkout, and whatever is open in it, is
         never switched.
     (b) In your checkout: switch to a new branch, commit, switch back.
     I recommend (a).
+    DECIDED: (a).
 
 D4. Drafts in a public repo.
     _draft-* folders are untracked, but a "git add -A" would put unpublished writing on GitHub. Should
     .gitignore get content/blog/en/_draft-*/? That is one line outside the write set, added in slice 1.
     I recommend yes.
+    DECIDED: yes, in slice 1.
 
 D5. Alt text by article (rule k).
     Keep the test as it is, or change it so an article may mix described pictures and illustrations?
     I recommend keeping it.
+    DECIDED: kept.
 
 D6. Slice 2's dependencies.
     Undo and the keyboard shortcuts need prosemirror-history, prosemirror-commands and prosemirror-keymap.
     None of the three is installed at the root. studio/ has its own, and the desk may not touch studio/.
     Either add those three to the root, or build undo and the keys on model, state and view alone.
+    OPEN: no recommendation was made; one comes to V before slice 2.
 
 D7. The outline's "4 lines per post" and "the five from the smoke tests".
     I found no code that either phrase names. I read them as the rules the tests enforce (section 3, the
     five and ten more) and the line layout in 1.3. Correct me if you meant something else.
+    DECIDED: read as above.
 
 D8. The name on the screen.
     "Blog desk" (recommended: "Beuk editor" is taken by the checker) or "Beuk Blog Editor".
+    DECIDED: "Blog desk".
 
 D9. The two bare tables.
     They are left as they are, for the round trip. Wrapping them is a look change, for another PR if you
     want it.
+    DECIDED: left as they are.
