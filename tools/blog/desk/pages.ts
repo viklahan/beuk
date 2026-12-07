@@ -155,12 +155,25 @@ export function replaceScreen(p: BlogPost, savedAt: number | null, token: string
 export type View = 'desktop' | 'phone';
 export const VIEW_WIDTH: Record<View, number> = { desktop: 1280, phone: 390 };
 
-export function previewScreen(o: { title: string; src: string; draft: boolean; view: View; folder?: string }): string {
+export function previewScreen(o: { title: string; src: string; draft: boolean; view: View; folder?: string; token: string }): string {
   const tab = (v: View, words: string) => `<a href="?view=${v}"${o.view === v ? ' aria-current="page"' : ''}>${words}</a>`;
+  // the PDF (slice 3): printed by Chromium from the page in the frame, with the desk's print options
+  const pdf = `<details class="desk-pdf"><summary class="btn small">PDF</summary>
+<form method="post" action="/pdf${esc(o.src)}" target="_blank">${tokenField(o.token)}
+<label>Paper <select name="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+<label>Sources <select name="sources"><option value="full">The full list</option><option value="line">One line</option></select></label>
+<label><input type="checkbox" name="pictures" checked /> Pictures</label>
+<label><input type="checkbox" name="made" checked /> The “How this was made” line</label>
+<label><input type="checkbox" name="numbers" checked /> Page numbers</label>
+<button class="btn small" type="submit">Make the PDF</button>
+<p class="hint">For checking only: the PDF opens in a new tab, and the desk keeps no copy.</p>
+</form>
+</details>`;
   return page(`${o.title} · Preview · Blog desk`, `<header class="desk-bar">
 <a class="back" href="/">All articles</a>
 <span class="desk-title">${esc(o.title)}</span>
 <nav class="desk-views" aria-label="Width">${tab('desktop', 'Desktop')}${tab('phone', 'Phone')}</nav>
+${pdf}
 </header>
 ${o.draft ? `<p class="desk-unpublished">Not published yet. This is the draft in ${esc(o.folder ?? '')}; the blog does not show it.</p>\n` : ''}<div class="desk-frame ${o.view}">
 <iframe src="${esc(o.src)}" width="${VIEW_WIDTH[o.view]}" title="The article as readers will see it"></iframe>

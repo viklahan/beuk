@@ -23,6 +23,7 @@ import {
   articlesScreen, cannotShowScreen, copiedScreen, editorScreen, folderImportedScreen, folderRefusedScreen, folderReplaceScreen, importScreen, messageScreen, newScreen,
   previewScreen, publishScreen, replaceScreen, type View,
 } from './pages.js';
+import { pdfOptions, printPdf } from './pdf.js';
 import { check, mergedState, open, plannedDate, removeDraft, removeWorktree, runCommand, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
 import {
@@ -192,6 +193,22 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
 
     // a new article (spec 4): a form from the desk's own page, as Import is
     const sameOrigin = !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
+    // the PDF of a preview (slice 3, spec 6): a form from the desk's own page, as Import is; it starts Chromium
+    const pdfRoute = /^\/pdf\/(blog|draft)\/([^/]+)$/.exec(p);
+    if (req.method === 'POST' && pdfRoute) {
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) {
+        return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+      }
+      const [, kind, slug] = pdfRoute;
+      if (!SLUG.test(slug)) return notHere(res);
+      const there = kind === 'blog' ? loadPublished(root).bySlug.has(slug) : existsSync(path.join(root, draftFolder(slug), 'post.html'));
+      if (!there) return notHere(res);
+      const o = pdfOptions(f);
+      const made = await printPdf(`${base}/${kind}/${slug}`, o);
+      if ('refused' in made) return send(res, 503, messageScreen('No PDF', made.refused));
+      return send(res, 200, made.pdf, 'application/pdf', { 'content-disposition': `inline; filename="${slug}-${o.paper}.pdf"` });
+    }
     // a writer's post folder, through import_post.py as it is (slice 3)
     if (req.method === 'POST' && p === '/import/folder') {
       const f = await form(req);
@@ -397,7 +414,7 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       const [, which, slug] = m;
       if (which === 'post') {
         const post = loadPublished(root).bySlug.get(slug);
-        return post ? send(res, 200, previewScreen({ title: post.title, src: `/blog/${slug}`, draft: false, view })) : notHere(res);
+        return post ? send(res, 200, previewScreen({ title: post.title, src: `/blog/${slug}`, draft: false, view, token })) : notHere(res);
       }
       if (!existsSync(path.join(root, draftFolder(slug), 'post.html'))) return notHere(res);
       let title = slug;
@@ -406,7 +423,7 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       } catch {
         // the frame says why (cannotShowScreen)
       }
-      return send(res, 200, previewScreen({ title, src: `/draft/${slug}`, draft: true, view, folder: draftFolder(slug) }));
+      return send(res, 200, previewScreen({ title, src: `/draft/${slug}`, draft: true, view, folder: draftFolder(slug), token }));
     }
 
     // the blog itself, as the site serves it, so the preview's own links work inside the frame

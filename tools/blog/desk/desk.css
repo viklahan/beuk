@@ -99,3 +99,13 @@ body.desk-preview{height:100vh;display:flex;flex-direction:column;overflow:hidde
 .desk pre.said{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .desk ul.done li,.desk ul.kept li{padding:6px 0}
 .desk ul.kept form{display:inline-block;margin-left:10px}
+
+/* slice 3: the PDF options, on the preview's bar */
+.desk-pdf{position:relative}
+.desk-pdf summary{list-style:none;cursor:pointer}
+.desk-pdf summary::-webkit-details-marker{display:none}
+.desk-pdf form{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;gap:10px;width:300px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(20,30,40,.12);font-size:14.5px}
+.desk-pdf label{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.desk-pdf label:has(input[type=checkbox]){justify-content:flex-start}
+.desk-pdf select{font:14px var(--ui);padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.desk-pdf .hint{margin:0;font-size:12.5px}
