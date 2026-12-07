@@ -238,6 +238,20 @@ class Out:
         self.tag, self.attrs, self.children = tag, attrs or {}, children or []
 
 
+def pull_is_the_break(body):
+    """The blog's shape (V, 2026-12-06): lede, pull quote, body. Before the first heading, a section break straight
+    after the pull quote is not kept: the pull quote's two gold rules are the break (the Beuk editor's
+    shape.hr-after-pull). A break after a pull quote further down the article stays."""
+    out = []
+    for n in body:
+        if isinstance(n, Out) and n.tag == "hr" and not any(isinstance(m, Out) and m.tag == "h2" for m in out):
+            prev = next((m for m in reversed(out) if not (isinstance(m, str) and not m.strip())), None)
+            if isinstance(prev, Out) and prev.tag == "aside" and prev.attrs.get("class") == "pull":
+                continue
+        out.append(n)
+    return out
+
+
 class Importer:
     def __init__(self, slug, artifact_slugs):
         self.slug, self.artifact_slugs = slug, artifact_slugs
@@ -816,6 +830,10 @@ def import_post(folder, out_root, artifact_slugs, date_from_page=False, date_fro
         body.extend(imp.convert(c))
     while body and isinstance(body[0], str) and not body[0].strip():
         body.pop(0)
+    kept = pull_is_the_break(body)
+    if len(kept) != len(body):
+        imp.note("<hr> after the introduction's pull quote (its own rules are the break)")
+    body = kept
 
     # the sources: one heading, one numbered list, each entry s1, s2, ...
     heads = [n for n in sources.children if isinstance(n, Node) and n.tag in ("h2", "h3")]
