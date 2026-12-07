@@ -211,10 +211,16 @@ def check_shape(fm, body, prompts_text, previous_closer):
             for it in items:
                 if is_order(it):
                     out.append(find("voice.order", it, "a check written as an order; write the state to confirm"))
-        if kind == "tonight":
-            ss = sentences(text(cb))
-            if len(ss) > 3 or sum(map(is_order, ss)) > 1:
-                out.append(find("shape.closer-content", secs[-1][0], "Try this tonight holds one action in at most three sentences"))
+        # V, 2026-12-06: the closer "needs to be a list or something catchy which the user would remember"
+        if not items:
+            out.append(find("shape.closer-list", secs[-1][0], "the closer holds no list; it ends on a list of 3 to 5 items, each led by a bold hook"))
+        if kind in ("tonight", "freebie"):
+            raw = re.findall(r"<li>(.*?)</li>", cb, re.S)
+            if raw and len(raw) != 3:
+                out.append(find("shape.closer-content", secs[-1][0], f"{len(raw)} steps; Try this tonight and the Freebie hold three"))
+            for r_ in raw:
+                if not re.match(r"\s*<(?:strong|b)>", r_):
+                    out.append(find("shape.closer-content", text(r_), "a step that does not open on its bold hook"))
         if kind == "freebie":
             ex = excerpt_text(cb)
             if not ex:
