@@ -772,8 +772,9 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
   const blog = loadBlogContent('en');
   assert.deepEqual(slugs.filter((s) => !blog.bySlug.has(s)), []);
   // 12 until 2026-12-06; 20 since the "My advice" labels came out of every article that had them; 19 since
-  // passive-income was rewritten in the repo.
-  assert.equal(slugs.length, 19);
+  // passive-income was rewritten in the repo; 23 since the pull quotes (V, 2026-12-07) gave four articles their
+  // first corrections (20-beautifully-designed, free-vs-paid, pre-launch, what-beta-readers).
+  assert.equal(slugs.length, 23);
   // An article rewritten in the repo (V, 2026-12-06) is one the importer leaves alone: it is a post here, it has
   // no live corrections, and its old ones stay on record under "_absorbed".
   const rewritten = Object.keys(corrections._rewritten ?? {});
@@ -782,6 +783,41 @@ test('blog: every correction in tools/blog/corrections.json is for a post that i
     assert.ok(blog.bySlug.has(s), `${s}: rewritten, and a post here`);
     assert.ok(!(s in corrections), `${s}: rewritten, so no corrections apply to it`);
     assert.ok(Array.isArray(corrections._absorbed?.[s]), `${s}: its old corrections kept under _absorbed`);
+  }
+});
+
+test('blog: every article carries one pull quote, and a quoted one\'s page is in its sources (V, 2026-12-07)', () => {
+  // The 18 approved pull quotes go in through tools/blog/corrections.json: each was found word for word on a page
+  // read in full, and that page is among the article's sources. A re-import that lost one would fail here.
+  const PULLS: [string, string, string][] = [
+    ['inside-a-beautiful-poetry-epub', 'Poetry is the sound of language', 'https://academic.macmillan.com/academictrade/9781555974886/theartofthepoeticline'],
+    ['microtypography-small-details-transform-reading', 'Give full typographical attention', 'https://webtypography.net/intro'],
+    ['reader-friendly-margins-line-lengths', 'A book with proper margins says', 'https://craigmod.com/essays/lets_talk_about_margins/'],
+    ['free-fonts-ebooks', 'System fonts are only ‘free’', 'https://practicaltypography.com/free-fonts.html'],
+    ['the-most-overused-book-fonts', 'I think people who don’t like Comic Sans', 'https://www.dezeen.com/2014/11/27/vincent-connare-typography-interview-comic-sans-ms/'],
+    ['manga-comics-digital-layout', 'Each page-turn or page-swipe', 'https://www.publishersweekly.com/pw/by-topic/booknews/comics/article/52508-mark-waid-is-thrillbent-on-going-digital.html'],
+    ['20-beautifully-designed-digital-books', 'Typography matters because', 'https://practicaltypography.com/why-does-typography-matter.html'],
+    ['open-source-publishing-tools', 'When you lose interest in a program', 'http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html'],
+    ['free-vs-paid-tools', 'You do not have to use D2D', 'https://draft2digital.com/blog/draft2digital-introduces-improved-automated-layout-for-print/'],
+    ['epub-pdf-mobi', 'Use PDF only for documents', 'https://www.nngroup.com/articles/avoid-pdf-for-on-screen-reading/'],
+    ['what-beta-readers-look-for', 'You can never read your own book', 'https://www.theguardian.com/books/2010/feb/20/ten-rules-for-writing-fiction-part-one'],
+    ['pre-launch-checklist', 'The first law of proofreading', 'https://www.newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four'],
+    ['word-copy-paste', 'Styles are the DNA of document layout', 'https://practicaltypography.com/paragraph-and-character-styles.html'],
+    ['epub-happy-hour', 'Never send incomplete or placeholder files', 'https://itunespartner.apple.com/books/support/31-set-up-book-pre-order'],
+    ['selling-direct-vs-amazon', 'It’s about more profit per sale', 'https://www.thecreativepenn.com/2023/10/20/tips-for-selling-and-marketing-your-books-direct-to-readers/'],
+    ['best-llm-skills-writing', 'Can a machine really do the job of a writer', 'https://www.penguin.co.uk/books/58712/the-great-automatic-grammatizator-and-other-stories-by-roald-dahl-introduction-by-wendy-cooling/9780141365565'],
+    ['what-books-can-learn-from-game-design', 'We needed somehow to make sure', 'https://iwataasks.nintendo.com/interviews/wii/nsmb/0/3/'],
+    ['what-ai-means-for-independent-authors', 'Machines lack minds', 'https://media.cadc.uscourts.gov/opinions/docs/2025/03/23-5233.pdf'],
+  ];
+  const blog = loadBlogContent('en');
+  for (const p of blog.posts) {
+    assert.equal(p.body.split('<aside class="pull">').length - 1, 1, `${p.slug}: one pull quote`);
+  }
+  for (const [slug, start, href] of PULLS) {
+    const body = blog.bySlug.get(slug)!.body;
+    const [text, sources] = body.split('<section class="sources">');
+    assert.ok(text.includes(`<aside class="pull">\n<p>“${start}`), `${slug}: its pull quote, “${start}…”`);
+    assert.ok(sources.includes(`href="${href}"`), `${slug}: the pull quote's page is in its sources`);
   }
 });
 

@@ -161,6 +161,11 @@
       "from": "My advice is simpler than the law.",
       "to": "What I would suggest is simpler than the law.",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "y own advice rather than a documented rule, I'll say so.</p></section>",
+      "to": "y own advice rather than a documented rule, I'll say so.</p>\n<aside class=\"pull\"><p>“Never send incomplete or placeholder files.”</p><span>Apple Books Partner Support</span></aside></section>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Apple Books Partner Support; found word for word on the page, read in full 2026-12-07 (https://itunespartner.apple.com/books/support/31-set-up-book-pre-order)"
     }
   ],
   "ebook-mistakes-writers-make": [
@@ -395,6 +400,16 @@
       "from": "My advice is to set the document page siz",
       "to": "Set the document page siz",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "tight or the lines run too long, reading starts to feel like work.</p>",
+      "to": "tight or the lines run too long, reading starts to feel like work.</p>\n<aside class=\"pull\"><p>“A book with proper margins says, We respect you, Dear Reader, and also you, Dear Author, and you, too, Dear Book.”</p><span>Craig Mod, 2014</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Craig Mod, 2014; found word for word on the page, read in full 2026-12-07 (https://craigmod.com/essays/lets_talk_about_margins/)"
+    },
+    {
+      "from": "ite-13-1\">↩</a> <a class=\"back\" href=\"#cite-13-2\">↩</a></li>\n</ol>",
+      "to": "ite-13-1\">↩</a> <a class=\"back\" href=\"#cite-13-2\">↩</a></li>\n  <li id=\"source-14\"><a class=\"title\" href=\"https://craigmod.com/essays/lets_talk_about_margins/\">Let’s Talk About Margins</a> <span class=\"pub\">— Craig Mod, craigmod.com</span> — Originally published in August 2014 by The Message. Supports the quotation from Craig Mod.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://craigmod.com/essays/lets_talk_about_margins/)"
     }
   ],
   "microtypography-small-details-transform-reading": [
@@ -537,6 +552,16 @@
       "from": "My advice: if you use a drop cap, ch",
       "to": "If you use a drop cap, ch",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "u already have. Store rules below are as checked in December 2026.</p>",
+      "to": "u already have. Store rules below are as checked in December 2026.</p>\n  <aside class=\"pull\"><p>“Give full typographical attention even to incidental details.”</p><span>Robert Bringhurst, via webtypography.net</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Robert Bringhurst, via webtypography.net; found word for word on the page, read in full 2026-12-07 (https://webtypography.net/intro)"
+    },
+    {
+      "from": "ng.</span><a class=\"back\" href=\"#cite-13-1\">&#8617;</a></li>\n  </ol>",
+      "to": "ng.</span><a class=\"back\" href=\"#cite-13-1\">&#8617;</a></li>\n    <li id=\"source-14\"><a href=\"https://webtypography.net/intro\" target=\"_blank\" rel=\"noopener\">Introduction</a> <span class=\"source-meta\">&middot; The Elements of Typographic Style Applied to the Web, webtypography.net</span><span class=\"supports\">Supports: the quotation from Robert Bringhurst, which the site gives as the working principle of his opening chapter, The Grand Design.</span></li>\n  </ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://webtypography.net/intro)"
     }
   ],
   "10-typography-rules-worth-breaking": [
@@ -1031,6 +1056,16 @@
       "from": "In my view, the mistakes people make here are all versions of the same error,",
       "to": "Most of the mistakes people make here are versions of the same error,",
       "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": " piece works through that tension by opening one real poetry EPUB.</p>",
+      "to": " piece works through that tension by opening one real poetry EPUB.</p>\n<aside class=\"pull\"><p>“Poetry is the sound of language organized in lines.”</p><span>James Longenbach, <i>The Art of the Poetic Line</i></span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to James Longenbach, The Art of the Poetic Line; found word for word on the page, read in full 2026-12-07 (https://academic.macmillan.com/academictrade/9781555974886/theartofthepoeticline)"
+    },
+    {
+      "from": "ef=\"#cite-13\" aria-label=\"Back to citation\">&#8617;</a></li>\n</ol>",
+      "to": "ef=\"#cite-13\" aria-label=\"Back to citation\">&#8617;</a></li>\n<li id=\"source-14\"><a href=\"https://academic.macmillan.com/academictrade/9781555974886/theartofthepoeticline\">The Art of the Poetic Line</a> <span class=\"pub\">Macmillan Academic</span><br>James Longenbach’s book, published by Graywolf Press. Supports the quotation from it.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://academic.macmillan.com/academictrade/9781555974886/theartofthepoeticline)"
     }
   ],
   "publishing-short-form-digital-books": [
@@ -1455,6 +1490,11 @@
       "from": "In my experience it is the face most likely to make",
       "to": "It may be the face most likely to make",
       "why": "No first-person hedge repeated (V, 2026-12-06, after a reader's review: “No one wants your advice”): at most two per article, as the measured top blogs run (0 to 1.6 per 1,000 words). A claim keeps an honest hedge at a weaker strength (“many”, “often”, “probably”) rather than turning into a stated fact."
+    },
+    {
+      "from": "ce for calling them overused, and explains what each was made for.</p>",
+      "to": "ce for calling them overused, and explains what each was made for.</p>\n  <aside class=\"pull\"><p>“I think people who don’t like Comic Sans don’t know anything about design. They don’t understand that in design you have a brief.”</p><span>Vincent Connare, 2014</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Vincent Connare, 2014; found word for word on the page, read in full 2026-12-07 (https://www.dezeen.com/2014/11/27/vincent-connare-typography-interview-comic-sans-ms/)"
     }
   ],
   "what-ai-means-for-independent-authors": [
@@ -1602,6 +1642,11 @@
       "from": "My advice: run through this list bef",
       "to": "I would advise you to run through this list bef",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "n December 2026, and it flags my own advice wherever it gives any.</p>",
+      "to": "n December 2026, and it flags my own advice wherever it gives any.</p>\n    <aside class=\"pull\"><p>“Machines lack minds and do not intend anything.”</p><span><i>Thaler v. Perlmutter</i>, US Court of Appeals for the DC Circuit, 2025</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Thaler v. Perlmutter, US Court of Appeals for the DC Circuit, 2025; found word for word on the page, read in full 2026-12-07 (https://media.cadc.uscourts.gov/opinions/docs/2025/03/23-5233.pdf)"
     }
   ],
   "what-books-can-learn-from-game-design": [
@@ -1834,6 +1879,16 @@
       "from": "My advice: write the ending&rsquo;s ",
       "to": "I would suggest you write the ending&rsquo;s ",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": " a point is my own advice rather than a documented fact, I say so.</p>",
+      "to": " a point is my own advice rather than a documented fact, I say so.</p>\n  <aside class=\"pull\"><p>“We needed somehow to make sure the player understood that this was something really good. That’s why we made the mushroom approach you.”</p><span>Shigeru Miyamoto, <i>Iwata Asks</i></span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Shigeru Miyamoto, Iwata Asks; found word for word on the page, read in full 2026-12-07 (https://iwataasks.nintendo.com/interviews/wii/nsmb/0/3/)"
+    },
+    {
+      "from": "o;.</span><a class=\"back\" href=\"#cite-22-1\">&#8617;</a></li>\n  </ol>",
+      "to": "o;.</span><a class=\"back\" href=\"#cite-22-1\">&#8617;</a></li>\n    <li id=\"source-23\"><a href=\"https://iwataasks.nintendo.com/interviews/wii/nsmb/0/3/\" target=\"_blank\" rel=\"noopener\">Iwata Asks - New Super Mario Bros: Volume 1 - Page 4</a> <span class=\"source-meta\">&middot; Nintendo, iwataasks.nintendo.com</span><span class=\"supports\">Supports: the quotation from Shigeru Miyamoto.</span></li>\n  </ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://iwataasks.nintendo.com/interviews/wii/nsmb/0/3/)"
     }
   ],
   "free-fonts-ebooks": [
@@ -1846,6 +1901,16 @@
       "from": "So what follows is my advice, not a ruling:",
       "to": "So what follows is what I would advise, not a ruling:",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "etails that start to matter the moment a font goes inside an EPUB.</p>",
+      "to": "etails that start to matter the moment a font goes inside an EPUB.</p>\n<aside class=\"pull\"><p>“System fonts are only ‘free’ in the sense that you don’t have to pay extra for them. But they’re not ‘free’ in the deeper sense of having minimal licensing restrictions.”</p><span><i>Butterick’s Practical Typography</i></span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Butterick’s Practical Typography; found word for word on the page, read in full 2026-12-07 (https://practicaltypography.com/free-fonts.html)"
+    },
+    {
+      "from": "k\" href=\"#cite-s10\" aria-label=\"Back to the text\">↩</a></li>\n</ol>",
+      "to": "k\" href=\"#cite-s10\" aria-label=\"Back to the text\">↩</a></li>\n<li id=\"s11\"><a class=\"src-t\" href=\"https://practicaltypography.com/free-fonts.html\">“Free fonts”, Butterick’s Practical Typography</a><span class=\"src-p\">practicaltypography.com</span> Supports the quotation from it.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://practicaltypography.com/free-fonts.html)"
     }
   ],
   "selling-direct-vs-amazon": [
@@ -1853,6 +1918,16 @@
       "from": "My advice: if most readers find you ",
       "to": "I would suggest this: if most readers find you ",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "2026. Where I give advice rather than a documented rule, I say so.</p>",
+      "to": "2026. Where I give advice rather than a documented rule, I say so.</p>\n<aside class=\"pull\"><p>“It’s about more profit per sale. It’s about customer data. It’s also about faster payment.”</p><span>Joanna Penn, 2023</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Joanna Penn, 2023; found word for word on the page, read in full 2026-12-07 (https://www.thecreativepenn.com/2023/10/20/tips-for-selling-and-marketing-your-books-direct-to-readers/)"
+    },
+    {
+      "from": "k\" href=\"#cite-s28\" aria-label=\"Back to the text\">↩</a></li>\n</ol>",
+      "to": "k\" href=\"#cite-s28\" aria-label=\"Back to the text\">↩</a></li>\n<li id=\"s29\"><a class=\"src-t\" href=\"https://www.thecreativepenn.com/2023/10/20/tips-for-selling-and-marketing-your-books-direct-to-readers/\">“Tips For Selling And Marketing Your Books Direct To Readers”, 20 October 2023</a><span class=\"src-p\">The Creative Penn · thecreativepenn.com</span> Supports the quotation from Joanna Penn.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.thecreativepenn.com/2023/10/20/tips-for-selling-and-marketing-your-books-direct-to-readers/)"
     }
   ],
   "manga-comics-digital-layout": [
@@ -1865,6 +1940,16 @@
       "from": "My advice: keep one master at the la",
       "to": "I would advise you to keep one master at the la",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "ital about 76% of the ¥692.5 billion total (527.3 ÷ 692.5 ≈ 0.76).</p>",
+      "to": "ital about 76% of the ¥692.5 billion total (527.3 ÷ 692.5 ≈ 0.76).</p>\n<aside class=\"pull\"><p>“Each page-turn or page-swipe is a chance to surprise the reader.”</p><span>Mark Waid, 2012</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Mark Waid, 2012; found word for word on the page, read in full 2026-12-07 (https://www.publishersweekly.com/pw/by-topic/booknews/comics/article/52508-mark-waid-is-thrillbent-on-going-digital.html)"
+    },
+    {
+      "from": "k\" href=\"#cite-s18\" aria-label=\"Back to the text\">↩</a></li>\n</ol>",
+      "to": "k\" href=\"#cite-s18\" aria-label=\"Back to the text\">↩</a></li>\n<li id=\"s19\"><a class=\"src-t\" href=\"https://www.publishersweekly.com/pw/by-topic/booknews/comics/article/52508-mark-waid-is-thrillbent-on-going-digital.html\">“Mark Waid Is Thrillbent on Going Digital”, Todd Allen and Heidi MacDonald, 12 June 2012</a><span class=\"src-p\">Publishers Weekly · publishersweekly.com</span> Supports the quotation from Mark Waid, one of his answers in the interview.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.publishersweekly.com/pw/by-topic/booknews/comics/article/52508-mark-waid-is-thrillbent-on-going-digital.html)"
     }
   ],
   "open-source-publishing-tools": [
@@ -1872,6 +1957,16 @@
       "from": "EDRLab does not sell it as a testing tool; that is my advice.",
       "to": "EDRLab does not sell it as a testing tool; I would suggest it as one.",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "f December 2026, with the fine print the download pages leave out.</p>",
+      "to": "f December 2026, with the fine print the download pages leave out.</p>\n<aside class=\"pull\"><p>“When you lose interest in a program, your last duty to it is to hand it off to a competent successor.”</p><span>Eric S. Raymond, <i>The Cathedral and the Bazaar</i></span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Eric S. Raymond, The Cathedral and the Bazaar; found word for word on the page, read in full 2026-12-07 (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
+    },
+    {
+      "from": "k\" href=\"#cite-s49\" aria-label=\"Back to the text\">↩</a></li>\n</ol>",
+      "to": "k\" href=\"#cite-s49\" aria-label=\"Back to the text\">↩</a></li>\n<li id=\"s50\"><a class=\"src-t\" href=\"http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html\">“The Mail Must Get Through”, The Cathedral and the Bazaar</a><span class=\"src-p\">Eric S. Raymond · catb.org</span> Supports the quotation from Eric S. Raymond.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s02.html)"
     }
   ],
   "epub-pdf-mobi": [
@@ -1879,6 +1974,16 @@
       "from": "The sensible split, and this is my advice rather than any store's rule, is EPUB",
       "to": "The sensible split is EPUB",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "host. Here is which is which, store by store, as of December 2026.</p>",
+      "to": "host. Here is which is which, store by store, as of December 2026.</p>\n<aside class=\"pull\"><p>“Use PDF only for documents that users will print.”</p><span>Jakob Nielsen and Anna Kaley, Nielsen Norman Group, 2020</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Jakob Nielsen and Anna Kaley, Nielsen Norman Group, 2020; found word for word on the page, read in full 2026-12-07 (https://www.nngroup.com/articles/avoid-pdf-for-on-screen-reading/)"
+    },
+    {
+      "from": " page's title only; its body refused automated reading.</li>\n</ol>",
+      "to": " page's title only; its body refused automated reading.</li>\n<li id=\"s21\">“Avoid PDF for On-Screen Reading”, Jakob Nielsen and Anna Kaley, 28 June 2020. <span class=\"pub\">Nielsen Norman Group.</span> <a href=\"https://www.nngroup.com/articles/avoid-pdf-for-on-screen-reading/\">nngroup.com/articles/avoid-pdf-for-on-screen-reading</a>. Supports the quotation from Jakob Nielsen and Anna Kaley.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.nngroup.com/articles/avoid-pdf-for-on-screen-reading/)"
     }
   ],
   "word-copy-paste": [
@@ -1886,6 +1991,16 @@
       "from": "The order is my advice.",
       "to": "The order is what I would suggest.",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "the instructions behind it, and an e-book is made of instructions.</p>",
+      "to": "the instructions behind it, and an e-book is made of instructions.</p>\n<aside class=\"pull\"><p>“Styles are the DNA of document layout.”</p><span><i>Butterick’s Practical Typography</i></span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Butterick’s Practical Typography; found word for word on the page, read in full 2026-12-07 (https://practicaltypography.com/paragraph-and-character-styles.html)"
+    },
+    {
+      "from": " figure in the test table and the paragraphs around it.</li>\n</ol>",
+      "to": " figure in the test table and the paragraphs around it.</li>\n<li id=\"s15\">“Paragraph and character styles”. <span class=\"pub\">Butterick’s Practical Typography.</span> <a href=\"https://practicaltypography.com/paragraph-and-character-styles.html\">practicaltypography.com/paragraph-and-character-styles.html</a>. Supports the quotation from it.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://practicaltypography.com/paragraph-and-character-styles.html)"
     }
   ],
   "arc-team": [
@@ -1905,6 +2020,54 @@
       "from": "The practical point, and this is my advice rather than anyone's documentation, is that whole-book jobs",
       "to": "Well, the data suggests to me that whole-book jobs",
       "why": "No repeated “My advice” label (V, 2026-12-06: “15 entries of my advice”; use “I would advise, I would suggest, according to me, it looks like, the data suggests to me”): the advice stays, in a varied voice. The label came from the validation prompt's rule that unsourced advice be marked “My advice:”."
+    },
+    {
+      "from": "<blockquote>“Can a machine really do the job of a writer?”<cite>Penguin, book description</cite></blockquote>",
+      "to": "<aside class=\"pull\"><p>“Can a machine really do the job of a writer?”</p><span>Penguin, book description</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), Penguin’s own line, already quoted here, set as the pull quote with no new words; found word for word on the page, read in full 2026-12-07 (https://www.penguin.co.uk/books/58712/the-great-automatic-grammatizator-and-other-stories-by-roald-dahl-introduction-by-wendy-cooling/9780141365565)"
+    }
+  ],
+  "20-beautifully-designed-digital-books": [
+    {
+      "from": "onger be bought or opened, I say so, because that is a lesson too.</p>",
+      "to": "onger be bought or opened, I say so, because that is a lesson too.</p>\n<aside class=\"pull\"><p>“Typography matters because it helps conserve the most valuable resource you have as a writer—reader attention.”</p><span><i>Butterick’s Practical Typography</i></span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Butterick’s Practical Typography; found word for word on the page, read in full 2026-12-07 (https://practicaltypography.com/why-does-typography-matter.html)"
+    },
+    {
+      "from": "k\" href=\"#cite-s29\" aria-label=\"Back to the text\">↩</a></li>\n</ol>",
+      "to": "k\" href=\"#cite-s29\" aria-label=\"Back to the text\">↩</a></li>\n<li id=\"s30\"><a class=\"src-t\" href=\"https://practicaltypography.com/why-does-typography-matter.html\">“Why does typography matter?”, Butterick’s Practical Typography</a><span class=\"src-p\">practicaltypography.com</span> Supports the quotation from it.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://practicaltypography.com/why-does-typography-matter.html)"
+    }
+  ],
+  "free-vs-paid-tools": [
+    {
+      "from": " pages, as of December 2026. Prices are in US dollars, before tax.</p>",
+      "to": " pages, as of December 2026. Prices are in US dollars, before tax.</p>\n<aside class=\"pull\"><p>“You do not have to use D2D to distribute your ebooks in order to use this free conversion tool. Of course, we’d prefer it if you did!”</p><span>Draft2Digital, 2017</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Draft2Digital, 2017; found word for word on the page, read in full 2026-12-07 (https://draft2digital.com/blog/draft2digital-introduces-improved-automated-layout-for-print/)"
+    }
+  ],
+  "what-beta-readers-look-for": [
+    {
+      "from": " reading the answers without either ignoring them or obeying them.</p>",
+      "to": " reading the answers without either ignoring them or obeying them.</p>\n<aside class=\"pull\"><p>“You can never read your own book with the innocent anticipation that comes with that first delicious page of a new book, because you wrote the thing.”</p><span>Margaret Atwood, 2010</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to Margaret Atwood, 2010; found word for word on the page, read in full 2026-12-07 (https://www.theguardian.com/books/2010/feb/20/ten-rules-for-writing-fiction-part-one)"
+    },
+    {
+      "from": "nal connection, including friends and relatives.</span></li>\n    </ol>",
+      "to": "nal connection, including friends and relatives.</span></li>\n<li><a href=\"https://www.theguardian.com/books/2010/feb/20/ten-rules-for-writing-fiction-part-one\"><cite>Ten rules for writing fiction</cite></a>. The Guardian, February 2010. <span class=\"sup\">Supports: the quotation from Margaret Atwood, the eighth of her ten rules.</span></li>\n    </ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.theguardian.com/books/2010/feb/20/ten-rules-for-writing-fiction-part-one)"
+    }
+  ],
+  "pre-launch-checklist": [
+    {
+      "from": "ink. This is the list to work through while fixes are still cheap.</p>",
+      "to": "ink. This is the list to work through while fixes are still cheap.</p>\n<aside class=\"pull\"><p>“The first law of proofreading is that no one cares as much as the author, with the possible exception of the author’s mother.”</p><span>John McPhee, 2024</span></aside>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), set after the introduction, credited to John McPhee, 2024; found word for word on the page, read in full 2026-12-07 (https://www.newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four)"
+    },
+    {
+      "from": "40</a>. Supports the two-postponement, six-month limit.</li>\n</ol>",
+      "to": "40</a>. Supports the two-postponement, six-month limit.</li>\n<li id=\"s29\">“Tabula Rasa: Volume Four”, John McPhee. <span class=\"pub\">The New Yorker, the 20 May 2024 issue.</span> <a href=\"https://www.newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four\">newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four</a>. Supports the quotation from John McPhee.</li>\n</ol>",
+      "why": "V, 2026-12-07: the approved pull quote (“approved, fix the editor faults too”), its page added to the sources; found word for word on the page, read in full 2026-12-07 (https://www.newyorker.com/magazine/2024/05/20/tabula-rasa-volume-four)"
     }
   ]
 }

@@ -4,6 +4,19 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-07 — Blog: eighteen articles gain a pull quote from a real source
+
+- **A pull quote after the introduction, from a named person or page.** Margaret Atwood on reading your own book,
+  John McPhee's first law of proofreading, Craig Mod on margins, Eric S. Raymond on handing a program on, Shigeru
+  Miyamoto on the mushroom that walks towards you, a US appeals court on machines, and twelve more. Each sits
+  between the gold rules with who said it underneath, was found word for word on a page read in full, and that
+  page is in the article's sources. V approved each one.
+- **The quote is the break.** Straight after an introduction's pull quote the section break is gone: the quote's
+  own rules divide the introduction from the body, as in the two articles already shaped that way. The three
+  articles that open on a heading carry their quote at the end of the opening section, before its rule.
+- **No other words changed.** In the best-llm article the Penguin line it already quoted became its pull quote.
+  Quotation marks follow the blog's style (curly, with ‘free’ inside a quotation where the page has “free”).
+
 ## 2026-12-06 — Blog: every article ends on a list you can take away
 
 - **The last section is a card now.** Every article's closer (Before you upload, the checklists, Try this
