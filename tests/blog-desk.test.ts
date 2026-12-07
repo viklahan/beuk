@@ -99,8 +99,10 @@ test('blog desk: its picture form is the content check\'s, and its loader orders
   }
 });
 
-test('blog desk: drafts never reach git by accident (spec 4, D4)', () => {
+test('blog desk: drafts never reach git or the image by accident (spec 4, D4)', () => {
   assert.ok(readFileSync(path.join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/).includes('content/blog/en/_draft-*/'));
+  // the image copies all of content/: a build from a working tree that holds drafts must leave them out (V, 2026-12-07)
+  assert.ok(readFileSync(path.join(ROOT, '.dockerignore'), 'utf8').split(/\r?\n/).includes('content/blog/en/_draft-*'));
 });
 
 /** A content root with three real posts, so the desk can write drafts without touching the repo's. */
