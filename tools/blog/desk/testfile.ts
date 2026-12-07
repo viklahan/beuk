@@ -393,9 +393,25 @@ export function writeTestEntries(test: string, corrections: string, o: Publishin
         return out;
       });
       const ra = region(t, 'const AFTER_LINE: Record<string, string> = {\n', TABLE_CLOSE, 'table AFTER_LINE');
+      // the post's lines stay where the table has them (its comments name entries by their place); a line the post
+      // gains goes after its last, or at the end
       t = within(t, ra, (part) => {
-        const kept = part.split('\n').filter((l) => !l.startsWith(`    '${slug} `));
-        return [...kept, ...lines.map(([k, w]) => `    ${lit(k)}: ${lit(w)},`)].join('\n');
+        const want = new Map(lines.map(([k, w]) => [k, `    ${lit(k)}: ${lit(w)},`]));
+        const out: string[] = [];
+        let after = -1;
+        for (const l of part.split('\n')) {
+          if (!l.startsWith(`    '${slug} `)) {
+            out.push(l);
+            continue;
+          }
+          const key = strings(l)[0]?.value ?? '';
+          if (!want.has(key)) continue;
+          out.push(want.get(key)!);
+          want.delete(key);
+          after = out.length - 1;
+        }
+        out.splice(after < 0 ? out.length : after + 1, 0, ...want.values());
+        return out.join('\n');
       });
       const rp = region(t, PLACED_OPEN, TABLE_CLOSE, 'table PLACED');
       if (was && was.pictures.length && !keysOf(t.slice(rp.from, rp.to)).includes(slug)) throw new Shape(`tests/blog.test.ts: PLACED has no entry for ${slug}, which has pictures on main`);

@@ -92,7 +92,7 @@ const STEPS: Array<[string, string]> = [
   ['content', 'The blog’s content checks'],
   ['tests', 'The blog’s tests'],
   ['editor', 'The Beuk editor'],
-  ['branch', 'Make the branch'],
+  ['branch', 'Check the branch is free on GitHub'],
   ['commit', 'Commit the article’s files'],
   ['push', 'Push the branch to GitHub'],
   ['pr', 'Open the pull request'],
@@ -102,6 +102,22 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export const longDate = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
 /** The last lines a command said, for a step that failed. */
 const tail = (r: Ran) => (r.err || r.out).trim().split('\n').slice(-3).join(' ').slice(0, 400) || `it stopped with code ${r.code}`;
+/** Text for the public pull request: no path on this machine (a failure's words can carry one), no one mentioned and
+ *  no issue referred to (an article's words can hold "@name" or "owner/repo#12"; a zero-width space breaks each). */
+export const forGitHub = (t: string) => t
+  .replace(/(?<![\w/.])(?:file:\/\/\/?)?[A-Za-z]:[\\/](?![\\/])[^\s"'<>)\],]*/g, '(a local path)')
+  .replace(/(?<![\w.:/])(?:file:\/\/)?\/(?:home|Users|tmp|var|private|mnt|c)\/[^\s"'<>)\],]*/g, '(a local path)')
+  .replace(/@(?=[A-Za-z0-9])/g, '@​')
+  .replace(/#(?=\d)/g, '#​');
+/** Whether a process is running: a desk's worktrees are named for its process. */
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === 'EPERM';
+  }
+};
 /** Text from a heading's HTML. */
 const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&');
 
@@ -123,18 +139,19 @@ export function draftStamp(dir: string): string {
 
 // ---------------------------------------------------------------- the steps, each usable alone
 
+/** A worktree of ref in the temp folder, named for this desk's process, so another desk never takes it for a leftover. */
 export async function addWorktree(s: Setup, ref: string): Promise<string> {
-  const wt = path.join(s.tmp, `blog-desk-${randomBytes(5).toString('hex')}`);
+  const wt = path.join(s.tmp, `blog-desk-${process.pid}-${randomBytes(5).toString('hex')}`);
   const r = await s.run('git', ['worktree', 'add', '--detach', wt, ref], { cwd: s.repo, env: s.env });
   if (r.code !== 0) throw new Error(`git could not make the copy: ${tail(r)}`);
   return wt;
 }
 
 /** The worktree and the files made beside it go. The desk made it, nothing is linked into it, and what it held is
- *  either committed or discarded, so it is removed even with changes in it. */
+ *  either committed or discarded, so it is removed even with changes in it. Only this one: no prune, which would
+ *  also drop the record of any other worktree of the checkout whose folder is away just then. */
 export async function removeWorktree(s: Setup, wt: string): Promise<void> {
   await s.run('git', ['worktree', 'remove', '--force', wt], { cwd: s.repo, env: s.env });
-  await s.run('git', ['worktree', 'prune'], { cwd: s.repo, env: s.env });
   rmSync(`${wt}-files`, { recursive: true, force: true, maxRetries: 5 });
 }
 
@@ -165,7 +182,8 @@ export function writeArticle(wt: string, draftDir: string, slug: string, today: 
   const source = readFileSync(path.join(draftDir, 'post.html'), 'utf8');
   const fm = /^---\n[\s\S]*?\n---\n/.exec(source);
   if (!fm || !/^date: .*$/m.test(fm[0])) return { refused: ['post.html has no "date:" line in its front matter'] };
-  const dated = source.replace(fm[0], fm[0].replace(/^date: .*$/m, `date: ${date}`));
+  // the date line, and nothing else: spliced, so the writer's words never pass through a replacement pattern ("$&")
+  const dated = fm[0].replace(/^date: .*$/m, () => `date: ${date}`) + source.slice(fm[0].length);
   const target = was ? was.dir : path.join(en, folder);
   if (!was && existsSync(target)) return { refused: [`content/blog/en/${folder} is there already on main`] };
   const original = was ? readFileSync(was.file, 'utf8') : null;
@@ -220,7 +238,8 @@ export async function blogTests(s: Setup, wt: string): Promise<{ passed: boolean
   const hook = pathToFileURL(path.join(import.meta.dirname, 'worktree', 'node.mjs')).href;
   // a Node test runner marks its children (NODE_TEST_CONTEXT), and a marked `node --test` runs no files
   const { NODE_TEST_CONTEXT: _, ...env } = s.env;
-  const r = await s.run(process.execPath, ['--import', hook, '--test', 'tests/blog.test.ts'], { cwd: wt, env: { ...env, DESK_PACKAGES: s.packages }, timeoutMs: 600_000 });
+  // the spec reporter by name: Node 20 and 22 write TAP when the output is not a terminal, and it is read below
+  const r = await s.run(process.execPath, ['--import', hook, '--test', '--test-reporter=spec', 'tests/blog.test.ts'], { cwd: wt, env: { ...env, DESK_PACKAGES: s.packages }, timeoutMs: 600_000 });
   const count = (k: string) => Number(new RegExp(`^ℹ ${k} (\\d+)$`, 'm').exec(r.out)?.[1] ?? NaN);
   const [tests, pass, fail] = [count('tests'), count('pass'), count('fail')];
   if (!Number.isFinite(tests)) return { passed: false, said: `the blog test did not run: ${tail(r)}` };
@@ -291,7 +310,7 @@ export function prBody(p: Publication): string {
   }
   if (shown < p.findings.length) lines.push(`(${p.findings.length - shown} more not shown here: the description has a length limit. The desk shows them all.)`, '');
   for (const sk of p.editorSkipped) lines.push(`- Skipped: ${sk}`);
-  return lines.join('\n').trimEnd() + '\n';
+  return forGitHub(lines.join('\n').trimEnd()) + '\n';
 }
 
 async function step<T>(p: Publication, id: string, act: (st: Step) => Promise<T>): Promise<T> {
@@ -372,12 +391,18 @@ export function check(s: Setup, slug: string): { pub: Publication; done: Promise
 const stateOf = (p: Publication): Publication['state'] => p.state;
 
 /** "Open pull request" (spec 5.5, 5.6): on a checked publication, from its worktree. If main or the draft moved
- *  since the checks, they run again first. The branch must not be there yet, here or on origin. */
+ *  since the checks, they run again first. The commit is made on the worktree's own detached HEAD and pushed to
+ *  origin as blog/<slug>: no branch is made in the checkout, so none is left there. The branch must not be on origin
+ *  yet. Once it is, the draft is marked with it, before gh is asked: a pull request gh could not open is still
+ *  found later, by its branch. */
 export async function open(s: Setup, p: Publication): Promise<void> {
   if (p.state !== 'checked') return;
   p.state = 'opening';
   const draftDir = draftDirOf(s, p.slug);
-  let made = false;
+  const markWith = (pr: { number: number; url: string } | null, blob: string) => {
+    const mark: PrMark = { number: pr?.number ?? null, url: pr?.url ?? null, branch: p.branch, folder: p.folder, base: p.base, stamp: p.stamp, blob, at: s.today() };
+    writeFileSync(path.join(draftDir, PR_MARK), `${JSON.stringify(mark, null, 2)}\n`);
+  };
   try {
     await git(s, s.repo, 'fetch', 'origin', 'main');
     const base = await git(s, s.repo, 'rev-parse', 'refs/remotes/origin/main');
@@ -388,16 +413,15 @@ export async function open(s: Setup, p: Publication): Promise<void> {
       p.state = 'opening';
     }
     const wt = p.worktree!;
-    await step(p, 'branch', async () => {
-      const here = await s.run('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${p.branch}`], { cwd: s.repo, env: s.env });
+    await step(p, 'branch', async (st) => {
       const there = await s.run('git', ['ls-remote', '--exit-code', '--heads', 'origin', `refs/heads/${p.branch}`], { cwd: s.repo, env: s.env });
       if (there.code !== 0 && there.code !== 2) throw new Error(`GitHub could not be asked about ${p.branch}: ${tail(there)}`);
-      if (here.code === 0 || there.code === 0) {
-        throw new Error(`${p.branch} is there already${there.code === 0 ? ' on GitHub' : ' in this checkout'}: a pull request of this article may be open. Change the article in that pull request, or close it and delete the branch first.`);
+      if (there.code === 0) {
+        throw new Error(`${p.branch} is there already on GitHub: a pull request of this article may be open. Change the article in that pull request, or close it and delete the branch first.`);
       }
-      await git(s, wt, 'switch', '-q', '-c', p.branch);
-      made = true;
+      st.said = `${p.branch} is free`;
     });
+    let blob = '';
     await step(p, 'commit', async (st) => {
       const paths = [`content/blog/en/${p.folder}`, 'tests/blog.test.ts', 'tools/blog/corrections.json'];
       await git(s, wt, 'add', '-A', '--', ...paths);
@@ -405,8 +429,11 @@ export async function open(s: Setup, p: Publication): Promise<void> {
       if (stray) throw new Error(`something else changed in the copy of main, and is not committed: ${stray.split('\n').join(', ')}`);
       await git(s, wt, 'commit', '-q', '-m', p.prTitle, '-m', `Written in the blog desk: ${p.edit ? 'an edit' : 'a new article'}, dated ${longDate(p.date)}. The checks and the Beuk editor's findings are in the pull request.`);
       st.said = (await git(s, wt, 'rev-parse', '--short', 'HEAD'));
+      // the article's page as the pull request leaves it: main has the article once it has this
+      blob = await git(s, wt, 'rev-parse', `HEAD:content/blog/en/${p.folder}/post.html`);
     });
-    await step(p, 'push', () => git(s, wt, 'push', '-q', 'origin', `${p.branch}:refs/heads/${p.branch}`));
+    await step(p, 'push', () => git(s, wt, 'push', '-q', 'origin', `HEAD:refs/heads/${p.branch}`));
+    markWith(null, blob);
     await step(p, 'pr', async (st) => {
       const body = path.join(`${wt}-files`, 'pull-request.md');
       mkdirSync(path.dirname(body), { recursive: true });
@@ -417,17 +444,12 @@ export async function open(s: Setup, p: Publication): Promise<void> {
       p.pr = { number: Number(url[1]), url: url[0] };
       st.said = `#${p.pr.number}`;
     });
-    const mark: PrMark = { number: p.pr!.number, url: p.pr!.url, branch: p.branch, folder: p.folder, base: p.base, stamp: p.stamp, at: s.today() };
-    writeFileSync(path.join(draftDir, PR_MARK), `${JSON.stringify(mark, null, 2)}\n`);
+    markWith(p.pr, blob);
     p.state = 'opened';
   } catch {
     p.state = 'failed';
   } finally {
     if (p.worktree && stateOf(p) !== 'checked') await removeWorktree(s, p.worktree);
-    // a branch made here that never reached GitHub goes with the worktree, so trying again is not refused for it
-    if (made && p.state === 'failed' && p.steps.find((x) => x.id === 'push')!.state !== 'passed') {
-      await s.run('git', ['branch', '-D', p.branch], { cwd: s.repo, env: s.env });
-    }
   }
 }
 
@@ -435,44 +457,75 @@ export async function open(s: Setup, p: Publication): Promise<void> {
 
 export type Merged = { mark: PrMark; state: string; onMain: boolean } | { said: string };
 
-/** Whether the draft's pull request is merged, and the article on main: asked of GitHub, never assumed. */
+/** How the desk names the draft's pull request: by its number, or, if gh could not open it, by its branch. */
+export const prName = (m: PrMark) => (m.number === null ? `the pull request from ${m.branch}` : `pull request #${m.number}`);
+
+/** Whether the draft's pull request is merged, and the article on main as it left it: asked of GitHub, never
+ *  assumed. A mark without a number (gh could not open the pull request) is asked by its branch, and takes the
+ *  number GitHub gives. */
 export async function mergedState(s: Setup, slug: string): Promise<Merged> {
-  const mark = readPrMark(draftDirOf(s, slug));
+  const dir = draftDirOf(s, slug);
+  let mark = readPrMark(dir);
   if (!mark) return { said: 'This draft has not gone into a pull request.' };
-  const r = await s.run('gh', ['pr', 'view', String(mark.number), '--json', 'state'], { cwd: s.repo, env: s.env, timeoutMs: 60_000 });
-  let state = '';
+  const r = await s.run('gh', ['pr', 'view', mark.number === null ? mark.branch : String(mark.number), '--json', 'state,number,url'], { cwd: s.repo, env: s.env, timeoutMs: 60_000 });
+  let got: { state?: unknown; number?: unknown; url?: unknown } = {};
   try {
-    state = r.code === 0 ? String((JSON.parse(r.out) as { state?: unknown }).state ?? '') : '';
+    got = r.code === 0 ? JSON.parse(r.out) : {};
   } catch {
     // said below
   }
-  if (!state) return { said: `GitHub could not be asked about pull request #${mark.number}: ${tail(r)}` };
+  const state = typeof got.state === 'string' ? got.state : '';
+  if (!state) {
+    return { said: mark.number === null
+      ? `No pull request from ${mark.branch} could be found on GitHub (${tail(r)}). If there is none, open one there from that branch, then ask again.`
+      : `GitHub could not be asked about pull request #${mark.number}: ${tail(r)}` };
+  }
+  if (mark.number === null && typeof got.number === 'number' && typeof got.url === 'string') {
+    mark = { ...mark, number: got.number, url: got.url };
+    writeFileSync(path.join(dir, PR_MARK), `${JSON.stringify(mark, null, 2)}\n`);
+  }
   if (state !== 'MERGED') return { mark, state, onMain: false };
   const f = await s.run('git', ['fetch', 'origin', 'main'], { cwd: s.repo, env: s.env });
   if (f.code !== 0) return { said: `main could not be fetched from GitHub: ${tail(f)}` };
-  const there = await s.run('git', ['cat-file', '-e', `refs/remotes/origin/main:content/blog/en/${mark.folder}/post.html`], { cwd: s.repo, env: s.env });
-  return { mark, state, onMain: there.code === 0 };
+  // the page as the pull request left it: an edit's folder was on main all along, so its being there says nothing
+  const there = await s.run('git', ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/main:content/blog/en/${mark.folder}/post.html`], { cwd: s.repo, env: s.env });
+  return { mark, state, onMain: there.code === 0 && there.out.trim() === mark.blob };
 }
 
-/** The draft removed, once a person asks and only if its pull request is merged, the article is on main, and the
- *  draft has not changed since the pull request was opened. */
+/** The draft removed, once a person asks and only if its pull request is merged, main has the article as the pull
+ *  request left it, and the draft has not changed since the pull request was opened. */
 export async function removeDraft(s: Setup, slug: string): Promise<{ removed: true } | { said: string }> {
   const m = await mergedState(s, slug);
   if ('said' in m) return m;
-  if (m.state !== 'MERGED') return { said: `Pull request #${m.mark.number} is not merged yet (GitHub says ${m.state.toLowerCase()}): the draft stays.` };
-  if (!m.onMain) return { said: `Pull request #${m.mark.number} is merged, but main does not have content/blog/en/${m.mark.folder} yet: the draft stays.` };
+  const name = prName(m.mark);
+  const Name = name[0].toUpperCase() + name.slice(1);
+  if (m.state !== 'MERGED') return { said: `${Name} is not merged yet (GitHub says ${m.state.toLowerCase()}): the draft stays.` };
+  if (!m.onMain) return { said: `${Name} is merged, but main does not have content/blog/en/${m.mark.folder}/post.html as the pull request left it (not yet, or changed since): the draft stays.` };
   const dir = draftDirOf(s, slug);
-  if (draftStamp(dir) !== m.mark.stamp) return { said: `The draft changed after pull request #${m.mark.number} was opened, and those changes are only in the draft: publish them, or copy what you need, first.` };
+  if (draftStamp(dir) !== m.mark.stamp) return { said: `The draft changed after ${name} was opened, and those changes are only in the draft: publish them, or copy what you need, first.` };
   rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
   return { removed: true };
 }
 
-/** Worktrees a desk made and could not remove (it was stopped mid-check): its own, by name, in its own temp folder. */
+/** "Publish again": the draft's mark put aside, once a person asks and only if GitHub says its pull request was
+ *  closed without being merged. The draft stays. Its branch, if GitHub still has it, is for a person to delete. */
+export async function forgetPr(s: Setup, slug: string): Promise<{ forgotten: true } | { said: string }> {
+  const m = await mergedState(s, slug);
+  if ('said' in m) return m;
+  if (m.state !== 'CLOSED') return { said: `GitHub says ${prName(m.mark)} is ${m.state.toLowerCase()}: only one closed without being merged is put aside.` };
+  unlinkSync(path.join(draftDirOf(s, slug), PR_MARK));
+  return { forgotten: true };
+}
+
+/** Worktrees a desk made and could not remove (it was stopped mid-check): by name, in the temp folder, and only a
+ *  desk's that is no longer running. Another desk's, running beside this one, is never taken. */
 export async function sweepWorktrees(s: Setup): Promise<string[]> {
   const r = await s.run('git', ['worktree', 'list', '--porcelain'], { cwd: s.repo, env: s.env });
   if (r.code !== 0) return [];
-  const mine = r.out.split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice('worktree '.length))
-    .filter((w) => path.basename(w).startsWith('blog-desk-') && path.resolve(path.dirname(w)) === path.resolve(s.tmp));
-  for (const w of mine) await removeWorktree(s, w);
-  return mine;
+  const left = r.out.split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice('worktree '.length)).filter((w) => {
+    const by = /^blog-desk-(\d+)-[0-9a-f]+$/.exec(path.basename(w));
+    return by && path.resolve(path.dirname(w)) === path.resolve(s.tmp) && !alive(Number(by[1]));
+  });
+  for (const w of left) await removeWorktree(s, w);
+  return left;
 }

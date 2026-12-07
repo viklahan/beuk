@@ -24,7 +24,7 @@ import {
   previewScreen, publishScreen, replaceScreen, type View,
 } from './pages.js';
 import { pdfOptions, printPdf } from './pdf.js';
-import { check, mergedState, open, plannedDate, removeDraft, removeWorktree, runCommand, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
+import { check, forgetPr, mergedState, open, plannedDate, removeDraft, removeWorktree, runCommand, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
 import {
   draftDir, draftFolder, importFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, python, readPrMark, saveDraft, SLUG,
@@ -298,7 +298,7 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       }
     }
     // publishing (slice 3, spec 5): the review screen, and its forms, as Import's: the run's token, from the desk's own page
-    const pubRoute = /^\/publish\/([^/]+)(?:\/(check|open|merged|remove))?$/.exec(p);
+    const pubRoute = /^\/publish\/([^/]+)(?:\/(check|open|merged|remove|forget))?$/.exec(p);
     if (pubRoute) {
       const [, slug, act] = pubRoute;
       const dir = path.join(root, draftFolder(slug));
@@ -328,7 +328,10 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
         const busy = now && (now.state === 'checking' || now.state === 'opening');
         if (act === 'check') {
           if (!busy) {
-            if (now?.state === 'checked' && now.worktree) await removeWorktree(setup, now.worktree);
+            const old = now?.state === 'checked' ? now.worktree : null;
+            // busy from here, before anything is awaited: a second click finds it so and starts nothing
+            if (now) now.state = 'checking';
+            if (old) await removeWorktree(setup, old);
             const started = check(setup, slug);
             pubs.set(slug, started.pub);
             started.done.catch(() => undefined);
@@ -340,6 +343,13 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
           return send(res, 303, '', 'text/plain', { location: `/publish/${slug}` });
         }
         if (act === 'merged') return send(res, 200, screen(await mergedState(setup, slug)));
+        if (act === 'forget') {
+          if (busy) return send(res, 409, messageScreen('A step is running', 'Wait for it to finish, then try again.'));
+          const forgot = await forgetPr(setup, slug);
+          if ('said' in forgot) return send(res, 409, messageScreen('The pull request stays', forgot.said));
+          pubs.delete(slug);
+          return send(res, 303, '', 'text/plain', { location: `/publish/${slug}` });
+        }
         const removed = await removeDraft(setup, slug);
         if ('said' in removed) return send(res, 409, messageScreen('The draft stays', removed.said));
         pubs.delete(slug);
@@ -370,7 +380,8 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       const li = new RegExp(`<li class="tile[^"]*">\\s*<a href="/blog/${slug}">[\\s\\S]*?</li>`).exec(html);
       const ol = /(<ol class="blog-list"[^>]*>)[\s\S]*?(<\/ol>)/.exec(html);
       if (!li || !ol) return notHere(res);
-      return send(res, 200, html.replace(ol[0], `${ol[1]}\n${li[0]}\n${ol[2]}`).replace(/<header class="(?:topbar|blog-head)"[\s\S]*?<\/header>|<footer[\s\S]*?<\/footer>/g, ''));
+      // a function, so the article's words in the tile never pass through a replacement pattern ("$&")
+      return send(res, 200, html.replace(ol[0], () => `${ol[1]}\n${li[0]}\n${ol[2]}`).replace(/<header class="(?:topbar|blog-head)"[\s\S]*?<\/header>|<footer[\s\S]*?<\/footer>/g, ''));
     }
     const edit = /^\/edit\/([^/]+)$/.exec(p);
     if (edit) {

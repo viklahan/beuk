@@ -39,19 +39,23 @@ export function loadPublished(root: string): BlogContent {
 /** The pull request a draft went into (slice 3, spec 5.6): kept beside its post.html, which no copy of a post takes. */
 export const PR_MARK = '.desk-pr.json';
 export interface PrMark {
-  number: number;
-  url: string;
+  /** null: the branch is on GitHub, and gh could not open its pull request (it is found by the branch). */
+  number: number | null;
+  url: string | null;
   branch: string;
   folder: string;
   base: string | null;
   /** The draft's files' hash when the pull request was opened: a later change is only in the draft. */
   stamp: string;
+  /** The git object of the article's post.html as the pull request left it: main has the article once it has this. */
+  blob: string;
   at: string;
 }
 export function readPrMark(dir: string): PrMark | null {
   try {
     const m = JSON.parse(readFileSync(path.join(dir, PR_MARK), 'utf8')) as PrMark;
-    return typeof m.number === 'number' && typeof m.url === 'string' && typeof m.folder === 'string' ? m : null;
+    const numbered = (typeof m.number === 'number' && typeof m.url === 'string') || (m.number === null && m.url === null);
+    return numbered && typeof m.branch === 'string' && typeof m.folder === 'string' && typeof m.blob === 'string' ? m : null;
   } catch {
     return null;
   }

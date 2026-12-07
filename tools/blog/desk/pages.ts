@@ -47,7 +47,7 @@ export function articlesScreen(posts: BlogPost[], drafts: DraftCard[], token: st
     ? `<ul class="cards">\n${drafts.map((d) => `<li class="draft" data-slug="${esc(d.slug)}"><a class="card-link" href="/edit/${esc(d.slug)}">
 <span class="title">${esc(d.post?.title || d.slug)}</span>
 ${draftMeta(d)}
-<span class="saved">Saved ${esc(saved(d.saved))}</span>${d.pr ? `\n<span class="copy">In pull request #${d.pr.number}</span>` : ''}</a>
+<span class="saved">Saved ${esc(saved(d.saved))}</span>${d.pr ? `\n<span class="copy">${d.pr.number === null ? `On GitHub as ${esc(d.pr.branch)}` : `In pull request #${d.pr.number}`}</span>` : ''}</a>
 <span class="card-actions"><a class="btn small" href="/preview/draft/${esc(d.slug)}">Preview</a><a class="btn small" href="/publish/${esc(d.slug)}">Publish…</a></span></li>`).join('\n')}\n</ul>`
     : '<p class="empty">No drafts yet.</p>';
   const rows = posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}"><a class="title" href="/preview/post/${esc(p.slug)}">${esc(p.title)}</a>
@@ -270,9 +270,14 @@ export function publishScreen(v: PublishView): string {
     `<form method="post" action="/publish/${esc(v.slug)}/${act}">${tokenField(v.token)}<button class="${cls}" type="submit">${words}</button></form>`;
   const failedStep = pub?.steps.find((s) => s.state === 'failed');
   const prLink = (n: number, url: string) => `<a href="${esc(url)}">#${n}</a>`;
+  const prOf = (m: PrMark) => (m.number === null ? `The pull request from <code>${esc(m.branch)}</code>` : `Pull request #${m.number}`);
 
+  // the draft went to GitHub (in this run or an earlier one): what is left is to ask GitHub about it
+  const asking = pub?.state === 'opened' || (!!mark && (!pub || pub.state === 'failed'));
   let status: string;
-  if (!pub && mark) status = `<p class="pub-status">In pull request ${prLink(mark.number, mark.url)}, opened ${esc(longDate(mark.at))}. Once it is merged, the desk offers to remove the draft.</p>`;
+  if (pub?.state !== 'opened' && asking && mark!.number === null) {
+    status = `<p class="pub-status">On GitHub as <code>${esc(mark!.branch)}</code> since ${esc(longDate(mark!.at))}, but its pull request was not opened. Open it on GitHub from that branch; the desk then finds it by the branch.</p>`;
+  } else if (pub?.state !== 'opened' && asking) status = `<p class="pub-status">In pull request ${prLink(mark!.number!, mark!.url!)}, opened ${esc(longDate(mark!.at))}. Once it is merged, the desk offers to remove the draft.</p>`;
   else if (!pub) status = '<p class="pub-status">The checks run on a fresh copy of main, in a temporary folder: your checkout is not touched. Nothing goes to GitHub until you open the pull request.</p>';
   else if (pub.state === 'checking') status = '<p class="pub-status running">Checking. This page follows along.</p>';
   else if (pub.state === 'opening') status = '<p class="pub-status running">Opening the pull request. This page follows along.</p>';
@@ -282,9 +287,11 @@ export function publishScreen(v: PublishView): string {
 
   let merged = '';
   if (v.merged && 'said' in v.merged) merged = `<p class="pub-status bad">${esc(v.merged.said)}</p>`;
-  else if (v.merged && v.merged.state !== 'MERGED') merged = `<p class="pub-status">Pull request #${v.merged.mark.number} is not merged yet (GitHub says ${esc(v.merged.state.toLowerCase())}). The draft stays.</p>`;
-  else if (v.merged && !v.merged.onMain) merged = `<p class="pub-status">Pull request #${v.merged.mark.number} is merged, but main does not have the article yet. The draft stays.</p>`;
-  else if (v.merged) merged = `<p class="pub-status ok">Pull request #${v.merged.mark.number} is merged, and the article is on main. The draft is no longer needed.</p>${form('remove', 'Remove the draft')}`;
+  else if (v.merged && v.merged.state === 'CLOSED') {
+    merged = `<p class="pub-status">${prOf(v.merged.mark)} was closed without being merged. The draft stays. To publish it again, put that pull request aside here; if GitHub still has <code>${esc(v.merged.mark.branch)}</code>, delete the branch there first.</p>${form('forget', 'Publish again')}`;
+  } else if (v.merged && v.merged.state !== 'MERGED') merged = `<p class="pub-status">${prOf(v.merged.mark)} is not merged yet (GitHub says ${esc(v.merged.state.toLowerCase())}). The draft stays.</p>`;
+  else if (v.merged && !v.merged.onMain) merged = `<p class="pub-status">${prOf(v.merged.mark)} is merged, but main does not have the article as it left it (not yet, or changed since). The draft stays.</p>`;
+  else if (v.merged) merged = `<p class="pub-status ok">${prOf(v.merged.mark)} is merged, and the article is on main as it left it. The draft is no longer needed.</p>${form('remove', 'Remove the draft')}`;
 
   const where = v.edit
     ? `The draft replaces the files of <code>content/blog/en/${esc(v.folder)}/</code>. Its date, ${esc(longDate(v.date))}, and its address stay.`
@@ -319,12 +326,13 @@ ${pub?.body ? `<details open><summary>Description</summary><pre class="pr-body">
 </section>`;
 
   let actions = '';
-  if (!running && pub?.state !== 'opened' && !(!pub && mark)) {
+  if (asking) {
+    if (!(v.merged && !('said' in v.merged) && v.merged.onMain)) actions = form('merged', 'See whether it is merged', 'btn quiet');
+  } else if (!running) {
     actions = pub?.state === 'checked'
       ? `${form('open', 'Open pull request')}${form('check', 'Run the checks again', 'btn quiet')}`
       : form('check', pub ? 'Run the checks again' : 'Run the checks');
   }
-  if ((pub?.state === 'opened' || (!pub && mark)) && !(v.merged && !('said' in v.merged) && v.merged.onMain)) actions = form('merged', 'See whether it is merged', 'btn quiet');
 
   return page(`Publish ${v.title} · Blog desk`, `<header class="desk-top wide">
 <div><p class="back"><a href="/">All articles</a> · <a href="/edit/${esc(v.slug)}">Back to the editor</a></p><h1>Publish “${esc(v.title)}”</h1>

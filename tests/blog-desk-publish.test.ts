@@ -1,18 +1,26 @@
 /* The blog desk's publish (tools/blogeditor.spec 5, slice 3): what it writes into tests/blog.test.ts and
    tools/blog/corrections.json, on the files as they are. Each place a post has to be entered is found by its own
-   words; a place that is not there stops the publish with its name. */
+   words; a place that is not there stops the publish with its name. The expectations are read from main as it
+   stands (its newest article, its counts, its lists), so an article the desk publishes does not turn them red. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { parsePost, type BlogContent, type BlogPost } from '../src/blog/content.js';
+import { longDate } from '../tools/blog/desk/publish.js';
 import { loadPublished } from '../tools/blog/desk/store.js';
-import { lit, numberWords, strings, writeTestEntries, type Publishing } from '../tools/blog/desk/testfile.js';
+import { lit, newestFirst, nextDay, numberWords, strings, writeTestEntries, type Publishing } from '../tools/blog/desk/testfile.js';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const BLOG = path.join(REPO, 'content', 'blog', 'en');
 const TEST = readFileSync(path.join(REPO, 'tests', 'blog.test.ts'), 'utf8');
 const CORRECTIONS = readFileSync(path.join(REPO, 'tools', 'blog', 'corrections.json'), 'utf8');
+const NEWEST = newestFirst(loadPublished(BLOG).posts)[0];
+/** The day publishing gives a new article (the day after main's newest), and the day after it: these tests' today. */
+const NEXT = nextDay(NEWEST.date);
+const TODAY = nextDay(NEXT);
+/** The note marks main's articles keep, as the blog test counts them. */
+const ON_MAIN = Number(/assert\.equal\(notes, (\d+),/.exec(TEST)![1]);
 
 /** A published post's text, changed by `change`, read as the post at <date>-<slug> (its pictures from its own folder). */
 function as(blog: BlogContent, from: string, slug: string, date: string, change: (t: string) => string = (t) => t): BlogPost {
@@ -31,6 +39,29 @@ function diff(before: string, after: string): { removed: string[]; added: string
 }
 /** The lines, as diff gives them: in no particular order. */
 const same = (got: string[], want: string[], why?: string) => assert.deepEqual(got, [...want].sort(), why);
+/** The one line of the blog test that `re` matches. */
+function line(re: RegExp): string {
+  const all = TEST.split('\n').filter((l) => re.test(l));
+  assert.equal(all.length, 1, `one line of tests/blog.test.ts matches ${re}`);
+  return all[0];
+}
+/** What an edit of `slug` changes in the test's record of corrected and rewritten articles, as corrections.json
+ *  stands: an article already rewritten changes nothing there. */
+function bookkeeping(slug: string, today: string): { removed: string[]; added: string[] } {
+  const c = JSON.parse(CORRECTIONS) as Record<string, unknown> & { _rewritten?: Record<string, string> };
+  if (c._rewritten && slug in c._rewritten) return { removed: [], added: [] };
+  const live = Object.keys(c).filter((k) => !k.startsWith('_'));
+  const out = {
+    removed: [line(/^ {2}assert\.deepEqual\(rewritten, \[/)],
+    added: [`  assert.deepEqual(rewritten, [${[...Object.keys(c._rewritten ?? {}), slug].map(lit).join(', ')}]);`],
+  };
+  if (Array.isArray(c[slug])) {
+    out.removed.push(`  assert.equal(slugs.length, ${live.length});`);
+    out.added.push(`  // ${live.length - 1} since ${slug} was edited in the blog desk (${today}): its corrections are on record under "_absorbed".`,
+      `  assert.equal(slugs.length, ${live.length - 1});`);
+  }
+  return out;
+}
 /** The blog as main has it once `post` is merged. */
 function merged(blog: BlogContent, post: BlogPost): BlogContent {
   const posts = blog.posts.map((p) => (p.slug === post.slug ? post : p));
@@ -46,76 +77,81 @@ test('blog desk publish: the numbers in words, as the test names its articles', 
 test('blog desk publish: a new article is entered in every place the blog test keeps its posts, and nowhere else', () => {
   const blog = loadPublished(BLOG);
   const base = blog.bySlug.get('best-llm-skills-writing')!;
-  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', '2026-12-07');
-  const w = writeTestEntries(TEST, CORRECTIONS, { post, was: null, blog, today: '2026-12-08' });
+  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', NEXT);
+  const w = writeTestEntries(TEST, CORRECTIONS, { post, was: null, blog, today: TODAY });
   assert.ok('test' in w, JSON.stringify(w));
   assert.equal(w.corrections, null, 'corrections.json is for edits only');
   const placed = TEST.slice(TEST.indexOf("    'best-llm-skills-writing': [\n"));
   const entry = placed.slice(0, placed.indexOf('\n    ],\n') + 7).split('\n').slice(1);
   const total = blog.posts.reduce((n, p) => n + marks(p), 0);
-  assert.equal(total, 728, 'the count on main, as the test has it');
+  assert.equal(total, ON_MAIN, 'the count on main, as the test has it');
+  const n = blog.posts.length;
+  const anchor = line(/^ {2}\/\/ One a day, /);
+  const oldest = line(/^ {2}assert\.equal\(day\(\d+\), /);
+  const noted = line(/^ {2}assert\.deepEqual\(noted, \[/);
+  const tile = line(/<li class="tile newest">/);
+  // best-llm's stamp caption, from the line of the table that holds it (several posts share a line)
+  const stamp = /'best-llm-skills-writing': ('(?:[^'\\]|\\.)*'|"[^"]*"|null),/.exec(line(/^ {4}'best-llm-skills-writing': (?:'|"|null)/))![1];
+  const [y, m, d] = NEXT.split('-').map(Number);
   const { removed, added } = diff(TEST, w.test);
   same(removed, [
-    "test('blog content: the twenty-six articles, newest first, whole', () => {",
-    "  // One a day, 6 December back to 11 November, on their folders' dates (V, 2026-12-06).",
-    '  const day = (k: number) => new Date(Date.UTC(2026, 11, 6 - k)).toISOString().slice(0, 10);',
-    "  assert.equal(day(25), '2026-11-11');",
-    "  assert.deepEqual(noted, ['best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45',",
-    '    assert.match(index.html, /<li class="tile newest">\\s*<a href="\\/blog\\/the-most-overused-book-fonts">/);',
-    "  assert.equal(notes, 728, 'the marks the stored articles keep and the page leaves out (2026-12-06)');",
+    `test('blog content: the ${numberWords(n)} articles, newest first, whole', () => {`,
+    anchor,
+    line(/^ {2}const day = \(k: number\) =>/),
+    oldest,
+    noted,
+    tile,
+    line(/^ {2}assert\.equal\(notes, \d+,/),
   ]);
   same(added, [
     "  'the-desk-test-article',",
-    "test('blog content: the twenty-seven articles, newest first, whole', () => {",
-    "  // One a day, 7 December back to 11 November, on their folders' dates (V, 2026-12-06).",
-    '  const day = (k: number) => new Date(Date.UTC(2026, 11, 7 - k)).toISOString().slice(0, 10);',
-    "  assert.equal(day(26), '2026-11-11');",
-    "    'the-desk-test-article': 'Bound and checked at Beuk Studio Press.',",
-    "  assert.deepEqual(noted, ['the-desk-test-article', 'best-llm-skills-writing', 'arc-team', 'free-vs-paid-tools', 'pre-launch-checklist', 'too-late-after-45',",
+    `test('blog content: the ${numberWords(n + 1)} articles, newest first, whole', () => {`,
+    anchor.replace(/(One a day, )\d{1,2} [A-Z][a-z]+/, `$1${longDate(NEXT).replace(/ \d{4}$/, '')}`),
+    `  const day = (k: number) => new Date(Date.UTC(${y}, ${m - 1}, ${d} - k)).toISOString().slice(0, 10);`,
+    oldest.replace(/day\(\d+\)/, `day(${n})`),
+    `    'the-desk-test-article': ${stamp},`,
+    noted.replace('[', "['the-desk-test-article', "),
     "    'the-desk-test-article': [",
     ...entry, // its pictures' lines, as best-llm's, and its closing "],"
-    '    assert.match(index.html, /<li class="tile newest">\\s*<a href="\\/blog\\/the-desk-test-article">/);',
-    `  // ${728 + marks(post)} since the-desk-test-article was published from the blog desk (2026-12-08: ${marks(post)} marks).`,
-    `  assert.equal(notes, ${728 + marks(post)}, 'the marks the stored articles keep and the page leaves out (2026-12-08)');`,
+    tile.replace(NEWEST.slug, 'the-desk-test-article'),
+    `  // ${ON_MAIN + marks(post)} since the-desk-test-article was published from the blog desk (${TODAY}: ${marks(post)} marks).`,
+    `  assert.equal(notes, ${ON_MAIN + marks(post)}, 'the marks the stored articles keep and the page leaves out (${TODAY})');`,
   ], 'each place once');
   assert.equal(w.test.split("    'the-desk-test-article': [\n").length, 2);
-  assert.ok(w.test.includes("const SLUGS_NEWEST_FIRST = [\n  'the-desk-test-article',\n  'the-most-overused-book-fonts',"));
-  assert.equal(base.pictures.length, 5);
+  assert.ok(w.test.includes(`const SLUGS_NEWEST_FIRST = [\n  'the-desk-test-article',\n  '${NEWEST.slug}',`));
+  assert.ok(base.pictures.length > 0);
 });
 
 test('blog desk publish: an edited article goes on the importer\'s rewritten list, with its corrections kept on record', () => {
   const blog = loadPublished(BLOG);
-  const was = blog.bySlug.get('epub-happy-hour')!;
-  // one note mark out of the text
-  const post = as(blog, 'epub-happy-hour', 'epub-happy-hour', was.date, (t) => {
+  const before = JSON.parse(CORRECTIONS);
+  // a post the importer still corrects, with a note mark to take out
+  const was = newestFirst(blog.posts).find((p) => Array.isArray(before[p.slug]) && before[p.slug].length > 0 && marks(p) > 0)!;
+  assert.ok(was, 'main has a post with live corrections and a note mark');
+  const post = as(blog, was.slug, was.slug, was.date, (t) => {
     const mark = /<sup><a href="#s\d+">\d+<\/a><\/sup>|<a href="#s\d+"><sup>\[\d+\]<\/sup><\/a>|<sup><a href="#s\d+">\[\d+\]<\/a><\/sup>/.exec(t)![0];
-    return t.replace(mark, '');
+    return t.replace(mark, () => '');
   });
   assert.equal(marks(post), marks(was) - 1);
-  const w = writeTestEntries(TEST, CORRECTIONS, { post, was, blog, today: '2026-12-08' });
+  const w = writeTestEntries(TEST, CORRECTIONS, { post, was, blog, today: TODAY });
   assert.ok('test' in w && w.corrections, JSON.stringify(w));
-  const before = JSON.parse(CORRECTIONS);
   const after = JSON.parse(w.corrections);
-  assert.ok(Array.isArray(before['epub-happy-hour']) && before['epub-happy-hour'].length > 0);
-  assert.equal(after._rewritten['epub-happy-hour'], 'edited in the blog desk, 2026-12-08');
-  assert.deepEqual(after._absorbed['epub-happy-hour'], before['epub-happy-hour'], 'its corrections, on record under _absorbed');
-  assert.ok(!('epub-happy-hour' in after), 'no live corrections for it: the importer leaves it alone');
-  assert.equal(w.corrections, `${JSON.stringify(after, null, 2)}\n`, 'written as the file is written');
+  assert.equal(after._rewritten[was.slug], `edited in the blog desk, ${TODAY}`);
+  assert.deepEqual(after._absorbed[was.slug], before[was.slug], 'its corrections, on record under _absorbed');
+  assert.ok(!(was.slug in after), 'no live corrections for it: the importer leaves it alone');
+  // written as the file is written: the file is JSON.stringify's, two spaces and a closing newline
+  assert.equal(CORRECTIONS, `${JSON.stringify(before, null, 2)}\n`, 'corrections.json as it stands');
+  assert.equal(w.corrections, `${JSON.stringify(after, null, 2)}\n`);
+  const book = bookkeeping(was.slug, TODAY);
   const { removed, added } = diff(TEST, w.test);
-  same(removed, [
-    '  assert.equal(slugs.length, 23);',
-    "  assert.deepEqual(rewritten, ['passive-income-digital-publishing', 'too-late-after-45']);",
-    "  assert.equal(notes, 728, 'the marks the stored articles keep and the page leaves out (2026-12-06)');",
-  ]);
+  same(removed, [...book.removed, line(/^ {2}assert\.equal\(notes, \d+,/)]);
   same(added, [
-    '  // 22 since epub-happy-hour was edited in the blog desk (2026-12-08): its corrections are on record under "_absorbed".',
-    '  assert.equal(slugs.length, 22);',
-    "  assert.deepEqual(rewritten, ['passive-income-digital-publishing', 'too-late-after-45', 'epub-happy-hour']);",
-    `  // 727 since epub-happy-hour was edited in the blog desk (2026-12-08: ${marks(post)} marks, ${marks(was)} before).`,
-    "  assert.equal(notes, 727, 'the marks the stored articles keep and the page leaves out (2026-12-08)');",
+    ...book.added,
+    `  // ${ON_MAIN - 1} since ${was.slug} was edited in the blog desk (${TODAY}: ${marks(post)} marks, ${marks(was)} before).`,
+    `  assert.equal(notes, ${ON_MAIN - 1}, 'the marks the stored articles keep and the page leaves out (${TODAY})');`,
   ]);
   // edited again once that is merged: it is on the list already, and nothing about the list changes
-  const again = writeTestEntries(w.test, w.corrections, { post, was: post, blog: merged(blog, post), today: '2026-12-09' });
+  const again = writeTestEntries(w.test, w.corrections, { post, was: post, blog: merged(blog, post), today: nextDay(TODAY) });
   assert.ok('test' in again, JSON.stringify(again));
   assert.equal(again.corrections, w.corrections);
   assert.equal(again.test, w.test);
@@ -123,53 +159,53 @@ test('blog desk publish: an edited article goes on the importer\'s rewritten lis
 
 test('blog desk publish: an edited caption is changed where the test has it, and only there', () => {
   const blog = loadPublished(BLOG);
-  const was = blog.bySlug.get('the-most-overused-book-fonts')!;
-  const old = 'Times New Roman was commissioned for a newspaper, and it still behaves like one.';
-  const post = as(blog, 'the-most-overused-book-fonts', 'the-most-overused-book-fonts', was.date,
-    (t) => t.replace(`<figcaption>${old}</figcaption>`, '<figcaption>The Times kept it for 40 years.</figcaption>'));
-  assert.notEqual(post.pictures[1].caption, was.pictures[1].caption);
-  const w = writeTestEntries(TEST, CORRECTIONS, { post, was, blog, today: '2026-12-08' });
+  // a caption the test quotes on a line of its own, as the post's page writes it
+  const [was, old] = newestFirst(blog.posts).flatMap((p) => p.pictures.map((x) => [p, x.caption] as const))
+    .find(([p, c]) => c && TEST.includes(`        ${lit(c)},\n`) && readFileSync(p.file, 'utf8').includes(`<figcaption>${c}</figcaption>`))!;
+  assert.ok(was && old, 'main has a caption the test quotes');
+  const post = as(blog, was.slug, was.slug, was.date,
+    (t) => t.replace(`<figcaption>${old}</figcaption>`, () => '<figcaption>The Times kept it for 40 years.</figcaption>'));
+  const w = writeTestEntries(TEST, CORRECTIONS, { post, was, blog, today: TODAY });
   assert.ok('test' in w, JSON.stringify(w));
+  const book = bookkeeping(was.slug, TODAY);
   const { removed, added } = diff(TEST, w.test);
-  assert.ok(removed.includes(`        '${old}',`), removed.join('\n'));
-  assert.ok(added.includes("        'The Times kept it for 40 years.',"), added.join('\n'));
-  // the rest is the edit's own: the rewritten list and the count of corrected posts
-  same(removed.filter((l) => !l.includes(old)), ['  assert.equal(slugs.length, 23);',
-    "  assert.deepEqual(rewritten, ['passive-income-digital-publishing', 'too-late-after-45']);"]);
-  assert.equal(added.length, 4);
+  // the caption's line, and the rest is the edit's own: the rewritten list and the count of corrected posts
+  same(removed, [`        ${lit(old!)},`, ...book.removed]);
+  same(added, ["        'The Times kept it for 40 years.',", ...book.added]);
 });
 
 test('blog desk publish: a place the test file does not have, or a picture it cannot name, stops the publish in words', () => {
   const blog = loadPublished(BLOG);
-  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', '2026-12-07');
-  const go = (test: string, p: BlogPost = post, o: Partial<Publishing> = {}) => writeTestEntries(test, CORRECTIONS, { post: p, was: null, blog, today: '2026-12-08', ...o });
+  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', NEXT);
+  const go = (test: string, p: BlogPost = post, o: Partial<Publishing> = {}) => writeTestEntries(test, CORRECTIONS, { post: p, was: null, blog, today: TODAY, ...o });
   const refused = (w: ReturnType<typeof go>) => ('refused' in w ? w.refused.join(' | ') : 'written');
   assert.match(refused(go(TEST.replace('const SLUGS_NEWEST_FIRST = [', 'const SLUGS = ['))),
     /^tests\/blog\.test\.ts has no list SLUGS_NEWEST_FIRST where publishing enters a post/);
-  assert.match(refused(go(TEST.replace("assert.equal(notes, 728,", 'assert.equal(notes, 7280,'))), /counts 7280 note marks; main's articles keep 728/);
+  assert.match(refused(go(TEST.replace(`assert.equal(notes, ${ON_MAIN},`, `assert.equal(notes, ${ON_MAIN * 10},`))),
+    new RegExp(`counts ${ON_MAIN * 10} note marks; main's articles keep ${ON_MAIN}`));
   // one a day: a new article is dated the day after the newest
-  assert.match(refused(go(TEST, as(blog, 'best-llm-skills-writing', 'the-desk-test-article', '2026-12-09'))),
-    /one a day: the-desk-test-article is dated 2026-12-09; the newest article is dated 2026-12-06, so it must be dated 2026-12-07/);
+  assert.match(refused(go(TEST, as(blog, 'best-llm-skills-writing', 'the-desk-test-article', TODAY))),
+    new RegExp(`one a day: the-desk-test-article is dated ${TODAY}; the newest article is dated ${NEWEST.date}, so it must be dated ${NEXT}`));
   // a picture right after a heading: no table of the test can name its place
-  const atHeading = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', '2026-12-07', (t) => {
+  const atHeading = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', NEXT, (t) => {
     const pic = /^<figure class="pic">.*$/m.exec(t)![0];
-    return t.replace(`${pic}\n`, '').replace(/(\n<h2>[^\n]*<\/h2>\n)/, `$1${pic}\n`);
+    return t.replace(`${pic}\n`, '').replace(/(\n<h2>[^\n]*<\/h2>\n)/, (h) => `${h}${pic}\n`);
   });
   assert.match(refused(go(TEST, atHeading)), /pic-1\.jpg stands right after a heading: the blog's test can name a picture's place only after a paragraph or a list/);
   // an edit keeps its date and its address
   const was = blog.bySlug.get('epub-happy-hour')!;
-  assert.match(refused(go(TEST, as(blog, 'epub-happy-hour', 'epub-happy-hour', '2026-12-07'), { was })), /keeps its date/);
+  assert.match(refused(go(TEST, as(blog, 'epub-happy-hour', 'epub-happy-hour', NEXT), { was })), /keeps its date/);
 });
 
 test('blog desk publish: an edit that changes nothing changes nothing in the blog test, for every published post', () => {
   const blog = loadPublished(BLOG);
-  const listed = ["  assert.deepEqual(rewritten, ['passive-income-digital-publishing', 'too-late-after-45']);", '  assert.equal(slugs.length, 23);'];
   for (const p of blog.posts) {
-    const w = writeTestEntries(TEST, CORRECTIONS, { post: p, was: p, blog, today: '2026-12-08' });
+    const w = writeTestEntries(TEST, CORRECTIONS, { post: p, was: p, blog, today: TODAY });
     assert.ok('test' in w, `${p.slug}: ${JSON.stringify(w)}`);
-    const { removed } = diff(TEST, w.test);
-    // only the importer's list of rewritten articles (and the count of corrected ones) may change
-    assert.deepEqual(removed.filter((l) => !listed.includes(l)), [], p.slug);
+    // only the importer's record of rewritten articles may change; every other line stays, in its place
+    const book = bookkeeping(p.slug, TODAY);
+    const rest = (t: string, drop: string[]) => t.split('\n').filter((l) => !drop.includes(l));
+    assert.deepEqual(rest(w.test, book.added), rest(TEST, book.removed), p.slug);
   }
 });
 
@@ -179,9 +215,9 @@ test('blog desk publish: strings are written as the test file writes them, an ap
   assert.deepEqual(strings(`  'one', "can't", // it's a comment\n  'it\\'s', 'https://a.b/c'`).map((s) => s.value), ['one', "can't", "it's", 'https://a.b/c']);
   // a new article whose picture's heading holds an apostrophe
   const blog = loadPublished(BLOG);
-  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', '2026-12-07',
+  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', NEXT,
     (t) => t.replace('<h2>Why “best” keeps moving</h2>', "<h2>Why “best” won't sit still</h2>"));
-  const w = writeTestEntries(TEST, CORRECTIONS, { post, was: null, blog, today: '2026-12-08' });
+  const w = writeTestEntries(TEST, CORRECTIONS, { post, was: null, blog, today: TODAY });
   assert.ok('test' in w, JSON.stringify(w));
   assert.ok(w.test.includes(`      ['pic-1.jpg', 1600, 873, "Why “best” won't sit still"],`));
 });
