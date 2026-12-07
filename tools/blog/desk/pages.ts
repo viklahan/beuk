@@ -205,7 +205,7 @@ ${o.problem ? `<p class="problem" role="alert">${esc(o.problem)}</p>` : ''}
 <form class="desk-form" method="post" action="/new">${tokenField(token)}
 <label>Address <span class="hint">beuk.studio/blog/…, in lower-case words joined by hyphens</span>
 <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(o.slug ?? '')}" autocomplete="off" /></label>
-<label>Planned for <span class="hint">the day it goes out: one article a day</span>
+<label>Published date <span class="hint">the date the blog shows; it can be changed in the editor</span>
 <input name="date" type="date" required value="${esc(o.date)}" /></label>
 <div class="desk-actions"><button class="btn" type="submit">Make the draft</button><a class="btn quiet" href="/">Cancel</a></div>
 </form>
@@ -250,6 +250,8 @@ export interface PublishView {
   mark: PrMark | null;
   /** The answer to "See whether it is merged", when it was asked. */
   merged: Merged | null;
+  /** The desk's today (YYYY-MM-DD): a date after it gets a word on when the article shows. */
+  today: string;
 }
 
 const CHECKING = new Set(['checking', 'opening']);
@@ -295,7 +297,8 @@ export function publishScreen(v: PublishView): string {
 
   const where = v.edit
     ? `The draft replaces the files of <code>content/blog/en/${esc(v.folder)}/</code>. Its date, ${esc(longDate(v.date))}, and its address stay.`
-    : `The draft becomes <code>content/blog/en/${esc(v.folder)}/</code>, dated ${esc(longDate(v.date))}: the day after the newest article (one a day).`;
+    : `The draft becomes <code>content/blog/en/${esc(v.folder)}/</code>, dated ${esc(longDate(v.date))}, its published date (set in the editor).${
+      v.date > v.today ? ' The blog does not wait for that day: the article shows as soon as its pull request is merged and the site deployed.' : ''}`;
   const changes = pub && pub.files.length
     ? `<ul class="changes">\n${pub.files.map((f) => `<li class="change ${f.change}"><code>${esc(f.path)}</code> ${f.change}</li>`).join('\n')}\n</ul>`
     : `<p class="hint">With it go its entries in <code>tests/blog.test.ts</code>${v.edit ? ' and, as an edit, <code>tools/blog/corrections.json</code>' : ''}. The full list shows once the checks have written them.</p>`;

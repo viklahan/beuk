@@ -206,6 +206,35 @@ test('blog desk in a browser: a draft changed in another window is not written o
   }
 });
 
+test('blog desk in a browser: a new article\'s published date is set in the editor and saved; a published article\'s is kept', { skip }, async () => {
+  const b = await bench();
+  try {
+    await b.page.goto(`${b.desk.base}/new`);
+    await b.page.locator('input[name="slug"]').fill('a-dated-article');
+    await b.page.locator('form.desk-form button[type="submit"]').click();
+    await b.page.locator('.ProseMirror').waitFor();
+    const draft = path.join(b.root, '_draft-a-dated-article', 'post.html');
+    const box = b.page.locator('#ed-article label.ed-field', { hasText: 'Published date' }).locator('input');
+    assert.equal(await box.getAttribute('readonly'), null);
+    await box.fill('2027-01-15');
+    await saved(draft, (t) => /^date: 2027-01-15$/m.test(t));
+    assert.match((await b.page.locator('.post-meta').textContent())!, /· 15 January 2027 ·/);
+    // a cleared box takes its date back, and nothing is saved without one
+    await box.fill('');
+    assert.equal(await box.inputValue(), '2027-01-15');
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.match(readFileSync(draft, 'utf8'), /^date: 2027-01-15$/m);
+    // a published article keeps its date: the box is there to read
+    await fontsOpen(b);
+    const kept = b.page.locator('#ed-article label.ed-field', { hasText: 'Published date' });
+    assert.equal(await kept.locator('input').getAttribute('readonly'), '');
+    assert.match((await kept.textContent())!, /A published article keeps its date\./);
+    assert.deepEqual(b.errors, []);
+  } finally {
+    await b.done();
+  }
+});
+
 /** A published copy of the fonts article open in the editor; the draft's file, and the published text. */
 async function fontsOpen(b: Awaited<ReturnType<typeof bench>>): Promise<{ draft: string; published: string }> {
   const published = readFileSync(path.join(b.root, FONTS, 'post.html'), 'utf8');

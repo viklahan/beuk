@@ -236,7 +236,15 @@ export class Panels {
       field('Title', text('title')),
       field('Category', text('category', { list: 'ed-categories' }), 'One of the blog’s categories, or a new one.'),
       h('datalist', { id: 'ed-categories' }, ...this.ctx.categories.map((c) => h('option', { value: c }))),
-      field(this.ctx.published ? 'Date' : 'Planned for', h('input', { type: 'date', value: get('date'), onchange: set('date') }), 'One article a day.'),
+      this.ctx.published
+        ? field('Published date', h('input', { type: 'date', value: get('date'), readonly: true }), 'A published article keeps its date.')
+        : field('Published date', h('input', { type: 'date', value: get('date'), required: true, onchange: (e: Event) => {
+          // a cleared box takes back the date the draft has now (the panel is not drawn again while the box has the
+          // focus, so not the date it was drawn with): a draft has a date, always
+          const box = e.target as HTMLInputElement;
+          if (box.value) this.ctx.setFront('date', box.value);
+          else box.value = getFront(this.ctx.front(), 'date');
+        } }), 'The date the blog shows. The article goes up when its pull request is merged, whatever the date.'),
       this.address(),
       field('Standfirst', area('standfirst'), 'The sentence or two under the title.'),
       field('Read minutes', h('input', { type: 'number', min: '1', max: '99', class: 'ed-num', value: get('readMinutes'), oninput: set('readMinutes') }), this.wordsEl),

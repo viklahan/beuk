@@ -225,6 +225,8 @@ export function placementOf(post: BlogPost, pagePlaced: boolean, keep: Record<st
 const PLACED_OPEN = 'const PLACED: Record<string, Array<[string, number, number, string]>> = {\n';
 const CAPTIONED_OPEN = 'const CAPTIONED: Record<string, { lead: string | null; captions: string[] }> = {\n';
 const TABLE_CLOSE = '\n  };';
+/** The list of every article's date, once a writer picks a day off the one-a-day count (D1(b), V 2026-12-07). */
+export const DATES_OPEN = '  const DATES: Record<string, string> = {\n';
 
 /** The keys of a table (`'key': …`), as written in it. */
 const keysOf = (part: string) => strings(part).filter((s) => part.startsWith(': ', s.end)).map((s) => s.value);
@@ -301,8 +303,6 @@ export function writeTestEntries(test: string, corrections: string, o: Publishin
   const others = main.filter((p) => p.slug !== slug);
   if (!was) {
     if (blog.bySlug.has(slug)) refused.push(`${slug} is published already: it goes in as an edit`);
-    const want = main.length ? nextDay(main[0].date) : post.date;
-    if (post.date !== want) refused.push(`one a day: ${slug} is dated ${post.date}; the newest article is dated ${main[0].date}, so it must be dated ${want}`);
   } else if (post.slug !== was.slug || post.date !== was.date) {
     refused.push(`an edit keeps its date and its address: it is ${was.date}-${was.slug}, and stays so`);
   }
@@ -326,23 +326,51 @@ export function writeTestEntries(test: string, corrections: string, o: Publishin
       const r = region(t, 'const SLUGS_NEWEST_FIRST = [\n', '];', 'list SLUGS_NEWEST_FIRST');
       if (values(t.slice(r.from, r.to)).join() !== main.map((p) => p.slug).join()) throw new Shape(`tests/blog.test.ts: SLUGS_NEWEST_FIRST does not list main's ${main.length} articles as they are`);
       t = within(t, r, (part) => putIn(part, slug, order[order.indexOf(slug) + 1] ?? null, true));
-      // 2. one a day: the formula counts back from the new newest; its count of days grows by one
-      if (order[0] !== slug) throw new Shape(`one a day: ${slug} would not be the newest article, and the formula counts back from the newest`);
-      const d = one(t, /const day = \(k: number\) => new Date\(Date\.UTC\((\d{4}), (\d{1,2}), (\d{1,2}) - k\)\)/, 'one-a-day formula');
-      const anchor = new Date(Date.UTC(Number(d[1]), Number(d[2]), Number(d[3]))).toISOString().slice(0, 10);
-      if (anchor !== main[0].date) throw new Shape(`tests/blog.test.ts: the one-a-day formula counts back from ${anchor}, not from main's newest (${main[0].date})`);
-      t = t.replace(d[0], `const day = (k: number) => new Date(Date.UTC(${post.date.slice(0, 4)}, ${Number(post.date.slice(5, 7)) - 1}, ${Number(post.date.slice(8, 10))} - k))`);
-      const n = one(t, /assert\.equal\(day\((\d+)\), '(\d{4}-\d{2}-\d{2})'\);/, 'count of days');
-      if (Number(n[1]) !== main.length - 1) throw new Shape(`tests/blog.test.ts: the one-a-day count is day(${n[1]}), not day(${main.length - 1}) for main's ${main.length} articles`);
-      t = t.replace(n[0], `assert.equal(day(${main.length}), '${n[2]}');`);
-      t = t.replace(/(\/\/ One a day, )(\d{1,2} [A-Z][a-z]+)( back to )/, `$1${dayMonth(post.date)}$3`);
+      // 2. the dates. One a day is a formula counting back from the newest, kept while a new article is the day after
+      //    the newest. A day of the writer's choosing (D1(b)) turns it into the list of every article's date, newest
+      //    first, which from then on takes each new article in its place.
+      const dateLine = `    ${lit(slug)}: '${post.date}',`;
+      if (t.includes(DATES_OPEN)) {
+        const dr = region(t, DATES_OPEN, TABLE_CLOSE, 'table DATES');
+        const listed = strings(t.slice(dr.from, dr.to));
+        const pairs = main.flatMap((p) => [p.slug, p.date]);
+        if (listed.map((s) => s.value).join() !== pairs.join()) throw new Shape(`tests/blog.test.ts: DATES does not list main's ${main.length} articles and their dates as they are`);
+        const next = order[order.indexOf(slug) + 1] ?? null;
+        t = within(t, dr, (part) => {
+          const lines = part.split('\n');
+          const at = next === null ? -1 : lines.findIndex((l) => l.startsWith(`    ${lit(next)}: `));
+          lines.splice(at < 0 ? lines.length : at, 0, dateLine);
+          return lines.join('\n');
+        });
+      } else {
+        const d = one(t, /const day = \(k: number\) => new Date\(Date\.UTC\((\d{4}), (\d{1,2}), (\d{1,2}) - k\)\)/, 'one-a-day formula');
+        const anchor = new Date(Date.UTC(Number(d[1]), Number(d[2]), Number(d[3]))).toISOString().slice(0, 10);
+        if (anchor !== main[0].date) throw new Shape(`tests/blog.test.ts: the one-a-day formula counts back from ${anchor}, not from main's newest (${main[0].date})`);
+        const n = one(t, /assert\.equal\(day\((\d+)\), '(\d{4}-\d{2}-\d{2})'\);/, 'count of days');
+        if (Number(n[1]) !== main.length - 1) throw new Shape(`tests/blog.test.ts: the one-a-day count is day(${n[1]}), not day(${main.length - 1}) for main's ${main.length} articles`);
+        if (order[0] === slug && post.date === nextDay(main[0].date)) {
+          // one a day still: the formula counts back from the new newest; its count of days grows by one
+          t = t.replace(d[0], `const day = (k: number) => new Date(Date.UTC(${post.date.slice(0, 4)}, ${Number(post.date.slice(5, 7)) - 1}, ${Number(post.date.slice(8, 10))} - k))`);
+          t = t.replace(n[0], `assert.equal(day(${main.length}), '${n[2]}');`);
+          t = t.replace(/(\/\/ One a day, )(\d{1,2} [A-Z][a-z]+)( back to )/, `$1${dayMonth(post.date)}$3`);
+        } else {
+          const block = one(t, /(?:\/\/ One a day, [^\n]*\n {2})?const day = \(k: number\)[^\n]*\n {2}assert\.deepEqual\(blog\.posts\.map\(\(p\) => p\.date\), SLUGS_NEWEST_FIRST\.map\(\(_, k\) => day\(k\)\)\);\n {2}assert\.equal\(day\(\d+\), '\d{4}-\d{2}-\d{2}'\);/, 'one-a-day block');
+          const dates = newestFirst([...others, post]).map((p) => `    ${lit(p.slug)}: '${p.date}',`);
+          t = t.replace(block[0], () => [
+            '// Each article on its folder\'s date, newest first; two on one day go by address. The writer picks the day (V, 2026-12-07).',
+            `${DATES_OPEN}${dates.join('\n')}${TABLE_CLOSE}`,
+            '  assert.deepEqual(Object.keys(DATES), SLUGS_NEWEST_FIRST);',
+            '  assert.deepEqual(blog.posts.map((p) => p.date), SLUGS_NEWEST_FIRST.map((s) => DATES[s]));',
+          ].join('\n'));
+        }
+      }
       // 3. the test's name counts the articles
       const name = one(t, /test\('blog content: the ([a-z -]+) articles, newest first, whole'/, 'test named for the number of articles');
       if (name[1] !== numberWords(main.length)) throw new Shape(`tests/blog.test.ts names ${name[1]} articles; main has ${numberWords(main.length)}`);
       t = t.replace(name[0], `test('blog content: the ${numberWords(main.length + 1)} articles, newest first, whole'`);
-      // 8. the newest tile
+      // 8. the newest tile, if it is the newest
       const tile = one(t, new RegExp(`<li class="tile newest">\\\\s\\*<a href="\\\\/blog\\\\/${main[0].slug}">`), 'newest tile');
-      t = t.replace(tile[0], tile[0].replace(main[0].slug, slug));
+      if (order[0] === slug) t = t.replace(tile[0], tile[0].replace(main[0].slug, slug));
     }
 
     // 4. the stamp captions: every post, with its caption or null

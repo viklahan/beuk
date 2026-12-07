@@ -121,12 +121,22 @@ const alive = (pid: number) => {
 /** Text from a heading's HTML. */
 const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&');
 
-/** The date publishing gives the article: an edit keeps its own; a new one is the day after the newest (D1). */
-export function plannedDate(blog: BlogContent, slug: string, today: string): string {
-  const was = blog.bySlug.get(slug);
-  if (was) return was.date;
+/** A YYYY-MM-DD that is a day on the calendar (not 30 February). */
+export const isDay = (d: string) => {
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(`${d}T00:00:00Z`) : NaN;
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+};
+/** The date publishing gives the article: an edit keeps its own; a new one, the published date its draft carries,
+ *  set in the editor (D1(b), V 2026-12-07). */
+export function publishDate(blog: BlogContent, slug: string, draftDate: string): string {
+  return blog.bySlug.get(slug)?.date ?? draftDate;
+}
+/** The published date the New article form suggests: today, or the day after the newest article when that is later,
+ *  so articles dated ahead of today keep one a day. */
+export function suggestedDate(blog: BlogContent, today: string): string {
   const newest = newestFirst(blog.posts)[0];
-  return newest ? nextDay(newest.date) : today;
+  const next = newest ? nextDay(newest.date) : today;
+  return next > today ? next : today;
 }
 const draftDirOf = (s: Setup, slug: string) => path.join(s.repo, 'content', 'blog', 'en', draftFolder(slug));
 
@@ -171,17 +181,20 @@ export interface Placed {
 }
 
 /** The draft written into the worktree as the published article, and its entries into the blog's test (spec 5.2).
- *  A new article is dated the day after main's newest (one a day, D1); an edit keeps its date and its address. */
+ *  A new article goes out on the published date its draft carries (D1(b)); an edit keeps its date and its address. */
 export function writeArticle(wt: string, draftDir: string, slug: string, today: string): Placed | { refused: string[] } {
   if (!SLUG.test(slug)) return { refused: [`"${slug}" is not an address`] };
   const en = path.join(wt, 'content', 'blog', 'en');
   const blog = loadPublished(en); // main, before anything is written
   const was = blog.bySlug.get(slug) ?? null;
-  const date = plannedDate(blog, slug, today);
-  const folder = was ? path.basename(was.dir) : `${date}-${slug}`;
   const source = readFileSync(path.join(draftDir, 'post.html'), 'utf8');
   const fm = /^---\n[\s\S]*?\n---\n/.exec(source);
-  if (!fm || !/^date: .*$/m.test(fm[0])) return { refused: ['post.html has no "date:" line in its front matter'] };
+  const dateLine = fm ? /^date: *(.*?) *$/m.exec(fm[0]) : null;
+  if (!fm || !dateLine) return { refused: ['post.html has no "date:" line in its front matter'] };
+  const own = dateLine[1].replace(/^(['"])(.*)\1$/, '$2');
+  if (!was && !isDay(own)) return { refused: [`the published date ${own} is not a day on the calendar: set the published date in the editor`] };
+  const date = publishDate(blog, slug, own);
+  const folder = was ? path.basename(was.dir) : `${date}-${slug}`;
   // the date line, and nothing else: spliced, so the writer's words never pass through a replacement pattern ("$&")
   const dated = fm[0].replace(/^date: .*$/m, () => `date: ${date}`) + source.slice(fm[0].length);
   const target = was ? was.dir : path.join(en, folder);
@@ -351,7 +364,7 @@ async function runChecks(s: Setup, p: Publication): Promise<void> {
     const placed = await step(p, 'write', async (st) => {
       const w = writeArticle(p.worktree!, draftDir, p.slug, s.today());
       if ('refused' in w) throw new Error(w.refused.join('; '));
-      st.said = w.edit ? `an edit of content/blog/en/${w.folder}` : `content/blog/en/${w.folder}, dated ${longDate(w.date)}: the day after the newest article`;
+      st.said = w.edit ? `an edit of content/blog/en/${w.folder}` : `content/blog/en/${w.folder}, dated ${longDate(w.date)}, its published date`;
       return w;
     });
     Object.assign(p, { title: placed.title, date: placed.date, folder: placed.folder, edit: placed.edit, files: placed.files, prTitle: `Blog: ${placed.title}` });

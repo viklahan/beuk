@@ -24,7 +24,7 @@ import {
   previewScreen, publishScreen, replaceScreen, type View,
 } from './pages.js';
 import { pdfOptions, printPdf } from './pdf.js';
-import { check, forgetPr, mergedState, open, plannedDate, removeDraft, removeWorktree, runCommand, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
+import { check, forgetPr, mergedState, open, publishDate, removeDraft, removeWorktree, runCommand, suggestedDate, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
 import {
   draftDir, draftFolder, importFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, python, readPrMark, saveDraft, SLUG,
@@ -305,18 +305,19 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
       if (!SLUG.test(slug) || !existsSync(path.join(dir, 'post.html'))) return notHere(res);
       const screen = (merged: Merged | null = null): string => {
         let title: string;
+        let own: string;
         try {
-          title = loadDraft(root, slug).title;
+          ({ title, date: own } = loadDraft(root, slug));
         } catch (e) {
           return messageScreen('Not ready to publish', `The draft cannot be read yet: ${(e as Error).message.replace(/^.*?post\.html: /, '')} Open it in the editor.`);
         }
         const published = loadPublished(root);
         const live = published.bySlug.get(slug);
-        const date = plannedDate(published, slug, setup.today());
+        const date = publishDate(published, slug, own);
         const pub = pubs.get(slug) ?? null;
         return publishScreen({
           slug, token, title: pub?.title || title, edit: pub?.folder ? pub.edit : !!live, date: pub?.date || date,
-          folder: pub?.folder || (live ? path.basename(live.dir) : `${date}-${slug}`), pub, mark: readPrMark(dir), merged,
+          folder: pub?.folder || (live ? path.basename(live.dir) : `${date}-${slug}`), pub, mark: readPrMark(dir), merged, today: setup.today(),
         });
       };
       if (req.method === 'POST' && act) {
@@ -361,8 +362,8 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
 
     if (p === '/new') {
-      // the day publishing will give it (D1): the day after the newest article
-      return send(res, 200, newScreen(token, { date: plannedDate(loadPublished(root), '', setup.today()) }));
+      // today, or the day after the newest article when that is later (D1(b)): the editor can change it
+      return send(res, 200, newScreen(token, { date: suggestedDate(loadPublished(root), setup.today()) }));
     }
     // the article's tile as the blog index will show it once published: the site's own index, with only that tile
     const tile = /^\/tile\/([^/]+)$/.exec(p);
@@ -375,7 +376,7 @@ export async function startDesk(o: { root?: string; port: number; publish?: Part
         return send(res, 200, cannotShowScreen(slug, (e as Error).message.replace(/^.*?post\.html: /, '')));
       }
       const published = loadPublished(root);
-      const placed = { ...draft, date: plannedDate(published, slug, setup.today()) };
+      const placed = { ...draft, date: publishDate(published, slug, draft.date) };
       const html = renderBlogIndex(config(), withDraft(published, placed)).replaceAll(`/blog/${slug}/`, `/draft/${slug}/`);
       const li = new RegExp(`<li class="tile[^"]*">\\s*<a href="/blog/${slug}">[\\s\\S]*?</li>`).exec(html);
       const ol = /(<ol class="blog-list"[^>]*>)[\s\S]*?(<\/ol>)/.exec(html);

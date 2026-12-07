@@ -108,8 +108,9 @@ function bench(): Bench {
 }
 const done = (b: Bench) => rmSync(b.root, { recursive: true, force: true, maxRetries: 5 });
 
-/** A new article's draft: best-llm's text under a new title, dated as the writer left it, with its own pictures. */
-function newDraft(b: Bench, date = '2026-12-20'): string {
+/** A new article's draft: best-llm's text under a new title, with its own pictures, dated `date` (by default the day
+ *  after the newest, one a day). */
+function newDraft(b: Bench, date = NEXT): string {
   const from = loadPublished(path.join(b.work, 'content', 'blog', 'en')).bySlug.get('best-llm-skills-writing')!;
   const dir = path.join(b.work, 'content', 'blog', 'en', draftFolder(SLUG));
   mkdirSync(dir);
@@ -132,7 +133,7 @@ test('blog desk publish: a new article goes to its own branch on origin and a pu
     assert.equal(pub.state, 'checked', JSON.stringify(pub.steps));
     assert.deepEqual(pub.steps.map((s) => [s.id, s.state]), [['fetch', 'passed'], ['worktree', 'passed'], ['write', 'passed'],
       ['content', 'passed'], ['tests', 'passed'], ['editor', 'passed'], ['branch', 'waiting'], ['commit', 'waiting'], ['push', 'waiting'], ['pr', 'waiting']]);
-    assert.equal(pub.date, NEXT, 'dated the day after the newest article, whatever the draft said');
+    assert.equal(pub.date, NEXT, 'the draft\'s own date');
     assert.equal(pub.folder, NEW_FOLDER);
     assert.equal(pub.edit, false);
     assert.deepEqual(pub.findings.map((f) => f.check), ['shape.lede', 'voice.hedge', 'voice.hedge']);
@@ -185,6 +186,53 @@ test('blog desk publish: a new article goes to its own branch on origin and a pu
     await open(b.setup, third.pub);
     assert.equal(third.pub.state, 'opened', JSON.stringify(third.pub.steps));
     assert.equal(git(b.work, 'branch', '--list', 'blog/*'), '');
+  } finally {
+    done(b);
+  }
+});
+
+test('blog desk publish: a new article goes out on the published date set in its draft, off the one-a-day count too', async () => {
+  const b = bench();
+  const d = await deskOn(b);
+  try {
+    // a day of the writer's choosing, a fortnight after the day one a day would give (and after the bench's today)
+    const day = new Date(Date.parse(`${NEXT}T00:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
+    assert.ok(day > b.setup.today());
+    newDraft(b, day);
+    // the plan says the date, and that the blog shows the article once it is live, whatever its date
+    const plan = (await d.page(`/publish/${SLUG}`)).html;
+    assert.ok(plan.includes(`becomes <code>content/blog/en/${day}-${SLUG}/</code>, dated ${longDate(day)}, its published date (set in the editor).`), plan);
+    assert.ok(plan.includes('The blog does not wait for that day: the article shows as soon as its pull request is merged and the site deployed.'));
+    const started = check(b.setup, SLUG);
+    await started.done;
+    const pub = started.pub;
+    assert.equal(pub.state, 'checked', JSON.stringify(pub.steps));
+    assert.equal(pub.date, day);
+    assert.equal(pub.folder, `${day}-${SLUG}`);
+    assert.match(pub.steps.find((s) => s.id === 'write')!.said, new RegExp(`dated ${longDate(day)}, its published date`));
+    await open(b.setup, pub);
+    assert.equal(pub.state, 'opened', JSON.stringify(pub.steps));
+    const published = git(b.origin, 'show', `blog/${SLUG}:content/blog/en/${day}-${SLUG}/post.html`);
+    assert.match(published, new RegExp(`^date: ${day}$`, 'm'));
+    // the blog test's one-a-day count is now the list of every article's date
+    const test = git(b.origin, 'show', `blog/${SLUG}:tests/blog.test.ts`);
+    assert.ok(test.includes(`    '${SLUG}': '${day}',`), 'its date, in the list of dates');
+    assert.ok(!test.includes('const day = (k: number)'));
+  } finally {
+    await d.desk.close();
+    done(b);
+  }
+});
+
+test('blog desk publish: a draft whose date is not a day on the calendar is refused at the write, in words', async () => {
+  const b = bench();
+  try {
+    newDraft(b, '2026-02-30');
+    const started = check(b.setup, SLUG);
+    await started.done;
+    assert.equal(started.pub.state, 'failed');
+    assert.match(started.pub.steps.find((s) => s.id === 'write')!.said, /2026-02-30 is not a day on the calendar: set the published date in the editor/);
+    assert.equal(b.calls.filter((c) => c.cmd === 'gh').length, 0);
   } finally {
     done(b);
   }
@@ -288,6 +336,10 @@ test('blog desk publish: the real blog test and the real Beuk editor, in a workt
     for (const f of ['thumb.jpg', 'thumb-640.jpg']) writeFileSync(path.join(draft, f), Buffer.concat([readFileSync(path.join(draft, f)), Buffer.from([0])]));
     const w = writeArticle(wt, draft, SLUG, '2026-12-08');
     assert.ok(!('refused' in w), JSON.stringify(w));
+    // on best-llm's own day, which the draft kept: two on one day, so the blog test's one-a-day count becomes the
+    // list of every article's date, and the real test has to take that list
+    assert.equal(w.date, from.date);
+    assert.match(readFileSync(path.join(wt, 'tests', 'blog.test.ts'), 'utf8'), new RegExp(`\\n {4}'${SLUG}': '${from.date}',\\n`));
     assert.deepEqual(contentChecks(wt), []);
     const t = await blogTests(setup, wt);
     assert.ok(t.passed, t.said);
@@ -332,8 +384,11 @@ test('blog desk publish screen: what goes in, the checks with their results, the
   const b = bench();
   const d = await deskOn(b);
   try {
-    // the new-article form suggests the day publishing will give it (D1): the day after the newest article
-    assert.ok((await d.page('/new')).html.includes(`<input name="date" type="date" required value="${NEXT}" />`));
+    // the new-article form asks for the published date; it suggests today, or the day after the newest article when
+    // that is later (articles dated ahead of today keep one a day)
+    const form = (await d.page('/new')).html;
+    const suggested = b.setup.today() > NEXT ? b.setup.today() : NEXT;
+    assert.ok(form.includes(`<label>Published date <span class="hint">the date the blog shows; it can be changed in the editor</span>\n<input name="date" type="date" required value="${suggested}" /></label>`), form);
     newDraft(b);
     const home = (await d.page('/')).html;
     assert.match(home, /<a class="btn small" href="\/publish\/the-desk-test-article">Publish…<\/a>/);
@@ -341,7 +396,8 @@ test('blog desk publish screen: what goes in, the checks with their results, the
     const plan = (await d.page(`/publish/${SLUG}`)).html;
     assert.match(plan, /<h1>Publish “The desk test article”<\/h1>/);
     assert.ok(plan.includes(`becomes <code>content/blog/en/${NEW_FOLDER}/</code>`));
-    assert.ok(plan.includes(`dated ${longDate(NEXT)}: the day after the newest article`));
+    assert.ok(plan.includes(`dated ${longDate(NEXT)}, its published date (set in the editor).`), plan);
+    assert.equal(plan.includes('does not wait for'), NEXT > b.setup.today(), 'a word on the day it shows only for a date after today');
     assert.match(plan, /<code>blog\/the-desk-test-article<\/code>/);
     assert.match(plan, /Blog: The desk test article/);
     assert.match(plan, /<button class="btn" type="submit">Run the checks<\/button>/);

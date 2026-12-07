@@ -183,9 +183,8 @@ test('blog desk publish: a place the test file does not have, or a picture it ca
     /^tests\/blog\.test\.ts has no list SLUGS_NEWEST_FIRST where publishing enters a post/);
   assert.match(refused(go(TEST.replace(`assert.equal(notes, ${ON_MAIN},`, `assert.equal(notes, ${ON_MAIN * 10},`))),
     new RegExp(`counts ${ON_MAIN * 10} note marks; main's articles keep ${ON_MAIN}`));
-  // one a day: a new article is dated the day after the newest
-  assert.match(refused(go(TEST, as(blog, 'best-llm-skills-writing', 'the-desk-test-article', TODAY))),
-    new RegExp(`one a day: the-desk-test-article is dated ${TODAY}; the newest article is dated ${NEWEST.date}, so it must be dated ${NEXT}`));
+  // the article that is published already goes in as an edit
+  assert.match(refused(go(TEST, as(blog, 'best-llm-skills-writing', 'best-llm-skills-writing', NEXT))), /best-llm-skills-writing is published already: it goes in as an edit/);
   // a picture right after a heading: no table of the test can name its place
   const atHeading = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', NEXT, (t) => {
     const pic = /^<figure class="pic">.*$/m.exec(t)![0];
@@ -195,6 +194,62 @@ test('blog desk publish: a place the test file does not have, or a picture it ca
   // an edit keeps its date and its address
   const was = blog.bySlug.get('epub-happy-hour')!;
   assert.match(refused(go(TEST, as(blog, 'epub-happy-hour', 'epub-happy-hour', NEXT), { was })), /keeps its date/);
+});
+
+/** The values of the list or table that starts at `open` in the test text, in order (a table's keys and values). */
+function listed(t: string, open: string, close: string): string[] {
+  const from = t.indexOf(open);
+  assert.ok(from >= 0, `the test text has ${open.trim()}`);
+  return strings(t.slice(from + open.length, t.indexOf(close, from + open.length))).map((s) => s.value);
+}
+const DATES_OPEN = '  const DATES: Record<string, string> = {\n';
+/** The blog as main has it once `post`, a new article, is merged. */
+function added(blog: BlogContent, post: BlogPost): BlogContent {
+  const posts = [...blog.posts, post];
+  return { ...blog, posts, bySlug: new Map(posts.map((p) => [p.slug, p])) };
+}
+
+test('blog desk publish: a new article on a day of its own: the one-a-day count becomes the list of every article\'s date', () => {
+  const blog = loadPublished(BLOG);
+  // two days after the newest, where one a day gives one
+  const post = as(blog, 'best-llm-skills-writing', 'the-desk-test-article', TODAY);
+  const w = writeTestEntries(TEST, CORRECTIONS, { post, was: null, blog, today: TODAY });
+  assert.ok('test' in w, JSON.stringify(w));
+  const order = newestFirst([...blog.posts, post]);
+  // the formula and its count go; in their place each article's date, newest first, one line each, held to the list
+  assert.ok(!w.test.includes('const day = (k: number)'), 'no formula');
+  assert.doesNotMatch(w.test, /assert\.equal\(day\(\d+\), /);
+  assert.ok(w.test.includes([DATES_OPEN.trimEnd(), ...order.map((p) => `    ${lit(p.slug)}: '${p.date}',`), '  };',
+    '  assert.deepEqual(Object.keys(DATES), SLUGS_NEWEST_FIRST);',
+    '  assert.deepEqual(blog.posts.map((p) => p.date), SLUGS_NEWEST_FIRST.map((s) => DATES[s]));'].join('\n')), 'the dates, in the formula\'s place');
+  assert.ok(!w.test.includes('// One a day, '), 'its comment goes with it');
+  // the rest as for any new article: the newest, so its tile is the newest
+  assert.deepEqual(listed(w.test, 'const SLUGS_NEWEST_FIRST = [\n', '];'), order.map((p) => p.slug));
+  assert.ok(w.test.includes(line(/<li class="tile newest">/).replace(NEWEST.slug, 'the-desk-test-article')));
+  assert.ok(w.test.includes(`test('blog content: the ${numberWords(blog.posts.length + 1)} articles, newest first, whole'`));
+});
+
+test('blog desk publish: two articles on one day go by address, and the list of dates takes each new one in its place', () => {
+  const blog = loadPublished(BLOG);
+  // on the day of an article in the middle of the list, and after it by address
+  const mid = newestFirst(blog.posts)[5];
+  const post = as(blog, 'best-llm-skills-writing', 'zz-desk-test-article', mid.date);
+  const w = writeTestEntries(TEST, CORRECTIONS, { post, was: null, blog, today: TODAY });
+  assert.ok('test' in w, JSON.stringify(w));
+  const order = newestFirst([...blog.posts, post]);
+  assert.equal(order[order.findIndex((p) => p.slug === mid.slug) + 1].slug, 'zz-desk-test-article');
+  assert.deepEqual(listed(w.test, 'const SLUGS_NEWEST_FIRST = [\n', '];'), order.map((p) => p.slug));
+  assert.deepEqual(listed(w.test, DATES_OPEN, '\n  };'), order.flatMap((p) => [p.slug, p.date]));
+  assert.ok(w.test.includes(line(/<li class="tile newest">/)), 'not the newest: the newest tile stays');
+  // a second new article, on the list main has once the first is merged: one more line in it, and none changed
+  const second = as(blog, 'best-llm-skills-writing', 'a-second-desk-article', NEXT);
+  const again = writeTestEntries(w.test, CORRECTIONS, { post: second, was: null, blog: added(blog, post), today: TODAY });
+  assert.ok('test' in again, JSON.stringify(again));
+  const { removed, added: gained } = diff(w.test, again.test);
+  const dated = /^ {4}'[a-z0-9-]+': '\d{4}-\d{2}-\d{2}',$/;
+  assert.deepEqual(removed.filter((l) => dated.test(l)), []);
+  assert.deepEqual(gained.filter((l) => dated.test(l)), [`    'a-second-desk-article': '${NEXT}',`]);
+  assert.deepEqual(listed(again.test, DATES_OPEN, '\n  };'), newestFirst([...blog.posts, post, second]).flatMap((p) => [p.slug, p.date]));
 });
 
 test('blog desk publish: an edit that changes nothing changes nothing in the blog test, for every published post', () => {

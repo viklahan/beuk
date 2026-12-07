@@ -309,7 +309,7 @@ l. Each picture inside the article stands where the placement test can name it: 
    see 5.3)
 m. Every /blog/ link is a post. (check)
 n. The front matter is as in 1.2, and the date is the folder's. (parsePost)
-o. One article a day. (test; see D1)
+o. A new article's date is a day on the calendar; it is the date set in the editor. (desk; see D1)
 
 The Beuk editor's findings are a separate list: shown for a person to read, never blocking.
 
@@ -484,7 +484,12 @@ D1. One a day.
     (b) Publish replaces the formula with the list of dates: any date, and two posts on one day go by
         address.
     I recommend (a) while the blog posts daily.
-    DECIDED: (a).
+    DECIDED: (a). Then V, 2026-12-07: "can we have a 'Published Date' textbox on the editor where I can
+    change the dates". Now (b): a new article goes out on the published date set in the editor. The
+    formula stays while each new article is the day after the newest; the first that is not turns it into
+    the list of dates, which takes each new article in its place from then on. A published article keeps
+    its date (its box is read-only). The blog shows an article once it is merged and deployed, whatever
+    its date: it does not hold one back until its day.
 
 D2. Edits to published posts, and re-imports.
     24 of the 26 posts are not on the importer's skip list. Re-importing one from the writer's folder
