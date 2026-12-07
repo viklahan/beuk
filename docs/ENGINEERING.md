@@ -4384,6 +4384,12 @@ repo) on every pull request, on every push to `main`, and by hand
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
   set, so a missing oracle is a red, not a condition-skip.
+- **blog tools (Python)**: the Beuk editor's tests
+  (`tools/blog/editor/test_beuk_editor.py`) and the blog importer's
+  (`tools/blog/test_import_post.py`), each run as
+  `python -I -X utf8 <file>` on Python 3.14, the version the editor runs on
+  at the Legion. They need only the standard library and no network: each
+  test puts its source page in a throwaway cache (V, 2026-12-07).
 - **page self-checks**: `node tools/page-selfchecks/run.mjs` with
   playwright-core 1.61.1 installed outside the checkout
   (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and

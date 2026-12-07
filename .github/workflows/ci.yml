@@ -4,6 +4,8 @@
 #                Linux/CI, the --test-concurrency=2 cap is for the 16 GB Windows bench)
 #   studio       studio/: npm ci, npx vitest run (the 2.0 suite; test/global-setup.ts runs the extraction first)
 #   typecheck    studio/: npm run typecheck (tsconfig.json, tests included; the build's tsconfig.build.json leaves them out)
+#   blog-tools   the Python tests of the Beuk editor (tools/blog/editor/test_beuk_editor.py) and the blog importer
+#                (tools/blog/test_import_post.py), on Python 3.14
 #   selfchecks   tools/page-selfchecks/run.mjs: client/index.html's own checks in headless Chromium, held against
 #                tools/page-selfchecks/known-not-passing.json (run.mjs exits 1 unless the result is exactly the ledger)
 #   e2e          studio/e2e/book.mjs, one job per group (E2E_ONLY=<group>), against ONE production build of the
@@ -64,6 +66,21 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx tsx tools/golden/epub-golden.mts
+
+  # The blog tools' Python tests (V, 2026-12-07: "wire the editor tests into CI"): the Beuk editor's source check and
+  # the importer's pull-quote rule. Standard library only and no network: each test puts its page in a throwaway
+  # cache. Python 3.14, the version the editor runs on at the Legion. unittest exits 1 on any failure.
+  blog-tools:
+    name: blog tools (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -I -X utf8 tools/blog/editor/test_beuk_editor.py
+      - run: python -I -X utf8 tools/blog/test_import_post.py
 
   studio:
     name: studio suite
