@@ -10,8 +10,8 @@ to make well.
   tonight, the Freebie) sits in a dark card at the end of the article, its heading a small gold label, so the
   last thing a reader sees is the thing to keep (V: "something catchy which the user would remember").
 - **The two closers that were paragraphs are lists.** "Try this tonight" in the after-45 article is three
-  numbered steps, each opening on its own words in bold: Open the manuscript, On a Mac, In under an hour. Every
-  character of the paragraph is kept. The Freebie in the passive-income article keeps its
+  numbered steps, each opening on its words in bold: Open the manuscript, Talk one page into it, In under an
+  hour. Splitting the first sentence leaves out one "and" and makes a comma a full stop (V's choice). The Freebie in the passive-income article keeps its
   prompt word for word and adds three steps: Copy it, Change the scene, Keep the last line.
 
 ## 2026-12-06 — Blog: "too late after 45" speaks to 45 to 65

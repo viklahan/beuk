@@ -612,9 +612,10 @@ test('blog: every closer is a list (V, 2026-12-06)', () => {
   const closer = (p: BlogPost) => { const a = p.body.split('<section class="sources">')[0]; return a.slice(a.lastIndexOf('<h2>')); };
   for (const p of blog.posts) assert.match(closer(p), /<(ul|ol)\b/, `${p.slug}: its closer holds a list`);
   const plain = (h: string) => h.replace(/<h2>.*?<\/h2>/, '').replace(/<\/(li|p)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  // Try this tonight in three steps, every character of the paragraph kept: the content is the writer's
+  // Try this tonight in three steps. Splitting the first sentence leaves out one "and" and makes one comma a full
+  // stop, which V chose over keeping every character (2026-12-06: "talk one page"): the hooks are his words.
   assert.equal(plain(closer(blog.bySlug.get('too-late-after-45')!)),
-    'Open the manuscript, or a blank page, and talk one page into it instead of typing. On a Mac, dictation lets you speak “anywhere you can type”. In under an hour, “too late” becomes a page that exists.');
+    'Open the manuscript, or a blank page. Talk one page into it instead of typing. On a Mac, dictation lets you speak “anywhere you can type”. In under an hour, “too late” becomes a page that exists.');
   // the Freebie keeps its two sentences and its prompt, word for word, then three steps
   const free = closer(blog.bySlug.get('passive-income-digital-publishing')!);
   assert.match(plain(free), /^An image model made the picture at the top of this article from the prompt below\. The prompt is free to copy, change and reuse\. Wide 16:9 oil painting of a small book market stall at dusk: .* no lettering of any kind\. /);
