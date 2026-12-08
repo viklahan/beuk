@@ -344,6 +344,83 @@ test('redaction keeps its bars and never its words', async () => {
   assert.match(look.css, /\.rd-booklook \.rw-\d+\{width:[0-9.]+em\}/);
 });
 
+/* The engine's openings and title page write the writer's own strings
+   escaped and nothing more (chapterOpeningHtml, partDividerHtml, the title
+   page in frontBackHtml): a "||words||" there arrives as text. The sample,
+   with a redaction in every one of them, built by the real engine. */
+const REDACTED_WORDS = [
+  'TitleSecret', 'SubtitleSecret', 'AuthorSecret', 'Hidden Name', 'SubSecret', 'NumberSecret', 'EpiSecret', 'AttrSecret',
+  'PartSecret', 'PartSubSecret', 'PartNumSecret',
+];
+let redactedBook: Promise<Built> | null = null;
+const redactedSample = (): Promise<Built> => {
+  if (!redactedBook) {
+    const doc = structuredClone(docOf(SAMPLE));
+    const meta = doc.meta as Record<string, string>;
+    meta.title = 'The ||TitleSecret|| Coast';
+    meta.subtitle = 'A ||SubtitleSecret|| novella';
+    meta.author = 'April ||AuthorSecret|| Carooke';
+    const sections = doc.sections as Array<Record<string, unknown>>;
+    const ch = sections.find((s) => s.id === 'sample-sec-9')!;
+    ch.title = 'The ||Hidden Name|| Affair';
+    ch.subtitle = 'In which ||SubSecret|| returns';
+    ch.number = '||NumberSecret||';
+    ch.epigraph = { text: 'The sea ||EpiSecret|| keeps', attributedTo: 'A ||AttrSecret|| saying' };
+    sections.splice(sections.indexOf(ch), 0, {
+      ...structuredClone(ch), id: 'sample-part-1', type: 'part', kind: 'body', epigraph: undefined,
+      title: 'The ||PartSecret|| Shore', subtitle: 'Where ||PartSubSecret|| begins', number: '||PartNumSecret||',
+      content: 'The part has a few words of its own beneath its title.', plateId: null, plateAlt: '', backdropId: null, scenes: [],
+    });
+    redactedBook = buildOf(doc);
+  }
+  return redactedBook;
+};
+
+test("the openings and the title page keep a redaction's bars and never its words", async () => {
+  const b = await redactedSample();
+  // the engine wrote them as text: what this test guards against
+  const rawText = b.raw.sections.map((s) => s.html).join('\n');
+  for (const w of REDACTED_WORDS) assert.ok(rawText.includes(`||${w}||`), `the engine's raw look carries "||${w}||" (the fixture reaches it)`);
+  const { look } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));
+  const stored = JSON.stringify(look);
+  for (const w of REDACTED_WORDS) assert.ok(!stored.includes(w), `"${w}" is nowhere in the stored look`);
+  for (const s of look.sections) {
+    assert.ok(!REDACTED_WORDS.some((w) => s.label.includes(w)), `${s.id}: label "${s.label}"`);
+    assert.ok(!s.html.includes('||'), `${s.id}: no "||" left in the look`);
+  }
+  const bar = '<span class="redact" role="img" aria-label="redacted"><span class="rd-w rw-';
+  const html = (id: string) => look.sections.find((s) => s.id === id)?.html ?? '';
+  const barred = (h: string, cls: string) => {
+    const m = new RegExp(`<(h1|p)[^>]*class="${cls}"[^>]*>([\\s\\S]*?)</\\1>`).exec(h);
+    assert.ok(m, `a ${cls} is set`);
+    assert.ok(m[2].includes(bar), `${cls} holds a bar: ${m[2]}`);
+  };
+  barred(html('sample-sec-2'), 'tp-title');
+  barred(html('sample-sec-2'), 'tp-subtitle');
+  barred(html('sample-sec-2'), 'tp-author');
+  for (const cls of ['chapter-number', 'chapter-title', 'chapter-subtitle']) barred(html('sample-sec-9'), cls);
+  assert.match(html('sample-sec-9'), /<blockquote class="chapter-epigraph[^"]*"><p>The sea <span class="redact"/);
+  for (const cls of ['part-kicker', 'part-title', 'part-subtitle']) barred(html('sample-part-1'), cls);
+  // each bar's width has its rule, and no style= is left
+  for (const m of stored.matchAll(/rw-(\d+)/g)) assert.ok(look.css.includes(`.rd-booklook .rw-${m[1]}{`), `rw-${m[1]} has a rule`);
+  assert.ok(!/style=/.test(look.sections.map((s) => s.html).join('')), 'no style=');
+});
+
+test("a redaction the engine left as text: words to bars, said 'redacted' in an attribute; an unclosed one stays as typed", () => {
+  const plain = plainOf('<p data-p="0">He said <span class="redacted">█ █ █</span> to me, a || b and ||open.</p>');
+  const r = ready(prepareLook(rawOf('<h1 class="chapter-title">The ||A &amp; B|| case</h1><p>He said ||A &amp; B|| to me, a || b and ||open. <a href="#n1" title="back to ||Secret|| here">x</a></p>'), plain, new Map(), BUILT_AT, 'e'));
+  const h = r.look.sections[0].html;
+  assert.ok(!h.includes('&amp;'), h);
+  assert.ok(!h.includes('Secret'), h);
+  assert.match(h, /<h1 class="chapter-title">The <span class="redact" role="img" aria-label="redacted"><span class="rd-w rw-100"><\/span><wbr><span class="rd-w rw-100"><\/span><wbr><span class="rd-w rw-50"><\/span><\/span> case<\/h1>/);
+  assert.match(h, /a \|\| b and \|\|open\./, 'an unclosed "||" is left as the plain copy leaves it');
+  assert.match(h, /title="back to redacted here"/);
+  assert.match(h, /<p data-p="0">He said/, 'the paragraph still pins');
+  for (const n of [100, 50]) assert.ok(r.look.css.includes(`.rd-booklook .rw-${n}{`), `rw-${n}`);
+  // a redaction across a tag the look cannot bar in place: no look
+  assert.deepEqual(prepareLook(rawOf('<p>He said ||Sec<em>ret||</em> to me.</p>'), plainOf('<p data-p="0">He said x to me.</p>'), new Map(), BUILT_AT, 'e'), { why: 'failed' });
+});
+
 test("a picture the book holds is the share's own picture", async () => {
   const b = await bookOf(SAMPLE);
   const { look, images } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));

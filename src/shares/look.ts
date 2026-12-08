@@ -12,6 +12,9 @@ import { decodeEntities, sanitizeHtml } from './sanitize.js';
  *      by the engine's title page and then its copyright page when the
  *      plain copy lacks them (comments off). A plain section the engine
  *      did not set fails the look.
+ *   1b. Redactions the engine wrote as text (its openings, its title
+ *      page) become its own bars; one still readable after the
+ *      sanitiser fails the look (barRedactions, redactionLeft).
  *   2. style=: every one the engine writes is either a measured property
  *      turned into a generated class with a rule in the scoped stylesheet
  *      (a redaction bar's width on span.rd-w → rw-N; a backdrop's raster
@@ -130,6 +133,69 @@ function rewriteTags(html: string, byData: Map<string, string>, rw: Rewrite): st
     const out = attrs.map((a) => (a.value === null ? a.name : `${a.name}="${a.value.replace(/"/g, '&quot;')}"`));
     return `<${tagName}${out.length ? ' ' + out.join(' ') : ''}${selfClosed ? '/' : ''}>`;
   });
+}
+
+/* ---------- step 1b: redactions the engine left as text ----------
+
+   The engine bars a redaction in the text it reads (contentBlocksToHtml,
+   inlineMd), but its openings and title page write the writer's own
+   strings escaped and nothing more: chapterOpeningHtml (the number, the
+   title, the subtitle, the epigraph and its attribution), partDividerHtml
+   (kicker, title, subtitle), the title page (title, subtitle, author). A
+   "||words||" there arrives as text. Before anything else reads a
+   section, every one still in a text run becomes the engine's own bar
+   (redactBarHtml, index.html:31215-31221: one span.rd-w per word, its
+   width in em), which step 2 turns into width classes like any other; in
+   an attribute value it is said "redacted", as render.ts says one in an
+   alt. An "||" with no closer is left as typed, as the plain copy leaves
+   it. After the sanitiser, a redaction still readable anywhere (one that
+   runs across a tag, which no bar can cover in place) fails the look:
+   the share stays plain, where the words are barred. */
+
+/** A character's width in the bar, as the engine's redactCharEm: a wide (CJK, full-width) one a whole em, any other half. */
+const WIDE_RE = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/;
+function redactBarHtml(words: string): string {
+  const ws = words.trim().split(/\s+/).filter(Boolean);
+  return '<span class="redact" role="img" aria-label="redacted">' + ws.map((w, i) => {
+    const em = [...w].reduce((a, ch) => a + (WIDE_RE.test(ch) ? 1 : 0.5), 0) + (i < ws.length - 1 ? 0.5 : 0);
+    return `<span class="rd-w" style="width: ${Math.round(em * 100) / 100}em"></span>`;
+  }).join('<wbr/>') + '</span>';
+}
+const saidRedacted = (v: string) => v.replace(REDACT_RE, ' redacted ').replace(/ {2,}/g, ' ').trim();
+const PIECE_RE = /<!--[\s\S]*?-->|<[A-Za-z/!?](?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+|</g;
+
+function barRedactions(html: string): string {
+  if (!html.includes('||')) return html;
+  return html.replace(PIECE_RE, (piece) => {
+    if (!piece.includes('||') || piece.startsWith('<!--')) return piece;
+    if (piece === '<') return piece;
+    if (piece.startsWith('<')) {
+      return piece.replace(/(=\s*)(?:"([^"]*)"|'([^']*)')/g, (whole, eq: string, dq?: string, sq?: string) => {
+        const v = dq ?? sq ?? '';
+        const q = dq !== undefined ? '"' : "'";
+        return new RegExp(REDACT_RE.source).test(v) ? `${eq}${q}${saidRedacted(v)}${q}` : whole;
+      });
+    }
+    return piece.replace(REDACT_RE, (_m, words: string) => redactBarHtml(decodeEntities(words)));
+  });
+}
+
+/** Tags that end a line of text: a redaction never runs over one (REDACT_RE stops at a newline). */
+const LINE_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'ul', 'ol', 'blockquote', 'div', 'figure', 'figcaption', 'header', 'section', 'aside', 'br', 'hr']);
+
+/** A redaction still readable in sanitised HTML: in a text run, across inline tags, or in an attribute value. */
+function redactionLeft(safe: string): boolean {
+  const re = new RegExp(REDACT_RE.source);
+  let line = '';
+  for (const m of safe.matchAll(/<(\/?)([a-z0-9]+)([^>]*)>|[^<]+|</g)) {
+    if (!m[2]) {
+      line += decodeEntities(m[0]);
+      continue;
+    }
+    if (LINE_TAGS.has(m[2])) line += '\n';
+    for (const a of m[3].matchAll(/="([^"]*)"/g)) if (re.test(decodeEntities(a[1]))) return true;
+  }
+  return re.test(line);
 }
 
 /* ---------- step 5: pins ---------- */
@@ -350,10 +416,11 @@ export function prepareLook(
   let matched = 0;
   let total = 0;
   for (const s of plan) {
-    // 2 and 3
-    const rewritten = rewriteTags(s.html, byData, rw);
+    // 1b, 2 and 3
+    const rewritten = rewriteTags(barRedactions(s.html), byData, rw);
     // 4
     const safe = sanitizeHtml(rewritten, { look: true, resolveImage: (id) => (rw.used.has(id) ? `beuk-img:${id}` : null) });
+    if (redactionLeft(safe)) return { why: 'failed' };
     // 5 (a page with no plain counterpart takes no comments, and no pins)
     const a = alignAnchors(safe, s.plainHtml ?? '');
     if (s.plainHtml !== null) {
