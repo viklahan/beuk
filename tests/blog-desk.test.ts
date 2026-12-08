@@ -153,7 +153,7 @@ test('blog desk: the articles screen, the preview, and a post copied into a draf
     }
     assert.ok(home.includes('6 December 2026'));
     assert.match(home, /No drafts yet\./);
-    assert.match(home, /<button[^>]* disabled[^>]*>New article<\/button>/, 'New article waits for the editor (slice 2)');
+    assert.match(home, /<a class="btn" href="\/new">New article<\/a>/, 'New article opens with the editor (slice 2)');
     assert.match(home, /<a class="btn" href="\/import">Import existing<\/a>/);
 
     // a published post's page is the renderer's, unchanged
@@ -206,6 +206,8 @@ test('blog desk: the articles screen, the preview, and a post copied into a draf
     const home2 = await (await fetch(`${desk.base}/`)).text();
     const card = home2.match(/<li class="draft" data-slug="the-most-overused-book-fonts">[\s\S]*?<\/li>/)![0];
     assert.match(card, /A copy of the published article/);
+    assert.match(card, /<a class="card-link" href="\/edit\/the-most-overused-book-fonts">/, 'the card opens the editor');
+    assert.match(card, /<a class="btn small" href="\/preview\/draft\/the-most-overused-book-fonts">Preview<\/a>/);
     assert.ok(!card.includes('planned for'), 'a copy keeps its published date, which is not a plan');
     assert.ok(statSync(path.join(draftDir, 'post.html')).mtimeMs >= copiedAt, 'saved when it was copied, not when the published file was');
     const dprev = await (await fetch(`${desk.base}/preview/draft/the-most-overused-book-fonts`)).text();

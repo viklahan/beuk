@@ -1,11 +1,13 @@
 /* The blog desk's files (tools/blogeditor.spec, sections 1 and 4): the published posts and the drafts under one
    content root (content/blog/en, or a test's copy), and a published post copied into a draft. Writes only inside
    that root, and only into _draft-<slug> folders. */
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { parsePost, type BlogContent, type BlogPost } from '../../../src/blog/content.js';
 import { frontMatter } from '../../../src/weekly/content.js';
+import { parseArticle } from './article.js';
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The files a post folder holds (spec 1.1); a copy takes these and nothing else. */
@@ -143,4 +145,139 @@ export function importToDraft(root: string, slug: string, replace = false): 'mad
   }
   if (had) removeQuietly(old); // the copy is in place; a folder that will not go yet is only clutter
   return had ? 'replaced' : 'made';
+}
+
+// ---------------------------------------------------------------- slice 2: writing a draft
+
+/** A draft's version: its bytes' hash. A save names the version it was made over, so two windows never overwrite
+ *  each other unseen. */
+export const versionOf = (text: string | Buffer) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+
+/** Why a draft's new text must not be written, in words; null when it may. The text is the editor's whole file:
+ *  LF line ends, its front matter, a final line break, and every locked block as it was read (spec 2: a block the
+ *  desk cannot represent is kept byte for byte, never rewritten; the writer may only delete one). */
+export function refusal(before: string, text: string): string | null {
+  if (text.includes('\r')) return 'The text holds a carriage return: post.html has LF line ends only.';
+  let blocks;
+  try {
+    blocks = parseArticle(text).blocks;
+  } catch (e) {
+    return `The text is not a post.html: ${(e as Error).message}.`;
+  }
+  const kept = new Map<string, number>();
+  for (const b of parseArticle(before).blocks) if (b.kind === 'locked') kept.set(b.raw, (kept.get(b.raw) ?? 0) + 1);
+  for (const b of blocks) {
+    if (b.kind !== 'locked') continue;
+    const n = kept.get(b.raw) ?? 0;
+    if (!n) return `A locked block would be written in a form it was not read in, so nothing was saved: “${b.raw.slice(0, 60)}”.`;
+    kept.set(b.raw, n - 1);
+  }
+  return null;
+}
+
+/** Write a file in the draft's folder whole or not at all: a working file beside it, then a rename over it. */
+function writeWhole(file: string, data: string | Buffer): void {
+  const tmp = path.join(path.dirname(file), `.~${path.basename(file)}-${randomBytes(6).toString('hex')}`);
+  writeFileSync(tmp, data);
+  try {
+    patiently(() => renameSync(tmp, file));
+  } catch (e) {
+    rmSync(tmp, { force: true });
+    throw e;
+  }
+}
+
+export function draftDir(root: string, slug: string): string {
+  if (!SLUG.test(slug)) throw new Error(`"${slug}" is not an address`);
+  return path.join(root, draftFolder(slug));
+}
+
+/** Save a draft's post.html over the version it was read at: 'stale' (and the version that is there) when the file
+ *  changed since; the reason when the text is refused; else the new version. */
+export function saveDraft(root: string, slug: string, version: string, text: string):
+  { saved: string } | { stale: string } | { refused: string } {
+  const file = path.join(draftDir(root, slug), 'post.html');
+  const before = readFileSync(file, 'utf8');
+  if (versionOf(before) !== version) return { stale: versionOf(before) };
+  const no = refusal(before, text);
+  if (no) return { refused: no };
+  writeWhole(file, text);
+  return { saved: versionOf(text) };
+}
+
+/** A new article's draft (spec 4): its folder and a post.html of empty blocks, dated as planned. */
+export function newDraft(root: string, slug: string, date: string, text: string): string | null {
+  if (!SLUG.test(slug)) return `“${slug}” is not an address: lower-case letters and numbers, joined by single hyphens.`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)) || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) {
+    return `“${date}” is not a date.`;
+  }
+  if (loadPublished(root).bySlug.has(slug)) return `/blog/${slug} is published. To change it, import it as a draft.`;
+  const dir = path.join(root, draftFolder(slug));
+  if (existsSync(dir)) return `There is already a draft at ${slug}.`;
+  mkdirSync(dir);
+  writeWhole(path.join(dir, 'post.html'), text);
+  return null;
+}
+
+/** A new article's address, changed before it is published. A published article keeps its own (a new address for a
+ *  live article is a moved post, MOVED_POSTS: not the desk's to make). */
+export function moveDraft(root: string, slug: string, to: string): { moved: string } | { conflict: string } | { refused: string } {
+  if (!SLUG.test(to)) return { refused: `“${to}” is not an address: lower-case letters and numbers, joined by single hyphens.` };
+  const published = loadPublished(root).bySlug;
+  if (published.has(slug)) return { conflict: 'A published article keeps its address.' };
+  if (published.has(to)) return { conflict: `/blog/${to} is published already.` };
+  if (existsSync(path.join(root, draftFolder(to)))) return { conflict: `There is already a draft at ${to}.` };
+  patiently(() => renameSync(draftDir(root, slug), path.join(root, draftFolder(to))));
+  return { moved: to };
+}
+
+// ---------------------------------------------------------------- slice 2: pictures (spec 1.1, write_pictures)
+
+/** The Python the desk makes pictures with: one with Pillow, for tools/blog/import_post.py's write_pictures. */
+const python = () => process.env.DESK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const PICTURES = `import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from import_post import write_pictures
+w, h = write_pictures(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
+print(w, h)`;
+const NO_PILLOW = 'Pictures are made by the importer’s write_pictures, which needs Python with Pillow. Start the desk with DESK_PYTHON set to such a Python.';
+
+/** A picture for the draft, made from the bytes given: pic-<n>.jpg at the next free number, or (lead) thumb.jpg, each
+ *  with its 640 copy. Both files come into place only once both are written. */
+export async function makePicture(root: string, slug: string, bytes: Buffer, lead: boolean):
+  Promise<{ file: string; width: number; height: number } | { refused: string }> {
+  const dir = draftDir(root, slug);
+  const tag = randomBytes(6).toString('hex');
+  const upload = path.join(dir, `.~upload-${tag}`);
+  const stem = `.~pic-${tag}`;
+  const made = [`${stem}.jpg`, `${stem}-640.jpg`].map((f) => path.join(dir, f));
+  writeFileSync(upload, bytes);
+  try {
+    const run = await new Promise<{ code: number | null; out: string; err: string; missing: boolean }>((resolve) => {
+      const p = spawn(python(), ['-I', '-X', 'utf8', '-c', PICTURES, path.join(import.meta.dirname, '..'), upload, dir, stem], { windowsHide: true });
+      let out = '';
+      let err = '';
+      p.stdout.on('data', (c: Buffer) => (out += c));
+      p.stderr.on('data', (c: Buffer) => (err += c));
+      p.on('error', () => resolve({ code: null, out, err, missing: true }));
+      p.on('close', (code) => resolve({ code, out, err, missing: false }));
+    });
+    if (run.missing || /No module named 'PIL'/.test(run.err)) return { refused: NO_PILLOW };
+    if (run.code !== 0) {
+      return { refused: /UnidentifiedImageError|cannot identify image/.test(run.err) ? 'That file is not a picture Pillow can read.' : `The picture could not be made: ${run.err.trim().split('\n').pop()}` };
+    }
+    const [width, height] = run.out.trim().split(/\s+/).map(Number);
+    let name = 'thumb';
+    if (!lead) {
+      const taken = readdirSync(dir).map((f) => /^pic-(\d+)(?:-640)?\.jpg$/.exec(f)?.[1]).filter(Boolean).map(Number);
+      const used = [...readFileSync(path.join(dir, 'post.html'), 'utf8').matchAll(/src="pic-(\d+)\.jpg"/g)].map((m) => Number(m[1]));
+      name = `pic-${Math.max(0, ...taken, ...used) + 1}`;
+    }
+    patiently(() => renameSync(made[1], path.join(dir, `${name}-640.jpg`)));
+    patiently(() => renameSync(made[0], path.join(dir, `${name}.jpg`)));
+    return { file: `${name}.jpg`, width, height };
+  } finally {
+    for (const f of [upload, ...made]) rmSync(f, { force: true });
+  }
 }

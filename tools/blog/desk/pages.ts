@@ -1,12 +1,13 @@
-/* The blog desk's own screens (tools/blogeditor.spec, slice 1): the articles, importing a post into a draft, and the
-   preview's frame. English only: the desk is a founders' tool on one machine, not a page the site serves. */
+/* The blog desk's own screens (tools/blogeditor.spec): the articles, importing a post into a draft, a new article, the
+   editor's page (slice 2), and the preview's frame. English only: the desk is a founders' tool on one machine, not a
+   page the site serves. */
 import type { BlogPost } from '../../../src/blog/content.js';
 import { longDate } from '../../../src/blog/render.js';
 import type { DraftCard } from './store.js';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function page(title: string, body: string, bodyClass = 'desk'): string {
+function page(title: string, body: string, bodyClass = 'desk', head = ''): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -15,7 +16,7 @@ function page(title: string, body: string, bodyClass = 'desk'): string {
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="/assets/fonts/fonts-site.css" />
 <link rel="stylesheet" href="/site/site.css" />
-<link rel="stylesheet" href="/desk/desk.css" />
+<link rel="stylesheet" href="/desk/desk.css" />${head}
 </head>
 <body class="${bodyClass}">
 ${body}
@@ -42,17 +43,17 @@ export function articlesScreen(posts: BlogPost[], drafts: DraftCard[], token: st
       ? `<span class="meta">${meta(d.post)}</span>\n<span class="copy">A copy of the published article</span>`
       : `<span class="meta">${meta(d.post, true)}</span>`;
   const draftCards = drafts.length
-    ? `<ul class="cards">\n${drafts.map((d) => `<li class="draft" data-slug="${esc(d.slug)}"><a href="/preview/draft/${esc(d.slug)}">
-<span class="title">${esc(d.post?.title ?? d.slug)}</span>
+    ? `<ul class="cards">\n${drafts.map((d) => `<li class="draft" data-slug="${esc(d.slug)}"><a class="card-link" href="/edit/${esc(d.slug)}">
+<span class="title">${esc(d.post?.title || d.slug)}</span>
 ${draftMeta(d)}
-<span class="saved">Saved ${esc(saved(d.saved))}</span></a></li>`).join('\n')}\n</ul>`
+<span class="saved">Saved ${esc(saved(d.saved))}</span></a>
+<a class="btn small" href="/preview/draft/${esc(d.slug)}">Preview</a></li>`).join('\n')}\n</ul>`
     : '<p class="empty">No drafts yet.</p>';
   const rows = posts.map((p) => `<li class="post" data-slug="${esc(p.slug)}"><a class="title" href="/preview/post/${esc(p.slug)}">${esc(p.title)}</a>
 <span class="meta">${meta(p)}</span>${copyForm(token, p.slug, 'Copy to a draft')}</li>`).join('\n');
   return page('Blog desk', `<header class="desk-top">
 <div><h1>Blog desk</h1><p class="lead">Write, preview and publish the articles of beuk.studio/blog. It runs on this machine only.</p></div>
-<div class="desk-actions"><button class="btn" type="button" disabled>New article</button><a class="btn" href="/import">Import existing</a></div>
-<p class="desk-note">New article comes with the editor, the desk's next part. Until then, copy a published article into a draft to preview it.</p>
+<div class="desk-actions"><a class="btn" href="/new">New article</a><a class="btn" href="/import">Import existing</a></div>
 </header>
 <main class="desk-main">
 <section id="drafts"><h2>Drafts</h2>
@@ -117,4 +118,45 @@ export function messageScreen(title: string, words: string): string {
 <p>${esc(words)}</p>
 <p><a href="/">All articles</a></p>
 </main>`);
+}
+
+/** A new article (spec 4): its address and the day it is planned for. The desk makes its draft of empty blocks. */
+export function newScreen(token: string, o: { slug?: string; date: string; problem?: string }): string {
+  return page('New article · Blog desk', `<main class="desk-main narrow">
+<p class="back"><a href="/">All articles</a></p>
+<h1>New article</h1>
+<p>The desk makes a draft in the blog's shape: an opening paragraph, a pull quote, three sections, a closing section with a list, and the sources. Every block starts empty.</p>
+${o.problem ? `<p class="problem" role="alert">${esc(o.problem)}</p>` : ''}
+<form class="desk-form" method="post" action="/new">${tokenField(token)}
+<label>Address <span class="hint">beuk.studio/blog/…, in lower-case words joined by hyphens</span>
+<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(o.slug ?? '')}" autocomplete="off" /></label>
+<label>Planned for <span class="hint">the day it goes out: one article a day</span>
+<input name="date" type="date" required value="${esc(o.date)}" /></label>
+<div class="desk-actions"><button class="btn" type="submit">Make the draft</button><a class="btn quiet" href="/">Cancel</a></div>
+</form>
+</main>`);
+}
+
+/** The editor's page (slice 2): the sections, the article as the blog sets it, and the inspector. Its one inline
+ *  script is the import map, allowed by its hash (desk.ts); everything else is /desk/js/editor/app.js. */
+export function editorScreen(o: { slug: string; title: string; token: string; importMap: string; blogCss: string; breakMark: string }): string {
+  return page(`${o.title || o.slug} · Editing · Blog desk`, `<header class="desk-bar ed-bar">
+<a class="back" href="/">All articles</a>
+<span class="desk-title" id="ed-name">${esc(o.title || o.slug)}</span>
+<span class="ed-status" id="ed-status" role="status">Opening the draft…</span>
+<span class="ed-tools"><button class="btn small" type="button" id="ed-undo" disabled>Undo</button><button class="btn small" type="button" id="ed-redo" disabled>Redo</button><a class="btn small" href="/preview/draft/${esc(o.slug)}" target="_blank" rel="noopener">Preview</a></span>
+</header>
+<div class="ed" id="ed" data-slug="${esc(o.slug)}">
+<nav class="ed-sections" id="ed-sections" aria-label="Sections"></nav>
+<div class="ed-sheet" id="ed-sheet"></div>
+<aside class="ed-inspector" id="ed-inspector" aria-label="Inspector"></aside>
+</div>
+<template id="ed-break">${o.breakMark}</template>
+<noscript><p class="problem">The editor needs JavaScript.</p></noscript>`, 'desk desk-editor', `
+<link rel="stylesheet" href="${esc(o.blogCss)}" />
+<link rel="stylesheet" href="/desk/pm/prosemirror.css" />
+<link rel="stylesheet" href="/desk/editor.css" />
+<meta name="desk-token" content="${esc(o.token)}" />
+<script type="importmap">${o.importMap}</script>
+<script type="module" src="/desk/js/editor/app.js"></script>`);
 }

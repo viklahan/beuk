@@ -6,17 +6,23 @@
    blog's own renderer and blog.css. It answers on this machine only, refuses a request made under another site's
    name, and takes a form only with the token of this run, so no other page open in the browser can make it write.
    It writes only _draft-<slug> folders inside the content root. */
-import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { blogDir } from '../../../src/blog/content.js';
-import { renderBlogIndex, renderBlogPost } from '../../../src/blog/render.js';
+import { blogDir, type BlogContent } from '../../../src/blog/content.js';
+import { blogCssHref, renderBlogIndex, renderBlogPost } from '../../../src/blog/render.js';
+import { MARK } from '../../../src/school/render.js';
 import type { Config } from '../../../src/config.js';
-import { articlesScreen, cannotShowScreen, importScreen, messageScreen, previewScreen, replaceScreen, type View } from './pages.js';
-import { draftFolder, importToDraft, listDrafts, loadDraft, loadPublished, SLUG, withDraft } from './store.js';
+import { frontMatter } from '../../../src/weekly/content.js';
+import { newArticleText } from './editor/convert.js';
+import { articlesScreen, cannotShowScreen, editorScreen, importScreen, messageScreen, newScreen, previewScreen, replaceScreen, type View } from './pages.js';
+import { checkArticle, pagePlaced } from './rules.js';
+import {
+  draftDir, draftFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, saveDraft, SLUG, versionOf, withDraft,
+} from './store.js';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..', '..');
 const HERE = import.meta.dirname;
@@ -35,8 +41,67 @@ export interface Desk {
   address: string;
   close(): Promise<void>;
 }
-/** An article's page, as the site serves it, runs no script; the desk's own pages run none either. */
+/** An article's page, as the site serves it, runs no script; nor do the desk's own pages, but the editor's. */
 const PAGE_POLICY = "frame-ancestors 'self'; script-src 'none'";
+
+/** The editor's packages: the root's ProseMirror and D6's three (V, 2026-12-07), served from node_modules by name
+ *  only, as the ES modules they ship. The import map names them for the browser: no bundler. */
+const PACKAGES = ['prosemirror-model', 'prosemirror-state', 'prosemirror-view', 'prosemirror-transform', 'prosemirror-history',
+  'prosemirror-commands', 'prosemirror-keymap', 'orderedmap', 'rope-sequence', 'w3c-keyname'];
+const IMPORT_MAP = JSON.stringify({ imports: Object.fromEntries(PACKAGES.map((n) => [n, `/desk/pm/${n}.js`])) });
+/** The editor's page runs the desk's own scripts and its import map, which is allowed by its hash: nothing else. */
+const EDITOR_POLICY = `frame-ancestors 'self'; script-src 'self' 'sha256-${createHash('sha256').update(IMPORT_MAP).digest('base64')}'; object-src 'none'; base-uri 'none'`;
+const JS = 'text/javascript; charset=utf-8';
+/** A section break as the blog's page draws one (src/blog/render.ts BREAK; a test holds the two equal). */
+const BREAK = `<div class="brk" aria-hidden="true"><span></span>${MARK.replace('width="24" height="31"', 'width="14" height="18"')}<span></span></div>`;
+const JSON_TYPE = 'application/json; charset=utf-8';
+
+function packageFile(name: string): string | null {
+  if (!PACKAGES.includes(name)) return null;
+  const dir = path.join(REPO, 'node_modules', name);
+  const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as { module?: string };
+  return path.join(dir, pkg.module ?? 'index.js');
+}
+
+/** The desk's browser files (article.ts and editor/*.ts), as JavaScript: TypeScript's own transpiler, which the
+ *  repo already has, takes the types out. The server's files (desk, store, rules, pages) are never served. */
+const transpiled = new Map<string, { mtime: number; js: string }>();
+async function browserModule(name: string): Promise<string | null> {
+  if (!/^(?:article|editor\/[a-z]+)$/.test(name)) return null;
+  const file = path.join(HERE, `${name}.ts`);
+  if (!existsSync(file)) return null;
+  const mtime = statSync(file).mtimeMs;
+  const hit = transpiled.get(file);
+  if (hit?.mtime === mtime) return hit.js;
+  const ts = (await import('typescript')).default;
+  const js = ts.transpileModule(readFileSync(file, 'utf8'), {
+    fileName: file, compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  transpiled.set(file, { mtime, js });
+  return js;
+}
+
+/** The first day from tomorrow on that has no article yet: one article a day (D1). */
+function nextFreeDay(taken: Set<string>): string {
+  const d = new Date();
+  for (;;) {
+    d.setDate(d.getDate() + 1);
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (!taken.has(day)) return day;
+  }
+}
+
+class TooLong extends Error {}
+async function bytesOf(req: http.IncomingMessage, limit: number): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let n = 0;
+  for await (const chunk of req) {
+    n += (chunk as Buffer).length;
+    if (n > limit) throw new TooLong();
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks);
+}
 
 /** A file inside dir, named by the address's remaining segments; null for anything that leaves it. */
 function fileIn(dir: string, rest: string): string | null {
@@ -102,7 +167,104 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
       }
       return send(res, 303, '', 'text/plain', { location: '/#drafts' });
     }
+
+    // a new article (spec 4): a form from the desk's own page, as Import is
+    const sameOrigin = !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
+    if (req.method === 'POST' && p === '/new') {
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) {
+        return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+      }
+      const slug = (f.get('slug') ?? '').trim();
+      const date = (f.get('date') ?? '').trim();
+      const problem = newDraft(root, slug, date, /^\d{4}-\d{2}-\d{2}$/.test(date) ? newArticleText(date) : '');
+      if (problem) return send(res, 400, newScreen(token, { slug, date, problem }));
+      return send(res, 303, '', 'text/plain', { location: `/edit/${slug}` });
+    }
+
+    // the editor's own requests (slice 2): this run's token in a header, from the desk's own page, never a form
+    const api = /^\/api\/draft\/([^/]+)(?:\/(picture|address))?$/.exec(p);
+    if (api) {
+      const [, slug, what] = api;
+      if (req.headers['x-desk-token'] !== token || !sameOrigin) return send(res, 403, JSON.stringify({ says: 'Not from the desk running on this machine.' }), JSON_TYPE);
+      if (!SLUG.test(slug) || !existsSync(path.join(draftDir(root, slug), 'post.html'))) return send(res, 404, JSON.stringify({ says: 'There is no such draft.' }), JSON_TYPE);
+      const dir = draftDir(root, slug);
+      const reply = (status: number, o: object) => send(res, status, JSON.stringify(o), JSON_TYPE);
+      // The published articles, as the blog reads them. One the blog cannot read stops the checks (they say so, with
+      // the reason), never the draft: a save is written before the checks run, and the page must hear that it was.
+      const blog = (): BlogContent | { broken: string } => {
+        try {
+          return loadPublished(root);
+        } catch (e) {
+          return { broken: (e as Error).message };
+        }
+      };
+      const checks = (text: string, b = blog()) => ('broken' in b
+        ? [{ rule: '', status: 'fail' as const, says: `The checks could not run: ${b.broken}` }]
+        : checkArticle({ text, slug, dir, published: b }));
+      try {
+        if (req.method === 'GET' && !what) {
+          const text = readFileSync(path.join(dir, 'post.html'), 'utf8');
+          const b = blog();
+          const published = 'broken' in b
+            ? readdirSync(root).some((f) => /^\d{4}-\d{2}-\d{2}-/.test(f) && f.slice(11) === slug && existsSync(path.join(root, f, 'post.html')))
+            : b.bySlug.has(slug);
+          // the categories the blog has, for the inspector to offer (newest article's first)
+          const categories = 'broken' in b ? [] : [...new Set(b.posts.map((x) => x.category))];
+          return reply(200, { slug, text, version: versionOf(text), published, pagePlaced: pagePlaced(slug), checks: checks(text, b), categories });
+        }
+        if (req.method !== 'POST') return reply(405, { says: 'The desk does not take that.' });
+        const type = String(req.headers['content-type'] ?? '');
+        if (what === 'picture') {
+          if (!/^image\//.test(type)) return reply(415, { says: 'A picture is sent as an image.' });
+          const made = await makePicture(root, slug, await bytesOf(req, 64 * 1024 * 1024), url.searchParams.get('lead') === '1');
+          return 'refused' in made ? reply(422, { says: made.refused }) : reply(200, made);
+        }
+        if (!/^application\/json\b/.test(type)) return reply(415, { says: 'The editor sends JSON.' });
+        const sent = JSON.parse((await bytesOf(req, 16 * 1024 * 1024)).toString('utf8')) as Record<string, unknown>;
+        if (what === 'address') {
+          const moved = moveDraft(root, slug, String(sent.to ?? ''));
+          return 'moved' in moved ? reply(200, { slug: moved.moved }) : 'conflict' in moved ? reply(409, { says: moved.conflict }) : reply(422, { says: moved.refused });
+        }
+        if (typeof sent.text !== 'string' || typeof sent.version !== 'string') return reply(422, { says: 'A save sends the text and the version it was made over.' });
+        const saved = saveDraft(root, slug, sent.version, sent.text);
+        if ('stale' in saved) return reply(409, { version: saved.stale, says: 'The draft changed on disk since this page read it (another window?). Nothing was saved here: reload to see it.' });
+        if ('refused' in saved) return reply(422, { says: saved.refused });
+        return reply(200, { version: saved.saved, checks: checks(sent.text), saved: new Date().toISOString() });
+      } catch (e) {
+        if (e instanceof TooLong) return reply(413, { says: 'That is too large to send.' });
+        if (e instanceof SyntaxError) return reply(400, { says: 'That was not JSON.' });
+        throw e;
+      }
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+
+    if (p === '/new') {
+      return send(res, 200, newScreen(token, { date: nextFreeDay(new Set(loadPublished(root).posts.map((x) => x.date))) }));
+    }
+    const edit = /^\/edit\/([^/]+)$/.exec(p);
+    if (edit) {
+      const slug = edit[1];
+      if (!SLUG.test(slug) || !existsSync(path.join(draftDir(root, slug), 'post.html'))) return notHere(res);
+      let title = '';
+      try {
+        const t = frontMatter(readFileSync(path.join(draftDir(root, slug), 'post.html'), 'utf8'), 'post.html').meta.title;
+        title = typeof t === 'string' ? t : '';
+      } catch {
+        // the editor says what it can read
+      }
+      return send(res, 200, editorScreen({ slug, title, token, importMap: IMPORT_MAP, blogCss: blogCssHref(), breakMark: BREAK }), undefined, { 'content-security-policy': EDITOR_POLICY });
+    }
+    if (p.startsWith('/desk/js/') && p.endsWith('.js')) {
+      const js = await browserModule(p.slice('/desk/js/'.length, -'.js'.length));
+      return js === null ? notHere(res) : send(res, 200, js, JS);
+    }
+    if (p === '/desk/pm/prosemirror.css') return send(res, 200, readFileSync(path.join(REPO, 'node_modules', 'prosemirror-view', 'style', 'prosemirror.css')), TYPES['.css']);
+    if (p.startsWith('/desk/pm/') && p.endsWith('.js')) {
+      const file = packageFile(p.slice('/desk/pm/'.length, -'.js'.length));
+      return file ? send(res, 200, readFileSync(file), JS) : notHere(res);
+    }
+    if (p === '/desk/editor.css') return send(res, 200, readFileSync(path.join(HERE, 'editor', 'editor.css')), TYPES['.css']);
 
     // the site's home link (/?home) is not the desk: inside the preview it must not open the desk's own screen
     if (p === '/' && url.search) return notHere(res);

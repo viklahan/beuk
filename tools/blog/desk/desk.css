@@ -19,8 +19,10 @@ body.desk{min-height:100vh}
 .desk-main h2 .count{font:500 14px var(--mono);color:var(--muted);margin-left:6px}
 .desk .empty{color:var(--muted);margin:0}
 .desk .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.desk .cards li a{display:grid;gap:6px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;height:100%;box-sizing:border-box}
-.desk .cards li a:hover{border-color:var(--accent)}
+.desk .cards li{display:grid;grid-template-rows:1fr auto;gap:8px}
+.desk .cards li .btn.small{justify-self:start}
+.desk .cards a.card-link{display:grid;gap:6px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;box-sizing:border-box}
+.desk .cards a.card-link:hover{border-color:var(--accent)}
 .desk .cards .title{font:600 18px/1.25 var(--book)}
 .desk .meta,.desk .saved{font-size:13.5px;color:var(--muted)}
 .desk .copy{font-size:13.5px;color:var(--accent)}
@@ -44,3 +46,9 @@ body.desk-preview{height:100vh;display:flex;flex-direction:column;overflow:hidde
 .desk-frame{flex:1;min-height:0;display:flex;justify-content:safe center;padding:20px;overflow-x:auto} /* safe: a frame wider than the window scrolls, never loses its left edge */
 .desk-frame iframe{flex:none;box-sizing:content-box;height:100%;border:1px solid var(--line);background:#fff;box-shadow:0 8px 30px rgba(34,51,58,.12)}
 .desk-frame.phone iframe{max-height:844px;border-radius:22px}
+/* the new-article form */
+.desk-form{display:grid;gap:16px;margin-top:20px}
+.desk-form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.desk-form .hint{font-weight:400;font-size:13.5px;color:var(--muted)}
+.desk-form input{font:16px var(--ui);padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.desk-main .back{margin:0 0 8px;font-size:14px}
