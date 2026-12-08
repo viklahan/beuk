@@ -12,7 +12,8 @@
  *     that text, and that text (less @page) is what is served. Strings,
  *     comments and url tokens are then read as the browser reads them
  *     (lexCheck) before the structural scan.
- *   - Style rules: every comma-separated selector starts with the scope,
+ *   - Style rules: every comma-separated selector starts with the scope
+ *     (or with exactly `[dir="rtl"] ` / `[dir="ltr"] ` and then the scope),
  *     followed by whitespace, ".", ":" or the end, and the scope's
  *     compound is not followed by a sibling combinator (+ or ~). No
  *     nested blocks inside a rule.
@@ -252,6 +253,11 @@ function scanValues(t: string, from: number, to: number, policy: UrlPolicy, wher
   }
 }
 
+/** Exactly `[dir="rtl"] ` or `[dir="ltr"] ` (double-quoted, then whitespace)
+ *  immediately before the scope: the engine writes `[dir="rtl"] <scope> .bd-spread`
+ *  for a book whose direction is set on an ancestor (Task 3's measurement). */
+const DIR_ANCESTOR_RE = /^\[dir="(?:rtl|ltr)"\][ \t\n\r\f]+/;
+
 function checkSelectors(t: string, from: number, to: number, scope: string): void {
   const parts: string[] = [];
   let depth = 0;
@@ -285,8 +291,10 @@ function checkSelectors(t: string, from: number, to: number, scope: string): voi
   for (const raw of parts) {
     const sel = raw.trim();
     if (!sel) refuse(`empty selector in ${JSON.stringify(t.slice(from, to).trim())}`);
-    const rest = sel.slice(scope.length);
-    if (!sel.startsWith(scope) || !(rest === '' || isWs(rest[0]) || rest[0] === '.' || rest[0] === ':')) {
+    // The one thing allowed before the scope: the book's direction on an ancestor.
+    const scoped = sel.replace(DIR_ANCESTOR_RE, '');
+    const rest = scoped.slice(scope.length);
+    if (!scoped.startsWith(scope) || !(rest === '' || isWs(rest[0]) || rest[0] === '.' || rest[0] === ':')) {
       refuse(`unscoped selector ${JSON.stringify(sel)}`);
     }
     // The end of the scope's own compound; a sibling combinator after it leaves the scope.

@@ -93,6 +93,16 @@ test('an uploaded font is named, never embedded', async () => {
   assert.deepEqual(plain.uploadedFonts, []);
 });
 
+test("the look carries the book's direction, from the engine", async () => {
+  assert.equal((await lookOf('epub-parity/books/rtl-arabic.json')).dir, 'rtl');
+  assert.equal((await lookOf('books/real/lantern-coast-book-one.json')).dir, 'ltr');
+  for (const { rel } of BOOKS) {
+    const raw = await lookOf(rel);
+    // the same answer the standalone page's <html dir> gives
+    assert.equal(raw.dir, /^<html [^>]* dir="rtl">$/m.test(raw.standalone!) ? 'rtl' : 'ltr', rel);
+  }
+});
+
 test('a build that runs too long stops', async () => {
   const state = stateOf('books/real/reads-you.json');
   await assert.rejects(

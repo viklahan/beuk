@@ -81,6 +81,30 @@ test('the scope edge holds', () => {
   assert.deepEqual(split, { ok: true, css: '.rd-booklook p{width:expr ession(1)}' });
 });
 
+test('a selector may lead with exactly [dir="rtl"] or [dir="ltr"] before the scope', () => {
+  // The engine writes `[dir="rtl"] <scope> .bd-spread` (a book's direction set on an ancestor).
+  for (const css of [
+    '[dir="rtl"] .rd-booklook .bd-spread{mask-image:linear-gradient(to left, #000 0%, rgba(0,0,0,0) 36%)}',
+    '[dir="ltr"] .rd-booklook p{text-align:left}',
+    '[dir="rtl"] .rd-booklook .bd-spread, .rd-booklook [dir="rtl"] .bd-spread{color:red}',
+  ]) {
+    const r = checkLookCss(css, SCOPE);
+    assert.equal(r.ok, true, `should pass: ${css} (${r.ok ? '' : r.why})`);
+  }
+  for (const css of [
+    '[dir=rtl] .rd-booklook p{color:red}', // unquoted value
+    '[dir="rtl"].rd-booklook p{color:red}', // no space: not an ancestor
+    '[lang="ar"] .rd-booklook p{color:red}', // only dir
+    '[dir="rtl"] body{color:red}', // the scope must follow
+    '[dir="rtl"] [dir="rtl"] .rd-booklook p{color:red}', // exactly one
+    '[dir="rtl"] ~ .rd-booklook p{color:red}', // no combinator before the scope
+    '[dir="rtl"] form{color:red}',
+  ]) {
+    const r = checkLookCss(css, SCOPE);
+    assert.equal(r.ok, false, `should refuse: ${css}`);
+  }
+});
+
 test('a removed comment cannot make a new one', () => {
   // `/` + `/**/` + `*` once became `/*` in the output: the check read the
   // following `"` as a string, the browser read a comment and then live rules.

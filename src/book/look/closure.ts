@@ -26,7 +26,10 @@ export { type ClosureSource } from '../studio/closure.js';
 
    Pictures come back as data: URIs (sectionHtml(s, true, true)); mapping
    them is the caller's job. Uploaded fonts are named, never embedded: the
-   stylesheet is buildBookCss alone, which declares no @font-face. */
+   stylesheet is buildBookCss alone, which declares no @font-face. The
+   book's direction is not in the section markup (the standalone page puts
+   it on <html>), so it comes back as `dir`, from the studio's own
+   bookDirAttr. */
 
 /** sectionHtml / buildBookCss / buildStandaloneHtml / inBook /
  *  usedUploadedFonts are what the api calls; the three normalizers are
@@ -48,7 +51,7 @@ export function reachableDeclarations(studioHtml: string, roots: readonly string
  *  studio realm's object graph crosses the boundary. */
 const API = `\n;globalThis.__beukLook = { setUiLang: ${SET_UI_LANG}, arrive: ${ARRIVE}, build: (withStandalone) => {
   const sections = state.sections.filter(inBook).map((s) => ({ id: String(s.id), type: String(s.type), kind: String(s.kind), title: String(s.title == null ? "" : s.title), html: sectionHtml(s, true, true) }));
-  const out = { sections: sections, css: buildBookCss(${JSON.stringify(LOOK_SCOPE)}), uploadedFonts: usedUploadedFonts().map((f) => String(f.family)) };
+  const out = { sections: sections, css: buildBookCss(${JSON.stringify(LOOK_SCOPE)}), uploadedFonts: usedUploadedFonts().map((f) => String(f.family)), dir: bookDirAttr(state.meta && state.meta.language) ? "rtl" : "ltr" };
   if (withStandalone) out.standalone = buildStandaloneHtml();
   return JSON.stringify(out);
 } };\n`;
@@ -61,6 +64,8 @@ export type RawLook = {
   sections: Array<{ id: string; type: string; kind: string; title: string; html: string }>;
   css: string;
   uploadedFonts: string[];
+  /** The book's direction, as the standalone page sets it on <html> (the studio's bookDirAttr of meta.language). */
+  dir: 'ltr' | 'rtl';
   standalone?: string;
   notes: string[];
 };
