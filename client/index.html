@@ -463,6 +463,8 @@
       select.txt-input { appearance: none; }
       .meta-grid { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
       .meta-grid .wide { grid-column: 1 / -1; }
+      /* BEUK:imprintfit — the title and copyright pages' fields: two even columns, the author and publisher on full lines (V 2026-12-08: a long name must be readable) */
+      .meta-grid.even { grid-template-columns: 1fr 1fr; align-items: end; }
       .cover-row { display: flex; gap: 14px; align-items: flex-start; }
       .cover-thumb { width: 84px; aspect-ratio: 2 / 3; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel-3); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; }
       .cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -2916,7 +2918,7 @@
         #panes[data-mobile="center"] #pane-center { display: flex; }
         #panes[data-mobile="preview"] #pane-preview { display: flex; }
         .preset-grid, .ctl-grid { grid-template-columns: 1fr; }
-        .meta-grid { grid-template-columns: 1fr; }
+        .meta-grid, .meta-grid.even { grid-template-columns: 1fr; }
         .modal .form-grid { grid-template-columns: 1fr; }
         #topbar .book-author { display: none; }
         .tb-btn .tb-label { display: none; }
@@ -37122,18 +37124,18 @@
           const rm = $("genCoverRemove");
           if (rm) rm.addEventListener("click", () => $("btnCoverRemove").click());
         } else if (s.type === "titlepage") {
-          host.innerHTML = '<div class="gen-panel"><div class="meta-grid">' +
+          host.innerHTML = '<div class="gen-panel"><div class="meta-grid even">' +
             genFieldHtml("genTpTitle", t("set.bookTitle"), m.title, true) +
             genFieldHtml("genTpSubtitle", t("set.subtitle"), m.subtitle, true) +
-            genFieldHtml("genTpAuthor", t("set.author"), m.author) +
-            genFieldHtml("genTpPublisher", t("set.publisher"), m.publisher) +
+            genFieldHtml("genTpAuthor", t("set.author"), m.author, true) +
+            genFieldHtml("genTpPublisher", t("set.publisher"), m.publisher, true) +
             "</div></div>";
           bindGenMeta("genTpTitle", "title"); bindGenMeta("genTpSubtitle", "subtitle");
           bindGenMeta("genTpAuthor", "author"); bindGenMeta("genTpPublisher", "publisher");
         } else if (s.type === "copyright") {
-          host.innerHTML = '<div class="gen-panel"><div class="meta-grid">' +
-            genFieldHtml("genCpAuthor", t("set.author"), m.author) +
-            genFieldHtml("genCpPublisher", t("set.publisher"), m.publisher) +
+          host.innerHTML = '<div class="gen-panel"><div class="meta-grid even">' +
+            genFieldHtml("genCpAuthor", t("set.author"), m.author, true) +
+            genFieldHtml("genCpPublisher", t("set.publisher"), m.publisher, true) +
             genFieldHtml("genCpIsbn", t("set.isbn"), m.isbn) +
             genFieldHtml("genCpYear", t("set.year"), m.year) +
             (rightsModeOf(m) === "pd" || rightsModeOf(m) === "cc" /* BEUK:rights — a chosen licence is set in Project Settings, not typed here */
@@ -41888,7 +41890,7 @@
            last short line after it; a line that reads as a dedication ("For …", "To …") is never taken. */
         let email = "", phone = "";
         {
-          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
+          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)\b/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
           let k = used, lastC = -1, end = -1;
           while (k < idx.length && k < used + 8) {
             const m = L(k), c = imContactOf(m);
@@ -47788,6 +47790,16 @@
         "p[style-name='Hanging'] => p:fresh", "p[style-name='Columns'] => p:fresh", "p[style-name='Columns Hanging'] => p:fresh",
         /* BEUK:wordparas — the flush opening paragraph of an indented book's Word export (Pandoc's style of that name too) */
         "p[style-name='First Paragraph'] => p:fresh",
+        /* BEUK:tocstyled — Word's contents styles, "toc 1" to "toc 9" (Pages names them "TOC 1"; the converter compares
+           style names without case) and the list's title style, "TOC Heading": a paragraph in one of them is an entry of
+           the file's own contents list, by what the file says it is. Read as p.beuk-toc and left out where the walk meets
+           it, as the lines under a Contents heading are: Beuk builds the book's contents itself. An entry that reads
+           "Preface" or "Chapter One" can then never open a section of its own (2026-12-08, a writer's Pages file: the
+           list's first entry, "Preface", opened a Preface and the rest of the list was printed in it). */
+        "p[style-name='toc 1'] => p.beuk-toc:fresh", "p[style-name='toc 2'] => p.beuk-toc:fresh", "p[style-name='toc 3'] => p.beuk-toc:fresh",
+        "p[style-name='toc 4'] => p.beuk-toc:fresh", "p[style-name='toc 5'] => p.beuk-toc:fresh", "p[style-name='toc 6'] => p.beuk-toc:fresh",
+        "p[style-name='toc 7'] => p.beuk-toc:fresh", "p[style-name='toc 8'] => p.beuk-toc:fresh", "p[style-name='toc 9'] => p.beuk-toc:fresh",
+        "p[style-name='TOC Heading'] => p.beuk-toc:fresh",
         /* BEUK:headdepths — Word's Heading 7, 8 and 9: the converter knows Heading 1 to 6 and set these as plain paragraphs.
            Each is a heading, handed on as an h6 that says its own level (irDocxHtmlToText reads the class). */
         "p[style-name='heading 7'] => h6.ir-level-7:fresh", "p[style-name='heading 8'] => h6.ir-level-8:fresh", "p[style-name='heading 9'] => h6.ir-level-9:fresh"] };
@@ -48161,7 +48173,7 @@
            and an OpenDocument heading at level 7 or deeper was read as level 6. Each now arrives as an h6 that says the
            level the file gave it (IR_MAMMOTH_OPTS sets a Word one as h6.ir-level-7 …, the OpenDocument reader writes
            data-ir-level itself), and the levels are ranked by that: a file of Heading 1, 7 and 9 holds three levels. */
-        doc.querySelectorAll("*").forEach((el) => { const lv = el.tagName === "H6" ? /(?:^|\s)ir-level-([789])(?:\s|$)/.exec(el.getAttribute("class") || "") : null; if (lv) el.setAttribute("data-ir-level", lv[1]); el.removeAttribute("style"); el.removeAttribute("class"); el.removeAttribute("lang"); });
+        doc.querySelectorAll("*").forEach((el) => { const lv = el.tagName === "H6" ? /(?:^|\s)ir-level-([789])(?:\s|$)/.exec(el.getAttribute("class") || "") : null; if (lv) el.setAttribute("data-ir-level", lv[1]); if (el.tagName === "P" && /(?:^|\s)beuk-toc(?:\s|$)/.test(el.getAttribute("class") || "")) el.setAttribute("data-ir-toc", "1"); /* BEUK:tocstyled */ el.removeAttribute("style"); el.removeAttribute("class"); el.removeAttribute("lang"); });
         const headLevelOf = (c) => Number(c.getAttribute("data-ir-level")) || Number(c.tagName.slice(1));
         /* BEUK:headlevels — depth is relative (irHeadDepths; V's ruling, 2026-11-20: the same book comes out the same
            from every format). A level the file never uses is no level, so its headings are set at their place among
@@ -48347,6 +48359,14 @@
           if (node.nodeType === 3) { flushAlign(); push(node.textContent); return; }
           if (node.nodeType !== 1) return;
           const tag = node.tagName.toLowerCase();
+          /* BEUK:tocstyled — an entry of the file's own contents list (a paragraph in a Word contents style): left out first, before any rule can read it as a line of the book */
+          if (tag === "p" && node.hasAttribute("data-ir-toc")) { flushAlign(); ir.tocLines = (ir.tocLines || 0) + 1; irAside("contents", node.textContent); return; }
+          /* and the short line standing right above those entries is the list's title, whatever words it is in ("Table of
+             Content", a Marathi title, "In this book:"): five words or fewer, not a sentence. A sentence there stays. */
+          if (tag === "p" && node.nextElementSibling && node.nextElementSibling.hasAttribute("data-ir-toc")) {
+            const v = node.textContent.replace(/\s+/g, " ").trim();
+            if (v && wordCountOf(v) <= 5 && !/[.!?…]$/.test(v)) { flushAlign(); ir.tocLines = (ir.tocLines || 0) + 1; irAside("contents", node.textContent); return; }
+          }
           /* BEUK:notesstood — a web page's note that no reference reaches, standing where its block stood (htmlRead): it is
              a note that stood, as a Markdown file's is (irMdNotes) — its place held by a block of its own, which irFinish
              sets as a paragraph of the section it lands in, under no number, and reports by what the page calls it */
@@ -78417,6 +78437,38 @@
             }
           } }
         ,
+        { id: "generated.imprint-fields-fit", feature: "generated", name: "Title and copyright pages: the author's name and the publisher each have a full line (a long name is readable, V 2026-12-08), and ISBN and Year stand side by side at the same height and width",
+          run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepActive = state.activeId;
+            const keepStreak = { streak: streakState.streak, lastDay: streakState.lastDay };
+            const keepDirty = cloudDirty, keepEdited = cloud.sessionEdited, keepBefore = cloud.editedBeforeSignIn;
+            try {
+              applyBookDoc(buildEmptyBook());
+              state.meta.title = "Fit Fixture"; state.meta.author = "Anahita Ramaswamy-Kulkarni";
+              const tp = mkSection("front", "titlepage", TYPE_TITLES.titlepage || "Title Page", {});
+              const cp = mkSection("front", "copyright", TYPE_TITLES.copyright || "Copyright", {});
+              state.sections = [tp, cp, mkSection("body", "chapter", "One", {})];
+              const box = (id) => { const el = $(id); return el ? el.getBoundingClientRect() : null; };
+              const near = (a, b) => Math.abs(a - b) <= 2;
+              state.activeId = tp.id; syncEditor();
+              const tt = box("genTpTitle"), ta = box("genTpAuthor"), tpub = box("genTpPublisher");
+              state.activeId = cp.id; syncEditor();
+              const ca = box("genCpAuthor"), cpub = box("genCpPublisher"), ci = box("genCpIsbn"), cy = box("genCpYear");
+              const measured = !!(tt && ta && tpub && ca && cpub && ci && cy) && tt.width > 0;
+              const tpOk = measured && near(ta.width, tt.width) && near(tpub.width, tt.width) && ta.top < tpub.top;
+              const cpOk = measured && near(ca.width, cpub.width) && ca.top < cpub.top && near(ci.top, cy.top) && near(ci.width, cy.width) && ci.width > ca.width / 3;
+              return scVerdict(tpOk && cpOk, !measured ? "the fields could not be measured (the editor pane is not on screen)" :
+                "title page: title " + Math.round(tt.width) + "px, author " + Math.round(ta.width) + "px, publisher " + Math.round(tpub.width) + "px, author above publisher " + (ta.top < tpub.top) +
+                "; copyright: author " + Math.round(ca.width) + "px, publisher " + Math.round(cpub.width) + "px, ISBN " + Math.round(ci.width) + "px at " + Math.round(ci.top) + ", year " + Math.round(cy.width) + "px at " + Math.round(cy.top));
+            } finally {
+              applyBookDoc(keepDoc);
+              state.activeId = keepActive; syncEditor();
+              streakState.streak = keepStreak.streak; streakState.lastDay = keepStreak.lastDay;
+              saveStreak(); renderStreak();
+              cloudDirty = keepDirty; cloud.sessionEdited = keepEdited; cloud.editedBeforeSignIn = keepBefore;
+            }
+          } },
         { id: "goals.targets", feature: "goals", name: "Writing goals: setting each goal renders its progress line with correct math — deadline pace is ceil(remaining / days left) — a met target and a past deadline state themselves truthfully, and clearing a goal removes its line everywhere",
           run() {
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));

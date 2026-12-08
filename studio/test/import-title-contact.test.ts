@@ -140,6 +140,22 @@ describe('a contact block on the title page goes to the manuscript details, not 
     for (const l of ['Ada Quill', 'ada.quill@example.invalid', '+44 20 7946 0958', 'Portsalt, Kernow']) expect(lifted).toContain(l);
   }, 60_000);
 
+  it('a two-word "For …" line that opens the dedication stays in the dedication (a real file, 2026-12-08: it went out with the title page)', async () => {
+    /* the shape of a writer's file: the contact block, empty lines, then on its own page "For Mira" (no comma) and two
+       more short lines, then a page headed Preface; every word here is made up */
+    const tp: Para[] = [
+      ...TITLE_PAGE.slice(0, 6), ['Default', ''], ['Default', ''], ['Default', ''],
+      ['Default', 'For Mira', true], ['Default', 'You are the lighthouse I steer my evenings by'], ['Default', 'With all my love, always'],
+      ['Heading', 'Preface', true], ['Default', 'My dear Mira,'], ['Default', P1],
+    ];
+    const { secs, rep } = await importFile(NAME, await docx(STYLES, [...tp, ...CHAPTERS]));
+    const ded = secs.filter((s) => s.type === 'dedication' && s.content.trim()).map((s) => s.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    expect(ded).toEqual(['For Mira You are the lighthouse I steer my evenings by With all my love, always']);
+    const lifted = rep.items.filter((i) => i.kind === 'lifted').map((i) => String((i.data as Rec | undefined)?.text || '')).join(' | ');
+    expect(lifted).not.toContain('For Mira');
+    expect(rep.tally.unaccounted).toBe(0);
+  }, 60_000);
+
   it('the email and the phone go to the manuscript details, as the file wrote them', async () => {
     const { manuscript } = await importFile(NAME, await docx(STYLES, [...TITLE_PAGE, ...CHAPTERS]));
     expect(manuscript.email).toBe('ada.quill@example.invalid');

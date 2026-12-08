@@ -4,6 +4,20 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — Import: a file's own contents list stays out of the Preface; a "For …" line stays in the Dedication; the title and copyright pages' fields fit
+
+- **The title page's and copyright page's fields fit.** The author's name and the publisher each have a full line, and ISBN and Year stand side by side at the same height. Both pages had reused the chapter header's narrow "Chapter №" column, so a name read "Prasad Ma" and the ISBN box sat 14 px below Year. Self-check `generated.imprint-fields-fit` measures them.
+- **A typed contents list is no longer printed inside the section before it.** A manuscript made in Pages came in with
+  its whole contents list as text of its Preface: the list's title was a plain paragraph, not a heading, and its first
+  entry, "Preface", opened a section of its own, so every entry after it became that Preface's text. A paragraph set in
+  Word's contents styles ("TOC 1" to "TOC 9", "TOC Heading") is now left out as an entry of the file's own contents
+  list, by what the file says it is, wherever it stands, and the short line right above the entries goes with it as
+  the list's title in whatever words it was typed ("Table of Content", a Marathi title). A sentence there stays. Beuk
+  builds the book's contents itself; every word left out is counted in the import report.
+- **A dedication that opens "For Mira" keeps that line.** Yesterday's contact-block rule was meant never to take a
+  line that opens "For", "To", "In memory" or "Dedicated", but its test of that was broken, so a short "For …" under
+  the writer's town went out with the title page and the Dedication lost its first line. It stays now.
+
 ## 2026-12-08 — Import: the writer's contact lines on the title page go to the manuscript details, not into the book
 
 - **A phone number is no longer set as a Dedication.** A manuscript that opens with its title, the by-line and then
