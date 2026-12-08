@@ -59,7 +59,7 @@ test('a share gets its look', async () => {
 test('a busy queue leaves it plain, saying so', async () => {
   const share = await makeShare();
   const busy = { run: async () => { throw new BuildBusyError('queue-full'); } } as unknown as EpubQueue;
-  await startLookBuild({ db, queue: busy, limits }, share);
+  await startLookBuild({ db, queue: busy, limits, retryEveryMs: 5, retryWindowMs: 20 }, share);
   const r = await rowOf(share.id);
   assert.equal(r.look_status, 'plain');
   assert.equal(r.look_why, 'busy');
@@ -71,7 +71,7 @@ test('a real queue that already holds this writer leaves it plain: busy', async 
   const q = new RealQueue(1, 1);
   let release!: () => void;
   const holder = q.run(share.ownerId, undefined, () => new Promise<void>((res) => { release = res; }));
-  await startLookBuild({ db, queue: q, limits }, share);
+  await startLookBuild({ db, queue: q, limits, retryEveryMs: 5, retryWindowMs: 20 }, share);
   assert.equal((await rowOf(share.id)).look_why, 'busy');
   release();
   await holder;
@@ -125,6 +125,93 @@ test('the newer build wins', async () => {
   assert.equal(r.rows[0].look.engine, engineOf(2));
   assert.notEqual(r.rows[0].look.engine, engineOf(1));
   assert.equal(r.rows[0].look_started_at.getTime(), Date.parse('2026-12-07T10:00:02Z'));
+});
+
+test('a doc over the cap through many references is too-big, without hydrating', async () => {
+  const sha = 'ab'.repeat(32);
+  const u = await db.query<{ id: string }>(`insert into users (email, password_hash) values ($1, 'x') returning id`, [`pic-${Math.random()}@example.com`]);
+  const ownerId = u.rows[0].id;
+  await db.query(`insert into pictures (user_id, sha256, media_type, byte_size, data) values ($1, $2, 'image/png', 15000, $3)`, [ownerId, sha, 'A'.repeat(20_000)]);
+  const many = { ...doc, images: Array.from({ length: 500 }, (_, i) => ({ id: `i${i}`, mediaType: 'image/png', data: `beuk-pic:${sha}` })) };
+  const m = await db.query<{ id: string }>(`insert into manuscripts (user_id, title, doc) values ($1, 'T', $2) returning id`, [ownerId, JSON.stringify(many)]);
+  const { snapshot } = renderSnapshot(doc, 'T');
+  const sh = await db.query<{ id: string }>(
+    `insert into shares (owner_id, manuscript_id, token_hash, title, snapshot) values ($1, $2, $3, 'T', $4) returning id`,
+    [ownerId, m.rows[0].id, `h-${Math.random()}`, JSON.stringify(snapshot)],
+  );
+  const seen: string[] = [];
+  const spy: Db = { ...db, query: (async (text: string, params?: unknown[]) => { seen.push(text); return db.query(text, params); }) as Db['query'] };
+  await startLookBuild({ db: spy, queue: direct, limits: { ...limits, maxBytes: 1024 * 1024 } }, { id: sh.rows[0].id, ownerId, manuscriptId: m.rows[0].id });
+  const r = await rowOf(sh.rows[0].id);
+  assert.equal(r.look_status, 'plain');
+  assert.equal(r.look_why, 'too-big');
+  assert.equal(seen.some((q) => /select sha256, data from pictures/.test(q)), false, 'the pictures were never pulled in');
+});
+
+test('a doc that moved while the build waited is plain: changed', async () => {
+  const share = await makeShare();
+  const moving = {
+    run: async (_u: string, _s: unknown, fn: () => Promise<unknown>) => {
+      await db.query(`update manuscripts set updated_at = updated_at + interval '1 second' where id = $1`, [share.manuscriptId]);
+      return fn();
+    },
+  } as unknown as EpubQueue;
+  await startLookBuild({ db, queue: moving, limits }, share);
+  const r = await rowOf(share.id);
+  assert.equal(r.look_status, 'plain');
+  assert.equal(r.look_why, 'changed');
+});
+
+const busyTimes = (n: number, why: 'user-busy' | 'queue-full' = 'user-busy') => {
+  let left = n;
+  const q = { calls: 0, run: async (_u: string, _s: unknown, fn: () => Promise<unknown>) => {
+    q.calls++;
+    if (left-- > 0) throw new BuildBusyError(why);
+    return fn();
+  } };
+  return q;
+};
+
+test('a queue busy twice, then free: the look is built', async () => {
+  const share = await makeShare();
+  const q = busyTimes(2, 'queue-full');
+  await startLookBuild({ db, queue: q as unknown as EpubQueue, limits, retryEveryMs: 5, retryWindowMs: 1000 }, share);
+  assert.equal(q.calls, 3);
+  assert.equal((await rowOf(share.id)).look_status, 'ready');
+});
+
+test('a queue busy for the whole window: plain, busy', async () => {
+  const share = await makeShare();
+  const q = busyTimes(1000);
+  await startLookBuild({ db, queue: q as unknown as EpubQueue, limits, retryEveryMs: 5, retryWindowMs: 40 }, share);
+  const r = await rowOf(share.id);
+  assert.equal(r.look_status, 'plain');
+  assert.equal(r.look_why, 'busy');
+  assert.ok(q.calls > 1 && q.calls < 20, `retried a bounded number of times: ${q.calls}`);
+});
+
+test('an aborted wait is plain busy at once', async () => {
+  const share = await makeShare();
+  const q = { calls: 0, run: async () => { q.calls++; throw new BuildBusyError('aborted'); } };
+  await startLookBuild({ db, queue: q as unknown as EpubQueue, limits, retryEveryMs: 5, retryWindowMs: 1000 }, share);
+  assert.equal(q.calls, 1);
+  assert.equal((await rowOf(share.id)).look_why, 'busy');
+});
+
+test('a build superseded while it waits writes nothing', async () => {
+  const share = await makeShare();
+  const newer = new Date('2030-01-01T00:00:00Z');
+  const q = { calls: 0, run: async () => {
+    q.calls++;
+    await db.query(`update shares set look_started_at = $2, look_status = 'building' where id = $1`, [share.id, newer.toISOString()]);
+    throw new BuildBusyError('user-busy');
+  } };
+  await startLookBuild({ db, queue: q as unknown as EpubQueue, limits, retryEveryMs: 5, retryWindowMs: 1000 }, share);
+  const r = await db.query<{ look_status: string; look_why: string | null; look_started_at: Date }>('select look_status, look_why, look_started_at from shares where id = $1', [share.id]);
+  assert.equal(q.calls, 1, 'it stopped retrying');
+  assert.equal(r.rows[0].look_status, 'building');
+  assert.equal(r.rows[0].look_why, null);
+  assert.equal(r.rows[0].look_started_at.getTime(), newer.getTime());
 });
 
 test('a build that never finished reads as unfinished', () => {

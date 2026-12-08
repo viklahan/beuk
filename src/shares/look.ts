@@ -29,7 +29,7 @@ import { decodeEntities, sanitizeHtml } from './sanitize.js';
  * Any failure returns { why }, and the share stays plain.
  */
 
-export type LookWhy = 'busy' | 'timeout' | 'memory' | 'failed' | 'css' | 'too-big' | 'unfinished';
+export type LookWhy = 'busy' | 'timeout' | 'memory' | 'failed' | 'css' | 'too-big' | 'unfinished' | 'changed';
 export type LookSection = { id: string; label: string; html: string; comments: boolean };
 export type StoredLook = {
   v: 1;

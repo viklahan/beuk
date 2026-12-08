@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Db } from '../db.js';
 import { hydrateDoc } from '../pictures.js';
 import { BuildBusyError } from '../book/studio/queue.js';
-import type { EpubLimits } from '../book/epub/build.js';
+import { checkDocSize, EpubInputError, type EpubLimits } from '../book/epub/build.js';
 import type { EpubQueue } from '../book/epub/queue.js';
 import { epubState } from '../book/epub/state.js';
 import { LookBuildError, studioLook, type LookSandbox } from '../book/look/closure.js';
@@ -29,7 +29,13 @@ export type LookJobDeps = {
   limits: EpubLimits;
   studio?: () => LookSandbox;
   now?: () => Date;
+  /** When the queue is busy, try again this often (ms) ... */
+  retryEveryMs?: number;
+  /** ... for this long (ms) before leaving the share plain: busy. */
+  retryWindowMs?: number;
 };
+export const LOOK_RETRY_EVERY_MS = 5_000;
+export const LOOK_RETRY_WINDOW_MS = 2 * 60_000;
 export type LookShare = { id: string; ownerId: string; manuscriptId: string };
 
 /** The job's own failure, already a LookWhy. */
@@ -41,6 +47,7 @@ class LookJobStop extends Error {
 
 const whyOfError = (err: unknown): LookWhy => {
   if (err instanceof LookJobStop) return err.why;
+  if (err instanceof EpubInputError) return err.status === 413 ? 'too-big' : 'failed';
   if (err instanceof BuildBusyError) return 'busy';
   if (err instanceof LookBuildError) return err.reason;
   return 'failed';
@@ -63,13 +70,21 @@ export async function startLookBuild(deps: LookJobDeps, share: LookShare): Promi
       `update shares set look_status = 'building', look_started_at = $2, look_why = null where id = $1`,
       [share.id, startedAt],
     );
+    const stamp = async (): Promise<string | null> =>
+      (await db.query<{ t: string }>('select updated_at::text as t from manuscripts where id = $1 and user_id = $2', [share.manuscriptId, share.ownerId])).rows[0]?.t ?? null;
+    const movedFrom = await stamp();
     const work = async () => {
       const s = await db.query<{ snapshot: Snapshot }>('select snapshot from shares where id = $1', [share.id]);
-      const m = await db.query<{ doc: unknown }>('select doc from manuscripts where id = $1 and user_id = $2', [share.manuscriptId, share.ownerId]);
+      const m = await db.query<{ doc: unknown; t: string }>(
+        'select doc, updated_at::text as t from manuscripts where id = $1 and user_id = $2', [share.manuscriptId, share.ownerId]);
       if (!s.rows[0] || !m.rows[0]) throw new LookJobStop('failed', 'the share or its manuscript is gone');
-      const full = await hydrateDoc(db, share.ownerId, m.rows[0].doc);
-      if (!full || typeof full !== 'object' || Array.isArray(full)) throw new LookJobStop('failed', 'the book is not an object');
-      if (Buffer.byteLength(JSON.stringify(full)) > limits.maxBytes) throw new LookJobStop('too-big', 'the book is too large for a server build');
+      /* The writer saved while this build waited: the look would not be of the copy readers read. */
+      if (m.rows[0].t !== movedFrom) throw new LookJobStop('changed', 'the manuscript changed while the build waited');
+      const doc0 = m.rows[0].doc;
+      if (!doc0 || typeof doc0 !== 'object' || Array.isArray(doc0)) throw new LookJobStop('failed', 'the book is not an object');
+      /* Counted BEFORE the pictures go back in, as buildEpub does. */
+      await checkDocSize(db, share.ownerId, doc0, limits);
+      const full = await hydrateDoc(db, share.ownerId, doc0);
       const read = readBook(full);
       if (read.status !== 'ok') throw new LookJobStop('failed', `the book could not be read (${read.status})`);
       const state = epubState(read.book, read.book.exportPlatform);
@@ -80,7 +95,22 @@ export async function startLookBuild(deps: LookJobDeps, share: LookShare): Promi
       const engine = createHash('sha256').update(sb.source?.code ?? '').digest('hex').slice(0, 12);
       return prepareLook(raw, s.rows[0].snapshot, collectImages(full as Record<string, unknown>), new Date(startedAt!), engine);
     };
-    const out = await queue.run(share.ownerId, undefined, work);
+    const every = deps.retryEveryMs ?? LOOK_RETRY_EVERY_MS;
+    const attempts = Math.floor((deps.retryWindowMs ?? LOOK_RETRY_WINDOW_MS) / Math.max(1, every));
+    let out: Awaited<ReturnType<typeof work>>;
+    for (let tried = 0; ; tried++) {
+      try {
+        out = await queue.run(share.ownerId, undefined, work);
+        break;
+      } catch (err) {
+        const waitable = err instanceof BuildBusyError && err.reason !== 'aborted';
+        if (!waitable || tried >= attempts) throw err;
+      }
+      await new Promise((r) => setTimeout(r, every));
+      /* A newer start owns the row now: this build stops without a word. */
+      const mine = await db.query('select 1 from shares where id = $1 and look_started_at = $2', [share.id, startedAt]);
+      if (!mine.rows.length) return;
+    }
     if ('why' in out) return await plain(out.why);
     await db.query(
       `update shares set look = $3::jsonb, look_status = 'ready', look_why = null, images = images || $4::jsonb
