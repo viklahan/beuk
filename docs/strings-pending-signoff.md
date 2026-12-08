@@ -19209,7 +19209,9 @@ another branch's section merges first (take the next free number at merge).
 - **ja** 日本語: `サンプルの表紙が現在のものになりました。以前の版は履歴に保存されています。` *(was: `サンプルの表紙が現在のタイトルになりました。以前の版は履歴に保存されています。`)*
 - **zh-Hans** 简体中文: `示例现已使用当前封面。之前的版本保存在历史记录中。` *(was: `示例的封面现已显示当前书名。之前的版本保存在历史记录中。`)*
 
-## 39. The ARC panel: a title, author or description with hidden words (1 key, 2026-12-08)
+## 39. The ARC panel: a title, author or description with hidden words (1 key, 2026-12-08) — signed off (V, 2026-12-08)
+
+> **Status: SIGNED OFF by V, 2026-12-08** ("Signed on the first one", answering the open list whose first item was this sign-off). The English and the 14 drafts below are approved as written. The drafts are Claude's; no native speaker read them. The "UNSIGNED" and "for V to confirm" wording below is the drafting note as it was written, and is superseded by this line.
 
 A "||words||" in the book's title, subtitle or author is barred on every page and email an ARC reader sees, but the
 EPUB the engine builds carries them as typed, and the description as its dc:description; the claim page shows the
