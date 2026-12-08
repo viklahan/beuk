@@ -41626,7 +41626,7 @@
         /* BEUK:titlepage — what the title page's lines say for the book's details */
         if (titleRuns.length) {
           const tp = kept.titlePage = kept.titlePage || { title: "", subtitle: "", author: "", text: "", rest: "" };
-          titleRuns.forEach((r) => { if (!tp.subtitle && r.subtitle) tp.subtitle = r.subtitle; if (!tp.author && r.author) tp.author = r.author; if (!tp.publisher && r.publisher) tp.publisher = r.publisher; });
+          titleRuns.forEach((r) => { if (!tp.subtitle && r.subtitle) tp.subtitle = r.subtitle; if (!tp.author && r.author) tp.author = r.author; if (!tp.publisher && r.publisher) tp.publisher = r.publisher; if (!tp.email && r.email) tp.email = r.email; if (!tp.phone && r.phone) tp.phone = r.phone; });
           tp.imprint = titleRuns.map((r) => r.text).join("\n");
         }
         kept.forEach(irJoinTitled); /* BEUK:joinsgiven — what no rule above parted is set as the file gave it */
@@ -41883,9 +41883,25 @@
           if (k < idx.length && !isCopyrightBlock(L(k))) return null;
           used = k;
         }
+        /* BEUK:titlecontact — a manuscript header goes on under the credit: the writer's name, their email and phone,
+           their town, on short lines of their own. Taken only when an email or a phone line is among them, up to the
+           last short line after it; a line that reads as a dedication ("For …", "To …") is never taken. */
+        let email = "", phone = "";
+        {
+          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
+          let k = used, lastC = -1, end = -1;
+          while (k < idx.length && k < used + 8) {
+            const m = L(k), c = imContactOf(m);
+            if (c) { if (c.email && !email) email = c.email; if (c.phone && !phone) phone = c.phone; lastC = end = k; k++; continue; }
+            if (!shortLine(m)) break;
+            if (lastC >= 0) { if (k - lastC > 2) break; end = k; }
+            k++;
+          }
+          if (lastC >= 0) used = end + 1; else { email = ""; phone = ""; }
+        }
         const last = idx[used - 1];
         return {
-          title: L(0), subtitle, author,
+          title: L(0), subtitle, author, email, phone,
           text: lines.slice(idx[0], last + 1).filter((l) => l.trim()).map((l) => l.trim()).join("\n"),
           rest: lines.slice(last + 1).join("\n")
         };
@@ -41914,6 +41930,11 @@
          that this text stands under that heading, `flags.whole` that
          every line is the title page's (an EPUB page typed titlepage).
          Returns { text, rest, subtitle, author, publisher } or null. */
+      /* BEUK:titlecontact — a manuscript header's contact lines: an email address or a telephone number standing alone
+         on its line, with or without its label ("Email:", "Tel.", "Phone", "Mobile"). Nothing else on the line. */
+      const IM_EMAIL_LINE_RE = /^(?:e-?mail|mail)?\s*[:.]?\s*([^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:.]+)$/i;
+      const IM_PHONE_LINE_RE = /^(?:(?:tel(?:ephone)?|phone|ph|mobile|mob|cell)\s*[:.]?\s*)?(\+?[\d(][\d ().\-\u2010-\u2012\u00a0]{5,22}\d)$/i;
+      const imContactOf = (t) => { const e = IM_EMAIL_LINE_RE.exec(t); if (e) return { email: e[1] }; const ph = IM_PHONE_LINE_RE.exec(t); return ph && (ph[1].match(/\d/g) || []).length >= 7 && (ph[1].match(/\d/g) || []).length <= 15 ? { phone: ph[1] } : null; };
       const IM_PUBLISHER_RE = /\b(?:press|books|publishing|publishers?|publications|verlag|[ée]ditions?|editorial|editore|uitgeverij|house|media|imprint|ltd|inc|llc|gmbh)\b/i;
       function imTitlePageRun(blocks, identity, fallbackTitle, flags) {
         flags = flags || {};
@@ -41933,6 +41954,7 @@
           if (/isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(t) && !rights(t)) return "imprint";
           if (wordCountOf(t) <= 14 && !/[.!?…]$/.test(t) && (/\b(?:series|trilogy|saga|cycle|quartet|duology)\b/i.test(t) || /\b(?:volume|vol\.|book)\s+(?:[ivxlc]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(t))) return "series";
           if (IM_FURNITURE_RE.test(t)) return "furniture";
+          if (imContactOf(t)) return "contact"; /* BEUK:titlecontact */
           return "";
         };
         const plain = (t) => wordCountOf(t) <= 20 && t.length <= 160 && !/[.!?…]$/.test(t) && !/^[“"‘'«„‚>]/.test(t) && !/^(?:—|–|-)\s*\S/.test(t) && !/^(?:for|to|in memory|dedicated)\b/i.test(t) && !rights(t);
@@ -41986,11 +42008,14 @@
           if (r.kind === "credit" && !author) author = imByline(segs[0]) || (imNameShape(segs[0]) ? segs[0].trim() : "");
           segs.slice(r.kind === "credit" ? 1 : 0).forEach((sg) => { const v = sg.replace(isbnRe, "").replace(/^[\s,;:]+|[\s,;:]+$/g, ""); if (!publisher && v && IM_PUBLISHER_RE.test(v) && wordCountOf(v) <= 10 && /^[\p{L}\p{N} ,.&'’()\-]+$/u.test(v)) publisher = v; });
         });
+        /* BEUK:titlecontact — the contact lines go to the manuscript details, as the file wrote them */
+        let email = "", phone = "";
+        taken.forEach((r) => { if (r.kind !== "contact") return; const c = imContactOf(r.t) || {}; if (c.email && !email) email = c.email; if (c.phone && !phone) phone = c.phone; });
         const rest = [];
         let at = 0;
         (blocks || []).forEach((b) => { const keep = String(b).split("\n").filter((l) => l.trim()).filter(() => !gone.has(at++)); if (keep.length) rest.push(keep.join("\n")); });
         /* orn: the rules and ornaments that went with the title page — characters of the file too, handed to the tally (BEUK:importtally) */
-        return { text: taken.filter((r) => !r.orn).map((r) => r.raw).join("\n"), orn: taken.filter((r) => r.orn).map((r) => r.raw).join("\n"), rest, subtitle, author: authorL ? "" : author, publisher };
+        return { text: taken.filter((r) => !r.orn).map((r) => r.raw).join("\n"), orn: taken.filter((r) => r.orn).map((r) => r.raw).join("\n"), rest, subtitle, author: authorL ? "" : author, publisher, email, phone };
       }
       /* ==== /BEUK:titlepage ==== */
       /* The same title page set as a markdown/Heading-1 title: "# The
@@ -42147,6 +42172,14 @@
           if (cr.publisher) state.meta.publisher = cr.publisher;
           else if (tpLines && tpLines.publisher) state.meta.publisher = tpLines.publisher;
           if (cr.year) state.meta.year = cr.year;
+          /* BEUK:titlecontact — the title page's email and phone are the writer's own words: they fill the manuscript
+             details where those are blank, and stay out of the book. The lines themselves are in the report, with its undo. */
+          if (tpLines && (tpLines.email || tpLines.phone)) {
+            const ms = msNormalize(state.manuscript);
+            if (tpLines.email && !ms.email.trim()) ms.email = tpLines.email;
+            if (tpLines.phone && !ms.phone.trim()) ms.phone = tpLines.phone;
+            state.manuscript = msNormalize(ms);
+          }
           sampleState.loaded = false; sampleState.loadedJson = null;
           renderSampleButton();
         }
@@ -43830,7 +43863,7 @@
             docxDet = await detectDocxLanguage(buf);
             identity = await readDocxCoreIdentity(buf);
             scan = await irScanDocxXml(buf);
-            result = await mammoth.convertToHtml({ arrayBuffer: buf }, IR_MAMMOTH_OPTS);
+            result = await mammoth.convertToHtml({ arrayBuffer: buf }, irMammothOptsFor(await irDocxOutlineStyleMap(buf))); /* BEUK:docxoutline */
           } catch (e) { throw importRefusal(IMPORT_DOCX_BROKEN); } /* BEUK:importclean — never a zip library's words */
           /* BEUK:importtally — a locked file is counted once it is open: what was counted at the head of this function was the sealed package */
           if (lock === "agile") IR_TALLY_SRC = { name, src: await irTallySource("docx", buf) };
@@ -45265,6 +45298,7 @@
         const headOf = {};
         const st = parse(await part("word/styles.xml"));
         if (st) Array.prototype.forEach.call(st.getElementsByTagNameNS(W, "style"), (s) => { const m = /^heading\s*([1-9])$/i.exec(val(kid(s, "name"))); if (m) headOf[s.getAttributeNS(W, "styleId") || s.getAttribute("w:styleId")] = Number(m[1]); });
+        if (st) { const ol = irDocxStyleOutlines(st); Object.keys(ol).forEach((id) => { if (!headOf[id]) headOf[id] = ol[id].level; }); } /* BEUK:docxoutline — as the import reads them */
         const quoteStyle = /^(?:quote|intensequote|blockquote|blocktext)$/i;
         const doc = parse(await part("word/document.xml"));
         if (!doc || doc.getElementsByTagName("parsererror").length) return null;
@@ -47146,6 +47180,7 @@
             const tp = pieces.titlePage = pieces.titlePage || { title: "", subtitle: "", author: "", text: "", rest: "" };
             if (!tp.subtitle) tp.subtitle = run.subtitle;
             if (!tp.publisher) tp.publisher = run.publisher;
+            if (!tp.email) tp.email = run.email; if (!tp.phone) tp.phone = run.phone; /* BEUK:titlecontact */
             tp.imprint = [tp.imprint, run.text].filter(Boolean).join("\n");
           }
         }
@@ -47691,6 +47726,55 @@
          sets it as a plain paragraph, so it is mapped to a blockquote,
          neighbours sharing one, and the attribution line stays with
          its quote. */
+      /* BEUK:docxoutline — a heading style known by its outline level, not its name. Word names its own "heading 1"
+         to "heading 9"; Pages and other tools export a style called just "Heading" (or "Chapter Title"…) and mark it
+         a heading the way Word does underneath, by the style's w:outlineLvl (0 = level 1; 9 = body text), inherited
+         through w:basedOn. The converter maps styles by name only, so such a book came in with no chapter at all and
+         its whole text went into one Preface (2026-12-08, a writer's manuscript). Reads styles.xml (a parsed DOM)
+         into { styleId: { name, level } } for every paragraph style whose resolved level is 1–9. */
+      function irDocxStyleOutlines(stylesDoc) {
+        const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", out = {};
+        if (!stylesDoc) return out;
+        const kid = (e, n) => { for (let c = e && e.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && c.localName === n && c.namespaceURI === W) return c; return null; };
+        const val = (e) => (e && (e.getAttributeNS(W, "val") || e.getAttribute("w:val"))) || "";
+        const by = {};
+        Array.prototype.forEach.call(stylesDoc.getElementsByTagNameNS(W, "style"), (st) => {
+          if ((st.getAttributeNS(W, "type") || st.getAttribute("w:type")) !== "paragraph") return;
+          const id = st.getAttributeNS(W, "styleId") || st.getAttribute("w:styleId");
+          if (!id) return;
+          const lv = kid(kid(st, "pPr"), "outlineLvl");
+          by[id] = { name: val(kid(st, "name")) || id, based: val(kid(st, "basedOn")), own: lv ? parseInt(val(lv), 10) : null };
+        });
+        Object.keys(by).forEach((id) => {
+          let s = by[id], lv = null;
+          for (let k = 0; s && k < 12; k++) { if (s.own != null && !isNaN(s.own)) { lv = s.own; break; } s = by[s.based]; }
+          if (lv != null && lv >= 0 && lv <= 8) out[id] = { name: by[id].name, level: lv + 1 };
+        });
+        return out;
+      }
+      /* The converter's extra rules for this one file: each outline-level style not already named "heading N" (the
+         converter's own map and Beuk's cover those) becomes its heading, 1–6 as h1–h6, 7–9 as BEUK:headdepths' h6
+         that says its level. Appended after Beuk's rules, so a style Beuk maps by name keeps Beuk's meaning (the
+         first matching rule wins). A name the style-map syntax cannot quote (a quote or backslash in it) is left out. */
+      async function irDocxOutlineStyleMap(buf) {
+        try {
+          if (!window.JSZip || !buf) return [];
+          const zip = await JSZip.loadAsync(buf.slice(0));
+          const f = zip.file("word/styles.xml");
+          if (!f) return [];
+          const d = new DOMParser().parseFromString(await f.async("string"), "application/xml");
+          if (d.getElementsByTagName("parsererror").length) return [];
+          const o = irDocxStyleOutlines(d);
+          /* any language's name (Überschrift, 見出し, Titre d'ouvrage): a quote or backslash in it is escaped for the style-map string */
+          return Object.keys(o).map((id) => o[id]).filter((x) => !/^heading\s*[1-9]$/i.test(x.name) && !/[\r\n]/.test(x.name))
+            .map((x) => "p[style-name='" + x.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'] => " + (x.level <= 6 ? "h" + x.level : "h6.ir-level-" + x.level) + ":fresh");
+        } catch (e) { return []; }
+      }
+      /* The import's Mammoth options for one file: IR_MAMMOTH_OPTS, with that file's outline-level rules (BEUK:docxoutline)
+         appended after Beuk's own, so Beuk's rules still win wherever both match. No extra rules: IR_MAMMOTH_OPTS itself. */
+      function irMammothOptsFor(extra) {
+        return extra && extra.length ? Object.assign({}, IR_MAMMOTH_OPTS, { styleMap: IR_MAMMOTH_OPTS.styleMap.concat(extra) }) : IR_MAMMOTH_OPTS;
+      }
       const IR_MAMMOTH_OPTS = { styleMap: ["u => u", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Quote Attribution'] => blockquote > p:fresh",
         /* Beuk's own Word export styles: known, read as paragraphs (no
            "unrecognised style" converter note for each). */
@@ -81339,7 +81423,9 @@
             const split = chs.length === 2;
             const src = (f) => (typeof f === "function" ? String(f) : "");
             /* BEUK:onereader — both paths now read Word through the Import button's own reader */
-            const opts = /convertToHtml\(\{ arrayBuffer: buf \}, IR_MAMMOTH_OPTS\)/.test(src(typeof readImportFile === "function" ? readImportFile : null)) &&
+            /* BEUK:docxoutline — the import reads Word with IR_MAMMOTH_OPTS plus only that file's outline-level rules, appended after Beuk's */
+            const opts = /convertToHtml\(\{ arrayBuffer: buf \}, irMammothOptsFor\(await irDocxOutlineStyleMap\(buf\)\)\)/.test(src(typeof readImportFile === "function" ? readImportFile : null)) &&
+              /IR_MAMMOTH_OPTS\.styleMap\.concat\(extra\)/.test(src(typeof irMammothOptsFor === "function" ? irMammothOptsFor : null)) && irMammothOptsFor([]) === IR_MAMMOTH_OPTS &&
               /manuscriptFileToBookDoc\(file\)/.test(src(typeof manuscriptFileToVolume === "function" ? manuscriptFileToVolume : null)) &&
               /readImportFile\(file\)/.test(src(typeof bulkPrepareEntries === "function" ? bulkPrepareEntries : null));
             return scVerdict(marks && split && opts,

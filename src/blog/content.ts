@@ -187,7 +187,7 @@ export const BODY_TAGS = new Set([
   'figcaption',
 ]);
 export const BODY_CLASSES: Record<string, string[]> = {
-  p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt'], aside: ['pull'],
+  p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt', 'featured'], aside: ['pull'],
   div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'], figure: ['pic'],
   tr: ['grp'],
 };
