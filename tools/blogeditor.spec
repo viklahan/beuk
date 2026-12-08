@@ -416,8 +416,12 @@ Preview
   post can be shown side by side.
 - The desk serves the files that page asks for, read-only from the repo:
   - /site/* from client/site/;
-  - /assets/fonts/* from client/assets/fonts/;
-  - /blog/<slug>/<file> from the draft's folder.
+  - /assets/* from client/assets/: the fonts, and the two icons the page links (apple-touch-icon.png,
+    icon-192.png). Slice 1 found the icons; this line had named the fonts only;
+  - /blog/<slug>/<file> from the published post's folder, and /draft/<slug>/<file> from the draft's (the
+    exception above).
+- The site's other links (Features, Help, …) are not on the desk: inside the frame they open the desk's
+  "not on the desk" page.
 - The older and newer links come from the published posts, with the draft placed at its date.
 - config: the renderer reads only appBaseUrl (the canonical address and og:image). The desk passes its own
   address.

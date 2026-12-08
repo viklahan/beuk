@@ -1,0 +1,46 @@
+/* The blog desk's own screens. Beuk's tokens come from /site/site.css (linked first); nothing here is served by
+   the site, and the article itself is always styled by blog.css alone, inside the preview's frame. */
+body.desk{min-height:100vh}
+.desk-top{max-width:980px;margin:0 auto;padding:36px 24px 8px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:end}
+.desk-top h1{font-size:34px}
+.desk-top .lead{margin:6px 0 0;color:var(--muted)}
+.desk-top .back{margin:0 0 8px;font-size:14px}
+.desk-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.desk-note{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--muted)}
+.desk .btn{display:inline-block;font:600 15px/1 var(--ui);padding:11px 18px;border-radius:999px;border:1px solid var(--cta);background:var(--cta);color:var(--cta-ink);text-decoration:none;cursor:pointer}
+.desk .btn.small{font-size:13px;padding:7px 12px;background:transparent;color:var(--accent)}
+.desk .btn.quiet{background:transparent;color:var(--accent)}
+.desk .btn:disabled{opacity:.45;cursor:not-allowed}
+.desk form{margin:0}
+.desk-main{max-width:980px;margin:0 auto;padding:12px 24px 64px}
+.desk-main section{padding:0} /* site.css pads every section for the landing page */
+.desk-main.narrow{max-width:620px;padding-top:56px}
+.desk-main h2{font-size:22px;margin:28px 0 12px}
+.desk-main h2 .count{font:500 14px var(--mono);color:var(--muted);margin-left:6px}
+.desk .empty{color:var(--muted);margin:0}
+.desk .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.desk .cards li a{display:grid;gap:6px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;height:100%;box-sizing:border-box}
+.desk .cards li a:hover{border-color:var(--accent)}
+.desk .cards .title{font:600 18px/1.25 var(--book)}
+.desk .meta,.desk .saved{font-size:13.5px;color:var(--muted)}
+.desk .copy{font-size:13.5px;color:var(--accent)}
+.desk .problem{font-size:13.5px;color:#9a3b2a}
+.desk .posts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.desk .posts li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+.desk .posts .title{font:600 17px/1.3 var(--book);color:var(--ink);text-decoration:none}
+.desk .posts a.title:hover{color:var(--accent)}
+.desk .posts .meta{grid-column:1}
+.desk .posts form{grid-column:2;grid-row:1/span 2}
+
+/* the preview: the page in a frame as wide as a desktop or a phone */
+.desk-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:18px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.desk-bar .back{font-size:14px}
+.desk-title{flex:1;font:600 16px var(--book);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk-views{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.desk-views a{padding:6px 14px;font-size:14px;color:var(--accent);text-decoration:none}
+.desk-views a[aria-current]{background:var(--accent);color:var(--cta-ink)}
+.desk-unpublished{margin:0;padding:9px 20px;background:var(--amber);color:#2b2108;font-weight:600;font-size:14px;text-align:center}
+body.desk-preview{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.desk-frame{flex:1;min-height:0;display:flex;justify-content:safe center;padding:20px;overflow-x:auto} /* safe: a frame wider than the window scrolls, never loses its left edge */
+.desk-frame iframe{flex:none;box-sizing:content-box;height:100%;border:1px solid var(--line);background:#fff;box-shadow:0 8px 30px rgba(34,51,58,.12)}
+.desk-frame.phone iframe{max-height:844px;border-radius:22px}
