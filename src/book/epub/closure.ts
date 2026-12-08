@@ -102,8 +102,9 @@ export const EPUB_CLOSURE: readonly string[] = [
  *  readBook already gives meta, print choices and missing keys 1.0's
  *  defaults; these are the per-item normalizations it leaves as stored
  *  (a section without `included`, say). Held to the studio by the parity
- *  test. `colour` arrives as state.bookColour (epubState). */
-const ARRIVE = `(s) => {
+ *  test. `colour` arrives as state.bookColour (epubState). The share's
+ *  look (src/book/look/closure.ts) enters a book the same way. */
+export const ARRIVE = `(s) => {
   s.theme = Object.assign({}, PRESETS[0].theme, s.theme);
   s.theme.header = s.theme.header ? normalizeHeaderDesign(s.theme.header, s.theme) : null;
   if (!s.theme.header) delete s.theme.header;
@@ -120,10 +121,13 @@ const ARRIVE = `(s) => {
   return s;
 }`;
 
+/** The interface language's arrival, run inside the context: t() reads uiLangState. */
+export const SET_UI_LANG = '(l) => { uiLangState = UI_STRINGS[l] ? l : "en"; }';
+
 /** Lift EPUB_CLOSURE (plus the string tables) out of the studio, in
  *  studio order. Throws naming every declaration that is missing. */
 export function extractEpubSource(studioHtml: string, names: readonly string[] = EPUB_CLOSURE): ClosureSource {
-  const api = `\n;globalThis.__beukEpub = { buildEpubBlob, epubFiles, ensureScriptFonts, platformFilename, t, setUiLang: (l) => { uiLangState = UI_STRINGS[l] ? l : "en"; }, arrive: ${ARRIVE} };\n`;
+  const api = `\n;globalThis.__beukEpub = { buildEpubBlob, epubFiles, ensureScriptFonts, platformFilename, t, setUiLang: ${SET_UI_LANG}, arrive: ${ARRIVE} };\n`;
   return extractStudioSource(studioHtml, names, { listRef: 'src/book/epub/closure.ts EPUB_CLOSURE', api, stringTables: true });
 }
 
