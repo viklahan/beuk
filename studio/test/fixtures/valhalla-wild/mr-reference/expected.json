@@ -1,0 +1,41 @@
+{
+  "generatorVersion": "1.2.0",
+  "bcp47": "mr-IN",
+  "title": "मध्यान्ह नोंदवही",
+  "producer": "reference",
+  "expectedSections": [
+    {
+      "kind": "front",
+      "type": "titlepage",
+      "title": "मध्यान्ह नोंदवही"
+    },
+    {
+      "kind": "front",
+      "type": "unknown",
+      "title": "संपादकीय निवेदन व कालक्रम · Vol. I"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "रिंगस्ट्रासे अभिलेखागारातील गायब ताम्रफलक"
+    },
+    {
+      "kind": "body",
+      "type": "chapter",
+      "title": "ग्राझ मालधक्क्यावरील दुहेरी मोहोरेची पेटी"
+    },
+    {
+      "kind": "back",
+      "type": "appendix",
+      "title": "मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी"
+    }
+  ],
+  "expectedChapterCount": 2,
+  "structureSignals": [
+    "styleNames",
+    "pageBreaks"
+  ],
+  "expectedBehaviour": "import-structured",
+  "manifestSha256": "f6c5c70a6a58f3b2738e3c3fa8fc2df403956c922e1f8ce088c720c88fbd4b54",
+  "docxSha256": "5cfefa0dda69afdc85dcf90f26ccbe5330e398b38c04efac0427a32b14141ff9"
+}
