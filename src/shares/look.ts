@@ -1,0 +1,353 @@
+import { createHash } from 'node:crypto';
+import { LOOK_SCOPE, type RawLook } from '../book/look/closure.js';
+import { checkLookCss, redactionRules } from './lookCss.js';
+import { REDACT_RE, redactBlocks, type Snapshot, type SnapshotImage } from './render.js';
+import { decodeEntities, sanitizeHtml } from './sanitize.js';
+
+/**
+ * BEUK:booklook — from the engine's raw look (src/book/look/closure.ts) to
+ * what a beta reader's browser may receive.
+ *
+ *   1. Sections: the plain reading copy's, in its order (comments on), led
+ *      by the engine's title page and then its copyright page when the
+ *      plain copy lacks them (comments off). A plain section the engine
+ *      did not set fails the look.
+ *   2. style=: every one the engine writes is either a measured property
+ *      turned into a generated class with a rule in the scoped stylesheet
+ *      (a redaction bar's width on span.rd-w → rw-N; a backdrop's raster
+ *      data: picture on div.bd-layer → bg-<hash>) or dropped. The
+ *      sanitiser keeps forbidding style=.
+ *   3. Pictures: a data: picture the book holds becomes the share's own
+ *      picture (beuk-img:<id>, served from the share's image route).
+ *   4. The sanitiser, with its look option.
+ *   5. Pins: each block gets the plain copy's paragraph index (data-p) by
+ *      its visible text (alignAnchors), so a reader's comment lands where
+ *      the writer's studio finds it. A block with no match gets none.
+ *   6. The stylesheet passes checkLookCss; what it returns is what is kept.
+ *   7. The stored look stays under LOOK_MAX_BYTES.
+ *
+ * Any failure returns { why }, and the share stays plain.
+ */
+
+export type LookWhy = 'busy' | 'timeout' | 'memory' | 'failed' | 'css' | 'too-big' | 'unfinished';
+export type LookSection = { id: string; label: string; html: string; comments: boolean };
+export type StoredLook = {
+  v: 1;
+  css: string;
+  sections: LookSection[];
+  /** Uploaded fonts the look names and does not carry (v1). */
+  fontsLeftOut: string[];
+  anchored: { matched: number; total: number };
+  /** The book's direction (the engine's own bookDirAttr), for the page to set on the look's container. */
+  dir: 'ltr' | 'rtl';
+  builtAt: string;
+  engine: string;
+};
+
+/** The JSON size of a stored look, at most. */
+export const LOOK_MAX_BYTES = 4 * 1024 * 1024;
+
+const isStr = (v: unknown): v is string => typeof v === 'string';
+
+/** The worker's answer, checked before anything reads it. */
+function wellFormed(raw: unknown): raw is RawLook {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as Record<string, unknown>;
+  if (!isStr(r.css) || (r.dir !== 'ltr' && r.dir !== 'rtl')) return false;
+  if (!Array.isArray(r.uploadedFonts) || !r.uploadedFonts.every(isStr)) return false;
+  if (!Array.isArray(r.sections)) return false;
+  return r.sections.every((s: unknown) => {
+    if (!s || typeof s !== 'object') return false;
+    const o = s as Record<string, unknown>;
+    return isStr(o.id) && isStr(o.type) && isStr(o.kind) && isStr(o.title) && isStr(o.html);
+  });
+}
+
+/* ---------- step 2 and 3: style= and pictures, before the sanitiser ---------- */
+
+const TAG_RE = /<([A-Za-z][A-Za-z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const ATTR_RE = /([^\s=/>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+const hasClass = (cls: string, name: string) => cls.split(/\s+/).includes(name);
+/** A redaction bar's width, as redactBarHtml writes it (index.html:31215-31221): "width: 1.5em". */
+const WIDTH_RE = /^width:\s*(\d{1,4}(?:\.\d+)?)em;?$/;
+/** A backdrop layer's picture, as backdropLayerHtml writes it (index.html:32145): a raster data: URL. */
+const BACKDROP_RE = /^background-image:\s*url\((["']?)(data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2})\1\);?$/;
+
+type Rewrite = { widths: Set<number>; backdrops: Map<string, string>; dropped: number; used: Set<string> };
+
+function rewriteTags(html: string, byData: Map<string, string>, rw: Rewrite): string {
+  return html.replace(TAG_RE, (whole, tagName: string, rawAttrs: string) => {
+    const tag = tagName.toLowerCase();
+    const selfClosed = /\/\s*$/.test(rawAttrs);
+    const attrs: Array<{ name: string; value: string | null }> = [];
+    let m: RegExpExecArray | null;
+    ATTR_RE.lastIndex = 0;
+    const body = rawAttrs.replace(/\/\s*$/, '');
+    while ((m = ATTR_RE.exec(body))) attrs.push({ name: m[1].toLowerCase(), value: m[2] ?? m[3] ?? m[4] ?? null });
+    const style = attrs.find((a) => a.name === 'style');
+    const src = tag === 'img' ? attrs.find((a) => a.name === 'src') : undefined;
+    if (!style && !src) return whole;
+    let changed = false;
+    if (src && src.value !== null) {
+      const id = byData.get(decodeEntities(src.value).replace(/\s+/g, ''));
+      if (id) {
+        src.value = `beuk-img:${id}`;
+        rw.used.add(id);
+        changed = true;
+      }
+    }
+    if (style) {
+      changed = true;
+      const value = decodeEntities(style.value ?? '').trim();
+      const clsAttr = attrs.find((a) => a.name === 'class');
+      const cls = decodeEntities(clsAttr?.value ?? '');
+      let add: string | null = null;
+      const w = WIDTH_RE.exec(value);
+      const bg = BACKDROP_RE.exec(value);
+      if (tag === 'span' && hasClass(cls, 'rd-w') && w) {
+        const n = Math.round(Number(w[1]) * 100);
+        rw.widths.add(n);
+        add = `rw-${n}`;
+      } else if (tag === 'div' && hasClass(cls, 'bd-layer') && bg) {
+        add = `bg-${createHash('sha256').update(bg[2]).digest('hex').slice(0, 16)}`;
+        rw.backdrops.set(add, bg[2]);
+      } else rw.dropped++;
+      if (add && clsAttr) clsAttr.value = `${cls} ${add}`;
+      attrs.splice(attrs.indexOf(style), 1);
+    }
+    if (!changed) return whole;
+    const out = attrs.map((a) => (a.value === null ? a.name : `${a.name}="${a.value.replace(/"/g, '&quot;')}"`));
+    return `<${tagName}${out.length ? ' ' + out.join(' ') : ''}${selfClosed ? '/' : ''}>`;
+  });
+}
+
+/* ---------- step 5: pins ---------- */
+
+type Node = { tag: string; open: number; kids: Array<Node | string>; cls: string; p: string | null };
+const VOID = new Set(['br', 'img', 'hr', 'wbr']);
+const BLOCK = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'li', 'figure']);
+
+/** The sanitiser's output as tokens and a tree over them (open tag → token index). */
+function tree(html: string): { tokens: string[]; root: Node } {
+  const tokens: string[] = [];
+  const root: Node = { tag: '#root', open: -1, kids: [], cls: '', p: null };
+  const stack: Node[] = [root];
+  for (const m of html.matchAll(/<(\/?)([a-z0-9]+)([^>]*)>|[^<]+|</g)) {
+    tokens.push(m[0]);
+    const top = stack[stack.length - 1];
+    if (!m[2]) {
+      top.kids.push(m[0]);
+      continue;
+    }
+    if (m[1]) {
+      const at = stack.map((n) => n.tag).lastIndexOf(m[2]);
+      if (at > 0) stack.length = at;
+      continue;
+    }
+    const node: Node = {
+      tag: m[2],
+      open: tokens.length - 1,
+      kids: [],
+      cls: /(?:^|\s)class="([^"]*)"/.exec(m[3])?.[1] ?? '',
+      p: /(?:^|\s)data-p="([^"]*)"/.exec(m[3])?.[1] ?? null,
+    };
+    top.kids.push(node);
+    if (!VOID.has(m[2]) && !/\/\s*$/.test(m[3])) stack.push(node);
+  }
+  return { tokens, root };
+}
+
+function rawText(n: Node): string {
+  if (n.tag === 'br') return ' ';
+  const t = n.kids.map((k) => (typeof k === 'string' ? decodeEntities(k) : rawText(k))).join('');
+  // a note's marker ("[1]", or the writer's own mark) is no part of the paragraph's words
+  return n.tag === 'sup' && /^\s*\[[^\]]*\]\s*$/.test(t) ? '' : t;
+}
+/** Visible text, compared: entities decoded, note markers out, a line break a
+ *  space, whitespace collapsed. A redaction is a bar of full blocks in the
+ *  plain copy and empty boxes in the look, so the blocks are taken out of
+ *  both sides. */
+const norm = (n: Node) => rawText(n).replace(/█/g, ' ').replace(/\s+/g, ' ').trim();
+const isBreak = (n: Node) => n.tag === 'div' && n.cls.split(/\s+/).includes('scene-break');
+const isBlock = (n: Node) => BLOCK.has(n.tag) || isBreak(n);
+
+function walk(n: Node, visit: (n: Node) => void): void {
+  for (const k of n.kids) if (typeof k !== 'string') {
+    visit(k);
+    walk(k, visit);
+  }
+}
+function hasBlockInside(n: Node): boolean {
+  let found = false;
+  walk(n, (k) => {
+    if (isBlock(k)) found = true;
+  });
+  return found;
+}
+
+/** Look ahead this many plain blocks for a match. */
+const LOOKAHEAD = 8;
+/** A block is part of another only at this length or more. */
+const MIN_PART = 12;
+
+/**
+ * Pin the look's blocks to the plain copy's paragraph indices. The look's
+ * blocks are the innermost p, h1–h6, blockquote, li, figure and scene
+ * break; the plain copy's are its elements carrying data-p. In order, each
+ * look block takes the first plain block within the next LOOKAHEAD that:
+ * is a scene break as it is; reads the same; holds it (the engine split a
+ * paragraph: the next look block may pin there too); or is held by it (the
+ * engine merged paragraphs: pinned to the first, and every one held after
+ * it is passed). No match, no pin. Any data-p the look carried is removed.
+ */
+export function alignAnchors(lookHtml: string, plainHtml: string): { html: string; matched: number; total: number } {
+  const plainTree = tree(plainHtml);
+  const plain: Array<{ p: string; text: string; brk: boolean }> = [];
+  walk(plainTree.root, (n) => {
+    if (n.p !== null && /^\d{1,6}$/.test(n.p)) plain.push({ p: n.p, text: norm(n), brk: isBreak(n) });
+  });
+  const look = tree(lookHtml);
+  const blocks: Node[] = [];
+  walk(look.root, (n) => {
+    if (isBlock(n) && !hasBlockInside(n)) blocks.push(n);
+  });
+  const pins = new Map<number, string>();
+  let total = 0;
+  let j = 0;
+  for (const b of blocks) {
+    const brk = isBreak(b);
+    const text = norm(b);
+    if (!brk && !text) continue;
+    total++;
+    for (let k = j; k < Math.min(j + LOOKAHEAD, plain.length); k++) {
+      const pl = plain[k];
+      if (brk || pl.brk) {
+        if (brk && pl.brk) {
+          pins.set(b.open, pl.p);
+          j = k + 1;
+          break;
+        }
+        continue;
+      }
+      if (!pl.text) continue;
+      if (text === pl.text) {
+        pins.set(b.open, pl.p);
+        j = k + 1;
+        break;
+      }
+      if (text.length >= MIN_PART && pl.text.includes(text)) {
+        pins.set(b.open, pl.p);
+        j = k;
+        break;
+      }
+      if (pl.text.length >= MIN_PART && text.includes(pl.text)) {
+        pins.set(b.open, pl.p);
+        let m = k + 1;
+        while (m < plain.length && !plain[m].brk && plain[m].text.length >= MIN_PART && text.includes(plain[m].text)) m++;
+        j = m;
+        break;
+      }
+    }
+  }
+  const tokens = look.tokens.map((tok, i) => {
+    if (!/^<[a-z0-9]/.test(tok)) return tok;
+    const m = /^<([a-z0-9]+)([^>]*?)(\/?)>$/.exec(tok);
+    if (!m) return tok;
+    const attrs = m[2].replace(/\s+data-p="[^"]*"/g, '');
+    const pin = pins.get(i);
+    return `<${m[1]}${attrs}${pin !== undefined ? ` data-p="${pin}"` : ''}${m[3]}>`;
+  });
+  return { html: tokens.join(''), matched: pins.size, total };
+}
+
+/* ---------- the whole ---------- */
+
+/** The look's section label when the engine's page has no title: the reader
+ *  page puts its own words there (reader.look.titlePage, in the reader's
+ *  language), so the stored label stays empty. */
+const labelOf = (title: string) => title.replace(REDACT_RE, (_m, w: string) => redactBlocks(w)).trim().slice(0, 200);
+
+export function prepareLook(
+  raw: RawLook,
+  plain: Snapshot,
+  docImages: Map<string, SnapshotImage>,
+  builtAt: Date,
+  engine: string,
+  /** Only tests pass a smaller limit. */
+  maxBytes: number = LOOK_MAX_BYTES,
+): { look: StoredLook; images: Record<string, SnapshotImage> } | { why: LookWhy } {
+  if (!wellFormed(raw)) return { why: 'failed' };
+
+  // 1. sections
+  const rawById = new Map(raw.sections.map((s) => [s.id, s]));
+  const plainIds = new Set(plain.sections.map((s) => s.id));
+  const front = (['titlepage', 'copyright'] as const)
+    .map((type) => raw.sections.find((s) => s.type === type))
+    .filter((s): s is RawLook['sections'][number] => !!s && !plainIds.has(s.id));
+  const plan: Array<{ id: string; label: string; html: string; plainHtml: string | null }> = front.map((s) => ({
+    id: s.id, label: labelOf(s.title), html: s.html, plainHtml: null,
+  }));
+  for (const ps of plain.sections) {
+    const rs = rawById.get(ps.id);
+    if (!rs) return { why: 'failed' };
+    plan.push({ id: ps.id, label: ps.label, html: rs.html, plainHtml: ps.html });
+  }
+
+  const byData = new Map<string, string>();
+  for (const [id, im] of docImages) {
+    const url = `data:${im.mediaType};base64,${im.data}`;
+    if (!byData.has(url)) byData.set(url, id);
+  }
+  const rw: Rewrite = { widths: new Set(), backdrops: new Map(), dropped: 0, used: new Set() };
+  const sections: LookSection[] = [];
+  let matched = 0;
+  let total = 0;
+  for (const s of plan) {
+    // 2 and 3
+    const rewritten = rewriteTags(s.html, byData, rw);
+    // 4
+    const safe = sanitizeHtml(rewritten, { look: true, resolveImage: (id) => (rw.used.has(id) ? `beuk-img:${id}` : null) });
+    // 5 (a page with no plain counterpart takes no comments, and no pins)
+    const a = alignAnchors(safe, s.plainHtml ?? '');
+    if (s.plainHtml !== null) {
+      matched += a.matched;
+      total += a.total;
+    }
+    sections.push({ id: s.id, label: s.label, html: a.html, comments: s.plainHtml !== null });
+  }
+
+  // 6
+  const extra = [
+    redactionRules(rw.widths, LOOK_SCOPE),
+    ...[...rw.backdrops].map(([cls, url]) => `${LOOK_SCOPE} .${cls}{background-image:url(${url})}`),
+  ].filter(Boolean).join('\n');
+  const css = checkLookCss(extra ? `${raw.css}\n${extra}` : raw.css, LOOK_SCOPE);
+  if (!css.ok) return { why: 'css' };
+
+  const images: Record<string, SnapshotImage> = {};
+  for (const id of rw.used) {
+    const im = docImages.get(id);
+    if (im) images[id] = im;
+  }
+  const look: StoredLook = {
+    v: 1,
+    css: css.css,
+    sections,
+    fontsLeftOut: raw.uploadedFonts.map((f) => f.slice(0, 200)),
+    anchored: { matched, total },
+    dir: raw.dir,
+    builtAt: builtAt.toISOString(),
+    engine,
+  };
+  // 7
+  if (Buffer.byteLength(JSON.stringify(look), 'utf8') > maxBytes) return { why: 'too-big' };
+  return { look, images };
+}
+
+/** How many style= values the look dropped (neither a width nor a backdrop), for a test's diagnostic. */
+export function droppedStyles(raw: RawLook, docImages: Map<string, SnapshotImage> = new Map()): number {
+  const rw: Rewrite = { widths: new Set(), backdrops: new Map(), dropped: 0, used: new Set() };
+  const byData = new Map([...docImages].map(([id, im]) => [`data:${im.mediaType};base64,${im.data}`, id]));
+  for (const s of raw.sections) rewriteTags(s.html, byData, rw);
+  return rw.dropped;
+}

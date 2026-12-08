@@ -92,7 +92,7 @@ interface NoteCtx {
  * character, the spaces between words kept — the share page allows no
  * style attribute, so the bar's width is in its glyphs.
  */
-const REDACT_RE = /\|\|(?=[^|\s])([^|\n]*?[^|\s])\|\|/g;
+export const REDACT_RE = /\|\|(?=[^|\s])([^|\n]*?[^|\s])\|\|/g;
 const REDACT_MARK = /(\d+)/g;
 
 export function redactBlocks(words: string): string {
@@ -313,7 +313,8 @@ function normalizeSections(doc: Record<string, unknown>): RawSection[] {
     });
 }
 
-function collectImages(doc: Record<string, unknown>): Map<string, SnapshotImage> {
+/** The book's pictures by id: raster types only. BEUK:booklook — the look maps its pictures onto these (src/shares/look.ts). */
+export function collectImages(doc: Record<string, unknown>): Map<string, SnapshotImage> {
   const map = new Map<string, SnapshotImage>();
   if (!Array.isArray(doc.images)) return map;
   for (const im of doc.images as Array<Record<string, unknown>>) {
