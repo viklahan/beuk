@@ -253,6 +253,29 @@ test('the palette: the 18 blocks in their six groups, each one a block the blog 
   assert.match(why('Sources', 3)!, /Sources panel/);
 });
 
+test('the closing card takes no example box and no table, from the menu or by the arrows: blog.css sets their words cream on a light ground there (V, 2026-12-07)', () => {
+  const ed = editing(fonts());
+  const closing = closingIndex(flatten(ed.state.doc));
+  const why = (name: string, i: number) => whyNot(PALETTE.find((e) => e.name === name)!, ed.state, i);
+  for (const name of ['Example box', 'Table']) {
+    assert.equal(why(name, closing + 1), 'Not in the closing card: the blog sets its words cream on a light ground there. It goes in a section before.', name);
+    assert.equal(why(name, closing), null, `${name}: right before the closing heading is the section before it`);
+  }
+  // what reads well in the card is offered there as before
+  for (const name of ['Paragraph', 'Label', 'Sub-heading', 'Quote', 'Excerpt', 'Bullet list', 'Numbered list', 'Check list']) assert.equal(why(name, closing + 1), null, name);
+  // a box right above the closing heading: down would put it in the card, so the arrow does nothing; up moves it
+  ed.run(insertBlock(ed.state, closing, PALETTE.find((e) => e.name === 'Example box')!.make!()));
+  assert.equal(current(ed.state)!.node.type.name, 'example');
+  assert.equal(moveBlock(ed.state, 1), null);
+  // nor does the closing heading move up past it, which would take it into the card the same way
+  const heading = flatten(ed.state.doc)[current(ed.state)!.index + 1];
+  assert.equal(heading.type.name, 'heading');
+  ed.at((n) => n === heading);
+  assert.equal(moveBlock(ed.state, -1), null);
+  ed.at((n) => n.type.name === 'example');
+  assert.notEqual(moveBlock(ed.state, -1), null);
+});
+
 test('inserting, moving and deleting a block: the closing section follows, and every other block keeps its bytes', () => {
   const ed = editing(fonts());
   const before = fonts().split('\n');

@@ -66,7 +66,10 @@ export function moveBlock(state: EditorState, by: -1 | 1): Transaction | null {
   const flat = flatten(state.doc);
   const j = b.index + by;
   if (j < 0 || j >= flat.length || isSources(flat[b.index]) || isSources(flat[j])) return null;
+  const was = notInCard(flat);
   [flat[b.index], flat[j]] = [flat[j], flat[b.index]];
+  // a box or a table does not go into the closing card this way either (it would, past the card's heading)
+  if (notInCard(flat) > was) return null;
   return withBlocks(state, flat, j);
 }
 
@@ -87,6 +90,17 @@ export function insertBlock(state: EditorState, index: number, node: PMNode): Tr
   const at = sources >= 0 ? Math.min(index, sources) : Math.min(index, flat.length);
   flat.splice(at, 0, node);
   return withBlocks(state, flat, at);
+}
+
+/** The blocks the closing card does not take: blog.css keeps their own light ground there and sets the card's
+ *  cream words on it, so they cannot be read (V, 2026-12-07: kept out, by the menu and by the arrows). */
+const CARD_REFUSES = new Set(['example', 'table']);
+/** How many of those stand in the closing card. */
+function notInCard(flat: PMNode[]): number {
+  const at = closingIndex(flat);
+  if (at < 0) return 0;
+  const end = flat.findIndex(isSources);
+  return flat.slice(at + 1, end < 0 ? flat.length : end).filter((n) => CARD_REFUSES.has(n.type.name)).length;
 }
 
 /** Where the closing section starts among the blocks (its h2), or -1. */
@@ -224,6 +238,9 @@ export function whyNot(e: Entry, state: EditorState, index: number): string | nu
   if (e.name === 'Lede' && index !== 0) return 'A lede opens the article: it goes first.';
   if (e.name === 'Pull quote' && flat.some((n) => n.type === N.pull)) return 'An article has one pull quote, and this one has it.';
   if (e.special === 'picture' && closing >= 0 && index > closing) return 'No picture in the closing section: it stands before it.';
+  if (e.make && CARD_REFUSES.has(e.make().type.name) && closing >= 0 && index > closing) {
+    return 'Not in the closing card: the blog sets its words cream on a light ground there. It goes in a section before.';
+  }
   // the blog's test finds each picture's section by the heading above it: the opening has none
   if (e.special === 'picture' && !flat.slice(0, index).some(isHeading)) {
     return 'No picture in the opening, above the first heading: it goes in a section.';
