@@ -140,4 +140,15 @@ describe('a Word heading style known by its outline level, not its name, opens c
     const { secs } = await importFile('book.docx', await docx(st, BOOK));
     expect(secs.some((s) => s.kind === 'body' && s.title === 'The Last Slice')).toBe(false);
   }, 60_000);
+
+  it('the style name can be in any language: German, Japanese, a French name with an apostrophe, a backslash, Marathi chapter titles', async () => {
+    const names: [string, string][] = [['berschrift', 'Überschrift'], ['Midashi', '見出し'], ['TitreOuvrage', "Titre d'ouvrage"], ['KapitelTitel', 'Kapitel\Titel']];
+    const titles = ['पहिली गोष्ट', 'दुसरी गोष्ट', 'तिसरी गोष्ट'];
+    for (const [id, name] of names) {
+      const st = style('Default', 'Default', 9) + style(id, name, 0);
+      const paras: Para[] = [[id, titles[0], true], ['Default', P1], [id, titles[1], true], ['Default', P2], [id, titles[2], true], ['Default', P3]];
+      const { secs } = await importFile('book.docx', await docx(st, paras));
+      expect(secs.filter((s) => s.kind === 'body').map((s) => s.title), name).toEqual(titles);
+    }
+  }, 120_000);
 });

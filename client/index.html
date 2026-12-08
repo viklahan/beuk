@@ -47731,8 +47731,9 @@
           const d = new DOMParser().parseFromString(await f.async("string"), "application/xml");
           if (d.getElementsByTagName("parsererror").length) return [];
           const o = irDocxStyleOutlines(d);
-          return Object.keys(o).map((id) => o[id]).filter((x) => !/^heading\s*[1-9]$/i.test(x.name) && !/['\\\r\n]/.test(x.name))
-            .map((x) => "p[style-name='" + x.name + "'] => " + (x.level <= 6 ? "h" + x.level : "h6.ir-level-" + x.level) + ":fresh");
+          /* any language's name (Überschrift, 見出し, Titre d'ouvrage): a quote or backslash in it is escaped for the style-map string */
+          return Object.keys(o).map((id) => o[id]).filter((x) => !/^heading\s*[1-9]$/i.test(x.name) && !/[\r\n]/.test(x.name))
+            .map((x) => "p[style-name='" + x.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'] => " + (x.level <= 6 ? "h" + x.level : "h6.ir-level-" + x.level) + ":fresh");
         } catch (e) { return []; }
       }
       /* The import's Mammoth options for one file: IR_MAMMOTH_OPTS, with that file's outline-level rules (BEUK:docxoutline)
