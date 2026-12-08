@@ -38,6 +38,8 @@ export const schema = new Schema({
     /** A quote of paragraphs. */
     quote_paras: { group: 'block', content: 'plain_p+', defining: true, toDOM: () => ['blockquote', 0] as DOMOutputSpec },
     excerpt: { group: 'block', content: 'plain_p+', defining: true, toDOM: () => ['blockquote', { class: 'excerpt' }, 0] as DOMOutputSpec },
+    /** A featured quote (V, 2026-12-07): a one-line quote that blog.css sets in the pull quote's look. */
+    featured: { group: 'block', content: 'quote_words quote_cite?', defining: true, toDOM: () => ['blockquote', { class: 'featured' }, 0] as DOMOutputSpec },
     quote_words: { ...inlineText, toDOM: () => ['span', { class: 'desk-quote-words' }, 0] as DOMOutputSpec },
     quote_cite: { ...inlineText, toDOM: () => ['cite', 0] as DOMOutputSpec },
     // a pasted <p> inside a quote is the quote's paragraph; anywhere else it is an article paragraph (above)

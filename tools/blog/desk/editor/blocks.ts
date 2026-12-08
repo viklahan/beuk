@@ -92,9 +92,13 @@ export function insertBlock(state: EditorState, index: number, node: PMNode): Tr
   return withBlocks(state, flat, at);
 }
 
-/** The blocks the closing card does not take: blog.css keeps their own light ground there and sets the card's
- *  cream words on it, so they cannot be read (V, 2026-12-07: kept out, by the menu and by the arrows). */
-const CARD_REFUSES = new Set(['example', 'table']);
+/** The blocks the closing card does not take, each with why: blog.css sets them unreadably on the card
+ *  (V, 2026-12-07: kept out, by the menu and by the arrows). */
+const LIGHT = 'Not in the closing card: the blog sets its words cream on a light ground there. It goes in a section before.';
+const CARD_REFUSES = new Map([
+  ['example', LIGHT], ['table', LIGHT],
+  ['featured', 'Not in the closing card: the blog sets its words dark teal on the dark card there. It goes in a section before.'],
+]);
 /** How many of those stand in the closing card. */
 function notInCard(flat: PMNode[]): number {
   const at = closingIndex(flat);
@@ -181,9 +185,9 @@ export const leaveList: Command = (state, dispatch) => {
   return true;
 };
 
-/** A quote's or the pull quote's cite, added (empty, the cursor in it) or taken away. */
+/** A quote's, a featured quote's or the pull quote's cite, added (empty, the cursor in it) or taken away. */
 export function toggleCite(state: EditorState): Transaction | null {
-  const q = around(state, N.pull) ?? around(state, N.quote);
+  const q = around(state, N.pull) ?? around(state, N.quote) ?? around(state, N.featured);
   if (!q) return null;
   const last = q.node.lastChild!;
   if (last.type === N.quote_cite) {
@@ -214,6 +218,7 @@ export const PALETTE: Entry[] = [
   { group: 'Quotes', name: 'Pull quote', make: () => N.pull.create(null, N.plain_p.create()) },
   { group: 'Quotes', name: 'Quote', make: () => N.quote.create(null, N.quote_words.create()) },
   { group: 'Quotes', name: 'Excerpt', make: () => N.excerpt.create(null, N.plain_p.create()) },
+  { group: 'Quotes', name: 'Featured quote', make: () => N.featured.create(null, N.quote_words.create()) },
   { group: 'Lists', name: 'Bullet list', make: () => N.list.create(null, N.list_item.create()) },
   { group: 'Lists', name: 'Numbered list', make: () => N.list.create({ ordered: true }, N.list_item.create()) },
   { group: 'Lists', name: 'Check list', make: () => N.list.create({ check: true }, N.list_item.create()) },
@@ -238,9 +243,8 @@ export function whyNot(e: Entry, state: EditorState, index: number): string | nu
   if (e.name === 'Lede' && index !== 0) return 'A lede opens the article: it goes first.';
   if (e.name === 'Pull quote' && flat.some((n) => n.type === N.pull)) return 'An article has one pull quote, and this one has it.';
   if (e.special === 'picture' && closing >= 0 && index > closing) return 'No picture in the closing section: it stands before it.';
-  if (e.make && CARD_REFUSES.has(e.make().type.name) && closing >= 0 && index > closing) {
-    return 'Not in the closing card: the blog sets its words cream on a light ground there. It goes in a section before.';
-  }
+  const card = e.make ? CARD_REFUSES.get(e.make().type.name) : undefined;
+  if (card && closing >= 0 && index > closing) return card;
   // the blog's test finds each picture's section by the heading above it: the opening has none
   if (e.special === 'picture' && !flat.slice(0, index).some(isHeading)) {
     return 'No picture in the opening, above the first heading: it goes in a section.';

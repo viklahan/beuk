@@ -112,7 +112,7 @@ repo included.
 
 2. THE BLOCK MAP
 
-The 18 blocks the desk offers, in six groups, then the inline marks. Every markup sample below is a real
+The 19 blocks the desk offers, in six groups, then the inline marks. Every markup sample below is a real
 line from a post; "…" marks lines left out.
 
 TEXT
@@ -161,6 +161,12 @@ QUOTES
      <p>…</p>
      </blockquote>
    - A passage given word for word, such as an image prompt. In the posts: 2.
+Featured quote (V, 2026-12-07; left unnumbered so the numbers above and below keep their meaning):
+     <blockquote class="featured">“…”<cite>…</cite></blockquote>
+   - A quote in the pull quote's look: blog.css sets it between the same gold lines, centred, in the same
+     Literata italic. An article may hold as many as it likes; the pull quote stays the one (rule a).
+   - The one-line form only, with or without its cite, as a new quote is written. In the posts: 0 (new).
+   - Not in the closing card: there it would be dark teal on the dark card.
 
 LISTS
 Each li is one line. No li in the posts holds a list or a paragraph, so the desk offers no nesting.

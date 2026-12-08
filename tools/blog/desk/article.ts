@@ -11,8 +11,8 @@ export interface El {
   children: Node[];
 }
 
-/** The 17 blocks a post stores (the 18th, the closing card, is the renderer's: closingHeading). */
-export const BLOCK_KINDS = ['paragraph', 'lede', 'heading', 'subheading', 'label', 'pull', 'quote', 'excerpt',
+/** The 18 blocks a post stores (the 19th, the closing card, is the renderer's: closingHeading). */
+export const BLOCK_KINDS = ['paragraph', 'lede', 'heading', 'subheading', 'label', 'pull', 'quote', 'excerpt', 'featured',
   'bullets', 'numbered', 'checks', 'numbered-checks', 'example', 'table', 'picture', 'break', 'sources'] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number] | 'locked';
 
@@ -177,7 +177,14 @@ function quote(el: El): boolean {
   if (el.tag !== 'blockquote' || el.attrs.length) return false;
   const kids = elements(el);
   if (kids.some((k) => k.tag === 'p')) return onlyElements(el) && kids.every((k) => k.tag === 'p' && k.attrs.length === 0 && inline(k.children));
-  // words and inline marks, then at most one cite, last; empty while it is being written, as every block may be
+  return oneLine(el);
+}
+/** A featured quote (V, 2026-12-07): a quote in the pull quote's look, in the one-line form only. */
+function featured(el: El): boolean {
+  return el.tag === 'blockquote' && el.attrs.length === 1 && cls(el) === 'featured' && oneLine(el);
+}
+/** Words and inline marks, then at most one cite, last; empty while it is being written, as every block may be. */
+function oneLine(el: El): boolean {
   const last = el.children[el.children.length - 1];
   const cite = typeof last !== 'string' && last?.tag === 'cite' ? last : null;
   const body = cite ? el.children.slice(0, -1) : el.children;
@@ -217,6 +224,7 @@ function kindOf(el: El): BlockKind | null {
   if (el.tag === 'hr' && el.attrs.length === 0) return 'break';
   if (pull(el)) return 'pull';
   if (quote(el)) return 'quote';
+  if (featured(el)) return 'featured';
   if (el.tag === 'blockquote' && cls(el) === 'excerpt' && onlyElements(el) && elements(el).length > 0
     && elements(el).every((k) => k.tag === 'p' && k.attrs.length === 0 && inline(k.children))) return 'excerpt';
   if ((el.tag === 'ul' || el.tag === 'ol') && list(el)) return listKind(el);

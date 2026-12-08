@@ -40,7 +40,7 @@ class Panel {
 
 const field = (label: string, input: HTMLElement, hint?: Kid) => h('label', { class: 'ed-field' }, h('span', { class: 'ed-label' }, label), input, hint ? h('span', { class: 'ed-hint' }, hint) : null);
 const NAMES: Record<string, string> = {
-  paragraph: 'Paragraph', heading: 'Heading', pull: 'Pull quote', quote: 'Quote', quote_paras: 'Quote', excerpt: 'Excerpt', list: 'List',
+  paragraph: 'Paragraph', heading: 'Heading', pull: 'Pull quote', quote: 'Quote', quote_paras: 'Quote', excerpt: 'Excerpt', featured: 'Featured quote', list: 'List',
   example: 'Example box', table: 'Table', picture: 'Picture', hr: 'Section break', sources: 'Sources', locked: 'Kept as written',
 };
 export function blockName(n: PMNode): string {
@@ -171,7 +171,7 @@ export class Panels {
       if (list.node.attrs.ordered) out.push(field('Starts at', start, 'Empty starts at 1.'));
       out.push(h('p', { class: 'ed-hint' }, 'Enter makes the next item; Enter on an empty last item leaves the list.'));
     }
-    if (n.type === N.pull || n.type === N.quote) {
+    if (n.type === N.pull || n.type === N.quote || n.type === N.featured) {
       const cited = n.lastChild?.type === N.quote_cite;
       out.push(tool(cited ? 'Take the cite away' : 'Add a cite', {}, () => run(toggleCite(this.state))));
     }

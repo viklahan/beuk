@@ -222,14 +222,14 @@ function editing(text: string) {
 }
 const fonts = () => readFileSync(path.join(ROOT, '2026-12-06-the-most-overused-book-fonts', 'post.html'), 'utf8');
 
-test('the palette: the 18 blocks in their six groups, each one a block the blog reads', () => {
+test('the palette: the 19 blocks in their six groups, each one a block the blog reads', () => {
   assert.deepEqual([...new Set(PALETTE.map((e) => e.group))], ['Text', 'Quotes', 'Lists', 'Boxes and data', 'Pictures and breaks', 'Ending']);
-  assert.deepEqual(PALETTE.map((e) => e.name), ['Paragraph', 'Lede', 'Heading', 'Sub-heading', 'Label', 'Pull quote', 'Quote', 'Excerpt',
+  assert.deepEqual(PALETTE.map((e) => e.name), ['Paragraph', 'Lede', 'Heading', 'Sub-heading', 'Label', 'Pull quote', 'Quote', 'Excerpt', 'Featured quote',
     'Bullet list', 'Numbered list', 'Check list', 'Numbered checks', 'Example box', 'Table', 'Picture', 'Section break', 'Closing card', 'Sources']);
   const kinds: Record<string, string> = {
     Paragraph: 'paragraph', Lede: 'lede', Heading: 'heading', 'Sub-heading': 'subheading', Label: 'label', 'Pull quote': 'pull', Quote: 'quote',
     Excerpt: 'excerpt', 'Bullet list': 'bullets', 'Numbered list': 'numbered', 'Check list': 'checks', 'Numbered checks': 'numbered-checks',
-    'Example box': 'example', Table: 'table', 'Section break': 'break',
+    'Example box': 'example', Table: 'table', 'Section break': 'break', 'Featured quote': 'featured',
   };
   for (const e of PALETTE.filter((x) => x.make)) {
     const written = serialize(nodeToEl(e.make!())!);
@@ -261,6 +261,9 @@ test('the closing card takes no example box and no table, from the menu or by th
     assert.equal(why(name, closing + 1), 'Not in the closing card: the blog sets its words cream on a light ground there. It goes in a section before.', name);
     assert.equal(why(name, closing), null, `${name}: right before the closing heading is the section before it`);
   }
+  // a featured quote: dark teal on the dark card (V, 2026-12-07)
+  assert.equal(why('Featured quote', closing + 1), 'Not in the closing card: the blog sets its words dark teal on the dark card there. It goes in a section before.');
+  assert.equal(why('Featured quote', closing), null);
   // what reads well in the card is offered there as before
   for (const name of ['Paragraph', 'Label', 'Sub-heading', 'Quote', 'Excerpt', 'Bullet list', 'Numbered list', 'Check list']) assert.equal(why(name, closing + 1), null, name);
   // a box right above the closing heading: down would put it in the card, so the arrow does nothing; up moves it
@@ -274,6 +277,31 @@ test('the closing card takes no example box and no table, from the menu or by th
   assert.equal(moveBlock(ed.state, -1), null);
   ed.at((n) => n.type.name === 'example');
   assert.notEqual(moveBlock(ed.state, -1), null);
+});
+
+test('a featured quote: read and written back byte for byte, its cite added and taken away, made from the menu (V, 2026-12-07)', () => {
+  const src = fonts();
+  const featured = '<blockquote class="featured">“Words worth a second look.”<cite>Someone, <i>A Book</i></cite></blockquote>';
+  const at = src.indexOf('<hr />');
+  const text = `${src.slice(0, at)}${featured}
+${src.slice(at)}`;
+  const block = parseArticle(text).blocks.find((b) => b.raw === featured)!;
+  assert.equal(block.kind, 'featured');
+  // a class the blog does not serve on a quote is not a featured quote: it stays as written, locked
+  assert.equal(parseArticle(text.replace('class="featured"', 'class="shout"')).blocks.find((b) => b.raw.startsWith('<blockquote class="shout"'))!.kind, 'locked');
+  const ed = editing(text);
+  assert.deepEqual(ed.save().problems, []);
+  assert.equal(ed.save().text, text, 'read and written back, byte for byte');
+  ed.at((n) => n.type.name === 'featured');
+  ed.run(toggleCite(ed.state));
+  assert.ok(ed.save().text!.includes('<blockquote class="featured">“Words worth a second look.”</blockquote>'), 'its cite taken away');
+  ed.run(toggleCite(ed.state));
+  ed.run(ed.state.tr.insertText('Someone else'));
+  assert.ok(ed.save().text!.includes('<blockquote class="featured">“Words worth a second look.”<cite>Someone else</cite></blockquote>'), 'and a new one added');
+  // from the menu, after the first paragraph: an empty featured quote, as many as the writer likes
+  const menu = PALETTE.find((e) => e.name === 'Featured quote')!;
+  assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered, unlike the pull quote');
+  assert.equal(serialize(nodeToEl(menu.make!())!), '<blockquote class="featured"></blockquote>');
 });
 
 test('inserting, moving and deleting a block: the closing section follows, and every other block keeps its bytes', () => {
