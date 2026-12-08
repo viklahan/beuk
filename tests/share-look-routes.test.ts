@@ -563,3 +563,18 @@ test('a stored font entry that fails the checks is never written into book.css',
   const css = await (await fetch(`${server.base}/read/${r.token}/book.css`)).text();
   assert.equal(css, `${faceRule(r.token, good)}\n${r.look.css}`, 'only the good entry is written');
 });
+
+test('a family in any script is served under that exact name', async () => {
+  for (const family of ['Мой шрифт', 'मेरा फ़ॉन्ट', 'Yazı Tipim']) {
+    const d = fontBook();
+    (d.fonts as Array<{ family: string }>)[0].family = family;
+    (d.theme as { bodyFont: string }).bodyFont = family;
+    const { token, look } = await readyShare(d).then((r) => ({ ...r, look: r.look as FontLook }));
+    assert.equal(look.fonts?.length, 1, family);
+    assert.equal(look.fonts![0].family, family);
+    assert.deepEqual(look.fontsLeftOut, [], family);
+    const css = await (await fetch(`${server.base}/read/${token}/book.css`)).text();
+    assert.ok(css.startsWith(`@font-face{font-family:"${family}";src:url("/read/${token}/font/${look.fonts![0].sha}.ttf") format("truetype");`), `${family}: ${css.slice(0, 160)}`);
+    assert.equal((await fetch(`${server.base}/read/${token}/font/${look.fonts![0].sha}.ttf`)).status, 200, family);
+  }
+});

@@ -11,7 +11,7 @@ import type { EpubQueue } from '../src/book/epub/queue.js';
 import { EpubQueue as RealQueue } from '../src/book/epub/queue.js';
 import { renderSnapshot } from '../src/shares/render.js';
 import { LOOK_STALE_MS, lookStatusOf, startLookBuild, type LookShare } from '../src/shares/lookJob.js';
-import { LOOK_MAX_BYTES, lookFontWeight, withLookFonts, type StoredLook } from '../src/shares/look.js';
+import { LOOK_MAX_BYTES, lookFontFamilyOk, lookFontWeight, withLookFonts, type StoredLook } from '../src/shares/look.js';
 import { createTestDb } from './helpers.js';
 
 /* BEUK:booklook-job — the background build of a share's look: the real
@@ -366,6 +366,16 @@ test('each font check, on its own', () => {
   assert.deepEqual(withLookFonts(base, [{ id: 'f2', family: 'Face', ext: 'ttf', weight: 'normal' }], new Map([['f1', ttf]])).fontsLeftOut, ['Face']);
   // the family is trimmed
   assert.equal(one('ttf', ttf, { family: '  Face  ' }).fonts![0].family, 'Face');
+  // families in any script (the studio's translated default family when a file name has no Latin letters)
+  for (const family of ['Мой шрифт', 'मेरा फ़ॉन्ट', 'Yazı Tipim', '私のフォント', 'خطي', '我的字体', 'Écriture 2', 'ш'.repeat(64), '𝐀'.repeat(64)]) {
+    assert.equal(lookFontFamilyOk(family), true, family);
+    assert.deepEqual(one('ttf', ttf, { family }).fonts!.map((f) => f.family), [family], family);
+  }
+  // never a character that can leave the quoted CSS string, and at most 64 code points
+  for (const family of ['A"B', 'A\\B', 'A;B', 'A}B', 'A{B', 'A(B', 'A)B', 'A<B', 'A>B', 'A\nB', 'A\u0000B', 'A\tB', "A'B", 'ш'.repeat(65), '𝐀'.repeat(65), '', '  ']) {
+    assert.equal(lookFontFamilyOk(family.trim()), false, JSON.stringify(family));
+    assert.deepEqual(one('ttf', ttf, { family }).fonts, [], JSON.stringify(family));
+  }
   // weights: normal, bold, 100-900 in hundreds; anything else is normal
   for (const [w, want] of [['normal', 'normal'], ['bold', 'bold'], ['100', '100'], ['700', '700'], ['900', '900'], ['750', 'normal'], ['1000', 'normal'], ['0', 'normal'], ['bold;}', 'normal'], ['', 'normal'], ['lighter', 'normal']]) {
     assert.equal(lookFontWeight(w), want, w);

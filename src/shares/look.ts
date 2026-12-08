@@ -423,8 +423,12 @@ export const LOOK_FONT_TYPES: Record<LookFontExt, string> = { ttf: 'font/ttf', o
 const FONT_FORMATS: Record<LookFontExt, string> = { ttf: 'truetype', otf: 'opentype', woff: 'woff', woff2: 'woff2' };
 /** The first four bytes of each kind of file: TrueType (00 01 00 00, or Apple's "true"), CFF OpenType, WOFF, WOFF2. */
 const FONT_MAGIC: Record<LookFontExt, string[]> = { ttf: ['00010000', '74727565'], otf: ['4f54544f'], woff: ['774f4646'], woff2: ['774f4632'] };
-/** A family that can sit in a quoted CSS string as it is: no quote, backslash, semicolon, brace or parenthesis. */
-export const LOOK_FONT_FAMILY_RE = /^[A-Za-z0-9 _.-]{1,64}$/;
+/** A family that can sit in a quoted CSS string as it is: letters, marks and digits of any script (the studio
+ *  names a font whose file name has no Latin letters by its translated fonts.defaultFamily), space, _ . -;
+ *  never a quote, backslash, ; { } ( ) < > or control character. 1–64 code points (the u flag). */
+export const LOOK_FONT_FAMILY_RE = /^[\p{L}\p{M}\p{N} _.-]{1,64}$/u;
+/** The one family check, at build (withLookFonts, after trim) and at serve time (isServedFont). */
+export const lookFontFamilyOk = (family: string): boolean => LOOK_FONT_FAMILY_RE.test(family);
 const SHA16_RE = /^[0-9a-f]{16}$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -453,7 +457,7 @@ export function docFontData(doc: unknown): Map<string, string> {
 function checkedFont(f: RawLookFont, data: string | undefined): { font: LookFont; b64: string } | null {
   if (!isLookFontExt(f.ext)) return null;
   const family = f.family.trim();
-  if (!LOOK_FONT_FAMILY_RE.test(family)) return null;
+  if (!lookFontFamilyOk(family)) return null;
   const clean = (data ?? '').replace(/\s+/g, '');
   if (!clean || !B64_RE.test(clean)) return null;
   const bytes = Buffer.from(clean, 'base64');
@@ -503,7 +507,7 @@ export function isServedFont(f: unknown): f is LookFont {
   const o = f as Record<string, unknown>;
   return typeof o.sha === 'string' && SHA16_RE.test(o.sha)
     && isLookFontExt(o.ext)
-    && typeof o.family === 'string' && LOOK_FONT_FAMILY_RE.test(o.family)
+    && typeof o.family === 'string' && lookFontFamilyOk(o.family)
     && typeof o.weight === 'string' && lookFontWeight(o.weight) === o.weight;
 }
 
