@@ -483,8 +483,10 @@ export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 're
 export const BACKFILLED_TOP_LEVEL = ['printPictureBook', 'printBleed', 'printNotes', 'manuscript'] as const;
 
 /* ---- removed (BEUK:removed, 2026-12-08) ---- a deleted section waiting in Recently removed until the writer restores it
-   or empties the list (V: keep until emptied). The anchor is chopAnchor's: where it stood, by index and neighbours. */
+   or empties the list (V: keep until emptied). `id` is its section's id (the studio stores the list keyed by it, so two
+   writers' deletes merge). The anchor is chopAnchor's: where it stood, by index and neighbours. */
 const RemovedEntry = obj({
+  id: str,
   section: Section,
   removedAt: str,
   anchor: obj({ idx: z.number(), prevId: strOrNull, nextId: strOrNull }),

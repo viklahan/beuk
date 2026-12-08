@@ -341,14 +341,19 @@ export function chopDelete(env: ChopEnv, id: string): ChopDone | 'keepOne' | nul
     },
     // Batch 1: the section waits in Recently removed until the writer restores it or empties the list
     extra(d) {
-      const entry: RemovedEntry = { section: clone(d.sec) as RemovedEntry['section'], removedAt: String(d.removedAt), anchor: clone(d.anchor) as RemovedEntry['anchor'] };
+      const entry: RemovedEntry = { id, section: clone(d.sec) as RemovedEntry['section'], removedAt: String(d.removedAt), anchor: clone(d.anchor) as RemovedEntry['anchor'] };
       writeRemoved(env.ydoc, [...removedList(env.ydoc).filter((e) => e.section.id !== id), entry]);
     },
     undoExtra(_d, ydoc) {
       writeRemoved(ydoc, storedRemoved(ydoc).filter((e) => e.section.id !== id));
     },
-    undo(d, secs) {
+    undo(d, secs, w) {
       const sec = d.sec as Rec;
+      // Recently removed: refused (the toast's "changed since", History offered) when the section is back in the book
+      // by another door, or was deleted again since: an older Undo never brings back an older copy over a newer one
+      if (secs.some((x) => x.id === sec.id)) return name;
+      const again = storedRemoved(w.ydoc).find((e) => e.id === sec.id);
+      if (again && again.removedAt !== d.removedAt) return name;
       if (!secs.some((x) => x.id === sec.id)) {
         // 1.0's chopInsertAt: after its old previous neighbour, else before its old next one, else at its old index
         const a = d.anchor as { idx: number; prevId: unknown; nextId: unknown };
@@ -547,9 +552,9 @@ export function chopMove(env: ChopEnv, dragId: string, targetId: string, after: 
    in the book or in the list, never both and never neither: Delete writes the entry in its own transaction, its Undo
    takes it out; Restore takes it out, its Undo puts it back. Nothing that reads the sections sees the list. */
 
-export type RemovedEntry = { section: Rec & { id: string }; removedAt: string; anchor: { idx: number; prevId: string | null; nextId: string | null } };
+export type RemovedEntry = { id: string; section: Rec & { id: string }; removedAt: string; anchor: { idx: number; prevId: string | null; nextId: string | null } };
 const REMOVED = 'removed';
-const entryOk = (e: unknown): e is RemovedEntry => isRec(e) && isRec(e.section) && typeof e.section.id === 'string' && e.section.id !== '';
+const entryOk = (e: unknown): e is RemovedEntry => isRec(e) && isRec(e.section) && typeof e.section.id === 'string' && e.section.id !== '' && e.id === e.section.id;
 
 /** The list as stored (valid entries only). */
 function storedRemoved(ydoc: Y.Doc): RemovedEntry[] {
@@ -570,15 +575,19 @@ export function removedList(ydoc: Y.Doc): RemovedEntry[] {
   });
 }
 
-/** Write the list; an empty list is no key at all (a book that never deleted anything exports as before). Call inside a
- *  transaction. */
+/** Write the list. It is a keyed list (each entry's id is its section's): only the entries this write adds or drops
+ *  change, so another tab's delete or restore at the same moment stands (values.ts). It is never removed as a whole (an
+ *  empty list exports as absent, model.ts). Call inside a transaction. */
 function writeRemoved(ydoc: Y.Doc, list: RemovedEntry[]): void {
-  setMetaValue(ydoc, REMOVED, list.length ? list : undefined);
+  if (!list.length && getMetaValue(ydoc, REMOVED) === undefined) return;
+  setMetaValue(ydoc, REMOVED, list);
 }
 
-/** Empty Recently removed, for good (the caller asks first). The book's sections are untouched. */
-export function emptyRemoved(ydoc: Y.Doc): void {
-  ydoc.transact(() => writeRemoved(ydoc, []));
+/** Empty Recently removed, for good (the caller asks first): the entries the writer was shown (`ids`), so one another
+ *  tab removed while the dialog stood open stays. The book's sections are untouched. */
+export function emptyRemoved(ydoc: Y.Doc, ids?: readonly string[]): void {
+  const gone = ids ? new Set(ids) : null;
+  ydoc.transact(() => writeRemoved(ydoc, gone ? storedRemoved(ydoc).filter((e) => !gone.has(e.id)) : []));
 }
 
 /** Where a restored section goes (1.0's chopInsertAt): after the section that preceded it, else before the one that
@@ -589,9 +598,8 @@ function restoreAt(secs: Rec[], e: RemovedEntry): number {
   if (a.nextId) { const p = secs.findIndex((x) => x.id === a.nextId); if (p >= 0) return p; }
   const tier = (s: Rec) => ['front', 'body', 'back'].indexOf(String(s.kind || 'body'));
   const mine = tier(e.section);
-  let at = 0;
-  secs.forEach((s, i) => { if (tier(s) <= mine) at = i + 1; });
-  return at;
+  for (let i = secs.length - 1; i >= 0; i--) if (tier(secs[i]!) <= mine) return i + 1; // after the last of its group or an earlier one
+  return 0;
 }
 
 /** Restore a section from Recently removed: a chapter operation (snapshot "Before restoring …", renumbering, its own
@@ -614,10 +622,9 @@ export function chopRestore(env: ChopEnv, id: string): ChopDone | null {
     },
     undo(d, secs) {
       const i = secs.findIndex((x) => x.id === id);
-      if (i >= 0) {
-        d.back = clone(secs[i]); // as it stands now: an edit made since the restore goes back into the list with it
-        secs.splice(i, 1);
-      }
+      if (i < 0) return name; // gone from the book again since (deleted, merged): refused, as an edited section is
+      d.back = clone(secs[i]); // as it stands now: an edit made since the restore goes back into the list with it
+      secs.splice(i, 1);
       return true;
     },
     undoExtra(d, ydoc) {

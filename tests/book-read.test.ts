@@ -452,7 +452,7 @@ test('read: a book carrying sections waiting in Recently removed reads them unch
   const book = real();
   const section = structuredClone(book.sections[book.sections.length - 1]);
   section.id = 'removed-fixture-1';
-  const entry = { section, removedAt: '2026-12-08T12:00:00.000Z', anchor: { idx: 3, prevId: book.sections[2].id, nextId: null } };
+  const entry = { id: section.id, section, removedAt: '2026-12-08T12:00:00.000Z', anchor: { idx: 3, prevId: book.sections[2].id, nextId: null } };
   const r = readBook({ ...book, removed: [entry] });
   assert.equal(r.status, 'ok');
   assert.deepEqual((r.book as Json).removed, [entry]);

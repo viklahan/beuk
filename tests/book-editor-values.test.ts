@@ -280,6 +280,8 @@ test('KEYED_PATHS names the decided lists', () => {
     // the Workshop's accepted items (book.generated): each list merges per item, by its id
     'generated.chapters', 'generated.epigraphs', 'generated.frames', 'generated.imagePrompts', 'generated.names',
     'generated.prompts', 'generated.titles',
+    // Recently removed (2026-12-08, final review): each entry keyed by its section's id, so two tabs' deletes both stand
+    'removed',
   ].sort());
 });
 

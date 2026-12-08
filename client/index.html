@@ -33868,6 +33868,7 @@
       function rmNormalize(e) {
         const a = e.anchor && typeof e.anchor === "object" ? e.anchor : {};
         return {
+          id: e.section.id,
           section: normalizeSection(e.section),
           removedAt: typeof e.removedAt === "string" ? e.removedAt : "",
           anchor: { idx: Number.isFinite(a.idx) ? a.idx : 0, prevId: typeof a.prevId === "string" ? a.prevId : null, nextId: typeof a.nextId === "string" ? a.nextId : null }
@@ -38473,15 +38474,21 @@
       function imglibUsageMap() {
         const map = {};
         const add = (id, use) => { if (typeof id !== "string" || !id) return; (map[id] = map[id] || []).push(use); };
-        (state.sections || []).forEach((s) => {
+        const secUses = (s, where) => {
           const counts = {};
           imageTokensIn(s.content).forEach((tk) => { counts[tk.id] = (counts[tk.id] || 0) + 1; });
-          Object.keys(counts).forEach((id) => add(id, { role: s.type === "frontispiece" ? "frontispiece" : "text", sectionId: s.id, where: imglibSecName(s), count: counts[id] }));
-          add(s.plateId, { role: "plate", sectionId: s.id, where: imglibSecName(s) });
-          add(s.backdropId, { role: "backdrop", sectionId: s.id, where: imglibSecName(s) });
+          Object.keys(counts).forEach((id) => add(id, { role: s.type === "frontispiece" ? "frontispiece" : "text", sectionId: s.id, where, count: counts[id] }));
+          add(s.plateId, { role: "plate", sectionId: s.id, where });
+          add(s.backdropId, { role: "backdrop", sectionId: s.id, where });
           const sc = {};
           (Array.isArray(s.scenes) ? s.scenes : []).forEach((e) => { if (e && typeof e.imageId === "string") sc[e.imageId] = (sc[e.imageId] || 0) + 1; });
-          Object.keys(sc).forEach((id) => add(id, { role: "scene", sectionId: s.id, where: imglibSecName(s), count: sc[id] }));
+          Object.keys(sc).forEach((id) => add(id, { role: "scene", sectionId: s.id, where, count: sc[id] }));
+        };
+        (state.sections || []).forEach((s) => secUses(s, imglibSecName(s)));
+        /* BEUK:removed — a section waiting in Recently removed still uses its pictures: they are never "unused", so a
+           Restore never brings back a picture the library cleared */
+        (Array.isArray(state.removed) ? state.removed : []).forEach((e) => {
+          if (rmEntryOk(e)) secUses(e.section, t("rm.group") + " — " + imglibSecName(e.section));
         });
         const r = state.coverRecipe;
         if (r) {

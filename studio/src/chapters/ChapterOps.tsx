@@ -292,7 +292,7 @@ export function useChapterOps({ openHistory }: { openHistory: () => void }): { t
       yes: t('rm.emptyYes'), no: t('rm.cancel'), defaultNo: true,
     });
     if (ok !== true || bkRef.current.book?.ydoc !== y) return;
-    emptyRemoved(y);
+    emptyRemoved(y, now.map((x) => x.id)); // the entries the dialog named, and only those
     toast(t('rm.emptied'), 'Trash2');
   };
   const removed = list.length ? (
