@@ -38,7 +38,7 @@ Reading a book that was already read changes nothing and fires no step except th
 
 ## Top-level keys
 
-39 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
+40 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
 
 | Key | Type | Optional | Default when missing | 1.0 |
 |---|---|---|---|---|
@@ -77,6 +77,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `bible` | `{entries, fields?, counts?}` | yes | absent | CI:24270, CI:50180 |
 | `notebook` | `{notes}` | yes | absent | CI:26496, CI:50181 |
 | `research` | `{files}` | yes | absent | CI:26557, CI:50182 |
+| `removed` | array of entries | yes | absent | new in 2.0 (2026-12-08) |
 | `audio` | object | no | normalized empty | CI:47267 |
 | `manuscript` | object | backfilled | normalized empty | CI:46710, CI:50319 |
 | `dictation` | `{lang, recent}` | no | `{lang: "", recent: []}` | CI:68706 |
@@ -106,6 +107,7 @@ Every object is open: a key the schema does not know survives a read. Strings in
 | `bible` | `entries`, optional `fields`, `counts`. An entry has `id`, `type`, `name`, `aliases`, `description`, `notes`, `imageId`, `tags`, `exactCase`, `exclude`, and optionally `facts`, `links`, `changes`, `ai`, `scope`. | CI:24095, CI:24110 |
 | `notebook` | `notes [{id, title, body}]`, each with optional `folder`, `secs`, `files`, `url`, `at` | CI:26496 |
 | `research` | `files [{id, name, mediaType, data, bytes}]`, `at` optional | CI:26557 |
+| `removed` | `[{section, removedAt, anchor: {idx, prevId, nextId}}]`: a section the writer deleted, waiting in Recently removed until restored or emptied (never on a timer); `section` has a book section's shape; `anchor` is where it stood (its index and its neighbours' ids). A section is in `sections` or in `removed`, never both: the studio drops an entry whose id is back in `sections`. Nothing that builds the book reads it. | new in 2.0 |
 | `storeCheck` | `store`, `binding`, `ink`, `attestSpine` | CI:49074 |
 | `goals` | `daily`, `project`, `deadline`; optional `days`, `dlDay`, `auto`, `start` | CI:31136 |
 | `audio` | `narrator`, `format`, `rightsInClosing`, `include`, `pron`, `dismissed` | CI:47267 |

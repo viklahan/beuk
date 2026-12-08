@@ -21675,6 +21675,7 @@
         theme: Object.assign({}, PRESETS[0].theme),
         activePreset: "classic",
         sections: [],
+        removed: [], /* BEUK:removed — sections waiting in Recently removed */
         cover: null,
         coverRecipe: null,
         images: [],
@@ -33854,6 +33855,38 @@
       }
 
       /* ---- the four operations ---- */
+      /* ==== BEUK:removed ==== — Recently removed (V 2026-12-08: "keep until emptied").
+         A deleted section waits in state.removed, saved with the book, until
+         the writer restores it or empties the list. A section is in the book
+         or in the list: never both, never neither. Nothing that reads
+         state.sections (exports, counts, contents, preview) sees the list. */
+      function rmEntryOk(e) {
+        return !!e && typeof e === "object" && !!e.section && typeof e.section === "object" && typeof e.section.id === "string" && e.section.id !== "";
+      }
+      function rmNormalize(e) {
+        const a = e.anchor && typeof e.anchor === "object" ? e.anchor : {};
+        return {
+          section: normalizeSection(e.section),
+          removedAt: typeof e.removedAt === "string" ? e.removedAt : "",
+          anchor: { idx: Number.isFinite(a.idx) ? a.idx : 0, prevId: typeof a.prevId === "string" ? a.prevId : null, nextId: typeof a.nextId === "string" ? a.nextId : null }
+        };
+      }
+      function rmRead(list) {
+        return Array.isArray(list) ? list.filter(rmEntryOk).map(rmNormalize) : [];
+      }
+      function rmPack() {
+        return (state.removed || []).map((e) => JSON.parse(JSON.stringify(rmNormalize(e))));
+      }
+      function rmReconcile() {
+        const inBookIds = new Set(state.sections.map((x) => x.id));
+        const seen = new Set();
+        state.removed = (state.removed || []).filter((e) => {
+          if (!rmEntryOk(e) || inBookIds.has(e.section.id) || seen.has(e.section.id)) return false;
+          seen.add(e.section.id);
+          return true;
+        });
+      }
+      /* ==== /BEUK:removed ==== */
       function chopDelete(id, opts) {
         const s = state.sections.find((x) => x.id === id);
         if (!s) return null;
@@ -35484,6 +35517,7 @@
         /* An arrival, not new writing: the habit log rebases. */
         wlogRebase = true;
         state.activeId = restored.id;
+        rmReconcile(); /* BEUK:removed — back in the book, so not in Recently removed */
         noteBookEdited();
         renderSidebar(); syncEditor(); renderPreview(); updateStats(); refreshExportTree();
         return true;
@@ -66635,6 +66669,7 @@
           importReport: state.importReport ? JSON.parse(JSON.stringify(state.importReport)) : null,
           ...(bibleHas() || (state.bible && state.bible.fields && Object.keys(state.bible.fields).length) || bibleCountsHeld() ? { bible: bibleNormalize(state.bible) } : {}), /* BEUK:bible — absent when the book has no entries, so an old book serializes as it always has */
           ...(nbHas() ? { notebook: nbPack() } : {}), /* BEUK:notebook — written only when the book has a note */
+          ...(state.removed && state.removed.length ? { removed: rmPack() } : {}), /* BEUK:removed — sections waiting in Recently removed; absent when it is empty */
           ...(rsHas() ? { research: { files: rsPackFiles() } } : {}), /* BEUK:research — the files the notes name, each once; absent when there are none */
           /* BEUK:acx — the audio script plan (narrator, pronunciation guide) rides with the book */
           audio: acxNormalize(state.audio),
@@ -66714,6 +66749,9 @@
           /* BEUK:metaleak — a book with no sections arrives as the bare scaffold, never on the last book's text */
           const e = buildEmptyBook(); state.sections = e.sections; state.activeId = e.activeId;
         }
+        /* BEUK:removed — the arriving book's own Recently removed, never the desk's */
+        state.removed = rmRead(doc.removed);
+        rmReconcile();
         state.cover = doc.cover || null;
         /* BEUK:metaleak — the book's own faces before its cover recipe: normalizeCoverRecipe keeps an element, spine or
            back font only when it is a library face or one of the book's uploads (uploadedFontByFamily reads state.fonts),
@@ -78437,6 +78475,40 @@
             }
           } }
         ,
+        { id: "removed.roundtrip", feature: "removed", name: "Recently removed rides with the book: a deleted section saved and loaded again is still in the list; an empty list writes no key; a copy without the key equals one with an empty list; a section History brings back leaves the list (BEUK:removed)",
+          run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepStreak = { streak: streakState.streak, lastDay: streakState.lastDay };
+            const keepDirty = cloudDirty, keepEdited = cloud.sessionEdited, keepBefore = cloud.editedBeforeSignIn;
+            try {
+              applyBookDoc(buildEmptyBook());
+              const pre = mkSection("front", "preface", "Preface", {}); pre.content = "A preface of five words.";
+              const c1 = mkSection("body", "chapter", "One", {});
+              state.sections = [pre, c1];
+              const emptyKey = !("removed" in serializeBook());
+              const gone = JSON.parse(JSON.stringify(pre));
+              state.removed = [{ section: gone, removedAt: "2026-12-08T12:00:00.000Z", anchor: { idx: 0, prevId: null, nextId: c1.id } }];
+              state.sections = [c1];
+              const doc = serializeBook();
+              const written = Array.isArray(doc.removed) && doc.removed.length === 1 && doc.removed[0].section.id === pre.id;
+              applyBookDoc(buildEmptyBook());
+              applyBookDoc(JSON.parse(JSON.stringify(doc)));
+              const loaded = Array.isArray(state.removed) && state.removed.length === 1 && state.removed[0].section.content === "A preface of five words.";
+              const base = serializeBook(); delete base.removed;
+              const same = bookDocsSame(base, Object.assign({}, base, { removed: [] }));
+              /* History brings the same section back: it is in the book, so the list lets it go */
+              state.history = [{ id: "rm-snap", name: "", auto: null, at: "2026-12-08T11:00:00.000Z", words: 5, doc: { sections: [gone, c1] } }];
+              restoreSnapshotSection("rm-snap", pre.id);
+              const reconciled = state.sections.some((s) => s.id === pre.id) && !state.removed.some((e) => e.section.id === pre.id);
+              return scVerdict(emptyKey && written && loaded && same && reconciled,
+                "an empty list writes no key: " + emptyKey + "; the entry is written: " + written + "; and read back: " + loaded + "; absent equals []: " + same + "; History's restore leaves the list: " + reconciled);
+            } finally {
+              applyBookDoc(keepDoc);
+              streakState.streak = keepStreak.streak; streakState.lastDay = keepStreak.lastDay;
+              saveStreak(); renderStreak();
+              cloudDirty = keepDirty; cloud.sessionEdited = keepEdited; cloud.editedBeforeSignIn = keepBefore;
+            }
+          } },
         { id: "generated.imprint-fields-fit", feature: "generated", name: "Title and copyright pages: the author's name and the publisher each have a full line (a long name is readable, V 2026-12-08), and ISBN and Year stand side by side at the same height and width",
           run() {
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
@@ -88200,6 +88272,9 @@
           /* BEUK:bookformat — formatVersion is a label, not content (docs/book-format.md): a shelf copy saved before it existed must still equal the desk's copy. Compared on the JSON copies, so neither argument is touched. */
           const ja = JSON.parse(JSON.stringify(a)), jb = JSON.parse(JSON.stringify(b));
           delete ja.formatVersion; delete jb.formatVersion;
+          /* BEUK:removed — an empty Recently removed writes no key: absent and [] are the same book */
+          if (Array.isArray(ja.removed) && !ja.removed.length) delete ja.removed;
+          if (Array.isArray(jb.removed) && !jb.removed.length) delete jb.removed;
           return stableJson(ja) === stableJson(jb);
         } catch (e) { return false; }
       }
