@@ -41888,7 +41888,7 @@
            last short line after it; a line that reads as a dedication ("For …", "To …") is never taken. */
         let email = "", phone = "";
         {
-          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
+          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)\b/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
           let k = used, lastC = -1, end = -1;
           while (k < idx.length && k < used + 8) {
             const m = L(k), c = imContactOf(m);
