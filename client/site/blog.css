@@ -97,6 +97,10 @@
 .post sup a:hover{text-decoration:underline}
 
 .post-body p.lede::first-letter{float:left;font-weight:650;font-size:3.6em;line-height:.8;margin:.08em .1em 0 0;color:var(--accent2)}
+/* The article opens on the lede's drop cap; each section opens on its first line in small caps (V, 2026-12-07,
+   chosen over the first three words: no article file changes). Only a plain paragraph straight after a section
+   heading; Literata as served has no small caps, so the browser draws them from the capitals. */
+.post-body h2+p:not([class])::first-line{font-variant-caps:small-caps;letter-spacing:.04em}
 .post-body p.label{font-family:var(--ui);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--amber2);margin:22px 0 6px}
 .post-body .example{background:var(--bg2);border:1px solid var(--line);border-inline-start:3px solid var(--amber);border-radius:10px;padding:14px 20px 4px;margin:0 0 20px;font-size:.94em}
 .post-body .example p.label{margin-top:4px}
