@@ -2,6 +2,7 @@ import { escAttr, escText, langDir, t, tText } from '../i18n/server.js';
 import { sanitizeHtml } from './sanitize.js';
 import type { Snapshot } from './render.js';
 import type { StoredLook } from './look.js';
+import { STUDIO_FONT_CSS } from '../book/wrap/closure.js';
 
 /**
  * Server-rendered beta-reader pages, in the Paper aesthetic of the help
@@ -486,9 +487,12 @@ ${look ? `<div class="rd-booklook">${html}</div>` : html}
       (who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : '') +
         (look ? LOOK_PAGE_CSS : '') +
         (look && who ? LOOK_STAMP_CSS : '') || undefined,
-    // The look's stylesheets: Beuk's built-in fonts, and the book's own (same origin: style-src 'self').
+    // The look's stylesheets, all same origin (style-src and font-src 'self'): every font
+    // stylesheet the studio links (STUDIO_FONT_CSS, in its order: the book faces, the non-Latin
+    // scripts, the display faces its chapter headings use), then the book's own.
     head: look
-      ? `    <link rel="stylesheet" href="/assets/fonts/fonts.css" />\n    <link rel="stylesheet" href="${esc(base)}/book.css" />\n`
+      ? STUDIO_FONT_CSS.map((f) => `    <link rel="stylesheet" href="/assets/fonts/${esc(f)}" />\n`).join('') +
+        `    <link rel="stylesheet" href="${esc(base)}/book.css" />\n`
       : undefined,
     look: !!look,
   });

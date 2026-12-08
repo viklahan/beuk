@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import type { Db } from '../src/db.js';
 import { studioLook, type LookSandbox } from '../src/book/look/closure.js';
+import { STUDIO_FONT_CSS } from '../src/book/wrap/closure.js';
 import { readerHeaders, renderReaderPage } from '../src/shares/reader.js';
 import { renderSnapshot, type Snapshot } from '../src/shares/render.js';
 import type { StoredLook } from '../src/shares/look.js';
@@ -376,6 +377,28 @@ test('a look page labels an untitled copyright page, and a right-to-left look se
   assert.match(html, /<main class="rd-lookpage" id="rdRoot" dir="rtl"/);
   // the comment box paints above the look (a fixed element in the book cannot cover the form)
   assert.match(html, /\.rd-box\{position:relative;z-index:2\}/);
+});
+
+test("a look page links every font stylesheet the studio links, before book.css; a plain page none of the new ones", () => {
+  const snapshot = renderSnapshot(doc, 'T').snapshot;
+  const look: StoredLook = {
+    v: 1,
+    css: '.rd-booklook h2{font-family:"Abril Fatface",serif}',
+    sections: snapshot.sections.map((s) => ({ id: s.id, label: s.label, html: s.html, comments: true })),
+    fontsLeftOut: [],
+    anchored: { matched: 0, total: 0 },
+    dir: 'ltr',
+    builtAt: '2026-12-07T00:00:00.000Z',
+    engine: 'e',
+  };
+  const page = (o: { look?: StoredLook }) =>
+    renderReaderPage({ nonce: 'n', token: 'tok', snapshot, chapter: 0, allowComments: true, readerNameRequired: true, lang: 'en', ...o });
+  assert.ok(STUDIO_FONT_CSS.includes('fonts-display.css') && STUDIO_FONT_CSS.includes('fonts-scripts.css'));
+  const withLook = page({ look });
+  const links = [...withLook.matchAll(/<link rel="stylesheet" href="([^"]+)" \/>/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['/help/warmth.css', ...STUDIO_FONT_CSS.map((f) => `/assets/fonts/${f}`), '/read/tok/book.css']);
+  const plain = page({});
+  for (const f of STUDIO_FONT_CSS) assert.ok(!plain.includes(`/assets/fonts/${f}`), `a plain page links no ${f}`);
 });
 
 test("a named link's watermark stays over the book's look", () => {
