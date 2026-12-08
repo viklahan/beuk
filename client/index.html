@@ -41626,7 +41626,7 @@
         /* BEUK:titlepage — what the title page's lines say for the book's details */
         if (titleRuns.length) {
           const tp = kept.titlePage = kept.titlePage || { title: "", subtitle: "", author: "", text: "", rest: "" };
-          titleRuns.forEach((r) => { if (!tp.subtitle && r.subtitle) tp.subtitle = r.subtitle; if (!tp.author && r.author) tp.author = r.author; if (!tp.publisher && r.publisher) tp.publisher = r.publisher; });
+          titleRuns.forEach((r) => { if (!tp.subtitle && r.subtitle) tp.subtitle = r.subtitle; if (!tp.author && r.author) tp.author = r.author; if (!tp.publisher && r.publisher) tp.publisher = r.publisher; if (!tp.email && r.email) tp.email = r.email; if (!tp.phone && r.phone) tp.phone = r.phone; });
           tp.imprint = titleRuns.map((r) => r.text).join("\n");
         }
         kept.forEach(irJoinTitled); /* BEUK:joinsgiven — what no rule above parted is set as the file gave it */
@@ -41883,9 +41883,25 @@
           if (k < idx.length && !isCopyrightBlock(L(k))) return null;
           used = k;
         }
+        /* BEUK:titlecontact — a manuscript header goes on under the credit: the writer's name, their email and phone,
+           their town, on short lines of their own. Taken only when an email or a phone line is among them, up to the
+           last short line after it; a line that reads as a dedication ("For …", "To …") is never taken. */
+        let email = "", phone = "";
+        {
+          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
+          let k = used, lastC = -1, end = -1;
+          while (k < idx.length && k < used + 8) {
+            const m = L(k), c = imContactOf(m);
+            if (c) { if (c.email && !email) email = c.email; if (c.phone && !phone) phone = c.phone; lastC = end = k; k++; continue; }
+            if (!shortLine(m)) break;
+            if (lastC >= 0) { if (k - lastC > 2) break; end = k; }
+            k++;
+          }
+          if (lastC >= 0) used = end + 1; else { email = ""; phone = ""; }
+        }
         const last = idx[used - 1];
         return {
-          title: L(0), subtitle, author,
+          title: L(0), subtitle, author, email, phone,
           text: lines.slice(idx[0], last + 1).filter((l) => l.trim()).map((l) => l.trim()).join("\n"),
           rest: lines.slice(last + 1).join("\n")
         };
@@ -41914,6 +41930,11 @@
          that this text stands under that heading, `flags.whole` that
          every line is the title page's (an EPUB page typed titlepage).
          Returns { text, rest, subtitle, author, publisher } or null. */
+      /* BEUK:titlecontact — a manuscript header's contact lines: an email address or a telephone number standing alone
+         on its line, with or without its label ("Email:", "Tel.", "Phone", "Mobile"). Nothing else on the line. */
+      const IM_EMAIL_LINE_RE = /^(?:e-?mail|mail)?\s*[:.]?\s*([^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:.]+)$/i;
+      const IM_PHONE_LINE_RE = /^(?:(?:tel(?:ephone)?|phone|ph|mobile|mob|cell)\s*[:.]?\s*)?(\+?[\d(][\d ().\-\u2010-\u2012\u00a0]{5,22}\d)$/i;
+      const imContactOf = (t) => { const e = IM_EMAIL_LINE_RE.exec(t); if (e) return { email: e[1] }; const ph = IM_PHONE_LINE_RE.exec(t); return ph && (ph[1].match(/\d/g) || []).length >= 7 && (ph[1].match(/\d/g) || []).length <= 15 ? { phone: ph[1] } : null; };
       const IM_PUBLISHER_RE = /\b(?:press|books|publishing|publishers?|publications|verlag|[ée]ditions?|editorial|editore|uitgeverij|house|media|imprint|ltd|inc|llc|gmbh)\b/i;
       function imTitlePageRun(blocks, identity, fallbackTitle, flags) {
         flags = flags || {};
@@ -41933,6 +41954,7 @@
           if (/isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(t) && !rights(t)) return "imprint";
           if (wordCountOf(t) <= 14 && !/[.!?…]$/.test(t) && (/\b(?:series|trilogy|saga|cycle|quartet|duology)\b/i.test(t) || /\b(?:volume|vol\.|book)\s+(?:[ivxlc]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(t))) return "series";
           if (IM_FURNITURE_RE.test(t)) return "furniture";
+          if (imContactOf(t)) return "contact"; /* BEUK:titlecontact */
           return "";
         };
         const plain = (t) => wordCountOf(t) <= 20 && t.length <= 160 && !/[.!?…]$/.test(t) && !/^[“"‘'«„‚>]/.test(t) && !/^(?:—|–|-)\s*\S/.test(t) && !/^(?:for|to|in memory|dedicated)\b/i.test(t) && !rights(t);
@@ -41986,11 +42008,14 @@
           if (r.kind === "credit" && !author) author = imByline(segs[0]) || (imNameShape(segs[0]) ? segs[0].trim() : "");
           segs.slice(r.kind === "credit" ? 1 : 0).forEach((sg) => { const v = sg.replace(isbnRe, "").replace(/^[\s,;:]+|[\s,;:]+$/g, ""); if (!publisher && v && IM_PUBLISHER_RE.test(v) && wordCountOf(v) <= 10 && /^[\p{L}\p{N} ,.&'’()\-]+$/u.test(v)) publisher = v; });
         });
+        /* BEUK:titlecontact — the contact lines go to the manuscript details, as the file wrote them */
+        let email = "", phone = "";
+        taken.forEach((r) => { if (r.kind !== "contact") return; const c = imContactOf(r.t) || {}; if (c.email && !email) email = c.email; if (c.phone && !phone) phone = c.phone; });
         const rest = [];
         let at = 0;
         (blocks || []).forEach((b) => { const keep = String(b).split("\n").filter((l) => l.trim()).filter(() => !gone.has(at++)); if (keep.length) rest.push(keep.join("\n")); });
         /* orn: the rules and ornaments that went with the title page — characters of the file too, handed to the tally (BEUK:importtally) */
-        return { text: taken.filter((r) => !r.orn).map((r) => r.raw).join("\n"), orn: taken.filter((r) => r.orn).map((r) => r.raw).join("\n"), rest, subtitle, author: authorL ? "" : author, publisher };
+        return { text: taken.filter((r) => !r.orn).map((r) => r.raw).join("\n"), orn: taken.filter((r) => r.orn).map((r) => r.raw).join("\n"), rest, subtitle, author: authorL ? "" : author, publisher, email, phone };
       }
       /* ==== /BEUK:titlepage ==== */
       /* The same title page set as a markdown/Heading-1 title: "# The
@@ -42147,6 +42172,14 @@
           if (cr.publisher) state.meta.publisher = cr.publisher;
           else if (tpLines && tpLines.publisher) state.meta.publisher = tpLines.publisher;
           if (cr.year) state.meta.year = cr.year;
+          /* BEUK:titlecontact — the title page's email and phone are the writer's own words: they fill the manuscript
+             details where those are blank, and stay out of the book. The lines themselves are in the report, with its undo. */
+          if (tpLines && (tpLines.email || tpLines.phone)) {
+            const ms = msNormalize(state.manuscript);
+            if (tpLines.email && !ms.email.trim()) ms.email = tpLines.email;
+            if (tpLines.phone && !ms.phone.trim()) ms.phone = tpLines.phone;
+            state.manuscript = msNormalize(ms);
+          }
           sampleState.loaded = false; sampleState.loadedJson = null;
           renderSampleButton();
         }
@@ -47147,6 +47180,7 @@
             const tp = pieces.titlePage = pieces.titlePage || { title: "", subtitle: "", author: "", text: "", rest: "" };
             if (!tp.subtitle) tp.subtitle = run.subtitle;
             if (!tp.publisher) tp.publisher = run.publisher;
+            if (!tp.email) tp.email = run.email; if (!tp.phone) tp.phone = run.phone; /* BEUK:titlecontact */
             tp.imprint = [tp.imprint, run.text].filter(Boolean).join("\n");
           }
         }
