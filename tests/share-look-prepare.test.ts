@@ -129,28 +129,81 @@ test('no pin lands on the wrong paragraph', async (t) => {
   }
 });
 
-test('no pin skips a paragraph the plain copy shows, unless the texts are equal', async (t) => {
-  // In order, each pin that is not an exact match may pass over no plain
-  // block with text that nothing claimed: a block passed over must be empty,
-  // pinned already, or held by the look block pinned just before (a merge).
-  // Besides the six books: the sample with chapter one's second paragraph
-  // quoting the chapter's title and subtitle (a heading and a subtitle the
-  // plain copy numbers nowhere, whose words a later paragraph holds).
-  const quoting = async (): Promise<Built> => {
-    const doc = structuredClone(docOf(SAMPLE));
-    const sec = (doc.sections as Array<{ id: string; content: string }>).find((x) => x.id === 'sample-sec-9')!;
-    const before = sec.content;
-    sec.content = sec.content.replace('She had not meant to come back.', 'She had not meant to come back: In which Mara returns to The Ferry Crossing.');
-    assert.notEqual(sec.content, before, 'the fixture edit applied');
-    return buildOf(doc);
+/* The sample with chapter one ("The Ferry Crossing", subtitle "In which
+   Mara returns") edited so a paragraph quotes what the engine's chapter
+   opening shows and the plain copy numbers nowhere. Built by the real engine. */
+type SecEdit = { id: string; content: string; epigraph?: { text: string; attributedTo: string } };
+const sampleVariant = (edit: (sec: SecEdit) => void) => {
+  let p: Promise<Built> | null = null;
+  return (): Promise<Built> => {
+    if (!p) {
+      const doc = structuredClone(docOf(SAMPLE));
+      const sec = (doc.sections as SecEdit[]).find((x) => x.id === 'sample-sec-9')!;
+      const before = JSON.stringify(sec);
+      edit(sec);
+      assert.notEqual(JSON.stringify(sec), before, 'the fixture edit applied');
+      p = buildOf(doc);
+    }
+    return p;
   };
-  for (const [rel, get] of [...BOOKS.map((r) => [r, () => bookOf(r)] as const), ['the sample, quoting its chapter title', quoting] as const]) {
+};
+const VARIANTS = {
+  /** the second paragraph quotes the chapter's title and subtitle */
+  'the sample, its second paragraph quoting the title': sampleVariant((sec) => {
+    sec.content = sec.content.replace('She had not meant to come back.', 'She had not meant to come back: In which Mara returns to The Ferry Crossing.');
+  }),
+  /** the first paragraph quotes the subtitle, which sits at the pointer */
+  'the sample, its first paragraph quoting the subtitle': sampleVariant((sec) => {
+    sec.content = sec.content.replace('The ferry left the harbour', 'In which Mara returns, the ferry left the harbour');
+  }),
+  /** a chapter epigraph, quoted by the first paragraph */
+  'the sample, its first paragraph quoting an epigraph': sampleVariant((sec) => {
+    sec.epigraph = { text: 'The sea keeps what it is given', attributedTo: 'A Gullwick saying' };
+    sec.content = sec.content.replace('The ferry left the harbour', 'The sea keeps what it is given, and the ferry left the harbour');
+  }),
+};
+
+/** The classes the engine's chapter and part openings set (chapterOpeningHtml, partDividerHtml), and render.ts's ch-num. */
+const OPENING_CLASS = /(?:^|\s)(?:chapter-title|chapter-subtitle|chapter-epigraph|chapter-number|ch-num|part-kicker|part-title|part-subtitle)(?:\s|$)/;
+function pinsInOpening(e: El, inside = false, out: El[] = []): El[] {
+  for (const k of e.kids) {
+    if (typeof k === 'string') continue;
+    const inK = inside || k.tag === 'header' || OPENING_CLASS.test(attr(k, 'class') ?? '');
+    if (inK && attr(k, 'data-p') !== null) out.push(k);
+    pinsInOpening(k, inK, out);
+  }
+  return out;
+}
+
+test('the chapter opening takes no pin', async () => {
+  for (const [name, cls] of [['the sample, its first paragraph quoting the subtitle', 'chapter-subtitle'], ['the sample, its first paragraph quoting an epigraph', 'chapter-epigraph']] as const) {
+    const b = await VARIANTS[name]();
+    const { look } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));
+    const html = look.sections.find((x) => x.id === 'sample-sec-9')!.html;
+    const els = all(parse(html));
+    const opening = els.find((e) => new RegExp(`(?:^|\\s)${cls}(?:\\s|$)`).test(attr(e, 'class') ?? ''));
+    assert.ok(opening, `${name}: the look has its ${cls}`);
+    assert.deepEqual(pinsInOpening(parse(html)).map((e) => norm(e)), [], `${name}: nothing in the opening is pinned`);
+    assert.equal(attr(opening, 'data-p'), null, `${name}: the ${cls} itself`);
+    const first = els.find((e) => e.tag === 'p' && /has-dropcap/.test(attr(e, 'class') ?? ''))!;
+    assert.equal(attr(first, 'data-p'), '0', `${name}: the first paragraph pins to 0`);
+  }
+});
+
+test('no pin skips a paragraph the plain copy shows, unless the texts are equal', async (t) => {
+  // In order, each pin that is not an exact match of 12 characters or more
+  // may pass over no plain block with text that nothing claimed: a block
+  // passed over must be empty, pinned already, or held by the look block
+  // pinned just before (a merge). And nothing in the engine's chapter
+  // opening carries a pin. Besides the six books: the three sample variants.
+  for (const [rel, get] of [...BOOKS.map((r) => [r, () => bookOf(r)] as const), ...Object.entries(VARIANTS)]) {
     const b = await get();
     const { look } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));
     let checked = 0;
     for (const sec of look.sections) {
       const plainSec = b.plain.sections.find((s) => s.id === sec.id);
       if (!plainSec) continue;
+      assert.deepEqual(pinsInOpening(parse(sec.html)).map((e) => `${attr(e, 'data-p')}: ${norm(e)}`), [], `${rel} ${sec.id}: nothing in the chapter opening is pinned`);
       const plain = all(parse(plainSec.html)).filter((e) => attr(e, 'data-p') !== null).map((e) => ({ p: attr(e, 'data-p')!, text: norm(e) }));
       const claimed = new Set<number>();
       let last = -1;
@@ -159,7 +212,7 @@ test('no pin skips a paragraph the plain copy shows, unless the texts are equal'
         const q = plain.findIndex((x) => x.p === attr(e, 'data-p'));
         assert.ok(q >= last, `${rel} ${sec.id}: pins run in the plain copy's order (data-p="${attr(e, 'data-p')}")`);
         const text = norm(e);
-        const equal = !isBreak(e) && text.length > 0 && text === plain[q].text;
+        const equal = !isBreak(e) && text.length >= 12 && text === plain[q].text;
         if (!equal) {
           for (let i = last + 1; i < q; i++) {
             const pl = plain[i];
@@ -249,6 +302,12 @@ test('split and merged blocks', () => {
   // a split continues on its own block: the block it continues is claimed, not skipped
   r = alignAnchors('<p>The first half of a long one,</p><p>and the second half of it.</p><p>Then the next paragraph.</p>', '<p data-p="0">The first half of a long one, and the second half of it.</p><p data-p="1">Then the next paragraph. Said in full.</p>');
   assert.equal(r.html, '<p data-p="0">The first half of a long one,</p><p data-p="0">and the second half of it.</p><p data-p="1">Then the next paragraph.</p>');
+  // a short equal line pins only at the pointer: it never skips ahead to a later line that reads the same
+  r = alignAnchors(
+    '<p>No.</p><p>She looked at him for a long while before she answered.</p><p>No.</p>',
+    '<p data-p="0">No!</p><p data-p="1">She looked at him for a long while before she answered.</p><p data-p="2">No.</p>',
+  );
+  assert.equal(r.html, '<p>No.</p><p data-p="1">She looked at him for a long while before she answered.</p><p data-p="2">No.</p>');
   // a short look block is no part of a plain block (under 12 characters)
   r = alignAnchors('<p>Notes</p>', '<p data-p="0">Notes on the long text that follows.</p>');
   assert.equal(r.html, '<p>Notes</p>');

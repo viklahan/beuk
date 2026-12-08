@@ -185,6 +185,14 @@ function hasBlockInside(n: Node): boolean {
   return found;
 }
 
+/* The engine's chapter opening (chapterOpeningHtml: header.chapter-opening
+   holding p.chapter-number, h1.chapter-title, p.chapter-subtitle; then
+   blockquote.chapter-epigraph) and part opening (partDividerHtml:
+   p.part-kicker, h1.part-title, p.part-subtitle), and render.ts's ch-num.
+   The plain copy numbers none of them, so no block inside one pins. */
+const OPENING_CLASSES = ['chapter-title', 'chapter-subtitle', 'chapter-epigraph', 'chapter-number', 'ch-num', 'part-kicker', 'part-title', 'part-subtitle'];
+const isOpening = (n: Node) => n.tag === 'header' || n.cls.split(/\s+/).some((c) => OPENING_CLASSES.includes(c));
+
 /** Look ahead this many plain blocks for a match. */
 const LOOKAHEAD = 8;
 /** A block is part of another only at this length or more. */
@@ -200,13 +208,15 @@ const MIN_PART = 12;
  * engine merged paragraphs: pinned to the first, and every one held after
  * it is passed). No match, no pin. Any data-p the look carried is removed.
  *
- * Only reading the same may pass over a plain block that has text and that
- * no pin claimed: a scene break, a split or a merge pins only when every
+ * Only reading the same, at 12 characters or more, may pass over a plain
+ * block that has text and that no pin claimed (a shorter line that reads
+ * the same pins only at the pointer): a scene break, a split or a merge pins only when every
  * plain block before it (from the pointer) is empty or claimed already. A
  * heading (h1–h6) pins only by reading the same. So a block whose own
  * counterpart is missing or reads differently (a chapter title quoted in a
  * later paragraph, a line of links set as text) pins nowhere, rather than
- * on a later paragraph that merely shares its words.
+ * on a later paragraph that merely shares its words. A block inside the
+ * engine's chapter or part opening (isOpening) never pins.
  */
 export function alignAnchors(lookHtml: string, plainHtml: string): { html: string; matched: number; total: number } {
   const plainTree = tree(plainHtml);
@@ -215,27 +225,34 @@ export function alignAnchors(lookHtml: string, plainHtml: string): { html: strin
     if (n.p !== null && /^\d{1,6}$/.test(n.p)) plain.push({ p: n.p, text: norm(n), brk: isBreak(n) });
   });
   const look = tree(lookHtml);
-  const blocks: Node[] = [];
-  walk(look.root, (n) => {
-    if (isBlock(n) && !hasBlockInside(n)) blocks.push(n);
-  });
+  const blocks: Array<{ n: Node; opening: boolean }> = [];
+  const collect = (n: Node, opening: boolean): void => {
+    for (const k of n.kids) {
+      if (typeof k === 'string') continue;
+      const inK = opening || isOpening(k);
+      if (isBlock(k) && !hasBlockInside(k)) blocks.push({ n: k, opening: inK });
+      collect(k, inK);
+    }
+  };
+  collect(look.root, false);
   const pins = new Map<number, string>();
   /** Plain blocks (by position) a pin claimed: pinned, or merged into a pinned look block. */
   const claimed = new Set<number>();
   const passable = (i: number) => !plain[i].text || claimed.has(i);
   let total = 0;
   let j = 0;
-  for (const b of blocks) {
+  for (const { n: b, opening } of blocks) {
     const brk = isBreak(b);
     const text = norm(b);
     if (!brk && !text) continue;
     total++;
+    if (opening) continue;
     const heading = /^h[1-6]$/.test(b.tag);
     // clear: every plain block from j to k-1 is empty or claimed (nothing with text is passed over)
     let clear = true;
     for (let k = j; k < Math.min(j + LOOKAHEAD, plain.length); k++, clear = clear && passable(k - 1)) {
       const pl = plain[k];
-      if (!brk && !pl.brk && pl.text && text === pl.text) {
+      if (!brk && !pl.brk && pl.text && text === pl.text && (k === j || text.length >= MIN_PART)) {
         pins.set(b.open, pl.p);
         claimed.add(k);
         j = k + 1;
