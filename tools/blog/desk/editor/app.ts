@@ -5,10 +5,10 @@
 import { baseKeymap } from 'prosemirror-commands';
 import { history, redo, redoDepth, undo, undoDepth } from 'prosemirror-history';
 import { keymap } from 'prosemirror-keymap';
-import { EditorState, type Command, type Transaction } from 'prosemirror-state';
+import { EditorState, TextSelection, type Command, type Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { parseArticle, type FrontLine } from '../article.js';
-import { closerPlugin, leaveList, oneLinePaste, placed } from './blocks.js';
+import { closerPlugin, findWords, leaveList, oneLinePaste, placed } from './blocks.js';
 import { articleToDoc, docToText } from './convert.js';
 import { setFront } from './front.js';
 import { BOLD, CODE, ITALIC, toggleOf } from './marks.js';
@@ -329,6 +329,15 @@ async function open(): Promise<void> {
   sheet.update();
   panels.refresh();
   say(got.published ? 'A copy of the published article. Changes save to the draft only.' : 'Changes save as you write.', 'ok');
+  // opened from a finding on the publish screen: its words, selected (a selection is no change, so nothing saves)
+  const find = new URLSearchParams(location.search).get('find');
+  const at = find ? findWords(view.state.doc, find) : null;
+  if (at) {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at.from, at.to)).scrollIntoView());
+    view.focus();
+  } else if (find) {
+    say('The words that finding quotes are not in one block of the draft: they may have changed since, or the finding is about the whole article.', 'ok');
+  }
 }
 
 void open();

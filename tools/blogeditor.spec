@@ -112,7 +112,7 @@ repo included.
 
 2. THE BLOCK MAP
 
-The 18 blocks the desk offers, in six groups, then the inline marks. Every markup sample below is a real
+The 19 blocks the desk offers, in six groups, then the inline marks. Every markup sample below is a real
 line from a post; "…" marks lines left out.
 
 TEXT
@@ -161,6 +161,12 @@ QUOTES
      <p>…</p>
      </blockquote>
    - A passage given word for word, such as an image prompt. In the posts: 2.
+Featured quote (V, 2026-12-07; left unnumbered so the numbers above and below keep their meaning):
+     <blockquote class="featured">“…”<cite>…</cite></blockquote>
+   - A quote in the pull quote's look: blog.css sets it between the same gold lines, centred, in the same
+     Literata italic. An article may hold as many as it likes; the pull quote stays the one (rule a).
+   - The one-line form only, with or without its cite, as a new quote is written. In the posts: 0 (new).
+   - Not in the closing card: there it would be dark teal on the dark card.
 
 LISTS
 Each li is one line. No li in the posts holds a list or a paragraph, so the desk offers no nesting.
@@ -309,7 +315,7 @@ l. Each picture inside the article stands where the placement test can name it: 
    see 5.3)
 m. Every /blog/ link is a post. (check)
 n. The front matter is as in 1.2, and the date is the folder's. (parsePost)
-o. One article a day. (test; see D1)
+o. A new article's date is a day on the calendar; it is the date set in the editor. (desk; see D1)
 
 The Beuk editor's findings are a separate list: shown for a person to read, never blocking.
 
@@ -484,7 +490,12 @@ D1. One a day.
     (b) Publish replaces the formula with the list of dates: any date, and two posts on one day go by
         address.
     I recommend (a) while the blog posts daily.
-    DECIDED: (a).
+    DECIDED: (a). Then V, 2026-12-07: "can we have a 'Published Date' textbox on the editor where I can
+    change the dates". Now (b): a new article goes out on the published date set in the editor. The
+    formula stays while each new article is the day after the newest; the first that is not turns it into
+    the list of dates, which takes each new article in its place from then on. A published article keeps
+    its date (its box is read-only). The blog shows an article once it is merged and deployed, whatever
+    its date: it does not hold one back until its day.
 
 D2. Edits to published posts, and re-imports.
     24 of the 26 posts are not on the importer's skip list. Re-importing one from the writer's folder

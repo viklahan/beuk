@@ -1,6 +1,7 @@
 /* The blog desk (tools/blogeditor.spec): a founders-only local tool for the articles of beuk.studio/blog.
 
-     npm run desk          serves it on http://127.0.0.1:8095 (or the first free port above)
+     npm run desk          stops any other desk on this machine, then serves it on http://127.0.0.1:8095 (or the
+                           first free port above): one desk at a time (others.ts)
 
    Slice 1, the read-only desk: the articles, a published article copied into a draft, and the preview through the
    blog's own renderer and blog.css. It answers on this machine only, refuses a request made under another site's
@@ -10,6 +11,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { blogDir, type BlogContent } from '../../../src/blog/content.js';
@@ -18,10 +20,17 @@ import { MARK } from '../../../src/school/render.js';
 import type { Config } from '../../../src/config.js';
 import { frontMatter } from '../../../src/weekly/content.js';
 import { newArticleText } from './editor/convert.js';
-import { articlesScreen, cannotShowScreen, editorScreen, importScreen, messageScreen, newScreen, previewScreen, replaceScreen, type View } from './pages.js';
+import {
+  articlesScreen, cannotShowScreen, copiedScreen, editorScreen, folderImportedScreen, folderRefusedScreen, folderReplaceScreen, importScreen, messageScreen, newScreen,
+  previewScreen, publishScreen, replaceScreen, type View,
+} from './pages.js';
+import { stopOtherDesks } from './others.js';
+import { pdfOptions, printPdf } from './pdf.js';
+import { check, forgetPr, mergedState, open, publishDate, removeDraft, removeWorktree, runCommand, suggestedDate, sweepWorktrees, type Merged, type Publication, type Setup } from './publish.js';
 import { checkArticle, pagePlaced } from './rules.js';
 import {
-  draftDir, draftFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, saveDraft, SLUG, versionOf, withDraft,
+  draftDir, draftFolder, importFolder, importToDraft, listDrafts, loadDraft, loadPublished, makePicture, moveDraft, newDraft, python, readPrMark, saveDraft, SLUG,
+  versionOf, withDraft,
 } from './store.js';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -81,16 +90,6 @@ async function browserModule(name: string): Promise<string | null> {
   return js;
 }
 
-/** The first day from tomorrow on that has no article yet: one article a day (D1). */
-function nextFreeDay(taken: Set<string>): string {
-  const d = new Date();
-  for (;;) {
-    d.setDate(d.getDate() + 1);
-    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if (!taken.has(day)) return day;
-  }
-}
-
 class TooLong extends Error {}
 async function bytesOf(req: http.IncomingMessage, limit: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
@@ -117,9 +116,20 @@ function fileIn(dir: string, rest: string): string | null {
   return file;
 }
 
-export async function startDesk(o: { root?: string; port: number }): Promise<Desk> {
+/** Today on this machine, as YYYY-MM-DD. */
+function localDay(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** `publish` replaces parts of the publishing setup (a test's stand-ins for GitHub); the drafts are root's. */
+export async function startDesk(o: { root?: string; port: number; publish?: Partial<Omit<Setup, 'repo'>> }): Promise<Desk> {
   const root = path.resolve(o.root ?? blogDir('en'));
   const token = randomBytes(16).toString('hex');
+  // publishing works in the git checkout that holds root (content/blog/en): its drafts, its origin
+  const setup: Setup = { repo: path.resolve(root, '..', '..', '..'), run: runCommand, python: python(), packages: REPO, tmp: tmpdir(), today: localDay, env: process.env, ...o.publish };
+  const pubs = new Map<string, Publication>();
+  await sweepWorktrees(setup);
   let base = '';
   let port = 0;
 
@@ -156,8 +166,23 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
       if (f.get('token') !== token || (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)) {
         return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
       }
-      const slug = f.get('slug') ?? '';
       const published = loadPublished(root);
+      const slugs = [...new Set(f.getAll('slug'))];
+      if (!slugs.length) return send(res, 400, messageScreen('No article chosen', 'Choose at least one published article to copy into a draft.'));
+      // several at once (slice 3): each copied, unless it has a draft already, which is kept and named
+      if (slugs.length > 1) {
+        const made = [];
+        const kept = [];
+        const missing = [];
+        for (const s of slugs) {
+          const post = published.bySlug.get(s);
+          if (!post) missing.push(s);
+          else if (importToDraft(root, s) === 'exists') kept.push(post);
+          else made.push(post);
+        }
+        return send(res, 200, copiedScreen({ made, kept, missing, token }));
+      }
+      const slug = slugs[0];
       const post = published.bySlug.get(slug);
       if (!post) return send(res, 404, messageScreen('No such article', `There is no published article at /blog/${slug}.`));
       const done = importToDraft(root, slug, f.get('replace') === 'yes');
@@ -170,6 +195,43 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
 
     // a new article (spec 4): a form from the desk's own page, as Import is
     const sameOrigin = !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
+    // the PDF of a preview (slice 3, spec 6): a form from the desk's own page, as Import is; it starts Chromium
+    const pdfRoute = /^\/pdf\/(blog|draft)\/([^/]+)$/.exec(p);
+    if (req.method === 'POST' && pdfRoute) {
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) {
+        return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+      }
+      const [, kind, slug] = pdfRoute;
+      if (!SLUG.test(slug)) return notHere(res);
+      const there = kind === 'blog' ? loadPublished(root).bySlug.has(slug) : existsSync(path.join(root, draftFolder(slug), 'post.html'));
+      if (!there) return notHere(res);
+      const o = pdfOptions(f);
+      const made = await printPdf(`${base}/${kind}/${slug}`, o);
+      if ('refused' in made) return send(res, 503, messageScreen('No PDF', made.refused));
+      return send(res, 200, made.pdf, 'application/pdf', { 'content-disposition': `inline; filename="${slug}-${o.paper}.pdf"` });
+    }
+    // a writer's post folder, through import_post.py as it is (slice 3)
+    if (req.method === 'POST' && p === '/import/folder') {
+      const f = await form(req);
+      if (f.get('token') !== token || !sameOrigin) {
+        return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+      }
+      const folder = f.get('folder') ?? '';
+      const done = await importFolder(root, folder, f.get('replace') === 'yes');
+      if ('refused' in done) return send(res, 400, folderRefusedScreen(done));
+      if (done.done === 'exists') {
+        const file = path.join(root, draftFolder(done.slug), 'post.html');
+        return send(res, 200, folderReplaceScreen({ slug: done.slug, folder, savedAt: existsSync(file) ? statSync(file).mtimeMs : null, token }));
+      }
+      let title = done.slug;
+      try {
+        title = loadDraft(root, done.slug).title;
+      } catch {
+        // the editor says what is wrong with it
+      }
+      return send(res, 200, folderImportedScreen({ slug: done.slug, title, said: done.said, replaced: done.done === 'replaced' }));
+    }
     if (req.method === 'POST' && p === '/new') {
       const f = await form(req);
       if (f.get('token') !== token || !sameOrigin) {
@@ -237,10 +299,92 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
         throw e;
       }
     }
+    // publishing (slice 3, spec 5): the review screen, and its forms, as Import's: the run's token, from the desk's own page
+    const pubRoute = /^\/publish\/([^/]+)(?:\/(check|open|merged|remove|forget))?$/.exec(p);
+    if (pubRoute) {
+      const [, slug, act] = pubRoute;
+      const dir = path.join(root, draftFolder(slug));
+      if (!SLUG.test(slug) || !existsSync(path.join(dir, 'post.html'))) return notHere(res);
+      const screen = (merged: Merged | null = null): string => {
+        let title: string;
+        let own: string;
+        try {
+          ({ title, date: own } = loadDraft(root, slug));
+        } catch (e) {
+          return messageScreen('Not ready to publish', `The draft cannot be read yet: ${(e as Error).message.replace(/^.*?post\.html: /, '')} Open it in the editor.`);
+        }
+        const published = loadPublished(root);
+        const live = published.bySlug.get(slug);
+        const date = publishDate(published, slug, own);
+        const pub = pubs.get(slug) ?? null;
+        return publishScreen({
+          slug, token, title: pub?.title || title, edit: pub?.folder ? pub.edit : !!live, date: pub?.date || date,
+          folder: pub?.folder || (live ? path.basename(live.dir) : `${date}-${slug}`), pub, mark: readPrMark(dir), merged, today: setup.today(),
+        });
+      };
+      if (req.method === 'POST' && act) {
+        const f = await form(req);
+        if (f.get('token') !== token || !sameOrigin) {
+          return send(res, 403, messageScreen('Not from the desk', 'This form did not come from the desk running on this machine. Open the desk again and try once more.'));
+        }
+        const now = pubs.get(slug);
+        const busy = now && (now.state === 'checking' || now.state === 'opening');
+        if (act === 'check') {
+          if (!busy) {
+            const old = now?.state === 'checked' ? now.worktree : null;
+            // busy from here, before anything is awaited: a second click finds it so and starts nothing
+            if (now) now.state = 'checking';
+            if (old) await removeWorktree(setup, old);
+            const started = check(setup, slug);
+            pubs.set(slug, started.pub);
+            started.done.catch(() => undefined);
+          }
+          return send(res, 303, '', 'text/plain', { location: `/publish/${slug}` });
+        }
+        if (act === 'open') {
+          if (now?.state === 'checked') open(setup, now).catch(() => undefined);
+          return send(res, 303, '', 'text/plain', { location: `/publish/${slug}` });
+        }
+        if (act === 'merged') return send(res, 200, screen(await mergedState(setup, slug)));
+        if (act === 'forget') {
+          if (busy) return send(res, 409, messageScreen('A step is running', 'Wait for it to finish, then try again.'));
+          const forgot = await forgetPr(setup, slug);
+          if ('said' in forgot) return send(res, 409, messageScreen('The pull request stays', forgot.said));
+          pubs.delete(slug);
+          return send(res, 303, '', 'text/plain', { location: `/publish/${slug}` });
+        }
+        const removed = await removeDraft(setup, slug);
+        if ('said' in removed) return send(res, 409, messageScreen('The draft stays', removed.said));
+        pubs.delete(slug);
+        return send(res, 303, '', 'text/plain', { location: '/#drafts' });
+      }
+      if (req.method !== 'GET' || act) return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
+      return send(res, 200, screen());
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, messageScreen('Not here', 'The desk does not take that.'));
 
     if (p === '/new') {
-      return send(res, 200, newScreen(token, { date: nextFreeDay(new Set(loadPublished(root).posts.map((x) => x.date))) }));
+      // today, or the day after the newest article when that is later (D1(b)): the editor can change it
+      return send(res, 200, newScreen(token, { date: suggestedDate(loadPublished(root), setup.today()) }));
+    }
+    // the article's tile as the blog index will show it once published: the site's own index, with only that tile
+    const tile = /^\/tile\/([^/]+)$/.exec(p);
+    if (tile && SLUG.test(tile[1])) {
+      const slug = tile[1];
+      let draft;
+      try {
+        draft = loadDraft(root, slug);
+      } catch (e) {
+        return send(res, 200, cannotShowScreen(slug, (e as Error).message.replace(/^.*?post\.html: /, '')));
+      }
+      const published = loadPublished(root);
+      const placed = { ...draft, date: publishDate(published, slug, draft.date) };
+      const html = renderBlogIndex(config(), withDraft(published, placed)).replaceAll(`/blog/${slug}/`, `/draft/${slug}/`);
+      const li = new RegExp(`<li class="tile[^"]*">\\s*<a href="/blog/${slug}">[\\s\\S]*?</li>`).exec(html);
+      const ol = /(<ol class="blog-list"[^>]*>)[\s\S]*?(<\/ol>)/.exec(html);
+      if (!li || !ol) return notHere(res);
+      // a function, so the article's words in the tile never pass through a replacement pattern ("$&")
+      return send(res, 200, html.replace(ol[0], () => `${ol[1]}\n${li[0]}\n${ol[2]}`).replace(/<header class="(?:topbar|blog-head)"[\s\S]*?<\/header>|<footer[\s\S]*?<\/footer>/g, ''));
     }
     const edit = /^\/edit\/([^/]+)$/.exec(p);
     if (edit) {
@@ -284,7 +428,7 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
       const [, which, slug] = m;
       if (which === 'post') {
         const post = loadPublished(root).bySlug.get(slug);
-        return post ? send(res, 200, previewScreen({ title: post.title, src: `/blog/${slug}`, draft: false, view })) : notHere(res);
+        return post ? send(res, 200, previewScreen({ title: post.title, src: `/blog/${slug}`, draft: false, view, token })) : notHere(res);
       }
       if (!existsSync(path.join(root, draftFolder(slug), 'post.html'))) return notHere(res);
       let title = slug;
@@ -293,7 +437,7 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
       } catch {
         // the frame says why (cannotShowScreen)
       }
-      return send(res, 200, previewScreen({ title, src: `/draft/${slug}`, draft: true, view, folder: draftFolder(slug) }));
+      return send(res, 200, previewScreen({ title, src: `/draft/${slug}`, draft: true, view, folder: draftFolder(slug), token }));
     }
 
     // the blog itself, as the site serves it, so the preview's own links work inside the frame
@@ -340,15 +484,23 @@ export async function startDesk(o: { root?: string; port: number }): Promise<Des
   return {
     base,
     address: bound.address,
-    close: () => new Promise<void>((resolve) => {
-      server.close(() => resolve());
-      server.closeAllConnections(); // a kept-alive connection would hold close() open
-    }),
+    close: async () => {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+        server.closeAllConnections(); // a kept-alive connection would hold close() open
+      });
+      // a checked worktree waits for "Open pull request"; with the desk gone, nothing will
+      for (const pub of pubs.values()) if (pub.state === 'checked' && pub.worktree) await removeWorktree(setup, pub.worktree);
+    },
   };
 }
 
-/** The first free port from 8095 up (as start-local.ps1 does from 8090). */
+/** One desk at a time: the others on this machine are stopped first (V, 2026-12-07). Then the first free port from
+ *  8095 up (as start-local.ps1 does from 8090), which is 8095 again unless something else holds it. */
 async function main(): Promise<void> {
+  const others = await stopOtherDesks();
+  for (const pid of others.stopped) console.log(`Blog desk: stopped the desk that was running as process ${pid}.`);
+  if (others.said) console.log(`Blog desk: ${others.said}.`);
   for (let port = 8095; port < 8195; port++) {
     try {
       const desk = await startDesk({ port });

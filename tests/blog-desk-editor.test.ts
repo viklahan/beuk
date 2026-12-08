@@ -13,7 +13,7 @@ import { AllSelection, EditorState, NodeSelection, TextSelection, type Transacti
 import { history, undo } from 'prosemirror-history';
 import {
   addSection, addToBox, around, closerPlugin, closingIndex, current, deleteBlock, insertBlock, kindsHere, leaveList, moveBlock, moveSection, oneLinePaste,
-  PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
+  findWords, PALETTE, placed, sections, selectionAt, setList, setTextKind, tableAct, toggleCite, whyNot, type Section,
 } from '../tools/blog/desk/editor/blocks.js';
 import { articleToDoc, blockToNode, docToText, flatten, newArticleText, nodeToEl, renumberSources } from '../tools/blog/desk/editor/convert.js';
 import { FRONT_ORDER, getFront, setFront } from '../tools/blog/desk/editor/front.js';
@@ -222,14 +222,14 @@ function editing(text: string) {
 }
 const fonts = () => readFileSync(path.join(ROOT, '2026-12-06-the-most-overused-book-fonts', 'post.html'), 'utf8');
 
-test('the palette: the 18 blocks in their six groups, each one a block the blog reads', () => {
+test('the palette: the 19 blocks in their six groups, each one a block the blog reads', () => {
   assert.deepEqual([...new Set(PALETTE.map((e) => e.group))], ['Text', 'Quotes', 'Lists', 'Boxes and data', 'Pictures and breaks', 'Ending']);
-  assert.deepEqual(PALETTE.map((e) => e.name), ['Paragraph', 'Lede', 'Heading', 'Sub-heading', 'Label', 'Pull quote', 'Quote', 'Excerpt',
+  assert.deepEqual(PALETTE.map((e) => e.name), ['Paragraph', 'Lede', 'Heading', 'Sub-heading', 'Label', 'Pull quote', 'Quote', 'Excerpt', 'Featured quote',
     'Bullet list', 'Numbered list', 'Check list', 'Numbered checks', 'Example box', 'Table', 'Picture', 'Section break', 'Closing card', 'Sources']);
   const kinds: Record<string, string> = {
     Paragraph: 'paragraph', Lede: 'lede', Heading: 'heading', 'Sub-heading': 'subheading', Label: 'label', 'Pull quote': 'pull', Quote: 'quote',
     Excerpt: 'excerpt', 'Bullet list': 'bullets', 'Numbered list': 'numbered', 'Check list': 'checks', 'Numbered checks': 'numbered-checks',
-    'Example box': 'example', Table: 'table', 'Section break': 'break',
+    'Example box': 'example', Table: 'table', 'Section break': 'break', 'Featured quote': 'featured',
   };
   for (const e of PALETTE.filter((x) => x.make)) {
     const written = serialize(nodeToEl(e.make!())!);
@@ -251,6 +251,66 @@ test('the palette: the 18 blocks in their six groups, each one a block the blog 
   assert.equal(why('Picture', first + 1), null);
   assert.match(why('Closing card', 3)!, /Make this the closing section/);
   assert.match(why('Sources', 3)!, /Sources panel/);
+});
+
+test('the closing card takes no example box and no table, from the menu or by the arrows: blog.css sets their words cream on a light ground there (V, 2026-12-07)', () => {
+  const ed = editing(fonts());
+  const closing = closingIndex(flatten(ed.state.doc));
+  const why = (name: string, i: number) => whyNot(PALETTE.find((e) => e.name === name)!, ed.state, i);
+  for (const name of ['Example box', 'Table']) {
+    assert.equal(why(name, closing + 1), 'Not in the closing card: the blog sets its words cream on a light ground there. It goes in a section before.', name);
+    assert.equal(why(name, closing), null, `${name}: right before the closing heading is the section before it`);
+  }
+  // a featured quote: dark teal on the dark card (V, 2026-12-07)
+  assert.equal(why('Featured quote', closing + 1), 'Not in the closing card: the blog sets its words dark teal on the dark card there. It goes in a section before.');
+  assert.equal(why('Featured quote', closing), null);
+  // what reads well in the card is offered there as before
+  for (const name of ['Paragraph', 'Label', 'Sub-heading', 'Quote', 'Excerpt', 'Bullet list', 'Numbered list', 'Check list']) assert.equal(why(name, closing + 1), null, name);
+  // a box right above the closing heading: down would put it in the card, so the arrow does nothing; up moves it
+  ed.run(insertBlock(ed.state, closing, PALETTE.find((e) => e.name === 'Example box')!.make!()));
+  assert.equal(current(ed.state)!.node.type.name, 'example');
+  assert.equal(moveBlock(ed.state, 1), null);
+  // nor does the closing heading move up past it, which would take it into the card the same way
+  const heading = flatten(ed.state.doc)[current(ed.state)!.index + 1];
+  assert.equal(heading.type.name, 'heading');
+  ed.at((n) => n === heading);
+  assert.equal(moveBlock(ed.state, -1), null);
+  ed.at((n) => n.type.name === 'example');
+  assert.notEqual(moveBlock(ed.state, -1), null);
+});
+
+test('a featured quote: read and written back byte for byte, its cite added and taken away, made from the menu (V, 2026-12-07)', () => {
+  const src = fonts();
+  const featured = '<blockquote class="featured">“Words worth a second look.”<cite>Someone, <i>A Book</i></cite></blockquote>';
+  const at = src.indexOf('<hr />');
+  const text = `${src.slice(0, at)}${featured}
+${src.slice(at)}`;
+  const block = parseArticle(text).blocks.find((b) => b.raw === featured)!;
+  assert.equal(block.kind, 'featured');
+  // a class the blog does not serve on a quote is not a featured quote: it stays as written, locked
+  assert.equal(parseArticle(text.replace('class="featured"', 'class="shout"')).blocks.find((b) => b.raw.startsWith('<blockquote class="shout"'))!.kind, 'locked');
+  const ed = editing(text);
+  assert.deepEqual(ed.save().problems, []);
+  assert.equal(ed.save().text, text, 'read and written back, byte for byte');
+  ed.at((n) => n.type.name === 'featured');
+  ed.run(toggleCite(ed.state));
+  assert.ok(ed.save().text!.includes('<blockquote class="featured">“Words worth a second look.”</blockquote>'), 'its cite taken away');
+  ed.run(toggleCite(ed.state));
+  ed.run(ed.state.tr.insertText('Someone else'));
+  assert.ok(ed.save().text!.includes('<blockquote class="featured">“Words worth a second look.”<cite>Someone else</cite></blockquote>'), 'and a new one added');
+  // from the menu, after the first paragraph: an empty featured quote, as many as the writer likes
+  const menu = PALETTE.find((e) => e.name === 'Featured quote')!;
+  assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered, unlike the pull quote');
+  assert.equal(serialize(nodeToEl(menu.make!())!), '<blockquote class="featured"></blockquote>');
+  // saved empty and opened again, a quote or a featured quote is still one to write in: before caf0e32b an empty
+  // quote came back locked ("the editor cannot hold it"), its missing last child read as a cite
+  for (const empty of ['<blockquote></blockquote>', '<blockquote class="featured"></blockquote>']) {
+    const doc = editing(`---\ntitle: T\n---\n<p>Words.</p>\n${empty}\n`);
+    const kinds: string[] = [];
+    doc.state.doc.forEach((n) => kinds.push(n.type.name));
+    assert.deepEqual(kinds, ['paragraph', empty.includes('featured') ? 'featured' : 'quote'], empty);
+    assert.equal(doc.save().text, `---\ntitle: T\n---\n<p>Words.</p>\n${empty}\n`);
+  }
 });
 
 test('inserting, moving and deleting a block: the closing section follows, and every other block keeps its bytes', () => {
@@ -659,4 +719,34 @@ test('blog desk editor: words pasted into a table\'s cell or caption stay in it,
   assert.equal(placed(ed.state.doc).find((b) => b.pos === table.pos)!.node.firstChild!.textContent, 'One bold Two.');
   ed.at((n) => n.type.name === 'paragraph' && !n.attrs.cls);
   assert.equal(oneLinePaste(pasted, ed.state.selection.$from), pasted);
+});
+
+test('a finding opens in the editor at the words it quotes (slice 3: "Open in editor")', () => {
+  const doc = articleToDoc(parseArticle(readFileSync(path.join(ROOT, '2026-12-06-the-most-overused-book-fonts', 'post.html'), 'utf8'))).doc;
+  // the opening paragraph (not marked as the lede: the very thing the editor's shape.lede finding is about)
+  const lede = 'You open your manuscript, look at the font menu, and pick the name you know.';
+  const at = findWords(doc, lede)!;
+  assert.equal(doc.textBetween(at.from, at.to), lede);
+  assert.equal(doc.resolve(at.from).parent.type.name, 'paragraph');
+  // the words as the editor quotes them may wrap or space differently
+  assert.deepEqual(findWords(doc, '  You   open your\nmanuscript, '), { from: at.from, to: findWords(doc, 'You open your manuscript,')!.to });
+  const h = findWords(doc, 'Before you publish: a short checklist')!;
+  assert.equal(doc.resolve(h.from).parent.type.name, 'heading');
+  // across a mark: words that run from plain text into marked text
+  let needle = '';
+  doc.descendants((n) => {
+    if (needle || !n.isTextblock) return !needle;
+    n.forEach((c, _o, i) => {
+      const prev = i > 0 ? n.child(i - 1) : null;
+      if (!needle && c.isText && c.marks.length && prev?.isText && !prev.marks.length && prev.text!.length > 12 && c.text!.length > 4) needle = prev.text!.slice(-12) + c.text!.slice(0, 5);
+    });
+    return false;
+  });
+  assert.ok(needle, 'the article has a marked run after plain words');
+  const across = findWords(doc, needle)!;
+  assert.equal(doc.textBetween(across.from, across.to), needle);
+  // nothing to find: the editor opens as it always does
+  assert.equal(findWords(doc, 'words that are nowhere in this article'), null);
+  assert.equal(findWords(doc, '1. How a font becomes overused | 2. Times New Roman: the newspaper serif'), null);
+  assert.equal(findWords(doc, '   '), null);
 });

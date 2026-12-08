@@ -11,7 +11,7 @@ import { parseArticle } from './article.js';
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** The files a post folder holds (spec 1.1); a copy takes these and nothing else. */
-const POST_FILE = /^(?:post\.html|thumb(?:-640)?\.jpg|pic-\d+(?:-640)?\.jpg)$/;
+export const POST_FILE = /^(?:post\.html|thumb(?:-640)?\.jpg|pic-\d+(?:-640)?\.jpg)$/;
 export const draftFolder = (slug: string) => `_draft-${slug}`;
 
 const newestFirst = (a: BlogPost, b: BlogPost) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? 1 : -1);
@@ -36,6 +36,31 @@ export function loadPublished(root: string): BlogContent {
   return c;
 }
 
+/** The pull request a draft went into (slice 3, spec 5.6): kept beside its post.html, which no copy of a post takes. */
+export const PR_MARK = '.desk-pr.json';
+export interface PrMark {
+  /** null: the branch is on GitHub, and gh could not open its pull request (it is found by the branch). */
+  number: number | null;
+  url: string | null;
+  branch: string;
+  folder: string;
+  base: string | null;
+  /** The draft's files' hash when the pull request was opened: a later change is only in the draft. */
+  stamp: string;
+  /** The git object of the article's post.html as the pull request left it: main has the article once it has this. */
+  blob: string;
+  at: string;
+}
+export function readPrMark(dir: string): PrMark | null {
+  try {
+    const m = JSON.parse(readFileSync(path.join(dir, PR_MARK), 'utf8')) as PrMark;
+    const numbered = (typeof m.number === 'number' && typeof m.url === 'string') || (m.number === null && m.url === null);
+    return numbered && typeof m.branch === 'string' && typeof m.folder === 'string' && typeof m.blob === 'string' ? m : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface DraftCard {
   slug: string;
   dir: string;
@@ -44,6 +69,8 @@ export interface DraftCard {
   post: BlogPost | null;
   /** Why the draft cannot be read, in words, when it cannot. */
   problem: string | null;
+  /** The pull request it went into, if it went into one. */
+  pr: PrMark | null;
 }
 
 /** A draft read as the blog would read it once published: parsePost with the dated folder it would get. */
@@ -67,9 +94,9 @@ export function listDrafts(root: string): DraftCard[] {
     if (!SLUG.test(slug) || !statSync(dir).isDirectory() || !existsSync(path.join(dir, 'post.html'))) continue;
     const saved = statSync(path.join(dir, 'post.html')).mtimeMs;
     try {
-      out.push({ slug, dir, saved, post: loadDraft(root, slug), problem: null });
+      out.push({ slug, dir, saved, post: loadDraft(root, slug), problem: null, pr: readPrMark(dir) });
     } catch (e) {
-      out.push({ slug, dir, saved, post: null, problem: (e as Error).message.replace(/^.*?post\.html: /, '') });
+      out.push({ slug, dir, saved, post: null, problem: (e as Error).message.replace(/^.*?post\.html: /, ''), pr: readPrMark(dir) });
     }
   }
   return out.sort((a, b) => b.saved - a.saved);
@@ -234,7 +261,7 @@ export function moveDraft(root: string, slug: string, to: string): { moved: stri
 // ---------------------------------------------------------------- slice 2: pictures (spec 1.1, write_pictures)
 
 /** The Python the desk makes pictures with: one with Pillow, for tools/blog/import_post.py's write_pictures. */
-const python = () => process.env.DESK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+export const python = () => process.env.DESK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const PICTURES = `import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
@@ -242,6 +269,19 @@ from import_post import write_pictures
 w, h = write_pictures(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
 print(w, h)`;
 const NO_PILLOW = 'Pictures are made by the importer’s write_pictures, which needs Python with Pillow. Start the desk with DESK_PYTHON set to such a Python.';
+
+/** The desk's Python, run with the importer's flags (-I -X utf8); missing when there is no such Python. */
+function runPython(args: string[]): Promise<{ code: number | null; out: string; err: string; missing: boolean }> {
+  return new Promise((resolve) => {
+    const p = spawn(python(), ['-I', '-X', 'utf8', ...args], { windowsHide: true });
+    let out = '';
+    let err = '';
+    p.stdout.on('data', (c: Buffer) => (out += c));
+    p.stderr.on('data', (c: Buffer) => (err += c));
+    p.on('error', () => resolve({ code: null, out, err, missing: true }));
+    p.on('close', (code) => resolve({ code, out, err, missing: false }));
+  });
+}
 
 /** A picture for the draft, made from the bytes given: pic-<n>.jpg at the next free number, or (lead) thumb.jpg, each
  *  with its 640 copy. Both files come into place only once both are written. */
@@ -254,15 +294,7 @@ export async function makePicture(root: string, slug: string, bytes: Buffer, lea
   const made = [`${stem}.jpg`, `${stem}-640.jpg`].map((f) => path.join(dir, f));
   writeFileSync(upload, bytes);
   try {
-    const run = await new Promise<{ code: number | null; out: string; err: string; missing: boolean }>((resolve) => {
-      const p = spawn(python(), ['-I', '-X', 'utf8', '-c', PICTURES, path.join(import.meta.dirname, '..'), upload, dir, stem], { windowsHide: true });
-      let out = '';
-      let err = '';
-      p.stdout.on('data', (c: Buffer) => (out += c));
-      p.stderr.on('data', (c: Buffer) => (err += c));
-      p.on('error', () => resolve({ code: null, out, err, missing: true }));
-      p.on('close', (code) => resolve({ code, out, err, missing: false }));
-    });
+    const run = await runPython(['-c', PICTURES, path.join(import.meta.dirname, '..'), upload, dir, stem]);
     if (run.missing || /No module named 'PIL'/.test(run.err)) return { refused: NO_PILLOW };
     if (run.code !== 0) {
       return { refused: /UnidentifiedImageError|cannot identify image/.test(run.err) ? 'That file is not a picture Pillow can read.' : `The picture could not be made: ${run.err.trim().split('\n').pop()}` };
@@ -279,5 +311,68 @@ export async function makePicture(root: string, slug: string, bytes: Buffer, lea
     return { file: `${name}.jpg`, width, height };
   } finally {
     for (const f of [upload, ...made]) rmSync(f, { force: true });
+  }
+}
+
+// ---------------------------------------------------------------- slice 3: a writer's post folder (spec 4)
+
+/** How import_post.py names a post folder: it refuses any other. */
+const POST_FOLDER = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const IMPORTER = path.join(import.meta.dirname, '..', 'import_post.py');
+
+export type FolderImport =
+  | { done: 'made' | 'replaced'; slug: string; said: string[] }
+  | { done: 'exists'; slug: string }
+  | { refused: string; said: string[] };
+
+/** A writer's post folder brought into a draft through tools/blog/import_post.py, as it is: it writes into a working
+ *  folder of the desk's (--out), on the folder's date (--date-from-folder, as the blog's posts are served since
+ *  2026-12-04), and what it wrote becomes _draft-<slug>. The writer's folder is only read; its fact-check.md never
+ *  leaves it, as the importer copies none. A draft already there is replaced only when asked. */
+export async function importFolder(root: string, folder: string, replace = false): Promise<FolderImport> {
+  const dir = path.resolve(folder.trim() || '.');
+  let isDir = false;
+  try {
+    isDir = !!folder.trim() && statSync(dir).isDirectory();
+  } catch {
+    // said below
+  }
+  if (!isDir) return { refused: `There is no folder at ${folder.trim() || '(nothing given)'}.`, said: [] };
+  const m = POST_FOLDER.exec(path.basename(dir));
+  if (!m || !SLUG.test(m[2])) return { refused: `A post folder is named YYYY-MM-DD-slug, in lower case, as the importer reads them: “${path.basename(dir)}” is not.`, said: [] };
+  const slug = m[2];
+  const draft = path.join(root, draftFolder(slug));
+  const had = existsSync(draft);
+  if (had && !replace) return { done: 'exists', slug };
+  // the desk's working folders: git ignores them (_draft-*), the blog skips them (_), the drafts list too ("~")
+  const tag = randomBytes(6).toString('hex');
+  const out = path.join(root, `_draft-~import-${tag}`);
+  const old = path.join(root, `_draft-~old-${tag}`);
+  mkdirSync(out);
+  try {
+    const run = await runPython([IMPORTER, dir, '--out', out, '--date-from-folder']);
+    const said = `${run.out}\n${run.err}`.split(/\r?\n/).filter((l) => l.trim());
+    if (run.missing) return { refused: 'The importer needs Python. Start the desk with DESK_PYTHON set to a Python that has Pillow.', said };
+    if (/No module named 'PIL'/.test(run.err)) return { refused: 'The importer makes the pictures with Pillow, which this Python does not have. Start the desk with DESK_PYTHON set to a Python that has it.', said };
+    if (run.code !== 0) return { refused: 'The importer did not take this folder. What it said:', said };
+    const made = path.join(out, path.basename(dir));
+    if (!existsSync(path.join(made, 'post.html'))) return { refused: 'The importer wrote no article from this folder. What it said:', said };
+    if (had) patiently(() => renameSync(draft, old));
+    try {
+      patiently(() => renameSync(made, draft));
+    } catch (e) {
+      if (had) {
+        try {
+          patiently(() => renameSync(old, draft));
+        } catch {
+          throw new Error(`the draft could not be replaced (${(e as Error).message}); the old draft is kept in ${old}`);
+        }
+      }
+      throw e;
+    }
+    if (had) removeQuietly(old);
+    return { done: had ? 'replaced' : 'made', slug, said };
+  } finally {
+    removeQuietly(out);
   }
 }

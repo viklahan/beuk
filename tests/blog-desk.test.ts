@@ -35,8 +35,11 @@ test('blog desk: every published post comes back byte for byte through the desk\
 });
 
 test('blog desk: the posts hold every block the desk offers, in each of their stored forms (spec 2)', () => {
-  assert.deepEqual(BLOCK_KINDS, ['paragraph', 'lede', 'heading', 'subheading', 'label', 'pull', 'quote', 'excerpt',
+  assert.deepEqual(BLOCK_KINDS, ['paragraph', 'lede', 'heading', 'subheading', 'label', 'pull', 'quote', 'excerpt', 'featured',
     'bullets', 'numbered', 'checks', 'numbered-checks', 'example', 'table', 'picture', 'break', 'sources']);
+  // The featured quote is new (V, 2026-12-07) and no post holds one yet: tests/blog.test.ts holds that the blog
+  // serves it, and the editor's tests hold its one form, read and written back byte for byte.
+  const NOT_YET = new Set(['featured']);
   const seen = new Set<string>();
   for (const folder of published()) {
     for (const b of parseArticle(readFileSync(path.join(BLOG, folder, 'post.html'), 'utf8')).blocks) {
@@ -47,7 +50,7 @@ test('blog desk: the posts hold every block the desk offers, in each of their st
     }
   }
   for (const k of [...BLOCK_KINDS, 'table, wrapped', 'table, bare', 'quote, paragraphs', 'quote, one line', 'pull, cited', 'pull, uncited'])
-    assert.ok(seen.has(k), `no post holds a ${k}`);
+    assert.ok(seen.has(k) !== NOT_YET.has(k), NOT_YET.has(k) ? `a post holds a ${k} now: take it off NOT_YET` : `no post holds a ${k}`);
 });
 
 test('blog desk: a block the desk does not know is kept byte for byte, and shown locked (spec 2)', () => {

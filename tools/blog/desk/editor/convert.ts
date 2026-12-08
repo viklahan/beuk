@@ -78,6 +78,14 @@ function inline(nodes: Node[], marks: readonly Mark[] = []): PMNode[] {
 }
 const text = (type: string, el: El, attrs: Record<string, unknown> | null = null) => schema.nodes[type].create(attrs, inline(el.children));
 
+/** A one-line quote's words, then its cite if it has one (an empty quote has neither yet). */
+function quoteLine(el: El): PMNode[] {
+  const last = el.children[el.children.length - 1];
+  const cite = last !== undefined && typeof last !== 'string' && last.tag === 'cite' ? last : null;
+  const words = schema.nodes.quote_words.create(null, inline(cite ? el.children.slice(0, -1) : el.children));
+  return [words, ...(cite ? [text('quote_cite', cite)] : [])];
+}
+
 function list(el: El): PMNode {
   const start = attr(el, 'start');
   return schema.nodes.list.create(
@@ -114,13 +122,10 @@ function toNode(b: Block): PMNode {
     case 'subheading': return text('heading', el, { level: 3 });
     case 'break': return schema.nodes.hr.create();
     case 'pull': return schema.nodes.pull.create(null, [text('plain_p', kids[0]), ...(kids[1] ? [text('quote_cite', kids[1])] : [])]);
-    case 'quote': {
+    case 'quote':
       if (kids.some((k) => k.tag === 'p')) return schema.nodes.quote_paras.create(null, kids.map((p) => text('plain_p', p)));
-      const last = el.children[el.children.length - 1];
-      const cite = typeof last !== 'string' && last.tag === 'cite' ? last : null;
-      const words = schema.nodes.quote_words.create(null, inline(cite ? el.children.slice(0, -1) : el.children));
-      return schema.nodes.quote.create(null, [words, ...(cite ? [text('quote_cite', cite)] : [])]);
-    }
+      return schema.nodes.quote.create(null, quoteLine(el));
+    case 'featured': return schema.nodes.featured.create(null, quoteLine(el));
     case 'excerpt': return schema.nodes.excerpt.create(null, kids.map((p) => text('plain_p', p)));
     case 'bullets': case 'numbered': case 'checks': case 'numbered-checks': return list(el);
     case 'example': return schema.nodes.example.create(null, kids.map((k) => (k.tag === 'p' ? text('paragraph', k, { cls: attr(k, 'class') ?? '' }) : list(k))));
@@ -191,6 +196,7 @@ export function nodeToEl(n: PMNode): El | null {
     case 'hr': return make('hr');
     case 'pull': return make('aside', [['class', 'pull']], children(n, (c) => words(c.type === schema.nodes.quote_cite ? 'cite' : 'p', c)));
     case 'quote': return make('blockquote', [], [...inlineEls(n.child(0).content), ...(n.childCount > 1 ? [words('cite', n.child(1))] : [])]);
+    case 'featured': return make('blockquote', [['class', 'featured']], [...inlineEls(n.child(0).content), ...(n.childCount > 1 ? [words('cite', n.child(1))] : [])]);
     case 'quote_paras': return make('blockquote', [], children(n, (c) => words('p', c)));
     case 'excerpt': return make('blockquote', [['class', 'excerpt']], children(n, (c) => words('p', c)));
     case 'list': {
@@ -313,7 +319,7 @@ export function articleToDoc(a: Article): Loaded {
 
 const NAMES: Record<string, string> = {
   paragraph: 'paragraph', plain_p: 'paragraph', heading: 'heading', hr: 'section break', pull: 'pull quote', quote: 'quote',
-  quote_paras: 'quote', excerpt: 'excerpt', list: 'list', example: 'example box', table: 'table', picture: 'picture', sources: 'Sources section',
+  quote_paras: 'quote', excerpt: 'excerpt', featured: 'featured quote', list: 'list', example: 'example box', table: 'table', picture: 'picture', sources: 'Sources section',
 };
 const short = (s: string) => (s.length > 70 ? `${s.slice(0, 70)}…` : s).replace(/\n/g, ' ');
 
