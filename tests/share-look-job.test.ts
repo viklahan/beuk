@@ -66,13 +66,25 @@ test('a busy queue leaves it plain, saying so', async () => {
   assert.equal(r.look, null);
 });
 
-test('a real queue that already holds this writer leaves it plain: busy', async () => {
+test("a real queue already building this writer's look leaves a second look plain: busy", async () => {
   const share = await makeShare();
   const q = new RealQueue(1, 1);
   let release!: () => void;
-  const holder = q.run(share.ownerId, undefined, () => new Promise<void>((res) => { release = res; }));
+  // A look builds under its own key (look:<ownerId>), never the writer's own EPUB slot.
+  const holder = q.run(`look:${share.ownerId}`, undefined, () => new Promise<void>((res) => { release = res; }));
   await startLookBuild({ db, queue: q, limits, retryEveryMs: 5, retryWindowMs: 20 }, share);
   assert.equal((await rowOf(share.id)).look_why, 'busy');
+  release();
+  await holder;
+});
+
+test("the writer's own EPUB build does not refuse the look", async () => {
+  const share = await makeShare();
+  const q = new RealQueue(2, 1);
+  let release!: () => void;
+  const holder = q.run(share.ownerId, undefined, () => new Promise<void>((res) => { release = res; }));
+  await startLookBuild({ db, queue: q, limits, retryEveryMs: 5, retryWindowMs: 20 }, share);
+  assert.equal((await rowOf(share.id)).look_status, 'ready');
   release();
   await holder;
 });
@@ -157,6 +169,17 @@ test('a doc that moved while the build waited is plain: changed', async () => {
     },
   } as unknown as EpubQueue;
   await startLookBuild({ db, queue: moving, limits }, share);
+  const r = await rowOf(share.id);
+  assert.equal(r.look_status, 'plain');
+  assert.equal(r.look_why, 'changed');
+});
+
+test('a save between the snapshot and the job start is plain: changed', async () => {
+  const share = await makeShare();
+  // the route read the doc (and this stamp) for its snapshot; then the writer saved, before the job began
+  const t = (await db.query<{ t: string }>('select updated_at::text as t from manuscripts where id = $1', [share.manuscriptId])).rows[0].t;
+  await db.query(`update manuscripts set updated_at = updated_at + interval '1 second' where id = $1`, [share.manuscriptId]);
+  await startLookBuild({ db, queue: direct, limits }, { ...share, docUpdatedAt: t });
   const r = await rowOf(share.id);
   assert.equal(r.look_status, 'plain');
   assert.equal(r.look_why, 'changed');

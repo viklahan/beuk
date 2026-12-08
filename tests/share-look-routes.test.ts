@@ -1,0 +1,342 @@
+import assert from 'node:assert/strict';
+import { createHash, randomBytes } from 'node:crypto';
+import { after, before, test } from 'node:test';
+import type { Db } from '../src/db.js';
+import { studioLook, type LookSandbox } from '../src/book/look/closure.js';
+import { readerHeaders, renderReaderPage } from '../src/shares/reader.js';
+import { renderSnapshot, type Snapshot } from '../src/shares/render.js';
+import type { StoredLook } from '../src/shares/look.js';
+import { Client, createTestDb, registerUser, startTestServer, type TestServer } from './helpers.js';
+
+/* BEUK:booklook-routes — the share routes start the look's background build
+   (Task 5) and the reader page wears the stored look when it is ready: the
+   page's CSP unchanged, the look's stylesheet from /read/<token>/book.css,
+   comments pinned as the plain copy pins them. Old shares serve as before. */
+
+const doc = {
+  meta: { title: 'The Lantern Coast', author: 'A. Writer', language: 'en' },
+  sections: [
+    { id: 'sec-tp', kind: 'front', type: 'titlepage', title: '', content: '' },
+    { id: 'sec-one', kind: 'body', type: 'chapter', number: 'One', title: 'First Light', content: 'It began with the tide, as these things do.\n\nThe second paragraph, here it is, long enough to pin.' },
+    { id: 'sec-two', kind: 'body', type: 'chapter', number: 'Two', title: 'Fog', content: 'The fog came in over the water, slowly.' },
+  ],
+  images: [],
+};
+
+/* The studio the server's look builds use: the real one, behind a gate a test may close. */
+let gate: Promise<void> | null = null;
+/** Set when a build reached the gate (it holds its place on the EPUB queue then). */
+let atGate = false;
+const studio = (): LookSandbox => {
+  const real = studioLook();
+  return {
+    source: real.source,
+    build: async (state, opts) => {
+      if (gate) {
+        atGate = true;
+        await gate;
+      }
+      return real.build(state, opts);
+    },
+  };
+};
+
+/* A save between the route's snapshot and the job's start: when armed, the
+   manuscript's updated_at moves just before the job stamps 'building'. */
+let bumpBeforeStart = false;
+let base: Db;
+const spy = (inner: Db): Db => ({
+  query: (async (text: string, params?: unknown[]) => {
+    if (bumpBeforeStart && /update shares set look_status = 'building'/.test(text)) {
+      bumpBeforeStart = false;
+      await inner.query(
+        `update manuscripts set updated_at = updated_at + interval '1 second' where id = (select manuscript_id from shares where id = $1)`,
+        [params?.[0]],
+      );
+    }
+    return inner.query(text, params);
+  }) as Db['query'],
+  tx: (fn) => inner.tx(fn),
+});
+
+let server: TestServer;
+let db: Db;
+let alice: Client;
+
+before(async () => {
+  base = await createTestDb();
+  db = spy(base);
+  // ARC set up as page-looks.test.ts sets it, so a campaign can be started (its EPUB is built on the same queue).
+  const arc = { mailFrom: 'Beuk readers <readers@example.com>', smtpUrl: 'smtp://u:p@127.0.0.1:9', suppressionSalt: 'salt-look-routes-0123456789abcdef' };
+  server = await startTestServer(db, undefined, { arc }, undefined, {
+    arcMailer: null,
+    shareLook: { studio, retryEveryMs: 20, retryWindowMs: 60_000 },
+  });
+  alice = new Client(server.base);
+  await registerUser(alice, 'look-routes@example.com');
+});
+
+after(async () => {
+  await server.close();
+});
+
+async function newManuscript(): Promise<string> {
+  const r = await alice.post('/api/manuscripts', { doc });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  return (r.body.manuscript as { id: string }).id;
+}
+
+type ListedShare = { id: string; look: { status: string; why: string | null } };
+async function listed(id: string): Promise<ListedShare> {
+  const r = await alice.get('/api/shares');
+  assert.equal(r.status, 200);
+  const s = (r.body.shares as ListedShare[]).find((x) => x.id === id);
+  assert.ok(s, 'the share is listed');
+  return s;
+}
+
+/** Wait for the share's build to end (the list says neither building nor old). */
+async function settled(id: string, ms = 120_000): Promise<ListedShare> {
+  const until = Date.now() + ms;
+  for (;;) {
+    const s = await listed(id);
+    if (s.look.status !== 'building') return s;
+    if (Date.now() > until) throw new Error(`the look of ${id} was still building after ${ms} ms`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+async function newShare(manuscriptId: string) {
+  const r = await alice.post('/api/shares', { manuscriptId });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  return r.body as { share: ListedShare; token: string };
+}
+
+async function readyShare() {
+  const created = await newShare(await newManuscript());
+  const s = await settled(created.share.id);
+  assert.equal(s.look.status, 'ready', `why: ${s.look.why}`);
+  const row = await base.query<{ look: StoredLook }>('select look from shares where id = $1', [created.share.id]);
+  return { ...created, look: row.rows[0].look };
+}
+
+async function getPage(path: string) {
+  const res = await fetch(`${server.base}${path}`);
+  return { status: res.status, headers: res.headers, html: await res.text() };
+}
+
+const nonceOf = (csp: string) => /'nonce-([^']+)'/.exec(csp)?.[1] ?? '';
+
+test('a share made before the look reads exactly as before', async () => {
+  const u = await base.query<{ id: string }>('select id from users where email = $1', ['look-routes@example.com']);
+  const { snapshot, images } = renderSnapshot(doc, 'T');
+  const token = randomBytes(24).toString('base64url');
+  const sh = await base.query<{ id: string }>(
+    `insert into shares (owner_id, token_hash, title, snapshot, images) values ($1, $2, 'T', $3, $4) returning id`,
+    [u.rows[0].id, createHash('sha256').update(token).digest('hex'), JSON.stringify(snapshot), JSON.stringify(images)],
+  );
+  const check = async (what: string) => {
+    const page = await getPage(`/read/${token}`);
+    assert.equal(page.status, 200);
+    const csp = page.headers.get('content-security-policy') ?? '';
+    const nonce = nonceOf(csp);
+    assert.ok(nonce, 'the page has a nonce');
+    assert.equal(csp, readerHeaders(nonce)['Content-Security-Policy']);
+    assert.doesNotMatch(page.html, /rd-booklook/, what);
+    assert.doesNotMatch(page.html, /book\.css/, what);
+    const expected = renderReaderPage({
+      nonce, token, snapshot: snapshot as Snapshot, chapter: 0, allowComments: true, readerNameRequired: true, lang: 'en',
+    });
+    assert.equal(page.html, expected, what);
+  };
+  await check('look_status null');
+  // a look still building, or left plain, is read plain too
+  await base.query(`update shares set look_status = 'building', look_started_at = now() where id = $1`, [sh.rows[0].id]);
+  await check('building');
+  await base.query(`update shares set look_status = 'plain', look_why = 'failed' where id = $1`, [sh.rows[0].id]);
+  await check('plain');
+  assert.equal((await getPage(`/read/${token}/book.css`)).status, 404, 'no look, no book.css');
+  // the list says old for a share from before the feature
+  await base.query(`update shares set look_status = null, look_why = null, look_started_at = null where id = $1`, [sh.rows[0].id]);
+  assert.deepEqual((await listed(sh.rows[0].id)).look, { status: 'old', why: null });
+});
+
+test("a ready share reads in the book's look", async () => {
+  const { token, look } = await readyShare();
+  assert.equal(look.sections[0].comments, false, 'the title page leads');
+  const page = await getPage(`/read/${token}`);
+  assert.equal(page.status, 200);
+  const csp = page.headers.get('content-security-policy') ?? '';
+  const nonce = nonceOf(csp);
+  assert.equal(csp, readerHeaders(nonce)['Content-Security-Policy'], 'the CSP is not loosened');
+  for (const [k, v] of Object.entries(readerHeaders(nonce))) assert.equal(page.headers.get(k), v, k);
+  assert.match(page.html, /<main class="rd-lookpage" id="rdRoot" dir="ltr"/);
+  assert.match(page.html, /<div class="rd-booklook">/);
+  assert.match(page.html, /<link rel="stylesheet" href="\/assets\/fonts\/fonts\.css"/);
+  assert.ok(page.html.includes(`<link rel="stylesheet" href="/read/${token}/book.css"`), 'the look stylesheet is linked');
+  assert.doesNotMatch(page.html, /\sstyle=/, 'no style attribute anywhere');
+  // the title page's empty label reads in the reader's words; it takes no comments
+  assert.match(page.html, /aria-current="page">Title page</);
+  assert.match(page.html, /data-allow="0"/);
+  assert.match(page.html, /Comments are open on the chapters, not on this page\./);
+  assert.doesNotMatch(page.html, /id="rdForm"/);
+  // a chapter: the comment form, as today
+  const ch = await getPage(`/read/${token}?c=1`);
+  assert.match(ch.html, /data-allow="1"/);
+  assert.match(ch.html, /id="rdForm"/);
+  assert.match(ch.html, /data-section="sec-one"/);
+  assert.match(ch.html, /data-p="\d+"/);
+  // the reader script finds blocks in either body
+  assert.ok(ch.html.includes(".rd-page [data-p], .rd-booklook [data-p]"));
+});
+
+test('book.css', async () => {
+  const { token, look, share } = await readyShare();
+  const res = await fetch(`${server.base}/read/${token}/book.css`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'text/css; charset=utf-8');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('cache-control'), 'private, no-cache');
+  assert.equal(await res.text(), look.css);
+  assert.equal((await fetch(`${server.base}/read/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/book.css`)).status, 404);
+  assert.equal((await alice.post(`/api/shares/${share.id}/revoke`, {})).status, 200);
+  assert.equal((await fetch(`${server.base}/read/${token}/book.css`)).status, 410);
+});
+
+test('a comment on a pinned paragraph keeps its pin', async () => {
+  const { token, look } = await readyShare();
+  const sec = look.sections.find((s) => s.id === 'sec-one');
+  assert.ok(sec && sec.comments);
+  const pins = [...sec.html.matchAll(/data-p="(\d+)"/g)].map((m) => Number(m[1]));
+  assert.ok(pins.length > 0, 'the chapter has pinned blocks');
+  const p = pins[pins.length - 1];
+  const post = async (body: Record<string, unknown>) => {
+    const res = await fetch(`${server.base}/read/${token}/comments`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    return { status: res.status, body: (await res.json()) as { comment: { id: string } } };
+  };
+  const pinned = await post({ sectionId: 'sec-one', paragraph: p, quote: 'the second paragraph', body: 'Lovely.', readerName: 'R' });
+  assert.equal(pinned.status, 201);
+  const quoteOnly = await post({ sectionId: 'sec-one', paragraph: null, quote: 'First Light', body: 'The title!', readerName: 'R' });
+  assert.equal(quoteOnly.status, 201);
+  const rows = await base.query<{ id: string; paragraph_index: number | null; quote: string | null }>(
+    'select id, paragraph_index, quote from share_comments where id = any($1::uuid[])',
+    [[pinned.body.comment.id, quoteOnly.body.comment.id]],
+  );
+  const byId = new Map(rows.rows.map((r) => [r.id, r]));
+  assert.equal(byId.get(pinned.body.comment.id)?.paragraph_index, p);
+  assert.equal(byId.get(quoteOnly.body.comment.id)?.paragraph_index, null);
+  assert.equal(byId.get(quoteOnly.body.comment.id)?.quote, 'First Light');
+  // the title page is shown but takes no comments
+  const front = await post({ sectionId: look.sections[0].id, paragraph: null, quote: '', body: 'x', readerName: 'R' });
+  assert.equal(front.status, 400);
+});
+
+test('making a share answers at once', async () => {
+  let release!: () => void;
+  gate = new Promise<void>((r) => { release = r; });
+  try {
+    const mid = await newManuscript();
+    const timeout = new Promise<'slow'>((r) => setTimeout(() => r('slow'), 5_000));
+    const answered = await Promise.race([alice.post('/api/shares', { manuscriptId: mid }), timeout]);
+    assert.notEqual(answered, 'slow', 'POST /api/shares answered before the build ended');
+    if (answered === 'slow') return;
+    assert.equal(answered.status, 201);
+    const id = (answered.body.share as ListedShare).id;
+    assert.deepEqual((answered.body.share as ListedShare).look, { status: 'building', why: null });
+    assert.deepEqual((await listed(id)).look, { status: 'building', why: null });
+    release();
+    assert.deepEqual((await settled(id)).look, { status: 'ready', why: null });
+  } finally {
+    gate = null;
+    release();
+  }
+});
+
+test("an ARC started right after sharing is never refused for the look", async () => {
+  // page-looks.test.ts does exactly this: share a book, then start an ARC at once, as the same writer.
+  let release!: () => void;
+  gate = new Promise<void>((r) => { release = r; });
+  atGate = false;
+  try {
+    const created = await newShare(await newManuscript());
+    const until = Date.now() + 60_000;
+    while (!atGate) {
+      if (Date.now() > until) throw new Error('the look build never reached its build step');
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    // the look holds the EPUB queue now; the writer's own ARC build waits behind it at most
+    const arc = alice.post('/api/arc', {
+      manuscriptId: await newManuscript(),
+      launchDate: '2027-02-14',
+      closesAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      tz: 'Europe/London',
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    release();
+    const r = await arc;
+    assert.notEqual(r.status, 429, JSON.stringify(r.body));
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    assert.equal((await settled(created.share.id)).look.status, 'ready');
+  } finally {
+    gate = null;
+    release();
+  }
+});
+
+test('republish builds the look again', async () => {
+  const { share } = await readyShare();
+  await base.query('update shares set look = null, look_status = null where id = $1', [share.id]);
+  const r = await alice.post(`/api/shares/${share.id}/republish`, {});
+  assert.equal(r.status, 200);
+  assert.equal((await settled(share.id)).look.status, 'ready');
+});
+
+test('a save between the snapshot and the build is plain: changed', async () => {
+  bumpBeforeStart = true;
+  const created = await newShare(await newManuscript());
+  const s = await settled(created.share.id);
+  assert.equal(bumpBeforeStart, false, 'the save happened');
+  assert.deepEqual(s.look, { status: 'plain', why: 'changed' });
+});
+
+test('an ARC share builds no look', async () => {
+  const mid = await newManuscript();
+  const created = await newShare(mid);
+  await settled(created.share.id);
+  const u = await base.query<{ id: string }>('select id from users where email = $1', ['look-routes@example.com']);
+  await base.query(
+    `insert into arc_campaigns (share_id, owner_id, manuscript_id, signup_token_hash, max_claims, approval_mode, launch_date, closes_at, tz)
+     values ($1, $2, $3, $4, 5, 'instant', '2030-01-01', '2030-02-01T00:00:00Z', 'UTC')`,
+    [created.share.id, u.rows[0].id, mid, `arc-${Math.random()}`],
+  );
+  await base.query('update shares set look = null, look_status = null, look_why = null, look_started_at = null where id = $1', [created.share.id]);
+  const r = await alice.post(`/api/shares/${created.share.id}/republish`, {});
+  assert.equal(r.status, 409);
+  await new Promise((res) => setTimeout(res, 200));
+  const row = await base.query<{ look_status: string | null }>('select look_status from shares where id = $1', [created.share.id]);
+  assert.equal(row.rows[0].look_status, null);
+});
+
+test('a look page labels an untitled copyright page, and a right-to-left look sets dir', () => {
+  const snapshot = renderSnapshot(doc, 'T').snapshot;
+  const look: StoredLook = {
+    v: 1,
+    css: '.rd-booklook p{margin:0}',
+    sections: [
+      { id: 'cr', label: '', html: '<div class="copyright"><p>© 2026</p></div>', comments: false },
+      ...snapshot.sections.map((s) => ({ id: s.id, label: s.label, html: s.html, comments: true })),
+    ],
+    fontsLeftOut: [],
+    anchored: { matched: 0, total: 0 },
+    dir: 'rtl',
+    builtAt: '2026-12-07T00:00:00.000Z',
+    engine: 'e',
+  };
+  const html = renderReaderPage({ nonce: 'n', token: 'tok', snapshot, chapter: 0, allowComments: true, readerNameRequired: true, lang: 'en', look });
+  assert.match(html, /aria-current="page">Copyright</);
+  assert.match(html, /<main class="rd-lookpage" id="rdRoot" dir="rtl"/);
+  // the comment box paints above the look (a fixed element in the book cannot cover the form)
+  assert.match(html, /\.rd-box\{position:relative;z-index:2\}/);
+});

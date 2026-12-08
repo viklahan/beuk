@@ -36,7 +36,16 @@ export type LookJobDeps = {
 };
 export const LOOK_RETRY_EVERY_MS = 5_000;
 export const LOOK_RETRY_WINDOW_MS = 2 * 60_000;
-export type LookShare = { id: string; ownerId: string; manuscriptId: string };
+export type LookShare = {
+  id: string;
+  ownerId: string;
+  manuscriptId: string;
+  /** The manuscript's updated_at (Postgres text, `updated_at::text`) read in the same
+   *  query as the doc the share's snapshot was made from. Given, it is the stamp a later
+   *  save is measured against, so a save between the snapshot and this job's start is
+   *  caught too. Text, not a Date: a Date drops the microseconds and would never compare equal. */
+  docUpdatedAt?: string;
+};
 
 /** The job's own failure, already a LookWhy. */
 class LookJobStop extends Error {
@@ -72,7 +81,7 @@ export async function startLookBuild(deps: LookJobDeps, share: LookShare): Promi
     );
     const stamp = async (): Promise<string | null> =>
       (await db.query<{ t: string }>('select updated_at::text as t from manuscripts where id = $1 and user_id = $2', [share.manuscriptId, share.ownerId])).rows[0]?.t ?? null;
-    const movedFrom = await stamp();
+    const movedFrom = share.docUpdatedAt ?? (await stamp());
     const work = async () => {
       const s = await db.query<{ snapshot: Snapshot }>('select snapshot from shares where id = $1', [share.id]);
       const m = await db.query<{ doc: unknown; t: string }>(
@@ -100,7 +109,10 @@ export async function startLookBuild(deps: LookJobDeps, share: LookShare): Promi
     let out: Awaited<ReturnType<typeof work>>;
     for (let tried = 0; ; tried++) {
       try {
-        out = await queue.run(share.ownerId, undefined, work);
+        /* Its own queue key, never the writer's: a look build must not refuse the writer's own
+           EPUB export or ARC (one build per key); they wait behind it at most. A second look
+           for the same writer while one runs is refused, and retried here. */
+        out = await queue.run(`look:${share.ownerId}`, undefined, work);
         break;
       } catch (err) {
         const waitable = err instanceof BuildBusyError && err.reason !== 'aborted';
