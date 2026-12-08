@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import type { Db } from '../src/db.js';
 import { studioLook, type LookSandbox } from '../src/book/look/closure.js';
-import { STUDIO_FONT_CSS } from '../src/book/wrap/closure.js';
+import { STUDIO_FONT_CSS } from '../src/book/studio/fonts.js';
 import { readerHeaders, renderReaderPage } from '../src/shares/reader.js';
 import { renderSnapshot, type Snapshot } from '../src/shares/render.js';
 import type { StoredLook } from '../src/shares/look.js';

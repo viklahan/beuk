@@ -2,7 +2,7 @@ import { escAttr, escText, langDir, t, tText } from '../i18n/server.js';
 import { sanitizeHtml } from './sanitize.js';
 import type { Snapshot } from './render.js';
 import type { StoredLook } from './look.js';
-import { STUDIO_FONT_CSS } from '../book/wrap/closure.js';
+import { STUDIO_FONT_CSS } from '../book/studio/fonts.js';
 
 /**
  * Server-rendered beta-reader pages, in the Paper aesthetic of the help
