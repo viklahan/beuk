@@ -101087,7 +101087,9 @@
         });
         return changed;
       }
-      function betaSecOpen() { const sec = $("betaSec"); return !!(sec && sec.isConnected && sec.getClientRects().length > 0); }
+      /* Open = the export screen holding the section is open (its .modal-back.open), not "has a layout box": the 2.0
+         studio keeps the section in a group that is closed when the screen opens, and a closed group has no box. */
+      function betaSecOpen() { const sec = $("betaSec"); return !!(sec && sec.isConnected && sec.closest(".modal-back.open")); }
       function betaLookPoll() {
         if (betaLookTimer) { clearTimeout(betaLookTimer); betaLookTimer = 0; }
         if (!betaLookBuilding(beta.shares)) { betaLookSince = 0; return; }

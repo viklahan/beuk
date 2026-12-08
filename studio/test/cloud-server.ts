@@ -62,7 +62,11 @@ export async function startShelf(overrides: Partial<Config> = {}, billing?: Bill
   const mail = new CapturedMail();
   const clock = { now: new Date() };
   const config = testConfig(overrides);
-  const app = buildApp({ db, config, now: () => clock.now, mailer: mail, billing });
+  // BEUK:booklook — off, as tests/helpers.ts has it for the server suite: a share's look is a real background build in a
+  // worker thread (src/book/look/worker.ts), which under vitest cannot resolve its .js imports of .ts sources (CI logged
+  // share.look_failed … Cannot find module …/src/book/epub/sandbox.js) and would outlive this server and its database.
+  // The studio's look tests set a share's look in the database (test/share-look-ui.test.tsx).
+  const app = buildApp({ db, config, now: () => clock.now, mailer: mail, billing, shareLook: false });
   const server: Server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
