@@ -570,6 +570,10 @@ export const CLOUD_ROOTS = ['apiFetch', 'apiFetchReal', 'shelfPics', 'picPackFor
   // Copy/Close each reader's link, Close the open link; the readers' tokens kept on this device (beuk.betaReaderTokens.v1)
   'BETA_READER_TOKENS_KEY', 'BETA_READERS_MAX', 'betaReaderTokens', 'betaRememberReaderToken', 'betaNamed', 'betaRenderReaders', 'betaLoadReaders',
   'betaAddReader', 'betaCloseReader', 'betaCloseOpen', 'betaStampDate',
+  // the share's look (BEUK:share-look): the line under each active share (old, building, ready, or plain and why) and
+  // the light poll while one builds — lifted already through betaRenderSection and betaLoadShares; roots so 1.0's
+  // self-check beta.look-line.says-each-look runs verbatim on this module (studio/test/cloud-7b-selfchecks.test.ts)
+  'betaLookLine', 'betaLookShown', 'betaLookBuilding', 'betaLookMerge',
   // locked backups and the authorship record (task 3, BEUK:authorship): the save popover's Authorship record — the open
   // book's stamps and, from the beta list and readers above, the named readers of the linked shelf book's reading copies
   'authorshipRecordOpen', 'authorshipRecordClose',
