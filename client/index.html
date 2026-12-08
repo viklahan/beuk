@@ -463,6 +463,8 @@
       select.txt-input { appearance: none; }
       .meta-grid { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
       .meta-grid .wide { grid-column: 1 / -1; }
+      /* BEUK:imprintfit — the title and copyright pages' fields: two even columns, the author and publisher on full lines (V 2026-12-08: a long name must be readable) */
+      .meta-grid.even { grid-template-columns: 1fr 1fr; align-items: end; }
       .cover-row { display: flex; gap: 14px; align-items: flex-start; }
       .cover-thumb { width: 84px; aspect-ratio: 2 / 3; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel-3); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto; }
       .cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -2916,7 +2918,7 @@
         #panes[data-mobile="center"] #pane-center { display: flex; }
         #panes[data-mobile="preview"] #pane-preview { display: flex; }
         .preset-grid, .ctl-grid { grid-template-columns: 1fr; }
-        .meta-grid { grid-template-columns: 1fr; }
+        .meta-grid, .meta-grid.even { grid-template-columns: 1fr; }
         .modal .form-grid { grid-template-columns: 1fr; }
         #topbar .book-author { display: none; }
         .tb-btn .tb-label { display: none; }
@@ -37122,18 +37124,18 @@
           const rm = $("genCoverRemove");
           if (rm) rm.addEventListener("click", () => $("btnCoverRemove").click());
         } else if (s.type === "titlepage") {
-          host.innerHTML = '<div class="gen-panel"><div class="meta-grid">' +
+          host.innerHTML = '<div class="gen-panel"><div class="meta-grid even">' +
             genFieldHtml("genTpTitle", t("set.bookTitle"), m.title, true) +
             genFieldHtml("genTpSubtitle", t("set.subtitle"), m.subtitle, true) +
-            genFieldHtml("genTpAuthor", t("set.author"), m.author) +
-            genFieldHtml("genTpPublisher", t("set.publisher"), m.publisher) +
+            genFieldHtml("genTpAuthor", t("set.author"), m.author, true) +
+            genFieldHtml("genTpPublisher", t("set.publisher"), m.publisher, true) +
             "</div></div>";
           bindGenMeta("genTpTitle", "title"); bindGenMeta("genTpSubtitle", "subtitle");
           bindGenMeta("genTpAuthor", "author"); bindGenMeta("genTpPublisher", "publisher");
         } else if (s.type === "copyright") {
-          host.innerHTML = '<div class="gen-panel"><div class="meta-grid">' +
-            genFieldHtml("genCpAuthor", t("set.author"), m.author) +
-            genFieldHtml("genCpPublisher", t("set.publisher"), m.publisher) +
+          host.innerHTML = '<div class="gen-panel"><div class="meta-grid even">' +
+            genFieldHtml("genCpAuthor", t("set.author"), m.author, true) +
+            genFieldHtml("genCpPublisher", t("set.publisher"), m.publisher, true) +
             genFieldHtml("genCpIsbn", t("set.isbn"), m.isbn) +
             genFieldHtml("genCpYear", t("set.year"), m.year) +
             (rightsModeOf(m) === "pd" || rightsModeOf(m) === "cc" /* BEUK:rights — a chosen licence is set in Project Settings, not typed here */
@@ -78435,6 +78437,38 @@
             }
           } }
         ,
+        { id: "generated.imprint-fields-fit", feature: "generated", name: "Title and copyright pages: the author's name and the publisher each have a full line (a long name is readable, V 2026-12-08), and ISBN and Year stand side by side at the same height and width",
+          run() {
+            const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
+            const keepActive = state.activeId;
+            const keepStreak = { streak: streakState.streak, lastDay: streakState.lastDay };
+            const keepDirty = cloudDirty, keepEdited = cloud.sessionEdited, keepBefore = cloud.editedBeforeSignIn;
+            try {
+              applyBookDoc(buildEmptyBook());
+              state.meta.title = "Fit Fixture"; state.meta.author = "Anahita Ramaswamy-Kulkarni";
+              const tp = mkSection("front", "titlepage", TYPE_TITLES.titlepage || "Title Page", {});
+              const cp = mkSection("front", "copyright", TYPE_TITLES.copyright || "Copyright", {});
+              state.sections = [tp, cp, mkSection("body", "chapter", "One", {})];
+              const box = (id) => { const el = $(id); return el ? el.getBoundingClientRect() : null; };
+              const near = (a, b) => Math.abs(a - b) <= 2;
+              state.activeId = tp.id; syncEditor();
+              const tt = box("genTpTitle"), ta = box("genTpAuthor"), tpub = box("genTpPublisher");
+              state.activeId = cp.id; syncEditor();
+              const ca = box("genCpAuthor"), cpub = box("genCpPublisher"), ci = box("genCpIsbn"), cy = box("genCpYear");
+              const measured = !!(tt && ta && tpub && ca && cpub && ci && cy) && tt.width > 0;
+              const tpOk = measured && near(ta.width, tt.width) && near(tpub.width, tt.width) && ta.top < tpub.top;
+              const cpOk = measured && near(ca.width, cpub.width) && ca.top < cpub.top && near(ci.top, cy.top) && near(ci.width, cy.width) && ci.width > ca.width / 3;
+              return scVerdict(tpOk && cpOk, !measured ? "the fields could not be measured (the editor pane is not on screen)" :
+                "title page: title " + Math.round(tt.width) + "px, author " + Math.round(ta.width) + "px, publisher " + Math.round(tpub.width) + "px, author above publisher " + (ta.top < tpub.top) +
+                "; copyright: author " + Math.round(ca.width) + "px, publisher " + Math.round(cpub.width) + "px, ISBN " + Math.round(ci.width) + "px at " + Math.round(ci.top) + ", year " + Math.round(cy.width) + "px at " + Math.round(cy.top));
+            } finally {
+              applyBookDoc(keepDoc);
+              state.activeId = keepActive; syncEditor();
+              streakState.streak = keepStreak.streak; streakState.lastDay = keepStreak.lastDay;
+              saveStreak(); renderStreak();
+              cloudDirty = keepDirty; cloud.sessionEdited = keepEdited; cloud.editedBeforeSignIn = keepBefore;
+            }
+          } },
         { id: "goals.targets", feature: "goals", name: "Writing goals: setting each goal renders its progress line with correct math — deadline pace is ceil(remaining / days left) — a met target and a past deadline state themselves truthfully, and clearing a goal removes its line everywhere",
           run() {
             const keepDoc = JSON.parse(JSON.stringify(serializeBook()));
