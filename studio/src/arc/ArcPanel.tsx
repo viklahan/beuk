@@ -622,6 +622,8 @@ function StartForm(p: { hasPast: boolean; manuscriptId: string; lang: string; on
       if (m && m.configured === false) return p.onMailOff({ configured: false, reason: m.reason ?? null });
       // the book is itself an imported ARC copy (src/arc/campaigns.ts isArcCopy): told by its code, in the panel's words
       if (res && b && b.error === 'book-is-arc-copy') return setError(t('arcp.arcCopyRefused'));
+      // the title, subtitle or author holds "||words||" the EPUB would carry as typed (src/arc/campaigns.ts redactedBookLines)
+      if (res && b && b.error === 'book-title-redacted') return setError(t('arcp.titleRedactedRefused'));
       setError(res === null ? t('arcp.offline') : String(res.__error));
       return;
     }

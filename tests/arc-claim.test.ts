@@ -862,8 +862,17 @@ test('a hostile name, email, title or author is escaped on every page', async ()
   clean(closed.text);
 });
 
+/* Since 2026-12-08 a campaign does not start while the book's title, subtitle or author holds a "||words||" (the
+   EPUB would carry them: src/arc/campaigns.ts redactedBookLines). A campaign started before that keeps its frozen
+   copy's title and author as typed, so the pages and emails still bar them: such a campaign is made here by starting
+   one for a plain book and then writing the redacted title and author into its frozen copy, as it was stored. */
+async function startedBeforeTheRefusal(shareId: string, meta: { title: string; author: string }) {
+  await db.query('update shares set title = $2, snapshot = snapshot || $3::jsonb where id = $1', [shareId, meta.title, JSON.stringify(meta)]);
+}
+
 test('a redaction in the book title or author reaches readers as bars on every claim page and email, never its words; the author is told the title as typed', async () => {
-  const { w, campaign, signup } = await campaignOn(arcOn.base, { approvalMode: 'approval' }, { title: 'The ||Secret|| Book', author: '||Jane Roe||' });
+  const { w, campaign, signup } = await campaignOn(arcOn.base, { approvalMode: 'approval' });
+  await startedBeforeTheRefusal(campaign.shareId, { title: 'The ||Secret|| Book', author: '||Jane Roe||' });
   const since = arcMail.sent.length;
   const barred = (where: string, text: string) => {
     for (const word of ['Secret', 'Jane', 'Roe', '||Secret||', '||Jane']) assert.equal(text.includes(word), false, `${where}: "${word}" leaked`);

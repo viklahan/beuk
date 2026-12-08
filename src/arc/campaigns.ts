@@ -1,13 +1,14 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { tokenHash } from '../auth.js';
 import { buildEpub } from '../book/epub/build.js';
+import { readBook } from '../book/read.js';
 import type { EpubQueue } from '../book/epub/queue.js';
 import { isIsoDate, type Config } from '../config.js';
 import type { Db } from '../db.js';
 import { isUuid } from '../ids.js';
 import type { Mailer } from '../mailer.js';
 import { hydrateDoc } from '../pictures.js';
-import { redactPlain, renderSnapshot } from '../shares/render.js';
+import { hasRedaction, redactPlain, renderSnapshot } from '../shares/render.js';
 import { arcApprovedEmail, arcDeclinedEmail, type ArcMailContext } from './emails.js';
 import { arcMailStatus, arcMailToken, arcSignupToken, sendArcMail, suppressionOf, type ArcSendOutcome } from './mail.js';
 import { ARC_PUBLIC_ID_RE, isArcCopyEpub, stampLineOf } from './stamp.js';
@@ -30,6 +31,8 @@ import { arcLang, arcT } from './strings.js';
  *   2. 404 unless the manuscript is this writer's; 409 { error: 'book-is-arc-copy' }
  *      when the book is itself an imported advance review copy (isArcCopy, and
  *      after step 4 the built EPUB by the stamp's own rule, isArcCopyEpub);
+ *      422 { error: 'book-title-redacted' } when the title, subtitle or author
+ *      holds a "||words||" the EPUB would carry as typed (redactedBookLines);
  *   3. this book's campaigns past closes_at are ended (ended_at = closes_at),
  *      then 409 when one is still running;
  *   4. the doc is read once: the reading copy (renderSnapshot over the
@@ -402,6 +405,23 @@ export function isArcCopy(doc: unknown): boolean {
   });
 }
 
+/* Owner's decision 2026-12-08 (option C). A "||words||" in the book's title, subtitle or author is barred on every
+   page and email a reader sees (src/shares/render.ts), but the EPUB is the engine's: it writes those three as typed
+   (the title page, dc:title and dc:creator, the contents' docTitle, and the file's name from the title). So no
+   campaign starts while one of them holds a redaction, and the writer is told why and what to do, by its code (the
+   ARC panel says it in the writer's language). The fields are read as the build reads them (readBook: an older doc
+   with its title at the top level counts), and the regex is render.ts's, the studio's REDACT_RE. */
+const TITLE_REDACTED =
+  "Your book's title, subtitle or author has hidden words (||…||). ARC readers would see them in the EPUB, so remove the || marks there to start the campaign.";
+const titleRedactedRefusal = (): ArcError => new ArcError(TITLE_REDACTED, 422, { error: 'book-title-redacted', message: TITLE_REDACTED });
+export type BookLine = 'title' | 'subtitle' | 'author';
+/** Which of the book's title, subtitle and author hold a redaction, as the EPUB build will read them. */
+export function redactedBookLines(doc: unknown): BookLine[] {
+  if (!isRec(doc)) return [];
+  const meta = readBook(doc).book.meta as unknown as Rec;
+  return (['title', 'subtitle', 'author'] as const).filter((k) => hasRedaction(meta[k]));
+}
+
 export async function createCampaign(
   deps: ArcDeps,
   userId: string,
@@ -420,6 +440,8 @@ export async function createCampaign(
   const manuscript = m.rows[0];
   if (!manuscript) throw new ArcError('manuscript not found', 404);
   if (isArcCopy(manuscript.doc)) throw arcCopyRefusal();
+  // before anything is built or ended: a title the EPUB would carry as typed is refused (TITLE_REDACTED)
+  if (redactedBookLines(manuscript.doc).length) throw titleRedactedRefusal();
 
   // A campaign past its closing time has ended; it no longer holds the book.
   await db.query(
