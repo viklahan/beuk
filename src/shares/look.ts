@@ -195,10 +195,18 @@ const MIN_PART = 12;
  * blocks are the innermost p, h1–h6, blockquote, li, figure and scene
  * break; the plain copy's are its elements carrying data-p. In order, each
  * look block takes the first plain block within the next LOOKAHEAD that:
- * is a scene break as it is; reads the same; holds it (the engine split a
+ * reads the same; is a scene break as it is; holds it (the engine split a
  * paragraph: the next look block may pin there too); or is held by it (the
  * engine merged paragraphs: pinned to the first, and every one held after
  * it is passed). No match, no pin. Any data-p the look carried is removed.
+ *
+ * Only reading the same may pass over a plain block that has text and that
+ * no pin claimed: a scene break, a split or a merge pins only when every
+ * plain block before it (from the pointer) is empty or claimed already. A
+ * heading (h1–h6) pins only by reading the same. So a block whose own
+ * counterpart is missing or reads differently (a chapter title quoted in a
+ * later paragraph, a line of links set as text) pins nowhere, rather than
+ * on a later paragraph that merely shares its words.
  */
 export function alignAnchors(lookHtml: string, plainHtml: string): { html: string; matched: number; total: number } {
   const plainTree = tree(plainHtml);
@@ -212,6 +220,9 @@ export function alignAnchors(lookHtml: string, plainHtml: string): { html: strin
     if (isBlock(n) && !hasBlockInside(n)) blocks.push(n);
   });
   const pins = new Map<number, string>();
+  /** Plain blocks (by position) a pin claimed: pinned, or merged into a pinned look block. */
+  const claimed = new Set<number>();
+  const passable = (i: number) => !plain[i].text || claimed.has(i);
   let total = 0;
   let j = 0;
   for (const b of blocks) {
@@ -219,31 +230,39 @@ export function alignAnchors(lookHtml: string, plainHtml: string): { html: strin
     const text = norm(b);
     if (!brk && !text) continue;
     total++;
-    for (let k = j; k < Math.min(j + LOOKAHEAD, plain.length); k++) {
+    const heading = /^h[1-6]$/.test(b.tag);
+    // clear: every plain block from j to k-1 is empty or claimed (nothing with text is passed over)
+    let clear = true;
+    for (let k = j; k < Math.min(j + LOOKAHEAD, plain.length); k++, clear = clear && passable(k - 1)) {
       const pl = plain[k];
+      if (!brk && !pl.brk && pl.text && text === pl.text) {
+        pins.set(b.open, pl.p);
+        claimed.add(k);
+        j = k + 1;
+        break;
+      }
+      if (!clear || heading) continue;
       if (brk || pl.brk) {
         if (brk && pl.brk) {
           pins.set(b.open, pl.p);
+          claimed.add(k);
           j = k + 1;
           break;
         }
         continue;
       }
       if (!pl.text) continue;
-      if (text === pl.text) {
-        pins.set(b.open, pl.p);
-        j = k + 1;
-        break;
-      }
       if (text.length >= MIN_PART && pl.text.includes(text)) {
         pins.set(b.open, pl.p);
+        claimed.add(k);
         j = k;
         break;
       }
       if (pl.text.length >= MIN_PART && text.includes(pl.text)) {
         pins.set(b.open, pl.p);
+        claimed.add(k);
         let m = k + 1;
-        while (m < plain.length && !plain[m].brk && plain[m].text.length >= MIN_PART && text.includes(plain[m].text)) m++;
+        while (m < plain.length && !plain[m].brk && plain[m].text.length >= MIN_PART && text.includes(plain[m].text)) claimed.add(m++);
         j = m;
         break;
       }

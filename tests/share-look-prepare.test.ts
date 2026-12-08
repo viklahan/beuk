@@ -129,6 +129,56 @@ test('no pin lands on the wrong paragraph', async (t) => {
   }
 });
 
+test('no pin skips a paragraph the plain copy shows, unless the texts are equal', async (t) => {
+  // In order, each pin that is not an exact match may pass over no plain
+  // block with text that nothing claimed: a block passed over must be empty,
+  // pinned already, or held by the look block pinned just before (a merge).
+  // Besides the six books: the sample with chapter one's second paragraph
+  // quoting the chapter's title and subtitle (a heading and a subtitle the
+  // plain copy numbers nowhere, whose words a later paragraph holds).
+  const quoting = async (): Promise<Built> => {
+    const doc = structuredClone(docOf(SAMPLE));
+    const sec = (doc.sections as Array<{ id: string; content: string }>).find((x) => x.id === 'sample-sec-9')!;
+    const before = sec.content;
+    sec.content = sec.content.replace('She had not meant to come back.', 'She had not meant to come back: In which Mara returns to The Ferry Crossing.');
+    assert.notEqual(sec.content, before, 'the fixture edit applied');
+    return buildOf(doc);
+  };
+  for (const [rel, get] of [...BOOKS.map((r) => [r, () => bookOf(r)] as const), ['the sample, quoting its chapter title', quoting] as const]) {
+    const b = await get();
+    const { look } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));
+    let checked = 0;
+    for (const sec of look.sections) {
+      const plainSec = b.plain.sections.find((s) => s.id === sec.id);
+      if (!plainSec) continue;
+      const plain = all(parse(plainSec.html)).filter((e) => attr(e, 'data-p') !== null).map((e) => ({ p: attr(e, 'data-p')!, text: norm(e) }));
+      const claimed = new Set<number>();
+      let last = -1;
+      let lastText = '';
+      for (const e of all(parse(sec.html)).filter((x) => attr(x, 'data-p') !== null)) {
+        const q = plain.findIndex((x) => x.p === attr(e, 'data-p'));
+        assert.ok(q >= last, `${rel} ${sec.id}: pins run in the plain copy's order (data-p="${attr(e, 'data-p')}")`);
+        const text = norm(e);
+        const equal = !isBreak(e) && text.length > 0 && text === plain[q].text;
+        if (!equal) {
+          for (let i = last + 1; i < q; i++) {
+            const pl = plain[i];
+            const ok = !pl.text || claimed.has(i) || (pl.text.length >= 12 && lastText.includes(pl.text));
+            assert.ok(ok, `${rel} ${sec.id}: data-p="${plain[q].p}" skips data-p="${pl.p}"
+  look:    ${text}
+  skipped: ${pl.text}`);
+          }
+        }
+        claimed.add(q);
+        last = q;
+        lastText = text;
+        checked++;
+      }
+    }
+    t.diagnostic(`${rel}: ${checked} pins checked`);
+  }
+});
+
 test('a drop-cap opening still pins', async () => {
   const { look } = await prepared(SAMPLE);
   const first = look.sections.find((s) => s.id === 'sample-sec-9');
@@ -181,6 +231,24 @@ test('split and merged blocks', () => {
   // scene breaks pin to scene breaks; a data-p already in the look never survives
   r = alignAnchors('<p data-p="9">Before the break, a line.</p><div class="scene-break"><svg></svg></div>', '<p data-p="0">Before the break, a line.</p><div class="scene-break" data-p="1">❦</div>');
   assert.equal(r.html, '<p data-p="0">Before the break, a line.</p><div class="scene-break" data-p="1"><svg></svg></div>');
+  // Probe A: a chapter title that a later paragraph quotes is no part of it (a heading pins by equality only)
+  r = alignAnchors(
+    '<h1 class="chapter-title">The Lighthouse Keeper</h1><p>The first paragraph of the chapter.</p><p>In the village they called him The Lighthouse Keeper, then.</p>',
+    '<p data-p="0">The first paragraph of the chapter.</p><p data-p="1">In the village they called him The Lighthouse Keeper, then.</p>',
+  );
+  assert.equal(r.html, '<h1 class="chapter-title">The Lighthouse Keeper</h1><p data-p="0">The first paragraph of the chapter.</p><p data-p="1">In the village they called him The Lighthouse Keeper, then.</p>');
+  // Probe B: a look block whose own counterpart reads differently passes over it to no later block
+  r = alignAnchors(
+    '<p>Also by the author: The Salt Road, and others.</p>',
+    '<p data-p="0">Also by the author: [The Salt Road](https://x), and others.</p><p data-p="1">Another paragraph entirely.</p><p data-p="2">The Salt Road</p>',
+  );
+  assert.equal(r.html, '<p>Also by the author: The Salt Road, and others.</p>');
+  // a heading equal to a plain heading pins, and an equal paragraph may still skip ahead
+  r = alignAnchors('<h3>A heading inside</h3><p>Exactly this paragraph.</p>', '<h3 data-p="0">A heading inside</h3><p data-p="1">Something the look lacks, long enough.</p><p data-p="2">Exactly this paragraph.</p>');
+  assert.equal(r.html, '<h3 data-p="0">A heading inside</h3><p data-p="2">Exactly this paragraph.</p>');
+  // a split continues on its own block: the block it continues is claimed, not skipped
+  r = alignAnchors('<p>The first half of a long one,</p><p>and the second half of it.</p><p>Then the next paragraph.</p>', '<p data-p="0">The first half of a long one, and the second half of it.</p><p data-p="1">Then the next paragraph. Said in full.</p>');
+  assert.equal(r.html, '<p data-p="0">The first half of a long one,</p><p data-p="0">and the second half of it.</p><p data-p="1">Then the next paragraph.</p>');
   // a short look block is no part of a plain block (under 12 characters)
   r = alignAnchors('<p>Notes</p>', '<p data-p="0">Notes on the long text that follows.</p>');
   assert.equal(r.html, '<p>Notes</p>');
