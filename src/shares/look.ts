@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { LOOK_SCOPE, type RawLook } from '../book/look/closure.js';
+import { LOOK_SCOPE, type RawLook, type RawLookFont } from '../book/look/closure.js';
 import { checkLookCss, redactionRules } from './lookCss.js';
 import { REDACT_RE, redactBlocks, type Snapshot, type SnapshotImage } from './render.js';
 import { decodeEntities, sanitizeHtml } from './sanitize.js';
@@ -35,8 +35,13 @@ export type StoredLook = {
   v: 1;
   css: string;
   sections: LookSection[];
-  /** Uploaded fonts the look names and does not carry (v1). */
+  /** Uploaded fonts the look wears and does not serve (each one a font check refused, or over the cap). */
   fontsLeftOut: string[];
+  /** BEUK:booklook-fonts — the uploaded fonts the share serves, checked (withLookFonts). A look stored
+   *  before fonts were served has none: read as an empty list. */
+  fonts?: LookFont[];
+  /** Their bytes (base64) by LookFont.sha; counted in LOOK_MAX_BYTES. Never sent with the page. */
+  fontFiles?: Record<string, string>;
   anchored: { matched: number; total: number };
   /** The book's direction (the engine's own bookDirAttr), for the page to set on the look's container. */
   dir: 'ltr' | 'rtl';
@@ -49,12 +54,18 @@ export const LOOK_MAX_BYTES = 4 * 1024 * 1024;
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
+const isRawFont = (f: unknown): f is RawLookFont => {
+  if (!f || typeof f !== 'object') return false;
+  const o = f as Record<string, unknown>;
+  return isStr(o.id) && isStr(o.family) && isStr(o.ext) && isStr(o.weight);
+};
+
 /** The worker's answer, checked before anything reads it. */
 function wellFormed(raw: unknown): raw is RawLook {
   if (!raw || typeof raw !== 'object') return false;
   const r = raw as Record<string, unknown>;
   if (!isStr(r.css) || (r.dir !== 'ltr' && r.dir !== 'rtl')) return false;
-  if (!Array.isArray(r.uploadedFonts) || !r.uploadedFonts.every(isStr)) return false;
+  if (!Array.isArray(r.uploadedFonts) || !r.uploadedFonts.every(isRawFont)) return false;
   if (!Array.isArray(r.sections)) return false;
   return r.sections.every((s: unknown) => {
     if (!s || typeof s !== 'object') return false;
@@ -369,7 +380,10 @@ export function prepareLook(
     v: 1,
     css: css.css,
     sections,
-    fontsLeftOut: raw.uploadedFonts.map((f) => f.slice(0, 200)),
+    // none served yet: the job adds the ones that pass (withLookFonts)
+    fontsLeftOut: raw.uploadedFonts.map((f) => f.family.slice(0, 200)),
+    fonts: [],
+    fontFiles: {},
     anchored: { matched, total },
     dir: raw.dir,
     builtAt: builtAt.toISOString(),
@@ -386,4 +400,122 @@ export function droppedStyles(raw: RawLook, docImages: Map<string, SnapshotImage
   const byData = new Map([...docImages].map(([id, im]) => [`data:${im.mediaType};base64,${im.data}`, id]));
   for (const s of raw.sections) rewriteTags(s.html, byData, rw);
   return rw.dropped;
+}
+
+/* ---------- BEUK:booklook-fonts — the book's uploaded fonts (V's call, 2026-12-08: "Serve them") ----------
+
+   Each share serves its own book's uploaded fonts from its own link
+   (/read/<token>/font/<sha>.<ext>), behind the same checks as the page.
+   The engine names the fonts the book wears (id, family, ext, weight);
+   the job takes their bytes from the doc the look was built from, by id,
+   and keeps a font only when every check passes: a known extension, the
+   bytes that extension's files start with, a family that cannot write
+   CSS, a plain weight. The @font-face rules are the server's, written at
+   serve time from these checked fields (lookFontFaceCss), never from the
+   writer's stylesheet. */
+
+export const LOOK_FONT_EXTS = ['ttf', 'otf', 'woff', 'woff2'] as const;
+export type LookFontExt = (typeof LOOK_FONT_EXTS)[number];
+export type LookFont = { sha: string; family: string; ext: LookFontExt; weight: string };
+
+/** What the font route sends each one as. */
+export const LOOK_FONT_TYPES: Record<LookFontExt, string> = { ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' };
+const FONT_FORMATS: Record<LookFontExt, string> = { ttf: 'truetype', otf: 'opentype', woff: 'woff', woff2: 'woff2' };
+/** The first four bytes of each kind of file: TrueType (00 01 00 00, or Apple's "true"), CFF OpenType, WOFF, WOFF2. */
+const FONT_MAGIC: Record<LookFontExt, string[]> = { ttf: ['00010000', '74727565'], otf: ['4f54544f'], woff: ['774f4646'], woff2: ['774f4632'] };
+/** A family that can sit in a quoted CSS string as it is: no quote, backslash, semicolon, brace or parenthesis. */
+export const LOOK_FONT_FAMILY_RE = /^[A-Za-z0-9 _.-]{1,64}$/;
+const SHA16_RE = /^[0-9a-f]{16}$/;
+const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+
+const isLookFontExt = (ext: unknown): ext is LookFontExt => typeof ext === 'string' && (LOOK_FONT_EXTS as readonly string[]).includes(ext);
+
+/** normal, bold, or 100–900 in hundreds; anything else is normal. */
+export function lookFontWeight(w: unknown): string {
+  const v = typeof w === 'number' ? String(w) : typeof w === 'string' ? w.trim() : '';
+  return v === 'normal' || v === 'bold' || /^[1-9]00$/.test(v) ? v : 'normal';
+}
+
+/** The book's uploaded font bytes (base64) by font id, from its `fonts` list (the hydrated doc). */
+export function docFontData(doc: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  const fonts = doc && typeof doc === 'object' ? (doc as Record<string, unknown>).fonts : undefined;
+  if (!Array.isArray(fonts)) return out;
+  for (const f of fonts) {
+    if (!f || typeof f !== 'object') continue;
+    const o = f as Record<string, unknown>;
+    if (typeof o.id === 'string' && typeof o.data === 'string' && !out.has(o.id)) out.set(o.id, o.data);
+  }
+  return out;
+}
+
+/** One font, checked; null when any check fails. */
+function checkedFont(f: RawLookFont, data: string | undefined): { font: LookFont; b64: string } | null {
+  if (!isLookFontExt(f.ext)) return null;
+  const family = f.family.trim();
+  if (!LOOK_FONT_FAMILY_RE.test(family)) return null;
+  const clean = (data ?? '').replace(/\s+/g, '');
+  if (!clean || !B64_RE.test(clean)) return null;
+  const bytes = Buffer.from(clean, 'base64');
+  if (bytes.length < 4 || !FONT_MAGIC[f.ext].includes(bytes.subarray(0, 4).toString('hex'))) return null;
+  const sha = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  return { font: { sha, family, ext: f.ext, weight: lookFontWeight(f.weight) }, b64: bytes.toString('base64') };
+}
+
+/**
+ * The look with the uploaded fonts it may serve: each font the engine
+ * named whose bytes (from `docFonts`, by id) pass every check is kept,
+ * in the engine's order, while the stored look stays within `maxBytes`
+ * (a font that would take it over is left out; the look is kept).
+ * `fontsLeftOut` names every font not kept.
+ */
+export function withLookFonts(
+  look: StoredLook,
+  used: readonly RawLookFont[],
+  docFonts: Map<string, string>,
+  /** Only tests pass a smaller limit. */
+  maxBytes: number = LOOK_MAX_BYTES,
+): StoredLook {
+  const out: StoredLook = { ...look, fonts: [], fontFiles: {}, fontsLeftOut: [] };
+  for (const f of used) {
+    const c = checkedFont(f, docFonts.get(f.id));
+    if (c) {
+      const next: StoredLook = {
+        ...out,
+        fonts: [...out.fonts!, c.font],
+        fontFiles: c.font.sha in out.fontFiles! ? out.fontFiles : { ...out.fontFiles, [c.font.sha]: c.b64 },
+      };
+      // measured with every font named as left out: the largest the list can be, so the final look is never over
+      if (Buffer.byteLength(JSON.stringify({ ...next, fontsLeftOut: used.map((u) => u.family.slice(0, 200)) }), 'utf8') <= maxBytes) {
+        out.fonts = next.fonts;
+        out.fontFiles = next.fontFiles;
+        continue;
+      }
+    }
+    out.fontsLeftOut.push(f.family.slice(0, 200));
+  }
+  return out;
+}
+
+/** A stored font entry the serve side will write a rule for: every field as withLookFonts keeps it. */
+export function isServedFont(f: unknown): f is LookFont {
+  if (!f || typeof f !== 'object') return false;
+  const o = f as Record<string, unknown>;
+  return typeof o.sha === 'string' && SHA16_RE.test(o.sha)
+    && isLookFontExt(o.ext)
+    && typeof o.family === 'string' && LOOK_FONT_FAMILY_RE.test(o.family)
+    && typeof o.weight === 'string' && lookFontWeight(o.weight) === o.weight;
+}
+
+/** The @font-face rules book.css leads with, for the share's link `token`
+ *  (its open link's or a named link's: the token the stylesheet was asked
+ *  under). Written from the checked fields only; an entry that fails a
+ *  check gets no rule. */
+export function lookFontFaceCss(token: string, fonts: unknown): string {
+  if (!Array.isArray(fonts)) return '';
+  const t = encodeURIComponent(token);
+  return fonts
+    .filter(isServedFont)
+    .map((f) => `@font-face{font-family:"${f.family}";src:url("/read/${t}/font/${f.sha}.${f.ext}") format("${FONT_FORMATS[f.ext]}");font-weight:${f.weight};font-style:normal;}`)
+    .join('\n');
 }

@@ -7,7 +7,7 @@ import type { EpubQueue } from '../book/epub/queue.js';
 import { epubState } from '../book/epub/state.js';
 import { LookBuildError, studioLook, type LookSandbox } from '../book/look/closure.js';
 import { readBook } from '../book/read.js';
-import { prepareLook, type LookWhy } from './look.js';
+import { docFontData, prepareLook, withLookFonts, type LookWhy } from './look.js';
 import { collectImages, type Snapshot } from './render.js';
 
 /* BEUK:booklook-job — after a beta-reader share is made or republished,
@@ -102,7 +102,11 @@ export async function startLookBuild(deps: LookJobDeps, share: LookShare): Promi
       const raw = await sb.build(state, { lang, timeoutMs: limits.timeoutMs, heapMb: limits.heapMb });
       /* The engine's identity: the first 12 hex of the sha256 of the studio code the look was lifted from. */
       const engine = createHash('sha256').update(sb.source?.code ?? '').digest('hex').slice(0, 12);
-      return prepareLook(raw, s.rows[0].snapshot, collectImages(full as Record<string, unknown>), new Date(startedAt!), engine);
+      const out = prepareLook(raw, s.rows[0].snapshot, collectImages(full as Record<string, unknown>), new Date(startedAt!), engine);
+      if ('why' in out) return out;
+      /* BEUK:booklook-fonts — the uploaded fonts' bytes from this same doc (the one read, size-checked and
+         hydrated above, that the look was built from), by the ids the engine named; each one checked. */
+      return { ...out, look: withLookFonts(out.look, raw.uploadedFonts, docFontData(full)) };
     };
     const every = deps.retryEveryMs ?? LOOK_RETRY_EVERY_MS;
     const attempts = Math.floor((deps.retryWindowMs ?? LOOK_RETRY_WINDOW_MS) / Math.max(1, every));

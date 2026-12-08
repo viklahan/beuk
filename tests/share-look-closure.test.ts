@@ -84,9 +84,10 @@ test("the book's stylesheet passes the check", async () => {
   assert.deepEqual(refused, []);
 });
 
-test('an uploaded font is named, never embedded', async () => {
+test('an uploaded font is described, never embedded', async () => {
   const raw = await lookOf('epub-parity/books/uploaded-font.json');
-  assert.deepEqual(raw.uploadedFonts, ['Writer Hand']);
+  // id, family, ext and weight only: the bytes stay out of the worker's answer (the job takes them from the doc it read)
+  assert.deepEqual(raw.uploadedFonts, [{ id: 'f-upload-1', family: 'Writer Hand', ext: 'ttf', weight: 'normal' }]);
   assert.ok(!/data:font/i.test(raw.css), 'no data:font in the stylesheet');
   assert.ok(!/@font-face/i.test(raw.css), 'no @font-face in the stylesheet');
   const plain = await lookOf('books/real/reads-you.json');

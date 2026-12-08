@@ -16,7 +16,7 @@ import {
 } from '../shares/reader.js';
 import { pickLang } from '../i18n/server.js';
 import { lookStatusOf, startLookBuild, type LookJobDeps } from '../shares/lookJob.js';
-import type { StoredLook } from '../shares/look.js';
+import { LOOK_FONT_TYPES, isServedFont, lookFontFaceCss, type StoredLook } from '../shares/look.js';
 
 /**
  * Beta-reader share links.
@@ -47,6 +47,7 @@ import type { StoredLook } from '../shares/look.js';
  *   GET  /read/:token[?c=n]        the read-only reader page, chapter n
  *   GET  /read/:token/img/:id      a picture from the frozen copy
  *   GET  /read/:token/book.css     the book's own stylesheet, when the share wears its look
+ *   GET  /read/:token/font/:file   one of the book's uploaded fonts (<sha>.<ext>), when the look serves it
  *   GET  /read/:token/comments     the share's comments (no owner data, no IP hash)
  *   POST /read/:token/comments     leave a comment (rate-limited, capped, honeypot)
  * Revoked or expired → a calm 410 page (JSON 410 on the comment API).
@@ -854,10 +855,11 @@ export function shareReaderRoutes(
     t.recipient ? recipientStatus(t.share, t.recipient, at) : openLinkStatus(t.share, at);
 
   /** BEUK:booklook — the share's look, only when it is ready and of a shape
-   *  this page reads; anything else is null and the page is plain. */
+   *  this page reads; anything else is null and the page is plain. The font
+   *  bytes stay in the row (only the font route reads them). */
   const readyLook = async (shareId: string): Promise<StoredLook | null> => {
     const r = await db.query<{ look: StoredLook | null }>(
-      `select look from shares where id = $1 and look_status = 'ready'`,
+      `select look - 'fontFiles' as look from shares where id = $1 and look_status = 'ready'`,
       [shareId],
     );
     const look = r.rows[0]?.look;
@@ -949,7 +951,10 @@ export function shareReaderRoutes(
   /* BEUK:booklook — the book's own stylesheet (the stored look's, already
      checked by checkLookCss at build time), same origin so the page's
      style-src 'self' covers it. 404 with no ready look; 410 for a closed
-     link, as the page. */
+     link, as the page. BEUK:booklook-fonts — it leads with the @font-face
+     rules for the uploaded fonts the look serves, written here from their
+     checked fields (never from the writer's stylesheet), each pointing at
+     the font route under the token this sheet was asked under. */
   router.get('/:token/book.css', async (req, res, next) => {
     try {
       const t = await resolveToken(req.params.token);
@@ -964,7 +969,40 @@ export function shareReaderRoutes(
         // The token is in the URL: the fonts this sheet loads never carry it as a referrer.
         'Referrer-Policy': 'no-referrer',
       });
-      return res.send(look.css);
+      const faces = lookFontFaceCss(req.params.token, look.fonts);
+      return res.send(faces ? `${faces}\n${look.css}` : look.css);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  /* BEUK:booklook-fonts — one uploaded font of the share's look, by the
+     first 16 hex of its sha256 and its stored extension (the URL's must be
+     the same), with the token's checks and 404/410 order as book.css's.
+     Only bytes the look build checked and stored are sent, typed by the
+     stored extension; font-src 'self' covers them. */
+  router.get('/:token/font/:file', async (req, res, next) => {
+    try {
+      const t = await resolveToken(req.params.token);
+      if (!t) return res.status(404).end();
+      if (statusOf(t, now()) !== 'active') return res.status(410).end();
+      const m = /^([0-9a-f]{16})\.(ttf|otf|woff|woff2)$/.exec(req.params.file);
+      if (!m) return res.status(404).end();
+      const r = await db.query<{ fonts: unknown; data: string | null }>(
+        `select look -> 'fonts' as fonts, look -> 'fontFiles' ->> $2 as data
+         from shares where id = $1 and look_status = 'ready' and look ->> 'v' = '1'`,
+        [t.share.id, m[1]],
+      );
+      const row = r.rows[0];
+      const font = Array.isArray(row?.fonts) ? (row.fonts as unknown[]).filter(isServedFont).find((f) => f.sha === m[1]) : undefined;
+      if (!font || font.ext !== m[2] || typeof row?.data !== 'string' || !row.data) return res.status(404).end();
+      res.set({
+        'Content-Type': LOOK_FONT_TYPES[font.ext],
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-cache',
+        'Referrer-Policy': 'no-referrer',
+      });
+      return res.send(Buffer.from(row.data, 'base64'));
     } catch (err) {
       return next(err);
     }

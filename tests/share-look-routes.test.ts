@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import type { Db } from '../src/db.js';
 import { studioLook, type LookSandbox } from '../src/book/look/closure.js';
 import { STUDIO_FONT_CSS } from '../src/book/studio/fonts.js';
@@ -87,8 +90,8 @@ after(async () => {
   await server.close();
 });
 
-async function newManuscript(): Promise<string> {
-  const r = await alice.post('/api/manuscripts', { doc });
+async function newManuscript(d: Record<string, unknown> = doc): Promise<string> {
+  const r = await alice.post('/api/manuscripts', { doc: d });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   return (r.body.manuscript as { id: string }).id;
 }
@@ -119,8 +122,8 @@ async function newShare(manuscriptId: string) {
   return r.body as { share: ListedShare; token: string };
 }
 
-async function readyShare() {
-  const created = await newShare(await newManuscript());
+async function readyShare(d: Record<string, unknown> = doc) {
+  const created = await newShare(await newManuscript(d));
   const s = await settled(created.share.id);
   assert.equal(s.look.status, 'ready', `why: ${s.look.why}`);
   const row = await base.query<{ look: StoredLook }>('select look from shares where id = $1', [created.share.id]);
@@ -422,4 +425,141 @@ test("a named link's watermark stays over the book's look", () => {
   assert.match(page({ look, recipient }), /<div class="rd-stamp" aria-hidden="true"><\/div>/);
   assert.doesNotMatch(page({ recipient }), lift, 'a plain named page is as it was');
   assert.doesNotMatch(page({ look }), lift, 'no stamp, no rule');
+});
+
+
+/* ---------- BEUK:booklook-fonts — the book's uploaded fonts, served from the share's own link (V, 2026-12-08) ---------- */
+
+const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
+/** The uploaded-font book: one upload, "Writer Hand" (a real TrueType), the body font. */
+const fontBook = (): Record<string, unknown> =>
+  structuredClone((JSON.parse(readFileSync(path.join(FIX, 'epub-parity/books/uploaded-font.json'), 'utf8')) as { book: Record<string, unknown> }).book);
+type LookFontEntry = { sha: string; family: string; ext: string; weight: string };
+type FontLook = StoredLook & { fonts?: LookFontEntry[]; fontFiles?: Record<string, string> };
+const faceRule = (token: string, f: LookFontEntry) =>
+  `@font-face{font-family:"${f.family}";src:url("/read/${token}/font/${f.sha}.${f.ext}") format("${({ ttf: 'truetype', otf: 'opentype', woff: 'woff', woff2: 'woff2' } as Record<string, string>)[f.ext]}");font-weight:${f.weight};font-style:normal;}`;
+
+let fontShare: Promise<{ share: ListedShare; token: string; look: FontLook; data: string }> | null = null;
+/** One ready share of the uploaded-font book (its look is built once, by the real studio). */
+const fontReady = () =>
+  (fontShare ??= (async () => {
+    const d = fontBook();
+    const data = String((d.fonts as Array<{ data: string }>)[0].data);
+    const r = await readyShare(d);
+    return { ...r, look: r.look as FontLook, data };
+  })());
+
+test("the uploaded-font book: book.css leads with its @font-face, and the font route serves the exact bytes", async () => {
+  const { token, look, data } = await fontReady();
+  const sha = createHash('sha256').update(Buffer.from(data, 'base64')).digest('hex').slice(0, 16);
+  assert.deepEqual(look.fonts, [{ sha, family: 'Writer Hand', ext: 'ttf', weight: 'normal' }]);
+  assert.deepEqual(look.fontsLeftOut, []);
+  const css = await fetch(`${server.base}/read/${token}/book.css`);
+  assert.equal(css.status, 200);
+  const text = await css.text();
+  const rule = faceRule(token, look.fonts![0]);
+  assert.equal(rule, `@font-face{font-family:"Writer Hand";src:url("/read/${token}/font/${sha}.ttf") format("truetype");font-weight:normal;font-style:normal;}`);
+  assert.equal(text, `${rule}\n${look.css}`, 'the @font-face first, then the stored stylesheet unchanged');
+  const res = await fetch(`${server.base}/read/${token}/font/${sha}.ttf`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'font/ttf');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('cache-control'), 'private, no-cache');
+  assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+  assert.ok(Buffer.from(await res.arrayBuffer()).equals(Buffer.from(data, 'base64')), 'the exact bytes');
+  // the page itself carries no font bytes and no @font-face (the CSP and the page are as before)
+  const page = await getPage(`/read/${token}`);
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('content-security-policy'), readerHeaders(nonceOf(page.headers.get('content-security-policy') ?? ''))['Content-Security-Policy']);
+  assert.doesNotMatch(page.html, /@font-face|\/font\//);
+});
+
+test('the font route: a wrong sha or extension, a bad name, an unknown token: 404', async () => {
+  const { token, look } = await fontReady();
+  const f = look.fonts![0];
+  const st = async (p: string) => (await fetch(`${server.base}${p}`)).status;
+  assert.equal(await st(`/read/${token}/font/${f.sha}.otf`), 404, 'the URL ext must be the stored one');
+  assert.equal(await st(`/read/${token}/font/${f.sha}.woff2`), 404);
+  assert.equal(await st(`/read/${token}/font/${'0'.repeat(16)}.ttf`), 404);
+  assert.equal(await st(`/read/${token}/font/${f.sha.toUpperCase()}.ttf`), 404);
+  assert.equal(await st(`/read/${token}/font/${f.sha}`), 404);
+  assert.equal(await st(`/read/${token}/font/${f.sha}.ttf.css`), 404);
+  assert.equal(await st(`/read/${token}/font/fontFiles.ttf`), 404);
+  assert.equal(await st(`/read/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/font/${f.sha}.ttf`), 404);
+});
+
+test('a named link gets the fonts under its own token, and a closed one 410', async () => {
+  const { share, look } = await readyShare(fontBook()).then((r) => ({ ...r, look: r.look as FontLook }));
+  const add = await alice.post(`/api/shares/${share.id}/readers`, { name: 'Rhea' });
+  assert.equal(add.status, 201, JSON.stringify(add.body));
+  const named = add.body.token as string;
+  const f = look.fonts![0];
+  const css = await (await fetch(`${server.base}/read/${named}/book.css`)).text();
+  assert.ok(css.startsWith(faceRule(named, f) + '\n'), 'the rule points under the named token');
+  const res = await fetch(`${server.base}/read/${named}/font/${f.sha}.ttf`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'font/ttf');
+  const rid = (add.body.recipient as { id: string }).id;
+  assert.equal((await alice.post(`/api/shares/${share.id}/readers/${rid}/revoke`, {})).status, 200);
+  assert.equal((await fetch(`${server.base}/read/${named}/font/${f.sha}.ttf`)).status, 410);
+});
+
+test('a revoked share: 410 on the font route', async () => {
+  const { share, token, look } = await readyShare(fontBook()).then((r) => ({ ...r, look: r.look as FontLook }));
+  const f = look.fonts![0];
+  assert.equal((await fetch(`${server.base}/read/${token}/font/${f.sha}.ttf`)).status, 200);
+  assert.equal((await alice.post(`/api/shares/${share.id}/revoke`, {})).status, 200);
+  assert.equal((await fetch(`${server.base}/read/${token}/font/${f.sha}.ttf`)).status, 410);
+});
+
+test('a font whose bytes are not a font is never served', async () => {
+  const d = fontBook();
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 7)]);
+  (d.fonts as Array<{ data: string }>)[0].data = png.toString('base64');
+  const { token, look } = await readyShare(d).then((r) => ({ ...r, look: r.look as FontLook }));
+  assert.deepEqual(look.fonts, []);
+  assert.deepEqual(look.fontsLeftOut, ['Writer Hand']);
+  const css = await (await fetch(`${server.base}/read/${token}/book.css`)).text();
+  assert.equal(css, look.css, 'no @font-face');
+  const sha = createHash('sha256').update(png).digest('hex').slice(0, 16);
+  for (const ext of ['ttf', 'otf', 'woff', 'woff2', 'png']) assert.equal((await fetch(`${server.base}/read/${token}/font/${sha}.${ext}`)).status, 404, ext);
+});
+
+test('a plain share, and a look from before fonts: the font route 404, book.css as before', async () => {
+  // a plain (old) share
+  const u = await base.query<{ id: string }>('select id from users where email = $1', ['look-routes@example.com']);
+  const { snapshot, images } = renderSnapshot(doc, 'T');
+  const token = randomBytes(24).toString('base64url');
+  await base.query(
+    `insert into shares (owner_id, token_hash, title, snapshot, images) values ($1, $2, 'T', $3, $4)`,
+    [u.rows[0].id, createHash('sha256').update(token).digest('hex'), JSON.stringify(snapshot), JSON.stringify(images)],
+  );
+  assert.equal((await fetch(`${server.base}/read/${token}/font/${'a'.repeat(16)}.ttf`)).status, 404);
+  // a ready look stored before fonts were served: no fonts, no fontFiles
+  const r = await readyShare(fontBook());
+  const sha = (r.look as FontLook).fonts![0].sha;
+  await base.query(`update shares set look = (look - 'fonts' - 'fontFiles') || '{"fontsLeftOut":["Writer Hand"]}'::jsonb where id = $1`, [r.share.id]);
+  const old = (await base.query<{ look: FontLook }>('select look from shares where id = $1', [r.share.id])).rows[0].look;
+  assert.equal(old.fonts, undefined);
+  const css = await fetch(`${server.base}/read/${r.token}/book.css`);
+  assert.equal(css.status, 200);
+  assert.equal(await css.text(), old.css, 'book.css is the stored stylesheet, as before');
+  assert.equal((await fetch(`${server.base}/read/${r.token}/font/${sha}.ttf`)).status, 404);
+  assert.equal((await getPage(`/read/${r.token}`)).status, 200);
+});
+
+test('a stored font entry that fails the checks is never written into book.css', async () => {
+  // the job never stores one; the serve side checks the fields again before it writes a rule
+  const r = await readyShare(fontBook());
+  const good = (r.look as FontLook).fonts![0];
+  const bad: LookFontEntry[] = [
+    { ...good, family: 'X";}body{color:red}' },
+    { ...good, family: 'url(evil)' },
+    { ...good, sha: '../../etc/passwd' },
+    { ...good, ext: 'css' },
+    { ...good, weight: '400;}body{color:red' },
+  ];
+  await base.query(`update shares set look = jsonb_set(look, '{fonts}', $2::jsonb) where id = $1`, [r.share.id, JSON.stringify([...bad, good])]);
+  const css = await (await fetch(`${server.base}/read/${r.token}/book.css`)).text();
+  assert.equal(css, `${faceRule(r.token, good)}\n${r.look.css}`, 'only the good entry is written');
 });

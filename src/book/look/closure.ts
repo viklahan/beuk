@@ -25,8 +25,10 @@ export { type ClosureSource } from '../studio/closure.js';
    (ARRIVE, the lines of applyBookDoc the export code reads).
 
    Pictures come back as data: URIs (sectionHtml(s, true, true)); mapping
-   them is the caller's job. Uploaded fonts are named, never embedded: the
-   stylesheet is buildBookCss alone, which declares no @font-face. The
+   them is the caller's job. Uploaded fonts are described (id, family,
+   ext, weight), never embedded: the stylesheet is buildBookCss alone,
+   which declares no @font-face, and the bytes stay out of the worker's
+   answer (the share's job takes them from the doc it read, by id). The
    book's direction is not in the section markup (the standalone page puts
    it on <html>), so it comes back as `dir`, from the studio's own
    bookDirAttr. */
@@ -51,7 +53,7 @@ export function reachableDeclarations(studioHtml: string, roots: readonly string
  *  studio realm's object graph crosses the boundary. */
 const API = `\n;globalThis.__beukLook = { setUiLang: ${SET_UI_LANG}, arrive: ${ARRIVE}, build: (withStandalone) => {
   const sections = state.sections.filter(inBook).map((s) => ({ id: String(s.id), type: String(s.type), kind: String(s.kind), title: String(s.title == null ? "" : s.title), html: sectionHtml(s, true, true) }));
-  const out = { sections: sections, css: buildBookCss(${JSON.stringify(LOOK_SCOPE)}), uploadedFonts: usedUploadedFonts().map((f) => String(f.family)), dir: bookDirAttr(state.meta && state.meta.language) ? "rtl" : "ltr" };
+  const out = { sections: sections, css: buildBookCss(${JSON.stringify(LOOK_SCOPE)}), uploadedFonts: usedUploadedFonts().map((f) => ({ id: String(f.id), family: String(f.family), ext: String(f.ext), weight: f.weight == null ? "normal" : String(f.weight) })), dir: bookDirAttr(state.meta && state.meta.language) ? "rtl" : "ltr" };
   if (withStandalone) out.standalone = buildStandaloneHtml();
   return JSON.stringify(out);
 } };\n`;
@@ -60,10 +62,13 @@ export function extractLookSource(studioHtml: string, names: readonly string[] =
   return extractStudioSource(studioHtml, names, { listRef: 'src/book/look/closure.ts reachableDeclarations', api: API, stringTables: true });
 }
 
+/** One uploaded font as the engine names it: its id in the book's `fonts`, never its bytes. */
+export type RawLookFont = { id: string; family: string; ext: string; weight: string };
 export type RawLook = {
   sections: Array<{ id: string; type: string; kind: string; title: string; html: string }>;
   css: string;
-  uploadedFonts: string[];
+  /** The uploaded fonts the book wears (the studio's usedUploadedFonts), without their bytes. */
+  uploadedFonts: RawLookFont[];
   /** The book's direction, as the standalone page sets it on <html> (the studio's bookDirAttr of meta.language). */
   dir: 'ltr' | 'rtl';
   standalone?: string;
