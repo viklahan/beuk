@@ -890,6 +890,32 @@ test('blog: an article\'s text is hyphenated everywhere and justified above 700 
   assert.match(renderBlogPost(testConfig(), blog, blog.posts[0]), /^<!doctype html>\n<html lang="en">/);
 });
 
+test('blog: a featured quote is a quote in the pull quote\'s look, as many as an article likes (V, 2026-12-07)', async () => {
+  // V, 2026-12-07: "Can we also add pull quote formatting? I know we pull the quote once, but we just need the
+  // format". The pull quote stays the article's one, checked against its page; a featured quote is a quote
+  // (<blockquote>, its <cite> under it) set between the same gold lines, centred, in the same Literata italic.
+  const real = loadBlogContent('en');
+  const p = real.posts[0];
+  const check = (body: string) => {
+    const post: BlogPost = { ...p, body, pictures: [] };
+    return checkBlogContent({ posts: [post], bySlug: new Map([[post.slug, post]]), stamp: '' });
+  };
+  const sources = '\n<section class="sources">\n<h2>Sources</h2>\n<ol>\n<li id="s1">A source.</li>\n</ol>\n</section>';
+  const featured = '<blockquote class="featured">“Words worth a second look.”<cite>Someone, <i>A Book</i></cite></blockquote>';
+  assert.deepEqual(check(`<p>Words.<sup><a href="#s1">1</a></sup></p>\n${featured}\n${featured}${sources}`), [], 'the blog serves it, twice in one article too');
+  assert.match(check(`<p>Words.<sup><a href="#s1">1</a></sup></p>\n${featured.replace('featured', 'shout')}${sources}`).join(' | '), /<blockquote class="shout"> is not something/);
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'), 'utf8');
+  // the pull quote's own lines, centring, size and colour; unhyphenated; and above the wide-screen justification,
+  // which .post-body blockquote would otherwise give it
+  assert.match(css, /\n\.post-body blockquote\.featured\{margin:28px 0;padding:18px 0;border:0;border-top:2px solid var\(--amber\);border-bottom:2px solid var\(--amber\);text-align:center;font-size:clamp\(20px,2\.6vw,24px\);line-height:1\.4;color:var\(--accent2\);-webkit-hyphens:manual;hyphens:manual\}\n/);
+  assert.match(css, /\n\.post-body blockquote\.featured p\{margin:0 0 8px\}\n/);
+  // the pull quote's words are a <p>, whose 8px margin sets the cite off; a one-line quote's words are bare
+  assert.match(css, /\n\.post-body blockquote\.featured cite\{margin-top:8px\}\n/);
+  assert.match(css, /\n\.post-body aside\.pull\{margin:28px 0;padding:18px 0;border-top:2px solid var\(--amber\);border-bottom:2px solid var\(--amber\);text-align:center\}\n/, 'the pull quote it matches, unchanged');
+  assert.match(css, /\n\.post-body aside\.pull p\{font-size:clamp\(20px,2\.6vw,24px\);font-style:italic;line-height:1\.4;margin:0 0 8px;color:var\(--accent2\)\}\n/);
+  assert.match(css, /\n\.post-body blockquote\{[^}]*font-style:italic;/, 'italic, as every quote is');
+});
 
 test('blog: no note marks in the text; the sources behind one line at the end (V, 2026-12-06)', () => {
   // V, 2026-12-06: "almost every line in article had references - that's not a blog, that's a credits page".
