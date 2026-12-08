@@ -101037,7 +101037,7 @@
               return '<div class="arc-row beta-row" data-share-id="' + esc(s.id) + '"><div class="a-main"><div class="a-name">' + esc(s.title) +
                 '<span class="beta-st ' + esc(s.status) + '">' + esc(t(st)) + '</span></div><div class="a-meta">' + esc(meta.join(" · ")) + "</div>" +
                 (s.status === "active" && !token && !openClosed ? '<div class="a-meta">' + esc(t("beta.linkElsewhere")) + "</div>" : "") +
-                (s.look ? '<div class="a-meta" data-beta-look="' + esc(s.look.status) + '">' + esc(betaLookLine(s.look)) + "</div>" : "") + /* BEUK:share-look */
+                (betaLookShown(s) ? '<div class="a-meta" data-beta-look="' + esc(s.look.status) + '">' + esc(betaLookLine(s.look)) + "</div>" : "") + /* BEUK:share-look */
                 '</div><div class="beta-btns">' + btns + "</div>" + (s.status === "active" ? betaRenderReaders(s) : "") + "</div>"; /* BEUK:named-links */
             }).join("");
           }
@@ -101059,7 +101059,8 @@
         betaLookPoll();
       }
       /* BEUK:share-look — what a share's reader page looks like, said under the share. The server builds the look in the
-         background, so while any share is still building the list reloads every 5 s, for 3 minutes at most. */
+         background, so while any active share is still building the looks are fetched every 5 s (the list's looks only: no
+         reload of readers, no loading flag, a redraw only when one changed), for 3 minutes at most. */
       const BETA_LOOK_POLL_MS = 5000, BETA_LOOK_POLL_MAX_MS = 180000;
       let betaLookTimer = 0, betaLookSince = 0;
       function betaLookLine(look) {
@@ -101071,12 +101072,37 @@
         const why = look && known.indexOf(look.why) !== -1 ? look.why : "failed";
         return t("beta.look.plain") + " " + t("beta.look.why." + why);
       }
+      /* Only an active share can be opened by a reader, so only it says its look and only it counts as building. */
+      function betaLookShown(s) { return !!(s && s.status === "active" && s.look); }
+      function betaLookBuilding(shares) { return shares.some((s) => betaLookShown(s) && s.look.status === "building"); }
+      /* Lays a fresh list's looks over the shown shares (nothing else of a share is touched); true when one changed. */
+      function betaLookMerge(current, fresh) {
+        let changed = false;
+        fresh.forEach((f) => {
+          const s = f && current.find((x) => x && x.id === f.id);
+          if (!s || !f.look) return;
+          const a = s.look, b = f.look;
+          if (!a || a.status !== b.status || (a.why || null) !== (b.why || null)) changed = true;
+          s.look = b;
+        });
+        return changed;
+      }
+      function betaSecOpen() { const sec = $("betaSec"); return !!(sec && sec.isConnected && sec.getClientRects().length > 0); }
       function betaLookPoll() {
         if (betaLookTimer) { clearTimeout(betaLookTimer); betaLookTimer = 0; }
-        if (!beta.shares.some((s) => s && s.look && s.look.status === "building")) { betaLookSince = 0; return; }
+        if (!betaLookBuilding(beta.shares)) { betaLookSince = 0; return; }
         if (!betaLookSince) betaLookSince = Date.now();
         if (Date.now() - betaLookSince >= BETA_LOOK_POLL_MAX_MS) return;
-        betaLookTimer = setTimeout(() => { betaLookTimer = 0; betaLoadShares(); }, BETA_LOOK_POLL_MS);
+        const book = cloud.linkedId;
+        betaLookTimer = setTimeout(async () => {
+          betaLookTimer = 0;
+          /* the section was closed or the book changed while the timer waited: stop (opening it again reloads the list) */
+          if (!betaSecOpen() || betaGate() !== "ready" || cloud.linkedId !== book) { betaLookSince = 0; return; }
+          const r = await apiFetch("/api/shares?manuscriptId=" + encodeURIComponent(book), {});
+          if (!betaSecOpen() || cloud.linkedId !== book) { betaLookSince = 0; return; }
+          if (r && Array.isArray(r.shares) && betaLookMerge(beta.shares, r.shares)) betaRenderSection();
+          betaLookPoll();
+        }, BETA_LOOK_POLL_MS);
       }
       SELF_CHECKS.push(
         { id: "beta.look-line.says-each-look", feature: "beta", name: "Beta readers list: betaLookLine says, per share, whether readers get the book's own look (old, building, ready) or why they get the plain layout (one line per reason; an unknown reason reads as the build failing)",
@@ -101091,6 +101117,18 @@
             });
             const fb = t("beta.look.plain") + " " + t("beta.look.why.failed");
             if (betaLookLine({ status: "plain", why: "nonsense" }) !== fb || betaLookLine({ status: "plain", why: null }) !== fb) bad.push("fallback");
+            /* the line and the poll belong to active shares only */
+            const sh = [{ id: "a", status: "revoked", look: { status: "building", why: null } }, { id: "b", status: "expired", look: { status: "building", why: null } }, { id: "c", status: "active", look: { status: "ready", why: null } }];
+            if (betaLookShown(sh[0]) || betaLookShown(sh[1]) || !betaLookShown(sh[2])) bad.push("line shown for a share readers cannot open");
+            if (betaLookBuilding(sh)) bad.push("a revoked/expired share counted as building");
+            sh[2].look = { status: "building", why: null };
+            if (!betaLookBuilding(sh)) bad.push("an active building share not counted");
+            /* the light poll redraws only on a change, and touches nothing but the look */
+            const cur = [{ id: "c", status: "active", title: "T", look: { status: "building", why: null } }];
+            if (betaLookMerge(cur, [{ id: "c", status: "revoked", title: "X", look: { status: "building", why: null } }])) bad.push("same look read as a change");
+            if (cur[0].status !== "active" || cur[0].title !== "T") bad.push("the merge touched more than the look");
+            if (!betaLookMerge(cur, [{ id: "c", look: { status: "plain", why: "timeout" } }]) || cur[0].look.why !== "timeout") bad.push("a changed look not taken");
+            if (betaLookMerge(cur, [{ id: "zzz", look: { status: "ready", why: null } }])) bad.push("an unknown share read as a change");
             return scVerdict(bad.length === 0, bad.length ? "wrong: " + bad.join(", ") : "3 statuses and 8 reasons read from their strings; an unknown reason falls back to “" + fb + "”");
           } }
       );
