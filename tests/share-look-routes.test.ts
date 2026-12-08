@@ -44,9 +44,15 @@ const studio = (): LookSandbox => {
 /* A save between the route's snapshot and the job's start: when armed, the
    manuscript's updated_at moves just before the job stamps 'building'. */
 let bumpBeforeStart = false;
+/* When armed, the job's 'building' stamp fails: the build never starts (plain() is then a guarded no-op). */
+let failBuildingStamp = false;
 let base: Db;
 const spy = (inner: Db): Db => ({
   query: (async (text: string, params?: unknown[]) => {
+    if (failBuildingStamp && /update shares set look_status = 'building'/.test(text)) {
+      failBuildingStamp = false;
+      throw new Error('the building stamp failed (test)');
+    }
     if (bumpBeforeStart && /update shares set look_status = 'building'/.test(text)) {
       bumpBeforeStart = false;
       await inner.query(
@@ -285,12 +291,43 @@ test("an ARC started right after sharing is never refused for the look", async (
   }
 });
 
-test('republish builds the look again', async () => {
-  const { share } = await readyShare();
-  await base.query('update shares set look = null, look_status = null where id = $1', [share.id]);
+test('republish drops the old look at once and builds the new one', async () => {
+  const { share, token } = await readyShare();
+  let release!: () => void;
+  gate = new Promise<void>((r) => { release = r; });
+  try {
+    const r = await alice.post(`/api/shares/${share.id}/republish`, {});
+    assert.equal(r.status, 200);
+    const during = ['building', 'old'];
+    assert.ok(during.includes((r.body.share as ListedShare).look.status), JSON.stringify(r.body.share));
+    // before the new build settles: readers get the new plain copy, never the old look
+    const page = await getPage(`/read/${token}`);
+    assert.equal(page.status, 200);
+    assert.doesNotMatch(page.html, /rd-booklook/);
+    assert.equal((await getPage(`/read/${token}/book.css`)).status, 404);
+    assert.ok(during.includes((await listed(share.id)).look.status));
+    release();
+    assert.equal((await settled(share.id)).look.status, 'ready');
+    assert.match((await getPage(`/read/${token}`)).html, /rd-booklook/);
+  } finally {
+    gate = null;
+    release();
+  }
+});
+
+test('a republish whose build never starts leaves no old look behind', async () => {
+  const { share, token } = await readyShare();
+  failBuildingStamp = true;
   const r = await alice.post(`/api/shares/${share.id}/republish`, {});
   assert.equal(r.status, 200);
-  assert.equal((await settled(share.id)).look.status, 'ready');
+  await new Promise((res) => setTimeout(res, 200));
+  assert.equal(failBuildingStamp, false, 'the stamp was tried and failed');
+  const page = await getPage(`/read/${token}`);
+  assert.doesNotMatch(page.html, /rd-booklook/, 'the old look is not served over the new snapshot');
+  assert.equal((await getPage(`/read/${token}/book.css`)).status, 404);
+  assert.deepEqual((await listed(share.id)).look, { status: 'old', why: null });
+  const row = await base.query<{ look: unknown }>('select look from shares where id = $1', [share.id]);
+  assert.equal(row.rows[0].look, null);
 });
 
 test('a save between the snapshot and the build is plain: changed', async () => {
@@ -339,4 +376,27 @@ test('a look page labels an untitled copyright page, and a right-to-left look se
   assert.match(html, /<main class="rd-lookpage" id="rdRoot" dir="rtl"/);
   // the comment box paints above the look (a fixed element in the book cannot cover the form)
   assert.match(html, /\.rd-box\{position:relative;z-index:2\}/);
+});
+
+test("a named link's watermark stays over the book's look", () => {
+  const snapshot = renderSnapshot(doc, 'T').snapshot;
+  const look: StoredLook = {
+    v: 1,
+    css: '.rd-booklook .insert{background:#fcfaf3}',
+    sections: snapshot.sections.map((s) => ({ id: s.id, label: s.label, html: s.html, comments: true })),
+    fontsLeftOut: [],
+    anchored: { matched: 0, total: 0 },
+    dir: 'ltr',
+    builtAt: '2026-12-07T00:00:00.000Z',
+    engine: 'e',
+  };
+  const recipient = { name: 'Rhea', createdAt: '2026-12-01T00:00:00.000Z' };
+  const page = (o: { look?: StoredLook; recipient?: typeof recipient }) =>
+    renderReaderPage({ nonce: 'n', token: 'tok', snapshot, chapter: 0, allowComments: true, readerNameRequired: true, lang: 'en', ...o });
+  const lift = /\.rd-stamp\{z-index:2\}/;
+  // the engine paints opaque blocks (.insert, .log-dark, backdrops): the stamp must not sit under them
+  assert.match(page({ look, recipient }), lift);
+  assert.match(page({ look, recipient }), /<div class="rd-stamp" aria-hidden="true"><\/div>/);
+  assert.doesNotMatch(page({ recipient }), lift, 'a plain named page is as it was');
+  assert.doesNotMatch(page({ look }), lift, 'no stamp, no rule');
 });

@@ -507,8 +507,13 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date(), loo
       if (!m.rows[0])
         return res.status(409).json({ error: 'the manuscript this copy came from is no longer on your shelf' });
       const { snapshot, images } = renderSnapshot(await hydrateDoc(db, req.user!.id, m.rows[0].doc), m.rows[0].title);
+      // BEUK:booklook — the old look goes in the same write as the new snapshot: its text and
+      // pins belong to the old copy (and its pictures were in the images replaced here), so
+      // readers get the new plain copy until the new look is ready, even if that build never
+      // starts. Clearing look_started_at also leaves any older build in flight nothing to write.
       const r = await db.query<ShareRow>(
-        `update shares s set snapshot = $3, images = $4, published_at = now()
+        `update shares s set snapshot = $3, images = $4, published_at = now(),
+           look = null, look_status = null, look_why = null, look_started_at = null
          where s.id = $1 and s.owner_id = $2 returning ${SHARE_COLS}`,
         [share.id, req.user!.id, JSON.stringify(snapshot), JSON.stringify(images)],
       );

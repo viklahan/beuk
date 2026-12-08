@@ -383,6 +383,16 @@ const LOOK_PAGE_CSS = `.rd-lookpage{max-width:40rem;margin:0 auto;padding:1.2rem
 @media (max-width:520px){.rd-lookpage{padding-left:1rem;padding-right:1rem}}
 `;
 
+/* BEUK:booklook — a named link's watermark on a look page. The engine's
+   stylesheet paints opaque blocks (.insert, .log-dark, a backdrop's
+   picture), and the look sits on layer 1, so the stamp (layer 0 on the plain
+   page, under .rd-page's transparent text) would vanish under them. Here it
+   is lifted over the book: layer 2, before the header, pager, comment box
+   and footer in the page, so those (layer 2, later) still paint over it. It
+   keeps pointer-events:none and its own faint ink (namedCss). */
+const LOOK_STAMP_CSS = `.rd-stamp{z-index:2}
+`;
+
 /** A shown section: the plain copy's (comments always on) or the look's. */
 type ShownSection = { id: string; label: string; html: string; comments: boolean };
 
@@ -472,7 +482,10 @@ ${look ? `<div class="rd-booklook">${html}</div>` : html}
     ui,
     body,
     script: true,
-    extraCss: (who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : '') + (look ? LOOK_PAGE_CSS : '') || undefined,
+    extraCss:
+      (who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : '') +
+        (look ? LOOK_PAGE_CSS : '') +
+        (look && who ? LOOK_STAMP_CSS : '') || undefined,
     // The look's stylesheets: Beuk's built-in fonts, and the book's own (same origin: style-src 'self').
     head: look
       ? `    <link rel="stylesheet" href="/assets/fonts/fonts.css" />\n    <link rel="stylesheet" href="${esc(base)}/book.css" />\n`
