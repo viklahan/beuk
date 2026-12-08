@@ -43830,7 +43830,7 @@
             docxDet = await detectDocxLanguage(buf);
             identity = await readDocxCoreIdentity(buf);
             scan = await irScanDocxXml(buf);
-            result = await mammoth.convertToHtml({ arrayBuffer: buf }, IR_MAMMOTH_OPTS);
+            result = await mammoth.convertToHtml({ arrayBuffer: buf }, irMammothOptsFor(await irDocxOutlineStyleMap(buf))); /* BEUK:docxoutline */
           } catch (e) { throw importRefusal(IMPORT_DOCX_BROKEN); } /* BEUK:importclean — never a zip library's words */
           /* BEUK:importtally — a locked file is counted once it is open: what was counted at the head of this function was the sealed package */
           if (lock === "agile") IR_TALLY_SRC = { name, src: await irTallySource("docx", buf) };
@@ -45265,6 +45265,7 @@
         const headOf = {};
         const st = parse(await part("word/styles.xml"));
         if (st) Array.prototype.forEach.call(st.getElementsByTagNameNS(W, "style"), (s) => { const m = /^heading\s*([1-9])$/i.exec(val(kid(s, "name"))); if (m) headOf[s.getAttributeNS(W, "styleId") || s.getAttribute("w:styleId")] = Number(m[1]); });
+        if (st) { const ol = irDocxStyleOutlines(st); Object.keys(ol).forEach((id) => { if (!headOf[id]) headOf[id] = ol[id].level; }); } /* BEUK:docxoutline — as the import reads them */
         const quoteStyle = /^(?:quote|intensequote|blockquote|blocktext)$/i;
         const doc = parse(await part("word/document.xml"));
         if (!doc || doc.getElementsByTagName("parsererror").length) return null;
@@ -47691,6 +47692,54 @@
          sets it as a plain paragraph, so it is mapped to a blockquote,
          neighbours sharing one, and the attribution line stays with
          its quote. */
+      /* BEUK:docxoutline — a heading style known by its outline level, not its name. Word names its own "heading 1"
+         to "heading 9"; Pages and other tools export a style called just "Heading" (or "Chapter Title"…) and mark it
+         a heading the way Word does underneath, by the style's w:outlineLvl (0 = level 1; 9 = body text), inherited
+         through w:basedOn. The converter maps styles by name only, so such a book came in with no chapter at all and
+         its whole text went into one Preface (2026-12-08, a writer's manuscript). Reads styles.xml (a parsed DOM)
+         into { styleId: { name, level } } for every paragraph style whose resolved level is 1–9. */
+      function irDocxStyleOutlines(stylesDoc) {
+        const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", out = {};
+        if (!stylesDoc) return out;
+        const kid = (e, n) => { for (let c = e && e.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && c.localName === n && c.namespaceURI === W) return c; return null; };
+        const val = (e) => (e && (e.getAttributeNS(W, "val") || e.getAttribute("w:val"))) || "";
+        const by = {};
+        Array.prototype.forEach.call(stylesDoc.getElementsByTagNameNS(W, "style"), (st) => {
+          if ((st.getAttributeNS(W, "type") || st.getAttribute("w:type")) !== "paragraph") return;
+          const id = st.getAttributeNS(W, "styleId") || st.getAttribute("w:styleId");
+          if (!id) return;
+          const lv = kid(kid(st, "pPr"), "outlineLvl");
+          by[id] = { name: val(kid(st, "name")) || id, based: val(kid(st, "basedOn")), own: lv ? parseInt(val(lv), 10) : null };
+        });
+        Object.keys(by).forEach((id) => {
+          let s = by[id], lv = null;
+          for (let k = 0; s && k < 12; k++) { if (s.own != null && !isNaN(s.own)) { lv = s.own; break; } s = by[s.based]; }
+          if (lv != null && lv >= 0 && lv <= 8) out[id] = { name: by[id].name, level: lv + 1 };
+        });
+        return out;
+      }
+      /* The converter's extra rules for this one file: each outline-level style not already named "heading N" (the
+         converter's own map and Beuk's cover those) becomes its heading, 1–6 as h1–h6, 7–9 as BEUK:headdepths' h6
+         that says its level. Appended after Beuk's rules, so a style Beuk maps by name keeps Beuk's meaning (the
+         first matching rule wins). A name the style-map syntax cannot quote (a quote or backslash in it) is left out. */
+      async function irDocxOutlineStyleMap(buf) {
+        try {
+          if (!window.JSZip || !buf) return [];
+          const zip = await JSZip.loadAsync(buf.slice(0));
+          const f = zip.file("word/styles.xml");
+          if (!f) return [];
+          const d = new DOMParser().parseFromString(await f.async("string"), "application/xml");
+          if (d.getElementsByTagName("parsererror").length) return [];
+          const o = irDocxStyleOutlines(d);
+          return Object.keys(o).map((id) => o[id]).filter((x) => !/^heading\s*[1-9]$/i.test(x.name) && !/['\\\r\n]/.test(x.name))
+            .map((x) => "p[style-name='" + x.name + "'] => " + (x.level <= 6 ? "h" + x.level : "h6.ir-level-" + x.level) + ":fresh");
+        } catch (e) { return []; }
+      }
+      /* The import's Mammoth options for one file: IR_MAMMOTH_OPTS, with that file's outline-level rules (BEUK:docxoutline)
+         appended after Beuk's own, so Beuk's rules still win wherever both match. No extra rules: IR_MAMMOTH_OPTS itself. */
+      function irMammothOptsFor(extra) {
+        return extra && extra.length ? Object.assign({}, IR_MAMMOTH_OPTS, { styleMap: IR_MAMMOTH_OPTS.styleMap.concat(extra) }) : IR_MAMMOTH_OPTS;
+      }
       const IR_MAMMOTH_OPTS = { styleMap: ["u => u", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Quote Attribution'] => blockquote > p:fresh",
         /* Beuk's own Word export styles: known, read as paragraphs (no
            "unrecognised style" converter note for each). */
@@ -81339,7 +81388,9 @@
             const split = chs.length === 2;
             const src = (f) => (typeof f === "function" ? String(f) : "");
             /* BEUK:onereader — both paths now read Word through the Import button's own reader */
-            const opts = /convertToHtml\(\{ arrayBuffer: buf \}, IR_MAMMOTH_OPTS\)/.test(src(typeof readImportFile === "function" ? readImportFile : null)) &&
+            /* BEUK:docxoutline — the import reads Word with IR_MAMMOTH_OPTS plus only that file's outline-level rules, appended after Beuk's */
+            const opts = /convertToHtml\(\{ arrayBuffer: buf \}, irMammothOptsFor\(await irDocxOutlineStyleMap\(buf\)\)\)/.test(src(typeof readImportFile === "function" ? readImportFile : null)) &&
+              /IR_MAMMOTH_OPTS\.styleMap\.concat\(extra\)/.test(src(typeof irMammothOptsFor === "function" ? irMammothOptsFor : null)) && irMammothOptsFor([]) === IR_MAMMOTH_OPTS &&
               /manuscriptFileToBookDoc\(file\)/.test(src(typeof manuscriptFileToVolume === "function" ? manuscriptFileToVolume : null)) &&
               /readImportFile\(file\)/.test(src(typeof bulkPrepareEntries === "function" ? bulkPrepareEntries : null));
             return scVerdict(marks && split && opts,
