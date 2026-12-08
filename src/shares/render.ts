@@ -98,8 +98,9 @@ const REDACT_MARK = /(\d+)/g;
 /** REDACT_RE's source, so a test can hold it to the studio's own (client/index.html). */
 export const REDACT_SOURCE = REDACT_RE.source;
 
-/** The text holds at least one redaction, by REDACT_RE (an unclosed "||" is none). For the places a bar cannot go: the
- *  ARC EPUB's title, subtitle and author (src/arc/campaigns.ts redactedBookLines). */
+/** The text holds at least one redaction, by REDACT_RE (an unclosed "||" is none). For the places a bar cannot go:
+ *  the ARC EPUB's title, subtitle, author and description, and the claim page's stored blurb
+ *  (src/arc/campaigns.ts redactedBookFields). */
 export function hasRedaction(text: unknown): boolean {
   // search() ignores the g flag and lastIndex, so the shared regex keeps no state between calls
   return typeof text === 'string' && text.search(REDACT_RE) !== -1;

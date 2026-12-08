@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { pausedBody } from '../src/access.js';
-import { blurbOf, coverOf, campaignState, isArcCopy, parseCreateInput, redactedBookLines, ArcError, type CampaignRow } from '../src/arc/campaigns.js';
+import { blurbOf, coverOf, campaignState, isArcCopy, parseCreateInput, redactedBookFields, ArcError, type CampaignRow } from '../src/arc/campaigns.js';
 import type { Db } from '../src/db.js';
 import { stampEpub } from '../src/arc/stamp.js';
 import { readZip } from '../src/housekeeping/packages.js';
@@ -319,10 +319,12 @@ test("a campaign that starts can stamp its readers' copies; the stamp's line rea
    on every page and email (PR #209), but the engine writes those three as typed into the ARC EPUB (the title page,
    dc:title / dc:creator, the contents' docTitle, the file's name). So a campaign does not start while any of them
    holds a redaction (the studio's REDACT_RE, render.ts's one copy of it): 422 with its code, before anything is built,
-   and nothing is stored. An unclosed "||" or no redaction starts as before. */
+   and nothing is stored. An unclosed "||" or no redaction starts as before. The owner, the same day: the description
+   too (the EPUB's dc:description, and the blurb the claim page shows: blurbOf, the description, else the cover wrap's
+   back-cover blurb). */
 const TITLE_REDACTED = {
-  error: 'book-title-redacted',
-  message: "Your book's title, subtitle or author has hidden words (||…||). ARC readers would see them in the EPUB, so remove the || marks there to start the campaign.",
+  error: 'book-details-redacted',
+  message: "Your book's title, subtitle, author, description or back-cover blurb has hidden words (||…||). ARC readers would see them in the EPUB or on the sign-up page, so remove the || marks there to start the campaign.",
 };
 const withMeta = (extra: Record<string, unknown>) => ({ ...studioDoc, meta: { ...studioDoc.meta, ...extra } });
 test("a book whose title, subtitle or author holds hidden words is refused with words; nothing is built or stored", async () => {
@@ -360,12 +362,64 @@ test('an unclosed "||" or no redaction in the title, subtitle or author starts a
   const mid = await newManuscript(w.c, withMeta({ title: 'The ||Lantern Coast', subtitle: 'Either || or', author: 'A. Writer||' }));
   const { campaign } = await start(w.c, mid);
   assert.equal(campaign.title, 'The ||Lantern Coast');
-  assert.equal(redactedBookLines(withMeta({ title: 'The ||Lantern Coast', subtitle: 'Either || or', author: 'A. Writer||' })).length, 0);
-  assert.deepEqual(redactedBookLines(studioDoc), []);
-  assert.deepEqual(redactedBookLines(withMeta({ title: '|| spaced ||', subtitle: '||||', author: '||a\nb||' })), [], 'not a redaction by REDACT_RE');
-  assert.deepEqual(redactedBookLines(withMeta({ title: '||T||', subtitle: 'x ||S|| y', author: '||A||' })), ['title', 'subtitle', 'author']);
-  assert.deepEqual(redactedBookLines(withMeta({ author: '||A B||' })), ['author']);
-  assert.deepEqual(redactedBookLines(null), []);
+  assert.equal(redactedBookFields(withMeta({ title: 'The ||Lantern Coast', subtitle: 'Either || or', author: 'A. Writer||' })).length, 0);
+  assert.deepEqual(redactedBookFields(studioDoc), []);
+  assert.deepEqual(redactedBookFields(withMeta({ title: '|| spaced ||', subtitle: '||||', author: '||a\nb||' })), [], 'not a redaction by REDACT_RE');
+  assert.deepEqual(redactedBookFields(withMeta({ title: '||T||', subtitle: 'x ||S|| y', author: '||A||' })), ['title', 'subtitle', 'author']);
+  assert.deepEqual(redactedBookFields(withMeta({ author: '||A B||' })), ['author']);
+  assert.deepEqual(redactedBookFields(null), []);
+});
+
+test('a description or the back-cover blurb the claim page would show, holding hidden words, is refused the same way; nothing stored', async () => {
+  const w = await writer(arcOn.base);
+  const builds = await count('arc_builds');
+  const books: [string, unknown][] = [
+    ['the description', withMeta({ description: 'A tale of the ||lighthouse keeper||.' })],
+    ['the description, past the blurb\'s 2000-character cut (the EPUB carries it whole)', withMeta({ description: 'x'.repeat(2100) + ' ||late secret||' })],
+    ['the back-cover blurb, with no description (blurbOf shows it)', { ...withMeta({ description: '  ' }), coverRecipe: { wrap: { blurb: 'The ||keeper|| waits.' } } }],
+  ];
+  for (const [label, doc] of books) {
+    const mid = await newManuscript(w.c, doc);
+    const r = await w.c.post('/api/arc', input(mid));
+    assert.equal(r.status, 422, label + ' ' + JSON.stringify(r.body));
+    assert.deepEqual(r.body, TITLE_REDACTED, label);
+    assert.equal(await count('arc_campaigns where manuscript_id = $1', [mid]), 0, label);
+    assert.equal(await count('shares where manuscript_id = $1', [mid]), 0, label);
+  }
+  assert.equal(await count('arc_builds'), builds, 'no build stored');
+  assert.deepEqual(redactedBookFields(withMeta({ description: '||d||' })), ['description']);
+  assert.deepEqual(redactedBookFields({ ...studioDoc, coverRecipe: { wrap: { blurb: '||b||' } } }), ['blurb']);
+  assert.deepEqual(redactedBookFields({ ...withMeta({ title: '||t||', description: '||d||' }), coverRecipe: { wrap: { blurb: '||b||' } } }), ['title', 'description']);
+});
+
+test('an unclosed "||" in the description starts; a back-cover blurb the claim page never shows does not refuse', async () => {
+  const w = await writer(arcOn.base);
+  const open = await newManuscript(w.c, withMeta({ description: 'Either || or, and a ||loose end.' }));
+  const a = await start(w.c, open);
+  const storedA = (await db.query<{ blurb: string }>('select blurb from arc_builds where campaign_id = $1', [a.campaign.id])).rows[0]!;
+  assert.equal(storedA.blurb, 'Either || or, and a ||loose end.');
+  // with a description, the claim page shows the description and the EPUB has no back cover: the wrap blurb reaches no
+  // ARC reader (it is the print wrap's), so it does not stop the campaign
+  const shown = await newManuscript(w.c, { ...withMeta({ description: 'A tide story.' }), coverRecipe: { wrap: { blurb: 'Print only: the ||keeper||.' } } });
+  const b = await start(w.c, shown);
+  const storedB = (await db.query<{ blurb: string }>('select blurb from arc_builds where campaign_id = $1', [b.campaign.id])).rows[0]!;
+  assert.equal(storedB.blurb, 'A tide story.');
+  assert.deepEqual(redactedBookFields({ ...withMeta({ description: 'A tide story.' }), coverRecipe: { wrap: { blurb: '||b||' } } }), []);
+});
+
+// The claim page's blurb is the build's, stored at the start (arc_builds.blurb, src/arc/claims.ts loadSignup), never the
+// book's live description: a "||words||" the writer adds to the description after the start does not reach it.
+test("the claim page's blurb is the one stored at the start: a later edit to the description never reaches it", async () => {
+  const w = await writer(arcOn.base);
+  const mid = await newManuscript(w.c, withMeta({ description: 'A tide story.' }));
+  const { signupToken } = await start(w.c, mid);
+  const later = withMeta({ description: 'Now with the ||late secret||.' });
+  await db.query('update manuscripts set doc = $2 where id = $1', [mid, JSON.stringify(later)]);
+  const page = await fetch(`${arcOn.base}/arc/${signupToken}`);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.ok(html.includes('A tide story.'), 'the stored blurb is shown');
+  assert.equal(html.includes('late secret'), false, 'the later description is not read');
 });
 
 test("one regex: render.ts's REDACT_RE is the engine's, and the only build an ARC reader gets is made where the refusal is", () => {

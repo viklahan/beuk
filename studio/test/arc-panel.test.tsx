@@ -300,22 +300,23 @@ describe('the panel, beyond the plan (controller rulings)', () => {
   });
 
   // Owner's decision 2026-12-08 (option C): the engine writes the book's title, subtitle and author as typed into the
-  // ARC EPUB, so the server refuses to start while any of them holds "||words||" (422, code book-title-redacted); the
-  // panel says why and what to do, in its own words.
-  it('a start refused because the title, subtitle or author holds hidden words says why and what to do, by its code', async () => {
+  // ARC EPUB, so the server refuses to start while any of them holds "||words||" (422, code book-details-redacted); the
+  // panel says why and what to do, in its own words. The owner, the same day: the description (and the back-cover blurb
+  // the claim page shows when there is none) too.
+  it('a start refused because the title, subtitle, author, description or blurb holds hidden words says why and what to do, by its code', async () => {
     routes[GET] = { status: 200, body: { mail: MAIL_ON, campaign: null } };
-    routes['POST /api/arc'] = { status: 422, body: { error: 'book-title-redacted', message: 'SERVER ENGLISH' } };
+    routes['POST /api/arc'] = { status: 422, body: { error: 'book-details-redacted', message: 'SERVER ENGLISH' } };
     panel();
     await settle();
     fireEvent.change(input(E['arcp.launch']!), { target: { value: LAUNCH } });
     fireEvent.click(button('Start the ARC')!);
     await settle();
-    expect(E['arcp.titleRedactedRefused']).toBe(
-      "Your book's title, subtitle or author has hidden words (||…||). ARC readers would see them in the EPUB, so remove the || marks there to start the campaign.",
+    expect(E['arcp.detailsRedactedRefused']).toBe(
+      "Your book's title, subtitle, author, description or back-cover blurb has hidden words (||…||). ARC readers would see them in the EPUB or on the sign-up page, so remove the || marks there to start the campaign.",
     );
-    expect(text()).toContain(E['arcp.titleRedactedRefused']);
+    expect(text()).toContain(E['arcp.detailsRedactedRefused']);
     expect(text()).not.toContain('SERVER ENGLISH');
-    expect(text()).not.toContain('book-title-redacted');
+    expect(text()).not.toContain('book-details-redacted');
     expect(button('Start the ARC')).not.toBeNull();
   });
 
@@ -661,7 +662,7 @@ describe('its words in every language', () => {
 
   it('75 arcp.* keys in each of the 15 packs, with English\'s placeholders, none empty, none still English, none says "exchange"', () => {
     // 59 (Task 8) + 15 new − arcp.linkHidden (final fix wave) + arcp.arcCopyRefused (ARC copy import, 2026-11-28)
-    // + arcp.titleRedactedRefused (a title with hidden words, 2026-12-08)
+    // + arcp.detailsRedactedRefused (a title, author or description with hidden words, 2026-12-08)
     expect(KEYS.length).toBe(75);
     expect(KEYS).not.toContain('arcp.linkHidden');
     expect(meta.order.length).toBe(15);

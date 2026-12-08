@@ -863,7 +863,7 @@ test('a hostile name, email, title or author is escaped on every page', async ()
 });
 
 /* Since 2026-12-08 a campaign does not start while the book's title, subtitle or author holds a "||words||" (the
-   EPUB would carry them: src/arc/campaigns.ts redactedBookLines). A campaign started before that keeps its frozen
+   EPUB would carry them: src/arc/campaigns.ts redactedBookFields). A campaign started before that keeps its frozen
    copy's title and author as typed, so the pages and emails still bar them: such a campaign is made here by starting
    one for a plain book and then writing the redacted title and author into its frozen copy, as it was stored. */
 async function startedBeforeTheRefusal(shareId: string, meta: { title: string; author: string }) {
