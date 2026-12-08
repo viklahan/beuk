@@ -4,8 +4,9 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-08 — Import: a file's own contents list stays out of the Preface; a "For …" line stays in the Dedication
+## 2026-12-08 — Import: a file's own contents list stays out of the Preface; a "For …" line stays in the Dedication; the title and copyright pages' fields fit
 
+- **The title page's and copyright page's fields fit.** The author's name and the publisher each have a full line, and ISBN and Year stand side by side at the same height. Both pages had reused the chapter header's narrow "Chapter №" column, so a name read "Prasad Ma" and the ISBN box sat 14 px below Year. Self-check `generated.imprint-fields-fit` measures them.
 - **A typed contents list is no longer printed inside the section before it.** A manuscript made in Pages came in with
   its whole contents list as text of its Preface: the list's title was a plain paragraph, not a heading, and its first
   entry, "Preface", opened a section of its own, so every entry after it became that Preface's text. A paragraph set in
