@@ -302,6 +302,15 @@ ${src.slice(at)}`;
   const menu = PALETTE.find((e) => e.name === 'Featured quote')!;
   assert.equal(whyNot(menu, ed.state, 3), null, 'a second one is offered, unlike the pull quote');
   assert.equal(serialize(nodeToEl(menu.make!())!), '<blockquote class="featured"></blockquote>');
+  // saved empty and opened again, a quote or a featured quote is still one to write in: before caf0e32b an empty
+  // quote came back locked ("the editor cannot hold it"), its missing last child read as a cite
+  for (const empty of ['<blockquote></blockquote>', '<blockquote class="featured"></blockquote>']) {
+    const doc = editing(`---\ntitle: T\n---\n<p>Words.</p>\n${empty}\n`);
+    const kinds: string[] = [];
+    doc.state.doc.forEach((n) => kinds.push(n.type.name));
+    assert.deepEqual(kinds, ['paragraph', empty.includes('featured') ? 'featured' : 'quote'], empty);
+    assert.equal(doc.save().text, `---\ntitle: T\n---\n<p>Words.</p>\n${empty}\n`);
+  }
 });
 
 test('inserting, moving and deleting a block: the closing section follows, and every other block keeps its bytes', () => {
