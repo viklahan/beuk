@@ -917,6 +917,29 @@ test('blog: a featured quote is a quote in the pull quote\'s look, as many as an
   assert.match(css, /\n\.post-body blockquote\{[^}]*font-style:italic;/, 'italic, as every quote is');
 });
 
+test('blog: a section opens with its first line in small caps; the lede keeps its drop cap (V, 2026-12-07)', async () => {
+  // V, 2026-12-07: "We want to start the blog with Lede but then paragraphs can be small caps to lead in and then
+  // continue normally." Shown two ways (the first line, the first three words), V chose the first line: one rule,
+  // no article file touched. It reaches a plain paragraph right after a section heading, the closing card's too;
+  // a section that opens with a list, sub-heading, table or label has none. Literata as served has no small caps
+  // of its own (measured), so the browser draws them from the capitals.
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(path.resolve(import.meta.dirname, '..', 'client', 'site', 'blog.css'), 'utf8');
+  assert.match(css, /\n\.post-body h2\+p:not\(\[class\]\)::first-line\{font-variant-caps:small-caps;letter-spacing:\.04em\}\n/);
+  assert.equal((css.match(/small-caps/g) ?? []).length, 1, 'that one rule is the only small caps in the sheet');
+  assert.match(css, /\n\.post-body p\.lede::first-letter\{float:left;/, 'the lede keeps its drop cap');
+  // the rule reaches its paragraphs only if the page sets them straight after their heading, with no class
+  const blog = loadBlogContent('en');
+  let reached = 0;
+  for (const p of blog.posts) {
+    const html = renderBlogPost(testConfig(), blog, p);
+    reached += (html.match(/<\/h2>\n<p>/g) ?? []).length;
+    assert.ok(!/<\/h2>\n<p class="lede"/.test(html), `${p.slug}: the lede opens the article, under no heading`);
+    assert.match(html, /<summary><h2>Sources \(\d+\)<\/h2><\/summary>/, `${p.slug}: the sources' heading stands alone in its line, so no lead-in there`);
+  }
+  assert.ok(reached > 0, 'the articles have sections that open with a paragraph');
+});
+
 test('blog: no note marks in the text; the sources behind one line at the end (V, 2026-12-06)', () => {
   // V, 2026-12-06: "almost every line in article had references - that's not a blog, that's a credits page".
   // After measuring 11 well-known blog articles (no numbered notes in any; 10 end with no list, one with six

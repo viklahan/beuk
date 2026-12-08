@@ -3,6 +3,7 @@ import { tokenHash } from '../auth.js';
 import type { Db } from '../db.js';
 import type { SlidingWindowLimiter } from '../rate-limit.js';
 import { cleanRecipientName } from '../routes/shares.js';
+import { redactPlain } from '../shares/render.js';
 import {
   ArcError,
   CAMPAIGN_COLS,
@@ -85,8 +86,11 @@ const BIDI_CONTROLS = /[‪-‮⁦-⁩]/;
 
 export interface SignupView {
   campaign: CampaignRow;
+  /** The title and author as readers see them: each "||words||" in them a bar (the frozen copy stores the words). */
   title: string;
   author: string;
+  /** The title as the author typed it: only for mail to the author. */
+  ownerTitle: string;
   lang: ArcLang;
   blurb: string;
   hasCover: boolean;
@@ -121,11 +125,12 @@ export async function loadSignup(db: Db, token: string): Promise<SignupView | nu
   const x = r.rows[0];
   if (!x) return null;
   const lang = arcLang(String(x.language ?? ''));
-  const author = String(x.author ?? '').trim() || arcT(lang)('arc.theAuthor');
+  const author = redactPlain(String(x.author ?? '')).trim() || arcT(lang)('arc.theAuthor');
   return {
     campaign: rowOf(x),
-    title: String(x.share_title ?? ''),
+    title: redactPlain(String(x.share_title ?? '')),
     author,
+    ownerTitle: String(x.share_title ?? ''),
     lang,
     blurb: String(x.blurb ?? ''),
     hasCover: x.has_cover === true,
@@ -573,7 +578,7 @@ async function tellAuthor(deps: ArcDeps, s: SignupView, notify: { previous: stri
   const putBack = () =>
     deps.db.query('update arc_campaigns set author_notified_at = $2 where id = $1', [s.campaign.id, notify.previous]);
   try {
-    const mail = arcAuthorWaitingEmail(deps.config, s.title, notify.waiting);
+    const mail = arcAuthorWaitingEmail(deps.config, s.ownerTitle, notify.waiting);
     // email-kind: arc-author-waiting (account mail, to the author, at most once a day)
     const out = await deps.mailer.send({
       to: s.ownerEmail,

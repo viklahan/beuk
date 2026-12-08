@@ -92,21 +92,43 @@ interface NoteCtx {
  * character, the spaces between words kept — the share page allows no
  * style attribute, so the bar's width is in its glyphs.
  */
-const REDACT_RE = /\|\|(?=[^|\s])([^|\n]*?[^|\s])\|\|/g;
+export const REDACT_RE = /\|\|(?=[^|\s])([^|\n]*?[^|\s])\|\|/g;
 const REDACT_MARK = /(\d+)/g;
+
+/** REDACT_RE's source, so a test can hold it to the studio's own (client/index.html). */
+export const REDACT_SOURCE = REDACT_RE.source;
+
+/** The text holds at least one redaction, by REDACT_RE (an unclosed "||" is none). For the places a bar cannot go:
+ *  the ARC EPUB's title, subtitle, author and description, and the claim page's stored blurb
+ *  (src/arc/campaigns.ts redactedBookFields). */
+export function hasRedaction(text: unknown): boolean {
+  // search() ignores the g flag and lastIndex, so the shared regex keeps no state between calls
+  return typeof text === 'string' && text.search(REDACT_RE) !== -1;
+}
 
 export function redactBlocks(words: string): string {
   return words.trim().split(/\s+/).filter(Boolean).map((w) => '█'.repeat([...w].length)).join(' ');
 }
 
-/** Plain text set escaped, each redaction in it as a bar (a caption, a title). */
-function barredEsc(text: string): string {
+/** Plain text, each redaction in it as its bar and nothing else changed: the plain form (a chapter's label in the
+ *  list, a page's <title>, a line of an email). */
+export function redactPlain(text: string): string {
+  return String(text ?? '').replace(REDACT_RE, (_m, words: string) => redactBlocks(words));
+}
+
+/** Plain text set escaped by `escape`, each redaction in it as a bar (a caption, a title). Text with no redaction
+ *  comes back exactly as `escape` sets it. */
+export function barredWith(text: string, escape: (s: string) => string): string {
   const bars: string[] = [];
-  const s = esc(String(text ?? '').replace(REDACT_RE, (_m, words: string) => {
+  const s = escape(String(text ?? '').replace(REDACT_RE, (_m, words: string) => {
     bars.push(`<span class="redacted">${redactBlocks(words)}</span>`);
     return `${bars.length - 1}`;
   }));
   return bars.length ? s.replace(REDACT_MARK, (_m, i: string) => bars[Number(i)] ?? '') : s;
+}
+
+function barredEsc(text: string): string {
+  return barredWith(text, esc);
 }
 
 function inline(text: string, notes: NoteCtx): string {
@@ -313,7 +335,8 @@ function normalizeSections(doc: Record<string, unknown>): RawSection[] {
     });
 }
 
-function collectImages(doc: Record<string, unknown>): Map<string, SnapshotImage> {
+/** The book's pictures by id: raster types only. BEUK:booklook — the look maps its pictures onto these (src/shares/look.ts). */
+export function collectImages(doc: Record<string, unknown>): Map<string, SnapshotImage> {
   const map = new Map<string, SnapshotImage>();
   if (!Array.isArray(doc.images)) return map;
   for (const im of doc.images as Array<Record<string, unknown>>) {
@@ -352,7 +375,7 @@ export function renderSnapshot(
       (sec.subtitle ? `<p class="ch-sub">${barredEsc(sec.subtitle)}</p>` : '');
     body = plate + heading + body;
     const label =
-      [sec.number, sec.title].filter(Boolean).join(' · ').replace(REDACT_RE, (_m, w: string) => redactBlocks(w)) || sec.type;
+      redactPlain([sec.number, sec.title].filter(Boolean).join(' · ')) || sec.type;
     sections.push({
       id: sec.id,
       kind: sec.kind,

@@ -19208,3 +19208,48 @@ another branch's section merges first (take the next free number at merge).
 - **mr** मराठी: `नमुन्याला आता त्याचे सध्याचे मुखपृष्ठ आहे. आधीची आवृत्ती इतिहासात जपली आहे.` *(was: `नमुन्याच्या मुखपृष्ठावर आता त्याचे सध्याचे शीर्षक आहे. आधीची आवृत्ती इतिहासात जपली आहे.`)*
 - **ja** 日本語: `サンプルの表紙が現在のものになりました。以前の版は履歴に保存されています。` *(was: `サンプルの表紙が現在のタイトルになりました。以前の版は履歴に保存されています。`)*
 - **zh-Hans** 简体中文: `示例现已使用当前封面。之前的版本保存在历史记录中。` *(was: `示例的封面现已显示当前书名。之前的版本保存在历史记录中。`)*
+
+## 39. The ARC panel: a title, author or description with hidden words (1 key, 2026-12-08)
+
+A "||words||" in the book's title, subtitle or author is barred on every page and email an ARC reader sees, but the
+EPUB the engine builds carries them as typed, and the description as its dc:description; the claim page shows the
+blurb stored at the start (the description, else the Cover Maker's back-cover blurb) as typed. V's decisions (option
+C, then "cover the description too"): a campaign does not start while any of these holds a redaction; the server
+refuses with the code `book-details-redacted` (422, `src/arc/campaigns.ts`) and the 2.0 ARC panel says this key
+(`studio/src/arc/ArcPanel.tsx`). The key was `arcp.titleRedactedRefused` (title, subtitle, author only) until the
+description joined it the same day; it was renamed so its name says what it covers. The key is in
+`src/i18n/strings/arccopy.json`; `npm run strings` writes it into `client/index.html` (`BEUK:arccopystrings`, and
+hi/mr in `BEUK:ui-hi-mr`). **English is Claude's (after the controller's example), for V to confirm in the PR. All
+14 other languages below are UNSIGNED drafts written by Claude by hand: not approved, not read by a native speaker.**
+No translation service or API was called. The section number may change when another branch's section merges first
+(take the next free number at merge).
+
+How the drafts were made:
+
+- `||…||` and `||` are kept byte for byte (they are what the writer types). "ARC" and "EPUB" stay as each pack
+  writes them (`arcp.start`, `arcp.building`); "campaign" is each pack's word in `arcp.mailOff`; "title" and
+  "author" follow each pack's `ir.f.title` / `ir.f.author`; "description" is the first word of each pack's
+  `set.description`; "back-cover blurb" is each pack's `covermk.wrap.blurb`; "sign-up page" uses each pack's word
+  for sign-ups in `arcp.closes` (*inscripción*, *inscription*, *Anmeldung*, *iscrizione*, *inscrição*, *aanmelden*,
+  *zapisy*, *запись*, *kayıt*, *التسجيل*, *साइन अप*, *नोंदणी*, *申し込み*, *报名*); the address form is each pack's own.
+- **ru**, **tr**, **ar**, **mr** and **ja** say "the author's name" where English says "author" (the field holds a name).
+- **de** and **nl** write the mark as a compound (*||-Zeichen*, *||-tekens*).
+- **mr** has no nukta (the packs' rule).
+
+### `arcp.detailsRedactedRefused`
+
+- **en** (source, Claude's): Your book's title, subtitle, author, description or back-cover blurb has hidden words (||…||). ARC readers would see them in the EPUB or on the sign-up page, so remove the || marks there to start the campaign.
+- **es** Español: `El título, el subtítulo, el autor, la descripción o el texto de contraportada de tu libro tiene palabras ocultas (||…||). Los lectores del ARC las verían en el EPUB o en la página de inscripción, así que quita ahí las marcas || para iniciar la campaña.`
+- **fr** Français: `Le titre, le sous-titre, l'auteur, la description ou le texte de quatrième de couverture de votre livre contient des mots masqués (||…||). Les lecteurs de l'ARC les verraient dans l'EPUB ou sur la page d'inscription : retirez-y les marques || pour lancer la campagne.`
+- **de** Deutsch: `Titel, Untertitel, Autor, Beschreibung oder Klappentext (Rückseite) Ihres Buchs enthalten verborgene Wörter (||…||). ARC-Leser würden sie im EPUB oder auf der Anmeldeseite sehen. Entfernen Sie dort die ||-Zeichen, um die Kampagne zu starten.`
+- **it** Italiano: `Il titolo, il sottotitolo, l'autore, la descrizione o il testo di quarta di copertina del tuo libro contiene parole nascoste (||…||). I lettori dell'ARC le vedrebbero nell'EPUB o nella pagina di iscrizione, quindi togli lì i segni || per avviare la campagna.`
+- **pt** Português: `O título, o subtítulo, o autor, a descrição ou o texto da contracapa do seu livro tem palavras ocultas (||…||). Os leitores do ARC iriam vê-las no EPUB ou na página de inscrição, por isso retire aí as marcas || para iniciar a campanha.`
+- **nl** Nederlands: `De titel, ondertitel, auteur, beschrijving of flaptekst (achterkant) van uw boek bevat verborgen woorden (||…||). ARC-lezers zouden ze in het EPUB of op de aanmeldpagina zien, dus verwijder daar de ||-tekens om de campagne te starten.`
+- **pl** Polski: `Tytuł, podtytuł, autor, opis lub tekst na tylną okładkę książki zawiera ukryte słowa (||…||). Czytelnicy ARC zobaczyliby je w pliku EPUB lub na stronie zapisów, więc usuń tam znaki ||, aby rozpocząć kampanię.`
+- **ru** Русский: `В названии, подзаголовке, имени автора, описании или аннотации на задней обложке вашей книги есть скрытые слова (||…||). Читатели ARC увидели бы их в EPUB или на странице записи, поэтому уберите там знаки ||, чтобы начать кампанию.`
+- **tr** Türkçe: `Kitabınızın başlığında, alt başlığında, yazar adında, açıklamasında ya da arka kapak yazısında gizli sözcükler var (||…||). ARC okurları bunları EPUB'da ya da kayıt sayfasında görür; kampanyayı başlatmak için oradaki || işaretlerini kaldırın.`
+- **ar** العربية: `يحتوي عنوان كتابك أو عنوانه الفرعي أو اسم مؤلفه أو وصفه أو نبذة غلافه الخلفي على كلمات مخفية (||…||). سيراها قرّاء ARC في ملف EPUB أو في صفحة التسجيل، لذا أزل علامات || من هناك لبدء الحملة.`
+- **hi** हिन्दी: `आपकी किताब के शीर्षक, उपशीर्षक, लेखक, विवरण या पीछे के कवर के ब्लर्ब में छिपे हुए शब्द हैं (||…||)। ARC पाठक उन्हें EPUB में या साइन अप पेज पर देख लेंगे, इसलिए अभियान शुरू करने के लिए वहाँ से || चिह्न हटा दें।`
+- **mr** मराठी: `तुमच्या पुस्तकाच्या शीर्षकात, उपशीर्षकात, लेखकाच्या नावात, वर्णनात किंवा मागच्या मुखपृष्ठावरच्या पुस्तक-परिचयात लपवलेले शब्द आहेत (||…||). ARC वाचकांना ते EPUB मध्ये किंवा नोंदणी पानावर दिसतील, म्हणून मोहीम सुरू करण्यासाठी तिथली || चिन्हे काढा.`
+- **ja** 日本語: `本の書名、副題、著者名、説明、または裏表紙の紹介文に隠した語句（||…||）があります。ARCの読者にはEPUBや申し込みページでそれが見えてしまうため、キャンペーンを始めるには、そこにある || 記号を外してください。`
+- **zh-Hans** 简体中文: `这本书的书名、副标题、作者、简介或封底文案中有隐藏的文字（||…||）。ARC 读者会在 EPUB 或报名页面上看到它们，所以请删除那里的 || 标记，再开始活动。`

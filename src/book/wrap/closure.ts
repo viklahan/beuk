@@ -5,6 +5,7 @@ import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import type { BookV1 } from '../schema.js';
 import { MAX_WRAP_PIXELS } from './limits.js';
+import { STUDIO_FONT_CSS } from '../studio/fonts.js';
 import { type BuildFailure, type ClosureSource, extractStudioSource, runStudioWorker, siblingWorkerUrl } from '../studio/closure.js';
 import type { FontFile, FontsGiven, FontsWanted, GivenFace, WrapRefusal, WrapWorkerJob, WrapWorkerOut } from './worker.js';
 
@@ -152,9 +153,9 @@ export function faceSubset(file: string): string {
   return m ? m[1]! : '';
 }
 
-/** The font stylesheets the studio links (client/index.html <link rel="stylesheet" href="assets/fonts/…">);
- *  tests/book-wrap-parity.test.ts holds this list to the studio's links. */
-export const STUDIO_FONT_CSS: readonly string[] = ['fonts.css', 'fonts-scripts.css', 'fonts-display.css'];
+/* The font stylesheets the studio links: the list lives in a leaf module (src/book/studio/fonts.ts)
+   so the reader's look page can link them without loading this file; re-exported for its users here. */
+export { STUDIO_FONT_CSS };
 
 /** A face's @font-face descriptors: its style and the weights it is declared at. */
 export type FaceDescriptor = { italic: boolean; weights: number[] };

@@ -75,7 +75,10 @@ async function realApi(repo, overrides = {}) {
   };
   const clock = { now: null };
   const config = helpers.testConfig(overrides);
-  const app = buildApp({ db, config, mailer: mail, now: () => clock.now || new Date() });
+  // BEUK:booklook — off, as tests/helpers.ts and test/cloud-server.ts have it: a share's look is built in a worker thread
+  // (src/book/look/worker.ts), which does not inherit tsx's register() above and cannot resolve its .js imports of .ts
+  // sources (share.look_failed … Cannot find module …/src/book/epub/sandbox.js); no e2e reads a share's look
+  const app = buildApp({ db, config, mailer: mail, now: () => clock.now || new Date(), shareLook: false });
   return { app, db, mail, clock, config };
 }
 

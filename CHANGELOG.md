@@ -4,6 +4,26 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — Import: the writer's contact lines on the title page go to the manuscript details, not into the book
+
+- **A phone number is no longer set as a Dedication.** A manuscript that opens with its title, the by-line and then
+  the writer's name, email, phone and town on lines of their own came in with those lines as the book's Dedication,
+  their real dedication after them: an export would have printed the writer's phone number as a dedication page. The
+  title page now goes on under the by-line through such a block (taken only when an email or a phone line stands in it;
+  a line that reads "For …" or "To …" is never taken). The email and phone fill the manuscript details where those are
+  blank, exactly as the file wrote them; every line taken is in the import report, with its undo. An email or a number
+  inside the story stays where it is. Found on the same writer's file as the Preface fix, and in Valhalla's new
+  Pages-style book (V).
+
+## 2026-12-08 — Import: a Word file from Pages (or any app) whose chapter style is not called "Heading 1" opens its chapters
+
+- **The whole book no longer lands in one Preface.** A writer's manuscript, saved by an app that names its chapter
+  style just "Heading" and marks it as a heading the way Word itself does underneath (the style's outline level),
+  came in with no chapters at all: 23 stories, the Dedication and the Preface all inside one "Preface". The Word
+  import read headings by style name only. It now also reads each style's outline level, inherited through "based
+  on" as Word resolves it, as the OpenDocument and RTF imports already did. The same file now comes in as its
+  Dedication, its Preface and 23 chapters, every word accounted for (V found it on production).
+
 ## 2026-12-07 — Blog: Catmull's words in the beta-readers article, exactly as his transcript has them
 
 - **One quotation is now two.** The Stanford transcript of Ed Catmull's 2014 talk prints a doubled full stop after

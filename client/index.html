@@ -9481,21 +9481,24 @@
          the reader's name and without one (ir.k.arcCopy, ir.k.arcCopyNameless), and the ARC panel's refusal to start an ARC
          for a book that is itself one (arcp.arcCopyRefused; studio/src/arc/ArcPanel.tsx). English is Claude's, for V to
          confirm. All 13 packs here (the 12 beside English are UNSIGNED drafts for V's sign-off: docs/strings-pending-signoff.md
-         section 11); hi and mr: drafts in BEUK:ui-hi-mr. */
+         section 11); hi and mr: drafts in BEUK:ui-hi-mr.
+         The ARC panel's refusal while the book's title, subtitle, author, description or back-cover blurb holds hidden
+         words (arcp.detailsRedactedRefused, 2026-12-08; ArcPanel.tsx): English is Claude's, the 14 others UNSIGNED drafts
+         (docs/strings-pending-signoff.md section 39). */
       const ARCCOPY_STRINGS = {
-        "en": { "ir.k.arcCopy": "This is an advance review copy, prepared for {name}. Its copyright page keeps that line.", "ir.k.arcCopyNameless": "This is an advance review copy, but no line in it says who it was prepared for.", "arcp.arcCopyRefused": "This book is itself an advance review copy, so it can't be sent out as one." },
-        "es": { "ir.k.arcCopy": "Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.", "ir.k.arcCopyNameless": "Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.", "arcp.arcCopyRefused": "Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno." },
-        "fr": { "ir.k.arcCopy": "Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.", "ir.k.arcCopyNameless": "Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.", "arcp.arcCopyRefused": "Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel." },
-        "de": { "ir.k.arcCopy": "Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.", "ir.k.arcCopyNameless": "Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.", "arcp.arcCopyRefused": "Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden." },
-        "it": { "ir.k.arcCopy": "Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.", "ir.k.arcCopyNameless": "Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.", "arcp.arcCopyRefused": "Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale." },
-        "pt": { "ir.k.arcCopy": "Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.", "ir.k.arcCopyNameless": "Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.", "arcp.arcCopyRefused": "Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal." },
-        "nl": { "ir.k.arcCopy": "Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.", "ir.k.arcCopyNameless": "Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.", "arcp.arcCopyRefused": "Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd." },
-        "pl": { "ir.k.arcCopy": "To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.", "ir.k.arcCopyNameless": "To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.", "arcp.arcCopyRefused": "Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego." },
-        "ru": { "ir.k.arcCopy": "Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.", "ir.k.arcCopyNameless": "Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.", "arcp.arcCopyRefused": "Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя." },
-        "tr": { "ir.k.arcCopy": "Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.", "ir.k.arcCopyNameless": "Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.", "arcp.arcCopyRefused": "Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez." },
-        "ar": { "ir.k.arcCopy": "هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.", "ir.k.arcCopyNameless": "هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.", "arcp.arcCopyRefused": "هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة." },
-        "ja": { "ir.k.arcCopy": "これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。", "ir.k.arcCopyNameless": "これは発売前の献本ですが、誰のために用意されたかを示す行がありません。", "arcp.arcCopyRefused": "この本はそれ自体が発売前の献本なので、献本として送ることはできません。" },
-        "zh-Hans": { "ir.k.arcCopy": "这是为 {name} 准备的预发本。它的版权页保留了这一行。", "ir.k.arcCopyNameless": "这是一本预发本，但其中没有哪一行写明它是为谁准备的。", "arcp.arcCopyRefused": "这本书本身就是预发本，所以不能作为预发本发出。" }
+        "en": { "ir.k.arcCopy": "This is an advance review copy, prepared for {name}. Its copyright page keeps that line.", "ir.k.arcCopyNameless": "This is an advance review copy, but no line in it says who it was prepared for.", "arcp.arcCopyRefused": "This book is itself an advance review copy, so it can't be sent out as one.", "arcp.detailsRedactedRefused": "Your book's title, subtitle, author, description or back-cover blurb has hidden words (||…||). ARC readers would see them in the EPUB or on the sign-up page, so remove the || marks there to start the campaign." },
+        "es": { "ir.k.arcCopy": "Es un ejemplar anticipado, preparado para {name}. Su página de créditos conserva esa línea.", "ir.k.arcCopyNameless": "Es un ejemplar anticipado, pero ninguna línea dice para quién se preparó.", "arcp.arcCopyRefused": "Este libro ya es un ejemplar anticipado, así que no puede enviarse como uno.", "arcp.detailsRedactedRefused": "El título, el subtítulo, el autor, la descripción o el texto de contraportada de tu libro tiene palabras ocultas (||…||). Los lectores del ARC las verían en el EPUB o en la página de inscripción, así que quita ahí las marcas || para iniciar la campaña." },
+        "fr": { "ir.k.arcCopy": "Ceci est un exemplaire en avant-première, préparé pour {name}. Sa page de copyright garde cette ligne.", "ir.k.arcCopyNameless": "Ceci est un exemplaire en avant-première, mais aucune ligne n'indique pour qui il a été préparé.", "arcp.arcCopyRefused": "Ce livre est lui-même un exemplaire en avant-première ; il ne peut donc pas être envoyé comme tel.", "arcp.detailsRedactedRefused": "Le titre, le sous-titre, l'auteur, la description ou le texte de quatrième de couverture de votre livre contient des mots masqués (||…||). Les lecteurs de l'ARC les verraient dans l'EPUB ou sur la page d'inscription : retirez-y les marques || pour lancer la campagne." },
+        "de": { "ir.k.arcCopy": "Dies ist ein Vorab-Exemplar, erstellt für {name}. Sein Impressum behält diese Zeile.", "ir.k.arcCopyNameless": "Dies ist ein Vorab-Exemplar, aber keine Zeile darin sagt, für wen es erstellt wurde.", "arcp.arcCopyRefused": "Dieses Buch ist selbst ein Vorab-Exemplar und kann deshalb nicht als solches verschickt werden.", "arcp.detailsRedactedRefused": "Titel, Untertitel, Autor, Beschreibung oder Klappentext (Rückseite) Ihres Buchs enthalten verborgene Wörter (||…||). ARC-Leser würden sie im EPUB oder auf der Anmeldeseite sehen. Entfernen Sie dort die ||-Zeichen, um die Kampagne zu starten." },
+        "it": { "ir.k.arcCopy": "Questa è una copia in anteprima, preparata per {name}. La sua pagina del copyright conserva quella riga.", "ir.k.arcCopyNameless": "Questa è una copia in anteprima, ma nessuna riga dice per chi è stata preparata.", "arcp.arcCopyRefused": "Questo libro è già di per sé una copia in anteprima, quindi non può essere inviato come tale.", "arcp.detailsRedactedRefused": "Il titolo, il sottotitolo, l'autore, la descrizione o il testo di quarta di copertina del tuo libro contiene parole nascoste (||…||). I lettori dell'ARC le vedrebbero nell'EPUB o nella pagina di iscrizione, quindi togli lì i segni || per avviare la campagna." },
+        "pt": { "ir.k.arcCopy": "Este é um exemplar antecipado, preparado para {name}. A sua página de direitos mantém essa linha.", "ir.k.arcCopyNameless": "Este é um exemplar antecipado, mas nenhuma linha diz para quem foi preparado.", "arcp.arcCopyRefused": "Este livro é ele próprio um exemplar antecipado, por isso não pode ser enviado como tal.", "arcp.detailsRedactedRefused": "O título, o subtítulo, o autor, a descrição ou o texto da contracapa do seu livro tem palavras ocultas (||…||). Os leitores do ARC iriam vê-las no EPUB ou na página de inscrição, por isso retire aí as marcas || para iniciar a campanha." },
+        "nl": { "ir.k.arcCopy": "Dit is een voorpublicatie-exemplaar, gemaakt voor {name}. De copyrightpagina behoudt die regel.", "ir.k.arcCopyNameless": "Dit is een voorpublicatie-exemplaar, maar geen regel erin zegt voor wie het gemaakt is.", "arcp.arcCopyRefused": "Dit boek is zelf een voorpublicatie-exemplaar, dus het kan niet als zodanig worden verstuurd.", "arcp.detailsRedactedRefused": "De titel, ondertitel, auteur, beschrijving of flaptekst (achterkant) van uw boek bevat verborgen woorden (||…||). ARC-lezers zouden ze in het EPUB of op de aanmeldpagina zien, dus verwijder daar de ||-tekens om de campagne te starten." },
+        "pl": { "ir.k.arcCopy": "To egzemplarz przedpremierowy, przygotowany dla: {name}. Jego strona redakcyjna zachowuje ten wiersz.", "ir.k.arcCopyNameless": "To egzemplarz przedpremierowy, ale żaden wiersz w nim nie mówi, dla kogo go przygotowano.", "arcp.arcCopyRefused": "Ta książka sama jest egzemplarzem przedpremierowym, więc nie można jej rozesłać jako egzemplarza przedpremierowego.", "arcp.detailsRedactedRefused": "Tytuł, podtytuł, autor, opis lub tekst na tylną okładkę książki zawiera ukryte słowa (||…||). Czytelnicy ARC zobaczyliby je w pliku EPUB lub na stronie zapisów, więc usuń tam znaki ||, aby rozpocząć kampanię." },
+        "ru": { "ir.k.arcCopy": "Это сигнальный экземпляр; получатель: {name}. На его странице с выходными данными эта строка сохраняется.", "ir.k.arcCopyNameless": "Это сигнальный экземпляр, но ни одна строка в нём не говорит, для кого он подготовлен.", "arcp.arcCopyRefused": "Эта книга сама является сигнальным экземпляром, поэтому разослать её как сигнальный экземпляр нельзя.", "arcp.detailsRedactedRefused": "В названии, подзаголовке, имени автора, описании или аннотации на задней обложке вашей книги есть скрытые слова (||…||). Читатели ARC увидели бы их в EPUB или на странице записи, поэтому уберите там знаки ||, чтобы начать кампанию." },
+        "tr": { "ir.k.arcCopy": "Bu, {name} için hazırlanmış bir ön okuma kopyası. Telif sayfası o satırı korur.", "ir.k.arcCopyNameless": "Bu bir ön okuma kopyası, ama içindeki hiçbir satır kimin için hazırlandığını söylemiyor.", "arcp.arcCopyRefused": "Bu kitap zaten bir ön okuma kopyası, bu yüzden ön okuma kopyası olarak gönderilemez.", "arcp.detailsRedactedRefused": "Kitabınızın başlığında, alt başlığında, yazar adında, açıklamasında ya da arka kapak yazısında gizli sözcükler var (||…||). ARC okurları bunları EPUB'da ya da kayıt sayfasında görür; kampanyayı başlatmak için oradaki || işaretlerini kaldırın." },
+        "ar": { "ir.k.arcCopy": "هذه نسخة مسبقة للقرّاء، أُعدّت من أجل {name}. وتحتفظ صفحة حقوق النشر فيها بذلك السطر.", "ir.k.arcCopyNameless": "هذه نسخة مسبقة للقرّاء، لكن لا يذكر أي سطر فيها لمن أُعدّت.", "arcp.arcCopyRefused": "هذا الكتاب نفسه نسخة مسبقة للقرّاء، لذا لا يمكن إرساله بوصفه نسخة مسبقة.", "arcp.detailsRedactedRefused": "يحتوي عنوان كتابك أو عنوانه الفرعي أو اسم مؤلفه أو وصفه أو نبذة غلافه الخلفي على كلمات مخفية (||…||). سيراها قرّاء ARC في ملف EPUB أو في صفحة التسجيل، لذا أزل علامات || من هناك لبدء الحملة." },
+        "ja": { "ir.k.arcCopy": "これは {name} 向けに用意された発売前の献本です。著作権ページにはその一行が残ります。", "ir.k.arcCopyNameless": "これは発売前の献本ですが、誰のために用意されたかを示す行がありません。", "arcp.arcCopyRefused": "この本はそれ自体が発売前の献本なので、献本として送ることはできません。", "arcp.detailsRedactedRefused": "本の書名、副題、著者名、説明、または裏表紙の紹介文に隠した語句（||…||）があります。ARCの読者にはEPUBや申し込みページでそれが見えてしまうため、キャンペーンを始めるには、そこにある || 記号を外してください。" },
+        "zh-Hans": { "ir.k.arcCopy": "这是为 {name} 准备的预发本。它的版权页保留了这一行。", "ir.k.arcCopyNameless": "这是一本预发本，但其中没有哪一行写明它是为谁准备的。", "arcp.arcCopyRefused": "这本书本身就是预发本，所以不能作为预发本发出。", "arcp.detailsRedactedRefused": "这本书的书名、副标题、作者、简介或封底文案中有隐藏的文字（||…||）。ARC 读者会在 EPUB 或报名页面上看到它们，所以请删除那里的 || 标记，再开始活动。" }
       };
       Object.keys(ARCCOPY_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], ARCCOPY_STRINGS[code]); });
       /* ==== /BEUK:arccopystrings ==== */
@@ -41623,7 +41626,7 @@
         /* BEUK:titlepage — what the title page's lines say for the book's details */
         if (titleRuns.length) {
           const tp = kept.titlePage = kept.titlePage || { title: "", subtitle: "", author: "", text: "", rest: "" };
-          titleRuns.forEach((r) => { if (!tp.subtitle && r.subtitle) tp.subtitle = r.subtitle; if (!tp.author && r.author) tp.author = r.author; if (!tp.publisher && r.publisher) tp.publisher = r.publisher; });
+          titleRuns.forEach((r) => { if (!tp.subtitle && r.subtitle) tp.subtitle = r.subtitle; if (!tp.author && r.author) tp.author = r.author; if (!tp.publisher && r.publisher) tp.publisher = r.publisher; if (!tp.email && r.email) tp.email = r.email; if (!tp.phone && r.phone) tp.phone = r.phone; });
           tp.imprint = titleRuns.map((r) => r.text).join("\n");
         }
         kept.forEach(irJoinTitled); /* BEUK:joinsgiven — what no rule above parted is set as the file gave it */
@@ -41880,9 +41883,25 @@
           if (k < idx.length && !isCopyrightBlock(L(k))) return null;
           used = k;
         }
+        /* BEUK:titlecontact — a manuscript header goes on under the credit: the writer's name, their email and phone,
+           their town, on short lines of their own. Taken only when an email or a phone line is among them, up to the
+           last short line after it; a line that reads as a dedication ("For …", "To …") is never taken. */
+        let email = "", phone = "";
+        {
+          const shortLine = (m) => wordCountOf(m) <= 6 && !/[.!?…]$/.test(m) && !/^(?:for|to|in memory|dedicated)/i.test(m) && !isCopyrightBlock(m) && imTitleCased(m);
+          let k = used, lastC = -1, end = -1;
+          while (k < idx.length && k < used + 8) {
+            const m = L(k), c = imContactOf(m);
+            if (c) { if (c.email && !email) email = c.email; if (c.phone && !phone) phone = c.phone; lastC = end = k; k++; continue; }
+            if (!shortLine(m)) break;
+            if (lastC >= 0) { if (k - lastC > 2) break; end = k; }
+            k++;
+          }
+          if (lastC >= 0) used = end + 1; else { email = ""; phone = ""; }
+        }
         const last = idx[used - 1];
         return {
-          title: L(0), subtitle, author,
+          title: L(0), subtitle, author, email, phone,
           text: lines.slice(idx[0], last + 1).filter((l) => l.trim()).map((l) => l.trim()).join("\n"),
           rest: lines.slice(last + 1).join("\n")
         };
@@ -41911,6 +41930,11 @@
          that this text stands under that heading, `flags.whole` that
          every line is the title page's (an EPUB page typed titlepage).
          Returns { text, rest, subtitle, author, publisher } or null. */
+      /* BEUK:titlecontact — a manuscript header's contact lines: an email address or a telephone number standing alone
+         on its line, with or without its label ("Email:", "Tel.", "Phone", "Mobile"). Nothing else on the line. */
+      const IM_EMAIL_LINE_RE = /^(?:e-?mail|mail)?\s*[:.]?\s*([^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:.]+)$/i;
+      const IM_PHONE_LINE_RE = /^(?:(?:tel(?:ephone)?|phone|ph|mobile|mob|cell)\s*[:.]?\s*)?(\+?[\d(][\d ().\-\u2010-\u2012\u00a0]{5,22}\d)$/i;
+      const imContactOf = (t) => { const e = IM_EMAIL_LINE_RE.exec(t); if (e) return { email: e[1] }; const ph = IM_PHONE_LINE_RE.exec(t); return ph && (ph[1].match(/\d/g) || []).length >= 7 && (ph[1].match(/\d/g) || []).length <= 15 ? { phone: ph[1] } : null; };
       const IM_PUBLISHER_RE = /\b(?:press|books|publishing|publishers?|publications|verlag|[ée]ditions?|editorial|editore|uitgeverij|house|media|imprint|ltd|inc|llc|gmbh)\b/i;
       function imTitlePageRun(blocks, identity, fallbackTitle, flags) {
         flags = flags || {};
@@ -41930,6 +41954,7 @@
           if (/isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(t) && !rights(t)) return "imprint";
           if (wordCountOf(t) <= 14 && !/[.!?…]$/.test(t) && (/\b(?:series|trilogy|saga|cycle|quartet|duology)\b/i.test(t) || /\b(?:volume|vol\.|book)\s+(?:[ivxlc]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(t))) return "series";
           if (IM_FURNITURE_RE.test(t)) return "furniture";
+          if (imContactOf(t)) return "contact"; /* BEUK:titlecontact */
           return "";
         };
         const plain = (t) => wordCountOf(t) <= 20 && t.length <= 160 && !/[.!?…]$/.test(t) && !/^[“"‘'«„‚>]/.test(t) && !/^(?:—|–|-)\s*\S/.test(t) && !/^(?:for|to|in memory|dedicated)\b/i.test(t) && !rights(t);
@@ -41983,11 +42008,14 @@
           if (r.kind === "credit" && !author) author = imByline(segs[0]) || (imNameShape(segs[0]) ? segs[0].trim() : "");
           segs.slice(r.kind === "credit" ? 1 : 0).forEach((sg) => { const v = sg.replace(isbnRe, "").replace(/^[\s,;:]+|[\s,;:]+$/g, ""); if (!publisher && v && IM_PUBLISHER_RE.test(v) && wordCountOf(v) <= 10 && /^[\p{L}\p{N} ,.&'’()\-]+$/u.test(v)) publisher = v; });
         });
+        /* BEUK:titlecontact — the contact lines go to the manuscript details, as the file wrote them */
+        let email = "", phone = "";
+        taken.forEach((r) => { if (r.kind !== "contact") return; const c = imContactOf(r.t) || {}; if (c.email && !email) email = c.email; if (c.phone && !phone) phone = c.phone; });
         const rest = [];
         let at = 0;
         (blocks || []).forEach((b) => { const keep = String(b).split("\n").filter((l) => l.trim()).filter(() => !gone.has(at++)); if (keep.length) rest.push(keep.join("\n")); });
         /* orn: the rules and ornaments that went with the title page — characters of the file too, handed to the tally (BEUK:importtally) */
-        return { text: taken.filter((r) => !r.orn).map((r) => r.raw).join("\n"), orn: taken.filter((r) => r.orn).map((r) => r.raw).join("\n"), rest, subtitle, author: authorL ? "" : author, publisher };
+        return { text: taken.filter((r) => !r.orn).map((r) => r.raw).join("\n"), orn: taken.filter((r) => r.orn).map((r) => r.raw).join("\n"), rest, subtitle, author: authorL ? "" : author, publisher, email, phone };
       }
       /* ==== /BEUK:titlepage ==== */
       /* The same title page set as a markdown/Heading-1 title: "# The
@@ -42144,6 +42172,14 @@
           if (cr.publisher) state.meta.publisher = cr.publisher;
           else if (tpLines && tpLines.publisher) state.meta.publisher = tpLines.publisher;
           if (cr.year) state.meta.year = cr.year;
+          /* BEUK:titlecontact — the title page's email and phone are the writer's own words: they fill the manuscript
+             details where those are blank, and stay out of the book. The lines themselves are in the report, with its undo. */
+          if (tpLines && (tpLines.email || tpLines.phone)) {
+            const ms = msNormalize(state.manuscript);
+            if (tpLines.email && !ms.email.trim()) ms.email = tpLines.email;
+            if (tpLines.phone && !ms.phone.trim()) ms.phone = tpLines.phone;
+            state.manuscript = msNormalize(ms);
+          }
           sampleState.loaded = false; sampleState.loadedJson = null;
           renderSampleButton();
         }
@@ -43827,7 +43863,7 @@
             docxDet = await detectDocxLanguage(buf);
             identity = await readDocxCoreIdentity(buf);
             scan = await irScanDocxXml(buf);
-            result = await mammoth.convertToHtml({ arrayBuffer: buf }, IR_MAMMOTH_OPTS);
+            result = await mammoth.convertToHtml({ arrayBuffer: buf }, irMammothOptsFor(await irDocxOutlineStyleMap(buf))); /* BEUK:docxoutline */
           } catch (e) { throw importRefusal(IMPORT_DOCX_BROKEN); } /* BEUK:importclean — never a zip library's words */
           /* BEUK:importtally — a locked file is counted once it is open: what was counted at the head of this function was the sealed package */
           if (lock === "agile") IR_TALLY_SRC = { name, src: await irTallySource("docx", buf) };
@@ -45262,6 +45298,7 @@
         const headOf = {};
         const st = parse(await part("word/styles.xml"));
         if (st) Array.prototype.forEach.call(st.getElementsByTagNameNS(W, "style"), (s) => { const m = /^heading\s*([1-9])$/i.exec(val(kid(s, "name"))); if (m) headOf[s.getAttributeNS(W, "styleId") || s.getAttribute("w:styleId")] = Number(m[1]); });
+        if (st) { const ol = irDocxStyleOutlines(st); Object.keys(ol).forEach((id) => { if (!headOf[id]) headOf[id] = ol[id].level; }); } /* BEUK:docxoutline — as the import reads them */
         const quoteStyle = /^(?:quote|intensequote|blockquote|blocktext)$/i;
         const doc = parse(await part("word/document.xml"));
         if (!doc || doc.getElementsByTagName("parsererror").length) return null;
@@ -47143,6 +47180,7 @@
             const tp = pieces.titlePage = pieces.titlePage || { title: "", subtitle: "", author: "", text: "", rest: "" };
             if (!tp.subtitle) tp.subtitle = run.subtitle;
             if (!tp.publisher) tp.publisher = run.publisher;
+            if (!tp.email) tp.email = run.email; if (!tp.phone) tp.phone = run.phone; /* BEUK:titlecontact */
             tp.imprint = [tp.imprint, run.text].filter(Boolean).join("\n");
           }
         }
@@ -47688,6 +47726,55 @@
          sets it as a plain paragraph, so it is mapped to a blockquote,
          neighbours sharing one, and the attribution line stays with
          its quote. */
+      /* BEUK:docxoutline — a heading style known by its outline level, not its name. Word names its own "heading 1"
+         to "heading 9"; Pages and other tools export a style called just "Heading" (or "Chapter Title"…) and mark it
+         a heading the way Word does underneath, by the style's w:outlineLvl (0 = level 1; 9 = body text), inherited
+         through w:basedOn. The converter maps styles by name only, so such a book came in with no chapter at all and
+         its whole text went into one Preface (2026-12-08, a writer's manuscript). Reads styles.xml (a parsed DOM)
+         into { styleId: { name, level } } for every paragraph style whose resolved level is 1–9. */
+      function irDocxStyleOutlines(stylesDoc) {
+        const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", out = {};
+        if (!stylesDoc) return out;
+        const kid = (e, n) => { for (let c = e && e.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && c.localName === n && c.namespaceURI === W) return c; return null; };
+        const val = (e) => (e && (e.getAttributeNS(W, "val") || e.getAttribute("w:val"))) || "";
+        const by = {};
+        Array.prototype.forEach.call(stylesDoc.getElementsByTagNameNS(W, "style"), (st) => {
+          if ((st.getAttributeNS(W, "type") || st.getAttribute("w:type")) !== "paragraph") return;
+          const id = st.getAttributeNS(W, "styleId") || st.getAttribute("w:styleId");
+          if (!id) return;
+          const lv = kid(kid(st, "pPr"), "outlineLvl");
+          by[id] = { name: val(kid(st, "name")) || id, based: val(kid(st, "basedOn")), own: lv ? parseInt(val(lv), 10) : null };
+        });
+        Object.keys(by).forEach((id) => {
+          let s = by[id], lv = null;
+          for (let k = 0; s && k < 12; k++) { if (s.own != null && !isNaN(s.own)) { lv = s.own; break; } s = by[s.based]; }
+          if (lv != null && lv >= 0 && lv <= 8) out[id] = { name: by[id].name, level: lv + 1 };
+        });
+        return out;
+      }
+      /* The converter's extra rules for this one file: each outline-level style not already named "heading N" (the
+         converter's own map and Beuk's cover those) becomes its heading, 1–6 as h1–h6, 7–9 as BEUK:headdepths' h6
+         that says its level. Appended after Beuk's rules, so a style Beuk maps by name keeps Beuk's meaning (the
+         first matching rule wins). A name the style-map syntax cannot quote (a quote or backslash in it) is left out. */
+      async function irDocxOutlineStyleMap(buf) {
+        try {
+          if (!window.JSZip || !buf) return [];
+          const zip = await JSZip.loadAsync(buf.slice(0));
+          const f = zip.file("word/styles.xml");
+          if (!f) return [];
+          const d = new DOMParser().parseFromString(await f.async("string"), "application/xml");
+          if (d.getElementsByTagName("parsererror").length) return [];
+          const o = irDocxStyleOutlines(d);
+          /* any language's name (Überschrift, 見出し, Titre d'ouvrage): a quote or backslash in it is escaped for the style-map string */
+          return Object.keys(o).map((id) => o[id]).filter((x) => !/^heading\s*[1-9]$/i.test(x.name) && !/[\r\n]/.test(x.name))
+            .map((x) => "p[style-name='" + x.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'] => " + (x.level <= 6 ? "h" + x.level : "h6.ir-level-" + x.level) + ":fresh");
+        } catch (e) { return []; }
+      }
+      /* The import's Mammoth options for one file: IR_MAMMOTH_OPTS, with that file's outline-level rules (BEUK:docxoutline)
+         appended after Beuk's own, so Beuk's rules still win wherever both match. No extra rules: IR_MAMMOTH_OPTS itself. */
+      function irMammothOptsFor(extra) {
+        return extra && extra.length ? Object.assign({}, IR_MAMMOTH_OPTS, { styleMap: IR_MAMMOTH_OPTS.styleMap.concat(extra) }) : IR_MAMMOTH_OPTS;
+      }
       const IR_MAMMOTH_OPTS = { styleMap: ["u => u", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Quote Attribution'] => blockquote > p:fresh",
         /* Beuk's own Word export styles: known, read as paragraphs (no
            "unrecognised style" converter note for each). */
@@ -81336,7 +81423,9 @@
             const split = chs.length === 2;
             const src = (f) => (typeof f === "function" ? String(f) : "");
             /* BEUK:onereader — both paths now read Word through the Import button's own reader */
-            const opts = /convertToHtml\(\{ arrayBuffer: buf \}, IR_MAMMOTH_OPTS\)/.test(src(typeof readImportFile === "function" ? readImportFile : null)) &&
+            /* BEUK:docxoutline — the import reads Word with IR_MAMMOTH_OPTS plus only that file's outline-level rules, appended after Beuk's */
+            const opts = /convertToHtml\(\{ arrayBuffer: buf \}, irMammothOptsFor\(await irDocxOutlineStyleMap\(buf\)\)\)/.test(src(typeof readImportFile === "function" ? readImportFile : null)) &&
+              /IR_MAMMOTH_OPTS\.styleMap\.concat\(extra\)/.test(src(typeof irMammothOptsFor === "function" ? irMammothOptsFor : null)) && irMammothOptsFor([]) === IR_MAMMOTH_OPTS &&
               /manuscriptFileToBookDoc\(file\)/.test(src(typeof manuscriptFileToVolume === "function" ? manuscriptFileToVolume : null)) &&
               /readImportFile\(file\)/.test(src(typeof bulkPrepareEntries === "function" ? bulkPrepareEntries : null));
             return scVerdict(marks && split && opts,
@@ -91563,7 +91652,19 @@
         "beta.cMoved": "That passage has changed since — opened its section instead",
         "beta.cRefresh": "Refresh", "beta.cClose": "Close",
         "beta.cVia": "via “{title}”",
-        "beta.cResolvedTag": "resolved"
+        "beta.cResolvedTag": "resolved",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.es, {
         "beta.cAllResolved": "Todo al día — todos los comentarios están resueltos.",
@@ -91630,7 +91731,19 @@
         "beta.cMoved": "Ese pasaje ha cambiado desde entonces — se abrió su sección",
         "beta.cRefresh": "Actualizar", "beta.cClose": "Cerrar",
         "beta.cVia": "vía «{title}»",
-        "beta.cResolvedTag": "resuelto"
+        "beta.cResolvedTag": "resuelto",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.fr, {
         "beta.cAllResolved": "Tout est à jour — chaque commentaire est résolu.",
@@ -91697,7 +91810,19 @@
         "beta.cMoved": "Ce passage a changé depuis — sa section a été ouverte",
         "beta.cRefresh": "Actualiser", "beta.cClose": "Fermer",
         "beta.cVia": "via « {title} »",
-        "beta.cResolvedTag": "résolu"
+        "beta.cResolvedTag": "résolu",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.de, {
         "beta.cAllResolved": "Alles erledigt — jeder Leserkommentar ist abgehakt.",
@@ -91764,7 +91889,19 @@
         "beta.cMoved": "Diese Passage hat sich seitdem geändert — ihr Abschnitt wurde geöffnet",
         "beta.cRefresh": "Aktualisieren", "beta.cClose": "Schließen",
         "beta.cVia": "über „{title}“",
-        "beta.cResolvedTag": "erledigt"
+        "beta.cResolvedTag": "erledigt",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.it, {
         "beta.cAllResolved": "Tutto in pari — ogni commento è risolto.",
@@ -91831,7 +91968,19 @@
         "beta.cMoved": "Quel passo è cambiato nel frattempo — è stata aperta la sua sezione",
         "beta.cRefresh": "Aggiorna", "beta.cClose": "Chiudi",
         "beta.cVia": "tramite «{title}»",
-        "beta.cResolvedTag": "risolto"
+        "beta.cResolvedTag": "risolto",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.pt, {
         "beta.cAllResolved": "Tudo em dia — todos os comentários estão resolvidos.",
@@ -91898,7 +92047,19 @@
         "beta.cMoved": "Essa passagem mudou entretanto — foi aberta a sua secção",
         "beta.cRefresh": "Atualizar", "beta.cClose": "Fechar",
         "beta.cVia": "via «{title}»",
-        "beta.cResolvedTag": "resolvido"
+        "beta.cResolvedTag": "resolvido",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.nl, {
         "beta.cAllResolved": "Helemaal bij — elke lezersreactie is afgehandeld.",
@@ -91965,7 +92126,19 @@
         "beta.cMoved": "Die passage is sindsdien veranderd — de sectie is geopend",
         "beta.cRefresh": "Vernieuwen", "beta.cClose": "Sluiten",
         "beta.cVia": "via “{title}”",
-        "beta.cResolvedTag": "afgehandeld"
+        "beta.cResolvedTag": "afgehandeld",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.pl, {
         "beta.cAllResolved": "Wszystko załatwione — każdy komentarz jest rozwiązany.",
@@ -92032,7 +92205,19 @@
         "beta.cMoved": "Ten fragment się zmienił — otwarto jego sekcję",
         "beta.cRefresh": "Odśwież", "beta.cClose": "Zamknij",
         "beta.cVia": "przez „{title}”",
-        "beta.cResolvedTag": "rozwiązane"
+        "beta.cResolvedTag": "rozwiązane",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.ru, {
         "beta.cAllResolved": "Всё разобрано — каждый комментарий отмечен как решённый.",
@@ -92099,7 +92284,19 @@
         "beta.cMoved": "Этот фрагмент изменился — открыт его раздел",
         "beta.cRefresh": "Обновить", "beta.cClose": "Закрыть",
         "beta.cVia": "через «{title}»",
-        "beta.cResolvedTag": "решено"
+        "beta.cResolvedTag": "решено",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.tr, {
         "beta.cAllResolved": "Hepsi tamam — tüm okur yorumları çözüldü.",
@@ -92166,7 +92363,19 @@
         "beta.cMoved": "O pasaj o zamandan beri değişti — bölümü açıldı",
         "beta.cRefresh": "Yenile", "beta.cClose": "Kapat",
         "beta.cVia": "“{title}” üzerinden",
-        "beta.cResolvedTag": "çözüldü"
+        "beta.cResolvedTag": "çözüldü",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.ar, {
         "beta.cAllResolved": "لا شيء متبقٍّ — كل تعليقات القرّاء محلولة.",
@@ -92233,7 +92442,19 @@
         "beta.cMoved": "تغيّر ذلك المقطع منذ ذلك الحين — فُتح قسمه بدلًا منه",
         "beta.cRefresh": "تحديث", "beta.cClose": "إغلاق",
         "beta.cVia": "عبر «{title}»",
-        "beta.cResolvedTag": "محلول"
+        "beta.cResolvedTag": "محلول",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS.ja, {
         "beta.cAllResolved": "すべて対応済みです — 読者のコメントはすべて解決済みです。",
@@ -92300,7 +92521,19 @@
         "beta.cMoved": "その箇所はその後変更されました — セクションを開きました",
         "beta.cRefresh": "更新", "beta.cClose": "閉じる",
         "beta.cVia": "「{title}」経由",
-        "beta.cResolvedTag": "解決済み"
+        "beta.cResolvedTag": "解決済み",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
       Object.assign(UI_STRINGS["zh-Hans"], {
         "beta.cAllResolved": "全部处理完毕 — 所有读者评论都已解决。",
@@ -92367,7 +92600,19 @@
         "beta.cMoved": "该段落此后已改动 — 已打开其所在章节",
         "beta.cRefresh": "刷新", "beta.cClose": "关闭",
         "beta.cVia": "来自“{title}”",
-        "beta.cResolvedTag": "已解决"
+        "beta.cResolvedTag": "已解决",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again."
       });
 
       /* ==== BEUK:next-strings ==== */
@@ -94750,6 +94995,7 @@
         "ir.k.arcCopy": "यह {name} के लिए तैयार की गई रिलीज़ से पहले की प्रति है। इसके कॉपीराइट पेज पर वह पंक्ति बनी रहती है।",
         "ir.k.arcCopyNameless": "यह रिलीज़ से पहले की प्रति है, पर इसकी कोई भी पंक्ति यह नहीं बताती कि यह किसके लिए तैयार की गई थी।",
         "arcp.arcCopyRefused": "यह किताब खुद रिलीज़ से पहले की एक प्रति है, इसलिए इसे वैसी प्रति के रूप में नहीं भेजा जा सकता।",
+        "arcp.detailsRedactedRefused": "आपकी किताब के शीर्षक, उपशीर्षक, लेखक, विवरण या पीछे के कवर के ब्लर्ब में छिपे हुए शब्द हैं (||…||)। ARC पाठक उन्हें EPUB में या साइन अप पेज पर देख लेंगे, इसलिए अभियान शुरू करने के लिए वहाँ से || चिह्न हटा दें।",
         "everych.open": "हर अध्याय पर लागू करें…",
         "everych.title": "इस अध्याय की सेटिंग्स हर अध्याय पर लागू करें",
         "everych.scope": "हर अध्याय का मतलब है किताब के मुख्य हिस्से का हर सेक्शन, भाग-विभाजकों को छोड़कर। जो अध्याय एक्सपोर्ट में शामिल नहीं हैं, वे भी बदलेंगे। शुरुआती पन्ने और आखिरी पन्ने नहीं बदलेंगे।",
@@ -96423,6 +96669,18 @@
         "beta.readerCap": "इस कॉपी में पहले से 50 नाम वाले पाठक हैं।",
         "beta.closeOpen": "खुला लिंक बंद करें",
         "beta.openClosed": "खुला लिंक बंद हो गया",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again.",
         "beta.readerElsewhere": "यह लिंक किसी दूसरे डिवाइस पर बना था। नया लिंक पाने के लिए इसे बंद करें और पाठक को फिर से जोड़ें।",
         "beta.closeForTitle": "{name} का लिंक बंद करें?",
         "beta.closeForBody": "जो भी {name} का लिंक खोलेगा, उसे एक शांत-सा संदेश दिखेगा कि कॉपी बंद है। बंद लिंक दोबारा नहीं खोला जा सकता। जो टिप्पणियाँ आ चुकी हैं, वे आपके पास रहेंगी।",
@@ -98589,6 +98847,7 @@
         "ir.k.arcCopy": "ही {name} यांच्यासाठी तयार केलेली प्रकाशनापूर्वीची प्रत आहे. तिच्या कॉपीराइट पानावर ती ओळ तशीच राहते.",
         "ir.k.arcCopyNameless": "ही प्रकाशनापूर्वीची प्रत आहे, पण ती कोणासाठी तयार केली हे तिच्यातली कोणतीही ओळ सांगत नाही.",
         "arcp.arcCopyRefused": "हे पुस्तक स्वतःच प्रकाशनापूर्वीची प्रत आहे, त्यामुळे ते तशी प्रत म्हणून पाठवता येत नाही.",
+        "arcp.detailsRedactedRefused": "तुमच्या पुस्तकाच्या शीर्षकात, उपशीर्षकात, लेखकाच्या नावात, वर्णनात किंवा मागच्या मुखपृष्ठावरच्या पुस्तक-परिचयात लपवलेले शब्द आहेत (||…||). ARC वाचकांना ते EPUB मध्ये किंवा नोंदणी पानावर दिसतील, म्हणून मोहीम सुरू करण्यासाठी तिथली || चिन्हे काढा.",
         "everych.open": "प्रत्येक प्रकरणाला लावा…",
         "everych.title": "या प्रकरणाची सेटिंग्ज प्रत्येक प्रकरणाला लावा",
         "everych.scope": "प्रत्येक प्रकरण म्हणजे पुस्तकाच्या मुख्य भागातील भाग-विभाजक सोडून प्रत्येक विभाग. एक्सपोर्टमध्ये समाविष्ट नसलेली प्रकरणेही बदलतात. सुरुवातीची पाने आणि शेवटची पाने बदलत नाहीत.",
@@ -100262,6 +100521,18 @@
         "beta.readerCap": "या प्रतीवर आधीच 50 नाव असलेले वाचक आहेत.",
         "beta.closeOpen": "खुली लिंक बंद करा",
         "beta.openClosed": "खुली लिंक बंद केली",
+        "beta.look.old": "Plain layout — made before the book’s look. Republish to give it the look.",
+        "beta.look.building": "Building the book’s look…",
+        "beta.look.ready": "In the book’s look",
+        "beta.look.plain": "Plain layout —",
+        "beta.look.why.busy": "the build queue was busy. Republish to try again.",
+        "beta.look.why.timeout": "building the look took too long. Republish to try again.",
+        "beta.look.why.memory": "there wasn’t enough memory to build the look.",
+        "beta.look.why.failed": "the look couldn’t be built.",
+        "beta.look.why.css": "the book’s design couldn’t be checked safely.",
+        "beta.look.why.too-big": "the book is too large to set in its look for readers.",
+        "beta.look.why.unfinished": "the build didn’t finish. Republish to try again.",
+        "beta.look.why.changed": "the book was saved while its look was building. Republish to try again.",
         "beta.readerElsewhere": "ही लिंक दुसऱ्या डिव्हाइसवर बनवली होती. नवी लिंक मिळवण्यासाठी ती बंद करा आणि वाचकाला पुन्हा जोडा.",
         "beta.closeForTitle": "{name} यांची लिंक बंद करायची?",
         "beta.closeForBody": "{name} यांची लिंक उघडणाऱ्या कोणालाही प्रत बंद झाल्याची सौम्य सूचना दिसेल. बंद केलेली लिंक पुन्हा उघडता येत नाही. आधी आलेल्या टिप्पण्या तुमच्याकडेच राहतात.",
@@ -100857,6 +101128,7 @@
               return '<div class="arc-row beta-row" data-share-id="' + esc(s.id) + '"><div class="a-main"><div class="a-name">' + esc(s.title) +
                 '<span class="beta-st ' + esc(s.status) + '">' + esc(t(st)) + '</span></div><div class="a-meta">' + esc(meta.join(" · ")) + "</div>" +
                 (s.status === "active" && !token && !openClosed ? '<div class="a-meta">' + esc(t("beta.linkElsewhere")) + "</div>" : "") +
+                (betaLookShown(s) ? '<div class="a-meta" data-beta-look="' + esc(s.look.status) + '">' + esc(betaLookLine(s.look)) + "</div>" : "") + /* BEUK:share-look */
                 '</div><div class="beta-btns">' + btns + "</div>" + (s.status === "active" ? betaRenderReaders(s) : "") + "</div>"; /* BEUK:named-links */
             }).join("");
           }
@@ -100875,7 +101147,84 @@
         betaRenderSection();
         /* BEUK:named-links — each open copy's readers (their count, and whether Close the open link is offered) */
         await Promise.all(beta.shares.filter((s) => s.status === "active").map((s) => betaLoadReaders(s.id)));
+        betaLookPoll();
       }
+      /* BEUK:share-look — what a share's reader page looks like, said under the share. The server builds the look in the
+         background, so while any active share is still building the looks are fetched every 5 s (the list's looks only: no
+         reload of readers, no loading flag, a redraw only when one changed), for 3 minutes at most. */
+      const BETA_LOOK_POLL_MS = 5000, BETA_LOOK_POLL_MAX_MS = 180000;
+      let betaLookTimer = 0, betaLookSince = 0;
+      function betaLookLine(look) {
+        const st = look && look.status;
+        if (st === "old") return t("beta.look.old");
+        if (st === "building") return t("beta.look.building");
+        if (st === "ready") return t("beta.look.ready");
+        const known = ["busy", "timeout", "memory", "failed", "css", "too-big", "unfinished", "changed"];
+        const why = look && known.indexOf(look.why) !== -1 ? look.why : "failed";
+        return t("beta.look.plain") + " " + t("beta.look.why." + why);
+      }
+      /* Only an active share can be opened by a reader, so only it says its look and only it counts as building. */
+      function betaLookShown(s) { return !!(s && s.status === "active" && s.look); }
+      function betaLookBuilding(shares) { return shares.some((s) => betaLookShown(s) && s.look.status === "building"); }
+      /* Lays a fresh list's looks over the shown shares (nothing else of a share is touched); true when one changed. */
+      function betaLookMerge(current, fresh) {
+        let changed = false;
+        fresh.forEach((f) => {
+          const s = f && current.find((x) => x && x.id === f.id);
+          if (!s || !f.look) return;
+          const a = s.look, b = f.look;
+          if (!a || a.status !== b.status || (a.why || null) !== (b.why || null)) changed = true;
+          s.look = b;
+        });
+        return changed;
+      }
+      /* Open = the export screen holding the section is open (its .modal-back.open), not "has a layout box": the 2.0
+         studio keeps the section in a group that is closed when the screen opens, and a closed group has no box. */
+      function betaSecOpen() { const sec = $("betaSec"); return !!(sec && sec.isConnected && sec.closest(".modal-back.open")); }
+      function betaLookPoll() {
+        if (betaLookTimer) { clearTimeout(betaLookTimer); betaLookTimer = 0; }
+        if (!betaLookBuilding(beta.shares)) { betaLookSince = 0; return; }
+        if (!betaLookSince) betaLookSince = Date.now();
+        if (Date.now() - betaLookSince >= BETA_LOOK_POLL_MAX_MS) return;
+        const book = cloud.linkedId;
+        betaLookTimer = setTimeout(async () => {
+          betaLookTimer = 0;
+          /* the section was closed or the book changed while the timer waited: stop (opening it again reloads the list) */
+          if (!betaSecOpen() || betaGate() !== "ready" || cloud.linkedId !== book) { betaLookSince = 0; return; }
+          const r = await apiFetch("/api/shares?manuscriptId=" + encodeURIComponent(book), {});
+          if (!betaSecOpen() || cloud.linkedId !== book) { betaLookSince = 0; return; }
+          if (r && Array.isArray(r.shares) && betaLookMerge(beta.shares, r.shares)) betaRenderSection();
+          betaLookPoll();
+        }, BETA_LOOK_POLL_MS);
+      }
+      SELF_CHECKS.push(
+        { id: "beta.look-line.says-each-look", feature: "beta", name: "Beta readers list: betaLookLine says, per share, whether readers get the book's own look (old, building, ready) or why they get the plain layout (one line per reason; an unknown reason reads as the build failing)",
+          run() {
+            const bad = [];
+            const want = [["old", null, "beta.look.old"], ["building", null, "beta.look.building"], ["ready", null, "beta.look.ready"]];
+            want.forEach((w) => { if (betaLookLine({ status: w[0], why: w[1] }) !== t(w[2])) bad.push(w[0]); });
+            ["busy", "timeout", "memory", "failed", "css", "too-big", "unfinished", "changed"].forEach((w) => {
+              const got = betaLookLine({ status: "plain", why: w }), exp = t("beta.look.plain") + " " + t("beta.look.why." + w);
+              if (got !== exp) bad.push("plain/" + w);
+              if (t("beta.look.why." + w) === "beta.look.why." + w) bad.push("no string for " + w);
+            });
+            const fb = t("beta.look.plain") + " " + t("beta.look.why.failed");
+            if (betaLookLine({ status: "plain", why: "nonsense" }) !== fb || betaLookLine({ status: "plain", why: null }) !== fb) bad.push("fallback");
+            /* the line and the poll belong to active shares only */
+            const sh = [{ id: "a", status: "revoked", look: { status: "building", why: null } }, { id: "b", status: "expired", look: { status: "building", why: null } }, { id: "c", status: "active", look: { status: "ready", why: null } }];
+            if (betaLookShown(sh[0]) || betaLookShown(sh[1]) || !betaLookShown(sh[2])) bad.push("line shown for a share readers cannot open");
+            if (betaLookBuilding(sh)) bad.push("a revoked/expired share counted as building");
+            sh[2].look = { status: "building", why: null };
+            if (!betaLookBuilding(sh)) bad.push("an active building share not counted");
+            /* the light poll redraws only on a change, and touches nothing but the look */
+            const cur = [{ id: "c", status: "active", title: "T", look: { status: "building", why: null } }];
+            if (betaLookMerge(cur, [{ id: "c", status: "revoked", title: "X", look: { status: "building", why: null } }])) bad.push("same look read as a change");
+            if (cur[0].status !== "active" || cur[0].title !== "T") bad.push("the merge touched more than the look");
+            if (!betaLookMerge(cur, [{ id: "c", look: { status: "plain", why: "timeout" } }]) || cur[0].look.why !== "timeout") bad.push("a changed look not taken");
+            if (betaLookMerge(cur, [{ id: "zzz", look: { status: "ready", why: null } }])) bad.push("an unknown share read as a change");
+            return scVerdict(bad.length === 0, bad.length ? "wrong: " + bad.join(", ") : "3 statuses and 8 reasons read from their strings; an unknown reason falls back to “" + fb + "”");
+          } }
+      );
       async function betaCreate() {
         if (betaGate() !== "ready" || beta.busy) return;
         const days = parseInt(beta.opts.days || "0", 10);
