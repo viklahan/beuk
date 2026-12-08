@@ -6,14 +6,16 @@ import { useBook } from '../book/BookProvider';
 import type { OutlineRow } from '../book/outlineRows';
 import { closureIfLoaded, loadClosure } from '../closure/index';
 import { caretOffset, settleActiveEditor } from '../editor/active';
-import { snapshotLabel } from '../history/HistoryDialog';
+import { fmtNum, snapshotLabel } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
+import { useConfirm } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
 import { useDismissToasts, useToast } from '../shell/Toasts';
 import {
-  chopDelete, chopDuplicate, chopMenuItems, chopMerge, chopMessage, chopSplit, chopSplitWhy, chopUndo,
+  chopDelete, chopDuplicate, chopMenuItems, chopMerge, chopMessage, chopRestore, chopSplit, chopSplitWhy, chopUndo, emptyRemoved, removedList,
   type ChopDone, type ChopEnv, type ChopRec, type MenuItem,
 } from './chop';
+import { toggleIncluded } from '../structure/structure';
 
 /* BEUK:chapterops — the row's action menu and the Undo toast (1.0's
    chopRowButton, chopOpenMenu, chopPlaceMenu, chopMenuPick, chopRun's
@@ -39,8 +41,10 @@ import {
 
 type Open = { id: string; index: number; items: MenuItem[] };
 
-export function useChapterOps({ openHistory }: { openHistory: () => void }): { tools: (row: OutlineRow) => ReactNode; menu: ReactNode } {
-  const { t } = useLocale();
+export function useChapterOps({ openHistory }: { openHistory: () => void }): { tools: (row: OutlineRow) => ReactNode; menu: ReactNode; removed: ReactNode } {
+  const { t, lang } = useLocale();
+  const confirm = useConfirm();
+  const [rmOpen, setRmOpen] = useState(false);
   const bk = useBook();
   const toast = useToast();
   const dismiss = useDismissToasts();
@@ -99,7 +103,7 @@ export function useChapterOps({ openHistory }: { openHistory: () => void }): { t
     }
   };
 
-  const finish = (e: ChopEnv, done: ChopDone | null, icon: 'Trash2' | 'CopyPlus' | 'Scissors' | 'Merge', viaKeyboard: boolean) => {
+  const finish = (e: ChopEnv, done: ChopDone | null, icon: 'Trash2' | 'CopyPlus' | 'Scissors' | 'Merge' | 'Undo2', viaKeyboard: boolean) => {
     if (!done) return;
     bkRef.current.select(indexOf(e.ydoc, done.activeId));
     toast(chopMessage(done.rec, t as ChopEnv['t']), icon, {
@@ -118,7 +122,10 @@ export function useChapterOps({ openHistory }: { openHistory: () => void }): { t
     settleActiveEditor(); // the open chapter's pending normalisation first, so the text the operation reads is settled
     const e = env();
     if (!e) return;
-    if (it.act === 'del') {
+    if (it.act === 'leave') {
+      // a page Beuk builds: the eye's toggle (Leave out of the book / Put back in the book)
+      toggleIncluded(e.c, e.ydoc, id);
+    } else if (it.act === 'del') {
       const r = chopDelete(e, id);
       if (r === 'keepOne') toast(t('chop.keepOne'), 'TriangleAlert');
       else finish(e, r, 'Trash2', viaKeyboard);
@@ -218,8 +225,8 @@ export function useChapterOps({ openHistory }: { openHistory: () => void }): { t
 
   const AUTO = ready ? closureIfLoaded()!.api.AUTO_TYPES : null;
   const tools = (row: OutlineRow): ReactNode => {
-    // 1.0's chopRowButton: a button wherever the menu has items (every section but a generated page)
-    if (!AUTO || !ydoc || !row.isSection || AUTO.includes(row.type)) return null;
+    // 1.0's chopRowButton: a button wherever the menu has items; Batch 1: a generated page's menu holds Leave out / Put back
+    if (!AUTO || !ydoc || !row.isSection) return null;
     const expanded = open?.id === row.id;
     return (
       <button
@@ -251,7 +258,94 @@ export function useChapterOps({ openHistory }: { openHistory: () => void }): { t
         document.body,
       )
     : null;
-  return { tools, menu };
+  /* Batch 1 (V 2026-12-08): "Recently removed", the panel's fourth group, shown only while it holds something, collapsed
+     until opened. Each row: the section's name, when it was removed, its words, and Restore (a chapter operation with
+     its own Undo toast). Empty clears it for good, after Beuk's own dialog names how many sections and words go. */
+  const c0 = ready ? closureIfLoaded() : null;
+  const list = ydoc && c0 ? removedList(ydoc) : [];
+  const wordsOf = (sec: unknown): number => {
+    try {
+      return c0 ? Number(c0.api.sectionWords(c0.api.normalizeSection(sec))) || 0 : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const whenOf = (iso: string): string => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return t('rm.removedAt', { when: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d) });
+  };
+  const restore = (id: string) => {
+    settleActiveEditor();
+    const e = env();
+    if (!e) return;
+    finish(e, chopRestore(e, id), 'Undo2', false);
+  };
+  const empty = async () => {
+    const y = bkRef.current.book?.ydoc;
+    if (!y) return;
+    const now = removedList(y);
+    if (!now.length) return;
+    const words = now.reduce((n, x) => n + wordsOf(x.section), 0);
+    const ok = await confirm({
+      title: t('rm.emptyTitle'), body: t('rm.emptyBody', { n: fmtNum(now.length, lang), words: fmtNum(words, lang) }),
+      yes: t('rm.emptyYes'), no: t('rm.cancel'), defaultNo: true,
+    });
+    if (ok !== true || bkRef.current.book?.ydoc !== y) return;
+    emptyRemoved(y);
+    toast(t('rm.emptied'), 'Trash2');
+  };
+  const removed = list.length ? (
+    <>
+      <button
+        type="button"
+        className="group-label group-toggle"
+        data-og="removed"
+        aria-expanded={rmOpen ? 'true' : 'false'}
+        aria-controls="og-removed"
+        aria-label={t('rm.group') + ' — ' + t('side.groupCount', { n: list.length })}
+        onClick={() => setRmOpen((o) => !o)}
+      >
+        <Icon name="ChevronDown" className="og-chev" />
+        <span className="og-name">{t('rm.group')}</span>
+        <span className="og-count" aria-hidden="true">
+          {fmtNum(list.length, lang)}
+        </span>
+      </button>
+      <div className={'outline-group rm-group' + (rmOpen ? '' : ' og-collapsed')} id="og-removed" data-og-group="removed">
+        {rmOpen &&
+          list.map((x) => {
+            const name = c0 ? String(c0.api.chopName(x.section)) : String(x.section.title ?? '');
+            const w = wordsOf(x.section);
+            return (
+              <div key={x.section.id} className="sec-item rm-item" data-removed={x.section.id}>
+                <span className="drag">
+                  <Icon name="Trash2" />
+                </span>
+                <span className="sec-name">
+                  {name}
+                  <small className="rm-when">{whenOf(x.removedAt)}</small>
+                </span>
+                <span className="sec-wc">{fmtNum(w, lang) + ' ' + t('side.wordUnit', { count: w })}</span>
+                <button type="button" className="mini rm-restore" data-act="restore" title={t('rm.restore')} aria-label={t('rm.restoreFor', { name })} onClick={() => restore(x.section.id)}>
+                  <Icon name="Undo2" />
+                </button>
+              </div>
+            );
+          })}
+        {rmOpen && (
+          <div className="og-extra">
+            <button type="button" id="btnEmptyRemoved" onClick={() => void empty()}>
+              <Icon name="Trash2" />
+              {t('rm.empty')}
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  ) : null;
+
+  return { tools, menu, removed };
 }
 
 function MenuButton({ it, sep, onPick }: { it: MenuItem; sep: boolean; onPick: (it: MenuItem, viaKeyboard: boolean) => void }) {

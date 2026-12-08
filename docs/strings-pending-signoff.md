@@ -19257,7 +19257,7 @@ How the drafts were made:
 - **ja** 日本語: `本の書名、副題、著者名、説明、または裏表紙の紹介文に隠した語句（||…||）があります。ARCの読者にはEPUBや申し込みページでそれが見えてしまうため、キャンペーンを始めるには、そこにある || 記号を外してください。`
 - **zh-Hans** 简体中文: `这本书的书名、副标题、作者、简介或封底文案中有隐藏的文字（||…||）。ARC 读者会在 EPUB 或报名页面上看到它们，所以请删除那里的 || 标记，再开始活动。`
 
-## 40. Delete every page, and Recently removed (14 keys, 2026-12-08)
+## 40. Delete every page, and Recently removed (15 keys, 2026-12-08)
 
 > **Status: UNSIGNED.** English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not read by a native speaker. No translation service or API was called. The section number may change when another branch's section merges first (take the next free number at merge).
 
@@ -19522,3 +19522,23 @@ How the drafts were made:
 - **mr** मराठी: `पुस्तकात परत घ्या`
 - **ja** 日本語: `本に戻す`
 - **zh-Hans** 简体中文: `放回书中`
+
+### `history.auto.chopRestore`
+
+The History label of a Restore's snapshot; follows each pack's `history.auto.chopDelete`.
+
+- **en** (source, Claude's): Before restoring {name}
+- **es** Español: `Antes de restaurar {name}`
+- **fr** Français: `Avant de restaurer {name}`
+- **de** Deutsch: `Vor dem Wiederherstellen von {name}`
+- **it** Italiano: `Prima di ripristinare {name}`
+- **pt** Português: `Antes de restaurar {name}`
+- **nl** Nederlands: `Voor het terugzetten van {name}`
+- **pl** Polski: `Przed przywróceniem {name}`
+- **ru** Русский: `Перед восстановлением {name}`
+- **tr** Türkçe: `{name} geri yüklenmeden önce`
+- **ar** العربية: `قبل استعادة {name}`
+- **hi** हिन्दी: `{name} वापस लाने से पहले`
+- **mr** मराठी: `{name} परत आणण्यापूर्वी`
+- **ja** 日本語: `{name} を元に戻す前`
+- **zh-Hans** 简体中文: `恢复 {name} 之前`

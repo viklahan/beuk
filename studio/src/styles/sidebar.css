@@ -28,6 +28,9 @@ html[dir="rtl"] .group-toggle[aria-expanded="false"] .og-chev { transform: rotat
 .sec-item .mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .sec-item .mini svg { width: 13px; height: 13px; }
 .sec-tools { display: none; align-items: center; gap: 1px; flex: 0 0 auto; }
+/* Batch 1: Recently removed (chapters/ChapterOps.tsx), the outline's own rows; Restore always shown (no hover on touch) */
+.rm-item { cursor: default; }
+.rm-item .sec-name .rm-when { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); }
 .sec-tools:empty { display: none !important; }
 .sec-item.active .sec-tools, .sec-item:hover .sec-tools { display: inline-flex; }
 

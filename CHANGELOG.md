@@ -4,6 +4,23 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — Delete any page you wrote; Recently removed keeps it until you empty it
+
+- **Every page you write can be deleted.** A Dedication, Preface, Foreword, Epigraph, About the Author or any other
+  page you write now has Delete on its "…" menu, as chapters and parts already had. Before, only body sections could
+  be deleted, so a stray front-matter page could not be removed at all (V: "I see we add chapter, parts, pages,
+  sections but do not see any delete button?").
+- **Recently removed.** A deleted section no longer disappears when the 10-second Undo goes. It waits in "Recently
+  removed", a group at the foot of the left panel that shows only while it holds something. Each row has the
+  section's name, when it was removed, its words, and Restore, which puts it back where it was (after the section
+  that came before it, else before the one that came after, else at the end of its own group) with its own Undo and a
+  "Before restoring …" History snapshot. Nothing is ever cleared on a timer: the list is kept, with the book, until
+  you press Empty and confirm in a dialog that names how many sections and words will go (V: "keep until emptied").
+  Nothing that builds the book reads the list: exports, word counts and the contents leave a removed section out.
+- **The pages Beuk builds get a "…" too.** The Cover, Half Title, Title Page, Copyright page and Contents offer
+  "Leave out of the book" / "Put back in the book" — the eye's toggle, found where you look for Delete. They are not
+  deleted: Beuk would only build them again.
+
 ## 2026-12-08 — Import: a file's own contents list stays out of the Preface; a "For …" line stays in the Dedication; the title and copyright pages' fields fit
 
 - **The title page's and copyright page's fields fit.** The author's name and the publisher each have a full line, and ISBN and Year stand side by side at the same height. Both pages had reused the chapter header's narrow "Chapter №" column, so a name read "Prasad Ma" and the ISBN box sat 14 px below Year. Self-check `generated.imprint-fields-fit` measures them.
