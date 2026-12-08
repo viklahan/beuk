@@ -7,7 +7,7 @@ import type { Db } from '../db.js';
 import { isUuid } from '../ids.js';
 import type { Mailer } from '../mailer.js';
 import { hydrateDoc } from '../pictures.js';
-import { renderSnapshot } from '../shares/render.js';
+import { redactPlain, renderSnapshot } from '../shares/render.js';
 import { arcApprovedEmail, arcDeclinedEmail, type ArcMailContext } from './emails.js';
 import { arcMailStatus, arcMailToken, arcSignupToken, sendArcMail, suppressionOf, type ArcSendOutcome } from './mail.js';
 import { ARC_PUBLIC_ID_RE, isArcCopyEpub, stampLineOf } from './stamp.js';
@@ -694,15 +694,16 @@ export async function waitForApproval(tx: Db, campaignId: string, readerId: stri
 }
 
 /** The reader email's title, author and language, from the campaign's
- *  frozen copy (as the claim page reads them, Task 6). */
+ *  frozen copy (as the claim page reads them, Task 6): each "||words||" in
+ *  the title or author a bar, as the reader sees it. */
 async function mailContext(db: Db, c: CampaignRow, readerId: string, config: Config): Promise<ArcMailContext> {
   const r = await db.query<{ title: string; author: string | null; language: string | null }>(
     `select s.title, s.snapshot->>'author' as author, s.snapshot->>'language' as language from shares s where s.id = $1`,
     [c.share_id],
   );
   const lang = arcLang(r.rows[0]?.language ?? '');
-  const author = (r.rows[0]?.author ?? '').trim() || arcT(lang)('arc.theAuthor');
-  return { lang, title: r.rows[0]?.title ?? '', author, mailToken: arcMailToken(config, readerId) };
+  const author = redactPlain(r.rows[0]?.author ?? '').trim() || arcT(lang)('arc.theAuthor');
+  return { lang, title: redactPlain(r.rows[0]?.title ?? ''), author, mailToken: arcMailToken(config, readerId) };
 }
 
 /** Why ARC mail cannot go from this server, or null when it can. */

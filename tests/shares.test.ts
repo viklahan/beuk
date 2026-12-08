@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { Client, createTestDb, registerUser, startTestServer, type TestServer } from './helpers.js';
 import type { Db } from '../src/db.js';
@@ -478,6 +479,61 @@ test('render unit: a redaction in a picture\'s alt text or caption (inline, scen
   assert.match(html, /alt="Plate of redacted house"/);
   assert.match(html, /<h2 class="ch-title">Pictured <span class="redacted">█{11}<\/span><\/h2>/);
   assert.match(html, /alt="Scene redacted"><figcaption>Cap <span class="redacted">█{9}<\/span><\/figcaption>/);
+});
+
+/* A redaction in the BOOK's own title, subtitle or author: the reader page's header and its <title> show the bars,
+   never the words. Barred when the page is served, so a copy frozen before this (its snapshot holds the words) is
+   barred too. The page's own script has "||" in it, so the "||" check reads the head and the header only. */
+const TITLE_REDACTED_META = { title: 'The ||Secret|| Book', subtitle: 'A ||Hidden|| tale', author: '||Jane Roe||', language: 'en' };
+function assertTitleBarred(html: string) {
+  for (const w of ['Secret', 'Hidden', 'Jane', 'Roe']) assert.equal(html.includes(w), false, `"${w}" leaked`);
+  const head = /<head>[\s\S]*?<\/head>/.exec(html)?.[0] ?? '';
+  const header = /<header class="rd-head">[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+  assert.ok(head && header, 'the page has its head and header');
+  for (const part of [head, header]) assert.equal(part.includes('||'), false, `"||" leaked: ${part.slice(0, 300)}`);
+  assert.ok(head.includes('<title>The ██████ Book — a reading copy</title>'), head);
+  assert.ok(header.includes('<h1 class="rd-book">The <span class="redacted">██████</span> Book</h1>'), header);
+  assert.ok(header.includes('<p class="rd-by"><em>A <span class="redacted">██████</span> tale</em></p>'), header);
+  assert.ok(header.includes('<p class="rd-by">by <span class="redacted">████ ███</span></p>'), header);
+}
+
+test('a redaction in the book title, subtitle or author reaches the reader page as bars, never its words', async () => {
+  const mid = await newManuscript(alice, { ...studioDoc, meta: TITLE_REDACTED_META });
+  const created = await newShare(alice, mid);
+  const page = await getHtml(created.path);
+  assert.equal(page.status, 200);
+  assertTitleBarred(page.html);
+  // A named link's page too.
+  const named = await alice.post(`/api/shares/${created.share.id}/readers`, { name: 'Rhea' });
+  assert.equal(named.status, 201, JSON.stringify(named.body));
+  const namedPage = await getHtml(`/read/${named.body.token as string}`);
+  assert.equal(namedPage.status, 200);
+  assertTitleBarred(namedPage.html);
+  // The writer's own list keeps the title as the writer typed it.
+  const list = await alice.get('/api/shares');
+  const mine = (list.body.shares as Array<Record<string, unknown>>).find((s) => s.id === created.share.id)!;
+  assert.equal(mine.title, 'The ||Secret|| Book');
+});
+
+test('a copy frozen before the fix (its stored snapshot holds the words) is barred when served', async () => {
+  const owner = (await db.query<{ id: string }>('select id from users where email = $1', ['alice-owner@example.com'])).rows[0].id;
+  const token = 'OldFrozenCopyToken_0123456789abc';
+  const snapshot = {
+    v: 1,
+    title: 'The ||Secret|| Book',
+    subtitle: 'A ||Hidden|| tale',
+    author: '||Jane Roe||',
+    language: 'en',
+    sections: [{ id: 'sec-one', kind: 'body', type: 'chapter', label: 'One', html: '<p data-p="0">It began.</p>' }],
+  };
+  await db.query(
+    `insert into shares (owner_id, manuscript_id, token_hash, title, snapshot, images, allow_comments, reader_name_required)
+     values ($1, null, $2, $3, $4, '{}'::jsonb, true, false)`,
+    [owner, createHash('sha256').update(token).digest('hex'), snapshot.title, JSON.stringify(snapshot)],
+  );
+  const page = await getHtml(`/read/${token}`);
+  assert.equal(page.status, 200);
+  assertTitleBarred(page.html);
 });
 
 test('comment rate limit: per IP per share, then per share overall', async () => {

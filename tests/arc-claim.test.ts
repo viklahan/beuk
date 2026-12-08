@@ -862,6 +862,53 @@ test('a hostile name, email, title or author is escaped on every page', async ()
   clean(closed.text);
 });
 
+test('a redaction in the book title or author reaches readers as bars on every claim page and email, never its words; the author is told the title as typed', async () => {
+  const { w, campaign, signup } = await campaignOn(arcOn.base, { approvalMode: 'approval' }, { title: 'The ||Secret|| Book', author: '||Jane Roe||' });
+  const since = arcMail.sent.length;
+  const barred = (where: string, text: string) => {
+    for (const word of ['Secret', 'Jane', 'Roe', '||Secret||', '||Jane']) assert.equal(text.includes(word), false, `${where}: "${word}" leaked`);
+  };
+  const claimPage = await get(arcOn.base, `/arc/${signup}`);
+  assert.equal(claimPage.status, 200);
+  barred('claim page', claimPage.text);
+  assert.ok(claimPage.text.includes('The ██████ Book — an advance copy from ████ ███'), claimPage.text.slice(0, 600));
+  const ref = refOf(await claim(arcOn.base, signup, { name: 'Rhea', email: 'redact-a@example.com', profile: 'https://www.goodreads.com/r' }), signup);
+  const codePage = await get(arcOn.base, `/arc/${signup}/check?r=${ref}`);
+  barred('code page', codePage.text);
+  const waiting = await check(arcOn.base, signup, ref, codeFor(arcMail, 'redact-a@example.com'));
+  assert.equal(waiting.status, 200);
+  barred('waiting page', waiting.text);
+  const b = await claimAndCheck(arcOn.base, arcMail, signup, 'Sam', 'redact-b@example.com', { profile: 'https://www.goodreads.com/s' });
+  assert.equal(b.answer.status, 200);
+  const [ra] = await rowOfEmail(campaign.shareId, 'redact-a@example.com');
+  const [rb] = await rowOfEmail(campaign.shareId, 'redact-b@example.com');
+  assert.equal((await w.c.post(`/api/arc/${campaign.id}/readers/${ra.id}/approve`)).status, 200);
+  assert.equal((await w.c.post(`/api/arc/${campaign.id}/readers/${rb.id}/decline`)).status, 200);
+  // Every email the readers were sent: code, pending, approved, declined.
+  const sent = arcMail.sent.slice(since);
+  for (const subject of [
+    'Your code for The ██████ Book',
+    'Your request for The ██████ Book is waiting for ████ ███',
+    '████ ███ approved your request for The ██████ Book',
+    'Your request for The ██████ Book', // declined
+  ]) {
+    assert.ok(sent.some((m) => m.subject === subject), `an email "${subject}" went: ${sent.map((m) => m.subject).join(' | ')}`);
+  }
+  for (const m of sent) {
+    barred(`email "${m.subject}" subject`, m.subject);
+    barred(`email "${m.subject}" text`, m.text);
+    barred(`email "${m.subject}" html`, String(m.html ?? ''));
+  }
+  // The author's own "a reader is waiting" email names the book as the author typed it.
+  const toAuthor = authorMail.to(w.email).filter((m) => /waiting for your approval/.test(m.subject));
+  assert.equal(toAuthor.length, 1);
+  assert.ok(toAuthor[0].subject.includes('The ||Secret|| Book'), toAuthor[0].subject);
+  assert.equal((await w.c.post(`/api/arc/${campaign.id}/close`)).status, 200);
+  const closed = await get(arcOn.base, `/arc/${signup}`);
+  assert.equal(closed.status, 410);
+  barred('closed page', closed.text);
+});
+
 test('unverified claims older than 24 hours are purged, nothing else', async () => {
   const { campaign, signup } = await campaignOn(arcOn.base);
   const at = (ms: number) => new Date(clock.getTime() - ms).toISOString();

@@ -1,6 +1,6 @@
 import { escAttr, escText, langDir, t, tText } from '../i18n/server.js';
 import { sanitizeHtml } from './sanitize.js';
-import type { Snapshot } from './render.js';
+import { barredWith, redactPlain, type Snapshot } from './render.js';
 
 /**
  * Server-rendered beta-reader pages, in the Paper aesthetic of the help
@@ -29,6 +29,11 @@ function esc(text: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+/** The book's title, subtitle or author in the page's header: escaped, each "||words||" in it as its bar, as a
+ *  chapter title shows one. Barred here, when the page is served, because a copy frozen before this holds the words
+ *  in its snapshot. Text with no redaction is exactly esc(text). */
+const barred = (text: string): string => barredWith(text, esc);
 
 /** The reader page's security headers. */
 export function readerHeaders(nonce: string): Record<string, string> {
@@ -395,9 +400,9 @@ export function renderReaderPage(input: ReaderPageInput): string {
     <header class="rd-head">
       <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="${escAttr(t(ui, 'reader.full.enter'))}" data-exit="${escAttr(t(ui, 'reader.full.exit'))}" data-fill="${escAttr(t(ui, 'reader.full.fill'))}" data-fill-exit="${escAttr(t(ui, 'reader.full.fillExit'))}">${escText(t(ui, 'reader.full.enter'))}</button>
       ${kicker}
-      <h1 class="rd-book">${esc(snapshot.title)}</h1>
-      ${snapshot.subtitle ? `<p class="rd-by"><em>${esc(snapshot.subtitle)}</em></p>` : ''}
-      ${snapshot.author ? `<p class="rd-by">${tText(ui, 'reader.by', { author: snapshot.author }, esc)}</p>` : ''}
+      <h1 class="rd-book">${barred(snapshot.title)}</h1>
+      ${snapshot.subtitle ? `<p class="rd-by"><em>${barred(snapshot.subtitle)}</em></p>` : ''}
+      ${snapshot.author ? `<p class="rd-by">${tText(ui, 'reader.by', { author: snapshot.author }, barred)}</p>` : ''}
       <details class="rd-nav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>
     </header>
     <main class="rd-page" id="rdRoot" data-base="${esc(base)}" data-section="${esc(cur?.id ?? '')}" data-allow="${input.allowComments ? '1' : '0'}"
@@ -413,7 +418,7 @@ ${html}
     </section>`;
   return shell({
     nonce,
-    title: t(ui, 'reader.title', { title: snapshot.title }),
+    title: t(ui, 'reader.title', { title: redactPlain(snapshot.title) }),
     lang: snapshot.language,
     ui,
     body,
