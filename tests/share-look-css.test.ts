@@ -74,9 +74,44 @@ test('the scope edge holds', () => {
     const r = checkLookCss(css, SCOPE);
     assert.equal(r.ok, false, `should refuse: ${css}`);
   }
-  // Comments go, and the check sees what is served.
-  assert.deepEqual(checkLookCss('/* note */.rd-booklook p{color:red}', SCOPE), { ok: true, css: '.rd-booklook p{color:red}' });
-  assert.equal(checkLookCss('.rd-booklook p{width:expr/**/ession(1)}', SCOPE).ok, false);
+  // Comments go (one space each), and the check sees what is served.
+  assert.deepEqual(checkLookCss('/* note */.rd-booklook p{color:red}', SCOPE), { ok: true, css: ' .rd-booklook p{color:red}' });
+  // A comment cannot splice a function name together: what is served has none.
+  const split = checkLookCss('.rd-booklook p{width:expr/**/ession(1)}', SCOPE);
+  assert.deepEqual(split, { ok: true, css: '.rd-booklook p{width:expr ession(1)}' });
+});
+
+test('a removed comment cannot make a new one', () => {
+  // `/` + `/**/` + `*` once became `/*` in the output: the check read the
+  // following `"` as a string, the browser read a comment and then live rules.
+  const probe = '.rd-booklook p{a://**/*"*/}body{color:red;background:url(https://evil.example/x)}.rd-booklook q{b:"}';
+  const r = checkLookCss(probe, SCOPE);
+  assert.ok(!r.ok || !r.css.includes('/*'), `served ${JSON.stringify(r.ok && r.css)}`);
+  // A comment is a token separator: it leaves one space behind.
+  assert.deepEqual(checkLookCss('.rd-booklook/**/p{color:red}', SCOPE), { ok: true, css: '.rd-booklook p{color:red}' });
+});
+
+test('a quote inside an unquoted url( in a selector is not a string', () => {
+  // The browser reads `url(x"` as a bad url swallowing to the next `)`; the
+  // check once read the quote as a string and missed a live `body` rule.
+  const probe = '.rd-booklook url(x"){}body{color:red;background:url(https://evil.example/x)}.rd-booklook p{"){}';
+  const r = checkLookCss(probe, SCOPE);
+  assert.equal(r.ok, false, `served ${JSON.stringify(r.ok && r.css)}`);
+  // Functions in a selector only as pseudo-classes.
+  for (const css of ['.rd-booklook URL(x){}', '.rd-booklook p:lang(ar) foo(x){}', '.rd-booklook (x){}']) {
+    assert.equal(checkLookCss(css, SCOPE).ok, false, `should refuse: ${css}`);
+  }
+  assert.equal(checkLookCss('.rd-booklook p:not(.x):nth-child(2n+1){color:red}', SCOPE).ok, true);
+});
+
+test('</style is checked on the text that is served', () => {
+  for (const css of ['.rd-booklook </sty/**/le><p>{}', '.rd-booklook p{a:</sty/**/le>}', '.rd-booklook p{a:<b}']) {
+    const r = checkLookCss(css, SCOPE);
+    assert.equal(r.ok, false, `should refuse: ${css} (served ${JSON.stringify(r.ok && r.css)})`);
+    if (!r.ok) assert.ok(r.why.includes('<'), `why ${JSON.stringify(r.why)} should name the "<"`);
+  }
+  // `>` as a combinator still passes.
+  assert.equal(checkLookCss('.rd-booklook .texts > .tx:first-child{margin-top:0}', SCOPE).ok, true);
 });
 
 test('redaction widths become scoped rules', () => {

@@ -8,8 +8,10 @@
  * refuses anything that could load from off-site or reach outside the
  * scope class, so a tampered or unexpected sheet never reaches a reader.
  *
- *   - Comments are stripped first; the check sees exactly the text that
- *     is served, and the text served is what was checked.
+ *   - Each comment is replaced by one space first; every check runs on
+ *     that text, and that text (less @page) is what is served. Strings,
+ *     comments and url tokens are then read as the browser reads them
+ *     (lexCheck) before the structural scan.
  *   - Style rules: every comma-separated selector starts with the scope,
  *     followed by whitespace, ".", ":" or the end, and the scope's
  *     compound is not followed by a sibling combinator (+ or ~). No
@@ -82,6 +84,11 @@ function stringEnd(t: string, i: number, to: number = t.length): number {
   return refuse(`unterminated string ${JSON.stringify(t.slice(i, Math.min(to, i + 40)))}`);
 }
 
+/**
+ * Each comment becomes one space: CSS Syntax treats a comment as a token
+ * separator, and removing it outright can splice a new `/*` (or `</style`)
+ * out of the text on either side.
+ */
 function stripComments(css: string): string {
   let out = '';
   let i = 0;
@@ -94,6 +101,7 @@ function stripComments(css: string): string {
     } else if (c === '/' && css[i + 1] === '*') {
       const e = css.indexOf('*/', i + 2);
       if (e < 0) refuse('unterminated comment');
+      out += ' ';
       i = e + 2;
     } else {
       out += c;
@@ -101,6 +109,50 @@ function stripComments(css: string): string {
     }
   }
   return out;
+}
+
+/** What an unquoted url() may hold: nothing that is a string, block, comment or escape to the browser. */
+const INERT_URL_RE = /^[A-Za-z0-9._~/:;,+=%?#&!$-]*$/;
+
+/**
+ * BEUK:booklook — one pass over the served text that reads strings, comments
+ * and url tokens as the browser's tokenizer does, so the structural scan that
+ * follows (which treats every quote as a string) cannot disagree with it.
+ * Every `url(` outside a string counts, whatever comes before it: a quoted
+ * argument is a string either way; an unquoted one must be inert text up to
+ * its `)`, so it means the same whether or not the browser makes it a url
+ * token. No `/*` may survive outside a string, no backslash outside a string,
+ * no `<` outside a string (the generator never emits one; `>` stays a
+ * combinator).
+ */
+function lexCheck(t: string): void {
+  let i = 0;
+  while (i < t.length) {
+    const c = t[i];
+    if (isQuote(c)) {
+      i = stringEnd(t, i);
+      continue;
+    }
+    if (c === '/' && t[i + 1] === '*') refuse(`"/*" outside a string: ${JSON.stringify(t.slice(i, i + 12))}`);
+    if (c === '\\') refuse(`escape ${JSON.stringify(t.slice(i, i + 6))} outside a string`);
+    if (c === '<') refuse(`"<" outside a string: ${JSON.stringify(t.slice(i, i + 12))}`);
+    if ((c === 'u' || c === 'U') && t.slice(i, i + 4).toLowerCase() === 'url(') {
+      let k = i + 4;
+      while (k < t.length && isWs(t[k])) k++;
+      if (isQuote(t[k])) {
+        i = k;
+        continue;
+      }
+      const close = t.indexOf(')', k);
+      if (close < 0) refuse(`url(${t.slice(k, k + 40)} not closed`);
+      const value = t.slice(k, close).replace(/[ \t\n\r\f]+$/, '');
+      if (value.includes('\\')) refuse(`escape in url(${value})`);
+      if (!INERT_URL_RE.test(value)) refuse(`url ${JSON.stringify(value)} not allowed`);
+      i = close + 1;
+      continue;
+    }
+    i++;
+  }
 }
 
 /** Where a rule's prelude ends: the first "{", ";" or "}" outside brackets and strings. */
@@ -212,7 +264,16 @@ function checkSelectors(t: string, from: number, to: number, scope: string): voi
       continue;
     }
     if (c === '\\') refuse(`escape ${JSON.stringify(t.slice(i, i + 6))} in selector ${JSON.stringify(t.slice(from, to).trim())}`);
-    if (c === '(' || c === '[') depth++;
+    if (c === '(') {
+      // Functions in a selector only as pseudo-classes (`:lang(`, `:is(`, `:nth-child(`); never url(.
+      let j = i;
+      while (j > from && isIdentChar(t[j - 1])) j--;
+      const name = t.slice(j, i);
+      if (!name || t[j - 1] !== ':' || name.toLowerCase() === 'url') {
+        refuse(`${name}( in selector ${JSON.stringify(t.slice(from, to).trim())}`);
+      }
+      depth++;
+    } else if (c === '[') depth++;
     else if (c === ')' || c === ']') depth--;
     else if (c === ',' && depth === 0) {
       parts.push(t.slice(start, i));
@@ -294,10 +355,12 @@ function atName(prelude: string): string {
  */
 export function checkLookCss(css: string, scope: string): LookCssResult {
   if (!SCOPE_RE.test(scope)) return { ok: false, why: `bad scope ${JSON.stringify(scope)}` };
-  const close = /<\/style/i.exec(css);
-  if (close) return { ok: false, why: `${JSON.stringify(close[0])} not allowed` };
   try {
+    // Every check below runs on t, the text that is served.
     const t = stripComments(css);
+    const close = /<\/style/i.exec(t);
+    if (close) refuse(`${JSON.stringify(close[0])} not allowed`);
+    lexCheck(t);
     const drops: Array<[number, number]> = [];
     scanList(t, 0, t.length, scope, drops);
     let out = '';
