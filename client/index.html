@@ -47788,6 +47788,16 @@
         "p[style-name='Hanging'] => p:fresh", "p[style-name='Columns'] => p:fresh", "p[style-name='Columns Hanging'] => p:fresh",
         /* BEUK:wordparas — the flush opening paragraph of an indented book's Word export (Pandoc's style of that name too) */
         "p[style-name='First Paragraph'] => p:fresh",
+        /* BEUK:tocstyled — Word's contents styles, "toc 1" to "toc 9" (Pages names them "TOC 1"; the converter compares
+           style names without case) and the list's title style, "TOC Heading": a paragraph in one of them is an entry of
+           the file's own contents list, by what the file says it is. Read as p.beuk-toc and left out where the walk meets
+           it, as the lines under a Contents heading are: Beuk builds the book's contents itself. An entry that reads
+           "Preface" or "Chapter One" can then never open a section of its own (2026-12-08, a writer's Pages file: the
+           list's first entry, "Preface", opened a Preface and the rest of the list was printed in it). */
+        "p[style-name='toc 1'] => p.beuk-toc:fresh", "p[style-name='toc 2'] => p.beuk-toc:fresh", "p[style-name='toc 3'] => p.beuk-toc:fresh",
+        "p[style-name='toc 4'] => p.beuk-toc:fresh", "p[style-name='toc 5'] => p.beuk-toc:fresh", "p[style-name='toc 6'] => p.beuk-toc:fresh",
+        "p[style-name='toc 7'] => p.beuk-toc:fresh", "p[style-name='toc 8'] => p.beuk-toc:fresh", "p[style-name='toc 9'] => p.beuk-toc:fresh",
+        "p[style-name='TOC Heading'] => p.beuk-toc:fresh",
         /* BEUK:headdepths — Word's Heading 7, 8 and 9: the converter knows Heading 1 to 6 and set these as plain paragraphs.
            Each is a heading, handed on as an h6 that says its own level (irDocxHtmlToText reads the class). */
         "p[style-name='heading 7'] => h6.ir-level-7:fresh", "p[style-name='heading 8'] => h6.ir-level-8:fresh", "p[style-name='heading 9'] => h6.ir-level-9:fresh"] };
@@ -48161,7 +48171,7 @@
            and an OpenDocument heading at level 7 or deeper was read as level 6. Each now arrives as an h6 that says the
            level the file gave it (IR_MAMMOTH_OPTS sets a Word one as h6.ir-level-7 …, the OpenDocument reader writes
            data-ir-level itself), and the levels are ranked by that: a file of Heading 1, 7 and 9 holds three levels. */
-        doc.querySelectorAll("*").forEach((el) => { const lv = el.tagName === "H6" ? /(?:^|\s)ir-level-([789])(?:\s|$)/.exec(el.getAttribute("class") || "") : null; if (lv) el.setAttribute("data-ir-level", lv[1]); el.removeAttribute("style"); el.removeAttribute("class"); el.removeAttribute("lang"); });
+        doc.querySelectorAll("*").forEach((el) => { const lv = el.tagName === "H6" ? /(?:^|\s)ir-level-([789])(?:\s|$)/.exec(el.getAttribute("class") || "") : null; if (lv) el.setAttribute("data-ir-level", lv[1]); if (el.tagName === "P" && /(?:^|\s)beuk-toc(?:\s|$)/.test(el.getAttribute("class") || "")) el.setAttribute("data-ir-toc", "1"); /* BEUK:tocstyled */ el.removeAttribute("style"); el.removeAttribute("class"); el.removeAttribute("lang"); });
         const headLevelOf = (c) => Number(c.getAttribute("data-ir-level")) || Number(c.tagName.slice(1));
         /* BEUK:headlevels — depth is relative (irHeadDepths; V's ruling, 2026-11-20: the same book comes out the same
            from every format). A level the file never uses is no level, so its headings are set at their place among
@@ -48347,6 +48357,14 @@
           if (node.nodeType === 3) { flushAlign(); push(node.textContent); return; }
           if (node.nodeType !== 1) return;
           const tag = node.tagName.toLowerCase();
+          /* BEUK:tocstyled — an entry of the file's own contents list (a paragraph in a Word contents style): left out first, before any rule can read it as a line of the book */
+          if (tag === "p" && node.hasAttribute("data-ir-toc")) { flushAlign(); ir.tocLines = (ir.tocLines || 0) + 1; irAside("contents", node.textContent); return; }
+          /* and the short line standing right above those entries is the list's title, whatever words it is in ("Table of
+             Content", a Marathi title, "In this book:"): five words or fewer, not a sentence. A sentence there stays. */
+          if (tag === "p" && node.nextElementSibling && node.nextElementSibling.hasAttribute("data-ir-toc")) {
+            const v = node.textContent.replace(/\s+/g, " ").trim();
+            if (v && wordCountOf(v) <= 5 && !/[.!?…]$/.test(v)) { flushAlign(); ir.tocLines = (ir.tocLines || 0) + 1; irAside("contents", node.textContent); return; }
+          }
           /* BEUK:notesstood — a web page's note that no reference reaches, standing where its block stood (htmlRead): it is
              a note that stood, as a Markdown file's is (irMdNotes) — its place held by a block of its own, which irFinish
              sets as a paragraph of the section it lands in, under no number, and reports by what the page calls it */
