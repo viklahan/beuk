@@ -136,8 +136,7 @@ describe('a contact block on the title page goes to the manuscript details, not 
     expect(secs.filter((s) => s.kind === 'body').map((s) => s.title)).toEqual(['The Patch on the Wall', 'The Last Slice', 'Simple Riches']);
     expect(rep.tally.unaccounted).toBe(0);
     /* the lines taken are the writer's own and stay in sight: the import report lists them with the title page */
-    const lifted = rep.items.filter((i) => i.kind === 'lifted').map((i) => String((i.data as Rec | undefined)?.text || '')).join('
-');
+    const lifted = rep.items.filter((i) => i.kind === 'lifted').map((i) => String((i.data as Rec | undefined)?.text || '')).join(' | ');
     for (const l of ['Ada Quill', 'ada.quill@example.invalid', '+44 20 7946 0958', 'Portsalt, Kernow']) expect(lifted).toContain(l);
   }, 60_000);
 
