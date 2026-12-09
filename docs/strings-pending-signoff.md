@@ -19256,3 +19256,94 @@ How the drafts were made:
 - **mr** मराठी: `तुमच्या पुस्तकाच्या शीर्षकात, उपशीर्षकात, लेखकाच्या नावात, वर्णनात किंवा मागच्या मुखपृष्ठावरच्या पुस्तक-परिचयात लपवलेले शब्द आहेत (||…||). ARC वाचकांना ते EPUB मध्ये किंवा नोंदणी पानावर दिसतील, म्हणून मोहीम सुरू करण्यासाठी तिथली || चिन्हे काढा.`
 - **ja** 日本語: `本の書名、副題、著者名、説明、または裏表紙の紹介文に隠した語句（||…||）があります。ARCの読者にはEPUBや申し込みページでそれが見えてしまうため、キャンペーンを始めるには、そこにある || 記号を外してください。`
 - **zh-Hans** 简体中文: `这本书的书名、副标题、作者、简介或封底文案中有隐藏的文字（||…||）。ARC 读者会在 EPUB 或报名页面上看到它们，所以请删除那里的 || 标记，再开始活动。`
+
+## 41. The import report: a Preface that reads like a dedication (4 keys and a keyword list, 2026-12-08)
+
+UNSIGNED drafts. A Preface or a Foreword that reads like a dedication is flagged on the import card and in the full
+account, and kept exactly as written (V, 2026-12-08). English is Claude's, for V to confirm. Each draft says
+"change its type to …" with its pack's own `import.type.dedication` (*Dedicatoria*, *Dédicace*, *Widmung*, *Dedica*,
+*Dedicatória*, *Opdracht*, *Dedykacja*, *Посвящение*, *İthaf*, *الإهداء*, *समर्पण*, *अर्पणपत्रिका*, *献辞*, *献词*).
+
+### The words that flag a page (client/index.html, BEUK:dedicationlike) — UNSIGNED
+
+- **Addressing someone** (the first paragraph, six words or fewer): English *dear*, *dearest*, *darling*, *beloved*,
+  with or without *my* (never *Dear reader(s)*, *friend(s)*, *all*, *everyone*); Hindi *प्रिय*, *प्यारे*, *प्यारी*
+  (with or without *मेरे*/*मेरी*); Marathi *प्रिय*, *लाडक्या*, *लाडके*, *लाडकी* (with or without *माझ्या*/*माझे*/*माझी*);
+  never *पाठक* or *वाचक* (reader).
+- **A first short line** (15 words or fewer): English *For my …* / *To my …* / *For our …* / *To our …*; Hindi
+  *मेरे/मेरी/मेरा … के लिए*; Marathi *माझ्या …साठी*.
+- **A short paragraph** (30 words or fewer) that says: English *is/are/was dedicated to*, *Dedicated to …*,
+  *I dedicate this/these/my/it*, *in (loving) memory of*, *this book is for*; Hindi *समर्पित*, *समर्पण*,
+  *स्मृति में*, *याद में*; Marathi *अर्पण*, *स्मृतीस*, *स्मृतीला*.
+
+### `ir.k.dedicationLike`
+
+- **en** (source, Claude's): {type} reads like a dedication (“{text}”); kept as you wrote it
+- **es** Español: `{type} parece una dedicatoria («{text}»); se ha conservado tal como la escribiste`
+- **fr** Français: `{type} ressemble à une dédicace (« {text} ») ; conservé tel que vous l’avez écrit`
+- **de** Deutsch: `{type} liest sich wie eine Widmung („{text}“); so belassen, wie Sie es geschrieben haben`
+- **it** Italiano: `{type} sembra una dedica («{text}»); lasciata come l’hai scritta`
+- **pt** Português: `{type} parece uma dedicatória («{text}»); mantida como a escreveu`
+- **nl** Nederlands: `{type} leest als een opdracht (‘{text}’); gelaten zoals u het schreef`
+- **pl** Polski: `{type} wygląda jak dedykacja („{text}”); zostawiono tak, jak napisano`
+- **ru** Русский: `{type} похоже на посвящение («{text}»); оставлено так, как вы написали`
+- **tr** Türkçe: `{type} bir ithaf gibi görünüyor (“{text}”); yazdığınız gibi bırakıldı`
+- **ar** العربية: `{type} تبدو إهداءً («{text}»)؛ تُركت كما كتبتها`
+- **hi** हिन्दी: `{type} समर्पण जैसा लगता है (“{text}”); जैसा आपने लिखा, वैसा ही रखा गया`
+- **mr** मराठी: `{type} अर्पणपत्रिकेसारखे वाटते (“{text}”); तुम्ही लिहिले तसेच ठेवले आहे`
+- **ja** 日本語: `{type}は献辞のようです（「{text}」）。書かれたとおりに残しました`
+- **zh-Hans** 简体中文: `{type}读起来像献词（“{text}”）；已按你写的原样保留`
+
+### `ir.card.dedHead`
+
+- **en** (source, Claude's): {page} reads like a dedication
+- **es** Español: `{page} parece una dedicatoria`
+- **fr** Français: `{page} ressemble à une dédicace`
+- **de** Deutsch: `{page} liest sich wie eine Widmung`
+- **it** Italiano: `{page} sembra una dedica`
+- **pt** Português: `{page} parece uma dedicatória`
+- **nl** Nederlands: `{page} leest als een opdracht`
+- **pl** Polski: `{page} wygląda jak dedykacja`
+- **ru** Русский: `{page} похоже на посвящение`
+- **tr** Türkçe: `{page} bir ithaf gibi görünüyor`
+- **ar** العربية: `{page} تبدو إهداءً`
+- **hi** हिन्दी: `{page} समर्पण जैसा लगता है`
+- **mr** मराठी: `{page} अर्पणपत्रिकेसारखे वाटते`
+- **ja** 日本語: `{page}は献辞のようです`
+- **zh-Hans** 简体中文: `{page}读起来像献词`
+
+### `ir.card.dedLede`
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. If it is your dedication, open it and change its type to Dedication.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Si es tu dedicatoria, ábrela y cambia su tipo a Dedicatoria.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. S’il s’agit de votre dédicace, ouvrez-le et changez son type en Dédicace.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Ist es Ihre Widmung, öffnen Sie sie und ändern Sie ihren Typ in Widmung.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Se è la tua dedica, aprila e cambiane il tipo in Dedica.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Se for a sua dedicatória, abra-a e mude o tipo para Dedicatória.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. Is het uw opdracht, open haar dan en verander het type in Opdracht.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Jeśli to Twoja dedykacja, otwórz ją i zmień jej typ na Dedykacja.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Если это ваше посвящение, откройте её и смените тип на «Посвящение».`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. Bu sizin ithafınızsa sayfayı açın ve türünü İthaf olarak değiştirin.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. إن كانت إهداءك، فافتحها وغيّر نوعها إلى الإهداء.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। अगर यह आपका समर्पण है, तो इसे खोलें और इसका प्रकार बदलकर समर्पण करें।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. ही तुमची अर्पणपत्रिका असल्यास, ती उघडा आणि तिचा प्रकार अर्पणपत्रिका असा बदला.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞であれば、ページを開いて種類を「献辞」に変えてください。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。如果这是你的献词，请打开它，把类型改为“献词”。`
+
+### `ir.card.dedOpen`
+
+- **en** (source, Claude's): Open {page}
+- **es** Español: `Abrir {page}`
+- **fr** Français: `Ouvrir {page}`
+- **de** Deutsch: `{page} öffnen`
+- **it** Italiano: `Apri {page}`
+- **pt** Português: `Abrir {page}`
+- **nl** Nederlands: `{page} openen`
+- **pl** Polski: `Otwórz {page}`
+- **ru** Русский: `Открыть {page}`
+- **tr** Türkçe: `{page} sayfasını aç`
+- **ar** العربية: `افتح {page}`
+- **hi** हिन्दी: `{page} खोलें`
+- **mr** मराठी: `{page} उघडा`
+- **ja** 日本語: `{page}を開く`
+- **zh-Hans** 简体中文: `打开{page}`

@@ -4,6 +4,20 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — Import: a Preface that reads like a dedication is flagged, and kept as you wrote it
+
+- **The import report says so.** A writer's Preface came in as a letter to a child: a "My dear …," line and three
+  short paragraphs, which is what a dedication says, without the word "dedication" anywhere. Beuk filed it as a
+  Preface, as its heading said, and said nothing. Now the import card names the page, quotes the words that gave it
+  away, and has a button to open it; the full account lists it with the page's type control. Nothing is moved or
+  retyped: if it is your dedication, you change its type (V: "we flag it in the import but show as it is").
+- **What counts.** A Preface or a Foreword that opens by addressing someone ("My dear …,", never "Dear reader,"),
+  whose first short line is "For my …" or "To my …", or that has a short paragraph saying "dedicated to", "in
+  memory of" or "this book is for". The same in Hindi and Marathi (*समर्पित*, *स्मृति में*, *अर्पण*, *स्मृतीस*,
+  *प्रिय …,*, *माझ्या लाडक्या …,* and their kin), as drafts for sign-off. Chapters are never read for it.
+- The card's flag goes once the page's type is changed. The words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §41).
+
 ## 2026-12-08 — The title and copyright pages' fields fit in the studio writers use
 
 - **The author's name has a full line on the Title Page and the Copyright page.** The entry below said so this

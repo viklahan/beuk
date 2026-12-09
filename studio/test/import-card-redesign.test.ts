@@ -341,7 +341,7 @@ describe('the full account: the same report, part by part', () => {
       looks: ['mono', 'smallcaps', 'strike', 'underline', 'subsup', 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList', 'emphasis'],
       aside: ['pdfTableHeads', 'pdfNoteRules', 'bareHeading', 'break', 'comments', 'emptyHeading', 'links', 'mammoth', 'markup', 'toc', 'tracked', 'txtRules', 'lifted', 'pdfHeads', 'pdfToc', 'pdfHalfTitle', 'pdfTiny', 'pdfRotated', 'pdfLinks'],
       typography: ['typography', 'typographyAll'],
-      filed: ['chapter', 'demoted', 'matter'],
+      filed: ['chapter', 'demoted', 'matter', 'dedicationLike'], // dedicationLike: a Preface that reads like a dedication, beside the page it names
       read: ['pdfLimits', 'pdfStyles', 'pdfSmallCaps', 'pdfSpaced', 'pdfHyphens', 'pdfHyphenOpen', 'pdfHyphenDigit', 'pdfColumns'],
       notes: ['notes', 'image', 'imageDropped', 'imageLost', 'table', 'tableLimit', 'tablePics', 'picAltJoined', 'pdfImagesLost', 'pdfBackdrops', 'pdfMasks', 'pdfDupImages'],
       book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy'], // arcCopy: what the file is (an advance review copy), beside the book's other details
