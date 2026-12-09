@@ -200,6 +200,24 @@ describe("1.0's print section, print view and print-ready panel in the studio", 
     expect(await backup()).toEqual(want(doc));
   });
 
+  it('Clickable contents (BEUK:toclinks): off by default; on, the book says so and Download Print HTML links its Contents; off again, the book as it was', async () => {
+    const doc = LANTERN();
+    await studioWith(doc);
+    await openExport();
+    expect(pressed('tglTocLinks')).toBe('false');
+    expect($('tglTocLinks').getAttribute('aria-label')).toBe(t('exp.tocLinksAria'));
+    await click($('tglTocLinks'));
+    expect(pressed('tglTocLinks')).toBe('true');
+    expect((await backup()).printTocLinks).toBe(true);
+    const d = await downloaded(() => click($('btnDownloadPrintHtml')), () => false);
+    const text = await d[0]!.blob.text();
+    expect(text).toMatch(/<a class="toc-link" href="#ps-\d+">/);
+    expect(hazards(text, 'file')).toEqual([]);
+    await click($('tglTocLinks'));
+    expect(pressed('tglTocLinks')).toBe('false');
+    expect(await backup()).toEqual(want(doc));
+  });
+
   it("the print-ready PDF stays shelf-gated: offline, signed out and signed in each say 1.0's own words; nothing is sent", async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     await studioWith(LANTERN());

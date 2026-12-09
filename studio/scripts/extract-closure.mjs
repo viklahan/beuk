@@ -502,7 +502,7 @@ export const PREVIEW_VARS = ['editorSyncedSectionId', 'editorTypedAt', 'pvFollow
  *  applyBookDoc state, corrected). 1.0's continuations in this code (the press bake's decodes, the interior view's
  *  font reload and resize, the pictures it warms first) therefore always run on the print's state. The main
  *  closure's renderPrintControls and runPrintPreflight (initExport calls them) are this module's. */
-export const PRINT_ROOTS = ['initPrint', 'initPrintView', 'renderPrintControls', 'openPrintView', 'buildPrintHtml', 'printFilename', 'preparePrintPress',
+export const PRINT_ROOTS = ['initPrint', 'initPrintView', 'renderPrintControls', 'openPrintView', 'buildPrintHtml', 'buildPrintHtmlForPress', 'printFilename', 'preparePrintPress',
   'printPressReport', 'trimSize', 'TRIM_SIZES', 'TRIM_GROUPS', 'printMargins', 'printPageEstimate', 'kdpGutterMin', 'printPictureBookOn', 'printBleedOn',
   'openPrintInteriorView', 'renderPrintView', 'pivRebuild', 'pivSyncChrome', 'buildPrintViewModel', 'piv', 'pivSpreadPages',
   'auditPrintInterior', 'runPrintPreflight', 'preflightJumpTo', 'printPlacements', 'imagePixelSize',
@@ -617,7 +617,7 @@ export const CLOUD_SUPPLIED = ['t', 'UI_STRINGS', 'uiLangState', '$', 'icons', '
   'shelfBusyBegin', 'shelfBusyStep', 'shelfBusyEnd',
   // the calm confirm (2.0's useConfirm, 1.0's cloudConfirm), and the print file storeMakePrintJob uploads (print's module,
   // in the export session)
-  'cloudConfirm', 'buildPrintHtml', 'preparePrintPress', 'printFilename',
+  'cloudConfirm', 'buildPrintHtml', 'buildPrintHtmlForPress', 'preparePrintPress', 'printFilename', // BEUK:toclinks: the press file, link-free
   // the picture hash worker (1.0's page-relative assets/pichash.js, from /studio/)
   'Worker'];
 /** 1.0's top-level lets of the cloud module the studio reads or sets. */

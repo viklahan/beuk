@@ -20712,3 +20712,73 @@ Doubts the drafts raise:
 - **mr** मराठी: `AV आणि To सारख्या अक्षर-जोड्या जवळ आणते. छपाईत हे नेहमी लागू होते; काही ई-रीडर ‘बंद’ दुर्लक्षित करतात.`
 - **ja** 日本語: `AV や To のような文字の組み合わせの間隔を詰めます。印刷では常に反映されますが、一部の電子書籍リーダーは「オフ」を無視します。`
 - **zh-Hans** 简体中文: `让 AV、To 这类字母组合靠得更紧。印刷始终遵循此设置；部分电子阅读器会忽略“关”。`
+
+## 45. The print interior: clickable contents, for a PDF read on screen (3 keys, 2026-12-09)
+
+UNSIGNED drafts. V asked on 2026-12-08 for the Contents page to link to its chapters in the studio preview, the print
+PDF, the Word file and the HTML export, and ruled that the print PDF stays link-free unless the writer turns this on
+("Opt-in 'for reading on screen'"). The switch sits under "Chapters open on a recto page" in the print settings. English
+is Claude's, for V to confirm; the 14 other languages were drafted by Claude and are not checked by a native reader.
+
+Doubts the drafts raise:
+
+- **"The interior" in the description.** Each language uses its own word for the book block (*Innenteil*, *binnenwerk*,
+  *miolo*, *внутренний блок*, *内页*). Not checked against the words the print settings already use elsewhere in each pack.
+- **"Save as a PDF yourself".** The route is Download Print HTML or Open Print View, then the browser's Print → Save as PDF.
+  The description does not name those buttons; a reader may not know which PDF is meant.
+- **Contents vs table of contents.** Some drafts say "table of contents" (*table des matières*, *spis treści*), others
+  "index" (*índice*, *indice*); the studio's own Contents page name in each pack was not compared.
+
+### `exp.tocLinksTitle`
+
+- **en** (source, Claude's): Clickable contents (for a PDF read on screen)
+- **es** Español: `Índice con enlaces (para un PDF que se lee en pantalla)`
+- **fr** Français: `Table des matières cliquable (pour un PDF lu à l'écran)`
+- **de** Deutsch: `Klickbares Inhaltsverzeichnis (für ein PDF zum Lesen am Bildschirm)`
+- **it** Italiano: `Indice cliccabile (per un PDF letto a schermo)`
+- **pt** Português: `Índice clicável (para um PDF lido no ecrã)`
+- **nl** Nederlands: `Klikbare inhoudsopgave (voor een pdf die op het scherm wordt gelezen)`
+- **pl** Polski: `Klikalny spis treści (dla PDF-a czytanego na ekranie)`
+- **ru** Русский: `Оглавление со ссылками (для PDF, который читают на экране)`
+- **tr** Türkçe: `Tıklanabilir içindekiler (ekranda okunan bir PDF için)`
+- **ar** العربية: `فهرس محتويات قابل للنقر (لملف PDF يُقرأ على الشاشة)`
+- **hi** हिन्दी: `क्लिक करने योग्य विषय-सूची (स्क्रीन पर पढ़े जाने वाले PDF के लिए)`
+- **mr** मराठी: `क्लिक करता येणारी अनुक्रमणिका (स्क्रीनवर वाचल्या जाणाऱ्या PDF साठी)`
+- **ja** 日本語: `クリックできる目次（画面で読む PDF 用）`
+- **zh-Hans** 简体中文: `可点击的目录（用于屏幕阅读的 PDF）`
+
+### `exp.tocLinksDesc`
+
+- **en** (source, Claude's): The Contents page's entries link to their chapters when you save the interior as a PDF yourself. The print-ready PDF for the printer never carries them.
+- **es** Español: `Las entradas del índice enlazan con sus capítulos cuando usted mismo guarda el interior como PDF. El PDF listo para imprenta nunca las lleva.`
+- **fr** Français: `Les entrées de la table des matières renvoient à leurs chapitres lorsque vous enregistrez vous-même l'intérieur en PDF. Le PDF prêt pour l'imprimeur n'en contient jamais.`
+- **de** Deutsch: `Die Einträge des Inhaltsverzeichnisses verlinken auf ihre Kapitel, wenn Sie den Innenteil selbst als PDF speichern. Das druckfertige PDF für die Druckerei enthält sie nie.`
+- **it** Italiano: `Le voci dell'indice rimandano ai loro capitoli quando salva lei stesso l'interno come PDF. Il PDF pronto per la stampa non le contiene mai.`
+- **pt** Português: `As entradas do índice ligam aos respetivos capítulos quando guarda o miolo como PDF. O PDF pronto para impressão nunca as inclui.`
+- **nl** Nederlands: `De regels van de inhoudsopgave linken naar hun hoofdstukken wanneer u het binnenwerk zelf als pdf bewaart. De drukklare pdf voor de drukker bevat ze nooit.`
+- **pl** Polski: `Pozycje spisu treści prowadzą do swoich rozdziałów, gdy samodzielnie zapiszesz wnętrze książki jako PDF. PDF gotowy do druku nigdy ich nie zawiera.`
+- **ru** Русский: `Пункты оглавления ведут к своим главам, когда вы сами сохраняете внутренний блок в PDF. В PDF для типографии их никогда нет.`
+- **tr** Türkçe: `İç sayfaları kendiniz PDF olarak kaydettiğinizde içindekiler girişleri bölümlerine bağlanır. Matbaa için baskıya hazır PDF bunları hiçbir zaman içermez.`
+- **ar** العربية: `ترتبط مداخل فهرس المحتويات بفصولها عندما تحفظ متن الكتاب بنفسك بصيغة PDF. ملف PDF الجاهز للطباعة لا يحملها أبدًا.`
+- **hi** हिन्दी: `जब आप अंदर के पन्ने खुद PDF के रूप में सहेजते हैं, तो विषय-सूची की प्रविष्टियाँ अपने अध्यायों से जुड़ जाती हैं। प्रेस के लिए छपाई-तैयार PDF में ये कभी नहीं होतीं।`
+- **mr** मराठी: `आतील पाने तुम्ही स्वतः PDF म्हणून जतन करता तेव्हा अनुक्रमणिकेतील नोंदी त्यांच्या प्रकरणांशी जोडल्या जातात. छपाईसाठी तयार PDF मध्ये त्या कधीच नसतात.`
+- **ja** 日本語: `本文をご自分で PDF として保存すると、目次の各項目がその章にリンクします。印刷所に渡す印刷用 PDF には含まれません。`
+- **zh-Hans** 简体中文: `当你自行将内页另存为 PDF 时，目录中的各条目会链接到对应章节。交给印刷厂的可印刷 PDF 中永远不会包含这些链接。`
+
+### `exp.tocLinksAria`
+
+- **en** (source, Claude's): Toggle clickable contents
+- **es** Español: `Activar o desactivar el índice con enlaces`
+- **fr** Français: `Activer ou désactiver la table des matières cliquable`
+- **de** Deutsch: `Klickbares Inhaltsverzeichnis ein- oder ausschalten`
+- **it** Italiano: `Attiva o disattiva l'indice cliccabile`
+- **pt** Português: `Ativar ou desativar o índice clicável`
+- **nl** Nederlands: `Klikbare inhoudsopgave aan- of uitzetten`
+- **pl** Polski: `Włącz lub wyłącz klikalny spis treści`
+- **ru** Русский: `Включить или выключить оглавление со ссылками`
+- **tr** Türkçe: `Tıklanabilir içindekileri aç veya kapat`
+- **ar** العربية: `تشغيل فهرس المحتويات القابل للنقر أو إيقافه`
+- **hi** हिन्दी: `क्लिक करने योग्य विषय-सूची चालू या बंद करें`
+- **mr** मराठी: `क्लिक करता येणारी अनुक्रमणिका चालू किंवा बंद करा`
+- **ja** 日本語: `クリックできる目次のオン／オフ`
+- **zh-Hans** 简体中文: `开启或关闭可点击的目录`

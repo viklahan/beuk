@@ -2571,6 +2571,40 @@ heartbeat after a missed day, consuming the user's freeze balance —
 new accounts start with 1). Current/longest streaks are computed server-side
 from activity + freeze days.
 
+## Studio: Contents links in every output (BEUK:toclinks)
+
+V, 2026-12-08: the Contents page links to the sections it lists in the studio preview, the print PDF, the Word file
+and the HTML export. The EPUB has linked its entries since #101 (`epubFiles` hands `sectionHtml` an `opts.tocHref`
+that names each section's file). The other outputs now hand in their own targets the same way. The label, its
+order and the dots leader are unchanged; only an `<a class="toc-link">` wraps the label.
+
+- **Targets.** `tocAnchors()` (after `tocTree()` in client/index.html) maps each section the Contents page lists, a
+  part and its children included, to `sec-<its id>`. It returns `null` when no Contents page is in the book, so such a
+  book gets no id, link or bookmark and is written byte for byte as before.
+- **HTML export** (`buildStandaloneHtml`): each listed `<section class="book-section">` gets `id="sec-…"` and each entry
+  `href="#sec-…"`.
+- **Preview** (`renderPreview`, `initPreview`): the Contents page is drawn with `href="#sec-…"`. A click on
+  `a.toc-link` in `#pageFlow` is taken and opens the section through `deskGoToSection`, as the desk rail does. The
+  studio's `syncEditor` hook then selects it in the editor.
+- **Word** (src/book/docx/docx.ts, generated into the page by `npm run engine`): `docxTocMarks` numbers the sections
+  Word's Contents page lists (`docxTocListed`). `composeDocxDocumentSection` writes the section
+  (`composeDocxSectionBody`), then `docxMarkSection` puts `<w:bookmarkStart w:id="N" w:name="_BeukSecN"/><w:bookmarkEnd
+  w:id="N"/>` at the start of its first paragraph, after its properties. Each Contents entry's runs, unchanged, sit
+  inside `<w:hyperlink w:anchor="_BeukSecN">`. A name starting with `_` hides the bookmark from Word's list.
+- **Print** (`buildPrintHtml`): only with `state.printTocLinks === true`, the book's "Clickable contents (for a PDF
+  read on screen)" switch. The entries then link to the print sections' own `id="ps-<k>"`. Chromium's PDF keeps them
+  as link annotations with named destinations (measured on Chromium 149 with Playwright's `page.pdf()`, 2026-12-09;
+  the browser's Save as PDF uses the same backend, not measured separately). The press file never carries them:
+  `storeMakePrintJob` builds through `buildPrintHtmlForPress()` (`printForPressNow`), the switch on or off. PDF/X-1a
+  allows no annotation inside the page, and printer acceptance of links was not verified (V's ruling: opt-in).
+  `serializeBook` writes `printTocLinks: true` only when on (`OPTIONAL_TOP_LEVEL`), so every book saved before reads
+  and writes as it did.
+- **Baselines.** The outputs recorded on main before this (`docx-standard`, `fine-tune-standard`, `across-onepage`,
+  the copyright baseline) are compared with exactly the links taken out (studio/test/toc-links-strip.ts); a `.docx`
+  size is main's plus the links' bytes. The print interior needs no strip: with the switch off it carries no link.
+- **Tests:** studio/test/toc-links.test.ts (HTML, Word, print), studio/test/toc-links-preview.test.tsx (the preview),
+  studio/test/print-ui.test.tsx and print-data.test.ts (the switch, the saved key).
+
 ## Studio: ACX audio script export (client-only)
 
 Export → **Audio Script for ACX (Audible)** opens a summary screen and
