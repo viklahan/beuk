@@ -41120,8 +41120,10 @@
         return /isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(b) ||
           /all rights reserved/i.test(b) ||
           /no part of this (book|publication|work)/i.test(b) ||
-          /©\s*\d{4}/.test(b) ||
-          /copyright\s*(?:©\s*)?\d{4}/i.test(b) ||
+          /* "(c)" is how a keyboard writes ©: "Copyright (c) 2026 by …" was filed as the Dedication (files from
+             the wild, 2026-12-09) */
+          /(?:©|\(c\))\s*\d{4}/i.test(b) ||
+          /copyright\s*(?:(?:©|\(c\))\s*)?\d{4}/i.test(b) ||
           /^published by\s/i.test(b.trim()) ||
           /* BEUK:importzones — the rest of a copyright page's furniture: the
              fiction disclaimer, the edition line, the printer's key. */
