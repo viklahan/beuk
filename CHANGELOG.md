@@ -4,6 +4,19 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — Import: a page that reads like a dedication can be joined to your dedication, or made one
+
+- **The card offers the choice.** A writer's book came in with its dedication on the Dedication page and a second,
+  longer one, a letter to the same child, as its Preface (V: "if detected 2 dedications then merge it together or keep
+  it on separate"). The card's flag now has two buttons beside Open: **Join it to Dedication** puts the page's
+  paragraphs under the dedication's, word for word, and the page leaves the book; **Make it a dedication page** keeps
+  it as a page of its own and changes only its type. Nothing moves until the writer presses one (V's pick: offer both).
+- **Join has its Undo.** The card then says the two were merged, with Undo this; the full account lists it too. Undo
+  gives the dedication its own words back and puts the page back where it stood. If the dedication has been edited
+  since, Undo refuses and says why, and changes nothing.
+- Join is not offered when either page holds notes (joining would have to renumber them); Make still is. The words
+  are UNSIGNED drafts in 14 languages (docs/strings-pending-signoff.md §42).
+
 ## 2026-12-08 — Import: a Preface that reads like a dedication is flagged, and kept as you wrote it
 
 - **The import report says so.** A writer's Preface came in as a letter to a child: a "My dear …," line and three

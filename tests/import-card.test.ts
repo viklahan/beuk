@@ -22,6 +22,7 @@ const ID = 'import.card.opens-on-the-book';
 const HOLDS: Record<string, string[]> = {
   // a Preface that reads like a dedication (2026-12-08, BEUK:dedicationlike)
   'ir.card.dedHead': ['{page}'], 'ir.card.dedLede': ['{text}', '{type}'], 'ir.card.dedOpen': ['{page}'],
+  'ir.card.dedLedeAlone': ['{text}', '{type}'], 'ir.card.dedJoin': ['{page}'], 'ir.card.dedMake': [],
   'ir.card.titleChars': ['{n}'], 'ir.card.titleCharsPlural': ['{n}'], 'ir.card.titleCounts': ['{n}'], 'ir.card.titleCountsPlural': ['{n}'], 'ir.card.titlePics': ['{n}'], 'ir.card.titlePicsPlural': ['{n}'],
   'ir.card.titleNotes': ['{n}'], 'ir.card.titleNotesPlural': ['{n}'], 'ir.card.titleThings': ['{n}'], 'ir.card.noTally': [], 'ir.card.figFile': [], 'ir.card.figBook': [], 'ir.card.figAside': [], 'ir.card.joined': [],
   'ir.card.more': ['{n}'], 'ir.card.morePlural': ['{n}'], 'ir.card.seeThem': [], 'ir.card.countDiffers': ['{what}', '{file}', '{book}', '{why}'], 'ir.card.pics': ['{n}'], 'ir.card.picsPlural': ['{n}'],
