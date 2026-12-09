@@ -121,6 +121,7 @@ const MATTER_KIND = { prologue: 'body', epilogue: 'body', dedication: 'front', e
 const isCopyrightLine = (t) => /isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(t) || /all rights reserved/i.test(t) || /©\s*\d{4}/.test(t) || /copyright\s*(?:©|\(c\))?\s*\d{4}/i.test(t) || /^(?:first|second|third|revised) (?:edition|printing)\b/i.test(t);
 
 const DEFAULTS = {
+  layout: 'auto',             // 'auto' | 'asGiven' | 'setApart' — see isSetApartText
   chapterNumbers: 'arabic',   // 'arabic' | 'asGiven'  — II, 4, "five" all become digits
   partNumbers: 'words',       // 'words' | 'asGiven'   — ONE, II, three all become One, Two, Three
   headingCase: 'title',       // 'title' | 'asGiven'   — a heading wholly in capitals or lower case is set in Title Case
@@ -129,8 +130,19 @@ const DEFAULTS = {
   wrapMin: 45, wrapMax: 80,   // a wrapped line's length, in characters
 };
 
-export function repairManuscript(paragraphs, options = {}) {
+const SENTINEL_RE = /^\ue000[A-Z]+\d+\ue000$/; // the import's own placeholder lines (a scene break, a picture, a sub-heading): never touched
+/** True when (nearly) every line that has text is followed by an empty one: the file's own blank paragraphs and its
+ *  line-to-line adjacency are gone, so "stands apart" and "the next line" say nothing. */
+export function isSetApartText(lines) {
+  let full = 0, followed = 0;
+  for (let i = 0; i < lines.length; i++) { if (!String(lines[i]).trim()) continue; full++; if (i + 1 >= lines.length || !String(lines[i + 1]).trim()) followed++; }
+  return full >= 10 && followed / full >= 0.98;
+}
+
+export function repairManuscript(input, options = {}) {
   const opt = { ...DEFAULTS, ...options };
+  const setApart = opt.layout === 'setApart' || (opt.layout !== 'asGiven' && isSetApartText(input));
+  const paragraphs = setApart ? input.filter((s) => String(s == null ? '' : s).trim() !== '') : input;
   const N = paragraphs.length;
   const applied = {}, flagged = {};
   const note = (bag, code, example, n = 1) => { const r = (bag[code] = bag[code] || { count: 0, examples: [] }); r.count += n; if (example !== undefined && r.examples.length < 3) r.examples.push(example); };
@@ -156,7 +168,7 @@ export function repairManuscript(paragraphs, options = {}) {
   /* 3. running headers: the same words beside a page number that climbs, three times or more */
   const headerHits = new Map();
   bare.forEach((s, i) => {
-    if (blank[i] || s.length > 90 || TOC_LINE_RE.test(s) || CHAPTER_RE.test(s) || PART_RE.test(s)) return; // "Chapter 4" is a heading, not a page's header
+    if (blank[i] || s.length > 90 || SENTINEL_RE.test(s) || TOC_LINE_RE.test(s) || CHAPTER_RE.test(s) || PART_RE.test(s)) return; // "Chapter 4" is a heading, not a page's header
     const m = s.match(/^(.*?\S)\s+(\d{1,4})$/) || s.match(/^(\d{1,4})\s+(\S.*)$/);
     if (!m) return;
     const [label, page] = /^\d/.test(m[1]) && !/^\d/.test(m[2]) ? [m[2], m[1]] : [m[1], m[2]];
@@ -243,27 +255,38 @@ export function repairManuscript(paragraphs, options = {}) {
   }
 
   /* 7. structure. A line is "set apart" when nothing but blank paragraphs touch it. */
-  const apartBefore = (i) => { const p = i - 1; return p < 0 || !liveNow(p) && !merged.has(p) && ledger[p].fate === 'removed' && ledger[p].reason !== 'runningHeader'; };
-  const apartAfter = (i) => { const n = i + 1; return n >= N || ledger[n].fate === 'removed' && ledger[n].reason !== 'runningHeader'; };
+  const apartBefore = (i) => { if (setApart) return true; const p = i - 1; return p < 0 || !liveNow(p) && !merged.has(p) && ledger[p].fate === 'removed' && ledger[p].reason !== 'runningHeader'; };
+  const apartAfter = (i) => { if (setApart) return true; const n = i + 1; return n >= N || ledger[n].fate === 'removed' && ledger[n].reason !== 'runningHeader'; };
   const shortTitle = (s) => s && wordCount(s) <= 12 && !/[.!?;,]$/.test(s) && !SCENE_BREAK_RE.test(s);
   const candidates = [];
   for (let i = 0; i < N; i++) {
     if (!liveNow(i) || merged.has(i)) continue;
     const s = bare[i];
-    if (s.length > 140) continue;
+    if (s.length > 140 || SENTINEL_RE.test(s)) continue;
     let m;
-    const titleUnder = () => { const n = i + 1; return liveNow(n) && !merged.has(n) && shortTitle(bare[n]) && apartAfter(n) && !CHAPTER_RE.test(bare[n]) && !PART_RE.test(bare[n]) ? n : -1; };
+    /* the title on the line under a bare label. Where the file's adjacency is known, the line must touch the label and
+       stand apart below. Where it is not (setApart), the contents page must name it, or it must be a short capitalised
+       line over a real paragraph (more than 80 characters, ending as a sentence ends). */
+    const titleUnder = (num) => {
+      const n = i + 1;
+      if (!(liveNow(n) && !merged.has(n) && shortTitle(bare[n]) && !SENTINEL_RE.test(bare[n]) && !CHAPTER_RE.test(bare[n]) && !PART_RE.test(bare[n]))) return -1;
+      if (!setApart) return apartAfter(n) ? n : -1;
+      const entry = tocByNumber.get(num);
+      if (entry) return loose(entry.title) === loose(bare[n]) ? n : -1;
+      const after = bare[n + 1] || '';
+      return wordCount(bare[n]) <= 8 && /^[\p{Lu}\p{N}“"‘']/u.test(bare[n]) && after.length > 80 && TERMINAL_RE.test(after) ? n : -1;
+    };
     if ((m = s.match(PART_RE)) && numberOf(m[2]) && wordCount(s) <= 14 && !/[.!?]$/.test(s) && apartBefore(i)) {
       candidates.push({ i, kind: 'part', word: m[1], given: m[2], n: numberOf(m[2]), title: m[3].trim(), style: 'part', strong: true });
     } else if ((m = s.match(CHAPTER_RE)) && numberOf(m[1]) && wordCount(s) <= 16 && !/[.!?]$/.test(s) && apartBefore(i)) {
       const c = { i, kind: 'chapter', given: m[1], n: numberOf(m[1]), title: m[2].trim(), strong: true, style: m[2].trim() ? 'chapter N + title on the line' : 'chapter N alone' };
-      if (!c.title) { const t = titleUnder(); if (t !== -1) { c.title = bare[t]; c.titleAt = t; c.style = 'chapter N, title on the next line'; } }
+      if (!c.title) { const t = titleUnder(c.n); if (t !== -1) { c.title = bare[t]; c.titleAt = t; c.style = 'chapter N, title on the next line'; } }
       candidates.push(c);
     } else if ((m = s.match(NUMBERED_TITLE_RE)) && shortTitle(m[2]) && apartBefore(i) && apartAfter(i)) {
       candidates.push({ i, kind: 'chapter', given: m[1], n: numberOf(m[1]), title: m[2].trim(), strong: false, style: 'N. title' });
     } else if ((m = s.match(BARE_NUMBER_RE)) && numberOf(m[1]) && apartBefore(i)) {
       const c = { i, kind: 'chapter', given: m[1], n: numberOf(m[1]), title: '', strong: false, style: 'bare number' };
-      if (!apartAfter(i)) { const t = titleUnder(); if (t === -1) continue; c.title = bare[t]; c.titleAt = t; c.style = 'bare number, title on the next line'; }
+      if (!apartAfter(i)) { const t = titleUnder(c.n); if (t === -1) continue; c.title = bare[t]; c.titleAt = t; c.style = 'bare number, title on the next line'; }
       candidates.push(c);
     } else if (BACK_MATTER[loose(s)] && apartBefore(i) && apartAfter(i)) {
       candidates.push({ i, kind: 'matter', type: BACK_MATTER[loose(s)], title: s, strong: true, style: 'named page' });
@@ -320,6 +343,7 @@ export function repairManuscript(paragraphs, options = {}) {
     const body = [], src = [];
     for (let i = h.i + 1; i < end; i++) {
       if (!liveNow(i) || i === h.titleAt) continue;
+      if (SENTINEL_RE.test(bare[i])) { body.push(bare[i]); src.push(i); note(applied, 'importMarkerKept'); continue; }
       if (SCENE_BREAK_RE.test(bare[i])) { if (bare[i] !== '***') note(applied, 'sceneBreakNormalised', { from: bare[i] }); note(applied, 'sceneBreak'); body.push('***'); ledger[i] = { fate: 'sceneBreak' }; continue; }
       body.push(bare[i]); src.push(i);
     }
@@ -351,6 +375,7 @@ export function repairManuscript(paragraphs, options = {}) {
   const curly = bare.filter((s, i) => liveNow(i) && /[“”]/.test(s)).length, straight = bare.filter((s, i) => liveNow(i) && /"/.test(s)).length;
   const curlQuotes = opt.quotes && curly >= straight;
   const seenPara = new Map();
+  const finalText = new Map(); // input line -> its paragraph as the book will hold it
   pieces.forEach((p) => {
     p.title = opt.dashes ? fixDashes(p.title) : p.title;
     if (curlQuotes) p.title = fixQuotes(p.title);
@@ -358,13 +383,15 @@ export function repairManuscript(paragraphs, options = {}) {
       let out = s;
       if (opt.dashes) out = fixDashes(out, dashCount);
       if (curlQuotes) out = fixQuotes(out, quoteCount);
-      const at = p._src ? p._src[p.body.slice(0, k).filter((x) => x !== '***').length] : undefined;
+      const at = p._src && p.type !== 'copyright' ? p._src[p.body.slice(0, k).filter((x) => x !== '***').length] : undefined;
+      if (SENTINEL_RE.test(s)) { finalText.set(at, s); return s; }
       (out.match(/\[[^\]\n]{3,60}\]/g) || []).forEach((n) => note(flagged, out.trim() === n ? 'editorNoteStandingAlone' : 'editorNoteInText', { at, text: n }));
       const sents = out.split(/(?<=[.!?]["”’]?)\s+/);
       sents.forEach((a, q) => { if (q && a === sents[q - 1] && a.length > 30) note(flagged, 'sentenceRepeatedInARow', { at, text: a.slice(0, 70) }); });
       if (/^To\s.+:$/.test(out) && p.body[k + 2] && /^(?:—|--)\s*\S/.test(p.body[k + 2]) ) note(flagged, 'letterBlock', { at, text: out });
       if (/(?:https?:\/\/|www\.)\S*\.\.\S/.test(out) || /(?:https?:\/\/|www\.)\S*\s/.test(out + ' ') && /\.\.[a-z]/i.test(out)) note(flagged, 'brokenLink', { at, text: (out.match(/(?:https?:\/\/|www\.)\S+/) || [''])[0] });
       if (out.length > 120 && out !== '***') { if (seenPara.has(out)) note(flagged, 'paragraphRepeatedElsewhere', { at, firstAt: seenPara.get(out) }); else seenPara.set(out, at); }
+      if (at !== undefined) finalText.set(at, out);
       return out;
     });
   });
@@ -391,7 +418,51 @@ export function repairManuscript(paragraphs, options = {}) {
   if (structure.sequenceGaps.length) note(flagged, 'chapterNumbersSkip', { at: structure.sequenceGaps });
   if (structure.contents && structure.contents.missingFromBook.length) note(flagged, 'contentsLineWithNoChapter', { lines: structure.contents.missingFromBook });
 
-  return { meta, pieces, report: { applied, flagged, structure }, ledger };
+  structure.layout = setApart ? 'setApart' : 'asGiven';
+  return { meta, pieces, report: { applied, flagged, structure }, ledger, _lines: { bare, finalText, heads, setApart, N, fix: (t) => { let o = opt.dashes ? fixDashes(t) : t; return curlQuotes ? fixQuotes(o) : o; } } };
+}
+
+/** TEXT IN, TEXT OUT — the form that drops into Beuk's import door just before parseManuscript(text, …).
+
+   Every line the repair does not understand is handed on as it came (the import's own placeholder lines among them),
+   so the parser's own rules still do what they do today: the title page, the copyright page, the contents page (left in
+   place for the parser to set aside and report), named pages, sub-headings, notes, pictures.
+   What changes: page headers go, wrapped lines are joined, the characters are put right, a scene break in any shape
+   is "***", and each heading the repair found is written the way the parser reads a heading:
+       # Part One: The Breakwater        # Chapter 3: A Missing Clearance Flag        # About the Author
+   Paragraphs are parted by an empty line, except in a file whose lines are wrapped text (short lines throughout),
+   where the file's own line-to-line layout is kept. */
+export function repairText(text, options = {}) {
+  const lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  const r = repairManuscript(lines, options);
+  const { bare, finalText, heads, setApart, N, fix } = r._lines;
+  const headAt = new Map(heads.map((h) => [h.i, h]));
+  const titleLines = new Set(heads.filter((h) => h.titleAt !== undefined).map((h) => h.titleAt));
+  const pieceAt = new Map(r.pieces.filter((p) => p._at !== undefined).map((p) => [p._at, p]));
+  // one paragraph to a line, or wrapped text? (the middle length of the lines that are plain text)
+  const lens = bare.filter((s, i) => r.ledger[i].fate === 'kept' && s && !SENTINEL_RE.test(s)).map((s) => s.length).sort((a, b) => a - b);
+  const paragraphPerLine = setApart || (lens.length ? lens[Math.floor(lens.length / 2)] : 0) > 120;
+  const out = [];
+  let gap = false; // an empty line stood before this one in the file
+  const put = (s) => { if (out.length) out.push(paragraphPerLine || gap ? '' : null); out.push(s); gap = false; };
+  for (let i = 0; i < N; i++) {
+    const l = r.ledger[i];
+    if (l.fate === 'removed') { if (l.reason === 'blank' || l.reason === 'whitespaceOnly') gap = true; else if (l.reason === 'contentsHeading' || l.reason === 'contentsLine') put(bare[i].replace(/ {2,}/g, ' ')); continue; }
+    if (l.fate === 'joined' || titleLines.has(i)) continue;
+    if (l.fate === 'heading') {
+      const p = pieceAt.get(i), h = headAt.get(i);
+      if (!p || !h) continue;
+      gap = true;
+      if (p.type === 'chapter') put('# Chapter ' + p.number + (p.title && p.title !== 'Chapter ' + p.number ? ': ' + p.title : ''));
+      else if (p.type === 'part') put('# Part ' + p.number + (p.title && p.title !== 'Part ' + p.number ? ': ' + p.title : ''));
+      else put('# ' + p.title);
+      gap = true;
+      continue;
+    }
+    if (l.fate === 'sceneBreak') { gap = true; put('***'); gap = true; continue; }
+    put(finalText.has(i) ? finalText.get(i) : fix(bare[i].replace(/ {2,}/g, ' ')));
+  }
+  return { text: out.map((s) => (s === null ? '\u0000' : s)).join('\n').replace(/\n\u0000\n/g, '\n'), report: r.report, meta: r.meta };
 }
 
 /** The pieces as plain text the present import door already reads: "# " headings, "***" breaks, blank lines between paragraphs. */

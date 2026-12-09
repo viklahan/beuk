@@ -1,12 +1,15 @@
-/* The import repair module (src/import/manuscript-repair.mjs), with the tests it was handed over with (2026-12-08, 15 of 15
-   outside the repo). The specimen is Valhalla's "The Glass Harbor" (seed 42, reference producer), checked in as
-   tests/fixtures/import-repair/glass-harbor.docx; GLASS_HARBOR_DOCX points them at another copy. */
+/* The import repair module (src/import/manuscript-repair.mjs, v1 as handed over 2026-12-08) with its own tests: only the
+   import paths changed, and the specimen defaults to tests/fixtures/import-repair/glass-harbor.docx (Valhalla, seed 42;
+   made-up text). GLASS_HARBOR_DOCX points them at another copy. */
+/* node --test manuscript-repair.test.mjs
+   The specimen is Valhalla's "The Glass Harbor" (book-valhalla-en.docx). Its path comes from GLASS_HARBOR_DOCX; without
+   it the specimen tests are skipped with the reason stated, and the small cases still run. */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { docxParagraphs } from './fixtures/import-repair/docx-paragraphs.mjs';
-import { fixDashes, fixMojibake, fixQuotes, numberOf, repairManuscript, titleCase } from '../src/import/manuscript-repair.mjs';
+import { fixDashes, fixMojibake, fixQuotes, isSetApartText, numberOf, repairManuscript, repairText, titleCase } from '../src/import/manuscript-repair.mjs';
 
 const SPECIMEN = process.env.GLASS_HARBOR_DOCX || fileURLToPath(new URL('./fixtures/import-repair/glass-harbor.docx', import.meta.url));
 const have = SPECIMEN && existsSync(SPECIMEN);
@@ -162,4 +165,61 @@ test('numbers, title case, dashes, quotes, encoding', () => {
 test('options: numbers and case as given', () => {
   const r2 = run(['CHAPTER II', 'THE MUSTER', '', prose(1)], { chapterNumbers: 'asGiven', headingCase: 'asGiven' });
   assert.deepEqual([r2.pieces[0].number, r2.pieces[0].title], ['II', 'THE MUSTER']);
+});
+
+/* ---- the parser's seam: the text Beuk's readers hand parseManuscript ---- */
+
+/* Measured on beuk-saas d2d0f43 with the seven seed-42 files: the Word, OpenDocument, RTF, web-page and EPUB readers
+   hand the parser one paragraph to a line with an empty line after each, leading spaces gone and runs of spaces
+   single; the text and Markdown readers hand it the file's own lines, runs of empty lines made one. Both shapes are
+   made here from the Word file's paragraphs. */
+const squeeze = (s) => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const seamSetApart = () => paras.map(squeeze).filter(Boolean).join('\n\n');
+const seamLines = () => paras.map((s) => s.replace(/^[ \u00a0]+/, ' ').replace(/\s+$/, '')).join('\n').replace(/\n(?:[ \u00a0]*\n){2,}/g, '\n\n');
+const headingsOf = (text) => text.split('\n').filter((l) => l.startsWith('# '));
+
+for (const [name, make, layout] of [['one paragraph to a line, an empty line after each (Word, RTF, OpenDocument, web page, EPUB)', seamSetApart, 'setApart'], ['the file\'s own lines (text, Markdown)', seamLines, 'asGiven']]) {
+  test('seam text, ' + name + ': thirty chapters and three parts, written as the parser reads a heading', { skip }, () => {
+    const out = repairText(make());
+    assert.equal(out.report.structure.layout, layout);
+    const heads = headingsOf(out.text);
+    assert.deepEqual(heads.filter((h) => h.startsWith('# Chapter ')).map((h) => h.replace(/’/g, "'")), CONTENTS.map((t, i) => '# Chapter ' + (i + 1) + ': ' + t));
+    assert.deepEqual(heads.filter((h) => h.startsWith('# Part ')), ['# Part One: The Breakwater', '# Part Two: The Customs Ledger', '# Part Three: Open Water']);
+    assert.equal(heads.at(-1), '# About the Author');
+    assert.equal(heads.length, 34);
+    const body = out.text.split('\n');
+    assert.equal(body.filter((l) => /^THE GLASS HARBOR \d+$/.test(l)).length, 0, 'no page header');
+    assert.equal(body.filter((l) => l === '***').length, 180);
+    assert.equal(body.filter((l) => /â€|[\u00ad\u200b]/.test(l)).length, 0);
+    assert.equal(body.filter((l) => /\.{3,} \d+$/.test(l)).length, 30, 'the contents page is left for the parser to set aside and report');
+    assert.deepEqual(body.slice(0, 5), ['THE GLASS HARBOR', '', 'A Novel of the Estuary', '', 'by A. N. Testwriter'], 'the title page is handed on as it came');
+    // every paragraph of a chapter stands alone: none is a stranded line, none is two glued together
+    const paraLines = out.text.split('\n\n');
+    assert.equal(paraLines.filter((x) => x.includes('\n')).length, 0);
+    assert.equal(alnum(out.text.replace(/^# .*$/gm, '')).length > 590000, true);
+  });
+}
+
+test('seam text: both shapes give the same book', { skip }, () => {
+  assert.equal(repairText(seamSetApart()).text, repairText(seamLines()).text);
+});
+
+test('seam text: the import\'s own placeholder lines are handed on untouched', () => {
+  const SB = '\ue000SB7\ue000', IMG = '\ue000IMG3\ue000';
+  const text = ['Chapter 1', 'The Muster', prose(1), SB, prose(2), IMG, prose(3)].join('\n\n');
+  assert.equal(isSetApartText(text.split('\n')), false, 'too short to judge: read as given');
+  const out = repairText(text, { layout: 'setApart' });
+  assert.deepEqual(out.text.split('\n\n'), ['# Chapter 1: The Muster', prose(1), SB, prose(2), IMG, prose(3)]);
+});
+
+test('seam text, set apart, no contents page: a title under a label is taken only when it reads as one', () => {
+  const a = repairText(['Chapter 1', 'The Muster', prose(1), prose(2)].join('\n\n'), { layout: 'setApart' });
+  assert.equal(a.text.split('\n\n')[0], '# Chapter 1: The Muster');
+  const b = repairText(['Chapter 1', 'He said nothing', 'Then he left', prose(2)].join('\n\n'), { layout: 'setApart' });
+  assert.equal(b.text.split('\n\n')[0], '# Chapter 1', 'a short line over another short line is the chapter\'s first words, not its title');
+});
+
+test('wrapped text (short lines throughout) keeps the file\'s own line layout where the repair joins nothing', () => {
+  const out = repairText(['Chapter 1', '', 'Roses are red', 'Violets are blue', '', 'Sugar is sweet', 'And so are you'].join('\n'));
+  assert.equal(out.text, '# Chapter 1\n\nRoses are red\nViolets are blue\n\nSugar is sweet\nAnd so are you');
 });
