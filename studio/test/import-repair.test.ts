@@ -250,3 +250,51 @@ describe('the seed-42 set, format by format', () => {
     }, 180_000);
   }
 });
+
+/* Work order §F: what the repair must leave alone. Every line here is made up. */
+describe('the repair leaves alone what needs no repair', () => {
+  beforeAll(setup, 180_000);
+
+  it('a clean Word file with real heading styles: asked for, the book is the one it gives without the repair', async () => {
+    const paras: [string | null, string][] = [
+      ['Heading1', 'The Salt Road'], [null, PROSE + ', and the road ran on.'], [null, PROSE + ', and the lamps were lit.'], [null, '* * *'], [null, PROSE + ', and morning came.'],
+      ['Heading1', 'A Lantern at the Quay'], [null, PROSE + ', said the harbourmaster.'], [null, PROSE + ', and nobody answered.'],
+      ['Heading1', 'The Ledger Closed'], [null, PROSE + ', in the end.'],
+    ];
+    const bytes = await docx(paras);
+    const off = await importDocx(bytes, { supplied: true, repair: false, name: 'clean.docx' });
+    const on = await importDocx(bytes, { supplied: true, repair: true, name: 'clean.docx' });
+    expect(off.secs.filter((s) => s.type === 'chapter').map((s) => s.title)).toEqual(['The Salt Road', 'A Lantern at the Quay', 'The Ledger Closed']);
+    expect(shape(on.secs)).toEqual(shape(off.secs));
+  }, 120_000);
+
+  /* the joiner's window is 45 to 80 characters with no closing stop: verse lines that long, and dialogue */
+  const VERSE = [
+    'The tide came in across the salt and stone',
+    'and left the harbour lamps to burn alone along the quay',
+    'I counted every boat that did not come',
+    'and named them, one by one, the way my mother did before the winter',
+    'The gulls went quiet over Pier Nine',
+    'and nobody remembered how the ferry used to sing',
+  ];
+  const TALK = ['“Where were you?”', '“Out.”', '“Out where, at two in the morning, with the lamp still burning in the shed?”', '“On the pier. Counting.”', '“Counting what?”', '“Boats.”'];
+  it('a verse chapter and a short-line dialogue passage: asked for, no line is joined to another', async () => {
+    // the control: a paragraph of prose the file broke at the page's width, which the repair does join (so the lines
+    // above are left alone by the repair's own judgement, not because it never ran)
+    const WRAPPED = [
+      'The harbourmaster kept the ledger on a shelf above the stove,',
+      'where the damp could not reach it and the cat could not sit on',
+      'it, and every evening he wrote the names of the boats that had',
+      'come in, and then, a little apart, the names of those that had',
+      'not, which was the part of the work he liked least of all.',
+    ];
+    const bytes = await docx([[null, 'Chapter One'], ...VERSE.map((l): [null, string] => [null, l]), [null, 'Chapter Two'], ...TALK.map((l): [null, string] => [null, l]),
+      [null, 'Chapter Three'], ...WRAPPED.map((l): [null, string] => [null, l])]);
+    const { secs, rep } = await importDocx(bytes, { supplied: true, repair: true, name: 'verse.docx' });
+    const paragraphs = secs.flatMap((s) => String(s.content || '').split(/\n{2,}/).map((p) => p.trim()));
+    for (const line of [...VERSE, ...TALK]) expect(paragraphs, line).toContain(line);
+    expect(paragraphs).toContain(WRAPPED.join(' '));
+    const joined = rep.items.filter((i) => i.kind === 'repairFix' && (i.data as Rec).code === 'hardWrappedBlock');
+    expect(joined.map((i) => (i.data as Rec).n)).toEqual([1]);
+  }, 120_000);
+});
