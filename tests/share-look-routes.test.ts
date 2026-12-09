@@ -238,6 +238,8 @@ test('a share with a Contents page opens on it, and each entry opens its page', 
   const ch = await getPage(`/read/${token}?c=${at('sec-two')}`);
   assert.match(ch.html, /data-section="sec-two"/);
   assert.match(ch.html, new RegExp(`<a class="rd-contents" href="/read/${token}\\?c=${at('sec-toc')}">Contents</a>`));
+  // a link a mail app or shortener left an empty or garbled ?c= on opens where the plain link does
+  for (const q of ['?c=', '?c=abc']) assert.match((await getPage(`/read/${token}${q}`)).html, /data-section="sec-toc"/, q);
   // the title page is still there, a page back
   const tp = await getPage(`/read/${token}?c=0`);
   assert.match(tp.html, /data-section="sec-tp"/);
