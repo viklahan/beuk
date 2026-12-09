@@ -58,6 +58,13 @@
 .rd-full[aria-pressed=true]{background:var(--amber-soft)}
 .rd-full:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .rd-full[hidden]{display:none}
+/* BEUK:sharecontents — the way back to the book's Contents page (a link, on every page), or, in a book without one,
+   the button that opens the chapter menu (it exists only once the script runs). */
+.rd-contents,.rd-menu{float:right;font:inherit;font-size:.9rem;line-height:inherit;background:transparent;color:var(--amber);border:1px solid var(--line);border-radius:999px;padding:.3rem .85rem;margin:0 0 .4rem .8rem;cursor:pointer;text-decoration:none}
+[dir=rtl] .rd-contents,[dir=rtl] .rd-menu{float:left;margin:0 .8rem .4rem 0}
+.rd-contents[aria-current]{background:var(--amber-soft);color:var(--ink)}
+.rd-contents:focus-visible,.rd-menu:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rd-menu[hidden]{display:none}
 html:fullscreen{background:var(--paper,#fbf8f1);overflow-y:auto}
 html.rd-imm .rd-kicker,html.rd-imm .rd-by,html.rd-imm .rd-box,html.rd-imm .site-foot{display:none}
 html.rd-imm .rd-head{position:sticky;top:0;z-index:4;background:var(--paper,#fbf8f1);padding-top:max(.6rem,env(safe-area-inset-top))}
@@ -68,12 +75,13 @@ html.rd-imm .rd-pager{padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
   <body>
 
     <header class="rd-head">
+      <button type="button" class="rd-menu" id="rdContents" hidden aria-controls="rdNav" aria-expanded="false">Contents</button>
       <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="Full screen" data-exit="Exit full screen" data-fill="Just the text" data-fill-exit="Show the whole page">Full screen</button>
       <p class="rd-kicker">A reading copy, shared with you</p>
       <h1 class="rd-book">The Lantern Coast</h1>
       
       <p class="rd-by">by A. Writer</p>
-      <details class="rd-nav"><summary>Chapters (3)</summary><ol><li><a href="/read/golden-token?c=0">Dedication</a></li><li><a href="/read/golden-token?c=1" aria-current="page">One · First Light</a></li><li><a href="/read/golden-token?c=2">Two · Fog</a></li></ol></details>
+      <details class="rd-nav" id="rdNav"><summary>Chapters (3)</summary><ol><li><a href="/read/golden-token?c=0">Dedication</a></li><li><a href="/read/golden-token?c=1" aria-current="page">One · First Light</a></li><li><a href="/read/golden-token?c=2">Two · Fog</a></li></ol></details>
     </header>
     <main class="rd-page" id="rdRoot" data-base="/read/golden-token" data-section="sec-one" data-allow="1"
       data-cta="Comment on this" data-empty="No comments on this chapter yet." data-anon="A reader"
@@ -133,6 +141,18 @@ html.rd-imm .rd-pager{padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
     var t=e.target, tag=t&&t.tagName;
     if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
     e.preventDefault(); toggle();
+  });
+})();
+(function(){
+  /* BEUK:sharecontents: a book with no Contents page. The Contents button opens the chapter menu and puts the
+     reader on its current entry; the menu's own summary still opens it too. */
+  var b=document.getElementById('rdContents'), nav=document.getElementById('rdNav'); if(!b||!nav) return;
+  function sync(){b.setAttribute('aria-expanded',nav.open?'true':'false');}
+  b.hidden=false; sync();
+  nav.addEventListener('toggle',sync);
+  b.addEventListener('click',function(){
+    nav.open=!nav.open; sync();
+    if(nav.open){var a=nav.querySelector('a[aria-current]')||nav.querySelector('a'); if(a) a.focus();}
   });
 })();
 (function(){

@@ -4,6 +4,18 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Beta readers: the book's Contents page, and a tap to any chapter
+
+- **A shared book opens on its Contents page**, in the book's own look, and every entry opens its chapter with a
+  tap (V: "we want it tappable and easier. Lets not cut corners, these beta readers could be potential future Beuk
+  subscribers"). The title page and copyright are still there, a page back.
+- **A Contents link in the reader bar** leads back from every page. A book without a Contents page keeps its
+  chapter menu, and the bar's Contents button opens it.
+- **Keyboard and screen readers**: the entries are real links, with a visible focus ring and a tap target at least
+  44px high, and the book's lines do not move. An entry the share does not carry (a Part with only a title) stays
+  text, never a link that leads nowhere.
+- Shares made before this keep opening as they did; they get the Contents button for the chapter menu.
+
 ## 2026-12-09 — The Contents page links to its chapters: in the preview, the Word file, the HTML export and, if you ask, the print PDF
 
 - **V: "can the table of contents have links to relevant pages?"** The EPUB's Contents page has linked its entries
