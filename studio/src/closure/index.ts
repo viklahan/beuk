@@ -5,6 +5,7 @@ import type { BookV1 } from '@book/schema.js';
 import meta from '../generated/strings-meta.json';
 import { drawIcons } from '../insights/insights';
 import { DEFAULT_DEVICE } from '../preview/defaultDevice';
+import { repairForImport } from '../../../src/import/repair-for-import.mjs';
 
 /* 1.0's own render/word-count/History code in the browser (step 5 design,
    decision 3): the generated module src/generated/closure.js
@@ -1562,6 +1563,8 @@ export function loadClosure(): Promise<Closure> {
         // wave 5a: 1.0's vendored JSZip, loaded with its integrity when a book opens (src/export/export.ts loadJszip); the
         // closure's `new JSZip()` makes the page's own (1.0's code reads window.JSZip where it checks for it)
         JSZip: jszipOfPage,
+        // import repair (2026-12-09): the opt-in repair of a styleless manuscript (src/import/manuscript-repair.mjs)
+        repairForImport,
         t: (k, p) => currentT(k, p),
         UI_STRINGS: untitledStrings(),
         getUiLang: () => currentLang,
