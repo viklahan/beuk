@@ -886,7 +886,9 @@ export function shareReaderRoutes(
       const st = statusOf(t, at);
       // The same calm page as the open link: it never names the reader.
       if (st !== 'active') return sendPage(res, 410, (n) => renderGonePage(n, st, lang));
-      const c = Number.parseInt(String(req.query.c ?? '0'), 10);
+      // BEUK:sharecontents — no ?c=, or one that names no page (empty, garbled): the share's start page (renderReaderPage)
+      const asked = Number.parseInt(String(req.query.c ?? ''), 10);
+      const c = Number.isFinite(asked) ? asked : null;
       const look = (await readyLook(share.id)) ?? undefined;
       if (recipient) {
         // A named open is not an anonymous reader: no cookie, no
@@ -906,7 +908,7 @@ export function shareReaderRoutes(
             nonce,
             token: req.params.token,
             snapshot: share.snapshot,
-            chapter: Number.isFinite(c) ? c : 0,
+            chapter: c,
             allowComments: share.allow_comments,
             readerNameRequired: share.reader_name_required,
             recipient: { name: recipient.name, createdAt },
@@ -936,7 +938,7 @@ export function shareReaderRoutes(
           nonce,
           token: req.params.token,
           snapshot: share.snapshot,
-          chapter: Number.isFinite(c) ? c : 0,
+          chapter: c,
           allowComments: share.allow_comments,
           readerNameRequired: share.reader_name_required,
           lang,

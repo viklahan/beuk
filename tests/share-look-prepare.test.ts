@@ -501,6 +501,45 @@ test('right to left survives', async () => {
   assert.equal(r.look.sections[0].html, '<p dir="rtl" data-p="0">نص عربي طويل بما يكفي</p>');
 });
 
+test("the Contents page's entries point at the share's own pages; an entry the share does not carry is text", async () => {
+  /* BEUK:sharecontents — the engine hands its Contents page in with the HTML export's targets (#sec-…) and names
+     each section's own target (anchor); the stored look points each entry at its page in the share (#c-<index>),
+     which the reader page turns into a link to that page. */
+  const b = await bookOf(SAMPLE);
+  const rawToc = b.raw.sections.find((s) => s.type === 'toc');
+  assert.ok(rawToc, 'the sample book has a Contents page');
+  const targets = [...rawToc.html.matchAll(/<a class="toc-link" href="#(sec-[A-Za-z0-9_-]+)">/g)].map((m) => m[1]);
+  assert.ok(targets.length > 5, 'the engine linked the entries');
+  const { look } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));
+  const toc = look.sections.find((s) => s.contents);
+  assert.ok(toc);
+  assert.doesNotMatch(toc.html, /#sec-/, 'no export target is left');
+  const want = targets.map((t) => {
+    const id = b.raw.sections.find((s) => s.anchor === t)?.id;
+    const i = look.sections.findIndex((s) => s.id === id);
+    return i >= 0 ? `#c-${i}` : 'text';
+  });
+  assert.ok(want.some((w) => w !== 'text'), 'some entries are links');
+  const got = [...toc.html.matchAll(/<li[^>]*>(<a class="toc-link" href="(#c-\d+)">)?<span class="toc-label">/g)].map((m) => m[2] ?? 'text');
+  assert.deepEqual(got, want);
+  // a page with no Contents page in the book has none in the share either
+  const { look: ry } = await prepared('books/real/reads-you.json');
+  assert.equal(ry.sections.filter((s) => s.contents).length, 0);
+  /* a Contents entry whose section is not in the share is set as text: here the reading copy keeps one chapter, so
+     only that chapter and the front pages every share carries (title page, copyright) stay links */
+  const keep = b.plain.sections.find((s) => s.type === 'chapter')!.id;
+  const plain = { ...b.plain, sections: b.plain.sections.filter((s) => s.id === keep) };
+  const one = ready(prepareLook(b.raw, plain, b.docImages, BUILT_AT, 'test-engine')).look;
+  const oneToc = one.sections.find((s) => s.contents)!;
+  const oneWant = targets.map((t) => {
+    const i = one.sections.findIndex((s) => s.id === b.raw.sections.find((r) => r.anchor === t)?.id);
+    return i >= 0 ? `#c-${i}` : 'text';
+  });
+  assert.deepEqual(oneWant.filter((w) => w !== 'text').map((w) => one.sections[Number(w.slice(3))].id).sort(), ['sample-sec-2', 'sample-sec-3', keep].sort());
+  const oneGot = [...oneToc.html.matchAll(/<li[^>]*>(<a class="toc-link" href="(#c-\d+)">)?<span class="toc-label">/g)].map((m) => m[2] ?? 'text');
+  assert.deepEqual(oneGot, oneWant, 'every entry is still listed; only those three link');
+});
+
 test('too big is plain, with why', async () => {
   const b = await bookOf(SAMPLE);
   assert.equal(LOOK_MAX_BYTES, 4 * 1024 * 1024);
@@ -511,17 +550,24 @@ test('too big is plain, with why', async () => {
 test("sections: the plain copy's, title page and copyright first, no comments on those two", async () => {
   const b = await bookOf(SAMPLE);
   const { look } = ready(prepareLook(b.raw, b.plain, b.docImages, BUILT_AT, 'test-engine'));
-  assert.deepEqual(look.sections.map((s) => s.id), ['sample-sec-2', 'sample-sec-3', ...b.plain.sections.map((s) => s.id)]);
-  assert.deepEqual(look.sections.map((s) => s.comments), [false, false, ...b.plain.sections.map(() => true)]);
-  assert.deepEqual(look.sections.slice(2).map((s) => s.label), b.plain.sections.map((s) => s.label));
-  assert.deepEqual(look.sections.slice(0, 2).map((s) => s.label), ['Title Page', 'Copyright']);
+  /* BEUK:sharecontents (V, 2026-12-09) — the book's own Contents page is in the share, at its place in the book
+     (after the epigraph and the dedication here), as a page that takes no comments */
+  const rawIdx = (id: string) => b.raw.sections.findIndex((s) => s.id === id);
+  const plainIds = b.plain.sections.map((s) => s.id);
+  const tocAt = plainIds.findIndex((id) => rawIdx(id) > rawIdx('sample-sec-6'));
+  const bookOrder = [...plainIds.slice(0, tocAt), 'sample-sec-6', ...plainIds.slice(tocAt)];
+  assert.deepEqual(look.sections.map((s) => s.id), ['sample-sec-2', 'sample-sec-3', ...bookOrder]);
+  assert.deepEqual(look.sections.map((s) => s.comments), [false, false, ...bookOrder.map((id) => id !== 'sample-sec-6')]);
+  assert.deepEqual(look.sections.filter((s) => s.contents).map((s) => s.id), ['sample-sec-6']);
+  assert.deepEqual(look.sections.filter((s) => s.comments).map((s) => s.label), b.plain.sections.map((s) => s.label));
+  assert.deepEqual(look.sections.filter((s) => !s.comments).map((s) => s.label), ['Title Page', 'Copyright', 'Table of Contents']);
   assert.match(look.sections[0].html, /<h1 class="tp-title">The Lantern Coast<\/h1>/);
   assert.equal(look.v, 1);
   assert.equal(look.builtAt, BUILT_AT.toISOString());
   assert.equal(look.engine, 'test-engine');
   assert.deepEqual(look.fontsLeftOut, []);
-  // no cover-image page and no contents page
-  assert.ok(!look.sections.some((s) => s.id === 'sample-sec-0' || s.id === 'sample-sec-6'));
+  // no cover-image page
+  assert.ok(!look.sections.some((s) => s.id === 'sample-sec-0'));
   // a book with a title page and no copyright page
   const ry = await prepared('books/real/reads-you.json');
   assert.deepEqual(ry.look.sections.map((s) => s.comments).filter((c) => !c).length, 1);

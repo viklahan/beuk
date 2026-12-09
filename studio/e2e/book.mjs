@@ -8675,7 +8675,9 @@ async function namedLinksWatermark(srv, samUrl, want, one) {
     const c = await newContext({ serviceWorkers: 'block' });
     try {
       let best = { i: 0, len: -1 };
-      const n = ((await (await c.request.get(samUrl)).text()).match(/<details class="rd-nav"><summary>Chapters \((\d+)\)/) || [])[1];
+      // (the menu carries attributes since BEUK:sharecontents, id="rdNav"; a count not found is a red, never page 0 alone)
+      const n = ((await (await c.request.get(samUrl)).text()).match(/<details class="rd-nav"[^>]*><summary>Chapters \((\d+)\)/) || [])[1];
+      check(Number(n) > 0, `namedlinks watermark (print): the reader page's chapter menu gives its count (${n})`);
       for (let i = 0; i < Number(n || 1); i++) {
         const html = await (await c.request.get(samUrl + '?c=' + i)).text();
         const main = (html.split('id="rdRoot"')[1] || '').split('</main>')[0].replace(/<[^>]+>/g, '');

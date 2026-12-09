@@ -38,6 +38,8 @@ export { type ClosureSource } from '../studio/closure.js';
  *  what the arrival (ARRIVE) runs on sections, fonts and cover recipe. */
 export const LOOK_ROOTS: readonly string[] = [
   'sectionHtml', 'buildBookCss', 'buildStandaloneHtml', 'inBook', 'usedUploadedFonts', 'normalizeSection', 'normalizeCustomFont', 'normalizeCoverRecipe',
+  // BEUK:sharecontents — the Contents page's targets, as the HTML export makes them
+  'tocAnchors', 'tocHrefOf',
 ];
 /** Supplied by the sandbox / not lifted: `state` (the writer's book). */
 export const LOOK_SUPPLIED: readonly string[] = ['state'];
@@ -52,7 +54,12 @@ export function reachableDeclarations(studioHtml: string, roots: readonly string
 /** The api the worker calls. build() returns JSON text, so nothing of the
  *  studio realm's object graph crosses the boundary. */
 const API = `\n;globalThis.__beukLook = { setUiLang: ${SET_UI_LANG}, arrive: ${ARRIVE}, build: (withStandalone) => {
-  const sections = state.sections.filter(inBook).map((s) => ({ id: String(s.id), type: String(s.type), kind: String(s.kind), title: String(s.title == null ? "" : s.title), html: sectionHtml(s, true, true) }));
+  /* BEUK:sharecontents — the Contents page links its entries as the HTML export does (#sec-…), and each section
+     names its own target (anchor, "" for one the Contents page does not list): the share points the entries at its
+     own pages (src/shares/look.ts prepareLook). */
+  const anchors = tocAnchors();
+  const tocHref = tocHrefOf(anchors);
+  const sections = state.sections.filter(inBook).map((s) => ({ id: String(s.id), type: String(s.type), kind: String(s.kind), title: String(s.title == null ? "" : s.title), anchor: anchors && anchors.has(s) ? String(anchors.get(s)) : "", html: sectionHtml(s, true, true, s.type === "toc" && tocHref ? { tocHref: tocHref } : undefined) }));
   const out = { sections: sections, css: buildBookCss(${JSON.stringify(LOOK_SCOPE)}), uploadedFonts: usedUploadedFonts().map((f) => ({ id: String(f.id), family: String(f.family), ext: String(f.ext), weight: f.weight == null ? "normal" : String(f.weight) })), dir: bookDirAttr(state.meta && state.meta.language) ? "rtl" : "ltr" };
   if (withStandalone) out.standalone = buildStandaloneHtml();
   return JSON.stringify(out);
@@ -65,7 +72,9 @@ export function extractLookSource(studioHtml: string, names: readonly string[] =
 /** One uploaded font as the engine names it: its id in the book's `fonts`, never its bytes. */
 export type RawLookFont = { id: string; family: string; ext: string; weight: string };
 export type RawLook = {
-  sections: Array<{ id: string; type: string; kind: string; title: string; html: string }>;
+  /** anchor: the section's target on the book's Contents page ("sec-…"), "" when the Contents page does not list it
+   *  or the book has none; absent from a worker older than BEUK:sharecontents. */
+  sections: Array<{ id: string; type: string; kind: string; title: string; html: string; anchor?: string }>;
   css: string;
   /** The uploaded fonts the book wears (the studio's usedUploadedFonts), without their bytes. */
   uploadedFonts: RawLookFont[];

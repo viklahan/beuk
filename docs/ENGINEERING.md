@@ -2571,6 +2571,38 @@ heartbeat after a missed day, consuming the user's freeze balance —
 new accounts start with 1). Current/longest streaks are computed server-side
 from activity + freeze days.
 
+## Shares: the book's Contents page, tappable (BEUK:sharecontents)
+
+V, 2026-12-09: "we want it tappable and easier. Lets not cut corners, these beta readers could be potential future
+Beuk subscribers". V chose "Both": the book's own Contents page comes into the share, each entry a link, and a new
+reader starts there; a Contents link in the reader bar leads back from every page; the folded chapter menu stays.
+
+- **The engine** (`src/book/look/closure.ts`): the look's Contents section is built with the HTML export's targets
+  (`tocHrefOf(tocAnchors())`, `#sec-…`), and every raw section names its own target (`anchor`, "" when unlisted).
+- **The stored look** (`src/shares/look.ts` `prepareLook`): front pages are the title page, the copyright page and
+  now the Contents page, the last at its place in the book (before the first reading-copy section after it). It is
+  stored with `contents: true` and takes no comments. `pointContents` turns each `#sec-X` into `#c-<i>` (i = the
+  index in the stored look of the section whose anchor is X); an entry whose section the share does not carry (a
+  Part with only a title) or which has no words (an untitled title page) is set as text, never a link that leads
+  nowhere or says nothing.
+- **The reader page** (`src/shares/reader.ts`): the share shows one page per request, and the sanitizer keeps an
+  href only as an in-page fragment, so `#c-<i>` becomes `/read/<token>?c=<i>` after the second sanitize, on the
+  Contents page only. No `?c=` (the route passes `chapter: null`): the Contents page, else the first page. The
+  header has `<a class="rd-contents">` (aria-current on the Contents page); a share without a Contents page (the
+  plain copy, or a look stored before this) has `<button id="rdContents" hidden>`, which the page's script reveals
+  and which opens the chapter menu (`#rdNav`) and focuses its current entry.
+- **Tap and keyboard**: each entry is a real link (Tab, Enter); `.rd-booklook a.toc-link` gets padding .65rem with
+  the same negative margin, so the tap target is 47px high and no line of the book's layout moves (measured in
+  Chromium at 1280 and 390 wide); a focus ring; an underline under a mouse only.
+- **Page turns (2a)**: every jump is a plain `?c=` link, so a paged view can take the same links.
+- **Old shares**: a look stored before this has no Contents page and keeps opening on its first page; it gets the
+  Contents button for the chapter menu. Not rebuilt.
+- Tests: `tests/share-look-prepare.test.ts` (place, flags, every entry's target, a share that carries one chapter),
+  `tests/share-look-routes.test.ts` (opens on Contents, entry links, the way back, the no-Contents button),
+  `tests/share-look-closure.test.ts` (the look's sections equal the standalone page's with the section ids taken
+  out). The reader pages' pins (`tests/fixtures/reader-open-page.html`, `site-pages-identity.json`, 8 reader pages)
+  were re-recorded after a proof that each new page is the old one plus exactly these additions.
+
 ## Studio: Contents links in every output (BEUK:toclinks)
 
 V, 2026-12-08: the Contents page links to the sections it lists in the studio preview, the print PDF, the Word file
@@ -6305,6 +6337,46 @@ address: a bare `www.…` or `shop.example.com/…` is taken as https, a bare
 e-mail address as mailto, parentheses are percent-encoded, and an unsafe or
 spaced address is refused in the dialog. Self-checks: `chapter.links`,
 `export.links`.
+
+## Studio: the import repair, opt-in (BEUK:importrepair)
+
+A manuscript with no styles at all (every heading typed as plain text, running headers left in, lines broken at the
+page's width, mojibake, invisible characters) can be repaired on import. It is **opt-in** (V, 2026-12-09): the import
+card offers it when the file has no `#` heading lines once read (a styled file is never offered it), and the writer
+presses **Repair the structure**; the file is then read again with the repair.
+
+**Where it runs.** `src/import/manuscript-repair.mjs` (v1, the module as handed over, pure functions) and
+`src/import/repair-for-import.mjs` (Beuk's wrapper, which reads the module's ledger). The closure supplies
+`repairForImport` (`studio/scripts/extract-closure.mjs` BROWSER_SUPPLIED, `studio/src/closure/index.ts`). The page calls
+it once, as the first statement of `parseManuscript` (`irRepairAtParse`), so every reader (docx, odt, rtf, html, epub,
+md, txt) goes through the same one. Not asked, the text passes through untouched: the book is byte for byte what it was.
+
+**What it changes (V's ruling, 2026-12-08).** Structure only: headings, parts, running headers, joined lines, scene
+breaks, front matter. Chapter and part numbers, heading case, dashes and quotes stay as typed (`IR_REPAIR_OPTS`).
+Mojibake and invisible characters (soft hyphen, zero-width space, word joiner, byte-order mark) are still fixed.
+Scene breaks are counted, not drawn: the reader's own placeholder takes them.
+
+**What it reports.** Every applied entry is a counted line in the full account's part **What the repair changed**
+(`repairFix`), with an example; every flagged entry (editor notes, repeated sentences, letter blocks, broken links, …)
+is a counted line under **For you to look at** (`repairFlag`). None is undone on its own: Undo the whole import holds the book
+before. Editor notes, repeats and letter blocks stay flag-only (V, 2026-12-08: Beuk never removes words on its own).
+The tally names the repair's rows: running headers, scene breaks and invisible characters set aside; lines joined into
+their paragraphs as the paragraphs row's reason. Mojibake is a character change and stays in the comparison, so a
+repaired file's unaccounted count is not 0 by design.
+
+**Known limits of the module (v1).**
+- One specimen family. The wrap width (45 to 80 characters) and the header rule (the same words beside a climbing
+  number, three times or more) are fitted to it.
+- English only: number words, "chapter", "part", named pages, dash and quote conventions.
+- Not tested: tables, pictures, footnotes, right-to-left text, a file mixing real heading styles with typed headings.
+- The answer key lists no parts and does not list the seeded defects one by one, so parts and defect counts were
+  checked against the file, not the key.
+
+**Tests.** `tests/manuscript-repair.test.ts` (the module's own 21); `studio/test/import-repair.test.ts`: not asked,
+nothing changes; the offer; the specimen's counts; the seed-42 set format by format against its answer key (the
+owner's untracked set: `GLASS_HARBOR_SET`, else `tools/Testbooks/valhalla-vol1-en-reference-full-seed42`; a missing
+file skips and says so); a clean Word file and a verse chapter come through untouched (with a wrapped-prose control
+that is joined).
 
 ## Studio: PDF import (BEUK:pdfimport)
 
