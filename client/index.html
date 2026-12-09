@@ -43489,6 +43489,14 @@
               if (Array.prototype.some.call(doc.body.querySelectorAll("p, h2, h3, h4, div, span"), (el) => flat(el.textContent).toLowerCase() === rest)) pageSubtitle = flat(tail[1]);
               pageTitle = pageTitle.slice(0, h1.length);
             }
+          } else if (pageTitle) {
+            /* a page with no heading for its title (a title page set as plain lines, files from the wild 2026-12-09):
+               "Title — Subtitle" is split only where the page sets both parts as lines of their own */
+            const cut = /^(.+?)\s*(?:[—–|·:]|\s-\s)\s*(\S.*)$/.exec(pageTitle);
+            if (cut) {
+              const own = Array.prototype.map.call(doc.body.querySelectorAll("p, h2, h3, h4, div, span"), (el) => flat(el.textContent).toLowerCase());
+              if (own.indexOf(flat(cut[1]).toLowerCase()) !== -1 && own.indexOf(flat(cut[2]).toLowerCase()) !== -1) { pageTitle = flat(cut[1]); pageSubtitle = flat(cut[2]); }
+            }
           }
         }
         const pics = {};

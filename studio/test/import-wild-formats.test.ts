@@ -57,3 +57,17 @@ describe('D3 and D4: a line of three spaced marks (* * *, # # #, ~ ~ ~) between 
       expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
     }, 60_000);
 });
+
+describe('D5: a web page whose <title> is "Title — Subtitle" and whose page sets both as lines of their own', () => {
+  const html = (title: string, lines: string[]) => '<!doctype html><html><head><meta charset="utf-8"><title>' + xml(title) + '</title></head><body>' +
+    lines.map((s) => '<p>' + xml(s) + '</p>').join('') + '<h1>Chapter 1: The First Lamp</h1><p>' + xml(BODY) + '</p><h1>Chapter 2: The Second Lamp</h1><p>' + xml(BODY) + '</p></body></html>';
+  const metaOf = (g: Got) => (g.api.snapshotBookDoc() as { meta: { title?: string; subtitle?: string } }).meta;
+  it('the title is the first part and the subtitle the second', async () => {
+    const m = metaOf(await importFile('b.html', null, html(TITLE + ' — A Harbour Story', [TITLE, 'A Harbour Story', BY])));
+    expect([m.title, m.subtitle]).toEqual([TITLE, 'A Harbour Story']);
+  }, 60_000);
+  it('a <title> whose second part is not on the page is taken whole, as before', async () => {
+    const m = metaOf(await importFile('b.html', null, html(TITLE + ' — Quay Books', [TITLE, BY])));
+    expect(m.title).toBe(TITLE + ' — Quay Books');
+  }, 60_000);
+});
