@@ -43,6 +43,8 @@ export const KEYED_PATHS: readonly string[] = [
   'notebook.notes', 'research.files',
   'generated.names', 'generated.titles', 'generated.chapters', 'generated.epigraphs', 'generated.frames', 'generated.prompts',
   'generated.imagePrompts',
+  // Recently removed (2026-12-08): each entry's id is its section's, so two writers' deletes merge entry by entry
+  'removed',
 ];
 
 type Rec = Record<string, unknown>;

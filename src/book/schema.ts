@@ -471,16 +471,26 @@ export const TOP_LEVEL_KEYS = [
   'customThemes', 'exportPlatform', 'printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed',
   'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace', 'printOmitChapterHead', 'printOmitBlankHead',
   'printFolio', 'printNotes', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
-  'audio', 'manuscript', 'dictation', 'generated',
+  'audio', 'manuscript', 'dictation', 'generated', 'removed',
 ] as const;
 
 /** Keys serializeBook omits when empty (CI:50152-50182), plus `formatVersion` and `generated`. */
-export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion', 'generated'] as const;
+export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
 
 /** Keys serializeBook always writes today but that real, older books lack; applyBookDoc backfills them (CI:50269-50295,
  *  inventory section 3). Found in tests/fixtures/books/real: printPictureBook, printBleed, printNotes and manuscript are
  *  absent from some of the 11 books. The schema accepts their absence; the reader fills them and records an upgrade step. */
 export const BACKFILLED_TOP_LEVEL = ['printPictureBook', 'printBleed', 'printNotes', 'manuscript'] as const;
+
+/* ---- removed (BEUK:removed, 2026-12-08) ---- a deleted section waiting in Recently removed until the writer restores it
+   or empties the list (V: keep until emptied). `id` is its section's id (the studio stores the list keyed by it, so two
+   writers' deletes merge). The anchor is chopAnchor's: where it stood, by index and neighbours. */
+const RemovedEntry = obj({
+  id: str,
+  section: Section,
+  removedAt: str,
+  anchor: obj({ idx: z.number(), prevId: strOrNull, nextId: strOrNull }),
+});
 
 export const BookV1 = obj({
   formatVersion: z.number().optional(),
@@ -515,6 +525,7 @@ export const BookV1 = obj({
   bible: Bible.optional(),
   notebook: Notebook.optional(),
   research: Research.optional(),
+  removed: z.array(RemovedEntry).optional(),
   audio: Audio,
   manuscript: Manuscript.optional(),
   dictation: Dictation,

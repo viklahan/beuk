@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { insertSectionsAt, removeSection, sectionKeys } from '@book/editor/index.js';
+import { getMetaValue, insertSectionsAt, removeSection, sectionKeys, setMetaValue } from '@book/editor/index.js';
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import { bookState, stateFromBook, type Closure, type HistoryEntry, type SnapDoc, type State } from '../closure/index';
 import { setMetaMany } from '../book/hooks';
@@ -252,6 +252,9 @@ export function restoreSection(c: Closure, ydoc: Y.Doc, snapId: string, secId: s
     // the restored section replaces its namesake whole (1.0's restore: the snapshot's section, its keys as 1.0 lays them)
     if (cur >= 0) removeSection(ydoc, keys[cur]!);
     insertSectionsAt(ydoc, at, [restored]);
+    // Recently removed (1.0's rmReconcile): a section back in the book leaves the list (a keyed list: this entry only)
+    const rm = getMetaValue(ydoc, 'removed');
+    if (Array.isArray(rm) && rm.some((e) => isRec(e) && e.id === secId)) setMetaValue(ydoc, 'removed', rm.filter((e) => !(isRec(e) && e.id === secId)));
   });
   return at;
 }
