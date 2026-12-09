@@ -476,12 +476,12 @@ export const TOP_LEVEL_KEYS = [
   'meta', 'theme', 'activePreset', 'colour', 'outline', 'sections', 'activeId', 'cover', 'coverRecipe', 'images', 'fonts',
   'customThemes', 'exportPlatform', 'printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed',
   'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace', 'printOmitChapterHead', 'printOmitBlankHead',
-  'printFolio', 'printNotes', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
+  'printFolio', 'printNotes', 'printTocLinks', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
   'audio', 'manuscript', 'dictation', 'generated', 'removed',
 ] as const;
 
 /** Keys serializeBook omits when empty (CI:50152-50182), plus `formatVersion` and `generated`. */
-export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
+export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'printTocLinks', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
 
 /** Keys serializeBook always writes today but that real, older books lack; applyBookDoc backfills them (CI:50269-50295,
  *  inventory section 3). Found in tests/fixtures/books/real: printPictureBook, printBleed, printNotes and manuscript are
@@ -516,6 +516,7 @@ export const BookV1 = obj({
   printTrim: str, // KNOWN.printTrims; warn-only
   printRecto: bool, printLargePrint: bool,
   printPictureBook: bool.optional(), printBleed: bool.optional(),
+  printTocLinks: bool.optional(), // BEUK:toclinks: written only when on (the print interior's Contents as links, for a PDF read on screen)
   printMarginMode: z.enum(['auto', 'custom']),
   printCustomMargins: PrintMargins,
   printHeadContent: z.enum(['titleauthor', 'title', 'author', 'chapter', 'none']),

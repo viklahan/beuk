@@ -865,6 +865,8 @@ export function loadCloud(): Promise<CloudClosure> {
         shelfBusyEnd: (job: DeskJob | null) => job?.release(),
         // the print file storeMakePrintJob uploads: print's own code, on the open book's export state
         buildPrintHtml: () => printRun((pc) => (pc.vars.buildPrintHtml as () => string)()),
+        // BEUK:toclinks: the print-ready PDF's file, built with no Contents links whatever the switch says
+        buildPrintHtmlForPress: () => printRun((pc) => (pc.api.buildPrintHtmlForPress as () => string)()),
         preparePrintPress: () => printRun((pc) => pc.api.preparePrintPress()),
         printFilename: () => printRun((pc) => pc.api.printFilename()),
         Worker: PageWorker,

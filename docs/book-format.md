@@ -38,7 +38,7 @@ Reading a book that was already read changes nothing and fires no step except th
 
 ## Top-level keys
 
-40 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
+41 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
 
 | Key | Type | Optional | Default when missing | 1.0 |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `printOmitBlankHead` | boolean | no | true | CI:50294 |
 | `printFolio` | `"centre"`, `"outer"`, `"none"` | no | `"centre"` | CI:20537, CI:50295 |
 | `printNotes` | `"page"` or `"end"` | backfilled | `"end"` on read; a new book gets `"page"` | CI:50300, CI:20561 |
+| `printTocLinks` | `true` | yes (written only when on) | off: the print interior's Contents entries are plain text. On, they link to their sections, for a PDF read on screen; the print-ready PDF never carries them | new in 2.0 (2026-12-09) |
 | `storeCheck` | object | no | `storeDefaults` | CI:49076, CI:49079 |
 | `goals` | object | no | `{daily: 0, project: 0, deadline: ""}` | CI:31136 |
 | `history` | array of entry | no | `[]` | CI:32183 |

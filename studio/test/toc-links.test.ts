@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
 import { loadClosure, setClosureLang, setClosureT, type Closure } from '../src/closure/index';
-import { arriveForExport } from '../src/export/state';
+import { arriveForExport, arrivePrint, printSerialized, PRINT_KEYS } from '../src/export/state';
+import { loadPrint, type PrintClosure } from '../src/print/print';
 import { exportSafe } from '../src/export/safe';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { installStandIns } from './across-fixture';
@@ -18,6 +19,7 @@ type Rec = Record<string, unknown>;
 type Api = Record<string, (...a: unknown[]) => unknown>;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
 let c: Closure;
+let pc: PrintClosure | null = null;
 const api = () => c.api as unknown as Api;
 
 beforeAll(async () => {
@@ -25,6 +27,7 @@ beforeAll(async () => {
   c = await loadClosure();
   setClosureT(t);
   setClosureLang('en');
+  pc = await loadPrint();
 }, 180_000);
 
 const fixture = (name: string): Rec => structuredClone(fixtures('all').find((f) => f.name === name)!.book);
@@ -32,6 +35,7 @@ function on(book: Rec): Rec {
   const st = arriveForExport(c, structuredClone(book)) as unknown as Rec;
   exportSafe(c, st as never, book);
   c.setState(st as never);
+  if (pc) pc.setState(st); // print's own module takes the same state
   return st;
 }
 type Sec = { id: string; type: string; kind: string; title: string; included?: boolean };
@@ -121,5 +125,50 @@ describe('the Word file: each Contents entry is a link to a bookmark on its sect
     for (const s of b.sections as Sec[]) if (s.type === 'toc') s.included = false;
     on(b);
     expect(documentXml()).not.toMatch(/bookmarkStart|w:anchor=/);
+  });
+});
+
+describe('the print interior: clickable contents, for a PDF read on screen only (V: opt-in)', () => {
+  const printHtml = () => String(pc!.vars.buildPrintHtml());
+  const tocHrefs = (html: string) => [...html.matchAll(/<a class="toc-link" href="(#[^"]+)">/g)].map((m) => m[1]!);
+  it('off by default: the print interior carries no Contents link, as before', () => {
+    expect(pc, 'print loaded').not.toBeNull();
+    const st = on(withPart());
+    expect(st.printTocLinks).toBe(false);
+    expect(printHtml()).not.toContain('class="toc-link"');
+  });
+  it('on: every entry links to the print section it names, in the Contents order', () => {
+    const st = on(withPart());
+    st.printTocLinks = true;
+    const html = printHtml();
+    const hrefs = tocHrefs(html);
+    expect(hrefs.length).toBeGreaterThan(5);
+    const secs = st.sections as (Sec & { included?: boolean })[];
+    const printed = secs.filter((s) => s.included !== false && s.type !== 'cover');
+    for (const h of hrefs) {
+      expect(h).toMatch(/^#ps-\d+$/);
+      const k = Number(h.slice(4));
+      expect(html, h).toContain(' id="ps-' + k + '"');
+      expect(printed[k]!.type, h).not.toBe('toc');
+    }
+    // the part and every chapter are reached, in the book's order
+    const targets = hrefs.map((h) => printed[Number(h.slice(4))]!.id);
+    expect(targets).toContain('part-one-x');
+    expect(targets).toEqual(printed.map((s) => s.id).filter((id) => targets.includes(id)));
+  });
+  it("the press file (the print-ready PDF's HTML) never carries them, the switch on or off", () => {
+    const st = on(withPart());
+    st.printTocLinks = true;
+    const press = String((pc!.api.buildPrintHtmlForPress as () => string)());
+    expect(press).not.toContain('class="toc-link"');
+    expect(printHtml(), 'and the switch is still on after it').toContain('class="toc-link"');
+  });
+  it("the setting is the book's: written with the print settings and read back, a non-boolean read as off", () => {
+    expect(PRINT_KEYS).toContain('printTocLinks');
+    const s = arrivePrint(c, { printTocLinks: true }, {});
+    expect(s.printTocLinks).toBe(true);
+    expect(printSerialized(s).printTocLinks).toBe(true);
+    expect(arrivePrint(c, { printTocLinks: 'yes' }, {}).printTocLinks).toBe(false);
+    expect(arrivePrint(c, {}, {}).printTocLinks).toBe(false);
   });
 });
