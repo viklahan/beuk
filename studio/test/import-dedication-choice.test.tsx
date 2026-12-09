@@ -150,7 +150,7 @@ describe('a Preface that reads like a dedication: the card offers to join it to 
     // the writer edits the dedication (as the editor writes it: the stored book), then presses Undo
     const { importRun } = await import('../src/import/import');
     await act(async () => void importRun((c) => {
-      const st = c.getState() as { sections: Sec[] };
+      const st = c.getState() as unknown as { sections: Sec[] };
       st.sections.find((s) => s.type === 'dedication')!.content += '\n\nWith love.';
     }));
     await settle();
