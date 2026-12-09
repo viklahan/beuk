@@ -19722,3 +19722,110 @@ Doubts the drafts raise:
 - **mr** मराठी: `अर्पणपत्रिका पान बनवा`
 - **ja** 日本語: `献辞ページにする`
 - **zh-Hans** 简体中文: `设为献词页`
+
+## 44. Fine-tune: Tight, and the book's kerning (5 keys, 2026-12-08)
+
+UNSIGNED drafts. V's rulings of 2026-12-08, over a kerning-and-tracking popover built with Gemini: book-wide only
+(no tracking on selected words); Fine-tune's title spacing gains a fourth step, Tight, before Standard; and a
+Kerning row, On (the default) or Off. English is Claude's, for V to confirm. The 14 other languages are Claude's
+drafts: On and Off are each pack's own words for on and off (`everych.on`, `everych.off`); Tight is chosen to sit
+beside each pack's Open and Wide (稍宽 / 宽 → 稍紧; थोड़ी ज़्यादा → थोड़ी कम). No native speaker has read them.
+
+Doubts the drafts raise:
+
+- **Kerning** has a settled term in some languages (fr Crénage, de Unterschneidung, it Crenatura, ru Кернинг, ja
+  カーニング, zh 字偶间距) and none in others, where the draft describes it ("adjusting letter pairs"): es, pt, nl, pl,
+  tr, ar, hi, mr.
+- **The hint** names the Off step in each language's own word, in that language's quotation marks.
+- The existing hint under title spacing (`type.titleSpacingHint`, section 34, signed off) is unchanged: it already
+  says some e-readers ignore title spacing, which covers Tight on a reader that rejects a negative value.
+
+### `type.titleSpacingTight`
+
+- **en** (source, Claude's): Tight
+- **es** Español: `Ajustado`
+- **fr** Français: `Serré`
+- **de** Deutsch: `Eng`
+- **it** Italiano: `Stretta`
+- **pt** Português: `Apertado`
+- **nl** Nederlands: `Nauw`
+- **pl** Polski: `Ciasne`
+- **ru** Русский: `Плотная`
+- **tr** Türkçe: `Sıkı`
+- **ar** العربية: `متقارب`
+- **hi** हिन्दी: `थोड़ी कम`
+- **mr** मराठी: `थोडे कमी`
+- **ja** 日本語: `狭め`
+- **zh-Hans** 简体中文: `稍紧`
+
+### `type.kerning`
+
+- **en** (source, Claude's): Kerning
+- **es** Español: `Interletraje de pares`
+- **fr** Français: `Crénage`
+- **de** Deutsch: `Unterschneidung`
+- **it** Italiano: `Crenatura`
+- **pt** Português: `Ajuste de pares`
+- **nl** Nederlands: `Spatiëring per letterpaar`
+- **pl** Polski: `Podcinanie par liter`
+- **ru** Русский: `Кернинг`
+- **tr** Türkçe: `Harf çifti aralığı`
+- **ar** العربية: `ضبط أزواج الأحرف`
+- **hi** हिन्दी: `अक्षर-युग्म दूरी`
+- **mr** मराठी: `अक्षर-जोडी अंतर`
+- **ja** 日本語: `カーニング`
+- **zh-Hans** 简体中文: `字偶间距`
+
+### `type.kerningOn`
+
+- **en** (source, Claude's): On
+- **es** Español: `Activado`
+- **fr** Français: `Activé`
+- **de** Deutsch: `Ein`
+- **it** Italiano: `Attivato`
+- **pt** Português: `Ativado`
+- **nl** Nederlands: `Aan`
+- **pl** Polski: `Włączone`
+- **ru** Русский: `Вкл.`
+- **tr** Türkçe: `Açık`
+- **ar** العربية: `مفعَّل`
+- **hi** हिन्दी: `चालू`
+- **mr** मराठी: `चालू`
+- **ja** 日本語: `オン`
+- **zh-Hans** 简体中文: `开`
+
+### `type.kerningOff`
+
+- **en** (source, Claude's): Off
+- **es** Español: `Desactivado`
+- **fr** Français: `Désactivé`
+- **de** Deutsch: `Aus`
+- **it** Italiano: `Disattivato`
+- **pt** Português: `Desativado`
+- **nl** Nederlands: `Uit`
+- **pl** Polski: `Wyłączone`
+- **ru** Русский: `Выкл.`
+- **tr** Türkçe: `Kapalı`
+- **ar** العربية: `معطَّل`
+- **hi** हिन्दी: `बंद`
+- **mr** मराठी: `बंद`
+- **ja** 日本語: `オフ`
+- **zh-Hans** 简体中文: `关`
+
+### `type.kerningHint`
+
+- **en** (source, Claude's): Sets letter pairs such as AV and To closer together. Print always follows it; some e-readers ignore Off.
+- **es** Español: `Acerca pares de letras como AV y To. La impresión siempre lo respeta; algunos lectores electrónicos ignoran «Desactivado».`
+- **fr** Français: `Rapproche les paires de lettres comme AV et To. L’impression le respecte toujours ; certaines liseuses ignorent « Désactivé ».`
+- **de** Deutsch: `Rückt Buchstabenpaare wie AV und To enger zusammen. Der Druck folgt dem immer; manche E-Reader ignorieren „Aus“.`
+- **it** Italiano: `Avvicina coppie di lettere come AV e To. La stampa lo rispetta sempre; alcuni e-reader ignorano «Disattivato».`
+- **pt** Português: `Aproxima pares de letras como AV e To. A impressão respeita-o sempre; alguns leitores de e-books ignoram «Desativado».`
+- **nl** Nederlands: `Zet letterparen zoals AV en To dichter bij elkaar. Druk volgt het altijd; sommige e-readers negeren ‘Uit’.`
+- **pl** Polski: `Przysuwa do siebie pary liter, takie jak AV i To. Druk zawsze to uwzględnia; niektóre czytniki ignorują „Wyłączone”.`
+- **ru** Русский: `Сближает пары букв, например AV и To. Печать всегда это учитывает; некоторые электронные читалки игнорируют «Выкл.».`
+- **tr** Türkçe: `AV ve To gibi harf çiftlerini birbirine yaklaştırır. Baskı bunu her zaman uygular; bazı e-okuyucular “Kapalı” ayarını yok sayar.`
+- **ar** العربية: `يقرّب أزواج الأحرف مثل AV وTo. تلتزم الطباعة به دائمًا؛ وتتجاهل بعض أجهزة القراءة الإلكترونية خيار «معطَّل».`
+- **hi** हिन्दी: `AV और To जैसे अक्षर-युग्मों को पास लाता है। छपाई में यह हमेशा लागू होता है; कुछ ई-रीडर ‘बंद’ को अनदेखा करते हैं।`
+- **mr** मराठी: `AV आणि To सारख्या अक्षर-जोड्या जवळ आणते. छपाईत हे नेहमी लागू होते; काही ई-रीडर ‘बंद’ दुर्लक्षित करतात.`
+- **ja** 日本語: `AV や To のような文字の組み合わせの間隔を詰めます。印刷では常に反映されますが、一部の電子書籍リーダーは「オフ」を無視します。`
+- **zh-Hans** 简体中文: `让 AV、To 这类字母组合靠得更紧。印刷始终遵循此设置；部分电子阅读器会忽略“关”。`

@@ -85,7 +85,10 @@ export const KNOWN = {
   /** theme.titleScale and theme.titleTracking (BEUK:finetune): the Typography Studio's Fine-tune steps. Not checked on
    *  load; 1.0's builders read anything else (and the field absent) as "standard" and write nothing for it. */
   titleScales: ['smaller', 'standard', 'larger'],
-  titleTrackings: ['standard', 'open', 'wide'],
+  titleTrackings: ['tight', 'standard', 'open', 'wide'],
+  /** theme.kerning (BEUK:finetune, 2026-12-08): "on" (the default, written as nothing) or "off"; 1.0's kerningOf
+   *  reads anything but "off" as on. */
+  kernings: ['on', 'off'],
 } as const;
 
 /** 1.0's caps. The reader (not this schema) turns a value past one into a warning and keeps the value. */
@@ -160,6 +163,9 @@ const Theme = obj({
   // BEUK:finetune: the chapter title's size and letter-spacing steps (KNOWN.titleScales / titleTrackings); written only
   // when not standard, not checked on load (1.0's titleScaleOf / titleTrackingOf read any other value as "standard")
   titleScale: str.optional(), titleTracking: str.optional(),
+  // BEUK:finetune: the book's kerning (KNOWN.kernings), written only when "off"; not checked on load (kerningOf reads
+  // anything else as on)
+  kerning: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
 });
 

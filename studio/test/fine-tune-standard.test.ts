@@ -63,7 +63,11 @@ const BOOKS = ['real/bookbinders-letter', 'real/lantern-coast-book-one', 'real/s
 const STANDARD_LIKE: (Rec | null)[] = [
   null,
   { titleScale: 'standard', titleTracking: 'standard' },
-  { titleScale: 'huge', titleTracking: 'tight' },
+  { titleScale: 'huge', titleTracking: 'Tight' }, // "tight" is a step since 2026-12-08; its capital is not
+  { kerning: 'on' }, // BEUK:finetune kerning: On, and anything that is not "off", writes nothing
+  { kerning: 'OFF', titleTracking: 'standard' },
+  { kerning: false },
+  { kerning: ['off'] },
   { titleScale: 1.15, titleTracking: 0.07 },
   { titleScale: 'constructor', titleTracking: 'toString' },
   { titleScale: ['larger'], titleTracking: { wide: true } },
