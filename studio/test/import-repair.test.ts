@@ -166,14 +166,16 @@ describe('the import repair, opt-in: a manuscript with no styles at all', () => 
     const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: true });
     const fix = Object.fromEntries(rep.items.filter((i) => i.kind === 'repairFix').map((i) => [(i.data as Rec).code, i.data as Rec]));
     const flag = Object.fromEntries(rep.items.filter((i) => i.kind === 'repairFlag').map((i) => [(i.data as Rec).code, (i.data as Rec).n]));
-    expect(Object.fromEntries(Object.entries(fix).map(([k, d]) => [k, (d as Rec).n]))).toEqual({ mojibake: 35, softHyphen: 80, zeroWidthSpace: 82, runningHeader: 50, hardWrappedBlock: 50, sceneBreakNormalised: 38, chapterTitleFromContents: 5 });
+    /* no sceneBreakNormalised: the specimen's 38 "~ ~ ~" lines are scene breaks in the normal import since the files-from-
+       the-wild fix (D4, 2026-12-09), so the repair is handed "***" and has none left to normalise */
+    expect(Object.fromEntries(Object.entries(fix).map(([k, d]) => [k, (d as Rec).n]))).toEqual({ mojibake: 35, softHyphen: 80, zeroWidthSpace: 82, runningHeader: 50, hardWrappedBlock: 50, chapterTitleFromContents: 5 });
     expect(fix.hardWrappedBlock.joined).toBe(400);
     expect(flag).toEqual({ editorNoteInText: 52, sentenceRepeatedInARow: 132, paragraphRepeatedElsewhere: 838, letterBlock: 15, editorNoteStandingAlone: 5, brokenLink: 1 });
     for (const i of rep.items.filter((x) => /^repair(Fix|Flag)$/.test(x.kind))) expect((i as Rec).reversible, i.kind + ' ' + (i.data as Rec).code).toBe(false);
     lastApi!.irRenderReport();
     const lines = (sel: string) => Array.from(document.querySelectorAll(sel + ' .ir-line')).map((e) => e.textContent);
     expect(lines('#ir-g-repair')).toContain('Page headers in the text (the book’s title beside a page number), taken out: 50');
-    expect(lines('#ir-g-repair')).toHaveLength(7);
+    expect(lines('#ir-g-repair')).toHaveLength(6); /* 7 before D4: the scene-break line went with sceneBreakNormalised */
     expect(lines('#ir-g-look')).toContain('Web addresses that look broken, kept as typed: 1');
     expect(lines('#ir-g-repair').concat(lines('#ir-g-look')).some((l) => /Another|Something else/.test(String(l)))).toBe(false);
   }, 120_000);
