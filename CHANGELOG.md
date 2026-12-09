@@ -20,6 +20,9 @@ to make well.
 - A book with no Contents page in it is written exactly as before, and so is every book's print interior with the
   switch off. The switch is saved with the book only when on. Its words are UNSIGNED drafts in 14 languages
   (docs/strings-pending-signoff.md §45).
+- **An entry with no words** (an untitled title page, which the Contents page lists without a label) is never a
+  link, in any of these outputs or the EPUB: a link with nothing to read is invisible on the page and nameless to a
+  screen reader (V, 2026-12-09).
 
 ## 2026-12-08 — Fine-tune: a Tight title, and the book's kerning on or off
 

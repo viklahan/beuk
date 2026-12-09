@@ -32860,8 +32860,11 @@
                HTML hand in no targets and set the entry as text. */
             const href = (opts && opts.tocHref) || null;
             const label = (e) => {
-              const span = '<span class="toc-label">' + esc(sectionLabel(e.s)) + "</span>";
-              const to = href ? href(e.s) : "";
+              const words = sectionLabel(e.s);
+              const span = '<span class="toc-label">' + esc(words) + "</span>";
+              /* an entry with no words (an untitled title page) stays text: a link with nothing to read is invisible
+                 on the page and nameless to a screen reader (V, 2026-12-09) */
+              const to = href && String(words).trim() ? href(e.s) : "";
               return to ? '<a class="toc-link" href="' + esc(to) + '">' + span + "</a>" : span;
             };
             const li = (e, cls) => '<li' + (cls ? ' class="' + cls + '"' : "") + ">" + label(e) + '<span class="toc-dots"></span></li>';
@@ -59683,7 +59686,8 @@
           docxTocListed(input.sections.filter(inBook)).forEach((x) => {
             const n = d.marks ? d.marks.get(x) : undefined;
             const look = Object.assign({ after: sp.toc }, ap);
-            parts.push(n === undefined ? docxPara(sectionLabel(x), "Normal", look)
+            // an entry with no words (an untitled title page) is no link: a hyperlink with nothing to read (V, 2026-12-09)
+            parts.push(n === undefined || !String(sectionLabel(x)).trim() ? docxPara(sectionLabel(x), "Normal", look)
               : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
           });
           return;

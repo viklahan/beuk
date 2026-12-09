@@ -232,7 +232,8 @@ export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: D
     docxTocListed(input.sections.filter(inBook)).forEach((x) => {
       const n = d.marks ? d.marks.get(x) : undefined;
       const look = Object.assign({ after: sp.toc }, ap);
-      parts.push(n === undefined ? docxPara(sectionLabel(x), "Normal", look)
+      // an entry with no words (an untitled title page) is no link: a hyperlink with nothing to read (V, 2026-12-09)
+      parts.push(n === undefined || !String(sectionLabel(x)).trim() ? docxPara(sectionLabel(x), "Normal", look)
         : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
     });
     return;
