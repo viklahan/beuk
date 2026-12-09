@@ -4,6 +4,20 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — Fine-tune: a Tight title, and the book's kerning on or off
+
+- **Tight.** Fine-tune's title spacing gains a fourth step before Standard: the chapter title set 0.02em closer, in
+  the preview, print, the EPUB and Word (Heading 1 condensed by the same em). Negative letter-spacing is not
+  documented by e-readers, so a reader that rejects it shows the title at Standard; the hint under the control
+  already says some e-readers ignore title spacing (V: ship it everywhere and say so).
+- **Kerning, On or Off.** A new Fine-tune row for the whole book. On is the default and changes nothing: the
+  stylesheet is byte for byte what it was. Off turns pair kerning off for the prose and the headings (`font-kerning:
+  none` and `"kern" 0` on the book's root) in the preview, print and the EPUB; some e-readers ignore it, and the
+  hint says so. Ligatures are not touched. Word is the same either way: Beuk's Word file sets no kerning.
+- From a kerning-and-tracking popover built with Gemini (V, 2026-12-08). Kept book-wide, as decided on 12-02: no
+  spacing on selected words, no new mark in the manuscript. The five new words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §44).
+
 ## 2026-12-08 — Import: a page that reads like a dedication can be joined to your dedication, or made one
 
 - **The card offers the choice.** A writer's book came in with its dedication on the Dedication page and a second,

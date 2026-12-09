@@ -300,6 +300,9 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
                 {t('type.titleSpacing')}
               </span>
               <div className="seg" id="segTitleTracking" role="group" aria-labelledby="titleTrackingLab">
+                <button type="button" data-tracking="tight" aria-pressed="false">
+                  {t('type.titleSpacingTight')}
+                </button>
                 <button type="button" data-tracking="standard" className="active" aria-pressed="true">
                   {t('type.titleSpacingStandard')}
                 </button>
@@ -311,6 +314,20 @@ export function StyleFrame({ t }: { t: ReturnType<typeof useLocale>['t'] }) {
                 </button>
               </div>
               <p className="studio-sub">{t('type.titleSpacingHint')}</p>
+            </div>
+            <div className="full">
+              <span className="field-lab" id="kerningLab">
+                {t('type.kerning')}
+              </span>
+              <div className="seg" id="segKerning" role="group" aria-labelledby="kerningLab">
+                <button type="button" data-kerning="on" className="active" aria-pressed="true">
+                  {t('type.kerningOn')}
+                </button>
+                <button type="button" data-kerning="off" aria-pressed="false">
+                  {t('type.kerningOff')}
+                </button>
+              </div>
+              <p className="studio-sub">{t('type.kerningHint')}</p>
             </div>
           </div>
         </details>

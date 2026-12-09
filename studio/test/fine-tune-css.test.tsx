@@ -131,20 +131,22 @@ describe('Fine-tune in the book stylesheet', () => {
     ]);
   });
 
-  it('no calc(), no negative spacing, nothing but em values: what Kindle\'s supported list holds', () => {
+  it('no calc(), nothing but em values (what Kindle\'s supported list holds); the one negative spacing is Tight\'s −0.02em', () => {
+    // V, 2026-12-08: Tight ships everywhere, though negative letter-spacing is undocumented on e-readers (12-02 had kept
+    // the steps positive for that reason); a reader that rejects it sets the title at Standard
     for (const s of ['smaller', 'standard', 'larger'])
-      for (const tr of ['standard', 'open', 'wide']) {
+      for (const tr of ['tight', 'standard', 'open', 'wide']) {
         const css = cssOf({ ...preset0(), header: { title: { size: 1.237 } }, titleScale: s, titleTracking: tr });
         expect(css).not.toMatch(/calc\(/);
         for (const l of lines(css).filter((x) => /\.chapter-title\b/.test(x.split('{')[0]!))) {
-          expect(l).not.toMatch(/letter-spacing:\s*-/);
+          for (const m of l.matchAll(/letter-spacing:\s*([^;]+);/g)) expect(m[1]).toMatch(tr === 'tight' ? /^-0\.02em$/ : /^0\.0[37]em$/);
           for (const m of l.matchAll(/font-size: ([^;]+);/g)) expect(m[1]).toMatch(/^\d+(\.\d{1,3})?em$/);
         }
       }
   });
 
   it('the server\'s schema and the Style session know the same steps as 1.0', () => {
-    expect(FINE_TUNE).toEqual([['titleScale', [...KNOWN.titleScales]], ['titleTracking', [...KNOWN.titleTrackings]]]);
+    expect(FINE_TUNE).toEqual([['titleScale', [...KNOWN.titleScales]], ['titleTracking', [...KNOWN.titleTrackings]], ['kerning', [...KNOWN.kernings]]]);
     // 1.0's own tables, read from its source (the closure keeps them inside)
     const html = readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'index.html'), 'utf8');
     const keysOf = (name: string) => [...(new RegExp('const ' + name + ' = \\{([^}]*)\\}').exec(html)?.[1] ?? '').matchAll(/(\w+):/g)].map((m) => m[1]);
@@ -271,7 +273,7 @@ describe('the Fine-tune controls in the Style tab (1.0\'s handlers on the 2.0 fr
     expect(det.open).toBe(false);
     expect(det.querySelector('summary')!.textContent).toBe(t('type.fineTune'));
     expect(Array.from(root.querySelectorAll('#segTitleScale button')).map((b) => b.textContent)).toEqual([t('type.titleSizeSmaller'), t('type.titleSizeStandard'), t('type.titleSizeLarger')]);
-    expect(Array.from(root.querySelectorAll('#segTitleTracking button')).map((b) => b.textContent)).toEqual([t('type.titleSpacingStandard'), t('type.titleSpacingOpen'), t('type.titleSpacingWide')]);
+    expect(Array.from(root.querySelectorAll('#segTitleTracking button')).map((b) => b.textContent)).toEqual([t('type.titleSpacingTight'), t('type.titleSpacingStandard'), t('type.titleSpacingOpen'), t('type.titleSpacingWide')]);
     expect(det.textContent).toContain(t('type.titleSpacingHint'));
     expect(det.textContent).not.toMatch(/\d/); // no numbers on screen
     expect(pressed(root, 'segTitleScale')).toEqual([[t('type.titleSizeStandard'), 'true']]);
@@ -289,7 +291,7 @@ describe('the Fine-tune controls in the Style tab (1.0\'s handlers on the 2.0 fr
     expect(exportBook(y).activePreset ?? null).toBeNull(); // the writer's own theme now
     expect(pressed(root, 'segTitleScale')).toEqual([[t('type.titleSizeLarger'), 'true']]);
     expect(pressed(root, 'segTitleTracking')).toEqual([[t('type.titleSpacingWide'), 'true']]);
-    expect(root.querySelectorAll('#fineTune button[aria-pressed="true"]').length).toBe(2);
+    expect(root.querySelectorAll('#fineTune button[aria-pressed="true"]').length).toBe(3); // the two steps, and Kerning On
 
     // Standard takes each field away: the theme is the one the book had
     click(root.querySelector('#segTitleScale [data-scale="standard"]')!);
