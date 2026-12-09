@@ -51,3 +51,13 @@ test('Fine-tune: Standard, or the fields absent, writes none of it and the same 
   assert.ok(!/\.chapter-title[^{]*\{[^}]*letter-spacing/.test(absent), 'no letter-spacing on the title');
   assert.ok(!absent.includes('2.128em'));
 });
+
+test('Fine-tune (2026-12-08): Tight and Kerning Off reach the server EPUB; Kerning On writes nothing', async () => {
+  const absent = await blitz({});
+  const lines = (await blitz({ titleTracking: 'tight', kerning: 'off' })).split('\n');
+  assert.ok(lines.includes('.chapter-title { letter-spacing: -0.02em; }'), 'Tight on the chapter title');
+  assert.ok(lines.includes('body { font-kerning: none; font-feature-settings: "kern" 0; }'), 'Kerning Off on the book');
+  assert.equal(await blitz({ kerning: 'on' }), absent);
+  assert.equal(await blitz({ kerning: 'OFF' }), absent);
+  assert.ok(!absent.includes('font-kerning'), 'the default stylesheet sets no kerning');
+});

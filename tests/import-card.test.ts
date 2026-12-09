@@ -22,6 +22,7 @@ const ID = 'import.card.opens-on-the-book';
 const HOLDS: Record<string, string[]> = {
   // a Preface that reads like a dedication (2026-12-08, BEUK:dedicationlike)
   'ir.card.dedHead': ['{page}'], 'ir.card.dedLede': ['{text}', '{type}'], 'ir.card.dedOpen': ['{page}'],
+  'ir.card.dedLedeAlone': ['{text}', '{type}'], 'ir.card.dedJoin': ['{page}'], 'ir.card.dedMake': [],
   // the offer to repair a styleless file's structure (2026-12-09, BEUK:importrepair)
   'ir.acc.h.repair': [],
   'ir.card.repairHead': ['{n}'], 'ir.card.repairHeadPlural': ['{n}'], 'ir.card.repairLede': [], 'ir.card.repairGo': [],

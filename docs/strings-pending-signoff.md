@@ -19634,6 +19634,95 @@ account, and kept exactly as written (V, 2026-12-08). English is Claude's, for V
 - **ja** 日本語: `{page}を開く`
 - **zh-Hans** 简体中文: `打开{page}`
 
+## 42. The import card: join a dedication-like page to the dedication, or make it one (3 new keys, 1 changed, 2026-12-08)
+
+UNSIGNED drafts. The card's flag for a Preface or a Foreword that reads like a dedication (§41) now offers the
+writer the choice V picked on 2026-12-08 ("offer both on the card"): join it to the book's Dedication page, or make it
+a dedication page of its own. `ir.card.dedLede` changed (it told the writer to change the type by hand). English is
+Claude's, for V to confirm; the 14 other languages were drafted by the localization agent. A joined page shows the
+existing `chop.merged` and `ir.undoThis` (already in every pack).
+
+Doubts the drafts raise:
+
+- **{page} where a case ending is needed.** `{page}` is the Dedication page's own name (its pack's page-type word). Polish,
+  Russian and Turkish put it in quotes after their word for "page" (*Dołącz do strony „{page}”*, *Присоединить к странице
+  «{page}»*, *“{page}” sayfasına ekle*) so the name needs no ending; Marathi *ती {page} ला जोडा* assumes the ending ला.
+- **"Page" in Hindi and Marathi.** Hindi uses पृष्ठ; Marathi uses पान (*अर्पणपत्रिका पान*). Neither was checked against
+  the word the studio uses for a page elsewhere.
+- **Japanese "join".** 結合する ("combine"); if the studio has its own word for merging pages, it should be used.
+
+### `ir.card.dedLede` (changed)
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. You can join it to your dedication, make it a dedication page of its own, or leave it as it is.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Puedes unirla a tu dedicatoria, convertirla en una página de dedicatoria propia o dejarla como está.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. Vous pouvez le joindre à votre dédicace, en faire une page de dédicace à part, ou le laisser tel quel.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Sie können sie an Ihre Widmung anhängen, zu einer eigenen Widmungsseite machen oder so lassen, wie sie ist.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Puoi unirla alla tua dedica, farne una pagina di dedica a sé o lasciarla com’è.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Pode juntá-la à sua dedicatória, torná-la uma página de dedicatória própria ou deixá-la como está.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. U kunt haar bij uw opdracht voegen, er een eigen opdrachtpagina van maken of haar laten zoals ze is.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Możesz dołączyć ją do swojej dedykacji, zrobić z niej osobną stronę dedykacji albo zostawić bez zmian.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Вы можете присоединить её к своему посвящению, сделать из неё отдельную страницу посвящения или оставить как есть.`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. İsterseniz ithafınıza ekleyebilir, ayrı bir ithaf sayfası yapabilir ya da olduğu gibi bırakabilirsiniz.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. يمكنك ضمّها إلى إهدائك، أو جعلها صفحة إهداء مستقلة، أو تركها كما هي.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। आप इसे अपने समर्पण से जोड़ सकते हैं, इसे अलग समर्पण पृष्ठ बना सकते हैं, या जैसा है वैसा ही रहने दे सकते हैं।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. तुम्ही ती तुमच्या अर्पणपत्रिकेला जोडू शकता, तिचे स्वतंत्र अर्पणपत्रिका पान करू शकता, किंवा जशी आहे तशीच ठेवू शकता.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞に結合するか、独立した献辞ページにするか、そのままにしておくこともできます。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。你可以把它并入你的献词，也可以单独做成一个献词页，或保持原样。`
+
+### `ir.card.dedLedeAlone`
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. You can make it a dedication page, or leave it as it is.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Puedes convertirla en una página de dedicatoria o dejarla como está.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. Vous pouvez en faire une page de dédicace, ou le laisser tel quel.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Sie können sie zu einer Widmungsseite machen oder so lassen, wie sie ist.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Puoi farne una pagina di dedica o lasciarla com’è.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Pode torná-la uma página de dedicatória ou deixá-la como está.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. U kunt er een opdrachtpagina van maken of haar laten zoals ze is.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Możesz zrobić z niej stronę dedykacji albo zostawić bez zmian.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Вы можете сделать из неё страницу посвящения или оставить как есть.`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. İsterseniz ithaf sayfası yapabilir ya da olduğu gibi bırakabilirsiniz.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. يمكنك جعلها صفحة إهداء، أو تركها كما هي.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। आप इसे समर्पण पृष्ठ बना सकते हैं, या जैसा है वैसा ही रहने दे सकते हैं।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. तुम्ही तिचे अर्पणपत्रिका पान करू शकता, किंवा जशी आहे तशीच ठेवू शकता.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞ページにするか、そのままにしておくこともできます。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。你可以把它做成献词页，或保持原样。`
+
+### `ir.card.dedJoin`
+
+- **en** (source, Claude's): Join it to {page}
+- **es** Español: `Unir a {page}`
+- **fr** Français: `Joindre à {page}`
+- **de** Deutsch: `An {page} anhängen`
+- **it** Italiano: `Unisci a {page}`
+- **pt** Português: `Juntar a {page}`
+- **nl** Nederlands: `Voeg toe aan {page}`
+- **pl** Polski: `Dołącz do strony „{page}”`
+- **ru** Русский: `Присоединить к странице «{page}»`
+- **tr** Türkçe: `“{page}” sayfasına ekle`
+- **ar** العربية: `ضمّها إلى {page}`
+- **hi** हिन्दी: `इसे {page} से जोड़ें`
+- **mr** मराठी: `ती {page} ला जोडा`
+- **ja** 日本語: `{page}に追加する`
+- **zh-Hans** 简体中文: `并入{page}`
+
+### `ir.card.dedMake`
+
+- **en** (source, Claude's): Make it a dedication page
+- **es** Español: `Convertir en página de dedicatoria`
+- **fr** Français: `En faire une page de dédicace`
+- **de** Deutsch: `Zur Widmungsseite machen`
+- **it** Italiano: `Trasforma in pagina di dedica`
+- **pt** Português: `Tornar página de dedicatória`
+- **nl** Nederlands: `Maak er een opdrachtpagina van`
+- **pl** Polski: `Zrób z niej stronę dedykacji`
+- **ru** Русский: `Сделать страницей посвящения`
+- **tr** Türkçe: `İthaf sayfası yap`
+- **ar** العربية: `اجعلها صفحة إهداء`
+- **hi** हिन्दी: `इसे समर्पण पृष्ठ बनाएँ`
+- **mr** मराठी: `अर्पणपत्रिका पान बनवा`
+- **ja** 日本語: `献辞ページにする`
+- **zh-Hans** 简体中文: `设为献词页`
+
 ## 43. The import repair, opt-in: the offer, what it changed, what it noticed (48 keys, 2026-12-08)
 
 UNSIGNED drafts. The import card offers to repair a manuscript with no styles at all (V, 2026-12-09: opt-in); asked,
@@ -20516,3 +20605,110 @@ Doubts the drafts raise:
 - **mr** मराठी: `दुरुस्तीने पाहिलेली आणखी एक गोष्ट ({code}): {n}`
 - **ja** 日本語: `修復が気づいた、そのほかのこと（{code}）：{n}`
 - **zh-Hans** 简体中文: `修复注意到的其他内容（{code}）：{n}`
+
+## 44. Fine-tune: Tight, and the book's kerning (5 keys, 2026-12-08)
+
+UNSIGNED drafts. V's rulings of 2026-12-08, over a kerning-and-tracking popover built with Gemini: book-wide only
+(no tracking on selected words); Fine-tune's title spacing gains a fourth step, Tight, before Standard; and a
+Kerning row, On (the default) or Off. English is Claude's, for V to confirm. The 14 other languages are Claude's
+drafts: On and Off are each pack's own words for on and off (`everych.on`, `everych.off`); Tight is chosen to sit
+beside each pack's Open and Wide (稍宽 / 宽 → 稍紧; थोड़ी ज़्यादा → थोड़ी कम). No native speaker has read them.
+
+Doubts the drafts raise:
+
+- **Kerning** has a settled term in some languages (fr Crénage, de Unterschneidung, it Crenatura, ru Кернинг, ja
+  カーニング, zh 字偶间距) and none in others, where the draft describes it ("adjusting letter pairs"): es, pt, nl, pl,
+  tr, ar, hi, mr.
+- **The hint** names the Off step in each language's own word, in that language's quotation marks.
+- The existing hint under title spacing (`type.titleSpacingHint`, section 34, signed off) is unchanged: it already
+  says some e-readers ignore title spacing, which covers Tight on a reader that rejects a negative value.
+
+### `type.titleSpacingTight`
+
+- **en** (source, Claude's): Tight
+- **es** Español: `Ajustado`
+- **fr** Français: `Serré`
+- **de** Deutsch: `Eng`
+- **it** Italiano: `Stretta`
+- **pt** Português: `Apertado`
+- **nl** Nederlands: `Nauw`
+- **pl** Polski: `Ciasne`
+- **ru** Русский: `Плотная`
+- **tr** Türkçe: `Sıkı`
+- **ar** العربية: `متقارب`
+- **hi** हिन्दी: `थोड़ी कम`
+- **mr** मराठी: `थोडे कमी`
+- **ja** 日本語: `狭め`
+- **zh-Hans** 简体中文: `稍紧`
+
+### `type.kerning`
+
+- **en** (source, Claude's): Kerning
+- **es** Español: `Interletraje de pares`
+- **fr** Français: `Crénage`
+- **de** Deutsch: `Unterschneidung`
+- **it** Italiano: `Crenatura`
+- **pt** Português: `Ajuste de pares`
+- **nl** Nederlands: `Spatiëring per letterpaar`
+- **pl** Polski: `Podcinanie par liter`
+- **ru** Русский: `Кернинг`
+- **tr** Türkçe: `Harf çifti aralığı`
+- **ar** العربية: `ضبط أزواج الأحرف`
+- **hi** हिन्दी: `अक्षर-युग्म दूरी`
+- **mr** मराठी: `अक्षर-जोडी अंतर`
+- **ja** 日本語: `カーニング`
+- **zh-Hans** 简体中文: `字偶间距`
+
+### `type.kerningOn`
+
+- **en** (source, Claude's): On
+- **es** Español: `Activado`
+- **fr** Français: `Activé`
+- **de** Deutsch: `Ein`
+- **it** Italiano: `Attivato`
+- **pt** Português: `Ativado`
+- **nl** Nederlands: `Aan`
+- **pl** Polski: `Włączone`
+- **ru** Русский: `Вкл.`
+- **tr** Türkçe: `Açık`
+- **ar** العربية: `مفعَّل`
+- **hi** हिन्दी: `चालू`
+- **mr** मराठी: `चालू`
+- **ja** 日本語: `オン`
+- **zh-Hans** 简体中文: `开`
+
+### `type.kerningOff`
+
+- **en** (source, Claude's): Off
+- **es** Español: `Desactivado`
+- **fr** Français: `Désactivé`
+- **de** Deutsch: `Aus`
+- **it** Italiano: `Disattivato`
+- **pt** Português: `Desativado`
+- **nl** Nederlands: `Uit`
+- **pl** Polski: `Wyłączone`
+- **ru** Русский: `Выкл.`
+- **tr** Türkçe: `Kapalı`
+- **ar** العربية: `معطَّل`
+- **hi** हिन्दी: `बंद`
+- **mr** मराठी: `बंद`
+- **ja** 日本語: `オフ`
+- **zh-Hans** 简体中文: `关`
+
+### `type.kerningHint`
+
+- **en** (source, Claude's): Sets letter pairs such as AV and To closer together. Print always follows it; some e-readers ignore Off.
+- **es** Español: `Acerca pares de letras como AV y To. La impresión siempre lo respeta; algunos lectores electrónicos ignoran «Desactivado».`
+- **fr** Français: `Rapproche les paires de lettres comme AV et To. L’impression le respecte toujours ; certaines liseuses ignorent « Désactivé ».`
+- **de** Deutsch: `Rückt Buchstabenpaare wie AV und To enger zusammen. Der Druck folgt dem immer; manche E-Reader ignorieren „Aus“.`
+- **it** Italiano: `Avvicina coppie di lettere come AV e To. La stampa lo rispetta sempre; alcuni e-reader ignorano «Disattivato».`
+- **pt** Português: `Aproxima pares de letras como AV e To. A impressão respeita-o sempre; alguns leitores de e-books ignoram «Desativado».`
+- **nl** Nederlands: `Zet letterparen zoals AV en To dichter bij elkaar. Druk volgt het altijd; sommige e-readers negeren ‘Uit’.`
+- **pl** Polski: `Przysuwa do siebie pary liter, takie jak AV i To. Druk zawsze to uwzględnia; niektóre czytniki ignorują „Wyłączone”.`
+- **ru** Русский: `Сближает пары букв, например AV и To. Печать всегда это учитывает; некоторые электронные читалки игнорируют «Выкл.».`
+- **tr** Türkçe: `AV ve To gibi harf çiftlerini birbirine yaklaştırır. Baskı bunu her zaman uygular; bazı e-okuyucular “Kapalı” ayarını yok sayar.`
+- **ar** العربية: `يقرّب أزواج الأحرف مثل AV وTo. تلتزم الطباعة به دائمًا؛ وتتجاهل بعض أجهزة القراءة الإلكترونية خيار «معطَّل».`
+- **hi** हिन्दी: `AV और To जैसे अक्षर-युग्मों को पास लाता है। छपाई में यह हमेशा लागू होता है; कुछ ई-रीडर ‘बंद’ को अनदेखा करते हैं।`
+- **mr** मराठी: `AV आणि To सारख्या अक्षर-जोड्या जवळ आणते. छपाईत हे नेहमी लागू होते; काही ई-रीडर ‘बंद’ दुर्लक्षित करतात.`
+- **ja** 日本語: `AV や To のような文字の組み合わせの間隔を詰めます。印刷では常に反映されますが、一部の電子書籍リーダーは「オフ」を無視します。`
+- **zh-Hans** 简体中文: `让 AV、To 这类字母组合靠得更紧。印刷始终遵循此设置；部分电子阅读器会忽略“关”。`
