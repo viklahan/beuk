@@ -32,6 +32,23 @@ to make well.
 - A book with no Contents page in it is written exactly as before, and so is every book's print interior with the
   switch off. The switch is saved with the book only when on. Its words are UNSIGNED drafts in 14 languages
   (docs/strings-pending-signoff.md §45).
+## 2026-12-08 — Import: a manuscript with no styles can be repaired, if you ask
+
+- **The offer.** A file whose headings are all typed as plain text came in with its chapters wrong (21 where it
+  has 30), its running headers (the title and a page number) left in the text and its lines broken where the page ended. Now the import card says how
+  many chapters the file's own layout shows and offers **Repair the structure**. A file with real heading styles is
+  never offered it. Nothing changes unless you press it (V: "opt-in").
+- **What it repairs.** Chapters, parts and front matter from the file's own lines and its contents page; running
+  headers taken out; lines broken at the page's width joined into their paragraphs; scene breaks read; mojibake
+  (`â€”` for a dash) and invisible characters mended. Chapter numbers, capitals, dashes and quotes stay as you typed
+  them (V: the repair changes the structure, not the words).
+- **Every change is counted.** The full account has a part, "What the repair changed", one line for each kind of
+  change with how many and an example, and lists what it noticed but left alone (editor notes left in the text,
+  repeated sentences, letter blocks) for you to look at. Undo the whole import gives the book back as it was.
+- Measured on a test manuscript in seven formats (Word, OpenDocument, RTF, HTML, EPUB, Markdown, text): without
+  the repair each gives 21 chapters, no parts and 50 header lines; with it, 30 chapters titled as written, 3 parts,
+  no header, every chapter's words as the author's. The words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §43).
 
 ## 2026-12-08 — Fine-tune: a Tight title, and the book's kerning on or off
 

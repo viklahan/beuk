@@ -1,0 +1,300 @@
+// @vitest-environment node
+import 'fake-indexeddb/auto';
+import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import en from '../src/generated/packs/en.json';
+import meta from '../src/generated/strings-meta.json';
+import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
+// @ts-expect-error — a plain .mjs build script, no types
+import { buildTestModule } from '../scripts/extract-closure.mjs';
+import { fixMojibake, numberOf, repairManuscript } from '../../src/import/manuscript-repair.mjs';
+import { repairForImport } from '../../src/import/repair-for-import.mjs';
+import { ORACLE_STUBS } from './import-oracle';
+import { loadMammoth } from './vendor';
+import markup from '../src/generated/import-markup.json';
+
+/* The import repair (work order 2026-12-08, BEUK:importrepair): a manuscript that arrives with no styles at all —
+   Valhalla's "The Glass Harbor", every paragraph "Normal", 30 chapters typed six ways, 3 parts, running headers, a typed
+   contents page, hard-wrapped lines — imported into 20 chapters, no parts and a junk first chapter. The repair is opt-in
+   (V, 2026-12-09): asked for, the import reads the package's own paragraphs and takes the repair's pieces into the book;
+   not asked for, the import is exactly what it was. The specimen's text is made up (tests/fixtures/import-repair). */
+
+type Rec = Record<string, unknown>;
+const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
+createRequire(import.meta.url)('../../client/assets/vendor/jszip.min.js');
+const HTML = readFileSync(path.join(import.meta.dirname, '..', '..', 'client', 'index.html'), 'utf8');
+const SPECIMEN = new Uint8Array(readFileSync(path.join(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'import-repair', 'glass-harbor.docx')));
+type Api = Record<string, (...a: unknown[]) => unknown>;
+let make: (env: Rec) => { api: Api };
+const noop = () => undefined;
+function env(withRepair: boolean): Rec {
+  const e: Rec = { state: {}, toast: noop, samplePicsRequire: async () => undefined, JSZip: (globalThis as Rec).JSZip, t, UI_STRINGS: {}, getUiLang: () => 'en',
+    uiLangState: { lang: 'en' }, fmtDateIntl: (d: Date) => d.toISOString(), icons: noop, cloudConfirm: async () => true, cloud: { user: null, available: false, shelf: [] },
+    net: { online: false }, apiFetch: async () => null, cloudDirty: false, $: (id: string) => document.getElementById(id), document: globalThis.document, window: globalThis,
+    mammoth: (globalThis as Rec).mammoth, importLockAsk: async () => null };
+  if (withRepair) e.repairForImport = repairForImport;
+  for (const n of [...ORACLE_STUBS, 'cloudHeartbeat', 'localMarkDirty', 'cloudAutosaveTick', 'renderShelfList', 'cloudLoadShelf']) if (!(n in e)) e[n] = noop;
+  return e;
+}
+type Sec = { id?: string; type: string; kind?: string; title: string; content: string; number?: string };
+type Rep = { tally: Rec; items: { kind: string; data?: Rec }[] };
+/* a small Word file, its headings in Word's own Heading 1 */
+const PROSE = 'This is an ordinary paragraph of prose, long enough that nobody would take it for a heading';
+async function docx(paras: [string | null, string][]): Promise<Uint8Array> {
+  const JSZip = (globalThis as Rec).JSZip as new () => { file: (p: string, s: string) => void; generateAsync: (o: Rec) => Promise<Uint8Array> };
+  const z = new JSZip();
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml', '<?xml version="1.0" encoding="UTF-8"?><w:styles ' + W + '><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
+  const body = paras.map(([st, s]) => '<w:p>' + (st ? '<w:pPr><w:pStyle w:val="' + st + '"/></w:pPr>' : '') + '<w:r><w:t xml:space="preserve">' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</w:t></w:r></w:p>').join('');
+  z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8"?><w:document ' + W + '><w:body>' + body + '</w:body></w:document>');
+  return z.generateAsync({ type: 'uint8array' });
+}
+let lastApi: Api | null = null;
+async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean; name?: string }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
+  document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
+  const m = make(env(o.supplied));
+  lastApi = m.api;
+  m.api.applyBookDoc(m.api.buildEmptyBook());
+  const buf = () => { const ab = new ArrayBuffer(bytes.length); new Uint8Array(ab).set(bytes); return ab; };
+  const file = { name: o.name || 'book-valhalla-en.docx', arrayBuffer: async () => buf(), text: async () => new TextDecoder('utf-8').decode(bytes) };
+  const rep = ((await m.api.readImportFile(file, o.repair ? { repair: true } : undefined)) as () => Rep)();
+  const doc = m.api.snapshotBookDoc() as Rec & { sections: Sec[] };
+  return { rep, secs: doc.sections, doc };
+}
+/* the import's repair is the structure only (V, 2026-12-09, option A): numbers, capitals, dashes and quotes as given */
+const AS_GIVEN = { chapterNumbers: 'asGiven', partNumbers: 'asGiven', headingCase: 'asGiven', titlesFromContents: false, dashes: false, quotes: false } as const;
+const loose = (x: string) => x.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+/* what the book holds, without the ids and times every import makes afresh */
+const shape = (secs: Sec[]) => secs.map((s) => [s.kind, s.type, s.title, s.number || '', s.content]);
+
+/* The contents page as typed in the specimen: the answer key for the structure. */
+const CONTENTS = ['The Salt Ledger', 'Pier Nine at Dawn', 'A Missing Clearance Flag', "The Cartographer's Crowbar", 'Iron-Gall Ink', 'Voucher Four-Four-Nine', 'The South Light', 'Coal Smoke and Ballast', 'Three Crates of Optical Glass', "The Night Watchman's Alibi", 'Breakwater Fog', 'The Inner Boom', 'Tide Gauge Readings', 'The Customs Shed', 'A Razor-Cut Spine', "The Harbormaster's Annex", 'Red Over White', 'The Sunken Warehouse', 'Demurrage Fees', 'The Telegraph Clerk', 'Soundings in the Estuary', 'The Brass Astrolabe', 'Locked Inside the Dry Dock', 'Manifest Discrepancies', 'The North Slipway', 'A Cold Lantern', "The Syndicate's Lease", 'Storms That Never Arrived', 'The Last Launch', 'Open Water'];
+
+/* The harness: a DOM (jsdom) and the closure built once; every describe that imports calls it (a filtered or single run
+   of one describe has no other describe's hooks to lean on). */
+let ready: Promise<void> | null = null;
+const setup = () => (ready ??= (async () => {
+  loadMammoth();
+  const g = globalThis as Rec;
+  const jsdomModule = 'jsdom'; /* a computed specifier: jsdom ships no types, and the test needs none */
+  const { JSDOM } = (await import(/* @vite-ignore */ jsdomModule)) as unknown as { JSDOM: new (h: string, o?: Rec) => { window: Rec & { document: Document } } };
+  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { pretendToBeVisual: true });
+  for (const k of Object.getOwnPropertyNames(dom.window)) if (!(k in g)) { try { g[k] = dom.window[k]; } catch (e) { /* read-only */ } }
+  g.document = dom.window.document;
+  const epub = readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'book', 'epub', 'closure.ts'), 'utf8');
+  const stubs = ORACLE_STUBS.filter((n) => !['applySampleBookSync', 'irOpenReport', 'bibleBookArrived', 'markWritingActivity', 'noteBookEdited'].includes(n));
+  const out = await buildTestModule(HTML, epub, { roots: ['applyBookDoc', 'buildEmptyBook', 'snapshotBookDoc', 'readImportFile', 'irRenderReport'], supplied: [...new Set([...stubs, 'importLockAsk', 'repairForImport', 'cloudHeartbeat', 'localMarkDirty', 'cloudAutosaveTick', 'renderShelfList', 'cloudLoadShelf'])], what: 'import-repair', fileReaders: ['bulkFileToData', 'samplePicB64'], prefix: 'IMPORT_REPAIR', fn: 'createImportRepair', title: "1.0's import with the repair supplied (tests only)" });
+  const code = (out.code as string).replace(/^export (const|function) /gm, '$1 ') + '\nreturn createImportRepair(env);';
+  make = (e: Rec) => new Function('env', code)(e) as { api: Api };
+})());
+describe('the import repair, opt-in: a manuscript with no styles at all', () => {
+  beforeAll(setup, 180_000);
+
+  it('not asked for, the import is exactly what it was: the module supplied changes nothing', async () => {
+    const without = await importDocx(SPECIMEN, { supplied: false, repair: false });
+    const supplied = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    expect(shape(supplied.secs)).toEqual(shape(without.secs));
+    /* the report is the same too, but for the one thing the module adds: the card's offer to repair */
+    expect(supplied.rep.items.map((i) => i.kind).filter((k) => k !== 'repairOffer')).toEqual(without.rep.items.map((i) => i.kind));
+    expect(without.rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+    /* and what that is today (work order §1): fewer chapters than the file's thirty, no parts */
+    const chapters = without.secs.filter((s) => s.type === 'chapter');
+    expect(chapters.length).toBeLessThan(30);
+    expect(without.secs.filter((s) => s.type === 'part')).toHaveLength(0);
+  }, 120_000);
+
+  it('the plain import offers the repair on its card: the file names no heading, and its layout reads as thirty chapters in three parts', async () => {
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    const offer = rep.items.find((i) => i.kind === 'repairOffer');
+    expect(offer && offer.data).toMatchObject({ found: 30, foundParts: 3, headers: 50, contents: true, wrapped: 50 });
+    expect((offer!.data as Rec).chapters).toBeLessThan(30);
+    lastApi!.irRenderReport();
+    const box = document.querySelector('#irBody .ir-repair');
+    expect(box && box.textContent).toContain('Read by its layout, this file has 30 chapters');
+    expect(box!.querySelector('[data-irrepair]')!.textContent).toBe('Repair the structure');
+  }, 120_000);
+
+  it('a repaired import makes no offer of its own, and a file whose headings Word names is never offered the repair', async () => {
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    expect(rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+    const styled = await docx([['Heading1', 'Chapter 1'], [null, PROSE + ' One.'], ['Heading1', 'Chapter 2'], [null, PROSE + ' Two.'], ['Heading1', 'Chapter 3'], [null, PROSE + ' Three.']]);
+    const clean = await importDocx(styled, { supplied: true, repair: false });
+    expect(clean.secs.filter((s) => s.type === 'chapter')).toHaveLength(3);
+    expect(clean.rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+  }, 120_000);
+
+  it('asked for: thirty chapters, 1 to 30 in order, titled with the contents page words, three parts before 1, 11 and 21; numbers and capitals as given', async () => {
+    const { secs } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    const body = secs.filter((s) => s.kind === 'body');
+    const chapters = body.filter((s) => s.type === 'chapter');
+    expect(chapters.map((c) => numberOf(c.number || ''))).toEqual(CONTENTS.map((_, i) => i + 1));
+    expect(chapters.map((c) => loose(c.title))).toEqual(CONTENTS.map(loose));
+    /* as the file gives them: "CHAPTER II" keeps its II, "CHAPTER 6: VOUCHER FOUR-FOUR-NINE" its capitals */
+    expect(chapters[1].number).toBe('II');
+    expect(chapters[5].title).toBe('VOUCHER FOUR-FOUR-NINE');
+    const parts = body.filter((s) => s.type === 'part');
+    expect(parts.map((p) => loose(p.title))).toEqual(['the breakwater', 'the customs ledger', 'open water']);
+    const at = (n: number) => body.findIndex((s) => s.type === 'chapter' && numberOf(s.number || '') === n);
+    for (const [k, n] of [[0, 1], [1, 11], [2, 21]] as const) expect(body.indexOf(parts[k])).toBe(at(n) - 1);
+  }, 120_000);
+
+  it('asked for: no running header, no contents line, no scene break in another shape is left in any section', async () => {
+    const { secs } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    const all = secs.map((s) => s.title + '\n' + s.content).join('\n');
+    expect(all).not.toMatch(/THE GLASS HARBOR\s+\d/);
+    expect(all).not.toMatch(/\.{3,}\s*\d+\s*$/m);
+    expect(all).not.toMatch(/^\s*(?:~ ~ ~|\* \* \*|# {1,2}# {1,2}#)\s*$/m);
+  }, 120_000);
+
+  it('asked for: the title page, the copyright page and the back page are filed', async () => {
+    const { secs, doc } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    const m = doc.meta as Rec;
+    /* the file's own properties declare the title (docProps/core.xml: "THE GLASS HARBOR"), and the import's rule stands:
+       what the file declares comes before the title page's line, so the repair's Title Case of that line is not used */
+    expect([m.title, m.subtitle, m.author]).toEqual(['THE GLASS HARBOR', 'A Novel of the Estuary', 'A. N. Testwriter']);
+    const cr = secs.find((s) => s.type === 'copyright');
+    expect(cr && cr.content).toContain('ISBN: 978-0-00000-000-0');
+    expect(secs.filter((s) => s.kind === 'back' && s.type === 'aboutauthor' && /\S/.test(s.content))).toHaveLength(1);
+  }, 120_000);
+
+  it('asked for: the report counts each change the repair made and each thing it noticed; no line is undone on its own (History holds the import before)', async () => {
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    const fix = Object.fromEntries(rep.items.filter((i) => i.kind === 'repairFix').map((i) => [(i.data as Rec).code, i.data as Rec]));
+    const flag = Object.fromEntries(rep.items.filter((i) => i.kind === 'repairFlag').map((i) => [(i.data as Rec).code, (i.data as Rec).n]));
+    expect(Object.fromEntries(Object.entries(fix).map(([k, d]) => [k, (d as Rec).n]))).toEqual({ mojibake: 35, softHyphen: 80, zeroWidthSpace: 82, runningHeader: 50, hardWrappedBlock: 50, sceneBreakNormalised: 38, chapterTitleFromContents: 5 });
+    expect(fix.hardWrappedBlock.joined).toBe(400);
+    expect(flag).toEqual({ editorNoteInText: 52, sentenceRepeatedInARow: 132, paragraphRepeatedElsewhere: 838, letterBlock: 15, editorNoteStandingAlone: 5, brokenLink: 1 });
+    for (const i of rep.items.filter((x) => /^repair(Fix|Flag)$/.test(x.kind))) expect((i as Rec).reversible, i.kind + ' ' + (i.data as Rec).code).toBe(false);
+    lastApi!.irRenderReport();
+    const lines = (sel: string) => Array.from(document.querySelectorAll(sel + ' .ir-line')).map((e) => e.textContent);
+    expect(lines('#ir-g-repair')).toContain('Page headers in the text (the book’s title beside a page number), taken out: 50');
+    expect(lines('#ir-g-repair')).toHaveLength(7);
+    expect(lines('#ir-g-look')).toContain('Web addresses that look broken, kept as typed: 1');
+    expect(lines('#ir-g-repair').concat(lines('#ir-g-look')).some((l) => /Another|Something else/.test(String(l)))).toBe(false);
+  }, 120_000);
+
+  it('asked for: the tally names what the repair took out; what it changed stays in the comparison, as the tally does for any change', async () => {
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    const t = rep.tally as Rec & { aside: Rec; rows: { key: string; why: Rec[] }[]; chars: { fileOnly: [string, number][]; bookOnly: [string, number][] } };
+    expect(t.aside).toMatchObject({ headers: 792, sceneBreaks: 114, invisible: 162 });
+    expect(t.rows.find((r) => r.key === 'paragraphs')!.why).toContainEqual({ k: 'repairJoined', n: 400, side: 1 });
+    expect(t.rows.find((r) => r.key === 'breaks')).toMatchObject({ file: 180, book: 180 });
+    /* the file side: only what the repair read in the wrong encoding and put right (35 × "â€”") */
+    expect(t.chars.fileOnly.map((c) => [c[0], c[1]])).toEqual([['â', 35], ['”', 35], ['€', 35]]);
+    /* the book side: those 35 dashes, and the numbers of the five chapters typed "3. A Missing Clearance Flag": the
+       file's count reads a number so typed at a paragraph's head as a list's marker (BEUK:importtally), so the heading
+       is not measured against the file and its number stands in the book alone. Known; listed, never folded away. */
+    const book = Object.fromEntries(t.chars.bookOnly.map((c) => [c[0], c[1]]));
+    expect(book).toEqual({ '—': 35, '1': 2, '2': 2, '3': 1, '5': 1, '7': 1, '9': 1 });
+  }, 120_000);
+
+  it('asked for: each of the repair\'s paragraphs is a paragraph of the book (a blank line between them)', async () => {
+    // @ts-expect-error — a plain .mjs module, no types
+    const r = repairManuscript((await import('../../tests/fixtures/import-repair/docx-paragraphs.mjs')).docxParagraphs(path.join(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'import-repair', 'glass-harbor.docx')), AS_GIVEN);
+    const { secs } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    const one = secs.find((s) => s.type === 'chapter' && numberOf(s.number || '') === 1)!;
+    const want = r.pieces.find((p) => p.type === 'chapter' && numberOf(p.number) === 1)!.body;
+    expect(one.content.split(/\n{2,}/).filter((s) => s.trim()).length).toBe(want.length);
+  }, 120_000);
+});
+
+/* The same manuscript in seven formats (Valhalla 1.2.0, volume 1, seed 42; made-up text), work order §F: with the repair,
+   each format gives 30 chapters titled as the answer key titles them, in order, 3 parts, no page header, and each
+   chapter's letters and digits as the key's own text for it; without, each gives the book it gives today (the module
+   supplied but not asked for changes nothing). The set is the owner's untracked folder: GLASS_HARBOR_SET names it, else
+   tools/Testbooks/valhalla-vol1-en-reference-full-seed42 is tried; a format whose file is not there is skipped, and
+   says so. */
+const SET = process.env.GLASS_HARBOR_SET || path.join(import.meta.dirname, '..', '..', 'tools', 'Testbooks', 'valhalla-vol1-en-reference-full-seed42');
+const KEY_PATH = path.join(SET, 'manifest.json');
+type KeySection = { id: string; kind: string; heading: string; canonicalPlainText: string };
+const KEY = existsSync(KEY_PATH) ? (JSON.parse(readFileSync(KEY_PATH, 'utf8')) as { sections: KeySection[] }) : null;
+/* letters and digits only: what the writer wrote, whatever the format did with spaces, marks and line ends */
+const ld = (x: string) => (x.normalize('NFC').match(/[\p{L}\p{N}]/gu) || []).join('');
+const HEADER_LINE = /^\s*THE GLASS HARBOR\s+\d+\s*$/;
+const PART_LINE = /^\s*part\s+(one|two|three|i{1,3}|[0-9]+)\b/i;
+describe('the seed-42 set, format by format', () => {
+  beforeAll(setup, 180_000);
+  for (const f of ['docx', 'odt', 'rtf', 'html', 'epub', 'md', 'txt']) {
+    const file = path.join(SET, 'book-en.' + f), present = !!KEY && existsSync(file);
+    const why = present ? '' : ' — SKIPPED: ' + (KEY ? 'book-en.' + f : 'manifest.json') + ' is not in ' + SET + ' (the owner’s untracked folder; GLASS_HARBOR_SET names another)';
+    it.skipIf(!present)(f + ': repaired, 30 chapters in the key’s order, 3 parts, no page header, each chapter’s letters and digits as the key has them' + why, async () => {
+      const bytes = new Uint8Array(readFileSync(file));
+      const { secs } = await importDocx(bytes, { supplied: true, repair: true, name: 'book-en.' + f });
+      const body = secs.filter((x) => x.kind === 'body');
+      const chapters = body.filter((x) => x.type === 'chapter');
+      const keyed = KEY!.sections.filter((x) => x.kind === 'chapter');
+      expect(chapters.map((c) => loose(c.title))).toEqual(keyed.map((k) => loose(k.heading.replace(/^chapter\s+\d+:\s*/i, ''))));
+      expect(body.filter((x) => x.type === 'part')).toHaveLength(3);
+      for (const x of secs) expect(String(x.content || '')).not.toMatch(/THE GLASS HARBOR\s+\d/);
+      chapters.forEach((c, k) => {
+        // the key's heading line, and its title line where the key types the heading on two ("CHAPTER II" / "Pier Nine
+        // at Dawn"): both are the chapter's heading, which the titles above already compare
+        const lines = keyed[k].canonicalPlainText.split('\n');
+        const title = loose(keyed[k].heading.replace(/^chapter\s+\d+:\s*/i, ''));
+        const skip = lines.length > 1 && loose(lines[1]!) === title ? 2 : 1;
+        const want = lines.slice(skip).filter((l) => !HEADER_LINE.test(l) && !PART_LINE.test(l)).join('\n');
+        // the key keeps the file's mojibake as typed; the repair mends it (V's ruling: mojibake is still fixed)
+        expect(ld(String(c.content || '')), keyed[k].id + ' (' + f + ')').toBe(ld(fixMojibake(want)));
+      });
+    }, 180_000);
+    it.skipIf(!present)(f + ': not asked for, the book is the one this format gives today' + why, async () => {
+      const bytes = new Uint8Array(readFileSync(file));
+      const a = await importDocx(bytes, { supplied: true, repair: false, name: 'book-en.' + f });
+      const b = await importDocx(bytes, { supplied: false, repair: false, name: 'book-en.' + f });
+      expect(shape(a.secs)).toEqual(shape(b.secs));
+    }, 180_000);
+  }
+});
+
+/* Work order §F: what the repair must leave alone. Every line here is made up. */
+describe('the repair leaves alone what needs no repair', () => {
+  beforeAll(setup, 180_000);
+
+  it('a clean Word file with real heading styles: asked for, the book is the one it gives without the repair', async () => {
+    const paras: [string | null, string][] = [
+      ['Heading1', 'The Salt Road'], [null, PROSE + ', and the road ran on.'], [null, PROSE + ', and the lamps were lit.'], [null, '* * *'], [null, PROSE + ', and morning came.'],
+      ['Heading1', 'A Lantern at the Quay'], [null, PROSE + ', said the harbourmaster.'], [null, PROSE + ', and nobody answered.'],
+      ['Heading1', 'The Ledger Closed'], [null, PROSE + ', in the end.'],
+    ];
+    const bytes = await docx(paras);
+    const off = await importDocx(bytes, { supplied: true, repair: false, name: 'clean.docx' });
+    const on = await importDocx(bytes, { supplied: true, repair: true, name: 'clean.docx' });
+    expect(off.secs.filter((s) => s.type === 'chapter').map((s) => s.title)).toEqual(['The Salt Road', 'A Lantern at the Quay', 'The Ledger Closed']);
+    expect(shape(on.secs)).toEqual(shape(off.secs));
+  }, 120_000);
+
+  /* the joiner's window is 45 to 80 characters with no closing stop: verse lines that long, and dialogue */
+  const VERSE = [
+    'The tide came in across the salt and stone',
+    'and left the harbour lamps to burn alone along the quay',
+    'I counted every boat that did not come',
+    'and named them, one by one, the way my mother did before the winter',
+    'The gulls went quiet over Pier Nine',
+    'and nobody remembered how the ferry used to sing',
+  ];
+  const TALK = ['“Where were you?”', '“Out.”', '“Out where, at two in the morning, with the lamp still burning in the shed?”', '“On the pier. Counting.”', '“Counting what?”', '“Boats.”'];
+  it('a verse chapter and a short-line dialogue passage: asked for, no line is joined to another', async () => {
+    // the control: a paragraph of prose the file broke at the page's width, which the repair does join (so the lines
+    // above are left alone by the repair's own judgement, not because it never ran)
+    const WRAPPED = [
+      'The harbourmaster kept the ledger on a shelf above the stove,',
+      'where the damp could not reach it and the cat could not sit on',
+      'it, and every evening he wrote the names of the boats that had',
+      'come in, and then, a little apart, the names of those that had',
+      'not, which was the part of the work he liked least of all.',
+    ];
+    const bytes = await docx([[null, 'Chapter One'], ...VERSE.map((l): [null, string] => [null, l]), [null, 'Chapter Two'], ...TALK.map((l): [null, string] => [null, l]),
+      [null, 'Chapter Three'], ...WRAPPED.map((l): [null, string] => [null, l])]);
+    const { secs, rep } = await importDocx(bytes, { supplied: true, repair: true, name: 'verse.docx' });
+    const paragraphs = secs.flatMap((s) => String(s.content || '').split(/\n{2,}/).map((p) => p.trim()));
+    for (const line of [...VERSE, ...TALK]) expect(paragraphs, line).toContain(line);
+    expect(paragraphs).toContain(WRAPPED.join(' '));
+    const joined = rep.items.filter((i) => i.kind === 'repairFix' && (i.data as Rec).code === 'hardWrappedBlock');
+    expect(joined.map((i) => (i.data as Rec).n)).toEqual([1]);
+  }, 120_000);
+});
