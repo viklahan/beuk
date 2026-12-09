@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-08 — The title and copyright pages' fields fit in the studio writers use
+
+- **The author's name has a full line on the Title Page and the Copyright page.** The entry below said so this
+  morning, but that change reached only the retired 1.0 page; the studio at /studio (2.0) still set Author beside
+  Publisher in the chapter heading's narrow 92-pixel column, so a long name was cut off. Now, in 2.0 too, the
+  author and the publisher each have a full line, and ISBN and Year stand side by side at the same width and height;
+  below 1024 pixels every field takes its own line. Measured in the 2.0 studio at 1440 × 900: author and publisher
+  644 px wide, ISBN and Year 316 px each, level (V: "Author name has to be on a separate line so that full name can
+  be read"; "on copyright the whole page seems misaligned").
+
 ## 2026-12-08 — Import: a file's own contents list stays out of the Preface; a "For …" line stays in the Dedication; the title and copyright pages' fields fit
 
 - **The title page's and copyright page's fields fit.** The author's name and the publisher each have a full line, and ISBN and Year stand side by side at the same height. Both pages had reused the chapter header's narrow "Chapter №" column, so a name read "Prasad Ma" and the ISBN box sat 14 px below Year. Self-check `generated.imprint-fields-fit` measures them.

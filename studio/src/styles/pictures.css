@@ -14,7 +14,11 @@
    with 1.0's narrow-screen rule (@media (max-width: 1023px): one column). */
 .meta-grid { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
 .meta-grid .wide { grid-column: 1 / -1; }
-@media (max-width: 1023px) { .meta-grid { grid-template-columns: 1fr; } }
+/* BEUK:imprintfit — the title page's and copyright page's fields (src/editor/GenEditor.tsx): two even columns, so a
+   long author's name has a full line and ISBN stands level with Year (V 2026-12-08); the plain grid stays the chapter
+   heading's. */
+.meta-grid.even { grid-template-columns: 1fr 1fr; align-items: end; }
+@media (max-width: 1023px) { .meta-grid { grid-template-columns: 1fr; } .meta-grid.even { grid-template-columns: 1fr; } }
 .fmt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* "Use on every chapter…" (2026-11-24, not 1.0's; src/chapters/EveryChapter.tsx): a quiet button under the art rows,
