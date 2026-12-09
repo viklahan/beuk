@@ -40,7 +40,7 @@ export const MODULES = [
   { id: 'bookcss', source: 'src/book/css/bookCss.ts', exports: ['composeBookCss'] },
   {
     id: 'docx', source: 'src/book/docx/docx.ts',
-    exports: ['composeDocxNumberingXml', 'composeDocxDocumentStart', 'composeDocxTitlePage', 'composeDocxDocumentSection', 'composeDocxDocumentEnd', 'docxParaLookOf', 'docxBookSpacing',
+    exports: ['composeDocxNumberingXml', 'composeDocxDocumentStart', 'composeDocxTitlePage', 'docxTocListed', 'docxTocMarks', 'docxMarkSection', 'composeDocxDocumentSection', 'composeDocxSectionBody', 'composeDocxDocumentEnd', 'docxParaLookOf', 'docxBookSpacing',
       'composeDocxStylesXml', 'composeDocxDocumentRelsXml', 'composeDocxFiles'],
   },
 ];

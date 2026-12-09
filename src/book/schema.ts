@@ -85,7 +85,10 @@ export const KNOWN = {
   /** theme.titleScale and theme.titleTracking (BEUK:finetune): the Typography Studio's Fine-tune steps. Not checked on
    *  load; 1.0's builders read anything else (and the field absent) as "standard" and write nothing for it. */
   titleScales: ['smaller', 'standard', 'larger'],
-  titleTrackings: ['standard', 'open', 'wide'],
+  titleTrackings: ['tight', 'standard', 'open', 'wide'],
+  /** theme.kerning (BEUK:finetune, 2026-12-08): "on" (the default, written as nothing) or "off"; 1.0's kerningOf
+   *  reads anything but "off" as on. */
+  kernings: ['on', 'off'],
 } as const;
 
 /** 1.0's caps. The reader (not this schema) turns a value past one into a warning and keeps the value. */
@@ -160,6 +163,9 @@ const Theme = obj({
   // BEUK:finetune: the chapter title's size and letter-spacing steps (KNOWN.titleScales / titleTrackings); written only
   // when not standard, not checked on load (1.0's titleScaleOf / titleTrackingOf read any other value as "standard")
   titleScale: str.optional(), titleTracking: str.optional(),
+  // BEUK:finetune: the book's kerning (KNOWN.kernings), written only when "off"; not checked on load (kerningOf reads
+  // anything else as on)
+  kerning: str.optional(),
   header: obj({ number: HeaderElement, title: HeaderElement, subtitle: HeaderElement }).optional(),
 });
 
@@ -470,17 +476,27 @@ export const TOP_LEVEL_KEYS = [
   'meta', 'theme', 'activePreset', 'colour', 'outline', 'sections', 'activeId', 'cover', 'coverRecipe', 'images', 'fonts',
   'customThemes', 'exportPlatform', 'printTrim', 'printRecto', 'printLargePrint', 'printPictureBook', 'printBleed',
   'printMarginMode', 'printCustomMargins', 'printHeadContent', 'printHeadPlace', 'printOmitChapterHead', 'printOmitBlankHead',
-  'printFolio', 'printNotes', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
-  'audio', 'manuscript', 'dictation', 'generated',
+  'printFolio', 'printNotes', 'printTocLinks', 'storeCheck', 'goals', 'history', 'historyPool', 'importReport', 'bible', 'notebook', 'research',
+  'audio', 'manuscript', 'dictation', 'generated', 'removed',
 ] as const;
 
 /** Keys serializeBook omits when empty (CI:50152-50182), plus `formatVersion` and `generated`. */
-export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'bible', 'notebook', 'research', 'formatVersion', 'generated'] as const;
+export const OPTIONAL_TOP_LEVEL = ['colour', 'outline', 'printTocLinks', 'bible', 'notebook', 'research', 'formatVersion', 'generated', 'removed'] as const;
 
 /** Keys serializeBook always writes today but that real, older books lack; applyBookDoc backfills them (CI:50269-50295,
  *  inventory section 3). Found in tests/fixtures/books/real: printPictureBook, printBleed, printNotes and manuscript are
  *  absent from some of the 11 books. The schema accepts their absence; the reader fills them and records an upgrade step. */
 export const BACKFILLED_TOP_LEVEL = ['printPictureBook', 'printBleed', 'printNotes', 'manuscript'] as const;
+
+/* ---- removed (BEUK:removed, 2026-12-08) ---- a deleted section waiting in Recently removed until the writer restores it
+   or empties the list (V: keep until emptied). `id` is its section's id (the studio stores the list keyed by it, so two
+   writers' deletes merge). The anchor is chopAnchor's: where it stood, by index and neighbours. */
+const RemovedEntry = obj({
+  id: str,
+  section: Section,
+  removedAt: str,
+  anchor: obj({ idx: z.number(), prevId: strOrNull, nextId: strOrNull }),
+});
 
 export const BookV1 = obj({
   formatVersion: z.number().optional(),
@@ -500,6 +516,7 @@ export const BookV1 = obj({
   printTrim: str, // KNOWN.printTrims; warn-only
   printRecto: bool, printLargePrint: bool,
   printPictureBook: bool.optional(), printBleed: bool.optional(),
+  printTocLinks: bool.optional(), // BEUK:toclinks: written only when on (the print interior's Contents as links, for a PDF read on screen)
   printMarginMode: z.enum(['auto', 'custom']),
   printCustomMargins: PrintMargins,
   printHeadContent: z.enum(['titleauthor', 'title', 'author', 'chapter', 'none']),
@@ -515,6 +532,7 @@ export const BookV1 = obj({
   bible: Bible.optional(),
   notebook: Notebook.optional(),
   research: Research.optional(),
+  removed: z.array(RemovedEntry).optional(),
   audio: Audio,
   manuscript: Manuscript.optional(),
   dictation: Dictation,

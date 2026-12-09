@@ -142,8 +142,14 @@ const OPTIONAL: Readonly<Record<string, readonly string[]>> = {
   generated: ['names', 'titles', 'chapters', 'epigraphs', 'frames', 'prompts', 'imagePrompts'],
 };
 
+/** The optional top-level keyed lists: made empty and marked absent at import when the book lacks one (two writers
+ *  adding the first element at once write into one list), and an empty one exports as absent (the book format writes
+ *  `removed` only when it holds something, so a book that never deleted anything exports as before). */
+const OPTIONAL_LISTS: readonly string[] = ['removed'];
+
 /** Each optional container the book lacks, and each such list missing from one it has, made empty and marked absent. */
 function makeAbsent(meta: Y.Map<unknown>, book: Rec): void {
+  for (const k of OPTIONAL_LISTS) if (own(book, k) === MISSING) meta.set(k, absentContainer('list'));
   for (const [k, lists] of Object.entries(OPTIONAL)) {
     const v = own(book, k);
     if (v === MISSING) {
@@ -313,7 +319,7 @@ export function exportBook(spine: Y.Doc, opts: { pending?: PendingMode } = {}): 
       if (v !== MISSING) setOwn(out, k, unpackValue(spine, v));
     } else if (meta.has(k)) {
       const v = fromStored(meta.get(k));
-      if (v !== MISSING) setOwn(out, k, unpackValue(spine, v));
+      if (v !== MISSING && !(OPTIONAL_LISTS.includes(k) && Array.isArray(v) && v.length === 0)) setOwn(out, k, unpackValue(spine, v));
     }
   }
   return out;

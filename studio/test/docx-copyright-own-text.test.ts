@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { stripTocLinks, tocLinkBytes } from './toc-links-strip';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -76,7 +77,7 @@ describe('Word prints the copyright page the writer wrote', () => {
       writeFileSync(BASELINE, doc);
     }
     expect(existsSync(BASELINE), 'the baseline recorded on main').toBe(true);
-    expect(stripPPr(doc)).toBe(stripPPr(readFileSync(BASELINE, 'utf8')));
+    expect(stripPPr(stripTocLinks(doc))).toBe(stripPPr(readFileSync(BASELINE, 'utf8'))); // BEUK:toclinks: the Contents links taken out
     // and what that page is: 1.0's generated paragraphs, under the Heading 1 "Copyright"
     expect(texts(copyrightPage(doc))).toEqual(['Copyright', ...GENERATED]);
     // white space alone is no text of the writer's: the same page

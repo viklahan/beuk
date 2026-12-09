@@ -29,7 +29,7 @@ import { pictureRoutes } from './routes/pictures.js';
 import { publicConfigRoutes, statusRoutes } from './routes/public.js';
 import { resetPageRoutes } from './routes/reset-page.js';
 import { inviteRoutes } from './routes/invite.js';
-import { shareOwnerRoutes, shareReaderRoutes } from './routes/shares.js';
+import { shareOwnerRoutes, shareReaderRoutes, type ShareLookDeps } from './routes/shares.js';
 import { arcOwnerRoutes } from './routes/arc.js';
 import { arcPublicRoutes } from './routes/arc-public.js';
 import { DEFAULT_ARC_PUBLIC_LIMITS, type ArcPublicLimits } from './arc/claims.js';
@@ -89,6 +89,10 @@ export interface AppDeps {
   portalLimits?: PortalLimits;
   /** Production ops (tests inject a webhook fetch and the error-report limits). */
   ops?: { fetchImpl?: typeof fetch; clientErrors?: ClientErrorOptions; now?: () => Date };
+  /** BEUK:booklook — a beta-reader share's look build: built on the EPUB queue with the
+   *  EPUB limits by default; tests inject a stand-in studio and retry timing, or turn
+   *  the build off with false (no look is built; shares read plain). */
+  shareLook?: Partial<Pick<ShareLookDeps, 'studio' | 'retryEveryMs' | 'retryWindowMs'>> | false;
 }
 
 export function buildApp({
@@ -106,6 +110,7 @@ export function buildApp({
   helpSearchLimits,
   portalLimits,
   ops: opsDeps,
+  shareLook,
 }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -263,7 +268,16 @@ export function buildApp({
   app.use('/api/help', help.api);
 
   // Beta-reader share links: owner surface (signed in).
-  app.use('/api/shares', shareOwnerRoutes(db, now));
+  // The book's look is built after a share is made, on the EPUB queue with the EPUB limits.
+  const shareLookDeps: ShareLookDeps | undefined =
+    shareLook === false
+      ? undefined
+      : {
+          queue: epubQueue,
+          limits: { maxBytes: config.epubMaxBytes, timeoutMs: config.jobTimeoutMs, heapMb: config.epubWorkerHeapMb },
+          ...shareLook,
+        };
+  app.use('/api/shares', shareOwnerRoutes(db, now, shareLookDeps));
   // ARC campaigns: the owner surface (signed in); version 1 builds through the server EPUB queue.
   const arcDeps = {
     db,

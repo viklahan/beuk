@@ -63,10 +63,24 @@ describe("wave 5b: the print settings are 1.0's data (constraint 58)", () => {
       const one = exportRun((cc) => ser(cc))!;
       const mine = printSerialized(st);
       for (const k of PRINT_KEYS) expect(mine[k], `${f.name} ${k}`).toEqual(one[k]);
-      expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual([...PRINT_KEYS]);
+      // printTocLinks (BEUK:toclinks) is written only when on: absent here, every other key always
+      expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printTocLinks'));
       y.destroy();
     }
   }, 240_000);
+
+  it('the clickable contents switch on (BEUK:toclinks): serializeBook writes printTocLinks: true after printNotes, as printSerialized does', () => {
+    const f = withSections()[0]!;
+    const y = onDesk(structuredClone(f.book));
+    exportRun(() => undefined);
+    const st = exportState() as unknown as Rec;
+    st.printTocLinks = true;
+    const one = exportRun((cc) => ser(cc))!;
+    expect(one.printTocLinks).toBe(true);
+    expect(printSerialized(st).printTocLinks).toBe(true);
+    expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual([...PRINT_KEYS]);
+    y.destroy();
+  });
 
   it("applyBookDoc's clamps and exclusion: a custom margin outside 0–3 in, picture book beside large print, notes not page/end", () => {
     const s = arrivePrint(c, { printCustomMargins: { inside: 5, outside: 'x', top: -1, bottom: 1.2 }, printLargePrint: true, printPictureBook: true, printNotes: 'side', printFolio: 'top', printHeadContent: 'x', printTrim: '5x8' }, {});

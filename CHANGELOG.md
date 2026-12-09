@@ -4,6 +4,365 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Beta readers: the book's Contents page, and a tap to any chapter
+
+- **A shared book opens on its Contents page**, in the book's own look, and every entry opens its chapter with a
+  tap (V: "we want it tappable and easier. Lets not cut corners, these beta readers could be potential future Beuk
+  subscribers"). The title page and copyright are still there, a page back.
+- **A Contents link in the reader bar** leads back from every page. A book without a Contents page keeps its
+  chapter menu, and the bar's Contents button opens it.
+- **Keyboard and screen readers**: the entries are real links, with a visible focus ring and a tap target at least
+  44px high, and the book's lines do not move. An entry the share does not carry (a Part with only a title) stays
+  text, never a link that leads nowhere.
+- Shares made before this keep opening as they did; they get the Contents button for the chapter menu.
+
+## 2026-12-09 — The Contents page links to its chapters: in the preview, the Word file, the HTML export and, if you ask, the print PDF
+
+- **V: "can the table of contents have links to relevant pages?"** The EPUB's Contents page has linked its entries
+  since #101. Now the others do too, with the label, the order and the dots leader as they were:
+  - **The studio's preview:** pressing an entry opens that chapter, its editor with it. Each entry is a link, so the
+    keyboard reaches it.
+  - **The Word file:** each entry is a link to a hidden bookmark at the start of its section (Ctrl+click in Word).
+  - **The HTML export:** each entry links to its section on the page.
+  - **The print PDF, only if you turn it on.** A new switch in the print settings, **Clickable contents (for a PDF
+    read on screen)**, off by default. On, the PDF you save yourself from the print interior (Print → Save as PDF)
+    keeps the entries as links; Chromium keeps them as PDF links (measured). The print-ready PDF for the printer never
+    carries them, on or off: PDF/X-1a allows no annotation inside the page, and whether a printer accepts links was
+    not verified.
+- A book with no Contents page in it is written exactly as before, and so is every book's print interior with the
+  switch off. The switch is saved with the book only when on. Its words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §45).
+- **An entry with no words** (an untitled title page, which the Contents page lists without a label) is never a
+  link, in any of these outputs or the EPUB: a link with nothing to read is invisible on the page and nameless to a
+  screen reader (V, 2026-12-09).
+
+## 2026-12-08 — Import: a manuscript with no styles can be repaired, if you ask
+
+- **The offer.** A file whose headings are all typed as plain text came in with its chapters wrong (21 where it
+  has 30), its running headers (the title and a page number) left in the text and its lines broken where the page ended. Now the import card says how
+  many chapters the file's own layout shows and offers **Repair the structure**. A file with real heading styles is
+  never offered it. Nothing changes unless you press it (V: "opt-in").
+- **What it repairs.** Chapters, parts and front matter from the file's own lines and its contents page; running
+  headers taken out; lines broken at the page's width joined into their paragraphs; scene breaks read; mojibake
+  (`â€”` for a dash) and invisible characters mended. Chapter numbers, capitals, dashes and quotes stay as you typed
+  them (V: the repair changes the structure, not the words).
+- **Every change is counted.** The full account has a part, "What the repair changed", one line for each kind of
+  change with how many and an example, and lists what it noticed but left alone (editor notes left in the text,
+  repeated sentences, letter blocks) for you to look at. Undo the whole import gives the book back as it was.
+- Measured on a test manuscript in seven formats (Word, OpenDocument, RTF, HTML, EPUB, Markdown, text): without
+  the repair each gives 21 chapters, no parts and 50 header lines; with it, 30 chapters titled as written, 3 parts,
+  no header, every chapter's words as the author's. The words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §43).
+
+## 2026-12-08 — Fine-tune: a Tight title, and the book's kerning on or off
+
+- **Tight.** Fine-tune's title spacing gains a fourth step before Standard: the chapter title set 0.02em closer, in
+  the preview, print, the EPUB and Word (Heading 1 condensed by the same em). Negative letter-spacing is not
+  documented by e-readers, so a reader that rejects it shows the title at Standard; the hint under the control
+  already says some e-readers ignore title spacing (V: ship it everywhere and say so).
+- **Kerning, On or Off.** A new Fine-tune row for the whole book. On is the default and changes nothing: the
+  stylesheet is byte for byte what it was. Off turns pair kerning off for the prose and the headings (`font-kerning:
+  none` and `"kern" 0` on the book's root) in the preview, print and the EPUB; some e-readers ignore it, and the
+  hint says so. Ligatures are not touched. Word is the same either way: Beuk's Word file sets no kerning.
+- From a kerning-and-tracking popover built with Gemini (V, 2026-12-08). Kept book-wide, as decided on 12-02: no
+  spacing on selected words, no new mark in the manuscript. The five new words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §44).
+
+## 2026-12-08 — Import: a page that reads like a dedication can be joined to your dedication, or made one
+
+- **The card offers the choice.** A writer's book came in with its dedication on the Dedication page and a second,
+  longer one, a letter to the same child, as its Preface (V: "if detected 2 dedications then merge it together or keep
+  it on separate"). The card's flag now has two buttons beside Open: **Join it to Dedication** puts the page's
+  paragraphs under the dedication's, word for word, and the page leaves the book; **Make it a dedication page** keeps
+  it as a page of its own and changes only its type. Nothing moves until the writer presses one (V's pick: offer both).
+- **Join has its Undo.** The card then says the two were merged, with Undo this; the full account lists it too. Undo
+  gives the dedication its own words back and puts the page back where it stood. If the dedication has been edited
+  since, Undo refuses and says why, and changes nothing.
+- Join is not offered when either page holds notes (joining would have to renumber them); Make still is. The words
+  are UNSIGNED drafts in 14 languages (docs/strings-pending-signoff.md §42).
+
+## 2026-12-08 — Import: a Preface that reads like a dedication is flagged, and kept as you wrote it
+
+- **The import report says so.** A writer's Preface came in as a letter to a child: a "My dear …," line and three
+  short paragraphs, which is what a dedication says, without the word "dedication" anywhere. Beuk filed it as a
+  Preface, as its heading said, and said nothing. Now the import card names the page, quotes the words that gave it
+  away, and has a button to open it; the full account lists it with the page's type control. Nothing is moved or
+  retyped: if it is your dedication, you change its type (V: "we flag it in the import but show as it is").
+- **What counts.** A Preface or a Foreword that opens by addressing someone ("My dear …,", never "Dear reader,"),
+  whose first short line is "For my …" or "To my …", or that has a short paragraph saying "dedicated to", "in
+  memory of" or "this book is for". The same in Hindi and Marathi (*समर्पित*, *स्मृति में*, *अर्पण*, *स्मृतीस*,
+  *प्रिय …,*, *माझ्या लाडक्या …,* and their kin), as drafts for sign-off. Chapters are never read for it.
+- The card's flag goes once the page's type is changed. The words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §41).
+
+## 2026-12-08 — Delete any page you wrote; Recently removed keeps it until you empty it
+
+- **Every page you write can be deleted.** A Dedication, Preface, Foreword, Epigraph, About the Author or any other
+  page you write now has Delete on its "…" menu, as chapters and parts already had. Before, only body sections could
+  be deleted, so a stray front-matter page could not be removed at all (V: "I see we add chapter, parts, pages,
+  sections but do not see any delete button?").
+- **Recently removed.** A deleted section no longer disappears when the 10-second Undo goes. It waits in "Recently
+  removed", a group at the foot of the left panel that shows only while it holds something. Each row has the
+  section's name, when it was removed, its words, and Restore, which puts it back where it was (after the section
+  that came before it, else before the one that came after, else at the end of its own group) with its own Undo and a
+  "Before restoring …" History snapshot. Nothing is ever cleared on a timer: the list is kept, with the book, until
+  you press Empty and confirm in a dialog that names how many sections and words will go (V: "keep until emptied").
+  Nothing that builds the book reads the list: exports, word counts and the contents leave a removed section out.
+- **The pages Beuk builds get a "…" too.** The Cover, Half Title, Title Page, Copyright page and Contents offer
+  "Leave out of the book" / "Put back in the book" — the eye's toggle, found where you look for Delete. They are not
+  deleted: Beuk would only build them again.
+
+## 2026-12-08 — The title and copyright pages' fields fit in the studio writers use
+
+- **The author's name has a full line on the Title Page and the Copyright page.** The entry below said so this
+  morning, but that change reached only the retired 1.0 page; the studio at /studio (2.0) still set Author beside
+  Publisher in the chapter heading's narrow 92-pixel column, so a long name was cut off. Now, in 2.0 too, the
+  author and the publisher each have a full line, and ISBN and Year stand side by side at the same width and height;
+  below 1024 pixels every field takes its own line. Measured in the 2.0 studio at 1440 × 900: author and publisher
+  644 px wide, ISBN and Year 316 px each, level (V: "Author name has to be on a separate line so that full name can
+  be read"; "on copyright the whole page seems misaligned").
+
+## 2026-12-08 — Import: a file's own contents list stays out of the Preface; a "For …" line stays in the Dedication; the title and copyright pages' fields fit
+
+- **The title page's and copyright page's fields fit.** The author's name and the publisher each have a full line, and ISBN and Year stand side by side at the same height. Both pages had reused the chapter header's narrow "Chapter №" column, so a name read "Prasad Ma" and the ISBN box sat 14 px below Year. Self-check `generated.imprint-fields-fit` measures them.
+- **A typed contents list is no longer printed inside the section before it.** A manuscript made in Pages came in with
+  its whole contents list as text of its Preface: the list's title was a plain paragraph, not a heading, and its first
+  entry, "Preface", opened a section of its own, so every entry after it became that Preface's text. A paragraph set in
+  Word's contents styles ("TOC 1" to "TOC 9", "TOC Heading") is now left out as an entry of the file's own contents
+  list, by what the file says it is, wherever it stands, and the short line right above the entries goes with it as
+  the list's title in whatever words it was typed ("Table of Content", a Marathi title). A sentence there stays. Beuk
+  builds the book's contents itself; every word left out is counted in the import report.
+- **A dedication that opens "For Mira" keeps that line.** Yesterday's contact-block rule was meant never to take a
+  line that opens "For", "To", "In memory" or "Dedicated", but its test of that was broken, so a short "For …" under
+  the writer's town went out with the title page and the Dedication lost its first line. It stays now.
+
+## 2026-12-08 — Import: the writer's contact lines on the title page go to the manuscript details, not into the book
+
+- **A phone number is no longer set as a Dedication.** A manuscript that opens with its title, the by-line and then
+  the writer's name, email, phone and town on lines of their own came in with those lines as the book's Dedication,
+  their real dedication after them: an export would have printed the writer's phone number as a dedication page. The
+  title page now goes on under the by-line through such a block (taken only when an email or a phone line stands in it;
+  a line that reads "For …" or "To …" is never taken). The email and phone fill the manuscript details where those are
+  blank, exactly as the file wrote them; every line taken is in the import report, with its undo. An email or a number
+  inside the story stays where it is. Found on the same writer's file as the Preface fix, and in Valhalla's new
+  Pages-style book (V).
+
+## 2026-12-08 — Import: a Word file from Pages (or any app) whose chapter style is not called "Heading 1" opens its chapters
+
+- **The whole book no longer lands in one Preface.** A writer's manuscript, saved by an app that names its chapter
+  style just "Heading" and marks it as a heading the way Word itself does underneath (the style's outline level),
+  came in with no chapters at all: 23 stories, the Dedication and the Preface all inside one "Preface". The Word
+  import read headings by style name only. It now also reads each style's outline level, inherited through "based
+  on" as Word resolves it, as the OpenDocument and RTF imports already did. The same file now comes in as its
+  Dedication, its Preface and 23 chapters, every word accounted for (V found it on production).
+
+## 2026-12-07 — Blog: Catmull's words in the beta-readers article, exactly as his transcript has them
+
+- **One quotation is now two.** The Stanford transcript of Ed Catmull's 2014 talk prints a doubled full stop after
+  every sentence ("the brain trust had no authority.. They could not tell the director what to do.."), and the
+  article joined his two sentences with one stop, so its quotation was not word for word on the page. It now reads
+  “the brain trust had no authority”, and “they could not tell the director what to do.”: his words, in his order,
+  each part exactly as the page prints it (V).
+
+## 2026-12-07 — Blog: eighteen articles gain a pull quote from a real source
+
+- **A pull quote after the introduction, from a named person or page.** Margaret Atwood on reading your own book,
+  John McPhee's first law of proofreading, Craig Mod on margins, Eric S. Raymond on handing a program on, Shigeru
+  Miyamoto on the mushroom that walks towards you, a US appeals court on machines, and twelve more. Each sits
+  between the gold rules with who said it underneath, was found word for word on a page read in full, and that
+  page is in the article's sources. V approved each one.
+- **The quote is the break.** Straight after an introduction's pull quote the section break is gone: the quote's
+  own rules divide the introduction from the body, as in the two articles already shaped that way. The three
+  articles that open on a heading carry their quote at the end of the opening section, before its rule.
+- **No other words changed.** In the best-llm article the Penguin line it already quoted became its pull quote.
+  Quotation marks follow the blog's style (curly, with ‘free’ inside a quotation where the page has “free”).
+
+## 2026-12-06 — Blog: every article ends on a list you can take away
+
+- **The last section is a card now.** Every article's closer (Before you upload, the checklists, Try this
+  tonight, the Freebie) sits in a dark card at the end of the article, its heading a small gold label, so the
+  last thing a reader sees is the thing to keep (V: "something catchy which the user would remember").
+- **The two closers that were paragraphs are lists.** "Try this tonight" in the after-45 article is three
+  numbered steps, each opening on its words in bold: Open the manuscript, Talk one page into it, In under an
+  hour. Splitting the first sentence leaves out one "and" and makes a comma a full stop (V's choice). The Freebie in the passive-income article keeps its
+  prompt word for word and adds three steps: Copy it, Change the scene, Keep the last line.
+
+## 2026-12-06 — Blog: "too late after 45" speaks to 45 to 65
+
+- **The example ages now span the reader the title names.** V noticed the title says 45 while the article kept
+  talking to 55 and over. Its own example ages, the ones no source stands behind, were 52, 61, 68, 55 five times
+  and 70; none was under 50 and two were past 65. They are now 47, 56 and 64 in the opening, 50 in the pull
+  quote, "at 25 or at 45", "at 45 or at 60", and a body of work from 50 to 65 (fourteen books, first at 51 and a
+  half then one a year, so "more than a dozen" still holds). Every sourced age (Chandler, Wilder, McCourt,
+  Sewell, Fountain, Cézanne, Adams, Menuhin, the surveys) is unchanged.
+
+## 2026-12-06 — Blog: the pull quote sits between two gold rules
+
+- **The line under a pull quote is gold now, like the one above it.** It was a thin grey line, so the quote looked
+  closed at the top and open at the bottom. Two matching rules frame it as its own block, for a quotation, a
+  statement or a line of analysis (V).
+
+## 2026-12-06 — Blog: "10 typography rules worth breaking" gets its missing rule
+
+- **Its Checklist now sits under a rule, like every other section on the blog.** The page broke before every
+  heading but its last; the Beuk editor's new check for the rule between sections found it, the only one across
+  the 26 articles. The break is the page's own, added by a correction so a re-import keeps it. No words changed.
+
+## 2026-12-06 — Blog: "Is it too late to start self-publishing after 45?" rewritten as a blog
+
+- **The article now argues instead of reporting.** V read it live: it was mostly "what research said, what this person said, what that person said", and a blog gives "thoughts, judgment and analysis". Each of its four sections is now three paragraphs of the article's own thinking (what the late starters' years gave them; starting late is not blooming late; the door with no gatekeeper; why an older writer is a target), then one paragraph that holds the references.
+- **Related history and quotes, each read at its source.** Picasso's "To find is the thing" against Cézanne's "I seek in painting", Ben Fountain's eighteen years from quitting law to his breakthrough, and Cézanne's first one-man show at fifty-six, from Malcolm Gladwell's "Late Bloomers" (The New Yorker, 2008). The conclusion notes that "It is never too late to be what you might have been" has never been found in George Eliot's books or letters (Quote Investigator). Anna Sewell died five months after Black Beauty came out, long enough to see it succeed (the article's own Wikipedia source).
+- **What left:** four of the late starters, the Simonton study, the reading table, the font-size and large-print rules, the first-year plan and the closing list, with their 16 sources. The list holds 19, two of them new. As before, the text carries no citation marks.
+- **Three lines that sounded generated are plain now.** The editor's new checks for machine-written prose found a dramatic "It didn't.", a "the real question is not X but Y" and a staged pull quote ("is not a 55-year-old writer. They are a beginner"). Two contrasts stay because they carry a fact: the section heading "Late starter, not late bloomer", and "charges, not convictions" for the indictment.
+- **Checked:** the shape (introduction, pull quote, four sections, conclusion, Try this tonight), 1,091 words, no very hard sentences, no orders outside the closer, the Beuk editor's fact flags each read, and the blog tests with the new picture pins.
+
+## 2026-12-06 — Blog: an article's shape, starting with passive income
+
+- **The passive-income article now reads as an article about building passive income, not a table of royalty rates.** V read it live and said it was "too much math", and that the point was lost. It now has a fixed shape: an introduction, one line as a pull quote between two rules, four short sections of analysis and judgement, a conclusion that answers the title, and a short closer. Words: 1,885 → about 900. Figures in the text: 147 → 51. Paragraphs: 21 → 9.
+- **The closer rotates between Before you upload, Try this tonight, TL;DR and Freebie.** This article's is a Freebie: the real prompt that made its cover, copied word for word and checked against the picture.
+- **No new facts.** Facts that did not serve the point left the article, among them ISBN prices, Draft2Digital's fees and the printing formula. Their four sources left the list, which now holds 16. Where sentences shrank, their limits stayed: Kobo's rate is for original ebooks; the per-page rate is Written Word Media's estimate; the $12,800 median is income from books.
+- **The one caption that gave an order now carries a line of its section.** "Work the royalty map out before setting a price" became "You choose the price and the route once, and they count on every copy".
+- Checked as before: Hemingway grade 5, no weakeners, write-good passive voice 0, LanguageTool 0, no instructions to the reader. The only very hard sentence is the freebie prompt, which stays word for word.
+- **Later the same day, three fixes the Beuk editor found:**
+  - "What you set once" held 10 figures. It now holds 7: KDP's band carries the point, and Apple's and Kobo's own rates became the original's "Apple and Kobo set no such ceiling".
+  - "One dashboard is worth 50 cents a copy" gets back its "about".
+  - "It is free to copy…" became "The prompt is free to copy…".
+
+## 2026-12-06 — Blog: the passive-income article rewritten as a blog
+
+- **The data first, then what it means, then what to do,** in paragraphs that lead into each other. The article had stacked figures sentence after sentence; now each section says what the figures add up to (a full read in Kindle+ is worth about half a sale; one returned paperback undoes more than two and a half sales; two single ISBNs already cost more than a block of ten).
+- **Judgement, not orders.** The live article told the reader what to do 18 times, up to 3 times in one paragraph; the rewrite does it 0 times (V: "two pieces of advice are fatal in the real world"). "Buy the ten" became "the block of ten is the cheaper buy"; the closing checklist of six instructions became "The short version", seven things the article found.
+- **Checked with three editors before it went in.** Hemingway Editor (the free web editor): readability grade 8 → 4, very hard sentences 13 of 89 → 0 of 149, hard 19 → 8. write-good: passive voice 8 → 0. LanguageTool (British English): 3 grammar and style flags → 0.
+- **No new facts.** The 20 sources are the same. Every number the old article did not hold is arithmetic on its own figures, and each was recomputed.
+- **One fact put right:** the old text said a paperback "repriced upwards" could cost the ebook its 70% rate. It is the other way round: the ebook must stay 20% below the paperback, so cutting the paperback's price is what costs the rate.
+- The importer now leaves an article rewritten in the repo alone (`_rewritten` in `tools/blog/corrections.json`), so a re-import cannot bring the old text back; its old corrections stay on record under `_absorbed`.
+
+## 2026-12-06 — Blog: no "My advice" labels
+
+- **The 131 "My advice" labels are gone from all 19 articles that had them** (up to 20 in one). A reader's review said it: "No one wants your advice."
+- **The label is gone; the advising is not, yet.** The review was about being told what to do 17 times in one article and up to 6 times in a paragraph (V: "two pieces of advice are fatal in the real world"). The 26 articles still give 326 instructions between them, counted sentence by sentence; they are being rewritten one by one so that judgement replaces orders.
+- **At most two first-person phrases per article.** The 11 blog articles measured earlier carry 0 to 1.6 per 1,000 words; ours carried 8 to 10. They now run 0 to about 2. "In my experience" came out of 16 sentences (11 in the fonts article alone).
+- **A claim never loses its hedge to become a fact.** Where a sentence stated something without a source, it keeps an honest weaker word instead: "most writers" became "many writers", "are all versions" became "most are versions", "probably".
+- The sentences that told the reader how advice was labelled are gone with the labels.
+- Every change is a correction in `tools/blog/corrections.json` against the writer's saved page, with its reason; the importer reproduces the articles exactly.
+
+## 2026-12-06 — Blog: phones read left-aligned; wider screens stay justified
+
+- **On a phone, an article's text is now left-aligned,** with even spaces between words. Justified, a phone's line holds only about 38 characters, and on the live blog half of those lines (51%) had word gaps at least double a normal space. Names never break at a line's end in Chrome, so name-heavy articles gaped most.
+- **On tablets and computers (over 700 px) the text stays justified,** with its straight right edge; there, about one line in six stretches that far.
+- **Long words still hyphenate on every screen,** which keeps a phone's right edge tidy.
+
+## 2026-12-06 — Blog: captions say what the article says
+
+- **35 picture captions in six articles now carry a line from their own section** instead of describing the picture. "Two swallows, wings nearly touching" became "Embed a face only where the face is the point, and leave the body to the device." The articles: microtypography, the poetry EPUB, game design, AI for independent authors, ten typography rules, the overused fonts.
+- **Every new caption is the article's own words,** a sentence or part of one, so no caption says anything the article does not.
+- The pictures' alt text still describes them, for readers who use a screen reader; it is not shown on the page.
+- The passive-income article's captions already did this, so they stay as they were.
+
+## 2026-12-06 — Blog: the text set as a book sets it
+
+- **Every article's text is now justified,** so each full line ends at the right edge of the column, as on a printed page, instead of a ragged edge.
+- **The browser hyphenates long words** at the line's end, so the spaces between words stay even, most of all on a phone's narrow column. A word breaks only if it has six letters or more, with at least three on each side.
+- The pull quotes stay centred; headings, captions, tables and the sources keep their own alignment.
+
+## 2026-12-06 — Blog: no note numbers in the text; the sources behind one line
+
+- **The articles read as articles again.** The little source numbers are gone from the text: 754 of them across the 26 articles, 45 in "The Most Overused Book Fonts" alone. Before deciding, we measured how 11 well-known writing, publishing and design blogs (Kindlepreneur, Reedsy, Jane Friedman, Smashing Magazine, ALLi, IngramSpark, Lulu and others) handle sources: none puts numbers in the text, ten of the eleven end an article with no list at all, and the one that does, Smashing Magazine, lists six further resources.
+- **The sources are still there, one tap away.** An article now ends with a single line, "Sources (24)". Tap it and the full list opens in place: each source's title (the link to it), its publisher, and what the article uses it for.
+- **No script;** the line is the browser's own open-and-close element.
+- The articles themselves are unchanged; the stored articles keep their notes, and this is only how the blog shows them.
+- **The blog's stylesheet address now carries its own version,** so a page and its styles always change together. A reader who visited in the hours before an update no longer sees the new page with the old styles.
+
+## 2026-12-06 — Blog: six new articles, one article a day, and two new addresses
+
+- **Six new articles:** "Inside a Beautiful Poetry EPUB", "Publishing Short-Form Digital Books", "What Books Can Learn from Game Design", "What AI Means for Independent Authors", "10 Typography Rules Worth Breaking" and "The Most Overused Book Fonts". Each claim was checked against its sources before import.
+- **146 corrections across the six, each with its reason in `tools/blog/corrections.json`.** Among them:
+  - The AI article no longer says Amazon lets you publish three books a day. KDP's own help page now limits you to two new titles per book format each week.
+  - The game-design article now says "many" readers will not finish a book, not "most", as its source on completion rates supports.
+  - A source that could not be read is no longer cited:
+    - in the fonts article, the IRS's Publication 1167 replaces a Tax Notes page;
+    - in the game-design article, Marc Brysbaert's own preprint of his reading-rate study replaces a PsycNet page.
+- **One article a day:** the blog now runs from 11 November to 6 December, on the dates in V's folder names. "15 Mistakes That Make Your eBook Look Amateur" moves from 5 to 12 November.
+- **Two new addresses:**
+  - `/blog/ebook-mistakes` is now `/blog/ebook-mistakes-writers-make`;
+  - `/blog/designed-digital-books` is now `/blog/20-beautifully-designed-digital-books`.
+  The old addresses, and their pictures' addresses, redirect to the new ones, so links already shared keep working.
+- **Four more pictures in "20 beautifully designed digital books to study",** each in the section it fits (V's choice):
+  - a dewdrop on a leaf in "How to read a book you mean to learn from";
+  - three houses of straw, wood and brick in "Books built for the browser";
+  - a watercolour bloom in "Picture and reference books that use the screen";
+  - a bridle left on a fence post in "What the missing books teach".
+
+## 2026-12-05 — Blog: "15 Mistakes That Make Your eBook Look Amateur"
+
+- **New article** (5 December), with six pictures, one per section. Every source was read before it went in.
+- **Corrections, each with its reason in `tools/blog/corrections.json`:**
+  - Mistake 11 no longer says a print PDF "freezes every page" on Kindle, because no source says so. It now cites KDP's own file-formats page, which lists PDF among its additional accepted formats rather than its suggested ones.
+  - A W3C mailing-list post that could not be read is no longer cited. The EPUBCheck 5.4.0 sentence now cites the release itself on GitHub, and says what its notes say: "the latest production-ready release", made by the DAISY Consortium for W3C.
+  - The EPUBCheck source now links the project's About page, which carries the two claims the article makes; the home page does not.
+- **Fixed in three older articles:** a source's publisher line named its site twice ("SIL International, openfontlicense.org · openfontlicense.org", and Bowker's, and SIL's in the open-source article).
+- The importer reads the new page layout these articles arrive in.
+- **"Free or paid" article:** its last picture now sits after the list of mistakes, just below "Paying a monthly subscription for a book a year…", where V asked for it. A picture can now be placed after a named line, not only after a section's first paragraph.
+
+## 2026-12-05 — Beuk Weekly: the May–June back issues, checked against their sources
+
+- **Eight new back issues:** the weeks of 11 May to 29 June 2026 are now Editions 1–8. Every existing issue moves up eight, so the stand holds 26 issues (PR #132).
+  - Old story addresses still redirect to the new numbers.
+  - Old issue addresses (`/school/weekly/1` to `/18`) now open different issues.
+- **Checked against the sources:** before the merge, every factual claim in the 40 stories, the takeaways, the leaders and the weather ears was checked against the sources each issue cites. That came to 75 sources and 8 METAR archives.
+- **41 corrections:** none of them is an invented figure, name or quotation. They are:
+  - paraphrases that drifted from their source;
+  - quotations or arguments credited to the wrong speaker;
+  - a missing co-author;
+  - two sentences no source supports, cut;
+  - source titles corrected to the real headlines;
+  - a minutes link that moved;
+  - three weather details.
+
+## 2026-12-05 — Blog: every source shown the same way, and the sixteenth article
+
+- **Sources, one way in every article:** the title links to the work, the next line gives the publisher and the site the link goes to, and the writer's note follows. Addresses are no longer printed out (some articles showed full `https://` addresses).
+- **New article:** "Selling direct or through Amazon" (18 November), with its pictures.
+- **Pictures:** six in "EPUB: don't miss the happy hour"; two more in the AI article, where V chose the sections; and the AI article's three-glasses lead picture is back. A few pictures moved so that each article's pictures are spread evenly through it.
+- The two corrections ($3.45, EPUBCheck 5.4.0) are now made by the importer itself, so re-importing an article can no longer undo them.
+
+## 2026-12-04 — Pictures in nine more blog articles
+
+- **New pictures inside nine articles:** cost to self-publish, traditional vs indie, too late after 45, beta readers, the pre-launch checklist, free vs paid tools, EPUB/PDF/MOBI, Word copy-paste and the ARC team. That is 46 pictures, four to six in each.
+- **New lead pictures** for the pre-launch checklist, free vs paid tools, Word copy-paste and the AI article (four glasses).
+- A picture no longer lands between a checklist's label and its list.
+
+## 2026-12-04 — More pictures in four blog articles
+
+- **New pictures inside four articles:** six in "25 free fonts for professional eBooks" (one replaces an earlier one), two more in the manga article, the first in "20 beautifully designed digital books to study", and four in "Open-source publishing tools worth trusting with your book".
+- A picture can now stand in a section that is a list, after the list.
+
+## 2026-12-04 — Four more blog articles, one article a day, and more pictures
+
+- **The Beuk Blog has four more articles:** "25 free fonts for professional eBooks", "How manga, comics and graphic novels are laid out on screen", "20 beautifully designed digital books to study" and "Open-source publishing tools worth trusting with your book".
+- **Every article now has its own day**, 17 November to 2 December, so the dates on some earlier articles have moved by a day or two. Their addresses are the same.
+- **More pictures inside articles:** three in the fonts article, four in the manga article (the tall comic strip is shown at a height that fits the screen), and one in "Free or paid formatting tools".
+- In the new articles, each source shows its title as a link, with the publisher on the line below.
+
+## 2026-12-03 — A Part is called a Part on the reading desk, and chart labels no longer overlap
+
+- **The preview's list of chapters and page counts names a Part as a Part.** A book with Parts used to see "Chapter One — Ebb" for its Part One; it now reads "Part One — Ebb", in the same words as the list of sections on the left.
+- **The names under the Story Insights charts never run into each other.** When the last chapter's name sat right next to the one before it ("Ch. Fifteen" and "Epilogue" in the sample), the two were drawn on top of each other. Now the one before gives way, and the last section is always named.
+
+## 2026-12-03 — Blog articles can have pictures inside them
+
+- **The Beuk Blog's articles can now carry pictures between their paragraphs**, not only the one at the top. "Which AI to write with, and how to teach it your rules" is the first: a new picture at the top and three more inside, one each in "Why 'best' keeps moving", "Skills: write your house rules down once" and "What the stores and the law say".
+- A phone loads the smaller copy of each picture, and a picture loads only when you scroll near it.
+
+## 2026-12-03 — The sample has a new cover, and the Features page shows today's studio
+
+- **The sample novella, *The Lantern Coast*, has a new cover:** the harbour at dusk from Chapter One, with the title and author set in the Cover Maker's Ornate Framed layout. It was made in the studio's own Cover Maker, so the cover in the maker, on the print wrap, on the turning 3D book and in the e-book is now one and the same. Before, the e-book cover was a separately lettered painting.
+- If the sample is already on your desk, it gets the new cover the next time the studio opens it. If you never changed the sample, that is all that happens. If you did, History keeps a snapshot first ("Before sample update"), and your words, your blurb and the rest of your print wrap stay as you left them. A cover you made yourself is never replaced.
+- **The Features page has new pictures**, all taken in today's studio with the sample, and it now covers OpenDocument and web-page import, a trim size of your own, Store-ready? for KDP e-books, Find and Replace, Poem Mode, the Covenant and the Workshop. It also says exactly what stays open after the trial: books already on your shelf keep saving, and reading links you already sent keep working.
+- **The comparison pages were checked again**, line by line, against each tool's own website on 3 December 2026.
+- On the landing page, the gold rule between the sample cover's title and its sky is thicker and has the title's dark edge, so it shows against the new picture; on one of the three covers it had disappeared. On the Features page, a card left alone on the last row now spans the row.
+- The message an edited sample shows when its cover is updated now says only that the sample has its current cover. It used to say the cover "now carries its current title", which was true only of the October change. It is drafted in the fourteen other interface languages, waiting to be signed off.
+
 ## 2026-12-03 — Word gives the title page a page of its own
 
 - **In a Word export the title page now has its own page:** the title, subtitle, author and publisher used to share page 1 with whatever came next — the half title, the dedication, a preface or the first chapter.

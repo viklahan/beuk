@@ -12,11 +12,13 @@ import { importWire } from '../src/import/import';
 import { cloudReset, loadCloud } from '../src/cloud/cloud';
 
 /* Wave 7b — review focus #5: 1.0's self-checks for the wave's families (client/index.html, `id: "bulk.` 9, `id: "offline.`
-   2, `id: "pwa.` 1, `id: "help.` 1; `beta`, `sw`, `errs`: 0), RUN VERBATIM where 2.0's code can hold them: each check's own
-   object literal, cut out of 1.0's source by the TypeScript AST, is evaluated in a scope of 2.0's lifted 1.0 code — the
-   main closure's api for bulk import (its bulkBuildBook in the import session, as the studio runs it), the shelf's module
-   for offline — with 1.0's own two self-check helpers (scVerdict, FAKE_PNG) cut from the same source. Assignments a check
-   makes to a module's own `let` (cloudDirty) reach that module (its vars). The rest are listed with their reason. */
+   2, `id: "pwa.` 1, `id: "help.` 1, `id: "beta.` 1; `sw`, `errs`: 0), RUN VERBATIM where 2.0's code can hold them: each
+   check's own object literal, cut out of 1.0's source by the TypeScript AST, is evaluated in a scope of 2.0's lifted 1.0
+   code — the main closure's api for bulk import (its bulkBuildBook in the import session, as the studio runs it), the
+   shelf's module for offline and for the share list's look line (BEUK:share-look: betaLookLine and its three
+   neighbours, roots of the shelf's module for this) — with 1.0's own two self-check helpers (scVerdict, FAKE_PNG) cut
+   from the same source. Assignments a check makes to a module's own `let` (cloudDirty) reach that module (its vars).
+   The rest are listed with their reason. */
 
 type Rec = Record<string, unknown>;
 const t = (k: string, p?: Rec) => translate({ packs: { en: en as Pack }, pluralForms: meta.pluralForms as PluralForms }, 'en', k, p);
@@ -60,9 +62,9 @@ function build(text: string, scope: Rec): { run: () => { pass: boolean; detail: 
 }
 
 describe("1.0's self-checks for wave 7b's families, run verbatim", () => {
-  it('the counts, by the source: bulk 9, offline 2, pwa 1, help 1; beta, sw, errs 0', () => {
+  it('the counts, by the source: bulk 9, offline 2, pwa 1, help 1, beta 1; sw, errs 0', () => {
     const count = (f: string) => checks.filter((c) => c.id.startsWith(f + '.')).length;
-    expect([count('bulk'), count('offline'), count('pwa'), count('help'), count('beta'), count('sw'), count('errs')]).toEqual([9, 2, 1, 1, 0, 0, 0]);
+    expect([count('bulk'), count('offline'), count('pwa'), count('help'), count('beta'), count('sw'), count('errs')]).toEqual([9, 2, 1, 1, 1, 0, 0]);
     expect(helpers).toContain('scVerdict');
   });
 
@@ -138,8 +140,18 @@ describe("1.0's self-checks for wave 7b's families, run verbatim", () => {
     cloudReset();
   }, 60_000);
 
+  it("beta.look-line.says-each-look, on 2.0's shelf module (the share list's betaLookLine, betaLookShown, betaLookBuilding, betaLookMerge)", async () => {
+    const cm = await loadCloud();
+    // only the module's own functions and 2.0's t: a name the module does not hold is a ReferenceError, never a fallback
+    const scope: Rec = { ...cm.api, t };
+    const x = checks.find((k) => k.id === 'beta.look-line.says-each-look')!;
+    const r = build(x.text, scope).run();
+    expect(r.detail).toMatch(/^3 statuses and 8 reasons/);
+    expect(r.pass).toBe(true);
+  }, 60_000);
+
   it('every other check of these families is skipped with its reason', () => {
-    const ran = new Set([...checks.filter((x) => x.id.startsWith('bulk.')).map((x) => x.id), 'offline.state']);
+    const ran = new Set([...checks.filter((x) => x.id.startsWith('bulk.')).map((x) => x.id), 'offline.state', 'beta.look-line.says-each-look']);
     const rest = checks.map((x) => x.id).filter((id) => !ran.has(id));
     expect(rest.sort()).toEqual(Object.keys(SKIP).sort());
   });

@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31 and 37 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37 and 38 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24 and 32 to 36 are signed off: see "Signed off" below. Sections 25 to 31 and 37 are not: V's sign-off covers 14 to 24 and 32 to 36 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37 and 38 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -11,9 +11,10 @@ Sections 14 to 24 and 32 to 36 are signed off: see "Signed off" below. Sections 
 | 14 to 18 | 2026-11-30 | "a blanket sign-off of the pending strings, sections 14–18 (not a per-string read)" |
 | 19 to 24 | 2026-12-01 | answered "Yes" to signing off sections 19–24 |
 | 32 to 36 | 2026-12-02 | answered "Yes on sections 32-36" |
+| 39 | 2026-12-08 | answered "Signed on the first one" (the first item of the open list was this sign-off) |
 
 This is **blanket sign-off by V, not a per-string read**. The sign-off of 14 to 24 was not recorded here when it was given; it was recorded on
-2026-12-01. The sign-off of 32 to 36 was recorded on 2026-12-02, the day it was given.
+2026-12-01. The sign-off of 32 to 36 was recorded on 2026-12-02, the day it was given, and that of 39 on 2026-12-08, the day it was given.
 The drafts in these sections were written by Claude (in section 32, 107 keys' drafts were written by Gemini instead; the section says which),
 and no native speaker reviewed them. Each signed-off section's heading says so, and its drafts
 stay below as written. The sign-off covers the keys listed in those sections; it does not make a claim about any single string's wording.
@@ -24,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -19178,3 +19179,1606 @@ Points worth a look:
 - **mr** मराठी: `दुप्पट`
 - **ja** 日本語: `2行`
 - **zh-Hans** 简体中文: `双倍行距`
+
+## 38. The sample's cover-updated message (1 changed key, 2026-12-03)
+
+The packaged sample cover changed on 2026-12-03 (the 2.0 Cover Maker's own render). A desk holding the sample under
+an earlier packaged cover gets the current one; when the writer had edited the sample, History keeps a snapshot first
+and this message says so. Its old first sentence ("…now carries its current title") was written for the 2026-10 title
+re-lettering and would be false for this change, so it now says only that the sample has its current cover. The key is
+in `src/i18n/strings/sidebar.json`; `npm run strings` writes it into `client/index.html` (1.0 and 2.0 read the same
+pack). **English is Claude's, for V to confirm in the PR. All 14 other languages below are UNSIGNED drafts written by
+Claude by hand: not approved, not read by a native speaker.** Each keeps its language's earlier second sentence word
+for word; only the first sentence is new. No translation service or API was called. The section number may change when
+another branch's section merges first (take the next free number at merge).
+
+### `sample.coverUpdated`
+
+- **en** (source, Claude's): The sample has its current cover now. The earlier version is kept in History. *(was: The sample’s cover now carries its current title. The earlier version is kept in History.)*
+- **es** Español: `La muestra ya tiene su cubierta actual. La versión anterior se guarda en el Historial.` *(was: `La cubierta de la muestra ya lleva su título actual. La versión anterior se guarda en el Historial.`)*
+- **fr** Français: `L'exemple a maintenant sa couverture actuelle. La version précédente est conservée dans l'Historique.` *(was: `La couverture de l'exemple porte désormais son titre actuel. La version précédente est conservée dans l'Historique.`)*
+- **de** Deutsch: `Das Beispiel hat jetzt seinen aktuellen Umschlag. Die frühere Fassung liegt im Verlauf.` *(was: `Der Umschlag des Beispiels trägt jetzt seinen aktuellen Titel. Die frühere Fassung liegt im Verlauf.`)*
+- **it** Italiano: `L'esempio ha ora la copertina attuale. La versione precedente è conservata nella Cronologia.` *(was: `La copertina dell'esempio ora riporta il titolo attuale. La versione precedente è conservata nella Cronologia.`)*
+- **pt** Português: `O exemplo já tem a capa atual. A versão anterior está guardada no Histórico.` *(was: `A capa do exemplo já mostra o título atual. A versão anterior está guardada no Histórico.`)*
+- **nl** Nederlands: `Het voorbeeld heeft nu de huidige omslag. De eerdere versie staat in de Geschiedenis.` *(was: `De omslag van het voorbeeld draagt nu de huidige titel. De eerdere versie staat in de Geschiedenis.`)*
+- **pl** Polski: `Przykład ma teraz aktualną okładkę. Wcześniejsza wersja jest zachowana w Historii.` *(was: `Okładka przykładu nosi teraz aktualny tytuł. Wcześniejsza wersja jest zachowana w Historii.`)*
+- **ru** Русский: `У примера теперь текущая обложка. Прежняя версия сохранена в Истории.` *(was: `На обложке примера теперь текущее название. Прежняя версия сохранена в Истории.`)*
+- **tr** Türkçe: `Örnek artık güncel kapağına sahip. Önceki sürüm Geçmiş’te saklanıyor.` *(was: `Örneğin kapağı artık güncel başlığını taşıyor. Önceki sürüm Geçmiş’te saklanıyor.`)*
+- **ar** العربية: `أصبح للنموذج غلافه الحالي. النسخة السابقة محفوظة في السجلّ.` *(was: `أصبح غلاف النموذج يحمل عنوانه الحالي. النسخة السابقة محفوظة في السجلّ.`)*
+- **hi** हिन्दी: `नमूने पर अब उसका मौजूदा कवर है। पहले वाला संस्करण इतिहास में रखा है।` *(was: `नमूने के कवर पर अब उसका मौजूदा शीर्षक है। पहले वाला संस्करण इतिहास में रखा है।`)*
+- **mr** मराठी: `नमुन्याला आता त्याचे सध्याचे मुखपृष्ठ आहे. आधीची आवृत्ती इतिहासात जपली आहे.` *(was: `नमुन्याच्या मुखपृष्ठावर आता त्याचे सध्याचे शीर्षक आहे. आधीची आवृत्ती इतिहासात जपली आहे.`)*
+- **ja** 日本語: `サンプルの表紙が現在のものになりました。以前の版は履歴に保存されています。` *(was: `サンプルの表紙が現在のタイトルになりました。以前の版は履歴に保存されています。`)*
+- **zh-Hans** 简体中文: `示例现已使用当前封面。之前的版本保存在历史记录中。` *(was: `示例的封面现已显示当前书名。之前的版本保存在历史记录中。`)*
+
+## 39. The ARC panel: a title, author or description with hidden words (1 key, 2026-12-08) — signed off (2026-12-08)
+
+> **Status: SIGNED OFF. Sign-off by V, 2026-12-08, not a per-string read.** The drafts are Claude's; no native speaker reviewed them. The "UNSIGNED" and "not approved" wording below is the drafting note as it was written, and is superseded by this line.
+
+A "||words||" in the book's title, subtitle or author is barred on every page and email an ARC reader sees, but the
+EPUB the engine builds carries them as typed, and the description as its dc:description; the claim page shows the
+blurb stored at the start (the description, else the Cover Maker's back-cover blurb) as typed. V's decisions (option
+C, then "cover the description too"): a campaign does not start while any of these holds a redaction; the server
+refuses with the code `book-details-redacted` (422, `src/arc/campaigns.ts`) and the 2.0 ARC panel says this key
+(`studio/src/arc/ArcPanel.tsx`). The key was `arcp.titleRedactedRefused` (title, subtitle, author only) until the
+description joined it the same day; it was renamed so its name says what it covers. The key is in
+`src/i18n/strings/arccopy.json`; `npm run strings` writes it into `client/index.html` (`BEUK:arccopystrings`, and
+hi/mr in `BEUK:ui-hi-mr`). **English is Claude's (after the controller's example), for V to confirm in the PR. All
+14 other languages below are UNSIGNED drafts written by Claude by hand: not approved, not read by a native speaker.**
+No translation service or API was called. The section number may change when another branch's section merges first
+(take the next free number at merge).
+
+How the drafts were made:
+
+- `||…||` and `||` are kept byte for byte (they are what the writer types). "ARC" and "EPUB" stay as each pack
+  writes them (`arcp.start`, `arcp.building`); "campaign" is each pack's word in `arcp.mailOff`; "title" and
+  "author" follow each pack's `ir.f.title` / `ir.f.author`; "description" is the first word of each pack's
+  `set.description`; "back-cover blurb" is each pack's `covermk.wrap.blurb`; "sign-up page" uses each pack's word
+  for sign-ups in `arcp.closes` (*inscripción*, *inscription*, *Anmeldung*, *iscrizione*, *inscrição*, *aanmelden*,
+  *zapisy*, *запись*, *kayıt*, *التسجيل*, *साइन अप*, *नोंदणी*, *申し込み*, *报名*); the address form is each pack's own.
+- **ru**, **tr**, **ar**, **mr** and **ja** say "the author's name" where English says "author" (the field holds a name).
+- **de** and **nl** write the mark as a compound (*||-Zeichen*, *||-tekens*).
+- **mr** has no nukta (the packs' rule).
+
+### `arcp.detailsRedactedRefused`
+
+- **en** (source, Claude's): Your book's title, subtitle, author, description or back-cover blurb has hidden words (||…||). ARC readers would see them in the EPUB or on the sign-up page, so remove the || marks there to start the campaign.
+- **es** Español: `El título, el subtítulo, el autor, la descripción o el texto de contraportada de tu libro tiene palabras ocultas (||…||). Los lectores del ARC las verían en el EPUB o en la página de inscripción, así que quita ahí las marcas || para iniciar la campaña.`
+- **fr** Français: `Le titre, le sous-titre, l'auteur, la description ou le texte de quatrième de couverture de votre livre contient des mots masqués (||…||). Les lecteurs de l'ARC les verraient dans l'EPUB ou sur la page d'inscription : retirez-y les marques || pour lancer la campagne.`
+- **de** Deutsch: `Titel, Untertitel, Autor, Beschreibung oder Klappentext (Rückseite) Ihres Buchs enthalten verborgene Wörter (||…||). ARC-Leser würden sie im EPUB oder auf der Anmeldeseite sehen. Entfernen Sie dort die ||-Zeichen, um die Kampagne zu starten.`
+- **it** Italiano: `Il titolo, il sottotitolo, l'autore, la descrizione o il testo di quarta di copertina del tuo libro contiene parole nascoste (||…||). I lettori dell'ARC le vedrebbero nell'EPUB o nella pagina di iscrizione, quindi togli lì i segni || per avviare la campagna.`
+- **pt** Português: `O título, o subtítulo, o autor, a descrição ou o texto da contracapa do seu livro tem palavras ocultas (||…||). Os leitores do ARC iriam vê-las no EPUB ou na página de inscrição, por isso retire aí as marcas || para iniciar a campanha.`
+- **nl** Nederlands: `De titel, ondertitel, auteur, beschrijving of flaptekst (achterkant) van uw boek bevat verborgen woorden (||…||). ARC-lezers zouden ze in het EPUB of op de aanmeldpagina zien, dus verwijder daar de ||-tekens om de campagne te starten.`
+- **pl** Polski: `Tytuł, podtytuł, autor, opis lub tekst na tylną okładkę książki zawiera ukryte słowa (||…||). Czytelnicy ARC zobaczyliby je w pliku EPUB lub na stronie zapisów, więc usuń tam znaki ||, aby rozpocząć kampanię.`
+- **ru** Русский: `В названии, подзаголовке, имени автора, описании или аннотации на задней обложке вашей книги есть скрытые слова (||…||). Читатели ARC увидели бы их в EPUB или на странице записи, поэтому уберите там знаки ||, чтобы начать кампанию.`
+- **tr** Türkçe: `Kitabınızın başlığında, alt başlığında, yazar adında, açıklamasında ya da arka kapak yazısında gizli sözcükler var (||…||). ARC okurları bunları EPUB'da ya da kayıt sayfasında görür; kampanyayı başlatmak için oradaki || işaretlerini kaldırın.`
+- **ar** العربية: `يحتوي عنوان كتابك أو عنوانه الفرعي أو اسم مؤلفه أو وصفه أو نبذة غلافه الخلفي على كلمات مخفية (||…||). سيراها قرّاء ARC في ملف EPUB أو في صفحة التسجيل، لذا أزل علامات || من هناك لبدء الحملة.`
+- **hi** हिन्दी: `आपकी किताब के शीर्षक, उपशीर्षक, लेखक, विवरण या पीछे के कवर के ब्लर्ब में छिपे हुए शब्द हैं (||…||)। ARC पाठक उन्हें EPUB में या साइन अप पेज पर देख लेंगे, इसलिए अभियान शुरू करने के लिए वहाँ से || चिह्न हटा दें।`
+- **mr** मराठी: `तुमच्या पुस्तकाच्या शीर्षकात, उपशीर्षकात, लेखकाच्या नावात, वर्णनात किंवा मागच्या मुखपृष्ठावरच्या पुस्तक-परिचयात लपवलेले शब्द आहेत (||…||). ARC वाचकांना ते EPUB मध्ये किंवा नोंदणी पानावर दिसतील, म्हणून मोहीम सुरू करण्यासाठी तिथली || चिन्हे काढा.`
+- **ja** 日本語: `本の書名、副題、著者名、説明、または裏表紙の紹介文に隠した語句（||…||）があります。ARCの読者にはEPUBや申し込みページでそれが見えてしまうため、キャンペーンを始めるには、そこにある || 記号を外してください。`
+- **zh-Hans** 简体中文: `这本书的书名、副标题、作者、简介或封底文案中有隐藏的文字（||…||）。ARC 读者会在 EPUB 或报名页面上看到它们，所以请删除那里的 || 标记，再开始活动。`
+
+## 40. Delete every page, and Recently removed (15 keys, 2026-12-08)
+
+> **Status: UNSIGNED.** English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not read by a native speaker. No translation service or API was called. The section number may change when another branch's section merges first (take the next free number at merge).
+
+V (2026-12-08): "I see we add chapter, parts, pages, sections but do not see any delete button?"; then "go batch 1, keep until emptied". The keys are in `src/i18n/strings/chapterops.json`; `npm run strings` writes them into `client/index.html` (`BEUK:chapterops`, and hi/mr in `BEUK:ui-hi-mr`).
+
+How the drafts were made:
+
+- Quote marks follow each pack's own `chop.deleted`.
+- "History" and "snapshot" follow each pack's History words; "section" follows each pack's `chop.keepOne`.
+- `{name}`, `{n}`, `{words}` and `{when}` are kept in every pack (checked by script). `{when}` is a short local date.
+- **pl**, **ru** write "words: {words}" (słowa:, слов:) so no plural form is needed.
+- **mr** has no nukta (the packs' rule).
+
+### `rm.group`
+
+- **en** (source, Claude's): Recently removed
+- **es** Español: `Eliminado recientemente`
+- **fr** Français: `Récemment supprimés`
+- **de** Deutsch: `Zuletzt entfernt`
+- **it** Italiano: `Rimossi di recente`
+- **pt** Português: `Removidos recentemente`
+- **nl** Nederlands: `Onlangs verwijderd`
+- **pl** Polski: `Ostatnio usunięte`
+- **ru** Русский: `Недавно удалённые`
+- **tr** Türkçe: `Son kaldırılanlar`
+- **ar** العربية: `المحذوفة مؤخرًا`
+- **hi** हिन्दी: `हाल में हटाए गए`
+- **mr** मराठी: `अलीकडे काढलेले`
+- **ja** 日本語: `最近削除した項目`
+- **zh-Hans** 简体中文: `最近删除`
+
+### `rm.restore`
+
+- **en** (source, Claude's): Restore
+- **es** Español: `Restaurar`
+- **fr** Français: `Restaurer`
+- **de** Deutsch: `Wiederherstellen`
+- **it** Italiano: `Ripristina`
+- **pt** Português: `Restaurar`
+- **nl** Nederlands: `Terugzetten`
+- **pl** Polski: `Przywróć`
+- **ru** Русский: `Восстановить`
+- **tr** Türkçe: `Geri yükle`
+- **ar** العربية: `استعادة`
+- **hi** हिन्दी: `वापस लाएँ`
+- **mr** मराठी: `परत आणा`
+- **ja** 日本語: `元に戻す`
+- **zh-Hans** 简体中文: `恢复`
+
+### `rm.restoreFor`
+
+- **en** (source, Claude's): Restore “{name}”
+- **es** Español: `Restaurar «{name}»`
+- **fr** Français: `Restaurer « {name} »`
+- **de** Deutsch: `„{name}“ wiederherstellen`
+- **it** Italiano: `Ripristina «{name}»`
+- **pt** Português: `Restaurar «{name}»`
+- **nl** Nederlands: `‘{name}’ terugzetten`
+- **pl** Polski: `Przywróć „{name}”`
+- **ru** Русский: `Восстановить «{name}»`
+- **tr** Türkçe: `“{name}” geri yükle`
+- **ar** العربية: `استعادة «{name}»`
+- **hi** हिन्दी: `“{name}” वापस लाएँ`
+- **mr** मराठी: `“{name}” परत आणा`
+- **ja** 日本語: `「{name}」を元に戻す`
+- **zh-Hans** 简体中文: `恢复“{name}”`
+
+### `rm.removedAt`
+
+- **en** (source, Claude's): removed {when}
+- **es** Español: `eliminado {when}`
+- **fr** Français: `supprimé {when}`
+- **de** Deutsch: `entfernt {when}`
+- **it** Italiano: `rimosso {when}`
+- **pt** Português: `removido {when}`
+- **nl** Nederlands: `verwijderd {when}`
+- **pl** Polski: `usunięto {when}`
+- **ru** Русский: `удалено {when}`
+- **tr** Türkçe: `kaldırıldı: {when}`
+- **ar** العربية: `حُذف {when}`
+- **hi** हिन्दी: `{when} हटाया गया`
+- **mr** मराठी: `{when} काढले`
+- **ja** 日本語: `{when}に削除`
+- **zh-Hans** 简体中文: `{when}删除`
+
+### `rm.restored`
+
+- **en** (source, Claude's): “{name}” restored
+- **es** Español: `«{name}» restaurado`
+- **fr** Français: `« {name} » restauré`
+- **de** Deutsch: `„{name}“ wiederhergestellt`
+- **it** Italiano: `«{name}» ripristinato`
+- **pt** Português: `«{name}» restaurado`
+- **nl** Nederlands: `‘{name}’ teruggezet`
+- **pl** Polski: `Przywrócono „{name}”`
+- **ru** Русский: `«{name}» восстановлен`
+- **tr** Türkçe: `“{name}” geri yüklendi`
+- **ar** العربية: `استُعيد «{name}»`
+- **hi** हिन्दी: `“{name}” वापस आ गया`
+- **mr** मराठी: `“{name}” परत आले`
+- **ja** 日本語: `「{name}」を元に戻しました`
+- **zh-Hans** 简体中文: `已恢复“{name}”`
+
+### `rm.empty`
+
+- **en** (source, Claude's): Empty
+- **es** Español: `Vaciar`
+- **fr** Français: `Vider`
+- **de** Deutsch: `Leeren`
+- **it** Italiano: `Svuota`
+- **pt** Português: `Esvaziar`
+- **nl** Nederlands: `Legen`
+- **pl** Polski: `Opróżnij`
+- **ru** Русский: `Очистить`
+- **tr** Türkçe: `Boşalt`
+- **ar** العربية: `إفراغ`
+- **hi** हिन्दी: `खाली करें`
+- **mr** मराठी: `रिकामे करा`
+- **ja** 日本語: `空にする`
+- **zh-Hans** 简体中文: `清空`
+
+### `rm.emptyTitle`
+
+- **en** (source, Claude's): Empty Recently removed?
+- **es** Español: `¿Vaciar Eliminado recientemente?`
+- **fr** Français: `Vider Récemment supprimés ?`
+- **de** Deutsch: `„Zuletzt entfernt“ leeren?`
+- **it** Italiano: `Svuotare Rimossi di recente?`
+- **pt** Português: `Esvaziar Removidos recentemente?`
+- **nl** Nederlands: `Onlangs verwijderd legen?`
+- **pl** Polski: `Opróżnić Ostatnio usunięte?`
+- **ru** Русский: `Очистить «Недавно удалённые»?`
+- **tr** Türkçe: `Son kaldırılanlar boşaltılsın mı?`
+- **ar** العربية: `إفراغ المحذوفة مؤخرًا؟`
+- **hi** हिन्दी: `हाल में हटाए गए को खाली करें?`
+- **mr** मराठी: `अलीकडे काढलेले रिकामे करायचे?`
+- **ja** 日本語: `「最近削除した項目」を空にしますか？`
+- **zh-Hans** 简体中文: `清空“最近删除”？`
+
+### `rm.emptyBody`
+
+- **en** (source, Claude's): The removed sections ({n}, {words} words) will be gone for good. History keeps them only as long as their snapshots last.
+- **es** Español: `Las secciones eliminadas ({n}, {words} palabras) desaparecerán para siempre. El Historial solo las conserva mientras duren sus instantáneas.`
+- **fr** Français: `Les sections supprimées ({n}, {words} mots) disparaîtront pour de bon. L’Historique ne les garde que tant que durent leurs instantanés.`
+- **de** Deutsch: `Die entfernten Abschnitte ({n}, {words} Wörter) sind dann endgültig weg. Der Verlauf hält sie nur, solange ihre Momentaufnahmen bestehen.`
+- **it** Italiano: `Le sezioni rimosse ({n}, {words} parole) spariranno per sempre. La Cronologia le conserva solo finché durano le loro istantanee.`
+- **pt** Português: `As secções removidas ({n}, {words} palavras) desaparecem de vez. O Histórico só as guarda enquanto durarem as suas capturas.`
+- **nl** Nederlands: `De verwijderde secties ({n}, {words} woorden) zijn dan voorgoed weg. De geschiedenis bewaart ze alleen zolang hun momentopnamen bestaan.`
+- **pl** Polski: `Usunięte sekcje ({n}, słowa: {words}) znikną na dobre. Historia przechowuje je tylko tak długo, jak ich migawki.`
+- **ru** Русский: `Удалённые разделы ({n}, слов: {words}) исчезнут навсегда. История хранит их, лишь пока живы их снимки.`
+- **tr** Türkçe: `Kaldırılan bölümler ({n}, {words} sözcük) kalıcı olarak silinecek. Geçmiş onları yalnızca anlık görüntüleri durdukça tutar.`
+- **ar** العربية: `ستختفي الأقسام المحذوفة ({n}، {words} كلمة) نهائيًا. يحتفظ بها السجل فقط ما دامت لقطاتها باقية.`
+- **hi** हिन्दी: `हटाए गए सेक्शन ({n}, {words} शब्द) हमेशा के लिए चले जाएँगे। इतिहास उन्हें तभी तक रखता है जब तक उनके स्नैपशॉट रहते हैं।`
+- **mr** मराठी: `काढलेले विभाग ({n}, {words} शब्द) कायमचे जातील. इतिहास त्यांना त्यांचे स्नॅपशॉट असेपर्यंतच ठेवतो.`
+- **ja** 日本語: `削除したセクション（{n}件、{words}語）は完全に消えます。履歴はスナップショットが残っている間だけ保持します。`
+- **zh-Hans** 简体中文: `已删除的章节（{n} 个，{words} 字）将永久消失。历史记录只在其快照存在期间保留它们。`
+
+### `rm.emptyYes`
+
+- **en** (source, Claude's): Empty for good
+- **es** Español: `Vaciar para siempre`
+- **fr** Français: `Vider pour de bon`
+- **de** Deutsch: `Endgültig leeren`
+- **it** Italiano: `Svuota per sempre`
+- **pt** Português: `Esvaziar de vez`
+- **nl** Nederlands: `Voorgoed legen`
+- **pl** Polski: `Opróżnij na dobre`
+- **ru** Русский: `Очистить навсегда`
+- **tr** Türkçe: `Kalıcı olarak boşalt`
+- **ar** العربية: `إفراغ نهائيًا`
+- **hi** हिन्दी: `हमेशा के लिए खाली करें`
+- **mr** मराठी: `कायमचे रिकामे करा`
+- **ja** 日本語: `完全に空にする`
+- **zh-Hans** 简体中文: `永久清空`
+
+### `rm.cancel`
+
+- **en** (source, Claude's): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `rm.emptied`
+
+- **en** (source, Claude's): Recently removed is empty
+- **es** Español: `Eliminado recientemente está vacío`
+- **fr** Français: `Récemment supprimés est vide`
+- **de** Deutsch: `„Zuletzt entfernt“ ist leer`
+- **it** Italiano: `Rimossi di recente è vuoto`
+- **pt** Português: `Removidos recentemente está vazio`
+- **nl** Nederlands: `Onlangs verwijderd is leeg`
+- **pl** Polski: `Ostatnio usunięte jest puste`
+- **ru** Русский: `«Недавно удалённые» пусты`
+- **tr** Türkçe: `Son kaldırılanlar boş`
+- **ar** العربية: `المحذوفة مؤخرًا فارغة`
+- **hi** हिन्दी: `हाल में हटाए गए खाली है`
+- **mr** मराठी: `अलीकडे काढलेले रिकामे आहे`
+- **ja** 日本語: `「最近削除した項目」は空です`
+- **zh-Hans** 简体中文: `“最近删除”为空`
+
+### `rm.deletedKept`
+
+- **en** (source, Claude's): “{name}” deleted — it waits in Recently removed
+- **es** Español: `«{name}» eliminado: espera en Eliminado recientemente`
+- **fr** Français: `« {name} » supprimé — il attend dans Récemment supprimés`
+- **de** Deutsch: `„{name}“ gelöscht – wartet in „Zuletzt entfernt“`
+- **it** Italiano: `«{name}» eliminato: attende in Rimossi di recente`
+- **pt** Português: `«{name}» eliminado — aguarda em Removidos recentemente`
+- **nl** Nederlands: `‘{name}’ verwijderd — staat klaar in Onlangs verwijderd`
+- **pl** Polski: `Usunięto „{name}” — czeka w Ostatnio usuniętych`
+- **ru** Русский: `«{name}» удалён — он ждёт в «Недавно удалённых»`
+- **tr** Türkçe: `“{name}” silindi — Son kaldırılanlar’da bekliyor`
+- **ar** العربية: `حُذف «{name}» — ينتظر في المحذوفة مؤخرًا`
+- **hi** हिन्दी: `“{name}” हटा दिया गया — यह हाल में हटाए गए में रखा है`
+- **mr** मराठी: `“{name}” हटवले — ते अलीकडे काढलेले मध्ये आहे`
+- **ja** 日本語: `「{name}」を削除しました — 「最近削除した項目」にあります`
+- **zh-Hans** 简体中文: `已删除“{name}”，它在“最近删除”中等待`
+
+### `chop.leaveOut`
+
+- **en** (source, Claude's): Leave out of the book
+- **es** Español: `Dejar fuera del libro`
+- **fr** Français: `Laisser hors du livre`
+- **de** Deutsch: `Aus dem Buch lassen`
+- **it** Italiano: `Lascia fuori dal libro`
+- **pt** Português: `Deixar fora do livro`
+- **nl** Nederlands: `Buiten het boek laten`
+- **pl** Polski: `Pozostaw poza książką`
+- **ru** Русский: `Не включать в книгу`
+- **tr** Türkçe: `Kitabın dışında bırak`
+- **ar** العربية: `استبعاد من الكتاب`
+- **hi** हिन्दी: `किताब से बाहर रखें`
+- **mr** मराठी: `पुस्तकाबाहेर ठेवा`
+- **ja** 日本語: `本から外す`
+- **zh-Hans** 简体中文: `不放入书中`
+
+### `chop.putBack`
+
+- **en** (source, Claude's): Put back in the book
+- **es** Español: `Volver a incluir en el libro`
+- **fr** Français: `Remettre dans le livre`
+- **de** Deutsch: `Wieder ins Buch nehmen`
+- **it** Italiano: `Rimetti nel libro`
+- **pt** Português: `Voltar a pôr no livro`
+- **nl** Nederlands: `Weer in het boek opnemen`
+- **pl** Polski: `Przywróć do książki`
+- **ru** Русский: `Вернуть в книгу`
+- **tr** Türkçe: `Kitaba geri koy`
+- **ar** العربية: `إعادة إلى الكتاب`
+- **hi** हिन्दी: `किताब में वापस रखें`
+- **mr** मराठी: `पुस्तकात परत घ्या`
+- **ja** 日本語: `本に戻す`
+- **zh-Hans** 简体中文: `放回书中`
+
+### `history.auto.chopRestore`
+
+The History label of a Restore's snapshot; follows each pack's `history.auto.chopDelete`.
+
+- **en** (source, Claude's): Before restoring {name}
+- **es** Español: `Antes de restaurar {name}`
+- **fr** Français: `Avant de restaurer {name}`
+- **de** Deutsch: `Vor dem Wiederherstellen von {name}`
+- **it** Italiano: `Prima di ripristinare {name}`
+- **pt** Português: `Antes de restaurar {name}`
+- **nl** Nederlands: `Voor het terugzetten van {name}`
+- **pl** Polski: `Przed przywróceniem {name}`
+- **ru** Русский: `Перед восстановлением {name}`
+- **tr** Türkçe: `{name} geri yüklenmeden önce`
+- **ar** العربية: `قبل استعادة {name}`
+- **hi** हिन्दी: `{name} वापस लाने से पहले`
+- **mr** मराठी: `{name} परत आणण्यापूर्वी`
+- **ja** 日本語: `{name} を元に戻す前`
+- **zh-Hans** 简体中文: `恢复 {name} 之前`
+
+## 41. The import report: a Preface that reads like a dedication (4 keys and a keyword list, 2026-12-08)
+
+UNSIGNED drafts. A Preface or a Foreword that reads like a dedication is flagged on the import card and in the full
+account, and kept exactly as written (V, 2026-12-08). English is Claude's, for V to confirm. Each draft says
+"change its type to …" with its pack's own `import.type.dedication` (*Dedicatoria*, *Dédicace*, *Widmung*, *Dedica*,
+*Dedicatória*, *Opdracht*, *Dedykacja*, *Посвящение*, *İthaf*, *الإهداء*, *समर्पण*, *अर्पणपत्रिका*, *献辞*, *献词*).
+
+### The words that flag a page (client/index.html, BEUK:dedicationlike) — UNSIGNED
+
+- **Addressing someone** (the first paragraph, six words or fewer): English *dear*, *dearest*, *darling*, *beloved*,
+  with or without *my* (never *Dear reader(s)*, *friend(s)*, *all*, *everyone*); Hindi *प्रिय*, *प्यारे*, *प्यारी*
+  (with or without *मेरे*/*मेरी*); Marathi *प्रिय*, *लाडक्या*, *लाडके*, *लाडकी* (with or without *माझ्या*/*माझे*/*माझी*);
+  never *पाठक* or *वाचक* (reader).
+- **A first short line** (15 words or fewer): English *For my …* / *To my …* / *For our …* / *To our …*; Hindi
+  *मेरे/मेरी/मेरा … के लिए*; Marathi *माझ्या …साठी*.
+- **A short paragraph** (30 words or fewer) that says: English *is/are/was dedicated to*, *Dedicated to …*,
+  *I dedicate this/these/my/it*, *in (loving) memory of*, *this book is for*; Hindi *समर्पित*, *समर्पण*,
+  *स्मृति में*, *याद में*; Marathi *अर्पण*, *स्मृतीस*, *स्मृतीला*.
+
+### `ir.k.dedicationLike`
+
+- **en** (source, Claude's): {type} reads like a dedication (“{text}”); kept as you wrote it
+- **es** Español: `{type} parece una dedicatoria («{text}»); se ha conservado tal como la escribiste`
+- **fr** Français: `{type} ressemble à une dédicace (« {text} ») ; conservé tel que vous l’avez écrit`
+- **de** Deutsch: `{type} liest sich wie eine Widmung („{text}“); so belassen, wie Sie es geschrieben haben`
+- **it** Italiano: `{type} sembra una dedica («{text}»); lasciata come l’hai scritta`
+- **pt** Português: `{type} parece uma dedicatória («{text}»); mantida como a escreveu`
+- **nl** Nederlands: `{type} leest als een opdracht (‘{text}’); gelaten zoals u het schreef`
+- **pl** Polski: `{type} wygląda jak dedykacja („{text}”); zostawiono tak, jak napisano`
+- **ru** Русский: `{type} похоже на посвящение («{text}»); оставлено так, как вы написали`
+- **tr** Türkçe: `{type} bir ithaf gibi görünüyor (“{text}”); yazdığınız gibi bırakıldı`
+- **ar** العربية: `{type} تبدو إهداءً («{text}»)؛ تُركت كما كتبتها`
+- **hi** हिन्दी: `{type} समर्पण जैसा लगता है (“{text}”); जैसा आपने लिखा, वैसा ही रखा गया`
+- **mr** मराठी: `{type} अर्पणपत्रिकेसारखे वाटते (“{text}”); तुम्ही लिहिले तसेच ठेवले आहे`
+- **ja** 日本語: `{type}は献辞のようです（「{text}」）。書かれたとおりに残しました`
+- **zh-Hans** 简体中文: `{type}读起来像献词（“{text}”）；已按你写的原样保留`
+
+### `ir.card.dedHead`
+
+- **en** (source, Claude's): {page} reads like a dedication
+- **es** Español: `{page} parece una dedicatoria`
+- **fr** Français: `{page} ressemble à une dédicace`
+- **de** Deutsch: `{page} liest sich wie eine Widmung`
+- **it** Italiano: `{page} sembra una dedica`
+- **pt** Português: `{page} parece uma dedicatória`
+- **nl** Nederlands: `{page} leest als een opdracht`
+- **pl** Polski: `{page} wygląda jak dedykacja`
+- **ru** Русский: `{page} похоже на посвящение`
+- **tr** Türkçe: `{page} bir ithaf gibi görünüyor`
+- **ar** العربية: `{page} تبدو إهداءً`
+- **hi** हिन्दी: `{page} समर्पण जैसा लगता है`
+- **mr** मराठी: `{page} अर्पणपत्रिकेसारखे वाटते`
+- **ja** 日本語: `{page}は献辞のようです`
+- **zh-Hans** 简体中文: `{page}读起来像献词`
+
+### `ir.card.dedLede`
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. If it is your dedication, open it and change its type to Dedication.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Si es tu dedicatoria, ábrela y cambia su tipo a Dedicatoria.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. S’il s’agit de votre dédicace, ouvrez-le et changez son type en Dédicace.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Ist es Ihre Widmung, öffnen Sie sie und ändern Sie ihren Typ in Widmung.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Se è la tua dedica, aprila e cambiane il tipo in Dedica.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Se for a sua dedicatória, abra-a e mude o tipo para Dedicatória.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. Is het uw opdracht, open haar dan en verander het type in Opdracht.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Jeśli to Twoja dedykacja, otwórz ją i zmień jej typ na Dedykacja.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Если это ваше посвящение, откройте её и смените тип на «Посвящение».`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. Bu sizin ithafınızsa sayfayı açın ve türünü İthaf olarak değiştirin.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. إن كانت إهداءك، فافتحها وغيّر نوعها إلى الإهداء.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। अगर यह आपका समर्पण है, तो इसे खोलें और इसका प्रकार बदलकर समर्पण करें।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. ही तुमची अर्पणपत्रिका असल्यास, ती उघडा आणि तिचा प्रकार अर्पणपत्रिका असा बदला.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞であれば、ページを開いて種類を「献辞」に変えてください。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。如果这是你的献词，请打开它，把类型改为“献词”。`
+
+### `ir.card.dedOpen`
+
+- **en** (source, Claude's): Open {page}
+- **es** Español: `Abrir {page}`
+- **fr** Français: `Ouvrir {page}`
+- **de** Deutsch: `{page} öffnen`
+- **it** Italiano: `Apri {page}`
+- **pt** Português: `Abrir {page}`
+- **nl** Nederlands: `{page} openen`
+- **pl** Polski: `Otwórz {page}`
+- **ru** Русский: `Открыть {page}`
+- **tr** Türkçe: `{page} sayfasını aç`
+- **ar** العربية: `افتح {page}`
+- **hi** हिन्दी: `{page} खोलें`
+- **mr** मराठी: `{page} उघडा`
+- **ja** 日本語: `{page}を開く`
+- **zh-Hans** 简体中文: `打开{page}`
+
+## 42. The import card: join a dedication-like page to the dedication, or make it one (3 new keys, 1 changed, 2026-12-08)
+
+UNSIGNED drafts. The card's flag for a Preface or a Foreword that reads like a dedication (§41) now offers the
+writer the choice V picked on 2026-12-08 ("offer both on the card"): join it to the book's Dedication page, or make it
+a dedication page of its own. `ir.card.dedLede` changed (it told the writer to change the type by hand). English is
+Claude's, for V to confirm; the 14 other languages were drafted by the localization agent. A joined page shows the
+existing `chop.merged` and `ir.undoThis` (already in every pack).
+
+Doubts the drafts raise:
+
+- **{page} where a case ending is needed.** `{page}` is the Dedication page's own name (its pack's page-type word). Polish,
+  Russian and Turkish put it in quotes after their word for "page" (*Dołącz do strony „{page}”*, *Присоединить к странице
+  «{page}»*, *“{page}” sayfasına ekle*) so the name needs no ending; Marathi *ती {page} ला जोडा* assumes the ending ला.
+- **"Page" in Hindi and Marathi.** Hindi uses पृष्ठ; Marathi uses पान (*अर्पणपत्रिका पान*). Neither was checked against
+  the word the studio uses for a page elsewhere.
+- **Japanese "join".** 結合する ("combine"); if the studio has its own word for merging pages, it should be used.
+
+### `ir.card.dedLede` (changed)
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. You can join it to your dedication, make it a dedication page of its own, or leave it as it is.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Puedes unirla a tu dedicatoria, convertirla en una página de dedicatoria propia o dejarla como está.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. Vous pouvez le joindre à votre dédicace, en faire une page de dédicace à part, ou le laisser tel quel.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Sie können sie an Ihre Widmung anhängen, zu einer eigenen Widmungsseite machen oder so lassen, wie sie ist.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Puoi unirla alla tua dedica, farne una pagina di dedica a sé o lasciarla com’è.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Pode juntá-la à sua dedicatória, torná-la uma página de dedicatória própria ou deixá-la como está.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. U kunt haar bij uw opdracht voegen, er een eigen opdrachtpagina van maken of haar laten zoals ze is.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Możesz dołączyć ją do swojej dedykacji, zrobić z niej osobną stronę dedykacji albo zostawić bez zmian.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Вы можете присоединить её к своему посвящению, сделать из неё отдельную страницу посвящения или оставить как есть.`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. İsterseniz ithafınıza ekleyebilir, ayrı bir ithaf sayfası yapabilir ya da olduğu gibi bırakabilirsiniz.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. يمكنك ضمّها إلى إهدائك، أو جعلها صفحة إهداء مستقلة، أو تركها كما هي.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। आप इसे अपने समर्पण से जोड़ सकते हैं, इसे अलग समर्पण पृष्ठ बना सकते हैं, या जैसा है वैसा ही रहने दे सकते हैं।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. तुम्ही ती तुमच्या अर्पणपत्रिकेला जोडू शकता, तिचे स्वतंत्र अर्पणपत्रिका पान करू शकता, किंवा जशी आहे तशीच ठेवू शकता.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞に結合するか、独立した献辞ページにするか、そのままにしておくこともできます。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。你可以把它并入你的献词，也可以单独做成一个献词页，或保持原样。`
+
+### `ir.card.dedLedeAlone`
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. You can make it a dedication page, or leave it as it is.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Puedes convertirla en una página de dedicatoria o dejarla como está.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. Vous pouvez en faire une page de dédicace, ou le laisser tel quel.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Sie können sie zu einer Widmungsseite machen oder so lassen, wie sie ist.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Puoi farne una pagina di dedica o lasciarla com’è.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Pode torná-la uma página de dedicatória ou deixá-la como está.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. U kunt er een opdrachtpagina van maken of haar laten zoals ze is.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Możesz zrobić z niej stronę dedykacji albo zostawić bez zmian.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Вы можете сделать из неё страницу посвящения или оставить как есть.`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. İsterseniz ithaf sayfası yapabilir ya da olduğu gibi bırakabilirsiniz.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. يمكنك جعلها صفحة إهداء، أو تركها كما هي.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। आप इसे समर्पण पृष्ठ बना सकते हैं, या जैसा है वैसा ही रहने दे सकते हैं।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. तुम्ही तिचे अर्पणपत्रिका पान करू शकता, किंवा जशी आहे तशीच ठेवू शकता.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞ページにするか、そのままにしておくこともできます。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。你可以把它做成献词页，或保持原样。`
+
+### `ir.card.dedJoin`
+
+- **en** (source, Claude's): Join it to {page}
+- **es** Español: `Unir a {page}`
+- **fr** Français: `Joindre à {page}`
+- **de** Deutsch: `An {page} anhängen`
+- **it** Italiano: `Unisci a {page}`
+- **pt** Português: `Juntar a {page}`
+- **nl** Nederlands: `Voeg toe aan {page}`
+- **pl** Polski: `Dołącz do strony „{page}”`
+- **ru** Русский: `Присоединить к странице «{page}»`
+- **tr** Türkçe: `“{page}” sayfasına ekle`
+- **ar** العربية: `ضمّها إلى {page}`
+- **hi** हिन्दी: `इसे {page} से जोड़ें`
+- **mr** मराठी: `ती {page} ला जोडा`
+- **ja** 日本語: `{page}に追加する`
+- **zh-Hans** 简体中文: `并入{page}`
+
+### `ir.card.dedMake`
+
+- **en** (source, Claude's): Make it a dedication page
+- **es** Español: `Convertir en página de dedicatoria`
+- **fr** Français: `En faire une page de dédicace`
+- **de** Deutsch: `Zur Widmungsseite machen`
+- **it** Italiano: `Trasforma in pagina di dedica`
+- **pt** Português: `Tornar página de dedicatória`
+- **nl** Nederlands: `Maak er een opdrachtpagina van`
+- **pl** Polski: `Zrób z niej stronę dedykacji`
+- **ru** Русский: `Сделать страницей посвящения`
+- **tr** Türkçe: `İthaf sayfası yap`
+- **ar** العربية: `اجعلها صفحة إهداء`
+- **hi** हिन्दी: `इसे समर्पण पृष्ठ बनाएँ`
+- **mr** मराठी: `अर्पणपत्रिका पान बनवा`
+- **ja** 日本語: `献辞ページにする`
+- **zh-Hans** 简体中文: `设为献词页`
+
+## 43. The import repair, opt-in: the offer, what it changed, what it noticed (48 keys, 2026-12-08)
+
+UNSIGNED drafts. The import card offers to repair a manuscript with no styles at all (V, 2026-12-09: opt-in); asked,
+the repair changes its structure only (V's ruling: numbers, heading case, dashes and quotes as typed; mojibake and
+invisible characters still fixed), and the full account gains a part, "What the repair changed", one counted line for
+each change and each thing noticed. English is Claude's, for V to confirm. The 14 other languages were drafted by the
+localization agent, except `ir.tally.b.invisible` and `ir.tally.y.repairJoined` (Claude's drafts).
+
+Doubts the drafts raise:
+
+- **Word joiner** (`ir.rp.a.wordJoiner`): Italian keeps the English term "Word joiner"; no settled Italian term was found.
+- **Byte-order mark** (`ir.rp.a.byteOrderMark`): Japanese adds "(BOM)" after the term, as Japanese software usually does.
+- **Title case** (`ir.rp.a.headingCase`, `ir.rp.a.chapterTitleCaseFromContents`): most languages have no name for it and
+  paraphrase ("capitals as in a title").
+- **Editor** (`ir.rp.f.editorNote*`): the person who edits the book, not the editing program; check each language says the person.
+- **Copyright** (`ir.rp.a.copyrightLineSplit`): Portuguese uses "direitos de autor" (European); Brazilian would say "direitos autorais".
+- With V's structure-only ruling, the import never sends the heading-case, number, dash or quote changes; their keys stay
+  for the module's own codes and fall back to "other" if a new code appears.
+
+### `ir.card.repairHead`
+
+- **en** (source, Claude's): Read by its layout, this file has {n} chapter
+- **es** Español: `Por su disposición, este archivo tiene {n} capítulo`
+- **fr** Français: `D'après sa mise en page, ce fichier compte {n} chapitre`
+- **de** Deutsch: `Nach seinem Layout hat diese Datei {n} Kapitel`
+- **it** Italiano: `Secondo l'impaginazione, questo file ha {n} capitolo`
+- **pt** Português: `Pela sua disposição, este ficheiro tem {n} capítulo`
+- **nl** Nederlands: `Naar de opmaak heeft dit bestand {n} hoofdstuk`
+- **pl** Polski: `Rozdziały w pliku według jego układu: {n}`
+- **ru** Русский: `Глав в файле по его вёрстке: {n}`
+- **tr** Türkçe: `Düzenine göre bu dosyada {n} bölüm var`
+- **ar** العربية: `الفصول في الملف بحسب تخطيطه: {n}`
+- **hi** हिन्दी: `लेआउट के हिसाब से इस फ़ाइल में {n} अध्याय है`
+- **mr** मराठी: `मांडणीनुसार या फाइलमध्ये {n} प्रकरण आहे`
+- **ja** 日本語: `レイアウトから読むと、このファイルの章は{n}つです`
+- **zh-Hans** 简体中文: `按版式读取，此文件有 {n} 章`
+
+### `ir.card.repairHeadPlural`
+
+- **en** (source, Claude's): Read by its layout, this file has {n} chapters
+- **es** Español: `Por su disposición, este archivo tiene {n} capítulos`
+- **fr** Français: `D'après sa mise en page, ce fichier compte {n} chapitres`
+- **de** Deutsch: `Nach seinem Layout hat diese Datei {n} Kapitel`
+- **it** Italiano: `Secondo l'impaginazione, questo file ha {n} capitoli`
+- **pt** Português: `Pela sua disposição, este ficheiro tem {n} capítulos`
+- **nl** Nederlands: `Naar de opmaak heeft dit bestand {n} hoofdstukken`
+- **pl** Polski: `Rozdziały w pliku według jego układu: {n}`
+- **ru** Русский: `Глав в файле по его вёрстке: {n}`
+- **tr** Türkçe: `Düzenine göre bu dosyada {n} bölüm var`
+- **ar** العربية: `الفصول في الملف بحسب تخطيطه: {n}`
+- **hi** हिन्दी: `लेआउट के हिसाब से इस फ़ाइल में {n} अध्याय हैं`
+- **mr** मराठी: `मांडणीनुसार या फाइलमध्ये {n} प्रकरणे आहेत`
+- **ja** 日本語: `レイアウトから読むと、このファイルの章は{n}つです`
+- **zh-Hans** 简体中文: `按版式读取，此文件有 {n} 章`
+
+### `ir.card.repairLede`
+
+- **en** (source, Claude's): The file names no headings, so this import read it as plain text. Repair rebuilds the book from the file's own layout: its chapter lines, parts and contents page; page headers and broken lines are put right. It changes how the book is laid out, not what it says. Every change is listed after, and History keeps this import.
+- **es** Español: `El archivo no nombra encabezados, así que esta importación lo leyó como texto llano. La reparación rehace el libro a partir de la disposición del propio archivo: sus líneas de capítulo, sus partes y su índice; corrige los encabezados de página y las líneas partidas. Cambia cómo está dispuesto el libro, no lo que dice. Cada cambio se detalla después, y el Historial conserva esta importación.`
+- **fr** Français: `Le fichier ne nomme aucun titre : cette importation l'a donc lu comme du texte brut. La réparation reconstruit le livre d'après la mise en page du fichier : ses lignes de chapitre, ses parties et sa table des matières ; les en-têtes de page et les lignes coupées sont remis en ordre. Elle change la disposition du livre, pas ce qu'il dit. Chaque changement est détaillé ensuite, et l'Historique conserve cette importation.`
+- **de** Deutsch: `Die Datei benennt keine Überschriften, deshalb hat dieser Import sie als reinen Text gelesen. Die Reparatur baut das Buch nach dem Layout der Datei neu auf: ihre Kapitelzeilen, Teile und ihr Inhaltsverzeichnis; Seitenkopfzeilen und umbrochene Zeilen werden berichtigt. Sie ändert, wie das Buch aufgebaut ist, nicht, was darin steht. Jede Änderung wird danach aufgeführt, und der Verlauf behält diesen Import.`
+- **it** Italiano: `Il file non nomina titoli, perciò questa importazione l'ha letto come testo semplice. La riparazione ricostruisce il libro dall'impaginazione del file: le righe dei capitoli, le parti e l'indice; le intestazioni di pagina e le righe spezzate vengono sistemate. Cambia come il libro è disposto, non ciò che dice. Ogni modifica è elencata dopo, e la Cronologia conserva questa importazione.`
+- **pt** Português: `O ficheiro não nomeia títulos, por isso esta importação leu-o como texto simples. A reparação refaz o livro a partir da disposição do próprio ficheiro: as linhas de capítulo, as partes e o índice; os cabeçalhos de página e as linhas partidas são corrigidos. Muda a forma como o livro está disposto, não o que diz. Cada alteração é listada depois, e o Histórico guarda esta importação.`
+- **nl** Nederlands: `Het bestand noemt geen koppen, dus deze import las het als gewone tekst. Herstel bouwt het boek opnieuw op uit de opmaak van het bestand zelf: de hoofdstukregels, delen en inhoudsopgave; paginakoppen en afgebroken regels worden rechtgezet. Het verandert hoe het boek is opgebouwd, niet wat erin staat. Elke wijziging wordt daarna opgesomd, en Geschiedenis bewaart deze import.`
+- **pl** Polski: `Plik nie nazywa żadnych nagłówków, więc ten import odczytał go jako zwykły tekst. Naprawa odbudowuje książkę według układu samego pliku: wierszy z rozdziałami, części i spisu treści; nagłówki stron i połamane wiersze zostają poprawione. Zmienia układ książki, nie to, co w niej napisano. Każda zmiana jest potem wymieniona, a Historia zachowuje ten import.`
+- **ru** Русский: `Файл не называет заголовков, поэтому этот импорт прочитал его как простой текст. Исправление собирает книгу заново по вёрстке самого файла: строкам глав, частям и оглавлению; колонтитулы и разорванные строки приводятся в порядок. Оно меняет устройство книги, а не то, что в ней сказано. Каждое изменение будет перечислено, а История сохраняет этот импорт.`
+- **tr** Türkçe: `Dosya hiçbir başlık adlandırmıyor, bu yüzden bu içe aktarım onu düz metin olarak okudu. Onarım kitabı dosyanın kendi düzenine göre yeniden kurar: bölüm satırları, kısımlar ve içindekiler; sayfa üst bilgileri ve bölünmüş satırlar düzeltilir. Kitabın nasıl dizildiğini değiştirir, ne söylediğini değil. Her değişiklik sonra listelenir ve Geçmiş bu içe aktarımı saklar.`
+- **ar** العربية: `لا يسمّي الملف أي عناوين، لذلك قرأه هذا الاستيراد نصًا عاديًا. يعيد الإصلاح بناء الكتاب من تخطيط الملف نفسه: أسطر الفصول والأجزاء وجدول المحتويات؛ وتُصحَّح ترويسات الصفحات والأسطر المكسورة. إنه يغيّر ترتيب الكتاب لا ما يقوله. يُذكر كل تغيير بعد ذلك، ويحتفظ السجلّ بهذا الاستيراد.`
+- **hi** हिन्दी: `फ़ाइल किसी शीर्षक का नाम नहीं देती, इसलिए इस आयात ने उसे सादे पाठ की तरह पढ़ा। मरम्मत किताब को फ़ाइल के अपने लेआउट से दोबारा बनाती है: उसकी अध्याय-पंक्तियाँ, भाग और विषय-सूची; पेज हेडर और टूटी पंक्तियाँ ठीक की जाती हैं। यह किताब की बनावट बदलती है, उसमें लिखी बात नहीं। हर बदलाव बाद में सूची में दिखेगा, और इतिहास इस आयात को रखता है।`
+- **mr** मराठी: `फाइल कोणत्याही शीर्षकाचे नाव देत नाही, म्हणून या आयातीने ती साध्या मजकुरासारखी वाचली. दुरुस्ती पुस्तक फाइलच्या स्वतःच्या मांडणीवरून पुन्हा उभे करते: प्रकरणांच्या ओळी, भाग आणि अनुक्रमणिका; पानांचे शीर्षलेख आणि तुटलेल्या ओळी नीट केल्या जातात. ती पुस्तकाची मांडणी बदलते, त्यात लिहिलेले नाही. प्रत्येक बदल नंतर यादीत दिसेल, आणि इतिहास ही आयात जपून ठेवतो.`
+- **ja** 日本語: `このファイルは見出しを指定していないため、今回の取り込みはプレーンテキストとして読みました。修復は、ファイル自体のレイアウトから本を組み直します。章の行、部、目次を読み取り、ページのヘッダーや途中で切れた行を整えます。変わるのは本の組み方で、書かれた内容ではありません。変更点はすべて後で一覧になり、今回の取り込みは履歴に残ります。`
+- **zh-Hans** 简体中文: `该文件没有标明任何标题，所以这次导入把它当作纯文本读取。修复会按文件自身的版式重建这本书：章节行、部分和目录；页眉和断开的行会被理顺。它改变的是书的编排，而不是书里写的内容。每项改动都会在之后列出，历史记录会保留这次导入。`
+
+### `ir.card.repairGo`
+
+- **en** (source, Claude's): Repair the structure
+- **es** Español: `Reparar la estructura`
+- **fr** Français: `Réparer la structure`
+- **de** Deutsch: `Gliederung reparieren`
+- **it** Italiano: `Ripara la struttura`
+- **pt** Português: `Reparar a estrutura`
+- **nl** Nederlands: `Opbouw herstellen`
+- **pl** Polski: `Napraw strukturę`
+- **ru** Русский: `Исправить структуру`
+- **tr** Türkçe: `Yapıyı onar`
+- **ar** العربية: `إصلاح البنية`
+- **hi** हिन्दी: `संरचना ठीक करें`
+- **mr** मराठी: `रचना दुरुस्त करा`
+- **ja** 日本語: `構成を修復する`
+- **zh-Hans** 简体中文: `修复结构`
+
+### `ir.acc.h.repair`
+
+- **en** (source, Claude's): What the repair changed
+- **es** Español: `Lo que cambió la reparación`
+- **fr** Français: `Ce que la réparation a changé`
+- **de** Deutsch: `Was die Reparatur geändert hat`
+- **it** Italiano: `Cosa ha cambiato la riparazione`
+- **pt** Português: `O que a reparação alterou`
+- **nl** Nederlands: `Wat het herstel heeft gewijzigd`
+- **pl** Polski: `Co naprawa zmieniła`
+- **ru** Русский: `Что изменило исправление`
+- **tr** Türkçe: `Onarımın neyi değiştirdiği`
+- **ar** العربية: `ما غيّره الإصلاح`
+- **hi** हिन्दी: `मरम्मत ने क्या बदला`
+- **mr** मराठी: `दुरुस्तीने काय बदलले`
+- **ja** 日本語: `修復が変更したもの`
+- **zh-Hans** 简体中文: `修复更改了什么`
+
+### `ir.tally.b.invisible`
+
+- **en** (source, Claude's): Invisible characters inside words (zero-width spaces, soft hyphens), taken out by the repair
+- **es** Español: `Caracteres invisibles dentro de las palabras (espacios de ancho cero, guiones suaves), quitados por la reparación`
+- **fr** Français: `Caractères invisibles dans les mots (espaces sans chasse, traits d’union conditionnels), retirés par la réparation`
+- **de** Deutsch: `Unsichtbare Zeichen in Wörtern (Leerzeichen ohne Breite, weiche Trennstriche), von der Reparatur entfernt`
+- **it** Italiano: `Caratteri invisibili nelle parole (spazi a larghezza zero, trattini morbidi), tolti dalla riparazione`
+- **pt** Português: `Caracteres invisíveis dentro das palavras (espaços de largura zero, hífenes condicionais), retirados pela reparação`
+- **nl** Nederlands: `Onzichtbare tekens in woorden (spaties zonder breedte, zachte afbreekstreepjes), verwijderd door het herstel`
+- **pl** Polski: `Niewidoczne znaki wewnątrz słów (spacje o zerowej szerokości, miękkie dywizy), usunięte przez naprawę`
+- **ru** Русский: `Невидимые символы внутри слов (пробелы нулевой ширины, мягкие переносы), удалённые при исправлении`
+- **tr** Türkçe: `Sözcüklerin içindeki görünmez karakterler (sıfır genişlikli boşluklar, yumuşak tireler), onarımla kaldırıldı`
+- **ar** العربية: `محارف غير مرئية داخل الكلمات (مسافات صفرية العرض، وواصلات اختيارية) أزالها الإصلاح`
+- **hi** हिन्दी: `शब्दों के भीतर अदृश्य अक्षर (शून्य-चौड़ाई वाले स्पेस, सॉफ़्ट हाइफ़न), जिन्हें मरम्मत ने हटाया`
+- **mr** मराठी: `शब्दांमधील अदृश्य अक्षरे (शून्य-रुंदीचे स्पेस, सॉफ्ट हायफन), दुरुस्तीने काढलेली`
+- **ja** 日本語: `語の中の見えない文字(幅のない空白、ソフトハイフン)。修復で取り除いたもの`
+- **zh-Hans** 简体中文: `词内的不可见字符(零宽空格、软连字符),由修复删除`
+
+### `ir.tally.y.repairJoined`
+
+- **en** (source, Claude's): {n}: lines the file broke at the page’s width, joined by the repair into their paragraphs
+- **es** Español: `{n}: líneas que el archivo cortaba al ancho de la página, unidas por la reparación en sus párrafos`
+- **fr** Français: `{n} : lignes que le fichier coupait à la largeur de la page, réunies par la réparation dans leurs paragraphes`
+- **de** Deutsch: `{n}: Zeilen, die die Datei an der Seitenbreite umbrach, von der Reparatur zu ihren Absätzen verbunden`
+- **it** Italiano: `{n}: righe che il file spezzava alla larghezza della pagina, riunite dalla riparazione nei loro paragrafi`
+- **pt** Português: `{n}: linhas que o ficheiro partia na largura da página, unidas pela reparação nos seus parágrafos`
+- **nl** Nederlands: `{n}: regels die het bestand op paginabreedte afbrak, door het herstel samengevoegd tot hun alinea’s`
+- **pl** Polski: `{n}: wiersze, które plik łamał na szerokości strony, połączone przez naprawę w akapity`
+- **ru** Русский: `{n}: строки, которые файл разрывал по ширине страницы, соединённые исправлением в абзацы`
+- **tr** Türkçe: `{n}: dosyanın sayfa genişliğinde böldüğü satırlar, onarımla paragraflarında birleştirildi`
+- **ar** العربية: `{n}: أسطر قطعها الملف عند عرض الصفحة، وصلها الإصلاح في فقراتها`
+- **hi** हिन्दी: `{n}: पेज की चौड़ाई पर फ़ाइल द्वारा तोड़ी गई पंक्तियाँ, जिन्हें मरम्मत ने उनके अनुच्छेदों में जोड़ा`
+- **mr** मराठी: `{n}: पानाच्या रुंदीवर फाइलने तोडलेल्या ओळी, दुरुस्तीने त्यांच्या परिच्छेदांत जोडलेल्या`
+- **ja** 日本語: `{n}:ページの幅でファイルが折り返していた行。修復で段落に戻したもの`
+- **zh-Hans** 简体中文: `{n}:文件按页宽断开的行,由修复接回其段落`
+
+### `ir.k.repairOffer`
+
+- **en** (source, Claude's): The file names no headings, and its layout reads as another structure: the card offers to repair it
+- **es** Español: `El archivo no nombra encabezados y su disposición indica otra estructura: la tarjeta ofrece repararla`
+- **fr** Français: `Le fichier ne nomme aucun titre et sa mise en page indique une autre structure : la carte propose de la réparer`
+- **de** Deutsch: `Die Datei benennt keine Überschriften, und ihr Layout ergibt eine andere Gliederung: Die Karte bietet an, sie zu reparieren`
+- **it** Italiano: `Il file non nomina titoli e la sua impaginazione indica un'altra struttura: la scheda offre di ripararla`
+- **pt** Português: `O ficheiro não nomeia títulos e a sua disposição indica outra estrutura: o cartão oferece-se para a reparar`
+- **nl** Nederlands: `Het bestand noemt geen koppen en de opmaak wijst op een andere opbouw: de kaart biedt aan die te herstellen`
+- **pl** Polski: `Plik nie nazywa żadnych nagłówków, a jego układ wskazuje inną strukturę: karta proponuje ją naprawić`
+- **ru** Русский: `Файл не называет заголовков, а его вёрстка говорит о другой структуре: карточка предлагает её исправить`
+- **tr** Türkçe: `Dosya hiçbir başlık adlandırmıyor ve düzeni başka bir yapı gösteriyor: kart onu onarmayı öneriyor`
+- **ar** العربية: `لا يسمّي الملف أي عناوين، وتخطيطه يدل على بنية أخرى: تعرض البطاقة إصلاحها`
+- **hi** हिन्दी: `फ़ाइल किसी शीर्षक का नाम नहीं देती, और उसका लेआउट दूसरी संरचना बताता है: कार्ड उसे ठीक करने की पेशकश करता है`
+- **mr** मराठी: `फाइल कोणत्याही शीर्षकाचे नाव देत नाही, आणि तिचा मांडणी-आराखडा वेगळी रचना दाखवतो: कार्ड ती दुरुस्त करण्याचा पर्याय देते`
+- **ja** 日本語: `このファイルは見出しを指定しておらず、レイアウトからは別の構成が読み取れます。カードで構成の修復を選べます`
+- **zh-Hans** 简体中文: `该文件没有标明任何标题，按其版式可读出另一种结构：卡片提供修复`
+
+### `ir.why.repair`
+
+- **en** (source, Claude's): the repair is a new import of the same file; History keeps this one
+- **es** Español: `la reparación es una nueva importación del mismo archivo; el Historial conserva esta`
+- **fr** Français: `la réparation est une nouvelle importation du même fichier ; l'Historique conserve celle-ci`
+- **de** Deutsch: `die Reparatur ist ein neuer Import derselben Datei; der Verlauf behält diesen`
+- **it** Italiano: `la riparazione è una nuova importazione dello stesso file; la Cronologia conserva questa`
+- **pt** Português: `a reparação é uma nova importação do mesmo ficheiro; o Histórico guarda esta`
+- **nl** Nederlands: `het herstel is een nieuwe import van hetzelfde bestand; Geschiedenis bewaart deze`
+- **pl** Polski: `naprawa to nowy import tego samego pliku; Historia zachowuje ten`
+- **ru** Русский: `исправление — это новый импорт того же файла; История сохраняет этот`
+- **tr** Türkçe: `onarım aynı dosyanın yeni bir içe aktarımıdır; Geçmiş bunu saklar`
+- **ar** العربية: `الإصلاح استيراد جديد للملف نفسه؛ ويحتفظ السجلّ بهذا الاستيراد`
+- **hi** हिन्दी: `मरम्मत उसी फ़ाइल का नया आयात है; इतिहास इसे रखता है`
+- **mr** मराठी: `दुरुस्ती म्हणजे त्याच फाइलची नवी आयात; इतिहास ही आयात जपून ठेवतो`
+- **ja** 日本語: `修復は同じファイルの新しい取り込みです。今回の取り込みは履歴に残ります`
+- **zh-Hans** 简体中文: `修复是对同一文件的一次新导入；历史记录会保留这一次`
+
+### `ir.k.repairFix`
+
+- **en** (source, Claude's): A change the repair made
+- **es** Español: `Un cambio que hizo la reparación`
+- **fr** Français: `Un changement fait par la réparation`
+- **de** Deutsch: `Eine Änderung der Reparatur`
+- **it** Italiano: `Una modifica fatta dalla riparazione`
+- **pt** Português: `Uma alteração feita pela reparação`
+- **nl** Nederlands: `Een wijziging die het herstel deed`
+- **pl** Polski: `Zmiana wprowadzona przez naprawę`
+- **ru** Русский: `Изменение, внесённое исправлением`
+- **tr** Türkçe: `Onarımın yaptığı bir değişiklik`
+- **ar** العربية: `تغيير أجراه الإصلاح`
+- **hi** हिन्दी: `मरम्मत का किया हुआ एक बदलाव`
+- **mr** मराठी: `दुरुस्तीने केलेला एक बदल`
+- **ja** 日本語: `修復が行った変更`
+- **zh-Hans** 简体中文: `修复所做的一项更改`
+
+### `ir.k.repairFlag`
+
+- **en** (source, Claude's): Something the repair noticed and left as written
+- **es** Español: `Algo que la reparación notó y dejó tal como estaba`
+- **fr** Français: `Quelque chose que la réparation a remarqué et laissé tel quel`
+- **de** Deutsch: `Etwas, das die Reparatur bemerkt und so belassen hat, wie es steht`
+- **it** Italiano: `Qualcosa che la riparazione ha notato e lasciato com’era scritto`
+- **pt** Português: `Algo que a reparação notou e deixou como estava escrito`
+- **nl** Nederlands: `Iets wat het herstel opmerkte en liet staan zoals het stond`
+- **pl** Polski: `Coś, co naprawa zauważyła i zostawiła tak, jak napisano`
+- **ru** Русский: `То, что исправление заметило и оставило как написано`
+- **tr** Türkçe: `Onarımın fark edip yazıldığı gibi bıraktığı bir şey`
+- **ar** العربية: `أمر لاحظه الإصلاح وتركه كما كُتب`
+- **hi** हिन्दी: `कुछ ऐसा जिसे मरम्मत ने देखा और जैसा लिखा था वैसा ही छोड़ दिया`
+- **mr** मराठी: `दुरुस्तीने पाहिलेली आणि जशी लिहिली होती तशीच सोडलेली एक गोष्ट`
+- **ja** 日本語: `修復が気づいたが、書かれたまま残したもの`
+- **zh-Hans** 简体中文: `修复注意到但按原样保留的内容`
+
+### `ir.why.repaired`
+
+- **en** (source, Claude's): it is part of the repair, which is one import: History holds the import before it
+- **es** Español: `forma parte de la reparación, que es una importación: el Historial conserva la importación anterior`
+- **fr** Français: `cela fait partie de la réparation, qui est une seule importation : l’Historique conserve l’importation précédente`
+- **de** Deutsch: `es gehört zur Reparatur, die ein einziger Import ist: Der Verlauf enthält den Import davor`
+- **it** Italiano: `fa parte della riparazione, che è un’unica importazione: la Cronologia conserva l’importazione precedente`
+- **pt** Português: `faz parte da reparação, que é uma só importação: o Histórico guarda a importação anterior`
+- **nl** Nederlands: `het hoort bij het herstel, dat één import is: Geschiedenis bewaart de import ervoor`
+- **pl** Polski: `to część naprawy, która jest jednym importem: Historia zachowuje import sprzed niej`
+- **ru** Русский: `это часть исправления, которое является одним импортом: История хранит импорт до него`
+- **tr** Türkçe: `tek bir içe aktarım olan onarımın parçasıdır: Geçmiş, ondan önceki içe aktarımı saklar`
+- **ar** العربية: `هو جزء من الإصلاح، وهو استيراد واحد: ويحتفظ السجلّ بالاستيراد الذي سبقه`
+- **hi** हिन्दी: `यह मरम्मत का हिस्सा है, जो एक ही आयात है: इतिहास में इससे पहले का आयात रखा है`
+- **mr** मराठी: `ती दुरुस्तीचा भाग आहे, जी एकच आयात आहे: इतिहासात त्याआधीची आयात आहे`
+- **ja** 日本語: `これは修復の一部で、修復は1回の取り込みです。それより前の取り込みは履歴に残ります`
+- **zh-Hans** 简体中文: `它属于修复，而修复是一次导入：历史记录保留着它之前的那次导入`
+
+### `ir.why.repairNoted`
+
+- **en** (source, Claude's): nothing was changed: it is listed for you to look at
+- **es** Español: `no se cambió nada: aparece en la lista para que lo revises`
+- **fr** Français: `rien n’a été changé : c’est listé pour que vous le regardiez`
+- **de** Deutsch: `es wurde nichts geändert: Es steht zum Ansehen in der Liste`
+- **it** Italiano: `non è stato cambiato nulla: è elencato perché tu lo guardi`
+- **pt** Português: `nada foi alterado: está na lista para ver com os seus olhos`
+- **nl** Nederlands: `er is niets gewijzigd: het staat in de lijst zodat jij het kunt nakijken`
+- **pl** Polski: `nic nie zmieniono: pozycja jest na liście, abyś ją obejrzał`
+- **ru** Русский: `ничего не изменено: это в списке, чтобы вы посмотрели`
+- **tr** Türkçe: `hiçbir şey değiştirilmedi: sizin bakmanız için listelendi`
+- **ar** العربية: `لم يتغيّر شيء: أُدرج لتنظر فيه`
+- **hi** हिन्दी: `कुछ भी बदला नहीं गया: इसे आपके देखने के लिए सूची में रखा गया है`
+- **mr** मराठी: `काहीही बदलले नाही: तुम्ही पाहण्यासाठी ते यादीत ठेवले आहे`
+- **ja** 日本語: `何も変更していません。ご確認いただくために一覧に載せています`
+- **zh-Hans** 简体中文: `没有更改任何内容：列在这里，供你查看`
+
+### `ir.rp.a.mojibake`
+
+- **en** (source, Claude's): Characters read in the wrong encoding, put right (“â€”” is “—”): {n}
+- **es** Español: `Caracteres leídos con una codificación errónea, corregidos («â€”» es «—»): {n}`
+- **fr** Français: `Caractères lus dans le mauvais encodage, rétablis (« â€” » donne « — ») : {n}`
+- **de** Deutsch: `Zeichen in falscher Kodierung gelesen, korrigiert („â€”“ ist „—“): {n}`
+- **it** Italiano: `Caratteri letti con la codifica sbagliata, corretti («â€”» diventa «—»): {n}`
+- **pt** Português: `Caracteres lidos com a codificação errada, corrigidos («â€”» é «—»): {n}`
+- **nl** Nederlands: `Tekens in de verkeerde codering gelezen, rechtgezet (‘â€”’ wordt ‘—’): {n}`
+- **pl** Polski: `Znaki odczytane w złym kodowaniu, poprawione („â€”” to „—”): {n}`
+- **ru** Русский: `Символы, прочитанные в неверной кодировке, исправлены («â€”» — это «—»): {n}`
+- **tr** Türkçe: `Yanlış kodlamayla okunan karakterler, düzeltildi (“â€”” aslında “—”): {n}`
+- **ar** العربية: `محارف قُرئت بترميز خاطئ وصُحّحت («â€”» هي «—»): {n}`
+- **hi** हिन्दी: `गलत एन्कोडिंग में पढ़े गए अक्षर, सुधारे गए (“â€”” असल में “—” है): {n}`
+- **mr** मराठी: `चुकीच्या एन्कोडिंगमध्ये वाचलेली अक्षरे, दुरुस्त केली (“â€”” म्हणजे “—”): {n}`
+- **ja** 日本語: `誤った文字コードで読まれた文字を修正（「â€”」は「—」）：{n}`
+- **zh-Hans** 简体中文: `以错误编码读出的字符，已纠正（“â€””应为“—”）：{n}`
+
+### `ir.rp.a.softHyphen`
+
+- **en** (source, Claude's): Soft hyphens inside words, taken out: {n}
+- **es** Español: `Guiones suaves dentro de las palabras, quitados: {n}`
+- **fr** Français: `Traits d’union conditionnels dans les mots, retirés : {n}`
+- **de** Deutsch: `Weiche Trennstriche in Wörtern, entfernt: {n}`
+- **it** Italiano: `Trattini morbidi dentro le parole, tolti: {n}`
+- **pt** Português: `Hífenes condicionais dentro das palavras, retirados: {n}`
+- **nl** Nederlands: `Zachte afbreekstreepjes in woorden, verwijderd: {n}`
+- **pl** Polski: `Miękkie dywizy wewnątrz słów, usunięte: {n}`
+- **ru** Русский: `Мягкие переносы внутри слов, удалены: {n}`
+- **tr** Türkçe: `Sözcüklerin içindeki yumuşak tireler, kaldırıldı: {n}`
+- **ar** العربية: `واصلات اختيارية داخل الكلمات، أُزيلت: {n}`
+- **hi** हिन्दी: `शब्दों के भीतर सॉफ़्ट हाइफ़न, हटाए गए: {n}`
+- **mr** मराठी: `शब्दांमधील सॉफ्ट हायफन, काढले: {n}`
+- **ja** 日本語: `語の中のソフトハイフンを削除：{n}`
+- **zh-Hans** 简体中文: `词内的软连字符，已删除：{n}`
+
+### `ir.rp.a.zeroWidthSpace`
+
+- **en** (source, Claude's): Zero-width spaces inside words, taken out: {n}
+- **es** Español: `Espacios de ancho cero dentro de las palabras, quitados: {n}`
+- **fr** Français: `Espaces sans chasse dans les mots, retirés : {n}`
+- **de** Deutsch: `Leerzeichen ohne Breite in Wörtern, entfernt: {n}`
+- **it** Italiano: `Spazi a larghezza zero dentro le parole, tolti: {n}`
+- **pt** Português: `Espaços de largura zero dentro das palavras, retirados: {n}`
+- **nl** Nederlands: `Spaties zonder breedte in woorden, verwijderd: {n}`
+- **pl** Polski: `Spacje o zerowej szerokości wewnątrz słów, usunięte: {n}`
+- **ru** Русский: `Пробелы нулевой ширины внутри слов, удалены: {n}`
+- **tr** Türkçe: `Sözcüklerin içindeki sıfır genişlikli boşluklar, kaldırıldı: {n}`
+- **ar** العربية: `مسافات صفرية العرض داخل الكلمات، أُزيلت: {n}`
+- **hi** हिन्दी: `शब्दों के भीतर शून्य-चौड़ाई वाले स्पेस, हटाए गए: {n}`
+- **mr** मराठी: `शब्दांमधील शून्य-रुंदीचे स्पेस, काढले: {n}`
+- **ja** 日本語: `語の中の幅のない空白を削除：{n}`
+- **zh-Hans** 简体中文: `词内的零宽空格，已删除：{n}`
+
+### `ir.rp.a.wordJoiner`
+
+- **en** (source, Claude's): Word joiners inside words, taken out: {n}
+- **es** Español: `Unidores de palabra dentro de las palabras, quitados: {n}`
+- **fr** Français: `Joints de mots dans les mots, retirés : {n}`
+- **de** Deutsch: `Wortverbinder in Wörtern, entfernt: {n}`
+- **it** Italiano: `Word joiner dentro le parole, tolti: {n}`
+- **pt** Português: `Juntadores de palavras dentro das palavras, retirados: {n}`
+- **nl** Nederlands: `Woordverbinders in woorden, verwijderd: {n}`
+- **pl** Polski: `Łączniki słów wewnątrz słów, usunięte: {n}`
+- **ru** Русский: `Соединители слов внутри слов, удалены: {n}`
+- **tr** Türkçe: `Sözcüklerin içindeki sözcük birleştiriciler, kaldırıldı: {n}`
+- **ar** العربية: `رابطات الكلمات داخل الكلمات، أُزيلت: {n}`
+- **hi** हिन्दी: `शब्दों के भीतर वर्ड जॉइनर, हटाए गए: {n}`
+- **mr** मराठी: `शब्दांमधील वर्ड जॉइनर, काढले: {n}`
+- **ja** 日本語: `語の中のワードジョイナーを削除：{n}`
+- **zh-Hans** 简体中文: `词内的单词连接符，已删除：{n}`
+
+### `ir.rp.a.byteOrderMark`
+
+- **en** (source, Claude's): Byte-order marks, taken out: {n}
+- **es** Español: `Marcas de orden de bytes, quitadas: {n}`
+- **fr** Français: `Marques d’ordre des octets, retirées : {n}`
+- **de** Deutsch: `Byte-Reihenfolge-Marken, entfernt: {n}`
+- **it** Italiano: `Indicatori di ordine dei byte, tolti: {n}`
+- **pt** Português: `Marcas de ordem de bytes, retiradas: {n}`
+- **nl** Nederlands: `Byteordemarkeringen, verwijderd: {n}`
+- **pl** Polski: `Znaczniki kolejności bajtów, usunięte: {n}`
+- **ru** Русский: `Метки порядка байтов, удалены: {n}`
+- **tr** Türkçe: `Bayt sırası işaretleri, kaldırıldı: {n}`
+- **ar** العربية: `علامات ترتيب البايتات، أُزيلت: {n}`
+- **hi** हिन्दी: `बाइट-ऑर्डर मार्क, हटाए गए: {n}`
+- **mr** मराठी: `बाइट-ऑर्डर मार्क, काढले: {n}`
+- **ja** 日本語: `バイト順マーク（BOM）を削除：{n}`
+- **zh-Hans** 简体中文: `字节顺序标记，已删除：{n}`
+
+### `ir.rp.a.runningHeader`
+
+- **en** (source, Claude's): Page headers in the text (the book’s title beside a page number), taken out: {n}
+- **es** Español: `Encabezados de página dentro del texto (el título del libro junto a un número de página), quitados: {n}`
+- **fr** Français: `En-têtes de page dans le texte (le titre du livre à côté d’un numéro de page), retirés : {n}`
+- **de** Deutsch: `Seitenköpfe im Text (der Buchtitel neben einer Seitenzahl), entfernt: {n}`
+- **it** Italiano: `Intestazioni di pagina nel testo (il titolo del libro accanto a un numero di pagina), tolte: {n}`
+- **pt** Português: `Cabeçalhos de página no texto (o título do livro junto a um número de página), retirados: {n}`
+- **nl** Nederlands: `Paginakoppen in de tekst (de titel van het boek naast een paginanummer), verwijderd: {n}`
+- **pl** Polski: `Nagłówki stron w tekście (tytuł książki obok numeru strony), usunięte: {n}`
+- **ru** Русский: `Колонтитулы страниц в тексте (название книги рядом с номером страницы), удалены: {n}`
+- **tr** Türkçe: `Metnin içindeki sayfa üst bilgileri (kitabın adı ve yanında sayfa numarası), kaldırıldı: {n}`
+- **ar** العربية: `ترويسات الصفحات داخل النص (عنوان الكتاب بجانب رقم الصفحة)، أُزيلت: {n}`
+- **hi** हिन्दी: `पाठ के बीच पेज हेडर (पेज नंबर के पास किताब का शीर्षक), हटाए गए: {n}`
+- **mr** मराठी: `मजकुरातील पानांचे हेडर (पानाच्या क्रमांकाशेजारी पुस्तकाचे शीर्षक), काढले: {n}`
+- **ja** 日本語: `本文中のページヘッダー（書名とページ番号が並んだもの）を削除：{n}`
+- **zh-Hans** 简体中文: `正文中的页眉（书名与页码并排），已删除：{n}`
+
+### `ir.rp.a.hardWrappedBlock`
+
+- **en** (source, Claude's): Paragraphs the file broke into short lines, joined again: {n}
+- **es** Español: `Párrafos que el archivo partió en líneas cortas, unidos de nuevo: {n}`
+- **fr** Français: `Paragraphes que le fichier avait coupés en lignes courtes, rejoints : {n}`
+- **de** Deutsch: `Absätze, die die Datei in kurze Zeilen zerbrochen hatte, wieder verbunden: {n}`
+- **it** Italiano: `Paragrafi che il file aveva spezzato in righe corte, uniti di nuovo: {n}`
+- **pt** Português: `Parágrafos que o ficheiro partiu em linhas curtas, juntados de novo: {n}`
+- **nl** Nederlands: `Alinea’s die het bestand in korte regels had gebroken, weer samengevoegd: {n}`
+- **pl** Polski: `Akapity, które plik rozbił na krótkie wiersze, połączone ponownie: {n}`
+- **ru** Русский: `Абзацы, разбитые файлом на короткие строки, склеены снова: {n}`
+- **tr** Türkçe: `Dosyanın kısa satırlara böldüğü paragraflar, yeniden birleştirildi: {n}`
+- **ar** العربية: `فقرات قسّمها الملف إلى أسطر قصيرة، وصُلت من جديد: {n}`
+- **hi** हिन्दी: `फ़ाइल ने जिन अनुच्छेदों को छोटी पंक्तियों में तोड़ दिया था, फिर से जोड़े गए: {n}`
+- **mr** मराठी: `फाइलने लहान ओळींत तोडलेले परिच्छेद, पुन्हा जोडले: {n}`
+- **ja** 日本語: `ファイルが短い行に分けていた段落を、再びつないだもの：{n}`
+- **zh-Hans** 简体中文: `文件拆成短行的段落，已重新合并：{n}`
+
+### `ir.rp.a.leadingIndent`
+
+- **en** (source, Claude's): Spaces typed at a paragraph’s start, taken out (the book sets its own indent): {n}
+- **es** Español: `Espacios escritos al principio de un párrafo, quitados (el libro pone su propia sangría): {n}`
+- **fr** Français: `Espaces tapées au début d’un paragraphe, retirées (le livre pose son propre retrait) : {n}`
+- **de** Deutsch: `Am Absatzanfang getippte Leerzeichen, entfernt (das Buch setzt seinen eigenen Einzug): {n}`
+- **it** Italiano: `Spazi scritti all’inizio di un paragrafo, tolti (il libro imposta il proprio rientro): {n}`
+- **pt** Português: `Espaços escritos no início de um parágrafo, retirados (o livro define o seu próprio avanço): {n}`
+- **nl** Nederlands: `Spaties getypt aan het begin van een alinea, verwijderd (het boek zet zijn eigen inspringing): {n}`
+- **pl** Polski: `Spacje wpisane na początku akapitu, usunięte (książka ustawia własne wcięcie): {n}`
+- **ru** Русский: `Пробелы, набранные в начале абзаца, удалены (книга задаёт свой отступ): {n}`
+- **tr** Türkçe: `Paragraf başında yazılmış boşluklar, kaldırıldı (kitap kendi girintisini koyar): {n}`
+- **ar** العربية: `مسافات كُتبت في بداية الفقرة، أُزيلت (يضع الكتاب إزاحته الخاصة): {n}`
+- **hi** हिन्दी: `अनुच्छेद की शुरुआत में टाइप किए गए स्पेस, हटाए गए (किताब अपना इंडेंट खुद लगाती है): {n}`
+- **mr** मराठी: `परिच्छेदाच्या सुरुवातीला टाइप केलेले स्पेस, काढले (पुस्तक स्वतःची मोकळीक ठेवते): {n}`
+- **ja** 日本語: `段落の先頭に入力された空白を削除（字下げは本が自分で付けます）：{n}`
+- **zh-Hans** 简体中文: `段首键入的空格，已删除（书会自行设置缩进）：{n}`
+
+### `ir.rp.a.trailingWhitespace`
+
+- **en** (source, Claude's): Spaces at a line’s end, taken out: {n}
+- **es** Español: `Espacios al final de una línea, quitados: {n}`
+- **fr** Français: `Espaces en fin de ligne, retirées : {n}`
+- **de** Deutsch: `Leerzeichen am Zeilenende, entfernt: {n}`
+- **it** Italiano: `Spazi a fine riga, tolti: {n}`
+- **pt** Português: `Espaços no fim de uma linha, retirados: {n}`
+- **nl** Nederlands: `Spaties aan het einde van een regel, verwijderd: {n}`
+- **pl** Polski: `Spacje na końcu wiersza, usunięte: {n}`
+- **ru** Русский: `Пробелы в конце строки, удалены: {n}`
+- **tr** Türkçe: `Satır sonundaki boşluklar, kaldırıldı: {n}`
+- **ar** العربية: `مسافات في نهاية السطر، أُزيلت: {n}`
+- **hi** हिन्दी: `पंक्ति के अंत के स्पेस, हटाए गए: {n}`
+- **mr** मराठी: `ओळीच्या शेवटचे स्पेस, काढले: {n}`
+- **ja** 日本語: `行末の空白を削除：{n}`
+- **zh-Hans** 简体中文: `行尾的空格，已删除：{n}`
+
+### `ir.rp.a.multipleSpaces`
+
+- **en** (source, Claude's): Runs of spaces between words, made one space: {n}
+- **es** Español: `Series de espacios entre palabras, reducidas a un solo espacio: {n}`
+- **fr** Français: `Suites d’espaces entre les mots, ramenées à une seule espace : {n}`
+- **de** Deutsch: `Folgen von Leerzeichen zwischen Wörtern, auf ein Leerzeichen gekürzt: {n}`
+- **it** Italiano: `Serie di spazi tra le parole, ridotte a uno spazio solo: {n}`
+- **pt** Português: `Sequências de espaços entre palavras, reduzidas a um só espaço: {n}`
+- **nl** Nederlands: `Reeksen spaties tussen woorden, teruggebracht tot één spatie: {n}`
+- **pl** Polski: `Ciągi spacji między słowami, sprowadzone do jednej spacji: {n}`
+- **ru** Русский: `Серии пробелов между словами, сведены к одному пробелу: {n}`
+- **tr** Türkçe: `Sözcükler arasındaki art arda boşluklar, tek boşluğa indirildi: {n}`
+- **ar** العربية: `سلاسل مسافات بين الكلمات، صارت مسافة واحدة: {n}`
+- **hi** हिन्दी: `शब्दों के बीच लगातार स्पेस, एक स्पेस किए गए: {n}`
+- **mr** मराठी: `शब्दांमधील सलग स्पेस, एकच स्पेस केले: {n}`
+- **ja** 日本語: `語と語の間に続く空白を、空白1つに整えたもの：{n}`
+- **zh-Hans** 简体中文: `词间连续的空格，已合并为一个空格：{n}`
+
+### `ir.rp.a.blankParagraph`
+
+- **en** (source, Claude's): Empty paragraphs, taken out: {n}
+- **es** Español: `Párrafos vacíos, quitados: {n}`
+- **fr** Français: `Paragraphes vides, retirés : {n}`
+- **de** Deutsch: `Leere Absätze, entfernt: {n}`
+- **it** Italiano: `Paragrafi vuoti, tolti: {n}`
+- **pt** Português: `Parágrafos vazios, retirados: {n}`
+- **nl** Nederlands: `Lege alinea’s, verwijderd: {n}`
+- **pl** Polski: `Puste akapity, usunięte: {n}`
+- **ru** Русский: `Пустые абзацы, удалены: {n}`
+- **tr** Türkçe: `Boş paragraflar, kaldırıldı: {n}`
+- **ar** العربية: `فقرات فارغة، أُزيلت: {n}`
+- **hi** हिन्दी: `खाली अनुच्छेद, हटाए गए: {n}`
+- **mr** मराठी: `रिकामे परिच्छेद, काढले: {n}`
+- **ja** 日本語: `空の段落を削除：{n}`
+- **zh-Hans** 简体中文: `空段落，已删除：{n}`
+
+### `ir.rp.a.whitespaceOnlyParagraph`
+
+- **en** (source, Claude's): Paragraphs of spaces only, taken out: {n}
+- **es** Español: `Párrafos con solo espacios, quitados: {n}`
+- **fr** Français: `Paragraphes d’espaces seulement, retirés : {n}`
+- **de** Deutsch: `Absätze nur aus Leerzeichen, entfernt: {n}`
+- **it** Italiano: `Paragrafi di soli spazi, tolti: {n}`
+- **pt** Português: `Parágrafos só com espaços, retirados: {n}`
+- **nl** Nederlands: `Alinea’s met alleen spaties, verwijderd: {n}`
+- **pl** Polski: `Akapity złożone tylko ze spacji, usunięte: {n}`
+- **ru** Русский: `Абзацы только из пробелов, удалены: {n}`
+- **tr** Türkçe: `Yalnızca boşluktan oluşan paragraflar, kaldırıldı: {n}`
+- **ar** العربية: `فقرات من مسافات فقط، أُزيلت: {n}`
+- **hi** हिन्दी: `सिर्फ़ स्पेस वाले अनुच्छेद, हटाए गए: {n}`
+- **mr** मराठी: `फक्त स्पेस असलेले परिच्छेद, काढले: {n}`
+- **ja** 日本語: `空白だけの段落を削除：{n}`
+- **zh-Hans** 简体中文: `只有空格的段落，已删除：{n}`
+
+### `ir.rp.a.copyrightLineSplit`
+
+- **en** (source, Claude's): Copyright lines typed as one line, parted: {n}
+- **es** Español: `Líneas de copyright escritas en una sola línea, separadas: {n}`
+- **fr** Français: `Lignes de copyright tapées sur une seule ligne, séparées : {n}`
+- **de** Deutsch: `Copyright-Zeilen, die in einer Zeile getippt waren, getrennt: {n}`
+- **it** Italiano: `Righe di copyright scritte su una sola riga, separate: {n}`
+- **pt** Português: `Linhas de direitos de autor escritas numa só linha, separadas: {n}`
+- **nl** Nederlands: `Copyrightregels die als één regel waren getypt, gesplitst: {n}`
+- **pl** Polski: `Wiersze praw autorskich wpisane jako jeden wiersz, rozdzielone: {n}`
+- **ru** Русский: `Строки об авторских правах, набранные одной строкой, разделены: {n}`
+- **tr** Türkçe: `Tek satır olarak yazılmış telif hakkı satırları, ayrıldı: {n}`
+- **ar** العربية: `أسطر حقوق النشر المكتوبة في سطر واحد، فُصلت: {n}`
+- **hi** हिन्दी: `एक ही पंक्ति में टाइप की गई कॉपीराइट पंक्तियाँ, अलग की गईं: {n}`
+- **mr** मराठी: `एकाच ओळीत टाइप केलेल्या कॉपीराइट ओळी, वेगळ्या केल्या: {n}`
+- **ja** 日本語: `1行に入力されていた著作権表示の行を、分けたもの：{n}`
+- **zh-Hans** 简体中文: `写成一行的版权行，已拆开：{n}`
+
+### `ir.rp.a.sceneBreakNormalised`
+
+- **en** (source, Claude's): Scene breaks typed in another shape (“~ ~ ~”), set as the book’s own break: {n}
+- **es** Español: `Cortes de escena escritos de otra forma («~ ~ ~»), puestos como el corte propio del libro: {n}`
+- **fr** Français: `Coupures de scène tapées sous une autre forme (« ~ ~ ~ »), remplacées par la coupure propre au livre : {n}`
+- **de** Deutsch: `Szenenwechsel in anderer Form („~ ~ ~“), als eigener Szenenwechsel des Buchs gesetzt: {n}`
+- **it** Italiano: `Stacchi di scena scritti in un’altra forma («~ ~ ~»), impostati come lo stacco proprio del libro: {n}`
+- **pt** Português: `Quebras de cena escritas de outra forma («~ ~ ~»), postas como a quebra própria do livro: {n}`
+- **nl** Nederlands: `Scènewissels in een andere vorm (‘~ ~ ~’), gezet als de eigen scènewissel van het boek: {n}`
+- **pl** Polski: `Przerwy sceny wpisane w innej postaci („~ ~ ~”), ustawione jako własna przerwa książki: {n}`
+- **ru** Русский: `Разрывы сцен в другом виде («~ ~ ~»), заменены собственным разрывом книги: {n}`
+- **tr** Türkçe: `Başka biçimde yazılmış sahne arası işaretleri (“~ ~ ~”), kitabın kendi sahne arası olarak ayarlandı: {n}`
+- **ar** العربية: `فواصل مشاهد كُتبت بشكل آخر («~ ~ ~»)، ضُبطت على فاصل الكتاب نفسه: {n}`
+- **hi** हिन्दी: `दूसरे रूप में टाइप किए गए सीन-ब्रेक (“~ ~ ~”), किताब के अपने ब्रेक के रूप में लगाए गए: {n}`
+- **mr** मराठी: `वेगळ्या रूपात टाइप केलेले दृश्य-विराम (“~ ~ ~”), पुस्तकाचा स्वतःचा विराम म्हणून लावले: {n}`
+- **ja** 日本語: `別の形で入力された場面区切り（「~ ~ ~」）を、本自身の区切りに整えたもの：{n}`
+- **zh-Hans** 简体中文: `以其他形式键入的场景分隔（“~ ~ ~”），已设为书自身的分隔：{n}`
+
+### `ir.rp.a.chapterTitleFromContents`
+
+- **en** (source, Claude's): Chapter headings that are only a number, titled from the contents page: {n}
+- **es** Español: `Encabezados de capítulo que eran solo un número, titulados con el índice: {n}`
+- **fr** Français: `Titres de chapitre réduits à un numéro, intitulés d’après la table des matières : {n}`
+- **de** Deutsch: `Kapitelüberschriften, die nur eine Nummer waren, nach dem Inhaltsverzeichnis betitelt: {n}`
+- **it** Italiano: `Titoli di capitolo ridotti a un numero, intitolati dalla pagina dell’indice: {n}`
+- **pt** Português: `Títulos de capítulo que eram só um número, intitulados a partir do índice: {n}`
+- **nl** Nederlands: `Hoofdstukkoppen die alleen een nummer waren, een titel gegeven uit de inhoudsopgave: {n}`
+- **pl** Polski: `Nagłówki rozdziałów będące samym numerem, otrzymały tytuł ze spisu treści: {n}`
+- **ru** Русский: `Заголовки глав, состоявшие только из номера, получили название из оглавления: {n}`
+- **tr** Türkçe: `Yalnızca numaradan oluşan bölüm başlıkları, içindekiler sayfasından adlandırıldı: {n}`
+- **ar** العربية: `عناوين فصول لم تكن سوى رقم، سُمّيت من صفحة المحتويات: {n}`
+- **hi** हिन्दी: `जो अध्याय-शीर्षक सिर्फ़ संख्या थे, विषय-सूची से शीर्षक दिए गए: {n}`
+- **mr** मराठी: `फक्त क्रमांक असलेली प्रकरणांची शीर्षके, अनुक्रमणिकेवरून शीर्षक दिले: {n}`
+- **ja** 日本語: `番号だけだった章見出しに、目次から題を付けたもの：{n}`
+- **zh-Hans** 简体中文: `只有数字的章标题，已按目录页补上标题：{n}`
+
+### `ir.rp.a.headingCase`
+
+- **en** (source, Claude's): Headings in capitals or lower case, set in title case: {n}
+- **es** Español: `Encabezados en mayúsculas o en minúsculas, puestos en formato de título: {n}`
+- **fr** Français: `Titres en capitales ou en minuscules, mis en casse de titre : {n}`
+- **de** Deutsch: `Überschriften in Großbuchstaben oder Kleinbuchstaben, in Titelschreibung gesetzt: {n}`
+- **it** Italiano: `Titoli tutti in maiuscolo o in minuscolo, impostati con l’iniziale maiuscola: {n}`
+- **pt** Português: `Títulos em maiúsculas ou em minúsculas, postos em formato de título: {n}`
+- **nl** Nederlands: `Koppen in hoofdletters of kleine letters, in titelstijl gezet: {n}`
+- **pl** Polski: `Nagłówki pisane wielkimi lub małymi literami, ustawione jak tytuły: {n}`
+- **ru** Русский: `Заголовки заглавными или строчными буквами, приведены к виду названия: {n}`
+- **tr** Türkçe: `Büyük ya da küçük harfle yazılmış başlıklar, başlık biçimine getirildi: {n}`
+- **ar** العربية: `عناوين بأحرف كبيرة أو صغيرة، ضُبطت بنمط العناوين: {n}`
+- **hi** हिन्दी: `बड़े या छोटे अक्षरों में लिखे शीर्षक, शीर्षक-शैली में किए गए: {n}`
+- **mr** मराठी: `मोठ्या किंवा लहान अक्षरांतील शीर्षके, शीर्षक-शैलीत केली: {n}`
+- **ja** 日本語: `大文字または小文字だけの見出しを、見出しの表記に整えたもの：{n}`
+- **zh-Hans** 简体中文: `全大写或全小写的标题，已设为标题大小写：{n}`
+
+### `ir.rp.a.chapterTitleCaseFromContents`
+
+- **en** (source, Claude's): Chapter headings set in the contents page’s capitals: {n}
+- **es** Español: `Encabezados de capítulo puestos con las mayúsculas del índice: {n}`
+- **fr** Français: `Titres de chapitre mis dans les capitales de la table des matières : {n}`
+- **de** Deutsch: `Kapitelüberschriften in der Großschreibung des Inhaltsverzeichnisses gesetzt: {n}`
+- **it** Italiano: `Titoli di capitolo impostati con le maiuscole dell’indice: {n}`
+- **pt** Português: `Títulos de capítulo postos com as maiúsculas do índice: {n}`
+- **nl** Nederlands: `Hoofdstukkoppen gezet in de hoofdletters van de inhoudsopgave: {n}`
+- **pl** Polski: `Nagłówki rozdziałów ustawione wielkimi literami ze spisu treści: {n}`
+- **ru** Русский: `Заголовки глав приведены к регистру оглавления: {n}`
+- **tr** Türkçe: `İçindekiler sayfasının büyük harflerine getirilen bölüm başlıkları: {n}`
+- **ar** العربية: `عناوين فصول ضُبطت بأحرف صفحة المحتويات الكبيرة: {n}`
+- **hi** हिन्दी: `विषय-सूची के बड़े अक्षरों में किए गए अध्याय-शीर्षक: {n}`
+- **mr** मराठी: `अनुक्रमणिकेच्या मोठ्या अक्षरांत केलेली प्रकरणांची शीर्षके: {n}`
+- **ja** 日本語: `目次の大文字表記に合わせた章見出し：{n}`
+- **zh-Hans** 简体中文: `已按目录页的大小写设置的章标题：{n}`
+
+### `ir.rp.a.chapterNumberNormalised`
+
+- **en** (source, Claude's): Chapter numbers set as digits: {n}
+- **es** Español: `Números de capítulo puestos con cifras: {n}`
+- **fr** Français: `Numéros de chapitre écrits en chiffres : {n}`
+- **de** Deutsch: `Kapitelnummern als Ziffern gesetzt: {n}`
+- **it** Italiano: `Numeri di capitolo scritti in cifre: {n}`
+- **pt** Português: `Números de capítulo postos em algarismos: {n}`
+- **nl** Nederlands: `Hoofdstuknummers als cijfers gezet: {n}`
+- **pl** Polski: `Numery rozdziałów zapisane cyframi: {n}`
+- **ru** Русский: `Номера глав записаны цифрами: {n}`
+- **tr** Türkçe: `Rakamla yazılan bölüm numaraları: {n}`
+- **ar** العربية: `أرقام فصول كُتبت أرقامًا: {n}`
+- **hi** हिन्दी: `अंकों में लिखी गई अध्याय संख्याएँ: {n}`
+- **mr** मराठी: `अंकांत लिहिलेले प्रकरण क्रमांक: {n}`
+- **ja** 日本語: `数字に整えた章番号：{n}`
+- **zh-Hans** 简体中文: `已写成数字的章编号：{n}`
+
+### `ir.rp.a.partNumberNormalised`
+
+- **en** (source, Claude's): Part numbers set as words: {n}
+- **es** Español: `Números de parte puestos con palabras: {n}`
+- **fr** Français: `Numéros de partie écrits en toutes lettres : {n}`
+- **de** Deutsch: `Teilnummern als Wörter gesetzt: {n}`
+- **it** Italiano: `Numeri di parte scritti in lettere: {n}`
+- **pt** Português: `Números de parte postos por extenso: {n}`
+- **nl** Nederlands: `Deelnummers als woorden gezet: {n}`
+- **pl** Polski: `Numery części zapisane słowami: {n}`
+- **ru** Русский: `Номера частей записаны словами: {n}`
+- **tr** Türkçe: `Sözcükle yazılan kısım numaraları: {n}`
+- **ar** العربية: `أرقام أجزاء كُتبت كلمات: {n}`
+- **hi** हिन्दी: `शब्दों में लिखी गई भाग संख्याएँ: {n}`
+- **mr** मराठी: `शब्दांत लिहिलेले भाग क्रमांक: {n}`
+- **ja** 日本語: `文字に整えた部の番号：{n}`
+- **zh-Hans** 简体中文: `已写成文字的部编号：{n}`
+
+### `ir.rp.a.dash`
+
+- **en** (source, Claude's): Dashes set as the book’s dashes: {n}
+- **es** Español: `Rayas puestas como las rayas del libro: {n}`
+- **fr** Français: `Tirets remplacés par les tirets du livre : {n}`
+- **de** Deutsch: `Striche als Striche des Buchs gesetzt: {n}`
+- **it** Italiano: `Trattini impostati come i trattini del libro: {n}`
+- **pt** Português: `Travessões postos como os travessões do livro: {n}`
+- **nl** Nederlands: `Streepjes gezet als de streepjes van het boek: {n}`
+- **pl** Polski: `Myślniki ustawione jako myślniki książki: {n}`
+- **ru** Русский: `Тире заменены тире книги: {n}`
+- **tr** Türkçe: `Kitabın tireleri olarak ayarlanan tireler: {n}`
+- **ar** العربية: `شرطات ضُبطت على شرطات الكتاب: {n}`
+- **hi** हिन्दी: `किताब के अपने डैश में बदले गए डैश: {n}`
+- **mr** मराठी: `पुस्तकाच्या स्वतःच्या डॅशमध्ये बदललेले डॅश: {n}`
+- **ja** 日本語: `本のダッシュに整えたダッシュ：{n}`
+- **zh-Hans** 简体中文: `已设为书自身破折号的破折号：{n}`
+
+### `ir.rp.a.quote`
+
+- **en** (source, Claude's): Straight quotes set as curly quotes: {n}
+- **es** Español: `Comillas rectas puestas como comillas tipográficas: {n}`
+- **fr** Français: `Guillemets droits remplacés par des guillemets typographiques : {n}`
+- **de** Deutsch: `Gerade Anführungszeichen als typografische Anführungszeichen gesetzt: {n}`
+- **it** Italiano: `Virgolette dritte impostate come virgolette tipografiche: {n}`
+- **pt** Português: `Aspas retas postas como aspas tipográficas: {n}`
+- **nl** Nederlands: `Rechte aanhalingstekens gezet als typografische aanhalingstekens: {n}`
+- **pl** Polski: `Proste cudzysłowy ustawione jako cudzysłowy typograficzne: {n}`
+- **ru** Русский: `Прямые кавычки заменены типографскими: {n}`
+- **tr** Türkçe: `Kıvrık tırnağa çevrilen düz tırnaklar: {n}`
+- **ar** العربية: `علامات اقتباس مستقيمة ضُبطت علامات اقتباس منحنية: {n}`
+- **hi** हिन्दी: `सीधे उद्धरण-चिह्न, घुमावदार उद्धरण-चिह्नों में बदले गए: {n}`
+- **mr** मराठी: `सरळ अवतरण चिन्हे, वळणदार अवतरण चिन्हांत बदलली: {n}`
+- **ja** 日本語: `まっすぐな引用符を、曲がった引用符に整えたもの：{n}`
+- **zh-Hans** 简体中文: `已设为弯引号的直引号：{n}`
+
+### `ir.rp.a.other`
+
+- **en** (source, Claude's): Another change the repair made ({code}): {n}
+- **es** Español: `Otro cambio que hizo la reparación ({code}): {n}`
+- **fr** Français: `Autre changement fait par la réparation ({code}) : {n}`
+- **de** Deutsch: `Eine weitere Änderung der Reparatur ({code}): {n}`
+- **it** Italiano: `Un’altra modifica fatta dalla riparazione ({code}): {n}`
+- **pt** Português: `Outra alteração feita pela reparação ({code}): {n}`
+- **nl** Nederlands: `Nog een wijziging die het herstel deed ({code}): {n}`
+- **pl** Polski: `Inna zmiana wprowadzona przez naprawę ({code}): {n}`
+- **ru** Русский: `Другое изменение, внесённое исправлением ({code}): {n}`
+- **tr** Türkçe: `Onarımın yaptığı başka bir değişiklik ({code}): {n}`
+- **ar** العربية: `تغيير آخر أجراه الإصلاح ({code}): {n}`
+- **hi** हिन्दी: `मरम्मत का किया हुआ एक और बदलाव ({code}): {n}`
+- **mr** मराठी: `दुरुस्तीने केलेला आणखी एक बदल ({code}): {n}`
+- **ja** 日本語: `修復が行った、ほかの変更（{code}）：{n}`
+- **zh-Hans** 简体中文: `修复所做的另一项更改（{code}）：{n}`
+
+### `ir.rp.f.headingLikeLineLeftAsText`
+
+- **en** (source, Claude's): Lines that look like headings, left as text: {n}
+- **es** Español: `Líneas que parecen encabezados, dejadas como texto: {n}`
+- **fr** Français: `Lignes qui ressemblent à des titres, laissées en texte : {n}`
+- **de** Deutsch: `Zeilen, die wie Überschriften aussehen, als Text belassen: {n}`
+- **it** Italiano: `Righe che sembrano titoli, lasciate come testo: {n}`
+- **pt** Português: `Linhas que parecem títulos, deixadas como texto: {n}`
+- **nl** Nederlands: `Regels die op koppen lijken, als tekst gelaten: {n}`
+- **pl** Polski: `Wiersze wyglądające jak nagłówki, zostawione jako tekst: {n}`
+- **ru** Русский: `Строки, похожие на заголовки, оставлены текстом: {n}`
+- **tr** Türkçe: `Başlığa benzeyen ama metin olarak bırakılan satırlar: {n}`
+- **ar** العربية: `أسطر تشبه العناوين، تُركت نصًا: {n}`
+- **hi** हिन्दी: `हेडिंग जैसी दिखने वाली पंक्तियाँ, पाठ के रूप में छोड़ी गईं: {n}`
+- **mr** मराठी: `शीर्षकांसारख्या दिसणाऱ्या ओळी, मजकूर म्हणून सोडल्या: {n}`
+- **ja** 日本語: `見出しに見えるが、本文のまま残した行：{n}`
+- **zh-Hans** 简体中文: `看起来像标题、但按正文保留的行：{n}`
+
+### `ir.rp.f.frontMatterUnclassified`
+
+- **en** (source, Claude's): Lines before the story the repair could not name, kept as a page: {n}
+- **es** Español: `Líneas anteriores al relato que la reparación no pudo nombrar, conservadas como una página: {n}`
+- **fr** Français: `Lignes avant le récit que la réparation n’a pas su nommer, gardées comme une page : {n}`
+- **de** Deutsch: `Zeilen vor der Geschichte, die die Reparatur nicht benennen konnte, als Seite behalten: {n}`
+- **it** Italiano: `Righe prima del racconto che la riparazione non ha saputo nominare, tenute come pagina: {n}`
+- **pt** Português: `Linhas antes da história que a reparação não soube nomear, mantidas como uma página: {n}`
+- **nl** Nederlands: `Regels vóór het verhaal die het herstel niet kon benoemen, bewaard als een pagina: {n}`
+- **pl** Polski: `Wiersze przed opowieścią, których naprawa nie umiała nazwać, zachowane jako strona: {n}`
+- **ru** Русский: `Строки перед повествованием, которые исправление не смогло назвать, сохранены как страница: {n}`
+- **tr** Türkçe: `Hikâyeden önceki, onarımın adlandıramadığı ve bir sayfa olarak tutulan satırlar: {n}`
+- **ar** العربية: `أسطر قبل القصة لم يستطع الإصلاح تسميتها، أُبقيت صفحة: {n}`
+- **hi** हिन्दी: `कहानी से पहले की वे पंक्तियाँ जिन्हें मरम्मत नाम नहीं दे सकी, एक पेज के रूप में रखी गईं: {n}`
+- **mr** मराठी: `कथेआधीच्या ज्या ओळींना दुरुस्ती नाव देऊ शकली नाही, एक पान म्हणून ठेवल्या: {n}`
+- **ja** 日本語: `物語の前にあり、修復が名前を付けられず、1ページとして残した行：{n}`
+- **zh-Hans** 简体中文: `故事之前修复无法命名、作为一页保留的行：{n}`
+
+### `ir.rp.f.chapterTitleDiffersFromContents`
+
+- **en** (source, Claude's): Chapter titles that differ from the contents page, kept as the heading has them: {n}
+- **es** Español: `Títulos de capítulo distintos de los del índice, conservados como los tiene el encabezado: {n}`
+- **fr** Français: `Titres de chapitre différents de la table des matières, gardés comme le titre les a : {n}`
+- **de** Deutsch: `Kapiteltitel, die vom Inhaltsverzeichnis abweichen, so behalten, wie die Überschrift sie hat: {n}`
+- **it** Italiano: `Titoli di capitolo diversi da quelli dell’indice, tenuti come li ha il titolo: {n}`
+- **pt** Português: `Títulos de capítulo diferentes do índice, mantidos como o título os tem: {n}`
+- **nl** Nederlands: `Hoofdstuktitels die afwijken van de inhoudsopgave, bewaard zoals de kop ze heeft: {n}`
+- **pl** Polski: `Tytuły rozdziałów różne od spisu treści, zachowane tak, jak ma je nagłówek: {n}`
+- **ru** Русский: `Названия глав, отличающиеся от оглавления, сохранены как в заголовке: {n}`
+- **tr** Türkçe: `İçindekiler sayfasından farklı olan, başlıktaki haliyle tutulan bölüm adları: {n}`
+- **ar** العربية: `عناوين فصول تختلف عن صفحة المحتويات، أُبقيت كما في العنوان: {n}`
+- **hi** हिन्दी: `विषय-सूची से अलग अध्याय-शीर्षक, हेडिंग में जैसे हैं वैसे रखे गए: {n}`
+- **mr** मराठी: `अनुक्रमणिकेपेक्षा वेगळी प्रकरणांची नावे, शीर्षकात आहेत तशीच ठेवली: {n}`
+- **ja** 日本語: `目次と異なる章の題を、見出しにあるとおり残したもの：{n}`
+- **zh-Hans** 简体中文: `与目录页不同、按标题原样保留的章标题：{n}`
+
+### `ir.rp.f.editorNoteStandingAlone`
+
+- **en** (source, Claude's): Notes to an editor standing as a paragraph (“[cut this line later]”), kept: {n}
+- **es** Español: `Notas para un editor que forman un párrafo («[cut this line later]»), conservadas: {n}`
+- **fr** Français: `Notes à un éditeur formant un paragraphe (« [cut this line later] »), gardées : {n}`
+- **de** Deutsch: `Hinweise an eine Lektorin oder einen Lektor als eigener Absatz („[cut this line later]“), behalten: {n}`
+- **it** Italiano: `Note per un redattore scritte come paragrafo («[cut this line later]»), tenute: {n}`
+- **pt** Português: `Notas para um editor num parágrafo à parte («[cut this line later]»), mantidas: {n}`
+- **nl** Nederlands: `Notities voor een redacteur als aparte alinea (‘[cut this line later]’), bewaard: {n}`
+- **pl** Polski: `Uwagi do redaktora jako osobny akapit („[cut this line later]”), zachowane: {n}`
+- **ru** Русский: `Заметки для редактора отдельным абзацем («[cut this line later]»), сохранены: {n}`
+- **tr** Türkçe: `Ayrı paragraf olarak duran, editöre notlar (“[cut this line later]”), tutuldu: {n}`
+- **ar** العربية: `ملاحظات إلى محرّر في فقرة مستقلة («[cut this line later]»)، أُبقيت: {n}`
+- **hi** हिन्दी: `संपादक के लिए नोट जो अलग अनुच्छेद के रूप में हैं (“[cut this line later]”), रखे गए: {n}`
+- **mr** मराठी: `संपादकासाठीच्या नोंदी, वेगळा परिच्छेद म्हणून (“[cut this line later]”), ठेवल्या: {n}`
+- **ja** 日本語: `1段落として独立している編集者へのメモ（「[cut this line later]」）を残したもの：{n}`
+- **zh-Hans** 简体中文: `单独成段的给编辑的备注（“[cut this line later]”），已保留：{n}`
+
+### `ir.rp.f.editorNoteInText`
+
+- **en** (source, Claude's): Notes to an editor inside a paragraph, kept: {n}
+- **es** Español: `Notas para un editor dentro de un párrafo, conservadas: {n}`
+- **fr** Français: `Notes à un éditeur dans un paragraphe, gardées : {n}`
+- **de** Deutsch: `Hinweise an eine Lektorin oder einen Lektor innerhalb eines Absatzes, behalten: {n}`
+- **it** Italiano: `Note per un redattore dentro un paragrafo, tenute: {n}`
+- **pt** Português: `Notas para um editor dentro de um parágrafo, mantidas: {n}`
+- **nl** Nederlands: `Notities voor een redacteur midden in een alinea, bewaard: {n}`
+- **pl** Polski: `Uwagi do redaktora wewnątrz akapitu, zachowane: {n}`
+- **ru** Русский: `Заметки для редактора внутри абзаца, сохранены: {n}`
+- **tr** Türkçe: `Paragrafın içindeki, editöre notlar, tutuldu: {n}`
+- **ar** العربية: `ملاحظات إلى محرّر داخل فقرة، أُبقيت: {n}`
+- **hi** हिन्दी: `अनुच्छेद के भीतर संपादक के लिए नोट, रखे गए: {n}`
+- **mr** मराठी: `परिच्छेदाच्या आत संपादकासाठीच्या नोंदी, ठेवल्या: {n}`
+- **ja** 日本語: `段落の中にある編集者へのメモを残したもの：{n}`
+- **zh-Hans** 简体中文: `段落内的给编辑的备注，已保留：{n}`
+
+### `ir.rp.f.sentenceRepeatedInARow`
+
+- **en** (source, Claude's): Sentences said twice in a row, kept: {n}
+- **es** Español: `Frases dichas dos veces seguidas, conservadas: {n}`
+- **fr** Français: `Phrases dites deux fois de suite, gardées : {n}`
+- **de** Deutsch: `Sätze, die zweimal hintereinander stehen, behalten: {n}`
+- **it** Italiano: `Frasi dette due volte di seguito, tenute: {n}`
+- **pt** Português: `Frases ditas duas vezes seguidas, mantidas: {n}`
+- **nl** Nederlands: `Zinnen die twee keer na elkaar staan, bewaard: {n}`
+- **pl** Polski: `Zdania powtórzone dwa razy z rzędu, zachowane: {n}`
+- **ru** Русский: `Предложения, повторённые подряд дважды, сохранены: {n}`
+- **tr** Türkçe: `Art arda iki kez söylenen cümleler, tutuldu: {n}`
+- **ar** العربية: `جمل قيلت مرتين متتاليتين، أُبقيت: {n}`
+- **hi** हिन्दी: `लगातार दो बार आए वाक्य, रखे गए: {n}`
+- **mr** मराठी: `सलग दोनदा आलेली वाक्ये, ठेवली: {n}`
+- **ja** 日本語: `同じ文が2度続いているものを残したもの：{n}`
+- **zh-Hans** 简体中文: `连续说了两遍的句子，已保留：{n}`
+
+### `ir.rp.f.paragraphRepeatedElsewhere`
+
+- **en** (source, Claude's): Paragraphs that appear again elsewhere in the book, kept: {n}
+- **es** Español: `Párrafos que aparecen de nuevo en otro punto del libro, conservados: {n}`
+- **fr** Français: `Paragraphes qui reviennent ailleurs dans le livre, gardés : {n}`
+- **de** Deutsch: `Absätze, die an anderer Stelle im Buch noch einmal vorkommen, behalten: {n}`
+- **it** Italiano: `Paragrafi che ricompaiono altrove nel libro, tenuti: {n}`
+- **pt** Português: `Parágrafos que aparecem de novo noutro ponto do livro, mantidos: {n}`
+- **nl** Nederlands: `Alinea’s die elders in het boek terugkomen, bewaard: {n}`
+- **pl** Polski: `Akapity, które pojawiają się ponownie w innym miejscu książki, zachowane: {n}`
+- **ru** Русский: `Абзацы, которые повторяются в другом месте книги, сохранены: {n}`
+- **tr** Türkçe: `Kitabın başka bir yerinde yeniden geçen paragraflar, tutuldu: {n}`
+- **ar** العربية: `فقرات تظهر مرة أخرى في موضع آخر من الكتاب، أُبقيت: {n}`
+- **hi** हिन्दी: `किताब में कहीं और फिर आने वाले अनुच्छेद, रखे गए: {n}`
+- **mr** मराठी: `पुस्तकात इतरत्र पुन्हा येणारे परिच्छेद, ठेवले: {n}`
+- **ja** 日本語: `本の別の箇所にもう一度出てくる段落を残したもの：{n}`
+- **zh-Hans** 简体中文: `在书中其他位置再次出现的段落，已保留：{n}`
+
+### `ir.rp.f.letterBlock`
+
+- **en** (source, Claude's): Passages that read as a letter, kept as text: {n}
+- **es** Español: `Pasajes que parecen una carta, conservados como texto: {n}`
+- **fr** Français: `Passages qui se lisent comme une lettre, gardés en texte : {n}`
+- **de** Deutsch: `Passagen, die wie ein Brief wirken, als Text behalten: {n}`
+- **it** Italiano: `Brani che si leggono come una lettera, tenuti come testo: {n}`
+- **pt** Português: `Trechos que se leem como uma carta, mantidos como texto: {n}`
+- **nl** Nederlands: `Passages die als een brief lezen, bewaard als tekst: {n}`
+- **pl** Polski: `Fragmenty wyglądające jak list, zachowane jako tekst: {n}`
+- **ru** Русский: `Фрагменты, похожие на письмо, сохранены как текст: {n}`
+- **tr** Türkçe: `Mektup gibi okunan bölümler, metin olarak tutuldu: {n}`
+- **ar** العربية: `مقاطع تُقرأ كأنها رسالة، أُبقيت نصًا: {n}`
+- **hi** हिन्दी: `पत्र जैसे पढ़े जाने वाले अंश, पाठ के रूप में रखे गए: {n}`
+- **mr** मराठी: `पत्रासारखे वाचले जाणारे उतारे, मजकूर म्हणून ठेवले: {n}`
+- **ja** 日本語: `手紙のように読める箇所を、本文として残したもの：{n}`
+- **zh-Hans** 简体中文: `读起来像一封信的段落，已作为正文保留：{n}`
+
+### `ir.rp.f.brokenLink`
+
+- **en** (source, Claude's): Web addresses that look broken, kept as typed: {n}
+- **es** Español: `Direcciones web que parecen rotas, conservadas tal como se escribieron: {n}`
+- **fr** Français: `Adresses web qui semblent cassées, gardées telles que tapées : {n}`
+- **de** Deutsch: `Webadressen, die defekt aussehen, so behalten, wie getippt: {n}`
+- **it** Italiano: `Indirizzi web che sembrano rotti, tenuti come scritti: {n}`
+- **pt** Português: `Endereços web que parecem quebrados, mantidos como escritos: {n}`
+- **nl** Nederlands: `Webadressen die stuk lijken, bewaard zoals getypt: {n}`
+- **pl** Polski: `Adresy internetowe wyglądające na uszkodzone, zachowane tak, jak wpisano: {n}`
+- **ru** Русский: `Веб-адреса, которые выглядят повреждёнными, сохранены как набраны: {n}`
+- **tr** Türkçe: `Bozuk görünen web adresleri, yazıldığı gibi tutuldu: {n}`
+- **ar** العربية: `عناوين ويب تبدو معطوبة، أُبقيت كما كُتبت: {n}`
+- **hi** हिन्दी: `टूटे हुए दिखने वाले वेब पते, जैसे टाइप किए थे वैसे रखे गए: {n}`
+- **mr** मराठी: `तुटल्यासारखे दिसणारे वेब पत्ते, टाइप केले तसेच ठेवले: {n}`
+- **ja** 日本語: `壊れて見えるウェブアドレスを、入力どおり残したもの：{n}`
+- **zh-Hans** 简体中文: `看起来已损坏的网址，已按键入原样保留：{n}`
+
+### `ir.rp.f.quotesMixedMostlyStraight`
+
+- **en** (source, Claude's): Quotes mostly straight with some curly, kept as typed: {n}
+- **es** Español: `Comillas casi todas rectas con alguna tipográfica, conservadas tal como se escribieron: {n}`
+- **fr** Français: `Guillemets surtout droits avec quelques typographiques, gardés tels que tapés : {n}`
+- **de** Deutsch: `Anführungszeichen, meist gerade und einige typografische, so behalten, wie getippt: {n}`
+- **it** Italiano: `Virgolette per lo più dritte con qualcuna tipografica, tenute come scritte: {n}`
+- **pt** Português: `Aspas na maioria retas com algumas tipográficas, mantidas como escritas: {n}`
+- **nl** Nederlands: `Aanhalingstekens meestal recht met enkele typografische, bewaard zoals getypt: {n}`
+- **pl** Polski: `Cudzysłowy w większości proste, z kilkoma typograficznymi, zachowane tak, jak wpisano: {n}`
+- **ru** Русский: `Кавычки в основном прямые, с несколькими типографскими, сохранены как набраны: {n}`
+- **tr** Türkçe: `Çoğu düz, bazısı kıvrık tırnaklar, yazıldığı gibi tutuldu: {n}`
+- **ar** العربية: `علامات اقتباس أغلبها مستقيم وبعضها منحنٍ، أُبقيت كما كُتبت: {n}`
+- **hi** हिन्दी: `ज़्यादातर सीधे और कुछ घुमावदार उद्धरण-चिह्न, जैसे टाइप किए थे वैसे रखे गए: {n}`
+- **mr** मराठी: `बहुतेक सरळ आणि काही वळणदार अवतरण चिन्हे, टाइप केली तशीच ठेवली: {n}`
+- **ja** 日本語: `大半がまっすぐで一部が曲がった引用符を、入力どおり残したもの：{n}`
+- **zh-Hans** 简体中文: `以直引号为主、夹有少量弯引号，已按键入原样保留：{n}`
+
+### `ir.rp.f.chapterNumbersSkip`
+
+- **en** (source, Claude's): Chapter numbers that skip, kept as numbered: {n}
+- **es** Español: `Números de capítulo que se saltan alguno, conservados con su numeración: {n}`
+- **fr** Français: `Numéros de chapitre qui sautent, gardés tels que numérotés : {n}`
+- **de** Deutsch: `Kapitelnummern mit Lücken, so behalten, wie nummeriert: {n}`
+- **it** Italiano: `Numeri di capitolo che saltano, tenuti come numerati: {n}`
+- **pt** Português: `Números de capítulo que saltam, mantidos como numerados: {n}`
+- **nl** Nederlands: `Hoofdstuknummers die een nummer overslaan, bewaard zoals genummerd: {n}`
+- **pl** Polski: `Numery rozdziałów z przeskokiem, zachowane tak, jak ponumerowano: {n}`
+- **ru** Русский: `Номера глав с пропуском, сохранены как пронумерованы: {n}`
+- **tr** Türkçe: `Atlayan bölüm numaraları, numaralandığı gibi tutuldu: {n}`
+- **ar** العربية: `أرقام فصول تقفز، أُبقيت كما رُقّمت: {n}`
+- **hi** हिन्दी: `छूटने वाली अध्याय संख्याएँ, जैसे क्रमांकित थीं वैसे रखी गईं: {n}`
+- **mr** मराठी: `वगळलेले प्रकरण क्रमांक, क्रमांक दिले तसेच ठेवले: {n}`
+- **ja** 日本語: `飛んでいる章番号を、付けられた番号のまま残したもの：{n}`
+- **zh-Hans** 简体中文: `跳号的章编号，已按原编号保留：{n}`
+
+### `ir.rp.f.contentsLineWithNoChapter`
+
+- **en** (source, Claude's): Contents lines that name no chapter in the text: {n}
+- **es** Español: `Líneas del índice que no nombran ningún capítulo del texto: {n}`
+- **fr** Français: `Lignes de la table des matières qui ne nomment aucun chapitre du texte : {n}`
+- **de** Deutsch: `Zeilen des Inhaltsverzeichnisses ohne Kapitel im Text: {n}`
+- **it** Italiano: `Righe dell’indice che non nominano nessun capitolo del testo: {n}`
+- **pt** Português: `Linhas do índice que não nomeiam nenhum capítulo do texto: {n}`
+- **nl** Nederlands: `Regels van de inhoudsopgave die geen hoofdstuk in de tekst noemen: {n}`
+- **pl** Polski: `Wiersze spisu treści, które nie nazywają żadnego rozdziału w tekście: {n}`
+- **ru** Русский: `Строки оглавления, не называющие ни одной главы в тексте: {n}`
+- **tr** Türkçe: `Metinde hiçbir bölümü adlandırmayan içindekiler satırları: {n}`
+- **ar** العربية: `أسطر في المحتويات لا تسمّي أي فصل في النص: {n}`
+- **hi** हिन्दी: `विषय-सूची की वे पंक्तियाँ जो पाठ के किसी अध्याय का नाम नहीं लेतीं: {n}`
+- **mr** मराठी: `मजकुरातील कोणत्याही प्रकरणाचे नाव न घेणाऱ्या अनुक्रमणिकेच्या ओळी: {n}`
+- **ja** 日本語: `本文のどの章にも当たらない目次の行：{n}`
+- **zh-Hans** 简体中文: `目录中没有对应正文章节的行：{n}`
+
+### `ir.rp.f.other`
+
+- **en** (source, Claude's): Something else the repair noticed ({code}): {n}
+- **es** Español: `Algo más que la reparación notó ({code}): {n}`
+- **fr** Français: `Autre chose que la réparation a remarqué ({code}) : {n}`
+- **de** Deutsch: `Noch etwas, das die Reparatur bemerkt hat ({code}): {n}`
+- **it** Italiano: `Qualcos’altro che la riparazione ha notato ({code}): {n}`
+- **pt** Português: `Mais uma coisa que a reparação notou ({code}): {n}`
+- **nl** Nederlands: `Nog iets wat het herstel opmerkte ({code}): {n}`
+- **pl** Polski: `Coś jeszcze, co naprawa zauważyła ({code}): {n}`
+- **ru** Русский: `Что-то ещё, что заметило исправление ({code}): {n}`
+- **tr** Türkçe: `Onarımın fark ettiği başka bir şey ({code}): {n}`
+- **ar** العربية: `أمر آخر لاحظه الإصلاح ({code}): {n}`
+- **hi** हिन्दी: `मरम्मत ने कुछ और देखा ({code}): {n}`
+- **mr** मराठी: `दुरुस्तीने पाहिलेली आणखी एक गोष्ट ({code}): {n}`
+- **ja** 日本語: `修復が気づいた、そのほかのこと（{code}）：{n}`
+- **zh-Hans** 简体中文: `修复注意到的其他内容（{code}）：{n}`
+
+## 44. Fine-tune: Tight, and the book's kerning (5 keys, 2026-12-08)
+
+UNSIGNED drafts. V's rulings of 2026-12-08, over a kerning-and-tracking popover built with Gemini: book-wide only
+(no tracking on selected words); Fine-tune's title spacing gains a fourth step, Tight, before Standard; and a
+Kerning row, On (the default) or Off. English is Claude's, for V to confirm. The 14 other languages are Claude's
+drafts: On and Off are each pack's own words for on and off (`everych.on`, `everych.off`); Tight is chosen to sit
+beside each pack's Open and Wide (稍宽 / 宽 → 稍紧; थोड़ी ज़्यादा → थोड़ी कम). No native speaker has read them.
+
+Doubts the drafts raise:
+
+- **Kerning** has a settled term in some languages (fr Crénage, de Unterschneidung, it Crenatura, ru Кернинг, ja
+  カーニング, zh 字偶间距) and none in others, where the draft describes it ("adjusting letter pairs"): es, pt, nl, pl,
+  tr, ar, hi, mr.
+- **The hint** names the Off step in each language's own word, in that language's quotation marks.
+- The existing hint under title spacing (`type.titleSpacingHint`, section 34, signed off) is unchanged: it already
+  says some e-readers ignore title spacing, which covers Tight on a reader that rejects a negative value.
+
+### `type.titleSpacingTight`
+
+- **en** (source, Claude's): Tight
+- **es** Español: `Ajustado`
+- **fr** Français: `Serré`
+- **de** Deutsch: `Eng`
+- **it** Italiano: `Stretta`
+- **pt** Português: `Apertado`
+- **nl** Nederlands: `Nauw`
+- **pl** Polski: `Ciasne`
+- **ru** Русский: `Плотная`
+- **tr** Türkçe: `Sıkı`
+- **ar** العربية: `متقارب`
+- **hi** हिन्दी: `थोड़ी कम`
+- **mr** मराठी: `थोडे कमी`
+- **ja** 日本語: `狭め`
+- **zh-Hans** 简体中文: `稍紧`
+
+### `type.kerning`
+
+- **en** (source, Claude's): Kerning
+- **es** Español: `Interletraje de pares`
+- **fr** Français: `Crénage`
+- **de** Deutsch: `Unterschneidung`
+- **it** Italiano: `Crenatura`
+- **pt** Português: `Ajuste de pares`
+- **nl** Nederlands: `Spatiëring per letterpaar`
+- **pl** Polski: `Podcinanie par liter`
+- **ru** Русский: `Кернинг`
+- **tr** Türkçe: `Harf çifti aralığı`
+- **ar** العربية: `ضبط أزواج الأحرف`
+- **hi** हिन्दी: `अक्षर-युग्म दूरी`
+- **mr** मराठी: `अक्षर-जोडी अंतर`
+- **ja** 日本語: `カーニング`
+- **zh-Hans** 简体中文: `字偶间距`
+
+### `type.kerningOn`
+
+- **en** (source, Claude's): On
+- **es** Español: `Activado`
+- **fr** Français: `Activé`
+- **de** Deutsch: `Ein`
+- **it** Italiano: `Attivato`
+- **pt** Português: `Ativado`
+- **nl** Nederlands: `Aan`
+- **pl** Polski: `Włączone`
+- **ru** Русский: `Вкл.`
+- **tr** Türkçe: `Açık`
+- **ar** العربية: `مفعَّل`
+- **hi** हिन्दी: `चालू`
+- **mr** मराठी: `चालू`
+- **ja** 日本語: `オン`
+- **zh-Hans** 简体中文: `开`
+
+### `type.kerningOff`
+
+- **en** (source, Claude's): Off
+- **es** Español: `Desactivado`
+- **fr** Français: `Désactivé`
+- **de** Deutsch: `Aus`
+- **it** Italiano: `Disattivato`
+- **pt** Português: `Desativado`
+- **nl** Nederlands: `Uit`
+- **pl** Polski: `Wyłączone`
+- **ru** Русский: `Выкл.`
+- **tr** Türkçe: `Kapalı`
+- **ar** العربية: `معطَّل`
+- **hi** हिन्दी: `बंद`
+- **mr** मराठी: `बंद`
+- **ja** 日本語: `オフ`
+- **zh-Hans** 简体中文: `关`
+
+### `type.kerningHint`
+
+- **en** (source, Claude's): Sets letter pairs such as AV and To closer together. Print always follows it; some e-readers ignore Off.
+- **es** Español: `Acerca pares de letras como AV y To. La impresión siempre lo respeta; algunos lectores electrónicos ignoran «Desactivado».`
+- **fr** Français: `Rapproche les paires de lettres comme AV et To. L’impression le respecte toujours ; certaines liseuses ignorent « Désactivé ».`
+- **de** Deutsch: `Rückt Buchstabenpaare wie AV und To enger zusammen. Der Druck folgt dem immer; manche E-Reader ignorieren „Aus“.`
+- **it** Italiano: `Avvicina coppie di lettere come AV e To. La stampa lo rispetta sempre; alcuni e-reader ignorano «Disattivato».`
+- **pt** Português: `Aproxima pares de letras como AV e To. A impressão respeita-o sempre; alguns leitores de e-books ignoram «Desativado».`
+- **nl** Nederlands: `Zet letterparen zoals AV en To dichter bij elkaar. Druk volgt het altijd; sommige e-readers negeren ‘Uit’.`
+- **pl** Polski: `Przysuwa do siebie pary liter, takie jak AV i To. Druk zawsze to uwzględnia; niektóre czytniki ignorują „Wyłączone”.`
+- **ru** Русский: `Сближает пары букв, например AV и To. Печать всегда это учитывает; некоторые электронные читалки игнорируют «Выкл.».`
+- **tr** Türkçe: `AV ve To gibi harf çiftlerini birbirine yaklaştırır. Baskı bunu her zaman uygular; bazı e-okuyucular “Kapalı” ayarını yok sayar.`
+- **ar** العربية: `يقرّب أزواج الأحرف مثل AV وTo. تلتزم الطباعة به دائمًا؛ وتتجاهل بعض أجهزة القراءة الإلكترونية خيار «معطَّل».`
+- **hi** हिन्दी: `AV और To जैसे अक्षर-युग्मों को पास लाता है। छपाई में यह हमेशा लागू होता है; कुछ ई-रीडर ‘बंद’ को अनदेखा करते हैं।`
+- **mr** मराठी: `AV आणि To सारख्या अक्षर-जोड्या जवळ आणते. छपाईत हे नेहमी लागू होते; काही ई-रीडर ‘बंद’ दुर्लक्षित करतात.`
+- **ja** 日本語: `AV や To のような文字の組み合わせの間隔を詰めます。印刷では常に反映されますが、一部の電子書籍リーダーは「オフ」を無視します。`
+- **zh-Hans** 简体中文: `让 AV、To 这类字母组合靠得更紧。印刷始终遵循此设置；部分电子阅读器会忽略“关”。`
+
+## 45. The print interior: clickable contents, for a PDF read on screen (3 keys, 2026-12-09)
+
+UNSIGNED drafts. V asked on 2026-12-08 for the Contents page to link to its chapters in the studio preview, the print
+PDF, the Word file and the HTML export, and ruled that the print PDF stays link-free unless the writer turns this on
+("Opt-in 'for reading on screen'"). The switch sits under "Chapters open on a recto page" in the print settings. English
+is Claude's, for V to confirm; the 14 other languages were drafted by Claude and are not checked by a native reader.
+
+Doubts the drafts raise:
+
+- **"The interior" in the description.** Each language uses its own word for the book block (*Innenteil*, *binnenwerk*,
+  *miolo*, *внутренний блок*, *内页*). Not checked against the words the print settings already use elsewhere in each pack.
+- **"Save as a PDF yourself".** The route is Download Print HTML or Open Print View, then the browser's Print → Save as PDF.
+  The description does not name those buttons; a reader may not know which PDF is meant.
+- **Contents vs table of contents.** Some drafts say "table of contents" (*table des matières*, *spis treści*), others
+  "index" (*índice*, *indice*); the studio's own Contents page name in each pack was not compared.
+
+### `exp.tocLinksTitle`
+
+- **en** (source, Claude's): Clickable contents (for a PDF read on screen)
+- **es** Español: `Índice con enlaces (para un PDF que se lee en pantalla)`
+- **fr** Français: `Table des matières cliquable (pour un PDF lu à l'écran)`
+- **de** Deutsch: `Klickbares Inhaltsverzeichnis (für ein PDF zum Lesen am Bildschirm)`
+- **it** Italiano: `Indice cliccabile (per un PDF letto a schermo)`
+- **pt** Português: `Índice clicável (para um PDF lido no ecrã)`
+- **nl** Nederlands: `Klikbare inhoudsopgave (voor een pdf die op het scherm wordt gelezen)`
+- **pl** Polski: `Klikalny spis treści (dla PDF-a czytanego na ekranie)`
+- **ru** Русский: `Оглавление со ссылками (для PDF, который читают на экране)`
+- **tr** Türkçe: `Tıklanabilir içindekiler (ekranda okunan bir PDF için)`
+- **ar** العربية: `فهرس محتويات قابل للنقر (لملف PDF يُقرأ على الشاشة)`
+- **hi** हिन्दी: `क्लिक करने योग्य विषय-सूची (स्क्रीन पर पढ़े जाने वाले PDF के लिए)`
+- **mr** मराठी: `क्लिक करता येणारी अनुक्रमणिका (स्क्रीनवर वाचल्या जाणाऱ्या PDF साठी)`
+- **ja** 日本語: `クリックできる目次（画面で読む PDF 用）`
+- **zh-Hans** 简体中文: `可点击的目录（用于屏幕阅读的 PDF）`
+
+### `exp.tocLinksDesc`
+
+- **en** (source, Claude's): The Contents page's entries link to their chapters when you save the interior as a PDF yourself. The print-ready PDF for the printer never carries them.
+- **es** Español: `Las entradas del índice enlazan con sus capítulos cuando usted mismo guarda el interior como PDF. El PDF listo para imprenta nunca las lleva.`
+- **fr** Français: `Les entrées de la table des matières renvoient à leurs chapitres lorsque vous enregistrez vous-même l'intérieur en PDF. Le PDF prêt pour l'imprimeur n'en contient jamais.`
+- **de** Deutsch: `Die Einträge des Inhaltsverzeichnisses verlinken auf ihre Kapitel, wenn Sie den Innenteil selbst als PDF speichern. Das druckfertige PDF für die Druckerei enthält sie nie.`
+- **it** Italiano: `Le voci dell'indice rimandano ai loro capitoli quando salva lei stesso l'interno come PDF. Il PDF pronto per la stampa non le contiene mai.`
+- **pt** Português: `As entradas do índice ligam aos respetivos capítulos quando guarda o miolo como PDF. O PDF pronto para impressão nunca as inclui.`
+- **nl** Nederlands: `De regels van de inhoudsopgave linken naar hun hoofdstukken wanneer u het binnenwerk zelf als pdf bewaart. De drukklare pdf voor de drukker bevat ze nooit.`
+- **pl** Polski: `Pozycje spisu treści prowadzą do swoich rozdziałów, gdy samodzielnie zapiszesz wnętrze książki jako PDF. PDF gotowy do druku nigdy ich nie zawiera.`
+- **ru** Русский: `Пункты оглавления ведут к своим главам, когда вы сами сохраняете внутренний блок в PDF. В PDF для типографии их никогда нет.`
+- **tr** Türkçe: `İç sayfaları kendiniz PDF olarak kaydettiğinizde içindekiler girişleri bölümlerine bağlanır. Matbaa için baskıya hazır PDF bunları hiçbir zaman içermez.`
+- **ar** العربية: `ترتبط مداخل فهرس المحتويات بفصولها عندما تحفظ متن الكتاب بنفسك بصيغة PDF. ملف PDF الجاهز للطباعة لا يحملها أبدًا.`
+- **hi** हिन्दी: `जब आप अंदर के पन्ने खुद PDF के रूप में सहेजते हैं, तो विषय-सूची की प्रविष्टियाँ अपने अध्यायों से जुड़ जाती हैं। प्रेस के लिए छपाई-तैयार PDF में ये कभी नहीं होतीं।`
+- **mr** मराठी: `आतील पाने तुम्ही स्वतः PDF म्हणून जतन करता तेव्हा अनुक्रमणिकेतील नोंदी त्यांच्या प्रकरणांशी जोडल्या जातात. छपाईसाठी तयार PDF मध्ये त्या कधीच नसतात.`
+- **ja** 日本語: `本文をご自分で PDF として保存すると、目次の各項目がその章にリンクします。印刷所に渡す印刷用 PDF には含まれません。`
+- **zh-Hans** 简体中文: `当你自行将内页另存为 PDF 时，目录中的各条目会链接到对应章节。交给印刷厂的可印刷 PDF 中永远不会包含这些链接。`
+
+### `exp.tocLinksAria`
+
+- **en** (source, Claude's): Toggle clickable contents
+- **es** Español: `Activar o desactivar el índice con enlaces`
+- **fr** Français: `Activer ou désactiver la table des matières cliquable`
+- **de** Deutsch: `Klickbares Inhaltsverzeichnis ein- oder ausschalten`
+- **it** Italiano: `Attiva o disattiva l'indice cliccabile`
+- **pt** Português: `Ativar ou desativar o índice clicável`
+- **nl** Nederlands: `Klikbare inhoudsopgave aan- of uitzetten`
+- **pl** Polski: `Włącz lub wyłącz klikalny spis treści`
+- **ru** Русский: `Включить или выключить оглавление со ссылками`
+- **tr** Türkçe: `Tıklanabilir içindekileri aç veya kapat`
+- **ar** العربية: `تشغيل فهرس المحتويات القابل للنقر أو إيقافه`
+- **hi** हिन्दी: `क्लिक करने योग्य विषय-सूची चालू या बंद करें`
+- **mr** मराठी: `क्लिक करता येणारी अनुक्रमणिका चालू किंवा बंद करा`
+- **ja** 日本語: `クリックできる目次のオン／オフ`
+- **zh-Hans** 简体中文: `开启或关闭可点击的目录`

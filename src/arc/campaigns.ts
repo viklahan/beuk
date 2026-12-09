@@ -1,13 +1,14 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { tokenHash } from '../auth.js';
 import { buildEpub } from '../book/epub/build.js';
+import { readBook } from '../book/read.js';
 import type { EpubQueue } from '../book/epub/queue.js';
 import { isIsoDate, type Config } from '../config.js';
 import type { Db } from '../db.js';
 import { isUuid } from '../ids.js';
 import type { Mailer } from '../mailer.js';
 import { hydrateDoc } from '../pictures.js';
-import { renderSnapshot } from '../shares/render.js';
+import { hasRedaction, redactPlain, renderSnapshot } from '../shares/render.js';
 import { arcApprovedEmail, arcDeclinedEmail, type ArcMailContext } from './emails.js';
 import { arcMailStatus, arcMailToken, arcSignupToken, sendArcMail, suppressionOf, type ArcSendOutcome } from './mail.js';
 import { ARC_PUBLIC_ID_RE, isArcCopyEpub, stampLineOf } from './stamp.js';
@@ -30,6 +31,9 @@ import { arcLang, arcT } from './strings.js';
  *   2. 404 unless the manuscript is this writer's; 409 { error: 'book-is-arc-copy' }
  *      when the book is itself an imported advance review copy (isArcCopy, and
  *      after step 4 the built EPUB by the stamp's own rule, isArcCopyEpub);
+ *      422 { error: 'book-details-redacted' } when the title, subtitle, author,
+ *      description or claim-page blurb holds a "||words||" an ARC reader would
+ *      see as typed (redactedBookFields);
  *   3. this book's campaigns past closes_at are ended (ended_at = closes_at),
  *      then 409 when one is still running;
  *   4. the doc is read once: the reading copy (renderSnapshot over the
@@ -268,13 +272,21 @@ export function parseCreateInput(body: unknown, now: Date): CreateCampaignInput 
 const rec = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
+/** Where the build's blurb comes from, whole and trimmed: meta.description, else coverRecipe.wrap.blurb (ruling F5),
+ *  else null. */
+function blurbSourceOf(doc: unknown): { field: 'description' | 'blurb'; text: string } | null {
+  const d = rec(doc);
+  const at = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  const description = at(rec(d.meta).description);
+  if (description) return { field: 'description', text: description };
+  const blurb = at(rec(rec(d.coverRecipe).wrap).blurb);
+  return blurb ? { field: 'blurb', text: blurb } : null;
+}
+
 /** The blurb a build keeps: meta.description, else coverRecipe.wrap.blurb
  *  (ruling F5), else ''; trimmed, at most ARC_BLURB_MAX code points. */
 export function blurbOf(doc: unknown): string {
-  const d = rec(doc);
-  const pick = [rec(d.meta).description, rec(rec(d.coverRecipe).wrap).blurb]
-    .map((v) => (typeof v === 'string' ? v.trim() : ''))
-    .find((v) => v.length > 0);
+  const pick = blurbSourceOf(doc)?.text;
   // Counted in code points so a cut never splits a surrogate pair (decided by this task).
   return pick ? [...pick].slice(0, ARC_BLURB_MAX).join('').trim() : '';
 }
@@ -402,6 +414,31 @@ export function isArcCopy(doc: unknown): boolean {
   });
 }
 
+/* Owner's decisions 2026-12-08 (option C, then "cover the description too"). A "||words||" in the book's title,
+   subtitle or author is barred on every page and email a reader sees (src/shares/render.ts), but the EPUB is the
+   engine's: it writes them as typed (the title page, dc:title and dc:creator, the contents' docTitle, and the file's
+   name from the title), and the description as dc:description. The claim page shows the build's blurb as stored at
+   the start (blurbOf: the description, else the cover wrap's back-cover blurb), never barred. So no campaign starts
+   while any of these holds a redaction, and the writer is told why and what to do, by its code (the ARC panel says it
+   in the writer's language). The EPUB's fields are read as the build reads them (readBook: an older doc with its title
+   at the top level counts); the blurb, whole (before the ARC_BLURB_MAX cut), as blurbOf picks it, so a back-cover blurb
+   the claim page never shows (there is a description) does not refuse: the EPUB has no back cover. The regex is
+   render.ts's, the studio's REDACT_RE. */
+const DETAILS_REDACTED =
+  "Your book's title, subtitle, author, description or back-cover blurb has hidden words (||…||). ARC readers would see them in the EPUB or on the sign-up page, so remove the || marks there to start the campaign.";
+const detailsRedactedRefusal = (): ArcError => new ArcError(DETAILS_REDACTED, 422, { error: 'book-details-redacted', message: DETAILS_REDACTED });
+export type BookField = 'title' | 'subtitle' | 'author' | 'description' | 'blurb';
+/** Which of the book's fields an ARC reader would see as typed hold a redaction: the EPUB's title, subtitle, author
+ *  and description, and the claim page's blurb. */
+export function redactedBookFields(doc: unknown): BookField[] {
+  if (!isRec(doc)) return [];
+  const meta = readBook(doc).book.meta as unknown as Rec;
+  const found: BookField[] = (['title', 'subtitle', 'author', 'description'] as const).filter((k) => hasRedaction(meta[k]));
+  const blurb = blurbSourceOf(doc);
+  if (blurb && hasRedaction(blurb.text) && !found.includes(blurb.field)) found.push(blurb.field);
+  return found;
+}
+
 export async function createCampaign(
   deps: ArcDeps,
   userId: string,
@@ -420,6 +457,8 @@ export async function createCampaign(
   const manuscript = m.rows[0];
   if (!manuscript) throw new ArcError('manuscript not found', 404);
   if (isArcCopy(manuscript.doc)) throw arcCopyRefusal();
+  // before anything is built or ended: a field an ARC reader would see as typed is refused (DETAILS_REDACTED)
+  if (redactedBookFields(manuscript.doc).length) throw detailsRedactedRefusal();
 
   // A campaign past its closing time has ended; it no longer holds the book.
   await db.query(
@@ -694,15 +733,16 @@ export async function waitForApproval(tx: Db, campaignId: string, readerId: stri
 }
 
 /** The reader email's title, author and language, from the campaign's
- *  frozen copy (as the claim page reads them, Task 6). */
+ *  frozen copy (as the claim page reads them, Task 6): each "||words||" in
+ *  the title or author a bar, as the reader sees it. */
 async function mailContext(db: Db, c: CampaignRow, readerId: string, config: Config): Promise<ArcMailContext> {
   const r = await db.query<{ title: string; author: string | null; language: string | null }>(
     `select s.title, s.snapshot->>'author' as author, s.snapshot->>'language' as language from shares s where s.id = $1`,
     [c.share_id],
   );
   const lang = arcLang(r.rows[0]?.language ?? '');
-  const author = (r.rows[0]?.author ?? '').trim() || arcT(lang)('arc.theAuthor');
-  return { lang, title: r.rows[0]?.title ?? '', author, mailToken: arcMailToken(config, readerId) };
+  const author = redactPlain(r.rows[0]?.author ?? '').trim() || arcT(lang)('arc.theAuthor');
+  return { lang, title: redactPlain(r.rows[0]?.title ?? ''), author, mailToken: arcMailToken(config, readerId) };
 }
 
 /** Why ARC mail cannot go from this server, or null when it can. */

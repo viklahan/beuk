@@ -398,6 +398,26 @@ or still credited to E. Marlowe gets the current cover and author on the
 cover recipe, the About the Author page and the portrait's name; an
 edited sample keeps every word and is snapshotted into History first.
 
+On 3 December 2026 the packaged cover became the 2.0 Cover Maker's own
+render of the sample's recipe: the Ornate Framed layout over the Chapter
+One ferry plate (`SAMPLE_COVER_FRONT`: `framed`, `sample-img-ferry-left`),
+exactly the JPEG "Use as My Cover" wrote (1600 × 2560, quality 0.92).
+Before, the packaged JPEG was a hand-lettered lighthouse painting while the
+recipe drew the Classic layout over the flat cover art, so the maker, the
+print wrap and the 3D book showed a different front from the e-book cover.
+The lighthouse cover is the third `SAMPLE_COVER_STALE` entry. When the sweep
+swaps a stale cover, `sampleCoverFrontUpdate` also moves a recipe still on a
+front the sample packaged before (`SAMPLE_COVER_FRONT_OLD`) to the current
+one, layout and painting only; the wrap's blurb, spine and back stay the
+writer's, and a front of the writer's own is never touched. The
+untouched-sample fingerprint (`samplePicsStrip`, 1.0 and 2.0) strips a stale
+packaged cover like the current one, so an untouched sample stays untouched
+across cover versions and is swept with no snapshot. The landing page's 3D
+book (`client/site/lantern-coast.webp`) wears the same painting, unlettered,
+because the page sets the visitor's title over it; the painting darkens softly
+toward the top and the bottom there, so the page's light title and author keep
+their contrast (measured 2026-12-03: author median about 6.7:1 with its shadow).
+
 **A book that exists only on this device is never replaced silently.**
 `deskHoldsUnshelvedWork()` is true when the desk's book exists nowhere
 else: not an empty desk, not the untouched sample, and either not linked
@@ -2551,6 +2571,72 @@ heartbeat after a missed day, consuming the user's freeze balance —
 new accounts start with 1). Current/longest streaks are computed server-side
 from activity + freeze days.
 
+## Shares: the book's Contents page, tappable (BEUK:sharecontents)
+
+V, 2026-12-09: "we want it tappable and easier. Lets not cut corners, these beta readers could be potential future
+Beuk subscribers". V chose "Both": the book's own Contents page comes into the share, each entry a link, and a new
+reader starts there; a Contents link in the reader bar leads back from every page; the folded chapter menu stays.
+
+- **The engine** (`src/book/look/closure.ts`): the look's Contents section is built with the HTML export's targets
+  (`tocHrefOf(tocAnchors())`, `#sec-…`), and every raw section names its own target (`anchor`, "" when unlisted).
+- **The stored look** (`src/shares/look.ts` `prepareLook`): front pages are the title page, the copyright page and
+  now the Contents page, the last at its place in the book (before the first reading-copy section after it). It is
+  stored with `contents: true` and takes no comments. `pointContents` turns each `#sec-X` into `#c-<i>` (i = the
+  index in the stored look of the section whose anchor is X); an entry whose section the share does not carry (a
+  Part with only a title) or which has no words (an untitled title page) is set as text, never a link that leads
+  nowhere or says nothing.
+- **The reader page** (`src/shares/reader.ts`): the share shows one page per request, and the sanitizer keeps an
+  href only as an in-page fragment, so `#c-<i>` becomes `/read/<token>?c=<i>` after the second sanitize, on the
+  Contents page only. No `?c=` (the route passes `chapter: null`): the Contents page, else the first page. The
+  header has `<a class="rd-contents">` (aria-current on the Contents page); a share without a Contents page (the
+  plain copy, or a look stored before this) has `<button id="rdContents" hidden>`, which the page's script reveals
+  and which opens the chapter menu (`#rdNav`) and focuses its current entry.
+- **Tap and keyboard**: each entry is a real link (Tab, Enter); `.rd-booklook a.toc-link` gets padding .65rem with
+  the same negative margin, so the tap target is 47px high and no line of the book's layout moves (measured in
+  Chromium at 1280 and 390 wide); a focus ring; an underline under a mouse only.
+- **Page turns (2a)**: every jump is a plain `?c=` link, so a paged view can take the same links.
+- **Old shares**: a look stored before this has no Contents page and keeps opening on its first page; it gets the
+  Contents button for the chapter menu. Not rebuilt.
+- Tests: `tests/share-look-prepare.test.ts` (place, flags, every entry's target, a share that carries one chapter),
+  `tests/share-look-routes.test.ts` (opens on Contents, entry links, the way back, the no-Contents button),
+  `tests/share-look-closure.test.ts` (the look's sections equal the standalone page's with the section ids taken
+  out). The reader pages' pins (`tests/fixtures/reader-open-page.html`, `site-pages-identity.json`, 8 reader pages)
+  were re-recorded after a proof that each new page is the old one plus exactly these additions.
+
+## Studio: Contents links in every output (BEUK:toclinks)
+
+V, 2026-12-08: the Contents page links to the sections it lists in the studio preview, the print PDF, the Word file
+and the HTML export. The EPUB has linked its entries since #101 (`epubFiles` hands `sectionHtml` an `opts.tocHref`
+that names each section's file). The other outputs now hand in their own targets the same way. The label, its
+order and the dots leader are unchanged; only an `<a class="toc-link">` wraps the label.
+
+- **Targets.** `tocAnchors()` (after `tocTree()` in client/index.html) maps each section the Contents page lists, a
+  part and its children included, to `sec-<its id>`. It returns `null` when no Contents page is in the book, so such a
+  book gets no id, link or bookmark and is written byte for byte as before.
+- **HTML export** (`buildStandaloneHtml`): each listed `<section class="book-section">` gets `id="sec-…"` and each entry
+  `href="#sec-…"`.
+- **Preview** (`renderPreview`, `initPreview`): the Contents page is drawn with `href="#sec-…"`. A click on
+  `a.toc-link` in `#pageFlow` is taken and opens the section through `deskGoToSection`, as the desk rail does. The
+  studio's `syncEditor` hook then selects it in the editor.
+- **Word** (src/book/docx/docx.ts, generated into the page by `npm run engine`): `docxTocMarks` numbers the sections
+  Word's Contents page lists (`docxTocListed`). `composeDocxDocumentSection` writes the section
+  (`composeDocxSectionBody`), then `docxMarkSection` puts `<w:bookmarkStart w:id="N" w:name="_BeukSecN"/><w:bookmarkEnd
+  w:id="N"/>` at the start of its first paragraph, after its properties. Each Contents entry's runs, unchanged, sit
+  inside `<w:hyperlink w:anchor="_BeukSecN">`. A name starting with `_` hides the bookmark from Word's list.
+- **Print** (`buildPrintHtml`): only with `state.printTocLinks === true`, the book's "Clickable contents (for a PDF
+  read on screen)" switch. The entries then link to the print sections' own `id="ps-<k>"`. Chromium's PDF keeps them
+  as link annotations with named destinations (measured on Chromium 149 with Playwright's `page.pdf()`, 2026-12-09;
+  the browser's Save as PDF uses the same backend, not measured separately). The press file never carries them:
+  `storeMakePrintJob` builds through `buildPrintHtmlForPress()` (`printForPressNow`), the switch on or off. PDF/X-1a
+  allows no annotation inside the page, and printer acceptance of links was not verified (V's ruling: opt-in).
+  `serializeBook` writes `printTocLinks: true` only when on (`OPTIONAL_TOP_LEVEL`), so every book saved before reads
+  and writes as it did.
+- **Baselines.** The outputs recorded on main before this (`docx-standard`, `fine-tune-standard`, `across-onepage`,
+  the copyright baseline) are compared with exactly the links taken out (studio/test/toc-links-strip.ts); a `.docx`
+  size is main's plus the links' bytes. The print interior needs no strip: with the switch off it carries no link.
+- **Tests:** studio/test/toc-links.test.ts (HTML, Word, print), studio/test/toc-links-preview.test.tsx (the preview),
+  studio/test/print-ui.test.tsx and print-data.test.ts (the switch, the saved key).
+
 ## Studio: ACX audio script export (client-only)
 
 Export → **Audio Script for ACX (Audible)** opens a summary screen and
@@ -4440,6 +4526,12 @@ repo) on every pull request, on every push to `main`, and by hand
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
   set, so a missing oracle is a red, not a condition-skip.
+- **blog tools (Python)**: the Beuk editor's tests
+  (`tools/blog/editor/test_beuk_editor.py`) and the blog importer's
+  (`tools/blog/test_import_post.py`), each run as
+  `python -I -X utf8 <file>` on Python 3.14, the version the editor runs on
+  at the Legion. They need only the standard library and no network: each
+  test puts its source page in a throwaway cache (V, 2026-12-07).
 - **page self-checks**: `node tools/page-selfchecks/run.mjs` with
   playwright-core 1.61.1 installed outside the checkout
   (`.github/actions/browser`, which exports `PLAYWRIGHT_CORE`) and
@@ -5766,7 +5858,7 @@ Payment Links.
 
 ## Features and comparison pages: `/features`, `/compare`, `/compare/<name>`
 
-- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were taken in the studio with the bundled sample, *The Lantern Coast*, on 26 October 2026: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker and print wrap, the export dialog with its store presets, Story Insights, the Goals habit calendar and a History snapshot. Every line describes the studio as it is today. The beta-reader section has two real screenshots taken on 29 October 2026 on a throwaway local test account with the sample on its shelf: the reader page at the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
+- **`/features`** (`client/site/features.html`) shows the studio feature by feature in eleven real screenshots and one captioned illustration under `client/site/shots/` (WebP, 600–1280 px wide, all under 100 KB, each with alt text and its real size). They were retaken on 3 December 2026 in the 2.0 studio's production build (served locally by `studio/e2e/serve.mjs`, light theme), each from a fresh browser with the bundled sample, *The Lantern Coast*, under its new packaged cover: the writing desk with the device preview, the Typography Studio, the Print Interior View, the cover maker on the sample's own cover and the print wrap, the export dialog as it opens, Story Insights, Goals and a History snapshot. Each is the screen cropped, never resized or painted over. Every line describes the studio as it is today (checked against the 2.0 code the same day). The beta-reader section has two real screenshots, taken the same day against the real server on embedded Postgres (`serve.mjs` with `api: true`) on a throwaway local test account with the sample on its shelf: the reader page below the end of Chapter Three with two posted comments and a third being written, and the studio's Reader comments window. The comment bodies are stand-ins written for the picture. (The October 2026 set showed the retired 1.0 studio.) Beside them, under the section's text, sits the page's one illustration (`readers-illustration.webp`, a watercolour supplied by the owner), captioned as an illustration, not a screenshot. The road-so-far chart isn't pictured because the browser had logged the sample's length on only one day.
 - **`/compare`** (`client/site/compare/index.html`) and **`/compare/atticus`, `/compare/vellum`, `/compare/reedsy-studio`, `/compare/dabble`, `/compare/scrivener`, `/compare/novelcrafter`**: one page per tool. Each page states the date its sources were checked (26 October 2026 for the first four, 27 October 2026 for Scrivener and Novelcrafter); the test reads that date from the page and requires every source to carry it.
   - Each has a side-by-side table, "Where <tool> is stronger", "Where Beuk is different" and "What Beuk doesn't do".
   - Every fact about the other tool carries a `[n]` mark that links into a visible **Sources** list. Each source is a page on that tool's own website, with the date it was checked (26 October 2026). Anything we could not confirm from a source is left out.
@@ -6321,6 +6413,46 @@ address: a bare `www.…` or `shop.example.com/…` is taken as https, a bare
 e-mail address as mailto, parentheses are percent-encoded, and an unsafe or
 spaced address is refused in the dialog. Self-checks: `chapter.links`,
 `export.links`.
+
+## Studio: the import repair, opt-in (BEUK:importrepair)
+
+A manuscript with no styles at all (every heading typed as plain text, running headers left in, lines broken at the
+page's width, mojibake, invisible characters) can be repaired on import. It is **opt-in** (V, 2026-12-09): the import
+card offers it when the file has no `#` heading lines once read (a styled file is never offered it), and the writer
+presses **Repair the structure**; the file is then read again with the repair.
+
+**Where it runs.** `src/import/manuscript-repair.mjs` (v1, the module as handed over, pure functions) and
+`src/import/repair-for-import.mjs` (Beuk's wrapper, which reads the module's ledger). The closure supplies
+`repairForImport` (`studio/scripts/extract-closure.mjs` BROWSER_SUPPLIED, `studio/src/closure/index.ts`). The page calls
+it once, as the first statement of `parseManuscript` (`irRepairAtParse`), so every reader (docx, odt, rtf, html, epub,
+md, txt) goes through the same one. Not asked, the text passes through untouched: the book is byte for byte what it was.
+
+**What it changes (V's ruling, 2026-12-08).** Structure only: headings, parts, running headers, joined lines, scene
+breaks, front matter. Chapter and part numbers, heading case, dashes and quotes stay as typed (`IR_REPAIR_OPTS`).
+Mojibake and invisible characters (soft hyphen, zero-width space, word joiner, byte-order mark) are still fixed.
+Scene breaks are counted, not drawn: the reader's own placeholder takes them.
+
+**What it reports.** Every applied entry is a counted line in the full account's part **What the repair changed**
+(`repairFix`), with an example; every flagged entry (editor notes, repeated sentences, letter blocks, broken links, …)
+is a counted line under **For you to look at** (`repairFlag`). None is undone on its own: Undo the whole import holds the book
+before. Editor notes, repeats and letter blocks stay flag-only (V, 2026-12-08: Beuk never removes words on its own).
+The tally names the repair's rows: running headers, scene breaks and invisible characters set aside; lines joined into
+their paragraphs as the paragraphs row's reason. Mojibake is a character change and stays in the comparison, so a
+repaired file's unaccounted count is not 0 by design.
+
+**Known limits of the module (v1).**
+- One specimen family. The wrap width (45 to 80 characters) and the header rule (the same words beside a climbing
+  number, three times or more) are fitted to it.
+- English only: number words, "chapter", "part", named pages, dash and quote conventions.
+- Not tested: tables, pictures, footnotes, right-to-left text, a file mixing real heading styles with typed headings.
+- The answer key lists no parts and does not list the seeded defects one by one, so parts and defect counts were
+  checked against the file, not the key.
+
+**Tests.** `tests/manuscript-repair.test.ts` (the module's own 21); `studio/test/import-repair.test.ts`: not asked,
+nothing changes; the offer; the specimen's counts; the seed-42 set format by format against its answer key (the
+owner's untracked set: `GLASS_HARBOR_SET`, else `tools/Testbooks/valhalla-vol1-en-reference-full-seed42`; a missing
+file skips and says so); a clean Word file and a verse chapter come through untouched (with a wrapped-prose control
+that is joined).
 
 ## Studio: PDF import (BEUK:pdfimport)
 

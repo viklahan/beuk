@@ -35,3 +35,10 @@ client/next/
 
 # /aris card art masters (web-size copies are committed; masters stay local)
 content/aris/cards/src/
+
+# The blog articles' image prompts stay out of this public repo (V, 2026-12-06)
+image-prompts*.md
+__pycache__/
+
+# The blog desk's drafts are unpublished writing: never in this public repo (V, 2026-12-07, tools/blogeditor.spec D4)
+content/blog/en/_draft-*/

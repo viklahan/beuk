@@ -128,7 +128,11 @@ test('the document: title lines, the matter, the headings, the text through docx
     '[Title|H1|{"align":"center"}]', '[Subtitle|H2|{"align":"center"}]',
     '[break]', '[Title|T|{"align":"center"}]', '[Subtitle|S|{"align":"center"}]', '[Normal|A|{"align":"center","setApart":true}]', '[Normal|P|{"align":"center","setApart":true}]',
     '[break]', '[Heading1|Copyright|{}]', '[Normal|C1|{"after":177,"setApart":true}]', '[Normal|C2|{"after":177,"setApart":true}]',
-    '[break]', '[Heading1|Contents|{}]', /* the title page and the copyright page are listed, as 1.0 lists them */ ...['L:undefined', 'L:undefined', 'L:Ebb', 'L:Flow', 'L:Start', 'L:undefined'].map((l) => '[Normal|' + l + '|{"after":168,"setApart":true}]'),
+    '[break]', '[Heading1|Contents|{}]', /* the title page and the copyright page are listed, as 1.0 lists them */ ...['L:undefined', 'L:undefined', 'L:Ebb', 'L:Flow', 'L:Start', 'L:undefined'].map((l, k) =>
+      /* BEUK:toclinks (2026-12-09): each entry's runs, the ones docxPara made from its label, inside a link to its section's
+         bookmark _BeukSec<n> (numbered in the Contents order; the bookmark itself is placed by docxMarkSection in a real
+         <w:p>, which this test's stand-in docxPara does not write) */
+      '[Normal|' + l + '|' + JSON.stringify({ after: 168, setApart: true, rawRuns: '<w:hyperlink w:anchor="_BeukSec' + (k + 1) + '">{inline ' + l + '}</w:hyperlink>' }) + ']'),
     '[break]', '[Heading1|Part One: Ebb|{}]', '[content part]',
     '[break]', '[Heading1|Flow|{}]', '[content part]',
     '[break]', '[Heading1|Chapter 1: Start|{}]', '[Normal|Sub|{"align":"center","rawRuns":"{Sub{\\"i\\":true}}","setApart":true}]',

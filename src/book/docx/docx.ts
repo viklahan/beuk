@@ -76,6 +76,9 @@ export type DocxDocument = {
   sp: DocxSpacing;
   wordOf: (s: DocxSection) => DocxWord;
   sections: DocxSection[];
+  /** BEUK:toclinks — each section the Contents page lists, and its bookmark's number (named _BeukSec + number); null
+   *  when no Contents page is in the book, so such a book's document is written as before */
+  marks: Map<DocxSection, number> | null;
 };
 
 export type DocxOpts = Record<string, unknown>;
@@ -152,7 +155,8 @@ export function composeDocxDocumentStart(input: DocxDocumentInput): DocxDocument
   /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
   const sp = docxBookSpacing();
   const wordOf = (s: DocxSection) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
-  const d: DocxDocument = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
+  const inBookSecs = input.sections.filter(inBook);
+  const d: DocxDocument = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: inBookSecs, marks: docxTocMarks(inBookSecs) };
   /* BEUK:wordtitle — the title page is written where the book has it (composeDocxDocumentSection); a book without
      one in its pages still opens with it, as every Word export always has */
   if (!d.sections.some((s) => s.type === "titlepage")) composeDocxTitlePage(d, input);
@@ -171,9 +175,40 @@ export function composeDocxTitlePage(d: DocxDocument, input: DocxDocumentInput):
   if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
   if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
 }
+/** BEUK:toclinks (V, 2026-12-08: the Contents page links to its sections in Word too). The sections Word's Contents page
+ *  lists (every section in the book but the Contents page, the half title and the cover), numbered from 1 in that
+ *  order; null when no Contents page is in the book. */
+export function docxTocListed(sections: DocxSection[]): DocxSection[] {
+  return sections.filter((x) => x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover");
+}
+export function docxTocMarks(inBookSecs: DocxSection[]): Map<DocxSection, number> | null {
+  if (!inBookSecs.some((s) => s.type === "toc")) return null;
+  const marks: Map<DocxSection, number> = new Map();
+  docxTocListed(inBookSecs).forEach((s, k) => marks.set(s, k + 1));
+  return marks;
+}
+/** The bookmark a Contents entry links to: a point at the start of its section's first paragraph (after the paragraph's
+ *  properties). Hidden from Word's bookmark list, its name beginning with "_". */
+export function docxMarkSection(d: DocxDocument, s: DocxSection, at: number): void {
+  const n = d.marks ? d.marks.get(s) : undefined;
+  if (n === undefined) return;
+  for (let i = at; i < d.parts.length; i++) {
+    const p = String(d.parts[i]);
+    if (p.startsWith("<w:p><w:pPr>")) {
+      d.parts[i] = p.replace("</w:pPr>", '</w:pPr><w:bookmarkStart w:id="' + n + '" w:name="_BeukSec' + n + '"/><w:bookmarkEnd w:id="' + n + '"/>');
+      return;
+    }
+  }
+}
+/** One section of the Word document, and the bookmark its Contents entry links to (BEUK:toclinks). */
+export function composeDocxDocumentSection(d: DocxDocument, s: DocxSection, input: DocxDocumentInput): void {
+  const at = d.parts.length;
+  composeDocxSectionBody(d, s, input);
+  docxMarkSection(d, s, at);
+}
 /** One section of the Word document: its heading, its matter or its text, its notes collected for the end. Was
  *  docxDocumentSection's body. */
-export function composeDocxDocumentSection(d: DocxDocument, s: DocxSection, input: DocxDocumentInput): void {
+export function composeDocxSectionBody(d: DocxDocument, s: DocxSection, input: DocxDocumentInput): void {
   const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
   const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
   if (s.type === "cover") return;
@@ -193,8 +228,14 @@ export function composeDocxDocumentSection(d: DocxDocument, s: DocxSection, inpu
   }
   if (s.type === "toc") {
     parts.push(docxPara(tocHeadingOf(s), "Heading1"));
-    input.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-      .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
+    /* BEUK:wordspacing; BEUK:toclinks — each entry, its run as it was, inside a link to its section's bookmark */
+    docxTocListed(input.sections.filter(inBook)).forEach((x) => {
+      const n = d.marks ? d.marks.get(x) : undefined;
+      const look = Object.assign({ after: sp.toc }, ap);
+      // an entry with no words (an untitled title page) is no link: a hyperlink with nothing to read (V, 2026-12-09)
+      parts.push(n === undefined || !String(sectionLabel(x)).trim() ? docxPara(sectionLabel(x), "Normal", look)
+        : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
+    });
     return;
   }
   /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */

@@ -38,7 +38,7 @@ Reading a book that was already read changes nothing and fires no step except th
 
 ## Top-level keys
 
-39 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
+41 keys. "Optional" means `serializeBook` leaves the key out when empty. "Backfilled" means 1.0 always writes the key today, but older books lack it and `applyBookDoc` fills it on read; the schema accepts its absence.
 
 | Key | Type | Optional | Default when missing | 1.0 |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `printOmitBlankHead` | boolean | no | true | CI:50294 |
 | `printFolio` | `"centre"`, `"outer"`, `"none"` | no | `"centre"` | CI:20537, CI:50295 |
 | `printNotes` | `"page"` or `"end"` | backfilled | `"end"` on read; a new book gets `"page"` | CI:50300, CI:20561 |
+| `printTocLinks` | `true` | yes (written only when on) | off: the print interior's Contents entries are plain text. On, they link to their sections, for a PDF read on screen; the print-ready PDF never carries them | new in 2.0 (2026-12-09) |
 | `storeCheck` | object | no | `storeDefaults` | CI:49076, CI:49079 |
 | `goals` | object | no | `{daily: 0, project: 0, deadline: ""}` | CI:31136 |
 | `history` | array of entry | no | `[]` | CI:32183 |
@@ -77,6 +78,7 @@ Reading a book that was already read changes nothing and fires no step except th
 | `bible` | `{entries, fields?, counts?}` | yes | absent | CI:24270, CI:50180 |
 | `notebook` | `{notes}` | yes | absent | CI:26496, CI:50181 |
 | `research` | `{files}` | yes | absent | CI:26557, CI:50182 |
+| `removed` | array of entries | yes | absent | new in 2.0 (2026-12-08) |
 | `audio` | object | no | normalized empty | CI:47267 |
 | `manuscript` | object | backfilled | normalized empty | CI:46710, CI:50319 |
 | `dictation` | `{lang, recent}` | no | `{lang: "", recent: []}` | CI:68706 |
@@ -93,7 +95,7 @@ Every object is open: a key the schema does not know survives a read. Strings in
 | Structure | Fields | 1.0 |
 |---|---|---|
 | `meta` | `title`, `subtitle`, `author`, `publisher`, `isbn`, `language`, `langSource`, `langGuess`, `year`, `rights`, `description`, `a11ySummary`, `bookId`. Optional: `series`, `seriesNumber`, `legacyBookIds`, `titleSource`, `subtitleSource`, `authorSource`, `castHidden`, `rightsMode`, `ccLicence`, `firstPublished`, `editionHolder`, `arcRecipient` (see below). | CI:20519, CI:20976 |
-| `theme` | `bodyFont`, `headFont`, `fontSize`, `lineHeight`, `paraMode`, `indentDepth`, `headerStyle`, `dropDepth`, `smallCapsWords`, `ornament`, `justify`, `hyphens`. Optional: `headingFlourish`, `headingFlourishPos`, `titleScale` and `titleTracking` (the Typography Studio's Fine-tune: `smaller`/`standard`/`larger` and `standard`/`open`/`wide`, written only when not `standard`; any other value reads as `standard`), `header` (`number`, `title`, `subtitle`, each `{font, size, align, casing, above, below}`). | CI:19226, CI:19620 |
+| `theme` | `bodyFont`, `headFont`, `fontSize`, `lineHeight`, `paraMode`, `indentDepth`, `headerStyle`, `dropDepth`, `smallCapsWords`, `ornament`, `justify`, `hyphens`. Optional: `headingFlourish`, `headingFlourishPos`, `titleScale` and `titleTracking` (the Typography Studio's Fine-tune: `smaller`/`standard`/`larger` and `tight`/`standard`/`open`/`wide`, written only when not `standard`; any other value reads as `standard`), `kerning` (Fine-tune, 2026-12-08: `on`/`off`, written only when `off`, which sets `font-kerning: none` and `"kern" 0` on the book's root; any other value reads as `on`), `header` (`number`, `title`, `subtitle`, each `{font, size, align, casing, above, below}`). | CI:19226, CI:19620 |
 | `colour` | `accent`, `tint`, optional `dropCap` (the drop cap's own colour, written only when chosen), optional `printBlack` | CI:19425 |
 | section | `id`, `kind`, `type`, `title`, `subtitle`, `number`, `content`, `dropCap`, `smallCaps`, `included`, `plateId`, `plateAlt`, `backdropId`, `backdropStrength`, `htLine1`, `htLine2`, `tocHeading`, `scenes`. Optional, present only when set: `plateFit` (`fill`, `whole` or `across`: the opening plate covers its page, cropped to its shape, is shown whole inside the margins, or is one picture across the plate's page and the opening's page; an older reader drops `across` and the plate fills its page; absent reads as `fill`, so a book saved before the field looks as it did); `mode` (`verse`: the chapter is a poem, Poem Mode; absent reads as prose) and `verseAlign` (`left`: the poem's lines are set left; absent reads as centred). `mode` and `verseAlign` say how the chapter's `content` is read, a new line as a line and a blank line as a stanza break, and never change it; switching Poem Mode off removes `mode` and leaves `verseAlign`, so the choice is remembered. Outline fields, each present only when set: `synopsis`, `status`, `tags`, `pov`, `threads`, `custom`. | CI:50099, CI:32939 |
 | scene | `at`, `imageId`, `name`, `caption`, `alt` | CI:50122 |
@@ -106,6 +108,7 @@ Every object is open: a key the schema does not know survives a read. Strings in
 | `bible` | `entries`, optional `fields`, `counts`. An entry has `id`, `type`, `name`, `aliases`, `description`, `notes`, `imageId`, `tags`, `exactCase`, `exclude`, and optionally `facts`, `links`, `changes`, `ai`, `scope`. | CI:24095, CI:24110 |
 | `notebook` | `notes [{id, title, body}]`, each with optional `folder`, `secs`, `files`, `url`, `at` | CI:26496 |
 | `research` | `files [{id, name, mediaType, data, bytes}]`, `at` optional | CI:26557 |
+| `removed` | `[{id, section, removedAt, anchor: {idx, prevId, nextId}}]`: a section the writer deleted, waiting in Recently removed until restored or emptied (never on a timer); `id` is the section's own id (the studio keeps the list keyed by it, so two tabs' deletes merge); `section` has a book section's shape; `anchor` is where it stood (its index and its neighbours' ids). Written only when it holds something. A section is in `sections` or in `removed`, never both: a delete and its entry are one write, Restore and History's section restore take the entry out, and the studio never shows an entry whose id is back in `sections`. Nothing that builds the book reads it. | new in 2.0 |
 | `storeCheck` | `store`, `binding`, `ink`, `attestSpine` | CI:49074 |
 | `goals` | `daily`, `project`, `deadline`; optional `days`, `dlDay`, `auto`, `start` | CI:31136 |
 | `audio` | `narrator`, `format`, `rightsInClosing`, `include`, `pron`, `dismissed` | CI:47267 |
@@ -152,7 +155,7 @@ Ids: a section id is `s` plus 7 base36 characters; a `bookId` is `urn:uuid:<uuid
 Where 1.0 enforces a value on load, the schema is strict and the reader replaces a bad value (see [The lossless rule](#the-lossless-rule)). Where 1.0 accepts any string, the schema takes a string and the reader only warns when it is not in the known list.
 
 - Enforced: `section.backdropStrength`, `section.plateFit`, `section.mode`, `section.verseAlign`, `section.status`, `printMarginMode`, `printHeadContent`, `printHeadPlace`, `printFolio`, `printNotes`, `storeCheck.*`, `manuscript.paper`, `manuscript.font`, `manuscript.italics`, `history[].auto`, `bible` entry `type`, `coverRecipe` layout, background and texture, `wrap.paper`, `wrap.binding`.
-- Warn only: `exportPlatform`, `printTrim`, `section.kind`, `section.type`, `theme.headerStyle`, `theme.paraMode`, `theme.headingFlourishPos`, `theme.titleScale`, `theme.titleTracking`, `meta.rightsMode`, `meta.ccLicence`, `meta.langSource`.
+- Warn only: `exportPlatform`, `printTrim`, `section.kind`, `section.type`, `theme.headerStyle`, `theme.paraMode`, `theme.headingFlourishPos`, `theme.titleScale`, `theme.titleTracking`, `theme.kerning`, `meta.rightsMode`, `meta.ccLicence`, `meta.langSource`.
 
 The known lists are `KNOWN` in `src/book/schema.ts`.
 

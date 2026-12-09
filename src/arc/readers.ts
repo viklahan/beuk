@@ -3,6 +3,7 @@ import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { isUuid } from '../ids.js';
 import type { ArcDeps } from './campaigns.js';
+import { redactPlain } from '../shares/render.js';
 import { saltProblem, suppress } from './mail.js';
 import { arcLang, arcT, type ArcLang } from './strings.js';
 
@@ -55,8 +56,9 @@ function past(v: unknown, now: Date): boolean {
   return v != null && new Date(v as string | Date).getTime() <= now.getTime();
 }
 
+/** The author as a reader sees it: each "||words||" a bar (the frozen copy stores the words). */
 function authorOf(raw: unknown, lang: ArcLang): string {
-  return String(raw ?? '').trim() || arcT(lang)('arc.theAuthor');
+  return redactPlain(String(raw ?? '')).trim() || arcT(lang)('arc.theAuthor');
 }
 
 /** The reader a copy token opens, or null. (`now` is an addition to the
@@ -85,7 +87,7 @@ export async function resolveReader(db: Db, token: string, now: Date = new Date(
     publicId: String(x.public_id ?? ''),
     buildId: x.build_id == null ? '' : String(x.build_id),
     lang,
-    title: String(x.title ?? ''),
+    title: redactPlain(String(x.title ?? '')),
     author: authorOf(x.author, lang),
     campaignId: String(x.campaign_id),
     ownerId: String(x.owner_id),
@@ -135,7 +137,7 @@ function mailReaderOf(x: Record<string, unknown>): MailReader {
     email: String(x.email),
     ownerId: String(x.owner_id),
     campaignId: String(x.campaign_id),
-    title: String(x.title ?? ''),
+    title: redactPlain(String(x.title ?? '')),
     author: authorOf(x.author, lang),
     lang,
     copyOpen: x.copy_open === true,

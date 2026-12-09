@@ -45,7 +45,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'CONTAINER_KINDS', 'CONTAINER_NOTEDEF_RE', 'CONTAINER_OPEN_RE', 'COVER_BG_TYPES', 'COVER_FONTS',
   'COVER_LAYOUTS', 'COVER_TEXTURES', 'COVER_ZOOM_MAX', 'CP_FICTION', 'CP_NO_PART', 'DISPLAY_FONTS', 'EPUB_DETECTED_PROPS',
   'EPUB_NS', 'EPUB_TYPES', 'FLOURISH_PREFIX', 'FONT_FORMAT', 'FONT_MEDIA', 'HC_BINDINGS', 'HD_KEYS',
-  'HEAD_FONTS', 'IMAGE_LINE_RE', 'INSERT_CARD_LOOK', 'INSERT_LONG_ROWS', 'INSERT_ROW_CHARS', 'LANG_PACKS',
+  'HEAD_FONTS', 'IMAGE_LINE_RE', 'INSERT_CARD_LOOK', 'INSERT_LONG_ROWS', 'INSERT_ROW_CHARS', 'KERNINGS', 'LANG_PACKS',
   'LIST_BULLET', 'LIST_NUMBER', 'LIST_TYPED', 'LOG_RTL_CH', 'MARGIN_INKS', 'MARGIN_OPEN_RE', 'MN_GAP', 'MN_NOTE',
   'MN_NO_INDENT_AFTER_RE', 'NOTE_DEF_RE', 'NOTE_KEY', 'NOTE_NAMED_RE', 'OL_FIELDS_MAX', 'OL_STATUSES', 'OL_THREADS_MAX', 'OL_THREAD_ID', 'ORNAMENTS',
   'PIV_PX', 'PLATE_FITS', 'PLATFORM_PRESETS', 'PRESETS', 'PRINT_BLEED_IN', 'PRINT_INK', 'PRINT_PAGE',
@@ -71,7 +71,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'hangingHtml', 'hangingParts', 'headerDesignRules', 'headingFlourishHtml', 'heartPath',
   'holdContainerIndents', 'holdRawContainers', 'imIsPlaceholderTitle', 'imMetaValue', 'imRealTitle',
   'imageById', 'imageFigure', 'imageFileName', 'imageTokensIn', 'inBook', 'inCss', 'inlineMd', 'insertIsLong',
-  'isContainerMarkLine', 'isRtlLang', 'labelFaceOf', 'langPack', 'layoutStyled', 'letterRoles', 'listItemsOf', 'listMarkShown', 'listRoman', 'listSeriesOf', 'listToRoman', 'listTypedOf',
+  'isContainerMarkLine', 'isRtlLang', 'kerningOf', 'labelFaceOf', 'langPack', 'layoutStyled', 'letterRoles', 'listItemsOf', 'listMarkShown', 'listRoman', 'listSeriesOf', 'listToRoman', 'listTypedOf',
   'logIsDark', 'logLineDir', 'logLineHtml', 'logLines', 'looseListBlocks', 'lucideKey', 'marginColumnRules', 'marginInkCache',
   'marginInkOf', 'marginNamesCache', 'marginNamesOf', 'marginNoteHtml', 'marginNoteParas', 'mdLinkRe',
   'normalizeCoverRecipe', 'normalizeCustomFont', 'normalizeHeaderDesign', 'normalizeHeaderElement',
@@ -102,8 +102,9 @@ export const EPUB_CLOSURE: readonly string[] = [
  *  readBook already gives meta, print choices and missing keys 1.0's
  *  defaults; these are the per-item normalizations it leaves as stored
  *  (a section without `included`, say). Held to the studio by the parity
- *  test. `colour` arrives as state.bookColour (epubState). */
-const ARRIVE = `(s) => {
+ *  test. `colour` arrives as state.bookColour (epubState). The share's
+ *  look (src/book/look/closure.ts) enters a book the same way. */
+export const ARRIVE = `(s) => {
   s.theme = Object.assign({}, PRESETS[0].theme, s.theme);
   s.theme.header = s.theme.header ? normalizeHeaderDesign(s.theme.header, s.theme) : null;
   if (!s.theme.header) delete s.theme.header;
@@ -120,10 +121,13 @@ const ARRIVE = `(s) => {
   return s;
 }`;
 
+/** The interface language's arrival, run inside the context: t() reads uiLangState. */
+export const SET_UI_LANG = '(l) => { uiLangState = UI_STRINGS[l] ? l : "en"; }';
+
 /** Lift EPUB_CLOSURE (plus the string tables) out of the studio, in
  *  studio order. Throws naming every declaration that is missing. */
 export function extractEpubSource(studioHtml: string, names: readonly string[] = EPUB_CLOSURE): ClosureSource {
-  const api = `\n;globalThis.__beukEpub = { buildEpubBlob, epubFiles, ensureScriptFonts, platformFilename, t, setUiLang: (l) => { uiLangState = UI_STRINGS[l] ? l : "en"; }, arrive: ${ARRIVE} };\n`;
+  const api = `\n;globalThis.__beukEpub = { buildEpubBlob, epubFiles, ensureScriptFonts, platformFilename, t, setUiLang: ${SET_UI_LANG}, arrive: ${ARRIVE} };\n`;
   return extractStudioSource(studioHtml, names, { listRef: 'src/book/epub/closure.ts EPUB_CLOSURE', api, stringTables: true });
 }
 

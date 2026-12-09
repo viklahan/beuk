@@ -11,7 +11,12 @@
       "type.titleSpacingStandard": "Standard",
       "type.titleSpacingOpen": "Open",
       "type.titleSpacingWide": "Wide",
-      "type.titleSpacingHint": "Print always shows title spacing; some e-readers ignore it."
+      "type.titleSpacingHint": "Print always shows title spacing; some e-readers ignore it.",
+      "type.titleSpacingTight": "Tight",
+      "type.kerning": "Kerning",
+      "type.kerningOn": "On",
+      "type.kerningOff": "Off",
+      "type.kerningHint": "Sets letter pairs such as AV and To closer together. Print always follows it; some e-readers ignore Off."
     },
     "es": {
       "type.fineTune": "Ajuste fino",
@@ -23,7 +28,12 @@
       "type.titleSpacingStandard": "Estándar",
       "type.titleSpacingOpen": "Abierto",
       "type.titleSpacingWide": "Amplio",
-      "type.titleSpacingHint": "La impresión siempre muestra el espaciado del título; algunos lectores electrónicos lo ignoran."
+      "type.titleSpacingHint": "La impresión siempre muestra el espaciado del título; algunos lectores electrónicos lo ignoran.",
+      "type.titleSpacingTight": "Ajustado",
+      "type.kerning": "Interletraje de pares",
+      "type.kerningOn": "Activado",
+      "type.kerningOff": "Desactivado",
+      "type.kerningHint": "Acerca pares de letras como AV y To. La impresión siempre lo respeta; algunos lectores electrónicos ignoran «Desactivado»."
     },
     "fr": {
       "type.fineTune": "Réglages fins",
@@ -35,7 +45,12 @@
       "type.titleSpacingStandard": "Standard",
       "type.titleSpacingOpen": "Aéré",
       "type.titleSpacingWide": "Large",
-      "type.titleSpacingHint": "L’impression montre toujours l’interlettrage du titre ; certaines liseuses l’ignorent."
+      "type.titleSpacingHint": "L’impression montre toujours l’interlettrage du titre ; certaines liseuses l’ignorent.",
+      "type.titleSpacingTight": "Serré",
+      "type.kerning": "Crénage",
+      "type.kerningOn": "Activé",
+      "type.kerningOff": "Désactivé",
+      "type.kerningHint": "Rapproche les paires de lettres comme AV et To. L’impression le respecte toujours ; certaines liseuses ignorent « Désactivé »."
     },
     "de": {
       "type.fineTune": "Feinabstimmung",
@@ -47,7 +62,12 @@
       "type.titleSpacingStandard": "Standard",
       "type.titleSpacingOpen": "Weit",
       "type.titleSpacingWide": "Sehr weit",
-      "type.titleSpacingHint": "Im Druck ist die Laufweite des Titels immer zu sehen; manche E-Reader ignorieren sie."
+      "type.titleSpacingHint": "Im Druck ist die Laufweite des Titels immer zu sehen; manche E-Reader ignorieren sie.",
+      "type.titleSpacingTight": "Eng",
+      "type.kerning": "Unterschneidung",
+      "type.kerningOn": "Ein",
+      "type.kerningOff": "Aus",
+      "type.kerningHint": "Rückt Buchstabenpaare wie AV und To enger zusammen. Der Druck folgt dem immer; manche E-Reader ignorieren „Aus“."
     },
     "it": {
       "type.fineTune": "Regolazione fine",
@@ -59,7 +79,12 @@
       "type.titleSpacingStandard": "Standard",
       "type.titleSpacingOpen": "Ariosa",
       "type.titleSpacingWide": "Ampia",
-      "type.titleSpacingHint": "La stampa mostra sempre la spaziatura del titolo; alcuni e-reader la ignorano."
+      "type.titleSpacingHint": "La stampa mostra sempre la spaziatura del titolo; alcuni e-reader la ignorano.",
+      "type.titleSpacingTight": "Stretta",
+      "type.kerning": "Crenatura",
+      "type.kerningOn": "Attivato",
+      "type.kerningOff": "Disattivato",
+      "type.kerningHint": "Avvicina coppie di lettere come AV e To. La stampa lo rispetta sempre; alcuni e-reader ignorano «Disattivato»."
     },
     "pt": {
       "type.fineTune": "Ajuste fino",
@@ -71,7 +96,12 @@
       "type.titleSpacingStandard": "Padrão",
       "type.titleSpacingOpen": "Aberto",
       "type.titleSpacingWide": "Largo",
-      "type.titleSpacingHint": "A impressão mostra sempre o espaçamento do título; alguns leitores eletrónicos ignoram-no."
+      "type.titleSpacingHint": "A impressão mostra sempre o espaçamento do título; alguns leitores eletrónicos ignoram-no.",
+      "type.titleSpacingTight": "Apertado",
+      "type.kerning": "Ajuste de pares",
+      "type.kerningOn": "Ativado",
+      "type.kerningOff": "Desativado",
+      "type.kerningHint": "Aproxima pares de letras como AV e To. A impressão respeita-o sempre; alguns leitores de e-books ignoram «Desativado»."
     },
     "nl": {
       "type.fineTune": "Fijnafstelling",
@@ -83,7 +113,12 @@
       "type.titleSpacingStandard": "Standaard",
       "type.titleSpacingOpen": "Ruim",
       "type.titleSpacingWide": "Breed",
-      "type.titleSpacingHint": "In druk is de titelspatiëring altijd zichtbaar; sommige e-readers negeren die."
+      "type.titleSpacingHint": "In druk is de titelspatiëring altijd zichtbaar; sommige e-readers negeren die.",
+      "type.titleSpacingTight": "Nauw",
+      "type.kerning": "Spatiëring per letterpaar",
+      "type.kerningOn": "Aan",
+      "type.kerningOff": "Uit",
+      "type.kerningHint": "Zet letterparen zoals AV en To dichter bij elkaar. Druk volgt het altijd; sommige e-readers negeren ‘Uit’."
     },
     "pl": {
       "type.fineTune": "Dostrajanie",
@@ -95,7 +130,12 @@
       "type.titleSpacingStandard": "Standardowe",
       "type.titleSpacingOpen": "Lekkie",
       "type.titleSpacingWide": "Szerokie",
-      "type.titleSpacingHint": "W druku rozstrzelenie tytułu jest zawsze widoczne; niektóre czytniki je ignorują."
+      "type.titleSpacingHint": "W druku rozstrzelenie tytułu jest zawsze widoczne; niektóre czytniki je ignorują.",
+      "type.titleSpacingTight": "Ciasne",
+      "type.kerning": "Podcinanie par liter",
+      "type.kerningOn": "Włączone",
+      "type.kerningOff": "Wyłączone",
+      "type.kerningHint": "Przysuwa do siebie pary liter, takie jak AV i To. Druk zawsze to uwzględnia; niektóre czytniki ignorują „Wyłączone”."
     },
     "ru": {
       "type.fineTune": "Тонкая настройка",
@@ -107,7 +147,12 @@
       "type.titleSpacingStandard": "Стандартная",
       "type.titleSpacingOpen": "Свободная",
       "type.titleSpacingWide": "Широкая",
-      "type.titleSpacingHint": "В печати разрядка заголовка видна всегда; некоторые ридеры её игнорируют."
+      "type.titleSpacingHint": "В печати разрядка заголовка видна всегда; некоторые ридеры её игнорируют.",
+      "type.titleSpacingTight": "Плотная",
+      "type.kerning": "Кернинг",
+      "type.kerningOn": "Вкл.",
+      "type.kerningOff": "Выкл.",
+      "type.kerningHint": "Сближает пары букв, например AV и To. Печать всегда это учитывает; некоторые электронные читалки игнорируют «Выкл.»."
     },
     "tr": {
       "type.fineTune": "İnce ayar",
@@ -119,7 +164,12 @@
       "type.titleSpacingStandard": "Standart",
       "type.titleSpacingOpen": "Açık",
       "type.titleSpacingWide": "Geniş",
-      "type.titleSpacingHint": "Baskıda başlık harf aralığı her zaman görünür; bazı e-okuyucular onu yok sayar."
+      "type.titleSpacingHint": "Baskıda başlık harf aralığı her zaman görünür; bazı e-okuyucular onu yok sayar.",
+      "type.titleSpacingTight": "Sıkı",
+      "type.kerning": "Harf çifti aralığı",
+      "type.kerningOn": "Açık",
+      "type.kerningOff": "Kapalı",
+      "type.kerningHint": "AV ve To gibi harf çiftlerini birbirine yaklaştırır. Baskı bunu her zaman uygular; bazı e-okuyucular “Kapalı” ayarını yok sayar."
     },
     "ar": {
       "type.fineTune": "ضبط دقيق",
@@ -131,7 +181,12 @@
       "type.titleSpacingStandard": "قياسي",
       "type.titleSpacingOpen": "مريح",
       "type.titleSpacingWide": "واسع",
-      "type.titleSpacingHint": "يظهر تباعد أحرف العنوان دائمًا في الطباعة؛ وبعض أجهزة القراءة تتجاهله."
+      "type.titleSpacingHint": "يظهر تباعد أحرف العنوان دائمًا في الطباعة؛ وبعض أجهزة القراءة تتجاهله.",
+      "type.titleSpacingTight": "متقارب",
+      "type.kerning": "ضبط أزواج الأحرف",
+      "type.kerningOn": "مفعَّل",
+      "type.kerningOff": "معطَّل",
+      "type.kerningHint": "يقرّب أزواج الأحرف مثل AV وTo. تلتزم الطباعة به دائمًا؛ وتتجاهل بعض أجهزة القراءة الإلكترونية خيار «معطَّل»."
     },
     "hi": {
       "type.fineTune": "बारीक़ी से सेट करें",
@@ -143,7 +198,12 @@
       "type.titleSpacingStandard": "सामान्य",
       "type.titleSpacingOpen": "थोड़ी ज़्यादा",
       "type.titleSpacingWide": "ज़्यादा",
-      "type.titleSpacingHint": "प्रिंट में शीर्षक के अक्षरों की दूरी हमेशा दिखती है; कुछ ई-रीडर इसे नहीं दिखाते।"
+      "type.titleSpacingHint": "प्रिंट में शीर्षक के अक्षरों की दूरी हमेशा दिखती है; कुछ ई-रीडर इसे नहीं दिखाते।",
+      "type.titleSpacingTight": "थोड़ी कम",
+      "type.kerning": "अक्षर-युग्म दूरी",
+      "type.kerningOn": "चालू",
+      "type.kerningOff": "बंद",
+      "type.kerningHint": "AV और To जैसे अक्षर-युग्मों को पास लाता है। छपाई में यह हमेशा लागू होता है; कुछ ई-रीडर ‘बंद’ को अनदेखा करते हैं।"
     },
     "mr": {
       "type.fineTune": "सूक्ष्म जुळवणी",
@@ -155,7 +215,12 @@
       "type.titleSpacingStandard": "नेहमीचे",
       "type.titleSpacingOpen": "थोडे जास्त",
       "type.titleSpacingWide": "जास्त",
-      "type.titleSpacingHint": "प्रिंटमध्ये शीर्षकातील अक्षरांमधील अंतर नेहमी दिसते; काही ई-रीडर ते दाखवत नाहीत."
+      "type.titleSpacingHint": "प्रिंटमध्ये शीर्षकातील अक्षरांमधील अंतर नेहमी दिसते; काही ई-रीडर ते दाखवत नाहीत.",
+      "type.titleSpacingTight": "थोडे कमी",
+      "type.kerning": "अक्षर-जोडी अंतर",
+      "type.kerningOn": "चालू",
+      "type.kerningOff": "बंद",
+      "type.kerningHint": "AV आणि To सारख्या अक्षर-जोड्या जवळ आणते. छपाईत हे नेहमी लागू होते; काही ई-रीडर ‘बंद’ दुर्लक्षित करतात."
     },
     "ja": {
       "type.fineTune": "微調整",
@@ -167,7 +232,12 @@
       "type.titleSpacingStandard": "標準",
       "type.titleSpacingOpen": "ゆったり",
       "type.titleSpacingWide": "広め",
-      "type.titleSpacingHint": "印刷では常にタイトルの字間が反映されます。一部の電子書籍リーダーでは無視されます。"
+      "type.titleSpacingHint": "印刷では常にタイトルの字間が反映されます。一部の電子書籍リーダーでは無視されます。",
+      "type.titleSpacingTight": "狭め",
+      "type.kerning": "カーニング",
+      "type.kerningOn": "オン",
+      "type.kerningOff": "オフ",
+      "type.kerningHint": "AV や To のような文字の組み合わせの間隔を詰めます。印刷では常に反映されますが、一部の電子書籍リーダーは「オフ」を無視します。"
     },
     "zh-Hans": {
       "type.fineTune": "微调",
@@ -179,7 +249,12 @@
       "type.titleSpacingStandard": "标准",
       "type.titleSpacingOpen": "稍宽",
       "type.titleSpacingWide": "宽",
-      "type.titleSpacingHint": "印刷时标题字距始终生效；有些电子阅读器会忽略它。"
+      "type.titleSpacingHint": "印刷时标题字距始终生效；有些电子阅读器会忽略它。",
+      "type.titleSpacingTight": "稍紧",
+      "type.kerning": "字偶间距",
+      "type.kerningOn": "开",
+      "type.kerningOff": "关",
+      "type.kerningHint": "让 AV、To 这类字母组合靠得更紧。印刷始终遵循此设置；部分电子阅读器会忽略“关”。"
     }
   },
   "html": {
@@ -187,9 +262,9 @@
     "frame": {
       "before": [
         "      /* ==== BEUK:finetune strings ==== — the Typography Studio's Fine-tune disclosure under Chapter Header Style: its",
-        "         name, the chapter title's size and spacing with three named steps each, and the one hint (V, 2026-12-02).",
+        "         name, the chapter title's size and spacing in named steps, and the one hint (V, 2026-12-02); Tight and the book's Kerning (2026-12-08).",
         "         English and the 12 packs beside it here; Hindi and Marathi in BEUK:ui-hi-mr. All 14 beside English are UNSIGNED",
-        "         drafts for V's sign-off: docs/strings-pending-signoff.md, section 34. */",
+        "         drafts: docs/strings-pending-signoff.md, sections 34 (signed off) and 44. */",
         "      const FINETUNE_STRINGS = "
       ],
       "after": [

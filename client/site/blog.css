@@ -62,6 +62,14 @@
 .post-pic{margin:0 0 30px}
 .post-pic img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .post-pic.tall img{width:auto;max-width:100%;max-height:560px;margin:0 auto}
+/* a picture inside the article (import_post.py, pictures.txt): the lead picture's frame, between paragraphs */
+.post-body figure.pic{margin:24px 0 26px}
+.post-body figure.pic img{width:100%;border-radius:10px;border:1px solid var(--line)}
+.post-body figure.pic.tall img{width:auto;max-width:100%;max-height:560px;margin:0 auto}
+/* a picture's caption, where the article wrote one (V, 2026-12-05: "keep captions + alt"): the stamp caption's face and colour */
+.post-pic figcaption,.post-body figure.pic figcaption{margin-top:10px;font-family:var(--ui);font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
+/* a row naming the group of rows under it (import_post.py: tr.grp, one cell across the table) */
+.post-body tr.grp td{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);padding-top:16px}
 
 .post-body h2{font-size:clamp(23px,2.8vw,28px);margin:6px 0 14px;scroll-margin-top:84px}
 .post-body h3{font-size:20px;margin:26px 0 10px}
@@ -73,11 +81,26 @@
 .post-body ul,.post-body ol{margin:0 0 18px;padding-inline-start:24px}
 .post-body li{margin:6px 0}
 .post-body li::marker{color:var(--amber2)}
+/* The text set as a book sets it (V, 2026-12-06: "the right side of all the articles need to be spaced
+   correctly"), on screens wide enough for it. Hyphenated by the browser everywhere (the page is lang="en"):
+   a word breaks only with six letters or more, three or more on each side. Justified only above 700 px
+   (V, 2026-12-06, after measuring the live blog in Chromium: on a phone's ~38-character line, 51% of
+   justified lines had word gaps at least double a normal space, 17% on desktop; Chromium never hyphenates a
+   capitalised word, so names leave gaps). Phones read left-aligned, with even word spacing. The pull quote
+   stays centred and the labels whole; headings, captions, tables and the sources keep their own alignment. */
+.post-body p,.post-body li,.post-body blockquote{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3}
+@media(min-width:701px){.post-body p,.post-body li,.post-body blockquote{text-align:justify}}
+.post-body aside.pull p{text-align:center;-webkit-hyphens:manual;hyphens:manual}
+.post-body p.label{-webkit-hyphens:manual;hyphens:manual}
 .post sup{font-family:var(--ui);font-size:.62em;font-weight:700;line-height:0;margin-inline-start:1px}
 .post sup a{color:var(--accent);text-decoration:none}
 .post sup a:hover{text-decoration:underline}
 
 .post-body p.lede::first-letter{float:left;font-weight:650;font-size:3.6em;line-height:.8;margin:.08em .1em 0 0;color:var(--accent2)}
+/* The article opens on the lede's drop cap; each section opens on its first line in small caps (V, 2026-12-07,
+   chosen over the first three words: no article file changes). Only a plain paragraph straight after a section
+   heading; Literata as served has no small caps, so the browser draws them from the capitals. */
+.post-body h2+p:not([class])::first-line{font-variant-caps:small-caps;letter-spacing:.04em}
 .post-body p.label{font-family:var(--ui);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--amber2);margin:22px 0 6px}
 .post-body .example{background:var(--bg2);border:1px solid var(--line);border-inline-start:3px solid var(--amber);border-radius:10px;padding:14px 20px 4px;margin:0 0 20px;font-size:.94em}
 .post-body .example p.label{margin-top:4px}
@@ -92,8 +115,13 @@
 .post-body blockquote p{margin:0 0 8px}
 .post-body cite{display:block;font-family:var(--ui);font-style:normal;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin-top:6px}
 .post-body blockquote.excerpt{font-style:normal;font-size:.95em;background:var(--bg2);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:10px;padding:14px 20px}
-.post-body aside.pull{margin:28px 0;padding:18px 0;border-top:2px solid var(--amber);border-bottom:1px solid var(--line);text-align:center}
+.post-body aside.pull{margin:28px 0;padding:18px 0;border-top:2px solid var(--amber);border-bottom:2px solid var(--amber);text-align:center}
 .post-body aside.pull p{font-size:clamp(20px,2.6vw,24px);font-style:italic;line-height:1.4;margin:0 0 8px;color:var(--accent2)}
+/* A featured quote: a quote, as many as an article likes, in the pull quote's look (V, 2026-12-07). The pull quote
+   stays the article's one; this one is a <blockquote> with its <cite>. Centred and unhyphenated, as the pull quote. */
+.post-body blockquote.featured{margin:28px 0;padding:18px 0;border:0;border-top:2px solid var(--amber);border-bottom:2px solid var(--amber);text-align:center;font-size:clamp(20px,2.6vw,24px);line-height:1.4;color:var(--accent2);-webkit-hyphens:manual;hyphens:manual}
+.post-body blockquote.featured p{margin:0 0 8px}
+.post-body blockquote.featured cite{margin-top:8px}
 
 .post-body .tablewrap{overflow-x:auto;margin:0 0 20px;border:1px solid var(--line);border-radius:10px}
 .post-body table{width:100%;border-collapse:collapse;font-family:var(--ui);font-size:14.5px;line-height:1.45}
@@ -123,7 +151,20 @@
 .post .sources li:target{background:var(--bg2);outline:1px solid var(--line);border-radius:6px}
 .post .sources a{color:var(--accent2);overflow-wrap:anywhere}
 .post .src-title{font-weight:700;color:var(--ink)}
+/* every source the same way (2026-12-05): the title is the link, underlined in the link colour; no address is printed */
+.post .src-title a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent2);text-underline-offset:3px}
+.post .src-title a:hover{color:var(--accent2)}
 .post .src-pub{font-style:italic}
+/* The sources end the article as one line, "Sources (24)", that opens the list in place (V, 2026-12-06:
+   no notes in the text; 10 of 11 blog articles measured end with no list). A <details>, no script.
+   The marker is drawn here so it looks the same in every browser. */
+.post .src-all summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.post .src-all summary::-webkit-details-marker{display:none}
+.post .src-all summary::before{content:"\25B8";font-family:var(--ui);font-size:17px;line-height:1;color:var(--amber2)}
+.post .src-all[open] summary::before{content:"\25BE"}
+.post .src-all summary h2{margin:0}
+.post .src-all summary:hover h2,.post .src-all summary:focus-visible h2{color:var(--accent2)}
+.post .src-all[open] summary{margin-bottom:12px}
 
 .post-more{max-width:780px;margin:22px auto 0;display:flex;justify-content:space-between;gap:16px}
 .post-more a{flex:1;max-width:48%;display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--ink);text-decoration:none;font-family:var(--book);font-weight:600;line-height:1.3}
@@ -133,3 +174,21 @@
 .post-more a.newer span::after{content:"\00a0\2192"}
 .post-more a:hover{border-color:var(--accent)}
 @media(max-width:560px){.post-more{flex-direction:column}.post-more a{max-width:none}}
+/* the closer: the article's last section, set apart as a card the reader takes away (V, 2026-12-06) */
+.post-body section.closer{background:var(--ink);color:#f6f1e3;border-radius:14px;padding:24px 28px 22px;margin:8px 0 6px}
+.post-body section.closer h2{font-family:var(--ui);font-size:12.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;line-height:1.5;color:#e3bd6a;margin:0 0 14px}
+.post-body section.closer p,.post-body section.closer li{color:#f6f1e3;text-align:start;-webkit-hyphens:manual;hyphens:manual}
+.post-body section.closer p.label{color:#e3bd6a;margin:18px 0 4px}
+.post-body section.closer ul:last-child,.post-body section.closer ol:last-child,.post-body section.closer p:last-child{margin-bottom:0}
+.post-body section.closer a{color:#f0cf86}
+.post-body section.closer a:hover{color:#fff}
+.post-body section.closer strong,.post-body section.closer b{color:#fff}
+.post-body section.closer code{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#f6f1e3}
+.post-body section.closer li::marker{color:#e3bd6a}
+.post-body section.closer ul.check li::before,.post-body section.closer ol.check li::before{border-color:#e3bd6a;color:#e3bd6a}
+.post-body section.closer ol:not(.check){list-style:none;padding:0;counter-reset:step}
+.post-body section.closer ol:not(.check)>li{counter-increment:step;position:relative;padding-inline-start:42px;margin:0 0 12px}
+.post-body section.closer ol:not(.check)>li::before{content:counter(step);position:absolute;inset-inline-start:0;top:-.08em;font-family:var(--book);font-weight:700;font-size:1.5em;line-height:1;color:#e3bd6a}
+.post-body section.closer blockquote.excerpt{background:rgba(255,255,255,.07);border-inline-start-color:#e3bd6a;color:#f6f1e3;border-radius:0 8px 8px 0;padding:12px 16px;text-align:start;-webkit-hyphens:manual;hyphens:manual}
+.post-body section.closer blockquote.excerpt p{color:#f6f1e3}
+@media(max-width:560px){.post-body section.closer{padding:20px 18px 18px;border-radius:12px}}

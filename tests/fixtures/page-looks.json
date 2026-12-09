@@ -98,6 +98,8 @@
 
     "GET /read/:token": { "look": "share-reader", "samples": [{ "path": "/read/{shareToken}", "status": 200 }, { "path": "/read/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "status": 404 }], "reason": "The beta readers' reading copy (and its gone / not-found pages), on warmth.css with its own style; readers with no account see it." },
     "GET /read/:token/img/:imageId": { "look": "not-a-page", "reason": "A picture from the shared book." },
+    "GET /read/:token/book.css": { "look": "not-a-page", "reason": "The book's own stylesheet, for a share shown in the book's look (BEUK:booklook); 404 while the share has no ready look." },
+    "GET /read/:token/font/:file": { "look": "not-a-page", "reason": "One of the book's uploaded fonts (font bytes, BEUK:booklook-fonts), for a share shown in the book's look; 404 unless the ready look serves that font." },
     "GET /read/:token/comments": { "look": "not-a-page", "reason": "The reader's comments (JSON)." },
     "POST /read/:token/comments": { "look": "not-a-page", "reason": "Posting a comment (JSON)." },
 

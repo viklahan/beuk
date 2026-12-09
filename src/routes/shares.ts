@@ -15,6 +15,8 @@ import {
   READER_FEATURES,
 } from '../shares/reader.js';
 import { pickLang } from '../i18n/server.js';
+import { lookStatusOf, startLookBuild, type LookJobDeps } from '../shares/lookJob.js';
+import { LOOK_FONT_TYPES, isServedFont, lookFontFaceCss, type StoredLook } from '../shares/look.js';
 
 /**
  * Beta-reader share links.
@@ -44,9 +46,16 @@ import { pickLang } from '../i18n/server.js';
  * Public surface (no account, /read — Caddy proxies /read* to the app):
  *   GET  /read/:token[?c=n]        the read-only reader page, chapter n
  *   GET  /read/:token/img/:id      a picture from the frozen copy
+ *   GET  /read/:token/book.css     the book's own stylesheet, when the share wears its look
+ *   GET  /read/:token/font/:file   one of the book's uploaded fonts (<sha>.<ext>), when the look serves it
  *   GET  /read/:token/comments     the share's comments (no owner data, no IP hash)
  *   POST /read/:token/comments     leave a comment (rate-limited, capped, honeypot)
  * Revoked or expired → a calm 410 page (JSON 410 on the comment API).
+ *
+ * BEUK:booklook — making or republishing a share (never an ARC campaign's)
+ * starts the build of the book's own look in the background (src/shares/
+ * lookJob.ts); the answer does not wait for it. The list says how it went
+ * (look: { status, why }); once it is ready the reader page wears it.
  *
  * A token is either the share's open link (shares.token_hash) or a named
  * link (share_recipients.token_hash): the same frozen copy, its own
@@ -153,6 +162,9 @@ interface ShareRow {
   open_link_closed_at: string | null;
   allow_comments: boolean;
   reader_name_required: boolean;
+  look_status: string | null;
+  look_why: string | null;
+  look_started_at: Date | null;
   reader_count?: string | number;
   comment_count?: string | number;
   open_comment_count?: string | number;
@@ -209,6 +221,7 @@ function shareJson(row: ShareRow, now: Date) {
     readerCount: Number(row.reader_count ?? 0),
     commentCount: Number(row.comment_count ?? 0),
     openCommentCount: Number(row.open_comment_count ?? 0),
+    look: lookStatusOf(row, now),
   };
 }
 
@@ -303,11 +316,38 @@ function parseExpiry(body: Record<string, unknown>, now: Date): Date | null | un
 }
 
 const SHARE_COLS = `s.id, s.owner_id, s.manuscript_id, s.title, s.snapshot, s.published_at, s.created_at,
-  s.expires_at, s.revoked_at, s.open_link_closed_at, s.allow_comments, s.reader_name_required`;
+  s.expires_at, s.revoked_at, s.open_link_closed_at, s.allow_comments, s.reader_name_required,
+  s.look_status, s.look_why, s.look_started_at`;
 
-export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date()): Router {
+/** BEUK:booklook — what the owner routes need to build a share's look: the
+ *  EPUB build queue and its limits (app.ts), and, for tests, a stand-in
+ *  studio and the queue-retry timing. Absent, no look is built (look_status
+ *  stays null and the share reads plain, as every share did before). */
+export type ShareLookDeps = Omit<LookJobDeps, 'db' | 'now'>;
+
+export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date(), look?: ShareLookDeps): Router {
   const router = Router();
   router.use(requireAuth(db));
+
+  /** Start the share's look build without waiting for it; never for an ARC
+   *  campaign's share. True when a build was started (its first write, the
+   *  'building' stamp, is already on its way). `docUpdatedAt` is the
+   *  manuscript's updated_at read with the doc the snapshot was made from. */
+  const buildLook = async (share: { id: string; manuscriptId: string }, ownerId: string, docUpdatedAt: string): Promise<boolean> => {
+    if (!look) return false;
+    try {
+      const arc = await db.query('select exists (select 1 from arc_campaigns where share_id = $1) as arc', [share.id]);
+      if ((arc.rows[0] as { arc?: boolean } | undefined)?.arc) return false;
+      void startLookBuild({ ...look, db, now }, { id: share.id, ownerId, manuscriptId: share.manuscriptId, docUpdatedAt });
+      return true;
+    } catch (err) {
+      console.error('share.look_not_started', share.id, err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  };
+  /** The answer's share, saying 'building' when a build was just started. */
+  const building = (row: ShareRow, started: boolean): ShareRow =>
+    started ? { ...row, look_status: 'building', look_why: null, look_started_at: now() } : row;
 
   const loadOwned = async (req: Request): Promise<ShareRow | null> => {
     if (!UUID_RE.test(req.params.id)) return null;
@@ -330,8 +370,9 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date()): Ro
       const body = (req.body ?? {}) as Record<string, unknown>;
       const manuscriptId = typeof body.manuscriptId === 'string' ? body.manuscriptId : '';
       if (!UUID_RE.test(manuscriptId)) return res.status(400).json({ error: 'manuscriptId is required' });
-      const m = await db.query<{ id: string; title: string; doc: unknown }>(
-        'select id, title, doc from manuscripts where id = $1 and user_id = $2',
+      // updated_at in the same read as the doc: the look build's stamp (a later save leaves the look plain: changed).
+      const m = await db.query<{ id: string; title: string; doc: unknown; updated_at: string }>(
+        'select id, title, doc, updated_at::text as updated_at from manuscripts where id = $1 and user_id = $2',
         [manuscriptId, req.user!.id],
       );
       const manuscript = m.rows[0];
@@ -348,7 +389,8 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date()): Ro
            allow_comments, reader_name_required)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          returning id, owner_id, manuscript_id, title, snapshot, published_at, created_at, expires_at,
-           revoked_at, open_link_closed_at, allow_comments, reader_name_required`,
+           revoked_at, open_link_closed_at, allow_comments, reader_name_required,
+           look_status, look_why, look_started_at`,
         [
           req.user!.id,
           manuscript.id,
@@ -361,9 +403,10 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date()): Ro
           body.readerNameRequired !== false,
         ],
       );
+      const started = await buildLook({ id: created.rows[0].id, manuscriptId: manuscript.id }, req.user!.id, manuscript.updated_at);
       // The token is returned exactly once; only its hash is stored.
       return res.status(201).json({
-        share: shareJson(created.rows[0], now()),
+        share: shareJson(building(created.rows[0], started), now()),
         token,
         path: `/read/${token}`,
       });
@@ -458,19 +501,25 @@ export function shareOwnerRoutes(db: Db, now: () => Date = () => new Date()): Ro
       if (share.revoked_at) return res.status(409).json({ error: 'this link is revoked — create a new one instead' });
       if (!share.manuscript_id)
         return res.status(409).json({ error: 'the manuscript this copy came from is no longer on your shelf' });
-      const m = await db.query<{ title: string; doc: unknown }>(
-        'select title, doc from manuscripts where id = $1 and user_id = $2',
+      const m = await db.query<{ title: string; doc: unknown; updated_at: string }>(
+        'select title, doc, updated_at::text as updated_at from manuscripts where id = $1 and user_id = $2',
         [share.manuscript_id, req.user!.id],
       );
       if (!m.rows[0])
         return res.status(409).json({ error: 'the manuscript this copy came from is no longer on your shelf' });
       const { snapshot, images } = renderSnapshot(await hydrateDoc(db, req.user!.id, m.rows[0].doc), m.rows[0].title);
+      // BEUK:booklook — the old look goes in the same write as the new snapshot: its text and
+      // pins belong to the old copy (and its pictures were in the images replaced here), so
+      // readers get the new plain copy until the new look is ready, even if that build never
+      // starts. Clearing look_started_at also leaves any older build in flight nothing to write.
       const r = await db.query<ShareRow>(
-        `update shares s set snapshot = $3, images = $4, published_at = now()
+        `update shares s set snapshot = $3, images = $4, published_at = now(),
+           look = null, look_status = null, look_why = null, look_started_at = null
          where s.id = $1 and s.owner_id = $2 returning ${SHARE_COLS}`,
         [share.id, req.user!.id, JSON.stringify(snapshot), JSON.stringify(images)],
       );
-      return res.json({ share: shareJson(r.rows[0], now()) });
+      const started = await buildLook({ id: share.id, manuscriptId: share.manuscript_id }, req.user!.id, m.rows[0].updated_at);
+      return res.json({ share: shareJson(building(r.rows[0], started), now()) });
     } catch (err) {
       return next(err);
     }
@@ -805,6 +854,22 @@ export function shareReaderRoutes(
   const statusOf = (t: Resolved, at: Date) =>
     t.recipient ? recipientStatus(t.share, t.recipient, at) : openLinkStatus(t.share, at);
 
+  /** BEUK:booklook — the share's look, only when it is ready and of a shape
+   *  this page reads; anything else is null and the page is plain. The font
+   *  bytes stay in the row (only the font route reads them). */
+  const readyLook = async (shareId: string): Promise<StoredLook | null> => {
+    const r = await db.query<{ look: StoredLook | null }>(
+      `select look - 'fontFiles' as look from shares where id = $1 and look_status = 'ready'`,
+      [shareId],
+    );
+    const look = r.rows[0]?.look;
+    if (!look || look.v !== 1 || typeof look.css !== 'string' || !Array.isArray(look.sections) || !look.sections.length) return null;
+    const ok = look.sections.every(
+      (s) => s && typeof s.id === 'string' && typeof s.label === 'string' && typeof s.html === 'string' && typeof s.comments === 'boolean',
+    );
+    return ok ? look : null;
+  };
+
   const sendPage = (res: Response, code: number, render: (nonce: string) => string) => {
     const nonce = randomBytes(16).toString('base64');
     res.status(code).set(readerHeaders(nonce)).type('html').send(render(nonce));
@@ -821,7 +886,10 @@ export function shareReaderRoutes(
       const st = statusOf(t, at);
       // The same calm page as the open link: it never names the reader.
       if (st !== 'active') return sendPage(res, 410, (n) => renderGonePage(n, st, lang));
-      const c = Number.parseInt(String(req.query.c ?? '0'), 10);
+      // BEUK:sharecontents — no ?c=, or one that names no page (empty, garbled): the share's start page (renderReaderPage)
+      const asked = Number.parseInt(String(req.query.c ?? ''), 10);
+      const c = Number.isFinite(asked) ? asked : null;
+      const look = (await readyLook(share.id)) ?? undefined;
       if (recipient) {
         // A named open is not an anonymous reader: no cookie, no
         // share_readers row; first open once, last open at most hourly.
@@ -840,11 +908,12 @@ export function shareReaderRoutes(
             nonce,
             token: req.params.token,
             snapshot: share.snapshot,
-            chapter: Number.isFinite(c) ? c : 0,
+            chapter: c,
             allowComments: share.allow_comments,
             readerNameRequired: share.reader_name_required,
             recipient: { name: recipient.name, createdAt },
             lang,
+            look,
           }),
         );
       }
@@ -869,12 +938,73 @@ export function shareReaderRoutes(
           nonce,
           token: req.params.token,
           snapshot: share.snapshot,
-          chapter: Number.isFinite(c) ? c : 0,
+          chapter: c,
           allowComments: share.allow_comments,
           readerNameRequired: share.reader_name_required,
           lang,
+          look,
         }),
       );
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  /* BEUK:booklook — the book's own stylesheet (the stored look's, already
+     checked by checkLookCss at build time), same origin so the page's
+     style-src 'self' covers it. 404 with no ready look; 410 for a closed
+     link, as the page. BEUK:booklook-fonts — it leads with the @font-face
+     rules for the uploaded fonts the look serves, written here from their
+     checked fields (never from the writer's stylesheet), each pointing at
+     the font route under the token this sheet was asked under. */
+  router.get('/:token/book.css', async (req, res, next) => {
+    try {
+      const t = await resolveToken(req.params.token);
+      if (!t) return res.status(404).end();
+      if (statusOf(t, now()) !== 'active') return res.status(410).end();
+      const look = await readyLook(t.share.id);
+      if (!look) return res.status(404).end();
+      res.set({
+        'Content-Type': 'text/css; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-cache',
+        // The token is in the URL: the fonts this sheet loads never carry it as a referrer.
+        'Referrer-Policy': 'no-referrer',
+      });
+      const faces = lookFontFaceCss(req.params.token, look.fonts);
+      return res.send(faces ? `${faces}\n${look.css}` : look.css);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  /* BEUK:booklook-fonts — one uploaded font of the share's look, by the
+     first 16 hex of its sha256 and its stored extension (the URL's must be
+     the same), with the token's checks and 404/410 order as book.css's.
+     Only bytes the look build checked and stored are sent, typed by the
+     stored extension; font-src 'self' covers them. */
+  router.get('/:token/font/:file', async (req, res, next) => {
+    try {
+      const t = await resolveToken(req.params.token);
+      if (!t) return res.status(404).end();
+      if (statusOf(t, now()) !== 'active') return res.status(410).end();
+      const m = /^([0-9a-f]{16})\.(ttf|otf|woff|woff2)$/.exec(req.params.file);
+      if (!m) return res.status(404).end();
+      const r = await db.query<{ fonts: unknown; data: string | null }>(
+        `select look -> 'fonts' as fonts, look -> 'fontFiles' ->> $2 as data
+         from shares where id = $1 and look_status = 'ready' and look ->> 'v' = '1'`,
+        [t.share.id, m[1]],
+      );
+      const row = r.rows[0];
+      const font = Array.isArray(row?.fonts) ? (row.fonts as unknown[]).filter(isServedFont).find((f) => f.sha === m[1]) : undefined;
+      if (!font || font.ext !== m[2] || typeof row?.data !== 'string' || !row.data) return res.status(404).end();
+      res.set({
+        'Content-Type': LOOK_FONT_TYPES[font.ext],
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-cache',
+        'Referrer-Policy': 'no-referrer',
+      });
+      return res.send(Buffer.from(row.data, 'base64'));
     } catch (err) {
       return next(err);
     }

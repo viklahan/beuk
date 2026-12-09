@@ -2720,6 +2720,12 @@ export const SELF_CHECK_CASES: RegistryCase[] = [
     kind: 'client-only',
     reason: 'Timed in the writer’s own browser; the server has no part in it.',
   },
+  {
+    id: 'insights.axis.labels-apart',
+    title: 'Story Insights chart labels never overlap: the sample’s labels under Chapter rhythm, drawn at four widths and measured in the page, never touch, and the last section is always named',
+    kind: 'client-only',
+    reason: 'Measured with the browser’s own text layout (getBBox) on the chart the studio page draws; the server draws no charts.',
+  },
 
   /* ---- Dictation language + Read Aloud section language (BEUK:dictlang) ---- */
   {

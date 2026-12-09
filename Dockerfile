@@ -31,6 +31,9 @@ COPY src/book ./src/book
 # The Workshop (studio/src/workshop, studio/src/generators) imports the
 # offline generators' types, validation and word lists from src/generators.
 COPY src/generators ./src/generators
+# The import's structure repair (studio/src/closure/index.ts imports
+# src/import/repair-for-import.mjs, which reads manuscript-repair.mjs beside it).
+COPY src/import ./src/import
 # The commit this image is built from (docker-compose.yml build args, set by
 # deploy/install.sh), printed small in the studio's side strip. Empty when
 # unknown: the studio then prints no build at all.

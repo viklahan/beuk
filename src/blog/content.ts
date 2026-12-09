@@ -11,13 +11,17 @@ import { repoRoot } from '../warmth/pages.js';
  *   content/blog/en/<YYYY-MM-DD>-<slug>/post.html      one article
  *   content/blog/en/<YYYY-MM-DD>-<slug>/thumb.jpg      its picture, at most 1600 px on its long side
  *   content/blog/en/<YYYY-MM-DD>-<slug>/thumb-640.jpg  the same, 640 px wide, for the index
+ *   content/blog/en/<YYYY-MM-DD>-<slug>/pic-<n>.jpg    an inline picture, and its pic-<n>-640.jpg, where the
+ *                                                      article has them (<figure class="pic"> in its body)
  *
  * A post is written elsewhere as a page of its own and brought in by
  * tools/blog/import_post.py, which keeps every word and changes only markup
  * (it says how, and proves the words match). post.html is front matter —
  * title, category, date, standfirst, readMinutes, made (the "How this was
  * made" line), thumbnail + thumbnailWidth + thumbnailHeight, importedFrom,
- * and stampCaption where the article captions its stamp (V, 2026-12-03: shown) —
+ * stampCaption where the article captions its stamp (V, 2026-12-03: shown), and
+ * thumbnailAlt + thumbnailCaption where the lead picture is the page's own cover with
+ * its alt text and caption (V, 2026-12-05: "keep captions + alt") —
  * then the article as an HTML fragment, its Sources last. The fragment holds
  * only what BODY_TAGS and BODY_CLASSES allow; checkBlogContent says
  * otherwise, and tests/blog.test.ts holds every post to it.
@@ -39,14 +43,40 @@ export interface BlogPost {
   thumbnail: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
+  /** The lead picture's alt text, where the page wrote one for its own cover; '' (decorative) otherwise. */
+  thumbnailAlt: string;
+  /** The lead picture's caption, as the page wrote it under its cover, or null: none. */
+  thumbnailCaption: string | null;
   /** A short hash of the two pictures' bytes, carried on their addresses as `?v=`. They are
    *  served with a day's public cache, so a picture replaced under an unchanged address stayed
    *  the old one at Cloudflare and in browsers for up to a day (V, 2026-12-03: the beta-readers
    *  picture). '' while either picture is missing; checkBlogContent says so. */
   pictureVersion: string;
+  /** The pictures inside the article (V, 2026-12-03), in reading order: each stands in the body as
+   *  <figure class="pic"><img src="pic-<n>.jpg" width height alt="…" /></figure>, with its own ?v=; the
+   *  alt is "" but where the page placed the picture itself with its alt text, and a <figcaption>
+   *  follows the <img> where it captioned it (V, 2026-12-05: "keep captions + alt"). */
+  pictures: BlogPicture[];
   /** The article as written (an HTML fragment), its Sources last. */
   body: string;
 }
+
+export interface BlogPicture {
+  file: string;
+  width: number;
+  height: number;
+  /** As pictureVersion: the hash of the picture and its 640 px copy, '' while either is missing. */
+  version: string;
+  /** Its alt text as written into the article (HTML-escaped); '' for an illustration. */
+  alt: string;
+  /** Its caption as written into the article (an HTML fragment), or null: none. */
+  caption: string | null;
+}
+
+/** An inline picture, as tools/blog/import_post.py writes it into an article: [1] its file, [2] width,
+ *  [3] height, [4] alt (escaped; '' for an illustration), [5] its caption's inner HTML, if it has one. */
+export const INLINE_PICTURE =
+  /<figure class="pic"><img src="(pic-\d+\.jpg)" width="(\d+)" height="(\d+)" alt="([^"<>]*)" \/>(?:<figcaption>((?:(?!<\/?figcaption|<\/?figure|<img)[^\n])*)<\/figcaption>)?<\/figure>/g;
 
 export interface BlogContent {
   /** Newest first. */
@@ -57,6 +87,15 @@ export interface BlogContent {
 }
 
 export const BLOG_LANGS = ['en'] as const;
+
+/** Posts whose address changed after they went live: old slug -> new slug. The old address, and each of its
+ *  pictures, answers with a 301 to the new one, so a link already shared keeps working (V, 2026-12-06, when
+ *  the folders were dated one a day and two renamed). checkMovedPosts holds the list to the posts: an old
+ *  address is never a post again, and each leads to a post that is there. A Map, so no object key answers. */
+export const MOVED_POSTS: ReadonlyMap<string, string> = new Map([
+  ['ebook-mistakes', 'ebook-mistakes-writers-make'],
+  ['designed-digital-books', '20-beautifully-designed-digital-books'],
+]);
 
 export function blogDir(lang: (typeof BLOG_LANGS)[number] = 'en'): string {
   return path.join(repoRoot(), 'content', 'blog', lang);
@@ -75,7 +114,7 @@ const num = (meta: Record<string, unknown>, key: string, file: string): number =
   return v;
 };
 
-/** The post's picture and its 640 px copy, as one short hash ('' while either is missing). */
+/** A picture and its 640 px copy (the post's own, or one inside the article), as one short hash ('' while either is missing). */
 export function pictureVersion(dir: string, thumbnail: string): string {
   const files = [thumbnail, thumbnail.replace(/\.jpe?g$/i, '-640.jpg')].map((f) => path.join(dir, f));
   if (!files.every((f) => existsSync(f))) return '';
@@ -106,7 +145,12 @@ export function parsePost(source: string, file: string, folder: string, dir: str
     thumbnail,
     thumbnailWidth: num(meta, 'thumbnailWidth', file),
     thumbnailHeight: num(meta, 'thumbnailHeight', file),
+    thumbnailAlt: typeof meta.thumbnailAlt === 'string' ? meta.thumbnailAlt.trim() : '',
+    thumbnailCaption: typeof meta.thumbnailCaption === 'string' && meta.thumbnailCaption.trim() ? meta.thumbnailCaption.trim() : null,
     pictureVersion: pictureVersion(dir, thumbnail),
+    pictures: [...body.matchAll(INLINE_PICTURE)].map((m) => ({
+      file: m[1], width: Number(m[2]), height: Number(m[3]), version: pictureVersion(dir, m[1]), alt: m[4], caption: m[5] ?? null,
+    })),
     body: body.trim(),
   };
 }
@@ -124,7 +168,7 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
       const post = parsePost(readFileSync(file, 'utf8'), path.relative(repoRoot(), file).replace(/\\/g, '/'), folder, dir);
       posts.push(post);
       // The pictures' hash too, so a picture replaced on its own is seen without touching post.html.
-      stamps.push(`${folder}:${statSync(file).mtimeMs}:${post.pictureVersion}`);
+      stamps.push(`${folder}:${statSync(file).mtimeMs}:${post.pictureVersion}:${post.pictures.map((x) => x.version).join(',')}`);
     }
   }
   posts.sort((a, b) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? 1 : -1));
@@ -139,13 +183,18 @@ export function loadBlogContent(lang: (typeof BLOG_LANGS)[number] = 'en'): BlogC
 /** What an article may hold, as tools/blog/import_post.py writes it. */
 export const BODY_TAGS = new Set([
   'p', 'h2', 'h3', 'hr', 'ul', 'ol', 'li', 'blockquote', 'cite', 'aside', 'div', 'table', 'caption', 'thead', 'tbody',
-  'tr', 'th', 'td', 'a', 'b', 'strong', 'i', 'em', 'code', 'small', 'sup', 'sub', 'br', 'span', 'section',
+  'tr', 'th', 'td', 'a', 'b', 'strong', 'i', 'em', 'code', 'small', 'sup', 'sub', 'br', 'span', 'section', 'figure', 'img',
+  'figcaption',
 ]);
 export const BODY_CLASSES: Record<string, string[]> = {
-  p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt'], aside: ['pull'],
-  div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'],
+  p: ['lede', 'label'], ul: ['check'], ol: ['check'], blockquote: ['excerpt', 'featured'], aside: ['pull'],
+  div: ['example', 'tablewrap'], span: ['src-title', 'src-pub', 'src-note'], section: ['sources'], figure: ['pic'],
+  tr: ['grp'],
 };
-const BODY_ATTRS: Record<string, string[]> = { a: ['href'], th: ['scope', 'colspan', 'rowspan'], td: ['colspan', 'rowspan'], li: ['id'] };
+const BODY_ATTRS: Record<string, string[]> = {
+  a: ['href'], th: ['scope', 'colspan', 'rowspan'], td: ['colspan', 'rowspan'], li: ['id'], img: ['src', 'width', 'height', 'alt'],
+  ol: ['start'],
+};
 
 /** Every problem in the blog's files, as sentences; none means the blog is whole. */
 export function checkBlogContent(c: BlogContent): string[] {
@@ -153,6 +202,19 @@ export function checkBlogContent(c: BlogContent): string[] {
   for (const p of c.posts) {
     for (const f of [p.thumbnail, p.thumbnail.replace(/\.jpe?g$/i, '-640.jpg')]) {
       if (!existsSync(path.join(p.dir, f))) out.push(`${p.file}: its picture ${f} is missing`);
+    }
+    // A picture inside the article is only ever one of its own, in the one form the importer writes.
+    const figures = (p.body.match(/<figure\b/g) ?? []).length;
+    const imgs = (p.body.match(/<img\b/g) ?? []).length;
+    const captions = (p.body.match(/<figcaption\b/g) ?? []).length;
+    if (figures !== p.pictures.length || imgs !== p.pictures.length || captions !== p.pictures.filter((x) => x.caption !== null).length) {
+      out.push(`${p.file}: a picture in the article that is not <figure class="pic"><img src="pic-<n>.jpg" width height alt="…" /> and, if it has one, its <figcaption></figure>`);
+    }
+    if (new Set(p.pictures.map((x) => x.file)).size !== p.pictures.length) out.push(`${p.file}: one picture placed twice`);
+    for (const x of p.pictures) {
+      for (const f of [x.file, x.file.replace(/\.jpg$/, '-640.jpg')]) {
+        if (!existsSync(path.join(p.dir, f))) out.push(`${p.file}: its picture ${f} is missing`);
+      }
     }
     const ids = new Set<string>();
     for (const m of p.body.matchAll(/<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-z-]+="[^"]*")*)\s*\/?>/g)) {
@@ -170,7 +232,7 @@ export function checkBlogContent(c: BlogContent): string[] {
       }
     }
     if (/<[a-zA-Z][^>]*\son[a-z]+=/i.test(p.body) || /<!--/.test(p.body)) out.push(`${p.file}: holds an event handler or a comment`);
-    const unclosed = (p.body.match(/<(?!\/|hr\b|br\b)[a-zA-Z]/g) ?? []).length - (p.body.match(/<\//g) ?? []).length;
+    const unclosed = (p.body.match(/<(?!\/|hr\b|br\b|img\b)[a-zA-Z]/g) ?? []).length - (p.body.match(/<\//g) ?? []).length;
     if (unclosed !== 0) out.push(`${p.file}: ${unclosed > 0 ? unclosed + ' element(s) left open' : -unclosed + ' stray end tag(s)'}`);
     for (const h of p.body.matchAll(/href="([^"]*)"/g)) {
       const href = h[1];
@@ -179,6 +241,16 @@ export function checkBlogContent(c: BlogContent): string[] {
       if (href.includes('claude.ai')) out.push(`${p.file}: links to claude.ai (${href}); a post links to the blog's own address`);
     }
     if (!/<section class="sources">/.test(p.body)) out.push(`${p.file}: has no Sources`);
+  }
+  return out;
+}
+
+/** MOVED_POSTS against the whole blog: an old address is never a post again, and each leads to a post that is there. */
+export function checkMovedPosts(c: BlogContent): string[] {
+  const out: string[] = [];
+  for (const [from, to] of MOVED_POSTS) {
+    if (c.bySlug.has(from)) out.push(`/blog/${from} is a post again and is listed as moved (MOVED_POSTS)`);
+    if (!c.bySlug.has(to)) out.push(`/blog/${from} moves to /blog/${to}, which is no post (MOVED_POSTS)`);
   }
   return out;
 }

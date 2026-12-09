@@ -35,7 +35,12 @@
       "reader.gone.referenceHtml": "Reference: <a href=\"/help/errors/BEUK-H410\">BEUK-H410</a>",
       "reader.notFound.title": "Reading copy not found",
       "reader.notFound.heading": "We couldn’t find this reading copy",
-      "reader.notFound.lede": "The link may be incomplete — check that it was copied in full, or ask the writer to send it again."
+      "reader.notFound.lede": "The link may be incomplete — check that it was copied in full, or ask the writer to send it again.",
+      "reader.look.noComments": "Comments are open on the chapters, not on this page.",
+      "reader.look.titlePage": "Title page",
+      "reader.look.copyrightPage": "Copyright",
+      "reader.contents": "Contents",
+      "reader.look.contentsPage": "Contents"
     }
   },
   "notes": {
@@ -44,6 +49,9 @@
     "reader.chapters": "{n} is the number of chapters.",
     "reader.js.cta": "reader.js.*: lines the page's comment script shows (it reads them from the page).",
     "reader.gone.body": "The line break and indent are the page's source layout; a translation may be one line.",
-    "reader.gone.referenceHtml": "BEUK-H410 is an error code: keep it and the link."
+    "reader.gone.referenceHtml": "BEUK-H410 is an error code: keep it and the link.",
+    "reader.look.noComments": "reader.look.*: a share shown in the book's own look also shows the book's title page and copyright page; those take no comments, and this line stands where the comment form would be. titlePage and copyrightPage name those pages in the chapter list when the book gives them no title.",
+    "reader.contents": "BEUK:sharecontents: the reader bar's link back to the book's Contents page (or, in a book without one, the button that opens the chapter menu). The book's own word for its Contents page is on the page itself.",
+    "reader.look.contentsPage": "The Contents page's name in the chapter menu when the book gives its Contents page no title."
   }
 }
