@@ -4,6 +4,23 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — The Contents page links to its chapters: in the preview, the Word file, the HTML export and, if you ask, the print PDF
+
+- **V: "can the table of contents have links to relevant pages?"** The EPUB's Contents page has linked its entries
+  since #101. Now the others do too, with the label, the order and the dots leader as they were:
+  - **The studio's preview:** pressing an entry opens that chapter, its editor with it. Each entry is a link, so the
+    keyboard reaches it.
+  - **The Word file:** each entry is a link to a hidden bookmark at the start of its section (Ctrl+click in Word).
+  - **The HTML export:** each entry links to its section on the page.
+  - **The print PDF, only if you turn it on.** A new switch in the print settings, **Clickable contents (for a PDF
+    read on screen)**, off by default. On, the PDF you save yourself from the print interior (Print → Save as PDF)
+    keeps the entries as links; Chromium keeps them as PDF links (measured). The print-ready PDF for the printer never
+    carries them, on or off: PDF/X-1a allows no annotation inside the page, and whether a printer accepts links was
+    not verified.
+- A book with no Contents page in it is written exactly as before, and so is every book's print interior with the
+  switch off. The switch is saved with the book only when on. Its words are UNSIGNED drafts in 14 languages
+  (docs/strings-pending-signoff.md §45).
+
 ## 2026-12-08 — Fine-tune: a Tight title, and the book's kerning on or off
 
 - **Tight.** Fine-tune's title spacing gains a fourth step before Standard: the chapter title set 0.02em closer, in

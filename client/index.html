@@ -4064,6 +4064,10 @@
             <button class="switch" id="tglRecto" aria-pressed="true" aria-label="Toggle recto chapter starts"></button>
           </div>
           <div class="switch-row" style="border:none; padding:2px 0 10px;">
+            <div class="sw-txt"><b data-i18n="exp.tocLinksTitle">Clickable contents (for a PDF read on screen)</b><span data-i18n="exp.tocLinksDesc">The Contents page's entries link to their chapters when you save the interior as a PDF yourself. The print-ready PDF for the printer never carries them.</span></div>
+            <button class="switch" id="tglTocLinks" aria-pressed="false" aria-label="Toggle clickable contents" data-i18n-aria="exp.tocLinksAria"></button>
+          </div>
+          <div class="switch-row" style="border:none; padding:2px 0 10px;">
             <div class="sw-txt"><b data-i18n="exp.largePrintTitle">Large Print edition</b><span data-i18n="exp.largePrintDesc">Re-typesets the print interior to large-print conventions — 18pt type minimum, generous leading, left-aligned ragged-right text, chapter furniture scaled to match. It composes with any trim size; the manuscript and its word counts never change, and the book's colophon notes the edition.</span></div>
             <button class="switch" id="tglLargePrint" aria-pressed="false" data-i18n-aria="exp.largePrintTitle" aria-label="Toggle Large Print edition"></button>
           </div>
@@ -9355,6 +9359,24 @@
       };
       Object.keys(TITLEFLAG_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TITLEFLAG_STRINGS[code]); });
       /* ==== /BEUK:titleflag strings ==== */
+      /* ==== BEUK:toclinks strings ==== — the source is src/i18n/strings/toclinks.json (docs/strings.md) */
+      const TOCLINKS_STRINGS = {
+        "en": { "exp.tocLinksTitle": "Clickable contents (for a PDF read on screen)", "exp.tocLinksDesc": "The Contents page's entries link to their chapters when you save the interior as a PDF yourself. The print-ready PDF for the printer never carries them.", "exp.tocLinksAria": "Toggle clickable contents" },
+        "es": { "exp.tocLinksTitle": "Índice con enlaces (para un PDF que se lee en pantalla)", "exp.tocLinksDesc": "Las entradas del índice enlazan con sus capítulos cuando usted mismo guarda el interior como PDF. El PDF listo para imprenta nunca las lleva.", "exp.tocLinksAria": "Activar o desactivar el índice con enlaces" },
+        "fr": { "exp.tocLinksTitle": "Table des matières cliquable (pour un PDF lu à l'écran)", "exp.tocLinksDesc": "Les entrées de la table des matières renvoient à leurs chapitres lorsque vous enregistrez vous-même l'intérieur en PDF. Le PDF prêt pour l'imprimeur n'en contient jamais.", "exp.tocLinksAria": "Activer ou désactiver la table des matières cliquable" },
+        "de": { "exp.tocLinksTitle": "Klickbares Inhaltsverzeichnis (für ein PDF zum Lesen am Bildschirm)", "exp.tocLinksDesc": "Die Einträge des Inhaltsverzeichnisses verlinken auf ihre Kapitel, wenn Sie den Innenteil selbst als PDF speichern. Das druckfertige PDF für die Druckerei enthält sie nie.", "exp.tocLinksAria": "Klickbares Inhaltsverzeichnis ein- oder ausschalten" },
+        "it": { "exp.tocLinksTitle": "Indice cliccabile (per un PDF letto a schermo)", "exp.tocLinksDesc": "Le voci dell'indice rimandano ai loro capitoli quando salva lei stesso l'interno come PDF. Il PDF pronto per la stampa non le contiene mai.", "exp.tocLinksAria": "Attiva o disattiva l'indice cliccabile" },
+        "pt": { "exp.tocLinksTitle": "Índice clicável (para um PDF lido no ecrã)", "exp.tocLinksDesc": "As entradas do índice ligam aos respetivos capítulos quando guarda o miolo como PDF. O PDF pronto para impressão nunca as inclui.", "exp.tocLinksAria": "Ativar ou desativar o índice clicável" },
+        "nl": { "exp.tocLinksTitle": "Klikbare inhoudsopgave (voor een pdf die op het scherm wordt gelezen)", "exp.tocLinksDesc": "De regels van de inhoudsopgave linken naar hun hoofdstukken wanneer u het binnenwerk zelf als pdf bewaart. De drukklare pdf voor de drukker bevat ze nooit.", "exp.tocLinksAria": "Klikbare inhoudsopgave aan- of uitzetten" },
+        "pl": { "exp.tocLinksTitle": "Klikalny spis treści (dla PDF-a czytanego na ekranie)", "exp.tocLinksDesc": "Pozycje spisu treści prowadzą do swoich rozdziałów, gdy samodzielnie zapiszesz wnętrze książki jako PDF. PDF gotowy do druku nigdy ich nie zawiera.", "exp.tocLinksAria": "Włącz lub wyłącz klikalny spis treści" },
+        "ru": { "exp.tocLinksTitle": "Оглавление со ссылками (для PDF, который читают на экране)", "exp.tocLinksDesc": "Пункты оглавления ведут к своим главам, когда вы сами сохраняете внутренний блок в PDF. В PDF для типографии их никогда нет.", "exp.tocLinksAria": "Включить или выключить оглавление со ссылками" },
+        "tr": { "exp.tocLinksTitle": "Tıklanabilir içindekiler (ekranda okunan bir PDF için)", "exp.tocLinksDesc": "İç sayfaları kendiniz PDF olarak kaydettiğinizde içindekiler girişleri bölümlerine bağlanır. Matbaa için baskıya hazır PDF bunları hiçbir zaman içermez.", "exp.tocLinksAria": "Tıklanabilir içindekileri aç veya kapat" },
+        "ar": { "exp.tocLinksTitle": "فهرس محتويات قابل للنقر (لملف PDF يُقرأ على الشاشة)", "exp.tocLinksDesc": "ترتبط مداخل فهرس المحتويات بفصولها عندما تحفظ متن الكتاب بنفسك بصيغة PDF. ملف PDF الجاهز للطباعة لا يحملها أبدًا.", "exp.tocLinksAria": "تشغيل فهرس المحتويات القابل للنقر أو إيقافه" },
+        "ja": { "exp.tocLinksTitle": "クリックできる目次（画面で読む PDF 用）", "exp.tocLinksDesc": "本文をご自分で PDF として保存すると、目次の各項目がその章にリンクします。印刷所に渡す印刷用 PDF には含まれません。", "exp.tocLinksAria": "クリックできる目次のオン／オフ" },
+        "zh-Hans": { "exp.tocLinksTitle": "可点击的目录（用于屏幕阅读的 PDF）", "exp.tocLinksDesc": "当你自行将内页另存为 PDF 时，目录中的各条目会链接到对应章节。交给印刷厂的可印刷 PDF 中永远不会包含这些链接。", "exp.tocLinksAria": "开启或关闭可点击的目录" }
+      };
+      Object.keys(TOCLINKS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TOCLINKS_STRINGS[code]); });
+      /* ==== /BEUK:toclinks ==== */
       /* ==== BEUK:reportcopy strings ==== — every import and export report can be copied whole as plain text or downloaded as
          the same text (V, 2026-12-01: "allow user to copy or download the full export/import reports"): the two buttons, the
          print report's web page (its own button, renamed beside them), the toasts, the text's header and each report's name.
@@ -21699,6 +21721,7 @@
         boxSetVolumes: [],
         printTrim: "6x9",
         printRecto: true,
+        printTocLinks: false, /* BEUK:toclinks — the print interior's Contents entries as links, for a PDF read on screen (off: the printer's file) */
         printLargePrint: false,
         printPictureBook: false,
         printBleed: false, /* BEUK:bleed — the print PDF at trim + 0.125 in on the top, bottom and outer edge */
@@ -22342,7 +22365,8 @@
         return {
           exportPlatform: "generic", printTrim: "6x9", printRecto: true, printLargePrint: false,
           printMarginMode: "auto", printCustomMargins: { inside: 0.625, outside: 0.5, top: 0.6, bottom: 0.75 },
-          printHeadContent: "titleauthor", printHeadPlace: "top", printOmitChapterHead: false, printOmitBlankHead: true, printFolio: "centre"
+          printHeadContent: "titleauthor", printHeadPlace: "top", printOmitChapterHead: false, printOmitBlankHead: true, printFolio: "centre",
+          printTocLinks: false /* BEUK:toclinks */
         };
       }
       /* ==== /BEUK:metaleak ==== */
@@ -22375,6 +22399,7 @@
         state.sections = d.sections; state.cover = null; state.coverRecipe = null; state.images = [];
         state.activeId = d.activeId; state.exportPlatform = d.exportPlatform;
         state.printTrim = d.printTrim; state.printRecto = d.printRecto; state.printLargePrint = d.printLargePrint; state.printPictureBook = false;
+        state.printTocLinks = false; /* BEUK:toclinks */
         state.printBleed = false; /* BEUK:bleed */
         state.printNotes = d.printNotes; /* BEUK:footnotes */
         state.outline = null; /* BEUK:outline */
@@ -37042,6 +37067,17 @@
         });
         return out;
       }
+      /* BEUK:toclinks (V, 2026-12-08) — the same-document targets of a Contents page, for the HTML export and the print
+         interior's opt-in: each section the Contents page lists is given the id "sec-" + its own id. None at all (null)
+         when no Contents page is in the book, so such a book is written byte for byte as before. */
+      function tocAnchors() {
+        if (!state.sections.some((s) => s.type === "toc" && inBook(s))) return null;
+        const m = new Map();
+        tocTree().forEach((e) => [e.s].concat(e.children.map((c) => c.s)).forEach((s) => { if (s.id) m.set(s, "sec-" + String(s.id).replace(/[^A-Za-z0-9_-]/g, "_")); }));
+        return m;
+      }
+      const tocAnchorAttr = (a, s) => (a && a.has(s) ? ' id="' + a.get(s) + '"' : "");
+      const tocHrefOf = (a) => (a ? (s) => (a.has(s) ? "#" + a.get(s) : "") : null);
       if (typeof window !== "undefined") {
         window.beukStructure = { insertMatter, moveSection, moveSectionTo, addPart, partGroups, tocTree, library: MATTER_LIBRARY, singletons: SINGLETON_TYPES };
       }
@@ -40074,7 +40110,10 @@
         flow.dir = isRtlLang(bookLang()) ? "rtl" : "ltr";
         colourApplyPreviewTint(); /* BEUK:bookcolour */
         flow.style.setProperty("--orn-bg", getComputedStyle($("deviceScreen")).backgroundColor);
-        flow.innerHTML = sectionHtml(s);
+        /* BEUK:toclinks — the Contents page's entries are links here too: pressing one opens its section (the click on
+           #pageFlow, initPreview). The preview shows one section, so the href names the section, not a place on the page. */
+        const tocA = s.type === "toc" ? tocAnchors() : null;
+        flow.innerHTML = tocA ? sectionHtml(s, false, false, { tocHref: tocHrefOf(tocA) }) : sectionHtml(s);
         renderDeviceDisplayNote(); /* BEUK:kindlebackdrop — this chapter's backdrop note on a Kindle profile */
         $("rhBook").textContent = state.meta.title || "";
         $("rhChapter").textContent = s.kind === "body" ? (s.title || "") : s.title;
@@ -40240,6 +40279,16 @@
         /* Footnote refs and note back-links turn to the page that
            holds their target instead of jumping the scroll. */
         $("pageFlow").addEventListener("click", (e) => {
+          /* BEUK:toclinks — a Contents entry opens the section it names, as the desk rail's marks do */
+          const toc = e.target.closest ? e.target.closest("a.toc-link") : null;
+          if (toc) {
+            e.preventDefault(); e.stopPropagation();
+            const href = toc.getAttribute("href") || "";
+            const m = tocAnchors();
+            const hit = m ? [...m.entries()].find((kv) => "#" + kv[1] === href) : null;
+            if (hit && hit[0].id) deskGoToSection(hit[0].id);
+            return;
+          }
           const a = e.target.closest ? e.target.closest("a.noteref, a.note-back") : null;
           if (!a) return;
           e.preventDefault(); e.stopPropagation();
@@ -56534,8 +56583,9 @@
           "section.book-section + section.book-section { page-break-before: always; margin-top: 3em; }\n" +
           "figure.book-img.full-bleed { margin-left: -1.4em; margin-right: -1.4em; }\n" +
           "@media print { body { padding: 0; } }";
+        const anchors = tocAnchors(); /* BEUK:toclinks — the Contents page's entries link to their sections */
         const secs = state.sections.filter(inBook)
-          .map((s) => '<section class="book-section">\n' + sectionHtml(s, true, true) + "\n</section>").join("\n");
+          .map((s) => '<section class="book-section"' + tocAnchorAttr(anchors, s) + '>\n' + sectionHtml(s, true, true, anchors ? { tocHref: tocHrefOf(anchors) } : undefined) + "\n</section>").join("\n");
         return '<!DOCTYPE html>\n<html lang="' + esc(m.language || "en") + '"' + bookDirAttr(m.language) + '>\n<head>\n<meta charset="utf-8"/>\n<meta name="viewport" content="width=device-width, initial-scale=1"/>\n<title>' +
           esc(m.title) + (m.author ? " — " + esc(m.author) : "") + "</title>\n<style>\n" + css + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
       }
@@ -57490,6 +57540,23 @@
       const PRINT_DISPLAY_TYPES = new Set(["titlepage", "halftitle", "copyright", "dedication", "epigraph"]);
       function printIsDisplaySec(s) { return !!s && s.kind === "front" && PRINT_DISPLAY_TYPES.has(s.type); }
       const printFilename = () => slug(state.meta.title) + "-print-" + String(state.printTrim).replace(/\./g, "_") + (state.printLargePrint ? "-large-print" : printPictureBookOn() ? "-picture-book" : "") + ".html";
+      /* BEUK:toclinks (V, 2026-12-08: the print PDF stays link-free unless the writer asks, "Clickable contents (for a PDF
+         read on screen)"; whether a printer takes link annotations is not verified, and PDF/X-1a allows none inside the
+         trim). With state.printTocLinks on, the Contents page's entries link to the print sections they name (each
+         <section class="print-sec" id="ps-k">); a Chromium PDF keeps them as link annotations (measured on Chromium 149,
+         page.pdf(), 2026-12-09). The press file never carries them: storeMakePrintJob builds through
+         buildPrintHtmlForPress, the switch on or off. */
+      let printForPressNow = false;
+      function printTocHrefOf(printSecs) {
+        const a = tocAnchors();
+        if (!a) return null;
+        const at = new Map(printSecs.map((s, k) => [s, k]));
+        return (s) => (a.has(s) && at.has(s) ? "#ps-" + at.get(s) : "");
+      }
+      function buildPrintHtmlForPress() {
+        printForPressNow = true;
+        try { return buildPrintHtml(); } finally { printForPressNow = false; }
+      }
       function buildPrintHtml() {
         const m = state.meta;
         const tr = trimSize();
@@ -57511,8 +57578,10 @@
         printNotesAtFootNow = atFoot;
         printLayoutNow = true; /* BEUK:layout */
         try {
-          pairs = state.sections.filter((s) => inBook(s) && s.type !== "cover")
-            .map((s, k) => { const ao = printAcrossOpts(s); return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, ao)))) + "\n</section>" }; });
+          const printSecs = state.sections.filter((s) => inBook(s) && s.type !== "cover");
+          const tocTo = state.printTocLinks === true && !printForPressNow ? printTocHrefOf(printSecs) : null; /* BEUK:toclinks */
+          pairs = printSecs
+            .map((s, k) => { const ao = printAcrossOpts(s); return { s: s, ao: ao, html: '<section class="print-sec' + (s.kind === "body" ? " chapter-sec" : "") + (printIsDisplaySec(s) ? " display-sec" : "") + (isPairedSpread(s) ? " spread-sec" : "") + '" id="ps-' + k + '"' + printStartAttr(s) + '>\n' + printPressHtml(printPagedLayer(s, printUnlink(sectionHtml(s, true, true, tocTo && s.type === "toc" ? Object.assign({}, ao, { tocHref: tocTo }) : ao)))) + "\n</section>" }; });
         } finally { printNotesAtFootNow = false; printLayoutNow = false; }
         /* A Large Print edition says so in the book itself, in the
            position the typesetter controls: the colophon carries the
@@ -58014,6 +58083,7 @@
           " The print view is a preview for checking the pages and printing them yourself. The file for the printer is <b>Download print-ready PDF</b>: Beuk's server makes it and converts the interior to PDF/X-1a, and calls it PDF/X only when the converted file itself says so.";
         const tg = $("tglRecto");
         if (tg) tg.setAttribute("aria-pressed", String(!!state.printRecto));
+        if ($("tglTocLinks")) $("tglTocLinks").setAttribute("aria-pressed", String(state.printTocLinks === true)); /* BEUK:toclinks */
         /* BEUK:customtrim — the recto line names the side the odd pages are on: the left in a right-to-left book */
         const rdesc = tg && tg.parentElement ? tg.parentElement.querySelector('[data-i18n="exp.rectoDesc"], [data-i18n="exp.rectoDescRtl"]') : null;
         if (rdesc) {
@@ -58066,6 +58136,8 @@
           toast("Print preview downloaded — open it and Print → Save as PDF at the " + trimSize().label + " trim to print it yourself. The file for a store is Download print-ready PDF", "printer");
         });
         $("tglRecto").addEventListener("click", () => { state.printRecto = !state.printRecto; renderPrintControls(); });
+        /* BEUK:toclinks — the print interior's Contents entries as links, for a PDF read on screen (off by default) */
+        if ($("tglTocLinks")) $("tglTocLinks").addEventListener("click", () => { state.printTocLinks = state.printTocLinks !== true; renderPrintControls(); });
         $("tglLargePrint").addEventListener("click", () => { state.printLargePrint = !state.printLargePrint; if (state.printLargePrint) state.printPictureBook = false; renderPrintControls(); });
         $("tglPictureBook").addEventListener("click", () => { state.printPictureBook = !printPictureBookOn(); if (state.printPictureBook) state.printLargePrint = false; renderPrintControls(); });
         $("tglBleed").addEventListener("click", () => { state.printBleed = !printBleedOn(); renderPrintControls(); }); /* BEUK:bleed */
@@ -59546,7 +59618,8 @@
         /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
         const sp = docxBookSpacing();
         const wordOf = (s) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
-        const d = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
+        const inBookSecs = input.sections.filter(inBook);
+        const d = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: inBookSecs, marks: docxTocMarks(inBookSecs) };
         /* BEUK:wordtitle — the title page is written where the book has it (composeDocxDocumentSection); a book without
            one in its pages still opens with it, as every Word export always has */
         if (!d.sections.some((s) => s.type === "titlepage")) composeDocxTitlePage(d, input);
@@ -59561,7 +59634,32 @@
         if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
         if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
       }
+      function docxTocListed(sections) {
+        return sections.filter((x) => x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover");
+      }
+      function docxTocMarks(inBookSecs) {
+        if (!inBookSecs.some((s) => s.type === "toc")) return null;
+        const marks = new Map();
+        docxTocListed(inBookSecs).forEach((s, k) => marks.set(s, k + 1));
+        return marks;
+      }
+      function docxMarkSection(d, s, at) {
+        const n = d.marks ? d.marks.get(s) : undefined;
+        if (n === undefined) return;
+        for (let i = at; i < d.parts.length; i++) {
+          const p = String(d.parts[i]);
+          if (p.startsWith("<w:p><w:pPr>")) {
+            d.parts[i] = p.replace("</w:pPr>", '</w:pPr><w:bookmarkStart w:id="' + n + '" w:name="_BeukSec' + n + '"/><w:bookmarkEnd w:id="' + n + '"/>');
+            return;
+          }
+        }
+      }
       function composeDocxDocumentSection(d, s, input) {
+        const at = d.parts.length;
+        composeDocxSectionBody(d, s, input);
+        docxMarkSection(d, s, at);
+      }
+      function composeDocxSectionBody(d, s, input) {
         const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
         const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
         if (s.type === "cover") return;
@@ -59581,8 +59679,13 @@
         }
         if (s.type === "toc") {
           parts.push(docxPara(tocHeadingOf(s), "Heading1"));
-          input.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-            .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
+          /* BEUK:wordspacing; BEUK:toclinks — each entry, its run as it was, inside a link to its section's bookmark */
+          docxTocListed(input.sections.filter(inBook)).forEach((x) => {
+            const n = d.marks ? d.marks.get(x) : undefined;
+            const look = Object.assign({ after: sp.toc }, ap);
+            parts.push(n === undefined ? docxPara(sectionLabel(x), "Normal", look)
+              : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
+          });
           return;
         }
         /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
@@ -64539,7 +64642,7 @@
         if (!(await cloudEnsureLinked())) return { needShelf: true };
         await samplePicsRequire(); /* BEUK:slim — the print file never goes without the sample's pictures */
         try { await preparePrintPress(); } catch (e) { /* unbaked pictures print as before */ }
-        const printId = await storeUpload("print-html", new Blob([buildPrintHtml()], { type: "text/html;charset=utf-8" }), printFilename(), null, o);
+        const printId = await storeUpload("print-html", new Blob([buildPrintHtmlForPress()] /* BEUK:toclinks — the printer's file: no links */, { type: "text/html;charset=utf-8" }), printFilename(), null, o);
         if (o && o.fail) return { fail: o.fail };
         const job = await storeCreateJob("pdfx", printId, o);
         if (o && o.fail) return { fail: o.fail };
@@ -66808,6 +66911,7 @@
           printOmitBlankHead: state.printOmitBlankHead,
           printFolio: state.printFolio,
           printNotes: state.printNotes, /* BEUK:footnotes */
+          ...(state.printTocLinks === true ? { printTocLinks: true } : {}), /* BEUK:toclinks — written only when on: a book without it is saved byte for byte as before */
           storeCheck: normalizeStoreCheck(state.storeCheck), /* BEUK:store */
           goals: Object.assign({}, state.goals),
           history: hist.history,
@@ -66946,6 +67050,7 @@
            set with its notes at each chapter's end, and keeps that look
            until the writer changes it. */
         state.printNotes = doc.printNotes === "page" || doc.printNotes === "end" ? doc.printNotes : "end";
+        state.printTocLinks = doc.printTocLinks === true; /* BEUK:toclinks — off unless the book says on */
         state.goals = normalizeGoals(doc.goals);
         /* Snapshots live with the book: a document that carries
            them brings them. One that carries none keeps the standing
@@ -95103,6 +95208,9 @@
         "store.c.title.placeholder": "शीर्षक “{title}” है, जो Beuk बिना शीर्षक वाली किताब के लिए दिखाता है।",
         "store.c.title.fix": "प्रोजेक्ट सेटिंग्स में किताब को उसका शीर्षक दें।",
         "store.ebk.n.title": "किताब का शीर्षक",
+        "exp.tocLinksTitle": "क्लिक करने योग्य विषय-सूची (स्क्रीन पर पढ़े जाने वाले PDF के लिए)",
+        "exp.tocLinksDesc": "जब आप अंदर के पन्ने खुद PDF के रूप में सहेजते हैं, तो विषय-सूची की प्रविष्टियाँ अपने अध्यायों से जुड़ जाती हैं। प्रेस के लिए छपाई-तैयार PDF में ये कभी नहीं होतीं।",
+        "exp.tocLinksAria": "क्लिक करने योग्य विषय-सूची चालू या बंद करें",
         /* BEUK:kindlebackdrop (section 28 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "store.ebk.f.backdrops": "अध्याय की पृष्ठभूमि वाली तस्वीरें Kindle पर नहीं दिखतीं। Kindle Previewer 4.0.5 में अध्याय की शुरुआत के पीछे की पेंटिंग गायब थी और शब्द ठीक थे, इसलिए Kindle के पाठक ये अध्याय बिना पेंटिंग के देखते हैं: {list}।",
         "store.ebk.note.backdropsOut": "Kindle अध्याय की पृष्ठभूमि वाली तस्वीरें नहीं दिखाता (Kindle Previewer 4.0.5 में देखा गया), इसलिए Beuk उन्हें KDP वाली फ़ाइल से बाहर रखता है: Kindle के पाठक वे अध्याय बिना पेंटिंग के देखते हैं। आपकी पृष्ठभूमि वाली तस्वीरें किताब में और दूसरे स्टोर की फ़ाइलों में बनी रहती हैं।",
@@ -98982,6 +99090,9 @@
         "store.c.title.placeholder": "शीर्षक “{title}” आहे, जे Beuk शीर्षक नसलेल्या पुस्तकासाठी दाखवते.",
         "store.c.title.fix": "प्रोजेक्ट सेटिंग्जमध्ये पुस्तकाला त्याचे शीर्षक द्या.",
         "store.ebk.n.title": "पुस्तकाचे शीर्षक",
+        "exp.tocLinksTitle": "क्लिक करता येणारी अनुक्रमणिका (स्क्रीनवर वाचल्या जाणाऱ्या PDF साठी)",
+        "exp.tocLinksDesc": "आतील पाने तुम्ही स्वतः PDF म्हणून जतन करता तेव्हा अनुक्रमणिकेतील नोंदी त्यांच्या प्रकरणांशी जोडल्या जातात. छपाईसाठी तयार PDF मध्ये त्या कधीच नसतात.",
+        "exp.tocLinksAria": "क्लिक करता येणारी अनुक्रमणिका चालू किंवा बंद करा",
         /* BEUK:kindlebackdrop (section 28 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "store.ebk.f.backdrops": "प्रकरणांची पार्श्वभूमी चित्रे Kindle वर दिसत नाहीत. Kindle Previewer 4.0.5 मध्ये प्रकरणाच्या सुरुवातीमागचे चित्र गायब होते आणि मजकूर ठीक होता, म्हणून Kindle वाचकांना ही प्रकरणे चित्राशिवाय दिसतात: {list}.",
         "store.ebk.note.backdropsOut": "Kindle प्रकरणांची पार्श्वभूमी चित्रे दाखवत नाही (Kindle Previewer 4.0.5 मध्ये दिसले), म्हणून Beuk ती KDP साठीच्या फाइलमधून वगळते: Kindle वाचकांना ती प्रकरणे चित्राशिवाय दिसतात. तुमची पार्श्वभूमी चित्रे पुस्तकात आणि इतर स्टोअरच्या फाइलींमध्ये तशीच राहतात.",

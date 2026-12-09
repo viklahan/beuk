@@ -9,6 +9,7 @@ import { loadClosure, setClosureLang, setClosureT, type Closure, type EpubFile }
 import { arriveForExport } from '../src/export/state';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { fixtures } from './fixtures';
+import { stripTocLinks } from './toc-links-strip';
 
 /* The Word export follows the book's paragraph style (V, 2026-11-30). The EPUB and print set the text by the theme's
    paraMode and indentDepth (1.0's buildBookCss): "indent" is no space between paragraphs and a first-line indent of
@@ -161,7 +162,8 @@ describe('Word follows the book\'s paragraph style', () => {
     expect(Object.keys(main).sort()).toEqual(BOOKS.map(([n]) => n).sort());
     let changed = 0;
     for (const [name, make] of BOOKS) {
-      const { doc, paraMode } = word(make());
+      const made = word(make());
+      const doc = stripTocLinks(made.doc), paraMode = made.paraMode; // BEUK:toclinks: main's bytes, the Contents links taken out
       expect(texts(doc).length, name + ': the number of text runs').toBe(main[name]!.runs);
       expect(sha(JSON.stringify(texts(doc))), name + ': the text runs').toBe(main[name]!.texts);
       expect(paras(doc).length, name + ': the paragraphs').toBe(main[name]!.paragraphs);
