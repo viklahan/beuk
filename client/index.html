@@ -41120,8 +41120,10 @@
         return /isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(b) ||
           /all rights reserved/i.test(b) ||
           /no part of this (book|publication|work)/i.test(b) ||
-          /©\s*\d{4}/.test(b) ||
-          /copyright\s*(?:©\s*)?\d{4}/i.test(b) ||
+          /* "(c)" is how a keyboard writes ©: "Copyright (c) 2026 by …" was filed as the Dedication (files from
+             the wild, 2026-12-09) */
+          /(?:©|\(c\))\s*\d{4}/i.test(b) ||
+          /copyright\s*(?:(?:©|\(c\))\s*)?\d{4}/i.test(b) ||
           /^published by\s/i.test(b.trim()) ||
           /* BEUK:importzones — the rest of a copyright page's furniture: the
              fiction disclaimer, the edition line, the printer's key. */
@@ -42934,6 +42936,9 @@
             if (nx === "\\" || nx === "{" || nx === "}") emit(nx);
             else if (nx === "~") emit(" ");
             else if (nx === "_") emit("‑");
+            /* \- is the optional (soft) hyphen: kept, as every other format keeps it (V, 2026-12-08: soft hyphens kept;
+               RTF dropped all 80 of seed-42's, files from the wild 2026-12-09) */
+            else if (nx === "-") emit("­");
             else if (nx === "\n" || nx === "\r") endPara();
             continue;
           }
@@ -43486,6 +43491,14 @@
               const rest = flat(tail[1]).toLowerCase();
               if (Array.prototype.some.call(doc.body.querySelectorAll("p, h2, h3, h4, div, span"), (el) => flat(el.textContent).toLowerCase() === rest)) pageSubtitle = flat(tail[1]);
               pageTitle = pageTitle.slice(0, h1.length);
+            }
+          } else if (pageTitle) {
+            /* a page with no heading for its title (a title page set as plain lines, files from the wild 2026-12-09):
+               "Title — Subtitle" is split only where the page sets both parts as lines of their own */
+            const cut = /^(.+?)\s*(?:[—–|·:]|\s-\s)\s*(\S.*)$/.exec(pageTitle);
+            if (cut) {
+              const own = Array.prototype.map.call(doc.body.querySelectorAll("p, h2, h3, h4, div, span"), (el) => flat(el.textContent).toLowerCase());
+              if (own.indexOf(flat(cut[1]).toLowerCase()) !== -1 && own.indexOf(flat(cut[2]).toLowerCase()) !== -1) { pageTitle = flat(cut[1]); pageSubtitle = flat(cut[2]); }
             }
           }
         }
@@ -44422,8 +44435,9 @@
       /* Scene-break markers the import reads as a break. Beuk's own
          beautifier already turns ***, ---, ___ and ### lines into a
          break; spaced forms such as "* * *" and "# # #", and the
-         ❦ / ⁂ ornaments, are added here. */
-      const IR_BREAK_RE = /^\s*(?:([*#])(?:\s*\1){2,}|-{3,}|_{3,}|❦|⁂)\s*$/;
+         ❦ / ⁂ ornaments, are added here. "~ ~ ~" too, spaced only: an
+         unspaced "~~~" is a Markdown fence (files from the wild, 2026-12-09). */
+      const IR_BREAK_RE = /^\s*(?:([*#])(?:\s*\1){2,}|~(?:\s+~){2,}|-{3,}|_{3,}|❦|⁂)\s*$/;
       function irNote(rec) { if (IR_REC) IR_REC.notes.push(rec); }
       /* ==== BEUK:dedicationlike ==== — a Preface or a Foreword that reads like a dedication (V, 2026-12-08: "if the
          author has written Preface and then added dedication, we flag it in the import but show as it is"; "not all
@@ -47013,6 +47027,10 @@
               return;
             }
             if (tag === "hr" || has("scene-break")) { out.push("***"); return; }
+            /* a paragraph that is only a typed break ("* * *", "# # #", "~ ~ ~") is a scene break, as the web-page
+               reader has it: it was kept as text, and "# # #" then read as a heading (files from the wild, 2026-12-09).
+               The marker's characters are the file's, set aside for the tally. */
+            if (tag === "p" && !c.querySelector("img") && IR_BREAK_RE.test(c.textContent || "")) { irAside("sceneBreaks", c.textContent); out.push("***"); return; }
             if (tag === "img") { image(c, ""); return; }
             if ((tag === "figure" && c.querySelector("img")) || has("plate-full")) {
               const cap = c.querySelector("figcaption, .plate-caption");
@@ -48828,8 +48846,11 @@
           });
         }
         let fence = false;
+        const fenced = [];
         const out = lines.map((line, li) => {
+          fenced[li] = fence;
           if (/^\s*(```|~~~)/.test(line)) {
+            fenced[li] = true;
             fence = !fence;
             if (literalOpen.has(li)) return "::: log";
             if (literalClose.has(li)) return ":::";
@@ -48844,7 +48865,20 @@
           return "\n" + irSent("SB", idx) + "\n";
         });
         ir.drops.mdImages = lines.filter((l) => /!\[[^\]]*\]\((?!img:)[^)]*\)/.test(l)).length;
-        return structureText(out.join("\n")); /* BEUK:asgiven — as the file gives it */
+        /* BEUK:lineparas — a file written one paragraph per line, with no empty line between (files from the wild,
+           2026-12-09; V, 2026-12-08: a .md file follows the file's look here, as a .txt does, against Markdown on
+           purpose). A plain line over 120 characters is no line of a hard-wrapped paragraph (those wrap near 70): it is
+           a paragraph of its own, parted from the plain lines next to it. Fences, lists, quotes, tables, headings,
+           containers, notes and breaks are never touched; short lines next to each other (verse, dialogue, a
+           hard-wrapped paragraph) stay together as they always were. */
+        const plainLine = (l, li) => !fenced[li] && /\S/.test(l) && l.indexOf("\n") === -1 && !/^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|>|\||#{1,6}\s|:::|!\[|\[\^)/.test(l);
+        const longLine = (li) => li >= 0 && li < out.length && plainLine(out[li], li) && out[li].trim().length > 120;
+        const paced = [];
+        out.forEach((l, li) => {
+          if (li > 0 && plainLine(l, li) && plainLine(out[li - 1], li - 1) && (longLine(li) || longLine(li - 1))) paced.push("");
+          paced.push(l);
+        });
+        return structureText(paced.join("\n")); /* BEUK:asgiven — as the file gives it */
       }
       /* Paragraph alignment, which Mammoth's HTML never carries: every
          paragraph of the main document in order, as a loose text key
