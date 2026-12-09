@@ -43912,6 +43912,14 @@
           } catch (e) { throw importRefusal(IMPORT_DOCX_BROKEN); } /* BEUK:importclean — never a zip library's words */
           /* BEUK:importtally — a locked file is counted once it is open: what was counted at the head of this function was the sealed package */
           if (lock === "agile") IR_TALLY_SRC = { name, src: await irTallySource("docx", buf) };
+          /* BEUK:importrepair — the writer asked for the repair (the import card's offer): the paragraphs are read from the
+             package itself, blank ones included, because mammoth drops every empty paragraph and the repair's heading rules
+             read them. Only where the repair module is supplied (the 2.0 studio); 1.0's page never asks. */
+          if (opts && opts.repair && typeof repairManuscript === "function") {
+            let paras = null;
+            try { paras = await irDocxPackageParas(buf); } catch (e) { throw importRefusal(IMPORT_DOCX_BROKEN); }
+            if (paras) return () => importDocxRepaired(name, paras, scan, identity, docxDet);
+          }
           /* From here the import is synchronous and recorded for the
              import report (BEUK:importreport). */
           return () => importDocxConverted(name, result.value, result.messages, scan, identity, docxDet);
@@ -44223,7 +44231,7 @@
             if (/\.(md|markdown)$/i.test(name)) { target.beukAssets = ex.entries.filter((e) => bulkIsImage(e.file.name)); target.beukPath = books[0].zipPath || name; }
           }
           if (/\.pdf$/i.test(name)) toast(t("pdf.reading", { name }), "loader");
-          const run = await readImportFile(target, { progress: step });
+          const run = await readImportFile(target, { progress: step, repair: !!(opts && opts.repair) }); /* BEUK:importrepair */
           step("ask"); /* (a job cancelled while it read throws here: what was read is dropped) */
           if (!(await askFirst())) return;
           /* BEUK:importbusy — from here the book is written: no Cancel */
@@ -46458,6 +46466,53 @@
           return rep;
         } finally { irAbort(); }
       }
+      /* ==== BEUK:importrepair ==== — the opt-in repair of a manuscript that arrives with no styles at all (the import
+         card offers it; never the default: KEEP WHAT THE WRITER GIVES US). The repair itself is a pure module of its own
+         (src/import/manuscript-repair.mjs, supplied to the studio as repairManuscript): what it changes cannot change the
+         writer's words (its tests prove the letters and digits kept are the same, in order), and what would change them
+         it only flags. Its pieces take the plain import's way into the book: replaceBodyChapters, then irFinish. */
+      /** A .docx package's paragraphs as plain strings, blank ones included, nothing trimmed: a tab as "\t", a line break
+       *  as "\v", a soft hyphen as U+00AD, a non-breaking hyphen as U+2011. null when the package has no document. */
+      async function irDocxPackageParas(buf) {
+        if (!window.JSZip) return null;
+        const zip = await JSZip.loadAsync(buf.slice(0));
+        const f = zip.file("word/document.xml");
+        if (!f) return null;
+        const xml = (await f.async("string")).replace(/<mc:Choice\b[\s\S]*?<\/mc:Choice>/g, "");
+        const unXml = (v) => v.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+          .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(Number(d))).replace(/&amp;/g, "&");
+        const out = [];
+        for (const para of xml.match(/<w:p[ >][\s\S]*?<\/w:p>|<w:p\/>/g) || []) {
+          let line = "";
+          for (const m of para.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\/>|<w:br(?:\s[^>]*)?\/>|<w:softHyphen\/>|<w:noBreakHyphen\/>/g)) {
+            if (m[1] !== undefined) line += unXml(m[1]);
+            else if (m[0].startsWith("<w:tab")) line += "\t";
+            else if (m[0].startsWith("<w:br")) line += "\u000b";
+            else if (m[0].startsWith("<w:softHyphen")) line += "­";
+            else line += "‑";
+          }
+          out.push(line);
+        }
+        return out;
+      }
+      function importDocxRepaired(name, paras, scan, identity, docxDet) {
+        const ir = irBegin(name, "docx");
+        try {
+          ir.scan = scan || null;
+          const r = repairManuscript(paras);
+          ir.repair = r; /* irFinish files what it changed and what it found */
+          identity = Object.assign({ via: "docx" }, identity || {});
+          /* one paragraph per entry in the repair's pieces; the book's text keeps a blank line between paragraphs */
+          const pieces = r.pieces.map((p) => ({ kind: p.kind, type: p.type, title: p.title, number: p.number, body: p.body.flatMap((line, i) => (i ? ["", line] : [line])) }));
+          pieces.titlePage = { title: r.meta.title || "", subtitle: r.meta.subtitle || "", author: r.meta.author || "" };
+          replaceBodyChapters(pieces, name, identity);
+          const text = r.pieces.map((p) => p.body.join("\n\n")).join("\n\n");
+          const det = docxDet && docxDet.strong ? docxDet : (detectLanguageInText(text) || docxDet);
+          offerDetectedLanguage(det);
+          return irFinish(ir, pieces, det);
+        } finally { irAbort(); }
+      }
+      /* ==== /BEUK:importrepair ==== */
       /* ==== BEUK:epubimport ==== — an EPUB, read back into a book.
          The package (META-INF/container.xml → the OPF) gives the title,
          the author and the reading order (the spine); each spine page is
