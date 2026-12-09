@@ -87,3 +87,27 @@ describe('D6: a soft hyphen inside a word is kept, in every format (V, 2026-12-0
       expect(JSON.stringify(String(ch?.content)), shape(g)).toBe(JSON.stringify(LINE));
     }, 60_000);
 });
+
+describe('D7: md and txt with one paragraph per line and no empty line between follow the file (V, 2026-12-08)', () => {
+  const NL = String.fromCharCode(10);
+  const P = [
+    'The tide came in over the stones before the lamps were lit, and the harbourmaster stood at the end of the quay counting the boats that had not yet come home from the banks.',
+    'Nobody on the quay spoke of the missing boat, though every one of them had watched its sail go out at first light, and every one of them had counted it among the others since.',
+    'By the time the last lamp was lit the wind had turned, and the boats that were still out would have to beat back against it, slowly, one long tack after another along the shore.',
+  ];
+  const fileOf = (md: boolean, body: string) => [TITLE, BY].join(NL + NL) + NL + NL + (md ? '# ' : '') + 'Chapter 1: The First Lamp' + NL + NL + body + NL + NL + (md ? '# ' : '') + 'Chapter 2: The Second Lamp' + NL + NL + BODY + NL;
+  const first = (g: Got) => String(g.secs.find((s) => s.type === 'chapter' && /First Lamp/.test(s.title))?.content);
+  for (const fmt of ['md', 'txt'])
+    it(fmt + ': each long line is a paragraph of its own', async () => {
+      const g = await importFile('b.' + fmt, null, fileOf(fmt === 'md', P.join(NL)));
+      expect(first(g), shape(g)).toBe(P.join(NL + NL));
+    }, 60_000);
+  for (const fmt of ['md', 'txt'])
+    it(fmt + ': a paragraph hard-wrapped in short lines is still one paragraph', async () => {
+      const wrapped = P[0]!.replace(/(.{1,68})(?: |$)/g, '$1' + NL).trim();
+      expect(wrapped.split(NL).length).toBeGreaterThan(2);
+      const g = await importFile('b.' + fmt, null, fileOf(fmt === 'md', wrapped));
+      expect(first(g).replace(/\s+/g, ' '), shape(g)).toBe(P[0]);
+      expect(first(g)).not.toContain(NL + NL);
+    }, 60_000);
+});

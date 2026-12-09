@@ -48846,8 +48846,11 @@
           });
         }
         let fence = false;
+        const fenced = [];
         const out = lines.map((line, li) => {
+          fenced[li] = fence;
           if (/^\s*(```|~~~)/.test(line)) {
+            fenced[li] = true;
             fence = !fence;
             if (literalOpen.has(li)) return "::: log";
             if (literalClose.has(li)) return ":::";
@@ -48862,7 +48865,20 @@
           return "\n" + irSent("SB", idx) + "\n";
         });
         ir.drops.mdImages = lines.filter((l) => /!\[[^\]]*\]\((?!img:)[^)]*\)/.test(l)).length;
-        return structureText(out.join("\n")); /* BEUK:asgiven — as the file gives it */
+        /* BEUK:lineparas — a file written one paragraph per line, with no empty line between (files from the wild,
+           2026-12-09; V, 2026-12-08: a .md file follows the file's look here, as a .txt does, against Markdown on
+           purpose). A plain line over 120 characters is no line of a hard-wrapped paragraph (those wrap near 70): it is
+           a paragraph of its own, parted from the plain lines next to it. Fences, lists, quotes, tables, headings,
+           containers, notes and breaks are never touched; short lines next to each other (verse, dialogue, a
+           hard-wrapped paragraph) stay together as they always were. */
+        const plainLine = (l, li) => !fenced[li] && /\S/.test(l) && l.indexOf("\n") === -1 && !/^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|>|\||#{1,6}\s|:::|!\[|\[\^)/.test(l);
+        const longLine = (li) => li >= 0 && li < out.length && plainLine(out[li], li) && out[li].trim().length > 120;
+        const paced = [];
+        out.forEach((l, li) => {
+          if (li > 0 && plainLine(l, li) && plainLine(out[li - 1], li - 1) && (longLine(li) || longLine(li - 1))) paced.push("");
+          paced.push(l);
+        });
+        return structureText(paced.join("\n")); /* BEUK:asgiven — as the file gives it */
       }
       /* Paragraph alignment, which Mammoth's HTML never carries: every
          paragraph of the main document in order, as a loose text key
