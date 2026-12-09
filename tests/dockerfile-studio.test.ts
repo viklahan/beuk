@@ -27,6 +27,7 @@ const STUDIO_BUILD_READS = [
   'client/assets/sound',
   'src/book',
   'src/generators',
+  'src/import',
 ];
 
 /** The studio stage's COPY sources (build-context paths), from its FROM line to the next FROM. */
