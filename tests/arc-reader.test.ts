@@ -595,6 +595,26 @@ async function startedBeforeTheRefusal(shareId: string, meta: { title: string; a
   await db.query('update shares set title = $2, snapshot = snapshot || $3::jsonb where id = $1', [shareId, meta.title, JSON.stringify(meta)]);
 }
 
+/* The redacted words a page or an email must never show. */
+const LEAK_WORDS = ['Secret', 'Jane', 'Roe', '||Secret||', '||Jane'];
+/* Read as the reader reads it: inside a link, a run of 32 or more base64url characters is a random token (the copy's,
+   the mail token, the signup's), never words; it is blanked. Everything else, the link's own words included, is read. */
+function leaksIn(text: string): string[] {
+  const read = text.replace(/https?:\/\/[^\s"'<>]+/g, (url) => url.replace(/[A-Za-z0-9_-]{32,}/g, '[token]'));
+  return LEAK_WORDS.filter((word) => read.includes(word));
+}
+
+test('the leak check reads what the reader reads: a random token in a link is not the author\'s name', () => {
+  // the emails' links carry random base64url tokens (32 and 43 characters); one may hold "Roe" by chance
+  // (CI 2026-12-09: this file's redaction test red once on such an email, green on a rerun with no change)
+  const token = 'q7ZxRoeK' + 'a'.repeat(35); // 43 characters, as arcMailToken's
+  assert.deepEqual(leaksIn(`Stop: http://127.0.0.1/arc/m/${token}/stop`), []);
+  assert.deepEqual(leaksIn(`<a href="http://127.0.0.1/arc/r/${'Jane' + 'b'.repeat(28)}">Read</a>`), []);
+  // the name itself, anywhere else, is still a leak: in the prose and in a link's own words
+  assert.deepEqual(leaksIn('An advance copy by Jane Roe'), ['Jane', 'Roe']);
+  assert.deepEqual(leaksIn('http://127.0.0.1/books/the-Secret-book.epub'), ['Secret']);
+});
+
 test('a redaction in the book title or author reaches the reader as bars on every page and email this task adds, never its words', async () => {
   const { w, mid, campaign, signup } = await campaignOn(arcOn.base);
   await startedBeforeTheRefusal(campaign.shareId, { title: 'The ||Secret|| Book', author: '||Jane Roe||' });
@@ -602,7 +622,7 @@ test('a redaction in the book title or author reaches the reader as bars on ever
   const r1 = await claimed(arcOn.base, arcMail, signup, campaign.shareId, 'Rhea', 'redact1@example.com');
   const r2 = await claimed(arcOn.base, arcMail, signup, campaign.shareId, 'Sam', 'redact2@example.com');
   const barred = (where: string, text: string) => {
-    for (const word of ['Secret', 'Jane', 'Roe', '||Secret||', '||Jane']) assert.equal(text.includes(word), false, `${where}: "${word}" leaked`);
+    for (const word of leaksIn(text)) assert.fail(`${where}: "${word}" leaked`);
   };
   const page = await get(arcOn.base, `/arc/r/${r1.token}`);
   assert.equal(page.status, 200);
