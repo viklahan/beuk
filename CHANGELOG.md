@@ -4,6 +4,24 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Import: the same manuscript comes in the same, whatever format it was saved in
+
+Measured on one test manuscript saved in seven formats (Word, OpenDocument, RTF, web page, EPUB, Markdown, plain
+text). Each of these came in differently depending on the format; now they agree:
+
+- **`Copyright (c) 2026 by …`** is the copyright page. It was filed as the Dedication in five formats: Beuk knew
+  `©`, not the `(c)` a keyboard types.
+- **A paragraph that is only `* * *`, `# # #` or `~ ~ ~`** is a scene break. An EPUB kept the first two as text
+  (and then read `# # #` as a heading, which made two empty-looking sections titled `# #`); `~ ~ ~` was a break in
+  no format.
+- **A web page whose title is "Title — Subtitle"** gives the title and the subtitle, where the page sets both as
+  lines of their own. The title used to be the whole line.
+- **Soft hyphens** in an RTF file are kept, as every other format keeps them (V, 2026-12-08).
+- **A Markdown or text file written one paragraph per line**, with no empty line between, comes in one paragraph per
+  line (V, 2026-12-08: the file's look, not Markdown's rule). A line over 120 characters is a paragraph of its own;
+  short lines next to each other (verse, dialogue, a hard-wrapped paragraph) stay together. A file hard-wrapped
+  near 70 characters with only an indent between paragraphs is the import repair's to rejoin, if you ask for it.
+
 ## 2026-12-09 — Beta readers: the book's Contents page, and a tap to any chapter
 
 - **A shared book opens on its Contents page**, in the book's own look, and every entry opens its chapter with a
