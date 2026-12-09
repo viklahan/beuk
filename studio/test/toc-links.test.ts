@@ -47,6 +47,12 @@ function withPart(): Rec {
   secs.splice(first, 0, { id: 'part-one-x', type: 'part', kind: 'body', title: 'The Harbour', included: true } as Sec);
   return b;
 }
+/** The lantern-coast book with its title page untitled: the Contents page lists it with no words (as 1.0 lists it). */
+function untitledTitlePage(): Rec {
+  const b = fixture('real/lantern-coast-book-one');
+  for (const s of b.sections as Sec[]) if (s.type === 'titlepage') s.title = '';
+  return b;
+}
 const tocBlock = (html: string) => /<div class="toc">[\s\S]*?<\/ol><\/div>/.exec(html)![0];
 const hrefs = (html: string) => [...tocBlock(html).matchAll(/<a class="toc-link" href="#([^"]+)">/g)].map((m) => m[1]!);
 const labels = (html: string) => [...tocBlock(html).matchAll(/<span class="toc-label">([^<]*)<\/span>/g)].map((m) => m[1]!);
@@ -71,6 +77,15 @@ describe('the HTML export: each Contents entry is a link to its section', () => 
     for (const s of st.sections.filter((x) => x.kind === 'body' && x.included !== false)) expect(to, s.title).toContain('sec-' + s.id);
     expect(to).toContain('sec-part-one-x');
     expect(tocBlock(html)).toContain('<span class="toc-dots"></span>');
+  });
+
+  it('an entry with no words (an untitled title page) is set as text: never a link with nothing to read (V, 2026-12-09)', () => {
+    on(untitledTitlePage());
+    const block = tocBlock(String(api().buildStandaloneHtml!()));
+    expect(labels(block)).toContain(''); // still listed, as before
+    expect(block).not.toMatch(/<a class="toc-link" href="#[^"]+"><span class="toc-label"><\/span><\/a>/);
+    expect(block).toMatch(/<li><span class="toc-label"><\/span><span class="toc-dots"><\/span><\/li>/);
+    expect(hrefs(block).length).toBe(labels(block).filter((l) => l !== '').length); // every entry with words still links
   });
 
   it('a book with no Contents page, or one left out of the book, gets no ids and no links', () => {
@@ -116,6 +131,19 @@ describe('the Word file: each Contents entry is a link to a bookmark on its sect
     const bare = xml.replace(/<w:hyperlink w:anchor="[^"]+">([\s\S]*?)<\/w:hyperlink>/g, '$1').replace(/<w:bookmarkStart w:id="\d+" w:name="[^"]+"\/><w:bookmarkEnd w:id="\d+"\/>/g, '');
     expect(bare).not.toContain('<w:bookmark'); // (the book's own prose may say "bookmark")
     expect(bare).not.toContain('w:anchor');
+  });
+
+  it('an entry with no words (an untitled title page) is no link: never a hyperlink with nothing to read (V, 2026-12-09)', () => {
+    on(untitledTitlePage());
+    const ps = paras(documentXml());
+    const head = ps.findIndex((p) => p.includes('<w:pStyle w:val="Heading1"/>') && p.includes('>Contents<'));
+    expect(head).toBeGreaterThanOrEqual(0);
+    const entries = ps.slice(head + 1).filter((p) => !p.includes('w:pStyle')).slice(0, 12);
+    const text = (p: string) => [...p.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('');
+    const links = ps.filter((p) => p.includes('<w:hyperlink w:anchor='));
+    expect(links.length).toBeGreaterThan(5);
+    for (const p of links) expect(text(p), p.slice(0, 120)).not.toBe('');
+    expect(entries.some((p) => text(p) === '' && !p.includes('w:hyperlink'))).toBe(true); // still listed, as before
   });
 
   it('a book with no Contents page in it writes no bookmark and no link', () => {
