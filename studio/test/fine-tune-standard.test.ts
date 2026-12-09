@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
+import { stripTocLinks, tocLinkBytes } from './toc-links-strip';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -109,7 +110,7 @@ async function files(fine: Rec | null): Promise<Record<string, string>> {
     const b = fixture(name);
     const book = Object.assign({}, b, { theme: withFine(Object.assign({}, (b.theme as Rec) || {}), fine) });
     on(book);
-    for (const f of api().buildDocxFiles!() as EpubFile[]) out[name + ' docx ' + f.path] = sha(String(f.content));
+    for (const f of api().buildDocxFiles!() as EpubFile[]) out[name + ' docx ' + f.path] = sha(stripTocLinks(String(f.content))); // BEUK:toclinks
     // the package's modification time is the clock's (dcterms:modified), taken out as 1.0's own package compare does
     for (const preset of ['generic', 'kdp'])
       for (const f of c.api.epubFiles(preset))

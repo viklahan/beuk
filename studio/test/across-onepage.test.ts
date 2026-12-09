@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
+import { stripTocLinks } from './toc-links-strip';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -52,7 +53,7 @@ async function views(fit: string | undefined) {
     epubCss: String(css?.content ?? ''),
     zen: String(a.plateHtml(ch, false, true, true)),
     page: String(a.plateHtml(ch, true, false, true)),
-    standalone: String(a.buildStandaloneHtml()),
+    standalone: stripTocLinks(String(a.buildStandaloneHtml())), // BEUK:toclinks: main's bytes, the Contents links taken out
   };
 }
 /** The same book with a picture of its own in the library ('bdpic'); with `bd`, it is the chapter's stored backdrop (Whisper).
@@ -68,7 +69,7 @@ function backdropViews(fit: string, bd: boolean) {
     ch,
     chapter: String(chapter?.content ?? ''),
     shipped: files.some((f) => f.path.endsWith('-bdpic.png')),
-    standalone: String(a.buildStandaloneHtml()),
+    standalone: stripTocLinks(String(a.buildStandaloneHtml())), // BEUK:toclinks: main's bytes, the Contents links taken out
   };
 }
 /* The values: re-recorded on 4754d609 after feat/indic-script-fonts' font-stack change (the stack names the eight Indic Noto Serif faces, the book's own script's face first). The difference was proved to be the stack text only: a copy of this test that hashed each output after rewriting every run of the ten script-face names (any order, any quoting) back to main's 'Noto Serif Devanagari', 'Amiri' matched every value recorded before, 10/10 (64 runs rewritten), with no script-face name left outside a rewritten run. epubCss and standalone moved; epubPlate, zen and page did not.

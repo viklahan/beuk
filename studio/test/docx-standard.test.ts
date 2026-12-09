@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
+import { stripTocLinks, tocLinkBytes } from './toc-links-strip';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -177,12 +178,17 @@ const VARIANTS = (): Record<string, Variant> => ({
 
 /** Keys are "book | variant | part" (a variant's package) or "book | stored | way in | part". */
 const parts = (files: EpubFile[], prefix: string, out: Record<string, string>) => {
-  for (const f of files) out[prefix + ' | ' + f.path] = sha(String(f.content));
+  for (const f of files) out[prefix + ' | ' + f.path] = sha(stripTocLinks(String(f.content))); // BEUK:toclinks: main's bytes, the links taken out
 };
 async function zipped(blob: Blob, prefix: string, out: Record<string, string>, sizes: Record<string, number>): Promise<void> {
-  sizes[prefix] = blob.size;
   const z = await JSZip.loadAsync(await blob.arrayBuffer());
-  for (const n of Object.keys(z.files).sort()) if (!z.files[n]!.dir) out[prefix + ' | ' + n] = sha(await z.files[n]!.async('string'));
+  let links = 0; // BEUK:toclinks: the parts are stored, not deflated, so the package is main's size plus the links' bytes exactly
+  for (const n of Object.keys(z.files).sort()) if (!z.files[n]!.dir) {
+    const text = await z.files[n]!.async('string');
+    links += tocLinkBytes(text);
+    out[prefix + ' | ' + n] = sha(stripTocLinks(text));
+  }
+  sizes[prefix] = blob.size - links;
 }
 
 type Standard = { parts: Record<string, string>; sizes: Record<string, number> };
@@ -202,7 +208,7 @@ async function standard(): Promise<Standard> {
     a.buildDocxFiles();
     out[at + 'styles(plain look)'] = sha(String(a.buildDocxStylesXml({ indent: false, firstLine: 0, after: 160 })));
     out[at + 'styles(indent look)'] = sha(String(a.buildDocxStylesXml({ indent: true, firstLine: 480, after: 0 })));
-    out[at + 'document alone'] = sha(String(a.buildDocxDocumentXml()));
+    out[at + 'document alone'] = sha(stripTocLinks(String(a.buildDocxDocumentXml())));
     out[at + 'numbering after'] = sha(String(a.buildDocxNumberingXml()));
     parts(a.msFiles(), at + 'manuscript', out);
     st.audio = Object.assign({}, st.audio as Rec, { format: 'docx' });

@@ -37042,6 +37042,17 @@
         });
         return out;
       }
+      /* BEUK:toclinks (V, 2026-12-08) — the same-document targets of a Contents page, for the HTML export and the print
+         interior's opt-in: each section the Contents page lists is given the id "sec-" + its own id. None at all (null)
+         when no Contents page is in the book, so such a book is written byte for byte as before. */
+      function tocAnchors() {
+        if (!state.sections.some((s) => s.type === "toc" && inBook(s))) return null;
+        const m = new Map();
+        tocTree().forEach((e) => [e.s].concat(e.children.map((c) => c.s)).forEach((s) => { if (s.id) m.set(s, "sec-" + String(s.id).replace(/[^A-Za-z0-9_-]/g, "_")); }));
+        return m;
+      }
+      const tocAnchorAttr = (a, s) => (a && a.has(s) ? ' id="' + a.get(s) + '"' : "");
+      const tocHrefOf = (a) => (a ? (s) => (a.has(s) ? "#" + a.get(s) : "") : null);
       if (typeof window !== "undefined") {
         window.beukStructure = { insertMatter, moveSection, moveSectionTo, addPart, partGroups, tocTree, library: MATTER_LIBRARY, singletons: SINGLETON_TYPES };
       }
@@ -40074,7 +40085,10 @@
         flow.dir = isRtlLang(bookLang()) ? "rtl" : "ltr";
         colourApplyPreviewTint(); /* BEUK:bookcolour */
         flow.style.setProperty("--orn-bg", getComputedStyle($("deviceScreen")).backgroundColor);
-        flow.innerHTML = sectionHtml(s);
+        /* BEUK:toclinks — the Contents page's entries are links here too: pressing one opens its section (the click on
+           #pageFlow, initPreview). The preview shows one section, so the href names the section, not a place on the page. */
+        const tocA = s.type === "toc" ? tocAnchors() : null;
+        flow.innerHTML = tocA ? sectionHtml(s, false, false, { tocHref: tocHrefOf(tocA) }) : sectionHtml(s);
         renderDeviceDisplayNote(); /* BEUK:kindlebackdrop — this chapter's backdrop note on a Kindle profile */
         $("rhBook").textContent = state.meta.title || "";
         $("rhChapter").textContent = s.kind === "body" ? (s.title || "") : s.title;
@@ -40240,6 +40254,16 @@
         /* Footnote refs and note back-links turn to the page that
            holds their target instead of jumping the scroll. */
         $("pageFlow").addEventListener("click", (e) => {
+          /* BEUK:toclinks — a Contents entry opens the section it names, as the desk rail's marks do */
+          const toc = e.target.closest ? e.target.closest("a.toc-link") : null;
+          if (toc) {
+            e.preventDefault(); e.stopPropagation();
+            const href = toc.getAttribute("href") || "";
+            const m = tocAnchors();
+            const hit = m ? [...m.entries()].find((kv) => "#" + kv[1] === href) : null;
+            if (hit && hit[0].id) deskGoToSection(hit[0].id);
+            return;
+          }
           const a = e.target.closest ? e.target.closest("a.noteref, a.note-back") : null;
           if (!a) return;
           e.preventDefault(); e.stopPropagation();
@@ -56534,8 +56558,9 @@
           "section.book-section + section.book-section { page-break-before: always; margin-top: 3em; }\n" +
           "figure.book-img.full-bleed { margin-left: -1.4em; margin-right: -1.4em; }\n" +
           "@media print { body { padding: 0; } }";
+        const anchors = tocAnchors(); /* BEUK:toclinks — the Contents page's entries link to their sections */
         const secs = state.sections.filter(inBook)
-          .map((s) => '<section class="book-section">\n' + sectionHtml(s, true, true) + "\n</section>").join("\n");
+          .map((s) => '<section class="book-section"' + tocAnchorAttr(anchors, s) + '>\n' + sectionHtml(s, true, true, anchors ? { tocHref: tocHrefOf(anchors) } : undefined) + "\n</section>").join("\n");
         return '<!DOCTYPE html>\n<html lang="' + esc(m.language || "en") + '"' + bookDirAttr(m.language) + '>\n<head>\n<meta charset="utf-8"/>\n<meta name="viewport" content="width=device-width, initial-scale=1"/>\n<title>' +
           esc(m.title) + (m.author ? " — " + esc(m.author) : "") + "</title>\n<style>\n" + css + "\n</style>\n</head>\n<body>\n" + secs + "\n</body>\n</html>";
       }
@@ -59546,7 +59571,8 @@
         /* BEUK:wordspacing — the book's own spacing for the lines buildBookCss sets apart, in either mode (docxBookSpacing) */
         const sp = docxBookSpacing();
         const wordOf = (s) => ({ scene: sp.scene, after: s.type === "copyright" ? sp.copyright : null, center: s.type === "dedication" });
-        const d = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: input.sections.filter(inBook) };
+        const inBookSecs = input.sections.filter(inBook);
+        const d = { parts: parts, notes: [], firstSection: true, ap: ap, lookOf: lookOf, sp: sp, wordOf: wordOf, sections: inBookSecs, marks: docxTocMarks(inBookSecs) };
         /* BEUK:wordtitle — the title page is written where the book has it (composeDocxDocumentSection); a book without
            one in its pages still opens with it, as every Word export always has */
         if (!d.sections.some((s) => s.type === "titlepage")) composeDocxTitlePage(d, input);
@@ -59561,7 +59587,32 @@
         if (m.author) parts.push(docxPara(m.author, "Normal", Object.assign({ align: "center" }, ap)));
         if (m.publisher) parts.push(docxPara(m.publisher, "Normal", Object.assign({ align: "center" }, ap)));
       }
+      function docxTocListed(sections) {
+        return sections.filter((x) => x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover");
+      }
+      function docxTocMarks(inBookSecs) {
+        if (!inBookSecs.some((s) => s.type === "toc")) return null;
+        const marks = new Map();
+        docxTocListed(inBookSecs).forEach((s, k) => marks.set(s, k + 1));
+        return marks;
+      }
+      function docxMarkSection(d, s, at) {
+        const n = d.marks ? d.marks.get(s) : undefined;
+        if (n === undefined) return;
+        for (let i = at; i < d.parts.length; i++) {
+          const p = String(d.parts[i]);
+          if (p.startsWith("<w:p><w:pPr>")) {
+            d.parts[i] = p.replace("</w:pPr>", '</w:pPr><w:bookmarkStart w:id="' + n + '" w:name="_BeukSec' + n + '"/><w:bookmarkEnd w:id="' + n + '"/>');
+            return;
+          }
+        }
+      }
       function composeDocxDocumentSection(d, s, input) {
+        const at = d.parts.length;
+        composeDocxSectionBody(d, s, input);
+        docxMarkSection(d, s, at);
+      }
+      function composeDocxSectionBody(d, s, input) {
         const { docxPara, docxRun, docxPageBreak, docxContentParas, collectDocxNotesFrom, notesAsShown, sectionLabel, halfTitleLine1, halfTitleLine2, copyrightPageParas, tocHeadingOf, inBook } = input;
         const parts = d.parts, notes = d.notes, ap = d.ap, lookOf = d.lookOf, sp = d.sp, wordOf = d.wordOf;
         if (s.type === "cover") return;
@@ -59581,8 +59632,13 @@
         }
         if (s.type === "toc") {
           parts.push(docxPara(tocHeadingOf(s), "Heading1"));
-          input.sections.filter((x) => inBook(x) && x.type !== "toc" && x.type !== "halftitle" && x.type !== "cover")
-            .forEach((x) => parts.push(docxPara(sectionLabel(x), "Normal", Object.assign({ after: sp.toc }, ap)))); /* BEUK:wordspacing */
+          /* BEUK:wordspacing; BEUK:toclinks — each entry, its run as it was, inside a link to its section's bookmark */
+          docxTocListed(input.sections.filter(inBook)).forEach((x) => {
+            const n = d.marks ? d.marks.get(x) : undefined;
+            const look = Object.assign({ after: sp.toc }, ap);
+            parts.push(n === undefined ? docxPara(sectionLabel(x), "Normal", look)
+              : docxPara(sectionLabel(x), "Normal", Object.assign(look, { rawRuns: '<w:hyperlink w:anchor="_BeukSec' + n + '">' + input.docxInlineRuns(sectionLabel(x)) + "</w:hyperlink>" })));
+          });
           return;
         }
         /* BEUK:wordback — a numbered Part is written "Part One: Ebb", as its chapters are, so the Word import reads it back as a Part */
