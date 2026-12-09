@@ -313,7 +313,7 @@ export function Shell() {
           {bk.phase !== 'starting' && <SampleBar openHistory={() => setDialog('history')} />}
           {structure.matterLib}
           <div id="structureScroll">
-            <Outline tools={ops.tools} structure={structure} />
+            <Outline tools={ops.tools} structure={structure} removed={ops.removed} />
           </div>
           {/* BEUK:sidebar — 1.0's book tools row: History (wave 1a), Insights and Notes (wave 1c); Goals (wave 3a); the Covenant (wave 3b) */}
           <div className="side-dock">

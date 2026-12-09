@@ -19257,6 +19257,292 @@ How the drafts were made:
 - **ja** 日本語: `本の書名、副題、著者名、説明、または裏表紙の紹介文に隠した語句（||…||）があります。ARCの読者にはEPUBや申し込みページでそれが見えてしまうため、キャンペーンを始めるには、そこにある || 記号を外してください。`
 - **zh-Hans** 简体中文: `这本书的书名、副标题、作者、简介或封底文案中有隐藏的文字（||…||）。ARC 读者会在 EPUB 或报名页面上看到它们，所以请删除那里的 || 标记，再开始活动。`
 
+## 40. Delete every page, and Recently removed (15 keys, 2026-12-08)
+
+> **Status: UNSIGNED.** English is Claude's, for V to confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not read by a native speaker. No translation service or API was called. The section number may change when another branch's section merges first (take the next free number at merge).
+
+V (2026-12-08): "I see we add chapter, parts, pages, sections but do not see any delete button?"; then "go batch 1, keep until emptied". The keys are in `src/i18n/strings/chapterops.json`; `npm run strings` writes them into `client/index.html` (`BEUK:chapterops`, and hi/mr in `BEUK:ui-hi-mr`).
+
+How the drafts were made:
+
+- Quote marks follow each pack's own `chop.deleted`.
+- "History" and "snapshot" follow each pack's History words; "section" follows each pack's `chop.keepOne`.
+- `{name}`, `{n}`, `{words}` and `{when}` are kept in every pack (checked by script). `{when}` is a short local date.
+- **pl**, **ru** write "words: {words}" (słowa:, слов:) so no plural form is needed.
+- **mr** has no nukta (the packs' rule).
+
+### `rm.group`
+
+- **en** (source, Claude's): Recently removed
+- **es** Español: `Eliminado recientemente`
+- **fr** Français: `Récemment supprimés`
+- **de** Deutsch: `Zuletzt entfernt`
+- **it** Italiano: `Rimossi di recente`
+- **pt** Português: `Removidos recentemente`
+- **nl** Nederlands: `Onlangs verwijderd`
+- **pl** Polski: `Ostatnio usunięte`
+- **ru** Русский: `Недавно удалённые`
+- **tr** Türkçe: `Son kaldırılanlar`
+- **ar** العربية: `المحذوفة مؤخرًا`
+- **hi** हिन्दी: `हाल में हटाए गए`
+- **mr** मराठी: `अलीकडे काढलेले`
+- **ja** 日本語: `最近削除した項目`
+- **zh-Hans** 简体中文: `最近删除`
+
+### `rm.restore`
+
+- **en** (source, Claude's): Restore
+- **es** Español: `Restaurar`
+- **fr** Français: `Restaurer`
+- **de** Deutsch: `Wiederherstellen`
+- **it** Italiano: `Ripristina`
+- **pt** Português: `Restaurar`
+- **nl** Nederlands: `Terugzetten`
+- **pl** Polski: `Przywróć`
+- **ru** Русский: `Восстановить`
+- **tr** Türkçe: `Geri yükle`
+- **ar** العربية: `استعادة`
+- **hi** हिन्दी: `वापस लाएँ`
+- **mr** मराठी: `परत आणा`
+- **ja** 日本語: `元に戻す`
+- **zh-Hans** 简体中文: `恢复`
+
+### `rm.restoreFor`
+
+- **en** (source, Claude's): Restore “{name}”
+- **es** Español: `Restaurar «{name}»`
+- **fr** Français: `Restaurer « {name} »`
+- **de** Deutsch: `„{name}“ wiederherstellen`
+- **it** Italiano: `Ripristina «{name}»`
+- **pt** Português: `Restaurar «{name}»`
+- **nl** Nederlands: `‘{name}’ terugzetten`
+- **pl** Polski: `Przywróć „{name}”`
+- **ru** Русский: `Восстановить «{name}»`
+- **tr** Türkçe: `“{name}” geri yükle`
+- **ar** العربية: `استعادة «{name}»`
+- **hi** हिन्दी: `“{name}” वापस लाएँ`
+- **mr** मराठी: `“{name}” परत आणा`
+- **ja** 日本語: `「{name}」を元に戻す`
+- **zh-Hans** 简体中文: `恢复“{name}”`
+
+### `rm.removedAt`
+
+- **en** (source, Claude's): removed {when}
+- **es** Español: `eliminado {when}`
+- **fr** Français: `supprimé {when}`
+- **de** Deutsch: `entfernt {when}`
+- **it** Italiano: `rimosso {when}`
+- **pt** Português: `removido {when}`
+- **nl** Nederlands: `verwijderd {when}`
+- **pl** Polski: `usunięto {when}`
+- **ru** Русский: `удалено {when}`
+- **tr** Türkçe: `kaldırıldı: {when}`
+- **ar** العربية: `حُذف {when}`
+- **hi** हिन्दी: `{when} हटाया गया`
+- **mr** मराठी: `{when} काढले`
+- **ja** 日本語: `{when}に削除`
+- **zh-Hans** 简体中文: `{when}删除`
+
+### `rm.restored`
+
+- **en** (source, Claude's): “{name}” restored
+- **es** Español: `«{name}» restaurado`
+- **fr** Français: `« {name} » restauré`
+- **de** Deutsch: `„{name}“ wiederhergestellt`
+- **it** Italiano: `«{name}» ripristinato`
+- **pt** Português: `«{name}» restaurado`
+- **nl** Nederlands: `‘{name}’ teruggezet`
+- **pl** Polski: `Przywrócono „{name}”`
+- **ru** Русский: `«{name}» восстановлен`
+- **tr** Türkçe: `“{name}” geri yüklendi`
+- **ar** العربية: `استُعيد «{name}»`
+- **hi** हिन्दी: `“{name}” वापस आ गया`
+- **mr** मराठी: `“{name}” परत आले`
+- **ja** 日本語: `「{name}」を元に戻しました`
+- **zh-Hans** 简体中文: `已恢复“{name}”`
+
+### `rm.empty`
+
+- **en** (source, Claude's): Empty
+- **es** Español: `Vaciar`
+- **fr** Français: `Vider`
+- **de** Deutsch: `Leeren`
+- **it** Italiano: `Svuota`
+- **pt** Português: `Esvaziar`
+- **nl** Nederlands: `Legen`
+- **pl** Polski: `Opróżnij`
+- **ru** Русский: `Очистить`
+- **tr** Türkçe: `Boşalt`
+- **ar** العربية: `إفراغ`
+- **hi** हिन्दी: `खाली करें`
+- **mr** मराठी: `रिकामे करा`
+- **ja** 日本語: `空にする`
+- **zh-Hans** 简体中文: `清空`
+
+### `rm.emptyTitle`
+
+- **en** (source, Claude's): Empty Recently removed?
+- **es** Español: `¿Vaciar Eliminado recientemente?`
+- **fr** Français: `Vider Récemment supprimés ?`
+- **de** Deutsch: `„Zuletzt entfernt“ leeren?`
+- **it** Italiano: `Svuotare Rimossi di recente?`
+- **pt** Português: `Esvaziar Removidos recentemente?`
+- **nl** Nederlands: `Onlangs verwijderd legen?`
+- **pl** Polski: `Opróżnić Ostatnio usunięte?`
+- **ru** Русский: `Очистить «Недавно удалённые»?`
+- **tr** Türkçe: `Son kaldırılanlar boşaltılsın mı?`
+- **ar** العربية: `إفراغ المحذوفة مؤخرًا؟`
+- **hi** हिन्दी: `हाल में हटाए गए को खाली करें?`
+- **mr** मराठी: `अलीकडे काढलेले रिकामे करायचे?`
+- **ja** 日本語: `「最近削除した項目」を空にしますか？`
+- **zh-Hans** 简体中文: `清空“最近删除”？`
+
+### `rm.emptyBody`
+
+- **en** (source, Claude's): The removed sections ({n}, {words} words) will be gone for good. History keeps them only as long as their snapshots last.
+- **es** Español: `Las secciones eliminadas ({n}, {words} palabras) desaparecerán para siempre. El Historial solo las conserva mientras duren sus instantáneas.`
+- **fr** Français: `Les sections supprimées ({n}, {words} mots) disparaîtront pour de bon. L’Historique ne les garde que tant que durent leurs instantanés.`
+- **de** Deutsch: `Die entfernten Abschnitte ({n}, {words} Wörter) sind dann endgültig weg. Der Verlauf hält sie nur, solange ihre Momentaufnahmen bestehen.`
+- **it** Italiano: `Le sezioni rimosse ({n}, {words} parole) spariranno per sempre. La Cronologia le conserva solo finché durano le loro istantanee.`
+- **pt** Português: `As secções removidas ({n}, {words} palavras) desaparecem de vez. O Histórico só as guarda enquanto durarem as suas capturas.`
+- **nl** Nederlands: `De verwijderde secties ({n}, {words} woorden) zijn dan voorgoed weg. De geschiedenis bewaart ze alleen zolang hun momentopnamen bestaan.`
+- **pl** Polski: `Usunięte sekcje ({n}, słowa: {words}) znikną na dobre. Historia przechowuje je tylko tak długo, jak ich migawki.`
+- **ru** Русский: `Удалённые разделы ({n}, слов: {words}) исчезнут навсегда. История хранит их, лишь пока живы их снимки.`
+- **tr** Türkçe: `Kaldırılan bölümler ({n}, {words} sözcük) kalıcı olarak silinecek. Geçmiş onları yalnızca anlık görüntüleri durdukça tutar.`
+- **ar** العربية: `ستختفي الأقسام المحذوفة ({n}، {words} كلمة) نهائيًا. يحتفظ بها السجل فقط ما دامت لقطاتها باقية.`
+- **hi** हिन्दी: `हटाए गए सेक्शन ({n}, {words} शब्द) हमेशा के लिए चले जाएँगे। इतिहास उन्हें तभी तक रखता है जब तक उनके स्नैपशॉट रहते हैं।`
+- **mr** मराठी: `काढलेले विभाग ({n}, {words} शब्द) कायमचे जातील. इतिहास त्यांना त्यांचे स्नॅपशॉट असेपर्यंतच ठेवतो.`
+- **ja** 日本語: `削除したセクション（{n}件、{words}語）は完全に消えます。履歴はスナップショットが残っている間だけ保持します。`
+- **zh-Hans** 简体中文: `已删除的章节（{n} 个，{words} 字）将永久消失。历史记录只在其快照存在期间保留它们。`
+
+### `rm.emptyYes`
+
+- **en** (source, Claude's): Empty for good
+- **es** Español: `Vaciar para siempre`
+- **fr** Français: `Vider pour de bon`
+- **de** Deutsch: `Endgültig leeren`
+- **it** Italiano: `Svuota per sempre`
+- **pt** Português: `Esvaziar de vez`
+- **nl** Nederlands: `Voorgoed legen`
+- **pl** Polski: `Opróżnij na dobre`
+- **ru** Русский: `Очистить навсегда`
+- **tr** Türkçe: `Kalıcı olarak boşalt`
+- **ar** العربية: `إفراغ نهائيًا`
+- **hi** हिन्दी: `हमेशा के लिए खाली करें`
+- **mr** मराठी: `कायमचे रिकामे करा`
+- **ja** 日本語: `完全に空にする`
+- **zh-Hans** 简体中文: `永久清空`
+
+### `rm.cancel`
+
+- **en** (source, Claude's): Cancel
+- **es** Español: `Cancelar`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Abbrechen`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Cancelar`
+- **nl** Nederlands: `Annuleren`
+- **pl** Polski: `Anuluj`
+- **ru** Русский: `Отмена`
+- **tr** Türkçe: `İptal`
+- **ar** العربية: `إلغاء`
+- **hi** हिन्दी: `रद्द करें`
+- **mr** मराठी: `रद्द करा`
+- **ja** 日本語: `キャンセル`
+- **zh-Hans** 简体中文: `取消`
+
+### `rm.emptied`
+
+- **en** (source, Claude's): Recently removed is empty
+- **es** Español: `Eliminado recientemente está vacío`
+- **fr** Français: `Récemment supprimés est vide`
+- **de** Deutsch: `„Zuletzt entfernt“ ist leer`
+- **it** Italiano: `Rimossi di recente è vuoto`
+- **pt** Português: `Removidos recentemente está vazio`
+- **nl** Nederlands: `Onlangs verwijderd is leeg`
+- **pl** Polski: `Ostatnio usunięte jest puste`
+- **ru** Русский: `«Недавно удалённые» пусты`
+- **tr** Türkçe: `Son kaldırılanlar boş`
+- **ar** العربية: `المحذوفة مؤخرًا فارغة`
+- **hi** हिन्दी: `हाल में हटाए गए खाली है`
+- **mr** मराठी: `अलीकडे काढलेले रिकामे आहे`
+- **ja** 日本語: `「最近削除した項目」は空です`
+- **zh-Hans** 简体中文: `“最近删除”为空`
+
+### `rm.deletedKept`
+
+- **en** (source, Claude's): “{name}” deleted — it waits in Recently removed
+- **es** Español: `«{name}» eliminado: espera en Eliminado recientemente`
+- **fr** Français: `« {name} » supprimé — il attend dans Récemment supprimés`
+- **de** Deutsch: `„{name}“ gelöscht – wartet in „Zuletzt entfernt“`
+- **it** Italiano: `«{name}» eliminato: attende in Rimossi di recente`
+- **pt** Português: `«{name}» eliminado — aguarda em Removidos recentemente`
+- **nl** Nederlands: `‘{name}’ verwijderd — staat klaar in Onlangs verwijderd`
+- **pl** Polski: `Usunięto „{name}” — czeka w Ostatnio usuniętych`
+- **ru** Русский: `«{name}» удалён — он ждёт в «Недавно удалённых»`
+- **tr** Türkçe: `“{name}” silindi — Son kaldırılanlar’da bekliyor`
+- **ar** العربية: `حُذف «{name}» — ينتظر في المحذوفة مؤخرًا`
+- **hi** हिन्दी: `“{name}” हटा दिया गया — यह हाल में हटाए गए में रखा है`
+- **mr** मराठी: `“{name}” हटवले — ते अलीकडे काढलेले मध्ये आहे`
+- **ja** 日本語: `「{name}」を削除しました — 「最近削除した項目」にあります`
+- **zh-Hans** 简体中文: `已删除“{name}”，它在“最近删除”中等待`
+
+### `chop.leaveOut`
+
+- **en** (source, Claude's): Leave out of the book
+- **es** Español: `Dejar fuera del libro`
+- **fr** Français: `Laisser hors du livre`
+- **de** Deutsch: `Aus dem Buch lassen`
+- **it** Italiano: `Lascia fuori dal libro`
+- **pt** Português: `Deixar fora do livro`
+- **nl** Nederlands: `Buiten het boek laten`
+- **pl** Polski: `Pozostaw poza książką`
+- **ru** Русский: `Не включать в книгу`
+- **tr** Türkçe: `Kitabın dışında bırak`
+- **ar** العربية: `استبعاد من الكتاب`
+- **hi** हिन्दी: `किताब से बाहर रखें`
+- **mr** मराठी: `पुस्तकाबाहेर ठेवा`
+- **ja** 日本語: `本から外す`
+- **zh-Hans** 简体中文: `不放入书中`
+
+### `chop.putBack`
+
+- **en** (source, Claude's): Put back in the book
+- **es** Español: `Volver a incluir en el libro`
+- **fr** Français: `Remettre dans le livre`
+- **de** Deutsch: `Wieder ins Buch nehmen`
+- **it** Italiano: `Rimetti nel libro`
+- **pt** Português: `Voltar a pôr no livro`
+- **nl** Nederlands: `Weer in het boek opnemen`
+- **pl** Polski: `Przywróć do książki`
+- **ru** Русский: `Вернуть в книгу`
+- **tr** Türkçe: `Kitaba geri koy`
+- **ar** العربية: `إعادة إلى الكتاب`
+- **hi** हिन्दी: `किताब में वापस रखें`
+- **mr** मराठी: `पुस्तकात परत घ्या`
+- **ja** 日本語: `本に戻す`
+- **zh-Hans** 简体中文: `放回书中`
+
+### `history.auto.chopRestore`
+
+The History label of a Restore's snapshot; follows each pack's `history.auto.chopDelete`.
+
+- **en** (source, Claude's): Before restoring {name}
+- **es** Español: `Antes de restaurar {name}`
+- **fr** Français: `Avant de restaurer {name}`
+- **de** Deutsch: `Vor dem Wiederherstellen von {name}`
+- **it** Italiano: `Prima di ripristinare {name}`
+- **pt** Português: `Antes de restaurar {name}`
+- **nl** Nederlands: `Voor het terugzetten van {name}`
+- **pl** Polski: `Przed przywróceniem {name}`
+- **ru** Русский: `Перед восстановлением {name}`
+- **tr** Türkçe: `{name} geri yüklenmeden önce`
+- **ar** العربية: `قبل استعادة {name}`
+- **hi** हिन्दी: `{name} वापस लाने से पहले`
+- **mr** मराठी: `{name} परत आणण्यापूर्वी`
+- **ja** 日本語: `{name} を元に戻す前`
+- **zh-Hans** 简体中文: `恢复 {name} 之前`
+
 ## 41. The import report: a Preface that reads like a dedication (4 keys and a keyword list, 2026-12-08)
 
 UNSIGNED drafts. A Preface or a Foreword that reads like a dedication is flagged on the import card and in the full

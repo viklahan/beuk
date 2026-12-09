@@ -447,3 +447,16 @@ test('read: plateFit "across" is kept; an unknown value is still dropped (the pl
   assert.equal((r.book.sections[0] as Record<string, unknown>).plateFit, 'across');
   assert.equal('plateFit' in r.book.sections[1]!, false);
 });
+
+test('read: a book carrying sections waiting in Recently removed reads them unchanged (BEUK:removed)', () => {
+  const book = real();
+  const section = structuredClone(book.sections[book.sections.length - 1]);
+  section.id = 'removed-fixture-1';
+  const entry = { id: section.id, section, removedAt: '2026-12-08T12:00:00.000Z', anchor: { idx: 3, prevId: book.sections[2].id, nextId: null } };
+  const r = readBook({ ...book, removed: [entry] });
+  assert.equal(r.status, 'ok');
+  assert.deepEqual((r.book as Json).removed, [entry]);
+  assert.deepEqual(r.warnings.filter((w) => w.path === 'removed' || String(w.path).startsWith('removed')), []);
+  const without = readBook(book);
+  assert.equal('removed' in (without.book as Json), false, 'a book without the key stays without it');
+});
