@@ -19633,3 +19633,92 @@ account, and kept exactly as written (V, 2026-12-08). English is Claude's, for V
 - **mr** मराठी: `{page} उघडा`
 - **ja** 日本語: `{page}を開く`
 - **zh-Hans** 简体中文: `打开{page}`
+
+## 42. The import card: join a dedication-like page to the dedication, or make it one (3 new keys, 1 changed, 2026-12-08)
+
+UNSIGNED drafts. The card's flag for a Preface or a Foreword that reads like a dedication (§41) now offers the
+writer the choice V picked on 2026-12-08 ("offer both on the card"): join it to the book's Dedication page, or make it
+a dedication page of its own. `ir.card.dedLede` changed (it told the writer to change the type by hand). English is
+Claude's, for V to confirm; the 14 other languages were drafted by the localization agent. A joined page shows the
+existing `chop.merged` and `ir.undoThis` (already in every pack).
+
+Doubts the drafts raise:
+
+- **{page} where a case ending is needed.** `{page}` is the Dedication page's own name (its pack's page-type word). Polish,
+  Russian and Turkish put it in quotes after their word for "page" (*Dołącz do strony „{page}”*, *Присоединить к странице
+  «{page}»*, *“{page}” sayfasına ekle*) so the name needs no ending; Marathi *ती {page} ला जोडा* assumes the ending ला.
+- **"Page" in Hindi and Marathi.** Hindi uses पृष्ठ; Marathi uses पान (*अर्पणपत्रिका पान*). Neither was checked against
+  the word the studio uses for a page elsewhere.
+- **Japanese "join".** 結合する ("combine"); if the studio has its own word for merging pages, it should be used.
+
+### `ir.card.dedLede` (changed)
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. You can join it to your dedication, make it a dedication page of its own, or leave it as it is.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Puedes unirla a tu dedicatoria, convertirla en una página de dedicatoria propia o dejarla como está.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. Vous pouvez le joindre à votre dédicace, en faire une page de dédicace à part, ou le laisser tel quel.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Sie können sie an Ihre Widmung anhängen, zu einer eigenen Widmungsseite machen oder so lassen, wie sie ist.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Puoi unirla alla tua dedica, farne una pagina di dedica a sé o lasciarla com’è.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Pode juntá-la à sua dedicatória, torná-la uma página de dedicatória própria ou deixá-la como está.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. U kunt haar bij uw opdracht voegen, er een eigen opdrachtpagina van maken of haar laten zoals ze is.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Możesz dołączyć ją do swojej dedykacji, zrobić z niej osobną stronę dedykacji albo zostawić bez zmian.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Вы можете присоединить её к своему посвящению, сделать из неё отдельную страницу посвящения или оставить как есть.`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. İsterseniz ithafınıza ekleyebilir, ayrı bir ithaf sayfası yapabilir ya da olduğu gibi bırakabilirsiniz.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. يمكنك ضمّها إلى إهدائك، أو جعلها صفحة إهداء مستقلة، أو تركها كما هي.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। आप इसे अपने समर्पण से जोड़ सकते हैं, इसे अलग समर्पण पृष्ठ बना सकते हैं, या जैसा है वैसा ही रहने दे सकते हैं।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. तुम्ही ती तुमच्या अर्पणपत्रिकेला जोडू शकता, तिचे स्वतंत्र अर्पणपत्रिका पान करू शकता, किंवा जशी आहे तशीच ठेवू शकता.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞に結合するか、独立した献辞ページにするか、そのままにしておくこともできます。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。你可以把它并入你的献词，也可以单独做成一个献词页，或保持原样。`
+
+### `ir.card.dedLedeAlone`
+
+- **en** (source, Claude's): Its words “{text}” are what a dedication says. Beuk kept it as your {type}, exactly as you wrote it. You can make it a dedication page, or leave it as it is.
+- **es** Español: `Sus palabras «{text}» son las de una dedicatoria. Beuk la ha conservado como {type}, tal como la escribiste. Puedes convertirla en una página de dedicatoria o dejarla como está.`
+- **fr** Français: `Ses mots « {text} » sont ceux d’une dédicace. Beuk l’a conservé comme {type}, tel que vous l’avez écrit. Vous pouvez en faire une page de dédicace, ou le laisser tel quel.`
+- **de** Deutsch: `Die Worte „{text}“ sind die einer Widmung. Beuk hat die Seite als {type} belassen, genau wie Sie sie geschrieben haben. Sie können sie zu einer Widmungsseite machen oder so lassen, wie sie ist.`
+- **it** Italiano: `Le parole «{text}» sono quelle di una dedica. Beuk l’ha lasciata come {type}, esattamente come l’hai scritta. Puoi farne una pagina di dedica o lasciarla com’è.`
+- **pt** Português: `As palavras «{text}» são as de uma dedicatória. O Beuk manteve-a como {type}, tal como a escreveu. Pode torná-la uma página de dedicatória ou deixá-la como está.`
+- **nl** Nederlands: `De woorden ‘{text}’ zijn die van een opdracht. Beuk heeft de pagina als {type} gelaten, precies zoals u haar schreef. U kunt er een opdrachtpagina van maken of haar laten zoals ze is.`
+- **pl** Polski: `Słowa „{text}” brzmią jak dedykacja. Beuk zostawił stronę jako {type}, dokładnie tak, jak ją napisano. Możesz zrobić z niej stronę dedykacji albo zostawić bez zmian.`
+- **ru** Русский: `Слова «{text}» — это слова посвящения. Beuk оставил страницу как {type}, в точности как вы её написали. Вы можете сделать из неё страницу посвящения или оставить как есть.`
+- **tr** Türkçe: `“{text}” sözleri bir ithafın sözleri. Beuk sayfayı yazdığınız gibi {type} olarak bıraktı. İsterseniz ithaf sayfası yapabilir ya da olduğu gibi bırakabilirsiniz.`
+- **ar** العربية: `الكلمات «{text}» هي كلمات إهداء. أبقى Beuk الصفحة {type} كما كتبتها تمامًا. يمكنك جعلها صفحة إهداء، أو تركها كما هي.`
+- **hi** हिन्दी: `इसके शब्द “{text}” समर्पण जैसे हैं। Beuk ने इसे आपके {type} के रूप में, ठीक वैसा ही रखा है जैसा आपने लिखा। आप इसे समर्पण पृष्ठ बना सकते हैं, या जैसा है वैसा ही रहने दे सकते हैं।`
+- **mr** मराठी: `यातील शब्द “{text}” अर्पणपत्रिकेसारखे आहेत. Beuk ने हे तुमच्या {type} म्हणूनच, तुम्ही लिहिले तसेच ठेवले आहे. तुम्ही तिचे अर्पणपत्रिका पान करू शकता, किंवा जशी आहे तशीच ठेवू शकता.`
+- **ja** 日本語: `「{text}」という言葉は献辞のものです。Beukはこのページを{type}のまま、書かれたとおりに残しました。献辞ページにするか、そのままにしておくこともできます。`
+- **zh-Hans** 简体中文: `“{text}”这些话是献词的话。Beuk 按你写的原样把这一页保留为{type}。你可以把它做成献词页，或保持原样。`
+
+### `ir.card.dedJoin`
+
+- **en** (source, Claude's): Join it to {page}
+- **es** Español: `Unir a {page}`
+- **fr** Français: `Joindre à {page}`
+- **de** Deutsch: `An {page} anhängen`
+- **it** Italiano: `Unisci a {page}`
+- **pt** Português: `Juntar a {page}`
+- **nl** Nederlands: `Voeg toe aan {page}`
+- **pl** Polski: `Dołącz do strony „{page}”`
+- **ru** Русский: `Присоединить к странице «{page}»`
+- **tr** Türkçe: `“{page}” sayfasına ekle`
+- **ar** العربية: `ضمّها إلى {page}`
+- **hi** हिन्दी: `इसे {page} से जोड़ें`
+- **mr** मराठी: `ती {page} ला जोडा`
+- **ja** 日本語: `{page}に追加する`
+- **zh-Hans** 简体中文: `并入{page}`
+
+### `ir.card.dedMake`
+
+- **en** (source, Claude's): Make it a dedication page
+- **es** Español: `Convertir en página de dedicatoria`
+- **fr** Français: `En faire une page de dédicace`
+- **de** Deutsch: `Zur Widmungsseite machen`
+- **it** Italiano: `Trasforma in pagina di dedica`
+- **pt** Português: `Tornar página de dedicatória`
+- **nl** Nederlands: `Maak er een opdrachtpagina van`
+- **pl** Polski: `Zrób z niej stronę dedykacji`
+- **ru** Русский: `Сделать страницей посвящения`
+- **tr** Türkçe: `İthaf sayfası yap`
+- **ar** العربية: `اجعلها صفحة إهداء`
+- **hi** हिन्दी: `इसे समर्पण पृष्ठ बनाएँ`
+- **mr** मराठी: `अर्पणपत्रिका पान बनवा`
+- **ja** 日本語: `献辞ページにする`
+- **zh-Hans** 简体中文: `设为献词页`
