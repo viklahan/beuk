@@ -33,7 +33,8 @@ import { decodeEntities, sanitizeHtml } from './sanitize.js';
  */
 
 export type LookWhy = 'busy' | 'timeout' | 'memory' | 'failed' | 'css' | 'too-big' | 'unfinished' | 'changed';
-export type LookSection = { id: string; label: string; html: string; comments: boolean };
+/** contents: the book's Contents page (BEUK:sharecontents); its entries point at the share's own pages as "#c-<index>". */
+export type LookSection = { id: string; label: string; html: string; comments: boolean; contents?: boolean };
 export type StoredLook = {
   v: 1;
   css: string;
@@ -73,7 +74,7 @@ function wellFormed(raw: unknown): raw is RawLook {
   return r.sections.every((s: unknown) => {
     if (!s || typeof s !== 'object') return false;
     const o = s as Record<string, unknown>;
-    return isStr(o.id) && isStr(o.type) && isStr(o.kind) && isStr(o.title) && isStr(o.html);
+    return isStr(o.id) && isStr(o.type) && isStr(o.kind) && isStr(o.title) && isStr(o.html) && (o.anchor === undefined || isStr(o.anchor));
   });
 }
 
@@ -380,6 +381,27 @@ export function alignAnchors(lookHtml: string, plainHtml: string): { html: strin
  *  language), so the stored label stays empty. */
 const labelOf = (title: string) => title.replace(REDACT_RE, (_m, w: string) => redactBlocks(w)).trim().slice(0, 200);
 
+/** BEUK:sharecontents — the Contents page's entries, from the export's targets (#sec-…) to the share's own pages
+ *  (#c-<index in the stored look>; the reader page makes each a link to that page). An entry whose section the
+ *  share does not carry (a Part with only a title, say) is set as text, never a dead link. */
+function pointContents(
+  html: string,
+  plan: ReadonlyArray<{ id: string }>,
+  rawById: ReadonlyMap<string, RawLook['sections'][number]>,
+): string {
+  const at = new Map<string, number>();
+  plan.forEach((p, i) => {
+    const a = rawById.get(p.id)?.anchor;
+    if (a) at.set(a, i);
+  });
+  /* An entry with no words (an untitled title page, which the engine lists with an empty label) stays text: a link
+     with nothing to read is invisible on the page and nameless to a screen reader. */
+  const wordless = (inner: string) => !inner.replace(/<[^>]*>/g, '').trim();
+  return html.replace(/<a class="toc-link" href="#(sec-[A-Za-z0-9_-]+)">([\s\S]*?)<\/a>/g, (_m, a: string, inner: string) =>
+    at.has(a) && !wordless(inner) ? `<a class="toc-link" href="#c-${at.get(a)}">${inner}</a>` : inner,
+  );
+}
+
 export function prepareLook(
   raw: RawLook,
   plain: Snapshot,
@@ -397,14 +419,22 @@ export function prepareLook(
   const front = (['titlepage', 'copyright'] as const)
     .map((type) => raw.sections.find((s) => s.type === type))
     .filter((s): s is RawLook['sections'][number] => !!s && !plainIds.has(s.id));
-  const plan: Array<{ id: string; label: string; html: string; plainHtml: string | null }> = front.map((s) => ({
+  const plan: Array<{ id: string; label: string; html: string; plainHtml: string | null; contents?: true }> = front.map((s) => ({
     id: s.id, label: labelOf(s.title), html: s.html, plainHtml: null,
   }));
+  /* BEUK:sharecontents (V, 2026-12-09) — the book's Contents page, at its place in the book: before the first
+     section of the reading copy that follows it. */
+  const rawAt = new Map(raw.sections.map((s, i) => [s.id, i]));
+  const toc = raw.sections.find((s) => s.type === 'toc' && !plainIds.has(s.id));
+  const tocEntry = toc ? { id: toc.id, label: labelOf(toc.title), html: toc.html, plainHtml: null, contents: true as const } : null;
   for (const ps of plain.sections) {
     const rs = rawById.get(ps.id);
     if (!rs) return { why: 'failed' };
+    if (tocEntry && !plan.includes(tocEntry) && (rawAt.get(ps.id) ?? 0) > (rawAt.get(tocEntry.id) ?? 0)) plan.push(tocEntry);
     plan.push({ id: ps.id, label: ps.label, html: rs.html, plainHtml: ps.html });
   }
+  if (tocEntry && !plan.includes(tocEntry)) plan.push(tocEntry);
+  if (tocEntry) tocEntry.html = pointContents(tocEntry.html, plan, rawById);
 
   const byData = new Map<string, string>();
   for (const [id, im] of docImages) {
@@ -427,7 +457,7 @@ export function prepareLook(
       matched += a.matched;
       total += a.total;
     }
-    sections.push({ id: s.id, label: s.label, html: a.html, comments: s.plainHtml !== null });
+    sections.push({ id: s.id, label: s.label, html: a.html, comments: s.plainHtml !== null, ...(s.contents ? { contents: true } : {}) });
   }
 
   // 6

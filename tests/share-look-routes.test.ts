@@ -200,6 +200,64 @@ test("a ready share reads in the book's look", async () => {
   assert.ok(ch.html.includes(".rd-page [data-p], .rd-booklook [data-p]"));
 });
 
+/* BEUK:sharecontents (V, 2026-12-09: "we want it tappable and easier") — a share with the book's Contents page
+   opens on it; each entry is a link to its page in the share; a Contents link in the header leads back from every
+   page; a book with no Contents page keeps its chapter menu, opened by a Contents button. */
+const tocDoc = {
+  meta: { title: 'The Lantern Coast', author: 'A. Writer', language: 'en' },
+  sections: [
+    { id: 'sec-tp', kind: 'front', type: 'titlepage', title: '', content: '' },
+    { id: 'sec-toc', kind: 'front', type: 'toc', title: 'Contents', content: '' },
+    { id: 'sec-part', kind: 'body', type: 'part', number: 'One', title: 'Ebb', content: '' },
+    { id: 'sec-one', kind: 'body', type: 'chapter', number: 'One', title: 'First Light', content: 'It began with the tide, as these things do.' },
+    { id: 'sec-two', kind: 'body', type: 'chapter', number: 'Two', title: 'Fog', content: 'The fog came in over the water, slowly.' },
+  ],
+  images: [],
+};
+
+test('a share with a Contents page opens on it, and each entry opens its page', async () => {
+  const { token, look } = await readyShare(tocDoc);
+  const ids = look.sections.map((s) => s.id);
+  assert.deepEqual(ids, ['sec-tp', 'sec-toc', 'sec-one', 'sec-two'], 'the title-only Part is not in the share');
+  const at = (id: string) => ids.indexOf(id);
+  const page = await getPage(`/read/${token}`);
+  assert.equal(page.status, 200);
+  assert.match(page.html, /data-section="sec-toc"/, 'a new reader starts on the Contents page');
+  // the entries: links to the share's own pages, in the Contents order; the Part, not in the share, is text
+  const entries = [...page.html.matchAll(/<li[^>]*>(?:<a class="toc-link" href="([^"]+)">)?<span class="toc-label">([^<]*)<\/span>/g)].map((m) => [m[2], m[1] ?? null]);
+  assert.deepEqual(entries, [
+    // the engine lists the untitled title page with no words: set as text, never a link with nothing to read
+    ['', null],
+    ['Part One · Ebb', null],
+    ['Chapter One · First Light', `/read/${token}?c=${at('sec-one')}`],
+    ['Chapter Two · Fog', `/read/${token}?c=${at('sec-two')}`],
+  ]);
+  assert.doesNotMatch(page.html, /<a class="toc-link" href="[^"]*"><span class="toc-label"><\/span><\/a>/, 'no empty link');
+  // the way back: a Contents link in the header, current here, on every page
+  assert.match(page.html, new RegExp(`<a class="rd-contents" href="/read/${token}\\?c=${at('sec-toc')}" aria-current="page">Contents</a>`));
+  const ch = await getPage(`/read/${token}?c=${at('sec-two')}`);
+  assert.match(ch.html, /data-section="sec-two"/);
+  assert.match(ch.html, new RegExp(`<a class="rd-contents" href="/read/${token}\\?c=${at('sec-toc')}">Contents</a>`));
+  // the title page is still there, a page back
+  const tp = await getPage(`/read/${token}?c=0`);
+  assert.match(tp.html, /data-section="sec-tp"/);
+  // and the chapter menu stays, as a quick jump
+  assert.match(page.html, /<details class="rd-nav"/);
+  // still the same CSP: links only, no script of their own
+  assert.equal(page.headers.get('content-security-policy'), readerHeaders(nonceOf(page.headers.get('content-security-policy') ?? ''))['Content-Security-Policy']);
+  assert.doesNotMatch(page.html, /\son[a-z]+=/i, 'no inline handlers');
+});
+
+test('a share with no Contents page opens as before, with a Contents button for the chapter menu', async () => {
+  const { token } = await readyShare();
+  const page = await getPage(`/read/${token}`);
+  assert.match(page.html, /data-section="sec-tp"/, 'it opens on its first page, as before');
+  assert.doesNotMatch(page.html, /class="rd-contents"/);
+  // the button is hidden until the page's script can open the menu with it
+  assert.match(page.html, /<button type="button" class="rd-menu" id="rdContents" hidden aria-controls="rdNav" aria-expanded="false">Contents<\/button>/);
+  assert.match(page.html, /<details class="rd-nav" id="rdNav">/);
+});
+
 test('book.css', async () => {
   const { token, look, share } = await readyShare();
   const res = await fetch(`${server.base}/read/${token}/book.css`);

@@ -123,6 +123,13 @@ const READER_CSS = `
 .rd-full[aria-pressed=true]{background:var(--amber-soft)}
 .rd-full:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .rd-full[hidden]{display:none}
+/* BEUK:sharecontents — the way back to the book's Contents page (a link, on every page), or, in a book without one,
+   the button that opens the chapter menu (it exists only once the script runs). */
+.rd-contents,.rd-menu{float:right;font:inherit;font-size:.9rem;line-height:inherit;background:transparent;color:var(--amber);border:1px solid var(--line);border-radius:999px;padding:.3rem .85rem;margin:0 0 .4rem .8rem;cursor:pointer;text-decoration:none}
+[dir=rtl] .rd-contents,[dir=rtl] .rd-menu{float:left;margin:0 .8rem .4rem 0}
+.rd-contents[aria-current]{background:var(--amber-soft);color:var(--ink)}
+.rd-contents:focus-visible,.rd-menu:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rd-menu[hidden]{display:none}
 html:fullscreen{background:var(--paper,#fbf8f1);overflow-y:auto}
 html.rd-imm .rd-kicker,html.rd-imm .rd-by,html.rd-imm .rd-box,html.rd-imm .site-foot{display:none}
 html.rd-imm .rd-head{position:sticky;top:0;z-index:4;background:var(--paper,#fbf8f1);padding-top:max(.6rem,env(safe-area-inset-top))}
@@ -275,6 +282,18 @@ const readerJs = (look: boolean) => `
   });
 })();
 (function(){
+  /* BEUK:sharecontents: a book with no Contents page. The Contents button opens the chapter menu and puts the
+     reader on its current entry; the menu's own summary still opens it too. */
+  var b=document.getElementById('rdContents'), nav=document.getElementById('rdNav'); if(!b||!nav) return;
+  function sync(){b.setAttribute('aria-expanded',nav.open?'true':'false');}
+  b.hidden=false; sync();
+  nav.addEventListener('toggle',sync);
+  b.addEventListener('click',function(){
+    nav.open=!nav.open; sync();
+    if(nav.open){var a=nav.querySelector('a[aria-current]')||nav.querySelector('a'); if(a) a.focus();}
+  });
+})();
+(function(){
   var root=document.getElementById('rdRoot'); if(!root) return;
   var base=root.getAttribute('data-base'); var sec=root.getAttribute('data-section');
   var allow=root.getAttribute('data-allow')==='1';
@@ -364,7 +383,9 @@ export interface ReaderPageInput {
   nonce: string;
   token: string;
   snapshot: Snapshot;
-  chapter: number;
+  /** The page asked for (?c=); null when the link names none: the share's start page (BEUK:sharecontents: its
+   *  Contents page when it has one, else its first page). */
+  chapter: number | null;
   allowComments: boolean;
   readerNameRequired: boolean;
   /** Set on a named reading link: the reader's name and the link's
@@ -387,6 +408,11 @@ const LOOK_PAGE_CSS = `.rd-lookpage{max-width:40rem;margin:0 auto;padding:1.2rem
 .rd-box{position:relative;z-index:2}
 .rd-head,.rd-pager,.site-foot{position:relative;z-index:2}
 @media (max-width:520px){.rd-lookpage{padding-left:1rem;padding-right:1rem}}
+/* BEUK:sharecontents — the Contents page's entries: a tap target about 44px high without moving a line of the
+   book's own layout (the padding and the negative margin cancel), a focus ring, an underline under a mouse. */
+.rd-booklook a.toc-link{display:inline-block;padding:.65rem 0;margin:-.65rem 0}
+.rd-booklook a.toc-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:2px}
+@media (hover:hover){.rd-booklook a.toc-link:hover .toc-label{text-decoration:underline}}
 `;
 
 /* BEUK:booklook — a named link's watermark on a look page. The engine's
@@ -400,7 +426,7 @@ const LOOK_STAMP_CSS = `.rd-stamp{z-index:2}
 `;
 
 /** A shown section: the plain copy's (comments always on) or the look's. */
-type ShownSection = { id: string; label: string; html: string; comments: boolean };
+type ShownSection = { id: string; label: string; html: string; comments: boolean; contents?: boolean };
 
 /** A look page's label when the stored one is empty: the engine's title page
  *  or copyright page with no title of its own. The stored look does not say
@@ -409,6 +435,7 @@ type ShownSection = { id: string; label: string; html: string; comments: boolean
  *  untitled front page is the title page. */
 function frontLabel(ui: string, s: ShownSection): string {
   if (s.comments || s.label.trim()) return s.label;
+  if (s.contents) return t(ui, 'reader.look.contentsPage');
   return t(ui, /class="copyright"/.test(s.html) ? 'reader.look.copyrightPage' : 'reader.look.titlePage');
 }
 
@@ -420,7 +447,11 @@ export function renderReaderPage(input: ReaderPageInput): string {
   const sections: ShownSection[] = look
     ? look.sections.map((s) => ({ ...s, label: frontLabel(ui, s) }))
     : snapshot.sections.map((s) => ({ id: s.id, label: s.label, html: s.html, comments: true }));
-  const n = Math.min(Math.max(0, input.chapter), Math.max(0, sections.length - 1));
+  /* BEUK:sharecontents (V, 2026-12-09) — the book's Contents page, when the look carries one: where a new reader
+     starts, and where the header's Contents link leads back to from every page. */
+  const contentsAt = look ? sections.findIndex((s) => s.contents === true) : -1;
+  const asked = input.chapter ?? (contentsAt >= 0 ? contentsAt : 0);
+  const n = Math.min(Math.max(0, asked), Math.max(0, sections.length - 1));
   const cur = sections[n];
   const nav = sections
     .map(
@@ -430,9 +461,19 @@ export function renderReaderPage(input: ReaderPageInput): string {
     .join('');
   const resolveImage = (id: string) => `${base}/img/${encodeURIComponent(id)}`;
   // A look body passes the sanitiser again here, with its look option: the second gate.
-  const html = cur
+  const safe = cur
     ? sanitizeHtml(cur.html, look ? { look: true, resolveImage } : { resolveImage })
     : `<p>${escText(t(ui, 'reader.noChapters'))}</p>`;
+  /* the Contents page's entries (#c-<index>, prepareLook) become links to those pages, after the sanitiser: it keeps
+     only in-page fragments, and the share shows one page at a time */
+  const html = cur?.contents
+    ? safe.replace(/ href="#c-(\d+)"/g, (m, i: string) => (Number(i) < sections.length ? ` href="${base}?c=${Number(i)}"` : m))
+    : safe;
+  const contentsWord = escText(t(ui, 'reader.contents'));
+  const contentsLink =
+    contentsAt >= 0
+      ? `<a class="rd-contents" href="${base}?c=${contentsAt}"${n === contentsAt ? ' aria-current="page"' : ''}>${contentsWord}</a>`
+      : `<button type="button" class="rd-menu" id="rdContents" hidden aria-controls="rdNav" aria-expanded="false">${contentsWord}</button>`;
   const commentsHere = input.allowComments && (cur?.comments ?? true);
   const prev = n > 0 ? `<a href="${base}?c=${n - 1}" rel="prev">← ${esc(sections[n - 1].label)}</a>` : '<span></span>';
   const next =
@@ -463,12 +504,13 @@ export function renderReaderPage(input: ReaderPageInput): string {
   const stamp = who ? '\n    <div class="rd-stamp" aria-hidden="true"></div>' : '';
   const body = `${stamp}
     <header class="rd-head">
+      ${contentsLink}
       <button type="button" class="rd-full" id="rdFull" hidden aria-pressed="false" aria-keyshortcuts="F" data-enter="${escAttr(t(ui, 'reader.full.enter'))}" data-exit="${escAttr(t(ui, 'reader.full.exit'))}" data-fill="${escAttr(t(ui, 'reader.full.fill'))}" data-fill-exit="${escAttr(t(ui, 'reader.full.fillExit'))}">${escText(t(ui, 'reader.full.enter'))}</button>
       ${kicker}
       <h1 class="rd-book">${barred(snapshot.title)}</h1>
       ${snapshot.subtitle ? `<p class="rd-by"><em>${barred(snapshot.subtitle)}</em></p>` : ''}
       ${snapshot.author ? `<p class="rd-by">${tText(ui, 'reader.by', { author: snapshot.author }, barred)}</p>` : ''}
-      <details class="rd-nav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>
+      <details class="rd-nav" id="rdNav"><summary>${escText(t(ui, 'reader.chapters', { count: sections.length, n: sections.length }))}</summary><ol>${nav}</ol></details>
     </header>
     <main class="${look ? 'rd-lookpage' : 'rd-page'}" id="rdRoot"${look ? ` dir="${look.dir === 'rtl' ? 'rtl' : 'ltr'}"` : ''} data-base="${esc(base)}" data-section="${esc(cur?.id ?? '')}" data-allow="${commentsHere ? '1' : '0'}"
       data-cta="${escAttr(t(ui, 'reader.js.cta'))}" data-empty="${escAttr(t(ui, 'reader.js.empty'))}" data-anon="${escAttr(t(ui, 'reader.js.anon'))}"

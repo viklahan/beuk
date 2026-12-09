@@ -63,13 +63,11 @@ test('the look is the standalone page, section by section', async () => {
     const raw = await lookOf(rel);
     assert.ok(raw.sections.length > 0, `${rel}: some sections`);
     assert.equal(typeof raw.standalone, 'string', `${rel}: the standalone page came back`);
-    /* BEUK:toclinks (2026-12-09): the standalone page links its Contents entries to its sections (id="sec-…" on a
-       section, <a class="toc-link" href="#sec-…"> around an entry's label); a share's look sets them as text, as before
-       (shares were not among the outputs V asked for). Compared with exactly those taken out, as
-       studio/test/toc-links-strip.ts does. */
-    const unlinked = raw.standalone!
-      .replace(/(<section class="book-section") id="sec-[A-Za-z0-9_-]+"/g, '$1')
-      .replace(/<a class="toc-link" href="#sec-[A-Za-z0-9_-]+">(<span class="toc-label">[^<]*<\/span>)<\/a>/g, '$1');
+    /* BEUK:toclinks / BEUK:sharecontents (2026-12-09): the look's Contents page links its entries exactly as the
+       standalone page does (<a class="toc-link" href="#sec-…">; the share then points them at its own pages); the
+       standalone page also gives each listed section its target (id="sec-…"), which the look's sections, each its
+       own page in the share, do not carry. Compared with exactly those ids taken out. */
+    const unlinked = raw.standalone!.replace(/(<section class="book-section") id="sec-[A-Za-z0-9_-]+"/g, '$1');
     const m = /<body>\n([\s\S]*)\n<\/body>\n<\/html>$/.exec(unlinked);
     assert.ok(m, `${rel}: the standalone page has a body`);
     const body = raw.sections.map((s) => '<section class="book-section">\n' + s.html + '\n</section>').join('\n');
