@@ -63,7 +63,14 @@ test('the look is the standalone page, section by section', async () => {
     const raw = await lookOf(rel);
     assert.ok(raw.sections.length > 0, `${rel}: some sections`);
     assert.equal(typeof raw.standalone, 'string', `${rel}: the standalone page came back`);
-    const m = /<body>\n([\s\S]*)\n<\/body>\n<\/html>$/.exec(raw.standalone!);
+    /* BEUK:toclinks (2026-12-09): the standalone page links its Contents entries to its sections (id="sec-…" on a
+       section, <a class="toc-link" href="#sec-…"> around an entry's label); a share's look sets them as text, as before
+       (shares were not among the outputs V asked for). Compared with exactly those taken out, as
+       studio/test/toc-links-strip.ts does. */
+    const unlinked = raw.standalone!
+      .replace(/(<section class="book-section") id="sec-[A-Za-z0-9_-]+"/g, '$1')
+      .replace(/<a class="toc-link" href="#sec-[A-Za-z0-9_-]+">(<span class="toc-label">[^<]*<\/span>)<\/a>/g, '$1');
+    const m = /<body>\n([\s\S]*)\n<\/body>\n<\/html>$/.exec(unlinked);
     assert.ok(m, `${rel}: the standalone page has a body`);
     const body = raw.sections.map((s) => '<section class="book-section">\n' + s.html + '\n</section>').join('\n');
     assert.equal(m[1], body, `${rel}: body equals the look's sections`);
