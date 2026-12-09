@@ -39,9 +39,25 @@ function env(withRepair: boolean): Rec {
 }
 type Sec = { id?: string; type: string; kind?: string; title: string; content: string; number?: string };
 type Rep = { tally: Rec; items: { kind: string; data?: Rec }[] };
+/* a small Word file, its headings in Word's own Heading 1 */
+const PROSE = 'This is an ordinary paragraph of prose, long enough that nobody would take it for a heading';
+async function docx(paras: [string | null, string][]): Promise<Uint8Array> {
+  const JSZip = (globalThis as Rec).JSZip as new () => { file: (p: string, s: string) => void; generateAsync: (o: Rec) => Promise<Uint8Array> };
+  const z = new JSZip();
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml', '<?xml version="1.0" encoding="UTF-8"?><w:styles ' + W + '><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>');
+  const body = paras.map(([st, s]) => '<w:p>' + (st ? '<w:pPr><w:pStyle w:val="' + st + '"/></w:pPr>' : '') + '<w:r><w:t xml:space="preserve">' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</w:t></w:r></w:p>').join('');
+  z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8"?><w:document ' + W + '><w:body>' + body + '</w:body></w:document>');
+  return z.generateAsync({ type: 'uint8array' });
+}
+let lastApi: Api | null = null;
 async function importDocx(bytes: Uint8Array, o: { supplied: boolean; repair: boolean }): Promise<{ rep: Rep; secs: Sec[]; doc: Rec }> {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
   const m = make(env(o.supplied));
+  lastApi = m.api;
   m.api.applyBookDoc(m.api.buildEmptyBook());
   const buf = () => { const ab = new ArrayBuffer(bytes.length); new Uint8Array(ab).set(bytes); return ab; };
   const file = { name: 'book-valhalla-en.docx', arrayBuffer: async () => buf(), text: async () => '' };
@@ -66,7 +82,7 @@ describe('the import repair, opt-in: a manuscript with no styles at all', () => 
     g.document = dom.window.document;
     const epub = readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'book', 'epub', 'closure.ts'), 'utf8');
     const stubs = ORACLE_STUBS.filter((n) => !['applySampleBookSync', 'irOpenReport', 'bibleBookArrived', 'markWritingActivity', 'noteBookEdited'].includes(n));
-    const out = await buildTestModule(HTML, epub, { roots: ['applyBookDoc', 'buildEmptyBook', 'snapshotBookDoc', 'readImportFile'], supplied: [...new Set([...stubs, 'importLockAsk', 'repairManuscript', 'cloudHeartbeat', 'localMarkDirty', 'cloudAutosaveTick', 'renderShelfList', 'cloudLoadShelf'])], what: 'import-repair', fileReaders: ['bulkFileToData', 'samplePicB64'], prefix: 'IMPORT_REPAIR', fn: 'createImportRepair', title: "1.0's import with the repair supplied (tests only)" });
+    const out = await buildTestModule(HTML, epub, { roots: ['applyBookDoc', 'buildEmptyBook', 'snapshotBookDoc', 'readImportFile', 'irRenderReport'], supplied: [...new Set([...stubs, 'importLockAsk', 'repairManuscript', 'cloudHeartbeat', 'localMarkDirty', 'cloudAutosaveTick', 'renderShelfList', 'cloudLoadShelf'])], what: 'import-repair', fileReaders: ['bulkFileToData', 'samplePicB64'], prefix: 'IMPORT_REPAIR', fn: 'createImportRepair', title: "1.0's import with the repair supplied (tests only)" });
     const code = (out.code as string).replace(/^export (const|function) /gm, '$1 ') + '\nreturn createImportRepair(env);';
     make = (e: Rec) => new Function('env', code)(e) as { api: Api };
   }, 180_000);
@@ -75,11 +91,33 @@ describe('the import repair, opt-in: a manuscript with no styles at all', () => 
     const without = await importDocx(SPECIMEN, { supplied: false, repair: false });
     const supplied = await importDocx(SPECIMEN, { supplied: true, repair: false });
     expect(shape(supplied.secs)).toEqual(shape(without.secs));
-    expect(supplied.rep.items.map((i) => i.kind)).toEqual(without.rep.items.map((i) => i.kind));
+    /* the report is the same too, but for the one thing the module adds: the card's offer to repair */
+    expect(supplied.rep.items.map((i) => i.kind).filter((k) => k !== 'repairOffer')).toEqual(without.rep.items.map((i) => i.kind));
+    expect(without.rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
     /* and what that is today (work order §1): fewer chapters than the file's thirty, no parts */
     const chapters = without.secs.filter((s) => s.type === 'chapter');
     expect(chapters.length).toBeLessThan(30);
     expect(without.secs.filter((s) => s.type === 'part')).toHaveLength(0);
+  }, 120_000);
+
+  it('the plain import offers the repair on its card: the file names no heading, and its layout reads as thirty chapters in three parts', async () => {
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: false });
+    const offer = rep.items.find((i) => i.kind === 'repairOffer');
+    expect(offer && offer.data).toMatchObject({ found: 30, foundParts: 3, headers: 50, contents: true, wrapped: 50 });
+    expect((offer!.data as Rec).chapters).toBeLessThan(30);
+    lastApi!.irRenderReport();
+    const box = document.querySelector('#irBody .ir-repair');
+    expect(box && box.textContent).toContain('Read by its layout, this file has 30 chapters');
+    expect(box!.querySelector('[data-irrepair]')!.textContent).toBe('Repair the structure');
+  }, 120_000);
+
+  it('a repaired import makes no offer of its own, and a file whose headings Word names is never offered the repair', async () => {
+    const { rep } = await importDocx(SPECIMEN, { supplied: true, repair: true });
+    expect(rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
+    const styled = await docx([['Heading1', 'Chapter 1'], [null, PROSE + ' One.'], ['Heading1', 'Chapter 2'], [null, PROSE + ' Two.'], ['Heading1', 'Chapter 3'], [null, PROSE + ' Three.']]);
+    const clean = await importDocx(styled, { supplied: true, repair: false });
+    expect(clean.secs.filter((s) => s.type === 'chapter')).toHaveLength(3);
+    expect(clean.rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
   }, 120_000);
 
   it('asked for: thirty chapters numbered 1 to 30, titled as the contents page titles them, three parts before 1, 11 and 21', async () => {

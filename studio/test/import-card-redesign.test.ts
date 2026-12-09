@@ -344,7 +344,7 @@ describe('the full account: the same report, part by part', () => {
       filed: ['chapter', 'demoted', 'matter', 'dedicationLike'], // dedicationLike: a Preface that reads like a dedication, beside the page it names
       read: ['pdfLimits', 'pdfStyles', 'pdfSmallCaps', 'pdfSpaced', 'pdfHyphens', 'pdfHyphenOpen', 'pdfHyphenDigit', 'pdfColumns'],
       notes: ['notes', 'image', 'imageDropped', 'imageLost', 'table', 'tableLimit', 'tablePics', 'picAltJoined', 'pdfImagesLost', 'pdfBackdrops', 'pdfMasks', 'pdfDupImages'],
-      book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy'], // arcCopy: what the file is (an advance review copy), beside the book's other details
+      book: ['language', 'meta', 'metaKept', 'glued', 'frontmatter', 'rtfUtf8', 'arcCopy', 'repairOffer'], // arcCopy: what the file is (an advance review copy), beside the book's other details; repairOffer: the offer to rebuild a styleless file's structure (BEUK:importrepair)
     };
     const partOf = (r: Element) => (r.closest('.ir-part') as HTMLElement).id.replace('ir-g-', '');
     const where: Record<string, string> = {};
