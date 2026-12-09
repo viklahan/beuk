@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CLEAR, docx, epub, figures, importFile, odt, oh, op, page, rtfDoc, rtfH, rtfP, setupImport, wp, xml, type Got, type Sec } from './import-given';
+import { CLEAR, docx, epub, figures, importFile, odt, oh, op, page, rtfDoc, rtfH, rtfP, rw, setupImport, wp, xml, type Got, type Sec } from './import-given';
 
 /* Files from the wild (the import-repair prompt's §D and §E, measured 2026-12-09 on Valhalla's seed-42 set, the
    same manuscript in seven formats): bugs of the normal import, with no repair asked for. Each test makes a small
@@ -70,4 +70,20 @@ describe('D5: a web page whose <title> is "Title — Subtitle" and whose page se
     const m = metaOf(await importFile('b.html', null, html(TITLE + ' — Quay Books', [TITLE, BY])));
     expect(m.title).toBe(TITLE + ' — Quay Books');
   }, 60_000);
+});
+
+describe('D6: a soft hyphen inside a word is kept, in every format (V, 2026-12-08: soft hyphens kept)', () => {
+  /* (a no-break space between words, E3, is lost in docx, odt, html, epub and rtf and kept in md and txt: held for
+     V's ruling, as the prompt asks for anything that touches "keep what the writer gives us") */
+  const SHY = String.fromCharCode(0xad);
+  const LINE = 'The tide' + SHY + 'water reached the quay at nine.';
+  for (const fmt of FORMATS)
+    it(fmt, async () => {
+      /* an RTF writer sets it as the control symbol \- (optional hyphen) */
+      const g = fmt === 'rtf'
+        ? await importFile('b.rtf', null, rtfDoc(rtfP(TITLE) + rtfH('Chapter 1: The First Lamp') + rw('pard') + rw('s0') + ' The tide' + rw('-') + 'water reached the quay at nine.' + rw('par') + '\n' + rtfH('Chapter 2: The Second Lamp') + rtfP(BODY)))
+        : await book(fmt, [], [LINE]);
+      const ch = g.secs.find((s) => s.type === 'chapter' && /First Lamp/.test(s.title));
+      expect(JSON.stringify(String(ch?.content)), shape(g)).toBe(JSON.stringify(LINE));
+    }, 60_000);
 });

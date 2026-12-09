@@ -42936,6 +42936,9 @@
             if (nx === "\\" || nx === "{" || nx === "}") emit(nx);
             else if (nx === "~") emit(" ");
             else if (nx === "_") emit("‑");
+            /* \- is the optional (soft) hyphen: kept, as every other format keeps it (V, 2026-12-08: soft hyphens kept;
+               RTF dropped all 80 of seed-42's, files from the wild 2026-12-09) */
+            else if (nx === "-") emit("­");
             else if (nx === "\n" || nx === "\r") endPara();
             continue;
           }
