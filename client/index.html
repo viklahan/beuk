@@ -22837,7 +22837,7 @@
       /* The book's markup taken off a text, as countWordsRaw reads it (BEUK:importtally reads the book's text through it
          too, so that the tally's book is the studio's). */
       function countWordsClean(text, dashKept) { /* dashKept: the import tally's reading (BEUK:importtally) — a quote attribution's dash is a character the writer wrote, and stays; the studio's word count calls with one argument, as it always did */
-        return String(text || "").replace(/\|\|(?=[^|\s])[^|\n]*?[^|\s]\|\|/g, " ") /* BEUK:documents — a redaction's words are never read: not words */
+        return (dashKept ? String(text || "") : inlineTagsStrip(text || "")).replace(/\|\|(?=[^|\s])[^|\n]*?[^|\s]\|\|/g, " ") /* BEUK:documents — a redaction's words are never read: not words. BEUK:supsubs — nor a mark's tags: "10<sup>3</sup>" is "103", one word as typed */
           /* BEUK:tablerows + BEUK:table — a bar is never a word and never part of one, in either shape a table takes: the
              plain rows an import keeps ("cell | cell") and a "::: table" fence's rows ("| cell | cell |", "|cell|cell",
              an escaped "\|" in a cell's words). Once the redactions above are gone, every bar left — with the backslash
@@ -23063,8 +23063,8 @@
       /* ==== /BEUK:insights ==== */
       const INS_WORD_RE = /[\p{L}\p{M}]+(?:['\u2019][\p{L}\p{M}]+)*/gu;
       function insCleanText(text) {
-        /* A link reads as its words; its address is not words. */
-        return String(text || "")
+        /* A link reads as its words; its address is not words. BEUK:supsubs — a mark's tags are not words either. */
+        return inlineTagsStrip(text || "")
           .replace(/^[ \t]*:::(?:[ \t]+[A-Za-z][^\n]*)?[ \t]*$/gm, " ") /* container markers are markup */
           .replace(mdLinkRe(), "$1")
           .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
@@ -31228,7 +31228,7 @@
          cell, a lone dash and a cell that is only a redaction say
          nothing either way. */
       const TABLE_NUM_RE = /^\(?[+\-−–]?[  ]?\p{Sc}?[  ]?[+\-−–]?\d+(?:[.,]\d+|[   '’]\d{3})*[   ]?(?:%|‰|\p{Sc})?\)?$/u;
-      const tableCellBare = (c) => String(c == null ? "" : c).replace(new RegExp(REDACT_RE.source, "g"), "").replace(noteMarkRe(), "").replace(/\*+/g, "").trim();
+      const tableCellBare = (c) => inlineTagsStrip(c).replace( /* BEUK:supsubs — a bare cell is its words, no mark's tags */new RegExp(REDACT_RE.source, "g"), "").replace(noteMarkRe(), "").replace(/\*+/g, "").trim();
       /* -> [true|false] per column: true when at least one body cell is
          a figure and every other body cell is a figure or says nothing.
          The header row is never read for it. */
@@ -31372,7 +31372,7 @@
          whole em, any other half an em. */
       const redactCharEm = (ch) => /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 1 : 0.5;
       function redactBarHtml(words) {
-        const ws = String(words).trim().split(/\s+/).filter(Boolean);
+        const ws = inlineTagsStrip(words).trim().split(/\s+/).filter(Boolean); /* BEUK:supsubs — the words, not their marks */
         return '<span class="redact" role="img" aria-label="redacted">' + ws.map((w, i) => {
           const em = [...w].reduce((a, ch) => a + redactCharEm(ch), 0) + (i < ws.length - 1 ? 0.5 : 0);
           return '<span class="rd-w" style="width: ' + (Math.round(em * 100) / 100) + 'em"></span>';
@@ -31380,7 +31380,7 @@
       }
       /* The bar as Word sets it: one full block per character, the
          spaces between words kept so the line can still wrap. */
-      const redactBlocks = (words) => String(words).trim().split(/\s+/).filter(Boolean).map((w) => "█".repeat([...w].length)).join(" ");
+      const redactBlocks = (words) => inlineTagsStrip(words).trim().split(/\s+/).filter(Boolean).map((w) => "█".repeat([...w].length)).join(" ");
       /* Plain text for every reader of the words (the narrator, read
          aloud): a redaction is said as "redacted", never its words. */
       /* BEUK:documents — an insert as a card: paper-white with its own
@@ -32023,12 +32023,17 @@
         let s = String(text == null ? "" : text);
         if (s.indexOf("||") !== -1) s = splitRedactions(s).map((p) => p.redacted != null ? (bars.push(redactBarHtml(p.redacted)), "" + (bars.length - 1) + "") : p.text).join("");
         s = esc(s);
+        /* BEUK:supsubs (V, 2026-12-09) — "\<s>", "\</s>", "\<sup>" … are the writer's characters, never a mark: the
+           escaped "<" is written as its numeric reference here, which no mark reads, and back as "&lt;" at the end. */
+        s = s.replace(/\\&lt;(\/?(?:sup|sub|s))&gt;/g, "&#60;$1&gt;");
         /* Links first, each set aside whole: its words take their own
            bold / italic, and its address can never be read as emphasis
            or a note ref. The text is escaped already, so the address
            lands in the href attribute-safe. */
         const links = [];
-        const emph = (h) => h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+        /* BEUK:supsubs — the three marks, read after bold and italic: exactly <sup>…</sup>, <sub>…</sub>, <s>…</s>,
+           lowercase, no attribute, something inside. Anything else stays the text it is. */
+        const emph = (h) => inlineMarksRead(h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>"), true);
         s = s.replace(mdLinkRe(), (m, label, url) => {
           links.push('<a class="ext-link" href="' + url + '">' + emph(label) + "</a>");
           return "" + (links.length - 1) + "";
@@ -32066,7 +32071,35 @@
         s = s.replace(/\[([^\]]+)\]\(note:([a-z0-9-]+)\)/g, '<span class="note-link" data-note="$2">$1</span>');
         if (links.length) s = s.replace(/(\d+)/g, (m, i) => links[+i]);
         if (bars.length) s = s.replace(/(\d+)/g, (m, i) => bars[+i]);
-        return s;
+        return s.indexOf("&#60;") === -1 ? s : s.replace(/&#60;/g, "&lt;"); /* BEUK:supsubs — the escape, shown */
+      }
+      /* BEUK:supsubs — the stored text with the three marks taken off and each escape shown as its characters: what a
+         reader would read, for the surfaces that set plain text (counts, insights, the narration script, a bare table
+         cell, a redaction's width). A pair is read as inlineMd reads it; an unmatched tag is text and stays. */
+      /* BEUK:supsubs — the elements inlineMd has set in these words close in the order they open, all of them */
+      function inlineBalanced(h) {
+        const open = [];
+        for (const m of h.matchAll(/<(\/?)(em|strong|s|sup|sub)\b[^>]*>/g)) {
+          if (!m[1]) open.push(m[2]);
+          else if (open.pop() !== m[2]) return false;
+        }
+        return open.length === 0;
+      }
+      function inlineTagsStrip(text) {
+        const t = String(text == null ? "" : text);
+        if (t.indexOf("<") === -1) return t;
+        return inlineMarksRead(t.replace(/\\<(\/?(?:sup|sub|s))>/g, "$1>"), false).replace(//g, "<");
+      }
+      /* BEUK:supsubs — the one reading of a pair, for the two shapes the text comes in: escaped (inlineMd: "&lt;s&gt;",
+         set as the element) and as stored (inlineTagsStrip: "<s>", taken off). A pair inside another pair ("<s><sup>4
+         </sup></s>") is read on the next pass, so the passes run until nothing more is read. */
+      function inlineMarksRead(t, escaped) {
+        const re = escaped ? /&lt;(s|sup|sub)&gt;((?:(?!&lt;\/?\1&gt;)[\s\S])+?)&lt;\/\1&gt;/g : /<(s|sup|sub)>((?:(?!<\/?\1>)[\s\S])+?)<\/\1>/g;
+        /* escaped: the element, a writer's raised or lowered figure classed "wmark" (the book CSS sizes those, never a
+           note's bare <sup>); a pair that would cross bold, italic or another mark ("<s>a *b</s> c*") is left as it is */
+        const to = escaped ? (m, tag, words) => (inlineBalanced(words) ? "<" + tag + (tag === "s" ? "" : ' class="wmark"') + ">" + words + "</" + tag + ">" : m) : "$2";
+        for (let i = 0; i < 8; i++) { const n = t.replace(re, to); if (n === t) break; t = n; }
+        return t;
       }
 
       /* ---- Images in the text ----
@@ -32673,8 +32706,9 @@
                  becomes the drop-cap span. */
               /* A paragraph that opens on a link keeps the link whole:
                  the drop cap would split its "[" from its words. */
-              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3})([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/);
-              if (m && plain.indexOf("") < 0 && plain.indexOf("") < 0) {
+              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3}(?:<(?:sup|sub|s)>\*{0,3})*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too, when it closes */
+              const unclosed = !!m && (m[1].match(/<(sup|sub|s)>/g) || []).some((o) => plain.indexOf("</" + o.slice(1)) === -1); /* BEUK:supsubs — an unclosed tag is text */
+              if (m && !unclosed && plain.indexOf("") < 0 && plain.indexOf("") < 0) {
                 const marks = m[1] || "";
                 const lead = m[2] || "";
                 const letter = m[3];
@@ -33380,6 +33414,11 @@
              a plain span (printUnlink) and reads as the words alone. */
           S + "a.ext-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }",
           S + "span.ext-link { color: inherit; text-decoration: none; }",
+          /* BEUK:supsubs (V, 2026-12-09) — a raised or lowered figure the writer set: small, and out of the line's spacing
+             so a line holding one is no taller than its neighbours (class "wmark": a note's own <sup> keeps its look); a
+             struck word, struck. */
+          S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
+          S + "s { text-decoration: line-through; }",
           S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
           S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
           S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",
@@ -60110,8 +60149,8 @@
          Housekeeping checks assert on exactly what downloads. */
       function docxRun(text, opts) {
         opts = opts || {};
-        /* BEUK:asgiven — opts.caps: the run is SHOWN in capitals (Word's all-capitals character property, w:caps); its text stays the letters it was given. In w:rPr's own order: rStyle, b, i, caps, smallCaps, vertAlign. */
-        const rPr = (opts.b || opts.i || opts.sup || opts.link || opts.sc || opts.caps) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : "") + "</w:rPr>" : "";
+        /* BEUK:asgiven — opts.caps: the run is SHOWN in capitals (Word's all-capitals character property, w:caps); its text stays the letters it was given. In w:rPr's own order: rStyle, b, i, caps, smallCaps, strike, vertAlign. BEUK:supsubs — opts.strike, opts.sub (a writer's struck word, a lowered figure). */
+        const rPr = (opts.b || opts.i || opts.sup || opts.sub || opts.strike || opts.link || opts.sc || opts.caps) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.strike ? "<w:strike/>" : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : opts.sub ? '<w:vertAlign w:val="subscript"/>' : "") + "</w:rPr>" : "";
         /* BEUK:breaksshown — a line break the writer made, held in the text as U+E070 (paraBreaksHeld): a real Word break between two runs of the one look.
            (The character is written out here, not read from the constant the other surfaces share: the server's EPUB build lifts this function by name, src/book/epub/closure.ts, and its list of names stays as it is.) */
         const held = String.fromCharCode(0xE070);
@@ -60161,7 +60200,7 @@
              alternative would take the inner **…** and leave a stray *. */
           /* BEUK:notelabels — the last alternative is a note's mark under any label (noteMarkRe's pattern); the Word
              export reads each section through notesAsShown, so the mark holds the number the note shows */
-          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])/g; /* the fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
+          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\7>)[\s\S])+?)(?<!\\)<\/\7>/g; /* BEUK:supsubs — the sixth: an escaped tag, the writer's characters; the seventh and eighth: a mark and its words. The fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
           let out = "", last = 0, mm;
           while ((mm = re.exec(t)) !== null) {
             if (mm.index > last) out += plain(t.slice(last, mm.index), inh);
@@ -60169,7 +60208,9 @@
             else if (mm[2]) out += emit(mm[2].slice(2, -2), Object.assign({}, inh, { b: true }));
             else if (mm[3]) out += emit(mm[3].slice(1, -1), Object.assign({}, inh, { i: true }));
             else if (mm[4]) out += docxRun("[" + noteMarkShown(noteLabelOf(mm[4].slice(1, -1))) + "]", Object.assign({}, inh, { sup: true })); /* BEUK:notemarks — the writer's mark as typed, where a number would stand */
-            else out += plain(mm[5], inh);
+            else if (mm[5]) out += plain(mm[5], inh);
+            else if (mm[6]) out += plain(mm[6].slice(1), inh); /* BEUK:supsubs — "\<s>" is "<s>" */
+            else out += emit(mm[8], Object.assign({}, inh, docxMarkOpt(mm[7]))); /* BEUK:supsubs */
             last = mm.index + mm[0].length;
           }
           if (last < t.length) out += plain(t.slice(last), inh);
@@ -60177,13 +60218,17 @@
         };
         return emit(s, inh0 || {}) || docxRun("", {});
       }
+      /* BEUK:supsubs — a mark's Word run property, by its tag */
+      function docxMarkOpt(tag) { return tag === "s" ? { strike: true } : tag === "sup" ? { sup: true } : { sub: true }; }
       function docxLinkWordRuns(label, plain, inh) {
-        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)/g;
+        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\5>)[\s\S])+?)(?<!\\)<\/\5>/g;
         let out = "", last = 0, mm;
         const run = (t, o) => docxRun(t, Object.assign({ link: !plain }, inh || {}, o));
+        const again = (t, o) => docxLinkWordRuns(t, plain, Object.assign({}, inh || {}, o)); /* BEUK:supsubs — a mark inside bold, bold inside a mark */
         while ((mm = re.exec(label)) !== null) {
           if (mm.index > last) out += run(label.slice(last, mm.index), {});
-          out += mm[1] ? run(mm[1].slice(3, -3), { b: true, i: true }) : mm[2] ? run(mm[2].slice(2, -2), { b: true }) : run(mm[3].slice(1, -1), { i: true });
+          out += mm[1] ? again(mm[1].slice(3, -3), { b: true, i: true }) : mm[2] ? again(mm[2].slice(2, -2), { b: true }) : mm[3] ? again(mm[3].slice(1, -1), { i: true })
+            : mm[4] ? run(mm[4].slice(1), {}) : again(mm[6], docxMarkOpt(mm[5]));
           last = mm.index + mm[0].length;
         }
         if (last < label.length) out += run(label.slice(last), {});
@@ -61402,7 +61447,8 @@
       /* BEUK:notemarks — a note under a mark of the writer's is cued by that mark, "[NOTE *]": the cue names the note as the page shows it, and no number and no word of Beuk's is put in its place (the note's own line follows its paragraph, so two "*" notes of one chapter are never confused). The mark is held aside while the emphasis marks are taken off, so its "*" is not read as one. */
       const acxPlainInline = (text, typed) => {
         const held = [];
-        return String(text || "").replace(mdLinkRe(), "$1")
+        /* BEUK:supsubs — a mark's tags are not read aloud; a log's line is as typed, tags and all */
+        return (typed ? String(text || "") : inlineTagsStrip(text || "")).replace(mdLinkRe(), "$1")
           /* a mark under a label that is no number: a note's (keyed) becomes its cue; one no note answers, and any on a log's line, stays as typed */
           .replace(/\[(\^(?!\d+\])[^\]\s]+)\]/g, (m, cap) => { const cue = !typed && cap.indexOf(NOTE_KEY) !== -1; held.push(cue ? "[NOTE " + noteMarkShown(noteLabelOf(cap)) + "]" : m); return (cue ? " " : "") + "\uE081" + (held.length - 1) + "\uE082"; })
           .replace(ACX_NOTE_MARK, (m, n) => (typed ? m /* BEUK:notelabels — a log's line: nothing in it is a note's mark */ : " [NOTE " + noteLabelOf(n) + "]"))

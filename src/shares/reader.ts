@@ -99,6 +99,8 @@ const READER_CSS = `
 .rd-page figcaption{font-size:.95rem;color:var(--ink-soft);font-style:italic}
 .rd-page .endnotes{border-top:1px solid var(--line);margin-top:2em;padding-top:.6em;font-size:.98rem}
 .rd-page .endnotes-h{font-weight:700}
+.rd-page sup.wmark,.rd-page sub.wmark{font-size:.72em;line-height:0}
+.rd-page s{text-decoration:line-through}
 .rd-page [data-p].has-notes{background:linear-gradient(transparent 60%,var(--amber-soft) 60%)}
 .rd-pager{display:flex;justify-content:space-between;gap:1rem;max-width:40rem;margin:0 auto;padding:0 1.5rem 1.5rem}
 .rd-box{max-width:40rem;margin:0 auto 2rem;padding:0 1.5rem}
