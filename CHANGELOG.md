@@ -4,6 +4,21 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-10 — Suggest mode, comments and a side-by-side view on the desk
+
+Gemini's Editorial Revision Studio, taken in by V (2026-12-10), the first of two parts. Three new buttons on the
+writer's toolbar. Suggest turns typing into suggestions: a deletion is struck through, new words are shown beside
+it, and the chapter's words change only when the writer presses Accept (one at a time, or all at once). Comment
+pins a note to the selected words, with a kind (general, prose, plot, continuity, fact), replies, and Resolve. The
+split view opens a second pane beside the page: the chapter's revisions, another chapter to read from, the Covenant
+and the Outline. Selecting words brings up a small bar with Bold, Italic, Link, Redact, Quote, Comment and Suggest;
+Alt+F10 reaches it from the keyboard and Escape puts it away.
+
+The notes are the writer's own. They sit beside the chapter, never in it, so the EPUB, the print PDF, Word,
+Markdown, the standalone HTML and the preview build exactly as they would without them, and a beta reader's share,
+its look and an ARC copy never show them (tested byte for byte). A backup keeps them both ways. The 74 new
+interface strings are Gemini's, in all 15 languages; the 14 translations wait for V's sign-off (section 53).
+
 ## 2026-12-10 — Import keeps superscript, subscript and strikethrough
 
 The last of three steps (V, 2026-12-09: "keep what arrives"). A manuscript imported from Word, OpenDocument, RTF, a
