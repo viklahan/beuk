@@ -54,6 +54,9 @@ const BEUK_SHELL = [
   "./zen/calm.webp",
   "./zen/mind.webp",
   "./zen/sakura.webp",
+  "./zen/guitar.webp",
+  "./zen/hut.webp",
+  "./zen/music.webp",
   /* BEUK:localpics — hashes pictures off the main thread for the device save */
   "./pichash.js",
   /* BEUK:webword — opens Word documents and saved web pages off the main thread */
