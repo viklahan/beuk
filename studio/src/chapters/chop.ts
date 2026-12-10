@@ -6,6 +6,7 @@ import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
 import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
+import { mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
 
 /* BEUK:chapterops — 1.0's structural edits on the section list (inventory
    B2; client/index.html chopRun / chopUndo / chopDelete / chopDuplicate /
@@ -407,6 +408,21 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
   });
 }
 
+/** Where 1.0's chopSplitPlan cuts `val` for a split at `pos`: the first offset of the second part (the block the
+ *  offset stands in goes to the second part, unless the offset is at the end of a block with words in it). */
+function splitCut(c: Closure, val: string, pos: number): number {
+  const blocks = c.api.editorBlocks(val);
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    if (pos < b.start) return b.start;
+    if (pos <= b.end) {
+      if (pos === b.end && pos > b.start && b.text.trim()) return blocks[i + 1] ? blocks[i + 1]!.start : val.length;
+      return b.start;
+    }
+  }
+  return val.length;
+}
+
 /** 1.0's chopSplit at text offset `pos` of the section's content. */
 export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | null {
   if (refusedArriving(env)) return null;
@@ -432,6 +448,11 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
       });
       if (plan.cards2 && plan.cards2.length) b.sceneCards = plan.cards2;
       else delete b.sceneCards;
+      // the revision studio's notes go with their words (revision/model.ts), as the scene cards do
+      const was = String(a.content || '');
+      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions);
+      setChapterNotes(a, notes.a);
+      setChapterNotes(b, notes.b);
       a.content = plan.c1;
       a.scenes = plan.sc1;
       if (plan.cards1 && plan.cards1.length) a.sceneCards = plan.cards1;
@@ -480,6 +501,8 @@ export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
       const A = secs[i], B = secs[i + 1];
       if (!A || !B || B.id !== b.id) return null;
       const d: Rec & { activeId: string | null } = { aBefore: clone(A), bSec: clone(B), aId: A.id, activeId: env.activeId === B.id ? String(A.id) : env.activeId };
+      // the second chapter's notes join the first's, re-anchored in the joined text (revision/model.ts)
+      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B));
       A.content = plan.content;
       A.scenes = plan.scenes;
       if (plan.sceneCards && plan.sceneCards.length) A.sceneCards = plan.sceneCards;

@@ -112,6 +112,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       revisions,
       activeId: revUi.activeId,
       onFocusItem: (id) => focusEditorialItem(id),
+      onRefuse: () => toast(t('next.rev.suggestKeepsWords'), 'Info'),
       onSuggest: (ev) => {
         if (!ydoc || !sectionMap || editor.isDestroyed) return;
         const text = editorText(editor).text;
@@ -122,7 +123,7 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
         focusEditorialItem(created.id);
       },
     });
-  }, [editor, revUi.mode, comments, revisions, revUi.activeId, ydoc, sectionMap]);
+  }, [editor, revUi.mode, comments, revisions, revUi.activeId, ydoc, sectionMap, t]);
 
   useEffect(() => {
     if (!host.current) return;

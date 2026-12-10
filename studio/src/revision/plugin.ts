@@ -1,9 +1,11 @@
 import type { Editor } from '@tiptap/core';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
+import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { posToTextOffset, textOffsetToPos, toText } from '@book/editor/index.js';
 import { toBook } from '../editor/bridge';
-import { resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
+import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import type { WriteMode } from './state';
 
 /* ProseMirror Editorial Revision Plugin:
@@ -12,7 +14,25 @@ import type { WriteMode } from './state';
    - When WriteMode === 'suggest', intercepts typing, Backspace/Delete, Enter, and
      plain-text Paste so edits are captured as non-destructive suggestions instead of
      mutating the underlying chapter prose.
-   - Clicks on any decorated highlight/redline focus the matching revision item. */
+   - Clicks on any decorated highlight/redline focus the matching revision item.
+
+   SUGGEST MODE'S GUARD (fix pass, 2026-12-10): the handlers above catch the usual keys; every other way into the text
+   is caught where they all meet, the transaction (filterTransaction). In Suggest mode a transaction that changes the
+   document is
+   - let through when it is the revision studio's own edit (REVISION_PASS_META: Accept, Accept all, an IME's words
+     put back), when it comes from Yjs (ySyncPluginKey: another tab or device, the book arriving; refusing it would
+     part the editor from the book), or when the book's text reads the same after it (toText: the editor's own
+     normalizing);
+   - turned into a suggestion when it changes the words (a cut, a drop, a paste with no plain text, the toolbar's text
+     tools through applyTextEdit, anything typed that slipped past handleTextInput): the net change, as the writer's
+     words before and after, in 1.0's text offsets, exactly as a typed edit is;
+   - refused, with a word to the writer (onRefuse), when the words stay and only their form changes (Bold, Italic, a
+     link, a heading, a list, a picture);
+   - and while an IME is composing it is let through untouched (blocking mid-composition would break the IME): the
+     document as it was when the composition began is kept, and when the composition ends the net change is taken
+     back and made a suggestion.
+   Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) are refused in Suggest mode with the same word: Yjs's
+   undo changes the book before the editor sees it, so it cannot be caught as a transaction. */
 
 export type SuggestEvent = {
   start: number;
@@ -28,6 +48,45 @@ export type EditorialPluginConfig = {
   activeId: string | null;
   onSuggest?: (ev: SuggestEvent) => void;
   onFocusItem?: (id: string) => void;
+  /** Suggest mode refused a change of form, or an undo: tell the writer (a toast in the interface's words). */
+  onRefuse?: () => void;
+};
+
+/** What a change from `a` to `b` is, to Suggest mode: the same book text, a change of form only, or a change of words
+ *  (as a suggestion: 1.0 text offsets in `a`, and the plain words that take their place). */
+type Verdict = { kind: 'same' } | { kind: 'form' } | { kind: 'words'; ev: SuggestEvent };
+
+const plainOf = (doc: PMNode): string => doc.textBetween(0, doc.content.size, '\n', '\n');
+
+export function suggestVerdict(a: PMNode, b: PMNode): Verdict {
+  if (a.eq(b)) return { kind: 'same' };
+  const bookA = toBook(a);
+  if (toText(bookA) === toText(toBook(b))) return { kind: 'same' };
+  if (plainOf(a) === plainOf(b)) return { kind: 'form' };
+  const start = a.content.findDiffStart(b.content);
+  const end = a.content.findDiffEnd(b.content);
+  if (start == null || end == null) return { kind: 'form' };
+  let endA = end.a;
+  let endB = end.b;
+  const overlap = start - Math.min(endA, endB);
+  if (overlap > 0) {
+    endA += overlap;
+    endB += overlap;
+  }
+  return {
+    kind: 'words',
+    ev: {
+      start: posToTextOffset(bookA, start),
+      end: posToTextOffset(bookA, Math.max(start, endA)),
+      proposed: b.textBetween(start, Math.max(start, endB), '\n', '\n'),
+    },
+  };
+}
+
+const isUndoKey = (e: KeyboardEvent): boolean => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return false;
+  const k = e.key.toLowerCase();
+  return k === 'z' || k === 'y' || e.code === 'KeyZ' || e.code === 'KeyY';
 };
 
 const EMPTY_CFG: EditorialPluginConfig = {
@@ -45,8 +104,71 @@ export function syncEditorialEditor(editor: Editor, cfg: EditorialPluginConfig):
 }
 
 export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
+  let view: EditorView | null = null;
+  /** The document as it was when an IME composition began in Suggest mode (null when none is open). */
+  let composeBase: PMNode | null = null;
+  const later = (fn: () => void) => queueMicrotask(fn);
+
+  /** The composition is over: take back what it wrote, and make it a suggestion. */
+  const endComposition = () => {
+    const v = view;
+    const base = composeBase;
+    if (!v || !base || v.composing || v.isDestroyed) return;
+    composeBase = null;
+    const cfg = editorialPluginKey.getState(v.state);
+    const cur = v.state.doc;
+    const verdict = suggestVerdict(base, cur);
+    if (verdict.kind === 'same') return;
+    const start = cur.content.findDiffStart(base.content);
+    const end = cur.content.findDiffEnd(base.content);
+    if (start != null && end != null) {
+      let endCur = end.a;
+      let endBase = end.b;
+      const overlap = start - Math.min(endCur, endBase);
+      if (overlap > 0) {
+        endCur += overlap;
+        endBase += overlap;
+      }
+      const tr = v.state.tr.replace(start, Math.max(start, endCur), base.slice(start, Math.max(start, endBase)));
+      tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(start, tr.doc.content.size))));
+      v.dispatch(tr.setMeta(REVISION_PASS_META, true));
+    }
+    if (!cfg || cfg.mode !== 'suggest') return;
+    if (verdict.kind === 'words') cfg.onSuggest?.(verdict.ev);
+    else cfg.onRefuse?.();
+  };
+
   return new Plugin<EditorialPluginConfig>({
     key: editorialPluginKey,
+    view(v) {
+      view = v;
+      return {
+        update(v2) {
+          view = v2;
+          if (composeBase && !v2.composing) later(endComposition);
+        },
+        destroy() {
+          view = null;
+          composeBase = null;
+        },
+      };
+    },
+    filterTransaction(tr, state) {
+      if (!tr.docChanged) return true;
+      const cfg = editorialPluginKey.getState(state);
+      if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest) return true;
+      if (tr.getMeta(REVISION_PASS_META) || tr.getMeta(ySyncPluginKey) !== undefined) return true;
+      if (tr.getMeta('composition') !== undefined || view?.composing) {
+        if (!composeBase) composeBase = state.doc;
+        return true;
+      }
+      const verdict = suggestVerdict(state.doc, tr.doc);
+      if (verdict.kind === 'same') return true;
+      const { onSuggest, onRefuse } = cfg;
+      if (verdict.kind === 'words') later(() => onSuggest(verdict.ev));
+      else if (onRefuse) later(onRefuse);
+      return false;
+    },
     state: {
       init: () => EMPTY_CFG,
       apply(tr, prev) {
@@ -141,9 +263,25 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
         return false;
       },
 
+      handleDOMEvents: {
+        compositionend: () => {
+          // ProseMirror reads the composition's last change a moment after the event (its compose-end flush)
+          if (composeBase) setTimeout(endComposition, 40);
+          return false;
+        },
+        keydown: (v, event) => {
+          const cfg = editorialPluginKey.getState(v.state);
+          if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest || !isUndoKey(event)) return false;
+          event.preventDefault();
+          cfg.onRefuse?.();
+          return true;
+        },
+      },
+
       handleTextInput(view, from, to, text) {
         const cfg = editorialPluginKey.getState(view.state);
         if (!cfg || cfg.mode !== 'suggest' || !cfg.onSuggest) return false;
+        if (view.composing) return false; // an IME's words: taken whole when the composition ends (the guard above)
         const bookDoc = toBook(view.state.doc);
         const start = posToTextOffset(bookDoc, from);
         const end = posToTextOffset(bookDoc, to);

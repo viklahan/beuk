@@ -176,8 +176,13 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       }
       const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
       if (!mod || e.isComposing) return;
+      // AltGr is Ctrl+Alt to the browser on Windows and Linux (German AltGr+M is µ, Polish AltGr+letters): its
+      // characters always type. (A Mac has no AltGr; Cmd+Option types nothing, and is the shortcut there.)
+      if (!mac && typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) return;
       const k = e.key.toLowerCase();
-      if (e.shiftKey && !e.altKey && k === 'e') {
+      // Suggest mode: Ctrl/Cmd+Alt+Shift+X, Google Docs' own (Ctrl+Shift+E is Firefox's Network Monitor). By the key's
+      // place (KeyX), as Option changes the letter a Mac reports
+      if (e.shiftKey && e.altKey && (k === 'x' || e.code === 'KeyX')) {
         e.preventDefault();
         toggleWriteMode();
       } else if (e.altKey && !e.shiftKey && (k === 'm' || e.code === 'KeyM')) {

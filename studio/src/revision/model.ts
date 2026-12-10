@@ -60,6 +60,10 @@ export type ResolvedAnchor = {
 };
 
 const CONTEXT_LEN = 24;
+/** The meta key on the revision studio's own edits to the chapter (Accept, Accept all, and the plugin putting back
+ *  what an IME composition wrote in Suggest mode): Suggest mode's guard (plugin.ts) lets these through. */
+export const REVISION_PASS_META = 'beukRevisionPass';
+
 const COMMENTS_KEY = escKey('comments');
 const REVISIONS_KEY = escKey('revisions');
 
@@ -455,6 +459,72 @@ export function rejectAllSectionRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown
   return cur.length;
 }
 
+/* ---- A chapter split in two, or two chapters joined (BEUK:chapterops, chapters/chop.ts) ----
+   The notes follow the words, as scene cards do: each comment and suggestion goes with the passage it is on and is
+   re-anchored there (resolveAnchor: the quote and its context, the offset only as a hint). A note that no longer
+   resolves stays on the first chapter, as it was. Every other field of a note is kept as stored. */
+
+/** A chapter's notes as stored (book format: the section's `comments` and `revisions`). */
+export type ChapterNotes = { comments: unknown[]; revisions: unknown[] };
+
+const notesOf = (raw: unknown): unknown[] => (Array.isArray(raw) ? raw : []);
+
+/** `item` re-anchored in `text`, the offset hint `hint` (its anchor as it stood, moved to where its text now is). */
+function reanchor(item: unknown, text: string, hint: AnchorRange): unknown {
+  const r = resolveAnchor(text, hint);
+  if (!isRec(item)) return item;
+  return { ...item, anchor: r.detached ? hint : buildAnchor(text, r.start, r.end) };
+}
+
+/** A chapter's notes when it is split: `oldText` cut at text offset `cut` (the first offset of the second part) into
+ *  `text1` and `text2` (1.0's chopSplitPlan c1 / c2). */
+export function splitChapterNotes(oldText: string, cut: number, text1: string, text2: string, comments: unknown, revisions: unknown): { a: ChapterNotes; b: ChapterNotes } {
+  const a: ChapterNotes = { comments: [], revisions: [] };
+  const b: ChapterNotes = { comments: [], revisions: [] };
+  const place = (list: unknown[], key: keyof ChapterNotes) => {
+    for (const item of list) {
+      const anchor = normAnchor(isRec(item) ? item.anchor : null);
+      const r = resolveAnchor(oldText, anchor);
+      if (r.detached) {
+        a[key].push(item);
+        continue;
+      }
+      const second = r.start >= cut;
+      const shift = second ? cut : 0;
+      const hint = { ...anchor, start: Math.max(0, r.start - shift), end: Math.max(0, r.end - shift) };
+      (second ? b : a)[key].push(reanchor(item, second ? text2 : text1, hint));
+    }
+  };
+  place(notesOf(comments), 'comments');
+  place(notesOf(revisions), 'revisions');
+  return { a, b };
+}
+
+/** The notes of two chapters joined: the first's, then the second's, re-anchored in `joined` (1.0's chopMergePlan
+ *  content). */
+export function mergeChapterNotes(textA: string, textB: string, joined: string, first: { comments?: unknown; revisions?: unknown }, second: { comments?: unknown; revisions?: unknown }): ChapterNotes {
+  const off = joined.endsWith(textB) ? joined.length - textB.length : Math.max(0, joined.indexOf(textB.slice(0, 40)));
+  const move = (list: unknown[], from: string, shift: number) =>
+    list.map((item) => {
+      const anchor = normAnchor(isRec(item) ? item.anchor : null);
+      const r = resolveAnchor(from, anchor);
+      if (r.detached) return item;
+      return reanchor(item, joined, { ...anchor, start: r.start + shift, end: r.end + shift });
+    });
+  return {
+    comments: [...move(notesOf(first.comments), textA, 0), ...move(notesOf(second.comments), textB, off)],
+    revisions: [...move(notesOf(first.revisions), textA, 0), ...move(notesOf(second.revisions), textB, off)],
+  };
+}
+
+/** Write `notes` onto a section as book format: each array only while it holds something. */
+export function setChapterNotes(sec: Record<string, unknown>, notes: ChapterNotes): void {
+  if (notes.comments.length) sec.comments = notes.comments;
+  else delete sec.comments;
+  if (notes.revisions.length) sec.revisions = notes.revisions;
+  else delete sec.revisions;
+}
+
 /** Re-anchor remaining comments and suggestions after a text mutation so stored offsets stay fresh. */
 function refreshAnchorsAfterEdit(
   ydoc: Y.Doc,
@@ -496,7 +566,7 @@ export function acceptSuggestionInEditor(
 
   const nextText = snap.text.slice(0, res.start) + target.proposed + snap.text.slice(res.end);
   const caret = res.start + target.proposed.length;
-  applyTextEdit(editor, { text: nextText, start: caret, end: caret });
+  applyTextEdit(editor, { text: nextText, start: caret, end: caret }, { meta: [REVISION_PASS_META, true] });
   const remaining = list.filter((r) => r.id !== id);
   refreshAnchorsAfterEdit(ydoc, sectionMap, nextText, remaining);
   return true;
@@ -530,7 +600,7 @@ export function acceptAllSuggestionsInEditor(
   }
 
   if (appliedIds.size === 0) return 0;
-  applyTextEdit(editor, { text: nextText, start: Math.min(snap.start, nextText.length), end: Math.min(snap.start, nextText.length) });
+  applyTextEdit(editor, { text: nextText, start: Math.min(snap.start, nextText.length), end: Math.min(snap.start, nextText.length) }, { meta: [REVISION_PASS_META, true] });
   const remaining = list.filter((r) => !appliedIds.has(r.id));
   refreshAnchorsAfterEdit(ydoc, sectionMap, nextText, remaining);
   return appliedIds.size;

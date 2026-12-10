@@ -14,6 +14,7 @@ import { useBook } from '../book/BookProvider';
 import { textArrived, watchBook } from '../book/store';
 import { activeEditor } from '../editor/active';
 import { editorText } from '../editor/insert';
+import { fmtNum } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
@@ -414,7 +415,7 @@ function RevisionsTab({
                           const live = activeEditor()?.editor ?? null;
                           if (live && acceptSuggestionInEditor(ydoc, sectionMap, live, s.id)) {
                             focusEditorialItem(null);
-                            toast(t('next.rev.acceptedToast', { n: 1 }), 'Check');
+                            toast(t('next.rev.acceptedToast', { count: 1, n: fmtNum(1, lang) }), 'Check');
                           }
                         }}
                       >

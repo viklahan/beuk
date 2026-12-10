@@ -342,6 +342,9 @@ describe('Editorial Revision Studio — localization & unified tooltips', () => 
       'fr:next.rev.tabBible',
       'fr:next.rev.filterSuggestions',
       'nl:next.rev.cat.plot',
+      // the count's noun is the same word in French and English (fix pass: plural forms)
+      'fr:next.rev.summarySug',
+      'fr:next.rev.summarySugPlural',
     ]);
     for (const code of stringsMeta.order) {
       const pack = loadPack(code);
@@ -459,8 +462,8 @@ describe('Editorial Revision Studio — localization & unified tooltips', () => 
     const host = document.getElementById('manuscript') as MsHost;
     // the first chapter with words opens; make sure it is this one
     expect(host.beukText!.read().text).toBe(text);
-    await waitFor(() => expect(document.getElementById('revSummary')!.textContent).toContain('1 suggestion'));
-    expect(document.getElementById('revSummary')!.textContent).toContain('1 comment');
+    // one of each reads as one: "1 suggestion · 1 comment", never "1 suggestions · 1 comments"
+    await waitFor(() => expect(document.getElementById('revSummary')!.textContent).toBe('1 suggestion · 1 comment'));
     await waitFor(() => expect(host.querySelector('.ms-rev-ins')!.textContent).toBe('KEPT'));
     expect(host.querySelector('.ms-rev-comment')).not.toBeNull();
     // and the chapter's words are as stored

@@ -5,6 +5,7 @@ import type * as Y from 'yjs';
 import { textOffsetToPos } from '@book/editor/index.js';
 import { toBook } from '../editor/bridge';
 import { editorText } from '../editor/insert';
+import { fmtNum } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
@@ -67,7 +68,7 @@ type Props = {
 };
 
 export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: Props) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const toast = useToast();
   const ui = useEditorialUi();
   const [cat, setCat] = useState<CommentCategory>('general');
@@ -153,7 +154,10 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             </button>
           </div>
           <span className="rev-bar-meta" id="revSummary">
-            {t('next.rev.summary', { s: revisions.length, c: openComments.length })}
+            {/* each count in its language's own plural form (t's count: the CLDR category, then the Plural twin) */}
+            {t('next.rev.summarySug', { count: revisions.length, n: fmtNum(revisions.length, lang) }) +
+              ' · ' +
+              t('next.rev.summaryCom', { count: openComments.length, n: fmtNum(openComments.length, lang) })}
           </span>
         </div>
 
@@ -180,7 +184,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
                   const n = acceptAllSuggestionsInEditor(ydoc, sectionMap, editor);
                   if (n > 0) {
                     focusEditorialItem(null);
-                    toast(t('next.rev.acceptedToast', { n }), 'Check');
+                    toast(t('next.rev.acceptedToast', { count: n, n: fmtNum(n, lang) }), 'Check');
                   }
                 }}
               >
@@ -196,7 +200,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
                   const n = rejectAllSectionRevisions(ydoc, sectionMap);
                   if (n > 0) {
                     focusEditorialItem(null);
-                    toast(t('next.rev.rejectedToast', { n }), 'X');
+                    toast(t('next.rev.rejectedToast', { count: n, n: fmtNum(n, lang) }), 'X');
                   }
                 }}
               >
