@@ -109,8 +109,12 @@ export const EXTRA_ROOTS = [
   'OL_STATUSES', 'OL_TAG_COLOURS', 'OL_PREFS_KEY', 'OL_THREADS_MAX', 'OL_FIELDS_MAX', 'OL_FIELD_TYPES', 'olFieldValueOk', 'olCleanThread',
   'olTagKey', 'olCleanTag', 'olSectionFields', 'olNormalize', 'olBook', 'olBookSet', 'olBookPack', 'olTagOf', 'olUi', 'olFilterOn',
   'olMatches', 'olItems', 'olNumLabel', 'olName', 'olScenes', 'olStatusLabel', 'olKindBounds', 'olSavedMatches', 'olGridSecs', 'olGridEntries',
-  'olSetField', 'olAddTag', 'olRemoveTag', 'olDeleteTag', 'olSaveFilter', 'olAddThread', 'olRenameThread', 'olSetThreadNote', 'olDeleteThread',
+  'olSetField', 'olAddTag', 'olRemoveTag', 'olDeleteTag', 'olSaveFilter', 'olAddThread', 'olRenameThread', 'olUpdateThread', 'olSetThreadNote', 'olDeleteThread',
+  'OL_THREAD_SUMMARY_MAX', 'OL_THREAD_ENTRIES_MAX', 'olCleanThreadSummary', 'olCleanThreadEntries',
   'olAddField', 'olRenameField', 'olSetFieldOptions', 'olSetCustom', 'olDeleteField', 'olApplySaved',
+  // BEUK:scenecards — per-scene planning cards: normalization, editor break remap, scene splits and Outline / SceneBar edits
+  'SC_TITLE_MAX', 'normalizeSceneCard', 'normalizeSceneCards', 'remapSceneCards', 'olSceneSplits',
+  'olSetSceneCardField', 'olAddSceneCardTag', 'olRemoveSceneCardTag', 'olSetSceneCard', 'olDeleteSceneCard', 'olMoveSceneCard',
   // the Grid's Covenant columns: 1.0's uncached count (bibleMentions itself reads uiLangState for its cache key)
   'bibleMentionsCompute', 'bibleTypeLabel', 'castSecLabel', 'CAST_STEPS',
   // wave 3a (C2): goals, the streak, the writing log, the Road so far and just-write — 1.0's whole subsystem, its own

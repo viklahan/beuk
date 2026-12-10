@@ -207,8 +207,8 @@ export const PromptItemSchema = z.object({
     .string()
     .trim()
     .min(1)
-    .max(700)
-    .refine((v) => countWords(v) <= 90, { message: 'prompt text must be at most 90 words' }),
+    .max(2000)
+    .refine((v) => countWords(v) <= 260, { message: 'prompt text must be at most 260 words' }),
   hook: z
     .string()
     .trim()
@@ -318,6 +318,9 @@ export type ImageMedium = z.infer<typeof ImageMediumSchema>;
 export const ImageAspectSchema = z.enum(['2:3', '3:4', '4:3', '16:9', '1:1']);
 export type ImageAspect = z.infer<typeof ImageAspectSchema>;
 
+export const ImageMoodSchema = z.enum(['auto', 'atmospheric', 'dramatic', 'quiet', 'luminous', 'noir']);
+export type ImageMood = z.infer<typeof ImageMoodSchema>;
+
 export const ImagePromptItemSchema = z.object({
   id: z.string().min(1).max(120),
   use: ImageUseSchema,
@@ -333,8 +336,8 @@ export const ImagePromptItemSchema = z.object({
     .string()
     .trim()
     .min(1)
-    .max(900)
-    .refine((v) => countWords(v) <= 120, { message: 'image prompt must be at most 120 words' }),
+    .max(2400)
+    .refine((v) => countWords(v) <= 280, { message: 'image prompt must be at most 280 words' }),
   altText: z
     .string()
     .trim()
@@ -495,6 +498,7 @@ export const GenerateRequestSchema = z
     promptKind: PromptKindSchema.optional(),
     imageUse: ImageUseSchema.optional(),
     imageMedium: ImageMediumSchema.optional(),
+    imageMood: ImageMoodSchema.optional(),
     premise: z.string().trim().min(1).max(200).optional(),
   })
   .strict();

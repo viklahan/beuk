@@ -98,6 +98,7 @@ export const LIMITS = {
   legacyBookIdsMax: 16, legacyBookIdMaxLength: 300, // CI:4435-4440
   castHiddenMax: 200, castHiddenItemMax: 80, // CI:22295
   synopsisMax: 4000, // CI:32939
+  sceneCardTitleMax: 120, // BEUK:scenecards
   outlineTagsPerSection: 30, // CI:32939
   povMax: 80, // CI:32939
   outlineFiltersMax: 40, outlineThreadsMax: 30, outlineFieldsMax: 20, // CI:32974-33035
@@ -139,6 +140,8 @@ const Meta = obj({
   firstPublished: str.optional(), editionHolder: str.optional(),
   /** BEUK:arccopy — an imported advance review copy's reader id (the package's beuk:arc-recipient); every EPUB export writes it back. */
   arcRecipient: str.optional(),
+  /** Project Settings toggle: when true, show the Kerning control on the writer's toolbar. */
+  kerningToolbar: bool.optional(),
 });
 
 /* ---- theme (CI:19226, 19620-19639, 35173) ---- */
@@ -178,6 +181,16 @@ const Scene = obj({ at: num, imageId: str, name: str, caption: str, alt: str });
 // enforced on load: normalizeSection -> olSectionFields keeps status only if OL_STATUSES.includes it (CI:50249, CI:32919, CI:32943)
 const OUTLINE_STATUSES = ['todo', 'draft', 'revised', 'final'] as const;
 
+// BEUK:scenecards — per-scene planning cards (optional, never printed or exported)
+const SceneCard = obj({
+  at: num,
+  title: str.optional(),
+  synopsis: str.optional(),
+  status: z.enum(OUTLINE_STATUSES).optional(),
+  pov: str.optional(),
+  tags: z.array(str).optional(),
+});
+
 const Section = obj({
   id: str, kind: str, type: str, // KNOWN.sectionKinds / sectionTypes; 1.0 does not validate them (CI:50102)
   title: str, subtitle: str, number: str, content: str,
@@ -205,6 +218,7 @@ const Section = obj({
   pov: str.optional(),
   threads: z.record(str, str).optional(),
   custom: z.record(str, z.union([str, z.literal(true)])).optional(),
+  sceneCards: z.array(SceneCard).optional(),
   // Generators: optional chapter/section epigraph rendered under the chapter title.
   epigraph: obj({ text: str, attributedTo: str }).optional(),
 });
@@ -268,7 +282,7 @@ const CustomTheme = obj({ id: str, name: str, theme: Theme });
 const Outline = obj({
   tags: z.array(obj({ name: str, colour: num })), // colour 0-7
   filters: z.array(obj({ id: str, name: str, status: z.array(z.enum(['none', ...OUTLINE_STATUSES])), tags: z.array(str) })),
-  threads: z.array(obj({ id: str, name: str, colour: num })).optional(),
+  threads: z.array(obj({ id: str, name: str, colour: num, summary: str.optional(), entries: z.array(str).optional() })).optional(),
   fields: z.array(obj({ id: str, name: str, type: z.enum(['text', 'check', 'list', 'date']), options: z.array(str).optional() })).optional(),
 });
 
@@ -305,7 +319,7 @@ const Bible = obj({
 const Notebook = obj({
   notes: z.array(obj({
     id: str, title: str, body: str,
-    folder: str.optional(), secs: z.array(str).optional(), files: z.array(str).optional(), url: str.optional(), at: str.optional(),
+    folder: str.optional(), secs: z.array(str).optional(), files: z.array(str).optional(), url: str.optional(), snippet: z.literal(true).optional(), at: str.optional(),
   })),
 });
 

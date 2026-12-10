@@ -14,6 +14,8 @@ import { ImageDialog } from '../pictures/ImageDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
 import { PoemButton, type Poem } from './PoemMode';
 import { CharPaletteButton } from './CharPalette';
+import { KerningButton } from './KerningControl';
+import { SnippetButton } from './snippets';
 import { cycleDeskSpacing, DESK_SPACING_NAME, isDeskSpacingKey, useDeskSpacing } from './deskSpacing';
 import { AF_KINDS, anyCounted, autoFormatCounts, type AfCounts } from './autoformatCount';
 import { openFind } from '../findreplace/state';
@@ -344,6 +346,10 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
             <Icon name="UnfoldVertical" />
             <span className="tl">{t('ds.label')}</span>
           </button>
+          {/* BEUK:snippets — reusable Notebook snippets inserted verbatim at the caret */}
+          <SnippetButton ydoc={ydoc} editor={live} sectionType={sectionType} />
+          {/* Kerning control — shown when Project Settings enables meta.kerningToolbar */}
+          <KerningButton ydoc={ydoc} />
           <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
             <Icon name="WandSparkles" />
             <span className="tl">{t('tool.autoFormat')}</span>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
-import { escKey, fragmentText, observeMetaKeys, textOffsetToPos } from '@book/editor/index.js';
+import { escKey, fragmentText, observeMetaKeys, posToTextOffset, textOffsetToPos } from '@book/editor/index.js';
 import { toBook } from './bridge';
 import { editorText } from './insert';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -25,11 +25,14 @@ import { StarterBar } from './StarterBar';
 import { PoemStrip, usePoem } from './PoemMode';
 import { IndentRuler } from './IndentRuler';
 import { useDeskSpacing } from './deskSpacing';
+import { useKerningState } from './KerningControl';
 import { setEditorPoem } from './poem';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { noteWriting } from '../goals/goals';
 import { afterLocalEdit, LangBar, leaveSection, WordBar } from '../environment/EditorEnv';
 import { useSpine } from '../book/hooks';
+import { attachSceneCardRemap } from './sceneCardRemap';
+import { attachTypewriterScroll, bookResumeId, saveBookPlace, takePendingResume, useTypewriter } from './deskComfort';
 
 /* The open chapter: 1.0's insert toolbar (#insertToolbar, EditorToolbar:
    Bold and Italic as the editor's marks, every other button 1.0's own text
@@ -81,6 +84,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
      Shift-Enter writes a plain new line and an empty poem shows its starter lines (poem.ts). */
   const poem = usePoem(sectionMap);
   const spacing = useDeskSpacing();
+  const typewriter = useTypewriter();
+  const { kerning } = useKerningState(ydoc);
   const ghost = poem.on ? [t('poem.ghost1'), t('poem.ghost2'), t('poem.ghost3')].join('\n') : '';
   useEffect(() => {
     if (editor) setEditorPoem(editor, { on: poem.on, ghost });
@@ -104,6 +109,40 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
         afterLocalEdit();
       }
     });
+    const detachSceneCardRemap = attachSceneCardRemap(ed, sectionMap);
+    const detachTypewriter = attachTypewriterScroll(ed, host.current);
+    // BEUK:deskcomfort — restore saved caret position for this book/section if pending
+    const secId = sectionMap && typeof sectionMap.get('id') === 'string' ? (sectionMap.get('id') as string) : null;
+    const bId = bookResumeId(ydoc);
+    const resumeOff = takePendingResume(bId, secId);
+    if (resumeOff !== null) {
+      const bookDoc = toBook(ed.state.doc);
+      const maxLen = editorText(ed).text.length;
+      const clamped = Math.max(0, Math.min(resumeOff, maxLen));
+      const pos = Math.min(ed.state.doc.content.size, textOffsetToPos(bookDoc, clamped));
+      ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, pos)).scrollIntoView());
+    }
+    // BEUK:deskcomfort — record section & caret offset per book (debounced, skipping untouched sample)
+    let placeTimer: ReturnType<typeof setTimeout> | null = null;
+    const recordPlaceNow = () => {
+      if (ed.isDestroyed || !secId) return;
+      const curBookId = bookResumeId(ydoc);
+      const off = posToTextOffset(toBook(ed.state.doc), ed.state.selection.head);
+      saveBookPlace(curBookId, secId, off, ydoc);
+    };
+    const schedulePlace = () => {
+      if (placeTimer) clearTimeout(placeTimer);
+      placeTimer = setTimeout(() => {
+        placeTimer = null;
+        recordPlaceNow();
+      }, 250);
+    };
+    const editor = ed; // the TipTap editor's own events (not a Y.Doc's: model-door G3)
+    editor.on('selectionUpdate', schedulePlace);
+    editor.on('update', schedulePlace);
+    // Warm closure in background so scene-card remaps work on the very first break edit. Only a warm-up: a refusal
+    // (offline, a failed fetch) is left to the uses that load it again and say so (CI on #229 saw it go unhandled).
+    loadClosure().catch(() => undefined);
     setEditor(ed);
     setActiveEditor(ed, section, sectionMap);
     ed.setEditable(showAreaRef.current);
@@ -119,6 +158,12 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     };
     return () => {
       // 1.0's selectSection: reading stops and the dictation session leaves NOW, into this section, before it goes
+      if (placeTimer) clearTimeout(placeTimer);
+      recordPlaceNow();
+      editor.off('selectionUpdate', schedulePlace);
+      editor.off('update', schedulePlace);
+      detachTypewriter();
+      detachSceneCardRemap();
       leaveSection();
       clearActiveEditor(ed);
       flushNormalize(ed);
@@ -157,8 +202,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       {ydoc && sectionMap && <GenEditor ydoc={ydoc} section={sectionMap} />}
       {/* BEUK:indentruler — the book's first-line indent, over the page (and the page told what to draw) */}
       <IndentRuler page={host} editor={editor} dir={dir} section={sectionMap} shown={showArea && !poem.on} />
-      {/* BEUK:deskspacing — the desk's line spacing (this device's view setting, styles/charpalette.css); Standard sets nothing */}
-      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} ref={host} style={showArea ? undefined : { display: 'none' }} />
+      {/* BEUK:deskspacing / BEUK:deskcomfort — line spacing & typewriter scroll (device-only) */}
+      <div className={'ms-page ms-editing' + (poem.on ? ' ms-poem ms-poem-' + poem.align : '')} id="manuscript" dir={dir} lang={lang} data-section={section} data-desk-spacing={spacing === 'standard' ? undefined : spacing} data-typewriter={typewriter ? 'on' : undefined} data-kerning={kerning === 'off' ? 'off' : undefined} ref={host} style={showArea ? undefined : { display: 'none' }} />
       {ydoc && <SectionImages editor={editor} ydoc={ydoc} sectionType={sectionType} />}
     </>
   );
