@@ -115,10 +115,22 @@ export function redactBlocks(words: string): string {
    pair inside another is read on the next pass. "\<s>" (a backslash before the tag) is the writer's characters. */
 const MARK_ESCAPED = /&lt;(s|sup|sub)&gt;((?:(?!&lt;\/?\1&gt;)[\s\S])+?)&lt;\/\1&gt;/g;
 const MARK_STORED = /<(s|sup|sub)>((?:(?!<\/?\1>)[\s\S])+?)<\/\1>/g;
-function marksRead(t: string, re: RegExp, to: string): string {
-  for (let i = 0; i < 8; i++) { const n = t.replace(re, to); if (n === t) break; t = n; }
+function marksRead(t: string, re: RegExp, to: string | ((m: string, tag: string, words: string) => string)): string {
+  for (let i = 0; i < 8; i++) { const n = t.replace(re, to as (m: string, ...a: string[]) => string); if (n === t) break; t = n; }
   return t;
 }
+/** The elements set in these words close in the order they open (a mark that would cross bold or italic is text). */
+function balanced(h: string): boolean {
+  const open: string[] = [];
+  for (const m of h.matchAll(/<(\/?)(em|strong|s|sup|sub)\b[^>]*>/g)) {
+    if (!m[1]) open.push(m[2]!);
+    else if (open.pop() !== m[2]) return false;
+  }
+  return open.length === 0;
+}
+/** A mark as the reading copy sets it: a writer's raised or lowered figure classed "wmark", as the studio sets it. */
+const markEl = (m: string, tag: string, words: string): string =>
+  balanced(words) ? `<${tag}${tag === 's' ? '' : ' class="wmark"'}>${words}</${tag}>` : m;
 /** The words a reader would read: the marks taken off, each escaped tag its characters (a redaction's width). */
 function tagsStrip(text: string): string {
   const t = String(text ?? '');
@@ -164,7 +176,7 @@ function inline(text: string, notes: NoteCtx): string {
   if (s.includes('[^')) s = s.replace(/\[(\^(?!\d+\])[^\]\s]+)\]/g, (m, cap: string) => '\uE081' + (held.push(cap.includes(NOTE_KEY) ? cap : m) - 1) + '\uE082');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-  s = marksRead(s, MARK_ESCAPED, '<$1>$2</$1>'); // BEUK:supsubs — after bold and italic, as the studio reads them
+  s = marksRead(s, MARK_ESCAPED, markEl); // BEUK:supsubs — after bold and italic, as the studio reads them
   /* BEUK:notelabels — the section's text arrives with each label that has a note written as the number it shows
      (notesAsShown). A mark still under a name here is one no note answers: it is no note, and stays the writer's
      text exactly as typed. A number with no note is raised as it always was. */

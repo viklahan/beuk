@@ -599,7 +599,10 @@ test('render unit: superscript, subscript and strikethrough are set and kept; an
   };
   const { snapshot } = renderSnapshot(doc, 'x');
   const html = sanitizeHtml(snapshot.sections.map((s) => s.html).join(''));
-  assert.match(html, /Ten<sup>3<\/sup> of H<sub>2<\/sub>O, <s>gone<\/s>, <strong><s><sup>4<\/sup><\/s><\/strong>\./);
+  assert.match(html, /Ten<sup class="wmark">3<\/sup> of H<sub class="wmark">2<\/sub>O, <s>gone<\/s>, <strong><s><sup class="wmark">4<\/sup><\/s><\/strong>\./);
+  // a mark that crosses bold stays the text it is: never misnested
+  const crossed = sanitizeHtml(renderSnapshot({ ...doc, sections: [{ ...doc.sections[0]!, content: '**a <s>b** c</s>' }] }, 'x').snapshot.sections.map((s) => s.html).join(''));
+  assert.match(crossed, /<strong>a &lt;s&gt;b<\/strong> c&lt;\/s&gt;/);
   assert.match(html, /Typed &lt;s&gt;x&lt;\/s&gt; and &lt;SUP&gt;1&lt;\/SUP&gt;\./);
   assert.equal(html.includes(BS), false, 'a backslash was set');
   assert.match(html, /A <span class="redacted">█{6}<\/span> bar\./);

@@ -12,15 +12,15 @@ let api: Api;
 const md = (t: string): string => String(api.inlineMd!(t, null));
 
 beforeAll(async () => {
-  await setupImport('inline-marks', ['inlineMd', 'contentBlocksToHtml', 'buildBookCss', 'countWords', 'insCleanText', 'acxPlainInline', 'tableCellBare', 'docxInlineRuns']);
+  await setupImport('inline-marks', ['inlineMd', 'contentBlocksToHtml', 'buildBookCss', 'countWords', 'insCleanText', 'acxPlainInline', 'tableCellBare', 'docxInlineRuns', 'buildMarkdown']);
   api = (await importFile('seed.md', null, '# Chapter 1: Seed\n\nSeed.\n')).api;
 }, 120_000);
 
 describe('inlineMd: the three marks', () => {
   it('reads <sup>, <sub> and <s> as formatting, and leaves no tag escaped', () => {
     const h = md('10<sup>3</sup> and H<sub>2</sub>O, <s>gone</s>');
-    expect(h).toContain('10<sup>3</sup>');
-    expect(h).toContain('H<sub>2</sub>O');
+    expect(h).toContain('10<sup class="wmark">3</sup>');
+    expect(h).toContain('H<sub class="wmark">2</sub>O');
     expect(h).toContain('<s>gone</s>');
     expect(h).not.toContain('&lt;sup');
     expect(h).not.toContain('&lt;s&gt;');
@@ -42,19 +42,33 @@ describe('inlineMd: the three marks', () => {
   });
 
   it('nesting: link outermost, then strong, then em, then s, then sup/sub', () => {
-    expect(md('**<s><sup>4</sup></s>**')).toBe('<strong><s><sup>4</sup></s></strong>');
-    expect(md('*x<sup>2</sup>*')).toBe('<em>x<sup>2</sup></em>');
+    expect(md('**<s><sup>4</sup></s>**')).toBe('<strong><s><sup class="wmark">4</sup></s></strong>');
+    expect(md('*x<sup>2</sup>*')).toBe('<em>x<sup class="wmark">2</sup></em>');
   });
 
   it('mark inside a link label: the mark is inside the link, the address untouched', () => {
     const h = md('[H<sub>2</sub>O](https://x.test/a_b)');
-    expect(h).toBe('<a class="ext-link" href="https://x.test/a_b">H<sub>2</sub>O</a>');
+    expect(h).toBe('<a class="ext-link" href="https://x.test/a_b">H<sub class="wmark">2</sub>O</a>');
   });
 
   it('note mark beside a mark: the note is still a note, the mark a plain <sup>', () => {
     const h = md('x<sup>2</sup>[^1]');
-    expect(h).toContain('x<sup>2</sup>');
+    expect(h).toContain('x<sup class="wmark">2</sup>');
     expect(h).toContain('<sup class="endnote-ref">[1]</sup>');
+  });
+
+  it('a mark that crosses bold or italic stays the text it is: the markup is never misnested', () => {
+    for (const t of ['<s>a *b</s> c*', '**a <s>b** c</s>', '<sup>a<s>b</sup>c</s>']) {
+      const h = md(t);
+      // every element the page sets closes inside the one that holds it
+      const stack: string[] = [];
+      for (const m of h.matchAll(/<(\/?)(em|strong|s|sup|sub|a)\b[^>]*>/g)) {
+        if (!m[1]) stack.push(m[2]!);
+        else expect(stack.pop(), t + ' → ' + h).toBe(m[2]);
+      }
+      expect(stack, t + ' → ' + h).toEqual([]);
+    }
+    expect(md('<s>a *b</s> c*')).toBe('&lt;s&gt;a <em>b&lt;/s&gt; c</em>');
   });
 
   it('redaction wins: a tag inside a redaction is never shown', () => {
@@ -78,18 +92,38 @@ describe('the page around inlineMd', () => {
     expect(h).not.toContain('&lt;s');
   });
 
+  it('a drop cap steps past a leading mark only when it closes, and a run of stars is read in no time', () => {
+    const noDrop = (t: string) => String(api.contentBlocksToHtml!(t, body, true, false));
+    // an unmatched tag is text: no drop cap after it
+    expect(noDrop('<s>Once upon a time.')).not.toContain('dropcap');
+    // four stars or more never opened a drop cap, and still do not
+    expect(noDrop('****Once upon a time.')).not.toContain('dropcap');
+    const t0 = Date.now();
+    noDrop('*'.repeat(40) + ' 1923, the war.');
+    noDrop('*'.repeat(40) + '.');
+    expect(Date.now() - t0).toBeLessThan(500);
+  });
+
+  it('a note link beside a mark: the reference links to its note, the mark is the writer\'s', () => {
+    const h = String(api.contentBlocksToHtml!('x<sup>2</sup>[^1] more.\n\n[^1]: A note.', { ...body, dropCap: false }, false, false));
+    expect(h).toContain('x<sup class="wmark">2</sup>');
+    expect(h).toMatch(/<a class="noteref"[^>]*><sup class="endnote-ref">/);
+    // the note's back-link keeps its own bare <sup>, untouched by the writer's marks' rule
+    expect(h).toMatch(/<a class="note-back"[^>]*><sup>/);
+  });
+
   it('log container literal: a tag in a log is what was typed', () => {
     const h = String(api.contentBlocksToHtml!('::: log\n<s>x</s>\n:::', { ...body, dropCap: false }, false, false));
     expect(h).toContain('&lt;s&gt;x&lt;/s&gt;');
     expect(h).not.toContain('<s>');
   });
 
-  it('the book CSS sets sup and sub small and out of the line spacing, and s struck through', () => {
+  it('the book CSS sets the writer\'s sup and sub small and out of the line spacing, and s struck through; a note\'s sup keeps its look', () => {
     const css = String(api.buildBookCss!('.book'));
-    expect(css).toMatch(/\.book sup, \.book sub \{ font-size: 0\.72em; line-height: 0; \}/);
+    expect(css).toMatch(/\.book sup\.wmark, \.book sub\.wmark \{ font-size: 0\.72em; line-height: 0; \}/);
     expect(css).toMatch(/\.book s \{ text-decoration: line-through; \}/);
-    // the note reference keeps its own rule, after the general one
-    expect(css.indexOf('.book .endnote-ref')).toBeGreaterThan(css.indexOf('.book sup, .book sub'));
+    // no rule reaches a bare <sup> or <sub> (a note's back-link, the print footnote's number)
+    expect(css).not.toMatch(/\.book su[pb][ ,{]/);
   });
 });
 
@@ -151,4 +185,20 @@ describe('plain text never sees a tag', () => {
   it('a bare table cell is its words', () => {
     expect(String(api.tableCellBare!('<sub>2</sub>x'))).toBe('2x');
   });
+});
+
+describe('a book that holds the marks', () => {
+  it('the Markdown export writes the stored text as it is, marks and escapes', async () => {
+    const g = await importFile('seed.md', null, '# Chapter 1: Seed\n\nSeed.\n');
+    const doc = g.api.snapshotBookDoc!() as { sections: { type: string; content: string }[] };
+    const text = 'Ten<sup>3</sup> of H<sub>2</sub>O, <s>gone</s>, and \\<s> as typed.';
+    doc.sections.find((x) => x.type === 'chapter')!.content = text;
+    g.api.applyBookDoc!(doc);
+    expect(String(g.api.buildMarkdown!())).toContain(text);
+  }, 120_000);
+
+  it('a text file that spells the tags as words: the import tally is clear', async () => {
+    const g = await importFile('marks.txt', null, 'Chapter 1\n\nWater is H<sub>2</sub>O and <s>never</s> wine.\n');
+    expect({ unaccounted: g.tally.unaccounted }).toEqual({ unaccounted: 0 });
+  }, 120_000);
 });

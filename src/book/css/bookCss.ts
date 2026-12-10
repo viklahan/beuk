@@ -364,9 +364,9 @@ export function composeBookCss(input: BookCssInput): string {
     S + "a.ext-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }",
     S + "span.ext-link { color: inherit; text-decoration: none; }",
     /* BEUK:supsubs (V, 2026-12-09) — a raised or lowered figure the writer set: small, and out of the line's spacing
-       so a line holding one is no taller than its neighbours; a struck word, struck. The note reference keeps its own
-       rule, after this one. */
-    S + "sup, " + S + "sub { font-size: 0.72em; line-height: 0; }",
+       so a line holding one is no taller than its neighbours (class "wmark": a note's own <sup> keeps its look); a
+       struck word, struck. */
+    S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
     S + "s { text-decoration: line-through; }",
     S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
     S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",

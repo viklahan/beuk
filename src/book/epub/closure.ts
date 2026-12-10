@@ -70,7 +70,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'frontispieceCaption', 'frontispiecePlateHtml', 'halfTitleLine1', 'halfTitleLine2', 'hangingDocx',
   'hangingHtml', 'hangingParts', 'headerDesignRules', 'headingFlourishHtml', 'heartPath',
   'holdContainerIndents', 'holdRawContainers', 'imIsPlaceholderTitle', 'imMetaValue', 'imRealTitle',
-  'imageById', 'imageFigure', 'imageFileName', 'imageTokensIn', 'inBook', 'inCss', 'inlineMarksRead', 'inlineMd', 'inlineTagsStrip', 'insertIsLong',
+  'imageById', 'imageFigure', 'imageFileName', 'imageTokensIn', 'inBook', 'inCss', 'inlineBalanced', 'inlineMarksRead', 'inlineMd', 'inlineTagsStrip', 'insertIsLong',
   'isContainerMarkLine', 'isRtlLang', 'kerningOf', 'labelFaceOf', 'langPack', 'layoutStyled', 'letterRoles', 'listItemsOf', 'listMarkShown', 'listRoman', 'listSeriesOf', 'listToRoman', 'listTypedOf',
   'logIsDark', 'logLineDir', 'logLineHtml', 'logLines', 'looseListBlocks', 'lucideKey', 'marginColumnRules', 'marginInkCache',
   'marginInkOf', 'marginNamesCache', 'marginNamesOf', 'marginNoteHtml', 'marginNoteParas', 'mdLinkRe',

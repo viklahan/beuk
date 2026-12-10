@@ -22747,7 +22747,7 @@
       /* The book's markup taken off a text, as countWordsRaw reads it (BEUK:importtally reads the book's text through it
          too, so that the tally's book is the studio's). */
       function countWordsClean(text, dashKept) { /* dashKept: the import tally's reading (BEUK:importtally) — a quote attribution's dash is a character the writer wrote, and stays; the studio's word count calls with one argument, as it always did */
-        return inlineTagsStrip(text || "").replace(/\|\|(?=[^|\s])[^|\n]*?[^|\s]\|\|/g, " ") /* BEUK:documents — a redaction's words are never read: not words. BEUK:supsubs — nor a mark's tags: "10<sup>3</sup>" is "103", one word as typed */
+        return (dashKept ? String(text || "") : inlineTagsStrip(text || "")).replace(/\|\|(?=[^|\s])[^|\n]*?[^|\s]\|\|/g, " ") /* BEUK:documents — a redaction's words are never read: not words. BEUK:supsubs — nor a mark's tags: "10<sup>3</sup>" is "103", one word as typed */
           /* BEUK:tablerows + BEUK:table — a bar is never a word and never part of one, in either shape a table takes: the
              plain rows an import keeps ("cell | cell") and a "::: table" fence's rows ("| cell | cell |", "|cell|cell",
              an escaped "\|" in a cell's words). Once the redactions above are gone, every bar left — with the backslash
@@ -31957,6 +31957,15 @@
       /* BEUK:supsubs — the stored text with the three marks taken off and each escape shown as its characters: what a
          reader would read, for the surfaces that set plain text (counts, insights, the narration script, a bare table
          cell, a redaction's width). A pair is read as inlineMd reads it; an unmatched tag is text and stays. */
+      /* BEUK:supsubs — the elements inlineMd has set in these words close in the order they open, all of them */
+      function inlineBalanced(h) {
+        const open = [];
+        for (const m of h.matchAll(/<(\/?)(em|strong|s|sup|sub)\b[^>]*>/g)) {
+          if (!m[1]) open.push(m[2]);
+          else if (open.pop() !== m[2]) return false;
+        }
+        return open.length === 0;
+      }
       function inlineTagsStrip(text) {
         const t = String(text == null ? "" : text);
         if (t.indexOf("<") === -1) return t;
@@ -31967,7 +31976,9 @@
          </sup></s>") is read on the next pass, so the passes run until nothing more is read. */
       function inlineMarksRead(t, escaped) {
         const re = escaped ? /&lt;(s|sup|sub)&gt;((?:(?!&lt;\/?\1&gt;)[\s\S])+?)&lt;\/\1&gt;/g : /<(s|sup|sub)>((?:(?!<\/?\1>)[\s\S])+?)<\/\1>/g;
-        const to = escaped ? "<$1>$2</$1>" : "$2";
+        /* escaped: the element, a writer's raised or lowered figure classed "wmark" (the book CSS sizes those, never a
+           note's bare <sup>); a pair that would cross bold, italic or another mark ("<s>a *b</s> c*") is left as it is */
+        const to = escaped ? (m, tag, words) => (inlineBalanced(words) ? "<" + tag + (tag === "s" ? "" : ' class="wmark"') + ">" + words + "</" + tag + ">" : m) : "$2";
         for (let i = 0; i < 8; i++) { const n = t.replace(re, to); if (n === t) break; t = n; }
         return t;
       }
@@ -32576,8 +32587,9 @@
                  becomes the drop-cap span. */
               /* A paragraph that opens on a link keeps the link whole:
                  the drop cap would split its "[" from its words. */
-              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^((?:\*{1,3}|<(?:sup|sub|s)>)*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too */
-              if (m && plain.indexOf("") < 0 && plain.indexOf("") < 0) {
+              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3}(?:<(?:sup|sub|s)>\*{0,3})*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too, when it closes */
+              const unclosed = !!m && (m[1].match(/<(sup|sub|s)>/g) || []).some((o) => plain.indexOf("</" + o.slice(1)) === -1); /* BEUK:supsubs — an unclosed tag is text */
+              if (m && !unclosed && plain.indexOf("") < 0 && plain.indexOf("") < 0) {
                 const marks = m[1] || "";
                 const lead = m[2] || "";
                 const letter = m[3];
@@ -33284,9 +33296,9 @@
           S + "a.ext-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }",
           S + "span.ext-link { color: inherit; text-decoration: none; }",
           /* BEUK:supsubs (V, 2026-12-09) — a raised or lowered figure the writer set: small, and out of the line's spacing
-             so a line holding one is no taller than its neighbours; a struck word, struck. The note reference keeps its own
-             rule, after this one. */
-          S + "sup, " + S + "sub { font-size: 0.72em; line-height: 0; }",
+             so a line holding one is no taller than its neighbours (class "wmark": a note's own <sup> keeps its look); a
+             struck word, struck. */
+          S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
           S + "s { text-decoration: line-through; }",
           S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
           S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
