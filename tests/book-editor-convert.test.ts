@@ -628,6 +628,15 @@ test('convert supsubs: a note mark beside a raised figure is a note mark, the fi
   assert.deepEqual(runs(modelled('a ||<s>x</s>|| b')), [['a ', []], ['||<s>x</s>||', ['rawInline']], [' b', []]]);
 });
 
+test('convert: a redaction over a line break in a paragraph or a list item is read as 1.0 reads it (its lines joined first)', () => {
+  // found by the supsubs equivalence gate: paraLine joins a paragraph's lines with a space before inlineMd, so the
+  // preview redacts "||a\nb||"; the editor read the redaction on the unjoined text and showed the words as plain text
+  assert.deepEqual(runs(modelled('x ||a\nb|| y')), [['x ', []], ['||a\nb||', ['rawInline']], [' y', []]]);
+  assert.deepEqual(runs(modelled('- ||a\n  b||\n- c')), [['||a\n  b||', ['rawInline']], ['c', []]]);
+  // a heading's lines are not joined (1.0 reads its text as is): no redaction across them, as before
+  assert.deepEqual(runs(modelled('# ||a\nb||')), [['||a\nb||', []]]);
+});
+
 test('convert: canApplyMark / canSetLink refuse a mark the text cannot write back', () => {
   const em = S.marks.em!.create(), strong = S.marks.strong!.create();
   const star = S.node('paragraph', null, [S.text('2*3 and more')]);

@@ -249,7 +249,7 @@ function emph(str: string, a: number, b: number, joinLines: boolean, flags: Flag
    the order they open (inlineBalanced), and either way the reading goes on after it. Links, redactions, held note
    marks and escapes are set aside first, so no pair reaches into them. readPairs repeats that, on the source, with
    em and strong as inlineMd has set them (Rec.els). Then the editor keeps as typed (rawInline), never as a wrong mark,
-   each pair it could not write back in its own order (supsubs): */
+   each pair it could not write back in its own order (decidePairs, and inlineNodes' check that the words write back). */
 
 /** A pair inlineMd reads: its tag, the open tag [o0, o1), the close tag [c0, c1); `ok` while the editor keeps it as a mark. */
 type Pair = { name: string; o0: number; o1: number; c0: number; c1: number; ok: boolean };
@@ -307,72 +307,83 @@ function readPairs(R: string, a: number, b: number, els: readonly El[]): Pair[] 
   return out;
 }
 
-/** The pairs as marks, or as typed. A pair is kept as typed (rawInline, its tags and its words; a mark inside it stays a
- *  mark) where the editor would write it back otherwise:
- *  - R2: a pair holds a pair of its own tag, or sup and sub hold one another (the inner one is the mark);
- *  - R3: its words are exactly the words of a mark inside it that the editor writes outside it (DELIMITED_MARKS'
- *    order: "<s>**x**</s>" would come back "**<s>x</s>**");
- *  - its tags alone part two spans of one mark (two "<s>" that touch, "*a*<s>*b*</s>"): they would merge into one.
- *  Then every one of the six tags that is no mark's and no escape's is kept as typed (R4), and each escape's backslash
- *  is dropped (the text holds the tag's characters) unless its tag is kept as typed, where it stays as written. */
-function supsubs(s: string, masked: string, flags: Flags, linkOf: Int32Array | null, hrefs: readonly string[], spans: readonly Span[], pairs: Pair[], escapes: readonly [number, number][]): void {
-  const n = s.length;
-  if (pairs.length) {
-    const tagAt = new Uint8Array(n), escAt = new Uint8Array(n);
-    for (const [e] of escapes) escAt[e] = 1;
-    const tags = (p: Pair, v: number): void => { for (let i = p.o0; i < p.o1; i++) tagAt[i] = v; for (let i = p.c0; i < p.c1; i++) tagAt[i] = v; };
-    for (const p of pairs) tags(p, 1);
-    const refuse = (p: Pair): void => { p.ok = false; tags(p, 0); };
-    /** A character the editor shows (in a text node): no delimiter, no mark's tag, no escape's backslash. */
-    const vis = (i: number): boolean => !(flags[i]! & F_SKIP) && !tagAt[i] && !escAt[i];
-    const firstVis = (a: number, b: number): number => { for (let i = a; i < b; i++) if (vis(i)) return i; return -1; };
-    const lastVis = (a: number, b: number): number => { for (let i = b - 1; i >= a; i--) if (vis(i)) return i; return -1; };
-    const within = (x0: number, x1: number, p: Pair): boolean => x0 >= p.o1 && x1 <= p.c0;
-    const rank = (k: string): number => DELIM_RANK[k]!;
-    // R2 and R3, the inner pairs first
-    for (const p of [...pairs].sort((x, y) => x.c1 - x.o0 - (y.c1 - y.o0))) {
-      const fv = firstVis(p.o1, p.c0), lv = lastVis(p.o1, p.c0);
-      const nests = pairs.some((q) => q !== p && q.ok && within(q.o0, q.c1, p) && (q.name === p.name || (q.name !== 's' && p.name !== 's')));
-      const ties = spans.some((q) => within(q.s0, q.e0, p) && rank(q.kind) < rank(p.name) && firstVis(q.c0, q.c1) === fv && lastVis(q.c0, q.c1) === lv) ||
-        pairs.some((q) => q !== p && q.ok && within(q.o0, q.c1, p) && rank(q.name) < rank(p.name) && firstVis(q.o1, q.c0) === fv && lastVis(q.o1, q.c0) === lv);
-      if (fv < 0 || nests || ties) refuse(p);
-    }
-    // spans that would merge, in source order: across each tag, the shown characters either side share no mark from two spans
-    const order = [...pairs].sort((x, y) => x.o0 - y.o0);
-    const decided = new Set<Pair>();
-    const spanOf = (kind: string, i: number): Span | undefined => spans.find((q) => q.kind === kind && q.c0 <= i && i < q.c1);
-    const pairOf = (name: string, i: number, p: Pair): Pair | undefined => order.find((q) => q.name === name && q.ok && (q === p || decided.has(q)) && q.o1 <= i && i < q.c0);
-    const clash = (x: number, y: number, p: Pair): boolean => {
-      if (x < 0 || y < 0) return false;
-      for (const k of ['em', 'strong']) { const u = spanOf(k, x), v = spanOf(k, y); if (u && v && u !== v) return true; }
-      const lx = linkOf ? linkOf[x]! : -1, ly = linkOf ? linkOf[y]! : -1;
-      if (lx >= 0 && ly >= 0 && lx !== ly && hrefs[lx] === hrefs[ly]) return true;
-      for (const k of ['s', 'sup', 'sub']) { const u = pairOf(k, x, p), v = pairOf(k, y, p); if (u && v && u !== v) return true; }
-      return false;
-    };
-    const before = (i: number): number => { for (let k = i - 1; k >= 0; k--) if (vis(k)) return k; return -1; };
-    const after = (i: number): number => { for (let k = i; k < n; k++) if (vis(k)) return k; return -1; };
-    for (const p of order) {
-      if (!p.ok) continue;
-      if (clash(before(p.o0), firstVis(p.o1, p.c0), p) || clash(lastVis(p.o1, p.c0), after(p.c1), p)) refuse(p);
-      else decided.add(p);
-    }
-    for (const p of pairs) if (!p.ok) for (let i = p.o0; i < p.c1; i++) flags[i]! |= F_RAW;
-    for (const p of pairs) {
-      if (!p.ok) continue;
-      for (let i = p.o0; i < p.o1; i++) flags[i] = F_SKIP;
-      for (let i = p.c0; i < p.c1; i++) flags[i] = F_SKIP;
-      const f = PAIR_FLAG[p.name]!;
-      for (let i = p.o1; i < p.c0; i++) flags[i]! |= f;
-    }
+/** Which pairs the editor keeps as marks. A pair is kept as typed (rawInline, its tags and its words; a mark inside it
+ *  stays a mark) where:
+ *  - R2 (a ruling: the grammar kept small): it holds a pair of its own tag, or sup and sub hold one another (the inner
+ *    one is the mark). Decided here (p.ok = false).
+ *  - the editor would write it back otherwise. That is the writing's to say (inlineNodes writes the words back and
+ *    keeps one SUSPECT as typed at a time until they come back exactly); what is returned is the suspects, in that
+ *    order: first (R3) a pair whose words are exactly the words of a mark inside it that ranks before it
+ *    (DELIMITED_MARKS: "<s>**x**</s>" comes back "**<s>x</s>**"), the inner first; then a pair whose tag alone parts
+ *    two spans of one mark (two "<s>" that touch, "*a*<s>*b*</s>": one mark over both is written as one), the last
+ *    first; then every other pair, the last first. Neither is certain from the pair alone: a mark that runs on past
+ *    the pair is written outside the other ("<sub><s>*x*</s></sub><s>y</s>" is how one s over "x" and "y" writes),
+ *    and the writer closes and reopens a mark around a link's close ("[a<s>b</s>](u)<s>c</s>" writes back as itself). */
+function decidePairs(flags: Flags, linkOf: Int32Array | null, hrefs: readonly string[], spans: readonly Span[], pairs: Pair[], escapes: readonly [number, number][]): Pair[] {
+  const n = flags.length;
+  const tagAt = new Uint8Array(n), escAt = new Uint8Array(n);
+  for (const [e] of escapes) escAt[e] = 1;
+  const tags = (p: Pair, v: number): void => { for (let i = p.o0; i < p.o1; i++) tagAt[i] = v; for (let i = p.c0; i < p.c1; i++) tagAt[i] = v; };
+  for (const p of pairs) tags(p, 1);
+  const refuse = (p: Pair): void => { p.ok = false; tags(p, 0); };
+  /** A character the editor shows (in a text node): no delimiter, no mark's tag, no escape's backslash. */
+  const vis = (i: number): boolean => !(flags[i]! & F_SKIP) && !tagAt[i] && !escAt[i];
+  const firstVis = (a: number, b: number): number => { for (let i = a; i < b; i++) if (vis(i)) return i; return -1; };
+  const lastVis = (a: number, b: number): number => { for (let i = b - 1; i >= a; i--) if (vis(i)) return i; return -1; };
+  const within = (x0: number, x1: number, p: Pair): boolean => x0 >= p.o1 && x1 <= p.c0;
+  const rank = (k: string): number => DELIM_RANK[k]!;
+  // R2, the inner pairs first
+  const inner = [...pairs].sort((x, y) => x.c1 - x.o0 - (y.c1 - y.o0));
+  for (const p of inner) {
+    const nests = pairs.some((q) => q !== p && q.ok && within(q.o0, q.c1, p) && (q.name === p.name || (q.name !== 's' && p.name !== 's')));
+    if (nests || firstVis(p.o1, p.c0) < 0) refuse(p);
   }
-  // R4: a tag that is no mark's (skipped) and no escape's: as typed
+  // the suspects: R3, a tie with a mark inside that ranks before it
+  const ties = inner.filter((p) => {
+    if (!p.ok) return false;
+    const fv = firstVis(p.o1, p.c0), lv = lastVis(p.o1, p.c0);
+    return spans.some((q) => within(q.s0, q.e0, p) && rank(q.kind) < rank(p.name) && firstVis(q.c0, q.c1) === fv && lastVis(q.c0, q.c1) === lv) ||
+      pairs.some((q) => q !== p && q.ok && within(q.o0, q.c1, p) && rank(q.name) < rank(p.name) && firstVis(q.o1, q.c0) === fv && lastVis(q.o1, q.c0) === lv);
+  });
+  // then across a pair's tag, the shown characters either side carry one mark from two spans
+  const order = pairs.filter((p) => p.ok).sort((x, y) => x.o0 - y.o0);
+  const spanOf = (kind: string, i: number): Span | undefined => spans.find((q) => q.kind === kind && q.c0 <= i && i < q.c1);
+  const pairOf = (name: string, i: number): Pair | undefined => order.find((q) => q.name === name && q.o1 <= i && i < q.c0);
+  const clash = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0) return false;
+    for (const k of ['em', 'strong']) { const u = spanOf(k, x), v = spanOf(k, y); if (u && v && u !== v) return true; }
+    const lx = linkOf ? linkOf[x]! : -1, ly = linkOf ? linkOf[y]! : -1;
+    if (lx >= 0 && ly >= 0 && lx !== ly && hrefs[lx] === hrefs[ly]) return true;
+    for (const k of ['s', 'sup', 'sub']) { const u = pairOf(k, x), v = pairOf(k, y); if (u && v && u !== v) return true; }
+    return false;
+  };
+  const before = (i: number): number => { for (let k = i - 1; k >= 0; k--) if (vis(k)) return k; return -1; };
+  const after = (i: number): number => { for (let k = i; k < n; k++) if (vis(k)) return k; return -1; };
+  const touch = order.filter((p) => !ties.includes(p) && (clash(before(p.o0), firstVis(p.o1, p.c0)) || clash(lastVis(p.o1, p.c0), after(p.c1))));
+  return [...ties, ...touch.reverse(), ...order.filter((p) => !ties.includes(p) && !touch.includes(p)).reverse()];
+}
+
+/** `flags` with the pairs applied: a mark's tags skipped (its mark writes them), its words flagged; a pair kept as typed
+ *  raw, tags and words. Then every one of the six tags that is no mark's and no escape's is kept as typed (R4), and
+ *  each escape's backslash is dropped (the text holds the tag's characters) unless its tag is kept as typed, where it
+ *  stays as written. */
+function applyPairs(s: string, masked: string, base: Flags, pairs: readonly Pair[], escapes: readonly [number, number][]): Flags {
+  const flags = base.slice();
+  for (const p of pairs) if (!p.ok) for (let i = p.o0; i < p.c1; i++) flags[i]! |= F_RAW;
+  for (const p of pairs) {
+    if (!p.ok) continue;
+    for (let i = p.o0; i < p.o1; i++) flags[i] = F_SKIP;
+    for (let i = p.c0; i < p.c1; i++) flags[i] = F_SKIP;
+    const f = PAIR_FLAG[p.name]!;
+    for (let i = p.o1; i < p.c0; i++) flags[i]! |= f;
+  }
   for (const m of s.matchAll(TAG_FORM_RE)) {
     const i = m.index;
     if (flags[i]! & F_SKIP || (i > 0 && masked[i - 1] === '\\')) continue;
     for (let k = i; k < i + m[0].length; k++) flags[k]! |= F_RAW;
   }
   for (const [e] of escapes) flags[e] = flags[e + 1]! & F_RAW ? flags[e]! | F_RAW : F_SKIP;
+  return flags;
 }
 
 const markCache = new Map<number, readonly Mark[]>();
@@ -405,9 +416,10 @@ function inlineNodes(s: string, joinLines: boolean): Node[] {
   const rec: Rec | null = s.indexOf('<') !== -1 ? { els: [], spans: [] } : null;
   const pairs: Pair[] = [];
 
-  // 1. redactions: set aside before anything can read their words
+  // 1. redactions: set aside before anything can read their words (on the lines joined, where 1.0 joins them before
+  //    inlineMd: paraLine, listItemsOf; found by the supsubs equivalence gate, 2026-12-09)
   const reds: [number, number][] = [];
-  if (s.indexOf('||') !== -1) for (const m of s.matchAll(REDACT_RE)) {
+  if (s.indexOf('||') !== -1) for (const m of (joinLines ? s.replace(/\n/g, ' ') : s).matchAll(REDACT_RE)) {
     reds.push([m.index, m.index + m[0].length]);
     for (let i = m.index; i < m.index + m[0].length; i++) flags[i]! |= F_RAW;
   }
@@ -458,8 +470,23 @@ function inlineNodes(s: string, joinLines: boolean): Node[] {
     for (const m of outer.matchAll(REF_RE)) for (let i = m.index; i < m.index + m[0].length; i++) flags[i]! |= F_REF;
     if (outer.indexOf('](note:') !== -1) for (const m of outer.matchAll(NOTE_LINK_RE)) for (let i = m.index; i < m.index + m[0].length; i++) flags[i]! |= F_RAW;
   }
-  if (rec) supsubs(s, masked, flags, linkOf, hrefs, rec.spans, pairs, escapes);
+  if (!rec) return textNodes(s, flags, linkOf, hrefs);
 
+  // BEUK:supsubs — the pairs as marks where the words then write back exactly; a suspect kept as typed at a time until
+  // they do (decidePairs). Where they never do, the reason is no pair's (the block check keeps the block as source).
+  const suspects = pairs.length ? decidePairs(flags, linkOf, hrefs, rec.spans, pairs, escapes) : [];
+  let out = textNodes(s, applyPairs(s, masked, flags, pairs, escapes), linkOf, hrefs);
+  for (const p of suspects) {
+    if (inlineText(S.node('paragraph', null, out)) === s) break;
+    p.ok = false;
+    out = textNodes(s, applyPairs(s, masked, flags, pairs, escapes), linkOf, hrefs);
+  }
+  return out;
+}
+
+/** The text nodes `flags` describe: each run of characters with one set of flags (and one link), skipped ones left out. */
+function textNodes(s: string, flags: Flags, linkOf: Int32Array | null, hrefs: readonly string[]): Node[] {
+  const n = s.length;
   const out: Node[] = [];
   let i = 0;
   while (i < n) {
