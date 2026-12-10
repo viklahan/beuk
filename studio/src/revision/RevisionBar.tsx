@@ -245,7 +245,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
           </div>
           <div className="rev-cat-row" role="group" aria-label={t('next.rev.composerTitle')}>
             {COMMENT_CATEGORIES.map((c) => (
-              <button key={c} type="button" className={'rev-cat-btn' + (cat === c ? ' is-active' : '')} aria-pressed={cat === c} onClick={() => setCat(c)}>
+              <button key={c} type="button" className={'rev-cat-btn' + (cat === c ? ' is-active' : '')} aria-pressed={cat === c} data-tip="next.rev.catTip" onClick={() => setCat(c)}>
                 {t(CATEGORY_KEY[c])}
               </button>
             ))}
@@ -269,10 +269,10 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             }}
           />
           <div className="rev-composer-actions">
-            <button type="button" className="rev-btn" id="btnCancelComment" onClick={closeCommentComposer}>
+            <button type="button" className="rev-btn" id="btnCancelComment" data-tip="next.rev.cancelCommentTip" onClick={closeCommentComposer}>
               {t('next.rev.cancel')}
             </button>
-            <button type="button" className="rev-btn primary" id="btnSaveComment" disabled={!draft.trim()} onClick={saveComment}>
+            <button type="button" className="rev-btn primary" id="btnSaveComment" data-tip="next.rev.saveCommentTip" disabled={!draft.trim()} onClick={saveComment}>
               <Icon name="Check" />
               <span>{t('next.rev.saveComment')}</span>
             </button>
@@ -364,6 +364,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             <button
               type="button"
               className="rev-btn"
+              data-tip="next.rev.replyTip"
               disabled={!replyDraft.trim()}
               onClick={() => {
                 addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
@@ -377,6 +378,8 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             <button
               type="button"
               className="rev-btn"
+              id="btnRevCmtResolve"
+              data-tip={focusedComment.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
               onClick={() => {
                 setCommentResolved(ydoc, sectionMap, focusedComment.id, !focusedComment.resolved);
                 if (!focusedComment.resolved) focusEditorialItem(null);
@@ -389,6 +392,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               type="button"
               className="rev-btn"
               id="btnRevCmtDelete"
+              data-tip="next.rev.deleteTip"
               onClick={() => {
                 const restore = deleteSectionComment(ydoc, sectionMap, focusedComment.id);
                 focusEditorialItem(null);

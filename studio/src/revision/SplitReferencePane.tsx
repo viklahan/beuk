@@ -216,12 +216,18 @@ export function SplitReferencePane({
   const { comments, revisions } = useSectionEditorial(activeSectionMap);
   const openCount = revisions.length + comments.filter((c) => !c.resolved).length;
 
-  const tabs: { id: SplitTab; label: string; count?: number }[] = [
+  const suggestOn = suggestModeAvailable();
+  const tabs: { id: SplitTab; label: string; tip: UiKey; count?: number }[] = [
     // with Suggest mode held back (state.ts) the first tab holds the comments alone, and says so
-    { id: 'revisions', label: t(suggestModeAvailable() ? 'next.rev.tabRevisions' : 'next.rev.filterComments'), count: openCount || undefined },
-    { id: 'chapter', label: t('next.rev.tabChapter') },
-    { id: 'bible', label: t('next.rev.tabBible') },
-    { id: 'notes', label: t('next.rev.tabNotes') },
+    {
+      id: 'revisions',
+      label: t(suggestOn ? 'next.rev.tabRevisions' : 'next.rev.filterComments'),
+      tip: suggestOn ? 'next.rev.tabRevisionsTip' : 'next.rev.tabCommentsTip',
+      count: openCount || undefined,
+    },
+    { id: 'chapter', label: t('next.rev.tabChapter'), tip: 'next.rev.tabChapterTip' },
+    { id: 'bible', label: t('next.rev.tabBible'), tip: 'next.rev.tabBibleTip' },
+    { id: 'notes', label: t('next.rev.tabNotes'), tip: 'next.rev.tabNotesTip' },
   ];
 
   return (
@@ -236,6 +242,7 @@ export function SplitReferencePane({
               className={'split-tab' + (ui.splitTab === tab.id ? ' is-active' : '')}
               aria-selected={ui.splitTab === tab.id}
               data-split-tab={tab.id}
+              data-tip={tab.tip}
               onClick={() => setSplitTab(tab.id)}
             >
               <span>{tab.label}</span>
@@ -329,18 +336,19 @@ function RevisionsTab({
         <div className="split-filters" role="group" aria-label={t(suggestOn ? 'next.rev.tabRevisions' : 'next.rev.filterComments')}>
           {(
             [
-              ['all', t('next.rev.filterAll'), revisions.length + openCommentsCount],
-              ['suggestions', t('next.rev.filterSuggestions'), revisions.length],
-              ['comments', t('next.rev.filterComments'), openCommentsCount],
-              ['resolved', t('next.rev.filterResolved'), resolvedCount],
+              ['all', t('next.rev.filterAll'), revisions.length + openCommentsCount, 'next.rev.filterAllTip'],
+              ['suggestions', t('next.rev.filterSuggestions'), revisions.length, 'next.rev.filterSuggestionsTip'],
+              ['comments', t('next.rev.filterComments'), openCommentsCount, 'next.rev.filterOpenTip'],
+              ['resolved', t('next.rev.filterResolved'), resolvedCount, 'next.rev.filterResolvedTip'],
             ] as const
-          ).filter(([id]) => suggestOn || (id !== 'all' && id !== 'suggestions')).map(([id, label, count]) => (
+          ).filter(([id]) => suggestOn || (id !== 'all' && id !== 'suggestions')).map(([id, label, count, tip]) => (
             <button
               key={id}
               type="button"
               className={'split-flt' + (filter === id ? ' is-active' : '')}
               aria-pressed={filter === id}
               data-rev-filter={id}
+              data-tip={tip}
               onClick={() => setFilter(id)}
             >
               {label}
@@ -391,6 +399,7 @@ function RevisionsTab({
                     <button
                       type="button"
                       className="rev-link"
+                      data-tip="next.rev.jumpTip"
                       onClick={(e) => {
                         e.stopPropagation();
                         focusEditorialItem(s.id);
@@ -466,6 +475,7 @@ function RevisionsTab({
                   <button
                     type="button"
                     className="rev-link"
+                    data-tip="next.rev.jumpTip"
                     onClick={(e) => {
                       e.stopPropagation();
                       focusEditorialItem(c.id);
@@ -506,6 +516,7 @@ function RevisionsTab({
                     <button
                       type="button"
                       className="rev-btn"
+                      data-tip="next.rev.replyTip"
                       disabled={!rVal.trim()}
                       onClick={() => {
                         addCommentReply(ydoc, sectionMap, c.id, rVal);
@@ -522,6 +533,7 @@ function RevisionsTab({
                       type="button"
                       className="rev-btn"
                       data-cmt-resolve={c.id}
+                      data-tip={c.resolved ? 'next.rev.reopenTip' : 'next.rev.resolveTip'}
                       onClick={() => setCommentResolved(ydoc, sectionMap, c.id, !c.resolved)}
                     >
                       <Icon name={c.resolved ? 'RotateCcw' : 'CheckCircle2'} />
@@ -531,6 +543,7 @@ function RevisionsTab({
                       type="button"
                       className="rev-btn"
                       data-cmt-delete={c.id}
+                      data-tip="next.rev.deleteTip"
                       onClick={() => {
                         const restore = deleteSectionComment(ydoc, sectionMap, c.id);
                         if (ui.activeId === c.id) focusEditorialItem(null);
@@ -630,7 +643,7 @@ function ChapterRefTab({ ydoc, activeIndex }: { ydoc: Y.Doc; activeIndex: number
           ))}
         </select>
         {picked && picked.idx !== activeIndex && (
-          <button type="button" className="rev-btn" id="btnSplitOpenChap" onClick={() => bk.select(picked.idx)}>
+          <button type="button" className="rev-btn" id="btnSplitOpenChap" data-tip="next.rev.openForEditTip" onClick={() => bk.select(picked.idx)}>
             <Icon name="PenLine" />
             <span>{t('next.rev.openForEdit')}</span>
           </button>
@@ -717,11 +730,11 @@ function BibleRefTab({ ydoc }: { ydoc: Y.Doc }) {
       </div>
       {kinds.length > 1 && (
         <div className="split-filters">
-          <button type="button" className={'split-flt' + (kind === 'all' ? ' is-active' : '')} aria-pressed={kind === 'all'} onClick={() => setKind('all')}>
+          <button type="button" className={'split-flt' + (kind === 'all' ? ' is-active' : '')} aria-pressed={kind === 'all'} data-tip="next.rev.filterAllEntriesTip" onClick={() => setKind('all')}>
             {t('next.rev.filterAll')}
           </button>
           {kinds.map((k) => (
-            <button key={k} type="button" className={'split-flt' + (kind === k ? ' is-active' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>
+            <button key={k} type="button" className={'split-flt' + (kind === k ? ' is-active' : '')} aria-pressed={kind === k} data-tip="next.rev.filterKindTip" onClick={() => setKind(k)}>
               {bibleKindLabel(k, t)}
             </button>
           ))}
