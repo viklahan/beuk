@@ -164,6 +164,36 @@ describe('raised, lowered and struck words; a tag typed as words', () => {
   });
 });
 
+/* BEUK:tracking — a spaced span's "{trk:STEP|" and "}" are markup like "*"; "{trk:" typed as words is written
+   "\{trk:", the backslash the escape's. */
+describe('spaced words; a span\'s opening typed as words', () => {
+  const edit = (text: string, q: string, to: string) => {
+    const r = readText(text)!;
+    return applyEdits(r, findIn(r, O(q)).map((m) => ({ start: m.start, end: m.end, to })));
+  };
+  it('words inside a span are found and replaced in it; the syntax is never found', () => {
+    const t = 'One {trk:wide|two three} four';
+    expect(spans(t, O('three'))).toEqual([[18, 23]]);
+    expect(findIn(readText(t)!, O('three'))[0]!.run.marks).toBe('tracking{"step":"wide"}'); // the step is part of the run's marks
+    expect(edit(t, 'three', 'six')).toBe('One {trk:wide|two six} four');
+    expect(found(t, O('trk'))).toEqual([]);
+    expect(found(t, O('wide'))).toEqual([]);
+    expect(found(t, O('two three four'))).toEqual([]); // across the span's edge, as across "*"
+    expect(edit(t, 'two three', '')).toBeNull(); // the spacing would go with its words
+  });
+  it('a typed "{trk:" is found as its characters, and a change writes one escaped', () => {
+    const t = 'a \\{trk:wide|x} b';
+    expect(found(t, O('{trk:'))).toEqual(['{trk:']);
+    expect(found(t, O('\\'))).toEqual([]);
+    expect(edit('a tide b', 'tide', '{trk:wide|x}')).toBe('a \\{trk:wide|x} b');
+    expect(edit(t, '{trk:', '')).toBe('a wide|x} b');
+  });
+  it('a change that puts a brace into spaced words is refused (the span could not hold it)', () => {
+    expect(edit('One {trk:wide|two} four', 'two', 'a}b')).toBeNull();
+    expect(edit('One {trk:wide|two} four', 'two', 'a{b')).toBeNull();
+  });
+});
+
 /* ---- the book ---- */
 
 function book(sections: Record<string, unknown>[]): BookV1 {

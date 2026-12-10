@@ -61,12 +61,13 @@ function htmlChars(h: string): { chars: Ch[]; misnested: boolean } {
         if (!top || top.name !== name) misnested = true;
       } else if (!/\/\s*$/.test(m[3]!) && name !== 'wbr' && name !== 'br') {
         const cls = /class="([^"]*)"/.exec(m[3]!)?.[1] ?? '';
-        stack.push({ name, mark: name === 's' ? 's' : (name === 'sup' || name === 'sub') && /\bwmark\b/.test(cls) ? name : '' });
+        const trk = name === 'span' ? /^trk trk-(tight|snug|open|wide|display)$/.exec(cls)?.[1] : undefined; // BEUK:tracking
+        stack.push({ name, mark: trk ? 'trk:' + trk : name === 's' ? 's' : (name === 'sup' || name === 'sub') && /\bwmark\b/.test(cls) ? name : '' });
       }
       continue;
     }
     const ch = m[4] ? ENT[m[4]]! : m[5]!;
-    chars.push({ ch, marks: MARKS.filter((k) => stack.some((e) => e.mark === k)).join('+'), raw: false });
+    chars.push({ ch, marks: [...MARKS.filter((k) => stack.some((e) => e.mark === k)), ...stack.filter((e) => e.mark.startsWith('trk:')).map((e) => e.mark)].join('+'), raw: false });
   }
   return { chars, misnested: misnested || stack.length > 0 };
 }
@@ -76,7 +77,8 @@ function editorChars(node: Node, join: boolean): Ch[] {
   const out: Ch[] = [];
   node.forEach((kid) => {
     const names = new Set(kid.marks.map((m) => m.type.name));
-    const marks = MARKS.filter((k) => names.has(k)).join('+');
+    const trk = kid.marks.find((m) => m.type.name === 'tracking'); // BEUK:tracking: with its step, as the span's class
+    const marks = [...MARKS.filter((k) => names.has(k)), ...(trk ? ['trk:' + String(trk.attrs.step)] : [])].join('+');
     let text = kid.text ?? '';
     if (names.has('footnoteRef')) text = text.replace(/^\[\^(\d+)\]$/, '[$1]'); // inlineMd sets a note's mark "[^1]" as "[1]"
     if (join) text = text.replace(/\n/g, ' ');
@@ -105,9 +107,13 @@ const TOKENS: [string, number][] = [
   ['W', 10], [' ', 4], ['*', 3], ['**', 3], ['<s>', 5], ['</s>', 5], ['<sup>', 5], ['</sup>', 5], ['<sub>', 4], ['</sub>', 4],
   ['\\<s>', 2], ['\\</sup>', 2], ['\\<sub>', 1], ['<SUP>', 1], ['[', 2], ['](https://x.y)', 2], ['||', 2], ['[^1]', 2], ['\n', 1], ['ab', 1],
 ];
-const TOTAL = TOKENS.reduce((a, [, w]) => a + w, 0);
+/** BEUK:tracking — the soup with spaced spans: their openings, closes, escapes and malformed forms among the rest. */
+const TRK_TOKENS: [string, number][] = [
+  ...TOKENS, ['{trk:wide|', 4], ['{trk:tight|', 2], ['{trk:display|', 1], ['}', 5], ['\\{trk:', 2], ['{trk:', 1], ['{trk:huge|', 1], ['{', 1],
+];
 
-function strings(count: number, seed: number): string[] {
+function strings(count: number, seed: number, tokens: [string, number][] = TOKENS): string[] {
+  const TOTAL = tokens.reduce((a, [, w]) => a + w, 0);
   const r = rng(seed);
   const out: string[] = [];
   for (let i = 0; i < count; i++) {
@@ -115,7 +121,7 @@ function strings(count: number, seed: number): string[] {
     const len = 1 + Math.floor(r() * 16);
     for (let k = 0; k < len; k++) {
       let x = r() * TOTAL, tok = TOKENS[0]![0];
-      for (const [t, w] of TOKENS) { if ((x -= w) < 0) { tok = t; break; } }
+      for (const [t, w] of tokens) { if ((x -= w) < 0) { tok = t; break; } }
       if (tok === 'W') { const n = 1 + Math.floor(r() * 2); for (let c = 0; c < n; c++) s += String.fromCharCode(word++); } else s += tok;
     }
     out.push(s);
@@ -126,7 +132,7 @@ function strings(count: number, seed: number): string[] {
 /** Well-nested strings: words, spaces, escapes and note marks, inside pairs, bold, italic and links nested to three
  *  deep in ANY order, the orders the editor refuses among them (R2, R3, touching): inlineMd's reading of each is what
  *  is compared. */
-function nested(count: number, seed: number): string[] {
+function nested(count: number, seed: number, trk = false): string[] {
   const r = rng(seed);
   const pick = <T>(a: readonly T[]): T => a[Math.floor(r() * a.length)]!;
   const out: string[] = [];
@@ -140,6 +146,9 @@ function nested(count: number, seed: number): string[] {
     };
     const one = (depth: number, inLink: boolean): string => {
       const x = r();
+      // BEUK:tracking — a spaced span among the rest (a draw of its own, so the corpora without spans are unchanged)
+      if (trk && depth < 3 && r() < 0.2) return '{trk:' + pick(['tight', 'snug', 'open', 'wide', 'display']) + '|' + seq(depth + 1, inLink) + '}';
+      if (trk && x < 0.04) return pick(['\\{trk:', '{trk:']);
       if (depth >= 3 || x < 0.35) { let w = ''; const n = 1 + Math.floor(r() * 2); for (let c = 0; c < n; c++) w += String.fromCharCode(word++); return w; }
       if (x < 0.42) return ' ';
       if (x < 0.47) return pick(['\\<s>', '\\</s>', '\\<sup>', '\\</sub>', '[^1]']);
@@ -156,7 +165,7 @@ function nested(count: number, seed: number): string[] {
 type Stats = { blocks: number; compared: number; rawChars: number; rawBlockChars: number; rawBlockStrings: number; shown: number; withRaw: number; withMark: number; markedWords: number; markedWordsKept: number; markedWordsRaw: number; fails: string[] };
 
 /** "<", ">" and "\" as plain characters: no pair, tag or escape is read in the result, everything else reads the same. */
-const neutral = (s: string): string => s.replace(/[<>\\]/g, (c) => (c === '<' ? '{' : c === '>' ? '}' : '~'));
+const neutral = (s: string): string => s.replace(/[<>\\{]/g, (c) => (c === '<' ? '{' : c === '>' ? '}' : c === '{' ? '⦃' : '~')); // BEUK:tracking: and "{" (no span)
 
 /** (a), (b), (c) and (d) over `all`. */
 function check(inlineMd: InlineMd, all: readonly string[]): Stats {
@@ -219,10 +228,13 @@ function check(inlineMd: InlineMd, all: readonly string[]): Stats {
 /** Documents holding the marks as the editor holds them, each run any mix of italic, bold, a link, s, and sup or sub
  *  (never both: a node with both is the nesting the editor refuses, R2); words, spaces, typed tags and a typed
  *  backslash as their text. A run's text never ends in a backslash (R6, a known edge: see convert.ts textOut). */
-function written(count: number, seed: number): Node[] {
+function written(count: number, seed: number, trk = false): Node[] {
   const r = rng(seed);
   const M = { em: S.marks.em!.create(), strong: S.marks.strong!.create(), link: S.marks.link!.create({ href: 'https://x.y' }), s: S.marks.s!.create(), sup: S.marks.sup!.create(), sub: S.marks.sub!.create() };
-  const TYPED = ['<s>', '</s>', '<sup>', '</sub>', '\\<s>', '\\'];
+  // BEUK:tracking — and spaced runs, with "{trk:" and braces typed as words (never a brace inside spaced words: the
+  // editor's guard keeps one out, studio/src/editor/tracking.ts)
+  const TYPED = trk ? ['<s>', '</s>', '<sup>', '\\<s>', '\\', '{trk:', '\\{trk:', '{x}'] : ['<s>', '</s>', '<sup>', '</sub>', '\\<s>', '\\'];
+  const STEPS = ['tight', 'snug', 'open', 'wide', 'display'];
   const out: Node[] = [];
   for (let i = 0; i < count; i++) {
     let word = 0x4e00 + ((i * 83) % 8000);
@@ -239,6 +251,10 @@ function written(count: number, seed: number): Node[] {
       }
       if (k === n - 1) text += w();
       const marks: Mark[] = [];
+      if (trk && r() < 0.4) {
+        marks.push(S.marks.tracking!.create({ step: STEPS[Math.floor(r() * STEPS.length)] }));
+        text = text.replace(/[{}]/g, () => w());
+      }
       if (r() < 0.3) marks.push(M.em);
       if (r() < 0.25) marks.push(M.strong);
       if (r() < 0.2) marks.push(M.link);
@@ -286,16 +302,20 @@ test('supsubs equivalence: marks, bold, italic and links nested in any order (2 
 });
 
 test('supsubs equivalence: what the editor writes with the marks reads back as the same document, and the preview agrees (2 000 documents)', (t) => {
-  const docs = written(2000, 20261211);
-  const PAIRS = new Set(['s', 'sup', 'sub']);
-  /** The words and spaces of a document in order, each with its italic, bold and link (a tag's or an escape's
-   *  characters, made plain or not, and a "*" kept as typed are left out: none is a word or a space). */
+  writtenGate(t, written(2000, 20261211), 'written', new Set(['s', 'sup', 'sub']), 's, sup or sub');
+});
+
+/** What the editor writes from `docs` reads back as the same documents (or fails only by an older limit of italic,
+ *  bold and links), and the preview agrees with the editor on every one. */
+function writtenGate(t: { diagnostic: (m: string) => void }, docs: Node[], name: string, PAIRS: ReadonlySet<string>, which: string): void {
+  /** The words and spaces of a document in order, each with its italic, bold and link (a tag's, a span's or an
+   *  escape's characters, made plain or not, and a "*" kept as typed are left out: none is a word or a space). */
   const others = (d: Node): string => {
     let out = '';
     d.descendants((k) => {
       if (!k.isText) return true;
       const ms = k.marks.filter((m) => m.type.name === 'em' || m.type.name === 'strong' || m.type.name === 'link').map((m) => m.type.name).sort().join('+');
-      for (const ch of k.text!) if (!/[<>{}~\\/*a-zA-Z]/.test(ch)) out += ch + '(' + ms + ')';
+      for (const ch of k.text!) if (!/[<>{}~\\/*a-zA-Z|:⦃]/.test(ch)) out += ch + '(' + ms + ')';
       return false;
     });
     return out;
@@ -316,9 +336,33 @@ test('supsubs equivalence: what the editor writes with the marks reads back as t
   }
   const texts = docs.map((d) => toText(d));
   const st = check(reader(), texts);
-  report(t, 'written', texts.length, st);
-  t.diagnostic(`written: ${docs.length} documents (${marked} holding s, sup or sub); ${same} read back exactly; ${older} do not because their italic, bold or links do not read back with the tags made plain either (older limits); ${fails.length} because of the marks`);
+  report(t, name, texts.length, st);
+  t.diagnostic(`${name}: ${docs.length} documents (${marked} holding ${which}); ${same} read back exactly; ${older} do not because their italic, bold or links do not read back with the tags made plain either (older limits); ${fails.length} because of the marks`);
   assert.deepEqual(fails, [], 'a document the editor writes with the marks must read back as itself');
   verdict(st);
+}
+
+/* BEUK:tracking (V, 2026-12-10) — the same gate for a spaced span ({trk:STEP|WORDS}, the mark `tracking`): the
+   editor reads one exactly where inlineMd sets span.trk.trk-STEP, on three corpora of their own (the seeds above
+   are untouched, so the supsubs corpora are the same strings as before). */
+
+test('tracking equivalence: the editor reads a spaced span exactly where inlineMd sets it (4 000 strings of soup)', (t) => {
+  const inlineMd = reader();
+  assert.equal(inlineMd('a {trk:wide|b c} d', null), 'a <span class="trk trk-wide">b c</span> d');
+  const all = strings(4000, 20261212, TRK_TOKENS);
+  const st = check(inlineMd, all);
+  report(t, 'tracking soup', all.length, st);
+  verdict(st);
+});
+
+test('tracking equivalence: spans among marks, bold, italic and links nested in any order (2 000 strings)', (t) => {
+  const all = nested(2000, 20261213, true);
+  const st = check(reader(), all);
+  report(t, 'tracking any order', all.length, st);
+  verdict(st);
+});
+
+test('tracking equivalence: what the editor writes with spacing reads back as the same document, and the preview agrees (2 000 documents)', (t) => {
+  writtenGate(t, written(2000, 20261214, true), 'tracking written', new Set(['tracking', 's', 'sup', 'sub']), 'spacing or s, sup or sub');
 });
 
