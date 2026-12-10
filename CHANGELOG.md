@@ -4,26 +4,27 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-10 — Suggest mode, comments and a side-by-side view on the desk
+## 2026-12-10 — Comments and a side-by-side view on the desk
 
-Gemini's Editorial Revision Studio, taken in by V (2026-12-10), the first of two parts. Three new buttons on the
-writer's toolbar. Suggest turns every change of words into a suggestion: typing, deleting, cutting,
-pasting, dragging words, an input method's characters, and the toolbar's text tools. A deletion is struck through,
-new words are shown beside it, and the chapter's words change only when the writer presses Accept (one at a time,
-or all at once). Formatting, layout and undo wait until Suggest is turned off, and a short note says so. Comment
-pins a note to the selected words, with a kind (general, prose, plot, continuity, fact), replies, and Resolve. The
-split view opens a second pane beside the page: the chapter's revisions, another chapter to read from, the Covenant
-and the Outline. Selecting words brings up a small bar with Bold, Italic, Link, Redact, Quote, Comment and Suggest;
-Alt+F10 reaches it from the keyboard and Escape puts it away. Shortcuts: Ctrl/Cmd+Alt+Shift+X for Suggest,
-Ctrl/Cmd+Alt+M for a comment, Ctrl/Cmd+\ for the split view; none of them fires while AltGr is held, so AltGr's
-characters still type. Notes move with their words when a chapter is split, join when two are merged, and come back
-with Undo.
+Gemini's Editorial Revision Studio, taken in by V (2026-12-10), the first of two parts. Two new buttons on the
+writer's toolbar. Comment pins a note to the selected words, with a kind (general, prose, plot, continuity, fact),
+replies, and Resolve; Delete puts the note away with an Undo, as a chapter's delete does. The split view opens a
+second pane beside the page: the chapter's comments, another chapter to read from, the Covenant and the Outline;
+the line between the two moves with the mouse or the arrow keys. Selecting words brings up a small bar with Bold,
+Italic, Link, Redact, Quote and Comment; Alt+F10 reaches it from the keyboard and Escape puts it away. Shortcuts:
+Ctrl/Cmd+Alt+M for a comment, Ctrl/Cmd+\ for the split view. They are the desk's own: typing in the comment box or
+any other field leaves them alone, and none fires while AltGr is held, so AltGr's characters still type. Comments
+move with their words when a chapter is split, join when two are merged, and come back with Undo. Two tabs or two
+devices adding, answering or resolving comments on one chapter at once all keep their changes.
 
 The notes are the writer's own. They sit beside the chapter, never in it, so the EPUB, the print PDF, Word,
 Markdown, the standalone HTML and the preview build exactly as they would without them, and a beta reader's share,
-its look and an ARC copy never show them (tested byte for byte). A backup keeps them both ways. The 80 new
-interface strings, Gemini's and those Claude added or rewrote, are in all 15 languages, and counts read "1 suggestion"
-and "2 suggestions" in each language's plural forms. The 14 translations wait for V's sign-off (section 53).
+its look and an ARC copy never show them (tested byte for byte). A backup keeps them both ways. Writing a comment
+does not redraw the preview. Every new control has its tooltip, and the numbers use the interface's own digits.
+The new interface strings are in all 15 languages; the 14 translations wait for V's sign-off (section 53).
+
+Suggest mode (tracked changes) is not in this part. It is held back until it is reworked, and comes in its own
+change.
 
 ## 2026-12-10 — Import keeps superscript, subscript and strikethrough
 

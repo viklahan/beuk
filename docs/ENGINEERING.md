@@ -3588,6 +3588,94 @@ copyright, contents) have no menu.
   (`del`, `duplicate`, `split`, `merge`, `undo`, `last`, `mergeWhy`,
   `splitPlan`, `menu`, `closeMenu`).
 
+## Studio: comments and the split view (the Editorial Revision Studio, `studio/src/revision`)
+
+Gemini's Editorial Revision Studio, taken in by V on 2026-12-10 and split
+the same day ("Split it"). What ships: comments on the chapter's words
+(kind, replies, Resolve/Reopen, Delete with Undo), the split reference
+view (the chapter's comments, another chapter, the Covenant, the
+Outline), and the selection toolbar. Suggest mode is held back (below).
+The notes never reach anything that builds the book or shows it to
+someone else (`docs/book-format.md`, `section.comments`).
+
+- **Storage (`src/book/editor/notes.ts`, review C1).** In the shared doc
+  each note is its own key on its section's map (`~c:<id>`, `~r:<id>`),
+  holding the note in values.ts's stored form (one key per field; a
+  comment's `replies` a keyed list, `section.comments[].replies` in
+  `KEYED_PATHS`) and an order.ts position (`~pos`). Writes go through
+  `applyChange` against what the writer read, so two tabs or devices
+  adding, replying, resolving or deleting at once all keep their changes
+  (`studio/test/revision-concurrent.test.ts`). Only a note's creator makes
+  its key, so there is no container to race for. The book's JSON is
+  unchanged: `sections.ts` converts at the Y boundary, and an array
+  stored whole (an older device's) still reads and becomes entries on the
+  next write.
+- **Cost (review I1).** A note write is not a change to the output:
+  `observeSections` does not call for it and the Style session does not
+  rebuild for it (`notesOnly`; `studio/test/revision-notes-cost.test.tsx`).
+- **Keys.** Ctrl/Cmd+Alt+M (a comment) and Ctrl/Cmd+\ (the split, by the
+  character \ only) are the desk's: they do nothing from an input,
+  textarea, select or editable field outside the chapter's page, nor while
+  AltGr is held. The divider moves from the keyboard (arrows, Home, End,
+  Enter).
+
+### Held: Suggest mode
+
+Held back by V on 2026-12-10, hidden, not deleted, until a rework in its
+own PR. The switch is `SUGGEST_MODE_AVAILABLE` in
+`studio/src/revision/state.ts`. Off, nothing in the interface turns
+Suggest on, makes a suggestion or accepts one: no toolbar button, no
+shortcut, no selection-bar control, no Write/Suggest switch; the state
+stays in Write; `useSectionEditorial` hands the interface no
+suggestions. A book that already holds `revisions` (a backup could)
+opens with none of them shown and keeps them untouched
+(`studio/test/revision-held.test.tsx`). The code, its strings and its
+tests stay; the tests turn it on with `setSuggestModeForTests(true)`.
+
+What the rework must fix before the switch is turned on (from the review
+of 781c0e43, 2026-12-10):
+
+- **C2.** A suggestion's range is a pair of 1.0 markup-text offsets, so a
+  range that starts or ends inside formatted text takes in half a
+  markup pair, and Accept writes the stray `**` into the words and drops
+  the bold.
+- **C3.** A change the guard turns into a suggestion records `proposed` as
+  plain text against a markup `original`; Accept then strips formatting
+  and joins paragraphs (Replace all, Auto-format, a drag of formatted
+  words, any multi-block tool edit).
+- **I1, the Suggest part.** Every Suggest keystroke is a note write: one
+  Yjs update per keystroke for the note, a re-read of the notes, a
+  decoration pass over the chapter (`toBook` + `toText`). Measure on a
+  long book.
+- **I2, Accept and Reject.** Accept is a text step plus a separate spine
+  write, so undoing it brings the words back but not the suggestion;
+  Reject and Reject all are spine-only and out of Ctrl+Z's reach; Reject
+  all has no Undo toast.
+- **I3.** Enter and Backspace at a paragraph start are suggested and
+  accepted as a line break, not as the paragraph split or join the writer
+  made.
+- **I4.** The writers that bypass Suggest mode and change the open
+  chapter's words directly: Find & replace in all chapters and the
+  em-dash replacer (even scoped to this chapter) and their Undo
+  (`findreplace/book.ts` `writeChapterText`); Auto-format's Undo after a
+  remount; the Workshop's insert, take-back and its undo
+  (`generators/model.ts` `appendToSection`, `generators/placements.ts`);
+  Rename a character and its undo (`generators/rename.ts`); chapter
+  split/merge and the picture library's removal (`chapters/chop.ts`
+  `writeFields`); a whole-book replace (History restore, opening a backup
+  or cloud copy); an MCP `update_chapter` arriving by sync (V: the MCP
+  stays as is).
+- **M1.** Accept re-parses the whole paragraph from 1.0 markup, so
+  literal `*` or `_` the writer typed in that paragraph are reinterpreted.
+- **M2.** Chapter Replace all and Auto-format report success, with an
+  Undo that does nothing, when the guard refused the edit.
+- **M3.** An input method's interim text is written to the Y doc and
+  synced, then reverted; a composition that never ends cleanly leaves
+  the words.
+- **The pending-insert widget takes focus** (`plugin.ts`, `role=button`,
+  `tabindex=-1` inside a `contenteditable=false` widget), and the writer's
+  typing goes nowhere.
+
 ## Studio: Outline — cards, list, status, tags and saved filters (client-only)
 
 A third tab beside **Chapter Content** and **Typography Studio**:
