@@ -1,16 +1,20 @@
 import type { Mark, Node } from 'prosemirror-model';
 import { DELIMITED_MARKS, LINE_BLOCKS, textblockPrefix, toDoc } from '@book/editor/index.js';
-import { openingOrder } from '@book/editor/convert.js';
+import { closeOf, escapedAt, escapeTags, openOf, openingOrder, textOut } from '@book/editor/convert.js';
 
 /* BEUK:findreplace — what Find and Replace may read and change in a chapter's text, and how a change is checked.
 
    A chapter is held as 1.0's `content` (the TEXT, with its markup: "*" "**" around italic and bold, "[words](address)"
-   around a link, "[^1]" for a note's mark, "::: kind" lines around a block, "# " before a heading, and the rest) and,
-   read by the book's own converter (toDoc), as a document of runs of text that each carry their marks.
+   around a link, "<sup>" "<sub>" "<s>" around raised, lowered and struck words, "[^1]" for a note's mark, "::: kind"
+   lines around a block, "# " before a heading, and the rest) and, read by the book's own converter (toDoc), as a
+   document of runs of text that each carry their marks.
 
    WHAT IS SEARCHED: the writer's words, and nothing of the markup. A RUN is one text node of a textblock (a
    paragraph, a heading, a note's own text, a quote's line, a list item): its characters are exactly characters of the
-   text, with no markup between them. A run is searched when it is prose: in one of those blocks, and not a note's mark
+   text, with no markup between them, but one: BEUK:supsubs, a tag the writer typed as words ("<s>") is written with the
+   escape's backslash before it ("\<s>"). That backslash is the run's (inside [start, end), listed in `esc`), never
+   the writer's: never searched, and a change writes the run's words again with every such tag escaped, so it is never
+   left behind nor missing (escapeTags, the converter's own). A run is searched when it is prose: in one of those blocks, and not a note's mark
    ([^1], footnoteRef) nor source the editor keeps as written (a redaction ||x||, a note link: rawInline). Never
    searched: the markup itself (delimiters, a link's address, list marks, a heading's "#", a note's "[^1]: " label),
    pictures, scene breaks, and the fences and own syntax of a ":::" block the editor keeps as its source (a rawBlock:
@@ -20,6 +24,7 @@ import { openingOrder } from '@book/editor/convert.js';
 
    A MATCH lies inside ONE run. So a word half in italic ("Ele*na*") is not found as "Elena": the Rename engine
    (generators/rename.ts) does not find it either, as it searches the text, where the "*" stands between the halves.
+   Nor is "10<sup>3</sup>" found as "103" (BEUK:supsubs, the same rule): "3" is found, in its raised run.
    A match inside one run takes that run's marks with it: the replacement keeps them.
 
    WHOLE WORD: no letter, combining mark, digit, underscore, zero-width joiner or non-joiner (of any script) stands just
@@ -58,6 +63,9 @@ export type Run = {
   type: string;
   /** a log's line: its characters as typed (no markup is read in it), never tidied: the em-dash preset leaves it */
   verbatim?: boolean;
+  /** BEUK:supsubs: the indices of its characters written with the escape's backslash before them (a tag typed as
+   *  words); [start, end) holds those backslashes too. Absent: none (end - start is then its length). */
+  esc?: readonly number[];
 };
 /** A chapter's text as Find reads it: the runs in text order, each textblock's words (its runs' text joined) and what
  *  it is (`kinds`: its type and attributes, pre and post left out; `members`: its runs), and the document's other
@@ -67,8 +75,23 @@ export type Reading = { text: string; runs: Run[]; blocks: string[]; kinds: stri
 const PROSE_BLOCKS = new Set(['paragraph', 'heading', 'footnoteDef', 'quoteLine', 'listItem']);
 const NOT_PROSE_MARKS = new Set(['footnoteRef', 'rawInline']);
 const DELIM = new Set<string>(DELIMITED_MARKS);
-const openOf = (m: Mark): string => (m.type.name === 'link' ? '[' : m.type.name === 'em' ? '*' : '**');
-const closeOf = (m: Mark): string => (m.type.name === 'link' ? '](' + String(m.attrs.href) + ')' : m.type.name === 'em' ? '*' : '**');
+// openOf / closeOf / textOut / escapedAt / escapeTags: the converter's own, so what is counted here is what is written
+
+/** A run's own characters (the writer's: an escape's backslash left out). */
+export const runText = (r: Reading, run: Run): string => r.blocks[run.block]!.slice(run.at, run.at + run.end - run.start - (run.esc?.length ?? 0));
+/** Where a run's character `i` (0..its length) starts in the text: an escaped tag's "<" starts at its backslash. */
+export function textAt(run: Run, i: number): number {
+  let o = run.start + i;
+  for (const e of run.esc ?? []) if (e < i) o++; else break;
+  return o;
+}
+/** The run's character at text offset `o` (inside [start, end]): the escape's backslash is its tag's "<". */
+export function charIndex(run: Run, o: number): number {
+  const d = o - run.start;
+  let k = 0;
+  for (const e of run.esc ?? []) if (e + k < d) k++; else break;
+  return d - k;
+}
 const preOf = (b: Node, i: number): string => {
   const pre = b.attrs.pre;
   return pre === null || pre === undefined ? (i === 0 ? '' : '\n\n') : String(pre);
@@ -168,15 +191,17 @@ export function readDoc(doc: Node, text: string): Reading | null {
         return;
       }
       const t = kid.text!;
-      if (text.slice(at, at + t.length) !== t) bad = true;
+      const w = textOut(kid); // as written: a typed tag with the escape's backslash (BEUK:supsubs)
+      if (text.slice(at, at + w.length) !== w) bad = true;
       members[b]!.push(runs.length);
       runs.push({
-        start: at, end: at + t.length, pos: p, block: b, at: blocks[b]!.length,
+        start: at, end: at + w.length, pos: p, block: b, at: blocks[b]!.length,
         prose: PROSE_BLOCKS.has(node.type.name) && !kid.marks.some((m) => NOT_PROSE_MARKS.has(m.type.name)),
         marks: marksSig(kid.marks), type: node.type.name,
+        ...(w.length !== t.length && { esc: escapedAt(kid) }),
       });
       blocks[b] += t;
-      at += t.length;
+      at += w.length;
       p += t.length;
     }
     for (let x = stack.length - 1; x >= 0; x--) at += closeOf(stack[x]!).length;
@@ -396,7 +421,7 @@ export function findIn(r: Reading, o: FindOpts): Match[] {
   const out: Match[] = [];
   for (const run of r.runs) {
     if (!run.prose) continue;
-    const s = r.text.slice(run.start, run.end);
+    const s = runText(r, run);
     const words = r.blocks[run.block]!;
     for (const m of s.matchAll(re)) {
       if (!m[0]) continue;
@@ -405,7 +430,7 @@ export function findIn(r: Reading, o: FindOpts): Match[] {
         const b = run.at + i;
         if (isWordChar(charBefore(words, b)) || isWordChar(charAt(words, b + m[0].length))) continue;
       }
-      out.push({ start: run.start + i, end: run.start + i + m[0].length, from: run.pos + i, to: run.pos + i + m[0].length, found: m[0], run });
+      out.push({ start: textAt(run, i), end: textAt(run, i + m[0].length), from: run.pos + i, to: run.pos + i + m[0].length, found: m[0], run });
     }
   }
   return out;
@@ -415,8 +440,8 @@ export function findIn(r: Reading, o: FindOpts): Match[] {
  *  with "…" where the block goes on beyond them. */
 export function contextOf(r: Reading, run: Run, start: number, end: number, n = 40): { before: string; after: string } {
   const words = r.blocks[run.block]!;
-  const a = run.at + (start - run.start);
-  const b = run.at + (end - run.start);
+  const a = run.at + charIndex(run, start);
+  const b = run.at + charIndex(run, end);
   // an ellipsis where the words go on beyond what is shown
   return { before: (a > n ? '…' : '') + words.slice(Math.max(0, a - n), a), after: words.slice(b, b + n) + (b + n < words.length ? '…' : '') };
 }
@@ -432,6 +457,7 @@ export function applyEdits(r: Reading, edits: readonly Edit[]): string | null {
   if (!edits.length) return r.text;
   const sorted = [...edits].sort((a, b) => a.start - b.start);
   // each edit inside one prose run; no two overlapping
+  const owner: number[] = [];
   let runAt = 0;
   for (let i = 0; i < sorted.length; i++) {
     const e = sorted[i]!;
@@ -439,28 +465,35 @@ export function applyEdits(r: Reading, edits: readonly Edit[]): string | null {
     while (runAt < r.runs.length && r.runs[runAt]!.end < e.end) runAt++;
     const run = r.runs[runAt];
     if (!run || !run.prose || e.start < run.start || e.end > run.end) return null;
+    owner.push(runAt);
   }
+  // what each run must hold afterwards: its own characters (the writer's), the edits made in them
+  const want = r.runs.map((run) => runText(r, run));
+  const edited: number[] = [];
+  for (let i = 0; i < sorted.length; ) {
+    const ri = owner[i]!, run = r.runs[ri]!, t = want[ri]!;
+    let s = '', a = 0;
+    for (; i < sorted.length && owner[i] === ri; i++) {
+      const e = sorted[i]!;
+      s += t.slice(a, charIndex(run, e.start)) + e.to;
+      a = charIndex(run, e.end);
+    }
+    want[ri] = s + t.slice(a);
+    edited.push(ri);
+  }
+  // the text: each edited run written again as the converter writes words (BEUK:supsubs: a tag in them escaped,
+  // one the change completes too; a log's line as typed), everything else as it was
   let out = '';
   let at = 0;
-  for (const e of sorted) {
-    out += r.text.slice(at, e.start) + e.to;
-    at = e.end;
+  for (const ri of edited) {
+    const run = r.runs[ri]!;
+    out += r.text.slice(at, run.start) + (run.verbatim ? want[ri]! : escapeTags(want[ri]!));
+    at = run.end;
   }
   out += r.text.slice(at);
-  // what each run must hold afterwards
-  const want = r.runs.map((run) => {
-    let s = '';
-    let a = run.start;
-    for (const e of sorted) {
-      if (e.start < run.start || e.end > run.end) continue;
-      s += r.text.slice(a, e.start) + e.to;
-      a = e.end;
-    }
-    return s + r.text.slice(a, run.end);
-  });
   const back = readText(out);
   if (!back) return null;
-  const got = back.runs.map((run) => out.slice(run.start, run.end));
+  const got = back.runs.map((run) => runText(back, run));
   // every block as it should read: its kind, and its runs' marks and words (a block's edge spaces aside: the converter
   // keeps a space a change leaves at a block's start or end beside the block, in its pre or post, read the same)
   if (blocksOf(r, want) !== blocksOf(back, got)) return null;

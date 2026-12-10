@@ -201,6 +201,20 @@ describe('Find and Replace in the studio', { timeout: 90_000 }, () => {
     expect(texts()).toEqual([C1, C2, C3]);
   });
 
+  it('BEUK:supsubs — Replace with a typed tag writes it as words ("\\<s>") and moves on past what it wrote', async () => {
+    await openStudio(BOOK());
+    await key(window, 'h', { ctrlKey: true });
+    await type('frFind', 'e');
+    await type('frTo', '<s>e');
+    await click($('frReplace')); // selects the first: "The"'s "e"
+    expect(editor().state.selection.from).toBe(3);
+    await click($('frReplace'));
+    expect(text().startsWith('Th\\<s>e tide came in.')).toBe(true);
+    // the next "e" is "tide"'s, never the "e" it just wrote (the backslash makes the text one longer than "<s>e")
+    expect(sel()).toBe('e');
+    expect(editor().state.selection.from).toBe('Th<s>e tid'.length + 1);
+  });
+
   it('Replace in all chapters: the preview, every chapter changed as previewed, one snapshot; Undo gives every chapter back byte for byte', async () => {
     await openStudio(BOOK());
     const before = texts();

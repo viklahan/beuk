@@ -234,7 +234,9 @@ export function FindBar({ editor, ydoc, sectionMap, sectionType }: Props) {
       toast(t('fr.unsafe'), 'TriangleAlert');
       return;
     }
-    const at = m.start + fs.to.length;
+    // just past what the replacement wrote: its length in the text, which may hold more than the typed characters
+    // (BEUK:supsubs: a typed tag is written with the escape's backslash); only the match's run changes length
+    const at = m.end + (next.length - reading.text.length);
     afterOffset.current = at;
     applyTextEdit(editor, { text: next, start: at, end: at });
   };
