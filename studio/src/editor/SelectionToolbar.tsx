@@ -142,14 +142,58 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
     }
   }, [placed, measure]);
 
+  // The bar's own listeners (CI on PR #235, 2026-12-10). The editor's selection events and a press on the page are
+  // always heard (both scoped to this editor); the window's (an outside press, Escape and Alt+F10, resize, scroll) only
+  // while words are selected, the bar shown or scrolled out of view and waiting to come back. With nothing selected
+  // the desk holds no window listener of the bar's. A press on the page holds a one-shot pointerup for that press.
+  const [selected, setSelected] = useState(false);
+  const placedRef = useRef<Placed | null>(null);
+  placedRef.current = placed;
+
   useEffect(() => {
     if (!editor || !shown) {
       setPlaced(null);
+      setSelected(false);
       return;
     }
-    const onSel = () => measure();
+    const onSel = () => {
+      setSelected(hasTextSelected(editor));
+      measure();
+    };
+    const hostEl = host.current;
+    let release: (() => void) | null = null;
+    const onPressEnd = () => {
+      release?.();
+      release = null;
+      if (!draggingRef.current) return;
+      draggingRef.current = false;
+      requestAnimationFrame(() => measure());
+    };
+    const onHostPointerDown = () => {
+      draggingRef.current = true;
+      setPlaced(null);
+      if (!release) {
+        window.addEventListener('pointerup', onPressEnd, true);
+        release = () => window.removeEventListener('pointerup', onPressEnd, true);
+      }
+    };
+    editor.on('selectionUpdate', onSel);
+    editor.on('update', onSel);
+    hostEl?.addEventListener('pointerdown', onHostPointerDown);
+    onSel();
+    return () => {
+      editor.off('selectionUpdate', onSel);
+      editor.off('update', onSel);
+      hostEl?.removeEventListener('pointerdown', onHostPointerDown);
+      release?.();
+      release = null;
+    };
+  }, [editor, host, shown, measure]);
+
+  useEffect(() => {
+    if (!editor || !shown || !selected) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!placed) return;
+      if (!placedRef.current) return;
       if (e.key === 'Escape') {
         // from inside the bar, the page gets the keyboard back (the writer's selection as it was)
         const inBar = !!barRef.current && barRef.current.contains(document.activeElement);
@@ -165,10 +209,6 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
       }
     };
     const hostEl = host.current;
-    const onHostPointerDown = () => {
-      draggingRef.current = true;
-      setPlaced(null);
-    };
     const onWindowPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
@@ -176,36 +216,20 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
       if (hostEl?.contains(target)) return;
       setPlaced(null);
     };
-    const onWindowPointerUp = () => {
-      if (!draggingRef.current) return;
-      draggingRef.current = false;
-      requestAnimationFrame(() => measure());
-    };
     const onScrollOrResize = () => {
       if (!draggingRef.current) measure();
     };
-
-    editor.on('selectionUpdate', onSel);
-    editor.on('update', onSel);
-    hostEl?.addEventListener('pointerdown', onHostPointerDown);
     window.addEventListener('pointerdown', onWindowPointerDown, true);
-    window.addEventListener('pointerup', onWindowPointerUp, true);
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onScrollOrResize);
     window.addEventListener('scroll', onScrollOrResize, true);
-    measure();
-
     return () => {
-      editor.off('selectionUpdate', onSel);
-      editor.off('update', onSel);
-      hostEl?.removeEventListener('pointerdown', onHostPointerDown);
       window.removeEventListener('pointerdown', onWindowPointerDown, true);
-      window.removeEventListener('pointerup', onWindowPointerUp, true);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onScrollOrResize);
       window.removeEventListener('scroll', onScrollOrResize, true);
     };
-  }, [editor, host, shown, measure, placed]);
+  }, [editor, host, shown, selected, measure]);
 
   if (!placed || !editor || !shown || typeof document === 'undefined') return null;
 
