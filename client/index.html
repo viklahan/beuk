@@ -32376,7 +32376,7 @@
           if (node.nodeType === 3) { push(node.textContent); return; }
           if (node.nodeType !== 1) return;
           const tag = node.tagName.toLowerCase();
-          const txt = node.textContent.replace(/ /g, " ");
+          const txt = node.textContent; /* BEUK:nbspkept */
           if (tag === "h1" || tag === "h2") push("# " + txt.trim());
           else if (tag === "blockquote") {
             const paras = Array.prototype.filter.call(node.children, (c) => /^(p|div)$/i.test(c.tagName));
@@ -41592,8 +41592,10 @@
         return /isbn(?:-1[03])?\s*:?\s*[0-9]/i.test(b) ||
           /all rights reserved/i.test(b) ||
           /no part of this (book|publication|work)/i.test(b) ||
-          /©\s*\d{4}/.test(b) ||
-          /copyright\s*(?:©\s*)?\d{4}/i.test(b) ||
+          /* "(c)" is how a keyboard writes ©: "Copyright (c) 2026 by …" was filed as the Dedication (files from
+             the wild, 2026-12-09) */
+          /(?:©|\(c\))\s*\d{4}/i.test(b) ||
+          /copyright\s*(?:(?:©|\(c\))\s*)?\d{4}/i.test(b) ||
           /^published by\s/i.test(b.trim()) ||
           /* BEUK:importzones — the rest of a copyright page's furniture: the
              fiction disclaimer, the edition line, the printer's key. */
@@ -42412,7 +42414,7 @@
          out only when a word with letters remains before them. */
       const IM_FILE_TOKEN_RE = /^(?:final\d*|draft\d*|v\d+(?:[.\-]\d+)*|ver\d+|rev\d*|revised|wip)$/i;
       function imCleanFileName(name) {
-        let s = String(name || "").split(/[\\/]/).pop().replace(/\.(docx|md|markdown|txt|rtf|pdf|epub)$/i, ""); /* BEUK:gluefix — "book.rtf" is "book" */
+        let s = String(name || "").split(/[\\/]/).pop().replace(/\.(docx|odt|md|markdown|txt|rtf|pdf|epub|html?)$/i, ""); /* BEUK:gluefix — "book.rtf" is "book" (and "book.odt", "book.html": 2026-12-09) */
         s = s.replace(/^copy of\s+/i, "");
         let prev;
         do { prev = s; s = s.replace(/\s*\(\d+\)\s*$/, "").replace(/[\s_-]+copy\s*$/i, "").trim(); } while (s !== prev);
@@ -42625,7 +42627,10 @@
              does, in the book's order): the subtitle is the line after the last of them */
           for (let k = ti + 1; ti >= 0 && k < taken.length; k++) { if (taken[k].orn) continue; if (taken[k].kind !== "title") break; ti = k; }
           const next = taken.slice(ti >= 0 ? ti + 1 : (flags.under ? 0 : taken.length)).filter((r) => !r.orn)[0];
-          if (next && !next.kind && imTitleShape(next.t, 16) && imTitleCased(next.t)) subtitle = next.t;
+          /* BEUK:seriessub (V, 2026-12-09) — the line straight under the title is its subtitle even when it reads like a
+             series line ("Book I of The Meridian Dossier — The Falsified Adriatic Plate"); a series line above the
+             title is never the subtitle */
+          if (next && (!next.kind || next.kind === "series") && imTitleShape(next.t, 16) && imTitleCased(next.t)) subtitle = next.t;
         }
         taken.forEach((r) => {
           if (r.kind !== "credit" && r.kind !== "imprint") return;
@@ -43406,6 +43411,9 @@
             if (nx === "\\" || nx === "{" || nx === "}") emit(nx);
             else if (nx === "~") emit(" ");
             else if (nx === "_") emit("‑");
+            /* \- is the optional (soft) hyphen: kept, as every other format keeps it (V, 2026-12-08: soft hyphens kept;
+               RTF dropped all 80 of seed-42's, files from the wild 2026-12-09) */
+            else if (nx === "-") emit("­");
             else if (nx === "\n" || nx === "\r") endPara();
             continue;
           }
@@ -43959,6 +43967,14 @@
               if (Array.prototype.some.call(doc.body.querySelectorAll("p, h2, h3, h4, div, span"), (el) => flat(el.textContent).toLowerCase() === rest)) pageSubtitle = flat(tail[1]);
               pageTitle = pageTitle.slice(0, h1.length);
             }
+          } else if (pageTitle) {
+            /* a page with no heading for its title (a title page set as plain lines, files from the wild 2026-12-09):
+               "Title — Subtitle" is split only where the page sets both parts as lines of their own */
+            const cut = /^(.+?)\s*(?:[—–|·:]|\s-\s)\s*(\S.*)$/.exec(pageTitle);
+            if (cut) {
+              const own = Array.prototype.map.call(doc.body.querySelectorAll("p, h2, h3, h4, div, span"), (el) => flat(el.textContent).toLowerCase());
+              if (own.indexOf(flat(cut[1]).toLowerCase()) !== -1 && own.indexOf(flat(cut[2]).toLowerCase()) !== -1) { pageTitle = flat(cut[1]); pageSubtitle = flat(cut[2]); }
+            }
           }
         }
         const pics = {};
@@ -44074,7 +44090,7 @@
         const inline = (node, f) => {
           let out = "";
           node.childNodes.forEach((c) => {
-            if (c.nodeType === 3) { out += docsWrap(docsEsc(c.nodeValue.replace(/\s+/g, " ")), f.head ? { b: false, i: f.i } : f); return; }
+            if (c.nodeType === 3) { out += docsWrap(docsEsc(c.nodeValue.replace(/[^\S\u00A0]+/g, " ")), f.head ? { b: false, i: f.i } : f); return; } /* BEUK:nbspkept */
             if (c.nodeType !== 1) return;
             const tag = c.tagName.toLowerCase();
             if (/^(script|style|head|title|meta|link)$/.test(tag)) return;
@@ -44894,8 +44910,9 @@
       /* Scene-break markers the import reads as a break. Beuk's own
          beautifier already turns ***, ---, ___ and ### lines into a
          break; spaced forms such as "* * *" and "# # #", and the
-         ❦ / ⁂ ornaments, are added here. */
-      const IR_BREAK_RE = /^\s*(?:([*#])(?:\s*\1){2,}|-{3,}|_{3,}|❦|⁂)\s*$/;
+         ❦ / ⁂ ornaments, are added here. "~ ~ ~" too, spaced only: an
+         unspaced "~~~" is a Markdown fence (files from the wild, 2026-12-09). */
+      const IR_BREAK_RE = /^\s*(?:([*#])(?:\s*\1){2,}|~(?:\s+~){2,}|-{3,}|_{3,}|❦|⁂)\s*$/;
       function irNote(rec) { if (IR_REC) IR_REC.notes.push(rec); }
       /* ==== BEUK:dedicationlike ==== — a Preface or a Foreword that reads like a dedication (V, 2026-12-08: "if the
          author has written Preface and then added dedication, we flag it in the import but show as it is"; "not all
@@ -47485,6 +47502,10 @@
               return;
             }
             if (tag === "hr" || has("scene-break")) { out.push("***"); return; }
+            /* a paragraph that is only a typed break ("* * *", "# # #", "~ ~ ~") is a scene break, as the web-page
+               reader has it: it was kept as text, and "# # #" then read as a heading (files from the wild, 2026-12-09).
+               The marker's characters are the file's, set aside for the tally. */
+            if (tag === "p" && !c.querySelector("img") && IR_BREAK_RE.test(c.textContent || "")) { irAside("sceneBreaks", c.textContent); out.push("***"); return; }
             if (tag === "img") { image(c, ""); return; }
             if ((tag === "figure" && c.querySelector("img")) || has("plate-full")) {
               const cap = c.querySelector("figcaption, .plate-caption");
@@ -48542,7 +48563,7 @@
          stands in the text as a placeholder ("PARA"), which irFinish sets back as the paragraph it is (irBrHold). */
       const IR_BR = String.fromCharCode(11);
       const IR_BR_RUN = new RegExp("\\s*" + IR_BR + "\\s*", "g");
-      const irBrLines = (text) => String(text).replace(/[^\S\x0b]+/g, " ").replace(IR_BR_RUN, (m) => (m.split(IR_BR).length > 2 ? "\n\n" : "\n")).split("\n").map((l) => l.replace(/\s+/g, " ").trim()).join("\n").replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
+      const irBrLines = (text) => String(text).replace(/[^\S\x0b\u00A0]+/g, " ").replace(IR_BR_RUN, (m) => (m.split(IR_BR).length > 2 ? "\n\n" : "\n")).split("\n").map((l) => l.replace(/[^\S\u00A0]+/g, " ").trim()).join("\n").replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
       const irBrHeadLike = (line) => { const v = String(line).trim(); return !!v && (isSegmentBoundary(v) || /^#{1,6}\s/.test(v) || IR_BREAK_RE.test(v)); };
       /* a paragraph's text as irRunsToMd kept it: each block of it that has a line a line-reading rule would take for a heading or a scene break is held aside */
       function irBrHold(ir, md) {
@@ -48718,7 +48739,7 @@
         const runs = [];
         const d = ir.drops;
         const walk = (n, f) => {
-          if (n.nodeType === 3) { runs.push({ t: n.nodeValue.replace(/ /g, " "), i: f.i, b: f.b, href: f.href }); return; }
+          if (n.nodeType === 3) { runs.push({ t: n.nodeValue, i: f.i, b: f.b, href: f.href }); return; }
           if (n.nodeType !== 1) return;
           const tag = n.tagName.toLowerCase();
           if (tag === "img") return;
@@ -48792,9 +48813,9 @@
           /* The address is percent-safe for the [..](..) form and for
              the italic marks; the words lose any square brackets. */
           const addr = href.replace(/[\s()*<>\[\]]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
-          out += m[1] + "[" + m[2].replace(/[\[\]]/g, "").replace(/\s+/g, " ") + "](" + addr + ")" + m[3];
+          out += m[1] + "[" + m[2].replace(/[\[\]]/g, "").replace(/[^\S\u00A0]+/g, " ") + "](" + addr + ")" + m[3];
         }
-        return { md: breaks && out.indexOf(IR_BR) !== -1 ? irBrLines(out) : out.replace(/\s+/g, " ").trim(), hadEm, em, strong };
+        return { md: breaks && out.indexOf(IR_BR) !== -1 ? irBrLines(out) : out.replace(/[^\S\u00A0]+/g, " ").trim(), hadEm, em, strong }; /* BEUK:nbspkept */
       }
       function irDocxHtmlToText(html, ir) {
         const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -48922,7 +48943,7 @@
         const parts = [];
         const frontLines = [];
         let firstBoundary = -1;
-        const push = (txt) => { const v = (txt || "").replace(/\s+/g, " ").trim(); if (v) parts.push(v); };
+        const push = (txt) => { const v = (txt || "").replace(/[^\S\u00A0]+/g, " ").trim(); if (v) parts.push(v); }; /* BEUK:nbspkept */
         const pushImages = (node, own) => {
           node.querySelectorAll("img").forEach((img) => {
             if (own && !own(img)) return;
@@ -48997,7 +49018,7 @@
         };
         /* A log line as typed: its text exactly (spaces kept, nothing
            marked up), Word's full blocks put back as a redaction. */
-        const irLogLine = (node) => node.textContent.replace(/ /g, " ").replace(/\s+$/, "")
+        const irLogLine = (node) => node.textContent.replace(/[^\S\u00A0]+$/, "")
           .replace(/█+(?:[ \t]+█+)*/g, (m) => "||" + m + "||");
         /* One paragraph in one of the round-two styles -> its container
            line(s); a new margin note (its name first) or a titled insert
@@ -49143,7 +49164,7 @@
             }
           }
           if (isH) seenHead = true;
-          const txt = (isH ? irTextBr(node) : node.textContent).replace(/ /g, " "); /* BEUK:gluefix — a heading's line break is a space */
+          const txt = (isH ? irTextBr(node) : node.textContent); /* BEUK:nbspkept; BEUK:gluefix — a heading's line break is a space */
           const htxt = txt.replace(/\s+/g, " ").trim();
           if (isH && normHeading(htxt) === "endnotes") { inEndnotes = true; irAside("labels", htxt); return; }
           if (tag === "h2" && htxt && subHeads.has(node)) {
@@ -49300,8 +49321,11 @@
           });
         }
         let fence = false;
+        const fenced = [];
         const out = lines.map((line, li) => {
+          fenced[li] = fence;
           if (/^\s*(```|~~~)/.test(line)) {
+            fenced[li] = true;
             fence = !fence;
             if (literalOpen.has(li)) return "::: log";
             if (literalClose.has(li)) return ":::";
@@ -49309,6 +49333,10 @@
                not prose, and the typewriter face they ask for is counted, as every format's is */
             if (ir.format === "md") { if (fence) ir.drops.mono = (ir.drops.mono || 0) + 1; return ""; }
           }
+          /* BEUK:nbspindent (V, 2026-12-09) — a line that opens with no-break spaces (a typewriter indent) comes in without
+             them, as a paragraph from Word, ODT, RTF, a web page or an EPUB does; ordinary leading spaces are untouched
+             (Markdown reads them), and so is a fenced block */
+          if (!fence) line = line.replace(/^[ \t]*\u00A0[\u00A0 \t]*/, "");
           if (fence || !(IR_BREAK_RE.test(line) || (ir.format === "txt" && line.trim() === "#"))) return line; /* BEUK:tallysaid — a plain-text file's lone "#": the scene break of standard manuscript format */
           const idx = ir.breaks.length;
           ir.breaks.push({ idx, marker: line.trim(), secId: null, prev: "", next: "" });
@@ -49316,7 +49344,20 @@
           return "\n" + irSent("SB", idx) + "\n";
         });
         ir.drops.mdImages = lines.filter((l) => /!\[[^\]]*\]\((?!img:)[^)]*\)/.test(l)).length;
-        return structureText(out.join("\n")); /* BEUK:asgiven — as the file gives it */
+        /* BEUK:lineparas — a file written one paragraph per line, with no empty line between (files from the wild,
+           2026-12-09; V, 2026-12-08: a .md file follows the file's look here, as a .txt does, against Markdown on
+           purpose). A plain line over 120 characters is no line of a hard-wrapped paragraph (those wrap near 70): it is
+           a paragraph of its own, parted from the plain lines next to it. Fences, lists, quotes, tables, headings,
+           containers, notes and breaks are never touched; short lines next to each other (verse, dialogue, a
+           hard-wrapped paragraph) stay together as they always were. */
+        const plainLine = (l, li) => !fenced[li] && /\S/.test(l) && l.indexOf("\n") === -1 && !/^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|>|\||#{1,6}\s|:::|!\[|\[\^)/.test(l);
+        const longLine = (li) => li >= 0 && li < out.length && plainLine(out[li], li) && out[li].trim().length > 120;
+        const paced = [];
+        out.forEach((l, li) => {
+          if (li > 0 && plainLine(l, li) && plainLine(out[li - 1], li - 1) && (longLine(li) || longLine(li - 1))) paced.push("");
+          paced.push(l);
+        });
+        return structureText(paced.join("\n")); /* BEUK:asgiven — as the file gives it */
       }
       /* Paragraph alignment, which Mammoth's HTML never carries: every
          paragraph of the main document in order, as a loose text key
