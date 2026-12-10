@@ -128,3 +128,27 @@ describe('the Word export', () => {
     expect(xml).toContain('>[1]</w:t>');
   });
 });
+
+describe('plain text never sees a tag', () => {
+  const T = '10<sup>3</sup> H<sub>2</sub>O <s>gone</s> here';
+  const P = '103 H2O gone here';
+
+  it('the word count reads the words, not the tags: "10³" is one word, as typed', () => {
+    expect(api.countWords!(T)).toBe(api.countWords!(P));
+    expect(api.countWords!(T)).toBe(4);
+  });
+
+  it('Story Insights reads the same words', () => {
+    const t = String(api.insCleanText!(T));
+    expect(t).not.toMatch(/[<>]|sup|sub|\/s\b/);
+    expect(t.replace(/\s+/g, ' ').trim()).toBe(P);
+  });
+
+  it('the narration script reads the words', () => {
+    expect(String(api.acxPlainInline!('a <s>b</s> c<sup>2</sup>'))).toBe(String(api.acxPlainInline!('a b c2')));
+  });
+
+  it('a bare table cell is its words', () => {
+    expect(String(api.tableCellBare!('<sub>2</sub>x'))).toBe('2x');
+  });
+});

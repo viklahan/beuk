@@ -22747,7 +22747,7 @@
       /* The book's markup taken off a text, as countWordsRaw reads it (BEUK:importtally reads the book's text through it
          too, so that the tally's book is the studio's). */
       function countWordsClean(text, dashKept) { /* dashKept: the import tally's reading (BEUK:importtally) — a quote attribution's dash is a character the writer wrote, and stays; the studio's word count calls with one argument, as it always did */
-        return String(text || "").replace(/\|\|(?=[^|\s])[^|\n]*?[^|\s]\|\|/g, " ") /* BEUK:documents — a redaction's words are never read: not words */
+        return inlineTagsStrip(text || "").replace(/\|\|(?=[^|\s])[^|\n]*?[^|\s]\|\|/g, " ") /* BEUK:documents — a redaction's words are never read: not words. BEUK:supsubs — nor a mark's tags: "10<sup>3</sup>" is "103", one word as typed */
           /* BEUK:tablerows + BEUK:table — a bar is never a word and never part of one, in either shape a table takes: the
              plain rows an import keeps ("cell | cell") and a "::: table" fence's rows ("| cell | cell |", "|cell|cell",
              an escaped "\|" in a cell's words). Once the redactions above are gone, every bar left — with the backslash
@@ -22973,8 +22973,8 @@
       /* ==== /BEUK:insights ==== */
       const INS_WORD_RE = /[\p{L}\p{M}]+(?:['\u2019][\p{L}\p{M}]+)*/gu;
       function insCleanText(text) {
-        /* A link reads as its words; its address is not words. */
-        return String(text || "")
+        /* A link reads as its words; its address is not words. BEUK:supsubs — a mark's tags are not words either. */
+        return inlineTagsStrip(text || "")
           .replace(/^[ \t]*:::(?:[ \t]+[A-Za-z][^\n]*)?[ \t]*$/gm, " ") /* container markers are markup */
           .replace(mdLinkRe(), "$1")
           .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
@@ -31109,7 +31109,7 @@
          cell, a lone dash and a cell that is only a redaction say
          nothing either way. */
       const TABLE_NUM_RE = /^\(?[+\-−–]?[  ]?\p{Sc}?[  ]?[+\-−–]?\d+(?:[.,]\d+|[   '’]\d{3})*[   ]?(?:%|‰|\p{Sc})?\)?$/u;
-      const tableCellBare = (c) => String(c == null ? "" : c).replace(new RegExp(REDACT_RE.source, "g"), "").replace(noteMarkRe(), "").replace(/\*+/g, "").trim();
+      const tableCellBare = (c) => inlineTagsStrip(c).replace( /* BEUK:supsubs — a bare cell is its words, no mark's tags */new RegExp(REDACT_RE.source, "g"), "").replace(noteMarkRe(), "").replace(/\*+/g, "").trim();
       /* -> [true|false] per column: true when at least one body cell is
          a figure and every other body cell is a figure or says nothing.
          The header row is never read for it. */
@@ -60963,7 +60963,8 @@
       /* BEUK:notemarks — a note under a mark of the writer's is cued by that mark, "[NOTE *]": the cue names the note as the page shows it, and no number and no word of Beuk's is put in its place (the note's own line follows its paragraph, so two "*" notes of one chapter are never confused). The mark is held aside while the emphasis marks are taken off, so its "*" is not read as one. */
       const acxPlainInline = (text, typed) => {
         const held = [];
-        return String(text || "").replace(mdLinkRe(), "$1")
+        /* BEUK:supsubs — a mark's tags are not read aloud; a log's line is as typed, tags and all */
+        return (typed ? String(text || "") : inlineTagsStrip(text || "")).replace(mdLinkRe(), "$1")
           /* a mark under a label that is no number: a note's (keyed) becomes its cue; one no note answers, and any on a log's line, stays as typed */
           .replace(/\[(\^(?!\d+\])[^\]\s]+)\]/g, (m, cap) => { const cue = !typed && cap.indexOf(NOTE_KEY) !== -1; held.push(cue ? "[NOTE " + noteMarkShown(noteLabelOf(cap)) + "]" : m); return (cue ? " " : "") + "\uE081" + (held.length - 1) + "\uE082"; })
           .replace(ACX_NOTE_MARK, (m, n) => (typed ? m /* BEUK:notelabels — a log's line: nothing in it is a note's mark */ : " [NOTE " + noteLabelOf(n) + "]"))
