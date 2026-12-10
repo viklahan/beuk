@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Import: a subtitle that reads "Book I of …" is the subtitle
+
+The line straight under the title on a manuscript's title page is its subtitle, even when it reads like a series
+line: "Book I of The Meridian Dossier — The Falsified Adriatic Plate" (V, 2026-12-09). Word, OpenDocument, RTF and
+EPUB set it aside as a series line and left the subtitle empty, where a web page, Markdown and text took it. A series
+line above the title ("The Meridian Dossier Trilogy · Book I of III") is still never the subtitle.
+
+And an OpenDocument or web-page file with no title of its own now takes its name for the title without the
+extension: "The Lantern Quay.odt" came in titled "The Lantern Quay.odt".
+
 ## 2026-12-09 — Import: a no-break space between words stays a no-break space
 
 `Mr. Quay`, `9 p.m.`, `10 kg`: the space a writer types so two words never part at the end of a line now comes in

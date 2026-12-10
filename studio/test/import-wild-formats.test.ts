@@ -141,3 +141,50 @@ describe('a paragraph indent typed as no-break spaces is dropped, in every forma
       expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
     }, 60_000);
 });
+
+describe('a file with no title of its own takes its name for the title, without the extension, in every format that can lack one', () => {
+  const NAME = 'The Lantern Quay';
+  const metaOf = (g: Got) => (g.api.snapshotBookDoc() as { meta: { title?: string } }).meta;
+  const CH: [string, string][] = [['Chapter 1: The First Lamp', BODY], ['Chapter 2: The Second Lamp', BODY]];
+  async function named(fmt: string): Promise<Got> {
+    const name = NAME + '.' + fmt;
+    const p = (s: string) => '<p>' + xml(s) + '</p>';
+    if (fmt === 'docx') return importFile(name, await docx(CH.map(([h, b]) => wp(h, true) + wp(b)).join('')), '');
+    if (fmt === 'odt') return importFile(name, await odt(CH.map(([h, b]) => oh(h) + op(b)).join('')), '');
+    if (fmt === 'rtf') return importFile(name, null, rtfDoc(CH.map(([h, b]) => rtfH(h) + rtfP(b)).join('')));
+    if (fmt === 'html') return importFile(name, null, page(CH.map(([h, b]) => '<h1>' + xml(h) + '</h1>' + p(b)).join('')).replace('<title>As Given</title>', ''));
+    return importFile(name, null, CH.map(([h, b]) => (fmt === 'md' ? '# ' : '') + h + '\n\n' + b).join('\n\n') + '\n');
+  }
+  for (const fmt of ['docx', 'odt', 'rtf', 'html', 'md', 'txt'])
+    it(fmt, async () => {
+      expect(metaOf(await named(fmt)).title).toBe(NAME);
+    }, 60_000);
+});
+
+describe('E4: the line under the title is the subtitle even when it reads "Book I of …" (V, 2026-12-09: the compact Meridian\'s line is its subtitle)', () => {
+  const T = 'The Lantern Quay';
+  const SUB = 'Book I of The Lantern Cycle — The Salt Ledger';
+  const FRONT = ['THE LANTERN CYCLE TRILOGY · BOOK I OF III', T, SUB, 'I. M. Invented · Harbour Press, Leith'];
+  const CH: [string, string][] = [['Chapter 1: The First Lamp', BODY], ['Chapter 2: The Second Lamp', BODY]];
+  const metaOf = (g: Got) => (g.api.snapshotBookDoc() as { meta: { title?: string; subtitle?: string } }).meta;
+  const opf = '<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:0</dc:identifier><dc:title>' + T + '</dc:title><dc:creator>I. M. Invented</dc:creator><dc:language>en</dc:language></metadata>'
+    + '<manifest>' + [0, 1, 2].map((i) => '<item id="c' + i + '" href="c' + i + '.xhtml" media-type="application/xhtml+xml"/>').join('') + '</manifest><spine>' + [0, 1, 2].map((i) => '<itemref idref="c' + i + '"/>').join('') + '</spine></package>';
+  async function lantern(fmt: string): Promise<Got> {
+    const name = T + '.' + fmt;
+    const p = (s: string) => '<p>' + xml(s) + '</p>';
+    if (fmt === 'docx') return importFile(name, await docx(FRONT.map((s) => wp(s)).join('') + CH.map(([h, b]) => wp(h, true) + wp(b)).join('')), '');
+    if (fmt === 'odt') return importFile(name, await odt(FRONT.map(op).join('') + CH.map(([h, b]) => oh(h) + op(b)).join('')), '');
+    if (fmt === 'rtf') return importFile(name, null, rtfDoc(FRONT.map(rtfP).join('') + CH.map(([h, b]) => rtfH(h) + rtfP(b)).join('')));
+    if (fmt === 'html') return importFile(name, null, page(FRONT.map(p).join('') + CH.map(([h, b]) => '<h1>' + xml(h) + '</h1>' + p(b)).join('')).replace('<title>As Given</title>', '<title>' + T + '</title>'));
+    /* an EPUB's title page as the compact Meridian's sets it: typed titlepage, the title a heading */
+    if (fmt === 'epub') return importFile(name, await epub([{ title: T, body: '<section epub:type="titlepage">' + p(FRONT[0]) + '<h1>' + xml(T) + '</h1>' + FRONT.slice(2).map(p).join('') + '</section>' }, ...CH.map(([h, b]) => ({ title: h, body: '<h1>' + xml(h) + '</h1>' + p(b) }))], { 'OEBPS/content.opf': opf }), '');
+    const md = fmt === 'md';
+    return importFile(name, null, FRONT.join('\n\n') + '\n\n' + CH.map(([h, b]) => (md ? '# ' : '') + h + '\n\n' + b).join('\n\n') + '\n');
+  }
+  for (const fmt of FORMATS)
+    it(fmt, async () => {
+      const g = await lantern(fmt);
+      const m = metaOf(g);
+      expect([m.title, m.subtitle], shape(g)).toEqual([T, SUB]);
+    }, 60_000);
+});
