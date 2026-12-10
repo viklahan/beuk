@@ -2,7 +2,7 @@ import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment, yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { attachBody, bodyDoc, BODY_ROOT, isBodyKnown, markBodyKnown } from './bodies.js';
 import { toDoc, toText } from './convert.js';
-import { isNoteField, noteFieldOfKey, readNoteField, storedNoteField, type NoteField } from './notes.js';
+import { foldStrayNotes, isNoteField, noteFieldOfEntry, noteFieldOfKey, readNoteField, storedNoteField, type NoteField } from './notes.js';
 import { isPosition, spread } from './order.js';
 import { bookSchema } from './schema.js';
 
@@ -116,8 +116,9 @@ export function sectionFields(section: Y.Map<unknown>): [string, unknown][] {
   const notes = new Set<NoteField>();
   for (const [sk, v] of section.entries()) {
     if (sk === TEXT) continue;
-    // a chapter's comments and suggestions: one field each, read from its entries (notes.ts), where the first stood
-    const nf = noteFieldOfKey(sk);
+    // a chapter's comments and suggestions: one field each, read from its entries (notes.ts), where the first stood;
+    // an older build's copies of notes ("c:<id>") are part of them
+    const nf = noteFieldOfEntry(section, sk, v);
     if (nf) {
       if (notes.has(nf)) continue;
       notes.add(nf);
@@ -226,7 +227,7 @@ export function sectionPlain(spine: Y.Doc, key: string, where = 'section', pendi
       setOwn(o, 'content', fragmentText(doc.getXmlFragment(BODY_ROOT), where));
       continue;
     }
-    const nf = noteFieldOfKey(sk);
+    const nf = noteFieldOfEntry(s, sk, v);
     if (nf) {
       if (Object.hasOwn(o, nf)) continue;
       const nv = readNoteField(s, nf);
@@ -295,8 +296,9 @@ export function placeOrder(order: Y.Map<unknown>, keys: readonly string[]): void
 
 /** A section as `secs` stores it: a Y.Map of its fields (a string `content` replaced by TEXT, where it stood), or the
  *  JSON value of an entry that is not an object. */
-function stored(spine: Y.Doc, s: unknown): unknown {
-  if (!isRec(s)) return s;
+function stored(spine: Y.Doc, s0: unknown): unknown {
+  if (!isRec(s0)) return s0;
+  const s = foldStrayNotes(s0); // an older build's copies of notes ("c:<id>" fields), folded into them (notes.ts)
   const m = new Y.Map<unknown>();
   for (const [k, v] of Object.entries(s)) {
     if (k === 'content' && typeof v === 'string') m.set(TEXT, true);

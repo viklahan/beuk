@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import { isNoteField, readNoteField, writeNoteField } from '@book/editor/index.js';
+import { foldStrayNotes, isNoteField, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { BookExportError, PENDING, bodyDoc, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
 import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
@@ -98,7 +98,10 @@ const numbersOf = (secs: Rec[]): Record<string, string> => {
  *  section's map). The section's fields are walked through sectionFields (R10): its text marker is never read as a
  *  field, so never deleted. A text that has not arrived in this tab is never written (it would merge with the real
  *  text when it comes): refused with BookExportError before anything of this section is written. */
-export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | undefined): void {
+export function writeFields(spine: Y.Doc, key: string, plain0: Rec, prev0: Rec | undefined): void {
+  // an older build's copies of notes ("c:<id>" fields, re-review I-1) folded into the notes, both sides alike
+  const plain = foldStrayNotes(plain0);
+  const prev = prev0 && foldStrayNotes(prev0);
   if (prev && same(prev, plain)) return; // untouched (the common case: every section the operation did not change)
   const map = sectionByKey(spine, key);
   if (!(map instanceof Y.Map)) return;

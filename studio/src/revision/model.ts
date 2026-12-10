@@ -652,7 +652,9 @@ export function useSectionEditorial(sectionMap: Y.Map<unknown> | null): {
     const on = (evs: Y.YEvent<Y.AbstractType<unknown>>[]) => {
       const mine = evs.some((e) => {
         if (e.target !== sectionMap) return true; // inside an entry: only notes are nested maps under a section
-        return [...e.keys.keys()].some((k) => noteFieldOfKey(k) !== null);
+        // an entry, the field stored whole, or an older build's copy of a note ("c:<id>", re-review I-1; a deleted
+        // key's old value is not at hand, so any key of that shape counts)
+        return [...e.keys.keys()].some((k) => noteFieldOfKey(k) !== null || k.startsWith('c:') || k.startsWith('r:'));
       });
       if (mine) setData(read());
     };
