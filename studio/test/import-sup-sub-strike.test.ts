@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from 'vitest';
 import { toDoc, toText, type ConvertStats } from '../../src/book/editor/convert.js';
-import { blocksOf, CLEAR, docx, epub, figures, importFile, odt, oh, page, rtfDoc, rtfEsc, rtfH, rw, setupImport, W_NS, wp, xml, type Got, type Sec } from './import-given';
+import { blocksOf, CLEAR, docx, epub, figures, importFile, odt, oh, page, pdf, pdfPara, rtfDoc, rtfEsc, rtfH, rw, setupImport, W_NS, wp, xml, type Got, type Sec } from './import-given';
 
 /* Superscript, subscript and strikethrough kept from imports (step 3 of 3; the design: docs/superpowers/specs/
    2026-12-09-sup-sub-strike-design.md, "Imports"). V, 2026-12-09: keep what arrives. Each importer stores the marks it
@@ -150,4 +150,87 @@ describe('Task 1: a sub-heading inside a chapter is read by inlineMd, so its wor
       expect(blocksOf(String(chapter(g, /Dawn/)?.content)), shape(g)).toEqual(['The first.', '# The ' + BS + '<sub> Shelf', 'Under it.']);
       expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
     }, 120_000);
+});
+
+describe('Task 2: Markdown keeps the three marks it reads; code, an unpaired tag and a fenced block are words', () => {
+  const MD = [
+    '# Chapter 1: Dawn',
+    '10<sup>3</sup> and H<sub>2</sub>O and ~~gone~~',
+    'Struck <s>a</s>, <del>b</del>, <strike>c</strike>; raised <span style="vertical-align:super">3</span>.',
+    'Nested <b><s>x</s></b> and <s><b>y</b></s>.',
+    'Linked [<s>x</s>](https://example.com/) and <s>[y](https://example.com/)</s>.',
+    'Code `<sup>` stays words.',
+    'Across <s>one<br>two</s> here.',
+    '<s>first' + NL + NL + 'second</s>',
+    'Salted<sup>[^1]</sup> fish.',
+    '```' + NL + 'H<sub>2</sub>O as typed' + NL + '```',
+    '[^1]: A note.',
+    '# Chapter 2: Lamp of 10<sup>3</sup>',
+    'The second.',
+    '# Chapter 3: The `<s>` Lamp',
+    'The third.',
+  ].join(NL + NL) + NL;
+  const STORED = [
+    LINE1,
+    'Struck <s>a</s>, <s>b</s>, <s>c</s>; raised <sup>3</sup>.',
+    'Nested **<s>x</s>** and **<s>y</s>**.',
+    'Linked [<s>x</s>](https://example.com/) and [<s>y</s>](https://example.com/).',
+    'Code ' + BS + '<sup> stays words.',
+    'Across <s>one</s>' + BS + NL + '<s>two</s> here.',
+    '<s>first</s>',
+    '<s>second</s>',
+    'Salted[^1] fish.',
+    'H' + BS + '<sub>2' + BS + '</sub>O as typed',
+  ];
+  it('md', async () => {
+    const g = await importFile('marks.md', null, MD);
+    const ch = chapter(g, /Dawn/);
+    const blocks = blocksOf(String(ch?.content));
+    expect(blocks.slice(0, STORED.length), shape(g)).toEqual(STORED);
+    expect(blocks).toContain('[^1]: A note.');
+    expect(pairsPerLine(String(ch?.content))).toBe(true);
+    for (const b of STORED.slice(0, 8)) expect(editorKeeps(b), b).toEqual({ same: true, raw: 0 });
+    // the section titles are plain fields: their words, no tag, no backslash
+    expect(chapter(g, /Lamp of/)?.title, shape(g)).toBe('Lamp of 103');
+    expect(chapter(g, /The .* Lamp/)?.title, shape(g)).toBe('The <s> Lamp');
+    // the raised word lost from a title is reported as a heading's formatting is (fmtHeading), as in every format
+    expect(items(g, 'fmtHeading').length, JSON.stringify(g.rep.items.map((it) => it.kind))).toBe(1);
+    expect(items(g, 'strike')).toEqual([]);
+    expect(items(g, 'subsup')).toEqual([]);
+    // kept: ~~gone~~, a, b, c, x, y, x, y, one/two, first/second; 3, 2 and the styled span's 3 (not the title's)
+    expect(carried(g), JSON.stringify(carried(g))).toMatchObject({ strike: 10, subsup: 3 });
+    expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  }, 120_000);
+  it('md: an exact tag with no partner is given back as typed, with the escape', async () => {
+    const g = await importFile('unpaired.md', null, '# Chapter 1: Dawn' + NL + NL + 'An unpaired <s> opens, and a </sup> closes nothing.' + NL + NL + '# Chapter 2: Noon' + NL + NL + 'The second.' + NL);
+    expect(blocksOf(String(chapter(g, /Dawn/)?.content)), shape(g)).toEqual(['An unpaired ' + BS + '<s> opens, and a ' + BS + '</sup> closes nothing.']);
+    expect(editorKeeps('An unpaired ' + BS + '<s> opens, and a ' + BS + '</sup> closes nothing.')).toEqual({ same: true, raw: 0 });
+    /* The tally is not asserted here. Its file side (irTallyText) reads ANY known tag on a line as markup, paired or
+       not, while the reader keeps an unpaired one as words: an unpaired <b>, which this change does not touch, shows
+       the same disagreement on this branch (bookOnly "<" and "b", measured 2026-12-10 with a probe). That is the
+       tally's own, older defect, reported with this change, not hidden by it. */
+  }, 120_000);
+  it('md: an entity the file writes for "<" stays the characters the file holds', async () => {
+    const g = await importFile('entity.md', null, '# Chapter 1: Dawn' + NL + NL + 'An entity &lt;s&gt;x&lt;/s&gt; here.' + NL + NL + '# Chapter 2: Noon' + NL + NL + 'The second.' + NL);
+    expect(blocksOf(String(chapter(g, /Dawn/)?.content)), shape(g)).toEqual(['An entity &lt;s&gt;x&lt;/s&gt; here.']);
+    expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  }, 120_000);
+});
+
+describe('Task 2: a plain-text file and a PDF mark nothing: a tag in them is the writer\'s words', () => {
+  it('txt', async () => {
+    const g = await importFile('marks.txt', null, ['Chapter 1: Dawn', 'Water is H<sub>2</sub>O, and <s>this</s> stays.', 'Chapter 2: The <s> Lamp', 'The second.'].join(NL + NL) + NL);
+    expect(blocksOf(String(chapter(g, /Dawn/)?.content)), shape(g)).toEqual(['Water is H' + BS + '<sub>2' + BS + '</sub>O, and ' + BS + '<s>this' + BS + '</s> stays.']);
+    expect(chapter(g, /Lamp/)?.title, shape(g)).toBe('The <s> Lamp');
+    expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  }, 120_000);
+  it('pdf', async () => {
+    const g = await importFile('marks.pdf', await pdf([
+      { text: 'Chapter 1', size: 26, gap: 40 }, ...pdfPara('Water is H<sub>2</sub>O, and <s>this</s> stays on the page as the writer typed it.'),
+      { text: 'Chapter 2', size: 26, gap: 40 }, ...pdfPara('The second chapter holds no tag at all, only its words.'),
+    ]), '');
+    const ch = g.secs.find((s) => s.type === 'chapter' && /<sub>/.test(String(s.content)));
+    expect(String(ch?.content).replace(/\s+/g, ' '), shape(g)).toBe('Water is H' + BS + '<sub>2' + BS + '</sub>O, and ' + BS + '<s>this' + BS + '</s> stays on the page as the writer typed it.');
+    expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  }, 120_000);
 });

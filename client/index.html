@@ -41523,8 +41523,20 @@
             touched = true;
             return;
           }
+          /* BEUK:supsubs — its title is a plain field: a Markdown file's raised, lowered or struck words in it come across
+             plain (counted, as a heading's bold is), and words the reader escaped ("\<s>") are their characters again */
+          let plainTags = false;
+          if (ir && ir.format === "md" && h.text.indexOf("<") !== -1) {
+            const plain = inlineTagsStrip(h.text);
+            if (plain !== h.text) {
+              if (!h.bold && plain !== h.text.replace(/\\<(\/?(?:sup|sub|s))>/g, "<$1>") && ir.drops) ir.drops.fmtHeading = (ir.drops.fmtHeading || 0) + 1;
+              /* the marks irMdMarkup counted as kept here are not kept */
+              if (ir.carried) (h.text.match(/(?<!\\)<(?:s|sup|sub)>/g) || []).forEach((o) => { const k = o === "<s>" ? "strike" : "subsup"; if (ir.carried[k] > 0) ir.carried[k]--; });
+              h.text = plain; plainTags = true;
+            }
+          }
           /* it opens a section: the parser reads "#" and "##" lines, so a deeper mark is written as "#" */
-          if (h.bold || h.level > 2) { lines[h.i] = (h.level > 2 ? "#" : "#".repeat(h.level)) + " " + h.text; touched = true; }
+          if (h.bold || h.level > 2 || plainTags) { lines[h.i] = (h.level > 2 ? "#" : "#".repeat(h.level)) + " " + h.text; touched = true; }
         });
         return touched ? lines.join("\n") : src;
       }
@@ -47779,7 +47791,7 @@
         /* -- code spans: their inside is as typed, so it is set aside while the rest is read -- */
         const held = [];
         const hold = (s) => s.replace(/(?<!`)(`+)([^`\n](?:[^\n]*?[^`\n])?)\1(?!`)/g, (m, ticks, inner) => { bump("mono"); held.push(inner.trim()); return "" + (held.length - 1) + ""; });
-        const unhold = (s) => s.replace(/(\d+)/g, (m, k) => held[Number(k)]);
+        const unhold = (s) => s.replace(/(\d+)/g, (m, k) => held[Number(k)].replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — a code span's inside is the writer's words: a tag in it takes the escape */
         /* -- HTML set inside the text -- */
         const KNOWN = /^(?:a|abbr|address|article|aside|audio|b|bdi|bdo|big|blockquote|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|embed|figcaption|figure|font|footer|h[1-6]|header|hr|i|iframe|img|ins|kbd|li|main|mark|nav|object|ol|p|picture|pre|q|rp|rt|ruby|s|samp|script|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|tr|tt|u|ul|var|video|wbr)$/;
         const VOID = /^(?:br|hr|img|wbr|col|source|embed)$/;
@@ -47791,6 +47803,37 @@
           return o;
         };
         const hug = (inner, mark) => { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(inner); return m[2] ? m[1] + mark + m[2] + mark + m[3] : inner; };
+        /* BEUK:supsubs (V, 2026-12-09: keep what arrives) — a strikethrough, a raised or a lowered passage the file marks
+           (~~x~~, <s> <del> <strike>, <sup> <sub>, a span styled so) is kept as the stored tag, in the book's order (outer
+           to inner: link, bold/italic, s, sup/sub): where the words are wholly inside an outer layer (bold or italic, a
+           link, or a strikethrough when the tag is sup or sub) the tag goes inside it. A passage over a line break or a
+           blank line is marked line by line: no pair spans two lines or two blocks. Words already wholly in the same
+           mark, or raised inside lowered (the inner one wins, as the Word walk reads it), are left as they are. Each
+           passage kept is counted (ir.carried.strike, ir.carried.subsup). */
+        const kept = (k) => { ir.carried = ir.carried || {}; ir.carried[k] = (ir.carried[k] || 0) + 1; };
+        /* the words inside <x>…</x> when that one pair holds the whole of them, else null */
+        const whole = (core, x) => {
+          const o = "<" + x + ">", c = "</" + x + ">";
+          if (core.indexOf(o) !== 0 || core.slice(-c.length) !== c || core.length <= o.length + c.length) return null;
+          const mid = core.slice(o.length, -c.length);
+          let depth = 0;
+          for (const tk of mid.match(new RegExp("<\\/?" + x + ">", "g")) || []) { depth += tk.charAt(1) === "/" ? -1 : 1; if (depth < 0) return null; }
+          return depth === 0 ? mid : null;
+        };
+        const markIn = (core, tag) => {
+          let m, w;
+          if (whole(core, tag) != null) return core;
+          if (tag !== "s" && (whole(core, "sup") != null || whole(core, "sub") != null)) return core;
+          if ((m = /^(\*{1,3})([^*]+)\1$/.exec(core))) return m[1] + markIn(m[2], tag) + m[1];
+          if ((m = /^\[([^\]\n]+)\](\([^)\n]*\))$/.exec(core))) return "[" + markIn(m[1], tag) + "]" + m[2];
+          if (tag !== "s" && (w = whole(core, "s")) != null) return "<s>" + markIn(w, tag) + "</s>";
+          return "<" + tag + ">" + core + "</" + tag + ">";
+        };
+        const markMd = (inner, tag) => {
+          const out = inner.split("\n").map((l) => { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(l); return m[2] ? m[1] + markIn(m[2], tag) + m[3] : l; }).join("\n");
+          if (out !== inner) kept(tag === "s" ? "strike" : "subsup");
+          return out;
+        };
         const styled = (at) => !!(at.style || at.align || at.class || at.color || at.face || at.size);
         const voidTag = (name, at) => {
           if (name === "br") return IR_BR + "\n"; /* BEUK:breaksshown — the newline it always was, with the import's own mark of a break before it (white space to every rule here): irMdBreaks records it as a line end the writer made, and takes the mark out */
@@ -47808,8 +47851,8 @@
             case "b": case "strong": return hug(inner, "**");
             case "i": case "em": return hug(inner, "*");
             case "u": if (ink(inner)) bump("underline"); return inner;
-            case "s": case "del": case "strike": if (ink(inner)) bump("strike"); return inner;
-            case "sup": case "sub": if (ink(inner) && !/^\s*\[\^\d{1,3}\]\s*$/.test(inner)) bump("subsup"); return inner;
+            case "s": case "del": case "strike": return ink(inner) ? markMd(inner, "s") : inner; /* BEUK:supsubs — kept */
+            case "sup": case "sub": return ink(inner) && !/^\s*\[\^[^\]\s]+\]\s*$/.test(inner) ? markMd(inner, name) : inner; /* a note's mark ("[^1]", "[^salt]") raised is the note's, never the mark. BEUK:supsubs — any other is kept */
             case "code": case "kbd": case "samp": case "tt": if (ink(inner)) bump("mono"); return inner;
             case "pre": if (ink(inner)) bump("mono"); return "\n\n" + inner + "\n\n";
             case "a": {
@@ -47824,8 +47867,8 @@
               const f = docsCssFmt(at.style || "");
               let v = inner, known = false;
               if (f.u) { bump("underline"); known = true; }
-              if (f.s) { bump("strike"); known = true; }
-              if (f.sup || f.sub) { bump("subsup"); known = true; }
+              if (f.sup || f.sub) { v = markMd(v, f.sup ? "sup" : "sub"); known = true; } /* BEUK:supsubs — kept, inner to outer: sup/sub, then s, then bold and italic */
+              if (f.s) { v = markMd(v, "s"); known = true; }
               if (f.sc) { bump("smallcaps"); known = true; }
               if (f.mono || IR_MONO_FONT_RE.test(String(at.face || ""))) { bump("mono"); known = true; }
               if (f.b) { v = hug(v, "**"); known = true; }
@@ -47852,14 +47895,17 @@
           const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*?)?)\s*(\/?)>/g;
           const stack = [];
           let out = "", last = 0, m;
-          const giveBack = (from) => { for (let k = stack.length - 1; k >= from; k--) out = out.slice(0, stack[k].pos) + stack[k].raw + out.slice(stack[k].pos); stack.length = from; };
+          /* BEUK:supsubs — one of the six exact tags given back as typed is the writer's words: it takes the escape */
+          const asWords = (raw) => (/^<\/?(?:sup|sub|s)>$/.test(raw) ? "\\" + raw : raw);
+          const giveBack = (from) => { for (let k = stack.length - 1; k >= from; k--) out = out.slice(0, stack[k].pos) + asWords(stack[k].raw) + out.slice(stack[k].pos); stack.length = from; };
           while ((m = re.exec(s))) {
             const name = m[2].toLowerCase();
             if (!KNOWN.test(name)) continue;
+            if (asWords(m[0]) !== m[0] && m.index > 0 && s.charAt(m.index - 1) === "\\") continue; /* BEUK:supsubs — "\<s>": Markdown's own escape, the stored one, left as typed */
             if (m[1]) {
               let k = stack.length - 1;
               while (k >= 0 && stack[k].name !== name) k--;
-              if (k < 0) continue;
+              if (k < 0) { if (asWords(m[0]) !== m[0]) { out += s.slice(last, m.index) + asWords(m[0]); last = re.lastIndex; } continue; }
               out += s.slice(last, m.index); last = re.lastIndex;
               giveBack(k + 1);
               const open = stack.pop();
@@ -47876,7 +47922,9 @@
           return out;
         };
         const comments = (s) => s.replace(/<!--[\s\S]*?-->/g, () => { bump("markup"); return ""; });
-        const strikes = (s) => s.replace(/~~(?=\S)([^~\n]*?\S)~~/g, (m, inner) => { bump("strike"); return inner; });
+        /* BEUK:supsubs — ~~x~~ is a strikethrough, kept. Read after the tags, so one set wholly inside a raised or lowered
+           passage ("<sup>~~x~~</sup>") is set outside it, in the book's order */
+        const strikes = (s) => s.replace(/(<(sup|sub)>)?~~(?=\S)([^~\n]*?\S)~~(<\/(sup|sub)>)?/g, (m, o, ot, inner, c, ct) => (o && c && ot === ct ? (kept("strike"), "<s>" + o + inner + c + "</s>") : (o || "") + markMd(inner, "s") + (c || "")));
         const words = (s) => strikes(tags(comments(s)));
         const clean = (s) => unhold(words(hold(String(s == null ? "" : s))));
         /* -- tables written as HTML: the rows as every other format reads them; the caption is a line of the text -- */
@@ -47989,6 +48037,7 @@
           ir.docNotes.forEach((nt) => { nt.plain = structureText(nt.text); }); /* BEUK:asgiven — a note's text as the file gives it */
           body = irFlatLists(body, ir); /* BEUK:nestedlists */
           const pieces = parseManuscript(irPlainTextPrep(irMdSubHeadings(body, ir), ir), name.replace(/\.(md|markdown|txt)$/i, ""), ident); /* BEUK:headlevels */
+          if (!isMd) irTagWords(pieces, ir); /* BEUK:supsubs — a text file's tags are its words */
           replaceBodyChapters(pieces, name, ident);
           ["isbn", "publisher", "year"].forEach((f) => {
             if (!imprint[f]) return;
@@ -48880,6 +48929,27 @@
            "||…||", a bar again, never counted as words. */
         return structureText(parts.join("\n\n").replace(/(\|\|)?(█+(?:[  ]█+)*)(\|\|)?/g, (m, a, body, b) => (a && b) ? m : (a || "") + "||" + body.replace(/ /g, " ") + "||" + (b || ""))); /* BEUK:asgiven — as the file gives it */
       }
+      /* BEUK:supsubs (V, 2026-12-09) — a plain-text file and a PDF mark nothing: every "<s>", "</sup>" … in them is the
+         writer's words. Where the book reads its text through inlineMd (a section's text, a heading inside it, a note,
+         a table's cell) each takes the escape; a section's title is a plain field and keeps its characters as they are.
+         Called on the parsed pieces, before they are set in the book. A raw container's lines (a log: nothing in it is
+         a mark, every character shown as typed) are left as they are. */
+      function irTagWords(pieces, ir) {
+        const e = (v) => String(v == null ? "" : v).replace(/<\/?(?:sup|sub|s)>/g, "\\$&");
+        (pieces || []).forEach((p) => {
+          if (!Array.isArray(p.body)) return;
+          let raw = false;
+          p.body = p.body.map((l) => {
+            const om = String(l).match(CONTAINER_OPEN_RE);
+            if (om) { const k = containerKind(om[1].toLowerCase()); raw = !!(k && k.raw); return l; }
+            if (raw) { if (CONTAINER_CLOSE_RE.test(l)) raw = false; return l; }
+            return e(l);
+          });
+        });
+        if (ir.subs) ir.subs = ir.subs.map(e);
+        (ir.docNotes || []).forEach((nt) => { nt.text = e(nt.text); });
+        (ir.tables || []).forEach((tb) => { if (Array.isArray(tb.rows)) tb.rows = tb.rows.map((r) => (Array.isArray(r) ? r.map(e) : r)); });
+      }
       /* Markdown / plain text: the same break markers, as lines. */
       function irPlainTextPrep(raw, ir) {
         const lines = String(raw || "").replace(/\r\n?/g, "\n").split("\n");
@@ -48904,15 +48974,15 @@
             open = -1;
           });
         }
-        let fence = false;
+        let fence = false, lit = false;
         const fenced = [];
         const out = lines.map((line, li) => {
           fenced[li] = fence;
           if (/^\s*(```|~~~)/.test(line)) {
             fenced[li] = true;
             fence = !fence;
-            if (literalOpen.has(li)) return "::: log";
-            if (literalClose.has(li)) return ":::";
+            if (literalOpen.has(li)) { lit = true; return "::: log"; }
+            if (literalClose.has(li)) { lit = false; return ":::"; }
             /* BEUK:mdimport — a Markdown file's fenced block keeps its lines as typed; the fence marks are markup,
                not prose, and the typewriter face they ask for is counted, as every format's is */
             if (ir.format === "md") { if (fence) ir.drops.mono = (ir.drops.mono || 0) + 1; return ""; }
@@ -48921,6 +48991,9 @@
              them, as a paragraph from Word, ODT, RTF, a web page or an EPUB does; ordinary leading spaces are untouched
              (Markdown reads them), and so is a fenced block */
           if (!fence) line = line.replace(/^[ \t]*\u00A0[\u00A0 \t]*/, "");
+          /* BEUK:supsubs \u2014 a Markdown file's fenced block is the writer's words, stored as paragraphs the book reads: a tag
+             in it takes the escape (in a log container nothing is a mark, and nothing is escaped) */
+          if (fence && ir.format === "md" && !lit) return line.replace(/<\/?(?:sup|sub|s)>/g, "\\$&");
           if (fence || !(IR_BREAK_RE.test(line) || (ir.format === "txt" && line.trim() === "#"))) return line; /* BEUK:tallysaid — a plain-text file's lone "#": the scene break of standard manuscript format */
           const idx = ir.breaks.length;
           ir.breaks.push({ idx, marker: line.trim(), secId: null, prev: "", next: "" });
@@ -53056,6 +53129,7 @@
           const identity = pdfIdentity(ext, lay.blocks);
           const det = detectLanguageInText(raw);
           const pieces = parseManuscript(irPlainTextPrep(raw, ir), name.replace(/\.pdf$/i, ""), identity);
+          irTagWords(pieces, ir); /* BEUK:supsubs — a PDF's tags are its words */
           replaceBodyChapters(pieces, name, identity);
           offerDetectedLanguage(det);
           const rep = irFinish(ir, pieces, det);
