@@ -31261,7 +31261,7 @@
       }
       /* The bar as Word sets it: one full block per character, the
          spaces between words kept so the line can still wrap. */
-      const redactBlocks = (words) => String(words).trim().split(/\s+/).filter(Boolean).map((w) => "█".repeat([...w].length)).join(" ");
+      const redactBlocks = (words) => inlineTagsStrip(words).trim().split(/\s+/).filter(Boolean).map((w) => "█".repeat([...w].length)).join(" ");
       /* Plain text for every reader of the words (the narrator, read
          aloud): a redaction is said as "redacted", never its words. */
       /* BEUK:documents — an insert as a card: paper-white with its own
@@ -59665,8 +59665,8 @@
          Housekeeping checks assert on exactly what downloads. */
       function docxRun(text, opts) {
         opts = opts || {};
-        /* BEUK:asgiven — opts.caps: the run is SHOWN in capitals (Word's all-capitals character property, w:caps); its text stays the letters it was given. In w:rPr's own order: rStyle, b, i, caps, smallCaps, vertAlign. */
-        const rPr = (opts.b || opts.i || opts.sup || opts.link || opts.sc || opts.caps) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : "") + "</w:rPr>" : "";
+        /* BEUK:asgiven — opts.caps: the run is SHOWN in capitals (Word's all-capitals character property, w:caps); its text stays the letters it was given. In w:rPr's own order: rStyle, b, i, caps, smallCaps, strike, vertAlign. BEUK:supsubs — opts.strike, opts.sub (a writer's struck word, a lowered figure). */
+        const rPr = (opts.b || opts.i || opts.sup || opts.sub || opts.strike || opts.link || opts.sc || opts.caps) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.strike ? "<w:strike/>" : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : opts.sub ? '<w:vertAlign w:val="subscript"/>' : "") + "</w:rPr>" : "";
         /* BEUK:breaksshown — a line break the writer made, held in the text as U+E070 (paraBreaksHeld): a real Word break between two runs of the one look.
            (The character is written out here, not read from the constant the other surfaces share: the server's EPUB build lifts this function by name, src/book/epub/closure.ts, and its list of names stays as it is.) */
         const held = String.fromCharCode(0xE070);
@@ -59716,7 +59716,7 @@
              alternative would take the inner **…** and leave a stray *. */
           /* BEUK:notelabels — the last alternative is a note's mark under any label (noteMarkRe's pattern); the Word
              export reads each section through notesAsShown, so the mark holds the number the note shows */
-          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])/g; /* the fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
+          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\7>)[\s\S])+?)(?<!\\)<\/\7>/g; /* BEUK:supsubs — the sixth: an escaped tag, the writer's characters; the seventh and eighth: a mark and its words. The fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
           let out = "", last = 0, mm;
           while ((mm = re.exec(t)) !== null) {
             if (mm.index > last) out += plain(t.slice(last, mm.index), inh);
@@ -59724,7 +59724,9 @@
             else if (mm[2]) out += emit(mm[2].slice(2, -2), Object.assign({}, inh, { b: true }));
             else if (mm[3]) out += emit(mm[3].slice(1, -1), Object.assign({}, inh, { i: true }));
             else if (mm[4]) out += docxRun("[" + noteMarkShown(noteLabelOf(mm[4].slice(1, -1))) + "]", Object.assign({}, inh, { sup: true })); /* BEUK:notemarks — the writer's mark as typed, where a number would stand */
-            else out += plain(mm[5], inh);
+            else if (mm[5]) out += plain(mm[5], inh);
+            else if (mm[6]) out += plain(mm[6].slice(1), inh); /* BEUK:supsubs — "\<s>" is "<s>" */
+            else out += emit(mm[8], Object.assign({}, inh, docxMarkOpt(mm[7]))); /* BEUK:supsubs */
             last = mm.index + mm[0].length;
           }
           if (last < t.length) out += plain(t.slice(last), inh);
@@ -59732,13 +59734,17 @@
         };
         return emit(s, inh0 || {}) || docxRun("", {});
       }
+      /* BEUK:supsubs — a mark's Word run property, by its tag */
+      function docxMarkOpt(tag) { return tag === "s" ? { strike: true } : tag === "sup" ? { sup: true } : { sub: true }; }
       function docxLinkWordRuns(label, plain, inh) {
-        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)/g;
+        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\5>)[\s\S])+?)(?<!\\)<\/\5>/g;
         let out = "", last = 0, mm;
         const run = (t, o) => docxRun(t, Object.assign({ link: !plain }, inh || {}, o));
+        const again = (t, o) => docxLinkWordRuns(t, plain, Object.assign({}, inh || {}, o)); /* BEUK:supsubs — a mark inside bold, bold inside a mark */
         while ((mm = re.exec(label)) !== null) {
           if (mm.index > last) out += run(label.slice(last, mm.index), {});
-          out += mm[1] ? run(mm[1].slice(3, -3), { b: true, i: true }) : mm[2] ? run(mm[2].slice(2, -2), { b: true }) : run(mm[3].slice(1, -1), { i: true });
+          out += mm[1] ? again(mm[1].slice(3, -3), { b: true, i: true }) : mm[2] ? again(mm[2].slice(2, -2), { b: true }) : mm[3] ? again(mm[3].slice(1, -1), { i: true })
+            : mm[4] ? run(mm[4].slice(1), {}) : again(mm[6], docxMarkOpt(mm[5]));
           last = mm.index + mm[0].length;
         }
         if (last < label.length) out += run(label.slice(last), {});

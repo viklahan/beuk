@@ -12,7 +12,7 @@ let api: Api;
 const md = (t: string): string => String(api.inlineMd!(t, null));
 
 beforeAll(async () => {
-  await setupImport('inline-marks', ['inlineMd', 'contentBlocksToHtml', 'buildBookCss', 'countWords', 'insCleanText', 'acxPlainInline', 'tableCellBare']);
+  await setupImport('inline-marks', ['inlineMd', 'contentBlocksToHtml', 'buildBookCss', 'countWords', 'insCleanText', 'acxPlainInline', 'tableCellBare', 'docxInlineRuns']);
   api = (await importFile('seed.md', null, '# Chapter 1: Seed\n\nSeed.\n')).api;
 }, 120_000);
 
@@ -90,5 +90,41 @@ describe('the page around inlineMd', () => {
     expect(css).toMatch(/\.book s \{ text-decoration: line-through; \}/);
     // the note reference keeps its own rule, after the general one
     expect(css.indexOf('.book .endnote-ref')).toBeGreaterThan(css.indexOf('.book sup, .book sub'));
+  });
+});
+
+describe('the Word export', () => {
+  const w = (t: string): string => String(api.docxInlineRuns!(t));
+  const runOf = (xml: string, text: string): string => { const m = xml.match(new RegExp('<w:r>(?:(?!</w:r>).)*?<w:t xml:space="preserve">' + text + '</w:t></w:r>')); return m ? m[0] : ''; };
+
+  it('a superscript, a subscript and a strikethrough each become their run property', () => {
+    expect(runOf(w('10<sup>3</sup>'), '3')).toContain('<w:vertAlign w:val="superscript"/>');
+    expect(runOf(w('H<sub>2</sub>O'), '2')).toContain('<w:vertAlign w:val="subscript"/>');
+    expect(runOf(w('a <s>gone</s> b'), 'gone')).toContain('<w:strike/>');
+    for (const t of ['10<sup>3</sup>', 'H<sub>2</sub>O', 'a <s>gone</s> b']) expect(w(t), t).not.toMatch(/&lt;\/?su[pb]&gt;|&lt;\/?s&gt;/);
+  });
+
+  it('marks over the same words share one run, its properties in Word\'s order', () => {
+    expect(runOf(w('**<s><sup>4</sup></s>**'), '4')).toContain('<w:rPr><w:b/><w:strike/><w:vertAlign w:val="superscript"/></w:rPr>');
+  });
+
+  it('the escape: \\<s>x\\</s> is the characters "<s>x</s>", no strikethrough', () => {
+    const xml = w('\\<s>x\\</s>');
+    // the words a reader sees, run after run (the escape may sit in a run of its own, with the same properties)
+    expect([...xml.matchAll(/<w:t xml:space="preserve">([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')).toBe('&lt;s&gt;x&lt;/s&gt;');
+    expect(xml).not.toContain('<w:strike/>');
+    expect(xml).not.toContain('\\');
+  });
+
+  it('link words carry the mark', () => {
+    const xml = w('[H<sub>2</sub>O](https://x.test)');
+    expect(runOf(xml, '2')).toContain('<w:vertAlign w:val="subscript"/>');
+    expect(xml).not.toContain('&lt;sub&gt;');
+  });
+
+  it('a note mark beside a mark is still the note\'s raised mark', () => {
+    const xml = w('x<sup>2</sup>[^1]');
+    expect(runOf(xml, '2')).toContain('superscript');
+    expect(xml).toContain('>[1]</w:t>');
   });
 });
