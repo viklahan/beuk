@@ -121,11 +121,13 @@ describe('the submission manuscript and the ACX script in the studio (F5, F6)', 
     for (const id of ['btnMsOpen', 'btnAcxOpen']) expect(($(id).closest('.fmt-sec') as HTMLElement).style.display, id).toBe('');
     expect($('btnMsOpen').textContent).toBe(t('ms.open'));
     expect($('btnAcxOpen').textContent).toBe(t('acx.open'));
-    const order = Array.from(document.querySelectorAll('#modalExport .fmt-sec h3')).map((h) => h.getAttribute('data-i18n'));
+    // a heading 2.0 renders itself (a React section: the outline export) is named by its section's id
+    const order = Array.from(document.querySelectorAll('#modalExport .fmt-sec h3')).map((h) => h.getAttribute('data-i18n') ?? '#' + h.closest('.fmt-sec')!.id);
     // the export screen's groups (src/export/groups.ts, 2026-11-23) keep 1.0's order inside each: the manuscript follows
     // Word in "Manuscript and other files", the ACX script is the next group; the print interior, which 1.0 has after
-    // them, now stands earlier, in the Print group, so the box set follows
-    expect(order.slice(order.indexOf('exp.docxH'), order.indexOf('exp.docxH') + 4)).toEqual(['exp.docxH', 'ms.secH', 'acx.secH', 'exp.boxsetH']);
+    // them, now stands earlier, in the Print group, so the box set follows. The outline export (2026-12-09) closes the
+    // "Manuscript and other files" group, after the manuscript
+    expect(order.slice(order.indexOf('exp.docxH'), order.indexOf('exp.docxH') + 5)).toEqual(['exp.docxH', 'ms.secH', '#outlineExportSec', 'acx.secH', 'exp.boxsetH']);
     expect(order.indexOf('exp.printH')).toBe(order.indexOf('exp.preflightH') + 1);
     expect([$('btnDownloadDocx'), $('btnMsOpen'), $('btnAcxOpen')].map((b) => b.closest('[data-exg]')?.getAttribute('data-exg'))).toEqual(['files', 'files', 'audio']);
     // one control, one meaning: each label once in the studio

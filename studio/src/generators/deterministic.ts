@@ -15,6 +15,7 @@ import {
   type GeneratedItem,
   type ImageAspect,
   type ImageMedium,
+  type ImageMood,
   type ImagePromptItem,
   type ImageUse,
   type NameGender,
@@ -1432,6 +1433,388 @@ const PROMPT_TEMPLATES: Readonly<Record<PromptKind, readonly { title: string; pr
   ],
 };
 
+type PremiseDomain = 'maritime' | 'transit' | 'archive' | 'domestic' | 'espionage' | 'gothic' | 'speculative' | 'general';
+
+interface PremiseExpansion {
+  domain: PremiseDomain;
+  anchor: string;
+  sensoryOpening: string;
+  physicalCue: string;
+  complication: string;
+  closingBeat: string;
+  visualForeground: string;
+  visualEnvironment: string;
+  visualAtmosphere: string;
+}
+
+const PREMISE_DOMAIN_PACKS: Readonly<
+  Record<
+    PremiseDomain,
+    {
+      openings: readonly string[];
+      cues: readonly string[];
+      complications: readonly string[];
+      closings: readonly string[];
+      visFore: readonly string[];
+      visEnv: readonly string[];
+      visAtmos: readonly string[];
+    }
+  >
+> = {
+  maritime: {
+    openings: [
+      'Low salt mist rolls off the outer breakwater while rigging clicks steadily against wet timber pilings.',
+      'Before the harbour bells strike the turn of the tide, oil-sheened water slaps against the lower stone steps.',
+      'A damp easterly carries tar, brine, and diesel exhaust down the granite quay as lantern glass beads with spray.',
+    ],
+    cues: [
+      'A salt-stiffened customs docket lies weighted beneath a brass parallel ruler, one column scraped thin by a knife blade.',
+      'Damp twine still clings to the oilskin packet, and fresh harbour mud tracks across the floorboards toward the outer latch.',
+      'Two tide-tables pinned side by side disagree by forty minutes—the exact window when the pilot launch slipped its mooring.',
+    ],
+    complications: [
+      'Outside the frosted transom, a watchman’s boots pause at the top of the slipway, his storm lamp swinging once before steadying on the doorway.',
+      'The harbourmaster’s whistle cuts through the fog two piers away, signaling that the outbound lock gates will close in less than twelve minutes.',
+      'A deckhand who swore he never came ashore last night leans against the bollard across the lane, rolling an unlit matchstick between his knuckles.',
+    ],
+    closings: [
+      'Force {personA} to choose before the tide turns: conceal the discrepancy to keep {personB} off the manifest, or hand it over and burn their own safe passage.',
+      'Let the scene pivot when {personA} notices a dry watermark or folded receipt that proves {personB} was already aboard before the storm broke.',
+      'End the beat with a physical exchange across the rain-slick sill where neither character names the real cargo aloud.',
+    ],
+    visFore: [
+      'coiled hemp hawser, weathered brass harbour lantern, and salt-stained ledger pages spread across wet timber planks',
+      'a waxed oilskin satchel resting beside an iron mooring cleat and tide-marked stone steps',
+      'folded maritime charts weighted by a tarnished pocket compass on a scarred dockside table',
+    ],
+    visEnv: [
+      'stone quay walls, dark schooner masts fading into sea fog, and glowing customs-house windows along the waterfront',
+      'timber warehouse gables overhanging a slick cobblestone slipway and iron harbour cranes in misty distance',
+      'narrow coastal piers receding into low silver surf beneath a slate-grey headland',
+    ],
+    visAtmos: [
+      'drifting sea fret catching warm lantern reflections on damp flagstones and dark tidal water',
+      'wind-driven spray and layered harbour mist softening distant rigging into delicate ink silhouettes',
+      'cool pre-dawn maritime haze contrasting against amber oil-lamp pools along the pier',
+    ],
+  },
+  transit: {
+    openings: [
+      'Under the iron-ribbed concourse roof, a departure board clacks through its final turnover while steam curls past the ticket barrier.',
+      'Rain streaks the compartment glass as the night coach idles beside the border siding, brake valves hissing in the cold air.',
+      'Yellow platform lamps throw long wet reflections across the ballast while the last porter wheels a nearly empty trolley down the concrete apron.',
+    ],
+    cues: [
+      'A punched transit stub bears a station stamp from three towns back, though the ink on the luggage tag is barely dry.',
+      'Inside the coat lining sits a folded timetable with two night connections circled in blunt red pencil and a third crossed out twice.',
+      'The customs barrier clerk taps the counter twice with a rubber stamp whenever an inspector steps out of earshot.',
+    ],
+    complications: [
+      'Two uniformed inspectors board at the rear vestibule, working forward seat by seat with clipboards held tight against their coats.',
+      'A sharp whistle echoes down the platform: the express will pull clear of the junction in four minutes, with or without both passengers aboard.',
+      'Through the steamed buffet window, {personB} spots a familiar overcoat waiting beside the luggage lockers—the one face that should never have known this route.',
+    ],
+    closings: [
+      'Stage the decisive moment on the threshold of the moving carriage, where stepping aboard means abandoning {object} and staying behind means answering questions.',
+      'Let {personA} test {personB}’s alibi using nothing more than a mismatched platform number and a half-second hesitation.',
+      'Close on the quiet click of the compartment latch as the train gathers speed and the station lights blur past.',
+    ],
+    visFore: [
+      'a scuffed leather valise, folded railway timetable, and punched brass-edged pass resting on a damp wooden bench',
+      'a rain-beaded carriage window frame with gloved hands clutching a tied parcel beside a corridor brass rail',
+      'iron platform bollards, glistening slate paving, and a dropped leather glove near the yellow safety line',
+    ],
+    visEnv: [
+      'soaring vaulted iron-and-glass station arches, idling dark passenger coaches, and distant signal gantries in wet mist',
+      'a rain-slick border checkpoint booth, lowered striped barrier arm, and narrow timber waiting shed beside dark pines',
+      'long perspective rails converging under misty overhead catenary wires and glowing signal lamps',
+    ],
+    visAtmos: [
+      'billowing locomotive steam and rain-soaked air diffusing pools of tungsten lamp glow across wet stone',
+      'crisp midnight chill with gleaming rail reflections and drifting mist beneath high iron trusses',
+      'hushed late-hour transit stillness broken only by distant signal glow and wet platform shadows',
+    ],
+  },
+  archive: {
+    openings: [
+      'Dust hangs motionless in the narrow slant of afternoon light falling between tall oak shelving and rows of linen-bound boxes.',
+      'The reading room smells of dry calfskin, iron-gall ink, and cedarwood drawers as a brass banker’s lamp buzzes softly overhead.',
+      'Outside the high leaded windows, wind rattles the courtyard plane trees while pages rustle dryly across the baize-covered table.',
+    ],
+    cues: [
+      'A razor-clean stub remains inside the sewn binding where a single folio was removed years ago, leaving only an offset smudge of red wax on the facing leaf.',
+      'Two marginal annotations in different hands argue over the same boundary line, one dated six days before the inquiry officially opened.',
+      'Beneath the catalog slip rests a faint graphite rubbing of an official seal that never appeared in the published minutes.',
+    ],
+    complications: [
+      'The head archivist’s key ring jingles at the far end of the gallery; closing bell is ten minutes away, and overnight removals require a counter-signature.',
+      'A clerk brings a fresh ledger stack to the next desk and lingers too long pretending to re-tie a cotton ribbon.',
+      'Comparing the two dates side by side reveals that whoever filed the index card also altered the provenance sheet.',
+    ],
+    closings: [
+      'Force {personA} to decide whether to transcribe the missing passage in haste, slip the loose leaf into their folio, or confront {personB} before the vault locks.',
+      'Let the turning point arrive in total silence when {personA} holds a single page up to the lamp and discovers a hidden watermark.',
+      'End as the iron gallery shutters come down, leaving both characters on the same side of a locked reading room.',
+    ],
+    visFore: [
+      'an open cloth-bound ledger with a brass magnifying glass, silk bookmark ribbons, and tied bundles of cream correspondence on green baize',
+      'folded architectural maps pinned with brass weights beside an inkwell, steel dip pen, and cracked red wax seal',
+      'stacked archival folios with hand-numbered spine labels and a single loose engraved sheet catching oblique lamp light',
+    ],
+    visEnv: [
+      'towering dark oak bookcases, rolling iron gallery ladders, and tall arched windows overlooking misty stone rooftops',
+      'a narrow vaulted manuscript room lined with wooden map chests, brass sconces, and leaded glass clerestories',
+      'quiet municipal registry corridors with tall pigeonhole cabinets, worn parquet floors, and tall shadowed doors',
+    ],
+    visAtmos: [
+      'slanted shafts of pale window light illuminating drifting paper dust against deep walnut shadows',
+      'warm green-shaded desk light carving an intimate island of gold inside an otherwise hushed dark archive',
+      'quiet dry stillness, fine shadow gradations across antique paper fibers and carved timber shelves',
+    ],
+  },
+  domestic: {
+    openings: [
+      'Late afternoon light falls across pale squares on the wallpaper where framed photographs hung for forty winters, dust-free outlines still marking every nail.',
+      'A kettle ticks quietly as it cools on the tiled range while cardboard tea-chests and rolled rugs crowd the narrow hallway.',
+      'Cold air seeps beneath the garden door, carrying the sharp scent of wet cedar and dead leaves into rooms that have not been aired since autumn.',
+    ],
+    cues: [
+      'Tucked inside the false back of the linen drawer is a ribbon-bound bundle of receipts, keys, and one unmailed envelope addressed in careful pencil.',
+      'On the kitchen doorframe, faint pencil height-marks stop abruptly at a single year nobody in the family ever mentions at dinner.',
+      'A chipped porcelain dish on the mantelpiece holds three unfamiliar brass keys tagged with faded cloth labels.',
+    ],
+    complications: [
+      'The estate agent’s car crunches onto the gravel outside half an hour early, leaving almost no time to decide what stays with the house.',
+      '{personB} steps into the doorway holding an empty crate, immediately noticing that {personA} has closed the ledger flat against the table.',
+      'A neighbour knocks softly at the back porch with an old borrowed toolbox—and mentions in passing a visitor who came here the week before the funeral.',
+    ],
+    closings: [
+      'Build the scene around the small, ordinary chore of sorting cupboards until one guarded object forces forty years of polite silence to break.',
+      'Let {personA} offer a quiet compromise that reveals how much they are still hiding from {personB}.',
+      'Close on a small physical gesture—folding a cloth, pocketing a key, or leaving one drawer open—that redefines the relationship.',
+    ],
+    visFore: [
+      'an open wooden keepsake box, folded linen handkerchiefs, tarnished house keys, and handwritten envelopes arranged on a sunlit pine table',
+      'stacked packing crates, a half-empty china cabinet, and a worn wool coat draped across a bentwood chair',
+      'a weathered oak sideboard with faded rectangular sun-marks on the plaster wall above and an unsealed letter resting beside a glass vase',
+    ],
+    visEnv: [
+      'a quiet timber-framed parlour with tall sash windows overlooking an overgrown winter garden and slate-roofed cottages',
+      'a sun-washed narrow hallway with worn floorboards, stacked framed prints leaning against wainscoting, and an open staircase',
+      'an intimate coastal cottage interior with painted beadboard walls, rain-streaked panes, and quiet domestic stillness',
+    ],
+    visAtmos: [
+      'soft oblique winter sunlight resting on dust motes, pale plaster walls, and lived-in timber grain',
+      'quiet overcast northern light creating gentle pearlescent shadows and understated emotional warmth',
+      'late-day golden shafts cutting across an emptied room to highlight small lingering traces of human life',
+    ],
+  },
+  espionage: {
+    openings: [
+      'Sodium streetlamps buzz over wet asphalt while a tram rattles past the corner kiosk, drowning out voices for exactly six seconds.',
+      'In the corner booth of a half-empty café near the ministry square, condensation fogs the plate glass from the outside in.',
+      'A cold drizzle beads on dark wool shoulders as footsteps echo unevenly down the concrete stairwell beneath the post office.',
+    ],
+    cues: [
+      'Three numerals penciled inside the margin of a pocket newspaper match a frequency schedule that was supposed to be retired on Tuesday.',
+      'The duplicate key feels slightly too light in the palm—freshly filed brass disguised with lampblack along the teeth.',
+      'A folded teletype slip carries the right routing prefix but the wrong clerk’s initials in the bottom corner.',
+    ],
+    complications: [
+      'Across the square, a parked sedan’s side lights blink once—not a warning from an ally, because the pre-arranged signal was two short flashes.',
+      'The waiter refills the water carafe and leaves a folded check with a small pencil tick beside the tax line, signaling that the back exit is watched.',
+      '{personB} checks their wristwatch twice in thirty seconds, betraying that someone else expects a report before the hour strikes.',
+    ],
+    closings: [
+      'Force {personA} to test {personB}’s loyalty with a deliberately flawed detail—one only a genuine insider would catch and correct.',
+      'End the scene as {personA} walks calmly into the rain-slick street knowing the cover identity has perhaps one hour left.',
+      'Leave the closing line unspoken, communicated instead by which coat pocket receives {object}.',
+    ],
+    visFore: [
+      'a folded grey trench coat, brass cigarette case, and narrow teletype ribbon resting beside a porcelain cup on a wet café table',
+      'a leather briefcase angled beside rain-slick stone steps, a crumpled pocket schedule jutting slightly from its clasp',
+      'gloved hands adjusting a heavy wool collar under a sharp streetlamp shadow near an iron doorway grille',
+    ],
+    visEnv: [
+      'post-war stone ministry facades, wet tram tracks curving into fog, and glowing corner newsstand windows along a dark boulevard',
+      'a narrow concrete footbridge spanning dark canal water beneath stark modernist apartment blocks and misty streetlights',
+      'rain-glazed cobblestones outside an arched courtyard passage with long geometric shadows across weathered stucco',
+    ],
+    visAtmos: [
+      'stark single-source streetlamp cones slicing through cold drizzle and silver mist over gleaming dark pavement',
+      'high-contrast nocturnal chiaroscuro, wet concrete reflections, and tense cinematic shadow geometry',
+      'cool slate twilight pierced by isolated warm tungsten windows along a quiet European avenue',
+    ],
+  },
+  gothic: {
+    openings: [
+      'High above the slate roofs, iron weathervanes groan in the rising gale while rooks wheel silently around the darkened belfry.',
+      'Candles gutter inside their brass hurricane shades, throwing wavering ribs of shadow up the damp limestone pillars of the hall.',
+      'Woodsmoke and wet heather drift through the unlatched casement as distant thunder rolls across the black ridge.',
+    ],
+    cues: [
+      'Beneath the loose hearthstone lies a tin box wrapped in oiled linen, its lid scratched with tallies that match the dates in the parish register.',
+      'A bell-rope hangs frayed and warm from recent use, though the tower door has been padlocked since the first frost.',
+      'Fresh beeswax drips across the carved stone threshold—not old tallow, and not from any lantern kept by the household.',
+    ],
+    complications: [
+      'Somewhere along the upper landing, a floorboard shifts under careful weight, then goes utterly still while the wind rattles the ivy.',
+      'The housekeeper’s lantern appears at the turn of the drive earlier than promised, its beam sweeping across the wet yew hedge.',
+      '{personB} refuses to step across the stone threshold, eyes fixed on the small carved mark beside the lintel that {personA} never noticed until tonight.',
+    ],
+    closings: [
+      'Let the dread stay grounded in human secrets and physical evidence rather than easy spectacle—what was hidden here was hidden by living hands.',
+      'Force {personA} to decide whether to extinguish the lamp and listen in the dark, or call out and surrender the advantage of surprise.',
+      'End the scene with the first heavy drop of rain hitting the bell bronze overhead as the truth snaps into focus.',
+    ],
+    visFore: [
+      'a wrought-iron lantern glowing warmly beside wet stone steps, gnarled ivy vines, and a heavy brass-bound parish ledger',
+      'tarnished silver candlesticks, dripping beeswax, and a ribbon-tied iron key resting on a dark oak sill',
+      'moss-crested flagstones leading toward a studded oak door ajar by a narrow ribbon of amber candlelight',
+    ],
+    visEnv: [
+      'a weathered stone bell tower and slate-gabled manor rising above wind-bent yew trees against a brooding storm sky',
+      'narrow mullioned gallery windows, carved stone archways, and fog-wrapped moorland hills receding into indigo dusk',
+      'a steep cobbled parish lane winding past iron railings and wind-lashed cypress silhouettes beneath gathering clouds',
+    ],
+    visAtmos: [
+      'storm-heavy twilight with silver cloud breaks outlining stone spires and warm amber lantern glow cutting through deep shadow',
+      'brooding chiaroscuro light, drifting moor mist, and rich velvety charcoal shadows along wet masonry',
+      'dramatic wind-swept atmosphere where flickering indoor warmth meets cold slate-blue storm air',
+    ],
+  },
+  speculative: {
+    openings: [
+      'Amber curfew beacons pulse along the seawall transit deck as the last coastal shuttle hums softly on its magnetic cradle.',
+      'Fine condensation pearls across the double-glazed observation bay while distant orbital relays blink steadily through coastal haze.',
+      'Clean recessed floor strips cast pale blue light over brushed aluminum benches, humming faintly against the salt wind outside.',
+    ],
+    cues: [
+      'A handheld transit pass logs an unauthorized docking clearance from forty minutes ago—timestamped to a berth officially decommissioned last winter.',
+      'Beneath the service panel, an analog brass jumper wire bypasses the automated lock, placed by someone who knew the old blueprints by heart.',
+      'The telemetry printout shows normal power draw everywhere except the sealed cargo bay, where someone kept the heater running all night.',
+    ],
+    complications: [
+      'An overhead chime announces the final five-minute lock cycle; once the floodgates seal, no unregistered pass can clear the concourse until sunrise.',
+      'A harbor drone sweeps past the glass promenade, its pale optical sweep pausing half a beat longer on {personB}’s coat than on the empty benches.',
+      'The duty dispatcher lowers the microphone and switches to a closed local channel—meaning someone upstairs is already watching the feed.',
+    ],
+    closings: [
+      'Force {personA} to weigh the safety of staying inside the automated curfew zone against slipping through the maintenance lock with {personB}.',
+      'Let the human stakes outweigh the machinery: a handwritten note or worn keepsake exposes why {personB} risked the crossing.',
+      'End on the low resonant thrum of the departing hull as the barrier lights shift from amber to lock-red.',
+    ],
+    visFore: [
+      'wet brushed-steel deck railings, glowing amber boarding markers, and a weathered canvas pack beside a translucent transit pass',
+      'condensation-beaded panoramic glass framing a gloved hand resting on a matte aluminum control ledge',
+      'sleek low-profile transit bollards reflecting cool blue beacon light across rain-slick composite paving',
+    ],
+    visEnv: [
+      'a coastal glass-and-concrete shuttle terminal poised above dark tidal water with distant luminous sea-wall towers in mist',
+      'elevated transit causeways curving across a foggy estuary toward tiered futuristic waterfront terraces',
+      'minimalist cantilevered harbor docks and quiet geometric lightwells receding into marine twilight',
+    ],
+    visAtmos: [
+      'cool marine fog illuminated by restrained amber curfew beacons and crisp silver architectural reflections',
+      'sleek atmospheric dusk pairing deep slate-blue coastal mist with clean directional interior glow',
+      'quiet near-future stillness, fine water droplets catching soft cyan and warm tungsten rim light',
+    ],
+  },
+  general: {
+    openings: [
+      'Slanted late-day light cuts across the worn floorboards while street noise muffles behind heavy timber shutters.',
+      'Rain drums steadily against the outer eaves, sealing the room into an uneasy quiet where every small scrape of chair or paper sounds twice as loud.',
+      'Before the morning rush reaches the square, pale clear light picks out every nick in the woodwork and every hurried crease in the folded papers.',
+    ],
+    cues: [
+      'A single misaligned detail—a torn corner, an unmatching date, or a faintly smudged signature—contradicts the smooth story everyone agreed to repeat.',
+      'One sleeve is still damp from the outer lane even though {personB} insists they have been waiting indoors since noon.',
+      'Laid flat under good light, {object} reveals a faint second mark that only someone with intimate access could have left behind.',
+    ],
+    complications: [
+      'Footsteps pause outside the frosted glass door, giving both characters barely a minute to decide what stays visible on the table.',
+      'A third party who believes the matter already settled sends up a polite message requesting an immediate signature—turning delay itself into an admission.',
+      '{personB} answers the easiest question too quickly and lets the harder one hang unanswered while watching {personA}’s hands.',
+    ],
+    closings: [
+      'Drive the scene toward a clean, irreversible choice where politeness fails and one character has to show their true leverage.',
+      'Let the pivot arrive through an ordinary physical action—sliding {object} across the table, pocketing a receipt, or unlocking the side door.',
+      'Close on a resonant detail that lingers in the room after one character walks out.',
+    ],
+    visFore: [
+      'weathered timber table edges, tactile folded correspondence, and a single focal keepsake catching crisp oblique light',
+      'worn stone steps, textured wool drapery, and a quiet personal artifact resting near the lower foreground edge',
+      'lived-in architectural trim and tactile period materials framing the central narrative object in sharp focus',
+    ],
+    visEnv: [
+      'layered stone facades, narrow cobbled alleys, and tall shuttered windows receding gently into atmospheric distance',
+      'an intimate wood-paneled room with tall casement windows opening onto misty rooftops and changing skies',
+      'weathered civic arches and quiet rain-damp courtyards shaped by deep architectural depth',
+    ],
+    visAtmos: [
+      'directional natural light carving rich tonal separation across lived-in textures and receding shadow planes',
+      'quiet atmospheric mist softening background architecture while keeping foreground craft razor-clear',
+      'restrained cinematic chiaroscuro with warm human highlights balanced against cool ambient shadow',
+    ],
+  },
+};
+
+function detectPremiseDomain(premise: string, genre?: string, era?: string): PremiseDomain {
+  const hay = `${premise} ${genre ?? ''} ${era ?? ''}`.toLowerCase();
+  if (/harbour|harbor|sea|coast|ship|ferry|quay|tide|maritime|dock|lighthouse|vessel|sail|port|island/.test(hay)) return 'maritime';
+  if (/train|station|border|checkpoint|express|railway|carriage|coach|ticket|crossing|flight|road/.test(hay)) return 'transit';
+  if (/shuttle|orbit|curfew|future|21\d\d|22\d\d|sci-?fi|speculative|colony|beacon|station|cyber|drone|synth/.test(hay)) return 'speculative';
+  if (/spy|espionage|cipher|telegraph|cold war|agent|wire|signal|dossier|watcher|surveillance|intelligence|secret/.test(hay)) return 'espionage';
+  if (/bell|tower|gothic|parish|manor|haunt|storm|moor|crypt|abbey|cathedral|folk|curse|ghost|witch|raven/.test(hay)) return 'gothic';
+  if (/ledger|archive|letter|map|bookshop|book|manuscript|library|deed|diary|journal|folio|estate|will|ink|record/.test(hay)) return 'archive';
+  if (/house|home|family|sibling|winter|mother|father|inheritance|kitchen|attic|garden|empty|childhood|marriage/.test(hay)) return 'domestic';
+  return 'general';
+}
+
+/** Words a premise may be cut just before: a long search-like premise keeps its opening run up to one of them. */
+const PREMISE_CUT_BEFORE = new Set(['in', 'inside', 'into', 'on', 'onto', 'at', 'from', 'under', 'over', 'beneath', 'behind', 'beside', 'across', 'through', 'toward', 'towards', 'near', 'of', 'with', 'without', 'before', 'after', 'during', 'until', 'while', 'when', 'where', 'because', 'though', 'although', 'and', 'but', 'or', 'right', 'just']);
+const PREMISE_WHOLE_MAX = 14;
+
+/** The premise as the prompt carries it: the writer's own words, never cut inside. Up to 14 words, whole. Longer (a
+ *  search-like query): its first whole clause (cut at a comma, a semicolon or a spaced dash) if that is 3 to 14 words;
+ *  else the longest opening run of at most 14 words that ends just before a preposition or conjunction (at least 3
+ *  words); else whole. A hyphenated word is one word; no word is dropped from inside the run. */
+function distillPremiseAnchor(premise: string): string {
+  const clean = premise.replace(/\s+/g, ' ').trim().replace(/[.?!]+$/, '');
+  if (!clean) return '';
+  const words = clean.split(' ');
+  if (words.length <= PREMISE_WHOLE_MAX) return clean;
+  const clause = clean.split(/\s*[,;]\s*|\s+[—–-]\s+|—|–/)[0]?.trim() ?? '';
+  const n = clause ? clause.split(' ').length : 0;
+  if (n >= 3 && n <= PREMISE_WHOLE_MAX) return clause;
+  for (let end = PREMISE_WHOLE_MAX; end >= 3; end--) {
+    const next = words[end]?.toLowerCase().replace(/[^a-z]/g, '');
+    if (next && PREMISE_CUT_BEFORE.has(next)) return words.slice(0, end).join(' ');
+  }
+  return clean;
+}
+
+function analyzePremise(
+  premise: string,
+  genre: string | undefined,
+  era: string | undefined,
+  rng: () => number,
+): PremiseExpansion {
+  const domain = detectPremiseDomain(premise, genre, era);
+  const pack = PREMISE_DOMAIN_PACKS[domain];
+  return {
+    domain,
+    anchor: distillPremiseAnchor(premise),
+    sensoryOpening: pick(rng, pack.openings),
+    physicalCue: pick(rng, pack.cues),
+    complication: pick(rng, pack.complications),
+    closingBeat: pick(rng, pack.closings),
+    visualForeground: pick(rng, pack.visFore),
+    visualEnvironment: pick(rng, pack.visEnv),
+    visualAtmosphere: pick(rng, pack.visAtmos),
+  };
+}
+
 function generatePrompts(
   pool: LanguagePool,
   req: GenerateRequest,
@@ -1457,7 +1840,6 @@ function generatePrompts(
   const placeOrder = shuffled(rng, placeSrc);
 
   const premiseTrim = req.premise?.trim() || '';
-  const premiseClause = premiseTrim ? ` Everything turns on ${premiseTrim}.` : '';
   const items: PromptItem[] = [];
 
   for (let idx = 0; idx < req.count; idx++) {
@@ -1472,6 +1854,8 @@ function generatePrompts(
     const obj = objOrder[idx % objOrder.length]!;
     const role = roleOrder[idx % roleOrder.length]!;
     const pressure = pressureOrder[idx % pressureOrder.length]!;
+    const exp = analyzePremise(premiseTrim, req.genre, req.era, rng);
+
     const fill = (s: string) =>
       s
         .replace(/\{place\}/g, place)
@@ -1481,14 +1865,31 @@ function generatePrompts(
         .replace(/\{object\}/g, obj)
         .replace(/\{role\}/g, role)
         .replace(/\{pressure\}/g, pressure)
-        .replace(/\{premiseClause\}/g, premiseClause);
+        .replace(/\{premiseClause\}/g, '');
+
+    // Build a full-paragraph scene prompt (~125–175 words): sensory opening, core dramatic action,
+    // premise-woven physical evidence (never parroting the user's raw query), rising complication, and sharp closing beat.
+    const coreAction = fill(tpl.prompt).trim();
+    const premiseBridge = exp.anchor
+      ? `At the heart of the quiet standoff lies the matter of ${exp.anchor}, made tangible right on the table: ${fill(exp.physicalCue)}`
+      : fill(exp.physicalCue);
+    const fullParagraph = [
+      fill(exp.sensoryOpening),
+      coreAction,
+      premiseBridge,
+      fill(exp.complication),
+      fill(exp.closingBeat),
+    ]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     items.push({
       id: makeGeneratedId(promptKind, seed, idx, paramBag),
       kind: promptKind,
       language: req.language,
       title: capWords(fill(tpl.title), 15),
-      prompt: capWords(fill(tpl.prompt), 88),
+      prompt: capWords(fullParagraph, 235),
       hook: capWords(fill(tpl.hook), 34),
       seedRef: `det:${seed}:${idx}`,
     });
@@ -2007,12 +2408,40 @@ function generateChapterNames(
 }
 
 const IMAGE_MEDIUM_DESCRIPTIONS: Readonly<Record<ImageMedium, string>> = {
-  woodcut: 'end-grain boxwood relief woodcut engraving, razor-sharp burin hatching, matte carbon-black ink pressed onto warm cotton rag',
-  watercolor: 'dry-brush and transparent mineral watercolour wash over faint 2H graphite underdrawing on cold-press rag paper, unblended edges',
-  'oil-painting': 'alla prima muted oil study on raw linen, restrained impasto highlights, matte varnish, visible bristle economy',
-  'ink-etching': 'fine intaglio copperplate etching with aquatint tonal wash and crisp drypoint shadows on laid archival paper',
-  photography: 'medium-format 6x7 silver-gelatin documentary photograph, 80mm lens at f/4, natural grain, unretouched tonal separation',
-  linocut: 'hand-pulled two-block reduction linocut print, bold carved gouge geometry, slightly imperfect letterpress ink transfer on uncoated stock',
+  woodcut: 'hand-carved relief woodcut illustration, crisp crosshatched linework, rich carbon-black ink on warm cream rag paper, bold chiaroscuro contrast',
+  watercolor: 'transparent mineral watercolor painting over fine graphite linework on textured cold-press paper, luminous washes and delicate dry-brush detail',
+  'oil-painting': 'expressive matte oil painting on fine linen, visible painterly brushwork, rich tonal depth, subtle warm impasto highlights',
+  'ink-etching': 'fine copperplate ink etching with delicate aquatint shading, intricate pen hatching and atmospheric washes on warm archival paper',
+  photography: 'cinematic medium-format documentary photograph, 50mm prime lens at f/2.8, subtle silver-halide film grain, natural shallow depth of field',
+  linocut: 'hand-pulled two-color linocut print, bold carved geometric silhouettes, crisp graphic edges, tactile matte ink texture on uncoated paper',
+};
+
+const IMAGE_MOOD_DIRECTION: Readonly<Record<Exclude<ImageMood, 'auto'>, { lighting: string; palette: string; atmosphere: string }>> = {
+  atmospheric: {
+    lighting: 'diffused low-angle dusk light filtering through drifting mist and soft haze',
+    palette: 'slate blue, weathered stone, muted umber, and a restrained lantern-amber highlight',
+    atmosphere: 'hushed, misty, and deeply evocative',
+  },
+  dramatic: {
+    lighting: 'strong directional chiaroscuro key light carving deep sculptural shadows across the scene',
+    palette: 'deep charcoal, burnt sienna, storm indigo, and warm ochre rim light',
+    atmosphere: 'tense, cinematic, and high-contrast',
+  },
+  quiet: {
+    lighting: 'gentle overcast northern window light with soft, even tonal transitions',
+    palette: 'warm ivory, pale sage, dove grey, and soft sepia accents',
+    atmosphere: 'contemplative, intimate, and unhurried',
+  },
+  luminous: {
+    lighting: 'golden-hour directional sunlight catching dust motes, edges, and textured surfaces',
+    palette: 'honey gold, sunlit cream, cerulean sky, and rich terracotta shadows',
+    atmosphere: 'radiant, clear, and alive with warm air',
+  },
+  noir: {
+    lighting: 'stark single-source night lamp cutting across rain-slick surfaces and long oblique shadows',
+    palette: 'ink black, cool tungsten amber, wet slate, and pale silver highlights',
+    atmosphere: 'moody, nocturnal, and enigmatic',
+  },
 };
 
 const IMAGE_USE_ASPECT: Readonly<Record<ImageUse, ImageAspect>> = {
@@ -2024,109 +2453,431 @@ const IMAGE_USE_ASPECT: Readonly<Record<ImageUse, ImageAspect>> = {
   vignette: '1:1',
 };
 
-const IMAGE_USE_TEMPLATES: Readonly<
-  Record<ImageUse, readonly { title: string; prompt: string; alt: string }[]>
-> = {
+interface ImageTemplate {
+  title: string;
+  premiseTitle: string;
+  prompt: string;
+  premisePrompt: string;
+  alt: string;
+  premiseAlt: string;
+}
+
+const IMAGE_USE_TEMPLATES: Readonly<Record<ImageUse, readonly ImageTemplate[]>> = {
   cover: [
     {
-      title: 'Jacket Composition: {place} Foreground Study',
-      prompt: 'Literary book jacket artwork in 2:3 vertical proportion. Lower third foregrounds {subject} resting in sharp focus against {environment} of {place}; upper 40% holds calm uncluttered sky or wall tone for cover typography. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. No text, no lettering, no border frames, no glossy digital airbrushing.',
-      alt: 'Vertical book jacket artwork showing {subject} set against {place}.',
+      title: 'Vertical Key Art: {place} Foreground',
+      premiseTitle: 'Key Art: Focal Horizon Study',
+      prompt: 'Full-bleed vertical 2:3 fine-art illustration. Lower third focuses sharply on {object} set against {environment} of {place}, while the upper third opens into calm uncluttered sky and atmospheric negative space. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, edge-to-edge composition, matte archival finish.',
+      premisePrompt: 'Full-bleed vertical 2:3 fine-art illustration capturing {premise}, composed with strong foreground depth and generous open atmospheric negative space across the upper third. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, edge-to-edge composition, rich tactile surface.',
+      alt: 'Vertical fine-art illustration showing {object} framed against {place}.',
+      premiseAlt: 'Vertical fine-art illustration depicting {premise} with calm upper negative space.',
     },
     {
-      title: 'Jacket Study: Still-Life Emblem for {place}',
-      prompt: 'Restrained editorial cover still life framed off-centre on a clean tabletop surface inside {location}: {subject} angled toward the spine edge, leaving generous quiet negative space across the upper half for title type. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Zero text, zero logos, zero artificial bloom.',
-      alt: 'Editorial still-life book cover featuring {subject} inside {location}.',
+      title: 'Still-Life Composition: {location}',
+      premiseTitle: 'Key Art: Intimate Narrative Study',
+      prompt: 'Full-bleed vertical 2:3 intimate still-life artwork inside {location}: {object} arranged off-center on weathered timber in crisp focal clarity, with quiet shadowed wall space rising smoothly across the upper half. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, balanced editorial restraint.',
+      premisePrompt: 'Full-bleed vertical 2:3 evocative visual study centered on {premise}, framed off-center with layered depth and serene negative space sweeping across the top portion of the canvas. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, painterly tonal clarity.',
+      alt: 'Vertical still-life illustration of {object} inside {location}.',
+      premiseAlt: 'Vertical off-center visual study centered on {premise}.',
     },
     {
-      title: 'Jacket Perspective: Approach to {place}',
-      prompt: 'Architectural literary cover composition looking down an unpeopled street toward {environment} in {place}, with a single subtle focal cue of {subject} in the near foreground. Clean tonal breathing room across the top third for jacket typography. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. No embedded text, no watermarks.',
-      alt: 'Architectural vertical book cover view approaching {place} with {subject} in front.',
+      title: 'Architectural Perspective: {place}',
+      premiseTitle: 'Key Art: Wide Atmospheric Vista',
+      prompt: 'Full-bleed vertical 2:3 architectural vista looking down an empty passage toward {environment} in {place}, with {object} resting quietly in the near foreground. Clean atmospheric sky fills the upper third. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered illustration, strong foreground-to-background perspective.',
+      premisePrompt: 'Full-bleed vertical 2:3 wide cinematic composition depicting {premise}, leading the eye from intricate foreground texture into a misty distant horizon with airy negative space above. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, cohesive museum-grade framing.',
+      alt: 'Vertical architectural vista approaching {place} with {object} in the foreground.',
+      premiseAlt: 'Vertical cinematic vista illustrating {premise} against a wide horizon.',
+    },
+    {
+      title: 'Silhouette & Threshold: {place}',
+      premiseTitle: 'Key Art: Threshold & Silhouette',
+      prompt: 'Full-bleed vertical 2:3 graphic composition framing a lone figure in {wardrobe} standing at the threshold of {environment} in {place}, dramatic backlighting sculpting clean silhouettes and wide open twilight above. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, bold focal clarity.',
+      premisePrompt: 'Full-bleed vertical 2:3 graphic narrative illustration of {premise}, anchored by bold tonal silhouettes, strong diagonal lines, and calm open sky across the upper third. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered composition, clean edge-to-edge bleed.',
+      alt: 'Vertical silhouette artwork of a figure standing at the edge of {place}.',
+      premiseAlt: 'Vertical graphic silhouette artwork portraying {premise}.',
+    },
+    {
+      title: 'Elevated Overlook: {place}',
+      premiseTitle: 'Key Art: High-Angle Establishing View',
+      prompt: 'Full-bleed vertical 2:3 high-angle painterly view overlooking {environment} in {place}, crisp architectural rhythm below fading softly into atmospheric haze near the upper edge. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, serene visual breathing room.',
+      premisePrompt: 'Full-bleed vertical 2:3 elevated high-angle illustration evoking {premise}, rich storytelling details anchored in the lower half dissolving into quiet atmospheric mist near the top. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, timeless craft finish.',
+      alt: 'High-angle vertical illustration overlooking {place}.',
+      premiseAlt: 'High-angle vertical illustration evoking {premise} beneath soft mist.',
     },
   ],
   'chapter-plate': [
     {
-      title: 'Frontispiece Plate: {location}',
-      prompt: 'Full-page 3:4 chapter frontispiece for print press: quiet interior study of {location} in {place} where {subject} lies untouched near the edge of the frame, balanced with wide breathing margins for uncoated book paper. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. No captions, no borders, no digital gloss.',
-      alt: 'Chapter frontispiece plate showing {subject} inside {location}.',
+      title: 'Interior Plate: {location}',
+      premiseTitle: 'Chapter Plate: Quiet Interior Moment',
+      prompt: 'Full-bleed vertical 3:4 atmospheric interior illustration of {location} in {place}, where {object} rests untouched in crisp focus near the lower foreground amid soft shadowed architecture. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, balanced tonal contrast.',
+      premisePrompt: 'Full-bleed vertical 3:4 atmospheric editorial illustration of {premise}, composed with unhurried stillness, crisp focal detail, and soft tonal falloff into the surrounding space. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, rich shadow hierarchy.',
+      alt: 'Vertical atmospheric plate showing {object} inside {location}.',
+      premiseAlt: 'Vertical atmospheric plate illustrating {premise}.',
     },
     {
-      title: 'Chapter Plate: Window Over {place}',
-      prompt: 'Editorial chapter-opener plate framed from inside a tall window looking out onto {environment} in {place}, with {subject} placed deliberately on the sill in shallow depth of field. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Crisp shadow hierarchy legible in monochrome print. No text or signatures.',
-      alt: 'Chapter opener plate looking through a window toward {place} past {subject}.',
+      title: 'Window Study Over {place}',
+      premiseTitle: 'Chapter Plate: Framed Through Architecture',
+      prompt: 'Full-bleed vertical 3:4 illustration framed from inside a tall casement window looking out across {environment} in {place}, with {object} resting on the worn sill in shallow focus. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, crisp shadow separation.',
+      premisePrompt: 'Full-bleed vertical 3:4 narrative illustration framing {premise} through a natural architectural opening, pairing tactile near-foreground detail with atmospheric distance beyond. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, refined depth of field.',
+      alt: 'Vertical plate looking out a window over {place} past {object}.',
+      premiseAlt: 'Vertical plate framing {premise} through an architectural doorway or window.',
     },
     {
-      title: 'Chapter Plate: After Departure',
-      prompt: 'Quiet narrative plate depicting an empty threshold in {place} moments after someone has left—an angled chair, scuff of weather, and {subject} remaining in clear visual focus against {environment}. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. No lettering, no watermarks.',
-      alt: 'Quiet chapter plate of an emptied space in {place} with {subject} left behind.',
+      title: 'After Departure: {location}',
+      premiseTitle: 'Chapter Plate: Lingering Traces',
+      prompt: 'Full-bleed vertical 3:4 quiet narrative plate of an emptied room inside {location} moments after departure—an angled chair, weather at the glass, and {object} catching the light. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered illustration, understated emotional resonance.',
+      premisePrompt: 'Full-bleed vertical 3:4 quiet visual study evoking {premise} through environmental clues, weathered textures, and lingering stillness rather than overt action. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, poetic editorial restraint.',
+      alt: 'Vertical plate of an emptied interior in {location} with {object} left behind.',
+      premiseAlt: 'Vertical quiet environmental study evoking {premise}.',
+    },
+    {
+      title: 'Close Study: Tactile Detail',
+      premiseTitle: 'Chapter Plate: Close-Up Focal Study',
+      prompt: 'Full-bleed vertical 3:4 intimate close-up composition highlighting {object} against weathered stone and linen inside {location}, background melting into soft atmospheric blur. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, rich material texture.',
+      premisePrompt: 'Full-bleed vertical 3:4 close-up focal illustration highlighting the defining visual centerpiece of {premise}, captured with tactile surface grain and shallow painterly depth. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, intimate scale.',
+      alt: 'Close-up vertical study of {object} against textured surfaces.',
+      premiseAlt: 'Close-up vertical visual study focused on {premise}.',
+    },
+    {
+      title: 'Passage Through {place}',
+      premiseTitle: 'Chapter Plate: Threshold & Weather',
+      prompt: 'Full-bleed vertical 3:4 establishing plate of a narrow lane winding through {environment} in {place}, shifting weather and long architectural shadows guiding the eye inward. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, crisp depth and atmosphere.',
+      premisePrompt: 'Full-bleed vertical 3:4 establishing plate showing the setting and weather surrounding {premise}, using strong perspective lines and luminous atmospheric depth. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork, immersive sense of place.',
+      alt: 'Vertical establishing plate of a passage winding through {place}.',
+      premiseAlt: 'Vertical establishing plate capturing the setting and atmosphere of {premise}.',
     },
   ],
   'scene-illustration': [
     {
-      title: 'Scene Plate: The Exchange in {place}',
-      prompt: 'Horizontal 4:3 editorial book illustration inside {location} in {place}: two figures in {wardrobe} seated across a narrow table, posture guarded, with {subject} placed cleanly between them. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Natural documentary eye-level perspective, zero melodrama, no speech bubbles, no text.',
-      alt: 'Book illustration of two figures facing each other in {location} with {subject} between them.',
+      title: 'The Exchange at {location}',
+      premiseTitle: 'Scene Plate: Eye-Level Narrative Moment',
+      prompt: 'Widescreen 4:3 narrative illustration inside {location} in {place}: two figures in {wardrobe} seated across a narrow timber table, guarded body language, with {object} resting between them. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Natural eye-level cinematic framing, purely visual unlettered artwork.',
+      premisePrompt: 'Widescreen 4:3 cinematic narrative illustration of {premise}, captured from an intimate eye-level camera angle with natural human gesture, grounded environmental detail, and rule-of-thirds balance. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Horizontal narrative illustration of two figures in {location} with {object} between them.',
+      premiseAlt: 'Horizontal eye-level narrative illustration depicting {premise}.',
     },
     {
-      title: 'Scene Plate: Street Watch in {place}',
-      prompt: 'Horizontal narrative plate framed from a sheltered doorway in {place}: {environment} stretching into shallow depth while a lone figure in {wardrobe} pauses beside {subject}. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Composed with asymmetric rule-of-thirds restraint. No text, no glossy render artifacts.',
-      alt: 'Narrative illustration of a figure paused in {place} beside {subject}.',
+      title: 'Street Watch in {place}',
+      premiseTitle: 'Scene Plate: Over-the-Shoulder View',
+      prompt: 'Widescreen 4:3 narrative plate framed from a sheltered doorway in {place}: {environment} stretching into misty depth while a lone figure in {wardrobe} pauses beside {object}. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Asymmetric rule-of-thirds composition, purely visual unlettered artwork.',
+      premisePrompt: 'Widescreen 4:3 over-the-shoulder cinematic illustration immersing the viewer in {premise}, pairing soft foreground framing with crisp mid-ground storytelling detail and deep atmospheric perspective. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Horizontal narrative illustration of a figure paused in {place} beside {object}.',
+      premiseAlt: 'Horizontal over-the-shoulder illustration immersing the viewer in {premise}.',
     },
     {
-      title: 'Scene Plate: Late Work at {location}',
-      prompt: 'Horizontal interior illustration showing hands and torso of a figure in {wardrobe} examining {subject} under tight task illumination inside {location}, surrounding architectural detail falling cleanly into deep tonal shadow. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. No text, no watermarks.',
-      alt: 'Close interior scene illustration of a character examining {subject} inside {location}.',
+      title: 'Late Hours at {location}',
+      premiseTitle: 'Scene Plate: Pool of Task Light',
+      prompt: 'Widescreen 4:3 close interior scene showing the hands and shoulders of a figure in {wardrobe} examining {object} under a focused pool of warm task light inside {location}, surrounding room receding into velvet shadow. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork.',
+      premisePrompt: 'Widescreen 4:3 dramatic interior-lit illustration of {premise}, illuminated by a tight directional pool of light while outer architectural details dissolve into rich ambient shadow. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Horizontal interior illustration of a figure examining {object} under focused light.',
+      premiseAlt: 'Horizontal dramatic pool-of-light illustration of {premise}.',
+    },
+    {
+      title: 'Wide Tableau: {place}',
+      premiseTitle: 'Scene Plate: Wide Environmental Tableau',
+      prompt: 'Widescreen 4:3 wide environmental tableau across {environment} in {place}, small figures in {wardrobe} moving through the middle distance beneath sweeping skies and architectural scale. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, grand cinematic depth.',
+      premisePrompt: 'Widescreen 4:3 wide environmental tableau staging {premise} within a sweeping, lived-in landscape that emphasizes scale, weather, and quiet narrative tension. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Wide horizontal tableau set across {place} with figures in the distance.',
+      premiseAlt: 'Wide horizontal environmental tableau staging {premise}.',
+    },
+    {
+      title: 'Turning Point at {location}',
+      premiseTitle: 'Scene Plate: Low-Angle Dramatic Frame',
+      prompt: 'Widescreen 4:3 low-angle narrative scene inside {location}, strong architectural verticals rising above a poised figure in {wardrobe} with {object} catching the sharpest edge of light. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork, heightened dramatic momentum.',
+      premisePrompt: 'Widescreen 4:3 low-angle cinematic illustration of {premise}, using strong diagonal geometry, crisp directional light, and expressive brushwork to convey a decisive turning point. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Low-angle horizontal illustration set inside {location}.',
+      premiseAlt: 'Low-angle dramatic horizontal illustration capturing {premise}.',
     },
   ],
   map: [
     {
-      title: 'Cartographic Plate: District of {place}',
-      prompt: 'Fine-press hand-drawn book map of {place} and surrounding terrain, charting {mapFeatures}, with an understated geometric compass rose and a small marginalia study of {subject}. Medium: {mediumDesc}. Palette: {palette}. Crisp hierarchical line weights readable at 6x9 print trim size. Strictly no gibberish labels, no modern UI pins, no watermarks.',
-      alt: 'Hand-drawn fine-press book map of {place} charting surrounding routes and landmarks.',
+      title: 'Cartographic Plate: {place}',
+      premiseTitle: 'Cartographic Plate: Regional Terrain Chart',
+      prompt: 'Top-down 4:3 hand-drawn antique cartographic illustration of {place} and surrounding terrain, depicting {mapFeatures}, ornate geometric compass rose, fine stippled coastlines, and delicate contour hachures on warm ivory parchment. Style: {mediumDesc}. Palette: {palette}. Purely symbolic unlettered cartography, crisp hierarchical line weights.',
+      premisePrompt: 'Top-down 4:3 hand-drawn antique cartographic illustration inspired by {premise}, charting coastlines, elevation hachures, winding transit roads, key architectural landmarks, and an ornate compass rose on warm aged parchment. Style: {mediumDesc}. Palette: {palette}. Purely symbolic unlettered cartography, fine archival linework.',
+      alt: 'Top-down antique hand-drawn map of {place} charting routes and terrain.',
+      premiseAlt: 'Top-down antique hand-drawn regional map inspired by {premise}.',
     },
     {
-      title: 'Survey Plan: Environs of {place}',
-      prompt: 'Top-down archival cadastral plan of {place} showing {mapFeatures}, shaded contour hachures, scale bar geometry, and a corner cartouche echoing {subject}. Medium: {mediumDesc}. Palette: {palette}. Uncoated ivory paper ground, balanced gutters for two-page endpapers. No illegible fake text or glossy bevels.',
-      alt: 'Top-down archival survey plan of {place} with contour hachures and routes.',
+      title: 'Cadastral Survey: {place}',
+      premiseTitle: 'Cartographic Plate: Architectural Town Plan',
+      prompt: 'Top-down 4:3 archival cadastral town plan of {place}, charting {mapFeatures}, courtyard blocks, shaded elevation contours, and crisp crosshatched waterways on matte cream stock. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered architectural cartography, clean precision.',
+      premisePrompt: 'Top-down 4:3 archival cadastral survey plan visualizing the geography of {premise}, with crisp architectural footprints, dotted travel routes, contour lines, and delicate corner scrollwork on aged laid paper. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered cartography.',
+      alt: 'Top-down archival survey plan of {place} with blocks and contour lines.',
+      premiseAlt: 'Top-down archival town and terrain survey plan inspired by {premise}.',
     },
     {
-      title: 'Endpaper Chart: Approaches to {place}',
-      prompt: 'Minimalist literary endpaper chart mapping the approaches to {place}, detailing {mapFeatures} with clean dashed transit lines and subtle stippled relief anchored around {subject}. Medium: {mediumDesc}. Palette: {palette}. Clean print-ready contrast, no fake lettering, no watermarks.',
-      alt: 'Minimalist endpaper chart mapping the approaches and landmarks of {place}.',
+      title: 'Maritime & Route Chart: {place}',
+      premiseTitle: 'Cartographic Plate: Transit & Passage Chart',
+      prompt: 'Top-down 4:3 minimalist navigational route chart of the approaches to {place}, detailing {mapFeatures} with dashed passage lines, rhumb-line radiating geometry, and stippled relief. Style: {mediumDesc}. Palette: {palette}. Purely symbolic unlettered cartography, high-contrast line clarity.',
+      premisePrompt: 'Top-down 4:3 navigational passage chart evoking {premise}, featuring fine rhumb lines, dashed journey routes, tiny pictorial landmark icons, and shaded coastal or mountain relief on warm rag paper. Style: {mediumDesc}. Palette: {palette}. Purely symbolic unlettered cartography.',
+      alt: 'Minimalist navigational chart mapping approaches and routes around {place}.',
+      premiseAlt: 'Navigational route chart evoking the geography of {premise}.',
+    },
+    {
+      title: 'Bird’s-Eye Panorama: {place}',
+      premiseTitle: 'Cartographic Plate: Oblique Pictorial Map',
+      prompt: 'Oblique 4:3 bird’s-eye illustrated pictorial map overlooking {place} and {mapFeatures}, tiny hand-drawn rooftops, winding roads, and rolling terrain receding under soft cartographic clouds. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered artwork, rich heirloom detail.',
+      premisePrompt: 'Oblique 4:3 bird’s-eye illustrated pictorial map bringing to life the world of {premise}, rendered with miniature hand-drawn structures, winding paths, and layered hills on warm parchment. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered cartographic artwork.',
+      alt: 'Oblique bird’s-eye pictorial map overlooking {place}.',
+      premiseAlt: 'Oblique bird’s-eye pictorial map illustrating the setting of {premise}.',
+    },
+    {
+      title: 'Topographic Relief: {place}',
+      premiseTitle: 'Cartographic Plate: Layered Relief Study',
+      prompt: 'Top-down 4:3 sculptural topographic relief map around {place}, combining shaded valley contours, {mapFeatures}, fine grid parallels, and an understated compass star on textured archival paper. Style: {mediumDesc}. Palette: {palette}. Purely symbolic unlettered cartography.',
+      premisePrompt: 'Top-down 4:3 shaded topographic relief chart shaped around {premise}, blending sculpted terrain shadows, delicate latitude lines, tiny landmark vignettes, and clean visual balance on cream parchment. Style: {mediumDesc}. Palette: {palette}. Purely symbolic unlettered cartography.',
+      alt: 'Topographic relief map showing valleys and routes around {place}.',
+      premiseAlt: 'Shaded topographic relief map inspired by {premise}.',
     },
   ],
   portrait: [
     {
       title: 'Character Study: {person}',
-      prompt: 'Three-quarter editorial portrait of {person} wearing {wardrobe}, unposed and candid, resting one hand near {subject} with a muted suggestion of {environment} out of focus behind. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Restrained expression, authentic human proportions, no plastic skin, no text or frame borders.',
-      alt: 'Editorial three-quarter portrait of {person} alongside {subject}.',
+      premiseTitle: 'Portrait Study: Candid Three-Quarter View',
+      prompt: 'Vertical 3:4 candid three-quarter character portrait of {person} dressed in {wardrobe}, composed expression and natural posture, resting one hand beside {object} with {environment} softly blurred behind. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Authentic human anatomy and texture, purely visual unlettered artwork.',
+      premisePrompt: 'Vertical 3:4 candid three-quarter character portrait rooted in the world of {premise}, capturing an expressive, unposed human subject with authentic period clothing, natural skin texture, and evocative soft-focus background atmosphere. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Candid three-quarter portrait of {person} beside {object}.',
+      premiseAlt: 'Candid three-quarter character portrait rooted in {premise}.',
     },
     {
-      title: 'Window Study: {person} in {place}',
-      prompt: 'Quiet head-and-shoulders literary portrait of {person} turned slightly toward side window light inside {location}, dressed in {wardrobe}, with {subject} resting in the lower foreground margin. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Dignified unsentimental realism. No text or signatures.',
-      alt: 'Side-lit portrait study of {person} inside {location} with {subject}.',
+      title: 'Window Light Study: {person}',
+      premiseTitle: 'Portrait Study: Side-Lit Head & Shoulders',
+      prompt: 'Vertical 3:4 intimate head-and-shoulders portrait of {person} turned slightly toward soft side window light inside {location}, wearing {wardrobe}, calm thoughtful gaze and crisp tonal modeling. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Dignified painterly realism, purely visual unlettered artwork.',
+      premisePrompt: 'Vertical 3:4 intimate head-and-shoulders character portrait evoking {premise}, sculpted by soft directional window light, understated emotional intensity, and rich tactile brushwork. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Side-lit head-and-shoulders portrait of {person} inside {location}.',
+      premiseAlt: 'Side-lit intimate character portrait evoking {premise}.',
     },
     {
       title: 'Environmental Portrait: {person}',
-      prompt: 'Medium-wide character plate of {person} standing off-centre within {environment} of {place}, wearing {wardrobe} and carrying {subject}. Architecture frames the figure with calm negative space. Medium: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. No text, no watermarks, no exaggerated glamour.',
-      alt: 'Environmental portrait of {person} standing within {place} holding {subject}.',
+      premiseTitle: 'Portrait Study: Environmental Context',
+      prompt: 'Vertical 3:4 medium-wide environmental portrait of {person} standing off-center within {environment} of {place}, dressed in {wardrobe} and holding {object}, architecture framing the figure with serene negative space. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered artwork.',
+      premisePrompt: 'Vertical 3:4 medium-wide environmental portrait staging a protagonist from {premise} off-center within a detailed architectural or coastal backdrop, balancing human presence with atmospheric setting. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Environmental portrait of {person} standing in {place} holding {object}.',
+      premiseAlt: 'Medium-wide environmental character portrait from {premise}.',
+    },
+    {
+      title: 'Profile Silhouette: {person}',
+      premiseTitle: 'Portrait Study: Rim-Lit Profile',
+      prompt: 'Vertical 3:4 sculptural side-profile portrait of {person} in {wardrobe}, crisp rim lighting tracing hair and collar against a deep muted backdrop inspired by {location}. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Quiet classical poise, purely visual unlettered artwork.',
+      premisePrompt: 'Vertical 3:4 sculptural side-profile portrait inspired by {premise}, defined by luminous rim light along the face and shoulder against a dark, softly textured background. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Rim-lit profile portrait of {person} against a muted backdrop.',
+      premiseAlt: 'Sculptural rim-lit profile portrait inspired by {premise}.',
+    },
+    {
+      title: 'Seated Study: {person}',
+      premiseTitle: 'Portrait Study: Quiet Seated Pose',
+      prompt: 'Vertical 3:4 relaxed seated portrait of {person} in {wardrobe} leaning slightly forward beside a wooden table holding {object}, natural unguarded expression and shallow interior depth. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Purely visual unlettered fine-art portrait.',
+      premisePrompt: 'Vertical 3:4 quiet seated character portrait inspired by {premise}, showing expressive hands, lived-in wardrobe folds, and warm natural light falling across a thoughtful face. Style: {mediumDesc}. Lighting: {lighting}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Seated portrait of {person} resting beside {object}.',
+      premiseAlt: 'Quiet seated character portrait inspired by {premise}.',
     },
   ],
   vignette: [
     {
-      title: 'Chapter Tailpiece: {subject}',
-      prompt: 'Centered 1:1 book tailpiece vignette of {subject} isolated cleanly on plain unadorned warm paper white, delicate fading edges with no outer border box. Medium: {mediumDesc}. Palette: {palette}. Minimalist fine-press economy that scales down crisply to 1.5 inches in print. No text or frame.',
-      alt: 'Centered chapter tailpiece spot illustration of {subject} on plain paper.',
+      title: 'Tailpiece Emblem: {object}',
+      premiseTitle: 'Spot Vignette: Minimalist Emblem',
+      prompt: 'Centered square 1:1 minimalist fine-press spot illustration of {object} isolated cleanly on a solid warm ivory background with delicate fading edges and generous surrounding whitespace. Style: {mediumDesc}. Palette: {palette}. Crisp silhouette clarity, purely visual unlettered artwork.',
+      premisePrompt: 'Centered square 1:1 minimalist fine-press spot illustration distilling {premise} into a single iconic visual motif floating cleanly on solid warm ivory paper with soft faded edges and generous surrounding whitespace. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered emblem.',
+      alt: 'Centered minimalist spot illustration of {object} on warm ivory paper.',
+      premiseAlt: 'Centered minimalist spot vignette distilling {premise} on warm ivory paper.',
     },
     {
-      title: 'Title-Page Spot: {place} Detail',
-      prompt: 'Compact symmetrical fine-press spot illustration pairing {subject} with a small botanical or architectural detail drawn from {place}, floating on pure paper white with generous margin. Medium: {mediumDesc}. Palette: {palette}. Crisp ink-to-paper ratio for letterpress reproduction. No letters or watermarks.',
-      alt: 'Compact symmetrical spot illustration pairing {subject} with a detail from {place}.',
+      title: 'Botanical & Object Spot: {place}',
+      premiseTitle: 'Spot Vignette: Symmetrical Motif',
+      prompt: 'Centered square 1:1 symmetrical spot illustration pairing {object} with a delicate botanical sprig native to {place}, floating effortlessly on a clean cream paper field with wide breathing margins. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered fine-press ornament.',
+      premisePrompt: 'Centered square 1:1 symmetrical fine-press ornament evoking {premise} through two interlocking symbolic details framed by sparse botanical linework, floating cleanly on plain warm cream paper. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered artwork.',
+      alt: 'Symmetrical spot illustration pairing {object} with a botanical detail from {place}.',
+      premiseAlt: 'Symmetrical fine-press spot vignette evoking {premise}.',
     },
     {
-      title: 'Section Break Emblem: {subject}',
-      prompt: 'Understated horizontal-weighted spot study of {subject} resting alone on a small scrap of folded cloth, isolated on clean cream rag ground with zero background clutter. Medium: {mediumDesc}. Palette: {palette}. Editorial restraint suited to literary fiction. No text, no borders.',
-      alt: 'Understated spot study of {subject} isolated on plain cream paper.',
+      title: 'Quiet Still-Life Spot: {object}',
+      premiseTitle: 'Spot Vignette: Soft Vignetted Scene',
+      prompt: 'Centered square 1:1 understated spot study of {object} resting on a small folded scrap of linen, soft edges dissolving smoothly into a clean ivory background. Style: {mediumDesc}. Palette: {palette}. Refined editorial simplicity, purely visual unlettered artwork.',
+      premisePrompt: 'Centered square 1:1 delicate miniature vignette capturing the essence of {premise} inside an organic soft-edged pool of brushwork that fades cleanly into solid cream paper. Style: {mediumDesc}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Understated spot study of {object} isolated on plain ivory paper.',
+      premiseAlt: 'Miniature soft-edged vignette capturing the essence of {premise}.',
+    },
+    {
+      title: 'Architectural Medallion: {place}',
+      premiseTitle: 'Spot Vignette: Circular Cameo Detail',
+      prompt: 'Centered square 1:1 loose circular cameo vignette glimpsing {environment} in {place}, hand-drawn edges tapering gracefully into untouched warm paper white. Style: {mediumDesc}. Palette: {palette}. Delicate fine-press economy, purely visual unlettered artwork.',
+      premisePrompt: 'Centered square 1:1 hand-drawn circular cameo vignette depicting {premise} in miniature, delicate strokes tapering gracefully into an open warm ivory surround. Style: {mediumDesc}. Palette: {palette}. Mood: {atmosphere}. Purely visual unlettered artwork.',
+      alt: 'Circular cameo spot illustration glimpsing {place}.',
+      premiseAlt: 'Hand-drawn circular cameo vignette depicting {premise} in miniature.',
+    },
+    {
+      title: 'Divider Flourish: {object}',
+      premiseTitle: 'Spot Vignette: Horizontal Break Motif',
+      prompt: 'Centered square 1:1 horizontally balanced spot motif built around {object}, crisp graphic rhythm floating in generous open cream margin with clean negative space above and below. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered fine-press ornament.',
+      premisePrompt: 'Centered square 1:1 horizontally weighted spot motif inspired by {premise}, rendered with spare, confident strokes floating cleanly in wide cream whitespace. Style: {mediumDesc}. Palette: {palette}. Purely visual unlettered artwork.',
+      alt: 'Horizontally balanced spot motif built around {object}.',
+      premiseAlt: 'Horizontally balanced minimalist spot motif inspired by {premise}.',
+    },
+  ],
+};
+
+const IMAGE_USE_STAGING: Readonly<Record<ImageUse, readonly { composition: string; detail: string; finish: string }[]>> = {
+  cover: [
+    {
+      composition: 'Full-bleed vertical 2:3 fine-art key illustration anchored in the lower half with generous, calm atmospheric negative space sweeping across the upper third.',
+      detail: 'In the crisp near foreground, {visFore} catches oblique highlights while {visEnv} stretches into layered receding planes behind a solitary figure in {wardrobe}.',
+      finish: 'Purely visual unlettered edge-to-edge composition with balanced museum-grade restraint and matte archival texture.',
+    },
+    {
+      composition: 'Full-bleed vertical 2:3 intimate still-life key art framed off-center so quiet shadowed plaster and mist rise cleanly across the top third.',
+      detail: 'Set inside {location} of {place}, {object} rests beside {visFore} with lived-in tactile grain, while a tall window opens onto {visEnv} in soft depth.',
+      finish: 'Purely visual unlettered artwork, sculptural tonal separation, and timeless fine-press editorial poise.',
+    },
+    {
+      composition: 'Full-bleed vertical 2:3 sweeping architectural vista looking down a quiet threshold toward {environment}, leaving open twilight sky across the upper third.',
+      detail: 'Leading lines carry the eye past {visFore} in the foreground toward {visEnv} and a poised silhouette in {wardrobe} pausing in the middle distance.',
+      finish: 'Purely visual unlettered artwork, strong foreground-to-horizon perspective, and rich surface tooth.',
+    },
+    {
+      composition: 'Full-bleed vertical 2:3 graphic threshold composition sculpted by bold backlighting and calm uncluttered sky rising above the horizon line.',
+      detail: 'A figure in {wardrobe} stands half-turned beside {object} and {visFore}, framed against the brooding geometry of {visEnv} in {place}.',
+      finish: 'Purely visual unlettered artwork, clean edge-to-edge bleed, and unmistakable focal clarity.',
+    },
+    {
+      composition: 'Full-bleed vertical 2:3 elevated high-angle vista overlooking {environment} in {place}, dense architectural storytelling below dissolving smoothly into mist near the upper edge.',
+      detail: 'Tiny lived-in details—{visFore} along the lower vantage and the intricate rhythm of {visEnv} below—ground the scene with authentic period specificity.',
+      finish: 'Purely visual unlettered fine-art illustration with serene visual breathing room and heirloom tonal harmony.',
+    },
+  ],
+  'chapter-plate': [
+    {
+      composition: 'Full-bleed vertical 3:4 atmospheric interior plate composed with unhurried stillness and deep architectural perspective.',
+      detail: 'Inside {location} in {place}, {visFore} sits in razor-sharp foreground focus alongside {object}, while shadowed doorways reveal glimpses of {visEnv}.',
+      finish: 'Purely visual unlettered chapter-opening plate with nuanced shadow hierarchy and tactile paper feel.',
+    },
+    {
+      composition: 'Full-bleed vertical 3:4 study framed from inside a tall casement window looking outward across {environment} in {place}.',
+      detail: 'Weathered timber mullions and {visFore} anchor the near sill in crisp focus while {visEnv} unfolds beyond in layered atmospheric distance.',
+      finish: 'Purely visual unlettered illustration balancing intimate indoor craft against wide exterior weather.',
+    },
+    {
+      composition: 'Full-bleed vertical 3:4 quiet aftermath tableau capturing an emptied room moments after a hurried departure.',
+      detail: 'An angled chair, weather beading on the glass, {object} left untouched beside {visFore}, and soft shadows across {location} tell the story without a single figure.',
+      finish: 'Purely visual unlettered narrative plate with understated poetic restraint and deep tonal richness.',
+    },
+    {
+      composition: 'Full-bleed vertical 3:4 close-up focal study isolating tactile period craft against softly blurred architectural depth.',
+      detail: 'Centered on {object} resting amidst {visFore}, every scratch, crease, and woven fiber emerges clearly while {location} melts into quiet background shadow.',
+      finish: 'Purely visual unlettered fine-press study emphasizing authentic material texture and intimate scale.',
+    },
+    {
+      composition: 'Full-bleed vertical 3:4 establishing passage view leading the eye down a narrow rain-damp lane through {place}.',
+      detail: 'Long oblique architectural shadows, {visFore} tucked along the stone kerb, and {visEnv} receding into mist establish an immersive sense of place.',
+      finish: 'Purely visual unlettered artwork with crisp depth cues and lived-in environmental storytelling.',
+    },
+  ],
+  'scene-illustration': [
+    {
+      composition: 'Widescreen 4:3 eye-level narrative tableau staged along clean rule-of-thirds geometry inside {location} in {place}.',
+      detail: 'Two figures in {wardrobe} lean subtly across a narrow wooden table where {object} and {visFore} sit between them, surrounded by the lived-in texture of {visEnv}.',
+      finish: 'Purely visual unlettered cinematic book illustration with natural human posture and authentic gesture.',
+    },
+    {
+      composition: 'Widescreen 4:3 over-the-shoulder perspective framed through a sheltered stone doorway overlooking {environment}.',
+      detail: 'Softly blurred foreground framing gives way to a sharp mid-ground figure in {wardrobe} pausing beside {visFore} as {visEnv} stretches into atmospheric mist.',
+      finish: 'Purely visual unlettered narrative plate with asymmetric composition and deep visual momentum.',
+    },
+    {
+      composition: 'Widescreen 4:3 dramatic interior scene illuminated by a single focused pool of warm task light inside {location}.',
+      detail: 'Expressive hands and draped sleeves in {wardrobe} examine {object} amid {visFore}, while surrounding shelves and walls dissolve smoothly into velvet ambient shadow.',
+      finish: 'Purely visual unlettered illustration rich in tactile warmth, intimacy, and quiet dramatic suspense.',
+    },
+    {
+      composition: 'Widescreen 4:3 wide environmental tableau emphasizing human scale, shifting weather, and sweeping architectural depth across {place}.',
+      detail: 'Small figures in {wardrobe} move through the middle distance past {visFore}, dwarfed by the layered sweep of {visEnv} beneath expansive skies.',
+      finish: 'Purely visual unlettered artwork with grand cinematic breathing room and cohesive tonal control.',
+    },
+    {
+      composition: 'Widescreen 4:3 low-angle dramatic turning-point frame using strong architectural verticals and crisp diagonal shadows.',
+      detail: 'Rising above a poised figure in {wardrobe} holding {object} near {visFore}, the weathered walls of {location} and {visEnv} amplify the decisive stakes.',
+      finish: 'Purely visual unlettered book-plate artwork with crisp edge lighting and expressive painterly confidence.',
+    },
+  ],
+  map: [
+    {
+      composition: 'Top-down 4:3 hand-drawn antique regional cartographic plate centered on {place} and its surrounding approaches on warm ivory parchment.',
+      detail: 'Delicate stippled shorelines, {mapFeatures}, fine elevation hachures, winding transit routes, miniature pictorial silhouettes echoing {visEnv}, and an ornate geometric compass rose organize the terrain.',
+      finish: 'Purely symbolic unlettered archival cartography with crisp hierarchical line weights and clean parchment margins.',
+    },
+    {
+      composition: 'Top-down 4:3 archival cadastral town survey plan charting the streets, courtyards, and waterfront blocks of {place}.',
+      detail: 'Crisp architectural footprints, crosshatched waterways, {mapFeatures}, dotted passage lines, and subtle corner scrollwork sit cleanly on matte laid cream paper.',
+      finish: 'Purely visual unlettered architectural cartography with disciplined fine-press engraving clarity.',
+    },
+    {
+      composition: 'Top-down 4:3 minimalist navigational passage chart mapping the coastal and overland corridors around {place}.',
+      detail: 'Radiating rhumb lines, dashed journey routes, {mapFeatures}, tiny landmark emblems, and shaded contour relief trace movement across the region without clutter.',
+      finish: 'Purely symbolic unlettered maritime and route cartography with high-contrast line discipline.',
+    },
+    {
+      composition: 'Oblique 4:3 bird’s-eye pictorial map overlooking {place} from an elevated painterly vantage.',
+      detail: 'Miniature hand-drawn gables, harbour walls, {mapFeatures}, winding roads, and layered hills inspired by {visEnv} recede gracefully beneath soft engraved clouds.',
+      finish: 'Purely visual unlettered heirloom cartographic illustration on warm aged rag stock.',
+    },
+    {
+      composition: 'Top-down 4:3 sculptural topographic relief chart combining shaded valley contours and crisp surveying geometry around {place}.',
+      detail: 'Softly modeled ridge shadows, {mapFeatures}, fine latitude parallels, delicate border rules, and a restrained compass star balance precision with hand-crafted warmth.',
+      finish: 'Purely symbolic unlettered cartography with refined tonal relief and archival restraint.',
+    },
+  ],
+  portrait: [
+    {
+      composition: 'Vertical 3:4 candid three-quarter character portrait composed with dignified painterly realism and shallow interior depth.',
+      detail: 'The subject wears authentic lived-in {wardrobe}, composed expression and natural unposed posture, one hand resting beside {object} and {visFore} while {visEnv} softens quietly behind.',
+      finish: 'Purely visual unlettered fine-art portrait with authentic human anatomy, expressive eyes, and natural skin texture.',
+    },
+    {
+      composition: 'Vertical 3:4 intimate head-and-shoulders study turned slightly toward soft directional side window light inside {location}.',
+      detail: 'Crisp tonal modeling traces weathered collar folds in {wardrobe}, thoughtful brow lines, and subtle ambient reflections echoing {visEnv} just beyond the glass.',
+      finish: 'Purely visual unlettered character portrait with classical composure and rich tactile brushwork.',
+    },
+    {
+      composition: 'Vertical 3:4 medium-wide environmental portrait placing the figure off-center within the lived-in architecture of {place}.',
+      detail: 'Dressed in {wardrobe} beside {object} and {visFore}, the subject stands in quiet balance with the stone frames and receding depth of {visEnv}.',
+      finish: 'Purely visual unlettered editorial portrait pairing human presence with evocative negative space.',
+    },
+    {
+      composition: 'Vertical 3:4 sculptural side-profile portrait carved by luminous rim lighting against a deep muted backdrop.',
+      detail: 'Crisp edge light traces hair, jaw, and textured wool lapels in {wardrobe}, with faint architectural hints of {location} receding into warm dark tone.',
+      finish: 'Purely visual unlettered fine-art profile with quiet classical restraint and velvety shadow depth.',
+    },
+    {
+      composition: 'Vertical 3:4 relaxed seated portrait capturing an unguarded moment beside a worn timber worktable.',
+      detail: 'Leaning gently forward in {wardrobe} with expressive hands resting near {object} and {visFore}, the subject sits bathed in natural light against soft shadows of {location}.',
+      finish: 'Purely visual unlettered character study rich in lived-in fabric weight and quiet psychological presence.',
+    },
+  ],
+  vignette: [
+    {
+      composition: 'Centered square 1:1 minimalist fine-press spot illustration isolated cleanly on solid warm ivory rag paper with generous untouched margins.',
+      detail: 'Distills the scene into a single crisp emblem pairing {object} with a subtle tactile accent from {visFore}, edges tapering gracefully into the surrounding cream field.',
+      finish: 'Purely visual unlettered tailpiece ornament with clean silhouette legibility and effortless breathing room.',
+    },
+    {
+      composition: 'Centered square 1:1 symmetrical spot ornament balanced neatly inside wide plain cream paper whitespace.',
+      detail: 'Interlocks {object} with delicate botanical sprigs and fine architectural linework native to {place}, fading cleanly outward without heavy borders.',
+      finish: 'Purely visual unlettered fine-press emblem crafted for clean book-page integration.',
+    },
+    {
+      composition: 'Centered square 1:1 soft-edged miniature still-life vignette floating effortlessly on clean warm ivory stock.',
+      detail: 'Captures {object} resting on folded linen beside a tiny detail from {visFore}, delicate brushwork dissolving smoothly into untouched paper white.',
+      finish: 'Purely visual unlettered editorial spot illustration with refined simplicity and airy balance.',
+    },
+    {
+      composition: 'Centered square 1:1 loose circular cameo vignette enclosed only by tapering hand-drawn strokes on open warm cream paper.',
+      detail: 'Offers a quiet miniature glimpse of {visEnv} in {place} with a small foreground hint of {object}, dissolving gracefully at its perimeter.',
+      finish: 'Purely visual unlettered heirloom spot artwork with delicate fine-press economy.',
+    },
+    {
+      composition: 'Centered square 1:1 horizontally balanced chapter-break motif floating in generous open cream margin above and below.',
+      detail: 'Built around crisp graphic strokes of {object} accented by subtle geometric echoes of {visFore}, keeping the silhouette bold even at small print sizes.',
+      finish: 'Purely visual unlettered fine-press divider ornament with confident tactile ink work.',
     },
   ],
 };
@@ -2140,7 +2891,9 @@ function generateImagePrompts(
 ): ImagePromptItem[] {
   const use: ImageUse = req.imageUse ?? 'cover';
   const medium: ImageMedium = req.imageMedium ?? 'woodcut';
+  const mood: ImageMood = req.imageMood ?? 'auto';
   const templates = IMAGE_USE_TEMPLATES[use];
+  const stagings = IMAGE_USE_STAGING[use];
   const aspectRatio = IMAGE_USE_ASPECT[use];
   const mediumDesc = IMAGE_MEDIUM_DESCRIPTIONS[medium];
   const eraProfile = detectEraProfile(req.era, req.genre);
@@ -2151,8 +2904,10 @@ function generateImagePrompts(
   const placeSrc = eraRuleset ? eraRuleset.places : pool.places;
   const allGiven = [...givenSrc.f, ...givenSrc.m, ...givenSrc.n];
   const premise = req.premise?.trim() || '';
+  const moodDir = mood !== 'auto' ? IMAGE_MOOD_DIRECTION[mood] : null;
 
   const tplOrder = shuffled(rng, templates);
+  const stageOrder = shuffled(rng, stagings);
   const placeOrder = shuffled(rng, placeSrc);
   const locOrder = shuffled(rng, craft.locations);
   const objOrder = shuffled(rng, craft.objects);
@@ -2165,35 +2920,61 @@ function generateImagePrompts(
 
   for (let idx = 0; idx < req.count; idx++) {
     const tpl = tplOrder[idx % tplOrder.length]!;
+    const stg = stageOrder[idx % stageOrder.length]!;
     const place = placeOrder[idx % placeOrder.length]!.display;
     const person = `${pick(rng, allGiven).display} ${pick(rng, surnameSrc).display}`;
     const location = locOrder[idx % locOrder.length]!;
-    const subject = premise || objOrder[idx % objOrder.length]!;
+    const object = objOrder[idx % objOrder.length]!;
     const environment = envOrder[idx % envOrder.length]!;
-    const lighting = lightOrder[idx % lightOrder.length]!;
-    const palette = palOrder[idx % palOrder.length]!;
+    const lighting = moodDir ? moodDir.lighting : lightOrder[idx % lightOrder.length]!;
+    const palette = moodDir ? moodDir.palette : palOrder[idx % palOrder.length]!;
+    const atmosphere = moodDir ? moodDir.atmosphere : `${eraProfile.replace(/-/g, ' ')} realism, grounded and evocative`;
     const wardrobe = wardOrder[idx % wardOrder.length]!;
+    const exp = analyzePremise(premise, req.genre, req.era, rng);
+
     const fill = (s: string) =>
       s
         .replace(/\{place\}/g, place)
         .replace(/\{person\}/g, person)
         .replace(/\{location\}/g, location)
-        .replace(/\{subject\}/g, subject)
+        .replace(/\{object\}/g, object)
+        .replace(/\{premise\}/g, exp.anchor || premise)
         .replace(/\{environment\}/g, environment)
         .replace(/\{lighting\}/g, lighting)
         .replace(/\{palette\}/g, palette)
+        .replace(/\{atmosphere\}/g, atmosphere)
         .replace(/\{wardrobe\}/g, wardrobe)
         .replace(/\{mapFeatures\}/g, mapFeat)
+        .replace(/\{visFore\}/g, exp.visualForeground)
+        .replace(/\{visEnv\}/g, exp.visualEnvironment)
+        .replace(/\{visAtmos\}/g, exp.visualAtmosphere)
         .replace(/\{mediumDesc\}/g, mediumDesc);
+
+    const rawTitle = premise ? tpl.premiseTitle : tpl.title;
+    const rawAlt = premise ? tpl.premiseAlt : tpl.alt;
+    const focalSentence = exp.anchor
+      ? `The visual narrative centers organically on ${exp.anchor}, translated into physical storytelling cues rather than literal exposition.`
+      : '';
+    const fullImageBrief = [
+      fill(stg.composition),
+      fill(stg.detail),
+      focalSentence,
+      `Atmosphere and light: ${fill(exp.visualAtmosphere)}, shaped by ${lighting} across a cohesive palette of ${palette} (${atmosphere}).`,
+      `Medium and craft: ${mediumDesc}. ${fill(stg.finish)}`,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     items.push({
       id: makeGeneratedId('image', seed, idx, paramBag),
       use,
       medium,
       language: req.language,
-      title: capWords(fill(tpl.title), 15),
-      prompt: capWords(fill(tpl.prompt), 118),
-      altText: capWords(fill(tpl.alt), 34),
+      title: capWords(fill(rawTitle), 15),
+      prompt: capWords(fullImageBrief, 255),
+      altText: capWords(fill(rawAlt), 34),
       aspectRatio,
       seedRef: `det:${seed}:${idx}`,
     });
@@ -2212,7 +2993,7 @@ export function generateDeterministic(
 ): DeterministicResult {
   const seed = req.seed?.trim() || 'beuk-default-seed';
   const pool = getPool(req.language);
-  const paramBag = {
+  const paramBag: Record<string, unknown> = {
     kind: req.kind,
     language: req.language,
     nameKind: req.nameKind ?? null,
@@ -2225,6 +3006,7 @@ export function generateDeterministic(
     promptKind: req.promptKind ?? null,
     imageUse: req.imageUse ?? null,
     imageMedium: req.imageMedium ?? null,
+    ...(req.imageMood && req.imageMood !== 'auto' ? { imageMood: req.imageMood } : {}),
     premise: req.premise ?? null,
   };
   const draw = (drawSeed: string): GeneratedItem[] => {

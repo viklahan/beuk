@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
-import { closureIfLoaded, loadClosure, type Closure, type SceneEntry } from '../closure/index';
+import { closureIfLoaded, loadClosure, type Closure, type SceneCard, type SceneEntry } from '../closure/index';
 import { editorText } from '../editor/insert';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { imageById, pictureSrc, sectionKey, sectionMapById, setSectionKeys } from './pictures';
 import { maybeOnBreak, sceneBreakAt, sceneCaret, scenesWithout, type SceneAt } from './scene';
+import { SceneCardDialog } from './SceneCardDialog';
 import { SceneDialog } from './SceneDialog';
 import { watchBook } from '../book/store';
 
@@ -28,6 +29,7 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
   const [info, setInfo] = useState<SceneAt | null>(null);
   const [, bump] = useState(0);
   const [picker, setPicker] = useState<number | null>(null);
+  const [cardAt, setCardAt] = useState<number | null>(null);
   const infoRef = useRef(info);
   infoRef.current = info;
 
@@ -70,10 +72,12 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
 
   const section = (): Record<string, unknown> => {
     const m = sectionMapById(ydoc, sectionId);
-    return { id: sectionId, scenes: sectionKey(m, 'scenes'), title: sectionKey(m, 'title') };
+    return { id: sectionId, scenes: sectionKey(m, 'scenes'), sceneCards: sectionKey(m, 'sceneCards'), title: sectionKey(m, 'title') };
   };
   const s = info ? section() : null;
   const entry: SceneEntry | null = c && s && info ? c.api.sceneEntryAt(s, info.at) : null;
+  const sceneCard: SceneCard | null =
+    c && s && info ? c.api.normalizeSceneCards(s.sceneCards).find((card) => card.at === info.at + 1) ?? null : null;
   const im = entry ? imageById(ydoc, entry.imageId) : null;
   const thumb = im ? pictureSrc(im) : null;
 
@@ -103,6 +107,21 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
           ) : null}
         </span>
         <button
+          className={'tb-btn' + (sceneCard ? ' sc-has-card' : '')}
+          id="btnSceneCard"
+          type="button"
+          title={sceneCard?.title || undefined}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const now = read();
+            if (now) setCardAt(now.at + 1);
+          }}
+        >
+          <Icon name="StickyNote" />
+          <span>{t('sc.barBtn')}</span>
+          {sceneCard && <span className="sc-bar-dot" aria-hidden="true" />}
+        </button>
+        <button
           className="tb-btn"
           id="btnSceneAdd"
           type="button"
@@ -128,6 +147,18 @@ export function SceneBar({ editor, ydoc, sectionId, sectionType }: Props) {
           at={picker}
           onClose={() => {
             setPicker(null);
+            editor?.view.focus();
+          }}
+        />
+      )}
+      {cardAt !== null && c && (
+        <SceneCardDialog
+          c={c}
+          ydoc={ydoc}
+          sectionId={sectionId}
+          at={cardAt}
+          onClose={() => {
+            setCardAt(null);
             editor?.view.focus();
           }}
         />

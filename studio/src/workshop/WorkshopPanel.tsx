@@ -16,6 +16,7 @@ import {
   type GeneratedBookData,
   type GeneratedItem,
   type ImageMedium,
+  type ImageMood,
   type ImagePromptItem,
   type ImageUse,
   type NameGender,
@@ -77,6 +78,7 @@ const FRAME_KINDS: readonly FrameKind[] = ['letterhead', 'telegram', 'waybill', 
 const PROMPT_KINDS: readonly PromptKind[] = ['scene', 'conflict', 'opening', 'dialogue', 'twist', 'world', 'next-book', 'next-story'];
 const IMAGE_USES: readonly ImageUse[] = ['cover', 'chapter-plate', 'scene-illustration', 'map', 'portrait', 'vignette'];
 const IMAGE_MEDIA: readonly ImageMedium[] = ['woodcut', 'watercolor', 'oil-painting', 'ink-etching', 'photography', 'linocut'];
+const IMAGE_MOODS: readonly ImageMood[] = ['auto', 'atmospheric', 'dramatic', 'quiet', 'luminous', 'noir'];
 const BATCH = 5;
 /* The story presets and the era list are generator input written in English (eras.ts reads era names such as
    "Victorian"). The writer sees them in the interface language (UI_STRINGS); when a field still holds a preset's or an
@@ -125,11 +127,12 @@ function writeSeen(v: Record<string, Seen>): void {
 type View = {
   generated: GeneratedBookData;
   title: string;
+  description: string;
   characters: Character[];
-  active: { id: string; title: string; epigraph: SectionEpigraph | null; hasText: boolean } | null;
+  active: { id: string; title: string; synopsis: string; epigraph: SectionEpigraph | null; hasText: boolean } | null;
 };
 function readView(ydoc: Y.Doc, activeId: string | null): View {
-  const meta = getMetaValue(ydoc, 'meta') as { title?: unknown } | undefined;
+  const meta = getMetaValue(ydoc, 'meta') as { title?: unknown; description?: unknown } | undefined;
   const bible = getMetaValue(ydoc, 'bible') as { entries?: unknown } | undefined;
   const entries = Array.isArray(bible?.entries) ? (bible!.entries as { id?: unknown; type?: unknown; name?: unknown; aliases?: unknown }[]) : [];
   const characters = entries
@@ -144,11 +147,18 @@ function readView(ydoc: Y.Doc, activeId: string | null): View {
     active = {
       id: activeId,
       title: String(map.get('title') ?? ''),
+      synopsis: typeof map.get('synopsis') === 'string' ? String(map.get('synopsis')) : '',
       epigraph: epv && typeof epv.text === 'string' && epv.text.trim() ? epv : null,
       hasText: sectionMapHasBody(map),
     };
   }
-  return { generated: readGenerated(ydoc), title: typeof meta?.title === 'string' ? meta.title : '', characters, active };
+  return {
+    generated: readGenerated(ydoc),
+    title: typeof meta?.title === 'string' ? meta.title : '',
+    description: typeof meta?.description === 'string' ? meta.description : '',
+    characters,
+    active,
+  };
 }
 
 export function WorkshopPanel({ shown }: { shown: boolean }) {
@@ -185,6 +195,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const [promptKind, setPromptKind] = useState<PromptKind>('scene');
   const [imageUse, setImageUse] = useState<ImageUse>('cover');
   const [imageMedium, setImageMedium] = useState<ImageMedium>('woodcut');
+  const [imageMood, setImageMood] = useState<ImageMood>('auto');
   const [genre, setGenre] = useState('');
   const [era, setEra] = useState('');
   const [premise, setPremise] = useState('');
@@ -192,11 +203,25 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const [seen, setSeen] = useState<Record<string, Seen>>(() => readSeen());
   const [usedSeeds, setUsedSeeds] = useState<Set<string>>(() => new Set());
   const [drawer, setDrawer] = useState<'presets' | 'options' | null>(null);
-  const [candidates, setCandidates] = useState<GeneratedItem[]>([]);
+  const [candidatesBySub, setCandidatesBySub] = useState<Partial<Record<GenerateKind, GeneratedItem[]>>>({});
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [renameTo, setRenameTo] = useState<string | null>(null);
   const [takeBack, setTakeBack] = useState<TakeBackAsk | null>(null);
+
+  useEffect(() => {
+    setLanguage(asBookLanguage(bk.bookLang));
+    setCandidatesBySub({});
+    setUsedSeeds(new Set());
+  }, [bookId, bk.bookLang]);
+
+  const candidates = candidatesBySub[sub] ?? [];
+  const setCandidates = (next: GeneratedItem[] | ((prev: GeneratedItem[]) => GeneratedItem[])) => {
+    setCandidatesBySub((prev) => {
+      const cur = prev[sub] ?? [];
+      return { ...prev, [sub]: typeof next === 'function' ? next(cur) : next };
+    });
+  };
 
   if (!ydoc || !view || !c) return null;
   const packs = (c.api as unknown as { LANG_PACKS: Record<string, { native?: string; dq?: [string, string] }> }).LANG_PACKS;
@@ -240,11 +265,11 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     }
   };
 
-  type Over = Partial<{ genre: string; era: string; premise: string; promptKind: PromptKind; titleStyle: TitleStyle; chapterStyle: ChapterStyle; imageUse: ImageUse; imageMedium: ImageMedium }>;
+  type Over = Partial<{ genre: string; era: string; premise: string; promptKind: PromptKind; titleStyle: TitleStyle; chapterStyle: ChapterStyle; imageUse: ImageUse; imageMedium: ImageMedium; imageMood: ImageMood }>;
   const generate = (o: Over = {}) => {
     const eGenre = canonical(o.genre ?? genre, 'genre'), eEra = canonical(o.era ?? era, 'era'), ePremise = canonical(o.premise ?? premise, 'premise');
     const ePromptKind = o.promptKind ?? promptKind, eTitleStyle = o.titleStyle ?? titleStyle, eChapterStyle = o.chapterStyle ?? chapterStyle;
-    const eImageUse = o.imageUse ?? imageUse, eImageMedium = o.imageMedium ?? imageMedium;
+    const eImageUse = o.imageUse ?? imageUse, eImageMedium = o.imageMedium ?? imageMedium, eImageMood = o.imageMood ?? imageMood;
     const profile = detectEraProfile(eEra, eGenre);
     const p = ePremise.toLowerCase();
     const roll = `${bookId}|${language}|${profile}|` + ({
@@ -254,7 +279,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
       epigraphs: `ep:${eGenre.toLowerCase()}`,
       frames: `fr:${frameKind}`,
       prompts: `pr:${ePromptKind}|${p}`,
-      images: `img:${eImageUse}:${eImageMedium}|${p}`,
+      images: `img:${eImageUse}:${eImageMedium}:${eImageMood}|${p}`,
     } as Record<GenerateKind, string>)[sub];
     // a seed used for this setting already moves on, so Generate never deals the same batch twice
     let s = seed.trim() || 'chapter-1';
@@ -275,6 +300,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
     else if (sub === 'images') {
       req.imageUse = eImageUse;
       req.imageMedium = eImageMedium;
+      if (eImageMood !== 'auto') req.imageMood = eImageMood;
     }
     if (ePremise && (sub === 'titles' || sub === 'chapters' || sub === 'prompts' || sub === 'images')) req.premise = ePremise;
     const mode = sub === 'names' ? 'names' : sub === 'titles' ? 'titles' : null;
@@ -351,8 +377,25 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
   const pick = (k: GenerateKind) => {
     setSub(k);
     if (k === 'names' || k === 'epigraphs' || k === 'frames') setDrawer((d) => (d === 'presets' ? null : d));
-    setCandidates([]);
     setError(null);
+  };
+  const useBookContext = () => {
+    const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
+    const syn = clean(view.active?.synopsis ?? '');
+    const desc = clean(view.description);
+    const chTitle = clean(view.active?.title ?? '');
+    const bkTitle = clean(view.title);
+    const cast = view.characters.slice(0, 2).map((ch) => ch.name).join(' and ');
+    const picked = (
+      syn ||
+      desc ||
+      (chTitle && bkTitle ? `${chTitle} — ${bkTitle}` : chTitle || (cast && bkTitle ? `${cast} in ${bkTitle}` : bkTitle))
+    ).slice(0, 190).trim();
+    if (!picked) {
+      toast(t('next.ws.noBookContext'), 'Info');
+      return;
+    }
+    setPremise(picked);
   };
   const onEnter = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -484,10 +527,14 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
       }
       case 'images': {
         const img = item as ImagePromptItem;
+        const ratio = img.aspectRatio.replace(':', ' / ');
         return (
           <>
             <div className="ws-title">{img.title}</div>
-            <div className="ws-tech">{imageLine(img)}</div>
+            <div className="ws-tech ws-tech-img">
+              <span className="ws-ratio-box" style={{ aspectRatio: ratio }} aria-hidden="true" />
+              <span>{imageLine(img)}</span>
+            </div>
             <p className="ws-text">{img.prompt}</p>
             <p className="ws-meta ws-it">
               {t('ws.altTextLabel')}: {img.altText}
@@ -720,6 +767,11 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
         </div>
         <div className="ws-toggles">
           {usesPremise && (
+            <button type="button" className="ol-link" id="wsFromBook" title={t('next.ws.useBookTip')} onClick={useBookContext}>
+              {t('next.ws.useBook')}
+            </button>
+          )}
+          {usesPremise && (
             <button type="button" className="ol-link" aria-expanded={drawer === 'presets'} title={t('ws.presetsTip')} onClick={() => setDrawer((d) => (d === 'presets' ? null : 'presets'))}>
               {t('ws.presets')}
             </button>
@@ -822,6 +874,7 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
           <>
             {select('ws.imageUse', imageUse, IMAGE_USES, 'ws.imageUse', setImageUse)}
             {select('ws.imageMedium', imageMedium, IMAGE_MEDIA, 'ws.imageMedium', setImageMedium)}
+            {select('next.ws.imageMood', imageMood, IMAGE_MOODS, 'next.ws.mood', setImageMood)}
             {premiseInput}
           </>
         )}
@@ -857,6 +910,11 @@ export function WorkshopPanel({ shown }: { shown: boolean }) {
                 <li key={item.id} className="ws-card">
                   <div className="ws-main">{body(item, sub)}</div>
                   <div className="ws-acts">
+                    {sub === 'images' && (
+                      <button type="button" className="tb-btn ws-btn" title={t('ws.tip.copyImagePrompt')} onClick={() => void copy(item as ImagePromptItem)}>
+                        {flash === 'copy:' + item.id ? t('ws.copiedPrompt') : t('ws.copyPrompt')}
+                      </button>
+                    )}
                     <button type="button" className="tb-btn primary ws-btn" disabled={isIn} onClick={() => accept(item)}>
                       {isIn ? t('ws.accepted') : t('ws.accept')}
                     </button>

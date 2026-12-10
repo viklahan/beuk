@@ -1,0 +1,95 @@
+{
+  "feature": "deskcomfort",
+  "strings": {
+    "en": {
+      "dc.typewriterLabel": "Typewriter scrolling",
+      "dc.typewriterDesc": "Keep the line you are typing comfortably near the middle of the page in normal view and Zen. Pauses if you scroll by hand until your next keystroke.",
+      "dc.resumeLabel": "Pick up where I left off",
+      "dc.resumeDesc": "Remember the last chapter and cursor position for each book on this device so it opens right back where you stopped."
+    },
+    "es": {
+      "dc.typewriterLabel": "Desplazamiento de máquina de escribir",
+      "dc.typewriterDesc": "Mantiene la línea que estás escribiendo cerca del centro de la página en la vista normal y en Zen. Se pausa si desplazas a mano hasta la siguiente pulsación.",
+      "dc.resumeLabel": "Continuar donde lo dejé",
+      "dc.resumeDesc": "Recuerda el último capítulo y la posición del cursor de cada libro en este dispositivo para abrir justo donde te detuviste."
+    },
+    "fr": {
+      "dc.typewriterLabel": "Défilement machine à écrire",
+      "dc.typewriterDesc": "Maintient la ligne que vous tapez près du milieu de la page en vue normale et en Zen. Se met en pause si vous faites défiler à la main jusqu’à la touche suivante.",
+      "dc.resumeLabel": "Reprendre là où je m’étais arrêté",
+      "dc.resumeDesc": "Mémorise le dernier chapitre et la position du curseur de chaque livre sur cet appareil afin de le rouvrir à l’endroit exact."
+    },
+    "de": {
+      "dc.typewriterLabel": "Schreibmaschinen-Bildlauf",
+      "dc.typewriterDesc": "Hält die Zeile, in der du tippst, in der Normalansicht und im Zen-Modus nahe der Seitenmitte. Pausiert beim manuellen Scrollen bis zum nächsten Tastendruck.",
+      "dc.resumeLabel": "Dort weitermachen, wo ich aufgehört habe",
+      "dc.resumeDesc": "Merkt sich das letzte Kapitel und die Cursorposition für jedes Buch auf diesem Gerät."
+    },
+    "it": {
+      "dc.typewriterLabel": "Scorrimento macchina da scrivere",
+      "dc.typewriterDesc": "Mantiene la riga che stai scrivendo vicino al centro della pagina nella vista normale e in Zen. Si sospende se scorri a mano fino al tasto successivo.",
+      "dc.resumeLabel": "Riprendi da dove avevo lasciato",
+      "dc.resumeDesc": "Ricorda l’ultimo capitolo e la posizione del cursore di ogni libro su questo dispositivo."
+    },
+    "pt": {
+      "dc.typewriterLabel": "Rolagem máquina de escrever",
+      "dc.typewriterDesc": "Mantém a linha em que você está digitando perto do meio da página no modo normal e no Zen. Pausa ao rolar manualmente até a próxima tecla.",
+      "dc.resumeLabel": "Continuar de onde parei",
+      "dc.resumeDesc": "Lembra o último capítulo e a posição do cursor de cada livro neste dispositivo para abrir exatamente onde você parou."
+    },
+    "nl": {
+      "dc.typewriterLabel": "Typemachine-scrollen",
+      "dc.typewriterDesc": "Houdt de regel waarop je typt rond het midden van de pagina in de normale weergave en in Zen. Pauzeert bij handmatig scrollen tot de volgende toetsaanslag.",
+      "dc.resumeLabel": "Verdergaan waar ik gebleven was",
+      "dc.resumeDesc": "Onthoudt het laatste hoofdstuk en de cursorpositie voor elk boek op dit apparaat."
+    },
+    "pl": {
+      "dc.typewriterLabel": "Przewijanie maszynowe",
+      "dc.typewriterDesc": "Utrzymuje pisany wiersz w pobliżu środka strony w widoku zwykłym i Zen. Wstrzymuje się przy ręcznym przewijaniu aż do kolejnego naciśnięcia klawisza.",
+      "dc.resumeLabel": "Wznów tam, gdzie skończyłem",
+      "dc.resumeDesc": "Zapamiętuje ostatni rozdział i pozycję kursora dla każdej książki na tym urządzeniu."
+    },
+    "ru": {
+      "dc.typewriterLabel": "Прокрутка пишущей машинки",
+      "dc.typewriterDesc": "Держит набираемую строку ближе к середине страницы в обычном режиме и в Дзене. Ставится на паузу при ручной прокрутке до следующего нажатия клавиши.",
+      "dc.resumeLabel": "Продолжать с места остановки",
+      "dc.resumeDesc": "Запоминает последнюю главу и положение курсора для каждой книги на этом устройстве."
+    },
+    "tr": {
+      "dc.typewriterLabel": "Daktilo kaydırma",
+      "dc.typewriterDesc": "Yazdığınız satırı normal görünümde ve Zen modunda sayfanın ortasına yakın tutar. Elle kaydırdığınızda bir sonraki tuş vuruşuna kadar duraklar.",
+      "dc.resumeLabel": "Kaldığım yerden devam et",
+      "dc.resumeDesc": "Bu cihazdaki her kitap için son bölümü ve imleç konumunu hatırlar."
+    },
+    "ar": {
+      "dc.typewriterLabel": "تمرير الآلة الكاتبة",
+      "dc.typewriterDesc": "يبقي السطر الذي تكتبه بالقرب من منتصف الصفحة في العرض العادي ووضع الصفاء، ويتوقف مؤقتاً عند التمرير اليدوي حتى الضغطة التالية.",
+      "dc.resumeLabel": "المتابعة من حيث توقفت",
+      "dc.resumeDesc": "يتذكر آخر فصل وموضع المؤشر لكل كتاب على هذا الجهاز ليفتح مباشرة حيث توقفت."
+    },
+    "hi": {
+      "dc.typewriterLabel": "टाइपराइटर स्क्रॉलिंग",
+      "dc.typewriterDesc": "सामान्य और ज़ेन दृश्य में टाइप की जा रही पंक्ति को पृष्ठ के मध्य के पास रखता है। हाथ से स्क्रॉल करने पर अगली कुंजी दबाने तक रुक जाता है।",
+      "dc.resumeLabel": "जहाँ छोड़ा था वहीं से शुरू करें",
+      "dc.resumeDesc": "इस डिवाइस पर प्रत्येक पुस्तक के अंतिम अध्याय और कर्सर स्थिति को याद रखता है।"
+    },
+    "mr": {
+      "dc.typewriterLabel": "टाइपरायटर स्क्रोलिंग",
+      "dc.typewriterDesc": "सामान्य आणि झेन दृश्यात तुम्ही टाइप करत असलेली ओळ पानाच्या मध्याजवळ ठेवते. हाताने स्क्रोल केल्यास पुढच्या कळीपर्यंत थांबते.",
+      "dc.resumeLabel": "जिथे थांबलो तिथून पुढे सुरू करा",
+      "dc.resumeDesc": "या उपकरणावर प्रत्येक पुस्तकाचा शेवटचा अध्याय आणि कर्सरचे स्थान लक्षात ठेवते."
+    },
+    "ja": {
+      "dc.typewriterLabel": "タイプライタースクロール",
+      "dc.typewriterDesc": "通常表示と集中モードで、入力中の行をページ中央付近に保ちます。手動でスクロールすると次のキー入力まで一時停止します。",
+      "dc.resumeLabel": "前回の続きから開く",
+      "dc.resumeDesc": "この端末で各本の最後に開いていた章とカーソル位置を記憶し、続きからすぐ再開できます。"
+    },
+    "zh-Hans": {
+      "dc.typewriterLabel": "打字机滚动",
+      "dc.typewriterDesc": "在常规视图和专注模式下将正在输入的行保持在页面中上部。手动滚动时会暂停，直到下一次按键恢复。",
+      "dc.resumeLabel": "从上次离开处继续",
+      "dc.resumeDesc": "在此设备上记住每本书上次打开的章节和光标位置，下次打开时直接回到停笔之处。"
+    }
+  }
+}
