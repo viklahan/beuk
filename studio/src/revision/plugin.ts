@@ -98,9 +98,86 @@ const EMPTY_CFG: EditorialPluginConfig = {
 
 export const editorialPluginKey = new PluginKey<EditorialPluginConfig>('beukEditorialRevision');
 
+/** How many times the notes' highlights were built from scratch (each anchor found again in the chapter's text): the
+ *  typing-cost test (revision-deco-cost) reads it. */
+export const editorialDecoStats = { builds: 0 };
+
 export function syncEditorialEditor(editor: Editor, cfg: EditorialPluginConfig): void {
   if (editor.isDestroyed) return;
   editor.view.dispatch(editor.state.tr.setMeta(editorialPluginKey, cfg).setMeta('addToHistory', false));
+}
+
+/** The notes' highlights, built from scratch: each open comment's and suggestion's anchor found in the chapter's
+ *  text. */
+function buildEditorialDecorations(doc: PMNode, cfg: EditorialPluginConfig): DecorationSet {
+  const openComments = cfg.comments.filter((c) => !c.resolved);
+  if (openComments.length === 0 && cfg.revisions.length === 0) return DecorationSet.empty;
+  editorialDecoStats.builds += 1;
+
+  const bookDoc = toBook(doc);
+  const text = toText(bookDoc);
+  const maxPos = doc.content.size;
+  const decos: Decoration[] = [];
+
+  const clampPos = (p: number) => Math.max(0, Math.min(maxPos, p));
+
+  for (const c of openComments) {
+    const res = resolveAnchor(text, c.anchor);
+    if (res.detached || res.end <= res.start) continue;
+    const from = clampPos(textOffsetToPos(bookDoc, res.start));
+    const to = clampPos(textOffsetToPos(bookDoc, res.end));
+    if (to <= from) continue;
+    const active = cfg.activeId === c.id;
+    decos.push(
+      Decoration.inline(from, to, {
+        class: 'ms-rev-comment' + (active ? ' is-active' : ''),
+        'data-rev-comment': c.id,
+        'data-tip': 'next.rev.clickComment',
+      }),
+    );
+  }
+
+  for (const r of cfg.revisions) {
+    const res = resolveAnchor(text, r.anchor);
+    if (res.detached) continue;
+    const from = clampPos(textOffsetToPos(bookDoc, res.start));
+    const to = clampPos(textOffsetToPos(bookDoc, res.end));
+    const active = cfg.activeId === r.id;
+
+    if (res.end > res.start && to > from) {
+      decos.push(
+        Decoration.inline(from, to, {
+          class: 'ms-rev-del' + (active ? ' is-active' : ''),
+          'data-rev-sug': r.id,
+          'data-tip': 'next.rev.clickSuggestion',
+        }),
+      );
+    }
+
+    if (r.proposed.length > 0) {
+      const widgetPos = Math.max(from, to);
+      const id = r.id;
+      const proposedText = r.proposed;
+      decos.push(
+        Decoration.widget(
+          widgetPos,
+          () => {
+            const span = document.createElement('span');
+            span.className = 'ms-rev-ins' + (active ? ' is-active' : '');
+            span.setAttribute('data-rev-sug', id);
+            span.setAttribute('data-tip', 'next.rev.clickSuggestion');
+            span.setAttribute('role', 'button');
+            span.setAttribute('tabindex', '-1');
+            span.textContent = proposedText;
+            return span;
+          },
+          { side: 1, key: `sug:${r.id}:${r.proposed.length}:${active ? 1 : 0}` },
+        ),
+      );
+    }
+  }
+
+  return decos.length ? DecorationSet.create(doc, decos) : DecorationSet.empty;
 }
 
 export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
@@ -177,77 +254,6 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
       },
     },
     props: {
-      decorations(state) {
-        const cfg = editorialPluginKey.getState(state) ?? EMPTY_CFG;
-        const openComments = cfg.comments.filter((c) => !c.resolved);
-        if (openComments.length === 0 && cfg.revisions.length === 0) return null;
-
-        const bookDoc = toBook(state.doc);
-        const text = toText(bookDoc);
-        const maxPos = state.doc.content.size;
-        const decos: Decoration[] = [];
-
-        const clampPos = (p: number) => Math.max(0, Math.min(maxPos, p));
-
-        for (const c of openComments) {
-          const res = resolveAnchor(text, c.anchor);
-          if (res.detached || res.end <= res.start) continue;
-          const from = clampPos(textOffsetToPos(bookDoc, res.start));
-          const to = clampPos(textOffsetToPos(bookDoc, res.end));
-          if (to <= from) continue;
-          const active = cfg.activeId === c.id;
-          decos.push(
-            Decoration.inline(from, to, {
-              class: 'ms-rev-comment' + (active ? ' is-active' : ''),
-              'data-rev-comment': c.id,
-              'data-tip': 'next.rev.clickComment',
-            }),
-          );
-        }
-
-        for (const r of cfg.revisions) {
-          const res = resolveAnchor(text, r.anchor);
-          if (res.detached) continue;
-          const from = clampPos(textOffsetToPos(bookDoc, res.start));
-          const to = clampPos(textOffsetToPos(bookDoc, res.end));
-          const active = cfg.activeId === r.id;
-
-          if (res.end > res.start && to > from) {
-            decos.push(
-              Decoration.inline(from, to, {
-                class: 'ms-rev-del' + (active ? ' is-active' : ''),
-                'data-rev-sug': r.id,
-                'data-tip': 'next.rev.clickSuggestion',
-              }),
-            );
-          }
-
-          if (r.proposed.length > 0) {
-            const widgetPos = Math.max(from, to);
-            const id = r.id;
-            const proposedText = r.proposed;
-            decos.push(
-              Decoration.widget(
-                widgetPos,
-                () => {
-                  const span = document.createElement('span');
-                  span.className = 'ms-rev-ins' + (active ? ' is-active' : '');
-                  span.setAttribute('data-rev-sug', id);
-                  span.setAttribute('data-tip', 'next.rev.clickSuggestion');
-                  span.setAttribute('role', 'button');
-                  span.setAttribute('tabindex', '-1');
-                  span.textContent = proposedText;
-                  return span;
-                },
-                { side: 1, key: `sug:${r.id}:${r.proposed.length}:${active ? 1 : 0}` },
-              ),
-            );
-          }
-        }
-
-        return decos.length ? DecorationSet.create(state.doc, decos) : null;
-      },
-
       handleClick(view, _pos, event) {
         const cfg = editorialPluginKey.getState(view.state);
         if (!cfg?.onFocusItem) return false;
@@ -354,6 +360,35 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
 
         return false;
       },
+    },
+  });
+}
+
+const editorialDecoKey = new PluginKey<DecorationSet>('beukEditorialDecorations');
+
+/** The notes' highlights (re-review I-2, 2026-12-10). Built from scratch only when
+ *  - the notes change (syncEditorialEditor's config: a note added, answered, resolved, deleted, focused, the mode), or
+ *  - the chapter's content comes from Yjs (ySyncPluginKey: the chapter opening, another tab's edit, an undo or redo,
+ *    which Yjs makes and y-prosemirror lays into the editor by replacing the blocks that changed; mapping a highlight
+ *    through a replaced block drops it, so those are built again);
+ *  and otherwise carried through each edit by ProseMirror's mapping, which follows the words as they are typed around
+ *  (an edit inside a highlight widens it; one that deletes all its words removes it until the next build). Before, every
+ *  keystroke found every open note's anchor again in the whole chapter's text. */
+export function editorialDecorationsPlugin(): Plugin<DecorationSet> {
+  return new Plugin<DecorationSet>({
+    key: editorialDecoKey,
+    state: {
+      init: () => DecorationSet.empty,
+      apply(tr, prev, old) {
+        const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
+        if (cfg) return buildEditorialDecorations(tr.doc, cfg);
+        if (!tr.docChanged) return prev;
+        if (tr.getMeta(ySyncPluginKey) !== undefined) return buildEditorialDecorations(tr.doc, editorialPluginKey.getState(old) ?? EMPTY_CFG);
+        return prev.map(tr.mapping, tr.doc);
+      },
+    },
+    props: {
+      decorations: (state) => editorialDecoKey.getState(state),
     },
   });
 }
