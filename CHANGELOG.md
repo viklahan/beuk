@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Superscript, subscript and strikethrough can be shown (groundwork)
+
+The first of three steps toward keeping a manuscript's superscript, subscript and strikethrough when it is imported
+(V, 2026-12-09: "keep what arrives"). Every place a book is shown can now show the three: the preview, print, the
+EPUB, the web book, the Word file and the beta-reader copy. "10³", "H₂O" and a struck word are set as the file set
+them. The word count, Story Insights and the narration script read their words. Nothing writes them yet, so no
+book changes today. The editor and the importers follow in their own changes.
+
 ## 2026-12-09 — Import: a subtitle that reads "Book I of …" is the subtitle
 
 The line straight under the title on a manuscript's title page is its subtitle, even when it reads like a series
