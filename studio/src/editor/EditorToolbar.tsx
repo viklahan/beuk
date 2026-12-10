@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { bookState, closureIfLoaded, loadClosure, type Closure, type ClosureApi } from '../closure';
@@ -9,6 +9,7 @@ import { envRun } from '../environment/page';
 import { Icon, type IconName } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { isMac } from '../findreplace/state';
+import { activeEditor } from './active';
 import { applyTextEdit, editorText, textArea } from './insert';
 import { ImageDialog } from '../pictures/ImageDialog';
 import { IMG_AUTO_REFUSED } from '../pictures/scene';
@@ -24,6 +25,8 @@ import { sectionByKey, sectionKeys } from '@book/editor/index.js';
 import {
   autoFormatEdit, footnoteEdit, footnoteNumber, linkEdit, linkWordsOf, marginEdit, marginLastName, marginWordsOf, textAction, type ToolKind,
 } from './tools';
+import { expandAnchorForComment, useSectionEditorial } from '../revision/model';
+import { openCommentComposer, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
 
 /* BEUK:toolbar — 1.0's #insertToolbar (client/index.html, the markup around
    line 3011, the click handler in initEditor): the Format, Structure, Blocks
@@ -129,6 +132,9 @@ type Props = {
   /** BEUK:poemmode — the open section's own Y map and its Poem Mode as stored (PoemMode.tsx usePoem). */
   sectionMap?: Y.Map<unknown> | null;
   poem?: Poem;
+  /** Filled with the toolbar's tool runner, so the floating selection toolbar (SelectionToolbar) opens the same dialogs
+   *  and makes the same edits. */
+  actionRef?: MutableRefObject<((kind: ToolKind) => void) | null>;
 };
 const NO_POEM: Poem = { can: false, on: false, align: 'center' };
 
@@ -138,7 +144,7 @@ function withClosure(fn: (c: ClosureApi, whole: Closure) => void): void {
   else void loadClosure().then((l) => fn(l.api, l));
 }
 
-export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorToolbar({ editor, marks, onMark, sectionType, sectionTexts, ydoc, sectionMap = null, poem = NO_POEM }, ref) {
+export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorToolbar({ editor, marks, onMark, sectionType, sectionTexts, ydoc, sectionMap = null, poem = NO_POEM, actionRef }, ref) {
   const { t, lang } = useLocale();
   const toast = useToast();
   const [fn, setFn] = useState<{ n: number } | null>(null);
@@ -146,18 +152,49 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
   const [mn, setMn] = useState<{ name: string; words: string } | null>(null);
   const [img, setImg] = useState(false);
   const spacing = useDeskSpacing();
+  // the Editorial Revision Studio (src/revision): Suggest mode, a comment on the selection, the split reference view
+  const revUi = useEditorialUi();
+  const { comments, revisions } = useSectionEditorial(sectionMap);
+  const openEditorialCount = revisions.length + comments.filter((c) => !c.resolved).length;
+  const startComment = () => {
+    const raw = live() ?? activeEditor()?.editor ?? null;
+    const ed = raw && !raw.isDestroyed ? raw : null;
+    if (!ed) return;
+    const snap = editorText(ed);
+    openCommentComposer(expandAnchorForComment(snap.text, snap.start, snap.end));
+  };
 
-  // BEUK:deskspacing — the shortcut, while a chapter's toolbar is up (not over a dialog)
+  // BEUK:deskspacing, and the revision studio's three: the shortcuts, while a chapter's toolbar is up (not over a dialog)
   useEffect(() => {
     const mac = isMac();
     const on = (e: KeyboardEvent) => {
-      if (!isDeskSpacingKey(e, mac) || document.querySelector('.modal-back.open')) return;
-      e.preventDefault();
-      cycleDeskSpacing();
+      if (document.querySelector('.modal-back.open')) return;
+      if (isDeskSpacingKey(e, mac)) {
+        e.preventDefault();
+        cycleDeskSpacing();
+        return;
+      }
+      const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
+      if (!mod || e.isComposing) return;
+      const k = e.key.toLowerCase();
+      if (e.shiftKey && !e.altKey && k === 'e') {
+        e.preventDefault();
+        toggleWriteMode();
+      } else if (e.altKey && !e.shiftKey && (k === 'm' || e.code === 'KeyM')) {
+        e.preventDefault();
+        const raw = (editor && !editor.isDestroyed ? editor : null) ?? activeEditor()?.editor ?? null;
+        const ed = raw && !raw.isDestroyed ? raw : null;
+        if (!ed) return;
+        const snap = editorText(ed);
+        openCommentComposer(expandAnchorForComment(snap.text, snap.start, snap.end));
+      } else if (!e.shiftKey && !e.altKey && (e.key === '\\' || e.code === 'Backslash')) {
+        e.preventDefault();
+        toggleSplitView();
+      }
     };
     window.addEventListener('keydown', on, true);
     return () => window.removeEventListener('keydown', on, true);
-  }, []);
+  }, [editor]);
 
   const live = (): Editor | null => (editor && !editor.isDestroyed ? editor : null);
   const back = () => {
@@ -219,6 +256,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       ed.view.focus();
     });
   };
+  if (actionRef) actionRef.current = (k) => run(k);
 
   const showPoem = poem.can && !!ydoc && !!sectionMap;
   const button = (b: Btn, collapse: number) => {
@@ -350,6 +388,46 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           <SnippetButton ydoc={ydoc} editor={live} sectionType={sectionType} />
           {/* Kerning control — shown when Project Settings enables meta.kerningToolbar */}
           <KerningButton ydoc={ydoc} />
+          {/* The Editorial Revision Studio (src/revision): Suggest mode, an inline comment, the split reference view */}
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnSuggestMode"
+            aria-pressed={revUi.mode === 'suggest'}
+            data-tip="next.rev.suggestTitle"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => toggleWriteMode()}
+          >
+            <Icon name="FilePenLine" />
+            <span className="tl">{t('next.rev.suggestMode')}</span>
+          </button>
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnAddComment"
+            data-tip="next.rev.commentTitle"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={startComment}
+          >
+            <Icon name="MessageSquareQuote" />
+            <span className="tl">{t('next.rev.comment')}</span>
+            {openEditorialCount > 0 && <span className="rev-tb-cnt">{openEditorialCount}</span>}
+          </button>
+          <button
+            type="button"
+            className="tool-btn"
+            data-collapse={3}
+            id="btnSplitView"
+            aria-pressed={revUi.splitOpen}
+            data-tip="next.rev.splitTitle"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => toggleSplitView()}
+          >
+            <Icon name="Columns2" />
+            <span className="tl">{t('next.rev.split')}</span>
+          </button>
           <button type="button" className="tool-btn accent" id="btnBeautify" title={t('tool.autoFormatTitle')} onMouseDown={(e) => e.preventDefault()} onClick={() => run('autoformat')}>
             <Icon name="WandSparkles" />
             <span className="tl">{t('tool.autoFormat')}</span>

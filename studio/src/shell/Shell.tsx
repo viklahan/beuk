@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useBook } from '../book/BookProvider';
 import { Desk } from '../book/Desk';
@@ -38,6 +38,7 @@ import { CLOUD_SLOTS, CloudHost, CloudSlot } from '../cloud/CloudHost';
 import { onAuthChange } from '../cloud/cloud';
 import { LangMenu } from './LangMenu';
 import { ThemeButton } from './ThemeButton';
+import { useEditorialUi } from '../revision/state';
 
 /* The studio's frame, with 1.0's structure and ids (client/index.html
    <div id="app">): the top bar, the phone tab row, and the three panes —
@@ -85,9 +86,27 @@ export function Shell() {
   const bk = useBook();
   const [mobile, setMobile] = useState<MobilePane>('structure');
   const [folds, setFolds] = useState<Folds>(readFolds);
+  const revUi = useEditorialUi();
+  const autoFoldedRightRef = useRef(false);
+  const foldsRef = useRef(folds);
+  foldsRef.current = folds;
+  useEffect(() => {
+    if (revUi.splitOpen) {
+      if (!foldsRef.current.right && window.innerWidth < 1600) {
+        autoFoldedRightRef.current = true;
+        setFolds((f) => ({ ...f, right: true })); // look: data, not a style
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }
+    } else if (autoFoldedRightRef.current) {
+      autoFoldedRightRef.current = false;
+      setFolds((f) => ({ ...f, right: false })); // look: data, not a style
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }
+  }, [revUi.splitOpen]);
   // 1.0's panesFold.set(side, !folded): remember (both sides, as 1.0 writes them), then a resize so the reader and the
   // editor re-measure for their new width. (1.0's restore at start passes keep=false: nothing is written for it.)
   const fold = (side: 'left' | 'right') => {
+    if (side === 'right') autoFoldedRightRef.current = false;
     const next = { ...folds, [side]: !folds[side] };
     // 1.0 changes the class first, then dispatches: commit the fold-* class now so resize listeners measure the new width
     flushSync(() => setFolds(next));
@@ -431,7 +450,7 @@ export function Shell() {
               {t('ws.tab')}
             </button>
           </div>
-          <div className="center-body" role="tabpanel">
+          <div className={'center-body' + (showContent && revUi.splitOpen ? ' is-split-active' : '')} role="tabpanel">
             <div id="panelContent" className="center-inner" style={showContent ? undefined : { display: 'none' }}>
               <PanelBoundary id="desk">
                 <Desk />

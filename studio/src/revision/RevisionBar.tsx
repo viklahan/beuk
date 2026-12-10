@@ -1,0 +1,381 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Editor } from '@tiptap/core';
+import { TextSelection } from '@tiptap/pm/state';
+import type * as Y from 'yjs';
+import { textOffsetToPos } from '@book/editor/index.js';
+import { toBook } from '../editor/bridge';
+import { editorText } from '../editor/insert';
+import { useLocale } from '../i18n/LocaleProvider';
+import type { UiKey } from '../i18n/strings';
+import { Icon } from '../shell/Icon';
+import { useToast } from '../shell/Toasts';
+import {
+  acceptAllSuggestionsInEditor,
+  acceptSuggestionInEditor,
+  addCommentReply,
+  addSectionComment,
+  COMMENT_CATEGORIES,
+  deleteSectionComment,
+  rejectAllSectionRevisions,
+  rejectSectionRevision,
+  resolveAnchor,
+  setCommentResolved,
+  type AnchorRange,
+  type AuthorComment,
+  type CommentCategory,
+  type TextSuggestion,
+} from './model';
+import {
+  closeCommentComposer,
+  focusEditorialItem,
+  setSplitOpen,
+  setWriteMode,
+  useEditorialUi,
+} from './state';
+
+/* Quiet editorial revision strip above the writing page + inline comment composer
+   + compact focused-item card (when Split View is closed). */
+
+export const CATEGORY_KEY: Readonly<Record<CommentCategory, UiKey>> = {
+  general: 'next.rev.cat.general',
+  prose: 'next.rev.cat.prose',
+  plot: 'next.rev.cat.plot',
+  continuity: 'next.rev.cat.continuity',
+  fact: 'next.rev.cat.fact',
+};
+
+/** Select and scroll the chapter editor directly to a comment/suggestion anchor. */
+export function jumpToEditorialAnchor(editor: Editor | null, anchor: AnchorRange): boolean {
+  if (!editor || editor.isDestroyed) return false;
+  const snap = editorText(editor);
+  const res = resolveAnchor(snap.text, anchor);
+  const bookDoc = toBook(editor.state.doc);
+  const maxPos = editor.state.doc.content.size;
+  const from = Math.max(0, Math.min(maxPos, textOffsetToPos(bookDoc, res.start)));
+  const to = Math.max(from, Math.min(maxPos, textOffsetToPos(bookDoc, res.end)));
+  editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, from, to)).scrollIntoView());
+  editor.view.focus();
+  return !res.detached;
+}
+
+type Props = {
+  ydoc: Y.Doc | null;
+  sectionMap: Y.Map<unknown> | null;
+  editor: Editor | null;
+  comments: AuthorComment[];
+  revisions: TextSuggestion[];
+};
+
+export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: Props) {
+  const { t } = useLocale();
+  const toast = useToast();
+  const ui = useEditorialUi();
+  const [cat, setCat] = useState<CommentCategory>('general');
+  const [draft, setDraft] = useState('');
+  const [replyDraft, setReplyDraft] = useState('');
+  const draftRef = useRef<HTMLTextAreaElement>(null);
+
+  const openComments = useMemo(() => comments.filter((c) => !c.resolved), [comments]);
+
+  // Reset composer fields when opening on a new anchor
+  useLayoutEffect(() => {
+    if (ui.composer) {
+      setDraft('');
+      setCat('general');
+      draftRef.current?.focus({ preventScroll: true });
+    }
+  }, [ui.composer]);
+
+  useEffect(() => {
+    setReplyDraft('');
+  }, [ui.activeId]);
+
+  const orderedItems = useMemo(() => {
+    const text = editor && !editor.isDestroyed ? editorText(editor).text : '';
+    type Entry = { id: string; start: number; anchor: AnchorRange };
+    const entries: Entry[] = [
+      ...revisions.map((r) => ({ id: r.id, start: text ? resolveAnchor(text, r.anchor).start : r.anchor.start, anchor: r.anchor })),
+      ...openComments.map((c) => ({ id: c.id, start: text ? resolveAnchor(text, c.anchor).start : c.anchor.start, anchor: c.anchor })),
+    ];
+    entries.sort((a, b) => a.start - b.start);
+    return entries;
+  }, [editor, revisions, openComments]);
+
+  const showBar = ui.mode === 'suggest' || revisions.length > 0 || openComments.length > 0 || ui.composer !== null;
+  if (!showBar || !ydoc || !sectionMap) return null;
+
+  const stepItem = (dir: -1 | 1) => {
+    if (!orderedItems.length) return;
+    const curIdx = orderedItems.findIndex((x) => x.id === ui.activeId);
+    const nextIdx = curIdx === -1 ? (dir > 0 ? 0 : orderedItems.length - 1) : (curIdx + dir + orderedItems.length) % orderedItems.length;
+    const target = orderedItems[nextIdx]!;
+    focusEditorialItem(target.id);
+    jumpToEditorialAnchor(editor, target.anchor);
+  };
+
+  const saveComment = () => {
+    if (!ui.composer || !draft.trim()) return;
+    const created = addSectionComment(ydoc, sectionMap, {
+      anchor: ui.composer,
+      body: draft,
+      category: cat,
+    });
+    closeCommentComposer();
+    focusEditorialItem(created.id);
+    setDraft('');
+  };
+
+  const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
+  const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
+
+  return (
+    <div className="rev-wrap" id="revisionBarWrap">
+      <div className={'rev-bar' + (ui.mode === 'suggest' ? ' is-suggesting' : '')} id="revisionBar" role="region" aria-label={t('next.rev.tabRevisions')}>
+        <div className="rev-bar-start">
+          <div className="rev-mode-seg" role="group" aria-label={t('next.rev.suggestMode')}>
+            <button
+              type="button"
+              className={ui.mode === 'write' ? 'is-active' : ''}
+              aria-pressed={ui.mode === 'write'}
+              data-tip="next.rev.writeTitle"
+              onClick={() => setWriteMode('write')}
+            >
+              {t('next.rev.writeMode')}
+            </button>
+            <button
+              type="button"
+              className={ui.mode === 'suggest' ? 'is-active' : ''}
+              aria-pressed={ui.mode === 'suggest'}
+              data-tip="next.rev.suggestTitle"
+              onClick={() => setWriteMode('suggest')}
+            >
+              {t('next.rev.suggestMode')}
+            </button>
+          </div>
+          <span className="rev-bar-meta" id="revSummary">
+            {t('next.rev.summary', { s: revisions.length, c: openComments.length })}
+          </span>
+        </div>
+
+        <div className="rev-bar-end">
+          {orderedItems.length > 0 && (
+            <div className="rev-nav">
+              <button type="button" className="rev-mini" data-tip="next.rev.prev" aria-label={t('next.rev.prev')} onClick={() => stepItem(-1)}>
+                <Icon name="ChevronUp" />
+              </button>
+              <button type="button" className="rev-mini" data-tip="next.rev.next" aria-label={t('next.rev.next')} onClick={() => stepItem(1)}>
+                <Icon name="ChevronDown" />
+              </button>
+            </div>
+          )}
+          {revisions.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="rev-btn good"
+                id="btnRevAcceptAll"
+                data-tip="next.rev.acceptAllTip"
+                onClick={() => {
+                  if (!editor) return;
+                  const n = acceptAllSuggestionsInEditor(ydoc, sectionMap, editor);
+                  if (n > 0) {
+                    focusEditorialItem(null);
+                    toast(t('next.rev.acceptedToast', { n }), 'Check');
+                  }
+                }}
+              >
+                <Icon name="Check" />
+                <span>{t('next.rev.acceptAll')}</span>
+              </button>
+              <button
+                type="button"
+                className="rev-btn"
+                id="btnRevRejectAll"
+                data-tip="next.rev.rejectAllTip"
+                onClick={() => {
+                  const n = rejectAllSectionRevisions(ydoc, sectionMap);
+                  if (n > 0) {
+                    focusEditorialItem(null);
+                    toast(t('next.rev.rejectedToast', { n }), 'X');
+                  }
+                }}
+              >
+                <Icon name="X" />
+                <span>{t('next.rev.rejectAll')}</span>
+              </button>
+            </>
+          )}
+          {!ui.splitOpen && (
+            <button type="button" className="rev-btn" id="btnRevOpenPane" data-tip="next.rev.openFeedTip" onClick={() => setSplitOpen(true, 'revisions')}>
+              <Icon name="Columns2" />
+              <span>{t('next.rev.openFeed')}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {ui.composer && (
+        <div className="rev-composer" id="revCommentComposer" role="region" aria-label={t('next.rev.composerTitle')}>
+          <div className="rev-composer-top">
+            <span className="rev-composer-h">{t('next.rev.composerTitle')}</span>
+            {ui.composer.quote && <span className="rev-quote-inline">“{ui.composer.quote.slice(0, 88)}”</span>}
+          </div>
+          <div className="rev-cat-row" role="group" aria-label={t('next.rev.composerTitle')}>
+            {COMMENT_CATEGORIES.map((c) => (
+              <button key={c} type="button" className={'rev-cat-btn' + (cat === c ? ' is-active' : '')} aria-pressed={cat === c} onClick={() => setCat(c)}>
+                {t(CATEGORY_KEY[c])}
+              </button>
+            ))}
+          </div>
+          <textarea
+            ref={draftRef}
+            id="revCommentInput"
+            className="txt-input rev-textarea"
+            rows={2}
+            placeholder={t('next.rev.composerPh')}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                closeCommentComposer();
+              } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                saveComment();
+              }
+            }}
+          />
+          <div className="rev-composer-actions">
+            <button type="button" className="rev-btn" id="btnCancelComment" onClick={closeCommentComposer}>
+              {t('next.rev.cancel')}
+            </button>
+            <button type="button" className="rev-btn primary" id="btnSaveComment" disabled={!draft.trim()} onClick={saveComment}>
+              <Icon name="Check" />
+              <span>{t('next.rev.saveComment')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {focusedSuggestion && (
+        <div className="rev-quick" id="revQuickCard">
+          <div className="rev-quick-head">
+            <span className="rev-meta-line">
+              {t(focusedSuggestion.kind === 'insert' ? 'next.rev.kindInsert' : focusedSuggestion.kind === 'delete' ? 'next.rev.kindDelete' : 'next.rev.kindReplace')}
+            </span>
+            <button type="button" className="rev-mini" data-tip="next.rev.cancel" aria-label={t('next.rev.cancel')} onClick={() => focusEditorialItem(null)}>
+              <Icon name="X" />
+            </button>
+          </div>
+          <div className="rev-diff">
+            {focusedSuggestion.original && <span className="rev-diff-del">{focusedSuggestion.original}</span>}
+            {focusedSuggestion.proposed && <span className="rev-diff-ins">{focusedSuggestion.proposed}</span>}
+          </div>
+          <div className="rev-quick-actions">
+            <button
+              type="button"
+              className="rev-btn good"
+              data-tip="next.rev.acceptTip"
+              onClick={() => {
+                if (editor && acceptSuggestionInEditor(ydoc, sectionMap, editor, focusedSuggestion.id)) {
+                  focusEditorialItem(null);
+                }
+              }}
+            >
+              <Icon name="Check" />
+              <span>{t('next.rev.accept')}</span>
+            </button>
+            <button
+              type="button"
+              className="rev-btn"
+              data-tip="next.rev.rejectTip"
+              onClick={() => {
+                rejectSectionRevision(ydoc, sectionMap, focusedSuggestion.id);
+                focusEditorialItem(null);
+              }}
+            >
+              <Icon name="X" />
+              <span>{t('next.rev.reject')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {focusedComment && (
+        <div className="rev-quick" id="revQuickCard">
+          <div className="rev-quick-head">
+            <span className="rev-meta-line">
+              {t(CATEGORY_KEY[focusedComment.category])}
+              {focusedComment.resolved ? ` · ${t('next.rev.filterResolved')}` : ''}
+            </span>
+            <button type="button" className="rev-mini" data-tip="next.rev.cancel" aria-label={t('next.rev.cancel')} onClick={() => focusEditorialItem(null)}>
+              <Icon name="X" />
+            </button>
+          </div>
+          {focusedComment.anchor.quote && <p className="rev-card-quote">“{focusedComment.anchor.quote}”</p>}
+          <p className="rev-card-body">{focusedComment.body}</p>
+          {focusedComment.replies.length > 0 && (
+            <div className="rev-replies">
+              {focusedComment.replies.map((rep) => (
+                <p className="rev-reply" key={rep.id}>
+                  {rep.body}
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="rev-reply-row">
+            <input
+              type="text"
+              className="txt-input rev-reply-input"
+              placeholder={t('next.rev.replyPh')}
+              value={replyDraft}
+              onChange={(e) => setReplyDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && replyDraft.trim()) {
+                  e.preventDefault();
+                  addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
+                  setReplyDraft('');
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="rev-btn"
+              disabled={!replyDraft.trim()}
+              onClick={() => {
+                addCommentReply(ydoc, sectionMap, focusedComment.id, replyDraft);
+                setReplyDraft('');
+              }}
+            >
+              {t('next.rev.reply')}
+            </button>
+          </div>
+          <div className="rev-quick-actions">
+            <button
+              type="button"
+              className="rev-btn"
+              onClick={() => {
+                setCommentResolved(ydoc, sectionMap, focusedComment.id, !focusedComment.resolved);
+                if (!focusedComment.resolved) focusEditorialItem(null);
+              }}
+            >
+              <Icon name={focusedComment.resolved ? 'RotateCcw' : 'CheckCircle2'} />
+              <span>{t(focusedComment.resolved ? 'next.rev.reopen' : 'next.rev.resolve')}</span>
+            </button>
+            <button
+              type="button"
+              className="rev-btn"
+              onClick={() => {
+                deleteSectionComment(ydoc, sectionMap, focusedComment.id);
+                focusEditorialItem(null);
+              }}
+            >
+              <Icon name="Trash2" />
+              <span>{t('next.rev.delete')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
