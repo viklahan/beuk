@@ -1771,18 +1771,27 @@ function detectPremiseDomain(premise: string, genre?: string, era?: string): Pre
   return 'general';
 }
 
+/** Words a premise may be cut just before: a long search-like premise keeps its opening run up to one of them. */
+const PREMISE_CUT_BEFORE = new Set(['in', 'inside', 'into', 'on', 'onto', 'at', 'from', 'under', 'over', 'beneath', 'behind', 'beside', 'across', 'through', 'toward', 'towards', 'near', 'of', 'with', 'without', 'before', 'after', 'during', 'until', 'while', 'when', 'where', 'because', 'though', 'although', 'and', 'but', 'or', 'right', 'just']);
+const PREMISE_WHOLE_MAX = 14;
+
+/** The premise as the prompt carries it: the writer's own words, never cut inside. Up to 14 words, whole. Longer (a
+ *  search-like query): its first whole clause (cut at a comma, a semicolon or a spaced dash) if that is 3 to 14 words;
+ *  else the longest opening run of at most 14 words that ends just before a preposition or conjunction (at least 3
+ *  words); else whole. A hyphenated word is one word; no word is dropped from inside the run. */
 function distillPremiseAnchor(premise: string): string {
   const clean = premise.replace(/\s+/g, ' ').trim().replace(/[.?!]+$/, '');
   if (!clean) return '';
   const words = clean.split(' ');
-  if (words.length <= 9) return clean;
-  // Keep a concise thematic phrase rather than echoing a whole multi-clause search verbatim.
-  const stop = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'that', 'this', 'and', 'or', 'but', 'from', 'into', 'about', 'after', 'before', 'who', 'where', 'when', 'while']);
-  const clause = clean.split(/[,;—–-]/)[0]?.trim() || clean;
-  const cWords = clause.split(/\s+/);
-  if (cWords.length >= 3 && cWords.length <= 9) return clause;
-  const kept = words.filter((w, i) => i < 2 || !stop.has(w.toLowerCase())).slice(0, 7);
-  return kept.join(' ');
+  if (words.length <= PREMISE_WHOLE_MAX) return clean;
+  const clause = clean.split(/\s*[,;]\s*|\s+[—–-]\s+|—|–/)[0]?.trim() ?? '';
+  const n = clause ? clause.split(' ').length : 0;
+  if (n >= 3 && n <= PREMISE_WHOLE_MAX) return clause;
+  for (let end = PREMISE_WHOLE_MAX; end >= 3; end--) {
+    const next = words[end]?.toLowerCase().replace(/[^a-z]/g, '');
+    if (next && PREMISE_CUT_BEFORE.has(next)) return words.slice(0, end).join(' ');
+  }
+  return clean;
 }
 
 function analyzePremise(
