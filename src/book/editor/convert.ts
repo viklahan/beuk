@@ -513,11 +513,22 @@ export const closeOf = (m: Mark): string => {
   const k = m.type.name;
   return k === 'link' ? '](' + String(m.attrs.href) + ')' : k === 'em' ? '*' : k === 'strong' ? '**' : '</' + k + '>';
 };
-/** BEUK:supsubs — a text node's characters as written: verbatim under rawInline (source kept as typed), else with the
- *  escape's backslash before each of the six tags, so a tag that is the writer's words reads back as words. */
-export function textOut(kid: Node): string {
+/** BEUK:supsubs — the indices of a text node's characters the writer escapes: the "<" of each of the six tags in its
+ *  text, unless the node is rawInline (source kept as typed, written as it stands). ONE function, shared by textOut,
+ *  positions.ts and the find (studio/src/findreplace/match.ts), so the backslashes and the offsets never disagree. */
+export function escapedAt(kid: Node): number[] {
   const t = kid.text ?? '';
-  return t.indexOf('<') === -1 || kid.marks.some((m) => m.type.name === 'rawInline') ? t : t.replace(TAG_FORM_RE, '\\$&');
+  if (t.indexOf('<') === -1 || kid.marks.some((m) => m.type.name === 'rawInline')) return [];
+  return [...t.matchAll(TAG_FORM_RE)].map((m) => m.index);
+}
+/** A text node's characters as written: the escape's backslash before each tag escapedAt names, so a tag that is the
+ *  writer's words reads back as words. */
+export function textOut(kid: Node): string {
+  return kid.marks.some((m) => m.type.name === 'rawInline') ? (kid.text ?? '') : escapeTags(kid.text ?? '');
+}
+/** The writer's characters `t` as written outside rawInline: the escape's backslash before each of the six tags. */
+export function escapeTags(t: string): string {
+  return t.indexOf('<') === -1 ? t : t.replace(TAG_FORM_RE, '\\$&');
 }
 
 /** The order in which the delimited marks `open` (all opening at child j of `kids`) are written: the mark that runs
