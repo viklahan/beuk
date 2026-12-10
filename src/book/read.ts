@@ -210,6 +210,13 @@ function checkLimits(b: Rec, out: Out): void {
     over(out, `sections[${i}].synopsis`, 'synopsis', len(s.synopsis), LIMITS.synopsisMax);
     over(out, `sections[${i}].tags`, 'tags', items(s.tags).length, LIMITS.outlineTagsPerSection);
     over(out, `sections[${i}].pov`, 'pov', len(s.pov), LIMITS.povMax);
+    items(s.sceneCards).forEach((c, j) => {
+      if (!isRec(c)) return;
+      over(out, `sections[${i}].sceneCards[${j}].title`, 'scene card title', len(c.title), LIMITS.sceneCardTitleMax);
+      over(out, `sections[${i}].sceneCards[${j}].synopsis`, 'synopsis', len(c.synopsis), LIMITS.synopsisMax);
+      over(out, `sections[${i}].sceneCards[${j}].pov`, 'pov', len(c.pov), LIMITS.povMax);
+      over(out, `sections[${i}].sceneCards[${j}].tags`, 'tags', items(c.tags).length, LIMITS.outlineTagsPerSection);
+    });
   });
 
   if (isRec(b.outline)) {
@@ -306,6 +313,9 @@ function coerceEnums(b: Rec, out: Out): void {
     if (has(s, 'verseAlign')) normalize(s, `sections[${i}]`, { verseAlign: { t: VERSE_ALIGNS } }, out);
     // olSectionFields: status kept only if in OL_STATUSES, else dropped
     if (has(s, 'status')) normalize(s, `sections[${i}]`, { status: { t: OL_STATUSES } }, out);
+    items(s.sceneCards).forEach((c, j) => {
+      if (isRec(c) && has(c, 'status')) normalize(c, `sections[${i}].sceneCards[${j}]`, { status: { t: OL_STATUSES } }, out);
+    });
   });
   items(b.history).forEach((e, i) => {
     if (!isRec(e) || !has(e, 'auto') || e.auto === null) return;

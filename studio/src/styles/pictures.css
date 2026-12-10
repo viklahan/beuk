@@ -70,6 +70,10 @@
 #sceneBarLabel { flex: 1 1 auto; min-width: 140px; }
 #sceneBarLabel b { color: var(--ink); }
 #sceneBarThumb { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-2); flex: 0 0 auto; }
+#btnSceneCard.sc-has-card { border-color: var(--accent); }
+#btnSceneCard .sc-bar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+.sc-dlg-syn { min-height: 84px; resize: vertical; line-height: 1.5; }
+.sc-dlg-tags { padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel-2); }
 .scene-suggest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
 
 /* ---------- Images in the text (feature 3) ---------- */

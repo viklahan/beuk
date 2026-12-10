@@ -430,8 +430,12 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
         id: c.api.uid(), title: plan.title, subtitle: '', content: plan.c2, scenes: plan.sc2,
         plateId: null, plateAlt: '', backdropId: null, htLine1: null, htLine2: '', tocHeading: null,
       });
+      if (plan.cards2 && plan.cards2.length) b.sceneCards = plan.cards2;
+      else delete b.sceneCards;
       a.content = plan.c1;
       a.scenes = plan.sc1;
+      if (plan.cards1 && plan.cards1.length) a.sceneCards = plan.cards1;
+      else delete a.sceneCards;
       secs.splice(i + 1, 0, b);
       d.bId = b.id;
       d.activeId = String(b.id);
@@ -478,6 +482,8 @@ export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
       const d: Rec & { activeId: string | null } = { aBefore: clone(A), bSec: clone(B), aId: A.id, activeId: env.activeId === B.id ? String(A.id) : env.activeId };
       A.content = plan.content;
       A.scenes = plan.scenes;
+      if (plan.sceneCards && plan.sceneCards.length) A.sceneCards = plan.sceneCards;
+      else delete A.sceneCards;
       secs.splice(i + 1, 1);
       return d;
     },

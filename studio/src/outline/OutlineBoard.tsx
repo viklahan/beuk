@@ -1,17 +1,18 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import * as Y from 'yjs';
 import { sectionList } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { chopMessage, chopMove, chopUndo, type ChopEnv, type ChopRec } from '../chapters/chop';
-import { closureIfLoaded, loadClosure, type Closure, type OlField, type State } from '../closure/index';
+import { closureIfLoaded, loadClosure, type Closure, type OlField, type OlThread, type State } from '../closure/index';
 import { snapshotLabel } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
-import { iconOf, idAt, indexOfId, type StructToast } from '../structure/structure';
-import { boardEdit, boardState, boardView, readPrefs, savePrefs, secIn, type BoardUi, type BoardView, type Item, type View } from './board';
+import { addChapter, iconOf, idAt, indexOfId, type StructToast } from '../structure/structure';
+import { boardEdit, boardState, boardView, readPrefs, savePrefs, secIn, type BoardUi, type BoardView, type Item, type SceneCardView, type View } from './board';
 import { openCovenant } from '../covenant/CovenantDialog';
 import { allTextArrived, watchBook } from '../book/store';
+import { desk } from '../environment/page';
 
 /* BEUK:outline — the outline board (inventory B5): Cards, List and Grid
    over the book's own sections (client/index.html olRender, olCard, olRow,
@@ -70,6 +71,9 @@ export function Draft({ value, onCommit, area, ...rest }: { value: string; onCom
     }
   };
   useEffect(() => {
+    if (pending.current === null && draft !== null && draft !== value) setDraft(null);
+  }, [value, draft]);
+  useEffect(() => {
     window.addEventListener('pagehide', flush);
     return () => {
       window.removeEventListener('pagehide', flush);
@@ -97,6 +101,17 @@ export function Draft({ value, onCommit, area, ...rest }: { value: string; onCom
   return area ? <textarea {...(props as object)} /> : <input type="text" {...(props as object)} />;
 }
 
+let threadOpenListener: ((id: string) => void) | null = null;
+let pendingThreadId: string | null = null;
+/** BEUK:threaddetail — open the Outline Grid at a specific plot thread (called from Covenant entry detail). */
+export function openOutlineThread(threadId: string): void {
+  desk.setCenter('outline');
+  if (threadOpenListener) threadOpenListener(threadId);
+  else pendingThreadId = threadId;
+}
+
+type ThreadSnap = { id: string; prev: { name: string; colour: number; summary: string; entries: string[] } };
+
 export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: string) => void }) {
   const { t, dir } = useLocale();
   const tt = t as unknown as T;
@@ -104,18 +119,47 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
   const toast = useToast();
   const ydoc = bk.book?.ydoc ?? null;
   const [c, setC] = useState<Closure | null>(() => closureIfLoaded());
-  const [ui, setUi] = useState<BoardUi>(() => ({ ...readPrefs(), status: [], tags: [], savedId: null, tagsOpen: false, fieldsOpen: false }));
+  const [ui, setUi] = useState<BoardUi>(() => ({ ...readPrefs(), status: [], tags: [], savedId: null, tagsOpen: false, fieldsOpen: false, search: '' }));
   const [st, setSt] = useState<State | null>(null);
   const [live, setLive] = useState('');
   const [drag, setDrag] = useState<string | null>(null);
   const [drop, setDrop] = useState<{ id: string; after: boolean } | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
+  const [openScenes, setOpenScenes] = useState<Record<string, boolean>>({});
+  const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+  const [threadUndo, setThreadUndo] = useState<ThreadSnap[]>([]);
   const focusNext = useRef<{ id?: string; sel?: string | null; domId?: string; key?: string } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const uiRef = useRef(ui);
   uiRef.current = ui;
   const bkRef = useRef(bk);
   bkRef.current = bk;
+
+  useEffect(() => {
+    setOpenThreadId(null);
+    setThreadUndo([]);
+  }, [ydoc]);
+
+  useEffect(() => {
+    const handle = (id: string) => {
+      setUi((prev) => {
+        const next: BoardUi = { ...prev, view: 'grid' };
+        savePrefs(next);
+        return next;
+      });
+      setOpenThreadId(id);
+      focusNext.current = { domId: 'olThEditName' };
+    };
+    threadOpenListener = handle;
+    if (pendingThreadId) {
+      const id = pendingThreadId;
+      pendingThreadId = null;
+      handle(id);
+    }
+    return () => {
+      if (threadOpenListener === handle) threadOpenListener = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!c && bk.phase === 'open') void loadClosure().then(setC).catch(() => undefined);
@@ -404,8 +448,8 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
       }
     },
     onPointerDown: (e: { target: EventTarget; currentTarget: HTMLElement }) => {
-      // a text field inside a card stays a text field
-      e.currentTarget.draggable = !(e.target as Element).closest('textarea, input, select');
+      // a text field or nested scene card inside a card stays interactive, never hijacked by card drag
+      e.currentTarget.draggable = !(e.target as Element).closest('textarea, input, select, .ol-scwrap, .ol-sctoggle');
     },
     onDragStart: (e: DragEvent) => {
       setDrag(s.id);
@@ -446,12 +490,300 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
     return e.clientY - r.top >= r.height / 2;
   };
   const dnd = (id: string) => (drag === id ? ' dragging' : '') + (drop?.id === id ? (drop.after ? ' drop-after' : ' drop-before') : '');
+  const canExpandScenes = (s: Item) => !s.isPart && (s.scenes > 1 || s.orphanCards.length > 0 || s.hasSceneCards);
+  const toggleScenes = (id: string) => setOpenScenes((prev) => ({ ...prev, [id]: !prev[id] }));
+  const sceneToggleBtn = (s: Item) => {
+    if (!canExpandScenes(s)) return null;
+    const isOpen = !!openScenes[s.id];
+    return (
+      <button
+        type="button"
+        className={'ol-sctoggle' + (s.orphanCards.length ? ' has-orphan' : '')}
+        data-olsctoggle={s.id}
+        data-olkey={'sct-' + s.id}
+        aria-expanded={isOpen}
+        aria-label={tt('sc.toggleFor', { name: s.name })}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleScenes(s.id);
+        }}
+      >
+        <Icon name={isOpen ? 'ChevronDown' : rtl ? 'ChevronLeft' : 'ChevronRight'} />
+        <span>{isOpen ? t('sc.closeScenes') : tt('sc.openScenes', { n: c.api.fmtNum(s.scenes) })}</span>
+        {s.orphanCards.length > 0 && <span className="ol-sc-obadge" aria-hidden="true">{c.api.fmtNum(s.orphanCards.length)}</span>}
+      </button>
+    );
+  };
+  const sceneLabel = (s: Item, at: number) => `${s.name} — ${tt('sc.sceneNum', { n: c.api.fmtNum(at + 1) })}`;
+  const sceneStatusSelect = (s: Item, sc: SceneCardView) => (
+    <span className="ol-stat">
+      <span className={'ol-dot' + (sc.status ? '' : ' none')} style={cssVars({ '--ol-st': statusVar(sc.status, S) })} aria-hidden="true" />
+      <select
+        data-olscf="status"
+        data-olkey={`sc-${s.id}-${sc.at}-status`}
+        aria-label={tt('sc.statusFor', { scene: sceneLabel(s, sc.at) })}
+        value={sc.status}
+        onChange={(e) => {
+          const v = e.target.value;
+          focusNext.current = { key: `sc-${s.id}-${sc.at}-status` };
+          onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'status', v));
+        }}
+      >
+        {['', ...S].map((v) => (
+          <option key={v} value={v}>
+            {statusLabel(v)}
+          </option>
+        ))}
+      </select>
+      <Icon name="ChevronDown" className="ol-chev" />
+    </span>
+  );
+  const addSceneTag = (s: Item, sc: SceneCardView, raw: string, el: HTMLInputElement) => {
+    const added = onSec(s.id, (sec) => c.api.olAddSceneCardTag(sec, sc.at, raw));
+    if (added === undefined) return;
+    if (added) focusNext.current = { key: `sc-${s.id}-${sc.at}-tagin` };
+    el.value = '';
+  };
+  const sceneTagsCell = (s: Item, sc: SceneCardView) => {
+    const scName = sceneLabel(s, sc.at);
+    return (
+      <div className="ol-tags">
+        {sc.tags.map((tg) => (
+          <span className="ol-tag" key={tg.name} style={cssVars({ '--ol-tc': 'var(--ol-c' + tg.colour + ')' })}>
+            {tg.name}
+            <button
+              type="button"
+              className="ol-mini ol-tagx"
+              data-olsctagx={tg.name}
+              aria-label={tt('sc.tagRemove', { tag: tg.name, scene: scName })}
+              onClick={() => {
+                if (onSec(s.id, (sec) => c.api.olRemoveSceneCardTag(sec, sc.at, tg.name))) {
+                  focusNext.current = { key: `sc-${s.id}-${sc.at}-tagin` };
+                }
+              }}
+            >
+              <Icon name="X" />
+            </button>
+          </span>
+        ))}
+        <input
+          type="text"
+          className="ol-tagin"
+          data-olscf="tagin"
+          data-olkey={`sc-${s.id}-${sc.at}-tagin`}
+          list="olTagList"
+          maxLength={40}
+          autoComplete="off"
+          placeholder={t('ol.tagAdd')}
+          aria-label={tt('sc.tagAddFor', { scene: scName })}
+          onKeyDown={(e) => {
+            const el = e.currentTarget;
+            if ((e.key === 'Enter' || e.key === ',') && el.value.trim()) {
+              e.preventDefault();
+              addSceneTag(s, sc, el.value, el);
+            }
+          }}
+          onInput={(e) => {
+            const el = e.currentTarget;
+            const it = (e.nativeEvent as InputEvent).inputType;
+            if ((!it || it === 'insertReplacementText') && el.value.trim()) addSceneTag(s, sc, el.value, el);
+          }}
+        />
+      </div>
+    );
+  };
+  const orphanSection = (s: Item, inList: boolean) => {
+    if (!s.orphanCards.length) return null;
+    return (
+      <div className={'ol-scorphans' + (inList ? ' ol-scorphans-list' : '')} data-olscorphans={s.id}>
+        <div className="ol-scorphans-head">
+          <Icon name="TriangleAlert" />
+          <div>
+            <strong>{t('sc.orphanHead')}</strong>
+            <p>{t('sc.orphanNote')}</p>
+          </div>
+        </div>
+        <div className="ol-scorphans-items">
+          {s.orphanCards.map((oc) => {
+            const ocName = tt('sc.orphanCard', { n: c.api.fmtNum(oc.at + 1) });
+            const preview = [oc.title, oc.synopsis, oc.pov].filter(Boolean).join(' — ');
+            return (
+              <div className="ol-scorphan" key={oc.at} data-olscorphan={`${s.id}:${oc.at}`}>
+                <div className="ol-scorphan-info">
+                  <span className="ol-sc-num">{ocName}</span>
+                  {preview && <span className="ol-scorphan-prev" dir="auto">{preview}</span>}
+                </div>
+                <div className="ol-scorphan-acts">
+                  <select
+                    className="ol-scorphan-move"
+                    data-olscmove={`${s.id}:${oc.at}`}
+                    aria-label={tt('sc.moveFor', { n: c.api.fmtNum(oc.at + 1) })}
+                    defaultValue=""
+                    disabled={s.sceneCards.length === 0}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '') return;
+                      const toAt = Number(val);
+                      e.target.value = '';
+                      onSec(s.id, (sec) => c.api.olMoveSceneCard(sec, oc.at, toAt));
+                    }}
+                  >
+                    <option value="">{t('sc.moveTo')}</option>
+                    {s.sceneCards.map((target) => (
+                      <option key={target.at} value={target.at}>
+                        {tt('sc.sceneNum', { n: c.api.fmtNum(target.at + 1) })}
+                        {target.title ? ` — ${target.title}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="ol-mini ol-scorphan-del"
+                    data-olscdel={`${s.id}:${oc.at}`}
+                    title={t('sc.deleteCard')}
+                    aria-label={tt('sc.deleteFor', { scene: `${s.name} — ${ocName}` })}
+                    onClick={() => onSec(s.id, (sec) => c.api.olDeleteSceneCard(sec, oc.at))}
+                  >
+                    <Icon name="Trash2" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+  const sceneCardBox = (s: Item, sc: SceneCardView) => {
+    const scName = sceneLabel(s, sc.at);
+    return (
+      <div
+        className={'ol-sccard' + (sc.hasCard ? ' filled' : '')}
+        key={`${s.id}-sc-${sc.at}`}
+        data-olsc={`${s.id}:${sc.at}`}
+        style={cssVars({ '--ol-st': statusVar(sc.status, S) })}
+      >
+        <div className="ol-sccard-head">
+          <span className="ol-sc-num">{tt('sc.sceneNum', { n: c.api.fmtNum(sc.at + 1) })}</span>
+          <span className="ol-meta">{c.api.fmtNum(sc.words)} {t('side.wordUnit', { count: sc.words })}</span>
+        </div>
+        <Draft
+          className="ol-sctitle"
+          dir="auto"
+          data-olscf="title"
+          maxLength={120}
+          placeholder={t('sc.titlePh')}
+          aria-label={tt('sc.titleFor', { scene: scName })}
+          value={sc.title}
+          onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'title', v))}
+        />
+        <div className="ol-c-pv">
+          <Icon name="Eye" />
+          <Draft
+            className="ol-pov"
+            dir="auto"
+            data-olscf="pov"
+            maxLength={80}
+            placeholder={t('sc.povPh')}
+            aria-label={tt('sc.povFor', { scene: scName })}
+            value={sc.pov}
+            onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'pov', v))}
+          />
+        </div>
+        <Draft
+          area
+          className="ol-syn ol-scsyn"
+          dir="auto"
+          data-olscf="synopsis"
+          rows={2}
+          maxLength={4000}
+          placeholder={t('sc.synPh')}
+          aria-label={tt('sc.synFor', { scene: scName })}
+          value={sc.synopsis}
+          onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'synopsis', v))}
+        />
+        {sceneTagsCell(s, sc)}
+        <div className="ol-sccard-foot">
+          {sceneStatusSelect(s, sc)}
+        </div>
+      </div>
+    );
+  };
+  const sceneRow = (s: Item, sc: SceneCardView) => {
+    const scName = sceneLabel(s, sc.at);
+    return (
+      <div
+        key={`${s.id}-sr-${sc.at}`}
+        className={'ol-row ol-scrow' + (sc.hasCard ? ' filled' : '')}
+        data-olsc={`${s.id}:${sc.at}`}
+        style={cssVars({ '--ol-st': statusVar(sc.status, S) })}
+      >
+        <div className="ol-c-mv ol-scrow-idx" aria-hidden="true">
+          <span>{c.api.fmtNum(sc.at + 1)}</span>
+        </div>
+        <div className="ol-c-ti">
+          <span className="ol-sc-num">{tt('sc.sceneNum', { n: c.api.fmtNum(sc.at + 1) })}</span>
+          <Draft
+            className="ol-sctitle"
+            dir="auto"
+            data-olscf="title"
+            maxLength={120}
+            placeholder={t('sc.titlePh')}
+            aria-label={tt('sc.titleFor', { scene: scName })}
+            value={sc.title}
+            onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'title', v))}
+          />
+          <div className="ol-c-pv">
+            <Icon name="Eye" />
+            <Draft
+              className="ol-pov"
+              dir="auto"
+              data-olscf="pov"
+              maxLength={80}
+              placeholder={t('sc.povPh')}
+              aria-label={tt('sc.povFor', { scene: scName })}
+              value={sc.pov}
+              onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'pov', v))}
+            />
+          </div>
+        </div>
+        <div className="ol-c-sy">
+          <Draft
+            area
+            className="ol-syn ol-scsyn"
+            dir="auto"
+            data-olscf="synopsis"
+            rows={2}
+            maxLength={4000}
+            placeholder={t('sc.synPh')}
+            aria-label={tt('sc.synFor', { scene: scName })}
+            value={sc.synopsis}
+            onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetSceneCardField(sec, sc.at, 'synopsis', v))}
+          />
+        </div>
+        <div className="ol-c-st">
+          <span className="ol-cl" aria-hidden="true">
+            {t('ol.colStatus')}
+          </span>
+          {sceneStatusSelect(s, sc)}
+        </div>
+        <div className="ol-c-tg">
+          <span className="ol-cl" aria-hidden="true">
+            {t('ol.colTags')}
+          </span>
+          {sceneTagsCell(s, sc)}
+        </div>
+        <div className="ol-c-wd ol-meta">{c.api.fmtNum(sc.words)}</div>
+      </div>
+    );
+  };
   const card = (s: Item) => {
     const ti = s.title.trim() || t('side.untitled');
+    const isOpen = !!openScenes[s.id] && canExpandScenes(s);
     return (
       <article
         key={s.id}
-        className={'ol-card' + (s.id === activeId ? ' active' : '') + (s.included ? '' : ' excluded') + dnd(s.id)}
+        className={'ol-card' + (s.id === activeId ? ' active' : '') + (s.included ? '' : ' excluded') + (isOpen ? ' scenes-open' : '') + dnd(s.id)}
         style={cssVars({ '--ol-st': statusVar(s.status, S) })}
         aria-label={s.name + ' — ' + statusLabel(s.status)}
         {...host(s, true)}
@@ -463,13 +795,28 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
           </div>
           {moveButtons(s, false)}
         </div>
+        <div className="ol-c-pv">
+          <Icon name="Eye" />
+          <Draft className="ol-pov" dir="auto" data-olf="pov" maxLength={80} placeholder={t('ol.povPh')} aria-label={tt('ol.povFor', { name: s.name })} value={s.pov} onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetField(sec, 'pov', v))} />
+        </div>
         {synopsis(s, 3)}
         {tagsCell(s)}
         {fieldsCell(s)}
         <div className="ol-card-foot">
           {statusSelect(s)}
+          {sceneToggleBtn(s)}
           <span className="ol-meta">{s.meta}</span>
         </div>
+        {isOpen && (
+          <div className="ol-scwrap" data-olscwrap={s.id}>
+            {s.sceneCards.length > 0 && (
+              <div className="ol-scgrid">
+                {s.sceneCards.map((sc) => sceneCardBox(s, sc))}
+              </div>
+            )}
+            {orphanSection(s, false)}
+          </div>
+        )}
       </article>
     );
   };
@@ -498,44 +845,49 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
   };
   const row = (s: Item) => {
     const ti = s.title.trim() || t('side.untitled');
+    const isOpen = !!openScenes[s.id] && canExpandScenes(s);
     return (
-      <div
-        key={s.id}
-        className={'ol-row' + (s.id === activeId ? ' active' : '') + (s.included ? '' : ' excluded') + dnd(s.id)}
-        style={cssVars({ '--ol-st': statusVar(s.status, S) })}
-        aria-label={s.name + ' — ' + statusLabel(s.status)}
-        {...host(s, false)}
-      >
-        <div className="ol-c-mv">{moveButtons(s, true)}</div>
-        <div className="ol-c-ti">
-          {s.num && s.title && <span className="ol-num">{s.num}</span>}
-          {openBtn(s, ti)}
-          <div className="ol-c-pv">
-            <Icon name="Eye" />
-            <Draft className="ol-pov" dir="auto" data-olf="pov" maxLength={80} placeholder={t('ol.povPh')} aria-label={tt('ol.povFor', { name: s.name })} value={s.pov} onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetField(sec, 'pov', v))} />
+      <Fragment key={s.id}>
+        <div
+          className={'ol-row' + (s.id === activeId ? ' active' : '') + (s.included ? '' : ' excluded') + (isOpen ? ' scenes-open' : '') + dnd(s.id)}
+          style={cssVars({ '--ol-st': statusVar(s.status, S) })}
+          aria-label={s.name + ' — ' + statusLabel(s.status)}
+          {...host(s, false)}
+        >
+          <div className="ol-c-mv">{moveButtons(s, true)}</div>
+          <div className="ol-c-ti">
+            {s.num && s.title && <span className="ol-num">{s.num}</span>}
+            {openBtn(s, ti)}
+            <div className="ol-c-pv">
+              <Icon name="Eye" />
+              <Draft className="ol-pov" dir="auto" data-olf="pov" maxLength={80} placeholder={t('ol.povPh')} aria-label={tt('ol.povFor', { name: s.name })} value={s.pov} onCommit={(v: string) => onSec(s.id, (sec) => c.api.olSetField(sec, 'pov', v))} />
+            </div>
+            {sceneToggleBtn(s)}
+          </div>
+          <div className="ol-c-sy">
+            {synopsis(s, 2)}
+            {fieldsCell(s)}
+          </div>
+          <div className="ol-c-st">
+            <span className="ol-cl" aria-hidden="true">
+              {t('ol.colStatus')}
+            </span>
+            {statusSelect(s)}
+          </div>
+          <div className="ol-c-tg">
+            <span className="ol-cl" aria-hidden="true">
+              {t('ol.colTags')}
+            </span>
+            {tagsCell(s)}
+          </div>
+          <div className="ol-c-wd ol-meta">
+            {c.api.fmtNum(s.words)}
+            {s.scenes > 1 && <span className="ol-sc">{tt('ol.scenes', { n: c.api.fmtNum(s.scenes) })}</span>}
           </div>
         </div>
-        <div className="ol-c-sy">
-          {synopsis(s, 2)}
-          {fieldsCell(s)}
-        </div>
-        <div className="ol-c-st">
-          <span className="ol-cl" aria-hidden="true">
-            {t('ol.colStatus')}
-          </span>
-          {statusSelect(s)}
-        </div>
-        <div className="ol-c-tg">
-          <span className="ol-cl" aria-hidden="true">
-            {t('ol.colTags')}
-          </span>
-          {tagsCell(s)}
-        </div>
-        <div className="ol-c-wd ol-meta">
-          {c.api.fmtNum(s.words)}
-          {s.scenes > 1 && <span className="ol-sc">{tt('ol.scenes', { n: c.api.fmtNum(s.scenes) })}</span>}
-        </div>
-      </div>
+        {isOpen && s.sceneCards.map((sc) => sceneRow(s, sc))}
+        {isOpen && orphanSection(s, true)}
+      </Fragment>
     );
   };
 
@@ -571,7 +923,33 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
     }
   };
 
-  const gridHtml = (g: NonNullable<BoardView['grid']>) => (
+  const updateThread = (th: OlThread, patch: { name?: unknown; colour?: unknown; summary?: unknown; entries?: unknown }) => {
+    const prev = { name: th.name, colour: th.colour, summary: th.summary ?? '', entries: (th.entries ?? []).slice() };
+    const ok = edit(() => c.api.olUpdateThread(th.id, patch));
+    if (ok) {
+      setThreadUndo((stack) => [...stack.slice(-29), { id: th.id, prev }]);
+    }
+    return ok;
+  };
+  const undoThread = (id: string) => {
+    let target: ThreadSnap | null = null;
+    for (let i = threadUndo.length - 1; i >= 0; i--) {
+      if (threadUndo[i]!.id === id) {
+        target = threadUndo[i]!;
+        setThreadUndo((stack) => stack.filter((_item, idx) => idx !== i));
+        break;
+      }
+    }
+    if (!target) return;
+    edit(() => c.api.olUpdateThread(id, target!.prev));
+  };
+
+  const gridHtml = (g: NonNullable<BoardView['grid']>) => {
+    const activeThread = openThreadId ? g.threads.find((x) => x.id === openThreadId) ?? null : null;
+    const canUndoThread = activeThread ? threadUndo.some((x) => x.id === activeThread.id) : false;
+    const maxSummary = c.api.OL_THREAD_SUMMARY_MAX || 400;
+    const maxEntries = c.api.OL_THREAD_ENTRIES_MAX || 30;
+    return (
     <>
       <div className="ol-gridbar">
         <input type="text" className="txt-input" id="olThreadName" maxLength={60} placeholder={t('ol.threadNamePh')} aria-label={t('ol.threadName')} aria-invalid={invalid === 'olThreadName' ? 'true' : undefined} onInput={clearInvalid('olThreadName')} onKeyDown={enterClicks('olThreadAdd')} />
@@ -600,6 +978,130 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
           {t('ol.gridOpenCov')}
         </button>
       </div>
+      {activeThread && (
+        <section
+          className="ol-thpanel"
+          id="olThreadPanel"
+          data-olth-panel={activeThread.id}
+          role="dialog"
+          aria-label={tt('td.panelAria', { name: activeThread.name })}
+          style={cssVars({ '--ol-tc': 'var(--ol-c' + activeThread.colour + ')' })}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              setOpenThreadId(null);
+            }
+          }}
+        >
+          <div className="ol-thpanel-head">
+            <div className="ol-thpanel-title">
+              <span className="ol-tagdot" aria-hidden="true" />
+              <h3>{t('td.panelTitle')}</h3>
+            </div>
+            <div className="ol-thpanel-acts">
+              {canUndoThread && (
+                <button type="button" className="tb-btn" id="olThUndo" onClick={() => undoThread(activeThread.id)}>
+                  <Icon name="Undo2" />
+                  {t('td.undo')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="ol-mini"
+                id="olThreadClose"
+                aria-label={t('td.close')}
+                title={t('td.close')}
+                onClick={() => setOpenThreadId(null)}
+              >
+                <Icon name="X" />
+              </button>
+            </div>
+          </div>
+          <div className="ol-thpanel-grid">
+            <label className="ol-thpanel-field">
+              <span>{t('td.name')}</span>
+              <Draft
+                className="txt-input"
+                id="olThEditName"
+                dir="auto"
+                maxLength={60}
+                value={activeThread.name}
+                onCommit={(v: string) => updateThread(activeThread, { name: v })}
+              />
+            </label>
+            <div className="ol-thpanel-field">
+              <span>{t('td.colour')}</span>
+              <div className="ol-swatches" role="group" aria-label={t('td.colour')}>
+                {Array.from({ length: c.api.OL_TAG_COLOURS }, (_x, k) => (
+                  <button
+                    type="button"
+                    key={k}
+                    className="ol-swatch"
+                    style={cssVars({ '--ol-tc': 'var(--ol-c' + k + ')' })}
+                    data-olth-colour={k}
+                    aria-pressed={activeThread.colour === k}
+                    aria-label={tt('ol.tagColourN', { n: k + 1 })}
+                    onClick={() => updateThread(activeThread, { colour: k })}
+                  />
+                ))}
+              </div>
+            </div>
+            <label className="ol-thpanel-field ol-thpanel-full">
+              <span className="ol-thpanel-labrow">
+                <span>{t('td.summary')}</span>
+                <span className="ol-meta">{tt('td.summaryCount', { n: c.api.fmtNum((activeThread.summary ?? '').length), max: c.api.fmtNum(maxSummary) })}</span>
+              </span>
+              <Draft
+                area
+                className="ol-syn"
+                id="olThEditSummary"
+                dir="auto"
+                rows={3}
+                maxLength={maxSummary}
+                placeholder={t('td.summaryPh')}
+                value={activeThread.summary ?? ''}
+                onCommit={(v: string) => updateThread(activeThread, { summary: v })}
+              />
+            </label>
+            <div className="ol-thpanel-field ol-thpanel-full">
+              <span>{t('td.entries')}</span>
+              {g.allEntries.length === 0 ? (
+                <div className="ol-thpanel-empty">
+                  <span>{t('td.entriesEmpty')}</span>
+                  <button type="button" className="ol-link" onClick={() => openCovenant()}>
+                    <Icon name="BookMarked" />
+                    {t('td.openCovenant')}
+                  </button>
+                </div>
+              ) : (
+                <div className="ol-thpanel-entries" id="olThEditEntries">
+                  {g.allEntries.map((ent) => {
+                    const current = activeThread.entries ?? [];
+                    const checked = current.includes(ent.id);
+                    const atCap = !checked && current.length >= maxEntries;
+                    return (
+                      <label key={ent.id} className={'ol-thpanel-ent' + (checked ? ' checked' : '')}>
+                        <input
+                          type="checkbox"
+                          data-olth-entry={ent.id}
+                          checked={checked}
+                          disabled={atCap}
+                          onChange={(e) => {
+                            const next = e.target.checked ? [...current, ent.id] : current.filter((x) => x !== ent.id);
+                            updateThread(activeThread, { entries: next });
+                          }}
+                        />
+                        <span className="ol-thpanel-ename" dir="auto">{ent.name}</span>
+                        <span className="ol-thpanel-etype">{ent.typeLabel}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
       {g.empty ? (
         <div className="ol-empty ol-g-empty">
           <p>{t('ol.gridEmpty')}</p>
@@ -624,9 +1126,30 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
                     </span>
                   </th>
                 ))}
-                {g.threads.map((th) => (
-                  <th scope="col" className="ol-g-th" key={th.id} style={cssVars({ '--ol-tc': 'var(--ol-c' + th.colour + ')' })}>
-                    <span className="ol-g-ty">{t('ol.threadType')}</span>
+                {g.threads.map((th) => {
+                  const detailOpen = openThreadId === th.id;
+                  const entCount = th.entries?.length ?? 0;
+                  return (
+                  <th
+                    scope="col"
+                    className={'ol-g-th' + (detailOpen ? ' is-open' : '')}
+                    key={th.id}
+                    data-olth-col={th.id}
+                    style={cssVars({ '--ol-tc': 'var(--ol-c' + th.colour + ')' })}
+                  >
+                    <button
+                      type="button"
+                      className="ol-g-thdet"
+                      data-olth-detail={th.id}
+                      aria-expanded={detailOpen}
+                      aria-label={tt('td.openPanelFor', { name: th.name })}
+                      title={th.summary || tt('td.openPanelFor', { name: th.name })}
+                      onClick={() => setOpenThreadId((cur) => (cur === th.id ? null : th.id))}
+                    >
+                      <span className="ol-g-ty">{t('ol.threadType')}</span>
+                      {entCount > 0 && <span className="ol-g-thcnt">{c.api.fmtNum(entCount)}</span>}
+                      <Icon name="PencilLine" />
+                    </button>
                     <span className="ol-g-thname">
                       <input
                         type="text"
@@ -640,15 +1163,16 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
                         onKeyDown={blurOnEnter}
                         onBlur={(e) => {
                           const el = e.currentTarget;
-                          if (!edit(() => c.api.olRenameThread(th.id, el.value))) el.value = th.name;
+                          if (!updateThread(th, { name: el.value })) el.value = th.name;
                         }}
                       />
-                      <button type="button" className="ol-mini" data-olthdel={th.id} aria-label={tt('ol.threadDel', { name: th.name })} title={tt('ol.threadDel', { name: th.name })} onClick={() => edit(() => c.api.olDeleteThread(th.id))}>
+                      <button type="button" className="ol-mini" data-olthdel={th.id} aria-label={tt('ol.threadDel', { name: th.name })} title={tt('ol.threadDel', { name: th.name })} onClick={() => { if (openThreadId === th.id) setOpenThreadId(null); edit(() => c.api.olDeleteThread(th.id)); }}>
                         <Icon name="X" />
                       </button>
                     </span>
                   </th>
-                ))}
+                  );
+                })}
                 {g.entries.map((e) => (
                   <th scope="col" key={e.id} className={e.total ? '' : 'ol-g-dim'} title={e.name}>
                     <span className="ol-g-ty">{e.typeLabel}</span>
@@ -664,7 +1188,9 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
                 <tr key={s.id} data-ol={s.id} data-olgrow={s.id}>
                   <th scope="row" title={s.label}>
                     <span className={'ol-dot' + (s.status ? '' : ' none')} style={cssVars({ '--ol-st': statusVar(s.status, S) })} aria-hidden="true" />
-                    <span dir="auto">{s.label}</span>
+                    <button type="button" className="ol-open ol-g-open" dir="auto" title={tt('ol.openFor', { name: s.name })} onClick={() => onOpen(s.id)}>
+                      {s.label}
+                    </button>
                   </th>
                   {g.fields.map((f) => (
                     <td className="ol-g-fld" key={f.id}>
@@ -726,6 +1252,7 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
       )}
     </>
   );
+  };
   /** 1.0's olGridOpen → bibleJump: the desk at that section, its first mention of the name selected. */
   const gridOpen = (entryId: string, secId: string) => {
     const hit = (view.hits[entryId] || []).find((x) => x.sec === secId);
@@ -751,14 +1278,31 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
           <h2 id="olTitle">{t('ol.title')}</h2>
           <p>{t(grid ? 'ol.gridSub' : 'ol.sub')}</p>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
-          <div className="seg" role="group" aria-label={t('ol.viewAria')}>
-            {VIEWS.map(([v, icon, label]) => (
-              <button type="button" key={v} data-olview={v} data-olkey={'v-' + v} className={u.view === v ? 'active' : ''} aria-pressed={u.view === v} onClick={() => setView({ view: v })}>
-                <Icon name={icon} />
-                {tt(label)}
-              </button>
-            ))}
+        <div className="ol-head-acts">
+          <div className="ol-head-row">
+            <button
+              type="button"
+              className="tb-btn"
+              id="olAddChapter"
+              onClick={() => {
+                const r = addChapter(c, ydoc, structToast);
+                if (r.wrote) {
+                  setSt(boardState(c, ydoc));
+                  if (r.selected) focusNext.current = { id: r.selected, sel: '.ol-open' };
+                }
+              }}
+            >
+              <Icon name="Plus" />
+              {t('next.ol.addChapter')}
+            </button>
+            <div className="seg" role="group" aria-label={t('ol.viewAria')}>
+              {VIEWS.map(([v, icon, label]) => (
+                <button type="button" key={v} data-olview={v} data-olkey={'v-' + v} className={u.view === v ? 'active' : ''} aria-pressed={u.view === v} onClick={() => setView({ view: v })}>
+                  <Icon name={icon} />
+                  {tt(label)}
+                </button>
+              ))}
+            </div>
           </div>
           {!grid && (
             <button type="button" className="ol-chip" data-olmatter="1" data-olkey="matter" aria-pressed={u.matter} onClick={() => setView({ matter: !u.matter })}>
@@ -767,8 +1311,54 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
           )}
         </div>
       </div>
+      {view.countable > 0 && (
+        <div className="ol-stats">
+          <span className="ol-stats-words">{tt('next.ol.wordsTotal', { n: c.api.fmtNum(view.summary.words) })}</span>
+          {view.summary.total > 0 && (
+            <div className="ol-prog" role="img" aria-label={t('next.ol.progressAria')}>
+              {['none', ...S].map((stt) => {
+                const n = view.summary.byStatus[stt] ?? 0;
+                if (!n) return null;
+                return (
+                  <span
+                    key={stt}
+                    className={'ol-prog-seg' + (stt === 'none' ? ' none' : '')}
+                    style={{ flexGrow: n, ...cssVars({ '--ol-st': statusVar(stt, S) }) }}
+                    title={`${statusLabel(stt)}: ${c.api.fmtNum(n)}`}
+                  />
+                );
+              })}
+            </div>
+          )}
+          <div className="ol-stat-keys" aria-hidden="true">
+            {['none', ...S].map((stt) => {
+              const n = view.summary.byStatus[stt] ?? 0;
+              if (!n) return null;
+              return (
+                <span key={stt} className="ol-stat-k" title={`${statusLabel(stt)}: ${c.api.fmtNum(n)}`}>
+                  <span className={'ol-dot' + (stt === 'none' ? ' none' : '')} style={cssVars({ '--ol-st': statusVar(stt, S) })} />
+                  <span>{c.api.fmtNum(n)}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="ol-bar" role="group" aria-label={t('ol.filter')}>
         <span className="ol-bar-lab">{t('ol.filter')}</span>
+        <span className="ol-search">
+          <Icon name="Search" />
+          <input
+            type="search"
+            id="olSearch"
+            className="ol-search-in"
+            value={u.search ?? ''}
+            placeholder={t('next.ol.searchPh')}
+            aria-label={t('next.ol.searchAria')}
+            onChange={(e) => setView({ search: e.target.value })}
+          />
+        </span>
+        <span className="ol-bar-sep" aria-hidden="true" />
         {['none', ...S].map((stt) => (
           <button type="button" key={stt} className="ol-chip" data-olst={stt} data-olkey={'st-' + stt} aria-pressed={u.status.includes(stt)} onClick={() => setView({ status: toggleIn(u.status, stt), savedId: null })}>
             <span className={'ol-dot' + (stt === 'none' ? ' none' : '')} style={cssVars({ '--ol-st': statusVar(stt, S) })} aria-hidden="true" />
@@ -804,7 +1394,7 @@ export function OutlineBoard({ shown, onOpen }: { shown: boolean; onOpen: (id: s
           disabled={!view.filterOn}
           onClick={() => {
             focusNext.current = { key: 'st-none' };
-            setView({ status: [], tags: [], savedId: null });
+            setView({ status: [], tags: [], savedId: null, search: '' });
           }}
         >
           {t('ol.clear')}

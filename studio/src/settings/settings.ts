@@ -31,6 +31,7 @@ export type SettingsForm = {
   language: string;
   description: string;
   a11ySummary: string;
+  kerningToolbar: boolean;
 };
 
 const str = (v: unknown) => (v == null ? '' : String(v));
@@ -61,6 +62,7 @@ export function formFromMeta(c: Closure, meta: Rec): SettingsForm {
     language: str(meta.language),
     description: str(meta.description),
     a11ySummary: str(meta.a11ySummary || ''),
+    kerningToolbar: meta.kerningToolbar === true,
   };
 }
 
@@ -120,6 +122,8 @@ export function metaFromForm(c: Closure, meta: Rec, f: SettingsForm): Rec {
   }
   m.description = f.description.trim();
   m.a11ySummary = f.a11ySummary.trim();
+  if (f.kerningToolbar) m.kerningToolbar = true;
+  else delete m.kerningToolbar;
   return m;
 }
 

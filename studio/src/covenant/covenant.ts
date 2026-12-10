@@ -35,9 +35,9 @@ type Rec = Record<string, unknown>;
  *  against (Task 9: what another tab changed meanwhile stays). */
 /** `out`, `imgs`: the Covenant and the pictures as the state serialized them when it was built (or last written): what
  *  a write lays over the base is only what changed from them (fix round 1, I-1). */
-type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; wrote: string | null; bible: unknown; values: ValueSession; out: unknown; imgs: unknown };
+type Session = { ydoc: Y.Doc; state: State; ver: number; base: string; images: string; series: string; outline: string; wrote: string | null; bible: unknown; values: ValueSession; out: unknown; imgs: unknown; olOut: unknown };
 /** The book values a Covenant session writes. */
-const COV_KEYS = ['bible', 'images', 'meta'] as const;
+const COV_KEYS = ['bible', 'images', 'meta', 'outline'] as const;
 
 let session: Session | null = null;
 /** Bumped by every transaction of the open book, its spine or any chapter's body doc (one watcher per book). */
@@ -113,13 +113,14 @@ const editSig = (out: unknown): string => {
   return JSON.stringify({ ...out, counts: undefined });
 };
 const imagesSig = (st: Rec): string => JSON.stringify(((st.images as Rec[] | undefined) ?? []).map((im) => (isRec(im) ? [im.id, typeof im.data === 'string' ? im.data.length : 0] : null)));
+const outlineSig = (st: Rec): string => JSON.stringify(st.outline ?? null);
 
 /** 1.0's state of the open book for the Covenant: the whole book (mentions read every section), its Covenant as
  *  applyBookDoc holds it, the desk's open section active. Set into the closure. */
 function build(c: Closure, ydoc: Y.Doc): Session {
   const { book, state } = bookState(c, ydoc);
   const values = new ValueSession(ydoc, COV_KEYS); // the base, read with the book the state is built from
-  const st = state as State & { bible?: unknown; activeId?: unknown };
+  const st = state as State & { bible?: unknown; outline?: unknown; activeId?: unknown };
   const raw = (book as Rec).bible ?? null;
   const rawJson = JSON.stringify(raw);
   // the Covenant object this session wrote last, while the book still holds exactly that: 1.0's references stay good
@@ -132,7 +133,11 @@ function build(c: Closure, ydoc: Y.Doc): Session {
      synced one, before the Desk remounts it) */
   c.vars.editorSyncedSectionId = activeEditorSectionId();
   c.setState(st);
-  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: '', images: imagesSig(st), series: seriesSig(st), wrote: session && session.ydoc === ydoc ? session.wrote : null, bible: st.bible, values, out: undefined, imgs: plainCopy((st as Rec).images) };
+  /* BEUK:threaddetail — normalize outline after bible so bibleRenderEntry shows plot threads and bibleDelete strips ids atomically */
+  const rawOutline = (book as Rec).outline;
+  st.outline = rawOutline ? c.api.olNormalize(structuredClone(rawOutline), st.sections) : null;
+  const olOut = rawOutline && c.api.olBookSet() ? plainCopy(c.api.olBookPack()) : undefined;
+  const s: Session = { ydoc, state: st, ver: verOf(ydoc).n, base: '', images: imagesSig(st), series: seriesSig(st), outline: outlineSig(st), wrote: session && session.ydoc === ydoc ? session.wrote : null, bible: st.bible, values, out: undefined, imgs: plainCopy((st as Rec).images), olOut };
   s.out = plainCopy(serialized(c));
   s.base = editSig(s.out);
   return s;
@@ -179,7 +184,8 @@ export function covFlush(): void {
   const json = editSig(out);
   const img = imagesSig(s.state as Rec);
   const ser = seriesSig(s.state as Rec);
-  if (json === s.base && img === s.images && ser === s.series) return;
+  const ol = outlineSig(s.state as Rec);
+  if (json === s.base && img === s.images && ser === s.series && ol === s.outline) return;
   const y = s.ydoc;
   // whether the state still matches the book (no other change since it was built): only then does it stay current
   // after this write; else the next call builds it again, with what another tab changed (Task 9)
@@ -198,9 +204,15 @@ export function covFlush(): void {
   // what the stored value lacks are not written; undefined: the book has no Covenant (the key goes, if it had one)
   if (json !== s.base) after.bible = patchValue(s.values.base('bible'), s.out, out);
   if (img !== s.images) after.images = patchValue(s.values.base('images'), s.imgs, (s.state as Rec).images);
+  let olNext: unknown = s.olOut;
+  if (ol !== s.outline) {
+    olNext = (s.state as Rec).outline && c.api.olBookSet() ? c.api.olBookPack() : undefined;
+    after.outline = patchValue(s.values.base('outline'), s.olOut, olNext);
+  }
   const write = () => {
     if (after.bible !== undefined) placeKey(y, 'bible');
     if ('images' in after) placeKey(y, 'images');
+    if (after.outline !== undefined) placeKey(y, 'outline');
     s.values.flush(after);
   };
   if (!s.values.changed(after).length) {
@@ -213,8 +225,10 @@ export function covFlush(): void {
   } else y.transact(write);
   s.base = json;
   s.images = img;
+  s.outline = ol;
   s.out = plainCopy(out);
   s.imgs = plainCopy((s.state as Rec).images);
+  s.olOut = plainCopy(olNext);
   s.series = ser;
   // what the book holds of the Covenant after this write, as far as this session knows (its base: the stored value with
   // its change laid over it): a later build keeps 1.0's objects while the book still holds exactly that

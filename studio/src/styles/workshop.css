@@ -60,6 +60,11 @@ select.ws-ctl { padding-inline-end: 26px; background-image: linear-gradient(45de
 .ws-it { font-style: italic; }
 .ws-text { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
 .ws-tech { margin-top: 2px; font-family: var(--mono-font); font-size: 11px; color: var(--muted); }
+.ws-tech-img { display: inline-flex; align-items: center; gap: 7px; }
+.ws-ratio-box {
+  display: inline-block; height: 13px; border: 1.5px solid var(--accent); border-radius: 2px;
+  background: var(--accent-soft); flex: 0 0 auto;
+}
 .ws-quote { margin: 0; font-family: "EB Garamond", Georgia, serif; font-size: 15px; font-style: italic; line-height: 1.45; }
 .ws-fields { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 12.5px; }
 .ws-fields dt { font-weight: 600; color: var(--muted); }

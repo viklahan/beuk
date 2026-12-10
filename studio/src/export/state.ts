@@ -84,7 +84,6 @@ export function arriveForExport(c: Closure, book: Rec): State {
   s.cover = doc.cover || null;
   s.fonts = Array.isArray(doc.fonts) ? doc.fonts.map((f) => a.normalizeCustomFont(f)).filter(Boolean) : [];
   s.coverRecipe = doc.coverRecipe ? a.normalizeCoverRecipe(doc.coverRecipe) : null;
-  s.outline = a.olNormalize(doc.outline, s.sections);
   s.images = Array.isArray(doc.images) ? doc.images : [];
   s.research = a.rsNormalize(doc.research);
   // BEUK:generators — 1.0's applyBookDoc: the Workshop's accepted items ride with the book (serializeBook writes them back)
@@ -102,6 +101,7 @@ export function arriveForExport(c: Closure, book: Rec): State {
   s.manuscript = a.msNormalize(doc.manuscript);
   s.dictation = a.dictNormalize(doc.dictation);
   s.bible = a.bibleNormalize(doc.bible);
+  s.outline = a.olNormalize(doc.outline, s.sections);
   s.notebook = a.nbNormalize(doc.notebook, s.sections, new Set(((s.research as Rec).files as { id: string }[]).map((f) => f.id)));
   // 1.0's session-only fields the export code reads
   s.boxSetVolumes = [];
