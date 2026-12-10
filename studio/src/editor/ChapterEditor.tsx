@@ -140,8 +140,9 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
     const editor = ed; // the TipTap editor's own events (not a Y.Doc's: model-door G3)
     editor.on('selectionUpdate', schedulePlace);
     editor.on('update', schedulePlace);
-    // Warm closure in background so scene-card remaps work on the very first break edit
-    void loadClosure();
+    // Warm closure in background so scene-card remaps work on the very first break edit. Only a warm-up: a refusal
+    // (offline, a failed fetch) is left to the uses that load it again and say so (CI on #229 saw it go unhandled).
+    loadClosure().catch(() => undefined);
     setEditor(ed);
     setActiveEditor(ed, section, sectionMap);
     ed.setEditable(showAreaRef.current);
