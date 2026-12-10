@@ -1,4 +1,4 @@
-import { charAt, charBefore, type Edit, type Reading, type Run } from './match';
+import { charAt, charBefore, runText, textAt, type Edit, type Reading, type Run } from './match';
 
 /* BEUK:findreplace — "Replace em dashes…" (V, 2026-12-02: "1 button to remove em-dash"). Never a blind change: this
    lists every em dash (U+2014) in the prose of a chapter (match.ts: the writer's words, never the markup) with what it
@@ -60,7 +60,7 @@ export function dashPlaces(r: Reading, choice: DashChoice, custom = ''): { place
   let leftOut = 0;
   for (const run of r.runs) {
     if (!run.prose || run.verbatim) continue; // (a log's line is as typed: left alone, as Auto-Format leaves it)
-    const s = r.text.slice(run.start, run.end);
+    const s = runText(r, run); // its own characters (BEUK:supsubs: an escape's backslash left out)
     if (s.indexOf('—') === -1) continue;
     const words = r.blocks[run.block]!;
     for (const m of s.matchAll(PLACE)) {
@@ -81,7 +81,7 @@ export function dashPlaces(r: Reading, choice: DashChoice, custom = ''): { place
       const wsBefore = !lineStart && isHws(L);
       const wsAfter = !lineEnd && isHws(R);
       const formatBefore = wsBefore && wStart - L.length < run.at;
-      const formatAfter = wsAfter && wEnd >= run.at + (run.end - run.start);
+      const formatAfter = wsAfter && wEnd >= run.at + s.length;
       const punct = PUNCT.has(L) || PUNCT.has(R);
       const digits = isDigit(L) && isDigit(R);
       const note: DashNote | null =
@@ -99,8 +99,8 @@ export function dashPlaces(r: Reading, choice: DashChoice, custom = ''): { place
         continue;
       }
       // the place: the indent before a dash that opens a line stays
-      const start = run.start + i + (lineStart ? pre.length : 0);
-      const end = run.start + i + m[0].length;
+      const start = textAt(run, i + (lineStart ? pre.length : 0));
+      const end = textAt(run, i + m[0].length);
       const spBefore = lineStart || open || wsBefore ? '' : ' ';
       const spAfter = lineEnd || quote || wsAfter ? '' : ' ';
       const to = choice === 'comma' ? ',' + spAfter : choice === 'en' ? spBefore + '–' + spAfter : choice === 'em' ? spBefore + '—' + spAfter : custom;

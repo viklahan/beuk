@@ -4,7 +4,7 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-09 — Scene cards, snippets, plot-thread details, desk comfort, the outline and project archive, kerning on the toolbar
+## 2026-12-10 — Scene cards, snippets, plot-thread details, desk comfort, the outline and project archive, kerning on the toolbar
 
 Six pieces of studio work V asked for, written with Gemini and brought in whole (V, 2026-12-09: "all the changes are
 requested"):
@@ -30,6 +30,23 @@ requested"):
 The interface words are English; the 14 other languages are drafts, not yet approved (docs/strings-pending-signoff.md,
 sections 46 to 51). A book that uses none of this is unchanged: its EPUB and its pages were compared before and
 after.
+
+## 2026-12-10 — The editor shows superscript, subscript and strikethrough
+
+The second of three steps toward keeping a manuscript's superscript, subscript and strikethrough (V, 2026-12-09:
+"keep what arrives"). A chapter that holds them now opens in the editor with "10³", "H₂O" and a struck word drawn
+as they will print, and saves them back exactly as they were. Typing after a raised figure types ordinary text.
+Find & Replace finds a word inside them ("3" in "10³"); like a word half in italics, "103" is not found across the
+change of formatting.
+
+A tag typed into the editor, such as `<s>`, now stays the characters typed: it is saved with a backslash before it
+(`\<s>`), and the preview, print and EPUB show it as typed. (Since the first step, such a tag showed as the
+formatting it names.) Where the three are nested with bold, italics or a link in an order the editor cannot write
+back exactly, that stretch is kept as typed, tags and all, so the saved text never changes.
+
+Cut, copy and paste inside the editor keep them; pasted from another program they arrive as plain text.
+The editor has no button to add them; the importers, the third step, bring them in from Word and the other formats.
+The editor and the preview were checked to agree on 9,000 generated passages.
 
 ## 2026-12-09 — Superscript, subscript and strikethrough can be shown (groundwork)
 

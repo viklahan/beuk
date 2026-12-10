@@ -535,6 +535,108 @@ test('convert: normalizeBlock re-reads what the writer typed the way the next op
   assert.equal(normalizeBlock(toDoc('plain *em* text\n\nmore'), 1), null);
 });
 
+/* ---- BEUK:supsubs: superscript, subscript and strikethrough (spec 2026-12-09; PR 1's inlineMd is the reader) ---- */
+
+/** No block of `t` is raw, and it round-trips with no check fallback. */
+const modelled = (t: string): Node => {
+  roundTrips(t);
+  const doc = toDoc(t);
+  assert.equal(blockCoverage(doc).raw, 0, `a raw block: ${JSON.stringify(t)}`);
+  return doc;
+};
+
+test('convert supsubs: <sup>, <sub> and <s> are marks on the words they hold, and write back exactly', () => {
+  assert.deepEqual(runs(modelled('10<sup>3</sup>')), [['10', []], ['3', ['sup']]]);
+  assert.deepEqual(runs(modelled('H<sub>2</sub>O')), [['H', []], ['2', ['sub']], ['O', []]]);
+  assert.deepEqual(runs(modelled('<s>gone</s>')), [['gone', ['s']]]);
+  assert.deepEqual(runs(modelled('a <s>b c</s> d<sup>2</sup>e<sub>i</sub>')), [['a ', []], ['b c', ['s']], [' d', []], ['2', ['sup']], ['e', []], ['i', ['sub']]]);
+  // the three marks are not typed through: typing at the edge of "10³" types ordinary text
+  for (const m of ['s', 'sup', 'sub']) assert.equal(S.marks[m]!.spec.inclusive, false, m);
+});
+
+test('convert supsubs: nested with bold, italic and a link in the order the importers write, never a raw block', () => {
+  assert.deepEqual(runs(modelled('**<s><sup>4</sup></s>**')), [['4', ['strong', 's', 'sup']]]);
+  assert.deepEqual(runs(modelled('*x<sup>2</sup>*')), [['x', ['em']], ['2', ['em', 'sup']]]);
+  assert.deepEqual(runs(modelled('[a<sub>1</sub>](https://x.y)')), [['a', ['link']], ['1', ['link', 'sub']]]);
+  assert.deepEqual(runs(modelled('**a <s>b</s>** and *<sup>c</sup>*')), [['a ', ['strong']], ['b', ['strong', 's']], [' and ', []], ['c', ['em', 'sup']]]);
+  assert.deepEqual(runs(modelled('<s>a **b** c</s>')), [['a ', ['s']], ['b', ['strong', 's']], [' c', ['s']]]);
+  assert.deepEqual(runs(modelled('[**<s>x</s>**](https://x.y)')), [['x', ['link', 'strong', 's']]]);
+  // in a heading, a quote, a list and a note's text too
+  for (const t of ['# Title<sup>1</sup>', '> H<sub>2</sub>O\n> <s>x</s>', '- 10<sup>3</sup>\n- <s>y</s>', '[^1]: see <s>this</s>', '::: center\nx<sup>2</sup>\n:::'])
+    assert.ok(runs(modelled(t)).some(([, m]) => m.includes('sup') || m.includes('sub') || m.includes('s')), t);
+});
+
+test('convert supsubs: any other tag form stays the text it is, and writes back exactly', () => {
+  // not the six exact forms: plain text, as today
+  assert.deepEqual(runs(modelled('<SUP>x</SUP>')), [['<SUP>x</SUP>', []]]);
+  assert.deepEqual(runs(modelled('<s >x</s >')), [['<s >x</s >', []]]);
+  // one of the six forms that is no mark (an unmatched one, an attribute's close, an empty pair): its source, as typed
+  assert.deepEqual(runs(modelled('<sup class="a">x</sup>')), [['<sup class="a">x', []], ['</sup>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('<s>x')), [['<s>', ['rawInline']], ['x', []]]);
+  assert.deepEqual(runs(modelled('<sup></sup>')), [['<sup></sup>', ['rawInline']]]);
+  // a pair across a blank line is two blocks, each with a tag as typed
+  const d = modelled('<s>a\n\nb</s>');
+  assert.deepEqual(types(d), ['paragraph', 'paragraph']);
+  assert.deepEqual(runs(d), [['<s>', ['rawInline']], ['a', []], ['b', []], ['</s>', ['rawInline']]]);
+  // a pair that would cross italic is left as 1.0 leaves it (inlineMd: "&lt;s&gt;a <em>b&lt;/s&gt; c</em>")
+  assert.deepEqual(runs(modelled('<s>a *b</s> c*')), [['<s>', ['rawInline']], ['a ', []], ['b', ['em']], ['</s>', ['em', 'rawInline']], [' c', ['em']]]);
+});
+
+test('convert supsubs: a pair the editor cannot write back in its own order is kept as typed (rawInline), never a raw block', () => {
+  // R2: a pair inside the same tag, sup inside sub, sub inside sup: the inner one is the mark, the outer tags as typed
+  assert.deepEqual(runs(modelled('<s><s>x</s></s>')), [['<s>', ['rawInline']], ['x', ['s', 'rawInline']], ['</s>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('<sub>a<sup>2</sup></sub>')), [['<sub>a', ['rawInline']], ['2', ['sup', 'rawInline']], ['</sub>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('<sup>a<sub>2</sub>b</sup>')), [['<sup>a', ['rawInline']], ['2', ['sub', 'rawInline']], ['b</sup>', ['rawInline']]]);
+  // R3: the same words as another mark, in an order the editor writes the other way round
+  assert.deepEqual(runs(modelled('<s>**x**</s>')), [['<s>', ['rawInline']], ['x', ['strong', 'rawInline']], ['</s>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('<s>[x](https://x.y)</s>')), [['<s>', ['rawInline']], ['x', ['link', 'rawInline']], ['</s>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('<sup><s>x</s></sup>')), [['<sup>', ['rawInline']], ['x', ['s', 'rawInline']], ['</sup>', ['rawInline']]]);
+  // two marks of one kind that touch would merge into one: the second is kept as typed
+  assert.deepEqual(runs(modelled('<s>a</s><s>b</s>')), [['a', ['s']], ['<s>b</s>', ['rawInline']]]);
+  // a pair whose tags alone part two italics would merge them: kept as typed
+  assert.deepEqual(runs(modelled('*a*<s>*b*</s>')), [['a', ['em']], ['<s>', ['rawInline']], ['b', ['em', 'rawInline']], ['</s>', ['rawInline']]]);
+  for (const t of ['<s>a</s>**<s>b</s>**', '[a](https://x.y)<s>[b](https://x.y)</s>', '<sub>x</sub><sub>y</sub><sub>z</sub>', '<s><s><s>x</s></s></s>']) modelled(t);
+});
+
+test('convert supsubs: the escape "\\<s>" is the characters "<s>", and a tag form in plain text is written back escaped', () => {
+  assert.deepEqual(runs(modelled('\\<s>x\\</s>')), [['<s>x</s>', []]]);
+  assert.deepEqual(runs(modelled('a \\<sup>2\\</sup> b')), [['a <sup>2</sup> b', []]]);
+  // an escaped tag is no mark's tag: "\<s>" opens nothing, and inside a mark it is the mark's words
+  assert.deepEqual(runs(modelled('\\<s>x</s>')), [['<s>x', []], ['</s>', ['rawInline']]]);
+  assert.deepEqual(runs(modelled('<s>a\\</s>b</s>')), [['a</s>b', ['s']]]);
+  // a backslash before anything else is what it always was; two backslashes: the first is a character
+  assert.deepEqual(runs(modelled('a\\b \\<b> \\\\<s>')), [['a\\b \\<b> \\<s>', []]]);
+  // a tag form the writer types in plain text stays words: written back escaped, read back as the same text
+  for (const typed of ['a <sup> b', '<s>x</s>', 'x</sub>', '\\<s>', 'a\\']) {
+    const doc = S.node('doc', null, [S.node('paragraph', null, [S.text(typed)])]);
+    const text = toText(doc);
+    assert.ok(toDoc(text).eq(doc), `${JSON.stringify(typed)} -> ${JSON.stringify(text)} reads back differently`);
+  }
+  assert.equal(toText(S.node('doc', null, [S.node('paragraph', null, [S.text('a <sup> b')])])), 'a \\<sup> b');
+  // inside a mark's words, and inside bold, the same
+  assert.equal(toText(S.node('doc', null, [S.node('paragraph', null, [S.text('<s>', [S.marks.strong!.create()])])])), '**\\<s>**');
+  // source the editor keeps as typed (rawInline) is written verbatim, never escaped
+  assert.equal(toText(S.node('doc', null, [S.node('paragraph', null, [S.text('<s>', [S.marks.rawInline!.create()])])])), '<s>');
+});
+
+test('convert supsubs: a note mark beside a raised figure is a note mark, the figure a mark', () => {
+  assert.deepEqual(runs(modelled('x<sup>2</sup>[^1]')), [['x', []], ['2', ['sup']], ['[^1]', ['footnoteRef']]]);
+  assert.deepEqual(runs(modelled('<sup>[^1]</sup>')), [['[^1]', ['sup', 'footnoteRef']]]);
+  // a note's mark under a name is set aside before the marks are read, as inlineMd sets it aside
+  assert.deepEqual(runs(modelled('[^a<s>]b</s>')), [['[^a', ['footnoteRef']], ['<s>', ['footnoteRef', 'rawInline']], [']', ['footnoteRef']], ['b', []], ['</s>', ['rawInline']]]);
+  // redactions and note links keep their source; a pair inside a redaction is never read
+  assert.deepEqual(runs(modelled('a ||<s>x</s>|| b')), [['a ', []], ['||<s>x</s>||', ['rawInline']], [' b', []]]);
+});
+
+test('convert: a redaction over a line break in a paragraph or a list item is read as 1.0 reads it (its lines joined first)', () => {
+  // found by the supsubs equivalence gate: paraLine joins a paragraph's lines with a space before inlineMd, so the
+  // preview redacts "||a\nb||"; the editor read the redaction on the unjoined text and showed the words as plain text
+  assert.deepEqual(runs(modelled('x ||a\nb|| y')), [['x ', []], ['||a\nb||', ['rawInline']], [' y', []]]);
+  assert.deepEqual(runs(modelled('- ||a\n  b||\n- c')), [['||a\n  b||', ['rawInline']], ['c', []]]);
+  // a heading's lines are not joined (1.0 reads its text as is): no redaction across them, as before
+  assert.deepEqual(runs(modelled('# ||a\nb||')), [['||a\nb||', []]]);
+});
+
 test('convert: canApplyMark / canSetLink refuse a mark the text cannot write back', () => {
   const em = S.marks.em!.create(), strong = S.marks.strong!.create();
   const star = S.node('paragraph', null, [S.text('2*3 and more')]);
