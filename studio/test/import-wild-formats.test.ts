@@ -141,3 +141,22 @@ describe('a paragraph indent typed as no-break spaces is dropped, in every forma
       expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
     }, 60_000);
 });
+
+describe('a file with no title of its own takes its name for the title, without the extension, in every format that can lack one', () => {
+  const NAME = 'The Lantern Quay';
+  const metaOf = (g: Got) => (g.api.snapshotBookDoc() as { meta: { title?: string } }).meta;
+  const CH: [string, string][] = [['Chapter 1: The First Lamp', BODY], ['Chapter 2: The Second Lamp', BODY]];
+  async function named(fmt: string): Promise<Got> {
+    const name = NAME + '.' + fmt;
+    const p = (s: string) => '<p>' + xml(s) + '</p>';
+    if (fmt === 'docx') return importFile(name, await docx(CH.map(([h, b]) => wp(h, true) + wp(b)).join('')), '');
+    if (fmt === 'odt') return importFile(name, await odt(CH.map(([h, b]) => oh(h) + op(b)).join('')), '');
+    if (fmt === 'rtf') return importFile(name, null, rtfDoc(CH.map(([h, b]) => rtfH(h) + rtfP(b)).join('')));
+    if (fmt === 'html') return importFile(name, null, page(CH.map(([h, b]) => '<h1>' + xml(h) + '</h1>' + p(b)).join('')).replace('<title>As Given</title>', ''));
+    return importFile(name, null, CH.map(([h, b]) => (fmt === 'md' ? '# ' : '') + h + '\n\n' + b).join('\n\n') + '\n');
+  }
+  for (const fmt of ['docx', 'odt', 'rtf', 'html', 'md', 'txt'])
+    it(fmt, async () => {
+      expect(metaOf(await named(fmt)).title).toBe(NAME);
+    }, 60_000);
+});

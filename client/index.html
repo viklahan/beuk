@@ -41942,7 +41942,7 @@
          out only when a word with letters remains before them. */
       const IM_FILE_TOKEN_RE = /^(?:final\d*|draft\d*|v\d+(?:[.\-]\d+)*|ver\d+|rev\d*|revised|wip)$/i;
       function imCleanFileName(name) {
-        let s = String(name || "").split(/[\\/]/).pop().replace(/\.(docx|md|markdown|txt|rtf|pdf|epub)$/i, ""); /* BEUK:gluefix — "book.rtf" is "book" */
+        let s = String(name || "").split(/[\\/]/).pop().replace(/\.(docx|odt|md|markdown|txt|rtf|pdf|epub|html?)$/i, ""); /* BEUK:gluefix — "book.rtf" is "book" (and "book.odt", "book.html": 2026-12-09) */
         s = s.replace(/^copy of\s+/i, "");
         let prev;
         do { prev = s; s = s.replace(/\s*\(\d+\)\s*$/, "").replace(/[\s_-]+copy\s*$/i, "").trim(); } while (s !== prev);
