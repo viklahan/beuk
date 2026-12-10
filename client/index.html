@@ -48689,7 +48689,7 @@
             }
           }
           if (isH) seenHead = true;
-          const txt = isH ? irTextBr(node) : node.textContent; /* BEUK:nbspkept; BEUK:gluefix — a heading's line break is a space */
+          const txt = (isH ? irTextBr(node) : node.textContent); /* BEUK:nbspkept; BEUK:gluefix — a heading's line break is a space */
           const htxt = txt.replace(/\s+/g, " ").trim();
           if (isH && normHeading(htxt) === "endnotes") { inEndnotes = true; irAside("labels", htxt); return; }
           if (tag === "h2" && htxt && subHeads.has(node)) {
