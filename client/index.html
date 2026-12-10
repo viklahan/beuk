@@ -36458,6 +36458,10 @@
             ? (out.synopsis + "\n\n" + extra.synopsis).slice(0, 4000)
             : extra.synopsis;
         }
+        /* the first card's fields stand; a field it lacks is taken from the second, never dropped */
+        ["title", "status", "pov", "tags"].forEach((k) => {
+          if (out[k] === undefined && extra[k] !== undefined) out[k] = Array.isArray(extra[k]) ? extra[k].slice() : extra[k];
+        });
         return out;
       }
       function scTextBlocks(text) {
@@ -36701,6 +36705,9 @@
         const validBibleIds = (() => {
           if (entryIds instanceof Set) return entryIds;
           if (Array.isArray(entryIds)) return new Set(entryIds.filter((v) => typeof v === "string" && v));
+          /* a series book whose series Covenant is not here (it arrives later, or never offline or signed out): an id
+             may name one of its entries, so none is judged stale (bibleNormalize's loose rule) */
+          if (typeof bibleInSeries === "function" && bibleInSeries() && !(typeof bibleSeries !== "undefined" && bibleSeries && bibleSeries.doc && Array.isArray(bibleSeries.doc.entries))) return null;
           const list = typeof bibleAllEntries === "function" ? bibleAllEntries() : (state && state.bible && Array.isArray(state.bible.entries) ? state.bible.entries : []);
           return new Set(list.map((e) => (e && typeof e.id === "string" ? e.id : "")).filter(Boolean));
         })();

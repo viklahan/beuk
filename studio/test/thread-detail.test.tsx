@@ -646,3 +646,24 @@ describe('the Covenant entry lists its plot threads', { timeout: 90_000 }, () =>
     ]);
   });
 });
+
+describe('a series book: a thread keeps its links to the series Covenant while that Covenant is not loaded', () => {
+  // The series Covenant arrives later (on a timer), or never while offline or signed out; its entries are not in the
+  // book's own Covenant. Until it is here an id cannot be judged stale, so it is kept (1.0's loose-link rule,
+  // bibleNormalize); once it is here, an id that names nothing is dropped as before.
+  const SERIES = (): Rec => ({ meta: { title: 'Threads', author: 'Fixture', language: 'en', langSource: 'manual', series: 'The Salt Road' } });
+  const seriesBook = () => open({ ...book({ bible: { entries: ENTRIES() }, outline: outline([{ id: 'th-a', name: 'The letter', colour: 2, entries: ['e-mara', 's-ferryman'] }]) }), ...SERIES() });
+
+  it('loading the board and editing another field keep the series entry id', () => {
+    const y = seriesBook();
+    expect((boardState(c, y).outline as { threads: Rec[] }).threads[0]!.entries).toEqual(['e-mara', 's-ferryman']);
+    expect(edit(y, () => c.api.olUpdateThread('th-a', { summary: 'Who sealed it.' }))).toBe(true);
+    expect(threadsOf(y)[0]!.entries).toEqual(['e-mara', 's-ferryman']);
+  });
+
+  it('once the series Covenant is loaded, its entry stays and an id naming nothing is dropped', () => {
+    const y = open({ ...book({ bible: { entries: ENTRIES() }, outline: outline([{ id: 'th-a', name: 'The letter', colour: 2, entries: ['e-mara', 's-ferryman', 'gone-1'] }]) }), ...SERIES() });
+    c.vars.bibleSeries = { key: 'the salt road', name: 'The Salt Road', doc: { entries: [{ id: 's-ferryman', type: 'character', name: 'The Ferryman', scope: 'series' }] } } as never;
+    expect((boardState(c, y).outline as { threads: Rec[] }).threads[0]!.entries).toEqual(['e-mara', 's-ferryman']);
+  });
+});

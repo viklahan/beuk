@@ -187,6 +187,15 @@ describe('BEUK:scenecards — data, normalization, remap, split/merge, editor un
       ]);
     });
 
+    it('a merge keeps every field the first card lacks from the second (title, status, POV, tags), never drops them', () => {
+      const oldText = 'Alpha\n\n***\n\nBeta';
+      const newText = 'Alpha\n\nBeta';
+      const bare: SceneCard = { at: 0, synopsis: 'Arrive at dusk.' };
+      expect(c.api.remapSceneCards(oldText, newText, [bare, c1])).toEqual([
+        { at: 0, synopsis: 'Arrive at dusk.\n\nMeet the informant.', title: 'Tavern', status: 'revised', pov: 'Ion', tags: ['spy'] },
+      ]);
+    });
+
     it('keeps the single surviving card when deleting a break where only one side has a card', () => {
       const oldText = 'Alpha\n\n***\n\nBeta\n\n***\n\nGamma';
       const newText = 'Alpha\n\nBeta\n\n***\n\nGamma';
@@ -343,8 +352,9 @@ describe('BEUK:scenecards — data, normalization, remap, split/merge, editor un
       editor.view.dispatch(editor.state.tr.delete(firstBreakFrom, firstBreakTo));
 
       const afterDelete = sectionMap.get(escKey('sceneCards')) as SceneCard[];
+      // the merged card keeps the second card's POV, which the first lacked (a field is never dropped in a merge)
       expect(afterDelete).toEqual([
-        { at: 0, title: 'Opening', synopsis: 'First beat.\n\nSecond beat.', status: 'draft' },
+        { at: 0, title: 'Opening', synopsis: 'First beat.\n\nSecond beat.', status: 'draft', pov: 'Mara' },
         { at: 1, title: 'Exit', synopsis: 'Third beat.' },
       ]);
 
@@ -403,6 +413,50 @@ describe('BEUK:scenecards — data, normalization, remap, split/merge, editor un
 
       editor.commands.undo();
       expect(sectionMap.get(escKey('sceneCards'))).toEqual(initialCards);
+
+      detach();
+      editor.destroy();
+      host.remove();
+    });
+
+    it('a card edited after the break was typed keeps its edit through Undo and Redo; the cards still move with the break', () => {
+      const initialCards: SceneCard[] = [
+        { at: 0, title: 'Opening', synopsis: 'First beat.' },
+        { at: 1, title: 'Turn', synopsis: 'Second beat.' },
+      ];
+      const book = makeBook([{ id: 'ch1', content: 'Alpha one\n\nAlpha two\n\n***\n\nBeta', sceneCards: initialCards }]);
+      const { ydoc: spine } = importBook(book);
+      const key = sectionKeys(spine)[0]!;
+      const sectionMap = sectionByKey(spine, key) as Y.Map<unknown>;
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      const editor = createChapterEditor({ element: host, fragment: bodyFragment(spine, key)!, dir: 'ltr', lang: 'en', label: 'Chapter 1', onRefuse: () => undefined });
+      const detach = attachSceneCardRemap(editor, sectionMap, c.api.remapSceneCards);
+      let insertPos = -1;
+      editor.state.doc.descendants((node, pos) => {
+        if (insertPos < 0 && node.type.name === 'paragraph' && node.textContent === 'Alpha one') insertPos = pos + node.nodeSize;
+      });
+      editor.view.dispatch(editor.state.tr.insert(insertPos, editor.state.schema.nodes.sceneBreak!.create({ raw: '***' })));
+      expect(sectionMap.get(escKey('sceneCards'))).toEqual([
+        { at: 0, title: 'Opening', synopsis: 'First beat.' },
+        { at: 2, title: 'Turn', synopsis: 'Second beat.' },
+      ]);
+      // the writer then edits a card (the scene bar's dialog or the Outline write the section's sceneCards)
+      spine.transact(() => sectionMap.set(escKey('sceneCards'), [
+        { at: 0, title: 'Opening', synopsis: 'First beat.' },
+        { at: 2, title: 'The turn', synopsis: 'Second beat, rewritten.', status: 'revised' },
+      ]));
+
+      editor.commands.undo();
+      expect(sectionMap.get(escKey('sceneCards'))).toEqual([
+        { at: 0, title: 'Opening', synopsis: 'First beat.' },
+        { at: 1, title: 'The turn', synopsis: 'Second beat, rewritten.', status: 'revised' },
+      ]);
+      editor.commands.redo();
+      expect(sectionMap.get(escKey('sceneCards'))).toEqual([
+        { at: 0, title: 'Opening', synopsis: 'First beat.' },
+        { at: 2, title: 'The turn', synopsis: 'Second beat, rewritten.', status: 'revised' },
+      ]);
 
       detach();
       editor.destroy();

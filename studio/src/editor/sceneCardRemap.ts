@@ -8,7 +8,8 @@ import { closureIfLoaded, type SceneCard } from '../closure/index';
 /* BEUK:scenecards — keep section.sceneCards aligned when scene breaks are
    typed or deleted inside the chapter editor, and restore exact pre-edit cards
    on editor Undo/Redo across the two Y.Docs (chapter body Y.Doc vs. spine
-   section Y.Map). */
+   section Y.Map). A card edited after the step keeps its edit: Undo/Redo then moves the cards with the text instead
+   of putting back the step's snapshot. */
 
 export type RemapFn = (oldText: string, newText: string, oldCards: unknown) => SceneCard[];
 
@@ -55,13 +56,18 @@ export function attachSceneCardRemap(
   const um = (yUndoPluginKey.getState(editor.state) as { undoManager?: Y.UndoManager } | undefined)?.undoManager ?? null;
   let lastAdded: { type: 'undo' | 'redo'; stackItem: object } | null = null;
   let pendingTransfer: { targetType: 'undo' | 'redo'; rec: CardPair } | null = null;
+  /* the chapter's text just before an Undo/Redo changed it (its y-sync transaction runs before the stack item pops) */
+  let poppedFrom: string | null = null;
 
   const onTransaction = ({ transaction }: EditorEvents['transaction']) => {
     if (!transaction.docChanged) return;
     const prevText = lastText;
     const nextText = currentText(editor);
     lastText = nextText;
-    if (transaction.getMeta(ySyncPluginKey) !== undefined) return;
+    if (transaction.getMeta(ySyncPluginKey) !== undefined) {
+      if (um && (um.undoing || um.redoing) && poppedFrom === null) poppedFrom = prevText;
+      return;
+    }
     if (um && (um.undoing || um.redoing)) return;
 
     lastAdded = null;
@@ -106,7 +112,18 @@ export function attachSceneCardRemap(
       return;
     }
     const oppType: 'undo' | 'redo' = e.type === 'undo' ? 'redo' : 'undo';
-    writeCards(sectionMap, e.type === 'undo' ? rec.before : rec.after);
+    const from = poppedFrom;
+    poppedFrom = null;
+    const now = readCards(sectionMap);
+    const remap = remapOverride ?? closureIfLoaded()?.api.remapSceneCards;
+    if (same(now, e.type === 'undo' ? rec.after : rec.before) || !remap || from === null) {
+      // the cards are as this step left them: put back exactly what they were (a merge un-merges)
+      writeCards(sectionMap, e.type === 'undo' ? rec.before : rec.after);
+    } else if (now && now.length) {
+      // a card was edited since: keep the edit, and move the cards with the text this Undo/Redo changed
+      const moved = remap(from, currentText(editor), now);
+      writeCards(sectionMap, moved.length ? moved : undefined);
+    }
     if (lastAdded && lastAdded.type === oppType) {
       pairMap.set(lastAdded.stackItem, rec);
       lastAdded = null;
