@@ -77,4 +77,18 @@ describe('the editor schema is bookSchema', () => {
     doc.check();
     expect(doc.toJSON()).toEqual(json);
   });
+
+  /* BEUK:supsubs — the writer's raised, lowered and struck words: the elements the preview sets (inlineMd: <s>, and
+     <sup>/<sub> classed "wmark", which the book CSS sizes and a note's own <sup> is not); typed through never
+     (inclusive: false, bookSchema's); and nothing pasted makes them (R5: no paste rule in this change). */
+  it('BEUK:supsubs — s, sup and sub draw as the preview sets them; no paste rule makes them', () => {
+    const s = editorSchema.marks.s!, sup = editorSchema.marks.sup!, sub = editorSchema.marks.sub!;
+    expect(s.spec.toDOM!(s.create(), true)).toEqual(['s', 0]);
+    expect(sup.spec.toDOM!(sup.create(), true)).toEqual(['sup', { class: 'wmark' }, 0]);
+    expect(sub.spec.toDOM!(sub.create(), true)).toEqual(['sub', { class: 'wmark' }, 0]);
+    for (const m of [s, sup, sub]) {
+      expect(m.spec.inclusive, m.name).toBe(false);
+      expect(m.spec.parseDOM ?? [], m.name).toEqual([]);
+    }
+  });
 });

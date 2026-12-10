@@ -262,6 +262,48 @@ describe('typing and normalising (constraints 3 and 4)', () => {
   });
 });
 
+/* BEUK:supsubs — a chapter holding the writer's raised, lowered and struck words loads, draws them as the preview does,
+   and types and saves as the converter reads and writes; a tag the writer types is words, written "\<s>". */
+describe('raised, lowered and struck words; a typed tag', () => {
+  const BS = String.fromCharCode(92);
+  it('draws <sup class="wmark">, <sub class="wmark"> and <s>, and writes the chapter back byte for byte', () => {
+    const text = '10<sup>3</sup> and H<sub>2</sub>O and <s>gone</s>, **<s><sup>4</sup></s>** and a typed ' + BS + '<s>.';
+    const { frag } = fragOf(text);
+    const ed = mount(frag);
+    const html = ed.view.dom.innerHTML;
+    expect(html).toContain('<sup class="wmark">3</sup>');
+    expect(html).toContain('<sub class="wmark">2</sub>');
+    expect(html).toContain('<s>gone</s>');
+    expect(html).toContain('<strong><s><sup class="wmark">4</sup></s></strong>');
+    expect(ed.state.doc.textContent).toContain('a typed <s>.');
+    flushNormalize(ed);
+    expect(fragmentText(frag)).toBe(text);
+  });
+  it('typing at the end of a raised figure types plain text (inclusive: false)', () => {
+    const { frag } = fragOf('10<sup>3</sup> m');
+    const ed = mount(frag);
+    ed.commands.setTextSelection(1 + '103'.length);
+    ed.view.dispatch(ed.state.tr.insertText('4'));
+    ed.view.dispatch(ed.state.tr.setSelection(TextSelection.atEnd(ed.state.doc)));
+    flushNormalize(ed);
+    expect(fragmentText(frag)).toBe('10<sup>3</sup>4 m');
+  });
+  it('a tag typed in a paragraph saves as "\\<s>" and reloads as the characters "<s>"', () => {
+    const { frag } = fragOf('Alpha\n\nBeta');
+    const ed = mount(frag);
+    ed.commands.setTextSelection(1 + 'Alpha'.length);
+    for (const ch of ' <s>x</s>') ed.view.dispatch(ed.state.tr.insertText(ch));
+    ed.view.dispatch(ed.state.tr.setSelection(TextSelection.atEnd(ed.state.doc)));
+    flushNormalize(ed);
+    const saved = fragmentText(frag);
+    expect(saved).toBe('Alpha ' + BS + '<s>x' + BS + '</s>\n\nBeta');
+    const again = mount(fragOf(saved).frag);
+    const first = again.state.doc.firstChild!;
+    expect(first.textContent).toBe('Alpha <s>x</s>');
+    first.forEach((n) => expect(n.marks, n.text).toEqual([]));
+  });
+});
+
 describe('bold and italic (constraint 4: canApplyMark)', () => {
   it('a clean selection takes the mark; the text writes the asterisks back', () => {
     const { frag } = fragOf('A plain word here.');

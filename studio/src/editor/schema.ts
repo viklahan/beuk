@@ -105,6 +105,10 @@ const MARK_DOM: Record<string, (mark: PMMark) => DOMOutputSpec> = {
   link: (m) => ['a', { href: safeHref(m.attrs.href), rel: 'noopener noreferrer nofollow', target: '_blank' }, 0],
   em: () => ['em', 0],
   strong: () => ['strong', 0],
+  // BEUK:supsubs — the elements the preview sets (inlineMd): a writer's raised or lowered words classed "wmark"
+  s: () => ['s', 0],
+  sup: () => ['sup', { class: 'wmark' }, 0],
+  sub: () => ['sub', { class: 'wmark' }, 0],
   footnoteRef: () => ['span', { class: 'ms-fnref' }, 0],
   rawInline: () => ['span', { class: 'ms-rawinline' }, 0],
 };
