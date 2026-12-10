@@ -2444,7 +2444,7 @@ const ZEN_SOUND_CHECKS = async () => {
   try {
     if (proto) spied.forEach((k) => { if (typeof proto[k] === 'function') { orig[k] = proto[k]; calls[k] = 0; proto[k] = function (...a) { calls[k]++; return orig[k].apply(this, a); }; } });
     const scenes = snd.scenes(), files = snd.files();
-    const filesOk = scenes.join(',') === 'rain,waves,wind' && scenes.every((s) => { const f = files[s]; const u = new URL(snd.url(s)); return !!f && f.file === 'assets/sound/' + s + '.mp3' && u.origin === location.origin && /\/assets\/sound\/(rain|waves|wind)\.mp3$/.test(u.pathname) && f.pad > 0 && f.pad < 2 && f.loop >= 45 && f.loop <= 90; });
+    const filesOk = scenes.join(',') === 'rain,waves,wind,lofi' && scenes.every((s) => { const f = files[s]; const u = new URL(snd.url(s)); return !!f && f.file === 'assets/sound/' + s + '.mp3' && u.origin === location.origin && /\/assets\/sound\/(rain|waves|wind|lofi)\.mp3$/.test(u.pathname) && f.pad > 0 && f.pad < 2 && (s === "lofi" ? f.loop === 176 : f.loop >= 45 && f.loop <= 90); });
     const mig = [snd.migrate('rain-drum'), snd.migrate('nonsense'), snd.migrate(null), snd.migrate('waves'), snd.migrate('wind'), snd.migrate('rain')].join(',');
     localStorage.setItem('beuk.zenScene.v1', 'rain-drum');
     const migStored = snd.scene() === 'rain' && localStorage.getItem('beuk.zenScene.v1') === 'rain';
@@ -2454,7 +2454,7 @@ const ZEN_SOUND_CHECKS = async () => {
     caret.click();
     const pop = $('zenScenePop');
     const rows = pop ? [...pop.querySelectorAll('.zs-opt[data-scene]')] : [];
-    const popOk = !!pop && pop.classList.contains('open') && rows.map((r) => r.getAttribute('data-scene')).join(',') === 'rain,waves,wind';
+    const popOk = !!pop && pop.classList.contains('open') && rows.map((r) => r.getAttribute('data-scene')).join(',') === 'rain,waves,wind,lofi';
     rows.find((r) => r.getAttribute('data-scene') === 'waves')?.click();
     const pickedWaves = snd.scene() === 'waves' && !snd.hasContext();
     $('btnZenSound').click();

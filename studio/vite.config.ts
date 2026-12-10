@@ -108,7 +108,7 @@ function precacheList(): Plugin {
    ("assets/zen/<id>.webp" as a background image; new URL("assets/sound/<scene>.mp3", document.baseURI)), which at
    /studio is /assets/…; at /studio/ (2.0's page) the same words name /studio/assets/…. The build copies 1.0's files there, byte for
    byte (test/environment.test.tsx compares them): the same files, fetched same-origin, nothing synthesised. */
-export const ZEN_MEDIA = ['zen/bliss.webp', 'zen/calm.webp', 'zen/mind.webp', 'zen/sakura.webp', 'zen/guitar.webp', 'zen/hut.webp', 'zen/music.webp', 'sound/rain.mp3', 'sound/waves.mp3', 'sound/wind.mp3'];
+export const ZEN_MEDIA = ['zen/bliss.webp', 'zen/calm.webp', 'zen/mind.webp', 'zen/sakura.webp', 'zen/guitar.webp', 'zen/hut.webp', 'zen/music.webp', 'sound/rain.mp3', 'sound/waves.mp3', 'sound/wind.mp3', 'sound/lofi.mp3'];
 function zenMedia(): Plugin {
   return {
     name: 'beuk-zen-media',
