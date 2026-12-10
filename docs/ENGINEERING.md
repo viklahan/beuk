@@ -7345,6 +7345,24 @@ matter untouched) and undoes it.
 **Not verified.** Firefox and Safari. What a screen reader speaks. The
 14 translations are drafts no native speaker has read.
 
+## Gemini drops: the first pass (tools/gemini-drop)
+
+Features V builds with Gemini in Google AI Studio arrive as a whole copy of
+the repository, on an older main, with AI Studio's preview scaffolding mixed
+in. Before any of a drop is ported, run
+
+    node --import tsx tools/gemini-drop/check.mjs <drop-folder> --out report.md
+
+It finds the drop's base and sorts every changed file: never taken (server,
+auth, deploy, manifests, AI Studio's own), older than main, already on main,
+or the drop's own work. It also lists empty test files, changed translations
+and new dependencies. It walks the drop's page from the server's EPUB and
+cover roots with the server's own walker, and names anything reached that no
+list names. Its leads (new `{token:` syntax in stored text, weakened cookie
+or browser safeguards) need a person. The report is where an integration
+starts, not a verdict: the suites, the page self-checks and a review decide.
+Details and the known answers from both 2026-12 drops: `tools/gemini-drop/README.md`.
+
 ## What is deliberately NOT here yet
 
 - **Live billing** — everything is built (verified, deduplicated,
