@@ -179,6 +179,10 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       // AltGr is Ctrl+Alt to the browser on Windows and Linux (German AltGr+M is µ, Polish AltGr+letters): its
       // characters always type. (A Mac has no AltGr; Cmd+Option types nothing, and is the shortcut there.)
       if (!mac && typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) return;
+      // the desk's keys, not every field's (review M4): from the comment box, a reply, a Covenant field or any other
+      // input, the keys stay that field's; the chapter's own editable page is the desk
+      const at = e.target instanceof Element ? e.target : null;
+      if (at && !at.closest('#manuscript') && (at.closest('input, textarea, select') || (at as HTMLElement).isContentEditable)) return;
       const k = e.key.toLowerCase();
       // Suggest mode: Ctrl/Cmd+Alt+Shift+X, Google Docs' own (Ctrl+Shift+E is Firefox's Network Monitor). By the key's
       // place (KeyX), as Option changes the letter a Mac reports
@@ -193,7 +197,9 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
         if (!ed) return;
         const snap = editorText(ed);
         openCommentComposer(expandAnchorForComment(snap.text, snap.start, snap.end));
-      } else if (!e.shiftKey && !e.altKey && (e.key === '\\' || e.code === 'Backslash')) {
+      } else if (!e.shiftKey && !e.altKey && e.key === '\\') {
+        // by the character, not the key's place: code Backslash is # on a German keyboard (review M4); where \ needs
+        // AltGr there is no shortcut, and the Split button stays
         e.preventDefault();
         toggleSplitView();
       }

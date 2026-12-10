@@ -91,6 +91,47 @@ describe("the revision studio's shortcuts", () => {
     await waitFor(() => expect(document.getElementById('revCommentComposer')).not.toBeNull());
   });
 
+  // review M4 (2026-12-10): the shortcuts are the desk's, not every field's
+  it('from a field (the comment box, a reply, any input) the shortcuts do nothing; from the chapter they work', async () => {
+    await open();
+    const at = async (el: HTMLElement, init: KeyboardEventInit) => {
+      el.focus();
+      await act(async () => {
+        el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+      });
+    };
+    const field = document.createElement('textarea');
+    document.body.appendChild(field);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    try {
+      for (const el of [field, input]) {
+        await at(el, { key: '\\', code: 'Backslash', ctrlKey: true });
+        expect(getEditorialUi().splitOpen).toBe(false);
+        await at(el, { key: 'm', code: 'KeyM', ctrlKey: true, altKey: true });
+        expect(document.getElementById('revCommentComposer')).toBeNull();
+        await at(el, { key: 'X', code: 'KeyX', ctrlKey: true, altKey: true, shiftKey: true });
+        expect(getEditorialUi().mode).toBe('write');
+      }
+      const page = document.querySelector<HTMLElement>('#manuscript .ms-editor')!;
+      await at(page, { key: '\\', code: 'Backslash', ctrlKey: true });
+      expect(getEditorialUi().splitOpen).toBe(true);
+      await at(page, { key: '\\', code: 'Backslash', ctrlKey: true });
+      expect(getEditorialUi().splitOpen).toBe(false);
+    } finally {
+      field.remove();
+      input.remove();
+    }
+  });
+
+  it("the split is the \\ character, not the key's place: Ctrl+# on a German keyboard (code Backslash) does nothing", async () => {
+    await open();
+    await press({ key: '#', code: 'Backslash', ctrlKey: true });
+    expect(getEditorialUi().splitOpen).toBe(false);
+    await press({ key: '\\', code: 'Backslash', ctrlKey: true });
+    expect(getEditorialUi().splitOpen).toBe(true);
+  });
+
   it('the labels name each shortcut as the studio names its others: Ctrl/Cmd', () => {
     const p = en as Record<string, string>;
     expect(p['tool.boldTitle']).toContain('Ctrl/Cmd+B');
