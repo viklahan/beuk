@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { importBook, exportBook } from '@book/editor/index.js';
 import { loadClosure, type Closure } from '../src/closure/index';
-import { chopSplit, chopMerge, chopUndo } from '../src/chapters/chop';
-import { buildAnchor, resolveAnchor, type AnchorRange } from '../src/revision/model';
+import { chopDuplicate, chopSplit, chopMerge, chopUndo } from '../src/chapters/chop';
+import { buildAnchor, deleteSectionComment, readSectionComments, resolveAnchor, type AnchorRange } from '../src/revision/model';
+import { sectionByKey, sectionKeys } from '@book/editor/index.js';
+import type * as Y from 'yjs';
 import { fixtures } from './fixtures';
 
 /* The Editorial Revision Studio's notes follow the chapter's words through a split and a merge (fix pass, 2026-12-10),
@@ -91,6 +93,50 @@ describe('comments and suggestions through split, merge and Undo', () => {
 
     expect(chopUndo(env, done!.rec, () => true).ok).toBe(true);
     expect(exportBook(ydoc).sections).toEqual(before);
+  });
+
+  // the re-review's M-3 (2026-12-10): a copy's notes are new notes, so the copy merged back never holds one id twice
+  it('a duplicate\'s notes get new ids; merged back, every note keeps its own id, and Delete removes only the one', () => {
+    const content = 'The harbour lay still before dawn.\n\nThe ferry came in late.';
+    const book = makeBook([{ id: 'ch1', content, comments: [comment('c1', content, 'harbour')], revisions: [suggestion('s1', content, 'ferry', 'boat')] }]);
+    const { ydoc } = importBook(book);
+    const env = { c, ydoc, t, activeId: 'ch1' };
+    const done = chopDuplicate(env, 'ch1');
+    expect(done).not.toBeNull();
+    const [orig, copy] = exportBook(ydoc).sections as Rec[];
+    const ids = (s: Rec, f: string) => ((s[f] as Rec[] | undefined) ?? []).map((n) => String(n.id));
+    expect(ids(orig!, 'comments')).toEqual(['c1']);
+    expect(ids(copy!, 'comments')).toHaveLength(1);
+    expect(ids(copy!, 'comments')[0]).not.toBe('c1');
+    expect(ids(copy!, 'revisions')).toHaveLength(1);
+    expect(ids(copy!, 'revisions')[0]).not.toBe('s1');
+    // the copy's notes stand on the same words as the original's
+    expect(on(String(copy!.content), copy!.comments).map((x) => x[1])).toEqual(['harbour']);
+    // merged back into one chapter: two comments, two ids
+    expect(chopMerge({ ...env, activeId: 'ch1' }, 'ch1')).not.toBeNull();
+    const sec = sectionByKey(ydoc, sectionKeys(ydoc)[0]!) as unknown as Y.Map<unknown>;
+    const cmts = readSectionComments(sec);
+    expect(cmts).toHaveLength(2);
+    expect(new Set(cmts.map((x) => x.id)).size).toBe(2);
+    deleteSectionComment(ydoc, sec, 'c1');
+    expect(readSectionComments(sec).map((x) => x.id)).toEqual([cmts[1]!.id]);
+  });
+
+  it('merging two chapters whose notes share an id (a copy made before copies got new ids) keeps both, with two ids', () => {
+    const t1 = 'Clara lit the lantern.';
+    const t2 = 'The ferry came in late.';
+    const book = makeBook([
+      { id: 'ch1', content: t1, comments: [comment('c1', t1, 'lantern')] },
+      { id: 'ch2', content: t2, comments: [comment('c1', t2, 'ferry')] },
+    ]);
+    const { ydoc } = importBook(book);
+    expect(chopMerge({ c, ydoc, t, activeId: 'ch1' }, 'ch1')).not.toBeNull();
+    const m = (exportBook(ydoc).sections as Rec[])[0]!;
+    const list = m.comments as { id: string }[];
+    expect(list).toHaveLength(2);
+    expect(list[0]!.id).toBe('c1');
+    expect(list[1]!.id).not.toBe('c1');
+    expect(on(String(m.content), m.comments).map((x) => x[1])).toEqual(['lantern', 'ferry']);
   });
 
   it('a chapter with no notes splits and merges with none (no empty arrays written)', () => {

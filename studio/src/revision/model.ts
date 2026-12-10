@@ -517,6 +517,13 @@ export function splitChapterNotes(oldText: string, cut: number, text1: string, t
 
 /** The notes of two chapters joined: the first's, then the second's, re-anchored in `joined` (1.0's chopMergePlan
  *  content). */
+/** A copy of a chapter's notes as new notes: each with a new id (a duplicated chapter's, so that merged back, no two
+ *  notes share an id: an id is its note's key, notes.ts). Everything else as it was. Not a list: as it is. */
+export function freshNoteIds(list: unknown, prefix: 'cmt' | 'sug'): unknown {
+  if (!Array.isArray(list)) return list;
+  return list.map((n) => (isRec(n) && typeof n.id === 'string' ? { ...n, id: makeEditorialId(prefix) } : n));
+}
+
 export function mergeChapterNotes(textA: string, textB: string, joined: string, first: { comments?: unknown; revisions?: unknown }, second: { comments?: unknown; revisions?: unknown }): ChapterNotes {
   const off = joined.endsWith(textB) ? joined.length - textB.length : Math.max(0, joined.indexOf(textB.slice(0, 40)));
   const move = (list: unknown[], from: string, shift: number) =>
@@ -526,9 +533,16 @@ export function mergeChapterNotes(textA: string, textB: string, joined: string, 
       if (r.detached) return item;
       return reanchor(item, joined, { ...anchor, start: r.start + shift, end: r.end + shift });
     });
+  // a second chapter's note whose id the first already holds (a copy made before copies' notes got new ids) gets a
+  // new one, so the merged chapter never holds one id twice
+  const own = (a: unknown[], b: unknown[], prefix: 'cmt' | 'sug') => {
+    const seen = new Set(a.map((n) => (isRec(n) ? n.id : undefined)));
+    return b.map((n) => (isRec(n) && typeof n.id === 'string' && seen.has(n.id) ? { ...n, id: makeEditorialId(prefix) } : n));
+  };
+  const ca = move(notesOf(first.comments), textA, 0), ra = move(notesOf(first.revisions), textA, 0);
   return {
-    comments: [...move(notesOf(first.comments), textA, 0), ...move(notesOf(second.comments), textB, off)],
-    revisions: [...move(notesOf(first.revisions), textA, 0), ...move(notesOf(second.revisions), textB, off)],
+    comments: [...ca, ...own(ca, move(notesOf(second.comments), textB, off), 'cmt')],
+    revisions: [...ra, ...own(ra, move(notesOf(second.revisions), textB, off), 'sug')],
   };
 }
 
