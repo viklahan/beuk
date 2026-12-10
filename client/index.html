@@ -42539,7 +42539,7 @@
         let ansiCp = 1252, deff = -1, curFont = -1;
         const freshPara = () => ({ intbl: false, itap: 0, s: 0, outline: -1, list: false, ilvl: 0 });
         let para = freshPara();
-        let st = { dest: "body", own: false, buf: null, b: false, i: false, u: false, k: false, ss: false, sc: false, v: false, del: false, rev: false, f: -1, uc: 1, href: "" };
+        let st = { dest: "body", own: false, buf: null, b: false, i: false, u: false, k: false, ss: false, nudge: false, sc: false, v: false, del: false, rev: false, f: -1, uc: 1, href: "" }; /* BEUK:supsubs — ss: "sup" or "sub" (\super, \sub: kept as the mark); nudge: \upN or \dnN, a baseline moved with no change of size (counted and dropped as "subsup", as before) */
         const stack = [];
         let runs = [], listMark = "", note = null, notePara = null;
         /* ==== BEUK:notemarks, an RTF file ==== A footnote the application numbers itself is written with \chftn where
@@ -42590,10 +42590,11 @@
         const content = () => st.dest === "body" || st.dest === "note";
         const target = () => (st.dest === "note" ? note.runs : runs);
         const runsText = (rs) => rs.map((r) => r.t).join("").replace(/\s+/g, " ").trim();
-        const push = (rs, t, i, b, href) => {
+        const push = (rs, t, i, b, href, k, ss) => {
           const last = rs[rs.length - 1];
-          if (last && last.i === i && last.b === b && last.href === href) last.t += t;
-          else rs.push({ t, i, b, href });
+          const s = !!k, sup = ss === "sup", sub = ss === "sub"; /* BEUK:supsubs — a struck, raised or lowered run is a run of its own */
+          if (last && last.i === i && last.b === b && last.href === href && !!last.s === s && !!last.sup === sup && !!last.sub === sub) last.t += t;
+          else rs.push({ t, i, b, s, sup, sub, href });
         };
         const flag = (on, key) => {
           if (on && !open[key]) { C[key]++; open[key] = true; }
@@ -42606,11 +42607,11 @@
             const ink = /\S/.test(str);
             if (st.del) { if (ink) flag(true, "del"); res.aside.deleted += str; return; }
             const raisedWas = C.subsup;
-            if (ink) { flag(st.rev, "ins"); flag(st.u && !st.href, "underline"); flag(st.k, "strike"); flag(st.ss, "subsup"); flag(st.sc, "smallcaps"); flag(st.f >= 0 && !!fontMono[st.f] && !(deff >= 0 && fontMono[deff]), "mono"); }
+            if (ink) { flag(st.rev, "ins"); flag(st.u && !st.href, "underline"); flag(st.k, "strike"); flag(st.nudge, "subsup"); flag(st.sc, "smallcaps"); flag(st.f >= 0 && !!fontMono[st.f] && !(deff >= 0 && fontMono[deff]), "mono"); }
             /* BEUK:notemarks — the piece of text standing before a note, and the piece a note opens with */
-            if (ink && st.dest === "body") { lastBody = { str, ss: st.ss, counted: C.subsup > raisedWas }; chftnBody = false; }
-            else if (ink && st.dest === "note" && note && !note.lead) note.lead = { str, ss: st.ss, counted: C.subsup > raisedWas };
-            push(target(), str, st.i, st.b, st.href);
+            if (ink && st.dest === "body") { lastBody = { str, ss: !!(st.ss || st.nudge), counted: C.subsup > raisedWas }; chftnBody = false; }
+            else if (ink && st.dest === "note" && note && !note.lead) note.lead = { str, ss: !!(st.ss || st.nudge), counted: C.subsup > raisedWas };
+            push(target(), str, st.i, st.b, st.href, st.k, st.ss);
           } else if (st.buf && st.dest !== "pict") st.buf.t += str;
         };
         const flush = () => {
@@ -42844,7 +42845,7 @@
             chftnBody = false; lastBody = null;
             notePara = para; para = freshPara();
             st.dest = "note"; st.own = true; st.buf = null;
-            st.b = st.i = st.u = st.k = st.ss = st.sc = st.v = st.del = st.rev = false; st.href = "";
+            st.b = st.i = st.u = st.k = st.ss = st.nudge = st.sc = st.v = st.del = st.rev = false; st.href = "";
             return true;
           }
           if (w === "pict") {
@@ -42887,7 +42888,7 @@
               skipUc = st.uc;
               break;
             }
-            case "plain": st.b = st.i = st.u = st.k = st.ss = st.sc = st.v = st.del = st.rev = false; st.f = deff; break;
+            case "plain": st.b = st.i = st.u = st.k = st.ss = st.nudge = st.sc = st.v = st.del = st.rev = false; st.f = deff; break;
             case "b": st.b = on; break;
             case "i": st.i = on; break;
             case "ulnone": st.u = false; break;
@@ -42895,10 +42896,10 @@
             case "scaps": st.sc = on; break;
             case "fmodern": if (d === "fonttbl" && curFont >= 0) fontMono[curFont] = true; break;
             case "fprq": if (d === "fonttbl" && curFont >= 0 && p === 1) fontMono[curFont] = true; break;
-            case "sub": case "super": st.ss = true; break;
+            case "sub": case "super": st.ss = w === "super" ? "sup" : "sub"; break; /* BEUK:supsubs */
             case "chftn": if (d === "note" && note) note.auto = true; else if (d === "body") chftnBody = true; break; /* BEUK:notemarks — the application draws this note's number itself */
             case "nosupersub": st.ss = false; break;
-            case "up": case "dn": st.ss = on; break;
+            case "up": case "dn": st.nudge = on; break; /* BEUK:supsubs — a nudge, not the mark */
             case "v": st.v = on; break;
             case "deleted": st.del = on; break;
             case "revised": st.rev = on; break;
@@ -43073,9 +43074,9 @@
              (rtfRead) hands every mark over and asks nothing outside its own block. */
           const asideOf = (k) => (k !== "listMarks" ? rd.aside[k] : String(rd.aside[k] || "").split("\n").filter((l) => { const mk = l.trim(); return !mk || irListMarkKind(mk.replace(/\s+/g, " ")) === "?" || /^(?:[-*•]|\d{1,3}[.)])$/.test(mk); }).join("\n"));
           if (rd.aside) Object.keys(rd.aside).forEach((k) => irAside(k, asideOf(k))); /* BEUK:importtally */
-          ir.carried = { em: 0, strong: 0, links: C.linksOk };
-          const carry = (rs) => { const r = irRunsToMd(rs, ir, false); ir.carried.em += r.em; ir.carried.strong += r.strong; return r.md; };
-          ["underline", "strike", "subsup", "smallcaps", "mono", "links"].forEach((k) => { if (C[k]) d[k] = C[k]; });
+          ir.carried = { em: 0, strong: 0, links: C.linksOk, strike: 0, subsup: 0 };
+          const carry = (rs) => { const r = irRunsToMd(rs, ir, false); ir.carried.em += r.em; ir.carried.strong += r.strong; ir.carried.strike += r.strike; ir.carried.subsup += r.subsup; return r.md; };
+          ["underline", "subsup", "smallcaps", "mono", "links"].forEach((k) => { if (C[k]) d[k] = C[k]; }); /* BEUK:supsubs — a strikethrough is kept (the runs carry it); "subsup" is now only a baseline nudge (\up, \dn) */
           if (C.utf8) d.rtfUtf8 = C.utf8; /* BEUK:rtfutf8 */
           ir.scan = { scanned: true, comments: C.comments, ins: C.ins, del: C.del, headers: C.headers, textboxes: C.textboxes };
           const parts = [];
@@ -43099,7 +43100,7 @@
               if (subs.get(b) === "sub") {
                 /* BEUK:headlevels — a Heading 2 inside a Heading 1 chapter stays in it, as its sub-heading */
                 /* BEUK:headdepths — and every level under it, at its depth: with the italic, bold and links it kept when it was set as a paragraph (a first sub-heading's words come across plain, as they did) */
-                { const dp = subs.depths.get(b); parts.push(irSubHold(ir, dp > 1 ? carry(b.runs) || b.text : b.text, dp)); }
+                { const dp = subs.depths.get(b); const bt = b.text.replace(/<\/?(?:sup|sub|s)>/g, "\\$&"); parts.push(irSubHold(ir, dp > 1 ? carry(b.runs) || bt : bt, dp)); } /* BEUK:supsubs — a heading inside a section is read by inlineMd: its words that spell a tag take the escape */
               } else if (subs.get(b) === "open") {
                 /* A chapter title is set in the book's heading style:
                    its words come across plain, its italic/bold counted. */
@@ -43115,7 +43116,7 @@
             } else if (b.kind === "p") {
               /* BEUK:breaksgiven — a paragraph's own line breaks (\line) stay line breaks; each line of a quotation a line of it */
               const kr = irRunsToMd(b.runs, ir, false, true);
-              ir.carried.em += kr.em; ir.carried.strong += kr.strong;
+              ir.carried.em += kr.em; ir.carried.strong += kr.strong; ir.carried.strike += kr.strike; ir.carried.subsup += kr.subsup;
               const v = kr.md;
               if (v && b.quote) irLineEndsTyped(ir, v); /* BEUK:breaksshown — a quotation's line breaks are the writer's too (irBrHold records a paragraph's) */
               if (v) parts.push(b.quote ? v.split("\n").map((x) => (x ? "> " + x : ">")).join("\n") : irBrHold(ir, v));
@@ -46159,7 +46160,7 @@
             const img = parseImageLine(v);
             for (const m of v.matchAll(/!\[([^\]\n]*)\]\((?!img:)[^)\n]*\)/g)) { const n = irTallyN(m[1]); if (n) { R.descUnlinked = (R.descUnlinked || 0) + 1; R.descUnlinkedWords = (R.descUnlinkedWords || 0) + n; } }
             if (img) { R.pictures++; irTallyDesc(R, "", img.alt); if (img.caption) { push(cleanOf(img.caption)); irTallyItem(R, "captions", countWordsClean(img.caption)); } return; }
-            push(cleanOf(v));
+            push(cleanOf(inlineTagsStrip(v))); /* BEUK:supsubs — a mark's tags are the book's markup, as "*" is; an escaped tag ("\<s>") is the characters the file had */
             /* BEUK:notelabels — the book's notes under the labels the file typed (the caret form, as the file's side counts them) */
             if (/^\[\^[^\]\s]+\]:/.test(v)) { R.noteDefs++; irTallyItem(R, "notes", countWordsClean(v)); return; }
             /* BEUK:notemarks — a mark of the writer's ("[^*]") standing twice in a block is two notes' references (each mark
@@ -46220,7 +46221,7 @@
             const tp = tableParts(seg);
             if (!tp.rows.length) return;
             blocks++; bRows += tp.rows.length; bCells += tp.rows.reduce((a, r) => a + r.length, 0);
-            bWords += W(tp.rows.map((r) => r.join("\n")).join("\n")); /* BEUK:importtally — by the studio's rule, as every word of the tally */
+            bWords += W(inlineTagsStrip(tp.rows.map((r) => r.join("\n")).join("\n"))); /* BEUK:importtally — by the studio's rule, as every word of the tally. BEUK:supsubs — a mark's tags taken off, an escape read as its characters */
             tp.rows.forEach((r) => irTallyItem(R, "tableRows", countWordsClean(r.join(" "))));
             if (tp.caption) irTallyItem(R, "captions", countWordsClean(tp.caption)); /* a table block's caption: where a file's caption paragraph is found */
           });
@@ -46900,7 +46901,7 @@
           irAsideDelta("noteMarks", was, irTallyDomText(el, null));
         }
         const r = irRunsToMd(irInlineRuns(el, ir), ir, false);
-        ir.carried.em += r.em; ir.carried.strong += r.strong;
+        ir.carried.em += r.em; ir.carried.strong += r.strong; ir.carried.strike += r.strike; ir.carried.subsup += r.subsup;
         let txt = r.md;
         if (led) txt = txt.replace(/^[.:)\]]\s*/, "");
         if (ledMark) txt = txt.replace(/^[.:)\]]\s*/, "");
@@ -47003,7 +47004,7 @@
          known); without, it is written as Beuk's own page sets it. */
       function epubBlocks(root, ctx) {
         const ir = ctx.ir, out = [], notes = ctx.notes || [];
-        const md = (el, skipLists, breaks) => { const r = irRunsToMd(irInlineRuns(el, ir, !!skipLists), ir, false, !!breaks); ir.carried.em += r.em; ir.carried.strong += r.strong; return breaks ? irBrHold(ir, r.md) : r.md; };
+        const md = (el, skipLists, breaks) => { const r = irRunsToMd(irInlineRuns(el, ir, !!skipLists), ir, false, !!breaks); ir.carried.em += r.em; ir.carried.strong += r.strong; ir.carried.strike += r.strike; ir.carried.subsup += r.subsup; return breaks ? irBrHold(ir, r.md) : r.md; };
         const lines = (el) => {
           const segs = [[]];
           el.childNodes.forEach((c) => { if (c.nodeType === 1 && epubTag(c) === "br") segs.push([]); else segs[segs.length - 1].push(c); });
@@ -47333,7 +47334,7 @@
         const plates = [];
         const withPlates = (lines) => { if (!plates.length) return lines; const pre = plates.splice(0).join("\n\n").split("\n"); return pre.concat([""], lines); };
         ir.subs = ir.subs || []; ir.subtitles = ir.subtitles || [];
-        ir.carried = ir.carried || { em: 0, strong: 0, links: 0 };
+        ir.carried = ir.carried || { em: 0, strong: 0, links: 0, strike: 0, subsup: 0 };
         ir.epubPlates = 0; ir.epubSkipped = 0;
         ir.epubHeads = []; ir.epubSub2 = []; ir.epubNoteOrphans = [];
         /* 1. Every page of the spine, parsed. The pages Beuk builds for itself (the cover, the title pages, the contents) are left out. */
@@ -47425,7 +47426,7 @@
           const h = ir.epubHeads[Number(m[2])];
           if (!byHeadings || !h.role) return "#".repeat(Math.max(1, Math.min(IR_HEAD_DEEPEST, h.level - 1))) + " " + h.text;
           if (h.role === "chapter") { ir.headings.push({ level: h.rank, key: irLoose(h.text) }); return "# " + h.text; }
-          return irSubHold(ir, irJoinGiven(h.text), h.depth); /* BEUK:joinsgiven — a sub-heading is never parted */
+          return irSubHold(ir, irJoinGiven(h.text).replace(/<\/?(?:sup|sub|s)>/g, "\\$&"), h.depth); /* BEUK:joinsgiven — a sub-heading is never parted. BEUK:supsubs — read by inlineMd: its words that spell a tag take the escape */
         });
         /* 5. The sections. Pages that say what they are become that
            section, one by one. The pages between them that say nothing
@@ -48302,15 +48303,19 @@
         return lines.map((x) => x.l).join("\n");
       }
       /* ==== /BEUK:breaksgiven ==== */
+      /* BEUK:supsubs (V, 2026-12-09: keep what arrives) — a run carries strikethrough (s) and raised or lowered words
+         (sup, sub: one or the other, the inner one wins) beside italic, bold and its link. They are set only where the
+         element holds ink and is not a note's mark (the regex below stays the judge); irRunsToMd writes them as the
+         stored tags and counts them as carried. */
       function irInlineRuns(node, ir, skipLists, noLinks) {
         const runs = [];
         const d = ir.drops;
         const walk = (n, f) => {
-          if (n.nodeType === 3) { runs.push({ t: n.nodeValue, i: f.i, b: f.b, href: f.href }); return; }
+          if (n.nodeType === 3) { runs.push({ t: n.nodeValue, i: f.i, b: f.b, s: f.s, sup: f.sup, sub: f.sub, href: f.href }); return; }
           if (n.nodeType !== 1) return;
           const tag = n.tagName.toLowerCase();
           if (tag === "img") return;
-          if (tag === "br") { runs.push({ t: IR_BR, i: f.i, b: f.b, href: f.href }); return; } /* BEUK:breaksgiven */
+          if (tag === "br") { runs.push({ t: IR_BR, i: f.i, b: f.b, s: f.s, sup: f.sup, sub: f.sub, href: f.href }); return; } /* BEUK:breaksgiven */
           if (skipLists && (tag === "ul" || tag === "ol")) return;
           let g = f;
           const has = /\S/.test(n.textContent);
@@ -48322,51 +48327,63 @@
               if (IR_LINK_OK.test(href) && !f.href && !noLinks) { g = Object.assign({}, f, { href }); ir.carried.links++; }
               else if (!f.href) d.links = (d.links || 0) + 1;
             }
-          } else if ((tag === "sub" || tag === "sup") && has && !/^\s*\[\^?(?:\d{1,3}|[^\]\s\p{L}\p{N}]{1,8})\]\s*$/u.test(n.textContent)) d.subsup = (d.subsup || 0) + 1; /* a note mark ([^1], or [1] as Beuk's Word export sets it; BEUK:notemarks — or [*], a mark of the writer's) is not lost */
+          } else if ((tag === "sub" || tag === "sup") && has && !/^\s*\[\^?(?:\d{1,3}|[^\]\s\p{L}\p{N}]{1,8})\]\s*$/u.test(n.textContent)) g = Object.assign({}, f, { sup: tag === "sup", sub: tag === "sub" }); /* a note mark ([^1], or [1] as Beuk's Word export sets it; BEUK:notemarks — or [*], a mark of the writer's) is no raised word. BEUK:supsubs — any other is kept */
           else if (tag === "u" && has) d.underline = (d.underline || 0) + 1;
-          else if ((tag === "s" || tag === "del" || tag === "strike") && has) d.strike = (d.strike || 0) + 1;
+          else if ((tag === "s" || tag === "del" || tag === "strike") && has) g = Object.assign({}, f, { s: true }); /* BEUK:supsubs — kept */
           /* BEUK:docsimport — small capitals and a typewriter font have no Beuk mark either: an OpenDocument or web-page reader marks each passage, and it is counted here */
           else if (tag === "span" && has && n.getAttribute("data-ir") === "sc") d.smallcaps = (d.smallcaps || 0) + 1;
           else if (tag === "span" && has && n.getAttribute("data-ir") === "mono") d.mono = (d.mono || 0) + 1;
           const block =/^(p|div|li|h[1-6]|blockquote|tr|td|th|table|ul|ol)$/.test(tag) && n !== node;
-          if (block) runs.push({ t: " ", i: false, b: false, href: f.href });
+          if (block) runs.push({ t: " ", i: false, b: false, s: false, sup: false, sub: false, href: f.href });
           n.childNodes.forEach((c) => walk(c, g));
-          if (block) runs.push({ t: " ", i: false, b: false, href: f.href });
+          if (block) runs.push({ t: " ", i: false, b: false, s: false, sup: false, sub: false, href: f.href });
         };
-        walk(node, { i: false, b: false, href: "" });
+        walk(node, { i: false, b: false, s: false, sup: false, sub: false, href: "" });
         return runs;
       }
       /* Runs -> marked-up text. plainEm drops the italic/bold marks
          (a heading or title-page line takes the book's own style) and
-         reports whether there were any. */
+         reports whether there were any.
+         BEUK:supsubs — and the three marks: a run's strikethrough and its raised or lowered words are written as the
+         stored tags, outer to inner the emphasis mark, <s>, <sup>/<sub> (a link stays outermost), each run's own as
+         em and strong are ("<s>a</s> **<s>b</s>**"); plainEm writes none of them and hadEm says they were there. Words
+         that spell one of the six tags ("<s>", "</sup>" …) are the file's words: written with the escape, a backslash
+         before the "<" (convert.ts TAG_FORM_RE), wherever the text is read by inlineMd. plainEm text is not: it is a
+         heading's or a title-page line's, a plain field that shows its characters as they are. */
       function irRunsToMd(runs, ir, plainEm, breaks) {
         /* Whitespace carries no formatting: a space between two italic
            words stays inside the italic run. */
+        const same = (x, y) => x.i === y.i && x.b === y.b && !!x.s === !!y.s && !!x.sup === !!y.sup && !!x.sub === !!y.sub;
         const merged = [];
         runs.forEach((r) => {
           const ws = !/\S/.test(r.t);
           const last = merged[merged.length - 1];
-          if (last && last.href === r.href && (ws || (last.i === r.i && last.b === r.b) || !/\S/.test(last.t))) {
-            if (!ws && !/\S/.test(last.t)) { last.i = r.i; last.b = r.b; }
+          if (last && last.href === r.href && (ws || same(last, r) || !/\S/.test(last.t))) {
+            if (!ws && !/\S/.test(last.t)) { last.i = r.i; last.b = r.b; last.s = !!r.s; last.sup = !!r.sup; last.sub = !!r.sub; }
             last.t += r.t; return;
           }
-          merged.push({ t: r.t, i: ws ? false : r.i, b: ws ? false : r.b, href: r.href });
+          merged.push(ws ? { t: r.t, i: false, b: false, s: false, sup: false, sub: false, href: r.href } : { t: r.t, i: r.i, b: r.b, s: !!r.s, sup: !!r.sup, sub: !!r.sub, href: r.href });
         });
         /* Trailing spaces of a run move out of its marks; a run that is
            only space after a merge carries none. */
-        let hadEm = false, em = 0, strong = 0;
+        let hadEm = false, em = 0, strong = 0, strike = 0, subsup = 0;
+        const words = (t) => (plainEm ? t : t.replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — the escape */
         const fmt = (r) => {
           const m = r.t.match(/^(\s*)([\s\S]*?)(\s*)$/);
           if (!m[2]) return r.t;
-          if (!r.i && !r.b) return r.t;
+          if (!r.i && !r.b && !r.s && !r.sup && !r.sub) return words(r.t);
           hadEm = true;
           if (plainEm) return r.t;
-          const mark = r.i && r.b ? "***" : (r.b ? "**" : "*");
+          const mark = r.i && r.b ? "***" : (r.b ? "**" : (r.i ? "*" : ""));
+          const tags = (r.s ? ["s"] : []).concat(r.sup ? ["sup"] : (r.sub ? ["sub"] : []));
+          const open = mark + tags.map((x) => "<" + x + ">").join(""), close = tags.slice().reverse().map((x) => "</" + x + ">").join("") + mark;
           if (r.i) em++;
           if (r.b) strong++;
+          if (r.s) strike++;
+          if (r.sup || r.sub) subsup++;
           /* BEUK:breaksgiven — the marks close before a line break and open again after it: a blank line parts two blocks, and a mark is read inside one */
-          if (breaks && r.t.indexOf(IR_BR) !== -1) return r.t.split(IR_BR).map((seg) => { const q = seg.match(/^(\s*)([\s\S]*?)(\s*)$/); return q[2] ? q[1] + mark + q[2] + mark + q[3] : seg; }).join(IR_BR);
-          return m[1] + mark + m[2] + mark + m[3];
+          if (breaks && r.t.indexOf(IR_BR) !== -1) return r.t.split(IR_BR).map((seg) => { const q = seg.match(/^(\s*)([\s\S]*?)(\s*)$/); return q[2] ? q[1] + open + words(q[2]) + close + q[3] : seg; }).join(IR_BR);
+          return m[1] + open + words(m[2]) + close + m[3];
         };
         let out = "";
         for (let k = 0; k < merged.length; k++) {
@@ -48382,7 +48399,7 @@
           const addr = href.replace(/[\s()*<>\[\]]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
           out += m[1] + "[" + m[2].replace(/[\[\]]/g, "").replace(/[^\S\u00A0]+/g, " ") + "](" + addr + ")" + m[3];
         }
-        return { md: breaks && out.indexOf(IR_BR) !== -1 ? irBrLines(out) : out.replace(/[^\S\u00A0]+/g, " ").trim(), hadEm, em, strong }; /* BEUK:nbspkept */
+        return { md: breaks && out.indexOf(IR_BR) !== -1 ? irBrLines(out) : out.replace(/[^\S\u00A0]+/g, " ").trim(), hadEm, em, strong, strike, subsup }; /* BEUK:nbspkept */
       }
       function irDocxHtmlToText(html, ir) {
         const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -48392,10 +48409,10 @@
         ir.imgTotal = doc.body ? doc.body.querySelectorAll("img").length : 0;
         /* Notes first: lift every footnote/endnote out of the trailing list. */
         const notesById = {};
-        ir.carried = { em: 0, strong: 0, links: 0 };
+        ir.carried = { em: 0, strong: 0, links: 0, strike: 0, subsup: 0 }; /* BEUK:supsubs — strike, subsup: the marks kept */
         ir.subs = [];
         ir.subtitles = [];
-        const carry = (r) => { ir.carried.em += r.em; ir.carried.strong += r.strong; return r.md; };
+        const carry = (r) => { ir.carried.em += r.em; ir.carried.strong += r.strong; ir.carried.strike += r.strike; ir.carried.subsup += r.subsup; return r.md; };
         /* BEUK:notemarks — a Word note under a mark of the writer's own (irDocxNoteMarks, by the package's own telling):
            the mark is the note's label. Mammoth hands it on as text straight after the reference and as the first
            characters of the note; both are the mark, not words, and are set aside with the note marks. wordMark: the
@@ -48735,7 +48752,7 @@
           const htxt = txt.replace(/\s+/g, " ").trim();
           if (isH && normHeading(htxt) === "endnotes") { inEndnotes = true; irAside("labels", htxt); return; }
           if (tag === "h2" && htxt && subHeads.has(node)) {
-            ir.subs.push(htxt);
+            ir.subs.push(htxt.replace(/<\/?(?:sup|sub|s)>/g, "\\$&")); /* BEUK:supsubs — a heading inside a section is read by inlineMd: its words that spell a tag take the escape */
             parts.push(irSent("SUB", ir.subs.length - 1));
             pushImages(node); /* a picture set in a sub-heading follows it, as one in any other heading does */
             return;
@@ -48757,7 +48774,7 @@
             /* BEUK:headdepths — and each level below a sub-heading is a heading at its depth. Set as a paragraph it kept its
                italic, bold and links (the run walk), so as a heading it keeps them still; a first sub-heading's words
                come across plain, as they did. */
-            { const dp = deepSubs.get(node); parts.push(irSubHold(ir, dp > 1 ? carry(irRunsToMd(irInlineRuns(node, ir), ir, false)).replace(/\s+/g, " ").trim() || htxt : htxt, dp)); }
+            { const dp = deepSubs.get(node); parts.push(irSubHold(ir, dp > 1 ? carry(irRunsToMd(irInlineRuns(node, ir), ir, false)).replace(/\s+/g, " ").trim() || htxt.replace(/<\/?(?:sup|sub|s)>/g, "\\$&") : htxt.replace(/<\/?(?:sup|sub|s)>/g, "\\$&"), dp)); }
             pushImages(node);
           } else if (/^h[3-6]$/.test(tag)) {
             const v = txt.replace(/\s+/g, " ").trim();
@@ -48849,7 +48866,7 @@
         frontLines.forEach((f) => {
           if (firstBoundary < 0 || f.at >= firstBoundary || parts[f.at] !== f.r.md) return;
           parts[f.at] = f.plain;
-          ir.carried.em -= f.r.em; ir.carried.strong -= f.r.strong;
+          ir.carried.em -= f.r.em; ir.carried.strong -= f.r.strong; ir.carried.strike -= f.r.strike; ir.carried.subsup -= f.r.subsup;
           ir.drops.fmtHeading = (ir.drops.fmtHeading || 0) + 1;
         });
         /* Whatever the walk did not carry (a picture inside a footnote,
