@@ -234,3 +234,112 @@ describe('Task 2: a plain-text file and a PDF mark nothing: a tag in them is the
     expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
   }, 120_000);
 });
+
+/* ---- Fix pass (the whole-branch review, 2026-12-10): five findings, each reproduced here before its fix ---- */
+const PNG1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const pngFile = (name: string) => new File([Uint8Array.from(atob(PNG1), (c) => c.charCodeAt(0))], name);
+const ITAL = '<w:i/>';
+const drawing = (id: number) => '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><wp:docPr id="' + id + '" name="Picture ' + id + '"/>'
+  + '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + id + '" name="p"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdP1"/></pic:blipFill><pic:spPr/></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+const notInContent = (g: Got, s: string) => g.secs.filter((x) => String(x.content || '').indexOf(s) !== -1).map((x) => x.type + ': ' + x.title);
+
+describe('Fix pass 1: neighbouring runs share their marks: only the marks that end close, only those that begin open', () => {
+  const WANT = ['*H<sub>2</sub>O*', '**H<sub>2</sub>O**', '*the 1<sup>st</sup> day*', '<s>x<sup>2</sup></s>', 'un***bel***ievable and **ab*cd*ef**'];
+  const check = (g: Got) => {
+    expect(blocksOf(String(chapter(g, /Dawn/)?.content)), shape(g)).toEqual(WANT);
+    for (const b of WANT) expect(editorKeeps(b), b).toEqual({ same: true, raw: 0 });
+    expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  };
+  it('html', async () => {
+    check(await importFile('runs.html', null, page('<h1>Chapter 1: Dawn</h1><p><i>H<sub>2</sub>O</i></p><p><b>H<sub>2</sub>O</b></p><p><i>the 1<sup>st</sup> day</i></p>'
+      + '<p><s>x<sup>2</sup></s></p><p>un<b><i>bel</i></b>ievable and <b>ab<i>cd</i>ef</b></p><h1>Chapter 2: Noon</h1><p>The second.</p>')));
+  }, 120_000);
+  it('docx', async () => {
+    check(await importFile('runs.docx', await docx(wp('Chapter 1: Dawn', true)
+      + '<w:p>' + wr('H', ITAL) + wr('2', ITAL + SUB) + wr('O', ITAL) + '</w:p>'
+      + '<w:p>' + wr('H', BOLD) + wr('2', BOLD + SUB) + wr('O', BOLD) + '</w:p>'
+      + '<w:p>' + wr('the 1', ITAL) + wr('st', ITAL + SUP) + wr(' day', ITAL) + '</w:p>'
+      + '<w:p>' + wr('x', STRIKE) + wr('2', STRIKE + SUP) + '</w:p>'
+      + '<w:p>' + wr('un') + wr('bel', BOLD + ITAL) + wr('ievable and ') + wr('ab', BOLD) + wr('cd', BOLD + ITAL) + wr('ef', BOLD) + '</w:p>'
+      + wp('Chapter 2: Noon', true) + wp('The second.')), ''));
+  }, 120_000);
+});
+
+describe('Fix pass 2: a footnote of a text file or a PDF is stored with its tag-shaped words escaped', () => {
+  it('txt', async () => {
+    /* a note under a mark that names it ([^salt]): its definition is written from the note's stored text (a note under a
+       number is written from the line the file holds, which the escape already reaches) */
+    const g = await importFile('note.txt', null, ['Chapter 1: Dawn', 'Water[^salt] at the gate.', '[^salt]: Water is H<sub>2</sub>O.', 'Chapter 2: Noon', 'The second.'].join(NL + NL) + NL);
+    const c = String(chapter(g, /Dawn/)?.content);
+    expect(blocksOf(c), shape(g)).toContain('[^salt]: Water is H' + BS + '<sub>2' + BS + '</sub>O.');
+    expect(notInContent(g, 'H<sub>2</sub>O'), 'no section holds the tag as a mark').toEqual([]);
+  }, 120_000);
+  it('pdf', async () => {
+    const g = await importFile('note.pdf', await pdf([
+      { text: 'Chapter One', size: 20, gap: 40 },
+      { size: 11, gap: 30, runs: [{ text: 'The salt was taxed by the sack at the quay gate' }, { text: '1', size: 7.5, rise: 0.4 }, { text: ' and the pans were let by the year.' }] },
+      { text: '1. Water is H<sub>2</sub>O at the gate.', size: 8.5, gap: 11 },
+      { page: true },
+      { text: 'Chapter Two', size: 20, gap: 40 },
+      { text: 'The ferry ran at the turn of the tide and carried the post.', size: 11, gap: 15 },
+    ]), '');
+    const c = g.secs.filter((s) => s.type === 'chapter').map((s) => String(s.content)).join(NL);
+    expect(c, shape(g)).toContain('[^1]: Water is H' + BS + '<sub>2' + BS + '</sub>O at the gate.');
+    expect(notInContent(g, 'H<sub>2</sub>O'), 'no section holds the tag as a mark').toEqual([]);
+  }, 120_000);
+});
+
+describe('Fix pass 3: Markdown marks only words: a picture, a heading, a list item and a table keep what they are', () => {
+  it('md', async () => {
+    const md = ['# Chapter 1: Dawn', 'Before.', '<del>![The pier](pier.png)</del>',
+      '<del>' + NL + '## A struck heading' + NL + '</del>',
+      '<del>' + NL + '- a struck item' + NL + '</del>',
+      '<sup>' + NL + '| A | B |' + NL + '| --- | --- |' + NL + '| 1 | 2 |' + NL + '</sup>',
+      'After.', '# Chapter 2: Noon', 'The second.'].join(NL + NL) + NL;
+    const g = await importFile('blocks.md', null, md, { beukAssets: [{ file: pngFile('pier.png'), zipPath: 'pier.png' }], beukPath: 'blocks.md' });
+    const c = String(chapter(g, /Dawn/)?.content);
+    expect(c.indexOf(String.fromCharCode(0xE000)), 'no placeholder is left in the chapter: ' + JSON.stringify(c)).toBe(-1);
+    expect(g.images.length, 'the picture is in the library').toBe(1);
+    expect(c, 'the picture is set where it stood').toMatch(/^!\[The pier\]\(img:[A-Za-z0-9-]+\)$/m);
+    expect(blocksOf(c).some((b) => /^#{1,2} A struck heading$/.test(b)), JSON.stringify(blocksOf(c))).toBe(true);
+    // a heading carries no mark: the strike comes off it and is reported as a heading's formatting, as its bold would be
+    expect(items(g, 'fmtHeading').map((it) => it.data?.n), JSON.stringify(g.rep.items.map((it) => it.kind))).toEqual([1]);
+    expect(blocksOf(c)).toContain('- <s>a struck item</s>');
+    expect(c, 'no mark wraps a block').not.toMatch(/<(s|sup)>(?:::|\||#|!\[)/);
+    expect(c).toMatch(/^::: table/m);
+  }, 120_000);
+});
+
+describe('Fix pass 4: a caption\'s tag-shaped words are words', () => {
+  it('docx: a Caption-styled paragraph under a picture', async () => {
+    const g = await importFile('cap.docx', await docx(wp('Chapter 1: Dawn', true) + wp('Before the picture.') + drawing(1)
+      + '<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr>' + wr('The <s> pier at dawn') + '</w:p>' + wp('After the picture.')
+      + wp('Chapter 2: Noon', true) + wp('The second.'), { 'word/media/p1.png': PNG1 }), '');
+    const c = String(chapter(g, /Dawn/)?.content);
+    expect(c, shape(g)).toMatch(/!\[[^\]]*\]\(img:[A-Za-z0-9-]+ "The \\<s> pier at dawn"\)/);
+  }, 120_000);
+  it('md: a picture\'s title', async () => {
+    const md = ['# Chapter 1: Dawn', 'Before.', '![The pier](pier.png "The <s> pier at dawn")', 'After.', '# Chapter 2: Noon', 'The second.'].join(NL + NL) + NL;
+    const g = await importFile('cap.md', null, md, { beukAssets: [{ file: pngFile('pier.png'), zipPath: 'pier.png' }], beukPath: 'cap.md' });
+    const c = String(chapter(g, /Dawn/)?.content);
+    expect(c, shape(g)).toMatch(/!\[The pier\]\(img:[A-Za-z0-9-]+ "The \\<s> pier at dawn"\)/);
+  }, 120_000);
+});
+
+describe('Fix pass 5: front-matter lines and an EPUB matter page\'s headings are content: their tag-shaped words are escaped', () => {
+  it('docx: a short italic line before the first chapter', async () => {
+    const g = await importFile('front.docx', await docx('<w:p>' + wr('For the keeper of <s>', ITAL) + '</w:p>'
+      + wp('Chapter 1: Dawn', true) + wp('The first.') + wp('Chapter 2: Noon', true) + wp('The second.')), '');
+    expect(notInContent(g, 'keeper of <s>'), shape(g)).toEqual([]);
+    expect(g.secs.some((s) => String(s.content || '').indexOf('For the keeper of ' + BS + '<s>') !== -1 || s.title === 'For the keeper of <s>'), shape(g)).toBe(true);
+  }, 120_000);
+  it('epub: a heading inside a matter page', async () => {
+    const g = await importFile('matter.epub', await epub([
+      { title: 'Acknowledgments', body: '<section epub:type="acknowledgments"><h1>Acknowledgments</h1><h3>The &lt;s&gt; keepers</h3><p>Words of thanks.</p></section>' },
+      { title: 'Dawn', body: '<h1>Chapter 1: Dawn</h1><p>The first.</p>' },
+      { title: 'Noon', body: '<h1>Chapter 2: Noon</h1><p>The second.</p>' },
+    ]), '');
+    expect(notInContent(g, 'The <s> keepers'), shape(g)).toEqual([]);
+    expect(g.secs.some((s) => String(s.content || '').indexOf('The ' + BS + '<s> keepers') !== -1), shape(g)).toBe(true);
+  }, 120_000);
+});
