@@ -2,6 +2,7 @@ import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment, yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { attachBody, bodyDoc, BODY_ROOT, isBodyKnown, markBodyKnown } from './bodies.js';
 import { toDoc, toText } from './convert.js';
+import { isNoteField, noteFieldOfKey, readNoteField, storedNoteField, type NoteField } from './notes.js';
 import { isPosition, spread } from './order.js';
 import { bookSchema } from './schema.js';
 
@@ -112,8 +113,42 @@ export function sectionHasBody(ydoc: Y.Doc, key: string): boolean {
  *  JSON (not copies): do not mutate them. A JSON `content` (not a string) is a field like any other. */
 export function sectionFields(section: Y.Map<unknown>): [string, unknown][] {
   const out: [string, unknown][] = [];
-  for (const [sk, v] of section.entries()) if (sk !== TEXT) out.push([unescKey(sk), v]);
+  const notes = new Set<NoteField>();
+  for (const [sk, v] of section.entries()) {
+    if (sk === TEXT) continue;
+    // a chapter's comments and suggestions: one field each, read from its entries (notes.ts), where the first stood
+    const nf = noteFieldOfKey(sk);
+    if (nf) {
+      if (notes.has(nf)) continue;
+      notes.add(nf);
+      const nv = readNoteField(section, nf);
+      if (nv !== undefined) out.push([nf, nv]);
+      continue;
+    }
+    out.push([unescKey(sk), v]);
+  }
   return out;
+}
+
+/** True when a spine transaction changed nothing but chapters' comments and suggestions (notes.ts): a note never
+ *  reaches the book's output, so a watcher of the output (the Style session, the preview) has nothing to redo. */
+export function notesOnly(spine: Y.Doc, tr: Y.Transaction): boolean {
+  if (tr.doc !== spine || !tr.changed.size) return false;
+  const secs = secsOf(spine);
+  for (const [type, keys] of tr.changed) {
+    // up to the section map this change is in, and the key under it the change stands in
+    let x = type as Y.AbstractType<unknown>;
+    let under: string | null = null;
+    while (x._item && x._item.parent !== secs) {
+      under = x._item.parentSub;
+      x = x._item.parent as Y.AbstractType<unknown>;
+    }
+    if (!x._item) return false; // the section list itself, the order, the book's values, the layout
+    if (x === type) {
+      for (const k of keys) if (k === null || !noteFieldOfKey(k)) return false;
+    } else if (under === null || !noteFieldOfKey(under)) return false;
+  }
+  return true;
 }
 
 /** The key of the section whose 1.0 `id` is `id` (the first, in book order), or null. */
@@ -189,7 +224,16 @@ export function sectionPlain(spine: Y.Doc, key: string, where = 'section', pendi
         continue;
       }
       setOwn(o, 'content', fragmentText(doc.getXmlFragment(BODY_ROOT), where));
-    } else setOwn(o, unescKey(sk), plain(v));
+      continue;
+    }
+    const nf = noteFieldOfKey(sk);
+    if (nf) {
+      if (Object.hasOwn(o, nf)) continue;
+      const nv = readNoteField(s, nf);
+      if (nv !== undefined) setOwn(o, nf, nv);
+      continue;
+    }
+    setOwn(o, unescKey(sk), plain(v));
   }
   return o;
 }
@@ -251,11 +295,12 @@ export function placeOrder(order: Y.Map<unknown>, keys: readonly string[]): void
 
 /** A section as `secs` stores it: a Y.Map of its fields (a string `content` replaced by TEXT, where it stood), or the
  *  JSON value of an entry that is not an object. */
-function stored(s: unknown): unknown {
+function stored(spine: Y.Doc, s: unknown): unknown {
   if (!isRec(s)) return s;
   const m = new Y.Map<unknown>();
   for (const [k, v] of Object.entries(s)) {
     if (k === 'content' && typeof v === 'string') m.set(TEXT, true);
+    else if (isNoteField(k)) for (const [sk, sv] of storedNoteField(spine, k, v)) m.set(sk, sv); // one entry per note
     else m.set(escKey(k), v);
   }
   return m;
@@ -286,7 +331,7 @@ export function insertSectionsAt(spine: Y.Doc, index: number, list: readonly unk
     const secs = secsOf(spine);
     const keys = sectionKeys(spine);
     const at = Math.max(0, Math.min(index, keys.length));
-    list.forEach((s, i) => secs.set(out[i]!, stored(s)));
+    list.forEach((s, i) => secs.set(out[i]!, stored(spine, s)));
     keys.splice(at, 0, ...out);
     placeOrder(orderOf(spine), keys);
   });
@@ -334,8 +379,10 @@ export function setSectionOrder(ydoc: Y.Doc, keys: readonly string[]): void {
  *  never on typing inside a chapter's text (that is a body doc). Returns the unsubscribe. */
 export function observeSections(ydoc: Y.Doc, fn: () => void): () => void {
   const secs = secsOf(ydoc), order = orderOf(ydoc);
+  // a section's comments and suggestions (notes.ts) are not its fields as the book's output knows them: never a call
   const deep = (evs: Y.YEvent<Y.AbstractType<unknown>>[]) => {
-    if (evs.some((e) => e.target === secs || (e.target instanceof Y.Map && e.target.parent === secs))) fn();
+    const own = (e: Y.YEvent<Y.AbstractType<unknown>>) => e.target instanceof Y.Map && e.target.parent === secs && [...e.keys.keys()].some((k) => !noteFieldOfKey(k));
+    if (evs.some((e) => e.target === secs || own(e))) fn();
   };
   const on = () => fn();
   secs.observeDeep(deep);

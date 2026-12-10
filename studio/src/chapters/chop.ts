@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
 import { prosemirrorToYXmlFragment } from 'y-prosemirror';
+import { isNoteField, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { BookExportError, PENDING, bodyDoc, bodyFragment, escKey, getMetaValue, sectionByKey, setMetaValue, sectionFields, sectionKeys, sectionMapHasBody, sectionPlain, toDoc } from '@book/editor/index.js';
 import { textArrived } from '../book/store';
 import { pageToast, type Closure, type HistoryEntry } from '../closure/index';
@@ -118,12 +119,22 @@ export function writeFields(spine: Y.Doc, key: string, plain: Rec, prev: Rec | u
       if (was !== v) bodyDoc(spine, key)!.transact(() => prosemirrorToYXmlFragment(toDoc(v), frag), spine._transaction?.origin ?? null);
       continue;
     }
+    // a chapter's comments and suggestions: through their own door, one entry per note (notes.ts), only what this
+    // operation changed since what it read
+    if (isNoteField(k)) {
+      writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), v);
+      continue;
+    }
     const sk = escKey(k);
     const cur = map.get(sk);
     const curPlain = cur instanceof Y.AbstractType ? cur.toJSON() : cur;
     if (!map.has(sk) || !same(curPlain, v)) map.set(sk, clone(v));
   }
-  for (const [k] of sectionFields(map)) if (!Object.hasOwn(plain, k)) map.delete(escKey(k));
+  for (const [k] of sectionFields(map)) {
+    if (Object.hasOwn(plain, k)) continue;
+    if (isNoteField(k)) writeNoteField(spine, map, k, prev ? prev[k] : readNoteField(map, k), undefined);
+    else map.delete(escKey(k));
+  }
 }
 
 /** True when every section has its own, unique string id (the writer below matches sections by id). */

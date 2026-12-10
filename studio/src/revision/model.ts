@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
-import { escKey } from '@book/editor/index.js';
+import { noteFieldOfKey, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { applyTextEdit, editorText } from '../editor/insert';
 
 /* Local-first Editorial Revision Studio data model & Yjs persistence.
-   Comments and suggestions are stored as structured arrays on each section's Y.Map
-   (`comments` and `revisions`) rather than inline prose markup, so:
+   Comments and suggestions are the section's book-format arrays `comments` and `revisions`, kept on its Y.Map one
+   entry per note (src/book/editor/notes.ts: two writers' changes at once both stay, review C1) rather than inline
+   prose markup, so:
    - bookSchema and ProseMirror serialization remain untouched,
    - published EPUB, Print PDF, Word DOCX, and Book Preview outputs stay 100% clean
      and byte-for-byte unaffected until a suggestion is explicitly Accepted,
@@ -64,13 +65,14 @@ const CONTEXT_LEN = 24;
  *  what an IME composition wrote in Suggest mode): Suggest mode's guard (plugin.ts) lets these through. */
 export const REVISION_PASS_META = 'beukRevisionPass';
 
-const COMMENTS_KEY = escKey('comments');
-const REVISIONS_KEY = escKey('revisions');
-
 let seq = 0;
+/** A note's id: unique across tabs and devices too (each note is its own entry under its id, notes.ts), so beside the
+ *  time and this page's count it carries 6 random base-36 characters: two pages minting in one millisecond differ. */
 export function makeEditorialId(prefix: 'cmt' | 'rep' | 'sug'): string {
   seq += 1;
-  return `${prefix}_${Date.now().toString(36)}_${seq.toString(36)}`;
+  const r = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(r);
+  return `${prefix}_${Date.now().toString(36)}_${seq.toString(36)}${r[0]!.toString(36).padStart(7, '0').slice(-6)}`;
 }
 
 /** Capture an anchor range + surrounding prefix/suffix fingerprint from chapter text. */
@@ -274,28 +276,25 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
 }
 
 export function readSectionComments(sectionMap: Y.Map<unknown> | null): AuthorComment[] {
-  if (!sectionMap) return [];
-  const raw = sectionMap.get(COMMENTS_KEY);
-  return normalizeComments(raw instanceof Object && 'toJSON' in raw && typeof (raw as { toJSON: () => unknown }).toJSON === 'function' ? (raw as { toJSON: () => unknown }).toJSON() : raw);
+  return sectionMap ? normalizeComments(readNoteField(sectionMap, 'comments')) : [];
 }
 
 export function readSectionRevisions(sectionMap: Y.Map<unknown> | null): TextSuggestion[] {
-  if (!sectionMap) return [];
-  const raw = sectionMap.get(REVISIONS_KEY);
-  return normalizeRevisions(raw instanceof Object && 'toJSON' in raw && typeof (raw as { toJSON: () => unknown }).toJSON === 'function' ? (raw as { toJSON: () => unknown }).toJSON() : raw);
+  return sectionMap ? normalizeRevisions(readNoteField(sectionMap, 'revisions')) : [];
 }
 
+/* Every write is a read-modify-write within one synchronous call: `before` is read here, at the write, and only what
+   differs between it and `list` is written (notes.ts), so what another tab or device changed meanwhile stays. An
+   empty list removes the field, as before. */
 function writeSectionComments(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, list: AuthorComment[]): void {
   ydoc.transact(() => {
-    if (list.length === 0) sectionMap.delete(COMMENTS_KEY);
-    else sectionMap.set(COMMENTS_KEY, list);
+    writeNoteField(ydoc, sectionMap, 'comments', readSectionComments(sectionMap), list.length ? list : undefined);
   }, 'editorial-comments');
 }
 
 function writeSectionRevisions(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, list: TextSuggestion[]): void {
   ydoc.transact(() => {
-    if (list.length === 0) sectionMap.delete(REVISIONS_KEY);
-    else sectionMap.set(REVISIONS_KEY, list);
+    writeNoteField(ydoc, sectionMap, 'revisions', readSectionRevisions(sectionMap), list.length ? list : undefined);
   }, 'editorial-revisions');
 }
 
@@ -541,10 +540,8 @@ function refreshAnchorsAfterEdit(
     return res.detached ? r : { ...r, anchor: buildAnchor(nextText, res.start, res.end) };
   });
   ydoc.transact(() => {
-    if (updatedComments.length === 0) sectionMap.delete(COMMENTS_KEY);
-    else sectionMap.set(COMMENTS_KEY, updatedComments);
-    if (updatedRevs.length === 0) sectionMap.delete(REVISIONS_KEY);
-    else sectionMap.set(REVISIONS_KEY, updatedRevs);
+    writeNoteField(ydoc, sectionMap, 'comments', readSectionComments(sectionMap), updatedComments.length ? updatedComments : undefined);
+    writeNoteField(ydoc, sectionMap, 'revisions', readSectionRevisions(sectionMap), updatedRevs.length ? updatedRevs : undefined);
   }, 'editorial-reanchor');
 }
 
@@ -619,13 +616,16 @@ export function useSectionEditorial(sectionMap: Y.Map<unknown> | null): {
   useEffect(() => {
     setData(read());
     if (!sectionMap) return;
-    const on = (e: Y.YMapEvent<unknown>) => {
-      if (e.keysChanged.has(COMMENTS_KEY) || e.keysChanged.has(REVISIONS_KEY)) {
-        setData(read());
-      }
+    // deep: a reply or a resolve changes inside a note's own entry (notes.ts), not a key of the section map
+    const on = (evs: Y.YEvent<Y.AbstractType<unknown>>[]) => {
+      const mine = evs.some((e) => {
+        if (e.target !== sectionMap) return true; // inside an entry: only notes are nested maps under a section
+        return [...e.keys.keys()].some((k) => noteFieldOfKey(k) !== null);
+      });
+      if (mine) setData(read());
     };
-    sectionMap.observe(on);
-    return () => sectionMap.unobserve(on);
+    sectionMap.observeDeep(on);
+    return () => sectionMap.unobserveDeep(on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectionMap]);
   return data;

@@ -45,6 +45,8 @@ export const KEYED_PATHS: readonly string[] = [
   'generated.imagePrompts',
   // Recently removed (2026-12-08): each entry's id is its section's, so two writers' deletes merge entry by entry
   'removed',
+  // a comment's replies (notes.ts: each comment one entry of its section, its replies merging reply by reply)
+  'section.comments[].replies',
 ];
 
 type Rec = Record<string, unknown>;
