@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
@@ -173,6 +173,9 @@ function fixtureB(): { repo: string; drop: string; c0: string; c1: string } {
     'package.json': pkg({ express: '4' }, { pglite: '1', lodash: '4' }),
     'studio/package.json': pkg({ react: '19' }, {}),
   });
+  // executable in the index and on disk alike: where git tracks modes (Linux), a later `add -A` would otherwise
+  // record main changing run.sh back to 644, a real change after c0 that would rightly cost c0 the base
+  chmodSync(path.join(repo, 'run.sh'), 0o755);
   git(repo, 'add', '-A');
   git(repo, 'update-index', '--chmod=+x', 'run.sh');
   git(repo, 'commit', '-q', '-m', 'c0');
