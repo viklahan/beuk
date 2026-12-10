@@ -101,16 +101,28 @@ const marks: Record<string, MarkSpec> = {
   em: {},
   /** **x** */
   strong: {},
+  /* BEUK:supsubs (V, 2026-12-09) — a writer's struck words, raised and lowered figures, as an import keeps them:
+     exactly <s>…</s>, <sup>…</sup>, <sub>…</sub> in the stored text (convert.ts reads them as 1.0's inlineMd does).
+     Not typed through (inclusive: false): typing at the edge of "10³" types ordinary text. No button makes them. */
+  /** <s>x</s> */
+  s: { inclusive: false },
+  /** <sup>x</sup> */
+  sup: { inclusive: false },
+  /** <sub>x</sub> */
+  sub: { inclusive: false },
   /** A footnote reference written as text, "[^n]" or "[n]"; the text is the source. */
   footnoteRef: { inclusive: false },
-  /** A span of source the converter does not model (a redaction ||x||, a note link [x](note:slug)), verbatim. */
+  /** A span of source the converter does not model (a redaction ||x||, a note link [x](note:slug), a "<s>" that is no
+   *  mark's tag, a pair the editor cannot write back in its own order), verbatim. */
   rawInline: { inclusive: false },
 };
 
 export const bookSchema = new Schema({ nodes, marks });
 
-/** The marks that write delimiters around their text, outermost first when two would open on the same span. */
-export const DELIMITED_MARKS = ['link', 'em', 'strong'] as const;
+/** The marks that write delimiters around their text, outermost first when two would open on the same span.
+ *  BEUK:supsubs: s, sup and sub rank after the three that were (their order unchanged), so every existing round trip
+ *  writes as it did; the importers write a mark over the same words in this order ("**<s><sup>4</sup></s>**"). */
+export const DELIMITED_MARKS = ['link', 'em', 'strong', 's', 'sup', 'sub'] as const;
 
 /** Blocks whose children are LINES (textblocks written one per line, "\n" between them, each after its own prefix). */
 export const LINE_BLOCKS: ReadonlySet<string> = new Set(['quote', 'list']);
