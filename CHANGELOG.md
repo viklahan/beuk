@@ -4,6 +4,26 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-10 — Import keeps superscript, subscript and strikethrough
+
+The last of three steps (V, 2026-12-09: "keep what arrives"). A manuscript imported from Word, OpenDocument, RTF, a
+web page, an EPUB or Markdown now comes in with its "10³", "H₂O" and struck words as the file set them, ready in the
+editor, the preview, print and every export. Combined with bold, italics or a link, each is kept with them: a
+bold, struck, raised "4" stays all three. In Markdown that means `~~struck~~`, `<s>`, `<del>`, `<strike>`, `<sup>`,
+`<sub>` and a span styled as superscript.
+
+The import report no longer lists struck-through passages, or superscript and subscript passages, as left out:
+they are no longer left out. One kind is still listed: an RTF file's text shifted up or down off the line without
+being set as superscript or subscript; its words come in on the line, as before. A chapter title that holds any of
+the three comes in plain, as a title's bold already did. A raised number that is a footnote's mark is still the
+note, not a superscript.
+
+Words in a file that only look like one of these tags stay words: "<s>" written in the text of any file, in a
+plain-text file or a PDF, inside a Markdown code span or code block, or a lone "<sup>" in Markdown with nothing to
+close it. They are kept with a backslash before them (`\<s>`), so the book shows them exactly as typed. (Since the
+first step, such words in a .txt file or a PDF showed as the formatting they name.) Underline, small capitals and a
+typewriter font are still listed as before: a Beuk book has no mark for them.
+
 ## 2026-12-10 — The editor shows superscript, subscript and strikethrough
 
 The second of three steps toward keeping a manuscript's superscript, subscript and strikethrough (V, 2026-12-09:

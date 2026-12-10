@@ -39,7 +39,7 @@ const HOLDS: Record<string, string[]> = {
   'ir.acc.filedChapters': ['{n}'], 'ir.acc.filedChaptersPlural': ['{n}'], 'ir.acc.filedPages': ['{n}'], 'ir.acc.filedPagesPlural': ['{n}'], 'ir.acc.filedAs': ['{type}', '{zone}'],
   'ir.acc.zone.front': [], 'ir.acc.zone.body': [], 'ir.acc.zone.back': [], 'ir.acc.via.heading': [], 'ir.acc.via.chapterHead': ['{chapter}'], 'ir.acc.via.shape': [], 'ir.acc.change': [],
 };
-const LOOKS = ['mono', 'smallcaps', 'strike', 'underline', 'subsup', 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList'];
+const LOOKS = ['mono', 'smallcaps', 'underline', 'subsup', /* no 'strike': every reader keeps it as <s> (BEUK:supsubs) */ 'headers', 'fmtHeading', 'textbox', 'lists', 'nestedList'];
 for (const k of LOOKS) { HOLDS['ir.look.' + k] = []; HOLDS['ir.look.' + k + '.is'] = []; }
 /* the old card's own words, still used by the new screens */
 const KEPT = ['ir.card.title', 'ir.card.zoneFront', 'ir.card.zoneBody', 'ir.card.zoneBack', 'ir.card.sectionsIn', 'ir.card.sectionsInPlural', 'ir.card.showAll', 'ir.card.showFewer', 'ir.card.didSubs', 'ir.card.didSubsPlural',
