@@ -52,7 +52,7 @@ export function resetFind(): void {
 /** Whether a key event is one of the bar's shortcuts: Ctrl/Cmd+F opens Find; Ctrl+H (Windows, Linux) or Cmd+Shift+H
  *  (a Mac: Cmd+H hides the app there, and Ctrl+H deletes a letter) opens Find and Replace. */
 export function shortcutOf(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>, mac: boolean): 'find' | 'replace' | null {
-  if (e.altKey) return null;
+  if (e.altKey || typeof e.key !== 'string') return null;
   const k = e.key.toLowerCase();
   const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
   if (!mod) return null;

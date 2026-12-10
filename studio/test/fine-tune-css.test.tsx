@@ -209,7 +209,7 @@ describe('Fine-tune is kept with the book', () => {
     expect('titleScale' in (plain.theme as Rec) || 'titleTracking' in (plain.theme as Rec)).toBe(false);
     const ct = c.api.normalizeCustomTheme({ id: 'ct1', name: 'Mine', theme: THEME() }) as Rec;
     expect(ct.theme).toMatchObject({ titleScale: 'larger', titleTracking: 'wide' });
-  });
+   }, 60_000); // it boots 1.0's whole page (createImportOracle): 5.4 s on the Legion on main's page too, past the 5 s default
 
   it('the reader keeps it (and keeps, with a warning only, a value that is not a step)', () => {
     const r = readBook(BOOK());

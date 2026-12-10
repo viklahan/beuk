@@ -104,9 +104,9 @@ Every object is open: a key the schema does not know survives a read. Strings in
 | `coverRecipe` | `layout`, `bgType`, `bgColor`, `bgColor2`, `texture`, `bgImageId`, `title`, `subtitle`, `author`, `tagline`, `series`, `wrap`, `elements`, optional `bookText`. `wrap` has `trim`, `pages`, `paper`, `customFactor`, `blurb`, `quote`, `imprint`, `binding`, `hcSpine`, `hcSpineAllow`, `flapFront`, `flapBack`, `flapPhotoId`. `wrap.paper` is `white`, `cream`, `stdColor`, `premiumColor` or `custom`: the first four name KDP's published spine factors (the studio's `KDP_SPINE_IN`, which Store-ready reads too), `custom` uses `customFactor` as written. The two colour papers are new on 2026-11-30; an older studio's `normalizeWrap` reads them as `white`. Optional: `spine` and `back`, the spine's and back cover's own look (see below). Optional, present only once the writer moves or zooms the cover picture: `bgFocus {x, y}` (which part of the picture shows, each 0–1: 0 its left or top edge, 1 its right or bottom edge, 0.5 centred) and `bgZoom` (1 just fills the cover, up to 3). Absent reads as centred at 1×, so a book saved before the fields looks as it did; an older Beuk ignores them and draws the picture centred at 1×, and because its `normalizeCoverRecipe` writes only the keys it knows, the placement is dropped from the recipe when that older Beuk saves the book (or makes a cover with it). Out of range (focus outside 0–1, zoom outside 1–3) the reader keeps the value with an `over-limit` warning; the studio holds it to the nearest end. | CI:42286, CI:43006 |
 | font | `id`, `name`, `family`, `ext` (`ttf` or `otf`), `mediaType`, `data` | CI:19660 |
 | custom theme | `id`, `name`, `theme` | CI:19650 |
-| `outline` | `tags [{name, colour}]`, `filters [{id, name, status, tags}]`, optional `threads`, `fields` | CI:32974 |
+| `outline` | `tags [{name, colour}]`, `filters [{id, name, status, tags}]`, optional `threads [{id, name, colour, summary?, entries?}]` (BEUK:threaddetail: `summary` and `entries` omitted when empty), `fields` | CI:32974 |
 | `bible` | `entries`, optional `fields`, `counts`. An entry has `id`, `type`, `name`, `aliases`, `description`, `notes`, `imageId`, `tags`, `exactCase`, `exclude`, and optionally `facts`, `links`, `changes`, `ai`, `scope`. | CI:24095, CI:24110 |
-| `notebook` | `notes [{id, title, body}]`, each with optional `folder`, `secs`, `files`, `url`, `at` | CI:26496 |
+| `notebook` | `notes [{id, title, body}]`, each with optional `folder`, `secs`, `files`, `url`, `snippet` (`true`, stored only when true; BEUK:snippets), `at` | CI:26496 |
 | `research` | `files [{id, name, mediaType, data, bytes}]`, `at` optional | CI:26557 |
 | `removed` | `[{id, section, removedAt, anchor: {idx, prevId, nextId}}]`: a section the writer deleted, waiting in Recently removed until restored or emptied (never on a timer); `id` is the section's own id (the studio keeps the list keyed by it, so two tabs' deletes merge); `section` has a book section's shape; `anchor` is where it stood (its index and its neighbours' ids). Written only when it holds something. A section is in `sections` or in `removed`, never both: a delete and its entry are one write, Restore and History's section restore take the entry out, and the studio never shows an entry whose id is back in `sections`. Nothing that builds the book reads it. | new in 2.0 |
 | `storeCheck` | `store`, `binding`, `ink`, `attestSpine` | CI:49074 |
@@ -148,13 +148,15 @@ Optional `placements[]` on a frame, an image prompt, a chapter name or a book ti
 
 Optional `section.epigraph` (`{ text, attributedTo }`) attaches an epigraph directly under a chapter's opening title in the preview and in the EPUB, Word, Markdown and standalone HTML exports (the print PDF is not checked separately).
 
+Optional `section.sceneCards` (`BEUK:scenecards`) holds per-scene planning cards for the Outline board and editor scene bar: an array of `{ at, title?, synopsis?, status?, pov?, tags? }` sorted by 0-based scene index `at` (`0` = opening scene before the first break, `1` = scene after the first break, and so on), one card per `at`. Present only when at least one card has content; empty cards are dropped on normalization. Out-of-range cards (`at >= scene count`) are kept rather than dropped so the writer can move or delete them. `sceneCards` is planning data only: it is kept separate from `section.scenes` (scene pictures, indexed by break) and never appears in EPUB, print PDF, PDF/X, Word, submission manuscript, ACX script, reader preview, or Read Aloud output. Books saved before `sceneCards` load identically, and books without `sceneCards` export byte-identically.
+
 Ids: a section id is `s` plus 7 base36 characters; a `bookId` is `urn:uuid:<uuid>`. Legacy ids are upgraded (`bookId`) or warned about, never dropped.
 
 ### Enums
 
 Where 1.0 enforces a value on load, the schema is strict and the reader replaces a bad value (see [The lossless rule](#the-lossless-rule)). Where 1.0 accepts any string, the schema takes a string and the reader only warns when it is not in the known list.
 
-- Enforced: `section.backdropStrength`, `section.plateFit`, `section.mode`, `section.verseAlign`, `section.status`, `printMarginMode`, `printHeadContent`, `printHeadPlace`, `printFolio`, `printNotes`, `storeCheck.*`, `manuscript.paper`, `manuscript.font`, `manuscript.italics`, `history[].auto`, `bible` entry `type`, `coverRecipe` layout, background and texture, `wrap.paper`, `wrap.binding`.
+- Enforced: `section.backdropStrength`, `section.plateFit`, `section.mode`, `section.verseAlign`, `section.status`, `section.sceneCards[].status`, `printMarginMode`, `printHeadContent`, `printHeadPlace`, `printFolio`, `printNotes`, `storeCheck.*`, `manuscript.paper`, `manuscript.font`, `manuscript.italics`, `history[].auto`, `bible` entry `type`, `coverRecipe` layout, background and texture, `wrap.paper`, `wrap.binding`.
 - Warn only: `exportPlatform`, `printTrim`, `section.kind`, `section.type`, `theme.headerStyle`, `theme.paraMode`, `theme.headingFlourishPos`, `theme.titleScale`, `theme.titleTracking`, `theme.kerning`, `meta.rightsMode`, `meta.ccLicence`, `meta.langSource`.
 
 The known lists are `KNOWN` in `src/book/schema.ts`.
@@ -184,7 +186,10 @@ writer picks another trim there.
 | `section.synopsis` | 4000 characters | CI:32939 |
 | `section.tags` | 30 | CI:32939 |
 | `section.pov` | 80 characters | CI:32939 |
+| `section.sceneCards[].title` | 120 characters | BEUK:scenecards |
+| `section.sceneCards[].synopsis`, `.pov`, `.tags` | 4000 chars, 80 chars, 30 tags (40 chars each) | BEUK:scenecards |
 | `outline` filters, threads, fields | 40, 30, 20 | CI:32974 |
+| `outline.threads[].summary`, `.entries` | 400 characters, 30 Covenant entry ids | BEUK:threaddetail |
 | `bible` entries | 2000 | CI:24095 |
 | `bible` changes per entry | 500 | CI:24177 |
 | `bible` entry name, notes | 120, 20000 characters | CI:24110 |

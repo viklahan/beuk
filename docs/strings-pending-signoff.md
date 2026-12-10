@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37 and 38 are not approved.** Every translation in them is a draft written by Claude: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 52 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37 and 38 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 52 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-10 (section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -20783,10 +20783,2055 @@ Doubts the drafts raise:
 - **ja** 日本語: `クリックできる目次のオン／オフ`
 - **zh-Hans** 简体中文: `开启或关闭可点击的目录`
 
+## 46. Scene cards (32 keys, 2026-12-09) — unapproved
+
+Added for per-scene planning cards in the Outline (Cards and List views) and the editor SceneBar (`src/i18n/strings/scenecards.json`, `BEUK:scenecards`).
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `sc.openScenes`
+
+- **en** (source, unapproved): Scenes ({n})
+- **es** Español: `Escenas ({n})`
+- **fr** Français: `Scènes ({n})`
+- **de** Deutsch: `Szenen ({n})`
+- **it** Italiano: `Scene ({n})`
+- **pt** Português: `Cenas ({n})`
+- **nl** Nederlands: `Scènes ({n})`
+- **pl** Polski: `Sceny ({n})`
+- **ru** Русский: `Сцены ({n})`
+- **tr** Türkçe: `Sahneler ({n})`
+- **ar** العربية: `المشاهد ({n})`
+- **hi** हिन्दी: `दृश्य ({n})`
+- **mr** मराठी: `प्रसंग ({n})`
+- **ja** 日本語: `シーン（{n}）`
+- **zh-Hans** 简体中文: `场景（{n}）`
+
+### `sc.closeScenes`
+
+- **en** (source, unapproved): Hide scenes
+- **es** Español: `Ocultar escenas`
+- **fr** Français: `Masquer les scènes`
+- **de** Deutsch: `Szenen ausblenden`
+- **it** Italiano: `Nascondi scene`
+- **pt** Português: `Ocultar cenas`
+- **nl** Nederlands: `Scènes verbergen`
+- **pl** Polski: `Ukryj sceny`
+- **ru** Русский: `Скрыть сцены`
+- **tr** Türkçe: `Sahneleri gizle`
+- **ar** العربية: `إخفاء المشاهد`
+- **hi** हिन्दी: `दृश्य छिपाएँ`
+- **mr** मराठी: `प्रसंग लपवा`
+- **ja** 日本語: `シーンを隠す`
+- **zh-Hans** 简体中文: `收起场景`
+
+### `sc.toggleFor`
+
+- **en** (source, unapproved): Toggle scenes for {name}
+- **es** Español: `Mostrar u ocultar escenas de {name}`
+- **fr** Français: `Afficher ou masquer les scènes de {name}`
+- **de** Deutsch: `Szenen für {name} ein- oder ausblenden`
+- **it** Italiano: `Mostra o nascondi le scene di {name}`
+- **pt** Português: `Mostrar ou ocultar cenas de {name}`
+- **nl** Nederlands: `Scènes voor {name} tonen of verbergen`
+- **pl** Polski: `Pokaż lub ukryj sceny dla: {name}`
+- **ru** Русский: `Показать или скрыть сцены: {name}`
+- **tr** Türkçe: `{name} sahnelerini aç veya kapat`
+- **ar** العربية: `إظهار أو إخفاء مشاهد {name}`
+- **hi** हिन्दी: `{name} के दृश्य दिखाएँ या छिपाएँ`
+- **mr** मराठी: `{name} चे प्रसंग दाखवा किंवा लपवा`
+- **ja** 日本語: `{name} のシーンを表示または非表示`
+- **zh-Hans** 简体中文: `展开或收起 {name} 的场景`
+
+### `sc.sceneNum`
+
+- **en** (source, unapproved): Scene {n}
+- **es** Español: `Escena {n}`
+- **fr** Français: `Scène {n}`
+- **de** Deutsch: `Szene {n}`
+- **it** Italiano: `Scena {n}`
+- **pt** Português: `Cena {n}`
+- **nl** Nederlands: `Scène {n}`
+- **pl** Polski: `Scena {n}`
+- **ru** Русский: `Сцена {n}`
+- **tr** Türkçe: `Sahne {n}`
+- **ar** العربية: `المشهد {n}`
+- **hi** हिन्दी: `दृश्य {n}`
+- **mr** मराठी: `प्रसंग {n}`
+- **ja** 日本語: `シーン {n}`
+- **zh-Hans** 简体中文: `场景 {n}`
+
+### `sc.titlePh`
+
+- **en** (source, unapproved): Working title (never printed)…
+- **es** Español: `Título de trabajo (no se imprime)…`
+- **fr** Français: `Titre de travail (jamais imprimé)…`
+- **de** Deutsch: `Arbeitstitel (wird nie gedruckt)…`
+- **it** Italiano: `Titolo provvisorio (mai stampato)…`
+- **pt** Português: `Título provisório (nunca impresso)…`
+- **nl** Nederlands: `Werktitel (wordt nooit gedrukt)…`
+- **pl** Polski: `Tytuł roboczy (nie jest drukowany)…`
+- **ru** Русский: `Рабочее название (не печатается)…`
+- **tr** Türkçe: `Çalışma başlığı (basılmaz)…`
+- **ar** العربية: `عنوان عمل (لا يُطبع أبداً)…`
+- **hi** हिन्दी: `कामकाजी शीर्षक (कभी छपेगा नहीं)…`
+- **mr** मराठी: `तात्पुरते शीर्षक (कधीही छापले जाणार नाही)…`
+- **ja** 日本語: `仮タイトル（印刷されません）…`
+- **zh-Hans** 简体中文: `工作标题（不会印出）…`
+
+### `sc.titleFor`
+
+- **en** (source, unapproved): Working title for {scene}
+- **es** Español: `Título de trabajo de {scene}`
+- **fr** Français: `Titre de travail pour {scene}`
+- **de** Deutsch: `Arbeitstitel für {scene}`
+- **it** Italiano: `Titolo provvisorio per {scene}`
+- **pt** Português: `Título provisório de {scene}`
+- **nl** Nederlands: `Werktitel voor {scene}`
+- **pl** Polski: `Tytuł roboczy dla: {scene}`
+- **ru** Русский: `Рабочее название для «{scene}»`
+- **tr** Türkçe: `{scene} için çalışma başlığı`
+- **ar** العربية: `عنوان العمل لـ {scene}`
+- **hi** हिन्दी: `{scene} का कामकाजी शीर्षक`
+- **mr** मराठी: `{scene} साठी तात्पुरते शीर्षक`
+- **ja** 日本語: `{scene} の仮タイトル`
+- **zh-Hans** 简体中文: `{scene} 的工作标题`
+
+### `sc.synPh`
+
+- **en** (source, unapproved): What happens in this scene…
+- **es** Español: `Qué ocurre en esta escena…`
+- **fr** Français: `Ce qui se passe dans cette scène…`
+- **de** Deutsch: `Was in dieser Szene geschieht…`
+- **it** Italiano: `Cosa succede in questa scena…`
+- **pt** Português: `O que acontece nesta cena…`
+- **nl** Nederlands: `Wat er in deze scène gebeurt…`
+- **pl** Polski: `Co się dzieje w tej scenie…`
+- **ru** Русский: `Что происходит в этой сцене…`
+- **tr** Türkçe: `Bu sahnede ne oluyor…`
+- **ar** العربية: `ماذا يحدث في هذا المشهد…`
+- **hi** हिन्दी: `इस दृश्य में क्या होता है…`
+- **mr** मराठी: `या प्रसंगात काय घडते…`
+- **ja** 日本語: `このシーンで起きること…`
+- **zh-Hans** 简体中文: `这个场景里发生了什么…`
+
+### `sc.synFor`
+
+- **en** (source, unapproved): Synopsis for {scene}
+- **es** Español: `Sinopsis de {scene}`
+- **fr** Français: `Synopsis pour {scene}`
+- **de** Deutsch: `Zusammenfassung für {scene}`
+- **it** Italiano: `Sinossi per {scene}`
+- **pt** Português: `Sinopse de {scene}`
+- **nl** Nederlands: `Samenvatting voor {scene}`
+- **pl** Polski: `Streszczenie dla: {scene}`
+- **ru** Русский: `Краткое содержание для «{scene}»`
+- **tr** Türkçe: `{scene} için özet`
+- **ar** العربية: `ملخّص لـ {scene}`
+- **hi** हिन्दी: `{scene} का सारांश`
+- **mr** मराठी: `{scene} साठी सारांश`
+- **ja** 日本語: `{scene} のあらすじ`
+- **zh-Hans** 简体中文: `{scene} 的梗概`
+
+### `sc.povPh`
+
+- **en** (source, unapproved): POV (same as chapter)
+- **es** Español: `Punto de vista (igual que el capítulo)`
+- **fr** Français: `Point de vue (identique au chapitre)`
+- **de** Deutsch: `Perspektive (wie im Kapitel)`
+- **it** Italiano: `Punto di vista (come il capitolo)`
+- **pt** Português: `Ponto de vista (igual ao capítulo)`
+- **nl** Nederlands: `Perspectief (zelfde als hoofdstuk)`
+- **pl** Polski: `Punkt widzenia (jak w rozdziale)`
+- **ru** Русский: `Точка зрения (как в главе)`
+- **tr** Türkçe: `Bakış açısı (bölümle aynı)`
+- **ar** العربية: `وجهة النظر (مثل الفصل)`
+- **hi** हिन्दी: `दृष्टिकोण (अध्याय जैसा ही)`
+- **mr** मराठी: `दृष्टिकोन (प्रकरणासारखाच)`
+- **ja** 日本語: `視点（章と同じ）`
+- **zh-Hans** 简体中文: `视角（与章节相同）`
+
+### `sc.povFor`
+
+- **en** (source, unapproved): Point of view for {scene}
+- **es** Español: `Punto de vista de {scene}`
+- **fr** Français: `Point de vue pour {scene}`
+- **de** Deutsch: `Perspektive für {scene}`
+- **it** Italiano: `Punto di vista per {scene}`
+- **pt** Português: `Ponto de vista de {scene}`
+- **nl** Nederlands: `Perspectief voor {scene}`
+- **pl** Polski: `Punkt widzenia dla: {scene}`
+- **ru** Русский: `Точка зрения для «{scene}»`
+- **tr** Türkçe: `{scene} için bakış açısı`
+- **ar** العربية: `وجهة النظر لـ {scene}`
+- **hi** हिन्दी: `{scene} का दृष्टिकोण`
+- **mr** मराठी: `{scene} साठी दृष्टिकोन`
+- **ja** 日本語: `{scene} の視点`
+- **zh-Hans** 简体中文: `{scene} 的视角`
+
+### `sc.statusFor`
+
+- **en** (source, unapproved): Status for {scene}
+- **es** Español: `Estado de {scene}`
+- **fr** Français: `Statut pour {scene}`
+- **de** Deutsch: `Status für {scene}`
+- **it** Italiano: `Stato per {scene}`
+- **pt** Português: `Estado de {scene}`
+- **nl** Nederlands: `Status voor {scene}`
+- **pl** Polski: `Status dla: {scene}`
+- **ru** Русский: `Статус для «{scene}»`
+- **tr** Türkçe: `{scene} için durum`
+- **ar** العربية: `حالة {scene}`
+- **hi** हिन्दी: `{scene} की स्थिति`
+- **mr** मराठी: `{scene} साठी स्थिती`
+- **ja** 日本語: `{scene} の状態`
+- **zh-Hans** 简体中文: `{scene} 的状态`
+
+### `sc.tagAddFor`
+
+- **en** (source, unapproved): Add a tag to {scene}
+- **es** Español: `Añadir etiqueta a {scene}`
+- **fr** Français: `Ajouter un mot-clé à {scene}`
+- **de** Deutsch: `Schlagwort zu {scene} hinzufügen`
+- **it** Italiano: `Aggiungi un’etichetta a {scene}`
+- **pt** Português: `Adicionar etiqueta a {scene}`
+- **nl** Nederlands: `Label toevoegen aan {scene}`
+- **pl** Polski: `Dodaj etykietę do: {scene}`
+- **ru** Русский: `Добавить тег к «{scene}»`
+- **tr** Türkçe: `{scene} içine etiket ekle`
+- **ar** العربية: `إضافة وسم إلى {scene}`
+- **hi** हिन्दी: `{scene} में टैग जोड़ें`
+- **mr** मराठी: `{scene} ला टॅग जोडा`
+- **ja** 日本語: `{scene} にタグを追加`
+- **zh-Hans** 简体中文: `为 {scene} 添加标签`
+
+### `sc.tagRemove`
+
+- **en** (source, unapproved): Remove tag {tag} from {scene}
+- **es** Español: `Quitar etiqueta {tag} de {scene}`
+- **fr** Français: `Retirer le mot-clé {tag} de {scene}`
+- **de** Deutsch: `Schlagwort {tag} von {scene} entfernen`
+- **it** Italiano: `Rimuovi l’etichetta {tag} da {scene}`
+- **pt** Português: `Remover etiqueta {tag} de {scene}`
+- **nl** Nederlands: `Label {tag} verwijderen van {scene}`
+- **pl** Polski: `Usuń etykietę {tag} z: {scene}`
+- **ru** Русский: `Удалить тег «{tag}» из «{scene}»`
+- **tr** Türkçe: `{tag} etiketini {scene} içinden kaldır`
+- **ar** العربية: `إزالة الوسم {tag} من {scene}`
+- **hi** हिन्दी: `{scene} से टैग {tag} हटाएँ`
+- **mr** मराठी: `{scene} मधून {tag} टॅग काढा`
+- **ja** 日本語: `{scene} からタグ「{tag}」を削除`
+- **zh-Hans** 简体中文: `从 {scene} 移除标签“{tag}”`
+
+### `sc.orphanHead`
+
+- **en** (source, unapproved): Cards without a scene
+- **es** Español: `Fichas sin escena`
+- **fr** Français: `Fiches sans scène`
+- **de** Deutsch: `Karten ohne Szene`
+- **it** Italiano: `Schede senza scena`
+- **pt** Português: `Cartões sem cena`
+- **nl** Nederlands: `Kaarten zonder scène`
+- **pl** Polski: `Karty bez sceny`
+- **ru** Русский: `Карточки без сцены`
+- **tr** Türkçe: `Sahnesi olmayan kartlar`
+- **ar** العربية: `بطاقات بلا مشهد`
+- **hi** हिन्दी: `बिना दृश्य वाले कार्ड`
+- **mr** मराठी: `प्रसंगाशिवाय कार्डे`
+- **ja** 日本語: `シーンに紐づかないカード`
+- **zh-Hans** 简体中文: `没有对应场景的卡片`
+
+### `sc.orphanNote`
+
+- **en** (source, unapproved): These cards point past the last scene in this chapter. Move one to a scene or delete it.
+- **es** Español: `Estas fichas apuntan más allá de la última escena de este capítulo. Mueve cada una a una escena o elimínala.`
+- **fr** Français: `Ces fiches renvoient au-delà de la dernière scène de ce chapitre. Déplacez chacune vers une scène ou supprimez-la.`
+- **de** Deutsch: `Diese Karten verweisen hinter die letzte Szene dieses Kapitels. Verschieben Sie eine Karte auf eine Szene oder löschen Sie sie.`
+- **it** Italiano: `Queste schede puntano oltre l’ultima scena di questo capitolo. Sposta una scheda su una scena oppure eliminala.`
+- **pt** Português: `Estes cartões apontam para além da última cena deste capítulo. Mova um cartão para uma cena ou elimine-o.`
+- **nl** Nederlands: `Deze kaarten verwijzen voorbij de laatste scène van dit hoofdstuk. Verplaats een kaart naar een scène of verwijder haar.`
+- **pl** Polski: `Te karty wskazują poza ostatnią scenę w tym rozdziale. Przenieś kartę do sceny albo ją usuń.`
+- **ru** Русский: `Эти карточки указывают дальше последней сцены главы. Перенесите карточку в нужную сцену или удалите её.`
+- **tr** Türkçe: `Bu kartlar bölümdeki son sahnenin ötesini gösteriyor. Bir sahneye taşıyın veya silin.`
+- **ar** العربية: `تشير هذه البطاقات إلى ما بعد آخر مشهد في هذا الفصل. انقل البطاقة إلى مشهد أو احذفها.`
+- **hi** हिन्दी: `ये कार्ड इस अध्याय के आखिरी दृश्य के बाद की ओर इशारा करते हैं। किसी कार्ड को दृश्य में ले जाएँ या हटा दें।`
+- **mr** मराठी: `ही कार्डे या प्रकरणातील शेवटच्या प्रसंगापुढे निर्देश करतात. कार्ड दुसऱ्या प्रसंगात हलवा किंवा हटवा.`
+- **ja** 日本語: `この章の最後のシーンより先を指しているカードです。別のシーンへ移動するか削除してください。`
+- **zh-Hans** 简体中文: `这些卡片指向了本章最后一个场景之后。请将卡片移到某个场景，或直接删除。`
+
+### `sc.orphanCard`
+
+- **en** (source, unapproved): Was scene {n}
+- **es** Español: `Era escena {n}`
+- **fr** Français: `Était scène {n}`
+- **de** Deutsch: `War Szene {n}`
+- **it** Italiano: `Era scena {n}`
+- **pt** Português: `Era cena {n}`
+- **nl** Nederlands: `Was scène {n}`
+- **pl** Polski: `Była scena {n}`
+- **ru** Русский: `Была сцена {n}`
+- **tr** Türkçe: `Eski sahne {n}`
+- **ar** العربية: `كان المشهد {n}`
+- **hi** हिन्दी: `पहले दृश्य {n} था`
+- **mr** मराठी: `पूर्वी प्रसंग {n} होता`
+- **ja** 日本語: `旧シーン {n}`
+- **zh-Hans** 简体中文: `原为场景 {n}`
+
+### `sc.moveTo`
+
+- **en** (source, unapproved): Move to…
+- **es** Español: `Mover a…`
+- **fr** Français: `Déplacer vers…`
+- **de** Deutsch: `Verschieben nach…`
+- **it** Italiano: `Sposta in…`
+- **pt** Português: `Mover para…`
+- **nl** Nederlands: `Verplaatsen naar…`
+- **pl** Polski: `Przenieś do…`
+- **ru** Русский: `Перенести в…`
+- **tr** Türkçe: `Taşı…`
+- **ar** العربية: `نقل إلى…`
+- **hi** हिन्दी: `यहाँ ले जाएँ…`
+- **mr** मराठी: `येथे हलवा…`
+- **ja** 日本語: `移動先…`
+- **zh-Hans** 简体中文: `移至…`
+
+### `sc.moveFor`
+
+- **en** (source, unapproved): Move card from scene {n} to another scene
+- **es** Español: `Mover ficha de la escena {n} a otra escena`
+- **fr** Français: `Déplacer la fiche de la scène {n} vers une autre scène`
+- **de** Deutsch: `Karte aus Szene {n} in eine andere Szene verschieben`
+- **it** Italiano: `Sposta la scheda dalla scena {n} a un’altra scena`
+- **pt** Português: `Mover cartão da cena {n} para outra cena`
+- **nl** Nederlands: `Kaart uit scène {n} verplaatsen naar een andere scène`
+- **pl** Polski: `Przenieś kartę ze sceny {n} do innej sceny`
+- **ru** Русский: `Перенести карточку из сцены {n} в другую сцену`
+- **tr** Türkçe: `Sahne {n} kartını başka bir sahneye taşı`
+- **ar** العربية: `نقل البطاقة من المشهد {n} إلى مشهد آخر`
+- **hi** हिन्दी: `दृश्य {n} का कार्ड दूसरे दृश्य में ले जाएँ`
+- **mr** मराठी: `प्रसंग {n} चे कार्ड दुसऱ्या प्रसंगात हलवा`
+- **ja** 日本語: `シーン {n} のカードを別のシーンへ移動`
+- **zh-Hans** 简体中文: `将场景 {n} 的卡片移到其他场景`
+
+### `sc.deleteCard`
+
+- **en** (source, unapproved): Delete card
+- **es** Español: `Eliminar ficha`
+- **fr** Français: `Supprimer la fiche`
+- **de** Deutsch: `Karte löschen`
+- **it** Italiano: `Elimina scheda`
+- **pt** Português: `Eliminar cartão`
+- **nl** Nederlands: `Kaart verwijderen`
+- **pl** Polski: `Usuń kartę`
+- **ru** Русский: `Удалить карточку`
+- **tr** Türkçe: `Kartı sil`
+- **ar** العربية: `حذف البطاقة`
+- **hi** हिन्दी: `कार्ड हटाएँ`
+- **mr** मराठी: `कार्ड हटवा`
+- **ja** 日本語: `カードを削除`
+- **zh-Hans** 简体中文: `删除卡片`
+
+### `sc.deleteFor`
+
+- **en** (source, unapproved): Delete scene card for {scene}
+- **es** Español: `Eliminar ficha de escena de {scene}`
+- **fr** Français: `Supprimer la fiche de scène pour {scene}`
+- **de** Deutsch: `Szenenkarte für {scene} löschen`
+- **it** Italiano: `Elimina scheda di scena per {scene}`
+- **pt** Português: `Eliminar cartão de cena de {scene}`
+- **nl** Nederlands: `Scènekaart voor {scene} verwijderen`
+- **pl** Polski: `Usuń kartę sceny dla: {scene}`
+- **ru** Русский: `Удалить карточку сцены «{scene}»`
+- **tr** Türkçe: `{scene} sahne kartını sil`
+- **ar** العربية: `حذف بطاقة المشهد لـ {scene}`
+- **hi** हिन्दी: `{scene} का दृश्य कार्ड हटाएँ`
+- **mr** मराठी: `{scene} चे प्रसंग कार्ड हटवा`
+- **ja** 日本語: `{scene} のシーンカードを削除`
+- **zh-Hans** 简体中文: `删除 {scene} 的场景卡片`
+
+### `sc.barBtn`
+
+- **en** (source, unapproved): Scene card
+- **es** Español: `Ficha de escena`
+- **fr** Français: `Fiche de scène`
+- **de** Deutsch: `Szenenkarte`
+- **it** Italiano: `Scheda scena`
+- **pt** Português: `Cartão de cena`
+- **nl** Nederlands: `Scènekaart`
+- **pl** Polski: `Karta sceny`
+- **ru** Русский: `Карточка сцены`
+- **tr** Türkçe: `Sahne kartı`
+- **ar** العربية: `بطاقة المشهد`
+- **hi** हिन्दी: `दृश्य कार्ड`
+- **mr** मराठी: `प्रसंग कार्ड`
+- **ja** 日本語: `シーンカード`
+- **zh-Hans** 简体中文: `场景卡片`
+
+### `sc.dialogTitle`
+
+- **en** (source, unapproved): Scene {n} card
+- **es** Español: `Ficha de la escena {n}`
+- **fr** Français: `Fiche de la scène {n}`
+- **de** Deutsch: `Szenenkarte {n}`
+- **it** Italiano: `Scheda scena {n}`
+- **pt** Português: `Cartão da cena {n}`
+- **nl** Nederlands: `Scènekaart {n}`
+- **pl** Polski: `Karta sceny {n}`
+- **ru** Русский: `Карточка сцены {n}`
+- **tr** Türkçe: `Sahne {n} kartı`
+- **ar** العربية: `بطاقة المشهد {n}`
+- **hi** हिन्दी: `दृश्य {n} कार्ड`
+- **mr** मराठी: `प्रसंग {n} कार्ड`
+- **ja** 日本語: `シーン {n} カード`
+- **zh-Hans** 简体中文: `场景 {n} 卡片`
+
+### `sc.dialogSub`
+
+- **en** (source, unapproved): Planning notes for the scene after this break. Never printed or exported.
+- **es** Español: `Notas de planificación para la escena tras este salto. Nunca se imprimen ni exportan.`
+- **fr** Français: `Notes de préparation pour la scène après cette coupure. Jamais imprimées ni exportées.`
+- **de** Deutsch: `Planungsnotizen für die Szene nach diesem Umbruch. Werden nie gedruckt oder exportiert.`
+- **it** Italiano: `Note di lavorazione per la scena dopo questa interruzione. Mai stampate né esportate.`
+- **pt** Português: `Notas de planeamento para a cena após esta quebra. Nunca são impressas nem exportadas.`
+- **nl** Nederlands: `Planningsnotities voor de scène na deze overgang. Worden nooit gedrukt of geëxporteerd.`
+- **pl** Polski: `Notatki robocze dla sceny po tym podziale. Nigdy nie są drukowane ani eksportowane.`
+- **ru** Русский: `Рабочие заметки для сцены после этого разделителя. Не печатаются и не экспортируются.`
+- **tr** Türkçe: `Bu sahne geçişinden sonraki sahne için planlama notları. Asla basılmaz veya dışa aktarılmaz.`
+- **ar** العربية: `ملاحظات تخطيط للمشهد التالي لهذا الفاصل. لا تُطبع ولا تُصدَّر أبداً.`
+- **hi** हिन्दी: `इस विराम के बाद वाले दृश्य के योजना नोट्स। कभी छपते या एक्सपोर्ट नहीं होते।`
+- **mr** मराठी: `या विरामानंतरच्या प्रसंगासाठी नियोजन नोंदी. कधीही छापल्या किंवा एक्सपोर्ट केल्या जात नाहीत.`
+- **ja** 日本語: `この区切りのあとに始まるシーンの計画メモです。印刷・書き出しには含まれません。`
+- **zh-Hans** 简体中文: `此分隔后新场景的规划笔记，绝不会印出或导出。`
+
+### `sc.titleLabel`
+
+- **en** (source, unapproved): Working title
+- **es** Español: `Título de trabajo`
+- **fr** Français: `Titre de travail`
+- **de** Deutsch: `Arbeitstitel`
+- **it** Italiano: `Titolo provvisorio`
+- **pt** Português: `Título provisório`
+- **nl** Nederlands: `Werktitel`
+- **pl** Polski: `Tytuł roboczy`
+- **ru** Русский: `Рабочее название`
+- **tr** Türkçe: `Çalışma başlığı`
+- **ar** العربية: `عنوان العمل`
+- **hi** हिन्दी: `कामकाजी शीर्षक`
+- **mr** मराठी: `तात्पुरते शीर्षक`
+- **ja** 日本語: `仮タイトル`
+- **zh-Hans** 简体中文: `工作标题`
+
+### `sc.synLabel`
+
+- **en** (source, unapproved): Synopsis
+- **es** Español: `Sinopsis`
+- **fr** Français: `Synopsis`
+- **de** Deutsch: `Zusammenfassung`
+- **it** Italiano: `Sinossi`
+- **pt** Português: `Sinopse`
+- **nl** Nederlands: `Samenvatting`
+- **pl** Polski: `Streszczenie`
+- **ru** Русский: `Краткое содержание`
+- **tr** Türkçe: `Özet`
+- **ar** العربية: `الملخّص`
+- **hi** हिन्दी: `सारांश`
+- **mr** मराठी: `सारांश`
+- **ja** 日本語: `あらすじ`
+- **zh-Hans** 简体中文: `梗概`
+
+### `sc.statusLabel`
+
+- **en** (source, unapproved): Status
+- **es** Español: `Estado`
+- **fr** Français: `Statut`
+- **de** Deutsch: `Status`
+- **it** Italiano: `Stato`
+- **pt** Português: `Estado`
+- **nl** Nederlands: `Status`
+- **pl** Polski: `Status`
+- **ru** Русский: `Статус`
+- **tr** Türkçe: `Durum`
+- **ar** العربية: `الحالة`
+- **hi** हिन्दी: `स्थिति`
+- **mr** मराठी: `स्थिती`
+- **ja** 日本語: `状態`
+- **zh-Hans** 简体中文: `状态`
+
+### `sc.povLabel`
+
+- **en** (source, unapproved): Point of view
+- **es** Español: `Punto de vista`
+- **fr** Français: `Point de vue`
+- **de** Deutsch: `Perspektive`
+- **it** Italiano: `Punto di vista`
+- **pt** Português: `Ponto de vista`
+- **nl** Nederlands: `Perspectief`
+- **pl** Polski: `Punkt widzenia`
+- **ru** Русский: `Точка зрения`
+- **tr** Türkçe: `Bakış açısı`
+- **ar** العربية: `وجهة النظر`
+- **hi** हिन्दी: `दृष्टिकोण`
+- **mr** मराठी: `दृष्टिकोन`
+- **ja** 日本語: `視点`
+- **zh-Hans** 简体中文: `视角`
+
+### `sc.tagsLabel`
+
+- **en** (source, unapproved): Tags
+- **es** Español: `Etiquetas`
+- **fr** Français: `Mots-clés`
+- **de** Deutsch: `Schlagwörter`
+- **it** Italiano: `Etichette`
+- **pt** Português: `Etiquetas`
+- **nl** Nederlands: `Labels`
+- **pl** Polski: `Etykiety`
+- **ru** Русский: `Теги`
+- **tr** Türkçe: `Etiketler`
+- **ar** العربية: `الوسوم`
+- **hi** हिन्दी: `टैग`
+- **mr** मराठी: `टॅग`
+- **ja** 日本語: `タグ`
+- **zh-Hans** 简体中文: `标签`
+
+### `sc.clearCard`
+
+- **en** (source, unapproved): Clear card
+- **es** Español: `Vaciar ficha`
+- **fr** Français: `Effacer la fiche`
+- **de** Deutsch: `Karte leeren`
+- **it** Italiano: `Svuota scheda`
+- **pt** Português: `Limpar cartão`
+- **nl** Nederlands: `Kaart wissen`
+- **pl** Polski: `Wyczyść kartę`
+- **ru** Русский: `Очистить карточку`
+- **tr** Türkçe: `Kartı temizle`
+- **ar** العربية: `مسح البطاقة`
+- **hi** हिन्दी: `कार्ड साफ़ करें`
+- **mr** मराठी: `कार्ड मोकळे करा`
+- **ja** 日本語: `カードを空にする`
+- **zh-Hans** 简体中文: `清空卡片`
+
+### `sc.save`
+
+- **en** (source, unapproved): Save card
+- **es** Español: `Guardar ficha`
+- **fr** Français: `Enregistrer la fiche`
+- **de** Deutsch: `Karte speichern`
+- **it** Italiano: `Salva scheda`
+- **pt** Português: `Guardar cartão`
+- **nl** Nederlands: `Kaart bewaren`
+- **pl** Polski: `Zapisz kartę`
+- **ru** Русский: `Сохранить карточку`
+- **tr** Türkçe: `Kartı kaydet`
+- **ar** العربية: `حفظ البطاقة`
+- **hi** हिन्दी: `कार्ड सहेजें`
+- **mr** मराठी: `कार्ड जतन करा`
+- **ja** 日本語: `カードを保存`
+- **zh-Hans** 简体中文: `保存卡片`
+
+### `sc.saved`
+
+- **en** (source, unapproved): Scene card saved
+- **es** Español: `Ficha de escena guardada`
+- **fr** Français: `Fiche de scène enregistrée`
+- **de** Deutsch: `Szenenkarte gespeichert`
+- **it** Italiano: `Scheda scena salvata`
+- **pt** Português: `Cartão de cena guardado`
+- **nl** Nederlands: `Scènekaart bewaard`
+- **pl** Polski: `Karta sceny zapisana`
+- **ru** Русский: `Карточка сцены сохранена`
+- **tr** Türkçe: `Sahne kartı kaydedildi`
+- **ar** العربية: `تم حفظ بطاقة المشهد`
+- **hi** हिन्दी: `दृश्य कार्ड सहेजा गया`
+- **mr** मराठी: `प्रसंग कार्ड जतन केले`
+- **ja** 日本語: `シーンカードを保存しました`
+- **zh-Hans** 简体中文: `已保存场景卡片`
+
+### `sc.cleared`
+
+- **en** (source, unapproved): Scene card cleared
+- **es** Español: `Ficha de escena vaciada`
+- **fr** Français: `Fiche de scène effacée`
+- **de** Deutsch: `Szenenkarte geleert`
+- **it** Italiano: `Scheda scena svuotata`
+- **pt** Português: `Cartão de cena limpo`
+- **nl** Nederlands: `Scènekaart gewist`
+- **pl** Polski: `Karta sceny wyczyszczona`
+- **ru** Русский: `Карточка сцены очищена`
+- **tr** Türkçe: `Sahne kartı temizlendi`
+- **ar** العربية: `تم مسح بطاقة المشهد`
+- **hi** हिन्दी: `दृश्य कार्ड साफ़ किया गया`
+- **mr** मराठी: `प्रसंग कार्ड मोकळे केले`
+- **ja** 日本語: `シーンカードを空にしました`
+- **zh-Hans** 简体中文: `已清空场景卡片`
+
+## 47. Snippets (15 keys, 2026-12-09) — unapproved
+
+Added for reusable Notebook snippets and the editor toolbar snippet popover (`src/i18n/strings/snippets.json`, `BEUK:snippets`).
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `sn.label`
+
+- **en** (source, unapproved): Snippet
+- **es** Español: `Fragmento`
+- **fr** Français: `Extrait`
+- **de** Deutsch: `Textbaustein`
+- **it** Italiano: `Frammento`
+- **pt** Português: `Excerto`
+- **nl** Nederlands: `Fragment`
+- **pl** Polski: `Wycinek`
+- **ru** Русский: `Фрагмент`
+- **tr** Türkçe: `Parça`
+- **ar** العربية: `مقتطف`
+- **hi** हिन्दी: `स्निपेट`
+- **mr** मराठी: `स्निपेट`
+- **ja** 日本語: `スニペット`
+- **zh-Hans** 简体中文: `片段`
+
+### `sn.switchHelp`
+
+- **en** (source, unapproved): Reuse this note from the editor toolbar
+- **es** Español: `Reutiliza esta nota desde la barra del editor`
+- **fr** Français: `Réutiliser cette note depuis la barre d’outils`
+- **de** Deutsch: `Diese Notiz über die Editor-Symbolleiste wiederverwenden`
+- **it** Italiano: `Riutilizza questa nota dalla barra dell’editor`
+- **pt** Português: `Reutilizar esta nota na barra do editor`
+- **nl** Nederlands: `Gebruik deze notitie opnieuw vanaf de werkbalk`
+- **pl** Polski: `Używaj tej notatki ponownie z paska narzędzi edytora`
+- **ru** Русский: `Повторно вставляйте эту заметку с панели редактора`
+- **tr** Türkçe: `Bu notu düzenleyici araç çubuğundan yeniden kullan`
+- **ar** العربية: `أعد استخدام هذه الملاحظة من شريط أدوات المحرر`
+- **hi** हिन्दी: `एडिटर टूलबार से इस नोट को फिर से उपयोग करें`
+- **mr** मराठी: `संपादक टूलबारवरून ही नोंद पुन्हा वापरा`
+- **ja** 日本語: `エディターのツールバーからこのメモを再利用できます`
+- **zh-Hans** 简体中文: `可从编辑器工具栏重复插入这条笔记`
+
+### `sn.filterAll`
+
+- **en** (source, unapproved): All notes
+- **es** Español: `Todas las notas`
+- **fr** Français: `Toutes les notes`
+- **de** Deutsch: `Alle Notizen`
+- **it** Italiano: `Tutte le note`
+- **pt** Português: `Todas as notas`
+- **nl** Nederlands: `Alle notities`
+- **pl** Polski: `Wszystkie notatki`
+- **ru** Русский: `Все заметки`
+- **tr** Türkçe: `Tüm notlar`
+- **ar** العربية: `كل الملاحظات`
+- **hi** हिन्दी: `सभी नोट्स`
+- **mr** मराठी: `सर्व नोंदी`
+- **ja** 日本語: `すべてのメモ`
+- **zh-Hans** 简体中文: `全部笔记`
+
+### `sn.filterOnly`
+
+- **en** (source, unapproved): Snippets
+- **es** Español: `Fragmentos`
+- **fr** Français: `Extraits`
+- **de** Deutsch: `Textbausteine`
+- **it** Italiano: `Frammenti`
+- **pt** Português: `Excertos`
+- **nl** Nederlands: `Fragmenten`
+- **pl** Polski: `Wycinki`
+- **ru** Русский: `Фрагменты`
+- **tr** Türkçe: `Parçalar`
+- **ar** العربية: `المقتطفات`
+- **hi** हिन्दी: `स्निपेट`
+- **mr** मराठी: `स्निपेट्स`
+- **ja** 日本語: `スニペット`
+- **zh-Hans** 简体中文: `片段`
+
+### `sn.insert`
+
+- **en** (source, unapproved): Insert at cursor
+- **es** Español: `Insertar en el cursor`
+- **fr** Français: `Insérer au curseur`
+- **de** Deutsch: `An Cursor einfügen`
+- **it** Italiano: `Inserisci al cursore`
+- **pt** Português: `Inserir no cursor`
+- **nl** Nederlands: `Invoegen bij cursor`
+- **pl** Polski: `Wstaw w miejscu kursora`
+- **ru** Русский: `Вставить в позицию курсора`
+- **tr** Türkçe: `İmlece ekle`
+- **ar** العربية: `إدراج عند المؤشر`
+- **hi** हिन्दी: `कर्सर पर जोड़ें`
+- **mr** मराठी: `कर्सरवर घाला`
+- **ja** 日本語: `カーソル位置に挿入`
+- **zh-Hans** 简体中文: `在光标处插入`
+
+### `sn.inserted`
+
+- **en** (source, unapproved): Snippet inserted
+- **es** Español: `Fragmento insertado`
+- **fr** Français: `Extrait inséré`
+- **de** Deutsch: `Textbaustein eingefügt`
+- **it** Italiano: `Frammento inserito`
+- **pt** Português: `Excerto inserido`
+- **nl** Nederlands: `Fragment ingevoegd`
+- **pl** Polski: `Wstawiono wycinek`
+- **ru** Русский: `Фрагмент вставлен`
+- **tr** Türkçe: `Parça eklendi`
+- **ar** العربية: `تم إدراج المقتطف`
+- **hi** हिन्दी: `स्निपेट जोड़ा गया`
+- **mr** मराठी: `स्निपेट घातला`
+- **ja** 日本語: `スニペットを挿入しました`
+- **zh-Hans** 简体中文: `已插入片段`
+
+### `sn.toolbarLabel`
+
+- **en** (source, unapproved): Snippets
+- **es** Español: `Fragmentos`
+- **fr** Français: `Extraits`
+- **de** Deutsch: `Bausteine`
+- **it** Italiano: `Frammenti`
+- **pt** Português: `Excertos`
+- **nl** Nederlands: `Fragmenten`
+- **pl** Polski: `Wycinki`
+- **ru** Русский: `Фрагменты`
+- **tr** Türkçe: `Parçalar`
+- **ar** العربية: `المقتطفات`
+- **hi** हिन्दी: `स्निपेट`
+- **mr** मराठी: `स्निपेट्स`
+- **ja** 日本語: `スニペット`
+- **zh-Hans** 简体中文: `片段`
+
+### `sn.toolbarTitle`
+
+- **en** (source, unapproved): Insert a saved snippet at the cursor
+- **es** Español: `Insertar un fragmento guardado en el cursor`
+- **fr** Français: `Insérer un extrait enregistré au curseur`
+- **de** Deutsch: `Gespeicherten Textbaustein am Cursor einfügen`
+- **it** Italiano: `Inserisci un frammento salvato al cursore`
+- **pt** Português: `Inserir um excerto guardado no cursor`
+- **nl** Nederlands: `Een bewaard fragment invoegen bij de cursor`
+- **pl** Polski: `Wstaw zapisany wycinek w miejscu kursora`
+- **ru** Русский: `Вставить сохранённый фрагмент в позицию курсора`
+- **tr** Türkçe: `Kayıtlı bir parçayı imlece ekle`
+- **ar** العربية: `إدراج مقتطف محفوظ عند موضع المؤشر`
+- **hi** हिन्दी: `सहेजा गया स्निपेट कर्सर पर जोड़ें`
+- **mr** मराठी: `जतन केलेला स्निपेट कर्सरवर घाला`
+- **ja** 日本語: `保存したスニペットをカーソル位置に挿入`
+- **zh-Hans** 简体中文: `在光标处插入已保存的片段`
+
+### `sn.searchPh`
+
+- **en** (source, unapproved): Filter snippets…
+- **es** Español: `Filtrar fragmentos…`
+- **fr** Français: `Filtrer les extraits…`
+- **de** Deutsch: `Textbausteine filtern…`
+- **it** Italiano: `Filtra frammenti…`
+- **pt** Português: `Filtrar excertos…`
+- **nl** Nederlands: `Fragmenten filteren…`
+- **pl** Polski: `Filtruj wycinki…`
+- **ru** Русский: `Фильтр фрагментов…`
+- **tr** Türkçe: `Parçaları filtrele…`
+- **ar** العربية: `تصفية المقتطفات…`
+- **hi** हिन्दी: `स्निपेट फ़िल्टर करें…`
+- **mr** मराठी: `स्निपेट्स फिल्टर करा…`
+- **ja** 日本語: `スニペットを絞り込み…`
+- **zh-Hans** 简体中文: `筛选片段…`
+
+### `sn.none`
+
+- **en** (source, unapproved): No snippets yet. Mark any note in the Notebook as a snippet to reuse it here.
+- **es** Español: `Aún no hay fragmentos. Marca cualquier nota del Cuaderno como fragmento para reutilizarla aquí.`
+- **fr** Français: `Aucun extrait pour le moment. Marquez une note du Carnet comme extrait pour la réutiliser ici.`
+- **de** Deutsch: `Noch keine Textbausteine. Markieren Sie eine Notiz im Notizbuch als Textbaustein, um sie hier wiederzuverwenden.`
+- **it** Italiano: `Nessun frammento ancora. Segna una nota nel Taccuino come frammento per riutilizzarla qui.`
+- **pt** Português: `Ainda não há excertos. Marque uma nota no Caderno como excerto para a reutilizar aqui.`
+- **nl** Nederlands: `Nog geen fragmenten. Markeer een notitie in het Notitieboek als fragment om het hier te gebruiken.`
+- **pl** Polski: `Nie ma jeszcze wycinków. Oznacz dowolną notatkę w Notatniku jako wycinek, aby używać jej tutaj.`
+- **ru** Русский: `Фрагментов пока нет. Отметьте любую заметку в Блокноте как фрагмент, чтобы вставлять её отсюда.`
+- **tr** Türkçe: `Henüz parça yok. Burada yeniden kullanmak için Defter’deki herhangi bir notu parça olarak işaretleyin.`
+- **ar** العربية: `لا توجد مقتطفات بعد. عيّن أي ملاحظة في الدفتر كمقتطف لإعادة استخدامها هنا.`
+- **hi** हिन्दी: `अभी कोई स्निपेट नहीं है। यहाँ उपयोग करने के लिए नोटबुक में किसी भी नोट को स्निपेट के रूप में चिह्नित करें।`
+- **mr** मराठी: `अजून स्निपेट्स नाहीत. येथे वापरण्यासाठी नोटबुकमधील कोणतीही नोंद स्निपेट म्हणून चिन्हांकित करा.`
+- **ja** 日本語: `スニペットはまだありません。ノートブックのメモをスニペットにすると、ここから再利用できます。`
+- **zh-Hans** 简体中文: `还没有片段。在笔记本中将任意笔记标记为片段，即可在此快速插入。`
+
+### `sn.noMatch`
+
+- **en** (source, unapproved): No snippets match “{q}”.
+- **es** Español: `Ningún fragmento coincide con «{q}».`
+- **fr** Français: `Aucun extrait ne correspond à « {q} ».`
+- **de** Deutsch: `Keine Textbausteine passen zu „{q}“.`
+- **it** Italiano: `Nessun frammento corrisponde a «{q}».`
+- **pt** Português: `Nenhum excerto corresponde a «{q}».`
+- **nl** Nederlands: `Geen fragmenten komen overeen met „{q}”.`
+- **pl** Polski: `Żaden wycinek nie pasuje do „{q}”.`
+- **ru** Русский: `Нет фрагментов по запросу «{q}».`
+- **tr** Türkçe: `“{q}” ile eşleşen parça yok.`
+- **ar** العربية: `لا توجد مقتطفات تطابق «{q}».`
+- **hi** हिन्दी: `“{q}” से कोई स्निपेट मेल नहीं खाता।`
+- **mr** मराठी: `“{q}” शी जुळणारा कोणताही स्निपेट नाही.`
+- **ja** 日本語: `「{q}」に一致するスニペットはありません。`
+- **zh-Hans** 简体中文: `没有与“{q}”匹配的片段。`
+
+### `sn.emptyBody`
+
+- **en** (source, unapproved): This note has no text to insert.
+- **es** Español: `Esta nota no tiene texto para insertar.`
+- **fr** Français: `Cette note n’a aucun texte à insérer.`
+- **de** Deutsch: `Diese Notiz enthält keinen Text zum Einfügen.`
+- **it** Italiano: `Questa nota non contiene testo da inserire.`
+- **pt** Português: `Esta nota não tem texto para inserir.`
+- **nl** Nederlands: `Deze notitie bevat geen tekst om in te voegen.`
+- **pl** Polski: `Ta notatka nie zawiera tekstu do wstawienia.`
+- **ru** Русский: `В этой заметке нет текста для вставки.`
+- **tr** Türkçe: `Bu notta eklenecek metin yok.`
+- **ar** العربية: `لا تحتوي هذه الملاحظة على نص لإدراجه.`
+- **hi** हिन्दी: `इस नोट में जोड़ने के लिए कोई पाठ नहीं है।`
+- **mr** मराठी: `या नोंदीत घालण्यासाठी कोणताही मजकूर नाही.`
+- **ja** 日本語: `このメモには挿入する本文がありません。`
+- **zh-Hans** 简体中文: `这条笔记没有可插入的文本。`
+
+### `sn.refusedNoChapter`
+
+- **en** (source, unapproved): Open a chapter first to insert a snippet.
+- **es** Español: `Abre primero un capítulo para insertar un fragmento.`
+- **fr** Français: `Ouvrez d’abord un chapitre pour insérer un extrait.`
+- **de** Deutsch: `Öffnen Sie zuerst ein Kapitel, um einen Textbaustein einzufügen.`
+- **it** Italiano: `Apri prima un capitolo per inserire un frammento.`
+- **pt** Português: `Abra primeiro um capítulo para inserir um excerto.`
+- **nl** Nederlands: `Open eerst een hoofdstuk om een fragment in te voegen.`
+- **pl** Polski: `Najpierw otwórz rozdział, aby wstawić wycinek.`
+- **ru** Русский: `Сначала откройте главу, чтобы вставить фрагмент.`
+- **tr** Türkçe: `Parça eklemek için önce bir bölüm açın.`
+- **ar** العربية: `افتح فصلاً أولاً لإدراج مقتطف.`
+- **hi** हिन्दी: `स्निपेट जोड़ने के लिए पहले कोई अध्याय खोलें।`
+- **mr** मराठी: `स्निपेट घालण्यासाठी आधी एक प्रकरण उघडा.`
+- **ja** 日本語: `スニペットを挿入するには、先に章を開いてください。`
+- **zh-Hans** 简体中文: `请先打开一个章节，再插入片段。`
+
+### `sn.refusedAuto`
+
+- **en** (source, unapproved): This section is generated by Beuk, so snippets can’t be inserted here.
+- **es** Español: `Esta sección la genera Beuk, así que aquí no se pueden insertar fragmentos.`
+- **fr** Français: `Cette section est générée par Beuk : impossible d’y insérer un extrait.`
+- **de** Deutsch: `Dieser Abschnitt wird von Beuk erzeugt; hier können keine Textbausteine eingefügt werden.`
+- **it** Italiano: `Questa sezione è generata da Beuk, quindi non è possibile inserire frammenti qui.`
+- **pt** Português: `Esta secção é gerada pelo Beuk, pelo que não é possível inserir excertos aqui.`
+- **nl** Nederlands: `Deze sectie wordt door Beuk aangemaakt; hier kunnen geen fragmenten worden ingevoegd.`
+- **pl** Polski: `Ta sekcja jest generowana przez Beuk — nie można tu wstawiać wycinków.`
+- **ru** Русский: `Этот раздел формируется Beuk автоматически, сюда нельзя вставлять фрагменты.`
+- **tr** Türkçe: `Bu bölüm Beuk tarafından oluşturulur, buraya parça eklenemez.`
+- **ar** العربية: `هذا القسم ينشئه Beuk تلقائياً، لذا لا يمكن إدراج المقتطفات هنا.`
+- **hi** हिन्दी: `यह अनुभाग Beuk द्वारा स्वतः बनाया गया है, यहाँ स्निपेट नहीं जोड़ा जा सकता।`
+- **mr** मराठी: `हा विभाग Beuk ने स्वतः तयार केला आहे, येथे स्निपेट घालता येत नाही.`
+- **ja** 日本語: `このセクションは Beuk が自動生成するため、スニペットは挿入できません。`
+- **zh-Hans** 简体中文: `此部分由 Beuk 自动生成，无法在此插入片段。`
+
+### `sn.untitled`
+
+- **en** (source, unapproved): Untitled snippet
+- **es** Español: `Fragmento sin título`
+- **fr** Français: `Extrait sans titre`
+- **de** Deutsch: `Unbenannter Textbaustein`
+- **it** Italiano: `Frammento senza titolo`
+- **pt** Português: `Excerto sem título`
+- **nl** Nederlands: `Naamloos fragment`
+- **pl** Polski: `Wycinek bez tytułu`
+- **ru** Русский: `Фрагмент без названия`
+- **tr** Türkçe: `Başlıksız parça`
+- **ar** العربية: `مقتطف بلا عنوان`
+- **hi** हिन्दी: `बिना शीर्षक का स्निपेट`
+- **mr** मराठी: `शीर्षक नसलेला स्निपेट`
+- **ja** 日本語: `無題のスニペット`
+- **zh-Hans** 简体中文: `未命名片段`
+
+## 48. Plot thread detail (16 keys, 2026-12-09) — unapproved
+
+Added for plot thread detail panels in the Outline Grid and linked plot threads in Covenant (`src/i18n/strings/threaddetail.json`, `BEUK:threaddetail`).
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `td.openPanel`
+
+- **en** (source, unapproved): Edit plot thread details
+- **es** Español: `Editar detalles del hilo narrativo`
+- **fr** Français: `Modifier les détails de la ligne narrative`
+- **de** Deutsch: `Handlungsstrang-Details bearbeiten`
+- **it** Italiano: `Modifica dettagli del filo narrativo`
+- **pt** Português: `Editar detalhes do fio narrativo`
+- **nl** Nederlands: `Verhaallijn-details bewerken`
+- **pl** Polski: `Edytuj szczegóły wątku`
+- **ru** Русский: `Изменить детали сюжетной линии`
+- **tr** Türkçe: `Olay örgüsü ayrıntılarını düzenle`
+- **ar** العربية: `تعديل تفاصيل خط الحبكة`
+- **hi** हिन्दी: `कथानक सूत्र विवरण संपादित करें`
+- **mr** मराठी: `कथासूत्र तपशील संपादित करा`
+- **ja** 日本語: `プロット線の詳細を編集`
+- **zh-Hans** 简体中文: `编辑情节线详情`
+
+### `td.openPanelFor`
+
+- **en** (source, unapproved): Edit details for {name}
+- **es** Español: `Editar detalles de {name}`
+- **fr** Français: `Modifier les détails de {name}`
+- **de** Deutsch: `Details für {name} bearbeiten`
+- **it** Italiano: `Modifica dettagli di {name}`
+- **pt** Português: `Editar detalhes de {name}`
+- **nl** Nederlands: `Details voor {name} bewerken`
+- **pl** Polski: `Edytuj szczegóły wątku {name}`
+- **ru** Русский: `Изменить детали линии «{name}»`
+- **tr** Türkçe: `{name} ayrıntılarını düzenle`
+- **ar** العربية: `تعديل تفاصيل {name}`
+- **hi** हिन्दी: `{name} का विवरण संपादित करें`
+- **mr** मराठी: `{name} चे तपशील संपादित करा`
+- **ja** 日本語: `{name} の詳細を編集`
+- **zh-Hans** 简体中文: `编辑 {name} 的详情`
+
+### `td.panelTitle`
+
+- **en** (source, unapproved): Plot thread details
+- **es** Español: `Detalles del hilo narrativo`
+- **fr** Français: `Détails de la ligne narrative`
+- **de** Deutsch: `Handlungsstrang-Details`
+- **it** Italiano: `Dettagli del filo narrativo`
+- **pt** Português: `Detalhes do fio narrativo`
+- **nl** Nederlands: `Verhaallijn-details`
+- **pl** Polski: `Szczegóły wątku`
+- **ru** Русский: `Детали сюжетной линии`
+- **tr** Türkçe: `Olay örgüsü ayrıntıları`
+- **ar** العربية: `تفاصيل خط الحبكة`
+- **hi** हिन्दी: `कथानक सूत्र विवरण`
+- **mr** मराठी: `कथासूत्र तपशील`
+- **ja** 日本語: `プロット線の詳細`
+- **zh-Hans** 简体中文: `情节线详情`
+
+### `td.panelAria`
+
+- **en** (source, unapproved): Details for plot thread {name}
+- **es** Español: `Detalles del hilo narrativo {name}`
+- **fr** Français: `Détails de la ligne narrative {name}`
+- **de** Deutsch: `Details für Handlungsstrang {name}`
+- **it** Italiano: `Dettagli del filo narrativo {name}`
+- **pt** Português: `Detalhes do fio narrativo {name}`
+- **nl** Nederlands: `Details voor verhaallijn {name}`
+- **pl** Polski: `Szczegóły wątku {name}`
+- **ru** Русский: `Детали сюжетной линии «{name}»`
+- **tr** Türkçe: `{name} olay örgüsü ayrıntıları`
+- **ar** العربية: `تفاصيل خط الحبكة {name}`
+- **hi** हिन्दी: `कथानक सूत्र {name} का विवरण`
+- **mr** मराठी: `कथासूत्र {name} चे तपशील`
+- **ja** 日本語: `プロット線 {name} の詳細`
+- **zh-Hans** 简体中文: `情节线 {name} 的详情`
+
+### `td.name`
+
+- **en** (source, unapproved): Thread name
+- **es** Español: `Nombre del hilo`
+- **fr** Français: `Nom de la ligne`
+- **de** Deutsch: `Strangname`
+- **it** Italiano: `Nome del filo`
+- **pt** Português: `Nome do fio`
+- **nl** Nederlands: `Naam van verhaallijn`
+- **pl** Polski: `Nazwa wątku`
+- **ru** Русский: `Название линии`
+- **tr** Türkçe: `Örgü adı`
+- **ar** العربية: `اسم الخط`
+- **hi** हिन्दी: `सूत्र का नाम`
+- **mr** मराठी: `सूत्राचे नाव`
+- **ja** 日本語: `プロット線名`
+- **zh-Hans** 简体中文: `情节线名称`
+
+### `td.colour`
+
+- **en** (source, unapproved): Colour
+- **es** Español: `Color`
+- **fr** Français: `Couleur`
+- **de** Deutsch: `Farbe`
+- **it** Italiano: `Colore`
+- **pt** Português: `Cor`
+- **nl** Nederlands: `Kleur`
+- **pl** Polski: `Kolor`
+- **ru** Русский: `Цвет`
+- **tr** Türkçe: `Renk`
+- **ar** العربية: `اللون`
+- **hi** हिन्दी: `रंग`
+- **mr** मराठी: `रंग`
+- **ja** 日本語: `色`
+- **zh-Hans** 简体中文: `颜色`
+
+### `td.summary`
+
+- **en** (source, unapproved): Summary
+- **es** Español: `Resumen`
+- **fr** Français: `Résumé`
+- **de** Deutsch: `Zusammenfassung`
+- **it** Italiano: `Riepilogo`
+- **pt** Português: `Resumo`
+- **nl** Nederlands: `Samenvatting`
+- **pl** Polski: `Streszczenie`
+- **ru** Русский: `Краткое описание`
+- **tr** Türkçe: `Özet`
+- **ar** العربية: `الملخص`
+- **hi** हिन्दी: `सारांश`
+- **mr** मराठी: `सारांश`
+- **ja** 日本語: `概要`
+- **zh-Hans** 简体中文: `简介`
+
+### `td.summaryPh`
+
+- **en** (source, unapproved): What is this thread about, what turns it, and how does it resolve?
+- **es** Español: `¿De qué trata este hilo, qué lo hace girar y cómo se resuelve?`
+- **fr** Français: `De quoi traite cette ligne, qu’est-ce qui la fait basculer et comment se résout-elle ?`
+- **de** Deutsch: `Worum geht es in diesem Strang, was wendet ihn und wie löst er sich auf?`
+- **it** Italiano: `Di cosa tratta questo filo, cosa lo fa svoltare e come si risolve?`
+- **pt** Português: `Do que trata este fio, o que o transforma e como se resolve?`
+- **nl** Nederlands: `Waar gaat deze lijn over, wat keert haar en hoe loopt ze af?`
+- **pl** Polski: `O czym jest ten wątek, co go odmienia i jak się kończy?`
+- **ru** Русский: `О чём эта линия, что её поворачивает и чем она завершается?`
+- **tr** Türkçe: `Bu örgü ne anlatıyor, nerede dönüyor ve nasıl çözülüyor?`
+- **ar** العربية: `عمَّ يدور هذا الخط، وما الذي يقلبه، وكيف ينتهي؟`
+- **hi** हिन्दी: `यह सूत्र किस बारे में है, इसे क्या मोड़ देता है और यह कैसे सुलझता है?`
+- **mr** मराठी: `हे सूत्र कशाबद्दल आहे, त्याला वळण कसे मिळते आणि ते कसे सुटते?`
+- **ja** 日本語: `このプロット線の内容、転換点、結末を記します`
+- **zh-Hans** 简体中文: `这条情节线讲什么、如何转折、怎样收束？`
+
+### `td.summaryCount`
+
+- **en** (source, unapproved): {n} / {max}
+- **es** Español: `{n} / {max}`
+- **fr** Français: `{n} / {max}`
+- **de** Deutsch: `{n} / {max}`
+- **it** Italiano: `{n} / {max}`
+- **pt** Português: `{n} / {max}`
+- **nl** Nederlands: `{n} / {max}`
+- **pl** Polski: `{n} / {max}`
+- **ru** Русский: `{n} / {max}`
+- **tr** Türkçe: `{n} / {max}`
+- **ar** العربية: `{n} / {max}`
+- **hi** हिन्दी: `{n} / {max}`
+- **mr** मराठी: `{n} / {max}`
+- **ja** 日本語: `{n} / {max}`
+- **zh-Hans** 简体中文: `{n} / {max}`
+
+### `td.entries`
+
+- **en** (source, unapproved): Covenant entries involved
+- **es** Español: `Entradas del Convenio implicadas`
+- **fr** Français: `Entrées du Pacte impliquées`
+- **de** Deutsch: `Beteiligte Bibel-Einträge`
+- **it** Italiano: `Voci del Patto coinvolte`
+- **pt** Português: `Entradas da Bíblia envolvidas`
+- **nl** Nederlands: `Betrokken verhaalbijbel-items`
+- **pl** Polski: `Powiązane wpisy Biblii historii`
+- **ru** Русский: `Связанные записи Кодекса`
+- **tr** Türkçe: `İlgili Hikâye İncili kayıtları`
+- **ar** العربية: `عناصر ميثاق القصة المشاركة`
+- **hi** हिन्दी: `संबंधित कथा-कोश प्रविष्टियाँ`
+- **mr** मराठी: `संबंधित कथा-कोश नोंदी`
+- **ja** 日本語: `関係する設定集の項目`
+- **zh-Hans** 简体中文: `相关的设定集条目`
+
+### `td.entriesEmpty`
+
+- **en** (source, unapproved): No Covenant entries yet.
+- **es** Español: `Aún no hay entradas del Convenio.`
+- **fr** Français: `Aucune entrée du Pacte pour le moment.`
+- **de** Deutsch: `Noch keine Bibel-Einträge.`
+- **it** Italiano: `Nessuna voce del Patto ancora.`
+- **pt** Português: `Ainda não há entradas na Bíblia.`
+- **nl** Nederlands: `Nog geen verhaalbijbel-items.`
+- **pl** Polski: `Brak jeszcze wpisów Biblii historii.`
+- **ru** Русский: `Записей Кодекса пока нет.`
+- **tr** Türkçe: `Henüz Hikâye İncili kaydı yok.`
+- **ar** العربية: `لا توجد عناصر في ميثاق القصة بعد.`
+- **hi** हिन्दी: `अभी कोई कथा-कोश प्रविष्टि नहीं है।`
+- **mr** मराठी: `अद्याप कोणत्याही कथा-कोश नोंदी नाहीत.`
+- **ja** 日本語: `設定集の項目がまだありません。`
+- **zh-Hans** 简体中文: `还没有设定集条目。`
+
+### `td.openCovenant`
+
+- **en** (source, unapproved): Open Covenant
+- **es** Español: `Abrir el Convenio`
+- **fr** Français: `Ouvrir le Pacte`
+- **de** Deutsch: `Bibel öffnen`
+- **it** Italiano: `Apri il Patto`
+- **pt** Português: `Abrir a Bíblia`
+- **nl** Nederlands: `Verhaalbijbel openen`
+- **pl** Polski: `Otwórz Biblię historii`
+- **ru** Русский: `Открыть Кодекс`
+- **tr** Türkçe: `Hikâye İncilini aç`
+- **ar** العربية: `فتح ميثاق القصة`
+- **hi** हिन्दी: `कथा-कोश खोलें`
+- **mr** मराठी: `कथा-कोश उघडा`
+- **ja** 日本語: `設定集を開く`
+- **zh-Hans** 简体中文: `打开设定集`
+
+### `td.undo`
+
+- **en** (source, unapproved): Undo
+- **es** Español: `Deshacer`
+- **fr** Français: `Annuler`
+- **de** Deutsch: `Rückgängig`
+- **it** Italiano: `Annulla`
+- **pt** Português: `Desfazer`
+- **nl** Nederlands: `Ongedaan maken`
+- **pl** Polski: `Cofnij`
+- **ru** Русский: `Отменить`
+- **tr** Türkçe: `Geri al`
+- **ar** العربية: `تراجع`
+- **hi** हिन्दी: `पूर्ववत करें`
+- **mr** मराठी: `पूर्ववत करा`
+- **ja** 日本語: `元に戻す`
+- **zh-Hans** 简体中文: `撤销`
+
+### `td.close`
+
+- **en** (source, unapproved): Close
+- **es** Español: `Cerrar`
+- **fr** Français: `Fermer`
+- **de** Deutsch: `Schließen`
+- **it** Italiano: `Chiudi`
+- **pt** Português: `Fechar`
+- **nl** Nederlands: `Sluiten`
+- **pl** Polski: `Zamknij`
+- **ru** Русский: `Закрыть`
+- **tr** Türkçe: `Kapat`
+- **ar** العربية: `إغلاق`
+- **hi** हिन्दी: `बंद करें`
+- **mr** मराठी: `बंद करा`
+- **ja** 日本語: `閉じる`
+- **zh-Hans** 简体中文: `关闭`
+
+### `td.covenantHeading`
+
+- **en** (source, unapproved): Plot threads
+- **es** Español: `Hilos narrativos`
+- **fr** Français: `Lignes narratives`
+- **de** Deutsch: `Handlungsstränge`
+- **it** Italiano: `Fili narrativi`
+- **pt** Português: `Fios narrativos`
+- **nl** Nederlands: `Verhaallijnen`
+- **pl** Polski: `Wątki fabularne`
+- **ru** Русский: `Сюжетные линии`
+- **tr** Türkçe: `Olay örgüleri`
+- **ar** العربية: `خطوط الحبكة`
+- **hi** हिन्दी: `कथानक सूत्र`
+- **mr** मराठी: `कथासूत्रे`
+- **ja** 日本語: `プロット線`
+- **zh-Hans** 简体中文: `情节线`
+
+### `td.updated`
+
+- **en** (source, unapproved): Plot thread updated
+- **es** Español: `Hilo narrativo actualizado`
+- **fr** Français: `Ligne narrative mise à jour`
+- **de** Deutsch: `Handlungsstrang aktualisiert`
+- **it** Italiano: `Filo narrativo aggiornato`
+- **pt** Português: `Fio narrativo atualizado`
+- **nl** Nederlands: `Verhaallijn bijgewerkt`
+- **pl** Polski: `Zaktualizowano wątek`
+- **ru** Русский: `Сюжетная линия обновлена`
+- **tr** Türkçe: `Olay örgüsü güncellendi`
+- **ar** العربية: `تم تحديث خط الحبكة`
+- **hi** हिन्दी: `कथानक सूत्र सहेजा गया`
+- **mr** मराठी: `कथासूत्र अद्यतनित केले`
+- **ja** 日本語: `プロット線を更新しました`
+- **zh-Hans** 简体中文: `已更新情节线`
+
+## 49. Desk comfort (4 keys, 2026-12-09) — unapproved
+
+Added for device-only Typewriter scrolling and Pick up where I left off toggles in Project Settings (`src/i18n/strings/deskcomfort.json`).
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `dc.typewriterLabel`
+
+- **en** (source, unapproved): Typewriter scrolling
+- **es** Español: `Desplazamiento de máquina de escribir`
+- **fr** Français: `Défilement machine à écrire`
+- **de** Deutsch: `Schreibmaschinen-Bildlauf`
+- **it** Italiano: `Scorrimento macchina da scrivere`
+- **pt** Português: `Rolagem máquina de escrever`
+- **nl** Nederlands: `Typemachine-scrollen`
+- **pl** Polski: `Przewijanie maszynowe`
+- **ru** Русский: `Прокрутка пишущей машинки`
+- **tr** Türkçe: `Daktilo kaydırma`
+- **ar** العربية: `تمرير الآلة الكاتبة`
+- **hi** हिन्दी: `टाइपराइटर स्क्रॉलिंग`
+- **mr** मराठी: `टाइपरायटर स्क्रोलिंग`
+- **ja** 日本語: `タイプライタースクロール`
+- **zh-Hans** 简体中文: `打字机滚动`
+
+### `dc.typewriterDesc`
+
+- **en** (source, unapproved): Keep the line you are typing comfortably near the middle of the page in normal view and Zen. Pauses if you scroll by hand until your next keystroke.
+- **es** Español: `Mantiene la línea que estás escribiendo cerca del centro de la página en la vista normal y en Zen. Se pausa si desplazas a mano hasta la siguiente pulsación.`
+- **fr** Français: `Maintient la ligne que vous tapez près du milieu de la page en vue normale et en Zen. Se met en pause si vous faites défiler à la main jusqu’à la touche suivante.`
+- **de** Deutsch: `Hält die Zeile, in der du tippst, in der Normalansicht und im Zen-Modus nahe der Seitenmitte. Pausiert beim manuellen Scrollen bis zum nächsten Tastendruck.`
+- **it** Italiano: `Mantiene la riga che stai scrivendo vicino al centro della pagina nella vista normale e in Zen. Si sospende se scorri a mano fino al tasto successivo.`
+- **pt** Português: `Mantém a linha em que você está digitando perto do meio da página no modo normal e no Zen. Pausa ao rolar manualmente até a próxima tecla.`
+- **nl** Nederlands: `Houdt de regel waarop je typt rond het midden van de pagina in de normale weergave en in Zen. Pauzeert bij handmatig scrollen tot de volgende toetsaanslag.`
+- **pl** Polski: `Utrzymuje pisany wiersz w pobliżu środka strony w widoku zwykłym i Zen. Wstrzymuje się przy ręcznym przewijaniu aż do kolejnego naciśnięcia klawisza.`
+- **ru** Русский: `Держит набираемую строку ближе к середине страницы в обычном режиме и в Дзене. Ставится на паузу при ручной прокрутке до следующего нажатия клавиши.`
+- **tr** Türkçe: `Yazdığınız satırı normal görünümde ve Zen modunda sayfanın ortasına yakın tutar. Elle kaydırdığınızda bir sonraki tuş vuruşuna kadar duraklar.`
+- **ar** العربية: `يبقي السطر الذي تكتبه بالقرب من منتصف الصفحة في العرض العادي ووضع الصفاء، ويتوقف مؤقتاً عند التمرير اليدوي حتى الضغطة التالية.`
+- **hi** हिन्दी: `सामान्य और ज़ेन दृश्य में टाइप की जा रही पंक्ति को पृष्ठ के मध्य के पास रखता है। हाथ से स्क्रॉल करने पर अगली कुंजी दबाने तक रुक जाता है।`
+- **mr** मराठी: `सामान्य आणि झेन दृश्यात तुम्ही टाइप करत असलेली ओळ पानाच्या मध्याजवळ ठेवते. हाताने स्क्रोल केल्यास पुढच्या कळीपर्यंत थांबते.`
+- **ja** 日本語: `通常表示と集中モードで、入力中の行をページ中央付近に保ちます。手動でスクロールすると次のキー入力まで一時停止します。`
+- **zh-Hans** 简体中文: `在常规视图和专注模式下将正在输入的行保持在页面中上部。手动滚动时会暂停，直到下一次按键恢复。`
+
+### `dc.resumeLabel`
+
+- **en** (source, unapproved): Pick up where I left off
+- **es** Español: `Continuar donde lo dejé`
+- **fr** Français: `Reprendre là où je m’étais arrêté`
+- **de** Deutsch: `Dort weitermachen, wo ich aufgehört habe`
+- **it** Italiano: `Riprendi da dove avevo lasciato`
+- **pt** Português: `Continuar de onde parei`
+- **nl** Nederlands: `Verdergaan waar ik gebleven was`
+- **pl** Polski: `Wznów tam, gdzie skończyłem`
+- **ru** Русский: `Продолжать с места остановки`
+- **tr** Türkçe: `Kaldığım yerden devam et`
+- **ar** العربية: `المتابعة من حيث توقفت`
+- **hi** हिन्दी: `जहाँ छोड़ा था वहीं से शुरू करें`
+- **mr** मराठी: `जिथे थांबलो तिथून पुढे सुरू करा`
+- **ja** 日本語: `前回の続きから開く`
+- **zh-Hans** 简体中文: `从上次离开处继续`
+
+### `dc.resumeDesc`
+
+- **en** (source, unapproved): Remember the last chapter and cursor position for each book on this device so it opens right back where you stopped.
+- **es** Español: `Recuerda el último capítulo y la posición del cursor de cada libro en este dispositivo para abrir justo donde te detuviste.`
+- **fr** Français: `Mémorise le dernier chapitre et la position du curseur de chaque livre sur cet appareil afin de le rouvrir à l’endroit exact.`
+- **de** Deutsch: `Merkt sich das letzte Kapitel und die Cursorposition für jedes Buch auf diesem Gerät.`
+- **it** Italiano: `Ricorda l’ultimo capitolo e la posizione del cursore di ogni libro su questo dispositivo.`
+- **pt** Português: `Lembra o último capítulo e a posição do cursor de cada livro neste dispositivo para abrir exatamente onde você parou.`
+- **nl** Nederlands: `Onthoudt het laatste hoofdstuk en de cursorpositie voor elk boek op dit apparaat.`
+- **pl** Polski: `Zapamiętuje ostatni rozdział i pozycję kursora dla każdej książki na tym urządzeniu.`
+- **ru** Русский: `Запоминает последнюю главу и положение курсора для каждой книги на этом устройстве.`
+- **tr** Türkçe: `Bu cihazdaki her kitap için son bölümü ve imleç konumunu hatırlar.`
+- **ar** العربية: `يتذكر آخر فصل وموضع المؤشر لكل كتاب على هذا الجهاز ليفتح مباشرة حيث توقفت.`
+- **hi** हिन्दी: `इस डिवाइस पर प्रत्येक पुस्तक के अंतिम अध्याय और कर्सर स्थिति को याद रखता है।`
+- **mr** मराठी: `या उपकरणावर प्रत्येक पुस्तकाचा शेवटचा अध्याय आणि कर्सरचे स्थान लक्षात ठेवते.`
+- **ja** 日本語: `この端末で各本の最後に開いていた章とカーソル位置を記憶し、続きからすぐ再開できます。`
+- **zh-Hans** 简体中文: `在此设备上记住每本书上次打开的章节和光标位置，下次打开时直接回到停笔之处。`
+
+## 50. Outline export & Project archive (26 keys, 2026-12-09) — unapproved
+
+Added for Markdown and Word outline exports and full-project .zip archive downloads in the Export modal (`src/i18n/strings/outlineexport.json`).
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `oe.outlineH`
+
+- **en** (source, unapproved): Outline export
+- **es** Español: `Exportar esquema`
+- **fr** Français: `Export du plan`
+- **de** Deutsch: `Gliederung exportieren`
+- **it** Italiano: `Esporta scaletta`
+- **pt** Português: `Exportar estrutura`
+- **nl** Nederlands: `Overzicht exporteren`
+- **pl** Polski: `Eksport konspektu`
+- **ru** Русский: `Экспорт плана`
+- **tr** Türkçe: `Taslak dışa aktarımı`
+- **ar** العربية: `تصدير المخطط`
+- **hi** हिन्दी: `रूपरेखा निर्यात`
+- **mr** मराठी: `रूपरेषा निर्यात`
+- **ja** 日本語: `アウトライン書き出し`
+- **zh-Hans** 简体中文: `导出大纲`
+
+### `oe.outlineDesc`
+
+- **en** (source, unapproved): Export your chapters, parts, synopses, statuses, POVs, tags, custom fields, scene cards, and plot threads as a readable document.
+- **es** Español: `Exporta capítulos, partes, sinopsis, estados, puntos de vista, etiquetas, campos personalizados, fichas de escena e hilos narrativos como documento legible.`
+- **fr** Français: `Exportez vos chapitres, parties, synopsis, statuts, points de vue, étiquettes, champs personnalisés, fiches de scène et lignes narratives en un document lisible.`
+- **de** Deutsch: `Exportiere Kapitel, Teile, Zusammenfassungen, Status, Perspektiven, Schlagwörter, eigene Felder, Szenenkarten und Handlungsstränge als lesbares Dokument.`
+- **it** Italiano: `Esporta capitoli, parti, sinossi, stati, punti di vista, etichette, campi personalizzati, schede scena e fili narrativi come documento leggibile.`
+- **pt** Português: `Exporte capítulos, partes, sinopses, estados, pontos de vista, etiquetas, campos personalizados, cartões de cena e fios narrativos em um documento legível.`
+- **nl** Nederlands: `Exporteer hoofdstukken, delen, samenvattingen, statussen, perspectieven, labels, eigen velden, scènekaarten en verhaallijnen als leesbaar document.`
+- **pl** Polski: `Wyeksportuj rozdziały, części, streszczenia, statusy, punkty widzenia, tagi, pola własne, karty scen i wątki fabularne jako czytelny dokument.`
+- **ru** Русский: `Экспортируйте главы, части, синопсисы, статусы, точки зрения, теги, пользовательские поля, карточки сцен и сюжетные линии в читаемый документ.`
+- **tr** Türkçe: `Bölümleri, kısımları, özetleri, durumları, bakış açılarını, etiketleri, özel alanları, sahne kartlarını ve olay örgülerini okunabilir belge olarak dışa aktarın.`
+- **ar** العربية: `صدّر الفصول والأجزاء والملخصات والحالات ووجهات النظر والوسوم والحقول المخصصة وبطاقات المشاهد وخطوط الحبكة كمستند قابل للقراءة.`
+- **hi** हिन्दी: `अध्यायों, भागों, सारांशों, स्थितियों, दृष्टिकोणों, टैग्स, कस्टम फ़ील्ड, दृश्य कार्ड और कथानक सूत्रों को पठनीय दस्तावेज़ के रूप में निर्यात करें।`
+- **mr** मराठी: `अध्याय, भाग, सारांश, स्थिती, दृष्टिकोन, टॅग्स, सानुकूल फील्ड्स, प्रसंग कार्डे आणि कथासूत्रे वाचनीय दस्तऐवज म्हणून निर्यात करा.`
+- **ja** 日本語: `章・部・あらすじ・ステータス・視点・タグ・カスタム項目・シーンカード・プロット線を読みやすい文書として書き出します。`
+- **zh-Hans** 简体中文: `将章节、分部、梗概、状态、视角、标签、自定义字段、场景卡片与情节线导出为可读文档。`
+
+### `oe.downloadMd`
+
+- **en** (source, unapproved): Outline Markdown (.md)
+- **es** Español: `Esquema Markdown (.md)`
+- **fr** Français: `Plan Markdown (.md)`
+- **de** Deutsch: `Gliederung Markdown (.md)`
+- **it** Italiano: `Scaletta Markdown (.md)`
+- **pt** Português: `Estrutura Markdown (.md)`
+- **nl** Nederlands: `Overzicht Markdown (.md)`
+- **pl** Polski: `Konspekt Markdown (.md)`
+- **ru** Русский: `План Markdown (.md)`
+- **tr** Türkçe: `Taslak Markdown (.md)`
+- **ar** العربية: `مخطط Markdown (.md)`
+- **hi** हिन्दी: `रूपरेखा Markdown (.md)`
+- **mr** मराठी: `रूपरेषा Markdown (.md)`
+- **ja** 日本語: `アウトライン Markdown (.md)`
+- **zh-Hans** 简体中文: `大纲 Markdown (.md)`
+
+### `oe.downloadDocx`
+
+- **en** (source, unapproved): Outline Word (.docx)
+- **es** Español: `Esquema Word (.docx)`
+- **fr** Français: `Plan Word (.docx)`
+- **de** Deutsch: `Gliederung Word (.docx)`
+- **it** Italiano: `Scaletta Word (.docx)`
+- **pt** Português: `Estrutura Word (.docx)`
+- **nl** Nederlands: `Overzicht Word (.docx)`
+- **pl** Polski: `Konspekt Word (.docx)`
+- **ru** Русский: `План Word (.docx)`
+- **tr** Türkçe: `Taslak Word (.docx)`
+- **ar** العربية: `مخطط Word (.docx)`
+- **hi** हिन्दी: `रूपरेखा Word (.docx)`
+- **mr** मराठी: `रूपरेषा Word (.docx)`
+- **ja** 日本語: `アウトライン Word (.docx)`
+- **zh-Hans** 简体中文: `大纲 Word (.docx)`
+
+### `oe.mdDone`
+
+- **en** (source, unapproved): Outline Markdown downloaded
+- **es** Español: `Esquema Markdown descargado`
+- **fr** Français: `Plan Markdown téléchargé`
+- **de** Deutsch: `Markdown-Gliederung heruntergeladen`
+- **it** Italiano: `Scaletta Markdown scaricata`
+- **pt** Português: `Estrutura Markdown baixada`
+- **nl** Nederlands: `Markdown-overzicht gedownload`
+- **pl** Polski: `Pobrano konspekt Markdown`
+- **ru** Русский: `План Markdown скачан`
+- **tr** Türkçe: `Markdown taslağı indirildi`
+- **ar** العربية: `تم تنزيل مخطط Markdown`
+- **hi** हिन्दी: `रूपरेखा Markdown डाउनलोड हो गई`
+- **mr** मराठी: `रूपरेषा Markdown डाउनलोड झाली`
+- **ja** 日本語: `アウトラインの Markdown をダウンロードしました`
+- **zh-Hans** 简体中文: `已下载大纲 Markdown`
+
+### `oe.docxDone`
+
+- **en** (source, unapproved): Outline Word document downloaded
+- **es** Español: `Esquema de Word descargado`
+- **fr** Français: `Plan Word téléchargé`
+- **de** Deutsch: `Word-Gliederung heruntergeladen`
+- **it** Italiano: `Scaletta Word scaricata`
+- **pt** Português: `Estrutura Word baixada`
+- **nl** Nederlands: `Word-overzicht gedownload`
+- **pl** Polski: `Pobrano konspekt Word`
+- **ru** Русский: `План Word скачан`
+- **tr** Türkçe: `Word taslağı indirildi`
+- **ar** العربية: `تم تنزيل مخطط Word`
+- **hi** हिन्दी: `रूपरेखा Word दस्तावेज़ डाउनलोड हो गया`
+- **mr** मराठी: `रूपरेषा Word दस्तऐवज डाउनलोड झाला`
+- **ja** 日本語: `アウトラインの Word 文書をダウンロードしました`
+- **zh-Hans** 简体中文: `已下载大纲 Word 文档`
+
+### `oe.archiveH`
+
+- **en** (source, unapproved): Project archive
+- **es** Español: `Archivo del proyecto`
+- **fr** Français: `Archive du projet`
+- **de** Deutsch: `Projektarchiv`
+- **it** Italiano: `Archivio del progetto`
+- **pt** Português: `Arquivo do projeto`
+- **nl** Nederlands: `Projectarchief`
+- **pl** Polski: `Archiwum projektu`
+- **ru** Русский: `Архив проекта`
+- **tr** Türkçe: `Proje arşivi`
+- **ar** العربية: `أرشيف المشروع`
+- **hi** हिन्दी: `प्रोजेक्ट संग्रह`
+- **mr** मराठी: `प्रकल्प संग्रह`
+- **ja** 日本語: `プロジェクトアーカイブ`
+- **zh-Hans** 简体中文: `项目归档`
+
+### `oe.archiveDesc`
+
+- **en** (source, unapproved): Download one zip holding your complete book backup, readable outline, Covenant Story Bible, Notebook notes, and Research files.
+- **es** Español: `Descarga un zip con la copia de seguridad completa del libro, el esquema legible, el Convenio, las notas del Cuaderno y los archivos de Investigación.`
+- **fr** Français: `Téléchargez une archive zip contenant la sauvegarde complète du livre, le plan lisible, le Pacte, les notes du Carnet et les fichiers de Recherche.`
+- **de** Deutsch: `Lade ein ZIP-Archiv mit vollständiger Buchsicherung, lesbarer Gliederung, Story-Bibel, Notizbuch-Notizen und Recherchedateien herunter.`
+- **it** Italiano: `Scarica un unico file zip con il backup completo del libro, la scaletta leggibile, il Patto, le note del Taccuino e i file di Ricerca.`
+- **pt** Português: `Baixe um zip contendo o backup completo do livro, a estrutura legível, a Bíblia da História, as notas do Caderno e os arquivos de Pesquisa.`
+- **nl** Nederlands: `Download één zip met de volledige boekback-up, leesbaar overzicht, Verhaalbijbel, Notitieboek-notities en Onderzoeksbestanden.`
+- **pl** Polski: `Pobierz jedno archiwum zip zawierające pełną kopię zapasową książki, czytelny konspekt, Biblię historii, notatki z Notatnika i pliki Badawcze.`
+- **ru** Русский: `Скачайте один zip-архив с полной резервной копией книги, читаемым планом, Кодексом истории, заметками Блокнота и файлами материалов.`
+- **tr** Türkçe: `Tam kitap yedeğini, okunabilir taslağı, Hikâye İncilini, Defter notlarını ve Araştırma dosyalarını içeren tek bir zip indirin.`
+- **ar** العربية: `نزّل ملف zip واحداً يضم النسخة الاحتياطية الكاملة للكتاب والمخطط القابل للقراءة وميثاق القصة وملاحظات الدفتر وملفات البحث.`
+- **hi** हिन्दी: `एक ही zip में संपूर्ण पुस्तक बैकअप, पठनीय रूपरेखा, कथा-कोश, नोटबुक टिप्पणियाँ और शोध फ़ाइलें डाउनलोड करें।`
+- **mr** मराठी: `संपूर्ण पुस्तक बॅकअप, वाचनीय रूपरेषा, कथा-कोश, वहीतील नोंदी आणि संशोधन फायली एका zip मध्ये डाउनलोड करा.`
+- **ja** 日本語: `本の完全バックアップ、アウトライン、設定集、ノートブックのメモ、資料ファイルをまとめた 1 つの zip をダウンロードします。`
+- **zh-Hans** 简体中文: `下载一个 zip 压缩包，包含完整书稿备份、可读大纲、故事设定集、笔记本笔记与资料文件。`
+
+### `oe.downloadZip`
+
+- **en** (source, unapproved): Download project archive (.zip)
+- **es** Español: `Descargar archivo del proyecto (.zip)`
+- **fr** Français: `Télécharger l’archive du projet (.zip)`
+- **de** Deutsch: `Projektarchiv herunterladen (.zip)`
+- **it** Italiano: `Scarica archivio del progetto (.zip)`
+- **pt** Português: `Baixar arquivo do projeto (.zip)`
+- **nl** Nederlands: `Projectarchief downloaden (.zip)`
+- **pl** Polski: `Pobierz archiwum projektu (.zip)`
+- **ru** Русский: `Скачать архив проекта (.zip)`
+- **tr** Türkçe: `Proje arşivini indir (.zip)`
+- **ar** العربية: `تنزيل أرشيف المشروع (.zip)`
+- **hi** हिन्दी: `प्रोजेक्ट संग्रह डाउनलोड करें (.zip)`
+- **mr** मराठी: `प्रकल्प संग्रह डाउनलोड करा (.zip)`
+- **ja** 日本語: `プロジェクトアーカイブをダウンロード (.zip)`
+- **zh-Hans** 简体中文: `下载项目归档 (.zip)`
+
+### `oe.zipDone`
+
+- **en** (source, unapproved): Project archive downloaded
+- **es** Español: `Archivo del proyecto descargado`
+- **fr** Français: `Archive du projet téléchargée`
+- **de** Deutsch: `Projektarchiv heruntergeladen`
+- **it** Italiano: `Archivio del progetto scaricato`
+- **pt** Português: `Arquivo do projeto baixado`
+- **nl** Nederlands: `Projectarchief gedownload`
+- **pl** Polski: `Pobrano archiwum projektu`
+- **ru** Русский: `Архив проекта скачан`
+- **tr** Türkçe: `Proje arşivi indirildi`
+- **ar** العربية: `تم تنزيل أرشيف المشروع`
+- **hi** हिन्दी: `प्रोजेक्ट संग्रह डाउनलोड हो गया`
+- **mr** मराठी: `प्रकल्प संग्रह डाउनलोड झाला`
+- **ja** 日本語: `プロジェクトアーカイブをダウンロードしました`
+- **zh-Hans** 简体中文: `已下载项目归档`
+
+### `oe.excluded`
+
+- **en** (source, unapproved): Excluded from export
+- **es** Español: `Excluido de la exportación`
+- **fr** Français: `Exclu de l’export`
+- **de** Deutsch: `Vom Export ausgeschlossen`
+- **it** Italiano: `Escluso dall’esportazione`
+- **pt** Português: `Excluído da exportação`
+- **nl** Nederlands: `Uitgesloten van export`
+- **pl** Polski: `Wykluczony z eksportu`
+- **ru** Русский: `Исключено из экспорта`
+- **tr** Türkçe: `Dışa aktarım dışı`
+- **ar** العربية: `مستبعد من التصدير`
+- **hi** हिन्दी: `निर्यात से बाहर`
+- **mr** मराठी: `निर्यातीतून वगळले`
+- **ja** 日本語: `書き出し対象外`
+- **zh-Hans** 简体中文: `未包含在导出中`
+
+### `oe.status`
+
+- **en** (source, unapproved): Status
+- **es** Español: `Estado`
+- **fr** Français: `Statut`
+- **de** Deutsch: `Status`
+- **it** Italiano: `Stato`
+- **pt** Português: `Estado`
+- **nl** Nederlands: `Status`
+- **pl** Polski: `Status`
+- **ru** Русский: `Статус`
+- **tr** Türkçe: `Durum`
+- **ar** العربية: `الحالة`
+- **hi** हिन्दी: `स्थिति`
+- **mr** मराठी: `स्थिती`
+- **ja** 日本語: `ステータス`
+- **zh-Hans** 简体中文: `状态`
+
+### `oe.pov`
+
+- **en** (source, unapproved): POV
+- **es** Español: `Punto de vista`
+- **fr** Français: `Point de vue`
+- **de** Deutsch: `Perspektive`
+- **it** Italiano: `Punto di vista`
+- **pt** Português: `Ponto de vista`
+- **nl** Nederlands: `Perspectief`
+- **pl** Polski: `Punkt widzenia`
+- **ru** Русский: `Точка зрения`
+- **tr** Türkçe: `Bakış açısı`
+- **ar** العربية: `وجهة النظر`
+- **hi** हिन्दी: `दृष्टिकोण`
+- **mr** मराठी: `दृष्टिकोन`
+- **ja** 日本語: `視点`
+- **zh-Hans** 简体中文: `视角`
+
+### `oe.tags`
+
+- **en** (source, unapproved): Tags
+- **es** Español: `Etiquetas`
+- **fr** Français: `Étiquettes`
+- **de** Deutsch: `Schlagwörter`
+- **it** Italiano: `Etichette`
+- **pt** Português: `Etiquetas`
+- **nl** Nederlands: `Labels`
+- **pl** Polski: `Tagi`
+- **ru** Русский: `Теги`
+- **tr** Türkçe: `Etiketler`
+- **ar** العربية: `الوسوم`
+- **hi** हिन्दी: `टैग`
+- **mr** मराठी: `टॅग्स`
+- **ja** 日本語: `タグ`
+- **zh-Hans** 简体中文: `标签`
+
+### `oe.words`
+
+- **en** (source, unapproved): Words
+- **es** Español: `Palabras`
+- **fr** Français: `Mots`
+- **de** Deutsch: `Wörter`
+- **it** Italiano: `Parole`
+- **pt** Português: `Palavras`
+- **nl** Nederlands: `Woorden`
+- **pl** Polski: `Słowa`
+- **ru** Русский: `Слова`
+- **tr** Türkçe: `Kelime`
+- **ar** العربية: `الكلمات`
+- **hi** हिन्दी: `शब्द`
+- **mr** मराठी: `शब्द`
+- **ja** 日本語: `語数`
+- **zh-Hans** 简体中文: `字数`
+
+### `oe.synopsis`
+
+- **en** (source, unapproved): Synopsis
+- **es** Español: `Sinopsis`
+- **fr** Français: `Synopsis`
+- **de** Deutsch: `Zusammenfassung`
+- **it** Italiano: `Sinossi`
+- **pt** Português: `Sinopse`
+- **nl** Nederlands: `Samenvatting`
+- **pl** Polski: `Streszczenie`
+- **ru** Русский: `Синопсис`
+- **tr** Türkçe: `Özet`
+- **ar** العربية: `الملخص`
+- **hi** हिन्दी: `सारांश`
+- **mr** मराठी: `सारांश`
+- **ja** 日本語: `あらすじ`
+- **zh-Hans** 简体中文: `梗概`
+
+### `oe.sceneCards`
+
+- **en** (source, unapproved): Scene cards
+- **es** Español: `Fichas de escena`
+- **fr** Français: `Fiches de scène`
+- **de** Deutsch: `Szenenkarten`
+- **it** Italiano: `Schede scena`
+- **pt** Português: `Cartões de cena`
+- **nl** Nederlands: `Scènekaarten`
+- **pl** Polski: `Karty scen`
+- **ru** Русский: `Карточки сцен`
+- **tr** Türkçe: `Sahne kartları`
+- **ar** العربية: `بطاقات المشاهد`
+- **hi** हिन्दी: `दृश्य कार्ड`
+- **mr** मराठी: `प्रसंग कार्डे`
+- **ja** 日本語: `シーンカード`
+- **zh-Hans** 简体中文: `场景卡片`
+
+### `oe.sceneLabel`
+
+- **en** (source, unapproved): Scene {n}
+- **es** Español: `Escena {n}`
+- **fr** Français: `Scène {n}`
+- **de** Deutsch: `Szene {n}`
+- **it** Italiano: `Scena {n}`
+- **pt** Português: `Cena {n}`
+- **nl** Nederlands: `Scène {n}`
+- **pl** Polski: `Scena {n}`
+- **ru** Русский: `Сцена {n}`
+- **tr** Türkçe: `Sahne {n}`
+- **ar** العربية: `المشهد {n}`
+- **hi** हिन्दी: `दृश्य {n}`
+- **mr** मराठी: `प्रसंग {n}`
+- **ja** 日本語: `シーン {n}`
+- **zh-Hans** 简体中文: `场景 {n}`
+
+### `oe.threads`
+
+- **en** (source, unapproved): Plot threads
+- **es** Español: `Hilos narrativos`
+- **fr** Français: `Lignes narratives`
+- **de** Deutsch: `Handlungsstränge`
+- **it** Italiano: `Fili narrativi`
+- **pt** Português: `Fios narrativos`
+- **nl** Nederlands: `Verhaallijnen`
+- **pl** Polski: `Wątki fabularne`
+- **ru** Русский: `Сюжетные линии`
+- **tr** Türkçe: `Olay örgüleri`
+- **ar** العربية: `خطوط الحبكة`
+- **hi** हिन्दी: `कथानक सूत्र`
+- **mr** मराठी: `कथासूत्रे`
+- **ja** 日本語: `プロット線`
+- **zh-Hans** 简体中文: `情节线`
+
+### `oe.threadsOverview`
+
+- **en** (source, unapproved): Plot threads overview
+- **es** Español: `Resumen de hilos narrativos`
+- **fr** Français: `Vue d’ensemble des lignes narratives`
+- **de** Deutsch: `Übersicht der Handlungsstränge`
+- **it** Italiano: `Panoramica dei fili narrativi`
+- **pt** Português: `Visão geral dos fios narrativos`
+- **nl** Nederlands: `Overzicht van verhaallijnen`
+- **pl** Polski: `Przegląd wątków fabularnych`
+- **ru** Русский: `Обзор сюжетных линий`
+- **tr** Türkçe: `Olay örgüleri özeti`
+- **ar** العربية: `نظرة عامة على خطوط الحبكة`
+- **hi** हिन्दी: `कथानक सूत्र अवलोकन`
+- **mr** मराठी: `कथासूत्रांचा आढावा`
+- **ja** 日本語: `プロット線一覧`
+- **zh-Hans** 简体中文: `情节线总览`
+
+### `oe.involvedEntries`
+
+- **en** (source, unapproved): Covenant entries
+- **es** Español: `Entradas del Convenio`
+- **fr** Français: `Entrées du Pacte`
+- **de** Deutsch: `Bibel-Einträge`
+- **it** Italiano: `Voci del Patto`
+- **pt** Português: `Entradas da Bíblia`
+- **nl** Nederlands: `Verhaalbijbel-items`
+- **pl** Polski: `Wpisy Biblii historii`
+- **ru** Русский: `Записи Кодекса`
+- **tr** Türkçe: `Hikâye İncili kayıtları`
+- **ar** العربية: `عناصر ميثاق القصة`
+- **hi** हिन्दी: `कथा-कोश प्रविष्टियाँ`
+- **mr** मराठी: `कथा-कोश नोंदी`
+- **ja** 日本語: `関連する設定集`
+- **zh-Hans** 简体中文: `相关设定集条目`
+
+### `oe.readmeTitle`
+
+- **en** (source, unapproved): Beuk Project Archive
+- **es** Español: `Archivo de proyecto de Beuk`
+- **fr** Français: `Archive de projet Beuk`
+- **de** Deutsch: `Beuk-Projektarchiv`
+- **it** Italiano: `Archivio progetto Beuk`
+- **pt** Português: `Arquivo de projeto Beuk`
+- **nl** Nederlands: `Beuk-projectarchief`
+- **pl** Polski: `Archiwum projektu Beuk`
+- **ru** Русский: `Архив проекта Beuk`
+- **tr** Türkçe: `Beuk Proje Arşivi`
+- **ar** العربية: `أرشيف مشروع Beuk`
+- **hi** हिन्दी: `Beuk प्रोजेक्ट संग्रह`
+- **mr** मराठी: `Beuk प्रकल्प संग्रह`
+- **ja** 日本語: `Beuk プロジェクトアーカイブ`
+- **zh-Hans** 简体中文: `Beuk 项目归档`
+
+### `oe.readmeBook`
+
+- **en** (source, unapproved): Book
+- **es** Español: `Libro`
+- **fr** Français: `Livre`
+- **de** Deutsch: `Buch`
+- **it** Italiano: `Libro`
+- **pt** Português: `Livro`
+- **nl** Nederlands: `Boek`
+- **pl** Polski: `Książka`
+- **ru** Русский: `Книга`
+- **tr** Türkçe: `Kitap`
+- **ar** العربية: `الكتاب`
+- **hi** हिन्दी: `पुस्तक`
+- **mr** मराठी: `पुस्तक`
+- **ja** 日本語: `書名`
+- **zh-Hans** 简体中文: `书名`
+
+### `oe.readmeExported`
+
+- **en** (source, unapproved): Exported
+- **es** Español: `Exportado`
+- **fr** Français: `Exporté le`
+- **de** Deutsch: `Exportiert`
+- **it** Italiano: `Esportato`
+- **pt** Português: `Exportado`
+- **nl** Nederlands: `Geëxporteerd`
+- **pl** Polski: `Wyeksportowano`
+- **ru** Русский: `Экспортировано`
+- **tr** Türkçe: `Dışa aktarma`
+- **ar** العربية: `تاريخ التصدير`
+- **hi** हिन्दी: `निर्यात तिथि`
+- **mr** मराठी: `निर्यात तारीख`
+- **ja** 日本語: `書き出し日時`
+- **zh-Hans** 简体中文: `导出时间`
+
+### `oe.readmeFiles`
+
+- **en** (source, unapproved): Included files
+- **es** Español: `Archivos incluidos`
+- **fr** Français: `Fichiers inclus`
+- **de** Deutsch: `Enthaltene Dateien`
+- **it** Italiano: `File inclusi`
+- **pt** Português: `Arquivos incluídos`
+- **nl** Nederlands: `Inbegrepen bestanden`
+- **pl** Polski: `Dołączone pliki`
+- **ru** Русский: `Включённые файлы`
+- **tr** Türkçe: `Dahil edilen dosyalar`
+- **ar** العربية: `الملفات المضمنة`
+- **hi** हिन्दी: `शामिल फ़ाइलें`
+- **mr** मराठी: `समाविष्ट फायली`
+- **ja** 日本語: `収録ファイル`
+- **zh-Hans** 简体中文: `包含文件`
+
+### `oe.readmeRestore`
+
+- **en** (source, unapproved): To reopen the whole book in Beuk, use Open a backup and choose the .beuk-backup.json file.
+- **es** Español: `Para reabrir el libro completo en Beuk, usa Abrir una copia de seguridad y elige el archivo .beuk-backup.json.`
+- **fr** Français: `Pour rouvrir le livre complet dans Beuk, utilisez Ouvrir une sauvegarde et choisissez le fichier .beuk-backup.json.`
+- **de** Deutsch: `Um das ganze Buch wieder in Beuk zu öffnen, wähle Sicherung öffnen und die Datei .beuk-backup.json.`
+- **it** Italiano: `Per riaprire l’intero libro in Beuk, usa Apri un backup e scegli il file .beuk-backup.json.`
+- **pt** Português: `Para reabrir o livro inteiro no Beuk, use Abrir um backup e escolha o arquivo .beuk-backup.json.`
+- **nl** Nederlands: `Gebruik Een back-up openen en kies het bestand .beuk-backup.json om het volledige boek in Beuk te heropenen.`
+- **pl** Polski: `Aby ponownie otworzyć całą książkę w Beuk, użyj Otwórz kopię zapasową i wybierz plik .beuk-backup.json.`
+- **ru** Русский: `Чтобы снова открыть всю книгу в Beuk, выберите «Открыть резервную копию» и укажите файл .beuk-backup.json.`
+- **tr** Türkçe: `Kitabın tamamını Beuk’ta yeniden açmak için Yedek aç seçeneğini kullanın ve .beuk-backup.json dosyasını seçin.`
+- **ar** العربية: `لإعادة فتح الكتاب كاملاً في Beuk، استخدم فتح نسخة احتياطية واختر ملف .beuk-backup.json.`
+- **hi** हिन्दी: `Beuk में पूरी पुस्तक फिर से खोलने के लिए बैकअप खोलें चुनें और .beuk-backup.json फ़ाइल का चयन करें।`
+- **mr** मराठी: `Beuk मध्ये संपूर्ण पुस्तक पुन्हा उघडण्यासाठी बॅकअप उघडा वापरा आणि .beuk-backup.json फाइल निवडा.`
+- **ja** 日本語: `Beuk で本全体を開き直すには、「バックアップを開く」から .beuk-backup.json ファイルを選んでください。`
+- **zh-Hans** 简体中文: `要在 Beuk 中重新打开整本书，请使用“打开备份”并选择 .beuk-backup.json 文件。`
+
+## 51. Kerning on the toolbar, the Outline search, the Workshop's mood and book context (19 keys, 2026-12-09) — unapproved
+
+Added with Gemini's drop (`src/i18n/strings/next-strings.json`): the writer's toolbar kerning switch (`next.kerning.*`), the Outline's search, add-chapter and totals (`next.ol.*`), the Workshop prompt generators' image mood and use-the-book switch (`next.ws.*`). Listed here on 2026-12-09 when the drop was integrated; Gemini had written the packs but not this section.
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `next.kerning.title`
+
+- **en** (source, unapproved): Kerning ({state}) — adjust book-wide letter-pair spacing
+- **es** Español: `Interletraje ({state}) — ajustar el espacio entre pares de letras`
+- **fr** Français: `Crénage ({state}) — régler l’espacement des paires de lettres`
+- **de** Deutsch: `Unterschneidung ({state}) — Buchstabenpaar-Abstände anpassen`
+- **it** Italiano: `Crenatura ({state}) — regola lo spazio tra coppie di lettere`
+- **pt** Português: `Kerning ({state}) — ajustar espaçamento entre pares de letras`
+- **nl** Nederlands: `Kerning ({state}) — spatiëring per letterpaar aanpassen`
+- **pl** Polski: `Kerning ({state}) — odstępy par liter w książce`
+- **ru** Русский: `Кернинг ({state}) — интервал пар букв в книге`
+- **tr** Türkçe: `Kerning ({state}) — kitap geneli harf çifti aralığı`
+- **ar** العربية: `ضبط أزواج الأحرف ({state})`
+- **hi** हिन्दी: `कर्निंग ({state}) — पुस्तक-व्यापी अक्षर-जोड़ी दूरी`
+- **mr** मराठी: `कर्निंग ({state}) — पुस्तकव्यापी अक्षर-जोडी अंतर`
+- **ja** 日本語: `カーニング（{state}）— 文字ペア間隔の設定`
+- **zh-Hans** 简体中文: `字偶间距（{state}）— 调整全书字偶间距`
+
+### `next.kerning.sampleLabel`
+
+- **en** (source, unapproved): Pair preview
+- **es** Español: `Vista de pares`
+- **fr** Français: `Aperçu des paires`
+- **de** Deutsch: `Paar-Vorschau`
+- **it** Italiano: `Anteprima coppie`
+- **pt** Português: `Pré-visualização de pares`
+- **nl** Nederlands: `Voorbeeldparen`
+- **pl** Polski: `Podgląd par`
+- **ru** Русский: `Пример пар`
+- **tr** Türkçe: `Çift önizlemesi`
+- **ar** العربية: `معاينة الأزواج`
+- **hi** हिन्दी: `जोड़ी पूर्वावलोकन`
+- **mr** मराठी: `जोडी पूर्वावलोकन`
+- **ja** 日本語: `ペアのプレビュー`
+- **zh-Hans** 简体中文: `字对预览`
+
+### `next.kerning.settingToggle`
+
+- **en** (source, unapproved): Show kerning control on the writer’s toolbar
+- **es** Español: `Mostrar control de interletraje en la barra de escritura`
+- **fr** Français: `Afficher le crénage dans la barre d’écriture`
+- **de** Deutsch: `Unterschneidung in der Schreib-Symbolleiste anzeigen`
+- **it** Italiano: `Mostra il controllo di crenatura nella barra di scrittura`
+- **pt** Português: `Mostrar controlo de kerning na barra de escrita`
+- **nl** Nederlands: `Kerning-knop tonen op de schrijfbalk`
+- **pl** Polski: `Pokaż kontrolkę kerningu na pasku pisania`
+- **ru** Русский: `Показывать кернинг на панели писателя`
+- **tr** Türkçe: `Yazar araç çubuğunda harf çifti aralığını (kerning) göster`
+- **ar** العربية: `إظهار أداة ضبط أزواج الأحرف في شريط الكاتب`
+- **hi** हिन्दी: `लेखक टूलबार पर कर्निंग नियंत्रण दिखाएँ`
+- **mr** मराठी: `लेखक टूलबारवर कर्निंग नियंत्रण दाखवा`
+- **ja** 日本語: `執筆ツールバーにカーニング操作を表示`
+- **zh-Hans** 简体中文: `在写作工具栏显示字偶间距（Kerning）控制`
+
+### `next.kerning.settingDesc`
+
+- **en** (source, unapproved): Kerning adjusts the spacing between letter pairs such as AV and To for smoother typography. Turn this on to show a Kerning control on the writer’s toolbar while you write.
+- **es** Español: `El interletraje ajusta el espacio entre pares de letras como AV y To para una tipografía más equilibrada. Actívalo para mostrar el control de interletraje en la barra del escritor.`
+- **fr** Français: `Le crénage ajuste l’espace entre les paires de lettres comme AV et To pour une typographie harmonieuse. Activez-le pour afficher le contrôle de crénage sur la barre d’outils.`
+- **de** Deutsch: `Unterschneidung (Kerning) verfeinert den Abstand zwischen Buchstabenpaaren wie AV und To. Aktivieren Sie diese Option, um die Steuerung direkt in der Schreib-Symbolleiste anzuzeigen.`
+- **it** Italiano: `La crenatura regola lo spazio tra coppie di lettere come AV e To per una composizione più fluida. Attivala per mostrare il controllo di crenatura sulla barra dello scrittore.`
+- **pt** Português: `O kerning ajusta o espaço entre pares de letras como AV e To para uma tipografia mais equilibrada. Ative esta opção para mostrar o controlo na barra do escritor.`
+- **nl** Nederlands: `Kerning verfijnt de ruimte tussen letterparen zoals AV en To voor een rustiger tekstbeeld. Zet dit aan om een Kerning-knop op de schrijfbalk te tonen.`
+- **pl** Polski: `Kerning reguluje odstępy między parami liter, takimi jak AV i To, poprawiając rytm tekstu. Włącz tę opcję, aby dodać przycisk kerningu do paska pisarza.`
+- **ru** Русский: `Кернинг регулирует интервал между парами букв (например, AV и To) для более ровного набора. Включите эту опцию, чтобы добавить кнопку кернинга на панель инструментов.`
+- **tr** Türkçe: `Kerning, daha dengeli tipografi için AV ve To gibi harf çiftleri arasındaki boşluğu ayarlar. Yazarken erişmek için yazar araç çubuğunda gösterin.`
+- **ar** العربية: `يضبط تقارب أزواج الأحرف مثل AV وTo لتحقيق إخراج طباعي متوازن. فعّل هذا الخيار لإظهار أداة الضبط في شريط أدوات الكاتب.`
+- **hi** हिन्दी: `कर्निंग AV और To जैसे अक्षर-जोड़ों के बीच की दूरी को संतुलित करता है। लिखते समय इसे सीधे नियंत्रित करने के लिए यह विकल्प चालू करें।`
+- **mr** मराठी: `कर्निंग AV आणि To सारख्या अक्षर-जोड्यांमधील अंतर संतुलित करते. लिहिताना थेट नियंत्रण मिळवण्यासाठी हा पर्याय सुरू करा.`
+- **ja** 日本語: `カーニングは AV や To などの文字ペアの間隔を整えます。オンにすると、執筆ツールバーから本全体のカーニングを切り替えられます。`
+- **zh-Hans** 简体中文: `字偶间距会微调 AV、To 等字母组合的间距，使排版更自然。开启后，写作工具栏将显示字偶间距控制按钮。`
+
+### `next.ol.searchPh`
+
+- **en** (source, unapproved): Search chapters, synopses, POV, tags…
+- **es** Español: `Buscar capítulos, sinopsis, POV, etiquetas…`
+- **fr** Français: `Rechercher chapitres, synopsis, point de vue, étiquettes…`
+- **de** Deutsch: `Kapitel, Zusammenfassungen, Perspektive, Schlagwörter suchen…`
+- **it** Italiano: `Cerca capitoli, sinossi, punto di vista, etichette…`
+- **pt** Português: `Pesquisar capítulos, sinopses, ponto de vista, etiquetas…`
+- **nl** Nederlands: `Zoek hoofdstukken, samenvattingen, perspectief, labels…`
+- **pl** Polski: `Szukaj rozdziałów, streszczeń, POV, tagów…`
+- **ru** Русский: `Поиск глав, синопсисов, POV, тегов…`
+- **tr** Türkçe: `Bölüm, özet, bakış açısı, etiket ara…`
+- **ar** العربية: `ابحث في الفصول والملخصات والوسوم…`
+- **hi** हिन्दी: `अध्याय, सारांश, दृष्टिकोण, टैग खोजें…`
+- **mr** मराठी: `प्रकरणे, सारांश, दृष्टिकोन, टॅग शोधा…`
+- **ja** 日本語: `章・あらすじ・視点・タグを検索…`
+- **zh-Hans** 简体中文: `搜索章节、梗概、视角、标签…`
+
+### `next.ol.searchAria`
+
+- **en** (source, unapproved): Search outline
+- **es** Español: `Buscar en el esquema`
+- **fr** Français: `Rechercher dans le plan`
+- **de** Deutsch: `Gliederung durchsuchen`
+- **it** Italiano: `Cerca nella scaletta`
+- **pt** Português: `Pesquisar no esquema`
+- **nl** Nederlands: `Zoeken in het overzicht`
+- **pl** Polski: `Przeszukaj plan`
+- **ru** Русский: `Поиск по плану`
+- **tr** Türkçe: `Taslakta ara`
+- **ar** العربية: `البحث في المخطط`
+- **hi** हिन्दी: `रूपरेखा में खोजें`
+- **mr** मराठी: `आराखड्यात शोधा`
+- **ja** 日本語: `アウトラインを検索`
+- **zh-Hans** 简体中文: `搜索大纲`
+
+### `next.ol.addChapter`
+
+- **en** (source, unapproved): New chapter
+- **es** Español: `Nuevo capítulo`
+- **fr** Français: `Nouveau chapitre`
+- **de** Deutsch: `Neues Kapitel`
+- **it** Italiano: `Nuovo capitolo`
+- **pt** Português: `Novo capítulo`
+- **nl** Nederlands: `Nieuw hoofdstuk`
+- **pl** Polski: `Nowy rozdział`
+- **ru** Русский: `Новая глава`
+- **tr** Türkçe: `Yeni bölüm`
+- **ar** العربية: `فصل جديد`
+- **hi** हिन्दी: `नया अध्याय`
+- **mr** मराठी: `नवीन प्रकरण`
+- **ja** 日本語: `新しい章`
+- **zh-Hans** 简体中文: `新建章节`
+
+### `next.ol.wordsTotal`
+
+- **en** (source, unapproved): {n} words
+- **es** Español: `{n} palabras`
+- **fr** Français: `{n} mots`
+- **de** Deutsch: `{n} Wörter`
+- **it** Italiano: `{n} parole`
+- **pt** Português: `{n} palavras`
+- **nl** Nederlands: `{n} woorden`
+- **pl** Polski: `{n} słów`
+- **ru** Русский: `{n} слов`
+- **tr** Türkçe: `{n} kelime`
+- **ar** العربية: `{n} كلمة`
+- **hi** हिन्दी: `{n} शब्द`
+- **mr** मराठी: `{n} शब्द`
+- **ja** 日本語: `{n}語`
+- **zh-Hans** 简体中文: `{n} 字`
+
+### `next.ol.progressAria`
+
+- **en** (source, unapproved): Manuscript status breakdown
+- **es** Español: `Distribución de estados del manuscrito`
+- **fr** Français: `Répartition des statuts du manuscrit`
+- **de** Deutsch: `Statusübersicht des Manuskripts`
+- **it** Italiano: `Ripartizione stati del manoscritto`
+- **pt** Português: `Distribuição dos estados do manuscrito`
+- **nl** Nederlands: `Statusoverzicht van het manuscript`
+- **pl** Polski: `Podział statusów rękopisu`
+- **ru** Русский: `Распределение статусов рукописи`
+- **tr** Türkçe: `Taslak durum dağılımı`
+- **ar** العربية: `توزيع حالات المخطوطة`
+- **hi** हिन्दी: `पांडुलिपि स्थिति विवरण`
+- **mr** मराठी: `हस्तलिखित स्थिती विभागणी`
+- **ja** 日本語: `原稿の進捗内訳`
+- **zh-Hans** 简体中文: `手稿状态分布`
+
+### `next.ws.imageMood`
+
+- **en** (source, unapproved): Mood
+- **es** Español: `Atmósfera`
+- **fr** Français: `Ambiance`
+- **de** Deutsch: `Stimmung`
+- **it** Italiano: `Atmosfera`
+- **pt** Português: `Ambiente`
+- **nl** Nederlands: `Sfeer`
+- **pl** Polski: `Nastrój`
+- **ru** Русский: `Настроение`
+- **tr** Türkçe: `Atmosfer`
+- **ar** العربية: `الأجواء`
+- **hi** हिन्दी: `मिज़ाज`
+- **mr** मराठी: `माहौल`
+- **ja** 日本語: `雰囲気`
+- **zh-Hans** 简体中文: `氛围`
+
+### `next.ws.mood.auto`
+
+- **en** (source, unapproved): Era default
+- **es** Español: `Por época`
+- **fr** Français: `Selon l’époque`
+- **de** Deutsch: `Epochen-Standard`
+- **it** Italiano: `Predefinita per epoca`
+- **pt** Português: `Padrão da época`
+- **nl** Nederlands: `Standaard voor tijdperk`
+- **pl** Polski: `Domyślny dla epoki`
+- **ru** Русский: `По эпохе`
+- **tr** Türkçe: `Dönem varsayılanı`
+- **ar** العربية: `افتراضي الحقبة`
+- **hi** हिन्दी: `कालखंड डिफ़ॉल्ट`
+- **mr** मराठी: `काळानुसार डीफॉल्ट`
+- **ja** 日本語: `時代設定に合わせる`
+- **zh-Hans** 简体中文: `随时代默认`
+
+### `next.ws.mood.atmospheric`
+
+- **en** (source, unapproved): Atmospheric
+- **es** Español: `Atmosférica`
+- **fr** Français: `Atmosphérique`
+- **de** Deutsch: `Atmosphärisch`
+- **it** Italiano: `Atmosferica`
+- **pt** Português: `Atmosférico`
+- **nl** Nederlands: `Sfeervol`
+- **pl** Polski: `Klimatyczny`
+- **ru** Русский: `Атмосферное`
+- **tr** Türkçe: `Atmosferik`
+- **ar** العربية: `مُشبَع بالأجواء`
+- **hi** हिन्दी: `वातावरणीय`
+- **mr** मराठी: `वातावरणीय`
+- **ja** 日本語: `情緒的`
+- **zh-Hans** 简体中文: `氛围感`
+
+### `next.ws.mood.dramatic`
+
+- **en** (source, unapproved): Dramatic
+- **es** Español: `Dramática`
+- **fr** Français: `Dramatique`
+- **de** Deutsch: `Dramatisch`
+- **it** Italiano: `Drammatica`
+- **pt** Português: `Dramático`
+- **nl** Nederlands: `Dramatisch`
+- **pl** Polski: `Dramatyczny`
+- **ru** Русский: `Драматичное`
+- **tr** Türkçe: `Dramatik`
+- **ar** العربية: `درامي`
+- **hi** हिन्दी: `नाटकीय`
+- **mr** मराठी: `नाट्यमय`
+- **ja** 日本語: `劇的`
+- **zh-Hans** 简体中文: `戏剧张力`
+
+### `next.ws.mood.quiet`
+
+- **en** (source, unapproved): Quiet & intimate
+- **es** Español: `Íntima y serena`
+- **fr** Français: `Calme et intime`
+- **de** Deutsch: `Ruhig & intim`
+- **it** Italiano: `Quieta e intima`
+- **pt** Português: `Sereno e íntimo`
+- **nl** Nederlands: `Rustig & intiem`
+- **pl** Polski: `Cichy i kameralny`
+- **ru** Русский: `Тихое и камерное`
+- **tr** Türkçe: `Sakin ve samimi`
+- **ar** العربية: `هادئ وحميمي`
+- **hi** हिन्दी: `शांत और आत्मीय`
+- **mr** मराठी: `शांत आणि जिव्हाळ्याचे`
+- **ja** 日本語: `静かで親密`
+- **zh-Hans** 简体中文: `静谧私密`
+
+### `next.ws.mood.luminous`
+
+- **en** (source, unapproved): Luminous
+- **es** Español: `Luminosa`
+- **fr** Français: `Lumineuse`
+- **de** Deutsch: `Lichtdurchflutet`
+- **it** Italiano: `Luminosa`
+- **pt** Português: `Luminoso`
+- **nl** Nederlands: `Licht & helder`
+- **pl** Polski: `Świetlisty`
+- **ru** Русский: `Светлое`
+- **tr** Türkçe: `Aydınlık`
+- **ar** العربية: `مُشرِق`
+- **hi** हिन्दी: `उज्ज्वल`
+- **mr** मराठी: `प्रकाशमान`
+- **ja** 日本語: `光に満ちた`
+- **zh-Hans** 简体中文: `明亮通透`
+
+### `next.ws.mood.noir`
+
+- **en** (source, unapproved): Low-key & moody
+- **es** Español: `Sombría`
+- **fr** Français: `Sombre et contrastée`
+- **de** Deutsch: `Dunkel & kontrastreich`
+- **it** Italiano: `Cupa e contrastata`
+- **pt** Português: `Sombrio`
+- **nl** Nederlands: `Donker & stemmig`
+- **pl** Polski: `Mroczny`
+- **ru** Русский: `Тёмное и контрастное`
+- **tr** Türkçe: `Karanlık ve gizemli`
+- **ar** العربية: `قاتم ومظلل`
+- **hi** हिन्दी: `गहरा और छायादार`
+- **mr** मराठी: `गडद आणि छायामय`
+- **ja** 日本語: `陰影の深い`
+- **zh-Hans** 简体中文: `低光冷峻`
+
+### `next.ws.useBook`
+
+- **en** (source, unapproved): From this book
+- **es** Español: `De este libro`
+- **fr** Français: `Depuis ce livre`
+- **de** Deutsch: `Aus diesem Buch`
+- **it** Italiano: `Da questo libro`
+- **pt** Português: `Deste livro`
+- **nl** Nederlands: `Uit dit boek`
+- **pl** Polski: `Z tej książki`
+- **ru** Русский: `Из этой книги`
+- **tr** Türkçe: `Bu kitaptan`
+- **ar** العربية: `من هذا الكتاب`
+- **hi** हिन्दी: `इस पुस्तक से`
+- **mr** मराठी: `या पुस्तकातून`
+- **ja** 日本語: `この本から引用`
+- **zh-Hans** 简体中文: `取自本书`
+
+### `next.ws.useBookTip`
+
+- **en** (source, unapproved): Fill the premise from this book’s blurb, active chapter, or cast
+- **es** Español: `Rellenar la premisa desde la sinopsis, el capítulo activo o el reparto`
+- **fr** Français: `Remplir la prémisse à partir du résumé, du chapitre actif ou des personnages`
+- **de** Deutsch: `Prämisse aus Klappentext, aktuellem Kapitel oder Figuren übernehmen`
+- **it** Italiano: `Compila la premessa dalla sinossi, dal capitolo attivo o dai personaggi`
+- **pt** Português: `Preencher a premissa a partir da sinopse, do capítulo ativo ou das personagens`
+- **nl** Nederlands: `Vul de premisse vanuit de flaptekst, het actieve hoofdstuk of de personages`
+- **pl** Polski: `Wypełnij założenie z opisu książki, aktywnego rozdziału lub postaci`
+- **ru** Русский: `Заполнить идею из аннотации, активной главы или списка персонажей`
+- **tr** Türkçe: `Önermeyi kitabın özetinden, aktif bölümden veya karakterlerden doldur`
+- **ar** العربية: `ملء الفكرة من نبذة الكتاب أو الفصل النشط أو الشخصيات`
+- **hi** हिन्दी: `पुस्तक के परिचय, सक्रिय अध्याय या पात्रों से आधार भरें`
+- **mr** मराठी: `पुस्तकाचा परिचय, सक्रिय प्रकरण किंवा पात्रांमधून कल्पना भरा`
+- **ja** 日本語: `この本の紹介文・現在の章・登場人物から前提を入力`
+- **zh-Hans** 简体中文: `从本书简介、当前章节或人物列表中提取前提`
+
+### `next.ws.noBookContext`
+
+- **en** (source, unapproved): Add a book blurb, chapter title, or synopsis first to pull context from this book.
+- **es** Español: `Añade primero una sinopsis o un título de capítulo para usar el contexto de este libro.`
+- **fr** Français: `Ajoutez d’abord un résumé ou un synopsis de chapitre pour reprendre le contexte du livre.`
+- **de** Deutsch: `Fügen Sie zuerst einen Klappentext oder eine Kapitelzusammenfassung hinzu.`
+- **it** Italiano: `Aggiungi prima una descrizione o una sinossi di capitolo per usare il contesto del libro.`
+- **pt** Português: `Adicione primeiro uma descrição do livro ou sinopse de capítulo.`
+- **nl** Nederlands: `Voeg eerst een flaptekst of hoofdstuksamenvatting toe.`
+- **pl** Polski: `Dodaj najpierw opis książki lub streszczenie rozdziału.`
+- **ru** Русский: `Сначала добавьте аннотацию книги или синопсис главы.`
+- **tr** Türkçe: `Önce kitap açıklaması veya bölüm özeti ekleyin.`
+- **ar** العربية: `أضف نبذة للكتاب أو ملخصًا للفصل أولًا.`
+- **hi** हिन्दी: `संदर्भ लेने के लिए पहले पुस्तक विवरण या अध्याय सारांश जोड़ें।`
+- **mr** मराठी: `संदर्भ घेण्यासाठी आधी पुस्तक परिचय किंवा प्रकरण सारांश जोडा.`
+- **ja** 日本語: `先に本の紹介文や章のあらすじを入力してください。`
+- **zh-Hans** 简体中文: `请先填写书籍简介或章节梗概，再从本书提取语境。`
+
 ## 52. Zen: Lo-fi beats, a fourth sound (1 key, 2026-12-10) — unapproved
 
-UNSIGNED drafts. V added a lo-fi music track to the zen sounds (2026-12-10); the scene changer names it. (Sections
-46 to 51 arrive with Gemini's drop, PR #229.) English is Claude's, for V to confirm; the 14 other languages are
+UNSIGNED drafts. V added a lo-fi music track to the zen sounds (2026-12-10); the scene changer names it. English is Claude's, for V to confirm; the 14 other languages are
 Claude's drafts, "lo-fi" kept as each language commonly writes it. No native speaker has read them.
 
 ### `zen.scene.lofi`

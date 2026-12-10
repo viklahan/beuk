@@ -38,7 +38,26 @@
       "next.compareWaits": "Comparing this book with your shelf copy waits for part of it to arrive in this tab: {what}.",
       "next.goalsWait": "Your goals are saved once all of this book has arrived in this tab: {what}.",
       "next.goalsNotSaved": "The change to your goals for “{title}” was not saved: the book closed before all of it had arrived in this tab.",
-      "next.neverStored": "This device never stored the text of: {what}. Opened here as empty; if another tab still holds that text, it is merged in, never replaced."
+      "next.neverStored": "This device never stored the text of: {what}. Opened here as empty; if another tab still holds that text, it is merged in, never replaced.",
+      "next.kerning.settingToggle": "Show kerning control on the writer’s toolbar",
+      "next.kerning.settingDesc": "Kerning adjusts the spacing between letter pairs such as AV and To for smoother typography. Turn this on to show a Kerning control on the writer’s toolbar while you write.",
+      "next.kerning.title": "Kerning ({state}) — adjust book-wide letter-pair spacing",
+      "next.kerning.sampleLabel": "Pair preview",
+      "next.ol.searchPh": "Search chapters, synopses, POV, tags…",
+      "next.ol.searchAria": "Search outline",
+      "next.ol.addChapter": "New chapter",
+      "next.ol.wordsTotal": "{n} words",
+      "next.ol.progressAria": "Manuscript status breakdown",
+      "next.ws.useBook": "From this book",
+      "next.ws.useBookTip": "Fill the premise from this book’s blurb, active chapter, or cast",
+      "next.ws.noBookContext": "Add a book blurb, chapter title, or synopsis first to pull context from this book.",
+      "next.ws.imageMood": "Mood",
+      "next.ws.mood.auto": "Era default",
+      "next.ws.mood.atmospheric": "Atmospheric",
+      "next.ws.mood.dramatic": "Dramatic",
+      "next.ws.mood.quiet": "Quiet & intimate",
+      "next.ws.mood.luminous": "Luminous",
+      "next.ws.mood.noir": "Low-key & moody"
     },
     "es": {
       "next.textWarning": "{n} carácter dañado en «{chapter}» no pudo conservarse y se convirtió en �.",
@@ -77,7 +96,26 @@
       "next.compareWaits": "La comparación de este libro con tu copia de la estantería espera a que llegue a esta pestaña parte de él: {what}.",
       "next.goalsWait": "Tus metas se guardan en cuanto todo este libro haya llegado a esta pestaña: {what}.",
       "next.goalsNotSaved": "El cambio en tus metas de «{title}» no se guardó: el libro se cerró antes de que llegara entero a esta pestaña.",
-      "next.neverStored": "Este dispositivo nunca guardó el texto de: {what}. Se abre aquí vacío; si otra pestaña aún tiene ese texto, se fusiona, nunca se reemplaza."
+      "next.neverStored": "Este dispositivo nunca guardó el texto de: {what}. Se abre aquí vacío; si otra pestaña aún tiene ese texto, se fusiona, nunca se reemplaza.",
+      "next.kerning.settingToggle": "Mostrar control de interletraje en la barra de escritura",
+      "next.kerning.settingDesc": "El interletraje ajusta el espacio entre pares de letras como AV y To para una tipografía más equilibrada. Actívalo para mostrar el control de interletraje en la barra del escritor.",
+      "next.kerning.title": "Interletraje ({state}) — ajustar el espacio entre pares de letras",
+      "next.kerning.sampleLabel": "Vista de pares",
+      "next.ol.searchPh": "Buscar capítulos, sinopsis, POV, etiquetas…",
+      "next.ol.searchAria": "Buscar en el esquema",
+      "next.ol.addChapter": "Nuevo capítulo",
+      "next.ol.wordsTotal": "{n} palabras",
+      "next.ol.progressAria": "Distribución de estados del manuscrito",
+      "next.ws.useBook": "De este libro",
+      "next.ws.useBookTip": "Rellenar la premisa desde la sinopsis, el capítulo activo o el reparto",
+      "next.ws.noBookContext": "Añade primero una sinopsis o un título de capítulo para usar el contexto de este libro.",
+      "next.ws.imageMood": "Atmósfera",
+      "next.ws.mood.auto": "Por época",
+      "next.ws.mood.atmospheric": "Atmosférica",
+      "next.ws.mood.dramatic": "Dramática",
+      "next.ws.mood.quiet": "Íntima y serena",
+      "next.ws.mood.luminous": "Luminosa",
+      "next.ws.mood.noir": "Sombría"
     },
     "fr": {
       "next.textWarning": "{n} caractère illisible dans « {chapter} » n’a pas pu être conservé et est devenu �.",
@@ -116,7 +154,26 @@
       "next.compareWaits": "La comparaison de ce livre avec votre copie de l’étagère attend qu’une partie arrive dans cet onglet : {what}.",
       "next.goalsWait": "Vos objectifs seront enregistrés dès que tout ce livre sera arrivé dans cet onglet : {what}.",
       "next.goalsNotSaved": "La modification de vos objectifs pour « {title} » n’a pas été enregistrée : le livre a été fermé avant d’être arrivé en entier dans cet onglet.",
-      "next.neverStored": "Cet appareil n’a jamais enregistré le texte de : {what}. Ouvert ici vide ; si un autre onglet détient encore ce texte, il est fusionné, jamais remplacé."
+      "next.neverStored": "Cet appareil n’a jamais enregistré le texte de : {what}. Ouvert ici vide ; si un autre onglet détient encore ce texte, il est fusionné, jamais remplacé.",
+      "next.kerning.settingToggle": "Afficher le crénage dans la barre d’écriture",
+      "next.kerning.settingDesc": "Le crénage ajuste l’espace entre les paires de lettres comme AV et To pour une typographie harmonieuse. Activez-le pour afficher le contrôle de crénage sur la barre d’outils.",
+      "next.kerning.title": "Crénage ({state}) — régler l’espacement des paires de lettres",
+      "next.kerning.sampleLabel": "Aperçu des paires",
+      "next.ol.searchPh": "Rechercher chapitres, synopsis, point de vue, étiquettes…",
+      "next.ol.searchAria": "Rechercher dans le plan",
+      "next.ol.addChapter": "Nouveau chapitre",
+      "next.ol.wordsTotal": "{n} mots",
+      "next.ol.progressAria": "Répartition des statuts du manuscrit",
+      "next.ws.useBook": "Depuis ce livre",
+      "next.ws.useBookTip": "Remplir la prémisse à partir du résumé, du chapitre actif ou des personnages",
+      "next.ws.noBookContext": "Ajoutez d’abord un résumé ou un synopsis de chapitre pour reprendre le contexte du livre.",
+      "next.ws.imageMood": "Ambiance",
+      "next.ws.mood.auto": "Selon l’époque",
+      "next.ws.mood.atmospheric": "Atmosphérique",
+      "next.ws.mood.dramatic": "Dramatique",
+      "next.ws.mood.quiet": "Calme et intime",
+      "next.ws.mood.luminous": "Lumineuse",
+      "next.ws.mood.noir": "Sombre et contrastée"
     },
     "de": {
       "next.textWarning": "{n} beschädigtes Zeichen in „{chapter}“ konnte nicht erhalten werden und wurde zu �.",
@@ -155,7 +212,26 @@
       "next.compareWaits": "Der Vergleich dieses Buches mit Ihrer Regal-Kopie wartet, bis ein Teil davon in diesem Tab angekommen ist: {what}.",
       "next.goalsWait": "Ihre Ziele werden gespeichert, sobald dieses ganze Buch in diesem Tab angekommen ist: {what}.",
       "next.goalsNotSaved": "Die Änderung Ihrer Ziele für „{title}“ wurde nicht gespeichert: Das Buch wurde geschlossen, bevor es ganz in diesem Tab angekommen war.",
-      "next.neverStored": "Dieses Gerät hat diesen Text nie gespeichert: {what}. Hier leer geöffnet; hat ein anderer Tab diesen Text noch, wird er zusammengeführt, nie ersetzt."
+      "next.neverStored": "Dieses Gerät hat diesen Text nie gespeichert: {what}. Hier leer geöffnet; hat ein anderer Tab diesen Text noch, wird er zusammengeführt, nie ersetzt.",
+      "next.kerning.settingToggle": "Unterschneidung in der Schreib-Symbolleiste anzeigen",
+      "next.kerning.settingDesc": "Unterschneidung (Kerning) verfeinert den Abstand zwischen Buchstabenpaaren wie AV und To. Aktivieren Sie diese Option, um die Steuerung direkt in der Schreib-Symbolleiste anzuzeigen.",
+      "next.kerning.title": "Unterschneidung ({state}) — Buchstabenpaar-Abstände anpassen",
+      "next.kerning.sampleLabel": "Paar-Vorschau",
+      "next.ol.searchPh": "Kapitel, Zusammenfassungen, Perspektive, Schlagwörter suchen…",
+      "next.ol.searchAria": "Gliederung durchsuchen",
+      "next.ol.addChapter": "Neues Kapitel",
+      "next.ol.wordsTotal": "{n} Wörter",
+      "next.ol.progressAria": "Statusübersicht des Manuskripts",
+      "next.ws.useBook": "Aus diesem Buch",
+      "next.ws.useBookTip": "Prämisse aus Klappentext, aktuellem Kapitel oder Figuren übernehmen",
+      "next.ws.noBookContext": "Fügen Sie zuerst einen Klappentext oder eine Kapitelzusammenfassung hinzu.",
+      "next.ws.imageMood": "Stimmung",
+      "next.ws.mood.auto": "Epochen-Standard",
+      "next.ws.mood.atmospheric": "Atmosphärisch",
+      "next.ws.mood.dramatic": "Dramatisch",
+      "next.ws.mood.quiet": "Ruhig & intim",
+      "next.ws.mood.luminous": "Lichtdurchflutet",
+      "next.ws.mood.noir": "Dunkel & kontrastreich"
     },
     "it": {
       "next.textWarning": "{n} carattere danneggiato in «{chapter}» non ha potuto essere conservato ed è diventato �.",
@@ -194,7 +270,26 @@
       "next.compareWaits": "Il confronto di questo libro con la tua copia sullo scaffale aspetta che ne arrivi una parte in questa scheda: {what}.",
       "next.goalsWait": "I tuoi obiettivi si salvano appena tutto questo libro sarà arrivato in questa scheda: {what}.",
       "next.goalsNotSaved": "La modifica ai tuoi obiettivi per «{title}» non è stata salvata: il libro è stato chiuso prima di arrivare per intero in questa scheda.",
-      "next.neverStored": "Questo dispositivo non ha mai salvato il testo di: {what}. Aperto qui vuoto; se un’altra scheda ha ancora quel testo, viene unito, mai sostituito."
+      "next.neverStored": "Questo dispositivo non ha mai salvato il testo di: {what}. Aperto qui vuoto; se un’altra scheda ha ancora quel testo, viene unito, mai sostituito.",
+      "next.kerning.settingToggle": "Mostra il controllo di crenatura nella barra di scrittura",
+      "next.kerning.settingDesc": "La crenatura regola lo spazio tra coppie di lettere come AV e To per una composizione più fluida. Attivala per mostrare il controllo di crenatura sulla barra dello scrittore.",
+      "next.kerning.title": "Crenatura ({state}) — regola lo spazio tra coppie di lettere",
+      "next.kerning.sampleLabel": "Anteprima coppie",
+      "next.ol.searchPh": "Cerca capitoli, sinossi, punto di vista, etichette…",
+      "next.ol.searchAria": "Cerca nella scaletta",
+      "next.ol.addChapter": "Nuovo capitolo",
+      "next.ol.wordsTotal": "{n} parole",
+      "next.ol.progressAria": "Ripartizione stati del manoscritto",
+      "next.ws.useBook": "Da questo libro",
+      "next.ws.useBookTip": "Compila la premessa dalla sinossi, dal capitolo attivo o dai personaggi",
+      "next.ws.noBookContext": "Aggiungi prima una descrizione o una sinossi di capitolo per usare il contesto del libro.",
+      "next.ws.imageMood": "Atmosfera",
+      "next.ws.mood.auto": "Predefinita per epoca",
+      "next.ws.mood.atmospheric": "Atmosferica",
+      "next.ws.mood.dramatic": "Drammatica",
+      "next.ws.mood.quiet": "Quieta e intima",
+      "next.ws.mood.luminous": "Luminosa",
+      "next.ws.mood.noir": "Cupa e contrastata"
     },
     "pt": {
       "next.textWarning": "{n} carácter danificado em «{chapter}» não pôde ser mantido e passou a �.",
@@ -233,7 +328,26 @@
       "next.compareWaits": "A comparação deste livro com a sua cópia na estante espera que parte dele chegue a este separador: {what}.",
       "next.goalsWait": "Os seus objetivos são guardados assim que todo este livro tiver chegado a este separador: {what}.",
       "next.goalsNotSaved": "A alteração aos seus objetivos de «{title}» não foi guardada: o livro foi fechado antes de chegar todo a este separador.",
-      "next.neverStored": "Este dispositivo nunca guardou o texto de: {what}. Aberto aqui vazio; se outro separador ainda tiver esse texto, ele é integrado, nunca substituído."
+      "next.neverStored": "Este dispositivo nunca guardou o texto de: {what}. Aberto aqui vazio; se outro separador ainda tiver esse texto, ele é integrado, nunca substituído.",
+      "next.kerning.settingToggle": "Mostrar controlo de kerning na barra de escrita",
+      "next.kerning.settingDesc": "O kerning ajusta o espaço entre pares de letras como AV e To para uma tipografia mais equilibrada. Ative esta opção para mostrar o controlo na barra do escritor.",
+      "next.kerning.title": "Kerning ({state}) — ajustar espaçamento entre pares de letras",
+      "next.kerning.sampleLabel": "Pré-visualização de pares",
+      "next.ol.searchPh": "Pesquisar capítulos, sinopses, ponto de vista, etiquetas…",
+      "next.ol.searchAria": "Pesquisar no esquema",
+      "next.ol.addChapter": "Novo capítulo",
+      "next.ol.wordsTotal": "{n} palavras",
+      "next.ol.progressAria": "Distribuição dos estados do manuscrito",
+      "next.ws.useBook": "Deste livro",
+      "next.ws.useBookTip": "Preencher a premissa a partir da sinopse, do capítulo ativo ou das personagens",
+      "next.ws.noBookContext": "Adicione primeiro uma descrição do livro ou sinopse de capítulo.",
+      "next.ws.imageMood": "Ambiente",
+      "next.ws.mood.auto": "Padrão da época",
+      "next.ws.mood.atmospheric": "Atmosférico",
+      "next.ws.mood.dramatic": "Dramático",
+      "next.ws.mood.quiet": "Sereno e íntimo",
+      "next.ws.mood.luminous": "Luminoso",
+      "next.ws.mood.noir": "Sombrio"
     },
     "nl": {
       "next.textWarning": "{n} beschadigd teken in „{chapter}” kon niet worden behouden en werd �.",
@@ -272,7 +386,26 @@
       "next.compareWaits": "Het vergelijken van dit boek met uw kopie op de boekenplank wacht tot een deel ervan in dit tabblad is aangekomen: {what}.",
       "next.goalsWait": "Uw doelen worden opgeslagen zodra dit hele boek in dit tabblad is aangekomen: {what}.",
       "next.goalsNotSaved": "De wijziging van uw doelen voor ‘{title}’ is niet opgeslagen: het boek werd gesloten voordat het helemaal in dit tabblad was aangekomen.",
-      "next.neverStored": "Dit apparaat heeft deze tekst nooit opgeslagen: {what}. Hier leeg geopend; heeft een ander tabblad die tekst nog, dan wordt hij samengevoegd, nooit vervangen."
+      "next.neverStored": "Dit apparaat heeft deze tekst nooit opgeslagen: {what}. Hier leeg geopend; heeft een ander tabblad die tekst nog, dan wordt hij samengevoegd, nooit vervangen.",
+      "next.kerning.settingToggle": "Kerning-knop tonen op de schrijfbalk",
+      "next.kerning.settingDesc": "Kerning verfijnt de ruimte tussen letterparen zoals AV en To voor een rustiger tekstbeeld. Zet dit aan om een Kerning-knop op de schrijfbalk te tonen.",
+      "next.kerning.title": "Kerning ({state}) — spatiëring per letterpaar aanpassen",
+      "next.kerning.sampleLabel": "Voorbeeldparen",
+      "next.ol.searchPh": "Zoek hoofdstukken, samenvattingen, perspectief, labels…",
+      "next.ol.searchAria": "Zoeken in het overzicht",
+      "next.ol.addChapter": "Nieuw hoofdstuk",
+      "next.ol.wordsTotal": "{n} woorden",
+      "next.ol.progressAria": "Statusoverzicht van het manuscript",
+      "next.ws.useBook": "Uit dit boek",
+      "next.ws.useBookTip": "Vul de premisse vanuit de flaptekst, het actieve hoofdstuk of de personages",
+      "next.ws.noBookContext": "Voeg eerst een flaptekst of hoofdstuksamenvatting toe.",
+      "next.ws.imageMood": "Sfeer",
+      "next.ws.mood.auto": "Standaard voor tijdperk",
+      "next.ws.mood.atmospheric": "Sfeervol",
+      "next.ws.mood.dramatic": "Dramatisch",
+      "next.ws.mood.quiet": "Rustig & intiem",
+      "next.ws.mood.luminous": "Licht & helder",
+      "next.ws.mood.noir": "Donker & stemmig"
     },
     "pl": {
       "next.textWarning": "{n} uszkodzony znak w „{chapter}” nie mógł zostać zachowany i zamienił się w �.",
@@ -311,7 +444,26 @@
       "next.compareWaits": "Porównanie tej książki z jej kopią na półce czeka, aż część z niej dotrze do tej karty: {what}.",
       "next.goalsWait": "Twoje cele zostaną zapisane, gdy cała ta książka dotrze do tej karty: {what}.",
       "next.goalsNotSaved": "Zmiana celów dla „{title}” nie została zapisana: książkę zamknięto, zanim cała dotarła do tej karty.",
-      "next.neverStored": "To urządzenie nigdy nie zapisało tekstu: {what}. Otwarto tu jako pusty; jeśli inna karta wciąż ma ten tekst, zostanie on scalony, nigdy zastąpiony."
+      "next.neverStored": "To urządzenie nigdy nie zapisało tekstu: {what}. Otwarto tu jako pusty; jeśli inna karta wciąż ma ten tekst, zostanie on scalony, nigdy zastąpiony.",
+      "next.kerning.settingToggle": "Pokaż kontrolkę kerningu na pasku pisania",
+      "next.kerning.settingDesc": "Kerning reguluje odstępy między parami liter, takimi jak AV i To, poprawiając rytm tekstu. Włącz tę opcję, aby dodać przycisk kerningu do paska pisarza.",
+      "next.kerning.title": "Kerning ({state}) — odstępy par liter w książce",
+      "next.kerning.sampleLabel": "Podgląd par",
+      "next.ol.searchPh": "Szukaj rozdziałów, streszczeń, POV, tagów…",
+      "next.ol.searchAria": "Przeszukaj plan",
+      "next.ol.addChapter": "Nowy rozdział",
+      "next.ol.wordsTotal": "{n} słów",
+      "next.ol.progressAria": "Podział statusów rękopisu",
+      "next.ws.useBook": "Z tej książki",
+      "next.ws.useBookTip": "Wypełnij założenie z opisu książki, aktywnego rozdziału lub postaci",
+      "next.ws.noBookContext": "Dodaj najpierw opis książki lub streszczenie rozdziału.",
+      "next.ws.imageMood": "Nastrój",
+      "next.ws.mood.auto": "Domyślny dla epoki",
+      "next.ws.mood.atmospheric": "Klimatyczny",
+      "next.ws.mood.dramatic": "Dramatyczny",
+      "next.ws.mood.quiet": "Cichy i kameralny",
+      "next.ws.mood.luminous": "Świetlisty",
+      "next.ws.mood.noir": "Mroczny"
     },
     "ru": {
       "next.textWarning": "{n} повреждённый символ в «{chapter}» не удалось сохранить, и он превратился в �.",
@@ -350,7 +502,26 @@
       "next.compareWaits": "Сравнение этой книги с копией на полке ждёт, пока её часть придёт в эту вкладку: {what}.",
       "next.goalsWait": "Ваши цели сохранятся, как только вся книга придёт в эту вкладку: {what}.",
       "next.goalsNotSaved": "Изменение целей для «{title}» не сохранено: книгу закрыли раньше, чем она целиком пришла в эту вкладку.",
-      "next.neverStored": "Это устройство так и не сохранило текст: {what}. Здесь открыто пустым; если этот текст ещё есть в другой вкладке, он будет объединён, а не заменён."
+      "next.neverStored": "Это устройство так и не сохранило текст: {what}. Здесь открыто пустым; если этот текст ещё есть в другой вкладке, он будет объединён, а не заменён.",
+      "next.kerning.settingToggle": "Показывать кернинг на панели писателя",
+      "next.kerning.settingDesc": "Кернинг регулирует интервал между парами букв (например, AV и To) для более ровного набора. Включите эту опцию, чтобы добавить кнопку кернинга на панель инструментов.",
+      "next.kerning.title": "Кернинг ({state}) — интервал пар букв в книге",
+      "next.kerning.sampleLabel": "Пример пар",
+      "next.ol.searchPh": "Поиск глав, синопсисов, POV, тегов…",
+      "next.ol.searchAria": "Поиск по плану",
+      "next.ol.addChapter": "Новая глава",
+      "next.ol.wordsTotal": "{n} слов",
+      "next.ol.progressAria": "Распределение статусов рукописи",
+      "next.ws.useBook": "Из этой книги",
+      "next.ws.useBookTip": "Заполнить идею из аннотации, активной главы или списка персонажей",
+      "next.ws.noBookContext": "Сначала добавьте аннотацию книги или синопсис главы.",
+      "next.ws.imageMood": "Настроение",
+      "next.ws.mood.auto": "По эпохе",
+      "next.ws.mood.atmospheric": "Атмосферное",
+      "next.ws.mood.dramatic": "Драматичное",
+      "next.ws.mood.quiet": "Тихое и камерное",
+      "next.ws.mood.luminous": "Светлое",
+      "next.ws.mood.noir": "Тёмное и контрастное"
     },
     "tr": {
       "next.textWarning": "“{chapter}” içindeki {n} bozuk karakter korunamadı ve � oldu.",
@@ -389,7 +560,26 @@
       "next.compareWaits": "Bu kitabın raftaki kopyanızla karşılaştırılması, bir kısmının bu sekmeye ulaşmasını bekliyor: {what}.",
       "next.goalsWait": "Hedefleriniz, bu kitabın tamamı bu sekmeye ulaştığında kaydedilir: {what}.",
       "next.goalsNotSaved": "“{title}” için hedeflerinizdeki değişiklik kaydedilmedi: kitap, tamamı bu sekmeye ulaşmadan kapandı.",
-      "next.neverStored": "Bu cihaz şu metni hiç kaydetmedi: {what}. Burada boş açıldı; başka bir sekme bu metni hâlâ tutuyorsa metin birleştirilir, asla üzerine yazılmaz."
+      "next.neverStored": "Bu cihaz şu metni hiç kaydetmedi: {what}. Burada boş açıldı; başka bir sekme bu metni hâlâ tutuyorsa metin birleştirilir, asla üzerine yazılmaz.",
+      "next.kerning.settingToggle": "Yazar araç çubuğunda harf çifti aralığını (kerning) göster",
+      "next.kerning.settingDesc": "Kerning, daha dengeli tipografi için AV ve To gibi harf çiftleri arasındaki boşluğu ayarlar. Yazarken erişmek için yazar araç çubuğunda gösterin.",
+      "next.kerning.title": "Kerning ({state}) — kitap geneli harf çifti aralığı",
+      "next.kerning.sampleLabel": "Çift önizlemesi",
+      "next.ol.searchPh": "Bölüm, özet, bakış açısı, etiket ara…",
+      "next.ol.searchAria": "Taslakta ara",
+      "next.ol.addChapter": "Yeni bölüm",
+      "next.ol.wordsTotal": "{n} kelime",
+      "next.ol.progressAria": "Taslak durum dağılımı",
+      "next.ws.useBook": "Bu kitaptan",
+      "next.ws.useBookTip": "Önermeyi kitabın özetinden, aktif bölümden veya karakterlerden doldur",
+      "next.ws.noBookContext": "Önce kitap açıklaması veya bölüm özeti ekleyin.",
+      "next.ws.imageMood": "Atmosfer",
+      "next.ws.mood.auto": "Dönem varsayılanı",
+      "next.ws.mood.atmospheric": "Atmosferik",
+      "next.ws.mood.dramatic": "Dramatik",
+      "next.ws.mood.quiet": "Sakin ve samimi",
+      "next.ws.mood.luminous": "Aydınlık",
+      "next.ws.mood.noir": "Karanlık ve gizemli"
     },
     "ar": {
       "next.textWarning": "{n} حرف تالف في «{chapter}» تعذّر حفظه وصار �.",
@@ -428,7 +618,26 @@
       "next.compareWaits": "تنتظر مقارنة هذا الكتاب بنسختك على الرف وصول جزء منه إلى علامة التبويب هذه: {what}.",
       "next.goalsWait": "تُحفظ أهدافك حالما يصل هذا الكتاب كله إلى علامة التبويب هذه: {what}.",
       "next.goalsNotSaved": "لم يُحفظ تغيير أهدافك لكتاب «{title}»: أُغلق الكتاب قبل أن يصل كله إلى علامة التبويب هذه.",
-      "next.neverStored": "لم يحفظ هذا الجهاز نص: {what}. فُتح هنا فارغًا؛ وإن كانت علامة تبويب أخرى لا تزال تحتفظ بهذا النص، فإنه يُدمج ولا يُستبدل أبدًا."
+      "next.neverStored": "لم يحفظ هذا الجهاز نص: {what}. فُتح هنا فارغًا؛ وإن كانت علامة تبويب أخرى لا تزال تحتفظ بهذا النص، فإنه يُدمج ولا يُستبدل أبدًا.",
+      "next.kerning.settingToggle": "إظهار أداة ضبط أزواج الأحرف في شريط الكاتب",
+      "next.kerning.settingDesc": "يضبط تقارب أزواج الأحرف مثل AV وTo لتحقيق إخراج طباعي متوازن. فعّل هذا الخيار لإظهار أداة الضبط في شريط أدوات الكاتب.",
+      "next.kerning.title": "ضبط أزواج الأحرف ({state})",
+      "next.kerning.sampleLabel": "معاينة الأزواج",
+      "next.ol.searchPh": "ابحث في الفصول والملخصات والوسوم…",
+      "next.ol.searchAria": "البحث في المخطط",
+      "next.ol.addChapter": "فصل جديد",
+      "next.ol.wordsTotal": "{n} كلمة",
+      "next.ol.progressAria": "توزيع حالات المخطوطة",
+      "next.ws.useBook": "من هذا الكتاب",
+      "next.ws.useBookTip": "ملء الفكرة من نبذة الكتاب أو الفصل النشط أو الشخصيات",
+      "next.ws.noBookContext": "أضف نبذة للكتاب أو ملخصًا للفصل أولًا.",
+      "next.ws.imageMood": "الأجواء",
+      "next.ws.mood.auto": "افتراضي الحقبة",
+      "next.ws.mood.atmospheric": "مُشبَع بالأجواء",
+      "next.ws.mood.dramatic": "درامي",
+      "next.ws.mood.quiet": "هادئ وحميمي",
+      "next.ws.mood.luminous": "مُشرِق",
+      "next.ws.mood.noir": "قاتم ومظلل"
     },
     "hi": {
       "next.textWarning": "“{chapter}” में {n} टूटा हुआ अक्षर रखा नहीं जा सका और � बन गया।",
@@ -467,7 +676,26 @@
       "next.compareWaits": "इस किताब की शेल्फ़ वाली कॉपी से तुलना, इसके एक हिस्से के इस टैब में पहुँचने का इंतज़ार कर रही है: {what}।",
       "next.goalsWait": "जैसे ही यह पूरी किताब इस टैब में पहुँचेगी, आपके लक्ष्य सेव हो जाएँगे: {what}।",
       "next.goalsNotSaved": "“{title}” के लक्ष्यों में किया बदलाव सेव नहीं हुआ: किताब इस टैब में पूरी पहुँचने से पहले ही बंद हो गई।",
-      "next.neverStored": "इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।"
+      "next.neverStored": "इस डिवाइस ने इनका पाठ कभी सेव नहीं किया: {what}। यहाँ यह खाली खुला है; अगर किसी दूसरे टैब में वह पाठ अब भी है, तो वह जोड़ दिया जाता है, कभी बदला नहीं जाता।",
+      "next.kerning.settingToggle": "लेखक टूलबार पर कर्निंग नियंत्रण दिखाएँ",
+      "next.kerning.settingDesc": "कर्निंग AV और To जैसे अक्षर-जोड़ों के बीच की दूरी को संतुलित करता है। लिखते समय इसे सीधे नियंत्रित करने के लिए यह विकल्प चालू करें।",
+      "next.kerning.title": "कर्निंग ({state}) — पुस्तक-व्यापी अक्षर-जोड़ी दूरी",
+      "next.kerning.sampleLabel": "जोड़ी पूर्वावलोकन",
+      "next.ol.searchPh": "अध्याय, सारांश, दृष्टिकोण, टैग खोजें…",
+      "next.ol.searchAria": "रूपरेखा में खोजें",
+      "next.ol.addChapter": "नया अध्याय",
+      "next.ol.wordsTotal": "{n} शब्द",
+      "next.ol.progressAria": "पांडुलिपि स्थिति विवरण",
+      "next.ws.useBook": "इस पुस्तक से",
+      "next.ws.useBookTip": "पुस्तक के परिचय, सक्रिय अध्याय या पात्रों से आधार भरें",
+      "next.ws.noBookContext": "संदर्भ लेने के लिए पहले पुस्तक विवरण या अध्याय सारांश जोड़ें।",
+      "next.ws.imageMood": "मिज़ाज",
+      "next.ws.mood.auto": "कालखंड डिफ़ॉल्ट",
+      "next.ws.mood.atmospheric": "वातावरणीय",
+      "next.ws.mood.dramatic": "नाटकीय",
+      "next.ws.mood.quiet": "शांत और आत्मीय",
+      "next.ws.mood.luminous": "उज्ज्वल",
+      "next.ws.mood.noir": "गहरा और छायादार"
     },
     "mr": {
       "next.textWarning": "“{chapter}” मधील {n} बिघडलेले अक्षर ठेवता आले नाही आणि ते � झाले.",
@@ -506,7 +734,26 @@
       "next.compareWaits": "या पुस्तकाची शेल्फवरील प्रतीशी तुलना, त्याचा काही भाग या टॅबमध्ये पोहोचण्याची वाट पाहत आहे: {what}.",
       "next.goalsWait": "हे संपूर्ण पुस्तक या टॅबमध्ये पोहोचताच तुमची उद्दिष्टे सेव्ह होतील: {what}.",
       "next.goalsNotSaved": "“{title}” च्या उद्दिष्टांतील बदल सेव्ह झाला नाही: पुस्तक या टॅबमध्ये पूर्ण पोहोचण्याआधीच बंद झाले.",
-      "next.neverStored": "या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही."
+      "next.neverStored": "या डिव्हाइसने यांचा मजकूर कधीच सेव्ह केला नाही: {what}. इथे तो रिकामा उघडला आहे; दुसऱ्या टॅबमध्ये तो मजकूर अजून असेल, तर तो जोडला जातो, कधीही बदलला जात नाही.",
+      "next.kerning.settingToggle": "लेखक टूलबारवर कर्निंग नियंत्रण दाखवा",
+      "next.kerning.settingDesc": "कर्निंग AV आणि To सारख्या अक्षर-जोड्यांमधील अंतर संतुलित करते. लिहिताना थेट नियंत्रण मिळवण्यासाठी हा पर्याय सुरू करा.",
+      "next.kerning.title": "कर्निंग ({state}) — पुस्तकव्यापी अक्षर-जोडी अंतर",
+      "next.kerning.sampleLabel": "जोडी पूर्वावलोकन",
+      "next.ol.searchPh": "प्रकरणे, सारांश, दृष्टिकोन, टॅग शोधा…",
+      "next.ol.searchAria": "आराखड्यात शोधा",
+      "next.ol.addChapter": "नवीन प्रकरण",
+      "next.ol.wordsTotal": "{n} शब्द",
+      "next.ol.progressAria": "हस्तलिखित स्थिती विभागणी",
+      "next.ws.useBook": "या पुस्तकातून",
+      "next.ws.useBookTip": "पुस्तकाचा परिचय, सक्रिय प्रकरण किंवा पात्रांमधून कल्पना भरा",
+      "next.ws.noBookContext": "संदर्भ घेण्यासाठी आधी पुस्तक परिचय किंवा प्रकरण सारांश जोडा.",
+      "next.ws.imageMood": "माहौल",
+      "next.ws.mood.auto": "काळानुसार डीफॉल्ट",
+      "next.ws.mood.atmospheric": "वातावरणीय",
+      "next.ws.mood.dramatic": "नाट्यमय",
+      "next.ws.mood.quiet": "शांत आणि जिव्हाळ्याचे",
+      "next.ws.mood.luminous": "प्रकाशमान",
+      "next.ws.mood.noir": "गडद आणि छायामय"
     },
     "ja": {
       "next.textWarning": "「{chapter}」の壊れた文字 {n} 個を保持できず、� になりました。",
@@ -545,7 +792,26 @@
       "next.compareWaits": "この本と本棚のコピーとの比較は、本の一部がこのタブに届くのを待っています：{what}。",
       "next.goalsWait": "この本のすべてがこのタブに届きしだい、目標が保存されます：{what}。",
       "next.goalsNotSaved": "「{title}」の目標の変更は保存されませんでした：本のすべてがこのタブに届く前に、本が閉じられました。",
-      "next.neverStored": "このデバイスには次の本文が一度も保存されていません：{what}。ここでは空の状態で開いています。別のタブにまだその本文があれば、置き換えられることなく統合されます。"
+      "next.neverStored": "このデバイスには次の本文が一度も保存されていません：{what}。ここでは空の状態で開いています。別のタブにまだその本文があれば、置き換えられることなく統合されます。",
+      "next.kerning.settingToggle": "執筆ツールバーにカーニング操作を表示",
+      "next.kerning.settingDesc": "カーニングは AV や To などの文字ペアの間隔を整えます。オンにすると、執筆ツールバーから本全体のカーニングを切り替えられます。",
+      "next.kerning.title": "カーニング（{state}）— 文字ペア間隔の設定",
+      "next.kerning.sampleLabel": "ペアのプレビュー",
+      "next.ol.searchPh": "章・あらすじ・視点・タグを検索…",
+      "next.ol.searchAria": "アウトラインを検索",
+      "next.ol.addChapter": "新しい章",
+      "next.ol.wordsTotal": "{n}語",
+      "next.ol.progressAria": "原稿の進捗内訳",
+      "next.ws.useBook": "この本から引用",
+      "next.ws.useBookTip": "この本の紹介文・現在の章・登場人物から前提を入力",
+      "next.ws.noBookContext": "先に本の紹介文や章のあらすじを入力してください。",
+      "next.ws.imageMood": "雰囲気",
+      "next.ws.mood.auto": "時代設定に合わせる",
+      "next.ws.mood.atmospheric": "情緒的",
+      "next.ws.mood.dramatic": "劇的",
+      "next.ws.mood.quiet": "静かで親密",
+      "next.ws.mood.luminous": "光に満ちた",
+      "next.ws.mood.noir": "陰影の深い"
     },
     "zh-Hans": {
       "next.textWarning": "“{chapter}”中有 {n} 个损坏的字符无法保留，已变成 �。",
@@ -584,7 +850,26 @@
       "next.compareWaits": "将本书与书架副本比较，正在等待本书的一部分到达这个标签页：{what}。",
       "next.goalsWait": "本书全部到达这个标签页后，你的目标就会保存：{what}。",
       "next.goalsNotSaved": "《{title}》的目标更改未保存：本书在全部到达这个标签页之前就已关闭。",
-      "next.neverStored": "这台设备从未保存过以下正文：{what}。这里以空白打开；如果另一个标签页仍保有这些正文，它们会被合并进来，绝不会被替换。"
+      "next.neverStored": "这台设备从未保存过以下正文：{what}。这里以空白打开；如果另一个标签页仍保有这些正文，它们会被合并进来，绝不会被替换。",
+      "next.kerning.settingToggle": "在写作工具栏显示字偶间距（Kerning）控制",
+      "next.kerning.settingDesc": "字偶间距会微调 AV、To 等字母组合的间距，使排版更自然。开启后，写作工具栏将显示字偶间距控制按钮。",
+      "next.kerning.title": "字偶间距（{state}）— 调整全书字偶间距",
+      "next.kerning.sampleLabel": "字对预览",
+      "next.ol.searchPh": "搜索章节、梗概、视角、标签…",
+      "next.ol.searchAria": "搜索大纲",
+      "next.ol.addChapter": "新建章节",
+      "next.ol.wordsTotal": "{n} 字",
+      "next.ol.progressAria": "手稿状态分布",
+      "next.ws.useBook": "取自本书",
+      "next.ws.useBookTip": "从本书简介、当前章节或人物列表中提取前提",
+      "next.ws.noBookContext": "请先填写书籍简介或章节梗概，再从本书提取语境。",
+      "next.ws.imageMood": "氛围",
+      "next.ws.mood.auto": "随时代默认",
+      "next.ws.mood.atmospheric": "氛围感",
+      "next.ws.mood.dramatic": "戏剧张力",
+      "next.ws.mood.quiet": "静谧私密",
+      "next.ws.mood.luminous": "明亮通透",
+      "next.ws.mood.noir": "低光冷峻"
     }
   },
   "html": {
@@ -596,43 +881,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -644,43 +1003,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -692,43 +1125,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -740,43 +1247,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -788,43 +1369,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -836,43 +1491,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -884,43 +1613,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -932,43 +1735,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -980,43 +1857,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -1028,43 +1979,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -1076,43 +2101,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -1124,43 +2223,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }
@@ -1172,43 +2345,117 @@
         "object": {
           "indent": "\n        ",
           "lines": [
-            ["next.textWarning"],
-            ["next.textWarningPlural"],
-            ["next.markRefused"],
-            ["next.snapshotGone"],
-            ["next.bookReplaced"],
-            ["next.themes.everyH"],
-            ["next.themes.everySub"],
-            ["next.themes.account"],
-            ["next.themes.deviceOnly"],
-            ["next.themes.empty"],
-            ["next.themes.keep"],
-            ["next.themes.kept"],
-            ["next.themes.removed"],
-            ["next.themes.offer"],
-            ["next.themes.offerYes"],
-            ["next.themes.offerNo"],
-            ["next.themes.moveOffer"],
-            ["next.themes.moveYes"],
-            ["next.themes.deviceSuffix"],
-            ["next.themes.conflict"],
-            ["next.themes.full"],
-            ["next.themes.refused"],
-            ["next.bodyNotArrived"],
-            ["next.notArrived"],
-            ["next.notArrivedStamp"],
-            ["next.notArrivedPicture"],
-            ["next.arriving"],
-            ["next.arrivingShort"],
-            ["next.partial"],
-            ["next.notArrivedWait"],
-            ["next.shelfWaits"],
-            ["next.panelFailed"],
-            ["next.panelRetry"],
-            ["next.compareWaits"],
-            ["next.goalsWait"],
-            ["next.goalsNotSaved"],
-            ["next.neverStored"]
+            [
+              "next.textWarning"
+            ],
+            [
+              "next.textWarningPlural"
+            ],
+            [
+              "next.markRefused"
+            ],
+            [
+              "next.snapshotGone"
+            ],
+            [
+              "next.bookReplaced"
+            ],
+            [
+              "next.themes.everyH"
+            ],
+            [
+              "next.themes.everySub"
+            ],
+            [
+              "next.themes.account"
+            ],
+            [
+              "next.themes.deviceOnly"
+            ],
+            [
+              "next.themes.empty"
+            ],
+            [
+              "next.themes.keep"
+            ],
+            [
+              "next.themes.kept"
+            ],
+            [
+              "next.themes.removed"
+            ],
+            [
+              "next.themes.offer"
+            ],
+            [
+              "next.themes.offerYes"
+            ],
+            [
+              "next.themes.offerNo"
+            ],
+            [
+              "next.themes.moveOffer"
+            ],
+            [
+              "next.themes.moveYes"
+            ],
+            [
+              "next.themes.deviceSuffix"
+            ],
+            [
+              "next.themes.conflict"
+            ],
+            [
+              "next.themes.full"
+            ],
+            [
+              "next.themes.refused"
+            ],
+            [
+              "next.bodyNotArrived"
+            ],
+            [
+              "next.notArrived"
+            ],
+            [
+              "next.notArrivedStamp"
+            ],
+            [
+              "next.notArrivedPicture"
+            ],
+            [
+              "next.arriving"
+            ],
+            [
+              "next.arrivingShort"
+            ],
+            [
+              "next.partial"
+            ],
+            [
+              "next.notArrivedWait"
+            ],
+            [
+              "next.shelfWaits"
+            ],
+            [
+              "next.panelFailed"
+            ],
+            [
+              "next.panelRetry"
+            ],
+            [
+              "next.compareWaits"
+            ],
+            [
+              "next.goalsWait"
+            ],
+            [
+              "next.goalsNotSaved"
+            ],
+            [
+              "next.neverStored"
+            ]
           ],
           "tail": "\n      "
         }

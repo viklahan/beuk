@@ -861,3 +861,23 @@ test('curated English and Hindi names are woven naturally into fitting rolls wit
 
 
 
+
+test('a premise is used as the writer wrote it: whole up to 14 words; a longer one as its opening words, never cut inside', () => {
+  const run = (premise: string, seed: string) =>
+    (generateDeterministic({ kind: 'prompts', count: 3, language: 'en', promptKind: 'scene', genre: 'literary realism', era: '1920s', premise, seed }).items as PromptItem[]).map((p) => p.prompt);
+  // up to 14 words: whole, a hyphenated word and all
+  const whole = 'the surviving witness from a long-forgotten trial receives an unsigned estate deed';
+  for (const p of run(whole, 'whole')) assert.ok(p.includes(whole), p);
+  // longer, no clause: the writer's opening words, cut just before a preposition, never inside a hyphenated word
+  const long = 'a twelve-year-old ferry hand finds the harbourmaster’s second ledger under the floorboards of the lamp room';
+  for (const p of run(long, 'long')) {
+    assert.ok(p.includes('the matter of a twelve-year-old ferry hand finds the harbourmaster’s second ledger under the floorboards,'), p);
+    assert.equal(p.includes(long), false, p);
+  }
+  // longer, of clauses: the first whole clause, word for word
+  const clauses = 'a lighthouse keeper’s widow keeps the lamp lit, though the board has closed the station and the supply boat no longer calls';
+  for (const p of run(clauses, 'clauses')) assert.ok(p.includes('the matter of a lighthouse keeper’s widow keeps the lamp lit,'), p);
+  // a long run with no clean cut is used whole rather than broken
+  const noCut = 'salt-crusted lantern-glass shards glitter twelve rain-slick granite bollards lining Kepler’s abandoned northern ferry quay tonight again';
+  for (const p of run(noCut, 'nocut')) assert.ok(p.includes(noCut), p);
+});
