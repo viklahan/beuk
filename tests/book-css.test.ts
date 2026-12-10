@@ -39,7 +39,8 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 test('a file of the book (no scope): the representative input, rule by rule where it matters', () => {
   const l = lines();
-  assert.equal(l.length, 203);
+  assert.equal(l.length, 205); // 203 + the writer's sup/sub and s (BEUK:supsubs, 2026-12-09)
+  assert.ok(l.includes('sup.wmark, sub.wmark { font-size: 0.72em; line-height: 0; }') && l.includes('s { text-decoration: line-through; }'));
   assert.equal(l[0], "body { font-family: 'EB Garamond', Georgia, serif; font-size: 100%; line-height: 1.55; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }");
   assert.deepEqual(l.slice(1, 4), ['p { orphans: 2; widows: 2; }', 'p { margin: 0; text-indent: 1.5em; }', 'p.first, blockquote + p, .scene-break + p, h2 + p, h3 + p { text-indent: 0; }']);
   assert.ok(l.includes(".chapter-title { font-family: 'Libre Baskerville', Georgia, serif; font-weight: 600; font-size: 1.85em; line-height: 1.2; margin: 0; text-align: center; }"));
@@ -50,7 +51,7 @@ test('a file of the book (no scope): the representative input, rule by rule wher
   assert.equal(l[l.length - 1], '.vol-rule { margin: 1.4em auto 0 auto; width: 7.5em; max-width: 60%; }');
   // a file never carries the studio's own rules
   for (const s of ['.lay-wide', '.pv-dark', 'rotate(-1.5deg)', "'Patrick Hand'", 'poem-left', 'columns: 2 13em', 'h4.inhead', 'chapter-epigraph', 'plate-whole']) assert.ok(!l.some((x) => x.includes(s)), s);
-  assert.equal(sha(l.join('\n')), '0420819f14f996edd0a28c8c6297f26d6e54b8f62dfcf27b6e2c04caf7ea8e7e', "main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was 2.7600000000000002em, b981ee1d…, the only difference)");
+  assert.equal(sha(l.join('\n')), '84ef8e44651b3c6c13acd8af411737e13798682a58e084408989569de089ce6c', "BEUK:supsubs (2026-12-09) added the writer's sup/sub and s rules; with those two lines taken out this was 0420819f…, which main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was 2.7600000000000002em, b981ee1d…, the only difference)");
 });
 
 test('a scope prefixes every selector, and brings the studio surface\'s own rules', () => {
@@ -72,7 +73,7 @@ test('a scope prefixes every selector, and brings the studio surface\'s own rule
   // the headings below h3 are always on a studio page; the backdrops even while a KDP package is being built
   assert.ok(l.includes('.fc-page h4.inhead, .fc-page h5.inhead, .fc-page h6.inhead { font-size: 1em; }'));
   assert.ok(lines({ scope: sc, noBackdrops: true }).includes('.fc-page .bd-whisper { opacity: 0.13; }'));
-  assert.equal(sha(l.join('\n')), '9f203179def04c33d2ba7b00085be15e96a5468dfdaa6074bd417194d4be1a84', "main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
+  assert.equal(sha(l.join('\n')), 'bf37c2801ddd5e05e798438d85cd4db4eb8e6cf997134a1012038aa7bd74b815', "BEUK:supsubs (2026-12-09) added the writer's sup/sub and s rules; with those two lines taken out this was 9f203179…, which main dca9b7a4's buildBookCss gave this for these inputs, with the drop cap rounded to 2.76em (V 2026-12-02; was a870c298…, the only difference)");
 });
 
 test('the book\'s contents switch their rules on, in a file', () => {

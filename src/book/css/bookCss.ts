@@ -363,6 +363,11 @@ export function composeBookCss(input: BookCssInput): string {
        a plain span (printUnlink) and reads as the words alone. */
     S + "a.ext-link { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }",
     S + "span.ext-link { color: inherit; text-decoration: none; }",
+    /* BEUK:supsubs (V, 2026-12-09) — a raised or lowered figure the writer set: small, and out of the line's spacing
+       so a line holding one is no taller than its neighbours (class "wmark": a note's own <sup> keeps its look); a
+       struck word, struck. */
+    S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
+    S + "s { text-decoration: line-through; }",
     S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
     S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
     S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",
