@@ -17,6 +17,7 @@ A tag typed into the editor, such as `<s>`, now stays the characters typed: it i
 formatting it names.) Where the three are nested with bold, italics or a link in an order the editor cannot write
 back exactly, that stretch is kept as typed, tags and all, so the saved text never changes.
 
+Cut, copy and paste inside the editor keep them; pasted from another program they arrive as plain text.
 The editor has no button to add them; the importers, the third step, bring them in from Word and the other formats.
 The editor and the preview were checked to agree on 9,000 generated passages.
 
