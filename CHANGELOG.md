@@ -9,8 +9,10 @@ to make well.
 The first of three steps toward keeping a manuscript's superscript, subscript and strikethrough when it is imported
 (V, 2026-12-09: "keep what arrives"). Every place a book is shown can now show the three: the preview, print, the
 EPUB, the web book, the Word file and the beta-reader copy. "10³", "H₂O" and a struck word are set as the file set
-them. The word count, Story Insights and the narration script read their words. Nothing writes them yet, so no
-book changes today. The editor and the importers follow in their own changes.
+them. The word count, Story Insights and the narration script read their words. Beuk itself writes none of them
+yet; the editor and the importers follow in their own changes. Until then, text that spells one of these tags out
+(`<sub>2</sub>` typed in the editor, or a .txt or Markdown file that holds it) shows as the formatting it names.
+No book on beuk.studio held any of them when this shipped.
 
 ## 2026-12-09 — Import: a subtitle that reads "Book I of …" is the subtitle
 
