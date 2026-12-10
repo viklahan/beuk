@@ -84,6 +84,9 @@ export function buildProjectArchiveEntries(
   book: Rec,
   t: OutlineTranslator,
   now: Date = new Date(),
+  /** The book file's text as Beuk's own save writes it (buildProjectArchiveBlob passes backupExportText's); without
+   *  it, the unstamped backup Beuk's save itself falls back to. */
+  bookText?: string,
 ): ArchiveEntry[] {
   const prev = c.getState();
   try {
@@ -102,10 +105,10 @@ export function buildProjectArchiveEntries(
     const entries: ArchiveEntry[] = [];
     const used = new Set<string>();
 
-    // 1. Complete book backup (identical format to Beuk's own backup, round-trippable via parseBackup)
+    // 1. The book file, exactly as Beuk's own save writes it (round-trippable via parseBackup)
     const bookPath = backupFilename(meta.title, now);
     used.add(bookPath.toLowerCase());
-    entries.push({ path: bookPath, content: backupJson(book, now) });
+    entries.push({ path: bookPath, content: bookText ?? backupJson(book, now) });
 
     // 2. Readable Markdown outline
     used.add('outline.md');
@@ -189,7 +192,12 @@ export async function buildProjectArchiveBlob(
   const ctor = opts?.JSZipCtor ?? (globalThis as unknown as { JSZip?: JsZipCtor }).JSZip;
   if (!ctor) throw new Error('JSZip is not loaded');
   const zip = new ctor();
-  for (const entry of buildProjectArchiveEntries(c, book, t, opts?.now)) {
+  /* Beuk's own save (BookProvider's backup: backupExportText, unlocked), and when stamping fails the same fallback it
+     takes, so the archive's book file is the file the writer's own save would have given them. */
+  const bookText = await Promise.resolve()
+    .then(() => c.api.backupExportText(book, ''))
+    .then((x: unknown) => (typeof x === 'string' ? x : backupJson(book, opts?.now)), () => backupJson(book, opts?.now));
+  for (const entry of buildProjectArchiveEntries(c, book, t, opts?.now, bookText)) {
     const segs = entry.path.split('/');
     let folder = zip;
     for (let i = 0; i < segs.length - 1; i++) folder = folder.folder(segs[i]!);
