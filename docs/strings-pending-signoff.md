@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-10 (section 53 added: the Editorial Revision Studio, 74 keys, Gemini's English and 14 UNSIGNED drafts; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-10 (section 53 added: the Editorial Revision Studio, 80 keys: Gemini's English and 14 UNSIGNED drafts, and from the fix pass the same day Claude's rewritten shortcut labels, the counts in plural forms and the Suggest-mode toast, all UNSIGNED; 53 joins the sections not approved. Earlier that day, section 52 added: the zen Lo-fi beats scene; earlier, sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -22852,13 +22852,29 @@ Claude's drafts, "lo-fi" kept as each language commonly writes it. No native spe
 - **ja** 日本語: `ローファイ・ビート`
 - **zh-Hans** 简体中文: `低保真节拍`
 
-## 53. The Editorial Revision Studio: Suggest mode, comments, the split view and the selection toolbar (74 keys, 2026-12-10) — unapproved
+## 53. The Editorial Revision Studio: Suggest mode, comments, the split view and the selection toolbar (80 keys, 2026-12-10) — unapproved
 
-UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "Integrate it"), taken from Gemini's `src/i18n/strings/next-strings.json` as received, into their own source `src/i18n/strings/revision.json`: the `next.rev.*` keys and `next.selBar.aria`. The English and the 14 other languages are all Gemini's; Claude changed none of them. English wording is for V to confirm (its shortcuts name Ctrl only, where the studio's other tooltips say Ctrl/Cmd); the 14 other languages are unapproved drafts and have not been reviewed by a native reader. Section 32's Portuguese note may apply here too (Gemini's Portuguese has been Brazilian before); not checked key by key. `next.rev.summary` ("{s} suggestions · {c} comments") and the two toasts ("Accepted {n} suggestion(s)") are not plural forms: one reads "1 suggestions · 1 comments"; making them plural-aware (the studio's plural tables) is V's call, not done here.
+UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "Integrate it"), taken from Gemini's `src/i18n/strings/next-strings.json` as received, into their own source `src/i18n/strings/revision.json`: the `next.rev.*` keys and `next.selBar.aria`. No native reader has read any of them; English wording is for V to confirm.
+
+Whose words each key holds (said again under each key):
+
+- Gemini's, as received: every key not named below (67 keys).
+- Rewritten by Claude in the fix pass of 2026-12-10:
+  - the four shortcut labels (`next.rev.writeTitle`, `suggestTitle`, `commentTitle`, `splitTitle`). Only the shortcut in brackets changed: Suggest mode moved from Ctrl+Shift+E to Ctrl/Cmd+Alt+Shift+X, and each label now says Ctrl/Cmd, as the studio's other shortcut tooltips do (`tool.boldTitle` "Bold (Ctrl/Cmd+B)", in every language). Gemini's German and Italian had Strg+Umschalt and Ctrl+Maiusc, and they now read Ctrl/Cmd like the rest of the German and Italian studio. The rest of each label is Gemini's.
+  - `next.rev.acceptedToast` and `next.rev.rejectedToast`: these were "Accepted {n} suggestion(s)". They are now the singular of a plural pair (`…Plural` holds the other form). Claude rewrote English, es, fr, de, it, pt, nl, ar, hi and mr. Gemini's pl, ru, tr, ja and zh-Hans were already right for any number, so they are kept as Gemini wrote them, the same text in both keys of the pair.
+- New in the fix pass, Claude's drafts: `next.rev.suggestKeepsWords` (the toast when Suggest mode refuses a change of form or an undo) and the summary's counts, `next.rev.summarySug` / `…Plural` and `next.rev.summaryCom` / `…Plural`. These replace Gemini's `next.rev.summary` ("{s} suggestions · {c} comments"), which read "1 suggestions".
+
+How the counts read: `t(key, { count })` picks the CLDR plural category. The key itself is "one"; the `…Plural` twin is the rest. Polish, Russian and Arabic have extra forms, which are in `src/i18n/strings/plurals-side.json` (UI_PLURAL_FORMS) and listed under their keys below. `studio/test/keys.test.ts` checks one count of each form in en, fr, de, pl, ru and ar.
+
+Portuguese: Beuk's Portuguese pack is European, and Gemini's Portuguese has been Brazilian before (section 32). Following the coordinator's ruling, Gemini's `pt` text is left as written. Claude's new `pt` drafts follow Gemini's usage ("aceita"/"aceitas"; European Portuguese would say "aceite"/"aceites"). No key has been checked against European usage.
+
+Not plural forms, on purpose: `next.rev.timeMinAgo` / `timeHrAgo` ("{n}m ago", "{n}h ago") are abbreviations in every language, with no noun to agree with the number.
 
 ### `next.rev.writeMode`
 
-- **en** (source, Gemini's, unapproved): Write
+*Gemini's*
+
+- **en** (source, unapproved): Write
 - **es** Español: `Escribir`
 - **fr** Français: `Écrire`
 - **de** Deutsch: `Schreiben`
@@ -22876,25 +22892,29 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.writeTitle`
 
-- **en** (source, Gemini's, unapproved): Write mode — edits change the chapter directly (Ctrl+Shift+E)
-- **es** Español: `Modo escritura — los cambios modifican el capítulo directamente (Ctrl+Shift+E)`
-- **fr** Français: `Mode écriture — les modifications changent le chapitre directement (Ctrl+Shift+E)`
-- **de** Deutsch: `Schreibmodus — Änderungen bearbeiten das Kapitel direkt (Strg+Umschalt+E)`
-- **it** Italiano: `Modalità scrittura — le modifiche cambiano direttamente il capitolo (Ctrl+Maiusc+E)`
-- **pt** Português: `Modo escrita — as alterações modificam o capítulo diretamente (Ctrl+Shift+E)`
-- **nl** Nederlands: `Schrijfmodus — bewerkingen wijzigen het hoofdstuk rechtstreeks (Ctrl+Shift+E)`
-- **pl** Polski: `Tryb pisania — zmiany modyfikują rozdział bezpośrednio (Ctrl+Shift+E)`
-- **ru** Русский: `Режим правки — изменения вносятся в главу напрямую (Ctrl+Shift+E)`
-- **tr** Türkçe: `Yazma modu — düzenlemeler bölümü doğrudan değiştirir (Ctrl+Shift+E)`
-- **ar** العربية: `وضع الكتابة — التعديلات تُغيّر الفصل مباشرةً (Ctrl+Shift+E)`
-- **hi** हिन्दी: `लेखन मोड — संपादन सीधे अध्याय को बदलते हैं (Ctrl+Shift+E)`
-- **mr** मराठी: `लेखन मोड — संपादने थेट प्रकरणात बदल करतात (Ctrl+Shift+E)`
-- **ja** 日本語: `執筆モード — 編集内容を章に直接反映します (Ctrl+Shift+E)`
-- **zh-Hans** 简体中文: `写作模式 — 编辑将直接修改章节正文 (Ctrl+Shift+E)`
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+- **en** (source, unapproved): Write mode — edits change the chapter directly (Ctrl/Cmd+Alt+Shift+X)
+- **es** Español: `Modo escritura — los cambios modifican el capítulo directamente (Ctrl/Cmd+Alt+Shift+X)`
+- **fr** Français: `Mode écriture — les modifications changent le chapitre directement (Ctrl/Cmd+Alt+Shift+X)`
+- **de** Deutsch: `Schreibmodus — Änderungen bearbeiten das Kapitel direkt (Ctrl/Cmd+Alt+Shift+X)`
+- **it** Italiano: `Modalità scrittura — le modifiche cambiano direttamente il capitolo (Ctrl/Cmd+Alt+Shift+X)`
+- **pt** Português: `Modo escrita — as alterações modificam o capítulo diretamente (Ctrl/Cmd+Alt+Shift+X)`
+- **nl** Nederlands: `Schrijfmodus — bewerkingen wijzigen het hoofdstuk rechtstreeks (Ctrl/Cmd+Alt+Shift+X)`
+- **pl** Polski: `Tryb pisania — zmiany modyfikują rozdział bezpośrednio (Ctrl/Cmd+Alt+Shift+X)`
+- **ru** Русский: `Режим правки — изменения вносятся в главу напрямую (Ctrl/Cmd+Alt+Shift+X)`
+- **tr** Türkçe: `Yazma modu — düzenlemeler bölümü doğrudan değiştirir (Ctrl/Cmd+Alt+Shift+X)`
+- **ar** العربية: `وضع الكتابة — التعديلات تُغيّر الفصل مباشرةً (Ctrl/Cmd+Alt+Shift+X)`
+- **hi** हिन्दी: `लेखन मोड — संपादन सीधे अध्याय को बदलते हैं (Ctrl/Cmd+Alt+Shift+X)`
+- **mr** मराठी: `लेखन मोड — संपादने थेट प्रकरणात बदल करतात (Ctrl/Cmd+Alt+Shift+X)`
+- **ja** 日本語: `執筆モード — 編集内容を章に直接反映します (Ctrl/Cmd+Alt+Shift+X)`
+- **zh-Hans** 简体中文: `写作模式 — 编辑将直接修改章节正文 (Ctrl/Cmd+Alt+Shift+X)`
 
 ### `next.rev.suggestMode`
 
-- **en** (source, Gemini's, unapproved): Suggest
+*Gemini's*
+
+- **en** (source, unapproved): Suggest
 - **es** Español: `Sugerir`
 - **fr** Français: `Suggérer`
 - **de** Deutsch: `Vorschlagen`
@@ -22912,25 +22932,29 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.suggestTitle`
 
-- **en** (source, Gemini's, unapproved): Suggesting mode — track edits as reviewable suggestions (Ctrl+Shift+E)
-- **es** Español: `Modo sugerencia — registra cambios como sugerencias revisables (Ctrl+Shift+E)`
-- **fr** Français: `Mode suggestion — suit les modifications comme suggestions révisables (Ctrl+Shift+E)`
-- **de** Deutsch: `Vorschlagsmodus — Änderungen als prüfbare Vorschläge verfolgen (Strg+Umschalt+E)`
-- **it** Italiano: `Modalità suggerimento — traccia le modifiche come proposte da approvare (Ctrl+Maiusc+E)`
-- **pt** Português: `Modo sugestão — registra alterações como sugestões revisáveis (Ctrl+Shift+E)`
-- **nl** Nederlands: `Voorstelmodus — volg bewerkingen als controleerbare voorstellen (Ctrl+Shift+E)`
-- **pl** Polski: `Tryb sugestii — śledź zmiany jako propozycje do akceptacji (Ctrl+Shift+E)`
-- **ru** Русский: `Режим предложений — отслеживать правки для последующей проверки (Ctrl+Shift+E)`
-- **tr** Türkçe: `Öneri modu — düzenlemeleri incelenebilir öneriler olarak izle (Ctrl+Shift+E)`
-- **ar** العربية: `وضع الاقتراح — تتبّع التعديلات كمقترحات قابلة للمراجعة (Ctrl+Shift+E)`
-- **hi** हिन्दी: `सुझाव मोड — संपादनों को समीक्षा योग्य सुझावों के रूप में ट्रैक करें (Ctrl+Shift+E)`
-- **mr** मराठी: `सुचवणी मोड — संपादने तपासण्यायोग्य सूचनांप्रमाणे नोंदवा (Ctrl+Shift+E)`
-- **ja** 日本語: `提案モード — 編集内容をレビュー可能な提案として記録します (Ctrl+Shift+E)`
-- **zh-Hans** 简体中文: `建议模式 — 将修改记录为可审阅的修订建议 (Ctrl+Shift+E)`
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+- **en** (source, unapproved): Suggesting mode — track edits as reviewable suggestions (Ctrl/Cmd+Alt+Shift+X)
+- **es** Español: `Modo sugerencia — registra cambios como sugerencias revisables (Ctrl/Cmd+Alt+Shift+X)`
+- **fr** Français: `Mode suggestion — suit les modifications comme suggestions révisables (Ctrl/Cmd+Alt+Shift+X)`
+- **de** Deutsch: `Vorschlagsmodus — Änderungen als prüfbare Vorschläge verfolgen (Ctrl/Cmd+Alt+Shift+X)`
+- **it** Italiano: `Modalità suggerimento — traccia le modifiche come proposte da approvare (Ctrl/Cmd+Alt+Shift+X)`
+- **pt** Português: `Modo sugestão — registra alterações como sugestões revisáveis (Ctrl/Cmd+Alt+Shift+X)`
+- **nl** Nederlands: `Voorstelmodus — volg bewerkingen als controleerbare voorstellen (Ctrl/Cmd+Alt+Shift+X)`
+- **pl** Polski: `Tryb sugestii — śledź zmiany jako propozycje do akceptacji (Ctrl/Cmd+Alt+Shift+X)`
+- **ru** Русский: `Режим предложений — отслеживать правки для последующей проверки (Ctrl/Cmd+Alt+Shift+X)`
+- **tr** Türkçe: `Öneri modu — düzenlemeleri incelenebilir öneriler olarak izle (Ctrl/Cmd+Alt+Shift+X)`
+- **ar** العربية: `وضع الاقتراح — تتبّع التعديلات كمقترحات قابلة للمراجعة (Ctrl/Cmd+Alt+Shift+X)`
+- **hi** हिन्दी: `सुझाव मोड — संपादनों को समीक्षा योग्य सुझावों के रूप में ट्रैक करें (Ctrl/Cmd+Alt+Shift+X)`
+- **mr** मराठी: `सुचवणी मोड — संपादने तपासण्यायोग्य सूचनांप्रमाणे नोंदवा (Ctrl/Cmd+Alt+Shift+X)`
+- **ja** 日本語: `提案モード — 編集内容をレビュー可能な提案として記録します (Ctrl/Cmd+Alt+Shift+X)`
+- **zh-Hans** 简体中文: `建议模式 — 将修改记录为可审阅的修订建议 (Ctrl/Cmd+Alt+Shift+X)`
 
 ### `next.rev.comment`
 
-- **en** (source, Gemini's, unapproved): Comment
+*Gemini's*
+
+- **en** (source, unapproved): Comment
 - **es** Español: `Comentar`
 - **fr** Français: `Commenter`
 - **de** Deutsch: `Kommentar`
@@ -22948,25 +22972,29 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.commentTitle`
 
-- **en** (source, Gemini's, unapproved): Add an inline comment on the selected passage (Ctrl+Alt+M)
-- **es** Español: `Añadir un comentario en línea al pasaje seleccionado (Ctrl+Alt+M)`
-- **fr** Français: `Ajouter un commentaire en ligne sur le passage sélectionné (Ctrl+Alt+M)`
-- **de** Deutsch: `Einen Inline-Kommentar zur markierten Stelle hinzufügen (Strg+Alt+M)`
-- **it** Italiano: `Aggiungi un commento in linea al brano selezionato (Ctrl+Alt+M)`
-- **pt** Português: `Adicionar um comentário em linha ao trecho selecionado (Ctrl+Alt+M)`
-- **nl** Nederlands: `Voeg een opmerking toe aan de geselecteerde passage (Ctrl+Alt+M)`
-- **pl** Polski: `Dodaj komentarz w tekście do zaznaczonego fragmentu (Ctrl+Alt+M)`
-- **ru** Русский: `Добавить встроенный комментарий к выделенному фрагменту (Ctrl+Alt+M)`
-- **tr** Türkçe: `Seçili pasaja satır içi yorum ekle (Ctrl+Alt+M)`
-- **ar** العربية: `أضف تعليقًا مضمّنًا على المقطع المحدد (Ctrl+Alt+M)`
-- **hi** हिन्दी: `चयनित अंश पर इनलाइन टिप्पणी जोड़ें (Ctrl+Alt+M)`
-- **mr** मराठी: `निवडलेल्या उताऱ्यावर इनलाइन टीप जोडा (Ctrl+Alt+M)`
-- **ja** 日本語: `選択した箇所にインラインコメントを追加 (Ctrl+Alt+M)`
-- **zh-Hans** 简体中文: `为选中段落添加行内批注 (Ctrl+Alt+M)`
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+- **en** (source, unapproved): Add an inline comment on the selected passage (Ctrl/Cmd+Alt+M)
+- **es** Español: `Añadir un comentario en línea al pasaje seleccionado (Ctrl/Cmd+Alt+M)`
+- **fr** Français: `Ajouter un commentaire en ligne sur le passage sélectionné (Ctrl/Cmd+Alt+M)`
+- **de** Deutsch: `Einen Inline-Kommentar zur markierten Stelle hinzufügen (Ctrl/Cmd+Alt+M)`
+- **it** Italiano: `Aggiungi un commento in linea al brano selezionato (Ctrl/Cmd+Alt+M)`
+- **pt** Português: `Adicionar um comentário em linha ao trecho selecionado (Ctrl/Cmd+Alt+M)`
+- **nl** Nederlands: `Voeg een opmerking toe aan de geselecteerde passage (Ctrl/Cmd+Alt+M)`
+- **pl** Polski: `Dodaj komentarz w tekście do zaznaczonego fragmentu (Ctrl/Cmd+Alt+M)`
+- **ru** Русский: `Добавить встроенный комментарий к выделенному фрагменту (Ctrl/Cmd+Alt+M)`
+- **tr** Türkçe: `Seçili pasaja satır içi yorum ekle (Ctrl/Cmd+Alt+M)`
+- **ar** العربية: `أضف تعليقًا مضمّنًا على المقطع المحدد (Ctrl/Cmd+Alt+M)`
+- **hi** हिन्दी: `चयनित अंश पर इनलाइन टिप्पणी जोड़ें (Ctrl/Cmd+Alt+M)`
+- **mr** मराठी: `निवडलेल्या उताऱ्यावर इनलाइन टीप जोडा (Ctrl/Cmd+Alt+M)`
+- **ja** 日本語: `選択した箇所にインラインコメントを追加 (Ctrl/Cmd+Alt+M)`
+- **zh-Hans** 简体中文: `为选中段落添加行内批注 (Ctrl/Cmd+Alt+M)`
 
 ### `next.rev.split`
 
-- **en** (source, Gemini's, unapproved): Split
+*Gemini's*
+
+- **en** (source, unapproved): Split
 - **es** Español: `Dividir`
 - **fr** Français: `Scinder`
 - **de** Deutsch: `Teilen`
@@ -22984,25 +23012,29 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.splitTitle`
 
-- **en** (source, Gemini's, unapproved): Toggle side-by-side reference pane (Ctrl+\)
-- **es** Español: `Alternar panel de referencia en paralelo (Ctrl+\)`
-- **fr** Français: `Afficher ou masquer le volet de référence côte à côte (Ctrl+\)`
-- **de** Deutsch: `Referenzbereich nebeneinander ein- oder ausblenden (Strg+\)`
-- **it** Italiano: `Mostra o nascondi il pannello di riferimento affiancato (Ctrl+\)`
-- **pt** Português: `Alternar painel de referência lado a lado (Ctrl+\)`
-- **nl** Nederlands: `Referentiepaneel naast elkaar tonen of verbergen (Ctrl+\)`
-- **pl** Polski: `Przełącz boczny panel odniesienia obok tekstu (Ctrl+\)`
-- **ru** Русский: `Открыть или скрыть боковую панель сравнения (Ctrl+\)`
-- **tr** Türkçe: `Yan yana referans bölmesini aç/kapat (Ctrl+\)`
-- **ar** العربية: `إظهار أو إخفاء لوحة المرجع الجانبية (Ctrl+\)`
-- **hi** हिन्दी: `साथ-साथ संदर्भ पैनल टॉगल करें (Ctrl+\)`
-- **mr** मराठी: `शेजारील संदर्भ पटल उघडा किंवा बंद करा (Ctrl+\)`
-- **ja** 日本語: `左右分割の参照ペインを切り替え (Ctrl+\)`
-- **zh-Hans** 简体中文: `切换并排参考面板 (Ctrl+\)`
+*Gemini's, its shortcut rewritten by Claude in the fix pass*
+
+- **en** (source, unapproved): Toggle side-by-side reference pane (Ctrl/Cmd+\)
+- **es** Español: `Alternar panel de referencia en paralelo (Ctrl/Cmd+\)`
+- **fr** Français: `Afficher ou masquer le volet de référence côte à côte (Ctrl/Cmd+\)`
+- **de** Deutsch: `Referenzbereich nebeneinander ein- oder ausblenden (Ctrl/Cmd+\)`
+- **it** Italiano: `Mostra o nascondi il pannello di riferimento affiancato (Ctrl/Cmd+\)`
+- **pt** Português: `Alternar painel de referência lado a lado (Ctrl/Cmd+\)`
+- **nl** Nederlands: `Referentiepaneel naast elkaar tonen of verbergen (Ctrl/Cmd+\)`
+- **pl** Polski: `Przełącz boczny panel odniesienia obok tekstu (Ctrl/Cmd+\)`
+- **ru** Русский: `Открыть или скрыть боковую панель сравнения (Ctrl/Cmd+\)`
+- **tr** Türkçe: `Yan yana referans bölmesini aç/kapat (Ctrl/Cmd+\)`
+- **ar** العربية: `إظهار أو إخفاء لوحة المرجع الجانبية (Ctrl/Cmd+\)`
+- **hi** हिन्दी: `साथ-साथ संदर्भ पैनल टॉगल करें (Ctrl/Cmd+\)`
+- **mr** मराठी: `शेजारील संदर्भ पटल उघडा किंवा बंद करा (Ctrl/Cmd+\)`
+- **ja** 日本語: `左右分割の参照ペインを切り替え (Ctrl/Cmd+\)`
+- **zh-Hans** 简体中文: `切换并排参考面板 (Ctrl/Cmd+\)`
 
 ### `next.rev.barSuggesting`
 
-- **en** (source, Gemini's, unapproved): Suggesting mode — edits stay reviewable until accepted
+*Gemini's*
+
+- **en** (source, unapproved): Suggesting mode — edits stay reviewable until accepted
 - **es** Español: `Modo sugerencia — los cambios siguen revisables hasta aceptarlos`
 - **fr** Français: `Mode suggestion — les modifications restent révisables jusqu’à acceptation`
 - **de** Deutsch: `Vorschlagsmodus — Änderungen bleiben bis zur Annahme prüfbar`
@@ -23020,7 +23052,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.barEditing`
 
-- **en** (source, Gemini's, unapproved): Editorial notes
+*Gemini's*
+
+- **en** (source, unapproved): Editorial notes
 - **es** Español: `Notas editoriales`
 - **fr** Français: `Notes éditoriales`
 - **de** Deutsch: `Redaktionsnotizen`
@@ -23036,27 +23070,97 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 - **ja** 日本語: `編集ノート`
 - **zh-Hans** 简体中文: `编辑批注`
 
-### `next.rev.summary`
+### `next.rev.summarySug`
 
-- **en** (source, Gemini's, unapproved): {s} suggestions · {c} comments
-- **es** Español: `{s} sugerencias · {c} comentarios`
-- **fr** Français: `{s} suggestions · {c} commentaires`
-- **de** Deutsch: `{s} Vorschläge · {c} Kommentare`
-- **it** Italiano: `{s} suggerimenti · {c} commenti`
-- **pt** Português: `{s} sugestões · {c} comentários`
-- **nl** Nederlands: `{s} voorstellen · {c} opmerkingen`
-- **pl** Polski: `{s} sugestie · {c} komentarze`
-- **ru** Русский: `Предложений: {s} · Комментариев: {c}`
-- **tr** Türkçe: `{s} öneri · {c} yorum`
-- **ar** العربية: `{s} مقترحات · {c} تعليقات`
-- **hi** हिन्दी: `{s} सुझाव · {c} टिप्पणियाँ`
-- **mr** मराठी: `{s} सूचना · {c} टीपा`
-- **ja** 日本語: `提案 {s}件 · コメント {c}件`
-- **zh-Hans** 简体中文: `{s} 条建议 · {c} 条批注`
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): {n} suggestion
+- **es** Español: `{n} sugerencia`
+- **fr** Français: `{n} suggestion`
+- **de** Deutsch: `{n} Vorschlag`
+- **it** Italiano: `{n} suggerimento`
+- **pt** Português: `{n} sugestão`
+- **nl** Nederlands: `{n} voorstel`
+- **pl** Polski: `{n} sugestia`
+- **ru** Русский: `{n} предложение`
+- **tr** Türkçe: `{n} öneri`
+- **ar** العربية: `{n} مقترح`
+- **hi** हिन्दी: `{n} सुझाव`
+- **mr** मराठी: `{n} सूचना`
+- **ja** 日本語: `提案 {n}件`
+- **zh-Hans** 简体中文: `{n} 条建议`
+- **pl** extra plural forms (plurals-side.json, Claude's draft): many `{n} sugestii`
+- **ru** extra plural forms (plurals-side.json, Claude's draft): few `{n} предложения`
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `مقترحان`, few `{n} مقترحات`
+
+### `next.rev.summarySugPlural`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): {n} suggestions
+- **es** Español: `{n} sugerencias`
+- **fr** Français: `{n} suggestions`
+- **de** Deutsch: `{n} Vorschläge`
+- **it** Italiano: `{n} suggerimenti`
+- **pt** Português: `{n} sugestões`
+- **nl** Nederlands: `{n} voorstellen`
+- **pl** Polski: `{n} sugestie`
+- **ru** Русский: `{n} предложений`
+- **tr** Türkçe: `{n} öneri`
+- **ar** العربية: `{n} مقترحًا`
+- **hi** हिन्दी: `{n} सुझाव`
+- **mr** मराठी: `{n} सूचना`
+- **ja** 日本語: `提案 {n}件`
+- **zh-Hans** 简体中文: `{n} 条建议`
+
+### `next.rev.summaryCom`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): {n} comment
+- **es** Español: `{n} comentario`
+- **fr** Français: `{n} commentaire`
+- **de** Deutsch: `{n} Kommentar`
+- **it** Italiano: `{n} commento`
+- **pt** Português: `{n} comentário`
+- **nl** Nederlands: `{n} opmerking`
+- **pl** Polski: `{n} komentarz`
+- **ru** Русский: `{n} комментарий`
+- **tr** Türkçe: `{n} yorum`
+- **ar** العربية: `{n} تعليق`
+- **hi** हिन्दी: `{n} टिप्पणी`
+- **mr** मराठी: `{n} टीप`
+- **ja** 日本語: `コメント {n}件`
+- **zh-Hans** 简体中文: `{n} 条批注`
+- **pl** extra plural forms (plurals-side.json, Claude's draft): many `{n} komentarzy`
+- **ru** extra plural forms (plurals-side.json, Claude's draft): few `{n} комментария`
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `تعليقان`, few `{n} تعليقات`
+
+### `next.rev.summaryComPlural`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): {n} comments
+- **es** Español: `{n} comentarios`
+- **fr** Français: `{n} commentaires`
+- **de** Deutsch: `{n} Kommentare`
+- **it** Italiano: `{n} commenti`
+- **pt** Português: `{n} comentários`
+- **nl** Nederlands: `{n} opmerkingen`
+- **pl** Polski: `{n} komentarze`
+- **ru** Русский: `{n} комментариев`
+- **tr** Türkçe: `{n} yorum`
+- **ar** العربية: `{n} تعليقًا`
+- **hi** हिन्दी: `{n} टिप्पणियाँ`
+- **mr** मराठी: `{n} टीपा`
+- **ja** 日本語: `コメント {n}件`
+- **zh-Hans** 简体中文: `{n} 条批注`
 
 ### `next.rev.prev`
 
-- **en** (source, Gemini's, unapproved): Previous item
+*Gemini's*
+
+- **en** (source, unapproved): Previous item
 - **es** Español: `Elemento anterior`
 - **fr** Français: `Élément précédent`
 - **de** Deutsch: `Vorheriger Eintrag`
@@ -23074,7 +23178,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.next`
 
-- **en** (source, Gemini's, unapproved): Next item
+*Gemini's*
+
+- **en** (source, unapproved): Next item
 - **es** Español: `Siguiente elemento`
 - **fr** Français: `Élément suivant`
 - **de** Deutsch: `Nächster Eintrag`
@@ -23092,7 +23198,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.accept`
 
-- **en** (source, Gemini's, unapproved): Accept
+*Gemini's*
+
+- **en** (source, unapproved): Accept
 - **es** Español: `Aceptar`
 - **fr** Français: `Accepter`
 - **de** Deutsch: `Annehmen`
@@ -23110,7 +23218,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.acceptTip`
 
-- **en** (source, Gemini's, unapproved): Apply this suggested edit to the chapter
+*Gemini's*
+
+- **en** (source, unapproved): Apply this suggested edit to the chapter
 - **es** Español: `Aplicar esta sugerencia al capítulo`
 - **fr** Français: `Appliquer cette suggestion au chapitre`
 - **de** Deutsch: `Diesen Vorschlag auf das Kapitel anwenden`
@@ -23128,7 +23238,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.reject`
 
-- **en** (source, Gemini's, unapproved): Reject
+*Gemini's*
+
+- **en** (source, unapproved): Reject
 - **es** Español: `Rechazar`
 - **fr** Français: `Refuser`
 - **de** Deutsch: `Ablehnen`
@@ -23146,7 +23258,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.rejectTip`
 
-- **en** (source, Gemini's, unapproved): Dismiss this suggestion without changing the chapter
+*Gemini's*
+
+- **en** (source, unapproved): Dismiss this suggestion without changing the chapter
 - **es** Español: `Descartar esta sugerencia sin cambiar el capítulo`
 - **fr** Français: `Ignorer cette suggestion sans modifier le chapitre`
 - **de** Deutsch: `Diesen Vorschlag verwerfen, ohne das Kapitel zu ändern`
@@ -23164,7 +23278,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.acceptAll`
 
-- **en** (source, Gemini's, unapproved): Accept all
+*Gemini's*
+
+- **en** (source, unapproved): Accept all
 - **es** Español: `Aceptar todo`
 - **fr** Français: `Tout accepter`
 - **de** Deutsch: `Alle annehmen`
@@ -23182,7 +23298,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.acceptAllTip`
 
-- **en** (source, Gemini's, unapproved): Apply every open suggestion in this chapter
+*Gemini's*
+
+- **en** (source, unapproved): Apply every open suggestion in this chapter
 - **es** Español: `Aplicar todas las sugerencias abiertas de este capítulo`
 - **fr** Français: `Appliquer toutes les suggestions ouvertes de ce chapitre`
 - **de** Deutsch: `Alle offenen Vorschläge in diesem Kapitel übernehmen`
@@ -23200,7 +23318,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.rejectAll`
 
-- **en** (source, Gemini's, unapproved): Reject all
+*Gemini's*
+
+- **en** (source, unapproved): Reject all
 - **es** Español: `Rechazar todo`
 - **fr** Français: `Tout refuser`
 - **de** Deutsch: `Alle ablehnen`
@@ -23218,7 +23338,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.rejectAllTip`
 
-- **en** (source, Gemini's, unapproved): Dismiss every open suggestion in this chapter
+*Gemini's*
+
+- **en** (source, unapproved): Dismiss every open suggestion in this chapter
 - **es** Español: `Descartar todas las sugerencias abiertas de este capítulo`
 - **fr** Français: `Ignorer toutes les suggestions ouvertes de ce chapitre`
 - **de** Deutsch: `Alle offenen Vorschläge in diesem Kapitel verwerfen`
@@ -23236,43 +23358,91 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.acceptedToast`
 
-- **en** (source, Gemini's, unapproved): Accepted {n} suggestion(s)
-- **es** Español: `Se aceptaron {n} sugerencia(s)`
-- **fr** Français: `{n} suggestion(s) acceptée(s)`
-- **de** Deutsch: `{n} Vorschlag/Vorschläge angenommen`
+*rewritten by Claude in the fix pass as the singular of a plural pair*
+
+- **en** (source, unapproved): Accepted {n} suggestion
+- **es** Español: `Se aceptó {n} sugerencia`
+- **fr** Français: `{n} suggestion acceptée`
+- **de** Deutsch: `{n} Vorschlag angenommen`
+- **it** Italiano: `Accettato {n} suggerimento`
+- **pt** Português: `{n} sugestão aceita`
+- **nl** Nederlands: `{n} voorstel geaccepteerd`
+- **pl** Polski: `Zaakceptowano sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Принято предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri kabul edildi` *(Gemini's, kept)*
+- **ar** العربية: `تم قبول {n} مقترح`
+- **hi** हिन्दी: `{n} सुझाव स्वीकार किया गया`
+- **mr** मराठी: `{n} सूचना स्वीकारली`
+- **ja** 日本語: `{n}件の提案を承認しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已接受 {n} 条建议` *(Gemini's, kept)*
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `تم قبول مقترحين`, few `تم قبول {n} مقترحات`
+
+### `next.rev.acceptedToastPlural`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): Accepted {n} suggestions
+- **es** Español: `Se aceptaron {n} sugerencias`
+- **fr** Français: `{n} suggestions acceptées`
+- **de** Deutsch: `{n} Vorschläge angenommen`
 - **it** Italiano: `Accettati {n} suggerimenti`
-- **pt** Português: `{n} sugestão(ões) aceita(s)`
-- **nl** Nederlands: `{n} voorstel(len) geaccepteerd`
-- **pl** Polski: `Zaakceptowano sugestii: {n}`
-- **ru** Русский: `Принято предложений: {n}`
-- **tr** Türkçe: `{n} öneri kabul edildi`
-- **ar** العربية: `تم قبول {n} مقترح(ات)`
+- **pt** Português: `{n} sugestões aceitas`
+- **nl** Nederlands: `{n} voorstellen geaccepteerd`
+- **pl** Polski: `Zaakceptowano sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Принято предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri kabul edildi` *(Gemini's, kept)*
+- **ar** العربية: `تم قبول {n} مقترحًا`
 - **hi** हिन्दी: `{n} सुझाव स्वीकार किए गए`
 - **mr** मराठी: `{n} सूचना स्वीकारल्या`
-- **ja** 日本語: `{n}件の提案を承認しました`
-- **zh-Hans** 简体中文: `已接受 {n} 条建议`
+- **ja** 日本語: `{n}件の提案を承認しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已接受 {n} 条建议` *(Gemini's, kept)*
 
 ### `next.rev.rejectedToast`
 
-- **en** (source, Gemini's, unapproved): Dismissed {n} suggestion(s)
-- **es** Español: `Se descartaron {n} sugerencia(s)`
-- **fr** Français: `{n} suggestion(s) refusée(s)`
-- **de** Deutsch: `{n} Vorschlag/Vorschläge abgelehnt`
+*rewritten by Claude in the fix pass as the singular of a plural pair*
+
+- **en** (source, unapproved): Dismissed {n} suggestion
+- **es** Español: `Se descartó {n} sugerencia`
+- **fr** Français: `{n} suggestion refusée`
+- **de** Deutsch: `{n} Vorschlag abgelehnt`
+- **it** Italiano: `Scartato {n} suggerimento`
+- **pt** Português: `{n} sugestão descartada`
+- **nl** Nederlands: `{n} voorstel afgewezen`
+- **pl** Polski: `Odrzucono sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Отклонено предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri reddedildi` *(Gemini's, kept)*
+- **ar** العربية: `تم رفض {n} مقترح`
+- **hi** हिन्दी: `{n} सुझाव खारिज किया गया`
+- **mr** मराठी: `{n} सूचना नाकारली`
+- **ja** 日本語: `{n}件の提案を却下しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已拒绝 {n} 条建议` *(Gemini's, kept)*
+- **ar** extra plural forms (plurals-side.json, Claude's draft): two `تم رفض مقترحين`, few `تم رفض {n} مقترحات`
+
+### `next.rev.rejectedToastPlural`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): Dismissed {n} suggestions
+- **es** Español: `Se descartaron {n} sugerencias`
+- **fr** Français: `{n} suggestions refusées`
+- **de** Deutsch: `{n} Vorschläge abgelehnt`
 - **it** Italiano: `Scartati {n} suggerimenti`
-- **pt** Português: `{n} sugestão(ões) descartada(s)`
-- **nl** Nederlands: `{n} voorstel(len) afgewezen`
-- **pl** Polski: `Odrzucono sugestii: {n}`
-- **ru** Русский: `Отклонено предложений: {n}`
-- **tr** Türkçe: `{n} öneri reddedildi`
-- **ar** العربية: `تم رفض {n} مقترح(ات)`
+- **pt** Português: `{n} sugestões descartadas`
+- **nl** Nederlands: `{n} voorstellen afgewezen`
+- **pl** Polski: `Odrzucono sugestii: {n}` *(Gemini's, kept)*
+- **ru** Русский: `Отклонено предложений: {n}` *(Gemini's, kept)*
+- **tr** Türkçe: `{n} öneri reddedildi` *(Gemini's, kept)*
+- **ar** العربية: `تم رفض {n} مقترحًا`
 - **hi** हिन्दी: `{n} सुझाव खारिज किए गए`
 - **mr** मराठी: `{n} सूचना नाकारल्या`
-- **ja** 日本語: `{n}件の提案を却下しました`
-- **zh-Hans** 简体中文: `已拒绝 {n} 条建议`
+- **ja** 日本語: `{n}件の提案を却下しました` *(Gemini's, kept)*
+- **zh-Hans** 简体中文: `已拒绝 {n} 条建议` *(Gemini's, kept)*
 
 ### `next.rev.openFeed`
 
-- **en** (source, Gemini's, unapproved): Review pane
+*Gemini's*
+
+- **en** (source, unapproved): Review pane
 - **es** Español: `Panel de revisión`
 - **fr** Français: `Volet de révision`
 - **de** Deutsch: `Prüfbereich`
@@ -23290,7 +23460,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.openFeedTip`
 
-- **en** (source, Gemini's, unapproved): Open the side-by-side Revisions & Comments feed
+*Gemini's*
+
+- **en** (source, unapproved): Open the side-by-side Revisions & Comments feed
 - **es** Español: `Abrir el panel lateral de revisiones y comentarios`
 - **fr** Français: `Ouvrir le volet latéral des révisions et commentaires`
 - **de** Deutsch: `Seitenbereich für Überarbeitungen und Kommentare öffnen`
@@ -23308,7 +23480,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.closeSplit`
 
-- **en** (source, Gemini's, unapproved): Close split view
+*Gemini's*
+
+- **en** (source, unapproved): Close split view
 - **es** Español: `Cerrar vista dividida`
 - **fr** Français: `Fermer la vue scindée`
 - **de** Deutsch: `Geteilte Ansicht schließen`
@@ -23326,7 +23500,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.resizeSplit`
 
-- **en** (source, Gemini's, unapproved): Drag to resize split pane · double-click to reset
+*Gemini's*
+
+- **en** (source, unapproved): Drag to resize split pane · double-click to reset
 - **es** Español: `Arrastra para cambiar el tamaño · doble clic para restablecer`
 - **fr** Français: `Glisser pour redimensionner · double-cliquer pour réinitialiser`
 - **de** Deutsch: `Ziehen zum Ändern der Breite · Doppelklick zum Zurücksetzen`
@@ -23344,7 +23520,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.tabRevisions`
 
-- **en** (source, Gemini's, unapproved): Revisions
+*Gemini's*
+
+- **en** (source, unapproved): Revisions
 - **es** Español: `Revisiones`
 - **fr** Français: `Révisions`
 - **de** Deutsch: `Änderungen`
@@ -23362,7 +23540,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.tabChapter`
 
-- **en** (source, Gemini's, unapproved): Chapter
+*Gemini's*
+
+- **en** (source, unapproved): Chapter
 - **es** Español: `Capítulo`
 - **fr** Français: `Chapitre`
 - **de** Deutsch: `Kapitel`
@@ -23380,7 +23560,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.tabBible`
 
-- **en** (source, Gemini's, unapproved): Bible
+*Gemini's*
+
+- **en** (source, unapproved): Bible
 - **es** Español: `Biblia`
 - **fr** Français: `Bible`
 - **de** Deutsch: `Bibel`
@@ -23398,7 +23580,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.tabNotes`
 
-- **en** (source, Gemini's, unapproved): Outline
+*Gemini's*
+
+- **en** (source, unapproved): Outline
 - **es** Español: `Esquema`
 - **fr** Français: `Plan`
 - **de** Deutsch: `Gliederung`
@@ -23416,7 +23600,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.filterAll`
 
-- **en** (source, Gemini's, unapproved): All
+*Gemini's*
+
+- **en** (source, unapproved): All
 - **es** Español: `Todo`
 - **fr** Français: `Tout`
 - **de** Deutsch: `Alle`
@@ -23434,7 +23620,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.filterSuggestions`
 
-- **en** (source, Gemini's, unapproved): Suggestions
+*Gemini's*
+
+- **en** (source, unapproved): Suggestions
 - **es** Español: `Sugerencias`
 - **fr** Français: `Suggestions`
 - **de** Deutsch: `Vorschläge`
@@ -23452,7 +23640,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.filterComments`
 
-- **en** (source, Gemini's, unapproved): Comments
+*Gemini's*
+
+- **en** (source, unapproved): Comments
 - **es** Español: `Comentarios`
 - **fr** Français: `Commentaires`
 - **de** Deutsch: `Kommentare`
@@ -23470,7 +23660,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.filterResolved`
 
-- **en** (source, Gemini's, unapproved): Resolved
+*Gemini's*
+
+- **en** (source, unapproved): Resolved
 - **es** Español: `Resueltos`
 - **fr** Français: `Résolus`
 - **de** Deutsch: `Erledigt`
@@ -23488,7 +23680,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.emptyRevisions`
 
-- **en** (source, Gemini's, unapproved): No revision notes in this chapter yet. Highlight any passage to add a comment, or switch to Suggest mode to track edits.
+*Gemini's*
+
+- **en** (source, unapproved): No revision notes in this chapter yet. Highlight any passage to add a comment, or switch to Suggest mode to track edits.
 - **es** Español: `Aún no hay notas de revisión en este capítulo. Selecciona un pasaje para comentar o activa el modo Sugerir.`
 - **fr** Français: `Aucune note de révision dans ce chapitre. Sélectionnez un passage pour commenter ou passez en mode Suggestion.`
 - **de** Deutsch: `Noch keine Überarbeitungsnotizen in diesem Kapitel. Markieren Sie eine Stelle für einen Kommentar oder wechseln Sie in den Vorschlagsmodus.`
@@ -23506,7 +23700,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.composerTitle`
 
-- **en** (source, Gemini's, unapproved): Add inline comment
+*Gemini's*
+
+- **en** (source, unapproved): Add inline comment
 - **es** Español: `Añadir comentario en línea`
 - **fr** Français: `Ajouter un commentaire en ligne`
 - **de** Deutsch: `Inline-Kommentar hinzufügen`
@@ -23524,7 +23720,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.composerPh`
 
-- **en** (source, Gemini's, unapproved): Write a revision note or continuity reminder…
+*Gemini's*
+
+- **en** (source, unapproved): Write a revision note or continuity reminder…
 - **es** Español: `Escribe una nota de revisión o recordatorio de continuidad…`
 - **fr** Français: `Écrivez une note de révision ou un rappel de continuité…`
 - **de** Deutsch: `Überarbeitungsnotiz oder Kontinuitätshinweis schreiben…`
@@ -23542,7 +23740,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.saveComment`
 
-- **en** (source, Gemini's, unapproved): Save comment
+*Gemini's*
+
+- **en** (source, unapproved): Save comment
 - **es** Español: `Guardar comentario`
 - **fr** Français: `Enregistrer`
 - **de** Deutsch: `Kommentar speichern`
@@ -23560,7 +23760,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.cancel`
 
-- **en** (source, Gemini's, unapproved): Cancel
+*Gemini's*
+
+- **en** (source, unapproved): Cancel
 - **es** Español: `Cancelar`
 - **fr** Français: `Annuler`
 - **de** Deutsch: `Abbrechen`
@@ -23578,7 +23780,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.replyPh`
 
-- **en** (source, Gemini's, unapproved): Add a follow-up note…
+*Gemini's*
+
+- **en** (source, unapproved): Add a follow-up note…
 - **es** Español: `Añadir una respuesta…`
 - **fr** Français: `Ajouter une réponse…`
 - **de** Deutsch: `Antwort hinzufügen…`
@@ -23596,7 +23800,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.reply`
 
-- **en** (source, Gemini's, unapproved): Reply
+*Gemini's*
+
+- **en** (source, unapproved): Reply
 - **es** Español: `Responder`
 - **fr** Français: `Répondre`
 - **de** Deutsch: `Antworten`
@@ -23614,7 +23820,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.resolve`
 
-- **en** (source, Gemini's, unapproved): Resolve
+*Gemini's*
+
+- **en** (source, unapproved): Resolve
 - **es** Español: `Resolver`
 - **fr** Français: `Résoudre`
 - **de** Deutsch: `Erledigen`
@@ -23632,7 +23840,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.reopen`
 
-- **en** (source, Gemini's, unapproved): Reopen
+*Gemini's*
+
+- **en** (source, unapproved): Reopen
 - **es** Español: `Reabrir`
 - **fr** Français: `Rouvrir`
 - **de** Deutsch: `Wieder öffnen`
@@ -23650,7 +23860,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.delete`
 
-- **en** (source, Gemini's, unapproved): Delete
+*Gemini's*
+
+- **en** (source, unapproved): Delete
 - **es** Español: `Eliminar`
 - **fr** Français: `Supprimer`
 - **de** Deutsch: `Löschen`
@@ -23668,7 +23880,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.jump`
 
-- **en** (source, Gemini's, unapproved): Jump to passage
+*Gemini's*
+
+- **en** (source, unapproved): Jump to passage
 - **es** Español: `Ir al pasaje`
 - **fr** Français: `Aller au passage`
 - **de** Deutsch: `Zur Stelle springen`
@@ -23686,7 +23900,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.detached`
 
-- **en** (source, Gemini's, unapproved): Anchor edited — original context kept
+*Gemini's*
+
+- **en** (source, unapproved): Anchor edited — original context kept
 - **es** Español: `Ancla editada — se conserva el contexto original`
 - **fr** Français: `Ancre modifiée — contexte d’origine conservé`
 - **de** Deutsch: `Anker geändert — ursprünglicher Kontext erhalten`
@@ -23704,7 +23920,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.kindInsert`
 
-- **en** (source, Gemini's, unapproved): Insert
+*Gemini's*
+
+- **en** (source, unapproved): Insert
 - **es** Español: `Insertar`
 - **fr** Français: `Insertion`
 - **de** Deutsch: `Einfügen`
@@ -23722,7 +23940,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.kindDelete`
 
-- **en** (source, Gemini's, unapproved): Delete
+*Gemini's*
+
+- **en** (source, unapproved): Delete
 - **es** Español: `Eliminar`
 - **fr** Français: `Suppression`
 - **de** Deutsch: `Löschen`
@@ -23740,7 +23960,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.kindReplace`
 
-- **en** (source, Gemini's, unapproved): Replace
+*Gemini's*
+
+- **en** (source, unapproved): Replace
 - **es** Español: `Reemplazar`
 - **fr** Français: `Remplacement`
 - **de** Deutsch: `Ersetzen`
@@ -23758,7 +23980,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.cat.general`
 
-- **en** (source, Gemini's, unapproved): General
+*Gemini's*
+
+- **en** (source, unapproved): General
 - **es** Español: `General`
 - **fr** Français: `Général`
 - **de** Deutsch: `Allgemein`
@@ -23776,7 +24000,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.cat.prose`
 
-- **en** (source, Gemini's, unapproved): Prose
+*Gemini's*
+
+- **en** (source, unapproved): Prose
 - **es** Español: `Prosa`
 - **fr** Français: `Style`
 - **de** Deutsch: `Stil`
@@ -23794,7 +24020,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.cat.plot`
 
-- **en** (source, Gemini's, unapproved): Plot
+*Gemini's*
+
+- **en** (source, unapproved): Plot
 - **es** Español: `Trama`
 - **fr** Français: `Intrigue`
 - **de** Deutsch: `Handlung`
@@ -23812,7 +24040,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.cat.continuity`
 
-- **en** (source, Gemini's, unapproved): Continuity
+*Gemini's*
+
+- **en** (source, unapproved): Continuity
 - **es** Español: `Continuidad`
 - **fr** Français: `Continuité`
 - **de** Deutsch: `Kontinuität`
@@ -23830,7 +24060,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.cat.fact`
 
-- **en** (source, Gemini's, unapproved): Fact-check
+*Gemini's*
+
+- **en** (source, unapproved): Fact-check
 - **es** Español: `Verificación`
 - **fr** Français: `Vérification`
 - **de** Deutsch: `Faktencheck`
@@ -23848,7 +24080,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.pickChapter`
 
-- **en** (source, Gemini's, unapproved): Reference chapter
+*Gemini's*
+
+- **en** (source, unapproved): Reference chapter
 - **es** Español: `Capítulo de referencia`
 - **fr** Français: `Chapitre de référence`
 - **de** Deutsch: `Referenzkapitel`
@@ -23866,7 +24100,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.openForEdit`
 
-- **en** (source, Gemini's, unapproved): Edit chapter
+*Gemini's*
+
+- **en** (source, unapproved): Edit chapter
 - **es** Español: `Editar capítulo`
 - **fr** Français: `Modifier le chapitre`
 - **de** Deutsch: `Kapitel bearbeiten`
@@ -23884,7 +24120,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.searchChapterPh`
 
-- **en** (source, Gemini's, unapproved): Filter paragraphs…
+*Gemini's*
+
+- **en** (source, unapproved): Filter paragraphs…
 - **es** Español: `Filtrar párrafos…`
 - **fr** Français: `Filtrer les paragraphes…`
 - **de** Deutsch: `Absätze filtern…`
@@ -23902,7 +24140,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.emptyChapter`
 
-- **en** (source, Gemini's, unapproved): This chapter has no prose yet.
+*Gemini's*
+
+- **en** (source, unapproved): This chapter has no prose yet.
 - **es** Español: `Este capítulo aún no tiene texto.`
 - **fr** Français: `Ce chapitre ne contient pas encore de texte.`
 - **de** Deutsch: `Dieses Kapitel enthält noch keinen Text.`
@@ -23920,7 +24160,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.searchBiblePh`
 
-- **en** (source, Gemini's, unapproved): Search characters, places, items…
+*Gemini's*
+
+- **en** (source, unapproved): Search characters, places, items…
 - **es** Español: `Buscar personajes, lugares, objetos…`
 - **fr** Français: `Rechercher personnages, lieux, objets…`
 - **de** Deutsch: `Figuren, Orte, Gegenstände suchen…`
@@ -23938,7 +24180,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.emptyBible`
 
-- **en** (source, Gemini's, unapproved): No Story Bible entries match yet.
+*Gemini's*
+
+- **en** (source, unapproved): No Story Bible entries match yet.
 - **es** Español: `No hay entradas de la Biblia que coincidan.`
 - **fr** Français: `Aucune entrée de la Bible ne correspond.`
 - **de** Deutsch: `Keine passenden Einträge in der Story-Bibel.`
@@ -23956,7 +24200,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.synopsisLabel`
 
-- **en** (source, Gemini's, unapproved): Chapter synopsis
+*Gemini's*
+
+- **en** (source, unapproved): Chapter synopsis
 - **es** Español: `Sinopsis del capítulo`
 - **fr** Français: `Synopsis du chapitre`
 - **de** Deutsch: `Kapitelzusammenfassung`
@@ -23974,7 +24220,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.sceneCardsLabel`
 
-- **en** (source, Gemini's, unapproved): Scene cards
+*Gemini's*
+
+- **en** (source, unapproved): Scene cards
 - **es** Español: `Fichas de escena`
 - **fr** Français: `Fiches de scène`
 - **de** Deutsch: `Szenenkarten`
@@ -23992,7 +24240,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.notebookLabel`
 
-- **en** (source, Gemini's, unapproved): Notebook
+*Gemini's*
+
+- **en** (source, unapproved): Notebook
 - **es** Español: `Cuaderno`
 - **fr** Français: `Carnet`
 - **de** Deutsch: `Notizbuch`
@@ -24010,7 +24260,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.emptyNotes`
 
-- **en** (source, Gemini's, unapproved): No synopsis, scene cards, or notebook notes yet.
+*Gemini's*
+
+- **en** (source, unapproved): No synopsis, scene cards, or notebook notes yet.
 - **es** Español: `Aún no hay sinopsis, fichas de escena ni notas.`
 - **fr** Français: `Aucun synopsis, fiche de scène ou note pour le moment.`
 - **de** Deutsch: `Noch keine Zusammenfassung, Szenenkarten oder Notizen.`
@@ -24028,7 +24280,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.sceneFallback`
 
-- **en** (source, Gemini's, unapproved): Scene {n}
+*Gemini's*
+
+- **en** (source, unapproved): Scene {n}
 - **es** Español: `Escena {n}`
 - **fr** Français: `Scène {n}`
 - **de** Deutsch: `Szene {n}`
@@ -24046,7 +24300,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.timeJustNow`
 
-- **en** (source, Gemini's, unapproved): just now
+*Gemini's*
+
+- **en** (source, unapproved): just now
 - **es** Español: `ahora mismo`
 - **fr** Français: `à l’instant`
 - **de** Deutsch: `gerade eben`
@@ -24064,7 +24320,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.timeMinAgo`
 
-- **en** (source, Gemini's, unapproved): {n}m ago
+*Gemini's*
+
+- **en** (source, unapproved): {n}m ago
 - **es** Español: `hace {n} min`
 - **fr** Français: `il y a {n} min`
 - **de** Deutsch: `vor {n} Min.`
@@ -24082,7 +24340,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.timeHrAgo`
 
-- **en** (source, Gemini's, unapproved): {n}h ago
+*Gemini's*
+
+- **en** (source, unapproved): {n}h ago
 - **es** Español: `hace {n} h`
 - **fr** Français: `il y a {n} h`
 - **de** Deutsch: `vor {n} Std.`
@@ -24100,7 +24360,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.clickComment`
 
-- **en** (source, Gemini's, unapproved): Inline comment — click to view or reply
+*Gemini's*
+
+- **en** (source, unapproved): Inline comment — click to view or reply
 - **es** Español: `Comentario en línea — haz clic para ver o responder`
 - **fr** Français: `Commentaire en ligne — cliquer pour voir ou répondre`
 - **de** Deutsch: `Inline-Kommentar — zum Ansehen oder Antworten klicken`
@@ -24118,7 +24380,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.clickSuggestion`
 
-- **en** (source, Gemini's, unapproved): Suggested edit — click to accept or reject
+*Gemini's*
+
+- **en** (source, unapproved): Suggested edit — click to accept or reject
 - **es** Español: `Edición sugerida — haz clic para aceptar o rechazar`
 - **fr** Français: `Modification suggérée — cliquer pour accepter ou refuser`
 - **de** Deutsch: `Vorgeschlagene Änderung — zum Annehmen oder Ablehnen klicken`
@@ -24136,7 +24400,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.selBar.aria`
 
-- **en** (source, Gemini's, unapproved): Selection formatting
+*Gemini's*
+
+- **en** (source, unapproved): Selection formatting
 - **es** Español: `Formato de selección`
 - **fr** Français: `Mise en forme de la sélection`
 - **de** Deutsch: `Auswahlformatierung`
@@ -24154,7 +24420,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.openInCovenant`
 
-- **en** (source, Gemini's, unapproved): Open in Covenant
+*Gemini's*
+
+- **en** (source, unapproved): Open in Covenant
 - **es** Español: `Abrir en el Pacto`
 - **fr** Français: `Ouvrir dans le Pacte`
 - **de** Deutsch: `Im Bund öffnen`
@@ -24172,7 +24440,9 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 
 ### `next.rev.openInCovenantTip`
 
-- **en** (source, Gemini's, unapproved): Edit this entry in the Covenant story bible
+*Gemini's*
+
+- **en** (source, unapproved): Edit this entry in the Covenant story bible
 - **es** Español: `Editar esta entrada en la biblia de historia El Pacto`
 - **fr** Français: `Modifier cette fiche dans la bible d’histoire Le Pacte`
 - **de** Deutsch: `Diesen Eintrag in der Geschichtenbibel Der Bund bearbeiten`
@@ -24187,3 +24457,23 @@ UNSIGNED drafts. Added with Gemini's Editorial Revision Studio (V, 2026-12-10: "
 - **mr** मराठी: `कव्हनंट कथा संदर्भात ही नोंद संपादित करा`
 - **ja** 日本語: `物語設定集（コヴナント）でこの項目を編集`
 - **zh-Hans** 简体中文: `在故事设定集「契约」中编辑此条目`
+
+### `next.rev.suggestKeepsWords`
+
+*new in the fix pass: Claude's draft*
+
+- **en** (source, unapproved): Suggest mode keeps the words as they are. To undo, or to change formatting or layout, turn Suggest off.
+- **es** Español: `El modo Sugerir deja las palabras como están. Para deshacer, o para cambiar el formato o la disposición, desactiva Sugerir.`
+- **fr** Français: `Le mode Suggestion laisse les mots tels quels. Pour annuler, ou pour changer la mise en forme ou la mise en page, désactivez le mode Suggestion.`
+- **de** Deutsch: `Im Vorschlagsmodus bleiben die Wörter, wie sie sind. Zum Rückgängigmachen oder um Formatierung oder Layout zu ändern, schalten Sie den Vorschlagsmodus aus.`
+- **it** Italiano: `La modalità Suggerisci lascia le parole come sono. Per annullare, o per cambiare formattazione o impaginazione, disattiva Suggerisci.`
+- **pt** Português: `O modo Sugerir mantém as palavras como estão. Para desfazer, ou para alterar a formatação ou o esquema, desative o modo Sugerir.`
+- **nl** Nederlands: `De Voorstelmodus laat de woorden zoals ze zijn. Zet de Voorstelmodus uit om iets ongedaan te maken of de opmaak of indeling te wijzigen.`
+- **pl** Polski: `Tryb Sugeruj zostawia słowa bez zmian. Aby cofnąć albo zmienić formatowanie lub układ, wyłącz tryb Sugeruj.`
+- **ru** Русский: `В режиме «Предложить» слова остаются как есть. Чтобы отменить действие или изменить оформление или макет, выключите режим «Предложить».`
+- **tr** Türkçe: `Öner modu sözcükleri olduğu gibi bırakır. Geri almak ya da biçimi veya düzeni değiştirmek için Öner modunu kapatın.`
+- **ar** العربية: `يُبقي وضع الاقتراح الكلمات كما هي. للتراجع، أو لتغيير التنسيق أو التخطيط، أوقف وضع الاقتراح.`
+- **hi** हिन्दी: `सुझाव मोड शब्दों को जैसा है वैसा ही रखता है। पूर्ववत करने, या फ़ॉर्मैटिंग या लेआउट बदलने के लिए सुझाव मोड बंद करें।`
+- **mr** मराठी: `सुचवा मोड शब्द आहेत तसेच ठेवतो. पूर्ववत करण्यासाठी, किंवा स्वरूपण किंवा मांडणी बदलण्यासाठी सुचवा मोड बंद करा.`
+- **ja** 日本語: `提案モードでは文章は変わりません。元に戻す、または書式やレイアウトを変えるには、提案モードをオフにしてください。`
+- **zh-Hans** 简体中文: `建议模式不会改动文字。要撤销，或更改格式或版式，请先关闭建议模式。`
