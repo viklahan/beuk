@@ -15,7 +15,7 @@ import vm from 'node:vm';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const clientHtml = () => readFile(path.join(here, '..', 'client', 'index.html'), 'utf8');
 
-type Run = { t: string; i: boolean; b: boolean; href: string };
+type Run = { t: string; i: boolean; b: boolean; href: string; s?: boolean; sup?: boolean; sub?: boolean };
 type Block = { kind: string; level?: number; text?: string; runs?: Run[]; quote?: boolean; ordered?: boolean; items?: Run[][]; rows?: string[][]; images?: number; ext?: string; data?: string };
 type Read = { blocks: Block[]; notes: { n: string; runs: Run[] }[]; info: { title: string; author: string; subject: string }; counts: Record<string, number> };
 
@@ -97,14 +97,18 @@ test('rtf: lists, tables and set-aside text are kept apart and counted', async (
 \pard{\listtext \'95\tab}\ls1 One\par{\listtext \'95\tab}\ls1 Two\par
 \pard{\listtext 1.\tab}\ls2 First\par
 \pard\intbl Name\cell Role\cell\row\pard\intbl Ada\cell Keeper\cell\row
-\pard After the table {\*\annotation{\*\atnid A} a comment}{\deleted gone }{\revised added }{\v hidden }{\ul u}{\strike s}{\super 2}.\par}`);
+\pard After the table {\*\annotation{\*\atnid A} a comment}{\deleted gone }{\revised added }{\v hidden }{\ul u}{\strike s}{\super 2}{\up6 3}.\par}`);
   const kinds = r.blocks.map((b) => b.kind);
   assert.deepEqual(kinds, ['list', 'list', 'table', 'p']);
   assert.equal(r.blocks[0].ordered, false);
   assert.deepEqual(r.blocks[0].items!.map(plain), ['One', 'Two']);
   assert.equal(r.blocks[1].ordered, true);
   assert.deepEqual(r.blocks[2].rows, [['Name', 'Role'], ['Ada', 'Keeper']]);
-  assert.equal(plain(r.blocks[3].runs), 'After the table added us2.');
+  assert.equal(plain(r.blocks[3].runs), 'After the table added us23.');
+  /* BEUK:supsubs (V, 2026-12-09: keep what arrives) — the strikethrough and the \super are runs of their own, kept as
+     marks; an \up nudge (a baseline moved with no change of size) is no superscript, and is still counted as left out */
+  const runOf = (t: string) => r.blocks[3].runs!.find((x) => x.t.startsWith(t)); /* the run that opens with these words ("3." is one run: the nudge is no run property) */
+  assert.deepEqual([runOf('s')?.s, runOf('2')?.sup, runOf('3')?.sup, runOf('3')?.sub], [true, true, false, false]);
   assert.deepEqual(
     { headers: r.counts.headers, comments: r.counts.comments, del: r.counts.del, ins: r.counts.ins, underline: r.counts.underline, strike: r.counts.strike, subsup: r.counts.subsup },
     { headers: 1, comments: 1, del: 1, ins: 1, underline: 1, strike: 1, subsup: 1 },

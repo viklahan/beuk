@@ -70,12 +70,13 @@ export async function setupImport(what: string, roots: string[] = []): Promise<v
 }
 
 /** The file read into an empty book: the book's sections, the import report with its tally, and the module's own functions. */
-export async function importFile(name: string, bytes: Uint8Array | null, text: string): Promise<Got> {
+/** `more` rides on the file as handleImportFile's zip step puts it there (a zipped Markdown file's `beukAssets`: its pictures, each { file, zipPath }) */
+export async function importFile(name: string, bytes: Uint8Array | null, text: string, more: Record<string, unknown> = {}): Promise<Got> {
   document.body.innerHTML = markup.summary + markup.reopen + markup.report + markup.fileInput;
   const m = make(env());
   m.api.applyBookDoc(m.api.buildEmptyBook());
   const buf = () => { const b = bytes || new TextEncoder().encode(text); const ab = new ArrayBuffer(b.length); new Uint8Array(ab).set(b); return ab; };
-  const rep = ((await m.api.readImportFile({ name, arrayBuffer: async () => buf(), text: async () => text })) as () => Got['rep'])();
+  const rep = ((await m.api.readImportFile({ name, arrayBuffer: async () => buf(), text: async () => text, ...more })) as () => Got['rep'])();
   const doc = m.api.snapshotBookDoc() as { sections: Sec[]; images?: Rec[] };
   return { secs: doc.sections, rep, tally: rep.tally as Tally, api: m.api, images: doc.images || [] };
 }
