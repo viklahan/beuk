@@ -84,7 +84,14 @@ test('the server EPUB (POST /api/epub, every ARC copy) is byte for byte the same
   const ea = readZip(a.bytes);
   const eb = readZip(b.bytes);
   assert.deepEqual(ea.map((e) => e.name), eb.map((e) => e.name));
-  ea.forEach((e, i) => assert.equal(e.data.toString('base64'), eb[i]!.data.toString('base64'), e.name));
+  // The OPF's dcterms:modified is the build's clock: two builds a second apart differ there and nowhere else
+  // (it failed once on 20:10:28Z vs 20:10:29Z). Masked as book-epub-parity and arc-copy-import mask it; every
+  // other byte, the OPF's included, is still compared.
+  const untimed = (e: { name: string; data: Buffer }) =>
+    e.name.endsWith('.opf')
+      ? Buffer.from(e.data.toString('utf8').replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '<meta property="dcterms:modified">MASKED</meta>'))
+      : e.data;
+  ea.forEach((e, i) => assert.equal(untimed(e).toString('base64'), untimed(eb[i]!).toString('base64'), e.name));
   assert.equal(ea.map((e) => e.data.toString('utf8')).join('\n').includes(MARK), false);
 });
 
