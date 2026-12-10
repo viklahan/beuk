@@ -48858,6 +48858,10 @@
                not prose, and the typewriter face they ask for is counted, as every format's is */
             if (ir.format === "md") { if (fence) ir.drops.mono = (ir.drops.mono || 0) + 1; return ""; }
           }
+          /* BEUK:nbspindent (V, 2026-12-09) — a line that opens with no-break spaces (a typewriter indent) comes in without
+             them, as a paragraph from Word, ODT, RTF, a web page or an EPUB does; ordinary leading spaces are untouched
+             (Markdown reads them), and so is a fenced block */
+          if (!fence) line = line.replace(/^[ \t]*\u00A0[\u00A0 \t]*/, "");
           if (fence || !(IR_BREAK_RE.test(line) || (ir.format === "txt" && line.trim() === "#"))) return line; /* BEUK:tallysaid — a plain-text file's lone "#": the scene break of standard manuscript format */
           const idx = ir.breaks.length;
           ir.breaks.push({ idx, marker: line.trim(), secId: null, prev: "", next: "" });

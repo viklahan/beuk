@@ -9,8 +9,8 @@ to make well.
 `Mr. Quay`, `9 p.m.`, `10 kg`: the space a writer types so two words never part at the end of a line now comes in
 as that space from Word, OpenDocument, RTF, a web page and an EPUB, as it already did from Markdown and plain text
 (V, 2026-12-09: "keep the no-break spaces in every format"). It used to become an ordinary space in those five.
-A paragraph's leading no-break spaces (a typewriter indent) are treated as they were before; that question is
-still open.
+A paragraph's leading no-break spaces (a typewriter indent) are dropped in every format now: Markdown and plain
+text kept them as characters at the start of the paragraph, where the other five dropped them (V, 2026-12-09).
 
 ## 2026-12-09 — Import: the same manuscript comes in the same, whatever format it was saved in
 

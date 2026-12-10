@@ -126,3 +126,18 @@ describe('E3: a no-break space between words is kept, in every format (V, 2026-1
       expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
     }, 60_000);
 });
+
+describe('a paragraph indent typed as no-break spaces is dropped, in every format (V, 2026-12-09: md and txt "YES", as the others)', () => {
+  const NBSP = String.fromCharCode(0xa0);
+  const LINE = 'The boat reached Mr.' + NBSP + 'Quay on the dot.';
+  for (const fmt of FORMATS)
+    it(fmt, async () => {
+      const g = fmt === 'rtf'
+        ? await importFile('b.rtf', null, rtfDoc(rtfP(TITLE) + rtfH('Chapter 1: The First Lamp') + rw('pard') + rw('s0') + ' ' + rw('~') + rw('~') + rw('~') + rw('~') + 'The boat reached Mr.' + rw('~') + 'Quay on the dot.' + rw('par') + '\n' + rtfH('Chapter 2: The Second Lamp') + rtfP(BODY)))
+        : await book(fmt, [], [NBSP.repeat(4) + LINE, NBSP.repeat(4) + BODY]);
+      const ch = g.secs.find((s) => s.type === 'chapter' && /First Lamp/.test(s.title));
+      const want = fmt === 'rtf' ? LINE : LINE + '\n\n' + BODY;
+      expect(JSON.stringify(String(ch?.content)), shape(g)).toBe(JSON.stringify(want));
+      expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+    }, 60_000);
+});
