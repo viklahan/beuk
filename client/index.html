@@ -42155,7 +42155,10 @@
              does, in the book's order): the subtitle is the line after the last of them */
           for (let k = ti + 1; ti >= 0 && k < taken.length; k++) { if (taken[k].orn) continue; if (taken[k].kind !== "title") break; ti = k; }
           const next = taken.slice(ti >= 0 ? ti + 1 : (flags.under ? 0 : taken.length)).filter((r) => !r.orn)[0];
-          if (next && !next.kind && imTitleShape(next.t, 16) && imTitleCased(next.t)) subtitle = next.t;
+          /* BEUK:seriessub (V, 2026-12-09) — the line straight under the title is its subtitle even when it reads like a
+             series line ("Book I of The Meridian Dossier — The Falsified Adriatic Plate"); a series line above the
+             title is never the subtitle */
+          if (next && (!next.kind || next.kind === "series") && imTitleShape(next.t, 16) && imTitleCased(next.t)) subtitle = next.t;
         }
         taken.forEach((r) => {
           if (r.kind !== "credit" && r.kind !== "imprint") return;
