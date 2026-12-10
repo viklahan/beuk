@@ -17,8 +17,11 @@ import { fixtures } from './fixtures';
 /* Review C1 (2026-12-10): each comment and each suggestion is its own entry in the shared doc, so two writers who
    change the same chapter's notes at the same time both keep their change. Before, each write put the whole array
    back as one value, and a Y.Map key is last-writer-wins: one side's notes were dropped, silently.
-   Two tabs reach each other through Yjs updates (BroadcastChannel / the device store); two devices through the cloud
-   relay's doc. Both are modelled here as Y.Docs exchanging updates: directly (tabs) and through a third doc (devices). */
+   This merge is between tabs on one device: they reach each other through Yjs updates (BroadcastChannel, and the
+   device's IndexedDB store a tab opening later reads). It is modelled here as Y.Docs exchanging updates, directly or
+   through a third doc. No Yjs path joins two devices: the shelf (src/cloud/cloud.ts, 1.0's resolveConflict) saves
+   the whole book, and two devices' concurrent saves meet as a conflict the writer settles by choosing one copy (the
+   other kept as a History snapshot, or with "keep mine" the shelf's copy replaced) — their notes are not merged. */
 
 type Rec = Record<string, unknown>;
 const TEXT = 'The road ran to the sea, and the sea ran back to the road at every tide.';
@@ -38,7 +41,7 @@ function book(sections: Rec[]): Rec {
   return f;
 }
 
-/** Two docs holding the same book, as two tabs (or two devices) do once synced. */
+/** Two docs holding the same book, as two tabs on one device do once synced. */
 function pair(b: Rec): [Y.Doc, Y.Doc] {
   const a = new Y.Doc();
   importBook(b, a);
@@ -108,19 +111,19 @@ describe('two writers change the same chapter\'s notes at once: both changes are
     }
   });
 
-  it('two devices through the cloud relay\'s doc: add on one, reply on the other, both arrive everywhere', () => {
+  it('a tab reaching the others only through a third doc (as through the device store): add on one, reply on the other, both arrive everywhere', () => {
     const [a, relay] = pair(book([{ comments: [comment('c1', 'tide')] }]));
     const b = new Y.Doc();
     Y.applyUpdate(b, Y.encodeStateAsUpdate(relay));
-    const added = addSectionComment(a, sec(a), { anchor: at('road'), body: 'from device A', category: 'general' });
-    addCommentReply(b, sec(b), 'c1', 'from device B');
+    const added = addSectionComment(a, sec(a), { anchor: at('road'), body: 'from tab A', category: 'general' });
+    addCommentReply(b, sec(b), 'c1', 'from tab B');
     exchange(a, relay);
     exchange(b, relay);
     exchange(a, relay);
     for (const d of [a, b, relay]) {
       const list = readSectionComments(sec(d));
       expect(list.map((c) => c.id)).toEqual(['c1', added.id]);
-      expect(list[0]!.replies.map((r) => r.body)).toEqual(['from device B']);
+      expect(list[0]!.replies.map((r) => r.body)).toEqual(['from tab B']);
     }
   });
 
@@ -163,7 +166,7 @@ describe('the book JSON keeps the arrays it has today', () => {
     expect(Object.keys(out.sections[0]!)).toEqual(Object.keys((b.sections as Rec[])[0]!));
   });
 
-  it('a chapter whose notes a device stored the old way (one array value) still reads, and the next write keeps them', () => {
+  it('a chapter whose notes were stored the old way (one array value) still reads, and the next write keeps them', () => {
     const [a] = pair(book([{}]));
     a.transact(() => sec(a).set('comments', [comment('c1', 'tide')]));
     expect(ids(a)).toEqual(['c1']);

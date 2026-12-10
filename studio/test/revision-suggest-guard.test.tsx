@@ -20,7 +20,7 @@ import { fixtures } from './fixtures';
    Enter and a plain-text paste were caught by Gemini's handlers; every other way into the text (cut, drop, the
    toolbar's text tools, a mark, an IME composition, undo) is caught here at the transaction, as the editor sees it:
    a change of words becomes a suggestion, a change of form is refused with a word to the writer. What Yjs brings
-   (another tab, another device) is applied as it comes: the editor never parts from the book. With Suggest off each
+   (another tab, the book arriving) is applied as it comes: the editor never parts from the book. With Suggest off each
    behaves exactly as it always did. */
 
 type Rec = Record<string, unknown>;
@@ -208,7 +208,7 @@ describe('Suggest mode: no path changes the words', () => {
     expect(s.revisions()[0]).toMatchObject({ kind: 'insert', proposed: 'か' });
   });
 
-  it("a change arriving from Yjs (another tab or device) is applied as it comes, and is not made a suggestion", async () => {
+  it("a change arriving from Yjs (another tab) is applied as it comes, and is not made a suggestion", async () => {
     const s = await open(true);
     const before = s.text();
     const remote = 'Remote ' + before;

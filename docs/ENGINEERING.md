@@ -3603,16 +3603,53 @@ someone else (`docs/book-format.md`, `section.comments`).
   holding the note in values.ts's stored form (one key per field; a
   comment's `replies` a keyed list, `section.comments[].replies` in
   `KEYED_PATHS`) and an order.ts position (`~pos`). Writes go through
-  `applyChange` against what the writer read, so two tabs or devices
+  `applyChange` against what the writer read, so two tabs on one device
   adding, replying, resolving or deleting at once all keep their changes
   (`studio/test/revision-concurrent.test.ts`). Only a note's creator makes
   its key, so there is no container to race for. The book's JSON is
   unchanged: `sections.ts` converts at the Y boundary, and an array
-  stored whole (an older device's) still reads and becomes entries on the
-  next write.
+  stored whole (by this branch before entries, or a list that is not
+  keyable) still reads and becomes entries on the next write.
+- **Across devices: no merge.** The Yjs sync is one device's (IndexedDB
+  and a BroadcastChannel, `studio/src/book/store.ts`); nothing applies a
+  Yjs update from another device (`studio/src/cloud` has no
+  `applyUpdate`). The shelf saves the whole book with If-Match; two
+  devices' concurrent saves meet as 1.0's three-way conflict
+  (`resolveConflict`, run by `studio/src/cloud/cloud.ts`): "Use the shelf
+  copy" opens the shelf's book and keeps this device's as a History
+  snapshot, "Keep both" saves this device's and keeps the shelf's as a
+  snapshot, "Keep mine" saves this device's over the shelf's. Either way
+  one copy's notes are the book's; the other's survive only in a snapshot
+  (or, with "Keep mine", not at all). Read from the code; not run
+  across two devices.
+- **Older builds (re-review I-1).** A tab still running the build before
+  this one (main) reads an entry `~c:<id>` as a field `c:<id>` holding
+  the raw stored form. Its backups, shelf saves, History snapshots and
+  Project Archives carry such fields and no `comments`; its chapter and
+  structure writes copy them into the live doc; a section it inserts
+  holds them only as fields. This build folds them back wherever it reads
+  a section (`foldStrayNotes`: `importBook`'s `stored()`, `chop.ts`
+  `writeFields`; `readNoteField` for a section map): a note it does not
+  hold is added after the others; a note it holds is replaced when the
+  field's copy is newer (`updatedAt`, else `createdAt`); a tie keeps its
+  own. The fields are never exported and are deleted from the map on the
+  next write of that note list. A value that only looks like one (not a
+  note whose id is the key's) stays a field, as does every such field
+  beside a note field that is not a list (`studio/test/revision-old-build.test.ts`,
+  main's read and write layer reproduced from its code).
 - **Cost (review I1).** A note write is not a change to the output:
   `observeSections` does not call for it and the Style session does not
   rebuild for it (`notesOnly`; `studio/test/revision-notes-cost.test.tsx`).
+- **Cost of the highlights (re-review I-2).** The comment highlights are
+  their own plugin's `DecorationSet` (`editorialDecorationsPlugin`), built
+  from scratch only when the notes change (the config
+  `syncEditorialEditor` sends) or the chapter's content comes from Yjs
+  (`ySyncPluginKey`: y-prosemirror replaces the changed blocks, and a
+  mapped highlight in a replaced block is dropped), and mapped through
+  every other edit. 30 keystrokes with 20 open comments build them 0
+  times (`studio/test/revision-deco-cost.test.tsx`). jsdom, 64k-character
+  chapter, 20 open comments: about 12–13 ms a keystroke before, 3–6 ms
+  after (3–4 ms with none).
 - **Keys.** Ctrl/Cmd+Alt+M (a comment) and Ctrl/Cmd+\ (the split, by the
   character \ only) are the desk's: they do nothing from an input,
   textarea, select or editable field outside the chapter's page, nor while
@@ -3675,6 +3712,46 @@ of 781c0e43, 2026-12-10):
 - **The pending-insert widget takes focus** (`plugin.ts`, `role=button`,
   `tabindex=-1` inside a `contenteditable=false` widget), and the writer's
   typing goes nowhere.
+
+### Known, not fixed: comments (re-review of 781c0e43..7736b301, 2026-12-10)
+
+- **Deploying this: reload every open studio tab.** A tab still running
+  the build before this one keeps writing what it reads (above, "Older
+  builds"). This build folds its fields back, but cannot tell a field
+  that tab re-wrote from a note it never saw: a note deleted here comes
+  back if a stale tab writes the chapter afterwards with its old copy
+  (its `c:<id>` field, folded back as a note this build does not hold).
+  Nor can it keep such a tab's saves off the server: the server stores
+  the book it is sent, so a stale tab's shelf save puts `c:` / `r:`
+  fields in the stored book, where the MCP connector's `get_chapter`
+  (it reads the stored book; outside this repo) may show them, until
+  this build saves the book again (its export folds them). The outputs
+  built from such a book are the same as without notes
+  (`tests/revision-privacy.test.ts`, the older-build case). The
+  mitigation is the reload: once no tab runs the old build, nothing
+  writes those fields.
+- **M-1. Delete-with-Undo and delete-vs-edit lose another tab's change
+  to that comment, silently** (`studio/src/revision/model.ts`,
+  `src/book/editor/notes.ts`). Three cases, all run by the reviewer:
+  Undo writes the comment back as a new entry map built from the copy
+  taken at Delete, so a reply or resolve that another tab made to the
+  comment between the Delete and the Undo is gone after the Undo;
+  Delete then an immediate Undo on A, while B replies before syncing:
+  B's reply lands in the replaced map and is lost; a reply racing a
+  delete loses the reply. Each needs two live tabs on the same comment
+  inside a sync window, so the reach is small. Delete winning is a
+  defensible rule; losing a reply after the deleting side has Undone is
+  not.
+- **M-2. A chapter whose notes are stored the old way (one array) can
+  resurrect a deleted note** (`notes.ts`). If one tab deletes a note
+  while another adds one, the result is `["c1","c2","cmt_…"]`, with c1
+  back. Both writers turn the whole value into entries, and the adder
+  writes an entry for every old note, the deleted one included. The
+  whole form arises only from builds of this branch before this pass, or
+  from a list that is not keyable. Prod never wrote it.
+- **M-5. M6 is partly done.** The divider's tip still names only the
+  mouse. The split tabs have no arrow keys and no `aria-controls`. The
+  kind row still reuses `composerTitle` as its group label.
 
 ## Studio: Outline — cards, list, status, tags and saved filters (client-only)
 

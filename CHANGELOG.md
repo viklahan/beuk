@@ -14,8 +14,13 @@ the line between the two moves with the mouse or the arrow keys. Selecting words
 Italic, Link, Redact, Quote and Comment; Alt+F10 reaches it from the keyboard and Escape puts it away. Shortcuts:
 Ctrl/Cmd+Alt+M for a comment, Ctrl/Cmd+\ for the split view. They are the desk's own: typing in the comment box or
 any other field leaves them alone, and none fires while AltGr is held, so AltGr's characters still type. Comments
-move with their words when a chapter is split, join when two are merged, and come back with Undo. Two tabs or two
-devices adding, answering or resolving comments on one chapter at once all keep their changes.
+move with their words when a chapter is split, join when two are merged, and come back with Undo. Two tabs on one
+device adding, answering or resolving comments on one chapter at once all keep their changes. Two devices do not
+merge: as for any change to the book, when both save at once the shelf asks which copy to keep, and the other is
+kept as a snapshot in History (or, with Keep mine, replaced). Typing does not redraw a chapter's comment highlights
+from scratch at each key. A Beuk tab still open from before this change does not see the new comments, and its saves
+carry them in a form this version reads back; but it can bring back a comment deleted here, so reload open tabs after
+updating.
 
 The notes are the writer's own. They sit beside the chapter, never in it, so the EPUB, the print PDF, Word,
 Markdown, the standalone HTML and the preview build exactly as they would without them, and a beta reader's share,

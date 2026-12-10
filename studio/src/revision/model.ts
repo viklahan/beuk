@@ -285,7 +285,7 @@ export function readSectionRevisions(sectionMap: Y.Map<unknown> | null): TextSug
 }
 
 /* Every write is a read-modify-write within one synchronous call: `before` is read here, at the write, and only what
-   differs between it and `list` is written (notes.ts), so what another tab or device changed meanwhile stays. An
+   differs between it and `list` is written (notes.ts), so what another tab on this device changed meanwhile stays. An
    empty list removes the field, as before. */
 function writeSectionComments(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, list: AuthorComment[]): void {
   ydoc.transact(() => {

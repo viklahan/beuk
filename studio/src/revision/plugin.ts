@@ -20,7 +20,7 @@ import type { WriteMode } from './state';
    is caught where they all meet, the transaction (filterTransaction). In Suggest mode a transaction that changes the
    document is
    - let through when it is the revision studio's own edit (REVISION_PASS_META: Accept, Accept all, an IME's words
-     put back), when it comes from Yjs (ySyncPluginKey: another tab or device, the book arriving; refusing it would
+     put back), when it comes from Yjs (ySyncPluginKey: another tab, the book arriving; refusing it would
      part the editor from the book), or when the book's text reads the same after it (toText: the editor's own
      normalizing);
    - turned into a suggestion when it changes the words (a cut, a drop, a paste with no plain text, the toolbar's text

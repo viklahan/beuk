@@ -105,3 +105,58 @@ test("the share's book look (the look job's studioLook) is the same with or with
   assert.deepEqual(a, b);
   assert.equal(JSON.stringify(a).includes(MARK), false);
 });
+
+/** The same book as a tab still running the build before per-note storage saves it (re-review I-1, 2026-12-10): no
+ *  `comments`, each note a field "c:<id>" / "r:<id>" holding its raw stored form (src/book/editor/notes.ts). The server
+ *  stores what it is sent, so such a book can reach every builder below until the writer's next save from this build. */
+function withOldBuildFields(): Rec {
+  const b = withNotes();
+  for (const s of b.sections as Rec[]) {
+    for (const [field, pre] of [['comments', 'c:'], ['revisions', 'r:']] as const) {
+      const list = s[field] as Rec[] | undefined;
+      if (!list) continue;
+      delete s[field];
+      list.forEach((n, i) => {
+        const stored: Rec = { ...n, '~keys': Object.keys(n), '~pos': String.fromCharCode(76 + i) };
+        if (Array.isArray(n.replies)) {
+          const items: Rec = {};
+          const order: Rec = {};
+          (n.replies as Rec[]).forEach((r, j) => {
+            items[String(r.id)] = { ...r, '~keys': Object.keys(r) };
+            order[String(r.id)] = String.fromCharCode(76 + j);
+          });
+          stored.replies = { '~list': true, items, order };
+        }
+        s[pre + String(n.id)] = stored;
+      });
+    }
+  }
+  return b;
+}
+
+test("a book an older build saved (its notes as c:/r: fields) builds the same reading copy, EPUB and look as one without notes", async () => {
+  const old = withOldBuildFields();
+  assert.ok(JSON.stringify(read(structuredClone(old))).includes(MARK), 'the book given carries the notes, as fields');
+  assert.ok(Object.keys((old.sections as Rec[]).find((s) => s.kind === 'body')!).some((k) => k.startsWith('c:')), 'as c: fields');
+  const snap = renderSnapshot(read(structuredClone(old)), 'x');
+  assert.deepEqual(snap, renderSnapshot(read(plainBook()), 'x'));
+  assert.equal(JSON.stringify(snap).includes(MARK), false);
+  const epub = async (b: Rec) => {
+    const book = read(b);
+    return readZip((await studioEpub().build(epubState(book, book.exportPlatform), { lang: 'en' })).bytes);
+  };
+  const untimed = (e: { name: string; data: Buffer }) =>
+    e.name.endsWith('.opf') ? e.data.toString('utf8').replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '') : e.data.toString('base64');
+  const ea = await epub(structuredClone(old));
+  const eb = await epub(plainBook());
+  assert.deepEqual(ea.map((e) => e.name), eb.map((e) => e.name));
+  ea.forEach((e, i) => assert.equal(untimed(e), untimed(eb[i]!), e.name));
+  assert.equal(ea.map((e) => e.data.toString('utf8')).join('\n').includes(MARK), false);
+  const look = (b: Rec) => {
+    const book = read(b);
+    return studioLook(CLIENT).build(epubState(book, 'generic'), { lang: 'en', withStandalone: true });
+  };
+  const la = await look(structuredClone(old));
+  assert.deepEqual(la, await look(plainBook()));
+  assert.equal(JSON.stringify(la).includes(MARK), false);
+});

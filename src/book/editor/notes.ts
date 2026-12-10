@@ -7,7 +7,9 @@ import { applyChange, deepEqual, fromStored, fromStoredJSON, isKeyedList, MISSIN
    2026-12-10).
 
    Why: stored as one JSON value, the whole array is replaced on every write, and a Y.Map key is last-writer-wins: of
-   two writes made at once (two tabs, two devices, one offline), one array is dropped with every note it held.
+   two writes made at once (two tabs on one device), one array is dropped with every note it held. No Yjs path joins
+   two devices: the shelf saves whole books, and two devices' concurrent saves are a conflict the writer settles by
+   choosing one copy (1.0's resolveConflict), so notes are not merged across devices, with entries or without.
 
    Stored shape, on the section's own Y.Map:
    - each note: key "~c:<id>" (a comment) or "~r:<id>" (a suggestion) -> the note in values.ts's stored form (an object
