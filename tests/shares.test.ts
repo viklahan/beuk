@@ -586,3 +586,22 @@ test('comments can be turned off and names made optional', async () => {
   assert.equal(upd.status, 200);
   assert.equal((await postComment(token, { sectionId: 'sec-one', body: 'anonymous thought' })).status, 201);
 });
+
+/* BEUK:supsubs (V, 2026-12-09) — the stored text's three marks, <sup>, <sub> and <s>, are set on the reading copy as
+   the studio sets them, and survive the sanitiser; an escaped tag ("\<s>", a backslash before it) is the writer's
+   characters. Nothing writes the marks yet: this pins the showing. */
+test('render unit: superscript, subscript and strikethrough are set and kept; an escaped tag is its characters', () => {
+  const BS = String.fromCharCode(92);
+  const doc = {
+    meta: { title: 'Marks', author: 'A. Writer', language: 'en' },
+    sections: [{ id: 'sec-m', kind: 'body', type: 'chapter', number: '1', title: 'Marks',
+      content: 'Ten<sup>3</sup> of H<sub>2</sub>O, <s>gone</s>, **<s><sup>4</sup></s>**.\n\nTyped ' + BS + '<s>x' + BS + '</s> and <SUP>1</SUP>.\n\nA ||<s>secret</s>|| bar.' }],
+  };
+  const { snapshot } = renderSnapshot(doc, 'x');
+  const html = sanitizeHtml(snapshot.sections.map((s) => s.html).join(''));
+  assert.match(html, /Ten<sup>3<\/sup> of H<sub>2<\/sub>O, <s>gone<\/s>, <strong><s><sup>4<\/sup><\/s><\/strong>\./);
+  assert.match(html, /Typed &lt;s&gt;x&lt;\/s&gt; and &lt;SUP&gt;1&lt;\/SUP&gt;\./);
+  assert.equal(html.includes(BS), false, 'a backslash was set');
+  assert.match(html, /A <span class="redacted">█{6}<\/span> bar\./);
+  assert.equal(html.includes('secret'), false);
+});

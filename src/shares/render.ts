@@ -107,7 +107,23 @@ export function hasRedaction(text: unknown): boolean {
 }
 
 export function redactBlocks(words: string): string {
-  return words.trim().split(/\s+/).filter(Boolean).map((w) => '█'.repeat([...w].length)).join(' ');
+  return tagsStrip(words).trim().split(/\s+/).filter(Boolean).map((w) => '█'.repeat([...w].length)).join(' ');
+}
+
+/* BEUK:supsubs (V, 2026-12-09) — the stored text's three marks, read as the studio reads them (client/index.html,
+   inlineMarksRead): exactly <sup>…</sup>, <sub>…</sub> and <s>…</s>, lowercase, no attribute, something inside; a
+   pair inside another is read on the next pass. "\<s>" (a backslash before the tag) is the writer's characters. */
+const MARK_ESCAPED = /&lt;(s|sup|sub)&gt;((?:(?!&lt;\/?\1&gt;)[\s\S])+?)&lt;\/\1&gt;/g;
+const MARK_STORED = /<(s|sup|sub)>((?:(?!<\/?\1>)[\s\S])+?)<\/\1>/g;
+function marksRead(t: string, re: RegExp, to: string): string {
+  for (let i = 0; i < 8; i++) { const n = t.replace(re, to); if (n === t) break; t = n; }
+  return t;
+}
+/** The words a reader would read: the marks taken off, each escaped tag its characters (a redaction's width). */
+function tagsStrip(text: string): string {
+  const t = String(text ?? '');
+  if (!t.includes('<')) return t;
+  return marksRead(t.replace(/\\<(\/?(?:sup|sub|s))>/g, '$1>'), MARK_STORED, '$2').replace(//g, '<');
 }
 
 /** Plain text, each redaction in it as its bar and nothing else changed: the plain form (a chapter's label in the
@@ -138,6 +154,8 @@ function inline(text: string, notes: NoteCtx): string {
     return `${bars.length - 1}`;
   });
   s = esc(s);
+  // BEUK:supsubs — an escaped tag is the writer's characters: its "<" as a numeric reference no mark reads, "&lt;" at the end
+  s = s.replace(/\\&lt;(\/?(?:sup|sub|s))&gt;/g, '&#60;$1&gt;');
   /* BEUK:notemarks — a mark under a label that is no number is set aside before the emphasis is read: a note under a
      mark of the writer's ("[^*]", handed on keyed by notesAsShown), whose "*" is the note's mark and never an
      italic's; and a mark no note answers, the writer's text exactly as typed. A number is read after it, as it
@@ -146,6 +164,7 @@ function inline(text: string, notes: NoteCtx): string {
   if (s.includes('[^')) s = s.replace(/\[(\^(?!\d+\])[^\]\s]+)\]/g, (m, cap: string) => '\uE081' + (held.push(cap.includes(NOTE_KEY) ? cap : m) - 1) + '\uE082');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  s = marksRead(s, MARK_ESCAPED, '<$1>$2</$1>'); // BEUK:supsubs — after bold and italic, as the studio reads them
   /* BEUK:notelabels — the section's text arrives with each label that has a note written as the number it shows
      (notesAsShown). A mark still under a name here is one no note answers: it is no note, and stays the writer's
      text exactly as typed. A number with no note is raised as it always was. */
@@ -167,7 +186,7 @@ function inline(text: string, notes: NoteCtx): string {
   // Shelf references ([label](note:slug)) are styled text, never links.
   s = s.replace(/\[([^\]]+)\]\(note:([a-z0-9-]+)\)/g, '<span class="note-link">$1</span>');
   if (bars.length) s = s.replace(REDACT_MARK, (_m, i: string) => bars[Number(i)] ?? '');
-  return s;
+  return s.includes('&#60;') ? s.replace(/&#60;/g, '&lt;') : s; // BEUK:supsubs — the escape, shown
 }
 
 /* BEUK:breaksshown — a line break the writer made inside a paragraph is stored marked, a backslash straight
