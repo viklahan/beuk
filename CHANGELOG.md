@@ -4,6 +4,33 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Scene cards, snippets, plot-thread details, desk comfort, the outline and project archive, kerning on the toolbar
+
+Six pieces of studio work V asked for, written with Gemini and brought in whole (V, 2026-12-09: "all the changes are
+requested"):
+
+- **Scene cards.** Each scene break in a chapter can carry a card: a working title, a synopsis, a point of view, a
+  status and tags. Cards are planning notes and are never printed or exported with the book. A card left behind
+  when its scene break goes is kept under "Cards without a scene", to be moved or deleted.
+- **Snippets.** Any Notebook note can be marked as a snippet and inserted at the cursor from the editor toolbar.
+- **Plot thread details.** A thread on the Outline opens to its name, colour, a summary of up to 400 characters and
+  the Covenant entries it involves (up to 30).
+- **Desk comfort.** Typewriter scrolling keeps the line being typed near the middle of the page (it pauses while
+  the writer scrolls by hand). "Pick up where I left off" reopens each book at its last chapter and cursor
+  position, on that device.
+- **The outline and the project archive.** The export screen downloads the outline (chapters, parts, synopses,
+  statuses, points of view, tags, custom fields, scene cards and plot threads) as Markdown or Word, and one zip
+  holding the book file exactly as Beuk's own save writes it, the outline, the Covenant, the Notebook and Research.
+  Both wait, and say what is missing, while a chapter is still arriving on the device.
+- **Kerning on the toolbar, the Outline's search, the Workshop's mood.** A writer who turns it on in Settings gets
+  a kerning switch on the writer's toolbar (it saves with the book); kerning stays book-wide, as it always was. The Outline
+  gains a search, a new-chapter button and word totals. The Workshop's prompt generators gain a mood and can fill
+  the premise from the book's blurb, active chapter or cast.
+
+The interface words are English; the 14 other languages are drafts, not yet approved (docs/strings-pending-signoff.md,
+sections 46 to 51). A book that uses none of this is unchanged: its EPUB and its pages were compared before and
+after.
+
 ## 2026-12-09 — Superscript, subscript and strikethrough can be shown (groundwork)
 
 The first of three steps toward keeping a manuscript's superscript, subscript and strikethrough when it is imported
