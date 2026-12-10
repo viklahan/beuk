@@ -34,6 +34,9 @@ under a throwaway index.
   `src/book/studio/closure.ts`), as `tests/book-epub-closure.test.ts` does. The
   report names what is reached that no list names; each such name fails every
   export that reaches it. If the drop's own list is only stale, it says so.
+  Only these two keep their lists by hand. The share-look and insights builds
+  (`src/book/look/closure.ts`, `src/book/insights/closure.ts`) take theirs from
+  the same walk, so they cannot miss a name, and the tool does not check them.
 
 **LEAD** (pattern matches; a person checks each):
 
