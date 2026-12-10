@@ -19,7 +19,7 @@ import {
   readSectionRevisions,
   resolveAnchor,
 } from '../src/revision/model';
-import { resetEditorialUi } from '../src/revision/state';
+import { resetEditorialUi, setSuggestModeForTests } from '../src/revision/state';
 import { fixtures } from './fixtures';
 
 type Rec = Record<string, unknown>;
@@ -40,12 +40,16 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  // Suggest mode is held back (state.ts SUGGEST_MODE_AVAILABLE, V 2026-12-10): its tests run with it turned on, so the
+  // held code keeps being checked
+  setSuggestModeForTests(true);
   localStorage.clear();
   resetSidePrefsCache();
   resetEditorialUi();
 });
 
 afterEach(async () => {
+  setSuggestModeForTests(null);
   cleanup();
   resetEditorialUi();
   vi.restoreAllMocks();

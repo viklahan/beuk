@@ -13,7 +13,7 @@ import { desk } from '../src/environment/page';
 import { writeChapterText } from '../src/findreplace/book';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { readSectionRevisions } from '../src/revision/model';
-import { resetEditorialUi, setWriteMode } from '../src/revision/state';
+import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
 import { fixtures } from './fixtures';
 
 /* Suggest mode's promise: no word of the chapter changes until the writer accepts a suggestion. Typing, Backspace,
@@ -34,11 +34,15 @@ beforeAll(() => {
   document.elementFromPoint = () => null;
 });
 beforeEach(() => {
+  // Suggest mode is held back (state.ts SUGGEST_MODE_AVAILABLE, V 2026-12-10): its tests run with it turned on, so the
+  // held code keeps being checked
+  setSuggestModeForTests(true);
   localStorage.clear();
   resetSidePrefsCache();
   resetEditorialUi();
 });
 afterEach(async () => {
+  setSuggestModeForTests(null);
   cleanup();
   resetEditorialUi();
   vi.restoreAllMocks();

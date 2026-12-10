@@ -5,7 +5,7 @@ import en from '../src/generated/packs/en.json';
 import { App } from '../src/App';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
-import { getEditorialUi, resetEditorialUi } from '../src/revision/state';
+import { getEditorialUi, resetEditorialUi, setSuggestModeForTests } from '../src/revision/state';
 import { fixtures } from './fixtures';
 
 /* The revision studio's shortcuts (fix pass, 2026-12-10):
@@ -23,11 +23,15 @@ beforeAll(() => {
   document.elementFromPoint = () => null;
 });
 beforeEach(() => {
+  // Suggest mode is held back (state.ts SUGGEST_MODE_AVAILABLE, V 2026-12-10): its tests run with it turned on, so the
+  // held code keeps being checked
+  setSuggestModeForTests(true);
   localStorage.clear();
   resetSidePrefsCache();
   resetEditorialUi();
 });
 afterEach(async () => {
+  setSuggestModeForTests(null);
   cleanup();
   resetEditorialUi();
   vi.restoreAllMocks();

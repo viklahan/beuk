@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { bodyFragment, exportBook, fragmentText, importBook, sectionByKey, sectionKeys } from '../../src/book/editor/index';
 import { readBook } from '../../src/book/read';
@@ -113,9 +113,10 @@ async function surfaces(): Promise<Record<string, string>> {
 
 describe('the content is the writer’s: a book with open suggestions and comments builds the same files as without them', () => {
   it('EPUB, print, Word, Markdown, standalone HTML and the book preview are identical, and none holds a note', async () => {
-    const realNow = Date.now;
-    const at = Date.parse('2026-12-10T12:00:00.000Z');
-    Date.now = () => at; // the package's modified date: both builds in the same second
+    // the package's modified date (closure: new Date(), which a Date.now stub does not reach; seen 2026-12-10, a
+    // build either side of a second): every Date pinned, timers left real
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse('2026-12-10T12:00:00.000Z'));
     try {
       const y = onDesk(true);
       expect(JSON.stringify(exportBook(y)), 'the book on the desk carries the notes').toContain(MARK);
@@ -137,7 +138,7 @@ describe('the content is the writer’s: a book with open suggestions and commen
       const changed = await surfaces();
       for (const k of Object.keys(without)) expect(changed[k], k).not.toBe(without[k]);
     } finally {
-      Date.now = realNow;
+      vi.useRealTimers();
     }
   }, 240_000);
 });

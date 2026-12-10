@@ -26,7 +26,7 @@ import {
   autoFormatEdit, footnoteEdit, footnoteNumber, linkEdit, linkWordsOf, marginEdit, marginLastName, marginWordsOf, textAction, type ToolKind,
 } from './tools';
 import { expandAnchorForComment, useSectionEditorial } from '../revision/model';
-import { openCommentComposer, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
+import { openCommentComposer, suggestModeAvailable, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
 
 /* BEUK:toolbar — 1.0's #insertToolbar (client/index.html, the markup around
    line 3011, the click handler in initEditor): the Format, Structure, Blocks
@@ -183,6 +183,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       // Suggest mode: Ctrl/Cmd+Alt+Shift+X, Google Docs' own (Ctrl+Shift+E is Firefox's Network Monitor). By the key's
       // place (KeyX), as Option changes the letter a Mac reports
       if (e.shiftKey && e.altKey && (k === 'x' || e.code === 'KeyX')) {
+        if (!suggestModeAvailable()) return; // held back (state.ts): the keys do what they did before
         e.preventDefault();
         toggleWriteMode();
       } else if (e.altKey && !e.shiftKey && (k === 'm' || e.code === 'KeyM')) {
@@ -394,7 +395,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           {/* Kerning control — shown when Project Settings enables meta.kerningToolbar */}
           <KerningButton ydoc={ydoc} />
           {/* The Editorial Revision Studio (src/revision): Suggest mode, an inline comment, the split reference view */}
-          <button
+          {suggestModeAvailable() && <button
             type="button"
             className="tool-btn"
             data-collapse={3}
@@ -406,7 +407,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           >
             <Icon name="FilePenLine" />
             <span className="tl">{t('next.rev.suggestMode')}</span>
-          </button>
+          </button>}
           <button
             type="button"
             className="tool-btn"

@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
 import { expandAnchorForComment } from '../revision/model';
-import { openCommentComposer, toggleWriteMode, useEditorialUi } from '../revision/state';
+import { openCommentComposer, suggestModeAvailable, toggleWriteMode, useEditorialUi } from '../revision/state';
 import { editorText } from './insert';
 
 /* Floating mini format toolbar that appears cleanly above (or below) any non-empty
@@ -318,7 +318,7 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
       >
         <Icon name="MessageSquareQuote" />
       </button>
-      <button
+      {suggestModeAvailable() && <button
         type="button"
         id="selBtnSuggest"
         className="sel-btn"
@@ -329,7 +329,7 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
         onClick={() => toggleWriteMode()}
       >
         <Icon name="FilePenLine" />
-      </button>
+      </button>}
     </div>,
     document.body,
   );

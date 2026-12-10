@@ -40,6 +40,7 @@ import {
   setSplitRatio,
   setSplitSectionId,
   setSplitTab,
+  suggestModeAvailable,
   useEditorialUi,
   type SplitTab,
 } from './state';
@@ -216,7 +217,8 @@ export function SplitReferencePane({
   const openCount = revisions.length + comments.filter((c) => !c.resolved).length;
 
   const tabs: { id: SplitTab; label: string; count?: number }[] = [
-    { id: 'revisions', label: t('next.rev.tabRevisions'), count: openCount || undefined },
+    // with Suggest mode held back (state.ts) the first tab holds the comments alone, and says so
+    { id: 'revisions', label: t(suggestModeAvailable() ? 'next.rev.tabRevisions' : 'next.rev.filterComments'), count: openCount || undefined },
     { id: 'chapter', label: t('next.rev.tabChapter') },
     { id: 'bible', label: t('next.rev.tabBible') },
     { id: 'notes', label: t('next.rev.tabNotes') },
@@ -281,7 +283,8 @@ function RevisionsTab({
   const { t, lang } = useLocale();
   const toast = useToast();
   const ui = useEditorialUi();
-  const [filter, setFilter] = useState<RevFilter>('all');
+  const suggestOn = suggestModeAvailable();
+  const [filter, setFilter] = useState<RevFilter>(suggestOn ? 'all' : 'comments');
   const [replyText, setReplyText] = useState<Record<string, string>>({});
 
   const ed = activeEditor()?.editor ?? null;
@@ -323,7 +326,7 @@ function RevisionsTab({
   return (
     <div className="split-col" id="splitRevisions">
       <div className="split-subbar">
-        <div className="split-filters" role="group" aria-label={t('next.rev.tabRevisions')}>
+        <div className="split-filters" role="group" aria-label={t(suggestOn ? 'next.rev.tabRevisions' : 'next.rev.filterComments')}>
           {(
             [
               ['all', t('next.rev.filterAll'), revisions.length + openCommentsCount],
@@ -331,7 +334,7 @@ function RevisionsTab({
               ['comments', t('next.rev.filterComments'), openCommentsCount],
               ['resolved', t('next.rev.filterResolved'), resolvedCount],
             ] as const
-          ).map(([id, label, count]) => (
+          ).filter(([id]) => suggestOn || (id !== 'all' && id !== 'suggestions')).map(([id, label, count]) => (
             <button
               key={id}
               type="button"
@@ -363,7 +366,7 @@ function RevisionsTab({
       </div>
 
       {feed.length === 0 ? (
-        <p className="split-empty">{t('next.rev.emptyRevisions')}</p>
+        <p className="split-empty">{t(suggestOn ? 'next.rev.emptyRevisions' : 'next.rev.emptyComments')}</p>
       ) : (
         <div className="rev-feed">
           {feed.map((entry) => {

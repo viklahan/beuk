@@ -3,6 +3,7 @@ import type { Editor } from '@tiptap/core';
 import type * as Y from 'yjs';
 import { noteFieldOfKey, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { applyTextEdit, editorText } from '../editor/insert';
+import { suggestModeAvailable } from './state';
 
 /* Local-first Editorial Revision Studio data model & Yjs persistence.
    Comments and suggestions are the section's book-format arrays `comments` and `revisions`, kept on its Y.Map one
@@ -608,9 +609,11 @@ export function useSectionEditorial(sectionMap: Y.Map<unknown> | null): {
   comments: AuthorComment[];
   revisions: TextSuggestion[];
 } {
+  // Suggest mode held back (state.ts SUGGEST_MODE_AVAILABLE): the interface gets no suggestions to show or accept;
+  // the stored `revisions` stay as they are
   const read = () => ({
     comments: readSectionComments(sectionMap),
-    revisions: readSectionRevisions(sectionMap),
+    revisions: suggestModeAvailable() ? readSectionRevisions(sectionMap) : [],
   });
   const [data, setData] = useState(read);
   useEffect(() => {

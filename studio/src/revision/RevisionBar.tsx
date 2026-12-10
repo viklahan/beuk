@@ -31,6 +31,7 @@ import {
   focusEditorialItem,
   setSplitOpen,
   setWriteMode,
+  suggestModeAvailable,
   useEditorialUi,
 } from './state';
 
@@ -126,14 +127,15 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
     setDraft('');
   };
 
+  const suggestOn = suggestModeAvailable();
   const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
   const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
 
   return (
     <div className="rev-wrap" id="revisionBarWrap">
-      <div className={'rev-bar' + (ui.mode === 'suggest' ? ' is-suggesting' : '')} id="revisionBar" role="region" aria-label={t('next.rev.tabRevisions')}>
+      <div className={'rev-bar' + (ui.mode === 'suggest' ? ' is-suggesting' : '')} id="revisionBar" role="region" aria-label={t(suggestOn ? 'next.rev.tabRevisions' : 'next.rev.filterComments')}>
         <div className="rev-bar-start">
-          <div className="rev-mode-seg" role="group" aria-label={t('next.rev.suggestMode')}>
+          {suggestOn && <div className="rev-mode-seg" role="group" aria-label={t('next.rev.suggestMode')}>
             <button
               type="button"
               className={ui.mode === 'write' ? 'is-active' : ''}
@@ -152,11 +154,11 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             >
               {t('next.rev.suggestMode')}
             </button>
-          </div>
+          </div>}
           <span className="rev-bar-meta" id="revSummary">
-            {/* each count in its language's own plural form (t's count: the CLDR category, then the Plural twin) */}
-            {t('next.rev.summarySug', { count: revisions.length, n: fmtNum(revisions.length, lang) }) +
-              ' · ' +
+            {/* each count in its language's own plural form (t's count: the CLDR category, then the Plural twin);
+                with Suggest mode held back, the comments alone */}
+            {(suggestOn ? t('next.rev.summarySug', { count: revisions.length, n: fmtNum(revisions.length, lang) }) + ' · ' : '') +
               t('next.rev.summaryCom', { count: openComments.length, n: fmtNum(openComments.length, lang) })}
           </span>
         </div>
@@ -210,7 +212,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             </>
           )}
           {!ui.splitOpen && (
-            <button type="button" className="rev-btn" id="btnRevOpenPane" data-tip="next.rev.openFeedTip" onClick={() => setSplitOpen(true, 'revisions')}>
+            <button type="button" className="rev-btn" id="btnRevOpenPane" data-tip={suggestOn ? 'next.rev.openFeedTip' : 'next.rev.openFeedTipComments'} onClick={() => setSplitOpen(true, 'revisions')}>
               <Icon name="Columns2" />
               <span>{t('next.rev.openFeed')}</span>
             </button>
