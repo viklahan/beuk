@@ -9,6 +9,7 @@ import { fmtNum } from '../history/HistoryDialog';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
+import { closureIfLoaded } from '../closure';
 import { useToast } from '../shell/Toasts';
 import {
   acceptAllSuggestionsInEditor,
@@ -37,6 +38,22 @@ import {
 
 /* Quiet editorial revision strip above the writing page + inline comment composer
    + compact focused-item card (when Split View is closed). */
+
+/** Beuk's delete-with-Undo (as a chapter's delete): "Comment deleted", Undo for CHOP_TOAST_MS; Undo puts it back as it
+ *  was (deleteSectionComment's restore). Shared by the focused-comment card and the side pane. */
+export function deletedToast(
+  toast: ReturnType<typeof useToast>,
+  t: (k: UiKey) => string,
+  restore: () => boolean,
+): void {
+  toast(t('next.rev.deletedToast'), 'Trash2', {
+    label: t('chop.undo'),
+    ms: closureIfLoaded()?.api.CHOP_TOAST_MS,
+    onClick: () => {
+      if (restore()) toast(t('chop.undone'), 'Undo2');
+    },
+  });
+}
 
 export const CATEGORY_KEY: Readonly<Record<CommentCategory, UiKey>> = {
   general: 'next.rev.cat.general',
@@ -371,9 +388,11 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             <button
               type="button"
               className="rev-btn"
+              id="btnRevCmtDelete"
               onClick={() => {
-                deleteSectionComment(ydoc, sectionMap, focusedComment.id);
+                const restore = deleteSectionComment(ydoc, sectionMap, focusedComment.id);
                 focusEditorialItem(null);
+                if (restore) deletedToast(toast, t, restore);
               }}
             >
               <Icon name="Trash2" />

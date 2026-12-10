@@ -340,9 +340,24 @@ export function setCommentResolved(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, comm
   writeSectionComments(ydoc, sectionMap, next);
 }
 
-export function deleteSectionComment(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, commentId: string): void {
-  const next = readSectionComments(sectionMap).filter((c) => c.id !== commentId);
-  writeSectionComments(ydoc, sectionMap, next);
+/** Delete a comment (with its replies). Returns the way back, for the Undo toast: restore() puts the comment back as it
+ *  was (same id, body, replies, state), after the comment that came before it if that one is still there, else at its
+ *  old place; false (and nothing written) when it is back already. Null when there was no such comment. */
+export function deleteSectionComment(ydoc: Y.Doc, sectionMap: Y.Map<unknown>, commentId: string): (() => boolean) | null {
+  const list = readSectionComments(sectionMap);
+  const at = list.findIndex((c) => c.id === commentId);
+  if (at < 0) return null;
+  const gone = list[at]!;
+  const prevId = at > 0 ? list[at - 1]!.id : null;
+  writeSectionComments(ydoc, sectionMap, list.filter((c) => c.id !== commentId));
+  return () => {
+    const now = readSectionComments(sectionMap);
+    if (now.some((c) => c.id === gone.id)) return false;
+    const after = prevId === null ? -1 : now.findIndex((c) => c.id === prevId);
+    const i = prevId === null ? 0 : after >= 0 ? after + 1 : Math.min(at, now.length);
+    writeSectionComments(ydoc, sectionMap, [...now.slice(0, i), gone, ...now.slice(i)]);
+    return true;
+  };
 }
 
 /** Add a new suggestion or coalesce consecutive typing / deletions at the same anchor point. */

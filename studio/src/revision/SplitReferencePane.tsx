@@ -20,7 +20,7 @@ import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { openCovenant } from '../covenant/CovenantDialog';
-import { CATEGORY_KEY, jumpToEditorialAnchor } from './RevisionBar';
+import { CATEGORY_KEY, deletedToast, jumpToEditorialAnchor } from './RevisionBar';
 import {
   acceptSuggestionInEditor,
   addCommentReply,
@@ -532,8 +532,9 @@ function RevisionsTab({
                       className="rev-btn"
                       data-cmt-delete={c.id}
                       onClick={() => {
-                        deleteSectionComment(ydoc, sectionMap, c.id);
+                        const restore = deleteSectionComment(ydoc, sectionMap, c.id);
                         if (ui.activeId === c.id) focusEditorialItem(null);
+                        if (restore) deletedToast(toast, t, restore);
                       }}
                     >
                       <Icon name="Trash2" />
