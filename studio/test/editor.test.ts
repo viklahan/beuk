@@ -266,15 +266,15 @@ describe('typing and normalising (constraints 3 and 4)', () => {
    and types and saves as the converter reads and writes; a tag the writer types is words, written "\<s>". */
 describe('raised, lowered and struck words; a typed tag', () => {
   const BS = String.fromCharCode(92);
-  it('draws <sup class="wmark">, <sub class="wmark"> and <s>, and writes the chapter back byte for byte', () => {
+  it('draws <sup class="wmark">, <sub class="wmark"> and <s class="wmark">, and writes the chapter back byte for byte', () => {
     const text = '10<sup>3</sup> and H<sub>2</sub>O and <s>gone</s>, **<s><sup>4</sup></s>** and a typed ' + BS + '<s>.';
     const { frag } = fragOf(text);
     const ed = mount(frag);
     const html = ed.view.dom.innerHTML;
     expect(html).toContain('<sup class="wmark">3</sup>');
     expect(html).toContain('<sub class="wmark">2</sub>');
-    expect(html).toContain('<s>gone</s>');
-    expect(html).toContain('<strong><s><sup class="wmark">4</sup></s></strong>');
+    expect(html).toContain('<s class="wmark">gone</s>');
+    expect(html).toContain('<strong><s class="wmark"><sup class="wmark">4</sup></s></strong>');
     expect(ed.state.doc.textContent).toContain('a typed <s>.');
     flushNormalize(ed);
     expect(fragmentText(frag)).toBe(text);

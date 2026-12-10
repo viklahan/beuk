@@ -105,8 +105,9 @@ const MARK_DOM: Record<string, (mark: PMMark) => DOMOutputSpec> = {
   link: (m) => ['a', { href: safeHref(m.attrs.href), rel: 'noopener noreferrer nofollow', target: '_blank' }, 0],
   em: () => ['em', 0],
   strong: () => ['strong', 0],
-  // BEUK:supsubs — the elements the preview sets (inlineMd): a writer's raised or lowered words classed "wmark"
-  s: () => ['s', 0],
+  // BEUK:supsubs — the elements the preview sets (inlineMd), each classed "wmark" here (the book CSS sizes sup.wmark and
+  // sub.wmark; the paste rules below know the editor's own by it)
+  s: () => ['s', { class: 'wmark' }, 0],
   sup: () => ['sup', { class: 'wmark' }, 0],
   sub: () => ['sub', { class: 'wmark' }, 0],
   footnoteRef: () => ['span', { class: 'ms-fnref' }, 0],
@@ -121,6 +122,11 @@ const NODE_PARSE: Record<string, { tag: string; preserveWhitespace?: 'full' }[]>
 const MARK_PARSE: Record<string, { tag: string }[]> = {
   em: [{ tag: 'em' }, { tag: 'i' }],
   strong: [{ tag: 'strong' }, { tag: 'b' }],
+  // BEUK:supsubs — the editor's own elements only (classed "wmark"): a cut or copy inside the editor pastes them back;
+  // a plain <s>, <sup> or <sub> from elsewhere stays plain text (R5)
+  s: [{ tag: 's.wmark' }],
+  sup: [{ tag: 'sup.wmark' }],
+  sub: [{ tag: 'sub.wmark' }],
 };
 
 /* A picture marker on the page (V on prod, 2026-12-01: the Frontispiece showed "s71fcgx3", its stored text being

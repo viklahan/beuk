@@ -1,7 +1,7 @@
-// @vitest-environment node
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { getAttributesFromExtensions, getSchema } from '@tiptap/core';
-import type { Schema } from '@tiptap/pm/model';
+import { DOMParser as PMDOMParser, DOMSerializer, type Schema } from '@tiptap/pm/model';
 import { bookSchema } from '@book/editor/index.js';
 import { bookExtensions } from '../src/editor/schema';
 
@@ -79,16 +79,33 @@ describe('the editor schema is bookSchema', () => {
   });
 
   /* BEUK:supsubs — the writer's raised, lowered and struck words: the elements the preview sets (inlineMd: <s>, and
-     <sup>/<sub> classed "wmark", which the book CSS sizes and a note's own <sup> is not); typed through never
-     (inclusive: false, bookSchema's); and nothing pasted makes them (R5: no paste rule in this change). */
-  it('BEUK:supsubs — s, sup and sub draw as the preview sets them; no paste rule makes them', () => {
+     <sup>/<sub> classed "wmark", which the book CSS sizes and a note's own <sup> is not), each classed "wmark" in the
+     editor; typed through never (inclusive: false, bookSchema's). A copy inside the editor pastes them back (the
+     editor's own elements, classed "wmark"); a plain <s>, <sup> or <sub> pasted from elsewhere makes none (R5). */
+  it('BEUK:supsubs — s, sup and sub draw as the preview sets them, classed "wmark", and are not typed through', () => {
     const s = editorSchema.marks.s!, sup = editorSchema.marks.sup!, sub = editorSchema.marks.sub!;
-    expect(s.spec.toDOM!(s.create(), true)).toEqual(['s', 0]);
+    expect(s.spec.toDOM!(s.create(), true)).toEqual(['s', { class: 'wmark' }, 0]);
     expect(sup.spec.toDOM!(sup.create(), true)).toEqual(['sup', { class: 'wmark' }, 0]);
     expect(sub.spec.toDOM!(sub.create(), true)).toEqual(['sub', { class: 'wmark' }, 0]);
-    for (const m of [s, sup, sub]) {
-      expect(m.spec.inclusive, m.name).toBe(false);
-      expect(m.spec.parseDOM ?? [], m.name).toEqual([]);
-    }
+    for (const m of [s, sup, sub]) expect(m.spec.inclusive, m.name).toBe(false);
+  });
+
+  it('BEUK:supsubs — cut or copied inside the editor, they paste back as themselves; from elsewhere they paste as plain text', () => {
+    const { s, sup, sub } = editorSchema.marks as Record<string, NonNullable<Schema['marks'][string]>>;
+    const para = editorSchema.nodes.paragraph!.create(null, [
+      editorSchema.text('10'), editorSchema.text('3', [sup.create()]), editorSchema.text(' H'), editorSchema.text('2', [sub.create()]),
+      editorSchema.text('O '), editorSchema.text('gone', [s.create()]),
+    ]);
+    const host = document.createElement('div');
+    host.appendChild(DOMSerializer.fromSchema(editorSchema).serializeFragment(para.content));
+    const back = PMDOMParser.fromSchema(editorSchema).parseSlice(host).content;
+    const runs: [string, string[]][] = [];
+    back.descendants((n) => { if (n.isText) runs.push([n.text!, n.marks.map((m) => m.type.name)]); });
+    expect(runs).toEqual([['10', []], ['3', ['sup']], [' H', []], ['2', ['sub']], ['O ', []], ['gone', ['s']]]);
+    const outside = document.createElement('div');
+    outside.innerHTML = '10<sup>3</sup> H<sub>2</sub>O <s>gone</s> <strike>x</strike> <del>y</del>';
+    const plain: string[][] = [];
+    PMDOMParser.fromSchema(editorSchema).parseSlice(outside).content.descendants((n) => { if (n.isText) plain.push(n.marks.map((m) => m.type.name)); });
+    expect(plain.flat()).toEqual([]);
   });
 });
