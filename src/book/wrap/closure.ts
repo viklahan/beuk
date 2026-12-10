@@ -54,7 +54,7 @@ export const WRAP_CLOSURE: readonly string[] = [
   'frontispieceCaption', 'hcAboutAuthorText', 'hcDrawFlaps', 'hcDrawGuides', 'hcFlapBackText',
   'hcFlapFrontText', 'hcLayout', 'hcTrimOffered', 'hexToRgb', 'imIsPlaceholderTitle', 'imMetaValue',
   'imRealTitle', 'imageTokensIn', 'langPack', 'lucideKey', 'mdLinkRe', 'normalizeCoverRecipe',
-  'normalizeCustomFont', 'normalizeScenes', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack',
+  'normalizeCustomFont', 'normalizeScenes', 'normalizeSceneCards', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack',
   'normalizeWrapBg', 'normalizeWrapColor', 'normalizeWrapFont', 'normalizeWrapIcon', 'normalizeWrapSpine',
   'noteLeadRe', 'noteMarkRe', 'olCleanTag', 'olSectionFields', 'olTagKey', 'paintCoverBackground', 'paintCoverScene',
   'paintCoverTexture', 'paintPanelBackground', 'parseImageLine', 'printBaseFontPt', 'printMargins',

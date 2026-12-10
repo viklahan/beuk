@@ -75,7 +75,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'logIsDark', 'logLineDir', 'logLineHtml', 'logLines', 'looseListBlocks', 'lucideKey', 'marginColumnRules', 'marginInkCache',
   'marginInkOf', 'marginNamesCache', 'marginNamesOf', 'marginNoteHtml', 'marginNoteParas', 'mdLinkRe',
   'normalizeCoverRecipe', 'normalizeCustomFont', 'normalizeHeaderDesign', 'normalizeHeaderElement',
-  'normalizeScenes', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack', 'normalizeWrapBg',
+  'normalizeScenes', 'normalizeSceneCards', 'normalizeSection', 'normalizeWrap', 'normalizeWrapBack', 'normalizeWrapBg',
   'normalizeWrapColor', 'normalizeWrapFont', 'normalizeWrapIcon', 'normalizeWrapSpine',
   'noteAsTyped', 'noteBookShown', 'noteDefLabel', 'noteDefOf', 'noteIdOf', 'noteIsMark', 'noteLabelOf', 'noteLeadRe', 'noteMarkRe', 'noteMarkShown', 'noteMarksIn', 'noteNumberRe', 'notesAsShown', 'notesShownCache', 'olCleanTag',
   'olSectionFields', 'olTagKey', 'ornamentHtml', 'ornamentSvg', 'packagedContentImages', 'packagedImages',
