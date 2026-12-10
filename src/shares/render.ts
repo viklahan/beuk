@@ -131,9 +131,25 @@ function balanced(h: string): boolean {
 /** A mark as the reading copy sets it: a writer's raised or lowered figure classed "wmark", as the studio sets it. */
 const markEl = (m: string, tag: string, words: string): string =>
   balanced(words) ? `<${tag}${tag === 's' ? '' : ' class="wmark"'}>${words}</${tag}>` : m;
+/* BEUK:tracking (V, 2026-12-10) — letter spacing on chosen words, "{trk:STEP|WORDS}", read as the studio reads it
+   (client/index.html, inlineTrackRead / inlineTrackStrip): STEP one of five, WORDS with no "{", "}" or line break, set
+   where the elements inside close in the order they open; "\{trk:" is the writer's characters. */
+const TRACK_RE = /\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g;
+function trackRead(h: string): string {
+  if (!h.includes('{trk:')) return h;
+  return h.replace(TRACK_RE, (m, k: string, words: string) => (balanced(words) ? `<span class="trk trk-${k}">${words}</span>` : m));
+}
+function trackStrip(t: string): string {
+  if (!t.includes('{trk:')) return t;
+  return t.replace(/\\\{trk:/g, '').replace(TRACK_RE, '$2').replace(//g, '{trk:');
+}
+/** The spacing of each step, for the reading copy's own page (reader.ts adds it to a page that holds a span). */
+export const TRACK_READER_CSS = ['tight:-.02', 'snug:-.01', 'open:.05', 'wide:.12', 'display:.2']
+  .map((x) => { const [k, v] = x.split(':'); return `.rd-page .trk-${k}{letter-spacing:${v}em}`; }).join('\n') + '\n';
+
 /** The words a reader would read: the marks taken off, each escaped tag its characters (a redaction's width). */
 function tagsStrip(text: string): string {
-  const t = String(text ?? '');
+  const t = trackStrip(String(text ?? '')); // BEUK:tracking — a span's words, never its syntax
   if (!t.includes('<')) return t;
   return marksRead(t.replace(/\\<(\/?(?:sup|sub|s))>/g, '$1>'), MARK_STORED, '$2').replace(//g, '<');
 }
@@ -168,6 +184,8 @@ function inline(text: string, notes: NoteCtx): string {
   s = esc(s);
   // BEUK:supsubs — an escaped tag is the writer's characters: its "<" as a numeric reference no mark reads, "&lt;" at the end
   s = s.replace(/\\&lt;(\/?(?:sup|sub|s))&gt;/g, '&#60;$1&gt;');
+  // BEUK:tracking — "\{trk:" is the writer's characters: its "{" as a numeric reference no span reads, "{" at the end
+  if (s.includes('{trk:')) s = s.replace(/\\\{trk:/g, '&#123;trk:');
   /* BEUK:notemarks — a mark under a label that is no number is set aside before the emphasis is read: a note under a
      mark of the writer's ("[^*]", handed on keyed by notesAsShown), whose "*" is the note's mark and never an
      italic's; and a mark no note answers, the writer's text exactly as typed. A number is read after it, as it
@@ -177,6 +195,7 @@ function inline(text: string, notes: NoteCtx): string {
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
   s = marksRead(s, MARK_ESCAPED, markEl); // BEUK:supsubs — after bold and italic, as the studio reads them
+  s = trackRead(s); // BEUK:tracking — a spaced span, last, as the studio reads it
   /* BEUK:notelabels — the section's text arrives with each label that has a note written as the number it shows
      (notesAsShown). A mark still under a name here is one no note answers: it is no note, and stays the writer's
      text exactly as typed. A number with no note is raised as it always was. */
@@ -198,6 +217,7 @@ function inline(text: string, notes: NoteCtx): string {
   // Shelf references ([label](note:slug)) are styled text, never links.
   s = s.replace(/\[([^\]]+)\]\(note:([a-z0-9-]+)\)/g, '<span class="note-link">$1</span>');
   if (bars.length) s = s.replace(REDACT_MARK, (_m, i: string) => bars[Number(i)] ?? '');
+  if (s.includes('&#123;')) s = s.replace(/&#123;/g, '{'); // BEUK:tracking — the escape, shown
   return s.includes('&#60;') ? s.replace(/&#60;/g, '&lt;') : s; // BEUK:supsubs — the escape, shown
 }
 

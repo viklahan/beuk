@@ -368,6 +368,13 @@ export function composeBookCss(input: BookCssInput): string {
        struck word, struck. */
     S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
     S + "s { text-decoration: line-through; }",
+    /* BEUK:tracking (V, 2026-12-10) — a span of words the writer spaced ("{trk:STEP|WORDS}", inlineMd's
+       <span class="trk trk-STEP">): the step's em added to its letter-spacing. In a file made of the book (no scope)
+       written only for a book that holds a span, so every other book's stylesheet is byte for byte what it was; on the
+       studio's own page (a scope) always there, as the depths below are, since its stylesheet is not written again
+       each time the text changes. */
+    ...(scope || (Array.isArray(sections) ? sections : []).concat(...(Array.isArray(boxSetVolumes) ? boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && /(?<!\\)\{trk:(?:tight|snug|open|wide|display)\|[^{}\n]+\}/.test(String(s.content || "")))
+      ? [S + ".trk-tight { letter-spacing: -0.02em; }", S + ".trk-snug { letter-spacing: -0.01em; }", S + ".trk-open { letter-spacing: 0.05em; }", S + ".trk-wide { letter-spacing: 0.12em; }", S + ".trk-display { letter-spacing: 0.2em; }"] : []),
     S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
     S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
     S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",

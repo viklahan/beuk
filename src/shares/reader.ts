@@ -1,6 +1,6 @@
 import { escAttr, escText, langDir, t, tText } from '../i18n/server.js';
 import { sanitizeHtml } from './sanitize.js';
-import { barredWith, redactPlain, type Snapshot } from './render.js';
+import { TRACK_READER_CSS, barredWith, redactPlain, type Snapshot } from './render.js';
 import type { StoredLook } from './look.js';
 import { STUDIO_FONT_CSS } from '../book/studio/fonts.js';
 
@@ -534,6 +534,8 @@ ${look ? `<div class="rd-booklook">${html}</div>` : html}
     script: true,
     extraCss:
       (who ? namedCss(stampText(stampSvgName(who.name), who.createdAt)) : '') +
+        // BEUK:tracking — the spacing of a span of words the writer spaced, on a page that holds one (a look page: the book's CSS)
+        (!look && html.includes('class="trk ') ? TRACK_READER_CSS : '') +
         (look ? LOOK_PAGE_CSS : '') +
         (look && who ? LOOK_STAMP_CSS : '') || undefined,
     // The look's stylesheets, all same origin (style-src and font-src 'self'): every font

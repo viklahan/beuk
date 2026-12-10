@@ -32052,6 +32052,9 @@
         /* BEUK:supsubs (V, 2026-12-09) — "\<s>", "\</s>", "\<sup>" … are the writer's characters, never a mark: the
            escaped "<" is written as its numeric reference here, which no mark reads, and back as "&lt;" at the end. */
         s = s.replace(/\\&lt;(\/?(?:sup|sub|s))&gt;/g, "&#60;$1&gt;");
+        /* BEUK:tracking (V, 2026-12-10) — "\{trk:" is the writer's characters, never a span: its "{" is written as its
+           numeric reference here, which no span reads, and back as "{" at the end. */
+        if (s.indexOf("{trk:") !== -1) s = s.replace(/\\\{trk:/g, "&#123;trk:");
         /* Links first, each set aside whole: its words take their own
            bold / italic, and its address can never be read as emphasis
            or a note ref. The text is escaped already, so the address
@@ -32059,7 +32062,9 @@
         const links = [];
         /* BEUK:supsubs — the three marks, read after bold and italic: exactly <sup>…</sup>, <sub>…</sub>, <s>…</s>,
            lowercase, no attribute, something inside. Anything else stays the text it is. */
-        const emph = (h) => inlineMarksRead(h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>"), true);
+        /* BEUK:tracking — then a spaced span, last: "{trk:STEP|WORDS}", set where the elements inside it close in the
+           order they open (inlineTrackRead) */
+        const emph = (h) => inlineTrackRead(inlineMarksRead(h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>"), true));
         s = s.replace(mdLinkRe(), (m, label, url) => {
           links.push('<a class="ext-link" href="' + url + '">' + emph(label) + "</a>");
           return "" + (links.length - 1) + "";
@@ -32097,6 +32102,7 @@
         s = s.replace(/\[([^\]]+)\]\(note:([a-z0-9-]+)\)/g, '<span class="note-link" data-note="$2">$1</span>');
         if (links.length) s = s.replace(/(\d+)/g, (m, i) => links[+i]);
         if (bars.length) s = s.replace(/(\d+)/g, (m, i) => bars[+i]);
+        if (s.indexOf("&#123;") !== -1) s = s.replace(/&#123;/g, "{"); /* BEUK:tracking — the escape, shown */
         return s.indexOf("&#60;") === -1 ? s : s.replace(/&#60;/g, "&lt;"); /* BEUK:supsubs — the escape, shown */
       }
       /* BEUK:supsubs — the stored text with the three marks taken off and each escape shown as its characters: what a
@@ -32112,7 +32118,8 @@
         return open.length === 0;
       }
       function inlineTagsStrip(text) {
-        const t = String(text == null ? "" : text);
+        let t = String(text == null ? "" : text);
+        if (t.indexOf("{trk:") !== -1) t = inlineTrackStrip(t); /* BEUK:tracking — a span's words, never its syntax */
         if (t.indexOf("<") === -1) return t;
         return inlineMarksRead(t.replace(/\\<(\/?(?:sup|sub|s))>/g, "$1>"), false).replace(//g, "<");
       }
@@ -32127,6 +32134,31 @@
         for (let i = 0; i < 8; i++) { const n = t.replace(re, to); if (n === t) break; t = n; }
         return t;
       }
+      /* ==== BEUK:tracking (V, 2026-12-10; docs/superpowers/specs/2026-12-10-letter-spacing-design.md) ====
+         Letter spacing on chosen words, stored with the text as "{trk:STEP|WORDS}": STEP one of the five below (Gemini's
+         steps and values: em added to the words' letter-spacing), WORDS one or more characters holding no "{", "}" or
+         line break. Anything else is the text it is. "\{trk:" (a backslash before it) is the writer's characters
+         "{trk:" on every surface. The page sets a span as <span class="trk trk-STEP"> with its spacing in the book's CSS
+         (bookCss.ts: a book file carries the rules only when it holds a span), Word as w:spacing, and every plain
+         reading (counts, insights, the narration script, Markdown) as its words. Bold, italic, the marks and a link may
+         sit inside one; a link may hold one; a span never holds another. */
+      const TRK_EM = { tight: -0.02, snug: -0.01, open: 0.05, wide: 0.12, display: 0.2 };
+      /* inlineMd's reading, on its escaped text, after bold, italic and the marks: the span, where the elements already
+         set inside it close in the order they open (one that would cross bold, italic or a mark stays the text it is) */
+      function inlineTrackRead(h) {
+        if (h.indexOf("{trk:") === -1) return h;
+        return h.replace(/\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g, (m, k, words) => (inlineBalanced(words) ? '<span class="trk trk-' + k + '">' + words + "</span>" : m));
+      }
+      /* The stored text with each span's syntax taken off and each escape shown as its characters: what a reader reads */
+      function inlineTrackStrip(text) {
+        const t = String(text == null ? "" : text);
+        if (t.indexOf("{trk:") === -1) return t;
+        return t.replace(/\\\{trk:/g, "").replace(/\{trk:(?:tight|snug|open|wide|display)\|([^{}\n]+)\}/g, "$1").replace(//g, "{trk:");
+      }
+      /* Word's w:spacing for a step, in twentieths of a point: the step's em of the Word file's body size, 12 pt (Normal's
+         w:sz 24: the Word export sets the body at that size whatever the book's own), rounded to the nearest twentieth */
+      const docxTrackTwips = (k) => Math.round(TRK_EM[k] * 12 * 20);
+      /* ==== /BEUK:tracking ==== */
 
       /* ---- Images in the text ----
          An image is a one-line marker in the manuscript text:
@@ -32732,8 +32764,8 @@
                  becomes the drop-cap span. */
               /* A paragraph that opens on a link keeps the link whole:
                  the drop cap would split its "[" from its words. */
-              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3}(?:<(?:sup|sub|s)>\*{0,3})*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too, when it closes */
-              const unclosed = !!m && (m[1].match(/<(sup|sub|s)>/g) || []).some((o) => plain.indexOf("</" + o.slice(1)) === -1); /* BEUK:supsubs — an unclosed tag is text */
+              const m = /^\*{0,3}\[[^\]\n]+\]\((?:https?:|mailto:)/i.test(plain) ? null : plain.match(/^(\*{0,3}(?:(?:<(?:sup|sub|s)>|\{trk:(?:tight|snug|open|wide|display)\|)\*{0,3})*)([“"'‘(\[]?)([A-Za-zÀ-ÖØ-öø-ÿ])/); /* BEUK:supsubs — past a leading mark too, when it closes. BEUK:tracking — and a leading span's opening */
+              const unclosed = !!m && ((m[1].match(/<(sup|sub|s)>/g) || []).some((o) => plain.indexOf("</" + o.slice(1)) === -1) || (m[1].indexOf("{trk:") !== -1 && !/^[^{}\n]+\}/.test(plain.slice(m[1].indexOf("|") + 1)))); /* BEUK:supsubs — an unclosed tag is text. BEUK:tracking — so is a span that never closes */
               if (m && !unclosed && plain.indexOf("") < 0 && plain.indexOf("") < 0) {
                 const marks = m[1] || "";
                 const lead = m[2] || "";
@@ -33445,6 +33477,13 @@
              struck word, struck. */
           S + "sup.wmark, " + S + "sub.wmark { font-size: 0.72em; line-height: 0; }",
           S + "s { text-decoration: line-through; }",
+          /* BEUK:tracking (V, 2026-12-10) — a span of words the writer spaced ("{trk:STEP|WORDS}", inlineMd's
+             <span class="trk trk-STEP">): the step's em added to its letter-spacing. In a file made of the book (no scope)
+             written only for a book that holds a span, so every other book's stylesheet is byte for byte what it was; on the
+             studio's own page (a scope) always there, as the depths below are, since its stylesheet is not written again
+             each time the text changes. */
+          ...(scope || (Array.isArray(sections) ? sections : []).concat(...(Array.isArray(boxSetVolumes) ? boxSetVolumes : []).map((v) => (v && Array.isArray(v.sections) ? v.sections : []))).some((s) => s && /(?<!\\)\{trk:(?:tight|snug|open|wide|display)\|[^{}\n]+\}/.test(String(s.content || "")))
+            ? [S + ".trk-tight { letter-spacing: -0.02em; }", S + ".trk-snug { letter-spacing: -0.01em; }", S + ".trk-open { letter-spacing: 0.05em; }", S + ".trk-wide { letter-spacing: 0.12em; }", S + ".trk-display { letter-spacing: 0.2em; }"] : []),
           S + ".endnote-ref { font-size: 0.72em; line-height: 0; }",
           S + ".endnotes { margin-top: 2em; border-top: 1px solid currentColor; padding-top: 0.8em; font-size: 0.85em; }",
           S + ".endnotes-h { text-indent: 0; font-family: " + headFf + "; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8em; }",
@@ -57346,7 +57385,10 @@
         return parseContainers(text).map((seg) => {
           const k = containerKind(seg.kind);
           if (!k && poem) return verseParts(seg).map((pt) => (pt.block != null ? mdBlocks(pt.block) : pt.lines.join("\n"))).filter(Boolean).join("\n\n"); /* BEUK:poemmode */
-          const body = containerKeepsLines(k, seg) ? containerStanzas(seg).map((st) => st.join("\n")).join("\n\n") : mdBlocks(seg.text);
+          let body = containerKeepsLines(k, seg) ? containerStanzas(seg).map((st) => st.join("\n")).join("\n\n") : mdBlocks(seg.text);
+          /* BEUK:tracking — Markdown has no letter spacing, and "{trk:" is no other tool's: a span is written as its words.
+             An escape ("\{trk:") stays as stored, which Markdown reads as the characters "{trk:"; a raw block (a log) is as typed. */
+          if (!(k && k.raw) && body.indexOf("{trk:") !== -1) body = body.replace(/(?<!\\)\{trk:(?:tight|snug|open|wide|display)\|([^{}\n]+)\}/g, "$1");
           if (!seg.kind) return body;
           return "::: " + seg.kind + (seg.arg ? " " + seg.arg : "") + "\n" + body + "\n:::";
         }).filter(Boolean).join("\n\n");
@@ -60313,7 +60355,8 @@
       function docxRun(text, opts) {
         opts = opts || {};
         /* BEUK:asgiven — opts.caps: the run is SHOWN in capitals (Word's all-capitals character property, w:caps); its text stays the letters it was given. In w:rPr's own order: rStyle, b, i, caps, smallCaps, strike, vertAlign. BEUK:supsubs — opts.strike, opts.sub (a writer's struck word, a lowered figure). */
-        const rPr = (opts.b || opts.i || opts.sup || opts.sub || opts.strike || opts.link || opts.sc || opts.caps) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.strike ? "<w:strike/>" : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : opts.sub ? '<w:vertAlign w:val="subscript"/>' : "") + "</w:rPr>" : "";
+        /* BEUK:tracking — opts.track: a spaced span's w:spacing, in twentieths of a point (docxTrackTwips), after strike and before vertAlign, in w:rPr's order */
+        const rPr = (opts.b || opts.i || opts.sup || opts.sub || opts.strike || opts.link || opts.sc || opts.caps || opts.track) ? "<w:rPr>" + (opts.link ? '<w:rStyle w:val="Hyperlink"/>' : "") + (opts.b ? "<w:b/>" : "") + (opts.i ? "<w:i/>" : "") + (opts.caps ? "<w:caps/>" : "") + (opts.sc ? "<w:smallCaps/>" : "") + (opts.strike ? "<w:strike/>" : "") + (opts.track ? '<w:spacing w:val="' + opts.track + '"/>' : "") + (opts.sup ? '<w:vertAlign w:val="superscript"/>' : opts.sub ? '<w:vertAlign w:val="subscript"/>' : "") + "</w:rPr>" : "";
         /* BEUK:breaksshown — a line break the writer made, held in the text as U+E070 (paraBreaksHeld): a real Word break between two runs of the one look.
            (The character is written out here, not read from the constant the other surfaces share: the server's EPUB build lifts this function by name, src/book/epub/closure.ts, and its list of names stays as it is.) */
         const held = String.fromCharCode(0xE070);
@@ -60365,7 +60408,7 @@
              export reads each section through notesAsShown, so the mark holds the number the note shows */
           /* BEUK:supsubs (the whole-branch review, 2026-12-10) — a bold holds an italic and an italic a bold ("**All *of* it**", as
              the editor writes them and the import now does): the inner one is read by the recursion */
-          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\7>)[\s\S])+?)(?<!\\)<\/\7>/g; /* BEUK:supsubs — the sixth: an escaped tag, the writer's characters; the seventh and eighth: a mark and its words. The fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
+          const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\[(?:\^\d+|\^[^\]\s]+\uE080\d+|\d{1,3})\])|(\[\^[^\]\s]+\])|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\7>)[\s\S])+?)(?<!\\)<\/\7>|(\\\{trk:)|\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g; /* BEUK:tracking — the ninth: an escaped span's opening, the writer's characters; the tenth and eleventh: a spaced span's step and its words. BEUK:supsubs — the sixth: an escaped tag, the writer's characters; the seventh and eighth: a mark and its words. The fourth: noteNumberRe's pattern. BEUK:notemarks — a mark of the writer's ("[^*]", keyed by notesAsShown) is found where its bracket opens, before its "*" can be read as an italic's; the fifth is a mark no note answers ("[^*]", "[^nowhere]"), the writer's text exactly as typed, found the same way */
           let out = "", last = 0, mm;
           while ((mm = re.exec(t)) !== null) {
             if (mm.index > last) out += plain(t.slice(last, mm.index), inh);
@@ -60375,7 +60418,9 @@
             else if (mm[4]) out += docxRun("[" + noteMarkShown(noteLabelOf(mm[4].slice(1, -1))) + "]", Object.assign({}, inh, { sup: true })); /* BEUK:notemarks — the writer's mark as typed, where a number would stand */
             else if (mm[5]) out += plain(mm[5], inh);
             else if (mm[6]) out += plain(mm[6].slice(1), inh); /* BEUK:supsubs — "\<s>" is "<s>" */
-            else out += emit(mm[8], Object.assign({}, inh, docxMarkOpt(mm[7]))); /* BEUK:supsubs */
+            else if (mm[8]) out += emit(mm[8], Object.assign({}, inh, docxMarkOpt(mm[7]))); /* BEUK:supsubs */
+            else if (mm[9]) out += plain(mm[9].slice(1), inh); /* BEUK:tracking — "\{trk:" is "{trk:" */
+            else out += emit(mm[11], Object.assign({}, inh, { track: docxTrackTwips(mm[10]) })); /* BEUK:tracking */
             last = mm.index + mm[0].length;
           }
           if (last < t.length) out += plain(t.slice(last), inh);
@@ -60386,14 +60431,15 @@
       /* BEUK:supsubs — a mark's Word run property, by its tag */
       function docxMarkOpt(tag) { return tag === "s" ? { strike: true } : tag === "sup" ? { sup: true } : { sub: true }; }
       function docxLinkWordRuns(label, plain, inh) {
-        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\5>)[\s\S])+?)(?<!\\)<\/\5>/g; /* BEUK:supsubs — a bold holding an italic, an italic holding a bold, as docxInlineRuns reads them */
+        const re = /(\*\*\*[^*]+\*\*\*)|(\*\*(?:[^*]|\*(?!\*)[^*\n]+?\*(?!\*))+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+?\*\*)+\*)|(\\<\/?(?:sup|sub|s)>)|<(s|sup|sub)>((?:(?!<\/?\5>)[\s\S])+?)(?<!\\)<\/\5>|(\\\{trk:)|\{trk:(tight|snug|open|wide|display)\|([^{}\n]+)\}/g; /* BEUK:supsubs — a bold holding an italic, an italic holding a bold, as docxInlineRuns reads them. BEUK:tracking — an escaped span's opening, a spaced span */
         let out = "", last = 0, mm;
         const run = (t, o) => docxRun(t, Object.assign({ link: !plain }, inh || {}, o));
         const again = (t, o) => docxLinkWordRuns(t, plain, Object.assign({}, inh || {}, o)); /* BEUK:supsubs — a mark inside bold, bold inside a mark */
         while ((mm = re.exec(label)) !== null) {
           if (mm.index > last) out += run(label.slice(last, mm.index), {});
           out += mm[1] ? again(mm[1].slice(3, -3), { b: true, i: true }) : mm[2] ? again(mm[2].slice(2, -2), { b: true }) : mm[3] ? again(mm[3].slice(1, -1), { i: true })
-            : mm[4] ? run(mm[4].slice(1), {}) : again(mm[6], docxMarkOpt(mm[5]));
+            : mm[4] ? run(mm[4].slice(1), {}) : mm[6] ? again(mm[6], docxMarkOpt(mm[5]))
+            : mm[7] ? run(mm[7].slice(1), {}) : again(mm[9], { track: docxTrackTwips(mm[8]) }); /* BEUK:tracking */
           last = mm.index + mm[0].length;
         }
         if (last < label.length) out += run(label.slice(last), {});
