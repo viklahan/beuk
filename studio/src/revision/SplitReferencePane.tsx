@@ -40,6 +40,8 @@ import {
   setSplitRatio,
   setSplitSectionId,
   setSplitTab,
+  SPLIT_MAX,
+  SPLIT_MIN,
   suggestModeAvailable,
   useEditorialUi,
   type SplitTab,
@@ -157,7 +159,23 @@ function shortTime(iso: string, t: ReturnType<typeof useLocale>['t'], lang: stri
 
 export function SplitDivider({ containerRef }: { containerRef: React.RefObject<HTMLDivElement | null> }) {
   const { t } = useLocale();
+  const ratio = useEditorialUi().splitRatio;
   const dragging = useRef(false);
+
+  // the keyboard (review M6): an arrow toward the page grows the pane, as dragging there does (the pane sits at the
+  // desk's end: right in a left-to-right desk, left in a right-to-left one); Home/End the ends, Enter the default
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const el = containerRef.current;
+    const rtl = !!el && getComputedStyle(el).direction === 'rtl';
+    let next: number | null = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') next = ratio + ((e.key === 'ArrowLeft') !== rtl ? 0.02 : -0.02);
+    else if (e.key === 'Home') next = SPLIT_MIN;
+    else if (e.key === 'End') next = SPLIT_MAX;
+    else if (e.key === 'Enter') next = 0.4;
+    if (next === null) return;
+    e.preventDefault();
+    setSplitRatio(Math.round(next * 100) / 100);
+  };
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = containerRef.current;
@@ -194,6 +212,10 @@ export function SplitDivider({ containerRef }: { containerRef: React.RefObject<H
       aria-label={t('next.rev.resizeSplit')}
       data-tip="next.rev.resizeSplit"
       tabIndex={0}
+      aria-valuemin={Math.round(SPLIT_MIN * 100)}
+      aria-valuemax={Math.round(SPLIT_MAX * 100)}
+      aria-valuenow={Math.round(ratio * 100)}
+      onKeyDown={onKey}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}

@@ -39,9 +39,12 @@ type SplitPrefs = {
   ratio?: number;
 };
 
+/** The side pane's share of the desk, at least and at most. */
+export const SPLIT_MIN = 0.28;
+export const SPLIT_MAX = 0.58;
 function clampRatio(v: unknown): number {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : 0.4;
-  return Math.max(0.28, Math.min(0.58, n));
+  return Math.max(SPLIT_MIN, Math.min(SPLIT_MAX, n));
 }
 
 function validTab(v: unknown): SplitTab {
