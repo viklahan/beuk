@@ -1,8 +1,8 @@
 # Interface strings waiting for V's sign-off
 
-**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 50 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
+**Sections 1 to 13, 25 to 31, 37, 38 and 40 to 51 are not approved.** Every translation in them is a draft: it is not approved, has not been reviewed by a
 native speaker, and has not been signed off. V signs off every UI translation personally; until he does, each draft stays on this list.
-Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 50 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
+Sections 14 to 24, 32 to 36 and 39 are signed off: see "Signed off" below. Sections 25 to 31, 37, 38 and 40 to 51 are not: V's sign-off covers 14 to 24, 32 to 36 and 39 only. English text is the source; it is the only column that is final wording.
 
 ## Signed off
 
@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-09 (section 46 added: Scene cards, 32 keys in `src/i18n/strings/scenecards.json`, English and 14 UNSIGNED drafts; 46 joins the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
+Last updated 2026-12-09 (sections 46 to 51 added with Gemini's drop: 46 scene cards, 47 snippets, 48 plot thread detail, 49 desk comfort, 50 outline export and project archive, 51 the toolbar kerning, the Outline search and the Workshop's mood and book context; English and 14 UNSIGNED drafts each; all join the sections not approved). Before that: 2026-12-08 (V's sign-off of section 39 recorded, given 2026-12-08 as "Signed on the first one"; the lines above now say 39 is signed off). Before that: 2026-12-03 (section 38 added: the sample's cover-updated message, 1 changed key, English and 14 UNSIGNED drafts by Claude; 38 joins the sections not approved). Before that: 2026-12-02 (section 37 added: special characters and the desk's line spacing, 61 keys, English and 14 UNSIGNED drafts by Claude; the two lines above now count 37 among the sections not approved). Before that: 2026-12-02 (V's blanket sign-off of sections 32 to 36 recorded, given 2026-12-02 as "Yes on sections 32-36"; the two lines above now say 1 to 13 and 25 to 31 are not approved and the sign-off covers 14 to 24 and 32 to 36; Gemini's Brazilian Portuguese in section 32 still needs a European rewrite). Before that: 2026-12-02 (Find and Replace, and Auto-Format says what it did, 68 keys, section 36, numbered after section 35 (the Workshop's way back); the two lines above now say 25 to 36). Before that: 2026-12-02 (the Workshop's way back: Remove from a chapter, Restore a previous title, 20 keys, section 35; the two lines above now say 25 to 35). Before that: 2026-12-02 (Fine-tune: the chapter title's size and spacing, 10 keys, section 34; the two lines above now say 25 to 34). Before that: 2026-12-02 (the indent ruler's Undo toast, 1 key, section 33; the two lines above now say 25 to 33). Before that: 2026-12-02 (the Workshop, 183 keys, section 32, renumbered from 30 when it merged after main's sections 30 (a frontispiece's type has a name) and 31 ("Remove from every chapter"): 107 with Gemini's drafts, 76 with Claude's; Gemini's Portuguese is Brazilian and needs a European rewrite; the two lines above now say 25 to 32). Before that: 2026-12-01 ("Remove from every chapter", 15 keys, section 31; the two lines above now say 25 to 31). Before that: 2026-12-01 (a frontispiece's type has a name, 1 key, section 30; the two lines above now say 25 to 30, as section 29 is UNSIGNED too). Before that: 2026-12-01 (chapter backdrops on Kindle: 3 new keys, 1 changed key and 1 English-only line, section 28, numbered after section 27 when it merged). Before that: 2026-12-01 (Copy report and Download report, 23 keys, section 27, numbered after section 26 when it merged). Before that: 2026-12-01 (the print preflight's clean line, 1 key, section 26, numbered after section 25 when it merged). Before that: 2026-12-01 (a blank or placeholder title is flagged, 8 keys, section 25). Before that: 2026-12-01 (V's blanket sign-off of sections 14 to 24 recorded: 11-30 for 14 to 18, 12-01 for 19 to 24; the 7 English-only trim notes in section 20 stay open). Before that: 2026-12-01 (KDP follow-up: the body-style line and a Contents page at the end, 2 keys, section 24). Before that: 2026-11-30 (Store-ready? for eBooks: Amazon KDP, 192 keys, section 23, numbered after main’s sections 20 to 22 when they merged; bringing a book to the desk, 16 keys, section 22, numbered after main’s sections 20 (KDP’s custom paperback trims) and 21 (the print wrap’s paper menu) when they merged; the print wrap’s paper menu, KDP’s spine factors: 2 new keys and 2 changed numbers, section 21, numbered after main’s section 20; KDP's custom paperback trims, 3 new keys, section 20, numbered after main's sections 18 (the indent ruler) and 19 (EPUBCheck) when both merged; the EPUBCheck fail line names its version, 1 key, section 19, numbered after sections 14-18, which are taken or claimed elsewhere; the indent ruler, 5 keys, section 18, numbered after main's sections 14 to 17; its keys are indentRuler.*, apart from the page rulers' ruler.*). Before that: 2026-11-30 (your own trim size and the page rulers, 19 keys, section 17, numbered after Agora 0B's sections 14 and 15 and the import overlay's section 16 when they merged). Before that: 2026-11-30 (the import's overlay, 13 keys, section 16, numbered after Agora 0B's sections 14 and 15 when both merged). Before that: 2026-11-29 (Agora Part 0B: opening a device book stored by an older build, section 14, and part of the book not arrived in this tab, section 15, numbered after main's sections 11–13 when both merged; the keys in "See the whole book first": section 12, 3 keys; an imported advance review copy: section 11, 3 keys; Across both pages: section 10, numbered after ARC's sections 8 and 9 when both merged; the ARC final fix wave: new and changed drafts in sections 8 and 9, listed at the top of each; ARC reader pages and reader emails: section 9; the ARC panel: section 8; Hindi and Marathi: section 7, with the 14 keys main added since 340cb22; the keystroke rescue's two strings: section 6). Before that: 2026-11-24 ("Use on every chapter": section 5; Poem Mode: section 4; the export screen: section 3, the proof's link words); 2026-11-12 (studio 2.0 cutover, task 6).
 
 ## 1. The 22 `next.*` keys (new in this task)
 
@@ -22481,3 +22481,350 @@ English wording is for V to confirm; the 14 other languages are unapproved draft
 - **mr** मराठी: `Beuk मध्ये संपूर्ण पुस्तक पुन्हा उघडण्यासाठी बॅकअप उघडा वापरा आणि .beuk-backup.json फाइल निवडा.`
 - **ja** 日本語: `Beuk で本全体を開き直すには、「バックアップを開く」から .beuk-backup.json ファイルを選んでください。`
 - **zh-Hans** 简体中文: `要在 Beuk 中重新打开整本书，请使用“打开备份”并选择 .beuk-backup.json 文件。`
+
+## 51. Kerning on the toolbar, the Outline search, the Workshop's mood and book context (19 keys, 2026-12-09) — unapproved
+
+Added with Gemini's drop (`src/i18n/strings/next-strings.json`): the writer's toolbar kerning switch (`next.kerning.*`), the Outline's search, add-chapter and totals (`next.ol.*`), the Workshop prompt generators' image mood and use-the-book switch (`next.ws.*`). Listed here on 2026-12-09 when the drop was integrated; Gemini had written the packs but not this section.
+English wording is for V to confirm; the 14 other languages are unapproved drafts and have not been reviewed by a native reader.
+
+### `next.kerning.title`
+
+- **en** (source, unapproved): Kerning ({state}) — adjust book-wide letter-pair spacing
+- **es** Español: `Interletraje ({state}) — ajustar el espacio entre pares de letras`
+- **fr** Français: `Crénage ({state}) — régler l’espacement des paires de lettres`
+- **de** Deutsch: `Unterschneidung ({state}) — Buchstabenpaar-Abstände anpassen`
+- **it** Italiano: `Crenatura ({state}) — regola lo spazio tra coppie di lettere`
+- **pt** Português: `Kerning ({state}) — ajustar espaçamento entre pares de letras`
+- **nl** Nederlands: `Kerning ({state}) — spatiëring per letterpaar aanpassen`
+- **pl** Polski: `Kerning ({state}) — odstępy par liter w książce`
+- **ru** Русский: `Кернинг ({state}) — интервал пар букв в книге`
+- **tr** Türkçe: `Kerning ({state}) — kitap geneli harf çifti aralığı`
+- **ar** العربية: `ضبط أزواج الأحرف ({state})`
+- **hi** हिन्दी: `कर्निंग ({state}) — पुस्तक-व्यापी अक्षर-जोड़ी दूरी`
+- **mr** मराठी: `कर्निंग ({state}) — पुस्तकव्यापी अक्षर-जोडी अंतर`
+- **ja** 日本語: `カーニング（{state}）— 文字ペア間隔の設定`
+- **zh-Hans** 简体中文: `字偶间距（{state}）— 调整全书字偶间距`
+
+### `next.kerning.sampleLabel`
+
+- **en** (source, unapproved): Pair preview
+- **es** Español: `Vista de pares`
+- **fr** Français: `Aperçu des paires`
+- **de** Deutsch: `Paar-Vorschau`
+- **it** Italiano: `Anteprima coppie`
+- **pt** Português: `Pré-visualização de pares`
+- **nl** Nederlands: `Voorbeeldparen`
+- **pl** Polski: `Podgląd par`
+- **ru** Русский: `Пример пар`
+- **tr** Türkçe: `Çift önizlemesi`
+- **ar** العربية: `معاينة الأزواج`
+- **hi** हिन्दी: `जोड़ी पूर्वावलोकन`
+- **mr** मराठी: `जोडी पूर्वावलोकन`
+- **ja** 日本語: `ペアのプレビュー`
+- **zh-Hans** 简体中文: `字对预览`
+
+### `next.kerning.settingToggle`
+
+- **en** (source, unapproved): Show kerning control on the writer’s toolbar
+- **es** Español: `Mostrar control de interletraje en la barra de escritura`
+- **fr** Français: `Afficher le crénage dans la barre d’écriture`
+- **de** Deutsch: `Unterschneidung in der Schreib-Symbolleiste anzeigen`
+- **it** Italiano: `Mostra il controllo di crenatura nella barra di scrittura`
+- **pt** Português: `Mostrar controlo de kerning na barra de escrita`
+- **nl** Nederlands: `Kerning-knop tonen op de schrijfbalk`
+- **pl** Polski: `Pokaż kontrolkę kerningu na pasku pisania`
+- **ru** Русский: `Показывать кернинг на панели писателя`
+- **tr** Türkçe: `Yazar araç çubuğunda harf çifti aralığını (kerning) göster`
+- **ar** العربية: `إظهار أداة ضبط أزواج الأحرف في شريط الكاتب`
+- **hi** हिन्दी: `लेखक टूलबार पर कर्निंग नियंत्रण दिखाएँ`
+- **mr** मराठी: `लेखक टूलबारवर कर्निंग नियंत्रण दाखवा`
+- **ja** 日本語: `執筆ツールバーにカーニング操作を表示`
+- **zh-Hans** 简体中文: `在写作工具栏显示字偶间距（Kerning）控制`
+
+### `next.kerning.settingDesc`
+
+- **en** (source, unapproved): Kerning adjusts the spacing between letter pairs such as AV and To for smoother typography. Turn this on to show a Kerning control on the writer’s toolbar while you write.
+- **es** Español: `El interletraje ajusta el espacio entre pares de letras como AV y To para una tipografía más equilibrada. Actívalo para mostrar el control de interletraje en la barra del escritor.`
+- **fr** Français: `Le crénage ajuste l’espace entre les paires de lettres comme AV et To pour une typographie harmonieuse. Activez-le pour afficher le contrôle de crénage sur la barre d’outils.`
+- **de** Deutsch: `Unterschneidung (Kerning) verfeinert den Abstand zwischen Buchstabenpaaren wie AV und To. Aktivieren Sie diese Option, um die Steuerung direkt in der Schreib-Symbolleiste anzuzeigen.`
+- **it** Italiano: `La crenatura regola lo spazio tra coppie di lettere come AV e To per una composizione più fluida. Attivala per mostrare il controllo di crenatura sulla barra dello scrittore.`
+- **pt** Português: `O kerning ajusta o espaço entre pares de letras como AV e To para uma tipografia mais equilibrada. Ative esta opção para mostrar o controlo na barra do escritor.`
+- **nl** Nederlands: `Kerning verfijnt de ruimte tussen letterparen zoals AV en To voor een rustiger tekstbeeld. Zet dit aan om een Kerning-knop op de schrijfbalk te tonen.`
+- **pl** Polski: `Kerning reguluje odstępy między parami liter, takimi jak AV i To, poprawiając rytm tekstu. Włącz tę opcję, aby dodać przycisk kerningu do paska pisarza.`
+- **ru** Русский: `Кернинг регулирует интервал между парами букв (например, AV и To) для более ровного набора. Включите эту опцию, чтобы добавить кнопку кернинга на панель инструментов.`
+- **tr** Türkçe: `Kerning, daha dengeli tipografi için AV ve To gibi harf çiftleri arasındaki boşluğu ayarlar. Yazarken erişmek için yazar araç çubuğunda gösterin.`
+- **ar** العربية: `يضبط تقارب أزواج الأحرف مثل AV وTo لتحقيق إخراج طباعي متوازن. فعّل هذا الخيار لإظهار أداة الضبط في شريط أدوات الكاتب.`
+- **hi** हिन्दी: `कर्निंग AV और To जैसे अक्षर-जोड़ों के बीच की दूरी को संतुलित करता है। लिखते समय इसे सीधे नियंत्रित करने के लिए यह विकल्प चालू करें।`
+- **mr** मराठी: `कर्निंग AV आणि To सारख्या अक्षर-जोड्यांमधील अंतर संतुलित करते. लिहिताना थेट नियंत्रण मिळवण्यासाठी हा पर्याय सुरू करा.`
+- **ja** 日本語: `カーニングは AV や To などの文字ペアの間隔を整えます。オンにすると、執筆ツールバーから本全体のカーニングを切り替えられます。`
+- **zh-Hans** 简体中文: `字偶间距会微调 AV、To 等字母组合的间距，使排版更自然。开启后，写作工具栏将显示字偶间距控制按钮。`
+
+### `next.ol.searchPh`
+
+- **en** (source, unapproved): Search chapters, synopses, POV, tags…
+- **es** Español: `Buscar capítulos, sinopsis, POV, etiquetas…`
+- **fr** Français: `Rechercher chapitres, synopsis, point de vue, étiquettes…`
+- **de** Deutsch: `Kapitel, Zusammenfassungen, Perspektive, Schlagwörter suchen…`
+- **it** Italiano: `Cerca capitoli, sinossi, punto di vista, etichette…`
+- **pt** Português: `Pesquisar capítulos, sinopses, ponto de vista, etiquetas…`
+- **nl** Nederlands: `Zoek hoofdstukken, samenvattingen, perspectief, labels…`
+- **pl** Polski: `Szukaj rozdziałów, streszczeń, POV, tagów…`
+- **ru** Русский: `Поиск глав, синопсисов, POV, тегов…`
+- **tr** Türkçe: `Bölüm, özet, bakış açısı, etiket ara…`
+- **ar** العربية: `ابحث في الفصول والملخصات والوسوم…`
+- **hi** हिन्दी: `अध्याय, सारांश, दृष्टिकोण, टैग खोजें…`
+- **mr** मराठी: `प्रकरणे, सारांश, दृष्टिकोन, टॅग शोधा…`
+- **ja** 日本語: `章・あらすじ・視点・タグを検索…`
+- **zh-Hans** 简体中文: `搜索章节、梗概、视角、标签…`
+
+### `next.ol.searchAria`
+
+- **en** (source, unapproved): Search outline
+- **es** Español: `Buscar en el esquema`
+- **fr** Français: `Rechercher dans le plan`
+- **de** Deutsch: `Gliederung durchsuchen`
+- **it** Italiano: `Cerca nella scaletta`
+- **pt** Português: `Pesquisar no esquema`
+- **nl** Nederlands: `Zoeken in het overzicht`
+- **pl** Polski: `Przeszukaj plan`
+- **ru** Русский: `Поиск по плану`
+- **tr** Türkçe: `Taslakta ara`
+- **ar** العربية: `البحث في المخطط`
+- **hi** हिन्दी: `रूपरेखा में खोजें`
+- **mr** मराठी: `आराखड्यात शोधा`
+- **ja** 日本語: `アウトラインを検索`
+- **zh-Hans** 简体中文: `搜索大纲`
+
+### `next.ol.addChapter`
+
+- **en** (source, unapproved): New chapter
+- **es** Español: `Nuevo capítulo`
+- **fr** Français: `Nouveau chapitre`
+- **de** Deutsch: `Neues Kapitel`
+- **it** Italiano: `Nuovo capitolo`
+- **pt** Português: `Novo capítulo`
+- **nl** Nederlands: `Nieuw hoofdstuk`
+- **pl** Polski: `Nowy rozdział`
+- **ru** Русский: `Новая глава`
+- **tr** Türkçe: `Yeni bölüm`
+- **ar** العربية: `فصل جديد`
+- **hi** हिन्दी: `नया अध्याय`
+- **mr** मराठी: `नवीन प्रकरण`
+- **ja** 日本語: `新しい章`
+- **zh-Hans** 简体中文: `新建章节`
+
+### `next.ol.wordsTotal`
+
+- **en** (source, unapproved): {n} words
+- **es** Español: `{n} palabras`
+- **fr** Français: `{n} mots`
+- **de** Deutsch: `{n} Wörter`
+- **it** Italiano: `{n} parole`
+- **pt** Português: `{n} palavras`
+- **nl** Nederlands: `{n} woorden`
+- **pl** Polski: `{n} słów`
+- **ru** Русский: `{n} слов`
+- **tr** Türkçe: `{n} kelime`
+- **ar** العربية: `{n} كلمة`
+- **hi** हिन्दी: `{n} शब्द`
+- **mr** मराठी: `{n} शब्द`
+- **ja** 日本語: `{n}語`
+- **zh-Hans** 简体中文: `{n} 字`
+
+### `next.ol.progressAria`
+
+- **en** (source, unapproved): Manuscript status breakdown
+- **es** Español: `Distribución de estados del manuscrito`
+- **fr** Français: `Répartition des statuts du manuscrit`
+- **de** Deutsch: `Statusübersicht des Manuskripts`
+- **it** Italiano: `Ripartizione stati del manoscritto`
+- **pt** Português: `Distribuição dos estados do manuscrito`
+- **nl** Nederlands: `Statusoverzicht van het manuscript`
+- **pl** Polski: `Podział statusów rękopisu`
+- **ru** Русский: `Распределение статусов рукописи`
+- **tr** Türkçe: `Taslak durum dağılımı`
+- **ar** العربية: `توزيع حالات المخطوطة`
+- **hi** हिन्दी: `पांडुलिपि स्थिति विवरण`
+- **mr** मराठी: `हस्तलिखित स्थिती विभागणी`
+- **ja** 日本語: `原稿の進捗内訳`
+- **zh-Hans** 简体中文: `手稿状态分布`
+
+### `next.ws.imageMood`
+
+- **en** (source, unapproved): Mood
+- **es** Español: `Atmósfera`
+- **fr** Français: `Ambiance`
+- **de** Deutsch: `Stimmung`
+- **it** Italiano: `Atmosfera`
+- **pt** Português: `Ambiente`
+- **nl** Nederlands: `Sfeer`
+- **pl** Polski: `Nastrój`
+- **ru** Русский: `Настроение`
+- **tr** Türkçe: `Atmosfer`
+- **ar** العربية: `الأجواء`
+- **hi** हिन्दी: `मिज़ाज`
+- **mr** मराठी: `माहौल`
+- **ja** 日本語: `雰囲気`
+- **zh-Hans** 简体中文: `氛围`
+
+### `next.ws.mood.auto`
+
+- **en** (source, unapproved): Era default
+- **es** Español: `Por época`
+- **fr** Français: `Selon l’époque`
+- **de** Deutsch: `Epochen-Standard`
+- **it** Italiano: `Predefinita per epoca`
+- **pt** Português: `Padrão da época`
+- **nl** Nederlands: `Standaard voor tijdperk`
+- **pl** Polski: `Domyślny dla epoki`
+- **ru** Русский: `По эпохе`
+- **tr** Türkçe: `Dönem varsayılanı`
+- **ar** العربية: `افتراضي الحقبة`
+- **hi** हिन्दी: `कालखंड डिफ़ॉल्ट`
+- **mr** मराठी: `काळानुसार डीफॉल्ट`
+- **ja** 日本語: `時代設定に合わせる`
+- **zh-Hans** 简体中文: `随时代默认`
+
+### `next.ws.mood.atmospheric`
+
+- **en** (source, unapproved): Atmospheric
+- **es** Español: `Atmosférica`
+- **fr** Français: `Atmosphérique`
+- **de** Deutsch: `Atmosphärisch`
+- **it** Italiano: `Atmosferica`
+- **pt** Português: `Atmosférico`
+- **nl** Nederlands: `Sfeervol`
+- **pl** Polski: `Klimatyczny`
+- **ru** Русский: `Атмосферное`
+- **tr** Türkçe: `Atmosferik`
+- **ar** العربية: `مُشبَع بالأجواء`
+- **hi** हिन्दी: `वातावरणीय`
+- **mr** मराठी: `वातावरणीय`
+- **ja** 日本語: `情緒的`
+- **zh-Hans** 简体中文: `氛围感`
+
+### `next.ws.mood.dramatic`
+
+- **en** (source, unapproved): Dramatic
+- **es** Español: `Dramática`
+- **fr** Français: `Dramatique`
+- **de** Deutsch: `Dramatisch`
+- **it** Italiano: `Drammatica`
+- **pt** Português: `Dramático`
+- **nl** Nederlands: `Dramatisch`
+- **pl** Polski: `Dramatyczny`
+- **ru** Русский: `Драматичное`
+- **tr** Türkçe: `Dramatik`
+- **ar** العربية: `درامي`
+- **hi** हिन्दी: `नाटकीय`
+- **mr** मराठी: `नाट्यमय`
+- **ja** 日本語: `劇的`
+- **zh-Hans** 简体中文: `戏剧张力`
+
+### `next.ws.mood.quiet`
+
+- **en** (source, unapproved): Quiet & intimate
+- **es** Español: `Íntima y serena`
+- **fr** Français: `Calme et intime`
+- **de** Deutsch: `Ruhig & intim`
+- **it** Italiano: `Quieta e intima`
+- **pt** Português: `Sereno e íntimo`
+- **nl** Nederlands: `Rustig & intiem`
+- **pl** Polski: `Cichy i kameralny`
+- **ru** Русский: `Тихое и камерное`
+- **tr** Türkçe: `Sakin ve samimi`
+- **ar** العربية: `هادئ وحميمي`
+- **hi** हिन्दी: `शांत और आत्मीय`
+- **mr** मराठी: `शांत आणि जिव्हाळ्याचे`
+- **ja** 日本語: `静かで親密`
+- **zh-Hans** 简体中文: `静谧私密`
+
+### `next.ws.mood.luminous`
+
+- **en** (source, unapproved): Luminous
+- **es** Español: `Luminosa`
+- **fr** Français: `Lumineuse`
+- **de** Deutsch: `Lichtdurchflutet`
+- **it** Italiano: `Luminosa`
+- **pt** Português: `Luminoso`
+- **nl** Nederlands: `Licht & helder`
+- **pl** Polski: `Świetlisty`
+- **ru** Русский: `Светлое`
+- **tr** Türkçe: `Aydınlık`
+- **ar** العربية: `مُشرِق`
+- **hi** हिन्दी: `उज्ज्वल`
+- **mr** मराठी: `प्रकाशमान`
+- **ja** 日本語: `光に満ちた`
+- **zh-Hans** 简体中文: `明亮通透`
+
+### `next.ws.mood.noir`
+
+- **en** (source, unapproved): Low-key & moody
+- **es** Español: `Sombría`
+- **fr** Français: `Sombre et contrastée`
+- **de** Deutsch: `Dunkel & kontrastreich`
+- **it** Italiano: `Cupa e contrastata`
+- **pt** Português: `Sombrio`
+- **nl** Nederlands: `Donker & stemmig`
+- **pl** Polski: `Mroczny`
+- **ru** Русский: `Тёмное и контрастное`
+- **tr** Türkçe: `Karanlık ve gizemli`
+- **ar** العربية: `قاتم ومظلل`
+- **hi** हिन्दी: `गहरा और छायादार`
+- **mr** मराठी: `गडद आणि छायामय`
+- **ja** 日本語: `陰影の深い`
+- **zh-Hans** 简体中文: `低光冷峻`
+
+### `next.ws.useBook`
+
+- **en** (source, unapproved): From this book
+- **es** Español: `De este libro`
+- **fr** Français: `Depuis ce livre`
+- **de** Deutsch: `Aus diesem Buch`
+- **it** Italiano: `Da questo libro`
+- **pt** Português: `Deste livro`
+- **nl** Nederlands: `Uit dit boek`
+- **pl** Polski: `Z tej książki`
+- **ru** Русский: `Из этой книги`
+- **tr** Türkçe: `Bu kitaptan`
+- **ar** العربية: `من هذا الكتاب`
+- **hi** हिन्दी: `इस पुस्तक से`
+- **mr** मराठी: `या पुस्तकातून`
+- **ja** 日本語: `この本から引用`
+- **zh-Hans** 简体中文: `取自本书`
+
+### `next.ws.useBookTip`
+
+- **en** (source, unapproved): Fill the premise from this book’s blurb, active chapter, or cast
+- **es** Español: `Rellenar la premisa desde la sinopsis, el capítulo activo o el reparto`
+- **fr** Français: `Remplir la prémisse à partir du résumé, du chapitre actif ou des personnages`
+- **de** Deutsch: `Prämisse aus Klappentext, aktuellem Kapitel oder Figuren übernehmen`
+- **it** Italiano: `Compila la premessa dalla sinossi, dal capitolo attivo o dai personaggi`
+- **pt** Português: `Preencher a premissa a partir da sinopse, do capítulo ativo ou das personagens`
+- **nl** Nederlands: `Vul de premisse vanuit de flaptekst, het actieve hoofdstuk of de personages`
+- **pl** Polski: `Wypełnij założenie z opisu książki, aktywnego rozdziału lub postaci`
+- **ru** Русский: `Заполнить идею из аннотации, активной главы или списка персонажей`
+- **tr** Türkçe: `Önermeyi kitabın özetinden, aktif bölümden veya karakterlerden doldur`
+- **ar** العربية: `ملء الفكرة من نبذة الكتاب أو الفصل النشط أو الشخصيات`
+- **hi** हिन्दी: `पुस्तक के परिचय, सक्रिय अध्याय या पात्रों से आधार भरें`
+- **mr** मराठी: `पुस्तकाचा परिचय, सक्रिय प्रकरण किंवा पात्रांमधून कल्पना भरा`
+- **ja** 日本語: `この本の紹介文・現在の章・登場人物から前提を入力`
+- **zh-Hans** 简体中文: `从本书简介、当前章节或人物列表中提取前提`
+
+### `next.ws.noBookContext`
+
+- **en** (source, unapproved): Add a book blurb, chapter title, or synopsis first to pull context from this book.
+- **es** Español: `Añade primero una sinopsis o un título de capítulo para usar el contexto de este libro.`
+- **fr** Français: `Ajoutez d’abord un résumé ou un synopsis de chapitre pour reprendre le contexte du livre.`
+- **de** Deutsch: `Fügen Sie zuerst einen Klappentext oder eine Kapitelzusammenfassung hinzu.`
+- **it** Italiano: `Aggiungi prima una descrizione o una sinossi di capitolo per usare il contesto del libro.`
+- **pt** Português: `Adicione primeiro uma descrição do livro ou sinopse de capítulo.`
+- **nl** Nederlands: `Voeg eerst een flaptekst of hoofdstuksamenvatting toe.`
+- **pl** Polski: `Dodaj najpierw opis książki lub streszczenie rozdziału.`
+- **ru** Русский: `Сначала добавьте аннотацию книги или синопсис главы.`
+- **tr** Türkçe: `Önce kitap açıklaması veya bölüm özeti ekleyin.`
+- **ar** العربية: `أضف نبذة للكتاب أو ملخصًا للفصل أولًا.`
+- **hi** हिन्दी: `संदर्भ लेने के लिए पहले पुस्तक विवरण या अध्याय सारांश जोड़ें।`
+- **mr** मराठी: `संदर्भ घेण्यासाठी आधी पुस्तक परिचय किंवा प्रकरण सारांश जोडा.`
+- **ja** 日本語: `先に本の紹介文や章のあらすじを入力してください。`
+- **zh-Hans** 简体中文: `请先填写书籍简介或章节梗概，再从本书提取语境。`

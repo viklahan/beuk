@@ -137,8 +137,9 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
         recordPlaceNow();
       }, 250);
     };
-    ed.on('selectionUpdate', schedulePlace);
-    ed.on('update', schedulePlace);
+    const editor = ed; // the TipTap editor's own events (not a Y.Doc's: model-door G3)
+    editor.on('selectionUpdate', schedulePlace);
+    editor.on('update', schedulePlace);
     // Warm closure in background so scene-card remaps work on the very first break edit
     void loadClosure();
     setEditor(ed);
@@ -158,8 +159,8 @@ export function ChapterEditor({ fragment, dir, lang, label, section, sectionType
       // 1.0's selectSection: reading stops and the dictation session leaves NOW, into this section, before it goes
       if (placeTimer) clearTimeout(placeTimer);
       recordPlaceNow();
-      ed.off('selectionUpdate', schedulePlace);
-      ed.off('update', schedulePlace);
+      editor.off('selectionUpdate', schedulePlace);
+      editor.off('update', schedulePlace);
       detachTypewriter();
       detachSceneCardRemap();
       leaveSection();

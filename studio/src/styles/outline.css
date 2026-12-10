@@ -337,7 +337,7 @@ body.zen #tabBtnOutline { display: none; }
 .ol-g-th.is-open .ol-g-thdet { background: var(--accent-soft); color: var(--accent); }
 .ol-g-thcnt {
   display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px;
-  border-radius: 999px; background: var(--ol-tc, var(--accent)); color: #fff; font-size: 10px; font-weight: 700;
+  border-radius: 999px; background: var(--ol-tc, var(--accent)); color: var(--accent-ink); font-size: 10px; font-weight: 700;
 }
 .ol-thpanel {
   margin-bottom: 14px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line-2);

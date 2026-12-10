@@ -1,5 +1,5 @@
 import type * as Y from 'yjs';
-import { exportBook } from '@book/editor/index.js';
+import { exportOf } from '../book/store';
 import { backupFilename, backupJson, slug } from '../book/backup';
 import { stateFromBook, type Closure, type Note, type ResearchFile } from '../closure/index';
 import { buildOutlineMarkdown, type JsZipCtor, type OutlineTranslator } from './outlineExport';
@@ -188,7 +188,7 @@ export async function buildProjectArchiveBlob(
   t: OutlineTranslator,
   opts?: { now?: Date; JSZipCtor?: JsZipCtor },
 ): Promise<Blob> {
-  const book: Rec = typeof (source as Y.Doc).getMap === 'function' ? (exportBook(source as Y.Doc) as unknown as Rec) : (source as Rec);
+  const book: Rec = typeof (source as Y.Doc).getMap === 'function' ? (exportOf(source as Y.Doc) as Rec) : (source as Rec);
   const ctor = opts?.JSZipCtor ?? (globalThis as unknown as { JSZip?: JsZipCtor }).JSZip;
   if (!ctor) throw new Error('JSZip is not loaded');
   const zip = new ctor();

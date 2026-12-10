@@ -25,6 +25,9 @@ body.zen #manuscript .ms-editor .bm-dotmark { opacity: .55; }
   border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-2);
   color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer;
 }
+/* --ol-tc is set per thread chip by the markup (an inline style, as outline.css says); declared here so the chip falls
+   back to the accent */
+:root { --ol-tc: initial; }
 .bib-thread-chip:hover { border-color: var(--ol-tc, var(--accent)); background: var(--panel-3); }
 .bib-thread-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bib-thread-chip .ol-tagdot { width: 8px; height: 8px; border-radius: 50%; background: var(--ol-tc, var(--accent)); flex: 0 0 auto; }

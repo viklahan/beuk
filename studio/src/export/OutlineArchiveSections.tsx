@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { exportBook } from '@book/editor/index.js';
 import { useBook } from '../book/BookProvider';
 import { downloadText, slug } from '../book/backup';
+import { notArrivedText } from '../book/notArrived';
+import { BookNotArrivedError, exportOf } from '../book/store';
 import { loadClosure } from '../closure/index';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Icon } from '../shell/Icon';
@@ -22,6 +23,20 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+/** The book as a copy that leaves this tab (a download): through exportOf, which refuses while a chapter's text or a
+ *  picture has not arrived; the writer is told what is missing, as the backup tells them, and nothing is built. */
+function bookCopy(ydoc: Parameters<typeof exportOf>[0], tt: (k: string, p?: Record<string, unknown>) => string, toast: (m: string, icon: 'Info') => void): Record<string, unknown> | null {
+  try {
+    return exportOf(ydoc) as Record<string, unknown>;
+  } catch (e) {
+    if (e instanceof BookNotArrivedError) {
+      toast(notArrivedText(e, tt as Parameters<typeof notArrivedText>[1]), 'Info');
+      return null;
+    }
+    throw e;
+  }
+}
+
 export function OutlineExportSection() {
   const { t } = useLocale();
   const tt = t as (k: string, p?: Record<string, unknown>) => string;
@@ -34,7 +49,8 @@ export function OutlineExportSection() {
     setBusy('md');
     try {
       const c = await loadClosure();
-      const raw = exportBook(book.ydoc) as unknown as Record<string, unknown>;
+      const raw = bookCopy(book.ydoc, tt, toast);
+      if (!raw) return;
       const md = buildOutlineMarkdown(c, raw, tt);
       const title = (raw.meta as Record<string, unknown> | undefined)?.title;
       downloadText(md, `${slug(title || 'book')}-outline.md`, 'text/markdown;charset=utf-8');
@@ -54,7 +70,8 @@ export function OutlineExportSection() {
         return;
       }
       const c = await loadClosure();
-      const raw = exportBook(book.ydoc) as unknown as Record<string, unknown>;
+      const raw = bookCopy(book.ydoc, tt, toast);
+      if (!raw) return;
       const blob = await buildOutlineDocxBlob(c, raw, tt);
       const title = (raw.meta as Record<string, unknown> | undefined)?.title;
       triggerBlobDownload(blob, `${slug(title || 'book')}-outline.docx`);
@@ -99,7 +116,8 @@ export function ProjectArchiveSection() {
         return;
       }
       const c = await loadClosure();
-      const raw = exportBook(book.ydoc) as unknown as Record<string, unknown>;
+      const raw = bookCopy(book.ydoc, tt, toast);
+      if (!raw) return;
       const now = new Date();
       const blob = await buildProjectArchiveBlob(c, raw, tt, { now });
       const title = (raw.meta as Record<string, unknown> | undefined)?.title;

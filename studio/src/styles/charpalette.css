@@ -101,7 +101,7 @@
 .sn-empty { margin: 4px 2px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .nb-filter-bar { display: flex; gap: 6px; margin-bottom: 8px; }
 .nb-filter-bar .tb-btn { flex: 1 1 0; justify-content: center; font-size: 12px; padding: 4px 8px; }
-.nb-filter-bar .tb-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.nb-filter-bar .tb-btn.active { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 .nb-snippet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
 .nb-snippet-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
 /* BEUK:deskcomfort — bottom room so the last line of a chapter can sit comfortably at ~40% from top */
