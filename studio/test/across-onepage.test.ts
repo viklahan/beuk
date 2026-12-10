@@ -82,9 +82,14 @@ function backdropViews(fit: string, bd: boolean) {
 /* Re-recorded on fix/dropcap-round (V 2026-12-02: a 3-line drop cap is 2.76em, not 2.7600000000000002em): epubCss and
    standalone moved (they carry the book stylesheet); epubPlate, zen and page did not. Proved to be that value only: a
    copy of this test that put 2.7600000000000002em back before hashing matched the previous fingerprints exactly. */
+/* Re-recorded on feat/sup-sub-strike-show (BEUK:supsubs, V 2026-12-09), which adds two book-CSS lines,
+   "sup.wmark, sub.wmark { font-size: 0.72em; line-height: 0; }" and "s { text-decoration: line-through; }": epubCss and
+   standalone moved; epubPlate, zen and page did not. Proved to be those lines only: with the two lines taken out of
+   src/book/css/bookCss.ts on the branch's final code, this test passed against the previous fingerprints, as did every
+   other stylesheet recording (book-css, fine-tune, across-print, the EPUB and page goldens, the server's). */
 const FINGERPRINT: Record<string, Record<string, string>> = {
-  fill: { epubPlate: '6722ec85487d1e26', epubCss: '4114d54e2441b443', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'fa2407d48ce4480c' },
-  whole: { epubPlate: '4f62f83b001296c3', epubCss: '0c4b65329b04b107', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: 'a51f9639478daf52' },
+  fill: { epubPlate: '6722ec85487d1e26', epubCss: 'b36f238319fda1ee', zen: '3a61d99e8371bcf5', page: 'c662d11c5312fa58', standalone: 'bbe7f479b23f23cd' },
+  whole: { epubPlate: '4f62f83b001296c3', epubCss: '708c3d023247b565', zen: '3a61d99e8371bcf5', page: '1c2f363d3ea87c77', standalone: '19b9ef2d6bcf39eb' },
 };
 
 describe('Across both pages on e-readers and one-page views (Task 5)', () => {
