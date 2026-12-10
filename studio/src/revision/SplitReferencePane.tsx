@@ -15,6 +15,7 @@ import { textArrived, watchBook } from '../book/store';
 import { activeEditor } from '../editor/active';
 import { editorText } from '../editor/insert';
 import { useLocale } from '../i18n/LocaleProvider';
+import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { openCovenant } from '../covenant/CovenantDialog';
@@ -656,6 +657,19 @@ function ChapterRefTab({ ydoc, activeIndex }: { ydoc: Y.Doc; activeIndex: number
 
 /* ---- Tab 3: Live Searchable Story Bible ---- */
 
+/** The Covenant's five kinds, in the interface's words (its own labels); any other stored kind as stored. */
+const BIBLE_KIND_KEY: Readonly<Record<string, UiKey>> = {
+  character: 'bible.type.character',
+  place: 'bible.type.place',
+  thing: 'bible.type.thing',
+  group: 'bible.type.group',
+  lore: 'bible.type.lore',
+};
+function bibleKindLabel(kind: string, t: ReturnType<typeof useLocale>['t']): string {
+  const key = Object.hasOwn(BIBLE_KIND_KEY, kind) ? BIBLE_KIND_KEY[kind] : undefined;
+  return key ? t(key) : kind;
+}
+
 function BibleRefTab({ ydoc }: { ydoc: Y.Doc }) {
   const { t } = useLocale();
   const [query, setQuery] = useState('');
@@ -698,12 +712,12 @@ function BibleRefTab({ ydoc }: { ydoc: Y.Doc }) {
       </div>
       {kinds.length > 1 && (
         <div className="split-filters">
-          <button type="button" className={'split-flt' + (kind === 'all' ? ' is-active' : '')} onClick={() => setKind('all')}>
+          <button type="button" className={'split-flt' + (kind === 'all' ? ' is-active' : '')} aria-pressed={kind === 'all'} onClick={() => setKind('all')}>
             {t('next.rev.filterAll')}
           </button>
           {kinds.map((k) => (
-            <button key={k} type="button" className={'split-flt' + (kind === k ? ' is-active' : '')} onClick={() => setKind(k)}>
-              {k}
+            <button key={k} type="button" className={'split-flt' + (kind === k ? ' is-active' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>
+              {bibleKindLabel(k, t)}
             </button>
           ))}
         </div>
@@ -726,7 +740,7 @@ function BibleRefTab({ ydoc }: { ydoc: Y.Doc }) {
                 </button>
               </div>
               <div className="rev-meta-line">
-                {e.kind}
+                {bibleKindLabel(e.kind, t)}
                 {e.aliases.length > 0 ? ` · ${e.aliases.join(', ')}` : ''}
               </div>
               {e.notes && <p className="rev-card-body">{e.notes}</p>}

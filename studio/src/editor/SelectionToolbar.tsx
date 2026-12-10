@@ -149,9 +149,19 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
     }
     const onSel = () => measure();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && placed) {
+      if (!placed) return;
+      if (e.key === 'Escape') {
+        // from inside the bar, the page gets the keyboard back (the writer's selection as it was)
+        const inBar = !!barRef.current && barRef.current.contains(document.activeElement);
         dismissedRef.current = true;
         setPlaced(null);
+        if (inBar && !editor.isDestroyed) editor.view.focus();
+      } else if (e.key === 'F10' && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        // the editors' usual key into a floating toolbar (aria-keyshortcuts on the bar)
+        const first = barRef.current?.querySelector<HTMLButtonElement>('button');
+        if (!first) return;
+        e.preventDefault();
+        first.focus();
       }
     };
     const hostEl = host.current;
@@ -201,6 +211,23 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
 
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
 
+  /** The arrows walk the bar's buttons (in reading order: mirrored right to left), Home and End go to its ends. */
+  const walk = (e: { key: string; preventDefault: () => void }) => {
+    const btns = Array.from(barRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const at = btns.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0 || !btns.length) return;
+    const fwd = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    const back = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    let to = -1;
+    if (e.key === fwd) to = (at + 1) % btns.length;
+    else if (e.key === back) to = (at - 1 + btns.length) % btns.length;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = btns.length - 1;
+    if (to < 0) return;
+    e.preventDefault();
+    btns[to]!.focus();
+  };
+
   const startComment = () => {
     if (editor.isDestroyed) return;
     const snap = editorText(editor);
@@ -216,6 +243,8 @@ export function SelectionToolbar({ editor, host, marks, onMark, onTool, shown }:
       className="sel-bar"
       role="toolbar"
       aria-label={t('next.selBar.aria')}
+      aria-keyshortcuts="Alt+F10"
+      onKeyDown={walk}
       data-place={placed.place}
       style={{ '--sel-x': `${placed.x}px`, '--sel-y': `${placed.y}px` } as CSSProperties}
       onMouseDown={keepFocus}

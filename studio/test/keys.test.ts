@@ -60,21 +60,30 @@ const DROP_1209_KEYS = [
   'next.ws.imageMood', 'next.ws.mood.auto', 'next.ws.mood.atmospheric', 'next.ws.mood.dramatic', 'next.ws.mood.quiet',
   'next.ws.mood.luminous', 'next.ws.mood.noir', 'next.ws.useBook', 'next.ws.useBookTip', 'next.ws.noBookContext',
 ] as const;
+/** The 74 keys of Gemini's Editorial Revision Studio (2026-12-10): Suggest mode, comments, the split view
+ *  (`next.rev.*`) and the selection toolbar's name (`next.selBar.aria`), in their own source
+ *  src/i18n/strings/revision.json; listed for V's sign-off in docs/strings-pending-signoff.md section 53. */
+const REVISION_KEYS = Object.keys(
+  (JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'src', 'i18n', 'strings', 'revision.json'), 'utf8')) as { strings: { en: Record<string, string> } }).strings.en,
+);
 const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
 const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 74 of the revision studio, and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
     expect(AGORA_0B_KEYS.length).toBe(15);
     expect(DROP_1209_KEYS.length).toBe(19);
-    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS].sort());
+    expect(REVISION_KEYS.length).toBe(74);
+    expect(REVISION_KEYS.every((k) => k.startsWith('next.rev.') || k === 'next.selBar.aria')).toBe(true);
+    expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS].sort());
   });
   it('every interface language has every key, as non-empty text, with the English placeholders byte for byte', () => {
     const e = pack('en');
     for (const code of meta.order) {
       const p = pack(code);
+      // (the revision studio's keys: editorial-revision.test.tsx, which names the four that are the same word in English)
       for (const k of [...NEXT_KEYS, ...DROP_1209_KEYS]) {
         expect(typeof p[k] === 'string' && p[k] !== '', `${code} ${k}`).toBe(true);
         expect(holes(p[k]!), `${code} ${k}`).toEqual(holes(e[k]!));

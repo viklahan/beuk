@@ -256,6 +256,7 @@ describe('Editorial Revision Studio — Suggesting Mode, Comments & Split View',
     book.bible = {
       entries: [
         { id: 'b1', name: 'Clara Vance', kind: 'character', aliases: ['The Signalman'], notes: 'Carries an engraved brass lighter.', changes: [] },
+        { id: 'b2', name: 'Gullwick Quay', type: 'place', aliases: [], notes: 'The ferry ties up here.', changes: [] },
       ],
     };
     book.notebook = {
@@ -285,6 +286,11 @@ describe('Editorial Revision Studio — Suggesting Mode, Comments & Split View',
     });
     await waitFor(() => expect(document.getElementById('splitBible')!.textContent).toContain('Clara Vance'));
     expect(document.getElementById('splitBible')!.textContent).toContain('brass lighter');
+    // the entry's kind in the interface's words (the Covenant's own labels), never the stored code
+    const kindTexts = Array.from(document.querySelectorAll('#splitBible .split-flt, #splitBible .rev-meta-line')).map((el) => el.textContent ?? '');
+    expect(kindTexts.some((x) => x.startsWith('Character'))).toBe(true);
+    expect(kindTexts.some((x) => x.startsWith('Place'))).toBe(true);
+    expect(kindTexts.some((x) => /^(character|place)/.test(x))).toBe(false);
 
     // Switch to Outline & Notes tab
     await act(async () => {
@@ -440,6 +446,57 @@ describe('Editorial Revision Studio — localization & unified tooltips', () => 
       fireEvent.click(document.getElementById('selBtnComment')!);
     });
     await waitFor(() => expect(document.getElementById('revCommentComposer')).not.toBeNull());
+  });
+
+  it('a backup that carries comments and suggestions opens with them: the bar counts them and the page draws them', async () => {
+    const f = fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!;
+    const book = structuredClone(f.book) as Rec & { sections: Rec[] };
+    const ch = book.sections.find((s) => s.kind === 'body' && s.type === 'chapter' && String(s.content || '').length > 40)!;
+    const text = String(ch.content);
+    ch.comments = [{ id: 'cmt_x', category: 'plot', anchor: buildAnchor(text, 0, 12), body: 'From the backup', replies: [], resolved: false, createdAt: '', updatedAt: '' }];
+    ch.revisions = [{ id: 'sug_x', kind: 'replace', anchor: buildAnchor(text, 0, 4), original: text.slice(0, 4), proposed: 'KEPT', createdAt: '' }];
+    await openStudio(book);
+    const host = document.getElementById('manuscript') as MsHost;
+    // the first chapter with words opens; make sure it is this one
+    expect(host.beukText!.read().text).toBe(text);
+    await waitFor(() => expect(document.getElementById('revSummary')!.textContent).toContain('1 suggestion'));
+    expect(document.getElementById('revSummary')!.textContent).toContain('1 comment');
+    await waitFor(() => expect(host.querySelector('.ms-rev-ins')!.textContent).toBe('KEPT'));
+    expect(host.querySelector('.ms-rev-comment')).not.toBeNull();
+    // and the chapter's words are as stored
+    expect(host.beukText!.read().text).toBe(text);
+  });
+
+  it('the floating toolbar is reachable from the keyboard: Alt+F10 moves into it, the arrows walk it, Escape hides it and gives the page back', async () => {
+    const f = fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!;
+    await openStudio(structuredClone(f.book));
+    const host = document.getElementById('manuscript') as MsHost;
+    host.beukEditor!.view.coordsAtPos = () => ({ left: 220, right: 320, top: 240, bottom: 264 });
+    await act(async () => {
+      host.beukText!.select(0, 4);
+    });
+    await waitFor(() => expect(document.getElementById('selectionToolbar')).not.toBeNull());
+    const bar = document.getElementById('selectionToolbar')!;
+    expect(bar.getAttribute('aria-keyshortcuts')).toBe('Alt+F10');
+    await act(async () => {
+      fireEvent.keyDown(host.querySelector('.ms-editor')!, { key: 'F10', altKey: true });
+    });
+    expect(document.activeElement?.id).toBe('selBtnBold');
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    });
+    expect(document.activeElement?.id).toBe('selBtnItalic');
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    });
+    expect(document.activeElement?.id).toBe('selBtnBold');
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    });
+    await waitFor(() => expect(document.getElementById('selectionToolbar')).toBeNull());
+    expect(host.contains(document.activeElement)).toBe(true);
+    // and the selection is the writer's, as it was
+    expect(host.beukText!.read()).toMatchObject({ start: 0, end: 4 });
   });
 
   it('keeps .is-split-active off .center-body when switching to Outline or Workshop while Split View is open', async () => {
