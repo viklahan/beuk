@@ -20782,3 +20782,27 @@ Doubts the drafts raise:
 - **mr** मराठी: `क्लिक करता येणारी अनुक्रमणिका चालू किंवा बंद करा`
 - **ja** 日本語: `クリックできる目次のオン／オフ`
 - **zh-Hans** 简体中文: `开启或关闭可点击的目录`
+
+## 52. Zen: Lo-fi beats, a fourth sound (1 key, 2026-12-10) — unapproved
+
+UNSIGNED drafts. V added a lo-fi music track to the zen sounds (2026-12-10); the scene changer names it. (Sections
+46 to 51 arrive with Gemini's drop, PR #229.) English is Claude's, for V to confirm; the 14 other languages are
+Claude's drafts, "lo-fi" kept as each language commonly writes it. No native speaker has read them.
+
+### `zen.scene.lofi`
+
+- **en** (source, Claude's): Lo-fi beats
+- **es** Español: `Ritmos lo-fi`
+- **fr** Français: `Rythmes lo-fi`
+- **de** Deutsch: `Lo-Fi-Beats`
+- **it** Italiano: `Ritmi lo-fi`
+- **pt** Português: `Batidas lo-fi`
+- **nl** Nederlands: `Lo-fi-beats`
+- **pl** Polski: `Rytmy lo-fi`
+- **ru** Русский: `Лоу-фай ритмы`
+- **tr** Türkçe: `Lo-fi ritimler`
+- **ar** العربية: `إيقاعات لو-فاي`
+- **hi** हिन्दी: `लो-फ़ाई बीट्स`
+- **mr** मराठी: `लो-फाय बीट्स`
+- **ja** 日本語: `ローファイ・ビート`
+- **zh-Hans** 简体中文: `低保真节拍`

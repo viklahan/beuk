@@ -17,6 +17,12 @@ const MB = 1024 * 1024;
 
 type Row = { file: string; sha256: string };
 
+/* Sounds V made with an AI tool whose terms have not been read: shipped for testing only, while Beuk
+   sells nothing (V, 2026-12-10: "we are not selling anything yet, just testing"). Each is named here
+   with its tool; any other file still needs a CC0 or public-domain source. Clear an entry (read the
+   tool's terms, quote the licence line in CREDITS.md) or take the file out before Beuk sells anything. */
+const UNCLEARED = new Map<string, string>([['lofi.mp3', 'Muse AI']]);
+
 /* The "Shipped files" table: | `rain.mp3` | `<sha256>` | … */
 async function shippedRows(): Promise<{ rows: Row[]; credits: string }> {
   const credits = await readFile(path.join(soundDir, 'CREDITS.md'), 'utf8');
@@ -49,12 +55,20 @@ test('sound credits: each shipped file names a CC0 or public-domain source, its 
     assert.ok(start !== -1, `${r.file} has its own "## ${r.file}" section`);
     const next = credits.indexOf('\n## ', start + 4);
     const section = credits.slice(start, next === -1 ? undefined : next);
-    assert.match(section, /Licence line seen: “[^”]{3,}”/, `${r.file}: the exact licence line quoted`);
     assert.match(section, /Edits:/, `${r.file}: the edits made`);
     assert.doesNotMatch(section, /CC[- ]BY|Attribution 4\.0|royalty[- ]free/i, `${r.file}: no attribution-required or custom licence`);
     /* A Public Domain Mark labels a work as already free of copyright; it is not the
        creator's own waiver, so a recent recording under it cannot ship (round 6). */
     assert.doesNotMatch(section, /Public Domain Mark/i, `${r.file}: not shipped under a Public Domain Mark`);
+    const tool = UNCLEARED.get(r.file);
+    if (tool) {
+      /* Named above: says who made it with what, and says plainly that it is not cleared. */
+      assert.ok(section.includes(`Made by V for Beuk with ${tool}`), `${r.file}: names the tool, ${tool}`);
+      assert.match(section, /^- Licence: not cleared\./m, `${r.file}: says its licence is not cleared`);
+      assert.match(section, /before Beuk sells anything/, `${r.file}: says it must be cleared before Beuk sells anything`);
+      continue;
+    }
+    assert.match(section, /Licence line seen: “[^”]{3,}”/, `${r.file}: the exact licence line quoted`);
     if (/^- Made for Beuk/m.test(section)) {
       /* Our own offline render: CC0 by us, and the exact command that re-renders it. */
       assert.match(section, /Licence: CC0 1\.0/, `${r.file}: our own render is released CC0 1.0`);
@@ -73,6 +87,12 @@ test('sound credits: each shipped file names a CC0 or public-domain source, its 
       assert.match(section, /Original sha256: `[0-9a-f]{64}`/, `${r.file}: sha256 of the original download`);
     }
   }
+});
+
+test('sound credits: every not-cleared exception is a file that ships', async () => {
+  const { rows } = await shippedRows();
+  const listed = new Set(rows.map((r) => r.file));
+  for (const f of UNCLEARED.keys()) assert.ok(listed.has(f), `${f} is named as not cleared but does not ship: take it off the list`);
 });
 
 test('sound files: each is at most 1.5 MB and all together at most 4.5 MB', async () => {
