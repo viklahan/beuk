@@ -25,6 +25,7 @@ import { sectionByKey, sectionKeys } from '@book/editor/index.js';
 import {
   autoFormatEdit, footnoteEdit, footnoteNumber, linkEdit, linkWordsOf, marginEdit, marginLastName, marginWordsOf, textAction, type ToolKind,
 } from './tools';
+import { fmtNum } from '../history/HistoryDialog';
 import { expandAnchorForComment, useSectionEditorial } from '../revision/model';
 import { openCommentComposer, suggestModeAvailable, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
 
@@ -425,7 +426,7 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           >
             <Icon name="MessageSquareQuote" />
             <span className="tl">{t('next.rev.comment')}</span>
-            {openEditorialCount > 0 && <span className="rev-tb-cnt">{openEditorialCount}</span>}
+            {openEditorialCount > 0 && <span className="rev-tb-cnt">{fmtNum(openEditorialCount, lang)}</span>}
           </button>
           <button
             type="button"

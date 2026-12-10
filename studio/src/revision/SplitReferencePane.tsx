@@ -147,9 +147,9 @@ function shortTime(iso: string, t: ReturnType<typeof useLocale>['t'], lang: stri
   if (Number.isNaN(d.getTime())) return '';
   const diffMin = Math.round((Date.now() - d.getTime()) / 60000);
   if (diffMin < 1) return t('next.rev.timeJustNow');
-  if (diffMin < 60) return t('next.rev.timeMinAgo', { n: diffMin });
+  if (diffMin < 60) return t('next.rev.timeMinAgo', { n: fmtNum(diffMin, lang) });
   const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return t('next.rev.timeHrAgo', { n: diffHr });
+  if (diffHr < 24) return t('next.rev.timeHrAgo', { n: fmtNum(diffHr, lang) });
   try {
     return d.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
   } catch {
@@ -233,7 +233,7 @@ export function SplitReferencePane({
   activeSectionMap: Y.Map<unknown> | null;
   activeIndex: number | null;
 }) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const ui = useEditorialUi();
   const { comments, revisions } = useSectionEditorial(activeSectionMap);
   const openCount = revisions.length + comments.filter((c) => !c.resolved).length;
@@ -268,7 +268,7 @@ export function SplitReferencePane({
               onClick={() => setSplitTab(tab.id)}
             >
               <span>{tab.label}</span>
-              {tab.count !== undefined && <span className="split-tab-cnt">{tab.count}</span>}
+              {tab.count !== undefined && <span className="split-tab-cnt">{fmtNum(tab.count, lang)}</span>}
             </button>
           ))}
         </div>
@@ -374,7 +374,7 @@ function RevisionsTab({
               onClick={() => setFilter(id)}
             >
               {label}
-              {count > 0 ? ` (${count})` : ''}
+              {count > 0 ? ` (${fmtNum(count, lang)})` : ''}
             </button>
           ))}
         </div>
