@@ -111,3 +111,18 @@ describe('D7: md and txt with one paragraph per line and no empty line between f
       expect(first(g)).not.toContain(NL + NL);
     }, 60_000);
 });
+
+describe('E3: a no-break space between words is kept, in every format (V, 2026-12-09: "keep the no-break spaces in every format")', () => {
+  const NBSP = String.fromCharCode(0xa0);
+  const LINE = 'The boat reached Mr.' + NBSP + 'Quay at 9' + NBSP + 'p.m. on the dot.';
+  for (const fmt of FORMATS)
+    it(fmt, async () => {
+      /* an RTF writer sets it as the control symbol \~ */
+      const g = fmt === 'rtf'
+        ? await importFile('b.rtf', null, rtfDoc(rtfP(TITLE) + rtfH('Chapter 1: The First Lamp') + rw('pard') + rw('s0') + ' The boat reached Mr.' + rw('~') + 'Quay at 9' + rw('~') + 'p.m. on the dot.' + rw('par') + '\n' + rtfH('Chapter 2: The Second Lamp') + rtfP(BODY)))
+        : await book(fmt, [], [LINE]);
+      const ch = g.secs.find((s) => s.type === 'chapter' && /First Lamp/.test(s.title));
+      expect(JSON.stringify(String(ch?.content)), shape(g)).toBe(JSON.stringify(LINE));
+      expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+    }, 60_000);
+});

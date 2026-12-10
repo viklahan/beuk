@@ -4,6 +4,14 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-09 — Import: a no-break space between words stays a no-break space
+
+`Mr. Quay`, `9 p.m.`, `10 kg`: the space a writer types so two words never part at the end of a line now comes in
+as that space from Word, OpenDocument, RTF, a web page and an EPUB, as it already did from Markdown and plain text
+(V, 2026-12-09: "keep the no-break spaces in every format"). It used to become an ordinary space in those five.
+A paragraph's leading no-break spaces (a typewriter indent) are treated as they were before; that question is
+still open.
+
 ## 2026-12-09 — Import: the same manuscript comes in the same, whatever format it was saved in
 
 Measured on one test manuscript saved in seven formats (Word, OpenDocument, RTF, web page, EPUB, Markdown, plain

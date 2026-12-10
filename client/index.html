@@ -32257,7 +32257,7 @@
           if (node.nodeType === 3) { push(node.textContent); return; }
           if (node.nodeType !== 1) return;
           const tag = node.tagName.toLowerCase();
-          const txt = node.textContent.replace(/ /g, " ");
+          const txt = node.textContent; /* BEUK:nbspkept */
           if (tag === "h1" || tag === "h2") push("# " + txt.trim());
           else if (tag === "blockquote") {
             const paras = Array.prototype.filter.call(node.children, (c) => /^(p|div)$/i.test(c.tagName));
@@ -43615,7 +43615,7 @@
         const inline = (node, f) => {
           let out = "";
           node.childNodes.forEach((c) => {
-            if (c.nodeType === 3) { out += docsWrap(docsEsc(c.nodeValue.replace(/\s+/g, " ")), f.head ? { b: false, i: f.i } : f); return; }
+            if (c.nodeType === 3) { out += docsWrap(docsEsc(c.nodeValue.replace(/[^\S\u00A0]+/g, " ")), f.head ? { b: false, i: f.i } : f); return; } /* BEUK:nbspkept */
             if (c.nodeType !== 1) return;
             const tag = c.tagName.toLowerCase();
             if (/^(script|style|head|title|meta|link)$/.test(tag)) return;
@@ -48088,7 +48088,7 @@
          stands in the text as a placeholder ("PARA"), which irFinish sets back as the paragraph it is (irBrHold). */
       const IR_BR = String.fromCharCode(11);
       const IR_BR_RUN = new RegExp("\\s*" + IR_BR + "\\s*", "g");
-      const irBrLines = (text) => String(text).replace(/[^\S\x0b]+/g, " ").replace(IR_BR_RUN, (m) => (m.split(IR_BR).length > 2 ? "\n\n" : "\n")).split("\n").map((l) => l.replace(/\s+/g, " ").trim()).join("\n").replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
+      const irBrLines = (text) => String(text).replace(/[^\S\x0b\u00A0]+/g, " ").replace(IR_BR_RUN, (m) => (m.split(IR_BR).length > 2 ? "\n\n" : "\n")).split("\n").map((l) => l.replace(/[^\S\u00A0]+/g, " ").trim()).join("\n").replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
       const irBrHeadLike = (line) => { const v = String(line).trim(); return !!v && (isSegmentBoundary(v) || /^#{1,6}\s/.test(v) || IR_BREAK_RE.test(v)); };
       /* a paragraph's text as irRunsToMd kept it: each block of it that has a line a line-reading rule would take for a heading or a scene break is held aside */
       function irBrHold(ir, md) {
@@ -48264,7 +48264,7 @@
         const runs = [];
         const d = ir.drops;
         const walk = (n, f) => {
-          if (n.nodeType === 3) { runs.push({ t: n.nodeValue.replace(/ /g, " "), i: f.i, b: f.b, href: f.href }); return; }
+          if (n.nodeType === 3) { runs.push({ t: n.nodeValue, i: f.i, b: f.b, href: f.href }); return; }
           if (n.nodeType !== 1) return;
           const tag = n.tagName.toLowerCase();
           if (tag === "img") return;
@@ -48338,9 +48338,9 @@
           /* The address is percent-safe for the [..](..) form and for
              the italic marks; the words lose any square brackets. */
           const addr = href.replace(/[\s()*<>\[\]]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
-          out += m[1] + "[" + m[2].replace(/[\[\]]/g, "").replace(/\s+/g, " ") + "](" + addr + ")" + m[3];
+          out += m[1] + "[" + m[2].replace(/[\[\]]/g, "").replace(/[^\S\u00A0]+/g, " ") + "](" + addr + ")" + m[3];
         }
-        return { md: breaks && out.indexOf(IR_BR) !== -1 ? irBrLines(out) : out.replace(/\s+/g, " ").trim(), hadEm, em, strong };
+        return { md: breaks && out.indexOf(IR_BR) !== -1 ? irBrLines(out) : out.replace(/[^\S\u00A0]+/g, " ").trim(), hadEm, em, strong }; /* BEUK:nbspkept */
       }
       function irDocxHtmlToText(html, ir) {
         const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -48468,7 +48468,7 @@
         const parts = [];
         const frontLines = [];
         let firstBoundary = -1;
-        const push = (txt) => { const v = (txt || "").replace(/\s+/g, " ").trim(); if (v) parts.push(v); };
+        const push = (txt) => { const v = (txt || "").replace(/[^\S\u00A0]+/g, " ").trim(); if (v) parts.push(v); }; /* BEUK:nbspkept */
         const pushImages = (node, own) => {
           node.querySelectorAll("img").forEach((img) => {
             if (own && !own(img)) return;
@@ -48543,7 +48543,7 @@
         };
         /* A log line as typed: its text exactly (spaces kept, nothing
            marked up), Word's full blocks put back as a redaction. */
-        const irLogLine = (node) => node.textContent.replace(/ /g, " ").replace(/\s+$/, "")
+        const irLogLine = (node) => node.textContent.replace(/[^\S\u00A0]+$/, "")
           .replace(/█+(?:[ \t]+█+)*/g, (m) => "||" + m + "||");
         /* One paragraph in one of the round-two styles -> its container
            line(s); a new margin note (its name first) or a titled insert
@@ -48689,7 +48689,7 @@
             }
           }
           if (isH) seenHead = true;
-          const txt = (isH ? irTextBr(node) : node.textContent).replace(/ /g, " "); /* BEUK:gluefix — a heading's line break is a space */
+          const txt = isH ? irTextBr(node) : node.textContent; /* BEUK:nbspkept; BEUK:gluefix — a heading's line break is a space */
           const htxt = txt.replace(/\s+/g, " ").trim();
           if (isH && normHeading(htxt) === "endnotes") { inEndnotes = true; irAside("labels", htxt); return; }
           if (tag === "h2" && htxt && subHeads.has(node)) {
