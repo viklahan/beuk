@@ -6,11 +6,12 @@ import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { textOffsetToPos, toText } from '@book/editor/index.js';
 import { toBook } from '../editor/bridge';
+import { anchorMap, readAnchor } from './anchors';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import { revisionStepNext, yPlaceOf } from './accept';
 import { contextsOwed, oweContexts, placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
 import { followByText, wholeBlocks } from './follow';
-import { changesWords, diffEdit, editsOf, plainIndex, type Edit, type PlainIndex } from './suggest';
+import { changesWords, diffEdit, editsOf, type Edit } from './suggest';
 import type { WriteMode } from './state';
 
 /* The Editorial Revision plugins.
@@ -426,8 +427,10 @@ export function followedSuggestions(state: EditorState): ReadonlyMap<string, { f
   return new Map<string, { from: number; to: number }>([...s.follow, ...s.placed]);
 }
 
-const recKey = (r: TextSuggestion, active: boolean): string =>
-  JSON.stringify([r.from, r.to, r.blocks, r.occ, r.slice, r.deleted, r.context, r.detached, active]);
+/** What a suggestion is drawn from, as a key: its spine record (with `rev` and `place`) and its anchor entry in the
+ *  chapter's body (Task 4: drawn only through them, anchors.ts placedRange). */
+const recKey = (r: TextSuggestion, active: boolean, body: Y.Doc | null | undefined): string =>
+  JSON.stringify([r.from, r.to, r.blocks, r.occ, r.slice, r.deleted, r.context, r.detached, r.rev, r.place, (body && readAnchor(body, r.id)) ?? null, active]);
 
 /** The words of a slice, with their marks, for the insertion widget: each block's inline content, a pilcrow between
  *  blocks (the widget sits inside a line: no block of its own). */
@@ -547,16 +550,15 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
     const decos: Decoration[] = [];
     const placed = new Map<string, { from: number; to: number; key: string }>();
     const unplaced = new Map<string, string>();
-    let index: PlainIndex | null = null;
-    const idx = () => (index ??= plainIndex(state.doc));
     for (const r of cfg.revisions) {
       const active = cfg.activeId === r.id;
-      const p = place && !r.detached && !cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx, follow.get(r.id)) : null;
+      // Task 4: only through its anchors and its own words (record.ts placedEdit: anchors.ts placedRange)
+      const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>) : null;
       if (!p) {
-        unplaced.set(r.id, recKey(r, active));
+        unplaced.set(r.id, recKey(r, active, place?.ydoc));
         continue;
       }
-      placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active) });
+      placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active, place?.ydoc) });
       decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
     }
     return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false, lost: without(lost, placed), follow: notPlaced(follow, placed), cut };
@@ -662,14 +664,12 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           let set = cur.set;
           const placed = new Map(cur.placed);
           const unplaced = new Map<string, string>();
-          let index: PlainIndex | null = null;
-          const idx = () => (index ??= plainIndex(state.doc));
           for (const r of c.revisions) {
             if (placed.has(r.id)) continue;
             const active = c.activeId === r.id;
-            const key = recKey(r, active);
+            const key = recKey(r, active, place?.ydoc);
             suggestDecoStats.one += 1;
-            const p = place && !r.detached && !cur.cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx, cur.follow.get(r.id)) : null;
+            const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>) : null;
             if (!p) {
               unplaced.set(r.id, key);
               continue;
@@ -679,9 +679,12 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           }
           cur = { set, placed, unplaced, stale: false, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed), cut: cur.cut };
         }
-        if (!cfg) return cur;
+        // Task 4: another tab's anchor entries arrived (plugin view, below): the records whose entry changed are placed
+        // again, as when the records change (the key holds the entry)
+        const told = cfg ?? (tr.getMeta(sugDecoKey) === 'anchors' ? editorialPluginKey.getState(state) : undefined);
+        if (!told) return cur;
         // the records changed (or which one is focused): place again only the ones that changed
-        const ids = new Set(cfg.revisions.map((r) => r.id));
+        const ids = new Set(told.revisions.map((r) => r.id));
         let set = cur.set;
         const placed = new Map(cur.placed);
         const drop = (id: string) => {
@@ -691,11 +694,9 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         for (const id of [...placed.keys()]) if (!ids.has(id)) drop(id);
         const unplaced = new Map<string, string>();
         const place = yPlaceOf(state) ?? yPlaceOf(old);
-        let index: PlainIndex | null = null;
-        const idx = () => (index ??= plainIndex(state.doc));
-        for (const r of cfg.revisions) {
-          const active = cfg.activeId === r.id;
-          const key = recKey(r, active);
+        for (const r of told.revisions) {
+          const active = told.activeId === r.id;
+          const key = recKey(r, active, place?.ydoc);
           const was = placed.get(r.id);
           if (was && was.key === key) continue;
           // not placeable, and nothing it was decided from has changed: still not (resolveRecords writes its outcome)
@@ -704,20 +705,18 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             continue;
           }
           if (was) drop(r.id);
-          if (r.detached || !place || cur.cut.has(r.id)) {
+          if (r.detached || !place) {
             unplaced.set(r.id, key);
             continue;
           }
           suggestDecoStats.one += 1;
-          // (drawn by this editor's own mapping where it followed the words: re-check 8)
-          const hint = was ? { from: was.from, to: was.to } : cur.follow.get(r.id);
-          const p = placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx, hint);
+          const p = placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>);
           if (!p) {
             unplaced.set(r.id, key);
             continue;
           }
           placed.set(r.id, { from: p.from, to: p.to, key });
-          set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
+          set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, told.onFocusItem));
         }
         return { set, placed, unplaced, stale: cur.stale, lost: without(cur.lost, placed), follow: notPlaced(cur.follow, placed), cut: cur.cut };
       },
@@ -736,7 +735,6 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       // `local`, and its origin is not the binding's) was made here: every lost record is decided here (re-check 5).
       // A change from another tab is not local.
       let queued = false;
-      const seen = new Set<string>();
       let direct = false;
       let watched: Y.Doc | null = null;
       const onTr = (tr: Y.Transaction) => {
@@ -760,17 +758,9 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           if (!c?.store || !place) return;
           const ids = new Set(c.revisions.filter((r) => !r.detached).map((r) => r.id));
           if (!ids.size) return;
-          const sug = sugDecoKey.getState(v.state);
-          const lost = sug?.lost ?? new Set<string>();
-          const here = direct;
           direct = false;
-          resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, {
-            hints: followedSuggestions(v.state),
-            decide: (id) => here || !seen.has(id) || lost.has(id),
-            cut: sug?.cut,
-            refresh: 'defer',
-          });
-          for (const id of ids) seen.add(id);
+          // Task 4: the first placing only, of records flagged for it with no anchor entry here (record.ts)
+          resolveRecords(v.state.doc, v.state.schema, place, c.store, ids);
           // re-check 8: a new context this tab owes is written once typing pauses, not at each key
           if (contextsOwed(place).size) owe(v);
         });
@@ -786,31 +776,54 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         const place = yPlaceOf(v.state);
         if (!c?.store || !place) return;
         const ids = contextsOwed(place);
-        if (ids.size) resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, { hints: followedSuggestions(v.state), decide: () => false, cut: sugDecoKey.getState(v.state)?.cut });
+        if (ids.size) resolveRecords(v.state.doc, v.state.schema, place, c.store, ids);
       };
       const owe = (v: EditorView) => {
         if (timer !== null) clearTimeout(timer);
         timer = setTimeout(() => pay(v), SUGGEST_CONTEXT_PAUSE_MS);
       };
+      // Task 4: another tab's anchor entries arriving on their own (a record placed there, a grow's body half after its
+      // spine half): the records are placed again. This tab's own writes come with its own record or text change.
+      let anchorsOf: Y.Doc | null = null;
+      let anchorsQueued = false;
+      const onAnchors = (_e: unknown, ytr: Y.Transaction) => {
+        if (ytr.local || anchorsQueued) return;
+        anchorsQueued = true;
+        queueMicrotask(() => {
+          anchorsQueued = false;
+          if (!v0.isDestroyed) v0.dispatch(v0.state.tr.setMeta(sugDecoKey, 'anchors').setMeta('addToHistory', false));
+        });
+      };
+      const watchAnchors = (v: EditorView) => {
+        const d = yPlaceOf(v.state)?.ydoc ?? null;
+        if (d === anchorsOf) return;
+        if (anchorsOf) anchorMap(anchorsOf).unobserve(onAnchors);
+        anchorsOf = d;
+        if (d) anchorMap(d).observe(onAnchors);
+      };
       watch(v0);
+      watchAnchors(v0);
       resolveSoon(v0);
       return {
         destroy() {
           watched?.off('afterTransaction', onTr);
           watched = null;
+          if (anchorsOf) anchorMap(anchorsOf).unobserve(onAnchors);
+          anchorsOf = null;
           if (timer !== null) clearTimeout(timer);
           timer = null;
           // the chapter is closing: what this tab owes is written now (a later mount of it here writes it otherwise)
           try {
             const c = editorialPluginKey.getState(v0.state);
             const place = yPlaceOf(v0.state);
-            if (c?.store && place && contextsOwed(place).size) resolveRecords(v0.state.doc, v0.state.schema, place, c.store, contextsOwed(place), { decide: () => false });
+            if (c?.store && place && contextsOwed(place).size) resolveRecords(v0.state.doc, v0.state.schema, place, c.store, contextsOwed(place));
           } catch {
             // the binding is gone already: the owed context stays owed
           }
         },
         update(v, prevState) {
           watch(v);
+          watchAnchors(v);
           if (v.state.doc !== prevState.doc || editorialPluginKey.getState(v.state) !== editorialPluginKey.getState(prevState)) resolveSoon(v);
           // a local edit took suggestions off the page: place them again once Yjs holds the edit (the binding's own
           // view update, this same turn), in a transaction of their own

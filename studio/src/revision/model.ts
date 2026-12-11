@@ -64,6 +64,12 @@ export type TextSuggestion = {
   slice: SliceJSON | null;
   deleted: string;
   context: SuggestContext;
+  /** The spine half's counter (design, "Where things live"): placed only while the anchor entry in the chapter's body
+   *  carries the same (anchors.ts placedRange). Null: a record written before it was kept. */
+  rev: number | null;
+  /** `anchors`: its place is its anchor entry in the chapter's body. `search`: placed once by the unique rule (a
+   *  record written before `place` was, a carried or restored one, a copy's), which then writes its anchors. */
+  place: 'anchors' | 'search';
   note?: string;
   detached: boolean;
   legacy: boolean;
@@ -278,10 +284,15 @@ export function normalizeComments(raw: unknown): AuthorComment[] {
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
-/** A stored suggestion in this build's form (suggest.ts): it has its text, its context and the place fields. */
+/** A stored suggestion in this build's form (suggest.ts): it has its text, its context and its place: spine positions
+ *  (written before the anchors, 72b505f3) or `place` (anchors.ts: its anchors in the chapter's body). */
 function isRecordForm(item: Record<string, unknown>): boolean {
-  return typeof item.deleted === 'string' && isRec(item.context) && Object.hasOwn(item, 'slice') && Object.hasOwn(item, 'from') && Object.hasOwn(item, 'to');
+  const placeField = item.place === 'anchors' || item.place === 'search' || (Object.hasOwn(item, 'from') && Object.hasOwn(item, 'to'));
+  return typeof item.deleted === 'string' && isRec(item.context) && Object.hasOwn(item, 'slice') && placeField;
 }
+/** A record's `rev` (null: none kept) and `place` (a record without one reads as 'search'). */
+export const revOf = (item: Record<string, unknown>): number | null => (Number.isInteger(item.rev) ? (item.rev as number) : null);
+export const placeFieldOf = (item: Record<string, unknown>): 'anchors' | 'search' => (item.place === 'anchors' ? 'anchors' : 'search');
 
 export function normalizeRevisions(raw: unknown): TextSuggestion[] {
   if (!Array.isArray(raw)) return [];
@@ -307,6 +318,8 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
         slice,
         deleted,
         context: { before: str(ctx.before), after: str(ctx.after) },
+        rev: revOf(item),
+        place: placeFieldOf(item),
         note,
         detached: item.detached === true,
         legacy: false,
@@ -333,6 +346,8 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
       slice: null,
       deleted: original,
       context: { before: anchor.prefix, after: anchor.suffix },
+      rev: null,
+      place: 'search',
       note,
       detached: true,
       legacy: true,

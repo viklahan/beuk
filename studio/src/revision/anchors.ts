@@ -1,7 +1,7 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { absolutePositionToRelativePosition } from '@tiptap/y-tiptap';
 import * as Y from 'yjs';
-import { absOf, type RelPosJSON, type YPlace } from './suggest';
+import { absOf, plainBetween, type RelPosJSON, type YPlace } from './suggest';
 
 /* BEUK:suggest — a suggestion's anchors ride with the text (design: docs/superpowers/specs/2026-12-11-suggest-anchors-
    ride-with-text-design.md). Each chapter's body doc holds one Y.Map, `suggest-anchors`, keyed by record id: the
@@ -120,6 +120,21 @@ export function resolveAnchors(place: YPlace, doc: PMNode, e: AnchorEntry | unde
   const to = absOf(place, e.to);
   if (from === null || to === null || from > to || to > doc.content.size) return null;
   return { from, to };
+}
+
+/** Where the record `r` (a spine record: its `id`, `rev` and `deleted`) stands in `doc`, or null. The one gate for
+ *  drawing it and for Accept (design, "Draw and Accept"): non-null only when its anchor entry in `body` exists, is not
+ *  detached, carries the record's own `rev` (a grow writes both halves; in another tab one half can arrive first: the
+ *  suggestion is unplaced for that message, never wrong), resolves, and the text between its anchors is exactly its
+ *  deleted words. The words check can refuse, never move: anchors on other text (an older build's tab, which has no
+ *  ride; a join that took out the break between its words) are unplaced. A record marked detached on the spine (an
+ *  older build's, or a copy's seal) is never placed. */
+export function placedRange(place: YPlace, doc: PMNode, body: Y.Doc, r: Record<string, unknown>): { from: number; to: number } | null {
+  if (typeof r.id !== 'string' || typeof r.deleted !== 'string' || typeof r.rev !== 'number' || r.detached === true) return null;
+  const e = readAnchor(body, r.id);
+  if (!e || 'detached' in e || e.rev !== r.rev) return null;
+  const at = resolveAnchors(place, doc, e);
+  return at && plainBetween(doc, at.from, at.to) === r.deleted ? at : null;
 }
 
 /** Remove the anchor entries of `ids` (those present), in one transaction (the open one, when there is one). */

@@ -3,21 +3,21 @@ import type { EditorState } from '@tiptap/pm/state';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
 import { undoManager } from '../editor/insert';
+import { readAnchor, writeAnchor, type AnchorEntry } from './anchors';
 import { REVISION_PASS_META, readRawRevisions, restoreRevisions, takeRevisions, writeRawRevisions } from './model';
 import { placedEdit, resolveRecords, restyled } from './record';
-// (plugin.ts imports this module too: these two are read only when Accept runs, never while the modules load)
-import { cutSuggestions, followedSuggestions, lostSuggestions } from './plugin';
-import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from './suggest';
+import { applyEdits, type Edit, type YPlace } from './suggest';
 
-/* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion by its relative positions,
-   checked holding exactly its deleted words (one that lost them is first decided once, re-anchored or detached:
-   record.ts resolveRecords; re-check 8: and standing in their whole stored context, any context this tab owes written
-   first), then dispatches ONE real ProseMirror transaction that replaces
+/* BEUK:suggest — Accept and its Undo (design: "Accept"; anchors ride with the text, "Draw and Accept"). Accept places
+   each suggestion only through its anchors and its own words (anchors.ts placedRange: its entry here with the record's
+   `rev`, resolving, the text between them exactly its deleted words; a record flagged for its first placing is first
+   placed once, by the unique rule: record.ts resolveRecords), then dispatches ONE real ProseMirror transaction that replaces
    each range with its slice, in document order, each mapped through the ones before (applyEdits): exactly the change
    the writer would have made in Write mode. The transaction goes into the editor's undo as its own step
    (stopCapturing either side), and the records it took are hung on that step: undoing it puts the words back (Yjs)
-   and the suggestions back (restoreRevisions); redoing takes them again. A suggestion that cannot be placed is
-   detached: it is never applied, the others are. */
+   and the suggestions back (restoreRevisions), with their anchor entries as they were before the Accept (the writing
+   tab's ride detached the replaced words' entries in the Accept's own update); redoing takes them again. A suggestion
+   that cannot be placed is never applied, the others are. */
 
 type Rec = Record<string, unknown>;
 type Gone = { r: Rec; i: number; prev: string | null }[];
@@ -73,8 +73,9 @@ export function revisionStepNext(editor: { state: EditorState } | null, which: '
 
 /* ---- Accept ---- */
 
-/** `pending` (re-check 8; present only when some are): placed nowhere now and not detached, waiting for their words
- *  (their context not arrived from the tab that changed the text around them). Never applied. */
+/** `detached`: marked detached (its anchor entry, or an older spine record). `pending` (present only when some are):
+ *  placed nowhere now and not detached (its anchors or the record not all here, its words not the ones its anchors
+ *  hold). Neither is ever applied. */
 export type AcceptResult = { accepted: number; detached: number; pending?: number };
 
 /** Accept the suggestions `ids` (null: every one the section holds), in one transaction and one undo step. */
@@ -84,26 +85,18 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   const place = yPlaceOf(state);
   if (!place) return { accepted: 0, detached: 0 };
   const want = ids ? new Set(ids) : null;
-  // a record that lost its positions and has not been decided yet (the editor decides on its next turn) is decided
-  // now, the same way and once (record.ts resolveRecords): Accept never searches on its own
-  // (a loss another tab made is left to that tab: decide only the ones an edit here touched; positions never held
-  // here are always decided; words no edit here touched follow this editor's mapping)
-  const lost = lostSuggestions(state);
-  resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want, {
-    hints: followedSuggestions(state),
-    decide: (id) => lost.has(id),
-    cut: cutSuggestions(state),
-  });
+  // a record flagged for its first placing (and not placed yet: the editor places it on its next turn) is placed now,
+  // the same way and once (record.ts resolveRecords): Accept never searches on its own
+  resolveRecords(state.doc, state.schema, place, { author: '', read: () => readRawRevisions(sectionMap), write: (fn) => writeRawRevisions(ydoc, sectionMap, fn) }, want);
   const recs = readRawRevisions(sectionMap).filter((r) => typeof r.id === 'string' && (!want || want.has(r.id)));
-  let index: PlainIndex | null = null;
-  const idx = () => (index ??= plainIndex(state.doc));
   const edits: (Edit & { id: string })[] = [];
   let detached = 0;
   let waiting = 0;
   for (const r of recs) {
-    const p = placedEdit(state.doc, state.schema, place, r, idx);
+    const p = placedEdit(state.doc, state.schema, place, r);
     if (!p) {
-      if (r.detached === true) detached++;
+      const e = readAnchor(place.ydoc, String(r.id));
+      if (r.detached === true || (e && 'detached' in e)) detached++;
       else waiting++;
       continue;
     }
@@ -119,8 +112,19 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   tr.setMeta(REVISION_PASS_META, true).scrollIntoView();
   const um = undoManager(editor) as unknown as UM | undefined;
   let gone: Gone = [];
+  // the taken records' anchor entries as they stand before the Accept (the ride detaches replaced words' entries in the
+  // Accept's own update; Undo puts them back with the records: this tab resolves them through Yjs's `redone`)
+  const body = place.ydoc;
+  const entries = new Map<string, AnchorEntry>();
+  for (const id of taken) {
+    const e = readAnchor(body, id);
+    if (e) entries.set(id, e);
+  }
   const step: StepMeta = {
     undo: () => {
+      body.transact(() => {
+        for (const [id, e] of entries) writeAnchor(body, id, e);
+      });
       restoreRevisions(ydoc, sectionMap, gone);
     },
     redo: () => {
@@ -140,11 +144,11 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   return { accepted: taken.size, detached: detached + (edits.length - taken.size), ...waits };
 }
 
-/** Where a suggestion is in the open chapter now (null: detached), for the interface (order, jump). */
-export function placeInEditor(editor: Editor | null, r: Rec, index?: () => PlainIndex): { from: number; to: number } | null {
+/** Where a suggestion is in the open chapter now (null: not placed), as Accept places it. */
+export function placeInEditor(editor: Editor | null, r: Rec): { from: number; to: number } | null {
   if (!editor || editor.isDestroyed) return null;
   const place = yPlaceOf(editor.state);
   if (!place) return null;
-  const p = placedEdit(editor.state.doc, editor.state.schema, place, r, index);
+  const p = placedEdit(editor.state.doc, editor.state.schema, place, r);
   return p ? { from: p.from, to: p.to } : null;
 }

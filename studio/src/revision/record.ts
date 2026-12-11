@@ -1,6 +1,7 @@
 import type { Node as PMNode, Schema } from '@tiptap/pm/model';
 import { Fragment, Mark, Slice } from '@tiptap/pm/model';
 import { ReplaceStep, Transform } from '@tiptap/pm/transform';
+import { deleteAnchors, encodeAnchors, placedRange, readAnchor, writeAnchor, type AnchorEntry } from './anchors';
 import { makeEditorialId } from './model';
 import {
   applyEdits,
@@ -109,24 +110,33 @@ export function restyled(doc: PMNode, from: number, to: number, slice: Slice, r:
   return new Slice(fix(slice.content, slice.content.firstChild?.isInline ? top : null), slice.openStart, slice.openEnd);
 }
 
-/** A new record for `e` in `doc`. */
-function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
+/** `[from, to]` of `doc` as an anchor entry with `rev` (anchors.ts encodeAnchors); detached when it cannot be encoded. */
+function entryAt(place: YPlace, doc: PMNode, from: number, to: number, rev: number): AnchorEntry {
+  const enc = encodeAnchors(place, doc, from, to);
+  return enc ? { ...enc, rev } : { detached: true, rev };
+}
+
+/** A new record for `e` in `doc`: the spine half (`rev` 1, `place: 'anchors'`; no spine positions, design "Where things
+ *  live") and its anchor entry for the chapter's body, rev 1. */
+function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): { rec: Rec; anchor: AnchorEntry } {
   const t = now();
   const deleted = plainBetween(doc, e.from, e.to);
   const context = contextAround(doc, e.from, e.to);
   return {
-    id: makeEditorialId('sug'),
-    author,
-    createdAt: t,
-    updatedAt: t,
-    from: relOf(place, e.from),
-    to: e.to === e.from ? relOf(place, e.from) : relOf(place, e.to),
-    blocks: [blockRelOf(place, doc, e.from), blockRelOf(place, doc, e.to)],
-    slice: sliceToJSON(e.slice),
-    deleted,
-    context,
-    occ: occOf(doc, { deleted, context }, e),
-    marks: typedMarks(doc, e.from, e.to),
+    rec: {
+      id: makeEditorialId('sug'),
+      author,
+      createdAt: t,
+      updatedAt: t,
+      rev: 1,
+      place: 'anchors',
+      slice: sliceToJSON(e.slice),
+      deleted,
+      context,
+      occ: occOf(doc, { deleted, context }, e),
+      marks: typedMarks(doc, e.from, e.to),
+    },
+    anchor: entryAt(place, doc, e.from, e.to, 1),
   };
 }
 
@@ -182,13 +192,14 @@ export function contextsOwed(place: YPlace): ReadonlySet<string> {
   return new Set(owedOf(place).keys());
 }
 
-/** `r`'s range and slice where it is drawn or accepted in `doc` (null: not, now). Never a search (re-check 3): a
- *  record that lost its positions is placed again only by resolveRecords, once, which writes the outcome. Re-check 8:
- *  only where its words AND their whole stored context stand, or where this tab's own mapping followed its words
- *  (`hint`; the decorations), or where this tab saw them agree and owes their new context. */
-export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, index?: () => PlainIndex, hint?: { from: number; to: number } | null): (Edit & Placed) | null {
-  const res = resolveOne(doc, schema, place, r, index, false, { hint: hint ?? null });
-  return res && (res.k === 'live' || res.k === 'refresh') ? res.at : null;
+/** `r`'s range and slice where it is drawn or accepted in `doc` (null: not, now): only through its anchors and its own
+ *  words (anchors.ts placedRange, the one gate; design "Draw and Accept"). Never a search: a record flagged for its
+ *  first placing is placed by resolveRecords, once, which writes its anchors. */
+export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec): (Edit & Placed) | null {
+  const at = placedRange(place, doc, place.ydoc, r);
+  if (!at) return null;
+  const slice = sliceFromJSON(schema, (r.slice ?? null) as never);
+  return slice ? { ...at, rescued: false, slice } : null;
 }
 
 /** A record's earlier positions, newest first (`was`; one object in a build of 2026-12-11): each time its words are
@@ -247,6 +258,12 @@ export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   if (opts.cut && search && !opts.seal) return { k: 'detach' };
   const slice = sliceFromJSON(schema, (r.slice ?? null) as never);
   if (!slice) return null;
+  // Task 4: a record placed by its anchors (or one whose anchor entry is here) stands where they put its own words, or
+  // nowhere: its spine positions, if any, are never read, and it is never searched for (a carry reads its place here)
+  if (r.place === 'anchors' || readAnchor(place.ydoc, String(r.id))) {
+    const at = placedRange(place, doc, place.ydoc, r);
+    return at ? { k: 'live', at: { ...at, rescued: false, slice } } : null;
+  }
   const rec = { deleted: r.deleted, context: ctx, occ: occFrom(r.occ) };
   const ends = endsOf(place, doc, r);
   const at = wordsAt(doc, ends, r.deleted);
@@ -294,7 +311,40 @@ export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   return { k: 'detach' };
 }
 
-/** BEUK:suggest, re-checks 3 to 5 and 8 — the one place a record's positions or context are written. For each record
+/** BEUK:suggest, anchors ride with the text (Task 4) — the first placing, the one search left. For each record of `ids`
+ *  (null: all) flagged for it (`place` not 'anchors': written before `place` was, by an older build, or carried,
+ *  restored or copied) that has no anchor entry in the chapter's body and is not detached: placed by the unique rule
+ *  (suggest.ts placeSuggestion with no positions: its words with their whole context, recorded once and standing once
+ *  now), never by its spine positions (Review Focus 3: an older build's tab has no ride, so they may sit on other
+ *  words). Its anchor entry is written (detached when not found: never a guess) with its `rev` (1 when it has none),
+ *  then its spine record's `place: 'anchors'` and `rev`. Two tabs doing it at once write the same answer (one place
+ *  only). `seal`: the copy's seal, below (Task 6 moves it onto the copy). Returns how many records were written. */
+export function resolveRecords(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, ids: ReadonlySet<string> | null = null, opts: { seal?: boolean } = {}): number {
+  if (opts.seal) return sealRecords(doc, schema, place, store, ids);
+  const body = place.ydoc;
+  let index: PlainIndex | null = null;
+  const idx = () => (index ??= plainIndex(doc));
+  const entries = new Map<string, AnchorEntry>();
+  const out = new Map<string, Rec>();
+  for (const r of store.read()) {
+    if (typeof r.id !== 'string' || (ids && !ids.has(r.id))) continue;
+    if (r.detached === true || r.place === 'anchors' || readAnchor(body, r.id) || typeof r.deleted !== 'string') continue;
+    const ctx = ctxOf(r.context);
+    if (!ctx || !sliceFromJSON(schema, (r.slice ?? null) as never)) continue;
+    const rev = typeof r.rev === 'number' ? r.rev : 1;
+    const p = placeSuggestion(doc, { deleted: r.deleted, context: ctx, occ: occFrom(r.occ) }, null, idx);
+    entries.set(r.id, p ? entryAt(place, doc, p.from, p.to, rev) : { detached: true, rev });
+    out.set(r.id, { place: 'anchors', rev });
+  }
+  if (!out.size) return 0;
+  body.transact(() => {
+    for (const [id, e] of entries) writeAnchor(body, id, e);
+  });
+  store.write((cur) => cur.map((x) => (typeof x.id === 'string' && out.has(x.id) && x.place !== 'anchors' && x.detached !== true ? { ...x, ...out.get(x.id)! } : x)));
+  return out.size;
+}
+
+/** BEUK:suggest, re-checks 3 to 5 and 8 — the seal (seal.ts; Task 6 moves it onto the copy). For each record
  *  of `ids` (null: all) that is not detached:
  *  - its own words followed (`hints`: this editor's mapping, when it disagrees with the positions or a change here
  *    touched them; or one of its earlier positions, `was`, live again with its words and context after an undo): its
@@ -310,20 +360,8 @@ export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
  *  field by field: a re-anchor never writes `detached`, a detach writes only `detached`, and a record with both reads
  *  as detached everywhere (detached wins). A re-anchor is written only onto a record whose positions are still the
  *  ones it was decided from. Returns how many records were written. */
-export function resolveRecords(
-  doc: PMNode,
-  schema: Schema,
-  place: YPlace,
-  store: SuggestStore,
-  ids: ReadonlySet<string> | null = null,
-  opts: {
-    hints?: ReadonlyMap<string, { from: number; to: number }>;
-    decide?: (id: string) => boolean;
-    seal?: boolean;
-    cut?: ReadonlySet<string>;
-    refresh?: 'defer' | 'now';
-  } = {},
-): number {
+function sealRecords(doc: PMNode, schema: Schema, place: YPlace, store: SuggestStore, ids: ReadonlySet<string> | null): number {
+  const opts: { hints?: ReadonlyMap<string, { from: number; to: number }>; decide?: (id: string) => boolean; seal: true; cut?: ReadonlySet<string>; refresh?: 'defer' } = { seal: true };
   const list = store.read();
   let index: PlainIndex | null = null;
   const idx = () => (index ??= plainIndex(doc));
@@ -387,13 +425,14 @@ export function resolveRecords(
   return out.size;
 }
 
-/** The record `r` (placed at [from, to] in `doc`) with its words now `slice` and its range [nf, nt]. */
+/** The record `r` (placed at [from, to] in `doc`) with its words now `slice` and its range [nf, nt]. Its `rev` goes up
+ *  by one on both halves (design, "Where things live"): its anchor entry for [nf, nt] is written here, with the new
+ *  `rev`, and the spine record returned carries it. */
 function grown(doc: PMNode, place: YPlace, r: Rec, at: { from: number; to: number }, nf: number, nt: number, slice: Slice): Rec {
-  const out: Rec = { ...r, updatedAt: now(), slice: sliceToJSON(slice) };
+  const rev = (typeof r.rev === 'number' ? r.rev : 1) + 1;
+  const out: Rec = { ...r, updatedAt: now(), slice: sliceToJSON(slice), rev };
+  writeAnchor(place.ydoc, String(r.id), entryAt(place, doc, nf, nt, rev));
   if (nf !== at.from || nt !== at.to) {
-    out.from = relOf(place, nf);
-    out.to = nt === nf ? out.from : relOf(place, nt);
-    out.blocks = [blockRelOf(place, doc, nf), blockRelOf(place, doc, nt)];
     const deleted = plainBetween(doc, nf, nt);
     const context = contextAround(doc, nf, nt);
     out.deleted = deleted;
@@ -504,10 +543,15 @@ export function recordEdits(
     if (merged) return merged;
   }
   const made = edits.map((e) => newRecord(doc, place, e, store.author));
-  store.write((cur) => [...cur, ...made]);
+  // the anchors into the chapter's body (one update), then the records into the spine: another tab that has the
+  // record before its anchors lists it unplaced until they arrive (never searched: `place` is 'anchors')
+  place.ydoc.transact(() => {
+    for (const m of made) writeAnchor(place.ydoc, String(m.rec.id), m.anchor);
+  });
+  store.write((cur) => [...cur, ...made.map((m) => m.rec)]);
   const e = edits[edits.length - 1]!;
   const caret = e.slice.size > 0 ? e.to : backward ? e.from : e.to;
-  return { id: String(made[made.length - 1]!.id), caret };
+  return { id: String(made[made.length - 1]!.rec.id), caret };
 }
 
 function mergeInto(
@@ -582,9 +626,11 @@ export function shrinkLast(doc: PMNode, schema: Schema, place: YPlace, store: Su
   const slice = shrink(doc, at);
   if (!slice) return null;
   if (slice.size === 0 && at.from === at.to) {
+    deleteAnchors(place.ydoc, [String(r.id)]); // taken back whole: its anchor entry goes with it
     store.write((cur) => cur.filter((x) => x.id !== r.id));
     return { id: String(r.id), caret: at.from };
   }
-  store.write((cur) => cur.map((x) => (x.id === r.id ? grown(doc, place, r, at, at.from, at.to, slice) : x)));
+  const next = grown(doc, place, r, at, at.from, at.to, slice);
+  store.write((cur) => cur.map((x) => (x.id === r.id ? next : x)));
   return { id: String(r.id), caret: at.to };
 }

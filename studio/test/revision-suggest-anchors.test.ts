@@ -11,12 +11,21 @@ import { BODY_ROOT, fragmentText, isBodyKnown, markBodyKnown, toDoc } from '@boo
 import { createChapterEditor } from '../src/editor/createEditor';
 import { applyRemoteUpdate } from '../src/editor/rescueCore';
 import type { RescueReport } from '../src/editor/rescueEditor';
-import { ANCHORS, anchorMap, deleteAnchors, encodeAnchors, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
-import { yPlaceOf } from '../src/revision/accept';
-import { plainBetween, type YPlace } from '../src/revision/suggest';
+import { ANCHORS, anchorMap, deleteAnchors, encodeAnchors, placedRange, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
+import { acceptSuggestions, placeInEditor, yPlaceOf } from '../src/revision/accept';
+import { placedSuggestions } from '../src/revision/plugin';
+import { writeRawRevisions } from '../src/revision/model';
+import { blockRelOf, contextAround, placeSuggestion, plainBetween, relOf, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
 import { SUGGEST_MODE_AVAILABLE, suggestModeAvailable } from '../src/revision/state';
-import { cleanupChapters, mountChapter, posOf, press, tick, type Chapter } from './suggest-harness';
+import { cleanupChapters, mountChapter, posOf, press, tick, type, type Chapter } from './suggest-harness';
+
+// the first placing's search, counted (Task 4: it runs only for a record flagged `place: 'search'` with no anchor
+// entry); every caller gets the real one
+vi.mock('../src/revision/suggest', async (orig) => {
+  const m = await orig<typeof import('../src/revision/suggest')>();
+  return { ...m, placeSuggestion: vi.fn(m.placeSuggestion) };
+});
 
 /* BEUK:suggest, anchors ride with the text (plan 2026-12-11, Task 1): a suggestion's anchors live in its chapter's
    body doc, in the Y.Map `suggest-anchors`. The premises the design stands on, checked end to end here: a write made
@@ -585,16 +594,41 @@ async function twoTabs(text: string) {
   ] as const;
   /** Where record `id`'s anchors resolve in tab `t` (null: unplaced). */
   const at = (t: Chapter, id: string) => resolveAnchors(placeOf(t.ed), t.ed.state.doc, readAnchor(t.body, id));
-  /** Both tabs: every suggestion on its own words, or nowhere. */
+  /** Task 4: the gate (placedRange), where the page draws it, and where Accept places it, in tab `t`. */
+  const gate = (t: Chapter, id: string) => {
+    const r = t.raw().find((x) => x.id === id);
+    return r ? placedRange(placeOf(t.ed), t.ed.state.doc, t.body, r) : null;
+  };
+  const drawn = (t: Chapter, id: string) => {
+    const p = placedSuggestions(t.ed.state).get(id);
+    return p ? { from: p.from, to: p.to } : null;
+  };
+  const acceptable = (t: Chapter, id: string) => {
+    const r = t.raw().find((x) => x.id === id);
+    return r ? placeInEditor(t.ed, r) : null;
+  };
+  /** Both tabs: every suggestion's anchors on its own words or nowhere; and drawn and acceptable (Task 4) only on its
+   *  own words, exactly its deleted text. */
   const check = (when: string) => {
     for (const [name, t] of tabs)
       for (const s of sugs) {
-        const r = at(t, s.id);
-        if (!r) continue;
         const doc = t.ed.state.doc;
-        const where = JSON.stringify(doc.resolve(r.from).parent.textContent);
-        expect(s.words, `${when}: ${name}, ${s.id}'s words (in ${where})`).toContain(plainBetween(doc, r.from, r.to));
-        expect(s.own(doc, r), `${when}: ${name}, ${s.id} on its own words (in ${where})`).toBe(true);
+        const r = at(t, s.id);
+        if (r) {
+          const where = JSON.stringify(doc.resolve(r.from).parent.textContent);
+          expect(s.words, `${when}: ${name}, ${s.id}'s words (in ${where})`).toContain(plainBetween(doc, r.from, r.to));
+          expect(s.own(doc, r), `${when}: ${name}, ${s.id} on its own words (in ${where})`).toBe(true);
+        }
+        for (const [how, p] of [
+          ['gate', gate(t, s.id)],
+          ['drawn', drawn(t, s.id)],
+          ['acceptable', acceptable(t, s.id)],
+        ] as const) {
+          if (!p) continue;
+          const where = JSON.stringify(doc.resolve(p.from).parent.textContent);
+          expect(plainBetween(doc, p.from, p.to), `${when}: ${name}, ${s.id} ${how}: its deleted words (in ${where})`).toBe(s.words[0]);
+          expect(s.own(doc, p), `${when}: ${name}, ${s.id} ${how} on its own words (in ${where})`).toBe(true);
+        }
       }
   };
   let n = 0;
@@ -610,21 +644,41 @@ async function twoTabs(text: string) {
     }
     return k;
   };
-  /** A suggestion over [from, to] of tab `t`'s page: its anchor entry written as creation writes it, then sent. */
+  /** A suggestion over [from, to] of tab `t`'s page: its anchor entry written as creation writes it, then sent; and
+   *  (Task 4) its spine record, `rev` 1 and `place: 'anchors'`, in each tab's section (the tabs' spines are not linked
+   *  here: the same record is written to each). A deletion: no slice. */
   /** `also`: other texts its own characters may read (a break between them deleted), named by the test. */
   const suggest = async (id: string, t: Chapter, from: number, to: number, own: Own, also: string[] = []) => {
-    const enc = encodeAnchors(placeOf(t.ed), t.ed.state.doc, from, to);
+    const doc = t.ed.state.doc;
+    const enc = encodeAnchors(placeOf(t.ed), doc, from, to);
     expect(enc).not.toBeNull();
     writeAnchor(t.body, id, { ...enc!, rev: 1 });
-    sugs.push({ id, words: [plainBetween(t.ed.state.doc, from, to), ...also], own });
+    const deleted = plainBetween(doc, from, to);
+    const rec = { id, author: 'dev_a', createdAt: '2026-12-11T10:00:00.000Z', updatedAt: '2026-12-11T10:00:00.000Z', rev: 1, place: 'anchors', slice: null, deleted, context: contextAround(doc, from, to), occ: null, marks: [] };
+    for (const c of [t1, t2]) writeRawRevisions(c.spine, c.sec, (list) => [...list, { ...rec }]);
+    sugs.push({ id, words: [deleted, ...also], own });
     await drain('setup');
   };
-  /** Placed on its words in both tabs (not only "not wrong"). */
+  /** Placed on its words in both tabs (not only "not wrong"): its anchors resolve, and (Task 4) the gate passes, the
+   *  page draws it there and Accept places it there. */
   const placedInBoth = (id: string) => {
-    for (const [name, t] of tabs) expect(at(t, id), `${name}: ${id} placed`).not.toBeNull();
+    for (const [name, t] of tabs) {
+      expect(at(t, id), `${name}: ${id} placed`).not.toBeNull();
+      expect(gate(t, id), `${name}: ${id} through the gate`).toEqual(at(t, id));
+      expect(drawn(t, id), `${name}: ${id} drawn`).toEqual(at(t, id));
+      expect(acceptable(t, id), `${name}: ${id} acceptable`).toEqual(at(t, id));
+    }
     check('placed');
   };
-  return { t1, t2, queue, at, check, drain, suggest, placedInBoth };
+  /** Neither drawn nor acceptable in either tab, and the gate refuses it. */
+  const refusedInBoth = (id: string) => {
+    for (const [name, t] of tabs) {
+      expect(gate(t, id), `${name}: ${id} through the gate`).toBeNull();
+      expect(drawn(t, id), `${name}: ${id} drawn`).toBeNull();
+      expect(acceptable(t, id), `${name}: ${id} acceptable`).toBeNull();
+    }
+  };
+  return { t1, t2, queue, at, gate, drawn, check, drain, suggest, placedInBoth, refusedInBoth };
 }
 
 /** ProseMirror's own drop of a dragged selection (prosemirror-view input.ts, a move): the selection deleted and the
@@ -720,6 +774,7 @@ describe('ride.rc8-sentence-drag: the A line dragged past the suggested B line (
     await w.drain('Find & Replace of its words');
     expect(w.t2.ed.state.doc.child(1).textContent).toContain('B: "Stay here tonight," she whispered.A: "Go back home now," she said.');
     for (const t of [w.t1, w.t2]) expect(w.at(t, 's')).toBeNull();
+    w.refusedInBoth('s'); // Task 4: neither drawn nor acceptable anywhere
   });
 });
 
@@ -1023,13 +1078,14 @@ describe('ride.chapter-end: a point at the chapter’s end', () => {
 
 /* Review Focus 2, with the ride: a range across two paragraphs, and Backspace at the second one's start joins them
    (the break inside the range is deleted; its first and last characters stand). The ride keeps it on its own
-   characters, which now read without the break; drawing them is Task 4's words-equal check to refuse. */
+   characters, which now read without the break; Task 4's words-equal check refuses to draw or accept them. */
 describe('ride.join: Backspace joins the two paragraphs a range spans', () => {
-  it('on its own characters (the break between them gone) in both tabs, never other words', async () => {
+  it('on its own characters (the break between them gone) in both tabs, never other words; never drawn or accepted there', async () => {
     const w = await twoTabs(THREE);
     const own: Own = (doc, r) => r.from === nthIn(doc, 'omega', 0) && r.to === nthIn(doc, 'Second', 0, 6);
     await w.suggest('r', w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'Second', 6), own, ['omega here.Second']);
     expect(w.at(w.t1, 'r')).not.toBeNull();
+    w.placedInBoth('r'); // the control: before the join, drawn and acceptable in both tabs
     const at = w.t1.ed.state.doc.child(0).nodeSize + 1;
     w.t1.ed.view.dispatch(w.t1.ed.state.tr.setSelection(TextSelection.create(w.t1.ed.state.doc, at)));
     press(w.t1.ed, 'Backspace');
@@ -1037,7 +1093,355 @@ describe('ride.join: Backspace joins the two paragraphs a range spans', () => {
     expect(w.t1.ed.state.doc.child(0).textContent).toBe('Alpha omega here.Second para now.');
     w.check('the join, tab 1');
     await w.drain('the join');
-    w.placedInBoth('r');
-    expect(plainBetween(w.t2.ed.state.doc, w.at(w.t2, 'r')!.from, w.at(w.t2, 'r')!.to)).toBe('omega here.Second');
+    for (const t of [w.t1, w.t2]) {
+      const r = w.at(t, 'r')!;
+      expect(r).not.toBeNull();
+      expect(plainBetween(t.ed.state.doc, r.from, r.to)).toBe('omega here.Second');
+    }
+    // Task 4 (carried pin): its words now read "omega here.Second", not its deleted "omega here.\nSecond"
+    w.refusedInBoth('r');
+  });
+});
+
+/* ---- Task 4: records carry `rev` and `place`; the page draws, and Accept takes, a suggestion only through its anchors
+   and its own words (anchors.ts placedRange: the entry there, not detached, its `rev` the record's, resolving, and
+   the text between its anchors exactly its deleted words). The first placing's search runs only for a record flagged
+   `place: 'search'` (or written before `place` was: an older build's) that has no anchor entry. ---- */
+
+const sel = (ed: Editor, from: number, to = from) => ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, from, to)));
+const searches = () => vi.mocked(placeSuggestion).mock.calls.length;
+const drawnIn = (c: Chapter, id: string) => {
+  const p = placedSuggestions(c.ed.state).get(id);
+  return p ? { from: p.from, to: p.to } : null;
+};
+const recIn = (c: Chapter, id: string) => c.raw().find((x) => x.id === id) ?? null;
+const acceptableIn = (c: Chapter, id: string) => {
+  const r = recIn(c, id);
+  return r ? placeInEditor(c.ed, r) : null;
+};
+const gateIn = (c: Chapter, id: string) => {
+  const r = recIn(c, id);
+  return r ? placedRange(placeOf(c.ed), c.ed.state.doc, c.body, r) : null;
+};
+
+/** Two tabs on one book: the chapter's body docs AND the spines linked, each doc's updates queued apart, so a test
+ *  delivers the spine's and the body's messages in the order it picks. */
+async function twoBooks(text: string) {
+  const t1 = mountChapter(text);
+  await tick();
+  const body2 = new Y.Doc();
+  Y.applyUpdate(body2, Y.encodeStateAsUpdate(t1.body));
+  const spine2 = new Y.Doc();
+  Y.applyUpdate(spine2, Y.encodeStateAsUpdate(t1.spine));
+  const key = [...t1.spine.getMap('sections').keys()][0]!;
+  const t2 = mountChapter('', { body: body2, spine: spine2, sec: spine2.getMap('sections').get(key) as Y.Map<unknown>, author: 'dev_b' });
+  await tick();
+  type M = { kind: 'body' | 'spine'; to: Y.Doc; u: Uint8Array };
+  const queue: M[] = [];
+  const link = (a: Y.Doc, b: Y.Doc, kind: M['kind']) =>
+    a.on('update', (u: Uint8Array, origin: unknown) => {
+      if (origin !== 'remote') queue.push({ kind, to: b, u });
+    });
+  link(t1.body, t2.body, 'body');
+  link(t2.body, t1.body, 'body');
+  link(t1.spine, t2.spine, 'spine');
+  link(t2.spine, t1.spine, 'spine');
+  /** Deliver the queued messages `pick` takes (all by default), one at a time, in order; the others stay queued. */
+  const deliver = async (pick: (m: M) => boolean = () => true) => {
+    let n = 0;
+    for (let i = 0; i < queue.length; ) {
+      if (++n > 500) throw new Error('more than 500 messages: a loop');
+      const m = queue[i]!;
+      if (!pick(m)) {
+        i++;
+        continue;
+      }
+      queue.splice(i, 1);
+      Y.applyUpdate(m.to, m.u, 'remote');
+      await tick();
+    }
+  };
+  return { t1, t2, queue, deliver };
+}
+
+/** A suggestion made in Suggest mode in `c`: `s` typed at [from, to]. Returns its id. */
+async function suggestIn(c: Chapter, from: number, to: number, s: string): Promise<string> {
+  c.setMode('suggest');
+  sel(c.ed, from, to);
+  await type(c.ed, s);
+  await tick();
+  const r = c.raw();
+  return String(r[r.length - 1]!.id);
+}
+
+describe('create: the spine record carries rev 1 and place "anchors", and its anchors go into the body', () => {
+  it('no spine from, to or detached; the anchor entry is on its words with rev 1; drawn and acceptable there', async () => {
+    const c = mountChapter(THREE);
+    await tick();
+    const id = await suggestIn(c, posOf(c.ed, 'omega'), posOf(c.ed, 'omega', 5), 'X');
+    const r = recIn(c, id)!;
+    expect(r).toMatchObject({ rev: 1, place: 'anchors', deleted: 'omega' });
+    for (const f of ['from', 'to', 'detached']) expect(r, f).not.toHaveProperty(f);
+    expect(readAnchor(c.body, id)).toMatchObject({ rev: 1 });
+    const at = { from: posOf(c.ed, 'omega'), to: posOf(c.ed, 'omega', 5) };
+    expect(resolveAnchors(placeOf(c.ed), c.ed.state.doc, readAnchor(c.body, id))).toEqual(at);
+    expect(gateIn(c, id)).toEqual(at);
+    expect(drawnIn(c, id)).toEqual(at);
+    expect(acceptableIn(c, id)).toEqual(at);
+  });
+});
+
+describe('arrive: half-arrived records are never drawn and never searched', () => {
+  it('arrive.spine-only: listed, never drawn, never searched; drawn once its anchors arrive', async () => {
+    const w = await twoBooks(THREE);
+    const id = await suggestIn(w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'omega'), 'n');
+    expect(drawnIn(w.t1, id)).not.toBeNull();
+    vi.mocked(placeSuggestion).mockClear();
+    await w.deliver((m) => m.kind === 'spine');
+    expect(readAnchor(w.t2.body, id)).toBeUndefined();
+    // listed (the bar lists the section's suggestions: readSectionRevisions), as a suggestion of this build
+    expect(w.t2.revisions().map((r) => [r.id, r.legacy, r.detached])).toEqual([[id, false, false]]);
+    expect(drawnIn(w.t2, id)).toBeNull();
+    expect(acceptableIn(w.t2, id)).toBeNull();
+    w.t2.setMode('write'); // the editorial config told again: still nothing
+    await tick();
+    expect(drawnIn(w.t2, id)).toBeNull();
+    expect(searches()).toBe(0);
+    expect(recIn(w.t2, id)).not.toHaveProperty('detached');
+    // the body's message: drawn where tab 1 draws it, still never searched
+    await w.deliver();
+    expect(drawnIn(w.t2, id)).toEqual(drawnIn(w.t1, id));
+    expect(searches()).toBe(0);
+  });
+
+  it('arrive.anchors-only: the anchor entry is here, nothing is drawn; drawn once the record arrives', async () => {
+    const w = await twoBooks(THREE);
+    const id = await suggestIn(w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'omega'), 'n');
+    vi.mocked(placeSuggestion).mockClear();
+    await w.deliver((m) => m.kind === 'body');
+    expect(readAnchor(w.t2.body, id)).toMatchObject({ rev: 1 });
+    expect(w.t2.revisions()).toEqual([]);
+    expect(placedSuggestions(w.t2.ed.state).size).toBe(0);
+    await w.deliver();
+    expect(drawnIn(w.t2, id)).toEqual(drawnIn(w.t1, id));
+    expect(searches()).toBe(0);
+  });
+
+  it('arrive.future-items: anchors naming words not here yet are never drawn and never searched; drawn when the words arrive', async () => {
+    const w = await twoBooks(THREE);
+    // a third writer's words (another device), reaching tab 1 only
+    const body3 = new Y.Doc();
+    Y.applyUpdate(body3, Y.encodeStateAsUpdate(w.t1.body));
+    const from3: Uint8Array[] = [];
+    body3.on('update', (u: Uint8Array) => void from3.push(u));
+    ((body3.getXmlFragment(BODY_ROOT).get(2) as Y.XmlElement).get(0) as Y.XmlText).insert(0, 'Brand fresh words. ');
+    for (const u of from3) Y.applyUpdate(w.t1.body, u, 'remote');
+    await tick();
+    expect(w.t1.ed.state.doc.child(2).textContent).toBe('Brand fresh words. Third one ends.');
+    const id = await suggestIn(w.t1, posOf(w.t1.ed, 'fresh'), posOf(w.t1.ed, 'fresh', 5), 'X');
+    expect(drawnIn(w.t1, id)).not.toBeNull();
+    vi.mocked(placeSuggestion).mockClear();
+    await w.deliver();
+    expect(w.t2.ed.state.doc.child(2).textContent).toBe('Third one ends.');
+    expect(readAnchor(w.t2.body, id)).toMatchObject({ rev: 1 });
+    expect(w.t2.revisions().map((r) => r.id)).toEqual([id]);
+    expect(drawnIn(w.t2, id)).toBeNull();
+    expect(acceptableIn(w.t2, id)).toBeNull();
+    expect(searches()).toBe(0);
+    expect(recIn(w.t2, id)).not.toHaveProperty('detached');
+    expect(readAnchor(w.t2.body, id)).not.toHaveProperty('detached');
+    // the third writer's words arrive
+    for (const u of from3) Y.applyUpdate(w.t2.body, u, 'remote');
+    await tick();
+    await w.deliver();
+    const p = drawnIn(w.t2, id)!;
+    expect(plainBetween(w.t2.ed.state.doc, p.from, p.to)).toBe('fresh');
+    expect(searches()).toBe(0);
+  });
+
+  it('arrive.rev-mismatch: the spine ahead after a grow: not drawn, Accept refuses; once the body arrives, both work', async () => {
+    const w = await twoBooks(THREE);
+    const id = await suggestIn(w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'omega'), 'n');
+    await w.deliver();
+    expect(drawnIn(w.t2, id)).toEqual(drawnIn(w.t1, id));
+    // typing on grows it (its words "ne"): rev 2 on both halves
+    await type(w.t1.ed, 'e');
+    await tick();
+    expect(w.t1.revisions().map((r) => r.proposed)).toEqual(['ne']);
+    expect(recIn(w.t1, id)).toMatchObject({ rev: 2 });
+    expect(readAnchor(w.t1.body, id)).toMatchObject({ rev: 2 });
+    expect(drawnIn(w.t1, id)).not.toBeNull();
+    await w.deliver((m) => m.kind === 'spine');
+    expect(recIn(w.t2, id)).toMatchObject({ rev: 2 });
+    expect(readAnchor(w.t2.body, id)).toMatchObject({ rev: 1 });
+    expect(gateIn(w.t2, id)).toBeNull();
+    expect(drawnIn(w.t2, id)).toBeNull();
+    const before = w.t2.text();
+    expect(acceptSuggestions(w.t2.ed, w.t2.spine, w.t2.sec, [id])).toMatchObject({ accepted: 0 });
+    expect(w.t2.text()).toBe(before);
+    await w.deliver();
+    expect(drawnIn(w.t2, id)).toEqual(drawnIn(w.t1, id));
+    expect(acceptSuggestions(w.t2.ed, w.t2.spine, w.t2.sec, [id])).toMatchObject({ accepted: 1, detached: 0 });
+    expect(w.t2.text()).toBe(before.replace('omega', 'neomega'));
+  });
+});
+
+/* Review Focus 3: a record an older build wrote (72b505f3: spine from/to, blocks, no `place`, no `rev`, no anchor
+   entry) reads as `place: 'search'`: placed once by the unique rule (its words with their whole context, recorded once
+   and standing once), then anchored; never drawn from its spine positions. */
+describe('older-build.record: placed once by the unique rule, then anchored', () => {
+  const P = 'In the quiet harbour town the sailors slept under fog while boats rocked gently all night.';
+  /** The record as 72b505f3 wrote it, its spine positions on the `n`-th "slept". */
+  const oldRecord = (c: Chapter, n: number) => {
+    const place = placeOf(c.ed);
+    const doc = c.ed.state.doc;
+    const from = nth(c.ed, 'slept', n);
+    const to = from + 5;
+    return {
+      id: 'sug_old1',
+      author: 'dev_old',
+      createdAt: '2026-12-11T09:00:00.000Z',
+      updatedAt: '2026-12-11T09:00:00.000Z',
+      from: relOf(place, from),
+      to: relOf(place, to),
+      blocks: [blockRelOf(place, doc, from), blockRelOf(place, doc, to)],
+      slice: { content: [{ type: 'text', text: 'dozed' }], openStart: 0, openEnd: 0 },
+      deleted: 'slept',
+      context: contextAround(doc, from, to),
+      occ: { n: 1 },
+      marks: [],
+    };
+  };
+
+  it('its words once in the chapter: one search, then its anchor entry and place "anchors"; drawn there, never searched again', async () => {
+    const c = mountChapter(['Opening words.', P, 'Closing words.'].join('\n\n'));
+    await tick();
+    vi.mocked(placeSuggestion).mockClear();
+    const r = oldRecord(c, 0);
+    writeRawRevisions(c.spine, c.sec, (list) => [...list, r]);
+    await tick();
+    await tick();
+    expect(searches()).toBe(1);
+    const at = { from: nth(c.ed, 'slept', 0), to: nth(c.ed, 'slept', 0, 5) };
+    expect(readAnchor(c.body, r.id)).toMatchObject({ rev: 1 });
+    expect(resolveAnchors(placeOf(c.ed), c.ed.state.doc, readAnchor(c.body, r.id))).toEqual(at);
+    expect(recIn(c, r.id)).toMatchObject({ place: 'anchors', rev: 1 });
+    expect(drawnIn(c, r.id)).toEqual(at);
+    expect(acceptableIn(c, r.id)).toEqual(at);
+    // told again, typed elsewhere, Accept asked: never searched again
+    c.setMode('write');
+    await tick();
+    sel(c.ed, posOf(c.ed, 'Closing'));
+    await type(c.ed, 'Z');
+    await tick();
+    expect(searches()).toBe(1);
+    expect(acceptSuggestions(c.ed, c.spine, c.sec, [r.id])).toMatchObject({ accepted: 1 });
+    expect(c.text()).toContain('the sailors dozed under fog');
+    expect(searches()).toBe(1);
+  });
+
+  it('a second copy of its words and context: detached, never a guess, never drawn from its spine positions', async () => {
+    const c = mountChapter(['Opening words.', P, P, 'Closing words.'].join('\n\n'));
+    await tick();
+    vi.mocked(placeSuggestion).mockClear();
+    // its spine positions on the second copy (an older build's drift could leave them on either)
+    const r = oldRecord(c, 1);
+    writeRawRevisions(c.spine, c.sec, (list) => [...list, r]);
+    await tick();
+    await tick();
+    expect(searches()).toBe(1);
+    expect(readAnchor(c.body, r.id)).toEqual({ detached: true, rev: 1 });
+    expect(recIn(c, r.id)).toMatchObject({ place: 'anchors', rev: 1 });
+    expect(drawnIn(c, r.id)).toBeNull();
+    expect(acceptableIn(c, r.id)).toBeNull();
+    const before = c.text();
+    expect(acceptSuggestions(c.ed, c.spine, c.sec, [r.id])).toMatchObject({ accepted: 0 });
+    expect(c.text()).toBe(before);
+    expect(searches()).toBe(1);
+  });
+});
+
+describe('accept.words-guard: anchors that resolve onto other text', () => {
+  it('Accept returns accepted 0 and leaves the page as it was; nothing is drawn', async () => {
+    const c = mountChapter(THREE);
+    await tick();
+    const id = await suggestIn(c, posOf(c.ed, 'omega'), posOf(c.ed, 'omega', 5), 'X');
+    expect(drawnIn(c, id)).not.toBeNull();
+    // its anchor entry put onto "Secon" (the same rev): it resolves, onto words that are not its own
+    const enc = encodeAnchors(placeOf(c.ed), c.ed.state.doc, posOf(c.ed, 'Second'), posOf(c.ed, 'Second', 5))!;
+    writeAnchor(c.body, id, { ...enc, rev: 1 });
+    expect(resolveAnchors(placeOf(c.ed), c.ed.state.doc, readAnchor(c.body, id))).not.toBeNull();
+    c.setMode('write');
+    await tick();
+    expect(gateIn(c, id)).toBeNull();
+    expect(drawnIn(c, id)).toBeNull();
+    const before = c.text();
+    const doc = c.ed.state.doc;
+    expect(acceptSuggestions(c.ed, c.spine, c.sec, [id])).toMatchObject({ accepted: 0 });
+    expect(c.ed.state.doc).toBe(doc);
+    expect(c.text()).toBe(before);
+    expect(c.revisions().map((r) => r.id)).toEqual([id]);
+  });
+});
+
+/* The ledger's carried pins: a tab WITHOUT the ride (an older build's tab; here the ride taken off the binding: the
+   ride is an own property over y-tiptap's method) lets the binding's own text difference move a range onto other
+   text. The gate refuses it: never drawn or accepted on words other than its own. */
+const noRide = (ed: Editor) => {
+  delete (binding(ed) as unknown as Record<string, unknown>)._prosemirrorChanged;
+  expect(Object.hasOwn(binding(ed), '_prosemirrorChanged')).toBe(false);
+};
+/** A record over [from, to] of `c`'s page, as creation writes it: its anchor entry and its spine record, rev 1. */
+async function recordAt(c: Chapter, id: string, from: number, to: number): Promise<void> {
+  const doc = c.ed.state.doc;
+  writeAnchor(c.body, id, { ...encodeAnchors(placeOf(c.ed), doc, from, to)!, rev: 1 });
+  const rec = { id, author: 'dev_a', createdAt: '2026-12-11T10:00:00.000Z', updatedAt: '2026-12-11T10:00:00.000Z', rev: 1, place: 'anchors', slice: null, deleted: plainBetween(doc, from, to), context: contextAround(doc, from, to), occ: null, marks: [] };
+  writeRawRevisions(c.spine, c.sec, (list) => [...list, rec]);
+  await tick();
+}
+
+describe('the gate without the ride (carried pins)', () => {
+  it('the neighbour letter: an "o" typed right before "omega" is taken into the range by the binding’s diff: refused; with the ride, drawn on "omega"', async () => {
+    for (const ride of [false, true]) {
+      const c = mountChapter(THREE);
+      await tick();
+      if (!ride) noRide(c.ed);
+      await recordAt(c, 's', posOf(c.ed, 'omega'), posOf(c.ed, 'omega', 5));
+      expect(drawnIn(c, 's')).not.toBeNull();
+      sel(c.ed, posOf(c.ed, 'omega'));
+      await type(c.ed, 'o');
+      await tick();
+      expect(c.ed.state.doc.child(0).textContent).toBe('Alpha oomega here.');
+      const r = resolveAnchors(placeOf(c.ed), c.ed.state.doc, readAnchor(c.body, 's'))!;
+      if (!ride) {
+        expect(plainBetween(c.ed.state.doc, r.from, r.to), 'without the ride').toBe('oomega'); // the diff's limit
+        expect(gateIn(c, 's')).toBeNull();
+        expect(drawnIn(c, 's')).toBeNull();
+        expect(acceptableIn(c, 's')).toBeNull();
+      } else {
+        const at = { from: posOf(c.ed, 'omega'), to: posOf(c.ed, 'omega', 5) };
+        expect(gateIn(c, 's'), 'with the ride').toEqual(at);
+        expect(drawnIn(c, 's')).toEqual(at);
+        expect(acceptableIn(c, 's')).toEqual(at);
+      }
+      c.destroy();
+    }
+  });
+
+  it('the paragraph-end exception: a letter typed exactly at the end a range starts at is taken in: refused', async () => {
+    const c = mountChapter(THREE);
+    await tick();
+    noRide(c.ed);
+    const from = posOf(c.ed, 'here.', 5);
+    await recordAt(c, 'r', from, posOf(c.ed, 'Second', 6));
+    expect(recIn(c, 'r')).toMatchObject({ deleted: '\nSecond' });
+    expect(drawnIn(c, 'r')).not.toBeNull();
+    c.ed.view.dispatch(c.ed.state.tr.insertText('Z', from));
+    await tick();
+    const r = resolveAnchors(placeOf(c.ed), c.ed.state.doc, readAnchor(c.body, 'r'))!;
+    expect(plainBetween(c.ed.state.doc, r.from, r.to)).toBe('Z\nSecond');
+    expect(gateIn(c, 'r')).toBeNull();
+    expect(drawnIn(c, 'r')).toBeNull();
+    expect(acceptableIn(c, 'r')).toBeNull();
   });
 });
