@@ -52,7 +52,10 @@ function chapterOf(text: string, body: ChapterBody): { doc: PMNode; place: YPlac
 /** `r` placed in the chapter as it was, as the editor places it (null: detached). */
 function placedIn(ch: { doc: PMNode; place: YPlace | null }, r: Rec): Placed | null {
   if (ch.place) {
-    // by its positions; one that lost them is searched for here, once (re-check 3), and carried only when found
+    // by its positions (or its words followed back through `was`); one that lost positions this chapter held is not
+    // carried (sealed, re-check 5: never a search); only positions it never held are searched for, once (re-check 3)
+    const sealed = resolveOne(ch.doc, ch.doc.type.schema, ch.place, r, undefined, true, { seal: true });
+    if (sealed) return sealed.k === 'detach' ? null : sealed.at;
     const res = resolveOne(ch.doc, ch.doc.type.schema, ch.place, r);
     return res && res.k !== 'detach' ? res.at : null;
   }

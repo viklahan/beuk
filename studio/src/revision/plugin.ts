@@ -656,8 +656,24 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
       // A record this editor has not decided before is decided in full (searched or detached) the first time; after
       // that, a loss is decided here only when this editor's own edit made it (`lost`), and its words, when no edit
       // here touched them, are followed by this editor's own mapping (`placed`: re-check 4, the paragraph join).
+      // A change written into this chapter's Yjs body by this tab but not through this editor (book-wide Find &
+      // Replace, Rename, a placement, the toolbar's undo of a closed chapter, the editor's own Undo: Yjs marks it
+      // `local`, and its origin is not the binding's) was made here: every lost record is decided here (re-check 5).
+      // A change from another tab is not local.
       let queued = false;
       const seen = new Set<string>();
+      let direct = false;
+      let watched: Y.Doc | null = null;
+      const onTr = (tr: Y.Transaction) => {
+        if (tr.local && tr.origin !== ySyncPluginKey) direct = true;
+      };
+      const watch = (v: EditorView) => {
+        const d = yPlaceOf(v.state)?.ydoc ?? null;
+        if (d === watched) return;
+        watched?.off('afterTransaction', onTr);
+        watched = d;
+        d?.on('afterTransaction', onTr);
+      };
       const resolveSoon = (v: EditorView) => {
         if (queued) return;
         queued = true;
@@ -671,16 +687,24 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           if (!ids.size) return;
           const sug = sugDecoKey.getState(v.state);
           const lost = sug?.lost ?? new Set<string>();
+          const here = direct;
+          direct = false;
           resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, {
             hints: sug?.placed,
-            decide: (id) => !seen.has(id) || lost.has(id),
+            decide: (id) => here || !seen.has(id) || lost.has(id),
           });
           for (const id of ids) seen.add(id);
         });
       };
+      watch(v0);
       resolveSoon(v0);
       return {
+        destroy() {
+          watched?.off('afterTransaction', onTr);
+          watched = null;
+        },
         update(v, prevState) {
+          watch(v);
           if (v.state.doc !== prevState.doc || editorialPluginKey.getState(v.state) !== editorialPluginKey.getState(prevState)) resolveSoon(v);
           // a local edit took suggestions off the page: place them again once Yjs holds the edit (the binding's own
           // view update, this same turn), in a transaction of their own

@@ -3,6 +3,7 @@ import { getMetaValue, insertSectionsAt, removeSection, sectionKeys, setMetaValu
 import { TOP_LEVEL_KEYS } from '@book/schema.js';
 import { bookState, stateFromBook, type Closure, type HistoryEntry, type SnapDoc, type State } from '../closure/index';
 import { setMetaMany } from '../book/hooks';
+import { sealSuggestions } from '../revision/seal';
 
 /* Version history (1.0: "Version history & snapshots", client/index.html
    BEUK:chapterops / BEUK:goalshist / BEUK:bugs), ported onto the Y.Doc.
@@ -65,6 +66,8 @@ export function withStableIds(list: unknown): unknown {
 /** History's state of the open book. `display`: for showing it only (bookState's display read: a chapter not arrived
  *  in this tab comes back pending, never refused); every History action reads it strictly. */
 export function live(c: Closure, ydoc: Y.Doc, opts: { display?: boolean } = {}): Live {
+  // BEUK:suggest, re-check 5: a snapshot is a copy; it never carries an undecided rewrite to a later restore's search
+  if (!opts.display) sealSuggestions(ydoc);
   const { book, state } = bookState(c, ydoc, opts);
   c.setState(state);
   state.history = c.api.normalizeHistory(withStableIds(book.history), book.historyPool);

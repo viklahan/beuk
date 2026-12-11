@@ -87,20 +87,34 @@ export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   return res?.k === 'live' ? res.at : null;
 }
 
+/** A record's earlier positions, newest first (`was`; one object in a build of 2026-12-11): each time its words are
+ *  followed to new positions, the ones it leaves are put first, at most WAS_KEPT. An undo (of one change or of several
+ *  at once) brings back the words one of them names, and it is followed back there. */
+export const WAS_KEPT = 8;
+type PosSet = { from: unknown; to: unknown; blocks: unknown };
+export function wasOf(r: Rec): PosSet[] {
+  const w = r.was;
+  const list = Array.isArray(w) ? w : w && typeof w === 'object' ? [w] : [];
+  return list.filter((x): x is PosSet => !!x && typeof x === 'object').slice(0, WAS_KEPT);
+}
+
 /** What a record's positions say now: `live` (they hold its words), `follow` (they were lost, and its own words were
- *  followed to where they stand now: through this editor's own edit, `hint`, or back to its previous positions, `was`,
+ *  followed to where they stand now: through this editor's own edit, `hint`, or back to earlier positions, `was[i]`,
  *  when an undo brought those words back), `move` (they were lost, and the search found its words once), `detach`
  *  (lost and not found, or they hold other words). Null: nothing to decide (detached already, a record that does not
- *  read, a loss left to the tab that made it: `decide` false). `search` false: positions only (never `follow`,
- *  `move` or `detach`). */
-export type Resolution = { k: 'live' | 'move' | 'follow'; at: Edit & Placed } | { k: 'detach' } | null;
+ *  read, a loss left to the tab that made it). `search` false: positions only (never `follow`, `move` or `detach`). */
+export type Resolution = { k: 'live' | 'move'; at: Edit & Placed } | { k: 'follow'; at: Edit & Placed; was: number | null } | { k: 'detach' } | null;
 export type ResolveOpts = {
   /** Where this editor's own mapping took the record's words through its local edits since they were placed (the
    *  decorations' range of a suggestion no edit touched). */
   hint?: { from: number; to: number } | null;
   /** Whether a lost record is decided here (searched, or detached). False: the loss came from another tab, which
-   *  decides it and writes the outcome; nothing is written here. Positions this copy never held are always decided. */
+   *  decides it and writes the outcome. Always decided anyway: positions this copy never held (searched), and words
+   *  deleted inside a block still there in a record never followed (detached: rule 1 of re-check 5). */
   decide?: boolean;
+  /** A copy of the book is about to leave this doc (re-check 5): a held record that does not stand on its own words is
+   *  detached here, never searched for; positions never held are left to the copy's own search. */
+  seal?: boolean;
 };
 export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, index?: () => PlainIndex, search = true, opts: ResolveOpts = {}): Resolution {
   if (r.detached === true || typeof r.deleted !== 'string' || typeof r.context !== 'object' || r.context === null) return null;
@@ -115,27 +129,40 @@ export function resolveOne(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   // its own words, followed: never a search, so a copy anywhere never takes it (re-check 4, the paragraph join)
   const h = opts.hint;
   if (h && h.from >= 0 && h.to >= h.from && h.to <= doc.content.size && plainBetween(doc, h.from, h.to) === r.deleted)
-    return { k: 'follow', at: { from: h.from, to: h.to, rescued: false, slice } };
-  const was = (r.was ?? null) as Rec | null;
-  if (was && typeof was === 'object') {
-    const back = placeSuggestion(doc, rec, endsOf(place, doc, was), index, false);
-    if (back) return { k: 'follow', at: { ...back, slice } };
+    return { k: 'follow', at: { from: h.from, to: h.to, rescued: false, slice }, was: null };
+  const was = wasOf(r);
+  for (let i = 0; i < was.length; i++) {
+    const back = placeSuggestion(doc, rec, endsOf(place, doc, was[i] as Rec), index, false);
+    if (back) return { k: 'follow', at: { ...back, slice }, was: i };
   }
   const neverHeld = ends.from?.at === 'foreign' || ends.to?.at === 'foreign';
-  if (opts.decide === false && !neverHeld) return null;
+  if (neverHeld) {
+    if (opts.seal) return null; // the copy's own first placing searches for it
+  } else if (opts.seal) {
+    return { k: 'detach' };
+  } else if (ends.from?.at === 'gone' || ends.to?.at === 'gone' || (ends.from?.at === 'live' && ends.to?.at === 'live')) {
+    // its own words deleted where they stood, in a paragraph still there (a rewrite, by the editor or straight into Yjs
+    // by Find & Replace, Rename, a placement: Yjs keeps the ends and the words between them differ, or the ends
+    // themselves are deleted): detached by whichever tab sees it, at once, never searched (re-check 5, rule 1). A join
+    // never does this (it deletes the joined paragraph). An undo of a join in another tab does, to a record that tab
+    // followed: such a record (one with `was`) is left to that tab, which follows it back; a copy taken meanwhile is
+    // sealed
+    if (!was.length) return { k: 'detach' };
+    if (opts.decide === false) return null;
+  } else if (opts.decide === false) return null;
   const p = placeSuggestion(doc, rec, ends, index, true);
   if (p) return { k: 'move', at: { ...p, slice } };
   return { k: 'detach' };
 }
 
-/** BEUK:suggest, re-check 3 and 4 — the one place a record that lost its positions is decided, once. For each record
- *  of `ids` (the ones the editor shows; null: all) that is not detached and whose positions no longer hold its words:
+/** BEUK:suggest, re-checks 3 to 5 — the one place a record that lost its positions is decided. For each record of
+ *  `ids` (null: all) that is not detached and whose positions no longer hold its words:
  *  - its own words followed (`hints`: this editor's mapping of a range its own edit did not touch, as when a
- *    paragraph is joined to the one before; or its previous positions, `was`, live again with its words after an
- *    undo): its new positions are written, and the ones it leaves become its `was`;
- *  - else, when `decide` says this tab decides it: found by the search (unique when recorded, unique now): its new
- *    positions are written; not found, or its positions hold other words: `detached: true` is written. Nothing
- *    un-detaches a record. When another tab made the loss, that tab decides, and its outcome arrives here.
+ *    paragraph is joined to the one before; or one of its earlier positions, `was`, live again with its words after
+ *    an undo): its new positions are written, and the ones it leaves go first in its `was`;
+ *  - else, when this tab decides it (`decide`; see resolveOne for what is always decided): found by the search
+ *    (unique when recorded, unique now): its new positions are written; not found, or its positions hold other
+ *    words: `detached: true` is written. Nothing un-detaches a record. `seal`: no search, held and lost is detached.
  *  Each outcome is a write of only those fields of the record's own entry (notes.ts), so two tabs meeting merge
  *  field by field: a re-anchor never writes `detached`, a detach writes only `detached`, and a record with both reads
  *  as detached everywhere (detached wins). Returns how many records were written. */
@@ -145,7 +172,7 @@ export function resolveRecords(
   place: YPlace,
   store: SuggestStore,
   ids: ReadonlySet<string> | null = null,
-  opts: { hints?: ReadonlyMap<string, { from: number; to: number }>; decide?: (id: string) => boolean } = {},
+  opts: { hints?: ReadonlyMap<string, { from: number; to: number }>; decide?: (id: string) => boolean; seal?: boolean } = {},
 ): number {
   const list = store.read();
   let index: PlainIndex | null = null;
@@ -153,7 +180,11 @@ export function resolveRecords(
   const out = new Map<string, Rec>();
   for (const r of list) {
     if (typeof r.id !== 'string' || (ids && !ids.has(r.id))) continue;
-    const res = resolveOne(doc, schema, place, r, idx, true, { hint: opts.hints?.get(r.id) ?? null, decide: opts.decide ? opts.decide(r.id) : true });
+    const res = resolveOne(doc, schema, place, r, idx, true, {
+      hint: opts.seal ? null : (opts.hints?.get(r.id) ?? null),
+      decide: opts.decide ? opts.decide(r.id) : true,
+      seal: opts.seal === true,
+    });
     if (!res || res.k === 'live') continue;
     if (res.k === 'detach') {
       out.set(r.id, { detached: true });
@@ -167,7 +198,11 @@ export function resolveRecords(
       continue;
     }
     const moved: Rec = { from: f, to: t, blocks: [blockRelOf(place, doc, from), blockRelOf(place, doc, to)] };
-    if (res.k === 'follow') moved.was = { from: r.from ?? null, to: r.to ?? null, blocks: r.blocks ?? null };
+    if (res.k === 'follow') {
+      const was = wasOf(r);
+      const left: PosSet = { from: r.from ?? null, to: r.to ?? null, blocks: r.blocks ?? null };
+      moved.was = [left, ...was.filter((_, i) => i !== res.was)].slice(0, WAS_KEPT);
+    }
     out.set(r.id, moved);
   }
   if (!out.size) return 0;

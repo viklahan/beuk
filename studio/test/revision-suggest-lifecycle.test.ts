@@ -2,12 +2,16 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
-import { bodyDoc, exportBook, importBook, sectionByKey, sectionKeys } from '@book/editor/index.js';
+import { bodyDoc, exportBook, importBook, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
 import { loadClosure, type Closure } from '../src/closure/index';
 import { chopSplit } from '../src/chapters/chop';
 import { applyTextEdit, editorText } from '../src/editor/insert';
 import { backupJson, parseBackup } from '../src/book/backup';
+import { exportOf } from '../src/book/store';
+import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { restoreDoc, restoreSection, saveNamed } from '../src/history/history';
+import { chapterText, writeChapterText } from '../src/findreplace/book';
+import { applyRename, findOccurrences } from '../src/generators/rename';
 import { acceptSuggestions } from '../src/revision/accept';
 import { placedSuggestions } from '../src/revision/plugin';
 import { stubLayout } from './caret-pair';
@@ -112,7 +116,8 @@ function mountOn(ydoc: Y.Doc, id: string): Ch {
   const k = keyOf(ydoc, id);
   return mountChapter('', { body: bodyDoc(ydoc, k)!, spine: ydoc, sec: sectionByKey(ydoc, k) as unknown as Y.Map<unknown> });
 }
-const throughBackup = (ydoc: Y.Doc): Y.Doc => importBook(parseBackup(backupJson(exportBook(ydoc)))!).ydoc;
+/** A backup the way the studio takes one (store.ts exportOf: the copy that leaves the tab, sealed first), opened. */
+const throughBackup = (ydoc: Y.Doc): Y.Doc => importBook(parseBackup(backupJson(exportOf(ydoc)))!).ydoc;
 /** A suggestion "XX" for the only "smiled" of ch1, made in an editor on the book's body. */
 async function suggested(ydoc: Y.Doc): Promise<Ch> {
   const ch = mountOn(ydoc, 'ch1');
@@ -498,5 +503,272 @@ describe('a record without occ (a shape no build writes now)', () => {
     expect(back.raw().map((r) => r.occ ?? null)).toEqual([null]);
     expect(flags(back)).toEqual([true]);
     await nothingApplies(back);
+  });
+});
+
+/* Re-check 5 (Important, a regression from ba984946): writers that change a chapter's body straight in Yjs (book-wide
+   Find & Replace, Rename, placements, the toolbar's undo of a closed chapter) are not the editor's own edit, so the
+   open editor left the loss undecided, and a copy taken then (a backup, a History snapshot) searched for it and took
+   an identical copy. Two rules: words deleted inside a paragraph still there are detached by any tab at once (never a
+   search); and every copy that leaves the doc is sealed first (a held record that does not stand on its own words is
+   written detached; only positions a copy never held keep the search). */
+const keyCh1 = (ydoc: Y.Doc) => keyOf(ydoc, 'ch1');
+/** Find & Replace's writer (findreplace/book.ts): the n-th "smiled" of ch1 written as "beamed", straight into Yjs. */
+function frRewrite(ydoc: Y.Doc, n = 0) {
+  const k = keyCh1(ydoc);
+  const t = chapterText(ydoc, k)!;
+  let i = -1;
+  for (let j = 0; j <= n; j++) i = t.indexOf('smiled', i + 1);
+  writeChapterText(ydoc, k, t.slice(0, i) + 'beamed' + t.slice(i + 6));
+}
+async function settle() {
+  await tick();
+  await tick();
+}
+
+describe('a writer outside the editor rewrites the suggested words (re-check 5: N1)', () => {
+  it('N1: a copy pasted elsewhere, then Find & Replace rewrites the original: detached in the tab at once, and in a backup', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await pasteAfter(ch, 'chapter', 1);
+    frRewrite(ydoc, 0);
+    await settle();
+    expect(flags(ch), 'in the tab').toEqual([true]);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+    expect(back.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('N1p: a copy pasted into the SAME paragraph, then Find & Replace rewrites the original (the paragraph written anew): detached, the copy untouched', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await pasteAfter(ch, 'today', 0);
+    frRewrite(ydoc, 0);
+    await settle();
+    expect(flags(ch), 'in the tab').toEqual([true]);
+    await nothingApplies(ch);
+    expect(ch.text()).toContain(`Then: ${CORE}`);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  it('N1p, opened afresh: the same rewrite made while the chapter was closed: detached when first placed, never searched', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await pasteAfter(ch, 'today', 0);
+    cleanupChapters();
+    frRewrite(ydoc, 0);
+    const again = await opened(ydoc);
+    expect(flags(again)).toEqual([true]);
+    await nothingApplies(again);
+    expect(again.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('N1h: the same, then History saves and restores the chapter: detached', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await pasteAfter(ch, 'chapter', 1);
+    frRewrite(ydoc, 0);
+    await settle();
+    cleanupChapters();
+    const snap = saveNamed(c, ydoc, 'After');
+    expect(restoreSection(c, ydoc, snap.id, 'ch1')).not.toBeNull();
+    const back = await opened(ydoc);
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  it('N1s: Find & Replace first, the copy pasted afterwards, then a backup: detached', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    frRewrite(ydoc, 0);
+    await settle();
+    await pasteAfter(ch, 'chapter', 1);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  it('Rename rewrites the original (a copy elsewhere): detached in the tab and in a backup', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await pasteAfter(ch, 'chapter', 1);
+    ch.setMode('write');
+    const found = findOccurrences(ydoc, ['smiled']);
+    const first = found.occurrences.filter((o) => o.field === 'content' && o.sectionId === 'ch1').sort((x, y) => x.start - y.start)[0]!;
+    applyRename(ydoc, found, new Set([first.id]), 'beamed', null);
+    await settle();
+    expect(flags(ch), 'in the tab').toEqual([true]);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  it('a followed record (joined) rewritten by Find & Replace: decided by the tab that wrote it (detached), and in a backup', async () => {
+    const ydoc = bookWith(ONE);
+    const ch = await suggested(ydoc);
+    await join(ch);
+    expect(ch.raw()[0]!.was, 'followed').toBeTruthy();
+    await pasteAfter(ch, 'chapter', 1);
+    frRewrite(ydoc, 0);
+    await settle();
+    expect(flags(ch), 'in the tab').toEqual([true]);
+    cleanupChapters();
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+
+  /** Another tab with no editor on this chapter writes its body straight into Yjs (as findreplace/book.ts
+   *  writeChapterText does: prosemirrorToYXmlFragment), kept in step both ways with this tab's body. */
+  function otherTabWrites(ydoc: Y.Doc, edit: (text: string) => string) {
+    const k = keyCh1(ydoc);
+    const bodyA = bodyDoc(ydoc, k)!;
+    const bodyB = new Y.Doc();
+    Y.applyUpdate(bodyB, Y.encodeStateAsUpdate(bodyA));
+    const link = (x: Y.Doc, y: Y.Doc) =>
+      x.on('update', (u: Uint8Array, origin: unknown) => {
+        if (origin !== 'remote') Y.applyUpdate(y, u, 'remote');
+      });
+    link(bodyA, bodyB);
+    link(bodyB, bodyA);
+    const name = [...bodyA.share.keys()].find((n) => bodyA.share.get(n) instanceof Y.XmlFragment)!;
+    const t = chapterText(ydoc, k)!;
+    bodyB.transact(() => prosemirrorToYXmlFragment(toDoc(edit(t)) as never, bodyB.getXmlFragment(name)));
+  }
+
+  it('N2: another tab (no editor open there) rewrites it with Find & Replace, a copy elsewhere: detached here at once', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    await pasteAfter(a, 'chapter', 1);
+    otherTabWrites(ydoc, (t) => t.replace('smiled', 'beamed'));
+    await settle();
+    expect(a.text()).toContain('beamed');
+    expect(flags(a)).toEqual([true]);
+    await nothingApplies(a);
+    expect(a.text()).toContain(`Then: ${CORE}`);
+  });
+
+  it('sealed: another tab (no editor there) removes its paragraph, a copy elsewhere: left to that tab here, and a backup is sealed', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    await pasteAfter(a, 'chapter', 1);
+    otherTabWrites(ydoc, (t) => t.split('\n\n').filter((p) => !p.startsWith('First time:')).join('\n\n'));
+    await settle();
+    expect(a.text()).not.toContain('First time:');
+    expect(flags(a), 'not decided here: another tab made the loss').toEqual([false]);
+    expect(drawn(a.ed), 'not drawn meanwhile').toEqual([]);
+    const back = await opened(throughBackup(ydoc));
+    expect(flags(a), 'sealed').toEqual([true]);
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+    expect(back.text()).toContain(`Then: ${CORE}`);
+  });
+});
+
+/** A second tab whose link to the first holds the notes (the spine) while the chapter's words flow. */
+async function tabHeldNotes(ydoc: Y.Doc) {
+  const k = keyOf(ydoc, 'ch1');
+  const bodyA = bodyDoc(ydoc, k)!;
+  const spineB = new Y.Doc();
+  Y.applyUpdate(spineB, Y.encodeStateAsUpdate(ydoc));
+  const bodyB = new Y.Doc();
+  Y.applyUpdate(bodyB, Y.encodeStateAsUpdate(bodyA));
+  const st = { held: false, queue: [] as [Y.Doc, Uint8Array][] };
+  const link = (x: Y.Doc, y: Y.Doc, holdable: boolean) =>
+    x.on('update', (u: Uint8Array, origin: unknown) => {
+      if (origin === 'remote') return;
+      if (holdable && st.held) st.queue.push([y, u]);
+      else Y.applyUpdate(y, u, 'remote');
+    });
+  link(ydoc, spineB, true);
+  link(spineB, ydoc, true);
+  link(bodyA, bodyB, false);
+  link(bodyB, bodyA, false);
+  const b = mountChapter('', { author: 'dev_b', body: bodyB, spine: spineB, sec: sectionByKey(spineB, k) as unknown as Y.Map<unknown> });
+  await tick();
+  const release = async () => {
+    st.held = false;
+    for (const [d, u] of st.queue.splice(0)) Y.applyUpdate(d, u, 'remote');
+    await settle();
+  };
+  return { b, st, release };
+}
+
+describe('a copy taken while another tab joins (re-check 5)', () => {
+  it('a History snapshot in A after B joined, before B\'s follow arrives: fails closed (detached in both, nothing applies)', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const { b, st, release } = await tabHeldNotes(ydoc);
+    st.held = true;
+    await join(b);
+    expect(flags(b), 'B followed').toEqual([false]);
+    expect(a.text(), 'A has the join').toMatch(/[.]First time:/);
+    saveNamed(c, ydoc, 'Mid-join');
+    await release();
+    expect(flags(a)).toEqual([true]);
+    expect(flags(b)).toEqual([true]);
+    await nothingApplies(a);
+  });
+});
+
+const FOUR = ['Opening words of the chapter.', 'Second paragraph here.', `First time: ${CORE}.`, 'Closing words of the chapter.'].join('\n\n');
+describe('undo after more than one join (re-check 5: J3, J4)', () => {
+  async function twoJoins(ch: Ch) {
+    ch.setMode('write');
+    sel(ch.ed, nth(ch.ed, 'First', 0));
+    await key(ch.ed, 'Backspace');
+    await settle();
+    sel(ch.ed, nth(ch.ed, 'Second', 0));
+    await key(ch.ed, 'Backspace');
+    await settle();
+    expect(ch.text()).toMatch(/chapter[.]Second paragraph here[.]First time:/);
+  }
+  it('J3: two joins, one undo, another undo, two redos: on its own words throughout', async () => {
+    const ch = await suggested(bookWith(FOUR));
+    await twoJoins(ch);
+    for (const step of ['undo', 'undo', 'redo', 'redo'] as const) {
+      ch.ed.commands[step]();
+      await settle();
+      expect(flags(ch), step).toEqual([false]);
+      ch.setMode('suggest');
+      await tick();
+      expect(drawn(ch.ed), step).toEqual(['smiled']);
+      ch.setMode('write');
+    }
+    await appliesOn(ch, 0);
+  });
+
+  it('J4: two joins, undone, then the chapter opened again: on its own words, accepted there', async () => {
+    const ydoc = bookWith(FOUR);
+    const ch = await suggested(ydoc);
+    await twoJoins(ch);
+    ch.ed.commands.undo();
+    await settle();
+    ch.ed.commands.undo();
+    await settle();
+    cleanupChapters();
+    const again = await opened(ydoc);
+    expect(flags(again)).toEqual([false]);
+    await appliesOn(again, 0);
+  });
+
+  it('X4: B joins and A follows; B undoes and A follows back: on its own words in A', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const b = await tabB(ydoc);
+    await join(b);
+    b.ed.commands.undo();
+    await settle();
+    expect(a.text()).not.toMatch(/[.]First/);
+    expect(flags(a)).toEqual([false]);
+    expect(flags(b)).toEqual([false]);
+    await appliesOn(a, 0);
   });
 });

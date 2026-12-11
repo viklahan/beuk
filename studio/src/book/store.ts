@@ -7,6 +7,7 @@ import {
 } from '@book/editor/index.js';
 import { applyRemoteUpdate } from '../editor/rescueCore';
 import { MigrationBlockedError, aloneOnGeneration, migrateStoredBook, readStoredDoc, settleAndOpen, withMigrateLock, type BlockedOutcome } from './migrate';
+import { sealSuggestions } from '../revision/seal';
 
 /* The books on this device, as Y.Docs (step 4 part C; model v3, Agora Part 0B).
 
@@ -790,6 +791,7 @@ export class OpenBook {
     settleWrites();
     const gaps = arrivalGaps(this.ydoc);
     if (gaps) throw new BookNotArrivedError(gaps);
+    sealSuggestions(this.ydoc); // BEUK:suggest, re-check 5: a copy never carries an undecided rewrite to its search
     return exportBook(this.ydoc);
   }
 
@@ -950,6 +952,7 @@ export function exportOf(spine: Y.Doc): Rec {
   settleWrites();
   const gaps = arrivalGaps(spine);
   if (gaps) throw new BookNotArrivedError(gaps);
+  sealSuggestions(spine); // BEUK:suggest, re-check 5 (as OpenBook.export)
   return exportBook(spine) as Rec;
 }
 

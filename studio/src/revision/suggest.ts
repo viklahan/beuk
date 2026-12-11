@@ -323,9 +323,10 @@ function allIndexes(hay: string, needle: string): number[] {
  *    written again as new items). The search is kept to `region`, the one block that took its place;
  *  - `foreign`: it names nothing this document ever held (a record carried from another copy of the chapter, or its
  *    positions cleared by a split, merge or duplicate): only then is the whole chapter searched;
- *  - null: it names words deleted inside a block that is still there (rewritten, typed over: never searched for, see
- *    below), or a block replaced by more or fewer than one block: detached. */
-export type End = { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] } | { at: 'foreign' } | null;
+ *  - `gone`: it names words deleted inside a block that is still there (rewritten, typed over, by the editor or by a
+ *    writer straight into Yjs): never searched for, see below; any tab may detach it at once (record.ts);
+ *  - null: a block replaced by more or fewer than one block: detached. */
+export type End = { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] } | { at: 'foreign' } | { at: 'gone' } | null;
 
 const sameId = (a: Y.ID | null, b: Y.ID): boolean => !!a && a.client === b.client && a.clock === b.clock;
 
@@ -375,7 +376,7 @@ export function endOf(place: YPlace, doc: PMNode, rel: RelPosJSON | null, block:
   // words deleted inside a block still there: the words it was made on were deleted or rewritten (here, or typed
   // over in another tab). Nothing could tell them from a copy (re-check 3, S1: a copy pasted beside them, then
   // they were rewritten: the one place left was the copy), so it is never searched for: detached.
-  if (r.item && parentLive(it)) return null;
+  if (r.item && parentLive(it)) return { at: 'gone' };
   return blockEnd(place, doc, block); // its block was deleted: go by the block
 }
 
@@ -446,6 +447,7 @@ export function placeSuggestion(
     return null;
   }
   if (!search) return null;
+  if (from.at === 'gone' || to.at === 'gone') return null; // its own words deleted where they stood: never searched for
   if (from.at === 'foreign' && to.at === 'foreign') return searchOnce(doc, rec, idx(), null);
   if (from.at === 'foreign' || to.at === 'foreign') return null; // half known: nothing to trust
   const regionOf = (e: { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] }) => (e.at === 'gap' ? e.region : blockAround(doc, e.pos));
