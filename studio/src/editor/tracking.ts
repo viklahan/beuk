@@ -32,10 +32,11 @@ function changedRanges(trs: readonly Transaction[]): [number, number][] {
   let out: [number, number][] = [];
   for (const tr of trs) {
     tr.steps.forEach((step, i) => {
-      const map = tr.mapping.maps[i]!;
-      out = out.map(([a, b]) => [map.map(a, -1), map.map(b, 1)]);
+      // the step's own ProseMirror StepMap (named so: it is no section map, and model-door's G2 reads names)
+      const stepMapping = tr.mapping.maps[i]!;
+      out = out.map(([a, b]) => [stepMapping.map(a, -1), stepMapping.map(b, 1)]);
       let any = false;
-      map.forEach((_oa, _ob, na, nb) => { any = true; out.push([na, nb]); });
+      stepMapping.forEach((_oa, _ob, na, nb) => { any = true; out.push([na, nb]); });
       // a mark step changes no size: its own range
       const r = step as unknown as { from?: unknown; to?: unknown };
       if (!any && typeof r.from === 'number' && typeof r.to === 'number') out.push([r.from, r.to]);
