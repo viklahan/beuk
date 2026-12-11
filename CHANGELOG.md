@@ -14,11 +14,11 @@ Enter, two paragraphs joined by Backspace. Accept makes exactly the change typin
 editor's Undo takes the Accept back, suggestion and all. Accept all is one step to undo. Reject has an Undo; Reject
 all asks first, then offers Undo too. Accept only ever changes the words a suggestion was made on: if those words
 were rewritten, by the writer or in another tab, the suggestion is shown with its words, to copy or reject, and
-cannot be accepted. It is never moved onto the same words somewhere else in the chapter. A suggestion on words that
-repeat (a refrain, a repeated line of a poem) keeps its place only in the chapter as you have it open: opening a
-backup, splitting, joining or duplicating the chapter, or another tab rewriting its paragraph shows it with its
-words, to copy or reject, and it cannot be accepted. (One gap, noted for the engineers: the suggested words rewritten
-and, before such a step, the same words with the same surroundings typed once more somewhere else in the chapter.)
+cannot be accepted, even if the same words are typed again or pasted elsewhere later. It is never moved onto the
+same words somewhere else in the chapter. A suggestion on words that repeat (a refrain, a repeated line of a poem)
+keeps its place only in the chapter as you have it open: opening a backup, restoring from History, splitting,
+joining or duplicating the chapter, or another tab rewriting its paragraph shows it with its words, to copy or
+reject, and it cannot be accepted. (Two narrow gaps remain, noted for the engineers in docs/ENGINEERING.md.)
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
 letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
@@ -30,6 +30,8 @@ duplicating a chapter takes its suggestions with their words, to the same place;
 the first part, shown but never applied in half, and one whose paragraph the operation changed (a heading lifted
 into the title) or whose words repeat is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
 leaves the cursor in the page. The words read in their own direction in a right-to-left book.
+
+Restoring one chapter from History now brings back its comments and suggestions; they were left behind.
 
 Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
 (section 55).

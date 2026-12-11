@@ -3705,14 +3705,16 @@ record (`suggest.ts` `endOf` and `placeSuggestion`; review fix C1 and
 the re-review's R1: it fails closed). Each end is one of:
 - live (its Yjs item is there): both live, the words between must be
   exactly `deleted`, else detached; it is never moved;
-- a tombstone (the words since deleted: rewritten here or in another
-  tab): Yjs still resolves it to the gap they left; the search is kept to
-  the block of that gap. When the block itself was replaced whole (a
-  tool's whole-paragraph rewrite in another tab; its words' items are
-  then collected), the record's `blocks` (relative positions naming each
-  end's block) find the one live block whose right origin is the deleted
-  block, the block inserted where it stood. Two such, none, or no
-  `blocks`: detached;
+- a tombstone inside a block still there (its words deleted, rewritten
+  or typed over, here or in another tab): detached, never searched for.
+  A search could not tell them from a copy pasted beside them
+  (re-check 3, S1);
+- a tombstone whose block was replaced whole (a tool's whole-paragraph
+  rewrite in another tab; its words' items are then collected): the
+  record's `blocks` (relative positions naming each end's block) find
+  the one live block whose right origin is the deleted block, the block
+  inserted where it stood, and the search is kept to it. Two such, none,
+  or no `blocks`: detached;
 - foreign (an id this copy never held: a record from another copy of the
   chapter, such as a backup opened, or positions a split, merge or
   duplicate cleared): the whole chapter is searched.
@@ -3729,7 +3731,24 @@ block; then the k-th of n) each sent a suggestion to another copy (a
 line of a stanza; two refrain paragraphs swapped before a backup). So a
 suggestion on repeated text is placed only by its own positions
 (`revision-suggest-failclosed`: R1a–R1c, the stanza by three routes,
-the swap through a backup). Then it dispatches a real
+the swap through a backup).
+**When a search runs** (re-check 3, `record.ts` `resolveRecords`): once,
+when a record loses its positions, never on an ordinary edit. The page,
+Accept and the merge rules place by positions alone. The editor decides
+each shown record that lost them on its next turn after a change, or
+after a record change, or when it is first mounted: positions this copy
+never held (a backup, a History restore, `restoreSection` included, a
+carry) are searched for then, before the writer can edit. Never during
+a composition. Accept decides any undecided record the same way before
+it places. Found: its new positions (`from`, `to`, `blocks`) are written
+and it is a positioned record again. Not found: `detached: true` is
+written, and nothing un-detaches it; only Reject removes it. A copy made
+later never moves or revives it (`revision-suggest-lifecycle`: S1, S1r,
+S2, S3, S4, S5, S7, S8, `restoreSection`). Each outcome writes only its
+own fields of the record's entry (notes.ts), so two tabs deciding the
+same loss merge field by field: a re-anchor never writes `detached`, a
+detach writes only `detached`, and a record with both is detached
+everywhere (the two-tab race test). Then it dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
 Undo. Reject has an Undo toast; Reject all asks first
@@ -3832,10 +3851,10 @@ the widget-focus bug is fixed.
   another tab's tool, dictation or Replace that rewrites the paragraph
   through `applyTextEdit` and changes a word within the 24 characters of
   context leaves no exact context to find it by. Safe, a loss of use.
-- **Unplaceable records are retried on every local edit** (R5): with 20
-  of them on a 64k-character chapter, 9.3 ms a keystroke in jsdom against
-  15.0 ms with none (no harm seen); a record flagged `detached` is
-  retried too.
+- **The per-edit retry is gone** (R5, 9.3 ms a keystroke with 20
+  unplaceable records). What each change still costs: the decision pass
+  reads each shown, undetached record's two ends (Yjs lookups, no
+  search). Not measured.
 - **A suggestion on repeated text survives only while its own
   positions live.** Words that, with their 24 characters either side,
   stand more than once in the chapter (a refrain, a stanza's repeated
@@ -3844,11 +3863,34 @@ the widget-focus bug is fixed.
   split or merge undone, another tab's paragraph replace, or the
   suggested words rewritten: detached, its words kept, never misplaced.
   A loss of use, by design.
-- **The residue: rewrite and retype.** A record made on words that stood
-  once is placed by a search when they stand once again. If the
-  suggested words were rewritten and, before a search, the same words
-  with the same 24 characters either side were typed somewhere else,
-  that new copy is the one place, and the suggestion goes there.
+- **Retyping the same words detaches.** Words deleted inside a standing
+  paragraph are never searched for, so rewriting a suggested word with
+  the same word in Write mode detaches it (it was placed before).
+- **What remains of C1.** A search runs only when a record has lost its
+  positions and no editor has decided it yet, and it places only words
+  that stood once when recorded and stand once now. It can still take a
+  copy in two cases:
+  - positions this copy never held, where, before the copy was made
+    (the backup, the History snapshot, the cloud save), the suggested
+    words were rewritten and one identical copy (the words and the 24
+    characters either side) was made, with no editor deciding the record
+    in between. An open editor decides at the rewrite and detaches it,
+    so this needs the chapter changed without its editor (another
+    device, a tool writing the body directly);
+  - one whole-paragraph replace (another tab's tool) that both rewrites
+    the suggested words and writes one identical copy of them into the
+    paragraph that replaces theirs.
+- **Two tabs re-anchoring to different places at once** (their texts
+  differ when each decides) merge the relative positions' own fields, so
+  a record can name one tab's start and the other's end. It is then
+  placed only if the words between are exactly its deleted words; else
+  the next decision detaches it. Not driven by a test.
+- **Not driven by a test:** a cloud copy opened (expected to be the
+  backup's path: positions this copy never held, decided at the first
+  mount; not checked); Undo of a Write-mode rewrite after the record was
+  written detached (the record is in the book's notes, not the chapter's
+  text, so Undo is not expected to bring it back; not checked); the cost
+  of the decision pass on a long chapter.
 - **The count is never refreshed while the positions hold.** A record
   made on repeated text keeps n > 1 after the other copies are gone; a
   search then detaches it (safe, a loss of use).
@@ -3860,25 +3902,23 @@ the widget-focus bug is fixed.
   builds the plain-text index; typing onto a suggestion does not). Not
   measured.
 - **Detached, not placed, by design:** any search for a record whose
-  words and whole context stood, or stand, more than once (above); one in a paragraph a
+  words and whole context stood, or stand, more than once (above); any
+  record whose words were deleted inside a paragraph still there; one in a paragraph a
   split rewrote (a heading lifted into the title); every suggestion when
   another tab writes the whole chapter anew (no block took a deleted
   block's place alone); one whose block, replaced whole, has two blocks
   inserted where it stood.
 - **A split, merge or duplicate undone** puts the records back as they
-  were, positions included, over words written anew: their positions name
-  nothing, so they are found by a search (unique when recorded, unique
-  now) or detached.
+  were, positions included (`revision-suggest-chop`, `revision-chop`).
+  A record whose positions are lost then is decided once, as above.
 - **m2: a pending insertion is edited only at its end.** Its words are a
   widget, not editable: typing grows the latest suggestion at its end,
   Backspace shrinks any own one from its end; the design's "typing inside
   a pending insertion" is not built.
-- **m3: the bar's card reads the record's own `detached` flag.** A
-  suggestion that cannot be placed but is not flagged shows as live in the
-  focused card; Accept then gives the detached toast and changes nothing.
-  The page and the bar's order already use the placement
-  (`placedSuggestions`); the card needs the bar to follow the editor's
-  transactions, which it does not today.
+- **m3, closed by the decision pass:** a record that loses its place is
+  written `detached` on the editor's next turn, so the card's flag and
+  the page agree after that turn. Within the turn (one microtask) the
+  card can still show it as live.
 - **Old-form records in prod.** On 2026-12-11 prod held none (0 of 46
   books hold any suggestion). The count must be taken again before the
   switch is turned on; this build did not take it (it needs prod).
