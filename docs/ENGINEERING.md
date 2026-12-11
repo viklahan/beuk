@@ -3748,7 +3748,27 @@ S2, S3, S4, S5, S7, S8, `restoreSection`). Each outcome writes only its
 own fields of the record's entry (notes.ts), so two tabs deciding the
 same loss merge field by field: a re-anchor never writes `detached`, a
 detach writes only `detached`, and a record with both is detached
-everywhere (the two-tab race test). Then it dispatches a real
+everywhere (the two-tab race test).
+**Who decides, and words followed** (re-check 4, the paragraph join):
+a loss is decided by the tab that made it: a record its own edit touched
+(`lost` in the decorations' state), or one this editor has not decided
+before (its first placing). A loss that arrives from another tab is left
+to that tab; its write arrives. Positions never held are always decided.
+Before any search, the record's own words are followed when they can
+be: through this editor's own mapping of a range its edit did not touch
+(the decorations' range), or back to its previous positions (`was`,
+written on each follow) when an undo brought those words back (Yjs
+follows the undo's redone items). Backspace at a paragraph's start is
+the case: the binding deletes the joined paragraph and appends its text
+to the one before, so the positions name a deleted block, but the
+joining tab's mapping knows where the words went. Join, undo and redo
+keep the suggestion on its own words, here and in another tab
+(`revision-suggest-lifecycle`, and the property test's join step). No
+search runs for a join: one keystroke that selects from the end of the
+paragraph before through the suggested word and types deletes the words
+and joins the paragraphs, and a copy in the paragraph before would be
+the one match in the joined block. That keystroke detaches it, here and
+in another tab. Then it dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
 Undo. Reject has an Undo toast; Reject all asks first
@@ -3870,16 +3890,30 @@ the widget-focus bug is fixed.
   positions and no editor has decided it yet, and it places only words
   that stood once when recorded and stand once now. It can still take a
   copy in two cases:
-  - positions this copy never held, where, before the copy was made
-    (the backup, the History snapshot, the cloud save), the suggested
-    words were rewritten and one identical copy (the words and the 24
-    characters either side) was made, with no editor deciding the record
-    in between. An open editor decides at the rewrite and detaches it,
-    so this needs the chapter changed without its editor (another
-    device, a tool writing the body directly);
+  - any copy of the book taken between the change and an editor's
+    decision (another device's sync, a server-side write) can carry the
+    suggestion onto an identical copy: the suggested words rewritten and
+    one identical copy (the words and the 24 characters either side)
+    made, then the copy of the book taken (a backup, a History snapshot,
+    a cloud save, a body and its notes persisted apart) before the
+    `detached` write reached it. An open editor decides on its next
+    turn; the reviewer drove it inside that turn (re-check 4, L2e);
   - one whole-paragraph replace (another tab's tool) that both rewrites
     the suggested words and writes one identical copy of them into the
     paragraph that replaces theirs.
+- **A loss nobody's editor made stays undecided in open tabs.** A
+  change from a writer with no Suggest editor (a server-side write, an
+  older build) that loses a record's positions is left to the tab that
+  made it, and there is none: open tabs neither draw it nor accept it,
+  and write nothing. It is decided in full when an editor first places
+  it (a reload, another chapter opened and this one again). Not driven by
+  a test.
+- **A pending insertion where two paragraphs meet is detached by the
+  join.** A suggestion typed at the very start of a paragraph, then that
+  paragraph joined to the one before: the join deletes the boundary
+  beside it, the editor's mapping counts it as touched, and it is not
+  followed (`revision-suggest-lifecycle`; the property test's join step
+  leaves such cases out).
 - **Two tabs re-anchoring to different places at once** (their texts
   differ when each decides) merge the relative positions' own fields, so
   a record can name one tab's start and the other's end. It is then
