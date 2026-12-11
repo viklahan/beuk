@@ -1,8 +1,11 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
 import type { Editor } from '@tiptap/core';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { Mapping } from '@tiptap/pm/transform';
-import { acceptSuggestions } from '../src/revision/accept';
+import { acceptSuggestions, placeInEditor } from '../src/revision/accept';
+import { placedSuggestions } from '../src/revision/plugin';
 import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
 import { undoManager } from '../src/editor/insert';
 import { stubLayout } from './caret-pair';
@@ -229,6 +232,72 @@ const RUN_SEED = process.env.BEUK_PROP_SEED ? Number(process.env.BEUK_PROP_SEED)
 const CASES = Number(process.env.BEUK_PROP_CASES ?? 300);
 const BATCHES = 6;
 
+/** One generated case: case `i` of the run seeded `runSeed`. 'same': Write mode changes nothing (nothing to compare). */
+async function equivalenceCase(runSeed: number, i: number): Promise<'compared' | 'same'> {
+  const caseSeed = (runSeed + Math.imul(i, 0x9e3779b1)) >>> 0;
+  const r = mulberry32(caseSeed);
+  const text = genDoc(r);
+  const w = mountChapter(text);
+  const edit = genEdit(r, w.ed);
+  const k = mulberry32(caseSeed ^ 0x2545f491)() < 0.3 ? joinIndex(w.ed, edit) : null;
+  const where = `run seed ${runSeed}, case ${i} (seed ${caseSeed}): ${edit.label}${k === null ? '' : `, then paragraph ${k} joined`} in ${JSON.stringify(text)}`;
+  try {
+    await run(w.ed, edit, 'write');
+    // whether the edit itself changes the chapter (Delete at the chapter's very end does not; the join after it does)
+    const editChanges = w.text() !== text;
+    if (k !== null) await joinAt(w.ed, k);
+    const wantText = w.text();
+    const wantDoc = w.ed.state.doc.toJSON();
+    if (wantText === text) return 'same'; // the edit changes nothing in Write mode (Backspace at the very start)
+    const s = mountChapter(text);
+    s.setMode('suggest');
+    const xml = s.frag.toString();
+    const ledger = s.ledger();
+    await run(s.ed, edit, 'suggest');
+    expect(s.text(), `${where}: the words stay until Accept`).toBe(text);
+    expect(s.frag.toString(), `${where}: the chapter's stored XML stays until Accept`).toBe(xml);
+    // Task 4: only the records' own anchor writes (creation rev 1, each growth +1), nothing on the chapter's text
+    const acc = ledger.account();
+    expect(acc.other, `${where}: not one Yjs change reached the chapter text`).toBe(0);
+    expect(acc.unaccounted, `${where}: every anchor write is a creation or a growth of a record`).toEqual([]);
+    // an edit that changes nothing in Write mode records nothing (Task 7: seeds 1421621252 case 59 and 1213744573 case
+    // 43, "Delete at the chapter's end, then a join", asked for a record where there is no change to record)
+    if (editChanges) expect(s.revisions().length, `${where}: recorded`).toBeGreaterThan(0);
+    else expect(s.revisions(), `${where}: the edit changes nothing: nothing recorded`).toHaveLength(0);
+    if (k !== null) {
+      s.setMode('write');
+      await joinAt(s.ed, k);
+      expect(s.revisions().filter((x) => x.detached), `${where}: none detached by the join`).toHaveLength(0);
+      joined++;
+    }
+    const res = acceptSuggestions(s.ed, s.spine, s.sec, null);
+    expect(res.detached, `${where}: none detached`).toBe(0);
+    await tick();
+    expect(s.text(), `${where}: the stored text`).toBe(wantText);
+    expect(s.ed.state.doc.toJSON(), `${where}: the document`).toEqual(wantDoc);
+    expect(s.revisions(), `${where}: all accepted`).toHaveLength(0);
+    return 'compared';
+  } finally {
+    cleanupChapters();
+  }
+}
+
+/* Pinned cases: run seeds whose case failed once, re-run whatever the run's own seed (Task 7). Both were "Delete, then
+   the paragraph joined: nothing recorded" (red at 81466a02 and after, so older than the anchors). Root cause: the Delete
+   is at the chapter's very end (57 and 51 are the last paragraph's end), where Delete changes nothing in Write mode
+   too; the join after it is what changed the text, so the case was compared, and asked for a record of a no-op. The
+   record path was right: the case now asks for no record when the edit alone changes nothing. */
+const PINNED: [runSeed: number, i: number][] = [
+  [1421621252, 59],
+  [1213744573, 43],
+];
+describe('Accept gives what Write mode gives: pinned cases', () => {
+  for (const [seed, i] of PINNED)
+    it(`run seed ${seed}, case ${i}`, async () => {
+      expect(await equivalenceCase(seed, i)).toBe('compared');
+    }, 60_000);
+});
+
 describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})`, () => {
   let made = 0;
   let noChange = 0;
@@ -236,48 +305,8 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
     it(`batch ${b + 1} of ${BATCHES}`, async () => {
       const per = Math.ceil(CASES / BATCHES);
       for (let i = b * per; i < Math.min(CASES, (b + 1) * per); i++) {
-        const caseSeed = (RUN_SEED + Math.imul(i, 0x9e3779b1)) >>> 0;
-        const r = mulberry32(caseSeed);
-        const text = genDoc(r);
-        const w = mountChapter(text);
-        const edit = genEdit(r, w.ed);
-        const k = mulberry32(caseSeed ^ 0x2545f491)() < 0.3 ? joinIndex(w.ed, edit) : null;
-        const where = `run seed ${RUN_SEED}, case ${i} (seed ${caseSeed}): ${edit.label}${k === null ? '' : `, then paragraph ${k} joined`} in ${JSON.stringify(text)}`;
-        await run(w.ed, edit, 'write');
-        if (k !== null) await joinAt(w.ed, k);
-        const wantText = w.text();
-        const wantDoc = w.ed.state.doc.toJSON();
-        if (wantText === text) {
-          noChange++; // the edit changes nothing in Write mode (Backspace at the very start): nothing to compare
-          cleanupChapters();
-          continue;
-        }
-        const s = mountChapter(text);
-        s.setMode('suggest');
-        const xml = s.frag.toString();
-        const ledger = s.ledger();
-        await run(s.ed, edit, 'suggest');
-        expect(s.text(), `${where}: the words stay until Accept`).toBe(text);
-        expect(s.frag.toString(), `${where}: the chapter's stored XML stays until Accept`).toBe(xml);
-        // Task 4: only the records' own anchor writes (creation rev 1, each growth +1), nothing on the chapter's text
-        const acc = ledger.account();
-        expect(acc.other, `${where}: not one Yjs change reached the chapter text`).toBe(0);
-        expect(acc.unaccounted, `${where}: every anchor write is a creation or a growth of a record`).toEqual([]);
-        expect(s.revisions().length, `${where}: recorded`).toBeGreaterThan(0);
-        if (k !== null) {
-          s.setMode('write');
-          await joinAt(s.ed, k);
-          expect(s.revisions().filter((x) => x.detached), `${where}: none detached by the join`).toHaveLength(0);
-          joined++;
-        }
-        const res = acceptSuggestions(s.ed, s.spine, s.sec, null);
-        expect(res.detached, `${where}: none detached`).toBe(0);
-        await tick();
-        expect(s.text(), `${where}: the stored text`).toBe(wantText);
-        expect(s.ed.state.doc.toJSON(), `${where}: the document`).toEqual(wantDoc);
-        expect(s.revisions(), `${where}: all accepted`).toHaveLength(0);
-        made++;
-        cleanupChapters();
+        if ((await equivalenceCase(RUN_SEED, i)) === 'same') noChange++;
+        else made++;
       }
     }, 600_000);
   }
@@ -387,4 +416,203 @@ describe(`a sentence dragged inside its paragraph: Accept never lands on other w
     console.log(`drag property: ${landed} accepted on their words, ${refused} refused`);
     expect(landed, `seed ${RUN_SEED}: some drags leave the words to accept`).toBeGreaterThan(0);
   }, 600_000);
+});
+
+/* property.two-tab-drag (Task 7; design "Tests": "the drag property test, extended to two tabs with random message
+   interleaving"). Two tabs on one chapter: two body docs and two spines, linked only through a queue of the updates
+   each makes (the studio's relay posts one message per Yjs update, P3). Suggestions are made in tab 1 in Suggest mode,
+   on "said" in sentences that all end ", she said." (the words stand once per sentence and alike in every one). Then,
+   in random tabs: a sentence dragged inside the paragraph (ProseMirror's drop: one transaction), a letter typed, an
+   undo, a redo; meanwhile the queued messages are delivered in random order (any queued message, from either tab) and
+   in random chunks. After every message (synchronously, where Accept places it) and after every chunk (the next turn,
+   where the page draws it too), in both tabs: a suggestion drawn or acceptable stands on its own sentence's "said",
+   exactly its deleted words, or nowhere. A sentence is known by its first word, which nothing types into (a concurrent
+   drag in both tabs can leave a sentence twice: either copy is its own). Seeds: the four named, and four random ones,
+   printed on a failure. */
+// (1721821913 and 1473296979: random seeds that found two faults of this test's own sentence check, kept as cases;
+// BEUK_PROP_TWO_TAB_SEEDS, comma-separated, runs those seeds instead)
+const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
+  ? process.env.BEUK_PROP_TWO_TAB_SEEDS.split(',').map(Number)
+  : [1476046130, 7, 99, 31337, 1721821913, 1473296979, ...Array.from({ length: 4 }, () => (Math.random() * 2 ** 32) >>> 0)];
+const TWO_TAB_STEPS = Number(process.env.BEUK_PROP_TWO_TAB_STEPS ?? 30);
+const HEADS = ['Alpha', 'Bravo', 'Charlie', 'Delta'] as const;
+
+describe('property.two-tab-drag: two tabs, random drags, typing, undo and redo, messages in random order and chunks', () => {
+  let drawnAtEnd = 0;
+  /** Checks of a suggestion (per tab, per way) that found it placed, of all made: the property did not check nothing. */
+  let placedSeen = 0;
+  let checks = 0;
+  /** Of those, the ones on text no sentence owns (its deleted words checked only). */
+  let unknown = 0;
+  for (const seed of TWO_TAB_SEEDS)
+    it(`seed ${seed}`, async () => {
+      const r = mulberry32(seed);
+      const n = int(r, 3, 4);
+      const sentences = HEADS.slice(0, n).map((h) => [h, ...Array.from({ length: int(r, 0, 2) }, () => pick(r, WORDS))].join(' ') + ', she said.');
+      const text = ['Opening words of the chapter.', sentences.join(' '), 'Closing words of the chapter.'].join('\n\n');
+      const t1 = mountChapter(text);
+      await tick();
+      const body2 = new Y.Doc();
+      Y.applyUpdate(body2, Y.encodeStateAsUpdate(t1.body));
+      const spine2 = new Y.Doc();
+      Y.applyUpdate(spine2, Y.encodeStateAsUpdate(t1.spine));
+      const key = [...t1.spine.getMap('sections').entries()].find(([, v]) => v === t1.sec)![0];
+      const t2 = mountChapter('', { body: body2, spine: spine2, sec: spine2.getMap('sections').get(key) as Y.Map<unknown>, author: 'dev_b' });
+      await tick();
+      const tabs = [t1, t2] as const;
+      const queue: { label: string; to: Y.Doc; u: Uint8Array }[] = [];
+      for (const [a, b, l] of [
+        [t1, t2, '1>2'],
+        [t2, t1, '2>1'],
+      ] as const) {
+        a.body.on('update', (u: Uint8Array, o: unknown) => void (o !== 'remote' && queue.push({ label: `${l} body`, to: b.body, u })));
+        a.spine.on('update', (u: Uint8Array, o: unknown) => void (o !== 'remote' && queue.push({ label: `${l} spine`, to: b.spine, u })));
+      }
+      const log: string[] = [];
+      const where = () => `seed ${seed}, in ${JSON.stringify(text)}; steps: ${log.join('; ')}`;
+
+      // the suggestions: "said" replaced by "XX" in one or two sentences, made in tab 1
+      const heads = new Map<string, string>();
+      for (const h of [pick(r, HEADS.slice(0, n)), ...(r() < 0.5 ? [pick(r, HEADS.slice(0, n))] : [])]) {
+        if ([...heads.values()].includes(h)) continue;
+        const para = t1.ed.state.doc.child(1);
+        const p0 = t1.ed.state.doc.child(0).nodeSize + 1;
+        const at = para.textContent.indexOf('said', para.textContent.indexOf(h));
+        const before = new Set(t1.raw().map((x) => String(x.id)));
+        t1.setMode('suggest');
+        t1.ed.view.dispatch(t1.ed.state.tr.setSelection(TextSelection.create(t1.ed.state.doc, p0 + at, p0 + at + 4)));
+        await type(t1.ed, 'XX');
+        await tick();
+        t1.setMode('write');
+        const made = t1.raw().filter((x) => !before.has(String(x.id)));
+        expect(made, `${where()}: one suggestion on ${h}'s "said"`).toHaveLength(1);
+        heads.set(String(made[0]!.id), h);
+        log.push(`suggested on ${h}'s "said"`);
+      }
+      await tick();
+
+      /** Whether [from, to] of `doc` is the "said" of the sentence headed `h` (or nowhere else). */
+      /** Whether [from, to] of `doc` is the "said" of a sentence headed `h`. Known only while the paragraph reads as
+       *  whole sentences (the letters typed aside): each one of the sentences it began with, any of them twice. Two
+       *  drags of one paragraph in one sync interval (and their undos) can interleave the binding's two differences into
+       *  text no sentence owns ("…dog, shCharlie grey dog, she said. Alpha ae said."); there a suggestion's own words
+       *  are not known, and the check is its deleted words only (the design's "What remains"). */
+      const own = (doc: PMNode, p: { from: number; to: number }, h: string): boolean | 'unknown' => {
+        const $f = doc.resolve(p.from);
+        if ($f.parent !== doc.resolve(p.to).parent) return false;
+        const t = $f.parent.textContent;
+        const off = p.from - $f.start();
+        if (t.slice(off, off + (p.to - p.from)) !== 'said') return false;
+        const plain = t.replace(/Z/g, '');
+        const whole = plain.split(/(?<=\.)\s*/).filter(Boolean).every((x) => sentences.includes(x));
+        if (!whole) return 'unknown';
+        const at = t.slice(0, off).replace(/Z/g, '').length;
+        let owner: string | null = null;
+        let best = -1;
+        for (const x of HEADS)
+          for (let i = plain.indexOf(x); i !== -1; i = plain.indexOf(x, i + 1))
+            if (i <= at && i > best) {
+              best = i;
+              owner = x;
+            }
+        return owner === h;
+      };
+      const check = (when: string, drawnToo: boolean) => {
+        for (const [ti, t] of tabs.entries())
+          for (const rec of t.raw()) {
+            const h = heads.get(String(rec.id));
+            if (!h) continue;
+            const doc = t.ed.state.doc;
+            const ps: [string, { from: number; to: number } | null][] = [['acceptable', placeInEditor(t.ed, rec)]];
+            if (drawnToo) ps.push(['drawn', placedSuggestions(t.ed.state).get(String(rec.id)) ?? null]);
+            for (const [how, p] of ps) {
+              checks++;
+              if (!p) continue;
+              placedSeen++;
+              const said = JSON.stringify(doc.resolve(p.from).parent.textContent);
+              const o = own(doc, p, h);
+              if (o === 'unknown') unknown++;
+              expect(o, `${where()}; ${when}: tab ${ti + 1}, ${h}'s suggestion ${how} at ${p.from}-${p.to} of ${said}`).not.toBe(false);
+            }
+          }
+      };
+      /** Deliver a random chunk (1–4) of queued messages, each picked at random from the whole queue. */
+      const deliver = async (k: number, when: string) => {
+        for (let j = 0; j < k && queue.length; j++) {
+          const m = queue.splice(int(r, 0, queue.length - 1), 1)[0]!;
+          Y.applyUpdate(m.to, m.u, 'remote');
+          check(`${when}, message ${m.label}`, false);
+        }
+        await tick();
+        check(`${when}, after the chunk`, true);
+      };
+
+      for (let step = 0; step < TWO_TAB_STEPS; step++) {
+        const ti = int(r, 0, 1);
+        const t = tabs[ti]!;
+        const ed = t.ed;
+        const op = int(r, 0, 5);
+        const doc = ed.state.doc;
+        // the paragraph of sentences: the one holding the most heads (a drag in one tab never moves it)
+        const pi = 1;
+        let pos = 0;
+        let p0 = 0;
+        for (let i = 0; i < doc.childCount; i++) {
+          if (i === pi) p0 = pos + 1;
+          pos += doc.child(i).nodeSize;
+        }
+        const para = doc.child(pi).textContent;
+        // every head, every copy (a concurrent drag in both tabs can leave a sentence twice)
+        const heads0 = HEADS.flatMap((h) => {
+          const out: { s: number; h: string }[] = [];
+          for (let i = para.indexOf(h); i !== -1; i = para.indexOf(h, i + 1)) out.push({ s: i, h });
+          return out;
+        }).sort((a, b) => a.s - b.s);
+        const starts = heads0.map((x) => x.s);
+        if (op <= 1 && starts.length >= 2) {
+          // a drag: the sentence from one head to the next (or the paragraph's end), dropped before another head or at
+          // the end
+          const si = int(r, 0, starts.length - 1);
+          const a = starts[si]!;
+          const b = si + 1 < starts.length ? starts[si + 1]! : para.length;
+          const drops = [...starts, para.length].filter((d) => d < a || d > b);
+          if (drops.length) {
+            const drop = pick(r, drops);
+            const slice = doc.slice(p0 + a, p0 + b);
+            const tr = ed.state.tr.setSelection(TextSelection.create(doc, p0 + a, p0 + b));
+            tr.deleteSelection();
+            const at = tr.mapping.map(p0 + drop);
+            tr.replaceRange(at, at, slice);
+            undoManager(ed)?.stopCapturing();
+            ed.view.dispatch(tr);
+            log.push(`tab ${ti + 1} drags ${JSON.stringify(para.slice(a, b))} to ${drop}`);
+          }
+        } else if (op === 2) {
+          // a letter typed anywhere in the paragraph but inside a sentence's first word
+          const places = Array.from({ length: para.length + 1 }, (_, i) => i).filter((i) => !heads0.some((x) => i > x.s && i < x.s + x.h.length));
+          const at = pick(r, places);
+          ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(doc, p0 + at)));
+          undoManager(ed)?.stopCapturing();
+          await type(ed, 'Z');
+          log.push(`tab ${ti + 1} types Z at ${at}`);
+        } else if (op === 3) {
+          log.push(`tab ${ti + 1} undo: ${ed.commands.undo()}`);
+        } else if (op === 4) {
+          log.push(`tab ${ti + 1} redo: ${ed.commands.redo()}`);
+        }
+        await tick();
+        check(`step ${step}, tab ${ti + 1} itself`, true);
+        await deliver(int(r, 0, 4), `step ${step}`);
+      }
+      // everything delivered: both tabs hold the same chapter
+      while (queue.length) await deliver(4, 'the rest');
+      await tick();
+      expect(t2.ed.state.doc.toJSON(), `${where()}: both tabs hold the same chapter`).toEqual(t1.ed.state.doc.toJSON());
+      for (const t of tabs) drawnAtEnd += placedSuggestions(t.ed.state).size;
+    }, 600_000);
+  it('some suggestions are still drawn at the end (the check above was not empty)', () => {
+    console.log(`two-tab drag property: ${placedSeen} of ${checks} checks found a suggestion placed (${unknown} on text no sentence owns); ${drawnAtEnd} drawn at the end; seeds ${TWO_TAB_SEEDS.join(', ')}`);
+    expect(placedSeen).toBeGreaterThan(0);
+    expect(drawnAtEnd).toBeGreaterThan(0);
+  });
 });
