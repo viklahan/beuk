@@ -4026,6 +4026,15 @@ Residue ledgered during the build:
   re-points an entry whose record is present, so an orphan is not re-pointed;
   growth is bounded by suggestions ever made, never by keystrokes.
 
+- **Open, deferred: the caret after a redo in a chapter that holds a
+  suggestion.** After a drag, redo puts the caret at a different place than in a
+  chapter without a suggestion (observed: 32 vs 1). The suggestion plugin's own
+  placing transaction, which follows each undo there, clears the caret y-tiptap
+  saved for the render. Split and join are unaffected. Pre-existing on this
+  branch (observed identical at 81466a02), open, and to be fixed before Suggest
+  is switched on. Task 5's caret test compares the wrapped and the bare undo in
+  the same chapter, so it does not cover this.
+
 **Also known**
 - **An input method's interim text still syncs.** It is written to the
   Y doc while it composes (y-tiptap writes every view transaction; keeping
