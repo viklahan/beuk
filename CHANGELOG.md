@@ -4,6 +4,15 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Fixed: the Outline and Notebook say where their notes go
+
+Fixed: the Outline, its custom fields, the Notebook and the scene cards said their notes were "never exported". Since
+the Outline export and the Project archive came in, that was no longer true. They now say what is: these notes never
+go into the book (its EPUB, print or Word files) and are never counted as words; they leave Beuk only in the Outline
+export, the Project archive and backups. The Notebook names only the Project archive and backups, because the Outline
+export does not carry Notebook notes. Nothing about what is exported changed, only the words that describe it. The
+course lessons and the features page that repeated the old line say the same now.
+
 ## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
 
 Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
