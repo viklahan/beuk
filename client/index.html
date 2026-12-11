@@ -9449,6 +9449,24 @@
       };
       Object.keys(TOCLINKS_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], TOCLINKS_STRINGS[code]); });
       /* ==== /BEUK:toclinks ==== */
+      /* ==== BEUK:wsepigraph strings ==== — the source is src/i18n/strings/wsepigraph.json (docs/strings.md) */
+      const WSEPIGRAPH_STRINGS = {
+        "en": { "wsepi.replaceAsk": "Replace the epigraph of “{chapter}”?", "wsepi.replaceScope": "This chapter already has an epigraph. The new one takes its place under the chapter title; nothing else changes.", "wsepi.becomes": "New: {value}", "wsepi.replace": "Replace", "wsepi.attached": "Epigraph attached to “{chapter}”", "wsepi.replaced": "Epigraph replaced in “{chapter}”", "wsepi.removed": "Epigraph removed from “{chapter}”", "wsepi.already": "“{chapter}” already has this epigraph.", "history.auto.wsepigraph": "Before changing a chapter’s epigraph" },
+        "es": { "wsepi.replaceAsk": "¿Sustituir el epígrafe de «{chapter}»?", "wsepi.replaceScope": "Este capítulo ya tiene un epígrafe. El nuevo ocupa su lugar bajo el título del capítulo; no cambia nada más.", "wsepi.becomes": "Nuevo: {value}", "wsepi.replace": "Sustituir", "wsepi.attached": "Epígrafe añadido a «{chapter}»", "wsepi.replaced": "Epígrafe sustituido en «{chapter}»", "wsepi.removed": "Epígrafe quitado de «{chapter}»", "wsepi.already": "«{chapter}» ya tiene este epígrafe.", "history.auto.wsepigraph": "Antes de cambiar el epígrafe de un capítulo" },
+        "fr": { "wsepi.replaceAsk": "Remplacer l’épigraphe de « {chapter} » ?", "wsepi.replaceScope": "Ce chapitre a déjà une épigraphe. La nouvelle prend sa place sous le titre du chapitre ; rien d’autre ne change.", "wsepi.becomes": "Nouvelle : {value}", "wsepi.replace": "Remplacer", "wsepi.attached": "Épigraphe ajoutée à « {chapter} »", "wsepi.replaced": "Épigraphe remplacée dans « {chapter} »", "wsepi.removed": "Épigraphe retirée de « {chapter} »", "wsepi.already": "« {chapter} » a déjà cette épigraphe.", "history.auto.wsepigraph": "Avant de modifier l’épigraphe d’un chapitre" },
+        "de": { "wsepi.replaceAsk": "Das Motto von „{chapter}“ ersetzen?", "wsepi.replaceScope": "Dieses Kapitel hat schon ein Motto. Das neue tritt unter dem Kapiteltitel an seine Stelle; sonst ändert sich nichts.", "wsepi.becomes": "Neu: {value}", "wsepi.replace": "Ersetzen", "wsepi.attached": "Motto zu „{chapter}“ hinzugefügt", "wsepi.replaced": "Motto in „{chapter}“ ersetzt", "wsepi.removed": "Motto aus „{chapter}“ entfernt", "wsepi.already": "„{chapter}“ hat dieses Motto schon.", "history.auto.wsepigraph": "Vor dem Ändern des Mottos eines Kapitels" },
+        "it": { "wsepi.replaceAsk": "Sostituire l’epigrafe di «{chapter}»?", "wsepi.replaceScope": "Questo capitolo ha già un’epigrafe. La nuova prende il suo posto sotto il titolo del capitolo; nient’altro cambia.", "wsepi.becomes": "Nuova: {value}", "wsepi.replace": "Sostituisci", "wsepi.attached": "Epigrafe aggiunta a «{chapter}»", "wsepi.replaced": "Epigrafe sostituita in «{chapter}»", "wsepi.removed": "Epigrafe tolta da «{chapter}»", "wsepi.already": "«{chapter}» ha già questa epigrafe.", "history.auto.wsepigraph": "Prima di cambiare l’epigrafe di un capitolo" },
+        "pt": { "wsepi.replaceAsk": "Substituir a epígrafe de «{chapter}»?", "wsepi.replaceScope": "Este capítulo já tem uma epígrafe. A nova fica no seu lugar, sob o título do capítulo; nada mais muda.", "wsepi.becomes": "Nova: {value}", "wsepi.replace": "Substituir", "wsepi.attached": "Epígrafe acrescentada a «{chapter}»", "wsepi.replaced": "Epígrafe substituída em «{chapter}»", "wsepi.removed": "Epígrafe retirada de «{chapter}»", "wsepi.already": "«{chapter}» já tem esta epígrafe.", "history.auto.wsepigraph": "Antes de mudar a epígrafe de um capítulo" },
+        "nl": { "wsepi.replaceAsk": "Het motto van ‘{chapter}’ vervangen?", "wsepi.replaceScope": "Dit hoofdstuk heeft al een motto. Het nieuwe komt ervoor in de plaats onder de hoofdstuktitel; verder verandert er niets.", "wsepi.becomes": "Nieuw: {value}", "wsepi.replace": "Vervangen", "wsepi.attached": "Motto toegevoegd aan ‘{chapter}’", "wsepi.replaced": "Motto vervangen in ‘{chapter}’", "wsepi.removed": "Motto verwijderd uit ‘{chapter}’", "wsepi.already": "‘{chapter}’ heeft dit motto al.", "history.auto.wsepigraph": "Voor het wijzigen van het motto van een hoofdstuk" },
+        "pl": { "wsepi.replaceAsk": "Zastąpić motto rozdziału „{chapter}”?", "wsepi.replaceScope": "Ten rozdział ma już motto. Nowe zajmie jego miejsce pod tytułem rozdziału; nic więcej się nie zmieni.", "wsepi.becomes": "Nowe: {value}", "wsepi.replace": "Zastąp", "wsepi.attached": "Dodano motto do „{chapter}”", "wsepi.replaced": "Zastąpiono motto w „{chapter}”", "wsepi.removed": "Usunięto motto z „{chapter}”", "wsepi.already": "„{chapter}” ma już to motto.", "history.auto.wsepigraph": "Przed zmianą motta rozdziału" },
+        "ru": { "wsepi.replaceAsk": "Заменить эпиграф к «{chapter}»?", "wsepi.replaceScope": "У этой главы уже есть эпиграф. Новый встанет на его место под заголовком главы; больше ничего не изменится.", "wsepi.becomes": "Новый: {value}", "wsepi.replace": "Заменить", "wsepi.attached": "Эпиграф добавлен к «{chapter}»", "wsepi.replaced": "Эпиграф к «{chapter}» заменён", "wsepi.removed": "Эпиграф к «{chapter}» убран", "wsepi.already": "У «{chapter}» уже есть этот эпиграф.", "history.auto.wsepigraph": "Перед изменением эпиграфа главы" },
+        "tr": { "wsepi.replaceAsk": "“{chapter}” bölümünün epigrafı değiştirilsin mi?", "wsepi.replaceScope": "Bu bölümün zaten bir epigrafı var. Yenisi bölüm başlığının altında onun yerini alır; başka hiçbir şey değişmez.", "wsepi.becomes": "Yeni: {value}", "wsepi.replace": "Değiştir", "wsepi.attached": "Epigraf “{chapter}” bölümüne eklendi", "wsepi.replaced": "“{chapter}” bölümünün epigrafı değiştirildi", "wsepi.removed": "“{chapter}” bölümünün epigrafı kaldırıldı", "wsepi.already": "“{chapter}” bölümünde bu epigraf zaten var.", "history.auto.wsepigraph": "Bir bölümün epigrafı değiştirilmeden önce" },
+        "ar": { "wsepi.replaceAsk": "هل تستبدل استهلال «{chapter}»؟", "wsepi.replaceScope": "لهذا الفصل استهلال بالفعل. يحل الجديد محله تحت عنوان الفصل، ولا يتغير شيء آخر.", "wsepi.becomes": "الجديد: {value}", "wsepi.replace": "استبدال", "wsepi.attached": "أُضيف الاستهلال إلى «{chapter}»", "wsepi.replaced": "استُبدل استهلال «{chapter}»", "wsepi.removed": "أُزيل استهلال «{chapter}»", "wsepi.already": "لـ«{chapter}» هذا الاستهلال بالفعل.", "history.auto.wsepigraph": "قبل تغيير استهلال فصل" },
+        "ja": { "wsepi.replaceAsk": "「{chapter}」のエピグラフを置き換えますか？", "wsepi.replaceScope": "この章にはすでにエピグラフがあります。新しいものが章タイトルの下でそれに置き換わります。ほかは何も変わりません。", "wsepi.becomes": "新しいもの：{value}", "wsepi.replace": "置き換える", "wsepi.attached": "「{chapter}」にエピグラフを付けました", "wsepi.replaced": "「{chapter}」のエピグラフを置き換えました", "wsepi.removed": "「{chapter}」のエピグラフを外しました", "wsepi.already": "「{chapter}」にはすでにこのエピグラフがあります。", "history.auto.wsepigraph": "章のエピグラフを変更する前" },
+        "zh-Hans": { "wsepi.replaceAsk": "替换“{chapter}”的题辞？", "wsepi.replaceScope": "本章已有题辞。新的题辞将在章节标题下取而代之，其他内容不变。", "wsepi.becomes": "新的：{value}", "wsepi.replace": "替换", "wsepi.attached": "已为“{chapter}”添加题辞", "wsepi.replaced": "已替换“{chapter}”的题辞", "wsepi.removed": "已移除“{chapter}”的题辞", "wsepi.already": "“{chapter}”已有这条题辞。", "history.auto.wsepigraph": "更改章节题辞之前" }
+      };
+      Object.keys(WSEPIGRAPH_STRINGS).forEach((code) => { if (UI_STRINGS[code]) Object.assign(UI_STRINGS[code], WSEPIGRAPH_STRINGS[code]); });
+      /* ==== /BEUK:wsepigraph ==== */
       /* ==== BEUK:reportcopy strings ==== — every import and export report can be copied whole as plain text or downloaded as
          the same text (V, 2026-12-01: "allow user to copy or download the full export/import reports"): the two buttons, the
          print report's web page (its own button, renamed beside them), the toasts, the text's header and each report's name.
@@ -35708,7 +35726,7 @@
           out.push({
             id: typeof e.id === "string" && e.id ? e.id : uid(),
             name: typeof e.name === "string" ? e.name : "",
-            auto: ["import", "sample", "restore", "conflict", "bookid", "backup", "sampleupdate", "chapterop", "imgremove", "wsrename", "wsremove", "wstakeback", "replace"].indexOf(e.auto) !== -1 ? e.auto : null, /* BEUK:bookid — "bookid"; BEUK:sidebar — "backup" (was dropped on reload) and "sampleupdate"; BEUK:chapterops — "chapterop"; BEUK:imagelib — "imgremove"; the 2.0 studio's Workshop — "wsrename", "wsremove" (were dropped to null on the next read, 2026-12-02) and "wstakeback" */
+            auto: ["import", "sample", "restore", "conflict", "bookid", "backup", "sampleupdate", "chapterop", "imgremove", "wsrename", "wsremove", "wstakeback", "wsepigraph", "replace"].indexOf(e.auto) !== -1 ? e.auto : null, /* BEUK:bookid — "bookid"; BEUK:sidebar — "backup" (was dropped on reload) and "sampleupdate"; BEUK:chapterops — "chapterop"; BEUK:imagelib — "imgremove"; the 2.0 studio's Workshop — "wsrename", "wsremove" (were dropped to null on the next read, 2026-12-02) and "wstakeback" */
             at: typeof e.at === "string" ? e.at : new Date(0).toISOString(),
             words: Math.max(0, Math.floor(Number(e.words) || 0)),
             doc: e.doc
@@ -96751,6 +96769,15 @@
         "exp.tocLinksTitle": "क्लिक करने योग्य विषय-सूची (स्क्रीन पर पढ़े जाने वाले PDF के लिए)",
         "exp.tocLinksDesc": "जब आप अंदर के पन्ने खुद PDF के रूप में सहेजते हैं, तो विषय-सूची की प्रविष्टियाँ अपने अध्यायों से जुड़ जाती हैं। प्रेस के लिए छपाई-तैयार PDF में ये कभी नहीं होतीं।",
         "exp.tocLinksAria": "क्लिक करने योग्य विषय-सूची चालू या बंद करें",
+        "wsepi.replaceAsk": "“{chapter}” का पुरोवाक्य बदलें?",
+        "wsepi.replaceScope": "इस अध्याय में पहले से एक पुरोवाक्य है। नया पुरोवाक्य अध्याय के शीर्षक के नीचे उसकी जगह लेगा; और कुछ नहीं बदलेगा।",
+        "wsepi.becomes": "नया: {value}",
+        "wsepi.replace": "बदलें",
+        "wsepi.attached": "“{chapter}” में पुरोवाक्य जोड़ा गया",
+        "wsepi.replaced": "“{chapter}” का पुरोवाक्य बदला गया",
+        "wsepi.removed": "“{chapter}” से पुरोवाक्य हटाया गया",
+        "wsepi.already": "“{chapter}” में यही पुरोवाक्य पहले से है।",
+        "history.auto.wsepigraph": "किसी अध्याय का पुरोवाक्य बदलने से पहले",
         /* BEUK:kindlebackdrop (section 28 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "store.ebk.f.backdrops": "अध्याय की पृष्ठभूमि वाली तस्वीरें Kindle पर नहीं दिखतीं। Kindle Previewer 4.0.5 में अध्याय की शुरुआत के पीछे की पेंटिंग गायब थी और शब्द ठीक थे, इसलिए Kindle के पाठक ये अध्याय बिना पेंटिंग के देखते हैं: {list}।",
         "store.ebk.note.backdropsOut": "Kindle अध्याय की पृष्ठभूमि वाली तस्वीरें नहीं दिखाता (Kindle Previewer 4.0.5 में देखा गया), इसलिए Beuk उन्हें KDP वाली फ़ाइल से बाहर रखता है: Kindle के पाठक वे अध्याय बिना पेंटिंग के देखते हैं। आपकी पृष्ठभूमि वाली तस्वीरें किताब में और दूसरे स्टोर की फ़ाइलों में बनी रहती हैं।",
@@ -100910,6 +100937,15 @@
         "exp.tocLinksTitle": "क्लिक करता येणारी अनुक्रमणिका (स्क्रीनवर वाचल्या जाणाऱ्या PDF साठी)",
         "exp.tocLinksDesc": "आतील पाने तुम्ही स्वतः PDF म्हणून जतन करता तेव्हा अनुक्रमणिकेतील नोंदी त्यांच्या प्रकरणांशी जोडल्या जातात. छपाईसाठी तयार PDF मध्ये त्या कधीच नसतात.",
         "exp.tocLinksAria": "क्लिक करता येणारी अनुक्रमणिका चालू किंवा बंद करा",
+        "wsepi.replaceAsk": "“{chapter}” चे पुरोवाक्य बदलायचे?",
+        "wsepi.replaceScope": "या प्रकरणाला आधीच एक पुरोवाक्य आहे. नवे पुरोवाक्य प्रकरणाच्या शीर्षकाखाली त्याची जागा घेईल; बाकी काहीही बदलत नाही.",
+        "wsepi.becomes": "नवे: {value}",
+        "wsepi.replace": "बदला",
+        "wsepi.attached": "“{chapter}” ला पुरोवाक्य जोडले",
+        "wsepi.replaced": "“{chapter}” चे पुरोवाक्य बदलले",
+        "wsepi.removed": "“{chapter}” मधून पुरोवाक्य काढले",
+        "wsepi.already": "“{chapter}” ला हेच पुरोवाक्य आधीच आहे.",
+        "history.auto.wsepigraph": "प्रकरणाचे पुरोवाक्य बदलण्यापूर्वी",
         /* BEUK:kindlebackdrop (section 28 of docs/strings-pending-signoff.md, UNSIGNED drafts) */
         "store.ebk.f.backdrops": "प्रकरणांची पार्श्वभूमी चित्रे Kindle वर दिसत नाहीत. Kindle Previewer 4.0.5 मध्ये प्रकरणाच्या सुरुवातीमागचे चित्र गायब होते आणि मजकूर ठीक होता, म्हणून Kindle वाचकांना ही प्रकरणे चित्राशिवाय दिसतात: {list}.",
         "store.ebk.note.backdropsOut": "Kindle प्रकरणांची पार्श्वभूमी चित्रे दाखवत नाही (Kindle Previewer 4.0.5 मध्ये दिसले), म्हणून Beuk ती KDP साठीच्या फाइलमधून वगळते: Kindle वाचकांना ती प्रकरणे चित्राशिवाय दिसतात. तुमची पार्श्वभूमी चित्रे पुस्तकात आणि इतर स्टोअरच्या फाइलींमध्ये तशीच राहतात.",
