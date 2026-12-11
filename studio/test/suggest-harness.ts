@@ -7,6 +7,7 @@ import { flushNormalize } from '../src/editor/behaviour';
 import { toBook } from '../src/editor/bridge';
 import { readRawRevisions, readSectionRevisions, writeRawRevisions, type TextSuggestion } from '../src/revision/model';
 import { syncEditorialEditor } from '../src/revision/plugin';
+import { ANCHORS } from '../src/revision/anchors';
 import type { SuggestStore } from '../src/revision/record';
 import type { WriteMode } from '../src/revision/state';
 
@@ -29,7 +30,19 @@ export type Chapter = {
   text: () => string;
   /** The body doc's state vector: unchanged means not one Yjs change was made to the chapter. */
   stamp: () => string;
+  /** From now on, every Yjs transaction on the body doc: how many changed anything but the anchor map (`other`), and
+   *  per record id how many wrote its anchor entry. `account()` stops it and says what the spine does not explain. */
+  ledger: () => Ledger;
   destroy: () => void;
+};
+
+export type Ledger = {
+  /** `other`: transactions that changed anything but the anchor map (the chapter's text, its structure).
+   *  `unaccounted`: an anchor write the spine does not explain, against the design ("Where things live": a record is
+   *  made with rev 1 on both halves and each growth bumps both, so a live record's entry is written exactly `rev`
+   *  times; any write beyond that, from a draw, a bar, a selection or typing beside, shows here); an entry with no
+   *  record; a record whose entry was never written. */
+  account: () => { other: number; unaccounted: string[] };
 };
 
 const editors: Editor[] = [];
@@ -75,6 +88,40 @@ export function mountChapter(text: string, o: { dir?: 'ltr' | 'rtl'; author?: st
       return toText(toBook(c.ed.state.doc));
     },
     stamp: () => Buffer.from(Y.encodeStateVector(body)).toString('hex'),
+    ledger: () => {
+      const map = body.getMap(ANCHORS);
+      let other = 0;
+      const writes = new Map<string, number>();
+      const on = (tr: Y.Transaction) => {
+        let touchedOther = false;
+        for (const [t, keys] of tr.changed) {
+          let x = t as Y.AbstractType<unknown>;
+          while (x._item) x = x._item.parent as Y.AbstractType<unknown>;
+          if (x !== (map as unknown) || t !== (map as unknown)) {
+            touchedOther = true; // outside the map, or inside an entry (entries are plain JSON values, never Yjs types)
+          } else {
+            for (const k of keys) if (k !== null) writes.set(k, (writes.get(k) ?? 0) + 1);
+          }
+        }
+        if (touchedOther) other++;
+      };
+      body.on('afterTransaction', on);
+      return {
+        account: () => {
+          body.off('afterTransaction', on);
+          const unaccounted: string[] = [];
+          const recs = readRawRevisions(sec);
+          const ids = new Set(recs.map((x) => String(x.id)));
+          const inMap = Object.keys(map.toJSON());
+          for (const x of recs) {
+            const w = writes.get(String(x.id)) ?? 0;
+            if (x.place !== 'anchors' || w !== x.rev) unaccounted.push(`${x.id}: ${w} anchor writes, spine rev ${x.rev}, place ${x.place}`);
+          }
+          for (const k of inMap) if (!ids.has(k)) unaccounted.push(`${k}: in the anchor map, no record`);
+          return { other, unaccounted };
+        },
+      };
+    },
     destroy: () => c.ed.destroy(),
   };
   c.ed = createChapterEditor({ element: el, fragment: frag, dir: o.dir ?? 'ltr', lang: 'en', label: 'Chapter', onRefuse: () => c.refusals++ });

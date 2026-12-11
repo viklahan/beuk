@@ -254,10 +254,15 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
         }
         const s = mountChapter(text);
         s.setMode('suggest');
-        const stamp = s.stamp();
+        const xml = s.frag.toString();
+        const ledger = s.ledger();
         await run(s.ed, edit, 'suggest');
         expect(s.text(), `${where}: the words stay until Accept`).toBe(text);
-        expect(s.stamp(), `${where}: not one Yjs change reached the chapter`).toBe(stamp);
+        expect(s.frag.toString(), `${where}: the chapter's stored XML stays until Accept`).toBe(xml);
+        // Task 4: only the records' own anchor writes (creation rev 1, each growth +1), nothing on the chapter's text
+        const acc = ledger.account();
+        expect(acc.other, `${where}: not one Yjs change reached the chapter text`).toBe(0);
+        expect(acc.unaccounted, `${where}: every anchor write is a creation or a growth of a record`).toEqual([]);
         expect(s.revisions().length, `${where}: recorded`).toBeGreaterThan(0);
         if (k !== null) {
           s.setMode('write');

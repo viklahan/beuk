@@ -178,12 +178,19 @@ describe('Accept gives what Write mode gives', () => {
     const s = mountChapter(text);
     s.setMode('suggest');
     const before = s.text();
-    const stamp = s.stamp();
+    const xml = s.frag.toString();
+    const ledger = s.ledger();
     c.select?.(s.ed);
     await c.act(s.ed);
     await tick();
     expect(s.text(), 'the words stay until Accept').toBe(before);
-    if (c.name !== 'an IME composition') expect(s.stamp(), 'not one Yjs change reached the chapter').toBe(stamp);
+    expect(s.frag.toString(), "the chapter's stored XML stays until Accept").toBe(xml);
+    // Task 4: the body doc now carries the records' anchor entries (design "Where things live"), so its state vector
+    // moves when a suggestion is made or grows. Exactly those writes and nothing else: not one transaction on the
+    // chapter's text, and each record's entry written exactly `rev` times (creation 1, each growth +1)
+    const acc = ledger.account();
+    if (c.name !== 'an IME composition') expect(acc.other, 'not one Yjs change reached the chapter text').toBe(0);
+    expect(acc.unaccounted, 'every anchor write is a creation or a growth of a record').toEqual([]);
     expect(s.revisions().length).toBeGreaterThan(0);
     expect(s.revisions().every((r) => !r.detached)).toBe(true);
     const r = acceptSuggestions(s.ed, s.spine, s.sec, null);
