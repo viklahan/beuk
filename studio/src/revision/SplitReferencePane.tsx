@@ -22,7 +22,7 @@ import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useToast } from '../shell/Toasts';
 import { openCovenant } from '../covenant/CovenantDialog';
-import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, rejectedToast } from './RevisionBar';
+import { acceptedToast, CATEGORY_KEY, deletedToast, jumpToEditorialAnchor, jumpToSuggestion, listedDetached, rejectedToast } from './RevisionBar';
 import { acceptSuggestions } from './accept';
 import { placedSuggestions } from './plugin';
 import {
@@ -336,7 +336,8 @@ function RevisionsTab({
       const placed = ed && !ed.isDestroyed ? placedSuggestions(ed.state) : new Map<string, { from: number; to: number }>();
       for (const s of revisions) {
         const p = placed.get(s.id);
-        out.push({ type: 'suggestion', sortOffset: p ? p.from : Infinity, detached: s.detached, item: s });
+        // drawn nowhere (unplaced) is listed as detached: one state to the writer (RevisionBar listedDetached)
+        out.push({ type: 'suggestion', sortOffset: p ? p.from : Infinity, detached: listedDetached(s, ed && !ed.isDestroyed ? placed : null), item: s });
       }
     }
     if (filter === 'all' || filter === 'comments') {

@@ -73,12 +73,19 @@ export function rejectedToast(
   });
 }
 
-/** Accept's toast: how many were accepted, and a word when some could not be placed (detached: never applied; waiting
- *  for their place, re-check 8: not applied now). */
+/** Accept's toast: how many were accepted, and a word when some could not be placed. Detached and unplaced (anchors
+ *  that do not stand on its words: Accept's `pending`) are one state to the writer (design "Draw and Accept": "listed
+ *  in the bar with its words, unplaced, to copy or reject"): both are told as detached. */
 export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, v?: Record<string, string | number>) => string, lang: string, r: { accepted: number; detached: number; pending?: number }): void {
   if (r.accepted > 0) toast(t('next.rev.acceptedToast', { count: r.accepted, n: fmtNum(r.accepted, lang) }), 'Check');
-  if (r.detached > 0) toast(t('next.rev.detached'), 'Info');
-  if ((r.pending ?? 0) > 0) toast(t('next.rev.waiting'), 'Info');
+  if (r.detached + (r.pending ?? 0) > 0) toast(t('next.rev.detached'), 'Info');
+}
+
+/** Shown as detached: marked detached, or drawn nowhere by the open editor (`placed`: its placedSuggestions; null when
+ *  no editor is open here, where only the stored mark is known). Design "Draw and Accept": a suggestion that is not
+ *  drawn "is listed in the bar with its words, unplaced, to copy or reject", the same state as detached. */
+export function listedDetached(s: { id: string; detached: boolean }, placed: ReadonlyMap<string, unknown> | null): boolean {
+  return s.detached || (!!placed && !placed.has(s.id));
 }
 
 /** Select and scroll to a suggestion where the page draws it. False when it is not placed (detached). */
@@ -192,9 +199,8 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   const suggestOn = suggestModeAvailable();
   const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
   const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
-  // re-check 8: not detached and drawn nowhere: it waits for its place (the text around it changed; its new context
-  // not arrived from the tab whose editor followed it)
-  const focusedWaits = !!focusedSuggestion && !focusedSuggestion.detached && !!editor && !editor.isDestroyed && !placedSuggestions(editor.state).has(focusedSuggestion.id);
+  // drawn nowhere (unplaced) or marked detached: one state to the writer, shown as detached (listedDetached)
+  const focusedDetached = !!focusedSuggestion && listedDetached(focusedSuggestion, editor && !editor.isDestroyed ? placedSuggestions(editor.state) : null);
 
   return (
     <div className="rev-wrap" id="revisionBarWrap">
@@ -340,8 +346,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               <Icon name="X" />
             </button>
           </div>
-          {focusedSuggestion.detached && <p className="rev-detached">{t('next.rev.detached')}</p>}
-          {focusedWaits && <p className="rev-detached">{t('next.rev.waiting')}</p>}
+          {focusedDetached && <p className="rev-detached">{t('next.rev.detached')}</p>}
           <div className="rev-diff">
             {focusedSuggestion.original && <span className="rev-diff-del">{focusedSuggestion.original}</span>}
             {focusedSuggestion.proposed && <span className="rev-diff-ins">{focusedSuggestion.proposed}</span>}
@@ -351,7 +356,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
               type="button"
               className="rev-btn good"
               data-tip="next.rev.acceptTip"
-              disabled={focusedSuggestion.detached}
+              disabled={focusedDetached}
               onClick={() => {
                 if (!editor) return;
                 const r = acceptSuggestions(editor, ydoc, sectionMap, [focusedSuggestion.id]);
