@@ -11,7 +11,8 @@ import { applyEdits, plainIndex, type Edit, type PlainIndex, type YPlace } from 
 
 /* BEUK:suggest — Accept and its Undo (design: "Accept"). Accept places each suggestion by its relative positions,
    checked holding exactly its deleted words (one that lost them is first decided once, re-anchored or detached:
-   record.ts resolveRecords), then dispatches ONE real ProseMirror transaction that replaces
+   record.ts resolveRecords; re-check 8: and standing in their whole stored context, any context this tab owes written
+   first), then dispatches ONE real ProseMirror transaction that replaces
    each range with its slice, in document order, each mapped through the ones before (applyEdits): exactly the change
    the writer would have made in Write mode. The transaction goes into the editor's undo as its own step
    (stopCapturing either side), and the records it took are hung on that step: undoing it puts the words back (Yjs)
@@ -72,7 +73,9 @@ export function revisionStepNext(editor: { state: EditorState } | null, which: '
 
 /* ---- Accept ---- */
 
-export type AcceptResult = { accepted: number; detached: number };
+/** `pending` (re-check 8; present only when some are): placed nowhere now and not detached, waiting for their words
+ *  (their context not arrived from the tab that changed the text around them). Never applied. */
+export type AcceptResult = { accepted: number; detached: number; pending?: number };
 
 /** Accept the suggestions `ids` (null: every one the section holds), in one transaction and one undo step. */
 export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map<unknown>, ids: readonly string[] | null): AcceptResult {
@@ -96,19 +99,22 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   const idx = () => (index ??= plainIndex(state.doc));
   const edits: (Edit & { id: string })[] = [];
   let detached = 0;
+  let waiting = 0;
   for (const r of recs) {
     const p = placedEdit(state.doc, state.schema, place, r, idx);
     if (!p) {
-      detached++;
+      if (r.detached === true) detached++;
+      else waiting++;
       continue;
     }
     // the words as typing them there now would give them (re-check 7, M1: marks the replaced words gained or lost)
     edits.push({ from: p.from, to: p.to, slice: restyled(state.doc, p.from, p.to, p.slice, r), id: String(r.id) });
   }
-  if (!edits.length) return { accepted: 0, detached };
+  const waits = waiting ? { pending: waiting } : {};
+  if (!edits.length) return { accepted: 0, detached, ...waits };
   const tr = state.tr;
   const done = applyEdits(tr, edits);
-  if (!done.length) return { accepted: 0, detached: detached + edits.length };
+  if (!done.length) return { accepted: 0, detached: detached + edits.length, ...waits };
   const taken = new Set(done.map((i) => edits[i]!.id));
   tr.setMeta(REVISION_PASS_META, true).scrollIntoView();
   const um = undoManager(editor) as unknown as UM | undefined;
@@ -129,9 +135,9 @@ export function acceptSuggestions(editor: Editor, ydoc: Y.Doc, sectionMap: Y.Map
   editor.view.dispatch(tr);
   pending = null;
   um?.stopCapturing();
-  if (editor.state.doc === state.doc) return { accepted: 0, detached: detached + edits.length }; // refused (never expected)
+  if (editor.state.doc === state.doc) return { accepted: 0, detached: detached + edits.length, ...waits }; // refused (never expected)
   gone = takeRevisions(ydoc, sectionMap, taken);
-  return { accepted: taken.size, detached: detached + (edits.length - taken.size) };
+  return { accepted: taken.size, detached: detached + (edits.length - taken.size), ...waits };
 }
 
 /** Where a suggestion is in the open chapter now (null: detached), for the interface (order, jump). */

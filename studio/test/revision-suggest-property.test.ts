@@ -4,6 +4,7 @@ import { TextSelection } from '@tiptap/pm/state';
 import { Mapping } from '@tiptap/pm/transform';
 import { acceptSuggestions } from '../src/revision/accept';
 import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
+import { undoManager } from '../src/editor/insert';
 import { stubLayout } from './caret-pair';
 
 /* Accept equivalence as a property (BEUK:suggest, review fix pass I2/m1, 2026-12-11). The design's promise: an edit
@@ -281,4 +282,104 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
     console.log(`property: ${made} compared, ${joined} with a join`);
     expect(made, `seed ${RUN_SEED}: ${noChange} of ${CASES} changed nothing`).toBeGreaterThan(CASES * 0.8);
   });
+});
+
+/* Re-check 8: a sentence dragged inside its paragraph (ProseMirror's own drop, Write mode) after a suggestion was made
+   on one of the paragraph's words. The Yjs binding writes the paragraph as its own start/end difference, so the
+   suggestion's Yjs items can end up under another sentence's words (sentences that end alike: "she said."). Whatever
+   the drag, Accept either changes exactly the suggested words, where the drag put them, or changes nothing: never
+   other words. Now and then a letter is typed elsewhere in its own undo step and undone first (a change from Yjs,
+   placed again from it). */
+const DRAG_CASES = Number(process.env.BEUK_PROP_DRAG_CASES ?? 60);
+describe(`a sentence dragged inside its paragraph: Accept never lands on other words (seed ${RUN_SEED})`, () => {
+  it(`${DRAG_CASES} generated drags`, async () => {
+    let landed = 0;
+    let refused = 0;
+    for (let i = 0; i < DRAG_CASES; i++) {
+      const caseSeed = (RUN_SEED + Math.imul(i, 0x85ebca6b)) >>> 0;
+      const r = mulberry32(caseSeed);
+      const sentences = Array.from({ length: int(r, 2, 3) }, () => {
+        const words: string[] = Array.from({ length: int(r, 1, 3) }, () => pick(r, WORDS));
+        words[0] = words[0]!.replace(/[a-z]/, (c) => c.toUpperCase());
+        return words.join(' ') + (r() < 0.7 ? ', she said.' : '.');
+      });
+      const para = sentences.join(' ');
+      const text = ['Opening words of the chapter.', para, 'Closing words of the chapter.'].join('\n\n');
+      // the sentences' spans in the paragraph, and the words' spans
+      const spans: [number, number][] = [];
+      let o = 0;
+      for (const s of sentences) {
+        spans.push([o, o + s.length]);
+        o += s.length + 1;
+      }
+      const words = [...para.matchAll(/[A-Za-z]+/g)].map((m) => [m.index!, m.index! + m[0].length] as [number, number]);
+      const [wf, wt] = pick(r, words);
+      const di = int(r, 0, sentences.length - 1);
+      const drops = [...spans.map(([s]) => s), para.length].filter((d) => d < spans[di]![0] || d > spans[di]![1]);
+      const drop = pick(r, drops);
+      const later = r() < 0.4;
+      const where = `run seed ${RUN_SEED}, drag case ${i} (seed ${caseSeed}): "${para.slice(wf, wt)}" at ${wf} suggested, sentence ${di} dropped at ${drop}${later ? ', then a letter typed and undone' : ''}`;
+
+      const w = mountChapter(text);
+      const p0 = w.ed.state.doc.child(0).nodeSize + 1;
+      w.setMode('suggest');
+      w.ed.view.dispatch(w.ed.state.tr.setSelection(TextSelection.create(w.ed.state.doc, p0 + wf, p0 + wt)));
+      await type(w.ed, 'XX');
+      await tick();
+      expect(w.revisions(), `${where}: recorded`).toHaveLength(1);
+      w.setMode('write');
+      // the drop: the dragged sentence deleted and put at the drop point (mapped), in one transaction
+      const [a, b] = spans[di]!;
+      const d0 = w.ed.state.doc;
+      const slice = d0.slice(p0 + a, p0 + b);
+      const tr = w.ed.state.tr.setSelection(TextSelection.create(d0, p0 + a, p0 + b));
+      tr.deleteSelection();
+      const at = tr.mapping.map(p0 + drop);
+      tr.replaceRange(at, at, slice);
+      w.ed.view.dispatch(tr);
+      await tick();
+      await tick();
+      // the same drag on the string, and where the suggested words went
+      const seg = para.slice(a, b);
+      const rest = para.slice(0, a) + para.slice(b);
+      const dropped = drop > a ? drop - (b - a) : drop;
+      const moved = rest.slice(0, dropped) + seg + rest.slice(dropped);
+      let nf: number;
+      if (wf >= a && wt <= b) nf = dropped + (wf - a);
+      else {
+        nf = wf >= b ? wf - (b - a) : wf;
+        if (nf >= dropped) nf += seg.length;
+      }
+      const target = moved.slice(0, nf) + 'XX' + moved.slice(nf + (wt - wf));
+      expect(w.ed.state.doc.child(1).textContent, `${where}: the drag`).toBe(moved);
+      if (later) {
+        undoManager(w.ed)?.stopCapturing();
+        const close = w.ed.state.doc.content.size - 2;
+        w.ed.view.dispatch(w.ed.state.tr.setSelection(TextSelection.create(w.ed.state.doc, close)));
+        await type(w.ed, 'Z');
+        await tick();
+        undoManager(w.ed)?.stopCapturing();
+        w.ed.commands.undo();
+        await tick();
+        await tick();
+        expect(w.ed.state.doc.child(1).textContent, `${where}: after the undo`).toBe(moved);
+      }
+      w.setMode('suggest');
+      await tick();
+      const res = acceptSuggestions(w.ed, w.spine, w.sec, null);
+      await tick();
+      // (a space at the paragraph's start goes into its `pre` when the normaliser runs: compared without it)
+      const got = w.ed.state.doc.child(1).textContent.trimStart();
+      if (res.accepted === 0) {
+        expect(got, `${where}: refused, nothing changed`).toBe(moved.trimStart());
+        refused++;
+      } else {
+        expect(got, `${where}: accepted on the suggested words`).toBe(target.trimStart());
+        landed++;
+      }
+      cleanupChapters();
+    }
+    console.log(`drag property: ${landed} accepted on their words, ${refused} refused`);
+    expect(landed, `seed ${RUN_SEED}: some drags leave the words to accept`).toBeGreaterThan(0);
+  }, 600_000);
 });

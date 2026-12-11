@@ -8,7 +8,7 @@ import { textOffsetToPos, toText } from '@book/editor/index.js';
 import { toBook } from '../editor/bridge';
 import { REVISION_PASS_META, resolveAnchor, type AuthorComment, type TextSuggestion } from './model';
 import { revisionStepNext, yPlaceOf } from './accept';
-import { placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
+import { contextsOwed, oweContexts, placedEdit, recordEdits, resolveRecords, shrinkLast, type LastSuggestion, type SuggestStore } from './record';
 import { followByText, wholeBlocks } from './follow';
 import { changesWords, diffEdit, editsOf, plainIndex, type Edit, type PlainIndex } from './suggest';
 import type { WriteMode } from './state';
@@ -70,6 +70,9 @@ export const editorialDecoStats = { builds: 0 };
 /** Suggestions placed: `full` counts the times every one was placed again (the chapter from Yjs, the mode), `one` the
  *  single records placed again because that record changed (revision-suggest-cost reads it). */
 export const suggestDecoStats = { full: 0, one: 0 };
+/** BEUK:suggest, re-check 8: the pause in typing after which a tab writes the new context of the suggestions whose
+ *  words its own editor followed (typing nearby). Until then the other tabs wait for it (pending); this one draws them. */
+export const SUGGEST_CONTEXT_PAUSE_MS = 300;
 
 export function syncEditorialEditor(editor: Editor, cfg: EditorialPluginConfig): void {
   if (editor.isDestroyed) return;
@@ -96,6 +99,7 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
     const res = recordEdits(state.doc, state.schema, place, cfg.store, edits, last, backward);
     if (!res) return false;
     const doc = state.doc;
+    if (composeBase) composedIds.add(res.id);
     last = { id: res.id, ...placedNow(state, res.id, cfg.store) };
     const { onFocusItem } = cfg;
     later(() => {
@@ -113,6 +117,10 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
    *  device's (they arrive with their provider's origin). Made when a composition starts, before the binding writes its
    *  first interim words (the binding writes in its view update, after the filter). */
   let composeUndo: Y.UndoManager | null = null;
+  /** Suggestions made while an IME composed (a tool's edit meanwhile): their context was read with the interim letters
+   *  in it, which the composition's end takes back (this editor's own undo of its own letters only). This tab vouches
+   *  for them, and writes their context anew (re-check 8, record.ts oweContexts). */
+  let composedIds = new Set<string>();
   const dropComposeUndo = () => {
     composeUndo?.destroy();
     composeUndo = null;
@@ -133,6 +141,10 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
     const um = composeUndo;
     composeUndo = null;
     const cfg = editorialPluginKey.getState(v.state);
+    const made = composedIds;
+    composedIds = new Set();
+    const madePlace = yPlaceOf(v.state);
+    if (made.size && madePlace && cfg?.store) oweContexts(madePlace, cfg.store, made);
     const cur = v.state.doc;
     if (um) {
       try {
@@ -539,7 +551,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
     const idx = () => (index ??= plainIndex(state.doc));
     for (const r of cfg.revisions) {
       const active = cfg.activeId === r.id;
-      const p = place && !r.detached && !cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
+      const p = place && !r.detached && !cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx, follow.get(r.id)) : null;
       if (!p) {
         unplaced.set(r.id, recKey(r, active));
         continue;
@@ -618,7 +630,9 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
               // its words deleted by this edit (a drop, a cut, a tool's replace it cannot follow): detached, even if
               // the binding's own difference leaves Yjs items reading as its words elsewhere (re-check 7)
               const words = p.to > p.from ? f.deleted || t.deleted : tr.mapping.mapResult(p.from).deletedAcross;
-              if (words && !cut.has(id)) cut = new Set([...cut, id]);
+              if (words) {
+                if (!cut.has(id)) cut = new Set([...cut, id]);
+              } else follow.set(id, { from: nf, to: nt }); // re-check 8: not deleted, only touched: its own words, by this mapping
             }
             if (!lost.has(id)) lost = new Set([...lost, id]);
             return false;
@@ -655,7 +669,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             const active = c.activeId === r.id;
             const key = recKey(r, active);
             suggestDecoStats.one += 1;
-            const p = place && !r.detached && !cur.cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
+            const p = place && !r.detached && !cur.cut.has(r.id) ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx, cur.follow.get(r.id)) : null;
             if (!p) {
               unplaced.set(r.id, key);
               continue;
@@ -695,7 +709,9 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             continue;
           }
           suggestDecoStats.one += 1;
-          const p = placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx);
+          // (drawn by this editor's own mapping where it followed the words: re-check 8)
+          const hint = was ? { from: was.from, to: was.to } : cur.follow.get(r.id);
+          const p = placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx, hint);
           if (!p) {
             unplaced.set(r.id, key);
             continue;
@@ -752,9 +768,29 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             hints: followedSuggestions(v.state),
             decide: (id) => here || !seen.has(id) || lost.has(id),
             cut: sug?.cut,
+            refresh: 'defer',
           });
           for (const id of ids) seen.add(id);
+          // re-check 8: a new context this tab owes is written once typing pauses, not at each key
+          if (contextsOwed(place).size) owe(v);
         });
+      };
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      /** Write the contexts this tab owes (resolveRecords: positions unchanged since this tab saw them agree with its
+       *  own mapping, its words still there; the context read where they stand now). */
+      const pay = (v: EditorView) => {
+        timer = null;
+        if (v.isDestroyed) return;
+        if (v.composing) return owe(v);
+        const c = editorialPluginKey.getState(v.state);
+        const place = yPlaceOf(v.state);
+        if (!c?.store || !place) return;
+        const ids = contextsOwed(place);
+        if (ids.size) resolveRecords(v.state.doc, v.state.schema, place, c.store, ids, { hints: followedSuggestions(v.state), decide: () => false, cut: sugDecoKey.getState(v.state)?.cut });
+      };
+      const owe = (v: EditorView) => {
+        if (timer !== null) clearTimeout(timer);
+        timer = setTimeout(() => pay(v), SUGGEST_CONTEXT_PAUSE_MS);
       };
       watch(v0);
       resolveSoon(v0);
@@ -762,6 +798,16 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         destroy() {
           watched?.off('afterTransaction', onTr);
           watched = null;
+          if (timer !== null) clearTimeout(timer);
+          timer = null;
+          // the chapter is closing: what this tab owes is written now (a later mount of it here writes it otherwise)
+          try {
+            const c = editorialPluginKey.getState(v0.state);
+            const place = yPlaceOf(v0.state);
+            if (c?.store && place && contextsOwed(place).size) resolveRecords(v0.state.doc, v0.state.schema, place, c.store, contextsOwed(place), { decide: () => false });
+          } catch {
+            // the binding is gone already: the owed context stays owed
+          }
         },
         update(v, prevState) {
           watch(v);

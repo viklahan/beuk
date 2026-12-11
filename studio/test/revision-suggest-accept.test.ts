@@ -160,6 +160,11 @@ describe('two tabs at once', () => {
     await type(t.b.ed, ' early');
     await tick();
     expect(t.a.text()).toContain('Alpha early **bold words** omega');
+    // re-check 8: within 24 characters of the words, so A waits until B, whose editor followed them, writes their new
+    // context (after a pause in typing); never accepted meanwhile
+    expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 0, detached: 0, pending: 1 });
+    await new Promise<void>((r) => setTimeout(r, 450));
+    await tick();
     expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 1, detached: 0 });
     expect(t.a.text()).toContain('Alpha early **bold words** X and more.');
     await tick();

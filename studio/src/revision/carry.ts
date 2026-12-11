@@ -55,9 +55,9 @@ function placedIn(ch: { doc: PMNode; place: YPlace | null }, r: Rec): Placed | n
     // by its positions (or its words followed back through `was`); one that lost positions this chapter held is not
     // carried (sealed, re-check 5: never a search); only positions it never held are searched for, once (re-check 3)
     const sealed = resolveOne(ch.doc, ch.doc.type.schema, ch.place, r, undefined, true, { seal: true });
-    if (sealed) return sealed.k === 'detach' ? null : sealed.at;
+    if (sealed) return 'at' in sealed ? sealed.at : null;
     const res = resolveOne(ch.doc, ch.doc.type.schema, ch.place, r);
-    return res && res.k !== 'detach' ? res.at : null;
+    return res && 'at' in res ? res.at : null;
   }
   if (r.detached === true || typeof r.deleted !== 'string' || !isRec(r.context)) return null;
   if (!sliceFromJSON(ch.doc.type.schema, (r.slice ?? null) as never)) return null;

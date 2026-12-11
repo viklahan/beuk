@@ -2,10 +2,10 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
-import { bodyDoc, exportBook, importBook, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
+import { BODY_ROOT, bodyDoc, exportBook, importBook, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
 import { loadClosure, type Closure } from '../src/closure/index';
 import { chopSplit } from '../src/chapters/chop';
-import { applyTextEdit, editorText } from '../src/editor/insert';
+import { applyTextEdit, editorText, undoManager } from '../src/editor/insert';
 import { footnoteEdit } from '../src/editor/tools';
 import { dropPoint } from '@tiptap/pm/transform';
 import { backupJson, parseBackup } from '../src/book/backup';
@@ -482,7 +482,9 @@ describe('a paragraph joined to the one before (re-check 4, Minor 1)', () => {
 });
 
 describe('a pending insertion where two paragraphs meet (re-check 4)', () => {
-  it('typed at the very start of a paragraph, then that paragraph joined to the one before: detached (fail closed)', async () => {
+  // re-check 8: the join leaves the insertion's point itself (it deletes the break before it), so this editor's own
+  // mapping follows it, and Accept puts the words where typing them there before the join would have
+  it('typed at the very start of a paragraph, then that paragraph joined to the one before: followed, accepted where Write mode puts it', async () => {
     const ch = mountOn(bookWith(ONE), 'ch1');
     ch.setMode('suggest');
     sel(ch.ed, nth(ch.ed, 'First', 0));
@@ -490,8 +492,12 @@ describe('a pending insertion where two paragraphs meet (re-check 4)', () => {
     await tick();
     expect(ch.raw().map((r) => r.deleted)).toEqual(['']);
     await join(ch);
-    expect(flags(ch)).toEqual([true]);
-    await nothingApplies(ch);
+    expect(flags(ch)).toEqual([false]);
+    ch.setMode('suggest');
+    await tick();
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(ch.text()).toContain('Opening words of the chapter.YYFirst time:');
   });
 });
 
@@ -852,20 +858,21 @@ describe('a tool replaces the paragraph (re-check 6: R2)', () => {
     await appliesOn(ch, 0);
   });
 
-  // its context is not read again when it is followed (nor when the same edit is typed by hand: the stored context
-  // then still reads the old word), so a backup's search, for positions the copy never held, does not find it
-  it('R2c, then a backup: detached in the copy, the same as the same edit typed by hand (fail closed)', async () => {
+  // re-check 8: the tab that followed the words writes their context anew (with the follow; after typing, at the
+  // pause or when the chapter closes), so a backup's search, for positions the copy never held, finds them there
+  it('R2c, then a backup: found in the copy by its new context, accepted on its words', async () => {
     const ydoc = bookWith(ONE);
     const ch = await suggested(ydoc);
     await toolReplace(ch, 'boy', 0, 'girl');
     expect(flags(ch)).toEqual([false]);
+    expect(String((ch.raw()[0]!.context as Rec).after)).toContain('girl');
     cleanupChapters();
     const back = await opened(throughBackup(ydoc));
-    expect(flags(back)).toEqual([true]);
-    await nothingApplies(back);
+    expect(flags(back)).toEqual([false]);
+    await appliesOn(back, 0);
   });
 
-  it('the same edit typed by hand, then a backup: detached in the copy too (its context as it was made)', async () => {
+  it('the same edit typed by hand, then the chapter closed and a backup: found in the copy, accepted on its words', async () => {
     const ydoc = bookWith(ONE);
     const ch = await suggested(ydoc);
     ch.setMode('write');
@@ -875,9 +882,10 @@ describe('a tool replaces the paragraph (re-check 6: R2)', () => {
     await tick();
     expect(flags(ch)).toEqual([false]);
     cleanupChapters();
+    expect(String((ch.raw()[0]!.context as Rec).after)).toContain('girl');
     const back = await opened(throughBackup(ydoc));
-    expect(flags(back)).toEqual([true]);
-    await nothingApplies(back);
+    expect(flags(back)).toEqual([false]);
+    await appliesOn(back, 0);
   });
 
   it('R2d: a tool inserts at the paragraph\'s start, a copy in the same paragraph: stays, accepted on its words', async () => {
@@ -1154,5 +1162,288 @@ describe('marks changed on the suggested words after the suggestion (re-check 7,
     cleanupChapters();
     expect(accepted).not.toContain('**');
     expect(accepted).toBe(await writeMode(ONE, true, false));
+  });
+});
+
+/* BEUK:suggest, re-check 8 (2026-12-11): the check at the point of use. The Yjs binding writes a changed paragraph as
+   its own start/end difference of the text, so a sentence dragged inside its paragraph can leave a suggestion's Yjs
+   items under another sentence's words (the same ending: a dialogue tag). That binding is not ours to patch, so every
+   tab checks at the point of use: a record is drawn or accepted only where its words AND its whole stored context
+   stand, right now. Otherwise it waits (pending: not drawn, not accepted, not detached). The tab whose own editor
+   followed the words writes their new positions and context (at once when its mapping and Yjs disagree; after a
+   pause in typing when only the context changed), and the record is drawable again everywhere. */
+describe('a record is drawn and accepted only where its words and their whole context stand (re-check 8)', () => {
+  const NL = String.fromCharCode(10);
+  const OP = 'A: "Go home now," she said. B: "Stay here tonight," she said.';
+  const OPT = ['Opening words of the chapter.', OP, 'Closing words of the chapter.'].join(NL + NL);
+  const AL = 'A: "Go home now," she said.';
+  const BL = ' B: "Stay here tonight," she said.';
+  const line = (ch: Ch) => ch.text().split(NL)[2];
+  const pStart = (ch: Ch) => ch.ed.state.doc.child(0).nodeSize + 1;
+  /** ProseMirror's own drop of a dragged selection (a move): deleted and put at the drop point, one transaction. */
+  function dragDrop(ch: Ch, a: number, b: number, dropAt: number) {
+    const d = ch.ed.state.doc;
+    const slice = d.slice(a, b);
+    const tr = ch.ed.state.tr;
+    tr.setSelection(TextSelection.create(d, a, b));
+    tr.deleteSelection();
+    const pos = tr.mapping.map(dropPoint(d, dropAt, slice) ?? dropAt);
+    tr.replaceRange(pos, pos, slice);
+    ch.ed.view.dispatch(tr);
+  }
+  /** The A line dragged to the paragraph's end: it passes the B line (the reviewer's Critical, mvA). */
+  const dragA = (ch: Ch) => {
+    ch.setMode('write');
+    const s = pStart(ch);
+    dragDrop(ch, s, s + AL.length, s + OP.length);
+  };
+  /** The B line (with its leading space) dragged to the paragraph's start (the builder's concern 1, mvB). */
+  const dragB = (ch: Ch) => {
+    ch.setMode('write');
+    const b = nth(ch.ed, ' B:', 0);
+    dragDrop(ch, b, b + BL.length, pStart(ch));
+  };
+  const AFTER_A = ' B: "Stay here tonight," she said.A: "Go home now," she said.';
+  const ON_B = ' B: "Stay here tonight," she XX.A: "Go home now," she said.';
+  /** The B line's "said" drawn, in the paragraph as the normaliser leaves it (its leading space kept apart, in `pre`). */
+  const ON_B_DRAWN = 'B: "Stay here tonight," she [said].A: "Go home now," she said.';
+  async function onSaid(ydoc: Y.Doc, n: number): Promise<Ch> {
+    const ch = mountOn(ydoc, 'ch1');
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'said', n), nth(ch.ed, 'said', n, 4));
+    await type(ch.ed, 'XX');
+    await tick();
+    expect(ch.raw()).toHaveLength(1);
+    return ch;
+  }
+  /** Each drawn suggestion's whole paragraph with the drawn words in brackets. */
+  const marked = (ch: Ch) =>
+    [...placedSuggestions(ch.ed.state).values()].map((p) => {
+      const $p = ch.ed.state.doc.resolve(p.from);
+      const d = ch.ed.state.doc;
+      return (d.textBetween($p.start(), p.from) + '[' + d.textBetween(p.from, p.to) + ']' + d.textBetween(p.to, $p.end())).trimStart();
+    });
+  /** A second tab on ch1 whose messages can be held and delivered one by one (labelled), as the studio's channel
+   *  posts them: the body's update and the spine's update are two messages. */
+  async function heldTab(ydoc: Y.Doc) {
+    const k = keyOf(ydoc, 'ch1');
+    const bodyA = bodyDoc(ydoc, k)!;
+    const spineB = new Y.Doc();
+    Y.applyUpdate(spineB, Y.encodeStateAsUpdate(ydoc));
+    const bodyB = new Y.Doc();
+    Y.applyUpdate(bodyB, Y.encodeStateAsUpdate(bodyA));
+    const st = { held: false, queue: [] as [string, Y.Doc, Uint8Array][] };
+    const link = (x: Y.Doc, y: Y.Doc, label: string) =>
+      x.on('update', (u: Uint8Array, origin: unknown) => {
+        if (origin === 'remote') return;
+        if (st.held) st.queue.push([label, y, u]);
+        else Y.applyUpdate(y, u, 'remote');
+      });
+    link(ydoc, spineB, 'A>B spine');
+    link(spineB, ydoc, 'B>A spine');
+    link(bodyA, bodyB, 'A>B body');
+    link(bodyB, bodyA, 'B>A body');
+    const b = mountChapter('', { author: 'dev_b', body: bodyB, spine: spineB, sec: sectionByKey(spineB, k) as unknown as Y.Map<unknown> });
+    await tick();
+    /** Deliver the first held message whose label starts with `label` (any, when none given). */
+    const one = async (label = '') => {
+      const i = st.queue.findIndex((m) => m[0].startsWith(label));
+      if (i < 0) return null;
+      const [m] = st.queue.splice(i, 1);
+      Y.applyUpdate(m![1], m![2], 'remote');
+      await settle();
+      return m![0];
+    };
+    const rest = async () => {
+      st.held = false;
+      for (const [, d, u] of st.queue.splice(0)) Y.applyUpdate(d, u, 'remote');
+      await settle();
+    };
+    /** Deliver every held body message, in order (typing sends one per key). */
+    const bodies = async () => {
+      let n = 0;
+      while (await one('A>B body')) n++;
+      return n;
+    };
+    return { b, st, one, rest, bodies };
+  }
+  /** Longer than the pause after which a tab that followed a suggestion's words writes their new context. */
+  const pause = () => new Promise<void>((r) => setTimeout(r, 450));
+  /** Accept in `ch` refused: nothing accepted, not one word of the chapter changed. */
+  function refuses(ch: Ch) {
+    const before = ch.text();
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, null).accepted).toBe(0);
+    expect(ch.text()).toBe(before);
+  }
+
+  it('the A line dragged past the suggested B line: the other tab never draws or accepts on the A line', async () => {
+    const ydoc = bookWith(OPT);
+    const a = await onSaid(ydoc, 1);
+    const { b, st, one, rest } = await heldTab(ydoc);
+    b.setMode('suggest');
+    await tick();
+    st.held = true;
+    dragA(a);
+    await settle();
+    expect(line(a)).toBe(AFTER_A);
+    await settle();
+    expect(marked(a)).toEqual([ON_B_DRAWN]);
+    // the body alone has arrived in B: the positions there read the A line's "said", whose context is not the record's
+    expect(await one('A>B body')).toBe('A>B body');
+    expect(line(b)).toBe(AFTER_A);
+    expect(marked(b)).toEqual([]);
+    refuses(b);
+    expect(flags(b)).toEqual([false]);
+    // and the rest: the dragging tab's own words, written by it
+    await rest();
+    await pause();
+    await settle();
+    expect(flags(b)).toEqual([false]);
+    expect(marked(b)).toEqual([ON_B_DRAWN]);
+    expect(acceptSuggestions(b.ed, b.spine, b.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(line(b)).toBe(ON_B);
+    expect(line(a)).toBe(ON_B);
+  });
+
+  it('the dragging tab, after another tab types elsewhere in the chapter: Accept lands on the B line', async () => {
+    const ydoc = bookWith(OPT);
+    const a = await onSaid(ydoc, 1);
+    const b = await tabB(ydoc);
+    dragA(a);
+    await settle();
+    b.setMode('write');
+    sel(b.ed, nth(b.ed, 'Closing', 0));
+    await type(b.ed, 'Z');
+    await settle();
+    a.setMode('suggest');
+    await tick();
+    expect(marked(a)).toEqual([ON_B_DRAWN]);
+    expect(acceptSuggestions(a.ed, a.spine, a.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(line(a)).toBe(ON_B);
+  });
+
+  it('the dragging tab alone, after its own undo of a letter typed elsewhere: Accept lands on the B line', async () => {
+    const a = await onSaid(bookWith(OPT), 1);
+    dragA(a);
+    await settle();
+    undoManager(a.ed)?.stopCapturing();
+    sel(a.ed, nth(a.ed, 'Closing', 0));
+    await type(a.ed, 'Z');
+    await tick();
+    undoManager(a.ed)?.stopCapturing();
+    a.ed.commands.undo();
+    await settle();
+    await settle();
+    expect(line(a)).toBe(AFTER_A);
+    a.setMode('suggest');
+    await tick();
+    expect(marked(a)).toEqual([ON_B_DRAWN]);
+    expect(acceptSuggestions(a.ed, a.spine, a.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(line(a)).toBe(ON_B);
+  });
+
+  it('the dragging tab alone, after Find & Replace changes another word of the chapter: Accept lands on the B line', async () => {
+    const ydoc = bookWith(OPT);
+    const a = await onSaid(ydoc, 1);
+    dragA(a);
+    await settle();
+    const k = keyCh1(ydoc);
+    writeChapterText(ydoc, k, chapterText(ydoc, k)!.replace('Closing', 'Final'));
+    await settle();
+    await settle();
+    a.setMode('suggest');
+    await tick();
+    expect(marked(a)).toEqual([ON_B_DRAWN]);
+    expect(acceptSuggestions(a.ed, a.spine, a.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(line(a)).toBe(ON_B);
+  });
+
+  it('the suggested B line dragged to the start: between the body and the detach, the other tab draws nothing and Accept refuses', async () => {
+    const ydoc = bookWith(OPT);
+    const a = await onSaid(ydoc, 1);
+    const { b, st, one, rest } = await heldTab(ydoc);
+    b.setMode('suggest');
+    await tick();
+    st.held = true;
+    dragB(a);
+    await settle();
+    expect(flags(a)).toEqual([true]);
+    expect(await one('A>B body')).toBe('A>B body');
+    const moved = line(b);
+    expect(moved.startsWith(BL)).toBe(true);
+    expect(marked(b)).toEqual([]);
+    refuses(b);
+    await rest();
+    expect(flags(b)).toEqual([true]);
+    expect(flags(a)).toEqual([true]);
+    expect(line(a)).toBe(moved);
+  });
+
+  it('typing near a suggestion in one tab: live there at once; the other tab waits, then draws it once that tab writes', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    const { b, st, bodies, rest } = await heldTab(ydoc);
+    b.setMode('suggest');
+    await tick();
+    const was = a.raw()[0]!.context;
+    st.held = true;
+    a.setMode('write');
+    sel(a.ed, nth(a.ed, 'dog', 0));
+    await type(a.ed, 'big ');
+    await settle();
+    // in the tab that typed: drawn on its words at once
+    expect(drawn(a.ed)).toEqual(['smiled']);
+    // in the other tab, with the body alone: it waits (never drawn anywhere else), and Accept refuses
+    expect(await bodies()).toBeGreaterThan(0);
+    expect(b.text()).toContain('smiled at the big dog');
+    expect(drawn(b.ed)).toEqual([]);
+    refuses(b);
+    expect(flags(b)).toEqual([false]);
+    // the typing tab writes the new context after the pause
+    await pause();
+    await settle();
+    expect(a.raw()[0]!.context).not.toEqual(was);
+    await rest();
+    expect(drawn(b.ed)).toEqual(['smiled']);
+    expect(acceptSuggestions(b.ed, b.spine, b.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(a.text()).toContain('old man XX at the big dog');
+  });
+
+  it('typing near a suggestion, then Accept at once in the same tab: accepted on its words', async () => {
+    const a = await suggested(bookWith(ONE));
+    a.setMode('write');
+    sel(a.ed, nth(a.ed, 'dog', 0));
+    await type(a.ed, 'big ');
+    await tick();
+    a.setMode('suggest');
+    expect(acceptSuggestions(a.ed, a.spine, a.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await settle();
+    expect(a.text()).toContain('old man XX at the big dog');
+  });
+
+  it('a change written into Yjs by no editor (a server) inside the context: it waits, never placed elsewhere, not detached', async () => {
+    const ydoc = bookWith(ONE);
+    const a = await suggested(ydoc);
+    // the server's copy of the body takes the change and sends it
+    const body = bodyDoc(ydoc, keyCh1(ydoc))!;
+    const srv = new Y.Doc();
+    Y.applyUpdate(srv, Y.encodeStateAsUpdate(body));
+    const sv = Y.encodeStateVector(srv);
+    srv.transact(() => prosemirrorToYXmlFragment(toDoc(ONE.replace('the dog', 'the cat')), srv.getXmlFragment(BODY_ROOT)));
+    Y.applyUpdate(body, Y.encodeStateAsUpdate(srv, sv), 'remote');
+    await settle();
+    await pause();
+    await settle();
+    expect(a.text()).toContain('smiled at the cat');
+    a.setMode('suggest');
+    await tick();
+    expect(drawn(a.ed)).toEqual([]);
+    refuses(a);
+    expect(flags(a)).toEqual([false]);
   });
 });

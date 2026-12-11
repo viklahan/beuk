@@ -73,10 +73,12 @@ export function rejectedToast(
   });
 }
 
-/** Accept's toast: how many were accepted, and a word when some could not be placed (detached: never applied). */
-export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, v?: Record<string, string | number>) => string, lang: string, r: { accepted: number; detached: number }): void {
+/** Accept's toast: how many were accepted, and a word when some could not be placed (detached: never applied; waiting
+ *  for their place, re-check 8: not applied now). */
+export function acceptedToast(toast: ReturnType<typeof useToast>, t: (k: UiKey, v?: Record<string, string | number>) => string, lang: string, r: { accepted: number; detached: number; pending?: number }): void {
   if (r.accepted > 0) toast(t('next.rev.acceptedToast', { count: r.accepted, n: fmtNum(r.accepted, lang) }), 'Check');
   if (r.detached > 0) toast(t('next.rev.detached'), 'Info');
+  if ((r.pending ?? 0) > 0) toast(t('next.rev.waiting'), 'Info');
 }
 
 /** Select and scroll to a suggestion where the page draws it. False when it is not placed (detached). */
@@ -190,6 +192,9 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
   const suggestOn = suggestModeAvailable();
   const focusedSuggestion = !ui.splitOpen && ui.activeId ? revisions.find((r) => r.id === ui.activeId) ?? null : null;
   const focusedComment = !ui.splitOpen && ui.activeId ? comments.find((c) => c.id === ui.activeId) ?? null : null;
+  // re-check 8: not detached and drawn nowhere: it waits for its place (the text around it changed; its new context
+  // not arrived from the tab whose editor followed it)
+  const focusedWaits = !!focusedSuggestion && !focusedSuggestion.detached && !!editor && !editor.isDestroyed && !placedSuggestions(editor.state).has(focusedSuggestion.id);
 
   return (
     <div className="rev-wrap" id="revisionBarWrap">
@@ -336,6 +341,7 @@ export function RevisionBar({ ydoc, sectionMap, editor, comments, revisions }: P
             </button>
           </div>
           {focusedSuggestion.detached && <p className="rev-detached">{t('next.rev.detached')}</p>}
+          {focusedWaits && <p className="rev-detached">{t('next.rev.waiting')}</p>}
           <div className="rev-diff">
             {focusedSuggestion.original && <span className="rev-diff-del">{focusedSuggestion.original}</span>}
             {focusedSuggestion.proposed && <span className="rev-diff-ins">{focusedSuggestion.proposed}</span>}
