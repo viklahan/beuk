@@ -196,6 +196,34 @@ async function run(ed: Editor, e: Edit, mode: 'write' | 'suggest'): Promise<void
   }
 }
 
+/* Re-check 4: now and then, the paragraph holding the edit is joined to the one before (Backspace at its start, Write
+   mode): after the edit in Write mode, and in Suggest mode before Accept, with its suggestions pending. Drawn from its
+   own generator, so the cases above are the ones they were. Not with an Enter in the edit (it splits the paragraph in
+   Write mode only, before Accept), nor with a suggestion made at the paragraph's very start. */
+function joinIndex(ed: Editor, e: Edit): number | null {
+  if (e.actions.some((a) => a.k === 'key' && a.name === 'Enter')) return null;
+  const doc = ed.state.doc;
+  let pos = 0;
+  for (let i = 0; i < doc.childCount; i++) {
+    const c = doc.child(i);
+    // and no suggestion made exactly at its start: a pending insertion where the two paragraphs meet is detached by
+    // the join (fail closed; revision-suggest-lifecycle names it)
+    const at = [e.from, ...e.actions.flatMap((x) => (x.k === 'caret' ? [x.s] : []))];
+    if (i > 0 && c.isTextblock && doc.child(i - 1).isTextblock && at.every((p) => p > pos + 1) && e.to <= pos + c.nodeSize - 1) return i;
+    pos += c.nodeSize;
+  }
+  return null;
+}
+async function joinAt(ed: Editor, k: number) {
+  let pos = 0;
+  for (let i = 0; i < k; i++) pos += ed.state.doc.child(i).nodeSize;
+  ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, pos + 1)));
+  await key(ed, 'Backspace');
+  await tick();
+  await tick();
+}
+let joined = 0;
+
 const RUN_SEED = process.env.BEUK_PROP_SEED ? Number(process.env.BEUK_PROP_SEED) : (Math.random() * 2 ** 32) >>> 0;
 const CASES = Number(process.env.BEUK_PROP_CASES ?? 300);
 const BATCHES = 6;
@@ -212,8 +240,10 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
         const text = genDoc(r);
         const w = mountChapter(text);
         const edit = genEdit(r, w.ed);
-        const where = `run seed ${RUN_SEED}, case ${i} (seed ${caseSeed}): ${edit.label} in ${JSON.stringify(text)}`;
+        const k = mulberry32(caseSeed ^ 0x2545f491)() < 0.3 ? joinIndex(w.ed, edit) : null;
+        const where = `run seed ${RUN_SEED}, case ${i} (seed ${caseSeed}): ${edit.label}${k === null ? '' : `, then paragraph ${k} joined`} in ${JSON.stringify(text)}`;
         await run(w.ed, edit, 'write');
+        if (k !== null) await joinAt(w.ed, k);
         const wantText = w.text();
         const wantDoc = w.ed.state.doc.toJSON();
         if (wantText === text) {
@@ -228,6 +258,12 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
         expect(s.text(), `${where}: the words stay until Accept`).toBe(text);
         expect(s.stamp(), `${where}: not one Yjs change reached the chapter`).toBe(stamp);
         expect(s.revisions().length, `${where}: recorded`).toBeGreaterThan(0);
+        if (k !== null) {
+          s.setMode('write');
+          await joinAt(s.ed, k);
+          expect(s.revisions().filter((x) => x.detached), `${where}: none detached by the join`).toHaveLength(0);
+          joined++;
+        }
         const res = acceptSuggestions(s.ed, s.spine, s.sec, null);
         expect(res.detached, `${where}: none detached`).toBe(0);
         await tick();
@@ -242,6 +278,7 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
   it('compared enough cases', () => {
     // an edit that changes nothing in Write mode is skipped, with its count; the rest must be most of them
     expect(made + noChange).toBe(CASES);
+    console.log(`property: ${made} compared, ${joined} with a join`);
     expect(made, `seed ${RUN_SEED}: ${noChange} of ${CASES} changed nothing`).toBeGreaterThan(CASES * 0.8);
   });
 });

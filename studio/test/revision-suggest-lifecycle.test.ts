@@ -472,3 +472,17 @@ describe('a paragraph joined to the one before (re-check 4, Minor 1)', () => {
     await appliesOn(back, 0);
   });
 });
+
+describe('a pending insertion where two paragraphs meet (re-check 4)', () => {
+  it('typed at the very start of a paragraph, then that paragraph joined to the one before: detached (fail closed)', async () => {
+    const ch = mountOn(bookWith(ONE), 'ch1');
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'First', 0));
+    await type(ch.ed, 'YY');
+    await tick();
+    expect(ch.raw().map((r) => r.deleted)).toEqual(['']);
+    await join(ch);
+    expect(flags(ch)).toEqual([true]);
+    await nothingApplies(ch);
+  });
+});
