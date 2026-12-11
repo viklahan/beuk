@@ -362,7 +362,9 @@ function rescue(doc: PMNode, rec: { deleted: string; context: SuggestContext }, 
 /** A plain-text offset as a position: at a block boundary the start of the next block ('start') or the end of the one
  *  before ('end'). */
 function posOfOffset(idx: PlainIndex, off: number, doc: PMNode, side: 'start' | 'end'): number {
-  if (side === 'end' && off > 0) return Math.min(doc.content.size, idx.posAt(off - 1) + 1);
+  // words ending in a block break (a join's "\n": in this text only a break between blocks reads as "\n") end where the
+  // next block's text starts, not one past the end of the block before it (the gap between the two)
+  if (side === 'end' && off > 0 && idx.text[off - 1] !== '\n') return Math.min(doc.content.size, idx.posAt(off - 1) + 1);
   return idx.posAt(off);
 }
 

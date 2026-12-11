@@ -8,6 +8,7 @@ import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
+import { copiedSuggestions } from '../revision/carry';
 
 /* BEUK:chapterops — 1.0's structural edits on the section list (inventory
    B2; client/index.html chopRun / chopUndo / chopDelete / chopDuplicate /
@@ -403,7 +404,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       copy.title = t('chop.copyTitle', { title: name });
       // the copy's comments and suggestions are new notes, with ids of their own (an id is a note's key, notes.ts)
       if (Object.hasOwn(copy, 'comments')) copy.comments = freshNoteIds(copy.comments, 'cmt');
-      if (Object.hasOwn(copy, 'revisions')) copy.revisions = freshNoteIds(copy.revisions, 'sug');
+      if (Object.hasOwn(copy, 'revisions')) copy.revisions = copiedSuggestions(freshNoteIds(copy.revisions, 'sug'));
       secs.splice(i + 1, 0, copy);
       return { copyId: copy.id, origId: id, activeId: String(copy.id) };
     },

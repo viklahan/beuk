@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type * as Y from 'yjs';
 import { noteFieldOfKey, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { suggestModeAvailable } from './state';
+import { isNewFormSuggestion, mergeSuggestions, splitSuggestions } from './carry';
 import { sliceText, type RelPosJSON, type SliceJSON, type SuggestContext } from './suggest';
 
 /* Local-first Editorial Revision Studio data model & Yjs persistence.
@@ -518,7 +519,12 @@ export function splitChapterNotes(oldText: string, cut: number, text1: string, t
     }
   };
   place(notesOf(comments), 'comments');
-  place(notesOf(revisions), 'revisions');
+  // suggestions in the new form go by their words and context (carry.ts); the old offset form as comments do
+  const revs = notesOf(revisions);
+  place(revs.filter((r) => !isNewFormSuggestion(r)), 'revisions');
+  const s = splitSuggestions(oldText, cut, text1, text2, revs.filter(isNewFormSuggestion));
+  a.revisions.push(...s.a);
+  b.revisions.push(...s.b);
   return { a, b };
 }
 
@@ -546,10 +552,15 @@ export function mergeChapterNotes(textA: string, textB: string, joined: string, 
     const seen = new Set(a.map((n) => (isRec(n) ? n.id : undefined)));
     return b.map((n) => (isRec(n) && typeof n.id === 'string' && seen.has(n.id) ? { ...n, id: makeEditorialId(prefix) } : n));
   };
-  const ca = move(notesOf(first.comments), textA, 0), ra = move(notesOf(first.revisions), textA, 0);
+  const ca = move(notesOf(first.comments), textA, 0);
+  // suggestions in the new form go by their words and context (carry.ts); the old offset form as comments do
+  const nA = notesOf(first.revisions), nB = notesOf(second.revisions);
+  const m = mergeSuggestions(textA, textB, joined, nA.filter(isNewFormSuggestion), nB.filter(isNewFormSuggestion));
+  const ra = [...move(nA.filter((r) => !isNewFormSuggestion(r)), textA, 0), ...m.a];
+  const rb = [...move(nB.filter((r) => !isNewFormSuggestion(r)), textB, off), ...m.b];
   return {
     comments: [...ca, ...own(ca, move(notesOf(second.comments), textB, off), 'cmt')],
-    revisions: [...ra, ...own(ra, move(notesOf(second.revisions), textB, off), 'sug')],
+    revisions: [...ra, ...own(ra, rb, 'sug')],
   };
 }
 
