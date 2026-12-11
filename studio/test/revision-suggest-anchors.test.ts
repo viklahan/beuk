@@ -1564,6 +1564,33 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
     }
   });
 
+  /* Task 7, found by property.two-tab-drag (seed 1473296979): the B line itself dragged to the start. The binding keeps
+     the paragraph's common end ('," she said.'), so the items of B's "said" stay where they were and now read the A
+     line's "said"; the ride detaches the suggestion (its words moved, the mapping deleted them). The undo puts the B
+     line back on those items and re-points the anchors there (its own words). The redo moves the B line again: the
+     items stay under the A line's "said", so the entry the redo item carries (detached, as it stood before the undo)
+     must be written back, never left on items that now read other words. */
+  it('undo.drag-own, single tab and the other tab: the suggested line itself dragged, undone, redone: never on the A line', async () => {
+    const w = await twoTabs(OPT);
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    undoManager(w.t1.ed)?.stopCapturing();
+    dragB(w.t1.ed);
+    await tick();
+    undoManager(w.t1.ed)?.stopCapturing();
+    w.check('the drag, tab 1');
+    expect(readAnchor(w.t1.body, 's')).toEqual({ detached: true, rev: 1 });
+    await w.drain('the drag');
+    for (const s of ['undo', 'redo', 'undo', 'redo'] as const) {
+      step(w.t1.ed, s);
+      await tick();
+      w.check(`${s}, tab 1`);
+      await w.drain(s);
+      expect(docText(w.t2.ed), `${s}: the same text in both tabs`).toBe(docText(w.t1.ed));
+      if (s === 'undo') w.placedInBoth('s');
+      else w.refusedInBoth('s');
+    }
+  });
+
   // the ride's undo wrapper runs an undo whose item carries anchor entries inside one transaction, where the pop (and
   // y-tiptap's hand-over of the item's saved caret) comes before the page shows the undo; without entries the call is
   // left bare. The wrapper puts the caret back as the bare call places it. Compared with the same chapter holding a

@@ -274,9 +274,16 @@ function watchUndo(editor: Editor, binding: Binding): () => void {
     }
     const recs = new Map(store.read().map((r) => [r.id, r]));
     for (const [id, was] of before) {
-      if (!was || 'detached' in was) continue;
+      if (!was) continue;
       const r = recs.get(id);
       if (!r || r.detached === true || r.rev !== was.rev || typeof r.deleted !== 'string') continue;
+      if ('detached' in was) {
+        // detached before the step this pop brings back (a redo of a drag of the suggestion's own line: its words moved,
+        // the binding's kept items now read another line's identical words): detached again, never left placed there
+        const now = readAnchor(body, id);
+        if (now && !('detached' in now)) writeAnchor(body, id, { detached: true, rev: was.rev });
+        continue;
+      }
       // only on its own words, exactly: never a guess (absOf follows `redone` to the words the undo brought back)
       const at = resolveAnchors(place, doc, was);
       if (!at || plainBetween(doc, at.from, at.to) !== r.deleted) continue;
