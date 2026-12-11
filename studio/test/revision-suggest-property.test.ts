@@ -52,7 +52,8 @@ function genDoc(r: Rng): string {
   return blocks.join('\n\n');
 }
 
-type Action = { k: 'type'; s: string } | { k: 'key'; name: 'Backspace' | 'Delete' | 'Enter' };
+/** `caret`: put the caret at `w` in Write mode, `s` in Suggest mode (the words move in one and not the other). */
+type Action = { k: 'type'; s: string } | { k: 'key'; name: 'Backspace' | 'Delete' | 'Enter' } | { k: 'caret'; w: number; s: number };
 type Edit = { from: number; to: number; actions: Action[]; label: string };
 
 /** Positions inside textblocks (a caret can be there), in document order. */
@@ -84,7 +85,27 @@ function genEdit(r: Rng, ed: Editor): Edit {
     const b = pick(r, places);
     return a <= b ? [a, b] : [b, a];
   };
-  switch (int(r, 0, 7)) {
+  switch (int(r, 0, 9)) {
+    case 8:
+    case 9: {
+      // two suggestions, then an edit at the end of the OLDER one (re-review: the property test never reached it)
+      const p1 = at;
+      const others = places.filter((x) => x !== p1);
+      const p2 = pick(r, others.length ? others : places);
+      const a = word(r);
+      const b = word(r);
+      const p2w = p2 + (p2 > p1 ? a.length : 0);
+      const backW = p1 + a.length + (p2 < p1 ? b.length : 0);
+      const last = pick(r, ['Backspace', 'Delete', 'type'] as const);
+      const c = word(r);
+      const tail: Action[] = last === 'type' ? [{ k: 'type', s: c }] : [{ k: 'key', name: last }];
+      return {
+        from: p1,
+        to: p1,
+        actions: [{ k: 'type', s: a }, { k: 'caret', w: p2w, s: p2 }, { k: 'type', s: b }, { k: 'caret', w: backW, s: p1 }, ...tail],
+        label: `type "${a}" at ${p1}, "${b}" at ${p2}, then ${last === 'type' ? `type "${c}"` : last} at the end of "${a}"`,
+      };
+    }
     case 0: {
       const s = word(r);
       return { from: at, to: at, actions: [{ k: 'type', s }], label: `type "${s}" at ${at}` };
@@ -119,10 +140,11 @@ function genEdit(r: Rng, ed: Editor): Edit {
   }
 }
 
-async function run(ed: Editor, e: Edit): Promise<void> {
+async function run(ed: Editor, e: Edit, mode: 'write' | 'suggest'): Promise<void> {
   ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, e.from, e.to)));
   for (const a of e.actions) {
-    if (a.k === 'type') await type(ed, a.s);
+    if (a.k === 'caret') ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, mode === 'write' ? a.w : a.s)));
+    else if (a.k === 'type') await type(ed, a.s);
     else await key(ed, a.name);
   }
   await tick();
@@ -145,7 +167,7 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
         const w = mountChapter(text);
         const edit = genEdit(r, w.ed);
         const where = `run seed ${RUN_SEED}, case ${i} (seed ${caseSeed}): ${edit.label} in ${JSON.stringify(text)}`;
-        await run(w.ed, edit);
+        await run(w.ed, edit, 'write');
         const wantText = w.text();
         const wantDoc = w.ed.state.doc.toJSON();
         if (wantText === text) {
@@ -156,7 +178,7 @@ describe(`Accept gives what Write mode gives: generated cases (seed ${RUN_SEED})
         const s = mountChapter(text);
         s.setMode('suggest');
         const stamp = s.stamp();
-        await run(s.ed, edit);
+        await run(s.ed, edit, 'suggest');
         expect(s.text(), `${where}: the words stay until Accept`).toBe(text);
         expect(s.stamp(), `${where}: not one Yjs change reached the chapter`).toBe(stamp);
         expect(s.revisions().length, `${where}: recorded`).toBeGreaterThan(0);
