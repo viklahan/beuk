@@ -486,3 +486,17 @@ describe('a pending insertion where two paragraphs meet (re-check 4)', () => {
     await nothingApplies(ch);
   });
 });
+
+describe('a record without occ (a shape no build writes now)', () => {
+  it('opened from a backup: detached when first placed, never searched for', async () => {
+    const ydoc = bookWith(ONE);
+    await suggested(ydoc);
+    cleanupChapters();
+    const book = exportBook(ydoc) as Rec & { sections: Rec[] };
+    for (const s of book.sections) for (const r of (s.revisions as Rec[] | undefined) ?? []) delete r.occ;
+    const back = await opened(importBook(parseBackup(backupJson(book))!).ydoc);
+    expect(back.raw().map((r) => r.occ ?? null)).toEqual([null]);
+    expect(flags(back)).toEqual([true]);
+    await nothingApplies(back);
+  });
+});

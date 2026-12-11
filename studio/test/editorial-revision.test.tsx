@@ -458,8 +458,11 @@ describe('Editorial Revision Studio — localization & unified tooltips', () => 
     const ch = book.sections.find((s) => s.kind === 'body' && s.type === 'chapter' && String(s.content || '').length > 40)!;
     const text = String(ch.content);
     ch.comments = [{ id: 'cmt_x', category: 'plot', anchor: buildAnchor(text, 0, 12), body: 'From the backup', replies: [], resolved: false, createdAt: '', updatedAt: '' }];
-    // the stored form (BEUK:suggest): placed by its context, as a backup carries no relative positions that mean anything here
-    ch.revisions = [{ id: 'sug_x', author: 'dev_x', createdAt: '', updatedAt: '', from: null, to: null, slice: { content: [{ type: 'text', text: 'KEPT' }] }, deleted: text.slice(0, 4), context: { before: '', after: text.slice(4, 28) } }];
+    // the stored form (BEUK:suggest): placed by its context, as a backup carries no relative positions that mean anything here.
+    // `occ` as the studio writes it (record.ts newRecord): its words with that context stood once when it was made. A
+    // record without `occ` is never placed by a search (re-check 2; revision-suggest-lifecycle pins it), and the search
+    // still checks they stand once now
+    ch.revisions = [{ id: 'sug_x', author: 'dev_x', createdAt: '', updatedAt: '', from: null, to: null, slice: { content: [{ type: 'text', text: 'KEPT' }] }, deleted: text.slice(0, 4), context: { before: '', after: text.slice(4, 28) }, occ: { n: 1 } }];
     await openStudio(book);
     const host = document.getElementById('manuscript') as MsHost;
     // the first chapter with words opens; make sure it is this one
