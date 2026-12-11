@@ -20,5 +20,7 @@ Fill in Project Settings before the first export, not the last.
 
 ## Sources
 - W3C: [WCAG 2.2, success criteria 2.4.4 Link Purpose (In Context) and 3.1.1 Language of Page](https://www.w3.org/TR/WCAG/)
+- W3C WAI: [Understanding 3.1.1 Language of Page](https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html), on pronunciation rules
+- W3C WAI: [Understanding 3.1.2 Language of Parts](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html), on speaking in the right accent
 
 Checked against the W3C's pages on 11 December 2026.

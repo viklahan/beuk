@@ -3,7 +3,7 @@ title: Two faces
 blurb: The body font and the heading font, the faces on offer, and the display faces kept for headings.
 guide: typeset-a-chapter
 ---
-Most books are set in two typefaces: one that is easy to read for hours, and one that announces each chapter. Font Pairing chooses them.
+A book can be set in two typefaces: one that is easy to read for hours, and one that announces each chapter. Font Pairing chooses them.
 
 ## Steps
 1. Under **Font Pairing**, **Body Font** sets the running text and **Heading Font** sets chapter titles and the other headings. Choose each from its list, and the preview changes as you go.
@@ -24,5 +24,7 @@ Choose the body face for long reading and the heading face for character. The he
 
 ## Sources
 - SIL International: [OFL-FAQ](https://openfontlicense.org/ofl-faq/), questions 1.1 (books and print), 1.12 (embedding in a document) and 1.13 (embedding does not change the document's licence)
+- SIL International: [What can I do with OFL fonts?](https://openfontlicense.org/how-to-use-ofl-fonts/), "you can use them for books", and "the only restrictions are on selling the font by itself"
+- MyFonts: [Tips for scripts](https://www.myfonts.com/a/font/content/the-font-manual/tips-for-scripts), "Never set all-cap copy in a script typeface"
 
 Checked on 11 December 2026.

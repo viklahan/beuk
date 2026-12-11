@@ -12,17 +12,17 @@ When no face in the library is right, you can bring your own. Beuk keeps it with
 2. The face joins every font picker in the studio: body, headings, the Theme Creator and the cover maker. Upload the same family again and the new file replaces the old one. Remove it and the book falls back to a library face.
    say: The face joins every font picker in the studio: body, headings, the theme creator and the cover maker. Upload the same family again and the new file replaces the old. Remove it, and the book falls back to a library face.
    do: show "Upload a Font"
-3. The EPUB carries the font file inside it, and print sets the face as it is loaded. A Word file names the font but cannot carry it.
-   say: The EPUB carries the font file inside it, and print sets the face as it's loaded here. A Word file names the font but can't carry it.
+3. The EPUB carries the font file inside it, and print sets the face as it is loaded. The Word file Beuk makes names the font but does not carry it.
+   say: The EPUB carries the font file inside it, and print sets the face as it's loaded here. The Word file Beuk makes names the font but doesn't carry it.
    do: show "Your Fonts"
 4. Only upload a font you have the rights to embed. A font's licence says whether it can be embedded in a document and an ebook you sell. The SIL Open Font License allows both. Other licences differ, so read yours.
    say: Only upload a font you have the rights to embed. Its licence says whether it can be embedded in a document and an ebook you sell. The SIL Open Font License allows both. Other licences differ, so read yours.
    do: show "Your Fonts"
 
 ## Takeaway
-Check the licence before you upload. Your font then travels inside the EPUB and sets the print interior; a Word file only names it.
+Check the licence before you upload. Your font then travels inside the EPUB and sets the print interior; Beuk's Word file only names it.
 
 ## Sources
-- SIL International: [OFL-FAQ](https://openfontlicense.org/ofl-faq/), questions 1.12 (embedding in a document) and 1.16 (ebooks)
-
+- SIL International: [OFL-FAQ](https://openfontlicense.org/ofl-faq/), questions 1.12 (embedding in a document), 1.15 (fonts carried inside a document's files) and 1.16 (ebooks)
+- SIL International: [What can I do with OFL fonts?](https://openfontlicense.org/how-to-use-ofl-fonts/), "the only restrictions are on selling the font by itself"
 Checked on 11 December 2026.

@@ -21,5 +21,6 @@ The label is only worth what's behind it: write a summary a reader can rely on.
 
 ## Sources
 - W3C: [EPUB Accessibility 1.1, Package metadata and Conformance reporting](https://www.w3.org/TR/epub-a11y-11/)
+- DAISY Knowledge Base: [accessibilityFeature](https://kb.daisy.org/publishing/docs/metadata/schema.org/accessibilityFeature.html), whose values include structuralNavigation and tableOfContents
 
-Checked against the W3C's pages on 11 December 2026.
+Checked against the W3C's and DAISY's pages on 11 December 2026.

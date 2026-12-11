@@ -3,7 +3,7 @@ title: Paragraph rhythm
 blurb: Indented or spaced paragraphs, how deep the indent goes, and whether lines are justified and hyphenated.
 guide: typeset-a-chapter
 ---
-A page of fiction usually marks a new paragraph with an indent; a page of nonfiction often uses a space instead. Paragraph Rhythm sets which, and how the lines of each paragraph sit.
+Most books mark a new paragraph with an indent; a book with large blocks of technical material may use a space instead. Paragraph Rhythm sets which, and how the lines of each paragraph sit.
 
 ## Steps
 1. Under **Paragraph Rhythm**, **Paragraph Spacing Mode** offers **Traditional · First-line Indent** and **Modern · Block Spacing**. Try block spacing and watch the preview open up.

@@ -22,6 +22,8 @@ Reading ease puts a number on the shape of the prose: how long the sentences are
 A low score on a chapter may be exactly what that chapter needs. Use the chart to find where the prose changes shape, not to grade it.
 
 ## Sources
-- Rudolph Flesch: [A new readability yardstick](https://doi.org/10.1037/h0057532), *Journal of Applied Psychology* 32 (3), 221–233 (1948)
+- Rudolf Flesch: [How to Write Plain English, chapter 2, "Let's Start With the Formula"](https://pages.stern.nyu.edu/~wstarbuc/Writing/Flesch.htm), the formula in Flesch's own words
+- Readability Formulas: [The Flesch Reading Ease formula](https://readabilityformulas.com/learn-about-the-flesch-reading-ease-formula/), on its 1948 paper, "A New Readability Yardstick"
+- Wikipedia: [Flesch–Kincaid readability tests](https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests), devised "to evaluate the readability of an English text"
 
 Checked on 11 December 2026.

@@ -22,6 +22,7 @@ Beuk's accessibility check is built in and runs in your browser. It is not DAISY
 A machine finds what is missing. A reader finds the rest.
 
 ## Sources
+- W3C: [EPUBCheck](https://github.com/w3c/epubcheck), "the official conformance checker for EPUB publications"
 - DAISY Consortium: [Ace by DAISY](https://daisy.org/activities/software/ace/)
 - DAISY Knowledge Base: [Ace by DAISY](https://kb.daisy.org/publishing/docs/epub/validation/ace.html)
 - Directive (EU) 2019/882: [Article 2](https://www.legislation.gov.uk/eudr/2019/882/article/2)
@@ -29,4 +30,4 @@ A machine finds what is missing. A reader finds the rest.
 - Directive (EU) 2019/882: [Article 4(5), microenterprises, in the full text](https://www.legislation.gov.uk/eudr/2019/882)
 - Directive (EU) 2019/882: [Article 31](https://www.legislation.gov.uk/eudr/2019/882/article/31)
 
-Checked against DAISY's pages and the Directive's text on 11 December 2026.
+Checked against DAISY's pages, the EPUBCheck project page and the Directive's text on 11 December 2026.
