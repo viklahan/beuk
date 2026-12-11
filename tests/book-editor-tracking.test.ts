@@ -128,3 +128,35 @@ test('normalizeDoc keeps a document with spacing as it is', () => {
   // deleting the whole span's words leaves no stray character
   assert.equal(toText(para(S.text('a '), S.text(' d'))), 'a  d');
 });
+
+/* Review fix pass (2026-12-11), I1 — one rule for backslashes before a form ("{trk:" or one of the six tags "<s>",
+   "</s>", "<sup>", "</sup>", "<sub>", "</sub>"), the same in the editor and on every surface: a run of n backslashes
+   right before the form is n >> 1 backslashes the writer typed, and the form is the writer's characters (the escape)
+   when n is odd, the span or the mark when n is even. A backslash anywhere else is a character, as before. */
+const B2 = BS + BS, B3 = BS + BS + BS;
+test('I1: a run of backslashes before a form: each two is one backslash, an odd one over is the escape', () => {
+  assert.deepEqual(runs(modelled('a ' + B2 + '{trk:wide|b} c')), [['a ' + BS, []], ['b', ['tracking:wide']], [' c', []]]);
+  assert.deepEqual(runs(modelled('a ' + B3 + '{trk:wide|b} c')), [['a ' + BS + '{trk:wide|b} c', []]]);
+  assert.deepEqual(runs(modelled('a ' + B2 + '<s>b</s> c')), [['a ' + BS, []], ['b', ['s']], [' c', []]]);
+  assert.deepEqual(runs(modelled('a ' + B3 + '<sup> c')), [['a ' + BS + '<sup> c', []]]);
+  assert.deepEqual(runs(modelled('<s>x' + B2 + '</s>')), [['x' + BS, ['s']]]);
+  // elsewhere a backslash is a character, two of them two
+  assert.deepEqual(runs(modelled('a ' + B2 + ' b')), [['a ' + B2 + ' b', []]]);
+});
+
+test('I1: the writer\'s own backslash before spaced words or a mark is written doubled, so it never becomes the escape', () => {
+  const cases: [Node, string][] = [
+    [para(S.text('a ' + BS), S.text('b', [trk('wide')]), S.text(' c')), 'a ' + B2 + '{trk:wide|b} c'],
+    [para(S.text('a ' + B2), S.text('b', [trk('wide')])), 'a ' + B2 + B2 + '{trk:wide|b}'],
+    [para(S.text('a ' + BS), S.text('b', [S.marks.s!.create()])), 'a ' + B2 + '<s>b</s>'],
+    [para(S.text('x' + BS, [S.marks.sup!.create()]), S.text(' y')), '<sup>x' + B2 + '</sup> y'],
+    [para(S.text('a ' + BS + '{trk:wide|b} c')), 'a ' + B3 + '{trk:wide|b} c'],
+    [para(S.text('a ' + BS + '<s> c')), 'a ' + B3 + '<s> c'],
+    [para(S.text('a ' + BS, [trk('open')]), S.text('b', [trk('wide')])), '{trk:open|a ' + BS + '}{trk:wide|b}'],
+  ];
+  for (const [doc, want] of cases) {
+    assert.equal(toText(doc), want);
+    assert.ok(toDoc(want).eq(doc), `${JSON.stringify(want)} reads back differently`);
+    modelled(want);
+  }
+});

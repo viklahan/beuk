@@ -192,6 +192,12 @@ describe('spaced words; a span\'s opening typed as words', () => {
     expect(edit('One {trk:wide|two} four', 'two', 'a}b')).toBeNull();
     expect(edit('One {trk:wide|two} four', 'two', 'a{b')).toBeNull();
   });
+  it('a backslash of the writer\'s right before spaced words or a mark: found as one, and a change that ends in one writes it doubled (review fix pass, I1)', () => {
+    expect(found('a \\\\{trk:wide|b} c', O('\\'))).toEqual(['\\']);
+    expect(edit('a x{trk:wide|b} c', 'x', '\\')).toBe('a \\\\{trk:wide|b} c');
+    expect(edit('a x<s>b</s> c', 'x', 'y\\')).toBe('a y\\\\<s>b</s> c');
+    expect(edit('a \\\\{trk:wide|b} c', '\\', '')).toBe('a {trk:wide|b} c');
+  });
 });
 
 /* ---- the book ---- */

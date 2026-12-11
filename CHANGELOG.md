@@ -11,12 +11,22 @@ the small bar that comes up over a selection; its menu shows each step at its ow
 spacing away. The same steps are in the Kerning popover, when Project Settings shows it on the toolbar.
 
 The words are the writer's own and never change; only their spacing does. They are spaced in the preview, print,
-the EPUB, the standalone HTML, Word and a beta reader's share. Word counts, Insights, the narrator's script and the
-Markdown export give the words alone. A book with no spaced words builds exactly as before. Typing in or beside
-spaced words never breaks them; a brace typed inside them is set outside the spacing. Find and Replace finds words
-inside spaced words and keeps their spacing. Spacing is a change of form, so Suggest mode refuses it, as it refuses
-any other. An import never makes spacing: characters in a file that spell its form ("{trk:") stay the
-words they are.
+the EPUB (the studio's and the server's), the standalone HTML, Word and a beta reader's share. In Word the step is
+measured on the 12 pt body, so spaced words in a heading get less than their step (noted, not changed). Word counts,
+Insights, the narrator's script (its text and its Word file) and the Markdown export give the words alone. A book
+with no spaced words builds exactly as before; a span written inside a log block is the characters typed there.
+
+Spacing is set line by line. Enter or Shift-Enter inside spaced words closes them before the break and opens them
+again after it, and spacing set over a line break spaces each line's words. A brace typed inside spaced words is
+set outside the spacing. Spacing is refused, with a message saying why, on words that hold a brace or text kept as
+typed. Find and Replace finds words inside spaced words and keeps their spacing. Spacing is a change of form, so
+Suggest mode refuses it, as it refuses any other.
+
+A backslash typed right before spaced words, or before a struck, raised or lowered word, stays a backslash, and
+the spacing or the mark stays too. In the stored text two backslashes before the form are one the writer typed;
+one more makes the form the writer's characters. The editor, every surface and every import read it the same way.
+A count of the live books (2026-12-11) found no backslash before either form, so no stored book changes meaning.
+An import never makes spacing: characters in a file that spell its form ("{trk:") stay the words they are.
 
 The Kerning popover also sets the spacing of the chapter headings: Tight, Standard, Open or Wide, the steps the book
 already draws and the Style tab offers. A live specimen of the heading shows the choice. Every new control has its

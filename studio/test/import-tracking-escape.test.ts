@@ -22,7 +22,8 @@ const bare = (content: string): string[] => {
   for (const l of String(content || '').split(NL)) {
     if (/^:::\s+log\b/.test(l)) { raw = true; continue; }
     if (raw) { if (/^:::\s*$/.test(l)) raw = false; continue; }
-    for (const m of l.matchAll(/\{trk:/g)) if (m.index === 0 || l.charAt(m.index - 1) !== BS) out.push(l);
+    // review fix pass (2026-12-11), I1: a run of backslashes before it is the escape only when it is odd
+    for (const m of l.matchAll(/\{trk:/g)) { let n = 0; while (m.index - n > 0 && l.charAt(m.index - n - 1) === BS) n++; if (n % 2 === 0) out.push(l); }
   }
   return out;
 };
@@ -67,7 +68,8 @@ describe('a "{trk:" that arrives in a file is the writer\'s words: stored escape
     const c = String(chapter(g, /Dawn/)?.content);
     const blocks = blocksOf(c);
     expect(blocks, shape(g)).toContain('Say ' + BS + '{trk:wide|hello} here.');
-    expect(blocks, shape(g)).toContain('A typed ' + BS + BS + '{trk:snug|slash} stays.');
+    // the file's backslash kept, written doubled (review fix pass, I1: two are one typed), and the escape added
+    expect(blocks, shape(g)).toContain('A typed ' + BS + BS + BS + '{trk:snug|slash} stays.');
     expect(c, shape(g)).toContain(BS + '{trk:wide|Inn}');
     expect(c, shape(g)).toContain('A ' + BS + '{trk:display|note}.');
     expect(bare(c), shape(g)).toEqual([]);
@@ -88,5 +90,26 @@ describe('a "{trk:" that arrives in a file is the writer\'s words: stored escape
     const rec = g.rep.items.find((it) => it.kind === 'table');
     expect(blocksOf(c), JSON.stringify(rec)).toContain(String(rec?.data?.block).trim());
     expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  }, 120_000);
+});
+
+/* Review fix pass (2026-12-11), I1 — a backslash a file holds right before "{trk:" or one of the six tags is the
+   writer's character: stored doubled (two are one), and the form still takes the escape; Markdown's own runs are
+   read as Markdown reads them ("\\" one backslash, "\{" the escape). */
+describe('a backslash a file holds right before a form is the writer\'s character', () => {
+  it('txt: before "{trk:" and before a tag, the backslash kept and the form still words', async () => {
+    const g = await importFile('slash.txt', null, ['Chapter 1: Dawn', 'A ' + BS + '{trk:wide|b} and ' + BS + '<s>c' + BS + '</s> d.', 'Chapter 2: Noon', 'The second.'].join(NL + NL) + NL);
+    const para = 'A ' + BS + BS + BS + '{trk:wide|b} and ' + BS + BS + BS + '<s>c' + BS + BS + BS + '</s> d.';
+    expect(blocksOf(String(chapter(g, /Dawn/)?.content)), shape(g)).toEqual([para]);
+    expect(editorKeeps(para)).toEqual({ same: true, raw: 0 });
+    expect(figures(g), 'the tally accounts for every character of the file').toEqual(CLEAR);
+  }, 120_000);
+
+  it('md: "\\\\" before "{trk:" is a backslash and the words; "\\\\" before a tag is a backslash and the mark', async () => {
+    const md = ['# Chapter 1: Dawn', 'A ' + BS + BS + '{trk:wide|b} here.', 'C ' + BS + BS + '<s>d</s> there.', '# Chapter 2: Noon', 'The second.'].join(NL + NL) + NL;
+    const g = await importFile('slash.md', null, md);
+    const c = String(chapter(g, /Dawn/)?.content);
+    expect(blocksOf(c).slice(0, 2), shape(g)).toEqual(['A ' + BS + BS + BS + '{trk:wide|b} here.', 'C ' + BS + BS + '<s>d</s> there.']);
+    expect(bare(c), shape(g)).toEqual([]);
   }, 120_000);
 });

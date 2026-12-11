@@ -49,3 +49,26 @@ test('reader page: the spacing rules ride only on a page that holds a span; any 
   assert.equal(plain.includes('trk-'), false);
   assert.equal(plain, page('A plain word, and ' + BS + '{trk:wide|x} typed.'));
 });
+
+/* Review fix pass (2026-12-11). I1: a run of backslashes right before "{trk:" or a sup/sub/s tag: each two are one
+   backslash the writer typed, an odd one over is the escape (the studio's rule). C1: the spans the editor writes
+   either side of a line break, and an older span holding one. */
+test('I1: two backslashes before a span or a mark are one typed, and the span or the mark is set', () => {
+  assert.match(html('a ' + BS + BS + '{trk:wide|b} c'), new RegExp('a \\\\<span class="trk trk-wide">b</span> c'));
+  assert.match(html('a ' + BS + BS + BS + '{trk:wide|b} c'), new RegExp('a \\\\\\{trk:wide\\|b\\} c'));
+  assert.match(html('a ' + BS + BS + '<s>b</s> c'), new RegExp('a \\\\<s>b</s> c'));
+  assert.match(html('a ' + BS + BS + BS + '<s>b</s> c'), new RegExp('a \\\\&lt;s&gt;b&lt;/s&gt; c'));
+  assert.match(html('<sup>x' + BS + BS + '</sup> y'), new RegExp('<sup class="wmark">x\\\\</sup> y'));
+  // a redaction's width reads the words the same way
+  // ("a\bc": four characters; with the old one-backslash reading it was "a\<s>bc</s>", ten)
+  assert.match(html('x ||a' + BS + BS + '<s>bc</s>|| y'), /x <span class="redacted">████<\/span> y/);
+});
+
+test('C1: spans either side of a line break, and an older span holding one, are set; the syntax never shows', () => {
+  for (const t of ['A {trk:wide|one}' + BS + '\n{trk:wide| two} b.', 'A {trk:wide|one}\n{trk:wide| two} b.', 'A {trk:wide|one' + BS + '\ntwo} b.', 'A {trk:wide|one\ntwo} b.']) {
+    const h = html(t);
+    assert.match(h, /class="trk trk-wide"/, t);
+    assert.equal(h.includes('{trk'), false, t);
+    assert.match(page(t), /\.rd-page \.trk-wide\{letter-spacing:\.12em\}/, t);
+  }
+});

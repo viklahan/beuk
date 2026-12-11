@@ -25244,7 +25244,7 @@ Gemini's, as received except ar (below). Noticed, not changed: pt "Próximo" usu
 
 ### `next.kerning.stepDisplay`
 
-Gemini's, as received (de, it and nl keep the English "Display"). Noticed, not changed: ru "Акцидент." is a clipped abbreviation.
+Gemini's, as received (de, it and nl keep the English "Display"). Noticed, not changed: ru "Акцидент." is a clipped abbreviation. Noted doubt (review, 2026-12-11; not changed): ar "عرض" commonly means "show", "display" or "width"; in a menu of spacing steps it may read as an action ("Show"). For the native reader to settle.
 
 - **en** (source, unapproved): Display
 - **es** Español: `Titular`
@@ -25324,20 +25324,20 @@ Claude's draft: the Spacing button's tooltip.
 
 ### `next.kerning.refused`
 
-Claude's draft: the toast when spacing cannot be set on the selected words (a brace, a line break where the page does not join lines, or text kept as typed). In Suggest mode the existing `next.rev.suggestKeepsWords` is shown instead.
+Claude's draft: the toast when spacing cannot be set on the selected words (a brace, or text kept as typed). Reworded in the review fix pass (2026-12-11) in all 15: a line break no longer blocks spacing (it is set line by line), so the line-break item was taken out of each draft. In Suggest mode the existing `next.rev.suggestKeepsWords` is shown instead.
 
-- **en** (source, unapproved): Spacing can’t be set here: these words hold something it would change (a “{”, a “}”, a line break, or text kept as typed).
-- **es** Español: `Aquí no se puede aplicar el espaciado: estas palabras contienen algo que cambiaría (una «{», una «}», un salto de línea o texto conservado tal cual).`
-- **fr** Français: `Impossible d’appliquer l’espacement ici : ces mots contiennent quelque chose qu’il modifierait (un « { », un « } », un saut de ligne ou du texte gardé tel quel).`
-- **de** Deutsch: `Der Abstand lässt sich hier nicht setzen: Diese Wörter enthalten etwas, das er verändern würde (ein „{“, ein „}“, einen Zeilenumbruch oder unverändert übernommenen Text).`
-- **it** Italiano: `Qui non si può applicare la spaziatura: queste parole contengono qualcosa che cambierebbe (una «{», una «}», un a capo o testo mantenuto così com’è).`
-- **pt** Português: `Não é possível aplicar o espaçamento aqui: estas palavras contêm algo que ele alteraria (uma «{», uma «}», uma quebra de linha ou texto mantido tal como foi escrito).`
-- **nl** Nederlands: `Letterafstand kan hier niet: deze woorden bevatten iets wat erdoor zou veranderen (een ‘{’, een ‘}’, een regeleinde of tekst die is bewaard zoals getypt).`
-- **pl** Polski: `Nie można tu ustawić odstępów: te słowa zawierają coś, co by się zmieniło („{”, „}”, podział wiersza lub tekst zachowany tak, jak wpisano).`
-- **ru** Русский: `Здесь нельзя задать интервал: в этих словах есть то, что он изменил бы («{», «}», перенос строки или текст, сохранённый как набран).`
-- **tr** Türkçe: `Burada aralık verilemez: bu sözcüklerde aralığın değiştireceği bir şey var (bir “{”, bir “}”, bir satır sonu ya da yazıldığı gibi tutulan metin).`
-- **ar** العربية: `لا يمكن ضبط التباعد هنا: في هذه الكلمات ما سيغيّره («{» أو «}» أو فاصل سطر أو نص محفوظ كما كُتب).`
-- **hi** हिन्दी: `यहाँ अंतराल नहीं लगाया जा सकता: इन शब्दों में कुछ ऐसा है जिसे यह बदल देगा (“{”, “}”, पंक्ति-विराम, या जैसा लिखा वैसा रखा गया पाठ)।`
-- **mr** मराठी: `येथे अंतर लावता येत नाही: या शब्दांत असे काही आहे जे ते बदलेल (“{”, “}”, ओळ-खंड किंवा जसा लिहिला तसा ठेवलेला मजकूर).`
-- **ja** 日本語: `ここには字間を設定できません。この語には字間設定で変わってしまうもの（「{」「}」、改行、入力どおりに保たれた文字）が含まれています。`
-- **zh-Hans** 简体中文: `此处无法设置字距：这些文字中含有会被它改变的内容（“{”“}”、换行或按原样保留的文字）。`
+- **en** (source, unapproved): Spacing can’t be set here: these words hold something it would change (a “{”, a “}”, or text kept as typed).
+- **es** Español: `Aquí no se puede aplicar el espaciado: estas palabras contienen algo que cambiaría (una «{», una «}» o texto conservado tal cual).`
+- **fr** Français: `Impossible d’appliquer l’espacement ici : ces mots contiennent quelque chose qu’il modifierait (un « { », un « } » ou du texte gardé tel quel).`
+- **de** Deutsch: `Der Abstand lässt sich hier nicht setzen: Diese Wörter enthalten etwas, das er verändern würde (ein „{“, ein „}“ oder unverändert übernommenen Text).`
+- **it** Italiano: `Qui non si può applicare la spaziatura: queste parole contengono qualcosa che cambierebbe (una «{», una «}» o testo mantenuto così com’è).`
+- **pt** Português: `Não é possível aplicar o espaçamento aqui: estas palavras contêm algo que ele alteraria (uma «{», uma «}» ou texto mantido tal como foi escrito).`
+- **nl** Nederlands: `Letterafstand kan hier niet: deze woorden bevatten iets wat erdoor zou veranderen (een ‘{’, een ‘}’ of tekst die is bewaard zoals getypt).`
+- **pl** Polski: `Nie można tu ustawić odstępów: te słowa zawierają coś, co by się zmieniło („{”, „}” lub tekst zachowany tak, jak wpisano).`
+- **ru** Русский: `Здесь нельзя задать интервал: в этих словах есть то, что он изменил бы («{», «}» или текст, сохранённый как набран).`
+- **tr** Türkçe: `Burada aralık verilemez: bu sözcüklerde aralığın değiştireceği bir şey var (bir “{”, bir “}” ya da yazıldığı gibi tutulan metin).`
+- **ar** العربية: `لا يمكن ضبط التباعد هنا: في هذه الكلمات ما سيغيّره («{» أو «}» أو نص محفوظ كما كُتب).`
+- **hi** हिन्दी: `यहाँ अंतराल नहीं लगाया जा सकता: इन शब्दों में कुछ ऐसा है जिसे यह बदल देगा (“{”, “}”, या जैसा लिखा वैसा रखा गया पाठ)।`
+- **mr** मराठी: `येथे अंतर लावता येत नाही: या शब्दांत असे काही आहे जे ते बदलेल (“{”, “}” किंवा जसा लिहिला तसा ठेवलेला मजकूर).`
+- **ja** 日本語: `ここには字間を設定できません。この語には字間設定で変わってしまうもの（「{」「}」や入力どおりに保たれた文字）が含まれています。`
+- **zh-Hans** 简体中文: `此处无法设置字距：这些文字中含有会被它改变的内容（“{”“}”或按原样保留的文字）。`

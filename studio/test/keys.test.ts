@@ -110,6 +110,15 @@ describe('the next.* keys are in the catalog (step 6)', () => {
       }
     }
   });
+  it('the refusal says what blocks spacing: a "{", a "}" or text kept as typed, and no longer a line break (review fix pass, 2026-12-11: spacing over a line break is set line by line)', () => {
+    const lineBreak: Record<string, string> = { en: 'line break', es: 'salto de línea', fr: 'saut de ligne', de: 'Zeilenumbruch', it: 'a capo', pt: 'quebra de linha', nl: 'regeleinde', pl: 'podział wiersza', ru: 'перенос строки', tr: 'satır sonu', ar: 'فاصل سطر', hi: 'पंक्ति-विराम', mr: 'ओळ-खंड', ja: '改行', 'zh-Hans': '换行' };
+    for (const code of meta.order) {
+      const r = pack(code)['next.kerning.refused']!;
+      expect(lineBreak[code], code).toBeTruthy();
+      expect(r.includes(lineBreak[code]!), `${code}: ${r}`).toBe(false);
+      expect(r.includes('{') && r.includes('}'), `${code}: ${r}`).toBe(true);
+    }
+  });
   it('every interface language has every key, as non-empty text, with the English placeholders byte for byte', () => {
     const e = pack('en');
     for (const code of meta.order) {

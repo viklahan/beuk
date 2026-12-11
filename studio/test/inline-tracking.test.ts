@@ -1,7 +1,7 @@
 // @vitest-environment node
 import 'fake-indexeddb/auto';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { importFile, setupImport, type Api } from './import-given';
+import { importFile, setupImport, standInCanvas, type Api } from './import-given';
 
 /* Letter spacing on chosen words (V, 2026-12-10; docs/superpowers/specs/2026-12-10-letter-spacing-design.md, approach
    B): the stored form "{trk:STEP|WORDS}", STEP one of tight, snug, open, wide, display. This file holds the showing:
@@ -15,8 +15,9 @@ const BS = String.fromCharCode(92);
 const STEPS = ['tight', 'snug', 'open', 'wide', 'display'] as const;
 
 beforeAll(async () => {
-  await setupImport('inline-tracking', ['inlineMd', 'contentBlocksToHtml', 'buildBookCss', 'countWords', 'insCleanText', 'acxPlainInline', 'tableCellBare', 'docxInlineRuns', 'buildMarkdown', 'inlineTagsStrip']);
+  await setupImport('inline-tracking', ['inlineMd', 'contentBlocksToHtml', 'buildBookCss', 'countWords', 'insCleanText', 'acxPlainInline', 'tableCellBare', 'docxInlineRuns', 'buildMarkdown', 'inlineTagsStrip', 'buildDocxFiles', 'epubFiles', 'buildStandaloneHtml', 'buildPrintHtml', 'acxSectionLines', 'acxDocxXml', 'acxLineTxt']);
   api = (await importFile('seed.md', null, '# Chapter 1: Seed\n\nSeed.\n')).api;
+  standInCanvas();
 }, 120_000);
 
 describe('inlineMd: a spaced span', () => {
@@ -212,4 +213,108 @@ describe('a book that holds a span', () => {
     expect(out).toContain('{trk:wide|kept}');
     expect(out).not.toContain('{trk:wide|two');
   }, 120_000);
+});
+
+/* Review fix pass (2026-12-11). C1: the editor stores a span per line segment (a line break is never inside one);
+   an older form with a line break inside is still read as the page sets it, never shown as syntax. I1: a run of
+   backslashes right before a form ("{trk:" or a sup/sub/s tag): each two are one backslash the writer typed, an odd
+   one over is the escape (the form is the writer's characters). I2: the narrator's Word script. M2: a span in a log
+   is literal and switches nothing on. */
+describe('review fix pass: every surface', () => {
+  const body = { kind: 'body', type: 'chapter', title: 'One', number: '1' };
+  type Sec = { type: string; content: string };
+  const wt = (x: string): string => [...x.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const surfaces = (content: string) => {
+    const doc = api.snapshotBookDoc!() as { sections: Sec[] };
+    doc.sections.find((x) => x.type === 'chapter')!.content = content;
+    api.applyBookDoc!(doc);
+    const st = (api.snapshotBookDoc!() as { sections: Sec[] }).sections.find((x) => x.type === 'chapter')!;
+    const files = api.buildDocxFiles!() as { path: string; content: string }[];
+    const ef = api.epubFiles!('generic') as { path: string; content: unknown }[];
+    const lines = api.acxSectionLines!(st) as unknown[];
+    const docx = String(files.find((f) => f.path === 'word/document.xml')!.content);
+    const acx = String(api.acxDocxXml!(lines));
+    return {
+      html: String(api.contentBlocksToHtml!(content, body, false, false)),
+      css: String(api.buildBookCss!('')),
+      words: Number(api.countWords!(content)),
+      ins: String(api.insCleanText!(content)),
+      md: String(api.buildMarkdown!()),
+      docx, docxText: wt(docx),
+      epub: ef.filter((f) => /\.xhtml$/.test(f.path)).map((f) => String(f.content)).join('\n'),
+      epubCss: ef.filter((f) => /\.css$/.test(f.path)).map((f) => String(f.content)).join('\n'),
+      standalone: String(api.buildStandaloneHtml!()),
+      print: String(api.buildPrintHtml!()),
+      acxTxt: lines.map((l) => String(api.acxLineTxt!(l))).join('\n'),
+      acx, acxText: wt(acx),
+    };
+  };
+  /** Spaced words everywhere: the span on the page, its rules in every stylesheet, w:spacing in Word, the words in
+   *  every plain reading, and the syntax nowhere. */
+  const spacedEverywhere = (content: string, plain: string): ReturnType<typeof surfaces> => {
+    const o = surfaces(content);
+    for (const k of ['html', 'epub', 'standalone', 'print'] as const) expect(o[k], k + ': ' + content).toContain('class="trk trk-wide"');
+    for (const k of ['css', 'epubCss', 'standalone', 'print'] as const) expect(o[k], k + ': ' + content).toContain('.trk-wide');
+    expect(o.docx, content).toContain('<w:spacing w:val="29"/>');
+    for (const k of ['html', 'ins', 'md', 'docxText', 'epub', 'standalone', 'print', 'acxTxt', 'acxText'] as const) expect(o[k], k + ': ' + content).not.toContain('{trk');
+    expect(o.words, content).toBe(api.countWords!(plain));
+    return o;
+  };
+
+  it('C1: the hard break and the soft line the editor writes between two spans, and the older form with either inside one', () => {
+    spacedEverywhere('Before {trk:wide|line one}' + BS + '\n{trk:wide| line two} after.', 'Before line one' + BS + '\n line two after.');
+    spacedEverywhere('Before {trk:wide|line one}\n{trk:wide| line two} after.', 'Before line one\n line two after.');
+    spacedEverywhere('Before {trk:wide|line one' + BS + '\nline two} after.', 'Before line one' + BS + '\nline two after.');
+    spacedEverywhere('Before {trk:wide|line one\nline two} after.', 'Before line one\nline two after.');
+  });
+
+  it('I1: two backslashes before a span are the one the writer typed, and the span is spaced', () => {
+    const o = spacedEverywhere('a ' + BS + BS + '{trk:wide|b} c', 'a ' + BS + 'b c');
+    expect(o.html).toContain('a ' + BS + '<span class="trk trk-wide">b</span> c');
+    for (const k of ['ins', 'acxTxt', 'docxText', 'acxText'] as const) expect(o[k], k).toContain('a ' + BS + 'b c');
+    // Markdown's own escape: "\\" is one backslash there too
+    expect(o.md).toContain('a ' + BS + BS + 'b c');
+  });
+
+  it('I1: three are one typed and the escape: the characters "{trk:", no span, and no spacing rule in the book', () => {
+    const o = surfaces('a ' + BS + BS + BS + '{trk:wide|b} c');
+    expect(o.html).toContain('a ' + BS + '{trk:wide|b} c');
+    for (const k of ['ins', 'acxTxt', 'docxText', 'acxText'] as const) expect(o[k], k).toContain('a ' + BS + '{trk:wide|b} c');
+    for (const k of ['html', 'epub', 'standalone', 'print'] as const) expect(o[k], k).not.toContain('class="trk');
+    for (const k of ['css', 'epubCss', 'standalone'] as const) expect(o[k], k).not.toContain('.trk-wide');
+    expect(o.docx).not.toContain('w:spacing w:val');
+  });
+
+  it('I1: the same rule for the sup/sub/s tags', () => {
+    let o = surfaces('a ' + BS + BS + '<s>b</s> c');
+    expect(o.html).toContain('a ' + BS + '<s>b</s> c');
+    for (const k of ['ins', 'acxTxt', 'docxText', 'acxText'] as const) expect(o[k], k).toContain('a ' + BS + 'b c');
+    expect(o.docx).toMatch(/<w:strike\/>(?:(?!<\/w:r>).)*<w:t xml:space="preserve">b<\/w:t>/);
+    o = surfaces('a ' + BS + BS + BS + '<s>b</s> c');
+    expect(o.html).toContain('a ' + BS + '&lt;s&gt;b&lt;/s&gt; c');
+    for (const k of ['acxTxt', 'docxText', 'acxText'] as const) expect(o[k], k).toContain('a ' + BS + '<s>b</s> c');
+    // Story Insights cleans "<" and ">" from any text as it always has: the same as the one-backslash escape, with the typed backslash before it
+    expect(o.ins).toBe(String(api.insCleanText!('a ' + BS + '<s>b</s> c')).replace('a ', 'a ' + BS));
+    expect(o.docx).not.toContain('<w:strike/>');
+    o = surfaces('<sup>x' + BS + BS + '</sup> y');
+    expect(o.html).toContain('<sup class="wmark">x' + BS + '</sup> y');
+    expect(o.ins).toContain('x' + BS + ' y');
+    // one backslash is the escape, as it always was
+    expect(surfaces('a ' + BS + '<s>b</s> c').html).toContain('a &lt;s&gt;b</s> c'.replace('</s>', '&lt;/s&gt;'));
+  });
+
+  it('I2: the narrator\'s Word script, a note mark inside spaced words: the words, spaced, and the note, never the syntax', () => {
+    const o = surfaces('Before {trk:wide|word[^1] more} after.\n\n[^1]: The note.');
+    expect(o.acxText).not.toContain('{trk');
+    expect(o.acxText).toContain('Before word[NOTE 1] more after.');
+    expect(o.acx).toMatch(/<w:spacing w:val="29"\/>(?:(?!<\/w:r>).)*<w:t xml:space="preserve">word<\/w:t>/);
+    expect(o.acx).toMatch(/<w:spacing w:val="29"\/>(?:(?!<\/w:r>).)*<w:t xml:space="preserve"> more<\/w:t>/);
+    expect(o.acxTxt).not.toContain('{trk');
+  });
+
+  it('M2: a span in a log is literal: the book holds no span, and its stylesheet no spacing rule', () => {
+    const o = surfaces('Plain words.\n\n::: log\n{trk:wide|kept}\n:::');
+    expect(o.html).toContain('{trk:wide|kept}');
+    for (const k of ['css', 'epubCss', 'standalone'] as const) expect(o[k], k).not.toContain('.trk-wide');
+  });
 });

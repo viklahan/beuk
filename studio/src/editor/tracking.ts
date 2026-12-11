@@ -10,17 +10,20 @@ import { markToBook, toBook } from './bridge';
    chosen words, the mark `tracking` (Part B's schema; stored as {trk:STEP|WORDS}).
 
    Typing can never break a span. A span's words are one or more characters with no "{", "}" or line break (1.0's
-   inlineTrackRead; a paragraph's and a list item's lines are joined with a space first, so there a line break is a
-   character like any other). The guard below runs after every local change: a "{" or "}" that came to carry the
-   mark (typed or pasted inside spaced words), or a line break in a block whose lines the page does not join (a
-   heading, a quotation's line, a note), loses the mark. That character is then typed as an ordinary one between two
+   inlineTrackRead). The guard below runs after every local change: a "{" or "}" that came to carry the mark (typed
+   or pasted inside spaced words), or a line break, or a hard break's backslash, in any block (review fix pass,
+   2026-12-11, C1: 1.0 joins a paragraph's lines before reading it, but the stored text is read plain by other
+   surfaces, so a span never holds a line), loses the mark. That character is then typed as an ordinary one between two
    spans of the same step, so the stored text reads back as the same spans and the same words; nothing else moves.
    Remote (ySync) transactions are another tab's own guarded edits and are left alone. */
 
 export const trackingGuardKey = new PluginKey('beukTrackingGuard');
 
-/** The blocks whose lines 1.0 joins with a space before reading their marks (convert.ts: inlineNodes(…, true)). */
-const JOINED = new Set(['paragraph', 'listItem']);
+/** Review fix pass (2026-12-11), C1: a character of a textblock's text `all` at `i` that is a line break, or a hard
+ *  break's backslash (Shift-Enter writes "\" and a line break), and so never inside a span: in every block, so the
+ *  stored text never holds a span across a line (1.0 joins a paragraph's lines before reading it, but no plain
+ *  reading of the stored text does). */
+const breaks = (all: string, i: number): boolean => all[i] === '\n' || (all[i] === '\\' && all[i + 1] === '\n');
 
 const isRemote = (tr: Transaction): boolean => tr.getMeta(ySyncPluginKey) !== undefined;
 
@@ -47,13 +50,13 @@ function strays(doc: PMNode, from: number, to: number): number[] {
   const a = Math.max(0, from), b = Math.min(doc.content.size, Math.max(from, to));
   doc.nodesBetween(a, b, (node, pos) => {
     if (!node.isTextblock) return true;
-    const joined = JOINED.has(node.type.name);
+    const all = node.textContent;
     node.forEach((kid, off) => {
       if (!kid.isText || !kid.marks.some((m) => m.type.name === 'tracking')) return;
       const t = kid.text!;
       for (let i = 0; i < t.length; i++) {
         const ch = t[i]!;
-        if (ch === '{' || ch === '}' || (ch === '\n' && !joined)) out.push(pos + 1 + off + i);
+        if (ch === '{' || ch === '}' || breaks(all, off + i)) out.push(pos + 1 + off + i);
       }
     });
     return false;
@@ -80,11 +83,12 @@ export function trackingGuardPlugin(): Plugin {
 /* ---- the controls' one command (the selection bar's Spacing menu and the Kerning popover's "Selected text") ----
 
    setTracking sets a step on the selected words, or clears it (null), through the editor's own transaction (never
-   a rewrite of the chapter's text): it reaches Yjs like any other edit, and the guard above sees it. It is refused, with the reason, when:
+   a rewrite of the chapter's text): it reaches Yjs like any other edit, and the guard above sees it. Over a line
+   break it sets one span per line, the break outside (review fix pass, C1). It is refused, with the reason, when:
    - "suggest": the desk is in Suggest mode. Spacing is a change of form, which Suggest mode never records (its own
      rule: the toast `next.rev.suggestKeepsWords`), so it is not set at all rather than set unrecorded;
-   - "text": some selected block could not say the span back (a brace, a line break where the page does not join
-     lines, a place canApplyMark refuses), the same proof Bold and Italic use. Nothing changes. */
+   - "text": some line's selected words could not say the span back (a "{" or "}" in them, words kept as typed, a
+     place canApplyMark refuses), the same proof Bold and Italic use. Nothing changes. */
 
 export type TrackingInfo = {
   /** Words are selected (a caret is not). */
@@ -116,25 +120,39 @@ export function trackingInfo(state: EditorState): TrackingInfo {
   return { selected: true, step: known, any };
 }
 
-/** Whether every textblock the selection touches can carry `step` over its selected words and say it back. */
-function canTrack(state: EditorState, step: TrackingStep): boolean {
-  const type = state.schema.marks.tracking!;
-  const mark = markToBook(type.create({ step }));
+/** The stretches of the selection the spacing is set on: in each textblock it touches, its selected words split at
+ *  every line break (review fix pass, C1: a span per line, the break outside). Absolute positions, with the block and
+ *  the offsets in it canApplyMark reads. */
+type Stretch = { from: number; to: number; node: PMNode; parent: PMNode | null; index: number; a: number; b: number };
+function stretches(state: EditorState): Stretch[] {
   const { from, to } = state.selection;
-  let any = false;
-  let ok = true;
+  const out: Stretch[] = [];
   state.doc.nodesBetween(from, to, (node, pos, parent, index) => {
-    if (!ok || !node.isTextblock) return ok;
+    if (!node.isTextblock) return true;
     const a = Math.max(from, pos + 1) - (pos + 1);
     const b = Math.min(to, pos + 1 + node.content.size) - (pos + 1);
     if (b <= a) return false;
-    any = true;
-    // a quote line or list item reads back with its whole block, as for Bold and Italic
-    const line = parent && LINE_BLOCKS.has(parent.type.name) ? { parent: toBook(parent), index } : undefined;
-    if (!node.type.allowsMarkType(type) || !canApplyMark(toBook(node), a, b, mark, line)) ok = false;
+    const all = node.textContent;
+    let s = a;
+    for (let i = a; i <= b; i++) {
+      if (i < b && !breaks(all, i)) continue;
+      if (i > s) out.push({ from: pos + 1 + s, to: pos + 1 + i, node, parent, index, a: s, b: i });
+      s = i + 1;
+    }
     return false;
   });
-  return any && ok;
+  return out;
+}
+
+/** Whether every stretch of the selection can carry `step` and say it back. */
+function canTrack(state: EditorState, step: TrackingStep, parts: readonly Stretch[]): boolean {
+  const type = state.schema.marks.tracking!;
+  const mark = markToBook(type.create({ step }));
+  return parts.length > 0 && parts.every(({ node, parent, index, a, b }) => {
+    // a quote line or list item reads back with its whole block, as for Bold and Italic
+    const line = parent && LINE_BLOCKS.has(parent.type.name) ? { parent: toBook(parent), index } : undefined;
+    return node.type.allowsMarkType(type) && canApplyMark(toBook(node), a, b, mark, line);
+  });
 }
 
 export type TrackingRefusal = 'suggest' | 'text';
@@ -157,10 +175,13 @@ export function setTracking(editor: Editor, step: TrackingStep | null, onRefuse:
     return true;
   }
   if (info.step === step) return true;
-  if (!canTrack(state, step)) {
+  const parts = stretches(state);
+  if (!canTrack(state, step, parts)) {
     onRefuse('text');
     return false;
   }
-  view.dispatch(state.tr.removeMark(from, to, type).addMark(from, to, type.create({ step })));
+  const tr = state.tr.removeMark(from, to, type);
+  for (const p of parts) tr.addMark(p.from, p.to, type.create({ step }));
+  view.dispatch(tr);
   return true;
 }
