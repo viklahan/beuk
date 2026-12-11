@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import * as Y from 'yjs';
 import { DOMSerializer, Fragment, Slice, type Node as PMNode, type Schema } from '@tiptap/pm/model';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
@@ -105,28 +106,66 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
     return true;
   };
 
-  /** The composition is over: put back what it wrote, and record its net change. */
+  /** This tab's own composing as Yjs holds it (review fix pass C2): an undo manager over the chapter's body that tracks
+   *  only the binding's writes of this editor's own transactions (origin ySyncPluginKey), never another tab's or
+   *  device's (they arrive with their provider's origin). Made when a composition starts, before the binding writes its
+   *  first interim words (the binding writes in its view update, after the filter). */
+  let composeUndo: Y.UndoManager | null = null;
+  const dropComposeUndo = () => {
+    composeUndo?.destroy();
+    composeUndo = null;
+  };
+
+  /** The composition is over: take back what this writer's composing wrote, and record its net change.
+   *  BEUK:suggest, review fix pass C2: never by diffing the page back to how it was (that also took back what another
+   *  tab typed meanwhile, on every tab). Its own Yjs writes are undone (Yjs removes only the items it made, and puts
+   *  back only what it deleted; another tab's words, even inside the composed ones, stay). The suggestion is then the
+   *  composed change alone: recorded only when it is apart from everything another tab changed meanwhile; touching or
+   *  around it, nothing is recorded (the writer's composed words are not there; refused, as any edit Suggest cannot
+   *  record). Without Yjs (no other writers) it is put back by its diff, as before. */
   const endComposition = () => {
     const v = view;
     const base = composeBase;
     if (!v || !base || v.composing || v.isDestroyed) return;
     composeBase = null;
+    const um = composeUndo;
+    composeUndo = null;
     const cfg = editorialPluginKey.getState(v.state);
     const cur = v.state.doc;
-    const back = diffEdit(cur, base);
-    if (!back) return;
-    const tr = v.state.tr.replace(back.from, back.to, back.slice);
-    tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(back.from, tr.doc.content.size))));
-    v.dispatch(tr.setMeta(REVISION_PASS_META, true).setMeta('addToHistory', false));
+    if (um) {
+      try {
+        while (um.undoStack.length) um.undo(); // the binding puts each undo on the page (its own transaction)
+      } finally {
+        um.destroy();
+      }
+    } else {
+      const back = diffEdit(cur, base);
+      if (!back) return;
+      const tr = v.state.tr.replace(back.from, back.to, back.slice);
+      tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(back.from, tr.doc.content.size))));
+      v.dispatch(tr.setMeta(REVISION_PASS_META, true).setMeta('addToHistory', false));
+    }
     if (!cfg || cfg.mode !== 'suggest') return;
     const st = v.state;
-    if (st.doc !== base && !st.doc.eq(base)) return; // something else changed meanwhile: nothing recorded blind
-    if (!changesWords(base, cur)) {
+    const e = diffEdit(st.doc, cur);
+    if (!e) return;
+    // what changed meanwhile that was not this composing (another tab's words), in the page as it is now
+    const other = st.doc === base || st.doc.eq(base) ? null : diffEdit(base, st.doc);
+    if (other) {
+      const oFrom = other.from;
+      const oTo = other.from + other.slice.size;
+      if (!(e.to < oFrom || e.from > oTo)) {
+        cfg.onRefuse?.();
+        return;
+      }
+    }
+    if (!changesWords(st.doc, cur)) {
       cfg.onRefuse?.();
       return;
     }
-    const e = diffEdit(st.doc, cur);
-    if (e) record(st, [e], false);
+    const at = Math.max(0, Math.min(e.from, st.doc.content.size));
+    v.dispatch(st.tr.setSelection(TextSelection.near(st.doc.resolve(at))).setMeta('addToHistory', false));
+    record(v.state, [e], false);
   };
 
   return new Plugin<EditorialPluginConfig>({
@@ -141,6 +180,7 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
         destroy() {
           view = null;
           composeBase = null;
+          dropComposeUndo();
           last = null;
         },
       };
@@ -155,7 +195,12 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
       // (an Accept, Yjs, a caret move, a flush), and is the editor's own consequence of it, as in Write mode
       if (view && state !== view.state) return true;
       if (tr.getMeta('composition') !== undefined || view?.composing) {
-        if (!composeBase) composeBase = state.doc;
+        if (!composeBase) {
+          composeBase = state.doc;
+          dropComposeUndo();
+          const place = yPlaceOf(state);
+          if (place) composeUndo = new Y.UndoManager(place.fragment, { trackedOrigins: new Set([ySyncPluginKey]), captureTimeout: Number.MAX_SAFE_INTEGER });
+        }
         tr.setMeta('addToHistory', false); // the IME's interim words never enter the undo
         return true;
       }
