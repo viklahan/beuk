@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type * as Y from 'yjs';
 import { noteFieldOfKey, readNoteField, writeNoteField } from '@book/editor/index.js';
 import { suggestModeAvailable } from './state';
-import { isNewFormSuggestion, mergeSuggestions, splitSuggestions } from './carry';
+import { isNewFormSuggestion, mergeSuggestions, splitSuggestions, type ChapterBody } from './carry';
 import { sliceText, type RelPosJSON, type SliceJSON, type SuggestContext } from './suggest';
 
 /* Local-first Editorial Revision Studio data model & Yjs persistence.
@@ -501,7 +501,7 @@ function reanchor(item: unknown, text: string, hint: AnchorRange): unknown {
 
 /** A chapter's notes when it is split: `oldText` cut at text offset `cut` (the first offset of the second part) into
  *  `text1` and `text2` (1.0's chopSplitPlan c1 / c2). */
-export function splitChapterNotes(oldText: string, cut: number, text1: string, text2: string, comments: unknown, revisions: unknown): { a: ChapterNotes; b: ChapterNotes } {
+export function splitChapterNotes(oldText: string, cut: number, text1: string, text2: string, comments: unknown, revisions: unknown, body: ChapterBody = null): { a: ChapterNotes; b: ChapterNotes } {
   const a: ChapterNotes = { comments: [], revisions: [] };
   const b: ChapterNotes = { comments: [], revisions: [] };
   const place = (list: unknown[], key: keyof ChapterNotes) => {
@@ -522,7 +522,7 @@ export function splitChapterNotes(oldText: string, cut: number, text1: string, t
   // suggestions in the new form go by their words and context (carry.ts); the old offset form as comments do
   const revs = notesOf(revisions);
   place(revs.filter((r) => !isNewFormSuggestion(r)), 'revisions');
-  const s = splitSuggestions(oldText, cut, text1, text2, revs.filter(isNewFormSuggestion));
+  const s = splitSuggestions(oldText, cut, text1, text2, revs.filter(isNewFormSuggestion), body);
   a.revisions.push(...s.a);
   b.revisions.push(...s.b);
   return { a, b };
@@ -537,7 +537,14 @@ export function freshNoteIds(list: unknown, prefix: 'cmt' | 'sug'): unknown {
   return list.map((n) => (isRec(n) && typeof n.id === 'string' ? { ...n, id: makeEditorialId(prefix) } : n));
 }
 
-export function mergeChapterNotes(textA: string, textB: string, joined: string, first: { comments?: unknown; revisions?: unknown }, second: { comments?: unknown; revisions?: unknown }): ChapterNotes {
+export function mergeChapterNotes(
+  textA: string,
+  textB: string,
+  joined: string,
+  first: { comments?: unknown; revisions?: unknown },
+  second: { comments?: unknown; revisions?: unknown },
+  bodies: { a: ChapterBody; b: ChapterBody } = { a: null, b: null },
+): ChapterNotes {
   const off = joined.endsWith(textB) ? joined.length - textB.length : Math.max(0, joined.indexOf(textB.slice(0, 40)));
   const move = (list: unknown[], from: string, shift: number) =>
     list.map((item) => {
@@ -555,7 +562,7 @@ export function mergeChapterNotes(textA: string, textB: string, joined: string, 
   const ca = move(notesOf(first.comments), textA, 0);
   // suggestions in the new form go by their words and context (carry.ts); the old offset form as comments do
   const nA = notesOf(first.revisions), nB = notesOf(second.revisions);
-  const m = mergeSuggestions(textA, textB, joined, nA.filter(isNewFormSuggestion), nB.filter(isNewFormSuggestion));
+  const m = mergeSuggestions(textA, textB, joined, nA.filter(isNewFormSuggestion), nB.filter(isNewFormSuggestion), bodies.a, bodies.b);
   const ra = [...move(nA.filter((r) => !isNewFormSuggestion(r)), textA, 0), ...m.a];
   const rb = [...move(nB.filter((r) => !isNewFormSuggestion(r)), textB, off), ...m.b];
   return {

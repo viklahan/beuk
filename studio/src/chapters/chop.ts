@@ -8,7 +8,20 @@ import { arrivingRefusal } from '../book/notArrived';
 import { live, takeSnapshot, writeHistory } from '../history/history';
 import { writeOrdered } from '../structure/structure';
 import { freshNoteIds, mergeChapterNotes, setChapterNotes, splitChapterNotes } from '../revision/model';
-import { copiedSuggestions } from '../revision/carry';
+import { copiedSuggestions, type ChapterBody } from '../revision/carry';
+
+/** The body (Yjs) of the section with this 1.0 id, as it is before an operation writes it: its suggestions' positions
+ *  name its words (revision/carry.ts). */
+function bodyOfId(ydoc: Y.Doc, id: unknown): ChapterBody {
+  for (const k of sectionKeys(ydoc)) {
+    const m = sectionByKey(ydoc, k);
+    if (!(m instanceof Y.Map) || String(m.get('id')) !== String(id)) continue;
+    const fragment = bodyFragment(ydoc, k);
+    const doc = bodyDoc(ydoc, k);
+    return fragment && doc ? { ydoc: doc, fragment } : null;
+  }
+  return null;
+}
 
 /* BEUK:chapterops — 1.0's structural edits on the section list (inventory
    B2; client/index.html chopRun / chopUndo / chopDelete / chopDuplicate /
@@ -404,7 +417,7 @@ export function chopDuplicate(env: ChopEnv, id: string): ChopDone | null {
       copy.title = t('chop.copyTitle', { title: name });
       // the copy's comments and suggestions are new notes, with ids of their own (an id is a note's key, notes.ts)
       if (Object.hasOwn(copy, 'comments')) copy.comments = freshNoteIds(copy.comments, 'cmt');
-      if (Object.hasOwn(copy, 'revisions')) copy.revisions = copiedSuggestions(freshNoteIds(copy.revisions, 'sug'));
+      if (Object.hasOwn(copy, 'revisions')) copy.revisions = freshNoteIds(copiedSuggestions(copy.revisions, String(copy.content || ''), bodyOfId(ydoc, id)), 'sug');
       secs.splice(i + 1, 0, copy);
       return { copyId: copy.id, origId: id, activeId: String(copy.id) };
     },
@@ -468,7 +481,7 @@ export function chopSplit(env: ChopEnv, id: string, pos: number): ChopDone | nul
       else delete b.sceneCards;
       // the revision studio's notes go with their words (revision/model.ts), as the scene cards do
       const was = String(a.content || '');
-      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions);
+      const notes = splitChapterNotes(was, splitCut(c, was, pos), plan.c1, plan.c2, a.comments, a.revisions, bodyOfId(ydoc, a.id));
       setChapterNotes(a, notes.a);
       setChapterNotes(b, notes.b);
       a.content = plan.c1;
@@ -520,7 +533,7 @@ export function chopMerge(env: ChopEnv, id: string): ChopDone | null {
       if (!A || !B || B.id !== b.id) return null;
       const d: Rec & { activeId: string | null } = { aBefore: clone(A), bSec: clone(B), aId: A.id, activeId: env.activeId === B.id ? String(A.id) : env.activeId };
       // the second chapter's notes join the first's, re-anchored in the joined text (revision/model.ts)
-      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B));
+      setChapterNotes(A, mergeChapterNotes(String(A.content || ''), String(B.content || ''), String(plan.content || ''), A, B, { a: bodyOfId(ydoc, A.id), b: bodyOfId(ydoc, B.id) }));
       A.content = plan.content;
       A.scenes = plan.scenes;
       if (plan.sceneCards && plan.sceneCards.length) A.sceneCards = plan.sceneCards;

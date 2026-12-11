@@ -1,0 +1,150 @@
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { TextSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/core';
+import { prosemirrorToYXmlFragment } from 'y-prosemirror';
+import { exportBook, importBook, toDoc } from '@book/editor/index.js';
+import { loadClosure, type Closure } from '../src/closure/index';
+import { chopSplit } from '../src/chapters/chop';
+import { acceptSuggestions } from '../src/revision/accept';
+import { placedSuggestions } from '../src/revision/plugin';
+import { stubLayout } from './caret-pair';
+import { fixtures } from './fixtures';
+import { cleanupChapters, key, mountChapter, tick, type } from './suggest-harness';
+
+/* BEUK:suggest, review fix pass C1 (2026-12-11): the rescue fails closed. Accept only ever changes the words a
+   suggestion was made on. Its positions, when they name words still there, must hold its deleted words, else it is
+   detached; only when they name nothing (the words written anew) is it found by its words and its whole stored
+   context, and only when they stand exactly once. What the page draws is what Accept would apply. */
+
+type Rec = Record<string, unknown>;
+let c: Closure;
+beforeAll(async () => {
+  stubLayout();
+  c = await loadClosure();
+});
+afterEach(cleanupChapters);
+
+const sel = (ed: Editor, from: number, to = from) => ed.view.dispatch(ed.state.tr.setSelection(TextSelection.create(ed.state.doc, from, to)));
+/** The n-th place (0-based) of `word` in the editor, plus k. */
+function nth(ed: Editor, word: string, n: number, k = 0): number {
+  const hits: number[] = [];
+  ed.state.doc.descendants((node, pos) => {
+    if (!node.isText) return;
+    for (let i = node.text!.indexOf(word); i !== -1; i = node.text!.indexOf(word, i + 1)) hits.push(pos + i);
+  });
+  if (hits[n] === undefined) throw new Error(`no ${word} #${n}`);
+  return hits[n]! + k;
+}
+function twoTabs(text: string) {
+  const a = mountChapter(text, { author: 'dev_a' });
+  const bodyB = new Y.Doc();
+  Y.applyUpdate(bodyB, Y.encodeStateAsUpdate(a.body));
+  const spineB = new Y.Doc();
+  Y.applyUpdate(spineB, Y.encodeStateAsUpdate(a.spine));
+  const k = [...a.spine.getMap('sections').keys()][0]!;
+  const b = mountChapter(text, { author: 'dev_b', body: bodyB, spine: spineB, sec: spineB.getMap('sections').get(k) as Y.Map<unknown> });
+  const link = (x: Y.Doc, y: Y.Doc) =>
+    x.on('update', (u: Uint8Array, origin: unknown) => {
+      if (origin !== 'remote') Y.applyUpdate(y, u, 'remote');
+    });
+  link(a.body, bodyB);
+  link(bodyB, a.body);
+  link(a.spine, spineB);
+  link(spineB, a.spine);
+  return { a, b };
+}
+/** Another tab writes the chapter's words anew: every item replaced, the words as `text` (a whole-chapter replace;
+ *  prosemirrorToYXmlFragment alone would keep the paragraphs whose words did not change). */
+const anew = (tab: { body: Y.Doc; frag: Y.XmlFragment }, text: string) =>
+  tab.body.transact(() => {
+    tab.frag.delete(0, tab.frag.length);
+    prosemirrorToYXmlFragment(toDoc(text) as never, tab.frag as never);
+  });
+/** The words each drawn suggestion covers (its range in the page). */
+const drawn = (ed: Editor) => [...placedSuggestions(ed.state).values()].map((p) => ed.state.doc.textBetween(p.from, p.to));
+
+const RESCUE = 'The old man smiled at the dog and the boy.\n\nLater on, the old man smiled at the cat. She left.';
+
+describe('a suggestion whose words were rewritten is detached, never moved onto other words', () => {
+  it('the writer rewrites them in Write mode: nothing drawn, Accept changes nothing ("smiled" elsewhere stays)', async () => {
+    const ch = mountChapter(RESCUE);
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'grinned');
+    ch.setMode('write');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'beamed');
+    ch.setMode('suggest');
+    await tick();
+    await tick();
+    const before = ch.text();
+    expect(before).toBe('The old man beamed at the dog and the boy.\n\nLater on, the old man smiled at the cat. She left.');
+    expect(drawn(ch.ed)).toEqual([]);
+    expect(acceptSuggestions(ch.ed, ch.spine, ch.sec, null)).toEqual({ accepted: 0, detached: 1 });
+    expect(ch.text()).toBe(before);
+  });
+
+  it('another tab rewrites them: Accept changes nothing', async () => {
+    const t = twoTabs(RESCUE);
+    t.a.setMode('suggest');
+    sel(t.a.ed, nth(t.a.ed, 'smiled', 0), nth(t.a.ed, 'smiled', 0, 6));
+    await key(t.a.ed, 'Backspace');
+    sel(t.b.ed, nth(t.b.ed, 'smiled', 0), nth(t.b.ed, 'smiled', 0, 6));
+    await type(t.b.ed, 'laughed');
+    await tick();
+    const before = t.a.text();
+    expect(drawn(t.a.ed)).toEqual([]);
+    expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 0, detached: 1 });
+    expect(t.a.text()).toBe(before);
+    expect(before).toContain('the old man smiled at the cat');
+  });
+
+  it('the same sentence twice, the chapter written anew by another tab: two places, so detached', async () => {
+    const S = 'The old man smiled at the dog and the boy.';
+    const text = [S, S, S, S].join('\n\n');
+    const t = twoTabs(text);
+    t.a.setMode('suggest');
+    sel(t.a.ed, nth(t.a.ed, 'smiled', 1), nth(t.a.ed, 'smiled', 1, 6));
+    await type(t.a.ed, 'grinned');
+    // another tab writes the chapter anew, the same words (a book-wide Replace elsewhere does this)
+    anew(t.b, text);
+    await tick();
+    expect(drawn(t.a.ed)).toEqual([]);
+    expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 0, detached: 1 });
+    expect(t.a.text()).toBe(text);
+  });
+
+  it('written anew with its whole context still there once: found there, and Accept changes exactly those words', async () => {
+    const text = 'First para here.\n\nThe old man smiled at the dog and the boy.\n\nLast para.';
+    const t = twoTabs(text);
+    t.a.setMode('suggest');
+    sel(t.a.ed, nth(t.a.ed, 'smiled', 0), nth(t.a.ed, 'smiled', 0, 6));
+    await type(t.a.ed, 'grinned');
+    const next = 'First para here.\n\nThe old man smiled at the dog and the boy.\n\nLast para, longer now.';
+    anew(t.b, next);
+    await tick();
+    expect(drawn(t.a.ed)).toEqual(['smiled']);
+    expect(acceptSuggestions(t.a.ed, t.a.spine, t.a.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    expect(t.a.text()).toBe(next.replace('smiled', 'grinned'));
+  });
+
+  it('a split that puts the same words in the other half: the rewritten suggestion is not carried onto them', async () => {
+    const ch = mountChapter(RESCUE);
+    ch.setMode('suggest');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await key(ch.ed, 'Backspace');
+    ch.setMode('write');
+    sel(ch.ed, nth(ch.ed, 'smiled', 0), nth(ch.ed, 'smiled', 0, 6));
+    await type(ch.ed, 'beamed');
+    const content = ch.text();
+    const revisions = ch.raw();
+    const f = structuredClone(fixtures('real').find((x) => x.name === 'real/salt-road-standalone')!.book) as Rec;
+    f.sections = [{ id: 'ch1', kind: 'body', type: 'chapter', title: 'Chapter 1', subtitle: '', number: '1', content, revisions, included: true, scenes: [] }];
+    const { ydoc } = importBook(f);
+    expect(chopSplit({ c, ydoc, t: (k: string) => k, activeId: 'ch1' }, 'ch1', content.indexOf('Later'))).not.toBeNull();
+    const [a, b] = exportBook(ydoc).sections as Rec[];
+    expect(Object.hasOwn(b!, 'revisions')).toBe(false);
+    expect(((a!.revisions as Rec[]) ?? []).every((r) => r.detached === true)).toBe(true);
+  });
+});

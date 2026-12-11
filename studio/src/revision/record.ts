@@ -61,6 +61,13 @@ function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
   };
 }
 
+/** `r`'s range as its relative positions give it: null when either names nothing still there (absOf). */
+function rangeOf(place: YPlace, r: Rec): { from: number; to: number } | null {
+  const from = absOf(place, (r.from ?? null) as never);
+  const to = absOf(place, (r.to ?? null) as never);
+  return from === null || to === null ? null : { from, to };
+}
+
 /** `r`'s range and slice where it is now in `doc` (null: not placed, or its slice does not read in this schema). */
 export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, index?: () => PlainIndex): (Edit & Placed) | null {
   if (r.detached === true || typeof r.deleted !== 'string' || typeof r.context !== 'object' || r.context === null) return null;
@@ -70,7 +77,7 @@ export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   const p = placeSuggestion(
     doc,
     { deleted: r.deleted, context: { before: String(ctx.before ?? ''), after: String(ctx.after ?? '') } },
-    { from: absOf(place, (r.from ?? null) as never), to: absOf(place, (r.to ?? null) as never) },
+    rangeOf(place, r),
     index,
   );
   return p ? { ...p, slice } : null;

@@ -103,6 +103,9 @@ export function relOf(place: YPlace, pos: number): RelPosJSON | null {
   }
 }
 
+/** Where `rel` is in the document, or null when it names nothing that is still there: an id this document never held,
+ *  or words since deleted (Yjs would still give a place for them, the gap where they were: a guess, never used). A
+ *  deletion undone (Yjs re-creates the words, `redone`) is followed to the words that came back. */
 export function absOf(place: YPlace, rel: RelPosJSON | null): number | null {
   if (!rel) return null;
   try {
@@ -112,6 +115,9 @@ export function absOf(place: YPlace, rel: RelPosJSON | null): number | null {
     if (id) {
       const sv = Y.getState(place.ydoc.store, id.client);
       if (id.clock >= sv) return null;
+      let it = Y.getItem(place.ydoc.store, id) as Y.Item | Y.GC;
+      while (it instanceof Y.Item && it.deleted && it.redone) it = Y.getItem(place.ydoc.store, it.redone) as Y.Item | Y.GC;
+      if (!(it instanceof Y.Item) || it.deleted) return null;
     }
     return relativePositionToAbsolutePosition(place.ydoc, place.fragment, r, place.mapping as never);
   } catch {
@@ -299,64 +305,49 @@ function allIndexes(hay: string, needle: string): number[] {
   return out;
 }
 
-/** Where a suggestion is in `doc`: its relative positions when they still hold its deleted text; else the rescue —
- *  its context and deleted text found in the plain text, the place nearest the hint (its positions as Yjs resolves
- *  them, if any) winning, or failing that the only one. Null: detached. `index` is built only when the rescue runs. */
+/** Where a suggestion is in `doc` (BEUK:suggest, review fix pass C1: it fails closed; Accept only ever changes the words
+ *  the suggestion was made on). `at` is its range as its relative positions give it, null when they name nothing that
+ *  is still there (absOf).
+ *  - Its positions name words still there: the words there must be its deleted words, exactly; else it is detached.
+ *    It is never moved: words rewritten under it (by this writer in Write mode, by another tab) detach it.
+ *  - They name nothing (the chapter's words were written anew: another tab's book-wide Replace, a chapter split,
+ *    merge or duplicate): it is found only where its deleted words with its WHOLE stored context on both sides stand
+ *    exactly once in the chapter, a context shorter than CONTEXT_CHARS reaching the chapter's start or end; two places,
+ *    or none, and it is detached.
+ *  Null: detached. `index` is built only when the search runs. The decorations and Accept both place it here. */
 export function placeSuggestion(
   doc: PMNode,
   rec: { deleted: string; context: SuggestContext },
-  fromTo: { from: number | null; to: number | null },
+  at: { from: number; to: number } | null,
   index?: () => PlainIndex,
 ): Placed | null {
-  const { from, to } = fromTo;
-  const size = doc.content.size;
-  if (from !== null && to !== null && from >= 0 && to >= from && to <= size && plainBetween(doc, from, to) === rec.deleted) {
-    // a pure insertion also wants its neighbours: a remote edit there would put the words elsewhere
-    if (rec.deleted || contextHolds(doc, from, rec.context)) return { from, to, rescued: false };
+  if (at) {
+    const { from, to } = at;
+    if (from >= 0 && to >= from && to <= doc.content.size && plainBetween(doc, from, to) === rec.deleted) return { from, to, rescued: false };
+    return null;
   }
-  return rescue(doc, rec, from, index ? index() : plainIndex(doc));
+  return findByContext(doc, rec, index ? index() : plainIndex(doc));
 }
 
-function contextHolds(doc: PMNode, at: number, ctx: SuggestContext): boolean {
-  const c = contextAround(doc, at, at);
-  const b = Math.min(ctx.before.length, 8);
-  const f = Math.min(ctx.after.length, 8);
-  return c.before.endsWith(ctx.before.slice(ctx.before.length - b)) && c.after.startsWith(ctx.after.slice(0, f));
-}
-
-function rescue(doc: PMNode, rec: { deleted: string; context: SuggestContext }, hint: number | null, idx: PlainIndex): Placed | null {
+/** The only place in `doc` where `rec`'s deleted words stand with its whole context (null: none, or more than one). */
+function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex): Placed | null {
   const { before, after } = rec.context;
-  const tries: [string, string][] = [[before, after]];
-  // shorter context (an edit next to it): still with the deleted words, or for a pure insertion both sides
-  const b8 = before.slice(-8);
-  const a8 = after.slice(0, 8);
-  if (b8 !== before || a8 !== after) tries.push([b8, a8]);
-  if (rec.deleted) tries.push([b8, ''], ['', a8]);
-  for (const [pre, post] of tries) {
-    if (!rec.deleted && !pre && !post) continue;
-    if (rec.deleted && !pre && !post && rec.deleted.length < 12) continue;
-    const hits = allIndexes(idx.text, pre + rec.deleted + post);
-    if (!hits.length) continue;
-    let best = hits[0]!;
-    if (hits.length > 1) {
-      if (hint === null) {
-        // more than one place and nothing to choose by: only with the full context
-        if (pre !== before || post !== after) continue;
-      } else {
-        const hintOff = hits.reduce((acc, h) => {
-          const p = idx.posAt(h + pre.length);
-          return Math.abs(p - hint) < Math.abs(idx.posAt(acc + pre.length) - hint) ? h : acc;
-        }, best);
-        best = hintOff;
-      }
-    }
-    const fOff = best + pre.length;
-    const tOff = fOff + rec.deleted.length;
-    const f = posOfOffset(idx, fOff, doc, 'start');
-    const t = rec.deleted ? posOfOffset(idx, tOff, doc, 'end') : f;
-    if (t >= f && plainBetween(doc, f, t) === rec.deleted) return { from: f, to: t, rescued: true };
-  }
-  return null;
+  const key = before + rec.deleted + after;
+  if (!key) return null;
+  const hits = allIndexes(idx.text, key);
+  if (hits.length !== 1) return null;
+  const h = hits[0]!;
+  // a context cut short by the chapter's start or end must be at the chapter's start or end still
+  if (before.length < CONTEXT_CHARS && h !== 0) return null;
+  if (after.length < CONTEXT_CHARS && h + key.length !== idx.text.length) return null;
+  const fOff = h + before.length;
+  const f = posOfOffset(idx, fOff, doc, 'start');
+  const t = rec.deleted ? posOfOffset(idx, fOff + rec.deleted.length, doc, 'end') : f;
+  if (t < f || plainBetween(doc, f, t) !== rec.deleted) return null;
+  // the words either side read from the place found are the stored context, exactly
+  const c = contextAround(doc, f, t);
+  if (c.before !== before || c.after !== after) return null;
+  return { from: f, to: t, rescued: true };
 }
 
 /** A plain-text offset as a position: at a block boundary the start of the next block ('start') or the end of the one

@@ -300,6 +300,10 @@ type SugState = {
   set: DecorationSet;
   /** Each drawn suggestion: where it is, and the key of what it was drawn from. */
   placed: Map<string, { from: number; to: number; key: string }>;
+  /** Records that could not be placed (detached in the page), by the key of what that was decided from. */
+  unplaced: Map<string, string>;
+  /** Records a local edit touched: taken off the page until they are placed again from Yjs (the next turn). */
+  stale: boolean;
 };
 
 const sugDecoKey = new PluginKey<SugState>('beukSuggestDecorations');
@@ -429,22 +433,44 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
     const place = yPlaceOf(state) ?? yPlaceOf(old);
     const decos: Decoration[] = [];
     const placed = new Map<string, { from: number; to: number; key: string }>();
+    const unplaced = new Map<string, string>();
     let index: PlainIndex | null = null;
     const idx = () => (index ??= plainIndex(state.doc));
     for (const r of cfg.revisions) {
       const active = cfg.activeId === r.id;
       const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
-      if (!p) continue;
+      if (!p) {
+        unplaced.set(r.id, recKey(r, active));
+        continue;
+      }
       placed.set(r.id, { from: p.from, to: p.to, key: recKey(r, active) });
       decos.push(...decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
     }
-    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed };
+    return { set: decos.length ? DecorationSet.create(state.doc, decos) : DecorationSet.empty, placed, unplaced, stale: false };
+  };
+
+  /** The ranges `tr` changed, in its new document. */
+  const changedRanges = (tr: Transaction): [number, number][] => {
+    const out: [number, number][] = [];
+    const maps = tr.mapping.maps;
+    maps.forEach((m, i) =>
+      m.forEach((_os, _oe, ns, ne) => {
+        let a = ns;
+        let b = ne;
+        for (let j = i + 1; j < maps.length; j++) {
+          a = maps[j]!.map(a, -1);
+          b = maps[j]!.map(b, 1);
+        }
+        out.push([a, b]);
+      }),
+    );
+    return out;
   };
 
   return new Plugin<SugState>({
     key: sugDecoKey,
     state: {
-      init: () => ({ set: DecorationSet.empty, placed: new Map() }),
+      init: () => ({ set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: false }),
       apply(tr, prev, old, state) {
         const cfg = tr.getMeta(editorialPluginKey) as EditorialPluginConfig | undefined;
         let cur = prev;
@@ -453,13 +479,53 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
             const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
             return c.revisions.length || prev.placed.size ? full(state, cfg ?? c, old) : prev;
           }
+          // a local edit (Write mode, an Accept, a composition): Yjs holds it only after this transaction (the binding
+          // writes it in its view update), so a suggestion the edit touched cannot be placed again here. Mapping it
+          // would be a guess the page draws and Accept never applies (review m4): it is taken off the page, and placed
+          // again from Yjs on the next turn (below, `stale`), the way Accept places it. One the edit did not touch only
+          // moves, which is what its positions say too.
+          const changed = changedRanges(tr);
+          const touched = (f: number, t: number) => changed.some(([a, b]) => a <= t && b >= f);
+          let set = prev.set.map(tr.mapping, tr.doc);
           const placed = new Map<string, { from: number; to: number; key: string }>();
+          let stale = prev.stale || prev.unplaced.size > 0;
           for (const [id, p] of prev.placed) {
             const f = tr.mapping.mapResult(p.from, 1);
             const t = tr.mapping.mapResult(p.to, -1);
-            placed.set(id, { from: f.pos, to: Math.max(f.pos, t.pos), key: p.key });
+            const nf = f.pos;
+            const nt = Math.max(f.pos, t.pos);
+            if (f.deleted || t.deleted || touched(nf, nt)) {
+              set = set.remove(set.find(undefined, undefined, (spec) => spec.sug === id));
+              stale = true;
+              continue;
+            }
+            placed.set(id, { from: nf, to: nt, key: p.key });
           }
-          cur = { set: prev.set.map(tr.mapping, tr.doc), placed };
+          cur = { set, placed, unplaced: prev.unplaced, stale };
+        }
+        if (tr.getMeta(sugDecoKey) === 'place' && cur.stale) {
+          // the next turn after a local edit: every suggestion not drawn is placed again from Yjs
+          const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
+          const place = yPlaceOf(state);
+          let set = cur.set;
+          const placed = new Map(cur.placed);
+          const unplaced = new Map<string, string>();
+          let index: PlainIndex | null = null;
+          const idx = () => (index ??= plainIndex(state.doc));
+          for (const r of c.revisions) {
+            if (placed.has(r.id)) continue;
+            const active = c.activeId === r.id;
+            const key = recKey(r, active);
+            suggestDecoStats.one += 1;
+            const p = place && !r.detached ? placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx) : null;
+            if (!p) {
+              unplaced.set(r.id, key);
+              continue;
+            }
+            placed.set(r.id, { from: p.from, to: p.to, key });
+            set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, c.onFocusItem));
+          }
+          cur = { set, placed, unplaced, stale: false };
         }
         if (!cfg) return cur;
         // the records changed (or which one is focused): place again only the ones that changed
@@ -471,6 +537,7 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           placed.delete(id);
         };
         for (const id of [...placed.keys()]) if (!ids.has(id)) drop(id);
+        const unplaced = new Map<string, string>();
         const place = yPlaceOf(state) ?? yPlaceOf(old);
         let index: PlainIndex | null = null;
         const idx = () => (index ??= plainIndex(state.doc));
@@ -479,16 +546,40 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           const key = recKey(r, active);
           const was = placed.get(r.id);
           if (was && was.key === key) continue;
+          // not placeable, and nothing it was decided from has changed: still not (a local edit retries it, `stale`)
+          if (!was && cur.unplaced.get(r.id) === key) {
+            unplaced.set(r.id, key);
+            continue;
+          }
           if (was) drop(r.id);
-          if (r.detached || !place) continue;
+          if (r.detached || !place) {
+            unplaced.set(r.id, key);
+            continue;
+          }
           suggestDecoStats.one += 1;
           const p = placedEdit(state.doc, state.schema, place, r as unknown as Record<string, unknown>, idx);
-          if (!p) continue;
+          if (!p) {
+            unplaced.set(r.id, key);
+            continue;
+          }
           placed.set(r.id, { from: p.from, to: p.to, key });
           set = set.add(state.doc, decosFor(state, r, p.from, p.to, active, cfg.onFocusItem));
         }
-        return { set, placed };
+        return { set, placed, unplaced, stale: cur.stale };
       },
+    },
+    view() {
+      return {
+        update(v) {
+          // a local edit took suggestions off the page: place them again once Yjs holds the edit (the binding's own
+          // view update, this same turn), in a transaction of their own
+          if (!sugDecoKey.getState(v.state)?.stale) return;
+          queueMicrotask(() => {
+            if (v.isDestroyed || !sugDecoKey.getState(v.state)?.stale) return;
+            v.dispatch(v.state.tr.setMeta(sugDecoKey, 'place').setMeta('addToHistory', false));
+          });
+        },
+      };
     },
     props: {
       decorations: (state) => sugDecoKey.getState(state)?.set,
