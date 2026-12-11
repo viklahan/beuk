@@ -1,8 +1,11 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { ySyncPluginKey, type ProsemirrorBinding } from '@tiptap/y-tiptap';
 import type { Editor } from '@tiptap/core';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
+import { dropPoint } from '@tiptap/pm/transform';
+import { applyTextEdit, editorText, undoManager } from '../src/editor/insert';
 import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
 import { BODY_ROOT, fragmentText, isBodyKnown, markBodyKnown, toDoc } from '@book/editor/index.js';
 import { createChapterEditor } from '../src/editor/createEditor';
@@ -12,7 +15,7 @@ import { ANCHORS, anchorMap, deleteAnchors, encodeAnchors, readAnchor, resolveAn
 import { yPlaceOf } from '../src/revision/accept';
 import { plainBetween, type YPlace } from '../src/revision/suggest';
 import { stubLayout } from './caret-pair';
-import { cleanupChapters, mountChapter, posOf, tick } from './suggest-harness';
+import { cleanupChapters, mountChapter, posOf, tick, type Chapter } from './suggest-harness';
 
 /* BEUK:suggest, anchors ride with the text (plan 2026-12-11, Task 1): a suggestion's anchors live in its chapter's
    body doc, in the Y.Map `suggest-anchors`. The premises the design stands on, checked end to end here: a write made
@@ -534,5 +537,392 @@ describe('resolve.deleted-item: an anchor on a deleted character is unplaced (P7
     expect(resolveAnchors(placeOf(a.ed), a.ed.state.doc, undefined)).toBeNull();
     expect(resolveAnchors(placeOf(a.ed), a.ed.state.doc, { detached: true, rev: 1 })).toBeNull();
     expect(resolveAnchors(placeOf(a.ed), a.ed.state.doc, { from: enc.to, to: enc.from, rev: 1 })).toBeNull();
+  });
+});
+
+/* Task 3: the writing tab rides the anchors with the text. Two tabs on one chapter: two body docs, each applying the
+   other's updates one message at a time (the studio's relay posts one message per Yjs update, P3). A record's anchor
+   entry is written by the test (encodeAnchors + writeAnchor, as creation will in Task 4); a record is "placed" when
+   its entry exists and is not detached (the ledger's ruling for Task 3). After every single message, in both tabs, the
+   entry resolves to the suggestion's own words, or to nothing: never to other words. (Drawing and Accept move onto
+   the anchors in Task 4, which re-asserts these scenarios through them.) */
+
+type Msg = { label: string; to: Y.Doc; u: Uint8Array };
+/** Whether a resolved range stands on the suggestion's own words (its text is checked apart). */
+type Own = (doc: PMNode, r: { from: number; to: number }) => boolean;
+
+/** The n-th place (0-based) of `word` in `doc`, plus k. */
+function nthIn(doc: PMNode, word: string, n: number, k = 0): number {
+  const hits: number[] = [];
+  doc.descendants((node, pos) => {
+    if (!node.isText) return;
+    for (let i = node.text!.indexOf(word); i !== -1; i = node.text!.indexOf(word, i + 1)) hits.push(pos + i);
+  });
+  if (hits[n] === undefined) throw new Error(`no ${word} #${n}`);
+  return hits[n]! + k;
+}
+const nth = (ed: Editor, word: string, n: number, k = 0) => nthIn(ed.state.doc, word, n, k);
+
+async function twoTabs(text: string) {
+  const t1 = mountChapter(text);
+  await tick();
+  const body2 = new Y.Doc();
+  Y.applyUpdate(body2, Y.encodeStateAsUpdate(t1.body));
+  const t2 = mountChapter('', { body: body2, author: 'dev_b' });
+  await tick();
+  const queue: Msg[] = [];
+  const link = (a: Chapter, b: Chapter, label: string) =>
+    a.body.on('update', (u: Uint8Array, origin: unknown) => {
+      if (origin !== 'remote') queue.push({ label, to: b.body, u });
+    });
+  link(t1, t2, '1>2');
+  link(t2, t1, '2>1');
+  const sugs: { id: string; words: string; own: Own }[] = [];
+  const tabs = [
+    ['tab 1', t1],
+    ['tab 2', t2],
+  ] as const;
+  /** Where record `id`'s anchors resolve in tab `t` (null: unplaced). */
+  const at = (t: Chapter, id: string) => resolveAnchors(placeOf(t.ed), t.ed.state.doc, readAnchor(t.body, id));
+  /** Both tabs: every suggestion on its own words, or nowhere. */
+  const check = (when: string) => {
+    for (const [name, t] of tabs)
+      for (const s of sugs) {
+        const r = at(t, s.id);
+        if (!r) continue;
+        const doc = t.ed.state.doc;
+        const where = JSON.stringify(doc.resolve(r.from).parent.textContent);
+        expect(plainBetween(doc, r.from, r.to), `${when}: ${name}, ${s.id}'s words (in ${where})`).toBe(s.words);
+        expect(s.own(doc, r), `${when}: ${name}, ${s.id} on its own words (in ${where})`).toBe(true);
+      }
+  };
+  let n = 0;
+  /** Deliver the queued messages one at a time, both tabs checked after each (a bound catches a loop). */
+  const drain = async (when: string) => {
+    let k = 0;
+    while (queue.length) {
+      if (++k > 500) throw new Error('more than 500 messages: a loop');
+      const m = queue.shift()!;
+      Y.applyUpdate(m.to, m.u, 'remote');
+      await tick();
+      check(`${when}, message #${++n} (${m.label})`);
+    }
+    return k;
+  };
+  /** A suggestion over [from, to] of tab `t`'s page: its anchor entry written as creation writes it, then sent. */
+  const suggest = async (id: string, t: Chapter, from: number, to: number, own: Own) => {
+    const enc = encodeAnchors(placeOf(t.ed), t.ed.state.doc, from, to);
+    expect(enc).not.toBeNull();
+    writeAnchor(t.body, id, { ...enc!, rev: 1 });
+    sugs.push({ id, words: plainBetween(t.ed.state.doc, from, to), own });
+    await drain('setup');
+  };
+  /** Placed on its words in both tabs (not only "not wrong"). */
+  const placedInBoth = (id: string) => {
+    for (const [name, t] of tabs) expect(at(t, id), `${name}: ${id} placed`).not.toBeNull();
+    check('placed');
+  };
+  return { t1, t2, queue, at, check, drain, suggest, placedInBoth };
+}
+
+/** ProseMirror's own drop of a dragged selection (prosemirror-view input.ts, a move): the selection deleted and the
+ *  slice put at the drop point, mapped through the delete, in one transaction. */
+function dragDrop(ed: Editor, a: number, b: number, dropAt: number) {
+  const d = ed.state.doc;
+  const slice = d.slice(a, b);
+  const insertPos = dropPoint(d, dropAt, slice) ?? dropAt;
+  const tr = ed.state.tr;
+  tr.setSelection(TextSelection.create(d, a, b));
+  tr.deleteSelection();
+  const pos = tr.mapping.map(insertPos);
+  const isNode = slice.openStart === 0 && slice.openEnd === 0 && slice.content.childCount === 1;
+  if (isNode) tr.replaceRangeWith(pos, pos, slice.content.firstChild!);
+  else tr.replaceRange(pos, pos, slice);
+  ed.view.dispatch(tr);
+}
+
+// re-checks 8 and 9: two sentences of one paragraph ending alike
+const OP = 'A: "Go home now," she said. B: "Stay here tonight," she said.';
+const OPT = ['Opening words of the chapter.', OP, 'Closing words of the chapter.'].join('\n\n');
+const AL = 'A: "Go home now," she said.';
+const pStart = (ed: Editor) => ed.state.doc.child(0).nodeSize + 1;
+/** The end of the second block's text (the paragraph as it stands: a letter typed in it moves its end). */
+const pEnd = (ed: Editor) => pStart(ed) + ed.state.doc.child(1).content.size;
+/** The A line dragged to the paragraph's end: it passes the B line (re-check 8's Critical, mvA). */
+const dragA = (ed: Editor) => {
+  const s = pStart(ed);
+  dragDrop(ed, s, s + AL.length, pEnd(ed));
+};
+/** The B line (with its leading space, to the paragraph's end) dragged to the paragraph's start (mvB). */
+const dragB = (ed: Editor) => dragDrop(ed, nth(ed, ' B:', 0), pEnd(ed), pStart(ed));
+/** The sentence a position stands in: the last "A:" or "B:" before it in its paragraph. */
+function sentenceAt(doc: PMNode, pos: number): 'A' | 'B' | '?' {
+  const $p = doc.resolve(pos);
+  const t = $p.parent.textBetween(0, $p.parentOffset, undefined, '\uFFFC');
+  const a = t.lastIndexOf('A:');
+  const b = t.lastIndexOf('B:');
+  return a < 0 && b < 0 ? '?' : b > a ? 'B' : 'A';
+}
+const onB: Own = (doc, r) => sentenceAt(doc, r.from) === 'B';
+/** Find & Replace's writer (findreplace/book.ts writeChapterText): the chapter written whole, straight into Yjs. */
+const findReplace = (c: Chapter, from: string, to: string) => c.body.transact(() => ypPmToFrag(toDoc(fragmentText(c.frag).replace(from, to)), c.frag));
+
+describe('ride.rc8-sentence-drag: the A line dragged past the suggested B line (re-check 8)', () => {
+  it('one message carries the text and the correction; neither tab ever resolves it on the A line, also after a remote edit, tab 1’s own undo and Find & Replace', async () => {
+    const w = await twoTabs(OPT);
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    dragA(w.t1.ed);
+    await tick();
+    expect(w.t1.ed.state.doc.child(1).textContent).toContain('said.A: "Go home now," she said.');
+    expect(w.queue.map((m) => m.label)).toEqual(['1>2']); // the text and its anchors: one update (P1–P3)
+    w.check('the drag, tab 1');
+    await w.drain('the drag');
+    expect(w.t2.ed.state.doc.child(1).textContent).toBe(w.t1.ed.state.doc.child(1).textContent);
+    w.placedInBoth('s');
+    // a later remote edit: tab 2 types in the closing paragraph
+    // (with that keystroke, tab 2's normalising rewrites the dragged paragraph whole, its leading space into `pre`: one
+    // transaction of whole-block steps, appended to one that is not, so the ride follows it transaction by transaction)
+    await typeAt(w.t2.ed, nth(w.t2.ed, 'Closing', 0), 'Z');
+    expect(w.t2.ed.state.doc.child(1).attrs.pre).toBeTruthy();
+    await w.drain('remote edit');
+    w.placedInBoth('s');
+    // tab 1's own undo (of a letter typed elsewhere: re-check 8's H6)
+    undoManager(w.t1.ed)?.stopCapturing();
+    await typeAt(w.t1.ed, nth(w.t1.ed, 'Opening', 0), 'Q');
+    undoManager(w.t1.ed)?.stopCapturing();
+    await w.drain('typed');
+    w.t1.ed.commands.undo();
+    await tick();
+    expect(w.t1.ed.state.doc.child(0).textContent).toBe('Opening words of the chapter.');
+    w.check('undo, tab 1');
+    await w.drain('undo');
+    w.placedInBoth('s');
+    // book-wide Find & Replace changes another word of the chapter (H7)
+    findReplace(w.t1, 'Closing', 'Final');
+    await tick();
+    w.check('Find & Replace, tab 1');
+    await w.drain('Find & Replace');
+    expect(fragmentText(w.t2.frag)).toContain('Final');
+  });
+});
+
+describe('ride.rc7: a paragraph moved past a similar one (re-check 7)', () => {
+  const DIAL = ['Opening words of the chapter.', '"Go home now," she said.', '"Stay here tonight," she said.', 'Closing words of the chapter.'].join('\n\n');
+  /** The second paragraph dragged (from the end of the first) and dropped at the end of the third. */
+  const drag = (ed: Editor) => {
+    const d = ed.state.doc;
+    const e0 = d.child(0).nodeSize - 1;
+    const e1 = d.child(0).nodeSize + d.child(1).nodeSize - 1;
+    dragDrop(ed, e0, e1, e1 + d.child(2).nodeSize);
+  };
+  /** One transaction: the second paragraph deleted and put back after the third. */
+  const move = (ed: Editor) => {
+    const d = ed.state.doc;
+    const s1 = d.child(0).nodeSize;
+    const node = d.child(1);
+    const e1 = s1 + node.nodeSize;
+    const e2 = e1 + d.child(2).nodeSize;
+    const tr = ed.state.tr.delete(s1, e1);
+    tr.insert(tr.mapping.map(e2), node.copy(node.content));
+    ed.view.dispatch(tr);
+  };
+  /** A tool (applyTextEdit) swaps the two lines. */
+  const swap = (ed: Editor) => {
+    const p = editorText(ed).text.split('\n\n');
+    applyTextEdit(ed, { text: [p[0], p[2], p[1], ...p.slice(3)].join('\n\n'), start: 0, end: 0 });
+  };
+  const inLine = (s: string): Own => (doc, r) => doc.resolve(r.from).parent.textContent.includes(s) && doc.resolve(r.to).parent.textContent.includes(s);
+  for (const [name, edit] of [
+    ['ride.rc7-paragraph-drag', drag],
+    ['ride.rc7-one-tr-move', move],
+    ['ride.rc7-tool-swap', swap],
+  ] as const)
+    for (const [n, line] of [
+      [0, 'Go home'],
+      [1, 'Stay here'],
+    ] as const)
+      it(`${name}: the suggestion on the “${line}” line’s “said”: detached or on its own words, never on the other line`, async () => {
+        const w = await twoTabs(DIAL);
+        await w.suggest('s', w.t1, nth(w.t1.ed, 'said', n), nth(w.t1.ed, 'said', n, 4), inLine(line));
+        edit(w.t1.ed);
+        await tick();
+        expect(w.t1.ed.state.doc.child(1).textContent).toBe('"Stay here tonight," she said.');
+        w.check(`${name}, tab 1`);
+        await w.drain(name);
+        expect(fragmentText(w.t2.frag)).toBe(fragmentText(w.t1.frag));
+      });
+});
+
+describe('ride.rc9-no-pause: tab 1 types inside the old context, tab 2 drags a sentence at once (re-check 9)', () => {
+  for (const [what, drag, kept] of [
+    ['the A line to the end', dragA, true],
+    ['the B line to the start', dragB, false],
+  ] as const)
+    it(`${what}: never on the other sentence, with no wait and no timer`, async () => {
+      const w = await twoTabs(OPT);
+      await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+      // every timer set meanwhile, by where it was set: none from the suggest code (src/revision) — the covenant
+      // marks' 200 ms dot refresh runs on any edit and is not one
+      const real = globalThis.setTimeout;
+      const fromRevision: string[] = [];
+      const timers = vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+        const stack = new Error().stack ?? '';
+        if (/src[\\/]revision[\\/]/.test(stack)) fromRevision.push(`${ms} ms: ${stack.split('\n').slice(2, 4).join(' | ')}`);
+        return real(fn, ms);
+      }) as never);
+      try {
+        // one letter 5 characters before the word: inside the 24 characters the old context held
+        await typeAt(w.t1.ed, nth(w.t1.ed, 'tonight,', 0, 8), 'k');
+        await w.drain('typed');
+        expect(w.t2.ed.state.doc.child(1).textContent).toContain('tonight,k');
+        drag(w.t2.ed); // at once: no pause
+        await tick();
+        // either drag leaves the same text; only the editor's mapping knows which sentence moved
+        expect(w.t2.ed.state.doc.child(1).textContent).toBe(' B: "Stay here tonight,k" she said.A: "Go home now," she said.');
+        w.check('the drag, tab 2');
+        await w.drain('the drag');
+        expect(fragmentText(w.t1.frag)).toBe(fragmentText(w.t2.frag));
+        if (kept) w.placedInBoth('s');
+        expect(fromRevision).toEqual([]);
+      } finally {
+        timers.mockRestore();
+      }
+    });
+});
+
+describe('ride.rc9-no-loop: two tabs each holding a copy of the words (re-check 9)', () => {
+  it('both rewrite the paragraph with a tool at once and meet: quiet, and 50 exchanges write nothing to a spine or a body', async () => {
+    const CORE = 'the old man smiled at the dog and the boy';
+    const w = await twoTabs(['Opening words of the chapter.', `First: ${CORE}. Again: ${CORE}.`, 'Closing words of the chapter.'].join('\n\n'));
+    /** The first copy: no "smiled" before it in its paragraph. */
+    const first: Own = (doc, r) => {
+      const $p = doc.resolve(r.from);
+      return !$p.parent.textBetween(0, $p.parentOffset, undefined, '\uFFFC').includes('smiled');
+    };
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'smiled', 0), nth(w.t1.ed, 'smiled', 0, 6), first);
+    // both tabs edit before either hears of the other
+    applyTextEdit(w.t1.ed, { text: editorText(w.t1.ed).text.replace('First:', 'Firstly:'), start: 0, end: 0 });
+    applyTextEdit(w.t2.ed, { text: editorText(w.t2.ed).text.replace('Again:', 'Once more:'), start: 0, end: 0 });
+    await tick();
+    w.check('both edited');
+    await w.drain('meet');
+    expect(fragmentText(w.t1.frag)).toBe(fragmentText(w.t2.frag));
+    const counts = { body: 0, spine: 0 };
+    for (const t of [w.t1, w.t2]) {
+      t.body.on('update', () => void counts.body++);
+      t.spine.on('update', () => void counts.spine++);
+    }
+    for (let i = 0; i < 50; i++) {
+      for (const t of [w.t1, w.t2]) {
+        t.ed.commands.setTextSelection(nth(t.ed, i % 2 ? 'Opening' : 'Closing', 0, 3));
+        t.setMode('write'); // the editorial config told again, as the studio does after a change
+      }
+      await tick();
+      await w.drain('exchange');
+    }
+    expect(counts).toEqual({ body: 0, spine: 0 });
+  });
+});
+
+describe('ride.growth: typing right beside a suggestion writes no anchor', () => {
+  it('1,000 keystrokes, 500 each side, and 200 at a point at a paragraph’s end: 0 writes; then a split before it: 1', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const from = posOf(a.ed, 'omega');
+    writeAnchor(a.body, 's', { ...encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, from + 5)!, rev: 1 });
+    const end = posOf(a.ed, 'now.', 4);
+    writeAnchor(a.body, 'p', { ...encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!, rev: 1 });
+    let writes = 0;
+    anchorMap(a.body).observe((e, tr) => {
+      if (tr.local) writes += e.keysChanged.size;
+    });
+    const key = async (pos: number, i: number) => {
+      a.ed.view.dispatch(a.ed.state.tr.insertText('Z', pos));
+      if (i % 50 === 49) await tick();
+    };
+    for (let i = 0; i < 500; i++) await key(posOf(a.ed, 'omega'), i); // at its first letter: lands before it
+    for (let i = 0; i < 500; i++) await key(posOf(a.ed, 'omega', 5), i); // right after its last: lands after it
+    const pEnd = () => a.ed.state.doc.child(0).nodeSize + a.ed.state.doc.child(1).nodeSize - 1;
+    for (let i = 0; i < 200; i++) await key(pEnd(), i); // exactly at the point (the accepted exception: after it)
+    await tick();
+    expect(a.ed.state.doc.child(0).textContent).toBe(`Alpha ${'Z'.repeat(500)}omega${'Z'.repeat(500)} here.`);
+    expect(writes).toBe(0);
+    const at = (id: string) => resolveAnchors(placeOf(a.ed), a.ed.state.doc, readAnchor(a.body, id));
+    expect(at('s')).toEqual({ from: posOf(a.ed, 'omega'), to: posOf(a.ed, 'omega', 5) });
+    expect(at('p')).toEqual({ from: posOf(a.ed, 'now.', 4), to: posOf(a.ed, 'now.', 4) });
+    // the control: a counted write is possible here. A split before it gives its words new Yjs items (y-tiptap keeps
+    // the paragraph's text for the first half), which only the ride re-points: one write, in that one update
+    a.ed.view.dispatch(a.ed.state.tr.split(posOf(a.ed, 'Alpha', 6)));
+    await tick();
+    expect(a.ed.state.doc.childCount).toBe(4);
+    expect(writes).toBe(1);
+    expect(at('s')).toEqual({ from: posOf(a.ed, 'omega'), to: posOf(a.ed, 'omega', 5) });
+  }, 60_000);
+});
+
+describe('ride: a range starting at a paragraph’s end (the accepted exception)', () => {
+  it('a letter typed at that end: the writing tab rewrites the entry in the same update; it resolves to the original words in both tabs', async () => {
+    const w = await twoTabs(THREE);
+    await w.suggest('r', w.t1, posOf(w.t1.ed, 'here.', 5), posOf(w.t1.ed, 'Second', 6), () => true);
+    for (let i = 0; i < 3; i++) {
+      const was = readAnchor(w.t1.body, 'r');
+      w.t1.ed.view.dispatch(w.t1.ed.state.tr.insertText('Z', w.t1.ed.state.doc.child(0).nodeSize - 1));
+      await tick();
+      expect(w.queue).toHaveLength(1); // the letter and the rewrite: one update
+      expect(readAnchor(w.t1.body, 'r')).not.toEqual(was);
+      w.check('typed at the end, tab 1');
+      await w.drain('typed at the end');
+      w.placedInBoth('r');
+    }
+    expect(w.t2.ed.state.doc.child(0).textContent).toBe('Alpha omega here.ZZZ');
+  });
+});
+
+describe('ride.ime: an IME composing next to and over a suggestion (Review Focus 5)', () => {
+  /** A composition in tab 1 of six interim updates at `at` (the first replacing `over` characters), then its end. */
+  async function compose(w: Awaited<ReturnType<typeof twoTabs>>, at: number, over: number, writes: { n: number }) {
+    let composing = true;
+    Object.defineProperty(w.t1.ed.view, 'composing', { get: () => composing, configurable: true }); // as caret-keeper.test.ts
+    let len = over;
+    for (const s of ['k', 'ka', 'kan', 'kanj', 'kanji', '漢']) {
+      w.t1.ed.view.dispatch(w.t1.ed.state.tr.insertText(s, at, at + len).setMeta('composition', 1));
+      len = s.length;
+      await tick();
+      await w.drain('interim');
+    }
+    expect(writes.n, 'anchor writes during the composition').toBe(0);
+    composing = false;
+    w.t1.ed.view.dispatch(w.t1.ed.state.tr.insertText('漢字', at, at + len));
+    await tick();
+    w.check('the end, tab 1');
+    await w.drain('the end');
+    delete (w.t1.ed.view as unknown as Record<string, unknown>).composing;
+  }
+  const counted = (body: Y.Doc) => {
+    const writes = { n: 0 };
+    anchorMap(body).observe((e, tr) => {
+      if (tr.local) writes.n += e.keysChanged.size;
+    });
+    return writes;
+  };
+
+  it('next to it (at its first letter): no write during or after; on its words in both tabs', async () => {
+    const w = await twoTabs(THREE);
+    await w.suggest('s', w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'omega', 5), () => true);
+    const writes = counted(w.t1.body);
+    await compose(w, posOf(w.t1.ed, 'omega'), 0, writes);
+    expect(w.t1.ed.state.doc.child(0).textContent).toBe('Alpha 漢字omega here.');
+    expect(writes.n).toBe(0);
+    w.placedInBoth('s');
+  });
+
+  it('over its words: no write during; detached at its end, in one write, in both tabs', async () => {
+    const w = await twoTabs(THREE);
+    await w.suggest('s', w.t1, posOf(w.t1.ed, 'omega'), posOf(w.t1.ed, 'omega', 5), () => true);
+    const writes = counted(w.t1.body);
+    await compose(w, posOf(w.t1.ed, 'omega'), 5, writes);
+    expect(w.t1.ed.state.doc.child(0).textContent).toBe('Alpha 漢字 here.');
+    expect(writes.n).toBe(1);
+    for (const t of [w.t1, w.t2]) expect(readAnchor(t.body, 's')).toEqual({ detached: true, rev: 1 });
   });
 });

@@ -8,6 +8,7 @@ import { markToBook, toBook, toEditor } from './bridge';
 import { poemPlugin, poemState } from './poem';
 import { trackingGuardPlugin } from './tracking';
 import { editorialDecorationsPlugin, editorialRevisionPlugin, suggestDecorationsPlugin } from '../revision/plugin';
+import { anchorRidePlugin } from '../revision/ride';
 
 /* How the book's text behaves in the editor (Part B's contract):
 
@@ -329,5 +330,5 @@ export const BookBehaviour = Extension.create<BehaviourOptions>({
       'Mod-i': () => toggleBookMark(this.editor, 'em', this.options.onRefuse) || true,
     };
   },
-  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin(), suggestDecorationsPlugin()],
+  addProseMirrorPlugins: () => [normalizePlugin(), breakMarkPlugin(), poemPlugin(), trackingGuardPlugin(), editorialRevisionPlugin(), editorialDecorationsPlugin(), suggestDecorationsPlugin(), anchorRidePlugin()],
 });
