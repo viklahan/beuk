@@ -5,7 +5,7 @@ import { Mapping, type MapResult } from '@tiptap/pm/transform';
 import type { EditorView } from '@tiptap/pm/view';
 import { initProseMirrorDoc, ySyncPluginKey, yUndoPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
-import { anchorMap, encodeAnchors, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
+import { anchorMap, encodeAnchors, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
 import { undoRunsWrapped } from '../editor/positionMigrations';
 import { followByText, wholeBlocks } from './follow';
 import { editorialPluginKey } from './plugin';
@@ -292,10 +292,18 @@ function watchUndo(editor: Editor, binding: Binding): () => void {
   ] as const) {
     const inner = um[action];
     const wrapped = (): ReturnType<typeof inner> => {
-      // the item popped is the top one that still changes something (yjs popStackItem): any of them may be it
-      if (!stack().some((it) => (it.meta.get(UNDO_META) as Before | undefined)?.size)) return inner.call(um);
+      // the item popped is the top one that still changes something (yjs popStackItem): any of them may be it. The
+      // ids the items carry (their own meta, plain values), each entry read as it stands before the pop (one get per
+      // id: never a walk of the anchor map)
+      const ids = new Set<string>();
+      for (const it of stack()) for (const id of (it.meta.get(UNDO_META) as Before | undefined)?.keys() ?? []) ids.add(id);
+      if (!ids.size) return inner.call(um);
       let result: ReturnType<typeof inner> = null;
-      const prior = new Map(map.entries());
+      const prior = new Map<string, AnchorEntry>();
+      for (const id of ids) {
+        const e = readAnchor(body, id);
+        if (e) prior.set(id, e);
+      }
       // the caret as the call would place it without this wrapper: a bare undo (wrapUndoInTransaction not wrapping)
       // renders with the caret the binding took when the transaction began, and its pop's saved caret is handed to
       // the binding only afterwards (y-tiptap's popped listener runs after the render there), where it stays for the
