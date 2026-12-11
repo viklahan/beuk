@@ -5,7 +5,8 @@ import { Mapping, type MapResult } from '@tiptap/pm/transform';
 import type { EditorView } from '@tiptap/pm/view';
 import { initProseMirrorDoc, ySyncPluginKey, yUndoPluginKey } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
-import { anchorMap, encodeAnchors, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
+import { anchorMap, encodeAnchors, resolveAnchors, writeAnchor, type AnchorEntry } from './anchors';
+import { undoRunsWrapped } from '../editor/positionMigrations';
 import { followByText, wholeBlocks } from './follow';
 import { editorialPluginKey } from './plugin';
 import { plainBetween, type YPlace } from './suggest';
@@ -73,6 +74,9 @@ type Binding = {
   mapping: YPlace['mapping'];
   prosemirrorView: EditorView | null;
   syncedDoc: PMNode | null;
+  /** The caret the binding restores when it renders a change from Yjs (y-tiptap: set on beforeAllTransactions, null
+   *  after all; an undo's 'stack-item-popped' sets it to the item's saved caret). */
+  beforeTransactionSelection: unknown;
   _prosemirrorChanged: (doc: PMNode, plan?: unknown) => void;
 };
 
@@ -249,12 +253,13 @@ function watchUndo(editor: Editor, binding: Binding): () => void {
     popped = null;
   };
 
-  /** Write again, inside the open transaction, the entries `item` carries that hold their suggestion's own words. */
-  const repoint = (item: StackItem) => {
+  /** Write again, inside the open transaction, the entries `item` carries that hold their suggestion's own words.
+   *  `prior`: the entries as they stood before the pop (before any other listener of the pop wrote: Accept's Undo puts
+   *  back its own), what the opposite step brings back. */
+  const repoint = (item: StackItem, prior: ReadonlyMap<string, AnchorEntry>) => {
     const before = item.meta.get(UNDO_META) as Before | undefined;
     if (!before?.size) return;
-    // the entries as they stand now, before this pop's writes: what the opposite step brings back
-    popped = new Map([...before.keys()].map((id) => [id, readAnchor(body, id) ?? null]));
+    popped = new Map([...before.keys()].map((id) => [id, prior.get(id) ?? null]));
     const view = binding.prosemirrorView;
     const store = view ? editorialPluginKey.getState(view.state)?.store : null;
     if (!view || !store) return;
@@ -290,16 +295,29 @@ function watchUndo(editor: Editor, binding: Binding): () => void {
       // the item popped is the top one that still changes something (yjs popStackItem): any of them may be it
       if (!stack().some((it) => (it.meta.get(UNDO_META) as Before | undefined)?.size)) return inner.call(um);
       let result: ReturnType<typeof inner> = null;
+      const prior = new Map(map.entries());
+      // the caret as the call would place it without this wrapper: a bare undo (wrapUndoInTransaction not wrapping)
+      // renders with the caret the binding took when the transaction began, and its pop's saved caret is handed to
+      // the binding only afterwards (y-tiptap's popped listener runs after the render there), where it stays for the
+      // next change from Yjs. Inside this transaction the pop comes before the render: both are put back as they would be
+      const bare = !undoRunsWrapped(um);
+      let saved: unknown = null;
       try {
         body.transact(() => {
+          const atStart = binding.beforeTransactionSelection;
           result = inner.call(um);
           um[flag] = true; // (an inner wrapper's finally has cleared it: the item this transaction adds is the opposite)
-          if (result) repoint(result as unknown as StackItem);
+          if (bare) {
+            saved = binding.beforeTransactionSelection;
+            binding.beforeTransactionSelection = atStart;
+          }
+          if (result) repoint(result as unknown as StackItem, prior);
         }, um);
       } finally {
         um[flag] = false;
         popped = null;
       }
+      if (bare && result) binding.beforeTransactionSelection = saved;
       return result;
     };
     um[action] = wrapped;

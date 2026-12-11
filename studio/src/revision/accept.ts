@@ -37,6 +37,8 @@ type UM = {
   on: (ev: string, fn: (e: { stackItem: StackItem; type: 'undo' | 'redo' }) => void) => void;
   undoStack: StackItem[];
   redoStack: StackItem[];
+  undoing: boolean;
+  redoing: boolean;
   stopCapturing: () => void;
 };
 const hooked = new WeakSet<object>();
@@ -45,20 +47,33 @@ let pending: StepMeta | null = null;
 function hook(um: UM): void {
   if (hooked.has(um)) return;
   hooked.add(um);
+  /** The reverse step an undo (redo) added, when Yjs added it before the pop (a bare undo). */
+  let added: { stackItem: StackItem; type: 'undo' | 'redo' } | null = null;
+  /** A pop whose reverse step is not added yet (an undo run inside an outer transaction: wrapUndoInTransaction, or
+   *  the anchor ride's undo of a step carrying suggestions' anchors, ride.ts): the record goes on it when it is. */
+  let carry: { m: StepMeta; type: 'undo' | 'redo' } | null = null;
   um.on('stack-item-added', (e) => {
     if (pending && e.type === 'undo') {
       e.stackItem.meta.set(META, pending);
       pending = null;
     }
+    const popping = um.undoing || um.redoing;
+    if (popping && carry && carry.type === e.type) e.stackItem.meta.set(META, carry.m);
+    carry = null;
+    added = popping ? { stackItem: e.stackItem, type: e.type } : null;
   });
   um.on('stack-item-popped', (e) => {
+    const a = added;
+    added = null;
     const m = e.stackItem.meta.get(META) as StepMeta | undefined;
     if (!m) return;
     if (e.type === 'undo') m.undo();
     else m.redo();
-    // the step now on the other stack is this one's reverse (Yjs added it before this event): it carries the record on
-    const other = e.type === 'undo' ? um.redoStack : um.undoStack;
-    other[other.length - 1]?.meta.set(META, m);
+    // the step on the other stack is this one's reverse: it carries the record on (added before this event on a bare
+    // undo; after it, once the outer transaction ends, on a wrapped one)
+    const type = e.type === 'undo' ? 'redo' : 'undo';
+    if (a && a.type === type) a.stackItem.meta.set(META, m);
+    else carry = { m, type };
   });
 }
 

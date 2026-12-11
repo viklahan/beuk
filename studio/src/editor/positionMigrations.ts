@@ -132,12 +132,20 @@ export function holdPositionMigrations(fragment: Y.XmlFragment): Held {
   };
 }
 
+const heldOf = new WeakMap<object, Held>();
+/** Whether `um`'s undo / redo run inside an outer transaction now (wrapUndoInTransaction, once `held.written`): the
+ *  anchor ride (revision/ride.ts) wraps an undo itself and keeps the caret as the bare call would place it otherwise. */
+export function undoRunsWrapped(um: object): boolean {
+  return heldOf.get(um)?.written ?? false;
+}
+
 /** y-tiptap's restorePositionHistory, less restoreTransfers: once `held.written`, the UndoManager's undo / redo run
  *  inside one outer transaction (origin the manager, its undoing / redoing flag held to the end), so 'stack-item-popped'
  *  hands the binding the saved selection before the change is rendered. Before that, the bare call (as y-tiptap). */
 export function wrapUndoInTransaction(editor: Editor, held: Held): void {
   const um = (yUndoPluginKey.getState(editor.state) as { undoManager?: Y.UndoManager } | undefined)?.undoManager;
   if (!um) return;
+  heldOf.set(um, held);
   for (const [action, flag] of [['undo', 'undoing'], ['redo', 'redoing']] as const) {
     const own = um[action].bind(um);
     um[action] = () => {

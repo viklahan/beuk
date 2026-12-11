@@ -13,6 +13,7 @@ import { applyRemoteUpdate } from '../src/editor/rescueCore';
 import type { RescueReport } from '../src/editor/rescueEditor';
 import { ANCHORS, anchorMap, anchorsOnly, deleteAnchors, encodeAnchors, placedRange, readAnchor, resolveAnchors, writeAnchor, type AnchorEntry } from '../src/revision/anchors';
 import { acceptSuggestions, placeInEditor, yPlaceOf } from '../src/revision/accept';
+import { UNDO_META } from '../src/revision/ride';
 import { placedSuggestions } from '../src/revision/plugin';
 import { writeRawRevisions } from '../src/revision/model';
 import { blockRelOf, contextAround, placeSuggestion, plainBetween, relOf, type YPlace } from '../src/revision/suggest';
@@ -573,12 +574,22 @@ function nthIn(doc: PMNode, word: string, n: number, k = 0): number {
 }
 const nth = (ed: Editor, word: string, n: number, k = 0) => nthIn(ed.state.doc, word, n, k);
 
-async function twoTabs(text: string) {
+/** `spines`: tab 2's spine is a copy of tab 1's, its section the same one, and the spines are linked through the same
+ *  queue (labels "s1>2", "s2>1"): a record written in one tab reaches the other as a message (Accept and its Undo take
+ *  and restore records). Otherwise the tabs' spines are apart, and a record is written to each. */
+async function twoTabs(text: string, opts: { spines?: boolean } = {}) {
   const t1 = mountChapter(text);
   await tick();
   const body2 = new Y.Doc();
   Y.applyUpdate(body2, Y.encodeStateAsUpdate(t1.body));
-  const t2 = mountChapter('', { body: body2, author: 'dev_b' });
+  let shared: { spine: Y.Doc; sec: Y.Map<unknown> } | null = null;
+  if (opts.spines) {
+    const spine = new Y.Doc();
+    Y.applyUpdate(spine, Y.encodeStateAsUpdate(t1.spine));
+    const key = [...t1.spine.getMap('sections').entries()].find(([, v]) => v === t1.sec)![0];
+    shared = { spine, sec: spine.getMap('sections').get(key) as Y.Map<unknown> };
+  }
+  const t2 = mountChapter('', { body: body2, author: 'dev_b', ...(shared ?? {}) });
   await tick();
   const queue: Msg[] = [];
   const link = (a: Chapter, b: Chapter, label: string) =>
@@ -587,6 +598,14 @@ async function twoTabs(text: string) {
     });
   link(t1, t2, '1>2');
   link(t2, t1, '2>1');
+  if (shared) {
+    const linkSpine = (a: Chapter, b: Chapter, label: string) =>
+      a.spine.on('update', (u: Uint8Array, origin: unknown) => {
+        if (origin !== 'remote') queue.push({ label, to: b.spine, u });
+      });
+    linkSpine(t1, t2, 's1>2');
+    linkSpine(t2, t1, 's2>1');
+  }
   const sugs: { id: string; words: string[]; own: Own }[] = [];
   const tabs = [
     ['tab 1', t1],
@@ -655,7 +674,7 @@ async function twoTabs(text: string) {
     writeAnchor(t.body, id, { ...enc!, rev: 1 });
     const deleted = plainBetween(doc, from, to);
     const rec = { id, author: 'dev_a', createdAt: '2026-12-11T10:00:00.000Z', updatedAt: '2026-12-11T10:00:00.000Z', rev: 1, place: 'anchors', slice: null, deleted, context: contextAround(doc, from, to), occ: null, marks: [] };
-    for (const c of [t1, t2]) writeRawRevisions(c.spine, c.sec, (list) => [...list, { ...rec }]);
+    for (const c of shared ? [t1] : [t1, t2]) writeRawRevisions(c.spine, c.sec, (list) => [...list, { ...rec }]);
     sugs.push({ id, words: [deleted, ...also], own });
     await drain('setup');
   };
@@ -1533,6 +1552,92 @@ describe('undo: undo and redo put a suggestion back on the words they bring back
       expect(docText(w.t2.ed), `${s}: the same text in both tabs`).toBe(docText(w.t1.ed));
       // one message: the text and the anchors together (no anchors-only message after it)
       expect(kinds, `${s}: the messages tab 2 got`).toEqual(['text']);
+      w.placedInBoth('s');
+    }
+  });
+
+  // the ride's undo wrapper runs an undo whose item carries anchor entries inside one transaction, where the pop (and
+  // y-tiptap's hand-over of the item's saved caret) comes before the page shows the undo; without entries the call is
+  // left bare. The wrapper puts the caret back as the bare call places it. Compared with the same chapter holding a
+  // suggestion elsewhere (in the closing paragraph, which no step here touches: its item carries no entry, the call is
+  // bare, and the suggestions' plugin does the same work). Not with a chapter holding none: there the drag's first redo
+  // puts the caret at 1, with a suggestion anywhere at 32, at 81466a02 too (before this wrapper; observed with a probe,
+  // task-5-report.md): the suggestions' plugin's own placing transaction clears the caret y-tiptap's pop left over.
+  const caretOps: [string, (ed: Editor) => void][] = [
+    ['drag', (ed) => dragA(ed)],
+    [
+      'split',
+      (ed) => {
+        const at = nth(ed, ' B:', 0);
+        sel(ed, at);
+        ed.view.dispatch(ed.state.tr.split(at));
+      },
+    ],
+    [
+      'join',
+      (ed) => {
+        sel(ed, pStart(ed));
+        press(ed, 'Backspace');
+      },
+    ],
+  ];
+  it.each(caretOps)('undo.caret, %s: undo and redo put the caret where the bare call puts it (a suggestion elsewhere)', async (_n, op) => {
+    const w = await twoTabs(OPT);
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    const plain = mountChapter(OPT);
+    await tick();
+    await recordAt(plain, 'c', nth(plain.ed, 'Closing', 0), nth(plain.ed, 'Closing', 0, 7));
+    await tick();
+    const start = docText(w.t1.ed);
+    const runs: { text: string; caret: [string, number, number][] }[] = [];
+    for (const [ed, withSuggestion] of [
+      [w.t1.ed, true],
+      [plain.ed, false],
+    ] as const) {
+      expect(docText(ed), 'the same chapter').toBe(start);
+      const um = undoManager(ed) as unknown as { stopCapturing: () => void; undoStack: { meta: Map<unknown, unknown> }[] };
+      um.stopCapturing();
+      op(ed);
+      await tick();
+      um.stopCapturing();
+      const carried = (um.undoStack.at(-1)?.meta.get(UNDO_META) as Map<string, unknown> | undefined)?.size ?? 0;
+      expect(carried > 0, withSuggestion ? 'the item carries the entry (wrapped)' : 'no entry (bare)').toBe(withSuggestion);
+      if (!withSuggestion) expect(drawnIn(plain, 'c'), 'the other suggestion drawn').not.toBeNull();
+      const caret: [string, number, number][] = [];
+      for (const s of ['undo', 'redo', 'undo', 'redo'] as const) {
+        step(ed, s);
+        await tick();
+        caret.push([s, ed.state.selection.anchor, ed.state.selection.head]);
+      }
+      runs.push({ text: docText(ed), caret });
+    }
+    expect(runs[0], 'wrapped vs bare').toEqual(runs[1]);
+  });
+
+  it('accept.undo, two tabs: Accept in tab 1, then its Undo: tab 2 on its own words or nothing after every message; drawn again in both', async () => {
+    const w = await twoTabs(OPT, { spines: true });
+    await w.suggest('s', w.t1, nth(w.t1.ed, 'said', 1), nth(w.t1.ed, 'said', 1, 4), onB);
+    w.placedInBoth('s');
+    const before = docText(w.t1.ed);
+    expect(acceptSuggestions(w.t1.ed, w.t1.spine, w.t1.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await tick();
+    w.check('Accept, tab 1');
+    await w.drain('Accept');
+    for (const t of [w.t1, w.t2]) {
+      expect(t.ed.state.doc.child(1).textContent, 'its words taken out').toBe(OP.slice(0, OP.lastIndexOf('said')) + '.');
+      expect(t.raw(), 'the record taken').toEqual([]);
+    }
+    for (const s of ['undo', 'redo', 'undo'] as const) {
+      step(w.t1.ed, s);
+      await tick();
+      w.check(`Accept's ${s}, tab 1`);
+      await w.drain(`Accept's ${s}`);
+      expect(docText(w.t2.ed), `${s}: the same text in both tabs`).toBe(docText(w.t1.ed));
+      if (s === 'redo') {
+        for (const t of [w.t1, w.t2]) expect(t.raw(), 'redo: the record taken again').toEqual([]);
+        continue;
+      }
+      expect(docText(w.t1.ed), `${s}: the words back`).toBe(before);
       w.placedInBoth('s');
     }
   });
