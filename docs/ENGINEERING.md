@@ -3715,18 +3715,21 @@ the re-review's R1: it fails closed). Each end is one of:
   `blocks`: detached;
 - foreign (an id this copy never held: a record from another copy of the
   chapter, such as a backup opened, or positions a split, merge or
-  duplicate cleared): the whole chapter is searched, and the record's
-  `occ` decides. `occ` is `{ n, k }`: how many times its deleted words
-  with the whole context stood in the chapter when it was recorded (or
-  widened, or carried), and which of them it is. It is placed on the
-  k-th only when the chapter holds exactly n now; any other count (its
-  copy rewritten, another copy added, anywhere in the chapter) is
-  detached. A record without `occ` is placed only when it stands once.
-A search looks for `deleted` with the whole stored context on both
-sides, exactly once in its region (a context shorter than 24 characters
-must reach the chapter's start or end). A repeat elsewhere in the chapter
-(a refrain) is never a candidate for a tombstone
-(`revision-suggest-failclosed`, R1a–R1c). Then it dispatches a real
+  duplicate cleared): the whole chapter is searched.
+Every search, the block search and the whole-chapter one, follows one
+rule (re-review C1, re-check 2): it looks for `deleted` with the whole
+stored context on both sides (a context shorter than 24 characters must
+reach the chapter's start or end), and places the record only when it
+was unique when recorded, widened or carried (`occ` `{ n }`, n === 1)
+AND that stands exactly once in the whole chapter now, inside the block
+when there is one. Anything else is detached; a record without `occ` is
+detached on any search. A search cannot tell the suggested copy,
+rewritten, from another copy: the earlier rules (the one match in the
+block; then the k-th of n) each sent a suggestion to another copy (a
+line of a stanza; two refrain paragraphs swapped before a backup). So a
+suggestion on repeated text is placed only by its own positions
+(`revision-suggest-failclosed`: R1a–R1c, the stanza by three routes,
+the swap through a backup). Then it dispatches a real
 `tr.replace(from, to, slice)` that the editor's Undo takes back, the
 record with it. Accept all is one transaction in document order: one
 Undo. Reject has an Undo toast; Reject all asks first
@@ -3792,9 +3795,10 @@ record is placed in the chapter as it was exactly as the editor places it
 mapped block by block into the text it goes to: a top-level block maps
 only to the one block there with the same content, and only when that
 content stands once on both sides. Its context and `occ` are read
-there and its positions cleared, and the editor's own search (the k-th
-of exactly n) must find it at exactly that place, so words that stand
-twice in different paragraphs go with their own copy. Anything else is
+there and its positions cleared; its words and whole context must stand
+there exactly once (n === 1), and the editor's own search must find it
+at exactly that place. Its positions are gone, so only a search will
+ever place it: words that stand twice where it goes are detached. Anything else is
 detached, its words kept: a record across a split's cut (on the first
 chapter, never applied half), one in a block the operation rewrote (a
 heading lifted into the title, a renumbered note label), one in a
@@ -3832,35 +3836,39 @@ the widget-focus bug is fixed.
   of them on a 64k-character chapter, 9.3 ms a keystroke in jsdom against
   15.0 ms with none (no harm seen); a record flagged `detached` is
   retried too.
-- **The copies' count can be kept by two edits** (`occ`, a record from
-  another copy of the chapter): if, before the copy was made, the
-  suggested words were rewritten AND the same words with the same
-  context were typed once more elsewhere, the chapter holds n again and
-  the k-th can be the new one. The count is never refreshed while the
-  record's own positions hold, so an added copy made in the session
-  detaches the record in the next copy, whether or not it would have
-  been placed right (a loss of use, safe).
-- **A record without `occ`** (made by a build of this rework before
-  2026-12-11's count; Suggest was never on, so only on test books) is
-  placed by the whole-chapter search only when its words and context
-  stand once. Such a record whose words were rewritten before the copy
-  was made, with a refrain elsewhere, can be placed on the refrain.
+- **A suggestion on repeated text survives only while its own
+  positions live.** Words that, with their 24 characters either side,
+  stand more than once in the chapter (a refrain, a stanza's repeated
+  line, a repeated sentence) are placed only by the record's positions.
+  A backup round trip, a book imported, a split, merge or duplicate, a
+  split or merge undone, another tab's paragraph replace, or the
+  suggested words rewritten: detached, its words kept, never misplaced.
+  A loss of use, by design.
+- **The residue: rewrite and retype.** A record made on words that stood
+  once is placed by a search when they stand once again. If the
+  suggested words were rewritten and, before a search, the same words
+  with the same 24 characters either side were typed somewhere else,
+  that new copy is the one place, and the suggestion goes there.
+- **The count is never refreshed while the positions hold.** A record
+  made on repeated text keeps n > 1 after the other copies are gone; a
+  search then detaches it (safe, a loss of use).
+- **Records without `occ`** (made by a build of this rework before
+  2026-12-11's count; Suggest was never on, so only on test books) are
+  detached on any search.
 - **The count costs a read of the whole chapter** on each new
   suggestion and each Backspace or Delete that widens one (`occOf`
-  builds the plain-text index; typing onto a suggestion does not).
-- **Detached, not placed, by design:** a suggestion in a repeated
-  paragraph carried through a split, merge or duplicate; a record from
-  another copy whose words and context stand a different number of
-  times than when it was recorded; one whose words
-  and whole context stand twice in its region; one in a paragraph a
+  builds the plain-text index; typing onto a suggestion does not). Not
+  measured.
+- **Detached, not placed, by design:** any search for a record whose
+  words and whole context stood, or stand, more than once (above); one in a paragraph a
   split rewrote (a heading lifted into the title); every suggestion when
   another tab writes the whole chapter anew (no block took a deleted
   block's place alone); one whose block, replaced whole, has two blocks
   inserted where it stood.
 - **A split, merge or duplicate undone** puts the records back as they
   were, positions included, over words written anew: their positions name
-  nothing, so they are found by their words and whole context, once, or
-  detached.
+  nothing, so they are found by a search (unique when recorded, unique
+  now) or detached.
 - **m2: a pending insertion is edited only at its end.** Its words are a
   widget, not editable: typing grows the latest suggestion at its end,
   Backspace shrinks any own one from its end; the design's "typing inside
