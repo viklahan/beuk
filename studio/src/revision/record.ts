@@ -3,15 +3,17 @@ import { Fragment, Mark, Slice } from '@tiptap/pm/model';
 import { ReplaceStep, Transform } from '@tiptap/pm/transform';
 import { makeEditorialId } from './model';
 import {
-  absOf,
   applyEdits,
+  blockRelOf,
   contextAround,
+  endOf,
   plainBetween,
   placeSuggestion,
   relOf,
   sliceFromJSON,
   sliceToJSON,
   type Edit,
+  type End,
   type Placed,
   type PlainIndex,
   type YPlace,
@@ -55,17 +57,20 @@ function newRecord(doc: PMNode, place: YPlace, e: Edit, author: string): Rec {
     updatedAt: t,
     from: relOf(place, e.from),
     to: e.to === e.from ? relOf(place, e.from) : relOf(place, e.to),
+    blocks: [blockRelOf(place, doc, e.from), blockRelOf(place, doc, e.to)],
     slice: sliceToJSON(e.slice),
     deleted: plainBetween(doc, e.from, e.to),
     context: contextAround(doc, e.from, e.to),
   };
 }
 
-/** `r`'s range as its relative positions give it: null when either names nothing still there (absOf). */
-function rangeOf(place: YPlace, r: Rec): { from: number; to: number } | null {
-  const from = absOf(place, (r.from ?? null) as never);
-  const to = absOf(place, (r.to ?? null) as never);
-  return from === null || to === null ? null : { from, to };
+/** `r`'s two ends as its relative positions give them in `doc` (suggest.ts endOf). */
+function endsOf(place: YPlace, doc: PMNode, r: Rec): { from: End; to: End } {
+  const b = Array.isArray(r.blocks) ? (r.blocks as unknown[]) : [];
+  return {
+    from: endOf(place, doc, (r.from ?? null) as never, (b[0] ?? null) as never),
+    to: endOf(place, doc, (r.to ?? null) as never, (b[1] ?? null) as never),
+  };
 }
 
 /** `r`'s range and slice where it is now in `doc` (null: not placed, or its slice does not read in this schema). */
@@ -77,7 +82,7 @@ export function placedEdit(doc: PMNode, schema: Schema, place: YPlace, r: Rec, i
   const p = placeSuggestion(
     doc,
     { deleted: r.deleted, context: { before: String(ctx.before ?? ''), after: String(ctx.after ?? '') } },
-    rangeOf(place, r),
+    endsOf(place, doc, r),
     index,
   );
   return p ? { ...p, slice } : null;
@@ -89,6 +94,7 @@ function grown(doc: PMNode, place: YPlace, r: Rec, at: { from: number; to: numbe
   if (nf !== at.from || nt !== at.to) {
     out.from = relOf(place, nf);
     out.to = nt === nf ? out.from : relOf(place, nt);
+    out.blocks = [blockRelOf(place, doc, nf), blockRelOf(place, doc, nt)];
     out.deleted = plainBetween(doc, nf, nt);
     out.context = contextAround(doc, nf, nt);
   }

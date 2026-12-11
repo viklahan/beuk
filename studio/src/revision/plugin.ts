@@ -360,7 +360,7 @@ export function placedSuggestions(state: EditorState): ReadonlyMap<string, { fro
 }
 
 const recKey = (r: TextSuggestion, active: boolean): string =>
-  JSON.stringify([r.from, r.to, r.slice, r.deleted, r.context, r.detached, active]);
+  JSON.stringify([r.from, r.to, r.blocks, r.slice, r.deleted, r.context, r.detached, active]);
 
 /** The words of a slice, with their marks, for the insertion widget: each block's inline content, a pilcrow between
  *  blocks (the widget sits inside a line: no block of its own). */
@@ -523,7 +523,12 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
         if (tr.docChanged) {
           if (tr.getMeta(ySyncPluginKey) !== undefined) {
             const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
-            return c.revisions.length || prev.placed.size ? full(state, cfg ?? c, old) : prev;
+            if (!c.revisions.length && !prev.placed.size) return prev;
+            // the chapter as Yjs brought it (another tab, an undo, the book arriving): inside this transaction the
+            // binding's map from Yjs to the page is not settled yet, and a suggestion placed here can differ from where
+            // Accept places it (re-review R1: drawn nowhere, accepted). All are placed again on the next turn (view
+            // update, before the page is painted), by the one function Accept uses.
+            return { set: DecorationSet.empty, placed: new Map(), unplaced: new Map(), stale: true };
           }
           // a local edit (Write mode, an Accept, a composition): Yjs holds it only after this transaction (the binding
           // writes it in its view update), so a suggestion the edit touched cannot be placed again here. Mapping it
@@ -550,8 +555,10 @@ export function suggestDecorationsPlugin(): Plugin<SugState> {
           cur = { set, placed, unplaced: prev.unplaced, stale };
         }
         if (tr.getMeta(sugDecoKey) === 'place' && cur.stale) {
-          // the next turn after a local edit: every suggestion not drawn is placed again from Yjs
+          // the next turn after a local edit: every suggestion not drawn is placed again from Yjs (after a change from
+          // Yjs, none is drawn: all are placed again, as one full placing)
           const c = editorialPluginKey.getState(state) ?? EMPTY_CFG;
+          if (cur.placed.size === 0) return full(state, c, old);
           const place = yPlaceOf(state);
           let set = cur.set;
           const placed = new Map(cur.placed);

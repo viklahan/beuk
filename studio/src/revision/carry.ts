@@ -122,7 +122,7 @@ function carried(r: Rec, doc: PMNode, at: Placed): Rec {
   const context = contextAround(doc, at.from, at.to);
   const found = placeSuggestion(doc, { deleted: String(r.deleted), context }, null);
   if (!found || found.from !== at.from || found.to !== at.to) return detached(r);
-  return { ...r, from: null, to: null, context };
+  return { ...r, from: null, to: null, blocks: null, context };
 }
 const detached = (r: Rec): Rec => ({ ...r, detached: true });
 

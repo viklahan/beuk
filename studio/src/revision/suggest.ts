@@ -103,6 +103,16 @@ export function relOf(place: YPlace, pos: number): RelPosJSON | null {
   }
 }
 
+/** The block holding `pos` (the textblock it is in), as a relative position naming that block itself: kept in a
+ *  record beside its ends (`blocks`), so that when the block is replaced whole (another tab's tool rewriting the
+ *  paragraph) its words' own positions, collected with it, can still be traced to the block that took its place. */
+export function blockRelOf(place: YPlace, doc: PMNode, pos: number): RelPosJSON | null {
+  if (pos < 0 || pos > doc.content.size) return null;
+  const $p = doc.resolve(pos);
+  if (!$p.parent.isTextblock || $p.depth === 0) return null;
+  return relOf(place, $p.before());
+}
+
 /** Where `rel` is in the document, or null when it names nothing that is still there: an id this document never held,
  *  or words since deleted (Yjs would still give a place for them, the gap where they were: a guess, never used). A
  *  deletion undone (Yjs re-creates the words, `redone`) is followed to the words that came back. */
@@ -305,49 +315,161 @@ function allIndexes(hay: string, needle: string): number[] {
   return out;
 }
 
-/** Where a suggestion is in `doc` (BEUK:suggest, review fix pass C1: it fails closed; Accept only ever changes the words
- *  the suggestion was made on). `at` is its range as its relative positions give it, null when they name nothing that
- *  is still there (absOf).
- *  - Its positions name words still there: the words there must be its deleted words, exactly; else it is detached.
- *    It is never moved: words rewritten under it (by this writer in Write mode, by another tab) detach it.
- *  - They name nothing (the chapter's words were written anew: another tab's book-wide Replace, a chapter split,
- *    merge or duplicate): it is found only where its deleted words with its WHOLE stored context on both sides stand
- *    exactly once in the chapter, a context shorter than CONTEXT_CHARS reaching the chapter's start or end; two places,
- *    or none, and it is detached.
- *  Null: detached. `index` is built only when the search runs. The decorations and Accept both place it here. */
+/** One end of a suggestion, as its relative position gives it in `doc` (BEUK:suggest, re-review R1, 2026-12-11):
+ *  - `live`: it names words still there, at `pos`;
+ *  - `gap`: it names words since deleted (a tombstone). Yjs knows where they were: the search for the suggestion is
+ *    kept to `region`, the block they were in (or, when that block itself was replaced whole, the one block that took
+ *    its place), never the rest of the chapter;
+ *  - `foreign`: it names nothing this document ever held (a record carried from another copy of the chapter, or its
+ *    positions cleared by a split, merge or duplicate): only then is the whole chapter searched;
+ *  - null: it names a deletion that cannot be located (the block that replaced it is not one block): detached. */
+export type End = { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] } | { at: 'foreign' } | null;
+
+const sameId = (a: Y.ID | null, b: Y.ID): boolean => !!a && a.client === b.client && a.clock === b.clock;
+
+function absAt(place: YPlace, r: Y.RelativePosition): number | null {
+  try {
+    return relativePositionToAbsolutePosition(place.ydoc, place.fragment, r, place.mapping as never);
+  } catch {
+    return null;
+  }
+}
+
+/** The block range around `pos`: the textblock it is in, else the node that starts there. */
+function blockAround(doc: PMNode, pos: number): [number, number] | null {
+  if (pos < 0 || pos > doc.content.size) return null;
+  const $p = doc.resolve(pos);
+  if ($p.parent.isTextblock) return [$p.start(), $p.end()];
+  const n = doc.nodeAt(pos);
+  return n ? [pos, pos + n.nodeSize] : null;
+}
+
+export function endOf(place: YPlace, doc: PMNode, rel: RelPosJSON | null, block: RelPosJSON | null = null): End {
+  if (!rel) return { at: 'foreign' };
+  let r: Y.RelativePosition;
+  try {
+    r = Y.createRelativePositionFromJSON(rel);
+  } catch {
+    return null;
+  }
+  const store = place.ydoc.store;
+  const id = r.item ?? r.type;
+  if (!id) {
+    const p = absAt(place, r);
+    return p === null ? null : { at: 'live', pos: p };
+  }
+  if (id.clock >= Y.getState(store, id.client)) return { at: 'foreign' };
+  let it = Y.getItem(store, id) as Y.Item | Y.GC;
+  while (it instanceof Y.Item && it.deleted && it.redone) it = Y.getItem(store, it.redone) as Y.Item | Y.GC;
+  if (!(it instanceof Y.Item)) return blockEnd(place, doc, block); // collected with its block: go by the block
+  if (!it.deleted) {
+    const p = absAt(place, r);
+    return p === null ? null : { at: 'live', pos: p };
+  }
+  const parentLive = (x: Y.Item) => {
+    const pi = (x.parent as Y.AbstractType<unknown>)._item;
+    return pi === null || !pi.deleted;
+  };
+  if (r.item && parentLive(it)) {
+    // words deleted inside a block still there: Yjs resolves the position to the gap they left, in that block
+    const p = absAt(place, r);
+    const region = p === null ? null : blockAround(doc, p);
+    return region ? { at: 'gap', region } : null;
+  }
+  return blockEnd(place, doc, block); // its block was deleted: go by the block
+}
+
+/** The search region for an end whose own words cannot be traced: its block (`blocks` in the record), when still
+ *  there; when the block was replaced whole, the one live block whose right origin is the deleted block (inserted
+ *  where it stood): the block that took its place. Anything else (no block kept, two such blocks, none): null. */
+function blockEnd(place: YPlace, doc: PMNode, block: RelPosJSON | null): End {
+  if (!block) return null;
+  let r: Y.RelativePosition;
+  try {
+    r = Y.createRelativePositionFromJSON(block);
+  } catch {
+    return null;
+  }
+  const store = place.ydoc.store;
+  const id = r.item;
+  if (!id || id.clock >= Y.getState(store, id.client)) return null;
+  const it = Y.getItem(store, id) as Y.Item | Y.GC;
+  if (!(it instanceof Y.Item)) return null;
+  let target: Y.Item = it;
+  if (it.deleted) {
+    const parent = it.parent as Y.AbstractType<unknown>;
+    if (parent._item && parent._item.deleted) return null;
+    const took: Y.Item[] = [];
+    // a block inserted where the deleted one stood goes after the live block on its left, so its right origin is the
+    // deleted block (Yjs); the block typed after it long before has it as its left origin, and is no candidate
+    for (let n = parent._start; n !== null; n = n.right) if (!n.deleted && n.countable && sameId(n.rightOrigin, it.id)) took.push(n);
+    if (took.length !== 1) return null;
+    target = took[0]!;
+  }
+  const p = absAt(place, Y.createRelativePositionFromJSON({ type: null, tname: null, item: target.id, assoc: 0 }));
+  const region = p === null ? null : blockAround(doc, p);
+  return region ? { at: 'gap', region } : null;
+}
+
+/** Where a suggestion is in `doc` (BEUK:suggest; review fix pass C1 and re-review R1: it fails closed; Accept only ever
+ *  changes the words the suggestion was made on). `ends` are its two ends as endOf gives them (null: both foreign).
+ *  - Both name words still there: the words between must be its deleted words, exactly; else it is detached. It is
+ *    never moved.
+ *  - Either names words since deleted (rewritten here or in another tab, or their block replaced whole): it is looked
+ *    for only in the block(s) they were in, by its deleted words with its WHOLE stored context on both sides, and
+ *    placed only when that stands there exactly once. A repeat of the same words elsewhere in the chapter is never
+ *    a candidate. An end that cannot be located: detached.
+ *  - Both name nothing this document held (a record from another copy of the chapter; positions cleared by a split,
+ *    merge or duplicate): the whole chapter is searched the same way, exactly once.
+ *  A context shorter than CONTEXT_CHARS must reach the chapter's start or end. Null: detached. `index` is built only
+ *  when a search runs. The decorations, Accept and the carry all place a suggestion here. */
 export function placeSuggestion(
   doc: PMNode,
   rec: { deleted: string; context: SuggestContext },
-  at: { from: number; to: number } | null,
+  ends: { from: End; to: End } | null,
   index?: () => PlainIndex,
 ): Placed | null {
-  if (at) {
-    const { from, to } = at;
-    if (from >= 0 && to >= from && to <= doc.content.size && plainBetween(doc, from, to) === rec.deleted) return { from, to, rescued: false };
+  const idx = () => (index ? index() : plainIndex(doc));
+  if (!ends) return findByContext(doc, rec, idx(), null);
+  const { from, to } = ends;
+  if (!from || !to) return null;
+  if (from.at === 'live' && to.at === 'live') {
+    const f = from.pos;
+    const t = to.pos;
+    if (f >= 0 && t >= f && t <= doc.content.size && plainBetween(doc, f, t) === rec.deleted) return { from: f, to: t, rescued: false };
     return null;
   }
-  return findByContext(doc, rec, index ? index() : plainIndex(doc));
+  if (from.at === 'foreign' && to.at === 'foreign') return findByContext(doc, rec, idx(), null);
+  if (from.at === 'foreign' || to.at === 'foreign') return null; // half known: nothing to trust
+  const regionOf = (e: { at: 'live'; pos: number } | { at: 'gap'; region: [number, number] }) => (e.at === 'gap' ? e.region : blockAround(doc, e.pos));
+  const a = regionOf(from);
+  const b = regionOf(to);
+  if (!a || !b) return null;
+  return findByContext(doc, rec, idx(), [Math.min(a[0], b[0]), Math.max(a[1], b[1])]);
 }
 
-/** The only place in `doc` where `rec`'s deleted words stand with its whole context (null: none, or more than one). */
-function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex): Placed | null {
+/** The only place in `doc` (within `region`, when given: the deleted words inside it) where `rec`'s deleted words
+ *  stand with its whole context (null: none, or more than one). */
+function findByContext(doc: PMNode, rec: { deleted: string; context: SuggestContext }, idx: PlainIndex, region: [number, number] | null): Placed | null {
   const { before, after } = rec.context;
   const key = before + rec.deleted + after;
   if (!key) return null;
-  const hits = allIndexes(idx.text, key);
-  if (hits.length !== 1) return null;
-  const h = hits[0]!;
-  // a context cut short by the chapter's start or end must be at the chapter's start or end still
-  if (before.length < CONTEXT_CHARS && h !== 0) return null;
-  if (after.length < CONTEXT_CHARS && h + key.length !== idx.text.length) return null;
-  const fOff = h + before.length;
-  const f = posOfOffset(idx, fOff, doc, 'start');
-  const t = rec.deleted ? posOfOffset(idx, fOff + rec.deleted.length, doc, 'end') : f;
-  if (t < f || plainBetween(doc, f, t) !== rec.deleted) return null;
-  // the words either side read from the place found are the stored context, exactly
-  const c = contextAround(doc, f, t);
-  if (c.before !== before || c.after !== after) return null;
-  return { from: f, to: t, rescued: true };
+  const found: Placed[] = [];
+  for (const h of allIndexes(idx.text, key)) {
+    // a context cut short by the chapter's start or end must be at the chapter's start or end still
+    if (before.length < CONTEXT_CHARS && h !== 0) continue;
+    if (after.length < CONTEXT_CHARS && h + key.length !== idx.text.length) continue;
+    const fOff = h + before.length;
+    const f = posOfOffset(idx, fOff, doc, 'start');
+    const t = rec.deleted ? posOfOffset(idx, fOff + rec.deleted.length, doc, 'end') : f;
+    if (t < f || plainBetween(doc, f, t) !== rec.deleted) continue;
+    if (region && (f < region[0] || t > region[1])) continue;
+    // the words either side read from the place found are the stored context, exactly
+    const c = contextAround(doc, f, t);
+    if (c.before !== before || c.after !== after) continue;
+    found.push({ from: f, to: t, rescued: true });
+  }
+  return found.length === 1 ? found[0]! : null;
 }
 
 /** A plain-text offset as a position: at a block boundary the start of the next block ('start') or the end of the one

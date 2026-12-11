@@ -55,6 +55,9 @@ export type TextSuggestion = {
   updatedAt: string;
   from: RelPosJSON | null;
   to: RelPosJSON | null;
+  /** The blocks its two ends are in, as relative positions naming each block (suggest.ts blockRelOf; null: none kept).
+   *  Read for placing it exactly as Accept reads the stored record (re-review R1). */
+  blocks: [RelPosJSON | null, RelPosJSON | null] | null;
   slice: SliceJSON | null;
   deleted: string;
   context: SuggestContext;
@@ -296,6 +299,7 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
         updatedAt: str(item.updatedAt) || createdAt,
         from: isRec(item.from) ? (item.from as RelPosJSON) : null,
         to: isRec(item.to) ? (item.to as RelPosJSON) : null,
+        blocks: Array.isArray(item.blocks) ? [isRec(item.blocks[0]) ? (item.blocks[0] as RelPosJSON) : null, isRec(item.blocks[1]) ? (item.blocks[1] as RelPosJSON) : null] : null,
         slice,
         deleted,
         context: { before: str(ctx.before), after: str(ctx.after) },
@@ -320,6 +324,7 @@ export function normalizeRevisions(raw: unknown): TextSuggestion[] {
       updatedAt: str(item.updatedAt) || createdAt,
       from: null,
       to: null,
+      blocks: null,
       slice: null,
       deleted: original,
       context: { before: anchor.prefix, after: anchor.suffix },
