@@ -86,10 +86,13 @@ const relJSON = (t: Y.AbstractType<any>, index: number, assoc: number): RelPosJS
  *  - `to`: assoc < 0 on the character before `to` (at a paragraph's start, none before it: that text's start);
  *  - a pure insertion point (`from === to`): both assoc ≥ 0 on the character after it, so letters typed at the point
  *    land before it;
- *  - with no character after (a paragraph's or the chapter's end): the end of that Y.XmlText itself, assoc ≥ 0
- *    (Yjs: a type's position with no item, assoc ≥ 0, resolves to the type's length). Sticky: letters typed there land
- *    before it, and deleting the last character leaves it placed;
- *  - in an empty paragraph: the same, on that paragraph's Y.XmlElement children (its end, assoc ≥ 0);
+ *  - with no character after (a paragraph's or the chapter's end): the LAST character, assoc < 0. Fail closed: a
+ *    split of the paragraph keeps the original Y.XmlText for its first half (y-tiptap 3.0.10), so an anchor on the
+ *    text's own end would resolve to the split point; on the last character it is unplaced (deleted with the half that
+ *    moved), as it is when that character is deleted. The accepted exception to "letters typed at a point land before
+ *    it": letters typed exactly at such an end land after the point, and a range starting there takes them in; the
+ *    writing tab's ride (Task 3) re-points it, and any other tab finds its words no longer equal;
+ *  - in an empty paragraph: on that paragraph's Y.XmlElement children (its end, assoc ≥ 0);
  *  - between blocks: the same, on the parent's children (blocks): `from` assoc ≥ 0 on the block after it, `to`
  *    assoc < 0 on the block before it, so a block put in right before or after a range stays outside it.
  *  Null when an end cannot be found in the body (out of range, or the binding's walk disagrees with the document). */
@@ -97,10 +100,14 @@ export function encodeAnchors(place: YPlace, doc: PMNode, from: number, to: numb
   if (from < 0 || from > to || to > doc.content.size) return null;
   const a = yIndexOf(place, doc, from);
   if (!a) return null;
-  if (from === to) return { from: relJSON(a.type, a.index, 0), to: relJSON(a.type, a.index, 0) };
+  const start = (): RelPosJSON =>
+    a.type instanceof Y.XmlText && a.index >= a.type.length && a.type.length > 0
+      ? relJSON(a.type, a.type.length, -1) // no character after: the last one (fail closed)
+      : relJSON(a.type, a.index, 0);
+  if (from === to) return { from: start(), to: start() };
   const b = yIndexOf(place, doc, to);
   if (!b) return null;
-  return { from: relJSON(a.type, a.index, 0), to: relJSON(b.type, b.index, -1) };
+  return { from: start(), to: relJSON(b.type, b.index, -1) };
 }
 
 /** Where an anchor entry's range is in `doc`: null when there is no entry, it is detached, either anchor's character

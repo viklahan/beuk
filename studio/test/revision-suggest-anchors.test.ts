@@ -166,8 +166,8 @@ describe('the store', () => {
 
 /* Task 2: anchors encoded on the suggestion's own characters (design, "Where things live"): `from` assoc ≥ 0 on its
    first character, `to` assoc < 0 on its last, a pure insertion point assoc ≥ 0 on the character after it, and, with
-   no character after (a paragraph's or the chapter's end), the end of that Y.XmlText itself, assoc ≥ 0 (fix round 1:
-   sticky at the end, so letters typed there land before the point). A textblock position in no Y.XmlText (an empty
+   no character after (a paragraph's or the chapter's end), its last character, assoc < 0 (fix round 2: fail closed
+   when the paragraph is split; see encode.end). A textblock position in no Y.XmlText (an empty
    paragraph) is encoded on the paragraph's own Y.XmlElement children the same way, and a position between blocks
    (beside a picture or a scene break: blocks in Beuk's schema) on its parent's children (fix round 2). Resolved with Beuk's deleted-item
    check (P7): an anchor on a deleted character, or in a deleted paragraph, is unplaced, never the gap.
@@ -298,48 +298,69 @@ describe('encode.insertion-point: a point is encoded on the character after it',
   });
 });
 
-describe('encode.end-of-chapter: a point with no character after it (Review Focus 1)', () => {
-  it('at the chapter’s last position: the end of its Y.XmlText, assoc ≥ 0; five letters typed before it, still at the end', async () => {
+/* Fix round 2 (the coordinator's ruling, reversing round 1): a place with no character after it, a paragraph's or the
+   chapter's end, is anchored on the LAST character, assoc < 0. Fail closed: a split of its paragraph keeps the original
+   Y.XmlText for the first half (y-tiptap 3.0.10), so a type-end anchor would resolve to the split point; on the last
+   character it is unplaced instead. The accepted exception to "letters typed at a point land before it": letters typed
+   exactly at such an end land AFTER the point, and a range starting there takes them in. The writing tab's ride
+   (Task 3) re-points it; any other tab finds the words no longer equal and draws nothing. */
+describe.each([
+  // [what, the end, a place before it in its paragraph, where its paragraph is split]
+  ['a paragraph’s end', (ed: Editor) => posOf(ed, 'here.', 5), (ed: Editor) => posOf(ed, 'here.'), (ed: Editor) => posOf(ed, 'omega')],
+  ['the chapter’s end (Review Focus 1)', (ed: Editor) => ed.state.doc.content.size - 1, (ed: Editor) => posOf(ed, 'one'), (ed: Editor) => posOf(ed, 'one')],
+] as const)('encode.end: a point at %s, with no character after it', (_what, endOf, beforeOf, splitOf) => {
+  it('is on the last character, assoc < 0; letters typed before it leave it at the end', async () => {
     const a = mountChapter(THREE);
     await tick();
-    const end = a.ed.state.doc.content.size - 1; // the last paragraph's end
+    const end = endOf(a.ed);
     const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
-    expect(enc).not.toBeNull();
-    expect(enc.from).toMatchObject({ assoc: 0 });
-    expect(enc.from).not.toHaveProperty('item'); // the text itself, not its last character
+    expect(enc.from).toMatchObject({ assoc: -1 });
+    expect(enc.from).toHaveProperty('item'); // the last character, not the text's end
     expect(enc.from).toEqual(enc.to);
-    await typeAt(a.ed, posOf(a.ed, 'Third'), 'ZZZZZ');
-    expect(a.ed.state.doc.textContent).toContain('ZZZZZThird one ends.');
-    const now = a.ed.state.doc.content.size - 1;
-    expect(now).toBe(end + 5);
-    expect(resolveIn(a.ed, enc)).toEqual({ from: now, to: now });
+    expect(resolveIn(a.ed, enc)).toEqual({ from: end, to: end });
+    await typeAt(a.ed, beforeOf(a.ed), 'ZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: end + 5, to: end + 5 });
+    const $e = a.ed.state.doc.resolve(end + 5);
+    expect($e.parentOffset).toBe($e.parent.content.size);
   });
 
-  it('at a paragraph’s end, the same: five letters typed before it, still at that paragraph’s end', async () => {
+  it('letters typed exactly at it land AFTER it (the accepted exception; the ride re-points it)', async () => {
     const a = mountChapter(THREE);
     await tick();
-    const end = posOf(a.ed, 'here.', 5);
+    const end = endOf(a.ed);
     const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
-    expect(enc.from).toMatchObject({ assoc: 0 });
-    expect(enc.from).not.toHaveProperty('item');
-    await typeAt(a.ed, posOf(a.ed, 'here.'), 'ZZZZZ');
-    expect(resolveIn(a.ed, enc)).toEqual({ from: end + 5, to: end + 5 });
-    expect(a.ed.state.doc.resolve(end + 5).parentOffset).toBe(a.ed.state.doc.resolve(end + 5).parent.content.size);
+    await typeAt(a.ed, end, 'ZZZZZ');
+    expect(a.ed.state.doc.textBetween(end, end + 5)).toBe('ZZZZZ');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: end, to: end });
+  });
+
+  it('its last character deleted: unplaced (null), not moved', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const end = endOf(a.ed);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
+    a.ed.view.dispatch(a.ed.state.tr.delete(end - 1, end));
+    await tick();
+    expect(a.ed.state.doc.textBetween(end - 4, end - 1)).not.toContain('.');
+    expect(resolveIn(a.ed, enc)).toBeNull();
+  });
+
+  it('its paragraph split before it: unplaced (null), never the split point', async () => {
+    const a = mountChapter(THREE);
+    await tick();
+    const end = endOf(a.ed);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
+    const at = splitOf(a.ed);
+    const blocks = a.ed.state.doc.childCount;
+    a.ed.view.dispatch(a.ed.state.tr.split(at));
+    await tick();
+    expect(a.ed.state.doc.childCount).toBe(blocks + 1);
+    expect(resolveIn(a.ed, enc)).toBeNull();
   });
 });
 
-describe('encode.paragraph-end (fix round 1): the end of a paragraph is sticky', () => {
-  it('letters typed exactly at an end-of-paragraph point land before it: the point is after them', async () => {
-    const a = mountChapter(THREE);
-    await tick();
-    const end = posOf(a.ed, 'here.', 5);
-    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
-    await typeAt(a.ed, end, 'ZZZZZ');
-    expect(a.ed.state.doc.textContent).toContain('here.ZZZZZSecond');
-    expect(resolveIn(a.ed, enc)).toEqual({ from: end + 5, to: end + 5 });
-  });
-
-  it('a range starting at a paragraph’s end: letters typed at that end stay outside it', async () => {
+describe('encode.end: a range starting at a paragraph’s end', () => {
+  it('letters typed at that end are taken into it, so its words no longer match (the ride corrects it, Task 3)', async () => {
     const a = mountChapter(THREE);
     await tick();
     const from = posOf(a.ed, 'here.', 5);
@@ -348,19 +369,20 @@ describe('encode.paragraph-end (fix round 1): the end of a paragraph is sticky',
     expect(plainBetween(a.ed.state.doc, from, to)).toBe('\nSecond');
     await typeAt(a.ed, from, 'ZZZZZ');
     const r = resolveIn(a.ed, enc)!;
-    expect(r).toEqual({ from: from + 5, to: to + 5 });
-    expect(plainBetween(a.ed.state.doc, r.from, r.to)).toBe('\nSecond');
+    expect(r).toEqual({ from, to: to + 5 });
+    expect(plainBetween(a.ed.state.doc, r.from, r.to)).toBe('ZZZZZ\nSecond');
   });
 
-  it('the paragraph’s last character deleted: the point is still placed, at the new end', async () => {
+  it('its paragraph split before that end: unplaced (null), never from the split point', async () => {
     const a = mountChapter(THREE);
     await tick();
-    const end = posOf(a.ed, 'here.', 5);
-    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, end, end)!;
-    a.ed.view.dispatch(a.ed.state.tr.delete(end - 1, end));
+    const from = posOf(a.ed, 'here.', 5);
+    const to = posOf(a.ed, 'Second', 6);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, from, to)!;
+    a.ed.view.dispatch(a.ed.state.tr.split(posOf(a.ed, 'omega')));
     await tick();
-    expect(a.ed.state.doc.textContent).toContain('Alpha omega hereSecond');
-    expect(resolveIn(a.ed, enc)).toEqual({ from: end - 1, to: end - 1 });
+    expect(a.ed.state.doc.childCount).toBe(4);
+    expect(resolveIn(a.ed, enc)).toBeNull();
   });
 });
 
