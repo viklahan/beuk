@@ -7,9 +7,9 @@ import { TextSelection } from '@tiptap/pm/state';
 import { dropPoint } from '@tiptap/pm/transform';
 import { applyTextEdit, editorText, undoManager } from '../src/editor/insert';
 import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
-import { BODY_ROOT, bodyDoc, bookSchema, fragmentText, importBook, isBodyKnown, markBodyKnown, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
+import { BODY_ROOT, attachBody, bodyDoc, bookSchema, fragmentText, importBook, isBodyKnown, markBodyKnown, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
 import { loadClosure, type Closure } from '../src/closure/index';
-import { chopMerge, chopSplit } from '../src/chapters/chop';
+import { chopDelete, chopMerge, chopRestore, chopSplit, chopUndo, removedList } from '../src/chapters/chop';
 import { restoreSection, saveNamed } from '../src/history/history';
 import { exportOf } from '../src/book/store';
 import { backupJson, parseBackup } from '../src/book/backup';
@@ -2080,5 +2080,164 @@ describe('Task 6: carry, History restore and copies place a moved suggestion onc
     const y2 = importBook(sent).ydoc;
     await placedOnce(y2, 'ch1', kept);
     await detachedOnOpen(y2, 'ch1', lost);
+  });
+
+  /* ---- Fix round 1 ---- */
+
+  const env6 = (ydoc: Y.Doc) => ({ c: cl, ydoc, t, activeId: 'ch1' });
+  /** Section `secId` opened: record `id` drawn and acceptable on [from, to] (given by `at` in that editor), with its
+   *  anchors; the editor is closed after. */
+  async function standsOn(ydoc: Y.Doc, secId: string, id: string, at: (ed: Editor) => { from: number; to: number }): Promise<void> {
+    const ch = mountOn6(ydoc, secId);
+    await tick();
+    await tick();
+    const want = at(ch.ed);
+    expect(recIn(ch, id), 'anchored').toMatchObject({ place: 'anchors' });
+    expect(drawnIn(ch, id)).toEqual(want);
+    expect(acceptableIn(ch, id)).toEqual(want);
+    cleanupChapters();
+  }
+
+  it('I1 recently-removed round trip: deleted, restored (placed there), the restore undone, restored again: placed once on its own words', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const id = await suggested6(ydoc);
+    expect(chopDelete(env6(ydoc), 'ch1')).toMatchObject({ activeId: expect.anything() });
+    const first = chopRestore(env6(ydoc), 'ch1');
+    expect(first).not.toBeNull();
+    // opened after the restore: placed there (its anchors written in the restored body)
+    await standsOn(ydoc, 'ch1', id, (ed) => ({ from: nth(ed, 'smiled', 0), to: nth(ed, 'smiled', 0, 6) }));
+    expect(chopUndo(env6(ydoc), first!.rec, () => true).ok).toBe(true);
+    const kept = removedList(ydoc).find((e) => e.section.id === 'ch1')!;
+    const r = ((kept.section as Rec).revisions as Rec[]).find((x) => x.id === id)!;
+    expect(r, 'Recently removed holds a copy: sealed, never anchors it cannot carry').toMatchObject({ place: 'search' });
+    expect(r.detached).not.toBe(true);
+    expect(chopRestore(env6(ydoc), 'ch1')).not.toBeNull();
+    await placedOnce(ydoc, 'ch1', id);
+  });
+
+  /** Tab 2: its own spine and its own copy of section `secId`'s body, linked both ways. What tab 1 sends can be held,
+   *  per doc (`spine`, `body`), and released in order. */
+  async function tab2Of(ydoc: Y.Doc, secId: string) {
+    const k = keyOf6(ydoc, secId);
+    const body1 = bodyOf6(ydoc, secId);
+    const spine2 = new Y.Doc();
+    Y.applyUpdate(spine2, Y.encodeStateAsUpdate(ydoc));
+    const body2 = new Y.Doc();
+    Y.applyUpdate(body2, Y.encodeStateAsUpdate(body1));
+    attachBody(spine2, k, body2);
+    const q = { spine: { hold: false, list: [] as Uint8Array[] }, body: { hold: false, list: [] as Uint8Array[] } };
+    const link = (x: Y.Doc, y: Y.Doc, held: { hold: boolean; list: Uint8Array[] } | null) =>
+      x.on('update', (u: Uint8Array, origin: unknown) => {
+        if (origin === 'remote') return;
+        if (held?.hold) held.list.push(u);
+        else Y.applyUpdate(y, u, 'remote');
+      });
+    link(ydoc, spine2, q.spine);
+    link(spine2, ydoc, null);
+    link(body1, body2, q.body);
+    link(body2, body1, null);
+    const ch = mountChapter('', { author: 'dev_b', body: body2, spine: spine2, sec: sectionByKey(spine2, k) as unknown as Y.Map<unknown> });
+    await tick();
+    const release = async (which: 'spine' | 'body') => {
+      q[which].hold = false;
+      for (const u of q[which].list.splice(0)) Y.applyUpdate(which === 'spine' ? spine2 : body2, u, 'remote');
+      await tick();
+      await tick();
+    };
+    return { ch, spine2, body2, q, release };
+  }
+
+  /** Tab 2 (its editor on the chapter) holds record `id` waiting: not detached in the spine or in the body, not drawn,
+   *  Accept refuses. */
+  function waitsIn(w: Awaited<ReturnType<typeof tab2Of>>, id: string, when: string) {
+    const r = recIn(w.ch, id);
+    expect(r, `${when}: the record is there`).not.toBeNull();
+    expect(r!.detached, `${when}: not detached`).not.toBe(true);
+    expect((readAnchor(w.body2, id) as { detached?: boolean } | undefined)?.detached, `${when}: no detached entry`).not.toBe(true);
+    expect(drawnIn(w.ch, id), `${when}: not drawn`).toBeNull();
+    expect(acceptableIn(w.ch, id), `${when}: Accept refuses`).toBeNull();
+  }
+
+  it('I2 join, the spine before the body: tab 2 (on the chapter) waits for the body, then places it once on its words; tab 1 too', async () => {
+    const ydoc = book6([['ch1', 'Another chapter here.'], ['ch2', ONE6]]);
+    const id = await suggested6(ydoc, 'ch2');
+    const w = await tab2Of(ydoc, 'ch1');
+    w.q.body.hold = true;
+    expect(chopMerge(env6(ydoc), 'ch1')).not.toBeNull();
+    await tick();
+    await tick();
+    expect(w.q.body.list.length, 'the body held').toBeGreaterThan(0);
+    waitsIn(w, id, 'the spine arrived alone');
+    await w.release('body');
+    const at = { from: nth(w.ch.ed, 'smiled', 0), to: nth(w.ch.ed, 'smiled', 0, 6) };
+    expect(drawnIn(w.ch, id), 'tab 2, the body arrived').toEqual(at);
+    expect(acceptableIn(w.ch, id)).toEqual(at);
+    cleanupChapters();
+    await standsOn(ydoc, 'ch1', id, (ed) => ({ from: nth(ed, 'smiled', 0), to: nth(ed, 'smiled', 0, 6) }));
+  });
+
+  it('I2 join, the body before the spine: tab 2 writes nothing until the spine comes, then places it once on its words', async () => {
+    const ydoc = book6([['ch1', 'Another chapter here.'], ['ch2', ONE6]]);
+    const id = await suggested6(ydoc, 'ch2');
+    const w = await tab2Of(ydoc, 'ch1');
+    w.q.spine.hold = true;
+    expect(chopMerge(env6(ydoc), 'ch1')).not.toBeNull();
+    await tick();
+    await tick();
+    expect(w.q.spine.list.length, 'the spine held').toBeGreaterThan(0);
+    expect(readAnchor(w.body2, id), 'no entry written for it').toBeUndefined();
+    await w.release('spine');
+    const at = { from: nth(w.ch.ed, 'smiled', 0), to: nth(w.ch.ed, 'smiled', 0, 6) };
+    expect(drawnIn(w.ch, id), 'tab 2, the spine arrived').toEqual(at);
+    cleanupChapters();
+    await standsOn(ydoc, 'ch1', id, (ed) => ({ from: nth(ed, 'smiled', 0), to: nth(ed, 'smiled', 0, 6) }));
+  });
+
+  it('I2 a split undone, the spine before the body: tab 2 (on the kept chapter) waits for the body, then places it once on its words', async () => {
+    const ydoc = book6([['ch1', ONE6], ['ch2', 'Another chapter here.']]);
+    const ch = mountOn6(ydoc, 'ch1');
+    await tick();
+    const id = await suggestIn(ch, posOf(ch.ed, 'Closing'), posOf(ch.ed, 'Closing', 7), 'Final');
+    cleanupChapters();
+    const content = chapterText(ydoc, keyOf6(ydoc, 'ch1'))!;
+    const w = await tab2Of(ydoc, 'ch1');
+    const split = chopSplit(env6(ydoc), 'ch1', content.indexOf('Closing words'));
+    expect(split).not.toBeNull();
+    await tick();
+    expect(recIn(w.ch, id), 'moved out with its words').toBeNull();
+    w.q.body.hold = true;
+    expect(chopUndo(env6(ydoc), split!.rec, () => true).ok).toBe(true);
+    await tick();
+    await tick();
+    expect(w.q.body.list.length, 'the body held').toBeGreaterThan(0);
+    waitsIn(w, id, 'the spine arrived alone');
+    await w.release('body');
+    const at = { from: posOf(w.ch.ed, 'Closing'), to: posOf(w.ch.ed, 'Closing', 7) };
+    expect(drawnIn(w.ch, id), 'tab 2, the body arrived').toEqual(at);
+    expect(acceptableIn(w.ch, id)).toEqual(at);
+    cleanupChapters();
+    await standsOn(ydoc, 'ch1', id, (ed) => ({ from: posOf(ed, 'Closing'), to: posOf(ed, 'Closing', 7) }));
+  });
+
+  it('I2 a backup taken in tab 2 while the body is held: the copy never carries a placing the body has not caught up with (detached there)', async () => {
+    const ydoc = book6([['ch1', 'Another chapter here.'], ['ch2', ONE6]]);
+    const id = await suggested6(ydoc, 'ch2');
+    const w = await tab2Of(ydoc, 'ch1');
+    w.q.body.hold = true;
+    expect(chopMerge(env6(ydoc), 'ch1')).not.toBeNull();
+    await tick();
+    await tick();
+    waitsIn(w, id, 'live in tab 2, before the copy');
+    cleanupChapters();
+    // tab 2's book: its spine with the chapter's body as tab 2 holds it (the merge's text not here yet)
+    const k = keyOf6(w.spine2, 'ch1');
+    const copy = new Y.Doc();
+    Y.applyUpdate(copy, Y.encodeStateAsUpdate(w.spine2));
+    const live = sv(w.spine2) + sv(w.body2);
+    const n = sealSuggestions(w.spine2, copy, [k]);
+    expect(sv(w.spine2) + sv(w.body2), 'nothing live changed').toBe(live);
+    expect(n).toBe(1);
+    const r = readRawRevisions(sectionByKey(copy, k) as unknown as Y.Map<unknown>).find((x) => x.id === id)!;
+    expect(r, 'detached in the copy').toMatchObject({ detached: true });
   });
 });

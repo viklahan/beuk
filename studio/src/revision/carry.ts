@@ -3,6 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { initProseMirrorDoc } from '@tiptap/y-tiptap';
 import { bookSchema, toDoc } from '@book/editor/index.js';
 import { resolveOne } from './record';
+import type { BodyAt } from './anchors';
 import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainIndex, sliceFromJSON, type Placed, type YPlace } from './suggest';
 
 /* BEUK:suggest — a chapter's suggestions through a split, a merge or a duplicate (design: "Splits, merges, old builds";
@@ -231,6 +232,14 @@ export function copiedSuggestions(list: unknown, text = '', body: ChapterBody = 
 export function searchAgain(list: unknown): unknown {
   if (!Array.isArray(list)) return list;
   return list.map((r) => (isNewFormSuggestion(r) && r.detached !== true && r.place !== 'search' ? { ...r, place: 'search' } : r));
+}
+
+/** `list` (a section's records, written with its text) with each record flagged for its first placing (`place:
+ *  'search'`, new form, not detached) stamped `bodyAt: at`, the point that text's write reached in the chapter's body
+ *  (anchors.ts bodyAt): another tab places it only once its body holds that write. */
+export function waitForBody(list: unknown, at: BodyAt): unknown {
+  if (!Array.isArray(list)) return list;
+  return list.map((r) => (isNewFormSuggestion(r) && r.detached !== true && r.place === 'search' ? { ...r, bodyAt: { ...at } } : r));
 }
 
 /** The ids whose anchor entries a chapter's body drops when its text is written anew with the records `after` in place

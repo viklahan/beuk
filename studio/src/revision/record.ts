@@ -1,7 +1,7 @@
 import type { Node as PMNode, Schema } from '@tiptap/pm/model';
 import { Fragment, Mark, Slice } from '@tiptap/pm/model';
 import { ReplaceStep, Transform } from '@tiptap/pm/transform';
-import { deleteAnchors, encodeAnchors, placedRange, readAnchor, writeAnchor, type AnchorEntry } from './anchors';
+import { bodyCaughtUp, deleteAnchors, encodeAnchors, placedRange, readAnchor, withoutBodyAt, writeAnchor, type AnchorEntry } from './anchors';
 import { makeEditorialId } from './model';
 import {
   applyEdits,
@@ -327,6 +327,9 @@ export function resolveRecords(doc: PMNode, schema: Schema, place: YPlace, store
   for (const r of store.read()) {
     if (typeof r.id !== 'string' || (ids && !ids.has(r.id))) continue;
     if (r.detached === true || r.place === 'anchors' || readAnchor(body, r.id) || typeof r.deleted !== 'string') continue;
+    // the text it was flagged against has not reached this body yet (anchors.ts bodyAt): it waits, unplaced, never
+    // searched in the text it is leaving or not yet in, never detached here; this runs again when the text arrives
+    if (!bodyCaughtUp(body, r)) continue;
     const ctx = ctxOf(r.context);
     if (!ctx || !sliceFromJSON(schema, (r.slice ?? null) as never)) continue;
     const rev = typeof r.rev === 'number' ? r.rev : 1;
@@ -338,7 +341,7 @@ export function resolveRecords(doc: PMNode, schema: Schema, place: YPlace, store
   body.transact(() => {
     for (const [id, e] of entries) writeAnchor(body, id, e);
   });
-  store.write((cur) => cur.map((x) => (typeof x.id === 'string' && out.has(x.id) && x.place !== 'anchors' && x.detached !== true ? { ...x, ...out.get(x.id)! } : x)));
+  store.write((cur) => cur.map((x) => (typeof x.id === 'string' && out.has(x.id) && x.place !== 'anchors' && x.detached !== true ? withoutBodyAt({ ...x, ...out.get(x.id)! }) : x)));
   return out.size;
 }
 

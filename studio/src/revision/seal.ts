@@ -4,7 +4,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { bookSchema } from '@book/editor/index.js';
 import { bodyDoc, bodyFragment, isBodyKnown } from '../../../src/book/editor/bodies.js';
 import { sectionByKey, sectionKeys, sectionMapHasBody } from '../../../src/book/editor/sections.js';
-import { placedRange, readAnchor } from './anchors';
+import { bodyAtOf, bodyCaughtUp, placedRange, readAnchor, withoutBodyAt } from './anchors';
 import { isNewFormSuggestion } from './carry';
 import { readRawRevisions, writeRawRevisions } from './model';
 import { contextAround, occOf, plainIndex, type PlainIndex, type YPlace } from './suggest';
@@ -21,7 +21,8 @@ import { contextAround, occOf, plainIndex, type PlainIndex, type YPlace } from '
      of a grow apart) leaves detached, its words kept: never searched for in the copy;
    - a record still flagged for its first placing (carried, restored or copied here and its chapter not opened since,
      or an older build's: no `place: 'anchors'`, no anchor entry) leaves exactly as it is: the copy's own first
-     placing decides it, as this doc's would;
+     placing decides it, as this doc's would; if it waits for text its body here has not received yet (anchors.ts
+     `bodyAt`), it leaves detached; it never carries the stamp out;
    - a detached record, and an old offset-form note (its own `anchor`, no Yjs anchors), leave as they are.
    The live doc is only read: not one Yjs change is made to it (its state vector is the same before and after). */
 
@@ -54,8 +55,14 @@ function sealOf(source: Y.Doc, key: string): Map<string, Rec> {
   const idx = () => (index ??= plainIndex(pm));
   for (const r of list) {
     const id = r.id as string;
-    // flagged for its first placing (no `place: 'anchors'`), which has not run here: left as it is, for the copy's own
-    if (r.place !== 'anchors' && !readAnchor(body, id)) continue;
+    // flagged for its first placing (no `place: 'anchors'`), which has not run here: left as it is, for the copy's own;
+    // one still waiting for the text it was flagged against (anchors.ts bodyAt, not in this body yet) leaves detached:
+    // the copy holds this body's text, the one it is not in; one whose text is here leaves without the stamp (the
+    // copy's body is another doc, the stamp names a point of this one)
+    if (r.place !== 'anchors' && !readAnchor(body, id)) {
+      if (bodyAtOf(r)) out.set(id, bodyCaughtUp(body, r) ? {} : { detached: true });
+      continue;
+    }
     const at = placedRange(place, pm, body, r);
     if (!at) {
       out.set(id, { detached: true });
@@ -75,7 +82,7 @@ function sealed(list: unknown[], seal: Map<string, Rec>): { list: unknown[]; n: 
     const o = seal.get(r.id);
     if (!o) return r;
     n++;
-    return { ...r, ...o };
+    return withoutBodyAt({ ...r, ...o });
   });
   return { list: next, n };
 }

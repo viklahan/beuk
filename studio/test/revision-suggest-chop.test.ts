@@ -85,18 +85,20 @@ describe('new-form suggestions through split, merge and duplicate', () => {
     });
     expect(revisions).toHaveLength(4);
     const { ydoc } = importBook(makeBook([{ id: 'ch1', content: T, revisions }]));
-    const before = structuredClone(exportBook(ydoc).sections) as Rec[];
+    const before = structuredClone(exportOf(ydoc).sections) as Rec[];
     const env = { c, ydoc, t, activeId: 'ch1' };
     const done = chopSplit(env, 'ch1', T.indexOf('The ferry'));
     expect(done).not.toBeNull();
-    const [a, b] = exportBook(ydoc).sections as Rec[];
+    // the parts' records go to another book as a copy carries them (exportOf: sealed; a live record waiting for its
+    // chapter's text names a point of this book's body, revision/anchors.ts bodyAt, which a copy never carries)
+    const [a, b] = exportOf(ydoc).sections as Rec[];
     expect((a!.revisions as Rec[]).map((r) => r.id)).toEqual([revisions[0]!.id, revisions[1]!.id]);
     expect((b!.revisions as Rec[]).map((r) => r.id)).toEqual([revisions[2]!.id, revisions[3]!.id]);
     expect([...(a!.revisions as Rec[]), ...(b!.revisions as Rec[])].every((r) => r.detached !== true && r.from === null && r.to === null)).toBe(true);
     expect(await openAndAccept(String(a!.content), a!.revisions)).toEqual({ placed: 2, accepted: 'The harbour lay still before dawn.\n\nClara lit the lamp. Late.' });
     expect(await openAndAccept(String(b!.content), b!.revisions)).toEqual({ placed: 2, accepted: 'Then The ferry came in late.\n\nShe counted the travellers twice.' });
     expect(chopUndo(env, done!.rec, () => true).ok).toBe(true);
-    expect(exportBook(ydoc).sections).toEqual(before);
+    expect(exportOf(ydoc).sections, 'as a copy of the book holds it').toEqual(before);
   });
 
   it('a suggestion across the cut (a join) is detached on the first part with its words kept, and never applied', async () => {
@@ -131,11 +133,11 @@ describe('new-form suggestions through split, merge and duplicate', () => {
       await replaceWord(ed, 'passengers', 'travellers');
     });
     const { ydoc } = importBook(makeBook([{ id: 'ch1', content: t1, revisions: r1 }, { id: 'ch2', content: t2, revisions: r2 }]));
-    const before = structuredClone(exportBook(ydoc).sections) as Rec[];
+    const before = structuredClone(exportOf(ydoc).sections) as Rec[];
     const env = { c, ydoc, t, activeId: 'ch1' };
     const done = chopMerge(env, 'ch1');
     expect(done).not.toBeNull();
-    const m = (exportBook(ydoc).sections as Rec[])[0]!;
+    const m = (exportOf(ydoc).sections as Rec[])[0]!; // as a copy carries them (see the split above)
     expect((m.revisions as Rec[]).map((r) => r.id)).toEqual([...r1, ...r2].map((r) => r.id));
     // the merge puts its own scene break between the two (chopMergePlan); the edits land as in Write mode
     const joined = String(m.content);
@@ -145,7 +147,7 @@ describe('new-form suggestions through split, merge and duplicate', () => {
       accepted: 'Clara lit the lamp.\n\nThe harbour lay still. Dawn came.\n\n***\n\nThen The ferry came in late.\n\nShe counted the travellers.',
     });
     expect(chopUndo(env, done!.rec, () => true).ok).toBe(true);
-    expect(exportBook(ydoc).sections).toEqual(before);
+    expect(exportOf(ydoc).sections, 'as a copy of the book holds it').toEqual(before);
   });
 
   it("a duplicate's suggestions are new ones (new ids, no positions) placed in the copy; the original's are untouched", async () => {

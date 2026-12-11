@@ -35,6 +35,37 @@ export function anchorsOnly(tr: Y.Transaction): boolean {
   return true;
 }
 
+/* ---- A record flagged for its first placing waits for the text it was flagged against (Task 6, fix round 1) ----
+   The spine and a chapter's body are two docs: their updates reach another tab in either order. A record a chapter
+   operation flags for search (carried in by a join, brought back by a split's Undo) names text that the same
+   operation wrote into the body. Searched before that text arrives, it would be searched in the old text, and found
+   nowhere (then detached for every tab), or found on other words. So the operation stamps the record with the point
+   the body's write reached, `bodyAt` (the writing doc's client id and its clock after that transaction), and the
+   first placing runs only on a body whose state holds that point: the update that wrote the text is applied there.
+   That is observable in the tab itself, no timer. A copy never carries the stamp (seal.ts). */
+
+/** The body point a record waits for: `{ client, clock }`, or null when it waits for none. */
+export type BodyAt = { client: number; clock: number };
+export function bodyAtOf(r: Record<string, unknown>): BodyAt | null {
+  const b = r.bodyAt as Partial<BodyAt> | undefined;
+  return b && typeof b === 'object' && Number.isInteger(b.client) && Number.isInteger(b.clock) ? { client: b.client!, clock: b.clock! } : null;
+}
+/** The point `body` reached with its own last write (call right after the transaction that wrote the text). */
+export function bodyPoint(body: Y.Doc): BodyAt {
+  return { client: body.clientID, clock: Y.getState(body.store, body.clientID) };
+}
+/** True when `body` holds the text record `r` was flagged against (or it waits for nothing). */
+export function bodyCaughtUp(body: Y.Doc, r: Record<string, unknown>): boolean {
+  const at = bodyAtOf(r);
+  return !at || Y.getState(body.store, at.client) >= at.clock;
+}
+/** `r` without its stamp (placed, or leaving in a copy). */
+export function withoutBodyAt<T extends Record<string, unknown>>(r: T): T {
+  if (!Object.hasOwn(r, 'bodyAt')) return r;
+  const { bodyAt: _gone, ...rest } = r;
+  return rest as T;
+}
+
 /** Record `id`'s anchor entry in `body`, or undefined when it has none. */
 export function readAnchor(body: Y.Doc, id: string): AnchorEntry | undefined {
   return anchorMap(body).get(id);
