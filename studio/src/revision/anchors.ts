@@ -49,27 +49,35 @@ export function writeAnchor(body: Y.Doc, id: string, e: AnchorEntry): void {
 
 /* ---- Encoding on the suggestion's own characters, and resolving ---- */
 
-/** Where the binding puts `pos`, as a Yjs type and an index in it: the Y.XmlText and the character index in it; or,
- *  for a textblock position in no Y.XmlText (an empty paragraph: the writer's own, which the normalising keeps while
- *  the selection is in it, or an empty chapter), that textblock's own Y.XmlElement and the index among its children.
- *  The binding's own walk finds it (absolutePositionToRelativePosition, the caret keeper's), read back as its type and
- *  index. Null outside a textblock (between blocks). */
-function yIndexOf(place: YPlace, doc: PMNode, pos: number): { type: Y.XmlText | Y.XmlElement; index: number } | null {
-  const block = doc.resolve(pos).parent;
-  if (!block.isTextblock) return null;
+/** Where the binding puts `pos`, as a Yjs type and an index in it, read back from the binding's own walk
+ *  (absolutePositionToRelativePosition, the caret keeper's):
+ *  - in a textblock: the Y.XmlText and the character index in it; or, in no Y.XmlText (an empty paragraph: the
+ *    writer's own, which the normalising keeps while the selection is in it, or an empty chapter), that textblock's
+ *    own Y.XmlElement and the index among its children;
+ *  - between blocks (beside a picture or a scene break, which are blocks): the parent's type (the body fragment, or
+ *    the Y.XmlElement of the block holding them) and the child index, which must be ProseMirror's own.
+ *  Null when the walk lands anywhere else. */
+function yIndexOf(place: YPlace, doc: PMNode, pos: number): { type: Y.AbstractType<any>; index: number } | null {
+  const $p = doc.resolve(pos);
+  const parent = $p.parent;
   try {
     const r = absolutePositionToRelativePosition(pos, place.fragment, place.mapping as never);
     const at = Y.createAbsolutePositionFromRelativePosition(r, place.ydoc);
     if (!at) return null;
-    if (at.type instanceof Y.XmlText) return { type: at.type, index: at.index };
-    if (at.type instanceof Y.XmlElement && at.type.nodeName === block.type.name) return { type: at.type, index: at.index };
-    return null;
+    const t = at.type;
+    if (parent.isTextblock) {
+      if (t instanceof Y.XmlText) return { type: t, index: at.index };
+      if (t instanceof Y.XmlElement && t.nodeName === parent.type.name) return { type: t, index: at.index };
+      return null;
+    }
+    const sameParent = $p.depth === 0 ? t === place.fragment : t instanceof Y.XmlElement && t.nodeName === parent.type.name;
+    return sameParent && at.index === $p.index() ? { type: t, index: at.index } : null;
   } catch {
     return null;
   }
 }
 
-const relJSON = (t: Y.XmlText | Y.XmlElement, index: number, assoc: number): RelPosJSON =>
+const relJSON = (t: Y.AbstractType<any>, index: number, assoc: number): RelPosJSON =>
   Y.relativePositionToJSON(Y.createRelativePositionFromTypeIndex(t, index, assoc)) as RelPosJSON;
 
 /** [from, to]'s anchors, encoded on the suggestion's own characters (design, "Where things live"), so that typing
@@ -81,8 +89,10 @@ const relJSON = (t: Y.XmlText | Y.XmlElement, index: number, assoc: number): Rel
  *  - with no character after (a paragraph's or the chapter's end): the end of that Y.XmlText itself, assoc ≥ 0
  *    (Yjs: a type's position with no item, assoc ≥ 0, resolves to the type's length). Sticky: letters typed there land
  *    before it, and deleting the last character leaves it placed;
- *  - in an empty paragraph: the same, on that paragraph's Y.XmlElement children (its end, assoc ≥ 0).
- *  Null when either end lies outside a textblock. */
+ *  - in an empty paragraph: the same, on that paragraph's Y.XmlElement children (its end, assoc ≥ 0);
+ *  - between blocks: the same, on the parent's children (blocks): `from` assoc ≥ 0 on the block after it, `to`
+ *    assoc < 0 on the block before it, so a block put in right before or after a range stays outside it.
+ *  Null when an end cannot be found in the body (out of range, or the binding's walk disagrees with the document). */
 export function encodeAnchors(place: YPlace, doc: PMNode, from: number, to: number): { from: RelPosJSON; to: RelPosJSON } | null {
   if (from < 0 || from > to || to > doc.content.size) return null;
   const a = yIndexOf(place, doc, from);

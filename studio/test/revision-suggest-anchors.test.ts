@@ -168,12 +168,14 @@ describe('the store', () => {
    first character, `to` assoc < 0 on its last, a pure insertion point assoc ≥ 0 on the character after it, and, with
    no character after (a paragraph's or the chapter's end), the end of that Y.XmlText itself, assoc ≥ 0 (fix round 1:
    sticky at the end, so letters typed there land before the point). A textblock position in no Y.XmlText (an empty
-   paragraph) is encoded on the paragraph's own Y.XmlElement children the same way. Resolved with Beuk's deleted-item
+   paragraph) is encoded on the paragraph's own Y.XmlElement children the same way, and a position between blocks
+   (beside a picture or a scene break: blocks in Beuk's schema) on its parent's children (fix round 2). Resolved with Beuk's deleted-item
    check (P7): an anchor on a deleted character, or in a deleted paragraph, is unplaced, never the gap.
    Typed letters are Z, never a letter of the words beside them: the binding writes a paragraph as a start/end text
    diff, and a typed letter equal to its neighbour would be written as that neighbour's item (the design's root). */
 
 const THREE = 'Alpha omega here.\n\nSecond para now.\n\nThird one ends.';
+const BLOCKS = 'Alpha omega here.\n\n![a](img:p1)\n\nSecond para now.\n\n***\n\nThird one ends.';
 const placeOf = (ed: Editor): YPlace => yPlaceOf(ed.state)!;
 const typeAt = async (ed: Editor, pos: number, s: string) => {
   for (const ch of s) {
@@ -197,41 +199,47 @@ const addEmpty = async (ed: Editor): Promise<number> => {
 };
 
 describe('encode.round-trip: every range over three paragraphs resolves to itself', () => {
-  it('each (from, to) inside paragraphs, a range across a paragraph break included; any end between blocks: null', async () => {
-    // an empty paragraph (fix round 1) and a picture (a block in Beuk's schema: beside it is between blocks)
-    const a = mountChapter('Alpha omega here.\n\n![a](img:p1)\n\nSecond para now.\n\nThird one ends.');
+  it('each (from, to), ends inside paragraphs and between blocks, a range across a paragraph break included', async () => {
+    // an empty paragraph (fix round 1), a picture and a scene break (blocks in Beuk's schema: beside them is between
+    // blocks, encoded on the body fragment's children, fix round 2)
+    const a = mountChapter(BLOCKS);
     await tick();
     const empty = await addEmpty(a.ed);
     const doc = a.ed.state.doc;
     expect(doc.child(2).type.name).toBe('image');
-    let emptyPairs = 0;
+    expect(doc.child(4).type.name).toBe('sceneBreak');
     const place = placeOf(a.ed);
-    const inText = (p: number) => doc.resolve(p).parent.isTextblock;
+    const between = (p: number) => !doc.resolve(p).parent.isTextblock;
     let pairs = 0;
     let across = 0;
+    let emptyPairs = 0;
+    let betweenPairs = 0;
     for (let from = 0; from <= doc.content.size; from++) {
       for (let to = from; to <= doc.content.size; to++) {
         const enc = encodeAnchors(place, doc, from, to);
-        if (!inText(from) || !inText(to)) {
-          expect(enc, `${from}..${to}`).toBeNull();
-          continue;
-        }
+        expect(enc, `${from}..${to}`).not.toBeNull();
         expect(resolveAnchors(place, doc, enc ? { ...enc, rev: 1 } : undefined), `${from}..${to}`).toEqual({ from, to });
         pairs++;
         if (from === empty || to === empty) emptyPairs++;
+        if (between(from) || between(to)) betweenPairs++;
         if (doc.resolve(from).index(0) !== doc.resolve(to).index(0)) across++;
       }
     }
-    expect(pairs).toBeGreaterThan(500);
+    expect(pairs).toBeGreaterThan(1000);
     expect(across).toBeGreaterThan(0);
     expect(emptyPairs).toBeGreaterThan(0);
+    expect(betweenPairs).toBeGreaterThan(0);
+    // out of the document, or reversed: null
+    expect(encodeAnchors(place, doc, -1, 3)).toBeNull();
+    expect(encodeAnchors(place, doc, 3, doc.content.size + 1)).toBeNull();
+    expect(encodeAnchors(place, doc, 5, 3)).toBeNull();
     // across a paragraph break, `from` and `to` sit in different Y.XmlText types; the whole text between them comes back
     const from = posOf(a.ed, 'para');
     const to = posOf(a.ed, 'Third', 5);
     const enc = encodeAnchors(place, doc, from, to)!;
     expect(enc.from).not.toEqual(enc.to);
     const r = resolveIn(a.ed, enc)!;
-    expect(plainBetween(doc, r.from, r.to)).toBe('para now.\nThird');
+    expect(plainBetween(doc, r.from, r.to)).toBe('para now.\n￼\nThird'); // across the scene break too
     // and across the empty paragraph and the picture
     const wide = resolveIn(a.ed, encodeAnchors(place, doc, posOf(a.ed, 'omega'), posOf(a.ed, 'Second', 6)))!;
     expect(plainBetween(doc, wide.from, wide.to)).toBe('omega here.\n\n￼\nSecond');
@@ -402,6 +410,84 @@ describe('encode.empty-paragraph (fix round 1): a point in a paragraph with no t
     await tick();
     expect(a.ed.state.doc.childCount).toBe(3);
     expect(resolveIn(a.ed, enc)).toBeNull();
+  });
+});
+
+/** The first top-level block named `name`: its range, from just before it to just after it. */
+const blockRange = (ed: Editor, name: string): { from: number; to: number } => {
+  let out: { from: number; to: number } | null = null;
+  ed.state.doc.forEach((n, off) => {
+    if (!out && n.type.name === name) out = { from: off, to: off + n.nodeSize };
+  });
+  if (!out) throw new Error(`no ${name}`);
+  return out;
+};
+const para = (ed: Editor, text: string) => ed.schema.nodes.paragraph.create(null, ed.schema.text(text));
+
+describe.each([
+  ['image', 'a picture'],
+  ['sceneBreak', 'a scene break'],
+])('encode.between-blocks (fix round 2): a range covering a whole %s block', (name) => {
+  it('round-trips, on the body fragment’s children: `from` assoc ≥ 0 on the block, `to` assoc < 0 on it', async () => {
+    const a = mountChapter(BLOCKS);
+    await tick();
+    const b = blockRange(a.ed, name);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, b.from, b.to)!;
+    expect(enc).not.toBeNull();
+    expect(enc.from).toMatchObject({ assoc: 0 });
+    expect(enc.to).toMatchObject({ assoc: -1 });
+    expect(enc.from.item).toEqual(enc.to.item); // both on the block's own item
+    expect(resolveIn(a.ed, enc)).toEqual(b);
+    expect(plainBetween(a.ed.state.doc, b.from, b.to)).toBe('\uFFFC');
+  });
+
+  it('letters typed in the paragraphs before and after it leave the range on the block alone', async () => {
+    const a = mountChapter(BLOCKS);
+    await tick();
+    const b = blockRange(a.ed, name);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, b.from, b.to)!;
+    await typeAt(a.ed, b.from - 1, 'ZZZZZ'); // the end of the paragraph before
+    await typeAt(a.ed, b.to + 5 + 1, 'ZZZZZ'); // the start of the paragraph after
+    const now = blockRange(a.ed, name);
+    expect(now).toEqual({ from: b.from + 5, to: b.to + 5 });
+    expect(a.ed.state.doc.nodeAt(now.to)!.textContent.startsWith('ZZZZZ')).toBe(true);
+    expect(resolveIn(a.ed, enc)).toEqual(now);
+  });
+
+  it('the block deleted: null', async () => {
+    const a = mountChapter(BLOCKS);
+    await tick();
+    const b = blockRange(a.ed, name);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, b.from, b.to)!;
+    expect(resolveIn(a.ed, enc)).toEqual(b);
+    a.ed.view.dispatch(a.ed.state.tr.delete(b.from, b.to));
+    await tick();
+    expect(() => blockRange(a.ed, name)).toThrow();
+    expect(resolveIn(a.ed, enc)).toBeNull();
+  });
+
+  it('a block put in right before it lands before the range (`from` stays on the block, assoc ≥ 0)', async () => {
+    const a = mountChapter(BLOCKS);
+    await tick();
+    const b = blockRange(a.ed, name);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, b.from, b.to)!;
+    const p = para(a.ed, 'New block');
+    a.ed.view.dispatch(a.ed.state.tr.insert(b.from, p));
+    await tick();
+    expect(a.ed.state.doc.nodeAt(b.from)!.textContent).toBe('New block');
+    expect(resolveIn(a.ed, enc)).toEqual({ from: b.from + p.nodeSize, to: b.to + p.nodeSize });
+    expect(blockRange(a.ed, name)).toEqual({ from: b.from + p.nodeSize, to: b.to + p.nodeSize });
+  });
+
+  it('a block put in right after it lands after the range (`to` stays on the block, assoc < 0)', async () => {
+    const a = mountChapter(BLOCKS);
+    await tick();
+    const b = blockRange(a.ed, name);
+    const enc = encodeAnchors(placeOf(a.ed), a.ed.state.doc, b.from, b.to)!;
+    a.ed.view.dispatch(a.ed.state.tr.insert(b.to, para(a.ed, 'New block')));
+    await tick();
+    expect(a.ed.state.doc.nodeAt(b.to)!.textContent).toBe('New block');
+    expect(resolveIn(a.ed, enc)).toEqual(b);
   });
 });
 
