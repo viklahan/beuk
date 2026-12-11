@@ -90,11 +90,11 @@ const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(p
 const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
 
 describe('the next.* keys are in the catalog (step 6)', () => {
-  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode), plus the 17 of letter spacing (2026-12-10), and en.json has exactly them under next.', () => {
+  it('there are 22, plus the 15 Agora 0B added, plus the 19 of 2026-12-09, plus the 80 of the revision studio and the 23 of its split pass (2026-12-10: tips, the Delete toast, two lines for the held mode) and 1 of the Suggest rework (2026-12-11: next.rev.rejectAllConfirm, Reject all asks first; unsigned, sign-off section 55), plus the 17 of letter spacing (2026-12-10), and en.json has exactly them under next.', () => {
     expect(NEXT_KEYS.length).toBe(22);
     expect(AGORA_0B_KEYS.length).toBe(15);
     expect(DROP_1209_KEYS.length).toBe(19);
-    expect(REVISION_KEYS.length).toBe(103);
+    expect(REVISION_KEYS.length).toBe(104);
     expect(TRACKING_1210_KEYS.length).toBe(17);
     expect(REVISION_KEYS.every((k) => k.startsWith('next.rev.') || k === 'next.selBar.aria')).toBe(true);
     expect(Object.keys(en).filter((k) => k.startsWith('next.')).sort()).toEqual([...NEXT_KEYS, ...AGORA_0B_KEYS, ...DROP_1209_KEYS, ...REVISION_KEYS, ...TRACKING_1210_KEYS].sort());
