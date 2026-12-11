@@ -9,7 +9,7 @@ import { applyTextEdit, editorText, undoManager } from '../src/editor/insert';
 import { prosemirrorToYXmlFragment as ypPmToFrag } from 'y-prosemirror';
 import { BODY_ROOT, attachBody, bodyDoc, bookSchema, fragmentText, importBook, isBodyKnown, markBodyKnown, sectionByKey, sectionKeys, toDoc } from '@book/editor/index.js';
 import { loadClosure, type Closure } from '../src/closure/index';
-import { chopDelete, chopMerge, chopRestore, chopSplit, chopUndo, removedList } from '../src/chapters/chop';
+import { chopDelete, chopDuplicate, chopMerge, chopRestore, chopSplit, chopUndo, removedList } from '../src/chapters/chop';
 import { restoreSection, saveNamed } from '../src/history/history';
 import { exportOf } from '../src/book/store';
 import { backupJson, parseBackup } from '../src/book/backup';
@@ -2239,5 +2239,37 @@ describe('Task 6: carry, History restore and copies place a moved suggestion onc
     expect(n).toBe(1);
     const r = readRawRevisions(sectionByKey(copy, k) as unknown as Y.Map<unknown>).find((x) => x.id === id)!;
     expect(r, 'detached in the copy').toMatchObject({ detached: true });
+  });
+
+  /* ---- Fix round 2: a record leaving its text leaves that text's stamp behind ---- */
+
+  it('R2 merge of two chapters not open, then the merged one duplicated: the copy\'s suggestion is placed once on its own words', async () => {
+    const ydoc = book6([['ch1', 'Another chapter here.'], ['ch2', ONE6], ['ch3', 'A third chapter.']]);
+    const id = await suggested6(ydoc, 'ch2');
+    // the row menu's merge while ch3 is the open chapter: ch1 is never opened, so its moved-in record keeps waiting
+    expect(chopMerge({ c: cl, ydoc, t, activeId: 'ch3' }, 'ch1')).not.toBeNull();
+    expect(recOf6(ydoc, 'ch1', id), 'flagged for its first placing, not placed yet').toMatchObject({ place: 'search' });
+    const dup = chopDuplicate({ c: cl, ydoc, t, activeId: 'ch3' }, 'ch1');
+    expect(dup).not.toBeNull();
+    const copyId = String(dup!.activeId);
+    const recs = readRawRevisions(secOf6(ydoc, copyId));
+    expect(recs).toHaveLength(1);
+    expect(recs[0]!.detached, 'the copy\'s record').not.toBe(true);
+    await placedOnce(ydoc, copyId, String(recs[0]!.id));
+    await placedOnce(ydoc, 'ch1', id);
+  });
+
+  it('R2 merge of two chapters not open, then the merged one split so the moved-in suggestion goes to the second part: placed once there', async () => {
+    const ydoc = book6([['ch1', 'Another chapter here.'], ['ch2', ONE6], ['ch3', 'A third chapter.']]);
+    const id = await suggested6(ydoc, 'ch2');
+    expect(chopMerge({ c: cl, ydoc, t, activeId: 'ch3' }, 'ch1')).not.toBeNull();
+    expect(recOf6(ydoc, 'ch1', id)).toMatchObject({ place: 'search' });
+    const content = chapterText(ydoc, keyOf6(ydoc, 'ch1'))!;
+    const split = chopSplit({ c: cl, ydoc, t, activeId: 'ch3' }, 'ch1', content.indexOf('Opening words'));
+    expect(split).not.toBeNull();
+    const bId = String(split!.activeId);
+    expect(bId).not.toBe('ch1');
+    expect(recOf6(ydoc, bId, id), 'moved to the second part').not.toBeNull();
+    await placedOnce(ydoc, bId, id);
   });
 });

@@ -3,7 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { initProseMirrorDoc } from '@tiptap/y-tiptap';
 import { bookSchema, toDoc } from '@book/editor/index.js';
 import { resolveOne } from './record';
-import type { BodyAt } from './anchors';
+import { withoutBodyAt, type BodyAt } from './anchors';
 import { contextAround, occFrom, occOf, placeSuggestion, plainBetween, plainIndex, sliceFromJSON, type Placed, type YPlace } from './suggest';
 
 /* BEUK:suggest — a chapter's suggestions through a split, a merge or a duplicate (design: "Splits, merges, old builds";
@@ -141,9 +141,11 @@ function carried(r: Rec, doc: PMNode, at: Placed): Rec {
   if (!occ || occ.n !== 1) return detached(r);
   const found = placeSuggestion(doc, { deleted, context, occ }, null, () => idx);
   if (!found || found.from !== at.from || found.to !== at.to) return detached(r);
-  return { ...r, from: null, to: null, blocks: null, place: 'search', context, occ };
+  return { ...withoutBodyAt(r), from: null, to: null, blocks: null, place: 'search', context, occ };
 }
-const detached = (r: Rec): Rec => ({ ...r, detached: true });
+// fix round 2: a record leaving its text leaves that text's stamp behind (anchors.ts bodyAt): the stamp names a point of
+// the body it leaves, which a new body never reaches; a text written anew in the same body stamps it again (writeFields)
+const detached = (r: Rec): Rec => ({ ...withoutBodyAt(r), detached: true });
 
 /* ---- The three operations ---- */
 
