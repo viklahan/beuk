@@ -11,6 +11,8 @@ import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { textArea } from '../src/editor/insert';
 import { addPicture, bytesToBase64, imageById, pickerList, pictureSrc, setSectionKeys, sniffPicture, SHOW_MAX_PIXELS } from '../src/pictures/pictures';
 import { libraryView, removePictures, undoRemoval } from '../src/pictures/imagelib';
+import { SuggestModeRefusal } from '../src/revision/gate';
+import { resetEditorialUi, setSuggestModeForTests, setWriteMode } from '../src/revision/state';
 import {
   imageInsertText, libAltOffer, removeToken, sceneAltOffer, sceneBreakAt, sceneEntry, scenesWith, scenesWithout, stockPicture, stockUrls, suggestVerdict, updateToken,
 } from '../src/pictures/scene';
@@ -142,6 +144,23 @@ describe("the image library: 1.0's own functions on the Y.Doc (inventory A8)", (
     delete a.history; delete a.historyPool; delete b.history; delete b.historyPool;
     expect(json(b)).toBe(json(a));
     expect(undoRemoval(c, ydoc, rec, alive)).toBe(false); // spent
+  });
+
+  it('Suggest mode (BEUK:suggest, review I1): a picture in use is refused, the book untouched; an unused one goes as always', () => {
+    const { ydoc } = fixtureDoc();
+    setSuggestModeForTests(true);
+    setWriteMode('suggest');
+    try {
+      const before = deskJson(ydoc);
+      expect(() => removePictures(c, ydoc, ['ilA'])).toThrow(SuggestModeRefusal);
+      expect(deskJson(ydoc)).toBe(before);
+      const rec = removePictures(c, ydoc, ['ilK'])!;
+      expect(rec.used).toBe(false);
+      expect((exportBook(ydoc).images as Rec[]).some((im) => im.id === 'ilK')).toBe(false);
+    } finally {
+      setSuggestModeForTests(null);
+      resetEditorialUi();
+    }
   });
 
   it('images.delete.used-clears-roles: every role cleared as 1.0 clears it; Undo restores the book byte for byte', () => {

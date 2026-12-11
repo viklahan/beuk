@@ -9,6 +9,7 @@ import type { UiKey } from '../i18n/strings';
 import { deskIsUntouchedSample } from '../sample/sample';
 import { Dialog } from '../shell/Dialog';
 import { useToast } from '../shell/Toasts';
+import { suggestModeActive } from '../revision/gate';
 
 /* "Rename in the manuscript" (V's ruling, 2026-12-01): an accepted name replaces a Covenant character's name and
    aliases in the book's own text, from a list the writer sees and confirms. Each place is listed with its context and
@@ -22,6 +23,7 @@ const ERR: Readonly<Record<RenameError['code'], UiKey>> = {
   notArrived: 'ws.rename.notArrived',
   noSection: 'ws.rename.stale',
   empty: 'ws.rename.stale',
+  suggest: 'next.rev.suggestKeepsWords',
 };
 
 export function RenameDialog({ open, onClose, ydoc, to, characters }: { open: boolean; onClose: () => void; ydoc: Y.Doc; to: string; characters: Character[] }) {
@@ -55,6 +57,11 @@ export function RenameDialog({ open, onClose, ydoc, to, characters }: { open: bo
     });
   const run = async () => {
     if (!search || !entry) return;
+    if (suggestModeActive()) {
+      // BEUK:suggest: asked before History's snapshot, so a refusal leaves History as it was
+      toast(t('next.rev.suggestKeepsWords'), 'Info');
+      return;
+    }
     setBusy(true);
     let rec: RenameRecord;
     try {
@@ -73,6 +80,7 @@ export function RenameDialog({ open, onClose, ydoc, to, characters }: { open: bo
     toast(t('ws.rename.done', { n }), 'Check', {
       label: t('chop.undo'),
       onClick: () => {
+        if (suggestModeActive()) return void toast(t('next.rev.suggestKeepsWords'), 'Info');
         const r = undoRename(ydoc, rec);
         toast(r.changedSince.length ? t('ws.rename.undoChanged', { n: r.changedSince.length }) : t('chop.undone'), 'Undo2');
       },

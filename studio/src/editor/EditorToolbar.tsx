@@ -27,7 +27,7 @@ import {
 } from './tools';
 import { fmtNum } from '../history/HistoryDialog';
 import { expandAnchorForComment, useSectionEditorial } from '../revision/model';
-import { openCommentComposer, suggestModeAvailable, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
+import { openCommentComposer, suggestModeActive, suggestModeAvailable, toggleSplitView, toggleWriteMode, useEditorialUi } from '../revision/state';
 
 /* BEUK:toolbar — 1.0's #insertToolbar (client/index.html, the markup around
    line 3011, the click handler in initEditor): the Format, Structure, Blocks
@@ -225,6 +225,12 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
       if (kind === 'link') return setLnk({ words: linkWordsOf(cur) });
       if (kind === 'margin') return setMn({ name: marginLastName(c, sectionTexts()), words: marginWordsOf(cur) });
       if (kind === 'autoformat') {
+        // BEUK:suggest (review M2): Auto-format changes the chapter's form throughout (quotes, dashes, spaces), which
+        // Suggest mode never records; it is refused with the mode's own word, not made one suggestion over the chapter
+        if (suggestModeActive()) {
+          toast(t('next.rev.suggestKeepsWords'), 'Info');
+          return;
+        }
         // 1.0's state for this book: its language picks the quotes. A display read (R37): Auto-format changes only the
         // open chapter, so a chapter of another tab still arriving here never stops it
         if (ydoc) bookState(whole, ydoc, { display: true });
@@ -246,6 +252,11 @@ export const EditorToolbar = forwardRef<HTMLDivElement, Props>(function EditorTo
           label: t('chop.undo'),
           ms: c.CHOP_TOAST_MS,
           onClick: () => {
+            // in Suggest mode (turned on since) the late Undo is a change of words like any other: refused
+            if (suggestModeActive()) {
+              toast(t('next.rev.suggestKeepsWords'), 'Info');
+              return;
+            }
             // the chapter as it was, exactly: through the editor while it is open (one more step of its undo), else
             // through the chapter's own text; neither when the chapter has changed since
             if (!ed.isDestroyed && editorText(ed).text === after) {

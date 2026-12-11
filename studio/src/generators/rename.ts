@@ -4,6 +4,7 @@ import { bodyDoc, bodyFragment, isBodyKnown } from '../../../src/book/editor/bod
 import { toDoc } from '../../../src/book/editor/convert.js';
 import { getMetaValue, setMetaValue } from '../../../src/book/editor/model.js';
 import { fragmentText, sectionByKey, sectionKeys, sectionMapHasBody } from '../../../src/book/editor/sections.js';
+import { suggestModeActive } from '../revision/gate';
 
 /* "Rename in the manuscript" (V's ruling, 2026-12-01): the Workshop's way of giving a Covenant character an accepted
    name. Nothing is substituted at export any more; the writer renames the text itself, from a list they confirm.
@@ -36,7 +37,7 @@ export type RenameChange = { key: string; field: Field | 'covenant'; before: str
 export type RenameRecord = { changes: RenameChange[] };
 
 export class RenameError extends Error {
-  constructor(readonly code: 'stale' | 'notArrived' | 'noSection' | 'empty') {
+  constructor(readonly code: 'stale' | 'notArrived' | 'noSection' | 'empty' | 'suggest') {
     super(code);
     this.name = 'RenameError';
   }
@@ -142,6 +143,7 @@ type Bible = { entries?: { id?: unknown; name?: unknown }[] };
 /** Rename the chosen occurrences to `to`; `entryId`: also rename that Covenant entry. One step: everything is checked
  *  against the search's text first, and nothing is written when anything has changed since. */
 export function applyRename(ydoc: Y.Doc, search: Search, chosen: ReadonlySet<string>, to: string, entryId: string | null): RenameRecord {
+  if (suggestModeActive()) throw new RenameError('suggest'); // BEUK:suggest: the words change only by Accept
   const name = to.trim();
   const picked = search.occurrences.filter((o) => chosen.has(o.id));
   if (!name || (!picked.length && !entryId)) throw new RenameError('empty');
@@ -182,6 +184,7 @@ export function applyRename(ydoc: Y.Doc, search: Search, chosen: ReadonlySet<str
 
 /** Undo a rename: each place that still reads as the rename left it goes back; the others are named, untouched. */
 export function undoRename(ydoc: Y.Doc, rec: RenameRecord): { restored: number; changedSince: RenameChange[] } {
+  if (suggestModeActive()) throw new RenameError('suggest');
   const changedSince: RenameChange[] = [];
   let restored = 0;
   for (const c of rec.changes) {

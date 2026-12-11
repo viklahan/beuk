@@ -90,7 +90,7 @@ const ERA_KEY: Readonly<Record<string, UiKey>> = {
   'Fantasy Gothic': 'ws.eraName.fantasyGothic', '1920s': 'ws.eraName.1920s', '1960s': 'ws.eraName.1960s', '1890s': 'ws.eraName.1890s',
 };
 const presetKey = (id: string, f: 'label' | 'genre' | 'premise'): UiKey => `ws.preset.${id}.${f}` as UiKey;
-const WRITE_ERR: Readonly<Record<WorkshopWriteError['code'], UiKey>> = { noSection: 'ws.err.noSection', noText: 'ws.err.noText', notArrived: 'ws.err.notArrived' };
+const WRITE_ERR: Readonly<Record<WorkshopWriteError['code'], UiKey>> = { noSection: 'ws.err.noSection', noText: 'ws.err.noText', notArrived: 'ws.err.notArrived', suggest: 'next.rev.suggestKeepsWords' };
 
 /** An option's key: its list's prefix and its value (ws.nameKind + person = ws.nameKind.person), every one in the pack. */
 const keyOf = (prefix: string, value: string): UiKey => `${prefix}.${value}` as UiKey;
