@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
+
+Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
+they were dropped. The chapter now returns with its comments as they stood then. Restoring the whole book, and
+backups, already kept them.
+
 ## 2026-12-10 — Letter spacing on chosen words
 
 Select words and set how closely their letters sit: Tight, Snug, Open, Wide or Display. The Spacing button is on
