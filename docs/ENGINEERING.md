@@ -3850,9 +3850,61 @@ deleted, and that it cannot follow, is never placed and is detached on
 the next turn, and by Accept, whatever its positions read (the
 decorations' `cut`; cleared by any change from Yjs, so an Accept undone
 brings its record back). Driven: the second sentence dragged to the
-paragraph's start. Another tab draws by positions until the detach
-arrives (the move's body update first, then the record's): a moment in
-which it can draw the suggestion on the other sentence.
+paragraph's start.
+**The check at the point of use** (re-check 8). `cut` covers the
+dragged sentence; the binding's difference can also move the PASSED
+sentence's suggestion (the A line dragged to the end, past the suggested
+B line: the record's items end up under the A line's "said", while this
+editor's mapping did not delete the B line's words, so `cut` is not set).
+Every source of that drift cannot be patched (the binding is not ours),
+so every tab checks where it uses a record: it is drawn or accepted only
+where, right now, its positions hold exactly its `deleted` words AND the
+24 characters either side (cut short at the chapter's edges, as stored)
+are its stored `context`, exactly. Otherwise it is **pending**: not
+drawn, not accepted, not detached, not written; the bar's card says
+"Waiting for its place — the text around it changed" (`next.rev.waiting`),
+and Accept counts it as `pending`, not `detached`, with the same line as
+its toast. Who rewrites the context:
+- only a tab whose own editor followed the words: its mapping through
+  its own edits (the drawn records' range; a range an edit touched
+  without deleting its words, re-check 8; a whole-paragraph replace
+  followed by `follow.ts`; a join);
+- where that mapping and the record's positions disagree, the mapping
+  wins (`resolveOne`): the positions and context are written at once,
+  from the mapping, never a search. The drag above is that case: the
+  dragging tab writes the B line's words before any later change can
+  place the record from Yjs alone (another tab's edit, its own Undo,
+  Find & Replace: each placed it on the A line before);
+- where they agree and only the text around changed (typing nearby, an
+  Accept of a neighbouring suggestion), the new context and `occ` are
+  written after a pause in typing (`SUGGEST_CONTEXT_PAUSE_MS`, 300 ms
+  idle), not per key; Accept writes it at once, and so do the seal and
+  the chapter's close. Meanwhile that tab alone keeps placing it there
+  (`record.ts`: it owes the context, holding the positions it saw agree),
+  and the other tabs wait for the write. Each new context pushes the old
+  one, with its positions, into `was`, so an undo of the typing (a change
+  from Yjs) finds the earlier words and context again and follows back.
+A pending record leaves that state only by the context arriving (it is
+drawn again everywhere: the normal path) or by the existing rules (the
+writing tab's decision, `cut`, rule 1, the seal: a copy taken now cannot
+check it, so it is detached there). It is never revived by text that
+happens to match at drifted positions, except where that text is the
+same words with the same 24 characters on both sides: the uniqueness
+residue below. Driven (`revision-suggest-lifecycle`, "a record is drawn
+and accepted only where its words and their whole context stand"): the
+A line dragged past, in the other tab message by message (nothing drawn,
+Accept refuses, then the dragging tab's write: drawn and accepted on the
+B line); the dragging tab after another tab's edit, its own Undo of an
+unrelated letter, and Find & Replace; the B line dragged (between the
+body and the detach the other tab draws nothing and Accept refuses);
+typing near a suggestion (drawn at once in that tab, accepted at once;
+the other tab waits, then draws and accepts after the pause); a change
+written by a server inside the context (waits; never placed elsewhere,
+not detached). The property test (`revision-suggest-property`) drags a
+generated sentence inside its paragraph, now and then followed by an
+unrelated letter typed and undone: Accept lands on the suggested words
+or changes nothing (seed 7, 60 cases: 36 accepted on their words, 24
+refused, none elsewhere; red at 9bae99d2 on 3 seeds of 3).
 `applyTextEdit` itself is unchanged: making it emit minimal steps is the
 real root fix (the editor's own mapping would then follow these words,
 and a paragraph between two changed ones would not be replaced), but it
@@ -3995,13 +4047,17 @@ the widget-focus bug is fixed.
   take a copy in one case:
   - a copy made by something without the Suggest code (server write,
     older build).
-  And one moment outside the search: a sentence dragged within its
-  paragraph past one that ends the same way leaves the record's Yjs
-  positions on the other sentence's words (the binding's difference,
-  above). The tab that dragged it detaches it at once (`cut`); another
-  tab, between the move's arrival and the detach's, draws it there, and
-  an Accept in that moment would change the other sentence. Not driven
-  in two tabs; the detach follows the move in the same relay order.
+  Outside the search, since re-check 8 a record is drawn or accepted only
+  where its words and their whole stored context stand (above). What
+  remains is the uniqueness residue: identical words with identical
+  24 characters on both sides. If the binding's difference leaves the
+  record's positions under such a copy (in another tab, before the
+  following tab's write arrives), that tab draws and accepts there. The
+  one-message window of re-check 7 (the move's body update, then the
+  detach, two messages on the channel) is closed outside that residue:
+  the other tab draws nothing and Accept refuses in it (driven). The
+  detach still cannot be written in the same Yjs transaction as the
+  edit (the record lives in the spine doc, the words in the body doc).
   The second case of re-checks 4 and 5 (one whole-paragraph replace that
   both rewrites the suggested words and leaves one identical copy of
   them in the paragraph that replaces theirs) is gone: no search runs
@@ -4020,12 +4076,19 @@ the widget-focus bug is fixed.
   tab's follow arrives and writes `detached`, which wins
   (`revision-suggest-lifecycle`, "a History snapshot in A after B
   joined").
-- **A pending insertion where two paragraphs meet is detached by the
-  join.** A suggestion typed at the very start of a paragraph, then that
-  paragraph joined to the one before: the join deletes the boundary
-  beside it, the editor's mapping counts it as touched, and it is not
-  followed (`revision-suggest-lifecycle`; the property test's join step
-  leaves such cases out).
+- **A pending insertion where two paragraphs meet is followed by the
+  join** (re-check 8; before, detached). A suggestion typed at the very
+  start of a paragraph, then that paragraph joined to the one before: the
+  join deletes the break beside it, not the point, so the editor's own
+  mapping follows the point, and Accept puts the words where typing them
+  there before the join would (`revision-suggest-lifecycle`). The
+  property test's join step still leaves such cases out.
+- **A record made while an IME composes** (a tool's edit meanwhile)
+  reads its context with the interim letters in it; the composition's
+  end takes them back with this editor's own undo of its own letters,
+  and the tab then owes the record's new context (`oweContexts`), so it
+  is accepted on its words (`revision-suggest-compose`). Another tab
+  waits for that write.
 - **Two tabs re-anchoring to different places at once** (their texts
   differ when each decides) merge the relative positions' own fields, so
   a record can name one tab's start and the other's end. It is then
@@ -4056,22 +4119,29 @@ the widget-focus bug is fixed.
   replacing tab could not follow (the change touched its words, its
   paragraph became more or fewer paragraphs, the two readings disagree,
   or the replace came from a writer with no editor on the chapter).
-- **A nearby edit, then a backup: detached in the copy.** A record's
-  `context` is read when it is made, widened or carried, not after
-  later edits. A word changed within 24 characters of a suggestion (by
-  hand, or by a tool and followed) leaves it live in the tab, but a
-  backup's search (positions that copy never held) looks for the old
-  context and detaches it (`revision-suggest-lifecycle`, "R2c, then a
-  backup", and the same edit typed by hand). The same after a History
-  snapshot and restore, and for a split, merge or duplicate's carry: any
-  change within 24 characters on either side between the suggestion and
-  the copy, an Accept of a neighbouring suggestion included. Known, fail
-  closed, a loss of use; not changed. A refresh at the seal is safe only
-  (re-check 7, the reviewer's conditions) for a record placed `live` by
-  its own items (never one placed by a hint, `was` or a follow), with
-  `context` and `occ` read again there, and kept only when `occ.n` is 1
-  and the copy's search lands exactly on that range; written only when it
-  changes, or only into the copy.
+- **A nearby edit, then a copy.** Since re-check 8 the tab whose editor
+  followed the words writes their new `context` and `occ` (after the
+  pause, or at once on Accept, the seal or the chapter's close), so a
+  copy taken after that is searched for with the current context. Still
+  detached, fail closed: a change within 24 characters made by a writer
+  no editor follows (Find & Replace across the book, Rename, a placement,
+  a server: the record waits, and the seal detaches it); and a copy taken
+  in another tab within the pause.
+- **A change no editor follows, near a suggestion, leaves it waiting.**
+  Book-wide Find & Replace, Rename, a placement or a server write that
+  changes a word within 24 characters of a suggestion: the record's
+  words still stand, but nothing that followed them can vouch for them
+  (those writers also write by the binding's own difference), so it
+  waits: not drawn, not accepted, until Reject, or a copy's seal
+  detaches it. A loss of use, never a wrong place (driven: the server
+  write). An Undo back over such a change brings it back only when it
+  restores the stored context.
+- **Typing near a suggestion holds it back in other tabs for the
+  pause.** They draw nothing and refuse Accept for it until the typing
+  tab writes, 300 ms after the last key (driven). If that tab closes
+  the chapter, the context is written at the close (not driven); if the
+  tab is killed inside the pause, the record waits for good (until
+  Reject, or a seal detaches it).
 - **A footnote added above a suggestion detaches it.** The toolbar's
   footnote writes the marker and a definition at the chapter's end in
   one `applyTextEdit`, whose one step replaces every paragraph between

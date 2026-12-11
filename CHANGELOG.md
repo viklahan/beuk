@@ -23,8 +23,11 @@ suggestions on their words, and so does undoing the join. A tool that rewrites o
 (the Find bar's Replace, the toolbar) keeps its suggestions on their words too; a tool change that reaches more
 than one paragraph (a footnote added above it, for one), or dragging the words to another place, shows them with
 their words, to copy or reject. If a word is made bold or italic after a suggestion was made on it, accepting the
-suggestion keeps that, as typing over the word would. (Two narrow gaps remain, noted for the engineers in
-docs/ENGINEERING.md.)
+suggestion keeps that, as typing over the word would. A suggestion is shown and accepted only where its words
+stand with the same text around them as when it was made: when another tab changes the words next to it, this tab
+shows it as waiting for its place, and cannot accept it, until that tab has caught up (a moment after its typing
+pauses); a change near it that no open chapter made (Find and Replace across the book, a rename) leaves it waiting,
+to copy or reject. (Two narrow gaps remain, noted for the engineers in docs/ENGINEERING.md.)
 
 While Suggest is on, the chapter's words change only by Accept, with one exception: an input method's interim
 letters (Japanese, Chinese, Korean and others) reach other tabs while they are being composed, and are taken back
