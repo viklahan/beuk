@@ -195,12 +195,22 @@ export function editorialRevisionPlugin(): Plugin<EditorialPluginConfig> {
       // its root made, before ProseMirror marks it "appendedTransaction": it follows a root this filter let through
       // (an Accept, Yjs, a caret move, a flush), and is the editor's own consequence of it, as in Write mode
       if (view && state !== view.state) return true;
-      if (tr.getMeta('composition') !== undefined || view?.composing) {
+      // the IME's own changes carry the "composition" meta (ProseMirror sets it on every change it reads while
+      // composing); anything else that changes the words meanwhile (a tool, dictation) is recorded as below, never
+      // let through to the words (re-review: it reached Yjs and was folded into the composition)
+      if (tr.getMeta('composition') !== undefined || (view?.composing && !changesWords(state.doc, tr.doc))) {
         if (!composeBase) {
           composeBase = state.doc;
           dropComposeUndo();
           const place = yPlaceOf(state);
-          if (place) composeUndo = new Y.UndoManager(place.fragment, { trackedOrigins: new Set([ySyncPluginKey]), captureTimeout: Number.MAX_SAFE_INTEGER });
+          // only the composing itself, which the filter keeps out of the undo (addToHistory false; y-tiptap copies it onto
+          // its Yjs transaction): an Accept or a tool's edit meanwhile is never taken back with it (re-review)
+          if (place)
+            composeUndo = new Y.UndoManager(place.fragment, {
+              trackedOrigins: new Set([ySyncPluginKey]),
+              captureTimeout: Number.MAX_SAFE_INTEGER,
+              captureTransaction: (t) => t.meta.get('addToHistory') === false,
+            });
         }
         tr.setMeta('addToHistory', false); // the IME's interim words never enter the undo
         return true;

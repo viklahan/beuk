@@ -4,6 +4,8 @@ import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/core';
 import { cleanupChapters, mountChapter, posOf, tick, type } from './suggest-harness';
 import { stubLayout } from './caret-pair';
+import { acceptSuggestions } from '../src/revision/accept';
+import { applyTextEdit, editorText } from '../src/editor/insert';
 
 /* BEUK:suggest, review fix pass C2 (2026-12-11): an input method's composition in Suggest mode, when it ends, takes
    back only this writer's own composing — never what another tab or device wrote meanwhile — and records only the
@@ -104,5 +106,38 @@ describe('a composition ends: only this writer’s composing is taken back', () 
     expect(t.a.text()).toBe(TEXT);
     expect(t.b.text()).toBe(TEXT);
     expect(t.a.revisions().map((r) => [r.kind, r.proposed])).toEqual([['insert', 'か']]);
+  });
+});
+
+describe('what else happens during a composition stays itself (re-review, the scoped undo)', () => {
+  it('an Accept made while composing stays accepted; the composition is recorded alone', async () => {
+    const c = mountChapter(TEXT);
+    c.setMode('suggest');
+    sel(c.ed, posOf(c.ed, 'Second', 0));
+    await type(c.ed, 'ACC ');
+    sel(c.ed, posOf(c.ed, 'omega', 0));
+    startComposing(c.ed);
+    compose(c.ed, 'k');
+    expect(acceptSuggestions(c.ed, c.spine, c.sec, null)).toEqual({ accepted: 1, detached: 0 });
+    await endComposing(c.ed, 'k');
+    expect(c.text()).toBe(TEXT.replace('Second', 'ACC Second'));
+    expect(c.revisions().map((r) => [r.kind, r.original, r.proposed])).toEqual([['insert', '', 'k']]);
+  });
+
+  it("a tool's edit made while composing is recorded as its own suggestion, never written to the words, never folded in", async () => {
+    const c = mountChapter(TEXT);
+    c.setMode('suggest');
+    sel(c.ed, posOf(c.ed, 'omega', 0));
+    startComposing(c.ed);
+    compose(c.ed, 'k');
+    applyTextEdit(c.ed, { text: editorText(c.ed).text.replace('Second', 'SECOND'), start: 0, end: 0 });
+    await endComposing(c.ed, 'k');
+    expect(c.text()).toBe(TEXT);
+    const recs = c.revisions().map((r) => [r.kind, r.original, r.proposed]);
+    expect(recs).toContainEqual(['insert', '', 'k']);
+    expect(recs).toContainEqual(['replace', 'econd', 'ECOND']); // the edit's own words (the smallest change)
+    expect(recs).toHaveLength(2);
+    expect(acceptSuggestions(c.ed, c.spine, c.sec, null)).toEqual({ accepted: 2, detached: 0 });
+    expect(c.text()).toBe(TEXT.replace('omega', 'komega').replace('Second', 'SECOND'));
   });
 });
