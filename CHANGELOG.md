@@ -34,10 +34,16 @@ the first part, shown but never applied in half, and one whose paragraph the ope
 into the title) or whose words repeat is shown but not applied. Typing a suggestion does not redraw the preview, and a click on suggested words
 leaves the cursor in the page. The words read in their own direction in a right-to-left book.
 
-Restoring one chapter from History now brings back its comments and suggestions; they were left behind.
+Restoring one chapter from History brings back its suggestions too, as it now does its comments.
 
 Reject all's question is a new interface string, in all 15 languages; the 14 translations wait for V's sign-off
 (section 55).
+
+## 2026-12-11 — Fixed: a chapter restored from History keeps its comments
+
+Fixed: restoring one chapter from History brought back its words but not the comments it had in that snapshot;
+they were dropped. The chapter now returns with its comments as they stood then. Restoring the whole book, and
+backups, already kept them.
 
 ## 2026-12-10 — Letter spacing on chosen words
 
